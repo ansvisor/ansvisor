@@ -856,7 +856,9 @@
       "changeTeams": "Ekipleri değiştirmek için bir plan gerekir",
       "changeScim": "SCIM'i değiştirmek için bir plan gerekir",
       "editProductFaq": "Ürün SSS'lerini değiştirmek için bir plan gerekir",
-      "faqs": "SSS'leri değiştirmek için bir plan gerekir"
+      "faqs": "SSS'leri değiştirmek için bir plan gerekir",
+      "writeNotes": "Not yazmak bir plan gerektirir",
+      "setGoal": "Hedef koymak bir plan gerektirir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",
-      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat",
-      "seeIdeas": "Prompt önerilerinizi görün"
+      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat"
     },
     "trackingStarts": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
     "saved": "Kurulum kaydedildi. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "Kendi rakiplerinizi ekleyin",
       "add": "Ekle",
       "answersADay": "{prompts} Prompt × {platforms} platform: günde {answers} cevap.",
-      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
-      "brandReadyCompetitors": "Hazır: sırada rakipleriniz var"
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir."
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
@@ -1049,8 +1049,7 @@
       "body": "Ekranlarınızın ve e-postalarınızın dili. Hesap menüsünden istediğiniz zaman değiştirebilirsiniz. Markanızın hedef dili sonraki adımda ayrıca sorulur.",
       "continue": "Devam et",
       "failed": "Diliniz kaydedilemedi. Tekrar deneyin."
-    },
-    "trackingStartsWithPick": "Takip, sonraki ekranda seçeceğiniz ilk promptla başlar. İlk cevaplar dakikalar içinde gelir."
+    }
   },
   "planOffer": {
     "why": {
@@ -2715,6 +2714,10 @@
         "title": "{name} kapsamı düştü",
         "description": "İçerdiği {prompts, plural, one {# Prompt} other {# Prompt}} arasından %{to} kadarında görünüyorsunuz (%{from} seviyesinden düştü)."
       },
+      "topic_unsteady": {
+        "title": "Bazen çıkıyorsunuz: {name}",
+        "description": "Yapay zekâ {prompts, plural, one {# Prompt} other {# Prompt}} için sizi bazı günler anıyor, bazı günler anmıyor: son 7 günün yanıtlarında %{to}, son 30 günde %{from}."
+      },
       "platform_slipping": {
         "title": "{name} üzerinde Görünürlük geriliyor",
         "description": "Bahsedilme oranınız bir önceki haftaya göre %{from} seviyesinden %{to} seviyesine geriledi."
@@ -2818,9 +2821,17 @@
         "title": "{targets} üzerinde güçlü AI dönüşümleri",
         "description": "Bu sayfalar, AI trafiğini sitenizin ortalamasının oldukça üzerinde bir oranda önemli etkinliklere dönüştürüyor."
       },
+      "answer_price_mismatch": {
+        "title": "AI, {targets} için kataloğunuzdan farklı bir fiyat gösteriyor",
+        "description": "AI yanıtları, son bir haftanın birkaç gününde alışveriş yapanları bu sayfalara kataloğunuzdakinden farklı bir fiyatla yönlendirdi."
+      },
       "paid_overlap": {
         "title": "Yapay zekanın sizi zaten seçtiği {targets} için Google reklam harcaması artıyor",
         "description": "Yapay zeka bu satın alma odaklı prompt'ların yanıtlarında sizi zaten seçiyor ve bunların arama terimleri için Google'a ödediğiniz tutar önceki 30 güne göre arttı."
+      },
+      "sold_out_recommended": {
+        "title": "AI, {targets} üzerindeki tükenmiş ürünleri öneriyor",
+        "description": "AI yanıtları bu ürünleri son bir haftanın birkaç gününde gösterdi, ancak kataloğunuzda hiçbir beden ya da rengi stokta değil."
       },
       "bridge_link_gap": {
         "title": "{targets} sayfalarını dönüşüm sağlayan sayfalara bağlayın",
@@ -4542,6 +4553,13 @@
         "description": "Bu konunun Prompt'larının bir kısmında görünüyorsunuz; geri kalanı ise kapsam dışı.",
         "goal": "Konunun eksik Prompt'larını ve alt konularını kapsayın."
       },
+      "steady_topic_visibility": {
+        "title": "{targets} için her seferinde anılın",
+        "topicTitle": "Sayfanızı güçlendirin: {topic}",
+        "titleGeneric": "Her seferinde anılın",
+        "description": "Yapay zekâ bu yanıtların bir kısmında sizi zaten anıyor. Daha güçlü bir sayfa bunu her yanıta taşıyabilir.",
+        "goal": "Bir hafta boyunca bu yanıtların en az %70’inde anılın."
+      },
       "capture_fanout_opportunities": {
         "title": "{targets} genelinde fan-out fırsatlarını yakalayın",
         "titleGeneric": "Sorgu fan-out fırsatlarını yakalayın",
@@ -4613,11 +4631,23 @@
         "description": "Bu siteler, adınızın geçtiği yanıtlarda kaynak gösteriliyor. Sizden bahsettikleri sayfaya kendi sayfanızın bağlantısını eklemelerini isteyin; böylece yanıtlar doğrudan sizi kaynak gösterebilir.",
         "goal": "Üçüncü taraf bahsedilmelerini varlıklarınıza yönlendiren referanslara dönüştürün."
       },
+      "fix_answer_prices": {
+        "title": "AI'ın {targets} için gösterdiği fiyatı düzeltin",
+        "titleGeneric": "AI'ın yanlış gösterdiği fiyatları düzeltin",
+        "description": "AI yanıtları, son bir haftanın birkaç gününde alışveriş yapanları bu sayfalara kataloğunuzdakinden farklı bir fiyatla yönlendirdi.",
+        "goal": "Alışveriş yapanlar, kendilerine gösterilen fiyatı bulur."
+      },
       "review_paid_overlap": {
         "title": "Yapay zekanın sizi zaten seçtiği {targets} üzerindeki Google reklamlarını inceleyin",
         "titleGeneric": "Yapay zekanın sizi zaten seçtiği yerlerdeki Google reklamlarını inceleyin",
         "description": "Yapay zeka bu satın alma odaklı prompt'ların yanıtlarında sizi zaten seçiyor ve bu terimlerdeki Google harcamanız artıyor. Zaten alacağınız tıklamalar için ödeme yapıyor olabilirsiniz.",
         "goal": "Yalnızca fazladan tıklama kazandıran reklamlara harcama yapın ve yapay zeka yanıtını koruyun."
+      },
+      "link_sold_out_products": {
+        "title": "Tükenmiş ürünlere ait {targets} için stoktaki benzerlerine bağlantı verin",
+        "titleGeneric": "AI'ın önerdiği tükenmiş ürünlerden stoktakilere bağlantı verin",
+        "description": "AI yanıtları bu ürünleri son bir haftanın birkaç gününde gösterdi, ancak kataloğunuzda hiçbir beden ya da rengi stokta değil.",
+        "goal": "AI'ın tükenmiş bir ürüne gönderdiği kişiler satın alabilecekleri bir ürün bulur."
       },
       "bridge_links": {
         "title": "{targets} için dönüşüm sağlayan sayfalara bağlantı ekleyin",
@@ -5089,8 +5119,12 @@
       "prioritize_targets_target": "{targets} etkiye göre önceliklendirin",
       "review_link_plan": "Eklenecek bağlantıları gözden geçirin",
       "review_link_plan_target": "{targets} üzerine eklenecek bağlantıları gözden geçirin",
+      "check_product_prices": "Ürünlerin fiyatını sayfada ve feed'inizde kontrol edin",
+      "check_product_prices_target": "{targets} üzerindeki ve feed'inizdeki fiyatları kontrol edin",
       "review_paid_overlap": "Bu arama terimlerindeki Google reklamlarını inceleyin",
       "review_paid_overlap_target": "{targets} üzerindeki Google reklamlarını inceleyin",
+      "link_in_stock_products": "Tükenmiş ürünlerin sayfalarından stoktaki benzerlerine bağlantı verin",
+      "link_in_stock_products_target": "{targets} üzerinde stoktaki benzer ürünlere bağlantı verin",
       "define_validation_baseline": "Kıyaslama yapılacak referans noktasını kaydedin",
       "define_validation_baseline_target": "{targets} için referans noktasını kaydedin",
       "create_content_brief": "İçerik özeti oluşturun",
@@ -5203,7 +5237,9 @@
       "strengthen_entity_content": "Sayfa, yeniden getirildiğinde markayı profilinde olduğu gibi tanımladığında",
       "add_internal_links": "Sayfaya bağlantı vermesi gereken sayfalar, yeniden getirildiğinde bağlantı verdiğinde",
       "review_link_plan": "Her bağlantı ve bağlantı metni onaylandığında veya değiştirildiğinde: onaylarsınız",
+      "check_product_prices": "Sayfa, yapılandırılmış verisi ve feed'iniz aynı fiyatı gösterdiğinde: siz onaylarsınız",
       "review_paid_overlap": "Her arama teriminin reklamı Google Ads'te tutuldu, düşürüldü veya duraklatıldı: siz onaylarsınız",
+      "link_in_stock_products": "Her tükenmiş ürünün sayfası stoktaki bir ürüne bağlandığında ya da ürün yeniden stoğa girdiğinde: siz onaylarsınız",
       "improve_cta_path": "Harekete geçirici mesaj sayfada yayında olduğunda: onaylarsınız",
       "publish_content": "Sayfa kendi adresinde yayınlandığında ve getirildiğinde yanıt verdiğinde",
       "fix_crawler_access": "robots.txt ve sayfa, yeniden getirildiğinde AI tarayıcılarına izin verdiğinde",
@@ -14159,6 +14195,115 @@
       "overallShareOfVoice": "Genel Share of Voice",
       "sovTooltip": "Ses payınız: <strong>{sov}%</strong> — burada markanız, {total} marka + rakip bahsinin {brand} tanesini oluşturuyor",
       "sovSlice": "Takip edilen tüm bahsedilmelerin %{share}'i {provider} üzerinde gerçekleşti (dilim boyutu)"
+    },
+    "notes": {
+      "title": "Notlar",
+      "titleDay": "Notlar · {date}",
+      "whoReads": "Bu markayı gören herkes okuyabilir.",
+      "hint": "Ansvisor dışında olanı yazın: yeni site, kampanya, fiyat değişikliği veya basın haberi gibi.",
+      "add": "Not ekle",
+      "addTitle": "Not ekle",
+      "editTitle": "Notu düzenle",
+      "day": "Gün",
+      "noteTitle": "Başlık",
+      "titlePlaceholder": "Yeni site yayında",
+      "body": "Ayrıntı (isteğe bağlı)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# not} other {# not}} · {date}",
+      "more": "{count, plural, one {+# not} other {+# not}}",
+      "saved": "Not kaydedildi.",
+      "savedOutside": "Not kaydedildi. Günü tarih aralığının dışında olduğu için grafikte görünmüyor.",
+      "saveFailed": "Not kaydedilemedi. Tekrar deneyin.",
+      "deleteFailed": "Not silinemedi. Tekrar deneyin.",
+      "editLabel": "Düzenle: {title}",
+      "deleteLabel": "Sil: {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Hedef: Görünürlük skoru {target}",
+        "leaderboard_rank": "Hedef: Sıralamada {target}",
+        "share_of_voice": "Hedef: {target} ses payı"
+      },
+      "metric": {
+        "ai_visibility": "Görünürlük skoru",
+        "leaderboard_rank": "Sıralamadaki yer",
+        "share_of_voice": "Ses payı"
+      },
+      "rank": "#{rank}",
+      "percent": "%{value}",
+      "until": "· {date} · {count, plural, =0 {son gün} one {# gün kaldı} other {# gün kaldı}}",
+      "ended": "· {date} tarihinde bitti",
+      "start": "Başlangıç",
+      "now": "şimdi <b>{value}</b>",
+      "result": "sonuç <b>{value}</b>",
+      "status": {
+        "on_track": "Yolunda",
+        "behind": "Geride",
+        "reached": "Ulaşıldı",
+        "ended": "Süre doldu",
+        "early": "Henüz erken",
+        "few": "Yanıt az",
+        "hold": "Beklemede"
+      },
+      "tip": {
+        "on_track": "Şimdiye kadarki değişim, hedefe eşit adımlarla giden hıza yetişiyor. Bu bir tahmin değildir.",
+        "behind": "Şimdiye kadarki değişim, hedefe eşit adımlarla giden hızın gerisinde. Bu bir tahmin değildir.",
+        "reached": "Son 7 günün ortalaması hedefi karşılıyor.",
+        "ended": "Hedefin günü geçti. Bu, son 7 gününün ortalaması.",
+        "early": "İlk iki hafta, karşılaştırılacak iki ayrı 7 günlük ortalamayı verir. O zamana kadar değerlendirilecek bir şey yok.",
+        "few": "Hem başlangıçta hem son 7 günde yanıt alan aynı Prompt sayısı karşılaştırmak için çok az.",
+        "hold": "Marka duraklatıldığı için yeni ölçüm yok. Takip sürünce hedef de devam eder."
+      },
+      "basis": "{count, plural, one {İkisi de aynı # Prompt üzerinden 7 günlük ortalamadır, filtrelerden etkilenmez.} other {İkisi de aynı # Prompt üzerinden 7 günlük ortalamadır, filtrelerden etkilenmez.}}",
+      "set": "Hedef koy",
+      "setDate": "Hedefe tarih ver",
+      "again": "Yeni hedef",
+      "edit": "Hedefi düzenle",
+      "title": "Hedef koy",
+      "editTitle": "Hedefi düzenle",
+      "hint": "Marka başına tek hedef. Aksiyon Merkezi’ndeki aynı KPI’nın hedefi de bununla değişir.",
+      "measure": "Ölçü",
+      "target": "Hedef",
+      "endsOn": "Bitiş tarihi",
+      "badTarget": "0’dan büyük, en fazla 100 olan bir sayı yazın.",
+      "badRank": "3 gibi bir tam sayı yazın.",
+      "twoWeeks": "Bir hedef en az iki hafta sürer.",
+      "remove": "Kaldır",
+      "saved": "Hedef kaydedildi.",
+      "removed": "Hedef kaldırıldı.",
+      "saveFailed": "Hedef kaydedilemedi. Tekrar deneyin.",
+      "removeFailed": "Hedef kaldırılamadı. Tekrar deneyin."
+    },
+    "compareWith": {
+      "label": "Kıyasla",
+      "kind": {
+        "previous": "Önceki dönem",
+        "year": "Geçen yıl aynı dönem",
+        "custom": "Özel tarihler"
+      },
+      "from": "Kıyaslanan dönemin başı",
+      "to": "Kıyaslanan dönemin sonu",
+      "name": {
+        "year": "Geçen yıl",
+        "custom": "Diğer dönem"
+      },
+      "line": "{cur}, {prev} ile kıyaslanıyor; {count, plural, one {iki dönemde de yanıt alan # Prompt} other {iki dönemde de yanıt alan # Prompt}} üzerinden.",
+      "perDay": "Dönemlerin süresi farklı olduğu için sayılar günlük ortalamadır.",
+      "tip": "Bu sayfadaki her değişim bu iki dönemi kıyaslar. Büyük sayılar yine aralıktaki bütün Prompt’ları kapsar.",
+      "noData": "{prev} için veri yok, bu yüzden kıyaslanacak bir şey yok.",
+      "noShared": "Hem bu aralıkta hem {prev} döneminde yanıt alan bir Prompt yok, bu yüzden kıyaslanacak bir şey yok.",
+      "unready": "{prev} ile kıyaslama okunamadı. Birazdan tekrar deneyin.",
+      "allTime": "Tüm zamanların kıyaslanacağı başka bir dönem yok. Daha kısa bir aralık seçin.",
+      "pickDates": "Bu aralık başlamadan biten bir dönemin iki gününü de seçin. O zamana kadar değişimler önceki döneme göredir.",
+      "card": "{period}: {prev} · şimdi {cur}, aynı Prompt’lar",
+      "cardPerDay": "{period}: günde {prev} · şimdi günde {cur}, aynı Prompt’lar",
+      "cardNoData": "{period}: kıyaslanacak veri yok",
+      "mentionsTip": "Yanıtların markanızın adını andığı sayı. Değişim, kıyasladığınız döneme göredir.",
+      "citationsTip": "Yanıtların sayfalarınıza atıf yaptığı sayı. Değişim, kıyasladığınız döneme göredir.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Diğer dönemdeki skorunuz; iki dönem aynı günde bitecek şekilde çizilir. Düz çizgi gibi o zaman yanıt alan bütün Prompt’ları kapsar, yalnız ortak olanları değil.",
+      "funnelNote": "Payınızın yanında: kıyasladığınız dönemdeki değeri.",
+      "sheet": "Ekrandaki aralık, kıyasladığınız döneme karşı."
     }
   },
   "topics": {
@@ -17705,6 +17850,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Son günlerde düzenli çıkıyorsunuz",
+      "steadyHint": "Son 7 günde yanıtların %70 veya fazlasında çıktınız. Bu işi bitirmek ya da bırakmak sizin kararınız.",
+      "settled": "Kendiliğinden kapandı: AI bu konuda sizi artık düzenli anıyor. Bu değişirse geri gelir.",
+      "quickWin": "Hızlı kazanım",
+      "quickWinHint": "Yanıtların en az %40’ında çıkıyorsunuz ve güçlendirilecek bir sayfanız var.",
+      "figures": "Son 7 gün {week} · 30 gün {month}",
+      "daysLabel": "Son 30 günün yanıtlarında {month}, son 7 günün yanıtlarında {week}",
+      "week": "Son 7 gün",
+      "month": "Son 30 gün",
+      "whyTitle": "Neden şimdi?",
+      "whyPage": "AI bu konuda sizi bazı günler zaten anıyor. Elinizdeki sayfayı güçlendirin:",
+      "whyNew": "AI bu konuda sizi bazı günler zaten anıyor, ama buna özel bir sayfanız yok."
+    },
     "imageUpload": {
       "button": "Bilgisayarınızdan yükleyin",
       "uploading": "Yükleniyor…",
@@ -22076,6 +22235,10 @@
       },
       "movesRule": "Kaybedilen: Kaybedilen prompt'lar sayfasındaki prompt'lar; markanız bir AI platformunun yanıtlarından çıkmış ya da 2 veya daha fazla sıra geriye düşmüş. Kazanılan: bir AI platformunda yeni geçen ya da 2 veya daha fazla sıra yükselen prompt'lar.",
       "wonTooLarge": "1.000'den fazla prompt'u olan markalarda Kazanılan 30 gün için sayılmaz: 7 günü seçin.",
+      "unsteady": "Bazen çıkıyorsunuz",
+      "unsteadyRule": "Bazen çıkıyorsunuz: son 30 günde bir platform, yanıtlarının %20–80’inde markanızı andı; son 7 günde bu oran %70’in altında.",
+      "noneUnsteady": "Burada bazen çıktığınız prompt yok.",
+      "unsteadyTip": "{platforms} üzerinde bazen çıkıyorsunuz. Son 7 günün yanıtlarında {week}, son 30 günün yanıtlarında {month}.",
       "none": "Bu aralıkta {label} durumunda olan prompt yok.",
       "showAll": "Tüm performansı göster",
       "order": "En geride olanlar önce: en çok AI platformunda geç veya eksik olanlar, ardından ortalama konumu daha kötü olanlar."
@@ -24719,6 +24882,26 @@
       "unclassified": "{count, plural, one {# kartın satıcı bağlantısı yok ve} other {# kartın satıcı bağlantısı yok ve}} dağılımda yer almıyor.",
       "empty": "Bu aralıkta ürünlerinize ait hiçbir kart bir satıcıya yönlendirmiyor."
     },
+    "priceDifferences": {
+      "title": "Kataloğunuzdan farklı fiyatlar",
+      "description": "Son {days} günde AI yanıtlarındaki fiyatı kataloğunuzdaki fiyatla aynı olmayan ürünleriniz.",
+      "infoLabel": "Fiyatlar nasıl karşılaştırılıyor",
+      "info": "Yalnızca alışveriş yapanları sizin sitenize götüren kartlar sayılır; satıcı ve pazaryeri kartları sayılmaz. Fiyatlar her ülkenin kendi para biriminde karşılaştırılır; hem normal hem indirimli fiyatınız doğru sayılır. %1 ve altındaki farklar sayılmaz. Fiyatınız son değişmeden önce verilen yanıtlar atlanır. Kataloğunuzla yalnızca adı benzediği için eşleşen ürünler sayılmaz.",
+      "higher": "{amount} yüksek · {percent}",
+      "lower": "{amount} düşük · {percent}",
+      "inAnswer": "AI yanıtında",
+      "inCatalog": "Kataloğunuzda",
+      "sale": "indirimli",
+      "openAnswer": "Yanıtı aç",
+      "openAnswerLabel": "{product} ürününü gösteren yanıtı aç",
+      "openPage": "Ürün sayfası",
+      "openPageLabel": "{product} ürününü sitenizde yeni sekmede aç",
+      "days": "son {days} günün {count, plural, one {# gününde} other {# gününde}}",
+      "empty": "AI yanıtlarındaki fiyatlar kataloğunuzla aynı.",
+      "nothingCompared": "Son {days} günde hiçbir AI yanıtı karşılaştırılacak bir fiyat göstermedi.",
+      "failed": "Fiyatlar şu anda okunamadı.",
+      "more": "{count, plural, one {# ürünün daha fiyatı farklı.} other {# ürünün daha fiyatı farklı.}}"
+    },
     "resellerPrices": {
       "title": "Sizden daha ucuz olan satıcılar",
       "description": "Seçilen aralıkta, mağazanızdaki en düşük fiyattan aynı para biriminde en az {percent} daha ucuza başka yerlerde satılan ürünleriniz.",
@@ -24729,6 +24912,23 @@
       "untitled": "Adsız ürün",
       "unknownMerchant": "Bilinmeyen satıcı",
       "openLink": "{merchant} satıcısını yeni sekmede aç"
+    },
+    "soldOut": {
+      "title": "AI'ın önerdiği tükenmiş ürünler",
+      "description": "Son {days} günde AI yanıtlarında yer aldı ama stokta yok. En çok yanıt alan en üstte.",
+      "infoLabel": "Tükenmiş ürünler nasıl bulunuyor",
+      "info": "Bir ürün, ancak kataloğunuzdaki bütün beden ve renkleri tükenmişse listelenir. Ön sipariş ve sonradan teslim, stokta sayılır. Kataloğunuz ürünü yeniden stokta gösterdiğinde ürün listeden çıkar. Yalnızca ürün tükendikten sonra verilen yanıtlar sayılır. Kataloğunuzla yalnızca adı benzediği için eşleşen ürünler sayılmaz.",
+      "answers": "{count, plural, one {# yanıt} other {# yanıt}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {# soru daha} other {# soru daha}}",
+      "alternatives": "Stokta olan benzerleri:",
+      "noAlternatives": "Bu kategoride stokta başka ürün yok.",
+      "stockAsOf": "Stok bilgisi {date} tarihli: bu ürünün kaynağı o günden beri tam okunamadı.",
+      "openPageLabel": "{product} ürününü sitenizde yeni sekmede aç",
+      "empty": "Hiçbir AI yanıtı bir ürünü tükendikten sonra göstermedi.",
+      "nothingShown": "Son {days} günde hiçbir AI yanıtı kataloğunuzla kesin eşleşen bir ürün göstermedi.",
+      "failed": "Stok bilgisi şu anda okunamadı.",
+      "more": "{count, plural, one {# ürün daha tükenmiş.} other {# ürün daha tükenmiş.}}"
     },
     "openaiIndex": {
       "title": "ABD'de ChatGPT",
@@ -25066,7 +25266,9 @@
     },
     "sections": {
       "kpis": "KPI'lar",
+      "goal": "Hedef",
       "trend": "Trend",
+      "notes": "Notlar",
       "shareOfVoice": "Ses Payı",
       "competitors": "Rakipler",
       "topicPerformance": "Konular",
@@ -25200,7 +25402,10 @@
     "newestFirst": "En yeni ilk sırada.",
     "citationEvidence": "Atıf Kanıtı",
     "citationEvidenceDescription": "Bu dönemde AI yanıtlarının en çok atıfta bulunduğu URL'ler ve bunları ortaya çıkaran takip edilen Prompt'lar.",
-    "newCount": "+{count} yeni"
+    "newCount": "+{count} yeni",
+    "notes": "Notlar",
+    "notesHint": "Bu dönemde takip edilen yanıtların dışında olanlar, ekibin notlarıyla. Bağlam içindir, ölçülmüş bir neden değildir.",
+    "goal": "Hedef"
   },
   "reportShare": {
     "title": "Bu raporu paylaş",
@@ -36299,7 +36504,7 @@
     "nextStop": "İleri",
     "gotIt": "Anladım",
     "nameDone": "{name}, tamamlandı",
-    "noKeywordList": "Anahtar kelime listem yok, hazır prompt önerilerinden seçeyim",
+    "noKeywordList": "Listem yok, sonraki adıma geç",
     "names": {
       "keywords": "Kelimeler",
       "suggestions": "Öneriler",
@@ -36311,27 +36516,6 @@
       "connect": "Bağlantılar",
       "plan": "Plan",
       "team": "Ekip"
-    },
-    "welcome": {
-      "title": "İlk haftanız hazır",
-      "body": "{count} küçük adım, çoğu 10 dakikadan kısa. Sıradaki adım hep en üstteki çubukta durur.",
-      "pick": {
-        "when": "1. gün",
-        "title": "Seçin ve takip edin",
-        "body": "Kelimelerinizi ekleyin, size uygun soruları seçin. Cevapları her gün biz toplarız."
-      },
-      "read": {
-        "when": "2 – 3. gün",
-        "title": "Okuyun ve genişletin",
-        "body": "Nerede öneriliyorsunuz? ChatGPT başka neler soruyor?"
-      },
-      "act": {
-        "when": "4 – 7. gün",
-        "title": "Harekete geçin",
-        "body": "İçerik yazın, sitenizi denetleyin, sonucu ölçmek için verilerinizi bağlayın."
-      },
-      "after": "2. haftadan sonra yapılacakları kendi veriniz belirler.",
-      "start": "1. günü başlat"
     },
     "stops": {
       "keywords": {
@@ -36354,8 +36538,8 @@
           "body": "+ düğmesine bastığınız soru hemen takibe alınır."
         },
         "count": {
-          "title": "Kaç tane seçtiğiniz burada",
-          "body": "Eklediğiniz her soru AI’a hemen sorulur. 25 soru iyi bir başlangıç; seçmeye devam edin."
+          "title": "{more, plural, =0 {Kaç tane seçtiğiniz burada} one {# prompt daha ekleyebilirsiniz} other {# prompt daha ekleyebilirsiniz}}",
+          "body": "+ ile kendiniz ekleyin ya da kalanını bize bırakın. Eklenen prompt hemen sorulur."
         },
         "more": {
           "title": "Daha fazla fikir mi lazım?",
@@ -36363,6 +36547,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Sorularınız şu an soruluyor",
+          "body": "Cevaplar geldikçe aşağıdaki satırlar dolar. İlki gelince birlikte açalım."
+        },
         "filter": {
           "title": "Filtrelerle daraltın",
           "body": "Örneğin yalnızca hiç çıkmadığınız promptları görün."
@@ -36388,6 +36576,10 @@
         "down": {
           "title": "Aşağı kaydırıp detaylı inceleyin",
           "body": "Rakipleriniz, platformlar ve konular bu sayfada. Dilediğiniz zaman dönüp bakın."
+        },
+        "first": {
+          "title": "İlk sıralamanız",
+          "body": "İlk cevaplara göre rakiplerinizin yanındaki yeriniz. Çizgi 3. günden itibaren çıkar."
         }
       },
       "content": {

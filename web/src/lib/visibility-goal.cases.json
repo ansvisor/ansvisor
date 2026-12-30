@@ -1,0 +1,678 @@
+[
+  {
+    "name": "too early until two separate weeks exist",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": null,
+    "today": "2026-12-13",
+    "paused": false,
+    "expect": {
+      "status": "early",
+      "start": null,
+      "now": null
+    }
+  },
+  {
+    "name": "on track at an even pace",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 30,
+        "competitor_mentions": 70,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "on_track",
+      "start": 20,
+      "now": 30
+    }
+  },
+  {
+    "name": "a little short of it is still on track",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 28,
+        "competitor_mentions": 72,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-22",
+    "paused": false,
+    "expect": {
+      "status": "on_track",
+      "start": 20,
+      "now": 28
+    }
+  },
+  {
+    "name": "behind well short of it",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 24,
+        "competitor_mentions": 76,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "behind",
+      "start": 20,
+      "now": 24
+    }
+  },
+  {
+    "name": "reached",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 41,
+        "competitor_mentions": 59,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "reached",
+      "start": 20,
+      "now": 41
+    }
+  },
+  {
+    "name": "the day passed without it: the result stays",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 35,
+        "competitor_mentions": 65,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-05-01",
+    "paused": false,
+    "expect": {
+      "status": "ended",
+      "start": 20,
+      "now": 35
+    }
+  },
+  {
+    "name": "the day passed and it was reached",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 45,
+        "competitor_mentions": 55,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-05-01",
+    "paused": false,
+    "expect": {
+      "status": "reached",
+      "start": 20,
+      "now": 45
+    }
+  },
+  {
+    "name": "a paused brand is on hold, not behind",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-23",
+    "paused": true,
+    "expect": {
+      "status": "hold",
+      "start": 20,
+      "now": 20
+    }
+  },
+  {
+    "name": "too few of the same prompts",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 4,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "few",
+      "start": null,
+      "now": null
+    }
+  },
+  {
+    "name": "figures still being filled",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": false,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 20,
+        "competitor_mentions": 80,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 30,
+        "competitor_mentions": 70,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "few",
+      "start": null,
+      "now": null
+    }
+  },
+  {
+    "name": "started past the target and fell under it",
+    "goal": {
+      "metric": "share_of_voice",
+      "target": 40,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 45,
+        "competitor_mentions": 55,
+        "by_competitor": []
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 38,
+        "competitor_mentions": 62,
+        "by_competitor": []
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "behind",
+      "start": 45,
+      "now": 38
+    }
+  },
+  {
+    "name": "a rank: lower is better, one of two places at half way",
+    "goal": {
+      "metric": "leaderboard_rank",
+      "target": 3,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 0,
+        "competitor_mentions": 0,
+        "by_competitor": [
+          {
+            "competitor_id": "a",
+            "name": "a",
+            "mention_answers": 50,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "b",
+            "name": "b",
+            "mention_answers": 40,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "c",
+            "name": "c",
+            "mention_answers": 30,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "d",
+            "name": "d",
+            "mention_answers": 20,
+            "citation_answers": 0,
+            "position_factor": null
+          }
+        ]
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 25,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 0,
+        "competitor_mentions": 0,
+        "by_competitor": [
+          {
+            "competitor_id": "a",
+            "name": "a",
+            "mention_answers": 50,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "b",
+            "name": "b",
+            "mention_answers": 40,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "c",
+            "name": "c",
+            "mention_answers": 30,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "d",
+            "name": "d",
+            "mention_answers": 20,
+            "citation_answers": 0,
+            "position_factor": null
+          }
+        ]
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "on_track",
+      "start": 5,
+      "now": 4
+    }
+  },
+  {
+    "name": "a rank that has not moved late on is behind",
+    "goal": {
+      "metric": "leaderboard_rank",
+      "target": 3,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 0,
+        "competitor_mentions": 0,
+        "by_competitor": [
+          {
+            "competitor_id": "a",
+            "name": "a",
+            "mention_answers": 50,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "b",
+            "name": "b",
+            "mention_answers": 40,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "c",
+            "name": "c",
+            "mention_answers": 30,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "d",
+            "name": "d",
+            "mention_answers": 20,
+            "citation_answers": 0,
+            "position_factor": null
+          }
+        ]
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 10,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 0,
+        "competitor_mentions": 0,
+        "by_competitor": [
+          {
+            "competitor_id": "a",
+            "name": "a",
+            "mention_answers": 50,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "b",
+            "name": "b",
+            "mention_answers": 40,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "c",
+            "name": "c",
+            "mention_answers": 30,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "d",
+            "name": "d",
+            "mention_answers": 20,
+            "citation_answers": 0,
+            "position_factor": null
+          }
+        ]
+      }
+    },
+    "today": "2027-02-20",
+    "paused": false,
+    "expect": {
+      "status": "behind",
+      "start": 5,
+      "now": 5
+    }
+  },
+  {
+    "name": "a competitor added since does not push the rank down",
+    "goal": {
+      "metric": "leaderboard_rank",
+      "target": 1,
+      "startsOn": "2026-12-01",
+      "endsOn": "2027-03-10"
+    },
+    "same": {
+      "complete": true,
+      "same_prompts": 50,
+      "new_prompts": 0,
+      "dropped_prompts": 0,
+      "prev": {
+        "answers": 100,
+        "mention_answers": 60,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 0,
+        "competitor_mentions": 0,
+        "by_competitor": [
+          {
+            "competitor_id": "a",
+            "name": "a",
+            "mention_answers": 50,
+            "citation_answers": 0,
+            "position_factor": null
+          }
+        ]
+      },
+      "cur": {
+        "answers": 100,
+        "mention_answers": 60,
+        "citation_answers": 0,
+        "position_factor": null,
+        "total_mentions": 0,
+        "competitor_mentions": 0,
+        "by_competitor": [
+          {
+            "competitor_id": "a",
+            "name": "a",
+            "mention_answers": 50,
+            "citation_answers": 0,
+            "position_factor": null
+          },
+          {
+            "competitor_id": "new",
+            "name": "new",
+            "mention_answers": 90,
+            "citation_answers": 0,
+            "position_factor": null
+          }
+        ]
+      }
+    },
+    "today": "2027-01-23",
+    "paused": false,
+    "expect": {
+      "status": "reached",
+      "start": 1,
+      "now": 1
+    }
+  }
+]

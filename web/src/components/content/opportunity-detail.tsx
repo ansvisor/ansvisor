@@ -92,6 +92,7 @@ import { formatNumber } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { DotBadge } from '@/components/ui/dot-badge';
 import { IMPACT_DOT, STATUS_DOT } from './opportunity-badges';
+import { SteadinessBadges, SteadinessCard } from './opportunity-unsteady';
 import { OpportunityStageBadge } from './opportunity-stages';
 import { opportunityStage } from '@/lib/content/opportunity-stage';
 
@@ -614,6 +615,7 @@ export function OpportunityDetail({
           </DotBadge>
           {/* The funnel stage of its question (owner, 12 Dec 2026). */}
           <OpportunityStageBadge opportunity={opportunity} />
+          <SteadinessBadges opportunity={opportunity} />
           <DotBadge tone={STATUS_DOT[opportunity.status] ?? 'muted'}>
             {t(`status.${opportunity.status}` as `status.${typeof opportunity.status}`)}
           </DotBadge>
@@ -734,6 +736,8 @@ export function OpportunityDetail({
         />
       </div>
       <AiUsageBanner />
+
+      <SteadinessCard opportunity={opportunity} />
 
       {sd.reopened && ['new', 'reviewed'].includes(opportunity.status) && (
         <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">

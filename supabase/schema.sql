@@ -113011,3 +113011,1076 @@ end;
 $function$;
 
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00798_shopping_price_differences.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00798: prices in AI answers that differ from the catalog (#4232)
+-- ============================================================================
+-- Product Visibility links an AI shopping card to its catalog product
+-- (00360), but never compared the brand's own card with its own price.
+--
+--   * catalog_variants.price_changed_at: when a variant's price, sale price
+--     or currency last changed, kept by a trigger. A card shown before then
+--     is not compared: the price it showed may have been right. Null until
+--     the row is next written; readers take updated_at then, since nothing
+--     on the row, its price included, changed after it. So no backfill.
+--   * shopping_price_differences: the one place the rule lives. Product
+--     Visibility and the nightly signals pass both read it.
+--
+-- Schema and functions only: the column is nullable with no default.
+
+set lock_timeout = '5s';
+
+alter table public.catalog_variants
+  add column if not exists price_changed_at timestamptz;
+
+comment on column public.catalog_variants.price_changed_at is
+  'When price, sale_price or currency last changed (00798). Null: not since updated_at.';
+
+create or replace function public.catalog_variant_price_changed()
+returns trigger
+language plpgsql
+set search_path to 'public'
+as $$
+begin
+  if new.price is distinct from old.price
+    or new.sale_price is distinct from old.sale_price
+    or new.currency is distinct from old.currency then
+    new.price_changed_at := now();
+  else
+    -- Another column changed: the price has stood since the row's last write.
+    new.price_changed_at := coalesce(old.price_changed_at, old.updated_at);
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.catalog_variant_price_changed() from public, anon, authenticated;
+
+drop trigger if exists catalog_variants_price_changed on public.catalog_variants;
+create trigger catalog_variants_price_changed
+  before update on public.catalog_variants
+  for each row execute function public.catalog_variant_price_changed();
+
+-- ─── Countries and currencies ───────────────────────────────────────────────
+
+-- A location or country as a two-letter code: "US-CA" → "US", " de " → "DE",
+-- "UK" → "GB". Null for none.
+create or replace function public.shopping_country(p_text text)
+returns text
+language sql
+immutable
+parallel safe
+as $$
+  select case c when '' then null when 'UK' then 'GB' else c end
+  from (select upper(split_part(btrim(coalesce(p_text, '')), '-', 1)) as c) x
+$$;
+
+-- Whether a price in this currency is the country's own money. A bare "$" is
+-- stored as USD and a "¥" as JPY wherever the answer was given, so a USD
+-- price on a Canadian answer may be Canadian dollars: it can't be trusted.
+-- A currency's code starts with its country's; the euro and the countries
+-- that use the US dollar as their own are listed. One the list misses is not
+-- compared, never compared wrongly.
+create or replace function public.shopping_currency_fits(p_currency text, p_country text)
+returns boolean
+language sql
+immutable
+parallel safe
+as $$
+  select coalesce(
+    left(p_currency, 2) = p_country
+    or (p_currency = 'EUR' and p_country in (
+      'AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU',
+      'LV', 'MT', 'NL', 'PT', 'SI', 'SK', 'AD', 'MC', 'ME', 'SM', 'VA', 'XK'))
+    or (p_currency = 'USD' and p_country in ('EC', 'PR', 'SV')), false)
+$$;
+
+revoke all on function public.shopping_country(text) from public, anon;
+revoke all on function public.shopping_currency_fits(text, text) from public, anon;
+grant execute on function public.shopping_country(text) to authenticated, service_role;
+grant execute on function public.shopping_currency_fits(text, text) to authenticated, service_role;
+
+-- ─── The rule ───────────────────────────────────────────────────────────────
+
+-- The brand's products whose latest price in AI answers isn't the catalog's.
+--
+-- A card counts when it is the brand's own product, matched to a live
+-- catalog product by its link, GTIN or listing (one matched by its title may
+-- be a lookalike the catalog doesn't have), sends shoppers to the brand's own site and has a price in
+-- its country's own currency (an answer with no location is asked from the
+-- US). It is compared with the product's live variants in that currency
+-- which are sold in that country:
+--
+--   * a variant with target countries: when they name the card's;
+--   * one with none (stores and Merchant Center never say): only in the
+--     brand's own country, or, for a currency the brand's own country doesn't
+--     use, in the country the currency is named after. A store may ask
+--     different prices in two countries that share a currency, and the
+--     catalog's one price doesn't say whose it is.
+--
+-- A card doesn't say which variant it shows, and a feed can carry a sale
+-- that hasn't begun or has ended, so a card within 1% of any variant's price
+-- or sale price is right. A card answered before one of those prices last
+-- changed, or before a variant left the catalog, is skipped.
+--
+-- Platforms answer at different moments of a run, so the latest card is taken
+-- per platform and country; a product is listed when one of those differs,
+-- by the newest that does.
+--
+-- `days`: the days a card differed on a platform and country that still
+-- does; one that has since shown the right price adds none. Read over the
+-- last p_days days by date (UTC), today's included, so never more than p_days.
+--
+-- Returns { compared, total, products }: products compared, products that
+-- differ, and up to 100 of those, the most days first.
+create or replace function public.shopping_price_differences(
+  p_brand_id uuid,
+  p_days integer default 7,
+  p_platforms text[] default null,
+  p_regions text[] default null,
+  p_chatgpt_regions text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_from timestamptz := ((now() at time zone 'utc')::date
+    - (least(greatest(coalesce(p_days, 7), 1), 90) - 1))::timestamp at time zone 'utc';
+  v_home text;
+begin
+  if auth.role() is distinct from 'service_role'
+    and not public.can_access_brand(p_brand_id) then
+    return jsonb_build_object('compared', 0, 'total', 0, 'products', '[]'::jsonb);
+  end if;
+
+  select public.shopping_country(b.region) into v_home
+  from public.brands b where b.id = p_brand_id;
+
+  return (
+    with own_cards as (
+      select
+        c.id,
+        c.prompt_result_id,
+        c.catalog_product_id as product_id,
+        c.price_amount as amount,
+        upper(btrim(c.price_currency)) as currency,
+        c.platform,
+        c.region,
+        coalesce(public.shopping_country(c.region), 'US') as country,
+        c.merchant_url,
+        c.created_at
+      from public.prompt_result_shopping_cards c
+      join public.catalog_products p
+        on p.id = c.catalog_product_id and p.brand_id = p_brand_id and p.removed_at is null
+      where c.brand_id = p_brand_id
+        and c.matched_brand_role = 'own'
+        and c.catalog_match in ('listing', 'gtin', 'url')
+        and c.merchant_kind = 'own'
+        and c.price_amount > 0
+        and c.created_at >= v_from
+        and (p_platforms is null or c.platform = any (p_platforms))
+        and (p_regions is null or c.region = any (p_regions))
+        and (p_chatgpt_regions is null or c.platform <> 'chatgpt-shopping'
+             or c.region = any (p_chatgpt_regions))
+    ),
+    cards as (
+      select k.*,
+        -- Where a variant that names no country can be compared.
+        case
+          when public.shopping_currency_fits(k.currency, v_home) then k.country = v_home
+          else left(k.currency, 2) = k.country
+        end as home_market
+      from own_cards k
+      where public.shopping_currency_fits(k.currency, k.country)
+    ),
+    -- Read per card by its product's index, not for the whole catalog.
+    prices as not materialized (
+      select
+        v.product_id,
+        v.currency,
+        v.url,
+        case when cardinality(v.target_countries) > 0 then (
+          select array_agg(public.shopping_country(x)) from unnest(v.target_countries) x
+        ) end as countries,
+        coalesce(v.price_changed_at, v.updated_at) as changed_at,
+        nullif(v.price, 0) as price,
+        nullif(v.sale_price, 0) as sale_price,
+        case
+          when v.sale_price > 0 and (coalesce(v.price, 0) <= 0 or v.sale_price < v.price)
+            then v.sale_price
+          else v.price
+        end as amount,
+        coalesce(v.sale_price > 0 and v.sale_price < v.price, false) as on_sale
+      from public.catalog_variants v
+      where v.brand_id = p_brand_id
+        and v.removed_at is null
+        and v.currency is not null
+        and (v.price > 0 or v.sale_price > 0)
+    ),
+    judged as (
+      select k.*, near.amount as catalog_amount, near.on_sale, near.url as variant_url,
+        not near.fits as differs
+      from cards k
+      cross join lateral (
+        select y.amount, y.on_sale, y.url, y.fits, max(y.changed_at) over () as changed_at
+        from (
+          select x.*, coalesce(
+              abs(k.amount - x.price) <= x.price * 0.01
+              or abs(k.amount - x.sale_price) <= x.sale_price * 0.01, false) as fits
+          from prices x
+          where x.product_id = k.product_id
+            and x.currency = k.currency
+            and case when x.countries is null then k.home_market
+                else k.country = any (x.countries) end
+        ) y
+        order by y.fits desc, abs(y.amount - k.amount), y.amount
+        limit 1
+      ) near
+      where near.changed_at <= k.created_at
+        -- A variant that has since left may be the one the card showed.
+        and not exists (
+          select 1 from public.catalog_variants gone
+          where gone.product_id = k.product_id and gone.removed_at > k.created_at)
+    ),
+    latest as (
+      select distinct on (j.product_id, j.platform, j.country) j.*
+      from judged j
+      -- One answer with two cards of a product: the right one speaks for it.
+      order by j.product_id, j.platform, j.country, j.created_at desc, j.differs, j.id
+    ),
+    differing_days as (
+      select j.product_id, count(distinct (j.created_at at time zone 'utc')::date) as days
+      from judged j
+      join latest l
+        on l.product_id = j.product_id and l.platform = j.platform and l.country = j.country
+      where j.differs and l.differs
+      group by j.product_id
+    ),
+    listed as (
+      select distinct on (l.product_id) l.*, n.days
+      from latest l
+      join differing_days n on n.product_id = l.product_id
+      where l.differs
+      order by l.product_id, l.created_at desc, l.id
+    ),
+    shown as (
+      select l.*, p.title, coalesce(p.url, l.variant_url, l.merchant_url) as url
+      from listed l
+      join public.catalog_products p on p.id = l.product_id
+      order by l.days desc, abs(l.amount - l.catalog_amount) / l.catalog_amount desc, p.title, p.id
+      limit 100
+    )
+    select jsonb_build_object(
+      'compared', (select count(distinct product_id) from judged),
+      'total', (select count(*) from listed),
+      'products', coalesce(
+        (
+          select jsonb_agg(jsonb_build_object(
+            'product_id',     s.product_id,
+            'title',          s.title,
+            'url',            s.url,
+            'answer_price',   s.amount,
+            'catalog_price',  s.catalog_amount,
+            'on_sale',        s.on_sale,
+            'currency',       s.currency,
+            'platform',       s.platform,
+            'region',         s.region,
+            'result_id',      s.prompt_result_id,
+            'seen_at',        s.created_at,
+            'days',           s.days)
+            order by s.days desc,
+              abs(s.amount - s.catalog_amount) / s.catalog_amount desc, s.title, s.product_id)
+          from shown s
+        ),
+        '[]'::jsonb))
+  );
+end;
+$$;
+
+comment on function public.shopping_price_differences(uuid, integer, text[], text[], text[]) is
+  'Products whose latest price on a card to the brand''s own site is over 1% from every price the catalog has for its country, in that country''s currency (#4232). Members with brand access and the service role.';
+
+revoke all on function public.shopping_price_differences(uuid, integer, text[], text[], text[])
+  from public, anon;
+grant execute on function public.shopping_price_differences(uuid, integer, text[], text[], text[])
+  to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00799_shopping_sold_out_products.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00799: sold-out products AI answers still recommend (#4233)
+-- ============================================================================
+-- Product Visibility links an AI shopping card to its catalog product
+-- (00360), and the catalog keeps each variant's stock, but nothing compared
+-- the two.
+--
+--   * catalog_sources.last_ok_at: when a source was last read in full, kept
+--     by a trigger. last_synced_at also moves when a read fails, so it can't
+--     date the stock. Null until a read first fails after this: readers take
+--     last_synced_at while last_status is 'ok'. So no backfill.
+--   * catalog_variants.stock_changed_at: when a variant last sold out or came
+--     back, kept by a trigger, so answers from before a product sold out
+--     don't count. Null until the row is next written; readers take
+--     updated_at then, as price_changed_at (00798). No backfill here either.
+--   * shopping_sold_out_products: the one place the rule lives. Product
+--     Visibility and the nightly signals pass both read it.
+--
+-- Schema and functions only: the columns are nullable with no default.
+
+set lock_timeout = '5s';
+
+alter table public.catalog_sources
+  add column if not exists last_ok_at timestamptz;
+
+comment on column public.catalog_sources.last_ok_at is
+  'When the source was last read in full (00799); with last_status ok, last_synced_at says it too.';
+
+create or replace function public.catalog_source_last_ok()
+returns trigger
+language plpgsql
+set search_path to 'public'
+as $$
+begin
+  if new.last_status = 'ok' then
+    new.last_ok_at := new.last_synced_at;
+  elsif old.last_status = 'ok' then
+    new.last_ok_at := old.last_synced_at;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.catalog_source_last_ok() from public, anon, authenticated;
+
+drop trigger if exists catalog_sources_last_ok on public.catalog_sources;
+create trigger catalog_sources_last_ok
+  before update of last_synced_at, last_status on public.catalog_sources
+  for each row execute function public.catalog_source_last_ok();
+
+-- Whether a variant's stock, as the feed writes it, means sold out: as
+-- feed-match.ts (variantStock) reads it. False when none is given.
+create or replace function public.catalog_sold_out(p_availability text)
+returns boolean
+language sql
+immutable
+parallel safe
+as $$
+  select coalesce(lower(regexp_replace(p_availability, '[\s-]+', '_', 'g'))
+    in ('out_of_stock', 'outofstock', 'sold_out', 'discontinued'), false)
+$$;
+
+revoke all on function public.catalog_sold_out(text) from public, anon;
+grant execute on function public.catalog_sold_out(text) to authenticated, service_role;
+
+alter table public.catalog_variants
+  add column if not exists stock_changed_at timestamptz;
+
+comment on column public.catalog_variants.stock_changed_at is
+  'When the variant last sold out or came back (00799). Null: not since updated_at.';
+
+create or replace function public.catalog_variant_stock_changed()
+returns trigger
+language plpgsql
+set search_path to 'public'
+as $$
+begin
+  if public.catalog_sold_out(new.availability)
+    is distinct from public.catalog_sold_out(old.availability) then
+    new.stock_changed_at := now();
+  else
+    -- Another column changed: the stock has stood since the row's last write.
+    new.stock_changed_at := coalesce(old.stock_changed_at, old.updated_at);
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.catalog_variant_stock_changed() from public, anon, authenticated;
+
+drop trigger if exists catalog_variants_stock_changed on public.catalog_variants;
+create trigger catalog_variants_stock_changed
+  before update on public.catalog_variants
+  for each row execute function public.catalog_variant_stock_changed();
+
+-- The brand's products AI answers showed after they sold out.
+--
+-- A product is sold out when every live variant is: one size in stock, on pre-order or backorder,
+-- or with no stock given, keeps it off the list. A card doesn't say which
+-- variant it shows, so all of them count.
+--
+-- Only cards matched to the product by its link, GTIN or listing count: one
+-- matched by its title may be a lookalike the catalog doesn't have.
+--
+-- It sold out when the last of them did, or when the last one that hadn't
+-- left the catalog. Only answers given after that count, in `answers`,
+-- `days`, `platforms`, `prompts` and `seen_at`: a bestseller that sold out
+-- last night was right to be recommended all week.
+--
+-- Read over the last p_days days by date (UTC), today's included, so `days`
+-- is never more than p_days.
+--
+-- `alternatives`: up to three products in stock, with a page, from its
+-- narrowest category that has one, those most shown in answers first.
+-- `stock_as_of`: when its source was last read in full, else when its
+-- variants last changed.
+--
+-- Returns { shown, total, products }: catalog products on a card, those shown
+-- after they sold out, and up to 100 of those, the most answers first.
+create or replace function public.shopping_sold_out_products(
+  p_brand_id uuid,
+  p_days integer default 7,
+  p_platforms text[] default null,
+  p_regions text[] default null,
+  p_chatgpt_regions text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_from timestamptz := ((now() at time zone 'utc')::date
+    - (least(greatest(coalesce(p_days, 7), 1), 90) - 1))::timestamp at time zone 'utc';
+begin
+  if auth.role() is distinct from 'service_role'
+    and not public.can_access_brand(p_brand_id) then
+    return jsonb_build_object('shown', 0, 'total', 0, 'products', '[]'::jsonb);
+  end if;
+
+  return (
+    with cards as materialized (
+      select c.catalog_product_id as product_id, c.prompt_result_id, c.platform, c.created_at
+      from public.prompt_result_shopping_cards c
+      join public.catalog_products p
+        on p.id = c.catalog_product_id and p.brand_id = p_brand_id and p.removed_at is null
+      where c.brand_id = p_brand_id
+        and c.matched_brand_role = 'own'
+        and c.catalog_match in ('listing', 'gtin', 'url')
+        and c.created_at >= v_from
+        and (p_platforms is null or c.platform = any (p_platforms))
+        and (p_regions is null or c.region = any (p_regions))
+        and (p_chatgpt_regions is null or c.platform <> 'chatgpt-shopping'
+             or c.region = any (p_chatgpt_regions))
+    ),
+    shelf as materialized (
+      select k.product_id, count(distinct k.prompt_result_id) as answers
+      from cards k
+      group by k.product_id
+    ),
+    gone as materialized (
+      select s.product_id, stock.changed_at, stock.url as variant_url,
+        greatest(stock.changed_at, (
+          select max(v.removed_at) from public.catalog_variants v
+          where v.product_id = s.product_id
+            and v.removed_at is not null
+            and not public.catalog_sold_out(v.availability))) as since
+      from shelf s
+      cross join lateral (
+        select max(coalesce(v.stock_changed_at, v.updated_at)) as changed_at, min(v.url) as url,
+          bool_and(public.catalog_sold_out(v.availability)) as sold_out
+        from public.catalog_variants v
+        where v.product_id = s.product_id and v.removed_at is null
+      ) stock
+      where stock.sold_out
+    ),
+    -- The cards shown once the product had sold out.
+    late as materialized (
+      select k.*, g.changed_at, g.variant_url
+      from cards k
+      join gone g on g.product_id = k.product_id and k.created_at >= g.since
+    ),
+    sold_out as materialized (
+      select k.product_id, k.changed_at, k.variant_url,
+        count(distinct k.prompt_result_id) as answers,
+        count(distinct (k.created_at at time zone 'utc')::date) as days,
+        array_agg(distinct k.platform order by k.platform) as platforms,
+        max(k.created_at) as seen_at
+      from late k
+      group by k.product_id, k.changed_at, k.variant_url
+    ),
+    listed as materialized (
+      select o.*, p.title, coalesce(p.url, o.variant_url) as url, p.source
+      from sold_out o
+      join public.catalog_products p on p.id = o.product_id
+      order by o.answers desc, o.days desc, p.title, p.id
+      limit 100
+    ),
+    categories as materialized (
+      select distinct pc.category_id
+      from listed l
+      join public.catalog_product_categories pc on pc.product_id = l.product_id
+    ),
+    -- Every live product of those categories, with a page, in stock.
+    stocked as materialized (
+      select pc.category_id, p.id, p.title, coalesce(p.url, stock.url) as url,
+        coalesce(s.answers, 0) as answers
+      from categories c
+      join public.catalog_product_categories pc on pc.category_id = c.category_id
+      join public.catalog_products p on p.id = pc.product_id and p.removed_at is null
+      join (
+        select v.product_id, min(v.url) as url
+        from public.catalog_variants v
+        where v.brand_id = p_brand_id
+          and v.removed_at is null
+          and lower(regexp_replace(v.availability, '[\s-]+', '_', 'g'))
+            in ('in_stock', 'instock', 'available', 'limited_availability')
+        group by v.product_id
+      ) stock on stock.product_id = p.id
+      left join shelf s on s.product_id = p.id
+      where coalesce(p.url, stock.url) is not null
+    ),
+    ranked as materialized (
+      select k.*,
+        count(*) over (partition by k.category_id) as size,
+        row_number() over (partition by k.category_id order by k.answers desc, k.title, k.id) as place
+      from stocked k
+    ),
+    asked as (
+      select a.product_id, a.prompt_id, a.text, a.answers,
+        count(*) over (partition by a.product_id) as prompts,
+        row_number() over (partition by a.product_id order by a.answers desc, a.text, a.prompt_id)
+          as place
+      from (
+        select k.product_id, q.id as prompt_id, q.text,
+          count(distinct k.prompt_result_id) as answers
+        from listed l
+        join late k on k.product_id = l.product_id
+        join public.prompt_results r on r.id = k.prompt_result_id
+        join public.prompts q on q.id = r.prompt_id
+        group by k.product_id, q.id, q.text
+      ) a
+    )
+    select jsonb_build_object(
+      'shown', (select count(*) from shelf),
+      'total', (select count(*) from sold_out),
+      'products', coalesce(
+        (
+          select jsonb_agg(jsonb_build_object(
+            'product_id',   l.product_id,
+            'title',        l.title,
+            'url',          l.url,
+            'answers',      l.answers,
+            'days',         l.days,
+            'platforms',    l.platforms,
+            'seen_at',      l.seen_at,
+            'prompts',      coalesce((
+              select jsonb_agg(a.text order by a.place)
+              from asked a where a.product_id = l.product_id and a.place <= 2), '[]'::jsonb),
+            'prompt_count', coalesce((
+              select max(a.prompts) from asked a where a.product_id = l.product_id), 0),
+            'alternatives', coalesce((
+              select jsonb_agg(jsonb_build_object('title', r.title, 'url', r.url) order by r.place)
+              from ranked r
+              where r.place <= 3
+                and r.category_id = (
+                  select n.category_id
+                  from public.catalog_product_categories pc
+                  join ranked n on n.category_id = pc.category_id and n.place = 1
+                  where pc.product_id = l.product_id
+                  order by n.size, n.category_id
+                  limit 1)), '[]'::jsonb),
+            'stock_as_of',  coalesce((
+              select case when cs.last_status = 'ok' then cs.last_synced_at else cs.last_ok_at end
+              from public.catalog_sources cs
+              where cs.brand_id = p_brand_id
+                and 'src_' || replace(cs.id::text, '-', '') = l.source), l.changed_at))
+            order by l.answers desc, l.days desc, l.title, l.product_id)
+          from listed l
+        ),
+        '[]'::jsonb))
+  );
+end;
+$$;
+
+comment on function public.shopping_sold_out_products(uuid, integer, text[], text[], text[]) is
+  'Catalog products on an AI shopping card after their every variant sold out, with in-stock products of the same category (#4233). Members with brand access and the service role.';
+
+revoke all on function public.shopping_sold_out_products(uuid, integer, text[], text[], text[])
+  from public, anon;
+grant execute on function public.shopping_sold_out_products(uuid, integer, text[], text[], text[])
+  to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00800_brand_notes.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00800: a brand's own notes on the visibility trend (#4234)
+-- ============================================================================
+-- The trend marks the days prompts were added and actions were completed. It
+-- couldn't show what happened outside Ansvisor: a new site, a campaign, a
+-- price change, press coverage. A note is a day, a short title and an
+-- optional longer text.
+--
+-- Everyone who may see the brand reads its notes; Admins and Managers write
+-- them, as brand_favorite_sites (00772). The demo brand refuses writes.
+--
+-- Schema only, applied in seconds: a new, empty table.
+
+set lock_timeout = '5s';
+
+create table if not exists public.brand_notes (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  -- The day it happened, not the day it was written.
+  day date not null,
+  title text not null
+    constraint brand_notes_title check (char_length(btrim(title)) between 1 and 80),
+  body text not null default ''
+    constraint brand_notes_body check (char_length(body) <= 1000),
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- The trend's read: a brand's notes over a range of days.
+create index if not exists brand_notes_brand_day_idx
+  on public.brand_notes (brand_id, day desc);
+create index if not exists brand_notes_org_idx
+  on public.brand_notes (organization_id);
+
+create or replace trigger brand_notes_updated_at
+  before update on public.brand_notes
+  for each row execute function public.handle_updated_at();
+
+-- ─── Who reads and writes ───────────────────────────────────────────────────
+
+alter table public.brand_notes enable row level security;
+revoke all on table public.brand_notes from anon, authenticated;
+grant select, insert, delete on table public.brand_notes to authenticated;
+-- A note never moves to another brand, and its writer stays who wrote it.
+grant update (day, title, body) on table public.brand_notes to authenticated;
+grant all on table public.brand_notes to service_role;
+
+drop policy if exists "brand_notes: member read" on public.brand_notes;
+create policy "brand_notes: member read"
+  on public.brand_notes
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "brand_notes: admin/manager insert" on public.brand_notes;
+create policy "brand_notes: admin/manager insert"
+  on public.brand_notes
+  for insert
+  to authenticated
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role in ('admin', 'manager')
+        and b.organization_id = brand_notes.organization_id
+    )
+    and created_by = auth.uid()
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_notes: admin/manager update" on public.brand_notes;
+create policy "brand_notes: admin/manager update"
+  on public.brand_notes
+  for update
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_notes: admin/manager delete" on public.brand_notes;
+create policy "brand_notes: admin/manager delete"
+  on public.brand_notes
+  for delete
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+create or replace trigger brand_notes_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_notes
+  for each row execute function public.refuse_demo_brand_writes();
+
+comment on table public.brand_notes is
+  'Visibility › Overview (00800): what happened outside Ansvisor, by day, written by a brand''s Admins and Managers and marked on the trend.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00801_visibility_goal.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00801: a brand's goal with a date (#4235)
+-- ============================================================================
+-- A KPI's target said how far, never by when. A brand now has one goal with a
+-- date: its Visibility score, its rank on the leaderboard or its share of
+-- voice, a target and the day to reach it by.
+--
+-- It lives on the KPI's own row, so the Action Center's target and the goal
+-- are one number: goal_starts_on and goal_ends_on, on at most one KPI per
+-- brand. The rank is a kpi_key of its own ('leaderboard_rank'), which the KPI
+-- page doesn't list. The start, the figure now and On track or Behind are
+-- worked out when they are read; nothing computed is kept.
+--
+--   * save_visibility_goal: sets it in one step, moving the dates off the KPI
+--     that had them. As the caller: kpi_definitions' policies decide who may.
+--   * mark_brand_kpi_setup and seed_kpi_presets: a goal set before the KPI
+--     tab was ever opened doesn't take the ready-made KPIs away (00163).
+--
+-- Schema and functions only: two empty columns, applied in seconds.
+
+set lock_timeout = '5s';
+
+alter table public.kpi_definitions
+  add column if not exists goal_starts_on date,
+  add column if not exists goal_ends_on date;
+
+alter table public.kpi_definitions
+  drop constraint if exists kpi_definitions_goal_days;
+alter table public.kpi_definitions
+  add constraint kpi_definitions_goal_days check (
+    (goal_starts_on is null) = (goal_ends_on is null)
+    and (goal_ends_on is null or goal_ends_on >= goal_starts_on + 13)
+  );
+
+create unique index if not exists kpi_definitions_one_goal_idx
+  on public.kpi_definitions (brand_id) where goal_ends_on is not null;
+
+comment on column public.kpi_definitions.goal_starts_on is
+  'The first day of the brand''s goal with a date (00801); null on every other KPI.';
+comment on column public.kpi_definitions.goal_ends_on is
+  'The day the goal is to be reached by (00801); kept once it passed, so its result still shows.';
+
+-- p_restart: a new goal, from today. Without it, a goal on the same measure
+-- keeps its first day, so a corrected target or day doesn't start it over.
+create or replace function public.save_visibility_goal(
+  p_brand_id uuid,
+  p_kpi_key text,
+  p_target numeric,
+  p_ends_on date,
+  p_restart boolean default false
+)
+returns void
+language plpgsql
+security invoker
+set search_path to 'public'
+as $$
+declare
+  v_today date := (now() at time zone 'utc')::date;
+begin
+  if p_kpi_key not in ('ai_visibility', 'leaderboard_rank', 'share_of_voice')
+     or p_target is null or p_target <= 0 or p_target > 100
+     or p_ends_on is null or p_ends_on < v_today then
+    raise exception 'invalid goal' using errcode = '22023';
+  end if;
+
+  -- The rank is no KPI of the Action Center's: without its goal, its row goes.
+  delete from public.kpi_definitions
+   where brand_id = p_brand_id
+     and kpi_key = 'leaderboard_rank'
+     and p_kpi_key <> 'leaderboard_rank';
+
+  update public.kpi_definitions
+     set goal_starts_on = null, goal_ends_on = null, updated_at = now()
+   where brand_id = p_brand_id
+     and kpi_key <> p_kpi_key
+     and goal_ends_on is not null;
+
+  insert into public.kpi_definitions as d
+    (brand_id, kpi_key, target, timeframe, is_active, goal_starts_on, goal_ends_on)
+  values (p_brand_id, p_kpi_key, p_target, 'monthly', true, v_today, p_ends_on)
+  on conflict (brand_id, kpi_key) do update
+     set target = excluded.target,
+         is_active = true,
+         goal_starts_on = case
+           when p_restart or d.goal_starts_on is null then v_today
+           else d.goal_starts_on
+         end,
+         goal_ends_on = excluded.goal_ends_on,
+         updated_at = now();
+end;
+$$;
+
+revoke all on function public.save_visibility_goal(uuid, text, numeric, date, boolean)
+  from public, anon;
+grant execute on function public.save_visibility_goal(uuid, text, numeric, date, boolean)
+  to authenticated, service_role;
+
+comment on function public.save_visibility_goal(uuid, text, numeric, date, boolean) is
+  'Sets a brand''s one goal with a date (00801) on a KPI''s row, as the caller.';
+
+-- ── The ready-made KPIs (00163) ─────────────────────────────────────────────
+-- As before, but a row that carries the goal doesn't count as setting KPIs up.
+
+create or replace function public.mark_brand_kpi_setup()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if new.goal_ends_on is not null then
+    return new;
+  end if;
+  update public.brands
+     set kpi_setup_at = now()
+   where id = new.brand_id
+     and kpi_setup_at is null;
+  return new;
+end;
+$$;
+
+create or replace function public.seed_kpi_presets(p_brand_id uuid, p_kpis jsonb)
+returns boolean
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_org     uuid;
+  v_setup   timestamptz;
+begin
+  select b.organization_id, b.kpi_setup_at
+    into v_org, v_setup
+  from public.brands b
+  where b.id = p_brand_id
+  for update;
+  if not found then
+    return false;
+  end if;
+
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid()
+      and p.organization_id = v_org
+      and p.role = any (array['admin', 'manager']::public.user_role[])
+      and public.can_access_brand(p_brand_id)
+  ) then
+    raise exception 'Only admins and managers can set up KPIs' using errcode = '42501';
+  end if;
+
+  if v_setup is not null
+     or exists (
+       select 1 from public.kpi_definitions d
+       where d.brand_id = p_brand_id and d.goal_ends_on is null
+     ) then
+    return false;
+  end if;
+
+  insert into public.kpi_definitions (brand_id, kpi_key, target, timeframe, is_active)
+  select p_brand_id, k.value->>'key', (k.value->>'target')::numeric, 'monthly', true
+  from jsonb_array_elements(coalesce(p_kpis, '[]'::jsonb)) k
+  where coalesce(k.value->>'key', '') <> ''
+    and (k.value->>'target')::numeric > 0
+  on conflict (brand_id, kpi_key) do nothing;
+
+  return found;
+end;
+$$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00803_unsteady_prompts.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Prompts AI names the brand in only sometimes (owner, 30 Dec 2026).
+--
+-- unsteady_prompts(brand, region) reads mentions_prompt_daily (00157) for the
+-- last 30 UTC days and answers the brand's tracked prompts, with each platform
+-- they are unsteady on:
+--
+--   * unsteady over 30 days: the brand is named in 20% to 80% of that
+--     platform's answers, over at least 14 days with an answer;
+--   * and not settled since: named in under 70% of the last 7 days' answers,
+--     of which there are at least 3. A prompt AI names steadily now is left
+--     out, whatever the month says.
+--
+-- Platform by platform, not over all of them: a prompt named sometimes on one
+-- and never on the others reads as "rarely" on average.
+--
+-- Answers null for a brand the caller can't see. Function only: nothing is
+-- stored or filled, so it applies in seconds.
+
+create or replace function public.unsteady_prompts(
+  p_brand_id uuid,
+  p_region   text default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_today  date := (now() at time zone 'utc')::date;
+  v_result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with sums as (
+    select d.prompt_id, d.platform,
+           count(distinct d.day)                                   as days,
+           sum(d.answer_count)                                     as answers,
+           sum(d.mention_answers)                                  as named,
+           sum(d.answer_count)    filter (where d.day > v_today - 7) as answers_7,
+           sum(d.mention_answers) filter (where d.day > v_today - 7) as named_7
+    from public.mentions_prompt_daily d
+    where d.brand_id = p_brand_id
+      and d.day > v_today - 30
+      and d.platform is not null
+      and (p_region is null or d.region = p_region)
+    group by d.prompt_id, d.platform
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'prompt_id', s.prompt_id,
+           'platform',  s.platform,
+           'answers',   s.answers,
+           'named',     s.named,
+           'answers_7', s.answers_7,
+           'named_7',   s.named_7) order by s.prompt_id, s.platform), '[]'::jsonb)
+  into v_result
+  from sums s
+  join public.prompts p on p.id = s.prompt_id and p.is_active
+  where s.days >= 14
+    and s.named * 5 between s.answers and s.answers * 4
+    and s.answers_7 >= 3
+    and s.named_7 * 10 < s.answers_7 * 7;
+
+  return v_result;
+end;
+$$;
+
+revoke all on function public.unsteady_prompts(uuid, text) from public, anon;
+grant execute on function public.unsteady_prompts(uuid, text) to authenticated, service_role;
+
+comment on function public.unsteady_prompts(uuid, text) is
+  'The tracked prompts AI names the brand in only sometimes (00803): per platform, 20-80% of the last 30 days'' answers over 14 days or more, and under 70% of the last 7 days''. Null for a brand the caller can''t see.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00804_cluster_steadiness.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- How steadily AI names the brand for each group of prompts (owner,
+-- 30 Dec 2026): what Content › Opportunities labels, filters and closes by.
+--
+-- cluster_steadiness(brand) answers one row per prompt cluster that is either
+--
+--   * unsteady: some of its prompts are in unsteady_prompts (00803), which
+--     holds that rule. The row carries how many, their answers and the ones
+--     naming the brand over 30 and 7 days, and both by day, oldest first; or
+--   * steady: every one of its active prompts was named in 70% or more of the
+--     last 7 days' answers, on every platform with at least 3 of them.
+--
+-- The rest are left out. Read by the server only. Function only: nothing is
+-- stored or filled, so it applies in seconds.
+
+set lock_timeout = '5s';
+
+create or replace function public.cluster_steadiness(p_brand_id uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+as $$
+  with today as (
+    select (now() at time zone 'utc')::date as day
+  ),
+  members as (
+    select m.cluster_id, m.prompt_id
+    from public.prompt_clusters c
+    join public.prompt_cluster_members m on m.cluster_id = c.id
+    join public.prompts p on p.id = m.prompt_id and p.is_active
+    where c.brand_id = p_brand_id
+  ),
+  unsteady as materialized (
+    select m.cluster_id, m.prompt_id, u.cell ->> 'platform' as platform
+    from jsonb_array_elements(public.unsteady_prompts(p_brand_id)) as u(cell)
+    join members m on m.prompt_id = (u.cell ->> 'prompt_id')::uuid
+  ),
+  by_day as (
+    select u.cluster_id, d.day, sum(d.answer_count) as answers, sum(d.mention_answers) as named
+    from today t
+    join public.mentions_prompt_daily d on d.brand_id = p_brand_id and d.day > t.day - 30
+    join unsteady u on u.prompt_id = d.prompt_id and u.platform = d.platform
+    group by u.cluster_id, d.day
+  ),
+  unsteady_clusters as (
+    select c.cluster_id, c.prompts,
+           jsonb_agg(coalesce(b.answers, 0) order by g.n) as answers,
+           jsonb_agg(coalesce(b.named, 0)   order by g.n) as named
+    from (
+      select cluster_id, count(distinct prompt_id) as prompts
+      from unsteady group by cluster_id
+    ) c
+    cross join generate_series(0, 29) as g(n)
+    cross join today t
+    left join by_day b on b.cluster_id = c.cluster_id and b.day = t.day - 29 + g.n
+    group by c.cluster_id, c.prompts
+  ),
+  week as (
+    select d.prompt_id, sum(d.answer_count) as answers, sum(d.mention_answers) as named
+    from public.mentions_prompt_daily d, today t
+    where d.brand_id = p_brand_id
+      and d.day > t.day - 7
+      and d.platform is not null
+    group by d.prompt_id, d.platform
+    having sum(d.answer_count) >= 3
+  ),
+  steady_prompts as (
+    select prompt_id from week
+    group by prompt_id
+    having bool_and(named * 10 >= answers * 7)
+  ),
+  steady_clusters as (
+    select m.cluster_id
+    from members m
+    left join steady_prompts s on s.prompt_id = m.prompt_id
+    group by m.cluster_id
+    having bool_and(s.prompt_id is not null)
+  )
+  select coalesce(jsonb_agg(r.o), '[]'::jsonb)
+  from (
+    select jsonb_build_object('cluster_id', cluster_id, 'prompts', prompts,
+                              'answers', answers, 'named', named) as o
+    from unsteady_clusters
+    union all
+    select jsonb_build_object('cluster_id', cluster_id, 'steady', true)
+    from steady_clusters
+  ) r;
+$$;
+
+revoke all on function public.cluster_steadiness(uuid) from public, anon, authenticated;
+grant execute on function public.cluster_steadiness(uuid) to service_role;
+
+comment on function public.cluster_steadiness(uuid) is
+  'Per prompt cluster of a brand (00804): the prompts AI names it for only sometimes, with 30 days of answers and namings by day, or that every prompt is named steadily over the last 7 days. Server only.';
+
+notify pgrst, 'reload schema';
+

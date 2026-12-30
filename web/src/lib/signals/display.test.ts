@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { Signal } from './map';
 import { NO_WHERE } from './where';
-import { signalAffected, signalTexts } from './display';
+import { libraryTargetCount, signalAffected, signalTexts } from './display';
 
 // The real English copy, behind the plain (key, values) shape the display
 // helpers take from useTranslations.
@@ -203,6 +203,27 @@ describe('signalTexts', () => {
       title: 'Coverage dropped in AEO',
       description: 'You now appear on 25% of its 12 prompts, down from 50%.',
     });
+  });
+
+  it('names the topic of prompts AI names the brand in only sometimes, with both shares', () => {
+    const unsteady = signal({
+      kind: 'topic_unsteady',
+      payload: {
+        entity: 'prompts',
+        topicName: 'Subscriptions',
+        prompts: 3,
+        targets: [{ id: 'p1', label: 'Best coffee subscription?' }, { id: 'p2' }, { id: 'p3' }],
+      },
+      previousValue: 50,
+      currentValue: 30,
+    });
+    expect(signalTexts(unsteady, tTexts)).toEqual({
+      title: 'Sometimes named: Subscriptions',
+      description:
+        'AI names you on some days and not on others for 3 prompts: in 30% of the last 7 days’ answers, 50% of the last 30 days’.',
+    });
+    // Its value is a share, never how many prompts it is about.
+    expect(libraryTargetCount(unsteady, [1, 2, 3])).toBe(3);
   });
 
   it('names the lost page, and the platform when it was lost on one', () => {

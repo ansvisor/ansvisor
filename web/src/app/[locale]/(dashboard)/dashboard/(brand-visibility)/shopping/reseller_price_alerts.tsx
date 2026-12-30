@@ -11,7 +11,8 @@ import {
   type ResellerPriceAlert,
 } from '@/lib/shopping-reseller-price-alert';
 
-function formatPrice(locale: string, amount: number, currency: string): string {
+/** A price in the page's language: "$120.00", "1.099,00 ₺". */
+export function formatPrice(locale: string, amount: number, currency: string): string {
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
   } catch {

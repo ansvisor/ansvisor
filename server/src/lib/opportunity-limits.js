@@ -224,19 +224,20 @@ export function openOpportunityOn(rows, clusterId) {
  * instead of all landing in its strongest one. The no-topic scope (null)
  * counts as one topic. With `fill`, a request for more than one per topic
  * is topped up from the best of the rest. In a brand's first week
- * (`preview`) a cluster needs no answers: it is ranked on demand.
+ * (`preview`) a cluster needs no answers: it is ranked on demand. `leadId`
+ * is picked first, whatever its score.
  */
 export function pickClusters(
   candidates,
   covered,
   count = OPPORTUNITIES_PER_RUN,
-  { fill = false, preview = false } = {},
+  { fill = false, preview = false, leadId = null } = {},
 ) {
   const topics = new Set();
   const picked = [];
   const ranked = [...candidates]
     .filter((c) => (preview || hasAnswers(c)) && !covered.has(c.id))
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => (b.id === leadId) - (a.id === leadId) || b.score - a.score);
   for (const c of ranked) {
     const topic = c.topicId ?? null;
     if (topics.has(topic)) continue;

@@ -211,6 +211,7 @@ function serverPageData(data: PromptsPageData, now: number): PromptsPageData {
     positions: {},
     volumes: [],
     improving: {},
+    unsteady: undefined,
     server: buildPromptRosterSummary(data, now),
   };
 }

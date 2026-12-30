@@ -189,6 +189,10 @@ export async function getOpportunities(
     stage?: string;
     /** '1' also counts them by stage, the stage filter aside: the page's stage row. */
     withStages?: string;
+    /** '1' keeps only the ones AI names the brand for sometimes. */
+    unsteady?: string;
+    /** '1' also labels and counts those: the page's own read. */
+    withUnsteady?: string;
     limit?: number;
     offset?: number;
     sort?: string;
@@ -217,6 +221,11 @@ export async function getOpportunities(
    * null when they couldn't be counted. Older APIs send none.
    */
   stages?: OpportunityStageCounts | null;
+  /**
+   * With `withUnsteady`, how many AI names the brand for only sometimes, under
+   * the other filters; null when unread. Older APIs send none.
+   */
+  unsteadyCount?: number | null;
 }> {
   const session = await getSession();
 
@@ -233,6 +242,8 @@ export async function getOpportunities(
   if (filters?.hideOnSite) params.set('hide_on_site', filters.hideOnSite);
   if (filters?.stage) params.set('stage', filters.stage);
   if (filters?.withStages) params.set('with_stages', filters.withStages);
+  if (filters?.unsteady) params.set('unsteady', filters.unsteady);
+  if (filters?.withUnsteady) params.set('with_unsteady', filters.withUnsteady);
   if (filters?.limit) params.set('limit', String(filters.limit));
   if (filters?.offset) params.set('offset', String(filters.offset));
   if (filters?.sort) params.set('sort', filters.sort);

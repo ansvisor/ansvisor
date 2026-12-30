@@ -524,6 +524,65 @@ export const promptTarget = (texts) => (p) => ({
   volume: p.volume ?? 0,
 });
 
+/**
+ * The topics AI names the brand in only sometimes: the prompts
+ * unsteady_prompts (00803) gives, one signal per topic with enough of them,
+ * near-alike questions together. A topic that already has a signal of its
+ * own tonight (uncovered, partial, slipping, dropped) is left to it.
+ */
+export function unsteadyTopics({ cells, stats, names, texts, t }) {
+  const byPrompt = new Map();
+  for (const cell of cells ?? []) {
+    byPrompt.set(cell.prompt_id, [...(byPrompt.get(cell.prompt_id) ?? []), cell]);
+  }
+  const taken = new Set(
+    c
+      .topicCoverage(stats, t)
+      .filter((topic) => c.classifyTopic(topic, t))
+      .map((topic) => topic.topicId),
+  );
+  const byTopic = new Map();
+  for (const p of stats) {
+    if (!p.topic_id || taken.has(p.topic_id) || !byPrompt.has(p.prompt_id)) continue;
+    byTopic.set(p.topic_id, [...(byTopic.get(p.topic_id) ?? []), p]);
+  }
+  const found = [];
+  for (const [topicId, prompts] of byTopic) {
+    if (prompts.length < t.promptGroupMin) continue;
+    const on = prompts.flatMap((p) => byPrompt.get(p.prompt_id));
+    const share = (named, answers) => {
+      const sum = (key) => on.reduce((n, cell) => n + (Number(cell[key]) || 0), 0);
+      return Math.round((sum(named) / Math.max(sum(answers), 1)) * 100);
+    };
+    const ordered = [...prompts].sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0));
+    const target = promptTarget(texts);
+    found.push({
+      ...group(
+        'topic_unsteady',
+        'prompts',
+        ordered,
+        // A page is mapped to it, or one of the brand's has been cited for it.
+        (p) => ({
+          ...target(p),
+          mapped: Boolean(p.has_target_url || p.cur_citation_days || p.prev_citation_days),
+        }),
+        AI,
+        {
+          topicId,
+          topicName: names.get(topicId) ?? '',
+          prompts: prompts.length,
+          platforms: [...new Set(on.map((cell) => cell.platform))],
+        },
+      ),
+      dedupKey: `topic_unsteady:${topicId}`,
+      // The 30 days' share, then the last 7 days': two windows, so no change.
+      previousValue: share('named', 'answers'),
+      currentValue: share('named_7', 'answers_7'),
+    });
+  }
+  return found;
+}
+
 // ─── The families ───────────────────────────────────────────────────────────
 
 const FAMILIES = [
@@ -581,6 +640,22 @@ const FAMILIES = [
         );
       }
       return cap(found, (x) => x.payload.prompts);
+    },
+  },
+
+  {
+    // Apart from the topics': its read failing leaves theirs standing.
+    name: 'unsteady',
+    requires: ['tracking', 'topics'],
+    kinds: ['topic_unsteady'],
+    async run(ctx) {
+      const [cells, stats, names, texts] = await Promise.all([
+        rpc('unsteady_prompts', { p_brand_id: ctx.brandId }),
+        ctx.prompts(),
+        ctx.topicNames(),
+        ctx.promptTexts(),
+      ]);
+      return cap(unsteadyTopics({ cells, stats, names, texts, t }), (x) => x.payload.prompts);
     },
   },
 
@@ -1178,6 +1253,44 @@ const FAMILIES = [
     },
   },
 
+  // Products AI answers show at another price than the catalog's (#4232), on
+  // cards to the brand's own site: the rule Product Visibility lists them by
+  // (shopping_price_differences, 00798), seen on several days. A brand with
+  // no catalog has none.
+  {
+    name: 'answerPrices',
+    requires: ['tracking'],
+    kinds: ['answer_price_mismatch'],
+    async run(ctx) {
+      const read = await rpc('shopping_price_differences', {
+        p_brand_id: ctx.brandId,
+        p_days: t.answerPriceWindowDays,
+      });
+      const rows = (read?.products ?? []).filter(
+        (row) => row.url && Number(row.days) >= t.answerPriceMinDays,
+      );
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'answer_price_mismatch',
+          'pages',
+          rows,
+          (row) => ({
+            id: row.url,
+            label: String(row.title ?? '').slice(0, 300),
+            productId: row.product_id,
+            answerPrice: Number(row.answer_price),
+            catalogPrice: Number(row.catalog_price),
+            currency: row.currency,
+            platform: row.platform,
+            days: Number(row.days),
+          }),
+          AI,
+        ),
+      ];
+    },
+  },
+
   // AI Traffic Analytics' alerts (AT-013, spec §3.8). A new platform sending
   // visits is good news with no work behind it, so it is a recorder kind of
   // its own (signals/traffic-platforms.js), not a library one.
@@ -1474,6 +1587,49 @@ const FAMILIES = [
         );
       }
       return found;
+    },
+  },
+
+  // Sold-out products AI answers recommend (#4233): the rule Product
+  // Visibility lists them by (shopping_sold_out_products, 00799), on cards
+  // on several days, with stock read lately. A brand with no catalog has none.
+  {
+    name: 'soldOutProducts',
+    requires: ['tracking'],
+    kinds: ['sold_out_recommended'],
+    async run(ctx) {
+      const now = ctx.now.getTime();
+      const read = await rpc('shopping_sold_out_products', {
+        p_brand_id: ctx.brandId,
+        p_days: t.soldOutWindowDays,
+      });
+      const stockSince = now - t.soldOutStockMaxAgeDays * DAY_MS;
+      const rows = (read?.products ?? []).filter(
+        (row) =>
+          row.url &&
+          Number(row.days) >= t.soldOutMinDays &&
+          Date.parse(row.stock_as_of) >= stockSince,
+      );
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'sold_out_recommended',
+          'pages',
+          rows,
+          (row) => ({
+            id: row.url,
+            label: String(row.title ?? '').slice(0, 300),
+            productId: row.product_id,
+            answers: Number(row.answers),
+            days: Number(row.days),
+            alternatives: (row.alternatives ?? []).slice(0, 3).map((a) => ({
+              title: String(a.title ?? '').slice(0, 300),
+              url: a.url,
+            })),
+          }),
+          AI,
+        ),
+      ];
     },
   },
   // Ads Phase 1 P4: Google spend rising on prompts AI already picks the brand

@@ -181,6 +181,7 @@ import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks
 import { AddChoice } from '@/components/prompts/add-choice';
 import { FirstResultsLine } from '@/components/prompts/first-results-line';
 import { countRivalLeads, type RivalLead } from '@/lib/rival-leads';
+import { unsteadyByPrompt, type UnsteadyPrompts } from '@/lib/unsteady-prompts';
 import { getFirstResults } from '@/lib/actions/first-results';
 import {
   FIRST_RESULTS_POLL_MS,
@@ -334,6 +335,7 @@ import { PromptsTableLoading } from './_table-loading';
 import { TableWidths, useTableWidths } from './_table-widths';
 import type { RunProgress } from '@/lib/run-progress';
 import { TODAY_COLUMN, TodayCell } from './_today-cell';
+import { UnsteadyLabel } from './_unsteady-label';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
@@ -1727,6 +1729,8 @@ export default function PromptsPage() {
     brandId: string;
     byPrompt: Record<string, ImprovingAction>;
   } | null>(null);
+  // Those AI names the brand in only sometimes (00803), read with the rows.
+  const [unsteadyRead, setUnsteadyRead] = useState<UnsteadyPrompts | null>(null);
   // The active prompts with no answers yet (Track now), read with the rows;
   // null when that read failed.
   const [withoutAnswers, setWithoutAnswers] = useState<{
@@ -1814,6 +1818,7 @@ export default function PromptsPage() {
         setVisibility(page.visibility);
         setPositions(page.positions);
         setImprovingRead({ brandId, byPrompt: page.improving ?? {} });
+        setUnsteadyRead(page.unsteady ?? null);
         if (page.withoutAnswers !== undefined) {
           setWithoutAnswers({ brandId, ids: page.withoutAnswers });
         }
@@ -2906,6 +2911,7 @@ export default function PromptsPage() {
                 rival={rival}
                 onRivalChange={changeRival}
                 moves={promptMoves}
+                unsteady={unsteadyRead}
                 movesPeriod={movesPeriod}
                 justIn={runProgress ? runLit : justIn}
                 runRows={runProgress?.rows ?? null}
@@ -3602,6 +3608,7 @@ function AllPromptsTab({
   rival = null,
   onRivalChange,
   moves = null,
+  unsteady = null,
   movesPeriod = 'day',
   justIn,
   runRows = null,
@@ -3700,6 +3707,8 @@ function AllPromptsTab({
   onRivalChange?: (rival: PickedRival | null) => void;
   /** Performance › Lost and Won's prompts; null until read (a large brand's come with its page). */
   moves?: PromptMoves | null;
+  /** The prompts named only sometimes; null when unread (a large brand's come with its page). */
+  unsteady?: UnsteadyPrompts | null;
   /** The period Lost and Won compare, the closest to the range. */
   movesPeriod?: LostPeriod;
   /** Prompts whose first answers just landed (useJustIn): lit for a moment. */
@@ -4564,6 +4573,10 @@ function AllPromptsTab({
   );
   // Lost and Won's prompts as sets, for the filter and the counts.
   const movedPrompts = useMemo(() => moveSets(moves, platformFilter), [moves, platformFilter]);
+  const unsteadyRows = useMemo(
+    () => unsteady && unsteadyByPrompt(unsteady, platformFilter),
+    [unsteady, platformFilter],
+  );
   // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
   const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
@@ -4869,7 +4882,13 @@ function AllPromptsTab({
       server && serverPage
         ? serverPage.stageSummary
         : stageSummaries(
-            performancePrompts(platformed, performanceFilter, positions, movedPrompts),
+            performancePrompts(
+              platformed,
+              performanceFilter,
+              positions,
+              movedPrompts,
+              unsteadyRows,
+            ),
             stageOf,
             // A prompt with no answers in the range shows a dash, so it isn't averaged in.
             (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
@@ -4881,6 +4900,7 @@ function AllPromptsTab({
       performanceFilter,
       positions,
       movedPrompts,
+      unsteadyRows,
       stageOf,
       visibility,
     ],
@@ -4910,16 +4930,21 @@ function AllPromptsTab({
     () =>
       server && serverPage
         ? serverPage.performanceCounts
-        : countPerformance(staged, positions, movedPrompts),
-    [server, serverPage, staged, positions, movedPrompts],
+        : countPerformance(staged, positions, movedPrompts, unsteadyRows),
+    [server, serverPage, staged, positions, movedPrompts, unsteadyRows],
   );
+  // The rows named only sometimes, for their label: a large brand's with its page.
+  const unsteadyOf = (id: string) => (server ? serverPage?.unsteady?.[id] : unsteadyRows?.get(id));
+  const unsteadyKnown = server ? Boolean(serverPage?.unsteady) : unsteadyRows !== null;
   // Lost and Won wait for their read (a large brand's come with its page);
   // Won has none for 30 days of a brand too large to read them.
-  const moveCountShown = (value: PerformanceFilter) =>
-    !isMoveFilter(value) ||
-    (server
+  const performanceCountShown = (value: PerformanceFilter) => {
+    if (value === 'unsteady') return unsteadyKnown;
+    if (!isMoveFilter(value)) return true;
+    return server
       ? serverPage !== null && !serverPage.partial
-      : moves !== null && !(value === 'won' && moves.wonUnavailable));
+      : moves !== null && !(value === 'won' && moves.wonUnavailable);
+  };
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -4928,7 +4953,7 @@ function AllPromptsTab({
         ? tPerformance('all')
         : tPerformance('option', {
             label: tPerformance(value),
-            count: moveCountShown(value)
+            count: performanceCountShown(value)
               ? format.number(performanceCounts[value] ?? 0)
               : tPerformance('noCount'),
           }),
@@ -4939,6 +4964,7 @@ function AllPromptsTab({
     tPerformance(`movesTitle.${movesPeriod}`),
     tPerformance('movesRule'),
     ...(!server && moves?.wonUnavailable ? [tPerformance('wonTooLarge')] : []),
+    tPerformance('unsteadyRule'),
   ].join(' ');
 
   const filtered = useMemo(
@@ -4954,6 +4980,7 @@ function AllPromptsTab({
               demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
               stageOf,
               moves: movedPrompts,
+              unsteady: unsteadyRows,
             },
             now,
           ),
@@ -4969,6 +4996,7 @@ function AllPromptsTab({
       demandByPromptId,
       stageOf,
       movedPrompts,
+      unsteadyRows,
       now,
     ],
   );
@@ -6820,8 +6848,9 @@ function AllPromptsTab({
                           {tFirstResults('fixFirst')}
                         </button>
                       )}
-                      {(p.tags ?? []).length > 0 && (
+                      {((p.tags ?? []).length > 0 || unsteadyOf(p.id)) && (
                         <div className="mt-1 flex flex-wrap gap-1">
+                          <UnsteadyLabel on={unsteadyOf(p.id)} />
                           {(p.tags ?? []).map((tag) => (
                             <Badge key={tag} variant="secondary" className="text-[10px]">
                               {tag}
@@ -6956,7 +6985,9 @@ function AllPromptsTab({
           ) : performanceFilter !== 'all' && staged.length > 0 ? (
             // Rows are there, just none in this group: lead back to them.
             <div className="py-10 text-center text-sm text-muted-foreground">
-              {tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
+              {performanceFilter === 'unsteady'
+                ? tPerformance('noneUnsteady')
+                : tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
               <button
                 type="button"
                 onClick={() => changePerformance('all')}

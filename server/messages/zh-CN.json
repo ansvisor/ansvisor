@@ -247,7 +247,24 @@
       "moreBrands": "本周还有 {count, plural, other {# 个品牌}}有新动态，请在 Ansvisor 中查看。",
       "button": "打开本周概览 →",
       "why": "每周一：可见度、AI 流量、行动、行动中心和草稿，汇总在一封摘要中。可在此开启或关闭各部分：",
-      "revenueNoCurrency": "{amount}（币种尚不清楚）"
+      "revenueNoCurrency": "{amount}（币种尚不清楚）",
+      "goal": {
+        "line": "{goal}（截至 {date}）：当前 {now}，起点 {start}。{status}。",
+        "open": "查看目标",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "目标：可见度得分 {target}",
+          "leaderboard_rank": "目标：排行榜 {target}",
+          "share_of_voice": "目标：声量份额 {target}"
+        },
+        "status": {
+          "on_track": "进展顺利",
+          "behind": "落后",
+          "reached": "已达成",
+          "ended": "已到期"
+        }
+      }
     },
     "changeAlerts": {
       "subject": "{brand}：AI 回答中有 {count, plural, other {# 项}}显著变化",

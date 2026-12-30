@@ -70,6 +70,10 @@ const slowRead = async <T>(read: () => T | Promise<T>): Promise<T> => {
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/actions/volumes', () => ({ getPromptVolumes: vi.fn() }));
 vi.mock('@/lib/actions/tracking', () => ({ getPromptVisibilitySummaries: vi.fn() }));
+let unsteadyAnswer: { data: unknown; error: { code: string; message: string } | null } = {
+  data: [],
+  error: null,
+};
 // What the table's first read brings besides the rows (getPromptsPageData).
 const extras = vi.hoisted(() => ({
   readBrandImprovingActions: vi.fn(),
@@ -111,6 +115,7 @@ vi.mock('@/lib/supabase/server', () => ({
           };
         }
         if (fn === 'prompt_summaries_30d_read') return { data: storedSummaries, error: null };
+        if (fn === 'unsteady_prompts') return unsteadyAnswer;
         if (fn === 'prompt_summaries_live') return { data: liveSummaryRows, error: null };
         if (fn === 'prompt_position_summaries_json' && jsonRpcMissing) {
           return {
@@ -610,6 +615,22 @@ describe('getPromptsPageData', () => {
 
   const AC12 = { actionId: 'a12', actionNo: 1497, brandNo: 12, avgBefore: null, avgAfter: null };
   const VIEW = { order: ['topic'], hidden: [] };
+
+  it('brings the prompts named only sometimes with the rows, null when unread (00803)', async () => {
+    unsteadyAnswer = {
+      data: [
+        { prompt_id: 'p1', platform: 'gemini', answers: 30, named: 12, answers_7: 7, named_7: 2 },
+      ],
+      error: null,
+    };
+    expect((await getPromptsPageData('b1')).unsteady).toEqual({
+      p1: [{ platform: 'gemini', answers: 30, named: 12, answers7: 7, named7: 2 }],
+    });
+    for (const code of ['PGRST202', '57014']) {
+      unsteadyAnswer = { data: null, error: { code, message: 'no' } };
+      expect((await getPromptsPageData('b1')).unsteady).toBeNull();
+    }
+  });
 
   it('brings the Improve links with the rows, and the rest only when asked', async () => {
     extras.readBrandImprovingActions.mockResolvedValue(new Map([['p1', AC12]]));

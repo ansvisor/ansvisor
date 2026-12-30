@@ -29,11 +29,18 @@ import {
   type AllPromptsSortKey,
   type SortDir,
 } from '@/app/[locale]/(dashboard)/dashboard/prompts/prompt-sort';
+import type { UnsteadyPlatform } from '@/lib/unsteady-prompts';
 import type { Prompt } from '@/types';
 
-export type PerformanceFilter = 'all' | PromptPerformance | PromptMove;
+export type PerformanceFilter = 'all' | PromptPerformance | PromptMove | 'unsteady';
 
-/** Lost and Won follow the four places: they compare the range with the one before. */
+/** The rows AI names the brand in only sometimes, with the platforms (00803). */
+export type UnsteadyRows = ReadonlyMap<string, readonly UnsteadyPlatform[]>;
+
+/**
+ * Lost and Won follow the four places: they compare the range with the one
+ * before. Unsteady (named only sometimes) reads the last 30 days.
+ */
 export const PERFORMANCE_FILTERS: PerformanceFilter[] = [
   'all',
   'best',
@@ -42,6 +49,7 @@ export const PERFORMANCE_FILTERS: PerformanceFilter[] = [
   'missing',
   'lost',
   'won',
+  'unsteady',
 ];
 
 /** A Performance option from a link (`?performance=lost`); All for none or an unknown one. */
@@ -57,15 +65,17 @@ export const isMoveFilter = (filter: PerformanceFilter): filter is PromptMove =>
 
 /**
  * The rows at the Performance picked. Lost and Won keep none until the
- * moves are read (`moves` null).
+ * moves are read (`moves` null), and unsteady when those couldn't be.
  */
 export function performancePrompts<T extends Pick<Prompt, 'id'>>(
   rows: readonly T[],
   filter: PerformanceFilter,
   positions: Record<string, PromptPositionCell>,
   moves: PromptMoveSets | null = null,
+  unsteady: UnsteadyRows | null = null,
 ): T[] {
   if (filter === 'all') return [...rows];
+  if (filter === 'unsteady') return rows.filter((p) => unsteady?.has(p.id));
   if (isMoveFilter(filter)) {
     const ids = moves?.[filter];
     return ids ? rows.filter((p) => ids.has(p.id)) : [];
@@ -161,6 +171,7 @@ export function countPerformance(
   staged: readonly Prompt[],
   positions: Record<string, PromptPositionCell>,
   moves: PromptMoveSets | null = null,
+  unsteady: UnsteadyRows | null = null,
 ): Record<PerformanceFilter, number> {
   const counts: Record<PerformanceFilter, number> = {
     all: staged.length,
@@ -170,12 +181,14 @@ export function countPerformance(
     missing: 0,
     lost: 0,
     won: 0,
+    unsteady: 0,
   };
   for (const p of staged) {
     const performance = positions[p.id]?.performance;
     if (performance) counts[performance] += 1;
     if (moves?.lost.has(p.id)) counts.lost += 1;
     if (moves?.won.has(p.id)) counts.won += 1;
+    if (unsteady?.has(p.id)) counts.unsteady += 1;
   }
   return counts;
 }
@@ -198,16 +211,18 @@ export interface PromptFigures {
   stageOf?: (p: Prompt) => FunnelStage | null;
   /** The prompts lost and won over the period, for Lost and Won; null until read. */
   moves?: PromptMoveSets | null;
+  /** The rows named only sometimes; null when unread. */
+  unsteady?: UnsteadyRows | null;
 }
 
 /** The staged rows at the Performance picked, in the table's order. */
 export function orderPrompts(
   staged: readonly Prompt[],
   { performance, rawSort, dir, firstDays = false }: PromptOrder,
-  { visibility, positions, demandOf, stageOf, moves = null }: PromptFigures,
+  { visibility, positions, demandOf, stageOf, moves = null, unsteady = null }: PromptFigures,
   now: number,
 ): Prompt[] {
-  const list = performancePrompts(staged, performance, positions, moves);
+  const list = performancePrompts(staged, performance, positions, moves, unsteady);
   if (isLatenessOrder(performance, rawSort, firstDays)) {
     // Equally far behind: the more visible prompt first, as the table opens.
     const score = (p: Prompt) => visibility[p.id]?.score ?? 0;

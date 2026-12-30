@@ -81,6 +81,8 @@ const NO_PICTURE: Record<string, string> = {
   'components/chat/agents/agent-detail.tsx': "an agent's AI allowance",
   'components/chat/run/why-parts.tsx': "part of Chat's answer, which exports on its own",
   'components/content/new-content-dialog.tsx': 'a dialog',
+  'components/content/opportunity-unsteady.tsx':
+    "labels and a small card in an opportunity's panel",
   'components/first-run/segmented-progress.tsx': "a run's progress",
   'components/onboarding-guide/spotlight.tsx': 'the guide over the app',
   'components/pitch/convert-pitch-dialog.tsx': 'a dialog',

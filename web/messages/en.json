@@ -856,7 +856,9 @@
       "changeTeams": "Changing teams needs a plan",
       "changeScim": "Changing SCIM needs a plan",
       "editProductFaq": "Changing product FAQs needs a plan",
-      "faqs": "Changing FAQs needs a plan"
+      "faqs": "Changing FAQs needs a plan",
+      "writeNotes": "Writing notes needs a plan",
+      "setGoal": "Setting a goal needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
-      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}",
-      "seeIdeas": "See your prompt ideas"
+      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}"
     },
     "trackingStarts": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
     "saved": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "Add your own",
       "add": "Add",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
-      "firstAnswers": "First answers arrive within minutes of finishing.",
-      "brandReadyCompetitors": "Ready: next, your competitors"
+      "firstAnswers": "First answers arrive within minutes of finishing."
     },
     "badge": {
       "trial": "{days}-day free trial",
@@ -1049,8 +1049,7 @@
       "body": "The language of your screens and e-mails. Change it any time in the account menu. Your brand's target language is a separate choice, on the next step.",
       "continue": "Continue",
       "failed": "Your language couldn't be saved. Try again."
-    },
-    "trackingStartsWithPick": "Tracking starts with the first prompt you pick on the next screen. The first answers arrive within minutes."
+    }
   },
   "planOffer": {
     "why": {
@@ -2715,6 +2714,10 @@
         "title": "Coverage dropped in {name}",
         "description": "You now appear on {to}% of its {prompts, plural, one {# prompt} other {# prompts}}, down from {from}%."
       },
+      "topic_unsteady": {
+        "title": "Sometimes named: {name}",
+        "description": "AI names you on some days and not on others for {prompts, plural, one {# prompt} other {# prompts}}: in {to}% of the last 7 days’ answers, {from}% of the last 30 days’."
+      },
       "platform_slipping": {
         "title": "Visibility slipping on {name}",
         "description": "Your mention rate slipped from {from}% to {to}% against the week before."
@@ -2818,9 +2821,17 @@
         "title": "Strong AI conversions on {targets}",
         "description": "These pages turn AI traffic into key events well above your site’s rate."
       },
+      "answer_price_mismatch": {
+        "title": "AI shows another price than your catalog on {targets}",
+        "description": "AI answers sent shoppers to these pages with a price that isn't the one in your catalog, on several days of the last week."
+      },
       "paid_overlap": {
         "title": "Google ad spend rising on {targets} AI already picks you for",
         "description": "AI already picks you in the answers to these buying prompts, and what you pay Google for their search terms rose on the 30 days before."
+      },
+      "sold_out_recommended": {
+        "title": "AI recommends sold-out products on {targets}",
+        "description": "AI answers showed these products on several days of the last week, but your catalog has no size or color of them in stock."
       },
       "bridge_link_gap": {
         "title": "Link {targets} to pages that convert",
@@ -4538,6 +4549,13 @@
         "description": "You appear on part of this topic’s prompts; the rest is uncovered.",
         "goal": "Cover the topic’s missing prompts and subtopics."
       },
+      "steady_topic_visibility": {
+        "title": "Get named every time across {targets}",
+        "topicTitle": "Strengthen your page: {topic}",
+        "titleGeneric": "Get named every time",
+        "description": "AI already names you in some of these answers. A stronger page can make it every answer.",
+        "goal": "Be named in at least 70% of these answers for a week."
+      },
       "capture_fanout_opportunities": {
         "title": "Capture fan-out opportunities across {targets}",
         "titleGeneric": "Capture query fan-out opportunities",
@@ -4609,11 +4627,23 @@
         "description": "These sites are cited when answers name you. Ask them to link the page they mention to your own, so answers can cite you directly.",
         "goal": "Turn third-party mentions into references to your assets."
       },
+      "fix_answer_prices": {
+        "title": "Fix the price AI shows for {targets}",
+        "titleGeneric": "Fix the prices AI shows wrong",
+        "description": "AI answers sent shoppers to these pages with a price that isn't the one in your catalog, on several days of the last week.",
+        "goal": "Shoppers find the price they were shown."
+      },
       "review_paid_overlap": {
         "title": "Review the Google ads on {targets} AI already picks you for",
         "titleGeneric": "Review Google ads where AI already picks you",
         "description": "AI already picks you in the answers to these buying prompts, and your Google spend on their search terms is rising. You may be paying for clicks you'd get anyway.",
         "goal": "Spend on ads where they add clicks, and keep the AI answer."
+      },
+      "link_sold_out_products": {
+        "title": "Link {targets} of sold-out products to ones in stock",
+        "titleGeneric": "Link sold-out products AI recommends to ones in stock",
+        "description": "AI answers showed these products on several days of the last week, but your catalog has no size or color of them in stock.",
+        "goal": "Shoppers AI sends to a sold-out product find one they can buy."
       },
       "bridge_links": {
         "title": "Link {targets} to pages that convert",
@@ -5076,8 +5106,12 @@
       "prioritize_targets_target": "Prioritize {targets} by impact",
       "review_link_plan": "Review the links to add",
       "review_link_plan_target": "Review the links to add on {targets}",
+      "check_product_prices": "Check the products' prices on the page and in your feed",
+      "check_product_prices_target": "Check the prices on {targets} and in your feed",
       "review_paid_overlap": "Review the Google ads on these search terms",
       "review_paid_overlap_target": "Review the Google ads on {targets}",
+      "link_in_stock_products": "Link the sold-out products' pages to similar ones in stock",
+      "link_in_stock_products_target": "On {targets}, link to similar products in stock",
       "define_validation_baseline": "Record the baseline to measure against",
       "define_validation_baseline_target": "Record the baseline for {targets}",
       "create_content_brief": "Create a content brief",
@@ -5190,7 +5224,9 @@
       "strengthen_entity_content": "The page describes the brand as its profile does, fetched again",
       "add_internal_links": "The pages that should link to it do, fetched again",
       "review_link_plan": "Each link and its anchor text is approved or changed: you confirm it",
+      "check_product_prices": "The page, its structured data and your feed show the same price: you confirm it",
       "review_paid_overlap": "Each search term's ad is kept, lowered or paused in Google Ads: you confirm it",
+      "link_in_stock_products": "Each sold-out product's page links to one in stock, or the product is back in stock: you confirm it",
       "improve_cta_path": "The call to action is live on the page: you confirm it",
       "publish_content": "The page is published at its address and answers when fetched",
       "fix_crawler_access": "robots.txt and the page let the AI crawlers in, fetched again",
@@ -14146,6 +14182,115 @@
       "overallShareOfVoice": "Overall Share of Voice",
       "sovTooltip": "Your share of voice: <strong>{sov}%</strong> — your brand accounts for {brand} of the {total} brand + competitor mentions here",
       "sovSlice": "{share}% of all tracked mentions happened on {provider} (slice size)"
+    },
+    "notes": {
+      "title": "Notes",
+      "titleDay": "Notes · {date}",
+      "whoReads": "Everyone who can see this brand can read them.",
+      "hint": "Write what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage.",
+      "add": "Add note",
+      "addTitle": "Add a note",
+      "editTitle": "Edit note",
+      "day": "Day",
+      "noteTitle": "Title",
+      "titlePlaceholder": "New site went live",
+      "body": "Details (optional)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# note} other {# notes}} · {date}",
+      "more": "{count, plural, one {+# note} other {+# notes}}",
+      "saved": "Note saved.",
+      "savedOutside": "Note saved. Its day is outside the date range, so the chart doesn’t show it.",
+      "saveFailed": "The note couldn’t be saved. Try again.",
+      "deleteFailed": "The note couldn’t be deleted. Try again.",
+      "editLabel": "Edit {title}",
+      "deleteLabel": "Delete {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Goal: Visibility score {target}",
+        "leaderboard_rank": "Goal: {target} on the leaderboard",
+        "share_of_voice": "Goal: {target} share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Visibility score",
+        "leaderboard_rank": "Leaderboard rank",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {last day} one {# day left} other {# days left}}",
+      "ended": "· ended {date}",
+      "start": "Start",
+      "now": "now <b>{value}</b>",
+      "result": "result <b>{value}</b>",
+      "status": {
+        "on_track": "On track",
+        "behind": "Behind",
+        "reached": "Reached",
+        "ended": "Time’s up",
+        "early": "Too early",
+        "few": "Too few answers",
+        "hold": "On hold"
+      },
+      "tip": {
+        "on_track": "The change so far keeps up with an even pace to the goal. It isn’t a forecast.",
+        "behind": "The change so far is short of an even pace to the goal. It isn’t a forecast.",
+        "reached": "The latest 7-day average meets the goal.",
+        "ended": "The goal’s day passed. This is the average of its last 7 days.",
+        "early": "The first two weeks give the two 7-day averages to compare. Until then there is nothing to judge.",
+        "few": "Too few of the same prompts were answered both at the start and in the last 7 days to compare them.",
+        "hold": "The brand is paused, so nothing new is measured. The goal goes on when tracking does."
+      },
+      "basis": "{count, plural, one {Both are 7-day averages over the same # prompt, whatever the filters.} other {Both are 7-day averages over the same # prompts, whatever the filters.}}",
+      "set": "Set a goal",
+      "setDate": "Date the goal",
+      "again": "New goal",
+      "edit": "Edit goal",
+      "title": "Set a goal",
+      "editTitle": "Edit goal",
+      "hint": "One goal per brand. The same KPI’s target in the Action Center changes with it.",
+      "measure": "Measure",
+      "target": "Target",
+      "endsOn": "Reach it by",
+      "badTarget": "Use a number above 0, up to 100.",
+      "badRank": "Use a whole number, such as 3.",
+      "twoWeeks": "A goal runs for at least two weeks.",
+      "remove": "Remove",
+      "saved": "Goal saved.",
+      "removed": "Goal removed.",
+      "saveFailed": "The goal couldn’t be saved. Try again.",
+      "removeFailed": "The goal couldn’t be removed. Try again."
+    },
+    "compareWith": {
+      "label": "Compare with",
+      "kind": {
+        "previous": "Previous period",
+        "year": "Same period last year",
+        "custom": "Custom dates"
+      },
+      "from": "Compare from",
+      "to": "Compare to",
+      "name": {
+        "year": "Last year",
+        "custom": "Other period"
+      },
+      "line": "{cur} compared with {prev}, on the {count, plural, one {# prompt} other {# prompts}} answered in both.",
+      "perDay": "The periods differ in length, so counts are daily averages.",
+      "tip": "Every change on this page compares these two periods. The large figures still cover every prompt in the range.",
+      "noData": "No data for {prev}, so there is nothing to compare.",
+      "noShared": "No prompt was answered both in this range and in {prev}, so there is nothing to compare.",
+      "unready": "The comparison with {prev} couldn’t be read. Try again in a moment.",
+      "allTime": "All time has no other period to compare with. Pick a shorter range.",
+      "pickDates": "Pick both days of a period that ends before this range starts. Until then, changes are against the previous period.",
+      "card": "{period}: {prev} · now {cur}, same prompts",
+      "cardPerDay": "{period}: {prev} a day · now {cur} a day, same prompts",
+      "cardNoData": "{period}: no data to compare",
+      "mentionsTip": "Times answers named your brand. The change is against the period you compare with.",
+      "citationsTip": "Times answers cited your pages. The change is against the period you compare with.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Your score in the other period, drawn so both periods end on the same day. Like the solid line, it covers every prompt answered then, not only the shared ones.",
+      "funnelNote": "Beside your share: what it was in the period you compare with.",
+      "sheet": "The range on screen against the period you compare with."
     }
   },
   "topics": {
@@ -17692,6 +17837,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Named steadily lately",
+      "steadyHint": "AI named you in 70% or more of the last 7 days’ answers. Finish this work or leave it: it’s your call.",
+      "settled": "Closed by itself: AI names you steadily for this now. It comes back if that changes.",
+      "quickWin": "Quick win",
+      "quickWinHint": "AI names you here in at least 40% of answers, and you already have a page to strengthen.",
+      "figures": "Last 7 days {week} · 30 days {month}",
+      "daysLabel": "Named in {month} of the last 30 days’ answers, {week} of the last 7 days’",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "whyTitle": "Why now?",
+      "whyPage": "AI already names you for this on some days. Strengthen the page you have:",
+      "whyNew": "AI already names you for this on some days, without a page of yours made for it."
+    },
     "faqs": {
       "description": "Answer your buyers' questions on your pages",
       "rail": "Pages",
@@ -22063,6 +22222,10 @@
       },
       "movesRule": "Lost: the prompts the Lost prompts page lists, where your brand dropped out of an AI platform's answers or is named 2 or more places lower. Won: newly named on an AI platform, or 2 or more places higher.",
       "wonTooLarge": "Won isn't counted over 30 days for a brand with more than 1,000 prompts: pick 7 days.",
+      "unsteady": "Sometimes named",
+      "unsteadyRule": "Sometimes named: over the last 30 days, a platform named your brand in 20–80% of its answers, and in under 70% of the last 7 days’.",
+      "noneUnsteady": "No prompts are only sometimes named here.",
+      "unsteadyTip": "Named only sometimes on {platforms}: in {week} of the last 7 days’ answers, {month} of the last 30 days’.",
       "none": "No prompts are {label} in this range.",
       "showAll": "Show all performance",
       "order": "Furthest behind first: late or missing on the most AI platforms, then the worse average position."
@@ -24706,6 +24869,26 @@
       "unclassified": "{count, plural, one {# card has no merchant link and is} other {# cards have no merchant link and are}} not in the split.",
       "empty": "No cards for your products link to a merchant in this window."
     },
+    "priceDifferences": {
+      "title": "Prices that differ from your catalog",
+      "description": "Your products whose price in an AI answer isn't the one in your catalog, in the last {days} days.",
+      "infoLabel": "How prices are compared",
+      "info": "Only cards that send shoppers to your own site count, not a reseller's or a marketplace's. Prices are compared in each country's own currency, and both your price and your sale price count as right. Differences of 1% or less don't count. An answer given before your price last changed is skipped. Products matched to your catalog only by a similar name aren't counted.",
+      "higher": "{amount} higher · {percent}",
+      "lower": "{amount} lower · {percent}",
+      "inAnswer": "In the AI answer",
+      "inCatalog": "In your catalog",
+      "sale": "sale price",
+      "openAnswer": "Open answer",
+      "openAnswerLabel": "Open the answer that shows {product}",
+      "openPage": "Product page",
+      "openPageLabel": "Open {product} on your site in a new tab",
+      "days": "{count, plural, one {on # day} other {on # days}} of the last {days}",
+      "empty": "Prices in AI answers match your catalog.",
+      "nothingCompared": "No AI answer showed a price to compare in the last {days} days.",
+      "failed": "Couldn't read the prices right now.",
+      "more": "{count, plural, one {# more product differs.} other {# more products differ.}}"
+    },
     "resellerPrices": {
       "title": "Resellers cheaper than you",
       "description": "Your products sold elsewhere for at least {percent} less than the lowest price on your store, in the same currency, in the selected window.",
@@ -24716,6 +24899,23 @@
       "untitled": "Untitled product",
       "unknownMerchant": "Unknown merchant",
       "openLink": "Open {merchant} in a new tab"
+    },
+    "soldOut": {
+      "title": "Sold-out products AI recommends",
+      "description": "In AI answers in the last {days} days, but out of stock. The most answers first.",
+      "infoLabel": "How sold-out products are found",
+      "info": "A product is listed only when all its sizes and colors are sold out in your catalog. Pre-order and backorder count as in stock. It leaves the list once your catalog has it in stock again. Only answers given after it sold out count. Products matched to your catalog only by a similar name aren't counted.",
+      "answers": "{count, plural, one {# answer} other {# answers}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {# more question} other {# more questions}}",
+      "alternatives": "Similar, in stock:",
+      "noAlternatives": "No other product of its category is in stock.",
+      "stockAsOf": "Stock as of {date}: this product's source hasn't been read in full since.",
+      "openPageLabel": "Open {product} on your site in a new tab",
+      "empty": "No AI answer showed a product after it sold out.",
+      "nothingShown": "No AI answer showed a product matched exactly to your catalog in the last {days} days.",
+      "failed": "Couldn't read the stock right now.",
+      "more": "{count, plural, one {# more product is sold out.} other {# more products are sold out.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT in the US",
@@ -25053,7 +25253,9 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Goal",
       "trend": "Trend",
+      "notes": "Notes",
       "shareOfVoice": "Share of Voice",
       "competitors": "Competitors",
       "topicPerformance": "Topics",
@@ -25187,7 +25389,10 @@
     "newestFirst": "Newest first.",
     "citationEvidence": "Citation Evidence",
     "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
-    "newCount": "+{count} new"
+    "newCount": "+{count} new",
+    "notes": "Notes",
+    "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause.",
+    "goal": "Goal"
   },
   "reportShare": {
     "title": "Share this report",
@@ -36284,7 +36489,7 @@
     "nextStop": "Next",
     "gotIt": "Got it",
     "nameDone": "{name}, done",
-    "noKeywordList": "I have no keyword list, let me pick from ready suggestions",
+    "noKeywordList": "I have no list, go to the next step",
     "names": {
       "keywords": "Keywords",
       "suggestions": "Suggestions",
@@ -36296,27 +36501,6 @@
       "connect": "Connect",
       "plan": "Plan",
       "team": "Team"
-    },
-    "welcome": {
-      "title": "Your first week is ready",
-      "body": "{count} small steps, most of them under 10 minutes. The next one always waits in the bar at the top.",
-      "pick": {
-        "when": "Day 1",
-        "title": "Pick and track",
-        "body": "Add your keywords and pick the questions that fit you. We collect AI’s answers every day."
-      },
-      "read": {
-        "when": "Days 2 – 3",
-        "title": "Read and widen",
-        "body": "Where are you recommended? What else does ChatGPT ask?"
-      },
-      "act": {
-        "when": "Days 4 – 7",
-        "title": "Act on it",
-        "body": "Write content, audit your site and connect your data to measure the result."
-      },
-      "after": "From week 2 on, your own data decides what to do.",
-      "start": "Start day 1"
     },
     "stops": {
       "keywords": {
@@ -36339,8 +36523,8 @@
           "body": "The question you press + on is tracked right away."
         },
         "count": {
-          "title": "How many you’ve picked is here",
-          "body": "AI is asked each question as soon as you add it. 25 is a good start; keep picking."
+          "title": "{more, plural, =0 {How many you’ve picked is here} one {You can add # more prompt} other {You can add # more prompts}}",
+          "body": "Add them yourself with +, or leave the rest to us. A prompt you add is asked right away."
         },
         "more": {
           "title": "Want more ideas?",
@@ -36348,6 +36532,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Your questions are being asked now",
+          "body": "The rows below fill in as the answers arrive. We’ll open the first one together."
+        },
         "filter": {
           "title": "Narrow it down with filters",
           "body": "For example, see only the prompts where you never come up."
@@ -36373,6 +36561,10 @@
         "down": {
           "title": "Scroll down for the detail",
           "body": "Your competitors, the platforms and your topics are on this page. Come back any time."
+        },
+        "first": {
+          "title": "Your first ranking",
+          "body": "Where you stand next to your competitors in the first answers. The trend line starts on day 3."
         }
       },
       "content": {

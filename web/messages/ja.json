@@ -856,7 +856,9 @@
       "changeTeams": "チームを変更するにはプランが必要です",
       "changeScim": "SCIMを変更するにはプランが必要です",
       "editProductFaq": "商品FAQの変更にはプランが必要です",
-      "faqs": "FAQの変更にはプランが必要です"
+      "faqs": "FAQの変更にはプランが必要です",
+      "writeNotes": "メモを書くにはプランが必要です",
+      "setGoal": "目標を設定するにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
-      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始",
-      "seeIdeas": "プロンプト案を見る"
+      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始"
     },
     "trackingStarts": "次に、開始方法を選択してください。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
     "saved": "設定を保存しました。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "自分で追加",
       "add": "追加",
       "answersADay": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。",
-      "firstAnswers": "完了後、数分で最初の回答が届きます。",
-      "brandReadyCompetitors": "準備完了：次は競合です"
+      "firstAnswers": "完了後、数分で最初の回答が届きます。"
     },
     "badge": {
       "trial": "{days}日間の無料トライアル",
@@ -1049,8 +1049,7 @@
       "body": "画面とメールの言語です。アカウントメニューからいつでも変更できます。ブランドのターゲット言語は、次のステップで別に設定します。",
       "continue": "続ける",
       "failed": "言語を保存できませんでした。もう一度お試しください。"
-    },
-    "trackingStartsWithPick": "次の画面で最初のプロンプトを選ぶと、トラッキングが始まります。最初の回答は数分で届きます。"
+    }
   },
   "planOffer": {
     "why": {
@@ -2715,6 +2714,10 @@
         "title": "{name}のカバレッジが急落しました",
         "description": "このトピックの{prompts, plural, other {#件のPrompt}}における表示率が、{from}%から{to}%に急落しました。"
       },
+      "topic_unsteady": {
+        "title": "ときどき言及：{name}",
+        "description": "{prompts, plural, other {#件のPrompt}}で、AIは日によって貴社を挙げたり挙げなかったりしています。直近7日間の回答の{to}%、過去30日間の{from}%です。"
+      },
       "platform_slipping": {
         "title": "{name}での露出度が低下しています",
         "description": "前週と比較して、言及率が{from}%から{to}%に低下しました。"
@@ -2818,9 +2821,17 @@
         "title": "{targets} で好調なAIコンバージョン",
         "description": "これらのページは、サイト全体の平均を大きく上回る割合でAIトラフィックを主要イベントへと転換しています。"
       },
+      "answer_price_mismatch": {
+        "title": "{targets}でAIがカタログと異なる価格を表示",
+        "description": "過去1週間のうち複数の日に、AI回答がカタログと異なる価格で買い物客をこれらのページへ誘導しました。"
+      },
       "paid_overlap": {
         "title": "AIがすでにあなたを選出している{targets}でGoogle広告費が増加しています",
         "description": "これらの購買意向のPromptの回答でAIがすでにあなたを選出していますが、その検索語句に対してGoogleに支払っている金額が直近30日より増加しています。"
+      },
+      "sold_out_recommended": {
+        "title": "AIが{targets}の売り切れ商品をすすめています",
+        "description": "過去1週間のうち複数の日に、AI回答がこれらの商品を表示しましたが、カタログではどのサイズや色も在庫がありません。"
       },
       "bridge_link_gap": {
         "title": "{targets} からコンバージョンにつながるページへリンク",
@@ -4543,6 +4554,13 @@
         "description": "このトピックのPromptの一部には表示されていますが、残りはカバーされていません。",
         "goal": "トピック内で不足しているPromptやサブトピックをカバーします。"
       },
+      "steady_topic_visibility": {
+        "title": "{targets}で毎回挙げられるようにする",
+        "topicTitle": "ページを強化する：{topic}",
+        "titleGeneric": "毎回挙げられるようにする",
+        "description": "AIはすでにこれらの回答の一部で貴社を挙げています。ページを強化すれば、すべての回答に広げられる可能性があります。",
+        "goal": "1週間、これらの回答の70%以上で挙げられること。"
+      },
       "capture_fanout_opportunities": {
         "title": "{targets}全体のfan-out機会を獲得する",
         "titleGeneric": "クエリのfan-out機会を獲得する",
@@ -4614,11 +4632,23 @@
         "description": "これらの情報源は、回答で自社ブランドについて言及される際に引用されており、自社ページへの参照元となる可能性があります。",
         "goal": "サードパーティでの言及を自社アセットへの引用・参照へと変えましょう。"
       },
+      "fix_answer_prices": {
+        "title": "AIが{targets}に示す価格を修正する",
+        "titleGeneric": "AIが誤って示す価格を修正する",
+        "description": "過去1週間のうち複数の日に、AI回答がカタログと異なる価格で買い物客をこれらのページへ誘導しました。",
+        "goal": "買い物客が、示されたとおりの価格を見つけられるようにします。"
+      },
       "review_paid_overlap": {
         "title": "AIがすでにあなたを選出している{targets}のGoogle広告を確認する",
         "titleGeneric": "AIがすでにあなたを選出している箇所のGoogle広告を確認する",
         "description": "これらの購買意向のPromptの回答でAIがすでにあなたを選出していますが、その検索語句に対するGoogle広告費が増加しています。出稿しなくても獲得できていたクリックに対しても費用を支払っている可能性があります。",
         "goal": "広告によって追加のクリックが得られる箇所に予算を投入しつつ、AIの回答での選出を維持します。"
+      },
+      "link_sold_out_products": {
+        "title": "売り切れ商品の{targets}から在庫のある商品へリンクする",
+        "titleGeneric": "AIがすすめる売り切れ商品から在庫のある商品へリンクする",
+        "description": "過去1週間のうち複数の日に、AI回答がこれらの商品を表示しましたが、カタログではどのサイズや色も在庫がありません。",
+        "goal": "AIから売り切れ商品に来た買い物客が、購入できる商品を見つけられるようにします。"
       },
       "bridge_links": {
         "title": "{targets} をCVにつながるページにリンク",
@@ -5090,8 +5120,12 @@
       "prioritize_targets_target": "影響度に応じて{targets}の優先順位を設定する",
       "review_link_plan": "追加するリンクを確認する",
       "review_link_plan_target": "{targets}に追加するリンクを確認する",
+      "check_product_prices": "ページとフィードで商品の価格を確認する",
+      "check_product_prices_target": "{targets}とフィードで価格を確認する",
       "review_paid_overlap": "これらの検索語句のGoogle広告を確認する",
       "review_paid_overlap_target": "{targets}のGoogle広告を確認する",
+      "link_in_stock_products": "売り切れ商品のページから在庫のある類似商品へリンクする",
+      "link_in_stock_products_target": "{targets}で在庫のある類似商品へリンクする",
       "define_validation_baseline": "測定基準となるベースラインを記録する",
       "define_validation_baseline_target": "{targets} のベースラインを記録する",
       "create_content_brief": "コンテンツ構成案を作成する",
@@ -5204,7 +5238,9 @@
       "strengthen_entity_content": "プロフィールのとおりにブランドがページで説明されており、再取得時にも反映されている",
       "add_internal_links": "リンク元のページからリンクが設定され、再取得が完了したとき",
       "review_link_plan": "各リンクとアンカーテキストが承認または変更され、確認を行ったとき",
+      "check_product_prices": "ページ、構造化データ、フィードの価格が同じになっている：ご自身で確認します",
       "review_paid_overlap": "各検索語句の広告について、Google Adsで維持、減額、または一時停止を行い、完了を確認したとき",
+      "link_in_stock_products": "売り切れ商品の各ページが在庫のある商品へリンクしている、または在庫が戻っている：ご自身で確認します",
       "improve_cta_path": "ページ上のコールトゥアクション（CTA）が公開され、確認を行ったとき",
       "publish_content": "ページが指定のアドレスで公開され、取得時に応答が得られたとき",
       "fix_crawler_access": "robots.txtとページでAIクローラーへのアクセスが許可され、再取得が完了したとき",
@@ -14160,6 +14196,115 @@
       "overallShareOfVoice": "全体のシェアオブボイス",
       "sovTooltip": "あなたのシェアオブボイス: <strong>{sov}%</strong> — ここでのブランド＋競合のメンション{total}件中、あなたのブランドは{brand}件",
       "sovSlice": "追跡対象のメンション全体の{share}%が{provider}で発生（スライスのサイズ）"
+    },
+    "notes": {
+      "title": "メモ",
+      "titleDay": "メモ · {date}",
+      "whoReads": "このブランドを表示できる全員が読めます。",
+      "hint": "新しいサイト、キャンペーン、価格変更、メディア掲載など、Ansvisor の外で起きたことを書きます。",
+      "add": "メモを追加",
+      "addTitle": "メモを追加",
+      "editTitle": "メモを編集",
+      "day": "日付",
+      "noteTitle": "タイトル",
+      "titlePlaceholder": "新しいサイトを公開",
+      "body": "詳細（任意）",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, other {メモ # 件}} · {date}",
+      "more": "{count, plural, other {ほか # 件のメモ}}",
+      "saved": "メモを保存しました。",
+      "savedOutside": "メモを保存しました。日付が期間外のため、グラフには表示されません。",
+      "saveFailed": "メモを保存できませんでした。もう一度お試しください。",
+      "deleteFailed": "メモを削除できませんでした。もう一度お試しください。",
+      "editLabel": "{title} を編集",
+      "deleteLabel": "{title} を削除"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "目標：可視性スコア {target}",
+        "leaderboard_rank": "目標：リーダーボード {target}",
+        "share_of_voice": "目標：シェアオブボイス {target}"
+      },
+      "metric": {
+        "ai_visibility": "可視性スコア",
+        "leaderboard_rank": "リーダーボードの順位",
+        "share_of_voice": "シェアオブボイス"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {最終日} other {残り # 日}}",
+      "ended": "· {date} に終了",
+      "start": "開始時",
+      "now": "現在 <b>{value}</b>",
+      "result": "結果 <b>{value}</b>",
+      "status": {
+        "on_track": "順調",
+        "behind": "遅れ",
+        "reached": "達成",
+        "ended": "期限終了",
+        "early": "まだ早い",
+        "few": "回答不足",
+        "hold": "保留中"
+      },
+      "tip": {
+        "on_track": "これまでの変化は、目標までの均等なペースに追いついています。予測ではありません。",
+        "behind": "これまでの変化は、目標までの均等なペースに届いていません。予測ではありません。",
+        "reached": "直近 7 日間の平均が目標に達しています。",
+        "ended": "目標の期日を過ぎました。これは最後の 7 日間の平均です。",
+        "early": "最初の 2 週間で、比べる 2 つの 7 日間平均がそろいます。それまでは判断できません。",
+        "few": "開始時と直近 7 日間の両方で回答があった同じ Prompt が少なすぎて、比べられません。",
+        "hold": "ブランドが一時停止中のため、新しい計測はありません。追跡を再開すると目標も続きます。"
+      },
+      "basis": "{count, plural, other {どちらも同じ # 件の Prompt の 7 日間平均で、フィルターには左右されません。}}",
+      "set": "目標を設定",
+      "setDate": "目標に期日を設定",
+      "again": "新しい目標",
+      "edit": "目標を編集",
+      "title": "目標を設定",
+      "editTitle": "目標を編集",
+      "hint": "目標はブランドごとに 1 つです。アクションセンターの同じ KPI の目標値も一緒に変わります。",
+      "measure": "指標",
+      "target": "目標値",
+      "endsOn": "期日",
+      "badTarget": "0 より大きく 100 以下の数字を入力してください。",
+      "badRank": "3 のような整数を入力してください。",
+      "twoWeeks": "目標の期間は 2 週間以上です。",
+      "remove": "削除",
+      "saved": "目標を保存しました。",
+      "removed": "目標を削除しました。",
+      "saveFailed": "目標を保存できませんでした。もう一度お試しください。",
+      "removeFailed": "目標を削除できませんでした。もう一度お試しください。"
+    },
+    "compareWith": {
+      "label": "比較対象",
+      "kind": {
+        "previous": "前の期間",
+        "year": "前年の同じ期間",
+        "custom": "日付を指定"
+      },
+      "from": "比較の開始日",
+      "to": "比較の終了日",
+      "name": {
+        "year": "前年",
+        "custom": "比較期間"
+      },
+      "line": "{cur} と {prev} の比較。両方で回答があった {count, plural, other {# 件のプロンプト}}が対象です。",
+      "perDay": "期間の長さが異なるため、件数は1日あたりの平均です。",
+      "tip": "このページの変化はすべてこの2つの期間の比較です。大きな数値は、引き続き範囲内のすべてのプロンプトが対象です。",
+      "noData": "{prev} のデータがないため、比較できません。",
+      "noShared": "この範囲と {prev} の両方で回答があったプロンプトがないため、比較できません。",
+      "unready": "{prev} との比較を読み込めませんでした。しばらくしてからもう一度お試しください。",
+      "allTime": "全期間には比較できる別の期間がありません。より短い範囲を選んでください。",
+      "pickDates": "この範囲の開始より前に終わる期間の開始日と終了日を選んでください。それまでは、前の期間との変化を表示します。",
+      "card": "{period}：{prev} · 現在 {cur}（同じプロンプト）",
+      "cardPerDay": "{period}：1日 {prev} · 現在 1日 {cur}（同じプロンプト）",
+      "cardNoData": "{period}：比較できるデータなし",
+      "mentionsTip": "回答でブランド名が挙がった回数。変化は比較期間に対するものです。",
+      "citationsTip": "回答であなたのページが引用された回数。変化は比較期間に対するものです。",
+      "trendLine": "{brand}、{period}",
+      "trendTip": "比較期間のスコアを、両期間の最終日がそろうように描いています。実線と同じく、共通のものだけでなく当時回答があったすべてのプロンプトが対象です。",
+      "funnelNote": "シェアの横は、比較期間の値です。",
+      "sheet": "表示中の範囲と比較期間の比較です。"
     }
   },
   "topics": {
@@ -17706,6 +17851,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "最近は安定して言及",
+      "steadyHint": "直近7日間の回答の70%以上でAIがブランドに言及しました。この作業を続けるかやめるかは、ご自身でお決めください。",
+      "settled": "自動で閉じました。このテーマではAIが安定して言及しています。変化があれば戻ります。",
+      "quickWin": "すぐに成果が出やすい",
+      "quickWinHint": "AIが回答の40%以上で言及しており、強化できるページがすでにあります。",
+      "figures": "直近7日間 {week} · 30日間 {month}",
+      "daysLabel": "直近30日間の回答の{month}、直近7日間の{week}で言及",
+      "week": "直近7日間",
+      "month": "直近30日間",
+      "whyTitle": "なぜ今？",
+      "whyPage": "このテーマでは、AIがすでに言及する日があります。今あるページを強化しましょう:",
+      "whyNew": "このテーマでは、AIがすでに言及する日がありますが、専用のページがありません。"
+    },
     "imageUpload": {
       "button": "コンピューターからアップロード",
       "uploading": "アップロード中…",
@@ -22077,6 +22236,10 @@
       },
       "movesRule": "失った: 「失ったPrompt」ページに表示されるPromptで、ブランドがAIプラットフォームの回答から外れたか、2位以上下がったもの。獲得: AIプラットフォームで新たに挙げられたか、2位以上上がったもの。",
       "wonTooLarge": "Promptが1,000件を超えるブランドでは、30日間の「獲得」はカウントされません。7日間を選択してください。",
+      "unsteady": "ときどき言及",
+      "unsteadyRule": "ときどき言及：過去30日間に、あるプラットフォームの回答の20〜80%でブランド名が挙がり、直近7日間は70%未満のPromptです。",
+      "noneUnsteady": "ここには、ときどきしか言及されないPromptはありません。",
+      "unsteadyTip": "{platforms}でときどきしか言及されていません。直近7日間の回答の{week}、過去30日間の回答の{month}です。",
       "none": "この期間中に「{label}」のPromptはありません。",
       "showAll": "すべてのパフォーマンスを表示",
       "order": "遅れが大きい順：最も多くのAIプラットフォームで遅れて言及されているか言及されていないPrompt、次に平均掲載順位が低いPromptを優先。"
@@ -24720,6 +24883,26 @@
       "unclassified": "{count, plural, other {#件のカードにはマーチャントリンクがないため、内訳に含まれていません。}}",
       "empty": "この期間内にマーチャントへリンクしている自社商品のカードはありません。"
     },
+    "priceDifferences": {
+      "title": "カタログと異なる価格",
+      "description": "過去{days}日間のAI回答で、価格がカタログと異なっていた商品です。",
+      "infoLabel": "価格の比較方法",
+      "info": "自社サイトへ誘導するカードだけが対象で、再販業者やマーケットプレイスのカードは含みません。価格は各国の通貨で比べ、通常価格とセール価格のどちらも正しい価格として扱います。1%以下の差は数えません。価格が最後に変わる前の回答は除きます。名前が似ているだけでカタログと一致した商品は数えません。",
+      "higher": "{amount}高い · {percent}",
+      "lower": "{amount}安い · {percent}",
+      "inAnswer": "AI回答での価格",
+      "inCatalog": "カタログの価格",
+      "sale": "セール価格",
+      "openAnswer": "回答を開く",
+      "openAnswerLabel": "{product}を表示した回答を開く",
+      "openPage": "商品ページ",
+      "openPageLabel": "{product}を自社サイトの新しいタブで開く",
+      "days": "過去{days}日のうち{count, plural, other {#日}}",
+      "empty": "AI回答の価格はカタログと一致しています。",
+      "nothingCompared": "過去{days}日間に、比較できる価格を示したAI回答はありませんでした。",
+      "failed": "現在、価格を読み込めません。",
+      "more": "{count, plural, other {ほか#件の商品も異なります。}}"
+    },
     "resellerPrices": {
       "title": "自社より安価な転売業者",
       "description": "選択した期間内に、自社ストアの最安値より同通貨で少なくとも{percent}以上安く他で販売されている自社商品です。",
@@ -24730,6 +24913,23 @@
       "untitled": "無題の商品",
       "unknownMerchant": "不明なマーチャント",
       "openLink": "新しいタブで{merchant}を開く"
+    },
+    "soldOut": {
+      "title": "AIがすすめる売り切れ商品",
+      "description": "過去{days}日間のAI回答に表示されたものの、在庫がない商品です。回答の多い順です。",
+      "infoLabel": "売り切れ商品の見つけ方",
+      "info": "カタログですべてのサイズと色が売り切れの商品だけを表示します。予約注文と取り寄せは在庫ありとして扱います。カタログで在庫が戻ると一覧から消えます。売り切れた後の回答だけを数えます。名前が似ているだけでカタログと一致した商品は数えません。",
+      "answers": "{count, plural, other {回答#件}}",
+      "prompt": "「{prompt}」",
+      "morePrompts": "{count, plural, other {ほか#件の質問}}",
+      "alternatives": "在庫のある類似商品：",
+      "noAlternatives": "同じカテゴリーに在庫のある商品はほかにありません。",
+      "stockAsOf": "{date}時点の在庫です。それ以降、この商品のデータ元を最後まで読み込めていません。",
+      "openPageLabel": "{product}を自社サイトの新しいタブで開く",
+      "empty": "売り切れた後に商品を表示したAI回答はありません。",
+      "nothingShown": "過去{days}日間に、カタログと正確に一致する商品を表示したAI回答はありません。",
+      "failed": "現在、在庫を読み込めません。",
+      "more": "{count, plural, other {ほか#件の商品も売り切れです。}}"
     },
     "openaiIndex": {
       "title": "米国におけるChatGPT",
@@ -25067,7 +25267,9 @@
     },
     "sections": {
       "kpis": "KPI",
+      "goal": "目標",
       "trend": "トレンド",
+      "notes": "メモ",
       "shareOfVoice": "Share of Voice",
       "competitors": "競合他社",
       "topicPerformance": "トピック",
@@ -25201,7 +25403,10 @@
     "newestFirst": "新しい順。",
     "citationEvidence": "引用の根拠",
     "citationEvidenceDescription": "この期間にAIの回答が最も多く引用したURLと、それらを表示させた追跡対象のPromptです。",
-    "newCount": "新規 +{count}"
+    "newCount": "新規 +{count}",
+    "notes": "メモ",
+    "notesHint": "この期間に、追跡している回答以外で起きたことをチームが書いたものです。背景情報であり、測定された原因ではありません。",
+    "goal": "目標"
   },
   "reportShare": {
     "title": "このレポートを共有",
@@ -36300,7 +36505,7 @@
     "nextStop": "次へ",
     "gotIt": "了解",
     "nameDone": "{name}、完了",
-    "noKeywordList": "キーワードのリストがないので、用意された提案から選ぶ",
+    "noKeywordList": "リストがないので次のステップへ",
     "names": {
       "keywords": "キーワード",
       "suggestions": "提案",
@@ -36312,27 +36517,6 @@
       "connect": "連携",
       "plan": "プラン",
       "team": "チーム"
-    },
-    "welcome": {
-      "title": "最初の1週間の準備ができました",
-      "body": "{count}個の小さなステップで、ほとんどが10分以内です。次のステップはいつも上部のバーにあります。",
-      "pick": {
-        "when": "1日目",
-        "title": "選んで追跡する",
-        "body": "キーワードを追加し、合う質問を選びます。AIの回答は毎日こちらで集めます。"
-      },
-      "read": {
-        "when": "2～3日目",
-        "title": "読んで広げる",
-        "body": "どこで推薦されていますか？ChatGPTはほかに何を尋ねていますか？"
-      },
-      "act": {
-        "when": "4～7日目",
-        "title": "行動する",
-        "body": "コンテンツを書き、サイトを監査し、成果を測るためにデータを連携します。"
-      },
-      "after": "2週目からは、ご自身のデータが次にすることを決めます。",
-      "start": "1日目を始める"
     },
     "stops": {
       "keywords": {
@@ -36355,8 +36539,8 @@
           "body": "+を押した質問はすぐに追跡されます。"
         },
         "count": {
-          "title": "選んだ数はここに表示されます",
-          "body": "追加した質問はすぐにAIに尋ねます。25個がよいスタートです。続けて選んでください。"
+          "title": "{more, plural, =0 {選んだ数はここに表示されます} other {あと#個のプロンプトを追加できます}}",
+          "body": "+で自分で追加するか、残りをお任せください。追加したプロンプトはすぐにAIに尋ねます。"
         },
         "more": {
           "title": "もっとアイデアが必要ですか？",
@@ -36364,6 +36548,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "質問を今AIに尋ねています",
+          "body": "回答が届くと、下の行が埋まっていきます。最初の回答を一緒に開きましょう。"
+        },
         "filter": {
           "title": "フィルターで絞り込む",
           "body": "たとえば、一度も登場しないPromptだけを表示できます。"
@@ -36389,6 +36577,10 @@
         "down": {
           "title": "下にスクロールして詳しく見る",
           "body": "競合、プラットフォーム、トピックはこのページにあります。いつでも戻って確認できます。"
+        },
+        "first": {
+          "title": "最初の順位",
+          "body": "最初の回答での、競合と並んだ順位です。推移の線は3日目から表示されます。"
         }
       },
       "content": {

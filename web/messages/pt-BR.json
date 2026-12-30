@@ -856,7 +856,9 @@
       "changeTeams": "Alterar equipes exige um plano",
       "changeScim": "Alterar o SCIM exige um plano",
       "editProductFaq": "Alterar as FAQs de produtos requer um plano",
-      "faqs": "Alterar as FAQs requer um plano"
+      "faqs": "Alterar as FAQs requer um plano",
+      "writeNotes": "Escrever notas requer um plano",
+      "setGoal": "Definir uma meta requer um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "Continuar com {count, plural, one {# concorrente} other {# concorrentes}}",
-      "startTracking": "Iniciar monitoramento com {count, plural, one {# concorrente} other {# concorrentes}}",
-      "seeIdeas": "Ver suas ideias de prompts"
+      "startTracking": "Iniciar monitoramento com {count, plural, one {# concorrente} other {# concorrentes}}"
     },
     "trackingStarts": "Em seguida, escolha como deseja começar. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
     "saved": "Configuração salva. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "Adicione os seus",
       "add": "Adicionar",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# resposta} other {# respostas}} por dia.",
-      "firstAnswers": "As primeiras respostas chegam poucos minutos depois de concluir.",
-      "brandReadyCompetitors": "Pronto: agora, seus concorrentes"
+      "firstAnswers": "As primeiras respostas chegam poucos minutos depois de concluir."
     },
     "badge": {
       "trial": "Teste grátis de {days} dias",
@@ -1049,8 +1049,7 @@
       "body": "O idioma das suas telas e dos seus e-mails. Você pode mudar quando quiser no menu da conta. O idioma-alvo da sua marca é pedido depois, separadamente.",
       "continue": "Continuar",
       "failed": "Não foi possível salvar seu idioma. Tente novamente."
-    },
-    "trackingStartsWithPick": "O monitoramento começa com o primeiro prompt que você escolher na próxima tela. As primeiras respostas chegam em minutos."
+    }
   },
   "planOffer": {
     "why": {
@@ -2715,6 +2714,10 @@
         "title": "A cobertura caiu em {name}",
         "description": "Agora você aparece em {to}% dos seus {prompts, plural, one {# prompt} other {# prompts}}, abaixo de {from}%."
       },
+      "topic_unsteady": {
+        "title": "Às vezes citada: {name}",
+        "description": "A IA cita você em alguns dias e em outros não em {prompts, plural, one {# Prompt} other {# Prompts}}: em {to}% das respostas dos últimos 7 dias e em {from}% dos últimos 30 dias."
+      },
       "platform_slipping": {
         "title": "Visibilidade em queda em {name}",
         "description": "Sua taxa de menções caiu de {from}% para {to}% em relação à semana anterior."
@@ -2818,9 +2821,17 @@
         "title": "Fortes conversões de IA em {targets}",
         "description": "Estas páginas convertem o tráfego de IA em eventos-chave bem acima da taxa do seu site."
       },
+      "answer_price_mismatch": {
+        "title": "A IA mostra um preço diferente do catálogo em {targets}",
+        "description": "Respostas de IA enviaram compradores a estas páginas com um preço que não é o do seu catálogo, em vários dias da última semana."
+      },
       "paid_overlap": {
         "title": "Gastos com anúncios do Google aumentando em {targets} onde a IA já escolhe você",
         "description": "A IA já escolhe você nas respostas a estes prompts de compra, e o que você paga ao Google pelos termos de pesquisa deles aumentou em relação aos 30 dias anteriores."
+      },
+      "sold_out_recommended": {
+        "title": "A IA recomenda produtos esgotados em {targets}",
+        "description": "Respostas de IA mostraram estes produtos em vários dias da última semana, mas seu catálogo não tem nenhum tamanho ou cor em estoque."
       },
       "bridge_link_gap": {
         "title": "Vincule {targets} a páginas que convertem",
@@ -4552,6 +4563,13 @@
         "description": "Você aparece em parte dos prompts deste tópico; o restante não está coberto.",
         "goal": "Cubra os prompts e subtópicos ausentes do tópico."
       },
+      "steady_topic_visibility": {
+        "title": "Seja citado sempre em {targets}",
+        "topicTitle": "Fortaleça sua página: {topic}",
+        "titleGeneric": "Seja citado sempre",
+        "description": "A IA já cita você em parte dessas respostas. Uma página mais forte pode levar você a todas.",
+        "goal": "Ser citado em pelo menos 70% dessas respostas por uma semana."
+      },
       "capture_fanout_opportunities": {
         "title": "Capture oportunidades de fan-out em {targets}",
         "titleGeneric": "Capture oportunidades de fan-out de consultas",
@@ -4623,11 +4641,23 @@
         "description": "Estas fontes são citadas quando as respostas abordam sua marca e poderiam referenciar suas próprias páginas.",
         "goal": "Transforme menções de terceiros em referências para seus ativos."
       },
+      "fix_answer_prices": {
+        "title": "Corrija o preço que a IA mostra para {targets}",
+        "titleGeneric": "Corrija os preços que a IA mostra errado",
+        "description": "Respostas de IA enviaram compradores a estas páginas com um preço que não é o do seu catálogo, em vários dias da última semana.",
+        "goal": "Os compradores encontram o preço que viram."
+      },
       "review_paid_overlap": {
         "title": "Revise os anúncios do Google em {targets} onde a IA já escolhe você",
         "titleGeneric": "Revise os anúncios do Google onde a IA já escolhe você",
         "description": "A IA já escolhe você nas respostas a estes prompts de compra, e seus gastos no Google para os termos de pesquisa deles estão aumentando. Você pode estar pagando por cliques que receberia de qualquer forma.",
         "goal": "Gaste em anúncios onde eles gerem cliques adicionais e mantenha a resposta da IA."
+      },
+      "link_sold_out_products": {
+        "title": "Ligue {targets} de produtos esgotados a outros em estoque",
+        "titleGeneric": "Ligue os produtos esgotados que a IA recomenda a outros em estoque",
+        "description": "Respostas de IA mostraram estes produtos em vários dias da última semana, mas seu catálogo não tem nenhum tamanho ou cor em estoque.",
+        "goal": "Quem a IA envia a um produto esgotado encontra um que pode comprar."
       },
       "bridge_links": {
         "title": "Vincule {targets} a páginas que convertem",
@@ -5099,8 +5129,12 @@
       "prioritize_targets_target": "Priorizar {targets} por impacto",
       "review_link_plan": "Revisar os links a adicionar",
       "review_link_plan_target": "Revisar os links a adicionar em {targets}",
+      "check_product_prices": "Confira os preços dos produtos na página e no seu feed",
+      "check_product_prices_target": "Confira os preços em {targets} e no seu feed",
       "review_paid_overlap": "Revise os anúncios do Google nestes termos de pesquisa",
       "review_paid_overlap_target": "Revise os anúncios do Google em {targets}",
+      "link_in_stock_products": "Coloque nas páginas dos produtos esgotados links para parecidos em estoque",
+      "link_in_stock_products_target": "Em {targets}, coloque links para produtos parecidos em estoque",
       "define_validation_baseline": "Registrar a linha de base para comparação",
       "define_validation_baseline_target": "Registrar a linha de base para {targets}",
       "create_content_brief": "Criar um briefing de conteúdo",
@@ -5213,7 +5247,9 @@
       "strengthen_entity_content": "A página descreve a marca conforme o perfil dela, mantida ao buscá-la novamente",
       "add_internal_links": "As páginas que devem apontar para ela o fazem, rastreadas novamente",
       "review_link_plan": "Cada link e seu texto-âncora são aprovados ou alterados: você confirma",
+      "check_product_prices": "A página, os dados estruturados e o seu feed mostram o mesmo preço: você confirma",
       "review_paid_overlap": "O anúncio de cada termo de pesquisa é mantido, reduzido ou pausado no Google Ads: você confirma isso",
+      "link_in_stock_products": "A página de cada produto esgotado leva a um em estoque, ou o produto voltou: você confirma",
       "improve_cta_path": "A chamada para ação está ativa na página: você confirma",
       "publish_content": "A página está publicada em seu endereço e responde quando rastreada",
       "fix_crawler_access": "O robots.txt e a página permitem o acesso dos rastreadores de IA, rastreados novamente",
@@ -14169,6 +14205,115 @@
       "overallShareOfVoice": "Share of Voice geral",
       "sovTooltip": "Sua participação de voz: <strong>{sov}%</strong> — sua marca responde por {brand} das {total} menções de marca + concorrentes aqui",
       "sovSlice": "{share}% de todas as menções rastreadas aconteceram no {provider} (tamanho da fatia)"
+    },
+    "notes": {
+      "title": "Notas",
+      "titleDay": "Notas · {date}",
+      "whoReads": "Todos que veem esta marca podem lê-las.",
+      "hint": "Escreva o que aconteceu fora do Ansvisor, como um site novo, uma campanha, uma mudança de preço ou uma matéria na imprensa.",
+      "add": "Adicionar nota",
+      "addTitle": "Adicionar uma nota",
+      "editTitle": "Editar nota",
+      "day": "Dia",
+      "noteTitle": "Título",
+      "titlePlaceholder": "Site novo no ar",
+      "body": "Detalhes (opcional)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# nota} other {# notas}} · {date}",
+      "more": "{count, plural, one {+# nota} other {+# notas}}",
+      "saved": "Nota salva.",
+      "savedOutside": "Nota salva. O dia está fora do período, então o gráfico não a mostra.",
+      "saveFailed": "Não foi possível salvar a nota. Tente novamente.",
+      "deleteFailed": "Não foi possível excluir a nota. Tente novamente.",
+      "editLabel": "Editar {title}",
+      "deleteLabel": "Excluir {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Meta: pontuação de visibilidade {target}",
+        "leaderboard_rank": "Meta: {target} no ranking",
+        "share_of_voice": "Meta: {target} de share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Pontuação de visibilidade",
+        "leaderboard_rank": "Posição no ranking",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {último dia} one {falta # dia} other {faltam # dias}}",
+      "ended": "· terminou em {date}",
+      "start": "Início",
+      "now": "agora <b>{value}</b>",
+      "result": "resultado <b>{value}</b>",
+      "status": {
+        "on_track": "No ritmo",
+        "behind": "Atrasada",
+        "reached": "Alcançada",
+        "ended": "Prazo encerrado",
+        "early": "Cedo demais",
+        "few": "Poucas respostas",
+        "hold": "Em pausa"
+      },
+      "tip": {
+        "on_track": "A mudança até agora acompanha um ritmo constante rumo à meta. Não é uma previsão.",
+        "behind": "A mudança até agora está abaixo de um ritmo constante rumo à meta. Não é uma previsão.",
+        "reached": "A última média de 7 dias atinge a meta.",
+        "ended": "O dia da meta passou. Esta é a média dos seus últimos 7 dias.",
+        "early": "As duas primeiras semanas dão as duas médias de 7 dias para comparar. Até lá não há o que avaliar.",
+        "few": "Poucos dos mesmos Prompts tiveram resposta tanto no início quanto nos últimos 7 dias para comparar.",
+        "hold": "A marca está pausada, então nada novo é medido. A meta continua quando o rastreamento voltar."
+      },
+      "basis": "{count, plural, one {As duas são médias de 7 dias sobre o mesmo # Prompt, sejam quais forem os filtros.} other {As duas são médias de 7 dias sobre os mesmos # Prompts, sejam quais forem os filtros.}}",
+      "set": "Definir meta",
+      "setDate": "Pôr data na meta",
+      "again": "Nova meta",
+      "edit": "Editar meta",
+      "title": "Definir uma meta",
+      "editTitle": "Editar meta",
+      "hint": "Uma meta por marca. O alvo do mesmo KPI na Central de ações muda junto.",
+      "measure": "Medida",
+      "target": "Alvo",
+      "endsOn": "Alcançar até",
+      "badTarget": "Use um número acima de 0, até 100.",
+      "badRank": "Use um número inteiro, como 3.",
+      "twoWeeks": "Uma meta dura pelo menos duas semanas.",
+      "remove": "Remover",
+      "saved": "Meta salva.",
+      "removed": "Meta removida.",
+      "saveFailed": "Não foi possível salvar a meta. Tente novamente.",
+      "removeFailed": "Não foi possível remover a meta. Tente novamente."
+    },
+    "compareWith": {
+      "label": "Comparar com",
+      "kind": {
+        "previous": "Período anterior",
+        "year": "Mesmo período do ano passado",
+        "custom": "Datas personalizadas"
+      },
+      "from": "Comparar de",
+      "to": "Comparar até",
+      "name": {
+        "year": "Ano passado",
+        "custom": "Outro período"
+      },
+      "line": "{cur} em comparação com {prev}, {count, plural, one {no # prompt respondido} other {nos # prompts respondidos}} em ambos.",
+      "perDay": "Os períodos têm durações diferentes, então as contagens são médias diárias.",
+      "tip": "Cada mudança nesta página compara estes dois períodos. Os números grandes continuam cobrindo todos os prompts do intervalo.",
+      "noData": "Não há dados de {prev}, então não há o que comparar.",
+      "noShared": "Nenhum prompt teve resposta neste intervalo e também em {prev}, então não há o que comparar.",
+      "unready": "Não foi possível ler a comparação com {prev}. Tente novamente em instantes.",
+      "allTime": "Todo o período não tem outro com que comparar. Escolha um intervalo menor.",
+      "pickDates": "Escolha os dois dias de um período que termine antes deste intervalo. Até lá, as mudanças são em relação ao período anterior.",
+      "card": "{period}: {prev} · agora {cur}, mesmos prompts",
+      "cardPerDay": "{period}: {prev} por dia · agora {cur} por dia, mesmos prompts",
+      "cardNoData": "{period}: sem dados para comparar",
+      "mentionsTip": "Vezes em que as respostas citaram o nome da sua marca. A mudança é em relação ao período comparado.",
+      "citationsTip": "Vezes em que as respostas citaram suas páginas como fonte. A mudança é em relação ao período comparado.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Sua pontuação no outro período, desenhada para que ambos terminem no mesmo dia. Como a linha contínua, cobre todos os prompts respondidos na época, não só os em comum.",
+      "funnelNote": "Ao lado da sua participação: quanto era no período comparado.",
+      "sheet": "O intervalo na tela em relação ao período comparado."
     }
   },
   "topics": {
@@ -17715,6 +17860,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Citada com regularidade ultimamente",
+      "steadyHint": "A IA citou você em 70% ou mais das respostas dos últimos 7 dias. Terminar este trabalho ou deixá-lo: a decisão é sua.",
+      "settled": "Fechada automaticamente: a IA agora cita você com regularidade neste tema. Ela volta se isso mudar.",
+      "quickWin": "Ganho rápido",
+      "quickWinHint": "A IA cita você aqui em pelo menos 40% das respostas, e você já tem uma página para fortalecer.",
+      "figures": "Últimos 7 dias {week} · 30 dias {month}",
+      "daysLabel": "Citada em {month} das respostas dos últimos 30 dias, {week} dos últimos 7 dias",
+      "week": "Últimos 7 dias",
+      "month": "Últimos 30 dias",
+      "whyTitle": "Por que agora?",
+      "whyPage": "A IA já cita você neste tema em alguns dias. Fortaleça a página que você tem:",
+      "whyNew": "A IA já cita você neste tema em alguns dias, sem que você tenha uma página dedicada."
+    },
     "imageUpload": {
       "button": "Fazer upload do seu computador",
       "uploading": "Enviando…",
@@ -22086,6 +22245,10 @@
       },
       "movesRule": "Perdidos: os prompts listados na página Prompts perdidos, em que sua marca saiu das respostas de uma plataforma de IA ou é citada 2 ou mais posições abaixo. Ganhos: passou a ser citada em uma plataforma de IA, ou subiu 2 ou mais posições.",
       "wonTooLarge": "Ganhos não é contado em 30 dias para uma marca com mais de 1.000 prompts: escolha 7 dias.",
+      "unsteady": "Às vezes citada",
+      "unsteadyRule": "Às vezes citada: nos últimos 30 dias, uma plataforma citou sua marca em 20–80% das respostas, e em menos de 70% nos últimos 7 dias.",
+      "noneUnsteady": "Não há prompts aqui em que sua marca aparece só às vezes.",
+      "unsteadyTip": "Citada só às vezes em {platforms}: em {week} das respostas dos últimos 7 dias e {month} dos últimos 30 dias.",
       "none": "Nenhum prompt está como {label} neste intervalo.",
       "showAll": "Mostrar todo o desempenho",
       "order": "Mais atrasados primeiro: ausentes ou tardios na maioria das plataformas de IA, seguidos pela pior posição média."
@@ -24729,6 +24892,26 @@
       "unclassified": "{count, plural, one {# card não tem link de comerciante e não está} other {# cards não têm link de comerciante e não estão}} na distribuição.",
       "empty": "Nenhum card dos seus produtos direciona a um comerciante neste período."
     },
+    "priceDifferences": {
+      "title": "Preços diferentes do seu catálogo",
+      "description": "Seus produtos cujo preço em uma resposta de IA não é o do seu catálogo, nos últimos {days} dias.",
+      "infoLabel": "Como os preços são comparados",
+      "info": "Só contam os cards que levam ao seu próprio site, não os de revendedores ou marketplaces. Os preços são comparados na moeda de cada país, e tanto o seu preço quanto o promocional contam como certos. Diferenças de 1% ou menos não contam. Respostas anteriores à última mudança do seu preço são ignoradas. Produtos associados ao seu catálogo só por um nome parecido não contam.",
+      "higher": "{amount} a mais · {percent}",
+      "lower": "{amount} a menos · {percent}",
+      "inAnswer": "Na resposta de IA",
+      "inCatalog": "No seu catálogo",
+      "sale": "preço promocional",
+      "openAnswer": "Abrir resposta",
+      "openAnswerLabel": "Abrir a resposta que mostra {product}",
+      "openPage": "Página do produto",
+      "openPageLabel": "Abrir {product} no seu site em uma nova aba",
+      "days": "em {count, plural, one {# dia} other {# dias}} dos últimos {days}",
+      "empty": "Os preços nas respostas de IA batem com o seu catálogo.",
+      "nothingCompared": "Nenhuma resposta de IA mostrou um preço para comparar nos últimos {days} dias.",
+      "failed": "Não foi possível ler os preços agora.",
+      "more": "{count, plural, one {Mais # produto está diferente.} other {Mais # produtos estão diferentes.}}"
+    },
     "resellerPrices": {
       "title": "Revendedores mais baratos que você",
       "description": "Seus produtos vendidos em outros locais por pelo menos {percent} a menos do que o menor preço na sua loja, na mesma moeda, no período selecionado.",
@@ -24739,6 +24922,23 @@
       "untitled": "Produto sem título",
       "unknownMerchant": "Lojista desconhecido",
       "openLink": "Abrir {merchant} em uma nova aba"
+    },
+    "soldOut": {
+      "title": "Produtos esgotados que a IA recomenda",
+      "description": "Em respostas de IA nos últimos {days} dias, mas sem estoque. Os com mais respostas primeiro.",
+      "infoLabel": "Como os produtos esgotados são encontrados",
+      "info": "Um produto só aparece quando todos os tamanhos e cores estão esgotados no seu catálogo. Pré-venda e encomenda contam como em estoque. Ele sai da lista quando o catálogo o tem de novo em estoque. Só contam as respostas dadas depois que ele esgotou. Produtos associados ao seu catálogo só por um nome parecido não contam.",
+      "answers": "{count, plural, one {# resposta} other {# respostas}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {mais # pergunta} other {mais # perguntas}}",
+      "alternatives": "Parecidos, em estoque:",
+      "noAlternatives": "Nenhum outro produto da categoria está em estoque.",
+      "stockAsOf": "Estoque de {date}: a fonte deste produto não foi lida por completo desde então.",
+      "openPageLabel": "Abrir {product} no seu site em uma nova aba",
+      "empty": "Nenhuma resposta de IA mostrou um produto depois que ele esgotou.",
+      "nothingShown": "Nenhuma resposta de IA mostrou um produto com correspondência exata no seu catálogo nos últimos {days} dias.",
+      "failed": "Não foi possível ler o estoque agora.",
+      "more": "{count, plural, one {Mais # produto está esgotado.} other {Mais # produtos estão esgotados.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT nos EUA",
@@ -25076,7 +25276,9 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Meta",
       "trend": "Tendência",
+      "notes": "Notas",
       "shareOfVoice": "Share of Voice",
       "competitors": "Concorrentes",
       "topicPerformance": "Tópicos",
@@ -25210,7 +25412,10 @@
     "newestFirst": "Mais recentes primeiro.",
     "citationEvidence": "Evidências de citações",
     "citationEvidenceDescription": "As URLs mais citadas pelas respostas de IA neste período e quais Prompts monitorados as exibiram.",
-    "newCount": "+{count} novas"
+    "newCount": "+{count} novas",
+    "notes": "Notas",
+    "notesHint": "O que aconteceu fora das respostas rastreadas neste período, conforme anotado pela equipe. É contexto, não uma causa medida.",
+    "goal": "Meta"
   },
   "reportShare": {
     "title": "Compartilhar este relatório",
@@ -36309,7 +36514,7 @@
     "nextStop": "Avançar",
     "gotIt": "Entendi",
     "nameDone": "{name}, concluído",
-    "noKeywordList": "Não tenho lista de palavras-chave, vou escolher entre as sugestões prontas",
+    "noKeywordList": "Não tenho lista, ir para a próxima etapa",
     "names": {
       "keywords": "Palavras-chave",
       "suggestions": "Sugestões",
@@ -36321,27 +36526,6 @@
       "connect": "Conectar",
       "plan": "Plano",
       "team": "Equipe"
-    },
-    "welcome": {
-      "title": "Sua primeira semana está pronta",
-      "body": "{count} passos pequenos, a maioria com menos de 10 minutos. O próximo está sempre na barra do topo.",
-      "pick": {
-        "when": "Dia 1",
-        "title": "Escolha e monitore",
-        "body": "Adicione suas palavras-chave e escolha as perguntas que combinam com você. Coletamos as respostas da IA todos os dias."
-      },
-      "read": {
-        "when": "Dias 2 – 3",
-        "title": "Leia e amplie",
-        "body": "Onde você é recomendado? O que mais o ChatGPT pergunta?"
-      },
-      "act": {
-        "when": "Dias 4 – 7",
-        "title": "Aja",
-        "body": "Escreva conteúdo, audite seu site e conecte seus dados para medir o resultado."
-      },
-      "after": "A partir da semana 2, seus próprios dados decidem o que fazer.",
-      "start": "Começar o dia 1"
     },
     "stops": {
       "keywords": {
@@ -36364,8 +36548,8 @@
           "body": "A pergunta em que você clica em + é monitorada na hora."
         },
         "count": {
-          "title": "Veja aqui quantas você escolheu",
-          "body": "Cada pergunta é feita à IA assim que você a adiciona. 25 é um bom começo; continue escolhendo."
+          "title": "{more, plural, =0 {Veja aqui quantas você escolheu} one {Você pode adicionar mais # prompt} many {Você pode adicionar mais # prompts} other {Você pode adicionar mais # prompts}}",
+          "body": "Adicione com + ou deixe o restante com a gente. Cada prompt adicionado é perguntado na hora."
         },
         "more": {
           "title": "Quer mais ideias?",
@@ -36373,6 +36557,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Suas perguntas estão sendo feitas agora",
+          "body": "As linhas abaixo se preenchem conforme as respostas chegam. Vamos abrir a primeira juntos."
+        },
         "filter": {
           "title": "Refine com os filtros",
           "body": "Por exemplo, veja só os Prompts em que você nunca aparece."
@@ -36398,6 +36586,10 @@
         "down": {
           "title": "Role para baixo para ver os detalhes",
           "body": "Seus concorrentes, as plataformas e seus temas estão nesta página. Volte quando quiser."
+        },
+        "first": {
+          "title": "Sua primeira classificação",
+          "body": "Seu lugar ao lado dos concorrentes nas primeiras respostas. A linha de tendência começa no dia 3."
         }
       },
       "content": {
