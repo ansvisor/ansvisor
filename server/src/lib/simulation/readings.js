@@ -41,13 +41,15 @@ async function readBy(db, brandId, column, values) {
  * @param {number} [input.limit] - model calls at most
  * @param {object} [deps]
  * @param {(usage: object, modelId: string) => void} [deps.onUsage] - each model call's tokens
- * @returns {Promise<{ kept: number, reused: number, read: number, failed: number, left: number }>}
+ * @returns {Promise<{ kept: number, reused: number, read: number, failed: number, left: number,
+ *   brands: Map<string, object[]> }>} `brands`: what each answer says, by result id;
  *   `kept`: read before; `left`: not read, over the limit or after giving up
  */
 export async function keepReadings(
   { brand, competitors, answers, limit = Infinity },
   { db = supabaseAdmin, read = readAnswer, onUsage } = {},
 ) {
+  const readings = new Map();
   const count = { kept: 0, reused: 0, read: 0, failed: 0, left: 0 };
   const jobs = answers.map((a) => ({
     result: a.result,
@@ -60,8 +62,13 @@ export async function keepReadings(
     'result_id',
     jobs.map((j) => j.result.id),
   );
-  const before = new Map(had.map((r) => [r.result_id, r.fingerprint]));
-  const open = jobs.filter((j) => before.get(j.result.id) !== j.job.fingerprint);
+  const before = new Map(had.map((r) => [r.result_id, r]));
+  const open = [];
+  for (const j of jobs) {
+    const row = before.get(j.result.id);
+    if (row?.fingerprint === j.job.fingerprint) readings.set(j.result.id, row.brands);
+    else open.push(j);
+  }
   count.kept = jobs.length - open.length;
 
   const save = async (items, brands, reused) => {
@@ -79,6 +86,7 @@ export async function keepReadings(
       .from('simulation_readings')
       .upsert(rows, { onConflict: 'result_id' });
     if (error) throw new Error(`simulation readings not saved: ${error.message}`);
+    for (const { result } of items) readings.set(result.id, brands);
   };
 
   /** The answers that say the same, together: one reading serves them all. */
@@ -119,5 +127,5 @@ export async function keepReadings(
       logger.warn({ err, brandId: brand.id, resultId: items[0].result.id }, 'answer not read');
     }
   });
-  return count;
+  return { ...count, brands: readings };
 }

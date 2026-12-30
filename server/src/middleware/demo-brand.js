@@ -366,6 +366,8 @@ export const DEMO_GUARDED = [
   // The Playbook's prompt fill (prompt-fills.js): the demo brand writes none.
   guard('POST /prompt-fills/:brandId', brandIn('path')),
   guard('POST /prompt-fills/:brandId/reviewed', brandIn('path')),
+  // Customer simulation (simulations.js): a run reads answers with a model.
+  guard('POST /simulations/:brandId/runs', brandIn('path')),
   // A brand's Slack (slack.js, #2139): the demo brand connects nothing (the route refuses it too).
   guard('POST /slack/brands/:brandId/connect', brandIn('path')),
   guard('POST /slack/brands/:brandId/activate', brandIn('path')),

@@ -77,6 +77,9 @@ export const COEFFICIENTS = {
   clickWithoutLink: 0.08,
 };
 
+/** Goes up with every change to the rules or the starting coefficients. */
+export const ENGINE_VERSION = 1;
+
 export const OUTCOMES = ['own', 'rival', 'asked', 'kept_looking', 'nobody'];
 
 /** A shortlist holds this many brands at most. */

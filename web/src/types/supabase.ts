@@ -10559,6 +10559,8 @@ export type Database = {
         Row: {
           answers_read: number
           answers_reused: number
+          answers_total: number
+          beat_at: string
           brand_id: string
           created_at: string
           engine_version: number
@@ -10575,6 +10577,8 @@ export type Database = {
         Insert: {
           answers_read?: number
           answers_reused?: number
+          answers_total?: number
+          beat_at?: string
           brand_id: string
           created_at?: string
           engine_version: number
@@ -10591,6 +10595,8 @@ export type Database = {
         Update: {
           answers_read?: number
           answers_reused?: number
+          answers_total?: number
+          beat_at?: string
           brand_id?: string
           created_at?: string
           engine_version?: number

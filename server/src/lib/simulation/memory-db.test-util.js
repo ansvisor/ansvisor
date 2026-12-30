@@ -1,0 +1,77 @@
+/**
+ * Tables kept in memory for the simulation's tests: as much of PostgREST as
+ * its code asks for. A dotted column looks into a joined row.
+ */
+export function memoryDb(tables, { replaced = [] } = {}) {
+  const valueOf = (row, path) => path.split('.').reduce((v, key) => v?.[key], row) ?? null;
+  const from = (name) => {
+    tables[name] ??= [];
+    const filters = [];
+    const orders = [];
+    let [op, payload, range] = ['select', null, null];
+    const run = () => {
+      if (op === 'insert') {
+        const added = [payload]
+          .flat()
+          .map((row) => ({ id: `${name}-${tables[name].length}`, ...row }));
+        const live = (r) => ['waiting', 'running', undefined].includes(r.status);
+        if (name === 'simulation_runs') {
+          if (tables[name].some((r) => r.brand_id === added[0].brand_id && live(r)))
+            return { error: { code: '23505', message: 'duplicate' } };
+          added[0].status = 'waiting';
+        }
+        tables[name].push(...added);
+        return { data: added };
+      }
+      if (op === 'upsert') {
+        const ids = payload.map((r) => r.result_id);
+        tables[name] = [...tables[name].filter((r) => !ids.includes(r.result_id)), ...payload];
+        return {};
+      }
+      let rows = tables[name].filter((r) => filters.every((f) => f(r)));
+      if (op === 'update') rows.forEach((r) => Object.assign(r, payload));
+      for (const [column, up] of [...orders].reverse())
+        rows = [...rows].sort(
+          (a, b) => (valueOf(a, column) < valueOf(b, column) ? -1 : 1) * (up ? 1 : -1),
+        );
+      return { data: range ? rows.slice(range[0], range[1] + 1) : rows };
+    };
+    const one = async () => {
+      const { data, error } = run();
+      return { data: data?.[0] ?? null, error };
+    };
+    const filter = (test) => (column, value) => {
+      filters.push((row) => test(valueOf(row, column), value));
+      return query;
+    };
+    const write = (kind) => (rows) => {
+      [op, payload] = [kind, rows];
+      return query;
+    };
+    const query = {
+      select: () => query,
+      insert: write('insert'),
+      update: write('update'),
+      upsert: write('upsert'),
+      eq: filter((a, b) => a === b),
+      is: filter((a, b) => a === b),
+      in: filter((a, b) => b.includes(a)),
+      gte: filter((a, b) => a >= b),
+      lte: filter((a, b) => a <= b),
+      lt: filter((a, b) => a < b),
+      order: (column, { ascending = true } = {}) => {
+        orders.push([column, ascending]);
+        return query;
+      },
+      range: (a, b) => {
+        range = [a, b];
+        return query;
+      },
+      single: one,
+      maybeSingle: one,
+      then: (done, fail) => Promise.resolve().then(run).then(done, fail),
+    };
+    return query;
+  };
+  return { from, rpc: async () => ({ data: replaced }), tables };
+}

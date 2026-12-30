@@ -752,7 +752,7 @@ export const AI_USAGE_FEATURES = {
   schedule: ['schedule'],
   image: ['image'],
   ads: ['ads'],
-  other: ['other', 'keyword_import'],
+  other: ['other', 'keyword_import', 'simulation'],
 };
 
 const tenths = (n) => Math.round(n * 10) / 10;
