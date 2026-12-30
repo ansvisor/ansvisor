@@ -29910,6 +29910,47 @@
         "hint": "İsteğe bağlı: Google ürün feed'i (XML) ya da mağazanızın CSV dışa aktarımı; her gün okunur. Daha sonra Ayarlar › Entegrasyonlar › Ürün kataloğu'ndan da ekleyebilirsiniz.",
         "add": "Feed'i ekle ve takibe başla",
         "skip": "Atla ve takibe başla"
+      },
+      "copy": {
+        "label": "Kurulumu kopyala <optional>(isteğe bağlı)</optional>",
+        "about": "Başka bir markanın kurulumunu kopyala",
+        "tip": "Yalnızca açabildiğiniz markalar listelenir ve kopyaladığınız marka hiç değişmez. Bağlantılar, anahtarlar, marka bilgileri, sonuçlar, içerikler ve üyeler kopyalanmaz. Kopyalanan her şeyi kaydedilmeden önce sonraki adımlarda görürsünüz.",
+        "none": "Sıfırdan başla",
+        "search": "Marka ara",
+        "noBrand": "Marka bulunamadı",
+        "loading": "Kurulumu okunuyor…",
+        "failed": "Bu markanın kurulumu şu anda okunamıyor. Yeniden seçin ya da sıfırdan başlayın.",
+        "what": "Neler kopyalansın",
+        "part": {
+          "topics": "Konular",
+          "competitors": "Rakipler",
+          "markets": "Platformlar ve ülkeler",
+          "rules": "İçerik kuralları",
+          "alerts": "Uyarılar",
+          "columns": "Tablo sütunları",
+          "prompts": "Prompt'lar"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# konu} other {# konu}}",
+          "competitors": "{count, plural, one {# rakip} other {# rakip}}",
+          "markets": "{platforms, plural, one {# platform} other {# platform}} · {countries, plural, one {# ülke} other {# ülke}}",
+          "rules": "{count, plural, one {# kural} other {# kural}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+          "none": "Kopyalanacak bir şey yok"
+        },
+        "marketsTip": "Ana ülkesi, aşağıda seçtiğiniz ülke olur. Her ek ülke, prompt başına bir prompt konumu daha kullanır.",
+        "rulesTip": "İçerik kuralları, güvenilir kaynaklar ve prompt önerisi kuralları. Markanın kendi terimleri kopyalanmaz.",
+        "promptsTip": "Her prompt'u Prompt'lar adımında görür, istemediklerinizin işaretini kaldırırsınız. Duraklatılmış prompt'lar alınmaz.",
+        "promptsMaxTip": "İlk {count} prompt'u Prompt'lar adımında görür, istemediklerinizin işaretini kaldırırsınız. Duraklatılmış prompt'lar alınmaz.",
+        "was": "Eskisi: {text}",
+        "topicsNote": "{brand} markasından kopyalandı, eski adın yerine bu markanın adı yazıldı. İstemediklerinizin işaretini kaldırın.",
+        "promptsFit": "Planınızda bu {count, plural, one {# prompt} other {# prompt}} içinden {fit} tanesine yer var, o yüzden {fit} tanesi işaretli. Fazladan işaretledikleriniz beklemeye alınır.",
+        "promptsAll": "{brand} markasından kopyalandı ve hepsi planınıza sığıyor. İstemediklerinizin işaretini kaldırın.",
+        "noTopic": "Konusuz",
+        "selfLeftOut": "{name} bu markanın kendisi olduğu için çıkarıldı.",
+        "alsoTitle": "{brand} markasından ayrıca kopyalananlar",
+        "alsoMarkets": "Prompt'lar {platforms, plural, one {# platformda} other {# platformda}} takip edilir, ülkeler: {countries}.",
+        "applyFailed": "Her şey kopyalanamadı. Ayarlar'dan yapabilirsiniz: {what}."
       }
     },
     "description": "Yapay zeka platformlarında takip ettiğiniz tüm markaları yönetin.",

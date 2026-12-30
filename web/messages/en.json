@@ -29895,6 +29895,47 @@
         "hint": "Optional: a Google product feed (XML) or your store's CSV export, read every day. You can also add it later in Settings › Integrations › Product catalog.",
         "add": "Add feed & start tracking",
         "skip": "Skip & start tracking"
+      },
+      "copy": {
+        "label": "Copy the setup of <optional>(optional)</optional>",
+        "about": "Copy the setup of another brand",
+        "tip": "Only brands you can open are listed, and the one you copy from never changes. Connections, keys, brand facts, results, content and members are not copied. You see everything copied on the next steps before it's saved.",
+        "none": "Start from scratch",
+        "search": "Search brands",
+        "noBrand": "No brand found",
+        "loading": "Reading its setup…",
+        "failed": "That brand's setup can't be read right now. Pick it again, or start from scratch.",
+        "what": "What to copy",
+        "part": {
+          "topics": "Topics",
+          "competitors": "Competitors",
+          "markets": "Platforms and countries",
+          "rules": "Content rules",
+          "alerts": "Alerts",
+          "columns": "Table columns",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# topic} other {# topics}}",
+          "competitors": "{count, plural, one {# competitor} other {# competitors}}",
+          "markets": "{platforms, plural, one {# platform} other {# platforms}} · {countries, plural, one {# country} other {# countries}}",
+          "rules": "{count, plural, one {# rule} other {# rules}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Nothing to copy"
+        },
+        "marketsTip": "Its main country becomes the one you pick below. Each extra country takes one more prompt location per prompt.",
+        "rulesTip": "Content rules, trusted sources and rules for prompt suggestions. The brand's own terms stay behind.",
+        "promptsTip": "You see every prompt on the Prompts step and untick the ones you don't want. Paused prompts are left out.",
+        "promptsMaxTip": "You see the first {count} prompts on the Prompts step and untick the ones you don't want. Paused prompts are left out.",
+        "was": "Was: {text}",
+        "topicsNote": "Copied from {brand}, with this brand's name in place of the old one. Untick what you don't want.",
+        "promptsFit": "Your plan has room for {fit} of these {count, plural, one {# prompt} other {# prompts}}, so {fit} are ticked. Any more you tick are saved waiting.",
+        "promptsAll": "Copied from {brand}, and they all fit your plan. Untick what you don't want.",
+        "noTopic": "No topic",
+        "selfLeftOut": "{name} is left out, as it's this brand.",
+        "alsoTitle": "Also copied from {brand}",
+        "alsoMarkets": "The prompts are tracked on {platforms, plural, one {# platform} other {# platforms}}, in {countries}.",
+        "applyFailed": "Not everything could be copied. You can set it in Settings: {what}."
       }
     },
     "description": "Manage all the brands you track across AI platforms.",

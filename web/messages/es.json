@@ -29916,6 +29916,47 @@
         "hint": "Opcional: un feed de productos de Google (XML) o una exportación CSV de su tienda, que se lee cada día. También puede añadirlo más tarde en Configuración › Integraciones › Catálogo de productos.",
         "add": "Añadir feed y comenzar seguimiento",
         "skip": "Omitir y comenzar seguimiento"
+      },
+      "copy": {
+        "label": "Copiar la configuración de <optional>(opcional)</optional>",
+        "about": "Copiar la configuración de otra marca",
+        "tip": "Solo aparecen las marcas que puede abrir, y la marca de origen nunca cambia. No se copian conexiones, claves, datos de la marca, resultados, contenido ni miembros. Verá todo lo copiado en los pasos siguientes antes de guardarlo.",
+        "none": "Empezar de cero",
+        "search": "Buscar marcas",
+        "noBrand": "No se encontró ninguna marca",
+        "loading": "Leyendo su configuración…",
+        "failed": "Ahora no se puede leer la configuración de esa marca. Elíjala de nuevo o empiece de cero.",
+        "what": "Qué copiar",
+        "part": {
+          "topics": "Temas",
+          "competitors": "Competidores",
+          "markets": "Plataformas y países",
+          "rules": "Reglas de contenido",
+          "alerts": "Alertas",
+          "columns": "Columnas de la tabla",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# tema} other {# temas}}",
+          "competitors": "{count, plural, one {# competidor} other {# competidores}}",
+          "markets": "{platforms, plural, one {# plataforma} other {# plataformas}} · {countries, plural, one {# país} other {# países}}",
+          "rules": "{count, plural, one {# regla} other {# reglas}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Nada que copiar"
+        },
+        "marketsTip": "Su país principal pasa a ser el que elija abajo. Cada país adicional usa una ubicación más por prompt.",
+        "rulesTip": "Reglas de contenido, fuentes de confianza y reglas para sugerir prompts. Los términos propios de la marca no se copian.",
+        "promptsTip": "Verá cada prompt en el paso Prompts y desmarcará los que no quiera. Los prompts en pausa no se copian.",
+        "promptsMaxTip": "Verá los primeros {count} prompts en el paso Prompts y desmarcará los que no quiera. Los prompts en pausa no se copian.",
+        "was": "Antes: {text}",
+        "topicsNote": "Copiado de {brand}, con el nombre de esta marca en lugar del anterior. Desmarque lo que no quiera.",
+        "promptsFit": "Su plan tiene sitio para {fit} de estos {count, plural, one {# prompt} other {# prompts}}, así que hay {fit} marcados. Los que marque de más se guardan en espera.",
+        "promptsAll": "Copiados de {brand}, y todos caben en su plan. Desmarque los que no quiera.",
+        "noTopic": "Sin tema",
+        "selfLeftOut": "{name} se ha omitido porque es esta misma marca.",
+        "alsoTitle": "También copiado de {brand}",
+        "alsoMarkets": "Los prompts se siguen en {platforms, plural, one {# plataforma} other {# plataformas}}, en {countries}.",
+        "applyFailed": "No se pudo copiar todo. Puede configurarlo en Ajustes: {what}."
       }
     },
     "description": "Gestione todas las marcas a las que hace seguimiento en las plataformas de IA.",

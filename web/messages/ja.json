@@ -29911,6 +29911,47 @@
         "hint": "任意：Googleの商品フィード（XML）またはストアのCSVエクスポート。毎日読み込まれます。あとから［設定］›［連携］›［商品カタログ］で追加することもできます。",
         "add": "フィードを追加して追跡を開始",
         "skip": "スキップして追跡を開始"
+      },
+      "copy": {
+        "label": "設定をコピーする元のブランド<optional>（任意）</optional>",
+        "about": "別のブランドの設定をコピー",
+        "tip": "開けるブランドだけが表示され、コピー元のブランドは変わりません。連携、キー、ブランド情報、結果、コンテンツ、メンバーはコピーされません。コピーした内容は、保存前に次のステップですべて確認できます。",
+        "none": "最初から始める",
+        "search": "ブランドを検索",
+        "noBrand": "ブランドが見つかりません",
+        "loading": "設定を読み込んでいます…",
+        "failed": "今はそのブランドの設定を読み込めません。もう一度選ぶか、最初から始めてください。",
+        "what": "コピーする内容",
+        "part": {
+          "topics": "トピック",
+          "competitors": "競合",
+          "markets": "プラットフォームと国",
+          "rules": "コンテンツルール",
+          "alerts": "アラート",
+          "columns": "表の列",
+          "prompts": "Prompt"
+        },
+        "amount": {
+          "topics": "{count, plural, other {#件のトピック}}",
+          "competitors": "{count, plural, other {#件の競合}}",
+          "markets": "{platforms, plural, other {#個のプラットフォーム}}・{countries, plural, other {#か国}}",
+          "rules": "{count, plural, other {#件のルール}}",
+          "prompts": "{count, plural, other {#件のPrompt}}",
+          "none": "コピーするものはありません"
+        },
+        "marketsTip": "メインの国は、下で選ぶ国になります。国が1つ増えるごとに、Prompt 1件につきロケーションを1つ多く使います。",
+        "rulesTip": "コンテンツルール、信頼できる情報源、Prompt提案のルールです。ブランド独自の用語はコピーされません。",
+        "promptsTip": "すべてのPromptをPromptのステップで確認し、不要なもののチェックを外せます。一時停止中のPromptは含まれません。",
+        "promptsMaxTip": "最初の{count}件のPromptをPromptのステップで確認し、不要なもののチェックを外せます。一時停止中のPromptは含まれません。",
+        "was": "変更前：{text}",
+        "topicsNote": "{brand}からコピーし、以前の名前をこのブランドの名前に置き換えました。不要なもののチェックを外してください。",
+        "promptsFit": "プランの空きは、この{count, plural, other {#件のPrompt}}のうち{fit}件分です。そのため{fit}件にチェックを付けました。さらにチェックした分は待機として保存されます。",
+        "promptsAll": "{brand}からコピーしました。すべてプランに収まります。不要なもののチェックを外してください。",
+        "noTopic": "トピックなし",
+        "selfLeftOut": "{name}はこのブランド自身のため除外しました。",
+        "alsoTitle": "{brand}からコピーするその他の設定",
+        "alsoMarkets": "Promptは{platforms, plural, other {#個のプラットフォーム}}で追跡されます。対象の国：{countries}。",
+        "applyFailed": "一部をコピーできませんでした。「設定」で指定できます：{what}。"
       }
     },
     "description": "AIプラットフォーム全体で追跡するすべてのブランドを管理します。",

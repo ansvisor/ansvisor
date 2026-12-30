@@ -29912,6 +29912,47 @@
         "hint": "Opcjonalnie: plik produktowy Google (XML) lub eksport CSV z Twojego sklepu, odczytywany codziennie. Możesz go też dodać później w Ustawienia › Integracje › Katalog produktów.",
         "add": "Dodaj plik i rozpocznij monitorowanie",
         "skip": "Pomiń i rozpocznij monitorowanie"
+      },
+      "copy": {
+        "label": "Skopiuj konfigurację marki <optional>(opcjonalnie)</optional>",
+        "about": "Skopiuj konfigurację innej marki",
+        "tip": "Na liście są tylko marki, które możesz otworzyć, a marka źródłowa nigdy się nie zmienia. Połączenia, klucze, fakty o marce, wyniki, treści i członkowie nie są kopiowani. Wszystko, co skopiowane, zobaczysz w kolejnych krokach przed zapisaniem.",
+        "none": "Zacznij od zera",
+        "search": "Szukaj marek",
+        "noBrand": "Nie znaleziono marki",
+        "loading": "Wczytywanie konfiguracji…",
+        "failed": "Nie można teraz wczytać konfiguracji tej marki. Wybierz ją ponownie albo zacznij od zera.",
+        "what": "Co skopiować",
+        "part": {
+          "topics": "Tematy",
+          "competitors": "Konkurenci",
+          "markets": "Platformy i kraje",
+          "rules": "Reguły treści",
+          "alerts": "Alerty",
+          "columns": "Kolumny tabeli",
+          "prompts": "Prompty"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# temat} few {# tematy} many {# tematów} other {# tematu}}",
+          "competitors": "{count, plural, one {# konkurent} few {# konkurentów} many {# konkurentów} other {# konkurenta}}",
+          "markets": "{platforms, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}} · {countries, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}}",
+          "rules": "{count, plural, one {# reguła} few {# reguły} many {# reguł} other {# reguły}}",
+          "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+          "none": "Nie ma czego kopiować"
+        },
+        "marketsTip": "Głównym krajem zostaje ten, który wybierzesz poniżej. Każdy dodatkowy kraj zajmuje jedną lokalizację więcej na prompt.",
+        "rulesTip": "Reguły treści, zaufane źródła i reguły sugestii promptów. Własne terminy marki nie są kopiowane.",
+        "promptsTip": "Każdy prompt zobaczysz w kroku Prompty i odznaczysz te, których nie chcesz. Wstrzymane prompty są pomijane.",
+        "promptsMaxTip": "Pierwsze prompty ({count}) zobaczysz w kroku Prompty i odznaczysz te, których nie chcesz. Wstrzymane prompty są pomijane.",
+        "was": "Wcześniej: {text}",
+        "topicsNote": "Skopiowano z {brand}, z nazwą tej marki zamiast starej. Odznacz to, czego nie chcesz.",
+        "promptsFit": "Twój plan ma miejsce na {fit} z {count, plural, one {# prompta} few {# promptów} many {# promptów} other {# promptu}}, więc tyle jest zaznaczonych. Pozostałe zaznaczone zostaną zapisane jako oczekujące.",
+        "promptsAll": "Skopiowano z {brand} i wszystkie mieszczą się w Twoim planie. Odznacz te, których nie chcesz.",
+        "noTopic": "Bez tematu",
+        "selfLeftOut": "Pominięto: {name}, bo to ta sama marka.",
+        "alsoTitle": "Skopiowano też z {brand}",
+        "alsoMarkets": "Prompty są śledzone na {platforms, plural, one {# platformie} few {# platformach} many {# platformach} other {# platformy}}, kraje: {countries}.",
+        "applyFailed": "Nie udało się skopiować wszystkiego. Możesz to ustawić w Ustawieniach: {what}."
       }
     },
     "description": "Zarządzaj wszystkimi markami monitorowanymi na platformach AI.",

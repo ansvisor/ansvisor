@@ -3,7 +3,7 @@ export interface CompetitorChoice {
   name: string;
   domain: string;
   selected: boolean;
-  /** It came from another tool's file (#3841), not a suggestion. */
+  /** It came from another tool's file (#3841) or another brand (#4239), not a suggestion. */
   fromFile?: boolean;
 }
 
