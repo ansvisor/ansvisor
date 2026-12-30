@@ -1,8 +1,8 @@
 ---
 title: Visibility’s Products tab
 route: /dashboard/shopping
-keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping, wrong price, price differs, catalog price, sold out, out of stock, stock]
-synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
+keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping, wrong price, price differs, catalog price, sold out, out of stock, stock, best sellers, top sellers, sales]
+synonyms: [best selling products not in AI, products that sell but AI never shows, which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
 updated: 2026-12-30
 last_checked: 2026-12-30
@@ -53,6 +53,15 @@ On **Shelf**, once a catalog is connected, **Sold-out products AI recommends** l
 - Stock last read more than two days ago shows its date.
 
 When AI shows a sold-out product on 3 of the 7 days, Action Center can suggest linking its page to products in stock. Stock older than three days raises no action.
+
+## Best sellers AI never shows
+
+On **Products**, once a catalog is connected, **Best sellers, not in AI** takes your 50 best-selling products of the last 30 days and lists those no AI answer showed on a product card in the same days. The page's filters don't change it.
+
+- Units and revenue come from one source: your store's orders, else Google Analytics, else marketplace orders. They're never added together. Without one, the view says what to connect.
+- **Was AI asked?** counts the prompts about the product's category or name. A prompt not answered yet is said apart.
+- **Improve** opens the product's page in the Content Editor. **Add prompt** suggests prompts for a product nobody asks AI about.
+- Products sold out in every variant aren't listed. Sold products your catalog doesn't have are counted under the list.
 
 ## Reading a shelf
 

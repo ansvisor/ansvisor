@@ -218,6 +218,7 @@ export const CACHED_VISIBILITY_READS: Partial<
   mentionsPerception: (args, now) => mentionsWindowKey(args[0], now),
   citationsOverview: (args) => citationsFiltersKey(args[0]),
   citationGaps: (args) => citationsFiltersKey(args[0]),
+  ownCitedPages: (args) => citationsFiltersKey(args[0]),
   // Lost: each period ends on the brand's latest rollup day, which only a
   // run moves, and a run bumps the data version. The stored 30 days are
   // stored right after the run, while the brand is still settling.

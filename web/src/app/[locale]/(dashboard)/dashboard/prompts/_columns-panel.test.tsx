@@ -4,11 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
-import {
-  DEFAULT_COLUMNS_VIEW,
-  SIMPLE_COLUMNS_VIEW,
-  toggleColumn,
-} from '@/lib/prompt-table-columns';
+import { DEFAULT_COLUMNS_VIEW, toggleColumn } from '@/lib/prompt-table-columns';
 
 const actions = vi.hoisted(() => ({
   savePromptTableView: vi.fn(),
@@ -93,41 +89,39 @@ describe('ColumnsPanel', () => {
     root = createRoot(container);
     runsShown = true;
     await open();
-    expect(container.textContent).toContain('Columns · 14');
+    expect(container.textContent).toContain('Columns · 17');
     expect(item('Frequency').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
       'true',
     );
   });
 
-  it('shows every column but Work, Citation position and Source on by default, and saves a hidden one for the person', async () => {
+  it('shows every column by default, and saves a hidden one for the person', async () => {
     await open();
-    expect(container.textContent).toContain('Columns · 13');
-    const work = item('Work').querySelector('[role="checkbox"]') as HTMLElement;
-    expect(work.getAttribute('aria-checked')).toBe('false');
-    expect(
-      item('Citation position').querySelector('[role="checkbox"]')!.getAttribute('aria-checked'),
-    ).toBe('false');
-    expect(item('Platforms').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
-      'true',
-    );
+    expect(container.textContent).toContain('Columns · 16');
+    for (const name of [
+      'Work',
+      'Platforms',
+      'Demand',
+      'Competition',
+      'Citation position',
+      'Source',
+    ])
+      expect(
+        item(name).querySelector('[role="checkbox"]')!.getAttribute('aria-checked'),
+        name,
+      ).toBe('true');
     expect(document.body.textContent).toContain('Saved for you only.');
-    expect(
-      item('Competition').querySelector('[role="checkbox"]')!.getAttribute('aria-checked'),
-    ).toBe('true');
-    expect(item('Demand').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
-      'true',
-    );
     const runs = item('Runs').querySelector('[role="checkbox"]') as HTMLElement;
     expect(runs.getAttribute('aria-checked')).toBe('true');
     await act(async () => runs.click());
-    expect(views.mine?.hidden).toEqual(['work', 'citationPosition', 'source', 'runs']);
-    expect(container.textContent).toContain('Columns · 12');
+    expect(views.mine?.hidden).toEqual(['runs']);
+    expect(container.textContent).toContain('Columns · 15');
     // Saved once, a moment after the last change.
     expect(actions.savePromptTableView).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work', 'citationPosition', 'source', 'runs'] },
+      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['runs'] },
       'mine',
     );
   });
@@ -250,7 +244,7 @@ describe('ColumnsPanel', () => {
 });
 
 describe('+ Add column', () => {
-  function renderAdd(simple: boolean) {
+  function renderAdd() {
     act(() => {
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -260,9 +254,8 @@ describe('+ Add column', () => {
             views={views}
             onViewsChange={(next) => {
               views = next;
-              renderAdd(simple);
+              renderAdd();
             }}
-            simple={simple}
           />
         </NextIntlClientProvider>,
       );
@@ -271,8 +264,10 @@ describe('+ Add column', () => {
   const trigger = () =>
     container.querySelector<HTMLButtonElement>('button[aria-label="Add column"]');
 
-  it("lists a brand's first days' hidden columns and shows one, saved for the person", async () => {
-    renderAdd(true);
+  it('lists the hidden columns and shows one, saved for the person', async () => {
+    const before = { ...DEFAULT_COLUMNS_VIEW, hidden: ['topic', 'work'] as const };
+    views = { mine: { ...before, hidden: [...before.hidden] }, brand: null };
+    renderAdd();
     await act(async () => trigger()!.click());
     const offered = [...document.querySelectorAll('li button')].map((b) => b.textContent);
     expect(offered).toContain('Topic');
@@ -285,14 +280,13 @@ describe('+ Add column', () => {
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      toggleColumn(SIMPLE_COLUMNS_VIEW, 'topic', true),
+      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work'] },
       'mine',
     );
   });
 
   it('is left off when every column shows', () => {
-    views = { mine: { order: DEFAULT_COLUMNS_VIEW.order, hidden: [] }, brand: null };
-    renderAdd(false);
+    renderAdd();
     expect(trigger()).toBeNull();
   });
 });

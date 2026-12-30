@@ -114085,6 +114085,1208 @@ comment on function public.cluster_steadiness(uuid) is
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00806_shopping_best_sellers.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00806: best-selling products and whether AI shows them (#4262)
+-- ============================================================================
+-- Product Visibility's Products table knows what AI shows (the cards matched
+-- to the catalog, 00360) and what AI visits sell (00361), not which of the
+-- store's own best sellers AI never shows. shopping_best_sellers answers, for
+-- the last p_days UTC days, today's included:
+--
+--   * the catalog's p_limit products that sold the most units, whatever
+--     brought the buyer;
+--   * from one source only, never two added up, since a sale can be in both.
+--     The first of these with a sale matched to the catalog:
+--       1. store: orders of the brand's own store (00384). Every order, with
+--          its product's own id and currency;
+--       2. analytics: Google Analytics' item sales (ga_item_stats), matched
+--          by catalog_item_matches (00493). The whole site, less the buyers
+--          Analytics doesn't see;
+--       3. marketplace: orders of a marketplace the brand sells on. Whole,
+--          but that marketplace's only.
+--     Orders count only when they were read to within the last 3 days: a
+--     first sync reads the oldest first, and would show half a month;
+--   * `unmatched`: the source's sold products the catalog doesn't have. They
+--     are counted, never listed as unsold;
+--   * of those best sellers, the ones no AI answer showed on a product card
+--     in the same days, on any platform or in any region. A store and a feed
+--     can hold one product twice, so a card of a product with the same title
+--     or GTIN counts as its own;
+--   * the ones sold out in every variant (catalog_sold_out, 00799) are
+--     counted, not listed. Removed products are neither.
+--
+-- `prompts`, only when a product is listed: the brand's active prompts and
+-- those answered in these days, for the page to tell which ask about a
+-- product's category (web/src/lib/shopping/best-sellers.ts).
+--
+-- Function only: nothing is stored or filled, so it applies in seconds.
+
+set lock_timeout = '5s';
+
+create or replace function public.shopping_best_sellers(
+  p_brand_id uuid,
+  p_days integer default 30,
+  p_limit integer default 50
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_day date := (now() at time zone 'utc')::date
+    - (least(greatest(coalesce(p_days, 30), 1), 90) - 1);
+  v_from timestamptz := v_day::timestamp at time zone 'utc';
+  v_result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+    and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with order_sources as (
+    select 'src_' || replace(s.id::text, '-', '') as source,
+      case when s.kind in ('trendyol', 'hepsiburada', 'n11') then 'marketplace' else 'store' end
+        as origin
+    from public.catalog_sources s
+    where s.brand_id = p_brand_id
+      and s.last_orders_synced_at >= now() - interval '3 days'
+  ),
+  order_lines as materialized (
+    select s.origin, o.source, i.external_product_id as item, i.external_variation_id as variation,
+      o.currency, sum(i.quantity) as units, sum(i.revenue) as revenue
+    from order_sources s
+    join public.catalog_orders o on o.brand_id = p_brand_id and o.source = s.source
+    join public.catalog_order_items i on i.order_id = o.id
+    where o.placed_at >= v_from
+      -- Not sold: cancelled, unpaid, returned, or a package split into others.
+      and lower(regexp_replace(o.status, '[^[:alpha:]]+', '', 'g')) not in (
+        'cancelled', 'canceled', 'failed', 'pending', 'refunded', 'returned', 'undelivered',
+        'unsupplied', 'unpacked', 'trash', 'draft', 'autodraft', 'checkoutdraft')
+    group by 1, 2, 3, 4, 5
+  ),
+  -- What an order line can name a product by: its id, a variant's, a SKU.
+  keys as materialized (
+    select p.source, p.external_id as key, p.id as product_id, 1 as rank
+    from public.catalog_products p
+    where p.brand_id = p_brand_id and exists (select 1 from order_lines)
+    union all
+    select v.source, v.external_id, v.product_id, 2
+    from public.catalog_variants v
+    where v.brand_id = p_brand_id and exists (select 1 from order_lines)
+    union all
+    select v.source, v.sku, v.product_id, 3
+    from public.catalog_variants v
+    where v.brand_id = p_brand_id and v.sku is not null and exists (select 1 from order_lines)
+  ),
+  order_items as (
+    select distinct l.source, l.item, l.variation from order_lines l
+  ),
+  order_matches as materialized (
+    select distinct on (f.source, f.item, f.variation) f.source, f.item, f.variation, f.product_id
+    from (
+      select i.source, i.item, i.variation, k.product_id, k.rank
+      from order_items i
+      join keys k on k.source = i.source and k.key = i.item and k.rank < 3
+      union all
+      select i.source, i.item, i.variation, k.product_id, k.rank
+      from order_items i
+      join keys k on k.source = i.source and k.key = i.variation and k.rank > 1
+    ) f
+    order by f.source, f.item, f.variation, f.rank, f.product_id
+  ),
+  sales as materialized (
+    select l.origin, l.source || ':' || l.item as item, m.product_id, l.currency, l.units, l.revenue
+    from order_lines l
+    left join order_matches m
+      on m.source = l.source and m.item = l.item and m.variation is not distinct from l.variation
+    union all
+    select 'analytics', coalesce(nullif(g.item_name, ''), g.item_id), m.product_id, b.ga_currency,
+      sum(g.items_purchased), sum(g.item_revenue)::numeric
+    from public.ga_item_stats g
+    join public.brands b on b.id = g.brand_id
+    left join public.catalog_item_matches m
+      on m.brand_id = g.brand_id and m.item_id = g.item_id and m.item_name = g.item_name
+    where g.brand_id = p_brand_id
+      and g.date >= v_day
+      and g.items_purchased > 0
+    group by 2, 3, 4
+  ),
+  chosen as materialized (
+    select s.origin
+    from sales s
+    left join public.catalog_products p on p.id = s.product_id and p.removed_at is null
+    group by s.origin
+    order by count(p.id) = 0,
+      case s.origin when 'store' then 1 when 'analytics' then 2 else 3 end
+    limit 1
+  ),
+  by_currency as (
+    select s.product_id, s.currency, sum(s.units) as units, sum(s.revenue) as revenue
+    from sales s
+    join chosen c on c.origin = s.origin
+    where s.product_id is not null
+    group by 1, 2
+  ),
+  -- A product's revenue is in the currency most of its units sold in.
+  sold as (
+    select distinct on (b.product_id) b.product_id, b.currency, b.revenue,
+      sum(b.units) over (partition by b.product_id) as units
+    from by_currency b
+    order by b.product_id, b.units desc, b.currency
+  ),
+  best as materialized (
+    select p.id, p.title, p.url, s.units, nullif(s.revenue, 0) as revenue, s.currency
+    from sold s
+    join public.catalog_products p on p.id = s.product_id and p.removed_at is null
+    order by s.units desc, s.revenue desc, p.id
+    limit least(greatest(coalesce(p_limit, 50), 1), 200)
+  ),
+  shown as materialized (
+    select distinct c.catalog_product_id as id
+    from public.prompt_result_shopping_cards c
+    where c.brand_id = p_brand_id
+      and c.catalog_product_id is not null
+      and c.created_at >= v_from
+  ),
+  shown_names as materialized (
+    select distinct btrim(regexp_replace(lower(p.title), '[^[:alnum:]]+', ' ', 'g')) as name
+    from shown s
+    join public.catalog_products p on p.id = s.id
+  ),
+  shown_gtins as materialized (
+    select distinct ltrim(btrim(v.gtin), '0') as gtin
+    from shown s
+    join public.catalog_variants v on v.product_id = s.id
+    where ltrim(btrim(v.gtin), '0') <> ''
+  ),
+  stock as materialized (
+    select v.product_id, min(v.url) as url,
+      bool_and(public.catalog_sold_out(v.availability)) as sold_out,
+      bool_or(lower(regexp_replace(v.availability, '[\s-]+', '_', 'g'))
+        in ('in_stock', 'instock', 'available')) as in_stock,
+      bool_or(lower(regexp_replace(v.availability, '[\s-]+', '_', 'g'))
+        = 'limited_availability') as low,
+      bool_or(ltrim(btrim(v.gtin), '0') in (select g.gtin from shown_gtins g)) as shown
+    from best b
+    join public.catalog_variants v on v.product_id = b.id and v.removed_at is null
+    group by v.product_id
+  ),
+  never as materialized (
+    select b.*, coalesce(b.url, k.url) as page, coalesce(k.sold_out, false) as sold_out,
+      case when k.in_stock then 'in_stock' when k.low then 'low' end as stock
+    from best b
+    left join stock k on k.product_id = b.id
+    where not coalesce(k.shown, false)
+      and not exists (select 1 from shown s where s.id = b.id)
+      and not exists (
+        select 1 from shown_names n
+        where n.name <> ''
+          and n.name = btrim(regexp_replace(lower(b.title), '[^[:alnum:]]+', ' ', 'g')))
+  ),
+  answered as (
+    select distinct d.prompt_id
+    from public.mentions_prompt_daily d
+    where d.brand_id = p_brand_id
+      and d.day >= v_day
+      and d.answer_count > 0
+      and exists (select 1 from never n where not n.sold_out)
+  )
+  select jsonb_build_object(
+    'source', (select c.origin from chosen c),
+    'best', (select count(*) from best),
+    'sold_out', (select count(*) from never n where n.sold_out),
+    'unmatched', (
+      select count(distinct s.item)
+      from sales s
+      join chosen c on c.origin = s.origin
+      where s.product_id is null),
+    'products', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'product_id', n.id,
+        'title', n.title,
+        'url', n.page,
+        'image', (
+          select i.url from public.catalog_images i
+          where i.product_id = n.id
+          order by i.position, i.id
+          limit 1),
+        'units', n.units,
+        'revenue', n.revenue,
+        'currency', n.currency,
+        'stock', n.stock,
+        'categories', coalesce((
+          select jsonb_agg(c.name order by c.name)
+          from public.catalog_product_categories pc
+          join public.catalog_categories c on c.id = pc.category_id
+          where pc.product_id = n.id), '[]'::jsonb))
+        order by n.units desc, n.revenue desc nulls last, n.id)
+      from never n
+      where not n.sold_out), '[]'::jsonb),
+    'prompts', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'text', q.text,
+        'answered', a.prompt_id is not null,
+        'source_data', q.source_data))
+      from public.prompts q
+      join public.prompt_sets ps on ps.id = q.prompt_set_id and ps.brand_id = p_brand_id
+      left join answered a on a.prompt_id = q.id
+      where (q.is_active or a.prompt_id is not null)
+        and exists (select 1 from never n where not n.sold_out)), '[]'::jsonb))
+  into v_result;
+
+  return v_result;
+end;
+$$;
+
+comment on function public.shopping_best_sellers(uuid, integer, integer) is
+  'The catalog''s best sellers no AI answer showed on a product card in the same days (#4262), from one sales source: store orders, Google Analytics items or marketplace orders. Members with brand access and the service role.';
+
+revoke all on function public.shopping_best_sellers(uuid, integer, integer) from public, anon;
+grant execute on function public.shopping_best_sellers(uuid, integer, integer)
+  to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00807_content_scorecards.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- What a published page earned 30, 60 and 90 days after it went live (#4263).
+--
+-- Content > Library's Published tab says for each page whether it gained
+-- since it was published, and opens its scorecard. Unlike the editor's Live
+-- page tab (content_page_impact 00209, content_page_results 00210,
+-- content_page_conversions 00287, last defined in 00435), whose windows end
+-- yesterday, these are counted from the day the page went live, D, in whole
+-- UTC days:
+--
+--   before: D-30 … D-1     30: D+1 … D+30     60: D+31 … D+60     90: D+61 … D+90
+--
+-- D itself is in none of them. A window is read once its last day is over.
+--
+--   * content_scorecards(brand): one row per published page for the list, with
+--     its citations in its latest finished window and before. One call for all
+--     of them: the pages' own citations are found from their addresses
+--     (prompt_result_citations_url_brand_idx), so it costs what those pages
+--     were cited, not what the brand tracks.
+--   * content_draft_scorecard(draft): one page's figures in every finished
+--     window, by the Live page tab's own rules (own domains, page key,
+--     ChatGPT Shopping left out, the snippet or Analytics for a day's visits
+--     but never both), with its orders, revenue and conversions.
+--
+-- Both say how many answers were tracked in each window (citation_result_daily)
+-- and since when each source has data, so the app never reads a window without
+-- data as zero. Neither gives a verdict: web/src/lib/content/scorecard.ts does.
+--
+-- No parallel workers: normalize_page_path can't run in one (00705).
+--
+-- Security definer with brand access, as the functions above. Functions only:
+-- nothing is stored or filled, so it applies in seconds.
+
+set lock_timeout = '5s';
+
+create or replace function public.content_scorecards(p_brand_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set plan_cache_mode to 'force_custom_plan'
+set max_parallel_workers_per_gather to 0
+as $$
+declare
+  v_today date := (now() at time zone 'utc')::date;
+  v_domains text[];
+  v_result jsonb;
+begin
+  if not public.can_access_brand(p_brand_id)
+    and auth.role() is distinct from 'service_role' then
+    return null;
+  end if;
+
+  select coalesce(array_agg(distinct lower(regexp_replace(bd.domain, '^www\.', ''))), '{}')
+  into v_domains
+  from public.brand_domains bd
+  where bd.brand_id = p_brand_id;
+
+  with pages as materialized (
+    select
+      p.*,
+      case
+        when p.day is null or not p.on_domain then null
+        when v_today > p.day + 90 then 90
+        when v_today > p.day + 60 then 60
+        when v_today > p.day + 30 then 30
+      end as stage
+    from (
+      select
+        d.id,
+        d.method,
+        case when d.published_url is not null
+          then (d.published_at at time zone 'utc')::date end as day,
+        lower(public.normalize_page_path(d.published_url)) as page_key,
+        coalesce(regexp_replace(
+          lower(substring(d.published_url from '^[a-zA-Z]+://([^/:?#]+)')), '^www\.', ''
+        ) = any (v_domains), false) as on_domain
+      from public.content_drafts d
+      where d.brand_id = p_brand_id
+        and d.status = 'published'
+        and d.archived_at is null
+      order by d.updated_at desc
+      -- As many as the Library lists.
+      limit 500
+    ) p
+  ),
+  bounds as (
+    select min(day) - 30 as first_day, max(day + stage) as last_day
+    from pages where stage is not null
+  ),
+  urls as materialized (
+    select cu.id, lower(public.normalize_page_path(cu.url)) as page_key
+    from public.citation_urls cu
+    where cu.domain = any (v_domains)
+      and lower(public.normalize_page_path(cu.url)) in (
+        select page_key from pages where stage is not null
+      )
+  ),
+  cited as materialized (
+    select u.page_key, (c.created_at at time zone 'utc')::date as day, count(*) as n
+    from bounds b
+    cross join urls u
+    -- Each address on its own (offset 0): left to choose, the planner reads
+    -- every citation the brand has in the range instead.
+    cross join lateral (
+      select prc.prompt_result_id, prc.created_at
+      from public.prompt_result_citations prc
+      where prc.url_id = u.id
+        and prc.brand_id = p_brand_id
+        and prc.created_at >= b.first_day::timestamp at time zone 'utc'
+        and prc.created_at < (b.last_day + 1)::timestamp at time zone 'utc'
+      offset 0
+    ) c
+    join public.prompt_results pr
+      on pr.id = c.prompt_result_id
+     and pr.platform is distinct from 'chatgpt-shopping'
+    group by 1, 2
+  ),
+  cites as (
+    select p.id,
+      coalesce(sum(c.n) filter (where c.day > p.day), 0) as cur,
+      coalesce(sum(c.n) filter (where c.day < p.day), 0) as prev
+    from pages p
+    join cited c on c.page_key = p.page_key
+     and (c.day between p.day - 30 and p.day - 1
+       or c.day between p.day + p.stage - 29 and p.day + p.stage)
+    where p.stage is not null
+    group by p.id
+  ),
+  tracked as materialized (
+    select r.day, sum(r.answers) as answers
+    from bounds b
+    join public.citation_result_daily r
+      on r.brand_id = p_brand_id and r.day between b.first_day and b.last_day
+    group by r.day
+  ),
+  answers as (
+    select p.id,
+      coalesce(sum(t.answers) filter (where t.day > p.day), 0) as cur,
+      coalesce(sum(t.answers) filter (where t.day < p.day), 0) as prev
+    from pages p
+    join tracked t
+      on t.day between p.day - 30 and p.day - 1
+      or t.day between p.day + p.stage - 29 and p.day + p.stage
+    where p.stage is not null
+    group by p.id
+  )
+  select jsonb_build_object(
+    'trackedSince', (
+      select min(r.day) from public.citation_result_daily r where r.brand_id = p_brand_id
+    ),
+    'pages', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'draftId', p.id,
+        'method', p.method,
+        'publishedOn', p.day,
+        'onDomain', p.on_domain,
+        'stage', p.stage,
+        'citations', jsonb_build_object('cur', coalesce(c.cur, 0), 'prev', coalesce(c.prev, 0)),
+        'answers', jsonb_build_object('cur', coalesce(a.cur, 0), 'prev', coalesce(a.prev, 0))
+      ))
+      from pages p
+      left join cites c on c.id = p.id
+      left join answers a on a.id = p.id
+    ), '[]'::jsonb)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+
+create or replace function public.content_draft_scorecard(p_draft_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set plan_cache_mode to 'force_custom_plan'
+set max_parallel_workers_per_gather to 0
+as $$
+declare
+  v_today date := (now() at time zone 'utc')::date;
+  v_brand uuid;
+  v_method text;
+  v_url text;
+  v_key text;
+  v_day date;
+  v_domains text[];
+  v_on_domain boolean;
+  v_last_day date;
+  v_from timestamptz;
+  v_until timestamptz;
+  v_base jsonb;
+  v_result jsonb;
+begin
+  select d.brand_id, d.method, d.published_url, (d.published_at at time zone 'utc')::date
+  into v_brand, v_method, v_url, v_day
+  from public.content_drafts d
+  where d.id = p_draft_id and d.status = 'published';
+  if v_brand is null or (
+    not public.can_access_brand(v_brand) and auth.role() is distinct from 'service_role'
+  ) then
+    return null;
+  end if;
+
+  select coalesce(array_agg(distinct lower(regexp_replace(bd.domain, '^www\.', ''))), '{}')
+  into v_domains
+  from public.brand_domains bd
+  where bd.brand_id = v_brand;
+
+  if v_url is null then
+    v_day := null;
+  end if;
+  v_key := lower(public.normalize_page_path(v_url));
+  v_on_domain := coalesce(regexp_replace(
+    lower(substring(v_url from '^[a-zA-Z]+://([^/:?#]+)')), '^www\.', ''
+  ) = any (v_domains), false);
+  v_base := jsonb_build_object(
+    'draftId', p_draft_id, 'method', v_method, 'url', v_url,
+    'publishedOn', v_day, 'onDomain', v_on_domain
+  );
+  -- Nothing to read: no address, not on the brand's domains, or no finished window.
+  if v_day is null or not v_on_domain or v_today <= v_day + 30 then
+    return v_base || jsonb_build_object('windows', '[]'::jsonb);
+  end if;
+
+  v_last_day := case
+    when v_today > v_day + 90 then v_day + 90
+    when v_today > v_day + 60 then v_day + 60
+    else v_day + 30
+  end;
+  v_from := (v_day - 30)::timestamp at time zone 'utc';
+  v_until := (v_last_day + 1)::timestamp at time zone 'utc';
+
+  with windows as materialized (
+    select w.stage, w.first_day, w.last_day
+    from (values
+      (0, v_day - 30, v_day - 1),
+      (30, v_day + 1, v_day + 30),
+      (60, v_day + 31, v_day + 60),
+      (90, v_day + 61, v_day + 90)
+    ) as w (stage, first_day, last_day)
+    where w.last_day <= v_last_day
+  ),
+  urls as materialized (
+    select cu.id
+    from public.citation_urls cu
+    where cu.domain = any (v_domains)
+      and lower(public.normalize_page_path(cu.url)) = v_key
+  ),
+  cites as (
+    select w.stage, count(*) as citations, count(distinct pr.prompt_id) as prompts
+    from urls u
+    cross join lateral (
+      select prc.prompt_result_id, prc.created_at
+      from public.prompt_result_citations prc
+      where prc.url_id = u.id
+        and prc.brand_id = v_brand
+        and prc.created_at >= v_from
+        and prc.created_at < v_until
+      offset 0
+    ) c
+    join public.prompt_results pr
+      on pr.id = c.prompt_result_id
+     and pr.platform is distinct from 'chatgpt-shopping'
+    join windows w
+      on (c.created_at at time zone 'utc')::date between w.first_day and w.last_day
+    group by w.stage
+  ),
+  answers as (
+    select w.stage, sum(r.answers) as n
+    from windows w
+    join public.citation_result_daily r
+      on r.brand_id = v_brand and r.day between w.first_day and w.last_day
+    group by w.stage
+  ),
+  snippet_days as (
+    select distinct (l.created_at at time zone 'utc')::date as day
+    from public.ai_traffic_logs l
+    where l.brand_id = v_brand
+      and l.visit_of is null
+      and l.created_at >= v_from
+      and l.created_at < v_until
+  ),
+  visit_days as (
+    select (l.created_at at time zone 'utc')::date as day, 1::bigint as n
+    from public.ai_traffic_logs l
+    where l.brand_id = v_brand
+      and l.visit_of is null
+      and l.created_at >= v_from
+      and l.created_at < v_until
+      and lower(public.normalize_page_path(l.url)) = v_key
+    union all
+    select g.date, g.sessions::bigint
+    from public.ga_ai_traffic_stats g
+    where g.brand_id = v_brand
+      and g.sessions > 0
+      and g.landing_page <> ''
+      and g.date between v_day - 30 and v_last_day
+      and lower(public.normalize_page_path(g.landing_page)) = v_key
+      and not exists (select 1 from snippet_days s where s.day = g.date)
+  ),
+  visits as (
+    select w.stage, sum(v.n) as n
+    from visit_days v
+    join windows w on v.day between w.first_day and w.last_day
+    group by w.stage
+  ),
+  clicks as (
+    select w.stage, sum(g.clicks) as n
+    from public.gsc_page_stats g
+    join windows w on g.date between w.first_day and w.last_day
+    where g.brand_id = v_brand
+      and g.page_key = v_key
+      and g.date between v_day - 30 and v_last_day
+    group by w.stage
+  ),
+  analytics as (
+    select w.stage,
+      sum(g.key_events)::bigint as key_events,
+      sum(g.transactions)::bigint as transactions,
+      coalesce(sum(g.purchase_revenue), 0)::numeric as revenue
+    from public.ga_ai_traffic_stats g
+    join windows w on g.date between w.first_day and w.last_day
+    where g.brand_id = v_brand
+      and g.landing_page <> ''
+      and g.date between v_day - 30 and v_last_day
+      and lower(public.normalize_page_path(g.landing_page)) = v_key
+    group by w.stage
+  ),
+  -- Conversions of AI journeys through the page, as content_page_conversions:
+  -- landed on it, went through it before, or converted on it.
+  conversions as (
+    select c.*
+    from public.ai_traffic_events c
+    where c.brand_id = v_brand
+      and c.kind = 'conversion'
+      and c.occurred_at >= v_from
+      and c.occurred_at < v_until
+  ),
+  seen as (
+    select v.visitor_id, (
+      select min(e.occurred_at)
+      from public.ai_traffic_events e
+      where e.brand_id = v_brand
+        and e.visitor_id = v.visitor_id
+        and e.kind = 'page'
+        and e.page_key = v_key
+        and e.occurred_at >= v.since
+        and e.occurred_at <= v.last_at
+    ) as at
+    from (
+      select visitor_id, min(first_at) - interval '1 day' as since, max(occurred_at) as last_at
+      from conversions
+      group by visitor_id
+    ) v
+  ),
+  through as (
+    select w.stage, c.goal, c.units, c.value, c.currency
+    from conversions c
+    left join seen s on s.visitor_id = c.visitor_id
+    join windows w
+      on (c.occurred_at at time zone 'utc')::date between w.first_day and w.last_day
+    where c.first_key = v_key
+      or c.page_key = v_key
+      or (s.at is not null and s.at <= c.occurred_at and s.at >= c.first_at - interval '1 day')
+  ),
+  goals as (
+    select g.stage, jsonb_object_agg(g.goal, g.n) as goals
+    from (select stage, goal, count(*) as n from through group by stage, goal) g
+    group by g.stage
+  ),
+  money as (
+    select m.stage, jsonb_agg(
+      jsonb_build_object('currency', m.currency, 'value', m.value) order by m.value desc, m.currency
+    ) as revenue
+    from (
+      select stage, currency, sum(value)::numeric as value
+      from through
+      where goal in ('order', 'booking') and value is not null and currency is not null
+      group by stage, currency
+    ) m
+    group by m.stage
+  )
+  select v_base || jsonb_build_object(
+    'windows', (
+      select jsonb_agg(jsonb_build_object(
+        'stage', w.stage,
+        'answers', coalesce(a.n, 0),
+        'citations', coalesce(c.citations, 0),
+        'prompts', coalesce(c.prompts, 0),
+        'aiVisits', coalesce(v.n, 0),
+        'gscClicks', coalesce(k.n, 0),
+        'keyEvents', coalesce(g.key_events, 0),
+        'transactions', coalesce(g.transactions, 0),
+        'revenue', coalesce(g.revenue, 0),
+        'goals', coalesce(o.goals, '{}'::jsonb),
+        'goalRevenue', coalesce(m.revenue, '[]'::jsonb)
+      ) order by w.stage)
+      from windows w
+      left join answers a on a.stage = w.stage
+      left join cites c on c.stage = w.stage
+      left join visits v on v.stage = w.stage
+      left join clicks k on k.stage = w.stage
+      left join analytics g on g.stage = w.stage
+      left join goals o on o.stage = w.stage
+      left join money m on m.stage = w.stage
+    ),
+    'trackedSince', (
+      select min(r.day) from public.citation_result_daily r where r.brand_id = v_brand
+    ),
+    'visitsSince', least(
+      (select (min(l.created_at) at time zone 'utc')::date
+       from public.ai_traffic_logs l where l.brand_id = v_brand and l.visit_of is null),
+      (select min(g.date) from public.ga_ai_traffic_stats g where g.brand_id = v_brand)
+    ),
+    'gscSince', (select min(g.date) from public.gsc_page_stats g where g.brand_id = v_brand),
+    'gscUntil', (select max(g.date) from public.gsc_page_stats g where g.brand_id = v_brand),
+    -- Results come from Analytics only while a property is mapped, and as
+    -- orders only when it reported purchases, on any page or channel.
+    'analyticsSince', (
+      select min(g.date)
+      from public.brands b
+      join public.ga_ai_traffic_stats g on g.brand_id = b.id
+      where b.id = v_brand and nullif(b.ga_property_id, '') is not null
+    ),
+    'purchases', exists (
+      select 1 from public.ga_ai_traffic_stats g
+      where g.brand_id = v_brand
+        and g.date between v_day - 30 and v_last_day
+        and (g.transactions > 0 or g.purchase_revenue > 0)
+    ) or exists (
+      select 1 from public.ga_channel_stats c
+      where c.brand_id = v_brand
+        and c.date between v_day - 30 and v_last_day
+        and (c.transactions > 0 or c.purchase_revenue > 0)
+    ),
+    -- The first conversion the snippet ever sent; null with conversions off.
+    'conversionsSince', (
+      select (min(e.occurred_at) at time zone 'utc')::date
+      from public.brands b
+      join public.ai_traffic_events e on e.brand_id = b.id and e.kind = 'conversion'
+      where b.id = v_brand and b.conversions_enabled
+    )
+  ) into v_result;
+  return v_result;
+end;
+$$;
+
+revoke all on function public.content_scorecards(uuid) from public, anon;
+grant execute on function public.content_scorecards(uuid) to authenticated, service_role;
+revoke all on function public.content_draft_scorecard(uuid) from public, anon;
+grant execute on function public.content_draft_scorecard(uuid) to authenticated, service_role;
+
+comment on function public.content_scorecards(uuid) is
+  'Content > Library (#4263, 00807): each published page''s citations in its latest finished 30-day window after going live (day 30, 60 or 90) and in the 30 days before, with the answers tracked in each. Security definer with brand access.';
+comment on function public.content_draft_scorecard(uuid) is
+  'Content > Library (#4263, 00807): one published page''s citations, citing prompts, AI visits, Google clicks, orders and conversions in the 30 days before it went live and in each finished 30-day window after, with since when each is measured. Security definer with the draft''s brand access.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00808_own_cited_pages.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00808: the brand's own cited pages: which ones carry its citations, and
+-- which take turns (#4264, #4265)
+-- ============================================================================
+-- Citations › Summary › Your pages. own_cited_pages(brand, window, filters)
+-- answers one jsonb value over the answers citing the brand's own site:
+--
+--   * answers: how many there are; pageCount: the pages they cite;
+--   * pages: the four cited in most of them, each with its answers and its
+--     prompts;
+--   * pairs: two pages that take turns. On one prompt with at least 10 such
+--     answers, each is cited in 30% of them or more, and each is there more
+--     often without the other than with it: two pages cited side by side are
+--     fine. A pair's prompts are listed under it, as the same two pages tend
+--     to take turns on several (at most 50 pairs, and 50 prompts of each;
+--     pairCount and promptCount say how many there are). The site's home page
+--     is never in a pair.
+--
+-- A page is every address with one citation_page_key (00780), once its
+-- fragment and the ad and e-mail click tags are off too. The daily rollups
+-- (00118) carry no prompt, so this reads the answers: the brand's in the
+-- window from idx_prompt_results_brand_created_metrics alone, and the
+-- citations of the site's own addresses only, never the others'.
+--
+-- Function only: no table, column or index, and nothing is filled, so it
+-- applies in seconds. Safe to run twice.
+
+set lock_timeout = '5s';
+
+create or replace function public.own_cited_pages(
+  p_brand_id   uuid,
+  p_from       timestamptz default null,
+  p_until      timestamptz default null,
+  p_models     text[] default null,
+  p_regions    text[] default null,
+  p_topic_ids  uuid[] default null,
+  p_prompt_ids uuid[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+set enable_nestloop to off
+as $$
+declare
+  v_from    timestamptz := coalesce(p_from, '-infinity'::timestamptz);
+  -- Exclusive.
+  v_until   timestamptz := coalesce(p_until, 'infinity'::timestamptz);
+  v_own     text[];
+  v_like    text[];
+  v_domains text[];
+  v_url_ids bigint[];
+  v_result  jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  select array_agg(distinct o.domain) into v_own
+  from (
+    select lower(regexp_replace(regexp_replace(trim(bd.domain),
+             '^[a-z][a-z0-9+.-]*://', '', 'i'), '^www\.|[/:].*$', '', 'g')) as domain
+    from public.brand_domains bd
+    where bd.brand_id = p_brand_id
+  ) o
+  where o.domain <> '';
+  if v_own is null then
+    v_own := '{}';
+  end if;
+  select array_agg('%.' || replace(o, '_', '\_')) into v_like from unnest(v_own) o;
+
+  -- With the subdomains its answers cited, from the daily rollup: the
+  -- addresses below are then found by domain, through an index.
+  select v_own || array_agg(distinct d.domain) into v_domains
+  from public.citation_domain_daily d
+  where d.brand_id = p_brand_id
+    and d.day >= (v_from at time zone 'utc')::date
+    and d.day <= (v_until at time zone 'utc')::date
+    and d.domain like any (v_like);
+  v_domains := coalesce(v_domains, v_own);
+
+  -- Taken by id below: with their list in hand, their citations are found
+  -- through an index with nested loops off, as they are here. The newest
+  -- days are often past the tables' statistics, and a plan expecting one
+  -- answer in them read the window again for every citation (00705).
+  select array_agg(cu.id) into v_url_ids
+  from public.citation_urls cu
+  where cu.domain = any (v_domains);
+
+  with answers as materialized (
+    select pr.id, pr.prompt_id
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.created_at >= v_from
+      and pr.created_at < v_until
+      and pr.prompt_id is not null
+      and pr.platform is distinct from 'chatgpt-shopping'
+      and (p_models     is null or pr.model_used = any (p_models))
+      and (p_regions    is null or pr.region = any (p_regions))
+      and (p_prompt_ids is null or pr.prompt_id = any (p_prompt_ids))
+      and (p_topic_ids  is null or pr.prompt_id in (
+        select p.id from public.prompts p where p.topic_id = any (p_topic_ids)))
+  ),
+  cited as materialized (
+    select c.url_id, a.id, a.prompt_id
+    from public.prompt_result_citations c
+    join answers a on a.id = c.prompt_result_id
+    where c.brand_id = p_brand_id
+      and c.url_id = any (v_url_ids)
+      and c.created_at >= v_from
+      and c.created_at < v_until
+  ),
+  -- Each cited address with the page it names.
+  addresses as materialized (
+    select n.url_id, n.citations, clean.url,
+           public.citation_page_key(clean.url) collate "C" as page_key,
+           clean.url is distinct from ou.url as tagged
+    from (select ci.url_id, count(*) as citations from cited ci group by ci.url_id) n
+    join public.citation_urls ou on ou.id = n.url_id
+    cross join lateral (select split_part(ou.url, '#', 1) as url) f
+    cross join lateral (
+      select case when strpos(f.url, '?') > 0 then
+               regexp_replace(
+                 regexp_replace(f.url,
+                   '(?<=[?&])(gclid|gbraid|wbraid|gad_source|gad_campaignid|srsltid|fbclid|msclkid|dclid|yclid|mc_cid|mc_eid|igshid|_hsenc|_hsmi)=[^&]*(&|$)',
+                   '', 'gi'),
+                 '[?&]+$', '')
+             else f.url end as url
+    ) clean
+    where ou.id = any (v_url_ids)
+  ),
+  -- An answer counts once for a page, however many of its addresses it gives.
+  hits as materialized (
+    select distinct ci.id, ci.prompt_id, a.page_key
+    from cited ci
+    join addresses a on a.url_id = ci.url_id
+  ),
+  pages as materialized (
+    select h.page_key, count(*)::integer as answers,
+           count(distinct h.prompt_id)::integer as prompts
+    from hits h
+    group by h.page_key
+  ),
+  prompt_answers as (
+    select h.prompt_id, count(distinct h.id)::integer as answers
+    from hits h
+    group by h.prompt_id
+    having count(distinct h.id) >= 10
+  ),
+  -- The pages with a real share of a prompt's answers; a host alone is a home page.
+  strong as materialized (
+    select h.prompt_id, h.page_key, pa.answers, count(*)::integer as cited
+    from hits h
+    join prompt_answers pa on pa.prompt_id = h.prompt_id
+    where strpos(h.page_key, '/') > 0 or strpos(h.page_key, '?') > 0
+    group by h.prompt_id, h.page_key, pa.answers
+    having count(*) * 10 >= pa.answers * 3
+  ),
+  strong_hits as materialized (
+    select h.id, h.prompt_id, h.page_key
+    from hits h
+    join strong s on s.prompt_id = h.prompt_id and s.page_key = h.page_key
+  ),
+  together as (
+    select x.prompt_id, x.page_key as key_a, y.page_key as key_b, count(*)::integer as answers
+    from strong_hits x
+    join strong_hits y on y.id = x.id and y.page_key > x.page_key
+    group by x.prompt_id, x.page_key, y.page_key
+  ),
+  turns as materialized (
+    select a.prompt_id, a.page_key as key_a, b.page_key as key_b, a.answers,
+           a.cited as cited_a, b.cited as cited_b, coalesce(t.answers, 0) as both_cited
+    from strong a
+    join strong b on b.prompt_id = a.prompt_id and b.page_key > a.page_key
+    left join together t
+      on t.prompt_id = a.prompt_id and t.key_a = a.page_key and t.key_b = b.page_key
+    where least(a.cited, b.cited) > 2 * coalesce(t.answers, 0)
+  ),
+  pairs as materialized (
+    select t.key_a, t.key_b,
+           sum(t.answers)::integer as answers,
+           sum(t.cited_a)::integer as cited_a,
+           sum(t.cited_b)::integer as cited_b,
+           sum(t.both_cited)::integer as both_cited,
+           count(*)::integer as prompts
+    from turns t
+    group by t.key_a, t.key_b
+  ),
+  top_pairs as materialized (
+    select p.* from pairs p
+    order by p.prompts desc, p.answers desc, p.key_a, p.key_b
+    limit 50
+  ),
+  top_pages as materialized (
+    select p.* from pages p
+    order by p.answers desc, p.page_key
+    limit 4
+  ),
+  -- A page as it is shown: its most cited address, without a tag.
+  shown as materialized (
+    select distinct on (a.page_key) a.page_key, public.citation_page_url(a.url) as url
+    from addresses a
+    where a.page_key in (
+      select tp.page_key from top_pages tp
+      union all select key_a from top_pairs
+      union all select key_b from top_pairs)
+    order by a.page_key, a.tagged or a.url ~ '[?&]utm_', a.citations desc, a.url_id
+  )
+  select jsonb_build_object(
+    'answers', (select count(distinct h.id) from hits h),
+    'pageCount', (select count(*) from pages),
+    'pages', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'url', s.url, 'answers', tp.answers, 'prompts', tp.prompts)
+             order by tp.answers desc, tp.page_key)
+      from top_pages tp
+      join shown s on s.page_key = tp.page_key
+    ), '[]'::jsonb),
+    'pairCount', (select count(*) from pairs),
+    'promptCount', (select count(distinct t.prompt_id) from turns t),
+    'pairs', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'urlA', sa.url, 'urlB', sb.url,
+               'answers', tp.answers, 'citedA', tp.cited_a, 'citedB', tp.cited_b,
+               'together', tp.both_cited, 'promptCount', tp.prompts,
+               'prompts', (
+                 select jsonb_agg(jsonb_build_object(
+                          'id', q.prompt_id,
+                          'text', (select pp.text from public.prompts pp where pp.id = q.prompt_id),
+                          'answers', q.answers,
+                          'citedA', q.cited_a, 'citedB', q.cited_b)
+                        order by q.answers desc, q.prompt_id)
+                 from (
+                   select t.* from turns t
+                   where t.key_a = tp.key_a and t.key_b = tp.key_b
+                   order by t.answers desc, t.prompt_id
+                   limit 50
+                 ) q
+               ))
+             order by tp.prompts desc, tp.answers desc, tp.key_a, tp.key_b)
+      from top_pairs tp
+      join shown sa on sa.page_key = tp.key_a
+      join shown sb on sb.page_key = tp.key_b
+    ), '[]'::jsonb)
+  ) into v_result;
+
+  return v_result;
+end;
+$$;
+
+comment on function public.own_cited_pages(uuid, timestamptz, timestamptz, text[], text[], uuid[], uuid[]) is
+  'Citations › Summary › Your pages (#4264, #4265): over the answers in [p_from, p_until) citing the brand''s own site, the four pages cited in most of them and the pairs of pages that take turns on a prompt, as one jsonb value. A page is every address with one citation_page_key (00780), fragments and click tags aside. Security definer, for a person who can access the brand (can_access_brand) and the service role; anyone else reads null.';
+
+revoke all on function public.own_cited_pages(uuid, timestamptz, timestamptz, text[], text[], uuid[], uuid[])
+  from public, anon;
+grant execute on function public.own_cited_pages(uuid, timestamptz, timestamptz, text[], text[], uuid[], uuid[])
+  to authenticated, service_role;
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00809_report_comment.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00809: your own comment on a report (#4266)
+-- ============================================================================
+-- A saved report stays the snapshot it was (00023): its payload is never
+-- touched. The comment is kept beside it, so it can be written and changed
+-- afterwards. Members read it with the report (reports_member_select); there
+-- is still no UPDATE policy, so only the app's own action writes it, after
+-- its role, brand and plan checks.
+--
+-- Schema only, applied in seconds.
+
+set lock_timeout = '5s';
+
+alter table public.reports
+  add column if not exists comment text,
+  add column if not exists comment_updated_at timestamptz;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+     where conname = 'reports_comment_length' and conrelid = 'public.reports'::regclass
+  ) then
+    alter table public.reports
+      add constraint reports_comment_length check (char_length(comment) between 1 and 1500);
+  end if;
+end;
+$$;
+
+comment on column public.reports.comment is
+  'What an Admin or a Manager wrote for the report''s readers (#4266): plain text, up to 1,500 characters; null for none. Shown above the executive summary on the page, the shared link, the PDF and the deck.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00810_paused_brands_free_the_plan.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00810: A paused brand's prompts leave the plan's count
+-- ============================================================================
+-- Pausing a brand (brands.is_active = false, 00020) stops its tracking, but
+-- its prompts stay active and went on using the plan's prompt locations and
+-- platform slots. The plan limits what is tracked, not what is saved, so a
+-- paused brand's prompts no longer count:
+--
+--   * org_prompt_location_usage (maxPrompts) and org_platform_slot_usage
+--     (slots): 00677's definitions, with paused brands left out.
+--   * prompt_usage_summary: the account's active prompts and locations on the
+--     usage cards leave them out too (00390's definition). The brand's own
+--     counts and the number of brands stay as they were.
+--
+-- Resuming a brand is measured by the web app (setBrandActive): the brand's
+-- newest prompts past the plan's room wait (00535), so pausing one brand,
+-- filling its room and resuming it can't get past the limit.
+--
+-- Functions only: no row is touched, and create or replace keeps the grants.
+
+set lock_timeout = '5s';
+
+create or replace function public.org_prompt_location_usage(p_organization_id uuid)
+returns table (brand_id uuid, locations bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with per_brand as (
+    select b.id,
+           (
+             coalesce(sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs)
+               filter (where not w.weekly), 0)
+             + ceil(coalesce(sum(greatest(coalesce(array_length(p.regions, 1), 0), 1))
+               filter (where w.weekly), 0)::numeric / public.weekly_prompt_divisor())
+           )::bigint as locations
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    join public.brands b on b.id = ps.brand_id
+    join public.organizations o on o.id = b.organization_id
+    cross join lateral (
+      select p.tracking_frequency = 'weekly'
+             and public.weekly_tracking_allowed(o.plan, o.weekly_tracking) as weekly
+    ) w
+    where b.organization_id = p_organization_id
+      and not b.is_demo
+      and b.pitch_expires_at is null
+      and b.is_active
+      and p.is_active
+      and (
+        coalesce(auth.role(), '') = 'service_role'
+        or exists (
+          select 1 from public.profiles pf
+          where pf.id = auth.uid() and pf.organization_id = p_organization_id
+        )
+      )
+    group by b.id
+  ),
+  shown as (
+    select
+      case
+        when coalesce(auth.role(), '') = 'service_role'
+          or u.id in (select public.user_brand_ids())
+        then u.id
+      end as brand_id,
+      u.locations
+    from per_brand u
+  )
+  select s.brand_id, sum(s.locations)::bigint
+  from shown s
+  group by s.brand_id;
+$$;
+
+comment on function public.org_prompt_location_usage(uuid) is
+  'Active prompt locations per brand for one org (#691, 00128): the plan-quota unit, one per region entry per active prompt, minimum one, times its runs a day (00638), a weekly prompt''s at a fifth (00659); paused prompts, paused brands (00810), pitch projects (00677) and the demo brand (00380) don''t count. Security definer (00390): the whole organization for its members and the server, nothing for anyone else; the brands the caller can''t access come back as one row with a null brand_id.';
+
+create or replace function public.org_platform_slot_usage(p_organization_id uuid)
+returns table (platform text, slots bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select pl.platform,
+         (
+           coalesce(sum(greatest(coalesce(array_length(p.regions, 1), 0), 1) * p.daily_runs)
+             filter (where not w.weekly), 0)
+           + ceil(coalesce(sum(greatest(coalesce(array_length(p.regions, 1), 0), 1))
+             filter (where w.weekly), 0)::numeric / public.weekly_prompt_divisor())
+         )::bigint
+  from public.prompts p
+  join public.prompt_sets ps on ps.id = p.prompt_set_id
+  join public.brands b on b.id = ps.brand_id
+  join public.organizations o on o.id = b.organization_id
+  cross join lateral (
+    select p.tracking_frequency = 'weekly'
+           and public.weekly_tracking_allowed(o.plan, o.weekly_tracking) as weekly
+  ) w
+  cross join lateral unnest(p.platforms) as pl(platform)
+  where b.organization_id = p_organization_id
+    and not b.is_demo
+    and b.pitch_expires_at is null
+    and b.is_active
+    and p.is_active
+    and (
+      coalesce(auth.role(), '') = 'service_role'
+      or exists (
+        select 1 from public.profiles pf
+        where pf.id = auth.uid() and pf.organization_id = p_organization_id
+      )
+    )
+  group by pl.platform;
+$$;
+
+comment on function public.org_platform_slot_usage(uuid) is
+  'Tracking slots in use per platform for one org (00564): the locations of its active prompts on each platform, counted as org_prompt_location_usage counts them; paused brands (00810), pitch projects (00677) and the demo brand (00380) don''t count. For the organization''s members and the server; nothing for anyone else.';
+
+create or replace function public.prompt_usage_summary(p_brand_id uuid)
+returns table (
+  brand_active integer,
+  brand_paused integer,
+  account_active integer,
+  account_brands integer,
+  account_locations integer
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    coalesce(bc.active_prompts, 0),
+    coalesce(bc.paused_prompts, 0),
+    coalesce(acct.active_prompts, 0)::integer,
+    (
+      select count(*)
+      from public.brands b2
+      where b2.organization_id = b.organization_id
+        and not b2.is_demo
+    )::integer,
+    coalesce(acct.active_locations, 0)::integer
+  from public.brands b
+  left join public.prompt_usage_counters bc on bc.brand_id = b.id
+  left join lateral (
+    select sum(c.active_prompts) as active_prompts, sum(c.active_locations) as active_locations
+    from public.prompt_usage_counters c
+    join public.brands cb on cb.id = c.brand_id
+    where c.organization_id = b.organization_id
+      and not cb.is_demo
+      and cb.is_active
+  ) acct on true
+  where b.id = p_brand_id
+    and (coalesce(auth.role(), '') = 'service_role' or public.can_access_brand(b.id));
+$$;
+
+comment on function public.prompt_usage_summary(uuid) is
+  'One brand''s active/paused prompts and its account''s active prompts, brands and active prompt locations, from prompt_usage_counters only (PROMPT-012); the account''s prompts and locations leave out the demo brand (00380) and paused brands (00810). Security definer (00390): for the server or a person who can access the brand; the account totals count every brand.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00811_org_prompts_asked_today.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================

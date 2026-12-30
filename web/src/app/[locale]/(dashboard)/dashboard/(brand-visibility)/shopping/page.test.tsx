@@ -22,6 +22,7 @@ const reads = vi.hoisted(() => ({
   getShoppingAiOrders: vi.fn(),
   getShoppingDestinations: vi.fn(),
   getShoppingProducts: vi.fn(),
+  getShoppingBestSellers: vi.fn(),
   getOwnProducts: vi.fn(),
   getShoppingCategories: vi.fn(),
   getShoppingActionResults: vi.fn(),
@@ -164,6 +165,13 @@ function answer() {
     soldOut: { shown: 3, total: 0, products: [] },
   });
   reads.getShoppingProducts.mockResolvedValue(null);
+  reads.getShoppingBestSellers.mockResolvedValue({
+    source: null,
+    best: 0,
+    soldOut: 0,
+    unmatched: 0,
+    products: [],
+  });
   reads.getOwnProducts.mockResolvedValue([]);
   reads.getShoppingCategories.mockResolvedValue(null);
   reads.getShoppingActionResults.mockResolvedValue({});
@@ -445,5 +453,21 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
       rows: [{ ref: 'p1', label: 'Ridge 30L Backpack' }],
       total: 1,
     });
+  });
+
+  it("reads the best sellers AI never shows on Products with a catalog, not by the page's filters", async () => {
+    await render('/dashboard/shopping?tab=products');
+    await settle();
+    expect(reads.getShoppingBestSellers).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    root = createRoot(container);
+    reads.getProductSources.mockResolvedValue({
+      catalog: [{ id: 's1', kind: 'feed_url', products: 1, lastSyncedAt: null, lastStatus: 'ok' }],
+      google: null,
+      merchantCenterOffered: false,
+    });
+    await render('/dashboard/shopping?tab=products');
+    await settle();
+    expect(reads.getShoppingBestSellers.mock.calls).toEqual([[BRAND]]);
   });
 });

@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   getCitationGaps,
   getCitationsOverview,
+  getOwnCitedPages,
   type CitationsFilters,
 } from '@/lib/actions/citations';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
@@ -153,7 +154,10 @@ function prewarmViews(brandId: string, perception: boolean, now: number): View[]
       routeRead('mentionsList', [mentions, DEFAULT_MENTIONS_TABLE, 0], listMentions),
     );
   }
-  views.push(routeRead('citationGaps', [gaps], getCitationGaps));
+  views.push(
+    routeRead('citationGaps', [gaps], getCitationGaps),
+    routeRead('ownCitedPages', [gaps], getOwnCitedPages),
+  );
   if (mentions && perception) {
     views.push(routeRead('mentionsPerception', [mentions], getMentionsPerception));
   }

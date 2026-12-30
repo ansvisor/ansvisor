@@ -657,8 +657,16 @@ export async function recountBrandMentions(
  * RLS gates this — the calling user must already have write access to the
  * brand via their org membership. A brand Ansvisor staff stopped can't be
  * resumed here (BrandStoppedError).
+ *
+ * A paused brand's prompts don't count against the plan (00810), so resuming
+ * is measured: the brand's newest prompts past the plan's room wait
+ * (fitResumedBrand), and `waiting` says how many. If that can't be done, the
+ * brand is paused again and the error thrown.
  */
-export async function setBrandActive(brandId: string, isActive: boolean): Promise<void> {
+export async function setBrandActive(
+  brandId: string,
+  isActive: boolean,
+): Promise<{ waiting: number }> {
   await assertWritable({ brandId });
   const supabase = await createClient();
 
@@ -688,8 +696,26 @@ export async function setBrandActive(brandId: string, isActive: boolean): Promis
     throw new Error('Brand not found or you do not have permission to update it.');
   }
 
+  const organizationId = data[0].organization_id as string;
+  let waiting = 0;
+  if (isActive) {
+    // After the update: it is what proves the person may change this brand.
+    try {
+      const { fitResumedBrand } = await import('@/lib/prompt-capacity');
+      waiting = await fitResumedBrand(organizationId, brandId);
+    } catch (err) {
+      const { error: undoError } = await supabase
+        .from('brands')
+        .update({ is_active: false })
+        .eq('id', brandId)
+        .select('id');
+      if (undoError) console.error('[brand] a failed resume was not undone', undoError.message);
+      throw err;
+    }
+  }
+
   await recordActivity({
-    organizationId: data[0].organization_id as string,
+    organizationId,
     brandId,
     actorId: await sessionActorId(supabase),
     action: isActive ? 'brand.resumed' : 'brand.paused',
@@ -697,6 +723,7 @@ export async function setBrandActive(brandId: string, isActive: boolean): Promis
   });
 
   revalidatePath('/dashboard/brands');
+  return { waiting };
 }
 
 /**

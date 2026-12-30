@@ -9692,6 +9692,8 @@ export type Database = {
       reports: {
         Row: {
           brand_id: string
+          comment: string | null
+          comment_updated_at: string | null
           created_at: string
           created_by: string | null
           date_from: string
@@ -9703,6 +9705,8 @@ export type Database = {
         }
         Insert: {
           brand_id: string
+          comment?: string | null
+          comment_updated_at?: string | null
           created_at?: string
           created_by?: string | null
           date_from: string
@@ -9714,6 +9718,8 @@ export type Database = {
         }
         Update: {
           brand_id?: string
+          comment?: string | null
+          comment_updated_at?: string | null
           created_at?: string
           created_by?: string | null
           date_from?: string
@@ -11578,6 +11584,18 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: Json
       }
+      own_cited_pages: {
+        Args: {
+          p_brand_id: string
+          p_from?: string
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+          p_until?: string
+        }
+        Returns: Json
+      }
       tracking_run_progress: {
         Args: {
           p_brand_id: string
@@ -12267,6 +12285,8 @@ export type Database = {
         Args: { p_before: string; p_limit: number }
         Returns: number
       }
+      content_draft_scorecard: { Args: { p_draft_id: string }; Returns: Json }
+      content_scorecards: { Args: { p_brand_id: string }; Returns: Json }
       content_page_conversions: {
         Args: { p_brand_id: string; p_days: number; p_page: string }
         Returns: Json
@@ -13227,6 +13247,14 @@ export type Database = {
           classified_cards: number
           week_start: string
         }[]
+      }
+      shopping_best_sellers: {
+        Args: {
+          p_brand_id: string
+          p_days?: number
+          p_limit?: number
+        }
+        Returns: Json
       }
       shopping_filter_options: {
         Args: { p_brand_id: string }

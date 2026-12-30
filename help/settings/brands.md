@@ -2,10 +2,10 @@
 title: Manage your brands in Settings
 route: /dashboard/settings/brands
 keywords: [brands, brand settings, content language, suggestions in the wrong language, all brands, add brand, switch brand, brand list, edit brand, stopped by ansvisor, brand stopped, daily tracking time, tracking time zone]
-synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear, can't resume tracking, resume button missing, when does tracking run, what time is my brand tracked, change tracking hour, data not fresh in the morning]
+synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear, can't resume tracking, resume button missing, when does tracking run, what time is my brand tracked, change tracking hour, does a paused brand use my plan, free up prompts by pausing a brand, data not fresh in the morning]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-21
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -26,6 +26,10 @@ A brand opens with **Brands › its name** at the top. Click **Brands** to go ba
 On a brand's **General** tab, admins pause and resume its tracking in the **Tracking** card. While a brand is paused, no new AI answers come in, and a band across the top of every page says so, with the day of the last run its numbers are from. Admins see **Resume tracking** on the band, which opens that card; others are asked to contact an admin.
 
 Its figures stay on screen, dated, never as if they were new: the date range's **24h** reads **Last data:** and that day, and no change, "since yesterday" or next goal is shown. **Prompts** counts all its prompts, with **tracking paused**. **Today** says **tracking paused** beside the score, with the day of the last run, and **Data health** says no answers are expected while the brand is paused.
+
+## A paused brand and your plan
+
+A paused brand's prompts use none of your plan's prompt locations, so you can track other prompts in their place. When you resume it and the plan has no room for all of them, its newest prompts wait, marked **Waiting · plan full**, and a message says how many. No other brand's prompt changes.
 
 ## Daily tracking time
 

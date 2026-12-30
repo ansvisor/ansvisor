@@ -35,7 +35,8 @@ type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
  * past the limit. Its runs a day don't apply.
  *
  * Mirrored in SQL by `org_prompt_location_usage` (00070, active prompts only
- * since 00128, runs since 00638, weekly since 00659) as
+ * since 00128, runs since 00638, weekly since 00659, paused brands left out
+ * since 00810) as
  * `greatest(coalesce(array_length(regions,1),0),1) * daily_runs`, plus the
  * weekly ones' locations over weekly_prompt_divisor() — the two definitions
  * must not drift.
@@ -53,7 +54,8 @@ export function promptLocationCount(
 export interface OrgLocationUsage {
   /**
    * Active locations across every prompt in the org, whatever brands the
-   * caller can see; paused prompts don't count (00128).
+   * caller can see; paused prompts (00128) and paused brands (00810) don't
+   * count.
    */
   total: number;
   /**

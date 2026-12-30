@@ -14836,6 +14836,71 @@
       "failed": "Agent failed"
     },
     "library": {
+      "result": {
+        "column": "Result",
+        "info": "The 30 days ending on day 30, 60 and 90 after publishing, against the 30 days before. The row shows the latest one that's ready. The result follows AI citations: it needs at least 10, and a change of 20% and 5 citations.",
+        "filters": {
+          "all": "All",
+          "gained": "Gained",
+          "flat": "No clear change",
+          "lost": "Lost",
+          "early": "Too early"
+        },
+        "states": {
+          "gained": "Gained",
+          "flat": "No clear change",
+          "lost": "Lost",
+          "low": "Low sample",
+          "early": "Too early",
+          "noAddress": "No live address",
+          "offDomain": "Not on your domains",
+          "untracked": "Not tracked",
+          "trackedLate": "Can't be compared",
+          "trackingChanged": "Can't be compared"
+        },
+        "first": "First result: {date}",
+        "fromTo": "{prev} → {cur} citations",
+        "count": "{count, plural, one {# citation} other {# citations}}",
+        "day": "Day {day}",
+        "open": "Open the scorecard of {title}",
+        "empty": "No published page has this result.",
+        "loadError": "Couldn't load the result.",
+        "retry": "Retry",
+        "card": {
+          "title": "Content scorecard",
+          "published": "Published {date}",
+          "stages": "Days after publishing",
+          "ready": "Ready {date}",
+          "earlyTitle": "First result on {date}",
+          "earlyBody": "We don't compare before 30 whole days are over.",
+          "notMeasured": "Not measured",
+          "nothingBefore": "Nothing before it",
+          "notCompared": "Can't be compared",
+          "before": "{count} before",
+          "note": "The 30 days ending on day {day} are compared with the 30 days before publishing. This page may not be the only reason for the change.",
+          "noteNew": "These are the 30 days ending on day {day}. The page is new, so there is nothing before it to compare with. Other things may have played a part too."
+        },
+        "why": {
+          "noAddress": "This page is marked published without its live address, so there is no result. Give the address with the Published button in the editor.",
+          "offDomain": "This page's address isn't on your brand's domains, so its results can't be measured.",
+          "untracked": "Your prompts weren't tracked for all of these 30 days, so citations can't be counted.",
+          "trackedLate": "Your prompts weren't tracked in all of the 30 days before publishing, so citations can't be compared.",
+          "trackingChanged": "Far more or far fewer AI answers were tracked than before publishing, so citations can't be compared fairly."
+        },
+        "clicks": {
+          "none": "Google clicks need Search Console.",
+          "late": "Search Console's last days for this period aren't in yet.",
+          "kept": "Search Console keeps limited days, and this period is no longer covered.",
+          "before": "Search Console doesn't cover all of the 30 days before publishing, so clicks aren't compared."
+        },
+        "improve": {
+          "lost": "It lost citations by day {day}.",
+          "flat": "No clear change by day {day}.",
+          "low": "Few citations by day {day}.",
+          "body": "Strengthen the page for today's AI answers.",
+          "button": "Improve"
+        }
+      },
       "export": {
         "button": "Export",
         "hint": "Download the drafts listed here, with their pages",
@@ -23869,6 +23934,29 @@
         "notCited": "Not cited"
       }
     },
+    "yourPages": {
+      "title": "Your pages",
+      "info": "The answers that cite your site. An answer that cites two of your pages counts for both. A page's different addresses count as one page.",
+      "question": "Which of your pages {count, plural, one {is in the # answer that cites you?} other {are in the # answers that cite you?}}",
+      "home": "{site} (home page)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "{pct} of the answers citing you cite one page.",
+      "dependentBody": "If this page changes or slips, much of your AI visibility could go with it. Strengthen a second page for the same prompts.",
+      "seePrompts": "See {count, plural, one {# prompt} other {# prompts}}",
+      "tooFew": "{count, plural, =0 {No answer cited your site in this period.} one {Only # answer cited your site in this period.} other {Only # answers cited your site in this period.}} Comparing your pages takes at least {min}.",
+      "pairsTitle": "Pages that take turns",
+      "pairsInfo": "On the same prompt, AI sometimes cites one of your pages and sometimes the other. Two pages cited together in the same answer are fine and aren't listed. Your home page isn't counted either.",
+      "pairsCount": "{pairs, plural, one {# pair} other {# pairs}}",
+      "pairsTip": "Pick one as the main page and link to it from the other, or give each its own question.",
+      "noPairs": "No two of your pages stand in for each other on the same prompt.",
+      "together": "together {pct}",
+      "neverTogether": "never together",
+      "improve": "Improve",
+      "improvePage": "Improve {page}",
+      "promptAnswers": "{main} / {other} answers",
+      "morePrompts": "And {count, plural, one {# more prompt} other {# more prompts}}",
+      "morePairs": "Show {count, plural, one {# more pair} other {# more pairs}}"
+    },
     "addCompetitor": {
       "added": "{domain} added as competitor",
       "failed": "Could not add this domain as a competitor. Please try again.",
@@ -24720,6 +24808,7 @@
       "views": {
         "all": "All",
         "never": "Never shown",
+        "bestSellers": "Best sellers, not in AI",
         "notClicked": "Shown, not clicked",
         "notBought": "Clicked, not bought",
         "topSellers": "Top sellers from AI"
@@ -24756,6 +24845,60 @@
         "notClicked": "No product was shown without an AI visit to its page.",
         "notBought": "No product had AI visits without an order.",
         "topSellers": "No orders from AI visits started on a product page in this period."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Sold · {days} days",
+          "revenue": "Revenue",
+          "stock": "Stock",
+          "asked": "Was AI asked?"
+        },
+        "stock": {
+          "in_stock": "In stock",
+          "low": "Low stock"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt asks} other {# prompts ask}} about its category, <b>never shown</b>",
+          "waiting": "{count, plural, one {# prompt} other {# prompts}} about its category, no answer yet",
+          "none": "No prompt asks about its category"
+        },
+        "improve": "Improve",
+        "improveLabel": "Improve the page of {product}",
+        "addPrompt": "Add prompt",
+        "addPromptLabel": "Add a prompt for {product}",
+        "period": "Last {days} days, all platforms and regions",
+        "source": {
+          "store": "Sales: your store's orders",
+          "analytics": "Sales: Google Analytics",
+          "marketplace": "Sales: your marketplace orders"
+        },
+        "aboutLabel": "About this list",
+        "about": "Your {count} best-selling products, less the ones on a product card in any AI answer in the same days. The filters above don't change this list. Sold-out products aren't listed.",
+        "match": "A prompt counts when it has the words of the product's category or name, or was suggested from them.",
+        "connect": {
+          "title": "Connect your sales",
+          "text": "We read which products sell most from the item sales in Google Analytics, or from your connected store.",
+          "button": "Connect"
+        },
+        "noSales": {
+          "title": "No product sales in the last {days} days",
+          "text": "Your connected sources have no product sales for this period yet. Google Analytics needs ecommerce tracking to send them."
+        },
+        "noMatch": {
+          "title": "Your sales don't match your catalog yet",
+          "text": "Of the products sold in the last {days} days, {count, plural, one {# isn't} other {# aren't}} in your catalog by SKU, GTIN or name."
+        },
+        "allShown": {
+          "title": "Your best sellers show up in AI",
+          "text": "In the last {days} days, {count, plural, one {your best-selling product was} other {all of your # best-selling products were}} in at least one AI answer.",
+          "inStock": "In the last {days} days, every one of your best sellers that is still in stock was in at least one AI answer."
+        },
+        "foot": {
+          "listed": "{listed} of your {count, plural, one {# best-selling product} other {# best-selling products}}.",
+          "soldOut": "{count, plural, one {# more is} other {# more are}} sold out.",
+          "unmatched": "{count, plural, one {# sold product isn't} other {# sold products aren't}} matched to your catalog, so not listed."
+        },
+        "failed": "Couldn't read your best sellers right now."
       },
       "capped": "Showing {shown} of {total} products: every one AI showed or sent visits to, then the rest.",
       "more": "Show {count} more",
@@ -25394,7 +25537,22 @@
     "newCount": "+{count} new",
     "notes": "Notes",
     "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause.",
-    "goal": "Goal"
+    "goal": "Goal",
+    "comment": {
+      "title": "Your comment",
+      "from": "Comment from {name}",
+      "infoLabel": "Who reads your comment",
+      "info": "It appears above the Executive Summary. Everyone who opens the report, its link or its PDF reads it. AI does not read or change it.",
+      "placeholder": "What did you do in this period, and what comes next?",
+      "count": "{count} / {max}",
+      "add": "Add comment",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "saveFailed": "Couldn’t save the comment. Please try again.",
+      "notInPdf": "The PDF can’t print these letters. It will point to the online report instead."
+    }
   },
   "reportShare": {
     "title": "Share this report",
