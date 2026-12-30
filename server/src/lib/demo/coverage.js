@@ -97,6 +97,8 @@ export const SKIPPED = {
     "Sites an Admin or a Manager starred on the Outreach list (00772): a star is a person's click, refused on a demo brand.",
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
+  saved_views:
+    "Named views of a list's filters (00796), a person's own or shared by an Admin or a Manager: the demo brand starts with none.",
   sentiment_overrides:
     "A person's sentiment corrections on Mentions: the demo's answers carry their own.",
   merged_competitors:

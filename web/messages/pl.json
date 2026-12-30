@@ -21920,7 +21920,8 @@
         "metric": "Metryka",
         "location": "Lokalizacja",
         "add": "Dodaj",
-        "locationLimit": "Maksymalnie {count} kolumn lokalizacji."
+        "locationLimit": "Maksymalnie {count} kolumn lokalizacji.",
+        "ofView": "Przeciągnij lub użyj strzałek, aby zmienić kolejność. To kolumny widoku „{name}”: zmiany zostaną zachowane po jego aktualizacji."
       },
       "tips": {
         "stage": "Etap lejka promptu według jego intencji: TOFU (Poznaj), MOFU (Porównaj) lub BOFU (Wybierz). Najedź na kod, aby zobaczyć jego pytania. Dopóki wolumen nie zostanie przeanalizowany, prompt dodany z sugestii pokazuje etap, dla którego został napisany; pozostałe kreskę.",
@@ -36504,5 +36505,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Widoki",
+    "hint": "Otwórz zapisane filtry",
+    "opened": "Widok: {name}",
+    "more": "Opcje widoku {name}",
+    "loading": "Wczytywanie widoków…",
+    "unavailable": "Nie można teraz wczytać widoków. Zamknij to menu i spróbuj ponownie.",
+    "empty": "Nie ma jeszcze widoków",
+    "emptyHint": "Wybierz filtry, a potem Zapisz widok, aby nadać im nazwę. Otworzysz je ponownie jednym kliknięciem.",
+    "allPrompts": "Wszystkie prompty",
+    "mine": "Twoje",
+    "shared": "Wszyscy w {brand}",
+    "sharedHint": "Tylko administratorzy i menedżerowie mogą zmienić lub usunąć udostępniony widok.",
+    "columns": "{count, plural, one {# kolumna} few {# kolumny} many {# kolumn} other {# kolumny}}",
+    "rename": "Zmień nazwę",
+    "share": "Udostępnij",
+    "unshare": "Przestań udostępniać",
+    "delete": "Usuń",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "confirm": "Usunąć „{name}”?",
+    "confirmShared": "Usunąć „{name}” dla wszystkich w {brand}?",
+    "changed": "Widok zmieniony",
+    "update": "Aktualizuj",
+    "saveNew": "Zapisz jako nowy",
+    "undo": "Cofnij",
+    "gone": "Już nie istnieje, więc pominięto: {what}.",
+    "removed": "Usunięto",
+    "saveView": "Zapisz widok",
+    "saveTitle": "Zapisz widok",
+    "name": "Nazwa",
+    "placeholder": "Na przykład: Późno w pytaniach zakupowych",
+    "holds": "Co zachowuje widok",
+    "keepColumns": "Zachowaj moje kolumny",
+    "shareWith": "Udostępnij wszystkim w {brand}",
+    "shareHint": "Każdy może go otworzyć; zmienić lub usunąć mogą go tylko administratorzy i menedżerowie. Nieudostępniony widzisz tylko Ty.",
+    "location": "Lokalizacja",
+    "search": "Wyszukiwanie",
+    "sort": "Sortowanie",
+    "forbidden": "Tylko administratorzy i menedżerowie mogą zmienić udostępniony widok.",
+    "full": "Możesz tu mieć widoków: {count}. Usuń jeden, aby zapisać kolejny.",
+    "failed": "Nie udało się zapisać. Spróbuj ponownie."
   }
 }

@@ -21926,7 +21926,8 @@
         "metric": "Metrica",
         "location": "Località",
         "add": "Aggiungi",
-        "locationLimit": "Al massimo {count} colonne di località."
+        "locationLimit": "Al massimo {count} colonne di località.",
+        "ofView": "Trascini o usi le frecce per riordinare. Sono le colonne della vista «{name}»: le modifiche restano quando la aggiorna."
       },
       "tips": {
         "stage": "La fase del funnel del prompt, in base al suo intento: TOFU (Imparare), MOFU (Confrontare) o BOFU (Scegliere). Passa sopra un codice per vederne le domande. Finché il volume non viene analizzato, un prompt aggiunto da un suggerimento mostra la fase per cui è stato scritto; gli altri un trattino.",
@@ -36510,5 +36511,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Viste",
+    "hint": "Apri i filtri salvati",
+    "opened": "Vista: {name}",
+    "more": "Opzioni per {name}",
+    "loading": "Lettura delle viste…",
+    "unavailable": "Al momento le viste non si possono leggere. Chiuda e riprovi.",
+    "empty": "Ancora nessuna vista",
+    "emptyHint": "Scelga i filtri, poi Salva vista per dare loro un nome. Si riaprono con un clic.",
+    "allPrompts": "Tutti i prompt",
+    "mine": "Sue",
+    "shared": "Tutti su {brand}",
+    "sharedHint": "Solo admin e manager possono modificare o eliminare una vista condivisa.",
+    "columns": "{count, plural, one {# colonna} other {# colonne}}",
+    "rename": "Rinomina",
+    "share": "Condividi",
+    "unshare": "Smetti di condividere",
+    "delete": "Elimina",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "confirm": "Eliminare «{name}»?",
+    "confirmShared": "Eliminare «{name}» per tutti su {brand}?",
+    "changed": "Vista modificata",
+    "update": "Aggiorna",
+    "saveNew": "Salva come nuova",
+    "undo": "Ripristina",
+    "gone": "Non esiste più, quindi è stato escluso: {what}.",
+    "removed": "Rimosso",
+    "saveView": "Salva vista",
+    "saveTitle": "Salva vista",
+    "name": "Nome",
+    "placeholder": "Ad esempio: In ritardo sulle domande d’acquisto",
+    "holds": "Cosa conserva la vista",
+    "keepColumns": "Conserva le mie colonne",
+    "shareWith": "Condividi con tutti su {brand}",
+    "shareHint": "Tutti possono aprirla; solo admin e manager possono modificarla o eliminarla. Se non è condivisa, la vede solo lei.",
+    "location": "Località",
+    "search": "Ricerca",
+    "sort": "Ordine",
+    "forbidden": "Solo admin e manager possono modificare una vista condivisa.",
+    "full": "Qui può conservare {count} viste. Ne elimini una per salvarne un’altra.",
+    "failed": "Salvataggio non riuscito. Riprovi."
   }
 }

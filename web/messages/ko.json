@@ -21901,7 +21901,8 @@
         "metric": "지표",
         "location": "위치",
         "add": "추가",
-        "locationLimit": "위치 열은 최대 {count}개까지 가능합니다."
+        "locationLimit": "위치 열은 최대 {count}개까지 가능합니다.",
+        "ofView": "끌거나 화살표로 순서를 바꾸세요. “{name}” 보기의 열입니다. 보기를 업데이트하면 변경 내용이 저장됩니다."
       },
       "tips": {
         "stage": "의도에 따른 프롬프트의 퍼널 단계: TOFU(알아보기), MOFU(비교하기), BOFU(선택하기). 코드에 마우스를 올리면 질문 유형이 보입니다. 볼륨이 분석되기 전까지 제안에서 추가한 프롬프트에는 작성될 때의 단계가, 나머지에는 대시(—)가 표시됩니다.",
@@ -36485,5 +36486,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "보기",
+    "hint": "저장한 필터 열기",
+    "opened": "보기: {name}",
+    "more": "{name} 옵션",
+    "loading": "보기를 불러오는 중…",
+    "unavailable": "지금은 보기를 불러올 수 없습니다. 닫고 다시 시도해 주세요.",
+    "empty": "아직 보기가 없습니다",
+    "emptyHint": "필터를 고른 뒤 보기 저장으로 이름을 붙이세요. 다음부터 클릭 한 번으로 열립니다.",
+    "allPrompts": "전체 프롬프트",
+    "mine": "내 보기",
+    "shared": "{brand}의 모든 사용자",
+    "sharedHint": "공유된 보기는 관리자와 매니저만 변경하거나 삭제할 수 있습니다.",
+    "columns": "{count, plural, other {열 #개}}",
+    "rename": "이름 바꾸기",
+    "share": "공유",
+    "unshare": "공유 중지",
+    "delete": "삭제",
+    "cancel": "취소",
+    "save": "저장",
+    "confirm": "“{name}” 보기를 삭제할까요?",
+    "confirmShared": "{brand}의 모든 사용자에게서 “{name}” 보기를 삭제할까요?",
+    "changed": "보기가 변경됨",
+    "update": "업데이트",
+    "saveNew": "새로 저장",
+    "undo": "되돌리기",
+    "gone": "더 이상 없어서 제외됨: {what}.",
+    "removed": "삭제됨",
+    "saveView": "보기 저장",
+    "saveTitle": "보기 저장",
+    "name": "이름",
+    "placeholder": "예: 구매 질문에서 뒤처진 항목",
+    "holds": "보기에 저장되는 내용",
+    "keepColumns": "내 열도 저장",
+    "shareWith": "{brand}의 모든 사용자와 공유",
+    "shareHint": "모두가 열 수 있지만 변경과 삭제는 관리자와 매니저만 할 수 있습니다. 공유하지 않으면 나만 볼 수 있습니다.",
+    "location": "위치",
+    "search": "검색",
+    "sort": "정렬",
+    "forbidden": "공유된 보기는 관리자와 매니저만 변경할 수 있습니다.",
+    "full": "여기에는 보기를 {count}개까지 저장할 수 있습니다. 새로 저장하려면 하나를 삭제하세요.",
+    "failed": "저장하지 못했습니다. 다시 시도해 주세요."
   }
 }
