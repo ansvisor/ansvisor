@@ -1056,7 +1056,7 @@ describe('the goal with a date (#4235)', () => {
     goals.byBrand = { b1: GOAL };
     await sendWeeklySummaries(MONDAY);
     expect(goals.asked).toEqual([['b1', '2026-11-22']]);
-    const html = (id) => sendEmail.mock.calls.find(([m]) => m.to === `${id}@acme.test`)[0].html;
+    const html = (id) => sendEmail.mock.calls.find(([m]) => m.to[0] === `${id}@acme.test`)[0].html;
     expect(html('u1')).toContain('now 43.9, 38 at the start');
     expect(html('u2')).not.toContain('at the start');
   });
