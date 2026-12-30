@@ -79,7 +79,7 @@ describe('the definition registry', () => {
     const byFamily = {};
     for (const d of definitions) byFamily[d.category] = (byFamily[d.category] ?? 0) + 1;
     expect(definitions).toHaveLength(58);
-    expect(byFamily).toEqual({ growth: 18, protect: 8, recover: 10, fix: 15, compete: 6 });
+    expect(byFamily).toEqual({ growth: 18, protect: 8, recover: 10, fix: 16, compete: 6 });
   });
 
   /** Merged and retired codes are not reused: an old action keeps its meaning. */
