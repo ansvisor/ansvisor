@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { usePathname } from '@/i18n/navigation';
 import { onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
-import { isNewBrand } from '@/lib/onboarding/first-prompts';
 import { loadTrackingJob } from '@/lib/tracking-job-store';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -22,7 +21,7 @@ export function FirstRunReady() {
   const brandId = useBrandStore((s) => s.activeBrandId);
   // Read on every page (the path re-renders it): the job is saved after the
   // page it came with has drawn.
-  const pathname = usePathname();
+  usePathname();
   const held = brandId !== null && loadTrackingJob()?.brandId === brandId;
   useFirstRun({ enabled: held });
 
@@ -30,16 +29,11 @@ export function FirstRunReady() {
     () =>
       onFirstRunFinished((finished) => {
         // Another brand's run, finished after a switch: not this one's news.
-        const { activeBrandId, brands } = useBrandStore.getState();
+        const { activeBrandId } = useBrandStore.getState();
         if (finished !== activeBrandId) return;
-        // While a new brand's first prompts are still picked, its first run
-        // is of the first few: Prompt Suggestions says itself when all are in.
-        const createdAt = brands?.find((b) => b.id === finished)?.createdAt;
-        if (pathname === '/dashboard/prompts/suggestions' && isNewBrand(createdAt, Date.now()))
-          return;
         toast.success(t('ready'));
       }),
-    [t, pathname],
+    [t],
   );
 
   return null;

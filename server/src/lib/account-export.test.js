@@ -39,6 +39,7 @@ describe('planSections', () => {
       'workspace/activity_log.csv',
     ]);
     expect(paths).toContain('brands/acme/brand.csv');
+    expect(paths).toContain('brands/acme/trend_notes.csv');
     expect(paths.filter((p) => p.startsWith('brands/acme/answers/'))).toEqual([
       'brands/acme/answers/2026-10.csv',
       'brands/acme/answers/2026-11.csv',

@@ -45,6 +45,9 @@ export const SETTINGS_SECTIONS = [
   'white-label',
   'content',
   'authors',
+  // Trash (#4240): what was deleted in the last 30 days, for admins and
+  // managers (settings-nav lists it to them only).
+  'trash',
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];

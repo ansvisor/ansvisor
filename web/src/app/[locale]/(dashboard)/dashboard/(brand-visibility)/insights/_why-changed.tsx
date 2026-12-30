@@ -36,10 +36,13 @@ function addedOn(first: string | null, last: string | null, locale: string): str
 export function WhyChanged({
   data,
   onOpenBreakdown,
+  comparedNote,
   className,
 }: {
   data: WhyChangedData;
   onOpenBreakdown: (tab?: BreakdownTab) => void;
+  /** The period compared with was chosen (#4236) and had no answers: said instead of a first measurement. */
+  comparedNote?: string | null;
   className?: string;
 }) {
   const t = useTranslations('insights.whyChanged');
@@ -125,7 +128,9 @@ export function WhyChanged({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
         {first ? (
-          <p className="text-sm text-muted-foreground">{tCompare('firstMeasurement')}</p>
+          <p className="text-sm text-muted-foreground">
+            {comparedNote ?? tCompare('firstMeasurement')}
+          </p>
         ) : data.status === 'lowSample' ? (
           <p className="text-sm text-muted-foreground">
             {t('lowSample', {

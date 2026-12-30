@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { normalizeTags, planBulkTagChange } from '../prompt-tags';
+import { putInTrash, TrashTooLong } from '@/lib/trash';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { parseUnsteadyPrompts, type UnsteadyPrompts } from '@/lib/unsteady-prompts';
@@ -1666,17 +1667,25 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
   return { ok: true, paused: result.paused };
 }
 
-export async function deletePrompt(id: string): Promise<void> {
+/**
+ * Moves a prompt to the trash with its history (#4240, 00797): it leaves
+ * tracking and the plan's count at once, and can come back for 30 days.
+ * `tooLong`: its history outran the database's time limit, and it stayed.
+ */
+export async function deletePrompt(id: string): Promise<{ tooLong: boolean }> {
   await assertWritable();
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from('prompts')
-    .delete()
-    .eq('id', id)
-    .select(CHANGED_PROMPT);
-  if (error) throw new Error(error.message);
+  // Read first: the activity log names it, and it leaves the table.
+  const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).eq('id', id);
+  try {
+    if (!(await putInTrash(supabase, 'prompt', id))) throw new Error('forbidden');
+  } catch (error) {
+    if (error instanceof TrashTooLong) return { tooLong: true };
+    throw error;
+  }
   await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
+  return { tooLong: false };
 }
 
 export type SetPromptsActiveResult =
@@ -2049,16 +2058,16 @@ export async function setPromptsFrequency(
 }
 
 /**
- * Delete a few prompts and their history in one write, once the undo window
- * has passed (PROMPT-006). Each prompt's answers and citations go with it, so
+ * Move a few prompts and their history to the trash (#4240), once the undo
+ * window has passed (PROMPT-006). Each prompt's answers and citations go with it, so
  * a call takes at most PROMPT_DELETE_BATCH prompts and the page calls it in
  * turn (deleteInBatches); a whole page at once outran the statement timeout
- * on big brands. Returns the ids actually deleted: RLS quietly leaves out any
- * the caller can't delete. Errors come back as values.
+ * on big brands. Returns the ids actually deleted, without any the caller
+ * can't delete, and stops at one that fails. Errors come back as values.
  */
 export async function deletePrompts(
   ids: string[],
-): Promise<{ deletedIds: string[] } | { error: string }> {
+): Promise<{ deletedIds: string[]; tooLong?: boolean } | { error: string }> {
   await assertWritable();
   if (ids.length === 0) return { deletedIds: [] };
   if (ids.length > PROMPT_DELETE_BATCH) {
@@ -2066,14 +2075,28 @@ export async function deletePrompts(
   }
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from('prompts')
-    .delete()
-    .in('id', ids)
-    .select(CHANGED_PROMPT);
-  if (error) return { error: error.message };
-  await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
-  return { deletedIds: (data ?? []).map((row) => row.id as string) };
+  // Read first: the activity log names them, and they leave the table.
+  const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).in('id', ids);
+  const deletedIds: string[] = [];
+  let failed: string | null = null;
+  let tooLong = false;
+  for (const id of ids) {
+    try {
+      if (await putInTrash(supabase, 'prompt', id)) deletedIds.push(id);
+    } catch (error) {
+      if (error instanceof TrashTooLong) tooLong = true;
+      else failed = error instanceof Error ? error.message : String(error);
+      break;
+    }
+  }
+  await logChangedPrompts(
+    supabase,
+    'deleted',
+    ((data ?? []) as ChangedPromptRow[]).filter((row) => deletedIds.includes(row.id)),
+  );
+  return failed && deletedIds.length === 0
+    ? { error: failed }
+    : { deletedIds, ...(tooLong && { tooLong }) };
 }
 
 export async function deletePromptSet(id: string): Promise<void> {

@@ -856,7 +856,9 @@
       "changeTeams": "팀을 변경하려면 요금제가 필요합니다",
       "changeScim": "SCIM을 변경하려면 요금제가 필요합니다",
       "editProductFaq": "제품 FAQ를 변경하려면 플랜이 필요합니다",
-      "faqs": "FAQ를 변경하려면 플랜이 필요합니다"
+      "faqs": "FAQ를 변경하려면 플랜이 필요합니다",
+      "writeNotes": "메모를 작성하려면 플랜이 필요합니다",
+      "setGoal": "목표를 설정하려면 플랜이 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",
-      "startTracking": "{count, plural, other {경쟁사 #개}}로 추적 시작하기",
-      "seeIdeas": "프롬프트 아이디어 보기"
+      "startTracking": "{count, plural, other {경쟁사 #개}}로 추적 시작하기"
     },
     "trackingStarts": "다음으로 시작 방식을 선택하세요. 추적은 {trial, select, yes {무료 체험을 시작하거나 플랜을 구매할 때} other {플랜을 선택할 때}} 시작됩니다.",
     "saved": "설정이 저장되었습니다. 추적은 {trial, select, yes {무료 체험을 시작하거나 플랜을 구매할 때} other {플랜을 선택할 때}} 시작됩니다.",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "직접 추가",
       "add": "추가",
       "answersADay": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개.",
-      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다.",
-      "brandReadyCompetitors": "준비 완료: 다음은 경쟁사입니다"
+      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다."
     },
     "badge": {
       "trial": "{days}일 무료 체험",
@@ -1049,8 +1049,7 @@
       "body": "화면과 이메일에 사용되는 언어입니다. 계정 메뉴에서 언제든지 바꿀 수 있습니다. 브랜드의 타깃 언어는 다음 단계에서 따로 설정합니다.",
       "continue": "계속",
       "failed": "언어를 저장하지 못했습니다. 다시 시도하세요."
-    },
-    "trackingStartsWithPick": "다음 화면에서 첫 프롬프트를 선택하면 추적이 시작됩니다. 첫 답변은 몇 분 안에 도착합니다."
+    }
   },
   "planOffer": {
     "why": {
@@ -2822,9 +2821,17 @@
         "title": "{targets}의 높은 AI 전환율",
         "description": "이 페이지들은 AI 트래픽을 사이트 평균보다 훨씬 높은 비율로 주요 이벤트로 전환하고 있습니다."
       },
+      "answer_price_mismatch": {
+        "title": "{targets}에서 AI가 카탈로그와 다른 가격을 표시",
+        "description": "지난 한 주 중 여러 날, AI 답변이 카탈로그와 다른 가격으로 구매자를 이 페이지로 보냈습니다."
+      },
       "paid_overlap": {
         "title": "AI가 이미 귀하를 추천하는 {targets}의 Google 광고 지출 증가",
         "description": "AI가 이러한 구매 관련 프롬프트의 답변에서 이미 귀하를 추천하고 있으며, 해당 검색어에 대해 Google에 지불하는 비용이 지난 30일 대비 증가했습니다."
+      },
+      "sold_out_recommended": {
+        "title": "AI가 {targets}의 품절 제품을 추천함",
+        "description": "지난 한 주 중 여러 날 AI 답변이 이 제품들을 보여 주었지만, 카탈로그에는 재고가 있는 사이즈나 색상이 없습니다."
       },
       "bridge_link_gap": {
         "title": "{targets}을(를) 전환율이 높은 페이지로 연결",
@@ -4607,11 +4614,23 @@
         "description": "이러한 출처는 답변에서 귀하의 브랜드를 다룰 때 인용되며, 귀하의 페이지를 직접 참조하도록 유도할 수 있습니다.",
         "goal": "서드파티 언급을 내 애셋으로 연결되는 인용으로 전환하세요."
       },
+      "fix_answer_prices": {
+        "title": "AI가 {targets}에 표시하는 가격 바로잡기",
+        "titleGeneric": "AI가 잘못 표시하는 가격 바로잡기",
+        "description": "지난 한 주 중 여러 날, AI 답변이 카탈로그와 다른 가격으로 구매자를 이 페이지로 보냈습니다.",
+        "goal": "구매자가 안내받은 가격을 그대로 보게 됩니다."
+      },
       "review_paid_overlap": {
         "title": "AI가 이미 귀하를 추천하는 {targets}의 Google 광고 검토",
         "titleGeneric": "AI가 이미 귀하를 추천하는 검색어의 Google 광고 검토",
         "description": "AI가 이러한 구매 관련 프롬프트 답변에서 이미 귀하를 추천하고 있으며, 해당 검색어에 대한 Google 광고 지출이 증가하고 있습니다. 이미 유입될 클릭에 불필요한 비용을 지불하고 있을 수 있습니다.",
         "goal": "클릭이 추가되는 광고에만 비용을 지출하고 AI 답변 점유율은 유지하세요."
+      },
+      "link_sold_out_products": {
+        "title": "품절 제품의 {targets}를 재고 있는 제품으로 연결하기",
+        "titleGeneric": "AI가 추천하는 품절 제품을 재고 있는 제품으로 연결하기",
+        "description": "지난 한 주 중 여러 날 AI 답변이 이 제품들을 보여 주었지만, 카탈로그에는 재고가 있는 사이즈나 색상이 없습니다.",
+        "goal": "AI를 통해 품절 제품에 온 구매자가 살 수 있는 제품을 찾습니다."
       },
       "bridge_links": {
         "title": "{targets}을(를) 전환율이 높은 페이지로 링크하기",
@@ -5083,8 +5102,12 @@
       "prioritize_targets_target": "영향도에 따라 {targets}의 우선순위 지정",
       "review_link_plan": "추가할 링크 검토",
       "review_link_plan_target": "{targets}에 추가할 링크 검토",
+      "check_product_prices": "페이지와 피드에서 제품 가격 확인하기",
+      "check_product_prices_target": "{targets}와 피드에서 가격 확인하기",
       "review_paid_overlap": "해당 검색어의 Google 광고 검토",
       "review_paid_overlap_target": "{targets}의 Google 광고 검토",
+      "link_in_stock_products": "품절 제품 페이지에서 재고 있는 비슷한 제품으로 연결하기",
+      "link_in_stock_products_target": "{targets}에서 재고 있는 비슷한 제품으로 연결하기",
       "define_validation_baseline": "측정 기준이 될 기준선 기록",
       "define_validation_baseline_target": "{targets}의 기준선 기록",
       "create_content_brief": "콘텐츠 브리프 작성",
@@ -5197,7 +5220,9 @@
       "strengthen_entity_content": "페이지가 프로필 내용대로 브랜드를 설명하고 있으며, 다시 가져왔을 때 확인되는 경우",
       "add_internal_links": "해당 페이지로 연결되어야 하는 페이지들의 링크가 연결되고 다시 가져와졌을 때",
       "review_link_plan": "각 링크와 앵커 텍스트가 승인되거나 변경되어 직접 확인했을 때",
+      "check_product_prices": "페이지, 구조화된 데이터, 피드가 같은 가격을 표시함: 직접 확인합니다",
       "review_paid_overlap": "Google Ads에서 각 검색어의 광고가 유지, 감액 또는 일시중지됨: 확인 완료",
+      "link_in_stock_products": "각 품절 제품 페이지가 재고 있는 제품으로 연결되거나 재고가 돌아옴: 직접 확인합니다",
       "improve_cta_path": "페이지에 콜투액션(CTA)이 적용되어 직접 확인했을 때",
       "publish_content": "페이지가 해당 주소에 게시되고 가져왔을 때 정상 응답할 때",
       "fix_crawler_access": "robots.txt 및 페이지에서 AI 크롤러의 접근을 허용하고 다시 가져와졌을 때",
@@ -14153,6 +14178,115 @@
       "overallShareOfVoice": "전체 Share of Voice",
       "sovTooltip": "내 점유율: <strong>{sov}%</strong> — 이곳의 브랜드 + 경쟁사 언급 {total}건 중 내 브랜드가 {brand}건",
       "sovSlice": "추적된 전체 언급의 {share}%가 {provider}에서 발생(조각 크기)"
+    },
+    "notes": {
+      "title": "메모",
+      "titleDay": "메모 · {date}",
+      "whoReads": "이 브랜드를 볼 수 있는 모든 사람이 읽을 수 있습니다.",
+      "hint": "새 사이트, 캠페인, 가격 변경, 언론 보도처럼 Ansvisor 밖에서 일어난 일을 적으세요.",
+      "add": "메모 추가",
+      "addTitle": "메모 추가",
+      "editTitle": "메모 수정",
+      "day": "날짜",
+      "noteTitle": "제목",
+      "titlePlaceholder": "새 사이트 공개",
+      "body": "세부 내용(선택 사항)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, other {메모 #개}} · {date}",
+      "more": "{count, plural, other {메모 +#개}}",
+      "saved": "메모를 저장했습니다.",
+      "savedOutside": "메모를 저장했습니다. 날짜가 기간 밖이라 차트에는 표시되지 않습니다.",
+      "saveFailed": "메모를 저장하지 못했습니다. 다시 시도하세요.",
+      "deleteFailed": "메모를 삭제하지 못했습니다. 다시 시도하세요.",
+      "editLabel": "{title} 수정",
+      "deleteLabel": "{title} 삭제"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "목표: 가시성 점수 {target}",
+        "leaderboard_rank": "목표: 리더보드 {target}",
+        "share_of_voice": "목표: 점유율(SoV) {target}"
+      },
+      "metric": {
+        "ai_visibility": "가시성 점수",
+        "leaderboard_rank": "리더보드 순위",
+        "share_of_voice": "점유율(SoV)"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {마지막 날} other {#일 남음}}",
+      "ended": "· {date} 종료",
+      "start": "시작",
+      "now": "현재 <b>{value}</b>",
+      "result": "결과 <b>{value}</b>",
+      "status": {
+        "on_track": "순조로움",
+        "behind": "뒤처짐",
+        "reached": "달성",
+        "ended": "기한 종료",
+        "early": "아직 이름",
+        "few": "답변 부족",
+        "hold": "보류 중"
+      },
+      "tip": {
+        "on_track": "지금까지의 변화가 목표까지의 일정한 속도를 따라가고 있습니다. 예측이 아닙니다.",
+        "behind": "지금까지의 변화가 목표까지의 일정한 속도에 못 미칩니다. 예측이 아닙니다.",
+        "reached": "최근 7일 평균이 목표를 충족합니다.",
+        "ended": "목표 날짜가 지났습니다. 마지막 7일의 평균입니다.",
+        "early": "처음 2주 동안 비교할 7일 평균 두 개가 만들어집니다. 그전에는 판단할 수 없습니다.",
+        "few": "시작 시점과 최근 7일에 모두 답변을 받은 같은 Prompt가 너무 적어 비교할 수 없습니다.",
+        "hold": "브랜드가 일시 중지되어 새로 측정되는 것이 없습니다. 추적을 다시 시작하면 목표도 이어집니다."
+      },
+      "basis": "{count, plural, other {둘 다 같은 Prompt #개의 7일 평균이며, 필터와 무관합니다.}}",
+      "set": "목표 설정",
+      "setDate": "목표에 날짜 지정",
+      "again": "새 목표",
+      "edit": "목표 수정",
+      "title": "목표 설정",
+      "editTitle": "목표 수정",
+      "hint": "브랜드마다 목표는 하나입니다. Action Center의 같은 KPI 목표도 함께 바뀝니다.",
+      "measure": "지표",
+      "target": "목표값",
+      "endsOn": "달성 기한",
+      "badTarget": "0보다 크고 100 이하인 숫자를 입력하세요.",
+      "badRank": "3과 같은 정수를 입력하세요.",
+      "twoWeeks": "목표 기간은 최소 2주입니다.",
+      "remove": "제거",
+      "saved": "목표를 저장했습니다.",
+      "removed": "목표를 제거했습니다.",
+      "saveFailed": "목표를 저장하지 못했습니다. 다시 시도하세요.",
+      "removeFailed": "목표를 제거하지 못했습니다. 다시 시도하세요."
+    },
+    "compareWith": {
+      "label": "비교 대상",
+      "kind": {
+        "previous": "이전 기간",
+        "year": "작년 같은 기간",
+        "custom": "날짜 직접 선택"
+      },
+      "from": "비교 시작일",
+      "to": "비교 종료일",
+      "name": {
+        "year": "작년",
+        "custom": "비교 기간"
+      },
+      "line": "{cur}과(와) {prev} 비교. 두 기간 모두 답변이 있는 {count, plural, other {프롬프트 #개}} 기준입니다.",
+      "perDay": "기간의 길이가 달라 개수는 일평균으로 표시됩니다.",
+      "tip": "이 페이지의 모든 변화는 이 두 기간을 비교합니다. 큰 수치는 계속 범위 내 모든 프롬프트를 포함합니다.",
+      "noData": "{prev} 데이터가 없어 비교할 수 없습니다.",
+      "noShared": "이 범위와 {prev} 모두에서 답변이 있는 프롬프트가 없어 비교할 수 없습니다.",
+      "unready": "{prev}과(와)의 비교를 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+      "allTime": "전체 기간은 비교할 다른 기간이 없습니다. 더 짧은 범위를 선택하세요.",
+      "pickDates": "이 범위가 시작되기 전에 끝나는 기간의 시작일과 종료일을 선택하세요. 그때까지 변화는 이전 기간 대비로 표시됩니다.",
+      "card": "{period}: {prev} · 현재 {cur}, 같은 프롬프트",
+      "cardPerDay": "{period}: 하루 {prev} · 현재 하루 {cur}, 같은 프롬프트",
+      "cardNoData": "{period}: 비교할 데이터 없음",
+      "mentionsTip": "답변에서 브랜드가 언급된 횟수입니다. 변화는 비교 기간 대비입니다.",
+      "citationsTip": "답변에서 내 페이지가 인용된 횟수입니다. 변화는 비교 기간 대비입니다.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "비교 기간의 점수를 두 기간이 같은 날 끝나도록 그린 것입니다. 실선처럼 공통 프롬프트만이 아니라 당시 답변이 있던 모든 프롬프트를 포함합니다.",
+      "funnelNote": "점유율 옆은 비교 기간의 값입니다.",
+      "sheet": "화면의 범위와 비교 기간의 비교입니다."
     }
   },
   "topics": {
@@ -14215,7 +14349,7 @@
       "counting": "이 토픽의 Prompt 수를 계산하는 중…",
       "prompts": "{count, plural, =0 {이 토픽에 Prompt가 없습니다.} other {이 토픽에 #개의 Prompt가 있습니다. 삭제되지 않으며 추적 및 결과가 유지된 채 토픽 없는 Prompt로 이동합니다.}}",
       "promptsKept": "해당 Prompts는 삭제되지 않으며, 추적 및 결과가 유지된 채 토픽 없는 Prompt로 이동합니다.",
-      "undoHint": "10초 동안 실행 취소할 수 있습니다.",
+      "undoHint": "30일 동안 설정 › 휴지통에서 복원할 수 있습니다.",
       "keep": "유지하기",
       "confirm": "주제 삭제",
       "deleted": "주제가 삭제되었습니다",
@@ -14787,7 +14921,7 @@
         "delete": "삭제",
         "archived": "보관됨: {title}",
         "restored": "복원됨: {title}",
-        "deleted": "삭제됨: {title}",
+        "deleted": "휴지통으로 이동함: {title}",
         "undo": "실행 취소",
         "failed": "저장하지 못했습니다. 다시 시도해 주세요.",
         "forbidden": "관리자와 매니저만 콘텐츠를 보관하거나 삭제할 수 있습니다.",
@@ -14975,7 +15109,7 @@
       },
       "deleteDialog": {
         "title": "\"{title}\" 항목을 삭제하시겠습니까?",
-        "description": "버전 및 제안과 함께 라이브러리에서 완전히 삭제됩니다. 전송된 Action Center 작업은 그대로 유지됩니다. 이 작업은 취소할 수 없습니다.",
+        "description": "버전 및 제안과 함께 휴지통으로 이동하며 30일 후 영구 삭제됩니다. 액션 센터로 보낸 작업은 남습니다.",
         "cancel": "취소",
         "confirm": "삭제"
       },
@@ -21866,7 +22000,8 @@
       "failed": "{count, plural, other {Prompt를 삭제하지 못했습니다.}}",
       "stopped": "Prompt {total}개 중 {deleted}개 삭제됨",
       "stoppedDescription": "오류가 발생하여 삭제가 중단되었습니다. {kept, plural, other {나머지 #개의 Prompt}}는 목록에 그대로 유지되므로 다시 시도할 수 있습니다.",
-      "notDeleted": "총 {total}개의 {total, plural, other {Prompt}} 중 {kept}개를 삭제하지 못했습니다."
+      "notDeleted": "총 {total}개의 {total, plural, other {Prompt}} 중 {kept}개를 삭제하지 못했습니다.",
+      "tooLong": "기록이 매우 긴 프롬프트를 휴지통으로 옮기는 데 시간이 너무 오래 걸려 삭제되지 않았습니다. 지금 추적을 멈추려면 일시 중지하거나 나중에 다시 시도하세요."
     },
     "columns": {
       "added": "추가일",
@@ -21912,7 +22047,8 @@
         "metric": "지표",
         "location": "위치",
         "add": "추가",
-        "locationLimit": "위치 열은 최대 {count}개까지 가능합니다."
+        "locationLimit": "위치 열은 최대 {count}개까지 가능합니다.",
+        "ofView": "끌거나 화살표로 순서를 바꾸세요. “{name}” 보기의 열입니다. 보기를 업데이트하면 변경 내용이 저장됩니다."
       },
       "tips": {
         "stage": "의도에 따른 프롬프트의 퍼널 단계: TOFU(알아보기), MOFU(비교하기), BOFU(선택하기). 코드에 마우스를 올리면 질문 유형이 보입니다. 볼륨이 분석되기 전까지 제안에서 추가한 프롬프트에는 작성될 때의 단계가, 나머지에는 대시(—)가 표시됩니다.",
@@ -22663,7 +22799,7 @@
       "title": "Prompt 편집",
       "description": "변경 사항은 다음 추적 실행부터 적용되며, 지난 결과는 이 Prompt에 그대로 남습니다.",
       "active": "활성 — 추적 실행에 포함",
-      "confirmDelete": "이 Prompt와 추적 기록을 삭제할까요?",
+      "confirmDelete": "이 프롬프트를 삭제할까요? 기록과 함께 30일 동안 휴지통에 보관됩니다.",
       "keep": "유지",
       "save": "변경 사항 저장",
       "updated": "Prompt를 업데이트했습니다.",
@@ -22762,11 +22898,11 @@
       "competitionBars": "경쟁도 {index}/100"
     },
     "deleteDialog": {
-      "titleOne": "Prompt와 기록을 삭제할까요?",
-      "titleMany": "Prompt {count}개와 기록을 삭제할까요?",
-      "bodyOne": "“{text}”와 추적 결과가 삭제됩니다.",
-      "bodyMany": "이 Prompt들과 추적 결과가 삭제됩니다.",
-      "undoHint": "10초 동안 실행 취소할 수 있습니다.",
+      "titleOne": "이 프롬프트를 삭제할까요?",
+      "titleMany": "프롬프트 {count}개를 삭제할까요?",
+      "bodyOne": "“{text}”의 추적이 바로 중지되고 기록과 함께 휴지통으로 이동합니다.",
+      "bodyMany": "추적이 바로 중지되고 기록과 함께 휴지통으로 이동합니다.",
+      "undoHint": "30일 동안 설정 › 휴지통에서 복원할 수 있습니다.",
       "keepThem": "유지"
     },
     "bulkBar": {
@@ -24715,6 +24851,26 @@
       "unclassified": "{count, plural, other {#개의 카드}}에 판매처 링크가 없어 분류에서 제외되었습니다.",
       "empty": "이 기간에는 판매처로 연결되는 제품 카드가 없습니다."
     },
+    "priceDifferences": {
+      "title": "카탈로그와 다른 가격",
+      "description": "최근 {days}일간 AI 답변의 가격이 카탈로그와 다른 제품입니다.",
+      "infoLabel": "가격 비교 방법",
+      "info": "자사 사이트로 연결되는 카드만 포함하며, 리셀러나 마켓플레이스 카드는 제외합니다. 각 국가의 통화로 가격을 비교하며, 정가와 할인가를 모두 맞는 가격으로 봅니다. 1% 이하의 차이는 세지 않습니다. 가격이 마지막으로 바뀌기 전의 답변은 건너뜁니다. 이름이 비슷하다는 이유만으로 카탈로그와 연결된 제품은 세지 않습니다.",
+      "higher": "{amount} 높음 · {percent}",
+      "lower": "{amount} 낮음 · {percent}",
+      "inAnswer": "AI 답변 가격",
+      "inCatalog": "카탈로그 가격",
+      "sale": "할인가",
+      "openAnswer": "답변 열기",
+      "openAnswerLabel": "{product}을(를) 보여 준 답변 열기",
+      "openPage": "제품 페이지",
+      "openPageLabel": "새 탭에서 내 사이트의 {product} 열기",
+      "days": "최근 {days}일 중 {count, plural, other {#일}}",
+      "empty": "AI 답변의 가격이 카탈로그와 일치합니다.",
+      "nothingCompared": "최근 {days}일간 비교할 가격을 보여 준 AI 답변이 없습니다.",
+      "failed": "지금은 가격을 읽을 수 없습니다.",
+      "more": "{count, plural, other {제품 #개가 더 다릅니다.}}"
+    },
     "resellerPrices": {
       "title": "내 스토어보다 저렴한 리셀러",
       "description": "선택한 기간 동안 동일 통화 기준, 내 스토어의 최저가보다 최소 {percent} 이상 저렴하게 다른 곳에서 판매 중인 제품입니다.",
@@ -24725,6 +24881,23 @@
       "untitled": "제목 없는 제품",
       "unknownMerchant": "알 수 없는 판매자",
       "openLink": "새 탭에서 {merchant} 열기"
+    },
+    "soldOut": {
+      "title": "AI가 추천하는 품절 제품",
+      "description": "최근 {days}일간 AI 답변에 나왔지만 재고가 없는 제품입니다. 답변이 많은 순입니다.",
+      "infoLabel": "품절 제품을 찾는 방법",
+      "info": "카탈로그에서 모든 사이즈와 색상이 품절된 제품만 표시합니다. 예약 주문과 입고 대기는 재고 있음으로 봅니다. 카탈로그에 재고가 다시 생기면 목록에서 사라집니다. 품절된 뒤에 나온 답변만 셉니다. 이름이 비슷하다는 이유만으로 카탈로그와 연결된 제품은 세지 않습니다.",
+      "answers": "{count, plural, other {답변 #개}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, other {질문 #개 더}}",
+      "alternatives": "재고가 있는 비슷한 제품:",
+      "noAlternatives": "같은 카테고리에 재고가 있는 다른 제품이 없습니다.",
+      "stockAsOf": "{date} 기준 재고입니다. 그 이후로 이 제품의 소스를 끝까지 읽지 못했습니다.",
+      "openPageLabel": "새 탭에서 내 사이트의 {product} 열기",
+      "empty": "품절된 뒤에 제품을 보여준 AI 답변이 없습니다.",
+      "nothingShown": "최근 {days}일 동안 카탈로그와 정확히 일치하는 제품을 보여준 AI 답변이 없습니다.",
+      "failed": "지금은 재고를 읽을 수 없습니다.",
+      "more": "{count, plural, other {제품 #개가 더 품절입니다.}}"
     },
     "openaiIndex": {
       "title": "미국 내 ChatGPT",
@@ -25062,7 +25235,9 @@
     },
     "sections": {
       "kpis": "KPI",
+      "goal": "목표",
       "trend": "트렌드",
+      "notes": "메모",
       "shareOfVoice": "점유율(SOV)",
       "competitors": "경쟁사",
       "topicPerformance": "토픽",
@@ -25196,7 +25371,10 @@
     "newestFirst": "최신순.",
     "citationEvidence": "인용 증거",
     "citationEvidenceDescription": "해당 기간 동안 AI 답변에서 가장 많이 인용한 URL 및 이를 노출한 추적 Prompts입니다.",
-    "newCount": "신규 +{count}"
+    "newCount": "신규 +{count}",
+    "notes": "메모",
+    "notesHint": "이 기간에 추적한 답변 밖에서 일어난 일을 팀이 적은 것입니다. 참고 정보이며 측정된 원인이 아닙니다.",
+    "goal": "목표"
   },
   "reportShare": {
     "title": "이 보고서 공유",
@@ -29747,6 +29925,65 @@
         "self": "이 항목은 지금 연결에 사용 중인 항목입니다. 제거하면 접속이 차단됩니다.",
         "not_found": "이 주소는 더 이상 목록에 없습니다."
       }
+    },
+    "trash": {
+      "title": "휴지통",
+      "tip": "휴지통에 있는 항목은 목록, 개수, 점수, 내보내기, API, MCP, 채팅 등 다른 어디에도 표시되지 않습니다. 추적되지 않으며 요금제에도 포함되지 않습니다.",
+      "description": "삭제한 프롬프트, 주제, 콘텐츠는 {days}일 동안 여기에 보관된 후 영구 삭제됩니다.",
+      "managersOnly": "삭제된 항목은 관리자와 매니저만 보고 복원할 수 있습니다.",
+      "loading": "휴지통을 불러오는 중",
+      "loadFailed": "휴지통을 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "empty": "휴지통이 비어 있습니다",
+      "emptyHint": "프롬프트, 주제 또는 콘텐츠를 삭제하면 여기에서 {days}일 동안 보관됩니다.",
+      "allBrands": "모든 브랜드",
+      "brand": "브랜드",
+      "kinds": "표시",
+      "tabs": {
+        "all": "전체",
+        "prompt": "프롬프트",
+        "topic": "주제",
+        "content": "콘텐츠"
+      },
+      "search": "휴지통 검색",
+      "closeSearch": "검색 닫기",
+      "noMatch": "휴지통에 일치하는 항목이 없습니다.",
+      "columns": {
+        "item": "삭제된 항목",
+        "deleted": "삭제한 사람",
+        "left": "남은 기간",
+        "actions": "작업"
+      },
+      "pickAll": "모두 선택",
+      "pick": "{title} 선택",
+      "picked": "{count, plural, other {#개 선택됨}}",
+      "clearPicked": "선택 해제",
+      "restore": "복원",
+      "deleteNow": "영구 삭제",
+      "deleteNowItem": "{title} 영구 삭제",
+      "kind": {
+        "prompt": "프롬프트",
+        "topic": "주제",
+        "content": "콘텐츠"
+      },
+      "topicPrompts": "{count, plural, =0 {프롬프트 없었음} other {프롬프트 #개 있었음}}",
+      "untitled": "제목 없음",
+      "formerMember": "이전 구성원",
+      "daysLeft": "{count, plural, other {#일}}",
+      "capped": "{count, plural, other {최근 삭제된 #개 항목을 표시합니다.}}",
+      "restored": "{count, plural, other {#개 항목을 복원했습니다}}",
+      "restoredWaiting": "{count, plural, other {프롬프트 #개가 자리를 기다리고 있습니다. 요금제에 추적할 자리가 없습니다.}}",
+      "restoredNoTopic": "{count, plural, other {주제가 삭제되어 프롬프트 #개에 이제 주제가 없습니다.}}",
+      "restoreFailed": "{count, plural, other {#개 항목을 복원하지 못했습니다.}}",
+      "restoreRole": "현재 역할로는 삭제할 수 있지만 복원할 수는 없습니다. 관리자에게 복원을 요청하세요.",
+      "restoreTooLong": "기록이 매우 길어 복원하는 데 시간이 너무 오래 걸렸습니다. 아직 휴지통에 있으니 나중에 다시 시도하세요.",
+      "deletedNow": "{count, plural, other {#개 항목을 영구 삭제했습니다}}",
+      "deleteFailed": "{count, plural, other {#개 항목을 삭제하지 못했습니다.}}",
+      "confirmTitle": "{count, plural, other {#개 항목을 영구 삭제할까요?}}",
+      "confirmOne": "“{title}” 및 함께 보관된 모든 내용이 지금 삭제됩니다. 되돌릴 수 없습니다.",
+      "confirmMany": "선택한 항목 및 함께 보관된 모든 내용이 지금 삭제됩니다. 되돌릴 수 없습니다.",
+      "keep": "유지",
+      "undo": "실행 취소"
     }
   },
   "brands": {
@@ -29847,6 +30084,47 @@
         "hint": "선택 사항: Google 제품 피드(XML) 또는 스토어의 CSV 내보내기로, 매일 읽습니다. 나중에 설정 › 연동 › 제품 카탈로그에서 추가할 수도 있습니다.",
         "add": "피드 추가하고 추적 시작하기",
         "skip": "건너뛰고 추적 시작하기"
+      },
+      "copy": {
+        "label": "설정을 복사할 브랜드 <optional>(선택 사항)</optional>",
+        "about": "다른 브랜드의 설정 복사",
+        "tip": "열 수 있는 브랜드만 표시되며, 원본 브랜드는 바뀌지 않습니다. 연결, 키, 브랜드 정보, 결과, 콘텐츠, 구성원은 복사되지 않습니다. 복사된 내용은 저장 전에 다음 단계에서 모두 볼 수 있습니다.",
+        "none": "처음부터 시작",
+        "search": "브랜드 검색",
+        "noBrand": "브랜드를 찾을 수 없습니다",
+        "loading": "설정을 불러오는 중…",
+        "failed": "지금은 이 브랜드의 설정을 불러올 수 없습니다. 다시 선택하거나 처음부터 시작하세요.",
+        "what": "복사할 항목",
+        "part": {
+          "topics": "주제",
+          "competitors": "경쟁사",
+          "markets": "플랫폼 및 국가",
+          "rules": "콘텐츠 규칙",
+          "alerts": "알림",
+          "columns": "표 열",
+          "prompts": "프롬프트"
+        },
+        "amount": {
+          "topics": "{count, plural, other {주제 #개}}",
+          "competitors": "{count, plural, other {경쟁사 #개}}",
+          "markets": "{platforms, plural, other {플랫폼 #개}} · {countries, plural, other {국가 #개}}",
+          "rules": "{count, plural, other {규칙 #개}}",
+          "prompts": "{count, plural, other {프롬프트 #개}}",
+          "none": "복사할 항목 없음"
+        },
+        "marketsTip": "기본 국가는 아래에서 선택하는 국가로 바뀝니다. 국가가 하나 늘 때마다 프롬프트당 위치를 하나 더 사용합니다.",
+        "rulesTip": "콘텐츠 규칙, 신뢰하는 출처, 프롬프트 제안 규칙입니다. 브랜드 고유 용어는 복사되지 않습니다.",
+        "promptsTip": "프롬프트 단계에서 모든 프롬프트를 보고 원하지 않는 항목의 선택을 해제할 수 있습니다. 일시중지된 프롬프트는 제외됩니다.",
+        "promptsMaxTip": "프롬프트 단계에서 처음 {count}개의 프롬프트를 보고 원하지 않는 항목의 선택을 해제할 수 있습니다. 일시중지된 프롬프트는 제외됩니다.",
+        "was": "이전: {text}",
+        "topicsNote": "{brand}에서 복사했으며 이전 이름 대신 이 브랜드의 이름을 넣었습니다. 원하지 않는 항목은 선택을 해제하세요.",
+        "promptsFit": "요금제에는 이 {count, plural, other {프롬프트 #개}} 중 {fit}개가 들어갈 자리가 있어 {fit}개를 선택했습니다. 더 선택한 항목은 대기 상태로 저장됩니다.",
+        "promptsAll": "{brand}에서 복사했으며 모두 요금제에 들어갑니다. 원하지 않는 항목은 선택을 해제하세요.",
+        "noTopic": "주제 없음",
+        "selfLeftOut": "{name}은(는) 이 브랜드 자체이므로 제외했습니다.",
+        "alsoTitle": "{brand}에서 함께 복사하는 항목",
+        "alsoMarkets": "프롬프트는 {platforms, plural, other {플랫폼 #개}}에서 추적됩니다. 국가: {countries}.",
+        "applyFailed": "일부를 복사하지 못했습니다. 설정에서 지정할 수 있습니다: {what}."
       }
     },
     "description": "AI 플랫폼 전반에서 추적하는 모든 브랜드를 관리하세요.",
@@ -36195,7 +36473,7 @@
     "nextStop": "다음",
     "gotIt": "확인",
     "nameDone": "{name}, 완료",
-    "noKeywordList": "키워드 목록이 없어요. 준비된 추천에서 고를게요",
+    "noKeywordList": "목록이 없어요. 다음 단계로 이동",
     "names": {
       "keywords": "키워드",
       "suggestions": "추천",
@@ -36207,27 +36485,6 @@
       "connect": "연결",
       "plan": "요금제",
       "team": "팀"
-    },
-    "welcome": {
-      "title": "첫 주가 준비되었습니다",
-      "body": "작은 단계 {count}개, 대부분 10분이 걸리지 않습니다. 다음 단계는 항상 상단 바에 있습니다.",
-      "pick": {
-        "when": "1일차",
-        "title": "고르고 추적하기",
-        "body": "키워드를 추가하고 맞는 질문을 고르세요. AI 답변은 저희가 매일 모읍니다."
-      },
-      "read": {
-        "when": "2~3일차",
-        "title": "읽고 넓히기",
-        "body": "어디에서 추천되나요? ChatGPT는 또 무엇을 묻나요?"
-      },
-      "act": {
-        "when": "4~7일차",
-        "title": "실행하기",
-        "body": "콘텐츠를 쓰고, 사이트를 감사하고, 결과를 측정할 데이터를 연결하세요."
-      },
-      "after": "2주차부터는 내 데이터가 할 일을 정합니다.",
-      "start": "1일차 시작"
     },
     "stops": {
       "keywords": {
@@ -36250,8 +36507,8 @@
           "body": "+를 누른 질문은 바로 추적됩니다."
         },
         "count": {
-          "title": "고른 개수는 여기에 표시됩니다",
-          "body": "추가한 질문은 바로 AI에 물어봅니다. 25개면 좋은 시작입니다. 계속 고르세요."
+          "title": "{more, plural, =0 {고른 개수는 여기에 표시됩니다} other {프롬프트를 #개 더 추가할 수 있습니다}}",
+          "body": "+로 직접 추가하거나 나머지는 맡겨 주세요. 추가한 프롬프트는 바로 AI에 물어봅니다."
         },
         "more": {
           "title": "아이디어가 더 필요하세요?",
@@ -36259,6 +36516,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "지금 질문을 AI에 묻고 있습니다",
+          "body": "답변이 도착하는 대로 아래 행이 채워집니다. 첫 답변을 함께 열어 보겠습니다."
+        },
         "filter": {
           "title": "필터로 좁히기",
           "body": "예를 들어 한 번도 나오지 않는 Prompt만 볼 수 있습니다."
@@ -36284,6 +36545,10 @@
         "down": {
           "title": "아래로 스크롤해 자세히 보세요",
           "body": "경쟁사, 플랫폼, 주제가 이 페이지에 있습니다. 언제든 다시 와서 보세요."
+        },
+        "first": {
+          "title": "첫 순위",
+          "body": "첫 답변에서 경쟁사와 나란히 본 순위입니다. 추세선은 3일째부터 표시됩니다."
         }
       },
       "content": {
@@ -36500,5 +36765,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "보기",
+    "hint": "저장한 필터 열기",
+    "opened": "보기: {name}",
+    "more": "{name} 옵션",
+    "loading": "보기를 불러오는 중…",
+    "unavailable": "지금은 보기를 불러올 수 없습니다. 닫고 다시 시도해 주세요.",
+    "empty": "아직 보기가 없습니다",
+    "emptyHint": "필터를 고른 뒤 보기 저장으로 이름을 붙이세요. 다음부터 클릭 한 번으로 열립니다.",
+    "allPrompts": "전체 프롬프트",
+    "mine": "내 보기",
+    "shared": "{brand}의 모든 사용자",
+    "sharedHint": "공유된 보기는 관리자와 매니저만 변경하거나 삭제할 수 있습니다.",
+    "columns": "{count, plural, other {열 #개}}",
+    "rename": "이름 바꾸기",
+    "share": "공유",
+    "unshare": "공유 중지",
+    "delete": "삭제",
+    "cancel": "취소",
+    "save": "저장",
+    "confirm": "“{name}” 보기를 삭제할까요?",
+    "confirmShared": "{brand}의 모든 사용자에게서 “{name}” 보기를 삭제할까요?",
+    "changed": "보기가 변경됨",
+    "update": "업데이트",
+    "saveNew": "새로 저장",
+    "undo": "되돌리기",
+    "gone": "더 이상 없어서 제외됨: {what}.",
+    "removed": "삭제됨",
+    "saveView": "보기 저장",
+    "saveTitle": "보기 저장",
+    "name": "이름",
+    "placeholder": "예: 구매 질문에서 뒤처진 항목",
+    "holds": "보기에 저장되는 내용",
+    "keepColumns": "내 열도 저장",
+    "shareWith": "{brand}의 모든 사용자와 공유",
+    "shareHint": "모두가 열 수 있지만 변경과 삭제는 관리자와 매니저만 할 수 있습니다. 공유하지 않으면 나만 볼 수 있습니다.",
+    "location": "위치",
+    "search": "검색",
+    "sort": "정렬",
+    "forbidden": "공유된 보기는 관리자와 매니저만 변경할 수 있습니다.",
+    "full": "여기에는 보기를 {count}개까지 저장할 수 있습니다. 새로 저장하려면 하나를 삭제하세요.",
+    "failed": "저장하지 못했습니다. 다시 시도해 주세요."
   }
 }

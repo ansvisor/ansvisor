@@ -856,7 +856,9 @@
       "changeTeams": "Voor het wijzigen van teams is een abonnement nodig",
       "changeScim": "Voor het wijzigen van SCIM is een abonnement nodig",
       "editProductFaq": "Product-FAQ's wijzigen vereist een abonnement",
-      "faqs": "FAQ's wijzigen vereist een abonnement"
+      "faqs": "FAQ's wijzigen vereist een abonnement",
+      "writeNotes": "Notities schrijven vereist een abonnement",
+      "setGoal": "Een doel instellen vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
-      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}",
-      "seeIdeas": "Bekijk uw promptideeën"
+      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}"
     },
     "trackingStarts": "Kies vervolgens hoe u wilt starten. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
     "saved": "Instellingen opgeslagen. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "Voeg uw eigen toe",
       "add": "Toevoegen",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag.",
-      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden.",
-      "brandReadyCompetitors": "Klaar: nu uw concurrenten"
+      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden."
     },
     "badge": {
       "trial": "Gratis proefperiode van {days} dagen",
@@ -1049,8 +1049,7 @@
       "body": "De taal van uw schermen en e-mails. U kunt deze altijd wijzigen in het accountmenu. De doeltaal van uw merk wordt hierna apart gevraagd.",
       "continue": "Doorgaan",
       "failed": "Uw taal kon niet worden opgeslagen. Probeer het opnieuw."
-    },
-    "trackingStartsWithPick": "Het volgen begint met de eerste prompt die u op het volgende scherm kiest. De eerste antwoorden komen binnen enkele minuten."
+    }
   },
   "planOffer": {
     "why": {
@@ -2822,9 +2821,17 @@
         "title": "Sterke AI-conversies op {targets}",
         "description": "Deze pagina's zetten AI-verkeer om in belangrijke gebeurtenissen, ruim boven het gemiddelde van uw site."
       },
+      "answer_price_mismatch": {
+        "title": "AI toont een andere prijs dan je catalogus op {targets}",
+        "description": "AI-antwoorden stuurden kopers op meerdere dagen van de afgelopen week naar deze pagina's met een prijs die niet die in je catalogus is."
+      },
       "paid_overlap": {
         "title": "Google-advertentie-uitgaven stijgen voor {targets} waar AI u al voor kiest",
         "description": "AI kiest u al in de antwoorden op deze koopprompts, en wat u aan Google betaalt voor de bijbehorende zoektermen is gestegen ten opzichte van de voorgaande 30 dagen."
+      },
+      "sold_out_recommended": {
+        "title": "AI beveelt uitverkochte producten aan op {targets}",
+        "description": "AI-antwoorden toonden deze producten op meerdere dagen van de afgelopen week, maar je catalogus heeft geen maat of kleur ervan op voorraad."
       },
       "bridge_link_gap": {
         "title": "Link {targets} naar pagina's die converteren",
@@ -4632,11 +4639,23 @@
         "description": "Deze bronnen worden geciteerd wanneer antwoorden uw merk bespreken, en kunnen naar uw eigen pagina's verwijzen.",
         "goal": "Zet vermeldingen van derden om in referenties naar uw assets."
       },
+      "fix_answer_prices": {
+        "title": "Corrigeer de prijs die AI toont voor {targets}",
+        "titleGeneric": "Corrigeer de prijzen die AI verkeerd toont",
+        "description": "AI-antwoorden stuurden kopers op meerdere dagen van de afgelopen week naar deze pagina's met een prijs die niet die in je catalogus is.",
+        "goal": "Kopers vinden de prijs die ze te zien kregen."
+      },
       "review_paid_overlap": {
         "title": "Beoordeel de Google-advertenties voor {targets} waar AI u al voor kiest",
         "titleGeneric": "Beoordeel Google-advertenties waar AI u al kiest",
         "description": "AI kiest u al in de antwoorden op deze koopprompts, en uw Google-uitgaven voor de bijbehorende zoektermen stijgen. Mogelijk betaalt u voor klikken die u anders ook zou krijgen.",
         "goal": "Besteed aan advertenties waar ze extra klikken opleveren, en behoud het AI-antwoord."
+      },
+      "link_sold_out_products": {
+        "title": "Link {targets} van uitverkochte producten naar producten op voorraad",
+        "titleGeneric": "Link uitverkochte producten die AI aanbeveelt naar producten op voorraad",
+        "description": "AI-antwoorden toonden deze producten op meerdere dagen van de afgelopen week, maar je catalogus heeft geen maat of kleur ervan op voorraad.",
+        "goal": "Kopers die AI naar een uitverkocht product stuurt, vinden er een die ze kunnen kopen."
       },
       "bridge_links": {
         "title": "Link {targets} naar pagina's die converteren",
@@ -5108,8 +5127,12 @@
       "prioritize_targets_target": "Prioriteer {targets} op basis van impact",
       "review_link_plan": "Beoordeel de toe te voegen links",
       "review_link_plan_target": "Beoordeel de links die moeten worden toegevoegd aan {targets}",
+      "check_product_prices": "Controleer de prijzen van de producten op de pagina en in je feed",
+      "check_product_prices_target": "Controleer de prijzen op {targets} en in je feed",
       "review_paid_overlap": "Beoordeel de Google-advertenties voor deze zoektermen",
       "review_paid_overlap_target": "Beoordeel de Google-advertenties voor {targets}",
+      "link_in_stock_products": "Link de pagina's van uitverkochte producten naar vergelijkbare op voorraad",
+      "link_in_stock_products_target": "Link op {targets} naar vergelijkbare producten op voorraad",
       "define_validation_baseline": "Leg de nulmeting vast om tegen af te zetten",
       "define_validation_baseline_target": "Leg de nulmeting vast voor {targets}",
       "create_content_brief": "Maak een contentbriefing",
@@ -5222,7 +5245,9 @@
       "strengthen_entity_content": "De pagina beschrijft het merk zoals het profiel dat doet, na opnieuw ophalen",
       "add_internal_links": "De pagina's die ernaar moeten linken doen dat, opnieuw opgehaald",
       "review_link_plan": "Elke link en de bijbehorende ankertekst is goedgekeurd of gewijzigd: u bevestigt dit",
+      "check_product_prices": "De pagina, de gestructureerde data en je feed tonen dezelfde prijs: jij bevestigt het",
       "review_paid_overlap": "De advertentie voor elke zoekterm is behouden, verlaagd of onderbroken in Google Ads: u bevestigt dit",
+      "link_in_stock_products": "De pagina van elk uitverkocht product linkt naar een product op voorraad, of het product is terug: jij bevestigt het",
       "improve_cta_path": "De call-to-action staat live op de pagina: u bevestigt dit",
       "publish_content": "De pagina is gepubliceerd op het adres en reageert wanneer deze wordt opgehaald",
       "fix_crawler_access": "robots.txt en de pagina laten de AI-crawlers toe, opnieuw opgehaald",
@@ -14178,6 +14203,115 @@
       "overallShareOfVoice": "Totale share of voice",
       "sovTooltip": "Uw share of voice: <strong>{sov}%</strong> — uw merk heeft {brand} van de {total} vermeldingen van merk + concurrenten hier",
       "sovSlice": "{share}% van alle gevolgde vermeldingen vond plaats op {provider} (deelgrootte)"
+    },
+    "notes": {
+      "title": "Notities",
+      "titleDay": "Notities · {date}",
+      "whoReads": "Iedereen die dit merk kan zien, kan ze lezen.",
+      "hint": "Schrijf op wat er buiten Ansvisor gebeurde, zoals een nieuwe site, een campagne, een prijswijziging of aandacht in de pers.",
+      "add": "Notitie toevoegen",
+      "addTitle": "Notitie toevoegen",
+      "editTitle": "Notitie bewerken",
+      "day": "Dag",
+      "noteTitle": "Titel",
+      "titlePlaceholder": "Nieuwe site staat live",
+      "body": "Details (optioneel)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# notitie} other {# notities}} · {date}",
+      "more": "{count, plural, one {+# notitie} other {+# notities}}",
+      "saved": "Notitie opgeslagen.",
+      "savedOutside": "Notitie opgeslagen. De dag valt buiten de periode, dus de grafiek toont hem niet.",
+      "saveFailed": "De notitie kon niet worden opgeslagen. Probeer het opnieuw.",
+      "deleteFailed": "De notitie kon niet worden verwijderd. Probeer het opnieuw.",
+      "editLabel": "{title} bewerken",
+      "deleteLabel": "{title} verwijderen"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Doel: zichtbaarheidsscore {target}",
+        "leaderboard_rank": "Doel: {target} op de ranglijst",
+        "share_of_voice": "Doel: {target} share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Zichtbaarheidsscore",
+        "leaderboard_rank": "Plaats op de ranglijst",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {laatste dag} one {nog # dag} other {nog # dagen}}",
+      "ended": "· afgelopen op {date}",
+      "start": "Start",
+      "now": "nu <b>{value}</b>",
+      "result": "resultaat <b>{value}</b>",
+      "status": {
+        "on_track": "Op schema",
+        "behind": "Achter",
+        "reached": "Bereikt",
+        "ended": "Tijd om",
+        "early": "Te vroeg",
+        "few": "Te weinig antwoorden",
+        "hold": "In de wacht"
+      },
+      "tip": {
+        "on_track": "De verandering tot nu toe houdt een gelijkmatig tempo naar het doel bij. Dit is geen voorspelling.",
+        "behind": "De verandering tot nu toe blijft achter bij een gelijkmatig tempo naar het doel. Dit is geen voorspelling.",
+        "reached": "Het laatste gemiddelde over 7 dagen haalt het doel.",
+        "ended": "De dag van het doel is voorbij. Dit is het gemiddelde van de laatste 7 dagen.",
+        "early": "De eerste twee weken geven de twee gemiddelden over 7 dagen om te vergelijken. Tot dan valt er niets te beoordelen.",
+        "few": "Te weinig dezelfde Prompts kregen zowel aan het begin als in de laatste 7 dagen een antwoord om te vergelijken.",
+        "hold": "Het merk staat op pauze, dus er wordt niets nieuws gemeten. Het doel gaat verder zodra het volgen verdergaat."
+      },
+      "basis": "{count, plural, one {Beide zijn gemiddelden over 7 dagen over dezelfde # Prompt, los van de filters.} other {Beide zijn gemiddelden over 7 dagen over dezelfde # Prompts, los van de filters.}}",
+      "set": "Doel instellen",
+      "setDate": "Datum bij doel zetten",
+      "again": "Nieuw doel",
+      "edit": "Doel bewerken",
+      "title": "Doel instellen",
+      "editTitle": "Doel bewerken",
+      "hint": "Eén doel per merk. Het streefcijfer van dezelfde KPI in het actiecentrum verandert mee.",
+      "measure": "Maatstaf",
+      "target": "Streefcijfer",
+      "endsOn": "Bereiken vóór",
+      "badTarget": "Gebruik een getal boven 0, tot en met 100.",
+      "badRank": "Gebruik een heel getal, zoals 3.",
+      "twoWeeks": "Een doel loopt minstens twee weken.",
+      "remove": "Verwijderen",
+      "saved": "Doel opgeslagen.",
+      "removed": "Doel verwijderd.",
+      "saveFailed": "Het doel kon niet worden opgeslagen. Probeer het opnieuw.",
+      "removeFailed": "Het doel kon niet worden verwijderd. Probeer het opnieuw."
+    },
+    "compareWith": {
+      "label": "Vergelijk met",
+      "kind": {
+        "previous": "Vorige periode",
+        "year": "Zelfde periode vorig jaar",
+        "custom": "Eigen datums"
+      },
+      "from": "Vergelijk vanaf",
+      "to": "Vergelijk tot",
+      "name": {
+        "year": "Vorig jaar",
+        "custom": "Andere periode"
+      },
+      "line": "{cur} vergeleken met {prev}, op de {count, plural, one {# prompt} other {# prompts}} met antwoorden in beide.",
+      "perDay": "De periodes zijn niet even lang, dus aantallen zijn daggemiddelden.",
+      "tip": "Elke verandering op deze pagina vergelijkt deze twee periodes. De grote cijfers omvatten nog steeds elke prompt in het bereik.",
+      "noData": "Geen gegevens voor {prev}, dus er is niets te vergelijken.",
+      "noShared": "Geen enkele prompt heeft antwoorden in zowel dit bereik als {prev}, dus er is niets te vergelijken.",
+      "unready": "De vergelijking met {prev} kon niet worden gelezen. Probeer het zo opnieuw.",
+      "allTime": "Voor alle tijd is er geen andere periode om mee te vergelijken. Kies een korter bereik.",
+      "pickDates": "Kies beide dagen van een periode die eindigt voordat dit bereik begint. Tot dan zijn veranderingen ten opzichte van de vorige periode.",
+      "card": "{period}: {prev} · nu {cur}, zelfde prompts",
+      "cardPerDay": "{period}: {prev} per dag · nu {cur} per dag, zelfde prompts",
+      "cardNoData": "{period}: geen gegevens om te vergelijken",
+      "mentionsTip": "Hoe vaak antwoorden je merk noemden. De verandering is ten opzichte van de vergeleken periode.",
+      "citationsTip": "Hoe vaak antwoorden je pagina’s citeerden. De verandering is ten opzichte van de vergeleken periode.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Je score in de andere periode, zo getekend dat beide op dezelfde dag eindigen. Net als de doorgetrokken lijn omvat die elke toen beantwoorde prompt, niet alleen de gedeelde.",
+      "funnelNote": "Naast je aandeel: wat het was in de vergeleken periode.",
+      "sheet": "Het getoonde bereik ten opzichte van de vergeleken periode."
     }
   },
   "topics": {
@@ -14240,7 +14374,7 @@
       "counting": "Prompts in dit onderwerp tellen…",
       "prompts": "{count, plural, =0 {Er zijn geen prompts in dit onderwerp.} one {# prompt bevindt zich in dit onderwerp. Deze wordt niet verwijderd: de tracking en resultaten blijven behouden en de prompt wordt verplaatst naar prompts zonder onderwerp.} other {# prompts bevinden zich in dit onderwerp. Ze worden niet verwijderd: de tracking en resultaten blijven behouden en ze worden verplaatst naar prompts zonder onderwerp.}}",
       "promptsKept": "De prompts worden niet verwijderd: ze behouden hun tracking en resultaten en worden verplaatst naar prompts zonder onderwerp.",
-      "undoHint": "U kunt dit 10 seconden lang ongedaan maken.",
+      "undoHint": "U kunt het 30 dagen lang herstellen via Instellingen › Prullenbak.",
       "keep": "Behouden",
       "confirm": "Onderwerp verwijderen",
       "deleted": "Onderwerp verwijderd",
@@ -14812,7 +14946,7 @@
         "delete": "Verwijderen",
         "archived": "Gearchiveerd: {title}",
         "restored": "Hersteld: {title}",
-        "deleted": "Verwijderd: {title}",
+        "deleted": "Verplaatst naar prullenbak: {title}",
         "undo": "Ongedaan maken",
         "failed": "Opslaan is mislukt. Probeer het opnieuw.",
         "forbidden": "Alleen beheerders en managers kunnen inhoud archiveren of verwijderen.",
@@ -15000,7 +15134,7 @@
       },
       "deleteDialog": {
         "title": "“{title}” verwijderen?",
-        "description": "Het wordt definitief verwijderd uit de bibliotheek, inclusief versies en suggesties. Een Action Center-taak waar het als concept naartoe is gestuurd, blijft behouden. Dit kan niet ongedaan worden gemaakt.",
+        "description": "Het gaat met de versies en suggesties naar de prullenbak en wordt na 30 dagen definitief verwijderd. Een taak in het Action Center waarvoor het is verstuurd, blijft.",
         "cancel": "Annuleren",
         "confirm": "Verwijderen"
       },
@@ -21891,7 +22025,8 @@
       "failed": "{count, plural, one {Kan de prompt niet verwijderen.} other {Kan de prompts niet verwijderen.}}",
       "stopped": "{deleted} van {total} prompts verwijderd",
       "stoppedDescription": "Het verwijderen is gestopt vanwege een fout. {kept, plural, one {De andere prompt staat} other {De andere # prompts staan}} weer in de lijst, zodat u het opnieuw kunt proberen.",
-      "notDeleted": "{kept} van {total} {total, plural, one {prompt} other {prompts}} kon niet worden verwijderd."
+      "notDeleted": "{kept} van {total} {total, plural, one {prompt} other {prompts}} kon niet worden verwijderd.",
+      "tooLong": "Een prompt met een heel lange geschiedenis kon niet op tijd naar de prullenbak worden verplaatst en is dus niet verwijderd. Pauzeer de prompt om het volgen nu te stoppen, of probeer het later opnieuw."
     },
     "columns": {
       "added": "Toegevoegd",
@@ -21937,7 +22072,8 @@
         "metric": "Statistiek",
         "location": "Locatie",
         "add": "Toevoegen",
-        "locationLimit": "Maximaal {count} locatiekolommen."
+        "locationLimit": "Maximaal {count} locatiekolommen.",
+        "ofView": "Sleep of gebruik de pijlen om te ordenen. Dit zijn de kolommen van de weergave “{name}”: uw wijzigingen blijven bewaard als u hem bijwerkt."
       },
       "tips": {
         "stage": "De funnelfase van de prompt, op basis van de intentie: TOFU (Leren), MOFU (Vergelijken) of BOFU (Kiezen). Beweeg over een code om de vragen te zien. Tot het volume is geanalyseerd, toont een prompt die uit een suggestie is toegevoegd de fase waarvoor hij is geschreven; andere een streepje.",
@@ -22688,7 +22824,7 @@
       "title": "Prompt bewerken",
       "description": "Wijzigingen gelden vanaf de volgende trackingrun; eerdere resultaten blijven aan deze Prompt gekoppeld.",
       "active": "Actief — opgenomen in trackingruns",
-      "confirmDelete": "Deze Prompt en zijn trackinggeschiedenis verwijderen?",
+      "confirmDelete": "Deze prompt verwijderen? Hij blijft met zijn geschiedenis 30 dagen in de prullenbak.",
       "keep": "Behouden",
       "save": "Wijzigingen opslaan",
       "updated": "Prompt bijgewerkt.",
@@ -22787,11 +22923,11 @@
       "competitionBars": "Concurrentie {index} van 100"
     },
     "deleteDialog": {
-      "titleOne": "Prompt en geschiedenis verwijderen?",
-      "titleMany": "{count} Prompts en hun geschiedenis verwijderen?",
-      "bodyOne": "“{text}” en de trackingresultaten ervan worden verwijderd.",
-      "bodyMany": "Deze Prompts en hun trackingresultaten worden verwijderd.",
-      "undoHint": "U kunt 10 seconden ongedaan maken.",
+      "titleOne": "Deze prompt verwijderen?",
+      "titleMany": "{count} prompts verwijderen?",
+      "bodyOne": "“{text}” wordt meteen niet meer gevolgd en gaat met de geschiedenis naar de prullenbak.",
+      "bodyMany": "Ze worden meteen niet meer gevolgd en gaan met hun geschiedenis naar de prullenbak.",
+      "undoHint": "U kunt dit 30 dagen lang herstellen via Instellingen › Prullenbak.",
       "keepThem": "Behouden"
     },
     "bulkBar": {
@@ -24740,6 +24876,26 @@
       "unclassified": "{count, plural, one {# kaart heeft geen verkoperslink en is} other {# kaarten hebben geen verkoperslink en zijn}} niet opgenomen in de verdeling.",
       "empty": "Geen kaarten voor uw producten linken naar een verkoper in deze periode."
     },
+    "priceDifferences": {
+      "title": "Prijzen die afwijken van je catalogus",
+      "description": "Je producten waarvan de prijs in een AI-antwoord niet die in je catalogus is, in de laatste {days} dagen.",
+      "infoLabel": "Hoe prijzen worden vergeleken",
+      "info": "Alleen kaarten die naar je eigen site leiden tellen mee, niet die van wederverkopers of marktplaatsen. Prijzen worden vergeleken in de eigen valuta van elk land; zowel je prijs als je actieprijs geldt als juist. Verschillen van 1% of minder tellen niet. Antwoorden van vóór je laatste prijswijziging worden overgeslagen. Producten die alleen op een vergelijkbare naam met je catalogus overeenkomen, tellen niet mee.",
+      "higher": "{amount} hoger · {percent}",
+      "lower": "{amount} lager · {percent}",
+      "inAnswer": "In het AI-antwoord",
+      "inCatalog": "In je catalogus",
+      "sale": "actieprijs",
+      "openAnswer": "Antwoord openen",
+      "openAnswerLabel": "Open het antwoord dat {product} toont",
+      "openPage": "Productpagina",
+      "openPageLabel": "Open {product} op je site in een nieuw tabblad",
+      "days": "op {count, plural, one {# dag} other {# dagen}} van de laatste {days}",
+      "empty": "Prijzen in AI-antwoorden komen overeen met je catalogus.",
+      "nothingCompared": "Geen AI-antwoord toonde een vergelijkbare prijs in de laatste {days} dagen.",
+      "failed": "De prijzen konden nu niet worden gelezen.",
+      "more": "{count, plural, one {Nog # product wijkt af.} other {Nog # producten wijken af.}}"
+    },
     "resellerPrices": {
       "title": "Wederverkopers die goedkoper zijn dan u",
       "description": "Uw producten die elders worden verkocht voor ten minste {percent} minder dan de laagste prijs in uw winkel, in dezelfde valuta, in de geselecteerde periode.",
@@ -24750,6 +24906,23 @@
       "untitled": "Naamloos product",
       "unknownMerchant": "Onbekende verkoper",
       "openLink": "Open {merchant} in een nieuw tabblad"
+    },
+    "soldOut": {
+      "title": "Uitverkochte producten die AI aanbeveelt",
+      "description": "In AI-antwoorden van de laatste {days} dagen, maar niet op voorraad. De meeste antwoorden eerst.",
+      "infoLabel": "Hoe uitverkochte producten worden gevonden",
+      "info": "Een product staat hier alleen als alle maten en kleuren in je catalogus uitverkocht zijn. Pre-order en nabestelling tellen als op voorraad. Het verdwijnt zodra je catalogus het weer op voorraad heeft. Alleen antwoorden van nadat het uitverkocht raakte tellen mee. Producten die alleen op een vergelijkbare naam met je catalogus overeenkomen, tellen niet mee.",
+      "answers": "{count, plural, one {# antwoord} other {# antwoorden}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {nog # vraag} other {nog # vragen}}",
+      "alternatives": "Vergelijkbaar, op voorraad:",
+      "noAlternatives": "Geen ander product uit de categorie is op voorraad.",
+      "stockAsOf": "Voorraad van {date}: de bron van dit product is sindsdien niet volledig gelezen.",
+      "openPageLabel": "Open {product} op je site in een nieuw tabblad",
+      "empty": "Geen enkel AI-antwoord toonde een product nadat het uitverkocht was.",
+      "nothingShown": "Geen enkel AI-antwoord toonde de afgelopen {days} dagen een product dat exact met je catalogus overeenkomt.",
+      "failed": "De voorraad kon nu niet worden gelezen.",
+      "more": "{count, plural, one {Nog # product is uitverkocht.} other {Nog # producten zijn uitverkocht.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT in de VS",
@@ -25087,7 +25260,9 @@
     },
     "sections": {
       "kpis": "KPI's",
+      "goal": "Doel",
       "trend": "Trend",
+      "notes": "Notities",
       "shareOfVoice": "Share of Voice",
       "competitors": "Concurrenten",
       "topicPerformance": "Onderwerpen",
@@ -25221,7 +25396,10 @@
     "newestFirst": "Nieuwste eerst.",
     "citationEvidence": "Bewijs van citaten",
     "citationEvidenceDescription": "De URL's die in deze periode het vaakst zijn geciteerd in AI-antwoorden, en via welke gevolgde prompts ze naar voren kwamen.",
-    "newCount": "+{count} nieuw"
+    "newCount": "+{count} nieuw",
+    "notes": "Notities",
+    "notesHint": "Wat er in deze periode buiten de gevolgde antwoorden gebeurde, zoals het team het noteerde. Context, geen gemeten oorzaak.",
+    "goal": "Doel"
   },
   "reportShare": {
     "title": "Dit rapport delen",
@@ -29772,6 +29950,65 @@
         "self": "Die vermelding is degene waarmee u bent verbonden. Als u die verwijdert, sluit u uzelf buiten.",
         "not_found": "Dat adres staat niet meer in de lijst."
       }
+    },
+    "trash": {
+      "title": "Prullenbak",
+      "tip": "Wat in de prullenbak ligt, staat nergens anders: niet in lijsten, aantallen, scores, exports, de API, MCP of Chat. Het wordt niet gevolgd en telt niet mee voor uw abonnement.",
+      "description": "Verwijderde prompts, onderwerpen en content blijven hier {days} dagen en worden dan definitief verwijderd.",
+      "managersOnly": "Alleen beheerders en managers kunnen zien en herstellen wat is verwijderd.",
+      "loading": "Prullenbak wordt geladen",
+      "loadFailed": "De prullenbak kon niet worden geladen.",
+      "retry": "Opnieuw proberen",
+      "empty": "De prullenbak is leeg",
+      "emptyHint": "Als u een prompt, onderwerp of content verwijdert, wacht het hier {days} dagen.",
+      "allBrands": "Alle merken",
+      "brand": "Merk",
+      "kinds": "Tonen",
+      "tabs": {
+        "all": "Alles",
+        "prompt": "Prompts",
+        "topic": "Onderwerpen",
+        "content": "Content"
+      },
+      "search": "Zoeken in prullenbak",
+      "closeSearch": "Zoeken sluiten",
+      "noMatch": "Niets in de prullenbak komt overeen.",
+      "columns": {
+        "item": "Verwijderd",
+        "deleted": "Verwijderd door",
+        "left": "Resterend",
+        "actions": "Acties"
+      },
+      "pickAll": "Alles selecteren",
+      "pick": "{title} selecteren",
+      "picked": "{count, plural, one {# geselecteerd} other {# geselecteerd}}",
+      "clearPicked": "Selectie wissen",
+      "restore": "Herstellen",
+      "deleteNow": "Nu verwijderen",
+      "deleteNowItem": "{title} definitief verwijderen",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Onderwerp",
+        "content": "Content"
+      },
+      "topicPrompts": "{count, plural, =0 {had geen prompts} one {had # prompt} other {had # prompts}}",
+      "untitled": "Zonder titel",
+      "formerMember": "Voormalig lid",
+      "daysLeft": "{count, plural, one {# dag} other {# dagen}}",
+      "capped": "{count, plural, one {Het laatst verwijderde item wordt getoond.} other {De laatste # verwijderde items worden getoond.}}",
+      "restored": "{count, plural, one {# item hersteld} other {# items hersteld}}",
+      "restoredWaiting": "{count, plural, one {Een prompt wacht op een plek: uw abonnement heeft geen ruimte om die te volgen.} other {# prompts wachten op een plek: uw abonnement heeft geen ruimte om ze te volgen.}}",
+      "restoredNoTopic": "{count, plural, one {Een prompt heeft nu geen onderwerp, want dat is verwijderd.} other {# prompts hebben nu geen onderwerp, want die zijn verwijderd.}}",
+      "restoreFailed": "{count, plural, one {# item kon niet worden hersteld.} other {# items konden niet worden hersteld.}}",
+      "restoreRole": "Met je rol kun je dit verwijderen, maar niet herstellen. Vraag een beheerder om het te herstellen.",
+      "restoreTooLong": "De geschiedenis is heel lang en het herstellen duurde te lang. Het staat nog in de prullenbak; probeer het later opnieuw.",
+      "deletedNow": "{count, plural, one {# item definitief verwijderd} other {# items definitief verwijderd}}",
+      "deleteFailed": "{count, plural, one {# item kon niet worden verwijderd.} other {# items konden niet worden verwijderd.}}",
+      "confirmTitle": "{count, plural, one {Definitief verwijderen?} other {# items definitief verwijderen?}}",
+      "confirmOne": "“{title}” en alles wat erbij hoort wordt nu verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "confirmMany": "De items en alles wat erbij hoort worden nu verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "keep": "Behouden",
+      "undo": "Ongedaan maken"
     }
   },
   "brands": {
@@ -29872,6 +30109,47 @@
         "hint": "Optioneel: een Google-productfeed (XML) of een CSV-export van uw winkel, elke dag gelezen. U kunt hem ook later toevoegen via Instellingen › Integraties › Productcatalogus.",
         "add": "Feed toevoegen en starten met volgen",
         "skip": "Overslaan en starten met volgen"
+      },
+      "copy": {
+        "label": "Instellingen kopiëren van <optional>(optioneel)</optional>",
+        "about": "De instellingen van een ander merk kopiëren",
+        "tip": "Alleen merken die u kunt openen staan in de lijst, en het merk waarvan u kopieert verandert nooit. Verbindingen, sleutels, merkfeiten, resultaten, content en leden worden niet gekopieerd. U ziet alles wat is gekopieerd in de volgende stappen, voordat het wordt opgeslagen.",
+        "none": "Helemaal opnieuw beginnen",
+        "search": "Merken zoeken",
+        "noBrand": "Geen merk gevonden",
+        "loading": "De instellingen worden gelezen…",
+        "failed": "De instellingen van dat merk kunnen nu niet worden gelezen. Kies het opnieuw of begin helemaal opnieuw.",
+        "what": "Wat kopiëren",
+        "part": {
+          "topics": "Onderwerpen",
+          "competitors": "Concurrenten",
+          "markets": "Platformen en landen",
+          "rules": "Contentregels",
+          "alerts": "Meldingen",
+          "columns": "Tabelkolommen",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# onderwerp} other {# onderwerpen}}",
+          "competitors": "{count, plural, one {# concurrent} other {# concurrenten}}",
+          "markets": "{platforms, plural, one {# platform} other {# platformen}} · {countries, plural, one {# land} other {# landen}}",
+          "rules": "{count, plural, one {# regel} other {# regels}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Niets te kopiëren"
+        },
+        "marketsTip": "Het hoofdland wordt het land dat u hieronder kiest. Elk extra land gebruikt per prompt één promptlocatie meer.",
+        "rulesTip": "Contentregels, vertrouwde bronnen en regels voor promptsuggesties. De eigen termen van het merk blijven achter.",
+        "promptsTip": "U ziet elke prompt in de stap Prompts en vinkt uit wat u niet wilt. Gepauzeerde prompts worden overgeslagen.",
+        "promptsMaxTip": "U ziet de eerste {count} prompts in de stap Prompts en vinkt uit wat u niet wilt. Gepauzeerde prompts worden overgeslagen.",
+        "was": "Was: {text}",
+        "topicsNote": "Gekopieerd van {brand}, met de naam van dit merk in plaats van de oude. Vink uit wat u niet wilt.",
+        "promptsFit": "Uw abonnement heeft ruimte voor {fit} van deze {count, plural, one {# prompt} other {# prompts}}, dus zijn er {fit} aangevinkt. Wat u extra aanvinkt, wordt wachtend opgeslagen.",
+        "promptsAll": "Gekopieerd van {brand}, en ze passen allemaal in uw abonnement. Vink uit wat u niet wilt.",
+        "noTopic": "Geen onderwerp",
+        "selfLeftOut": "{name} is weggelaten, want het is dit merk zelf.",
+        "alsoTitle": "Ook gekopieerd van {brand}",
+        "alsoMarkets": "De prompts worden gevolgd op {platforms, plural, one {# platform} other {# platformen}}, in {countries}.",
+        "applyFailed": "Niet alles kon worden gekopieerd. U kunt het instellen bij Instellingen: {what}."
       }
     },
     "description": "Beheer alle merken die u volgt op verschillende AI-platformen.",
@@ -36220,7 +36498,7 @@
     "nextStop": "Volgende",
     "gotIt": "Begrepen",
     "nameDone": "{name}, klaar",
-    "noKeywordList": "Ik heb geen zoekwoordenlijst, ik kies uit kant-en-klare suggesties",
+    "noKeywordList": "Ik heb geen lijst, naar de volgende stap",
     "names": {
       "keywords": "Zoekwoorden",
       "suggestions": "Suggesties",
@@ -36232,27 +36510,6 @@
       "connect": "Koppelen",
       "plan": "Abonnement",
       "team": "Team"
-    },
-    "welcome": {
-      "title": "Uw eerste week staat klaar",
-      "body": "{count} kleine stappen, de meeste korter dan 10 minuten. De volgende staat altijd in de balk bovenaan.",
-      "pick": {
-        "when": "Dag 1",
-        "title": "Kies en volg",
-        "body": "Voeg uw zoekwoorden toe en kies de vragen die bij u passen. Wij verzamelen de AI-antwoorden elke dag."
-      },
-      "read": {
-        "when": "Dag 2 – 3",
-        "title": "Lees en breid uit",
-        "body": "Waar wordt u aanbevolen? Wat vraagt ChatGPT nog meer?"
-      },
-      "act": {
-        "when": "Dag 4 – 7",
-        "title": "Ga aan de slag",
-        "body": "Schrijf content, controleer uw site en koppel uw data om het resultaat te meten."
-      },
-      "after": "Vanaf week 2 bepalen uw eigen gegevens wat u doet.",
-      "start": "Start dag 1"
     },
     "stops": {
       "keywords": {
@@ -36275,8 +36532,8 @@
           "body": "De vraag waarbij u op + klikt, wordt meteen gevolgd."
         },
         "count": {
-          "title": "Hier ziet u hoeveel u er koos",
-          "body": "Elke vraag wordt meteen aan AI gesteld zodra u die toevoegt. 25 is een goed begin; blijf kiezen."
+          "title": "{more, plural, =0 {Hier ziet u hoeveel u er koos} one {U kunt nog # prompt toevoegen} other {U kunt nog # prompts toevoegen}}",
+          "body": "Voeg ze zelf toe met + of laat de rest aan ons over. Een toegevoegde prompt wordt meteen gesteld."
         },
         "more": {
           "title": "Meer ideeën nodig?",
@@ -36284,6 +36541,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Uw vragen worden nu gesteld",
+          "body": "De rijen hieronder vullen zich zodra de antwoorden binnenkomen. De eerste openen we samen."
+        },
         "filter": {
           "title": "Verfijn met filters",
           "body": "Bekijk bijvoorbeeld alleen de Prompts waarin u nooit voorkomt."
@@ -36309,6 +36570,10 @@
         "down": {
           "title": "Scrol omlaag voor de details",
           "body": "Uw concurrenten, de platforms en uw onderwerpen staan op deze pagina. Kom terug wanneer u wilt."
+        },
+        "first": {
+          "title": "Uw eerste ranglijst",
+          "body": "Uw plek naast uw concurrenten in de eerste antwoorden. De trendlijn begint op dag 3."
         }
       },
       "content": {
@@ -36525,5 +36790,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Weergaven",
+    "hint": "Open filters die u hebt opgeslagen",
+    "opened": "Weergave: {name}",
+    "more": "Opties voor {name}",
+    "loading": "Uw weergaven worden gelezen…",
+    "unavailable": "Uw weergaven kunnen nu niet worden gelezen. Sluit dit en probeer het opnieuw.",
+    "empty": "Nog geen weergaven",
+    "emptyHint": "Kies uw filters en geef ze een naam met Weergave opslaan. Daarna openen ze met één klik.",
+    "allPrompts": "Alle prompts",
+    "mine": "Van u",
+    "shared": "Iedereen bij {brand}",
+    "sharedHint": "Alleen admins en managers kunnen een gedeelde weergave wijzigen of verwijderen.",
+    "columns": "{count, plural, one {# kolom} other {# kolommen}}",
+    "rename": "Naam wijzigen",
+    "share": "Delen",
+    "unshare": "Niet meer delen",
+    "delete": "Verwijderen",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "confirm": "“{name}” verwijderen?",
+    "confirmShared": "“{name}” verwijderen voor iedereen bij {brand}?",
+    "changed": "Weergave gewijzigd",
+    "update": "Bijwerken",
+    "saveNew": "Opslaan als nieuw",
+    "undo": "Ongedaan maken",
+    "gone": "Bestaat niet meer, dus weggelaten: {what}.",
+    "removed": "Verwijderd",
+    "saveView": "Weergave opslaan",
+    "saveTitle": "Weergave opslaan",
+    "name": "Naam",
+    "placeholder": "Bijvoorbeeld: Laat bij koopvragen",
+    "holds": "Wat de weergave bewaart",
+    "keepColumns": "Mijn kolommen bewaren",
+    "shareWith": "Delen met iedereen bij {brand}",
+    "shareHint": "Iedereen kan hem openen; alleen admins en managers kunnen hem wijzigen of verwijderen. Niet gedeeld ziet alleen u hem.",
+    "location": "Locatie",
+    "search": "Zoeken",
+    "sort": "Sortering",
+    "forbidden": "Alleen admins en managers kunnen een gedeelde weergave wijzigen.",
+    "full": "U kunt hier {count} weergaven bewaren. Verwijder er een om een andere op te slaan.",
+    "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
   }
 }

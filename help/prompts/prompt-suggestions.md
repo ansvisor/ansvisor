@@ -1,11 +1,11 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [monthly prompt limit, prompts written this month, how many prompts can ai write, writing limit, suggestion rules, my own rules, rules for prompts, only buying questions, 25 prompts, pick the rest for me, first prompts, keyword behind a suggestion, green label, monthly searches on suggestions, locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, start from, pick urls, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, rows per page, more rows, next page, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, high frequency searches, suggestions from search console only, suggestions from analytics only, source counts, visibility gaps, close gaps, rising on google trends, prompts rivals win, your own keywords, use my keywords, prompt data sets, ansvisor prompt data sets, prompts for my industry, google searches a month]
+keywords: [monthly prompt limit, prompts written this month, how many prompts can ai write, writing limit, suggestion rules, my own rules, rules for prompts, only buying questions, 50 prompts, 25 prompts, pick the rest for me, first prompts, keyword behind a suggestion, green label, monthly searches on suggestions, locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, start from, pick urls, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, rows per page, more rows, next page, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, high frequency searches, suggestions from search console only, suggestions from analytics only, source counts, visibility gaps, close gaps, rising on google trends, prompts rivals win, your own keywords, use my keywords, prompt data sets, ansvisor prompt data sets, prompts for my industry, google searches a month]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions, what chatgpt searched, chatgpt web searches as prompts]
 plan: all
-updated: 2026-12-28
-last_checked: 2026-12-27
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -28,11 +28,11 @@ Suggestions come from eight sources. The sources filter (**All sources**) shows 
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data.
 
-## Your first 25 prompts
+## Your first 50 prompts
 
-For a new brand's first two weeks, a bar under the list counts the prompts you've picked, such as **8 of 25 picked**, for admins and managers. On a plan that tracks fewer than 25, it counts up to your plan's number.
+For a new brand's first two weeks, a bar under the list counts the prompts you've picked, those from setup included, such as **25 of 50 picked**, for admins and managers. On a plan that tracks fewer than 50, it counts up to your plan's number.
 
-Press **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. AI is asked each one within a minute, on any day until you reach 25, so you don't wait for the daily run.
+Press **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. AI is asked each one within a minute, on any day until you reach 50, so you don't wait for the daily run.
 
 **Pick the rest for me** adds what's missing in one go: for every five, two near a purchase, two comparing and one learning, spread over your topics. **×** closes the bar for good. Once all are picked, **See answers** opens your tracked prompts.
 
@@ -129,7 +129,7 @@ A suggestion's topic label becomes one of your topics only when you add one of i
 
 The first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others.
 
-A prompt added with **+** gets its first results with the next daily run. A new brand's first 25 are asked within a minute.
+A prompt added with **+** gets its first results with the next daily run. A new brand's first 50 are asked within a minute.
 
 ## Choose where to start
 

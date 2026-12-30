@@ -30,6 +30,7 @@ import {
   Image,
 } from '@react-pdf/renderer';
 import type { Report, ReportPromptPerf } from '@/lib/actions/reports';
+import type { GoalView } from '@/lib/visibility-goal';
 import { formatDate, formatMoney, formatNumber, percentChange } from '@/lib/format';
 import { promptListChanged } from '@/lib/reports/same-prompts';
 import { reportDay } from '@/lib/reports/title-period';
@@ -52,6 +53,40 @@ const MUTED = '#6b7280';
 const BORDER = '#e5e7eb';
 const GREEN = '#059669';
 const RED = '#dc2626';
+
+const GOAL_NAMES = {
+  ai_visibility: 'Visibility score',
+  leaderboard_rank: 'Leaderboard rank',
+  share_of_voice: 'Share of voice',
+} as const;
+const GOAL_WORDS = {
+  on_track: 'On track',
+  behind: 'Behind',
+  reached: 'Reached',
+  ended: 'Time’s up',
+  early: 'Too early',
+  few: 'Too few answers',
+  hold: 'On hold: the brand is paused',
+} as const;
+
+/** "Visibility score 50 by Mar 31, 2027 · start 38, now 43.9 · On track". */
+function goalLine(goal: GoalView): string {
+  const figure = (value: number) =>
+    goal.metric === 'leaderboard_rank'
+      ? `#${value}`
+      : goal.metric === 'share_of_voice'
+        ? `${value}%`
+        : String(value);
+  return [
+    `${GOAL_NAMES[goal.metric]} ${figure(goal.target)} by ${formatDate(`${goal.endsOn}T12:00:00`)}`,
+    goal.start !== null && goal.now !== null
+      ? `start ${figure(goal.start)}, ${goal.over ? 'result' : 'now'} ${figure(goal.now)}`
+      : null,
+    GOAL_WORDS[goal.status],
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
 
 const styles = StyleSheet.create({
   page: {
@@ -434,6 +469,20 @@ export function ReportPdfDocument({
           </Text>
         )}
 
+        {/* The goal with a date */}
+        {payload.goal && (
+          <View style={styles.section} wrap={false}>
+            <Text style={styles.sectionTitle}>Goal</Text>
+            <Text style={styles.cell}>{goalLine(payload.goal)}</Text>
+            {payload.goal.start !== null && (
+              <Text style={{ fontSize: 7, color: MUTED, marginTop: 3 }}>
+                7-day averages over the same {payload.goal.prompts} prompts. On track and Behind
+                compare the pace so far with an even pace; they are not a forecast.
+              </Text>
+            )}
+          </View>
+        )}
+
         {/* Visibility trend */}
         {trend.length > 1 && (
           <View style={styles.section} wrap={false}>
@@ -455,6 +504,28 @@ export function ReportPdfDocument({
                 </View>
               )}
             </View>
+          </View>
+        )}
+
+        {/* The team's own notes */}
+        {payload.notes && payload.notes.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Notes</Text>
+            <Text style={{ fontSize: 7, color: MUTED, marginBottom: 6 }}>
+              What happened outside the tracked answers in this period, as the team noted it.
+              Context, not a measured cause.
+            </Text>
+            {payload.notes.map((note, i) => (
+              <View key={i} style={{ flexDirection: 'row', marginBottom: 5 }} wrap={false}>
+                <Text style={[styles.cell, { width: 70, color: MUTED }]}>
+                  {formatDate(`${note.day}T12:00:00`)}
+                </Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.cell, { fontWeight: 700 }]}>{note.title}</Text>
+                  {note.body ? <Text style={styles.cell}>{note.body}</Text> : null}
+                </View>
+              </View>
+            ))}
           </View>
         )}
 
