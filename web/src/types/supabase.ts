@@ -1347,6 +1347,64 @@ export type Database = {
           },
         ]
       }
+      brand_notes: {
+        Row: {
+          body: string
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          day: string
+          id: string
+          organization_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          day: string
+          id?: string
+          organization_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          day?: string
+          id?: string
+          organization_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_notes_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_notes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_notes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_pitches: {
         Row: {
           brand_id: string | null

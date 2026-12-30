@@ -336,18 +336,22 @@ export function LogoDot(props: {
 
 /**
  * A marker's badge at the foot of its dashed line: "+" prompts added, "✓"
- * actions completed, which opens them. Its name is the badge's tooltip; the
+ * actions completed, a sheet of paper your own notes; the last two open what
+ * they mark. Its name is the badge's tooltip; the
  * list under the chart has the same link for the keyboard.
  */
 function MarkerBadge({
   viewBox,
   glyph,
+  note = false,
   title,
   stack,
   onOpen,
 }: {
   viewBox?: { x?: number; y?: number; height?: number };
   glyph: string;
+  /** Your own notes: drawn as a sheet of paper in place of the glyph. */
+  note?: boolean;
   title: string;
   /** Badges on the same day stack upwards. */
   stack: number;
@@ -364,16 +368,31 @@ function MarkerBadge({
     >
       <title>{title}</title>
       <circle cx={cx} cy={cy} r={8} className="fill-background stroke-muted-foreground/50" />
-      <text
-        x={cx}
-        y={cy + 3.5}
-        textAnchor="middle"
-        fontSize={10}
-        fontWeight={600}
-        className="fill-muted-foreground"
-      >
-        {glyph}
-      </text>
+      {note ? (
+        // lucide's sticky-note, drawn at 9px: an icon component can't be placed in a chart's SVG.
+        <g
+          transform={`translate(${cx - 4.5} ${cy - 4.5}) scale(0.375)`}
+          fill="none"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-foreground"
+        >
+          <path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" />
+          <path d="M15 3v5a1 1 0 0 0 1 1h5" />
+        </g>
+      ) : (
+        <text
+          x={cx}
+          y={cy + 3.5}
+          textAnchor="middle"
+          fontSize={10}
+          fontWeight={600}
+          className="fill-muted-foreground"
+        >
+          {glyph}
+        </text>
+      )}
     </g>
   );
 }
@@ -396,8 +415,8 @@ function GoalLabel({ viewBox, text }: { viewBox?: { x?: number; y?: number }; te
 /**
  * The visibility trend (VIS-007): the given lines (yours and the pinned or
  * strongest competitors, colored by the caller), the Action Center goal as a
- * dashed line, and a dashed marker per day prompts were added or actions
- * completed. Hover state lives with the caller, so its chips highlight lines too.
+ * dashed line, and a dashed marker per day prompts were added, actions
+ * completed or notes written. Hover state lives with the caller, so its chips highlight lines too.
  */
 export function VisibilityRateTrendChart({
   data,
@@ -560,7 +579,13 @@ export function VisibilityRateTrendChart({
               className="stroke-muted-foreground/40"
               strokeDasharray="2 3"
               label={
-                <MarkerBadge glyph={m.glyph} title={m.title} stack={stackOf(i)} onOpen={m.onOpen} />
+                <MarkerBadge
+                  glyph={m.glyph}
+                  note={m.kind === 'notes'}
+                  title={m.title}
+                  stack={stackOf(i)}
+                  onOpen={m.onOpen}
+                />
               }
             />
           ))}

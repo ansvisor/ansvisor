@@ -291,6 +291,32 @@ export function ReportBody({
           </Card>
         )}
 
+        {payload.notes && payload.notes.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t('notes')}</CardTitle>
+              <p className="text-xs text-muted-foreground">{t('notesHint')}</p>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3">
+                {payload.notes.map((note, i) => (
+                  <li key={i} className="flex gap-4 text-sm">
+                    <span className="w-24 shrink-0 text-muted-foreground">
+                      {formatDate(`${note.day}T12:00:00`)}
+                    </span>
+                    <div className="min-w-0 flex-1 break-words">
+                      <p className="font-medium">{note.title}</p>
+                      {note.body && (
+                        <p className="whitespace-pre-line text-muted-foreground">{note.body}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
+
         {payload.shareOfVoice && (
           <Card>
             <CardHeader>

@@ -856,7 +856,8 @@
       "changeTeams": "Changing teams needs a plan",
       "changeScim": "Changing SCIM needs a plan",
       "editProductFaq": "Changing product FAQs needs a plan",
-      "faqs": "Changing FAQs needs a plan"
+      "faqs": "Changing FAQs needs a plan",
+      "writeNotes": "Writing notes needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -14146,6 +14147,28 @@
       "overallShareOfVoice": "Overall Share of Voice",
       "sovTooltip": "Your share of voice: <strong>{sov}%</strong> — your brand accounts for {brand} of the {total} brand + competitor mentions here",
       "sovSlice": "{share}% of all tracked mentions happened on {provider} (slice size)"
+    },
+    "notes": {
+      "title": "Notes",
+      "titleDay": "Notes · {date}",
+      "whoReads": "Everyone who can see this brand can read them.",
+      "hint": "Write what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage.",
+      "add": "Add note",
+      "addTitle": "Add a note",
+      "editTitle": "Edit note",
+      "day": "Day",
+      "noteTitle": "Title",
+      "titlePlaceholder": "New site went live",
+      "body": "Details (optional)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# note} other {# notes}} · {date}",
+      "more": "{count, plural, one {+# note} other {+# notes}}",
+      "saved": "Note saved.",
+      "savedOutside": "Note saved. Its day is outside the date range, so the chart doesn’t show it.",
+      "saveFailed": "The note couldn’t be saved. Try again.",
+      "deleteFailed": "The note couldn’t be deleted. Try again.",
+      "editLabel": "Edit {title}",
+      "deleteLabel": "Delete {title}"
     }
   },
   "topics": {
@@ -25052,6 +25075,7 @@
     "sections": {
       "kpis": "KPIs",
       "trend": "Trend",
+      "notes": "Notes",
       "shareOfVoice": "Share of Voice",
       "competitors": "Competitors",
       "topicPerformance": "Topics",
@@ -25185,7 +25209,9 @@
     "newestFirst": "Newest first.",
     "citationEvidence": "Citation Evidence",
     "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
-    "newCount": "+{count} new"
+    "newCount": "+{count} new",
+    "notes": "Notes",
+    "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause."
   },
   "reportShare": {
     "title": "Share this report",

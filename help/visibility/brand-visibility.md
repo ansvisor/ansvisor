@@ -1,10 +1,10 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, chosen first, who does ai name first, prompts where a rival is first, highlights, hide highlights, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, caught up answers, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, chosen first, who does ai name first, prompts where a rival is first, highlights, hide highlights, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, caught up answers, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, own notes, notes on the trend, add note, campaign note, what happened that day, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-29
+updated: 2026-12-30
 last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
@@ -117,6 +117,12 @@ The trend draws your Visibility over the date range as a bold dark line, its log
 ## Completed actions on the trend
 
 The trend also marks the latest three days on which actions were completed, each with a ✓. The list under the chart names them. Click a day with one action to open that action, or a day with several to see the completed actions. Clicking a ✓ on the chart does the same. Actions belong to the whole brand, so the topic, region and model filters don't change these marks.
+
+## Your own notes on the trend
+
+Write down what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage. Admins and Managers click **Add note** under the trend, pick the **Day** and give it a **Title**; **Details** are optional. The day gets a small paper icon on the chart, one icon even with several notes, and the list under the chart names the latest five days. Click either to read; there you can also edit or delete.
+
+Everyone who can see the brand can read its notes. Only days inside the date range are drawn, and the filters don't change them. When you ask Chat why a number moved, it sees the notes of the compared days as context, never as a proven cause. **Reports** can print the period's notes too: switch the **Notes** section off to leave them out.
 
 ## Rolling and Daily trend
 

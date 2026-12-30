@@ -59,6 +59,7 @@ import {
   parseTrendMarkers,
   type TrendMarkerData,
 } from '@/lib/insights-trend';
+import { NOTE_COLUMNS, NOTES_MAX, parseBrandNotes } from '@/lib/brand-notes';
 import { dailyTrendPoints, type DailyTrendPoint } from '@/lib/insights-trend-daily';
 import { parseTopicCompetitors, type TopicCompetitors } from '@/lib/insights-topics';
 import { parseFunnelShare, type FunnelIntent } from '@/lib/insights-funnel';
@@ -1521,7 +1522,8 @@ async function getTopicCompetitors(
 /**
  * The trend's markers and goal (VIS-007): per UTC day in the charted range,
  * the prompts added and the actions people sent, and the target of the
- * brand's active AI visibility KPI. Null on the 24h view, charted by run
+ * brand's active AI visibility KPI, with the notes its Admins and Managers
+ * wrote on the range's days (#4234). Null on the 24h view, charted by run
  * rather than by day.
  */
 async function getTrendMarkers(
@@ -1543,7 +1545,11 @@ async function getTrendMarkers(
     .not('completed_at', 'is', null);
   if (from) completed = completed.gte('completed_at', from);
   if (to) completed = completed.lte('completed_at', to);
-  const [markers, kpi, actions] = await Promise.all([
+  // Notes are the whole brand's too, whatever the filters.
+  let written = supabase.from('brand_notes').select(NOTE_COLUMNS).eq('brand_id', brandId);
+  if (dayFrom) written = written.gte('day', dayFrom);
+  if (dayTo) written = written.lte('day', dayTo);
+  const [markers, kpi, actions, notes] = await Promise.all([
     supabase.rpc('insights_trend_markers', {
       p_brand_id: brandId,
       p_from: from,
@@ -1559,12 +1565,19 @@ async function getTrendMarkers(
       .eq('is_active', true)
       .maybeSingle(),
     completed.order('completed_at', { ascending: false }).limit(MAX_COMPLETED_ACTIONS),
+    written
+      .order('day', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(NOTES_MAX),
   ]);
   if (markers.error) throw new Error(markers.error.message);
   return {
     ...parseTrendMarkers(markers.data),
     // A failed read of the actions only means no action markers.
     actionsCompleted: actions.error ? [] : parseCompletedActions(actions.data),
+    // A failed read of the notes, or a database without them yet, only means no notes.
+    notes: notes.error ? [] : parseBrandNotes(notes.data),
+    range: { from: dayFrom ?? null, to: dayTo ?? null },
     // A missing or unreadable KPI only means no goal line.
     goal: kpi.data ? Number(kpi.data.target) : null,
   };

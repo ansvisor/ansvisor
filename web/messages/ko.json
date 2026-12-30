@@ -856,7 +856,8 @@
       "changeTeams": "팀을 변경하려면 요금제가 필요합니다",
       "changeScim": "SCIM을 변경하려면 요금제가 필요합니다",
       "editProductFaq": "제품 FAQ를 변경하려면 플랜이 필요합니다",
-      "faqs": "FAQ를 변경하려면 플랜이 필요합니다"
+      "faqs": "FAQ를 변경하려면 플랜이 필요합니다",
+      "writeNotes": "메모를 작성하려면 플랜이 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -14142,6 +14143,28 @@
       "overallShareOfVoice": "전체 Share of Voice",
       "sovTooltip": "내 점유율: <strong>{sov}%</strong> — 이곳의 브랜드 + 경쟁사 언급 {total}건 중 내 브랜드가 {brand}건",
       "sovSlice": "추적된 전체 언급의 {share}%가 {provider}에서 발생(조각 크기)"
+    },
+    "notes": {
+      "title": "메모",
+      "titleDay": "메모 · {date}",
+      "whoReads": "이 브랜드를 볼 수 있는 모든 사람이 읽을 수 있습니다.",
+      "hint": "새 사이트, 캠페인, 가격 변경, 언론 보도처럼 Ansvisor 밖에서 일어난 일을 적으세요.",
+      "add": "메모 추가",
+      "addTitle": "메모 추가",
+      "editTitle": "메모 수정",
+      "day": "날짜",
+      "noteTitle": "제목",
+      "titlePlaceholder": "새 사이트 공개",
+      "body": "세부 내용(선택 사항)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, other {메모 #개}} · {date}",
+      "more": "{count, plural, other {메모 +#개}}",
+      "saved": "메모를 저장했습니다.",
+      "savedOutside": "메모를 저장했습니다. 날짜가 기간 밖이라 차트에는 표시되지 않습니다.",
+      "saveFailed": "메모를 저장하지 못했습니다. 다시 시도하세요.",
+      "deleteFailed": "메모를 삭제하지 못했습니다. 다시 시도하세요.",
+      "editLabel": "{title} 수정",
+      "deleteLabel": "{title} 삭제"
     }
   },
   "topics": {
@@ -25048,6 +25071,7 @@
     "sections": {
       "kpis": "KPI",
       "trend": "트렌드",
+      "notes": "메모",
       "shareOfVoice": "점유율(SOV)",
       "competitors": "경쟁사",
       "topicPerformance": "토픽",
@@ -25181,7 +25205,9 @@
     "newestFirst": "최신순.",
     "citationEvidence": "인용 증거",
     "citationEvidenceDescription": "해당 기간 동안 AI 답변에서 가장 많이 인용한 URL 및 이를 노출한 추적 Prompts입니다.",
-    "newCount": "신규 +{count}"
+    "newCount": "신규 +{count}",
+    "notes": "메모",
+    "notesHint": "이 기간에 추적한 답변 밖에서 일어난 일을 팀이 적은 것입니다. 참고 정보이며 측정된 원인이 아닙니다."
   },
   "reportShare": {
     "title": "이 보고서 공유",

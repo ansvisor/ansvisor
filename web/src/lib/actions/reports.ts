@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { NOTE_COLUMNS, parseBrandNotes } from '@/lib/brand-notes';
 import { readGaCurrency } from '@/lib/ga-currency';
 import { createClient } from '@/lib/supabase/server';
 import { isManager } from '@/lib/session-role';
@@ -292,6 +293,8 @@ export interface ReportPayload {
   visibilityRate?: ReportVisibilityRate;
   /** Daily visibility trend over the report period. */
   visibilityTrend?: VisibilityTrendPoint[];
+  /** The team's own notes on the period's days, oldest first (#4234); never who wrote them. */
+  notes?: ReportNote[];
   /** Best/worst performing prompts in the period. */
   promptPerformance?: {
     best: ReportPromptPerf[];
@@ -340,6 +343,13 @@ export interface ReportPayload {
   };
 }
 
+/** A note of the team's in a report (#4234). */
+export interface ReportNote {
+  day: string;
+  title: string;
+  body: string;
+}
+
 export interface ReportListItem {
   id: string;
   brandId: string;
@@ -356,6 +366,8 @@ export interface Report extends ReportListItem {
 
 /** How many citation domains a report keeps (the table is capped, by design). */
 const REPORT_TOP_DOMAINS = 10;
+/** Notes a report prints, at most. */
+const REPORT_NOTES = 50;
 
 /** How many best/worst prompts a report keeps. */
 const REPORT_PROMPT_COUNT = 5;
@@ -740,6 +752,25 @@ async function getAuditSnapshot(brandId: string, dateTo: string): Promise<Report
   return auditSnapshotFrom([latest, ...earlier]);
 }
 
+/** The team's notes on the report's days, oldest first, without who wrote them. */
+async function getNotesSnapshot(
+  brandId: string,
+  dateFrom: string,
+  dateTo: string,
+): Promise<ReportNote[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('brand_notes')
+    .select(NOTE_COLUMNS)
+    .eq('brand_id', brandId)
+    .gte('day', dateFrom.slice(0, 10))
+    .lte('day', dateTo.slice(0, 10))
+    .order('day', { ascending: true })
+    .limit(REPORT_NOTES);
+  if (error) throw new Error(error.message);
+  return parseBrandNotes(data).map(({ day, title, body }) => ({ day, title, body }));
+}
+
 /**
  * Visibility Rate KPI for the report snapshot (#492) — same shape and
  * denominator as the Insights dashboard's headline metric, so a report's KPI
@@ -1006,6 +1037,7 @@ export async function createReport(
     aiPipeline,
     shoppingVisibility,
     auditScore,
+    notes,
   ] = await Promise.all([
     pick('citations', () =>
       getCitationsOverview(brandId, { datePreset: 'custom', dateFrom, dateTo }),
@@ -1020,6 +1052,7 @@ export async function createReport(
     pick('aiPipeline', () => getPipelineSnapshot(brandId, dateFrom, dateTo)),
     pick('shoppingVisibility', () => getShoppingSnapshot(brandId, dateFrom, dateTo)),
     pick('auditScore', () => getAuditSnapshot(brandId, dateTo)),
+    pick('notes', () => getNotesSnapshot(brandId, dateFrom, dateTo)),
   ]);
 
   // Adapt VisibilityRateTrendData → VisibilityTrendPoint[] so the report
@@ -1051,6 +1084,7 @@ export async function createReport(
     ...(insights ? { insights } : {}),
     ...(visibilityRate ? { visibilityRate } : {}),
     ...(visibilityTrend ? { visibilityTrend } : {}),
+    ...(notes && notes.length > 0 ? { notes } : {}),
     ...(promptPerformance ? { promptPerformance } : {}),
     ...(mentionEvidence && mentionEvidence.length > 0 ? { mentionEvidence } : {}),
     ...(citationEvidence && citationEvidence.length > 0 ? { citationEvidence } : {}),
@@ -1116,6 +1150,8 @@ export async function createReport(
         ...written,
         missingSections: undefined,
         sentimentOff: undefined,
+        // What the team typed isn't measured: the prose never tells it as a reason.
+        notes: undefined,
         insights:
           sentimentOff && written.insights
             ? { ...written.insights, positiveSentimentPct: undefined, sentimentChange: undefined }

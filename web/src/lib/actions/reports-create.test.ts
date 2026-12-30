@@ -5,6 +5,7 @@ const db = vi.hoisted(() => ({
   rpc: [] as [string, Record<string, unknown>][],
   inserted: [] as Record<string, unknown>[],
   topics: [] as Record<string, unknown>[],
+  notes: [] as Record<string, unknown>[],
 }));
 const reads = vi.hoisted(() => ({
   getInsightsSummary: vi.fn(),
@@ -21,10 +22,14 @@ vi.mock('@/lib/supabase/server', () => ({
     auth: {
       getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'u1' } } } }),
     },
-    from: () => {
+    from: (table: string) => {
       const chain = {
         select: () => chain,
         eq: () => chain,
+        gte: () => chain,
+        lte: () => chain,
+        order: () => chain,
+        limit: async () => ({ data: table === 'brand_notes' ? db.notes : [], error: null }),
         insert: (row: Record<string, unknown>) => (db.inserted.push(row), chain),
         single: async () => ({ data: { id: 'r1', name: 'Acme' }, error: null }),
       };
@@ -67,6 +72,7 @@ beforeEach(() => {
   db.rpc = [];
   db.inserted = [];
   db.topics = [];
+  db.notes = [];
   for (const read of Object.values(reads)) read.mockReset().mockResolvedValue(null);
   reads.getVisibilityRateKpi.mockResolvedValue({ visiblePrompts: 3 });
   reads.getTrackedPromptsKpi.mockResolvedValue({ activeInPeriod: 6 });
@@ -134,6 +140,17 @@ describe('createReport', () => {
     const sent = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string).snapshot;
     expect(sent).not.toHaveProperty('visibilityTrend');
     expect(sent.insights).toMatchObject({ prevMentions: null, prevCitations: 0 });
+  });
+
+  it('prints the team’s notes when picked, without telling the summary of them', async () => {
+    db.notes = [{ id: 'n1', day: '2026-12-24', title: 'New site', body: '' }];
+    const input = { dateFrom: '2026-12-22', dateTo: '2026-12-28' };
+    await createReport('b1', { ...input, sections: ['trend', 'notes'] });
+    await createReport('b1', { ...input, sections: ['trend'] });
+    const [withNotes, without] = db.inserted as { payload: Record<string, unknown> }[];
+    expect(withNotes.payload.notes).toEqual([{ day: '2026-12-24', title: 'New site', body: '' }]);
+    expect(without.payload).not.toHaveProperty('notes');
+    expect(vi.mocked(fetch).mock.calls[0][1]!.body).not.toContain('New site');
   });
 
   it('compares every prompt, as before, when the shared ones cannot be read', async () => {

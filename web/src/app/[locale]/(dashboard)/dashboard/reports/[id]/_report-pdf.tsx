@@ -458,6 +458,28 @@ export function ReportPdfDocument({
           </View>
         )}
 
+        {/* The team's own notes */}
+        {payload.notes && payload.notes.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Notes</Text>
+            <Text style={{ fontSize: 7, color: MUTED, marginBottom: 6 }}>
+              What happened outside the tracked answers in this period, as the team noted it.
+              Context, not a measured cause.
+            </Text>
+            {payload.notes.map((note, i) => (
+              <View key={i} style={{ flexDirection: 'row', marginBottom: 5 }} wrap={false}>
+                <Text style={[styles.cell, { width: 70, color: MUTED }]}>
+                  {formatDate(`${note.day}T12:00:00`)}
+                </Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.cell, { fontWeight: 700 }]}>{note.title}</Text>
+                  {note.body ? <Text style={styles.cell}>{note.body}</Text> : null}
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
         {/* Share of Voice */}
         {payload.shareOfVoice && (
           <View style={styles.section} wrap={false}>

@@ -221,3 +221,33 @@ describe('trendAxisTop', () => {
     expect(trendAxisTop([], null)).toBe(5);
   });
 });
+
+describe('trendMarkers with your own notes (#4234)', () => {
+  const points = [point('2026-09-29'), point('2026-10-01'), point('2026-10-04')];
+  const note = (id: string, day: string) => ({ id, day, title: id, body: '' });
+
+  it('marks a day once with all its notes, after its prompts and actions', () => {
+    const markers = trendMarkers(
+      {
+        promptsAdded: [{ day: '2026-10-01', count: 4 }],
+        actionsCompleted: [
+          { id: 'a1', actionNo: 1, kind: 'content_draft', payload: {}, day: '2026-10-01' },
+        ],
+        notes: [note('n1', '2026-10-01'), note('n2', '2026-10-01')],
+        goal: null,
+      },
+      points,
+    );
+    expect(markers.map((m) => m.kind)).toEqual(['prompts', 'actions', 'notes']);
+    expect(markers[2]).toMatchObject({ date: '10-01', notes: [{ id: 'n1' }, { id: 'n2' }] });
+  });
+
+  it('marks the latest five days with notes', () => {
+    const days = ['09-20', '09-21', '09-22', '09-23', '09-24', '09-25'].map((d) => `2026-${d}`);
+    const markers = trendMarkers(
+      { promptsAdded: [], notes: days.map((d) => note(d, d)), goal: null },
+      points,
+    );
+    expect(markers.map((m) => m.day)).toEqual(days.slice(1));
+  });
+});

@@ -856,7 +856,8 @@
       "changeTeams": "Für das Ändern von Teams ist ein Tarif erforderlich",
       "changeScim": "Für das Ändern von SCIM ist ein Tarif erforderlich",
       "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan",
-      "faqs": "Das Ändern von FAQs erfordert einen Plan"
+      "faqs": "Das Ändern von FAQs erfordert einen Plan",
+      "writeNotes": "Das Schreiben von Notizen erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -14171,6 +14172,28 @@
       "overallShareOfVoice": "Gesamt-Share-of-Voice",
       "sovTooltip": "Ihr Share of Voice: <strong>{sov}%</strong> — Ihre Marke macht {brand} der {total} Erwähnungen von Marke + Wettbewerbern hier aus",
       "sovSlice": "{share}% aller getrackten Erwähnungen entfielen auf {provider} (Segmentgröße)"
+    },
+    "notes": {
+      "title": "Notizen",
+      "titleDay": "Notizen · {date}",
+      "whoReads": "Alle, die diese Marke sehen, können sie lesen.",
+      "hint": "Schreiben Sie auf, was außerhalb von Ansvisor passiert ist, etwa eine neue Website, eine Kampagne, eine Preisänderung oder ein Pressebericht.",
+      "add": "Notiz hinzufügen",
+      "addTitle": "Notiz hinzufügen",
+      "editTitle": "Notiz bearbeiten",
+      "day": "Tag",
+      "noteTitle": "Titel",
+      "titlePlaceholder": "Neue Website ist online",
+      "body": "Details (optional)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# Notiz} other {# Notizen}} · {date}",
+      "more": "{count, plural, one {+# Notiz} other {+# Notizen}}",
+      "saved": "Notiz gespeichert.",
+      "savedOutside": "Notiz gespeichert. Ihr Tag liegt außerhalb des Zeitraums, daher zeigt das Diagramm sie nicht.",
+      "saveFailed": "Die Notiz konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "deleteFailed": "Die Notiz konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+      "editLabel": "{title} bearbeiten",
+      "deleteLabel": "{title} löschen"
     }
   },
   "topics": {
@@ -25077,6 +25100,7 @@
     "sections": {
       "kpis": "KPIs",
       "trend": "Trend",
+      "notes": "Notizen",
       "shareOfVoice": "Share of Voice",
       "competitors": "Wettbewerber",
       "topicPerformance": "Themen",
@@ -25210,7 +25234,9 @@
     "newestFirst": "Neueste zuerst.",
     "citationEvidence": "Zitierungsbelege",
     "citationEvidenceDescription": "Die URLs, die KI-Antworten in diesem Zeitraum am häufigsten zitiert haben, und über welche getrackten Prompts sie erschienen sind.",
-    "newCount": "+{count} neu"
+    "newCount": "+{count} neu",
+    "notes": "Notizen",
+    "notesHint": "Was in diesem Zeitraum außerhalb der erfassten Antworten passiert ist, wie es das Team notiert hat. Kontext, keine gemessene Ursache."
   },
   "reportShare": {
     "title": "Diesen Bericht teilen",

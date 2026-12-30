@@ -856,7 +856,8 @@
       "changeTeams": "更改团队需要订阅套餐",
       "changeScim": "更改 SCIM 需要订阅套餐",
       "editProductFaq": "更改产品 FAQ 需要有效方案",
-      "faqs": "更改 FAQ 需要有效方案"
+      "faqs": "更改 FAQ 需要有效方案",
+      "writeNotes": "撰写备注需要订阅方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -14115,6 +14116,28 @@
       "overallShareOfVoice": "整体声量占比",
       "sovTooltip": "您的声量占比：<strong>{sov}%</strong> — 此处品牌与竞争对手共 {total} 次提及，其中您的品牌占 {brand} 次",
       "sovSlice": "全部已追踪提及的 {share}% 来自 {provider}（扇区大小）"
+    },
+    "notes": {
+      "title": "备注",
+      "titleDay": "备注 · {date}",
+      "whoReads": "能看到该品牌的所有人都可以阅读。",
+      "hint": "写下在 Ansvisor 之外发生的事，例如新网站上线、营销活动、价格调整或媒体报道。",
+      "add": "添加备注",
+      "addTitle": "添加备注",
+      "editTitle": "编辑备注",
+      "day": "日期",
+      "noteTitle": "标题",
+      "titlePlaceholder": "新网站上线",
+      "body": "详情（可选）",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, other {# 条备注}} · {date}",
+      "more": "{count, plural, other {+# 条备注}}",
+      "saved": "备注已保存。",
+      "savedOutside": "备注已保存。该日期不在所选范围内，因此图表上不显示。",
+      "saveFailed": "无法保存备注，请重试。",
+      "deleteFailed": "无法删除备注，请重试。",
+      "editLabel": "编辑 {title}",
+      "deleteLabel": "删除 {title}"
     }
   },
   "topics": {
@@ -25021,6 +25044,7 @@
     "sections": {
       "kpis": "KPI",
       "trend": "趋势",
+      "notes": "备注",
       "shareOfVoice": "声量份额",
       "competitors": "竞争对手",
       "topicPerformance": "主题",
@@ -25154,7 +25178,9 @@
     "newestFirst": "最新优先。",
     "citationEvidence": "引用佐证",
     "citationEvidenceDescription": "在此期间 AI 回答最常引用的 URL，以及浮现这些引用的受跟踪 Prompts。",
-    "newCount": "新增 {count}"
+    "newCount": "新增 {count}",
+    "notes": "备注",
+    "notesHint": "团队记录的、本期内在被跟踪回答之外发生的事。仅供参考，并非经过衡量的原因。"
   },
   "reportShare": {
     "title": "分享此报告",
