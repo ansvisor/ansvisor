@@ -97,6 +97,16 @@ export const SKIPPED = {
     "Sites an Admin or a Manager starred on the Outreach list (00772): a star is a person's click, refused on a demo brand.",
   brand_notes:
     "Notes an Admin or a Manager writes on the visibility trend (00800): a person's own words, refused on a demo brand, so it has none.",
+  simulation_settings:
+    'Customer simulation (00813), in development: set up by a person; the demo brand’s writes are refused.',
+  simulation_prompts:
+    'The prompts a customer simulation runs for (00813), in development: the demo brand has no simulation yet.',
+  simulation_audiences:
+    'A customer simulation’s needs and personas (00813), in development: the demo brand has none yet.',
+  simulation_readings:
+    'What a customer simulation read in answers (00813), in development: nothing is read for the demo brand yet.',
+  simulation_runs:
+    'A customer simulation’s refreshes (00813), in development: none runs for the demo brand yet.',
   trash_items:
     'Trash (00797): prompts, topics and content deleted in the last 30 days; the demo brand’s own can’t be deleted, so it holds none.',
   prompt_table_views:
