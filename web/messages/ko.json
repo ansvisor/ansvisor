@@ -24243,6 +24243,58 @@
         "before": "현재(%)",
         "after": "이후(%)"
       }
+    },
+    "path": {
+      "title": "고객 한 명씩 보기",
+      "help": "모두 가상의 고객입니다. 읽는 답변은 실제입니다.",
+      "press": "번호를 누르면 그 고객이 무엇을 읽고 왜 그렇게 결정했는지 볼 수 있습니다.",
+      "group": "{name}: {count}",
+      "customer": "고객 {number}: {name}",
+      "of": "{number} / {total}",
+      "previous": "이전",
+      "following": "다음",
+      "matters": "중요하게 보는 것",
+      "budget": "최대 지불 금액(대략)",
+      "steps": {
+        "read": "답변을 읽음",
+        "compared": "브랜드를 비교함",
+        "decided": "결정함",
+        "next": "그다음에는?"
+      },
+      "named": "{platform}의 {day} 답변에 다음 브랜드가 이 순서로 나옵니다.",
+      "namedNone": "{platform}의 {day} 답변에는 브랜드가 나오지 않습니다.",
+      "unseen": "알아차리지 못함",
+      "openAnswer": "전체 답변 보기",
+      "order": "순서는 중요하게 보는 것, AI가 각 브랜드를 설명하는 방식, 그리고 약간의 개인 취향으로 정해집니다.",
+      "noneLeft": "비교할 브랜드가 남지 않았습니다.",
+      "ruledOut": "제외: 꼭 필요한 것이 없음({need})",
+      "decided": {
+        "chose": "선택한 브랜드: {brand}",
+        "asked": "가장 가까운 브랜드는 {brand}였지만 답변에 빠진 내용이 있었습니다.",
+        "kept_looking": "가장 가까운 브랜드는 {brand}였지만 충분하지 않았습니다.",
+        "nobody": "충분히 좋은 브랜드가 없었습니다."
+      },
+      "whyNot": "왜 귀사가 아닐까요? {reason}",
+      "next": {
+        "click": "답변에서 {brand} 사이트로 이동합니다.",
+        "search": "검색 엔진에서 {brand} 이름을 검색합니다. 이런 방문은 AI에서 온 것으로 표시되지 않습니다.",
+        "ask": "{brand}에 대해 AI에게 새로 질문합니다: {need}",
+        "look": "다른 출처를 찾아봅니다.",
+        "stop": "찾기를 그만둡니다."
+      },
+      "note": "이 고객은 가상입니다. 얼마나 읽고 어떻게 고르는지는 가정이며 측정값이 아닙니다.",
+      "mofu": {
+        "kept": "귀사를 후보에 넣음",
+        "others": "다른 브랜드만 후보에 넣음",
+        "none": "아무도 후보에 넣지 않음",
+        "decided": "후보: {brands}"
+      },
+      "tofu": {
+        "kept": "귀사를 기억함",
+        "others": "다른 브랜드만 기억함",
+        "none": "아무도 기억하지 않음",
+        "decided": "기억하는 브랜드: {brands}"
+      }
     }
   },
   "citations": {

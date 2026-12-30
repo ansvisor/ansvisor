@@ -90,7 +90,7 @@ it('sums up what the answers say of a brand', () => {
 });
 
 const SECRET = { ...COEFFICIENTS, taste: 7.123 };
-const row = (id, over = {}, answers = [[rival(), own()]]) => ({
+const row = (id, over = {}, answers = [[rival(), own()]], persona = {}) => ({
   ...predictionRow(
     {
       run: { id: 'r2', brand_id: 'b1' },
@@ -98,7 +98,7 @@ const row = (id, over = {}, answers = [[rival(), own()]]) => ({
       platform: 'chatgpt-web',
       stage: 'bofu',
       answers: answers.map((brands, i) => ({ resultId: `a${i}`, answeredAt: 'x', brands })),
-      audience: { needs: NEEDS, personas: [PERSONA], choice: 'buy' },
+      audience: { needs: NEEDS, personas: [{ ...PERSONA, ...persona }], choice: 'buy' },
       customers: 100,
     },
     SECRET,
@@ -172,6 +172,65 @@ describe('readPrediction', () => {
   it('leaves the reasons out for a prediction of older rules', async () => {
     const db = memoryDb(tables([row('x1', { engine_version: 0 })]));
     expect((await readPrediction(BRAND, 'x1', { db })).why).toBeNull();
+  });
+});
+
+describe("a customer's path", () => {
+  const peopleIn = async (answers, persona = {}, over = {}) => {
+    const db = memoryDb(tables([row('x1', over, answers, persona)]));
+    return readPrediction(BRAND, 'x1', { db });
+  };
+
+  it('adds up to the result, in words and in order, without the points', async () => {
+    const found = await peopleIn([[rival(), own()], [own({ from: 0.9 })]]);
+    const { personas, answers, customers } = found.people;
+    expect(personas).toEqual([
+      {
+        name: 'Runner',
+        description: '',
+        reads: 'studies',
+        trusts: 'high',
+        convinced: 'easily',
+        must: null,
+        matters: ['fit', 'price'],
+      },
+    ]);
+    expect(answers.map((a) => [a.id, a.brands.map((b) => b.name)])).toEqual([
+      ['a0', ['Rival Inc', 'Our Shop']],
+      ['a1', ['Our Shop']],
+    ]);
+    expect(customers).toHaveLength(100);
+    expect(customers.map((c) => c.answer).slice(0, 3)).toEqual([0, 1, 0]);
+    expect(customers.filter((c) => c.kept.includes('b1'))).toHaveLength(found.share);
+    for (const c of customers) {
+      const { brands } = answers[c.answer];
+      expect([...c.ranked, ...c.unseen, ...c.ruledOut].sort()).toEqual(
+        brands.map((b) => b.id).sort(),
+      );
+      // Whoever chose, chose the first; an invented budget is a round number.
+      if (c.kept.length) expect(c.kept[0]).toBe(c.ranked[0]);
+      expect(c.budget % 1).toBe(0);
+      expect(c.next !== null).toBe(['own', 'rival', 'asked'].includes(c.outcome));
+    }
+    expect(JSON.stringify(found)).not.toMatch(/7\.123|threshold|aiTrust|readDepth|total|"fit":0/);
+  });
+
+  it('says whom a must-have ruled out, and what is asked next', async () => {
+    const { people } = await peopleIn([[rival({ facts: { fit: false } })]], { mustHave: 'fit' });
+    expect(people.personas[0].must).toBe('fit');
+    expect(people.customers.every((c) => c.ruledOut[0] === 'c1' && !c.ranked.length)).toBe(true);
+
+    const silent = rival({ tell: 'mentioned', price: null, facts: {} });
+    const asking = await peopleIn([[silent]], { threshold: 10 });
+    const asked = asking.people.customers.filter((c) => c.outcome === 'asked');
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked[0].next).toEqual({ kind: 'ask', needId: 'fit' });
+  });
+
+  it('has no next step before the purchase stage, and no customers under older rules', async () => {
+    const { people } = await peopleIn([[rival(), own()]], {}, { stage: 'mofu' });
+    expect(people.customers.every((c) => c.next === null)).toBe(true);
+    expect((await peopleIn([[own()]], {}, { engine_version: 0 })).people).toBeNull();
   });
 });
 

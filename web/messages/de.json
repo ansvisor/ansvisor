@@ -24272,6 +24272,58 @@
         "before": "Jetzt (%)",
         "after": "Danach (%)"
       }
+    },
+    "path": {
+      "title": "Kunden einzeln ansehen",
+      "help": "Alle sind erfunden. Die Antworten, die sie lesen, sind echt.",
+      "press": "Drücken Sie auf eine Zahl, um zu sehen, was dieser Kunde gelesen hat und warum er sich so entschieden hat.",
+      "group": "{name}: {count}",
+      "customer": "Kunde {number}: {name}",
+      "of": "{number} von {total}",
+      "previous": "Zurück",
+      "following": "Weiter",
+      "matters": "Was ihm wichtig ist",
+      "budget": "Zahlt höchstens etwa",
+      "steps": {
+        "read": "Hat die Antwort gelesen",
+        "compared": "Hat die Marken verglichen",
+        "decided": "Hat entschieden",
+        "next": "Wie geht es weiter?"
+      },
+      "named": "Die Antwort von {platform} vom {day} nennt diese Marken in dieser Reihenfolge:",
+      "namedNone": "Die Antwort von {platform} vom {day} nennt keine Marke.",
+      "unseen": "Nicht bemerkt",
+      "openAnswer": "Ganze Antwort ansehen",
+      "order": "Die Reihenfolge ergibt sich daraus, was ihm wichtig ist, wie die KI über jede Marke spricht, und ein wenig aus persönlichem Geschmack.",
+      "noneLeft": "Es blieb keine Marke zum Vergleichen.",
+      "ruledOut": "Raus: Unverzichtbares fehlt ({need})",
+      "decided": {
+        "chose": "Hat {brand} gewählt.",
+        "asked": "{brand} kam am nächsten, aber in der Antwort fehlte etwas.",
+        "kept_looking": "{brand} kam am nächsten, aber es reichte nicht.",
+        "nobody": "Keine Marke war gut genug."
+      },
+      "whyNot": "Warum nicht Sie? {reason}",
+      "next": {
+        "click": "Geht aus der Antwort auf die Website von {brand}.",
+        "search": "Sucht {brand} in einer Suchmaschine. Ein solcher Besuch ist nicht als KI-Besuch erkennbar.",
+        "ask": "Stellt der KI eine neue Frage zu {brand}: {need}",
+        "look": "Sucht in einer anderen Quelle weiter.",
+        "stop": "Hört auf zu suchen."
+      },
+      "note": "Dieser Kunde ist erfunden. Wie viel er liest und wie er wählt, sind Annahmen, keine Messwerte.",
+      "mofu": {
+        "kept": "Haben Sie in die engere Wahl genommen",
+        "others": "Nur andere in der engeren Wahl",
+        "none": "Niemand in der engeren Wahl",
+        "decided": "Engere Wahl: {brands}"
+      },
+      "tofu": {
+        "kept": "Erinnern sich an Sie",
+        "others": "Erinnern sich nur an andere",
+        "none": "Erinnern sich an niemanden",
+        "decided": "Erinnert sich an: {brands}"
+      }
     }
   },
   "citations": {

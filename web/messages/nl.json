@@ -24268,6 +24268,58 @@
         "before": "Nu (%)",
         "after": "Daarna (%)"
       }
+    },
+    "path": {
+      "title": "Klanten één voor één",
+      "help": "Ze zijn allemaal verzonnen. De antwoorden die ze lezen zijn echt.",
+      "press": "Druk op een nummer om te zien wat die klant las en waarom die zo besloot.",
+      "group": "{name}: {count}",
+      "customer": "Klant {number}: {name}",
+      "of": "{number} van {total}",
+      "previous": "Vorige",
+      "following": "Volgende",
+      "matters": "Wat belangrijk is",
+      "budget": "Betaalt hooguit ongeveer",
+      "steps": {
+        "read": "Las het antwoord",
+        "compared": "Vergeleek de merken",
+        "decided": "Besloot",
+        "next": "En daarna?"
+      },
+      "named": "Het antwoord van {platform} van {day} noemt deze merken, in deze volgorde:",
+      "namedNone": "Het antwoord van {platform} van {day} noemt geen merk.",
+      "unseen": "Niet opgemerkt",
+      "openAnswer": "Bekijk het hele antwoord",
+      "order": "De volgorde komt van wat belangrijk is, hoe de AI over elk merk spreekt en een beetje persoonlijke smaak.",
+      "noneLeft": "Er bleef geen merk over om te vergelijken.",
+      "ruledOut": "Afgevallen: mist iets onmisbaars ({need})",
+      "decided": {
+        "chose": "Koos {brand}.",
+        "asked": "{brand} kwam het dichtst in de buurt, maar er ontbrak iets in het antwoord.",
+        "kept_looking": "{brand} kwam het dichtst in de buurt, maar het was niet genoeg.",
+        "nobody": "Geen merk was goed genoeg."
+      },
+      "whyNot": "Waarom jij niet? {reason}",
+      "next": {
+        "click": "Gaat vanuit het antwoord naar de site van {brand}.",
+        "search": "Zoekt {brand} op in een zoekmachine. Zo’n bezoek is niet te zien als afkomstig van AI.",
+        "ask": "Stelt de AI een nieuwe vraag over {brand}: {need}",
+        "look": "Zoekt verder in een andere bron.",
+        "stop": "Stopt met zoeken."
+      },
+      "note": "Deze klant is verzonnen. Hoeveel die leest en hoe die kiest zijn aannames, geen metingen.",
+      "mofu": {
+        "kept": "Zetten jou op hun shortlist",
+        "others": "Zetten alleen anderen op hun shortlist",
+        "none": "Zetten niemand op hun shortlist",
+        "decided": "Shortlist: {brands}"
+      },
+      "tofu": {
+        "kept": "Onthouden jou",
+        "others": "Onthouden alleen anderen",
+        "none": "Onthouden niemand",
+        "decided": "Onthoudt: {brands}"
+      }
     }
   },
   "citations": {

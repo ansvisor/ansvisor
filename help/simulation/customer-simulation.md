@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries]
+keywords: [customer simulation, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -38,6 +38,11 @@ Press **Start**. The page shows how many answers have been read, and you can lea
 
 ## Why customers didn't choose you
 Press a number to open it. You see whom the customers chose, the likely range, and one main reason for each customer who didn't choose you, such as a need the answer doesn't mention about you. **What do the answers say of each brand?** puts you and your competitors side by side: how each is described, its place in the answer, its price, and each need as **Yes**, **No** or **Not said**.
+
+## One customer's path
+In an opened result, **Customers one by one** shows every customer as a number, under what they did. Press a number to follow that customer: which brands the answer named, how it compared them on what matters to it, what it decided and what it does next. **See the whole answer** opens the real AI answer it read. **Previous** and **Next** move to another customer.
+
+The customer is invented, and how much it reads is an assumption. A result of an older version of the simulation doesn't have this card.
 
 ## What if the answers said something else?
 In an opened result, **What if the answers said this?** lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same customers decide again, and you see how many would choose you **Now** and **With your ticks**.

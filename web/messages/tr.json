@@ -24260,6 +24260,58 @@
         "before": "Şimdi (%)",
         "after": "Sonra (%)"
       }
+    },
+    "path": {
+      "title": "Müşteriler tek tek",
+      "help": "Hepsi uydurmadır. Okudukları cevaplar gerçektir.",
+      "press": "Bir numaraya basın: o müşteri ne okudu, neden böyle karar verdi, görün.",
+      "group": "{name}: {count}",
+      "customer": "Müşteri {number}: {name}",
+      "of": "{number} / {total}",
+      "previous": "Önceki",
+      "following": "Sonraki",
+      "matters": "Önem verdikleri",
+      "budget": "En çok yaklaşık ne öder",
+      "steps": {
+        "read": "Cevabı okudu",
+        "compared": "Markaları karşılaştırdı",
+        "decided": "Karar verdi",
+        "next": "Sonra ne yapar?"
+      },
+      "named": "{platform} cevabında ({day}) şu markalar bu sırayla geçiyor:",
+      "namedNone": "{platform} cevabında ({day}) hiçbir marka geçmiyor.",
+      "unseen": "Fark etmedi",
+      "openAnswer": "Cevabın tamamını gör",
+      "order": "Sıralamayı önem verdikleri, AI’ın her markayı nasıl anlattığı ve biraz da kişisel zevki belirler.",
+      "noneLeft": "Karşılaştıracak marka kalmadı.",
+      "ruledOut": "Elendi: olmazsa olmazı yok ({need})",
+      "decided": {
+        "chose": "{brand} markasını seçti.",
+        "asked": "En yakını {brand} oldu, ama cevapta bir şey eksikti.",
+        "kept_looking": "En yakını {brand} oldu, ama yetmedi.",
+        "nobody": "Hiçbir marka yeterince iyi değildi."
+      },
+      "whyNot": "Neden siz değil? {reason}",
+      "next": {
+        "click": "Cevaptan {brand} sitesine gider.",
+        "search": "{brand} adını bir arama motorunda aratır. Böyle bir ziyaret AI’dan gelmiş görünmez.",
+        "ask": "AI’a {brand} hakkında yeni bir soru sorar: {need}",
+        "look": "Başka bir kaynağa bakar.",
+        "stop": "Aramayı bırakır."
+      },
+      "note": "Bu müşteri uydurmadır. Ne kadar okuduğu ve nasıl seçtiği varsayımdır, ölçüm değildir.",
+      "mofu": {
+        "kept": "Sizi kısa listesine aldı",
+        "others": "Yalnızca başkalarını listesine aldı",
+        "none": "Kimseyi listesine almadı",
+        "decided": "Kısa listesi: {brands}"
+      },
+      "tofu": {
+        "kept": "Sizi aklında tuttu",
+        "others": "Yalnızca başkalarını aklında tuttu",
+        "none": "Kimseyi aklında tutmadı",
+        "decided": "Aklında kalanlar: {brands}"
+      }
     }
   },
   "citations": {

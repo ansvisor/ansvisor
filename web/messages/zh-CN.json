@@ -24216,6 +24216,58 @@
         "before": "现在 (%)",
         "after": "之后 (%)"
       }
+    },
+    "path": {
+      "title": "逐个查看客户",
+      "help": "他们都是虚构的，但读到的回答是真实的。",
+      "press": "点击一个编号，查看该客户读了什么、为什么这样决定。",
+      "group": "{name}：{count}",
+      "customer": "客户 {number}：{name}",
+      "of": "{number} / {total}",
+      "previous": "上一个",
+      "following": "下一个",
+      "matters": "看重什么",
+      "budget": "最多大约支付",
+      "steps": {
+        "read": "读了回答",
+        "compared": "比较了品牌",
+        "decided": "做了决定",
+        "next": "接下来呢？"
+      },
+      "named": "{platform} 在{day}的回答按以下顺序提到这些品牌：",
+      "namedNone": "{platform} 在{day}的回答没有提到任何品牌。",
+      "unseen": "没有注意到",
+      "openAnswer": "查看完整回答",
+      "order": "排序取决于客户看重什么、AI 如何描述每个品牌，以及少许个人喜好。",
+      "noneLeft": "没有可比较的品牌了。",
+      "ruledOut": "出局：缺少不可缺少的条件（{need}）",
+      "decided": {
+        "chose": "选择了 {brand}。",
+        "asked": "{brand} 最接近，但回答缺少一些信息。",
+        "kept_looking": "{brand} 最接近，但还不够。",
+        "nobody": "没有足够好的品牌。"
+      },
+      "whyNot": "为什么不是您？{reason}",
+      "next": {
+        "click": "从回答进入 {brand} 的网站。",
+        "search": "在搜索引擎中搜索 {brand}。这类访问不会显示为来自 AI。",
+        "ask": "就 {brand} 向 AI 提出新问题：{need}",
+        "look": "寻找其他信息来源。",
+        "stop": "不再寻找。"
+      },
+      "note": "该客户是虚构的。读多少、如何选择都是假设，而非测量结果。",
+      "mofu": {
+        "kept": "将您列入候选",
+        "others": "只将其他品牌列入候选",
+        "none": "没有列入任何品牌",
+        "decided": "候选：{brands}"
+      },
+      "tofu": {
+        "kept": "记住了您",
+        "others": "只记住了其他品牌",
+        "none": "没有记住任何品牌",
+        "decided": "记住的品牌：{brands}"
+      }
     }
   },
   "citations": {

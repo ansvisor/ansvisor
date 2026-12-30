@@ -24247,6 +24247,58 @@
         "before": "Now (%)",
         "after": "Then (%)"
       }
+    },
+    "path": {
+      "title": "Customers one by one",
+      "help": "All of them are invented. The answers they read are real.",
+      "press": "Press a number to see what that customer read and why they decided as they did.",
+      "group": "{name}: {count}",
+      "customer": "Customer {number}: {name}",
+      "of": "{number} of {total}",
+      "previous": "Previous",
+      "following": "Next",
+      "matters": "What matters to them",
+      "budget": "Pays at most about",
+      "steps": {
+        "read": "Read the answer",
+        "compared": "Compared the brands",
+        "decided": "Decided",
+        "next": "What comes next?"
+      },
+      "named": "{platform}'s answer of {day} names these brands, in this order:",
+      "namedNone": "{platform}'s answer of {day} names no brand.",
+      "unseen": "They didn't notice it",
+      "openAnswer": "See the whole answer",
+      "order": "The order comes from what matters to them, how the AI speaks of each brand, and a little personal taste.",
+      "noneLeft": "No brand was left to compare.",
+      "ruledOut": "Out: lacks what they won't do without ({need})",
+      "decided": {
+        "chose": "Chose {brand}.",
+        "asked": "{brand} came closest, but the answer left something out.",
+        "kept_looking": "{brand} came closest, but it wasn't enough.",
+        "nobody": "No brand was good enough."
+      },
+      "whyNot": "Why not you? {reason}",
+      "next": {
+        "click": "Goes to {brand}'s site from the answer.",
+        "search": "Looks up {brand} in a search engine. Such a visit doesn't show as coming from AI.",
+        "ask": "Asks the AI a new question about {brand}: {need}",
+        "look": "Looks for another source.",
+        "stop": "Stops looking."
+      },
+      "note": "This customer is invented. How much they read and how they choose are assumptions, not measurements.",
+      "mofu": {
+        "kept": "Put you on their shortlist",
+        "others": "Shortlisted others only",
+        "none": "Shortlisted nobody",
+        "decided": "Shortlisted: {brands}"
+      },
+      "tofu": {
+        "kept": "Remember you",
+        "others": "Remember others only",
+        "none": "Remember nobody",
+        "decided": "Remembers: {brands}"
+      }
     }
   },
   "citations": {

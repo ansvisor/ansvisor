@@ -90,6 +90,73 @@ export interface PredictionDetail {
   why: { missed: number; reasons: (SimulationReason & { count: number })[] } | null;
   /** The "what if" tries saved for it, the oldest first. */
   tries: SavedTry[];
+  /** Each customer's path; null for a run of older rules. */
+  people: SimulationPeople | null;
+}
+
+/** What one customer read, compared, decided and does next. */
+export interface CustomerPath {
+  /** Its place in `personas` and in `answers`. */
+  persona: number;
+  answer: number;
+  budget: number | null;
+  /** Brand ids: compared, best first; not read as far as; and ruled out by a must-have. */
+  ranked: string[];
+  unseen: string[];
+  ruledOut: string[];
+  outcome: Outcome;
+  /** The brands it ends up with, by the stage's measure. */
+  kept: string[];
+  /** Why not the own brand; null when it is among them. */
+  reason: SimulationReason | null;
+  next: { kind: 'click' | 'search' } | { kind: 'ask'; needId?: string } | null;
+}
+
+export interface SimulationPeople {
+  personas: {
+    name: string;
+    description: string;
+    reads: 'skims' | 'reads' | 'studies';
+    trusts: 'low' | 'medium' | 'high';
+    convinced: 'easily' | 'normally' | 'hardly';
+    must: string | null;
+    /** Need ids, the most important first. */
+    matters: string[];
+  }[];
+  answers: {
+    id: string;
+    answeredAt: string;
+    /** In the answer's own order. */
+    brands: {
+      id: string;
+      name: string;
+      own: boolean;
+      tell: Tell;
+      price: number | null;
+      needs: Record<string, boolean | null>;
+    }[];
+  }[];
+  customers: CustomerPath[];
+}
+
+/** Where the customers of a stage ended up: what they did (BOFU), or whom they kept. */
+export type PeopleGroup = Outcome | 'kept' | 'others' | 'none';
+
+export function groupOf(customer: CustomerPath, stage: ResultStage): PeopleGroup {
+  if (stage === 'bofu') return customer.outcome;
+  if (!customer.kept.length) return 'none';
+  return customer.reason ? 'others' : 'kept';
+}
+
+/** The customers' places in the list by where they ended up, the own brand's first. */
+export function groupPeople(customers: readonly CustomerPath[], stage: ResultStage) {
+  const keys: PeopleGroup[] = stage === 'bofu' ? OUTCOMES : ['kept', 'others', 'none'];
+  return keys
+    .map((key) => ({
+      key,
+      at: customers.flatMap((c, i) => (groupOf(c, stage) === key ? [i] : [])),
+    }))
+    .filter((group) => group.at.length > 0);
 }
 
 export interface QuestionResult {

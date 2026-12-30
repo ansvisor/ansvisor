@@ -24,7 +24,7 @@ import { changeText, reasonText, type SimulationText } from './words';
  */
 
 /** A prediction as a download has it: every brand, and the customers one by one. */
-export interface DownloadRow extends PredictionDetail {
+export interface DownloadRow extends Omit<PredictionDetail, 'people'> {
   personas: { name: string; description: string; share: number }[];
   /** Null for a run of older rules. */
   decisions:
@@ -455,5 +455,5 @@ export function simulationReport(
   };
 }
 
-const priceOf = (made: SavedTry, detail: PredictionDetail) =>
+const priceOf = (made: SavedTry, detail: DownloadRow) =>
   [made.price, detail.needs.find((n) => n.kind === 'price')?.currency].filter(Boolean).join(' ');

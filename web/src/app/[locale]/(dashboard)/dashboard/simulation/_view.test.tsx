@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { describe, afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
@@ -367,6 +367,7 @@ const detail: PredictionDetail = {
     ],
   },
   tries: [],
+  people: null,
 };
 
 it('opens one result: whom they chose, why not the brand, and what the answers say', async () => {
@@ -729,4 +730,132 @@ it('downloads the whole simulation as one report, and says when it can’t', asy
   await download('Report (PDF)');
   expect(files.toastError).toHaveBeenCalledWith("The file couldn't be made. Try again.");
   expect(files.saveBlob).not.toHaveBeenCalled();
+});
+
+describe('one customer', () => {
+  const said = (id: string, name: string, over = {}) => ({
+    id,
+    name,
+    own: id === 'b1',
+    tell: 'recommended' as const,
+    price: null,
+    needs: { n1: null, n2: null },
+    ...over,
+  });
+  const customer = {
+    persona: 0,
+    answer: 0,
+    budget: 100,
+    ranked: ['c1'],
+    unseen: ['b1'],
+    ruledOut: ['c2'],
+    outcome: 'rival' as const,
+    kept: ['c1'],
+    reason: { key: 'unseen' as const },
+    next: { kind: 'search' as const },
+  };
+  const people = {
+    personas: [
+      {
+        name: 'Careful Carla',
+        description: 'Compares everything',
+        reads: 'skims' as const,
+        trusts: 'low' as const,
+        convinced: 'hardly' as const,
+        must: 'n1',
+        matters: ['n2', 'n1'],
+      },
+    ],
+    answers: [
+      {
+        id: 'a1',
+        answeredAt: '2026-12-29T03:00:00Z',
+        brands: [
+          said('c1', 'Rival Inc', { price: 90, needs: { n1: true, n2: null } }),
+          said('c2', 'Other Ltd', { needs: { n1: false, n2: null } }),
+          said('b1', 'Our Shop'),
+        ],
+      },
+    ],
+    customers: [
+      customer,
+      {
+        ...customer,
+        ranked: ['b1'],
+        unseen: [],
+        kept: ['b1'],
+        outcome: 'own' as const,
+        reason: null,
+        next: { kind: 'click' as const },
+      },
+      {
+        ...customer,
+        kept: [],
+        outcome: 'asked' as const,
+        next: { kind: 'ask' as const, needId: 'n2' },
+      },
+      { ...customer, ranked: [], ruledOut: [], kept: [], outcome: 'nobody' as const, next: null },
+    ],
+  };
+  const openResult = async (over = {}) => {
+    actions.getSimulationPrediction.mockResolvedValue({
+      ok: true,
+      prediction: { ...detail, people, ...over },
+    });
+    await show({ role: 'analyst', outcome: results([row('x1')]) });
+    await press('20%');
+  };
+  const customerButton = (n: number) =>
+    container.querySelector<HTMLElement>(`button[aria-label="Customer ${n}: Careful Carla"]`)!;
+  const openCustomer = (n: number) => act(async () => customerButton(n).click());
+  const dialog = () => document.querySelector('[role="dialog"]')!.textContent!;
+  const pressIn = (name: string) =>
+    act(async () =>
+      [...document.querySelectorAll<HTMLElement>('[role="dialog"] button')]
+        .find((b) => b.textContent === name)!
+        .click(),
+    );
+
+  it('shows what it read, compared and decided, and moves to the next', async () => {
+    await openResult();
+    expect(text()).toContain('Chose you: 1');
+    expect(text()).toContain('Chose a competitor: 1');
+    await openCustomer(1);
+    expect(dialog()).toContain('Compares everythingChose a competitor');
+    expect(dialog()).toContain('Price and Waterproof');
+    expect(dialog()).toContain('€100 a month');
+    expect(dialog()).toContain("They didn't notice it");
+    expect(dialog()).toContain('Price: €90 a month');
+    expect(dialog()).toContain("Out: lacks what they won't do without (Waterproof)");
+    expect(dialog()).toContain('Chose Rival Inc.');
+    expect(dialog()).toContain('Why not you? They stopped reading before you');
+    expect(dialog()).toContain('Looks up Rival Inc in a search engine.');
+    expect(document.querySelector('[role="dialog"] a')!.getAttribute('href')).toContain(
+      '/dashboard/insights/a1',
+    );
+    await pressIn('Next');
+    expect(dialog()).toContain("Goes to Our Shop's site from the answer.");
+    expect(dialog()).not.toContain('Why not you?');
+    await pressIn('Next');
+    expect(dialog()).toContain('Rival Inc came closest, but the answer left something out.');
+    expect(dialog()).toContain('Asks the AI a new question about Rival Inc: Price');
+    await pressIn('Next');
+    expect(dialog()).toContain('No brand was left to compare.');
+    expect(dialog()).toContain('Stops looking.');
+  });
+
+  it('groups a shortlist by whom they kept, without a next step', async () => {
+    await openResult({ stage: 'mofu' });
+    expect(text()).toContain('Put you on their shortlist: 1');
+    expect(text()).toContain('Shortlisted others only: 1');
+    expect(text()).toContain('Shortlisted nobody: 2');
+    await openCustomer(1);
+    expect(dialog()).toContain('Shortlisted: Rival Inc');
+    expect(dialog()).not.toContain('What comes next?');
+  });
+
+  it('is left out for a run of older rules', async () => {
+    await openResult({ people: null });
+    expect(text()).not.toContain('Customers one by one');
+  });
 });

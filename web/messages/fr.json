@@ -24272,6 +24272,58 @@
         "before": "Maintenant (%)",
         "after": "Après (%)"
       }
+    },
+    "path": {
+      "title": "Les clients un par un",
+      "help": "Ils sont tous inventés. Les réponses qu’ils lisent sont réelles.",
+      "press": "Appuyez sur un numéro pour voir ce que ce client a lu et pourquoi il a décidé ainsi.",
+      "group": "{name} : {count}",
+      "customer": "Client {number} : {name}",
+      "of": "{number} sur {total}",
+      "previous": "Précédent",
+      "following": "Suivant",
+      "matters": "Ce qui compte pour lui",
+      "budget": "Paie au plus environ",
+      "steps": {
+        "read": "A lu la réponse",
+        "compared": "A comparé les marques",
+        "decided": "A décidé",
+        "next": "Et ensuite ?"
+      },
+      "named": "La réponse de {platform} du {day} cite ces marques, dans cet ordre :",
+      "namedNone": "La réponse de {platform} du {day} ne cite aucune marque.",
+      "unseen": "Pas remarquée",
+      "openAnswer": "Voir la réponse entière",
+      "order": "L’ordre dépend de ce qui compte pour lui, de la façon dont l’IA parle de chaque marque et un peu de ses goûts.",
+      "noneLeft": "Il ne restait aucune marque à comparer.",
+      "ruledOut": "Éliminée : il manque l’indispensable ({need})",
+      "decided": {
+        "chose": "A choisi {brand}.",
+        "asked": "{brand} était la plus proche, mais il manquait quelque chose dans la réponse.",
+        "kept_looking": "{brand} était la plus proche, mais cela n’a pas suffi.",
+        "nobody": "Aucune marque n’était assez bien."
+      },
+      "whyNot": "Pourquoi pas vous ? {reason}",
+      "next": {
+        "click": "Va sur le site de {brand} depuis la réponse.",
+        "search": "Cherche {brand} dans un moteur de recherche. Une telle visite n’apparaît pas comme venant de l’IA.",
+        "ask": "Pose à l’IA une nouvelle question sur {brand} : {need}",
+        "look": "Cherche une autre source.",
+        "stop": "Arrête de chercher."
+      },
+      "note": "Ce client est inventé. Ce qu’il lit et sa façon de choisir sont des hypothèses, pas des mesures.",
+      "mofu": {
+        "kept": "Vous ont mis dans leur sélection",
+        "others": "N’ont retenu que d’autres marques",
+        "none": "N’ont retenu personne",
+        "decided": "Sélection : {brands}"
+      },
+      "tofu": {
+        "kept": "Se souviennent de vous",
+        "others": "Ne se souviennent que d’autres marques",
+        "none": "Ne se souviennent de personne",
+        "decided": "Se souvient de : {brands}"
+      }
     }
   },
   "citations": {

@@ -27,6 +27,7 @@ import {
 } from '@/lib/simulation/results';
 import { reasonText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
+import { PeopleCard } from './_people';
 import { WhatIfCard } from './_what-if';
 import {
   BAR_LABEL,
@@ -36,6 +37,7 @@ import {
   TableOrList,
   Untested,
   usePercent,
+  usePrice,
 } from './_result-parts';
 
 /** Reasons shown: the rest are a handful of customers. */
@@ -194,6 +196,9 @@ function Detail({ brandId, detail }: { brandId: string; detail: PredictionDetail
           </ul>
         </ResultCard>
       )}
+      {detail.people && (
+        <PeopleCard key={`people-${detail.id}`} detail={detail} people={detail.people} />
+      )}
       {/* Older rules can't be played again. */}
       {why && <WhatIfCard key={detail.id} brandId={brandId} detail={detail} />}
       <Facts detail={detail} />
@@ -206,18 +211,7 @@ function Facts({ detail }: { detail: PredictionDetail }) {
   const t = useTranslations('simulation.results.facts');
   const format = useFormatter();
   const { brands, needs } = detail;
-  const price = (need: ResultNeed, amount: number) => {
-    const said = need.currency
-      ? format.number(amount, {
-          style: 'currency',
-          currency: need.currency,
-          maximumFractionDigits: 0,
-        })
-      : format.number(amount, { maximumFractionDigits: 0 });
-    return need.period === 'month' || need.period === 'year'
-      ? t(`per.${need.period}`, { price: said })
-      : said;
-  };
+  const price = usePrice();
   const needCell = (need: ResultNeed, facts: NonNullable<ResultBrand['facts']>) => {
     if (need.kind === 'price' && facts.price !== null) return price(need, facts.price);
     const met = facts.needs[need.id];

@@ -27,6 +27,15 @@ const levelOf = (levels, value) =>
     Math.abs(levels[key] - value) < Math.abs(levels[best] - value) ? key : best,
   );
 
+/** How a persona reads, trusts and decides, in the words of its form. */
+export const levelsOf = (persona) =>
+  Object.fromEntries(
+    Object.entries(LEVEL_FIELDS).map(([key, field]) => [
+      key,
+      levelOf(LEVELS[field], persona[field]),
+    ]),
+  );
+
 const word = (field) => z.enum(Object.keys(LEVELS[field]));
 const text = (max) => z.string().trim().max(max);
 
@@ -72,9 +81,7 @@ const toScreen = (row) => ({
     mustHave: p.mustHave ?? null,
     spends: p.spends ?? null,
     budget: p.budget ?? null,
-    ...Object.fromEntries(
-      Object.entries(LEVEL_FIELDS).map(([key, field]) => [key, levelOf(LEVELS[field], p[field])]),
-    ),
+    ...levelsOf(p),
   })),
   edited: Boolean(row.edited_at),
   version: row.updated_at,

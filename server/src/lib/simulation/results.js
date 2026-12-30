@@ -1,6 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { ENGINE_VERSION, keptBrands, simulate } from './engine.js';
 import { explain, factsOf, reasonOf } from './explain.js';
+import { peopleOf } from './people.js';
 import { readTries } from './tries.js';
 
 /**
@@ -182,9 +183,9 @@ function detailOf(row, brand, tracked, rivals, decisions) {
 
 /**
  * One prediction in detail: whom the customers ended up with, why the others
- * aren't the brand's, what the answers say of each, and the "what if" tries
- * saved for it. Null when the brand has no such prediction. A row of older
- * rules comes without reasons.
+ * aren't the brand's, what the answers say of each, the "what if" tries saved
+ * for it, and each customer's path (people.js). Null when the brand has no
+ * such prediction. A row of older rules comes without reasons or customers.
  *
  * @param {{ id: string, name: string }} brand
  */
@@ -203,9 +204,13 @@ export async function readPrediction(brand, id, { db = supabaseAdmin } = {}) {
     competitorNames(db, brand.id),
     readTries(brand.id, [id], { db }),
   ]);
+  const decisions = playAgain(row);
+  const names = new Map([...namesIn(row.answers), ...tracked, [brand.id, brand.name]]);
   return {
-    ...detailOf(row, brand, tracked, RIVALS, playAgain(row)),
+    ...detailOf(row, brand, tracked, RIVALS, decisions),
     tries: tries.get(id),
+    people:
+      decisions && peopleOf(row, brand.id, decisions, (brandId) => names.get(brandId) ?? brandId),
   };
 }
 

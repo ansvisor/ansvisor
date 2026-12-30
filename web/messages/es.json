@@ -24266,6 +24266,58 @@
         "before": "Ahora (%)",
         "after": "Después (%)"
       }
+    },
+    "path": {
+      "title": "Los clientes, uno a uno",
+      "help": "Todos son inventados. Las respuestas que leen son reales.",
+      "press": "Pulsa un número para ver qué leyó ese cliente y por qué decidió así.",
+      "group": "{name}: {count}",
+      "customer": "Cliente {number}: {name}",
+      "of": "{number} de {total}",
+      "previous": "Anterior",
+      "following": "Siguiente",
+      "matters": "Lo que le importa",
+      "budget": "Paga como máximo unos",
+      "steps": {
+        "read": "Leyó la respuesta",
+        "compared": "Comparó las marcas",
+        "decided": "Decidió",
+        "next": "¿Qué hace después?"
+      },
+      "named": "La respuesta de {platform} del {day} nombra estas marcas, en este orden:",
+      "namedNone": "La respuesta de {platform} del {day} no nombra ninguna marca.",
+      "unseen": "No se fijó en ella",
+      "openAnswer": "Ver la respuesta completa",
+      "order": "El orden depende de lo que le importa, de cómo habla la IA de cada marca y un poco de su gusto personal.",
+      "noneLeft": "No quedó ninguna marca que comparar.",
+      "ruledOut": "Descartada: le falta algo imprescindible ({need})",
+      "decided": {
+        "chose": "Eligió {brand}.",
+        "asked": "{brand} fue la más cercana, pero a la respuesta le faltaba algo.",
+        "kept_looking": "{brand} fue la más cercana, pero no bastó.",
+        "nobody": "Ninguna marca era lo bastante buena."
+      },
+      "whyNot": "¿Por qué no tú? {reason}",
+      "next": {
+        "click": "Va al sitio de {brand} desde la respuesta.",
+        "search": "Busca {brand} en un buscador. Esa visita no aparece como procedente de la IA.",
+        "ask": "Hace a la IA una nueva pregunta sobre {brand}: {need}",
+        "look": "Busca en otra fuente.",
+        "stop": "Deja de buscar."
+      },
+      "note": "Este cliente es inventado. Cuánto lee y cómo elige son suposiciones, no mediciones.",
+      "mofu": {
+        "kept": "Te incluyeron en su lista corta",
+        "others": "Solo incluyeron a otros",
+        "none": "No incluyeron a nadie",
+        "decided": "Lista corta: {brands}"
+      },
+      "tofu": {
+        "kept": "Te recuerdan",
+        "others": "Solo recuerdan a otros",
+        "none": "No recuerdan a nadie",
+        "decided": "Recuerda: {brands}"
+      }
     }
   },
   "citations": {

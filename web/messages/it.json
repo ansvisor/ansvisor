@@ -24268,6 +24268,58 @@
         "before": "Ora (%)",
         "after": "Dopo (%)"
       }
+    },
+    "path": {
+      "title": "I clienti uno per uno",
+      "help": "Sono tutti inventati. Le risposte che leggono sono reali.",
+      "press": "Premi un numero per vedere cosa ha letto quel cliente e perché ha deciso così.",
+      "group": "{name}: {count}",
+      "customer": "Cliente {number}: {name}",
+      "of": "{number} di {total}",
+      "previous": "Precedente",
+      "following": "Successivo",
+      "matters": "Cosa conta per lui",
+      "budget": "Paga al massimo circa",
+      "steps": {
+        "read": "Ha letto la risposta",
+        "compared": "Ha confrontato i brand",
+        "decided": "Ha deciso",
+        "next": "E poi?"
+      },
+      "named": "La risposta di {platform} del {day} nomina questi brand, in questo ordine:",
+      "namedNone": "La risposta di {platform} del {day} non nomina alcun brand.",
+      "unseen": "Non l’ha notato",
+      "openAnswer": "Vedi la risposta completa",
+      "order": "L’ordine dipende da cosa conta per lui, da come l’IA parla di ogni brand e un po’ dal gusto personale.",
+      "noneLeft": "Non restava alcun brand da confrontare.",
+      "ruledOut": "Escluso: manca ciò che è irrinunciabile ({need})",
+      "decided": {
+        "chose": "Ha scelto {brand}.",
+        "asked": "{brand} era il più vicino, ma nella risposta mancava qualcosa.",
+        "kept_looking": "{brand} era il più vicino, ma non è bastato.",
+        "nobody": "Nessun brand era abbastanza valido."
+      },
+      "whyNot": "Perché non tu? {reason}",
+      "next": {
+        "click": "Va al sito di {brand} dalla risposta.",
+        "search": "Cerca {brand} in un motore di ricerca. Una visita così non risulta arrivata dall’IA.",
+        "ask": "Fa all’IA una nuova domanda su {brand}: {need}",
+        "look": "Cerca un’altra fonte.",
+        "stop": "Smette di cercare."
+      },
+      "note": "Questo cliente è inventato. Quanto legge e come sceglie sono ipotesi, non misurazioni.",
+      "mofu": {
+        "kept": "Ti hanno messo nella loro rosa",
+        "others": "Hanno scelto solo altri per la rosa",
+        "none": "Nessuno nella rosa",
+        "decided": "Nella rosa: {brands}"
+      },
+      "tofu": {
+        "kept": "Si ricordano di te",
+        "others": "Si ricordano solo di altri",
+        "none": "Non si ricordano di nessuno",
+        "decided": "Si ricorda di: {brands}"
+      }
     }
   },
   "citations": {

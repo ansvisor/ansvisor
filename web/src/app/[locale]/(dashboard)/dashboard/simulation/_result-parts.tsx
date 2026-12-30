@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { CardImage } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
+import type { ResultNeed } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
 
 /** Shares are percents, 0-100. */
@@ -9,6 +10,21 @@ export function usePercent() {
   const format = useFormatter();
   return (share: number) =>
     format.number(share / 100, { style: 'percent', maximumFractionDigits: 0 });
+}
+
+/** An amount in the need's currency, with its period: "€90 a month". */
+export function usePrice() {
+  const t = useTranslations('simulation.results.facts');
+  const format = useFormatter();
+  return (need: ResultNeed, amount: number) => {
+    const said = format.number(amount, {
+      ...(need.currency ? { style: 'currency', currency: need.currency } : {}),
+      maximumFractionDigits: 0,
+    });
+    return need.period === 'month' || need.period === 'year'
+      ? t(`per.${need.period}`, { price: said })
+      : said;
+  };
 }
 
 /** One card of the results. `image` names it in its picture's file name. */

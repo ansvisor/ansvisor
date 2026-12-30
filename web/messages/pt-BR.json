@@ -24270,6 +24270,58 @@
         "before": "Agora (%)",
         "after": "Depois (%)"
       }
+    },
+    "path": {
+      "title": "Os clientes, um a um",
+      "help": "Todos são inventados. As respostas que eles leem são reais.",
+      "press": "Clique em um número para ver o que esse cliente leu e por que decidiu assim.",
+      "group": "{name}: {count}",
+      "customer": "Cliente {number}: {name}",
+      "of": "{number} de {total}",
+      "previous": "Anterior",
+      "following": "Próximo",
+      "matters": "O que importa para ele",
+      "budget": "Paga no máximo cerca de",
+      "steps": {
+        "read": "Leu a resposta",
+        "compared": "Comparou as marcas",
+        "decided": "Decidiu",
+        "next": "E depois?"
+      },
+      "named": "A resposta do {platform} de {day} cita estas marcas, nesta ordem:",
+      "namedNone": "A resposta do {platform} de {day} não cita nenhuma marca.",
+      "unseen": "Não reparou nela",
+      "openAnswer": "Ver a resposta completa",
+      "order": "A ordem vem do que importa para ele, de como a IA fala de cada marca e um pouco do gosto pessoal.",
+      "noneLeft": "Não sobrou nenhuma marca para comparar.",
+      "ruledOut": "Fora: falta algo de que ele não abre mão ({need})",
+      "decided": {
+        "chose": "Escolheu {brand}.",
+        "asked": "{brand} chegou mais perto, mas faltou algo na resposta.",
+        "kept_looking": "{brand} chegou mais perto, mas não foi o bastante.",
+        "nobody": "Nenhuma marca era boa o bastante."
+      },
+      "whyNot": "Por que não você? {reason}",
+      "next": {
+        "click": "Vai ao site de {brand} pela resposta.",
+        "search": "Pesquisa {brand} em um buscador. Essa visita não aparece como vinda da IA.",
+        "ask": "Faz à IA uma nova pergunta sobre {brand}: {need}",
+        "look": "Procura outra fonte.",
+        "stop": "Para de procurar."
+      },
+      "note": "Este cliente é inventado. Quanto ele lê e como escolhe são suposições, não medições.",
+      "mofu": {
+        "kept": "Colocaram você na lista final",
+        "others": "Colocaram só outras marcas na lista",
+        "none": "Não colocaram ninguém na lista",
+        "decided": "Lista final: {brands}"
+      },
+      "tofu": {
+        "kept": "Lembram de você",
+        "others": "Lembram só de outras marcas",
+        "none": "Não lembram de ninguém",
+        "decided": "Lembra de: {brands}"
+      }
     }
   },
   "citations": {

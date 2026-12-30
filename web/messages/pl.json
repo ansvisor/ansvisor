@@ -24262,6 +24262,58 @@
         "before": "Teraz (%)",
         "after": "Potem (%)"
       }
+    },
+    "path": {
+      "title": "Klienci po kolei",
+      "help": "Wszyscy są wymyśleni. Odpowiedzi, które czytają, są prawdziwe.",
+      "press": "Naciśnij numer, aby zobaczyć, co ten klient przeczytał i dlaczego tak zdecydował.",
+      "group": "{name}: {count}",
+      "customer": "Klient {number}: {name}",
+      "of": "{number} z {total}",
+      "previous": "Poprzedni",
+      "following": "Następny",
+      "matters": "Co jest dla niego ważne",
+      "budget": "Zapłaci najwyżej około",
+      "steps": {
+        "read": "Przeczytał odpowiedź",
+        "compared": "Porównał marki",
+        "decided": "Zdecydował",
+        "next": "Co dalej?"
+      },
+      "named": "Odpowiedź {platform} ({day}) wymienia te marki, w tej kolejności:",
+      "namedNone": "Odpowiedź {platform} ({day}) nie wymienia żadnej marki.",
+      "unseen": "Nie zauważył jej",
+      "openAnswer": "Zobacz całą odpowiedź",
+      "order": "Kolejność wynika z tego, co jest dla niego ważne, jak AI mówi o każdej marce, i trochę z osobistego gustu.",
+      "noneLeft": "Nie została żadna marka do porównania.",
+      "ruledOut": "Odpada: brakuje tego, co niezbędne ({need})",
+      "decided": {
+        "chose": "Wybrana marka: {brand}.",
+        "asked": "Najbliżej była marka {brand}, ale w odpowiedzi czegoś brakowało.",
+        "kept_looking": "Najbliżej była marka {brand}, ale to nie wystarczyło.",
+        "nobody": "Żadna marka nie była wystarczająco dobra."
+      },
+      "whyNot": "Dlaczego nie Ty? {reason}",
+      "next": {
+        "click": "Przechodzi z odpowiedzi na stronę {brand}.",
+        "search": "Szuka {brand} w wyszukiwarce. Taka wizyta nie jest widoczna jako pochodząca z AI.",
+        "ask": "Zadaje AI nowe pytanie o {brand}: {need}",
+        "look": "Szuka w innym źródle.",
+        "stop": "Przestaje szukać."
+      },
+      "note": "Ten klient jest wymyślony. To, ile czyta i jak wybiera, to założenia, a nie pomiary.",
+      "mofu": {
+        "kept": "Mają Cię na krótkiej liście",
+        "others": "Mają na liście tylko innych",
+        "none": "Nie mają nikogo na liście",
+        "decided": "Krótka lista: {brands}"
+      },
+      "tofu": {
+        "kept": "Pamiętają Cię",
+        "others": "Pamiętają tylko innych",
+        "none": "Nie pamiętają nikogo",
+        "decided": "Pamięta: {brands}"
+      }
     }
   },
   "citations": {
