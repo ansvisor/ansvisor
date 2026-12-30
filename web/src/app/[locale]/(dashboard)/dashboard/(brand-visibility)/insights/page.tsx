@@ -63,6 +63,7 @@ import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 import { StageFilter } from './_stage-filter';
+import type { BrandNote } from '@/lib/brand-notes';
 import { getDateRange } from '@/lib/date-range';
 import { AnswerExportMenu } from './_answer-export';
 import { Button, buttonVariants } from '@/components/ui/button';

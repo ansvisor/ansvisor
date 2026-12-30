@@ -7333,7 +7333,7 @@
         "revenue from AI"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -7369,11 +7369,15 @@
         },
         {
           "heading": "Templates",
-          "text": "- **Weekly Visibility Summary**: KPIs, Trend and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.\n\nA report covers whole days in UTC, today included, the same days Overview shows for that range."
+          "text": "- **Weekly Visibility Summary**: KPIs, Trend, Notes and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.\n\nA report covers whole days in UTC, today included, the same days Overview shows for that range."
         },
         {
           "heading": "Sections",
-          "text": "The full picker offers KPIs, Trend, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out."
+          "text": "The full picker offers KPIs, Trend, Notes, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out."
+        },
+        {
+          "heading": "Notes in a report",
+          "text": "**Notes** prints what your team wrote on the period's days in **Visibility › Overview**, each with its day. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the period has none. Whoever gets the report can read them, so switch **Notes** off under **Sections** before generating if they are for your team only. The names of the people who wrote them aren't printed, and the **Executive Summary** isn't written from them."
         },
         {
           "heading": "Read a report",
@@ -9354,6 +9358,11 @@
         "topics vs competitors",
         "completed actions on the trend",
         "action markers",
+        "own notes",
+        "notes on the trend",
+        "add note",
+        "campaign note",
+        "what happened that day",
         "share of funnel",
         "funnel share change",
         "funnel stages",
@@ -9385,7 +9394,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -9462,6 +9471,10 @@
         {
           "heading": "Completed actions on the trend",
           "text": "The trend also marks the latest three days on which actions were completed, each with a ✓. The list under the chart names them. Click a day with one action to open that action, or a day with several to see the completed actions. Clicking a ✓ on the chart does the same. Actions belong to the whole brand, so the topic, region and model filters don't change these marks."
+        },
+        {
+          "heading": "Your own notes on the trend",
+          "text": "Write down what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage. Admins and Managers click **Add note** under the trend, pick the **Day** and give it a **Title**; **Details** are optional. The day gets a small paper icon on the chart, one icon even with several notes, and the list under the chart names the latest five days. Click either to read; there you can also edit or delete.\n\nEveryone who can see the brand can read its notes. Only days inside the date range are drawn, and the filters don't change them. When you ask Chat why a number moved, it sees the notes of the compared days as context, never as a proven cause. **Reports** can print the period's notes too: switch the **Notes** section off to leave them out."
         },
         {
           "heading": "Rolling and Daily trend",
