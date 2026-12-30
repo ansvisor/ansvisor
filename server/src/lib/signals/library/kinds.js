@@ -48,6 +48,8 @@ export const LIBRARY_KINDS = Object.freeze({
   topic_uncovered: meta('visibility', 'medium', ['ai_visibility', 'share_of_voice']),
   topic_slipping: meta('visibility', 'medium', ['share_of_voice']),
   topic_drop: meta('visibility', 'high', ['share_of_voice', 'ai_visibility']),
+  // Named on some days and not on others (00803): one signal per topic.
+  topic_unsteady: meta('visibility', 'medium', ['ai_visibility', 'mentions']),
 
   // ── Platforms and regions ─────────────────────────────────────────────────
   platform_slipping: meta('visibility', 'medium', ['ai_visibility']),
@@ -135,7 +137,7 @@ export const LIBRARY_KINDS = Object.freeze({
  * can lead and gain at the same time; those stay independent.
  */
 export const EXCLUSIVE_KIND_GROUPS = Object.freeze([
-  Object.freeze(['topic_gap', 'topic_uncovered', 'topic_slipping', 'topic_drop']),
+  Object.freeze(['topic_gap', 'topic_uncovered', 'topic_slipping', 'topic_drop', 'topic_unsteady']),
   Object.freeze(['platform_slipping', 'platform_drop']),
   Object.freeze([
     'competitor_winning_source',

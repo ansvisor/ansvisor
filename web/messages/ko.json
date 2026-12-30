@@ -2714,6 +2714,10 @@
         "title": "{name}에서의 커버리지가 급락했습니다",
         "description": "해당 주제의 {prompts, plural, other {#개 Prompt}} 중 {to}%에 노출되고 있으며, 기존 {from}%에서 떨어졌습니다."
       },
+      "topic_unsteady": {
+        "title": "가끔 언급됨: {name}",
+        "description": "{prompts, plural, other {#개 Prompt}}에서 AI가 어떤 날은 브랜드를 언급하고 어떤 날은 언급하지 않습니다. 최근 7일 답변의 {to}%, 지난 30일 답변의 {from}%입니다."
+      },
       "platform_slipping": {
         "title": "{name}에서의 가시성이 하락하고 있습니다",
         "description": "지난주 대비 언급률이 {from}%에서 {to}%(으)로 떨어졌습니다."
@@ -4531,6 +4535,13 @@
         "titleGeneric": "주제 가시성 확대",
         "description": "이 주제의 Prompts 중 일부에만 표시되며, 나머지는 커버되지 않았습니다.",
         "goal": "주제에서 누락된 Prompts 및 하위 주제를 커버하세요."
+      },
+      "steady_topic_visibility": {
+        "title": "{targets}에서 매번 언급되기",
+        "topicTitle": "페이지 강화하기: {topic}",
+        "titleGeneric": "매번 언급되기",
+        "description": "AI가 이미 이 답변 중 일부에서 브랜드를 언급하고 있습니다. 페이지를 강화하면 모든 답변으로 넓힐 수 있습니다.",
+        "goal": "일주일 동안 이 답변의 70% 이상에서 언급되기."
       },
       "capture_fanout_opportunities": {
         "title": "{targets} 전반의 fan-out 기회 확보",

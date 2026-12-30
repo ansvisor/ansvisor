@@ -2714,6 +2714,10 @@
         "title": "انخفضت التغطية في {name}",
         "description": "أنت تظهر الآن في {to}% من {prompts, plural, zero {طلبات Prompts الخاصة به} one {طلب Prompt الخاص به} two {طلبي Prompt الخاصين به} few {# طلبات Prompts خاصة به} many {# طلب Prompt خاص به} other {# طلب Prompt خاص به}}، هبوطاً من {from}%."
       },
+      "topic_unsteady": {
+        "title": "تُذكر أحيانًا: {name}",
+        "description": "يذكرك الذكاء الاصطناعي في بعض الأيام دون غيرها في {prompts, plural, zero {# Prompts} one {# Prompt} two {# Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}: في {to}% من إجابات آخر 7 أيام، و{from}% من آخر 30 يومًا."
+      },
       "platform_slipping": {
         "title": "تراجع الظهور على {name}",
         "description": "تراجع معدل ذكرك من {from}% إلى {to}% مقارنة بالأسبوع السابق."
@@ -4541,6 +4545,13 @@
         "titleGeneric": "توسيع نطاق ظهور الموضوع",
         "description": "تظهر في جزء من Prompts هذا الموضوع؛ بينما الباقي غير مغطى.",
         "goal": "تغطية Prompts والمواضيع الفرعية الناقصة في هذا الموضوع."
+      },
+      "steady_topic_visibility": {
+        "title": "احرص على أن تُذكر في كل مرة في {targets}",
+        "topicTitle": "عزّز صفحتك: {topic}",
+        "titleGeneric": "احرص على أن تُذكر في كل مرة",
+        "description": "يذكرك الذكاء الاصطناعي بالفعل في بعض هذه الإجابات. صفحة أقوى قد تجعله يذكرك في كل إجابة.",
+        "goal": "أن تُذكر في 70% على الأقل من هذه الإجابات لمدة أسبوع."
       },
       "capture_fanout_opportunities": {
         "title": "اغتنام فرص fan-out عبر {targets}",

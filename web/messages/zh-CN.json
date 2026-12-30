@@ -2714,6 +2714,10 @@
         "title": "在 {name} 的覆盖率下降",
         "description": "您在该主题的 {prompts, plural, other {# 个 Prompt}} 中的出现比例已从 {from}% 降至 {to}%。"
       },
+      "topic_unsteady": {
+        "title": "有时被提及：{name}",
+        "description": "在 {prompts, plural, other {# 个 Prompt}} 中，AI 有些天提到您，有些天没有：最近 7 天的回答中占 {to}%，过去 30 天占 {from}%。"
+      },
       "platform_slipping": {
         "title": "在 {name} 上的可见度正在下滑",
         "description": "与上一周相比，您的提及率已从 {from}% 下滑至 {to}%。"
@@ -4504,6 +4508,13 @@
         "titleGeneric": "拓展主题可见度",
         "description": "您仅出现在该主题的部分 Prompt 中，其余部分尚未覆盖。",
         "goal": "覆盖该主题下缺失的 Prompt 与子主题。"
+      },
+      "steady_topic_visibility": {
+        "title": "在 {targets} 中每次都被提及",
+        "topicTitle": "加强您的页面：{topic}",
+        "titleGeneric": "每次都被提及",
+        "description": "AI 已在部分回答中提到您。更有力的页面有望让您出现在每个回答中。",
+        "goal": "连续一周在至少 70% 的这些回答中被提及。"
       },
       "capture_fanout_opportunities": {
         "title": "捕获 {targets} 上的 fan-out 机会",

@@ -2714,6 +2714,10 @@
         "title": "Spadek pokrycia w {name}",
         "description": "Pojawiasz się teraz w {to}% z jej {prompts, plural, one {# prompta} few {# promptów} many {# promptów} other {# prompta}}, w porównaniu z wcześniejszymi {from}%."
       },
+      "topic_unsteady": {
+        "title": "Czasem wymieniana: {name}",
+        "description": "AI w niektóre dni wymienia Twoją markę, a w inne nie, przy {prompts, plural, one {# Prompcie} few {# Promptach} many {# Promptach} other {# Promptach}}: w {to}% odpowiedzi z ostatnich 7 dni i w {from}% z ostatnich 30 dni."
+      },
       "platform_slipping": {
         "title": "Spadek widoczności w {name}",
         "description": "Twój wskaźnik wzmianek spadł z {from}% do {to}% w porównaniu z poprzednim tygodniem."
@@ -4550,6 +4554,13 @@
         "titleGeneric": "Zwiększ widoczność w tematach",
         "description": "Pojawiasz się przy części promptów z tego tematu; reszta pozostaje niepokryta.",
         "goal": "Pokryj brakujące Prompty i podtematy w tym temacie."
+      },
+      "steady_topic_visibility": {
+        "title": "Pojawiaj się za każdym razem: {targets}",
+        "topicTitle": "Wzmocnij swoją stronę: {topic}",
+        "titleGeneric": "Pojawiaj się za każdym razem",
+        "description": "AI już wymienia Cię w części tych odpowiedzi. Mocniejsza strona może sprawić, że będziesz w każdej.",
+        "goal": "Przez tydzień pojawiać się w co najmniej 70% tych odpowiedzi."
       },
       "capture_fanout_opportunities": {
         "title": "Wykorzystaj szanse fan-out w {targets}",

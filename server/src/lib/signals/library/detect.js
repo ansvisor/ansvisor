@@ -524,6 +524,65 @@ export const promptTarget = (texts) => (p) => ({
   volume: p.volume ?? 0,
 });
 
+/**
+ * The topics AI names the brand in only sometimes: the prompts
+ * unsteady_prompts (00803) gives, one signal per topic with enough of them,
+ * near-alike questions together. A topic that already has a signal of its
+ * own tonight (uncovered, partial, slipping, dropped) is left to it.
+ */
+export function unsteadyTopics({ cells, stats, names, texts, t }) {
+  const byPrompt = new Map();
+  for (const cell of cells ?? []) {
+    byPrompt.set(cell.prompt_id, [...(byPrompt.get(cell.prompt_id) ?? []), cell]);
+  }
+  const taken = new Set(
+    c
+      .topicCoverage(stats, t)
+      .filter((topic) => c.classifyTopic(topic, t))
+      .map((topic) => topic.topicId),
+  );
+  const byTopic = new Map();
+  for (const p of stats) {
+    if (!p.topic_id || taken.has(p.topic_id) || !byPrompt.has(p.prompt_id)) continue;
+    byTopic.set(p.topic_id, [...(byTopic.get(p.topic_id) ?? []), p]);
+  }
+  const found = [];
+  for (const [topicId, prompts] of byTopic) {
+    if (prompts.length < t.promptGroupMin) continue;
+    const on = prompts.flatMap((p) => byPrompt.get(p.prompt_id));
+    const share = (named, answers) => {
+      const sum = (key) => on.reduce((n, cell) => n + (Number(cell[key]) || 0), 0);
+      return Math.round((sum(named) / Math.max(sum(answers), 1)) * 100);
+    };
+    const ordered = [...prompts].sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0));
+    const target = promptTarget(texts);
+    found.push({
+      ...group(
+        'topic_unsteady',
+        'prompts',
+        ordered,
+        // A page is mapped to it, or one of the brand's has been cited for it.
+        (p) => ({
+          ...target(p),
+          mapped: Boolean(p.has_target_url || p.cur_citation_days || p.prev_citation_days),
+        }),
+        AI,
+        {
+          topicId,
+          topicName: names.get(topicId) ?? '',
+          prompts: prompts.length,
+          platforms: [...new Set(on.map((cell) => cell.platform))],
+        },
+      ),
+      dedupKey: `topic_unsteady:${topicId}`,
+      // The 30 days' share, then the last 7 days': two windows, so no change.
+      previousValue: share('named', 'answers'),
+      currentValue: share('named_7', 'answers_7'),
+    });
+  }
+  return found;
+}
+
 // ─── The families ───────────────────────────────────────────────────────────
 
 const FAMILIES = [
@@ -581,6 +640,22 @@ const FAMILIES = [
         );
       }
       return cap(found, (x) => x.payload.prompts);
+    },
+  },
+
+  {
+    // Apart from the topics': its read failing leaves theirs standing.
+    name: 'unsteady',
+    requires: ['tracking', 'topics'],
+    kinds: ['topic_unsteady'],
+    async run(ctx) {
+      const [cells, stats, names, texts] = await Promise.all([
+        rpc('unsteady_prompts', { p_brand_id: ctx.brandId }),
+        ctx.prompts(),
+        ctx.topicNames(),
+        ctx.promptTexts(),
+      ]);
+      return cap(unsteadyTopics({ cells, stats, names, texts, t }), (x) => x.payload.prompts);
     },
   },
 

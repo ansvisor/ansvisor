@@ -57,7 +57,7 @@ describe('actionTexts', () => {
   });
 
   it("holds copy for the library's definitions less the three retired (F08, G11, G13), the AC plan's and Ads', the twelve person-sent kinds, the catalog check's and Business Hub's two", () => {
-    expect(ACTION_KINDS).toHaveLength(80);
+    expect(ACTION_KINDS).toHaveLength(81);
   });
 
   it('names the weekly Business Hub reminder after the last entry’s days, with no signals tag', () => {
@@ -446,6 +446,15 @@ describe('actionTexts', () => {
 });
 
 /** A page sent from a Site Audit report (learning D2). */
+describe('actionTexts for prompts named only sometimes', () => {
+  it('names the topic when they share one, else how many prompts', () => {
+    const title = (payload: Record<string, unknown>) =>
+      actionTexts(action({ kind: 'steady_topic_visibility', payload }), t).title;
+    expect(title({ topicName: 'Subscriptions' })).toBe('Strengthen your page: Subscriptions');
+    expect(title({})).toBe('Get named every time');
+  });
+});
+
 describe('actionTexts for a page sent from Site Audit', () => {
   const tTexts = createTranslator({
     locale: 'en',

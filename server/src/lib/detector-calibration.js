@@ -228,6 +228,19 @@ export const KIND_DEFINITIONS = Object.freeze({
     config('library.dropRatio'),
   ),
 
+  // Judged in the database: named in under 70% of the last 7 days' answers.
+  topic_unsteady: define(
+    'share of the last 7 days’ answers naming the brand',
+    PERCENT,
+    'lower',
+    'share of answers (0–1)',
+    {
+      name: 'named_7 / answers_7',
+      file: 'supabase/migrations/00803_unsteady_prompts.sql',
+      value: 0.7,
+    },
+  ),
+
   // Platforms and regions.
   platform_slipping: define(
     'relative fall of the mention rate',

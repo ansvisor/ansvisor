@@ -2714,6 +2714,10 @@
         "title": "Dekking gedaald in {name}",
         "description": "U verschijnt nu in {to}% van de {prompts, plural, one {# prompt} other {# prompts}}, gedaald van {from}%."
       },
+      "topic_unsteady": {
+        "title": "Soms genoemd: {name}",
+        "description": "AI noemt u bij {prompts, plural, one {# prompt} other {# prompts}} op sommige dagen wel en op andere niet: in {to}% van de antwoorden van de afgelopen 7 dagen, {from}% van de afgelopen 30 dagen."
+      },
       "platform_slipping": {
         "title": "Zichtbaarheid loopt terug op {name}",
         "description": "Uw vermeldingspercentage liep terug van {from}% naar {to}% vergeleken met de week ervoor."
@@ -4556,6 +4560,13 @@
         "titleGeneric": "Vergroot onderwerpzichtbaarheid",
         "description": "U verschijnt op een deel van de prompts van dit onderwerp; de rest is nog niet gedekt.",
         "goal": "Dek de ontbrekende prompts en subonderwerpen van het onderwerp af."
+      },
+      "steady_topic_visibility": {
+        "title": "Word elke keer genoemd bij {targets}",
+        "topicTitle": "Versterk uw pagina: {topic}",
+        "titleGeneric": "Word elke keer genoemd",
+        "description": "AI noemt u al in een deel van deze antwoorden. Met een sterkere pagina kan dat elk antwoord worden.",
+        "goal": "Een week lang in minstens 70% van deze antwoorden genoemd worden."
       },
       "capture_fanout_opportunities": {
         "title": "Benut fan-out-kansen over {targets}",

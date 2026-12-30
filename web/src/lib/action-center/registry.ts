@@ -47,6 +47,7 @@ export type ActionKind =
   | 'expand_prompt_visibility'
   | 'capture_high_demand_prompts'
   | 'expand_topic_visibility'
+  | 'steady_topic_visibility'
   | 'capture_fanout_opportunities'
   | 'increase_authority_citations'
   | 'expand_platform_visibility'
@@ -306,6 +307,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'expand_prompt_visibility',
   'capture_high_demand_prompts',
   'expand_topic_visibility',
+  'steady_topic_visibility',
   'capture_fanout_opportunities',
   'increase_authority_citations',
   'expand_platform_visibility',

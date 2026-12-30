@@ -349,6 +349,13 @@ export function actionTexts(
       description: t(`${action.kind}.checksDescription`, { count: p.checks.length }),
     };
   }
+  // Prompts named only sometimes, all of one topic: it names the topic.
+  if (action.kind === 'steady_topic_visibility' && typeof p.topicName === 'string' && p.topicName) {
+    return {
+      title: t(`${action.kind}.topicTitle`, { topic: p.topicName }),
+      description: t(`${action.kind}.description`),
+    };
+  }
   const targets = targetLabel(p, t);
   // A store's topic whose category page is live optimizes that page (AC plan P-7).
   if (optimizesCategoryPage(action.kind, p)) {

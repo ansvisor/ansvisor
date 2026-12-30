@@ -2714,6 +2714,10 @@
         "title": "{name} kapsamı düştü",
         "description": "İçerdiği {prompts, plural, one {# Prompt} other {# Prompt}} arasından %{to} kadarında görünüyorsunuz (%{from} seviyesinden düştü)."
       },
+      "topic_unsteady": {
+        "title": "Bazen çıkıyorsunuz: {name}",
+        "description": "Yapay zekâ {prompts, plural, one {# Prompt} other {# Prompt}} için sizi bazı günler anıyor, bazı günler anmıyor: son 7 günün yanıtlarında %{to}, son 30 günde %{from}."
+      },
       "platform_slipping": {
         "title": "{name} üzerinde Görünürlük geriliyor",
         "description": "Bahsedilme oranınız bir önceki haftaya göre %{from} seviyesinden %{to} seviyesine geriledi."
@@ -4548,6 +4552,13 @@
         "titleGeneric": "Konu Görünürlüğünü genişletin",
         "description": "Bu konunun Prompt'larının bir kısmında görünüyorsunuz; geri kalanı ise kapsam dışı.",
         "goal": "Konunun eksik Prompt'larını ve alt konularını kapsayın."
+      },
+      "steady_topic_visibility": {
+        "title": "{targets} için her seferinde anılın",
+        "topicTitle": "Sayfanızı güçlendirin: {topic}",
+        "titleGeneric": "Her seferinde anılın",
+        "description": "Yapay zekâ bu yanıtların bir kısmında sizi zaten anıyor. Daha güçlü bir sayfa bunu her yanıta taşıyabilir.",
+        "goal": "Bir hafta boyunca bu yanıtların en az %70’inde anılın."
       },
       "capture_fanout_opportunities": {
         "title": "{targets} genelinde fan-out fırsatlarını yakalayın",
