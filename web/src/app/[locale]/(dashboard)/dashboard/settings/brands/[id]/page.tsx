@@ -579,14 +579,19 @@ function PauseBrandCard({
   const caughtError = useCaughtErrorText();
   const tErrors = useTranslations('brands.settings.errors');
   const tPause = useTranslations('brands.settings.pause');
+  const tWaiting = useTranslations('prompts.waiting.banner');
 
   async function handleToggle(nextActive: boolean) {
     if (!canAdmin) return;
     setSaving(true);
     try {
-      await setBrandActive(brand.id, nextActive);
+      const { waiting } = await setBrandActive(brand.id, nextActive);
       onUpdate({ isActive: nextActive });
-      toast.success(nextActive ? tPause('resumedToast') : tPause('pausedToast'));
+      toast.success(
+        nextActive ? tPause('resumedToast') : tPause('pausedToast'),
+        // The plan's room was taken meanwhile: some of its prompts wait.
+        waiting > 0 ? { description: tWaiting('title', { count: waiting }) } : undefined,
+      );
     } catch (err) {
       toast.error(caughtError(err, tErrors('save')));
     } finally {

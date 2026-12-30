@@ -1,7 +1,14 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { promptLocationCount } from '@/lib/prompt-locations';
-import { platformsToWait, settlePrompt, type SlottedPrompt } from '@/lib/prompt-slots';
-import { getPlan } from '@/config/plans';
+import { getOrgLocationUsage, promptLocationCount } from '@/lib/prompt-locations';
+import {
+  freeSlots,
+  platformsToWait,
+  settlePrompt,
+  slotUsage,
+  type SlottedPrompt,
+} from '@/lib/prompt-slots';
+import { getPlan, isCloud, isSubscriptionActive } from '@/config/plans';
+import { ORG_PLAN_COLUMNS, planFromOrgRow, type OrgPlanRow } from '@/lib/guards/plan-row';
 import { weeklyTrackingAllowed } from '@/lib/weekly-tracking';
 
 /**
@@ -47,6 +54,9 @@ export function promptsToWait(
 
 const PAGE = 1000;
 const CHUNK = 200;
+const TRACKED_COLUMNS = 'id, regions, daily_runs, tracking_frequency';
+const SLOTTED_COLUMNS =
+  'id, platforms, waiting_platforms, models, regions, daily_runs, tracking_frequency';
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
   if (error) throw new Error(error.message);
@@ -55,8 +65,8 @@ function unwrap<T>({ data, error }: { data: T | null; error: { message: string }
 
 /**
  * Makes the organization's newest tracked prompts wait until its tracked
- * locations fit `maxLocations` (-1: no limit, nothing waits). The demo
- * brand is never counted, as on the plan's own count (00390). Returns how
+ * locations fit `maxLocations` (-1: no limit, nothing waits). Only
+ * the brands the plan counts are read (countedBrandIds). Returns how
  * many now wait. Throws on a failed read or write.
  */
 export async function waitOverCapacity(
@@ -65,46 +75,17 @@ export async function waitOverCapacity(
   now: Date = new Date(),
 ): Promise<number> {
   if (maxLocations < 0) return 0;
-  const brands = unwrap(
-    await supabaseAdmin
-      .from('brands')
-      .select('id')
-      .eq('organization_id', organizationId)
-      .eq('is_demo', false),
-  ) as { id: string }[];
-  if (!brands.length) return 0;
-  const sets = unwrap(
-    await supabaseAdmin
-      .from('prompt_sets')
-      .select('id')
-      .in(
-        'brand_id',
-        brands.map((b) => b.id),
-      ),
-  ) as { id: string }[];
-  if (!sets.length) return 0;
-
-  // Every tracked prompt, newest first, a page at a time (PostgREST caps a read).
-  const tracked: TrackedPrompt[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const page = unwrap(
-      await supabaseAdmin
-        .from('prompts')
-        .select('id, regions, daily_runs, tracking_frequency')
-        .in(
-          'prompt_set_id',
-          sets.map((s) => s.id),
-        )
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false })
-        .range(from, from + PAGE - 1),
-    ) as TrackedPrompt[];
-    tracked.push(...page);
-    if (page.length < PAGE) break;
-  }
-
+  const tracked = await trackedPrompts<TrackedPrompt>(
+    await countedBrandIds(organizationId),
+    TRACKED_COLUMNS,
+  );
   const waiting = promptsToWait(await asCounted(organizationId, tracked), maxLocations);
+  await makeWait(waiting, now);
+  return waiting.length;
+}
+
+/** These tracked prompts wait for a spot (00535) from now on. */
+async function makeWait(waiting: readonly string[], now: Date): Promise<void> {
   for (let i = 0; i < waiting.length; i += CHUNK) {
     unwrap(
       await supabaseAdmin
@@ -115,7 +96,6 @@ export async function waitOverCapacity(
         .select('id'),
     );
   }
-  return waiting.length;
 }
 
 /**
@@ -140,24 +120,29 @@ async function asCounted<T extends { tracking_frequency?: string | null }>(
   );
 }
 
-/** The organization's tracked prompts, newest first, as `columns` reads them. */
-async function trackedPrompts<T>(organizationId: string, columns: string): Promise<T[]> {
+/**
+ * The organization's brands whose prompts the plan counts, as
+ * org_prompt_location_usage picks them: not the demo brand (00390), a pitch
+ * project (00677) or a paused brand (00810).
+ */
+async function countedBrandIds(organizationId: string): Promise<string[]> {
   const brands = unwrap(
     await supabaseAdmin
       .from('brands')
       .select('id')
       .eq('organization_id', organizationId)
-      .eq('is_demo', false),
+      .eq('is_demo', false)
+      .eq('is_active', true)
+      .is('pitch_expires_at', null),
   ) as { id: string }[];
-  if (!brands.length) return [];
+  return brands.map((brand) => brand.id);
+}
+
+/** These brands' tracked prompts, newest first, as `columns` reads them. */
+async function trackedPrompts<T>(brandIds: readonly string[], columns: string): Promise<T[]> {
+  if (!brandIds.length) return [];
   const sets = unwrap(
-    await supabaseAdmin
-      .from('prompt_sets')
-      .select('id')
-      .in(
-        'brand_id',
-        brands.map((b) => b.id),
-      ),
+    await supabaseAdmin.from('prompt_sets').select('id').in('brand_id', brandIds),
   ) as { id: string }[];
   if (!sets.length) return [];
   const rows: T[] = [];
@@ -196,12 +181,20 @@ export async function waitOverSlots(
 ): Promise<number> {
   if (!slots) return 0;
   const tracked = await trackedPrompts<SlottedPrompt>(
-    organizationId,
-    'id, platforms, waiting_platforms, models, regions, daily_runs, tracking_frequency',
+    await countedBrandIds(organizationId),
+    SLOTTED_COLUMNS,
   );
   const moves = platformsToWait(await asCounted(organizationId, tracked), slots);
-  if (!moves.size) return 0;
+  await makePlatformsWait(tracked, moves, now);
+  return moves.size;
+}
 
+/** These platforms of these prompts wait from now on (00564); a prompt left with nothing to run waits whole. */
+async function makePlatformsWait(
+  tracked: readonly SlottedPrompt[],
+  moves: ReadonlyMap<string, string[]>,
+  now: Date,
+): Promise<void> {
   // Prompts that end the same way are written together.
   const groups = new Map<string, { ids: string[]; patch: Record<string, unknown> }>();
   for (const prompt of tracked) {
@@ -230,7 +223,72 @@ export async function waitOverSlots(
       );
     }
   }
-  return moves.size;
+}
+
+/**
+ * Fits a brand that tracks again into the plan: a paused brand's prompts
+ * don't count (00810), so others may have taken their room since. The
+ * brand's own newest prompts past the plan's locations wait (00535), and its
+ * platforms past their slots (00564); no other brand's prompt changes. Call
+ * it once the brand is active. A pitch project or the demo brand has no part
+ * in the plan's count: nothing waits. Returns how many prompts wait, whole
+ * or on some platform. Server only (service role). Throws on a failed read
+ * or write.
+ */
+export async function fitResumedBrand(
+  organizationId: string,
+  brandId: string,
+  now: Date = new Date(),
+): Promise<number> {
+  // Read here, not through getOrgPlan: that takes a plan it can't read for
+  // Starter's, and prompts of a bigger plan would wait.
+  const { data: org, error } = await supabaseAdmin
+    .from('organizations')
+    .select(ORG_PLAN_COLUMNS)
+    .eq('id', organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!org) throw new Error('Workspace not found');
+  // An ended plan tracks nothing and keeps its prompts as they are; the next
+  // subscription fits them to its plan (add-on-sync).
+  if (isCloud() && !isSubscriptionActive((org as OrgPlanRow).subscription_status as string)) {
+    return 0;
+  }
+  const plan = planFromOrgRow(org as OrgPlanRow);
+  const max = plan.limits.maxPrompts;
+  if (max < 0 && !plan.slots) return 0;
+  const counted = await countedBrandIds(organizationId);
+  if (!counted.includes(brandId)) return 0;
+  const changed = new Set<string>();
+
+  if (max >= 0) {
+    // The other brands as the plan's own count has them.
+    const usage = await getOrgLocationUsage(supabaseAdmin, organizationId);
+    const others = usage.total - (usage.byBrand.get(brandId) ?? 0);
+    const own = await trackedPrompts<TrackedPrompt>([brandId], TRACKED_COLUMNS);
+    const waiting = promptsToWait(await asCounted(organizationId, own), Math.max(0, max - others));
+    await makeWait(waiting, now);
+    for (const id of waiting) changed.add(id);
+  }
+
+  if (plan.slots) {
+    const others = await trackedPrompts<SlottedPrompt>(
+      counted.filter((id) => id !== brandId),
+      SLOTTED_COLUMNS,
+    );
+    const used = slotUsage(await asCounted(organizationId, others));
+    const own = await trackedPrompts<SlottedPrompt>([brandId], SLOTTED_COLUMNS);
+    const ownCounted = await asCounted(organizationId, own);
+    const room: Record<string, number> = {};
+    for (const platform of slotUsage(ownCounted).keys()) {
+      const free = freeSlots(plan.slots, used, platform);
+      room[platform] = free === Infinity ? -1 : Math.floor(free);
+    }
+    const moves = platformsToWait(ownCounted, room);
+    await makePlatformsWait(own, moves, now);
+    for (const id of moves.keys()) changed.add(id);
+  }
+  return changed.size;
 }
 
 /**

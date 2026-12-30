@@ -32,7 +32,7 @@ Once every step is done or skipped, the guide says you've finished it, with **Fi
 
 The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics. Nothing sits under the **Prompts** title, so the table starts higher and shows more rows.
 
-When your plan's prompt locations are nearly or fully used, a line above the table says so, such as **2,495 / 2,600 prompt locations used**, with **Plan & usage** beside it. Each prompt uses one location for every location it tracks; paused prompts use none. To see what's left at any time, open **…** beside **Add prompt** and choose **Show usage**. For a paused brand, the band across the top of the page says tracking is paused.
+When your plan's prompt locations are nearly or fully used, a line above the table says so, such as **2,495 / 2,600 prompt locations used**, with **Plan & usage** beside it. Each prompt uses one location for every location it tracks; paused prompts, and a paused brand's prompts, use none. To see what's left at any time, open **…** beside **Add prompt** and choose **Show usage**. For a paused brand, the band across the top of the page says tracking is paused.
 
 ## Where the page's actions are
 
