@@ -22984,6 +22984,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Lingua della risposta",
+      "otherLanguage": "In un'altra lingua",
+      "answeredIn": "Risposta in {language}",
+      "formLabel": "Come compare il suo nome",
+      "form": {
+        "list": "In un elenco",
+        "text": "In una frase",
+        "table": "In una tabella"
+      },
+      "label": "Nella risposta",
+      "clear": "Cancella",
+      "placeLabel": "Dove compare per primo il tuo nome",
+      "place": {
+        "beginning": "All'inizio",
+        "middle": "A metà",
+        "end": "Alla fine"
+      }
+    },
     "chat": {
       "leastPlatform": "Quale piattaforma IA ci menziona di meno e perché?",
       "insteadOfUs": "Quali concorrenti vengono menzionati al posto nostro?",
@@ -23013,6 +23032,46 @@
       "searchAnswers": "Cerca prompt"
     },
     "overview": {
+      "language": {
+        "title": "Risposte in un'altra lingua",
+        "tip": "Le risposte arrivate in una lingua diversa da quella del loro prompt, che la nominino o no. Le risposte brevi, miste o poco chiare non vengono segnate, e i nomi di marchi e prodotti non contano. Nessun punteggio cambia.",
+        "none": "Su {read, plural, one {# risposta} other {# risposte}}, nessuna è arrivata in una lingua diversa dal suo prompt.",
+        "lead": "{other, plural, one {# risposta su {read} è arrivata} other {# risposte su {read} sono arrivate}} in una lingua diversa dal prompt.",
+        "of": "{other} su {read}",
+        "see": "Vedi",
+        "seeRow": "Vedi le risposte di {name} in un'altra lingua"
+      },
+      "naming": {
+        "language": "Lingua",
+        "view": "Vista",
+        "where": "Dove",
+        "how": "Come"
+      },
+      "forms": {
+        "title": "Come la nominano le risposte",
+        "tip": "La quota di risposte che la nominano in un elenco, in una frase (anche nei titoli) o in una tabella. Una risposta che lo fa in due modi conta in entrambi, quindi la somma può superare il 100%.",
+        "meaning": "In un elenco o in una tabella compare accanto ad altri marchi. In una frase la risposta dice qualcosa di lei.",
+        "unknown": "Formato sconosciuto",
+        "unknownTip": "La maggior parte delle risposte di questa piattaforma è arrivata senza formattazione, quindi elenchi e tabelle non si distinguono dalle frasi.",
+        "gaps": "{count, plural, one {# prompt mostra} other {# prompt mostrano}} un concorrente in un elenco o in una tabella, e mai lei",
+        "show": "Mostra",
+        "hide": "Nascondi",
+        "open": "Apri",
+        "openPrompt": "Apri la risposta a “{prompt}”",
+        "first": "{count, plural, one {È mostrato il primo.} other {Sono mostrati i primi #.}}",
+        "failed": "Caricamento non riuscito. Aggiorni la pagina per riprovare."
+      },
+      "place": {
+        "title": "Il tuo posto nella risposta",
+        "tip": "Dove compare per primo il tuo nome, per terzi del testo che il lettore vede. I link e l'elenco delle fonti non contano. Le risposte sotto le 60 parole sono escluse. La posizione è un'altra cosa: quanti brand una risposta nomina prima di te.",
+        "countedFrom": "Conteggio dal {day}",
+        "notYet": "Le risposte vengono contate qui a partire dalla prossima esecuzione del monitoraggio.",
+        "lead": "Nel {share} {answers, plural, one {della # risposta che ti nomina} other {delle # risposte che ti nominano}}, il tuo nome compare all'inizio.",
+        "byPlatform": "Per piattaforma",
+        "withCompetitors": "Tu e i tuoi concorrenti",
+        "all": "Mostra tutto",
+        "less": "Mostra meno"
+      },
       "sectionLabel": "Panoramica Menzioni",
       "loadError": "Impossibile caricare la panoramica",
       "unavailable": "I dati delle menzioni non sono ancora disponibili. Appariranno una volta preparati i dati delle menzioni.",

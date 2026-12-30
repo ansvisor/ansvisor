@@ -9150,6 +9150,9 @@ export type Database = {
           id: string
           inline_products: Json
           mention_count: number
+          language_mismatch: boolean | null
+          mention_forms: string[] | null
+          mention_place: string | null
           mention_position: number | null
           mentioned_entity_count: number | null
           model_used: string | null
@@ -9172,6 +9175,9 @@ export type Database = {
           id?: string
           inline_products?: Json
           mention_count?: number
+          language_mismatch?: boolean | null
+          mention_forms?: string[] | null
+          mention_place?: string | null
           mention_position?: number | null
           mentioned_entity_count?: number | null
           model_used?: string | null
@@ -9194,6 +9200,9 @@ export type Database = {
           id?: string
           inline_products?: Json
           mention_count?: number
+          language_mismatch?: boolean | null
+          mention_forms?: string[] | null
+          mention_place?: string | null
           mention_position?: number | null
           mentioned_entity_count?: number | null
           model_used?: string | null
@@ -12631,6 +12640,51 @@ export type Database = {
         }
         Returns: Json
       }
+      mentions_answer_forms: {
+        Args: {
+          p_brand_id: string
+          p_date_from: string
+          p_date_to?: string
+          p_platform?: string
+          p_region?: string
+          p_search?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
+      mentions_answer_language: {
+        Args: {
+          p_brand_id: string
+          p_date_from: string
+          p_date_to?: string
+          p_platform?: string
+          p_region?: string
+          p_search?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
+      mentions_answer_place: {
+        Args: {
+          p_brand_id: string
+          p_date_from: string
+          p_date_to?: string
+          p_platform?: string
+          p_region?: string
+          p_search?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
+      mentions_language_prompts: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_search?: string
+        }
+        Returns: string[]
+      }
       mentions_list: {
         Args: {
           p_brand_id: string
@@ -12640,6 +12694,9 @@ export type Database = {
           p_group?: string
           p_limit?: number
           p_offset?: number
+          p_form?: string
+          p_other_language?: boolean
+          p_place?: string
           p_platform?: string
           p_region?: string
           p_search?: string
@@ -12655,6 +12712,9 @@ export type Database = {
           p_competitor_id?: string
           p_date_from: string
           p_date_to?: string
+          p_form?: string
+          p_other_language?: boolean
+          p_place?: string
           p_platform?: string
           p_region?: string
           p_search?: string

@@ -42,7 +42,8 @@ export function countryOptions(locale: string, current?: string | null): MarketO
   );
 }
 
-function languageName(code: string, locale: string): string {
+/** A language's name in the reader's language (en → "İngilizce"); its code without one. */
+export function languageName(code: string, locale: string): string {
   try {
     const name = new Intl.DisplayNames([locale], { type: 'language' }).of(code);
     return name && name !== code ? name : code;

@@ -20,6 +20,7 @@
 
 import supabaseAdmin from '../../config/supabase.js';
 import { parseScraperResponse } from '../cloro-scraper.js';
+import { languageColumns, trackedNames } from '../answer-language.js';
 import { resultRow, shoppingCardRows } from '../cloro-result-handler.js';
 import { normalizeCitations } from '../citation-rows.js';
 import { dayChunks, HISTORY_CHUNK_DAYS, refreshCitationsDaily } from '../citations-rollups.js';
@@ -421,6 +422,11 @@ export function coreRows({ brandId, now }) {
             brandId,
             region: REGION,
             metrics,
+            language: languageColumns({
+              response: aiResponse.text,
+              prompt: prompt.text,
+              names: trackedNames(brandInfo, tracked),
+            }),
           }),
           created_at: createdAt,
         });

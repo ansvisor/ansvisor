@@ -12,7 +12,18 @@ describe('the table controls in the URL', () => {
       readMentionsTable(
         new URLSearchParams('sentiment=negative&with=c1&sort=co_mentions&group=platform'),
       ),
-    ).toEqual({ sentiment: 'negative', competitor: 'c1', sort: 'co_mentions', group: 'platform' });
+    ).toEqual({
+      sentiment: 'negative',
+      competitor: 'c1',
+      place: '',
+      form: '',
+      language: '',
+      sort: 'co_mentions',
+      group: 'platform',
+    });
+    expect(readMentionsTable(new URLSearchParams('place=end')).place).toBe('end');
+    // 'short' is stored, never a choice.
+    expect(readMentionsTable(new URLSearchParams('place=short')).place).toBe('');
     expect(
       readMentionsTable(new URLSearchParams('sentiment=angry&sort=random&group=topic')),
     ).toEqual(DEFAULT_MENTIONS_TABLE);
@@ -22,6 +33,9 @@ describe('the table controls in the URL', () => {
     expect(mentionsTableParams(DEFAULT_MENTIONS_TABLE)).toEqual({
       sentiment: null,
       with: null,
+      place: null,
+      form: null,
+      language: null,
       sort: null,
       group: null,
     });
@@ -29,10 +43,21 @@ describe('the table controls in the URL', () => {
       mentionsTableParams({
         sentiment: 'neutral',
         competitor: 'none',
+        place: 'middle',
+        form: 'table',
+        language: 'other',
         sort: 'oldest',
         group: 'prompt',
       }),
-    ).toEqual({ sentiment: 'neutral', with: 'none', sort: 'oldest', group: 'prompt' });
+    ).toEqual({
+      sentiment: 'neutral',
+      with: 'none',
+      place: 'middle',
+      form: 'table',
+      language: 'other',
+      sort: 'oldest',
+      group: 'prompt',
+    });
   });
 });
 
@@ -65,6 +90,9 @@ describe('parseMentionsList', () => {
       sentiment: null,
       position: null,
       brandsNamed: null,
+      place: null,
+      forms: [],
+      otherLanguage: null,
       topicName: null,
       coMentioned: [],
       excerpt: 'excerpt of text',

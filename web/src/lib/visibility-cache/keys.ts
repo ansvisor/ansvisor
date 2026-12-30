@@ -143,6 +143,10 @@ function mentionsListKey(args: unknown[], now: number): unknown | null {
     competitor: scalar(table.competitor),
     sort: scalar(table.sort),
     group: scalar(table.group),
+    // Only when chosen, so the keys without stay as they were.
+    ...(table.place ? { place: scalar(table.place) } : {}),
+    ...(table.form ? { form: scalar(table.form) } : {}),
+    ...(table.language ? { language: scalar(table.language) } : {}),
     page: Math.max(0, Math.trunc(page)),
   };
 }
@@ -205,6 +209,9 @@ export const CACHED_VISIBILITY_READS: Partial<
   filterOptions: () => ({}),
   mentionsOverview: (args, now) => mentionsWindowKey(args[0], now),
   mentionsList: mentionsListKey,
+  mentionsAnswerPlace: (args, now) => mentionsWindowKey(args[0], now),
+  mentionsAnswerForms: (args, now) => mentionsWindowKey(args[0], now),
+  mentionsAnswerLanguage: (args, now) => mentionsWindowKey(args[0], now),
   mentionsPerception: (args, now) => mentionsWindowKey(args[0], now),
   citationsOverview: (args) => citationsFiltersKey(args[0]),
   citationGaps: (args) => citationsFiltersKey(args[0]),

@@ -22986,6 +22986,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Idioma da resposta",
+      "otherLanguage": "Em outro idioma",
+      "answeredIn": "Respondida em {language}",
+      "formLabel": "Como seu nome aparece",
+      "form": {
+        "list": "Em uma lista",
+        "text": "Em uma frase",
+        "table": "Em uma tabela"
+      },
+      "label": "Na resposta",
+      "clear": "Limpar",
+      "placeLabel": "Onde seu nome aparece primeiro",
+      "place": {
+        "beginning": "No início",
+        "middle": "No meio",
+        "end": "No fim"
+      }
+    },
     "chat": {
       "leastPlatform": "Qual plataforma de IA nos menciona menos e por quê?",
       "insteadOfUs": "Quais concorrentes são mencionados em vez de nós?",
@@ -23015,6 +23034,46 @@
       "searchAnswers": "Pesquisar Prompts"
     },
     "overview": {
+      "language": {
+        "title": "Respostas em outro idioma",
+        "tip": "Respostas que vieram em um idioma diferente do prompt, citando você ou não. Respostas curtas, misturadas ou pouco claras não são marcadas, e nomes de marcas e produtos não contam. Nenhuma pontuação muda.",
+        "none": "De {read, plural, one {# resposta} other {# respostas}}, nenhuma veio em um idioma diferente do prompt.",
+        "lead": "{other, plural, one {# de {read} respostas veio} other {# de {read} respostas vieram}} em um idioma diferente do prompt.",
+        "of": "{other} de {read}",
+        "see": "Ver",
+        "seeRow": "Ver as respostas de {name} em outro idioma"
+      },
+      "naming": {
+        "language": "Idioma",
+        "view": "Visualização",
+        "where": "Onde",
+        "how": "Como"
+      },
+      "forms": {
+        "title": "Como as respostas citam você",
+        "tip": "A parcela das respostas que citam você em uma lista, em uma frase (títulos também) ou em uma tabela. Uma resposta que faz isso de duas formas conta nas duas, então a soma pode passar de 100%.",
+        "meaning": "Em uma lista ou tabela, você fica ao lado de outras marcas. Em uma frase, a resposta diz algo sobre você.",
+        "unknown": "Formato desconhecido",
+        "unknownTip": "A maioria das respostas desta plataforma chegou sem formatação, então não dá para distinguir listas e tabelas de frases.",
+        "gaps": "{count, plural, one {# prompt mostra} other {# prompts mostram}} um concorrente em uma lista ou tabela, e nunca você",
+        "show": "Mostrar",
+        "hide": "Ocultar",
+        "open": "Abrir",
+        "openPrompt": "Abrir a resposta de “{prompt}”",
+        "first": "{count, plural, one {O primeiro é mostrado.} other {Os primeiros # são mostrados.}}",
+        "failed": "Não foi possível carregar. Atualize a página para tentar de novo."
+      },
+      "place": {
+        "title": "Seu lugar na resposta",
+        "tip": "Onde seu nome aparece primeiro, por terços do texto que o leitor vê. Links e a lista de fontes não contam. Respostas com menos de 60 palavras ficam de fora. Posição é outra coisa: quantas marcas uma resposta cita antes de você.",
+        "countedFrom": "Contado desde {day}",
+        "notYet": "As respostas são contadas aqui a partir da sua próxima execução de monitoramento.",
+        "lead": "Em {share} {answers, plural, one {da # resposta que cita você} other {das # respostas que citam você}}, seu nome aparece no início.",
+        "byPlatform": "Por plataforma",
+        "withCompetitors": "Você e seus concorrentes",
+        "all": "Mostrar tudo",
+        "less": "Mostrar menos"
+      },
       "sectionLabel": "Visão geral de Menções",
       "loadError": "Não foi possível carregar a visão geral",
       "unavailable": "Os números de Menções ainda não estão disponíveis. Eles aparecerão assim que os dados de Menções forem preparados.",

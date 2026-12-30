@@ -4,7 +4,7 @@ route: /dashboard/mentions
 keywords: [total mentions, mention rate, net sentiment, low sample, position, prompts with mentions, other names]
 synonyms: [what does net sentiment mean, times named, mention count, sentiment score, brand alias, brand not counted]
 plan: all
-updated: 2026-12-28
+updated: 2026-12-30
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -23,7 +23,7 @@ An answer names your brand when it uses your brand name, that name without a not
 
 ## Rates, sentiment and position
 
-**Mention rate** is the responses naming you divided by the tracked responses in the period. **Prompts with mentions** counts the prompts with at least one answer naming you, out of the prompts tracked. **Net sentiment** is the positive share minus the negative share of the responses naming you, from −100 to +100. Neutral answers count in the total. It is a score such as +21, not a percentage. Point at the **(?)** on a card to see its sum with your own figures: 12 ÷ 164. **Position** is your brand's place among the brands an answer names, 1 meaning named first.
+**Mention rate** is the responses naming you divided by the tracked responses in the period. **Prompts with mentions** counts the prompts with at least one answer naming you, out of the prompts tracked. **Net sentiment** is the positive share minus the negative share of the responses naming you, from −100 to +100. Neutral answers count in the total. It is a score such as +21, not a percentage. Point at the **(?)** on a card to see its sum with your own figures: 12 ÷ 164. **Position** is your brand's place among the brands an answer names, 1 meaning named first. **Your place in the answer** is a different figure: how far down the text your name first appears.
 
 ## Low sample
 

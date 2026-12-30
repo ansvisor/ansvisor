@@ -4,6 +4,7 @@ import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-s
 import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
+import { AnswerLabels } from '@/components/brand-visibility/answer-labels';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Table,
@@ -150,6 +151,12 @@ export function MentionsTable({
                   <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     <Highlighted text={row.excerpt} names={names} />
                   </span>
+                  <AnswerLabels
+                    place={row.place}
+                    forms={row.forms}
+                    language={row.otherLanguage}
+                    className="mt-1.5"
+                  />
                 </TableCell>
                 {sentimentShown && (
                   <TableCell>
