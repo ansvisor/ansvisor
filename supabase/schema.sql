@@ -115683,7 +115683,7 @@ notify pgrst, 'reload schema';
 -- 00813: Customer simulation
 -- ============================================================================
 -- Invented customers read the real AI answers to a brand's tracked prompts,
--- and fixed rules in the web app decide whom each one picks. A model only
+-- and fixed rules on the server decide whom each one picks. A model only
 -- reads what an answer says of each brand; that reading is stored here once,
 -- so results and what-ifs are worked out from it and cost nothing more.
 --
@@ -115736,7 +115736,7 @@ create table if not exists public.simulation_audiences (
   brand_id uuid not null references public.brands(id) on delete cascade,
   -- Null: the brand's own, for every topic without one of its own.
   topic_id uuid references public.topics(id) on delete cascade,
-  -- [{ id, label, kind? }]
+  -- [{ id, label, kind?, currency?, period? }]
   needs jsonb not null default '[]'::jsonb check (jsonb_typeof(needs) = 'array'),
   -- [{ id, name, description, share, priorities, budget, mustHave, readDepth, aiTrust, threshold }]
   personas jsonb not null default '[]'::jsonb check (jsonb_typeof(personas) = 'array'),
@@ -115763,7 +115763,8 @@ create table if not exists public.simulation_readings (
   prompt_id uuid not null references public.prompts(id) on delete cascade,
   platform text not null,
   answered_at timestamptz not null,
-  -- [{ id, own, tell, from, link, price, facts }], as the engine reads them.
+  -- [{ id, name, own, tell, from, link, price, facts, quote }], as the engine
+  -- reads them. A company the brand doesn't track has an id of its name.
   brands jsonb not null check (jsonb_typeof(brands) = 'array'),
   -- What the answer says and the needs it was read for, as a hash: the same
   -- one means the same reading.
@@ -115777,6 +115778,9 @@ create index if not exists simulation_readings_prompt_idx
   on public.simulation_readings (prompt_id, platform, answered_at desc);
 create index if not exists simulation_readings_brand_idx
   on public.simulation_readings (brand_id, answered_at desc);
+
+create index if not exists simulation_readings_fingerprint_idx
+  on public.simulation_readings (brand_id, fingerprint);
 
 create table if not exists public.simulation_runs (
   id uuid primary key default gen_random_uuid(),
