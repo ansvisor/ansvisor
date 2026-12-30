@@ -11189,8 +11189,7 @@
         "outsideRemove": "Usuń {address}",
         "outsideWrong": "To nie jest adres e-mail.",
         "outsideHint": "Maksymalnie {max}. Każde uruchomienie przygotowuje e-mail z podsumowaniem i plikiem PDF. Zostanie wysłany dopiero po kliknięciu Wyślij w Skrzynce odbiorczej.",
-        "outsideRole": "Tylko Administratorzy i Menedżerowie mogą dodawać osoby spoza obszaru roboczego.",
-        "outsideTrial": "Niedostępne w bezpłatnym okresie próbnym. Wybierz plan, aby wysyłać wiadomości e-mail do osób spoza obszaru roboczego."
+        "outsideRole": "Tylko Administratorzy i Menedżerowie mogą dodawać osoby spoza obszaru roboczego."
       },
       "errors": {
         "not_found": "To zadanie już nie istnieje.",
@@ -11202,7 +11201,7 @@
         "prompt": "Określ, co Chat ma robić przy każdym uruchomieniu.",
         "zone": "Wybierz strefę czasową z listy.",
         "outside_role": "Tylko Administratorzy i Menedżerowie mogą dodawać osoby spoza obszaru roboczego.",
-        "outside_trial": "W bezpłatnym okresie próbnym nie można dodawać osób spoza obszaru roboczego.",
+        "outside_plan": "Osoby spoza obszaru roboczego można dodawać tylko w planach dla agencji.",
         "outside_max": "Maksymalnie 5 osób spoza obszaru roboczego na zadanie.",
         "outside_invalid": "Sprawdź adresy e-mail.",
         "failed": "Coś poszło nie tak. Spróbuj ponownie."
@@ -27157,6 +27156,9 @@
       "who": "Kto otrzymuje alert: osoby z dostępem do marki, które mają włączone <b>Alerty o zmianach</b> w sekcji Twoje e-maile, maksymalnie jeden e-mail dziennie na markę, oraz webhooki marki z zaznaczonym zdarzeniem <b>Wykryto alert o zmianie</b>. Zmiany są też widoczne w Widoczność › Przegląd."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse w Slacku i webhookach",
+      "channelsDescription": "Jak często Daily Pulse każdej marki trafia na jej kanał Slack i do webhooków.",
+      "savedAddresses": "Te adresy spoza przestrzeni roboczej nadal dostają e-maile tej marki. Usuń te, które nie powinny ich dostawać, i zapisz.",
       "title": "Wysyłaj do osób spoza przestrzeni roboczej",
       "description": "Klient lub menedżer bez miejsca w Ansvisor może również otrzymywać podsumowania marki. Nigdy nie otrzyma e-maili z zatwierdzeniami ani dotyczących konta.",
       "sends": "Daily Pulse · Tygodniowe podsumowanie AI Traffic · Podsumowanie miesiąca",

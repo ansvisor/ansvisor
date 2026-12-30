@@ -16,6 +16,8 @@ export interface GuideTopic {
   href?: string;
   /** Only admins and managers can do it. */
   manage?: boolean;
+  /** About sending to clients: only where that is offered (clientSendingOffered). */
+  clients?: boolean;
 }
 
 const TRACKED = '/dashboard/prompts/tracked';
@@ -155,7 +157,7 @@ export const GUIDE_TOPICS: Readonly<Record<string, readonly GuideTopic[]>> = {
     { id: 'inboxOk', steps: 2, href: '/dashboard/chat/inbox' },
     { id: 'mInboxDaily', steps: 3, href: '/dashboard/chat/inbox' },
     { id: 'mInboxRuns', steps: 3, href: '/dashboard/chat/inbox' },
-    { id: 'mInboxOutside', steps: 3, href: '/dashboard/chat/inbox' },
+    { id: 'mInboxOutside', steps: 3, href: '/dashboard/chat/inbox', clients: true },
   ],
   skills: [
     { id: 'skillRun', steps: 3, href: '/dashboard/chat/skills' },
@@ -180,7 +182,7 @@ export const GUIDE_TOPICS: Readonly<Record<string, readonly GuideTopic[]>> = {
     { id: 'mJobLast', steps: 3, href: '/dashboard/chat/scheduled' },
     { id: 'mJobEdit', steps: 3, href: '/dashboard/chat/scheduled' },
     { id: 'mJobChanged', steps: 3, href: '/dashboard/chat/scheduled' },
-    { id: 'mJobOutside', steps: 3, href: '/dashboard/chat/scheduled' },
+    { id: 'mJobOutside', steps: 3, href: '/dashboard/chat/scheduled', clients: true },
   ],
   nextGoal: [
     { id: 'passRival', steps: 3, href: '/dashboard/competitors' },
@@ -486,7 +488,13 @@ export const GUIDE_TOPICS: Readonly<Record<string, readonly GuideTopic[]>> = {
     { id: 'mNotBrand', steps: 3, href: '/dashboard/settings/notifications' },
     { id: 'mNotScore', steps: 3, href: '/dashboard/settings/notifications', manage: true },
     { id: 'mNotChange', steps: 2, href: '/dashboard/settings/notifications', manage: true },
-    { id: 'mNotClient', steps: 3, href: '/dashboard/settings/notifications', manage: true },
+    {
+      id: 'mNotClient',
+      steps: 3,
+      href: '/dashboard/settings/notifications',
+      manage: true,
+      clients: true,
+    },
     { id: 'mNotOff', steps: 2, href: '/dashboard/settings/notifications' },
   ],
   sBilling: [
@@ -512,6 +520,10 @@ export const GUIDE_TOPICS: Readonly<Record<string, readonly GuideTopic[]>> = {
 /** Every topic of the tabs given, in order. */
 export const topicsOf = (rowIds: readonly string[]): { rowId: string; topic: GuideTopic }[] =>
   rowIds.flatMap((rowId) => (GUIDE_TOPICS[rowId] ?? []).map((topic) => ({ rowId, topic })));
+
+/** The topics a workspace sees: those on sending to clients only where it is offered. */
+export const topicsFor = (topics: readonly GuideTopic[], clientSending: boolean): GuideTopic[] =>
+  topics.filter((topic) => clientSending || !topic.clients);
 
 /** What a step calls each thing on the screen: the message the screen itself shows. */
 export const GUIDE_NAMES: Readonly<Record<string, string>> = {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { PLANS } from '@/config/plans';
 import { workAreasOf, type WorkAreaId } from '@/lib/menu-access';
+import { clientSendingOffered } from '@/lib/agency-plans';
 import { createClient } from '@/lib/supabase/server';
 import { modeDenial } from '../agent-rules';
 import { readAgentContext, type AgentContext } from '../agents';
@@ -8,6 +9,7 @@ import { planGateLock } from '../plan-facts';
 import { chatActor } from '../run-api';
 import {
   AGENT_PRESETS,
+  CLIENT_PRESET,
   FULL_AUTO_PLAN,
   presetGate,
   presetOffered,
@@ -61,22 +63,27 @@ export async function readPresetLocks(): Promise<Record<string, PresetLock>> {
   }
 }
 
+const WITHOUT_CLIENTS = AGENT_PRESETS.filter((preset) => preset.id !== CLIENT_PRESET);
+
 /**
  * The ready-to-use agents as this install offers them to the signed-in
  * person's workspace (presetsOnInstall): the AEO Operator only where
- * CHAT_OPERATOR is on for it. A workspace that can't be read gets the
- * install's list without the agents a workspace flag narrows.
+ * CHAT_OPERATOR is on for it, the Agency Client Reporter only where sending
+ * to clients is offered. A workspace that can't be read gets the install's
+ * list without the agents a workspace flag or plan narrows.
  */
 export async function readOfferedPresets(): Promise<AgentPreset[]> {
   try {
     const actor = await chatActor();
-    return presetsOnInstall(
-      AGENT_PRESETS,
-      actor instanceof NextResponse ? null : actor.organizationId,
-    );
+    if (actor instanceof NextResponse) return presetsOnInstall(WITHOUT_CLIENTS, null);
+    const plan = (await readAgentContext(actor))?.plan;
+    const clients =
+      !!plan &&
+      clientSendingOffered({ isCloud: !plan.selfHosted, contractPlan: plan.contractPlan });
+    return presetsOnInstall(clients ? AGENT_PRESETS : WITHOUT_CLIENTS, actor.organizationId);
   } catch (err) {
     console.error('[chat/agents] could not read the workspace for its ready-to-use agents:', err);
-    return presetsOnInstall(AGENT_PRESETS, null);
+    return presetsOnInstall(WITHOUT_CLIENTS, null);
   }
 }
 

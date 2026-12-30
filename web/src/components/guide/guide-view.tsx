@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { siteConfig } from '@/config/site';
 import type { GuideArea, GuideRow } from '@/lib/guide';
-import { topicsOf } from '@/lib/guide-topics';
+import { topicsFor, topicsOf } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
 
 // Every way out of the Guide looks alike: a small outlined button.
@@ -39,6 +39,7 @@ export function GuideView({
   openArea,
   ask,
   canManage,
+  clientSending,
   done = NONE,
   onDo,
   inAddress = true,
@@ -55,6 +56,8 @@ export function GuideView({
   /** Puts a question in Chat; none where Chat isn't there. */
   ask?: (question: string) => void;
   canManage: boolean;
+  /** Whether the topics on sending to clients show (clientSendingOffered). */
+  clientSending: boolean;
   /** The topics done together to the end, for the counts and ticks. */
   done?: ReadonlySet<string>;
   /** Does a topic together on its page; none where there is nothing to do it on. */
@@ -87,7 +90,10 @@ export function GuideView({
   }
   /** How far the person is in an area's topics; none for an area without any. */
   const progress = (each: GuideArea) => {
-    const topics = topicsOf(each.rows.map((row) => row.id)).map(({ topic }) => topic.id);
+    const topics = topicsFor(
+      topicsOf(each.rows.map((row) => row.id)).map(({ topic }) => topic),
+      clientSending,
+    ).map((topic) => topic.id);
     const count = topics.filter((id) => done.has(id)).length;
     return topics.length > 0 ? { count, total: topics.length } : null;
   };
@@ -196,6 +202,7 @@ export function GuideView({
               OpenLink={OpenLink}
               pages={pages}
               canManage={canManage}
+              clientSending={clientSending}
               done={done}
               onDo={onDo}
               ask={ask}

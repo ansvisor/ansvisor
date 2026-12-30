@@ -11143,8 +11143,7 @@
         "outsideRemove": "移除 {address}",
         "outsideWrong": "不是有效的电子邮件地址。",
         "outsideHint": "最多 {max} 个。每次运行都会准备包含摘要和 PDF 的电子邮件。仅当您在收件箱中点击“发送”时才会发出。",
-        "outsideRole": "只有管理员和经理可以添加工作区外部人员。",
-        "outsideTrial": "免费试用中不可用。请选择方案以向工作区外部人员发送电子邮件。"
+        "outsideRole": "只有管理员和经理可以添加工作区外部人员。"
       },
       "errors": {
         "not_found": "此任务已不存在。",
@@ -11156,7 +11155,7 @@
         "prompt": "请说明 Chat 每次运行要执行的操作。",
         "zone": "请从列表中选择一个时区。",
         "outside_role": "只有管理员和经理可以添加工作区外部人员。",
-        "outside_trial": "免费试用期内无法添加工作区外部人员。",
+        "outside_plan": "只有代理机构方案可以添加工作区外部人员。",
         "outside_max": "每次作业最多添加 5 位工作区外部人员。",
         "outside_invalid": "请检查电子邮件地址。",
         "failed": "操作失败，请重试。"
@@ -27111,6 +27110,9 @@
       "who": "接收对象：在“您的电子邮件”中保持开启<b>变化提醒</b>的品牌成员（每个品牌每天最多一封电子邮件），以及勾选了<b>检测到变化提醒</b>的品牌 Webhook。变化也会显示在“可见度 › 概览”中。"
     },
     "outsideEmails": {
+      "channelsTitle": "Slack 和 webhook 上的 Daily Pulse",
+      "channelsDescription": "每个品牌的 Daily Pulse 发送到其 Slack 频道和 webhook 的频率。",
+      "savedAddresses": "这些工作区以外的地址仍会收到该品牌的邮件。请移除不应再接收的地址，然后保存。",
       "title": "发送给工作区以外的人员",
       "description": "没有 Ansvisor 席位的客户或经理也可以收到品牌摘要。他们不会收到审批或账户邮件。",
       "sends": "每日 Pulse · AI Traffic 每周摘要 · 月度总结",

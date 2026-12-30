@@ -11187,8 +11187,7 @@
         "outsideRemove": "{address} adresini kaldır",
         "outsideWrong": "Bu geçerli bir e-posta adresi değil.",
         "outsideHint": "En fazla {max}. Her çalıştırma özet ve PDF içeren e-postalarını hazırlar. Yalnızca Gelen Kutusu'nda Gönder'e tıkladığınızda gider.",
-        "outsideRole": "Yalnızca Adminler ve Yöneticiler çalışma alanı dışından kişi ekleyebilir.",
-        "outsideTrial": "Ücretsiz denemede kullanılamaz. Çalışma alanınızın dışındaki kişilere e-posta göndermek için bir plan seçin."
+        "outsideRole": "Yalnızca Adminler ve Yöneticiler çalışma alanı dışından kişi ekleyebilir."
       },
       "errors": {
         "not_found": "Bu görev artık yok.",
@@ -11200,7 +11199,7 @@
         "prompt": "Chat'in her çalıştırmada ne yapacağını belirtin.",
         "zone": "Listeden bir saat dilimi seçin.",
         "outside_role": "Yalnızca Adminler ve Yöneticiler çalışma alanı dışından kişi ekleyebilir.",
-        "outside_trial": "Ücretsiz denemede çalışma alanı dışından kişiler eklenemez.",
+        "outside_plan": "Çalışma alanı dışından kişiler yalnızca ajans planlarında eklenebilir.",
         "outside_max": "İş başına çalışma alanı dışından en fazla 5 kişi.",
         "outside_invalid": "E-posta adreslerini kontrol edin.",
         "failed": "Bu işlem gerçekleştirilemedi. Yeniden deneyin."
@@ -27155,6 +27154,9 @@
       "who": "Kimler haberdar olur: E-postalarınız bölümünde <b>Değişim uyarıları</b> açık olan marka ekibi (marka başına günde en fazla bir e-posta) ve <b>Değişim uyarısı tespit edildi</b> seçeneği işaretli marka webhook'ları. Değişimler ayrıca Görünürlük › Genel Bakış'ta görünür."
     },
     "outsideEmails": {
+      "channelsTitle": "Slack ve webhook'larda Daily Pulse",
+      "channelsDescription": "Her markanın Daily Pulse'ının Slack kanalına ve webhook'larına ne sıklıkla gideceği.",
+      "savedAddresses": "Çalışma alanı dışındaki bu adresler bu markanın e-postalarını hâlâ alıyor. Almaması gerekenleri kaldırıp kaydedin.",
       "title": "Çalışma alanı dışındaki kişilere gönder",
       "description": "Ansvisor koltuğu olmayan bir müşteri veya yönetici de bir markanın özetlerini alabilir. Onaylar ya da hesap e-postaları asla gönderilmez.",
       "sends": "Daily Pulse · AI Trafik haftalık özeti · Aylık özet",

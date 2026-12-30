@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import { PlanProvider } from '@/components/providers/plan-provider';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import { defaultChoices } from '@/lib/notification-preferences';
 import type { NotificationPreferencesState } from '@/lib/actions/notification-preferences';
@@ -130,9 +131,15 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
-async function render({ isLocked = false, chat = true } = {}) {
+async function render({
+  isLocked = false,
+  chat = true,
+  plan,
+}: { isLocked?: boolean; chat?: boolean; plan?: 'growth' | 'agency' } = {}) {
+  if (plan) vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -140,7 +147,16 @@ async function render({ isLocked = false, chat = true } = {}) {
           <UpgradeDialogContext.Provider
             value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
           >
-            <NotificationsSection />
+            {plan ? (
+              <PlanProvider
+                planId={plan === 'agency' ? 'enterprise' : 'growth'}
+                contractPlan={plan === 'agency' ? 'agency_10' : null}
+              >
+                <NotificationsSection />
+              </PlanProvider>
+            ) : (
+              <NotificationsSection />
+            )}
           </UpgradeDialogContext.Provider>
         </ChatAgenticProvider>
       </NextIntlClientProvider>,
@@ -210,6 +226,33 @@ describe('NotificationsSection', () => {
     expect(container.textContent).toContain('Visibility score alerts');
     expect(container.querySelector('#change-alerts')).not.toBeNull();
     expect(container.textContent).not.toContain('Send to people outside the workspace');
+  });
+
+  it('offers outside recipients on an agency plan only', async () => {
+    await render({ plan: 'agency' });
+    expect(container.textContent).toContain('Send to people outside the workspace');
+    expect(container.querySelector('#outside-recipients-b1')).not.toBeNull();
+  });
+
+  it('keeps how often the Pulse goes to Slack without an agency plan, and lets saved addresses go', async () => {
+    await render({ plan: 'growth' });
+    expect(container.textContent).not.toContain('Send to people outside the workspace');
+    expect(container.textContent).toContain('Daily Pulse on Slack and webhooks');
+    for (const id of ['outside-recipients-b1', 'outside-digest-b1', 'outside-monthly-b1']) {
+      expect(container.querySelector(`#${id}`)).toBeNull();
+    }
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[aria-label="Remove client@partner.test"]')!
+        .click(),
+    );
+    const save = [...container.querySelectorAll('[data-brand="b1"] button')].filter(
+      (b) => b.textContent === 'Save changes',
+    );
+    await act(async () => (save.at(-1) as HTMLButtonElement).click());
+    const puts = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT');
+    expect(JSON.parse(puts[0][1].body)).toMatchObject({ brandId: 'b1', recipients: [] });
+    expect(container.querySelector('[data-slot="saved-addresses"]')).toBeNull();
   });
 
   it('leaves out Agents and Chat while Chat is off', async () => {

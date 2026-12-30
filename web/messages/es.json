@@ -11193,8 +11193,7 @@
         "outsideRemove": "Eliminar {address}",
         "outsideWrong": "No es una dirección de correo electrónico válida.",
         "outsideHint": "Hasta {max}. Cada ejecución prepara su correo electrónico con el resumen y el PDF. Solo se envía cuando hace clic en Enviar en su bandeja de entrada.",
-        "outsideRole": "Solo los Administradores y Gestores pueden añadir personas fuera del espacio de trabajo.",
-        "outsideTrial": "No disponible en la prueba gratuita. Elija un plan para enviar correos electrónicos a personas fuera de su espacio de trabajo."
+        "outsideRole": "Solo los Administradores y Gestores pueden añadir personas fuera del espacio de trabajo."
       },
       "errors": {
         "not_found": "Esta tarea ya no existe.",
@@ -11206,7 +11205,7 @@
         "prompt": "Indique qué hace Chat en cada ejecución.",
         "zone": "Elija una zona horaria de la lista.",
         "outside_role": "Solo los Administradores y Gestores pueden añadir personas fuera del espacio de trabajo.",
-        "outside_trial": "No se pueden añadir personas fuera del espacio de trabajo durante la prueba gratuita.",
+        "outside_plan": "Solo se pueden añadir personas fuera del espacio de trabajo con un plan de agencia.",
         "outside_max": "Hasta 5 personas fuera del espacio de trabajo por tarea.",
         "outside_invalid": "Revise las direcciones de correo electrónico.",
         "failed": "No funcionó. Inténtelo de nuevo."
@@ -27161,6 +27160,9 @@
       "who": "Quién recibe el aviso: las personas de la marca que mantienen activadas las <b>Alertas de cambios</b> en Sus correos electrónicos, como máximo un correo al día por marca, y los webhooks de la marca que tengan marcado <b>Alerta de cambio detectada</b>. Los cambios también aparecen en Visibilidad › Resumen."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse en Slack y webhooks",
+      "channelsDescription": "Con qué frecuencia el Daily Pulse de cada marca llega a su canal de Slack y a sus webhooks.",
+      "savedAddresses": "Estas direcciones ajenas al espacio de trabajo siguen recibiendo los correos de esta marca. Quite las que no deban recibirlos y guarde.",
       "title": "Enviar a personas ajenas al espacio de trabajo",
       "description": "Un cliente o un gestor sin puesto en Ansvisor también puede recibir los resúmenes de una marca. Nunca recibirá aprobaciones ni correos de la cuenta.",
       "sends": "Daily Pulse · Resumen semanal de tráfico IA · Resumen mensual",

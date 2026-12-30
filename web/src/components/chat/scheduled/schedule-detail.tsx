@@ -29,7 +29,7 @@ import {
 } from '@/lib/actions/chat-schedules';
 import { percentOf } from '@/lib/chat/agent-view';
 import { DELIVER_CHOICES, type DeliverChoice } from '@/lib/chat/schedule/deliver-choices';
-import { OUTSIDE_MAX, outsideAddress } from '@/lib/chat/schedule/outside';
+import { OUTSIDE_MAX, outsideAddress, type OutsideLock } from '@/lib/chat/schedule/outside';
 import type { ScheduleListItem, ScheduleRunView } from '@/lib/chat/schedule/views';
 import { nextRuns, readWhen, whenHint, whenPhrase, type WhenWords } from '@/lib/chat/schedule/when';
 import { cn } from '@/lib/utils';
@@ -48,7 +48,7 @@ import { runDotOf, useScheduleWords } from './schedule-words';
  * a share of the monthly AI limit — never dollars. Only its creator edits
  * it; an Admin switches or deletes it. Under Deliver to, people outside the
  * workspace (W4-28): up to 5 addresses, added by an Admin or a Manager out
- * of the free trial (`outsideLock` says why not); each run's e-mail to them
+ * of an agency plan (`outsideLock` says why not); each run's e-mail to them
  * waits in the Inbox for a Send.
  */
 export function ScheduleDetail({
@@ -58,7 +58,7 @@ export function ScheduleDetail({
   initial: {
     job: ScheduleListItem;
     runs: ScheduleRunView[];
-    outsideLock?: 'role' | 'trial' | null;
+    outsideLock?: OutsideLock | null;
   };
   now?: Date;
 }) {
@@ -305,76 +305,84 @@ export function ScheduleDetail({
               ))}
             </div>
           </div>
-          <div className="grid gap-1" data-slot="schedule-outside">
-            <label htmlFor="schedule-outside" className="text-xs font-medium text-muted-foreground">
-              {tDetail('outside')}
-            </label>
-            {outside.length > 0 && (
-              <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-                {outside.map((address) => (
-                  <li
-                    key={address}
-                    className="inline-flex items-center gap-1 rounded-full border bg-muted/40 py-0.5 pe-1 ps-2.5 text-[12px]"
-                  >
-                    {address}
-                    {editable && (
-                      <button
-                        type="button"
-                        data-action="schedule.outsideRemove"
-                        aria-label={tDetail('outsideRemove', { address })}
-                        disabled={busy}
-                        onClick={() => setOutside(outside.filter((a) => a !== address))}
-                        className="rounded-full p-0.5 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                      >
-                        <X aria-hidden className="size-3" />
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {editable && !outsideLock && outside.length < OUTSIDE_MAX && (
-              <div className="flex gap-1.5">
-                <Input
-                  id="schedule-outside"
-                  type="email"
-                  data-action="schedule.outside"
-                  value={typed}
-                  placeholder={tDetail('outsidePlaceholder')}
-                  disabled={busy}
-                  aria-invalid={typedWrong || undefined}
-                  onChange={(e) => setTyped(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addOutside();
-                    }
-                  }}
-                  className="text-[13px]"
-                />
-                <Button
-                  variant="outline"
-                  data-action="schedule.outsideAdd"
-                  disabled={busy || !typedAddress}
-                  onClick={addOutside}
-                >
-                  {tDetail('outsideAdd')}
-                </Button>
-              </div>
-            )}
-            <p
-              className={cn(
-                'm-0 text-xs',
-                typedWrong ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground',
+          {/* Without an agency plan only addresses it already has show, to take off. */}
+          {(outsideLock !== 'plan' || job.external.length > 0) && (
+            <div className="grid gap-1" data-slot="schedule-outside">
+              <label
+                htmlFor="schedule-outside"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                {tDetail('outside')}
+              </label>
+              {outside.length > 0 && (
+                <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+                  {outside.map((address) => (
+                    <li
+                      key={address}
+                      className="inline-flex items-center gap-1 rounded-full border bg-muted/40 py-0.5 pe-1 ps-2.5 text-[12px]"
+                    >
+                      {address}
+                      {editable && (
+                        <button
+                          type="button"
+                          data-action="schedule.outsideRemove"
+                          aria-label={tDetail('outsideRemove', { address })}
+                          disabled={busy}
+                          onClick={() => setOutside(outside.filter((a) => a !== address))}
+                          className="rounded-full p-0.5 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        >
+                          <X aria-hidden className="size-3" />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               )}
-            >
-              {typedWrong
-                ? tDetail('outsideWrong')
-                : outsideLock
-                  ? tDetail(outsideLock === 'role' ? 'outsideRole' : 'outsideTrial')
-                  : tDetail('outsideHint', { max: OUTSIDE_MAX })}
-            </p>
-          </div>
+              {editable && !outsideLock && outside.length < OUTSIDE_MAX && (
+                <div className="flex gap-1.5">
+                  <Input
+                    id="schedule-outside"
+                    type="email"
+                    data-action="schedule.outside"
+                    value={typed}
+                    placeholder={tDetail('outsidePlaceholder')}
+                    disabled={busy}
+                    aria-invalid={typedWrong || undefined}
+                    onChange={(e) => setTyped(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addOutside();
+                      }
+                    }}
+                    className="text-[13px]"
+                  />
+                  <Button
+                    variant="outline"
+                    data-action="schedule.outsideAdd"
+                    disabled={busy || !typedAddress}
+                    onClick={addOutside}
+                  >
+                    {tDetail('outsideAdd')}
+                  </Button>
+                </div>
+              )}
+              {outsideLock !== 'plan' && (
+                <p
+                  className={cn(
+                    'm-0 text-xs',
+                    typedWrong ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground',
+                  )}
+                >
+                  {typedWrong
+                    ? tDetail('outsideWrong')
+                    : outsideLock
+                      ? tDetail('outsideRole')
+                      : tDetail('outsideHint', { max: OUTSIDE_MAX })}
+                </p>
+              )}
+            </div>
+          )}
           {recurring && (
             <div className="flex items-start gap-2.5">
               <FormSwitch

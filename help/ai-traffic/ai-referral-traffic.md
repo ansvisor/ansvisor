@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [google search last 28 days, provisional google clicks, search console 24 hours, hubspot deals won, deals on the revenue card, ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-12-28
-last_checked: 2026-11-30
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -118,4 +118,4 @@ ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok, DeepSeek, Meta AI, You.com, 
 
 Every Monday, your weekly summary shows each brand's AI visits for the week before and the change, if the brand had AI visits that week or the one before. It's one e-mail with all your brands and your other weekly e-mails.
 
-Each person picks **Every Monday** or **Off** for it under **Your e-mails** in **Settings › Notifications**, for all their brands or one brand apart. People outside the workspace get an e-mail of its own: AI visits with the change, the top platform, the summary line, visits by day and platform, and the top changes. An Admin sets it for people outside the workspace under the brand; they don't get it while the brand's Daily Pulse is **Off**. The e-mail is on Ansvisor Cloud only, for paying workspaces, not during a free trial.
+Each person picks **Every Monday** or **Off** for it under **Your e-mails** in **Settings › Notifications**, for all their brands or one brand apart. People outside the workspace get an e-mail of its own: AI visits with the change, the top platform, the summary line, visits by day and platform, and the top changes. On agency plans, an Admin sets it for people outside the workspace under the brand; they don't get it while the brand's Daily Pulse is **Off**. The e-mail is on Ansvisor Cloud only, for paying workspaces, not during a free trial.

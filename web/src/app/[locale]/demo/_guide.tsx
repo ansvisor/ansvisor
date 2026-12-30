@@ -97,6 +97,7 @@ export function GuideDemoView() {
         // Doing it on your own pages starts with having them.
         onDo={(_topic, href) => lock(lockOf(href))}
         canManage
+        clientSending={false}
         inAddress={false}
       />
     </>

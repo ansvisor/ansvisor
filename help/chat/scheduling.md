@@ -4,8 +4,8 @@ route: /dashboard/chat/scheduled
 keywords: [schedule, scheduled job, scheduled page, every monday, recurring report, ready by, due time, due date, keep working, create schedule, repeat, run now, take over, no change, didn't run, paused, job time zone, outside the workspace, client email, external recipient]
 synonyms: [run later, run on repeat, weekly report automatically, remind me, automate a chat, email a client, send report to customer]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -69,11 +69,11 @@ Click a job to change its name, what Chat does each run, **When** (the next thre
 
 ## People outside your workspace
 
-A job can also e-mail up to 5 people outside your workspace, such as a client. Add their addresses under **People outside your workspace** on the job's page. Only Admins and Managers can add them, and not during the free trial.
+On agency plans and self-hosted installs, a job can also e-mail up to 5 people outside your workspace, such as a client. Admins and Managers add them under **People outside your workspace** on the job's page. On other plans the field isn't there; saved addresses can still be removed.
 
 Chat never sends these by itself, not even on Full auto. Each run prepares the e-mail, and your **Inbox** shows a card such as **Send to jane@client.com** with what it says and the PDF attached. Nothing goes until you click **Send**; **Cancel** drops it. A card not sent within 7 days expires.
 
-The recipient gets only the summary and the report's PDF, with no links into Ansvisor, and a last line saying you sent it from your workspace via Ansvisor. Replies come to you. A workspace can send 50 of these a day. Each Send and Cancel is in the Activity log.
+They get only the summary and the report's PDF, with no links into Ansvisor, and a last line saying you sent it via Ansvisor. Replies come to you. A workspace can send 50 of these a day. Each Send and Cancel is in the Activity log.
 
 ## Who sees what
 

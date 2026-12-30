@@ -11197,8 +11197,7 @@
         "outsideRemove": "Remover {address}",
         "outsideWrong": "Este não é um endereço de e-mail válido.",
         "outsideHint": "Até {max}. Cada execução prepara o e-mail delas com o resumo e o PDF. Ele só é enviado quando você clica em Enviar na sua Caixa de entrada.",
-        "outsideRole": "Apenas Administradores e Gerentes adicionam pessoas fora do espaço de trabalho.",
-        "outsideTrial": "Não disponível no teste gratuito. Escolha um plano para enviar e-mails a pessoas fora do seu espaço de trabalho."
+        "outsideRole": "Apenas Administradores e Gerentes adicionam pessoas fora do espaço de trabalho."
       },
       "errors": {
         "not_found": "Esta tarefa não existe mais.",
@@ -11210,7 +11209,7 @@
         "prompt": "Diga o que o Chat faz a cada execução.",
         "zone": "Escolha um fuso horário da lista.",
         "outside_role": "Apenas Administradores e Gerentes adicionam pessoas fora do espaço de trabalho.",
-        "outside_trial": "Pessoas fora do espaço de trabalho não podem ser adicionadas no teste gratuito.",
+        "outside_plan": "Pessoas fora do espaço de trabalho só podem ser adicionadas em planos de agência.",
         "outside_max": "Até 5 pessoas fora do espaço de trabalho por tarefa.",
         "outside_invalid": "Verifique os endereços de e-mail.",
         "failed": "Algo deu errado. Tente novamente."
@@ -27165,6 +27164,9 @@
       "who": "Quem recebe: as pessoas da marca que mantêm <b>Alertas de mudança</b> ativado em Seus e-mails, no máximo um e-mail por dia por marca, e os webhooks da marca que marcam <b>Alerta de mudança detectado</b>. As mudanças também aparecem em Visibilidade › Visão geral."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse no Slack e em webhooks",
+      "channelsDescription": "Com que frequência o Daily Pulse de cada marca vai para o canal do Slack e os webhooks dela.",
+      "savedAddresses": "Estes endereços fora do workspace ainda recebem os e-mails desta marca. Remova os que não devem receber e salve.",
       "title": "Enviar para pessoas fora do workspace",
       "description": "Um cliente ou um gerente sem acesso ao Ansvisor também pode receber os resumos de uma marca. Essas pessoas nunca recebem aprovações nem e-mails da conta.",
       "sends": "Daily Pulse · Resumo semanal de tráfego de IA · Resumo mensal",

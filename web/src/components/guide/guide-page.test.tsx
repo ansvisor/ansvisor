@@ -49,6 +49,7 @@ vi.mock('@/components/providers/menu-access-provider', () => ({
 }));
 vi.mock('@/components/providers/plan-provider', () => ({
   usePlanContext: () => ({ noCardTrial: state.noCardTrial }),
+  useClientSending: () => true,
 }));
 vi.mock('@/hooks/use-feature-gate', () => ({
   useFeatureGate: () => ({ canUse: state.canUse, isCloud: true }),

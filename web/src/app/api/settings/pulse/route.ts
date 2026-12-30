@@ -3,6 +3,9 @@ import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { writeRefusal } from '@/lib/subscription-guard';
 import { parseRecipients } from '@/lib/pulse-recipients';
+import { clientSendingOffered } from '@/lib/agency-plans';
+import { isCloud } from '@/config/plans';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { allowedBrands, hasBrandAccess, readBrandAccess } from '@/lib/brand-access';
 
 /**
@@ -14,7 +17,9 @@ import { allowedBrands, hasBrandAccess, readBrandAccess } from '@/lib/brand-acce
  * Auth model (same bar as the webhook config RLS):
  * - GET: any signed-in org member sees the frequency/recipients of each
  *   brand they may use (BRAND-ACCESS: All brands, or the ones shared with them).
- * - PUT: admins and managers change them, on a brand they may use.
+ * - PUT: admins and managers change them, on a brand they may use. A new
+ *   address needs an agency plan (clientSendingOffered); without one, those
+ *   saved before can only be taken off.
  */
 
 const FREQUENCIES = ['daily', 'weekly', 'notable', 'off'] as const;
@@ -149,6 +154,21 @@ export async function PUT(request: Request) {
     !hasBrandAccess(access, brand.id)
   ) {
     return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
+  }
+
+  if (recipients.length) {
+    const { data: saved, error: savedError } = await supabaseAdmin
+      .from('pulse_settings')
+      .select('recipients')
+      .in('brand_id', [brandId]);
+    if (savedError) return NextResponse.json({ error: savedError.message }, { status: 500 });
+    const kept = new Set<string>(saved?.[0]?.recipients ?? []);
+    if (recipients.some((address) => !kept.has(address))) {
+      const { contractPlan } = await getOrgPlan(ctx.profile.organization_id);
+      if (!clientSendingOffered({ isCloud: isCloud(), contractPlan })) {
+        return NextResponse.json({ error: 'agency_plan_required' }, { status: 403 });
+      }
+    }
   }
 
   const { error } = await supabaseAdmin.from('pulse_settings').upsert(

@@ -11199,8 +11199,7 @@
         "outsideRemove": "{address} entfernen",
         "outsideWrong": "Das ist keine gültige E-Mail-Adresse.",
         "outsideHint": "Bis zu {max}. Jeder Durchlauf bereitet deren E-Mail mit der Zusammenfassung und der PDF vor. Sie wird erst gesendet, wenn Sie in Ihrem Posteingang auf „Senden“ klicken.",
-        "outsideRole": "Nur Admins und Manager können Personen außerhalb des Arbeitsbereichs hinzufügen.",
-        "outsideTrial": "Nicht im kostenlosen Testzeitraum verfügbar. Wählen Sie ein Abo, um Personen außerhalb Ihres Arbeitsbereichs E-Mails zu senden."
+        "outsideRole": "Nur Admins und Manager können Personen außerhalb des Arbeitsbereichs hinzufügen."
       },
       "errors": {
         "not_found": "Dieser Job existiert nicht mehr.",
@@ -11212,7 +11211,7 @@
         "prompt": "Geben Sie an, was Chat bei jedem Durchlauf tun soll.",
         "zone": "Wählen Sie eine Zeitzone aus der Liste aus.",
         "outside_role": "Nur Admins und Manager können Personen außerhalb des Arbeitsbereichs hinzufügen.",
-        "outside_trial": "Personen außerhalb des Arbeitsbereichs können im kostenlosen Testzeitraum nicht hinzugefügt werden.",
+        "outside_plan": "Personen außerhalb des Arbeitsbereichs können nur mit einem Agentur-Abo hinzugefügt werden.",
         "outside_max": "Bis zu 5 Personen außerhalb des Arbeitsbereichs pro Job.",
         "outside_invalid": "Überprüfen Sie die E-Mail-Adressen.",
         "failed": "Das hat nicht funktioniert. Versuchen Sie es erneut."
@@ -27167,6 +27166,9 @@
       "who": "Wer sie erhält: die Personen der Marke, die <b>Veränderungswarnungen</b> unter Ihre E-Mails eingeschaltet lassen, höchstens eine E-Mail pro Tag und Marke, sowie die Webhooks der Marke, die <b>Starke Veränderung erkannt</b> ausgewählt haben. Veränderungen erscheinen auch unter Sichtbarkeit › Übersicht."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse in Slack und Webhooks",
+      "channelsDescription": "Wie oft der Daily Pulse jeder Marke an ihren Slack-Kanal und ihre Webhooks geht.",
+      "savedAddresses": "Diese Adressen außerhalb des Workspace erhalten weiterhin die E-Mails dieser Marke. Entfernen Sie die, die keine mehr bekommen sollen, und speichern Sie.",
       "title": "An Personen außerhalb des Workspace senden",
       "description": "Kunden oder Manager ohne Ansvisor-Platz können die Zusammenfassungen einer Marke ebenfalls erhalten. Freigaben oder Konto-E-Mails erhalten sie nie.",
       "sends": "Daily Pulse · Wöchentliche Zusammenfassung zu KI-Traffic · Monatsübersicht",
