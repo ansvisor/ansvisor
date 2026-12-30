@@ -24012,7 +24012,7 @@
       "rivalColumn": "أقوى منافس",
       "noTopic": "بلا موضوع",
       "openCell": "{question}، {platform}: {share}. اعرف السبب",
-      "rivalCell": "{name}، {share} على {platform}",
+      "rivalCell": "⁨{name}⁩، {share} على ⁨{platform}⁩",
       "noRival": "لا يوجد",
       "platforms": "منصات الذكاء الاصطناعي",
       "back": "العودة إلى كل النتائج",

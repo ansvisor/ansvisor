@@ -72,7 +72,8 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
   const day = (value: string) =>
     format.dateTime(new Date(`${value}T00:00:00Z`), {
       day: 'numeric',
-      month: 'short',
+      // Not the short one: it ends in a dot in some languages, and so does the sentence.
+      month: 'long',
       timeZone: 'UTC',
     });
   const cell = (share: number | null) => (share === null ? '–' : percent(share));
@@ -137,7 +138,9 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
           ),
           ...group.questions.map((q) => (
             <TableRow key={q.key}>
-              <TableCell className="break-words whitespace-normal">{q.text}</TableCell>
+              <TableCell className="break-words whitespace-normal">
+                <bdi>{q.text}</bdi>
+              </TableCell>
               {platforms.map((id) => {
                 const row = q.byPlatform.get(id);
                 return (
@@ -175,7 +178,9 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
           <ul className="divide-y">
             {group.questions.map((q) => (
               <li key={q.key} className="space-y-2 py-3 first:pt-0 last:pb-0">
-                <p className="font-medium break-words">{q.text}</p>
+                <p className="font-medium break-words">
+                  <bdi>{q.text}</bdi>
+                </p>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-1.5">
                   {platforms.map((id) => {
                     const row = q.byPlatform.get(id);

@@ -219,7 +219,7 @@ export function SetupForm({
                         onCheckedChange={() => toggle(p.id)}
                       />
                       <span className="min-w-0">
-                        <span className="block break-words">{p.text}</span>
+                        <span className="block break-words"><bdi>{p.text}</bdi></span>
                         <span className="block text-[13px] text-muted-foreground">
                           {line.key === 'missedSome'
                             ? t('standing.missedSome', { count: line.count, total: line.total })
