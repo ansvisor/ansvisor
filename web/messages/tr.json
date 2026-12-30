@@ -24141,6 +24141,39 @@
         "invalid": "Müşteriler bu haliyle kaydedilemiyor. Adlarını ve neye önem verdiklerini kontrol edin.",
         "not_found": "Bu müşteriler artık yok. Sayfayı yenileyin."
       }
+    },
+    "whatIf": {
+      "title": "Ya şöyle olsaydı?",
+      "help": "Aynı müşteriler aynı cevapları yeniden okur, yalnızca işaretledikleriniz değişir. Yani fark yalnızca onlardan gelir.",
+      "intro": "AI cevapları sizin için ne deseydi? İşaretleyin.",
+      "options": {
+        "name": "Cevaplarda adınız geçiyor",
+        "recommend": "AI sizi öneriyor",
+        "first": "İlk sırada anılıyorsunuz",
+        "need": "Cevaplarda sizin için bu yazıyor: {need}"
+      },
+      "price": {
+        "once": "Cevaplarda fiyatınız yazıyor ({currency})",
+        "month": "Cevaplarda aylık fiyatınız yazıyor ({currency})",
+        "year": "Cevaplarda yıllık fiyatınız yazıyor ({currency})"
+      },
+      "effect": "{count, plural, one {{number} müşteri} other {{number} müşteri}}",
+      "noEffect": "Etkisi yok",
+      "all": "Hepsini işaretle",
+      "reset": "Temizle",
+      "now": "Şimdi",
+      "then": "İşaretledikleriniz olsaydı",
+      "fromTo": "{from} → {to}",
+      "pick": "Ne değişeceğini görmek için birini ya da birkaçını işaretleyin.",
+      "tryTogether": "Hiçbiri tek başına pek etki etmiyor. Birkaçını birlikte işaretleyin.",
+      "verdict": {
+        "clear": "Fark belirgin.",
+        "unsure": "Fark var ama şans da olabilir.",
+        "none": "Bu, size daha fazla müşteri kazandırmazdı."
+      },
+      "failed": "Şu anda hesaplanamıyor.",
+      "again": "Yeniden dene",
+      "honest": "Yalnızca markanız için doğru olanları işaretleyin. Bu, cevaplarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez."
     }
   },
   "citations": {

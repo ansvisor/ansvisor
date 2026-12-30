@@ -18,6 +18,7 @@ import type {
 } from '@/lib/simulation/setup';
 import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/customers';
 import type { PredictionDetail, SimulationResults } from '@/lib/simulation/results';
+import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
 
 /**
  * Customer simulation (00813): its set-up through the API, which alone
@@ -128,6 +129,17 @@ export async function getSimulationPrediction(
   const path = `predictions/${encodeURIComponent(id)}` as const;
   const read = await callApi<PredictionDetail>(brandId, path, 'GET');
   return read.ok ? { ok: true, prediction: read.data } : { ok: false };
+}
+
+/** The same customers with the answers changed; nothing is kept. Null when it can't be worked out. */
+export async function getSimulationWhatIf(
+  brandId: string,
+  id: string,
+  choice: WhatIfChoice,
+): Promise<WhatIf | null> {
+  const path = `predictions/${encodeURIComponent(id)}/what-if?${whatIfQuery(choice)}` as const;
+  const read = await callApi<WhatIf>(brandId, path, 'GET');
+  return read.ok ? read.data : null;
 }
 
 /** The invented customers, for admins and managers. Throws when they can't be read. */

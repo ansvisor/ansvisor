@@ -24128,6 +24128,39 @@
         "invalid": "These customers can't be saved like this. Check the names and what matters to them.",
         "not_found": "These customers are gone. Reload the page."
       }
+    },
+    "whatIf": {
+      "title": "What if the answers said this?",
+      "help": "The same customers read the same answers again, with only your ticks changed. So the difference comes from them alone.",
+      "intro": "Tick what the AI answers would say about you.",
+      "options": {
+        "name": "The answers name you",
+        "recommend": "The AI recommends you",
+        "first": "You are named first",
+        "need": "The answers say this of you: {need}"
+      },
+      "price": {
+        "once": "The answers give your price ({currency})",
+        "month": "The answers give your price a month ({currency})",
+        "year": "The answers give your price a year ({currency})"
+      },
+      "effect": "{count, plural, one {{number} customer} other {{number} customers}}",
+      "noEffect": "No change",
+      "all": "Tick all",
+      "reset": "Clear",
+      "now": "Now",
+      "then": "With your ticks",
+      "fromTo": "{from} → {to}",
+      "pick": "Tick one or more to see what changes.",
+      "tryTogether": "None of them does much alone. Tick a few together.",
+      "verdict": {
+        "clear": "The difference is clear.",
+        "unsure": "There is a difference, but it could be chance.",
+        "none": "This wouldn't win you more customers."
+      },
+      "failed": "This can't be worked out right now.",
+      "again": "Try again",
+      "honest": "Tick only what is true of your brand. This shows what would change if the answers said it, not that they will."
     }
   },
   "citations": {

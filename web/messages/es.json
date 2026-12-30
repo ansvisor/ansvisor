@@ -24147,6 +24147,39 @@
         "invalid": "Estos clientes no se pueden guardar así. Revise los nombres y lo que les importa.",
         "not_found": "Estos clientes ya no existen. Recargue la página."
       }
+    },
+    "whatIf": {
+      "title": "¿Y si las respuestas dijeran esto?",
+      "help": "Los mismos clientes vuelven a leer las mismas respuestas y solo cambia lo que usted marca. Así, la diferencia viene solo de eso.",
+      "intro": "Marque lo que las respuestas de la IA dirían de usted.",
+      "options": {
+        "name": "Las respuestas lo nombran",
+        "recommend": "La IA lo recomienda",
+        "first": "Lo nombran en primer lugar",
+        "need": "Las respuestas dicen esto de usted: {need}"
+      },
+      "price": {
+        "once": "Las respuestas dan su precio ({currency})",
+        "month": "Las respuestas dan su precio al mes ({currency})",
+        "year": "Las respuestas dan su precio al año ({currency})"
+      },
+      "effect": "{count, plural, one {{number} cliente} many {{number} de clientes} other {{number} clientes}}",
+      "noEffect": "Sin efecto",
+      "all": "Marcar todo",
+      "reset": "Borrar",
+      "now": "Ahora",
+      "then": "Con lo que marcó",
+      "fromTo": "{from} → {to}",
+      "pick": "Marque una o varias cosas para ver qué cambia.",
+      "tryTogether": "Ninguna hace mucho por sí sola. Marque varias a la vez.",
+      "verdict": {
+        "clear": "La diferencia es clara.",
+        "unsure": "Hay una diferencia, pero podría ser casualidad.",
+        "none": "Esto no le haría ganar más clientes."
+      },
+      "failed": "Ahora mismo no se puede calcular.",
+      "again": "Reintentar",
+      "honest": "Marque solo lo que sea cierto de su marca. Esto muestra qué cambiaría si las respuestas lo dijeran, no que vayan a decirlo."
     }
   },
   "citations": {

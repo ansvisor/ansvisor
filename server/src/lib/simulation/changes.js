@@ -2,10 +2,10 @@
  * "What if the answer said this?": one change to what an answer says of the
  * customer's own brand. The same customers then read the changed answer.
  *
- * @typedef {{ type: 'tell', tell: import('./engine.js').Tell }
+ * @typedef {{ type: 'name' } | { type: 'tell', tell: import('./engine.js').Tell }
  *   | { type: 'place', place: number } | { type: 'fact', needId: string }
  *   | { type: 'price', price: number } | { type: 'link' }} AnswerChange
- *   `place`: named at this place, 1 being the first brand.
+ *   `name`: only named, which every other change brings too. `place`: named at this place, 1 being the first brand.
  */
 
 /** Where a brand the answer doesn't name yet is added: near its end. */

@@ -14,6 +14,7 @@ const actions = vi.hoisted(() => ({
   getSimulationRun: vi.fn(),
   getSimulationResults: vi.fn(),
   getSimulationPrediction: vi.fn(),
+  getSimulationWhatIf: vi.fn(),
   startSimulation: vi.fn(),
   getSimulationCustomers: vi.fn(),
   saveSimulationCustomers: vi.fn(),
@@ -129,6 +130,7 @@ const text = () => container.textContent;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  actions.getSimulationWhatIf.mockResolvedValue(null);
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
 });
@@ -358,11 +360,57 @@ it('opens one result: whom they chose, why not the brand, and what the answers s
   expect(text()).toContain('6 of 7 answers');
   expect(text()).toContain('€90 a month');
   expect(text()).toContain('Not tested yet');
-  expect(container.querySelectorAll('[data-action="card.saveImage"]')).toHaveLength(4);
+  expect(container.querySelectorAll('[data-action="card.saveImage"]')).toHaveLength(5);
   await press('Gemini');
   expect(actions.getSimulationPrediction).toHaveBeenLastCalledWith('b1', 'x2');
   await press('Back to all results');
   expect(text()).toContain('Strongest competitor');
+});
+
+it('tries what the answers could say, and reads the result anew', async () => {
+  const side = (share: number, low: number, high: number) => ({
+    share,
+    low,
+    high,
+    outcomes: { own: share, rival: 100 - share, asked: 0, kept_looking: 0, nobody: 0 },
+  });
+  const option = (id: string, effect: number, on = false) => ({ id, on, effect });
+  actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
+  actions.getSimulationWhatIf.mockResolvedValue({
+    before: side(20, 10, 30),
+    after: null,
+    options: [option('recommend', 1), option('need:n1', 0)],
+    priceEffect: null,
+  });
+  await show({ outcome: results([row('x1')]) });
+  await press('20%');
+  expect(actions.getSimulationWhatIf).toHaveBeenCalledWith('b1', 'x1', { on: [], price: null });
+  expect(listed()).toEqual([
+    'The AI recommends you\u2066+1\u2069 customer',
+    'The answers say this of you: WaterproofNo change',
+    'The answers give your price a month (EUR)',
+  ]);
+  expect(text()).toContain('None of them does much alone.');
+
+  actions.getSimulationWhatIf.mockResolvedValue({
+    before: side(20, 10, 30),
+    after: side(48, 41, 55),
+    options: [option('recommend', 28, true), option('need:n1', -2)],
+    priceEffect: null,
+  });
+  await act(async () => container.querySelector<HTMLElement>('li [role="checkbox"]')!.click());
+  expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x1', {
+    on: ['recommend'],
+    price: null,
+  });
+  expect(text()).toContain('48%');
+  expect(text()).toContain('The difference is clear.');
+  expect(text()).toContain('\u2066+28\u2069 customers');
+  expect(text()).toContain('\u2066-2\u2069 customers');
+
+  actions.getSimulationWhatIf.mockResolvedValue(null);
+  await press('Clear');
+  expect(text()).toContain("This can't be worked out right now.");
 });
 
 it('says a result can’t be read, and tries again', async () => {

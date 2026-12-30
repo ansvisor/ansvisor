@@ -24149,6 +24149,39 @@
         "invalid": "Zo kunnen deze klanten niet worden opgeslagen. Controleer de namen en wat voor hen belangrijk is.",
         "not_found": "Deze klanten bestaan niet meer. Laad de pagina opnieuw."
       }
+    },
+    "whatIf": {
+      "title": "Wat als de antwoorden dit zeiden?",
+      "help": "Dezelfde klanten lezen dezelfde antwoorden opnieuw, alleen uw vinkjes zijn anders. Het verschil komt dus alleen daardoor.",
+      "intro": "Vink aan wat de AI-antwoorden over u zouden zeggen.",
+      "options": {
+        "name": "De antwoorden noemen u",
+        "recommend": "De AI beveelt u aan",
+        "first": "U wordt als eerste genoemd",
+        "need": "De antwoorden zeggen dit over u: {need}"
+      },
+      "price": {
+        "once": "De antwoorden noemen uw prijs ({currency})",
+        "month": "De antwoorden noemen uw prijs per maand ({currency})",
+        "year": "De antwoorden noemen uw prijs per jaar ({currency})"
+      },
+      "effect": "{count, plural, one {{number} klant} other {{number} klanten}}",
+      "noEffect": "Geen effect",
+      "all": "Alles aanvinken",
+      "reset": "Wissen",
+      "now": "Nu",
+      "then": "Met uw vinkjes",
+      "fromTo": "{from} → {to}",
+      "pick": "Vink iets aan om te zien wat er verandert.",
+      "tryTogether": "Los van elkaar doen ze weinig. Vink er een paar samen aan.",
+      "verdict": {
+        "clear": "Het verschil is duidelijk.",
+        "unsure": "Er is een verschil, maar het kan toeval zijn.",
+        "none": "Dit zou u niet meer klanten opleveren."
+      },
+      "failed": "Dit kan nu niet worden berekend.",
+      "again": "Opnieuw proberen",
+      "honest": "Vink alleen aan wat klopt voor uw merk. Dit toont wat er zou veranderen als de antwoorden het zeiden, niet dat ze dat gaan doen."
     }
   },
   "citations": {

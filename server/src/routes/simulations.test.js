@@ -17,6 +17,8 @@ vi.mock('../lib/simulation/setup.js', () => ({
   saveSetup: save,
 }));
 vi.mock('../lib/simulation/results.js', () => ({ readResults: results, readPrediction: detail }));
+const whatIf = vi.fn();
+vi.mock('../lib/simulation/what-if.js', () => ({ readWhatIf: whatIf }));
 const [readCustomers, saveCustomers, forgetCustomers] = Array.from({ length: 3 }, () => vi.fn());
 vi.mock('../lib/simulation/personas.js', async () => {
   const { z } = await import('zod');
@@ -172,4 +174,23 @@ it('refuses customers it cannot take, and a person who may not change them', asy
   expect((await customers('DELETE', `/${PROMPT}`))[0]).toBe(403);
   expect(saveCustomers).not.toHaveBeenCalled();
   expect(forgetCustomers).not.toHaveBeenCalled();
+});
+
+it('tries changed answers for everyone who may see the brand', async () => {
+  assertRole.mockRejectedValue(refused({ status: 403 }));
+  whatIf.mockResolvedValue({ after: null });
+  const path = `predictions/${PROMPT}/what-if`;
+  expect(await get(path)).toEqual([200, { after: null }]);
+  expect(whatIf).toHaveBeenLastCalledWith({ id: 'b1' }, PROMPT, { on: [] });
+  await get(`${path}?on=first&on=need%3Afit&price=49.9`);
+  expect(whatIf).toHaveBeenLastCalledWith({ id: 'b1' }, PROMPT, {
+    on: ['first', 'need:fit'],
+    price: 49.9,
+  });
+  whatIf.mockClear();
+  expect((await get(`${path}?price=-1`))[0]).toBe(400);
+  expect((await get('predictions/nonsense/what-if'))[0]).toBe(404);
+  assertBrandAccess.mockRejectedValue(refused({ status: 403 }));
+  expect((await get(path))[0]).toBe(403);
+  expect(whatIf).not.toHaveBeenCalled();
 });

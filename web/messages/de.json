@@ -24153,6 +24153,39 @@
         "invalid": "Diese Kunden können so nicht gespeichert werden. Prüfen Sie die Namen und was ihnen wichtig ist.",
         "not_found": "Diese Kunden gibt es nicht mehr. Laden Sie die Seite neu."
       }
+    },
+    "whatIf": {
+      "title": "Was wäre, wenn die Antworten das sagen würden?",
+      "help": "Dieselben Kunden lesen dieselben Antworten noch einmal, nur Ihre Häkchen sind geändert. Der Unterschied kommt also allein davon.",
+      "intro": "Haken Sie an, was die KI-Antworten über Sie sagen würden.",
+      "options": {
+        "name": "Die Antworten nennen Sie",
+        "recommend": "Die KI empfiehlt Sie",
+        "first": "Sie werden zuerst genannt",
+        "need": "Die Antworten sagen das über Sie: {need}"
+      },
+      "price": {
+        "once": "Die Antworten nennen Ihren Preis ({currency})",
+        "month": "Die Antworten nennen Ihren Monatspreis ({currency})",
+        "year": "Die Antworten nennen Ihren Jahrespreis ({currency})"
+      },
+      "effect": "{count, plural, one {{number} Kunde} other {{number} Kunden}}",
+      "noEffect": "Keine Wirkung",
+      "all": "Alle anhaken",
+      "reset": "Zurücksetzen",
+      "now": "Jetzt",
+      "then": "Mit Ihren Häkchen",
+      "fromTo": "{from} → {to}",
+      "pick": "Haken Sie etwas an, um zu sehen, was sich ändert.",
+      "tryTogether": "Allein bewirkt nichts davon viel. Haken Sie mehrere zusammen an.",
+      "verdict": {
+        "clear": "Der Unterschied ist deutlich.",
+        "unsure": "Es gibt einen Unterschied, er kann aber Zufall sein.",
+        "none": "Das würde Ihnen nicht mehr Kunden bringen."
+      },
+      "failed": "Das lässt sich gerade nicht berechnen.",
+      "again": "Erneut versuchen",
+      "honest": "Haken Sie nur an, was auf Ihre Marke zutrifft. Das zeigt, was sich ändern würde, wenn die Antworten es sagten, nicht dass sie es tun werden."
     }
   },
   "citations": {

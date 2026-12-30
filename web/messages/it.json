@@ -24149,6 +24149,39 @@
         "invalid": "Così questi clienti non si possono salvare. Controlla i nomi e che cosa conta per loro.",
         "not_found": "Questi clienti non esistono più. Ricarica la pagina."
       }
+    },
+    "whatIf": {
+      "title": "E se le risposte dicessero questo?",
+      "help": "Gli stessi clienti rileggono le stesse risposte e cambia solo ciò che spunti. La differenza viene quindi solo da lì.",
+      "intro": "Spunta ciò che le risposte dell’IA direbbero di te.",
+      "options": {
+        "name": "Le risposte ti nominano",
+        "recommend": "L’IA ti consiglia",
+        "first": "Sei nominato per primo",
+        "need": "Le risposte dicono questo di te: {need}"
+      },
+      "price": {
+        "once": "Le risposte indicano il tuo prezzo ({currency})",
+        "month": "Le risposte indicano il tuo prezzo al mese ({currency})",
+        "year": "Le risposte indicano il tuo prezzo all’anno ({currency})"
+      },
+      "effect": "{count, plural, one {{number} cliente} many {{number} di clienti} other {{number} clienti}}",
+      "noEffect": "Nessun effetto",
+      "all": "Spunta tutto",
+      "reset": "Cancella",
+      "now": "Ora",
+      "then": "Con le tue scelte",
+      "fromTo": "{from} → {to}",
+      "pick": "Spunta una o più voci per vedere che cosa cambia.",
+      "tryTogether": "Da sola nessuna cambia molto. Spuntane alcune insieme.",
+      "verdict": {
+        "clear": "La differenza è chiara.",
+        "unsure": "C’è una differenza, ma potrebbe essere un caso.",
+        "none": "Questo non ti farebbe guadagnare clienti."
+      },
+      "failed": "Al momento non è possibile calcolarlo.",
+      "again": "Riprova",
+      "honest": "Spunta solo ciò che è vero per il tuo brand. Mostra che cosa cambierebbe se le risposte lo dicessero, non che lo diranno."
     }
   },
   "citations": {

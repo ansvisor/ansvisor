@@ -18,6 +18,7 @@ import {
   readSetupScreen,
   saveSetup,
 } from '../lib/simulation/setup.js';
+import { readWhatIf } from '../lib/simulation/what-if.js';
 
 /**
  * Customer simulation, in development: not found unless the server's
@@ -38,7 +39,9 @@ import {
  *   - GET /api/simulations/:brandId/results: the latest finished run, a row
  *     for each prompt on each platform; `run` is null before the first;
  *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
- *     for one that isn't the brand's.
+ *     for one that isn't the brand's;
+ *   - GET /api/simulations/:brandId/predictions/:id/what-if?on=…&price=…: the
+ *     same customers with the answers changed. Works it out, keeps nothing.
  *
  * Everyone who may see the brand reads the results, without the coefficients
  * they were worked out with. A demo or stopped brand is refused before it gets here (demo-brand.js).
@@ -56,6 +59,15 @@ const setupBody = z.object({
 const customersBody = z.object({
   personas: z.array(personaBody).min(1).max(MAX_PERSONAS),
   version: z.string().min(1).max(60),
+});
+
+/** `on` once for each change; its ids are only compared with those on offer. */
+const whatIfQuery = z.object({
+  on: z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .transform((on) => [on ?? []].flat()),
+  price: z.coerce.number().positive().max(1e9).optional(),
 });
 
 /** A row's id from the path; one that is no uuid is no row. */
@@ -172,6 +184,20 @@ router.get('/:brandId/predictions/:id', async (req, res) => {
       : res.status(404).json({ error: 'Not found', code: 'not_found' });
   } catch (error) {
     return fail(req, res, error, 'simulation prediction read error');
+  }
+});
+
+router.get('/:brandId/predictions/:id/what-if', async (req, res) => {
+  try {
+    const parsed = whatIfQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+    const found = await readWhatIf(brand, rowId(req), parsed.data);
+    return found
+      ? res.json(found)
+      : res.status(404).json({ error: 'Not found', code: 'not_found' });
+  } catch (error) {
+    return fail(req, res, error, 'simulation what-if error');
   }
 });
 

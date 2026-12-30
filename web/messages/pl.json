@@ -24143,6 +24143,39 @@
         "invalid": "Nie można tak zapisać tych klientów. Sprawdź nazwy i to, co jest dla nich ważne.",
         "not_found": "Tych klientów już nie ma. Odśwież stronę."
       }
+    },
+    "whatIf": {
+      "title": "A gdyby odpowiedzi mówiły to?",
+      "help": "Ci sami klienci czytają te same odpowiedzi jeszcze raz, zmienia się tylko to, co zaznaczysz. Różnica wynika więc tylko z tego.",
+      "intro": "Zaznacz, co odpowiedzi AI mówiłyby o Tobie.",
+      "options": {
+        "name": "Odpowiedzi wymieniają Twoją markę",
+        "recommend": "AI Cię poleca",
+        "first": "Twoja marka jest wymieniona pierwsza",
+        "need": "Odpowiedzi mówią to o Tobie: {need}"
+      },
+      "price": {
+        "once": "Odpowiedzi podają Twoją cenę ({currency})",
+        "month": "Odpowiedzi podają Twoją cenę miesięczną ({currency})",
+        "year": "Odpowiedzi podają Twoją cenę roczną ({currency})"
+      },
+      "effect": "{count, plural, one {{number} klient} few {{number} klientów} many {{number} klientów} other {{number} klienta}}",
+      "noEffect": "Bez zmian",
+      "all": "Zaznacz wszystko",
+      "reset": "Wyczyść",
+      "now": "Teraz",
+      "then": "Z tym, co zaznaczono",
+      "fromTo": "{from} → {to}",
+      "pick": "Zaznacz jedną lub kilka rzeczy, aby zobaczyć, co się zmieni.",
+      "tryTogether": "Żadna z nich sama wiele nie zmienia. Zaznacz kilka naraz.",
+      "verdict": {
+        "clear": "Różnica jest wyraźna.",
+        "unsure": "Różnica jest, ale może być przypadkowa.",
+        "none": "To nie dałoby Ci więcej klientów."
+      },
+      "failed": "Nie można teraz tego obliczyć.",
+      "again": "Spróbuj ponownie",
+      "honest": "Zaznaczaj tylko to, co jest prawdą o Twojej marce. To pokazuje, co by się zmieniło, gdyby odpowiedzi to mówiły, a nie że tak będzie."
     }
   },
   "citations": {

@@ -24153,6 +24153,39 @@
         "invalid": "Ces clients ne peuvent pas être enregistrés ainsi. Vérifiez les noms et ce qui compte pour eux.",
         "not_found": "Ces clients n’existent plus. Rechargez la page."
       }
+    },
+    "whatIf": {
+      "title": "Et si les réponses disaient ceci ?",
+      "help": "Les mêmes clients relisent les mêmes réponses, seul ce que vous cochez change. La différence vient donc uniquement de là.",
+      "intro": "Cochez ce que les réponses de l’IA diraient de vous.",
+      "options": {
+        "name": "Les réponses vous citent",
+        "recommend": "L’IA vous recommande",
+        "first": "Vous êtes cité en premier",
+        "need": "Les réponses disent ceci de vous : {need}"
+      },
+      "price": {
+        "once": "Les réponses donnent votre prix ({currency})",
+        "month": "Les réponses donnent votre prix par mois ({currency})",
+        "year": "Les réponses donnent votre prix par an ({currency})"
+      },
+      "effect": "{count, plural, one {{number} client} many {{number} de clients} other {{number} clients}}",
+      "noEffect": "Aucun effet",
+      "all": "Tout cocher",
+      "reset": "Effacer",
+      "now": "Maintenant",
+      "then": "Avec vos choix",
+      "fromTo": "{from} → {to}",
+      "pick": "Cochez un ou plusieurs éléments pour voir ce qui change.",
+      "tryTogether": "Aucun ne change grand-chose seul. Cochez-en plusieurs ensemble.",
+      "verdict": {
+        "clear": "La différence est nette.",
+        "unsure": "Il y a une différence, mais ce peut être le hasard.",
+        "none": "Cela ne vous ferait pas gagner de clients."
+      },
+      "failed": "Le calcul est impossible pour le moment.",
+      "again": "Réessayer",
+      "honest": "Cochez seulement ce qui est vrai de votre marque. Cela montre ce qui changerait si les réponses le disaient, pas qu’elles le diront."
     }
   },
   "citations": {

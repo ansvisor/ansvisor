@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, shortlist]
+keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, what if, shortlist]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-30
@@ -35,3 +35,8 @@ Press **Start**. The page shows how many answers have been read, and you can lea
 
 ## Why customers didn't choose you
 Press a number to open it. You see whom the customers chose, the likely range, and one main reason for each customer who didn't choose you, such as a need the answer doesn't mention about you. **What do the answers say of each brand?** puts you and your competitors side by side: how each is described, its place in the answer, its price, and each need as **Yes**, **No** or **Not said**.
+
+## What if the answers said something else?
+In an opened result, **What if the answers said this?** lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same customers decide again, and you see how many would choose you **Now** and **With your ticks**.
+
+The number beside each line is how many customers it adds together with what is already ticked. **The difference is clear** appears only when the two likely ranges are apart. Tick only what is true of your brand. This shows what would change if the answers said it, not that they will. It asks no AI and changes nothing you have.

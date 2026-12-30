@@ -26,6 +26,7 @@ import {
   type ResultRow,
 } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
+import { WhatIfCard } from './_what-if';
 import {
   BAR_LABEL,
   BAR_ROW,
@@ -105,7 +106,7 @@ export function PredictionView({
         <CardImageScope
           range={`${row.text} · ${platformLabel(row.platform)} · ${t('notForecast')}`}
         >
-          <Detail detail={read.prediction} />
+          <Detail brandId={brandId} detail={read.prediction} />
         </CardImageScope>
       ) : (
         <div
@@ -128,7 +129,7 @@ export function PredictionView({
   );
 }
 
-function Detail({ detail }: { detail: PredictionDetail }) {
+function Detail({ brandId, detail }: { brandId: string; detail: PredictionDetail }) {
   const t = useTranslations('simulation.results');
   const percent = usePercent();
   const { stage, why, needs, brands } = detail;
@@ -194,6 +195,8 @@ function Detail({ detail }: { detail: PredictionDetail }) {
           </ul>
         </ResultCard>
       )}
+      {/* Older rules can't be played again. */}
+      {why && <WhatIfCard key={detail.id} brandId={brandId} detail={detail} />}
       <Facts detail={detail} />
     </>
   );
