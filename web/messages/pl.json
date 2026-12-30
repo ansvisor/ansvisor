@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "Kontynuuj z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",
-      "startTracking": "Rozpocznij śledzenie z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",
-      "seeIdeas": "Zobacz pomysły na prompty"
+      "startTracking": "Rozpocznij śledzenie z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}"
     },
     "trackingStarts": "Następnie wybierz sposób rozpoczęcia. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego lub zakupie planu} other {po wybraniu planu}}.",
     "saved": "Konfiguracja zapisana. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego lub zakupie planu} other {po wybraniu planu}}.",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "Dodaj własnych",
       "add": "Dodaj",
       "answersADay": "Prompty: {prompts} × platformy: {platforms} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} dziennie.",
-      "firstAnswers": "Pierwsze odpowiedzi pojawią się kilka minut po zakończeniu.",
-      "brandReadyCompetitors": "Gotowe: teraz konkurenci"
+      "firstAnswers": "Pierwsze odpowiedzi pojawią się kilka minut po zakończeniu."
     },
     "badge": {
       "trial": "Bezpłatny okres próbny: {days} dni",
@@ -1049,8 +1047,7 @@
       "body": "Język ekranów i e-maili. Możesz go zmienić w każdej chwili w menu konta. O język docelowy marki zapytamy osobno w następnym kroku.",
       "continue": "Dalej",
       "failed": "Nie udało się zapisać języka. Spróbuj ponownie."
-    },
-    "trackingStartsWithPick": "Śledzenie zacznie się od pierwszego promptu, który wybierzesz na następnym ekranie. Pierwsze odpowiedzi pojawią się w ciągu kilku minut."
+    }
   },
   "planOffer": {
     "why": {
@@ -36301,7 +36298,7 @@
     "nextStop": "Dalej",
     "gotIt": "Rozumiem",
     "nameDone": "{name}, gotowe",
-    "noKeywordList": "Nie mam listy słów kluczowych, wybiorę z gotowych sugestii",
+    "noKeywordList": "Nie mam listy, przejdź do następnego kroku",
     "names": {
       "keywords": "Słowa kluczowe",
       "suggestions": "Sugestie",
@@ -36313,27 +36310,6 @@
       "connect": "Połączenia",
       "plan": "Plan",
       "team": "Zespół"
-    },
-    "welcome": {
-      "title": "Twój pierwszy tydzień jest gotowy",
-      "body": "Małe kroki: {count}, większość krótsza niż 10 minut. Następny zawsze czeka na pasku u góry.",
-      "pick": {
-        "when": "Dzień 1",
-        "title": "Wybierz i śledź",
-        "body": "Dodaj słowa kluczowe i wybierz pasujące pytania. Odpowiedzi AI zbieramy codziennie."
-      },
-      "read": {
-        "when": "Dni 2 – 3",
-        "title": "Czytaj i poszerzaj",
-        "body": "Gdzie Cię polecają? O co jeszcze pyta ChatGPT?"
-      },
-      "act": {
-        "when": "Dni 4 – 7",
-        "title": "Działaj",
-        "body": "Pisz treści, sprawdź swoją witrynę i połącz dane, aby zmierzyć wynik."
-      },
-      "after": "Od 2. tygodnia o kolejnych zadaniach decydują Twoje własne dane.",
-      "start": "Zacznij dzień 1"
     },
     "stops": {
       "keywords": {
@@ -36356,8 +36332,8 @@
           "body": "Pytanie, przy którym naciśniesz +, jest od razu śledzone."
         },
         "count": {
-          "title": "Tu widać, ile wybrano",
-          "body": "Każde pytanie zadajemy AI zaraz po dodaniu. 25 to dobry początek; wybieraj dalej."
+          "title": "{more, plural, =0 {Tu widać, ile wybrano} one {Możesz dodać jeszcze # prompt} few {Możesz dodać jeszcze # prompty} many {Możesz dodać jeszcze # promptów} other {Możesz dodać jeszcze # promptu}}",
+          "body": "Dodaj je samodzielnie przyciskiem + albo zostaw resztę nam. Dodany prompt zadajemy od razu."
         },
         "more": {
           "title": "Potrzebujesz więcej pomysłów?",
@@ -36365,6 +36341,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Twoje pytania są właśnie zadawane",
+          "body": "Wiersze poniżej wypełniają się, gdy przychodzą odpowiedzi. Pierwszą otworzymy razem."
+        },
         "filter": {
           "title": "Zawęź filtrami",
           "body": "Na przykład pokaż tylko Prompty, w których nigdy się nie pojawiasz."
@@ -36390,6 +36370,10 @@
         "down": {
           "title": "Przewiń w dół, aby poznać szczegóły",
           "body": "Konkurenci, platformy i tematy są na tej stronie. Wracaj, kiedy chcesz."
+        },
+        "first": {
+          "title": "Twój pierwszy ranking",
+          "body": "Twoje miejsce obok konkurentów w pierwszych odpowiedziach. Linia trendu zaczyna się od 3. dnia."
         }
       },
       "content": {

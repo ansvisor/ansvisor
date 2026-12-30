@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
-      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}",
-      "seeIdeas": "Bekijk uw promptideeën"
+      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}"
     },
     "trackingStarts": "Kies vervolgens hoe u wilt starten. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
     "saved": "Instellingen opgeslagen. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "Voeg uw eigen toe",
       "add": "Toevoegen",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag.",
-      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden.",
-      "brandReadyCompetitors": "Klaar: nu uw concurrenten"
+      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden."
     },
     "badge": {
       "trial": "Gratis proefperiode van {days} dagen",
@@ -1049,8 +1047,7 @@
       "body": "De taal van uw schermen en e-mails. U kunt deze altijd wijzigen in het accountmenu. De doeltaal van uw merk wordt hierna apart gevraagd.",
       "continue": "Doorgaan",
       "failed": "Uw taal kon niet worden opgeslagen. Probeer het opnieuw."
-    },
-    "trackingStartsWithPick": "Het volgen begint met de eerste prompt die u op het volgende scherm kiest. De eerste antwoorden komen binnen enkele minuten."
+    }
   },
   "planOffer": {
     "why": {
@@ -36307,7 +36304,7 @@
     "nextStop": "Volgende",
     "gotIt": "Begrepen",
     "nameDone": "{name}, klaar",
-    "noKeywordList": "Ik heb geen zoekwoordenlijst, ik kies uit kant-en-klare suggesties",
+    "noKeywordList": "Ik heb geen lijst, naar de volgende stap",
     "names": {
       "keywords": "Zoekwoorden",
       "suggestions": "Suggesties",
@@ -36319,27 +36316,6 @@
       "connect": "Koppelen",
       "plan": "Abonnement",
       "team": "Team"
-    },
-    "welcome": {
-      "title": "Uw eerste week staat klaar",
-      "body": "{count} kleine stappen, de meeste korter dan 10 minuten. De volgende staat altijd in de balk bovenaan.",
-      "pick": {
-        "when": "Dag 1",
-        "title": "Kies en volg",
-        "body": "Voeg uw zoekwoorden toe en kies de vragen die bij u passen. Wij verzamelen de AI-antwoorden elke dag."
-      },
-      "read": {
-        "when": "Dag 2 – 3",
-        "title": "Lees en breid uit",
-        "body": "Waar wordt u aanbevolen? Wat vraagt ChatGPT nog meer?"
-      },
-      "act": {
-        "when": "Dag 4 – 7",
-        "title": "Ga aan de slag",
-        "body": "Schrijf content, controleer uw site en koppel uw data om het resultaat te meten."
-      },
-      "after": "Vanaf week 2 bepalen uw eigen gegevens wat u doet.",
-      "start": "Start dag 1"
     },
     "stops": {
       "keywords": {
@@ -36362,8 +36338,8 @@
           "body": "De vraag waarbij u op + klikt, wordt meteen gevolgd."
         },
         "count": {
-          "title": "Hier ziet u hoeveel u er koos",
-          "body": "Elke vraag wordt meteen aan AI gesteld zodra u die toevoegt. 25 is een goed begin; blijf kiezen."
+          "title": "{more, plural, =0 {Hier ziet u hoeveel u er koos} one {U kunt nog # prompt toevoegen} other {U kunt nog # prompts toevoegen}}",
+          "body": "Voeg ze zelf toe met + of laat de rest aan ons over. Een toegevoegde prompt wordt meteen gesteld."
         },
         "more": {
           "title": "Meer ideeën nodig?",
@@ -36371,6 +36347,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Uw vragen worden nu gesteld",
+          "body": "De rijen hieronder vullen zich zodra de antwoorden binnenkomen. De eerste openen we samen."
+        },
         "filter": {
           "title": "Verfijn met filters",
           "body": "Bekijk bijvoorbeeld alleen de Prompts waarin u nooit voorkomt."
@@ -36396,6 +36376,10 @@
         "down": {
           "title": "Scrol omlaag voor de details",
           "body": "Uw concurrenten, de platforms en uw onderwerpen staan op deze pagina. Kom terug wanneer u wilt."
+        },
+        "first": {
+          "title": "Uw eerste ranglijst",
+          "body": "Uw plek naast uw concurrenten in de eerste antwoorden. De trendlijn begint op dag 3."
         }
       },
       "content": {

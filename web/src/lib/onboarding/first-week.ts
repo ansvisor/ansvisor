@@ -1,17 +1,15 @@
-import { FIRST_PROMPTS } from '@/lib/onboarding/first-prompts';
-
 /**
  * A new brand's first week (owner, 2026-12-29): ten small steps, one at a
- * time, in a bar over every page (components/onboarding-guide/first-week).
+ * time, from the answers to setup's own prompts on (owner, 2026-12-30), in a bar over every page (components/onboarding-guide/first-week).
  * What is done is the brand's, read from its data (lib/actions/first-week),
  * so doing a step anywhere ticks it for the whole team; where a person is in
  * them is kept in their browser, for each brand.
  */
 
 export const FIRST_WEEK_STEPS = [
-  'keywords',
-  'suggestions',
   'tracked',
+  'suggestions',
+  'keywords',
   'overview',
   'explore',
   'content',
@@ -46,6 +44,8 @@ export const firstWeekRecordKey = (step: FirstWeekStep) => `first_week_${step}`;
 export interface FirstWeekFacts {
   /** Prompts tracked now. */
   tracked: number;
+  /** How many the first ones are: 50, or what the plan has room for. */
+  goal: number;
   /** Prompts were written from the brand's own keyword list. */
   keywords: boolean;
   /** Tracked from ChatGPT's own searches or follow-up questions. */
@@ -93,7 +93,7 @@ export function firstWeekDone(
   const has = (step: FirstWeekStep) => marked.includes(step) || !!facts?.marked.includes(step);
   const done = new Set<FirstWeekStep>(FIRST_WEEK_STEPS.filter((s) => canMarkStep(s) && has(s)));
   if (!facts) return done;
-  const picked = facts.tracked >= FIRST_PROMPTS;
+  const picked = facts.tracked > 0 && facts.tracked >= facts.goal;
   // The prompts a keyword list is for are there: no list is asked for.
   if (facts.keywords || picked) done.add('keywords');
   if (picked) done.add('suggestions');
@@ -135,7 +135,7 @@ export interface WeekStop {
   /** On a page under the step's own (one audit's result), not on that page itself. */
   under?: true;
   /** Lit under other words when the target isn't there: an example, say. */
-  instead?: { key: string; target: string };
+  instead?: { key: string; target: string; /** Without waiting for the target. */ now?: true };
   /** Where to go for it from another of the step's pages, when not the step's address. */
   href?: string;
 }
@@ -160,13 +160,17 @@ export const WEEK_PLACES: Readonly<
     }
   >
 > = {
-  keywords: {
-    // Opens the window for them.
-    href: `${SUGGESTIONS}?keywords=1`,
+  tracked: {
+    href: TRACKED,
     stops: [
-      { key: 'write', target: `${KEYWORDS_WINDOW} textarea`, fill: true, beside: true },
-      { key: 'group', target: '[data-action="suggestions.groupKeywords"]', press: true, go: true },
-      { key: 'prompts', target: '[data-action="suggestions.writeKeywordGroups"]', press: true },
+      {
+        key: 'asking',
+        // The first run's strip; the filters once its answers are in.
+        target: '[data-slot="first-run-live"]',
+        instead: { key: 'filter', target: '[data-filter-line]' },
+      },
+      { key: 'open', target: '[data-guide="positions"]', press: true, go: true },
+      { key: 'answer', target: '[data-guide="answers"]' },
     ],
   },
   suggestions: {
@@ -178,12 +182,13 @@ export const WEEK_PLACES: Readonly<
       { key: 'more', target: '[data-action="suggestions.findPrompts"]' },
     ],
   },
-  tracked: {
-    href: TRACKED,
+  keywords: {
+    // Opens the window for them.
+    href: `${SUGGESTIONS}?keywords=1`,
     stops: [
-      { key: 'filter', target: '[data-filter-line]' },
-      { key: 'open', target: '[data-guide="positions"]', press: true, go: true },
-      { key: 'answer', target: '[data-guide="answers"]' },
+      { key: 'write', target: `${KEYWORDS_WINDOW} textarea`, fill: true, beside: true },
+      { key: 'group', target: '[data-action="suggestions.groupKeywords"]', press: true, go: true },
+      { key: 'prompts', target: '[data-action="suggestions.writeKeywordGroups"]', press: true },
     ],
   },
   overview: {
@@ -193,9 +198,9 @@ export const WEEK_PLACES: Readonly<
       { key: 'tabs', target: '[data-guide="visibility-tabs"]' },
       {
         key: 'down',
+        target: '[data-slot="rivals-card"], [data-testid="moves-card"]',
         // On a new brand's page, before there is a trend to show.
-        target:
-          '[data-slot="rivals-card"], [data-testid="moves-card"], [data-slot="first-measurement"]',
+        instead: { key: 'first', target: '[data-slot="first-measurement"]', now: true },
       },
     ],
   },
