@@ -31648,6 +31648,7 @@
     "planLimits": {
       "title": "Limites personnalisées",
       "description": "Les limites propres à ce contrat Enterprise. Une limite non définie ici est celle par défaut du forfait Enterprise.",
+      "agencyDescription": "Les plateformes d’IA que ce compte d’agence peut suivre. Ses autres limites sont celles du forfait.",
       "limit": "Limite",
       "planDefault": "Valeur du forfait",
       "thisAccount": "Ce compte",

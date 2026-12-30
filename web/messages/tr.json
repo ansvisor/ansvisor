@@ -31636,6 +31636,7 @@
     "planLimits": {
       "title": "Özel limitler",
       "description": "Bu Enterprise sözleşmesinin kendi limitleri. Burada ayarlanmayan limit, Enterprise planının varsayılanıdır.",
+      "agencyDescription": "Bu ajans hesabının takip edebileceği AI platformları. Diğer limitleri planın kendi limitleridir.",
       "limit": "Limit",
       "planDefault": "Plan varsayılanı",
       "thisAccount": "Bu hesap",

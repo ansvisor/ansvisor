@@ -518,7 +518,7 @@ export function AccountDetailView({
         </CardContent>
       </Card>
 
-      {account.handMadeEnterprise && <PlanLimitsCard account={account} />}
+      {(account.handMadeEnterprise || account.contractPlan) && <PlanLimitsCard account={account} />}
       <SsoCard accountId={account.id} brands={account.brandStates} state={sso} />
 
       <Card data-slot="staff-account-stop">

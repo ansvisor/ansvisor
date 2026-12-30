@@ -31646,6 +31646,7 @@
     "planLimits": {
       "title": "Limites personalizados",
       "description": "Os limites próprios deste contrato Enterprise. Um limite não definido aqui usa o padrão do plano Enterprise.",
+      "agencyDescription": "As plataformas de IA que esta conta de agência pode acompanhar. Os demais limites são os do plano.",
       "limit": "Limite",
       "planDefault": "Padrão do plano",
       "thisAccount": "Esta conta",

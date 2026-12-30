@@ -31644,6 +31644,7 @@
     "planLimits": {
       "title": "Aangepaste limieten",
       "description": "De eigen limieten van dit Enterprise-contract. Een limiet die hier niet is ingesteld, is de standaard van het Enterprise-abonnement.",
+      "agencyDescription": "De AI-platforms die dit bureau-account kan volgen. De overige limieten zijn die van het abonnement.",
       "limit": "Limiet",
       "planDefault": "Standaard van abonnement",
       "thisAccount": "Dit account",

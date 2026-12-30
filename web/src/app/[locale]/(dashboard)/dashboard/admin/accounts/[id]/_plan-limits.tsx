@@ -34,12 +34,14 @@ export const platformNames = (ids: readonly unknown[]) =>
  * A hand-made Enterprise contract's own limits (scale PR 8): each limit
  * staff may set, the Enterprise plan's default beside it, and this
  * account's, set or given back to the plan's. Saving one changes only that
- * one (setPlanLimit); the staff's log keeps each change.
+ * one (setPlanLimit); the staff's log keeps each change. On an agency
+ * contract plan only the AI platforms: its other limits are its preset's.
  */
 export function PlanLimitsCard({ account }: { account: AccountDetail }) {
   const t = useTranslations('staffAccounts.planLimits');
   const tAccounts = useTranslations('staffAccounts');
   const router = useRouter();
+  const platformsOnly = account.contractPlan != null;
   const [editing, setEditing] = useState<OverrideKey | null>(null);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -81,8 +83,10 @@ export function PlanLimitsCard({ account }: { account: AccountDetail }) {
   return (
     <Card data-slot="staff-plan-limits">
       <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
+        <CardTitle>{t(platformsOnly ? 'rows.maxPlatforms' : 'title')}</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          {t(platformsOnly ? 'agencyDescription' : 'description')}
+        </p>
       </CardHeader>
       <CardContent>
         <table className="w-full text-sm">
@@ -95,7 +99,7 @@ export function PlanLimitsCard({ account }: { account: AccountDetail }) {
             </tr>
           </thead>
           <tbody>
-            {OVERRIDE_LIMITS.map(({ key }) => {
+            {(platformsOnly ? [] : OVERRIDE_LIMITS).map(({ key }) => {
               const own = overrideValueOf(account.planOverrides, key);
               const isEditing = editing === key;
               return (
@@ -189,7 +193,7 @@ export function PlanLimitsCard({ account }: { account: AccountDetail }) {
             <PlatformsRow account={account} />
           </tbody>
         </table>
-        <p className="mt-3 text-xs text-muted-foreground">{t('note')}</p>
+        {!platformsOnly && <p className="mt-3 text-xs text-muted-foreground">{t('note')}</p>}
       </CardContent>
     </Card>
   );
@@ -205,7 +209,9 @@ function PlatformsRow({ account }: { account: AccountDetail }) {
   const router = useRouter();
   const own = ownPlatformsOf(account.planOverrides);
   // A number set before platforms were picked by name; nothing reads it as a list.
-  const hasOld = overridesOf(account.planOverrides).maxPlatforms !== undefined;
+  // An agency plan's preset always holds one.
+  const hasOld =
+    !account.contractPlan && overridesOf(account.planOverrides).maxPlatforms !== undefined;
   const [draft, setDraft] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const limit = t('rows.maxPlatforms');

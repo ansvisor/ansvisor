@@ -31637,6 +31637,7 @@
     "planLimits": {
       "title": "カスタム上限",
       "description": "この Enterprise 契約独自の上限です。ここで設定していない上限は Enterprise プランのデフォルトになります。",
+      "agencyDescription": "この代理店アカウントが追跡できる AI プラットフォームです。その他の上限はプランのとおりです。",
       "limit": "上限",
       "planDefault": "プランのデフォルト",
       "thisAccount": "このアカウント",

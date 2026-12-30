@@ -31638,6 +31638,7 @@
     "planLimits": {
       "title": "Limity niestandardowe",
       "description": "Własne limity tej umowy Enterprise. Limit nieustawiony tutaj to wartość domyślna planu Enterprise.",
+      "agencyDescription": "Platformy AI, które może śledzić to konto agencji. Pozostałe limity są takie jak w planie.",
       "limit": "Limit",
       "planDefault": "Domyślnie w planie",
       "thisAccount": "To konto",

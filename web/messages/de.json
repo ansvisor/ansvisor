@@ -31648,6 +31648,7 @@
     "planLimits": {
       "title": "Individuelle Limits",
       "description": "Die eigenen Limits dieses Enterprise-Vertrags. Ein hier nicht festgelegtes Limit entspricht dem Standard des Enterprise-Plans.",
+      "agencyDescription": "Die KI-Plattformen, die dieses Agenturkonto verfolgen kann. Die übrigen Limits sind die des Plans.",
       "limit": "Limit",
       "planDefault": "Plan-Standard",
       "thisAccount": "Dieses Konto",
