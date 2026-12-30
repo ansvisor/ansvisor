@@ -530,7 +530,7 @@ describe('template cards (the owner’s mockup, 2026-11-30)', () => {
     expect(opts).toMatchObject({
       template: 'weekly_visibility',
       title: undefined,
-      sections: ['kpis', 'trend', 'notes', 'shareOfVoice'],
+      sections: ['kpis', 'goal', 'trend', 'notes', 'shareOfVoice'],
     });
     const days = (Date.parse(opts.dateTo) - Date.parse(opts.dateFrom)) / 86_400_000;
     expect(Math.round(days)).toBe(7);
@@ -575,7 +575,7 @@ describe('template cards (the owner’s mockup, 2026-11-30)', () => {
     expect(reports.createReport).toHaveBeenCalledTimes(1);
     expect(reports.createReport.mock.calls[0][1]).toMatchObject({
       template: 'weekly_visibility',
-      sections: ['kpis', 'trend', 'notes', 'shareOfVoice'],
+      sections: ['kpis', 'goal', 'trend', 'notes', 'shareOfVoice'],
     });
   });
 
