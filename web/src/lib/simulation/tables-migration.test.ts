@@ -13,13 +13,14 @@ const sql = readFileSync(
 const TABLES = [...sql.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1]);
 
 describe('the customer simulation tables', () => {
-  it('are the five of them', () => {
+  it('are the six of them', () => {
     expect(TABLES).toEqual([
       'simulation_settings',
       'simulation_prompts',
       'simulation_audiences',
       'simulation_readings',
       'simulation_runs',
+      'simulation_predictions',
     ]);
   });
 
@@ -35,6 +36,23 @@ describe('the customer simulation tables', () => {
     const grants = [...sql.matchAll(/grant (\w+) on table ([^;]+?) to authenticated;/g)];
     expect(grants.map((m) => m[1])).toEqual(['select']);
     expect(sql).not.toMatch(/create policy "[^"]+" on \S+ for (?!select)/);
+  });
+
+  it('writes a prediction once: only a deleted prompt or topic is emptied from it', () => {
+    expect(sql).toMatch(
+      /before update on public\.simulation_predictions for each row execute function public\.simulation_prediction_unchanged\(\)/,
+    );
+    const free = [...sql.matchAll(/to_jsonb\(new\)((?: - '\w+')+)/g)].map((m) => m[1]);
+    expect(free).toEqual([" - 'prompt_id' - 'topic_id'"]);
+    expect(sql).toMatch(/prompt_id uuid references public\.prompts\(id\) on delete set null/);
+  });
+
+  it('keeps with a prediction all it was worked out from', () => {
+    const table = sql.match(/exists public\.simulation_predictions \((.*?)\); /)![1];
+    for (const column of ['answers', 'audience', 'engine_version', 'coefficients', 'seed']) {
+      expect(table).toMatch(new RegExp(`\\b${column} \\w+ not null`));
+    }
+    expect(table).toMatch(/\bbaseline jsonb not null/);
   });
 
   it('changes no row, so it applies in seconds', () => {

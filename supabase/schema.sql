@@ -115696,6 +115696,10 @@ notify pgrst, 'reload schema';
 --     says the same as one already read takes over its reading.
 --   * simulation_runs: one per refresh, with the audiences as they were then,
 --     so an old week's result and report stay as they were.
+--   * simulation_predictions: what a run predicted, written once and never
+--     changed, with all it was worked out from. It is checked later against
+--     real AI visits and sales; what is measured then goes in a table of its
+--     own, so a prediction can't be made to fit what happened.
 --
 -- The people who may see the brand read them; only the API writes them. Behind
 -- SIMULATION_ENABLED (off). Schema only: new, empty tables, applied in seconds.
@@ -115803,6 +115807,72 @@ create unique index if not exists simulation_runs_one_live
   on public.simulation_runs (brand_id)
   where status in ('waiting', 'running');
 
+create table if not exists public.simulation_predictions (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  run_id uuid not null references public.simulation_runs(id) on delete cascade,
+  -- The prompt may be deleted later: the prediction stays, with its words.
+  prompt_id uuid references public.prompts(id) on delete set null,
+  prompt_text text not null,
+  topic_id uuid references public.topics(id) on delete set null,
+  platform text not null,
+  stage text not null check (stage in ('tofu', 'mofu', 'bofu')),
+  -- Percent of the customers by brand id, and by outcome.
+  shares jsonb not null check (jsonb_typeof(shares) = 'object'),
+  outcomes jsonb not null check (jsonb_typeof(outcomes) = 'object'),
+  -- The own brand's range; null when it couldn't be worked out.
+  range_low numeric,
+  range_high numeric,
+  -- The rule to beat, "most mentioned wins": shares by brand id.
+  baseline jsonb not null check (jsonb_typeof(baseline) = 'object'),
+  -- What it was worked out from: [{ resultId, answeredAt, brands }], a copy,
+  -- as an answer's own reading goes when the answer does; the audience; and
+  -- the rules' version, coefficients and seed.
+  answers jsonb not null check (jsonb_typeof(answers) = 'array'),
+  audience jsonb not null check (jsonb_typeof(audience) = 'object'),
+  customers integer not null check (customers > 0),
+  engine_version integer not null,
+  coefficients jsonb not null check (jsonb_typeof(coefficients) = 'object'),
+  seed bigint not null,
+  created_at timestamptz not null default now(),
+  check (range_low <= range_high)
+);
+
+-- One prediction a run for a prompt on a platform at a stage.
+create unique index if not exists simulation_predictions_key
+  on public.simulation_predictions (run_id, prompt_id, platform, stage);
+create index if not exists simulation_predictions_brand_idx
+  on public.simulation_predictions (brand_id, created_at desc);
+create index if not exists simulation_predictions_prompt_idx
+  on public.simulation_predictions (prompt_id);
+create index if not exists simulation_predictions_topic_idx
+  on public.simulation_predictions (topic_id);
+
+-- Written once, by anyone: only a deleted prompt's or topic's id is emptied.
+create or replace function public.simulation_prediction_unchanged()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if (new.prompt_id is not null and new.prompt_id is distinct from old.prompt_id)
+    or (new.topic_id is not null and new.topic_id is distinct from old.topic_id)
+    or (to_jsonb(new) - 'prompt_id' - 'topic_id')
+      is distinct from (to_jsonb(old) - 'prompt_id' - 'topic_id')
+  then
+    raise exception 'simulation_predictions: a prediction is never changed';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.simulation_prediction_unchanged() from public, anon, authenticated;
+
+create or replace trigger simulation_predictions_unchanged
+  before update on public.simulation_predictions
+  for each row execute function public.simulation_prediction_unchanged();
+
 create or replace trigger simulation_settings_updated_at
   before update on public.simulation_settings
   for each row execute function public.handle_updated_at();
@@ -115817,15 +115887,19 @@ alter table public.simulation_prompts enable row level security;
 alter table public.simulation_audiences enable row level security;
 alter table public.simulation_readings enable row level security;
 alter table public.simulation_runs enable row level security;
+alter table public.simulation_predictions enable row level security;
 
 revoke all on table public.simulation_settings, public.simulation_prompts,
-  public.simulation_audiences, public.simulation_readings, public.simulation_runs
+  public.simulation_audiences, public.simulation_readings, public.simulation_runs,
+  public.simulation_predictions
   from public, anon, authenticated;
 grant select on table public.simulation_settings, public.simulation_prompts,
-  public.simulation_audiences, public.simulation_readings, public.simulation_runs
+  public.simulation_audiences, public.simulation_readings, public.simulation_runs,
+  public.simulation_predictions
   to authenticated;
 grant all on table public.simulation_settings, public.simulation_prompts,
-  public.simulation_audiences, public.simulation_readings, public.simulation_runs
+  public.simulation_audiences, public.simulation_readings, public.simulation_runs,
+  public.simulation_predictions
   to service_role;
 
 drop policy if exists "simulation_settings: brand select" on public.simulation_settings;
@@ -115853,6 +115927,11 @@ create policy "simulation_runs: brand select" on public.simulation_runs
   for select to authenticated
   using (brand_id in (select public.user_brand_ids()));
 
+drop policy if exists "simulation_predictions: brand select" on public.simulation_predictions;
+create policy "simulation_predictions: brand select" on public.simulation_predictions
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
 comment on table public.simulation_settings is
   'Customer simulation (00813): a brand''s set-up and when its weekly refresh is due. Written by the API only.';
 comment on table public.simulation_prompts is
@@ -115863,6 +115942,9 @@ comment on table public.simulation_readings is
   'Customer simulation (00813): what one AI answer says of each brand, read once. Written by the API only.';
 comment on table public.simulation_runs is
   'Customer simulation (00813): each refresh, with the set-up as it was then. Written by the API only.';
+
+comment on table public.simulation_predictions is
+  'Customer simulation (00813): what a run predicted and all it was worked out from, to check against real visits later. Written once, by the API only.';
 
 notify pgrst, 'reload schema';
 

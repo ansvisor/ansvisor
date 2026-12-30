@@ -10277,6 +10277,104 @@ export type Database = {
           },
         ]
       }
+      simulation_predictions: {
+        Row: {
+          answers: Json
+          audience: Json
+          baseline: Json
+          brand_id: string
+          coefficients: Json
+          created_at: string
+          customers: number
+          engine_version: number
+          id: string
+          outcomes: Json
+          platform: string
+          prompt_id: string | null
+          prompt_text: string
+          range_high: number | null
+          range_low: number | null
+          run_id: string
+          seed: number
+          shares: Json
+          stage: string
+          topic_id: string | null
+        }
+        Insert: {
+          answers: Json
+          audience: Json
+          baseline: Json
+          brand_id: string
+          coefficients: Json
+          created_at?: string
+          customers: number
+          engine_version: number
+          id?: string
+          outcomes: Json
+          platform: string
+          prompt_id?: string | null
+          prompt_text: string
+          range_high?: number | null
+          range_low?: number | null
+          run_id: string
+          seed: number
+          shares: Json
+          stage: string
+          topic_id?: string | null
+        }
+        Update: {
+          answers?: Json
+          audience?: Json
+          baseline?: Json
+          brand_id?: string
+          coefficients?: Json
+          created_at?: string
+          customers?: number
+          engine_version?: number
+          id?: string
+          outcomes?: Json
+          platform?: string
+          prompt_id?: string | null
+          prompt_text?: string
+          range_high?: number | null
+          range_low?: number | null
+          run_id?: string
+          seed?: number
+          shares?: Json
+          stage?: string
+          topic_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "simulation_predictions_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "simulation_predictions_prompt_id_fkey"
+            columns: ["prompt_id"]
+            isOneToOne: false
+            referencedRelation: "prompts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "simulation_predictions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "simulation_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "simulation_predictions_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       simulation_settings: {
         Row: {
           brand_id: string
