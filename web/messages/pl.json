@@ -856,7 +856,8 @@
       "changeTeams": "Zmiana zespołów wymaga planu",
       "changeScim": "Zmiana SCIM wymaga planu",
       "editProductFaq": "Zmiana FAQ produktów wymaga planu",
-      "faqs": "Zmiana FAQ wymaga planu"
+      "faqs": "Zmiana FAQ wymaga planu",
+      "writeNotes": "Dodawanie notatek wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -14184,6 +14185,28 @@
       "overallShareOfVoice": "Całkowity udział w głosie",
       "sovTooltip": "Twój share of voice: <strong>{sov}%</strong> — Twoja marka to {brand} z {total} wzmianek marki i konkurentów w tym miejscu",
       "sovSlice": "{share}% wszystkich śledzonych wzmianek pochodzi z {provider} (rozmiar wycinka)"
+    },
+    "notes": {
+      "title": "Notatki",
+      "titleDay": "Notatki · {date}",
+      "whoReads": "Może je przeczytać każdy, kto widzi tę markę.",
+      "hint": "Zapisz, co wydarzyło się poza Ansvisor, np. nowa strona, kampania, zmiana cen lub publikacja w prasie.",
+      "add": "Dodaj notatkę",
+      "addTitle": "Dodaj notatkę",
+      "editTitle": "Edytuj notatkę",
+      "day": "Dzień",
+      "noteTitle": "Tytuł",
+      "titlePlaceholder": "Nowa strona już działa",
+      "body": "Szczegóły (opcjonalnie)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# notatka} few {# notatki} many {# notatek} other {# notatki}} · {date}",
+      "more": "{count, plural, one {+# notatka} few {+# notatki} many {+# notatek} other {+# notatki}}",
+      "saved": "Notatka zapisana.",
+      "savedOutside": "Notatka zapisana. Jej dzień jest poza zakresem dat, więc wykres jej nie pokazuje.",
+      "saveFailed": "Nie udało się zapisać notatki. Spróbuj ponownie.",
+      "deleteFailed": "Nie udało się usunąć notatki. Spróbuj ponownie.",
+      "editLabel": "Edytuj: {title}",
+      "deleteLabel": "Usuń: {title}"
     }
   },
   "topics": {
@@ -25129,6 +25152,7 @@
     "sections": {
       "kpis": "KPI",
       "trend": "Trend",
+      "notes": "Notatki",
       "shareOfVoice": "Share of Voice",
       "competitors": "Konkurenci",
       "topicPerformance": "Tematy",
@@ -25262,7 +25286,9 @@
     "newestFirst": "Od najnowszych.",
     "citationEvidence": "Dowody cytowań",
     "citationEvidenceDescription": "Adresy URL najczęściej cytowane w odpowiedziach AI w tym okresie oraz monitorowane Prompty, w których się pojawiły.",
-    "newCount": "+{count} nowych"
+    "newCount": "+{count} nowych",
+    "notes": "Notatki",
+    "notesHint": "Co wydarzyło się w tym okresie poza śledzonymi odpowiedziami, według notatek zespołu. To kontekst, a nie zmierzona przyczyna."
   },
   "reportShare": {
     "title": "Udostępnij ten raport",

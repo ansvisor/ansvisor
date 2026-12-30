@@ -856,7 +856,8 @@
       "changeTeams": "Per modificare i team serve un piano",
       "changeScim": "Per modificare SCIM serve un piano",
       "editProductFaq": "La modifica delle FAQ dei prodotti richiede un piano",
-      "faqs": "La modifica delle FAQ richiede un piano"
+      "faqs": "La modifica delle FAQ richiede un piano",
+      "writeNotes": "La scrittura di note richiede un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -14190,6 +14191,28 @@
       "overallShareOfVoice": "Share of voice complessiva",
       "sovTooltip": "La tua share of voice: <strong>{sov}%</strong> — il tuo brand rappresenta {brand} delle {total} menzioni di brand + concorrenti qui",
       "sovSlice": "Il {share}% di tutte le menzioni monitorate è avvenuto su {provider} (dimensione della fetta)"
+    },
+    "notes": {
+      "title": "Note",
+      "titleDay": "Note · {date}",
+      "whoReads": "Può leggerle chiunque veda questo brand.",
+      "hint": "Scrivi cosa è successo fuori da Ansvisor, come un nuovo sito, una campagna, un cambio di prezzo o un articolo di stampa.",
+      "add": "Aggiungi nota",
+      "addTitle": "Aggiungi una nota",
+      "editTitle": "Modifica nota",
+      "day": "Giorno",
+      "noteTitle": "Titolo",
+      "titlePlaceholder": "Nuovo sito online",
+      "body": "Dettagli (facoltativo)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# nota} other {# note}} · {date}",
+      "more": "{count, plural, one {+# nota} other {+# note}}",
+      "saved": "Nota salvata.",
+      "savedOutside": "Nota salvata. Il suo giorno è fuori dall’intervallo di date, quindi il grafico non la mostra.",
+      "saveFailed": "Impossibile salvare la nota. Riprova.",
+      "deleteFailed": "Impossibile eliminare la nota. Riprova.",
+      "editLabel": "Modifica {title}",
+      "deleteLabel": "Elimina {title}"
     }
   },
   "topics": {
@@ -25135,6 +25158,7 @@
     "sections": {
       "kpis": "KPI",
       "trend": "Trend",
+      "notes": "Note",
       "shareOfVoice": "Share of Voice",
       "competitors": "Concorrenti",
       "topicPerformance": "Argomenti",
@@ -25268,7 +25292,9 @@
     "newestFirst": "Prima i più recenti.",
     "citationEvidence": "Prove delle citazioni",
     "citationEvidenceDescription": "Gli URL più citati dalle risposte dell'IA in questo periodo e i Prompt monitorati in cui sono comparsi.",
-    "newCount": "+{count} nuovi"
+    "newCount": "+{count} nuovi",
+    "notes": "Note",
+    "notesHint": "Cosa è successo al di fuori delle risposte monitorate in questo periodo, come annotato dal team. È contesto, non una causa misurata."
   },
   "reportShare": {
     "title": "Condividi questo report",

@@ -856,7 +856,8 @@
       "changeTeams": "Modifier les équipes nécessite un forfait",
       "changeScim": "Modifier SCIM nécessite un forfait",
       "editProductFaq": "Modifier les FAQ produit nécessite un forfait",
-      "faqs": "Modifier les FAQ nécessite un forfait"
+      "faqs": "Modifier les FAQ nécessite un forfait",
+      "writeNotes": "L’ajout de notes nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -14194,6 +14195,28 @@
       "overallShareOfVoice": "Part de voix globale",
       "sovTooltip": "Votre part de voix : <strong>{sov}%</strong> — votre marque représente {brand} des {total} mentions marque + concurrents ici",
       "sovSlice": "{share} % de toutes les mentions suivies ont eu lieu sur {provider} (taille de la part)"
+    },
+    "notes": {
+      "title": "Notes",
+      "titleDay": "Notes · {date}",
+      "whoReads": "Toutes les personnes qui voient cette marque peuvent les lire.",
+      "hint": "Notez ce qui s’est passé en dehors d’Ansvisor : un nouveau site, une campagne, un changement de prix ou un article de presse.",
+      "add": "Ajouter une note",
+      "addTitle": "Ajouter une note",
+      "editTitle": "Modifier la note",
+      "day": "Jour",
+      "noteTitle": "Titre",
+      "titlePlaceholder": "Nouveau site en ligne",
+      "body": "Détails (facultatif)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# note} other {# notes}} · {date}",
+      "more": "{count, plural, one {+# note} other {+# notes}}",
+      "saved": "Note enregistrée.",
+      "savedOutside": "Note enregistrée. Son jour est en dehors de la période, le graphique ne l’affiche donc pas.",
+      "saveFailed": "La note n’a pas pu être enregistrée. Réessayez.",
+      "deleteFailed": "La note n’a pas pu être supprimée. Réessayez.",
+      "editLabel": "Modifier {title}",
+      "deleteLabel": "Supprimer {title}"
     }
   },
   "topics": {
@@ -25139,6 +25162,7 @@
     "sections": {
       "kpis": "KPIs",
       "trend": "Tendance",
+      "notes": "Notes",
       "shareOfVoice": "Part de voix",
       "competitors": "Concurrents",
       "topicPerformance": "Thématiques",
@@ -25272,7 +25296,9 @@
     "newestFirst": "Les plus récents d'abord.",
     "citationEvidence": "Preuves de Citations",
     "citationEvidenceDescription": "Les URL les plus citées par les réponses de l'IA au cours de cette période, ainsi que les Prompts suivis qui les ont fait remonter.",
-    "newCount": "+{count} nouveaux"
+    "newCount": "+{count} nouveaux",
+    "notes": "Notes",
+    "notesHint": "Ce qui s’est passé en dehors des réponses suivies pendant cette période, tel que noté par l’équipe. Un contexte, pas une cause mesurée."
   },
   "reportShare": {
     "title": "Partager ce rapport",

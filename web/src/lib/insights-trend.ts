@@ -1,3 +1,5 @@
+import { type BrandNote } from '@/lib/brand-notes';
+
 /**
  * The Insights visibility trend (VIS-007), as in the v2 mockup: your line
  * and the competitors you pin (they stay the same whatever the range),
@@ -14,6 +16,8 @@ const AUTO_COMPETITORS = 4;
 const MAX_MARKERS = 3;
 /** Days with completed actions marked at once: the latest ones. */
 const MAX_ACTION_MARKERS = 3;
+/** Days with your own notes marked at once: the latest ones (#4234). */
+const MAX_NOTE_MARKERS = 5;
 /** Completed actions read for the markers: the latest ones in the window. */
 export const MAX_COMPLETED_ACTIONS = 30;
 
@@ -103,6 +107,13 @@ export interface TrendMarkerData {
    * Absent from a read cached before it was added.
    */
   actionsCompleted?: CompletedAction[];
+  /**
+   * The brand's own notes on the range's days, latest first (#4234). Absent
+   * from a read cached before they were added.
+   */
+  notes?: BrandNote[];
+  /** The charted days, 'YYYY-MM-DD'; an open end for All time. Notes outside them aren't marked. */
+  range?: { from: string | null; to: string | null };
   /** The active "AI visibility" Action Center KPI's target; null without one. */
   goal: number | null;
 }
@@ -143,13 +154,15 @@ export function parseTrendMarkers(raw: unknown): Omit<TrendMarkerData, 'goal'> {
 
 export type TrendMarker =
   | { kind: 'prompts'; day: string; date: string | null; count: number }
-  | { kind: 'actions'; day: string; date: string | null; actions: CompletedAction[] };
+  | { kind: 'actions'; day: string; date: string | null; actions: CompletedAction[] }
+  | { kind: 'notes'; day: string; date: string | null; notes: BrandNote[] };
 
 /**
  * The markers, each on the chart point of its day (or the next day with a
- * point): the days the most prompts were added, three at most, and the
- * latest days actions were completed, three at most, in day order, a day's
- * prompts before its actions. A day after the last point (the latest run
+ * point): the days the most prompts were added, three at most, the latest
+ * days actions were completed, three at most, and the latest days with your
+ * own notes, five at most, in day order, a day's prompts before its actions
+ * and its notes last. A day after the last point (the latest run
  * hasn't landed yet) gets no `date`: it is listed under the chart but not
  * drawn on a day it didn't happen.
  */
@@ -175,8 +188,17 @@ export function trendMarkers(data: TrendMarkerData, points: Point[]): TrendMarke
       actions: [...done].sort((a, b) => a.actionNo - b.actionNo),
     }));
 
-  const order = { prompts: 0, actions: 1 };
-  return [...prompts, ...actions].sort(
+  const notesByDay = new Map<string, BrandNote[]>();
+  for (const note of data.notes ?? []) {
+    notesByDay.set(note.day, [...(notesByDay.get(note.day) ?? []), note]);
+  }
+  const notes: TrendMarker[] = [...notesByDay.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .slice(0, MAX_NOTE_MARKERS)
+    .map(([day, written]) => ({ kind: 'notes' as const, day, date: dateOf(day), notes: written }));
+
+  const order = { prompts: 0, actions: 1, notes: 2 };
+  return [...prompts, ...actions, ...notes].sort(
     (a, b) => a.day.localeCompare(b.day) || order[a.kind] - order[b.kind],
   );
 }

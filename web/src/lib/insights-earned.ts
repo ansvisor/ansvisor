@@ -148,7 +148,7 @@ export function earnedMarkers(
   daily: DailyTrendPoint[],
 ): EarnedMarker[] {
   if (!data?.actionsCompleted?.length) return [];
-  return trendMarkers({ ...data, promptsAdded: [] }, daily)
+  return trendMarkers({ ...data, promptsAdded: [], notes: [] }, daily)
     .filter((m): m is Extract<typeof m, { kind: 'actions' }> => m.kind === 'actions')
     .filter((m) => m.date !== null)
     .map((m) => ({ day: m.day, actions: m.actions }));

@@ -62,6 +62,7 @@ import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 import { StageFilter } from './_stage-filter';
+import type { BrandNote } from '@/lib/brand-notes';
 import { getDateRange } from '@/lib/date-range';
 import { AnswerExportMenu } from './_answer-export';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -1167,6 +1168,21 @@ export default function InsightsPage() {
       trendDays: rateTrend ? rateTrend.points.map((p) => p.day) : null,
     });
 
+  // The notes after a write, on screen and in what the tab keeps, so coming
+  // back to the page doesn't show the list from before it.
+  const handleNotesChange = (notes: BrandNote[]) => {
+    setTrendMarkers((current) => current && { ...current, notes });
+    const at = shownRead.current;
+    const kept = at?.read.insights.trendMarkers;
+    if (!at || !kept) return;
+    const read = {
+      ...at.read,
+      insights: { ...at.read.insights, trendMarkers: { ...kept, notes } },
+    };
+    shownRead.current = { ...at, read };
+    cache.set(at.key, read);
+  };
+
   const handleResetFilters = () => {
     const resetFilters = { ...DEFAULT_FILTERS };
     setFilters(resetFilters);
@@ -1225,6 +1241,7 @@ export default function InsightsPage() {
           rangeLabel={trendRangeLabel}
           answers={summary?.totalResults}
           onPinnedChange={(pinned) => setRateTrend((current) => current && { ...current, pinned })}
+          onNotesChange={handleNotesChange}
         />
       )}
 

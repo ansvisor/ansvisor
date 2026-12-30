@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { WHY_METRICS } from '@/lib/chat/why/explain';
 import { contentUuid } from '@/lib/mcp/content-schemas';
+import { teamNotesFor } from '@/lib/mcp/brand-notes';
 import { CHANGE_ONLY_METRICS, explainFor } from '@/lib/mcp/why-alert';
 import { FIXTURE_IDS, defineTool } from './define-tool';
 
@@ -26,7 +27,7 @@ export const WHY_TOOLS = [
     class: 'read',
     area: 'visibility',
     description:
-      "Why a brand's tracked number moved between two periods: the Visibility score on the Insights card (visibility_score), visibility, mention rate, share of voice, citation rate or average position. visibility = visible prompts / tracked prompts; a Visibility written out of 100 (\"12.1/100\") is the Insights Visibility score, so ask for visibility_score; the Insights Visibility score is visibility_score, split into its mention rate, citation rate and position parts. Gives the values and change, whether it is beyond normal swing, the day it changed, what a changed prompt set explains, and the ranked causes (a lost or won citation, a competitor entering, a site change) with their share and confidence. Always gives the facts too, also within normal swing, on few answers or for a new brand: `moved` (each platform and topic before and now, the prompts lost and gained, the competitor that gained there) and `named` (who answers name most, before and now, and who rose most). By default the app compares the period read (the page's, else the person's range) with as many days just before it, as the pages compare a change, up to yesterday; Last 24 hours compares the last 7 days with the 7 before. A period under 3 days, or one with nothing tracked before it, is compared on the nearest days that can be, and `asked` says so. Give both periods only for periods the person named, or `around` for a day they named. One of the brand's sharp changes (the page's \"Sharp changes\"): the app sets which when the message carries one; typed by hand, give its metric, platform and both exact periods; a competitor's number: `competitor`. Then `change` leads: its subject, the values as on the page, whether the prompt list changed or the same prompts moved, the prompts where it moved most, where a competitor took the brand's place, and pages cited now that weren't before. Computed from scheduled tracking, never by asking an engine.",
+      "Why a brand's tracked number moved between two periods: the Visibility score on the Insights card (visibility_score), visibility, mention rate, share of voice, citation rate or average position. visibility = visible prompts / tracked prompts; a Visibility written out of 100 (\"12.1/100\") is the Insights Visibility score, so ask for visibility_score; the Insights Visibility score is visibility_score, split into its mention rate, citation rate and position parts. Gives the values and change, whether it is beyond normal swing, the day it changed, what a changed prompt set explains, and the ranked causes (a lost or won citation, a competitor entering, a site change) with their share and confidence. Always gives the facts too, also within normal swing, on few answers or for a new brand: `moved` (each platform and topic before and now, the prompts lost and gained, the competitor that gained there) and `named` (who answers name most, before and now, and who rose most). By default the app compares the period read (the page's, else the person's range) with as many days just before it, as the pages compare a change, up to yesterday; Last 24 hours compares the last 7 days with the 7 before. A period under 3 days, or one with nothing tracked before it, is compared on the nearest days that can be, and `asked` says so. Give both periods only for periods the person named, or `around` for a day they named. One of the brand's sharp changes (the page's \"Sharp changes\"): the app sets which when the message carries one; typed by hand, give its metric, platform and both exact periods; a competitor's number: `competitor`. Then `change` leads: its subject, the values as on the page, whether the prompt list changed or the same prompts moved, the prompts where it moved most, where a competitor took the brand's place, and pages cited now that weren't before. `team_notes`, when there, are what the brand's team wrote down on days of the two periods: context to mention with its day, never a proven cause. Computed from scheduled tracking, never by asking an engine.",
     minRole: 'analyst',
     planGate: { platforms: true },
     brandOf: { input: 'brand_id' },
@@ -70,8 +71,8 @@ export const WHY_TOOLS = [
         'A day the person named: the 7 days before it against it and the 6 after.',
       ),
     }),
-    run: (ctx, input) =>
-      explainFor(ctx, {
+    run: async (ctx, input) => {
+      const result = await explainFor(ctx, {
         brandId: input.brand_id,
         metric: input.metric,
         alertId: input.alert_id,
@@ -89,7 +90,15 @@ export const WHY_TOOLS = [
               }
             : undefined,
         around: input.around,
-      }),
+      });
+      if (!result || !('analysis' in result)) return result;
+      const { period_a, period_b } = result.analysis;
+      const notes = await teamNotesFor(ctx, input.brand_id, {
+        from: period_a.from < period_b.from ? period_a.from : period_b.from,
+        to: period_a.to > period_b.to ? period_a.to : period_b.to,
+      });
+      return notes ? { ...result, team_notes: notes } : result;
+    },
     fixture: { input: { brand_id: BRAND, metric: 'visibility' } },
   }),
 ];

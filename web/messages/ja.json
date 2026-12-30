@@ -856,7 +856,8 @@
       "changeTeams": "チームを変更するにはプランが必要です",
       "changeScim": "SCIMを変更するにはプランが必要です",
       "editProductFaq": "商品FAQの変更にはプランが必要です",
-      "faqs": "FAQの変更にはプランが必要です"
+      "faqs": "FAQの変更にはプランが必要です",
+      "writeNotes": "メモを書くにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -14183,6 +14184,28 @@
       "overallShareOfVoice": "全体のシェアオブボイス",
       "sovTooltip": "あなたのシェアオブボイス: <strong>{sov}%</strong> — ここでのブランド＋競合のメンション{total}件中、あなたのブランドは{brand}件",
       "sovSlice": "追跡対象のメンション全体の{share}%が{provider}で発生（スライスのサイズ）"
+    },
+    "notes": {
+      "title": "メモ",
+      "titleDay": "メモ · {date}",
+      "whoReads": "このブランドを表示できる全員が読めます。",
+      "hint": "新しいサイト、キャンペーン、価格変更、メディア掲載など、Ansvisor の外で起きたことを書きます。",
+      "add": "メモを追加",
+      "addTitle": "メモを追加",
+      "editTitle": "メモを編集",
+      "day": "日付",
+      "noteTitle": "タイトル",
+      "titlePlaceholder": "新しいサイトを公開",
+      "body": "詳細（任意）",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, other {メモ # 件}} · {date}",
+      "more": "{count, plural, other {ほか # 件のメモ}}",
+      "saved": "メモを保存しました。",
+      "savedOutside": "メモを保存しました。日付が期間外のため、グラフには表示されません。",
+      "saveFailed": "メモを保存できませんでした。もう一度お試しください。",
+      "deleteFailed": "メモを削除できませんでした。もう一度お試しください。",
+      "editLabel": "{title} を編集",
+      "deleteLabel": "{title} を削除"
     }
   },
   "topics": {
@@ -25128,6 +25151,7 @@
     "sections": {
       "kpis": "KPI",
       "trend": "トレンド",
+      "notes": "メモ",
       "shareOfVoice": "Share of Voice",
       "competitors": "競合他社",
       "topicPerformance": "トピック",
@@ -25261,7 +25285,9 @@
     "newestFirst": "新しい順。",
     "citationEvidence": "引用の根拠",
     "citationEvidenceDescription": "この期間にAIの回答が最も多く引用したURLと、それらを表示させた追跡対象のPromptです。",
-    "newCount": "新規 +{count}"
+    "newCount": "新規 +{count}",
+    "notes": "メモ",
+    "notesHint": "この期間に、追跡している回答以外で起きたことをチームが書いたものです。背景情報であり、測定された原因ではありません。"
   },
   "reportShare": {
     "title": "このレポートを共有",

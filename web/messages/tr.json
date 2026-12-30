@@ -856,7 +856,8 @@
       "changeTeams": "Ekipleri değiştirmek için bir plan gerekir",
       "changeScim": "SCIM'i değiştirmek için bir plan gerekir",
       "editProductFaq": "Ürün SSS'lerini değiştirmek için bir plan gerekir",
-      "faqs": "SSS'leri değiştirmek için bir plan gerekir"
+      "faqs": "SSS'leri değiştirmek için bir plan gerekir",
+      "writeNotes": "Not yazmak bir plan gerektirir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -14182,6 +14183,28 @@
       "overallShareOfVoice": "Genel Share of Voice",
       "sovTooltip": "Ses payınız: <strong>{sov}%</strong> — burada markanız, {total} marka + rakip bahsinin {brand} tanesini oluşturuyor",
       "sovSlice": "Takip edilen tüm bahsedilmelerin %{share}'i {provider} üzerinde gerçekleşti (dilim boyutu)"
+    },
+    "notes": {
+      "title": "Notlar",
+      "titleDay": "Notlar · {date}",
+      "whoReads": "Bu markayı gören herkes okuyabilir.",
+      "hint": "Ansvisor dışında olanı yazın: yeni site, kampanya, fiyat değişikliği veya basın haberi gibi.",
+      "add": "Not ekle",
+      "addTitle": "Not ekle",
+      "editTitle": "Notu düzenle",
+      "day": "Gün",
+      "noteTitle": "Başlık",
+      "titlePlaceholder": "Yeni site yayında",
+      "body": "Ayrıntı (isteğe bağlı)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# not} other {# not}} · {date}",
+      "more": "{count, plural, one {+# not} other {+# not}}",
+      "saved": "Not kaydedildi.",
+      "savedOutside": "Not kaydedildi. Günü tarih aralığının dışında olduğu için grafikte görünmüyor.",
+      "saveFailed": "Not kaydedilemedi. Tekrar deneyin.",
+      "deleteFailed": "Not silinemedi. Tekrar deneyin.",
+      "editLabel": "Düzenle: {title}",
+      "deleteLabel": "Sil: {title}"
     }
   },
   "topics": {
@@ -25127,6 +25150,7 @@
     "sections": {
       "kpis": "KPI'lar",
       "trend": "Trend",
+      "notes": "Notlar",
       "shareOfVoice": "Ses Payı",
       "competitors": "Rakipler",
       "topicPerformance": "Konular",
@@ -25260,7 +25284,9 @@
     "newestFirst": "En yeni ilk sırada.",
     "citationEvidence": "Atıf Kanıtı",
     "citationEvidenceDescription": "Bu dönemde AI yanıtlarının en çok atıfta bulunduğu URL'ler ve bunları ortaya çıkaran takip edilen Prompt'lar.",
-    "newCount": "+{count} yeni"
+    "newCount": "+{count} yeni",
+    "notes": "Notlar",
+    "notesHint": "Bu dönemde takip edilen yanıtların dışında olanlar, ekibin notlarıyla. Bağlam içindir, ölçülmüş bir neden değildir."
   },
   "reportShare": {
     "title": "Bu raporu paylaş",

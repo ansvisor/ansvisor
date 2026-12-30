@@ -62,6 +62,14 @@ describe('reportPdf', () => {
     expect(Font.getRegisteredFontFamilies()).toHaveLength(families);
   }, 30_000);
 
+  it('prints the team’s notes with their day', async () => {
+    const withNotes = report('October report', 'Brewline', 'Visibility rose.');
+    withNotes.payload.notes = [{ day: '2026-10-16', title: 'New site', body: 'Moved platform' }];
+    const text = await shown(await reportPdf(withNotes, null, FONTS));
+    expect(text).toContain('Oct16,2026');
+    expect(text).toContain('NewsiteMovedplatform');
+  }, 30_000);
+
   it('prints the Site Audit score’s range, its ± included', async () => {
     const withRange = report('October report', 'Brewline', 'Visibility rose.');
     withRange.payload.auditScore = {

@@ -856,7 +856,8 @@
       "changeTeams": "Voor het wijzigen van teams is een abonnement nodig",
       "changeScim": "Voor het wijzigen van SCIM is een abonnement nodig",
       "editProductFaq": "Product-FAQ's wijzigen vereist een abonnement",
-      "faqs": "FAQ's wijzigen vereist een abonnement"
+      "faqs": "FAQ's wijzigen vereist een abonnement",
+      "writeNotes": "Notities schrijven vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -14190,6 +14191,28 @@
       "overallShareOfVoice": "Totale share of voice",
       "sovTooltip": "Uw share of voice: <strong>{sov}%</strong> — uw merk heeft {brand} van de {total} vermeldingen van merk + concurrenten hier",
       "sovSlice": "{share}% van alle gevolgde vermeldingen vond plaats op {provider} (deelgrootte)"
+    },
+    "notes": {
+      "title": "Notities",
+      "titleDay": "Notities · {date}",
+      "whoReads": "Iedereen die dit merk kan zien, kan ze lezen.",
+      "hint": "Schrijf op wat er buiten Ansvisor gebeurde, zoals een nieuwe site, een campagne, een prijswijziging of aandacht in de pers.",
+      "add": "Notitie toevoegen",
+      "addTitle": "Notitie toevoegen",
+      "editTitle": "Notitie bewerken",
+      "day": "Dag",
+      "noteTitle": "Titel",
+      "titlePlaceholder": "Nieuwe site staat live",
+      "body": "Details (optioneel)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# notitie} other {# notities}} · {date}",
+      "more": "{count, plural, one {+# notitie} other {+# notities}}",
+      "saved": "Notitie opgeslagen.",
+      "savedOutside": "Notitie opgeslagen. De dag valt buiten de periode, dus de grafiek toont hem niet.",
+      "saveFailed": "De notitie kon niet worden opgeslagen. Probeer het opnieuw.",
+      "deleteFailed": "De notitie kon niet worden verwijderd. Probeer het opnieuw.",
+      "editLabel": "{title} bewerken",
+      "deleteLabel": "{title} verwijderen"
     }
   },
   "topics": {
@@ -25135,6 +25158,7 @@
     "sections": {
       "kpis": "KPI's",
       "trend": "Trend",
+      "notes": "Notities",
       "shareOfVoice": "Share of Voice",
       "competitors": "Concurrenten",
       "topicPerformance": "Onderwerpen",
@@ -25268,7 +25292,9 @@
     "newestFirst": "Nieuwste eerst.",
     "citationEvidence": "Bewijs van citaten",
     "citationEvidenceDescription": "De URL's die in deze periode het vaakst zijn geciteerd in AI-antwoorden, en via welke gevolgde prompts ze naar voren kwamen.",
-    "newCount": "+{count} nieuw"
+    "newCount": "+{count} nieuw",
+    "notes": "Notities",
+    "notesHint": "Wat er in deze periode buiten de gevolgde antwoorden gebeurde, zoals het team het noteerde. Context, geen gemeten oorzaak."
   },
   "reportShare": {
     "title": "Dit rapport delen",
