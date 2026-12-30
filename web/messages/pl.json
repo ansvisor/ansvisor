@@ -14851,6 +14851,71 @@
       "failed": "Błąd agenta"
     },
     "library": {
+      "result": {
+        "column": "Wynik",
+        "info": "30 dni kończących się w 30., 60. i 90. dniu po publikacji w porównaniu z 30 dniami przed nią. Wiersz pokazuje najnowszy gotowy pomiar. Wynik opiera się na cytowaniach AI: potrzeba co najmniej 10 oraz zmiany o 20% i 5 cytowań.",
+        "filters": {
+          "all": "Wszystkie",
+          "gained": "Wzrost",
+          "flat": "Bez wyraźnej zmiany",
+          "lost": "Spadek",
+          "early": "Za wcześnie"
+        },
+        "states": {
+          "gained": "Wzrost",
+          "flat": "Bez wyraźnej zmiany",
+          "lost": "Spadek",
+          "low": "Mała próba",
+          "early": "Za wcześnie",
+          "noAddress": "Brak adresu strony",
+          "offDomain": "Poza Twoimi domenami",
+          "untracked": "Nieśledzone",
+          "trackedLate": "Nie można porównać",
+          "trackingChanged": "Nie można porównać"
+        },
+        "first": "Pierwszy wynik: {date}",
+        "fromTo": "Cytowania: {prev} → {cur}",
+        "count": "{count, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}}",
+        "day": "Dzień {day}",
+        "open": "Otwórz kartę wyników: {title}",
+        "empty": "Żadna opublikowana strona nie ma tego wyniku.",
+        "loadError": "Nie udało się załadować wyniku.",
+        "retry": "Ponów",
+        "card": {
+          "title": "Karta wyników treści",
+          "published": "Opublikowano: {date}",
+          "stages": "Dni po publikacji",
+          "ready": "Gotowe: {date}",
+          "earlyTitle": "Pierwszy wynik: {date}",
+          "earlyBody": "Nie porównujemy, zanim nie minie 30 pełnych dni.",
+          "notMeasured": "Nie zmierzono",
+          "nothingBefore": "Brak danych sprzed publikacji",
+          "notCompared": "Nie można porównać",
+          "before": "wcześniej {count}",
+          "note": "30 dni kończących się w dniu {day} porównujemy z 30 dniami przed publikacją. Ta strona może nie być jedynym powodem zmiany.",
+          "noteNew": "To 30 dni kończących się w dniu {day}. Strona jest nowa, więc nie ma wcześniejszych danych do porównania. Wpływ mogły mieć też inne czynniki."
+        },
+        "why": {
+          "noAddress": "Ta strona jest oznaczona jako opublikowana bez adresu, więc nie ma wyniku. Podaj adres przyciskiem Opublikowane w edytorze.",
+          "offDomain": "Adres tej strony nie należy do domen Twojej marki, więc nie można zmierzyć jej wyników.",
+          "untracked": "Twoje prompty nie były śledzone przez całe te 30 dni, więc nie można policzyć cytowań.",
+          "trackedLate": "Twoje prompty nie były śledzone przez całe 30 dni przed publikacją, więc nie można porównać cytowań.",
+          "trackingChanged": "Śledzono znacznie więcej lub znacznie mniej odpowiedzi AI niż przed publikacją, więc nie można rzetelnie porównać cytowań."
+        },
+        "clicks": {
+          "none": "Kliknięcia z Google wymagają Search Console.",
+          "late": "W Search Console nie ma jeszcze ostatnich dni tego okresu.",
+          "kept": "Search Console przechowuje ograniczoną liczbę dni i nie obejmuje już tego okresu.",
+          "before": "Search Console nie obejmuje całych 30 dni przed publikacją, więc kliknięcia nie są porównywane."
+        },
+        "improve": {
+          "lost": "Do dnia {day} strona straciła cytowania.",
+          "flat": "Do dnia {day} nie widać wyraźnej zmiany.",
+          "low": "Do dnia {day} jest mało cytowań.",
+          "body": "Wzmocnij stronę pod dzisiejsze odpowiedzi AI.",
+          "button": "Popraw"
+        }
+      },
       "export": {
         "button": "Eksportuj",
         "hint": "Pobierz wymienione tutaj wersje robocze wraz z ich stronami",
@@ -23882,6 +23947,29 @@
         "notCited": "Brak cytowań"
       }
     },
+    "yourPages": {
+      "title": "Twoje strony",
+      "info": "Odpowiedzi, które cytują Twoją witrynę. Jeśli odpowiedź cytuje dwie Twoje strony, liczą się obie. Różne adresy tej samej strony liczą się jako jedna strona.",
+      "question": "Które Twoje strony są w {count, plural, one {# odpowiedzi, która Cię cytuje} few {# odpowiedziach, które Cię cytują} many {# odpowiedziach, które Cię cytują} other {# odpowiedzi, które Cię cytują}}?",
+      "home": "{site} (strona główna)",
+      "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "dependentTitle": "{pct} odpowiedzi, które Cię cytują, cytuje jedną stronę.",
+      "dependentBody": "Jeśli ta strona się zmieni lub straci pozycję, duża część Twojej widoczności w AI może spaść razem z nią. Wzmocnij drugą stronę dla tych samych promptów.",
+      "seePrompts": "Zobacz {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "tooFew": "{count, plural, =0 {W tym okresie żadna odpowiedź nie zacytowała Twojej witryny.} one {W tym okresie tylko # odpowiedź zacytowała Twoją witrynę.} few {W tym okresie tylko # odpowiedzi zacytowały Twoją witrynę.} many {W tym okresie tylko # odpowiedzi zacytowało Twoją witrynę.} other {W tym okresie tylko # odpowiedzi zacytowało Twoją witrynę.}} Do porównania Twoich stron potrzeba co najmniej {min}.",
+      "pairsTitle": "Strony, które się wymieniają",
+      "pairsInfo": "Przy tym samym prompcie AI cytuje raz jedną Twoją stronę, a raz drugą. Jeśli obie są w tej samej odpowiedzi, to nie problem i nie ma ich na tej liście. Twoja strona główna też się nie liczy.",
+      "pairsCount": "{pairs, plural, one {# para} few {# pary} many {# par} other {# pary}}",
+      "pairsTip": "Wybierz jedną jako stronę główną dla tematu i podlinkuj ją z drugiej albo daj każdej własne pytanie.",
+      "noPairs": "Żadne dwie Twoje strony nie zastępują się przy tym samym prompcie.",
+      "together": "razem {pct}",
+      "neverTogether": "nigdy razem",
+      "improve": "Popraw",
+      "improvePage": "Popraw {page}",
+      "promptAnswers": "{main} / {other} odpowiedzi",
+      "morePrompts": "I jeszcze {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "morePairs": "Pokaż jeszcze {count, plural, one {# parę} few {# pary} many {# par} other {# pary}}"
+    },
     "addCompetitor": {
       "added": "Dodano {domain} jako konkurenta",
       "failed": "Nie udało się dodać tej domeny jako konkurenta. Spróbuj ponownie.",
@@ -24733,6 +24821,7 @@
       "views": {
         "all": "Wszystkie",
         "never": "Nigdy nie wyświetlone",
+        "bestSellers": "Bestsellery nieobecne w AI",
         "notClicked": "Wyświetlone, bez kliknięć",
         "notBought": "Kliknięte, bez zakupu",
         "topSellers": "Bestsellery z AI"
@@ -24769,6 +24858,60 @@
         "notClicked": "Żaden produkt nie został wyświetlony bez wizyty z AI na jego stronie.",
         "notBought": "Żaden produkt nie miał wizyt z AI bez złożenia zamówienia.",
         "topSellers": "W tym okresie brak zamówień z wizyt z AI rozpoczętych na stronie produktu."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Sprzedane · {days} dni",
+          "revenue": "Przychód",
+          "stock": "Stan",
+          "asked": "Czy pytano AI?"
+        },
+        "stock": {
+          "in_stock": "Dostępny",
+          "low": "Mały zapas"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt pyta} few {# prompty pytają} many {# promptów pyta} other {# promptu pyta}} o jego kategorię, <b>nigdy nie pokazano</b>",
+          "waiting": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} o jego kategorii, jeszcze bez odpowiedzi",
+          "none": "Żaden prompt nie pyta o jego kategorię"
+        },
+        "improve": "Ulepsz",
+        "improveLabel": "Ulepsz stronę produktu {product}",
+        "addPrompt": "Dodaj prompt",
+        "addPromptLabel": "Dodaj prompt dla produktu {product}",
+        "period": "Ostatnie {days} dni, wszystkie platformy i regiony",
+        "source": {
+          "store": "Sprzedaż: zamówienia Twojego sklepu",
+          "analytics": "Sprzedaż: Google Analytics",
+          "marketplace": "Sprzedaż: Twoje zamówienia z marketplace'ów"
+        },
+        "aboutLabel": "O tej liście",
+        "about": "Twoje najlepiej sprzedające się produkty (do {count}) bez tych, które w tych samych dniach były na karcie produktu w odpowiedzi AI. Filtry powyżej nie zmieniają tej listy. Wyprzedane produkty nie są pokazywane.",
+        "match": "Prompt liczy się, gdy zawiera słowa z kategorii lub nazwy produktu albo został na ich podstawie zaproponowany.",
+        "connect": {
+          "title": "Połącz swoją sprzedaż",
+          "text": "To, które produkty sprzedają się najlepiej, odczytujemy ze sprzedaży produktów w Google Analytics lub z połączonego sklepu.",
+          "button": "Połącz"
+        },
+        "noSales": {
+          "title": "Brak sprzedaży produktów z ostatnich {days} dni",
+          "text": "Twoje połączone źródła nie mają jeszcze sprzedaży produktów z tego okresu. Google Analytics wymaga śledzenia e-commerce, aby je przesyłać."
+        },
+        "noMatch": {
+          "title": "Twoja sprzedaż nie pasuje jeszcze do katalogu",
+          "text": "Produkty sprzedane w ostatnich {days} dniach, których nie ma w Twoim katalogu według SKU, GTIN lub nazwy: {count, number}."
+        },
+        "allShown": {
+          "title": "Twoje bestsellery pojawiają się w AI",
+          "text": "Wszystkie Twoje bestsellery ({count, number}) były w ostatnich {days} dniach w co najmniej jednej odpowiedzi AI.",
+          "inStock": "Wszystkie Twoje bestsellery, które są jeszcze dostępne, były w ostatnich {days} dniach w co najmniej jednej odpowiedzi AI."
+        },
+        "foot": {
+          "listed": "{listed} z {count, number} najlepiej sprzedających się produktów.",
+          "soldOut": "Wyprzedane, poza listą: {count, number}.",
+          "unmatched": "Sprzedane produkty niedopasowane do katalogu, poza listą: {count, number}."
+        },
+        "failed": "Nie udało się teraz odczytać Twoich bestsellerów."
       },
       "capped": "Wyświetlanie {shown} z {total} produktów: wszystkie polecone przez AI lub z wizytami z AI, a następnie pozostałe.",
       "more": "Pokaż jeszcze {count}",
@@ -25407,7 +25550,22 @@
     "newCount": "+{count} nowych",
     "notes": "Notatki",
     "notesHint": "Co wydarzyło się w tym okresie poza śledzonymi odpowiedziami, według notatek zespołu. To kontekst, a nie zmierzona przyczyna.",
-    "goal": "Cel"
+    "goal": "Cel",
+    "comment": {
+      "title": "Twój komentarz",
+      "from": "Komentarz od: {name}",
+      "infoLabel": "Kto czyta Twój komentarz",
+      "info": "Pojawia się nad podsumowaniem. Przeczyta go każdy, kto otworzy raport, jego link lub plik PDF. AI go nie czyta ani nie zmienia.",
+      "placeholder": "Co udało się zrobić w tym okresie i co dalej?",
+      "count": "{count} / {max}",
+      "add": "Dodaj komentarz",
+      "edit": "Edytuj",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "remove": "Usuń",
+      "saveFailed": "Nie udało się zapisać komentarza. Spróbuj ponownie.",
+      "notInPdf": "PDF nie może wydrukować tych znaków. Zamiast tego odeśle do raportu online."
+    }
   },
   "reportShare": {
     "title": "Udostępnij ten raport",

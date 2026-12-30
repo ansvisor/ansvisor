@@ -87,6 +87,8 @@ export const VISIBILITY_READS = [
   'citationClassTrend',
   // Citations › Citation position (#3646).
   'citationPosition',
+  // Citations › Your pages (#4264, #4265): the brand's own cited pages.
+  'ownCitedPages',
   // Citations › Outreach list.
   // The pages of Competitor Gaps' sites, read when a site or the page list opens.
   'citationGapPages',
@@ -119,6 +121,8 @@ export const VISIBILITY_READS = [
   'shoppingOrders',
   'shoppingDestinations',
   'shoppingProducts',
+  // The store's best sellers AI never shows (#4262).
+  'shoppingBestSellers',
   'shoppingOwnProducts',
   'shoppingCategories',
   'shoppingActionResults',
@@ -208,6 +212,7 @@ export const getCitationClassTrend =
   via<typeof citations.getCitationClassTrend>('citationClassTrend');
 export const getCitationPositionSummary =
   via<typeof citations.getCitationPositionSummary>('citationPosition');
+export const getOwnCitedPages = via<typeof citations.getOwnCitedPages>('ownCitedPages');
 export const getCitationGapPages = via<typeof citations.getCitationGapPages>('citationGapPages');
 export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
@@ -244,6 +249,8 @@ export const getShoppingAiOrders = via<typeof shopping.getShoppingAiOrders>('sho
 export const getShoppingDestinations =
   via<typeof shoppingPage.getShoppingDestinations>('shoppingDestinations');
 export const getShoppingProducts = via<typeof shopping.getShoppingProducts>('shoppingProducts');
+export const getShoppingBestSellers =
+  via<typeof shopping.getShoppingBestSellers>('shoppingBestSellers');
 export const getOwnProducts = via<typeof shopping.getOwnProducts>('shoppingOwnProducts');
 export const getShoppingCategories =
   via<typeof shopping.getShoppingCategories>('shoppingCategories');

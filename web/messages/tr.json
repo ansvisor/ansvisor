@@ -14849,6 +14849,71 @@
       "failed": "Ajan başarısız oldu"
     },
     "library": {
+      "result": {
+        "column": "Sonuç",
+        "info": "Yayından sonraki 30, 60 ve 90. günde biten 30 gün, yayından önceki 30 günle karşılaştırılır. Satırda en son hazır olan ölçüm yazar. Sonuç AI atıflarına bakar: en az 10 atıf ile %20 ve 5 atıflık bir değişim gerekir.",
+        "filters": {
+          "all": "Tümü",
+          "gained": "Kazandı",
+          "flat": "Belirgin değişim yok",
+          "lost": "Geriledi",
+          "early": "Henüz erken"
+        },
+        "states": {
+          "gained": "Kazandı",
+          "flat": "Belirgin değişim yok",
+          "lost": "Geriledi",
+          "low": "Düşük örneklem",
+          "early": "Henüz erken",
+          "noAddress": "Canlı adresi yok",
+          "offDomain": "Alan adlarınızda değil",
+          "untracked": "Takip edilmedi",
+          "trackedLate": "Karşılaştırılamıyor",
+          "trackingChanged": "Karşılaştırılamıyor"
+        },
+        "first": "İlk sonuç: {date}",
+        "fromTo": "{prev} → {cur} atıf",
+        "count": "{count, plural, one {# atıf} other {# atıf}}",
+        "day": "{day}. gün",
+        "open": "{title} için içerik karnesini aç",
+        "empty": "Bu sonuçta yayımlanmış sayfa yok.",
+        "loadError": "Sonuç yüklenemedi.",
+        "retry": "Tekrar dene",
+        "card": {
+          "title": "İçerik karnesi",
+          "published": "Yayın tarihi: {date}",
+          "stages": "Yayından sonraki günler",
+          "ready": "Hazır olacağı gün: {date}",
+          "earlyTitle": "İlk sonuç: {date}",
+          "earlyBody": "Tam 30 gün dolmadan karşılaştırma göstermeyiz.",
+          "notMeasured": "Ölçülmedi",
+          "nothingBefore": "Öncesi yok",
+          "notCompared": "Karşılaştırılamıyor",
+          "before": "yayından önce {count}",
+          "note": "{day}. günde biten 30 gün, yayından önceki 30 günle karşılaştırılır. Değişimin tek nedeni bu sayfa olmayabilir.",
+          "noteNew": "Bunlar {day}. günde biten 30 günün sayılarıdır. Sayfa yeni olduğu için karşılaştırılacak bir öncesi yok. Başka nedenlerin de payı olabilir."
+        },
+        "why": {
+          "noAddress": "Bu sayfa canlı adresi olmadan yayımlandı olarak işaretlenmiş, bu yüzden sonucu yok. Adresi düzenleyicideki Yayımlandı düğmesinden girin.",
+          "offDomain": "Bu sayfanın adresi markanızın alan adlarında değil, bu yüzden sonucu ölçülemiyor.",
+          "untracked": "Promptlarınız bu 30 günün tamamında takip edilmedi, bu yüzden atıflar sayılamıyor.",
+          "trackedLate": "Promptlarınız yayından önceki 30 günün tamamında takip edilmedi, bu yüzden atıflar karşılaştırılamıyor.",
+          "trackingChanged": "Yayından öncesine göre çok daha fazla ya da çok daha az AI yanıtı takip edildi, bu yüzden atıflar adil biçimde karşılaştırılamıyor."
+        },
+        "clicks": {
+          "none": "Google tıklamaları için Search Console gerekir.",
+          "late": "Search Console bu dönemin son günlerini henüz göndermedi.",
+          "kept": "Search Console sınırlı sayıda gün saklar, bu dönem artık kapsam dışında.",
+          "before": "Search Console yayından önceki 30 günün tamamını kapsamıyor, bu yüzden tıklamalar karşılaştırılmadı."
+        },
+        "improve": {
+          "lost": "{day}. günde atıf kaybetti.",
+          "flat": "{day}. günde belirgin bir değişim yok.",
+          "low": "{day}. günde atıf sayısı az.",
+          "body": "Sayfayı bugünkü AI yanıtlarına göre güçlendirin.",
+          "button": "İyileştir"
+        }
+      },
       "export": {
         "button": "Dışa aktar",
         "hint": "Burada listelenen taslakları sayfalarıyla birlikte indirin",
@@ -23880,6 +23945,29 @@
         "notCited": "Atıf yok"
       }
     },
+    "yourPages": {
+      "title": "Sayfalarınız",
+      "info": "Sitenizi kaynak gösteren yanıtlar. Bir yanıtta iki sayfanız varsa ikisi de sayılır. Aynı sayfanın farklı adresleri tek sayılır.",
+      "question": "Sizi kaynak gösteren {count, plural, other {# yanıtta}} hangi sayfanız var?",
+      "home": "{site} (ana sayfa)",
+      "prompts": "{count, plural, other {# prompt}}",
+      "dependentTitle": "Atıflarınız tek sayfada toplanıyor: {pct}.",
+      "dependentBody": "Bu sayfa değişir ya da geri düşerse AI görünürlüğünüzün büyük kısmı birlikte düşebilir. Aynı promptlar için ikinci bir sayfayı güçlendirin.",
+      "seePrompts": "{count, plural, other {# promptu}} gör",
+      "tooFew": "{count, plural, =0 {Bu dönemde hiçbir yanıt sitenizi kaynak göstermedi.} other {Bu dönemde yalnız # yanıt sitenizi kaynak gösterdi.}} Sayfalarınızı karşılaştırmak için en az {min} yanıt gerekiyor.",
+      "pairsTitle": "Sırayla çıkan sayfalar",
+      "pairsInfo": "Aynı promptta AI bazen bir sayfanızı, bazen diğerini kaynak gösteriyor. İkisi aynı yanıtta birlikte çıkıyorsa sorun değildir, burada listelenmez. Ana sayfanız da sayılmaz.",
+      "pairsCount": "{pairs, plural, other {# çift}}",
+      "pairsTip": "Birini asıl sayfa seçip diğerinden ona bağlantı verin ya da her birine ayrı bir soru bırakın.",
+      "noPairs": "Aynı promptta birbirinin yerine geçen sayfanız yok.",
+      "together": "birlikte {pct}",
+      "neverTogether": "hiç birlikte değil",
+      "improve": "İyileştir",
+      "improvePage": "{page} sayfasını iyileştir",
+      "promptAnswers": "{main} / {other} yanıt",
+      "morePrompts": "Ve {count, plural, other {# prompt}} daha",
+      "morePairs": "{count, plural, other {# çift}} daha göster"
+    },
     "addCompetitor": {
       "added": "{domain} rakip olarak eklendi",
       "failed": "Bu alan adı rakip olarak eklenemedi. Lütfen tekrar deneyin.",
@@ -24731,6 +24819,7 @@
       "views": {
         "all": "Tümü",
         "never": "Hiç gösterilmedi",
+        "bestSellers": "Çok satan, AI'da yok",
         "notClicked": "Gösterildi, tıklanmadı",
         "notBought": "Tıklandı, satın alınmadı",
         "topSellers": "AI kaynaklı en çok satanlar"
@@ -24767,6 +24856,60 @@
         "notClicked": "Sayfasına bir AI ziyareti gerçekleşmeden gösterilen hiçbir ürün olmadı.",
         "notBought": "Sipariş olmadan AI ziyareti alan hiçbir ürün olmadı.",
         "topSellers": "Bu dönemde bir ürün sayfasından başlayan AI ziyaretlerinden hiç sipariş gelmedi."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Satılan · {days} gün",
+          "revenue": "Ciro",
+          "stock": "Stok",
+          "asked": "AI'a soruldu mu?"
+        },
+        "stock": {
+          "in_stock": "Stokta",
+          "low": "Az kaldı"
+        },
+        "asked": {
+          "never": "Kategorisi {count, plural, other {# promptta}} soruldu, <b>hiç gösterilmedi</b>",
+          "waiting": "Kategorisini soran {count, plural, other {# prompt}} var, henüz yanıt yok",
+          "none": "Kategorisini soran prompt yok"
+        },
+        "improve": "İyileştir",
+        "improveLabel": "{product} sayfasını iyileştir",
+        "addPrompt": "Prompt ekle",
+        "addPromptLabel": "{product} için prompt ekle",
+        "period": "Son {days} gün, tüm platformlar ve bölgeler",
+        "source": {
+          "store": "Satışlar: mağazanızın siparişleri",
+          "analytics": "Satışlar: Google Analytics",
+          "marketplace": "Satışlar: pazaryeri siparişleriniz"
+        },
+        "aboutLabel": "Bu liste hakkında",
+        "about": "En çok satan {count} ürününüzden, aynı sürede hiçbir AI yanıtında ürün kartı çıkmayanlar. Yukarıdaki filtreler bu listeyi değiştirmez. Tükenen ürünler listelenmez.",
+        "match": "Bir prompt, ürünün kategorisindeki ya da adındaki kelimeleri içeriyorsa veya bunlardan önerildiyse sayılır.",
+        "connect": {
+          "title": "Satışlarınızı bağlayın",
+          "text": "Hangi ürünün çok sattığını Google Analytics'teki ürün satışlarından ya da bağlı mağazanızdan okuruz.",
+          "button": "Bağla"
+        },
+        "noSales": {
+          "title": "Son {days} günde ürün satışı yok",
+          "text": "Bağlı kaynaklarınızda bu döneme ait ürün satışı henüz yok. Google Analytics'in bunları göndermesi için e-ticaret izlemesi gerekir."
+        },
+        "noMatch": {
+          "title": "Satışlarınız henüz kataloğunuzla eşleşmiyor",
+          "text": "Son {days} günde satılan {count, plural, other {# ürün}} SKU, GTIN ya da ada göre kataloğunuzda bulunamadı."
+        },
+        "allShown": {
+          "title": "Çok satan ürünleriniz AI'da görünüyor",
+          "text": "En çok satan {count, plural, other {# ürününüzün}} hepsi son {days} günde en az bir AI yanıtında yer aldı.",
+          "inStock": "En çok satan ürünlerinizden stokta olanların hepsi son {days} günde en az bir AI yanıtında yer aldı."
+        },
+        "foot": {
+          "listed": "En çok satan {count, plural, other {# üründen}} {listed} tanesi.",
+          "soldOut": "{count, plural, other {# ürün}} daha var ama tükendi.",
+          "unmatched": "{count, plural, other {# ürünün}} satışı kataloğunuzla eşleşmedi, listeye alınmadı."
+        },
+        "failed": "Çok satan ürünleriniz şu anda okunamadı."
       },
       "capped": "{total} üründen {shown} tanesi gösteriliyor: AI'ın gösterdiği veya ziyaret gönderdiği her bir ürün ve ardından diğerleri.",
       "more": "{count} tane daha göster",
@@ -25405,7 +25548,22 @@
     "newCount": "+{count} yeni",
     "notes": "Notlar",
     "notesHint": "Bu dönemde takip edilen yanıtların dışında olanlar, ekibin notlarıyla. Bağlam içindir, ölçülmüş bir neden değildir.",
-    "goal": "Hedef"
+    "goal": "Hedef",
+    "comment": {
+      "title": "Yorumunuz",
+      "from": "{name} yorumu",
+      "infoLabel": "Yorumunuzu kim okur",
+      "info": "Yönetici Özeti’nin üstünde çıkar. Raporu, linkini ya da PDF’ini açan herkes okur. AI bu metni okumaz ve değiştirmez.",
+      "placeholder": "Bu dönemde ne yaptınız, sırada ne var?",
+      "count": "{count} / {max}",
+      "add": "Yorum ekle",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "cancel": "Vazgeç",
+      "remove": "Kaldır",
+      "saveFailed": "Yorum kaydedilemedi. Lütfen tekrar deneyin.",
+      "notInPdf": "PDF bu harfleri basamıyor. Yorumun yerinde çevrimiçi rapora yönlendiren bir satır çıkar."
+    }
   },
   "reportShare": {
     "title": "Bu raporu paylaş",

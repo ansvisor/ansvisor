@@ -14861,6 +14861,71 @@
       "failed": "L'agent a échoué"
     },
     "library": {
+      "result": {
+        "column": "Résultat",
+        "info": "Les 30 jours se terminant au jour 30, 60 et 90 après la publication, comparés aux 30 jours d'avant. La ligne affiche le dernier résultat prêt. Il repose sur les citations IA : il en faut au moins 10, et une variation de 20 % et de 5 citations.",
+        "filters": {
+          "all": "Tous",
+          "gained": "En hausse",
+          "flat": "Pas de changement net",
+          "lost": "En baisse",
+          "early": "Trop tôt"
+        },
+        "states": {
+          "gained": "En hausse",
+          "flat": "Pas de changement net",
+          "lost": "En baisse",
+          "low": "Échantillon faible",
+          "early": "Trop tôt",
+          "noAddress": "Sans adresse en ligne",
+          "offDomain": "Hors de vos domaines",
+          "untracked": "Non suivi",
+          "trackedLate": "Non comparable",
+          "trackingChanged": "Non comparable"
+        },
+        "first": "Premier résultat : {date}",
+        "fromTo": "{prev} → {cur} citations",
+        "count": "{count, plural, one {# citation} many {# citations} other {# citations}}",
+        "day": "Jour {day}",
+        "open": "Ouvrir le bilan de {title}",
+        "empty": "Aucune page publiée n'a ce résultat.",
+        "loadError": "Impossible de charger le résultat.",
+        "retry": "Réessayer",
+        "card": {
+          "title": "Bilan du contenu",
+          "published": "Publiée : {date}",
+          "stages": "Jours après la publication",
+          "ready": "Prêt : {date}",
+          "earlyTitle": "Premier résultat : {date}",
+          "earlyBody": "Nous ne comparons pas avant 30 jours complets.",
+          "notMeasured": "Non mesuré",
+          "nothingBefore": "Rien avant",
+          "notCompared": "Non comparable",
+          "before": "{count} avant",
+          "note": "Les 30 jours se terminant au jour {day} sont comparés aux 30 jours précédant la publication. Cette page n'est peut-être pas la seule raison du changement.",
+          "noteNew": "Ce sont les 30 jours se terminant au jour {day}. La page est nouvelle, il n'y a donc rien avant à quoi la comparer. D'autres facteurs ont aussi pu jouer."
+        },
+        "why": {
+          "noAddress": "Cette page est marquée comme publiée sans son adresse en ligne, il n'y a donc pas de résultat. Indiquez l'adresse avec le bouton Publié de l'éditeur.",
+          "offDomain": "L'adresse de cette page n'est pas sur les domaines de votre marque, ses résultats ne peuvent donc pas être mesurés.",
+          "untracked": "Vos prompts n'ont pas été suivis pendant la totalité de ces 30 jours, les citations ne peuvent donc pas être comptées.",
+          "trackedLate": "Vos prompts n'ont pas été suivis pendant la totalité des 30 jours précédant la publication, les citations ne peuvent donc pas être comparées.",
+          "trackingChanged": "Beaucoup plus ou beaucoup moins de réponses IA ont été suivies qu'avant la publication, les citations ne peuvent donc pas être comparées équitablement."
+        },
+        "clicks": {
+          "none": "Les clics Google nécessitent Search Console.",
+          "late": "Les derniers jours de cette période ne sont pas encore dans Search Console.",
+          "kept": "Search Console conserve un nombre limité de jours et cette période n'est plus couverte.",
+          "before": "Search Console ne couvre pas la totalité des 30 jours précédant la publication, les clics ne sont donc pas comparés."
+        },
+        "improve": {
+          "lost": "Elle a perdu des citations au jour {day}.",
+          "flat": "Pas de changement net au jour {day}.",
+          "low": "Peu de citations au jour {day}.",
+          "body": "Renforcez la page pour les réponses IA d'aujourd'hui.",
+          "button": "Améliorer"
+        }
+      },
       "export": {
         "button": "Exporter",
         "hint": "Télécharger les brouillons listés ici, avec leurs pages",
@@ -23892,6 +23957,29 @@
         "notCited": "Pas cité"
       }
     },
+    "yourPages": {
+      "title": "Vos pages",
+      "info": "Les réponses qui citent votre site. Si une réponse cite deux de vos pages, les deux comptent. Les différentes adresses d’une même page comptent pour une seule page.",
+      "question": "Lesquelles de vos pages figurent dans {count, plural, one {la # réponse qui vous cite} other {les # réponses qui vous citent}} ?",
+      "home": "{site} (page d’accueil)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "{pct} des réponses qui vous citent citent une seule et même page.",
+      "dependentBody": "Si cette page change ou recule, une grande partie de votre visibilité dans l’IA pourrait reculer avec elle. Renforcez une deuxième page pour les mêmes prompts.",
+      "seePrompts": "Voir {count, plural, one {# prompt} other {# prompts}}",
+      "tooFew": "{count, plural, =0 {Aucune réponse n’a cité votre site sur cette période.} one {Seulement # réponse a cité votre site sur cette période.} other {Seulement # réponses ont cité votre site sur cette période.}} Il en faut au moins {min} pour comparer vos pages.",
+      "pairsTitle": "Pages qui alternent",
+      "pairsInfo": "Pour un même prompt, l’IA cite tantôt l’une de vos pages, tantôt l’autre. Si les deux figurent dans la même réponse, ce n’est pas un problème et elles ne sont pas listées ici. Votre page d’accueil n’est pas comptée non plus.",
+      "pairsCount": "{pairs, plural, one {# paire} other {# paires}}",
+      "pairsTip": "Choisissez-en une comme page principale et faites un lien vers elle depuis l’autre, ou donnez à chacune sa propre question.",
+      "noPairs": "Aucune de vos pages n’en remplace une autre pour un même prompt.",
+      "together": "ensemble {pct}",
+      "neverTogether": "jamais ensemble",
+      "improve": "Améliorer",
+      "improvePage": "Améliorer {page}",
+      "promptAnswers": "{main} / {other} réponses",
+      "morePrompts": "Et {count, plural, one {# autre prompt} other {# autres prompts}}",
+      "morePairs": "Afficher {count, plural, one {# autre paire} other {# autres paires}}"
+    },
     "addCompetitor": {
       "added": "{domain} ajouté comme concurrent",
       "failed": "Impossible d'ajouter ce domaine comme concurrent. Veuillez réessayer.",
@@ -24743,6 +24831,7 @@
       "views": {
         "all": "Tous",
         "never": "Jamais affichés",
+        "bestSellers": "Meilleures ventes, absentes de l'IA",
         "notClicked": "Affichés, non cliqués",
         "notBought": "Cliqués, non achetés",
         "topSellers": "Meilleures ventes issues de l'IA"
@@ -24779,6 +24868,60 @@
         "notClicked": "Aucun produit n'a été affiché sans visite IA sur sa page.",
         "notBought": "Aucun produit n'a enregistré de visites IA sans commande.",
         "topSellers": "Aucune commande issue de visites IA n'a débuté sur une page produit au cours de cette période."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Vendus · {days} jours",
+          "revenue": "Chiffre d'affaires",
+          "stock": "Stock",
+          "asked": "L'IA a-t-elle été interrogée ?"
+        },
+        "stock": {
+          "in_stock": "En stock",
+          "low": "Stock faible"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt porte} other {# prompts portent}} sur sa catégorie, <b>jamais affiché</b>",
+          "waiting": "{count, plural, one {# prompt} other {# prompts}} sur sa catégorie, pas encore de réponse",
+          "none": "Aucun prompt ne porte sur sa catégorie"
+        },
+        "improve": "Améliorer",
+        "improveLabel": "Améliorer la page de {product}",
+        "addPrompt": "Ajouter un prompt",
+        "addPromptLabel": "Ajouter un prompt pour {product}",
+        "period": "{days} derniers jours, toutes les plateformes et régions",
+        "source": {
+          "store": "Ventes : commandes de votre boutique",
+          "analytics": "Ventes : Google Analytics",
+          "marketplace": "Ventes : vos commandes sur les places de marché"
+        },
+        "aboutLabel": "À propos de cette liste",
+        "about": "Vos {count} produits les plus vendus, sauf ceux présents sur une fiche produit dans une réponse d'IA sur la même période. Les filtres ci-dessus ne modifient pas cette liste. Les produits épuisés n'y figurent pas.",
+        "match": "Un prompt compte s'il contient les mots de la catégorie ou du nom du produit, ou s'il a été suggéré à partir d'eux.",
+        "connect": {
+          "title": "Connectez vos ventes",
+          "text": "Nous lisons les produits les plus vendus dans les ventes d'articles de Google Analytics ou dans votre boutique connectée.",
+          "button": "Connecter"
+        },
+        "noSales": {
+          "title": "Aucune vente de produit sur les {days} derniers jours",
+          "text": "Vos sources connectées n'ont pas encore de ventes de produits pour cette période. Google Analytics a besoin du suivi e-commerce pour les envoyer."
+        },
+        "noMatch": {
+          "title": "Vos ventes ne correspondent pas encore à votre catalogue",
+          "text": "Parmi les produits vendus ces {days} derniers jours, {count, plural, one {# est introuvable} other {# sont introuvables}} dans votre catalogue par SKU, GTIN ou nom."
+        },
+        "allShown": {
+          "title": "Vos meilleures ventes apparaissent dans l'IA",
+          "text": "Ces {days} derniers jours, {count, plural, one {votre produit le plus vendu est apparu} other {vos # produits les plus vendus sont tous apparus}} dans au moins une réponse d'IA.",
+          "inStock": "Ces {days} derniers jours, toutes vos meilleures ventes encore en stock sont apparues dans au moins une réponse d'IA."
+        },
+        "foot": {
+          "listed": "{listed} sur {count, plural, one {# produit parmi les plus vendus} other {# produits parmi les plus vendus}}.",
+          "soldOut": "{count, plural, one {# autre est épuisé} other {# autres sont épuisés}}.",
+          "unmatched": "{count, plural, one {# produit vendu ne correspond} other {# produits vendus ne correspondent}} pas à votre catalogue et ne figure pas dans la liste."
+        },
+        "failed": "Impossible de lire vos meilleures ventes pour le moment."
       },
       "capped": "Affichage de {shown} sur {total} produits : tous ceux affichés par l'IA ou ayant reçu des visites, puis les autres.",
       "more": "Afficher {count} de plus",
@@ -25417,7 +25560,22 @@
     "newCount": "+{count} nouveaux",
     "notes": "Notes",
     "notesHint": "Ce qui s’est passé en dehors des réponses suivies pendant cette période, tel que noté par l’équipe. Un contexte, pas une cause mesurée.",
-    "goal": "Objectif"
+    "goal": "Objectif",
+    "comment": {
+      "title": "Votre commentaire",
+      "from": "Commentaire de {name}",
+      "infoLabel": "Qui lit votre commentaire",
+      "info": "Il apparaît au-dessus de la synthèse. Toute personne qui ouvre le rapport, son lien ou son PDF le lit. L’IA ne le lit pas et ne le modifie pas.",
+      "placeholder": "Qu’avez-vous fait sur cette période, et quelle est la suite ?",
+      "count": "{count} / {max}",
+      "add": "Ajouter un commentaire",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "remove": "Supprimer",
+      "saveFailed": "Impossible d’enregistrer le commentaire. Veuillez réessayer.",
+      "notInPdf": "Le PDF ne peut pas imprimer ces caractères. Il renverra vers le rapport en ligne."
+    }
   },
   "reportShare": {
     "title": "Partager ce rapport",

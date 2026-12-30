@@ -14861,6 +14861,71 @@
       "failed": "Agent fehlgeschlagen"
     },
     "library": {
+      "result": {
+        "column": "Ergebnis",
+        "info": "Die 30 Tage, die an Tag 30, 60 und 90 nach der Veröffentlichung enden, im Vergleich zu den 30 Tagen davor. Die Zeile zeigt den neuesten fertigen Stand. Das Ergebnis richtet sich nach KI-Zitierungen: Nötig sind mindestens 10 sowie eine Änderung um 20 % und 5 Zitierungen.",
+        "filters": {
+          "all": "Alle",
+          "gained": "Gewonnen",
+          "flat": "Keine klare Änderung",
+          "lost": "Verloren",
+          "early": "Zu früh"
+        },
+        "states": {
+          "gained": "Gewonnen",
+          "flat": "Keine klare Änderung",
+          "lost": "Verloren",
+          "low": "Geringe Stichprobe",
+          "early": "Zu früh",
+          "noAddress": "Keine Live-Adresse",
+          "offDomain": "Nicht auf Ihren Domains",
+          "untracked": "Nicht verfolgt",
+          "trackedLate": "Nicht vergleichbar",
+          "trackingChanged": "Nicht vergleichbar"
+        },
+        "first": "Erstes Ergebnis: {date}",
+        "fromTo": "{prev} → {cur} Zitierungen",
+        "count": "{count, plural, one {# Zitierung} other {# Zitierungen}}",
+        "day": "Tag {day}",
+        "open": "Auswertung von {title} öffnen",
+        "empty": "Keine veröffentlichte Seite hat dieses Ergebnis.",
+        "loadError": "Das Ergebnis konnte nicht geladen werden.",
+        "retry": "Wiederholen",
+        "card": {
+          "title": "Inhaltsauswertung",
+          "published": "Veröffentlicht: {date}",
+          "stages": "Tage nach der Veröffentlichung",
+          "ready": "Bereit: {date}",
+          "earlyTitle": "Erstes Ergebnis: {date}",
+          "earlyBody": "Wir vergleichen erst, wenn 30 ganze Tage vorbei sind.",
+          "notMeasured": "Nicht gemessen",
+          "nothingBefore": "Nichts davor",
+          "notCompared": "Nicht vergleichbar",
+          "before": "vorher {count}",
+          "note": "Die 30 Tage bis Tag {day} werden mit den 30 Tagen vor der Veröffentlichung verglichen. Diese Seite ist möglicherweise nicht der einzige Grund für die Änderung.",
+          "noteNew": "Das sind die 30 Tage bis Tag {day}. Die Seite ist neu, daher gibt es davor nichts zu vergleichen. Auch anderes kann eine Rolle gespielt haben."
+        },
+        "why": {
+          "noAddress": "Diese Seite ist ohne Live-Adresse als veröffentlicht markiert, daher gibt es kein Ergebnis. Geben Sie die Adresse im Editor über die Schaltfläche „Veröffentlicht“ an.",
+          "offDomain": "Die Adresse dieser Seite liegt nicht auf den Domains Ihrer Marke, daher lassen sich ihre Ergebnisse nicht messen.",
+          "untracked": "Ihre Prompts wurden nicht in allen diesen 30 Tagen verfolgt, daher lassen sich Zitierungen nicht zählen.",
+          "trackedLate": "Ihre Prompts wurden nicht in allen 30 Tagen vor der Veröffentlichung verfolgt, daher lassen sich Zitierungen nicht vergleichen.",
+          "trackingChanged": "Es wurden weit mehr oder weit weniger KI-Antworten verfolgt als vor der Veröffentlichung, daher ist kein fairer Vergleich der Zitierungen möglich."
+        },
+        "clicks": {
+          "none": "Google-Klicks benötigen die Search Console.",
+          "late": "Die letzten Tage dieses Zeitraums fehlen in der Search Console noch.",
+          "kept": "Die Search Console speichert nur begrenzt viele Tage, dieser Zeitraum ist nicht mehr abgedeckt.",
+          "before": "Die Search Console deckt nicht alle 30 Tage vor der Veröffentlichung ab, daher werden Klicks nicht verglichen."
+        },
+        "improve": {
+          "lost": "Bis Tag {day} hat sie Zitierungen verloren.",
+          "flat": "Bis Tag {day} keine klare Änderung.",
+          "low": "Bis Tag {day} wenige Zitierungen.",
+          "body": "Stärken Sie die Seite für die heutigen KI-Antworten.",
+          "button": "Verbessern"
+        }
+      },
       "export": {
         "button": "Exportieren",
         "hint": "Die hier aufgeführten Entwürfe samt Seiten herunterladen",
@@ -23892,6 +23957,29 @@
         "notCited": "Nicht zitiert"
       }
     },
+    "yourPages": {
+      "title": "Ihre Seiten",
+      "info": "Die Antworten, die Ihre Website zitieren. Zitiert eine Antwort zwei Ihrer Seiten, zählen beide. Verschiedene Adressen derselben Seite zählen als eine Seite.",
+      "question": "Welche Ihrer Seiten {count, plural, one {steht in der # Antwort, die Sie zitiert?} other {stehen in den # Antworten, die Sie zitieren?}}",
+      "home": "{site} (Startseite)",
+      "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "dependentTitle": "{pct} der Antworten, die Sie zitieren, zitieren eine einzige Seite.",
+      "dependentBody": "Wenn sich diese Seite ändert oder zurückfällt, kann ein großer Teil Ihrer KI-Sichtbarkeit mit ihr verloren gehen. Stärken Sie eine zweite Seite für dieselben Prompts.",
+      "seePrompts": "{count, plural, one {# Prompt} other {# Prompts}} ansehen",
+      "tooFew": "{count, plural, =0 {In diesem Zeitraum hat keine Antwort Ihre Website zitiert.} one {In diesem Zeitraum hat nur # Antwort Ihre Website zitiert.} other {In diesem Zeitraum haben nur # Antworten Ihre Website zitiert.}} Für den Vergleich Ihrer Seiten sind mindestens {min} nötig.",
+      "pairsTitle": "Seiten, die sich abwechseln",
+      "pairsInfo": "Beim selben Prompt zitiert die KI mal die eine, mal die andere Ihrer Seiten. Stehen beide in derselben Antwort, ist das kein Problem und wird hier nicht aufgeführt. Auch Ihre Startseite zählt nicht mit.",
+      "pairsCount": "{pairs, plural, one {# Paar} other {# Paare}}",
+      "pairsTip": "Wählen Sie eine als Hauptseite und verlinken Sie von der anderen darauf, oder geben Sie jeder ihre eigene Frage.",
+      "noPairs": "Keine zwei Ihrer Seiten vertreten sich beim selben Prompt gegenseitig.",
+      "together": "zusammen {pct}",
+      "neverTogether": "nie zusammen",
+      "improve": "Verbessern",
+      "improvePage": "{page} verbessern",
+      "promptAnswers": "{main} / {other} Antworten",
+      "morePrompts": "Und {count, plural, one {# weiterer Prompt} other {# weitere Prompts}}",
+      "morePairs": "{count, plural, one {# weiteres Paar} other {# weitere Paare}} anzeigen"
+    },
     "addCompetitor": {
       "added": "{domain} als Wettbewerber hinzugefügt",
       "failed": "Diese Domain konnte nicht als Wettbewerber hinzugefügt werden. Bitte versuchen Sie es erneut.",
@@ -24743,6 +24831,7 @@
       "views": {
         "all": "Alle",
         "never": "Nie angezeigt",
+        "bestSellers": "Bestseller, nicht in KI",
         "notClicked": "Angezeigt, nicht geklickt",
         "notBought": "Geklickt, nicht gekauft",
         "topSellers": "Bestseller über KI"
@@ -24779,6 +24868,60 @@
         "notClicked": "Kein Produkt wurde angezeigt, ohne dass seine Seite einen KI-Besuch verzeichnete.",
         "notBought": "Kein Produkt hatte KI-Besuche ohne eine Bestellung.",
         "topSellers": "In diesem Zeitraum gab es keine Bestellungen aus KI-Besuchen, die auf einer Produktseite begannen."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Verkauft · {days} Tage",
+          "revenue": "Umsatz",
+          "stock": "Bestand",
+          "asked": "Wurde KI gefragt?"
+        },
+        "stock": {
+          "in_stock": "Auf Lager",
+          "low": "Geringer Bestand"
+        },
+        "asked": {
+          "never": "{count, plural, one {# Prompt fragt} other {# Prompts fragen}} nach der Kategorie, <b>nie angezeigt</b>",
+          "waiting": "{count, plural, one {# Prompt} other {# Prompts}} zur Kategorie, noch keine Antwort",
+          "none": "Kein Prompt fragt nach der Kategorie"
+        },
+        "improve": "Verbessern",
+        "improveLabel": "Seite von {product} verbessern",
+        "addPrompt": "Prompt hinzufügen",
+        "addPromptLabel": "Prompt für {product} hinzufügen",
+        "period": "Letzte {days} Tage, alle Plattformen und Regionen",
+        "source": {
+          "store": "Verkäufe: Bestellungen Ihres Shops",
+          "analytics": "Verkäufe: Google Analytics",
+          "marketplace": "Verkäufe: Ihre Marktplatz-Bestellungen"
+        },
+        "aboutLabel": "Über diese Liste",
+        "about": "Ihre {count} meistverkauften Produkte ohne diejenigen, die im selben Zeitraum in einer KI-Antwort auf einer Produktkarte standen. Die Filter oben ändern diese Liste nicht. Ausverkaufte Produkte werden nicht aufgeführt.",
+        "match": "Ein Prompt zählt, wenn er die Wörter der Kategorie oder des Produktnamens enthält oder daraus vorgeschlagen wurde.",
+        "connect": {
+          "title": "Verbinden Sie Ihre Verkäufe",
+          "text": "Welche Produkte sich am besten verkaufen, lesen wir aus den Artikelverkäufen in Google Analytics oder aus Ihrem verbundenen Shop.",
+          "button": "Verbinden"
+        },
+        "noSales": {
+          "title": "Keine Produktverkäufe in den letzten {days} Tagen",
+          "text": "Ihre verbundenen Quellen enthalten für diesen Zeitraum noch keine Produktverkäufe. Google Analytics benötigt dafür das E-Commerce-Tracking."
+        },
+        "noMatch": {
+          "title": "Ihre Verkäufe passen noch nicht zu Ihrem Katalog",
+          "text": "Von den in den letzten {days} Tagen verkauften Produkten {count, plural, one {ist # nicht} other {sind # nicht}} über SKU, GTIN oder Namen in Ihrem Katalog zu finden."
+        },
+        "allShown": {
+          "title": "Ihre Bestseller erscheinen in KI",
+          "text": "In den letzten {days} Tagen {count, plural, one {war Ihr meistverkauftes Produkt} other {waren alle Ihre # meistverkauften Produkte}} in mindestens einer KI-Antwort.",
+          "inStock": "In den letzten {days} Tagen war jeder Ihrer Bestseller, der noch auf Lager ist, in mindestens einer KI-Antwort."
+        },
+        "foot": {
+          "listed": "{listed} von {count, plural, one {# meistverkauften Produkt} other {# meistverkauften Produkten}}.",
+          "soldOut": "{count, plural, one {# weiteres ist} other {# weitere sind}} ausverkauft.",
+          "unmatched": "{count, plural, one {# verkauftes Produkt ist} other {# verkaufte Produkte sind}} keinem Katalogeintrag zugeordnet und daher nicht aufgeführt."
+        },
+        "failed": "Ihre Bestseller konnten gerade nicht gelesen werden."
       },
       "capped": "{shown} von {total} Produkten werden angezeigt: alle, die von KIs angezeigt wurden oder Besuche erhielten, gefolgt vom Rest.",
       "more": "{count} weitere anzeigen",
@@ -25417,7 +25560,22 @@
     "newCount": "+{count} neu",
     "notes": "Notizen",
     "notesHint": "Was in diesem Zeitraum außerhalb der erfassten Antworten passiert ist, wie es das Team notiert hat. Kontext, keine gemessene Ursache.",
-    "goal": "Ziel"
+    "goal": "Ziel",
+    "comment": {
+      "title": "Ihr Kommentar",
+      "from": "Kommentar von {name}",
+      "infoLabel": "Wer Ihren Kommentar liest",
+      "info": "Er steht über der Zusammenfassung. Alle, die den Bericht, seinen Link oder sein PDF öffnen, lesen ihn. Die KI liest und ändert ihn nicht.",
+      "placeholder": "Was haben Sie in diesem Zeitraum getan, und was kommt als Nächstes?",
+      "count": "{count} / {max}",
+      "add": "Kommentar hinzufügen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "remove": "Entfernen",
+      "saveFailed": "Der Kommentar konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "notInPdf": "Das PDF kann diese Schriftzeichen nicht drucken. Es verweist stattdessen auf den Online-Bericht."
+    }
   },
   "reportShare": {
     "title": "Diesen Bericht teilen",

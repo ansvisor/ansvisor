@@ -1,11 +1,11 @@
 ---
 title: Generate visibility reports
 route: /dashboard/reports
-keywords: [same prompts, new prompts in a report, report section as picture, reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
-synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
+keywords: [comment on a report, same prompts, new prompts in a report, report section as picture, reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
+synonyms: [note to client, personal message in report, monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
 plan: all
 updated: 2026-12-30
-last_checked: 2026-12-20
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -65,6 +65,12 @@ The full picker offers KPIs, Goal, Trend, Notes, Share of Voice, Competitors, To
 ## Notes in a report
 
 **Notes** prints what your team wrote on the period's days in **Visibility › Overview**, each with its day. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the period has none. Whoever gets the report can read them, so switch **Notes** off under **Sections** before generating if they are for your team only. The names of the people who wrote them aren't printed, and the **Executive Summary** isn't written from them.
+
+## Add your own comment
+
+Admins and Managers can put their own words above the **Executive Summary**. Open the report, click **Add comment**, write up to 1,500 characters and click **Save**. The card carries your workspace's name, or your agency's with white label in use, and the day it was last changed. Everyone who opens the report, its read-only link, its PDF or a presentation made from it reads the comment, also on links you already sent. **Edit** changes it; emptying the box and clicking **Remove** takes it away. The report's own numbers never change with it.
+
+It is plain text: formatting and HTML are shown as typed. AI doesn't read or rewrite it. The PDF can't print some alphabets, such as Chinese, Japanese, Korean and Arabic; it then points to the online report.
 
 ## Read a report
 

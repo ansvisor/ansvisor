@@ -14805,6 +14805,71 @@
       "failed": "Agent 失败"
     },
     "library": {
+      "result": {
+        "column": "结果",
+        "info": "将发布后第 30、60 和 90 天为止的各 30 天，与发布前的 30 天对比。行内显示最新一次已就绪的结果。结果以 AI 引用为准：至少需要 10 次引用，且变化达到 20% 和 5 次。",
+        "filters": {
+          "all": "全部",
+          "gained": "上升",
+          "flat": "无明显变化",
+          "lost": "下降",
+          "early": "为时过早"
+        },
+        "states": {
+          "gained": "上升",
+          "flat": "无明显变化",
+          "lost": "下降",
+          "low": "样本量过低",
+          "early": "为时过早",
+          "noAddress": "无线上地址",
+          "offDomain": "不在您的域名下",
+          "untracked": "未跟踪",
+          "trackedLate": "无法对比",
+          "trackingChanged": "无法对比"
+        },
+        "first": "首次结果：{date}",
+        "fromTo": "引用 {prev} → {cur} 次",
+        "count": "{count, plural, other {引用 # 次}}",
+        "day": "第 {day} 天",
+        "open": "打开“{title}”的内容成绩单",
+        "empty": "没有已发布页面属于此结果。",
+        "loadError": "无法加载结果。",
+        "retry": "重试",
+        "card": {
+          "title": "内容成绩单",
+          "published": "发布日期：{date}",
+          "stages": "发布后的天数",
+          "ready": "{date} 就绪",
+          "earlyTitle": "首次结果：{date}",
+          "earlyBody": "未满 30 个整天之前，我们不做对比。",
+          "notMeasured": "未测量",
+          "nothingBefore": "此前无数据",
+          "notCompared": "无法对比",
+          "before": "发布前 {count}",
+          "note": "将截至第 {day} 天的 30 天与发布前的 30 天对比。此页面可能不是变化的唯一原因。",
+          "noteNew": "这是截至第 {day} 天的 30 天数据。页面是新的，此前没有可对比的数据。其他因素也可能产生影响。"
+        },
+        "why": {
+          "noAddress": "此页面标记为已发布，但没有线上地址，因此没有结果。请通过编辑器中的“已发布”按钮填写地址。",
+          "offDomain": "此页面的地址不在您品牌的域名下，因此无法测量其结果。",
+          "untracked": "这 30 天内您的 Prompts 并非全程被跟踪，因此无法统计引用。",
+          "trackedLate": "发布前的 30 天内您的 Prompts 并非全程被跟踪，因此无法对比引用。",
+          "trackingChanged": "跟踪的 AI 回答数量与发布前相差过大，因此无法公平对比引用。"
+        },
+        "clicks": {
+          "none": "Google 点击量需要 Search Console。",
+          "late": "Search Console 尚未收到这段时间最后几天的数据。",
+          "kept": "Search Console 保留的天数有限，这段时间已不在范围内。",
+          "before": "Search Console 未覆盖发布前的全部 30 天，因此不对比点击量。"
+        },
+        "improve": {
+          "lost": "截至第 {day} 天，引用减少了。",
+          "flat": "截至第 {day} 天，无明显变化。",
+          "low": "截至第 {day} 天，引用较少。",
+          "body": "根据当前的 AI 回答加强此页面。",
+          "button": "改进"
+        }
+      },
       "export": {
         "button": "导出",
         "hint": "下载此处列出的草稿及其页面",
@@ -23836,6 +23901,29 @@
         "notCited": "未被引用"
       }
     },
+    "yourPages": {
+      "title": "您的页面",
+      "info": "引用了您网站的回答。如果一个回答引用了您的两个页面，两个都计入。同一页面的不同地址算作一个页面。",
+      "question": "在引用您的 {count, plural, other {# 个回答}}中，出现了您的哪些页面？",
+      "home": "{site}（首页）",
+      "prompts": "{count, plural, other {# 个 Prompt}}",
+      "dependentTitle": "引用您的回答中，有 {pct} 引用了同一个页面。",
+      "dependentBody": "如果该页面发生变化或排名下滑，您的大部分 AI 可见性可能会随之下降。请为相同的 Prompt 加强第二个页面。",
+      "seePrompts": "查看 {count, plural, other {# 个 Prompt}}",
+      "tooFew": "{count, plural, =0 {此时间段内没有回答引用您的网站。} other {此时间段内只有 # 个回答引用了您的网站。}}比较您的页面至少需要 {min} 个。",
+      "pairsTitle": "轮流出现的页面",
+      "pairsInfo": "对于同一个 Prompt，AI 有时引用您的一个页面，有时引用另一个。如果两者出现在同一个回答中则没有问题，不会列在这里。您的首页也不计入。",
+      "pairsCount": "{pairs, plural, other {# 对}}",
+      "pairsTip": "选择其中一个作为主页面，并从另一个页面链接过去；或者让每个页面各自回答一个问题。",
+      "noPairs": "没有页面在同一个 Prompt 中互相替代。",
+      "together": "同时出现 {pct}",
+      "neverTogether": "从未同时出现",
+      "improve": "改进",
+      "improvePage": "改进 {page}",
+      "promptAnswers": "{main} / {other} 个回答",
+      "morePrompts": "还有 {count, plural, other {# 个 Prompt}}",
+      "morePairs": "再显示 {count, plural, other {# 对}}"
+    },
     "addCompetitor": {
       "added": "已将 {domain} 添加为竞争对手",
       "failed": "无法将此域名添加为竞争对手。请重试。",
@@ -24687,6 +24775,7 @@
       "views": {
         "all": "全部",
         "never": "从未展示",
+        "bestSellers": "畅销但 AI 未展示",
         "notClicked": "有曝光，未点击",
         "notBought": "有点击，未购买",
         "topSellers": "AI 畅销商品"
@@ -24723,6 +24812,60 @@
         "notClicked": "没有任何产品在展示后未获得 AI 访问页面。",
         "notBought": "没有任何产品在获得 AI 访问后未产生订单。",
         "topSellers": "在此期间，没有来自从产品页面开始的 AI 访问的订单。"
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "销量 · {days} 天",
+          "revenue": "收入",
+          "stock": "库存",
+          "asked": "是否问过 AI？"
+        },
+        "stock": {
+          "in_stock": "有货",
+          "low": "库存紧张"
+        },
+        "asked": {
+          "never": "{count, plural, other {# 个}} Prompt 问到其品类，<b>从未展示</b>",
+          "waiting": "{count, plural, other {# 个}} Prompt 涉及其品类，尚无回答",
+          "none": "没有 Prompt 问到其品类"
+        },
+        "improve": "改进",
+        "improveLabel": "改进 {product} 的页面",
+        "addPrompt": "添加 Prompt",
+        "addPromptLabel": "为 {product} 添加 Prompt",
+        "period": "最近 {days} 天，所有平台和地区",
+        "source": {
+          "store": "销售数据：您的店铺订单",
+          "analytics": "销售数据：Google Analytics",
+          "marketplace": "销售数据：您的电商平台订单"
+        },
+        "aboutLabel": "关于此列表",
+        "about": "您最畅销的 {count} 款商品中，同一时期内未出现在任何 AI 回答商品卡片上的商品。 上方的筛选条件不会改变此列表。 已售罄的商品不会列出。",
+        "match": "如果 Prompt 包含商品品类或名称中的词，或由其推荐而来，则会计入。",
+        "connect": {
+          "title": "连接您的销售数据",
+          "text": "我们从 Google Analytics 的商品销售数据或您已连接的店铺中读取哪些商品最畅销。",
+          "button": "连接"
+        },
+        "noSales": {
+          "title": "最近 {days} 天没有商品销售",
+          "text": "您已连接的来源在此期间还没有商品销售数据。Google Analytics 需要启用电子商务跟踪才能发送这些数据。"
+        },
+        "noMatch": {
+          "title": "您的销售数据尚未与商品目录匹配",
+          "text": "最近 {days} 天售出的商品中，有 {count, plural, other {# 款}}无法按 SKU、GTIN 或名称在您的目录中找到。"
+        },
+        "allShown": {
+          "title": "您的畅销商品已在 AI 中展示",
+          "text": "您最畅销的 {count, plural, other {# 款}}商品在最近 {days} 天内都至少出现在一个 AI 回答中。",
+          "inStock": "您仍有货的畅销商品在最近 {days} 天内都至少出现在一个 AI 回答中。"
+        },
+        "foot": {
+          "listed": "您最畅销的 {count, plural, other {# 款}}商品中的 {listed} 款。",
+          "soldOut": "另有 {count, plural, other {# 款}}已售罄。",
+          "unmatched": "{count, plural, other {# 款}}已售商品未与您的目录匹配，因此未列出。"
+        },
+        "failed": "目前无法读取您的畅销商品。"
       },
       "capped": "显示 {total} 个产品中的 {shown} 个：包括 AI 展示或导流过的所有产品，以及其余产品。",
       "more": "再显示 {count} 个",
@@ -25361,7 +25504,22 @@
     "newCount": "新增 {count}",
     "notes": "备注",
     "notesHint": "团队记录的、本期内在被跟踪回答之外发生的事。仅供参考，并非经过衡量的原因。",
-    "goal": "目标"
+    "goal": "目标",
+    "comment": {
+      "title": "您的评论",
+      "from": "来自 {name} 的评论",
+      "infoLabel": "谁会看到您的评论",
+      "info": "显示在执行摘要上方。打开报告、其链接或 PDF 的所有人都会看到。AI 不会读取或更改这段文字。",
+      "placeholder": "这段时间您做了什么，接下来做什么？",
+      "count": "{count} / {max}",
+      "add": "添加评论",
+      "edit": "编辑",
+      "save": "保存",
+      "cancel": "取消",
+      "remove": "移除",
+      "saveFailed": "无法保存评论，请重试。",
+      "notInPdf": "PDF 无法打印这些文字，将改为提示查看在线报告。"
+    }
   },
   "reportShare": {
     "title": "分享此报告",
