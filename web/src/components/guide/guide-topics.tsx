@@ -18,7 +18,6 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Input } from '@/components/ui/input';
 import type { GuideArea, GuideRow } from '@/lib/guide';
-import { useClientSending } from '@/components/providers/plan-provider';
 import { GUIDE_TOPICS, topicsFor, topicsOf, type GuideTopic } from '@/lib/guide-topics';
 import { walkStart } from '@/lib/guide-walks';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -200,6 +199,7 @@ export function GuideTopics({
   OpenLink,
   pages,
   canManage,
+  clientSending,
   done,
   onDo,
   ask,
@@ -213,6 +213,7 @@ export function GuideTopics({
   /** The pages the person can open, by path. */
   pages: ReadonlySet<string>;
   canManage: boolean;
+  clientSending: boolean;
   /** The topics done together to the end. */
   done: ReadonlySet<string>;
   /** Does a topic together on its page; none where there is nothing to do it on. */
@@ -224,7 +225,6 @@ export function GuideTopics({
   const tAll = useTranslations();
   const t = useTranslations('guide');
   const names = useGuideNames();
-  const clientSending = useClientSending();
   const all = useMemo(
     () =>
       topicsOf(area.rows.map((row) => row.id)).filter(

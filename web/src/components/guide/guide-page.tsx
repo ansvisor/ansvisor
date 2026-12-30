@@ -13,7 +13,7 @@ import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { useAdsOnMenu } from '@/components/providers/ads-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
-import { usePlanContext } from '@/components/providers/plan-provider';
+import { useClientSending, usePlanContext } from '@/components/providers/plan-provider';
 import { useSettingsNav } from '@/components/settings/settings-nav';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -62,6 +62,7 @@ export function GuidePage() {
   const openApps = useConnectAiAppsStore((s) => s.setOpen);
 
   const { canManage, canAdmin } = useUserRole();
+  const clientSending = useClientSending();
   const tour = useStartGuide();
   const router = useRouter();
   const done = useTopicsDone();
@@ -161,6 +162,7 @@ export function GuidePage() {
             : undefined
         }
         canManage={canManage}
+        clientSending={clientSending}
         done={done}
         onDo={(topic, href) => {
           track('guide_walk', { topic, how: 'start' });
