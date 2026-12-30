@@ -2,6 +2,7 @@
 
 import { dbClient } from '@/lib/supabase/scoped';
 import { comparisonWindows } from '@/lib/insights-windows';
+import { parseAnswerPlace } from '@/lib/answer-place';
 import { parseFunnelStage, stageIntents } from '@/lib/funnel-stages';
 import type { BreakdownFilters, BreakdownMetric } from '@/lib/insights-breakdown';
 import {
@@ -16,6 +17,7 @@ import {
   mentionedOnly,
   newestFirst,
   ANSWERS_PAGE_SIZE,
+  type AnswerNaming,
   type AnswerRow,
   type InsightsAnswersPage,
 } from '@/lib/insights-answers';
@@ -50,7 +52,9 @@ export async function getInsightsAnswers(
   metric: BreakdownMetric,
   filters?: BreakdownFilters,
   cursor?: string | null,
+  naming?: AnswerNaming,
 ): Promise<InsightsAnswersPage> {
+  const place = parseAnswerPlace(naming?.place);
   const after = parseAnswersCursor(cursor);
   const supabase = await dbClient();
 
@@ -82,7 +86,7 @@ export async function getInsightsAnswers(
     let query = supabase
       .from('prompt_results')
       .select(
-        `id, prompt_id, platform, model_used, region, created_at, response, citations, mention_count, mention_position, citation_count, ${
+        `id, prompt_id, platform, model_used, region, created_at, response, citations, mention_count, mention_position, mention_place, citation_count, ${
           topicId ? 'prompts!inner(text, topic_id)' : 'prompts(text)'
         }`,
       )
@@ -98,7 +102,9 @@ export async function getInsightsAnswers(
     if (filters?.region) query = query.eq('region', filters.region);
     if (topicId) query = query.eq('prompts.topic_id', topicId);
     if (promptIds) query = query.in('prompt_id', promptIds);
-    if (mentionedOnly(metric)) query = query.gt('mention_count', 0);
+    // A place is only an answer's that names you: with it, the mentions' own index is read.
+    if (mentionedOnly(metric) || place) query = query.gt('mention_count', 0);
+    if (place) query = query.eq('mention_place', place);
 
     const bounds = answersCreatedAtBounds(comparisonWindows(filters).cur);
     if (bounds.gte) query = query.gte('created_at', bounds.gte);

@@ -22963,6 +22963,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "In the answer",
+      "clear": "Clear",
+      "placeLabel": "Where your name first appears",
+      "place": {
+        "beginning": "At the beginning",
+        "middle": "In the middle",
+        "end": "At the end"
+      }
+    },
     "chat": {
       "leastPlatform": "Which AI platform mentions us least, and why?",
       "insteadOfUs": "Which competitors get mentioned instead of us?",
@@ -22992,6 +23002,17 @@
       "searchAnswers": "Search prompts"
     },
     "overview": {
+      "place": {
+        "title": "Your place in the answer",
+        "tip": "Where your name first appears, by thirds of the text a reader sees. Links and the source list don't count. Answers under 60 words are left out. Position is something else: how many brands an answer names before you.",
+        "countedFrom": "Counted since {day}",
+        "notYet": "Answers are counted here from your next tracking run on.",
+        "lead": "In {share} of the {answers, plural, one {# answer that names you} other {# answers that name you}}, your name comes at the beginning.",
+        "byPlatform": "By platform",
+        "withCompetitors": "You and your competitors",
+        "all": "Show all",
+        "less": "Show less"
+      },
       "sectionLabel": "Mentions overview",
       "loadError": "Couldn't load the overview",
       "unavailable": "Mention figures aren't available yet. They appear once the mentions data has been prepared.",

@@ -22959,6 +22959,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "답변 내",
+      "clear": "지우기",
+      "placeLabel": "이름이 처음 나오는 위치",
+      "place": {
+        "beginning": "앞부분",
+        "middle": "중간",
+        "end": "끝부분"
+      }
+    },
     "chat": {
       "leastPlatform": "우리를 가장 적게 언급하는 AI 플랫폼은 어디이며, 그 이유는 무엇인가요?",
       "insteadOfUs": "우리 대신 어떤 경쟁사가 언급되고 있나요?",
@@ -22988,6 +22998,17 @@
       "searchAnswers": "프롬프트 검색"
     },
     "overview": {
+      "place": {
+        "title": "답변 속 내 자리",
+        "tip": "독자가 보는 글을 3등분했을 때 이름이 처음 나오는 위치입니다. 링크와 출처 목록은 세지 않습니다. 60단어 미만의 답변은 제외됩니다. 순위는 다른 지표로, 답변이 내 브랜드보다 먼저 언급한 브랜드 수를 보여 줍니다.",
+        "countedFrom": "{day}부터 집계",
+        "notYet": "답변은 다음 추적 실행부터 여기에 집계됩니다.",
+        "lead": "나를 언급한 {answers, plural, other {답변 #개}} 중 {share}에서 이름이 앞부분에 나옵니다.",
+        "byPlatform": "플랫폼별",
+        "withCompetitors": "나와 경쟁사",
+        "all": "모두 보기",
+        "less": "간단히 보기"
+      },
       "sectionLabel": "언급 개요",
       "loadError": "개요를 불러올 수 없습니다",
       "unavailable": "언급 수치를 아직 사용할 수 없습니다. 언급 데이터가 준비되면 표시됩니다.",

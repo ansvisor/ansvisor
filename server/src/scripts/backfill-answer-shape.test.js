@@ -1,0 +1,120 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../config/supabase.js', () => ({ default: {} }));
+
+const { dayNeedsFilling, fillDay, parseArgs, shapeUpdate } =
+  await import('./backfill-answer-shape.js');
+
+const brandInfo = { brandName: 'Acme', domains: [], aliases: [] };
+const competitors = [{ id: 'c1', name: 'Rival', domain: '' }];
+const context = { brandInfo, competitors };
+const words = Array.from({ length: 90 }, (_, i) => `word${i}`).join(' ');
+const answer = (over = {}) => ({
+  id: 'r1',
+  created_at: '2026-12-01T03:00:00Z',
+  response: `Acme ${words} Rival`,
+  citations: [],
+  sentiment: 'positive',
+  mention_count: 1,
+  mention_place: null,
+  competitor_mentions: [{ competitor_id: 'c1', name: 'Rival', mention_count: 1 }],
+  ...over,
+});
+
+/** A fake client: `rows` answer prompt_results, `probe` the rollups. */
+function fakeDb({ rows = [], probe = () => [] } = {}) {
+  const updates = [];
+  const rpc = vi.fn(async () => ({ error: null }));
+  const from = (table) => {
+    const q = { after: null, patch: null, id: null, max: Infinity };
+    const chain = {
+      select: () => chain,
+      gte: () => chain,
+      lt: () => chain,
+      order: () => chain,
+      eq: (c, v) => ((q.id = c === 'id' ? v : q.id), chain),
+      gt: (c, v) => ((q.after = c === 'id' ? v : q.after), chain),
+      limit: (n) => ((q.max = n), chain),
+      update: (patch) => ((q.patch = patch), chain),
+      then: (resolve) => {
+        if (q.patch) {
+          updates.push([q.id, q.patch]);
+          return resolve({ error: null });
+        }
+        const all = table === 'prompt_results' ? rows : probe(table);
+        const data = all.filter((r) => !q.after || r.id > q.after).slice(0, q.max);
+        return resolve({ data, error: null });
+      },
+    };
+    return chain;
+  };
+  return { from, rpc, updates };
+}
+
+describe('backfill-answer-shape', () => {
+  it('reads its flags', () => {
+    expect(parseArgs([])).toEqual({ dryRun: false, brand: null, days: null });
+    expect(parseArgs(['--dry-run', '--brand', 'b1', '--days', '60'])).toEqual({
+      dryRun: true,
+      brand: 'b1',
+      days: 60,
+    });
+    expect(() => parseArgs(['--days', 'week'])).toThrow();
+    expect(() => parseArgs(['--brand'])).toThrow();
+    expect(() => parseArgs(['--brand', '--dry-run'])).toThrow();
+  });
+
+  it('writes only the places, yours and each competitor’s', () => {
+    expect(shapeUpdate(answer(), brandInfo, competitors)).toEqual({
+      mention_place: 'beginning',
+      competitor_mentions: [
+        { competitor_id: 'c1', name: 'Rival', mention_count: 1, mention_place: 'end' },
+      ],
+    });
+  });
+
+  it('has nothing to write once written, or when nobody is named', () => {
+    const next = shapeUpdate(answer(), brandInfo, competitors);
+    expect(shapeUpdate({ ...answer(), ...next }, brandInfo, competitors)).toBeNull();
+    const nobody = answer({ mention_count: 0, competitor_mentions: [] });
+    expect(shapeUpdate(nobody, brandInfo, competitors)).toBeNull();
+  });
+
+  it('marks a name today’s rule no longer finds, so the day can finish', () => {
+    const row = answer({ response: words });
+    const next = shapeUpdate(row, brandInfo, []);
+    expect(next.mention_place).toBe('unknown');
+    expect(next.competitor_mentions[0].mention_place).toBe('unknown');
+  });
+
+  it('pages through a day, then refreshes its rollups', async () => {
+    const rows = Array.from({ length: 201 }, (_, i) =>
+      answer({ id: `r${String(i).padStart(3, '0')}` }),
+    );
+    const db = fakeDb({ rows });
+    const totals = { written: 0, samples: [] };
+    await fillDay(db, 'b1', '2026-12-01', context, { dryRun: false, pauseMs: 0 }, totals);
+    expect(totals.written).toBe(201);
+    expect(new Set(db.updates.map(([id]) => id)).size).toBe(201);
+    expect(db.rpc).toHaveBeenCalledWith('refresh_mentions_daily', {
+      p_brand_id: 'b1',
+      p_day_from: '2026-12-01',
+      p_day_to: '2026-12-01',
+    });
+  });
+
+  it('writes and refreshes nothing on a dry run', async () => {
+    const db = fakeDb({ rows: [answer()] });
+    const totals = { written: 0, samples: [] };
+    await fillDay(db, 'b1', '2026-12-01', context, { dryRun: true, pauseMs: 0 }, totals);
+    expect(totals).toEqual({ written: 1, samples: ['r1: beginning'] });
+    expect(db.updates).toEqual([]);
+    expect(db.rpc).not.toHaveBeenCalled();
+  });
+
+  it('passes over a day whose rollups have every place', async () => {
+    expect(await dayNeedsFilling(fakeDb(), 'b1', '2026-12-01')).toBe(false);
+    const left = fakeDb({ probe: (t) => (t === 'mentions_competitor_daily' ? [{ day: 1 }] : []) });
+    expect(await dayNeedsFilling(left, 'b1', '2026-12-01')).toBe(true);
+  });
+});

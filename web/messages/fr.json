@@ -22988,6 +22988,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "Dans la réponse",
+      "clear": "Effacer",
+      "placeLabel": "Où votre nom apparaît en premier",
+      "place": {
+        "beginning": "Au début",
+        "middle": "Au milieu",
+        "end": "À la fin"
+      }
+    },
     "chat": {
       "leastPlatform": "Quelle plateforme d'IA nous mentionne le moins, et pourquoi ?",
       "insteadOfUs": "Quels concurrents sont mentionnés à notre place ?",
@@ -23017,6 +23027,17 @@
       "searchAnswers": "Rechercher des Prompts"
     },
     "overview": {
+      "place": {
+        "title": "Votre place dans la réponse",
+        "tip": "Où votre nom apparaît en premier, par tiers du texte visible. Les liens et la liste des sources ne comptent pas. Les réponses de moins de 60 mots sont exclues. La position est différente : elle indique combien de marques une réponse cite avant vous.",
+        "countedFrom": "Compté depuis le {day}",
+        "notYet": "Les réponses sont comptées ici à partir de votre prochaine exécution de suivi.",
+        "lead": "Dans {share} {answers, plural, one {de la # réponse qui vous cite} other {des # réponses qui vous citent}}, votre nom apparaît au début.",
+        "byPlatform": "Par plateforme",
+        "withCompetitors": "Vous et vos concurrents",
+        "all": "Tout afficher",
+        "less": "Afficher moins"
+      },
       "sectionLabel": "Aperçu des Mentions",
       "loadError": "Impossible de charger l'aperçu",
       "unavailable": "Les chiffres de Mentions ne sont pas encore disponibles. Ils apparaîtront dès que les données de Mentions auront été préparées.",

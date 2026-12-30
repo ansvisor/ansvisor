@@ -22982,6 +22982,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "En la respuesta",
+      "clear": "Borrar",
+      "placeLabel": "Dónde aparece primero su nombre",
+      "place": {
+        "beginning": "Al principio",
+        "middle": "En el medio",
+        "end": "Al final"
+      }
+    },
     "chat": {
       "leastPlatform": "¿Qué plataforma de IA nos menciona menos y por qué?",
       "insteadOfUs": "¿Qué competidores reciben Menciones en lugar de nosotros?",
@@ -23011,6 +23021,17 @@
       "searchAnswers": "Buscar Prompts"
     },
     "overview": {
+      "place": {
+        "title": "Su lugar en la respuesta",
+        "tip": "Dónde aparece primero su nombre, por tercios del texto que ve el lector. Los enlaces y la lista de fuentes no cuentan. Las respuestas de menos de 60 palabras quedan fuera. La posición es otra cosa: cuántas marcas nombra una respuesta antes que la suya.",
+        "countedFrom": "Contado desde el {day}",
+        "notYet": "Las respuestas se cuentan aquí a partir de su próxima ejecución de seguimiento.",
+        "lead": "En el {share} de {answers, plural, one {la # respuesta que le nombra} other {las # respuestas que le nombran}}, su nombre aparece al principio.",
+        "byPlatform": "Por plataforma",
+        "withCompetitors": "Usted y sus competidores",
+        "all": "Mostrar todo",
+        "less": "Mostrar menos"
+      },
       "sectionLabel": "Resumen de Menciones",
       "loadError": "No se pudo cargar el resumen",
       "unavailable": "Las cifras de menciones aún no están disponibles. Aparecerán una vez preparados los datos de menciones.",

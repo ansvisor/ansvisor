@@ -22984,6 +22984,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "In het antwoord",
+      "clear": "Wissen",
+      "placeLabel": "Waar uw naam het eerst voorkomt",
+      "place": {
+        "beginning": "Aan het begin",
+        "middle": "In het midden",
+        "end": "Aan het eind"
+      }
+    },
     "chat": {
       "leastPlatform": "Welk AI-platform noemt ons het minst, en waarom?",
       "insteadOfUs": "Welke concurrenten worden in plaats van ons genoemd?",
@@ -23013,6 +23023,17 @@
       "searchAnswers": "Prompts zoeken"
     },
     "overview": {
+      "place": {
+        "title": "Uw plek in het antwoord",
+        "tip": "Waar uw naam het eerst voorkomt, per derde van de tekst die de lezer ziet. Links en de bronnenlijst tellen niet mee. Antwoorden onder de 60 woorden blijven buiten beschouwing. Positie is iets anders: hoeveel merken een antwoord vóór u noemt.",
+        "countedFrom": "Geteld sinds {day}",
+        "notYet": "Antwoorden worden hier geteld vanaf uw volgende trackingrun.",
+        "lead": "In {share} van {answers, plural, one {het # antwoord dat u noemt} other {de # antwoorden die u noemen}} staat uw naam aan het begin.",
+        "byPlatform": "Per platform",
+        "withCompetitors": "U en uw concurrenten",
+        "all": "Alles tonen",
+        "less": "Minder tonen"
+      },
       "sectionLabel": "Overzicht van vermeldingen",
       "loadError": "Kan het overzicht niet laden",
       "unavailable": "Cijfers over vermeldingen zijn nog niet beschikbaar. Ze verschijnen zodra de vermeldingsgegevens zijn verwerkt.",

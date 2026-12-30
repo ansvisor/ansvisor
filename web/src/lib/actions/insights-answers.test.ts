@@ -159,6 +159,19 @@ describe('getInsightsAnswers', () => {
     expect(call('prompt_results', 'gt')).toEqual([['mention_count', 0]]);
   });
 
+  it('filters by where the answer names you, among the answers that do', async () => {
+    tables.prompt_results = { data: [row({ mention_place: 'end' })], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility', {}, null, { place: 'end' });
+    expect(call('prompt_results', 'eq')).toContainEqual(['mention_place', 'end']);
+    expect(call('prompt_results', 'gt')).toEqual([['mention_count', 0]]);
+    expect(page.answers[0].place).toBe('end');
+  });
+
+  it('ignores a place it doesn’t know', async () => {
+    await getInsightsAnswers('b1', 'visibility', {}, null, { place: 'short' as never });
+    expect(call('prompt_results', 'eq')).toEqual([['brand_id', 'b1']]);
+  });
+
   it('reads 26 to show 25 and says where the next page starts', async () => {
     const ids = Array.from(
       { length: 26 },

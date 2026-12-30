@@ -22932,6 +22932,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "回答中",
+      "clear": "清除",
+      "placeLabel": "您的名称首次出现的位置",
+      "place": {
+        "beginning": "开头",
+        "middle": "中间",
+        "end": "结尾"
+      }
+    },
     "chat": {
       "leastPlatform": "哪个 AI 平台提及我们的次数最少？原因是什么？",
       "insteadOfUs": "有哪些竞争对手替代我们被提及？",
@@ -22961,6 +22971,17 @@
       "searchAnswers": "搜索 Prompt"
     },
     "overview": {
+      "place": {
+        "title": "您在回答中的位置",
+        "tip": "按读者看到的文本三等分，显示您的名称首次出现在哪一段。链接和来源列表不计入。少于 60 个词的回答不统计。排名位置是另一项指标：它表示回答在您之前提到了多少个品牌。",
+        "countedFrom": "自 {day} 起统计",
+        "notYet": "回答将从您的下一次跟踪运行开始在此统计。",
+        "lead": "在提到您的 {answers, plural, other {# 条回答}}中，{share} 在开头就出现了您的名称。",
+        "byPlatform": "按平台",
+        "withCompetitors": "您与竞争对手",
+        "all": "显示全部",
+        "less": "收起"
+      },
       "sectionLabel": "提及概览",
       "loadError": "无法加载概览",
       "unavailable": "提及数据尚未生成。提及数据准备完毕后将显示在此处。",

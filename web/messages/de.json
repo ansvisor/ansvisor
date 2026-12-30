@@ -22988,6 +22988,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "In der Antwort",
+      "clear": "Zurücksetzen",
+      "placeLabel": "Wo Ihr Name zuerst vorkommt",
+      "place": {
+        "beginning": "Am Anfang",
+        "middle": "In der Mitte",
+        "end": "Am Ende"
+      }
+    },
     "chat": {
       "leastPlatform": "Welche KI-Plattform erwähnt uns am wenigsten und warum?",
       "insteadOfUs": "Welche Mitbewerber werden anstelle von uns erwähnt?",
@@ -23017,6 +23027,17 @@
       "searchAnswers": "Prompts durchsuchen"
     },
     "overview": {
+      "place": {
+        "title": "Ihr Platz in der Antwort",
+        "tip": "Wo Ihr Name zuerst vorkommt, nach Dritteln des sichtbaren Textes. Links und die Quellenliste zählen nicht. Antworten unter 60 Wörtern bleiben außen vor. Position ist etwas anderes: wie viele Marken eine Antwort vor Ihnen nennt.",
+        "countedFrom": "Gezählt seit {day}",
+        "notYet": "Antworten werden hier ab Ihrem nächsten Tracking-Lauf gezählt.",
+        "lead": "In {share} der {answers, plural, one {# Antwort, die Sie nennt,} other {# Antworten, die Sie nennen,}} steht Ihr Name am Anfang.",
+        "byPlatform": "Nach Plattform",
+        "withCompetitors": "Sie und Ihre Wettbewerber",
+        "all": "Alle anzeigen",
+        "less": "Weniger anzeigen"
+      },
       "sectionLabel": "Übersicht über Erwähnungen",
       "loadError": "Übersicht konnte nicht geladen werden",
       "unavailable": "Zahlen zu Erwähnungen sind noch nicht verfügbar. Sie werden angezeigt, sobald die Daten der Erwähnungen aufbereitet wurden.",

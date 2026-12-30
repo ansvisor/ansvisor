@@ -74,6 +74,7 @@ export const VISIBILITY_READS = [
   'competitors',
   'mentionsOverview',
   'mentionsList',
+  'mentionsAnswerPlace',
   'mentionsPerception',
   'citationsOverview',
   'citationGaps',
@@ -187,6 +188,8 @@ export const getTopics = via<typeof topic.getTopics>('topics');
 export const getCompetitors = via<typeof competitor.getCompetitors>('competitors');
 export const getMentionsOverview = via<typeof mentions.getMentionsOverview>('mentionsOverview');
 export const listMentions = via<typeof mentions.listMentions>('mentionsList');
+export const getMentionsAnswerPlace =
+  via<typeof mentions.getMentionsAnswerPlace>('mentionsAnswerPlace');
 export const getMentionsPerception =
   via<typeof mentions.getMentionsPerception>('mentionsPerception');
 export const getCitationsOverview = via<typeof citations.getCitationsOverview>('citationsOverview');
