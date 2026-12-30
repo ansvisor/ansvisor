@@ -166,6 +166,12 @@ const OPEN_ACTIONS: Record<string, string> = {
     'a column layout: costs nothing, and read-only shows the data the same way',
   'prompt-table-views.ts:removePromptTableView':
     'a column layout: costs nothing, and read-only shows the data the same way',
+  'saved-views.ts:createSavedView':
+    'a name for a set of filters: costs nothing, and read-only shows the data the same way',
+  'saved-views.ts:updateSavedView':
+    'a name for a set of filters: costs nothing, and read-only shows the data the same way',
+  'saved-views.ts:deleteSavedView':
+    'a name for a set of filters: costs nothing, and read-only shows the data the same way',
   // A person's Today and menu state on a brand (00529): UI state, on the demo brand too.
   'user-brand-state.ts:markSeen':
     "the person's own record of opening a page (a menu dot clears), nothing that costs",

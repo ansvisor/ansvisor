@@ -66,7 +66,9 @@ describe('the definition registry', () => {
    * The V1 specification's library: 62 definitions, 19 Growth, 10 Protect,
    * 11 Recover, 13 Fix, 9 Compete; and the AC plan's canonical tags (F14,
    * P-11), bridge links (G20, P-10) and product pages (G21, P-6), and Ads'
-   * paid overlap (F15, Ads Phase 1 P4). Anything else is not the library.
+   * paid overlap (F15, Ads Phase 1 P4), the prices AI shows wrong (F16,
+   * #4232) and the sold-out products AI recommends (F17, #4233). Anything
+   * else is not the library.
    *
    * Less ten since AC queue 0 (12-10): seven merged into the definition that
    * plans the same work (C03 and C08 → G18, G07 → G19, C06 → G06, P04 → C07,
@@ -76,8 +78,8 @@ describe('the definition registry', () => {
   it('registers the specification’s library, the AC plan’s and Ads’, less the merged and retired', () => {
     const byFamily = {};
     for (const d of definitions) byFamily[d.category] = (byFamily[d.category] ?? 0) + 1;
-    expect(definitions).toHaveLength(56);
-    expect(byFamily).toEqual({ growth: 18, protect: 8, recover: 10, fix: 14, compete: 6 });
+    expect(definitions).toHaveLength(58);
+    expect(byFamily).toEqual({ growth: 18, protect: 8, recover: 10, fix: 16, compete: 6 });
   });
 
   /** Merged and retired codes are not reused: an old action keeps its meaning. */

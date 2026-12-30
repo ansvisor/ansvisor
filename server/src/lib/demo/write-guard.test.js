@@ -42,8 +42,12 @@ const OPEN_ON_A_DEMO_BRAND = {
     "A person's own notes from the system (00446): they only mark them read or close them, no sample data and nothing that costs; none is ever written about a demo brand.",
   notification_preferences:
     "A person's own e-mail choices (00554): a brand's row only says how often they want its e-mails. No sample data and nothing that costs, and nobody is mailed about a demo brand.",
+  trash_items:
+    "Trash (00797): only trash_put adds to it, and its delete from the demo brand's prompts, topics or content is refused by their own triggers.",
   prompt_table_views:
     "A person's column layout of the Tracked Prompts table (00363): it changes no sample data and costs nothing; the web keeps it open while read-only too.",
+  saved_views:
+    "Named views of a list's filters (00796), a person's own or shared by an Admin or a Manager: they change no sample data and cost nothing, like the column layouts above.",
   user_brand_state:
     "A person's own Today and menu state on a brand (00529): the menu areas they opened, their focus and the cards they hid. It changes no sample data and costs nothing, and the demo's dots clear as on any brand.",
 };

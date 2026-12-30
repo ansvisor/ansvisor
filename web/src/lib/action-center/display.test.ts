@@ -57,7 +57,7 @@ describe('actionTexts', () => {
   });
 
   it("holds copy for the library's definitions less the three retired (F08, G11, G13), the AC plan's and Ads', the twelve person-sent kinds, the catalog check's and Business Hub's two", () => {
-    expect(ACTION_KINDS).toHaveLength(78);
+    expect(ACTION_KINDS).toHaveLength(80);
   });
 
   it('names the weekly Business Hub reminder after the last entry’s days, with no signals tag', () => {

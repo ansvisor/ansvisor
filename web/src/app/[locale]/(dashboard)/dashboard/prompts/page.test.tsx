@@ -75,6 +75,14 @@ const pageReads = vi.hoisted(() => ({
   readRivalLeads: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
+// Named views (#4238): none unless a test gives some.
+const viewActions = vi.hoisted(() => ({
+  getSavedViews: vi.fn(async (): Promise<unknown> => ({ views: [], rivals: {} })),
+  createSavedView: vi.fn(),
+  updateSavedView: vi.fn(),
+  deleteSavedView: vi.fn(),
+}));
+vi.mock('@/lib/actions/saved-views', () => viewActions);
 vi.mock('@/lib/prompts-reads', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/prompts-reads')>()),
   ...pageReads,
@@ -3136,11 +3144,11 @@ describe('the Prompt column: always readable, in full', () => {
     expect(filters.lastElementChild).toBe(suggest);
     expect(suggest.className).toContain('ms-auto');
     expect(suggest.className).toContain('shrink-0');
-    // The filters in order, Stage the first to move into More, where Work always is.
+    // The saved views before the filters (#4238), then these in order, Stage the first to move into More, where Work always is.
     const keys = [...filters.querySelectorAll<HTMLElement>('[data-filter-key]')].map(
       (el) => el.dataset.filterKey,
     );
-    expect(keys).toEqual(['status', 'performance', 'source', 'stage', 'rival']);
+    expect(keys).toEqual(['views', 'status', 'performance', 'source', 'stage', 'rival']);
     expect(filters.querySelector('[data-more-filters]')).not.toBeNull();
     // No filter keeps a fixed width: each is as wide as its choice.
     for (const trigger of filters.querySelectorAll('[data-slot="select-trigger"]')) {
@@ -4142,5 +4150,120 @@ describe('focus mode (owner, 24 Dec 2026)', () => {
     await render(false);
     expect(container.querySelector('h1')?.textContent).toBe('Prompts');
     expect(focusButton()).toBeNull();
+  });
+});
+
+describe('named views (#4238)', () => {
+  const paused: Prompt = { ...prompt, id: 'p2', text: 'Espresso at home?', isActive: false };
+  const mine = {
+    id: 'v1',
+    name: 'Paused ones',
+    shared: false,
+    config: { filters: { status: 'paused', tags: ['spring'] } },
+  };
+  const shared = { ...mine, id: 'v2', name: 'Weekly meeting', shared: true };
+  const rowsShown = () => container.querySelector('[data-slot="table-body"]')?.textContent ?? '';
+  const trigger = () => container.querySelector<HTMLButtonElement>('[data-saved-views]')!;
+  const press = (el: Element | null | undefined) =>
+    act(async () => (el as HTMLButtonElement).click());
+  const viewRow = (name: string) =>
+    [...document.querySelectorAll('li')].find((li) => li.textContent?.includes(name));
+  const type = (input: HTMLInputElement, value: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+  beforeEach(() => {
+    // The dialog's tick boxes measure themselves.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [{ ...prompt, tags: ['summer'] }, paused] }],
+      visibility: {},
+      positions: {},
+    });
+    viewActions.getSavedViews.mockResolvedValue({ views: [mine, shared], rivals: {} });
+  });
+
+  it('are read when the menu opens; one opens without a tag that is gone, and says so', async () => {
+    await render(false);
+    expect(viewActions.getSavedViews).not.toHaveBeenCalled();
+    expect(trigger().textContent).toBe('Views');
+    await press(trigger());
+    expect(document.body.textContent).toContain('Everyone on Acme');
+    await press(viewRow('Paused ones')!.querySelector('button'));
+
+    expect(trigger().textContent).toBe('Paused ones');
+    expect(container.querySelector('[data-view-gone]')?.textContent).toContain(
+      'No longer here, so left out: Tags: spring.',
+    );
+    expect(container.querySelector('[data-view-changed]')).toBeNull();
+    expect(viewActions.updateSavedView).not.toHaveBeenCalled();
+    expect(rowsShown()).toContain('Espresso at home?');
+    expect(rowsShown()).not.toContain('Best coffee subscription?');
+  });
+
+  it('says it changed, keeps it as it was until Update, and Undo brings it back', async () => {
+    await render(false);
+    await press(trigger());
+    await press(viewRow('Paused ones')!.querySelector('button'));
+    await type(openSearch(container), 'espresso');
+    expect(container.querySelector('[data-view-changed]')).not.toBeNull();
+    expect(viewActions.updateSavedView).not.toHaveBeenCalled();
+
+    await press(button('Undo'));
+    expect(container.querySelector('[data-view-changed]')).toBeNull();
+    expect(container.querySelector<HTMLInputElement>('[data-search] input')?.value ?? '').toBe('');
+
+    await type(openSearch(container), 'espresso');
+    const config = { filters: { status: 'paused', search: 'espresso' } };
+    viewActions.updateSavedView.mockResolvedValue({ ok: true, view: { ...mine, config } });
+    await press(button('Update'));
+    expect(viewActions.updateSavedView).toHaveBeenCalledExactlyOnceWith('b1', 'v1', { config });
+    expect(container.querySelector('[data-view-line]')).toBeNull();
+    expect(container.querySelector('[data-view-gone]')).toBeNull();
+  });
+
+  it("offers no change to a shared view to someone who can't manage the brand", async () => {
+    role.canManage = false;
+    await render(false);
+    await press(trigger());
+    expect(viewRow('Paused ones')!.querySelectorAll('button')).toHaveLength(2);
+    expect(viewRow('Weekly meeting')!.querySelectorAll('button')).toHaveLength(1);
+    await press(viewRow('Weekly meeting')!.querySelector('button'));
+    await type(openSearch(container), 'espresso');
+    expect(container.textContent).toContain('View changed');
+    expect(button('Update')).toBeUndefined();
+    expect(button('Save as new')).toBeDefined();
+  });
+
+  it('are saved from the filters picked, with the columns unless unticked', async () => {
+    viewActions.createSavedView.mockResolvedValue({
+      ok: true,
+      view: { ...mine, id: 'v3', name: 'Espresso', config: { filters: { search: 'espresso' } } },
+    });
+    await render(false);
+    expect(container.querySelector('[data-save-view]')).toBeNull();
+    await type(openSearch(container), 'espresso');
+    await press(container.querySelector('[data-save-view]'));
+    expect(document.body.textContent).toContain('Search: espresso');
+    await type(document.querySelector<HTMLInputElement>('input[aria-label="Name"]')!, 'Espresso');
+    await press(document.querySelector('form [role="checkbox"]'));
+    await press(document.querySelector('form [type="submit"]'));
+    expect(viewActions.createSavedView).toHaveBeenCalledExactlyOnceWith('b1', 'prompts', {
+      name: 'Espresso',
+      shared: false,
+      config: { filters: { search: 'espresso' } },
+    });
+    expect(trigger().textContent).toBe('Espresso');
   });
 });
