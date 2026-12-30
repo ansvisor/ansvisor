@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",
-      "startTracking": "{count, plural, other {경쟁사 #개}}로 추적 시작하기",
-      "seeIdeas": "프롬프트 아이디어 보기"
+      "startTracking": "{count, plural, other {경쟁사 #개}}로 추적 시작하기"
     },
     "trackingStarts": "다음으로 시작 방식을 선택하세요. 추적은 {trial, select, yes {무료 체험을 시작하거나 플랜을 구매할 때} other {플랜을 선택할 때}} 시작됩니다.",
     "saved": "설정이 저장되었습니다. 추적은 {trial, select, yes {무료 체험을 시작하거나 플랜을 구매할 때} other {플랜을 선택할 때}} 시작됩니다.",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "직접 추가",
       "add": "추가",
       "answersADay": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개.",
-      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다.",
-      "brandReadyCompetitors": "준비 완료: 다음은 경쟁사입니다"
+      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다."
     },
     "badge": {
       "trial": "{days}일 무료 체험",
@@ -1049,8 +1047,7 @@
       "body": "화면과 이메일에 사용되는 언어입니다. 계정 메뉴에서 언제든지 바꿀 수 있습니다. 브랜드의 타깃 언어는 다음 단계에서 따로 설정합니다.",
       "continue": "계속",
       "failed": "언어를 저장하지 못했습니다. 다시 시도하세요."
-    },
-    "trackingStartsWithPick": "다음 화면에서 첫 프롬프트를 선택하면 추적이 시작됩니다. 첫 답변은 몇 분 안에 도착합니다."
+    }
   },
   "planOffer": {
     "why": {
@@ -14230,7 +14227,7 @@
       "counting": "이 토픽의 Prompt 수를 계산하는 중…",
       "prompts": "{count, plural, =0 {이 토픽에 Prompt가 없습니다.} other {이 토픽에 #개의 Prompt가 있습니다. 삭제되지 않으며 추적 및 결과가 유지된 채 토픽 없는 Prompt로 이동합니다.}}",
       "promptsKept": "해당 Prompts는 삭제되지 않으며, 추적 및 결과가 유지된 채 토픽 없는 Prompt로 이동합니다.",
-      "undoHint": "10초 동안 실행 취소할 수 있습니다.",
+      "undoHint": "30일 동안 설정 › 휴지통에서 복원할 수 있습니다.",
       "keep": "유지하기",
       "confirm": "주제 삭제",
       "deleted": "주제가 삭제되었습니다",
@@ -14802,7 +14799,7 @@
         "delete": "삭제",
         "archived": "보관됨: {title}",
         "restored": "복원됨: {title}",
-        "deleted": "삭제됨: {title}",
+        "deleted": "휴지통으로 이동함: {title}",
         "undo": "실행 취소",
         "failed": "저장하지 못했습니다. 다시 시도해 주세요.",
         "forbidden": "관리자와 매니저만 콘텐츠를 보관하거나 삭제할 수 있습니다.",
@@ -14990,7 +14987,7 @@
       },
       "deleteDialog": {
         "title": "\"{title}\" 항목을 삭제하시겠습니까?",
-        "description": "버전 및 제안과 함께 라이브러리에서 완전히 삭제됩니다. 전송된 Action Center 작업은 그대로 유지됩니다. 이 작업은 취소할 수 없습니다.",
+        "description": "버전 및 제안과 함께 휴지통으로 이동하며 30일 후 영구 삭제됩니다. 액션 센터로 보낸 작업은 남습니다.",
         "cancel": "취소",
         "confirm": "삭제"
       },
@@ -21881,7 +21878,8 @@
       "failed": "{count, plural, other {Prompt를 삭제하지 못했습니다.}}",
       "stopped": "Prompt {total}개 중 {deleted}개 삭제됨",
       "stoppedDescription": "오류가 발생하여 삭제가 중단되었습니다. {kept, plural, other {나머지 #개의 Prompt}}는 목록에 그대로 유지되므로 다시 시도할 수 있습니다.",
-      "notDeleted": "총 {total}개의 {total, plural, other {Prompt}} 중 {kept}개를 삭제하지 못했습니다."
+      "notDeleted": "총 {total}개의 {total, plural, other {Prompt}} 중 {kept}개를 삭제하지 못했습니다.",
+      "tooLong": "기록이 매우 긴 프롬프트를 휴지통으로 옮기는 데 시간이 너무 오래 걸려 삭제되지 않았습니다. 지금 추적을 멈추려면 일시 중지하거나 나중에 다시 시도하세요."
     },
     "columns": {
       "added": "추가일",
@@ -21927,7 +21925,8 @@
         "metric": "지표",
         "location": "위치",
         "add": "추가",
-        "locationLimit": "위치 열은 최대 {count}개까지 가능합니다."
+        "locationLimit": "위치 열은 최대 {count}개까지 가능합니다.",
+        "ofView": "끌거나 화살표로 순서를 바꾸세요. “{name}” 보기의 열입니다. 보기를 업데이트하면 변경 내용이 저장됩니다."
       },
       "tips": {
         "stage": "의도에 따른 프롬프트의 퍼널 단계: TOFU(알아보기), MOFU(비교하기), BOFU(선택하기). 코드에 마우스를 올리면 질문 유형이 보입니다. 볼륨이 분석되기 전까지 제안에서 추가한 프롬프트에는 작성될 때의 단계가, 나머지에는 대시(—)가 표시됩니다.",
@@ -22674,7 +22673,7 @@
       "title": "Prompt 편집",
       "description": "변경 사항은 다음 추적 실행부터 적용되며, 지난 결과는 이 Prompt에 그대로 남습니다.",
       "active": "활성 — 추적 실행에 포함",
-      "confirmDelete": "이 Prompt와 추적 기록을 삭제할까요?",
+      "confirmDelete": "이 프롬프트를 삭제할까요? 기록과 함께 30일 동안 휴지통에 보관됩니다.",
       "keep": "유지",
       "save": "변경 사항 저장",
       "updated": "Prompt를 업데이트했습니다.",
@@ -22773,11 +22772,11 @@
       "competitionBars": "경쟁도 {index}/100"
     },
     "deleteDialog": {
-      "titleOne": "Prompt와 기록을 삭제할까요?",
-      "titleMany": "Prompt {count}개와 기록을 삭제할까요?",
-      "bodyOne": "“{text}”와 추적 결과가 삭제됩니다.",
-      "bodyMany": "이 Prompt들과 추적 결과가 삭제됩니다.",
-      "undoHint": "10초 동안 실행 취소할 수 있습니다.",
+      "titleOne": "이 프롬프트를 삭제할까요?",
+      "titleMany": "프롬프트 {count}개를 삭제할까요?",
+      "bodyOne": "“{text}”의 추적이 바로 중지되고 기록과 함께 휴지통으로 이동합니다.",
+      "bodyMany": "추적이 바로 중지되고 기록과 함께 휴지통으로 이동합니다.",
+      "undoHint": "30일 동안 설정 › 휴지통에서 복원할 수 있습니다.",
       "keepThem": "유지"
     },
     "bulkBar": {
@@ -29795,6 +29794,65 @@
         "self": "이 항목은 지금 연결에 사용 중인 항목입니다. 제거하면 접속이 차단됩니다.",
         "not_found": "이 주소는 더 이상 목록에 없습니다."
       }
+    },
+    "trash": {
+      "title": "휴지통",
+      "tip": "휴지통에 있는 항목은 목록, 개수, 점수, 내보내기, API, MCP, 채팅 등 다른 어디에도 표시되지 않습니다. 추적되지 않으며 요금제에도 포함되지 않습니다.",
+      "description": "삭제한 프롬프트, 주제, 콘텐츠는 {days}일 동안 여기에 보관된 후 영구 삭제됩니다.",
+      "managersOnly": "삭제된 항목은 관리자와 매니저만 보고 복원할 수 있습니다.",
+      "loading": "휴지통을 불러오는 중",
+      "loadFailed": "휴지통을 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "empty": "휴지통이 비어 있습니다",
+      "emptyHint": "프롬프트, 주제 또는 콘텐츠를 삭제하면 여기에서 {days}일 동안 보관됩니다.",
+      "allBrands": "모든 브랜드",
+      "brand": "브랜드",
+      "kinds": "표시",
+      "tabs": {
+        "all": "전체",
+        "prompt": "프롬프트",
+        "topic": "주제",
+        "content": "콘텐츠"
+      },
+      "search": "휴지통 검색",
+      "closeSearch": "검색 닫기",
+      "noMatch": "휴지통에 일치하는 항목이 없습니다.",
+      "columns": {
+        "item": "삭제된 항목",
+        "deleted": "삭제한 사람",
+        "left": "남은 기간",
+        "actions": "작업"
+      },
+      "pickAll": "모두 선택",
+      "pick": "{title} 선택",
+      "picked": "{count, plural, other {#개 선택됨}}",
+      "clearPicked": "선택 해제",
+      "restore": "복원",
+      "deleteNow": "영구 삭제",
+      "deleteNowItem": "{title} 영구 삭제",
+      "kind": {
+        "prompt": "프롬프트",
+        "topic": "주제",
+        "content": "콘텐츠"
+      },
+      "topicPrompts": "{count, plural, =0 {프롬프트 없었음} other {프롬프트 #개 있었음}}",
+      "untitled": "제목 없음",
+      "formerMember": "이전 구성원",
+      "daysLeft": "{count, plural, other {#일}}",
+      "capped": "{count, plural, other {최근 삭제된 #개 항목을 표시합니다.}}",
+      "restored": "{count, plural, other {#개 항목을 복원했습니다}}",
+      "restoredWaiting": "{count, plural, other {프롬프트 #개가 자리를 기다리고 있습니다. 요금제에 추적할 자리가 없습니다.}}",
+      "restoredNoTopic": "{count, plural, other {주제가 삭제되어 프롬프트 #개에 이제 주제가 없습니다.}}",
+      "restoreFailed": "{count, plural, other {#개 항목을 복원하지 못했습니다.}}",
+      "restoreRole": "현재 역할로는 삭제할 수 있지만 복원할 수는 없습니다. 관리자에게 복원을 요청하세요.",
+      "restoreTooLong": "기록이 매우 길어 복원하는 데 시간이 너무 오래 걸렸습니다. 아직 휴지통에 있으니 나중에 다시 시도하세요.",
+      "deletedNow": "{count, plural, other {#개 항목을 영구 삭제했습니다}}",
+      "deleteFailed": "{count, plural, other {#개 항목을 삭제하지 못했습니다.}}",
+      "confirmTitle": "{count, plural, other {#개 항목을 영구 삭제할까요?}}",
+      "confirmOne": "“{title}” 및 함께 보관된 모든 내용이 지금 삭제됩니다. 되돌릴 수 없습니다.",
+      "confirmMany": "선택한 항목 및 함께 보관된 모든 내용이 지금 삭제됩니다. 되돌릴 수 없습니다.",
+      "keep": "유지",
+      "undo": "실행 취소"
     }
   },
   "brands": {
@@ -29895,6 +29953,47 @@
         "hint": "선택 사항: Google 제품 피드(XML) 또는 스토어의 CSV 내보내기로, 매일 읽습니다. 나중에 설정 › 연동 › 제품 카탈로그에서 추가할 수도 있습니다.",
         "add": "피드 추가하고 추적 시작하기",
         "skip": "건너뛰고 추적 시작하기"
+      },
+      "copy": {
+        "label": "설정을 복사할 브랜드 <optional>(선택 사항)</optional>",
+        "about": "다른 브랜드의 설정 복사",
+        "tip": "열 수 있는 브랜드만 표시되며, 원본 브랜드는 바뀌지 않습니다. 연결, 키, 브랜드 정보, 결과, 콘텐츠, 구성원은 복사되지 않습니다. 복사된 내용은 저장 전에 다음 단계에서 모두 볼 수 있습니다.",
+        "none": "처음부터 시작",
+        "search": "브랜드 검색",
+        "noBrand": "브랜드를 찾을 수 없습니다",
+        "loading": "설정을 불러오는 중…",
+        "failed": "지금은 이 브랜드의 설정을 불러올 수 없습니다. 다시 선택하거나 처음부터 시작하세요.",
+        "what": "복사할 항목",
+        "part": {
+          "topics": "주제",
+          "competitors": "경쟁사",
+          "markets": "플랫폼 및 국가",
+          "rules": "콘텐츠 규칙",
+          "alerts": "알림",
+          "columns": "표 열",
+          "prompts": "프롬프트"
+        },
+        "amount": {
+          "topics": "{count, plural, other {주제 #개}}",
+          "competitors": "{count, plural, other {경쟁사 #개}}",
+          "markets": "{platforms, plural, other {플랫폼 #개}} · {countries, plural, other {국가 #개}}",
+          "rules": "{count, plural, other {규칙 #개}}",
+          "prompts": "{count, plural, other {프롬프트 #개}}",
+          "none": "복사할 항목 없음"
+        },
+        "marketsTip": "기본 국가는 아래에서 선택하는 국가로 바뀝니다. 국가가 하나 늘 때마다 프롬프트당 위치를 하나 더 사용합니다.",
+        "rulesTip": "콘텐츠 규칙, 신뢰하는 출처, 프롬프트 제안 규칙입니다. 브랜드 고유 용어는 복사되지 않습니다.",
+        "promptsTip": "프롬프트 단계에서 모든 프롬프트를 보고 원하지 않는 항목의 선택을 해제할 수 있습니다. 일시중지된 프롬프트는 제외됩니다.",
+        "promptsMaxTip": "프롬프트 단계에서 처음 {count}개의 프롬프트를 보고 원하지 않는 항목의 선택을 해제할 수 있습니다. 일시중지된 프롬프트는 제외됩니다.",
+        "was": "이전: {text}",
+        "topicsNote": "{brand}에서 복사했으며 이전 이름 대신 이 브랜드의 이름을 넣었습니다. 원하지 않는 항목은 선택을 해제하세요.",
+        "promptsFit": "요금제에는 이 {count, plural, other {프롬프트 #개}} 중 {fit}개가 들어갈 자리가 있어 {fit}개를 선택했습니다. 더 선택한 항목은 대기 상태로 저장됩니다.",
+        "promptsAll": "{brand}에서 복사했으며 모두 요금제에 들어갑니다. 원하지 않는 항목은 선택을 해제하세요.",
+        "noTopic": "주제 없음",
+        "selfLeftOut": "{name}은(는) 이 브랜드 자체이므로 제외했습니다.",
+        "alsoTitle": "{brand}에서 함께 복사하는 항목",
+        "alsoMarkets": "프롬프트는 {platforms, plural, other {플랫폼 #개}}에서 추적됩니다. 국가: {countries}.",
+        "applyFailed": "일부를 복사하지 못했습니다. 설정에서 지정할 수 있습니다: {what}."
       }
     },
     "description": "AI 플랫폼 전반에서 추적하는 모든 브랜드를 관리하세요.",
@@ -36243,7 +36342,7 @@
     "nextStop": "다음",
     "gotIt": "확인",
     "nameDone": "{name}, 완료",
-    "noKeywordList": "키워드 목록이 없어요. 준비된 추천에서 고를게요",
+    "noKeywordList": "목록이 없어요. 다음 단계로 이동",
     "names": {
       "keywords": "키워드",
       "suggestions": "추천",
@@ -36255,27 +36354,6 @@
       "connect": "연결",
       "plan": "요금제",
       "team": "팀"
-    },
-    "welcome": {
-      "title": "첫 주가 준비되었습니다",
-      "body": "작은 단계 {count}개, 대부분 10분이 걸리지 않습니다. 다음 단계는 항상 상단 바에 있습니다.",
-      "pick": {
-        "when": "1일차",
-        "title": "고르고 추적하기",
-        "body": "키워드를 추가하고 맞는 질문을 고르세요. AI 답변은 저희가 매일 모읍니다."
-      },
-      "read": {
-        "when": "2~3일차",
-        "title": "읽고 넓히기",
-        "body": "어디에서 추천되나요? ChatGPT는 또 무엇을 묻나요?"
-      },
-      "act": {
-        "when": "4~7일차",
-        "title": "실행하기",
-        "body": "콘텐츠를 쓰고, 사이트를 감사하고, 결과를 측정할 데이터를 연결하세요."
-      },
-      "after": "2주차부터는 내 데이터가 할 일을 정합니다.",
-      "start": "1일차 시작"
     },
     "stops": {
       "keywords": {
@@ -36298,8 +36376,8 @@
           "body": "+를 누른 질문은 바로 추적됩니다."
         },
         "count": {
-          "title": "고른 개수는 여기에 표시됩니다",
-          "body": "추가한 질문은 바로 AI에 물어봅니다. 25개면 좋은 시작입니다. 계속 고르세요."
+          "title": "{more, plural, =0 {고른 개수는 여기에 표시됩니다} other {프롬프트를 #개 더 추가할 수 있습니다}}",
+          "body": "+로 직접 추가하거나 나머지는 맡겨 주세요. 추가한 프롬프트는 바로 AI에 물어봅니다."
         },
         "more": {
           "title": "아이디어가 더 필요하세요?",
@@ -36307,6 +36385,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "지금 질문을 AI에 묻고 있습니다",
+          "body": "답변이 도착하는 대로 아래 행이 채워집니다. 첫 답변을 함께 열어 보겠습니다."
+        },
         "filter": {
           "title": "필터로 좁히기",
           "body": "예를 들어 한 번도 나오지 않는 Prompt만 볼 수 있습니다."
@@ -36332,6 +36414,10 @@
         "down": {
           "title": "아래로 스크롤해 자세히 보세요",
           "body": "경쟁사, 플랫폼, 주제가 이 페이지에 있습니다. 언제든 다시 와서 보세요."
+        },
+        "first": {
+          "title": "첫 순위",
+          "body": "첫 답변에서 경쟁사와 나란히 본 순위입니다. 추세선은 3일째부터 표시됩니다."
         }
       },
       "content": {
@@ -36548,5 +36634,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "보기",
+    "hint": "저장한 필터 열기",
+    "opened": "보기: {name}",
+    "more": "{name} 옵션",
+    "loading": "보기를 불러오는 중…",
+    "unavailable": "지금은 보기를 불러올 수 없습니다. 닫고 다시 시도해 주세요.",
+    "empty": "아직 보기가 없습니다",
+    "emptyHint": "필터를 고른 뒤 보기 저장으로 이름을 붙이세요. 다음부터 클릭 한 번으로 열립니다.",
+    "allPrompts": "전체 프롬프트",
+    "mine": "내 보기",
+    "shared": "{brand}의 모든 사용자",
+    "sharedHint": "공유된 보기는 관리자와 매니저만 변경하거나 삭제할 수 있습니다.",
+    "columns": "{count, plural, other {열 #개}}",
+    "rename": "이름 바꾸기",
+    "share": "공유",
+    "unshare": "공유 중지",
+    "delete": "삭제",
+    "cancel": "취소",
+    "save": "저장",
+    "confirm": "“{name}” 보기를 삭제할까요?",
+    "confirmShared": "{brand}의 모든 사용자에게서 “{name}” 보기를 삭제할까요?",
+    "changed": "보기가 변경됨",
+    "update": "업데이트",
+    "saveNew": "새로 저장",
+    "undo": "되돌리기",
+    "gone": "더 이상 없어서 제외됨: {what}.",
+    "removed": "삭제됨",
+    "saveView": "보기 저장",
+    "saveTitle": "보기 저장",
+    "name": "이름",
+    "placeholder": "예: 구매 질문에서 뒤처진 항목",
+    "holds": "보기에 저장되는 내용",
+    "keepColumns": "내 열도 저장",
+    "shareWith": "{brand}의 모든 사용자와 공유",
+    "shareHint": "모두가 열 수 있지만 변경과 삭제는 관리자와 매니저만 할 수 있습니다. 공유하지 않으면 나만 볼 수 있습니다.",
+    "location": "위치",
+    "search": "검색",
+    "sort": "정렬",
+    "forbidden": "공유된 보기는 관리자와 매니저만 변경할 수 있습니다.",
+    "full": "여기에는 보기를 {count}개까지 저장할 수 있습니다. 새로 저장하려면 하나를 삭제하세요.",
+    "failed": "저장하지 못했습니다. 다시 시도해 주세요."
   }
 }

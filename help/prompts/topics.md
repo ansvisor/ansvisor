@@ -1,11 +1,11 @@
 ---
 title: Topics tab for prompts grouped by theme
 route: /dashboard/prompts/topics
-keywords: [topics, topic, add topic, go to suggestions, from ai searches, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
+keywords: [trash, restore a topic, topics, topic, add topic, go to suggestions, from ai searches, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -104,7 +104,7 @@ Keep topic names short (two to four words) and intent-driven: "Pricing" works be
 
 Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.
 
-The prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic.
+The prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic. After that, **Settings › Trash** keeps it for 30 days: **Restore** gives it back the prompts that still have no topic.
 
 ## Use topics for planning
 

@@ -8,11 +8,11 @@ const s = (id: string, funnelStage: 'learn' | 'compare' | 'choose' | null, topic
 });
 
 describe('firstPromptsGoal', () => {
-  it('is 25, less on a smaller plan, and 25 with no limit', () => {
-    expect(firstPromptsGoal(50)).toBe(25);
+  it('is 50, less on a smaller plan, and 50 with no limit', () => {
+    expect(firstPromptsGoal(250)).toBe(50);
     expect(firstPromptsGoal(10)).toBe(10);
-    expect(firstPromptsGoal(-1)).toBe(25);
-    expect(firstPromptsGoal(null)).toBe(25);
+    expect(firstPromptsGoal(-1)).toBe(50);
+    expect(firstPromptsGoal(null)).toBe(50);
   });
 });
 

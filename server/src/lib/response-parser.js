@@ -476,9 +476,9 @@ export function parseResponse(
   const ownRanges = nameRanges(cleanText, ownTerms(brand));
   const mentionCount = ownRanges.length;
   // --- Where in the answer a name first appears (#4241); never part of the score ---
-  const placeAt = placeReader(
-    matchableText(withoutClosingLinks(text), brand, competitors, text).trimEnd(),
-  );
+  // The sources go first: their closing list is what tells a source card from prose.
+  const body = withoutClosingLinks(withoutAnswerSources(stripEntityMarkup(text)));
+  const placeAt = placeReader(matchableText(body, brand, competitors, text).trimEnd());
 
   // --- How it names each: in a list, a sentence or a table (#4242); not in the score either ---
   const formsOf = formReader(cleanText);
