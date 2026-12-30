@@ -74,11 +74,14 @@ type PromptRow = {
   tracking_frequency?: string | null;
   is_active: boolean;
   waiting_since: string | null;
-  prompt_sets: { brand_id: string; brands: { organization_id: string; is_demo: boolean | null } };
+  prompt_sets: {
+    brand_id: string;
+    brands: { organization_id: string; is_demo: boolean | null; is_active?: boolean | null };
+  };
 };
 
 const PROMPT_COLUMNS =
-  'id, text, regions, daily_runs, tracking_frequency, is_active, waiting_since, prompt_sets!inner(brand_id, brands!inner(organization_id, is_demo))';
+  'id, text, regions, daily_runs, tracking_frequency, is_active, waiting_since, prompt_sets!inner(brand_id, brands!inner(organization_id, is_demo, is_active))';
 
 const one = <T>(value: T | T[] | null | undefined): T | undefined =>
   Array.isArray(value) ? value[0] : (value ?? undefined);
@@ -90,6 +93,7 @@ function brandOf(row: PromptRow) {
     brandId: set?.brand_id ?? null,
     orgId: brand?.organization_id ?? null,
     demo: brand?.is_demo === true,
+    paused: brand?.is_active === false,
   };
 }
 
@@ -120,11 +124,12 @@ export async function getSwapOptions(promptId: string): Promise<SwapOptions | { 
       getOrgLocationUsage(supabase, orgId),
       supabase
         .from('brands')
-        .select('id, name, is_demo')
+        .select('id, name, is_demo, is_active')
         .eq('organization_id', orgId)
         .then(({ data: rows, error: brandsError }) => {
           if (brandsError) throw new Error(brandsError.message);
-          return (rows ?? []).filter((brand) => !brand.is_demo);
+          // A paused brand's prompts use none of the plan (00810): pausing one frees nothing.
+          return (rows ?? []).filter((brand) => !brand.is_demo && brand.is_active !== false);
         }),
     ]);
     const candidates =
@@ -283,7 +288,7 @@ export async function swapPrompts(waitingId: string, pauseIds: string[]): Promis
   const { orgId, demo } = brandOf(waiting);
   const sameOrg = pauses.every((row) => {
     const brand = brandOf(row);
-    return brand.orgId === orgId && !brand.demo && row.is_active;
+    return brand.orgId === orgId && !brand.demo && !brand.paused && row.is_active;
   });
   if (!orgId || demo || waiting.is_active || pauses.length !== ids.length || !sameOrg) {
     return { ok: false, code: 'not_found', error: 'Prompt not found' };

@@ -24,8 +24,10 @@ const state = vi.hoisted(() => ({
   }[],
   inserts: [] as { table: string; payload: Record<string, unknown> }[],
   revalidate: vi.fn(),
+  fit: vi.fn(),
 }));
 
+vi.mock('@/lib/prompt-capacity', () => ({ fitResumedBrand: state.fit }));
 vi.mock('next/cache', () => ({ revalidatePath: state.revalidate }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -83,6 +85,7 @@ beforeEach(() => {
   state.updates = [];
   state.inserts = [];
   state.revalidate.mockReset();
+  state.fit.mockReset().mockResolvedValue(0);
 });
 
 afterEach(() => {
@@ -91,6 +94,18 @@ afterEach(() => {
 });
 
 describe('setBrandStopped', () => {
+  it('fits a started brand into its plan, and stops it again when that fails (00810)', async () => {
+    const stoppedAt = '2026-12-01T00:00:00Z';
+    state.brands = [brand({ is_active: false, staff_stopped_at: stoppedAt })];
+    expect(await setBrandStopped(ORG, BRAND, false)).toEqual({ ok: true });
+    expect(state.fit).toHaveBeenCalledWith(ORG, BRAND);
+
+    state.brands = [brand({ is_active: false, staff_stopped_at: stoppedAt })];
+    state.fit.mockRejectedValue(new Error('down'));
+    await expect(setBrandStopped(ORG, BRAND, false)).rejects.toThrow('down');
+    expect(state.brands[0]).toMatchObject({ is_active: false, staff_stopped_at: stoppedAt });
+  });
+
   it('is not there for anyone but staff', async () => {
     state.user = { email: 'someone@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' };
     await expect(setBrandStopped(ORG, BRAND, true)).rejects.toThrow('Not found');

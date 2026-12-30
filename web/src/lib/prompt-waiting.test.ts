@@ -81,7 +81,7 @@ describe('a waiting prompt is not tracked and not counted', () => {
 
   it('takes no room on the plan: the quota counts active prompts only', () => {
     expect(lastDefinition('org_prompt_location_usage')).toMatch(
-      /where b\.organization_id = p_organization_id and not b\.is_demo and b\.pitch_expires_at is null and p\.is_active and/,
+      /where b\.organization_id = p_organization_id and not b\.is_demo and b\.pitch_expires_at is null and b\.is_active and p\.is_active and/,
     );
     // Each location times the prompt's runs a day (00638); a weekly prompt's
     // locations at a fifth (00659). Both sums count active prompts only.
@@ -92,6 +92,13 @@ describe('a waiting prompt is not tracked and not counted', () => {
     expect(usage).toContain(
       'sum(greatest(coalesce(array_length(p.regions, 1), 0), 1)) filter (where p.is_active and w.weekly)',
     );
+  });
+
+  it('takes no room while its brand is paused, on the slots and the usage cards too (00810)', () => {
+    expect(lastDefinition('org_platform_slot_usage')).toContain(
+      'and b.pitch_expires_at is null and b.is_active and p.is_active',
+    );
+    expect(lastDefinition('prompt_usage_summary')).toContain('and not cb.is_demo and cb.is_active');
   });
 
   it('is metered when it is tracked, as resuming a paused prompt is', () => {

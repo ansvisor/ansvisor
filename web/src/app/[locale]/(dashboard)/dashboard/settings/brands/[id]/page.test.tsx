@@ -661,7 +661,7 @@ describe('brand settings on a read-only workspace', () => {
 
   it('pauses the brand on an active plan', async () => {
     openUpgrade.mockReset();
-    setBrandActive.mockResolvedValue(undefined);
+    setBrandActive.mockResolvedValue({ waiting: 0 });
     const { root, button } = await render(false);
     await act(async () => button('pause').click());
     expect(setBrandActive).toHaveBeenCalledWith(brand.id, false);

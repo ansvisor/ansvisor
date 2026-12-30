@@ -10,8 +10,10 @@ const state = vi.hoisted(() => ({
   stoppedAt: null as string | null,
   updates: [] as Record<string, unknown>[],
   activity: vi.fn(),
+  fit: vi.fn(),
 }));
 
+vi.mock('@/lib/prompt-capacity', () => ({ fitResumedBrand: state.fit }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/activity-log/record', () => ({
   recordActivity: state.activity,
@@ -47,15 +49,29 @@ beforeEach(() => {
   state.stoppedAt = null;
   state.updates = [];
   state.activity.mockReset();
+  state.fit.mockReset().mockResolvedValue(0);
 });
 
 describe('setBrandActive', () => {
   it('resumes a paused brand', async () => {
-    await setBrandActive('b1', true);
+    await expect(setBrandActive('b1', true)).resolves.toEqual({ waiting: 0 });
     expect(state.updates).toEqual([{ is_active: true }]);
     expect(state.activity).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'brand.resumed' }),
     );
+  });
+
+  it('says how many of its prompts wait when the plan has no room for all (00810)', async () => {
+    state.fit.mockResolvedValue(12);
+    await expect(setBrandActive('b1', true)).resolves.toEqual({ waiting: 12 });
+    expect(state.fit).toHaveBeenCalledWith('o1', 'b1');
+  });
+
+  it('pauses the brand again when it can’t be fitted into the plan', async () => {
+    state.fit.mockRejectedValue(new Error('down'));
+    await expect(setBrandActive('b1', true)).rejects.toThrow('down');
+    expect(state.updates).toEqual([{ is_active: true }, { is_active: false }]);
+    expect(state.activity).not.toHaveBeenCalled();
   });
 
   it('refuses to resume a brand Ansvisor stopped, writing nothing', async () => {
@@ -71,5 +87,6 @@ describe('setBrandActive', () => {
     state.stoppedAt = '2026-12-14T10:00:00Z';
     await setBrandActive('b1', false);
     expect(state.updates).toEqual([{ is_active: false }]);
+    expect(state.fit).not.toHaveBeenCalled();
   });
 });
