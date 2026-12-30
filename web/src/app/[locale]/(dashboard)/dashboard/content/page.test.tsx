@@ -1117,3 +1117,65 @@ describe('the Board (?view=board)', () => {
     expect(content.updateOpportunityStatus).not.toHaveBeenCalled();
   });
 });
+
+describe('the ones AI names the brand for only sometimes (owner, 30 Dec 2026)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const chip = () =>
+    container.querySelector<HTMLButtonElement>('[data-action="content.unsteadyOnly"]');
+  const listed = (unsteadyCount: number | null) =>
+    content.getOpportunities.mockResolvedValue({
+      opportunities: [
+        {
+          ...OPPORTUNITY,
+          unsteady: { prompts: 2, week: 0.25, month: 0.5, days: Array(30).fill(0.5) },
+        },
+      ],
+      total: 1,
+      aggregates: { avgScore: 74, highImpactCount: 1, sentCount: 0, signalCount: 0 },
+      unsteadyCount,
+    });
+
+  it('labels the row, and the chip keeps only them until clicked again', async () => {
+    listed(1);
+    await render(false);
+    expect(lastFilters()).toMatchObject({ withUnsteady: '1' });
+    expect(lastFilters().unsteady).toBeUndefined();
+    expect(container.querySelector('tbody [data-slot="unsteady-badge"]')).not.toBeNull();
+    expect(chip()?.textContent).toBe('Sometimes named · 1');
+
+    await act(async () => chip()!.click());
+    expect(lastFilters().unsteady).toBe('1');
+    expect(new URL(window.location.href).searchParams.get('named')).toBe('only');
+
+    await act(async () => chip()!.click());
+    expect(lastFilters().unsteady).toBeUndefined();
+  });
+
+  it('has no chip when there are none or they are unread', async () => {
+    listed(null);
+    await render(false);
+    expect(chip()).toBeNull();
+  });
+
+  it('is read from the URL, for the Board too', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board&named=only');
+    listed(0);
+    await render(false);
+    expect(content.getOpportunityColumns.mock.lastCall![1]).toMatchObject({ unsteady: '1' });
+    expect(chip()?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('is cleared with the other filters', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?named=only');
+    content.getOpportunities.mockResolvedValue({
+      opportunities: [],
+      total: 0,
+      aggregates: { avgScore: 0, highImpactCount: 0, sentCount: 0, signalCount: 0 },
+      unsteadyCount: 0,
+    });
+    await render(false);
+    expect(lastFilters().unsteady).toBe('1');
+    await act(async () => buttonNamed('Clear filters').click());
+    expect(lastFilters().unsteady).toBeUndefined();
+  });
+});

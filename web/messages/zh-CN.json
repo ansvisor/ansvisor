@@ -17672,6 +17672,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "近期稳定被提及",
+      "steadyHint": "最近 7 天有 70% 或更多的回答提及了您。完成这项工作还是就此停下，由您决定。",
+      "settled": "已自动关闭：AI 现在会在这个主题上稳定提及您。如果情况有变，它会重新出现。",
+      "quickWin": "快速见效",
+      "quickWinHint": "AI 在至少 40% 的回答中提及您，而且您已有可以加强的页面。",
+      "figures": "最近 7 天 {week} · 30 天 {month}",
+      "daysLabel": "最近 30 天的回答中有 {month} 提及，最近 7 天为 {week}",
+      "week": "最近 7 天",
+      "month": "最近 30 天",
+      "whyTitle": "为什么是现在？",
+      "whyPage": "在这个主题上，AI 有些日子已经会提及您。请加强现有页面：",
+      "whyNew": "在这个主题上，AI 有些日子已经会提及您，但您还没有专门的页面。"
+    },
     "imageUpload": {
       "button": "从电脑上传",
       "uploading": "正在上传…",

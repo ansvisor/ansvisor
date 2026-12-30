@@ -170,6 +170,7 @@ import {
   OpportunityStageBadge,
   OpportunityStageRow,
 } from '@/components/content/opportunity-stages';
+import { SteadinessLine, UnsteadyFilterChip } from '@/components/content/opportunity-unsteady';
 import {
   OPPORTUNITY_STAGES,
   opportunityStage,
@@ -198,6 +199,7 @@ const SOURCE_VALUES = ['all', 'system', 'manual', 'prompt', 'action'] as const;
 const SUGGESTED_VALUES = ['all', 'month', 'last30', 'custom'] as const;
 const ON_SITE_VALUES = ['show', 'hide'] as const;
 const STAGE_VALUES = ['all', ...OPPORTUNITY_STAGES] as const;
+const UNSTEADY_VALUES = ['all', 'only'] as const;
 const URL_DEFAULTS = {
   status: 'all',
   impact: 'all',
@@ -210,6 +212,7 @@ const URL_DEFAULTS = {
   to: '',
   sort: DEFAULT_OPPORTUNITY_SORT,
   view: 'list',
+  named: 'all',
 };
 
 /** When the list was last opened, per brand: rows suggested since get a dot. */
@@ -443,6 +446,7 @@ function OpportunityTextCell({
         ) : opportunityStage(opp) ? (
           <p className="mt-0.5 leading-4">{stageBadge}</p>
         ) : null}
+        <SteadinessLine opportunity={opp} />
       </button>
       {titleCut || descriptionCut ? (
         <ClampedTextPreview label={t('showFullText')} heading={opp.title} body={opp.description} />
@@ -478,6 +482,7 @@ export default function ContentPage() {
   const tManagers = useTranslations('managersOnly');
   const tChat = useTranslations('chatPanel.suggest');
   const tFunnel = useTranslations('insights.funnel');
+  const tPerformance = useTranslations('prompts.performance');
   const serverError = useServerErrorText();
   const caughtError = useCaughtErrorText();
   /** A webhook send's refusal in the person's language (LOC-008). */
@@ -519,6 +524,9 @@ export default function ContentPage() {
   const [stageFilter, setStageFilter] = useState<OpportunityStage | 'all'>('all');
   // "Hide topics my site has" (item 10): new pages the site has pages like.
   const [hideOnSite, setHideOnSite] = useState(false);
+  // Only the ones AI names the brand for sometimes (opportunity-unsteady.tsx).
+  const [unsteadyOnly, setUnsteadyOnly] = useState(false);
+  const [unsteadyCount, setUnsteadyCount] = useState<number | null>(null);
   // When it was suggested (CONTENT-002); custom takes YYYY-MM-DD bounds.
   const [suggestedRange, setSuggestedRange] = useState<SuggestedRange>('all');
   const [customFrom, setCustomFrom] = useState('');
@@ -571,7 +579,7 @@ export default function ContentPage() {
   // pager instead of the length of whatever page happens to be loaded.
   const pager = usePagination(
     total,
-    `${listStatus}|${impactFilter}|${typeFilter}|${sourceFilter}|${stageFilter}|${hideOnSite}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
+    `${listStatus}|${impactFilter}|${typeFilter}|${sourceFilter}|${stageFilter}|${hideOnSite}|${unsteadyOnly}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
   );
 
   // The list's filters and search, shared by the page load and the CSV export.
@@ -583,6 +591,7 @@ export default function ContentPage() {
     if (sourceFilter !== 'all') filters.source = sourceFilter;
     if (stageFilter !== 'all') filters.stage = stageFilter;
     if (hideOnSite) filters.hideOnSite = '1';
+    if (unsteadyOnly) filters.unsteady = '1';
     const bounds = suggestedBounds(suggestedRange, { from: customFrom, to: customTo });
     if (bounds.from) filters.createdFrom = bounds.from;
     if (bounds.to) filters.createdTo = bounds.to;
@@ -598,6 +607,7 @@ export default function ContentPage() {
     sourceFilter,
     stageFilter,
     hideOnSite,
+    unsteadyOnly,
     suggestedRange,
     customFrom,
     customTo,
@@ -642,6 +652,7 @@ export default function ContentPage() {
           ...listFilters,
           // The stage row's counts, with this read only: not the Board's or the export's.
           withStages: '1',
+          withUnsteady: '1',
           limit: PAGE_SIZE,
           offset: pager.start,
         });
@@ -651,6 +662,7 @@ export default function ContentPage() {
         setOpenCount(data.open ?? data.total);
         setMaturity(data.maturity ?? null);
         setStageCounts(data.stages ?? null);
+        setUnsteadyCount(data.unsteadyCount ?? null);
         setListRead((read) => ({ filters: listFilters, version: read.version + 1 }));
         return data.total;
       } catch (err) {
@@ -757,6 +769,7 @@ export default function ContentPage() {
     setSourceFilter(readUrlChoice('source', SOURCE_VALUES, 'all'));
     setStageFilter(readUrlChoice('stage', STAGE_VALUES, 'all'));
     setHideOnSite(readUrlChoice('onSite', ON_SITE_VALUES, 'show') === 'hide');
+    setUnsteadyOnly(readUrlChoice('named', UNSTEADY_VALUES, 'all') === 'only');
     setSuggestedRange(readUrlChoice('suggested', SUGGESTED_VALUES, 'all'));
     setCustomFrom(params.get('from') ?? '');
     setCustomTo(params.get('to') ?? '');
@@ -776,6 +789,7 @@ export default function ContentPage() {
         source: sourceFilter,
         stage: stageFilter,
         onSite: hideOnSite ? 'hide' : 'show',
+        named: unsteadyOnly ? 'only' : 'all',
         suggested: suggestedRange,
         from: suggestedRange === 'custom' ? customFrom : '',
         to: suggestedRange === 'custom' ? customTo : '',
@@ -793,6 +807,7 @@ export default function ContentPage() {
     sourceFilter,
     stageFilter,
     hideOnSite,
+    unsteadyOnly,
     suggestedRange,
     customFrom,
     customTo,
@@ -1309,6 +1324,7 @@ export default function ContentPage() {
     sourceFilter !== 'all' ||
     stageFilter !== 'all' ||
     hideOnSite ||
+    unsteadyOnly ||
     suggestedRange !== 'all' ||
     promptFilter !== '' ||
     topicFilter !== '' ||
@@ -1321,6 +1337,7 @@ export default function ContentPage() {
     setSourceFilter('all');
     setStageFilter('all');
     setHideOnSite(false);
+    setUnsteadyOnly(false);
     setSuggestedRange('all');
     setCustomFrom('');
     setCustomTo('');
@@ -1348,6 +1365,9 @@ export default function ContentPage() {
   }
   if (listStatus !== 'all') {
     pageFilters.push({ key: 'status', label: t(`status.${listStatus}`), value: listStatus });
+  }
+  if (unsteadyOnly) {
+    pageFilters.push({ key: 'named', label: tPerformance('unsteady'), value: 'only' });
   }
   if (stageFilter !== 'all') {
     pageFilters.push({ key: 'stage', label: stageName(stageFilter), value: stageFilter });
@@ -1837,12 +1857,21 @@ export default function ContentPage() {
                     </label>
                   </div>
                   {/* Each stage's count under the other filters, on the list and the Board. */}
-                  {stageCounts && (
-                    <OpportunityStageRow
-                      counts={stageCounts}
-                      picked={stageFilter}
-                      onPick={setStageFilter}
-                    />
+                  {(stageCounts || !!unsteadyCount || unsteadyOnly) && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      {stageCounts && (
+                        <OpportunityStageRow
+                          counts={stageCounts}
+                          picked={stageFilter}
+                          onPick={setStageFilter}
+                        />
+                      )}
+                      <UnsteadyFilterChip
+                        count={unsteadyCount ?? 0}
+                        picked={unsteadyOnly}
+                        onPick={setUnsteadyOnly}
+                      />
+                    </div>
                   )}
                 </div>
               </CardHeader>

@@ -17724,6 +17724,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Citato con costanza di recente",
+      "steadyHint": "L’AI ti ha citato in almeno il 70% delle risposte degli ultimi 7 giorni. Finire questo lavoro o lasciarlo: decidi tu.",
+      "settled": "Chiusa da sola: ora l’AI ti cita con costanza su questo tema. Torna se la situazione cambia.",
+      "quickWin": "Risultato rapido",
+      "quickWinHint": "L’AI ti cita qui in almeno il 40% delle risposte e hai già una pagina da rafforzare.",
+      "figures": "Ultimi 7 giorni {week} · 30 giorni {month}",
+      "daysLabel": "Citato in {month} delle risposte degli ultimi 30 giorni, {week} degli ultimi 7 giorni",
+      "week": "Ultimi 7 giorni",
+      "month": "Ultimi 30 giorni",
+      "whyTitle": "Perché adesso?",
+      "whyPage": "L’AI ti cita già su questo tema in alcuni giorni. Rafforza la pagina che hai:",
+      "whyNew": "L’AI ti cita già su questo tema in alcuni giorni, senza che tu abbia una pagina dedicata."
+    },
     "imageUpload": {
       "button": "Carica dal computer",
       "uploading": "Caricamento in corso…",

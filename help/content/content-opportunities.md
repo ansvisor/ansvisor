@@ -1,11 +1,11 @@
 ---
 title: Find content opportunities
 route: /dashboard/content
-keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week, funnel stage, tofu, mofu, bofu]
+keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week, funnel stage, tofu, mofu, bofu, sometimes named, quick win]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -37,6 +37,16 @@ The page opens on the list itself. On plans with monthly limits, **This billing 
 Each opportunity carries the funnel stage of its question, as tracked prompts do: **Learn · TOFU** for how-to, what-is and problem-solving questions, **Compare · MOFU** for comparisons and X vs Y, and **Choose · BOFU** for best-of and recommendations, the closest to a purchase. The stage comes from the intent Ansvisor read for the question. One without an intent, such as an opportunity sent from a task, has no stage.
 
 Above the list, a row counts the opportunities at each stage under your other filters, such as **Learn · 14**, with **No stage** only when some have none. Click a stage to show only its opportunities, and click it again to show them all. The **All stages** filter does the same, on the list and the Board. Board cards and an opportunity's panel show the stage too.
+
+## Sometimes named
+
+**Sometimes named** marks an open opportunity whose prompts AI names you for on some days and not on others, by the same rule as in **Prompts › Tracked**. You're already close, so these are often the easiest to win. Under the title, a bar for each of the last 30 days shows how often you were named, with the last 7 underlined, and both shares beside them. **Quick win** joins it when you're named in at least 40% of the answers and already have a page to strengthen.
+
+Each night's automatic suggestions start with the group of these you're named for most. Click **Sometimes named · 2** above the list to show only these, and again to show them all.
+
+## When AI names you steadily
+
+Once AI names you in 70% or more of the last 7 days' answers, for every prompt of an opportunity and on every platform, there's nothing left to do. A new one that Ansvisor suggested then closes by itself, and comes back if you're named only sometimes again. Find closed ones with the **Archived** status; **Restore** keeps one open. One you started stays, marked **Named steadily lately**: finish it or leave it. Ansvisor suggests nothing new there, unless you ask for that prompt.
 
 ## In your language
 

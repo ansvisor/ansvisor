@@ -17724,6 +17724,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "De laatste dagen steeds genoemd",
+      "steadyHint": "AI noemde u in minstens 70% van de antwoorden van de laatste 7 dagen. Dit werk afmaken of laten rusten: dat bepaalt u.",
+      "settled": "Vanzelf gesloten: AI noemt u hiervoor nu steeds. Verandert dat, dan komt deze terug.",
+      "quickWin": "Snelle winst",
+      "quickWinHint": "AI noemt u hier in minstens 40% van de antwoorden en u hebt al een pagina om te versterken.",
+      "figures": "Laatste 7 dagen {week} · 30 dagen {month}",
+      "daysLabel": "Genoemd in {month} van de antwoorden van de laatste 30 dagen, {week} van de laatste 7 dagen",
+      "week": "Laatste 7 dagen",
+      "month": "Laatste 30 dagen",
+      "whyTitle": "Waarom nu?",
+      "whyPage": "AI noemt u hiervoor al op sommige dagen. Versterk de pagina die u hebt:",
+      "whyNew": "AI noemt u hiervoor al op sommige dagen, zonder dat u er een eigen pagina voor hebt."
+    },
     "imageUpload": {
       "button": "Uploaden vanaf uw computer",
       "uploading": "Bezig met uploaden…",

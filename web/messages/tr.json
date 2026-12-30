@@ -17716,6 +17716,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Son günlerde düzenli çıkıyorsunuz",
+      "steadyHint": "Son 7 günde yanıtların %70 veya fazlasında çıktınız. Bu işi bitirmek ya da bırakmak sizin kararınız.",
+      "settled": "Kendiliğinden kapandı: AI bu konuda sizi artık düzenli anıyor. Bu değişirse geri gelir.",
+      "quickWin": "Hızlı kazanım",
+      "quickWinHint": "Yanıtların en az %40’ında çıkıyorsunuz ve güçlendirilecek bir sayfanız var.",
+      "figures": "Son 7 gün {week} · 30 gün {month}",
+      "daysLabel": "Son 30 günün yanıtlarında {month}, son 7 günün yanıtlarında {week}",
+      "week": "Son 7 gün",
+      "month": "Son 30 gün",
+      "whyTitle": "Neden şimdi?",
+      "whyPage": "AI bu konuda sizi bazı günler zaten anıyor. Elinizdeki sayfayı güçlendirin:",
+      "whyNew": "AI bu konuda sizi bazı günler zaten anıyor, ama buna özel bir sayfanız yok."
+    },
     "imageUpload": {
       "button": "Bilgisayarınızdan yükleyin",
       "uploading": "Yükleniyor…",

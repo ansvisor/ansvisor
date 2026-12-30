@@ -48,6 +48,11 @@ import {
   opportunityStageOf,
   withOpportunityStage,
 } from '../lib/opportunity-stage.js';
+import {
+  listUnsteady,
+  loadClusterSteadiness,
+  steadinessOf,
+} from '../lib/opportunity-steadiness.js';
 import { FUNNEL_STAGES } from '../lib/suggestion-funnel-stage.js';
 import {
   openOpportunityForPrompt,
@@ -106,7 +111,7 @@ async function competitorNames(brandId) {
  * The API's opportunity. Text is shown cleaned of leaked internal indexes and
  * misspelled competitor names; the stored row is left as it is.
  */
-function mapOpportunityRow(stored, competitors = []) {
+function mapOpportunityRow(stored, competitors = [], steadiness = null) {
   const row = cleanStoredOpportunity(stored, competitors);
   return {
     id: row.id,
@@ -127,6 +132,8 @@ function mapOpportunityRow(stored, competitors = []) {
     webhookResponse: row.webhook_response,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    // Named only sometimes, or steadily since the work began (opportunity-steadiness.js).
+    ...(steadiness ? steadinessOf(row, steadiness) : {}),
   };
 }
 
@@ -555,6 +562,8 @@ router.get('/brand/:brandId', async (req, res) => {
       hide_on_site: hideOnSite,
       stage,
       with_stages: withStages,
+      unsteady,
+      with_unsteady: withUnsteady,
       limit = 50,
       offset = 0,
       sort = 'score',
@@ -635,24 +644,66 @@ router.get('/brand/:brandId', async (req, res) => {
       return filteredQuery;
     };
 
-    let dataQuery = supabaseAdmin.from('content_opportunities').select('*', { count: 'exact' });
+    const ordered = (query) => {
+      let orderedQuery = query;
+      if (sort === 'score') {
+        orderedQuery = orderedQuery.order('opportunity_score', {
+          ascending: false,
+        });
+      } else if (sort === 'newest' || sort === 'oldest') {
+        orderedQuery = orderedQuery.order('created_at', {
+          ascending: sort === 'oldest',
+        });
+      }
+      // One generation writes many rows at the same moment and score; id keeps
+      // their order stable, so paging never repeats or skips a row.
+      return orderedQuery.order('id', { ascending: true });
+    };
+    const from = Number(offset);
 
-    dataQuery = applyFilters(dataQuery);
+    // How steadily AI names the brand for each one (opportunity-steadiness.js).
+    // An aside to the list, and what the "Sometimes named" filter rests on.
+    const unsteadyOnly = unsteady === '1';
+    const steadinessQuery =
+      unsteadyOnly || withUnsteady === '1' ? loadClusterSteadiness(brandId) : Promise.resolve(null);
+    // The ones named only sometimes under the other filters, every stage's.
+    const unsteadyQuery = steadinessQuery.then((read) =>
+      read
+        ? listUnsteady(
+            (columns) =>
+              ordered(
+                applyFilters(supabaseAdmin.from('content_opportunities').select(columns), {
+                  staged: false,
+                }),
+              ),
+            read,
+          )
+        : null,
+    );
+    const asideQuery = Promise.all([steadinessQuery, unsteadyQuery]).catch((err) => {
+      if (unsteadyOnly) throw err;
+      req.log.warn({ err }, 'opportunity steadiness unread');
+      return [null, null];
+    });
+    const atStage = (rows) => (stageFilter ? rows.filter((r) => r.stage === stageFilter) : rows);
 
-    if (sort === 'score') {
-      dataQuery = dataQuery.order('opportunity_score', {
-        ascending: false,
-      });
-    } else if (sort === 'newest' || sort === 'oldest') {
-      dataQuery = dataQuery.order('created_at', {
-        ascending: sort === 'oldest',
-      });
-    }
-    // One generation writes many rows at the same moment and score; id keeps
-    // their order stable, so paging never repeats or skips a row.
-    dataQuery = dataQuery.order('id', { ascending: true });
-
-    dataQuery = dataQuery.range(Number(offset), Number(offset) + Number(limit) - 1);
+    const dataQuery = unsteadyOnly
+      ? asideQuery.then(async ([, rows]) => {
+          const matched = atStage(rows);
+          const ids = matched.slice(from, from + Number(limit)).map((r) => r.id);
+          const read = await selectInChunks(ids, (chunk) =>
+            supabaseAdmin.from('content_opportunities').select('*').in('id', chunk),
+          );
+          const byId = new Map((read.data || []).map((row) => [row.id, row]));
+          return {
+            data: ids.map((id) => byId.get(id)).filter(Boolean),
+            error: read.error,
+            count: matched.length,
+          };
+        })
+      : ordered(
+          applyFilters(supabaseAdmin.from('content_opportunities').select('*', { count: 'exact' })),
+        ).range(from, from + Number(limit) - 1);
 
     // The aggregates leave the stage out: the page shows none of them.
     const aggregateQuery = supabaseAdmin.rpc('content_opportunity_aggregates', {
@@ -671,17 +722,20 @@ router.get('/brand/:brandId', async (req, res) => {
     // The ones still open (not done, dismissed or archived), for the list's
     // "Available" count: every status otherwise counts its own (Content test
     // 2026-11-19, item 10: "265 Available" held 205 done or dismissed).
-    const openQuery = status
-      ? Promise.resolve({ count: null, error: null })
-      : applyFilters(
-          supabaseAdmin.from('content_opportunities').select('id', { count: 'exact', head: true }),
-        ).in('status', OPEN_OPPORTUNITY_STATUSES);
+    const openQuery =
+      status || unsteadyOnly
+        ? Promise.resolve({ count: null, error: null })
+        : applyFilters(
+            supabaseAdmin
+              .from('content_opportunities')
+              .select('id', { count: 'exact', head: true }),
+          ).in('status', OPEN_OPPORTUNITY_STATUSES);
 
     // How many each stage holds under the other filters, for the page's
     // stage row: one count each, asked for by the page's own read only
     // (with_stages=1), not by the Board's columns or the export.
     const stagesQuery =
-      withStages === '1'
+      withStages === '1' && !unsteadyOnly
         ? Promise.all(
             OPPORTUNITY_STAGES.map((s) =>
               withOpportunityStage(
@@ -704,6 +758,7 @@ router.get('/brand/:brandId', async (req, res) => {
       { count: openCount, error: openError },
       maturity,
       stageCounts,
+      [steadiness, unsteadyRows],
     ] = await Promise.all([
       dataQuery,
       aggregateQuery,
@@ -716,6 +771,7 @@ router.get('/brand/:brandId', async (req, res) => {
         return null;
       }),
       stagesQuery,
+      asideQuery,
     ]);
 
     if (dataError) {
@@ -733,8 +789,11 @@ router.get('/brand/:brandId', async (req, res) => {
     // An aside, like the maturity: unread, the page leaves its stage row out.
     const stageError = stageCounts?.find((r) => r.error)?.error;
     if (stageError) req.log.warn({ err: stageError }, 'opportunity stage counts unread');
-    const stages =
-      stageCounts && !stageError
+    const stages = unsteadyOnly
+      ? Object.fromEntries(
+          OPPORTUNITY_STAGES.map((s) => [s, unsteadyRows.filter((r) => r.stage === s).length]),
+        )
+      : stageCounts && !stageError
         ? Object.fromEntries(OPPORTUNITY_STAGES.map((s, i) => [s, stageCounts[i].count || 0]))
         : null;
 
@@ -746,13 +805,18 @@ router.get('/brand/:brandId', async (req, res) => {
     };
 
     return res.json({
-      opportunities: (data || []).map((row) => mapOpportunityRow(row, competitors)),
+      opportunities: (data || []).map((row) => mapOpportunityRow(row, competitors, steadiness)),
 
       total: count || 0,
       // With a status picked, its own count is the list's.
-      open: status ? count || 0 : openCount || 0,
+      // Only open ones are named "sometimes", so that filter's count is too.
+      open: status || unsteadyOnly ? count || 0 : openCount || 0,
       maturity,
       ...(withStages === '1' ? { stages } : {}),
+      // How many are named only sometimes; null when unread.
+      ...(withUnsteady === '1'
+        ? { unsteadyCount: unsteadyRows ? atStage(unsteadyRows).length : null }
+        : {}),
 
       aggregates: {
         avgScore: Math.round(Number(aggregates.avg_score) || 0),
@@ -2077,7 +2141,15 @@ router.get('/:id', async (req, res) => {
 
     const opp = await assertOpportunityAccess(id, req.user.id);
 
-    return res.json(mapOpportunityRow(opp, await competitorNames(opp.brand_id)));
+    const [competitors, steadiness] = await Promise.all([
+      competitorNames(opp.brand_id),
+      // An aside: unread, the opportunity opens without it.
+      loadClusterSteadiness(opp.brand_id).catch((err) => {
+        req.log.warn({ err }, 'opportunity steadiness unread');
+        return null;
+      }),
+    ]);
+    return res.json(mapOpportunityRow(opp, competitors, steadiness));
   } catch (error) {
     req.log.error({ err: error }, 'get opportunity error');
     return res.status(error.status || 500).json({
