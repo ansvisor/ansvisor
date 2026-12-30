@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { useClientSending } from '@/components/providers/plan-provider';
 import { parseRecipients } from '@/lib/pulse-recipients';
 
 /**
@@ -28,6 +29,10 @@ import { parseRecipients } from '@/lib/pulse-recipients';
  * Daily Pulse at its frequency, the AI Traffic weekly digest unless it
  * is off, and the monthly summary when it is ticked. The same settings still reach the teammates who haven't saved
  * their own e-mail choices, and the brand's Slack channel and webhooks.
+ *
+ * Without an agency plan (useClientSending) it is only that: how often each
+ * brand's Pulse goes to Slack and webhooks. Addresses saved before still
+ * show there, to take off.
  */
 
 interface BrandPulseSettings {
@@ -46,6 +51,8 @@ export function OutsideRecipientsCard() {
   const t = useTranslations('settings');
   const tOut = useTranslations('settings.outsideEmails');
   const tActions = useTranslations('readOnly.actions');
+  const tDetail = useTranslations('chatSchedules.page.detail');
+  const clientSending = useClientSending();
   const { guard } = useUpgradeGate();
   const [brands, setBrands] = useState<BrandPulseSettings[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -126,12 +133,14 @@ export function OutsideRecipientsCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          {tOut('title')}
+          {tOut(clientSending ? 'title' : 'channelsTitle')}
           <Badge variant="outline" className="text-muted-foreground">
             {t('yourEmails.admins')}
           </Badge>
         </CardTitle>
-        <CardDescription>{tOut('description')}</CardDescription>
+        <CardDescription>
+          {tOut(clientSending ? 'description' : 'channelsDescription')}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {loading ? (
@@ -141,6 +150,7 @@ export function OutsideRecipientsCard() {
         ) : (
           brands.map((brand) => {
             const pulseOff = brand.frequency === 'off';
+            const kept = (drafts[brand.brandId] ?? '').split(', ').filter(Boolean);
             return (
               <div
                 key={brand.brandId}
@@ -151,32 +161,64 @@ export function OutsideRecipientsCard() {
                   <p className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
                     {brand.brandName}
                   </p>
-                  <span className="text-xs text-muted-foreground">{tOut('sends')}</span>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor={`outside-recipients-${brand.brandId}`}>
-                    {tOut('recipients')}
-                  </Label>
-                  <Input
-                    id={`outside-recipients-${brand.brandId}`}
-                    value={drafts[brand.brandId] ?? ''}
-                    onChange={(e) => {
-                      setDrafts((prev) => ({ ...prev, [brand.brandId]: e.target.value }));
-                      setInvalid((prev) => ({ ...prev, [brand.brandId]: [] }));
-                    }}
-                    placeholder={tOut('placeholder')}
-                    aria-invalid={invalid[brand.brandId]?.length ? true : undefined}
-                  />
-                  {invalid[brand.brandId]?.length ? (
-                    <p className="text-xs text-destructive">
-                      {t('pulseRecipientsInvalid', {
-                        emails: invalid[brand.brandId].join(', '),
-                      })}
-                    </p>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">{tOut('hint')}</p>
+                  {clientSending && (
+                    <span className="text-xs text-muted-foreground">{tOut('sends')}</span>
                   )}
                 </div>
+                {clientSending && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`outside-recipients-${brand.brandId}`}>
+                      {tOut('recipients')}
+                    </Label>
+                    <Input
+                      id={`outside-recipients-${brand.brandId}`}
+                      value={drafts[brand.brandId] ?? ''}
+                      onChange={(e) => {
+                        setDrafts((prev) => ({ ...prev, [brand.brandId]: e.target.value }));
+                        setInvalid((prev) => ({ ...prev, [brand.brandId]: [] }));
+                      }}
+                      placeholder={tOut('placeholder')}
+                      aria-invalid={invalid[brand.brandId]?.length ? true : undefined}
+                    />
+                    {invalid[brand.brandId]?.length ? (
+                      <p className="text-xs text-destructive">
+                        {t('pulseRecipientsInvalid', {
+                          emails: invalid[brand.brandId].join(', '),
+                        })}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">{tOut('hint')}</p>
+                    )}
+                  </div>
+                )}
+                {!clientSending && brand.recipients.length > 0 && (
+                  <div data-slot="saved-addresses" className="space-y-1.5">
+                    <ul className="flex flex-wrap gap-1.5">
+                      {kept.map((address) => (
+                        <li
+                          key={address}
+                          className="inline-flex items-center gap-1 rounded-full border bg-muted/40 py-0.5 pe-1 ps-2.5 text-xs"
+                        >
+                          {address}
+                          <button
+                            type="button"
+                            aria-label={tDetail('outsideRemove', { address })}
+                            onClick={() =>
+                              setDrafts((prev) => ({
+                                ...prev,
+                                [brand.brandId]: kept.filter((a) => a !== address).join(', '),
+                              }))
+                            }
+                            className="rounded-full p-0.5 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                          >
+                            <X aria-hidden className="size-3" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs text-muted-foreground">{tOut('savedAddresses')}</p>
+                  </div>
+                )}
                 <div
                   data-guide="outside-options"
                   className="flex flex-wrap items-center gap-x-4 gap-y-2"
@@ -211,31 +253,39 @@ export function OutsideRecipientsCard() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`outside-digest-${brand.brandId}`}
-                      checked={brand.trafficDigest && !pulseOff}
-                      disabled={pulseOff}
-                      onCheckedChange={(on: boolean | 'indeterminate') =>
-                        update(brand.brandId, { trafficDigest: on === true })
-                      }
-                    />
-                    <Label htmlFor={`outside-digest-${brand.brandId}`}>{tOut('digest')}</Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`outside-monthly-${brand.brandId}`}
-                      checked={brand.monthlySummary}
-                      onCheckedChange={(on: boolean | 'indeterminate') =>
-                        update(brand.brandId, { monthlySummary: on === true })
-                      }
-                    />
-                    <Label htmlFor={`outside-monthly-${brand.brandId}`}>{tOut('monthly')}</Label>
-                  </div>
+                  {clientSending && (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id={`outside-digest-${brand.brandId}`}
+                          checked={brand.trafficDigest && !pulseOff}
+                          disabled={pulseOff}
+                          onCheckedChange={(on: boolean | 'indeterminate') =>
+                            update(brand.brandId, { trafficDigest: on === true })
+                          }
+                        />
+                        <Label htmlFor={`outside-digest-${brand.brandId}`}>{tOut('digest')}</Label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id={`outside-monthly-${brand.brandId}`}
+                          checked={brand.monthlySummary}
+                          onCheckedChange={(on: boolean | 'indeterminate') =>
+                            update(brand.brandId, { monthlySummary: on === true })
+                          }
+                        />
+                        <Label htmlFor={`outside-monthly-${brand.brandId}`}>
+                          {tOut('monthly')}
+                        </Label>
+                      </div>
+                    </>
+                  )}
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {pulseOff ? tOut('digestPulseOff') : tOut('frequencyNote')}
-                </p>
+                {clientSending && (
+                  <p className="text-xs text-muted-foreground">
+                    {pulseOff ? tOut('digestPulseOff') : tOut('frequencyNote')}
+                  </p>
+                )}
                 <Button
                   size="sm"
                   onClick={guard(() => void save(brand), {

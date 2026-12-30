@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadingDots } from '@/components/ui/loading-dots';
-import { NewContentDialog } from '@/components/content/new-content-dialog';
+import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { PublishDialog } from '@/components/content/publish-dialog';
 import { TakeDownDialog, type TakeDownPage } from '@/components/content/take-down-dialog';
 import { SendDialog } from '@/components/content/send-to-cms-dialog';
@@ -80,11 +80,20 @@ import {
 } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
 import {
+  RESULT_FILTERS,
+  draftsByResult,
+  type ResultFilter,
+  type Scorecards,
+} from '@/lib/content/scorecard';
+import { readScorecards } from '@/lib/content/scorecard-client';
+import {
   SHOPPING_FILTERS,
   draftsByShopping,
   type ShoppingFilter,
 } from '@/lib/content/shopping-check';
 import { formatNumber } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import { GOLD_SELECTED } from '@/components/ui/selected';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -92,7 +101,13 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { BulkSendDialog } from './_bulk-send-dialog';
 import { readCmsSources } from '@/lib/content/cms-sources';
 import { LibraryExportMenu, useLibraryExport } from './_library-export';
-import { LibraryTable, type LibraryRowActions, type LibrarySelection } from './_library-table';
+import {
+  LibraryTable,
+  type LibraryResults,
+  type LibraryRowActions,
+  type LibrarySelection,
+} from './_library-table';
+import { ScorecardSheet } from './_scorecard';
 import { ContentHeader } from '@/components/content/content-header';
 
 /** A read of the brand's drafts: null until it comes back. */
@@ -104,6 +119,12 @@ interface LibraryRead {
   failed: boolean;
 }
 
+/** The published pages' results, for one list read: null cards until they come back. */
+interface ResultsRead {
+  key: string;
+  cards: Scorecards | null;
+}
+
 /**
  * The Content Library (Content Editor, CE-002): everything a person or the
  * Content Agent wrote or changed in Ansvisor, by status, and what was
@@ -113,6 +134,8 @@ interface LibraryRead {
  * ?new=1 opens New content (Content › Editor with no draft to go back to).
  * An online shop's pages show their shopping path's links, and a filter
  * lists the ones that need attention (?shopping=attention, 00352).
+ * The Published tab says what each page earned since it went live (#4263),
+ * with a filter by result (?result=lost); a result opens the page's scorecard.
  */
 export default function ContentLibraryPage() {
   const t = useTranslations('contentEditor.library');
@@ -132,6 +155,13 @@ export default function ContentLibraryPage() {
   const [shoppingFilter, setShoppingFilter] = useState<ShoppingFilter>('all');
   // One Action Center action's drafts, as its Start now's several pages open: ?action=<id>.
   const [actionFilter, setActionFilter] = useState<string | null>(null);
+  // Which results are listed, on the Published tab: ?result=lost.
+  const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
+  const [resultsRead, setResultsRead] = useState<ResultsRead | null>(null);
+  const [resultsAttempt, setResultsAttempt] = useState(0);
+  // The page whose scorecard is open, and the live page its Improve starts from.
+  const [scorecard, setScorecard] = useState<ContentDraftListItem | null>(null);
+  const [improving, setImproving] = useState<DialogPreset | null>(null);
   const [read, setRead] = useState<LibraryRead | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [starting, setStarting] = useState(false);
@@ -176,6 +206,7 @@ export default function ContentLibraryPage() {
     setMadeIn(readUrlChoice('madeIn', MADE_IN_FILTERS, 'all'));
     setSent(readUrlChoice('sent', SEND_FILTERS, 'all'));
     setShoppingFilter(readUrlChoice('shopping', SHOPPING_FILTERS, 'all'));
+    setResultFilter(readUrlChoice('result', RESULT_FILTERS, 'all'));
     setActionFilter(readUrlParam(LIBRARY_ACTION_PARAM) || null);
     // Once: closed, it doesn't open again on a reload. Read-only, it doesn't open.
     if (readUrlParam('new') === '1') {
@@ -202,6 +233,34 @@ export default function ContentLibraryPage() {
       cancelled = true;
     };
   }, [activeBrandId, attempt]);
+
+  // The Published tab's results: read once it's opened, and again when a page
+  // is published, moved or taken back.
+  const publishedIds =
+    read?.drafts
+      ?.filter((draft) => draft.status === 'published' && !draft.archivedAt)
+      .map((draft) => `${draft.id}@${draft.updatedAt}`)
+      .sort()
+      .join(',') ?? '';
+  const resultsKey =
+    tab === 'published' && read && read.brandId === activeBrandId && publishedIds
+      ? `${read.brandId}:${resultsAttempt}:${publishedIds}`
+      : null;
+  useEffect(() => {
+    if (!resultsKey || !activeBrandId) return;
+    let cancelled = false;
+    readScorecards(activeBrandId)
+      .then((cards) => {
+        if (!cancelled) setResultsRead({ key: resultsKey, cards });
+      })
+      .catch((err) => {
+        console.error('Failed to read the published pages’ results:', err);
+        if (!cancelled) setResultsRead({ key: resultsKey, cards: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [resultsKey, activeBrandId]);
 
   // While the Content Agent writes a draft (CE-015), the list is read again
   // now and then, so it moves to In review without a reload.
@@ -547,6 +606,11 @@ export default function ContentLibraryPage() {
     clearPicked();
     writeUrlParams({ shopping: next }, { shopping: 'all' });
   };
+  const changeResult = (next: ResultFilter) => {
+    setResultFilter(next);
+    clearPicked();
+    writeUrlParams({ result: next }, { result: 'all' });
+  };
 
   // A read for another brand (just switched) counts as still loading.
   const current = read?.brandId === activeBrandId ? read : null;
@@ -568,7 +632,21 @@ export default function ContentLibraryPage() {
   // list read again in another order needn't wait); till then, none listed
   // to export or pick.
   const sendsRead = sent === 'all' || !drafts || drafts.every((draft) => cmsReadFor.has(draft.id));
-  const listed = sendsRead ? draftsLastSent(shopped, cms, sent) : [];
+  const lastSent = sendsRead ? draftsLastSent(shopped, cms, sent) : [];
+  // By result on the Published tab only, once the results are read.
+  const onPublished = tab === 'published';
+  const result = onPublished ? resultFilter : 'all';
+  const resultsNow = resultsRead?.key === resultsKey ? resultsRead : null;
+  const resultsReady = result === 'all' || !resultsKey || resultsNow !== null;
+  const listed = resultsReady ? draftsByResult(lastSent, resultsNow?.cards ?? null, result) : [];
+  const results: LibraryResults | undefined = onPublished
+    ? {
+        cards: resultsNow?.cards ?? null,
+        failed: resultsNow !== null && resultsNow.cards === null,
+        onRetry: () => setResultsAttempt((n) => n + 1),
+        onOpen: setScorecard,
+      }
+    : undefined;
 
   // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): the tab (a draft
   // status, which list_drafts takes), the other filters as words, and once read the drafts
@@ -578,6 +656,7 @@ export default function ContentLibraryPage() {
     madeIn === 'all' &&
     sent === 'all' &&
     shoppingFilter === 'all' &&
+    result === 'all' &&
     !actionFilter;
   const isStatus = (DRAFT_STATUSES as readonly string[]).includes(tab);
   useChatPageContext(
@@ -616,10 +695,19 @@ export default function ContentLibraryPage() {
                   },
                 ]
               : []),
+            ...(result !== 'all'
+              ? [
+                  {
+                    key: 'result',
+                    label: `${t('result.column')}: ${t(`result.filters.${result}`)}`,
+                    value: result,
+                  },
+                ]
+              : []),
           ],
           view: {
             tab,
-            ...(drafts && sendsRead
+            ...(drafts && sendsRead && resultsReady
               ? {
                   rows: viewRows(listed, (draft) => ({ ref: draft.id, label: titleOf(draft) })),
                   total:
@@ -824,6 +912,33 @@ export default function ContentLibraryPage() {
                   </SelectContent>
                 </Select>
               )}
+              {onPublished && (
+                <div
+                  role="group"
+                  aria-label={t('result.column')}
+                  className="flex flex-wrap items-center gap-1"
+                >
+                  <span className="me-0.5 text-xs text-muted-foreground">
+                    {t('result.column')}:
+                  </span>
+                  {RESULT_FILTERS.map((filter) => (
+                    <button
+                      key={filter}
+                      type="button"
+                      aria-pressed={result === filter}
+                      onClick={() => changeResult(filter)}
+                      className={cn(
+                        'h-7 rounded-full border px-2.5 text-xs whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                        result === filter
+                          ? GOLD_SELECTED
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      )}
+                    >
+                      {t(`result.filters.${filter}`)}
+                    </button>
+                  ))}
+                </div>
+              )}
               {listed.length > 0 && (
                 <CardImage
                   card="content-library"
@@ -834,6 +949,7 @@ export default function ContentLibraryPage() {
                     madeIn !== 'all' && `${tMadeIn('label')}: ${tMadeIn(madeIn)}`,
                     shoppingFilter !== 'all' &&
                       `${t('shopping.label')}: ${t(`shopping.filters.${shoppingFilter}`)}`,
+                    result !== 'all' && `${t('result.column')}: ${t(`result.filters.${result}`)}`,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -898,10 +1014,17 @@ export default function ContentLibraryPage() {
                     {t('retry')}
                   </Button>
                 </div>
-              ) : drafts === null || !sendsRead ? (
+              ) : drafts === null || !sendsRead || !resultsReady ? (
                 <div className="flex items-center justify-center py-12" aria-busy="true">
                   <LoadingDots size="md" className="text-muted-foreground" />
                 </div>
+              ) : result !== 'all' && results?.failed ? (
+                <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+                  {t('result.loadError')}{' '}
+                  <button type="button" className="font-medium underline" onClick={results.onRetry}>
+                    {t('result.retry')}
+                  </button>
+                </p>
               ) : listed.length === 0 && inTab.length > 0 ? (
                 <p className="px-6 py-12 text-center text-sm text-muted-foreground">
                   {t(
@@ -911,7 +1034,9 @@ export default function ContentLibraryPage() {
                         ? 'created.empty'
                         : shopped.length === 0
                           ? 'shopping.empty'
-                          : 'lastSend.empty',
+                          : lastSent.length === 0
+                            ? 'lastSend.empty'
+                            : 'result.empty',
                   )}
                 </p>
               ) : (
@@ -922,6 +1047,7 @@ export default function ContentLibraryPage() {
                   cms={cms}
                   selection={selection}
                   shopping={isShop}
+                  results={results}
                 />
               )}
             </CardContent>
@@ -931,6 +1057,7 @@ export default function ContentLibraryPage() {
             created === 'all' &&
             sent === 'all' &&
             (!isShop || shoppingFilter === 'all') &&
+            result === 'all' &&
             listed.length < counts[tab] && (
               <p
                 data-slot="table-count"
@@ -957,6 +1084,34 @@ export default function ContentLibraryPage() {
             clearPicked();
             setCmsAttempt((n) => n + 1);
           }}
+        />
+      )}
+      {scorecard && (
+        <ScorecardSheet
+          key={scorecard.id}
+          draftId={scorecard.id}
+          title={titleOf(scorecard)}
+          site={siteTypeOf(activeBrand ?? {})}
+          currency={activeBrand?.gaCurrency ?? null}
+          onClose={() => setScorecard(null)}
+          // Improve is the optimize flow every page has: its live address, read to work on.
+          onImprove={guard(
+            (url: string) => {
+              setScorecard(null);
+              setImproving({ kind: 'page', url });
+            },
+            { action: tActions('createContent') },
+          )}
+        />
+      )}
+      {improving && (
+        <NewContentDialog
+          open
+          onOpenChange={(open) => !open && setImproving(null)}
+          brandId={activeBrandId}
+          siteType={siteTypeOf(activeBrand ?? {})}
+          preset={improving}
+          onSent={reload}
         />
       )}
       {publishing && (

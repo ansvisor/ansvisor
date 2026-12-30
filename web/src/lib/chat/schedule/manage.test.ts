@@ -28,6 +28,7 @@ const OTHER_BRAND = '33333333-3333-4333-8333-333333333333';
 const NOW = new Date('2026-11-02T09:00:00.000Z');
 // Read once the cloud is on (beforeEach): off it, there's no plan to keep to.
 let growth: ReturnType<typeof planFactsFromOrgRow>;
+let agency: ReturnType<typeof planFactsFromOrgRow>;
 let trial: ReturnType<typeof planFactsFromOrgRow>;
 
 const as = (who: keyof typeof PEOPLE, brandAccess: 'all' | string[] = 'all') => ({
@@ -74,6 +75,11 @@ beforeEach(() => {
   vi.stubEnv('CHAT_AGENTIC', 'true');
   vi.stubEnv('CHAT_AGENTIC_ORGS', '');
   growth = planFactsFromOrgRow({ plan: 'growth', subscription_status: 'active' } as never);
+  agency = planFactsFromOrgRow({
+    plan: 'enterprise',
+    contract_plan: 'agency_10',
+    subscription_status: 'active',
+  } as never);
   trial = planFactsFromOrgRow({ plan: 'growth', subscription_status: 'trialing' } as never);
   seedWorkspace(db);
   db.tables.brands = [
@@ -480,22 +486,22 @@ describe('addresses outside the workspace (W4-28)', () => {
         'a',
         edits([' Jane@Client.com ', 'jane@client.com', 'ops@client.com']),
         NOW,
-        growth,
+        agency,
       ),
     ).toEqual({ ok: true });
     expect(row('a').external_recipients).toEqual(['jane@client.com', 'ops@client.com']);
     job('b', { created_by: PEOPLE.admin });
     expect(
-      await manage.updateSchedule(as('admin'), 'b', edits(['cfo@client.com']), NOW, growth),
+      await manage.updateSchedule(as('admin'), 'b', edits(['cfo@client.com']), NOW, agency),
     ).toEqual({ ok: true });
     // A sixth is refused, and so is a word that isn't an address.
     const six = ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => `${n}@client.com`);
-    expect(await manage.updateSchedule(as('manager'), 'a', edits(six), NOW, growth)).toMatchObject({
+    expect(await manage.updateSchedule(as('manager'), 'a', edits(six), NOW, agency)).toMatchObject({
       ok: false,
       reason: 'outside_max',
     });
     expect(
-      await manage.updateSchedule(as('manager'), 'a', edits(['jane at client']), NOW, growth),
+      await manage.updateSchedule(as('manager'), 'a', edits(['jane at client']), NOW, agency),
     ).toMatchObject({ ok: false, reason: 'outside_invalid' });
     expect(row('a').external_recipients).toEqual(['jane@client.com', 'ops@client.com']);
     // Read on the job's page.
@@ -514,25 +520,27 @@ describe('addresses outside the workspace (W4-28)', () => {
           'a',
           edits(['jane@client.com', 'ops@client.com']),
           NOW,
-          growth,
+          agency,
         ),
       ).toMatchObject({ ok: false, reason: 'outside_role' });
     }
     expect(row('a').external_recipients).toEqual(['jane@client.com']);
-    expect(await manage.updateSchedule(analyst, 'a', edits([]), NOW, growth)).toEqual({
+    expect(await manage.updateSchedule(analyst, 'a', edits([]), NOW, agency)).toEqual({
       ok: true,
     });
     expect(row('a').external_recipients).toEqual([]);
   });
 
-  it('refuses a new address in the free trial, or without the plan read', async () => {
+  it('refuses a new address without an agency plan, or without the plan read', async () => {
     job('a');
-    expect(
-      await manage.updateSchedule(as('manager'), 'a', edits(['jane@client.com']), NOW, trial),
-    ).toMatchObject({ ok: false, reason: 'outside_trial' });
+    for (const plan of [trial, growth]) {
+      expect(
+        await manage.updateSchedule(as('manager'), 'a', edits(['jane@client.com']), NOW, plan),
+      ).toMatchObject({ ok: false, reason: 'outside_plan' });
+    }
     expect(
       await manage.updateSchedule(as('manager'), 'a', edits(['jane@client.com']), NOW),
-    ).toMatchObject({ ok: false, reason: 'outside_trial' });
+    ).toMatchObject({ ok: false, reason: 'outside_plan' });
     expect(row('a').external_recipients).toBeUndefined();
     // Edits that leave them out keep the ones it has.
     job('b', { external_recipients: ['jane@client.com'] });

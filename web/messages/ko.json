@@ -2557,6 +2557,7 @@
             "latest": "최신 데이터"
           },
           "metrics": {
+            "page_share": "내 사이트를 인용한 답변 중 비율",
             "visibility_rate": "가시성 비율",
             "mention_rate": "언급률",
             "coverage": "적용 범위",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "{name}에서의 커버리지가 급락했습니다",
         "description": "해당 주제의 {prompts, plural, other {#개 Prompt}} 중 {to}%에 노출되고 있으며, 기존 {from}%에서 떨어졌습니다."
+      },
+      "citations_on_one_page": {
+        "title": "인용이 한 페이지에 의존함: {page}",
+        "description": "지난 30일 동안 내 사이트를 인용한 답변의 {to}%가 이 페이지를 인용했습니다({prompts, plural, other {Prompt #개}})."
       },
       "topic_unsteady": {
         "title": "가끔 언급됨: {name}",
@@ -4535,6 +4540,13 @@
         "titleGeneric": "주제 가시성 확대",
         "description": "이 주제의 Prompts 중 일부에만 표시되며, 나머지는 커버되지 않았습니다.",
         "goal": "주제에서 누락된 Prompts 및 하위 주제를 커버하세요."
+      },
+      "strengthen_second_page": {
+        "title": "{targets}를 위한 두 번째 페이지 강화하기",
+        "pageTitle": "두 번째 페이지 강화하기: {page}",
+        "titleGeneric": "두 번째 페이지 강화하기",
+        "description": "내 사이트를 인용한 답변의 상당수가 같은 페이지를 인용합니다. 두 번째 페이지가 탄탄하면 그 페이지가 바뀌거나 밀려나도 계속 인용될 수 있습니다.",
+        "goal": "가장 많이 인용된 페이지의 비중을 내 사이트를 인용한 답변의 40% 미만으로 낮추기."
       },
       "steady_topic_visibility": {
         "title": "{targets}에서 매번 언급되기",
@@ -11158,8 +11170,7 @@
         "outsideRemove": "{address} 삭제",
         "outsideWrong": "올바른 이메일 주소가 아닙니다.",
         "outsideHint": "최대 {max}명. 실행할 때마다 요약본과 PDF가 포함된 이메일이 준비됩니다. 받은편지함에서 전송을 클릭해야만 발송됩니다.",
-        "outsideRole": "관리자와 매니저만 워크스페이스 외부 인원을 추가할 수 있습니다.",
-        "outsideTrial": "무료 체험에서는 이용할 수 없습니다. 워크스페이스 외부 인원에게 이메일을 보내려면 플랜을 선택하세요."
+        "outsideRole": "관리자와 매니저만 워크스페이스 외부 인원을 추가할 수 있습니다."
       },
       "errors": {
         "not_found": "이 작업을 찾을 수 없습니다.",
@@ -11171,7 +11182,7 @@
         "prompt": "실행 시 Chat이 수행할 작업을 입력하세요.",
         "zone": "목록에서 시간대를 선택하세요.",
         "outside_role": "관리자와 매니저만 워크스페이스 외부 인원을 추가할 수 있습니다.",
-        "outside_trial": "무료 체험에서는 워크스페이스 외부 인원을 추가할 수 없습니다.",
+        "outside_plan": "워크스페이스 외부 인원은 에이전시 플랜에서만 추가할 수 있습니다.",
         "outside_max": "작업당 워크스페이스 외부 인원은 최대 5명까지 가능합니다.",
         "outside_invalid": "이메일 주소를 확인하세요.",
         "failed": "처리하지 못했습니다. 다시 시도해 주세요."
@@ -14832,6 +14843,71 @@
       "failed": "에이전트 실패"
     },
     "library": {
+      "result": {
+        "column": "결과",
+        "info": "게시 후 30일, 60일, 90일째에 끝나는 30일을 게시 전 30일과 비교합니다. 행에는 준비된 최신 결과가 표시됩니다. 결과는 AI 인용을 기준으로 하며, 10회 이상의 인용과 20% 및 5회 이상의 변화가 필요합니다.",
+        "filters": {
+          "all": "전체",
+          "gained": "증가",
+          "flat": "뚜렷한 변화 없음",
+          "lost": "감소",
+          "early": "아직 이름"
+        },
+        "states": {
+          "gained": "증가",
+          "flat": "뚜렷한 변화 없음",
+          "lost": "감소",
+          "low": "표본 부족",
+          "early": "아직 이름",
+          "noAddress": "게시 주소 없음",
+          "offDomain": "내 도메인이 아님",
+          "untracked": "추적 안 됨",
+          "trackedLate": "비교 불가",
+          "trackingChanged": "비교 불가"
+        },
+        "first": "첫 결과: {date}",
+        "fromTo": "인용 {prev} → {cur}회",
+        "count": "{count, plural, other {인용 #회}}",
+        "day": "{day}일째",
+        "open": "{title} 성적표 열기",
+        "empty": "이 결과에 해당하는 게시된 페이지가 없습니다.",
+        "loadError": "결과를 불러올 수 없습니다.",
+        "retry": "다시 시도",
+        "card": {
+          "title": "콘텐츠 성적표",
+          "published": "게시일: {date}",
+          "stages": "게시 후 일수",
+          "ready": "{date} 준비 완료",
+          "earlyTitle": "첫 결과: {date}",
+          "earlyBody": "30일이 온전히 지나기 전에는 비교하지 않습니다.",
+          "notMeasured": "측정 안 됨",
+          "nothingBefore": "이전 데이터 없음",
+          "notCompared": "비교 불가",
+          "before": "게시 전 {count}",
+          "note": "{day}일째에 끝나는 30일을 게시 전 30일과 비교합니다. 이 페이지가 변화의 유일한 원인이 아닐 수 있습니다.",
+          "noteNew": "{day}일째에 끝나는 30일의 수치입니다. 새 페이지이므로 비교할 이전 데이터가 없습니다. 다른 요인도 영향을 주었을 수 있습니다."
+        },
+        "why": {
+          "noAddress": "이 페이지는 실제 주소 없이 게시됨으로 표시되어 결과가 없습니다. 편집기의 게시됨 버튼에서 주소를 입력하세요.",
+          "offDomain": "이 페이지의 주소가 브랜드 도메인에 없어 결과를 측정할 수 없습니다.",
+          "untracked": "이 30일 전체 동안 Prompts가 추적되지 않아 인용을 집계할 수 없습니다.",
+          "trackedLate": "게시 전 30일 전체 동안 Prompts가 추적되지 않아 인용을 비교할 수 없습니다.",
+          "trackingChanged": "추적된 AI 답변 수가 게시 전과 크게 달라 인용을 공정하게 비교할 수 없습니다."
+        },
+        "clicks": {
+          "none": "Google 클릭수에는 Search Console이 필요합니다.",
+          "late": "이 기간의 마지막 며칠이 아직 Search Console에 들어오지 않았습니다.",
+          "kept": "Search Console은 제한된 일수만 보관하며 이 기간은 더 이상 포함되지 않습니다.",
+          "before": "Search Console이 게시 전 30일 전체를 포함하지 않아 클릭수를 비교하지 않습니다."
+        },
+        "improve": {
+          "lost": "{day}일째까지 인용이 줄었습니다.",
+          "flat": "{day}일째까지 뚜렷한 변화가 없습니다.",
+          "low": "{day}일째까지 인용이 적습니다.",
+          "body": "현재 AI 답변에 맞춰 페이지를 강화하세요.",
+          "button": "개선"
+        }
+      },
       "export": {
         "button": "내보내기",
         "hint": "여기에 나열된 초안과 해당 페이지를 다운로드합니다",
@@ -21782,6 +21858,8 @@
       "startedBody": "몇 분 내로 답변이 도착합니다. 진행되는 동안 가시성에 실행 상태가 표시됩니다.",
       "failed": "추적을 시작할 수 없습니다",
       "alreadyAnswered": "이러한 Prompt에는 이미 답변이 있습니다.",
+      "laterBody": "{count, plural, other {나머지 #개의 Prompt는 다음 일일 실행에서 질문됩니다.}} 오늘의 즉시 추적 한도에 도달했습니다.",
+      "ceiling": "오늘의 즉시 추적 한도에 도달했습니다. 이 Prompt들은 다음 일일 실행에서 질문됩니다.",
       "bulkSome": "지금 {count}개 추적",
       "bulkTitle": "{count, plural, other {아직 답변이 없는 선택된 Prompt #개 추적 시작}}",
       "resumedTracking": "{count, plural, other {재개됨: 프롬프트 #개를 지금 추적 중}}",
@@ -23863,6 +23941,30 @@
         "notCited": "인용 없음"
       }
     },
+    "yourPages": {
+      "title": "내 페이지",
+      "info": "내 사이트를 인용한 답변입니다. 한 답변이 내 페이지 두 개를 인용하면 둘 다 셉니다. 같은 페이지의 서로 다른 주소는 한 페이지로 셉니다.",
+      "question": "내 사이트를 인용한 {count, plural, other {답변 #개}}에는 어떤 페이지가 있나요?",
+      "home": "{site} (홈페이지)",
+      "prompts": "{count, plural, other {Prompt #개}}",
+      "dependentTitle": "내 사이트를 인용한 답변의 {pct}가 한 페이지를 인용합니다.",
+      "dependentBody": "이 페이지가 바뀌거나 밀려나면 AI 가시성의 상당 부분이 함께 떨어질 수 있습니다. 같은 Prompt를 위한 두 번째 페이지를 강화하세요.",
+      "topThree": "가장 많이 인용된 세 페이지가 이 답변의 {pct}에 들어 있습니다.",
+      "seePrompts": "{count, plural, other {Prompt #개}} 보기",
+      "tooFew": "{count, plural, =0 {이 기간에 내 사이트를 인용한 답변이 없습니다.} other {이 기간에 내 사이트를 인용한 답변은 #개뿐입니다.}} 페이지를 비교하려면 최소 {min}개가 필요합니다.",
+      "pairsTitle": "번갈아 인용되는 페이지",
+      "pairsInfo": "같은 Prompt에서 AI가 어떤 때는 한 페이지를, 어떤 때는 다른 페이지를 인용합니다. 같은 답변에 둘 다 나오는 것은 문제가 아니므로 여기에 표시하지 않습니다. 홈페이지도 제외됩니다.",
+      "pairsCount": "{pairs, plural, other {#쌍}}",
+      "pairsTip": "하나를 대표 페이지로 정하고 다른 페이지에서 링크하거나, 각 페이지에 서로 다른 질문을 맡기세요.",
+      "noPairs": "같은 Prompt에서 서로를 대신하는 페이지가 없습니다.",
+      "together": "함께 {pct}",
+      "neverTogether": "함께 인용된 적 없음",
+      "improve": "개선",
+      "improvePage": "{page} 개선",
+      "promptAnswers": "답변 {main} / {other}개",
+      "morePrompts": "그 외 {count, plural, other {Prompt #개}}",
+      "morePairs": "{count, plural, other {#쌍}} 더 보기"
+    },
     "addCompetitor": {
       "added": "{domain}을(를) 경쟁사로 추가했습니다",
       "failed": "이 도메인을 경쟁사로 추가하지 못했습니다. 다시 시도해 주세요.",
@@ -24714,6 +24816,7 @@
       "views": {
         "all": "전체",
         "never": "노출 없음",
+        "bestSellers": "AI에 없는 베스트셀러",
         "notClicked": "노출됨, 클릭 없음",
         "notBought": "클릭됨, 구매 없음",
         "topSellers": "AI 추천 베스트셀러"
@@ -24750,6 +24853,60 @@
         "notClicked": "제품 페이지로의 AI 방문 없이 노출된 제품이 없습니다.",
         "notBought": "주문으로 이어지지 않은 AI 방문이 있는 제품이 없습니다.",
         "topSellers": "이 기간 동안 제품 페이지에서 시작된 AI 방문을 통한 주문이 없습니다."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "판매 · {days}일",
+          "revenue": "매출",
+          "stock": "재고",
+          "asked": "AI에 질문했나요?"
+        },
+        "stock": {
+          "in_stock": "재고 있음",
+          "low": "재고 적음"
+        },
+        "asked": {
+          "never": "카테고리 관련 Prompt {count, plural, other {#개}}, <b>노출된 적 없음</b>",
+          "waiting": "카테고리 관련 Prompt {count, plural, other {#개}}, 아직 답변 없음",
+          "none": "카테고리를 묻는 Prompt 없음"
+        },
+        "improve": "개선",
+        "improveLabel": "{product} 페이지 개선",
+        "addPrompt": "Prompt 추가",
+        "addPromptLabel": "{product}용 Prompt 추가",
+        "period": "최근 {days}일, 모든 플랫폼과 지역",
+        "source": {
+          "store": "판매: 스토어 주문",
+          "analytics": "판매: Google Analytics",
+          "marketplace": "판매: 마켓플레이스 주문"
+        },
+        "aboutLabel": "이 목록 정보",
+        "about": "가장 많이 팔린 상품 {count}개 중 같은 기간 동안 어떤 AI 답변의 상품 카드에도 나오지 않은 상품입니다. 위 필터는 이 목록을 바꾸지 않습니다. 품절된 상품은 표시되지 않습니다.",
+        "match": "상품의 카테고리나 이름에 있는 단어를 포함하거나 거기서 추천된 Prompt를 셉니다.",
+        "connect": {
+          "title": "판매 데이터를 연결하세요",
+          "text": "어떤 상품이 많이 팔리는지는 Google Analytics의 상품 매출이나 연결된 스토어에서 읽습니다.",
+          "button": "연결"
+        },
+        "noSales": {
+          "title": "최근 {days}일간 상품 판매 없음",
+          "text": "연결된 소스에 이 기간의 상품 판매가 아직 없습니다. Google Analytics에서 보내려면 전자상거래 추적이 필요합니다."
+        },
+        "noMatch": {
+          "title": "판매 데이터가 아직 카탈로그와 일치하지 않습니다",
+          "text": "최근 {days}일간 판매된 상품 중 {count, plural, other {#개}}를 SKU, GTIN, 이름으로 카탈로그에서 찾지 못했습니다."
+        },
+        "allShown": {
+          "title": "베스트셀러가 AI에 노출됩니다",
+          "text": "가장 많이 팔린 상품 {count, plural, other {#개}}가 최근 {days}일간 모두 하나 이상의 AI 답변에 나왔습니다.",
+          "inStock": "재고가 있는 베스트셀러는 최근 {days}일간 모두 하나 이상의 AI 답변에 나왔습니다."
+        },
+        "foot": {
+          "listed": "가장 많이 팔린 상품 {count, plural, other {#개}} 중 {listed}개.",
+          "soldOut": "그 외 {count, plural, other {#개}}는 품절입니다.",
+          "unmatched": "판매된 상품 {count, plural, other {#개}}는 카탈로그와 일치하지 않아 목록에 없습니다."
+        },
+        "failed": "지금은 베스트셀러를 읽을 수 없습니다."
       },
       "capped": "전체 {total}개 제품 중 {shown}개 표시 중: AI가 노출했거나 방문을 유입시킨 모든 제품 및 기타 제품.",
       "more": "{count}개 더 보기",
@@ -25388,7 +25545,22 @@
     "newCount": "신규 +{count}",
     "notes": "메모",
     "notesHint": "이 기간에 추적한 답변 밖에서 일어난 일을 팀이 적은 것입니다. 참고 정보이며 측정된 원인이 아닙니다.",
-    "goal": "목표"
+    "goal": "목표",
+    "comment": {
+      "title": "코멘트",
+      "from": "{name}의 코멘트",
+      "infoLabel": "코멘트를 읽는 사람",
+      "info": "요약 위에 표시됩니다. 보고서, 링크 또는 PDF를 여는 모든 사람이 읽습니다. AI는 이 글을 읽거나 바꾸지 않습니다.",
+      "placeholder": "이 기간에 한 일과 다음에 할 일을 적어 주세요.",
+      "count": "{count} / {max}",
+      "add": "코멘트 추가",
+      "edit": "편집",
+      "save": "저장",
+      "cancel": "취소",
+      "remove": "삭제",
+      "saveFailed": "코멘트를 저장하지 못했습니다. 다시 시도해 주세요.",
+      "notInPdf": "PDF에서는 이 글자를 인쇄할 수 없습니다. 대신 온라인 보고서를 안내합니다."
+    }
   },
   "reportShare": {
     "title": "이 보고서 공유",
@@ -26965,6 +27137,9 @@
       "who": "알림 받는 사람: 내 이메일에서 <b>변화 알림</b>을 켜 둔 브랜드 구성원(브랜드당 하루 최대 이메일 한 통), 그리고 <b>변화 알림 감지됨</b>을 선택한 브랜드 웹훅. 변화는 가시성 › 개요에도 표시됩니다."
     },
     "outsideEmails": {
+      "channelsTitle": "Slack 및 웹훅의 Daily Pulse",
+      "channelsDescription": "각 브랜드의 Daily Pulse를 Slack 채널과 웹훅으로 보내는 주기입니다.",
+      "savedAddresses": "워크스페이스 외부의 이 주소들은 아직 이 브랜드의 이메일을 받고 있습니다. 받지 않아야 할 주소를 삭제한 후 저장하세요.",
       "title": "워크스페이스 외부 사용자에게 보내기",
       "description": "Ansvisor 시트가 없는 클라이언트나 매니저도 브랜드 요약을 받을 수 있습니다. 승인 이메일이나 계정 이메일은 받지 않습니다.",
       "sends": "Daily Pulse · AI Traffic 주간 요약 · 월간 요약",

@@ -4,8 +4,8 @@ route: /dashboard/settings/notifications
 keywords: [notifications, pick the e-mails you want, e-mails start off, stopped getting e-mails, no more weekly e-mail, sharp changes in the summary, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary, change alerts]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-20
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -112,7 +112,11 @@ With more than one brand, **For** picks what your choices apply to. **All my bra
 
 ## Send to people outside the workspace
 
-Admins can send a brand's Daily Pulse, AI Traffic weekly digest and Monthly summary to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and tick boxes for the weekly digest and the monthly summary, which they get without its button. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep these as e-mails of their own, and never get approvals or account e-mails.
+On agency plans and self-hosted installs, Admins can send a brand's Daily Pulse, AI Traffic weekly digest and Monthly summary to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and tick boxes for the weekly digest and the monthly summary, which they get without its button. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep these as e-mails of their own, and never get approvals or account e-mails.
+
+## Daily Pulse on Slack and webhooks
+
+On other plans the card is **Daily Pulse on Slack and webhooks**: only how often each brand's Pulse goes there. Addresses added before keep getting the e-mails until you remove them there and save.
 
 ## Teammates who haven't chosen yet
 

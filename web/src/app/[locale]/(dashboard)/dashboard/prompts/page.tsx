@@ -3939,8 +3939,7 @@ function AllPromptsTab({
   const openedView = savedViews.active;
   const [viewColumns, setViewColumns] = useState<PromptColumnsView | null>(null);
   const columnsView =
-    (openedView?.config.columns && viewColumns) ||
-    effectiveView(tableViews.mine, tableViews.brand, firstDays);
+    (openedView?.config.columns && viewColumns) || effectiveView(tableViews.mine, tableViews.brand);
   const namedColumns: NamedColumns | undefined =
     openedView?.config.columns && viewColumns
       ? { name: openedView.name, view: viewColumns, onChange: setViewColumns }
@@ -5235,7 +5234,6 @@ function AllPromptsTab({
                 onViewsChange={onTableViewsChange}
                 locations={trackedLocations}
                 runsShown={runsShown}
-                simple={firstDays}
                 named={namedColumns}
               />
             </span>
@@ -6411,7 +6409,6 @@ function AllPromptsTab({
                     views={tableViews}
                     onViewsChange={onTableViewsChange}
                     runsShown={runsShown}
-                    simple={firstDays}
                     named={namedColumns}
                   />
                   {onEditPrompt && <span className="sr-only">{tPrompts('table.actions')}</span>}

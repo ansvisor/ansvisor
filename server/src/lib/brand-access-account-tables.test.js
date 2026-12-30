@@ -347,8 +347,8 @@ describe('the plan’s quotas (00390)', () => {
     const usage = lastFunction('org_prompt_location_usage');
     // 00638 counts each prompt's runs a day too, 00659 a weekly prompt's
     // locations at a fifth, 00677 leaves pitch projects out, the rest as
-    // 00390 wrote it.
-    expect(usage.file).toBe('00677_pitch_projects.sql');
+    // 00390 wrote it; 00810 leaves paused brands out.
+    expect(usage.file).toBe('00810_paused_brands_free_the_plan.sql');
     expect(usage.body).toMatch(
       /sum\(greatest\(coalesce\(array_length\(p\.regions, 1\), 0\), 1\) \* p\.daily_runs\) filter \(where not w\.weekly\), 0\)/,
     );
@@ -359,7 +359,7 @@ describe('the plan’s quotas (00390)', () => {
       /returns table \(brand_id uuid, locations bigint\) language sql stable security definer set search_path = '' /,
     );
     expect(usage.body).toMatch(
-      /where b\.organization_id = p_organization_id and not b\.is_demo and b\.pitch_expires_at is null and p\.is_active/,
+      /where b\.organization_id = p_organization_id and not b\.is_demo and b\.pitch_expires_at is null and b\.is_active and p\.is_active/,
     );
     expect(usage.body).toMatch(MEMBER);
     expect(usage.body).toMatch(
@@ -372,7 +372,7 @@ describe('the plan’s quotas (00390)', () => {
 
   it('total the Account on the usage cards for anyone who can access the brand', () => {
     const summary = lastFunction('prompt_usage_summary');
-    expect(summary.file).toBe(ACCOUNT);
+    expect(summary.file).toBe('00810_paused_brands_free_the_plan.sql');
     expect(summary.header).toMatch(/ stable security definer set search_path = '' /);
     expect(summary.body).toMatch(
       /where b\.id = p_brand_id and \(coalesce\(auth\.role\(\), ''\) = 'service_role' or public\.can_access_brand\(b\.id\)\);/,
@@ -382,7 +382,7 @@ describe('the plan’s quotas (00390)', () => {
       /where b2\.organization_id = b\.organization_id and not b2\.is_demo/,
     );
     expect(summary.body).toMatch(
-      /where c\.organization_id = b\.organization_id and not cb\.is_demo/,
+      /where c\.organization_id = b\.organization_id and not cb\.is_demo and cb\.is_active/,
     );
     expect(summary.body).not.toMatch(/user_brand_ids/);
   });

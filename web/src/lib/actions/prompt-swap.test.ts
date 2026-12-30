@@ -53,10 +53,11 @@ const { createFakeSupabase } = await import('@/lib/chat/testing/fake-supabase');
 const { getSwapOptions, swapPrompts } = await import('./prompt-swap');
 
 type Row = Record<string, unknown>;
-const BRANDS: Record<string, { name: string; org: string; demo?: boolean }> = {
+const BRANDS: Record<string, { name: string; org: string; demo?: boolean; paused?: boolean }> = {
   b1: { name: 'Brewline', org: 'org' },
   b2: { name: 'Brewline Tea', org: 'org' },
   demo: { name: 'Demo', org: 'org', demo: true },
+  resting: { name: 'Paused brand', org: 'org', paused: true },
   elsewhere: { name: 'Other workspace', org: 'org-2' },
 };
 
@@ -69,7 +70,11 @@ const prompt = (id: string, brand: string, over: Row = {}): Row => ({
   waiting_since: null,
   prompt_sets: {
     brand_id: brand,
-    brands: { organization_id: BRANDS[brand].org, is_demo: BRANDS[brand].demo === true },
+    brands: {
+      organization_id: BRANDS[brand].org,
+      is_demo: BRANDS[brand].demo === true,
+      is_active: BRANDS[brand].paused !== true,
+    },
   },
   'prompt_sets.brand_id': brand,
   ...over,
@@ -93,6 +98,7 @@ beforeEach(() => {
       name: b.name,
       organization_id: b.org,
       is_demo: b.demo === true,
+      is_active: b.paused !== true,
     })),
     prompts: [
       prompt('a', 'b1'),
@@ -129,6 +135,17 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllEnvs());
+
+describe('a paused brand’s prompts (00810)', () => {
+  it('are neither offered nor paused: they use none of the plan', async () => {
+    rows().push(prompt('r', 'resting'));
+    const options = await getSwapOptions('w');
+    if ('error' in options) throw new Error(options.error);
+    expect(options.candidates.map((c) => c.id)).not.toContain('r');
+    expect(await swapPrompts('w', ['r'])).toMatchObject({ ok: false, code: 'not_found' });
+    expect(row('r').is_active).toBe(true);
+  });
+});
 
 describe('getSwapOptions', () => {
   it("lists this brand's prompts first, then the other brands', each the least useful first", async () => {

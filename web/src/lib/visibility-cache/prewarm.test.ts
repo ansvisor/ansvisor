@@ -93,6 +93,7 @@ vi.mock('@/lib/actions/mentions', () => ({
 vi.mock('@/lib/actions/citations', () => ({
   getCitationsOverview: () => answer('citationsOverview', { domains: [] }),
   getCitationGaps: () => answer('citationGaps', { gaps: [] }),
+  getOwnCitedPages: () => answer('ownCitedPages', { pages: [] }),
 }));
 
 const { prewarmVisibility, PREWARM_CITATIONS_DEFAULTS } = await import('./prewarm');
@@ -109,6 +110,7 @@ const ALL_VIEWS = [
   'mentionsOverview',
   'mentionsList',
   'citationGaps',
+  'ownCitedPages',
   'mentionsPerception',
   'insights:7d',
   'insights:30d',

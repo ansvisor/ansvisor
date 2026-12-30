@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { isChatStaff } from '@/lib/chat/staff';
+import { fitResumedBrand } from '@/lib/prompt-capacity';
 import { isUuid } from '@/lib/staff-accounts';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -17,7 +18,8 @@ import { createClient } from '@/lib/supabase/server';
  * and the on-demand tracking refuses it. The database keeps a stopped brand
  * paused (brands_staff_stopped_paused), so the customer can't resume it;
  * their brand's settings say Ansvisor stopped it. Starting again clears the
- * column and resumes the brand, in one update. Only the server writes the
+ * column and resumes the brand, in one update; its newest prompts past the
+ * plan's room then wait, as when a person resumes it (fitResumedBrand). Only the server writes the
  * column (a trigger refuses it from an end user's JWT), so this writes with
  * the admin client, keyed by both the brand and its workspace. Each change is
  * logged with the workspace's other staff changes (staff_account_changes).
@@ -69,6 +71,20 @@ export async function setBrandStopped(
     .eq('id', brand.id)
     .eq('organization_id', organizationId);
   if (updateError) throw new Error(updateError.message);
+  if (!stop) {
+    try {
+      await fitResumedBrand(organizationId, brand.id);
+    } catch (err) {
+      // Stopped again, as it was: it must not track past the plan.
+      const { error: undoError } = await supabaseAdmin
+        .from('brands')
+        .update({ staff_stopped_at: brand.staff_stopped_at, is_active: false })
+        .eq('id', brand.id)
+        .eq('organization_id', organizationId);
+      if (undoError) console.error('[staff-brand-stop] A failed start was not undone', undoError);
+      throw err;
+    }
+  }
 
   const { error: logError } = await supabaseAdmin.from('staff_account_changes').insert({
     organization_id: organizationId,

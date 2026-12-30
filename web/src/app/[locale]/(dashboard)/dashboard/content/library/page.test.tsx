@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import { libraryTabCounts, type ContentDraftListItem } from '@/lib/content/drafts';
+import { scorecardsOf, type DraftScorecard, type ScorecardRow } from '@/lib/content/scorecard';
 import ContentLibraryPage from './page';
 
 const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
@@ -39,6 +40,7 @@ vi.mock('@/lib/actions/content-drafts', () => ({
   },
   getContentStartOptions: (...args: unknown[]) => getContentStartOptions(...args),
   createContentDraft: vi.fn(),
+  importContentPage: vi.fn(async () => ({ error: 'http_error' })),
   markContentDraftReady: (...args: unknown[]) => markContentDraftReady(...args),
   setContentDraftStatus: (...args: unknown[]) => setContentDraftStatus(...args),
   archiveContentDraft: (...args: unknown[]) => archiveContentDraft(...args),
@@ -73,6 +75,10 @@ const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error:
 vi.mock('sonner', () => ({ toast }));
 const saveBlob = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/download', () => ({ saveBlob }));
+// The published pages' results (#4263): none unless a test sets them.
+const readScorecards = vi.hoisted(() => vi.fn());
+const readScorecard = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/content/scorecard-client', () => ({ readScorecards, readScorecard }));
 const readCmsStatuses = vi.hoisted(() => vi.fn());
 const readDraftCms = vi.hoisted(() => vi.fn());
 const sendPagesToCms = vi.hoisted(() => vi.fn());
@@ -250,6 +256,8 @@ beforeEach(() => {
     rest: [],
   }));
   saveBlob.mockReset();
+  readScorecards.mockReset().mockResolvedValue(new Map());
+  readScorecard.mockReset();
   readCmsStatuses.mockReset().mockResolvedValue(new Map());
   readFirstAiCrawls.mockReset().mockResolvedValue({ logs: false, byDraft: new Map() });
   readDraftCms.mockReset().mockResolvedValue({ fields: {}, publishedUrl: null, last: null });
@@ -2092,5 +2100,206 @@ describe('the header', () => {
     expect(container.querySelector('h1')?.textContent).toBe('Content: Library');
     expect(headerRow().querySelector('[data-testid="content-tabs"]')).not.toBeNull();
     expect(container.textContent).toContain('Select a brand to see its content.');
+  });
+});
+
+describe('the Published tab’s results', () => {
+  const page = (id: string, title: string) => row({ id, title, status: 'published' });
+  const scored = (over: Partial<ScorecardRow>): ScorecardRow => ({
+    draftId: 'a',
+    method: 'optimize',
+    publishedOn: '2026-09-12',
+    onDomain: true,
+    stage: 60,
+    citations: { cur: 45, prev: 11 },
+    answers: { cur: 900, prev: 900 },
+    ...over,
+  });
+  const drafts = [
+    page('a', 'Choosing a machine'),
+    page('b', 'Wholesale'),
+    page('c', 'Gift sets'),
+    page('d', 'Old post'),
+    page('e', 'New guide'),
+  ];
+  const cards = scorecardsOf(
+    [
+      scored({}),
+      scored({ draftId: 'b', citations: { cur: 9, prev: 22 } }),
+      scored({ draftId: 'c', publishedOn: '2026-12-14', stage: null }),
+      scored({ draftId: 'd', publishedOn: null, onDomain: false, stage: null }),
+      scored({ draftId: 'e', method: 'create', stage: 30, citations: { cur: 12, prev: 0 } }),
+    ],
+    '2026-01-01',
+  );
+  const window = (stage: 0 | 30 | 60, citations: number) => ({
+    stage,
+    answers: 900,
+    citations,
+    prompts: 4,
+    aiVisits: 18,
+    gscClicks: 210,
+    keyEvents: 0,
+    transactions: 0,
+    revenue: 0,
+    goals: { signup: 2 },
+    goalRevenue: [],
+  });
+  const card = (over: Partial<DraftScorecard> = {}): DraftScorecard => ({
+    draftId: 'b',
+    method: 'optimize',
+    url: 'https://acme.example/wholesale',
+    publishedOn: '2026-09-12',
+    onDomain: true,
+    windows: [window(0, 22), window(30, 16), window(60, 9)],
+    trackedSince: '2026-01-01',
+    visitsSince: '2026-01-01',
+    gscSince: null,
+    gscUntil: null,
+    analyticsSince: null,
+    purchases: false,
+    conversionsSince: null,
+    ...over,
+  });
+  const results = () =>
+    [...container.querySelectorAll('tbody tr')].map(
+      (tr) => tr.querySelectorAll('td')[3].textContent,
+    );
+  const press = async (el: Element | undefined | null) => {
+    await act(async () => {
+      el!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+  };
+  const button = (name: string, within: ParentNode = document) =>
+    [...within.querySelectorAll('button')].find((b) => b.textContent === name);
+  const sheet = () => document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!;
+  const open = async (title: string) =>
+    press(container.querySelector(`[aria-label="Open the scorecard of ${title}"]`));
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-12-30T12:00:00Z'), toFake: ['Date'] });
+    getContentDrafts.mockResolvedValue(drafts);
+    readScorecards.mockResolvedValue(cards);
+    history.replaceState(null, '', '/dashboard/content/library?tab=published');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('says what each page earned, and why one has no result', async () => {
+    await renderPage();
+    expect(readScorecards).toHaveBeenCalledTimes(1);
+    expect(readScorecards).toHaveBeenCalledWith('brand-1');
+    expect(results()).toEqual([
+      'Gained11 → 45 citations · Day 60',
+      'Lost22 → 9 citations · Day 60',
+      'Too earlyFirst result: Jan 14, 2027',
+      'No live address',
+      // Nothing before a new page: its count, no change.
+      'Gained12 citations · Day 30',
+    ]);
+  });
+
+  it('is on the Published tab only', async () => {
+    history.replaceState(null, '', '/dashboard/content/library?result=lost');
+    await renderPage();
+    expect(readScorecards).not.toHaveBeenCalled();
+    expect(container.querySelector('thead')!.textContent).not.toContain('Result');
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(5);
+  });
+
+  it('filters by result, kept in the URL', async () => {
+    await renderPage();
+    const filters = container.querySelector('[role="group"][aria-label="Result"]')!;
+    await press(button('Lost', filters));
+    expect(results()).toEqual(['Lost22 → 9 citations · Day 60']);
+    expect(location.search).toContain('result=lost');
+    await press(button('No clear change', filters));
+    expect(container.textContent).toContain('No published page has this result.');
+  });
+
+  it('says when the results can’t be read, and tries again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    readScorecards.mockRejectedValueOnce(new Error('boom'));
+    await renderPage();
+    expect(results()[0]).toBe("Couldn't load the result. Retry");
+    await press(button('Retry', container));
+    expect(results()[0]).toContain('Gained');
+  });
+
+  it('opens a page’s card on its latest stage, and Improve starts optimizing that page', async () => {
+    readScorecard.mockResolvedValue(card());
+    await renderPage();
+    await open('Wholesale');
+    expect(readScorecard).toHaveBeenCalledWith('b');
+    const stages = [...sheet().querySelectorAll('[aria-label="Days after publishing"] button')];
+    expect(stages.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['Day 30Oct 12', 'false'],
+      ['Day 60Nov 11', 'true'],
+      ['Day 90Ready Dec 12', 'false'],
+    ]);
+    expect(stages[2].hasAttribute('disabled')).toBe(true);
+    const tiles = () => [...sheet().querySelectorAll('dl > div')].map((d) => d.textContent);
+    expect(tiles()).toEqual([
+      'Citations922 before',
+      'Prompts cited44 before',
+      'AI visits1818 before',
+      // No Search Console: never a 0.
+      'Google clicks–Not measured',
+    ]);
+    expect(sheet().textContent).toContain('may not be the only reason');
+    expect(sheet().querySelector('[data-slot="outcomes"]')).toBeNull();
+    await press(stages[0]);
+    expect(tiles()[0]).toBe('Citations1622 before');
+
+    expect(sheet().textContent).toContain('It lost citations by day 60.');
+    await press(button('Improve', sheet()));
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
+    expect(
+      [...document.querySelectorAll('input')].some(
+        (i) => i.value === 'https://acme.example/wholesale',
+      ),
+    ).toBe(true);
+  });
+
+  it('shows what the page brought in where it is measured', async () => {
+    readScorecard.mockResolvedValue(card({ conversionsSince: '2026-01-01' }));
+    await renderPage();
+    await open('Wholesale');
+    expect(sheet().querySelector('[data-slot="outcomes"]')!.textContent).toMatch(
+      /^Results from AI visits/,
+    );
+  });
+
+  it('gives no figure before day 30, only the day it comes', async () => {
+    readScorecard.mockResolvedValue(card({ publishedOn: '2026-12-14', windows: [] }));
+    await renderPage();
+    await open('Gift sets');
+    expect(sheet().textContent).toContain('First result on Jan 14, 2027');
+    expect(sheet().querySelector('dl')).toBeNull();
+    expect(button('Improve', sheet())).toBeUndefined();
+  });
+
+  it('says a page has no live address, and that tracking started too late to compare', async () => {
+    readScorecard.mockResolvedValueOnce(card({ publishedOn: null, url: null, windows: [] }));
+    await renderPage();
+    await open('Old post');
+    expect(sheet().textContent).toContain('without its live address');
+    await act(async () => {
+      sheet().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    readScorecard.mockResolvedValueOnce(card({ trackedSince: '2026-09-01' }));
+    await open('Wholesale');
+    expect(sheet().textContent).toContain("so citations can't be compared");
+    expect(button('Improve', sheet())).toBeUndefined();
+  });
+
+  it('opens the upgrade dialog for Improve in a read-only workspace', async () => {
+    gate.isLocked = true;
+    readScorecard.mockResolvedValue(card());
+    await renderPage();
+    await open('Wholesale');
+    await press(button('Improve', sheet()));
+    expect(gate.openUpgrade).toHaveBeenCalledTimes(1);
   });
 });

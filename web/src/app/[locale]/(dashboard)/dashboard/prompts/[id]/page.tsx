@@ -524,7 +524,7 @@ function PlatformResultGroup({
   group: PlatformGroup;
   expanded: boolean;
   onToggle: () => void;
-  /** The answer a link asked for (?answer=): open from the start. */
+  /** The answer a link asked for (?answer=): open from the start, its whole text showing. */
   openRunId?: string | null;
   /** The prompt's runs a day (00638): above 1, each answer says which run it was. */
   dailyRuns?: number;
@@ -688,7 +688,11 @@ function PlatformResultGroup({
                           <ExternalLink className="h-3 w-3" />
                         </Link>
                       </div>
-                      <ResponseDetail result={result} variant="compact" />
+                      <ResponseDetail
+                        result={result}
+                        variant="compact"
+                        startUnfolded={result.id === openRunId}
+                      />
                     </div>
                   )}
                 </div>

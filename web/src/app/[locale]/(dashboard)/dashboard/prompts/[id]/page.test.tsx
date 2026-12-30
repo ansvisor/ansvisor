@@ -50,7 +50,11 @@ vi.mock('./_workflow-cards', () => ({
   OPPORTUNITY_PREVIEW_LIMIT: 5,
 }));
 vi.mock('@/components/prompts/work-status', () => ({ WorkStatusBadge: () => null }));
-vi.mock('@/components/results/response-detail', () => ({ ResponseDetail: () => null }));
+vi.mock('@/components/results/response-detail', () => ({
+  ResponseDetail: ({ startUnfolded }: { startUnfolded?: boolean }) => (
+    <p data-whole={String(Boolean(startUnfolded))} />
+  ),
+}));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage: true }) }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -193,6 +197,14 @@ describe('the AI answers', () => {
         container.querySelector(`[data-answer-id="${id}"] button[aria-expanded]`);
       expect(run('r-gem-old')?.getAttribute('aria-expanded')).toBe('true');
       expect(run('r-gem-new')?.getAttribute('aria-expanded')).toBe('false');
+      // The link said the full answer: its text is whole, one opened here starts folded.
+      const whole = (id: string) =>
+        container
+          .querySelector(`[data-answer-id="${id}"] [data-whole]`)
+          ?.getAttribute('data-whole');
+      expect(whole('r-gem-old')).toBe('true');
+      await act(async () => (run('r-gem-new') as HTMLElement).click());
+      expect(whole('r-gem-new')).toBe('false');
       // Only the linked platform is open: ChatGPT's runs aren't listed.
       expect(run('r-gpt')).toBeNull();
       // An answer's row isn't a button holding its own Show button (#3452), and

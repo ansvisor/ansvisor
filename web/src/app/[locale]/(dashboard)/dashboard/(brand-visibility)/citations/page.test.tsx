@@ -43,6 +43,7 @@ const {
   getCitationRedditCommunities,
   getCitationClassTrend,
   getCitationPositionSummary,
+  getOwnCitedPages,
   getTopics,
   getBrandPrompts,
   getYoutubeOwnMarks,
@@ -66,6 +67,7 @@ const {
   getCitationYoutubePrompts: vi.fn(),
   getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
   getCitationPositionSummary: vi.fn(async (): Promise<unknown> => null),
+  getOwnCitedPages: vi.fn(async (): Promise<unknown> => null),
   getCitationsOverview: vi.fn(),
   getBrandFilterOptions: vi.fn(),
   getCitationGapPages: vi.fn(),
@@ -91,6 +93,7 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationRedditCommunities,
   getCitationClassTrend,
   getCitationPositionSummary,
+  getOwnCitedPages,
   brandHasCitations: vi.fn(async () => true),
   getTopics,
   getBrandPrompts,
@@ -1200,6 +1203,31 @@ describe('CitationsPage: the Domains and URLs search', () => {
 
 // Development plan, item 05: five classes over the eight source types, a click
 // listing a class's sites, and the forums and review sites of every market.
+describe('CitationsPage: Your pages (#4264, #4265)', () => {
+  it('is read on Summary alone, with the shared filters, after Source classes', async () => {
+    getCitationsOverview.mockResolvedValue(overview(9));
+    getOwnCitedPages.mockClear().mockResolvedValue({
+      answers: 12,
+      pageCount: 1,
+      pages: [],
+      topThree: null,
+      pairCount: 0,
+      promptCount: 0,
+      pairs: [],
+    });
+    await render('all');
+    expect(getOwnCitedPages).not.toHaveBeenCalled();
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await render('all', '&tab=summary&region=us');
+    expect(getOwnCitedPages).toHaveBeenLastCalledWith('b1', sharedFilters());
+    const classes = container.querySelector('[data-slot="source-classes"]')!;
+    const pages = container.querySelector('[data-slot="your-pages"]')!;
+    expect(classes.compareDocumentPosition(pages)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    getOwnCitedPages.mockResolvedValue(null);
+  });
+});
+
 describe('CitationsPage: Source classes', () => {
   const gaps = {
     ...noGaps,

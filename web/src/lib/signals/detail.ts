@@ -34,6 +34,8 @@ export type SignalMetric =
   | 'citation_answers'
   /** Answers citing a source domain. */
   | 'answers_citing'
+  /** Share of the answers citing the brand that cite one page of its. */
+  | 'page_share'
   | 'visibility_score'
   | 'ai_sessions'
   | 'search_clicks'
@@ -55,6 +57,7 @@ export const METRIC_UNITS: Record<SignalMetric, SignalUnit> = {
   mentions: 'count',
   citation_answers: 'count',
   answers_citing: 'count',
+  page_share: 'percent',
   visibility_score: 'points',
   ai_sessions: 'count',
   search_clicks: 'count',
@@ -271,6 +274,12 @@ export function signalChange(signal: Signal): SignalChange | null {
           { metric: 'mention_rate', role: 'window', value: prev, window: 'last_30_days' },
           { metric: 'mention_rate', role: 'window', value: cur, window: 'last_7_days' },
         ],
+      };
+    case 'citations_on_one_page':
+      if (cur === null) return null;
+      return {
+        period: 'last_30_days',
+        figures: [{ metric: 'page_share', role: 'window', value: cur, window: 'last_30_days' }],
       };
     case 'platform_gap':
       if (prev === null || cur === null) return null;

@@ -584,13 +584,16 @@ describe("Tracked Prompts in a brand's first days", () => {
     expect(sheet.props?.initialTab).toBe('improve');
   });
 
-  it('opens on four columns, with + Add column for the rest', async () => {
+  it('opens on every column, with nothing left to add', async () => {
     await render(false);
     const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
-    expect(heads.some((h) => h?.startsWith('Visibility'))).toBe(true);
-    expect(heads.some((h) => h?.startsWith('Positions'))).toBe(true);
-    expect(heads.some((h) => h?.startsWith('Mentions'))).toBe(false);
-    expect(container.querySelector('button[aria-label="Add column"]')).not.toBeNull();
+    for (const name of ['Topic', 'Work', 'Visibility', 'Mentions', 'Positions', 'Source']) {
+      expect(
+        heads.some((h) => h?.startsWith(name)),
+        name,
+      ).toBe(true);
+    }
+    expect(container.querySelector('button[aria-label="Add column"]')).toBeNull();
   });
 
   it('reads and shows none of it for an older brand', async () => {
@@ -697,18 +700,17 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
     withImproving({ p1: AC12 });
   });
 
-  it('shows it under the position only on rows whose Improve action is still tracked', async () => {
+  it('shows it once, under the Work chip, only on rows whose Improve action is still tracked', async () => {
     await render(false);
     // It comes with the table's read: no read of its own, a page or a row at a time.
     expect(improving.getImprovingPrompts).not.toHaveBeenCalled();
     expect(actions.getPromptsPageData).toHaveBeenCalledTimes(1);
     expect(links()).toHaveLength(1);
-    // Work starts hidden: the link sits in the Positions cell.
-    expect(links()[0].closest('td')).toBe(cellOf(prompt, 'Positions'));
+    expect(links()[0].closest('td')).toBe(cellOf(prompt, 'Work'));
     expect(links()[0].title).toBe('Open the Improve tab · AC-12 is still being tracked');
   });
 
-  it('shows it under the Work chip once Work is shown, and only there', async () => {
+  it('shows it under the position once Work is hidden, and only there', async () => {
     actions.getPromptsPageData.mockResolvedValue({
       volumes: [],
       quota: null,
@@ -716,13 +718,11 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
       visibility: {},
       positions: {},
       improving: { p1: AC12 },
-      tableViews: { mine: { order: ['work', 'positions'], hidden: [] }, brand: null },
+      tableViews: { mine: { order: ['work', 'positions'], hidden: ['work'] }, brand: null },
     });
     await render(false);
     expect(links()).toHaveLength(1);
-    const cell = links()[0].closest('td')!;
-    expect(cell).toBe(cellOf(prompt, 'Work'));
-    expect(cell.querySelector('[aria-label="Set work status"]')).not.toBeNull();
+    expect(links()[0].closest('td')).toBe(cellOf(prompt, 'Positions'));
   });
 
   it("opens the prompt's panel on its Improve tab", async () => {
@@ -770,11 +770,10 @@ describe('the Platforms column, with the work status in the row menu and the pan
       el.getAttribute('title'),
     );
 
-  it("shows each prompt's platforms as logos, named on hover, where Work was", async () => {
+  it("shows each prompt's platforms as logos, named on hover, beside Work", async () => {
     await render(false);
     const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
-    expect(heads).toContain('Platforms');
-    expect(heads).not.toContain('Work');
+    expect(heads).toEqual(expect.arrayContaining(['Platforms', 'Work']));
     expect(names(prompt)).toEqual(['ChatGPT']);
     expect(names(three)).toEqual(['ChatGPT', 'Gemini', 'Google AI Overviews']);
   });
@@ -2621,6 +2620,42 @@ describe('Track now', () => {
         { description: 'Daily on-demand analysis limit reached (10/day).' },
       );
       expect(jobStore.saveTrackingJob).not.toHaveBeenCalled();
+    });
+
+    it('says so in the page’s words when the day’s limit for tracking now is reached', async () => {
+      trackNowApi.trackPromptsNow.mockResolvedValue({
+        ok: false,
+        status: 429,
+        message: 'From the API.',
+        code: 'daily_ceiling',
+      });
+      await render(false);
+      await resumeFromRow();
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        "Resumed. It's tracked in the next daily run.",
+        {
+          description:
+            "Today's limit for tracking now is reached. The next daily run asks these prompts.",
+        },
+      );
+    });
+
+    it('says how many wait for the daily run, and saves only those asked', async () => {
+      trackNowApi.trackPromptsNow.mockResolvedValue({
+        ok: true,
+        jobId: 'job-2',
+        count: 1,
+        later: ['p2'],
+      });
+      await render(false);
+      await resumeFromRow();
+      expect(jobStore.saveTrackingJob).toHaveBeenCalledWith(
+        expect.objectContaining({ promptIds: [] }),
+      );
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith('Resumed: tracking 1 prompt now', {
+        description:
+          "1 more prompt is asked in the next daily run: today's limit for tracking now is reached.",
+      });
     });
 
     it('says it has today’s answers when there is nothing to ask', async () => {

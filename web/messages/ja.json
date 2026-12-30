@@ -2557,6 +2557,7 @@
             "latest": "最新データ"
           },
           "metrics": {
+            "page_share": "貴社を引用する回答に占める割合",
             "visibility_rate": "可視化率",
             "mention_rate": "言及率",
             "coverage": "カバレッジ",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "{name}のカバレッジが急落しました",
         "description": "このトピックの{prompts, plural, other {#件のPrompt}}における表示率が、{from}%から{to}%に急落しました。"
+      },
+      "citations_on_one_page": {
+        "title": "引用が1つのページに頼っています：{page}",
+        "description": "過去30日間、貴社を引用した回答の{to}%がこのページを引用しました（{prompts, plural, other {#件のPrompt}}）。"
       },
       "topic_unsteady": {
         "title": "ときどき言及：{name}",
@@ -4553,6 +4558,13 @@
         "titleGeneric": "トピックの露出度を拡大する",
         "description": "このトピックのPromptの一部には表示されていますが、残りはカバーされていません。",
         "goal": "トピック内で不足しているPromptやサブトピックをカバーします。"
+      },
+      "strengthen_second_page": {
+        "title": "{targets}に向けて2つ目のページを強化する",
+        "pageTitle": "2つ目のページを強化する：{page}",
+        "titleGeneric": "2つ目のページを強化する",
+        "description": "貴社を引用する回答のかなりの割合が、同じページを引用しています。2つ目の強いページがあれば、そのページが変わったり順位を落としたりしても引用され続けます。",
+        "goal": "最も引用されているページが、貴社を引用する回答の40%未満になること。"
       },
       "steady_topic_visibility": {
         "title": "{targets}で毎回挙げられるようにする",
@@ -11176,8 +11188,7 @@
         "outsideRemove": "{address} を削除",
         "outsideWrong": "有効なメールアドレスではありません。",
         "outsideHint": "最大{max}件まで。実行ごとにサマリーとPDFを含むメールが作成されます。送信トレイで「送信」をクリックするまで送信されません。",
-        "outsideRole": "ワークスペース外のユーザーを追加できるのは管理者とマネージャーのみです。",
-        "outsideTrial": "無料トライアルでは利用できません。ワークスペース外のユーザーにメールを送信するにはプランを選択してください。"
+        "outsideRole": "ワークスペース外のユーザーを追加できるのは管理者とマネージャーのみです。"
       },
       "errors": {
         "not_found": "このジョブは削除されました。",
@@ -11189,7 +11200,7 @@
         "prompt": "実行ごとにChatが行う処理を指定してください。",
         "zone": "リストからタイムゾーンを選択してください。",
         "outside_role": "ワークスペース外のユーザーを追加できるのは管理者とマネージャーのみです。",
-        "outside_trial": "無料トライアルではワークスペース外のユーザーを追加できません。",
+        "outside_plan": "ワークスペース外のユーザーを追加できるのは代理店プランのみです。",
         "outside_max": "ジョブあたり最大5人までワークスペース外のユーザーを追加できます。",
         "outside_invalid": "メールアドレスを確認してください。",
         "failed": "処理できませんでした。もう一度お試しください。"
@@ -14850,6 +14861,71 @@
       "failed": "エージェントが失敗しました"
     },
     "library": {
+      "result": {
+        "column": "結果",
+        "info": "公開後30日目、60日目、90日目までの各30日間を、公開前の30日間と比べます。行には最新の結果が表示されます。結果はAIの引用数で判定し、10件以上の引用と、20%かつ5件以上の変化が必要です。",
+        "filters": {
+          "all": "すべて",
+          "gained": "増加",
+          "flat": "明確な変化なし",
+          "lost": "減少",
+          "early": "まだ早い"
+        },
+        "states": {
+          "gained": "増加",
+          "flat": "明確な変化なし",
+          "lost": "減少",
+          "low": "サンプル数少",
+          "early": "まだ早い",
+          "noAddress": "公開アドレスなし",
+          "offDomain": "自社ドメイン外",
+          "untracked": "未計測",
+          "trackedLate": "比較不可",
+          "trackingChanged": "比較不可"
+        },
+        "first": "最初の結果：{date}",
+        "fromTo": "引用 {prev} → {cur} 件",
+        "count": "{count, plural, other {引用 # 件}}",
+        "day": "{day}日目",
+        "open": "{title}の成績表を開く",
+        "empty": "この結果の公開ページはありません。",
+        "loadError": "結果を読み込めませんでした。",
+        "retry": "再試行",
+        "card": {
+          "title": "コンテンツ成績表",
+          "published": "公開日：{date}",
+          "stages": "公開後の日数",
+          "ready": "{date}に準備完了",
+          "earlyTitle": "最初の結果は{date}",
+          "earlyBody": "丸30日が経過するまでは比較しません。",
+          "notMeasured": "未計測",
+          "nothingBefore": "公開前のデータなし",
+          "notCompared": "比較不可",
+          "before": "公開前 {count}",
+          "note": "{day}日目までの30日間を、公開前の30日間と比べています。変化の理由はこのページだけではない可能性があります。",
+          "noteNew": "{day}日目までの30日間の数値です。新しいページのため、比較できる公開前のデータはありません。ほかの要因が影響した可能性もあります。"
+        },
+        "why": {
+          "noAddress": "このページは公開アドレスなしで公開済みになっているため、結果がありません。エディターの「公開済み」ボタンからアドレスを入力してください。",
+          "offDomain": "このページのアドレスはブランドのドメインにないため、結果を計測できません。",
+          "untracked": "この30日間のすべてでPromptsが追跡されていないため、引用を数えられません。",
+          "trackedLate": "公開前の30日間のすべてでPromptsが追跡されていないため、引用を比較できません。",
+          "trackingChanged": "追跡したAI回答の数が公開前と大きく異なるため、引用を公平に比較できません。"
+        },
+        "clicks": {
+          "none": "GoogleクリックにはSearch Consoleが必要です。",
+          "late": "この期間の最後の数日分は、まだSearch Consoleに届いていません。",
+          "kept": "Search Consoleの保存日数には限りがあり、この期間はもう対象外です。",
+          "before": "Search Consoleが公開前の30日間すべてを対象としていないため、クリックは比較していません。"
+        },
+        "improve": {
+          "lost": "{day}日目までに引用が減りました。",
+          "flat": "{day}日目までに明確な変化はありません。",
+          "low": "{day}日目までの引用が少数です。",
+          "body": "現在のAI回答に合わせてページを強化しましょう。",
+          "button": "改善"
+        }
+      },
       "export": {
         "button": "エクスポート",
         "hint": "ここに一覧表示されている下書きをページとともにダウンロードします",
@@ -21800,6 +21876,8 @@
       "startedBody": "回答は数分以内に届きます。進行中の実行状況は可視性で確認できます。",
       "failed": "追跡を開始できませんでした",
       "alreadyAnswered": "これらのPromptにはすでに回答があります。",
+      "laterBody": "{count, plural, other {残り # 件のPromptは次回の日次実行で質問されます。}}本日の即時トラッキングの上限に達しました。",
+      "ceiling": "本日の即時トラッキングの上限に達しました。これらのPromptは次回の日次実行で質問されます。",
       "bulkSome": "今すぐ{count}件を追跡",
       "bulkTitle": "{count, plural, other {まだ回答のない選択した#件のPromptの追跡を開始}}",
       "resumedTracking": "{count, plural, other {再開しました：#件のPromptを今すぐトラッキング中}}",
@@ -23881,6 +23959,30 @@
         "notCited": "引用なし"
       }
     },
+    "yourPages": {
+      "title": "あなたのページ",
+      "info": "サイトを引用した回答が対象です。1つの回答が2つのページを引用した場合は、両方を数えます。同じページの異なるアドレスは1ページとして数えます。",
+      "question": "サイトを引用した{count, plural, other {#件の回答}}には、どのページが含まれていますか？",
+      "home": "{site}（トップページ）",
+      "prompts": "{count, plural, other {#件のPrompt}}",
+      "dependentTitle": "サイトを引用した回答の{pct}が、1つのページを引用しています。",
+      "dependentBody": "このページが変わったり順位を落としたりすると、AIでの可視性の多くが一緒に下がる可能性があります。同じPromptに向けて2つ目のページを強化しましょう。",
+      "topThree": "最も引用されている3つのページは、これらの回答の{pct}に含まれています。",
+      "seePrompts": "{count, plural, other {#件のPrompt}}を見る",
+      "tooFew": "{count, plural, =0 {この期間にサイトを引用した回答はありません。} other {この期間にサイトを引用した回答は#件だけです。}} ページの比較には少なくとも{min}件が必要です。",
+      "pairsTitle": "入れ替わりで引用されるページ",
+      "pairsInfo": "同じPromptで、AIがあるときは一方のページを、別のときはもう一方のページを引用しています。同じ回答で両方が引用されている場合は問題ないため、ここには表示しません。トップページも対象外です。",
+      "pairsCount": "{pairs, plural, other {#組}}",
+      "pairsTip": "一方をメインのページに決めてもう一方からリンクするか、それぞれに別の質問を割り当ててください。",
+      "noPairs": "同じPromptで入れ替わりになっているページはありません。",
+      "together": "同時に{pct}",
+      "neverTogether": "同時の引用なし",
+      "improve": "改善",
+      "improvePage": "{page}を改善",
+      "promptAnswers": "{main} / {other}件の回答",
+      "morePrompts": "ほか{count, plural, other {#件のPrompt}}",
+      "morePairs": "さらに{count, plural, other {#組}}を表示"
+    },
     "addCompetitor": {
       "added": "{domain} を競合として追加しました",
       "failed": "このドメインを競合として追加できませんでした。もう一度お試しください。",
@@ -24732,6 +24834,7 @@
       "views": {
         "all": "すべて",
         "never": "表示なし",
+        "bestSellers": "売れ筋・AI未表示",
         "notClicked": "表示あり・クリックなし",
         "notBought": "クリックあり・購入なし",
         "topSellers": "AI経由の売れ筋商品"
@@ -24768,6 +24871,60 @@
         "notClicked": "表示された商品にはすべて、ページへのAI訪問がありました。",
         "notBought": "AI訪問があったすべての商品で注文が発生しました。",
         "topSellers": "この期間、商品ページを起点とするAI訪問からの注文はありませんでした。"
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "販売数 · {days}日間",
+          "revenue": "売上",
+          "stock": "在庫",
+          "asked": "AIに質問した？"
+        },
+        "stock": {
+          "in_stock": "在庫あり",
+          "low": "残りわずか"
+        },
+        "asked": {
+          "never": "カテゴリに関する{count, plural, other {#件}}のPromptで<b>一度も表示なし</b>",
+          "waiting": "カテゴリに関するPrompt{count, plural, other {#件}}、まだ回答なし",
+          "none": "カテゴリに関するPromptなし"
+        },
+        "improve": "改善",
+        "improveLabel": "{product}のページを改善",
+        "addPrompt": "Promptを追加",
+        "addPromptLabel": "{product}のPromptを追加",
+        "period": "過去{days}日間、すべてのプラットフォームと地域",
+        "source": {
+          "store": "販売データ: ストアの注文",
+          "analytics": "販売データ: Google Analytics",
+          "marketplace": "販売データ: マーケットプレイスの注文"
+        },
+        "aboutLabel": "このリストについて",
+        "about": "最も売れた{count}商品のうち、同じ期間にどのAI回答の商品カードにも表示されなかった商品です。 上のフィルターはこのリストに影響しません。 売り切れの商品は表示されません。",
+        "match": "商品のカテゴリ名または商品名の単語を含むPrompt、またはそこから提案されたPromptを数えます。",
+        "connect": {
+          "title": "販売データを接続",
+          "text": "どの商品がよく売れているかを、Google Analyticsの商品売上または接続済みのストアから読み取ります。",
+          "button": "接続"
+        },
+        "noSales": {
+          "title": "過去{days}日間の商品売上なし",
+          "text": "接続済みのソースに、この期間の商品売上がまだありません。Google Analyticsから送るにはeコマース計測が必要です。"
+        },
+        "noMatch": {
+          "title": "販売データがまだカタログと一致していません",
+          "text": "過去{days}日間に売れた商品のうち{count, plural, other {#件}}は、SKU、GTIN、名前のいずれでもカタログに見つかりませんでした。"
+        },
+        "allShown": {
+          "title": "売れ筋商品はAIに表示されています",
+          "text": "最も売れた{count, plural, other {#商品}}は、過去{days}日間にすべて1件以上のAI回答に表示されました。",
+          "inStock": "在庫のある売れ筋商品は、過去{days}日間にすべて1件以上のAI回答に表示されました。"
+        },
+        "foot": {
+          "listed": "最も売れた{count, plural, other {#商品}}のうち{listed}件。",
+          "soldOut": "ほか{count, plural, other {#件}}は売り切れです。",
+          "unmatched": "売れた商品{count, plural, other {#件}}はカタログと一致しないため、表示していません。"
+        },
+        "failed": "現在、売れ筋商品を読み取れませんでした。"
       },
       "capped": "{total}件中{shown}件の商品を表示中（AIに表示された、またはアクセスがあった商品を優先して表示しています）。",
       "more": "さらに{count}件表示",
@@ -25406,7 +25563,22 @@
     "newCount": "新規 +{count}",
     "notes": "メモ",
     "notesHint": "この期間に、追跡している回答以外で起きたことをチームが書いたものです。背景情報であり、測定された原因ではありません。",
-    "goal": "目標"
+    "goal": "目標",
+    "comment": {
+      "title": "コメント",
+      "from": "{name} からのコメント",
+      "infoLabel": "コメントを読む人",
+      "info": "エグゼクティブサマリーの上に表示されます。レポート、リンク、PDF を開いた全員が読めます。AI はこの文章を読まず、変更もしません。",
+      "placeholder": "この期間に行ったことと、次に行うことを書いてください。",
+      "count": "{count} / {max}",
+      "add": "コメントを追加",
+      "edit": "編集",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "remove": "削除",
+      "saveFailed": "コメントを保存できませんでした。もう一度お試しください。",
+      "notInPdf": "PDF ではこの文字を印刷できません。代わりにオンラインのレポートを案内します。"
+    }
   },
   "reportShare": {
     "title": "このレポートを共有",
@@ -26983,6 +27155,9 @@
       "who": "通知を受け取るのは、「自分のメール」で<b>変化アラート</b>をオンにしているブランドのメンバー（ブランドごとに最大1日1通）と、<b>変化アラートを検出</b>にチェックを入れたブランドの Webhook です。変化は 視認性 › 概要 にも表示されます。"
     },
     "outsideEmails": {
+      "channelsTitle": "SlackとWebhookへのDaily Pulse",
+      "channelsDescription": "各ブランドのDaily PulseをSlackチャンネルとWebhookに送る頻度です。",
+      "savedAddresses": "ワークスペース外のこれらのアドレスには、このブランドのメールがまだ届いています。不要なものを削除して保存してください。",
       "title": "ワークスペース外の人に送信",
       "description": "Ansvisorのシートを持たないクライアントやマネージャーにも、ブランドのサマリーを送信できます。承認メールやアカウント関連のメールは送信されません。",
       "sends": "Daily Pulse · AI Trafficの週次ダイジェスト · 月次サマリー",

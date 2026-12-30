@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Input } from '@/components/ui/input';
 import type { GuideArea, GuideRow } from '@/lib/guide';
-import { GUIDE_TOPICS, topicsOf, type GuideTopic } from '@/lib/guide-topics';
+import { GUIDE_TOPICS, topicsFor, topicsOf, type GuideTopic } from '@/lib/guide-topics';
 import { walkStart } from '@/lib/guide-walks';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
@@ -199,6 +199,7 @@ export function GuideTopics({
   OpenLink,
   pages,
   canManage,
+  clientSending,
   done,
   onDo,
   ask,
@@ -212,6 +213,7 @@ export function GuideTopics({
   /** The pages the person can open, by path. */
   pages: ReadonlySet<string>;
   canManage: boolean;
+  clientSending: boolean;
   /** The topics done together to the end. */
   done: ReadonlySet<string>;
   /** Does a topic together on its page; none where there is nothing to do it on. */
@@ -223,7 +225,13 @@ export function GuideTopics({
   const tAll = useTranslations();
   const t = useTranslations('guide');
   const names = useGuideNames();
-  const all = useMemo(() => topicsOf(area.rows.map((row) => row.id)), [area.rows]);
+  const all = useMemo(
+    () =>
+      topicsOf(area.rows.map((row) => row.id)).filter(
+        ({ topic }) => topicsFor([topic], clientSending).length > 0,
+      ),
+    [area.rows, clientSending],
+  );
 
   const [tab, setTab] = useState(area.rows[0]?.id ?? '');
   const [open, setOpen] = useState('');
@@ -244,7 +252,7 @@ export function GuideTopics({
   const row = area.rows.find((each) => each.id === tab) ?? area.rows[0];
   if (!row) return null;
   const lockedTab = lockedLabel(row);
-  const topics = GUIDE_TOPICS[row.id] ?? [];
+  const topics = topicsFor(GUIDE_TOPICS[row.id] ?? [], clientSending);
   const topic = topics.find((each) => each.id === open) ?? topics[0];
   const pick = (nextTab: string, nextTopic: string) => {
     setTab(nextTab);

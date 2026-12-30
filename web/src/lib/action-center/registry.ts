@@ -66,6 +66,7 @@ export type ActionKind =
   | 'product_pages_optimize'
   | 'protect_visibility'
   | 'protect_valuable_citations'
+  | 'strengthen_second_page'
   | 'protect_ai_traffic_pages'
   | 'defend_competitor_gains'
   | 'protect_topic_leadership'
@@ -324,6 +325,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'product_pages_optimize',
   'protect_visibility',
   'protect_valuable_citations',
+  'strengthen_second_page',
   'protect_ai_traffic_pages',
   'defend_competitor_gains',
   'protect_topic_leadership',

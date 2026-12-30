@@ -32,10 +32,11 @@ vi.mock('@/lib/supabase/server', () => ({
     }),
   }),
 }));
-vi.mock('../run-api', () => ({ chatActor: vi.fn() }));
-vi.mock('../agents', () => ({ readAgentContext: vi.fn() }));
+const chat = vi.hoisted(() => ({ actor: vi.fn(), context: vi.fn() }));
+vi.mock('../run-api', () => ({ chatActor: chat.actor }));
+vi.mock('../agents', () => ({ readAgentContext: chat.context }));
 
-const { readMyWorkAreas } = await import('./ready-setup');
+const { readMyWorkAreas, readOfferedPresets } = await import('./ready-setup');
 
 beforeEach(() => {
   db.user = { id: 'user-1' };
@@ -64,5 +65,26 @@ describe('readMyWorkAreas', () => {
     expect(await readMyWorkAreas()).toEqual([]);
     expect(log).toHaveBeenCalledTimes(1);
     log.mockRestore();
+  });
+});
+
+describe('readOfferedPresets', () => {
+  const ids = async () => (await readOfferedPresets()).map((preset) => preset.id);
+
+  it('offers the Agency Client Reporter on an agency plan or self-hosted only', async () => {
+    chat.actor.mockResolvedValue({ organizationId: 'o1' });
+    for (const [plan, offered] of [
+      [{ selfHosted: false, contractPlan: 'agency_10' }, true],
+      [{ selfHosted: true }, true],
+      [{ selfHosted: false, contractPlan: null }, false],
+    ] as const) {
+      chat.context.mockResolvedValue({ plan });
+      const list = await ids();
+      expect(list.includes('agency-reporter')).toBe(offered);
+      expect(list).toContain('weekly-report');
+    }
+    // A workspace that can't be read.
+    chat.context.mockResolvedValue(null);
+    expect(await ids()).not.toContain('agency-reporter');
   });
 });

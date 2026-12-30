@@ -288,6 +288,9 @@ export function presetsOnInstall(
     .map((preset) => presetOnInstall(preset, organizationId));
 }
 
+/** The agent made for agencies' client reports: only where sending to clients is offered. */
+export const CLIENT_PRESET = 'agency-reporter';
+
 /** A preset "Use this agent" may open: a ready one this install (or workspace) offers, by its id. */
 export function readyPreset(
   id: string | null | undefined,

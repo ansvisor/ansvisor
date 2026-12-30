@@ -1,5 +1,6 @@
 import messages from '../../../messages/en.json';
 import type { ReportPayload } from '@/lib/actions/reports';
+import type { ReportComment } from '@/lib/reports/comment';
 
 /**
  * A saved report as an editable deck (issue #2298): the slide model Chat's
@@ -17,6 +18,8 @@ export interface PresentationReport {
   date_from: string;
   date_to: string;
   payload: ReportPayload;
+  /** The team's comment (#4266), shown before the summary as it was written. */
+  comment?: ReportComment | null;
 }
 
 /** One KPI cell on the metrics slide. */
@@ -63,6 +66,9 @@ export const PRESENTATION_TABLE_ROWS = 10;
 /** The most characters of the summary one slide holds. */
 export const PRESENTATION_SUMMARY_CHARS = 1200;
 
+/** A comment has short paragraphs, which take more room than the summary's. */
+const COMMENT_SLIDE_CHARS = 900;
+
 /** Section names as the Reports page names them (reports.sections), the id if unknown. */
 const SECTION_LABELS =
   (messages as unknown as { reports?: { sections?: Record<string, string> } }).reports?.sections ??
@@ -87,6 +93,19 @@ function changeText(change: number | null | undefined): string {
   return ` (${rounded >= 0 ? '+' : ''}${rounded}%)`;
 }
 
+/** A comment in slide-sized parts, split on a word. */
+function slideParts(text: string): string[] {
+  const parts: string[] = [];
+  let rest = text;
+  while (rest.length > COMMENT_SLIDE_CHARS) {
+    const cut = rest.slice(0, COMMENT_SLIDE_CHARS).search(/\s\S*$/);
+    const at = cut > 0 ? cut : COMMENT_SLIDE_CHARS;
+    parts.push(rest.slice(0, at).trimEnd());
+    rest = rest.slice(at).trimStart();
+  }
+  return [...parts, rest];
+}
+
 /** The report as slides, in deck order. A section absent from the payload makes no slide. */
 export function presentationSlides(report: PresentationReport): PresentationSlide[] {
   const p = report.payload;
@@ -99,6 +118,20 @@ export function presentationSlides(report: PresentationReport): PresentationSlid
       period: `${report.date_from} – ${report.date_to}`,
     },
   ];
+
+  // Up to 1,500 characters: two slides at most, so none of it is cut.
+  if (report.comment) {
+    const from = report.comment.workspace;
+    for (const [index, part] of slideParts(report.comment.text).entries()) {
+      slides.push({
+        kind: 'summary',
+        heading: `${from ? `Comment from ${from}` : 'Comment'}${index > 0 ? ' (continued)' : ''}`,
+        note,
+        paragraphs: part.split(/\n+/),
+        excerpt: false,
+      });
+    }
+  }
 
   const summary = p.summaryText?.trim();
   if (summary) {

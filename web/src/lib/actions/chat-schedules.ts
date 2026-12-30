@@ -32,7 +32,7 @@ import {
   type ScheduleReader,
   type ScheduleRunView,
 } from '@/lib/chat/schedule/views';
-import { outsideLockOf } from '@/lib/chat/schedule/outside';
+import { outsideLockOf, type OutsideLock } from '@/lib/chat/schedule/outside';
 import { WHEN_MAX_LENGTH } from '@/lib/chat/schedule/when';
 import { runJobNow, type RunNowResult } from '@/lib/chat/schedule/worker';
 import { asViewer } from '@/lib/chat/viewer-locale';
@@ -170,13 +170,13 @@ export async function listChatSchedules(brandId?: string): Promise<ScheduleListR
 
 /**
  * A job's page: the job and its last 20 runs, and why the person can't add
- * an address outside the workspace (W4-28: `role`, `trial`; null when they
+ * an address outside the workspace (W4-28: `plan`, `role`; null when they
  * can); null when they can't see it.
  */
 export async function getChatSchedule(id: string): Promise<{
   job: ScheduleListItem;
   runs: ScheduleRunView[];
-  outsideLock: 'role' | 'trial' | null;
+  outsideLock: OutsideLock | null;
 } | null> {
   if (!z.guid().safeParse(id).success) return null;
   const me = await reader();

@@ -23,6 +23,7 @@ import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { summarizeCitationPositions, type CitationPositionSummary } from '@/lib/citation-position';
 import { readCitationPositions } from '@/lib/citation-position-read';
 import { previousWindow } from '@/lib/prompt-position-summary';
+import { readOwnCitedPages, type OwnCitedPages } from '@/lib/citations/own-pages';
 import {
   groupYoutubeUrls,
   youtubeVideoId,
@@ -597,6 +598,42 @@ export async function getCitationPositionSummary(
     promptIds,
   });
   return summarizeCitationPositions(rows);
+}
+
+// ─── Your pages (#4264, #4265) ──────────────────────────────────────────────
+
+/** The day after a 'YYYY-MM-DD', at 00:00 UTC. */
+function dayAfter(day: string): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString();
+}
+
+/**
+ * Citations › Summary › Your pages: over the page's window and filters, the
+ * brand's own pages cited in most of the answers citing its site, and the
+ * pairs of them that take turns on a prompt (own_cited_pages, 00808). The
+ * window is the one the daily rollups answer the other cards with, so the
+ * figures are of the same days. Through the caller's client: the function
+ * checks brand access. Null before 00808 is applied.
+ */
+export async function getOwnCitedPages(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<OwnCitedPages | null> {
+  const supabase = await dbClient();
+  const window = await rollupWindow(supabase, brandId, filters);
+  const raw = resolveDateRange(filters);
+  const { data, error } = await supabase.rpc('own_cited_pages', {
+    p_brand_id: brandId,
+    p_from: window ? window.dayFrom && `${window.dayFrom}T00:00:00.000Z` : raw.from,
+    p_until: window ? window.dayTo && dayAfter(window.dayTo) : expandDateToEndOfDay(raw.to),
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+    p_prompt_ids: filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return readOwnCitedPages(data);
 }
 
 // ─── Competitor Gaps (#300) ─────────────────────────────────────────────────
