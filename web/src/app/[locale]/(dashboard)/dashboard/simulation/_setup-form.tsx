@@ -52,7 +52,8 @@ export function SetupForm({
   setup: SimulationSetup;
   /** The last run didn't finish: only its start is left to press. */
   again: boolean;
-  onStarted: (runId: string, choice: SimulationChoice) => void;
+  /** `byTopic`: its prompts were last picked by topic. */
+  onStarted: (runId: string, choice: SimulationChoice, byTopic: boolean) => void;
   /** Opens the personas, to change them. */
   onCustomers: () => void;
 }) {
@@ -126,7 +127,7 @@ export function SetupForm({
         const result = await startSimulation(brandId, choice).catch(
           () => ({ ok: false, failure: 'failed' }) as const,
         );
-        if (result.ok) onStarted(result.runId, choice);
+        if (result.ok) onStarted(result.runId, choice, source === 'topic');
         else setFailure(result.failure);
       });
     },

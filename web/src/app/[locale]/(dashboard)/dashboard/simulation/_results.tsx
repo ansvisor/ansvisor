@@ -1,75 +1,61 @@
 'use client';
 
-import { Fragment, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { FileText, ListChecks, Tags, UsersRound } from 'lucide-react';
 import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { GOLD_SELECTED } from '@/components/ui/selected';
-import { platformLabel } from '@/config/platform-labels';
 import {
   groupResults,
-  platformAverage,
   RESULT_STAGES,
-  type ResultRow,
+  RESULT_VIEWS,
+  type ResultPlace,
+  type ResultView,
   type SimulationResults,
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
+import { Choice } from './_choice';
 import { DownloadAll } from './_download';
 import { PredictionView } from './_prediction';
-import { ResultCard, ShareBars, TableOrList, Untested, usePercent } from './_result-parts';
+import { Untested } from './_result-parts';
+import { PagesView } from './_results-pages';
+import { PersonasView } from './_results-personas';
+import { PromptsView } from './_results-prompts';
+import { TopicsView, TopicView } from './_results-topics';
 
-/** The latest run's results: one stage at a time, then one question in detail. */
-export function ResultsView({ brandId, results }: { brandId: string; results: SimulationResults }) {
+const ICONS: Record<ResultView, typeof FileText> = {
+  prompts: ListChecks,
+  topics: Tags,
+  personas: UsersRound,
+  pages: FileText,
+};
+
+/** The latest run's results, in four views: one stage at a time, then one topic or prompt in detail. */
+export function ResultsView({
+  brandId,
+  results,
+  place,
+  onPlace,
+  onTry,
+}: {
+  brandId: string;
+  results: SimulationResults;
+  place: ResultPlace;
+  onPlace: (place: ResultPlace) => void;
+  /** Goes on to "what if" for one result. */
+  onTry: (id: string) => void;
+}) {
   const t = useTranslations('simulation.results');
   const format = useFormatter();
-  const percent = usePercent();
   const { run, rows } = results;
   const stages = RESULT_STAGES.filter((stage) => rows.some((r) => r.stage === stage));
-  const [picked, setStage] = useState(stages[0]);
-  const [open, setOpen] = useState<string | null>(null);
   // A newer run may have no row of the stage picked before.
-  const stage = stages.includes(picked) ? picked : stages[0];
-
-  const shown = rows.filter((r) => r.stage === stage);
-  const platforms = orderPlatforms([...new Set(shown.map((r) => r.platform))]);
-  const topics = groupResults(shown);
-  const questions = topics.flatMap((group) => group.questions);
-  const bars = platforms
-    .map((id) => ({
-      id,
-      label: platformLabel(id),
-      share: platformAverage(questions, id) ?? 0,
-      own: true,
-    }))
-    .sort((a, b) => b.share - a.share);
+  const stage = place.stage && stages.includes(place.stage) ? place.stage : stages[0];
+  const go = (next: Partial<ResultPlace>) => onPlace({ ...place, ...next });
 
   if (!run || !stage) return <p className="text-sm text-muted-foreground">{t('none')}</p>;
 
-  const opened = rows.find((r) => r.id === open);
-  if (opened) {
-    return (
-      <PredictionView
-        key={opened.id}
-        brandId={brandId}
-        row={opened}
-        others={rows.filter((r) => r.promptKey === opened.promptKey && r.stage === opened.stage)}
-        onOpen={setOpen}
-        onBack={() => setOpen(null)}
-      />
-    );
-  }
-
-  // A run without topics has no heading rows to show.
-  const withTopics = topics.some((g) => g.topic);
   const day = (value: string) =>
     format.dateTime(new Date(`${value}T00:00:00Z`), {
       day: 'numeric',
@@ -77,166 +63,142 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
       month: 'long',
       timeZone: 'UTC',
     });
-  const cell = (share: number | null) => (share === null ? '–' : percent(share));
-
-  type Question = (typeof questions)[number];
-  const rivalOf = (q: Question) =>
-    q.rival
-      ? t('rivalCell', {
-          name: q.rival.name,
-          share: percent(q.rival.share),
-          platform: platformLabel(q.rival.platform),
-        })
-      : t('noRival');
-  /** Opens one result; `named` says its platform too, where no column does. */
-  const openButton = (q: Question, row: ResultRow, named = false) => (
-    <button
-      key={row.id}
-      type="button"
-      // Its number is the result: it stays in the card's picture.
-      data-card-image="keep"
-      onClick={() => setOpen(row.id)}
-      aria-label={t('openCell', {
-        question: q.text,
-        platform: platformLabel(row.platform),
-        share: percent(row.share),
-      })}
-      className={cn(
-        'cursor-pointer rounded-md border px-2 py-1 font-medium tabular-nums transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        named && 'flex w-full items-center justify-between gap-3 px-3 py-2',
-      )}
-    >
-      {named && <span className="font-normal">{platformLabel(row.platform)}</span>}
-      <span>{percent(row.share)}</span>
-    </button>
-  );
-
-  const table = (
-    <Table scrollHint>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="min-w-56">{t('questionColumn')}</TableHead>
-          {platforms.map((id) => (
-            <TableHead key={id} className="text-end">
-              {platformLabel(id)}
-            </TableHead>
-          ))}
-          <TableHead className="min-w-40">{t('rivalColumn')}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {topics.flatMap((group) => [
-          withTopics && (
-            <TableRow key={`topic-${group.topic?.id ?? ''}`} className="bg-muted/40 font-medium">
-              <TableCell className="whitespace-normal">
-                {group.topic?.name ?? t('noTopic')}
-              </TableCell>
-              {platforms.map((id) => (
-                <TableCell key={id} className="text-end tabular-nums">
-                  {cell(platformAverage(group.questions, id))}
-                </TableCell>
-              ))}
-              <TableCell />
-            </TableRow>
-          ),
-          ...group.questions.map((q) => (
-            <TableRow key={q.key}>
-              <TableCell className="break-words whitespace-normal">
-                <bdi>{q.text}</bdi>
-              </TableCell>
-              {platforms.map((id) => {
-                const row = q.byPlatform.get(id);
-                return (
-                  <TableCell key={id} className="text-end tabular-nums">
-                    {row ? openButton(q, row) : '–'}
-                  </TableCell>
-                );
-              })}
-              <TableCell className="whitespace-normal">{rivalOf(q)}</TableCell>
-            </TableRow>
-          )),
-        ])}
-      </TableBody>
-    </Table>
-  );
-  const list = (
-    <div className="space-y-5">
-      {topics.map((group) => (
-        <section key={group.topic?.id ?? ''} className="space-y-3">
-          {withTopics && (
-            <div className="rounded-lg bg-muted/40 px-3 py-2">
-              <h3 className="font-medium break-words">{group.topic?.name ?? t('noTopic')}</h3>
-              <p className="text-[13px] text-muted-foreground">
-                {platforms.map((id, i) => (
-                  <Fragment key={id}>
-                    {i > 0 && ' · '}
-                    <span className="whitespace-nowrap">
-                      {platformLabel(id)} {cell(platformAverage(group.questions, id))}
-                    </span>
-                  </Fragment>
-                ))}
-              </p>
-            </div>
-          )}
-          <ul className="divide-y">
-            {group.questions.map((q) => (
-              <li key={q.key} className="space-y-2 py-3 first:pt-0 last:pb-0">
-                <p className="font-medium break-words">
-                  <bdi>{q.text}</bdi>
-                </p>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-1.5">
-                  {platforms.map((id) => {
-                    const row = q.byPlatform.get(id);
-                    return row && openButton(q, row, true);
-                  })}
-                </div>
-                <p className="break-words text-muted-foreground">
-                  {t('rivalColumn')}: <span className="text-foreground">{rivalOf(q)}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-
   const days = t('days', { from: day(run.fromDay), to: day(run.toDay) });
+
+  const opened = rows.find((r) => r.id === place.open);
+  if (opened) {
+    return (
+      <PredictionView
+        brandId={brandId}
+        row={opened}
+        rows={rows}
+        onOpen={(open) => go({ open, stage: rows.find((r) => r.id === open)!.stage })}
+        onBack={() => go({ open: null })}
+        onTry={() => onTry(opened.id)}
+      />
+    );
+  }
+
+  const shown = rows.filter((r) => r.stage === stage);
+  const platforms = orderPlatforms([...new Set(shown.map((r) => r.platform))]);
+  const topics = groupResults(shown);
+  const topicOf = (id: string) =>
+    results.topics.find((topic) => topic.stage === stage && (topic.topicId ?? '') === id);
+  const topic = topics.find((g) => (g.topic?.id ?? '') === place.topic);
+  const summary = topic && topicOf(place.topic!);
+  const open = (id: string) => go({ open: id });
+  // Each agent decides once for each result.
+  const decisions = shown.length * run.customers;
+  const own = Math.round(shown.reduce((sum, r) => sum + (r.share * run.customers) / 100, 0));
+  const count = (id: (typeof stages)[number]) =>
+    new Set(rows.filter((r) => r.stage === id).map((r) => r.promptKey)).size;
 
   return (
     // A picture leaves the page, so it says what it is too.
     <CardImageScope range={`${days} ${t('notForecast')}`}>
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Untested text={days} />
-          <DownloadAll brandId={brandId} results={results} days={days} />
-        </div>
-        {stages.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {stages.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={id === stage}
-                onClick={() => setStage(id)}
-                className={cn(
-                  'cursor-pointer rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                  id === stage ? cn('border-transparent', GOLD_SELECTED) : 'bg-card hover:bg-muted',
-                )}
-              >
-                {t(`stages.${id}`)}
-              </button>
-            ))}
-            <InfoTip label={t('stageHelpLabel')} text={t('stageHelp')} />
-          </div>
-        )}
-        <ResultCard image="simulation-results" title={t(`${stage}.question`)} hint={t('tableHelp')}>
-          <TableOrList table={table} list={list} />
-        </ResultCard>
-        {bars.length > 1 && (
-          <ResultCard image="simulation-platforms" title={t('platforms')}>
-            <ShareBars bars={bars} />
-          </ResultCard>
+        {topic && summary ? (
+          <TopicView
+            stage={stage}
+            topic={topic}
+            summary={summary}
+            platforms={platforms}
+            onOpen={open}
+            onBack={() => go({ topic: null })}
+          />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Untested text={days} />
+              <DownloadAll brandId={brandId} results={results} days={days} />
+            </div>
+            <div
+              role="group"
+              aria-label={t('views.label')}
+              className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+            >
+              {RESULT_VIEWS.map((id) => {
+                const Icon = ICONS[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={id === place.view}
+                    onClick={() => go({ view: id })}
+                    className={cn(
+                      'flex min-w-0 cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                      id === place.view
+                        ? cn('border-transparent', GOLD_SELECTED)
+                        : 'bg-card hover:bg-muted',
+                    )}
+                  >
+                    <Icon className="mt-0.5 hidden size-4 shrink-0 sm:block" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block font-medium break-words">{t(`views.${id}`)}</span>
+                      <span className="block text-[13px] break-words opacity-75">
+                        {t(`views.${id}Hint`)}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {stages.map((id) => (
+                <Choice
+                  key={id}
+                  on={id === stage}
+                  onClick={() => go({ stage: id })}
+                  className={cn('py-1.5', id !== stage && 'bg-card')}
+                >
+                  {t(`stages.${id}`)}
+                  <span className="tabular-nums opacity-70">{format.number(count(id))}</span>
+                </Choice>
+              ))}
+              <InfoTip label={t('stageHelpLabel')} text={t('stageHelp')} />
+            </div>
+            <p className="flex items-center gap-1.5 text-base font-medium">
+              <span>
+                {t(`${stage}.headline`, {
+                  own: format.number(own),
+                  all: format.number(decisions),
+                })}
+              </span>
+              <InfoTip label={t(`${stage}.question`)} text={t('headlineHelp')} />
+            </p>
+            {place.view === 'prompts' && (
+              <PromptsView
+                stage={stage}
+                questions={topics.flatMap((g) => g.questions)}
+                platforms={platforms}
+                onOpen={open}
+              />
+            )}
+            {place.view === 'topics' && (
+              <TopicsView
+                stage={stage}
+                topics={topics}
+                summaryOf={topicOf}
+                platforms={platforms}
+                onOpen={(id) => go({ topic: id })}
+              />
+            )}
+            {place.view === 'personas' && (
+              <PersonasView
+                stage={stage}
+                personas={results.personas.filter((p) => p.stage === stage)}
+                platforms={platforms}
+              />
+            )}
+            {place.view === 'pages' && (
+              <PagesView
+                key={stage}
+                questions={topics.flatMap((g) => g.questions)}
+                platforms={platforms}
+                onOpen={open}
+              />
+            )}
+          </>
         )}
       </div>
     </CardImageScope>

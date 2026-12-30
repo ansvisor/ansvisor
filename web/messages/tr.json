@@ -23953,7 +23953,8 @@
     "tabs": {
       "results": "Sonuçlar",
       "setup": "Kurulum",
-      "customers": "Personalar"
+      "customers": "Personalar",
+      "whatIf": "Ya şöyle olsaydı?"
     },
     "results": {
       "none": "Henüz sonuç yok.",
@@ -23967,39 +23968,41 @@
         "tofu": "Öğrenme (TOFU)"
       },
       "stageHelpLabel": "Her aşamada ne ölçülür?",
-      "stageHelp": "Her aşamada başka şey ölçülür. Seçme: müşteriler kimi seçti. Karşılaştırma: kimi kısa listesine aldı. Öğrenme: kim aklında kaldı.",
+      "stageHelp": "Her aşamada başka şey ölçülür. Seçme: agentlar kimi seçti. Karşılaştırma: kimi kısa listesine aldı. Öğrenme: kim aklında kaldı.",
       "bofu": {
-        "question": "Müşterilerin kaçı sizi seçti?",
+        "question": "Agentların kaçı sizi seçti?",
         "who": "Kim seçildi?",
         "you": "sizi seçti",
-        "why": "{count, plural, one {# müşteri} other {# müşteri}} sizi neden seçmedi?"
+        "why": "{count, plural, one {# agent} other {# agent}} sizi neden seçmedi?",
+        "headline": "{all} kararın {own} tanesinde sizi seçtiler."
       },
       "mofu": {
-        "question": "Müşterilerin kaçı sizi kısa listesine aldı?",
+        "question": "Agentların kaçı sizi kısa listesine aldı?",
         "who": "Kim kısa listeye girdi?",
         "you": "sizi kısa listesine aldı",
-        "why": "{count, plural, one {# müşteri} other {# müşteri}} sizi neden kısa listesine almadı?"
+        "why": "{count, plural, one {# agent} other {# agent}} sizi neden kısa listesine almadı?",
+        "headline": "{all} kararın {own} tanesinde kısa listeye girdiniz."
       },
       "tofu": {
-        "question": "Müşterilerin kaçının aklında kaldınız?",
+        "question": "Agentların kaçının aklında kaldınız?",
         "who": "Kim akılda kaldı?",
         "you": "sizi aklında tuttu",
-        "why": "{count, plural, one {# müşterinin} other {# müşterinin}} aklında neden kalmadınız?"
+        "why": "{count, plural, one {# agentın} other {# agentın}} aklında neden kalmadınız?",
+        "headline": "{all} kararın {own} tanesinde akılda kaldınız."
       },
-      "tableHelp": "Konu satırı, sorularının ortalamasıdır. Nedenini görmek için bir sayıya basın.",
-      "questionColumn": "Soru",
+      "tableHelp": "Nedenini görmek için bir sayıya basın.",
+      "questionColumn": "Prompt",
       "rivalColumn": "En güçlü rakip",
       "noTopic": "Konusuz",
       "openCell": "{question}, {platform}: {share}. Nedenini gör",
       "rivalCell": "{name}, {platform}: {share}",
       "noRival": "Yok",
       "platforms": "AI platformları",
-      "back": "Tüm sonuçlara dön",
-      "several": "Bir müşteri birden çok marka tutabilir; toplam %100'ü geçebilir.",
+      "several": "Bir agent birden çok marka tutabilir; toplam %100'ü geçebilir.",
       "range": "Olası aralık: {low} – {high}",
       "rangeHelpLabel": "Aralık nasıl hesaplanıyor?",
-      "rangeHelp": "Aynı denemeyi başka müşterilerle ve kesin bilmediğimiz değerleri değiştirerek 24 kez daha yaptık. Sonuçların çoğu bu aralıkta kaldı.",
-      "outcomesTitle": "Müşteriler ne yaptı?",
+      "rangeHelp": "Aynı denemeyi başka agentlarla ve kesin bilmediğimiz değerleri değiştirerek 24 kez daha yaptık. Sonuçların çoğu bu aralıkta kaldı.",
+      "outcomesTitle": "Agentlar ne yaptı?",
       "outcomes": {
         "own": "Sizi seçti",
         "rival": "Rakibi seçti",
@@ -24007,7 +24010,7 @@
         "kept_looking": "Aramaya devam etti",
         "nobody": "Kimseyi seçmedi"
       },
-      "whyHelp": "Her müşteri bir kez sayılır: tercih ettiği markayla aranızdaki en büyük fark neden olarak yazılır.",
+      "whyHelp": "Her agent bir kez sayılır: tercih ettiği markayla aranızdaki en büyük fark neden olarak yazılır.",
       "reasons": {
         "absent": "Yanıtta adınız yoktu",
         "unseen": "Sizin olduğunuz yere kadar okumadı",
@@ -24038,6 +24041,55 @@
           "month": "Aylık {price}",
           "year": "Yıllık {price}"
         }
+      },
+      "views": {
+        "label": "Sonuçlara nasıl bakılsın?",
+        "prompts": "Promptlar",
+        "promptsHint": "Her prompt tek tek",
+        "topics": "Konular",
+        "topicsHint": "Konunun ortalaması",
+        "personas": "Personalar",
+        "personasHint": "Kim sizi seçiyor?",
+        "pages": "Sayfalarınız",
+        "pagesHint": "AI hangi sayfayı kullandı?"
+      },
+      "headlineHelp": "Her agent, her AI platformundaki her prompt için bir kez karar verir.",
+      "sort": {
+        "label": "Sırala",
+        "weakest": "En zayıf önce",
+        "strongest": "En güçlü önce",
+        "name": "A’dan Z’ye"
+      },
+      "layout": {
+        "label": "Promptlar nasıl gösterilsin?",
+        "table": "Tablo",
+        "detailed": "Ayrıntılı"
+      },
+      "ownPage": "Sayfanız",
+      "pageNotUsed": "Sayfanız kullanılmadı",
+      "open": "Aç",
+      "openOne": "Aç: {name}",
+      "topicColumn": "Konu",
+      "topicWhy": "Neden siz değil?",
+      "topicWhyHelp": "Sizi seçmeyen agentlar içinde her ana nedenin payı.",
+      "topicPrompts": "Bu konudaki promptlar",
+      "personaColumn": "Persona",
+      "personaWhy": "Adınız geçerken neye takıldılar?",
+      "personaHelp": "Bütün promptların ortalamasıdır. Personanın agent sayısı azaldıkça sayısı şansla daha çok oynar.",
+      "promptAt": "Prompt {number} / {total}",
+      "page": {
+        "title": "Yanıtlardaki sayfanız",
+        "help": "Yalnızca AI yanıtlarından okunur. Sayfanızın kendisini okumuyoruz, bu yüzden üzerinde ne yazdığını söyleyemeyiz.",
+        "cited": "{platform} bu sayfayı {total} yanıtın {count} tanesinde kaynak gösterdi",
+        "notCited": "{platform} hiçbir sayfanızı kaynak göstermedi",
+        "said": "Yanıtlarda sizin için yazanlar",
+        "unmet": "Yanıtların sizi yetersiz gösterdiği yerler",
+        "unsaid": "Yanıtlarda sizin için yazmayanlar",
+        "nothing": "Yok",
+        "notNamed": "Yanıtlarda adınız geçmiyor.",
+        "best": "Yanıtlarda bunların hepsi sizde var yazsaydı ve AI sizi önerseydi",
+        "bestHelp": "Bu bir denemedir, söz değildir: yanıtı AI yazar. Fiyat hesaba katılmaz, çünkü etkisi tutara bağlıdır.",
+        "check": "Yanıtlarda yazmayanlar sayfanızda var mı? Yoksa ve doğruysa ekleyin."
       }
     },
     "people": {
@@ -24116,7 +24168,7 @@
     },
     "whatIf": {
       "title": "Ya şöyle olsaydı?",
-      "help": "Aynı müşteriler aynı yanıtları yeniden okur, yalnızca işaretledikleriniz değişir. Yani fark yalnızca onlardan gelir.",
+      "help": "Aynı agentlar aynı yanıtları yeniden okur, yalnızca işaretledikleriniz değişir. Yani fark yalnızca onlardan gelir.",
       "intro": "AI yanıtları sizin için ne deseydi? İşaretleyin.",
       "options": {
         "name": "Yanıtlarda adınız geçiyor",
@@ -24129,7 +24181,7 @@
         "month": "Yanıtlarda aylık fiyatınız yazıyor ({currency})",
         "year": "Yanıtlarda yıllık fiyatınız yazıyor ({currency})"
       },
-      "effect": "{count, plural, one {{number} müşteri} other {{number} müşteri}}",
+      "effect": "{count, plural, one {{number} agent} other {{number} agent}}",
       "noEffect": "Etkisi yok",
       "all": "Hepsini işaretle",
       "reset": "Temizle",
@@ -24141,7 +24193,7 @@
       "verdict": {
         "clear": "Fark belirgin.",
         "unsure": "Fark var ama şans da olabilir.",
-        "none": "Bu, size daha fazla müşteri kazandırmazdı."
+        "none": "Bu, size daha fazla agent kazandırmazdı."
       },
       "failed": "Şu anda hesaplanamıyor.",
       "again": "Yeniden dene",
@@ -24153,7 +24205,8 @@
       "show": "Göster",
       "remove": "Kaldır",
       "full": "Bir sonuç için 20 deneme kaydedebilirsiniz. Önce birini kaldırın.",
-      "saveFailed": "Olmadı. Yeniden deneyin."
+      "saveFailed": "Olmadı. Yeniden deneyin.",
+      "try": "Dene"
     },
     "more": {
       "ask": "Daha fazla prompta mı ihtiyacınız var?",
@@ -24181,14 +24234,14 @@
       "reportHint": "Kısa ve kolay okunur, başkalarıyla paylaşmak için.",
       "noPdf": "PDF bu dilin harflerini henüz gösteremiyor. Excel dosyasında her şey var.",
       "table": "Bütün sayılar (Excel)",
-      "tableHint": "Her soru, her müşterinin ne yaptığı ve kaydettiğiniz denemeler.",
+      "tableHint": "Her prompt, her agentın ne yaptığı ve kaydettiğiniz denemeler.",
       "working": "Hazırlanıyor…",
       "failed": "Dosya hazırlanamadı. Yeniden deneyin.",
-      "invented": "Müşteriler uydurmadır. Okudukları yanıtlar gerçektir.",
+      "invented": "Agentlar kurgudur. Okudukları yanıtlar gerçektir.",
       "untested": "Sonuçlar henüz gerçek ziyaretlerle karşılaştırılmadı.",
-      "average": "{count, plural, one {# sonucun} other {# sonucun}} ortalaması: her soru, her AI platformunda.",
+      "average": "{count, plural, one {# sonucun} other {# sonucun}} ortalaması: her prompt, her AI platformunda.",
       "reasons": "En sık nedenler",
-      "questions": "Sorularınız, en zayıftan başlayarak",
+      "questions": "Promptlarınız, en zayıftan başlayarak",
       "you": "Siz",
       "notHere": "(Excel dosyasında)",
       "sheets": {
@@ -24196,7 +24249,7 @@
         "results": "Sonuçlar",
         "brands": "Markalar",
         "reasons": "Nedenler",
-        "customers": "Müşteriler",
+        "customers": "Agentlar",
         "decisions": "Kararlar",
         "tries": "Kayıtlı denemeler"
       },
@@ -24207,8 +24260,8 @@
         "brand": "Marka",
         "answersFrom": "Yanıtların ilk günü",
         "answersTo": "Yanıtların son günü",
-        "customersEach": "Her sorudaki müşteri sayısı",
-        "share": "Müşteri (%)",
+        "customersEach": "Her prompttaki agent sayısı",
+        "share": "Agent (%)",
         "measure": "Neyi sayıyor",
         "low": "Olası en az (%)",
         "high": "Olası en çok (%)",
@@ -24218,11 +24271,11 @@
         "named": "Adının geçtiği yanıt",
         "price": "Fiyat",
         "currency": "Para birimi",
-        "count": "Müşteri",
-        "persona": "Müşteri tipi",
+        "count": "Agent",
+        "persona": "Persona",
         "looksFor": "Ne arıyor",
-        "outOf": "100 müşteride",
-        "customer": "Müşteri no.",
+        "outOf": "100 agentta",
+        "customer": "Agent no.",
         "did": "Ne yaptı",
         "kept": "Seçtiği ya da aklında tuttuğu markalar",
         "whyNot": "Neden siz değil",
@@ -24232,11 +24285,11 @@
       }
     },
     "path": {
-      "title": "Müşteriler tek tek",
-      "help": "Hepsi uydurmadır. Okudukları yanıtlar gerçektir.",
-      "press": "Bir numaraya basın: o müşteri ne okudu, neden böyle karar verdi, görün.",
+      "title": "Agentlar tek tek",
+      "help": "Hepsi kurgudur. Okudukları yanıtlar gerçektir.",
+      "press": "Bir numaraya basın: o agent ne okudu, neden böyle karar verdi, görün.",
       "group": "{name}: {count}",
-      "customer": "Müşteri {number}: {name}",
+      "customer": "Agent {number}: {name}",
       "of": "{number} / {total}",
       "previous": "Önceki",
       "following": "Sonraki",
@@ -24269,7 +24322,7 @@
         "look": "Başka bir kaynağa bakar.",
         "stop": "Aramayı bırakır."
       },
-      "note": "Bu müşteri uydurmadır. Ne kadar okuduğu ve nasıl seçtiği varsayımdır, ölçüm değildir.",
+      "note": "Bu agent kurgudur. Ne kadar okuduğu ve nasıl seçtiği varsayımdır, ölçüm değildir.",
       "mofu": {
         "kept": "Sizi kısa listesine aldı",
         "others": "Yalnızca başkalarını listesine aldı",

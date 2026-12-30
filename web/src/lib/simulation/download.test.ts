@@ -26,6 +26,17 @@ const pair = (
       promptKey: id,
       topic: { id: 't1', name: 'Shoes' },
       rival: { name: 'Rival Inc', share: 60 },
+      reason: null,
+      page: {
+        pages: [],
+        answers: 7,
+        named: 0,
+        tell: null,
+        said: [],
+        unmet: [],
+        unsaid: [],
+        best: share,
+      },
     },
     {
       ...common,
@@ -108,7 +119,7 @@ describe('the workbook', () => {
       'Results',
       'Brands',
       'Reasons',
-      'Customers',
+      'Agents',
       'Decisions',
       'Saved tries',
     ]);
@@ -162,7 +173,7 @@ describe('the workbook', () => {
 
   it('lists the same customers once, and leaves out a sheet with nothing in it', () => {
     const all = cells(source(pair('a'), pair('b')));
-    expect(all.Customers).toHaveLength(2);
+    expect(all.Agents).toHaveLength(2);
     expect(all).not.toHaveProperty('Saved tries');
   });
 
@@ -190,8 +201,8 @@ describe('the report', () => {
       ),
     );
     expect(sections.map((s) => s.heading)).toEqual([
-      'How many of your customers chose you?',
-      'How many of your customers remember you?',
+      'How many agents chose you?',
+      'How many agents remember you?',
     ]);
     const [choose] = sections;
     expect([choose.share, choose.shareLabel]).toEqual(['25%', 'chose you']);

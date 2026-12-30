@@ -23955,7 +23955,8 @@
     "tabs": {
       "results": "Wyniki",
       "setup": "Konfiguracja",
-      "customers": "Persony"
+      "customers": "Persony",
+      "whatIf": "A gdyby?"
     },
     "results": {
       "none": "Brak wyników.",
@@ -23969,39 +23970,41 @@
         "tofu": "Poznawanie (TOFU)"
       },
       "stageHelpLabel": "Co mierzy każdy etap",
-      "stageHelp": "Każdy etap mierzy coś innego. Wybór: kogo klienci wybrali. Porównywanie: kogo wpisali na krótką listę. Poznawanie: kogo pamiętają.",
+      "stageHelp": "Każdy etap mierzy coś innego. Wybór: kogo agenci wybrali. Porównywanie: kogo wpisali na krótką listę. Poznawanie: kogo pamiętają.",
       "bofu": {
-        "question": "Ilu klientów wybrało Twoją markę?",
+        "question": "Ilu agentów wybrało Twoją markę?",
         "who": "Kto został wybrany?",
         "you": "wybrało Twoją markę",
-        "why": "Dlaczego {count, plural, one {# klient nie wybrał} few {# klientów nie wybrało} many {# klientów nie wybrało} other {# klienta nie wybrało}} Twojej marki"
+        "why": "Dlaczego {count, plural, one {# agent nie wybrał} few {# agentów nie wybrało} many {# agentów nie wybrało} other {# agenta nie wybrało}} Twojej marki",
+        "headline": "Wybrano Cię w {own} z {all} decyzji."
       },
       "mofu": {
-        "question": "Ilu klientów wpisało Twoją markę na krótką listę?",
+        "question": "Ilu agentów wpisało Twoją markę na krótką listę?",
         "who": "Kto trafił na krótką listę?",
         "you": "wpisało Twoją markę na krótką listę",
-        "why": "Dlaczego {count, plural, one {# klient nie wpisał} few {# klientów nie wpisało} many {# klientów nie wpisało} other {# klienta nie wpisało}} Twojej marki na krótką listę"
+        "why": "Dlaczego {count, plural, one {# agent nie wpisał} few {# agentów nie wpisało} many {# agentów nie wpisało} other {# agenta nie wpisało}} Twojej marki na krótką listę",
+        "headline": "Trafiłeś na krótką listę w {own} z {all} decyzji."
       },
       "tofu": {
-        "question": "Ilu klientów pamięta Twoją markę?",
+        "question": "Ilu agentów pamięta Twoją markę?",
         "who": "Kto został zapamiętany?",
         "you": "pamięta Twoją markę",
-        "why": "Dlaczego {count, plural, one {# klient nie pamięta} few {# klientów nie pamięta} many {# klientów nie pamięta} other {# klienta nie pamięta}} Twojej marki"
+        "why": "Dlaczego {count, plural, one {# agent nie pamięta} few {# agentów nie pamięta} many {# agentów nie pamięta} other {# agenta nie pamięta}} Twojej marki",
+        "headline": "Zapamiętano Cię w {own} z {all} decyzji."
       },
-      "tableHelp": "Wiersz tematu to średnia z jego pytań. Kliknij liczbę, aby zobaczyć powód.",
-      "questionColumn": "Pytanie",
+      "tableHelp": "Kliknij liczbę, aby zobaczyć powód.",
+      "questionColumn": "Prompt",
       "rivalColumn": "Najsilniejszy konkurent",
       "noTopic": "Bez tematu",
       "openCell": "{question}, {platform}: {share}. Zobacz powód",
       "rivalCell": "{name}, {share} na {platform}",
       "noRival": "Brak",
       "platforms": "Platformy AI",
-      "back": "Wróć do wszystkich wyników",
-      "several": "Jeden klient może zapamiętać kilka marek, więc suma może przekroczyć 100%.",
+      "several": "Jeden agent może zapamiętać kilka marek, więc suma może przekroczyć 100%.",
       "range": "Prawdopodobnie między {low} a {high}",
       "rangeHelpLabel": "Jak obliczamy zakres",
-      "rangeHelp": "Powtórzyliśmy ten sam test jeszcze 24 razy, z innymi klientami i innymi wartościami tego, czego nie wiemy na pewno. Większość wyników mieściła się w tym zakresie.",
-      "outcomesTitle": "Co zrobili klienci?",
+      "rangeHelp": "Powtórzyliśmy ten sam test jeszcze 24 razy, z innymi agentami i innymi wartościami tego, czego nie wiemy na pewno. Większość wyników mieściła się w tym zakresie.",
+      "outcomesTitle": "Co zrobili agenci?",
       "outcomes": {
         "own": "Wybrali Twoją markę",
         "rival": "Wybrali konkurenta",
@@ -24009,7 +24012,7 @@
         "kept_looking": "Szukali dalej",
         "nobody": "Nie wybrali nikogo"
       },
-      "whyHelp": "Każdy klient liczy się raz, według największej różnicy między Tobą a marką, którą wolał.",
+      "whyHelp": "Każdy agent liczy się raz, według największej różnicy między Tobą a marką, którą wolał.",
       "reasons": {
         "absent": "Odpowiedź Cię nie wymieniła",
         "unseen": "Przestali czytać, zanim do Ciebie dotarli",
@@ -24040,6 +24043,55 @@
           "month": "{price} miesięcznie",
           "year": "{price} rocznie"
         }
+      },
+      "views": {
+        "label": "Jak oglądać wyniki",
+        "prompts": "Prompty",
+        "promptsHint": "Każdy prompt osobno",
+        "topics": "Tematy",
+        "topicsHint": "Średnia tematu",
+        "personas": "Persony",
+        "personasHint": "Kto Cię wybiera?",
+        "pages": "Twoje strony",
+        "pagesHint": "Której strony użyła AI?"
+      },
+      "headlineHelp": "Każdy agent decyduje raz dla każdego promptu na każdej platformie AI.",
+      "sort": {
+        "label": "Sortuj",
+        "weakest": "Od najsłabszych",
+        "strongest": "Od najmocniejszych",
+        "name": "Od A do Z"
+      },
+      "layout": {
+        "label": "Jak pokazać prompty",
+        "table": "Tabela",
+        "detailed": "Szczegółowo"
+      },
+      "ownPage": "Twoja strona",
+      "pageNotUsed": "Twojej strony nie użyto",
+      "open": "Otwórz",
+      "openOne": "Otwórz: {name}",
+      "topicColumn": "Temat",
+      "topicWhy": "Dlaczego nie Ty?",
+      "topicWhyHelp": "Udział każdego głównego powodu wśród agentów, którzy nie wybrali Twojej marki.",
+      "topicPrompts": "Prompty w tym temacie",
+      "personaColumn": "Persona",
+      "personaWhy": "Co ich powstrzymało tam, gdzie padła Twoja nazwa?",
+      "personaHelp": "Średnia ze wszystkich promptów. Im mniej agentów ma persona, tym bardziej jej liczba może się wahać przypadkiem.",
+      "promptAt": "Prompt {number} z {total}",
+      "page": {
+        "title": "Twoja strona w odpowiedziach",
+        "help": "Odczytane wyłącznie z odpowiedzi AI. Samej strony nie czytamy, więc nie możemy powiedzieć, co na niej jest.",
+        "cited": "{platform}: tę stronę podano jako źródło w {count} z {total} odpowiedzi",
+        "notCited": "{platform}: żadnej z Twoich stron nie podano jako źródła",
+        "said": "Co odpowiedzi mówią o Tobie",
+        "unmet": "W czym według odpowiedzi wypadasz słabo",
+        "unsaid": "Czego odpowiedzi o Tobie nie mówią",
+        "nothing": "Nic",
+        "notNamed": "Odpowiedzi nie wymieniają Twojej marki.",
+        "best": "Gdyby odpowiedzi mówiły, że masz to wszystko, a AI Cię polecała",
+        "bestHelp": "To próba, a nie obietnica: odpowiedzi pisze AI. Cena się nie liczy, bo jej wpływ zależy od kwoty.",
+        "check": "Czy to, czego brakuje, jest na Twojej stronie? Jeśli nie, dodaj to, o ile to prawda."
       }
     },
     "people": {
@@ -24118,7 +24170,7 @@
     },
     "whatIf": {
       "title": "A gdyby odpowiedzi mówiły to?",
-      "help": "Ci sami klienci czytają te same odpowiedzi jeszcze raz, zmienia się tylko to, co zaznaczysz. Różnica wynika więc tylko z tego.",
+      "help": "Ci sami agenci czytają te same odpowiedzi jeszcze raz, zmienia się tylko to, co zaznaczysz. Różnica wynika więc tylko z tego.",
       "intro": "Zaznacz, co odpowiedzi AI mówiłyby o Tobie.",
       "options": {
         "name": "Odpowiedzi wymieniają Twoją markę",
@@ -24131,7 +24183,7 @@
         "month": "Odpowiedzi podają Twoją cenę miesięczną ({currency})",
         "year": "Odpowiedzi podają Twoją cenę roczną ({currency})"
       },
-      "effect": "{count, plural, one {{number} klient} few {{number} klientów} many {{number} klientów} other {{number} klienta}}",
+      "effect": "{count, plural, one {{number} agent} few {{number} agentów} many {{number} agentów} other {{number} agenta}}",
       "noEffect": "Bez zmian",
       "all": "Zaznacz wszystko",
       "reset": "Wyczyść",
@@ -24143,7 +24195,7 @@
       "verdict": {
         "clear": "Różnica jest wyraźna.",
         "unsure": "Różnica jest, ale może być przypadkowa.",
-        "none": "To nie dałoby Ci więcej klientów."
+        "none": "To nie dałoby Ci więcej agentów."
       },
       "failed": "Nie można teraz tego obliczyć.",
       "again": "Spróbuj ponownie",
@@ -24155,7 +24207,8 @@
       "show": "Pokaż",
       "remove": "Usuń",
       "full": "Dla jednego wyniku można zapisać 20 prób. Najpierw usuń jedną.",
-      "saveFailed": "Nie udało się. Spróbuj ponownie."
+      "saveFailed": "Nie udało się. Spróbuj ponownie.",
+      "try": "Wypróbuj"
     },
     "more": {
       "ask": "Potrzebujesz więcej promptów?",
@@ -24183,14 +24236,14 @@
       "reportHint": "Krótki i łatwy w czytaniu, do udostępnienia.",
       "noPdf": "PDF nie może jeszcze pokazać liter tego języka. Plik Excel zawiera wszystko.",
       "table": "Wszystkie liczby (Excel)",
-      "tableHint": "Każde pytanie, co zrobił każdy klient, i zapisane próby.",
+      "tableHint": "Każdy prompt, co zrobił każdy agent, i zapisane próby.",
       "working": "Przygotowywanie…",
       "failed": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
-      "invented": "Klienci są wymyśleni. Odpowiedzi, które czytają, są prawdziwe.",
+      "invented": "Agenci są wymyśleni. Odpowiedzi, które czytają, są prawdziwe.",
       "untested": "Wyników nie porównano jeszcze z prawdziwymi wizytami.",
-      "average": "Średnia z {count, plural, one {# wyniku} few {# wyników} many {# wyników} other {# wyniku}}: każde pytanie na każdej platformie AI.",
+      "average": "Średnia z {count, plural, one {# wyniku} few {# wyników} many {# wyników} other {# wyniku}}: każdy prompt na każdej platformie AI.",
       "reasons": "Najczęstsze powody",
-      "questions": "Twoje pytania, od najsłabszego",
+      "questions": "Twoje prompty, od najsłabszego",
       "you": "Ty",
       "notHere": "(zobacz plik Excel)",
       "sheets": {
@@ -24198,7 +24251,7 @@
         "results": "Wyniki",
         "brands": "Marki",
         "reasons": "Powody",
-        "customers": "Klienci",
+        "customers": "Agenci",
         "decisions": "Decyzje",
         "tries": "Zapisane próby"
       },
@@ -24209,8 +24262,8 @@
         "brand": "Marka",
         "answersFrom": "Odpowiedzi od",
         "answersTo": "Odpowiedzi do",
-        "customersEach": "Klienci na pytanie",
-        "share": "Klienci (%)",
+        "customersEach": "Agenci na prompt",
+        "share": "Agenci (%)",
         "measure": "Co jest liczone",
         "low": "Prawdopodobnie od (%)",
         "high": "Prawdopodobnie do (%)",
@@ -24220,11 +24273,11 @@
         "named": "Odpowiedzi z nazwą marki",
         "price": "Cena",
         "currency": "Waluta",
-        "count": "Klienci",
-        "persona": "Typ klienta",
+        "count": "Agenci",
+        "persona": "Persona",
         "looksFor": "Czego szuka",
-        "outOf": "Na 100 klientów",
-        "customer": "Klient nr",
+        "outOf": "Na 100 agentów",
+        "customer": "Agent nr",
         "did": "Co zrobił",
         "kept": "Marki wybrane lub zapamiętane",
         "whyNot": "Dlaczego nie Ty",
@@ -24234,11 +24287,11 @@
       }
     },
     "path": {
-      "title": "Klienci po kolei",
+      "title": "Agenci po kolei",
       "help": "Wszyscy są wymyśleni. Odpowiedzi, które czytają, są prawdziwe.",
-      "press": "Naciśnij numer, aby zobaczyć, co ten klient przeczytał i dlaczego tak zdecydował.",
+      "press": "Naciśnij numer, aby zobaczyć, co ten agent przeczytał i dlaczego tak zdecydował.",
       "group": "{name}: {count}",
-      "customer": "Klient {number}: {name}",
+      "customer": "Agent {number}: {name}",
       "of": "{number} z {total}",
       "previous": "Poprzedni",
       "following": "Następny",
@@ -24271,7 +24324,7 @@
         "look": "Szuka w innym źródle.",
         "stop": "Przestaje szukać."
       },
-      "note": "Ten klient jest wymyślony. To, ile czyta i jak wybiera, to założenia, a nie pomiary.",
+      "note": "Ten agent jest wymyślony. To, ile czyta i jak wybiera, to założenia, a nie pomiary.",
       "mofu": {
         "kept": "Mają Cię na krótkiej liście",
         "others": "Mają na liście tylko innych",

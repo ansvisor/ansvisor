@@ -23936,7 +23936,8 @@
     "tabs": {
       "results": "결과",
       "setup": "설정",
-      "customers": "페르소나"
+      "customers": "페르소나",
+      "whatIf": "만약 달라진다면?"
     },
     "results": {
       "none": "아직 결과가 없습니다.",
@@ -23950,39 +23951,41 @@
         "tofu": "알아보기(TOFU)"
       },
       "stageHelpLabel": "단계별로 측정하는 것",
-      "stageHelp": "단계마다 측정하는 것이 다릅니다. 선택하기: 고객이 누구를 선택했는지. 비교하기: 누구를 최종 후보에 올렸는지. 알아보기: 누구를 기억하는지.",
+      "stageHelp": "단계마다 측정하는 것이 다릅니다. 선택하기: 에이전트가 누구를 선택했는지. 비교하기: 누구를 최종 후보에 올렸는지. 알아보기: 누구를 기억하는지.",
       "bofu": {
-        "question": "고객 중 얼마나 우리를 선택했나요?",
+        "question": "에이전트 중 얼마나 우리를 선택했나요?",
         "who": "누가 선택되었나요?",
         "you": "우리를 선택함",
-        "why": "{count, plural, other {고객 #명}}이 우리를 선택하지 않은 이유"
+        "why": "{count, plural, other {에이전트 #명}}이 우리를 선택하지 않은 이유",
+        "headline": "결정 {all}번 중 {own}번 선택되었습니다."
       },
       "mofu": {
-        "question": "고객 중 얼마나 우리를 최종 후보에 올렸나요?",
+        "question": "에이전트 중 얼마나 우리를 최종 후보에 올렸나요?",
         "who": "누가 최종 후보에 올랐나요?",
         "you": "우리를 최종 후보에 올림",
-        "why": "{count, plural, other {고객 #명}}이 우리를 최종 후보에 올리지 않은 이유"
+        "why": "{count, plural, other {에이전트 #명}}이 우리를 최종 후보에 올리지 않은 이유",
+        "headline": "결정 {all}번 중 {own}번 최종 후보에 올랐습니다."
       },
       "tofu": {
-        "question": "고객 중 얼마나 우리를 기억하나요?",
+        "question": "에이전트 중 얼마나 우리를 기억하나요?",
         "who": "누가 기억되나요?",
         "you": "우리를 기억함",
-        "why": "{count, plural, other {고객 #명}}이 우리를 기억하지 못하는 이유"
+        "why": "{count, plural, other {에이전트 #명}}이 우리를 기억하지 못하는 이유",
+        "headline": "결정 {all}번 중 {own}번 기억에 남았습니다."
       },
-      "tableHelp": "토픽 행은 해당 질문들의 평균입니다. 숫자를 누르면 이유를 볼 수 있습니다.",
-      "questionColumn": "질문",
+      "tableHelp": "숫자를 누르면 이유를 볼 수 있습니다.",
+      "questionColumn": "프롬프트",
       "rivalColumn": "가장 강한 경쟁사",
       "noTopic": "토픽 없음",
       "openCell": "{question}, {platform}: {share}. 이유 보기",
       "rivalCell": "{name}, {platform}에서 {share}",
       "noRival": "없음",
       "platforms": "AI 플랫폼",
-      "back": "모든 결과로 돌아가기",
-      "several": "한 고객이 여러 브랜드를 고를 수 있어 합계가 100%를 넘을 수 있습니다.",
+      "several": "한 에이전트가 여러 브랜드를 고를 수 있어 합계가 100%를 넘을 수 있습니다.",
       "range": "예상 범위: {low}~{high}",
       "rangeHelpLabel": "범위 계산 방법",
-      "rangeHelp": "고객과 확실히 알 수 없는 값을 바꿔 가며 같은 시험을 24번 더 했습니다. 대부분의 결과가 이 범위에 들었습니다.",
-      "outcomesTitle": "고객은 무엇을 했나요?",
+      "rangeHelp": "에이전트와 확실히 알 수 없는 값을 바꿔 가며 같은 시험을 24번 더 했습니다. 대부분의 결과가 이 범위에 들었습니다.",
+      "outcomesTitle": "에이전트는 무엇을 했나요?",
       "outcomes": {
         "own": "우리를 선택함",
         "rival": "경쟁사를 선택함",
@@ -23990,7 +23993,7 @@
         "kept_looking": "계속 찾아봄",
         "nobody": "아무도 선택하지 않음"
       },
-      "whyHelp": "고객은 한 번씩만 세며, 선호한 브랜드와의 가장 큰 차이를 이유로 봅니다.",
+      "whyHelp": "에이전트는 한 번씩만 세며, 선호한 브랜드와의 가장 큰 차이를 이유로 봅니다.",
       "reasons": {
         "absent": "답변에 우리가 언급되지 않음",
         "unseen": "우리가 나오기 전에 읽기를 멈춤",
@@ -24021,6 +24024,55 @@
           "month": "월 {price}",
           "year": "연 {price}"
         }
+      },
+      "views": {
+        "label": "결과 보는 방법",
+        "prompts": "프롬프트",
+        "promptsHint": "프롬프트 하나씩",
+        "topics": "토픽",
+        "topicsHint": "토픽의 평균",
+        "personas": "페르소나",
+        "personasHint": "누가 우리를 선택하나요?",
+        "pages": "내 페이지",
+        "pagesHint": "AI가 어떤 페이지를 썼나요?"
+      },
+      "headlineHelp": "에이전트는 AI 플랫폼마다, 프롬프트마다 한 번씩 결정합니다.",
+      "sort": {
+        "label": "정렬",
+        "weakest": "약한 순",
+        "strongest": "강한 순",
+        "name": "이름순"
+      },
+      "layout": {
+        "label": "프롬프트 표시 방식",
+        "table": "표",
+        "detailed": "자세히"
+      },
+      "ownPage": "내 페이지",
+      "pageNotUsed": "내 페이지가 쓰이지 않음",
+      "open": "열기",
+      "openOne": "열기: {name}",
+      "topicColumn": "토픽",
+      "topicWhy": "왜 우리가 아닌가요?",
+      "topicWhyHelp": "우리를 선택하지 않은 에이전트 가운데 주된 이유별 비율입니다.",
+      "topicPrompts": "이 토픽의 프롬프트",
+      "personaColumn": "페르소나",
+      "personaWhy": "이름이 나왔는데 무엇이 막았나요?",
+      "personaHelp": "모든 프롬프트의 평균입니다. 에이전트가 적은 페르소나일수록 숫자가 우연히 더 많이 움직일 수 있습니다.",
+      "promptAt": "프롬프트 {number} / {total}",
+      "page": {
+        "title": "답변 속 내 페이지",
+        "help": "AI 답변에서만 읽은 내용입니다. 페이지 자체는 읽지 않으므로 무엇이 적혀 있는지는 알 수 없습니다.",
+        "cited": "{platform} 답변 {total}개 중 {count}개가 이 페이지를 출처로 표시했습니다",
+        "notCited": "{platform}에서 출처로 표시한 내 페이지가 없습니다",
+        "said": "답변이 우리에 대해 말하는 것",
+        "unmet": "답변이 부족하다고 말하는 것",
+        "unsaid": "답변이 우리에 대해 빠뜨린 것",
+        "nothing": "없음",
+        "notNamed": "답변에 우리 이름이 없습니다.",
+        "best": "답변이 이 모든 것을 갖췄다고 말하고 AI가 우리를 추천한다면",
+        "bestHelp": "이것은 시험일 뿐 약속이 아닙니다. 답변은 AI가 씁니다. 가격은 금액에 따라 효과가 달라지므로 계산에 넣지 않습니다.",
+        "check": "빠진 내용이 내 페이지에 있나요? 없다면 사실인 경우에만 추가하세요."
       }
     },
     "people": {
@@ -24099,7 +24151,7 @@
     },
     "whatIf": {
       "title": "답변이 이렇게 말한다면?",
-      "help": "같은 고객이 같은 답변을 다시 읽고, 체크한 내용만 달라집니다. 그래서 차이는 오직 거기에서 생깁니다.",
+      "help": "같은 에이전트가 같은 답변을 다시 읽고, 체크한 내용만 달라집니다. 그래서 차이는 오직 거기에서 생깁니다.",
       "intro": "AI 답변이 나에 대해 무엇을 말할지 체크하세요.",
       "options": {
         "name": "답변에 이름이 나옵니다",
@@ -24112,7 +24164,7 @@
         "month": "답변에 월 가격이 나옵니다({currency})",
         "year": "답변에 연 가격이 나옵니다({currency})"
       },
-      "effect": "{count, plural, other {고객 {number}명}}",
+      "effect": "{count, plural, other {에이전트 {number}명}}",
       "noEffect": "변화 없음",
       "all": "모두 체크",
       "reset": "지우기",
@@ -24124,7 +24176,7 @@
       "verdict": {
         "clear": "차이가 분명합니다.",
         "unsure": "차이는 있지만 우연일 수 있습니다.",
-        "none": "이것으로 고객이 늘지는 않습니다."
+        "none": "이것으로 에이전트가 늘지는 않습니다."
       },
       "failed": "지금은 계산할 수 없습니다.",
       "again": "다시 시도",
@@ -24136,7 +24188,8 @@
       "show": "보기",
       "remove": "삭제",
       "full": "결과 하나당 20개까지 저장할 수 있습니다. 먼저 하나를 삭제하세요.",
-      "saveFailed": "실패했습니다. 다시 시도하세요."
+      "saveFailed": "실패했습니다. 다시 시도하세요.",
+      "try": "시험하기"
     },
     "more": {
       "ask": "프롬프트가 더 필요하신가요?",
@@ -24164,14 +24217,14 @@
       "reportHint": "짧고 읽기 쉬워 공유하기 좋습니다.",
       "noPdf": "PDF는 아직 이 언어의 글자를 표시할 수 없습니다. Excel 파일에 모두 들어 있습니다.",
       "table": "모든 수치(Excel)",
-      "tableHint": "모든 질문, 고객별 행동, 저장한 시도.",
+      "tableHint": "모든 프롬프트, 에이전트별 행동, 저장한 시도.",
       "working": "준비 중…",
       "failed": "파일을 만들지 못했습니다. 다시 시도하세요.",
-      "invented": "고객은 가상입니다. 고객이 읽는 답변은 실제입니다.",
+      "invented": "에이전트는 가상입니다. 에이전트가 읽는 답변은 실제입니다.",
       "untested": "결과는 아직 실제 방문과 비교되지 않았습니다.",
-      "average": "{count, plural, other {결과 #개}}의 평균: 각 AI 플랫폼의 각 질문.",
+      "average": "{count, plural, other {결과 #개}}의 평균: 각 AI 플랫폼의 각 프롬프트.",
       "reasons": "가장 흔한 이유",
-      "questions": "내 질문(약한 순)",
+      "questions": "내 프롬프트(약한 순)",
       "you": "우리",
       "notHere": "(Excel 파일 참조)",
       "sheets": {
@@ -24179,7 +24232,7 @@
         "results": "결과",
         "brands": "브랜드",
         "reasons": "이유",
-        "customers": "고객",
+        "customers": "에이전트",
         "decisions": "결정",
         "tries": "저장한 시도"
       },
@@ -24190,8 +24243,8 @@
         "brand": "브랜드",
         "answersFrom": "답변 시작일",
         "answersTo": "답변 종료일",
-        "customersEach": "질문당 고객 수",
-        "share": "고객(%)",
+        "customersEach": "프롬프트당 에이전트 수",
+        "share": "에이전트(%)",
         "measure": "집계 내용",
         "low": "예상 최소(%)",
         "high": "예상 최대(%)",
@@ -24201,11 +24254,11 @@
         "named": "언급된 답변",
         "price": "가격",
         "currency": "통화",
-        "count": "고객 수",
-        "persona": "고객 유형",
+        "count": "에이전트 수",
+        "persona": "페르소나",
         "looksFor": "찾는 것",
-        "outOf": "고객 100명 중",
-        "customer": "고객 번호",
+        "outOf": "에이전트 100명 중",
+        "customer": "에이전트 번호",
         "did": "한 행동",
         "kept": "선택했거나 기억한 브랜드",
         "whyNot": "우리가 아닌 이유",
@@ -24215,11 +24268,11 @@
       }
     },
     "path": {
-      "title": "고객 한 명씩 보기",
-      "help": "모두 가상의 고객입니다. 읽는 답변은 실제입니다.",
-      "press": "번호를 누르면 그 고객이 무엇을 읽고 왜 그렇게 결정했는지 볼 수 있습니다.",
+      "title": "에이전트 한 명씩 보기",
+      "help": "모두 가상의 에이전트입니다. 읽는 답변은 실제입니다.",
+      "press": "번호를 누르면 그 에이전트가 무엇을 읽고 왜 그렇게 결정했는지 볼 수 있습니다.",
       "group": "{name}: {count}",
-      "customer": "고객 {number}: {name}",
+      "customer": "에이전트 {number}: {name}",
       "of": "{number} / {total}",
       "previous": "이전",
       "following": "다음",
@@ -24252,7 +24305,7 @@
         "look": "다른 출처를 찾아봅니다.",
         "stop": "찾기를 그만둡니다."
       },
-      "note": "이 고객은 가상입니다. 얼마나 읽고 어떻게 고르는지는 가정이며 측정값이 아닙니다.",
+      "note": "이 에이전트는 가상입니다. 얼마나 읽고 어떻게 고르는지는 가정이며 측정값이 아닙니다.",
       "mofu": {
         "kept": "귀사를 후보에 넣음",
         "others": "다른 브랜드만 후보에 넣음",

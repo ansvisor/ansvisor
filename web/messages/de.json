@@ -23965,7 +23965,8 @@
     "tabs": {
       "results": "Ergebnisse",
       "setup": "Einrichtung",
-      "customers": "Personas"
+      "customers": "Personas",
+      "whatIf": "Was wäre, wenn?"
     },
     "results": {
       "none": "Noch keine Ergebnisse.",
@@ -23979,39 +23980,41 @@
         "tofu": "Informieren (TOFU)"
       },
       "stageHelpLabel": "Was jede Phase misst",
-      "stageHelp": "Jede Phase misst etwas anderes. Entscheiden: für wen sich Kunden entschieden haben. Vergleichen: wen sie in die engere Wahl nahmen. Informieren: wer ihnen im Gedächtnis blieb.",
+      "stageHelp": "Jede Phase misst etwas anderes. Entscheiden: für wen sich Agenten entschieden haben. Vergleichen: wen sie in die engere Wahl nahmen. Informieren: wer ihnen im Gedächtnis blieb.",
       "bofu": {
-        "question": "Wie viele Ihrer Kunden haben sich für Sie entschieden?",
+        "question": "Wie viele Agenten haben sich für Sie entschieden?",
         "who": "Wer wurde gewählt?",
         "you": "haben sich für Sie entschieden",
-        "why": "Warum sich {count, plural, one {# Kunde nicht für Sie entschieden hat} other {# Kunden nicht für Sie entschieden haben}}"
+        "why": "Warum sich {count, plural, one {# Agent nicht für Sie entschieden hat} other {# Agenten nicht für Sie entschieden haben}}",
+        "headline": "Sie wurden in {own} von {all} Entscheidungen gewählt."
       },
       "mofu": {
-        "question": "Wie viele Ihrer Kunden haben Sie in die engere Wahl genommen?",
+        "question": "Wie viele Agenten haben Sie in die engere Wahl genommen?",
         "who": "Wer kam in die engere Wahl?",
         "you": "haben Sie in die engere Wahl genommen",
-        "why": "Warum {count, plural, one {# Kunde Sie nicht in die engere Wahl nahm} other {# Kunden Sie nicht in die engere Wahl nahmen}}"
+        "why": "Warum {count, plural, one {# Agent Sie nicht in die engere Wahl nahm} other {# Agenten Sie nicht in die engere Wahl nahmen}}",
+        "headline": "Sie kamen in {own} von {all} Entscheidungen in die engere Wahl."
       },
       "tofu": {
-        "question": "Wie vielen Ihrer Kunden sind Sie im Gedächtnis geblieben?",
+        "question": "Wie vielen Agenten sind Sie im Gedächtnis geblieben?",
         "who": "Wer blieb im Gedächtnis?",
         "you": "erinnern sich an Sie",
-        "why": "Warum sich {count, plural, one {# Kunde nicht an Sie erinnert} other {# Kunden nicht an Sie erinnern}}"
+        "why": "Warum sich {count, plural, one {# Agent nicht an Sie erinnert} other {# Agenten nicht an Sie erinnern}}",
+        "headline": "Sie blieben in {own} von {all} Entscheidungen im Gedächtnis."
       },
-      "tableHelp": "Die Zeile eines Themas ist der Durchschnitt seiner Fragen. Klicken Sie auf eine Zahl, um den Grund zu sehen.",
-      "questionColumn": "Frage",
+      "tableHelp": "Klicken Sie auf eine Zahl, um den Grund zu sehen.",
+      "questionColumn": "Prompt",
       "rivalColumn": "Stärkster Mitbewerber",
       "noTopic": "Kein Thema",
       "openCell": "{question}, {platform}: {share}. Grund ansehen",
       "rivalCell": "{name}, {share} auf {platform}",
       "noRival": "Keiner",
       "platforms": "KI-Plattformen",
-      "back": "Zurück zu allen Ergebnissen",
-      "several": "Ein Kunde kann mehrere Marken behalten, daher kann die Summe über 100 % liegen.",
+      "several": "Ein Agent kann mehrere Marken behalten, daher kann die Summe über 100 % liegen.",
       "range": "Wahrscheinlich zwischen {low} und {high}",
       "rangeHelpLabel": "Wie die Spanne berechnet wird",
-      "rangeHelp": "Wir haben denselben Test 24 weitere Male durchgeführt, mit anderen Kunden und anderen Werten für das, was wir nicht sicher wissen. Die meisten Ergebnisse lagen in dieser Spanne.",
-      "outcomesTitle": "Was haben die Kunden getan?",
+      "rangeHelp": "Wir haben denselben Test 24 weitere Male durchgeführt, mit anderen Agenten und anderen Werten für das, was wir nicht sicher wissen. Die meisten Ergebnisse lagen in dieser Spanne.",
+      "outcomesTitle": "Was haben die Agenten getan?",
       "outcomes": {
         "own": "Für Sie entschieden",
         "rival": "Für einen Mitbewerber entschieden",
@@ -24019,7 +24022,7 @@
         "kept_looking": "Weitergesucht",
         "nobody": "Für niemanden entschieden"
       },
-      "whyHelp": "Jeder Kunde zählt einmal, mit dem größten Abstand zwischen Ihnen und der bevorzugten Marke.",
+      "whyHelp": "Jeder Agent zählt einmal, mit dem größten Abstand zwischen Ihnen und der bevorzugten Marke.",
       "reasons": {
         "absent": "Die Antwort nannte Sie nicht",
         "unseen": "Sie hörten vor Ihrer Stelle auf zu lesen",
@@ -24050,6 +24053,55 @@
           "month": "{price} pro Monat",
           "year": "{price} pro Jahr"
         }
+      },
+      "views": {
+        "label": "Ansicht der Ergebnisse",
+        "prompts": "Prompts",
+        "promptsHint": "Jeder Prompt einzeln",
+        "topics": "Themen",
+        "topicsHint": "Durchschnitt eines Themas",
+        "personas": "Personas",
+        "personasHint": "Wer wählt Sie?",
+        "pages": "Ihre Seiten",
+        "pagesHint": "Welche Seite nutzte die KI?"
+      },
+      "headlineHelp": "Jeder Agent entscheidet einmal für jeden Prompt auf jeder KI-Plattform.",
+      "sort": {
+        "label": "Sortieren",
+        "weakest": "Schwächste zuerst",
+        "strongest": "Stärkste zuerst",
+        "name": "A bis Z"
+      },
+      "layout": {
+        "label": "Anzeige der Prompts",
+        "table": "Tabelle",
+        "detailed": "Ausführlich"
+      },
+      "ownPage": "Ihre Seite",
+      "pageNotUsed": "Ihre Seite wurde nicht genutzt",
+      "open": "Öffnen",
+      "openOne": "Öffnen: {name}",
+      "topicColumn": "Thema",
+      "topicWhy": "Warum nicht Sie?",
+      "topicWhyHelp": "Anteil jedes Hauptgrunds unter den Agenten, die nicht bei Ihnen gelandet sind.",
+      "topicPrompts": "Prompts zu diesem Thema",
+      "personaColumn": "Persona",
+      "personaWhy": "Was hielt sie ab, wo Sie genannt wurden?",
+      "personaHelp": "Durchschnitt aller Prompts. Je weniger Agenten eine Persona hat, desto stärker schwankt ihre Zahl zufällig.",
+      "promptAt": "Prompt {number} von {total}",
+      "page": {
+        "title": "Ihre Seite in den Antworten",
+        "help": "Nur aus den KI-Antworten gelesen. Ihre Seite selbst lesen wir nicht und können daher nicht sagen, was darauf steht.",
+        "cited": "{platform} nannte diese Seite in {count} von {total} Antworten als Quelle",
+        "notCited": "{platform} nannte keine Ihrer Seiten als Quelle",
+        "said": "Was die Antworten über Sie sagen",
+        "unmet": "Wo Sie laut den Antworten nicht genügen",
+        "unsaid": "Was die Antworten über Sie auslassen",
+        "nothing": "Nichts",
+        "notNamed": "Die Antworten nennen Sie nicht.",
+        "best": "Wenn die Antworten sagten, dass Sie all das haben, und die KI Sie empfähle",
+        "bestHelp": "Das ist ein Versuch, kein Versprechen: Die Antworten schreibt die KI. Ein Preis zählt nicht mit, weil seine Wirkung vom Betrag abhängt.",
+        "check": "Steht das Ausgelassene auf Ihrer Seite? Wenn nicht, ergänzen Sie es, sofern es stimmt."
       }
     },
     "people": {
@@ -24128,7 +24180,7 @@
     },
     "whatIf": {
       "title": "Was wäre, wenn die Antworten das sagen würden?",
-      "help": "Dieselben Kunden lesen dieselben Antworten noch einmal, nur Ihre Häkchen sind geändert. Der Unterschied kommt also allein davon.",
+      "help": "Dieselben Agenten lesen dieselben Antworten noch einmal, nur Ihre Häkchen sind geändert. Der Unterschied kommt also allein davon.",
       "intro": "Haken Sie an, was die KI-Antworten über Sie sagen würden.",
       "options": {
         "name": "Die Antworten nennen Sie",
@@ -24141,7 +24193,7 @@
         "month": "Die Antworten nennen Ihren Monatspreis ({currency})",
         "year": "Die Antworten nennen Ihren Jahrespreis ({currency})"
       },
-      "effect": "{count, plural, one {{number} Kunde} other {{number} Kunden}}",
+      "effect": "{count, plural, one {{number} Agent} other {{number} Agenten}}",
       "noEffect": "Keine Wirkung",
       "all": "Alle anhaken",
       "reset": "Zurücksetzen",
@@ -24153,7 +24205,7 @@
       "verdict": {
         "clear": "Der Unterschied ist deutlich.",
         "unsure": "Es gibt einen Unterschied, er kann aber Zufall sein.",
-        "none": "Das würde Ihnen nicht mehr Kunden bringen."
+        "none": "Das würde Ihnen nicht mehr Agenten bringen."
       },
       "failed": "Das lässt sich gerade nicht berechnen.",
       "again": "Erneut versuchen",
@@ -24165,7 +24217,8 @@
       "show": "Anzeigen",
       "remove": "Entfernen",
       "full": "Pro Ergebnis lassen sich 20 Versuche speichern. Entfernen Sie zuerst einen.",
-      "saveFailed": "Das hat nicht geklappt. Versuchen Sie es erneut."
+      "saveFailed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+      "try": "Testen"
     },
     "more": {
       "ask": "Brauchen Sie mehr Prompts?",
@@ -24193,14 +24246,14 @@
       "reportHint": "Kurz und leicht zu lesen, zum Weitergeben.",
       "noPdf": "Das PDF kann die Schrift dieser Sprache noch nicht darstellen. Die Excel-Datei enthält alles.",
       "table": "Alle Zahlen (Excel)",
-      "tableHint": "Jede Frage, was jeder Kunde getan hat, und Ihre gespeicherten Versuche.",
+      "tableHint": "Jeder Prompt, was jeder Agent getan hat, und Ihre gespeicherten Versuche.",
       "working": "Wird vorbereitet…",
       "failed": "Die Datei konnte nicht erstellt werden. Versuchen Sie es erneut.",
-      "invented": "Die Kunden sind erfunden. Die Antworten, die sie lesen, sind echt.",
+      "invented": "Die Agenten sind erfunden. Die Antworten, die sie lesen, sind echt.",
       "untested": "Die Ergebnisse wurden noch nicht mit echten Besuchen verglichen.",
-      "average": "Durchschnitt aus {count, plural, one {# Ergebnis} other {# Ergebnissen}}: jede Frage auf jeder KI-Plattform.",
+      "average": "Durchschnitt aus {count, plural, one {# Ergebnis} other {# Ergebnissen}}: jeder Prompt auf jeder KI-Plattform.",
       "reasons": "Die häufigsten Gründe",
-      "questions": "Ihre Fragen, die schwächsten zuerst",
+      "questions": "Ihre Prompts, die schwächsten zuerst",
       "you": "Sie",
       "notHere": "(siehe Excel-Datei)",
       "sheets": {
@@ -24208,7 +24261,7 @@
         "results": "Ergebnisse",
         "brands": "Marken",
         "reasons": "Gründe",
-        "customers": "Kunden",
+        "customers": "Agenten",
         "decisions": "Entscheidungen",
         "tries": "Gespeicherte Versuche"
       },
@@ -24219,8 +24272,8 @@
         "brand": "Marke",
         "answersFrom": "Antworten vom",
         "answersTo": "Antworten bis",
-        "customersEach": "Kunden pro Frage",
-        "share": "Kunden (%)",
+        "customersEach": "Agenten pro Prompt",
+        "share": "Agenten (%)",
         "measure": "Was gezählt wird",
         "low": "Wahrscheinlich ab (%)",
         "high": "Wahrscheinlich bis (%)",
@@ -24230,11 +24283,11 @@
         "named": "Antworten mit Nennung",
         "price": "Preis",
         "currency": "Währung",
-        "count": "Kunden",
-        "persona": "Kundentyp",
+        "count": "Agenten",
+        "persona": "Persona",
         "looksFor": "Was er sucht",
-        "outOf": "Von 100 Kunden",
-        "customer": "Kunde Nr.",
+        "outOf": "Von 100 Agenten",
+        "customer": "Agent Nr.",
         "did": "Was er getan hat",
         "kept": "Gewählte oder behaltene Marken",
         "whyNot": "Warum nicht Sie",
@@ -24244,11 +24297,11 @@
       }
     },
     "path": {
-      "title": "Kunden einzeln ansehen",
+      "title": "Agenten einzeln ansehen",
       "help": "Alle sind erfunden. Die Antworten, die sie lesen, sind echt.",
-      "press": "Drücken Sie auf eine Zahl, um zu sehen, was dieser Kunde gelesen hat und warum er sich so entschieden hat.",
+      "press": "Drücken Sie auf eine Zahl, um zu sehen, was dieser Agent gelesen hat und warum er sich so entschieden hat.",
       "group": "{name}: {count}",
-      "customer": "Kunde {number}: {name}",
+      "customer": "Agent {number}: {name}",
       "of": "{number} von {total}",
       "previous": "Zurück",
       "following": "Weiter",
@@ -24281,7 +24334,7 @@
         "look": "Sucht in einer anderen Quelle weiter.",
         "stop": "Hört auf zu suchen."
       },
-      "note": "Dieser Kunde ist erfunden. Wie viel er liest und wie er wählt, sind Annahmen, keine Messwerte.",
+      "note": "Dieser Agent ist erfunden. Wie viel er liest und wie er wählt, sind Annahmen, keine Messwerte.",
       "mofu": {
         "kept": "Haben Sie in die engere Wahl genommen",
         "others": "Nur andere in der engeren Wahl",

@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
-import { GOLD_SELECTED } from '@/components/ui/selected';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -28,7 +27,8 @@ import {
 import { reasonText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { PeopleCard } from './_people';
-import { WhatIfCard } from './_what-if';
+import { OwnPageFacts } from './_own-page';
+import { PromptPicker } from './_prompt-picker';
 import {
   BAR_LABEL,
   BAR_ROW,
@@ -43,96 +43,102 @@ import {
 /** Reasons shown: the rest are a handful of customers. */
 const REASONS = 6;
 
-/** One question on one platform: whom the customers ended up with, and why. */
-export function PredictionView({
+/** One prediction in detail, read when it is opened. */
+export function WithPrediction({
   brandId,
-  row,
-  others,
-  onOpen,
-  onBack,
+  id,
+  children,
 }: {
   brandId: string;
-  row: ResultRow;
-  /** The same question on every platform it has a result on, this one too. */
-  others: ResultRow[];
-  onOpen: (id: string) => void;
-  onBack: () => void;
+  id: string;
+  children: (prediction: PredictionDetail) => ReactNode;
 }) {
-  const t = useTranslations('simulation.results');
-  const tPage = useTranslations('simulation');
-  const [read, setRead] = useState<PredictionRead | null>(null);
+  const t = useTranslations('simulation');
+  const [read, setRead] = useState<{ id: string; answer: PredictionRead } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
-    getSimulationPrediction(brandId, row.id)
+    getSimulationPrediction(brandId, id)
       .catch(() => ({ ok: false }) as const)
       .then((answer) => {
-        if (current) setRead(answer);
+        if (current) setRead({ id, answer });
       });
     return () => {
       current = false;
     };
-  }, [brandId, row.id, attempt]);
+  }, [brandId, id, attempt]);
 
+  if (read?.id !== id) return <Skeleton className="h-96 w-full rounded-xl" />;
+  if (read.answer.ok) return children(read.answer.prediction);
   return (
-    <div className="space-y-4">
-      <Button variant="outline" size="sm" onClick={onBack}>
-        <ArrowLeft className="rtl:rotate-180" aria-hidden />
-        {t('back')}
+    <div
+      role="alert"
+      className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
+    >
+      <p>{t('results.loadFailed')}</p>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setRead(null);
+          setAttempt((n) => n + 1);
+        }}
+      >
+        {t('retry')}
       </Button>
-      <h2 className="text-lg font-semibold break-words">
-        <bdi>{row.text}</bdi>
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        {others.map((other) => (
-          <button
-            key={other.id}
-            type="button"
-            aria-pressed={other.id === row.id}
-            onClick={() => onOpen(other.id)}
-            className={cn(
-              'cursor-pointer rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-              other.id === row.id
-                ? cn('border-transparent', GOLD_SELECTED)
-                : 'bg-card hover:bg-muted',
-            )}
-          >
-            {platformLabel(other.platform)}
-          </button>
-        ))}
-      </div>
-      <Untested />
-      {!read ? (
-        <Skeleton className="h-96 w-full rounded-xl" />
-      ) : read.ok ? (
-        <CardImageScope
-          range={`${row.text} · ${platformLabel(row.platform)} · ${t('notForecast')}`}
-        >
-          <Detail brandId={brandId} detail={read.prediction} />
-        </CardImageScope>
-      ) : (
-        <div
-          role="alert"
-          className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
-        >
-          <p>{t('loadFailed')}</p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setRead(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
-            {tPage('retry')}
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
 
-function Detail({ brandId, detail }: { brandId: string; detail: PredictionDetail }) {
+/** One prompt on one platform: whom the agents ended up with, and why. */
+export function PredictionView({
+  brandId,
+  row,
+  rows,
+  onOpen,
+  onBack,
+  onTry,
+}: {
+  brandId: string;
+  row: ResultRow;
+  rows: ResultRow[];
+  onOpen: (id: string) => void;
+  onBack: () => void;
+  /** Goes on to what the answers could say. */
+  onTry: () => void;
+}) {
+  const t = useTranslations('simulation.results');
+  const tPage = useTranslations('simulation');
+  return (
+    <div className="space-y-4">
+      <Button variant="outline" size="sm" onClick={onBack}>
+        <ArrowLeft className="rtl:rotate-180" aria-hidden />
+        {tPage('steps.back')}
+      </Button>
+      <PromptPicker rows={rows} row={row} onPick={onOpen} />
+      <Untested />
+      <WithPrediction brandId={brandId} id={row.id}>
+        {(prediction) => (
+          <CardImageScope
+            range={`${row.text} · ${platformLabel(row.platform)} · ${t('notForecast')}`}
+          >
+            <Detail detail={prediction} row={row} onTry={onTry} />
+          </CardImageScope>
+        )}
+      </WithPrediction>
+    </div>
+  );
+}
+
+function Detail({
+  detail,
+  row,
+  onTry,
+}: {
+  detail: PredictionDetail;
+  row: ResultRow;
+  onTry: () => void;
+}) {
   const t = useTranslations('simulation.results');
   const tAll = useTranslations('simulation');
   const percent = usePercent();
@@ -174,6 +180,9 @@ function Detail({ brandId, detail }: { brandId: string; detail: PredictionDetail
           />
         </ResultCard>
       )}
+      <ResultCard image="simulation-own-page" title={t('page.title')} hint={t('page.help')}>
+        <OwnPageFacts row={row} />
+      </ResultCard>
       {why && why.missed > 0 && (
         <ResultCard
           image="simulation-reasons"
@@ -194,13 +203,20 @@ function Detail({ brandId, detail }: { brandId: string; detail: PredictionDetail
               </li>
             ))}
           </ul>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-4"
+            data-card-image="skip"
+            onClick={onTry}
+          >
+            {tAll('whatIf.try')}
+          </Button>
         </ResultCard>
       )}
       {detail.people && (
         <PeopleCard key={`people-${detail.id}`} detail={detail} people={detail.people} />
       )}
-      {/* Older rules can't be played again. */}
-      {why && <WhatIfCard key={detail.id} brandId={brandId} detail={detail} />}
       <Facts detail={detail} />
     </>
   );
@@ -222,7 +238,7 @@ function Facts({ detail }: { detail: PredictionDetail }) {
       <span className="text-red-700 dark:text-red-400">{t('unmet')}</span>
     );
   };
-  const lines: { id: string; label: string; of: (b: ResultBrand) => React.ReactNode }[] = [
+  const lines: { id: string; label: string; of: (b: ResultBrand) => ReactNode }[] = [
     {
       id: 'named',
       label: t('named'),

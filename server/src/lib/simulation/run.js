@@ -12,6 +12,7 @@ import { STAGES, brandPrices, predictionRow } from './predictions.js';
 import { readAnswer, readModelId } from './read-answer.js';
 import { keepReadings } from './readings.js';
 import { withoutPersonas } from './setup.js';
+import { ownPages } from './summary.js';
 import { audienceModelId, withBudgets, writeAudience } from './write-audience.js';
 
 /**
@@ -233,6 +234,7 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, budget
         resultId: row.id,
         answeredAt: row.created_at,
         brands: brands.get(row.id),
+        pages: ownPages(row.citations, brand.domains),
       });
     }
   }

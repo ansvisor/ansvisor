@@ -23940,7 +23940,8 @@
     "tabs": {
       "results": "Results",
       "setup": "Set-up",
-      "customers": "Personas"
+      "customers": "Personas",
+      "whatIf": "What if?"
     },
     "results": {
       "none": "No results yet.",
@@ -23954,39 +23955,41 @@
         "tofu": "Learn (TOFU)"
       },
       "stageHelpLabel": "What each stage measures",
-      "stageHelp": "Each stage asks something else. Choose: whom customers picked. Compare: whom they put on their shortlist. Learn: whom they remember.",
+      "stageHelp": "Each stage asks something else. Choose: whom agents picked. Compare: whom they put on their shortlist. Learn: whom they remember.",
       "bofu": {
-        "question": "How many of your customers chose you?",
+        "question": "How many agents chose you?",
         "who": "Who was chosen?",
         "you": "chose you",
-        "why": "Why {count, plural, one {# customer} other {# customers}} didn't choose you"
+        "why": "Why {count, plural, one {# agent} other {# agents}} didn't choose you",
+        "headline": "You were chosen in {own} of {all} decisions."
       },
       "mofu": {
-        "question": "How many of your customers put you on their shortlist?",
+        "question": "How many agents put you on their shortlist?",
         "who": "Who made the shortlist?",
         "you": "put you on their shortlist",
-        "why": "Why {count, plural, one {# customer} other {# customers}} left you off their shortlist"
+        "why": "Why {count, plural, one {# agent} other {# agents}} left you off their shortlist",
+        "headline": "You made the shortlist in {own} of {all} decisions."
       },
       "tofu": {
-        "question": "How many of your customers remember you?",
+        "question": "How many agents remember you?",
         "who": "Who is remembered?",
         "you": "remember you",
-        "why": "Why {count, plural, one {# customer doesn't} other {# customers don't}} remember you"
+        "why": "Why {count, plural, one {# agent doesn't} other {# agents don't}} remember you",
+        "headline": "You were remembered in {own} of {all} decisions."
       },
-      "tableHelp": "A topic's row is the average of its questions. Press a number to see why.",
-      "questionColumn": "Question",
+      "tableHelp": "Press a number to see why.",
+      "questionColumn": "Prompt",
       "rivalColumn": "Strongest competitor",
       "noTopic": "No topic",
       "openCell": "{question}, {platform}: {share}. See why",
       "rivalCell": "{name}, {share} on {platform}",
       "noRival": "None",
       "platforms": "AI platforms",
-      "back": "Back to all results",
-      "several": "One customer can keep several brands, so the numbers can add up to more than 100%.",
+      "several": "One agent can keep several brands, so the numbers can add up to more than 100%.",
       "range": "Likely between {low} and {high}",
       "rangeHelpLabel": "How the range is worked out",
-      "rangeHelp": "We ran the same test 24 more times, with other customers and other values for what we don't know for sure. Most results fell in this range.",
-      "outcomesTitle": "What did the customers do?",
+      "rangeHelp": "We ran the same test 24 more times, with other agents and other values for what we don't know for sure. Most results fell in this range.",
+      "outcomesTitle": "What did the agents do?",
       "outcomes": {
         "own": "Chose you",
         "rival": "Chose a competitor",
@@ -23994,7 +23997,7 @@
         "kept_looking": "Kept looking",
         "nobody": "Chose nobody"
       },
-      "whyHelp": "Each customer counts once, under the biggest gap between you and the brand they preferred.",
+      "whyHelp": "Each agent counts once, under the biggest gap between you and the brand they preferred.",
       "reasons": {
         "absent": "The answer didn't name you",
         "unseen": "They stopped reading before you",
@@ -24025,6 +24028,55 @@
           "month": "{price} a month",
           "year": "{price} a year"
         }
+      },
+      "views": {
+        "label": "How to look at the results",
+        "prompts": "Prompts",
+        "promptsHint": "Each prompt on its own",
+        "topics": "Topics",
+        "topicsHint": "A topic's average",
+        "personas": "Personas",
+        "personasHint": "Who picks you?",
+        "pages": "Your pages",
+        "pagesHint": "Which page did AI use?"
+      },
+      "headlineHelp": "Each agent decides once for every prompt on every AI platform.",
+      "sort": {
+        "label": "Sort",
+        "weakest": "Weakest first",
+        "strongest": "Strongest first",
+        "name": "A to Z"
+      },
+      "layout": {
+        "label": "How the prompts are shown",
+        "table": "Table",
+        "detailed": "Detailed"
+      },
+      "ownPage": "Your page",
+      "pageNotUsed": "Your page wasn't used",
+      "open": "Open",
+      "openOne": "Open: {name}",
+      "topicColumn": "Topic",
+      "topicWhy": "Why not you?",
+      "topicWhyHelp": "Of the agents who didn't end up with you, the share of each main reason.",
+      "topicPrompts": "Prompts in this topic",
+      "personaColumn": "Persona",
+      "personaWhy": "What stopped them where you were named?",
+      "personaHelp": "The average of all prompts. The fewer agents a persona has, the more its number can move by chance.",
+      "promptAt": "Prompt {number} of {total}",
+      "page": {
+        "title": "Your page in the answers",
+        "help": "Read from the AI answers alone. We don't read your page itself, so we can't say what is on it.",
+        "cited": "{platform} cited this page in {count} of {total} answers",
+        "notCited": "{platform} cited none of your pages",
+        "said": "What the answers say of you",
+        "unmet": "Where the answers say you fall short",
+        "unsaid": "What the answers leave out about you",
+        "nothing": "None",
+        "notNamed": "The answers don't name you.",
+        "best": "If the answers said you have all of this and AI recommended you",
+        "bestHelp": "This is a try, not a promise: AI writes the answers. A price isn't counted, as its effect depends on the amount.",
+        "check": "Is what's left out on your page? If not, add it, as long as it's true."
       }
     },
     "people": {
@@ -24103,7 +24155,7 @@
     },
     "whatIf": {
       "title": "What if the answers said this?",
-      "help": "The same customers read the same answers again, with only your ticks changed. So the difference comes from them alone.",
+      "help": "The same agents read the same answers again, with only your ticks changed. So the difference comes from them alone.",
       "intro": "Tick what the AI answers would say about you.",
       "options": {
         "name": "The answers name you",
@@ -24116,7 +24168,7 @@
         "month": "The answers give your price a month ({currency})",
         "year": "The answers give your price a year ({currency})"
       },
-      "effect": "{count, plural, one {{number} customer} other {{number} customers}}",
+      "effect": "{count, plural, one {{number} agent} other {{number} agents}}",
       "noEffect": "No change",
       "all": "Tick all",
       "reset": "Clear",
@@ -24128,7 +24180,7 @@
       "verdict": {
         "clear": "The difference is clear.",
         "unsure": "There is a difference, but it could be chance.",
-        "none": "This wouldn't win you more customers."
+        "none": "This wouldn't win you more agents."
       },
       "failed": "This can't be worked out right now.",
       "again": "Try again",
@@ -24140,7 +24192,8 @@
       "show": "Show",
       "remove": "Remove",
       "full": "You can save 20 tries for one result. Remove one first.",
-      "saveFailed": "That didn't work. Try again."
+      "saveFailed": "That didn't work. Try again.",
+      "try": "Try"
     },
     "more": {
       "ask": "Do you need more prompts?",
@@ -24168,14 +24221,14 @@
       "reportHint": "Short and easy to read, to share with others.",
       "noPdf": "The PDF can't show this language's letters yet. The Excel file has everything.",
       "table": "All the numbers (Excel)",
-      "tableHint": "Every question, what each customer did, and your saved tries.",
+      "tableHint": "Every prompt, what each agent did, and your saved tries.",
       "working": "Preparing…",
       "failed": "The file couldn't be made. Try again.",
-      "invented": "The customers are invented. The answers they read are real.",
+      "invented": "The agents are invented. The answers they read are real.",
       "untested": "The results haven't been compared with real visits yet.",
-      "average": "Average of {count, plural, one {# result} other {# results}}: each question on each AI platform.",
+      "average": "Average of {count, plural, one {# result} other {# results}}: each prompt on each AI platform.",
       "reasons": "The most common reasons",
-      "questions": "Your questions, weakest first",
+      "questions": "Your prompts, weakest first",
       "you": "You",
       "notHere": "(see the Excel file)",
       "sheets": {
@@ -24183,7 +24236,7 @@
         "results": "Results",
         "brands": "Brands",
         "reasons": "Reasons",
-        "customers": "Customers",
+        "customers": "Agents",
         "decisions": "Decisions",
         "tries": "Saved tries"
       },
@@ -24194,8 +24247,8 @@
         "brand": "Brand",
         "answersFrom": "Answers from",
         "answersTo": "Answers to",
-        "customersEach": "Customers for each question",
-        "share": "Customers (%)",
+        "customersEach": "Agents for each prompt",
+        "share": "Agents (%)",
         "measure": "What it counts",
         "low": "Likely from (%)",
         "high": "Likely to (%)",
@@ -24205,11 +24258,11 @@
         "named": "Answers naming it",
         "price": "Price",
         "currency": "Currency",
-        "count": "Customers",
-        "persona": "Customer type",
+        "count": "Agents",
+        "persona": "Persona",
         "looksFor": "What it looks for",
-        "outOf": "Of 100 customers",
-        "customer": "Customer no.",
+        "outOf": "Of 100 agents",
+        "customer": "Agent no.",
         "did": "What it did",
         "kept": "Brands it chose or kept",
         "whyNot": "Why not you",
@@ -24219,11 +24272,11 @@
       }
     },
     "path": {
-      "title": "Customers one by one",
+      "title": "Agents one by one",
       "help": "All of them are invented. The answers they read are real.",
-      "press": "Press a number to see what that customer read and why they decided as they did.",
+      "press": "Press a number to see what that agent read and why they decided as they did.",
       "group": "{name}: {count}",
-      "customer": "Customer {number}: {name}",
+      "customer": "Agent {number}: {name}",
       "of": "{number} of {total}",
       "previous": "Previous",
       "following": "Next",
@@ -24256,7 +24309,7 @@
         "look": "Looks for another source.",
         "stop": "Stops looking."
       },
-      "note": "This customer is invented. How much they read and how they choose are assumptions, not measurements.",
+      "note": "This agent is invented. How much they read and how they choose are assumptions, not measurements.",
       "mofu": {
         "kept": "Put you on their shortlist",
         "others": "Shortlisted others only",

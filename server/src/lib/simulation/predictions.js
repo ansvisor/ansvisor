@@ -6,6 +6,7 @@ import {
   shareRange,
   simulate,
 } from './engine.js';
+import { summaryOf } from './summary.js';
 
 /**
  * A run's results as they are kept (simulation_predictions, 00813): written
@@ -56,7 +57,7 @@ export function brandPrices(answers) {
  * @param {{ id: string, text: string, topic_id: string | null }} input.prompt
  * @param {string} input.platform
  * @param {'tofu' | 'mofu' | 'bofu'} input.stage
- * @param {Array<{ resultId: string, answeredAt: string, brands: object[] }>} input.answers
+ * @param {Array<{ resultId: string, answeredAt: string, brands: object[], pages?: string[] }>} input.answers
  * @param {{ needs: object[], personas: object[], choice: string }} input.audience
  * @param {number} input.customers
  */
@@ -93,5 +94,6 @@ export function predictionRow(
     engine_version: ENGINE_VERSION,
     coefficients,
     seed: SEED,
+    summary: summaryOf({ input, answers, decisions, stage, ownId: run.brand_id }, coefficients),
   };
 }

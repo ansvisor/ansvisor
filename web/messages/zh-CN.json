@@ -23909,7 +23909,8 @@
     "tabs": {
       "results": "结果",
       "setup": "设置",
-      "customers": "画像"
+      "customers": "画像",
+      "whatIf": "如果改变呢？"
     },
     "results": {
       "none": "暂无结果。",
@@ -23923,39 +23924,41 @@
         "tofu": "了解（TOFU）"
       },
       "stageHelpLabel": "各阶段衡量什么",
-      "stageHelp": "每个阶段衡量的内容不同。选择：客户选了谁。比较：客户把谁列入候选名单。了解：客户记住了谁。",
+      "stageHelp": "每个阶段衡量的内容不同。选择：智能体选了谁。比较：智能体把谁列入候选名单。了解：智能体记住了谁。",
       "bofu": {
-        "question": "有多少客户选择了您？",
+        "question": "有多少智能体选择了您？",
         "who": "谁被选中？",
         "you": "选择了您",
-        "why": "{count, plural, other {# 位客户}}没有选择您的原因"
+        "why": "{count, plural, other {# 个智能体}}没有选择您的原因",
+        "headline": "在 {all} 次决定中，有 {own} 次选择了您。"
       },
       "mofu": {
-        "question": "有多少客户把您列入候选名单？",
+        "question": "有多少智能体把您列入候选名单？",
         "who": "谁进入了候选名单？",
         "you": "把您列入候选名单",
-        "why": "{count, plural, other {# 位客户}}没有把您列入候选名单的原因"
+        "why": "{count, plural, other {# 个智能体}}没有把您列入候选名单的原因",
+        "headline": "在 {all} 次决定中，有 {own} 次把您列入候选名单。"
       },
       "tofu": {
-        "question": "有多少客户记住了您？",
+        "question": "有多少智能体记住了您？",
         "who": "谁被记住了？",
         "you": "记住了您",
-        "why": "{count, plural, other {# 位客户}}没有记住您的原因"
+        "why": "{count, plural, other {# 个智能体}}没有记住您的原因",
+        "headline": "在 {all} 次决定中，有 {own} 次记住了您。"
       },
-      "tableHelp": "主题行是其下问题的平均值。点击数字可查看原因。",
-      "questionColumn": "问题",
+      "tableHelp": "点击数字可查看原因。",
+      "questionColumn": "Prompt",
       "rivalColumn": "最强竞争对手",
       "noTopic": "无主题",
       "openCell": "{question}，{platform}：{share}。查看原因",
       "rivalCell": "{name}，在 {platform} 上为 {share}",
       "noRival": "无",
       "platforms": "AI 平台",
-      "back": "返回所有结果",
-      "several": "一位客户可以保留多个品牌，因此总和可能超过 100%。",
+      "several": "一个智能体可以保留多个品牌，因此总和可能超过 100%。",
       "range": "可能在 {low} 到 {high} 之间",
       "rangeHelpLabel": "范围如何计算",
-      "rangeHelp": "我们更换客户以及无法确定的数值，将同一测试又进行了 24 次。大多数结果都落在此范围内。",
-      "outcomesTitle": "客户做了什么？",
+      "rangeHelp": "我们更换智能体以及无法确定的数值，将同一测试又进行了 24 次。大多数结果都落在此范围内。",
+      "outcomesTitle": "智能体做了什么？",
       "outcomes": {
         "own": "选择了您",
         "rival": "选择了竞争对手",
@@ -23963,7 +23966,7 @@
         "kept_looking": "继续寻找",
         "nobody": "谁也没选"
       },
-      "whyHelp": "每位客户只计一次，原因取您与其偏好品牌之间最大的差距。",
+      "whyHelp": "每个智能体只计一次，原因取您与其偏好品牌之间最大的差距。",
       "reasons": {
         "absent": "回答没有提到您",
         "unseen": "在读到您之前就停下了",
@@ -23994,6 +23997,55 @@
           "month": "每月 {price}",
           "year": "每年 {price}"
         }
+      },
+      "views": {
+        "label": "查看结果的方式",
+        "prompts": "Prompt",
+        "promptsHint": "逐个查看 Prompt",
+        "topics": "主题",
+        "topicsHint": "主题的平均值",
+        "personas": "画像",
+        "personasHint": "谁选择了您？",
+        "pages": "您的页面",
+        "pagesHint": "AI 使用了哪个页面？"
+      },
+      "headlineHelp": "每个智能体针对每个 AI 平台上的每个 Prompt 各决定一次。",
+      "sort": {
+        "label": "排序",
+        "weakest": "由弱到强",
+        "strongest": "由强到弱",
+        "name": "按名称"
+      },
+      "layout": {
+        "label": "Prompt 的显示方式",
+        "table": "表格",
+        "detailed": "详细"
+      },
+      "ownPage": "您的页面",
+      "pageNotUsed": "未使用您的页面",
+      "open": "打开",
+      "openOne": "打开：{name}",
+      "topicColumn": "主题",
+      "topicWhy": "为什么不是您？",
+      "topicWhyHelp": "在没有选择您的智能体中，各主要原因所占的比例。",
+      "topicPrompts": "该主题下的 Prompt",
+      "personaColumn": "画像",
+      "personaWhy": "提到您时，是什么阻碍了他们？",
+      "personaHelp": "所有 Prompt 的平均值。画像的智能体越少，其数字越容易随机波动。",
+      "promptAt": "第 {number} 个 Prompt，共 {total} 个",
+      "page": {
+        "title": "回答中的您的页面",
+        "help": "仅从 AI 回答中读取。我们不读取页面本身，因此无法说明页面上写了什么。",
+        "cited": "{platform} 在 {total} 条回答中有 {count} 条引用了此页面",
+        "notCited": "{platform} 没有引用您的任何页面",
+        "said": "回答对您的描述",
+        "unmet": "回答认为您不足的地方",
+        "unsaid": "回答没有提到的内容",
+        "nothing": "无",
+        "notNamed": "回答没有提到您。",
+        "best": "如果回答说您具备以上全部，并且 AI 推荐您",
+        "bestHelp": "这是一次尝试，不是承诺：回答由 AI 撰写。价格未计入，因为其影响取决于金额。",
+        "check": "没有提到的内容，您的页面上有吗？如果没有，且内容属实，请补充。"
       }
     },
     "people": {
@@ -24072,7 +24124,7 @@
     },
     "whatIf": {
       "title": "如果回答这样说呢？",
-      "help": "同样的客户重新阅读同样的回答，只有您勾选的内容会变化，因此差异只来自这些内容。",
+      "help": "同样的智能体重新阅读同样的回答，只有您勾选的内容会变化，因此差异只来自这些内容。",
       "intro": "勾选 AI 回答会如何描述您。",
       "options": {
         "name": "回答提到了您",
@@ -24085,7 +24137,7 @@
         "month": "回答给出了您的月价（{currency}）",
         "year": "回答给出了您的年价（{currency}）"
       },
-      "effect": "{count, plural, other {{number} 位客户}}",
+      "effect": "{count, plural, other {{number} 个智能体}}",
       "noEffect": "没有变化",
       "all": "全部勾选",
       "reset": "清除",
@@ -24097,7 +24149,7 @@
       "verdict": {
         "clear": "差异很明显。",
         "unsure": "有差异，但也可能是偶然。",
-        "none": "这不会为您带来更多客户。"
+        "none": "这不会为您带来更多智能体。"
       },
       "failed": "目前无法计算。",
       "again": "重试",
@@ -24109,7 +24161,8 @@
       "show": "显示",
       "remove": "移除",
       "full": "每个结果最多保存 20 次尝试。请先移除一个。",
-      "saveFailed": "操作失败，请重试。"
+      "saveFailed": "操作失败，请重试。",
+      "try": "尝试"
     },
     "more": {
       "ask": "需要更多 Prompt 吗？",
@@ -24137,14 +24190,14 @@
       "reportHint": "简短易读，便于分享。",
       "noPdf": "PDF 暂时无法显示此语言的文字。Excel 文件包含全部内容。",
       "table": "全部数据（Excel）",
-      "tableHint": "每个问题、每位客户的行为以及您保存的尝试。",
+      "tableHint": "每个 Prompt、每个智能体的行为以及您保存的尝试。",
       "working": "正在准备…",
       "failed": "无法生成文件，请重试。",
-      "invented": "客户是虚构的，他们阅读的回答是真实的。",
+      "invented": "智能体是虚构的，他们阅读的回答是真实的。",
       "untested": "结果尚未与真实访问进行比较。",
-      "average": "{count, plural, other {# 个结果}}的平均值：每个问题在每个 AI 平台上。",
+      "average": "{count, plural, other {# 个结果}}的平均值：每个 Prompt 在每个 AI 平台上。",
       "reasons": "最常见的原因",
-      "questions": "您的问题（由弱到强）",
+      "questions": "您的 Prompt（由弱到强）",
       "you": "您",
       "notHere": "（见 Excel 文件）",
       "sheets": {
@@ -24152,7 +24205,7 @@
         "results": "结果",
         "brands": "品牌",
         "reasons": "原因",
-        "customers": "客户",
+        "customers": "智能体",
         "decisions": "决定",
         "tries": "已保存的尝试"
       },
@@ -24163,8 +24216,8 @@
         "brand": "品牌",
         "answersFrom": "回答开始日期",
         "answersTo": "回答结束日期",
-        "customersEach": "每个问题的客户数",
-        "share": "客户 (%)",
+        "customersEach": "每个 Prompt 的智能体数",
+        "share": "智能体 (%)",
         "measure": "统计内容",
         "low": "可能下限 (%)",
         "high": "可能上限 (%)",
@@ -24174,11 +24227,11 @@
         "named": "提及该品牌的回答",
         "price": "价格",
         "currency": "货币",
-        "count": "客户数",
-        "persona": "客户类型",
+        "count": "智能体数",
+        "persona": "画像",
         "looksFor": "寻找什么",
-        "outOf": "每 100 位客户",
-        "customer": "客户编号",
+        "outOf": "每 100 个智能体",
+        "customer": "智能体编号",
         "did": "做了什么",
         "kept": "选择或记住的品牌",
         "whyNot": "为什么不是您",
@@ -24188,11 +24241,11 @@
       }
     },
     "path": {
-      "title": "逐个查看客户",
+      "title": "逐个查看智能体",
       "help": "他们都是虚构的，但读到的回答是真实的。",
-      "press": "点击一个编号，查看该客户读了什么、为什么这样决定。",
+      "press": "点击一个编号，查看该智能体读了什么、为什么这样决定。",
       "group": "{name}：{count}",
-      "customer": "客户 {number}：{name}",
+      "customer": "智能体 {number}：{name}",
       "of": "{number} / {total}",
       "previous": "上一个",
       "following": "下一个",
@@ -24208,7 +24261,7 @@
       "namedNone": "{platform} 在{day}的回答没有提到任何品牌。",
       "unseen": "没有注意到",
       "openAnswer": "查看完整回答",
-      "order": "排序取决于客户看重什么、AI 如何描述每个品牌，以及少许个人喜好。",
+      "order": "排序取决于智能体看重什么、AI 如何描述每个品牌，以及少许个人喜好。",
       "noneLeft": "没有可比较的品牌了。",
       "ruledOut": "出局：缺少不可缺少的条件（{need}）",
       "decided": {
@@ -24225,7 +24278,7 @@
         "look": "寻找其他信息来源。",
         "stop": "不再寻找。"
       },
-      "note": "该客户是虚构的。读多少、如何选择都是假设，而非测量结果。",
+      "note": "该智能体是虚构的。读多少、如何选择都是假设，而非测量结果。",
       "mofu": {
         "kept": "将您列入候选",
         "others": "只将其他品牌列入候选",

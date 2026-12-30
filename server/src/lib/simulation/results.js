@@ -2,6 +2,7 @@ import supabaseAdmin from '../../config/supabase.js';
 import { ENGINE_VERSION, keptBrands, simulate } from './engine.js';
 import { explain, factsOf, reasonOf } from './explain.js';
 import { peopleOf } from './people.js';
+import { pageOf, personasOf, topicsOf, worded } from './summary.js';
 import { readTries } from './tries.js';
 
 /**
@@ -12,8 +13,6 @@ import { readTries } from './tries.js';
  * The caller has checked that the person may see the brand.
  */
 
-/** Rows whose answers are read at once, only for a name: each is large. */
-const NAMES_AT_ONCE = 25;
 const PAGE = 1000;
 /** Brands shown for one prediction, the own brand on top of them. */
 const RIVALS = 6;
@@ -46,7 +45,8 @@ const rivalsOf = (shares, ownId) =>
 
 /**
  * The latest finished run: a row for each prompt on each platform, with the
- * brand's share of the customers, its range, and the strongest rival.
+ * brand's share of the customers, its range, the strongest rival, the main
+ * reason and the brand's own page; then the same by topic and by persona.
  *
  * @param {{ id: string }} brand
  */
@@ -70,7 +70,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
       await db
         .from('simulation_predictions')
         .select(
-          'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, topics(name)',
+          'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name)',
         )
         .eq('brand_id', brand.id)
         .eq('run_id', run.id)
@@ -85,20 +85,8 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
   const names = await competitorNames(db, brand.id);
   const top = new Map(rows.map((r) => [r.id, rivalsOf(r.shares, brand.id)[0]]));
   // A company the brand doesn't track has its name in the answers only.
-  const unnamed = rows.filter((r) => top.get(r.id) && !names.has(top.get(r.id)[0]));
-  for (let i = 0; i < unnamed.length; i += NAMES_AT_ONCE) {
-    const ids = unnamed.slice(i, i + NAMES_AT_ONCE).map((r) => r.id);
-    const read = must(
-      await db
-        .from('simulation_predictions')
-        .select('id, answers')
-        .eq('brand_id', brand.id)
-        .in('id', ids),
-      'names',
-    );
-    for (const { answers } of read) {
-      for (const [id, name] of namesIn(answers)) if (!names.has(id)) names.set(id, name);
-    }
+  for (const { summary } of rows) {
+    for (const [id, name] of Object.entries(summary.names)) if (!names.has(id)) names.set(id, name);
   }
 
   return {
@@ -123,8 +111,12 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
         low: r.range_low,
         high: r.range_high,
         rival: rival ? { name: names.get(rival[0]) ?? rival[0], share: rival[1] } : null,
+        reason: r.summary.why.reasons[0] ? worded(r.summary.why.reasons[0], r.needs) : null,
+        page: pageOf(r.summary, r.needs),
       };
     }),
+    topics: topicsOf(rows, brand, names),
+    personas: personasOf(rows),
   };
 }
 

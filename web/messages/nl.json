@@ -23961,7 +23961,8 @@
     "tabs": {
       "results": "Resultaten",
       "setup": "Instellen",
-      "customers": "Persona’s"
+      "customers": "Persona’s",
+      "whatIf": "Wat als?"
     },
     "results": {
       "none": "Nog geen resultaten.",
@@ -23975,39 +23976,41 @@
         "tofu": "Leren (TOFU)"
       },
       "stageHelpLabel": "Wat elke fase meet",
-      "stageHelp": "Elke fase meet iets anders. Kiezen: wie klanten kozen. Vergelijken: wie ze op hun shortlist zetten. Leren: wie ze onthouden.",
+      "stageHelp": "Elke fase meet iets anders. Kiezen: wie agents kozen. Vergelijken: wie ze op hun shortlist zetten. Leren: wie ze onthouden.",
       "bofu": {
-        "question": "Hoeveel van uw klanten kozen u?",
+        "question": "Hoeveel agents kozen u?",
         "who": "Wie werd gekozen?",
         "you": "kozen u",
-        "why": "Waarom {count, plural, one {# klant u niet koos} other {# klanten u niet kozen}}"
+        "why": "Waarom {count, plural, one {# agent u niet koos} other {# agents u niet kozen}}",
+        "headline": "U werd gekozen in {own} van {all} beslissingen."
       },
       "mofu": {
-        "question": "Hoeveel van uw klanten zetten u op hun shortlist?",
+        "question": "Hoeveel agents zetten u op hun shortlist?",
         "who": "Wie haalde de shortlist?",
         "you": "zetten u op hun shortlist",
-        "why": "Waarom {count, plural, one {# klant u niet op de shortlist zette} other {# klanten u niet op hun shortlist zetten}}"
+        "why": "Waarom {count, plural, one {# agent u niet op de shortlist zette} other {# agents u niet op hun shortlist zetten}}",
+        "headline": "U kwam op de shortlist in {own} van {all} beslissingen."
       },
       "tofu": {
-        "question": "Hoeveel van uw klanten onthouden u?",
+        "question": "Hoeveel agents onthouden u?",
         "who": "Wie wordt onthouden?",
         "you": "onthouden u",
-        "why": "Waarom {count, plural, one {# klant u niet onthoudt} other {# klanten u niet onthouden}}"
+        "why": "Waarom {count, plural, one {# agent u niet onthoudt} other {# agents u niet onthouden}}",
+        "headline": "U werd onthouden in {own} van {all} beslissingen."
       },
-      "tableHelp": "De rij van een onderwerp is het gemiddelde van de vragen. Klik op een getal om te zien waarom.",
-      "questionColumn": "Vraag",
+      "tableHelp": "Klik op een getal om te zien waarom.",
+      "questionColumn": "Prompt",
       "rivalColumn": "Sterkste concurrent",
       "noTopic": "Geen onderwerp",
       "openCell": "{question}, {platform}: {share}. Bekijk waarom",
       "rivalCell": "{name}, {share} op {platform}",
       "noRival": "Geen",
       "platforms": "AI-platforms",
-      "back": "Terug naar alle resultaten",
-      "several": "Een klant kan meerdere merken onthouden, dus het totaal kan boven 100% uitkomen.",
+      "several": "Een agent kan meerdere merken onthouden, dus het totaal kan boven 100% uitkomen.",
       "range": "Waarschijnlijk tussen {low} en {high}",
       "rangeHelpLabel": "Hoe de marge wordt berekend",
-      "rangeHelp": "We deden dezelfde test nog 24 keer, met andere klanten en andere waarden voor wat we niet zeker weten. De meeste resultaten vielen binnen deze marge.",
-      "outcomesTitle": "Wat deden de klanten?",
+      "rangeHelp": "We deden dezelfde test nog 24 keer, met andere agents en andere waarden voor wat we niet zeker weten. De meeste resultaten vielen binnen deze marge.",
+      "outcomesTitle": "Wat deden de agents?",
       "outcomes": {
         "own": "Kozen u",
         "rival": "Kozen een concurrent",
@@ -24015,7 +24018,7 @@
         "kept_looking": "Zochten verder",
         "nobody": "Kozen niemand"
       },
-      "whyHelp": "Elke klant telt één keer, bij het grootste verschil tussen u en het merk dat de voorkeur kreeg.",
+      "whyHelp": "Elke agent telt één keer, bij het grootste verschil tussen u en het merk dat de voorkeur kreeg.",
       "reasons": {
         "absent": "Het antwoord noemde u niet",
         "unseen": "Ze stopten met lezen vóór u",
@@ -24046,6 +24049,55 @@
           "month": "{price} per maand",
           "year": "{price} per jaar"
         }
+      },
+      "views": {
+        "label": "Hoe u de resultaten bekijkt",
+        "prompts": "Prompts",
+        "promptsHint": "Elke prompt apart",
+        "topics": "Onderwerpen",
+        "topicsHint": "Gemiddelde van een onderwerp",
+        "personas": "Persona’s",
+        "personasHint": "Wie kiest u?",
+        "pages": "Uw pagina’s",
+        "pagesHint": "Welke pagina gebruikte de AI?"
+      },
+      "headlineHelp": "Elke agent beslist één keer voor elke prompt op elk AI-platform.",
+      "sort": {
+        "label": "Sorteren",
+        "weakest": "Zwakste eerst",
+        "strongest": "Sterkste eerst",
+        "name": "A tot Z"
+      },
+      "layout": {
+        "label": "Hoe de prompts worden getoond",
+        "table": "Tabel",
+        "detailed": "Uitgebreid"
+      },
+      "ownPage": "Uw pagina",
+      "pageNotUsed": "Uw pagina is niet gebruikt",
+      "open": "Openen",
+      "openOne": "Openen: {name}",
+      "topicColumn": "Onderwerp",
+      "topicWhy": "Waarom niet u?",
+      "topicWhyHelp": "Het aandeel van elke hoofdreden bij de agents die niet bij u uitkwamen.",
+      "topicPrompts": "Prompts in dit onderwerp",
+      "personaColumn": "Persona",
+      "personaWhy": "Wat hield ze tegen waar u werd genoemd?",
+      "personaHelp": "Het gemiddelde van alle prompts. Hoe minder agents een persona heeft, hoe meer het getal door toeval kan schommelen.",
+      "promptAt": "Prompt {number} van {total}",
+      "page": {
+        "title": "Uw pagina in de antwoorden",
+        "help": "Alleen gelezen uit de AI-antwoorden. We lezen de pagina zelf niet en kunnen dus niet zeggen wat erop staat.",
+        "cited": "{platform} noemde deze pagina als bron in {count} van {total} antwoorden",
+        "notCited": "{platform} noemde geen van uw pagina’s als bron",
+        "said": "Wat de antwoorden over u zeggen",
+        "unmet": "Waar u volgens de antwoorden tekortschiet",
+        "unsaid": "Wat de antwoorden over u weglaten",
+        "nothing": "Niets",
+        "notNamed": "De antwoorden noemen u niet.",
+        "best": "Als de antwoorden zeiden dat u dit allemaal hebt en de AI u aanraadde",
+        "bestHelp": "Dit is een proef, geen belofte: de AI schrijft de antwoorden. Een prijs telt niet mee, omdat het effect van het bedrag afhangt.",
+        "check": "Staat wat ontbreekt op uw pagina? Zo niet, voeg het toe, mits het klopt."
       }
     },
     "people": {
@@ -24124,7 +24176,7 @@
     },
     "whatIf": {
       "title": "Wat als de antwoorden dit zeiden?",
-      "help": "Dezelfde klanten lezen dezelfde antwoorden opnieuw, alleen uw vinkjes zijn anders. Het verschil komt dus alleen daardoor.",
+      "help": "Dezelfde agents lezen dezelfde antwoorden opnieuw, alleen uw vinkjes zijn anders. Het verschil komt dus alleen daardoor.",
       "intro": "Vink aan wat de AI-antwoorden over u zouden zeggen.",
       "options": {
         "name": "De antwoorden noemen u",
@@ -24137,7 +24189,7 @@
         "month": "De antwoorden noemen uw prijs per maand ({currency})",
         "year": "De antwoorden noemen uw prijs per jaar ({currency})"
       },
-      "effect": "{count, plural, one {{number} klant} other {{number} klanten}}",
+      "effect": "{count, plural, one {{number} agent} other {{number} agents}}",
       "noEffect": "Geen effect",
       "all": "Alles aanvinken",
       "reset": "Wissen",
@@ -24149,7 +24201,7 @@
       "verdict": {
         "clear": "Het verschil is duidelijk.",
         "unsure": "Er is een verschil, maar het kan toeval zijn.",
-        "none": "Dit zou u niet meer klanten opleveren."
+        "none": "Dit zou u niet meer agents opleveren."
       },
       "failed": "Dit kan nu niet worden berekend.",
       "again": "Opnieuw proberen",
@@ -24161,7 +24213,8 @@
       "show": "Tonen",
       "remove": "Verwijderen",
       "full": "U kunt 20 pogingen per resultaat bewaren. Verwijder er eerst een.",
-      "saveFailed": "Dat is niet gelukt. Probeer het opnieuw."
+      "saveFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+      "try": "Proberen"
     },
     "more": {
       "ask": "Hebt u meer prompts nodig?",
@@ -24189,14 +24242,14 @@
       "reportHint": "Kort en makkelijk te lezen, om te delen.",
       "noPdf": "De PDF kan de letters van deze taal nog niet tonen. In het Excel-bestand staat alles.",
       "table": "Alle cijfers (Excel)",
-      "tableHint": "Elke vraag, wat elke klant deed en uw bewaarde pogingen.",
+      "tableHint": "Elke prompt, wat elke agent deed en uw bewaarde pogingen.",
       "working": "Voorbereiden…",
       "failed": "Het bestand kon niet worden gemaakt. Probeer het opnieuw.",
-      "invented": "De klanten zijn verzonnen. De antwoorden die ze lezen zijn echt.",
+      "invented": "De agents zijn verzonnen. De antwoorden die ze lezen zijn echt.",
       "untested": "De resultaten zijn nog niet vergeleken met echte bezoeken.",
-      "average": "Gemiddelde van {count, plural, one {# resultaat} other {# resultaten}}: elke vraag op elk AI-platform.",
+      "average": "Gemiddelde van {count, plural, one {# resultaat} other {# resultaten}}: elke prompt op elk AI-platform.",
       "reasons": "De meest voorkomende redenen",
-      "questions": "Uw vragen, de zwakste eerst",
+      "questions": "Uw prompts, de zwakste eerst",
       "you": "U",
       "notHere": "(zie het Excel-bestand)",
       "sheets": {
@@ -24204,7 +24257,7 @@
         "results": "Resultaten",
         "brands": "Merken",
         "reasons": "Redenen",
-        "customers": "Klanten",
+        "customers": "Agents",
         "decisions": "Beslissingen",
         "tries": "Bewaarde pogingen"
       },
@@ -24215,8 +24268,8 @@
         "brand": "Merk",
         "answersFrom": "Antwoorden vanaf",
         "answersTo": "Antwoorden tot en met",
-        "customersEach": "Klanten per vraag",
-        "share": "Klanten (%)",
+        "customersEach": "Agents per prompt",
+        "share": "Agents (%)",
         "measure": "Wat het telt",
         "low": "Waarschijnlijk van (%)",
         "high": "Waarschijnlijk tot (%)",
@@ -24226,12 +24279,12 @@
         "named": "Antwoorden die het noemen",
         "price": "Prijs",
         "currency": "Valuta",
-        "count": "Klanten",
-        "persona": "Type klant",
-        "looksFor": "Wat de klant zoekt",
-        "outOf": "Van 100 klanten",
-        "customer": "Klant nr.",
-        "did": "Wat de klant deed",
+        "count": "Agents",
+        "persona": "Persona",
+        "looksFor": "Wat de agent zoekt",
+        "outOf": "Van 100 agents",
+        "customer": "Agent nr.",
+        "did": "Wat de agent deed",
         "kept": "Gekozen of onthouden merken",
         "whyNot": "Waarom u niet",
         "changes": "Wat de antwoorden zouden zeggen",
@@ -24240,11 +24293,11 @@
       }
     },
     "path": {
-      "title": "Klanten één voor één",
+      "title": "Agents één voor één",
       "help": "Ze zijn allemaal verzonnen. De antwoorden die ze lezen zijn echt.",
-      "press": "Druk op een nummer om te zien wat die klant las en waarom die zo besloot.",
+      "press": "Druk op een nummer om te zien wat die agent las en waarom die zo besloot.",
       "group": "{name}: {count}",
-      "customer": "Klant {number}: {name}",
+      "customer": "Agent {number}: {name}",
       "of": "{number} van {total}",
       "previous": "Vorige",
       "following": "Volgende",
@@ -24277,7 +24330,7 @@
         "look": "Zoekt verder in een andere bron.",
         "stop": "Stopt met zoeken."
       },
-      "note": "Deze klant is verzonnen. Hoeveel die leest en hoe die kiest zijn aannames, geen metingen.",
+      "note": "Deze agent is verzonnen. Hoeveel die leest en hoe die kiest zijn aannames, geen metingen.",
       "mofu": {
         "kept": "Zetten jou op hun shortlist",
         "others": "Zetten alleen anderen op hun shortlist",

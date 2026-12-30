@@ -117,3 +117,38 @@ export function Untested({ text }: { text?: string }) {
     </div>
   );
 }
+
+/** A share that opens its result. `label` says what it is where the number alone doesn't. */
+export function ShareButton({
+  share,
+  label,
+  onClick,
+}: {
+  share: number;
+  label: string;
+  onClick: () => void;
+}) {
+  const percent = usePercent();
+  return (
+    <button
+      type="button"
+      // Its number is the result: it stays in the card's picture.
+      data-card-image="keep"
+      onClick={onClick}
+      aria-label={label}
+      className="cursor-pointer rounded-md border px-2 py-1 font-medium tabular-nums transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      {percent(share)}
+    </button>
+  );
+}
+
+/** One row of a list on a phone: a name, and its value at the end. */
+export function Line({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <span className="min-w-0 break-words text-muted-foreground">{label}</span>
+      <span className="shrink-0 text-end tabular-nums">{children}</span>
+    </div>
+  );
+}

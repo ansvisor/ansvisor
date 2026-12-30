@@ -1,5 +1,5 @@
 import type { useTranslations } from 'next-intl';
-import type { ResultNeed, SimulationReason } from './results';
+import type { ResultNeed, SimulationReason, WordedReason } from './results';
 import type { WhatIfId } from './what-if';
 
 /** Texts of a result that its screen and its downloads both say. */
@@ -15,6 +15,10 @@ export const reasonText = (
   reason: SimulationReason,
   needs: readonly ResultNeed[],
 ) => t(`results.reasons.${reason.key}`, { need: labelOf(needs, reason.needId) });
+
+/** The same where the reason brings its need's words with it. */
+export const wordedReason = (t: SimulationText, { key, need }: WordedReason) =>
+  t(`results.reasons.${key}`, { need: need ?? '' });
 
 /** One change to the answers, as its tick says it. */
 export const changeText = (t: SimulationText, id: WhatIfId, needs: readonly ResultNeed[]) =>

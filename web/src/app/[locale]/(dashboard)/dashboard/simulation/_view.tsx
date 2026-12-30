@@ -13,7 +13,7 @@ import {
   getSimulationSetup,
   type SetupRead,
 } from '@/lib/actions/simulation';
-import type { SimulationResults } from '@/lib/simulation/results';
+import { FIRST_PLACE, type ResultPlace, type SimulationResults } from '@/lib/simulation/results';
 import { hasCustomers, isLive, type SimulationRun } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -21,11 +21,12 @@ import { CustomersView } from './_customers';
 import { ResultsView } from './_results';
 import { RunCard } from './_run-card';
 import { SetupForm } from './_setup-form';
+import { WhatIfTab } from './_what-if-tab';
 
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
 
-type Tab = 'results' | 'setup' | 'customers';
+type Tab = 'results' | 'setup' | 'customers' | 'whatIf';
 
 interface Loaded {
   brandId: string;
@@ -47,6 +48,9 @@ export function SimulationView() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab | null>(null);
+  // Kept here, so another tab and back finds the results as they were left.
+  const [place, setPlace] = useState<ResultPlace>(FIRST_PLACE);
+  const [trying, setTrying] = useState<string | null>(null);
 
   useEffect(() => {
     if (!brandId) return;
@@ -90,6 +94,7 @@ export function SimulationView() {
         if (run && !isLive(run)) {
           // It ended: everything is read again, its results among them.
           setTab('results');
+          setPlace((was) => ({ ...FIRST_PLACE, view: was.view }));
           setAttempt((n) => n + 1);
           return;
         }
@@ -107,7 +112,9 @@ export function SimulationView() {
   const hasPersonas = Boolean(shown?.setup?.ok && hasCustomers(shown.setup.setup));
   const hasResults = Boolean(shown?.results?.run);
   // Always the same tabs in the same place, whatever there is to show yet.
-  const tabs: Tab[] = canManage ? ['setup', 'results', 'customers'] : ['results'];
+  const tabs: Tab[] = canManage
+    ? ['setup', 'results', 'customers', 'whatIf']
+    : ['results', 'whatIf'];
   const open = tab ?? (hasResults || !canManage ? 'results' : 'setup');
 
   return (
@@ -116,7 +123,7 @@ export function SimulationView() {
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </HeaderWithAiUsage>
-      {tabs.length > 1 && (
+      {(canManage || hasResults) && (
         <nav className={AREA_TABS} aria-label={t('title')}>
           {tabs.map((id) => (
             <button
@@ -131,7 +138,7 @@ export function SimulationView() {
           ))}
         </nav>
       )}
-      <div className={cn('space-y-4', open !== 'results' && 'max-w-3xl')}>
+      <div className={cn('space-y-4', (open === 'setup' || open === 'customers') && 'max-w-3xl')}>
         {!shown ? (
           <Skeleton className="h-96 w-full rounded-xl" />
         ) : shown.failed ? (
@@ -155,7 +162,25 @@ export function SimulationView() {
             {/* A finished run speaks through its results. */}
             {shown.run && shown.run.status !== 'done' && <RunCard run={shown.run} />}
             {open === 'results' && shown.results && (canManage || hasResults) && (
-              <ResultsView key={shown.brandId} brandId={shown.brandId} results={shown.results} />
+              <ResultsView
+                key={shown.brandId}
+                brandId={shown.brandId}
+                results={shown.results}
+                place={place}
+                onPlace={setPlace}
+                onTry={(id) => {
+                  setTrying(id);
+                  setTab('whatIf');
+                }}
+              />
+            )}
+            {open === 'whatIf' && shown.results && (
+              <WhatIfTab
+                brandId={shown.brandId}
+                rows={shown.results.rows}
+                picked={trying}
+                onPick={setTrying}
+              />
             )}
             {!canManage && !live && !hasResults && (
               <p className="text-sm text-muted-foreground">{t('managersOnly')}</p>
@@ -177,7 +202,9 @@ export function SimulationView() {
                 setup={shown.setup.setup}
                 again={shown.run?.status === 'failed'}
                 onCustomers={() => setTab('customers')}
-                onStarted={(runId, choice) => {
+                onStarted={(runId, choice, byTopic) => {
+                  // Picked by topic, read by topic.
+                  setPlace({ ...FIRST_PLACE, view: byTopic ? 'topics' : 'prompts' });
                   setLoaded(
                     (was) =>
                       was && {

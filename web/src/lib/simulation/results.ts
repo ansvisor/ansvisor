@@ -22,12 +22,72 @@ export interface ResultRow {
   low: number | null;
   high: number | null;
   rival: { name: string; share: number } | null;
+  /** The most common one. */
+  reason: WordedReason | null;
+  page: OwnPage;
+}
+
+/** A reason with its need already in words. */
+export type WordedReason = SimulationReason & { need?: string };
+
+/** The brand's own page in a prompt's answers on one platform, and what they say of the brand. */
+export interface OwnPage {
+  /** Those the answers cite, the most cited first. */
+  pages: { url: string; answers: number }[];
+  answers: number;
+  /** Answers naming the brand, and how they speak of it. */
+  named: number;
+  tell: Tell | null;
+  said: string[];
+  unmet: string[];
+  unsaid: string[];
+  /** The share if the answers said it has all of these and recommended it; a price left out. */
+  best: number;
+}
+
+/** A topic's average at one stage; `topicId` is null for the prompts without one. */
+export interface TopicSummary {
+  stage: ResultStage;
+  topicId: string | null;
+  /** The own brand first, then the strongest. */
+  brands: { id: string; name: string; own: boolean; share: number }[];
+  /** Agents who didn't end up with the brand, and the reasons for most of them. */
+  missed: number;
+  reasons: (WordedReason & { count: number })[];
+}
+
+export interface PersonaSummary {
+  id: string;
+  name: string;
+  stage: ResultStage;
+  /** The brand's share by platform. */
+  platforms: Record<string, number | null>;
+  /** What stopped them where an answer named the brand. */
+  reason: WordedReason | null;
 }
 
 export interface SimulationResults {
   run: { id: string; fromDay: string; toDay: string; finishedAt: string; customers: number } | null;
   rows: ResultRow[];
+  topics: TopicSummary[];
+  personas: PersonaSummary[];
 }
+
+/** The four ways to look at the results. */
+export const RESULT_VIEWS = ['prompts', 'topics', 'personas', 'pages'] as const;
+export type ResultView = (typeof RESULT_VIEWS)[number];
+
+/** Where the results stand: kept while another tab is open. */
+export interface ResultPlace {
+  view: ResultView;
+  /** Null: the stage closest to a purchase that has results. */
+  stage: ResultStage | null;
+  /** The topic opened, '' for the prompts without one. */
+  topic: string | null;
+  /** The result opened, over the topic it was opened from. */
+  open: string | null;
+}
+export const FIRST_PLACE: ResultPlace = { view: 'prompts', stage: null, topic: null, open: null };
 
 export interface ResultNeed {
   id: string;
@@ -202,3 +262,29 @@ export function groupResults(rows: ResultRow[]): TopicResult[] {
       (a.topic?.name ?? '').localeCompare(b.topic?.name ?? ''),
   );
 }
+
+export type PromptSort = 'weakest' | 'strongest' | 'name';
+
+/** The prompts in order, by their average over the platforms. */
+export function sortPrompts(questions: QuestionResult[], by: PromptSort): QuestionResult[] {
+  if (by === 'name') return [...questions].sort((a, b) => a.text.localeCompare(b.text));
+  const mean = (q: QuestionResult) => average([...q.byPlatform.values()].map((r) => r.share)) ?? 0;
+  const way = by === 'weakest' ? 1 : -1;
+  return [...questions].sort((a, b) => way * (mean(a) - mean(b)) || a.text.localeCompare(b.text));
+}
+
+/** Each prompt once at its stage, in the order the results list them. */
+export function promptsOf(rows: ResultRow[]): (QuestionResult & { stage: ResultStage })[] {
+  return RESULT_STAGES.flatMap((stage) =>
+    groupResults(rows.filter((r) => r.stage === stage)).flatMap((group) =>
+      group.questions.map((q) => ({ ...q, stage })),
+    ),
+  );
+}
+
+/** The result of the platform where being recommended would change the most. */
+export const mostToGain = (rows: readonly ResultRow[]) =>
+  [...rows].sort((a, b) => b.page.best - b.share - (a.page.best - a.share))[0];
+
+/** An address without its scheme, as short as it can be read. */
+export const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');

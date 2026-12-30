@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries]
+keywords: [customer simulation, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries, your pages, own page, topics, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -46,20 +46,40 @@ What matters to them is a fixed list, worked out from your prompts. Changes coun
 The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why. Start it again and it goes on from where it was.
 
 ## Reading the results
-**Results** opens on the latest finished simulation. Each number is the percent of customers for a question on an AI platform; a topic's row is the average of its questions. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two a customer can keep several brands. **Strongest competitor** names the competitor with the highest number on any platform. **Not tested yet** means the results have not been compared with real visits.
+**Results** opens on the latest finished simulation. Each number is the percent of agents for a prompt on an AI platform. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two an agent can keep several brands.
 
-## Why customers didn't choose you
-Press a number to open it. You see whom the customers chose, the likely range, and one main reason for each customer who didn't choose you, such as a need the answer doesn't mention about you. **What do the answers say of each brand?** puts you and your competitors side by side: how each is described, its place in the answer, its price, and each need as **Yes**, **No** or **Not said**.
+Look at them in four ways:
 
-## One customer's path
-In an opened result, **Customers one by one** shows every customer as a number, under what they did. Press a number to follow that customer: which brands the answer named, how it compared them on what matters to it, what it decided and what it does next. **See the whole answer** opens the real AI answer it read. **Previous** and **Next** move to another customer.
+- **Prompts** lists each prompt on its own. Sort it, or press **Detailed** for your page and the main reason on each platform.
+- **Topics** shows a topic's average. Press **Open** for its prompts and why agents didn't choose you.
+- **Personas** shows which kind of customer picks you, and what stopped the others.
+- **Your pages** shows what the answers did with your site.
 
-The customer is invented, and how much it reads is an assumption. A result of an older version of the simulation doesn't have this card.
+**Strongest competitor** names the competitor with the highest number. **Not tested yet** means the results have not been compared with real visits.
+
+## Your pages in the answers
+**Your pages** has a card for each prompt. Pick an AI platform to see:
+
+- which of your pages it cited, and in how many answers;
+- how the answers describe you;
+- what they say in your favour, where they say you fall short, and what they leave out about you.
+
+All of it is read from the AI answers, not from your page. When something is left out, check whether your page says it, and add it if it is true.
+
+The last line shows how many agents would end up with you if the answers said all of it and the AI recommended you. It leaves out your price, and it is not a promise.
+
+## Why agents didn't choose you
+Press a number to open it. You see whom the agents chose, the likely range, your page, and one main reason for each agent who didn't choose you, such as a need the answer doesn't mention about you. **What do the answers say of each brand?** puts you and your competitors side by side: how each is described, its place in the answer, its price, and each need as **Yes**, **No** or **Not said**. The card at the top moves to another prompt or AI platform.
+
+## One agent's path
+In an opened result, **Agents one by one** shows every agent as a number, under what they did. Press a number to follow that agent: which brands the answer named, how it compared them on what matters to it, what it decided and what it does next. **See the whole answer** opens the real AI answer it read. **Previous** and **Next** move to another agent.
+
+The agent is invented, and how much it reads is an assumption. A result of an older version of the simulation doesn't have this card.
 
 ## What if the answers said something else?
-In an opened result, **What if the answers said this?** lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same customers decide again, and you see how many would choose you **Now** and **With your ticks**.
+Open the **What if?** tab and pick any prompt and AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.
 
-The number beside each line is how many customers it adds together with what is already ticked. **The difference is clear** appears only when the two likely ranges are apart. Tick only what is true of your brand. This shows what would change if the answers said it, not that they will. It asks no AI and changes nothing you have.
+The number beside each line is how many agents it adds together with what is already ticked. **The difference is clear** appears only when the two likely ranges are apart. Tick only what is true of your brand. This shows what would change if the answers said it, not that they will.
 
 ## Saving a try
 Press **Save this try** to keep one. **Saved tries** lists what you changed and the result, with **Show** to tick the same again and **Remove**. Admins and managers can save up to 20 tries for one result.
@@ -67,7 +87,7 @@ Press **Save this try** to keep one. **Saved tries** lists what you changed and 
 ## Downloading everything
 On **Results**, press **Download all**:
 
-- **Report (PDF)** is short and made to share: how many customers ended up with you and each competitor, the most common reasons, your questions with the weakest first, and your saved tries. It can't show Arabic, Chinese, Japanese or Korean letters yet.
-- **All the numbers (Excel)** has a sheet each for results, brands, reasons, customers, what each customer did, and saved tries.
+- **Report (PDF)** is short and made to share: how many agents ended up with you and each competitor, the most common reasons, your prompts with the weakest first, and your saved tries. It can't show Arabic, Chinese, Japanese or Korean letters yet.
+- **All the numbers (Excel)** has a sheet each for results, brands, reasons, agents, what each agent did, and saved tries.
 
 Both cover the latest finished simulation, every stage and every AI platform, and say that it isn't a sales forecast. To take one card alone, use the picture button on it.

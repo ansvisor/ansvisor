@@ -1,0 +1,194 @@
+import { onSite } from './answer-body.js';
+import { changed, isAmount, optionsOf } from './changes.js';
+import { brandShares, keptBrands, simulate } from './engine.js';
+import { explain, factsOf } from './explain.js';
+
+/**
+ * What the results screens list of a prediction (simulation_predictions.summary,
+ * 00819), worked out once with it, so that a run of many prompts opens
+ * without playing each again. Words and counts only: no points, no
+ * coefficients.
+ */
+
+/** Of the brand's own pages in one prediction, the most cited. */
+const PAGES = 3;
+/** Brands and reasons shown for a topic, the own brand on top of them. */
+const RIVALS = 6;
+const REASONS = 5;
+
+/** An address as itself: without what the AI platform or a campaign added to it. */
+function cleanUrl(address) {
+  const url = new URL(address);
+  url.hash = '';
+  for (const name of [...url.searchParams.keys()]) {
+    if (/^(utm_|srsltid$|gclid$)/i.test(name)) url.searchParams.delete(name);
+  }
+  return url.href;
+}
+
+/**
+ * The brand's own pages among an answer's sources, each once.
+ *
+ * @param {Array<{ url?: string }>} [citations]
+ * @param {string[]} [domains]
+ */
+export function ownPages(citations, domains = []) {
+  const pages = new Set();
+  for (const { url } of citations ?? []) {
+    if (!URL.canParse(url ?? '')) continue;
+    if (onSite(new URL(url).hostname.replace(/^www\./, ''), domains)) pages.add(cleanUrl(url));
+  }
+  return [...pages];
+}
+
+function pagesOf(answers) {
+  const count = new Map();
+  for (const url of answers.flatMap((a) => a.pages ?? []))
+    count.set(url, (count.get(url) ?? 0) + 1);
+  return [...count]
+    .map(([url, times]) => ({ url, answers: times }))
+    .sort((a, b) => b.answers - a.answers || (a.url < b.url ? -1 : 1))
+    .slice(0, PAGES);
+}
+
+/** The brand's share if the answers recommended it and said it has all that customers look for. */
+function bestShare(input, stage, ownId, k) {
+  const options = optionsOf(input.answers, ownId, input.needs).filter((o) => o.id !== 'first');
+  const answers = changed(input.answers, ownId, options);
+  return brandShares(simulate({ ...input, answers }, k), stage, k)[ownId] ?? 0;
+}
+
+/**
+ * @param {object} prediction
+ * @param {object} prediction.input - simulate()'s
+ * @param {Array<{ brands: object[], pages?: string[] }>} prediction.answers
+ * @param {object[]} prediction.decisions
+ */
+export function summaryOf({ input, answers, decisions, stage, ownId }, k) {
+  const own = factsOf(input.answers, ownId, input.needs);
+  return {
+    names: Object.fromEntries(
+      input.answers.flat().flatMap((b) => (b.name ? [[b.id, b.name]] : [])),
+    ),
+    why: explain(decisions, stage, ownId, k),
+    personas: input.personas.map((p) => {
+      const theirs = decisions.filter((d) => d.customer.personaId === p.id);
+      return {
+        id: p.id,
+        name: p.name,
+        count: theirs.length,
+        own: theirs.filter((d) => keptBrands(d, stage, k).includes(ownId)).length,
+        reasons: explain(theirs, stage, ownId, k).reasons,
+      };
+    }),
+    answers: answers.length,
+    pages: pagesOf(answers),
+    own: own && {
+      answers: own.answers,
+      tell: own.tell,
+      needs: Object.fromEntries(
+        input.needs.map((n) => [n.id, isAmount(n) && own.price !== null ? true : own.needs[n.id]]),
+      ),
+    },
+    best: Math.round(bestShare(input, stage, ownId, k) * 100) / 100,
+  };
+}
+
+/** A reason with its need in words: two topics' needs may share an id. */
+export const worded = ({ key, needId }, needs) => ({
+  key,
+  ...(needId && { needId, need: needs.find((n) => n.id === needId)?.label ?? '' }),
+});
+
+/** The brand's own page in the answers, and what they say and don't say of the brand. */
+export function pageOf({ answers, pages, own, best }, needs) {
+  const labels = (is) => needs.filter((n) => is(own?.needs[n.id] ?? null)).map((n) => n.label);
+  return {
+    pages,
+    answers,
+    named: own?.answers ?? 0,
+    tell: own?.tell ?? null,
+    said: labels((met) => met === true),
+    unmet: labels((met) => met === false),
+    unsaid: labels((met) => met === null),
+    best,
+  };
+}
+
+const grouped = (list, keyOf) => {
+  const groups = new Map();
+  for (const one of list) {
+    const key = keyOf(one);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(one);
+  }
+  return [...groups.values()];
+};
+
+/** Reasons added up, the most common first. */
+function addedUp(reasons) {
+  return grouped(reasons, (r) => `${r.key}:${r.need ?? ''}`)
+    .map((same) => ({ ...same[0], count: same.reduce((sum, r) => sum + r.count, 0) }))
+    .sort((a, b) => b.count - a.count);
+}
+
+const reasonsOf = (list, needs) => list.map((r) => ({ ...worded(r, needs), count: r.count }));
+
+/** Each topic at each stage: whom the customers ended up with on average, and why not the brand. */
+export function topicsOf(rows, brand, names) {
+  return grouped(rows, (r) => `${r.stage} ${r.topics ? r.topic_id : ''}`).map((of) => {
+    const sums = {};
+    for (const { shares } of of) {
+      for (const [id, share] of Object.entries(shares)) sums[id] = (sums[id] ?? 0) + share;
+    }
+    const line = (id) => ({
+      id,
+      name: id === brand.id ? brand.name : (names.get(id) ?? id),
+      own: id === brand.id,
+      share: (sums[id] ?? 0) / of.length,
+    });
+    const rivals = Object.keys(sums)
+      .filter((id) => id !== brand.id && sums[id] > 0)
+      .sort((a, b) => sums[b] - sums[a] || (a < b ? -1 : 1));
+    return {
+      stage: of[0].stage,
+      topicId: of[0].topics ? of[0].topic_id : null,
+      brands: [brand.id, ...rivals.slice(0, RIVALS)].map(line),
+      missed: of.reduce((sum, r) => sum + r.summary.why.missed, 0),
+      reasons: addedUp(of.flatMap((r) => reasonsOf(r.summary.why.reasons, r.needs))).slice(
+        0,
+        REASONS,
+      ),
+    };
+  });
+}
+
+/**
+ * Each persona at each stage: how many of its customers ended up with the
+ * brand on each platform, and what stopped the others where an answer named it.
+ */
+export function personasOf(rows) {
+  const all = rows.flatMap(({ stage, platform, needs, summary }) =>
+    summary.personas.map((p) => ({ ...p, stage, platform, needs })),
+  );
+  // Two topics' personas may share an id, never an id and a name.
+  return grouped(all, (p) => `${p.stage} ${p.id} ${p.name}`).map((of) => {
+    const percent = (list) => {
+      const count = list.reduce((sum, p) => sum + p.count, 0);
+      return count ? (100 * list.reduce((sum, p) => sum + p.own, 0)) / count : null;
+    };
+    const named = of
+      .flatMap((p) => reasonsOf(p.reasons, p.needs))
+      .filter((r) => r.key !== 'absent');
+    const [first] = addedUp(named);
+    return {
+      id: of[0].id,
+      name: of[0].name,
+      stage: of[0].stage,
+      platforms: Object.fromEntries(
+        grouped(of, (p) => p.platform).map((list) => [list[0].platform, percent(list)]),
+      ),
+      reason: first ?? null,
+    };
+  });
+}

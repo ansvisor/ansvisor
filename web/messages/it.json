@@ -23961,7 +23961,8 @@
     "tabs": {
       "results": "Risultati",
       "setup": "Configurazione",
-      "customers": "Personas"
+      "customers": "Personas",
+      "whatIf": "E se…?"
     },
     "results": {
       "none": "Ancora nessun risultato.",
@@ -23975,39 +23976,41 @@
         "tofu": "Scoprire (TOFU)"
       },
       "stageHelpLabel": "Cosa misura ogni fase",
-      "stageHelp": "Ogni fase misura qualcosa di diverso. Scegliere: chi hanno scelto i clienti. Confrontare: chi hanno messo nella rosa finale. Scoprire: chi ricordano.",
+      "stageHelp": "Ogni fase misura qualcosa di diverso. Scegliere: chi hanno scelto gli agenti. Confrontare: chi hanno messo nella rosa finale. Scoprire: chi ricordano.",
       "bofu": {
-        "question": "Quanti dei tuoi clienti ti hanno scelto?",
+        "question": "Quanti agenti ti hanno scelto?",
         "who": "Chi è stato scelto?",
         "you": "ti hanno scelto",
-        "why": "Perché {count, plural, one {# cliente non ti ha scelto} many {# di clienti non ti hanno scelto} other {# clienti non ti hanno scelto}}"
+        "why": "Perché {count, plural, one {# agente non ti ha scelto} many {# di agenti non ti hanno scelto} other {# agenti non ti hanno scelto}}",
+        "headline": "Ti hanno scelto in {own} decisioni su {all}."
       },
       "mofu": {
-        "question": "Quanti dei tuoi clienti ti hanno messo nella rosa finale?",
+        "question": "Quanti agenti ti hanno messo nella rosa finale?",
         "who": "Chi è entrato nella rosa finale?",
         "you": "ti hanno messo nella rosa finale",
-        "why": "Perché {count, plural, one {# cliente non ti ha messo} many {# di clienti non ti hanno messo} other {# clienti non ti hanno messo}} nella rosa finale"
+        "why": "Perché {count, plural, one {# agente non ti ha messo} many {# di agenti non ti hanno messo} other {# agenti non ti hanno messo}} nella rosa finale",
+        "headline": "Sei entrato nella rosa finale in {own} decisioni su {all}."
       },
       "tofu": {
-        "question": "Quanti dei tuoi clienti si ricordano di te?",
+        "question": "Quanti agenti si ricordano di te?",
         "who": "Chi viene ricordato?",
         "you": "si ricordano di te",
-        "why": "Perché {count, plural, one {# cliente non si ricorda di te} many {# di clienti non si ricordano di te} other {# clienti non si ricordano di te}}"
+        "why": "Perché {count, plural, one {# agente non si ricorda di te} many {# di agenti non si ricordano di te} other {# agenti non si ricordano di te}}",
+        "headline": "Si sono ricordati di te in {own} decisioni su {all}."
       },
-      "tableHelp": "La riga di un argomento è la media delle sue domande. Premi un numero per vedere il perché.",
-      "questionColumn": "Domanda",
+      "tableHelp": "Premi un numero per vedere il perché.",
+      "questionColumn": "Prompt",
       "rivalColumn": "Concorrente più forte",
       "noTopic": "Senza argomento",
       "openCell": "{question}, {platform}: {share}. Vedi perché",
       "rivalCell": "{name}, {share} su {platform}",
       "noRival": "Nessuno",
       "platforms": "Piattaforme IA",
-      "back": "Torna a tutti i risultati",
-      "several": "Un cliente può tenere più brand, quindi il totale può superare il 100%.",
+      "several": "Un agente può tenere più brand, quindi il totale può superare il 100%.",
       "range": "Probabilmente tra {low} e {high}",
       "rangeHelpLabel": "Come si calcola l’intervallo",
-      "rangeHelp": "Abbiamo ripetuto lo stesso test altre 24 volte, con altri clienti e altri valori per ciò che non sappiamo con certezza. La maggior parte dei risultati è in questo intervallo.",
-      "outcomesTitle": "Che cosa hanno fatto i clienti?",
+      "rangeHelp": "Abbiamo ripetuto lo stesso test altre 24 volte, con altri agenti e altri valori per ciò che non sappiamo con certezza. La maggior parte dei risultati è in questo intervallo.",
+      "outcomesTitle": "Che cosa hanno fatto gli agenti?",
       "outcomes": {
         "own": "Hanno scelto te",
         "rival": "Hanno scelto un concorrente",
@@ -24015,7 +24018,7 @@
         "kept_looking": "Hanno continuato a cercare",
         "nobody": "Non hanno scelto nessuno"
       },
-      "whyHelp": "Ogni cliente conta una volta, in base al divario più grande tra te e il brand che ha preferito.",
+      "whyHelp": "Ogni agente conta una volta, in base al divario più grande tra te e il brand che ha preferito.",
       "reasons": {
         "absent": "La risposta non ti nominava",
         "unseen": "Hanno smesso di leggere prima di te",
@@ -24046,6 +24049,55 @@
           "month": "{price} al mese",
           "year": "{price} all’anno"
         }
+      },
+      "views": {
+        "label": "Come vedere i risultati",
+        "prompts": "Prompt",
+        "promptsHint": "Ogni prompt da solo",
+        "topics": "Argomenti",
+        "topicsHint": "La media di un argomento",
+        "personas": "Personas",
+        "personasHint": "Chi ti sceglie?",
+        "pages": "Le tue pagine",
+        "pagesHint": "Quale pagina ha usato l’IA?"
+      },
+      "headlineHelp": "Ogni agente decide una volta per ogni prompt su ogni piattaforma IA.",
+      "sort": {
+        "label": "Ordina",
+        "weakest": "Prima i più deboli",
+        "strongest": "Prima i più forti",
+        "name": "Dalla A alla Z"
+      },
+      "layout": {
+        "label": "Come mostrare i prompt",
+        "table": "Tabella",
+        "detailed": "Dettagliato"
+      },
+      "ownPage": "La tua pagina",
+      "pageNotUsed": "La tua pagina non è stata usata",
+      "open": "Apri",
+      "openOne": "Apri: {name}",
+      "topicColumn": "Argomento",
+      "topicWhy": "Perché non tu?",
+      "topicWhyHelp": "Tra gli agenti che non hanno tenuto te, la quota di ogni motivo principale.",
+      "topicPrompts": "Prompt di questo argomento",
+      "personaColumn": "Persona",
+      "personaWhy": "Che cosa li ha frenati dove eri nominato?",
+      "personaHelp": "La media di tutti i prompt. Meno agenti ha una persona, più il suo numero può variare per caso.",
+      "promptAt": "Prompt {number} di {total}",
+      "page": {
+        "title": "La tua pagina nelle risposte",
+        "help": "Letto solo dalle risposte dell’IA. Non leggiamo la pagina stessa, quindi non possiamo dire che cosa contiene.",
+        "cited": "{platform} ha citato questa pagina in {count} risposte su {total}",
+        "notCited": "{platform} non ha citato nessuna tua pagina",
+        "said": "Che cosa dicono di te le risposte",
+        "unmet": "Dove le risposte dicono che non basti",
+        "unsaid": "Che cosa le risposte non dicono di te",
+        "nothing": "Niente",
+        "notNamed": "Le risposte non ti nominano.",
+        "best": "Se le risposte dicessero che hai tutto questo e l’IA ti consigliasse",
+        "bestHelp": "È una prova, non una promessa: le risposte le scrive l’IA. Il prezzo non è contato, perché il suo effetto dipende dall’importo.",
+        "check": "Ciò che manca è sulla tua pagina? Se no, aggiungilo, purché sia vero."
       }
     },
     "people": {
@@ -24124,7 +24176,7 @@
     },
     "whatIf": {
       "title": "E se le risposte dicessero questo?",
-      "help": "Gli stessi clienti rileggono le stesse risposte e cambia solo ciò che spunti. La differenza viene quindi solo da lì.",
+      "help": "Gli stessi agenti rileggono le stesse risposte e cambia solo ciò che spunti. La differenza viene quindi solo da lì.",
       "intro": "Spunta ciò che le risposte dell’IA direbbero di te.",
       "options": {
         "name": "Le risposte ti nominano",
@@ -24137,7 +24189,7 @@
         "month": "Le risposte indicano il tuo prezzo al mese ({currency})",
         "year": "Le risposte indicano il tuo prezzo all’anno ({currency})"
       },
-      "effect": "{count, plural, one {{number} cliente} many {{number} di clienti} other {{number} clienti}}",
+      "effect": "{count, plural, one {{number} agente} many {{number} di agenti} other {{number} agenti}}",
       "noEffect": "Nessun effetto",
       "all": "Spunta tutto",
       "reset": "Cancella",
@@ -24149,7 +24201,7 @@
       "verdict": {
         "clear": "La differenza è chiara.",
         "unsure": "C’è una differenza, ma potrebbe essere un caso.",
-        "none": "Questo non ti farebbe guadagnare clienti."
+        "none": "Questo non ti farebbe guadagnare agenti."
       },
       "failed": "Al momento non è possibile calcolarlo.",
       "again": "Riprova",
@@ -24161,7 +24213,8 @@
       "show": "Mostra",
       "remove": "Rimuovi",
       "full": "Puoi salvare 20 prove per risultato. Prima rimuovine una.",
-      "saveFailed": "Non ha funzionato. Riprova."
+      "saveFailed": "Non ha funzionato. Riprova.",
+      "try": "Prova"
     },
     "more": {
       "ask": "Ti servono più prompt?",
@@ -24189,14 +24242,14 @@
       "reportHint": "Breve e facile da leggere, da condividere.",
       "noPdf": "Il PDF non può ancora mostrare le lettere di questa lingua. Il file Excel contiene tutto.",
       "table": "Tutti i numeri (Excel)",
-      "tableHint": "Ogni domanda, cosa ha fatto ogni cliente e le tue prove salvate.",
+      "tableHint": "Ogni prompt, cosa ha fatto ogni agente e le tue prove salvate.",
       "working": "Preparazione…",
       "failed": "Non è stato possibile creare il file. Riprova.",
-      "invented": "I clienti sono inventati. Le risposte che leggono sono reali.",
+      "invented": "Gli agenti sono inventati. Le risposte che leggono sono reali.",
       "untested": "I risultati non sono ancora stati confrontati con visite reali.",
-      "average": "Media di {count, plural, one {# risultato} many {# risultati} other {# risultati}}: ogni domanda su ogni piattaforma IA.",
+      "average": "Media di {count, plural, one {# risultato} many {# risultati} other {# risultati}}: ogni prompt su ogni piattaforma IA.",
       "reasons": "I motivi più frequenti",
-      "questions": "Le tue domande, dalla più debole",
+      "questions": "I tuoi prompt, dal più debole",
       "you": "Tu",
       "notHere": "(vedi il file Excel)",
       "sheets": {
@@ -24204,7 +24257,7 @@
         "results": "Risultati",
         "brands": "Marchi",
         "reasons": "Motivi",
-        "customers": "Clienti",
+        "customers": "Agenti",
         "decisions": "Decisioni",
         "tries": "Prove salvate"
       },
@@ -24215,8 +24268,8 @@
         "brand": "Marchio",
         "answersFrom": "Risposte dal",
         "answersTo": "Risposte al",
-        "customersEach": "Clienti per domanda",
-        "share": "Clienti (%)",
+        "customersEach": "Agenti per prompt",
+        "share": "Agenti (%)",
         "measure": "Cosa conta",
         "low": "Probabile da (%)",
         "high": "Probabile a (%)",
@@ -24226,11 +24279,11 @@
         "named": "Risposte che lo nominano",
         "price": "Prezzo",
         "currency": "Valuta",
-        "count": "Clienti",
-        "persona": "Tipo di cliente",
+        "count": "Agenti",
+        "persona": "Persona",
         "looksFor": "Cosa cerca",
-        "outOf": "Su 100 clienti",
-        "customer": "Cliente n.",
+        "outOf": "Su 100 agenti",
+        "customer": "Agente n.",
         "did": "Cosa ha fatto",
         "kept": "Marchi scelti o ricordati",
         "whyNot": "Perché non te",
@@ -24240,11 +24293,11 @@
       }
     },
     "path": {
-      "title": "I clienti uno per uno",
+      "title": "Gli agenti uno per uno",
       "help": "Sono tutti inventati. Le risposte che leggono sono reali.",
-      "press": "Premi un numero per vedere cosa ha letto quel cliente e perché ha deciso così.",
+      "press": "Premi un numero per vedere cosa ha letto quell’agente e perché ha deciso così.",
       "group": "{name}: {count}",
-      "customer": "Cliente {number}: {name}",
+      "customer": "Agente {number}: {name}",
       "of": "{number} di {total}",
       "previous": "Precedente",
       "following": "Successivo",
@@ -24277,7 +24330,7 @@
         "look": "Cerca un’altra fonte.",
         "stop": "Smette di cercare."
       },
-      "note": "Questo cliente è inventato. Quanto legge e come sceglie sono ipotesi, non misurazioni.",
+      "note": "Questo agente è inventato. Quanto legge e come sceglie sono ipotesi, non misurazioni.",
       "mofu": {
         "kept": "Ti hanno messo nella loro rosa",
         "others": "Hanno scelto solo altri per la rosa",

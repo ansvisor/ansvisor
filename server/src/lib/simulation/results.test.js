@@ -104,6 +104,8 @@ const row = (id, over = {}, answers = [[rival(), own()]], persona = {}) => ({
     SECRET,
   ),
   id,
+  // As the read names it.
+  needs: NEEDS,
   topics: { name: 'Shoes' },
   ...over,
 });

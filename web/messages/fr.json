@@ -23965,7 +23965,8 @@
     "tabs": {
       "results": "Résultats",
       "setup": "Configuration",
-      "customers": "Personas"
+      "customers": "Personas",
+      "whatIf": "Et si… ?"
     },
     "results": {
       "none": "Pas encore de résultats.",
@@ -23979,39 +23980,41 @@
         "tofu": "Découvrir (TOFU)"
       },
       "stageHelpLabel": "Ce que mesure chaque étape",
-      "stageHelp": "Chaque étape mesure autre chose. Choisir : qui les clients ont choisi. Comparer : qui ils ont présélectionné. Découvrir : qui ils retiennent.",
+      "stageHelp": "Chaque étape mesure autre chose. Choisir : qui les agents ont choisi. Comparer : qui ils ont présélectionné. Découvrir : qui ils retiennent.",
       "bofu": {
-        "question": "Combien de vos clients vous ont choisi ?",
+        "question": "Combien d’agents vous ont choisi ?",
         "who": "Qui a été choisi ?",
         "you": "vous ont choisi",
-        "why": "Pourquoi {count, plural, one {# client ne vous a pas choisi} many {# de clients ne vous ont pas choisi} other {# clients ne vous ont pas choisi}}"
+        "why": "Pourquoi {count, plural, one {# agent ne vous a pas choisi} many {# d’agents ne vous ont pas choisi} other {# agents ne vous ont pas choisi}}",
+        "headline": "Vous avez été choisi dans {own} décisions sur {all}."
       },
       "mofu": {
-        "question": "Combien de vos clients vous ont présélectionné ?",
+        "question": "Combien d’agents vous ont présélectionné ?",
         "who": "Qui a été présélectionné ?",
         "you": "vous ont présélectionné",
-        "why": "Pourquoi {count, plural, one {# client ne vous a pas présélectionné} many {# de clients ne vous ont pas présélectionné} other {# clients ne vous ont pas présélectionné}}"
+        "why": "Pourquoi {count, plural, one {# agent ne vous a pas présélectionné} many {# d’agents ne vous ont pas présélectionné} other {# agents ne vous ont pas présélectionné}}",
+        "headline": "Vous avez été présélectionné dans {own} décisions sur {all}."
       },
       "tofu": {
-        "question": "Combien de vos clients se souviennent de vous ?",
+        "question": "Combien d’agents se souviennent de vous ?",
         "who": "De qui se souvient-on ?",
         "you": "se souviennent de vous",
-        "why": "Pourquoi {count, plural, one {# client ne se souvient pas de vous} many {# de clients ne se souviennent pas de vous} other {# clients ne se souviennent pas de vous}}"
+        "why": "Pourquoi {count, plural, one {# agent ne se souvient pas de vous} many {# d’agents ne se souviennent pas de vous} other {# agents ne se souviennent pas de vous}}",
+        "headline": "Vous avez été retenu dans {own} décisions sur {all}."
       },
-      "tableHelp": "La ligne d’un sujet est la moyenne de ses questions. Cliquez sur un nombre pour voir pourquoi.",
-      "questionColumn": "Question",
+      "tableHelp": "Cliquez sur un nombre pour voir pourquoi.",
+      "questionColumn": "Prompt",
       "rivalColumn": "Concurrent le plus fort",
       "noTopic": "Sans sujet",
       "openCell": "{question}, {platform} : {share}. Voir pourquoi",
       "rivalCell": "{name}, {share} sur {platform}",
       "noRival": "Aucun",
       "platforms": "Plateformes d’IA",
-      "back": "Retour à tous les résultats",
-      "several": "Un client peut retenir plusieurs marques : le total peut dépasser 100 %.",
+      "several": "Un agent peut retenir plusieurs marques : le total peut dépasser 100 %.",
       "range": "Probablement entre {low} et {high}",
       "rangeHelpLabel": "Comment la fourchette est calculée",
-      "rangeHelp": "Nous avons refait le même test 24 fois, avec d’autres clients et d’autres valeurs pour ce que nous ne savons pas avec certitude. La plupart des résultats sont dans cette fourchette.",
-      "outcomesTitle": "Qu’ont fait les clients ?",
+      "rangeHelp": "Nous avons refait le même test 24 fois, avec d’autres agents et d’autres valeurs pour ce que nous ne savons pas avec certitude. La plupart des résultats sont dans cette fourchette.",
+      "outcomesTitle": "Qu’ont fait les agents ?",
       "outcomes": {
         "own": "Vous ont choisi",
         "rival": "Ont choisi un concurrent",
@@ -24019,7 +24022,7 @@
         "kept_looking": "Ont continué à chercher",
         "nobody": "N’ont choisi personne"
       },
-      "whyHelp": "Chaque client compte une fois, selon le plus grand écart entre vous et la marque qu’il a préférée.",
+      "whyHelp": "Chaque agent compte une fois, selon le plus grand écart entre vous et la marque qu’il a préférée.",
       "reasons": {
         "absent": "La réponse ne vous citait pas",
         "unseen": "Ils ont arrêté de lire avant vous",
@@ -24050,6 +24053,55 @@
           "month": "{price} par mois",
           "year": "{price} par an"
         }
+      },
+      "views": {
+        "label": "Comment voir les résultats",
+        "prompts": "Prompts",
+        "promptsHint": "Chaque prompt séparément",
+        "topics": "Sujets",
+        "topicsHint": "La moyenne d’un sujet",
+        "personas": "Personas",
+        "personasHint": "Qui vous choisit ?",
+        "pages": "Vos pages",
+        "pagesHint": "Quelle page l’IA a-t-elle utilisée ?"
+      },
+      "headlineHelp": "Chaque agent décide une fois pour chaque prompt sur chaque plateforme d’IA.",
+      "sort": {
+        "label": "Trier",
+        "weakest": "Les plus faibles d’abord",
+        "strongest": "Les plus forts d’abord",
+        "name": "De A à Z"
+      },
+      "layout": {
+        "label": "Affichage des prompts",
+        "table": "Tableau",
+        "detailed": "Détaillé"
+      },
+      "ownPage": "Votre page",
+      "pageNotUsed": "Votre page n’a pas été utilisée",
+      "open": "Ouvrir",
+      "openOne": "Ouvrir : {name}",
+      "topicColumn": "Sujet",
+      "topicWhy": "Pourquoi pas vous ?",
+      "topicWhyHelp": "Parmi les agents qui ne vous ont pas retenu, la part de chaque raison principale.",
+      "topicPrompts": "Prompts de ce sujet",
+      "personaColumn": "Persona",
+      "personaWhy": "Qu’est-ce qui les a freinés là où vous étiez cité ?",
+      "personaHelp": "La moyenne de tous les prompts. Moins un persona a d’agents, plus son chiffre peut varier par hasard.",
+      "promptAt": "Prompt {number} sur {total}",
+      "page": {
+        "title": "Votre page dans les réponses",
+        "help": "Lu uniquement dans les réponses de l’IA. Nous ne lisons pas la page elle-même et ne pouvons donc pas dire ce qu’elle contient.",
+        "cited": "{platform} a cité cette page dans {count} réponses sur {total}",
+        "notCited": "{platform} n’a cité aucune de vos pages",
+        "said": "Ce que les réponses disent de vous",
+        "unmet": "Là où les réponses vous jugent insuffisant",
+        "unsaid": "Ce que les réponses ne disent pas de vous",
+        "nothing": "Rien",
+        "notNamed": "Les réponses ne vous citent pas.",
+        "best": "Si les réponses disaient que vous avez tout cela et que l’IA vous recommandait",
+        "bestHelp": "C’est un essai, pas une promesse : c’est l’IA qui écrit les réponses. Le prix n’est pas compté, car son effet dépend du montant.",
+        "check": "Ce qui manque figure-t-il sur votre page ? Sinon, ajoutez-le, à condition que ce soit vrai."
       }
     },
     "people": {
@@ -24128,7 +24180,7 @@
     },
     "whatIf": {
       "title": "Et si les réponses disaient ceci ?",
-      "help": "Les mêmes clients relisent les mêmes réponses, seul ce que vous cochez change. La différence vient donc uniquement de là.",
+      "help": "Les mêmes agents relisent les mêmes réponses, seul ce que vous cochez change. La différence vient donc uniquement de là.",
       "intro": "Cochez ce que les réponses de l’IA diraient de vous.",
       "options": {
         "name": "Les réponses vous citent",
@@ -24141,7 +24193,7 @@
         "month": "Les réponses donnent votre prix par mois ({currency})",
         "year": "Les réponses donnent votre prix par an ({currency})"
       },
-      "effect": "{count, plural, one {{number} client} many {{number} de clients} other {{number} clients}}",
+      "effect": "{count, plural, one {{number} agent} many {{number} d’agents} other {{number} agents}}",
       "noEffect": "Aucun effet",
       "all": "Tout cocher",
       "reset": "Effacer",
@@ -24153,7 +24205,7 @@
       "verdict": {
         "clear": "La différence est nette.",
         "unsure": "Il y a une différence, mais ce peut être le hasard.",
-        "none": "Cela ne vous ferait pas gagner de clients."
+        "none": "Cela ne vous ferait pas gagner d’agents."
       },
       "failed": "Le calcul est impossible pour le moment.",
       "again": "Réessayer",
@@ -24165,7 +24217,8 @@
       "show": "Afficher",
       "remove": "Retirer",
       "full": "Vous pouvez enregistrer 20 essais par résultat. Retirez-en un d’abord.",
-      "saveFailed": "Cela n’a pas fonctionné. Réessayez."
+      "saveFailed": "Cela n’a pas fonctionné. Réessayez.",
+      "try": "Essayer"
     },
     "more": {
       "ask": "Il vous faut plus de prompts ?",
@@ -24193,14 +24246,14 @@
       "reportHint": "Court et facile à lire, à partager.",
       "noPdf": "Le PDF ne peut pas encore afficher les lettres de cette langue. Le fichier Excel contient tout.",
       "table": "Tous les chiffres (Excel)",
-      "tableHint": "Chaque question, ce qu’a fait chaque client et vos essais enregistrés.",
+      "tableHint": "Chaque prompt, ce qu’a fait chaque agent et vos essais enregistrés.",
       "working": "Préparation…",
       "failed": "Le fichier n’a pas pu être créé. Réessayez.",
-      "invented": "Les clients sont inventés. Les réponses qu’ils lisent sont réelles.",
+      "invented": "Les agents sont inventés. Les réponses qu’ils lisent sont réelles.",
       "untested": "Les résultats n’ont pas encore été comparés à de vraies visites.",
-      "average": "Moyenne de {count, plural, one {# résultat} many {# résultats} other {# résultats}} : chaque question sur chaque plateforme d’IA.",
+      "average": "Moyenne de {count, plural, one {# résultat} many {# résultats} other {# résultats}} : chaque prompt sur chaque plateforme d’IA.",
       "reasons": "Les raisons les plus fréquentes",
-      "questions": "Vos questions, de la plus faible à la plus forte",
+      "questions": "Vos prompts, du plus faible au plus fort",
       "you": "Vous",
       "notHere": "(voir le fichier Excel)",
       "sheets": {
@@ -24208,7 +24261,7 @@
         "results": "Résultats",
         "brands": "Marques",
         "reasons": "Raisons",
-        "customers": "Clients",
+        "customers": "Agents",
         "decisions": "Décisions",
         "tries": "Essais enregistrés"
       },
@@ -24219,8 +24272,8 @@
         "brand": "Marque",
         "answersFrom": "Réponses du",
         "answersTo": "Réponses au",
-        "customersEach": "Clients par question",
-        "share": "Clients (%)",
+        "customersEach": "Agents par prompt",
+        "share": "Agents (%)",
         "measure": "Ce qui est compté",
         "low": "Probable de (%)",
         "high": "Probable à (%)",
@@ -24230,11 +24283,11 @@
         "named": "Réponses qui la citent",
         "price": "Prix",
         "currency": "Devise",
-        "count": "Clients",
-        "persona": "Type de client",
+        "count": "Agents",
+        "persona": "Persona",
         "looksFor": "Ce qu’il cherche",
-        "outOf": "Sur 100 clients",
-        "customer": "Client n°",
+        "outOf": "Sur 100 agents",
+        "customer": "Agent n°",
         "did": "Ce qu’il a fait",
         "kept": "Marques choisies ou retenues",
         "whyNot": "Pourquoi pas vous",
@@ -24244,11 +24297,11 @@
       }
     },
     "path": {
-      "title": "Les clients un par un",
+      "title": "Les agents un par un",
       "help": "Ils sont tous inventés. Les réponses qu’ils lisent sont réelles.",
-      "press": "Appuyez sur un numéro pour voir ce que ce client a lu et pourquoi il a décidé ainsi.",
+      "press": "Appuyez sur un numéro pour voir ce que cet agent a lu et pourquoi il a décidé ainsi.",
       "group": "{name} : {count}",
-      "customer": "Client {number} : {name}",
+      "customer": "Agent {number} : {name}",
       "of": "{number} sur {total}",
       "previous": "Précédent",
       "following": "Suivant",
@@ -24281,7 +24334,7 @@
         "look": "Cherche une autre source.",
         "stop": "Arrête de chercher."
       },
-      "note": "Ce client est inventé. Ce qu’il lit et sa façon de choisir sont des hypothèses, pas des mesures.",
+      "note": "Cet agent est inventé. Ce qu’il lit et sa façon de choisir sont des hypothèses, pas des mesures.",
       "mofu": {
         "kept": "Vous ont mis dans leur sélection",
         "others": "N’ont retenu que d’autres marques",

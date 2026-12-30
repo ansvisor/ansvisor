@@ -66,7 +66,8 @@ const shuffled = (entities, salt) =>
     .sort((a, b) => (a.key < b.key ? -1 : 1))
     .map(({ e }) => e);
 
-const onSite = (host, domains) =>
+/** Whether an address is one of these sites, or under one. */
+export const onSite = (host, domains) =>
   domains.map(extractHostname).some((d) => d && (host === d || host.endsWith(`.${d}`)));
 
 /**

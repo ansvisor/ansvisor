@@ -1,5 +1,5 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { changeAnswer } from './changes.js';
+import { changed, isAmount, optionsOf } from './changes.js';
 import { ENGINE_VERSION, brandShares, outcomeShares, shareRange, simulate } from './engine.js';
 
 /**
@@ -11,55 +11,6 @@ import { ENGINE_VERSION, brandShares, outcomeShares, shareRange, simulate } from
  *
  * The caller has checked that the person may see the brand.
  */
-
-const STRONG = new Set(['best', 'recommended']);
-/** A price has an amount to try only where the need says in which currency. */
-const isAmount = (need) => need.kind === 'price' && Boolean(need.currency);
-
-/**
- * The changes to try, each only while some answer leaves it to be made:
- * `lacks` says so of the brand's reading in one answer (undefined where the
- * answer doesn't name it), `change` is the engine's.
- */
-function optionsOf(answers, ownId, needs) {
-  const all = [
-    { id: 'name', lacks: (own) => !own, change: { type: 'name' } },
-    {
-      id: 'recommend',
-      lacks: (own) => !STRONG.has(own?.tell),
-      change: { type: 'tell', tell: 'recommended' },
-    },
-    {
-      id: 'first',
-      lacks: (own, answer) => !own || answer.some((b) => b.from < own.from),
-      change: { type: 'place', place: 1 },
-    },
-    ...needs
-      .filter((need) => !isAmount(need))
-      .map((need) => ({
-        id: `need:${need.id}`,
-        lacks: (own) => own?.facts?.[need.id] !== true,
-        change: { type: 'fact', needId: need.id },
-      })),
-  ];
-  return all.filter(({ lacks }) =>
-    answers.some((answer) =>
-      lacks(
-        answer.find((b) => b.id === ownId),
-        answer,
-      ),
-    ),
-  );
-}
-
-/** The answers with the options made, each only in the answers that lack it. */
-const changed = (answers, ownId, options, price) =>
-  answers.map((answer) => {
-    const own = answer.find((b) => b.id === ownId);
-    const changes = options.filter((o) => o.lacks(own, answer)).map((o) => o.change);
-    if (price) changes.push({ type: 'price', price });
-    return changeAnswer(answer, ownId, changes);
-  });
 
 /**
  * @param {{ id: string }} brand

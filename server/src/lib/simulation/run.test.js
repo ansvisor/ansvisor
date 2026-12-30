@@ -155,6 +155,21 @@ describe('runSimulation', () => {
     expect(first.coefficients).toHaveProperty('tell');
   });
 
+  it("keeps the brand's own pages among the sources", async () => {
+    deps.brandOf = async () => ({
+      brand: { id: 'b1', name: 'Acme', organization_id: 'o1', domains: ['acme.example'] },
+      competitors: [],
+    });
+    db.tables.prompt_results[0].citations = [
+      { url: 'https://acme.example/boots?utm_source=chatgpt.com' },
+      { url: 'https://blog.example/best' },
+    ];
+    await go();
+    const [first] = predictions();
+    expect(first.answers[0].pages).toEqual(['https://acme.example/boots']);
+    expect(first.summary.pages).toEqual([{ url: 'https://acme.example/boots', answers: 1 }]);
+  });
+
   it("takes a persona's budget from the answers' prices", async () => {
     await go();
     expect(predictions()[0].audience.personas.map((p) => p.budget)).toEqual([150, null]);

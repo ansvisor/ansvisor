@@ -94,7 +94,7 @@ const run = (over: Partial<SimulationRun> = {}): SimulationRun => ({
   ...over,
 });
 
-const NO_RESULTS: SimulationResults = { run: null, rows: [] };
+const NO_RESULTS: SimulationResults = { run: null, rows: [], topics: [], personas: [] };
 const row = (id: string, over: Partial<ResultRow> = {}): ResultRow => ({
   id,
   promptKey: 'q1',
@@ -106,9 +106,20 @@ const row = (id: string, over: Partial<ResultRow> = {}): ResultRow => ({
   low: 10,
   high: 30,
   rival: { name: 'Rival Inc', share: 45 },
+  reason: { key: 'unsaid', needId: 'n1', need: 'Waterproof' },
+  page: {
+    pages: [{ url: 'https://www.shop.example/trail', answers: 3 }],
+    answers: 7,
+    named: 5,
+    tell: 'mentioned',
+    said: ['Light'],
+    unmet: [],
+    unsaid: ['Waterproof'],
+    best: 54,
+  },
   ...over,
 });
-const results = (rows: ResultRow[]): SimulationResults => ({
+const results = (rows: ResultRow[], more: Partial<SimulationResults> = {}): SimulationResults => ({
   run: {
     id: 'r1',
     fromDay: '2026-12-24',
@@ -117,6 +128,9 @@ const results = (rows: ResultRow[]): SimulationResults => ({
     customers: 100,
   },
   rows,
+  topics: [],
+  personas: [],
+  ...more,
 });
 
 let container: HTMLDivElement;
@@ -340,7 +354,7 @@ it('follows a run under way until it ends', async () => {
   actions.getSimulationResults.mockResolvedValue(results([row('x1')]));
   await act(async () => vi.advanceTimersByTimeAsync(4000));
   // It ends on its results, the set-up one tab away.
-  expect(text()).toContain('How many of your customers chose you?');
+  expect(text()).toContain('How many agents chose you?');
   expect(text()).not.toContain('answers read');
   await press('Set-up');
   expect(button('Next')).toBeDefined();
@@ -400,39 +414,145 @@ it('says it can’t be read, and tries again', async () => {
   expect(button('Next')).toBeDefined();
 });
 
-it('shows each question on each platform, a stage at a time, under its topic', async () => {
-  await show({
-    role: 'analyst',
-    outcome: results([
-      row('x1'),
-      row('x2', { platform: 'gemini-web', share: 40, rival: { name: 'Other', share: 50 } }),
-      row('x3', { promptKey: 'q2', text: 'Cheap shoes?', share: 0, rival: null }),
-      row('x4', { promptKey: 'q3', text: 'What is drop?', stage: 'tofu' }),
-    ]),
-  });
-  expect(text()).toContain('Not tested yet');
-  expect(text()).toContain('not a sales forecast');
-  const cells = [...container.querySelectorAll('tbody tr')].map((tr) =>
+const ROWS = [
+  row('x1'),
+  row('x2', {
+    platform: 'gemini-web',
+    share: 40,
+    rival: { name: 'Other', share: 50 },
+    page: { ...row('').page, pages: [], best: 90 },
+  }),
+  row('x3', { promptKey: 'q2', text: 'Cheap shoes?', share: 0, rival: null }),
+  row('x4', { promptKey: 'q3', text: 'What is drop?', stage: 'tofu' }),
+];
+const cells = () =>
+  [...container.querySelectorAll('tbody tr')].map((tr) =>
     [...tr.children].map((td) => td.textContent),
   );
-  expect(cells).toEqual([
-    ['Shoes', '10%', '40%', ''],
-    ['Best trail shoes?', '20%', '40%', 'Other, 50% on Gemini'],
+
+it('shows each prompt on each platform, a stage at a time, the weakest first', async () => {
+  await show({ role: 'analyst', outcome: results(ROWS) });
+  expect(text()).toContain('Not tested yet');
+  expect(text()).toContain('not a sales forecast');
+  // 20 + 40 + 0 of three times a hundred.
+  expect(text()).toContain('You were chosen in 60 of 300 decisions.');
+  expect(cells()).toEqual([
     ['Cheap shoes?', '0%', '–', 'None'],
+    ['Best trail shoes?', '20%', '40%', 'Other, 50% on Gemini'],
   ]);
   // The same where the card is too narrow for a table, its numbers in its picture too.
   expect(container.querySelectorAll('ul button[data-card-image="keep"]')).toHaveLength(3);
   expect(
     [...container.querySelectorAll('section ul > li')].slice(0, 2).map((li) => li.textContent),
   ).toEqual([
-    'Best trail shoes?ChatGPT20%Gemini40%Strongest competitor: Other, 50% on Gemini',
     'Cheap shoes?ChatGPT0%Strongest competitor: None',
+    'Best trail shoes?ChatGPT20%Gemini40%Strongest competitor: Other, 50% on Gemini',
   ]);
   await press('Learn');
-  expect(text()).toContain('How many of your customers remember you?');
+  expect(text()).toContain('How many agents remember you?');
   expect(text()).toContain('What is drop?');
-  // Everyone reads them; only who sets it up gets the tabs.
+  // Everyone reads them; only who sets it up gets that tab.
   expect(button('Set-up')).toBeUndefined();
+});
+
+it('shows each platform’s page and main reason in detail', async () => {
+  actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
+  await show({ outcome: results(ROWS) });
+  await press('Detailed');
+  expect(button('ChatGPT20%')!.textContent).toBe(
+    "ChatGPT20%shop.example/trailWaterproof: the answer doesn't say it about you",
+  );
+  expect(button('Gemini40%')!.textContent).toContain("Your page wasn't used");
+  await press('Gemini40%');
+  expect(actions.getSimulationPrediction).toHaveBeenCalledWith('b1', 'x2');
+});
+
+it('opens a topic to its prompts, and comes back to it', async () => {
+  actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
+  await show({
+    outcome: results(ROWS, {
+      topics: [
+        {
+          stage: 'bofu',
+          topicId: 't1',
+          brands: [
+            { id: 'b1', name: 'Our Shop', own: true, share: 20 },
+            { id: 'c1', name: 'Rival Inc', own: false, share: 47 },
+          ],
+          missed: 240,
+          reasons: [{ key: 'absent', count: 60 }],
+        },
+      ],
+    }),
+  });
+  await press('TopicsA topic');
+  expect(cells()).toEqual([['Shoes (2)', '10%', '40%', 'Rival Inc, 47%', 'Open']]);
+  await press('Open');
+  expect(text()).toContain('Who was chosen?');
+  expect(text()).toContain("The answer didn't name you25%");
+  expect(cells()[0]).toEqual(['Best trail shoes?', '20%', '40%', 'shop.example/trail']);
+  await press('20%');
+  expect(actions.getSimulationPrediction).toHaveBeenCalledWith('b1', 'x1');
+  await press('Back');
+  expect(text()).toContain('Prompts in this topic');
+  await press('Back');
+  expect(cells()[0][0]).toBe('Shoes (2)');
+});
+
+it('shows each persona, and where another tab left the results', async () => {
+  await show({
+    outcome: results(ROWS, {
+      personas: [
+        {
+          id: 'p1',
+          name: 'Runner',
+          stage: 'bofu',
+          platforms: { 'chatgpt-web': 12, 'gemini-web': null },
+          reason: { key: 'opinion' },
+        },
+        { id: 'p1', name: 'Reader', stage: 'tofu', platforms: {}, reason: null },
+      ],
+    }),
+  });
+  await press('PersonasWho');
+  expect(cells()).toEqual([['Runner', '12%', '–', 'The AI spoke more strongly of a competitor']]);
+  await press('Set-up');
+  await press('Results');
+  expect(text()).toContain('What stopped them where you were named?');
+});
+
+it('shows the own page in the answers, first where there is most to gain', async () => {
+  await show({ outcome: results([ROWS[0], ROWS[1]]) });
+  await press('Your pages');
+  const card = () => container.querySelector('[data-card]')!.textContent!;
+  expect(card()).toContain('Gemini cited none of your pages');
+  expect(card()).toContain('40% → 90%');
+  await act(async () => button('ChatGPT')!.click());
+  expect(card()).toContain('shop.example/trail');
+  expect(card()).toContain('ChatGPT cited this page in 3 of 7 answers');
+  expect(card()).toContain("How it's described: Only mentioned");
+  expect(card()).toContain('What the answers leave out about youWaterproof');
+  expect(card()).toContain('Where the answers say you fall shortNone');
+  expect(card()).toContain('20% → 54%');
+});
+
+it('tries a change on any prompt, from its result or from the tab', async () => {
+  actions.getSimulationPrediction.mockImplementation(async (_b, id) => ({
+    ok: true,
+    prediction: { ...detail, id },
+  }));
+  await show({ role: 'analyst', outcome: results(ROWS) });
+  await press('What if?');
+  expect(text()).toContain('Prompt 1 of 3');
+  expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x1', expect.anything());
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Next"]')!.click(),
+  );
+  expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x3', expect.anything());
+  await press('Results');
+  await press('40%');
+  await press('Try');
+  expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x2', expect.anything());
 });
 
 const detail: PredictionDetail = {
@@ -484,7 +604,7 @@ it('opens one result: whom they chose, why not the brand, and what the answers s
   await press('20%');
   expect(actions.getSimulationPrediction).toHaveBeenCalledWith('b1', 'x1');
   expect(text()).toContain('Likely between 10% and 30%');
-  expect(text()).toContain("Why 80 customers didn't choose you");
+  expect(text()).toContain("Why 80 agents didn't choose you");
   expect(text()).toContain("Waterproof: the answer doesn't say it about you");
   expect(text()).toContain('6 of 7 answers');
   expect(text()).toContain('€90 a month');
@@ -492,7 +612,7 @@ it('opens one result: whom they chose, why not the brand, and what the answers s
   expect(container.querySelectorAll('[data-action="card.saveImage"]')).toHaveLength(5);
   await press('Gemini');
   expect(actions.getSimulationPrediction).toHaveBeenLastCalledWith('b1', 'x2');
-  await press('Back to all results');
+  await press('Back');
   expect(text()).toContain('Strongest competitor');
 });
 
@@ -512,10 +632,10 @@ it('tries what the answers could say, and reads the result anew', async () => {
     priceEffect: null,
   });
   await show({ outcome: results([row('x1')]) });
-  await press('20%');
+  await press('What if?');
   expect(actions.getSimulationWhatIf).toHaveBeenCalledWith('b1', 'x1', { on: [], price: null });
   expect(listed()).toEqual([
-    'The AI recommends you\u2066+1\u2069 customer',
+    'The AI recommends you\u2066+1\u2069 agent',
     'The answers say this of you: WaterproofNo change',
     'The answers give your price a month (EUR)',
   ]);
@@ -534,8 +654,8 @@ it('tries what the answers could say, and reads the result anew', async () => {
   });
   expect(text()).toContain('48%');
   expect(text()).toContain('The difference is clear.');
-  expect(text()).toContain('\u2066+28\u2069 customers');
-  expect(text()).toContain('\u2066-2\u2069 customers');
+  expect(text()).toContain('\u2066+28\u2069 agents');
+  expect(text()).toContain('\u2066-2\u2069 agents');
 
   actions.getSimulationWhatIf.mockResolvedValue(null);
   await press('Clear');
@@ -549,7 +669,7 @@ it('says a result can’t be read, and tries again', async () => {
   expect(text()).toContain("This result can't be read right now.");
   actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
   await press('Try again');
-  expect(text()).toContain('What did the customers do?');
+  expect(text()).toContain('What did the agents do?');
 });
 
 it('leaves the reasons out where a run has none', async () => {
@@ -561,7 +681,7 @@ it('leaves the reasons out where a run has none', async () => {
   await press('20%');
   expect(text()).toContain('Who made the shortlist?');
   expect(text()).not.toContain('Why');
-  expect(text()).not.toContain('What did the customers do?');
+  expect(text()).not.toContain('What did the agents do?');
 });
 
 const customer = (name: string, over: Partial<Customer> = {}): Customer => ({
@@ -632,7 +752,8 @@ it('has no personas to change before there are some, or for who may not', async 
   await press('Results');
   expect(text()).toContain('No results yet.');
   await show({ role: 'analyst', data: withCustomers, outcome: results([row('x1')]) });
-  expect(button('Personas')).toBeUndefined();
+  expect(button('Your pages')).toBeDefined();
+  expect(button('Set-up')).toBeUndefined();
 });
 
 it('changes one customer in words, and saves the whole group', async () => {
@@ -767,7 +888,7 @@ it('saves a try, shows it again and removes it', async () => {
     priceEffect: null,
   }));
   await show({ outcome: results([row('x1')]) });
-  await press('20%');
+  await press('What if?');
   expect(button('Save this try')).toBeUndefined();
   await act(async () => container.querySelector<HTMLElement>('li [role="checkbox"]')!.click());
   actions.saveSimulationTry.mockResolvedValueOnce({ ok: false, failure: 'full' });
@@ -799,7 +920,7 @@ it('shows saved tries to everyone, to change only for who may', async () => {
     prediction: { ...detail, tries: [tried('t1', 48)] },
   });
   await show({ role: 'analyst', outcome: results([row('x1')]) });
-  await press('20%');
+  await press('What if?');
   expect(text()).toContain('20% → 48%');
   expect(button('Show')).toBeDefined();
   expect(button('Remove')).toBeUndefined();
@@ -920,7 +1041,7 @@ describe('one customer', () => {
     await press('20%');
   };
   const customerButton = (n: number) =>
-    container.querySelector<HTMLElement>(`button[aria-label="Customer ${n}: Careful Carla"]`)!;
+    container.querySelector<HTMLElement>(`button[aria-label="Agent ${n}: Careful Carla"]`)!;
   const openCustomer = (n: number) => act(async () => customerButton(n).click());
   const dialog = () => document.querySelector('[role="dialog"]')!.textContent!;
   const pressIn = (name: string) =>
@@ -970,6 +1091,6 @@ describe('one customer', () => {
 
   it('is left out for a run of older rules', async () => {
     await openResult({ people: null });
-    expect(text()).not.toContain('Customers one by one');
+    expect(text()).not.toContain('Agents one by one');
   });
 });
