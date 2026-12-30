@@ -23882,6 +23882,29 @@
         "notCited": "Brak cytowań"
       }
     },
+    "yourPages": {
+      "title": "Twoje strony",
+      "info": "Odpowiedzi, które cytują Twoją witrynę. Jeśli odpowiedź cytuje dwie Twoje strony, liczą się obie. Różne adresy tej samej strony liczą się jako jedna strona.",
+      "question": "Które Twoje strony są w {count, plural, one {# odpowiedzi, która Cię cytuje} few {# odpowiedziach, które Cię cytują} many {# odpowiedziach, które Cię cytują} other {# odpowiedzi, które Cię cytują}}?",
+      "home": "{site} (strona główna)",
+      "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "dependentTitle": "{pct} odpowiedzi, które Cię cytują, cytuje jedną stronę.",
+      "dependentBody": "Jeśli ta strona się zmieni lub straci pozycję, duża część Twojej widoczności w AI może spaść razem z nią. Wzmocnij drugą stronę dla tych samych promptów.",
+      "seePrompts": "Zobacz {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "tooFew": "{count, plural, =0 {W tym okresie żadna odpowiedź nie zacytowała Twojej witryny.} one {W tym okresie tylko # odpowiedź zacytowała Twoją witrynę.} few {W tym okresie tylko # odpowiedzi zacytowały Twoją witrynę.} many {W tym okresie tylko # odpowiedzi zacytowało Twoją witrynę.} other {W tym okresie tylko # odpowiedzi zacytowało Twoją witrynę.}} Do porównania Twoich stron potrzeba co najmniej {min}.",
+      "pairsTitle": "Strony, które się wymieniają",
+      "pairsInfo": "Przy tym samym prompcie AI cytuje raz jedną Twoją stronę, a raz drugą. Jeśli obie są w tej samej odpowiedzi, to nie problem i nie ma ich na tej liście. Twoja strona główna też się nie liczy.",
+      "pairsCount": "{pairs, plural, one {# para} few {# pary} many {# par} other {# pary}}",
+      "pairsTip": "Wybierz jedną jako stronę główną dla tematu i podlinkuj ją z drugiej albo daj każdej własne pytanie.",
+      "noPairs": "Żadne dwie Twoje strony nie zastępują się przy tym samym prompcie.",
+      "together": "razem {pct}",
+      "neverTogether": "nigdy razem",
+      "improve": "Popraw",
+      "improvePage": "Popraw {page}",
+      "promptAnswers": "{main} / {other} odpowiedzi",
+      "morePrompts": "I jeszcze {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "morePairs": "Pokaż jeszcze {count, plural, one {# parę} few {# pary} many {# par} other {# pary}}"
+    },
     "addCompetitor": {
       "added": "Dodano {domain} jako konkurenta",
       "failed": "Nie udało się dodać tej domeny jako konkurenta. Spróbuj ponownie.",

@@ -23863,6 +23863,29 @@
         "notCited": "인용 없음"
       }
     },
+    "yourPages": {
+      "title": "내 페이지",
+      "info": "내 사이트를 인용한 답변입니다. 한 답변이 내 페이지 두 개를 인용하면 둘 다 셉니다. 같은 페이지의 서로 다른 주소는 한 페이지로 셉니다.",
+      "question": "내 사이트를 인용한 {count, plural, other {답변 #개}}에는 어떤 페이지가 있나요?",
+      "home": "{site} (홈페이지)",
+      "prompts": "{count, plural, other {Prompt #개}}",
+      "dependentTitle": "내 사이트를 인용한 답변의 {pct}가 한 페이지를 인용합니다.",
+      "dependentBody": "이 페이지가 바뀌거나 밀려나면 AI 가시성의 상당 부분이 함께 떨어질 수 있습니다. 같은 Prompt를 위한 두 번째 페이지를 강화하세요.",
+      "seePrompts": "{count, plural, other {Prompt #개}} 보기",
+      "tooFew": "{count, plural, =0 {이 기간에 내 사이트를 인용한 답변이 없습니다.} other {이 기간에 내 사이트를 인용한 답변은 #개뿐입니다.}} 페이지를 비교하려면 최소 {min}개가 필요합니다.",
+      "pairsTitle": "번갈아 인용되는 페이지",
+      "pairsInfo": "같은 Prompt에서 AI가 어떤 때는 한 페이지를, 어떤 때는 다른 페이지를 인용합니다. 같은 답변에 둘 다 나오는 것은 문제가 아니므로 여기에 표시하지 않습니다. 홈페이지도 제외됩니다.",
+      "pairsCount": "{pairs, plural, other {#쌍}}",
+      "pairsTip": "하나를 대표 페이지로 정하고 다른 페이지에서 링크하거나, 각 페이지에 서로 다른 질문을 맡기세요.",
+      "noPairs": "같은 Prompt에서 서로를 대신하는 페이지가 없습니다.",
+      "together": "함께 {pct}",
+      "neverTogether": "함께 인용된 적 없음",
+      "improve": "개선",
+      "improvePage": "{page} 개선",
+      "promptAnswers": "답변 {main} / {other}개",
+      "morePrompts": "그 외 {count, plural, other {Prompt #개}}",
+      "morePairs": "{count, plural, other {#쌍}} 더 보기"
+    },
     "addCompetitor": {
       "added": "{domain}을(를) 경쟁사로 추가했습니다",
       "failed": "이 도메인을 경쟁사로 추가하지 못했습니다. 다시 시도해 주세요.",

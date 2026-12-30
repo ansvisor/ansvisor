@@ -11578,6 +11578,18 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: Json
       }
+      own_cited_pages: {
+        Args: {
+          p_brand_id: string
+          p_from?: string
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+          p_until?: string
+        }
+        Returns: Json
+      }
       tracking_run_progress: {
         Args: {
           p_brand_id: string

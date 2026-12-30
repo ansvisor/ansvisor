@@ -23836,6 +23836,29 @@
         "notCited": "未被引用"
       }
     },
+    "yourPages": {
+      "title": "您的页面",
+      "info": "引用了您网站的回答。如果一个回答引用了您的两个页面，两个都计入。同一页面的不同地址算作一个页面。",
+      "question": "在引用您的 {count, plural, other {# 个回答}}中，出现了您的哪些页面？",
+      "home": "{site}（首页）",
+      "prompts": "{count, plural, other {# 个 Prompt}}",
+      "dependentTitle": "引用您的回答中，有 {pct} 引用了同一个页面。",
+      "dependentBody": "如果该页面发生变化或排名下滑，您的大部分 AI 可见性可能会随之下降。请为相同的 Prompt 加强第二个页面。",
+      "seePrompts": "查看 {count, plural, other {# 个 Prompt}}",
+      "tooFew": "{count, plural, =0 {此时间段内没有回答引用您的网站。} other {此时间段内只有 # 个回答引用了您的网站。}}比较您的页面至少需要 {min} 个。",
+      "pairsTitle": "轮流出现的页面",
+      "pairsInfo": "对于同一个 Prompt，AI 有时引用您的一个页面，有时引用另一个。如果两者出现在同一个回答中则没有问题，不会列在这里。您的首页也不计入。",
+      "pairsCount": "{pairs, plural, other {# 对}}",
+      "pairsTip": "选择其中一个作为主页面，并从另一个页面链接过去；或者让每个页面各自回答一个问题。",
+      "noPairs": "没有页面在同一个 Prompt 中互相替代。",
+      "together": "同时出现 {pct}",
+      "neverTogether": "从未同时出现",
+      "improve": "改进",
+      "improvePage": "改进 {page}",
+      "promptAnswers": "{main} / {other} 个回答",
+      "morePrompts": "还有 {count, plural, other {# 个 Prompt}}",
+      "morePairs": "再显示 {count, plural, other {# 对}}"
+    },
     "addCompetitor": {
       "added": "已将 {domain} 添加为竞争对手",
       "failed": "无法将此域名添加为竞争对手。请重试。",

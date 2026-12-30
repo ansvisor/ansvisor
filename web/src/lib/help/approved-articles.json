@@ -3522,6 +3522,11 @@
         "source classes",
         "who ai cites over time",
         "source class trend",
+        "your pages",
+        "own cited pages",
+        "pages that take turns",
+        "overlapping pages",
+        "one page dependence",
         "earned media",
         "gap sites",
         "outreach list",
@@ -3598,7 +3603,7 @@
         "which subreddits AI cites"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -3606,7 +3611,7 @@
         },
         {
           "heading": "Sources and Summary",
-          "text": "The tab has two views, at the top:\n\n- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.\n- **Summary**: the summary cards, **Source classes**, **Who AI cites over time** and the forums of your markets.\n\nThe filters and the line under them are the same on both, and the view is kept in the page's address."
+          "text": "The tab has two views, at the top:\n\n- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.\n- **Summary**: the summary cards, **Source classes**, **Who AI cites over time**, **Your pages** and the forums of your markets.\n\nThe filters and the line under them are the same on both, and the view is kept in the page's address."
         },
         {
           "heading": "Filters",
@@ -3627,6 +3632,14 @@
         {
           "heading": "Who AI cites over time",
           "text": "Under the five class cards, **Who AI cites over time** shows the same classes day by day for the last 30 days of the selected range: one column a day, split by each class's share of that day's citations. Point at a column to read its day and shares; a grey column is a day with no citations. Above it, a line says how many points **Yours** moved from the first week to the last, so you can see your own pages gain or lose ground. It follows the platform, country and topic filters, and is left out when there's nothing to draw."
+        },
+        {
+          "heading": "Your pages",
+          "text": "Under Source classes on **Summary**, **Your pages** looks only at the answers that cite your site, under the filters. It lists the four pages cited in most of them, each with its share of those answers and its prompts. An answer citing two of your pages counts for both, and one page under several addresses counts once.\n\nWhen 40% or more of the answers cite one page, a notice says so. **See prompts** opens the page's own view with the prompts behind it. Strengthening a second page for those prompts makes you less dependent on the first. A site with fewer than three cited pages gets no notice, and pages aren't compared under 50 answers."
+        },
+        {
+          "heading": "Pages that take turns",
+          "text": "In **Your pages**, a pair is two of your pages that AI cites in turn on the same prompt: at least 10 answers to it cite your site, each page is in 30% of them or more, and each is cited more often without the other than with it. Your home page is left out.\n\nA pair shows each page's share, how often both are cited together, and its prompts when you open them. Choose one as the main page and link to it from the other, or give each its own question. **Improve** opens the page cited less in the Content Editor."
         },
         {
           "heading": "User content in your markets",

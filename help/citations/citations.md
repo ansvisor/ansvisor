@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, favorite sites, starred sites, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, change tab, rising pages, pages cited more, new cited pages, recovering pages, falling pages, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+keywords: [citations, favorite sites, starred sites, citation position, rank among sources, source classes, who ai cites over time, source class trend, your pages, own cited pages, pages that take turns, overlapping pages, one page dependence, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, change tab, rising pages, pages cited more, new cited pages, recovering pages, falling pages, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, citations rising, page cited more often, which pages gained citations, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -18,7 +18,7 @@ The **Citations** tab of **Visibility** (it used to be the Citations page) lists
 The tab has two views, at the top:
 
 - **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.
-- **Summary**: the summary cards, **Source classes**, **Who AI cites over time** and the forums of your markets.
+- **Summary**: the summary cards, **Source classes**, **Who AI cites over time**, **Your pages** and the forums of your markets.
 
 The filters and the line under them are the same on both, and the view is kept in the page's address.
 
@@ -61,6 +61,18 @@ A bar shows each class's share of the citations. Each class's card adds its doma
 ## Who AI cites over time
 
 Under the five class cards, **Who AI cites over time** shows the same classes day by day for the last 30 days of the selected range: one column a day, split by each class's share of that day's citations. Point at a column to read its day and shares; a grey column is a day with no citations. Above it, a line says how many points **Yours** moved from the first week to the last, so you can see your own pages gain or lose ground. It follows the platform, country and topic filters, and is left out when there's nothing to draw.
+
+## Your pages
+
+Under Source classes on **Summary**, **Your pages** looks only at the answers that cite your site, under the filters. It lists the four pages cited in most of them, each with its share of those answers and its prompts. An answer citing two of your pages counts for both, and one page under several addresses counts once.
+
+When 40% or more of the answers cite one page, a notice says so. **See prompts** opens the page's own view with the prompts behind it. Strengthening a second page for those prompts makes you less dependent on the first. A site with fewer than three cited pages gets no notice, and pages aren't compared under 50 answers.
+
+## Pages that take turns
+
+In **Your pages**, a pair is two of your pages that AI cites in turn on the same prompt: at least 10 answers to it cite your site, each page is in 30% of them or more, and each is cited more often without the other than with it. Your home page is left out.
+
+A pair shows each page's share, how often both are cited together, and its prompts when you open them. Choose one as the main page and link to it from the other, or give each its own question. **Improve** opens the page cited less in the Content Editor.
 
 ## User content in your markets
 

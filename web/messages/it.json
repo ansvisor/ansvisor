@@ -23888,6 +23888,29 @@
         "notCited": "Non citato"
       }
     },
+    "yourPages": {
+      "title": "Le tue pagine",
+      "info": "Le risposte che citano il tuo sito. Se una risposta cita due tue pagine, contano entrambe. Gli indirizzi diversi di una stessa pagina contano come una sola pagina.",
+      "question": "Quali tue pagine compaiono {count, plural, one {nella # risposta che ti cita} other {nelle # risposte che ti citano}}?",
+      "home": "{site} (home page)",
+      "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "dependentTitle": "Il {pct} delle risposte che ti citano cita una sola pagina.",
+      "dependentBody": "Se questa pagina cambia o perde terreno, gran parte della tua visibilità nell’IA potrebbe calare con lei. Rafforza una seconda pagina per gli stessi prompt.",
+      "seePrompts": "Vedi {count, plural, one {# prompt} other {# prompt}}",
+      "tooFew": "{count, plural, =0 {Nessuna risposta ha citato il tuo sito in questo periodo.} one {Solo # risposta ha citato il tuo sito in questo periodo.} other {Solo # risposte hanno citato il tuo sito in questo periodo.}} Per confrontare le tue pagine ne servono almeno {min}.",
+      "pairsTitle": "Pagine che si alternano",
+      "pairsInfo": "Per lo stesso prompt l’IA cita a volte una tua pagina e a volte l’altra. Se compaiono insieme nella stessa risposta non è un problema e non sono elencate qui. Nemmeno la tua home page viene contata.",
+      "pairsCount": "{pairs, plural, one {# coppia} other {# coppie}}",
+      "pairsTip": "Scegline una come pagina principale e collegala dall’altra, oppure dai a ciascuna una sua domanda.",
+      "noPairs": "Nessuna tua pagina prende il posto di un’altra per lo stesso prompt.",
+      "together": "insieme {pct}",
+      "neverTogether": "mai insieme",
+      "improve": "Migliora",
+      "improvePage": "Migliora {page}",
+      "promptAnswers": "{main} / {other} risposte",
+      "morePrompts": "E {count, plural, one {un altro prompt} other {altri # prompt}}",
+      "morePairs": "Mostra {count, plural, one {un’altra coppia} other {altre # coppie}}"
+    },
     "addCompetitor": {
       "added": "{domain} aggiunto come concorrente",
       "failed": "Impossibile aggiungere questo dominio come concorrente. Riprova.",
