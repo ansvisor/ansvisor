@@ -247,7 +247,24 @@
       "moreBrands": "And {count, plural, one {# more brand} other {# more brands}} with news this week, in Ansvisor.",
       "button": "Open this week →",
       "why": "Every Monday: visibility, AI traffic, actions, the Action Center and drafts in one summary. Turn sections on or off in",
-      "revenueNoCurrency": "{amount} (currency not known yet)"
+      "revenueNoCurrency": "{amount} (currency not known yet)",
+      "goal": {
+        "line": "{goal} by {date}: now {now}, {start} at the start. {status}.",
+        "open": "See the goal",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "Goal: Visibility score {target}",
+          "leaderboard_rank": "Goal: {target} on the leaderboard",
+          "share_of_voice": "Goal: {target} share of voice"
+        },
+        "status": {
+          "on_track": "On track",
+          "behind": "Behind",
+          "reached": "Reached",
+          "ended": "Time’s up"
+        }
+      }
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# sharp change} other {# sharp changes}} in AI answers",

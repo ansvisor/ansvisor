@@ -247,7 +247,24 @@
       "moreBrands": "Und {count, plural, one {# weitere Marke} other {# weitere Marken}} mit Neuigkeiten diese Woche, in Ansvisor.",
       "button": "Diese Woche öffnen →",
       "why": "Jeden Montag: Sichtbarkeit, KI-Traffic, Aktionen, das Aktionszentrum und Entwürfe in einer Übersicht. Abschnitte ein- oder ausschalten:",
-      "revenueNoCurrency": "{amount} (Währung noch nicht bekannt)"
+      "revenueNoCurrency": "{amount} (Währung noch nicht bekannt)",
+      "goal": {
+        "line": "{goal} bis {date}: jetzt {now}, am Anfang {start}. {status}.",
+        "open": "Ziel ansehen",
+        "rank": "#{rank}",
+        "percent": "{value} %",
+        "label": {
+          "ai_visibility": "Ziel: Sichtbarkeitswert {target}",
+          "leaderboard_rank": "Ziel: {target} in der Rangliste",
+          "share_of_voice": "Ziel: {target} Share of Voice"
+        },
+        "status": {
+          "on_track": "Im Plan",
+          "behind": "Im Rückstand",
+          "reached": "Erreicht",
+          "ended": "Zeit abgelaufen"
+        }
+      }
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# starke Veränderung} other {# starke Veränderungen}} in KI-Antworten",

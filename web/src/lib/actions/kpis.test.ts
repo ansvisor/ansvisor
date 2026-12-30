@@ -191,6 +191,29 @@ describe('the ready-made KPIs', () => {
     await expect(getKpiSnapshots('b1')).resolves.toMatchObject({ everSetUp: true });
   });
 
+  it('still offers the ready-made set to a brand that only has a goal with a date', async () => {
+    definitions = [
+      {
+        kpi_key: 'ai_visibility',
+        target: 50,
+        timeframe: 'monthly',
+        is_active: true,
+        goal_ends_on: '2027-03-31',
+      },
+    ];
+    brandRow = { kpi_setup_at: null };
+    await expect(getKpiSnapshots('b1')).resolves.toMatchObject({
+      configured: false,
+      everSetUp: false,
+    });
+    // Once its KPIs were set up, the goal's KPI is one of them.
+    lastThirtyDays();
+    brandRow = { kpi_setup_at: '2026-10-01T00:00:00Z' };
+    const { configured, kpis } = await getKpiSnapshots('b1');
+    expect(configured).toBe(true);
+    expect(kpis.map((k) => k.key)).toEqual(['ai_visibility']);
+  });
+
   it('sets up each KPI 20% above its last 30 days, with traffic when GA is mapped', async () => {
     lastThirtyDays();
     brandRow = { ga_property_id: 'properties/123' };

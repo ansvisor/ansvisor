@@ -62,6 +62,26 @@ describe('reportPdf', () => {
     expect(Font.getRegisteredFontFamilies()).toHaveLength(families);
   }, 30_000);
 
+  it('prints the goal with where it started and how its pace compares', async () => {
+    const withGoal = report('October report', 'Brewline', 'Visibility rose.');
+    withGoal.payload.goal = {
+      metric: 'leaderboard_rank',
+      target: 3,
+      startsOn: '2026-10-01',
+      endsOn: '2027-03-31',
+      status: 'on_track',
+      start: 5,
+      now: 4,
+      prompts: 42,
+      daysLeft: 151,
+      over: false,
+    };
+    const text = await shown(await reportPdf(withGoal, null, FONTS));
+    expect(text).toContain(squash('Leaderboard rank #3 by Mar 31, 2027'));
+    expect(text).toContain(squash('start #5, now #4'));
+    expect(text).toContain(squash('they are not a forecast'));
+  }, 30_000);
+
   it('prints the team’s notes with their day', async () => {
     const withNotes = report('October report', 'Brewline', 'Visibility rose.');
     withNotes.payload.notes = [{ day: '2026-10-16', title: 'New site', body: 'Moved platform' }];

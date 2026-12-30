@@ -857,7 +857,8 @@
       "changeScim": "SCIM'i değiştirmek için bir plan gerekir",
       "editProductFaq": "Ürün SSS'lerini değiştirmek için bir plan gerekir",
       "faqs": "SSS'leri değiştirmek için bir plan gerekir",
-      "writeNotes": "Not yazmak bir plan gerektirir"
+      "writeNotes": "Not yazmak bir plan gerektirir",
+      "setGoal": "Hedef koymak bir plan gerektirir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -14205,6 +14206,62 @@
       "deleteFailed": "Not silinemedi. Tekrar deneyin.",
       "editLabel": "Düzenle: {title}",
       "deleteLabel": "Sil: {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Hedef: Görünürlük skoru {target}",
+        "leaderboard_rank": "Hedef: Sıralamada {target}",
+        "share_of_voice": "Hedef: {target} ses payı"
+      },
+      "metric": {
+        "ai_visibility": "Görünürlük skoru",
+        "leaderboard_rank": "Sıralamadaki yer",
+        "share_of_voice": "Ses payı"
+      },
+      "rank": "#{rank}",
+      "percent": "%{value}",
+      "until": "· {date} · {count, plural, =0 {son gün} one {# gün kaldı} other {# gün kaldı}}",
+      "ended": "· {date} tarihinde bitti",
+      "start": "Başlangıç",
+      "now": "şimdi <b>{value}</b>",
+      "result": "sonuç <b>{value}</b>",
+      "status": {
+        "on_track": "Yolunda",
+        "behind": "Geride",
+        "reached": "Ulaşıldı",
+        "ended": "Süre doldu",
+        "early": "Henüz erken",
+        "few": "Yanıt az",
+        "hold": "Beklemede"
+      },
+      "tip": {
+        "on_track": "Şimdiye kadarki değişim, hedefe eşit adımlarla giden hıza yetişiyor. Bu bir tahmin değildir.",
+        "behind": "Şimdiye kadarki değişim, hedefe eşit adımlarla giden hızın gerisinde. Bu bir tahmin değildir.",
+        "reached": "Son 7 günün ortalaması hedefi karşılıyor.",
+        "ended": "Hedefin günü geçti. Bu, son 7 gününün ortalaması.",
+        "early": "İlk iki hafta, karşılaştırılacak iki ayrı 7 günlük ortalamayı verir. O zamana kadar değerlendirilecek bir şey yok.",
+        "few": "Hem başlangıçta hem son 7 günde yanıt alan aynı Prompt sayısı karşılaştırmak için çok az.",
+        "hold": "Marka duraklatıldığı için yeni ölçüm yok. Takip sürünce hedef de devam eder."
+      },
+      "basis": "{count, plural, one {İkisi de aynı # Prompt üzerinden 7 günlük ortalamadır, filtrelerden etkilenmez.} other {İkisi de aynı # Prompt üzerinden 7 günlük ortalamadır, filtrelerden etkilenmez.}}",
+      "set": "Hedef koy",
+      "setDate": "Hedefe tarih ver",
+      "again": "Yeni hedef",
+      "edit": "Hedefi düzenle",
+      "title": "Hedef koy",
+      "editTitle": "Hedefi düzenle",
+      "hint": "Marka başına tek hedef. Aksiyon Merkezi’ndeki aynı KPI’nın hedefi de bununla değişir.",
+      "measure": "Ölçü",
+      "target": "Hedef",
+      "endsOn": "Bitiş tarihi",
+      "badTarget": "0’dan büyük, en fazla 100 olan bir sayı yazın.",
+      "badRank": "3 gibi bir tam sayı yazın.",
+      "twoWeeks": "Bir hedef en az iki hafta sürer.",
+      "remove": "Kaldır",
+      "saved": "Hedef kaydedildi.",
+      "removed": "Hedef kaldırıldı.",
+      "saveFailed": "Hedef kaydedilemedi. Tekrar deneyin.",
+      "removeFailed": "Hedef kaldırılamadı. Tekrar deneyin."
     }
   },
   "topics": {
@@ -25149,6 +25206,7 @@
     },
     "sections": {
       "kpis": "KPI'lar",
+      "goal": "Hedef",
       "trend": "Trend",
       "notes": "Notlar",
       "shareOfVoice": "Ses Payı",
@@ -25286,7 +25344,8 @@
     "citationEvidenceDescription": "Bu dönemde AI yanıtlarının en çok atıfta bulunduğu URL'ler ve bunları ortaya çıkaran takip edilen Prompt'lar.",
     "newCount": "+{count} yeni",
     "notes": "Notlar",
-    "notesHint": "Bu dönemde takip edilen yanıtların dışında olanlar, ekibin notlarıyla. Bağlam içindir, ölçülmüş bir neden değildir."
+    "notesHint": "Bu dönemde takip edilen yanıtların dışında olanlar, ekibin notlarıyla. Bağlam içindir, ölçülmüş bir neden değildir.",
+    "goal": "Hedef"
   },
   "reportShare": {
     "title": "Bu raporu paylaş",

@@ -134,7 +134,7 @@ describe('reportPortfolioBrand', () => {
       dateFrom: '2026-12-04T00:00:00.000Z',
       dateTo: '2026-12-10T23:59:59.999Z',
       template: 'weekly_visibility',
-      sections: ['kpis', 'trend', 'notes', 'shareOfVoice'],
+      sections: ['kpis', 'goal', 'trend', 'notes', 'shareOfVoice'],
     });
   });
 

@@ -8207,6 +8207,8 @@ export type Database = {
         Row: {
           brand_id: string
           created_at: string
+          goal_ends_on: string | null
+          goal_starts_on: string | null
           id: string
           is_active: boolean
           kpi_key: string
@@ -8217,6 +8219,8 @@ export type Database = {
         Insert: {
           brand_id: string
           created_at?: string
+          goal_ends_on?: string | null
+          goal_starts_on?: string | null
           id?: string
           is_active?: boolean
           kpi_key: string
@@ -8227,6 +8231,8 @@ export type Database = {
         Update: {
           brand_id?: string
           created_at?: string
+          goal_ends_on?: string | null
+          goal_starts_on?: string | null
           id?: string
           is_active?: boolean
           kpi_key?: string
@@ -13128,6 +13134,16 @@ export type Database = {
       }
       save_notification_preferences: {
         Args: { p_rows: Json }
+        Returns: undefined
+      }
+      save_visibility_goal: {
+        Args: {
+          p_brand_id: string
+          p_ends_on: string
+          p_kpi_key: string
+          p_restart?: boolean
+          p_target: number
+        }
         Returns: undefined
       }
       seed_kpi_presets: {

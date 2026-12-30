@@ -857,7 +857,8 @@
       "changeScim": "Modifier SCIM nécessite un forfait",
       "editProductFaq": "Modifier les FAQ produit nécessite un forfait",
       "faqs": "Modifier les FAQ nécessite un forfait",
-      "writeNotes": "L’ajout de notes nécessite un forfait"
+      "writeNotes": "L’ajout de notes nécessite un forfait",
+      "setGoal": "Fixer un objectif nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -14217,6 +14218,62 @@
       "deleteFailed": "La note n’a pas pu être supprimée. Réessayez.",
       "editLabel": "Modifier {title}",
       "deleteLabel": "Supprimer {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Objectif : score de visibilité {target}",
+        "leaderboard_rank": "Objectif : {target} au classement",
+        "share_of_voice": "Objectif : {target} de part de voix"
+      },
+      "metric": {
+        "ai_visibility": "Score de visibilité",
+        "leaderboard_rank": "Rang au classement",
+        "share_of_voice": "Part de voix"
+      },
+      "rank": "#{rank}",
+      "percent": "{value} %",
+      "until": "· {date} · {count, plural, =0 {dernier jour} one {# jour restant} other {# jours restants}}",
+      "ended": "· terminé le {date}",
+      "start": "Départ",
+      "now": "actuel <b>{value}</b>",
+      "result": "résultat <b>{value}</b>",
+      "status": {
+        "on_track": "En bonne voie",
+        "behind": "En retard",
+        "reached": "Atteint",
+        "ended": "Délai écoulé",
+        "early": "Trop tôt",
+        "few": "Trop peu de réponses",
+        "hold": "En pause"
+      },
+      "tip": {
+        "on_track": "L’évolution jusqu’ici suit un rythme régulier vers l’objectif. Ce n’est pas une prévision.",
+        "behind": "L’évolution jusqu’ici est en dessous d’un rythme régulier vers l’objectif. Ce n’est pas une prévision.",
+        "reached": "La dernière moyenne sur 7 jours atteint l’objectif.",
+        "ended": "La date de l’objectif est passée. Voici la moyenne de ses 7 derniers jours.",
+        "early": "Les deux premières semaines donnent les deux moyennes sur 7 jours à comparer. D’ici là, il n’y a rien à juger.",
+        "few": "Trop peu des mêmes Prompts ont reçu une réponse au départ et sur les 7 derniers jours pour les comparer.",
+        "hold": "La marque est en pause, rien de nouveau n’est donc mesuré. L’objectif reprend avec le suivi."
+      },
+      "basis": "{count, plural, one {Les deux sont des moyennes sur 7 jours pour le même Prompt (#), quels que soient les filtres.} other {Les deux sont des moyennes sur 7 jours pour les mêmes # Prompts, quels que soient les filtres.}}",
+      "set": "Fixer un objectif",
+      "setDate": "Dater l’objectif",
+      "again": "Nouvel objectif",
+      "edit": "Modifier l’objectif",
+      "title": "Fixer un objectif",
+      "editTitle": "Modifier l’objectif",
+      "hint": "Un objectif par marque. La cible du même KPI dans le Centre d’actions change avec lui.",
+      "measure": "Mesure",
+      "target": "Cible",
+      "endsOn": "À atteindre d’ici le",
+      "badTarget": "Utilisez un nombre supérieur à 0, jusqu’à 100.",
+      "badRank": "Utilisez un nombre entier, par exemple 3.",
+      "twoWeeks": "Un objectif dure au moins deux semaines.",
+      "remove": "Retirer",
+      "saved": "Objectif enregistré.",
+      "removed": "Objectif retiré.",
+      "saveFailed": "L’objectif n’a pas pu être enregistré. Réessayez.",
+      "removeFailed": "L’objectif n’a pas pu être retiré. Réessayez."
     }
   },
   "topics": {
@@ -25161,6 +25218,7 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Objectif",
       "trend": "Tendance",
       "notes": "Notes",
       "shareOfVoice": "Part de voix",
@@ -25298,7 +25356,8 @@
     "citationEvidenceDescription": "Les URL les plus citées par les réponses de l'IA au cours de cette période, ainsi que les Prompts suivis qui les ont fait remonter.",
     "newCount": "+{count} nouveaux",
     "notes": "Notes",
-    "notesHint": "Ce qui s’est passé en dehors des réponses suivies pendant cette période, tel que noté par l’équipe. Un contexte, pas une cause mesurée."
+    "notesHint": "Ce qui s’est passé en dehors des réponses suivies pendant cette période, tel que noté par l’équipe. Un contexte, pas une cause mesurée.",
+    "goal": "Objectif"
   },
   "reportShare": {
     "title": "Partager ce rapport",

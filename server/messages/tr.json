@@ -247,7 +247,24 @@
       "moreBrands": "Bu hafta haberi olan {count, plural, one {# marka daha} other {# marka daha}} Ansvisor'da.",
       "button": "Bu haftayı aç →",
       "why": "Her pazartesi: görünürlük, AI trafiği, aksiyonlar, Aksiyon Merkezi ve taslaklar tek bir özette. Bölümleri açmak veya kapatmak için:",
-      "revenueNoCurrency": "{amount} (para birimi henüz bilinmiyor)"
+      "revenueNoCurrency": "{amount} (para birimi henüz bilinmiyor)",
+      "goal": {
+        "line": "{goal}, {date} tarihine kadar: şimdi {now}, başlangıçta {start}. {status}.",
+        "open": "Hedefi görün",
+        "rank": "#{rank}",
+        "percent": "%{value}",
+        "label": {
+          "ai_visibility": "Hedef: Görünürlük skoru {target}",
+          "leaderboard_rank": "Hedef: Sıralamada {target}",
+          "share_of_voice": "Hedef: {target} ses payı"
+        },
+        "status": {
+          "on_track": "Yolunda",
+          "behind": "Geride",
+          "reached": "Ulaşıldı",
+          "ended": "Süre doldu"
+        }
+      }
     },
     "changeAlerts": {
       "subject": "{brand}: AI yanıtlarında {count, plural, one {# keskin değişim} other {# keskin değişim}}",

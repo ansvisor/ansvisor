@@ -857,7 +857,8 @@
       "changeScim": "Alterar o SCIM exige um plano",
       "editProductFaq": "Alterar as FAQs de produtos requer um plano",
       "faqs": "Alterar as FAQs requer um plano",
-      "writeNotes": "Escrever notas requer um plano"
+      "writeNotes": "Escrever notas requer um plano",
+      "setGoal": "Definir uma meta requer um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -14215,6 +14216,62 @@
       "deleteFailed": "Não foi possível excluir a nota. Tente novamente.",
       "editLabel": "Editar {title}",
       "deleteLabel": "Excluir {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Meta: pontuação de visibilidade {target}",
+        "leaderboard_rank": "Meta: {target} no ranking",
+        "share_of_voice": "Meta: {target} de share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Pontuação de visibilidade",
+        "leaderboard_rank": "Posição no ranking",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {último dia} one {falta # dia} other {faltam # dias}}",
+      "ended": "· terminou em {date}",
+      "start": "Início",
+      "now": "agora <b>{value}</b>",
+      "result": "resultado <b>{value}</b>",
+      "status": {
+        "on_track": "No ritmo",
+        "behind": "Atrasada",
+        "reached": "Alcançada",
+        "ended": "Prazo encerrado",
+        "early": "Cedo demais",
+        "few": "Poucas respostas",
+        "hold": "Em pausa"
+      },
+      "tip": {
+        "on_track": "A mudança até agora acompanha um ritmo constante rumo à meta. Não é uma previsão.",
+        "behind": "A mudança até agora está abaixo de um ritmo constante rumo à meta. Não é uma previsão.",
+        "reached": "A última média de 7 dias atinge a meta.",
+        "ended": "O dia da meta passou. Esta é a média dos seus últimos 7 dias.",
+        "early": "As duas primeiras semanas dão as duas médias de 7 dias para comparar. Até lá não há o que avaliar.",
+        "few": "Poucos dos mesmos Prompts tiveram resposta tanto no início quanto nos últimos 7 dias para comparar.",
+        "hold": "A marca está pausada, então nada novo é medido. A meta continua quando o rastreamento voltar."
+      },
+      "basis": "{count, plural, one {As duas são médias de 7 dias sobre o mesmo # Prompt, sejam quais forem os filtros.} other {As duas são médias de 7 dias sobre os mesmos # Prompts, sejam quais forem os filtros.}}",
+      "set": "Definir meta",
+      "setDate": "Pôr data na meta",
+      "again": "Nova meta",
+      "edit": "Editar meta",
+      "title": "Definir uma meta",
+      "editTitle": "Editar meta",
+      "hint": "Uma meta por marca. O alvo do mesmo KPI na Central de ações muda junto.",
+      "measure": "Medida",
+      "target": "Alvo",
+      "endsOn": "Alcançar até",
+      "badTarget": "Use um número acima de 0, até 100.",
+      "badRank": "Use um número inteiro, como 3.",
+      "twoWeeks": "Uma meta dura pelo menos duas semanas.",
+      "remove": "Remover",
+      "saved": "Meta salva.",
+      "removed": "Meta removida.",
+      "saveFailed": "Não foi possível salvar a meta. Tente novamente.",
+      "removeFailed": "Não foi possível remover a meta. Tente novamente."
     }
   },
   "topics": {
@@ -25159,6 +25216,7 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Meta",
       "trend": "Tendência",
       "notes": "Notas",
       "shareOfVoice": "Share of Voice",
@@ -25296,7 +25354,8 @@
     "citationEvidenceDescription": "As URLs mais citadas pelas respostas de IA neste período e quais Prompts monitorados as exibiram.",
     "newCount": "+{count} novas",
     "notes": "Notas",
-    "notesHint": "O que aconteceu fora das respostas rastreadas neste período, conforme anotado pela equipe. É contexto, não uma causa medida."
+    "notesHint": "O que aconteceu fora das respostas rastreadas neste período, conforme anotado pela equipe. É contexto, não uma causa medida.",
+    "goal": "Meta"
   },
   "reportShare": {
     "title": "Compartilhar este relatório",

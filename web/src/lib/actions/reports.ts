@@ -25,6 +25,8 @@ import {
 import { getCitationsOverview, type CitationsSourceBreakdown } from '@/lib/actions/citations';
 import { getShoppingKpis } from '@/lib/actions/shopping';
 import { getTrafficAiPipeline, type TrafficAiPipeline } from '@/lib/actions/traffic';
+import { readBrandGoal } from '@/lib/visibility-goal-read';
+import type { GoalView } from '@/lib/visibility-goal';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { hasFeature } from '@/config/plans';
 import { type SourceCategory } from '@/lib/citations/classify';
@@ -293,6 +295,8 @@ export interface ReportPayload {
   visibilityRate?: ReportVisibilityRate;
   /** Daily visibility trend over the report period. */
   visibilityTrend?: VisibilityTrendPoint[];
+  /** The brand's goal with a date, as it stood on the period's last day (#4235). */
+  goal?: GoalView;
   /** The team's own notes on the period's days, oldest first (#4234); never who wrote them. */
   notes?: ReportNote[];
   /** Best/worst performing prompts in the period. */
@@ -1038,6 +1042,7 @@ export async function createReport(
     shoppingVisibility,
     auditScore,
     notes,
+    goal,
   ] = await Promise.all([
     pick('citations', () =>
       getCitationsOverview(brandId, { datePreset: 'custom', dateFrom, dateTo }),
@@ -1053,6 +1058,7 @@ export async function createReport(
     pick('shoppingVisibility', () => getShoppingSnapshot(brandId, dateFrom, dateTo)),
     pick('auditScore', () => getAuditSnapshot(brandId, dateTo)),
     pick('notes', () => getNotesSnapshot(brandId, dateFrom, dateTo)),
+    pick('goal', async () => (await readBrandGoal(brandId, dateTo.slice(0, 10))).goal),
   ]);
 
   // Adapt VisibilityRateTrendData → VisibilityTrendPoint[] so the report
@@ -1084,6 +1090,7 @@ export async function createReport(
     ...(insights ? { insights } : {}),
     ...(visibilityRate ? { visibilityRate } : {}),
     ...(visibilityTrend ? { visibilityTrend } : {}),
+    ...(goal ? { goal } : {}),
     ...(notes && notes.length > 0 ? { notes } : {}),
     ...(promptPerformance ? { promptPerformance } : {}),
     ...(mentionEvidence && mentionEvidence.length > 0 ? { mentionEvidence } : {}),
@@ -1152,6 +1159,8 @@ export async function createReport(
         sentimentOff: undefined,
         // What the team typed isn't measured: the prose never tells it as a reason.
         notes: undefined,
+        // Nor of the goal: On track is a pace, which prose would tell as a forecast.
+        goal: undefined,
         insights:
           sentimentOff && written.insights
             ? { ...written.insights, positiveSentimentPct: undefined, sentimentChange: undefined }

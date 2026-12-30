@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { actionTexts } from '@/lib/action-center/display';
 import { useServerErrorText } from '@/hooks/use-server-error';
-import { Plus, StickyNote } from 'lucide-react';
+import { Plus, StickyNote, Target } from 'lucide-react';
 import { toast } from 'sonner';
 import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -42,6 +42,8 @@ import {
   type TrendView,
 } from '@/lib/insights-trend-daily';
 import { dayInRange, withNote, type BrandNote } from '@/lib/brand-notes';
+import type { BrandGoal } from '@/lib/visibility-goal-read';
+import { TrendGoal, TrendGoalDialog } from './_trend-goal';
 import { TrendNotesDialog, type NotesView } from './_trend-notes';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
@@ -87,6 +89,10 @@ export function TrendViewSwitch({
   );
 }
 
+/** The quiet buttons under the chart: Add note, Set a goal. */
+const PILL =
+  'inline-flex h-6 items-center gap-1 rounded-full border border-dashed px-2 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
 /**
  * The visibility trend card (VIS-007), as in the v2 mockup: the score over
  * the range, your line and the pinned competitors (chips to highlight them,
@@ -105,6 +111,8 @@ export function TrendCard({
   answers,
   onPinnedChange,
   onNotesChange,
+  goal: brandGoal = null,
+  onGoalChange,
   savePins = true,
   className,
 }: {
@@ -119,6 +127,10 @@ export function TrendCard({
   onPinnedChange: (pinned: string[]) => void;
   /** Notes can be written here; the range's list after a write. Without it they are read only. */
   onNotesChange?: (notes: BrandNote[]) => void;
+  /** The brand's goal with a date (#4235), under the chart; null until read, or where it isn't shown. */
+  goal?: BrandGoal | null;
+  /** The goal can be set here; called once it changed. Without it the goal is read only. */
+  onGoalChange?: () => void;
   /**
    * Whether a pin is saved as the brand's (the Overview's pins). A custom
    * dashboard's trend (#3643) keeps its own pins: only onPinnedChange.
@@ -142,6 +154,8 @@ export function TrendCard({
   const [saving, setSaving] = useState(false);
   const [notesView, setNotesView] = useState<NotesView | null>(null);
   const tNotes = useTranslations('insights.notes');
+  const [goalOpen, setGoalOpen] = useState(false);
+  const tGoal = useTranslations('insights.goal');
   const [view, setView] = useState<TrendView>(() => readTrendView());
   const changeView = (next: TrendView) => {
     setView(next);
@@ -233,6 +247,10 @@ export function TrendCard({
     // Saved on a day the chart doesn't show: say so, or it looks lost.
     toast.success(tNotes(inRange ? 'saved' : 'savedOutside'));
   };
+  const canSetGoal = canManage && onGoalChange !== undefined && brandGoal !== null;
+  const openGoal = guard(() => setGoalOpen(true), { action: tActions('setGoal') });
+  // The goal's own row names the line it is; without a date, the list does.
+  const lineNamed = brandGoal?.goal?.metric === 'ai_visibility';
   const goal =
     markers?.goal != null
       ? { value: markers.goal, label: t('goal', { value: f.number(markers.goal) }) }
@@ -354,7 +372,7 @@ export function TrendCard({
             <p>{t('dailyCaveat')}</p>
           </div>
         )}
-        {(placed.length > 0 || goal || canWriteNotes) && (
+        {(placed.length > 0 || (goal && !lineNamed) || canWriteNotes || canSetGoal) && (
           <ul className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11.5px] text-muted-foreground">
             {placed.map((m) => (
               <li
@@ -386,7 +404,7 @@ export function TrendCard({
                 )}
               </li>
             ))}
-            {goal && (
+            {goal && !lineNamed && (
               <li className="flex items-center gap-1.5">
                 <span className="tracking-tighter text-green-600 dark:text-green-500" aria-hidden>
                   - - -
@@ -405,22 +423,48 @@ export function TrendCard({
                 </button>
               </li>
             )}
-            {canWriteNotes && (
-              <li data-card-image="skip" className="ms-auto">
-                <button
-                  type="button"
-                  data-action="visibility.addNote"
-                  onClick={guard(() => setNotesView({ kind: 'new' }), {
-                    action: tActions('writeNotes'),
-                  })}
-                  className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed px-2 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Plus className="h-3 w-3" aria-hidden />
-                  {tNotes('add')}
-                </button>
+            {(canWriteNotes || canSetGoal) && (
+              <li data-card-image="skip" className="ms-auto flex flex-wrap items-center gap-1.5">
+                {canWriteNotes && (
+                  <button
+                    type="button"
+                    data-action="visibility.addNote"
+                    onClick={guard(() => setNotesView({ kind: 'new' }), {
+                      action: tActions('writeNotes'),
+                    })}
+                    className={PILL}
+                  >
+                    <Plus className="h-3 w-3" aria-hidden />
+                    {tNotes('add')}
+                  </button>
+                )}
+                {canSetGoal && !brandGoal.goal && (
+                  <button
+                    type="button"
+                    data-action="visibility.setGoal"
+                    onClick={openGoal}
+                    className={PILL}
+                  >
+                    <Target className="h-3 w-3" aria-hidden />
+                    {tGoal(brandGoal.scoreTarget === null ? 'set' : 'setDate')}
+                  </button>
+                )}
               </li>
             )}
           </ul>
+        )}
+        {brandGoal?.goal && (
+          <TrendGoal goal={brandGoal.goal} onEdit={canSetGoal ? openGoal : undefined} />
+        )}
+        {canSetGoal && (
+          <TrendGoalDialog
+            brandId={brandId}
+            open={goalOpen}
+            goal={brandGoal.goal}
+            kpiTarget={brandGoal.scoreTarget}
+            onClose={() => setGoalOpen(false)}
+            onChanged={onGoalChange}
+          />
         )}
         <TrendNotesDialog
           brandId={brandId}

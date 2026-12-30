@@ -28,6 +28,7 @@ import {
   weekParts,
 } from './actions-digest.js';
 import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
+import { readGoal } from '../visibility-goal.js';
 import { readProvenWeek } from './proven-week.js';
 import { SETUP_PATH, markSetupSent, setupLineFor } from './conversion-setup.js';
 import { LEDGER_PATH, readRevenueWeek, revenueLine } from './ai-revenue-week.js';
@@ -54,6 +55,8 @@ import { readChanges } from './change-alerts-summary.js';
  *     its competitors (change alerts, 00691; change-alerts-summary.js), the
  *     biggest three each on a line. They join a block and make none on
  *     their own;
+ *   * beside the visibility score, the brand's goal with a date and how its
+ *     pace so far compares (lib/visibility-goal.js), once it can be judged;
  *   * for its admins and managers, while AI visits come in and nothing
  *     measures customers from them, a line to set that up, at most twice per
  *     brand (conversion-setup.js). It joins a block that has news, and makes
@@ -82,6 +85,7 @@ const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
 const emailReady = () => !!process.env.RESEND_API_KEY && !!process.env.RESEND_FROM_EMAIL;
 
 const homeUrl = () => `${appOrigin()}/dashboard`;
+const visibilityUrl = () => `${appOrigin()}/dashboard/insights`;
 const lostUrl = () => `${appOrigin()}/dashboard/insights/lost`;
 const competitorUrl = (id) =>
   `${appOrigin()}/dashboard/competitors?competitor=${encodeURIComponent(id)}`;
@@ -198,6 +202,9 @@ function blockOf(entry, t, locale) {
   // Who passed the brand and whom it passed, week over week (pulse/rivals.js).
   const rivals = rivalsLine(entry.visibility?.rivals, t, format);
   if (rivals) lines.push(rivals);
+  // The brand's goal with a date (#4235), with the visibility it belongs to.
+  const goal = entry.visibility ? goalLine(entry.goal, t, format, locale) : null;
+  if (goal) lines.push(goal);
   // The week's lost spots, with the visibility it belongs to (pulse/lost.js).
   const lost = entry.visibility?.lost;
   if (lost?.losses) {
@@ -274,6 +281,30 @@ function blockOf(entry, t, locale) {
     );
   }
   return brandBlock({ brand: entry.brand, tiles, next, lines });
+}
+
+/** The figures a goal's line is worth: too early or too few answers says nothing yet. */
+const GOAL_TOLD = new Set(['on_track', 'behind', 'reached', 'ended']);
+
+/** The goal's line: by when, from where, where now, and how the pace so far compares. */
+export function goalLine(goal, t, format, locale) {
+  if (!goal || goal.now === null || !GOAL_TOLD.has(goal.status)) return null;
+  const figure = (value) =>
+    goal.metric === 'leaderboard_rank'
+      ? t('notifications.summary.goal.rank', { rank: format(value) })
+      : goal.metric === 'share_of_voice'
+        ? t('notifications.summary.goal.percent', { value: format(value) })
+        : format(value);
+  return {
+    text: t('notifications.summary.goal.line', {
+      goal: t(`notifications.summary.goal.label.${goal.metric}`, { target: figure(goal.target) }),
+      date: monthDay(goal.endsOn, locale),
+      now: figure(goal.now),
+      start: figure(goal.start),
+      status: t(`notifications.summary.goal.status.${goal.status}`),
+    }),
+    link: { label: t('notifications.summary.goal.open'), url: visibilityUrl() },
+  };
 }
 
 /** "Acme and Cedar", "Acme, Cedar and 2 more": the rivals of one side, by name. */
@@ -592,6 +623,10 @@ export async function sendWeeklySummaries(now = new Date()) {
             group.brandId,
           )
         : null;
+      // Its goal with a date as of last Sunday, beside its visibility.
+      const goal = visibility
+        ? await orNull(() => readGoal(group.brandId, range.lastDay), 'goal', group.brandId)
+        : null;
       // What AI visitors brought last week (the Revenue ledger), read once for the brand:
       // for those who get AI Traffic, and to keep the set-up line from going beside it.
       let revenueRead = null;
@@ -623,6 +658,7 @@ export async function sendWeeklySummaries(now = new Date()) {
           brandId: group.brandId,
           visibility: team.get(id)?.pulse === 'weekly' ? visibility : null,
           changes: team.get(id)?.pulse === 'weekly' ? changes : null,
+          goal: team.get(id)?.pulse === 'weekly' ? goal : null,
           traffic: team.get(id)?.traffic === 'weekly' ? traffic : null,
           revenue: team.get(id)?.traffic === 'weekly' ? revenue : null,
           due:

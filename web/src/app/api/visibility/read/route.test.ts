@@ -84,6 +84,7 @@ vi.mock('@/lib/actions/insights-answers', () => ({ getInsightsAnswers: vi.fn() }
 vi.mock('@/lib/actions/change-alerts', () => ({ getBrandChanges: reads.getBrandChanges }));
 vi.mock('@/lib/actions/rival-alerts', () => ({ getRivalSignals: vi.fn() }));
 vi.mock('@/lib/actions/insights-this-month', () => ({ getThisMonthWork: vi.fn() }));
+vi.mock('@/lib/actions/visibility-goal', () => ({ getVisibilityGoal: vi.fn() }));
 vi.mock('@/lib/actions/open-actions-by-kpi', () => ({ getOpenActionCountsByKpi: vi.fn() }));
 vi.mock('@/lib/actions/business-hub', () => ({ getBusinessHubCard: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));

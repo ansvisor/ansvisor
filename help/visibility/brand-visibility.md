@@ -124,6 +124,23 @@ Write down what happened outside Ansvisor, such as a new site, a campaign, a pri
 
 Everyone who can see the brand can read its notes. Only days inside the date range are drawn, and the filters don't change them. When you ask Chat why a number moved, it sees the notes of the compared days as context, never as a proven cause. **Reports** can print the period's notes too: switch the **Notes** section off to leave them out.
 
+## A goal with a date
+
+Admins and Managers click **Set a goal** under the trend, pick a measure (**Visibility score**, **Leaderboard rank** or **Share of voice**), a target and an end date at least two weeks away. With a score target already in the Action Center, the button reads **Date the goal**. A brand has one goal, and it is the same number as that KPI's target.
+
+The line under the chart shows the start, now, the target, the days left and a status. Start and now are 7-day averages over the same prompts, so adding or pausing prompts doesn't move them, nor do the page's filters.
+
+## What the goal's status means
+
+- **On track** or **Behind**: the change so far against an even pace to the target. It is not a forecast.
+- **Reached**: the last 7 days meet the target.
+- **Too early**: the goal's first two weeks.
+- **Too few answers**: too few of the same prompts were answered in both weeks.
+- **On hold**: the brand is paused.
+- **Time’s up**: the end date passed. The result stays until you set a **New goal**.
+
+The goal also shows in the Monday summary and in reports.
+
 ## Rolling and Daily trend
 
 **Rolling**, the default, plots each day as your score over the window of the selected length ending that day, so the last point equals the headline; its tooltip names the window and its answer count. **Daily** scores each day on that day's answers alone, with the count in the tooltip; a hollow dot marks a day with fewer than 20 answers (**Low sample**). Daily moves can come from a different mix of prompts or platforms, or from runs that didn't finish, so they aren't a like-for-like change. The headline stays the score for the whole period, shown as a dotted line in Daily. Your choice is remembered in this browser.
