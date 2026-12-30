@@ -39,3 +39,16 @@ describe('00744: the two-factor check', () => {
     );
   });
 });
+
+describe('00805: turning it on', () => {
+  const sql = read('00805_two_factor_request_check_on.sql');
+  const set = "alter role authenticator set pgrst.db_pre_request = 'public.require_two_factor'";
+
+  it('tries the check and looks for another one before it sets the role', () => {
+    const at = sql.indexOf(set);
+    expect(at).toBeGreaterThan(-1);
+    expect(sql.indexOf('another pre-request function is set')).toBeLessThan(at);
+    expect(sql.indexOf('let a session without its code through')).toBeLessThan(at);
+    expect(sql.indexOf("notify pgrst, 'reload config'")).toBeGreaterThan(at);
+  });
+});
