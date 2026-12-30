@@ -330,9 +330,9 @@ function PairRow({
           {[pair.main, pair.other].map((page) => (
             <div
               key={page.url}
-              className="grid grid-cols-[minmax(0,1fr)_minmax(2.5rem,5.5rem)_2.75rem] items-center gap-2.5 text-sm"
+              className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-2.5 gap-y-1 text-sm @md:grid-cols-[minmax(0,1fr)_minmax(2.5rem,5.5rem)_2.75rem]"
             >
-              <span className="truncate" title={page.url}>
+              <span className="col-span-2 truncate @md:col-span-1" title={page.url}>
                 {name(page.url)}
               </span>
               <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-muted">
