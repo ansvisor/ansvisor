@@ -638,6 +638,7 @@ describe("another brand's setup (#4239)", () => {
   });
   afterEach(() => {
     store.brands = [];
+    search.params = new URLSearchParams();
   });
 
   /** Picks Globex in the box, and ticks Prompts too when asked. */
@@ -714,6 +715,28 @@ describe("another brand's setup (#4239)", () => {
     });
     expect(toast.warning).toHaveBeenCalledWith(expect.stringContaining('Alerts'));
     expect(push).toHaveBeenCalled();
+  });
+
+  it('puts a pitch project’s copied prompts in its own country only (00677)', async () => {
+    search.params = new URLSearchParams('pitch=1');
+    pitchRoom.get.mockReset().mockResolvedValue(null);
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 2, used: 0 });
+    setupCopy.getBrandSetup.mockResolvedValue({
+      ...setup,
+      prompts: setup.prompts.map((prompt, i) =>
+        i === 0 ? { ...prompt, regions: ['DE'] } : prompt,
+      ),
+    });
+    await render(false);
+    await pickGlobex({ prompts: true });
+    await reachCreate();
+    await clickContinue();
+    await clickButton('Looks good');
+    // One place a prompt: two places take two.
+    expect(text()).toContain('Your plan has room for 2 of these 3 prompts');
+    await clickContinue();
+    const { prompts } = promptActions.savePromptSet.mock.calls[0][0];
+    expect(prompts.map((p: { regions: string[] }) => p.regions)).toEqual([['US'], ['US']]);
   });
 
   it('writes prompts for the copied topics when prompts are not copied', async () => {

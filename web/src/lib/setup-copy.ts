@@ -169,6 +169,19 @@ export function copiedRegions(regions: string[], from: string, to: string): stri
 }
 
 /**
+ * The setup for a pitch project, whose prompts run in one location (00677):
+ * the old brand's main country alone, which becomes the new brand's own.
+ */
+export function inOneCountry(setup: BrandSetup): BrandSetup {
+  const regions = [setup.region];
+  return {
+    ...setup,
+    regions,
+    prompts: setup.prompts.map((prompt) => ({ ...prompt, regions })),
+  };
+}
+
+/**
  * The prompts step's groups: a group per picked topic, in their order, with
  * the prompts that had no topic last, under none (''). A topic left out takes
  * its prompts with it; with `topics` null (none are copied) every prompt goes

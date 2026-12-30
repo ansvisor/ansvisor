@@ -40,6 +40,7 @@ import {
   copiedRegions,
   copiedTopics,
   DEFAULT_SETUP_PARTS,
+  inOneCountry,
   pickFitting,
   promptsFitting,
   type BrandSetup,
@@ -386,7 +387,7 @@ export default function NewBrandPage() {
     const read = await getBrandSetup(brandId).catch(() => null);
     // Another brand picked meanwhile.
     if (readingSetup.current !== brandId) return;
-    setSetup(read);
+    setSetup(read && isPitch ? inOneCountry(read) : read);
     setCopyFailed(!read);
   };
 

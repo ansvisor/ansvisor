@@ -206,8 +206,8 @@ Admins and managers can open the demo brand any time from the brand menu: **Show
 
 ## Copy the setup of another brand
 
-With **Add Brand**, **Copy the setup of** at the top starts the new brand from one of your other brands. Only brands you can open are listed. Pick one, then tick what to take: topics, competitors, platforms and countries, content rules, alerts and table columns. **Prompts** is off at first.
+With **Add Brand**, **Copy the setup of** at the top starts the new brand from one of your other brands. Pick one, then tick what to take: topics, competitors, platforms and countries, content rules, alerts and table columns. **Prompts** is off at first.
 
-The next steps open filled in. The old brand's name and website are replaced with the new one's, and **Was:** shows what changed. If the prompts don't all fit your plan, the page says how many do, and ticks those. A copied prompt takes one place for each country. Nothing is tracked before you finish.
+The next steps open filled in. The old brand's name and website are replaced with the new one's, and **Was:** shows what changed. The page says how many prompts fit your plan, and ticks those. A copied prompt takes one place for each country, or one in a pitch project, which tracks its own country only. Nothing is tracked before you finish.
 
 A competitor that is the new brand itself is left out. Connections, keys, brand facts, results, content and members are never copied, and the brand you copy from doesn't change. Prompts stay in the language they were written in.
