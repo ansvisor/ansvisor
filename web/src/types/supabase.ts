@@ -11362,6 +11362,10 @@ export type Database = {
         }
         Returns: Json
       }
+      answer_shape_unread: {
+        Args: { p_brand_id: string; p_day: string }
+        Returns: boolean
+      }
       apply_prompt_locations: { Args: { p_updates: Json }; Returns: number }
       approve_action_task_review: {
         Args: {
