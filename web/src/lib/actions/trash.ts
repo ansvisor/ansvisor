@@ -1,6 +1,7 @@
 'use server';
 
 import { z } from 'zod';
+import { isDailyRuns } from '@/lib/daily-runs';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { brandPromptRoom } from '@/lib/pitch-usage';
 import { placeNewPrompt, promptLocationCount } from '@/lib/prompt-locations';
@@ -115,7 +116,7 @@ export async function restoreTrashItem(input: TrashRef): Promise<RestoreResult> 
     if (tracked) {
       ({ organizationId } = await getBrandContext(supabase, item.brand_id));
       const orgPlan = await getOrgPlan(organizationId);
-      const [{ plan, usage }, { data: org }] = await Promise.all([
+      const [{ plan, usage }, { data: settings }] = await Promise.all([
         brandPromptRoom(supabase, orgPlan, organizationId, item.brand_id),
         supabase
           .from('organizations')
@@ -123,10 +124,12 @@ export async function restoreTrashItem(input: TrashRef): Promise<RestoreResult> 
           .eq('id', organizationId)
           .maybeSingle(),
       ]);
+      const org = settings as { max_daily_runs?: unknown; weekly_tracking?: unknown } | null;
+      const mostRuns = isDailyRuns(org?.max_daily_runs) ? org.max_daily_runs : 1;
       const places = promptLocationCount(
         detail.regions,
         // trash_restore brings it back with no more runs than are allowed now.
-        Math.min(detail.daily_runs ?? 1, org?.max_daily_runs ?? 1),
+        Math.min(detail.daily_runs ?? 1, mostRuns),
         // Where weekly tracking is off, a weekly prompt counts as a daily one.
         weeklyTrackingAllowed(orgPlan, org?.weekly_tracking) ? detail.tracking_frequency : 'daily',
       );
