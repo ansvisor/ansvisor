@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card } from '@/components/ui/card';
+import { GOLD_BUTTON } from '@/components/ui/selected';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -48,9 +49,6 @@ export interface BestSellersView {
 }
 
 const ACTION = 'h-7 text-xs';
-/** The gold edge of the one step a row asks for. */
-const GOLD =
-  'border-gold bg-gold/10 text-foreground hover:bg-gold/20 dark:border-gold dark:bg-gold/15 dark:hover:bg-gold/25';
 
 function Message({
   title,
@@ -87,7 +85,8 @@ function Asked({ row }: { row: BestSeller }) {
 
 /**
  * The row's one step: its page to improve when AI was asked, a prompt to add
- * when it wasn't. A product whose page isn't on the brand's site (a
+ * when no prompt asks about it, and none while its prompts wait for their
+ * first answers. A product whose page isn't on the brand's site (a
  * marketplace's listing, or none) can't be read for either: it opens its page
  * in Ansvisor, or Add prompt.
  */
@@ -96,14 +95,16 @@ function RowAction({ row, view }: { row: BestSeller; view: BestSellersView }) {
   const tActions = useTranslations('readOnly.actions');
   const { guard } = useUpgradeGate();
   const { url } = row;
-  const link = cn(buttonVariants({ variant: 'outline', size: 'sm' }), ACTION, GOLD);
+  const link = cn(buttonVariants({ variant: 'outline', size: 'sm' }), ACTION, GOLD_BUTTON);
 
-  if (row.asked + row.waiting > 0) {
+  // Asked, with no answer yet: nothing to go by, so no step.
+  if (row.asked === 0 && row.waiting > 0) return null;
+  if (row.asked > 0) {
     return onOwnSite(url, view.domains) ? (
       <Button
         size="sm"
         variant="outline"
-        className={cn(ACTION, GOLD)}
+        className={cn(ACTION, GOLD_BUTTON)}
         aria-label={t('improveLabel', { product: row.title })}
         onClick={guard(() => view.onImprove(url), { action: tActions('optimizeContent') })}
       >
@@ -125,7 +126,7 @@ function RowAction({ row, view }: { row: BestSeller; view: BestSellersView }) {
     <Button
       size="sm"
       variant="outline"
-      className={cn(ACTION, GOLD)}
+      className={cn(ACTION, GOLD_BUTTON)}
       aria-label={t('addPromptLabel', { product: row.title })}
       onClick={guard(() => view.onAddPrompts(path), { action: tActions('addPrompts') })}
     >

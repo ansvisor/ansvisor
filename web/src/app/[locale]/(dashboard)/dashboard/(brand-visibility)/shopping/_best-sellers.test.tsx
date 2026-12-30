@@ -119,7 +119,7 @@ describe('the best sellers AI never shows', () => {
     expect(cells().map((row) => row.slice(1))).toEqual([
       ['1,412', '$618,000', 'In stock', '9 prompts ask about its category, never shown', 'Improve'],
       ['1,412', '618,000', 'Low stock', 'No prompt asks about its category', 'Add prompt'],
-      ['1,412', '—', '—', '1 prompt about its category, no answer yet', 'Improve'],
+      ['1,412', '—', '—', '1 prompt about its category, no answer yet', ''],
     ]);
     expect(text()).toContain(
       "Last 30 days, all platforms and regions · Sales: your store's orders",
