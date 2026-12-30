@@ -31621,6 +31621,7 @@
     "planLimits": {
       "title": "Custom limits",
       "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
+      "agencyDescription": "The AI platforms this agency plan’s account can track. Its other limits are the plan’s own.",
       "limit": "Limit",
       "planDefault": "Plan default",
       "thisAccount": "This account",

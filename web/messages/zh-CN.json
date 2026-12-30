@@ -31592,6 +31592,7 @@
     "planLimits": {
       "title": "自定义限额",
       "description": "此 Enterprise 合同的独立限额。此处未设置的限额使用 Enterprise 方案的默认值。",
+      "agencyDescription": "此代理商账户可跟踪的 AI 平台。其他限额与方案一致。",
       "limit": "限额",
       "planDefault": "方案默认",
       "thisAccount": "此账户",

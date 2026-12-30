@@ -31619,6 +31619,7 @@
     "planLimits": {
       "title": "사용자 지정 한도",
       "description": "이 Enterprise 계약의 자체 한도입니다. 여기서 설정하지 않은 한도는 Enterprise 요금제 기본값을 따릅니다.",
+      "agencyDescription": "이 에이전시 계정이 추적할 수 있는 AI 플랫폼입니다. 나머지 한도는 요금제의 한도를 따릅니다.",
       "limit": "한도",
       "planDefault": "요금제 기본값",
       "thisAccount": "이 계정",

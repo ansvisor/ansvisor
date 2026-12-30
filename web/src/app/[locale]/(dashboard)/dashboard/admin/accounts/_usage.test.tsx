@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { contractPlanOverrides } from '@/lib/agency-plans';
 import messages from '../../../../../../../messages/en.json';
 import { PLANS } from '@/config/plans';
 import type { SsoConnectionState } from '@/lib/staff-sso';
@@ -1000,14 +1001,36 @@ describe('custom limits (scale PR 8)', () => {
     expect(accountStop.setPlatforms).toHaveBeenLastCalledWith(DETAIL.id, null);
   });
 
-  it('is only on an Enterprise contract set up by hand', async () => {
+  it('has only the AI platforms on an agency plan, and is on no other plan', async () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
         weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
-        account={{ ...DETAIL, handMadeEnterprise: false, contractPlan: 'agency_10' }}
+        account={{
+          ...DETAIL,
+          handMadeEnterprise: false,
+          contractPlan: 'agency_10',
+          planOverrides: contractPlanOverrides('agency_10'),
+        }}
+        changes={[]}
+      />,
+    );
+    expect(
+      [...$('[data-slot="staff-plan-limits"]')!.querySelectorAll('tr[data-limit]')].map((r) =>
+        r.getAttribute('data-limit'),
+      ),
+    ).toEqual(['platforms']);
+    // The preset's own number isn't a pick to give back.
+    expect(cells(row('platforms')).at(-1)).toBe('Set');
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={{ ...DETAIL, planId: 'growth', handMadeEnterprise: false, contractPlan: null }}
         changes={[]}
       />,
     );
