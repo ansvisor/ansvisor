@@ -22,6 +22,7 @@ import type * as shoppingMarket from '@/lib/actions/shopping-market';
 import type * as openAiIndex from '@/lib/actions/shopping-openai-index';
 import type * as topic from '@/lib/actions/topic';
 import type * as tracking from '@/lib/actions/tracking';
+import type * as visibilityGoal from '@/lib/actions/visibility-goal';
 import type * as youtubeOwn from '@/lib/actions/youtube-own';
 import type * as shoppingPage from '@/lib/shopping/page-reads';
 
@@ -64,6 +65,8 @@ export const VISIBILITY_READS = [
   'insightsThisMonth',
   'insightsOpenActions',
   'insightsBusinessHub',
+  // The trend's goal with a date (#4235).
+  'insightsGoal',
   'insightsLocationQuota',
   'insightsUserState',
   'filterOptions',
@@ -175,6 +178,7 @@ export const getRivalSignals = via<typeof rivalAlerts.getRivalSignals>('insights
 export const getThisMonthWork = via<typeof thisMonth.getThisMonthWork>('insightsThisMonth');
 export const getOpenActionCountsByKpi =
   via<typeof openActions.getOpenActionCountsByKpi>('insightsOpenActions');
+export const getVisibilityGoal = via<typeof visibilityGoal.getVisibilityGoal>('insightsGoal');
 export const getBusinessHubCard = via<typeof businessHub.getBusinessHubCard>('insightsBusinessHub');
 export const getLocationQuota = via<typeof prompt.getLocationQuota>('insightsLocationQuota');
 export const readUserBrandState =

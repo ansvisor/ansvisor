@@ -902,4 +902,23 @@ export default {
     'Reduzir os lances ou pausar os termos por duas semanas e acompanhar suas vendas',
   'review_paid_overlap.doneWhen':
     'Você decidiu manter, reduzir ou pausar o gasto com {paidPrompt}.',
+  'check_product_prices.title': 'Confira o preço de {products}',
+  'check_product_prices.where': 'Sua loja e seu feed de produtos',
+  'check_product_prices.how.product': '{product}: a IA mostra {shown}, seu catálogo diz {price}',
+  'check_product_prices.how.page':
+    'Abra a página do produto e confira se o preço exibido e o dos dados estruturados são os do seu catálogo',
+  'check_product_prices.how.feed':
+    'Confira o mesmo preço no feed de produtos ou na conta de lojista e peça nova leitura se estiver antigo',
+  'check_product_prices.doneWhen':
+    'A página do produto, os dados estruturados e o seu feed dão o mesmo preço para {products}.',
+  'link_in_stock_products.title': 'Ligue {products} a produtos em estoque',
+  'link_in_stock_products.where': 'As páginas dos produtos esgotados',
+  'link_in_stock_products.how.product':
+    '{product} (respostas de IA em 7 dias: {n}): adicione um link para um produto parecido em estoque',
+  'link_in_stock_products.how.link':
+    '{product} (respostas de IA em 7 dias: {n}): adicione links para {links}',
+  'link_in_stock_products.how.back':
+    'Se um produto vai voltar, diga quando na página dele e atualize o feed assim que estiver em estoque',
+  'link_in_stock_products.doneWhen':
+    'A página de {products} leva a um produto em estoque, ou o produto voltou ao estoque.',
 };

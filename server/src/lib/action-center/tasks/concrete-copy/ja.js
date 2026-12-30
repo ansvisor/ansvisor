@@ -769,4 +769,23 @@ export default {
   'review_paid_overlap.how.decide': '入札単価を下げるか、検索語句を2週間停止して、売上の推移を見る',
   'review_paid_overlap.doneWhen':
     '{paidPrompt}への費用を維持するか、減らすか、停止するかを決めている。',
+  'check_product_prices.title': '{products}の価格を確認する',
+  'check_product_prices.where': 'ストアと商品フィード',
+  'check_product_prices.how.product': '{product}：AIの表示は{shown}、カタログは{price}',
+  'check_product_prices.how.page':
+    '商品ページを開き、表示価格と構造化データの価格がカタログと同じか確認する',
+  'check_product_prices.how.feed':
+    '商品フィードまたは販売者アカウントでも同じ価格か確認し、古ければ再読み込みさせる',
+  'check_product_prices.doneWhen':
+    '商品ページ、構造化データ、フィードで{products}の価格が一致している。',
+  'link_in_stock_products.title': '{products}から在庫のある商品へリンクする',
+  'link_in_stock_products.where': '売り切れ商品のページ',
+  'link_in_stock_products.how.product':
+    '{product}（7日間のAI回答：{n}）：在庫のある類似商品へのリンクを追加する',
+  'link_in_stock_products.how.link':
+    '{product}（7日間のAI回答：{n}）：次の商品へのリンクを追加する：{links}',
+  'link_in_stock_products.how.back':
+    '再入荷の予定があれば商品ページに時期を書き、入荷したらすぐにフィードを更新する',
+  'link_in_stock_products.doneWhen':
+    '{products}のページが在庫のある商品へリンクしている、または在庫が戻っている。',
 };

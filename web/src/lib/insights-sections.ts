@@ -1,3 +1,4 @@
+import { prevScale } from '@/lib/insights-compare';
 import type { InsightsData, InsightsSection, InsightsSectionsData } from '@/lib/actions/tracking';
 import { withPromptComparison } from '@/lib/insights-same-prompts';
 
@@ -43,5 +44,7 @@ export function mergeInsightsSections(
     samePromptComparison: same,
     failedSections,
   };
-  return samePrompts && same ? withPromptComparison(merged, same, true) : merged;
+  return samePrompts && same
+    ? withPromptComparison(merged, same, true, prevScale(previous.compared))
+    : merged;
 }

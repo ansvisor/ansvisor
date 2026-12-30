@@ -4,7 +4,7 @@ route: /dashboard/reports
 keywords: [same prompts, new prompts in a report, report section as picture, reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
 synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
 plan: all
-updated: 2026-12-28
+updated: 2026-12-30
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -46,7 +46,7 @@ Admins and Managers can send a report to a client or a board without giving them
 
 ## Templates
 
-- **Weekly Visibility Summary**: KPIs, Trend and Share of Voice, over the last 7 days.
+- **Weekly Visibility Summary**: KPIs, Goal, Trend, Notes and Share of Voice, over the last 7 days.
 - **Monthly Executive Report**: every section, over the last 30 days.
 - **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.
 - **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.
@@ -56,7 +56,15 @@ A report covers whole days in UTC, today included, the same days Overview shows 
 
 ## Sections
 
-The full picker offers KPIs, Trend, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out.
+The full picker offers KPIs, Goal, Trend, Notes, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out.
+
+## Your goal in a report
+
+**Goal** prints the brand's goal with a date from **Visibility › Overview** as it stood on the report's last day: the start, the figure then, the target and its status. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the brand has no goal or it started later. **On track** and **Behind** describe the pace so far, not a forecast, and the **Executive Summary** isn't written from them.
+
+## Notes in a report
+
+**Notes** prints what your team wrote on the period's days in **Visibility › Overview**, each with its day. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the period has none. Whoever gets the report can read them, so switch **Notes** off under **Sections** before generating if they are for your team only. The names of the people who wrote them aren't printed, and the **Executive Summary** isn't written from them.
 
 ## Read a report
 

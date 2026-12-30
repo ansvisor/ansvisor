@@ -19,6 +19,7 @@ export function FunnelShareCard({
   share,
   names,
   filter,
+  compared = false,
   className,
 }: {
   share: FunnelShare;
@@ -26,9 +27,12 @@ export function FunnelShareCard({
   names: Record<string, string>;
   /** The page's AI model filter again, at the card's top right. */
   filter?: React.ReactNode;
+  /** The change is against a period the person chose (#4236), not the previous one. */
+  compared?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.funnel');
+  const tCompare = useTranslations('insights.compareWith');
   const words = changeWords(useTranslations('metrics.change'));
   const locale = useLocale();
   const f = numberFormat(locale);
@@ -137,7 +141,11 @@ export function FunnelShareCard({
           </p>
         )}
         {choose?.status === 'lead' && <p className="text-sm">{t('chooseLead')}</p>}
-        {withChange && <p className="text-xs text-muted-foreground">{t('changeNote')}</p>}
+        {withChange && (
+          <p className="text-xs text-muted-foreground">
+            {compared ? tCompare('funnelNote') : t('changeNote')}
+          </p>
+        )}
         {share.unstagedPrompts > 0 && (
           <p className="text-xs text-muted-foreground">
             {t('unstaged', { count: share.unstagedPrompts })}

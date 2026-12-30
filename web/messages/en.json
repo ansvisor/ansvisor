@@ -856,7 +856,9 @@
       "changeTeams": "Changing teams needs a plan",
       "changeScim": "Changing SCIM needs a plan",
       "editProductFaq": "Changing product FAQs needs a plan",
-      "faqs": "Changing FAQs needs a plan"
+      "faqs": "Changing FAQs needs a plan",
+      "writeNotes": "Writing notes needs a plan",
+      "setGoal": "Setting a goal needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
-      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}",
-      "seeIdeas": "See your prompt ideas"
+      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}"
     },
     "trackingStarts": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
     "saved": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "Add your own",
       "add": "Add",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
-      "firstAnswers": "First answers arrive within minutes of finishing.",
-      "brandReadyCompetitors": "Ready: next, your competitors"
+      "firstAnswers": "First answers arrive within minutes of finishing."
     },
     "badge": {
       "trial": "{days}-day free trial",
@@ -1049,8 +1049,7 @@
       "body": "The language of your screens and e-mails. Change it any time in the account menu. Your brand's target language is a separate choice, on the next step.",
       "continue": "Continue",
       "failed": "Your language couldn't be saved. Try again."
-    },
-    "trackingStartsWithPick": "Tracking starts with the first prompt you pick on the next screen. The first answers arrive within minutes."
+    }
   },
   "planOffer": {
     "why": {
@@ -2822,9 +2821,17 @@
         "title": "Strong AI conversions on {targets}",
         "description": "These pages turn AI traffic into key events well above your site’s rate."
       },
+      "answer_price_mismatch": {
+        "title": "AI shows another price than your catalog on {targets}",
+        "description": "AI answers sent shoppers to these pages with a price that isn't the one in your catalog, on several days of the last week."
+      },
       "paid_overlap": {
         "title": "Google ad spend rising on {targets} AI already picks you for",
         "description": "AI already picks you in the answers to these buying prompts, and what you pay Google for their search terms rose on the 30 days before."
+      },
+      "sold_out_recommended": {
+        "title": "AI recommends sold-out products on {targets}",
+        "description": "AI answers showed these products on several days of the last week, but your catalog has no size or color of them in stock."
       },
       "bridge_link_gap": {
         "title": "Link {targets} to pages that convert",
@@ -4620,11 +4627,23 @@
         "description": "These sites are cited when answers name you. Ask them to link the page they mention to your own, so answers can cite you directly.",
         "goal": "Turn third-party mentions into references to your assets."
       },
+      "fix_answer_prices": {
+        "title": "Fix the price AI shows for {targets}",
+        "titleGeneric": "Fix the prices AI shows wrong",
+        "description": "AI answers sent shoppers to these pages with a price that isn't the one in your catalog, on several days of the last week.",
+        "goal": "Shoppers find the price they were shown."
+      },
       "review_paid_overlap": {
         "title": "Review the Google ads on {targets} AI already picks you for",
         "titleGeneric": "Review Google ads where AI already picks you",
         "description": "AI already picks you in the answers to these buying prompts, and your Google spend on their search terms is rising. You may be paying for clicks you'd get anyway.",
         "goal": "Spend on ads where they add clicks, and keep the AI answer."
+      },
+      "link_sold_out_products": {
+        "title": "Link {targets} of sold-out products to ones in stock",
+        "titleGeneric": "Link sold-out products AI recommends to ones in stock",
+        "description": "AI answers showed these products on several days of the last week, but your catalog has no size or color of them in stock.",
+        "goal": "Shoppers AI sends to a sold-out product find one they can buy."
       },
       "bridge_links": {
         "title": "Link {targets} to pages that convert",
@@ -5087,8 +5106,12 @@
       "prioritize_targets_target": "Prioritize {targets} by impact",
       "review_link_plan": "Review the links to add",
       "review_link_plan_target": "Review the links to add on {targets}",
+      "check_product_prices": "Check the products' prices on the page and in your feed",
+      "check_product_prices_target": "Check the prices on {targets} and in your feed",
       "review_paid_overlap": "Review the Google ads on these search terms",
       "review_paid_overlap_target": "Review the Google ads on {targets}",
+      "link_in_stock_products": "Link the sold-out products' pages to similar ones in stock",
+      "link_in_stock_products_target": "On {targets}, link to similar products in stock",
       "define_validation_baseline": "Record the baseline to measure against",
       "define_validation_baseline_target": "Record the baseline for {targets}",
       "create_content_brief": "Create a content brief",
@@ -5201,7 +5224,9 @@
       "strengthen_entity_content": "The page describes the brand as its profile does, fetched again",
       "add_internal_links": "The pages that should link to it do, fetched again",
       "review_link_plan": "Each link and its anchor text is approved or changed: you confirm it",
+      "check_product_prices": "The page, its structured data and your feed show the same price: you confirm it",
       "review_paid_overlap": "Each search term's ad is kept, lowered or paused in Google Ads: you confirm it",
+      "link_in_stock_products": "Each sold-out product's page links to one in stock, or the product is back in stock: you confirm it",
       "improve_cta_path": "The call to action is live on the page: you confirm it",
       "publish_content": "The page is published at its address and answers when fetched",
       "fix_crawler_access": "robots.txt and the page let the AI crawlers in, fetched again",
@@ -14157,6 +14182,115 @@
       "overallShareOfVoice": "Overall Share of Voice",
       "sovTooltip": "Your share of voice: <strong>{sov}%</strong> — your brand accounts for {brand} of the {total} brand + competitor mentions here",
       "sovSlice": "{share}% of all tracked mentions happened on {provider} (slice size)"
+    },
+    "notes": {
+      "title": "Notes",
+      "titleDay": "Notes · {date}",
+      "whoReads": "Everyone who can see this brand can read them.",
+      "hint": "Write what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage.",
+      "add": "Add note",
+      "addTitle": "Add a note",
+      "editTitle": "Edit note",
+      "day": "Day",
+      "noteTitle": "Title",
+      "titlePlaceholder": "New site went live",
+      "body": "Details (optional)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# note} other {# notes}} · {date}",
+      "more": "{count, plural, one {+# note} other {+# notes}}",
+      "saved": "Note saved.",
+      "savedOutside": "Note saved. Its day is outside the date range, so the chart doesn’t show it.",
+      "saveFailed": "The note couldn’t be saved. Try again.",
+      "deleteFailed": "The note couldn’t be deleted. Try again.",
+      "editLabel": "Edit {title}",
+      "deleteLabel": "Delete {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Goal: Visibility score {target}",
+        "leaderboard_rank": "Goal: {target} on the leaderboard",
+        "share_of_voice": "Goal: {target} share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Visibility score",
+        "leaderboard_rank": "Leaderboard rank",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {last day} one {# day left} other {# days left}}",
+      "ended": "· ended {date}",
+      "start": "Start",
+      "now": "now <b>{value}</b>",
+      "result": "result <b>{value}</b>",
+      "status": {
+        "on_track": "On track",
+        "behind": "Behind",
+        "reached": "Reached",
+        "ended": "Time’s up",
+        "early": "Too early",
+        "few": "Too few answers",
+        "hold": "On hold"
+      },
+      "tip": {
+        "on_track": "The change so far keeps up with an even pace to the goal. It isn’t a forecast.",
+        "behind": "The change so far is short of an even pace to the goal. It isn’t a forecast.",
+        "reached": "The latest 7-day average meets the goal.",
+        "ended": "The goal’s day passed. This is the average of its last 7 days.",
+        "early": "The first two weeks give the two 7-day averages to compare. Until then there is nothing to judge.",
+        "few": "Too few of the same prompts were answered both at the start and in the last 7 days to compare them.",
+        "hold": "The brand is paused, so nothing new is measured. The goal goes on when tracking does."
+      },
+      "basis": "{count, plural, one {Both are 7-day averages over the same # prompt, whatever the filters.} other {Both are 7-day averages over the same # prompts, whatever the filters.}}",
+      "set": "Set a goal",
+      "setDate": "Date the goal",
+      "again": "New goal",
+      "edit": "Edit goal",
+      "title": "Set a goal",
+      "editTitle": "Edit goal",
+      "hint": "One goal per brand. The same KPI’s target in the Action Center changes with it.",
+      "measure": "Measure",
+      "target": "Target",
+      "endsOn": "Reach it by",
+      "badTarget": "Use a number above 0, up to 100.",
+      "badRank": "Use a whole number, such as 3.",
+      "twoWeeks": "A goal runs for at least two weeks.",
+      "remove": "Remove",
+      "saved": "Goal saved.",
+      "removed": "Goal removed.",
+      "saveFailed": "The goal couldn’t be saved. Try again.",
+      "removeFailed": "The goal couldn’t be removed. Try again."
+    },
+    "compareWith": {
+      "label": "Compare with",
+      "kind": {
+        "previous": "Previous period",
+        "year": "Same period last year",
+        "custom": "Custom dates"
+      },
+      "from": "Compare from",
+      "to": "Compare to",
+      "name": {
+        "year": "Last year",
+        "custom": "Other period"
+      },
+      "line": "{cur} compared with {prev}, on the {count, plural, one {# prompt} other {# prompts}} answered in both.",
+      "perDay": "The periods differ in length, so counts are daily averages.",
+      "tip": "Every change on this page compares these two periods. The large figures still cover every prompt in the range.",
+      "noData": "No data for {prev}, so there is nothing to compare.",
+      "noShared": "No prompt was answered both in this range and in {prev}, so there is nothing to compare.",
+      "unready": "The comparison with {prev} couldn’t be read. Try again in a moment.",
+      "allTime": "All time has no other period to compare with. Pick a shorter range.",
+      "pickDates": "Pick both days of a period that ends before this range starts. Until then, changes are against the previous period.",
+      "card": "{period}: {prev} · now {cur}, same prompts",
+      "cardPerDay": "{period}: {prev} a day · now {cur} a day, same prompts",
+      "cardNoData": "{period}: no data to compare",
+      "mentionsTip": "Times answers named your brand. The change is against the period you compare with.",
+      "citationsTip": "Times answers cited your pages. The change is against the period you compare with.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Your score in the other period, drawn so both periods end on the same day. Like the solid line, it covers every prompt answered then, not only the shared ones.",
+      "funnelNote": "Beside your share: what it was in the period you compare with.",
+      "sheet": "The range on screen against the period you compare with."
     }
   },
   "topics": {
@@ -14219,7 +14353,7 @@
       "counting": "Counting the prompts in this topic…",
       "prompts": "{count, plural, =0 {No prompts are in this topic.} one {# prompt is in this topic. It isn't deleted: it keeps its tracking and results, and moves to prompts without a topic.} other {# prompts are in this topic. They aren't deleted: they keep their tracking and results, and move to prompts without a topic.}}",
       "promptsKept": "Its prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic.",
-      "undoHint": "You can undo for 10 seconds.",
+      "undoHint": "You can restore it from Settings › Trash for 30 days.",
       "keep": "Keep it",
       "confirm": "Delete topic",
       "deleted": "Topic deleted",
@@ -14791,7 +14925,7 @@
         "delete": "Delete",
         "archived": "Archived: {title}",
         "restored": "Restored: {title}",
-        "deleted": "Deleted: {title}",
+        "deleted": "Moved to Trash: {title}",
         "undo": "Undo",
         "failed": "Couldn't save that. Try again.",
         "forbidden": "Only admins and managers can archive or delete content.",
@@ -14979,7 +15113,7 @@
       },
       "deleteDialog": {
         "title": "Delete “{title}”?",
-        "description": "It leaves the Library for good, with its versions and suggestions. An Action Center task it was sent as stays. This can't be undone.",
+        "description": "It moves to Trash with its versions and suggestions, and is deleted for good after 30 days. An Action Center task it was sent as stays.",
         "cancel": "Cancel",
         "confirm": "Delete"
       },
@@ -21884,7 +22018,8 @@
       "failed": "{count, plural, one {Failed to delete the prompt.} other {Failed to delete the prompts.}}",
       "stopped": "{deleted} of {total} prompts deleted",
       "stoppedDescription": "Deleting stopped at an error. {kept, plural, one {The other prompt is} other {The other # prompts are}} back in the list, so you can try again.",
-      "notDeleted": "{kept} of {total} {total, plural, one {prompt} other {prompts}} couldn't be deleted."
+      "notDeleted": "{kept} of {total} {total, plural, one {prompt} other {prompts}} couldn't be deleted.",
+      "tooLong": "A prompt with a very long history took too long to move to Trash, so it wasn't deleted. Pause it to stop tracking now, or try again later."
     },
     "columns": {
       "added": "Added",
@@ -21930,7 +22065,8 @@
         "metric": "Metric",
         "location": "Location",
         "add": "Add",
-        "locationLimit": "{count} location columns at most."
+        "locationLimit": "{count} location columns at most.",
+        "ofView": "Drag, or use the arrows, to reorder. These are the columns of the view “{name}”: your changes are kept once you update it."
       },
       "tips": {
         "stage": "The prompt's funnel stage, by its intent: TOFU (Learn), MOFU (Compare) or BOFU (Choose). Hover a code for its questions. Until its volume is analyzed, a prompt added from a suggestion shows the stage it was written for; others show a dash.",
@@ -22681,7 +22817,7 @@
       "title": "Edit Prompt",
       "description": "Changes apply from the next tracking run; past results stay attached to this prompt.",
       "active": "Active — included in tracking runs",
-      "confirmDelete": "Delete this prompt and its tracking history?",
+      "confirmDelete": "Delete this prompt? It stays in Trash with its history for 30 days.",
       "keep": "Keep it",
       "save": "Save changes",
       "updated": "Prompt updated.",
@@ -22780,11 +22916,11 @@
       "competitionBars": "Competition {index} of 100"
     },
     "deleteDialog": {
-      "titleOne": "Delete prompt and its history?",
-      "titleMany": "Delete {count} prompts and their history?",
-      "bodyOne": "“{text}” and its tracking results will be removed.",
-      "bodyMany": "These prompts and their tracking results will be removed.",
-      "undoHint": "You can undo for 10 seconds.",
+      "titleOne": "Delete this prompt?",
+      "titleMany": "Delete {count} prompts?",
+      "bodyOne": "“{text}” stops being tracked right away and moves to Trash with its history.",
+      "bodyMany": "They stop being tracked right away and move to Trash with their history.",
+      "undoHint": "You can restore it from Settings › Trash for 30 days.",
       "keepThem": "Keep them"
     },
     "bulkBar": {
@@ -24733,6 +24869,26 @@
       "unclassified": "{count, plural, one {# card has no merchant link and is} other {# cards have no merchant link and are}} not in the split.",
       "empty": "No cards for your products link to a merchant in this window."
     },
+    "priceDifferences": {
+      "title": "Prices that differ from your catalog",
+      "description": "Your products whose price in an AI answer isn't the one in your catalog, in the last {days} days.",
+      "infoLabel": "How prices are compared",
+      "info": "Only cards that send shoppers to your own site count, not a reseller's or a marketplace's. Prices are compared in each country's own currency, and both your price and your sale price count as right. Differences of 1% or less don't count. An answer given before your price last changed is skipped. Products matched to your catalog only by a similar name aren't counted.",
+      "higher": "{amount} higher · {percent}",
+      "lower": "{amount} lower · {percent}",
+      "inAnswer": "In the AI answer",
+      "inCatalog": "In your catalog",
+      "sale": "sale price",
+      "openAnswer": "Open answer",
+      "openAnswerLabel": "Open the answer that shows {product}",
+      "openPage": "Product page",
+      "openPageLabel": "Open {product} on your site in a new tab",
+      "days": "{count, plural, one {on # day} other {on # days}} of the last {days}",
+      "empty": "Prices in AI answers match your catalog.",
+      "nothingCompared": "No AI answer showed a price to compare in the last {days} days.",
+      "failed": "Couldn't read the prices right now.",
+      "more": "{count, plural, one {# more product differs.} other {# more products differ.}}"
+    },
     "resellerPrices": {
       "title": "Resellers cheaper than you",
       "description": "Your products sold elsewhere for at least {percent} less than the lowest price on your store, in the same currency, in the selected window.",
@@ -24743,6 +24899,23 @@
       "untitled": "Untitled product",
       "unknownMerchant": "Unknown merchant",
       "openLink": "Open {merchant} in a new tab"
+    },
+    "soldOut": {
+      "title": "Sold-out products AI recommends",
+      "description": "In AI answers in the last {days} days, but out of stock. The most answers first.",
+      "infoLabel": "How sold-out products are found",
+      "info": "A product is listed only when all its sizes and colors are sold out in your catalog. Pre-order and backorder count as in stock. It leaves the list once your catalog has it in stock again. Only answers given after it sold out count. Products matched to your catalog only by a similar name aren't counted.",
+      "answers": "{count, plural, one {# answer} other {# answers}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {# more question} other {# more questions}}",
+      "alternatives": "Similar, in stock:",
+      "noAlternatives": "No other product of its category is in stock.",
+      "stockAsOf": "Stock as of {date}: this product's source hasn't been read in full since.",
+      "openPageLabel": "Open {product} on your site in a new tab",
+      "empty": "No AI answer showed a product after it sold out.",
+      "nothingShown": "No AI answer showed a product matched exactly to your catalog in the last {days} days.",
+      "failed": "Couldn't read the stock right now.",
+      "more": "{count, plural, one {# more product is sold out.} other {# more products are sold out.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT in the US",
@@ -25080,7 +25253,9 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Goal",
       "trend": "Trend",
+      "notes": "Notes",
       "shareOfVoice": "Share of Voice",
       "competitors": "Competitors",
       "topicPerformance": "Topics",
@@ -25214,7 +25389,10 @@
     "newestFirst": "Newest first.",
     "citationEvidence": "Citation Evidence",
     "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
-    "newCount": "+{count} new"
+    "newCount": "+{count} new",
+    "notes": "Notes",
+    "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause.",
+    "goal": "Goal"
   },
   "reportShare": {
     "title": "Share this report",
@@ -29763,6 +29941,65 @@
         "self": "That entry is the one you’re connected through. Removing it would lock you out.",
         "not_found": "That address is no longer in the list."
       }
+    },
+    "trash": {
+      "title": "Trash",
+      "tip": "What's in Trash shows nowhere else: not in lists, counts, scores, exports, the API, MCP or Chat. It isn't tracked and doesn't count toward your plan.",
+      "description": "Deleted prompts, topics and content stay here for {days} days, then they're deleted for good.",
+      "managersOnly": "Only admins and managers can see and restore what was deleted.",
+      "loading": "Loading Trash",
+      "loadFailed": "Trash couldn't be loaded.",
+      "retry": "Try again",
+      "empty": "Trash is empty",
+      "emptyHint": "When you delete a prompt, a topic or content, it waits here for {days} days.",
+      "allBrands": "All brands",
+      "brand": "Brand",
+      "kinds": "Show",
+      "tabs": {
+        "all": "All",
+        "prompt": "Prompts",
+        "topic": "Topics",
+        "content": "Content"
+      },
+      "search": "Search Trash",
+      "closeSearch": "Close search",
+      "noMatch": "Nothing in Trash matches.",
+      "columns": {
+        "item": "Deleted",
+        "deleted": "Deleted by",
+        "left": "Time left",
+        "actions": "Actions"
+      },
+      "pickAll": "Select all",
+      "pick": "Select {title}",
+      "picked": "{count, plural, one {# selected} other {# selected}}",
+      "clearPicked": "Clear selection",
+      "restore": "Restore",
+      "deleteNow": "Delete now",
+      "deleteNowItem": "Delete {title} for good",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Topic",
+        "content": "Content"
+      },
+      "topicPrompts": "{count, plural, =0 {had no prompts} one {had # prompt} other {had # prompts}}",
+      "untitled": "Untitled",
+      "formerMember": "Former member",
+      "daysLeft": "{count, plural, one {# day} other {# days}}",
+      "capped": "The {count, plural, one {last item} other {last # items}} deleted are shown.",
+      "restored": "{count, plural, one {# item restored} other {# items restored}}",
+      "restoredWaiting": "{count, plural, one {A prompt is waiting for a spot: your plan has no room to track it.} other {# prompts are waiting for a spot: your plan has no room to track them.}}",
+      "restoredNoTopic": "{count, plural, one {A prompt has no topic now, as its topic was deleted.} other {# prompts have no topic now, as their topics were deleted.}}",
+      "restoreFailed": "{count, plural, one {# item couldn't be restored.} other {# items couldn't be restored.}}",
+      "restoreRole": "Your role lets you delete it but not bring it back. Ask an admin to restore it.",
+      "restoreTooLong": "Its history is very long and restoring it took too long. It's still in Trash; try again later.",
+      "deletedNow": "{count, plural, one {# item deleted for good} other {# items deleted for good}}",
+      "deleteFailed": "{count, plural, one {# item couldn't be deleted.} other {# items couldn't be deleted.}}",
+      "confirmTitle": "{count, plural, one {Delete for good?} other {Delete # items for good?}}",
+      "confirmOne": "“{title}” and everything kept with it are deleted now. This can't be undone.",
+      "confirmMany": "They and everything kept with them are deleted now. This can't be undone.",
+      "keep": "Keep",
+      "undo": "Undo"
     }
   },
   "brands": {
@@ -29863,6 +30100,47 @@
         "hint": "Optional: a Google product feed (XML) or your store's CSV export, read every day. You can also add it later in Settings › Integrations › Product catalog.",
         "add": "Add feed & start tracking",
         "skip": "Skip & start tracking"
+      },
+      "copy": {
+        "label": "Copy the setup of <optional>(optional)</optional>",
+        "about": "Copy the setup of another brand",
+        "tip": "Only brands you can open are listed, and the one you copy from never changes. Connections, keys, brand facts, results, content and members are not copied. You see everything copied on the next steps before it's saved.",
+        "none": "Start from scratch",
+        "search": "Search brands",
+        "noBrand": "No brand found",
+        "loading": "Reading its setup…",
+        "failed": "That brand's setup can't be read right now. Pick it again, or start from scratch.",
+        "what": "What to copy",
+        "part": {
+          "topics": "Topics",
+          "competitors": "Competitors",
+          "markets": "Platforms and countries",
+          "rules": "Content rules",
+          "alerts": "Alerts",
+          "columns": "Table columns",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# topic} other {# topics}}",
+          "competitors": "{count, plural, one {# competitor} other {# competitors}}",
+          "markets": "{platforms, plural, one {# platform} other {# platforms}} · {countries, plural, one {# country} other {# countries}}",
+          "rules": "{count, plural, one {# rule} other {# rules}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Nothing to copy"
+        },
+        "marketsTip": "Its main country becomes the one you pick below. Each extra country takes one more prompt location per prompt.",
+        "rulesTip": "Content rules, trusted sources and rules for prompt suggestions. The brand's own terms stay behind.",
+        "promptsTip": "You see every prompt on the Prompts step and untick the ones you don't want. Paused prompts are left out.",
+        "promptsMaxTip": "You see the first {count} prompts on the Prompts step and untick the ones you don't want. Paused prompts are left out.",
+        "was": "Was: {text}",
+        "topicsNote": "Copied from {brand}, with this brand's name in place of the old one. Untick what you don't want.",
+        "promptsFit": "Your plan has room for {fit} of these {count, plural, one {# prompt} other {# prompts}}, so {fit} are ticked. Any more you tick are saved waiting.",
+        "promptsAll": "Copied from {brand}, and they all fit your plan. Untick what you don't want.",
+        "noTopic": "No topic",
+        "selfLeftOut": "{name} is left out, as it's this brand.",
+        "alsoTitle": "Also copied from {brand}",
+        "alsoMarkets": "The prompts are tracked on {platforms, plural, one {# platform} other {# platforms}}, in {countries}.",
+        "applyFailed": "Not everything could be copied. You can set it in Settings: {what}."
       }
     },
     "description": "Manage all the brands you track across AI platforms.",
@@ -36211,7 +36489,7 @@
     "nextStop": "Next",
     "gotIt": "Got it",
     "nameDone": "{name}, done",
-    "noKeywordList": "I have no keyword list, let me pick from ready suggestions",
+    "noKeywordList": "I have no list, go to the next step",
     "names": {
       "keywords": "Keywords",
       "suggestions": "Suggestions",
@@ -36223,27 +36501,6 @@
       "connect": "Connect",
       "plan": "Plan",
       "team": "Team"
-    },
-    "welcome": {
-      "title": "Your first week is ready",
-      "body": "{count} small steps, most of them under 10 minutes. The next one always waits in the bar at the top.",
-      "pick": {
-        "when": "Day 1",
-        "title": "Pick and track",
-        "body": "Add your keywords and pick the questions that fit you. We collect AI’s answers every day."
-      },
-      "read": {
-        "when": "Days 2 – 3",
-        "title": "Read and widen",
-        "body": "Where are you recommended? What else does ChatGPT ask?"
-      },
-      "act": {
-        "when": "Days 4 – 7",
-        "title": "Act on it",
-        "body": "Write content, audit your site and connect your data to measure the result."
-      },
-      "after": "From week 2 on, your own data decides what to do.",
-      "start": "Start day 1"
     },
     "stops": {
       "keywords": {
@@ -36266,8 +36523,8 @@
           "body": "The question you press + on is tracked right away."
         },
         "count": {
-          "title": "How many you’ve picked is here",
-          "body": "AI is asked each question as soon as you add it. 25 is a good start; keep picking."
+          "title": "{more, plural, =0 {How many you’ve picked is here} one {You can add # more prompt} other {You can add # more prompts}}",
+          "body": "Add them yourself with +, or leave the rest to us. A prompt you add is asked right away."
         },
         "more": {
           "title": "Want more ideas?",
@@ -36275,6 +36532,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Your questions are being asked now",
+          "body": "The rows below fill in as the answers arrive. We’ll open the first one together."
+        },
         "filter": {
           "title": "Narrow it down with filters",
           "body": "For example, see only the prompts where you never come up."
@@ -36300,6 +36561,10 @@
         "down": {
           "title": "Scroll down for the detail",
           "body": "Your competitors, the platforms and your topics are on this page. Come back any time."
+        },
+        "first": {
+          "title": "Your first ranking",
+          "body": "Where you stand next to your competitors in the first answers. The trend line starts on day 3."
         }
       },
       "content": {
@@ -36516,5 +36781,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Views",
+    "hint": "Open filters you saved",
+    "opened": "View: {name}",
+    "more": "Options for {name}",
+    "loading": "Reading your views…",
+    "unavailable": "Your views can't be read right now. Close this and try again.",
+    "empty": "No views yet",
+    "emptyHint": "Pick your filters, then choose Save view to give them a name. They open again in one click.",
+    "allPrompts": "All prompts",
+    "mine": "Yours",
+    "shared": "Everyone on {brand}",
+    "sharedHint": "Only admins and managers can change or delete a shared view.",
+    "columns": "{count, plural, one {# column} other {# columns}}",
+    "rename": "Rename",
+    "share": "Share",
+    "unshare": "Stop sharing",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "confirm": "Delete “{name}”?",
+    "confirmShared": "Delete “{name}” for everyone on {brand}?",
+    "changed": "View changed",
+    "update": "Update",
+    "saveNew": "Save as new",
+    "undo": "Undo",
+    "gone": "No longer here, so left out: {what}.",
+    "removed": "Removed",
+    "saveView": "Save view",
+    "saveTitle": "Save view",
+    "name": "Name",
+    "placeholder": "Such as: Late on buying questions",
+    "holds": "What the view keeps",
+    "keepColumns": "Keep my columns",
+    "shareWith": "Share with everyone on {brand}",
+    "shareHint": "Everyone can open it; only admins and managers can change or delete it. Unshared, only you see it.",
+    "location": "Location",
+    "search": "Search",
+    "sort": "Sort",
+    "forbidden": "Only admins and managers can change a shared view.",
+    "full": "You can keep {count} views here. Delete one to save another.",
+    "failed": "Couldn't save that. Try again."
   }
 }

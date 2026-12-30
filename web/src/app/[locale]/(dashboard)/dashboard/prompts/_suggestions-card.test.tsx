@@ -2766,6 +2766,12 @@ describe("a new brand's first prompts", () => {
     useBrandStore.setState({ brands: [] });
   });
 
+  it('goes on to 50 from the 25 setup started with', async () => {
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 25 });
+    await render(30, undefined, {}, undefined, 25);
+    expect(bar()!.textContent).toContain('25 of 50 picked');
+  });
+
   it('counts them, one more with each +', async () => {
     await render(30, undefined, {}, undefined, 3);
     expect(bar()!.textContent).toContain('3 of 25 picked');
@@ -2782,8 +2788,8 @@ describe("a new brand's first prompts", () => {
   });
 
   it('says only that it was added once they are picked', async () => {
-    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 250, used: 25 });
-    await render(30, undefined, {}, undefined, 25);
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 250, used: 50 });
+    await render(30, undefined, {}, undefined, 50);
     await add();
     expect(toast.success).toHaveBeenLastCalledWith('Prompt added to your tracked list', {
       description: expect.stringMatching(/^Asked every day on .*ChatGPT/),
@@ -2808,7 +2814,7 @@ describe("a new brand's first prompts", () => {
     expect(bar()).toBeNull();
   });
 
-  it('picks the rest up to 25', async () => {
+  it('picks the rest up to a smaller plan’s number', async () => {
     actions.trackAllSuggestions.mockResolvedValue({ trackedIds: ids(1, 22), skippedIds: [] });
     await render(30, undefined, {}, undefined, 3);
     await act(async () =>
