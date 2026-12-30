@@ -108,6 +108,7 @@ describe('buildPromptTablePage', () => {
       missing: 0,
       lost: 0,
       won: 0,
+      unsteady: 0,
     });
     expect(page.statusCounts.all).toBe(250);
     expect(page.tagOptions).toEqual(['even']);
@@ -120,6 +121,22 @@ describe('buildPromptTablePage', () => {
     expect(page.rows.map((p) => p.id).sort()).toEqual(['p1', 'p2', 'p3']);
     expect(page.performanceCounts).toMatchObject({ lost: 3, won: 1 });
     expect(buildPromptTablePage(data, { ...query, performance: 'won' }, NOW).total).toBe(0);
+  });
+
+  it('filters the prompts named only sometimes, and sends their platforms with the page', () => {
+    const on = (platform: string) => ({ platform, answers: 30, named: 12, answers7: 7, named7: 2 });
+    const unsteady = { p1: [on('gemini')], p2: [on('chatgpt'), on('gemini')] };
+    const page = buildPromptTablePage(
+      { ...data, unsteady },
+      { ...query, performance: 'unsteady' },
+      NOW,
+    );
+    expect(page.rows.map((p) => p.id).sort()).toEqual(['p1', 'p2']);
+    expect(page.performanceCounts.unsteady).toBe(2);
+    expect(page.unsteady).toEqual(unsteady);
+    const unread = buildPromptTablePage({ ...data, unsteady: null }, query, NOW);
+    expect(unread.unsteady).toBeNull();
+    expect(unread.performanceCounts.unsteady).toBe(0);
   });
 
   it("keeps the platform's prompts, and counts each platform out of the search and Status", () => {

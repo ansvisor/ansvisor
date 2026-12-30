@@ -22210,6 +22210,10 @@
       },
       "movesRule": "Kaybedilen: Kaybedilen prompt'lar sayfasındaki prompt'lar; markanız bir AI platformunun yanıtlarından çıkmış ya da 2 veya daha fazla sıra geriye düşmüş. Kazanılan: bir AI platformunda yeni geçen ya da 2 veya daha fazla sıra yükselen prompt'lar.",
       "wonTooLarge": "1.000'den fazla prompt'u olan markalarda Kazanılan 30 gün için sayılmaz: 7 günü seçin.",
+      "unsteady": "Bazen çıkıyorsunuz",
+      "unsteadyRule": "Bazen çıkıyorsunuz: son 30 günde bir platform, yanıtlarının %20–80’inde markanızı andı; son 7 günde bu oran %70’in altında.",
+      "noneUnsteady": "Burada bazen çıktığınız prompt yok.",
+      "unsteadyTip": "{platforms} üzerinde bazen çıkıyorsunuz. Son 7 günün yanıtlarında {week}, son 30 günün yanıtlarında {month}.",
       "none": "Bu aralıkta {label} durumunda olan prompt yok.",
       "showAll": "Tüm performansı göster",
       "order": "En geride olanlar önce: en çok AI platformunda geç veya eksik olanlar, ardından ortalama konumu daha kötü olanlar."

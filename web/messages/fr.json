@@ -22222,6 +22222,10 @@
       },
       "movesRule": "Perdus : les prompts listés sur la page Prompts perdus, où votre marque a disparu des réponses d'une plateforme d'IA ou est citée au moins 2 places plus bas. Gagnés : nouvellement citée sur une plateforme d'IA, ou au moins 2 places plus haut.",
       "wonTooLarge": "Gagnés n'est pas calculé sur 30 jours pour une marque de plus de 1 000 prompts : choisissez 7 jours.",
+      "unsteady": "Parfois citée",
+      "unsteadyRule": "Parfois citée : sur les 30 derniers jours, une plateforme a nommé votre marque dans 20 à 80 % de ses réponses, et dans moins de 70 % sur les 7 derniers jours.",
+      "noneUnsteady": "Aucun prompt où votre marque n’est nommée que parfois ici.",
+      "unsteadyTip": "Nommée parfois seulement sur {platforms} : dans {week} des réponses des 7 derniers jours, {month} des 30 derniers jours.",
       "none": "Aucun prompt n'est {label} sur cette période.",
       "showAll": "Afficher toutes les performances",
       "order": "Le plus en retard d'abord : tardif ou absent sur le plus de plateformes d'IA, puis la position moyenne la plus basse."

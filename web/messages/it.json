@@ -22218,6 +22218,10 @@
       },
       "movesRule": "Persi: i Prompt elencati nella pagina Prompt persi, in cui il tuo brand è uscito dalle risposte di una piattaforma IA o è nominato 2 o più posizioni più in basso. Conquistati: nominato per la prima volta su una piattaforma IA, o 2 o più posizioni più in alto.",
       "wonTooLarge": "Conquistati non viene calcolato su 30 giorni per un brand con più di 1.000 Prompt: scegli 7 giorni.",
+      "unsteady": "A volte citato",
+      "unsteadyRule": "A volte citato: negli ultimi 30 giorni una piattaforma ha nominato il tuo brand nel 20–80% delle risposte, e in meno del 70% negli ultimi 7 giorni.",
+      "noneUnsteady": "Qui non ci sono prompt in cui il tuo brand compare solo a volte.",
+      "unsteadyTip": "Citato solo a volte su {platforms}: nel {week} delle risposte degli ultimi 7 giorni, nel {month} degli ultimi 30 giorni.",
       "none": "Nessun prompt risulta {label} in questo intervallo.",
       "showAll": "Mostra tutto il rendimento",
       "order": "Prima i più arretrati: in ritardo o assenti sulla maggior parte delle piattaforme IA, poi la posizione media peggiore."

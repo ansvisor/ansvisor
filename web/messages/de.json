@@ -22222,6 +22222,10 @@
       },
       "movesRule": "Verloren: die Prompts, die die Seite Verlorene Prompts auflistet, bei denen Ihre Marke aus den Antworten einer KI-Plattform verschwunden ist oder 2 oder mehr Plätze tiefer genannt wird. Gewonnen: neu auf einer KI-Plattform genannt oder 2 oder mehr Plätze höher.",
       "wonTooLarge": "Gewonnen wird bei einer Marke mit mehr als 1.000 Prompts nicht über 30 Tage gezählt: Wählen Sie 7 Tage.",
+      "unsteady": "Manchmal genannt",
+      "unsteadyRule": "Manchmal genannt: In den letzten 30 Tagen nannte eine Plattform Ihre Marke in 20–80 % ihrer Antworten und in den letzten 7 Tagen in weniger als 70 %.",
+      "noneUnsteady": "Hier gibt es keine Prompts, bei denen Ihre Marke nur manchmal genannt wird.",
+      "unsteadyTip": "Nur manchmal genannt auf {platforms}: in {week} der Antworten der letzten 7 Tage, in {month} der letzten 30 Tage.",
       "none": "In diesem Zeitraum ist kein Prompt {label}.",
       "showAll": "Gesamte Performance anzeigen",
       "order": "Größter Rückstand zuerst: spät oder gar nicht auf den meisten KI-Plattformen, danach schlechtere durchschnittliche Position."

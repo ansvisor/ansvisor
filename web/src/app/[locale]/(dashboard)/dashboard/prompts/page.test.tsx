@@ -3423,6 +3423,26 @@ describe('the funnel stage filter and the Stage column', () => {
     ]);
   });
 
+  it('labels the prompts named only sometimes, and keeps only them when picked', async () => {
+    const page = await actions.getPromptsPageData();
+    actions.getPromptsPageData.mockResolvedValue({
+      ...page,
+      unsteady: {
+        [learnB.id]: [{ platform: 'gemini-web', answers: 30, named: 12, answers7: 7, named7: 2 }],
+      },
+    });
+    await render(false);
+    const labels = container.querySelectorAll<HTMLElement>('[data-slot=unsteady-label]');
+    expect(labels).toHaveLength(1);
+    expect(labels[0].title).toBe(
+      'Named only sometimes on Gemini: in 29% of the last 7 days’ answers, 40% of the last 30 days’.',
+    );
+    await openMenu('Performance');
+    expect(options('All performance')).toContain('Sometimes named · 1');
+    await pick('Sometimes named');
+    expect(shown()).toEqual([learnB]);
+  });
+
   it('keeps the prompts with no stage yet apart', async () => {
     await render(false);
     await openMenu('Funnel stage');
