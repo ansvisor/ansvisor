@@ -1,8 +1,9 @@
 'use server';
 
 import { dbClient } from '@/lib/supabase/scoped';
-import { comparisonWindows } from '@/lib/insights-windows';
+import { comparisonWindows, windowBounds } from '@/lib/insights-windows';
 import { parseAnswerForm } from '@/lib/answer-forms';
+import { OTHER_LANGUAGE } from '@/lib/answer-language';
 import { parseAnswerPlace } from '@/lib/answer-place';
 import { parseFunnelStage, stageIntents } from '@/lib/funnel-stages';
 import type { BreakdownFilters, BreakdownMetric } from '@/lib/insights-breakdown';
@@ -57,6 +58,7 @@ export async function getInsightsAnswers(
 ): Promise<InsightsAnswersPage> {
   const place = parseAnswerPlace(naming?.place);
   const form = parseAnswerForm(naming?.form);
+  const otherLanguage = naming?.language === OTHER_LANGUAGE;
   const after = parseAnswersCursor(cursor);
   const supabase = await dbClient();
 
@@ -84,11 +86,29 @@ export async function getInsightsAnswers(
     if (stagePrompts.length === 0) return emptyAnswersPage();
   }
 
+  // Few answers come in another language: their prompts, from the rollups, find
+  // them without walking every answer of the window.
+  if (otherLanguage) {
+    const cur = comparisonWindows(filters).cur;
+    const win = windowBounds(cur);
+    const { data: ids, error: idsError } = await supabase.rpc('mentions_language_prompts', {
+      p_brand_id: brandId,
+      p_date_from: win.from || undefined,
+      // A day's own end: the last day's answers are read by time.
+      p_date_to: (win.to && cur.kind === 'days' ? `${win.to}T23:59:59.999Z` : win.to) || undefined,
+      p_search: naming?.search || undefined,
+    });
+    if (idsError) throw new Error(idsError.message);
+    const marked = new Set((ids ?? []) as string[]);
+    stagePrompts = stagePrompts ? stagePrompts.filter((id) => marked.has(id)) : [...marked];
+    if (stagePrompts.length === 0) return emptyAnswersPage();
+  }
+
   const pageOf = async (promptIds: string[] | null): Promise<AnswerRow[]> => {
     let query = supabase
       .from('prompt_results')
       .select(
-        `id, prompt_id, platform, model_used, region, created_at, response, citations, mention_count, mention_position, mention_place, mention_forms, citation_count, ${
+        `id, prompt_id, platform, model_used, region, created_at, response, citations, mention_count, mention_position, mention_place, mention_forms, answer_language, language_mismatch, citation_count, ${
           topicId ? 'prompts!inner(text, topic_id)' : 'prompts(text)'
         }`,
       )
@@ -108,6 +128,8 @@ export async function getInsightsAnswers(
     if (mentionedOnly(metric) || place || form) query = query.gt('mention_count', 0);
     if (place) query = query.eq('mention_place', place);
     if (form) query = query.contains('mention_forms', [form]);
+    if (otherLanguage) query = query.eq('language_mismatch', true);
+    if (naming?.platform) query = query.eq('platform', String(naming.platform));
 
     const bounds = answersCreatedAtBounds(comparisonWindows(filters).cur);
     if (bounds.gte) query = query.gte('created_at', bounds.gte);

@@ -76,6 +76,7 @@ export const VISIBILITY_READS = [
   'mentionsList',
   'mentionsAnswerPlace',
   'mentionsAnswerForms',
+  'mentionsAnswerLanguage',
   'mentionsPerception',
   'citationsOverview',
   'citationGaps',
@@ -193,6 +194,8 @@ export const getMentionsAnswerPlace =
   via<typeof mentions.getMentionsAnswerPlace>('mentionsAnswerPlace');
 export const getMentionsAnswerForms =
   via<typeof mentions.getMentionsAnswerForms>('mentionsAnswerForms');
+export const getMentionsAnswerLanguage =
+  via<typeof mentions.getMentionsAnswerLanguage>('mentionsAnswerLanguage');
 export const getMentionsPerception =
   via<typeof mentions.getMentionsPerception>('mentionsPerception');
 export const getCitationsOverview = via<typeof citations.getCitationsOverview>('citationsOverview');

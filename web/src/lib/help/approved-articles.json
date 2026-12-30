@@ -5759,6 +5759,8 @@
       "title": "Visibility’s Mentions tab",
       "route": "/dashboard/mentions",
       "keywords": [
+        "wrong language",
+        "answered in english",
         "list or table",
         "format unknown",
         "place in the answer",
@@ -5821,8 +5823,12 @@
           "text": "On the same card, **How** shows the share of answers that name you in a list, in a sentence (headings too) or in a table, by AI platform and next to your competitors. An answer that does it in two ways counts in both, so the shares can add up to more than 100%. When most of a platform's answers came without formatting, its row says **Format unknown**.\n\nIn a list or table you stand beside other brands; in a sentence the answer says something about you. Below, a line counts the prompts that show a competitor in a list or table and never you: press **Show**, then **Open** to read the answer."
         },
         {
-          "heading": "Find answers by place and form",
-          "text": "On the **Answers** view, the **In the answer** button filters the table by where your name first appears and by how: in a list, a sentence or a table. Each row shows both as small labels under the text. The labels are also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no place label."
+          "heading": "Answers in another language",
+          "text": "On the same card, **Language** counts the answers that came in another language than their prompt, such as an English answer to a Turkish question, whether they name you or not. The platforms and markets where that is more than a stray few are listed with their share; **See** opens their answers.\n\nSuch an answer carries a small label, such as **Answered in English**. The language is read from the answer's own text. An answer that is short, mixed, mostly product names or unclear isn't marked, and neither is one whose prompt could be in either language. Brand and product names don't count. It is only a label: your scores don't change."
+        },
+        {
+          "heading": "Find answers by place, form and language",
+          "text": "On the **Answers** view, the **In the answer** button filters the table by where your name first appears and by how: in a list, a sentence or a table. It also finds the answers **In another language**. Each row shows these as small labels under the text. The labels are also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no place label."
         },
         {
           "heading": "What AI says about you",

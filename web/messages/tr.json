@@ -22977,6 +22977,9 @@
   },
   "mentions": {
     "inAnswer": {
+      "languageLabel": "Yanıtın dili",
+      "otherLanguage": "Başka dilde",
+      "answeredIn": "Yanıtın dili: {language}",
       "formLabel": "Adınızın geçme biçimi",
       "form": {
         "list": "Listede",
@@ -23021,7 +23024,17 @@
       "searchAnswers": "Prompt'ları ara"
     },
     "overview": {
+      "language": {
+        "title": "Başka dilde gelen yanıtlar",
+        "tip": "Promptundan başka bir dilde gelen yanıtlar; sizi ansın veya anmasın. Kısa, karışık veya dili belirsiz yanıtlar işaretlenmez; marka ve ürün adları sayılmaz. Hiçbir puanı değiştirmez.",
+        "none": "{read, plural, one {# yanıtın} other {# yanıtın}} hiçbiri promptundan başka bir dilde gelmedi.",
+        "lead": "{read} yanıtın {other, plural, one {# tanesi} other {# tanesi}} promptundan başka bir dilde geldi.",
+        "of": "{read} yanıttan {other}",
+        "see": "Gör",
+        "seeRow": "{name} için başka dilde gelen yanıtları gör"
+      },
       "naming": {
+        "language": "Dil",
         "view": "Görünüm",
         "where": "Nerede",
         "how": "Nasıl"

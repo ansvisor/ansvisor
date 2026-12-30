@@ -22964,6 +22964,9 @@
   },
   "mentions": {
     "inAnswer": {
+      "languageLabel": "The answer's language",
+      "otherLanguage": "In another language",
+      "answeredIn": "Answered in {language}",
       "formLabel": "How your name appears",
       "form": {
         "list": "In a list",
@@ -23008,7 +23011,17 @@
       "searchAnswers": "Search prompts"
     },
     "overview": {
+      "language": {
+        "title": "Answers in another language",
+        "tip": "Answers that came in another language than their prompt, whether they name you or not. A short, mixed or unclear answer isn't marked, and brand and product names don't count. It doesn't change any score.",
+        "none": "No answer came in another language than its prompt, of {read, plural, one {# answer} other {# answers}}.",
+        "lead": "{other, plural, one {# answer} other {# answers}} of {read} came in another language than the prompt.",
+        "of": "{other} of {read}",
+        "see": "See",
+        "seeRow": "See the answers of {name} in another language"
+      },
       "naming": {
+        "language": "Language",
         "view": "View",
         "where": "Where",
         "how": "How"

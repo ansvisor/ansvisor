@@ -176,6 +176,46 @@ describe('getInsightsAnswers', () => {
     expect(page.answers[0].forms).toEqual(['list', 'table']);
   });
 
+  it('finds the answers in another language through their prompts', async () => {
+    rpcResult = { data: ['p1', 'p2'], error: null };
+    tables.prompt_results = {
+      data: [row({ language_mismatch: true, answer_language: 'en', mention_count: 0 })],
+      error: null,
+    };
+    const days = { dayFrom: '2026-12-24', dayTo: '2026-12-30' };
+    const page = await getInsightsAnswers('b1', 'visibility', { days }, null, {
+      language: 'other',
+      platform: 'gemini-web',
+      search: 'beans',
+    });
+    expect(rpcCalls[0]).toMatchObject({
+      name: 'mentions_language_prompts',
+      args: {
+        p_brand_id: 'b1',
+        p_date_from: '2026-12-24',
+        p_date_to: '2026-12-30T23:59:59.999Z',
+        p_search: 'beans',
+      },
+    });
+    expect(call('prompt_results', 'in')).toContainEqual(['prompt_id', ['p1', 'p2']]);
+    expect(call('prompt_results', 'eq')).toEqual(
+      expect.arrayContaining([
+        ['language_mismatch', true],
+        ['platform', 'gemini-web'],
+      ]),
+    );
+    // Naming you or not.
+    expect(call('prompt_results', 'gt')).toEqual([]);
+    expect(page.answers[0].otherLanguage).toBe('en');
+  });
+
+  it('reads no answers when no prompt has one in another language', async () => {
+    rpcResult = { data: [], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility', {}, null, { language: 'other' });
+    expect(page.answers).toEqual([]);
+    expect(call('prompt_results', 'eq')).toEqual([]);
+  });
+
   it('ignores a place it doesn’t know', async () => {
     await getInsightsAnswers('b1', 'visibility', {}, null, { place: 'short' as never });
     expect(call('prompt_results', 'eq')).toEqual([['brand_id', 'b1']]);

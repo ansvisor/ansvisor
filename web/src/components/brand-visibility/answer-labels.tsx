@@ -1,8 +1,9 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { AnswerForm } from '@/lib/answer-forms';
 import type { AnswerPlace } from '@/lib/answer-place';
+import { languageName } from '@/lib/market-options';
 import { cn } from '@/lib/utils';
 
 const LABEL =
@@ -10,20 +11,25 @@ const LABEL =
 
 /**
  * How an answer names you, as small labels under its text: where your name
- * first appears, and in which forms. Nothing for what isn't known: a short
+ * first appears, in which forms, and its
+ * language when that isn't the prompt's. Nothing for what isn't known: a short
  * answer's place, a form without formatting, an answer saved before both.
  */
 export function AnswerLabels({
   place,
   forms = [],
+  language = null,
   className,
 }: {
   place: AnswerPlace | null;
   forms?: AnswerForm[];
+  /** The answer's language, when it is another than its prompt's. */
+  language?: string | null;
   className?: string;
 }) {
   const t = useTranslations('mentions.inAnswer');
-  if (!place && forms.length === 0) return null;
+  const locale = useLocale();
+  if (!place && forms.length === 0 && !language) return null;
   return (
     <span data-slot="answer-labels" className={cn('flex flex-wrap gap-1', className)}>
       {place && <span className={LABEL}>{t(`place.${place}`)}</span>}
@@ -32,6 +38,16 @@ export function AnswerLabels({
           {t(`form.${form}`)}
         </span>
       ))}
+      {language && (
+        <span
+          className={cn(
+            LABEL,
+            'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-950/40 dark:text-amber-300',
+          )}
+        >
+          {t('answeredIn', { language: languageName(language, locale) })}
+        </span>
+      )}
     </span>
   );
 }

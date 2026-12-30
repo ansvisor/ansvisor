@@ -27,6 +27,7 @@ import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
 import { persistCitationRows } from '../lib/citation-rows.js';
+import { languageColumns, trackedNames } from '../lib/answer-language.js';
 import { persistShoppingCards, resultRow } from '../lib/cloro-result-handler.js';
 import { isUnknownCity, locationsForModels, locationsForScraper } from '../lib/locations.js';
 import { supportedLocations } from '../lib/cloro-countries.js';
@@ -811,6 +812,11 @@ async function trackBrand(
           mentioned_entity_count: metrics.mentionedEntityCount,
           mention_place: metrics.mentionPlace ?? null,
           mention_forms: metrics.mentionForms ?? null,
+          ...languageColumns({
+            response: aiResponse.text,
+            prompt: prompt.text,
+            names: trackedNames(brandInfo, competitors),
+          }),
           // The searches the model ran, where its API gives them (OpenAI's web_search).
           search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
         });
@@ -1377,6 +1383,11 @@ async function trackBrand(
                 brandId,
                 region: meta.region,
                 metrics,
+                language: languageColumns({
+                  response: aiResponse.text,
+                  prompt: meta.prompt.text,
+                  names: trackedNames(brandInfo, competitors),
+                }),
               }),
             );
             await persistShoppingCards({

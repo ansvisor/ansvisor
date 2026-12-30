@@ -230,7 +230,7 @@ export function ResponseDrawer({
                       : t('positionOnly', { position: row.position })}
                   </span>
                 )}
-                <AnswerLabels place={row.place} forms={row.forms} />
+                <AnswerLabels place={row.place} forms={row.forms} language={row.otherLanguage} />
                 {row.topicName && (
                   <span className={chip}>{t('topic', { topic: row.topicName })}</span>
                 )}

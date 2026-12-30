@@ -35,6 +35,7 @@ export const MENTION_EXPORT_HEADERS = [
   // Last, so the columns before it stay where they were.
   'place_in_answer',
   'named_in',
+  'other_language',
 ];
 
 function exportRow(row: MentionRow): Record<string, string | number | null> {
@@ -53,6 +54,7 @@ function exportRow(row: MentionRow): Record<string, string | number | null> {
     excerpt: row.excerpt,
     place_in_answer: row.place,
     named_in: row.forms.join('; '),
+    other_language: row.otherLanguage,
   };
 }
 

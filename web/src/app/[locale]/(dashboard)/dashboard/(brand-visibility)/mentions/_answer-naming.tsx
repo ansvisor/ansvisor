@@ -6,14 +6,15 @@ import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import type { MentionsFilters, MentionsQuery } from '@/lib/mentions-filters';
 import { cn } from '@/lib/utils';
 import { AnswerFormsCard } from './_answer-forms';
+import { AnswerLanguageCard } from './_answer-language';
 import { AnswerPlaceCard } from './_answer-place';
 
-const VIEWS = ['where', 'how'] as const;
+const VIEWS = ['where', 'how', 'language'] as const;
 type View = (typeof VIEWS)[number];
 
 /**
- * How the answers name you, one card with two views: where in the text (#4241)
- * and in which form (#4242). Each view reads its own figures when it opens.
+ * How the answers name you, one card with three views: where in the text (#4241),
+ * in which form (#4242), and the answers in another language (#4237). Each view reads its own figures when it opens.
  */
 export function AnswerNamingCard(props: {
   brandId: string;
@@ -47,6 +48,16 @@ export function AnswerNamingCard(props: {
       ))}
     </div>
   );
+  if (view === 'language') {
+    return (
+      <AnswerLanguageCard
+        brandId={props.brandId}
+        query={props.query}
+        filters={props.filters}
+        views={views}
+      />
+    );
+  }
   return view === 'where' ? (
     <AnswerPlaceCard {...props} views={views} />
   ) : (

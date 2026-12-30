@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { getInsightsAnswers } from '@/lib/visibility-reads';
 import { getPromptResultById, type PromptResultWithText } from '@/lib/actions/tracking';
 import type { BreakdownFilters, BreakdownMetric } from '@/lib/insights-breakdown';
-import type { InsightsAnswer, InsightsAnswersPage } from '@/lib/insights-answers';
+import type { AnswerNaming, InsightsAnswer, InsightsAnswersPage } from '@/lib/insights-answers';
 
 /**
  * The breakdown panel's Answers tab: the answers behind the card's number,
@@ -30,10 +30,19 @@ export function AnswersTab({
   brandId,
   metric,
   filters,
+  scope,
+  initialNaming,
+  hint,
 }: {
   brandId: string;
   metric: BreakdownMetric;
   filters?: BreakdownFilters;
+  /** Narrows the list further, where the page filters by platform or prompt text. */
+  scope?: Pick<AnswerNaming, 'platform' | 'search'>;
+  /** The filter's first choice. */
+  initialNaming?: Partial<NamingChoice>;
+  /** A line instead of the metric's own; null for none. */
+  hint?: string | null;
 }) {
   const t = useTranslations('insights.breakdownSheet.answers');
   const caughtError = useCaughtErrorText();
@@ -47,11 +56,17 @@ export function AnswersTab({
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const filtersKey = useMemo(() => JSON.stringify(filters ?? {}), [filters]);
-  const [naming, setNaming] = useState<NamingChoice>({ place: '', form: '' });
+  const [naming, setNaming] = useState<NamingChoice>({
+    place: '',
+    form: '',
+    language: '',
+    ...initialNaming,
+  });
   const namingKey = Object.values(naming).join('|');
-  const named = namingKey !== '|';
+  const scopeKey = JSON.stringify(scope ?? {});
+  const named = Object.values(naming).some(Boolean) || scopeKey !== '{}';
   // Other filters, another list: start again from its first page.
-  const listKey = `${brandId}|${metric}|${filtersKey}|${namingKey}`;
+  const listKey = `${brandId}|${metric}|${filtersKey}|${namingKey}|${scopeKey}`;
   const [pagedFor, setPagedFor] = useState(listKey);
   if (pagedFor !== listKey) {
     setPagedFor(listKey);
@@ -62,7 +77,13 @@ export function AnswersTab({
     let cancelled = false;
     setLoading(true);
     setError(null);
-    getInsightsAnswers(brandId, metric, filters, cursor, ...(named ? ([naming] as const) : []))
+    getInsightsAnswers(
+      brandId,
+      metric,
+      filters,
+      cursor,
+      ...(named ? ([{ ...naming, ...scope }] as const) : []),
+    )
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -75,16 +96,18 @@ export function AnswersTab({
     return () => {
       cancelled = true;
     };
-    // filtersKey and namingKey are the stable dependencies of `filters` and `naming`.
+    // filtersKey and the other keys are the stable dependencies of `filters`, `naming` and `scope`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandId, metric, filtersKey, namingKey, cursor, page, caughtError, t]);
+  }, [brandId, metric, filtersKey, namingKey, scopeKey, cursor, page, caughtError, t]);
 
   const nextCursor = data?.nextCursor ?? null;
   const paged = page > 0 || nextCursor !== null;
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">{t('hint', { metric })}</p>
+      {hint !== null && (
+        <p className="text-xs text-muted-foreground">{hint ?? t('hint', { metric })}</p>
+      )}
       <NamingFilter
         value={naming}
         onChange={(next) => setNaming((prev) => ({ ...prev, ...next }))}
@@ -183,7 +206,7 @@ function AnswerItem({ answer: a, onOpen }: { answer: InsightsAnswer; onOpen: () 
       <p className="line-clamp-3 text-xs text-muted-foreground">
         {a.status === 'noAnswer' ? t('noAnswerNote') : a.excerpt}
       </p>
-      <AnswerLabels place={a.place} forms={a.forms} />
+      <AnswerLabels place={a.place} forms={a.forms} language={a.otherLanguage} />
       {a.status !== 'noAnswer' && (
         <Button variant="link" size="sm" className="h-auto gap-1 px-0 text-xs" onClick={onOpen}>
           <Maximize2 className="h-3 w-3" aria-hidden />

@@ -161,6 +161,7 @@ describe('the cached reads', () => {
       'filterOptions',
       'lostPrompts',
       'mentionsAnswerForms',
+      'mentionsAnswerLanguage',
       'mentionsAnswerPlace',
       'mentionsList',
       'mentionsOverview',
@@ -199,7 +200,9 @@ describe('the cached reads', () => {
     expect(key([q, { ...table, sort: 'oldest' }, 0], now)).not.toEqual(key([q, table, 0], now));
     expect(key([q, { ...table, place: 'end' }, 0], now)).not.toEqual(key([q, table, 0], now));
     // No place chosen keeps the key it had.
-    expect(key([q, { ...table, place: '', form: '' }, 0], now)).toEqual(key([q, table, 0], now));
+    expect(key([q, { ...table, place: '', form: '', language: '' }, 0], now)).toEqual(
+      key([q, table, 0], now),
+    );
     expect(key([q, null, 0], now)).toBeNull();
   });
 });

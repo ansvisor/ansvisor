@@ -1,7 +1,7 @@
 ---
 title: Visibility’s Mentions tab
 route: /dashboard/mentions
-keywords: [list or table, format unknown, place in the answer, beginning of the answer, mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
+keywords: [wrong language, answered in english, list or table, format unknown, place in the answer, beginning of the answer, mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
 synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view]
 plan: all
 updated: 2026-12-30
@@ -41,9 +41,15 @@ On the same card, **How** shows the share of answers that name you in a list, in
 
 In a list or table you stand beside other brands; in a sentence the answer says something about you. Below, a line counts the prompts that show a competitor in a list or table and never you: press **Show**, then **Open** to read the answer.
 
-## Find answers by place and form
+## Answers in another language
 
-On the **Answers** view, the **In the answer** button filters the table by where your name first appears and by how: in a list, a sentence or a table. Each row shows both as small labels under the text. The labels are also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no place label.
+On the same card, **Language** counts the answers that came in another language than their prompt, such as an English answer to a Turkish question, whether they name you or not. The platforms and markets where that is more than a stray few are listed with their share; **See** opens their answers.
+
+Such an answer carries a small label, such as **Answered in English**. The language is read from the answer's own text. An answer that is short, mixed, mostly product names or unclear isn't marked, and neither is one whose prompt could be in either language. Brand and product names don't count. It is only a label: your scores don't change.
+
+## Find answers by place, form and language
+
+On the **Answers** view, the **In the answer** button filters the table by where your name first appears and by how: in a list, a sentence or a table. It also finds the answers **In another language**. Each row shows these as small labels under the text. The labels are also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no place label.
 
 ## What AI says about you
 
