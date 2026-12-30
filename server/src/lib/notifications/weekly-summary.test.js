@@ -1045,6 +1045,14 @@ describe('the goal with a date (#4235)', () => {
 
   it('goes to those who get the visibility score, as of last Sunday', async () => {
     db.brands = [{ id: 'b1', ...ACME, is_active: true }];
+    audience.byBrand = {
+      b1: {
+        weekly_actions: map([
+          ['u1', 'off'],
+          ['u2', 'off'],
+        ]),
+      },
+    };
     team.byBrand = {
       b1: map([
         ['u1', { pulse: 'weekly', traffic: 'off' }],
