@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00790: a brand's goal with a date (#4235)
+-- 00801: a brand's goal with a date (#4235)
 -- ============================================================================
 -- A KPI's target said how far, never by when. A brand now has one goal with a
 -- date: its Visibility score, its rank on the leaderboard or its share of
@@ -36,9 +36,9 @@ create unique index if not exists kpi_definitions_one_goal_idx
   on public.kpi_definitions (brand_id) where goal_ends_on is not null;
 
 comment on column public.kpi_definitions.goal_starts_on is
-  'The first day of the brand''s goal with a date (00790); null on every other KPI.';
+  'The first day of the brand''s goal with a date (00801); null on every other KPI.';
 comment on column public.kpi_definitions.goal_ends_on is
-  'The day the goal is to be reached by (00790); kept once it passed, so its result still shows.';
+  'The day the goal is to be reached by (00801); kept once it passed, so its result still shows.';
 
 -- p_restart: a new goal, from today. Without it, a goal on the same measure
 -- keeps its first day, so a corrected target or day doesn't start it over.
@@ -96,7 +96,7 @@ grant execute on function public.save_visibility_goal(uuid, text, numeric, date,
   to authenticated, service_role;
 
 comment on function public.save_visibility_goal(uuid, text, numeric, date, boolean) is
-  'Sets a brand''s one goal with a date (00790) on a KPI''s row, as the caller.';
+  'Sets a brand''s one goal with a date (00801) on a KPI''s row, as the caller.';
 
 -- ── The ready-made KPIs (00163) ─────────────────────────────────────────────
 -- As before, but a row that carries the goal doesn't count as setting KPIs up.

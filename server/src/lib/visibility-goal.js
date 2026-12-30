@@ -2,7 +2,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { computeAiVisibilityScore } from '../config/visibility-score.js';
 
 /**
- * A brand's goal with a date (#4235, 00790) for the Monday summary: the same
+ * A brand's goal with a date (#4235, 00801) for the Monday summary: the same
  * figures and the same On track or Behind as Visibility › Overview shows.
  *
  * Mirrors web/src/lib/visibility-goal.ts, where the rules are explained:

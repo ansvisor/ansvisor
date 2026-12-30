@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * The brand's goal with a date (00790): written as the person onto the KPI's
+ * The brand's goal with a date (00801): written as the person onto the KPI's
  * row, after the plan, the role and the brand's own workspace are checked.
  */
 
@@ -61,6 +61,11 @@ vi.mock('@/lib/subscription-guard', () => ({
   },
 }));
 
+const dropped = vi.hoisted(() => [] as unknown[]);
+vi.mock('@/lib/visibility-cache/invalidate', () => ({
+  invalidateVisibilityCache: async (brandId: unknown) => void dropped.push(brandId),
+}));
+
 const { getVisibilityGoal, removeVisibilityGoal, saveVisibilityGoal } =
   await import('./visibility-goal');
 
@@ -80,6 +85,7 @@ beforeEach(() => {
   db.rpc = [];
   db.writes = [];
   db.refused = false;
+  dropped.length = 0;
   same.getSamePromptComparison.mockReset().mockResolvedValue(null);
   return () => vi.useRealTimers();
 });
@@ -97,6 +103,8 @@ describe('setting the goal', () => {
   it('saves it in one step, for an Admin or a Manager', async () => {
     db.role = 'manager';
     await save();
+    // The trend's goal line is kept with the insights: read again.
+    expect(dropped).toEqual([BRAND]);
     expect(db.rpc).toEqual([
       [
         'save_visibility_goal',
@@ -137,6 +145,7 @@ describe('setting the goal', () => {
 
   it('removes the dates and the rank’s own row, never the KPI', async () => {
     await removeVisibilityGoal(BRAND);
+    expect(dropped).toEqual([BRAND]);
     expect(db.writes).toEqual([
       ['delete', { brand_id: BRAND, kpi_key: 'leaderboard_rank' }],
       ['update', { brand_id: BRAND }],

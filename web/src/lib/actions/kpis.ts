@@ -100,7 +100,7 @@ interface KpiDefinitionRow {
   target: number;
   timeframe: KpiTimeframe;
   is_active: boolean;
-  /** Set on the KPI the brand's goal with a date is on (00790). */
+  /** Set on the KPI the brand's goal with a date is on (00801). */
   goal_ends_on?: string | null;
 }
 
@@ -455,7 +455,7 @@ export async function getKpiSnapshots(
   if (error) throw new Error(error.message);
 
   const rows = (data ?? []) as KpiDefinitionRow[];
-  // Rows that only carry the brand's goal with a date (00790) don't set the
+  // Rows that only carry the brand's goal with a date (00801) don't set the
   // KPIs up: a brand that never had any is still offered the ready-made set.
   if (rows.every((r) => r.goal_ends_on)) {
     const { data: brand, error: brandError } = await supabase

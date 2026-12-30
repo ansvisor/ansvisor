@@ -10,11 +10,13 @@ import {
   type NoteInput,
 } from '@/lib/brand-notes';
 import { assertWritable } from '@/lib/subscription-guard';
+import { invalidateVisibilityCache } from '@/lib/visibility-cache/invalidate';
 
 /**
- * The visibility trend's notes (00789). Written as the signed-in person, so
+ * The visibility trend's notes (00800). Written as the signed-in person, so
  * the table's policies keep them to their workspace's Admins and Managers;
- * they are read with the trend's other markers (getInsightsData).
+ * they are read with the trend's other markers (getInsightsData), whose kept
+ * results a write drops.
  */
 
 /** Adds a note to a day, or changes one with its id. Admins and Managers only. */
@@ -39,6 +41,7 @@ export async function saveBrandNote(input: NoteInput): Promise<BrandNote> {
   if (error) throw new Error(error.message);
   const [note] = parseBrandNotes(data ? [data] : []);
   if (!note) throw new Error('Note not found');
+  await invalidateVisibilityCache(brand);
   return note;
 }
 
@@ -61,4 +64,5 @@ export async function deleteBrandNote({
     .eq('id', note)
     .eq('brand_id', brand);
   if (error) throw new Error(error.message);
+  await invalidateVisibilityCache(brand);
 }

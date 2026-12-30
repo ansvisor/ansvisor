@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * The visibility trend's notes (00789): written as the person; a write checks
+ * The visibility trend's notes (00800): written as the person; a write checks
  * the plan first, is for Admins and Managers, and stays on the note's own
  * brand, of their own workspace, that isn't the demo.
  */
@@ -61,6 +61,11 @@ vi.mock('@/lib/subscription-guard', () => ({
   },
 }));
 
+const dropped = vi.hoisted(() => [] as unknown[]);
+vi.mock('@/lib/visibility-cache/invalidate', () => ({
+  invalidateVisibilityCache: async (brandId: unknown) => void dropped.push(brandId),
+}));
+
 const { deleteBrandNote, saveBrandNote } = await import('./brand-notes');
 
 beforeEach(() => {
@@ -68,6 +73,7 @@ beforeEach(() => {
   db.refused = false;
   db.writes = [];
   db.guarded = [];
+  dropped.length = 0;
   db.tables = {
     brands: [
       { id: BRAND, organization_id: 'org-1', is_demo: false },
@@ -90,6 +96,8 @@ describe('notes on the trend', () => {
       body: 'Moved',
     });
     expect(db.guarded).toEqual([{ brandId: BRAND }]);
+    // The kept insights hold the notes: read again after a write.
+    expect(dropped).toEqual([BRAND]);
     expect(db.writes[0]).toMatchObject({
       op: 'insert',
       values: { brand_id: BRAND, organization_id: 'org-1', created_by: 'user-1' },
@@ -108,6 +116,7 @@ describe('notes on the trend', () => {
       { op: 'update', values: { day: '2026-12-17', title: 'Site', body: '' }, filters: own },
       { op: 'delete', filters: own },
     ]);
+    expect(dropped).toEqual([BRAND, BRAND]);
     // A note that isn't the brand's.
     db.tables.brand_notes = [];
     await expect(
@@ -130,5 +139,6 @@ describe('notes on the trend', () => {
     db.refused = true;
     await expect(add()).rejects.toThrow('subscription_inactive');
     expect(db.writes).toEqual([]);
+    expect(dropped).toEqual([]);
   });
 });

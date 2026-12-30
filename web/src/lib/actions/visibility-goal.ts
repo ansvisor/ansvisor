@@ -11,9 +11,10 @@ import {
 } from '@/lib/visibility-goal';
 import { readBrandGoal, type BrandGoal } from '@/lib/visibility-goal-read';
 import { assertWritable } from '@/lib/subscription-guard';
+import { invalidateVisibilityCache } from '@/lib/visibility-cache/invalidate';
 
 /**
- * A brand's goal with a date (#4235, 00790), written as the signed-in person
+ * A brand's goal with a date (#4235, 00801), written as the signed-in person
  * onto the KPI's own row. It is read with the trend's markers
  * (getInsightsData) and in reports (lib/visibility-goal-read.ts).
  */
@@ -67,6 +68,8 @@ export async function saveVisibilityGoal(input: {
     p_restart: restart,
   });
   if (error) throw new Error(error.message);
+  // The trend's goal line is the KPI's target, kept with the insights.
+  await invalidateVisibilityCache(brand);
 }
 
 /**
@@ -90,4 +93,5 @@ export async function removeVisibilityGoal(brandId: string): Promise<void> {
     .eq('brand_id', brand)
     .not('goal_ends_on', 'is', null);
   if (error) throw new Error(error.message);
+  await invalidateVisibilityCache(brand);
 }

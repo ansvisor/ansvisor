@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00789: a brand's own notes on the visibility trend (#4234)
+-- 00800: a brand's own notes on the visibility trend (#4234)
 -- ============================================================================
 -- The trend marks the days prompts were added and actions were completed. It
 -- couldn't show what happened outside Ansvisor: a new site, a campaign, a
@@ -107,4 +107,4 @@ create or replace trigger brand_notes_refuse_demo_brand_writes
   for each row execute function public.refuse_demo_brand_writes();
 
 comment on table public.brand_notes is
-  'Visibility › Overview (00789): what happened outside Ansvisor, by day, written by a brand''s Admins and Managers and marked on the trend.';
+  'Visibility › Overview (00800): what happened outside Ansvisor, by day, written by a brand''s Admins and Managers and marked on the trend.';

@@ -110169,292 +110169,6 @@ comment on table public.prompt_fills is
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00789_brand_notes.sql
--- ─────────────────────────────────────────────────────────────────────────
--- ============================================================================
--- 00789: a brand's own notes on the visibility trend (#4234)
--- ============================================================================
--- The trend marks the days prompts were added and actions were completed. It
--- couldn't show what happened outside Ansvisor: a new site, a campaign, a
--- price change, press coverage. A note is a day, a short title and an
--- optional longer text.
---
--- Everyone who may see the brand reads its notes; Admins and Managers write
--- them, as brand_favorite_sites (00772). The demo brand refuses writes.
---
--- Schema only, applied in seconds: a new, empty table.
-
-set lock_timeout = '5s';
-
-create table if not exists public.brand_notes (
-  id uuid primary key default gen_random_uuid(),
-  brand_id uuid not null references public.brands (id) on delete cascade,
-  organization_id uuid not null references public.organizations (id) on delete cascade,
-  -- The day it happened, not the day it was written.
-  day date not null,
-  title text not null
-    constraint brand_notes_title check (char_length(btrim(title)) between 1 and 80),
-  body text not null default ''
-    constraint brand_notes_body check (char_length(body) <= 1000),
-  created_by uuid references public.profiles (id) on delete set null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
--- The trend's read: a brand's notes over a range of days.
-create index if not exists brand_notes_brand_day_idx
-  on public.brand_notes (brand_id, day desc);
-create index if not exists brand_notes_org_idx
-  on public.brand_notes (organization_id);
-
-create or replace trigger brand_notes_updated_at
-  before update on public.brand_notes
-  for each row execute function public.handle_updated_at();
-
--- ─── Who reads and writes ───────────────────────────────────────────────────
-
-alter table public.brand_notes enable row level security;
-revoke all on table public.brand_notes from anon, authenticated;
-grant select, insert, delete on table public.brand_notes to authenticated;
--- A note never moves to another brand, and its writer stays who wrote it.
-grant update (day, title, body) on table public.brand_notes to authenticated;
-grant all on table public.brand_notes to service_role;
-
-drop policy if exists "brand_notes: member read" on public.brand_notes;
-create policy "brand_notes: member read"
-  on public.brand_notes
-  for select
-  to authenticated
-  using (brand_id in (select public.user_brand_ids()));
-
-drop policy if exists "brand_notes: admin/manager insert" on public.brand_notes;
-create policy "brand_notes: admin/manager insert"
-  on public.brand_notes
-  for insert
-  to authenticated
-  with check (
-    brand_id in (
-      select b.id
-      from public.brands b
-      join public.profiles p on p.organization_id = b.organization_id
-      where p.id = auth.uid()
-        and p.role in ('admin', 'manager')
-        and b.organization_id = brand_notes.organization_id
-    )
-    and created_by = auth.uid()
-    and public.can_access_brand(brand_id)
-  );
-
-drop policy if exists "brand_notes: admin/manager update" on public.brand_notes;
-create policy "brand_notes: admin/manager update"
-  on public.brand_notes
-  for update
-  to authenticated
-  using (
-    brand_id in (
-      select b.id
-      from public.brands b
-      join public.profiles p on p.organization_id = b.organization_id
-      where p.id = auth.uid() and p.role in ('admin', 'manager')
-    )
-    and public.can_access_brand(brand_id)
-  );
-
-drop policy if exists "brand_notes: admin/manager delete" on public.brand_notes;
-create policy "brand_notes: admin/manager delete"
-  on public.brand_notes
-  for delete
-  to authenticated
-  using (
-    brand_id in (
-      select b.id
-      from public.brands b
-      join public.profiles p on p.organization_id = b.organization_id
-      where p.id = auth.uid() and p.role in ('admin', 'manager')
-    )
-    and public.can_access_brand(brand_id)
-  );
-
-create or replace trigger brand_notes_refuse_demo_brand_writes
-  before insert or update or delete on public.brand_notes
-  for each row execute function public.refuse_demo_brand_writes();
-
-comment on table public.brand_notes is
-  'Visibility › Overview (00789): what happened outside Ansvisor, by day, written by a brand''s Admins and Managers and marked on the trend.';
-
--- ─────────────────────────────────────────────────────────────────────────
--- migrations/00790_visibility_goal.sql
--- ─────────────────────────────────────────────────────────────────────────
--- ============================================================================
--- 00790: a brand's goal with a date (#4235)
--- ============================================================================
--- A KPI's target said how far, never by when. A brand now has one goal with a
--- date: its Visibility score, its rank on the leaderboard or its share of
--- voice, a target and the day to reach it by.
---
--- It lives on the KPI's own row, so the Action Center's target and the goal
--- are one number: goal_starts_on and goal_ends_on, on at most one KPI per
--- brand. The rank is a kpi_key of its own ('leaderboard_rank'), which the KPI
--- page doesn't list. The start, the figure now and On track or Behind are
--- worked out when they are read; nothing computed is kept.
---
---   * save_visibility_goal: sets it in one step, moving the dates off the KPI
---     that had them. As the caller: kpi_definitions' policies decide who may.
---   * mark_brand_kpi_setup and seed_kpi_presets: a goal set before the KPI
---     tab was ever opened doesn't take the ready-made KPIs away (00163).
---
--- Schema and functions only: two empty columns, applied in seconds.
-
-set lock_timeout = '5s';
-
-alter table public.kpi_definitions
-  add column if not exists goal_starts_on date,
-  add column if not exists goal_ends_on date;
-
-alter table public.kpi_definitions
-  drop constraint if exists kpi_definitions_goal_days;
-alter table public.kpi_definitions
-  add constraint kpi_definitions_goal_days check (
-    (goal_starts_on is null) = (goal_ends_on is null)
-    and (goal_ends_on is null or goal_ends_on >= goal_starts_on + 13)
-  );
-
-create unique index if not exists kpi_definitions_one_goal_idx
-  on public.kpi_definitions (brand_id) where goal_ends_on is not null;
-
-comment on column public.kpi_definitions.goal_starts_on is
-  'The first day of the brand''s goal with a date (00790); null on every other KPI.';
-comment on column public.kpi_definitions.goal_ends_on is
-  'The day the goal is to be reached by (00790); kept once it passed, so its result still shows.';
-
--- p_restart: a new goal, from today. Without it, a goal on the same measure
--- keeps its first day, so a corrected target or day doesn't start it over.
-create or replace function public.save_visibility_goal(
-  p_brand_id uuid,
-  p_kpi_key text,
-  p_target numeric,
-  p_ends_on date,
-  p_restart boolean default false
-)
-returns void
-language plpgsql
-security invoker
-set search_path to 'public'
-as $$
-declare
-  v_today date := (now() at time zone 'utc')::date;
-begin
-  if p_kpi_key not in ('ai_visibility', 'leaderboard_rank', 'share_of_voice')
-     or p_target is null or p_target <= 0 or p_target > 100
-     or p_ends_on is null or p_ends_on < v_today then
-    raise exception 'invalid goal' using errcode = '22023';
-  end if;
-
-  -- The rank is no KPI of the Action Center's: without its goal, its row goes.
-  delete from public.kpi_definitions
-   where brand_id = p_brand_id
-     and kpi_key = 'leaderboard_rank'
-     and p_kpi_key <> 'leaderboard_rank';
-
-  update public.kpi_definitions
-     set goal_starts_on = null, goal_ends_on = null, updated_at = now()
-   where brand_id = p_brand_id
-     and kpi_key <> p_kpi_key
-     and goal_ends_on is not null;
-
-  insert into public.kpi_definitions as d
-    (brand_id, kpi_key, target, timeframe, is_active, goal_starts_on, goal_ends_on)
-  values (p_brand_id, p_kpi_key, p_target, 'monthly', true, v_today, p_ends_on)
-  on conflict (brand_id, kpi_key) do update
-     set target = excluded.target,
-         is_active = true,
-         goal_starts_on = case
-           when p_restart or d.goal_starts_on is null then v_today
-           else d.goal_starts_on
-         end,
-         goal_ends_on = excluded.goal_ends_on,
-         updated_at = now();
-end;
-$$;
-
-revoke all on function public.save_visibility_goal(uuid, text, numeric, date, boolean)
-  from public, anon;
-grant execute on function public.save_visibility_goal(uuid, text, numeric, date, boolean)
-  to authenticated, service_role;
-
-comment on function public.save_visibility_goal(uuid, text, numeric, date, boolean) is
-  'Sets a brand''s one goal with a date (00790) on a KPI''s row, as the caller.';
-
--- ── The ready-made KPIs (00163) ─────────────────────────────────────────────
--- As before, but a row that carries the goal doesn't count as setting KPIs up.
-
-create or replace function public.mark_brand_kpi_setup()
-returns trigger
-language plpgsql
-security definer
-set search_path to 'public'
-as $$
-begin
-  if new.goal_ends_on is not null then
-    return new;
-  end if;
-  update public.brands
-     set kpi_setup_at = now()
-   where id = new.brand_id
-     and kpi_setup_at is null;
-  return new;
-end;
-$$;
-
-create or replace function public.seed_kpi_presets(p_brand_id uuid, p_kpis jsonb)
-returns boolean
-language plpgsql
-security definer
-set search_path to 'public'
-as $$
-declare
-  v_org     uuid;
-  v_setup   timestamptz;
-begin
-  select b.organization_id, b.kpi_setup_at
-    into v_org, v_setup
-  from public.brands b
-  where b.id = p_brand_id
-  for update;
-  if not found then
-    return false;
-  end if;
-
-  if not exists (
-    select 1 from public.profiles p
-    where p.id = auth.uid()
-      and p.organization_id = v_org
-      and p.role = any (array['admin', 'manager']::public.user_role[])
-      and public.can_access_brand(p_brand_id)
-  ) then
-    raise exception 'Only admins and managers can set up KPIs' using errcode = '42501';
-  end if;
-
-  if v_setup is not null
-     or exists (
-       select 1 from public.kpi_definitions d
-       where d.brand_id = p_brand_id and d.goal_ends_on is null
-     ) then
-    return false;
-  end if;
-
-  insert into public.kpi_definitions (brand_id, kpi_key, target, timeframe, is_active)
-  select p_brand_id, k.value->>'key', (k.value->>'target')::numeric, 'monthly', true
-  from jsonb_array_elements(coalesce(p_kpis, '[]'::jsonb)) k
-  where coalesce(k.value->>'key', '') <> ''
-    and (k.value->>'target')::numeric > 0
-  on conflict (brand_id, kpi_key) do nothing;
-
-  return found;
-end;
-$$;
-
--- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00792_mention_place.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
@@ -112465,4 +112179,290 @@ comment on function public.mentions_occurrences(uuid, timestamptz, timestamptz, 
   'How many times the answers of mentions_list name the brand, under the same filters (00770, p_place 00792, p_form 00793, p_other_language 00794). Security definer, for a person who can access the brand (can_access_brand), and for the service role, whose callers check the brand first; anyone else reads null.';
 
 notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00800_brand_notes.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00800: a brand's own notes on the visibility trend (#4234)
+-- ============================================================================
+-- The trend marks the days prompts were added and actions were completed. It
+-- couldn't show what happened outside Ansvisor: a new site, a campaign, a
+-- price change, press coverage. A note is a day, a short title and an
+-- optional longer text.
+--
+-- Everyone who may see the brand reads its notes; Admins and Managers write
+-- them, as brand_favorite_sites (00772). The demo brand refuses writes.
+--
+-- Schema only, applied in seconds: a new, empty table.
+
+set lock_timeout = '5s';
+
+create table if not exists public.brand_notes (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  -- The day it happened, not the day it was written.
+  day date not null,
+  title text not null
+    constraint brand_notes_title check (char_length(btrim(title)) between 1 and 80),
+  body text not null default ''
+    constraint brand_notes_body check (char_length(body) <= 1000),
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- The trend's read: a brand's notes over a range of days.
+create index if not exists brand_notes_brand_day_idx
+  on public.brand_notes (brand_id, day desc);
+create index if not exists brand_notes_org_idx
+  on public.brand_notes (organization_id);
+
+create or replace trigger brand_notes_updated_at
+  before update on public.brand_notes
+  for each row execute function public.handle_updated_at();
+
+-- ─── Who reads and writes ───────────────────────────────────────────────────
+
+alter table public.brand_notes enable row level security;
+revoke all on table public.brand_notes from anon, authenticated;
+grant select, insert, delete on table public.brand_notes to authenticated;
+-- A note never moves to another brand, and its writer stays who wrote it.
+grant update (day, title, body) on table public.brand_notes to authenticated;
+grant all on table public.brand_notes to service_role;
+
+drop policy if exists "brand_notes: member read" on public.brand_notes;
+create policy "brand_notes: member read"
+  on public.brand_notes
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "brand_notes: admin/manager insert" on public.brand_notes;
+create policy "brand_notes: admin/manager insert"
+  on public.brand_notes
+  for insert
+  to authenticated
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role in ('admin', 'manager')
+        and b.organization_id = brand_notes.organization_id
+    )
+    and created_by = auth.uid()
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_notes: admin/manager update" on public.brand_notes;
+create policy "brand_notes: admin/manager update"
+  on public.brand_notes
+  for update
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_notes: admin/manager delete" on public.brand_notes;
+create policy "brand_notes: admin/manager delete"
+  on public.brand_notes
+  for delete
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+create or replace trigger brand_notes_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_notes
+  for each row execute function public.refuse_demo_brand_writes();
+
+comment on table public.brand_notes is
+  'Visibility › Overview (00800): what happened outside Ansvisor, by day, written by a brand''s Admins and Managers and marked on the trend.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00801_visibility_goal.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00801: a brand's goal with a date (#4235)
+-- ============================================================================
+-- A KPI's target said how far, never by when. A brand now has one goal with a
+-- date: its Visibility score, its rank on the leaderboard or its share of
+-- voice, a target and the day to reach it by.
+--
+-- It lives on the KPI's own row, so the Action Center's target and the goal
+-- are one number: goal_starts_on and goal_ends_on, on at most one KPI per
+-- brand. The rank is a kpi_key of its own ('leaderboard_rank'), which the KPI
+-- page doesn't list. The start, the figure now and On track or Behind are
+-- worked out when they are read; nothing computed is kept.
+--
+--   * save_visibility_goal: sets it in one step, moving the dates off the KPI
+--     that had them. As the caller: kpi_definitions' policies decide who may.
+--   * mark_brand_kpi_setup and seed_kpi_presets: a goal set before the KPI
+--     tab was ever opened doesn't take the ready-made KPIs away (00163).
+--
+-- Schema and functions only: two empty columns, applied in seconds.
+
+set lock_timeout = '5s';
+
+alter table public.kpi_definitions
+  add column if not exists goal_starts_on date,
+  add column if not exists goal_ends_on date;
+
+alter table public.kpi_definitions
+  drop constraint if exists kpi_definitions_goal_days;
+alter table public.kpi_definitions
+  add constraint kpi_definitions_goal_days check (
+    (goal_starts_on is null) = (goal_ends_on is null)
+    and (goal_ends_on is null or goal_ends_on >= goal_starts_on + 13)
+  );
+
+create unique index if not exists kpi_definitions_one_goal_idx
+  on public.kpi_definitions (brand_id) where goal_ends_on is not null;
+
+comment on column public.kpi_definitions.goal_starts_on is
+  'The first day of the brand''s goal with a date (00801); null on every other KPI.';
+comment on column public.kpi_definitions.goal_ends_on is
+  'The day the goal is to be reached by (00801); kept once it passed, so its result still shows.';
+
+-- p_restart: a new goal, from today. Without it, a goal on the same measure
+-- keeps its first day, so a corrected target or day doesn't start it over.
+create or replace function public.save_visibility_goal(
+  p_brand_id uuid,
+  p_kpi_key text,
+  p_target numeric,
+  p_ends_on date,
+  p_restart boolean default false
+)
+returns void
+language plpgsql
+security invoker
+set search_path to 'public'
+as $$
+declare
+  v_today date := (now() at time zone 'utc')::date;
+begin
+  if p_kpi_key not in ('ai_visibility', 'leaderboard_rank', 'share_of_voice')
+     or p_target is null or p_target <= 0 or p_target > 100
+     or p_ends_on is null or p_ends_on < v_today then
+    raise exception 'invalid goal' using errcode = '22023';
+  end if;
+
+  -- The rank is no KPI of the Action Center's: without its goal, its row goes.
+  delete from public.kpi_definitions
+   where brand_id = p_brand_id
+     and kpi_key = 'leaderboard_rank'
+     and p_kpi_key <> 'leaderboard_rank';
+
+  update public.kpi_definitions
+     set goal_starts_on = null, goal_ends_on = null, updated_at = now()
+   where brand_id = p_brand_id
+     and kpi_key <> p_kpi_key
+     and goal_ends_on is not null;
+
+  insert into public.kpi_definitions as d
+    (brand_id, kpi_key, target, timeframe, is_active, goal_starts_on, goal_ends_on)
+  values (p_brand_id, p_kpi_key, p_target, 'monthly', true, v_today, p_ends_on)
+  on conflict (brand_id, kpi_key) do update
+     set target = excluded.target,
+         is_active = true,
+         goal_starts_on = case
+           when p_restart or d.goal_starts_on is null then v_today
+           else d.goal_starts_on
+         end,
+         goal_ends_on = excluded.goal_ends_on,
+         updated_at = now();
+end;
+$$;
+
+revoke all on function public.save_visibility_goal(uuid, text, numeric, date, boolean)
+  from public, anon;
+grant execute on function public.save_visibility_goal(uuid, text, numeric, date, boolean)
+  to authenticated, service_role;
+
+comment on function public.save_visibility_goal(uuid, text, numeric, date, boolean) is
+  'Sets a brand''s one goal with a date (00801) on a KPI''s row, as the caller.';
+
+-- ── The ready-made KPIs (00163) ─────────────────────────────────────────────
+-- As before, but a row that carries the goal doesn't count as setting KPIs up.
+
+create or replace function public.mark_brand_kpi_setup()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if new.goal_ends_on is not null then
+    return new;
+  end if;
+  update public.brands
+     set kpi_setup_at = now()
+   where id = new.brand_id
+     and kpi_setup_at is null;
+  return new;
+end;
+$$;
+
+create or replace function public.seed_kpi_presets(p_brand_id uuid, p_kpis jsonb)
+returns boolean
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_org     uuid;
+  v_setup   timestamptz;
+begin
+  select b.organization_id, b.kpi_setup_at
+    into v_org, v_setup
+  from public.brands b
+  where b.id = p_brand_id
+  for update;
+  if not found then
+    return false;
+  end if;
+
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid()
+      and p.organization_id = v_org
+      and p.role = any (array['admin', 'manager']::public.user_role[])
+      and public.can_access_brand(p_brand_id)
+  ) then
+    raise exception 'Only admins and managers can set up KPIs' using errcode = '42501';
+  end if;
+
+  if v_setup is not null
+     or exists (
+       select 1 from public.kpi_definitions d
+       where d.brand_id = p_brand_id and d.goal_ends_on is null
+     ) then
+    return false;
+  end if;
+
+  insert into public.kpi_definitions (brand_id, kpi_key, target, timeframe, is_active)
+  select p_brand_id, k.value->>'key', (k.value->>'target')::numeric, 'monthly', true
+  from jsonb_array_elements(coalesce(p_kpis, '[]'::jsonb)) k
+  where coalesce(k.value->>'key', '') <> ''
+    and (k.value->>'target')::numeric > 0
+  on conflict (brand_id, kpi_key) do nothing;
+
+  return found;
+end;
+$$;
 

@@ -4,7 +4,7 @@ import { computeAiVisibilityScore } from '@/lib/visibility-score';
 
 /**
  * A brand's goal with a date (#4235): one measure, a target and the day to
- * reach it by, kept on the KPI's own row (kpi_definitions, 00790), so the
+ * reach it by, kept on the KPI's own row (kpi_definitions, 00801), so the
  * Action Center's target and the goal are one number.
  *
  * Everything shown is worked out when it is read, from 7-day averages over
