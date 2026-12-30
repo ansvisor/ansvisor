@@ -2557,6 +2557,7 @@
             "latest": "최신 데이터"
           },
           "metrics": {
+            "page_share": "내 사이트를 인용한 답변 중 비율",
             "visibility_rate": "가시성 비율",
             "mention_rate": "언급률",
             "coverage": "적용 범위",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "{name}에서의 커버리지가 급락했습니다",
         "description": "해당 주제의 {prompts, plural, other {#개 Prompt}} 중 {to}%에 노출되고 있으며, 기존 {from}%에서 떨어졌습니다."
+      },
+      "citations_on_one_page": {
+        "title": "인용이 한 페이지에 의존함: {page}",
+        "description": "지난 30일 동안 내 사이트를 인용한 답변의 {to}%가 이 페이지를 인용했습니다({prompts, plural, other {Prompt #개}})."
       },
       "topic_unsteady": {
         "title": "가끔 언급됨: {name}",
@@ -4535,6 +4540,13 @@
         "titleGeneric": "주제 가시성 확대",
         "description": "이 주제의 Prompts 중 일부에만 표시되며, 나머지는 커버되지 않았습니다.",
         "goal": "주제에서 누락된 Prompts 및 하위 주제를 커버하세요."
+      },
+      "strengthen_second_page": {
+        "title": "{targets}를 위한 두 번째 페이지 강화하기",
+        "pageTitle": "두 번째 페이지 강화하기: {page}",
+        "titleGeneric": "두 번째 페이지 강화하기",
+        "description": "내 사이트를 인용한 답변의 상당수가 같은 페이지를 인용합니다. 두 번째 페이지가 탄탄하면 그 페이지가 바뀌거나 밀려나도 계속 인용될 수 있습니다.",
+        "goal": "가장 많이 인용된 페이지의 비중을 내 사이트를 인용한 답변의 40% 미만으로 낮추기."
       },
       "steady_topic_visibility": {
         "title": "{targets}에서 매번 언급되기",
@@ -23938,6 +23950,7 @@
       "prompts": "{count, plural, other {Prompt #개}}",
       "dependentTitle": "내 사이트를 인용한 답변의 {pct}가 한 페이지를 인용합니다.",
       "dependentBody": "이 페이지가 바뀌거나 밀려나면 AI 가시성의 상당 부분이 함께 떨어질 수 있습니다. 같은 Prompt를 위한 두 번째 페이지를 강화하세요.",
+      "topThree": "가장 많이 인용된 세 페이지가 이 답변의 {pct}에 들어 있습니다.",
       "seePrompts": "{count, plural, other {Prompt #개}} 보기",
       "tooFew": "{count, plural, =0 {이 기간에 내 사이트를 인용한 답변이 없습니다.} other {이 기간에 내 사이트를 인용한 답변은 #개뿐입니다.}} 페이지를 비교하려면 최소 {min}개가 필요합니다.",
       "pairsTitle": "번갈아 인용되는 페이지",

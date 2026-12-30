@@ -46,6 +46,7 @@ const pair = (n: number): OwnCitedPages['pairs'][number] => ({
 const normal: OwnCitedPages = {
   answers: 1000,
   pageCount: 12,
+  topThree: 512,
   pages: [page('/guide', 282, 75), page('/list', 174, 81), page('/', 105, 300)],
   pairCount: 7,
   promptCount: 58,
@@ -85,6 +86,15 @@ afterEach(async () => {
 });
 
 describe('Your pages', () => {
+  it('gives the share of the three most cited together, when there are more', async () => {
+    const line = () => container.querySelector('[data-slot=your-pages-top-three]')?.textContent;
+    await render();
+    expect(line()).toBe('Your three most cited pages are in 51% of these answers.');
+    getOwnCitedPages.mockResolvedValue({ ...normal, pageCount: 3 });
+    await render('7d');
+    expect(line()).toBeUndefined();
+  });
+
   it('lists the top pages with their share and prompts, the home page by name', async () => {
     await render();
     expect(text()).toContain('Which of your pages are in the 1,000 answers that cite you?');

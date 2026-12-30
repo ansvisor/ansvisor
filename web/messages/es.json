@@ -2557,6 +2557,7 @@
             "latest": "Últimos datos"
           },
           "metrics": {
+            "page_share": "Porcentaje de las respuestas que le citan",
             "visibility_rate": "Tasa de Visibilidad",
             "mention_rate": "Tasa de Menciones",
             "coverage": "Cobertura",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "La cobertura cayó en {name}",
         "description": "Ahora aparece en el {to}% de sus {prompts, plural, one {# prompt} other {# prompts}}, frente al {from}% anterior."
+      },
+      "citations_on_one_page": {
+        "title": "Sus citas dependen de una sola página: {page}",
+        "description": "En los últimos 30 días, el {to}% de las respuestas que le citan citó esta página, en {prompts, plural, one {# prompt} other {# prompts}}."
       },
       "topic_unsteady": {
         "title": "A veces nombrada: {name}",
@@ -4558,6 +4563,13 @@
         "titleGeneric": "Aumente la visibilidad del tema",
         "description": "Aparece en parte de los prompts de este tema; el resto no tiene cobertura.",
         "goal": "Cubra los prompts y subtemas pendientes del tema."
+      },
+      "strengthen_second_page": {
+        "title": "Refuerce una segunda página para {targets}",
+        "pageTitle": "Refuerce una segunda página: {page}",
+        "titleGeneric": "Refuerce una segunda página",
+        "description": "Gran parte de las respuestas que le citan cita la misma página. Con una segunda página sólida le seguirán citando si esa cambia o pierde posiciones.",
+        "goal": "Su página más citada, en menos del 40% de las respuestas que le citan."
       },
       "steady_topic_visibility": {
         "title": "Aparezca siempre en {targets}",
@@ -23961,6 +23973,7 @@
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "dependentTitle": "El {pct} de las respuestas que le citan citan una sola página.",
       "dependentBody": "Si esta página cambia o pierde posiciones, gran parte de su visibilidad en IA podría caer con ella. Refuerce una segunda página para los mismos prompts.",
+      "topThree": "Sus tres páginas más citadas aparecen en el {pct} de estas respuestas.",
       "seePrompts": "Ver {count, plural, one {# prompt} other {# prompts}}",
       "tooFew": "{count, plural, =0 {Ninguna respuesta citó su sitio en este periodo.} one {Solo # respuesta citó su sitio en este periodo.} other {Solo # respuestas citaron su sitio en este periodo.}} Para comparar sus páginas se necesitan al menos {min}.",
       "pairsTitle": "Páginas que se turnan",

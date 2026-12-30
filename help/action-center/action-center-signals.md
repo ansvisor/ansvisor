@@ -1,7 +1,7 @@
 ---
 title: Signals in the Action Center
 route: /dashboard/action-center/signals
-keywords: [signals, sometimes named, named only sometimes, strengthen your page, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings, added prompts, same prompts]
+keywords: [signals, citations depend on one page, one page dependence, second page, sometimes named, named only sometimes, strengthen your page, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings, added prompts, same prompts]
 synonyms: [alerts, changes, detections, findings]
 plan: all
 updated: 2026-12-30
@@ -38,6 +38,14 @@ Because of this, a signal's numbers can differ from Visibility › Overview, whi
 You are already close here, so a stronger page is usually a quicker win than a new subject. It feeds **Strengthen your page**, which optimizes the page you have, or creates one when no page of yours is linked or cited.
 
 Prompts named steadily in the last 7 days are never counted. Once fewer than three are left, the signal resolves by itself. A topic that already has a coverage signal, such as **Coverage dropped**, gets only that one.
+
+## When citations depend on one page
+
+**Citations depend on one page: …** means that one of your pages is in 40% or more of the answers that cite your site. It has to hold over the last 30 days and in each half of them, so a few days of answers never raise it. The signal names the page, its share and the prompts behind it.
+
+It feeds **Strengthen a second page**, which works on another of your pages: the one the same prompts already cite most.
+
+You don't get it with fewer than 50 answers citing you, with fewer than three cited pages, when a second page already reaches 40%, or while the page is losing citations, as that has a signal of its own. **Your pages** in Visibility › Citations › Summary shows the same shares.
 
 ## Signal status
 

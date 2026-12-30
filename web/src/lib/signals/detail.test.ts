@@ -306,6 +306,27 @@ describe('signalChange for a topic named only sometimes', () => {
   });
 });
 
+describe('signalChange for citations on one page', () => {
+  it('gives its share of the last 30 days, and the page in Where', () => {
+    const onePage = signal({
+      category: 'citation',
+      kind: 'citations_on_one_page',
+      payload: { entity: 'prompts', url: 'https://acme.example/guide', targets: [{ id: 'p1' }] },
+      previousValue: null,
+      currentValue: 46,
+      changeValue: null,
+    });
+    expect(signalChange(onePage)).toEqual({
+      period: 'last_30_days',
+      figures: [{ metric: 'page_share', role: 'window', value: 46, window: 'last_30_days' }],
+    });
+    expect(signalWhereFields(onePage).find((f) => f.key === 'url')?.value).toEqual({
+      type: 'text',
+      text: 'https://acme.example/guide',
+    });
+  });
+});
+
 describe('signalLinks', () => {
   it('points at the answers behind a signal, or the page that shows its source', () => {
     expect(signalLinks(lostCitation)).toEqual([

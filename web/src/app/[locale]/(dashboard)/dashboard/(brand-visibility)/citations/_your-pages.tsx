@@ -246,6 +246,13 @@ function Figures({
           </li>
         ))}
       </ul>
+      {/* With three pages or fewer, it would always be all of them. A read
+          kept from before 00812 has none. */}
+      {typeof data.topThree === 'number' && data.pageCount > 3 && (
+        <p data-slot="your-pages-top-three" className="mt-1 text-sm text-muted-foreground">
+          {t('topThree', { pct: share(data.topThree, data.answers) })}
+        </p>
+      )}
 
       <section data-slot="your-pages-pairs" className="mt-4 border-t pt-4">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

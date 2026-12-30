@@ -2557,6 +2557,7 @@
             "latest": "Najnowsze dane"
           },
           "metrics": {
+            "page_share": "Udział w odpowiedziach, które Cię cytują",
             "visibility_rate": "Wskaźnik widoczności",
             "mention_rate": "Wskaźnik wzmianek",
             "coverage": "Pokrycie",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "Spadek pokrycia w {name}",
         "description": "Pojawiasz się teraz w {to}% z jej {prompts, plural, one {# prompta} few {# promptów} many {# promptów} other {# prompta}}, w porównaniu z wcześniejszymi {from}%."
+      },
+      "citations_on_one_page": {
+        "title": "Cytowania zależą od jednej strony: {page}",
+        "description": "W ostatnich 30 dniach {to}% odpowiedzi, które Cię cytują, cytowało tę stronę ({prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}})."
       },
       "topic_unsteady": {
         "title": "Czasem wymieniana: {name}",
@@ -4554,6 +4559,13 @@
         "titleGeneric": "Zwiększ widoczność w tematach",
         "description": "Pojawiasz się przy części promptów z tego tematu; reszta pozostaje niepokryta.",
         "goal": "Pokryj brakujące Prompty i podtematy w tym temacie."
+      },
+      "strengthen_second_page": {
+        "title": "Wzmocnij drugą stronę: {targets}",
+        "pageTitle": "Wzmocnij drugą stronę: {page}",
+        "titleGeneric": "Wzmocnij drugą stronę",
+        "description": "Duża część odpowiedzi, które Cię cytują, cytuje tę samą stronę. Dzięki mocnej drugiej stronie nadal będziesz cytowany, gdy tamta się zmieni lub straci pozycję.",
+        "goal": "Twoja najczęściej cytowana strona w mniej niż 40% odpowiedzi, które Cię cytują."
       },
       "steady_topic_visibility": {
         "title": "Pojawiaj się za każdym razem: {targets}",
@@ -23957,6 +23969,7 @@
       "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
       "dependentTitle": "{pct} odpowiedzi, które Cię cytują, cytuje jedną stronę.",
       "dependentBody": "Jeśli ta strona się zmieni lub straci pozycję, duża część Twojej widoczności w AI może spaść razem z nią. Wzmocnij drugą stronę dla tych samych promptów.",
+      "topThree": "Twoje trzy najczęściej cytowane strony są w {pct} tych odpowiedzi.",
       "seePrompts": "Zobacz {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
       "tooFew": "{count, plural, =0 {W tym okresie żadna odpowiedź nie zacytowała Twojej witryny.} one {W tym okresie tylko # odpowiedź zacytowała Twoją witrynę.} few {W tym okresie tylko # odpowiedzi zacytowały Twoją witrynę.} many {W tym okresie tylko # odpowiedzi zacytowało Twoją witrynę.} other {W tym okresie tylko # odpowiedzi zacytowało Twoją witrynę.}} Do porównania Twoich stron potrzeba co najmniej {min}.",
       "pairsTitle": "Strony, które się wymieniają",

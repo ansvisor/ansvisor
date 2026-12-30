@@ -237,6 +237,16 @@ export const ENGINE_THRESHOLDS = Object.freeze({
     decayMinPeakDays: 3,
     decayMinDecline: 0.5,
     decayNewPageDays: 14,
+    /**
+     * One page most of the brand's citations hang on (#4265), by the rule of
+     * Citations › Summary › Your pages (web/src/lib/citations/own-pages.ts):
+     * in onePageShare of the answers citing the site, from onePageMinAnswers
+     * and onePageMinPages. Read over onePageDays, and in each half of them.
+     */
+    onePageDays: 30,
+    onePageShare: 0.4,
+    onePageMinAnswers: 50,
+    onePageMinPages: 3,
 
     // Fan-outs
     fanoutMinPrompts: 2,

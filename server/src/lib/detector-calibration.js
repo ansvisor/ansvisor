@@ -241,6 +241,14 @@ export const KIND_DEFINITIONS = Object.freeze({
     },
   ),
 
+  citations_on_one_page: define(
+    'share of the answers citing the brand that cite its most cited page',
+    PERCENT,
+    'higher',
+    'share of answers (0–1)',
+    config('library.onePageShare'),
+  ),
+
   // Platforms and regions.
   platform_slipping: define(
     'relative fall of the mention rate',

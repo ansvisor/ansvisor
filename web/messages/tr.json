@@ -2557,6 +2557,7 @@
             "latest": "En son veriler"
           },
           "metrics": {
+            "page_share": "Sizi kaynak gösteren yanıtlardaki payı",
             "visibility_rate": "Görünürlük oranı",
             "mention_rate": "Bahsedilme oranı",
             "coverage": "Kapsam",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "{name} kapsamı düştü",
         "description": "İçerdiği {prompts, plural, one {# Prompt} other {# Prompt}} arasından %{to} kadarında görünüyorsunuz (%{from} seviyesinden düştü)."
+      },
+      "citations_on_one_page": {
+        "title": "Atıflarınız tek sayfaya bağlı: {page}",
+        "description": "Son 30 günde sizi kaynak gösteren yanıtların %{to} kadarı bu sayfayı kaynak gösterdi ({prompts, plural, other {# prompt}})."
       },
       "topic_unsteady": {
         "title": "Bazen çıkıyorsunuz: {name}",
@@ -4552,6 +4557,13 @@
         "titleGeneric": "Konu Görünürlüğünü genişletin",
         "description": "Bu konunun Prompt'larının bir kısmında görünüyorsunuz; geri kalanı ise kapsam dışı.",
         "goal": "Konunun eksik Prompt'larını ve alt konularını kapsayın."
+      },
+      "strengthen_second_page": {
+        "title": "{targets} için ikinci bir sayfayı güçlendirin",
+        "pageTitle": "İkinci bir sayfayı güçlendirin: {page}",
+        "titleGeneric": "İkinci bir sayfayı güçlendirin",
+        "description": "Sizi kaynak gösteren yanıtların büyük bir kısmı aynı sayfaya dayanıyor. Güçlü bir ikinci sayfa, o sayfa değişse ya da geri düşse bile atıf almanızı sağlar.",
+        "goal": "En çok atıf alan sayfanız, sizi kaynak gösteren yanıtların %40’ından azında olsun."
       },
       "steady_topic_visibility": {
         "title": "{targets} için her seferinde anılın",
@@ -23955,6 +23967,7 @@
       "prompts": "{count, plural, other {# prompt}}",
       "dependentTitle": "Atıflarınız tek sayfada toplanıyor: {pct}.",
       "dependentBody": "Bu sayfa değişir ya da geri düşerse AI görünürlüğünüzün büyük kısmı birlikte düşebilir. Aynı promptlar için ikinci bir sayfayı güçlendirin.",
+      "topThree": "En çok atıf alan üç sayfanız bu yanıtların {pct} kadarında var.",
       "seePrompts": "{count, plural, other {# promptu}} gör",
       "tooFew": "{count, plural, =0 {Bu dönemde hiçbir yanıt sitenizi kaynak göstermedi.} other {Bu dönemde yalnız # yanıt sitenizi kaynak gösterdi.}} Sayfalarınızı karşılaştırmak için en az {min} yanıt gerekiyor.",
       "pairsTitle": "Sırayla çıkan sayfalar",

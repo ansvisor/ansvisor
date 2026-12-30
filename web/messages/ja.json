@@ -2557,6 +2557,7 @@
             "latest": "最新データ"
           },
           "metrics": {
+            "page_share": "貴社を引用する回答に占める割合",
             "visibility_rate": "可視化率",
             "mention_rate": "言及率",
             "coverage": "カバレッジ",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "{name}のカバレッジが急落しました",
         "description": "このトピックの{prompts, plural, other {#件のPrompt}}における表示率が、{from}%から{to}%に急落しました。"
+      },
+      "citations_on_one_page": {
+        "title": "引用が1つのページに頼っています：{page}",
+        "description": "過去30日間、貴社を引用した回答の{to}%がこのページを引用しました（{prompts, plural, other {#件のPrompt}}）。"
       },
       "topic_unsteady": {
         "title": "ときどき言及：{name}",
@@ -4553,6 +4558,13 @@
         "titleGeneric": "トピックの露出度を拡大する",
         "description": "このトピックのPromptの一部には表示されていますが、残りはカバーされていません。",
         "goal": "トピック内で不足しているPromptやサブトピックをカバーします。"
+      },
+      "strengthen_second_page": {
+        "title": "{targets}に向けて2つ目のページを強化する",
+        "pageTitle": "2つ目のページを強化する：{page}",
+        "titleGeneric": "2つ目のページを強化する",
+        "description": "貴社を引用する回答のかなりの割合が、同じページを引用しています。2つ目の強いページがあれば、そのページが変わったり順位を落としたりしても引用され続けます。",
+        "goal": "最も引用されているページが、貴社を引用する回答の40%未満になること。"
       },
       "steady_topic_visibility": {
         "title": "{targets}で毎回挙げられるようにする",
@@ -23956,6 +23968,7 @@
       "prompts": "{count, plural, other {#件のPrompt}}",
       "dependentTitle": "サイトを引用した回答の{pct}が、1つのページを引用しています。",
       "dependentBody": "このページが変わったり順位を落としたりすると、AIでの可視性の多くが一緒に下がる可能性があります。同じPromptに向けて2つ目のページを強化しましょう。",
+      "topThree": "最も引用されている3つのページは、これらの回答の{pct}に含まれています。",
       "seePrompts": "{count, plural, other {#件のPrompt}}を見る",
       "tooFew": "{count, plural, =0 {この期間にサイトを引用した回答はありません。} other {この期間にサイトを引用した回答は#件だけです。}} ページの比較には少なくとも{min}件が必要です。",
       "pairsTitle": "入れ替わりで引用されるページ",

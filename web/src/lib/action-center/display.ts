@@ -356,6 +356,14 @@ export function actionTexts(
       description: t(`${action.kind}.description`),
     };
   }
+  // The second page to strengthen, named by its address (#4265).
+  if (action.kind === 'strengthen_second_page' && Array.isArray(p.pages) && p.pages.length === 1) {
+    const page = String(p.pages[0]).replace(/^https?:\/\/(www\.)?/, '');
+    return {
+      title: t(`${action.kind}.pageTitle`, { page: page.replace(/\/$/, '') }),
+      description: t(`${action.kind}.description`),
+    };
+  }
   const targets = targetLabel(p, t);
   // A store's topic whose category page is live optimizes that page (AC plan P-7).
   if (optimizesCategoryPage(action.kind, p)) {

@@ -2557,6 +2557,7 @@
             "latest": "Latest data"
           },
           "metrics": {
+            "page_share": "Share of answers citing you",
             "visibility_rate": "Visibility rate",
             "mention_rate": "Mention rate",
             "coverage": "Coverage",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "Coverage dropped in {name}",
         "description": "You now appear on {to}% of its {prompts, plural, one {# prompt} other {# prompts}}, down from {from}%."
+      },
+      "citations_on_one_page": {
+        "title": "Citations depend on one page: {page}",
+        "description": "In the last 30 days, {to}% of the answers citing you cited this page, on {prompts, plural, one {# prompt} other {# prompts}}."
       },
       "topic_unsteady": {
         "title": "Sometimes named: {name}",
@@ -4548,6 +4553,13 @@
         "titleGeneric": "Expand topic visibility",
         "description": "You appear on part of this topic’s prompts; the rest is uncovered.",
         "goal": "Cover the topic’s missing prompts and subtopics."
+      },
+      "strengthen_second_page": {
+        "title": "Strengthen a second page for {targets}",
+        "pageTitle": "Strengthen a second page: {page}",
+        "titleGeneric": "Strengthen a second page",
+        "description": "A large share of the answers citing you cite the same page. A second strong page keeps you cited if that one changes or slips.",
+        "goal": "Have your most cited page in under 40% of the answers citing you."
       },
       "steady_topic_visibility": {
         "title": "Get named every time across {targets}",
@@ -23942,6 +23954,7 @@
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "dependentTitle": "{pct} of the answers citing you cite one page.",
       "dependentBody": "If this page changes or slips, much of your AI visibility could go with it. Strengthen a second page for the same prompts.",
+      "topThree": "Your three most cited pages are in {pct} of these answers.",
       "seePrompts": "See {count, plural, one {# prompt} other {# prompts}}",
       "tooFew": "{count, plural, =0 {No answer cited your site in this period.} one {Only # answer cited your site in this period.} other {Only # answers cited your site in this period.}} Comparing your pages takes at least {min}.",
       "pairsTitle": "Pages that take turns",

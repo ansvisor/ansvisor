@@ -2557,6 +2557,7 @@
             "latest": "Ultimi dati"
           },
           "metrics": {
+            "page_share": "Quota delle risposte che ti citano",
             "visibility_rate": "Tasso di visibilità",
             "mention_rate": "Tasso di menzioni",
             "coverage": "Copertura",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "Copertura diminuita in {name}",
         "description": "Ora appari nel {to}% dei suoi {prompts, plural, one {# prompt} other {# prompt}}, in calo dal {from}%."
+      },
+      "citations_on_one_page": {
+        "title": "Le citazioni dipendono da una sola pagina: {page}",
+        "description": "Negli ultimi 30 giorni, il {to}% delle risposte che ti citano ha citato questa pagina, su {prompts, plural, one {# prompt} other {# prompt}}."
       },
       "topic_unsteady": {
         "title": "A volte citato: {name}",
@@ -4560,6 +4565,13 @@
         "titleGeneric": "Espandete la Visibilità dell'argomento",
         "description": "La vostra presenza è limitata ad alcuni Prompt di questo argomento; il resto non è coperto.",
         "goal": "Coprite i Prompt e i sottoargomenti mancanti per questo argomento."
+      },
+      "strengthen_second_page": {
+        "title": "Rafforza una seconda pagina per {targets}",
+        "pageTitle": "Rafforza una seconda pagina: {page}",
+        "titleGeneric": "Rafforza una seconda pagina",
+        "description": "Gran parte delle risposte che ti citano cita la stessa pagina. Con una seconda pagina solida continui a essere citato se quella cambia o perde terreno.",
+        "goal": "La tua pagina più citata in meno del 40% delle risposte che ti citano."
       },
       "steady_topic_visibility": {
         "title": "Fatti nominare ogni volta in {targets}",
@@ -23963,6 +23975,7 @@
       "prompts": "{count, plural, one {# prompt} other {# prompt}}",
       "dependentTitle": "Il {pct} delle risposte che ti citano cita una sola pagina.",
       "dependentBody": "Se questa pagina cambia o perde terreno, gran parte della tua visibilità nell’IA potrebbe calare con lei. Rafforza una seconda pagina per gli stessi prompt.",
+      "topThree": "Le tue tre pagine più citate compaiono nel {pct} di queste risposte.",
       "seePrompts": "Vedi {count, plural, one {# prompt} other {# prompt}}",
       "tooFew": "{count, plural, =0 {Nessuna risposta ha citato il tuo sito in questo periodo.} one {Solo # risposta ha citato il tuo sito in questo periodo.} other {Solo # risposte hanno citato il tuo sito in questo periodo.}} Per confrontare le tue pagine ne servono almeno {min}.",
       "pairsTitle": "Pagine che si alternano",
