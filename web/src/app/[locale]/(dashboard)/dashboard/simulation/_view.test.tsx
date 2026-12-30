@@ -291,6 +291,13 @@ it('shows each question on each platform, a stage at a time, under its topic', a
     ['Best trail shoes?', '20%', '40%', 'Other, 50% on Gemini'],
     ['Cheap shoes?', '0%', '–', 'None'],
   ]);
+  // The same where the card is too narrow for a table.
+  expect(
+    [...container.querySelectorAll('section ul > li')].slice(0, 2).map((li) => li.textContent),
+  ).toEqual([
+    'Best trail shoes?ChatGPT20%Gemini40%Strongest competitor: Other, 50% on Gemini',
+    'Cheap shoes?ChatGPT0%Strongest competitor: None',
+  ]);
   await press('Learn');
   expect(text()).toContain('How many of your customers remember you?');
   expect(text()).toContain('What is drop?');

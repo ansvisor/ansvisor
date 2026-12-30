@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
@@ -18,12 +18,13 @@ import {
   groupResults,
   platformAverage,
   RESULT_STAGES,
+  type ResultRow,
   type SimulationResults,
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 import { PredictionView } from './_prediction';
-import { ResultCard, ShareBars, Untested, usePercent } from './_result-parts';
+import { ResultCard, ShareBars, TableOrList, Untested, usePercent } from './_result-parts';
 
 /** The latest run's results: one stage at a time, then one question in detail. */
 export function ResultsView({ brandId, results }: { brandId: string; results: SimulationResults }) {
@@ -76,6 +77,122 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
     });
   const cell = (share: number | null) => (share === null ? '–' : percent(share));
 
+  type Question = (typeof questions)[number];
+  const rivalOf = (q: Question) =>
+    q.rival
+      ? t('rivalCell', {
+          name: q.rival.name,
+          share: percent(q.rival.share),
+          platform: platformLabel(q.rival.platform),
+        })
+      : t('noRival');
+  /** Opens one result; `named` says its platform too, where no column does. */
+  const openButton = (q: Question, row: ResultRow, named = false) => (
+    <button
+      key={row.id}
+      type="button"
+      onClick={() => setOpen(row.id)}
+      aria-label={t('openCell', {
+        question: q.text,
+        platform: platformLabel(row.platform),
+        share: percent(row.share),
+      })}
+      className={cn(
+        'cursor-pointer rounded-md border px-2 py-1 font-medium tabular-nums transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        named && 'flex w-full items-center justify-between gap-3 px-3 py-2',
+      )}
+    >
+      {named && <span className="font-normal">{platformLabel(row.platform)}</span>}
+      <span>{percent(row.share)}</span>
+    </button>
+  );
+
+  const table = (
+    <Table scrollHint>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="min-w-56">{t('questionColumn')}</TableHead>
+          {platforms.map((id) => (
+            <TableHead key={id} className="text-end">
+              {platformLabel(id)}
+            </TableHead>
+          ))}
+          <TableHead className="min-w-40">{t('rivalColumn')}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {topics.flatMap((group) => [
+          withTopics && (
+            <TableRow key={`topic-${group.topic?.id ?? ''}`} className="bg-muted/40 font-medium">
+              <TableCell className="whitespace-normal">
+                {group.topic?.name ?? t('noTopic')}
+              </TableCell>
+              {platforms.map((id) => (
+                <TableCell key={id} className="text-end tabular-nums">
+                  {cell(platformAverage(group.questions, id))}
+                </TableCell>
+              ))}
+              <TableCell />
+            </TableRow>
+          ),
+          ...group.questions.map((q) => (
+            <TableRow key={q.key}>
+              <TableCell className="break-words whitespace-normal">{q.text}</TableCell>
+              {platforms.map((id) => {
+                const row = q.byPlatform.get(id);
+                return (
+                  <TableCell key={id} className="text-end tabular-nums">
+                    {row ? openButton(q, row) : '–'}
+                  </TableCell>
+                );
+              })}
+              <TableCell className="whitespace-normal">{rivalOf(q)}</TableCell>
+            </TableRow>
+          )),
+        ])}
+      </TableBody>
+    </Table>
+  );
+  const list = (
+    <div className="space-y-5">
+      {topics.map((group) => (
+        <section key={group.topic?.id ?? ''} className="space-y-3">
+          {withTopics && (
+            <div className="rounded-lg bg-muted/40 px-3 py-2">
+              <h3 className="font-medium break-words">{group.topic?.name ?? t('noTopic')}</h3>
+              <p className="text-[13px] text-muted-foreground">
+                {platforms.map((id, i) => (
+                  <Fragment key={id}>
+                    {i > 0 && ' · '}
+                    <span className="whitespace-nowrap">
+                      {platformLabel(id)} {cell(platformAverage(group.questions, id))}
+                    </span>
+                  </Fragment>
+                ))}
+              </p>
+            </div>
+          )}
+          <ul className="divide-y">
+            {group.questions.map((q) => (
+              <li key={q.key} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                <p className="font-medium break-words">{q.text}</p>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-1.5">
+                  {platforms.map((id) => {
+                    const row = q.byPlatform.get(id);
+                    return row && openButton(q, row, true);
+                  })}
+                </div>
+                <p className="break-words text-muted-foreground">
+                  {t('rivalColumn')}: <span className="text-foreground">{rivalOf(q)}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+
   const days = t('days', { from: day(run.fromDay), to: day(run.toDay) });
 
   return (
@@ -103,76 +220,7 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
           </div>
         )}
         <ResultCard image="simulation-results" title={t(`${stage}.question`)} hint={t('tableHelp')}>
-          <Table scrollHint>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="min-w-56">{t('questionColumn')}</TableHead>
-                {platforms.map((id) => (
-                  <TableHead key={id} className="text-end">
-                    {platformLabel(id)}
-                  </TableHead>
-                ))}
-                <TableHead className="min-w-40">{t('rivalColumn')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {topics.flatMap((group) => [
-                withTopics && (
-                  <TableRow
-                    key={`topic-${group.topic?.id ?? ''}`}
-                    className="bg-muted/40 font-medium"
-                  >
-                    <TableCell className="whitespace-normal">
-                      {group.topic?.name ?? t('noTopic')}
-                    </TableCell>
-                    {platforms.map((id) => (
-                      <TableCell key={id} className="text-end tabular-nums">
-                        {cell(platformAverage(group.questions, id))}
-                      </TableCell>
-                    ))}
-                    <TableCell />
-                  </TableRow>
-                ),
-                ...group.questions.map((q) => (
-                  <TableRow key={q.key}>
-                    <TableCell className="break-words whitespace-normal">{q.text}</TableCell>
-                    {platforms.map((id) => {
-                      const row = q.byPlatform.get(id);
-                      return (
-                        <TableCell key={id} className="text-end tabular-nums">
-                          {row ? (
-                            <button
-                              type="button"
-                              onClick={() => setOpen(row.id)}
-                              aria-label={t('openCell', {
-                                question: q.text,
-                                platform: platformLabel(id),
-                                share: percent(row.share),
-                              })}
-                              className="cursor-pointer rounded-md border px-2 py-1 font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                            >
-                              {percent(row.share)}
-                            </button>
-                          ) : (
-                            '–'
-                          )}
-                        </TableCell>
-                      );
-                    })}
-                    <TableCell className="whitespace-normal">
-                      {q.rival
-                        ? t('rivalCell', {
-                            name: q.rival.name,
-                            share: percent(q.rival.share),
-                            platform: platformLabel(q.rival.platform),
-                          })
-                        : t('noRival')}
-                    </TableCell>
-                  </TableRow>
-                )),
-              ])}
-            </TableBody>
-          </Table>
+          <TableOrList table={table} list={list} />
         </ResultCard>
         {bars.length > 1 && (
           <ResultCard image="simulation-platforms" title={t('platforms')}>

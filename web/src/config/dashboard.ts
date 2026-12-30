@@ -120,10 +120,10 @@ export interface NavGroup {
  * EXECUTION: the Action Center first, as a group of its own tabs (Actions,
  * which holds Today, Playbook and All, owner 2026-12-27; Signals; Agents, at
  * its own address so its menu section, links and Chat's routes stay, only
- * with the new Chat on and a plan with agents), then Content and Site Audit.
+ * with the new Chat on and a plan with agents), then Content, Site Audit and
+ * Customer Simulation (only with SIMULATION_ENABLED).
  * ANALYTICS: Prompts (the way in, where a brand with no answers lands:
- * config/home.ts), Visibility, Customer Simulation (only with
- * SIMULATION_ENABLED), Competitors, AI Referral Traffic, Ads (only
+ * config/home.ts), Visibility, Competitors, AI Referral Traffic, Ads (only
  * with ADS_ENABLED), Reports and Dashboards.
  *
  * The brands page has no item here: the brand switcher above the menu opens
@@ -219,6 +219,15 @@ export const dashboardNav: NavGroup[] = [
           },
         ],
       },
+      // Customer simulation, new: a test to act on, so in Execution (owner,
+      // 2026-12-31). Only with SIMULATION_ENABLED on, while it is built.
+      {
+        title: 'Customer Simulation',
+        href: '/dashboard/simulation',
+        icon: UserSearch,
+        requiresSimulation: true,
+        newPill: true,
+      },
     ],
   },
   {
@@ -267,15 +276,6 @@ export const dashboardNav: NavGroup[] = [
             requiresBrandPref: 'ecommerce',
           },
         ],
-      },
-      // Customer simulation, new, between Visibility and Competitors (owner,
-      // 2026-12-30). Only with SIMULATION_ENABLED on, while it is built.
-      {
-        title: 'Customer Simulation',
-        href: '/dashboard/simulation',
-        icon: UserSearch,
-        requiresSimulation: true,
-        newPill: true,
       },
       // The head-to-head with each competitor, after Visibility and Prompts;
       // Visibility's Leaderboard still opens it.

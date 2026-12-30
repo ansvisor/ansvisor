@@ -40,6 +40,19 @@ export function ResultCard({
   );
 }
 
+/**
+ * A table where the card is wide enough for it, and a list of the same where
+ * it isn't (a phone, or the Chat panel open), so nothing is off to the side.
+ */
+export function TableOrList({ table, list }: { table: ReactNode; list: ReactNode }) {
+  return (
+    <div className="@container">
+      <div className="hidden @2xl:block">{table}</div>
+      <div className="@2xl:hidden">{list}</div>
+    </div>
+  );
+}
+
 /** Shares as bars, the own brand's in gold. */
 export function ShareBars({
   bars,

@@ -72,12 +72,13 @@ describe('MENU_SECTIONS', () => {
   // Prompts first (owner, 2026-12-29). Ads (ADS-01) follows AI Referral Traffic, and Reports
   // and Dashboards (#3643) close it.
   it('lists the left menu, Chat, Execution with the Action Center and Agents first, then Analytics', () => {
-    expect(MENU_SECTIONS.slice(0, 6)).toEqual([
+    expect(MENU_SECTIONS.slice(0, 7)).toEqual([
       'agent',
       ALWAYS_ON_SECTION,
       'agents',
       'content',
       'audit',
+      'simulation',
       'prompts',
     ]);
     expect(MENU_SECTIONS.indexOf('ads')).toBe(MENU_SECTIONS.indexOf('traffic') + 1);
@@ -97,12 +98,11 @@ describe('MENU_SECTIONS', () => {
   // naming them) stand.
   it('keeps Mentions, Citations and Product Visibility as sections of their own, right after Brand Visibility', () => {
     const at = MENU_SECTIONS.indexOf('insights');
-    expect(MENU_SECTIONS.slice(at, at + 6)).toEqual([
+    expect(MENU_SECTIONS.slice(at, at + 5)).toEqual([
       'insights',
       'mentions',
       'citations',
       'shopping',
-      'simulation',
       'competitors',
     ]);
     expect(cleanMenuSections(['citations', 'mentions'])).toEqual(['mentions', 'citations']);
@@ -122,9 +122,9 @@ describe('MENU_SECTIONS', () => {
     expect(hidden({ roleHidden: ['mentions'] })).toEqual(['mentions']);
   });
 
-  it('lists Competitors after Visibility’s tabs and Customer Simulation, so roles and people can hide it', () => {
+  it('lists Competitors after Visibility’s tabs, so roles and people can hide it', () => {
     expect(MENU_SECTIONS.indexOf('insights')).toBe(MENU_SECTIONS.indexOf('prompts') + 1);
-    expect(MENU_SECTIONS.indexOf('competitors')).toBe(MENU_SECTIONS.indexOf('simulation') + 1);
+    expect(MENU_SECTIONS.indexOf('competitors')).toBe(MENU_SECTIONS.indexOf('shopping') + 1);
     expect(MENU_SECTIONS.indexOf('traffic')).toBe(MENU_SECTIONS.indexOf('competitors') + 1);
     expect(cleanMenuSections(['competitors'])).toEqual(['competitors']);
     expect(hidden({ roleHidden: ['competitors'] })).toEqual(['competitors']);
