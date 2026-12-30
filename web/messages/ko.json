@@ -861,7 +861,8 @@
       "setGoal": "목표를 설정하려면 플랜이 필요합니다",
       "startSimulation": "시뮬레이션을 시작하려면 요금제가 필요합니다",
       "changeCustomers": "고객을 변경하려면 요금제가 필요합니다",
-      "askForMore": "더 요청하려면 요금제가 필요합니다"
+      "askForMore": "더 요청하려면 요금제가 필요합니다",
+      "saveTry": "시도를 저장하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -24157,7 +24158,15 @@
       },
       "failed": "지금은 계산할 수 없습니다.",
       "again": "다시 시도",
-      "honest": "내 브랜드에 맞는 내용만 체크하세요. 답변이 그렇게 말한다면 무엇이 달라지는지 보여줄 뿐, 실제로 그렇게 된다는 뜻은 아닙니다."
+      "honest": "내 브랜드에 맞는 내용만 체크하세요. 답변이 그렇게 말한다면 무엇이 달라지는지 보여줄 뿐, 실제로 그렇게 된다는 뜻은 아닙니다.",
+      "save": "이 시도 저장",
+      "saved": "저장됨",
+      "savedTitle": "저장한 시도",
+      "savedPrice": "가격: {price}",
+      "show": "보기",
+      "remove": "삭제",
+      "full": "결과 하나당 20개까지 저장할 수 있습니다. 먼저 하나를 삭제하세요.",
+      "saveFailed": "실패했습니다. 다시 시도하세요."
     },
     "more": {
       "ask": "질문이 더 필요하신가요?",
@@ -24178,6 +24187,62 @@
       "sentTitle": "요청을 받았습니다",
       "sent": "{email}(으)로 답변드리겠습니다.",
       "close": "닫기"
+    },
+    "download": {
+      "button": "모두 다운로드",
+      "report": "보고서(PDF)",
+      "reportHint": "짧고 읽기 쉬워 공유하기 좋습니다.",
+      "noPdf": "PDF는 아직 이 언어의 글자를 표시할 수 없습니다. Excel 파일에 모두 들어 있습니다.",
+      "table": "모든 수치(Excel)",
+      "tableHint": "모든 질문, 고객별 행동, 저장한 시도.",
+      "working": "준비 중…",
+      "failed": "파일을 만들지 못했습니다. 다시 시도하세요.",
+      "invented": "고객은 가상입니다. 고객이 읽는 답변은 실제입니다.",
+      "untested": "결과는 아직 실제 방문과 비교되지 않았습니다.",
+      "average": "{count, plural, other {결과 #개}}의 평균: 각 AI 플랫폼의 각 질문.",
+      "reasons": "가장 흔한 이유",
+      "questions": "내 질문(약한 순)",
+      "you": "우리",
+      "notHere": "(Excel 파일 참조)",
+      "sheets": {
+        "about": "정보",
+        "results": "결과",
+        "brands": "브랜드",
+        "reasons": "이유",
+        "customers": "고객",
+        "decisions": "결정",
+        "tries": "저장한 시도"
+      },
+      "columns": {
+        "topic": "주제",
+        "stage": "단계",
+        "platform": "AI 플랫폼",
+        "brand": "브랜드",
+        "answersFrom": "답변 시작일",
+        "answersTo": "답변 종료일",
+        "customersEach": "질문당 고객 수",
+        "share": "고객(%)",
+        "measure": "집계 내용",
+        "low": "예상 최소(%)",
+        "high": "예상 최대(%)",
+        "rivalShare": "경쟁사(%)",
+        "reason": "주요 이유",
+        "answers": "읽은 답변",
+        "named": "언급된 답변",
+        "price": "가격",
+        "currency": "통화",
+        "count": "고객 수",
+        "persona": "고객 유형",
+        "looksFor": "찾는 것",
+        "outOf": "고객 100명 중",
+        "customer": "고객 번호",
+        "did": "한 행동",
+        "kept": "선택했거나 기억한 브랜드",
+        "whyNot": "우리가 아닌 이유",
+        "changes": "답변이 말할 내용",
+        "before": "현재(%)",
+        "after": "이후(%)"
+      }
     }
   },
   "citations": {
@@ -26972,6 +27037,7 @@
         "actions": "액션",
         "reports": "보고서",
         "dashboards": "대시보드",
+        "simulation": "고객 시뮬레이션",
         "ads": "광고",
         "chat": "채팅",
         "activity_log": "활동 로그",

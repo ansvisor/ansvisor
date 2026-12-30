@@ -4,6 +4,8 @@
  * grouped and averaged.
  */
 
+import type { WhatIfId, WhatIfSide } from './what-if';
+
 export type ResultStage = 'tofu' | 'mofu' | 'bofu';
 /** Closest to a purchase first: the stage a person opens on. */
 export const RESULT_STAGES: ResultStage[] = ['bofu', 'mofu', 'tofu'];
@@ -53,10 +55,23 @@ export interface ResultBrand {
   } | null;
 }
 
+/** One main reason a customer didn't end up with the brand. */
+export interface SimulationReason {
+  key: ReasonKey;
+  needId?: string;
+}
+
 export type ReasonKey = 'absent' | 'unseen' | 'must' | 'opinion' | 'unsaid' | 'unmet' | 'taste';
 
 export type Outcome = 'own' | 'rival' | 'asked' | 'kept_looking' | 'nobody';
 export const OUTCOMES: Outcome[] = ['own', 'rival', 'asked', 'kept_looking', 'nobody'];
+
+export interface SavedTry {
+  id: string;
+  on: WhatIfId[];
+  price: number | null;
+  after: WhatIfSide;
+}
 
 export interface PredictionDetail {
   id: string;
@@ -72,7 +87,9 @@ export interface PredictionDetail {
   needs: ResultNeed[];
   brands: ResultBrand[];
   /** Null for a run of older rules. */
-  why: { missed: number; reasons: { key: ReasonKey; needId?: string; count: number }[] } | null;
+  why: { missed: number; reasons: (SimulationReason & { count: number })[] } | null;
+  /** The "what if" tries saved for it, the oldest first. */
+  tries: SavedTry[];
 }
 
 export interface QuestionResult {

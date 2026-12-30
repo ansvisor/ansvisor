@@ -1,13 +1,31 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { getSimulationWhatIf } from '@/lib/actions/simulation';
-import { OUTCOMES, type PredictionDetail, type ResultStage } from '@/lib/simulation/results';
-import { verdictOf, type WhatIf, type WhatIfId, type WhatIfSide } from '@/lib/simulation/what-if';
+import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { useUserRole } from '@/hooks/use-user-role';
+import {
+  deleteSimulationTry,
+  getSimulationWhatIf,
+  saveSimulationTry,
+} from '@/lib/actions/simulation';
+import {
+  OUTCOMES,
+  type PredictionDetail,
+  type ResultStage,
+  type SavedTry,
+} from '@/lib/simulation/results';
+import {
+  sameChoice,
+  verdictOf,
+  type WhatIf,
+  type WhatIfId,
+  type WhatIfSide,
+} from '@/lib/simulation/what-if';
+import { changeText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { ResultCard, usePercent } from './_result-parts';
 
@@ -83,7 +101,14 @@ function Compared({
  */
 export function WhatIfCard({ brandId, detail }: { brandId: string; detail: PredictionDetail }) {
   const t = useTranslations('simulation.whatIf');
+  const tAll = useTranslations('simulation');
+  const tReadOnly = useTranslations('readOnly.actions');
+  const { canManage } = useUserRole();
+  const { guard } = useUpgradeGate();
   const format = useFormatter();
+  const [tries, setTries] = useState(detail.tries);
+  const [problem, setProblem] = useState<'full' | 'saveFailed' | null>(null);
+  const [saving, startSaving] = useTransition();
   const [on, setOn] = useState<WhatIfId[]>([]);
   const [text, setText] = useState('');
   const [price, setPrice] = useState<number | null>(null);
@@ -92,6 +117,7 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
   const [shown, setShown] = useState<WhatIf | null>(null);
   const [attempt, setAttempt] = useState(0);
   const priceId = useId();
+  const percent = usePercent();
   const key = JSON.stringify([on, price, attempt]);
 
   useEffect(() => {
@@ -120,11 +146,6 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
   const priced = detail.needs.find((n) => n.kind === 'price' && n.currency);
   if (shown && !options.length && !priced) return null;
 
-  const labelOf = (id: WhatIfId) => {
-    if (id === 'name' || id === 'recommend' || id === 'first') return t(`options.${id}`);
-    const need = detail.needs.find((n) => `need:${n.id}` === id);
-    return t('options.need', { need: need?.label ?? '' });
-  };
   // Isolated, so the sign stays before the number in a right-to-left language.
   const effect = (count: number) =>
     count === 0
@@ -135,6 +156,40 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
         });
   const toggle = (id: WhatIfId) =>
     setOn((was) => (was.includes(id) ? was.filter((x) => x !== id) : [...was, id]));
+  const show = (made: SavedTry) => {
+    setOn(made.on);
+    setText(made.price === null ? '' : String(made.price));
+    setPrice(made.price);
+  };
+  const kept = tries.some((made) => sameChoice(made, { on, price }));
+  const save = guard(
+    () => {
+      setProblem(null);
+      startSaving(async () => {
+        const result = await saveSimulationTry(brandId, detail.id, { on, price }).catch(
+          () => ({ ok: false, failure: 'failed' }) as const,
+        );
+        if (result.ok)
+          setTries((was) => [...was.filter((m) => m.id !== result.saved.id), result.saved]);
+        else setProblem(result.failure === 'full' ? 'full' : 'saveFailed');
+      });
+    },
+    { action: tReadOnly('saveTry') },
+  );
+  const remove = (id: string) =>
+    guard(
+      () => {
+        setProblem(null);
+        startSaving(async () => {
+          const result = await deleteSimulationTry(brandId, id).catch(
+            () => ({ ok: false }) as const,
+          );
+          if (result.ok) setTries((was) => was.filter((m) => m.id !== id));
+          else setProblem('saveFailed');
+        });
+      },
+      { action: tReadOnly('saveTry') },
+    )();
   const some = on.length > 0 || text !== '';
   const alone = Math.max(0, ...options.map((o) => o.effect));
 
@@ -154,7 +209,7 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
                       onCheckedChange={() => toggle(option.id)}
                     />
                     <span className="min-w-0 flex-1 break-words">
-                      <bdi>{labelOf(option.id)}</bdi>
+                      <bdi>{changeText(tAll, option.id, detail.needs)}</bdi>
                     </span>
                     <span
                       className={cn(
@@ -219,7 +274,20 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
                 </Button>
               </div>
             ) : shown?.after ? (
-              <Compared before={shown.before} after={shown.after} stage={detail.stage} />
+              <>
+                <Compared before={shown.before} after={shown.after} stage={detail.stage} />
+                {canManage && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    data-card-image="skip"
+                    disabled={kept || saving || waiting}
+                    onClick={save}
+                  >
+                    {t(kept ? 'saved' : 'save')}
+                  </Button>
+                )}
+              </>
             ) : (
               shown && (
                 <>
@@ -233,6 +301,63 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
           </div>
         </div>
       </div>
+      {problem && (
+        <p role="alert" className="mt-4 text-destructive">
+          {t(problem)}
+        </p>
+      )}
+      {tries.length > 0 && (
+        <div className="mt-5 border-t pt-4">
+          <h3 className="font-medium">{t('savedTitle')}</h3>
+          <ul className="divide-y">
+            {tries.map((made) => (
+              <li key={made.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                <div className="min-w-0 flex-[1_1_14rem]">
+                  <p className="break-words">
+                    <bdi>
+                      {[
+                        ...made.on.map((id) => changeText(tAll, id, detail.needs)),
+                        ...(made.price === null || !priced
+                          ? []
+                          : [
+                              t('savedPrice', {
+                                price: format.number(made.price, {
+                                  style: 'currency',
+                                  currency: priced.currency!,
+                                  maximumFractionDigits: 2,
+                                }),
+                              }),
+                            ]),
+                      ].join(' · ')}
+                    </bdi>
+                  </p>
+                  <p className="font-medium tabular-nums">
+                    {t('fromTo', {
+                      from: percent(detail.share),
+                      to: percent(made.after.share),
+                    })}
+                  </p>
+                </div>
+                <div className="flex gap-2" data-card-image="skip">
+                  <Button variant="outline" size="sm" onClick={() => show(made)}>
+                    {t('show')}
+                  </Button>
+                  {canManage && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={saving}
+                      onClick={() => remove(made.id)}
+                    >
+                      {t('remove')}
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="mt-4 text-[13px] text-muted-foreground">{t('honest')}</p>
     </ResultCard>
   );

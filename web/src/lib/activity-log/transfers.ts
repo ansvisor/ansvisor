@@ -24,6 +24,7 @@ export const EXPORT_KINDS = [
   'actions',
   'reports',
   'dashboards',
+  'simulation',
   'ads',
   'chat',
   'activity_log',

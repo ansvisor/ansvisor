@@ -861,7 +861,8 @@
       "setGoal": "Das Setzen eines Ziels erfordert einen Plan",
       "startSimulation": "Zum Starten einer Simulation ist ein Plan nötig",
       "changeCustomers": "Zum Ändern der Kunden ist ein Plan nötig",
-      "askForMore": "Um mehr anzufragen, ist ein Plan nötig"
+      "askForMore": "Um mehr anzufragen, ist ein Plan nötig",
+      "saveTry": "Um einen Versuch zu speichern, ist ein Plan nötig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -24186,7 +24187,15 @@
       },
       "failed": "Das lässt sich gerade nicht berechnen.",
       "again": "Erneut versuchen",
-      "honest": "Haken Sie nur an, was auf Ihre Marke zutrifft. Das zeigt, was sich ändern würde, wenn die Antworten es sagten, nicht dass sie es tun werden."
+      "honest": "Haken Sie nur an, was auf Ihre Marke zutrifft. Das zeigt, was sich ändern würde, wenn die Antworten es sagten, nicht dass sie es tun werden.",
+      "save": "Versuch speichern",
+      "saved": "Gespeichert",
+      "savedTitle": "Gespeicherte Versuche",
+      "savedPrice": "Preis: {price}",
+      "show": "Anzeigen",
+      "remove": "Entfernen",
+      "full": "Pro Ergebnis lassen sich 20 Versuche speichern. Entfernen Sie zuerst einen.",
+      "saveFailed": "Das hat nicht geklappt. Versuchen Sie es erneut."
     },
     "more": {
       "ask": "Brauchen Sie mehr Fragen?",
@@ -24207,6 +24216,62 @@
       "sentTitle": "Ihre Anfrage ist angekommen",
       "sent": "Wir antworten an {email}.",
       "close": "Schließen"
+    },
+    "download": {
+      "button": "Alles herunterladen",
+      "report": "Bericht (PDF)",
+      "reportHint": "Kurz und leicht zu lesen, zum Weitergeben.",
+      "noPdf": "Das PDF kann die Schrift dieser Sprache noch nicht darstellen. Die Excel-Datei enthält alles.",
+      "table": "Alle Zahlen (Excel)",
+      "tableHint": "Jede Frage, was jeder Kunde getan hat, und Ihre gespeicherten Versuche.",
+      "working": "Wird vorbereitet…",
+      "failed": "Die Datei konnte nicht erstellt werden. Versuchen Sie es erneut.",
+      "invented": "Die Kunden sind erfunden. Die Antworten, die sie lesen, sind echt.",
+      "untested": "Die Ergebnisse wurden noch nicht mit echten Besuchen verglichen.",
+      "average": "Durchschnitt aus {count, plural, one {# Ergebnis} other {# Ergebnissen}}: jede Frage auf jeder KI-Plattform.",
+      "reasons": "Die häufigsten Gründe",
+      "questions": "Ihre Fragen, die schwächsten zuerst",
+      "you": "Sie",
+      "notHere": "(siehe Excel-Datei)",
+      "sheets": {
+        "about": "Info",
+        "results": "Ergebnisse",
+        "brands": "Marken",
+        "reasons": "Gründe",
+        "customers": "Kunden",
+        "decisions": "Entscheidungen",
+        "tries": "Gespeicherte Versuche"
+      },
+      "columns": {
+        "topic": "Thema",
+        "stage": "Phase",
+        "platform": "KI-Plattform",
+        "brand": "Marke",
+        "answersFrom": "Antworten vom",
+        "answersTo": "Antworten bis",
+        "customersEach": "Kunden pro Frage",
+        "share": "Kunden (%)",
+        "measure": "Was gezählt wird",
+        "low": "Wahrscheinlich ab (%)",
+        "high": "Wahrscheinlich bis (%)",
+        "rivalShare": "Mitbewerber (%)",
+        "reason": "Hauptgrund",
+        "answers": "Gelesene Antworten",
+        "named": "Antworten mit Nennung",
+        "price": "Preis",
+        "currency": "Währung",
+        "count": "Kunden",
+        "persona": "Kundentyp",
+        "looksFor": "Was er sucht",
+        "outOf": "Von 100 Kunden",
+        "customer": "Kunde Nr.",
+        "did": "Was er getan hat",
+        "kept": "Gewählte oder behaltene Marken",
+        "whyNot": "Warum nicht Sie",
+        "changes": "Was die Antworten sagen würden",
+        "before": "Jetzt (%)",
+        "after": "Danach (%)"
+      }
     }
   },
   "citations": {
@@ -27001,6 +27066,7 @@
         "actions": "Aktionen",
         "reports": "Berichte",
         "dashboards": "Dashboards",
+        "simulation": "Kundensimulation",
         "ads": "Anzeigen",
         "chat": "Chat",
         "activity_log": "Aktivitätsprotokoll",

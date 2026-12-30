@@ -861,7 +861,8 @@
       "setGoal": "Fijar un objetivo requiere un plan",
       "startSimulation": "Para iniciar una simulación se necesita un plan",
       "changeCustomers": "Para cambiar los clientes se necesita un plan",
-      "askForMore": "Para pedir más se necesita un plan"
+      "askForMore": "Para pedir más se necesita un plan",
+      "saveTry": "Para guardar una prueba se necesita un plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mes, facturado anualmente",
@@ -24180,7 +24181,15 @@
       },
       "failed": "Ahora mismo no se puede calcular.",
       "again": "Reintentar",
-      "honest": "Marque solo lo que sea cierto de su marca. Esto muestra qué cambiaría si las respuestas lo dijeran, no que vayan a decirlo."
+      "honest": "Marque solo lo que sea cierto de su marca. Esto muestra qué cambiaría si las respuestas lo dijeran, no que vayan a decirlo.",
+      "save": "Guardar esta prueba",
+      "saved": "Guardada",
+      "savedTitle": "Pruebas guardadas",
+      "savedPrice": "Precio: {price}",
+      "show": "Mostrar",
+      "remove": "Quitar",
+      "full": "Puede guardar 20 pruebas por resultado. Quite una primero.",
+      "saveFailed": "No funcionó. Inténtelo de nuevo."
     },
     "more": {
       "ask": "¿Necesita más preguntas?",
@@ -24201,6 +24210,62 @@
       "sentTitle": "Hemos recibido su solicitud",
       "sent": "Le responderemos a {email}.",
       "close": "Cerrar"
+    },
+    "download": {
+      "button": "Descargar todo",
+      "report": "Informe (PDF)",
+      "reportHint": "Breve y fácil de leer, para compartir.",
+      "noPdf": "El PDF aún no puede mostrar las letras de este idioma. El archivo de Excel lo tiene todo.",
+      "table": "Todas las cifras (Excel)",
+      "tableHint": "Cada pregunta, lo que hizo cada cliente y sus pruebas guardadas.",
+      "working": "Preparando…",
+      "failed": "No se pudo crear el archivo. Inténtelo de nuevo.",
+      "invented": "Los clientes son inventados. Las respuestas que leen son reales.",
+      "untested": "Los resultados aún no se han comparado con visitas reales.",
+      "average": "Media de {count, plural, one {# resultado} many {# resultados} other {# resultados}}: cada pregunta en cada plataforma de IA.",
+      "reasons": "Los motivos más frecuentes",
+      "questions": "Sus preguntas, de la más débil a la más fuerte",
+      "you": "Usted",
+      "notHere": "(ver el archivo de Excel)",
+      "sheets": {
+        "about": "Acerca de",
+        "results": "Resultados",
+        "brands": "Marcas",
+        "reasons": "Motivos",
+        "customers": "Clientes",
+        "decisions": "Decisiones",
+        "tries": "Pruebas guardadas"
+      },
+      "columns": {
+        "topic": "Tema",
+        "stage": "Etapa",
+        "platform": "Plataforma de IA",
+        "brand": "Marca",
+        "answersFrom": "Respuestas desde",
+        "answersTo": "Respuestas hasta",
+        "customersEach": "Clientes por pregunta",
+        "share": "Clientes (%)",
+        "measure": "Qué se cuenta",
+        "low": "Probable desde (%)",
+        "high": "Probable hasta (%)",
+        "rivalShare": "Competidor (%)",
+        "reason": "Motivo principal",
+        "answers": "Respuestas leídas",
+        "named": "Respuestas que la nombran",
+        "price": "Precio",
+        "currency": "Moneda",
+        "count": "Clientes",
+        "persona": "Tipo de cliente",
+        "looksFor": "Qué busca",
+        "outOf": "De cada 100 clientes",
+        "customer": "Cliente n.º",
+        "did": "Qué hizo",
+        "kept": "Marcas que eligió o retuvo",
+        "whyNot": "Por qué no usted",
+        "changes": "Lo que dirían las respuestas",
+        "before": "Ahora (%)",
+        "after": "Después (%)"
+      }
     }
   },
   "citations": {
@@ -26995,6 +27060,7 @@
         "actions": "Acciones",
         "reports": "Informes",
         "dashboards": "Paneles",
+        "simulation": "Simulación de clientes",
         "ads": "Anuncios",
         "chat": "Chat",
         "activity_log": "Registro de actividad",

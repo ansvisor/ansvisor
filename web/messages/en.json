@@ -861,7 +861,8 @@
       "setGoal": "Setting a goal needs a plan",
       "startSimulation": "Starting a simulation needs a plan",
       "changeCustomers": "Changing the customers needs a plan",
-      "askForMore": "Asking for more needs a plan"
+      "askForMore": "Asking for more needs a plan",
+      "saveTry": "Saving a try needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -24161,7 +24162,15 @@
       },
       "failed": "This can't be worked out right now.",
       "again": "Try again",
-      "honest": "Tick only what is true of your brand. This shows what would change if the answers said it, not that they will."
+      "honest": "Tick only what is true of your brand. This shows what would change if the answers said it, not that they will.",
+      "save": "Save this try",
+      "saved": "Saved",
+      "savedTitle": "Saved tries",
+      "savedPrice": "Price: {price}",
+      "show": "Show",
+      "remove": "Remove",
+      "full": "You can save 20 tries for one result. Remove one first.",
+      "saveFailed": "That didn't work. Try again."
     },
     "more": {
       "ask": "Do you need more questions?",
@@ -24182,6 +24191,62 @@
       "sentTitle": "We got your request",
       "sent": "We'll write back to {email}.",
       "close": "Close"
+    },
+    "download": {
+      "button": "Download all",
+      "report": "Report (PDF)",
+      "reportHint": "Short and easy to read, to share with others.",
+      "noPdf": "The PDF can't show this language's letters yet. The Excel file has everything.",
+      "table": "All the numbers (Excel)",
+      "tableHint": "Every question, what each customer did, and your saved tries.",
+      "working": "Preparing…",
+      "failed": "The file couldn't be made. Try again.",
+      "invented": "The customers are invented. The answers they read are real.",
+      "untested": "The results haven't been compared with real visits yet.",
+      "average": "Average of {count, plural, one {# result} other {# results}}: each question on each AI platform.",
+      "reasons": "The most common reasons",
+      "questions": "Your questions, weakest first",
+      "you": "You",
+      "notHere": "(see the Excel file)",
+      "sheets": {
+        "about": "About",
+        "results": "Results",
+        "brands": "Brands",
+        "reasons": "Reasons",
+        "customers": "Customers",
+        "decisions": "Decisions",
+        "tries": "Saved tries"
+      },
+      "columns": {
+        "topic": "Topic",
+        "stage": "Stage",
+        "platform": "AI platform",
+        "brand": "Brand",
+        "answersFrom": "Answers from",
+        "answersTo": "Answers to",
+        "customersEach": "Customers for each question",
+        "share": "Customers (%)",
+        "measure": "What it counts",
+        "low": "Likely from (%)",
+        "high": "Likely to (%)",
+        "rivalShare": "Competitor (%)",
+        "reason": "Main reason",
+        "answers": "Answers read",
+        "named": "Answers naming it",
+        "price": "Price",
+        "currency": "Currency",
+        "count": "Customers",
+        "persona": "Customer type",
+        "looksFor": "What it looks for",
+        "outOf": "Of 100 customers",
+        "customer": "Customer no.",
+        "did": "What it did",
+        "kept": "Brands it chose or kept",
+        "whyNot": "Why not you",
+        "changes": "What the answers would say",
+        "before": "Now (%)",
+        "after": "Then (%)"
+      }
     }
   },
   "citations": {
@@ -26976,6 +27041,7 @@
         "actions": "Actions",
         "reports": "Reports",
         "dashboards": "Dashboards",
+        "simulation": "Customer Simulation",
         "ads": "Ads",
         "chat": "Chat",
         "activity_log": "Activity log",

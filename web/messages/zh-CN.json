@@ -861,7 +861,8 @@
       "setGoal": "设定目标需要订阅方案",
       "startSimulation": "启动模拟需要方案",
       "changeCustomers": "更改客户需要方案",
-      "askForMore": "申请更多需要方案"
+      "askForMore": "申请更多需要方案",
+      "saveTry": "保存尝试需要方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -24130,7 +24131,15 @@
       },
       "failed": "目前无法计算。",
       "again": "重试",
-      "honest": "请只勾选符合您品牌实际情况的内容。这里显示的是回答这样说时会有什么变化，并不表示回答一定会这样说。"
+      "honest": "请只勾选符合您品牌实际情况的内容。这里显示的是回答这样说时会有什么变化，并不表示回答一定会这样说。",
+      "save": "保存此尝试",
+      "saved": "已保存",
+      "savedTitle": "已保存的尝试",
+      "savedPrice": "价格：{price}",
+      "show": "显示",
+      "remove": "移除",
+      "full": "每个结果最多保存 20 次尝试。请先移除一个。",
+      "saveFailed": "操作失败，请重试。"
     },
     "more": {
       "ask": "需要更多问题吗？",
@@ -24151,6 +24160,62 @@
       "sentTitle": "我们已收到您的请求",
       "sent": "我们会回复到 {email}。",
       "close": "关闭"
+    },
+    "download": {
+      "button": "全部下载",
+      "report": "报告（PDF）",
+      "reportHint": "简短易读，便于分享。",
+      "noPdf": "PDF 暂时无法显示此语言的文字。Excel 文件包含全部内容。",
+      "table": "全部数据（Excel）",
+      "tableHint": "每个问题、每位客户的行为以及您保存的尝试。",
+      "working": "正在准备…",
+      "failed": "无法生成文件，请重试。",
+      "invented": "客户是虚构的，他们阅读的回答是真实的。",
+      "untested": "结果尚未与真实访问进行比较。",
+      "average": "{count, plural, other {# 个结果}}的平均值：每个问题在每个 AI 平台上。",
+      "reasons": "最常见的原因",
+      "questions": "您的问题（由弱到强）",
+      "you": "您",
+      "notHere": "（见 Excel 文件）",
+      "sheets": {
+        "about": "说明",
+        "results": "结果",
+        "brands": "品牌",
+        "reasons": "原因",
+        "customers": "客户",
+        "decisions": "决定",
+        "tries": "已保存的尝试"
+      },
+      "columns": {
+        "topic": "主题",
+        "stage": "阶段",
+        "platform": "AI 平台",
+        "brand": "品牌",
+        "answersFrom": "回答开始日期",
+        "answersTo": "回答结束日期",
+        "customersEach": "每个问题的客户数",
+        "share": "客户 (%)",
+        "measure": "统计内容",
+        "low": "可能下限 (%)",
+        "high": "可能上限 (%)",
+        "rivalShare": "竞争对手 (%)",
+        "reason": "主要原因",
+        "answers": "已读回答",
+        "named": "提及该品牌的回答",
+        "price": "价格",
+        "currency": "货币",
+        "count": "客户数",
+        "persona": "客户类型",
+        "looksFor": "寻找什么",
+        "outOf": "每 100 位客户",
+        "customer": "客户编号",
+        "did": "做了什么",
+        "kept": "选择或记住的品牌",
+        "whyNot": "为什么不是您",
+        "changes": "回答会怎么说",
+        "before": "现在 (%)",
+        "after": "之后 (%)"
+      }
     }
   },
   "citations": {
@@ -26945,6 +27010,7 @@
         "actions": "行动",
         "reports": "报告",
         "dashboards": "仪表板",
+        "simulation": "客户模拟",
         "ads": "广告",
         "chat": "聊天",
         "activity_log": "活动日志",

@@ -861,7 +861,8 @@
       "setGoal": "目標を設定するにはプランが必要です",
       "startSimulation": "シミュレーションの開始にはプランが必要です",
       "changeCustomers": "顧客の変更にはプランが必要です",
-      "askForMore": "追加のリクエストにはプランが必要です"
+      "askForMore": "追加のリクエストにはプランが必要です",
+      "saveTry": "試行の保存にはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -24175,7 +24176,15 @@
       },
       "failed": "現在、計算できません。",
       "again": "もう一度試す",
-      "honest": "あなたのブランドに当てはまることだけをチェックしてください。回答がそう言った場合の変化を示すもので、実際にそうなるという意味ではありません。"
+      "honest": "あなたのブランドに当てはまることだけをチェックしてください。回答がそう言った場合の変化を示すもので、実際にそうなるという意味ではありません。",
+      "save": "この試行を保存",
+      "saved": "保存済み",
+      "savedTitle": "保存した試行",
+      "savedPrice": "価格：{price}",
+      "show": "表示",
+      "remove": "削除",
+      "full": "1つの結果につき20件まで保存できます。先に1件削除してください。",
+      "saveFailed": "うまくいきませんでした。もう一度お試しください。"
     },
     "more": {
       "ask": "もっと質問が必要ですか？",
@@ -24196,6 +24205,62 @@
       "sentTitle": "リクエストを受け付けました",
       "sent": "{email} にご返信します。",
       "close": "閉じる"
+    },
+    "download": {
+      "button": "すべてダウンロード",
+      "report": "レポート（PDF）",
+      "reportHint": "短く読みやすく、共有に向いています。",
+      "noPdf": "PDFではこの言語の文字をまだ表示できません。Excelファイルにすべて入っています。",
+      "table": "すべての数値（Excel）",
+      "tableHint": "すべての質問、各顧客の行動、保存した試行。",
+      "working": "準備中…",
+      "failed": "ファイルを作成できませんでした。もう一度お試しください。",
+      "invented": "顧客は架空です。顧客が読む回答は本物です。",
+      "untested": "結果はまだ実際の訪問と比較されていません。",
+      "average": "{count, plural, other {#件の結果}}の平均：各質問、各AIプラットフォーム。",
+      "reasons": "よくある理由",
+      "questions": "質問（弱い順）",
+      "you": "自社",
+      "notHere": "（Excelファイルを参照）",
+      "sheets": {
+        "about": "概要",
+        "results": "結果",
+        "brands": "ブランド",
+        "reasons": "理由",
+        "customers": "顧客",
+        "decisions": "決定",
+        "tries": "保存した試行"
+      },
+      "columns": {
+        "topic": "トピック",
+        "stage": "ステージ",
+        "platform": "AIプラットフォーム",
+        "brand": "ブランド",
+        "answersFrom": "回答の開始日",
+        "answersTo": "回答の終了日",
+        "customersEach": "質問ごとの顧客数",
+        "share": "顧客（%）",
+        "measure": "数えている内容",
+        "low": "予想範囲の下限（%）",
+        "high": "予想範囲の上限（%）",
+        "rivalShare": "競合他社（%）",
+        "reason": "主な理由",
+        "answers": "読んだ回答数",
+        "named": "名前が挙がった回答数",
+        "price": "価格",
+        "currency": "通貨",
+        "count": "顧客数",
+        "persona": "顧客タイプ",
+        "looksFor": "求めているもの",
+        "outOf": "顧客100人あたり",
+        "customer": "顧客番号",
+        "did": "とった行動",
+        "kept": "選んだ・覚えているブランド",
+        "whyNot": "自社でない理由",
+        "changes": "回答が言う内容",
+        "before": "現在（%）",
+        "after": "変更後（%）"
+      }
     }
   },
   "citations": {
@@ -26990,6 +27055,7 @@
         "actions": "アクション",
         "reports": "レポート",
         "dashboards": "ダッシュボード",
+        "simulation": "顧客シミュレーション",
         "ads": "広告",
         "chat": "チャット",
         "activity_log": "アクティビティログ",

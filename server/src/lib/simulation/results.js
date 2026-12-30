@@ -1,6 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { ENGINE_VERSION, simulate } from './engine.js';
-import { explain, factsOf } from './explain.js';
+import { ENGINE_VERSION, keptBrands, simulate } from './engine.js';
+import { explain, factsOf, reasonOf } from './explain.js';
+import { readTries } from './tries.js';
 
 /**
  * A finished run's results as the screens show them (simulation_predictions,
@@ -15,6 +16,8 @@ const NAMES_AT_ONCE = 25;
 const PAGE = 1000;
 /** Brands shown for one prediction, the own brand on top of them. */
 const RIVALS = 6;
+/** Predictions one page of a download holds: each brings its answers and customers. */
+export const DOWNLOAD_PAGE = 25;
 
 const must = ({ data, error }, what) => {
   if (error) throw new Error(`simulation: ${what} not read: ${error.message}`);
@@ -124,44 +127,30 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
   };
 }
 
-/**
- * One prediction in detail: whom the customers ended up with, why the others
- * aren't the brand's, and what the answers say of each. Null when the brand
- * has no such prediction.
- *
- * The customers are played again from what the row keeps, which gives the same
- * ones each time. A row of older rules can't be: it comes without reasons.
- *
- * @param {{ id: string, name: string }} brand
- */
-export async function readPrediction(brand, id, { db = supabaseAdmin } = {}) {
-  const row = must(
-    await db
-      .from('simulation_predictions')
-      .select(
-        'id, prompt_text, platform, stage, shares, outcomes, range_low, range_high, answers, audience, customers, engine_version, coefficients, seed',
-      )
-      .eq('brand_id', brand.id)
-      .eq('id', id)
-      .maybeSingle(),
-    'prediction',
-  );
-  if (!row) return null;
+const DETAIL_COLUMNS =
+  'id, prompt_text, platform, stage, shares, outcomes, range_low, range_high, answers, audience, customers, engine_version, coefficients, seed';
 
-  const names = new Map([...namesIn(row.answers), ...(await competitorNames(db, brand.id))]);
+/**
+ * The customers of a prediction as they decided, played again from what the
+ * row keeps, which gives the same ones each time. Null for a row of older
+ * rules, which can't be.
+ */
+function playAgain(row) {
+  if (row.engine_version !== ENGINE_VERSION) return null;
+  const { needs, personas } = row.audience;
+  const answers = row.answers.map((a) => a.brands);
+  const input = { answers, needs, personas, customers: row.customers, seed: Number(row.seed) };
+  return simulate(input, row.coefficients);
+}
+
+function detailOf(row, brand, tracked, rivals, decisions) {
+  const names = new Map([...namesIn(row.answers), ...tracked]);
   const answers = row.answers.map((a) => a.brands);
   const { needs } = row.audience;
   const shown = [
     [brand.id, row.shares[brand.id] ?? 0],
-    ...rivalsOf(row.shares, brand.id).slice(0, RIVALS),
+    ...rivalsOf(row.shares, brand.id).slice(0, rivals),
   ];
-  let why = null;
-  if (row.engine_version === ENGINE_VERSION) {
-    const { personas } = row.audience;
-    const { customers, coefficients, stage } = row;
-    const input = { answers, needs, personas, customers, seed: Number(row.seed) };
-    why = explain(simulate(input, coefficients), stage, brand.id, coefficients);
-  }
   return {
     id: row.id,
     text: row.prompt_text,
@@ -187,6 +176,94 @@ export async function readPrediction(brand, id, { db = supabaseAdmin } = {}) {
       share,
       facts: factsOf(answers, brandId, needs),
     })),
-    why,
+    why: decisions && explain(decisions, row.stage, brand.id, row.coefficients),
+  };
+}
+
+/**
+ * One prediction in detail: whom the customers ended up with, why the others
+ * aren't the brand's, what the answers say of each, and the "what if" tries
+ * saved for it. Null when the brand has no such prediction. A row of older
+ * rules comes without reasons.
+ *
+ * @param {{ id: string, name: string }} brand
+ */
+export async function readPrediction(brand, id, { db = supabaseAdmin } = {}) {
+  const row = must(
+    await db
+      .from('simulation_predictions')
+      .select(DETAIL_COLUMNS)
+      .eq('brand_id', brand.id)
+      .eq('id', id)
+      .maybeSingle(),
+    'prediction',
+  );
+  if (!row) return null;
+  const [tracked, tries] = await Promise.all([
+    competitorNames(db, brand.id),
+    readTries(brand.id, [id], { db }),
+  ]);
+  return {
+    ...detailOf(row, brand, tracked, RIVALS, playAgain(row)),
+    tries: tries.get(id),
+  };
+}
+
+/** Each customer of a prediction in words: who it is, what it did, and why not the brand. */
+const customersOf = (row, brandId, decisions) =>
+  decisions.map((decision) => {
+    const kept = keptBrands(decision, row.stage, row.coefficients);
+    return {
+      persona: row.audience.personas.findIndex((p) => p.id === decision.customer.personaId),
+      outcome: decision.outcome,
+      brands: kept,
+      reason: kept.includes(brandId) ? null : reasonOf(decision, brandId, row.coefficients),
+    };
+  });
+
+/**
+ * Part of a finished run for a download: DOWNLOAD_PAGE predictions from
+ * `from`, each in detail with every brand, its customers one by one and its
+ * tries. `next` is where the next part starts, null at the end. A run that
+ * isn't the brand's has none.
+ *
+ * @param {{ id: string, name: string }} brand
+ */
+export async function readDownload(brand, runId, from = 0, { db = supabaseAdmin } = {}) {
+  const rows = must(
+    await db
+      .from('simulation_predictions')
+      .select(DETAIL_COLUMNS)
+      .eq('brand_id', brand.id)
+      .eq('run_id', runId)
+      .order('id')
+      .range(from, from + DOWNLOAD_PAGE - 1),
+    'download',
+  );
+  const [tracked, tries] = await Promise.all([
+    competitorNames(db, brand.id),
+    readTries(
+      brand.id,
+      rows.map((r) => r.id),
+      { db },
+    ),
+  ]);
+  return {
+    rows: rows.map((row) => {
+      const decisions = playAgain(row);
+      const { personas } = row.audience;
+      const total = personas.reduce((sum, p) => sum + p.share, 0);
+      return {
+        ...detailOf(row, brand, tracked, Infinity, decisions),
+        tries: tries.get(row.id),
+        personas: personas.map((p) => ({
+          name: p.name,
+          description: p.description ?? '',
+          share: (100 * p.share) / total,
+        })),
+        decisions: decisions && customersOf(row, brand.id, decisions),
+      };
+    }),
+    next: rows.length === DOWNLOAD_PAGE ? from + DOWNLOAD_PAGE : null,
   };
 }

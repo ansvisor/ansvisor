@@ -861,7 +861,8 @@
       "setGoal": "Ustawienie celu wymaga planu",
       "startSimulation": "Uruchomienie symulacji wymaga planu",
       "changeCustomers": "Zmiana klientów wymaga planu",
-      "askForMore": "Prośba o więcej wymaga planu"
+      "askForMore": "Prośba o więcej wymaga planu",
+      "saveTry": "Zapisanie próby wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -24176,7 +24177,15 @@
       },
       "failed": "Nie można teraz tego obliczyć.",
       "again": "Spróbuj ponownie",
-      "honest": "Zaznaczaj tylko to, co jest prawdą o Twojej marce. To pokazuje, co by się zmieniło, gdyby odpowiedzi to mówiły, a nie że tak będzie."
+      "honest": "Zaznaczaj tylko to, co jest prawdą o Twojej marce. To pokazuje, co by się zmieniło, gdyby odpowiedzi to mówiły, a nie że tak będzie.",
+      "save": "Zapisz tę próbę",
+      "saved": "Zapisano",
+      "savedTitle": "Zapisane próby",
+      "savedPrice": "Cena: {price}",
+      "show": "Pokaż",
+      "remove": "Usuń",
+      "full": "Dla jednego wyniku można zapisać 20 prób. Najpierw usuń jedną.",
+      "saveFailed": "Nie udało się. Spróbuj ponownie."
     },
     "more": {
       "ask": "Potrzebujesz więcej pytań?",
@@ -24197,6 +24206,62 @@
       "sentTitle": "Otrzymaliśmy Twoją prośbę",
       "sent": "Odpiszemy na adres {email}.",
       "close": "Zamknij"
+    },
+    "download": {
+      "button": "Pobierz wszystko",
+      "report": "Raport (PDF)",
+      "reportHint": "Krótki i łatwy w czytaniu, do udostępnienia.",
+      "noPdf": "PDF nie może jeszcze pokazać liter tego języka. Plik Excel zawiera wszystko.",
+      "table": "Wszystkie liczby (Excel)",
+      "tableHint": "Każde pytanie, co zrobił każdy klient, i zapisane próby.",
+      "working": "Przygotowywanie…",
+      "failed": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
+      "invented": "Klienci są wymyśleni. Odpowiedzi, które czytają, są prawdziwe.",
+      "untested": "Wyników nie porównano jeszcze z prawdziwymi wizytami.",
+      "average": "Średnia z {count, plural, one {# wyniku} few {# wyników} many {# wyników} other {# wyniku}}: każde pytanie na każdej platformie AI.",
+      "reasons": "Najczęstsze powody",
+      "questions": "Twoje pytania, od najsłabszego",
+      "you": "Ty",
+      "notHere": "(zobacz plik Excel)",
+      "sheets": {
+        "about": "Informacje",
+        "results": "Wyniki",
+        "brands": "Marki",
+        "reasons": "Powody",
+        "customers": "Klienci",
+        "decisions": "Decyzje",
+        "tries": "Zapisane próby"
+      },
+      "columns": {
+        "topic": "Temat",
+        "stage": "Etap",
+        "platform": "Platforma AI",
+        "brand": "Marka",
+        "answersFrom": "Odpowiedzi od",
+        "answersTo": "Odpowiedzi do",
+        "customersEach": "Klienci na pytanie",
+        "share": "Klienci (%)",
+        "measure": "Co jest liczone",
+        "low": "Prawdopodobnie od (%)",
+        "high": "Prawdopodobnie do (%)",
+        "rivalShare": "Konkurent (%)",
+        "reason": "Główny powód",
+        "answers": "Przeczytane odpowiedzi",
+        "named": "Odpowiedzi z nazwą marki",
+        "price": "Cena",
+        "currency": "Waluta",
+        "count": "Klienci",
+        "persona": "Typ klienta",
+        "looksFor": "Czego szuka",
+        "outOf": "Na 100 klientów",
+        "customer": "Klient nr",
+        "did": "Co zrobił",
+        "kept": "Marki wybrane lub zapamiętane",
+        "whyNot": "Dlaczego nie Ty",
+        "changes": "Co mówiłyby odpowiedzi",
+        "before": "Teraz (%)",
+        "after": "Potem (%)"
+      }
     }
   },
   "citations": {
@@ -26991,6 +27056,7 @@
         "actions": "Działania",
         "reports": "Raporty",
         "dashboards": "Pulpity",
+        "simulation": "Symulacja klientów",
         "ads": "Reklamy",
         "chat": "Czat",
         "activity_log": "Dziennik aktywności",

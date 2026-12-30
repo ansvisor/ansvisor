@@ -77,3 +77,22 @@ describe('the customer simulation tables', () => {
     expect(sql).not.toMatch(/\b(insert into|update public|delete from)\b/i);
   });
 });
+
+it('keeps saved tries for the servers only, each once, gone with its prediction (00817)', () => {
+  const tries = readFileSync(
+    join(process.cwd(), '../supabase/migrations/00817_simulation_tries.sql'),
+    'utf8',
+  )
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ');
+  expect(tries).toContain('alter table public.simulation_tries enable row level security');
+  expect(tries).toContain(
+    'revoke all on table public.simulation_tries from public, anon, authenticated',
+  );
+  expect(tries).not.toMatch(/create policy|to authenticated;/);
+  expect(tries).toContain('references public.simulation_predictions(id) on delete cascade');
+  expect(tries).toMatch(
+    /unique index if not exists \w+ on public\.simulation_tries \(prediction_id, choice_key\)/,
+  );
+  expect(tries).not.toMatch(/\b(insert into|update public|delete from)\b/i);
+});

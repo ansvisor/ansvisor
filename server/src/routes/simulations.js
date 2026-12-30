@@ -10,7 +10,7 @@ import {
   readCustomers,
   saveCustomers,
 } from '../lib/simulation/personas.js';
-import { readPrediction, readResults } from '../lib/simulation/results.js';
+import { readDownload, readPrediction, readResults } from '../lib/simulation/results.js';
 import { runSimulation, startSimulation } from '../lib/simulation/run.js';
 import {
   CUSTOMER_COUNTS,
@@ -18,6 +18,7 @@ import {
   readSetupScreen,
   saveSetup,
 } from '../lib/simulation/setup.js';
+import { deleteTry, saveTry } from '../lib/simulation/tries.js';
 import { readWhatIf } from '../lib/simulation/what-if.js';
 
 /**
@@ -41,7 +42,12 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
  *     for one that isn't the brand's;
  *   - GET /api/simulations/:brandId/predictions/:id/what-if?on=…&price=…: the
- *     same customers with the answers changed. Works it out, keeps nothing.
+ *     same customers with the answers changed. Works it out, keeps nothing;
+ *   - POST /api/simulations/:brandId/predictions/:id/tries { on, price }: keeps such
+ *     a try. 409 `full` past the most a prediction keeps;
+ *   - DELETE /api/simulations/:brandId/tries/:id: takes one away;
+ *   - GET /api/simulations/:brandId/runs/:id/download?from=…: a finished run in
+ *     parts, each customer's decision with it, for the file the browser makes.
  *
  * Everyone who may see the brand reads the results, without the coefficients
  * they were worked out with. A demo or stopped brand is refused before it gets here (demo-brand.js).
@@ -69,6 +75,13 @@ const whatIfQuery = z.object({
     .transform((on) => [on ?? []].flat()),
   price: z.coerce.number().positive().max(1e9).optional(),
 });
+
+const tryBody = z.object({
+  on: z.array(z.string().max(120)).max(50),
+  price: z.number().positive().max(1e9).nullable(),
+});
+
+const downloadQuery = z.object({ from: z.coerce.number().int().min(0).max(1e6).default(0) });
 
 /** A row's id from the path; one that is no uuid is no row. */
 function rowId(req) {
@@ -198,6 +211,39 @@ router.get('/:brandId/predictions/:id/what-if', async (req, res) => {
       : res.status(404).json({ error: 'Not found', code: 'not_found' });
   } catch (error) {
     return fail(req, res, error, 'simulation what-if error');
+  }
+});
+
+router.post('/:brandId/predictions/:id/tries', async (req, res) => {
+  try {
+    const parsed = tryBody.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const brand = await openBrand(req);
+    const saved = await saveTry(brand, rowId(req), parsed.data, { userId: req.user.id });
+    return res.status(201).json(saved);
+  } catch (error) {
+    return fail(req, res, error, 'simulation try save error');
+  }
+});
+
+router.delete('/:brandId/tries/:id', async (req, res) => {
+  try {
+    const brand = await openBrand(req);
+    await deleteTry(brand.id, rowId(req));
+    return res.json({ ok: true });
+  } catch (error) {
+    return fail(req, res, error, 'simulation try delete error');
+  }
+});
+
+router.get('/:brandId/runs/:id/download', async (req, res) => {
+  try {
+    const parsed = downloadQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    return res.json(await readDownload(brand, rowId(req), parsed.data.from));
+  } catch (error) {
+    return fail(req, res, error, 'simulation download error');
   }
 });
 

@@ -23,6 +23,7 @@ import {
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
+import { DownloadAll } from './_download';
 import { PredictionView } from './_prediction';
 import { ResultCard, ShareBars, TableOrList, Untested, usePercent } from './_result-parts';
 
@@ -206,7 +207,10 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
     // A picture leaves the page, so it says what it is too.
     <CardImageScope range={`${days} ${t('notForecast')}`}>
       <div className="space-y-4">
-        <Untested text={days} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Untested text={days} />
+          <DownloadAll brandId={brandId} results={results} days={days} />
+        </div>
         {stages.length > 1 && (
           <div className="flex flex-wrap items-center gap-2">
             {stages.map((id) => (

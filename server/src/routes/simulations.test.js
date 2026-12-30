@@ -16,7 +16,13 @@ vi.mock('../lib/simulation/setup.js', () => ({
   readSetupScreen: readScreen,
   saveSetup: save,
 }));
-vi.mock('../lib/simulation/results.js', () => ({ readResults: results, readPrediction: detail }));
+const [download, saveTry, deleteTry] = Array.from({ length: 3 }, () => vi.fn());
+vi.mock('../lib/simulation/results.js', () => ({
+  readResults: results,
+  readPrediction: detail,
+  readDownload: download,
+}));
+vi.mock('../lib/simulation/tries.js', () => ({ saveTry, deleteTry }));
 const whatIf = vi.fn();
 vi.mock('../lib/simulation/what-if.js', () => ({ readWhatIf: whatIf }));
 const [readCustomers, saveCustomers, forgetCustomers] = Array.from({ length: 3 }, () => vi.fn());
@@ -193,4 +199,46 @@ it('tries changed answers for everyone who may see the brand', async () => {
   assertBrandAccess.mockRejectedValue(refused({ status: 403 }));
   expect((await get(path))[0]).toBe(403);
   expect(whatIf).not.toHaveBeenCalled();
+});
+
+const send = async (method, path, body) => {
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/b1/${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  return [res.status, await res.json()];
+};
+
+it('keeps and takes away a try for who may work on the brand', async () => {
+  const path = `predictions/${PROMPT}/tries`;
+  const made = { on: ['first'], price: null };
+  saveTry.mockResolvedValue({ id: 't1' });
+  expect(await send('POST', path, made)).toEqual([201, { id: 't1' }]);
+  expect(saveTry).toHaveBeenCalledWith({ id: 'b1' }, PROMPT, made, { userId: 'u1' });
+  expect(await send('DELETE', `tries/${PROMPT}`)).toEqual([200, { ok: true }]);
+  expect(deleteTry).toHaveBeenCalledWith('b1', PROMPT);
+  vi.clearAllMocks();
+  expect((await send('POST', path, { on: 'first' }))[0]).toBe(400);
+  expect((await send('DELETE', 'tries/nonsense'))[0]).toBe(404);
+  assertRole.mockRejectedValue(refused({ status: 403 }));
+  expect((await send('POST', path, made))[0]).toBe(403);
+  expect((await send('DELETE', `tries/${PROMPT}`))[0]).toBe(403);
+  expect(saveTry).not.toHaveBeenCalled();
+  expect(deleteTry).not.toHaveBeenCalled();
+});
+
+it('gives a download in parts to everyone who may see the brand', async () => {
+  assertRole.mockRejectedValue(refused({ status: 403 }));
+  download.mockResolvedValue({ rows: [], next: null });
+  expect(await get(`runs/${PROMPT}/download`)).toEqual([200, { rows: [], next: null }]);
+  await get(`runs/${PROMPT}/download?from=25`);
+  expect(download.mock.calls.map((c) => c.slice(1))).toEqual([
+    [PROMPT, 0],
+    [PROMPT, 25],
+  ]);
+  expect((await get(`runs/${PROMPT}/download?from=-1`))[0]).toBe(400);
+  assertBrandAccess.mockRejectedValue(refused({ status: 403 }));
+  expect((await get(`runs/${PROMPT}/download`))[0]).toBe(403);
+  expect(download).toHaveBeenCalledTimes(2);
 });

@@ -15,18 +15,37 @@ const actions = vi.hoisted(() => ({
   getSimulationResults: vi.fn(),
   getSimulationPrediction: vi.fn(),
   getSimulationWhatIf: vi.fn(),
+  saveSimulationTry: vi.fn(),
+  deleteSimulationTry: vi.fn(),
+  getSimulationDownload: vi.fn(),
   startSimulation: vi.fn(),
   getSimulationCustomers: vi.fn(),
   saveSimulationCustomers: vi.fn(),
   forgetSimulationCustomers: vi.fn(),
 }));
 vi.mock('@/lib/actions/simulation', () => actions);
+const files = vi.hoisted(() => ({
+  getReportBranding: vi.fn(),
+  simulationPdf: vi.fn(),
+  saveBlob: vi.fn(),
+  noteExport: vi.fn(),
+  toastError: vi.fn(),
+}));
+vi.mock('@/lib/actions/white-label', () => ({ getReportBranding: files.getReportBranding }));
+vi.mock('./_report-pdf', () => ({ simulationPdf: files.simulationPdf }));
+vi.mock('@/lib/download', () => ({ saveBlob: files.saveBlob }));
+vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: files.noteExport }));
+vi.mock('sonner', () => ({ toast: { error: files.toastError } }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (pick: (s: object) => unknown) =>
-    pick({ activeBrandId: 'b1', brands: [], getActiveBrand: () => null }),
+    pick({
+      activeBrandId: 'b1',
+      brands: [{ id: 'b1', name: 'Our Shop', slug: 'our-shop' }],
+      getActiveBrand: () => null,
+    }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -347,6 +366,7 @@ const detail: PredictionDetail = {
       { key: 'absent', count: 20 },
     ],
   },
+  tries: [],
 };
 
 it('opens one result: whom they chose, why not the brand, and what the answers say', async () => {
@@ -605,4 +625,108 @@ it('offers to ask for more questions on the cloud, where there is something to b
   await show();
   expect(button('Contact us')).toBeDefined();
   vi.unstubAllEnvs();
+});
+
+const outcomesOf = (own: number) => ({
+  own,
+  rival: 100 - own,
+  asked: 0,
+  kept_looking: 0,
+  nobody: 0,
+});
+const tried = (id: string, share: number) => ({
+  id,
+  on: ['recommend' as const],
+  price: null,
+  after: { share, low: null, high: null, outcomes: outcomesOf(share) },
+});
+
+it('saves a try, shows it again and removes it', async () => {
+  actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
+  const before = { share: 20, low: 10, high: 30, outcomes: outcomesOf(20) };
+  const options = [{ id: 'recommend', on: false, effect: 28 }];
+  actions.getSimulationWhatIf.mockImplementation(async (_b, _id, { on }) => ({
+    before,
+    after: on.length ? tried('', 48).after : null,
+    options,
+    priceEffect: null,
+  }));
+  await show({ outcome: results([row('x1')]) });
+  await press('20%');
+  expect(button('Save this try')).toBeUndefined();
+  await act(async () => container.querySelector<HTMLElement>('li [role="checkbox"]')!.click());
+  actions.saveSimulationTry.mockResolvedValueOnce({ ok: false, failure: 'full' });
+  await press('Save this try');
+  expect(text()).toContain('You can save 20 tries for one result.');
+  actions.saveSimulationTry.mockResolvedValue({ ok: true, saved: tried('t1', 48) });
+  await press('Save this try');
+  expect(actions.saveSimulationTry).toHaveBeenCalledWith('b1', 'x1', {
+    on: ['recommend'],
+    price: null,
+  });
+  expect(text()).toContain('Saved tries');
+  expect(text()).toContain('20% → 48%');
+  expect(button('Saved')!.disabled).toBe(true);
+  await press('Clear');
+  await press('Show');
+  expect(container.querySelector('li [role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+    'true',
+  );
+  actions.deleteSimulationTry.mockResolvedValue({ ok: true });
+  await press('Remove');
+  expect(actions.deleteSimulationTry).toHaveBeenCalledWith('b1', 't1');
+  expect(text()).not.toContain('Saved tries');
+});
+
+it('shows saved tries to everyone, to change only for who may', async () => {
+  actions.getSimulationPrediction.mockResolvedValue({
+    ok: true,
+    prediction: { ...detail, tries: [tried('t1', 48)] },
+  });
+  await show({ role: 'analyst', outcome: results([row('x1')]) });
+  await press('20%');
+  expect(text()).toContain('20% → 48%');
+  expect(button('Show')).toBeDefined();
+  expect(button('Remove')).toBeUndefined();
+});
+
+it('downloads the whole simulation as one report, and says when it can’t', async () => {
+  const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const download = async (name: string) => {
+    await press('Download all');
+    await act(async () =>
+      items()
+        .find((i) => i.textContent!.startsWith(name))!
+        .click(),
+    );
+    await act(async () => new Promise((done) => setTimeout(done, 50)));
+  };
+  actions.getSimulationDownload
+    .mockResolvedValueOnce({
+      rows: [{ ...detail, personas: [], decisions: null }],
+      next: 25,
+    })
+    .mockResolvedValueOnce({ rows: [], next: null });
+  files.getReportBranding.mockResolvedValue({ ok: true, branding: null });
+  files.simulationPdf.mockResolvedValue(new Blob(['pdf']));
+  await show({ role: 'analyst', outcome: results([row('x1')]) });
+  await download('Report (PDF)');
+  expect(actions.getSimulationDownload.mock.calls).toEqual([
+    ['b1', 'r1', 0],
+    ['b1', 'r1', 25],
+  ]);
+  expect(files.simulationPdf.mock.calls[0][0]).toMatchObject({ brand: 'Our Shop' });
+  expect(files.saveBlob).toHaveBeenCalledWith(
+    expect.any(Blob),
+    'ansvisor_our-shop_customer-simulation_2026-12-30.pdf',
+  );
+  expect(files.noteExport).toHaveBeenCalledWith('b1', 'simulation', 'pdf', undefined);
+
+  // A kit that can't be read never turns into Ansvisor's look.
+  files.saveBlob.mockClear();
+  actions.getSimulationDownload.mockResolvedValue({ rows: [], next: null });
+  files.getReportBranding.mockResolvedValue({ ok: false, failure: 'failed' });
+  await download('Report (PDF)');
+  expect(files.toastError).toHaveBeenCalledWith("The file couldn't be made. Try again.");
+  expect(files.saveBlob).not.toHaveBeenCalled();
 });

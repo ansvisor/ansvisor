@@ -861,7 +861,8 @@
       "setGoal": "Fixer un objectif nécessite un forfait",
       "startSimulation": "Lancer une simulation nécessite un forfait",
       "changeCustomers": "Modifier les clients nécessite un forfait",
-      "askForMore": "Demander plus nécessite un forfait"
+      "askForMore": "Demander plus nécessite un forfait",
+      "saveTry": "Enregistrer un essai nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -24186,7 +24187,15 @@
       },
       "failed": "Le calcul est impossible pour le moment.",
       "again": "Réessayer",
-      "honest": "Cochez seulement ce qui est vrai de votre marque. Cela montre ce qui changerait si les réponses le disaient, pas qu’elles le diront."
+      "honest": "Cochez seulement ce qui est vrai de votre marque. Cela montre ce qui changerait si les réponses le disaient, pas qu’elles le diront.",
+      "save": "Enregistrer cet essai",
+      "saved": "Enregistré",
+      "savedTitle": "Essais enregistrés",
+      "savedPrice": "Prix : {price}",
+      "show": "Afficher",
+      "remove": "Retirer",
+      "full": "Vous pouvez enregistrer 20 essais par résultat. Retirez-en un d’abord.",
+      "saveFailed": "Cela n’a pas fonctionné. Réessayez."
     },
     "more": {
       "ask": "Il vous faut plus de questions ?",
@@ -24207,6 +24216,62 @@
       "sentTitle": "Nous avons reçu votre demande",
       "sent": "Nous répondrons à {email}.",
       "close": "Fermer"
+    },
+    "download": {
+      "button": "Tout télécharger",
+      "report": "Rapport (PDF)",
+      "reportHint": "Court et facile à lire, à partager.",
+      "noPdf": "Le PDF ne peut pas encore afficher les lettres de cette langue. Le fichier Excel contient tout.",
+      "table": "Tous les chiffres (Excel)",
+      "tableHint": "Chaque question, ce qu’a fait chaque client et vos essais enregistrés.",
+      "working": "Préparation…",
+      "failed": "Le fichier n’a pas pu être créé. Réessayez.",
+      "invented": "Les clients sont inventés. Les réponses qu’ils lisent sont réelles.",
+      "untested": "Les résultats n’ont pas encore été comparés à de vraies visites.",
+      "average": "Moyenne de {count, plural, one {# résultat} many {# résultats} other {# résultats}} : chaque question sur chaque plateforme d’IA.",
+      "reasons": "Les raisons les plus fréquentes",
+      "questions": "Vos questions, de la plus faible à la plus forte",
+      "you": "Vous",
+      "notHere": "(voir le fichier Excel)",
+      "sheets": {
+        "about": "À propos",
+        "results": "Résultats",
+        "brands": "Marques",
+        "reasons": "Raisons",
+        "customers": "Clients",
+        "decisions": "Décisions",
+        "tries": "Essais enregistrés"
+      },
+      "columns": {
+        "topic": "Thème",
+        "stage": "Étape",
+        "platform": "Plateforme d’IA",
+        "brand": "Marque",
+        "answersFrom": "Réponses du",
+        "answersTo": "Réponses au",
+        "customersEach": "Clients par question",
+        "share": "Clients (%)",
+        "measure": "Ce qui est compté",
+        "low": "Probable de (%)",
+        "high": "Probable à (%)",
+        "rivalShare": "Concurrent (%)",
+        "reason": "Raison principale",
+        "answers": "Réponses lues",
+        "named": "Réponses qui la citent",
+        "price": "Prix",
+        "currency": "Devise",
+        "count": "Clients",
+        "persona": "Type de client",
+        "looksFor": "Ce qu’il cherche",
+        "outOf": "Sur 100 clients",
+        "customer": "Client n°",
+        "did": "Ce qu’il a fait",
+        "kept": "Marques choisies ou retenues",
+        "whyNot": "Pourquoi pas vous",
+        "changes": "Ce que diraient les réponses",
+        "before": "Maintenant (%)",
+        "after": "Après (%)"
+      }
     }
   },
   "citations": {
@@ -27001,6 +27066,7 @@
         "actions": "Actions",
         "reports": "Rapports",
         "dashboards": "Tableaux de bord",
+        "simulation": "Simulation de clients",
         "ads": "Annonces",
         "chat": "Chat",
         "activity_log": "Journal d’activité",

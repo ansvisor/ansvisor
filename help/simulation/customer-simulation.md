@@ -1,11 +1,11 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, what if, shortlist, more questions, buy more questions]
+keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
-updated: 2026-12-30
-last_checked: 2026-12-30
+updated: 2026-12-31
+last_checked: 2026-12-31
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -43,3 +43,14 @@ Press a number to open it. You see whom the customers chose, the likely range, a
 In an opened result, **What if the answers said this?** lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same customers decide again, and you see how many would choose you **Now** and **With your ticks**.
 
 The number beside each line is how many customers it adds together with what is already ticked. **The difference is clear** appears only when the two likely ranges are apart. Tick only what is true of your brand. This shows what would change if the answers said it, not that they will. It asks no AI and changes nothing you have.
+
+## Saving a try
+Press **Save this try** to keep one. **Saved tries** lists what you changed and the result, with **Show** to tick the same again and **Remove**. Admins and managers can save up to 20 tries for one result.
+
+## Downloading everything
+On **Results**, press **Download all**:
+
+- **Report (PDF)** is short and made to share: how many customers ended up with you and each competitor, the most common reasons, your questions with the weakest first, and your saved tries. It can't show Arabic, Chinese, Japanese or Korean letters yet.
+- **All the numbers (Excel)** has a sheet each for results, brands, reasons, customers, what each customer did, and saved tries.
+
+Both cover the latest finished simulation, every stage and every AI platform, and say that it isn't a sales forecast. To take one card alone, use the picture button on it.

@@ -18,7 +18,7 @@ import { COEFFICIENTS, inPlay, keptBrands } from './engine.js';
  * rival. Where the brand was itself the closest, the gap is to an answer that
  * would have said everything they wanted.
  */
-function reasonOf(decision, ownId, k) {
+export function reasonOf(decision, ownId, k) {
   const { customer, scores, brandId } = decision;
   const own = scores.find((s) => s.brandId === ownId);
   if (!own) return { key: 'absent' };

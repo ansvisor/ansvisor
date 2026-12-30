@@ -861,7 +861,8 @@
       "setGoal": "Hedef koymak bir plan gerektirir",
       "startSimulation": "Simülasyon başlatmak için plan gerekir",
       "changeCustomers": "Müşterileri değiştirmek için plan gerekir",
-      "askForMore": "Daha fazlasını istemek için plan gerekir"
+      "askForMore": "Daha fazlasını istemek için plan gerekir",
+      "saveTry": "Deneme kaydetmek için plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -24174,7 +24175,15 @@
       },
       "failed": "Şu anda hesaplanamıyor.",
       "again": "Yeniden dene",
-      "honest": "Yalnızca markanız için doğru olanları işaretleyin. Bu, cevaplarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez."
+      "honest": "Yalnızca markanız için doğru olanları işaretleyin. Bu, cevaplarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez.",
+      "save": "Bu denemeyi kaydet",
+      "saved": "Kaydedildi",
+      "savedTitle": "Kayıtlı denemeler",
+      "savedPrice": "Fiyat: {price}",
+      "show": "Göster",
+      "remove": "Kaldır",
+      "full": "Bir sonuç için 20 deneme kaydedebilirsiniz. Önce birini kaldırın.",
+      "saveFailed": "Olmadı. Yeniden deneyin."
     },
     "more": {
       "ask": "Daha fazla soruya mı ihtiyacınız var?",
@@ -24195,6 +24204,62 @@
       "sentTitle": "İsteğiniz bize ulaştı",
       "sent": "{email} adresine cevap yazacağız.",
       "close": "Kapat"
+    },
+    "download": {
+      "button": "Hepsini indir",
+      "report": "Rapor (PDF)",
+      "reportHint": "Kısa ve kolay okunur, başkalarıyla paylaşmak için.",
+      "noPdf": "PDF bu dilin harflerini henüz gösteremiyor. Excel dosyasında her şey var.",
+      "table": "Bütün sayılar (Excel)",
+      "tableHint": "Her soru, her müşterinin ne yaptığı ve kaydettiğiniz denemeler.",
+      "working": "Hazırlanıyor…",
+      "failed": "Dosya hazırlanamadı. Yeniden deneyin.",
+      "invented": "Müşteriler uydurmadır. Okudukları cevaplar gerçektir.",
+      "untested": "Sonuçlar henüz gerçek ziyaretlerle karşılaştırılmadı.",
+      "average": "{count, plural, one {# sonucun} other {# sonucun}} ortalaması: her soru, her AI platformunda.",
+      "reasons": "En sık nedenler",
+      "questions": "Sorularınız, en zayıftan başlayarak",
+      "you": "Siz",
+      "notHere": "(Excel dosyasında)",
+      "sheets": {
+        "about": "Hakkında",
+        "results": "Sonuçlar",
+        "brands": "Markalar",
+        "reasons": "Nedenler",
+        "customers": "Müşteriler",
+        "decisions": "Kararlar",
+        "tries": "Kayıtlı denemeler"
+      },
+      "columns": {
+        "topic": "Konu",
+        "stage": "Aşama",
+        "platform": "AI platformu",
+        "brand": "Marka",
+        "answersFrom": "Cevapların ilk günü",
+        "answersTo": "Cevapların son günü",
+        "customersEach": "Her sorudaki müşteri sayısı",
+        "share": "Müşteri (%)",
+        "measure": "Neyi sayıyor",
+        "low": "Olası en az (%)",
+        "high": "Olası en çok (%)",
+        "rivalShare": "Rakip (%)",
+        "reason": "En sık neden",
+        "answers": "Okunan cevap",
+        "named": "Adının geçtiği cevap",
+        "price": "Fiyat",
+        "currency": "Para birimi",
+        "count": "Müşteri",
+        "persona": "Müşteri tipi",
+        "looksFor": "Ne arıyor",
+        "outOf": "100 müşteride",
+        "customer": "Müşteri no.",
+        "did": "Ne yaptı",
+        "kept": "Seçtiği ya da aklında tuttuğu markalar",
+        "whyNot": "Neden siz değil",
+        "changes": "Cevaplar ne derdi",
+        "before": "Şimdi (%)",
+        "after": "Sonra (%)"
+      }
     }
   },
   "citations": {
@@ -26989,6 +27054,7 @@
         "actions": "Aksiyonlar",
         "reports": "Raporlar",
         "dashboards": "Dashboard'lar",
+        "simulation": "Müşteri Simülasyonu",
         "ads": "Reklamlar",
         "chat": "Sohbet",
         "activity_log": "Etkinlik kaydı",

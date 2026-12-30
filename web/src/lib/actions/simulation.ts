@@ -17,7 +17,8 @@ import type {
   SimulationSetup,
 } from '@/lib/simulation/setup';
 import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/customers';
-import type { PredictionDetail, SimulationResults } from '@/lib/simulation/results';
+import type { DownloadPart } from '@/lib/simulation/download';
+import type { PredictionDetail, SavedTry, SimulationResults } from '@/lib/simulation/results';
 import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
 
 /**
@@ -28,18 +29,21 @@ import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/wh
 type Refusal = 'running' | 'invalid' | 'not_set_up';
 /** Why customers aren't saved: someone else changed them, or they are gone. */
 type CustomersRefusal = 'invalid' | 'changed' | 'not_found';
+/** Why a try isn't kept: the result has as many as it can. */
+type TryRefusal = 'invalid' | 'not_found' | 'full';
 const REFUSALS = new Set<unknown>([
   'running',
   'invalid',
   'not_set_up',
   'changed',
   'not_found',
-] satisfies (Refusal | CustomersRefusal)[]);
+  'full',
+] satisfies (Refusal | CustomersRefusal | TryRefusal)[]);
 
 type ApiResult<T, R> = { ok: true; data: T } | ReadFailure | { ok: false; failure: R };
 
 /** Calls the API as the person; a failure comes back as a value. */
-async function callApi<T, R extends Refusal | CustomersRefusal = Refusal>(
+async function callApi<T, R extends Refusal | CustomersRefusal | TryRefusal = Refusal>(
   brandId: string,
   path:
     | 'setup'
@@ -47,7 +51,9 @@ async function callApi<T, R extends Refusal | CustomersRefusal = Refusal>(
     | 'results'
     | 'customers'
     | `predictions/${string}`
-    | `customers/${string}`,
+    | `customers/${string}`
+    | `tries/${string}`
+    | `runs/${string}/download?from=${number}`,
   method: 'GET' | 'PUT' | 'POST' | 'DELETE',
   body?: unknown,
 ): Promise<ApiResult<T, R>> {
@@ -140,6 +146,45 @@ export async function getSimulationWhatIf(
   const path = `predictions/${encodeURIComponent(id)}/what-if?${whatIfQuery(choice)}` as const;
   const read = await callApi<WhatIf>(brandId, path, 'GET');
   return read.ok ? read.data : null;
+}
+
+export type TryFailure = ApiFailure | TryRefusal;
+
+/** Keeps a try; the API works its result out itself. */
+export async function saveSimulationTry(
+  brandId: string,
+  id: string,
+  choice: WhatIfChoice,
+): Promise<{ ok: true; saved: SavedTry } | { ok: false; failure: TryFailure }> {
+  await assertWritable({ brandId });
+  const path = `predictions/${encodeURIComponent(id)}/tries` as const;
+  const kept = await callApi<SavedTry, TryRefusal>(brandId, path, 'POST', choice);
+  return kept.ok ? { ok: true, saved: kept.data } : { ok: false, failure: kept.failure };
+}
+
+/** Takes a saved try away. One already gone is as good. */
+export async function deleteSimulationTry(
+  brandId: string,
+  id: string,
+): Promise<{ ok: true } | { ok: false; failure: TryFailure }> {
+  await assertWritable({ brandId });
+  const path = `tries/${encodeURIComponent(id)}` as const;
+  const gone = await callApi<unknown, TryRefusal>(brandId, path, 'DELETE');
+  return gone.ok || gone.failure === 'not_found'
+    ? { ok: true }
+    : { ok: false, failure: gone.failure };
+}
+
+/** One part of a finished run, for a download. Throws when it can't be read. */
+export async function getSimulationDownload(
+  brandId: string,
+  runId: string,
+  from: number,
+): Promise<DownloadPart> {
+  const path = `runs/${encodeURIComponent(runId)}/download?from=${from}` as const;
+  const read = await callApi<DownloadPart>(brandId, path, 'GET');
+  if (!read.ok) throw new Error(`simulation download: ${read.failure}`);
+  return read.data;
 }
 
 /** The invented customers, for admins and managers. Throws when they can't be read. */

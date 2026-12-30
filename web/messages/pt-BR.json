@@ -861,7 +861,8 @@
       "setGoal": "Definir uma meta requer um plano",
       "startSimulation": "Iniciar uma simulação exige um plano",
       "changeCustomers": "Mudar os clientes exige um plano",
-      "askForMore": "Pedir mais exige um plano"
+      "askForMore": "Pedir mais exige um plano",
+      "saveTry": "Salvar um teste exige um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -24184,7 +24185,15 @@
       },
       "failed": "Não é possível calcular agora.",
       "again": "Tentar de novo",
-      "honest": "Marque só o que é verdade sobre a sua marca. Isto mostra o que mudaria se as respostas dissessem isso, não que elas vão dizer."
+      "honest": "Marque só o que é verdade sobre a sua marca. Isto mostra o que mudaria se as respostas dissessem isso, não que elas vão dizer.",
+      "save": "Salvar este teste",
+      "saved": "Salvo",
+      "savedTitle": "Testes salvos",
+      "savedPrice": "Preço: {price}",
+      "show": "Mostrar",
+      "remove": "Remover",
+      "full": "Você pode salvar 20 testes por resultado. Remova um primeiro.",
+      "saveFailed": "Não deu certo. Tente de novo."
     },
     "more": {
       "ask": "Precisa de mais perguntas?",
@@ -24205,6 +24214,62 @@
       "sentTitle": "Recebemos sua solicitação",
       "sent": "Responderemos para {email}.",
       "close": "Fechar"
+    },
+    "download": {
+      "button": "Baixar tudo",
+      "report": "Relatório (PDF)",
+      "reportHint": "Curto e fácil de ler, para compartilhar.",
+      "noPdf": "O PDF ainda não consegue mostrar as letras deste idioma. O arquivo do Excel tem tudo.",
+      "table": "Todos os números (Excel)",
+      "tableHint": "Cada pergunta, o que cada cliente fez e seus testes salvos.",
+      "working": "Preparando…",
+      "failed": "Não foi possível criar o arquivo. Tente de novo.",
+      "invented": "Os clientes são inventados. As respostas que eles leem são reais.",
+      "untested": "Os resultados ainda não foram comparados com visitas reais.",
+      "average": "Média de {count, plural, one {# resultado} many {# resultados} other {# resultados}}: cada pergunta em cada plataforma de IA.",
+      "reasons": "Os motivos mais comuns",
+      "questions": "Suas perguntas, da mais fraca à mais forte",
+      "you": "Você",
+      "notHere": "(veja o arquivo do Excel)",
+      "sheets": {
+        "about": "Sobre",
+        "results": "Resultados",
+        "brands": "Marcas",
+        "reasons": "Motivos",
+        "customers": "Clientes",
+        "decisions": "Decisões",
+        "tries": "Testes salvos"
+      },
+      "columns": {
+        "topic": "Tópico",
+        "stage": "Etapa",
+        "platform": "Plataforma de IA",
+        "brand": "Marca",
+        "answersFrom": "Respostas de",
+        "answersTo": "Respostas até",
+        "customersEach": "Clientes por pergunta",
+        "share": "Clientes (%)",
+        "measure": "O que conta",
+        "low": "Provável de (%)",
+        "high": "Provável até (%)",
+        "rivalShare": "Concorrente (%)",
+        "reason": "Motivo principal",
+        "answers": "Respostas lidas",
+        "named": "Respostas que a citam",
+        "price": "Preço",
+        "currency": "Moeda",
+        "count": "Clientes",
+        "persona": "Tipo de cliente",
+        "looksFor": "O que procura",
+        "outOf": "De 100 clientes",
+        "customer": "Cliente nº",
+        "did": "O que fez",
+        "kept": "Marcas escolhidas ou lembradas",
+        "whyNot": "Por que não você",
+        "changes": "O que as respostas diriam",
+        "before": "Agora (%)",
+        "after": "Depois (%)"
+      }
     }
   },
   "citations": {
@@ -26999,6 +27064,7 @@
         "actions": "Ações",
         "reports": "Relatórios",
         "dashboards": "Painéis",
+        "simulation": "Simulação de clientes",
         "ads": "Anúncios",
         "chat": "Chat",
         "activity_log": "Registro de atividades",

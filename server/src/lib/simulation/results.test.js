@@ -4,7 +4,7 @@ vi.mock('../../config/supabase.js', () => ({ default: {} }));
 const { COEFFICIENTS, keptBrands, simulate } = await import('./engine.js');
 const { explain, factsOf } = await import('./explain.js');
 const { predictionRow } = await import('./predictions.js');
-const { readPrediction, readResults } = await import('./results.js');
+const { DOWNLOAD_PAGE, readDownload, readPrediction, readResults } = await import('./results.js');
 const { memoryDb } = await import('./memory-db.test-util.js');
 
 const BRAND = { id: 'b1', name: 'Our Shop' };
@@ -172,5 +172,48 @@ describe('readPrediction', () => {
   it('leaves the reasons out for a prediction of older rules', async () => {
     const db = memoryDb(tables([row('x1', { engine_version: 0 })]));
     expect((await readPrediction(BRAND, 'x1', { db })).why).toBeNull();
+  });
+});
+
+describe('readDownload', () => {
+  const tried = { id: 't1', brand_id: 'b1', prediction_id: 'x1', changes: ['first'], price: null };
+
+  it('gives every customer, adding up to the result, without the coefficients', async () => {
+    const db = memoryDb({
+      ...tables([row('x1'), row('x2', { run_id: 'r1' }), row('x3', { brand_id: 'b2' })]),
+      simulation_tries: [
+        { ...tried, result: { share: 60 } },
+        { ...tried, id: 't2', brand_id: 'b2', result: { share: 1 } },
+      ],
+    });
+    const { rows, next } = await readDownload(BRAND, 'r2', 0, { db });
+    expect(next).toBeNull();
+    expect(rows.map((r) => r.id)).toEqual(['x1']);
+    const [found] = rows;
+    expect(found.personas).toEqual([{ name: 'Runner', description: '', share: 100 }]);
+    expect(found.decisions).toHaveLength(100);
+    const own = found.decisions.filter((d) => d.brands.includes('b1'));
+    expect(own).toHaveLength(found.share);
+    expect(found.decisions.filter((d) => d.reason)).toHaveLength(found.why.missed);
+    expect(own.every((d) => d.persona === 0 && d.reason === null)).toBe(true);
+    expect(found.tries).toEqual([{ id: 't1', on: ['first'], price: null, after: { share: 60 } }]);
+    expect(JSON.stringify(rows)).not.toMatch(/7\.123|threshold|aiTrust|readDepth/);
+  });
+
+  it('goes on where the part before ended', async () => {
+    const many = Array.from({ length: DOWNLOAD_PAGE + 1 }, (_, i) =>
+      row(`x${String(i).padStart(2, '0')}`),
+    );
+    const db = memoryDb(tables(many));
+    const first = await readDownload(BRAND, 'r2', 0, { db });
+    expect([first.rows.length, first.next]).toEqual([DOWNLOAD_PAGE, DOWNLOAD_PAGE]);
+    const last = await readDownload(BRAND, 'r2', first.next, { db });
+    expect([last.rows.map((r) => r.id), last.next]).toEqual([['x25'], null]);
+  });
+
+  it('gives a prediction of older rules without its customers', async () => {
+    const db = memoryDb(tables([row('x1', { engine_version: 0 })]));
+    const { rows } = await readDownload(BRAND, 'r2', 0, { db });
+    expect(rows[0]).toMatchObject({ why: null, decisions: null });
   });
 });

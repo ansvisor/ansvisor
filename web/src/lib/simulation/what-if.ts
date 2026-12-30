@@ -45,3 +45,7 @@ export function verdictOf(before: WhatIfSide, after: WhatIfSide): 'clear' | 'uns
   if (after.share <= before.share) return 'none';
   return after.low !== null && before.high !== null && after.low > before.high ? 'clear' : 'unsure';
 }
+
+/** Whether two choices change the same, in whatever order they were ticked. */
+export const sameChoice = (a: WhatIfChoice, b: WhatIfChoice) =>
+  a.price === b.price && [...a.on].sort().join('\n') === [...b.on].sort().join('\n');

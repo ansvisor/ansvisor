@@ -25,6 +25,7 @@ import {
   type ResultNeed,
   type ResultRow,
 } from '@/lib/simulation/results';
+import { reasonText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { WhatIfCard } from './_what-if';
 import {
@@ -131,9 +132,9 @@ export function PredictionView({
 
 function Detail({ brandId, detail }: { brandId: string; detail: PredictionDetail }) {
   const t = useTranslations('simulation.results');
+  const tAll = useTranslations('simulation');
   const percent = usePercent();
   const { stage, why, needs, brands } = detail;
-  const needLabel = (id?: string) => needs.find((n) => n.id === id)?.label ?? '';
   const most = why?.reasons[0]?.count ?? 1;
 
   return (
@@ -180,9 +181,7 @@ function Detail({ brandId, detail }: { brandId: string; detail: PredictionDetail
           <ul className="@container space-y-2.5">
             {why.reasons.slice(0, REASONS).map((reason) => (
               <li key={`${reason.key}:${reason.needId ?? ''}`} className={BAR_ROW}>
-                <span className={BAR_LABEL}>
-                  {t(`reasons.${reason.key}`, { need: needLabel(reason.needId) })}
-                </span>
+                <span className={BAR_LABEL}>{reasonText(tAll, reason, needs)}</span>
                 <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
                   <span
                     className="block h-full rounded-full bg-muted-foreground/40"

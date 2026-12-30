@@ -861,7 +861,8 @@
       "setGoal": "Een doel instellen vereist een abonnement",
       "startSimulation": "Voor het starten van een simulatie is een abonnement nodig",
       "changeCustomers": "Voor het wijzigen van de klanten is een abonnement nodig",
-      "askForMore": "Om meer te vragen is een abonnement nodig"
+      "askForMore": "Om meer te vragen is een abonnement nodig",
+      "saveTry": "Om een poging te bewaren is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -24182,7 +24183,15 @@
       },
       "failed": "Dit kan nu niet worden berekend.",
       "again": "Opnieuw proberen",
-      "honest": "Vink alleen aan wat klopt voor uw merk. Dit toont wat er zou veranderen als de antwoorden het zeiden, niet dat ze dat gaan doen."
+      "honest": "Vink alleen aan wat klopt voor uw merk. Dit toont wat er zou veranderen als de antwoorden het zeiden, niet dat ze dat gaan doen.",
+      "save": "Deze poging bewaren",
+      "saved": "Bewaard",
+      "savedTitle": "Bewaarde pogingen",
+      "savedPrice": "Prijs: {price}",
+      "show": "Tonen",
+      "remove": "Verwijderen",
+      "full": "U kunt 20 pogingen per resultaat bewaren. Verwijder er eerst een.",
+      "saveFailed": "Dat is niet gelukt. Probeer het opnieuw."
     },
     "more": {
       "ask": "Hebt u meer vragen nodig?",
@@ -24203,6 +24212,62 @@
       "sentTitle": "We hebben uw aanvraag ontvangen",
       "sent": "We antwoorden op {email}.",
       "close": "Sluiten"
+    },
+    "download": {
+      "button": "Alles downloaden",
+      "report": "Rapport (PDF)",
+      "reportHint": "Kort en makkelijk te lezen, om te delen.",
+      "noPdf": "De PDF kan de letters van deze taal nog niet tonen. In het Excel-bestand staat alles.",
+      "table": "Alle cijfers (Excel)",
+      "tableHint": "Elke vraag, wat elke klant deed en uw bewaarde pogingen.",
+      "working": "Voorbereiden…",
+      "failed": "Het bestand kon niet worden gemaakt. Probeer het opnieuw.",
+      "invented": "De klanten zijn verzonnen. De antwoorden die ze lezen zijn echt.",
+      "untested": "De resultaten zijn nog niet vergeleken met echte bezoeken.",
+      "average": "Gemiddelde van {count, plural, one {# resultaat} other {# resultaten}}: elke vraag op elk AI-platform.",
+      "reasons": "De meest voorkomende redenen",
+      "questions": "Uw vragen, de zwakste eerst",
+      "you": "U",
+      "notHere": "(zie het Excel-bestand)",
+      "sheets": {
+        "about": "Over",
+        "results": "Resultaten",
+        "brands": "Merken",
+        "reasons": "Redenen",
+        "customers": "Klanten",
+        "decisions": "Beslissingen",
+        "tries": "Bewaarde pogingen"
+      },
+      "columns": {
+        "topic": "Onderwerp",
+        "stage": "Fase",
+        "platform": "AI-platform",
+        "brand": "Merk",
+        "answersFrom": "Antwoorden vanaf",
+        "answersTo": "Antwoorden tot en met",
+        "customersEach": "Klanten per vraag",
+        "share": "Klanten (%)",
+        "measure": "Wat het telt",
+        "low": "Waarschijnlijk van (%)",
+        "high": "Waarschijnlijk tot (%)",
+        "rivalShare": "Concurrent (%)",
+        "reason": "Belangrijkste reden",
+        "answers": "Gelezen antwoorden",
+        "named": "Antwoorden die het noemen",
+        "price": "Prijs",
+        "currency": "Valuta",
+        "count": "Klanten",
+        "persona": "Type klant",
+        "looksFor": "Wat de klant zoekt",
+        "outOf": "Van 100 klanten",
+        "customer": "Klant nr.",
+        "did": "Wat de klant deed",
+        "kept": "Gekozen of onthouden merken",
+        "whyNot": "Waarom u niet",
+        "changes": "Wat de antwoorden zouden zeggen",
+        "before": "Nu (%)",
+        "after": "Daarna (%)"
+      }
     }
   },
   "citations": {
@@ -26997,6 +27062,7 @@
         "actions": "Acties",
         "reports": "Rapporten",
         "dashboards": "Dashboards",
+        "simulation": "Klantsimulatie",
         "ads": "Advertenties",
         "chat": "Chat",
         "activity_log": "Activiteitenlog",
