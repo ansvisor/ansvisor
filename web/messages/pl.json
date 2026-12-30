@@ -14851,6 +14851,71 @@
       "failed": "Błąd agenta"
     },
     "library": {
+      "result": {
+        "column": "Wynik",
+        "info": "30 dni kończących się w 30., 60. i 90. dniu po publikacji w porównaniu z 30 dniami przed nią. Wiersz pokazuje najnowszy gotowy pomiar. Wynik opiera się na cytowaniach AI: potrzeba co najmniej 10 oraz zmiany o 20% i 5 cytowań.",
+        "filters": {
+          "all": "Wszystkie",
+          "gained": "Wzrost",
+          "flat": "Bez wyraźnej zmiany",
+          "lost": "Spadek",
+          "early": "Za wcześnie"
+        },
+        "states": {
+          "gained": "Wzrost",
+          "flat": "Bez wyraźnej zmiany",
+          "lost": "Spadek",
+          "low": "Mała próba",
+          "early": "Za wcześnie",
+          "noAddress": "Brak adresu strony",
+          "offDomain": "Poza Twoimi domenami",
+          "untracked": "Nieśledzone",
+          "trackedLate": "Nie można porównać",
+          "trackingChanged": "Nie można porównać"
+        },
+        "first": "Pierwszy wynik: {date}",
+        "fromTo": "Cytowania: {prev} → {cur}",
+        "count": "{count, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}}",
+        "day": "Dzień {day}",
+        "open": "Otwórz kartę wyników: {title}",
+        "empty": "Żadna opublikowana strona nie ma tego wyniku.",
+        "loadError": "Nie udało się załadować wyniku.",
+        "retry": "Ponów",
+        "card": {
+          "title": "Karta wyników treści",
+          "published": "Opublikowano: {date}",
+          "stages": "Dni po publikacji",
+          "ready": "Gotowe: {date}",
+          "earlyTitle": "Pierwszy wynik: {date}",
+          "earlyBody": "Nie porównujemy, zanim nie minie 30 pełnych dni.",
+          "notMeasured": "Nie zmierzono",
+          "nothingBefore": "Brak danych sprzed publikacji",
+          "notCompared": "Nie można porównać",
+          "before": "wcześniej {count}",
+          "note": "30 dni kończących się w dniu {day} porównujemy z 30 dniami przed publikacją. Ta strona może nie być jedynym powodem zmiany.",
+          "noteNew": "To 30 dni kończących się w dniu {day}. Strona jest nowa, więc nie ma wcześniejszych danych do porównania. Wpływ mogły mieć też inne czynniki."
+        },
+        "why": {
+          "noAddress": "Ta strona jest oznaczona jako opublikowana bez adresu, więc nie ma wyniku. Podaj adres przyciskiem Opublikowane w edytorze.",
+          "offDomain": "Adres tej strony nie należy do domen Twojej marki, więc nie można zmierzyć jej wyników.",
+          "untracked": "Twoje prompty nie były śledzone przez całe te 30 dni, więc nie można policzyć cytowań.",
+          "trackedLate": "Twoje prompty nie były śledzone przez całe 30 dni przed publikacją, więc nie można porównać cytowań.",
+          "trackingChanged": "Śledzono znacznie więcej lub znacznie mniej odpowiedzi AI niż przed publikacją, więc nie można rzetelnie porównać cytowań."
+        },
+        "clicks": {
+          "none": "Kliknięcia z Google wymagają Search Console.",
+          "late": "W Search Console nie ma jeszcze ostatnich dni tego okresu.",
+          "kept": "Search Console przechowuje ograniczoną liczbę dni i nie obejmuje już tego okresu.",
+          "before": "Search Console nie obejmuje całych 30 dni przed publikacją, więc kliknięcia nie są porównywane."
+        },
+        "improve": {
+          "lost": "Do dnia {day} strona straciła cytowania.",
+          "flat": "Do dnia {day} nie widać wyraźnej zmiany.",
+          "low": "Do dnia {day} jest mało cytowań.",
+          "body": "Wzmocnij stronę pod dzisiejsze odpowiedzi AI.",
+          "button": "Popraw"
+        }
+      },
       "export": {
         "button": "Eksportuj",
         "hint": "Pobierz wymienione tutaj wersje robocze wraz z ich stronami",
