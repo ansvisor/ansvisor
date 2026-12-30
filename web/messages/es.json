@@ -24740,7 +24740,7 @@
       "title": "Precios distintos a los de tu catálogo",
       "description": "Tus productos cuyo precio en una respuesta de IA no es el de tu catálogo, en los últimos {days} días.",
       "infoLabel": "Cómo se comparan los precios",
-      "info": "Solo cuentan las tarjetas que llevan a tu propio sitio, no las de revendedores ni marketplaces. Los precios se comparan en la moneda propia de cada país, y tanto tu precio como tu precio de oferta se dan por buenos. Las diferencias del 1 % o menos no cuentan. Se omiten las respuestas anteriores al último cambio de tu precio.",
+      "info": "Solo cuentan las tarjetas que llevan a tu propio sitio, no las de revendedores ni marketplaces. Los precios se comparan en la moneda propia de cada país, y tanto tu precio como tu precio de oferta se dan por buenos. Las diferencias del 1 % o menos no cuentan. Se omiten las respuestas anteriores al último cambio de tu precio. No cuentan los productos que solo coinciden con tu catálogo por un nombre parecido.",
       "higher": "{amount} más alto · {percent}",
       "lower": "{amount} más bajo · {percent}",
       "inAnswer": "En la respuesta de IA",

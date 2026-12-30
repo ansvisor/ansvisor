@@ -24742,7 +24742,7 @@
       "title": "Prijzen die afwijken van je catalogus",
       "description": "Je producten waarvan de prijs in een AI-antwoord niet die in je catalogus is, in de laatste {days} dagen.",
       "infoLabel": "Hoe prijzen worden vergeleken",
-      "info": "Alleen kaarten die naar je eigen site leiden tellen mee, niet die van wederverkopers of marktplaatsen. Prijzen worden vergeleken in de eigen valuta van elk land; zowel je prijs als je actieprijs geldt als juist. Verschillen van 1% of minder tellen niet. Antwoorden van vóór je laatste prijswijziging worden overgeslagen.",
+      "info": "Alleen kaarten die naar je eigen site leiden tellen mee, niet die van wederverkopers of marktplaatsen. Prijzen worden vergeleken in de eigen valuta van elk land; zowel je prijs als je actieprijs geldt als juist. Verschillen van 1% of minder tellen niet. Antwoorden van vóór je laatste prijswijziging worden overgeslagen. Producten die alleen op een vergelijkbare naam met je catalogus overeenkomen, tellen niet mee.",
       "higher": "{amount} hoger · {percent}",
       "lower": "{amount} lager · {percent}",
       "inAnswer": "In het AI-antwoord",

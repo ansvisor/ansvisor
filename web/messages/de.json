@@ -24746,7 +24746,7 @@
       "title": "Preise, die vom Katalog abweichen",
       "description": "Ihre Produkte, deren Preis in einer KI-Antwort in den letzten {days} Tagen nicht dem in Ihrem Katalog entsprach.",
       "infoLabel": "So werden Preise verglichen",
-      "info": "Nur Karten, die zu Ihrer eigenen Website führen, zählen, nicht die von Händlern oder Marktplätzen. Verglichen wird in der eigenen Währung jedes Landes; Ihr Preis und Ihr Angebotspreis gelten beide als richtig. Abweichungen bis 1 % zählen nicht. Antworten vor Ihrer letzten Preisänderung werden übersprungen.",
+      "info": "Nur Karten, die zu Ihrer eigenen Website führen, zählen, nicht die von Händlern oder Marktplätzen. Verglichen wird in der eigenen Währung jedes Landes; Ihr Preis und Ihr Angebotspreis gelten beide als richtig. Abweichungen bis 1 % zählen nicht. Antworten vor Ihrer letzten Preisänderung werden übersprungen. Produkte, die nur über einen ähnlichen Namen Ihrem Katalog zugeordnet sind, zählen nicht.",
       "higher": "{amount} höher · {percent}",
       "lower": "{amount} niedriger · {percent}",
       "inAnswer": "In der KI-Antwort",

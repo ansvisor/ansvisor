@@ -24736,7 +24736,7 @@
       "title": "Ceny inne niż w katalogu",
       "description": "Twoje produkty, których cena w odpowiedzi AI różni się od ceny w katalogu, z ostatnich {days} dni.",
       "infoLabel": "Jak porównujemy ceny",
-      "info": "Liczą się tylko karty prowadzące do Twojej witryny, a nie do sprzedawców czy marketplace'ów. Ceny porównujemy w walucie danego kraju; za poprawną uznajemy zarówno cenę zwykłą, jak i promocyjną. Różnice do 1% się nie liczą. Odpowiedzi sprzed ostatniej zmiany Twojej ceny są pomijane.",
+      "info": "Liczą się tylko karty prowadzące do Twojej witryny, a nie do sprzedawców czy marketplace'ów. Ceny porównujemy w walucie danego kraju; za poprawną uznajemy zarówno cenę zwykłą, jak i promocyjną. Różnice do 1% się nie liczą. Odpowiedzi sprzed ostatniej zmiany Twojej ceny są pomijane. Nie liczą się produkty dopasowane do katalogu tylko po podobnej nazwie.",
       "higher": "{amount} więcej · {percent}",
       "lower": "{amount} mniej · {percent}",
       "inAnswer": "W odpowiedzi AI",

@@ -49,9 +49,9 @@ Each shelf shows a question's latest products in order, with their photos, price
 
 ## Prices that differ from your catalog
 
-On **Shelf**, once a catalog is connected, **Prices that differ from your catalog** lists your products whose latest price in an AI answer isn't yours, over the last 7 days. Each row shows both prices, the answer, your product page and how many days it was seen.
+On **Shelf**, once a catalog is connected, **Prices that differ from your catalog** lists your products whose latest price in an AI answer isn't yours, over the last 7 days. Each row shows both prices, the answer, your product page and on how many days it was wrong.
 
-- Only cards that link to your own site count.
+- Only cards that link to your own site count, and never a product matched only by a similar name.
 - Prices are compared only in the country's own currency. A product with no target countries is compared in your brand's country.
 - A price within 1% of any variant's price or sale price counts as right.
 - An answer given before your price last changed is skipped.

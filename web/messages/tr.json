@@ -24734,7 +24734,7 @@
       "title": "Kataloğunuzdan farklı fiyatlar",
       "description": "Son {days} günde AI yanıtlarındaki fiyatı kataloğunuzdaki fiyatla aynı olmayan ürünleriniz.",
       "infoLabel": "Fiyatlar nasıl karşılaştırılıyor",
-      "info": "Yalnızca alışveriş yapanları sizin sitenize götüren kartlar sayılır; satıcı ve pazaryeri kartları sayılmaz. Fiyatlar her ülkenin kendi para biriminde karşılaştırılır; hem normal hem indirimli fiyatınız doğru sayılır. %1 ve altındaki farklar sayılmaz. Fiyatınız son değişmeden önce verilen yanıtlar atlanır.",
+      "info": "Yalnızca alışveriş yapanları sizin sitenize götüren kartlar sayılır; satıcı ve pazaryeri kartları sayılmaz. Fiyatlar her ülkenin kendi para biriminde karşılaştırılır; hem normal hem indirimli fiyatınız doğru sayılır. %1 ve altındaki farklar sayılmaz. Fiyatınız son değişmeden önce verilen yanıtlar atlanır. Kataloğunuzla yalnızca adı benzediği için eşleşen ürünler sayılmaz.",
       "higher": "{amount} yüksek · {percent}",
       "lower": "{amount} düşük · {percent}",
       "inAnswer": "AI yanıtında",

@@ -24746,7 +24746,7 @@
       "title": "Prix différents de votre catalogue",
       "description": "Vos produits dont le prix dans une réponse d'IA n'est pas celui de votre catalogue, sur les {days} derniers jours.",
       "infoLabel": "Comment les prix sont comparés",
-      "info": "Seules comptent les fiches qui mènent à votre propre site, pas celles des revendeurs ou des places de marché. Les prix sont comparés dans la devise propre à chaque pays ; votre prix et votre prix soldé sont tous deux considérés comme justes. Les écarts de 1 % ou moins ne comptent pas. Les réponses antérieures au dernier changement de votre prix sont ignorées.",
+      "info": "Seules comptent les fiches qui mènent à votre propre site, pas celles des revendeurs ou des places de marché. Les prix sont comparés dans la devise propre à chaque pays ; votre prix et votre prix soldé sont tous deux considérés comme justes. Les écarts de 1 % ou moins ne comptent pas. Les réponses antérieures au dernier changement de votre prix sont ignorées. Les produits rapprochés de votre catalogue uniquement par un nom similaire ne comptent pas.",
       "higher": "{amount} de plus · {percent}",
       "lower": "{amount} de moins · {percent}",
       "inAnswer": "Dans la réponse d'IA",

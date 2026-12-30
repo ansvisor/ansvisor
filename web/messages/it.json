@@ -24742,7 +24742,7 @@
       "title": "Prezzi diversi dal tuo catalogo",
       "description": "I tuoi prodotti il cui prezzo in una risposta AI non è quello del tuo catalogo, negli ultimi {days} giorni.",
       "infoLabel": "Come vengono confrontati i prezzi",
-      "info": "Contano solo le schede che portano al tuo sito, non quelle di rivenditori o marketplace. I prezzi sono confrontati nella valuta di ciascun paese; valgono come giusti sia il tuo prezzo sia quello scontato. Le differenze fino all'1% non contano. Le risposte precedenti all'ultima modifica del tuo prezzo vengono saltate.",
+      "info": "Contano solo le schede che portano al tuo sito, non quelle di rivenditori o marketplace. I prezzi sono confrontati nella valuta di ciascun paese; valgono come giusti sia il tuo prezzo sia quello scontato. Le differenze fino all'1% non contano. Le risposte precedenti all'ultima modifica del tuo prezzo vengono saltate. Non contano i prodotti abbinati al tuo catalogo solo per un nome simile.",
       "higher": "{amount} in più · {percent}",
       "lower": "{amount} in meno · {percent}",
       "inAnswer": "Nella risposta AI",

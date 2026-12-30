@@ -24744,7 +24744,7 @@
       "title": "Preços diferentes do seu catálogo",
       "description": "Seus produtos cujo preço em uma resposta de IA não é o do seu catálogo, nos últimos {days} dias.",
       "infoLabel": "Como os preços são comparados",
-      "info": "Só contam os cards que levam ao seu próprio site, não os de revendedores ou marketplaces. Os preços são comparados na moeda de cada país, e tanto o seu preço quanto o promocional contam como certos. Diferenças de 1% ou menos não contam. Respostas anteriores à última mudança do seu preço são ignoradas.",
+      "info": "Só contam os cards que levam ao seu próprio site, não os de revendedores ou marketplaces. Os preços são comparados na moeda de cada país, e tanto o seu preço quanto o promocional contam como certos. Diferenças de 1% ou menos não contam. Respostas anteriores à última mudança do seu preço são ignoradas. Produtos associados ao seu catálogo só por um nome parecido não contam.",
       "higher": "{amount} a mais · {percent}",
       "lower": "{amount} a menos · {percent}",
       "inAnswer": "Na resposta de IA",

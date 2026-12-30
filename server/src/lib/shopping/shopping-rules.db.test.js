@@ -93,4 +93,13 @@ describe.skipIf(!bin)('the catalog rules on a real Postgres', () => {
     const { products } = read('shopping_price_differences', 'a');
     expect(products[0]).toMatchObject({ title: 'YES 8 dates of cards', days: 7 });
   });
+
+  it('counts the days only of the platforms and countries that still differ', () => {
+    const { products } = read('shopping_price_differences', 'a');
+    const of = (title) => products.find((p) => p.title === `YES ${title}`);
+    // Three wrong days on the one that is right now: none of them counts.
+    expect(of('one platform still wrong')).toMatchObject({ days: 1, platform: 'copilot' });
+    expect(of('one country still wrong')).toMatchObject({ days: 1, region: 'PR' });
+    expect(of('two platforms still wrong')).toMatchObject({ days: 2 });
+  });
 });
