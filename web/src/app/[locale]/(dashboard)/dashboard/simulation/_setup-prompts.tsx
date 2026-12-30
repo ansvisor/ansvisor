@@ -1,16 +1,22 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
 import {
+  byDone,
+  DONE_FILTERS,
+  fillWith,
   filterPrompts,
   hasAnswers,
   NO_FILTERS,
   pickFrom,
   sourcePrompts,
   standingLine,
+  type DoneFilter,
   type PromptSource,
   type SimulationPrompt,
 } from '@/lib/simulation/setup';
@@ -41,8 +47,10 @@ export function PromptStep({
   onSource: (source: PromptSource) => void;
 }) {
   const t = useTranslations('simulation');
+  const format = useFormatter();
   const [topics, setTopics] = useState<string[]>([]);
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [doneFilter, setDoneFilter] = useState<DoneFilter>('all');
   const [rows, setRows] = useState(ROWS);
   // What is ticked on opening the whole list comes first, so it isn't lost in it.
   const [first, setFirst] = useState(picked);
@@ -57,7 +65,7 @@ export function PromptStep({
     }
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [prompts]);
-  const listed = useMemo(
+  const found = useMemo(
     () =>
       source === 'own'
         ? filterPrompts(prompts, filters, platforms).sort(
@@ -67,8 +75,11 @@ export function PromptStep({
     [source, prompts, filters, platforms, topics, first],
   );
 
+  const listed = byDone(found, doneFilter);
   const full = picked.size >= limit;
-  const readable = listed.filter((p) => hasAnswers(p, platforms)).length;
+  const before = prompts.filter((p) => p.done && picked.has(p.id)).length;
+  // Those a ready list ticks.
+  const readable = found.filter((p) => !p.done && hasAnswers(p, platforms)).length;
 
   const open = (next: PromptSource) => {
     if (next === source) return;
@@ -88,11 +99,6 @@ export function PromptStep({
   const toggle = (id: string) => {
     const next = new Set(picked);
     if (!next.delete(id) && next.size < limit) next.add(id);
-    onPick(next);
-  };
-  const pickAll = () => {
-    const next = new Set(picked);
-    for (const { id } of listed) if (next.size < limit) next.add(id);
     onPick(next);
   };
 
@@ -138,21 +144,45 @@ export function PromptStep({
           }}
         />
       )}
+      <div role="group" aria-label={t('prompts.show.label')} className="flex flex-wrap gap-2">
+        {DONE_FILTERS.map((id) => (
+          <Choice
+            key={id}
+            on={id === doneFilter}
+            onClick={() => {
+              setDoneFilter(id);
+              setRows(ROWS);
+            }}
+            className="px-2.5 py-1"
+          >
+            {t(`prompts.show.${id}`)}
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {format.number(byDone(found, id).length)}
+            </span>
+          </Choice>
+        ))}
+      </div>
       <PickedBar
         text={t('prompts.picked', { count: picked.size, limit })}
         note={
-          source !== 'own' && full && readable > limit
-            ? t('prompts.first', { count: limit, total: readable })
-            : null
+          [
+            source !== 'own' &&
+              full &&
+              readable > limit &&
+              t('prompts.first', { count: limit, total: readable }),
+            before > 0 && t('prompts.again', { count: before }),
+          ]
+            .filter(Boolean)
+            .join(' ') || null
         }
       >
         <Button
           variant="outline"
           size="sm"
           disabled={full || listed.every((p) => picked.has(p.id))}
-          onClick={pickAll}
+          onClick={() => onPick(fillWith(picked, listed, limit))}
         >
-          {t('prompts.all')}
+          {listed.length > limit ? t('prompts.fill', { limit }) : t('prompts.all')}
         </Button>
         <Button variant="outline" size="sm" disabled={!picked.size} onClick={() => onPick([])}>
           {t('prompts.clear')}
@@ -182,6 +212,25 @@ export function PromptStep({
                           ? t('standing.missedSome', { count: line.count, total: line.total })
                           : t(`standing.${line.key}`)}
                       </span>
+                      <span
+                        className={cn(
+                          'flex items-center gap-1 text-[13px]',
+                          p.done
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {p.done && <Check className="size-3.5 shrink-0" aria-hidden />}
+                        {p.done
+                          ? t('prompts.doneOn', {
+                              date: format.dateTime(new Date(p.done), {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              }),
+                            })
+                          : t('prompts.show.notDone')}
+                      </span>
                     </span>
                     {p.topic && (
                       <span className="max-w-full rounded-full border px-2 py-0.5 text-xs break-words">
@@ -196,11 +245,13 @@ export function PromptStep({
         </ul>
       ) : (
         <p className="py-2 text-muted-foreground">
-          {source === 'missed'
-            ? t('prompts.noneMissed')
-            : source === 'topic'
-              ? t(choices.length ? 'prompts.pickTopic' : 'prompts.noTopics')
-              : t('prompts.none')}
+          {found.length
+            ? t('prompts.none')
+            : source === 'missed'
+              ? t('prompts.noneMissed')
+              : source === 'topic'
+                ? t(choices.length ? 'prompts.pickTopic' : 'prompts.noTopics')
+                : t('prompts.none')}
         </p>
       )}
       {listed.length > rows && (

@@ -24363,7 +24363,7 @@
       "help": "追跡中のPromptから選びます。",
       "topic": "トピックから",
       "topicHint": "トピックのPromptをまとめて追加",
-      "own": "自分のリストから",
+      "own": "すべてのPrompt",
       "ownHint": "検索や絞り込みで1つずつ選択",
       "missed": "逃しているもの",
       "missedHint": "競合他社はいるのに、あなたがいない",
@@ -24377,7 +24377,16 @@
       "noTopics": "Promptにまだトピックがありません。",
       "none": "この条件に合うPromptはありません。",
       "noneMissed": "朗報です。競合他社だけが挙げられているPromptはありません。",
-      "more": "もっと見る"
+      "more": "もっと見る",
+      "fill": "{limit}件まで選択",
+      "again": "うち{count}件は以前にシミュレーション済みです。",
+      "show": {
+        "label": "シミュレーション済みかどうか",
+        "all": "すべて",
+        "notDone": "未実施",
+        "done": "実施済み"
+      },
+      "doneOn": "実施済み、{date}"
     },
     "personas": {
       "title": "どのペルソナが回答を読みますか？",

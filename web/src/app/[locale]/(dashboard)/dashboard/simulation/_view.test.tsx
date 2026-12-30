@@ -70,6 +70,7 @@ const prompt = (id: string, over: Partial<SimulationPrompt> = {}): SimulationPro
   regions: [],
   tags: [],
   standing: { 'chatgpt-web': 'named' },
+  done: null,
   ...over,
 });
 const setup = (over: Partial<SimulationSetup> = {}): SimulationSetup => ({
@@ -197,8 +198,8 @@ it('opens ready to start, on the prompts closest to a purchase', async () => {
   actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r1' });
   await show();
   expect(listed()).toEqual([
-    "Question p2A competitor is named and you aren't",
-    "Question p1You're named in the answers",
+    "Question p2A competitor is named and you aren'tNot done",
+    "Question p1You're named in the answersNot done",
   ]);
   // Step by step to the start.
   await press('Next: AI platforms');
@@ -225,7 +226,7 @@ it('keeps a ready list where it is when a prompt is cleared', async () => {
   expect(button('Picked for you')!.getAttribute('aria-pressed')).toBe('true');
   expect(listed()).toHaveLength(2);
   expect(text()).toContain('1 of 50 prompts picked');
-  await press('From my list');
+  await press('All my prompts');
   expect(listed()).toHaveLength(3);
   expect(text()).toContain('1 of 50 prompts picked');
 });
@@ -279,7 +280,7 @@ it('starts nothing without a prompt or a platform', async () => {
 
 it('picks no more than the limit', async () => {
   await show({ data: setup({ limit: 1 }) });
-  await press('From my list');
+  await press('All my prompts');
   const boxes = [...container.querySelectorAll<HTMLButtonElement>('li [role="checkbox"]')];
   expect(boxes.filter((b) => !b.disabled)).toHaveLength(1);
   expect(text()).toContain('1 of 1 prompts picked');
@@ -319,13 +320,31 @@ it('shows only the personas who read the prompts picked', async () => {
   expect(button('Hiker')).toBeUndefined();
 });
 
+it('shows which prompts were simulated, and opens without them', async () => {
+  const at = '2026-12-20T10:00:00Z';
+  await show({
+    data: setup({
+      prompts: [prompt('p1', { done: at }), prompt('p2'), prompt('p3')],
+      chosen: { platforms: ['chatgpt-web'], customers: 100, prompts: ['p1'], personasOff: [] },
+    }),
+  });
+  expect(text()).toContain('0 of 50 prompts picked');
+  expect(text()).toContain('Done, Dec 20, 2026');
+  await press('Done1');
+  expect(listed()).toHaveLength(1);
+  await press('Select all');
+  expect(text()).toContain('1 of them was simulated before.');
+  await press('Not done2');
+  expect(listed()).toHaveLength(2);
+});
+
 it('comes back to what was chosen before', async () => {
   await show({
     data: setup({
       chosen: { platforms: ['gemini-web'], customers: 100, prompts: ['p3'], personasOff: [] },
     }),
   });
-  expect(button('From my list')!.getAttribute('aria-pressed')).toBe('true');
+  expect(button('All my prompts')!.getAttribute('aria-pressed')).toBe('true');
   expect(listed()[0]).toContain('Question p3');
   await step('Check it');
   expect(text()).toContain('100 agents will read the answers to 1 prompt.');

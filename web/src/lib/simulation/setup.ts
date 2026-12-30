@@ -14,6 +14,8 @@ export interface SimulationPrompt {
   tags: string[];
   /** By platform with answers in the last days. */
   standing: Record<string, Standing>;
+  /** When a finished run last had it; null before the first. */
+  done: string | null;
   /** As Tracked Prompts shows it; none when it isn't known. */
   demand?: DemandLevel;
 }
@@ -160,17 +162,51 @@ export function sourcePrompts(
     );
 }
 
-/** What a source ticks: its first prompts with answers, up to the limit. */
+/** What a source ticks: its first prompts with answers and no result yet, up to the limit. */
 export function pickFrom(
   listed: readonly SimulationPrompt[],
   platforms: readonly string[],
   limit: number,
 ): string[] {
   return listed
-    .filter((p) => hasAnswers(p, platforms))
+    .filter((p) => !p.done && hasAnswers(p, platforms))
     .slice(0, limit)
     .map((p) => p.id);
 }
+
+/**
+ * What the set-up opens with: what was chosen and has no result yet, all of it
+ * after a run that failed, and before the first choice the ones closest to
+ * buying.
+ */
+export function firstPick(
+  { chosen, prompts, limit }: SimulationSetup,
+  platforms: readonly string[],
+  again: boolean,
+): string[] {
+  if (!chosen?.prompts.length)
+    return pickFrom(sourcePrompts('suggested', prompts, platforms), platforms, limit);
+  const done = new Set(prompts.flatMap((p) => (p.done ? [p.id] : [])));
+  return again ? chosen.prompts : chosen.prompts.filter((id) => !done.has(id));
+}
+
+/** Picks all of these, up to the limit: those without a result yet first. */
+export function fillWith(
+  picked: ReadonlySet<string>,
+  listed: readonly SimulationPrompt[],
+  limit: number,
+): Set<string> {
+  const next = new Set(picked);
+  for (const { id } of [...listed].sort((a, b) => Number(!!a.done) - Number(!!b.done)))
+    if (next.size < limit) next.add(id);
+  return next;
+}
+
+/** Which prompts to list by whether they have a result. */
+export const DONE_FILTERS = ['all', 'notDone', 'done'] as const;
+export type DoneFilter = (typeof DONE_FILTERS)[number];
+export const byDone = (prompts: readonly SimulationPrompt[], filter: DoneFilter) =>
+  filter === 'all' ? [...prompts] : prompts.filter((p) => !!p.done === (filter === 'done'));
 
 /**
  * The personas who read these prompts: a topic's own, and the general ones

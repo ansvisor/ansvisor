@@ -16,11 +16,10 @@ import {
   CUSTOMERS,
   defaultPlatforms,
   emptyGroup,
+  firstPick,
   LOCKED_CUSTOMERS,
   orderPlatforms,
-  pickFrom,
   readersOf,
-  sourcePrompts,
   type PromptSource,
   type SimulationChoice,
   type SimulationSetup,
@@ -70,12 +69,7 @@ export function SetupForm({
   });
   const [source, setSource] = useState<PromptSource>(chosen?.prompts.length ? 'own' : 'suggested');
   const [picked, setPicked] = useState<ReadonlySet<string>>(
-    () =>
-      new Set(
-        chosen?.prompts.length
-          ? chosen.prompts
-          : pickFrom(sourcePrompts('suggested', prompts, platforms), platforms, limit),
-      ),
+    () => new Set(firstPick(setup, platforms, again)),
   );
   const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(chosen?.personasOff));
   const [failure, setFailure] = useState<StartFailure | null>(null);

@@ -24370,7 +24370,7 @@
       "help": "Vengono dai prompt che monitori.",
       "topic": "Per argomento",
       "topicHint": "Porta i prompt di un argomento",
-      "own": "Dalla mia lista",
+      "own": "Tutti i miei prompt",
       "ownHint": "Cerca, filtra, scegli uno a uno",
       "missed": "Cosa ti perdi",
       "missedHint": "C’è un concorrente, tu no",
@@ -24384,7 +24384,16 @@
       "noTopics": "I tuoi prompt non hanno ancora argomenti.",
       "none": "Nessun prompt con questi filtri.",
       "noneMissed": "Buone notizie: non ci sono prompt in cui viene nominato solo un concorrente.",
-      "more": "Mostra altro"
+      "more": "Mostra altro",
+      "fill": "Scegli fino a {limit}",
+      "again": "{count, plural, one {# è già stato simulato.} other {# sono già stati simulati.}}",
+      "show": {
+        "label": "Già simulati o no",
+        "all": "Tutti",
+        "notDone": "Da fare",
+        "done": "Fatti"
+      },
+      "doneOn": "Fatto, {date}"
     },
     "personas": {
       "title": "Quali personas devono leggere le risposte?",

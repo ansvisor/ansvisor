@@ -24349,7 +24349,7 @@
       "help": "They come from the prompts you track.",
       "topic": "By topic",
       "topicHint": "Brings a topic's prompts",
-      "own": "From my list",
+      "own": "All my prompts",
       "ownHint": "Search, filter, pick one by one",
       "missed": "What you miss",
       "missedHint": "A competitor is there, you aren't",
@@ -24363,7 +24363,16 @@
       "noTopics": "Your prompts have no topics yet.",
       "none": "No prompts with these filters.",
       "noneMissed": "Good news: no prompt where only a competitor is named.",
-      "more": "Show more"
+      "more": "Show more",
+      "fill": "Pick the first {limit}",
+      "again": "{count, plural, one {# of them was simulated before.} other {# of them were simulated before.}}",
+      "show": {
+        "label": "Simulated before or not",
+        "all": "All",
+        "notDone": "Not done",
+        "done": "Done"
+      },
+      "doneOn": "Done, {date}"
     },
     "personas": {
       "title": "Which personas should read the answers?",

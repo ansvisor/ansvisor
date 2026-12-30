@@ -24368,7 +24368,7 @@
       "help": "Vienen de los prompts que usted monitoriza.",
       "topic": "Por tema",
       "topicHint": "Trae los prompts de un tema",
-      "own": "De mi lista",
+      "own": "Todos mis prompts",
       "ownHint": "Buscar, filtrar y elegir uno a uno",
       "missed": "Lo que se pierde",
       "missedHint": "Está un competidor, usted no",
@@ -24382,7 +24382,16 @@
       "noTopics": "Sus prompts aún no tienen temas.",
       "none": "No hay prompts con estos filtros.",
       "noneMissed": "Buenas noticias: no hay prompts en los que solo nombren a un competidor.",
-      "more": "Mostrar más"
+      "more": "Mostrar más",
+      "fill": "Elegir hasta {limit}",
+      "again": "{count, plural, one {# de ellos ya se simuló.} other {# de ellos ya se simularon.}}",
+      "show": {
+        "label": "Ya simulados o no",
+        "all": "Todos",
+        "notDone": "Sin hacer",
+        "done": "Hechos"
+      },
+      "doneOn": "Hecho, {date}"
     },
     "personas": {
       "title": "¿Qué personas deben leer las respuestas?",

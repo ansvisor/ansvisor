@@ -17,11 +17,16 @@ sources: [web/messages/en.json]
 Pick where the prompts come from:
 
 - **By topic** brings a topic's prompts. Those where a competitor is named and you aren't come first.
-- **From my list** shows all your tracked prompts. Search them, or narrow them by where you stand, topic, stage, demand, country or tag.
+- **All my prompts** shows all your tracked prompts. Search them, or narrow them by where you stand, topic, stage, demand, country or tag.
 - **What you miss** lists the prompts where a competitor is named and you aren't.
 - **Picked for you** lists up to 10, the ones closest to a purchase first.
 
-Tick or clear any of them. You can pick up to 50 prompts. When a topic has more, the most important ones are ticked. A prompt without a recent answer has nothing to read, so it isn't ticked for you.
+You can pick up to 50 prompts. A prompt without a recent answer has nothing to read, so it isn't ticked for you.
+
+## Have we tried this prompt before?
+Each prompt says **Done**, with the date, or **Not done**. Use the buttons above the list to see only one kind. A simulation that stopped halfway doesn't count as done.
+
+The ready lists tick only prompts not done yet, so you don't try the same one twice by accident. You can still tick a done one by hand, for example after you changed a page. The line above the list then says how many were simulated before. **Select all** takes the ones not done first.
 
 ## Whose answers should be read?
 Only the AI platforms you track are listed. The simulation reads their answers from the last 7 days.

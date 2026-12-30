@@ -24370,7 +24370,7 @@
       "help": "Ze komen uit de prompts die u volgt.",
       "topic": "Per onderwerp",
       "topicHint": "Haalt de prompts van een onderwerp op",
-      "own": "Uit mijn lijst",
+      "own": "Al mijn prompts",
       "ownHint": "Zoeken, filteren, één voor één kiezen",
       "missed": "Wat u mist",
       "missedHint": "Een concurrent staat erin, u niet",
@@ -24384,7 +24384,16 @@
       "noTopics": "Uw prompts hebben nog geen onderwerpen.",
       "none": "Geen prompts met deze filters.",
       "noneMissed": "Goed nieuws: er is geen prompt waarbij alleen een concurrent wordt genoemd.",
-      "more": "Meer tonen"
+      "more": "Meer tonen",
+      "fill": "Tot {limit} kiezen",
+      "again": "{count, plural, one {# daarvan is al gesimuleerd.} other {# daarvan zijn al gesimuleerd.}}",
+      "show": {
+        "label": "Al gesimuleerd of niet",
+        "all": "Alle",
+        "notDone": "Niet gedaan",
+        "done": "Gedaan"
+      },
+      "doneOn": "Gedaan, {date}"
     },
     "personas": {
       "title": "Welke persona’s moeten de antwoorden lezen?",

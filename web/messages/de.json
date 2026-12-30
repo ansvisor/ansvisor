@@ -24374,7 +24374,7 @@
       "help": "Sie stammen aus den Prompts, die Sie tracken.",
       "topic": "Nach Thema",
       "topicHint": "Holt die Prompts eines Themas",
-      "own": "Aus meiner Liste",
+      "own": "Alle meine Prompts",
       "ownHint": "Suchen, filtern, einzeln wählen",
       "missed": "Was Sie verpassen",
       "missedHint": "Ein Mitbewerber ist da, Sie nicht",
@@ -24388,7 +24388,16 @@
       "noTopics": "Ihre Prompts haben noch keine Themen.",
       "none": "Keine Prompts mit diesen Filtern.",
       "noneMissed": "Gute Nachricht: Es gibt keinen Prompt, bei dem nur ein Mitbewerber genannt wird.",
-      "more": "Mehr anzeigen"
+      "more": "Mehr anzeigen",
+      "fill": "Bis zu {limit} auswählen",
+      "again": "{count, plural, one {# davon wurde schon simuliert.} other {# davon wurden schon simuliert.}}",
+      "show": {
+        "label": "Schon simuliert oder nicht",
+        "all": "Alle",
+        "notDone": "Offen",
+        "done": "Erledigt"
+      },
+      "doneOn": "Erledigt, {date}"
     },
     "personas": {
       "title": "Welche Personas sollen die Antworten lesen?",

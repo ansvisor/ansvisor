@@ -2,7 +2,7 @@
  * Tables kept in memory for the simulation's tests: as much of PostgREST as
  * its code asks for. A dotted column looks into a joined row.
  */
-export function memoryDb(tables, { replaced = [], standing = [] } = {}) {
+export function memoryDb(tables, { replaced = [], standing = [], done = {} } = {}) {
   const valueOf = (row, path) => path.split('.').reduce((v, key) => v?.[key], row) ?? null;
   const from = (name) => {
     tables[name] ??= [];
@@ -79,7 +79,10 @@ export function memoryDb(tables, { replaced = [], standing = [] } = {}) {
   return {
     from,
     rpc: (fn) =>
-      Promise.resolve({ data: fn === 'simulation_prompt_standing' ? standing : replaced }),
+      Promise.resolve({
+        data:
+          { simulation_prompt_standing: standing, simulation_prompts_done: done }[fn] ?? replaced,
+      }),
     tables,
   };
 }

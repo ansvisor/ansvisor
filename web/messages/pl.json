@@ -24364,7 +24364,7 @@
       "help": "Pochodzą ze śledzonych przez Ciebie promptów.",
       "topic": "Według tematu",
       "topicHint": "Pobiera prompty z tematu",
-      "own": "Z mojej listy",
+      "own": "Wszystkie moje prompty",
       "ownHint": "Szukaj, filtruj, wybieraj pojedynczo",
       "missed": "Co Cię omija",
       "missedHint": "Jest konkurent, a Ciebie nie ma",
@@ -24378,7 +24378,16 @@
       "noTopics": "Twoje prompty nie mają jeszcze tematów.",
       "none": "Brak promptów dla tych filtrów.",
       "noneMissed": "Dobra wiadomość: nie ma promptów, w których wymieniany jest tylko konkurent.",
-      "more": "Pokaż więcej"
+      "more": "Pokaż więcej",
+      "fill": "Wybierz do {limit}",
+      "again": "Symulowane już wcześniej: {count}.",
+      "show": {
+        "label": "Czy były już symulowane",
+        "all": "Wszystkie",
+        "notDone": "Niezrobione",
+        "done": "Zrobione"
+      },
+      "doneOn": "Zrobione, {date}"
     },
     "personas": {
       "title": "Które persony mają czytać odpowiedzi?",

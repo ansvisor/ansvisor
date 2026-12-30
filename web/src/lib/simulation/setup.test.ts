@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   NO_FILTERS,
   defaultPlatforms,
+  byDone,
+  fillWith,
   filterPrompts,
+  firstPick,
   emptyGroup,
   pickFrom,
   readersOf,
@@ -20,6 +23,7 @@ const prompt = (id: string, over: Partial<SimulationPrompt> = {}): SimulationPro
   regions: [],
   tags: [],
   standing: { 'chatgpt-web': 'named', 'gemini-web': 'named' },
+  done: null,
   ...over,
 });
 const missed = { 'chatgpt-web': 'missed', 'gemini-web': 'missed' } as const;
@@ -68,6 +72,37 @@ describe('sourcePrompts', () => {
     expect(pickFrom(listed, ALL, 50)).toEqual(['missed', 'asked', 'named']);
     expect(pickFrom(listed, ALL, 1)).toEqual(['missed']);
     expect(sourcePrompts('topic', prompts, ALL)).toEqual([]);
+  });
+});
+
+describe('prompts with a result', () => {
+  const prompts = [prompt('old', { done: '2026-12-20' }), prompt('new'), prompt('newer')];
+  const setup = (over = {}) => ({
+    limit: 2,
+    platforms: ALL,
+    prompts,
+    chosen: null,
+    personas: [],
+    ...over,
+  });
+  const chosen = { platforms: ALL, customers: 100, prompts: ['old', 'new'], personasOff: [] };
+
+  it('are never ticked by themselves', () => {
+    expect(pickFrom(prompts, ALL, 5)).toEqual(['new', 'newer']);
+    expect(firstPick(setup(), ALL, false)).toEqual(['new', 'newer']);
+    expect(firstPick(setup({ chosen }), ALL, false)).toEqual(['new']);
+    // After a run that failed, the same ones are tried again.
+    expect(firstPick(setup({ chosen }), ALL, true)).toEqual(['old', 'new']);
+  });
+
+  it('come last when all are picked', () => {
+    expect([...fillWith(new Set(), prompts, 2)]).toEqual(['new', 'newer']);
+    expect(fillWith(new Set(['old']), prompts, 5).size).toBe(3);
+  });
+
+  it('can be listed alone', () => {
+    expect(ids(byDone(prompts, 'done'))).toEqual(['old']);
+    expect(byDone(prompts, 'notDone')).toHaveLength(2);
   });
 });
 

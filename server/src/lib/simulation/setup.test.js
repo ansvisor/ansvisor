@@ -44,6 +44,7 @@ it('shows the active prompts, how each stands and no choice before the first', a
     db: db(
       {},
       {
+        done: { p1: '2026-12-20T10:00:00Z' },
         standing: [
           standing(),
           standing({ platform: 'gemini-web', named: 2 }),
@@ -63,6 +64,7 @@ it('shows the active prompts, how each stands and no choice before the first', a
     ['p1', 'Boots', expect.stringMatching(/^(learn|compare|choose)$/)],
     ['p2', undefined, 'learn'],
   ]);
+  expect(screen.prompts.map((p) => p.done)).toEqual(['2026-12-20T10:00:00Z', null]);
   expect(screen.prompts[0].standing).toEqual({
     'chatgpt-web': 'missed',
     'gemini-web': 'named',

@@ -24362,7 +24362,7 @@
       "help": "Takip ettiğiniz promptlardan gelir.",
       "topic": "Konuya göre",
       "topicHint": "Bir konunun promptlarını getirir",
-      "own": "Takip listemden",
+      "own": "Bütün promptlarım",
       "ownHint": "Ara, filtrele, tek tek seç",
       "missed": "Kaçırdıklarınız",
       "missedHint": "Rakibiniz var, siz yoksunuz",
@@ -24376,7 +24376,16 @@
       "noTopics": "Promptlarınızın henüz konusu yok.",
       "none": "Bu filtrelerle prompt yok.",
       "noneMissed": "İyi haber: Yalnız rakibinizin geçtiği bir prompt yok.",
-      "more": "Daha fazla göster"
+      "more": "Daha fazla göster",
+      "fill": "{limit} taneye kadar seç",
+      "again": "Bunların {count} tanesi daha önce yapıldı.",
+      "show": {
+        "label": "Daha önce yapıldı mı",
+        "all": "Tümü",
+        "notDone": "Yapılmadı",
+        "done": "Yapıldı"
+      },
+      "doneOn": "Yapıldı, {date}"
     },
     "personas": {
       "title": "Yanıtları hangi personalar okusun?",

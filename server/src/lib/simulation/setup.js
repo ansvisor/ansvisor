@@ -73,14 +73,14 @@ const standingOf = ({ named, rival }) => (named > 0 ? 'named' : rival ? 'missed'
 
 /**
  * What the set-up screen shows: the brand's active prompts, how each stands
- * on each platform it has answers from, and what was chosen before.
+ * on each platform it has answers from, when it was last simulated, and what was chosen before.
  *
  * @param {{ id: string, language?: string | null }} brand
  */
 export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.now() } = {}) {
   const day = (ms) => new Date(ms).toISOString().slice(0, 10);
   const ofBrand = (table, columns) => db.from(table).select(columns).eq('brand_id', brand.id);
-  const [prompts, standing, settings, chosen, audiences] = await Promise.all([
+  const [prompts, standing, done, settings, chosen, audiences] = await Promise.all([
     readPrompts(db, brand.id),
     db
       .rpc('simulation_prompt_standing', {
@@ -89,6 +89,9 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
         p_day_to: day(now),
       })
       .then((res) => must(res, 'standing') ?? []),
+    db
+      .rpc('simulation_prompts_done', { p_brand_id: brand.id })
+      .then((res) => must(res, 'done') ?? {}),
     ofBrand('simulation_settings', 'platforms, customers, personas_off')
       .maybeSingle()
       .then((res) => must(res, 'settings')),
@@ -131,6 +134,7 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
       regions: p.regions ?? [],
       tags: p.tags ?? [],
       standing: byPrompt.get(p.id) ?? {},
+      done: done[p.id] ?? null,
     })),
     chosen: settings
       ? {

@@ -24318,7 +24318,7 @@
       "help": "来自您跟踪的 Prompt。",
       "topic": "按主题",
       "topicHint": "带入某个主题的 Prompt",
-      "own": "从我的列表",
+      "own": "我的全部 Prompt",
       "ownHint": "搜索、筛选、逐个选择",
       "missed": "您错过的",
       "missedHint": "竞争对手在，而您不在",
@@ -24332,7 +24332,16 @@
       "noTopics": "您的 Prompt 还没有主题。",
       "none": "没有符合这些筛选条件的 Prompt。",
       "noneMissed": "好消息：没有只提及竞争对手的 Prompt。",
-      "more": "显示更多"
+      "more": "显示更多",
+      "fill": "最多选择 {limit} 个",
+      "again": "其中 {count} 个之前已模拟过。",
+      "show": {
+        "label": "是否已模拟",
+        "all": "全部",
+        "notDone": "未做",
+        "done": "已完成"
+      },
+      "doneOn": "已完成，{date}"
     },
     "personas": {
       "title": "由哪些画像来阅读回答？",

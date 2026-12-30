@@ -24374,7 +24374,7 @@
       "help": "Ils viennent des prompts que vous suivez.",
       "topic": "Par sujet",
       "topicHint": "Ajoute les prompts d’un sujet",
-      "own": "Dans ma liste",
+      "own": "Tous mes prompts",
       "ownHint": "Chercher, filtrer, choisir un par un",
       "missed": "Ce que vous manquez",
       "missedHint": "Un concurrent y est, pas vous",
@@ -24388,7 +24388,16 @@
       "noTopics": "Vos prompts n’ont pas encore de sujet.",
       "none": "Aucun prompt avec ces filtres.",
       "noneMissed": "Bonne nouvelle : aucun prompt où seul un concurrent est cité.",
-      "more": "Afficher plus"
+      "more": "Afficher plus",
+      "fill": "En choisir jusqu’à {limit}",
+      "again": "{count, plural, one {# d’entre eux a déjà été simulé.} other {# d’entre eux ont déjà été simulés.}}",
+      "show": {
+        "label": "Déjà simulés ou non",
+        "all": "Tous",
+        "notDone": "Pas encore faits",
+        "done": "Faits"
+      },
+      "doneOn": "Fait, {date}"
     },
     "personas": {
       "title": "Quels personas doivent lire les réponses ?",
