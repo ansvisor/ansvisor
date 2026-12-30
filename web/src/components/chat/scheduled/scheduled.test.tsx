@@ -408,16 +408,21 @@ describe('ScheduleDetail', () => {
       expect.objectContaining({ external: ['jane@client.com'] }),
     );
 
-    // The free trial, or an Analyst: no field to add one, and why.
+    // Without an agency plan it isn't there; one it already has can be taken off.
+    await render(
+      <ScheduleDetail key="plan" initial={{ job: JOB, runs: [], outsideLock: 'plan' }} now={NOW} />,
+    );
+    expect($('[data-slot="schedule-outside"]')).toBeNull();
     await render(
       <ScheduleDetail
-        key="trial"
-        initial={{ job: JOB, runs: [], outsideLock: 'trial' }}
+        key="plan-kept"
+        initial={{ job: { ...JOB, external: ['ops@client.com'] }, runs: [], outsideLock: 'plan' }}
         now={NOW}
       />,
     );
     expect($('[data-action="schedule.outside"]')).toBeNull();
-    expect(container.textContent).toContain('Not in the free trial.');
+    expect($('[aria-label="Remove ops@client.com"]')).not.toBeNull();
+    // An Analyst: no field to add one, and why.
     await render(
       <ScheduleDetail key="role" initial={{ job: JOB, runs: [], outsideLock: 'role' }} now={NOW} />,
     );

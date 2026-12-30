@@ -2,11 +2,21 @@ import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json';
 import { TRANSLATED_LOCALES } from '@/i18n/locales';
-import { GUIDE_NAMES, GUIDE_TOPICS, topicsOf } from './guide-topics';
+import { GUIDE_NAMES, GUIDE_TOPICS, topicsFor, topicsOf } from './guide-topics';
 
 const topics = topicsOf(Object.keys(GUIDE_TOPICS)).map(({ topic }) => topic);
 
 describe('the Guide’s topics', () => {
+  it('leaves out sending to clients where it isn’t offered', () => {
+    const left = topicsFor(topics, false).map((topic) => topic.id);
+    expect(topics.map((topic) => topic.id).filter((id) => !left.includes(id))).toEqual([
+      'mInboxOutside',
+      'mJobOutside',
+      'mNotClient',
+    ]);
+    expect(topicsFor(topics, true)).toEqual(topics);
+  });
+
   it('have words for each step and no more, and no id twice', () => {
     const words = en.guide.topics as Record<string, Record<string, string>>;
     expect(Object.keys(words).sort()).toEqual(topics.map((topic) => topic.id).sort());

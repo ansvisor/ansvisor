@@ -15,7 +15,8 @@ import {
 } from '@/components/ui/select';
 import { siteConfig } from '@/config/site';
 import type { GuideArea, GuideRow } from '@/lib/guide';
-import { topicsOf } from '@/lib/guide-topics';
+import { useClientSending } from '@/components/providers/plan-provider';
+import { topicsFor, topicsOf } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
 
 // Every way out of the Guide looks alike: a small outlined button.
@@ -85,9 +86,13 @@ export function GuideView({
     if (last && last.group === each.group) last.areas.push(each);
     else groups.push({ group: each.group, areas: [each] });
   }
+  const clientSending = useClientSending();
   /** How far the person is in an area's topics; none for an area without any. */
   const progress = (each: GuideArea) => {
-    const topics = topicsOf(each.rows.map((row) => row.id)).map(({ topic }) => topic.id);
+    const topics = topicsFor(
+      topicsOf(each.rows.map((row) => row.id)).map(({ topic }) => topic),
+      clientSending,
+    ).map((topic) => topic.id);
     const count = topics.filter((id) => done.has(id)).length;
     return topics.length > 0 ? { count, total: topics.length } : null;
   };

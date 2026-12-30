@@ -41,6 +41,23 @@ export function contractPlanOf(
     : null;
 }
 
+/**
+ * Whether a workspace may send its brands' work to clients: the addresses
+ * outside the workspace in Settings › Notifications and on a scheduled job,
+ * the Agency Client Reporter, and the Guide's topics on them (owner,
+ * 2026-12-30). Agency plans only; self-hosted has no plans, so it may.
+ * Addresses saved before stay until someone takes them off.
+ */
+export function clientSendingOffered({
+  isCloud,
+  contractPlan,
+}: {
+  isCloud: boolean;
+  contractPlan?: ContractPlanId | null;
+}): boolean {
+  return !isCloud || contractPlan != null;
+}
+
 /** What an agency plan sets over Growth's limits. */
 type AgencyValues = Pick<
   PlanLimits,

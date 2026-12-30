@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import { PLANS, type PlanId } from '@/config/plans';
-import type { ContractPlanId } from '@/lib/agency-plans';
+import { clientSendingOffered, type ContractPlanId } from '@/lib/agency-plans';
 import type { PlanEnd } from '@/lib/billing/tracking-stopped';
 import { effectivePlanIdForBrand, isDemoSelected } from '@/lib/demo/demo-brand';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -169,4 +169,9 @@ export function PlanProvider({
 
 export function usePlanContext() {
   return useContext(PlanContext);
+}
+
+/** Whether what sends work to clients shows (clientSendingOffered). */
+export function useClientSending(): boolean {
+  return clientSendingOffered(useContext(PlanContext));
 }

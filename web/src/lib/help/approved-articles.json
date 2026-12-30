@@ -1265,7 +1265,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -1325,7 +1325,7 @@
         },
         {
           "heading": "Weekly AI Traffic e-mail",
-          "text": "Every Monday, your weekly summary shows each brand's AI visits for the week before and the change, if the brand had AI visits that week or the one before. It's one e-mail with all your brands and your other weekly e-mails.\n\nEach person picks **Every Monday** or **Off** for it under **Your e-mails** in **Settings › Notifications**, for all their brands or one brand apart. People outside the workspace get an e-mail of its own: AI visits with the change, the top platform, the summary line, visits by day and platform, and the top changes. An Admin sets it for people outside the workspace under the brand; they don't get it while the brand's Daily Pulse is **Off**. The e-mail is on Ansvisor Cloud only, for paying workspaces, not during a free trial."
+          "text": "Every Monday, your weekly summary shows each brand's AI visits for the week before and the change, if the brand had AI visits that week or the one before. It's one e-mail with all your brands and your other weekly e-mails.\n\nEach person picks **Every Monday** or **Off** for it under **Your e-mails** in **Settings › Notifications**, for all their brands or one brand apart. People outside the workspace get an e-mail of its own: AI visits with the change, the top platform, the summary line, visits by day and platform, and the top changes. On agency plans, an Admin sets it for people outside the workspace under the brand; they don't get it while the brand's Daily Pulse is **Off**. The e-mail is on Ansvisor Cloud only, for paying workspaces, not during a free trial."
         }
       ]
     },
@@ -1822,7 +1822,7 @@
         "feed fixes"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -1894,7 +1894,7 @@
         },
         {
           "heading": "Agency Client Reporter",
-          "text": "**Agency Client Reporter** runs on the 1st of each month at 09:00 on **Auto, ask before changes**. It is made for agencies. It starts on the brand you have open; add more under **Scope**, or pick **All brands**, and each brand gets its own report: last month against the month before, with citations, mentions, share of voice, what changed and the next actions. Its skill is **Weekly report** (**/report**), and its instructions ask for the month instead of the week; you can change them. Search Console is optional."
+          "text": "**Agency Client Reporter** runs on the 1st of each month at 09:00 on **Auto, ask before changes**. It is made for agencies, and is listed on agency plans and self-hosted installs only. It starts on the brand you have open; add more under **Scope**, or pick **All brands**, and each brand gets its own report: last month against the month before, with citations, mentions, share of voice, what changed and the next actions. Its skill is **Weekly report** (**/report**), and its instructions ask for the month instead of the week; you can change them. Search Console is optional."
         },
         {
           "heading": "What each card shows",
@@ -3253,7 +3253,7 @@
         "send report to customer"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -3293,7 +3293,7 @@
         },
         {
           "heading": "People outside your workspace",
-          "text": "A job can also e-mail up to 5 people outside your workspace, such as a client. Add their addresses under **People outside your workspace** on the job's page. Only Admins and Managers can add them, and not during the free trial.\n\nChat never sends these by itself, not even on Full auto. Each run prepares the e-mail, and your **Inbox** shows a card such as **Send to jane@client.com** with what it says and the PDF attached. Nothing goes until you click **Send**; **Cancel** drops it. A card not sent within 7 days expires.\n\nThe recipient gets only the summary and the report's PDF, with no links into Ansvisor, and a last line saying you sent it from your workspace via Ansvisor. Replies come to you. A workspace can send 50 of these a day. Each Send and Cancel is in the Activity log."
+          "text": "On agency plans and self-hosted installs, a job can also e-mail up to 5 people outside your workspace, such as a client. Admins and Managers add them under **People outside your workspace** on the job's page. On other plans the field isn't there; saved addresses can still be removed.\n\nChat never sends these by itself, not even on Full auto. Each run prepares the e-mail, and your **Inbox** shows a card such as **Send to jane@client.com** with what it says and the PDF attached. Nothing goes until you click **Send**; **Cancel** drops it. A card not sent within 7 days expires.\n\nThey get only the summary and the report's PDF, with no links into Ansvisor, and a last line saying you sent it via Ansvisor. Replies come to you. A workspace can send 50 of these a day. Each Send and Cancel is in the Activity log."
         },
         {
           "heading": "Who sees what",
@@ -7238,7 +7238,7 @@
         "stop the emails"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -7250,7 +7250,7 @@
         },
         {
           "heading": "Choose who else gets it",
-          "text": "Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. Since 25 December 2026, a teammate who hasn't saved their own choices gets no pulse: each turns it on in **Settings › Notifications**. The list reaches only people outside the workspace. The brand's frequency there also sets its webhook and Slack post; **Off** stops both."
+          "text": "On agency plans and self-hosted installs, Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. Since 25 December 2026, a teammate who hasn't saved their own choices gets no pulse: each turns it on in **Settings › Notifications**. The list reaches only people outside the workspace. The brand's frequency there also sets its webhook and Slack post; **Off** stops both."
         },
         {
           "heading": "AI Traffic weekly digest",
@@ -7286,7 +7286,7 @@
         },
         {
           "heading": "Send it to a webhook",
-          "text": "Every pulse also goes to the brand's active webhook, if it is subscribed to the Daily Pulse event: under **Content**, open **Webhook Settings** and tick **Daily Pulse created**. On self-hosted installs, this is the only way the pulse is delivered. The webhook carries the same KPIs, highlights and warnings as the email. The brand's frequency under **Send to people outside the workspace** applies to it too; the recipient list and people's own choices don't."
+          "text": "Every pulse also goes to the brand's active webhook, if it is subscribed to the Daily Pulse event: under **Content**, open **Webhook Settings** and tick **Daily Pulse created**. On self-hosted installs, this is the only way the pulse is delivered. The webhook carries the same KPIs, highlights and warnings as the email. The brand's frequency under **Daily Pulse on Slack and webhooks** (**Send to people outside the workspace** on agency plans) applies to it too; the recipient list and people's own choices don't."
         }
       ]
     },
@@ -8333,7 +8333,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -8405,7 +8405,11 @@
         },
         {
           "heading": "Send to people outside the workspace",
-          "text": "Admins can send a brand's Daily Pulse, AI Traffic weekly digest and Monthly summary to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and tick boxes for the weekly digest and the monthly summary, which they get without its button. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep these as e-mails of their own, and never get approvals or account e-mails."
+          "text": "On agency plans and self-hosted installs, Admins can send a brand's Daily Pulse, AI Traffic weekly digest and Monthly summary to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and tick boxes for the weekly digest and the monthly summary, which they get without its button. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep these as e-mails of their own, and never get approvals or account e-mails."
+        },
+        {
+          "heading": "Daily Pulse on Slack and webhooks",
+          "text": "On other plans the card is **Daily Pulse on Slack and webhooks**: only how often each brand's Pulse goes there. Addresses added before keep getting the e-mails until you remove them there and save."
         },
         {
           "heading": "Teammates who haven't chosen yet",
@@ -8505,7 +8509,7 @@
         "slack buttons"
       ],
       "plan": "starter",
-      "updated": "2026-12-08",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -8517,7 +8521,7 @@
         },
         {
           "heading": "When the Pulse is posted",
-          "text": "With **Daily Pulse** on under the channel, the Pulse is posted as often as the brand's Pulse is set to go out: **Daily**, **Weekly** on Mondays, or **Only when notable** (the default). An Admin changes how often for the brand under **Send to people outside the workspace** in **Settings › Notifications**. When it is **Off** there, nothing is posted. Turn **Daily Pulse** off on the Slack card to keep the e-mail and stop the Slack post. A **Weekly** Pulse also lists the spots you lost in AI answers that week, as the e-mail does.\n\nEach Pulse is posted once. If Slack doesn't take it, Ansvisor tries once more, then leaves it for that day."
+          "text": "With **Daily Pulse** on under the channel, the Pulse is posted as often as the brand's Pulse is set to go out: **Daily**, **Weekly** on Mondays, or **Only when notable** (the default). An Admin changes how often for the brand under **Daily Pulse on Slack and webhooks** in **Settings › Notifications** (**Send to people outside the workspace** on agency plans). When it is **Off** there, nothing is posted. Turn **Daily Pulse** off on the Slack card to keep the e-mail and stop the Slack post. A **Weekly** Pulse also lists the spots you lost in AI answers that week, as the e-mail does.\n\nEach Pulse is posted once. If Slack doesn't take it, Ansvisor tries once more, then leaves it for that day."
         },
         {
           "heading": "Drop alerts",

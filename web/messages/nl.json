@@ -11183,8 +11183,7 @@
         "outsideRemove": "{address} verwijderen",
         "outsideWrong": "Dat is geen e-mailadres.",
         "outsideHint": "Maximaal {max}. Bij elke uitvoering wordt hun e-mail voorbereid met het overzicht en de PDF. Deze wordt pas verzonden wanneer u in uw Inbox op Verzenden klikt.",
-        "outsideRole": "Alleen Beheerders en Managers voegen mensen buiten de werkruimte toe.",
-        "outsideTrial": "Niet beschikbaar in de gratis proefperiode. Kies een abonnement om mensen buiten uw werkruimte te e-mailen."
+        "outsideRole": "Alleen Beheerders en Managers voegen mensen buiten de werkruimte toe."
       },
       "errors": {
         "not_found": "Deze taak bestaat niet meer.",
@@ -11196,7 +11195,7 @@
         "prompt": "Geef aan wat Chat bij elke uitvoering doet.",
         "zone": "Kies een tijdzone uit de lijst.",
         "outside_role": "Alleen Beheerders en Managers voegen mensen buiten de werkruimte toe.",
-        "outside_trial": "Mensen buiten de werkruimte kunnen niet worden toegevoegd in de gratis proefperiode.",
+        "outside_plan": "Mensen buiten de werkruimte kunnen alleen met een bureau-abonnement worden toegevoegd.",
         "outside_max": "Maximaal 5 mensen buiten de werkruimte per taak.",
         "outside_invalid": "Controleer de e-mailadressen.",
         "failed": "Dat is niet gelukt. Probeer het opnieuw."
@@ -27150,6 +27149,9 @@
       "who": "Wie het hoort: de mensen van het merk die <b>Veranderingsmeldingen</b> aan laten staan onder Uw e-mails, maximaal één e-mail per dag per merk, en de webhooks van het merk die <b>Veranderingsmelding gedetecteerd</b> aanvinken. Veranderingen verschijnen ook op Zichtbaarheid › Overzicht."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse in Slack en webhooks",
+      "channelsDescription": "Hoe vaak de Daily Pulse van elk merk naar het Slack-kanaal en de webhooks gaat.",
+      "savedAddresses": "Deze adressen buiten de workspace krijgen nog steeds de e-mails van dit merk. Verwijder de adressen die ze niet meer moeten krijgen en sla op.",
       "title": "Verzenden naar mensen buiten de workspace",
       "description": "Een klant of een manager zonder Ansvisor-seat kan ook de samenvattingen van een merk ontvangen. Zij ontvangen nooit goedkeuringen of accountmails.",
       "sends": "Daily Pulse · wekelijkse AI Traffic-samenvatting · Maandoverzicht",

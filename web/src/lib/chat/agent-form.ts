@@ -114,6 +114,8 @@ export interface AgentFormSetup {
    * off (skills/flagged.ts): the form's pickers leave them out.
    */
   offSkills?: string[];
+  /** Whether sending to clients is offered (clientSendingOffered): the Agency Client Reporter opens. */
+  clientSending?: boolean;
   /**
    * The agents an AEO Operator of the person's may run (AEO Operator plan
    * §4.3, decision 4): the ones they see that are on or paused, never an

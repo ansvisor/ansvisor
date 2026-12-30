@@ -11187,8 +11187,7 @@
         "outsideRemove": "Supprimer {address}",
         "outsideWrong": "Ceci n’est pas une adresse e-mail.",
         "outsideHint": "Jusqu’à {max}. Chaque exécution prépare leur e-mail avec le résumé et le PDF. Il n’est envoyé que lorsque vous cliquez sur Envoyer dans votre boîte de réception.",
-        "outsideRole": "Seuls les Administrateurs et les Gestionnaires peuvent ajouter des personnes extérieures à l’espace de travail.",
-        "outsideTrial": "Non disponible pendant l’essai gratuit. Choisissez un forfait pour envoyer des e-mails à des personnes extérieures à votre espace de travail."
+        "outsideRole": "Seuls les Administrateurs et les Gestionnaires peuvent ajouter des personnes extérieures à l’espace de travail."
       },
       "errors": {
         "not_found": "Cette tâche n’existe plus.",
@@ -11200,7 +11199,7 @@
         "prompt": "Indiquez ce que le Chat doit faire à chaque exécution.",
         "zone": "Choisissez un fuseau horaire dans la liste.",
         "outside_role": "Seuls les Administrateurs et les Gestionnaires peuvent ajouter des personnes extérieures à l’espace de travail.",
-        "outside_trial": "Les personnes extérieures à l’espace de travail ne peuvent pas être ajoutées pendant l’essai gratuit.",
+        "outside_plan": "Les personnes extérieures à l’espace de travail ne peuvent être ajoutées qu’avec un forfait agence.",
         "outside_max": "Jusqu’à 5 personnes extérieures à l’espace de travail par tâche.",
         "outside_invalid": "Vérifiez les adresses e-mail.",
         "failed": "Une erreur s’est produite. Réessayez."
@@ -27154,6 +27153,9 @@
       "who": "Qui est prévenu : les personnes de la marque qui gardent <b>Alertes de changement</b> activé dans Vos e-mails, au plus un e-mail par jour et par marque, et les webhooks de la marque qui cochent <b>Alerte de changement détectée</b>. Les changements apparaissent aussi dans Visibilité › Vue d'ensemble."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse sur Slack et webhooks",
+      "channelsDescription": "À quelle fréquence le Daily Pulse de chaque marque est envoyé à son canal Slack et à ses webhooks.",
+      "savedAddresses": "Ces adresses extérieures à l'espace de travail reçoivent encore les e-mails de cette marque. Retirez celles qui ne devraient plus en recevoir, puis enregistrez.",
       "title": "Envoyer aux personnes extérieures à l'espace de travail",
       "description": "Un client ou un gestionnaire sans siège Ansvisor peut aussi recevoir les résumés d'une marque. Ces personnes ne reçoivent jamais les approbations ni les e-mails du compte.",
       "sends": "Daily Pulse · Résumé hebdomadaire du trafic IA · Résumé mensuel",

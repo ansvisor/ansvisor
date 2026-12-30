@@ -11162,8 +11162,7 @@
         "outsideRemove": "Remove {address}",
         "outsideWrong": "That isn’t an e-mail address.",
         "outsideHint": "Up to {max}. Each run prepares their e-mail with the summary and the PDF. It goes only when you click Send in your Inbox.",
-        "outsideRole": "Only Admins and Managers add people outside the workspace.",
-        "outsideTrial": "Not in the free trial. Choose a plan to e-mail people outside your workspace."
+        "outsideRole": "Only Admins and Managers add people outside the workspace."
       },
       "errors": {
         "not_found": "This job is gone.",
@@ -11175,7 +11174,7 @@
         "prompt": "Say what Chat does each run.",
         "zone": "Pick a time zone from the list.",
         "outside_role": "Only Admins and Managers add people outside the workspace.",
-        "outside_trial": "People outside the workspace can’t be added in the free trial.",
+        "outside_plan": "People outside the workspace can be added on agency plans only.",
         "outside_max": "Up to 5 people outside the workspace per job.",
         "outside_invalid": "Check the e-mail addresses.",
         "failed": "That didn’t work. Try again."
@@ -27129,6 +27128,9 @@
       "who": "Who hears it: the brand's people who keep <b>Change alerts</b> on under Your e-mails, at most one e-mail a day per brand, and the brand's webhooks that tick <b>Change alert detected</b>. Changes also show on Visibility › Overview."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse on Slack and webhooks",
+      "channelsDescription": "How often each brand's Daily Pulse goes to its Slack channel and webhooks.",
+      "savedAddresses": "These addresses outside the workspace still get this brand's e-mails. Remove the ones that shouldn't, then save.",
       "title": "Send to people outside the workspace",
       "description": "A client or a manager without an Ansvisor seat can get a brand's summaries too. They never get approvals or account e-mails.",
       "sends": "Daily Pulse · AI Traffic weekly digest · Monthly summary",

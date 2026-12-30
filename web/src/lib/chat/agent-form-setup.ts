@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { PLANS } from '@/config/plans';
 import { readChosenTimeZone } from '@/lib/account-time-zone';
+import { clientSendingOffered } from '@/lib/agency-plans';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { AgentFormSetup } from './agent-form';
 import { ANSVISOR_SKILLS } from './agent-skills';
@@ -180,6 +181,10 @@ export async function agentFormSetupFor(ctx: AgentContext): Promise<AgentFormSet
     canCallLocked: !ctx.plan.fullAuto,
     librarySkills,
     offSkills: ANSVISOR_SKILLS.map((skill) => skill.id).filter((id) => !skillFlagOn(id, org)),
+    clientSending: clientSendingOffered({
+      isCloud: !ctx.plan.selfHosted,
+      contractPlan: ctx.plan.contractPlan,
+    }),
     operatorAgents,
   };
 }

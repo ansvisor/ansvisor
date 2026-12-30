@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
   role: 'admin',
   // The organization's plan, read on the cloud before a change.
   subscriptionStatus: 'active',
+  contractPlan: null as string | null,
   settings: [] as Record<string, unknown>[],
   upserts: [] as Record<string, unknown>[],
   // The caller's brand access (BRAND-ACCESS): All brands, or the ids shared with them.
@@ -77,6 +78,10 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 
+vi.mock('@/lib/guards/plan-guard', () => ({
+  getOrgPlan: async () => ({ id: 'enterprise', contractPlan: state.contractPlan }),
+}));
+
 const { GET, PUT } = await import('./route');
 
 const put = (body: Record<string, unknown>) =>
@@ -93,6 +98,7 @@ beforeEach(() => {
   state.settings = [];
   state.upserts = [];
   state.access = 'all';
+  state.contractPlan = null;
 });
 
 describe('GET /api/settings/pulse', () => {
@@ -203,5 +209,40 @@ describe('PUT /api/settings/pulse on a read-only workspace (cloud, plan not acti
     const res = await put({ brandId: 'b1', frequency: 'weekly', recipients: [] });
     expect(res.status).toBe(200);
     expect(state.upserts).toHaveLength(1);
+  });
+});
+
+describe('PUT /api/settings/pulse, addresses outside the workspace on the cloud', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    state.settings = [{ brand_id: 'b1', recipients: ['a@acme.example', 'b@acme.example'] }];
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('takes a new one on an agency plan only', async () => {
+    const add = {
+      brandId: 'b1',
+      frequency: 'daily',
+      recipients: ['a@acme.example', 'new@x.example'],
+    };
+    const res = await put(add);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'agency_plan_required' });
+    expect(state.upserts).toEqual([]);
+    state.contractPlan = 'agency_10';
+    expect((await put(add)).status).toBe(200);
+  });
+
+  it('still lets the saved ones be kept or taken off', async () => {
+    for (const recipients of [['a@acme.example', 'b@acme.example'], ['b@acme.example'], []]) {
+      expect((await put({ brandId: 'b1', frequency: 'weekly', recipients })).status).toBe(200);
+    }
+    expect(state.upserts.map((row) => row.recipients)).toEqual([
+      ['a@acme.example', 'b@acme.example'],
+      ['b@acme.example'],
+      null,
+    ]);
   });
 });

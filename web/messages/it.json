@@ -11183,8 +11183,7 @@
         "outsideRemove": "Rimuovi {address}",
         "outsideWrong": "Questo non è un indirizzo e-mail.",
         "outsideHint": "Fino a {max}. Ogni esecuzione prepara la loro e-mail con il riepilogo e il PDF. Viene inviata solo quando fai clic su Invia nella Posta in arrivo.",
-        "outsideRole": "Solo gli Amministratori e i Gestori possono aggiungere persone esterne all'area di lavoro.",
-        "outsideTrial": "Non disponibile nella prova gratuita. Scegli un piano per inviare e-mail a persone esterne all'area di lavoro."
+        "outsideRole": "Solo gli Amministratori e i Gestori possono aggiungere persone esterne all'area di lavoro."
       },
       "errors": {
         "not_found": "Questo processo non esiste più.",
@@ -11196,7 +11195,7 @@
         "prompt": "Specifica cosa deve fare Chat a ogni esecuzione.",
         "zone": "Scegli un fuso orario dall'elenco.",
         "outside_role": "Solo gli Amministratori e i Gestori possono aggiungere persone esterne all'area di lavoro.",
-        "outside_trial": "Non è possibile aggiungere persone esterne all'area di lavoro durante la prova gratuita.",
+        "outside_plan": "Le persone esterne all'area di lavoro si possono aggiungere solo con un piano agenzia.",
         "outside_max": "Fino a 5 persone esterne all'area di lavoro per processo.",
         "outside_invalid": "Controlla gli indirizzi e-mail.",
         "failed": "Operazione non riuscita. Riprova."
@@ -27150,6 +27149,9 @@
       "who": "Chi lo riceve: le persone del brand che tengono attivi gli <b>Avvisi di variazione</b> in Le tue e-mail, al massimo un’e-mail al giorno per brand, e i webhook del brand che hanno spuntato <b>Avviso di variazione rilevato</b>. Le variazioni compaiono anche in Visibilità › Panoramica."
     },
     "outsideEmails": {
+      "channelsTitle": "Daily Pulse su Slack e webhook",
+      "channelsDescription": "Con quale frequenza il Daily Pulse di ogni brand arriva al suo canale Slack e ai suoi webhook.",
+      "savedAddresses": "Questi indirizzi esterni al workspace ricevono ancora le e-mail di questo brand. Rimuovi quelli che non dovrebbero riceverle e salva.",
       "title": "Invia a persone esterne al workspace",
       "description": "Un cliente o un responsabile senza un posto Ansvisor può ricevere anche i riepiloghi di un brand. Non riceverà mai approvazioni né e-mail dell'account.",
       "sends": "Daily Pulse · Digest settimanale AI Traffic · Riepilogo mensile",

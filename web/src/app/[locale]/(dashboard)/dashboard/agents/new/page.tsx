@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { AgentForm } from '@/components/chat/agents/agent-form';
 import { readAgentFormSetup } from '@/lib/chat/agent-form-setup';
-import { presetOnInstall, readyPreset } from '@/lib/chat/agents/catalog';
+import { CLIENT_PRESET, presetOnInstall, readyPreset } from '@/lib/chat/agents/catalog';
 import { chatPageOpen } from '../../chat/_chat-page-access';
 
 /**
@@ -25,7 +25,11 @@ export default async function NewAgentPage({
   const ready = readyPreset(typeof preset === 'string' ? preset : null);
   // A preset whose primary skill is off for this workspace (the AEO Operator without
   // CHAT_OPERATOR for it) opens nothing: the setup lists the skills that are off for it.
-  const offered = ready && !(setup.offSkills ?? []).includes(ready.skills[0] ?? '') ? ready : null;
+  // Nor does the Agency Client Reporter without an agency plan.
+  const off =
+    (setup.offSkills ?? []).includes(ready?.skills[0] ?? '') ||
+    (ready?.id === CLIENT_PRESET && !setup.clientSending);
+  const offered = off ? null : ready;
   return (
     <AgentForm
       setup={setup}
