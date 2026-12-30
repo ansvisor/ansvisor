@@ -43,6 +43,42 @@ const rivalsOf = (shares, ownId) =>
     .filter(([id, share]) => id !== ownId && share > 0)
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
 
+/** What resultRow needs of a prediction. */
+export const RESULT_COLUMNS =
+  'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name), prompts(regions, is_active)';
+
+/** Competitors' names by id, those of these predictions' answers among them. */
+export async function namesFor(rows, brand, db) {
+  const names = await competitorNames(db, brand.id);
+  // A company the brand doesn't track has its name in the answers only.
+  for (const { summary } of rows) {
+    for (const [id, name] of Object.entries(summary.names)) if (!names.has(id)) names.set(id, name);
+  }
+  return names;
+}
+
+/** A prediction as the result lists have it. */
+export function resultRow(r, brand, names) {
+  const [rival] = rivalsOf(r.shares, brand.id);
+  const [reason] = r.summary.why.reasons;
+  return {
+    id: r.id,
+    // Two rows of a deleted prompt still belong together by its words.
+    promptKey: r.prompt_id ?? r.prompt_text,
+    text: r.prompt_text,
+    topic: r.topics ? { id: r.topic_id, name: r.topics.name } : null,
+    regions: r.prompts?.regions ?? [],
+    platform: r.platform,
+    stage: r.stage,
+    share: r.shares[brand.id] ?? 0,
+    low: r.range_low,
+    high: r.range_high,
+    rival: rival ? { name: names.get(rival[0]) ?? rival[0], share: rival[1] } : null,
+    reason: reason ? worded(reason, r.needs) : null,
+    page: pageOf(r.summary, r.needs),
+  };
+}
+
 /**
  * The latest finished run: a row for each prompt on each platform, with the
  * brand's share of the customers, its range, the strongest rival, the main
@@ -69,9 +105,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
     const page = must(
       await db
         .from('simulation_predictions')
-        .select(
-          'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name), prompts(regions)',
-        )
+        .select(RESULT_COLUMNS)
         .eq('brand_id', brand.id)
         .eq('run_id', run.id)
         .order('id')
@@ -82,12 +116,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
     if (page.length < PAGE) break;
   }
 
-  const names = await competitorNames(db, brand.id);
-  const top = new Map(rows.map((r) => [r.id, rivalsOf(r.shares, brand.id)[0]]));
-  // A company the brand doesn't track has its name in the answers only.
-  for (const { summary } of rows) {
-    for (const [id, name] of Object.entries(summary.names)) if (!names.has(id)) names.set(id, name);
-  }
+  const names = await namesFor(rows, brand, db);
 
   return {
     run: {
@@ -97,25 +126,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
       finishedAt: run.finished_at,
       customers: rows[0]?.customers ?? 0,
     },
-    rows: rows.map((r) => {
-      const rival = top.get(r.id);
-      return {
-        id: r.id,
-        // Two rows of a deleted prompt still belong together by its words.
-        promptKey: r.prompt_id ?? r.prompt_text,
-        text: r.prompt_text,
-        topic: r.topics ? { id: r.topic_id, name: r.topics.name } : null,
-        regions: r.prompts?.regions ?? [],
-        platform: r.platform,
-        stage: r.stage,
-        share: r.shares[brand.id] ?? 0,
-        low: r.range_low,
-        high: r.range_high,
-        rival: rival ? { name: names.get(rival[0]) ?? rival[0], share: rival[1] } : null,
-        reason: r.summary.why.reasons[0] ? worded(r.summary.why.reasons[0], r.needs) : null,
-        page: pageOf(r.summary, r.needs),
-      };
-    }),
+    rows: rows.map((r) => resultRow(r, brand, names)),
     stages: stagesOf(rows, brand, names),
     topics: topicsOf(rows, brand, names),
     personas: personasOf(rows),

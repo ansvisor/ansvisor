@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries, your pages, own page, topics, weakest prompts]
+keywords: [customer simulation, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, history, topics, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -61,6 +61,13 @@ Look at them in four ways:
 - **Your pages** shows what the answers did with your site.
 
 **Not tested yet** means the results have not been compared with real visits.
+
+## The prompts you simulated
+**Simulated** lists every prompt you ran, once each: its latest result, when it was last run and how many times. Search it, or pick a topic. Press a row to see each AI platform, your page, the main reason and all the dates. The up and down arrow keys move between rows.
+
+**Run again** opens the last step of the set-up with that prompt. Nothing runs until you press **Start**. Tick several to run them together. A prompt you no longer track stays in the list, but can't be run again. Admins and managers can run prompts again.
+
+**Download** saves what the search and the topic find, as a list (PDF) or a table (Excel).
 
 ## Your pages in the answers
 **Your pages** has a card for each prompt. Pick an AI platform to see:

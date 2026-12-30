@@ -44,6 +44,7 @@ export function SetupForm({
   brandId,
   setup,
   again,
+  redo,
   onStarted,
   onCustomers,
 }: {
@@ -51,6 +52,8 @@ export function SetupForm({
   setup: SimulationSetup;
   /** The last run didn't finish: only its start is left to press. */
   again: boolean;
+  /** Prompts to run again: only the start is left to press. */
+  redo: string[] | null;
   /** `byTopic`: its prompts were last picked by topic. */
   onStarted: (runId: string, choice: SimulationChoice, byTopic: boolean) => void;
   /** Opens the personas, to change them. */
@@ -62,14 +65,16 @@ export function SetupForm({
   const { guard } = useUpgradeGate();
   const { prompts, limit, chosen, personas } = setup;
 
-  const [step, setStep] = useState<StepId>(again && chosen ? 'start' : 'prompts');
+  const [step, setStep] = useState<StepId>(redo || (again && chosen) ? 'start' : 'prompts');
   const [platforms, setPlatforms] = useState(() => {
     const kept = chosen?.platforms.filter((id) => setup.platforms.includes(id)) ?? [];
     return kept.length ? kept : defaultPlatforms(setup.platforms);
   });
-  const [source, setSource] = useState<PromptSource>(chosen?.prompts.length ? 'own' : 'suggested');
+  const [source, setSource] = useState<PromptSource>(
+    redo || chosen?.prompts.length ? 'own' : 'suggested',
+  );
   const [picked, setPicked] = useState<ReadonlySet<string>>(
-    () => new Set(firstPick(setup, platforms, again)),
+    () => new Set(redo ?? firstPick(setup, platforms, again)),
   );
   const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(chosen?.personasOff));
   const [failure, setFailure] = useState<StartFailure | null>(null);

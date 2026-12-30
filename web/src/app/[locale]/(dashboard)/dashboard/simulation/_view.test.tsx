@@ -18,6 +18,7 @@ const actions = vi.hoisted(() => ({
   getSimulationSetup: vi.fn(),
   getSimulationRun: vi.fn(),
   getSimulationResults: vi.fn(),
+  getSimulationHistory: vi.fn(),
   getSimulationPrediction: vi.fn(),
   getSimulationWhatIf: vi.fn(),
   saveSimulationTry: vi.fn(),
@@ -37,7 +38,10 @@ const files = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 vi.mock('@/lib/actions/white-label', () => ({ getReportBranding: files.getReportBranding }));
-vi.mock('./_report-pdf', () => ({ simulationPdf: files.simulationPdf }));
+vi.mock('./_report-pdf', () => ({
+  simulationPdf: files.simulationPdf,
+  tablesPdf: files.simulationPdf,
+}));
 vi.mock('@/lib/download', () => ({ saveBlob: files.saveBlob }));
 vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: files.noteExport }));
 vi.mock('sonner', () => ({ toast: { error: files.toastError } }));
@@ -591,6 +595,77 @@ it('shows the own page in the answers, first where there is most to gain', async
   expect(card()).toContain('What the answers leave out about youWaterproof');
   expect(card()).toContain('Where the answers say you fall shortNone');
   expect(card()).toContain('20% → 54%');
+});
+
+describe('the simulated prompts', () => {
+  const HISTORY = {
+    total: 2,
+    topics: [{ id: 't1', name: 'Shoes' }],
+    rows: [
+      {
+        promptId: 'p3',
+        times: 2,
+        dates: ['2026-12-30T10:00:00Z', '2026-12-20T10:00:00Z'],
+        results: [ROWS[1], ROWS[0]],
+      },
+      { promptId: null, times: 1, dates: ['2026-12-20T10:00:00Z'], results: [ROWS[2]] },
+    ],
+    next: null,
+  };
+  const rowButton = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('button[data-row]')].find((b) =>
+      b.textContent!.includes(name),
+    )!;
+  const open = async (over = {}) => {
+    actions.getSimulationHistory.mockResolvedValue(HISTORY);
+    await show({ outcome: results(ROWS), ...over });
+    await press('Simulated');
+  };
+
+  it('are listed once each, and open in place', async () => {
+    await open();
+    expect(text()).toContain('2 prompts simulated, 3 not yet');
+    expect(button('See the rest')).toBeDefined();
+    // The average of 20 and 40.
+    expect(rowButton('Best trail').textContent).toContain('30%');
+    expect(rowButton('Best trail').textContent).toContain('Dec 30, 20262 times');
+    await act(async () => rowButton('Best trail').click());
+    expect(text()).toContain('Simulated on Dec 30, 2026 · Dec 20, 2026');
+    expect(text()).toContain('shop.example/trail');
+  });
+
+  it('are walked through with the arrow keys, the open one coming along', async () => {
+    await open();
+    await act(async () => rowButton('Best trail').click());
+    await act(async () => {
+      rowButton('Best trail').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+      );
+    });
+    expect(document.activeElement).toBe(rowButton('Cheap shoes'));
+    expect(rowButton('Cheap shoes').getAttribute('aria-expanded')).toBe('true');
+    expect(text()).toContain('You no longer track this prompt');
+  });
+
+  it('go to the last step of the set-up to run again, and never start by themselves', async () => {
+    actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r2' });
+    await open();
+    const again = [...container.querySelectorAll('button')].filter(
+      (b) => b.textContent === 'Run again',
+    );
+    expect(again.map((b) => b.disabled)).toEqual([false, true]);
+    await act(async () => again[0].click());
+    expect(text()).toContain('100 agents will read the answers to 1 prompt.');
+    expect(actions.startSimulation).not.toHaveBeenCalled();
+    await press('Start');
+    expect(actions.startSimulation.mock.calls[0][1].prompts).toEqual(['p3']);
+  });
+
+  it('can be read by everyone, but run again by none of them', async () => {
+    await open({ role: 'analyst' });
+    expect(rowButton('Best trail')).toBeDefined();
+    expect(text()).not.toContain('Run again');
+  });
 });
 
 it('tries a change on any prompt, from its result or from the tab', async () => {

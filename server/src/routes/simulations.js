@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
+import { HISTORY_MOST, HISTORY_PAGE, readHistory } from '../lib/simulation/history.js';
 import {
   MAX_PERSONAS,
   forgetCustomers,
@@ -39,6 +40,8 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *   - DELETE /api/simulations/:brandId/customers/:id: the next run invents them anew;
  *   - GET /api/simulations/:brandId/results: the latest finished run, a row
  *     for each prompt on each platform; `run` is null before the first;
+ *   - GET /api/simulations/:brandId/history?search=…&topic=…&from=…&limit=…: every
+ *     simulated prompt once, with its latest results, a page at a time;
  *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
  *     for one that isn't the brand's;
  *   - GET /api/simulations/:brandId/predictions/:id/what-if?on=…&price=…: the
@@ -83,6 +86,13 @@ const tryBody = z.object({
 });
 
 const downloadQuery = z.object({ from: z.coerce.number().int().min(0).max(1e6).default(0) });
+
+const historyQuery = z.object({
+  search: z.string().max(200).default(''),
+  topic: z.uuid().optional(),
+  from: z.coerce.number().int().min(0).max(1e6).default(0),
+  limit: z.coerce.number().int().min(1).max(HISTORY_MOST).default(HISTORY_PAGE),
+});
 
 /** A row's id from the path; one that is no uuid is no row. */
 function rowId(req) {
@@ -184,6 +194,18 @@ router.get('/:brandId/results', async (req, res) => {
     return res.json(await readResults(brand));
   } catch (error) {
     return fail(req, res, error, 'simulation results read error');
+  }
+});
+
+router.get('/:brandId/history', async (req, res) => {
+  try {
+    const parsed = historyQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    const { topic, ...ask } = parsed.data;
+    return res.json(await readHistory(brand, { ...ask, topicId: topic ?? null }));
+  } catch (error) {
+    return fail(req, res, error, 'simulation history read error');
   }
 });
 

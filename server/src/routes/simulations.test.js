@@ -23,6 +23,12 @@ vi.mock('../lib/simulation/results.js', () => ({
   readDownload: download,
 }));
 vi.mock('../lib/simulation/tries.js', () => ({ saveTry, deleteTry }));
+const history = vi.fn();
+vi.mock('../lib/simulation/history.js', () => ({
+  HISTORY_PAGE: 25,
+  HISTORY_MOST: 100,
+  readHistory: history,
+}));
 const whatIf = vi.fn();
 vi.mock('../lib/simulation/what-if.js', () => ({ readWhatIf: whatIf }));
 const [readCustomers, saveCustomers, forgetCustomers] = Array.from({ length: 3 }, () => vi.fn());
@@ -129,6 +135,18 @@ const get = async (path) => {
   const res = await fetch(`http://127.0.0.1:${server.address().port}/b1/${path}`);
   return [res.status, await res.json()];
 };
+
+it('gives everyone who sees the brand its simulated prompts, a page at a time', async () => {
+  history.mockResolvedValue({ total: 0, topics: [], rows: [], next: null });
+  expect((await get('history?search=boots&from=25'))[0]).toBe(200);
+  expect(history).toHaveBeenCalledWith(
+    { id: 'b1' },
+    { search: 'boots', from: 25, limit: 25, topicId: null },
+  );
+  expect(assertRole).not.toHaveBeenCalled();
+  expect((await get('history?limit=5000'))[0]).toBe(400);
+  expect((await get('history?topic=other'))[0]).toBe(400);
+});
 
 it('shows the results to everyone who may see the brand, whatever their role', async () => {
   assertRole.mockRejectedValue(refused({ status: 403 }));

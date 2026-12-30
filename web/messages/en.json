@@ -23941,7 +23941,8 @@
       "results": "Results",
       "setup": "Set-up",
       "customers": "Personas",
-      "whatIf": "What if?"
+      "whatIf": "What if?",
+      "history": "Simulated"
     },
     "results": {
       "none": "No results yet.",
@@ -24274,7 +24275,11 @@
         "whyNot": "Why not you",
         "changes": "What the answers would say",
         "before": "Now (%)",
-        "after": "Then (%)"
+        "after": "Then (%)",
+        "country": "Country",
+        "last": "Last simulated",
+        "times": "Times",
+        "dates": "Dates"
       }
     },
     "path": {
@@ -24400,6 +24405,26 @@
       "agentCount": "{count, number} agents",
       "usual": "Enough for a clear result",
       "locked": "Not open yet. It shows small groups in more detail."
+    },
+    "history": {
+      "title": "Simulated prompts",
+      "help": "The percent is the average of the AI platforms in the latest simulation. Press a row for its details; the up and down keys move between rows.",
+      "topics": "All topics",
+      "count": "{count, plural, one {# prompt simulated} other {# prompts simulated}}",
+      "again": "Run again",
+      "againPicked": "Run the picked ones again",
+      "againOne": "Run again: {name}",
+      "pick": "Pick: {name}",
+      "times": "{count, plural, one {Once} other {# times}}",
+      "dates": "Simulated on {dates}",
+      "gone": "You no longer track this prompt, so it can’t be run again.",
+      "download": "Download",
+      "list": "List (PDF)",
+      "listHint": "Ready to share.",
+      "table": "Table (Excel)",
+      "tableHint": "A row for every prompt and AI platform.",
+      "countBoth": "{count, plural, one {# prompt simulated} other {# prompts simulated}}, {rest} not yet",
+      "rest": "See the rest"
     }
   },
   "citations": {

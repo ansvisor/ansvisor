@@ -23962,7 +23962,8 @@
       "results": "Resultaten",
       "setup": "Instellen",
       "customers": "Persona’s",
-      "whatIf": "Wat als?"
+      "whatIf": "Wat als?",
+      "history": "Gedaan"
     },
     "results": {
       "none": "Nog geen resultaten.",
@@ -24295,7 +24296,11 @@
         "whyNot": "Waarom u niet",
         "changes": "Wat de antwoorden zouden zeggen",
         "before": "Nu (%)",
-        "after": "Daarna (%)"
+        "after": "Daarna (%)",
+        "country": "Land",
+        "last": "Laatst gesimuleerd",
+        "times": "Aantal keer",
+        "dates": "Datums"
       }
     },
     "path": {
@@ -24421,6 +24426,26 @@
       "agentCount": "{count, number} agents",
       "usual": "Genoeg voor een duidelijk resultaat",
       "locked": "Nog niet beschikbaar. Toont kleine groepen in meer detail."
+    },
+    "history": {
+      "title": "Gesimuleerde prompts",
+      "help": "Het percentage is het gemiddelde van de AI-platforms in de laatste simulatie. Klik op een rij voor details; met pijl omhoog en omlaag gaat u naar een andere rij.",
+      "topics": "Alle onderwerpen",
+      "count": "{count, plural, one {# prompt gesimuleerd} other {# prompts gesimuleerd}}",
+      "again": "Herhalen",
+      "againPicked": "Gekozen prompts herhalen",
+      "againOne": "Herhalen: {name}",
+      "pick": "Kiezen: {name}",
+      "times": "{count} keer",
+      "dates": "Gesimuleerd op {dates}",
+      "gone": "U volgt deze prompt niet meer, dus herhalen kan niet.",
+      "download": "Downloaden",
+      "list": "Lijst (PDF)",
+      "listHint": "Klaar om te delen.",
+      "table": "Tabel (Excel)",
+      "tableHint": "Een rij per prompt en AI-platform.",
+      "countBoth": "{count, plural, one {# prompt gesimuleerd} other {# prompts gesimuleerd}}, {rest} nog niet",
+      "rest": "Overige bekijken"
     }
   },
   "citations": {

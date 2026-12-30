@@ -23910,7 +23910,8 @@
       "results": "结果",
       "setup": "设置",
       "customers": "画像",
-      "whatIf": "如果改变呢？"
+      "whatIf": "如果改变呢？",
+      "history": "已完成"
     },
     "results": {
       "none": "暂无结果。",
@@ -24243,7 +24244,11 @@
         "whyNot": "为什么不是您",
         "changes": "回答会怎么说",
         "before": "现在 (%)",
-        "after": "之后 (%)"
+        "after": "之后 (%)",
+        "country": "国家/地区",
+        "last": "最近模拟",
+        "times": "次数",
+        "dates": "日期"
       }
     },
     "path": {
@@ -24369,6 +24374,26 @@
       "agentCount": "{count, number} 个智能体",
       "usual": "足以得出清晰的结果",
       "locked": "尚未开放。可更详细地展示小群体。"
+    },
+    "history": {
+      "title": "已模拟的 Prompt",
+      "help": "百分比是最近一次模拟中各 AI 平台的平均值。点击一行查看详情，用上下方向键切换行。",
+      "topics": "所有主题",
+      "count": "已模拟 {count} 个 Prompt",
+      "again": "再次运行",
+      "againPicked": "再次运行所选",
+      "againOne": "再次运行：{name}",
+      "pick": "选择：{name}",
+      "times": "{count} 次",
+      "dates": "模拟日期：{dates}",
+      "gone": "您已不再跟踪此 Prompt，因此无法再次运行。",
+      "download": "下载",
+      "list": "列表（PDF）",
+      "listHint": "可直接分享。",
+      "table": "表格（Excel）",
+      "tableHint": "每个 Prompt 和 AI 平台一行。",
+      "countBoth": "已模拟 {count} 个 Prompt，{rest} 个尚未模拟",
+      "rest": "查看未模拟的"
     }
   },
   "citations": {

@@ -18,6 +18,7 @@ import type {
   SimulationSetup,
 } from '@/lib/simulation/setup';
 import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/customers';
+import type { HistoryAsk, HistoryPage } from '@/lib/simulation/history';
 import type { DownloadPart } from '@/lib/simulation/download';
 import type { PredictionDetail, SavedTry, SimulationResults } from '@/lib/simulation/results';
 import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
@@ -51,6 +52,7 @@ async function callApi<T, R extends Refusal | CustomersRefusal | TryRefusal = Re
     | 'runs'
     | 'results'
     | 'customers'
+    | `history?${string}`
     | `predictions/${string}`
     | `customers/${string}`
     | `tries/${string}`
@@ -138,6 +140,24 @@ export async function getSimulationRun(brandId: string): Promise<SimulationRun |
 export async function getSimulationResults(brandId: string): Promise<SimulationResults> {
   const read = await callApi<SimulationResults>(brandId, 'results', 'GET');
   if (!read.ok) throw new Error(`simulation results: ${read.failure}`);
+  return read.data;
+}
+
+/** The simulated prompts from `from` on. Throws when they can't be read. */
+export async function getSimulationHistory(
+  brandId: string,
+  { search, topic }: HistoryAsk,
+  from = 0,
+  limit?: number,
+): Promise<HistoryPage> {
+  const query = new URLSearchParams({
+    from: String(from),
+    ...(search && { search: search.slice(0, 200) }),
+    ...(topic && { topic }),
+    ...(limit && { limit: String(limit) }),
+  });
+  const read = await callApi<HistoryPage>(brandId, `history?${query}`, 'GET');
+  if (!read.ok) throw new Error(`simulation history: ${read.failure}`);
   return read.data;
 }
 

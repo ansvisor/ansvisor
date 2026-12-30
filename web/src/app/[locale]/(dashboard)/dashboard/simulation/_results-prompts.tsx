@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronRight } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -20,15 +19,14 @@ import {
 } from '@/components/ui/table';
 import { platformLabel } from '@/config/platform-labels';
 import {
-  shortUrl,
   sortPrompts,
   type PromptSort,
   type QuestionResult,
   type ResultRow,
   type ResultStage,
 } from '@/lib/simulation/results';
-import { wordedReason } from '@/lib/simulation/words';
 import { Choice } from './_choice';
+import { PlatformRows } from './_platform-rows';
 import {
   Line,
   PromptScope,
@@ -54,7 +52,6 @@ export function PromptsView({
   onOpen: (id: string) => void;
 }) {
   const t = useTranslations('simulation.results');
-  const tAll = useTranslations('simulation');
   const percent = usePercent();
   const [sort, setSort] = useState<PromptSort>('weakest');
   const [layout, setLayout] = useState<(typeof LAYOUTS)[number]>('table');
@@ -148,44 +145,10 @@ export function PromptsView({
             <bdi>{q.text}</bdi>
             <PromptScope topic={q.topic} regions={q.regions} />
           </p>
-          <ul className="divide-y rounded-lg border">
-            {platforms.map((id) => {
-              const row = q.byPlatform.get(id);
-              if (!row) return null;
-              const [page] = row.page.pages;
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    data-card-image="keep"
-                    onClick={() => onOpen(row.id)}
-                    className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-3 gap-y-1 px-3 py-2.5 text-start transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @2xl:grid-cols-[9rem_3.5rem_minmax(0,1fr)_1rem]"
-                  >
-                    <span className="min-w-0 break-words">{platformLabel(id)}</span>
-                    <span className="text-end font-medium tabular-nums">{percent(row.share)}</span>
-                    <span className="col-span-2 row-start-2 min-w-0 text-[13px] @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
-                      {page ? (
-                        <span dir="ltr" className="block text-start break-all rtl:text-right">
-                          {shortUrl(page.url)}
-                        </span>
-                      ) : (
-                        <span className="block text-muted-foreground">{t('pageNotUsed')}</span>
-                      )}
-                      {row.reason && (
-                        <span className="block break-words text-muted-foreground">
-                          {wordedReason(tAll, row.reason)}
-                        </span>
-                      )}
-                    </span>
-                    <ChevronRight
-                      className="col-start-3 row-start-1 size-4 text-muted-foreground @2xl:col-start-4 rtl:rotate-180"
-                      aria-hidden
-                    />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <PlatformRows
+            rows={platforms.flatMap((id) => q.byPlatform.get(id) ?? [])}
+            onOpen={onOpen}
+          />
         </li>
       ))}
     </ul>

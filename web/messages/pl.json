@@ -23956,7 +23956,8 @@
       "results": "Wyniki",
       "setup": "Konfiguracja",
       "customers": "Persony",
-      "whatIf": "A gdyby?"
+      "whatIf": "A gdyby?",
+      "history": "Zrobione"
     },
     "results": {
       "none": "Brak wyników.",
@@ -24289,7 +24290,11 @@
         "whyNot": "Dlaczego nie Ty",
         "changes": "Co mówiłyby odpowiedzi",
         "before": "Teraz (%)",
-        "after": "Potem (%)"
+        "after": "Potem (%)",
+        "country": "Kraj",
+        "last": "Ostatnia symulacja",
+        "times": "Ile razy",
+        "dates": "Daty"
       }
     },
     "path": {
@@ -24415,6 +24420,26 @@
       "agentCount": "Agenci: {count, number}",
       "usual": "Wystarczy do jasnego wyniku",
       "locked": "Jeszcze niedostępne. Pokazuje małe grupy bardziej szczegółowo."
+    },
+    "history": {
+      "title": "Symulowane prompty",
+      "help": "Procent to średnia z platform AI w ostatniej symulacji. Kliknij wiersz, aby zobaczyć szczegóły; strzałki w górę i w dół zmieniają wiersz.",
+      "topics": "Wszystkie tematy",
+      "count": "Symulowane prompty: {count}",
+      "again": "Powtórz",
+      "againPicked": "Powtórz wybrane",
+      "againOne": "Powtórz: {name}",
+      "pick": "Wybierz: {name}",
+      "times": "Liczba symulacji: {count}",
+      "dates": "Daty symulacji: {dates}",
+      "gone": "Nie śledzisz już tego promptu, więc nie można go powtórzyć.",
+      "download": "Pobierz",
+      "list": "Lista (PDF)",
+      "listHint": "Gotowa do udostępnienia.",
+      "table": "Tabela (Excel)",
+      "tableHint": "Wiersz dla każdego promptu i platformy AI.",
+      "countBoth": "Symulowane prompty: {count}, bez symulacji: {rest}",
+      "rest": "Zobacz pozostałe"
     }
   },
   "citations": {

@@ -18,6 +18,7 @@ import { hasCustomers, isLive, type SimulationRun } from '@/lib/simulation/setup
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { CustomersView } from './_customers';
+import { HistoryView } from './_history';
 import { ResultsView } from './_results';
 import { RunCard } from './_run-card';
 import { SetupForm } from './_setup-form';
@@ -26,7 +27,7 @@ import { WhatIfTab } from './_what-if-tab';
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
 
-type Tab = 'results' | 'setup' | 'customers' | 'whatIf';
+type Tab = 'results' | 'setup' | 'history' | 'customers' | 'whatIf';
 
 interface Loaded {
   brandId: string;
@@ -50,6 +51,8 @@ export function SimulationView() {
   const [tab, setTab] = useState<Tab | null>(null);
   // Kept here, so another tab and back finds the results as they were left.
   const [place, setPlace] = useState<ResultPlace>(FIRST_PLACE);
+  /** Prompts to run again: the set-up opens on its last step with them. */
+  const [redo, setRedo] = useState<string[] | null>(null);
   const [trying, setTrying] = useState<string | null>(null);
 
   useEffect(() => {
@@ -113,8 +116,8 @@ export function SimulationView() {
   const hasResults = Boolean(shown?.results?.run);
   // Always the same tabs in the same place, whatever there is to show yet.
   const tabs: Tab[] = canManage
-    ? ['setup', 'results', 'customers', 'whatIf']
-    : ['results', 'whatIf'];
+    ? ['setup', 'results', 'history', 'customers', 'whatIf']
+    : ['results', 'history', 'whatIf'];
   const open = tab ?? (hasResults || !canManage ? 'results' : 'setup');
 
   return (
@@ -130,7 +133,10 @@ export function SimulationView() {
               key={id}
               type="button"
               aria-current={shown && open === id ? 'page' : undefined}
-              onClick={() => setTab(id)}
+              onClick={() => {
+                setTab(id);
+                setRedo(null);
+              }}
               className={areaTabClass(Boolean(shown) && open === id, 'cursor-pointer')}
             >
               {t(`tabs.${id}`)}
@@ -174,6 +180,28 @@ export function SimulationView() {
                 }}
               />
             )}
+            {open === 'history' && (canManage || hasResults) && (
+              <HistoryView
+                key={`${shown.brandId}:${shown.results?.run?.id}`}
+                brandId={shown.brandId}
+                limit={shown.setup?.ok ? shown.setup.setup.limit : 0}
+                notDone={
+                  shown.setup?.ok ? shown.setup.setup.prompts.filter((p) => !p.done).length : null
+                }
+                onRest={() => {
+                  setRedo(null);
+                  setTab('setup');
+                }}
+                onAgain={
+                  shown.setup?.ok && !live
+                    ? (ids) => {
+                        setRedo(ids);
+                        setTab('setup');
+                      }
+                    : null
+                }
+              />
+            )}
             {open === 'whatIf' && shown.results && (
               <WhatIfTab
                 brandId={shown.brandId}
@@ -201,8 +229,10 @@ export function SimulationView() {
                 brandId={shown.brandId}
                 setup={shown.setup.setup}
                 again={shown.run?.status === 'failed'}
+                redo={redo}
                 onCustomers={() => setTab('customers')}
                 onStarted={(runId, choice, byTopic) => {
+                  setRedo(null);
                   // Picked by topic, read by topic.
                   setPlace({ ...FIRST_PLACE, view: byTopic ? 'topics' : 'prompts' });
                   setLoaded(

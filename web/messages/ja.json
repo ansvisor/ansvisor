@@ -23955,7 +23955,8 @@
       "results": "結果",
       "setup": "設定",
       "customers": "ペルソナ",
-      "whatIf": "もし変わったら？"
+      "whatIf": "もし変わったら？",
+      "history": "実施済み"
     },
     "results": {
       "none": "まだ結果がありません。",
@@ -24288,7 +24289,11 @@
         "whyNot": "自社でない理由",
         "changes": "回答が言う内容",
         "before": "現在（%）",
-        "after": "変更後（%）"
+        "after": "変更後（%）",
+        "country": "国",
+        "last": "最終シミュレーション",
+        "times": "回数",
+        "dates": "日付"
       }
     },
     "path": {
@@ -24414,6 +24419,26 @@
       "agentCount": "エージェント{count, number}人",
       "usual": "明確な結果を得るのに十分です",
       "locked": "まだ利用できません。小さなグループをより詳しく表示します。"
+    },
+    "history": {
+      "title": "シミュレーション済みのPrompt",
+      "help": "割合は、直近のシミュレーションでのAIプラットフォームの平均です。行を押すと詳細が開き、上下の矢印キーで行を移動できます。",
+      "topics": "すべてのトピック",
+      "count": "シミュレーション済みのPrompt: {count}件",
+      "again": "再実行",
+      "againPicked": "選択したものを再実行",
+      "againOne": "再実行: {name}",
+      "pick": "選択: {name}",
+      "times": "{count}回",
+      "dates": "実施日: {dates}",
+      "gone": "このPromptは現在追跡していないため、再実行できません。",
+      "download": "ダウンロード",
+      "list": "リスト（PDF）",
+      "listHint": "そのまま共有できます。",
+      "table": "表（Excel）",
+      "tableHint": "PromptとAIプラットフォームごとに1行です。",
+      "countBoth": "シミュレーション済み: {count}件、未実施: {rest}件",
+      "rest": "未実施を見る"
     }
   },
   "citations": {

@@ -23966,7 +23966,8 @@
       "results": "Résultats",
       "setup": "Configuration",
       "customers": "Personas",
-      "whatIf": "Et si… ?"
+      "whatIf": "Et si… ?",
+      "history": "Déjà faits"
     },
     "results": {
       "none": "Pas encore de résultats.",
@@ -24299,7 +24300,11 @@
         "whyNot": "Pourquoi pas vous",
         "changes": "Ce que diraient les réponses",
         "before": "Maintenant (%)",
-        "after": "Après (%)"
+        "after": "Après (%)",
+        "country": "Pays",
+        "last": "Dernière simulation",
+        "times": "Nombre de fois",
+        "dates": "Dates"
       }
     },
     "path": {
@@ -24425,6 +24430,26 @@
       "agentCount": "{count, number} agents",
       "usual": "Suffisant pour un résultat clair",
       "locked": "Pas encore disponible. Montre les petits groupes plus en détail."
+    },
+    "history": {
+      "title": "Prompts simulés",
+      "help": "Le pourcentage est la moyenne des plateformes d’IA de la dernière simulation. Cliquez sur une ligne pour le détail ; les flèches haut et bas passent d’une ligne à l’autre.",
+      "topics": "Tous les sujets",
+      "count": "{count, plural, one {# prompt simulé} other {# prompts simulés}}",
+      "again": "Refaire",
+      "againPicked": "Refaire la sélection",
+      "againOne": "Refaire : {name}",
+      "pick": "Choisir : {name}",
+      "times": "{count} fois",
+      "dates": "Simulé le {dates}",
+      "gone": "Vous ne suivez plus ce prompt, il ne peut donc pas être refait.",
+      "download": "Télécharger",
+      "list": "Liste (PDF)",
+      "listHint": "Prête à partager.",
+      "table": "Tableau (Excel)",
+      "tableHint": "Une ligne par prompt et par plateforme d’IA.",
+      "countBoth": "{count, plural, one {# prompt simulé} other {# prompts simulés}}, {rest} pas encore",
+      "rest": "Voir les autres"
     }
   },
   "citations": {

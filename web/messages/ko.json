@@ -23937,7 +23937,8 @@
       "results": "결과",
       "setup": "설정",
       "customers": "페르소나",
-      "whatIf": "만약 달라진다면?"
+      "whatIf": "만약 달라진다면?",
+      "history": "완료됨"
     },
     "results": {
       "none": "아직 결과가 없습니다.",
@@ -24270,7 +24271,11 @@
         "whyNot": "우리가 아닌 이유",
         "changes": "답변이 말할 내용",
         "before": "현재(%)",
-        "after": "이후(%)"
+        "after": "이후(%)",
+        "country": "국가",
+        "last": "마지막 시뮬레이션",
+        "times": "횟수",
+        "dates": "날짜"
       }
     },
     "path": {
@@ -24396,6 +24401,26 @@
       "agentCount": "에이전트 {count, number}명",
       "usual": "뚜렷한 결과를 얻기에 충분합니다",
       "locked": "아직 사용할 수 없습니다. 작은 그룹을 더 자세히 보여 줍니다."
+    },
+    "history": {
+      "title": "시뮬레이션한 프롬프트",
+      "help": "비율은 최근 시뮬레이션의 AI 플랫폼 평균입니다. 행을 누르면 자세한 내용이 열리고, 위아래 화살표 키로 행을 이동할 수 있습니다.",
+      "topics": "모든 주제",
+      "count": "시뮬레이션한 프롬프트 {count}개",
+      "again": "다시 실행",
+      "againPicked": "선택한 항목 다시 실행",
+      "againOne": "다시 실행: {name}",
+      "pick": "선택: {name}",
+      "times": "{count}번",
+      "dates": "시뮬레이션 날짜: {dates}",
+      "gone": "더 이상 추적하지 않는 프롬프트라 다시 실행할 수 없습니다.",
+      "download": "다운로드",
+      "list": "목록(PDF)",
+      "listHint": "바로 공유할 수 있습니다.",
+      "table": "표(Excel)",
+      "tableHint": "프롬프트와 AI 플랫폼마다 한 행입니다.",
+      "countBoth": "시뮬레이션 완료 {count}개, 미완료 {rest}개",
+      "rest": "미완료 항목 보기"
     }
   },
   "citations": {

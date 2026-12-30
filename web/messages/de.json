@@ -23966,7 +23966,8 @@
       "results": "Ergebnisse",
       "setup": "Einrichtung",
       "customers": "Personas",
-      "whatIf": "Was wäre, wenn?"
+      "whatIf": "Was wäre, wenn?",
+      "history": "Erledigt"
     },
     "results": {
       "none": "Noch keine Ergebnisse.",
@@ -24106,7 +24107,7 @@
         "bestHelp": "Das ist ein Versuch, kein Versprechen: Die Antworten schreibt die KI. Ein Preis zählt nicht mit, weil seine Wirkung vom Betrag abhängt.",
         "check": "Steht das Ausgelassene auf Ihrer Seite? Wenn nicht, ergänzen Sie es, sofern es stimmt."
       },
-      "readBy": "{agents, plural, one {# Agent} other {# Agenten}} haben {prompts, plural, one {# prompt} other {# prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}} gelesen.",
+      "readBy": "{agents, plural, one {# Agent} other {# Agenten}} haben {prompts, plural, one {# Prompt} other {# Prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}} gelesen.",
       "byAgents": "{count, plural, one {Alle diese Entscheidungen traf ein Agent.} other {Diese Entscheidungen trafen # verschiedene Agenten.}}",
       "rivalTimes": "Stärkster Mitbewerber: {name}, {times}-mal."
     },
@@ -24299,7 +24300,11 @@
         "whyNot": "Warum nicht Sie",
         "changes": "Was die Antworten sagen würden",
         "before": "Jetzt (%)",
-        "after": "Danach (%)"
+        "after": "Danach (%)",
+        "country": "Land",
+        "last": "Zuletzt simuliert",
+        "times": "Anzahl",
+        "dates": "Daten"
       }
     },
     "path": {
@@ -24425,6 +24430,26 @@
       "agentCount": "{count, number} Agenten",
       "usual": "Genug für ein klares Ergebnis",
       "locked": "Noch nicht verfügbar. Zeigt kleine Gruppen genauer."
+    },
+    "history": {
+      "title": "Simulierte Prompts",
+      "help": "Der Prozentwert ist der Durchschnitt der KI-Plattformen in der letzten Simulation. Klicken Sie auf eine Zeile für Details; mit den Pfeiltasten wechseln Sie die Zeile.",
+      "topics": "Alle Themen",
+      "count": "{count, plural, one {# Prompt simuliert} other {# Prompts simuliert}}",
+      "again": "Wiederholen",
+      "againPicked": "Ausgewählte wiederholen",
+      "againOne": "Wiederholen: {name}",
+      "pick": "Auswählen: {name}",
+      "times": "{count}-mal",
+      "dates": "Simuliert am {dates}",
+      "gone": "Sie verfolgen diesen Prompt nicht mehr, daher lässt er sich nicht wiederholen.",
+      "download": "Herunterladen",
+      "list": "Liste (PDF)",
+      "listHint": "Fertig zum Teilen.",
+      "table": "Tabelle (Excel)",
+      "tableHint": "Eine Zeile je Prompt und KI-Plattform.",
+      "countBoth": "{count, plural, one {# Prompt simuliert} other {# Prompts simuliert}}, {rest} noch nicht",
+      "rest": "Offene ansehen"
     }
   },
   "citations": {

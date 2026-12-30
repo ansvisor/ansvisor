@@ -23954,7 +23954,8 @@
       "results": "Sonuçlar",
       "setup": "Kurulum",
       "customers": "Personalar",
-      "whatIf": "Ya şöyle olsaydı?"
+      "whatIf": "Ya şöyle olsaydı?",
+      "history": "Yapılanlar"
     },
     "results": {
       "none": "Henüz sonuç yok.",
@@ -24287,7 +24288,11 @@
         "whyNot": "Neden siz değil",
         "changes": "Yanıtlar ne derdi",
         "before": "Şimdi (%)",
-        "after": "Sonra (%)"
+        "after": "Sonra (%)",
+        "country": "Ülke",
+        "last": "Son simülasyon",
+        "times": "Kaç kez",
+        "dates": "Tarihler"
       }
     },
     "path": {
@@ -24413,6 +24418,26 @@
       "agentCount": "{count, number} agent",
       "usual": "Net bir sonuç için yeterli",
       "locked": "Henüz açık değil. Küçük grupları daha ayrıntılı gösterir."
+    },
+    "history": {
+      "title": "Yapılan simülasyonlar",
+      "help": "Yüzde, son simülasyondaki AI platformlarının ortalamasıdır. Satıra basınca ayrıntısı açılır; yukarı ve aşağı oklarla satırlar arasında gezebilirsiniz.",
+      "topics": "Bütün konular",
+      "count": "{count} promptta simülasyon yapıldı",
+      "again": "Tekrar yap",
+      "againPicked": "Seçilenleri tekrar yap",
+      "againOne": "Tekrar yap: {name}",
+      "pick": "Seç: {name}",
+      "times": "{count} kez",
+      "dates": "Yapıldığı tarihler: {dates}",
+      "gone": "Bu promptu artık takip etmiyorsunuz, tekrar yapılamaz.",
+      "download": "İndir",
+      "list": "Liste (PDF)",
+      "listHint": "Göndermeye hazır.",
+      "table": "Tablo (Excel)",
+      "tableHint": "Her prompt ve AI platformu bir satır.",
+      "countBoth": "{count} promptta simülasyon yapıldı, {rest} promptta yapılmadı",
+      "rest": "Yapılmayanları gör"
     }
   },
   "citations": {
