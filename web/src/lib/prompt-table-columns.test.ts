@@ -9,12 +9,12 @@ import {
   removeColumn,
   effectiveView,
   addableColumns,
-  SIMPLE_COLUMNS_VIEW,
   moveColumn,
   readColumnsView,
   sameView,
   toggleColumn,
   visibleColumns,
+  type PromptColumnsView,
 } from './prompt-table-columns';
 
 /** The Tracked Prompts table's columns (PROMPT-015a). */
@@ -70,21 +70,8 @@ describe('readColumnsView', () => {
 });
 
 describe('a view', () => {
-  it('shows every column but Work, Citation position and Source, in order, by default', () => {
-    expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
-      PROMPT_COLUMNS.filter((id) => id !== 'work' && id !== 'citationPosition' && id !== 'source'),
-    );
-    // Demand and Competition show without looking for them (owner, 2026-12-14).
-    expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
-      expect.arrayContaining(['volume', 'competition']),
-    );
-    expect(visibleColumns(DEFAULT_COLUMNS_VIEW).slice(0, 5)).toEqual([
-      'topic',
-      'stage',
-      'status',
-      'platforms',
-      'visibility',
-    ]);
+  it('shows every column, in order, by default', () => {
+    expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual([...PROMPT_COLUMNS]);
   });
 
   it('keeps Work shown in a view saved before Platforms, and adds Platforms after Status', () => {
@@ -133,23 +120,18 @@ describe('a view', () => {
     expect(effectiveView(mine, brand)).toBe(mine);
     expect(effectiveView(null, brand)).toBe(brand);
     expect(effectiveView(null, null)).toBe(DEFAULT_COLUMNS_VIEW);
-    expect(effectiveView(null, null, true)).toBe(SIMPLE_COLUMNS_VIEW);
-    expect(effectiveView(mine, null, true)).toBe(mine);
-    expect(effectiveView(null, brand, true)).toBe(brand);
   });
 });
 
-describe("a brand's first days", () => {
-  it('shows four columns: Prompt, Platforms, Visibility and Positions', () => {
-    expect(visibleColumns(SIMPLE_COLUMNS_VIEW)).toEqual(['platforms', 'visibility', 'positions']);
-  });
-
-  it('offers the hidden columns in the table order to + Add column', () => {
-    const offered = addableColumns(SIMPLE_COLUMNS_VIEW, false);
-    expect(offered[0]).toBe('topic');
-    expect(offered).not.toContain('visibility');
-    expect(offered).not.toContain('perDay');
-    expect(addableColumns(SIMPLE_COLUMNS_VIEW, true)).toContain('perDay');
+describe('+ Add column', () => {
+  it('offers the hidden columns in the table order, and Frequency only with runs a day', () => {
+    const view: PromptColumnsView = {
+      ...DEFAULT_COLUMNS_VIEW,
+      hidden: ['perDay', 'work', 'topic'],
+    };
+    expect(addableColumns(view, false)).toEqual(['topic', 'work']);
+    expect(addableColumns(view, true)).toEqual(['topic', 'work', 'perDay']);
+    expect(addableColumns(DEFAULT_COLUMNS_VIEW, true)).toEqual([]);
     expect(addableColumns({ order: ['visibility'], hidden: [] }, true)).toEqual([]);
   });
 });
