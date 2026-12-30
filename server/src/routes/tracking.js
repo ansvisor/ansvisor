@@ -13,7 +13,6 @@ import { runPromptsFor, weeklyTrackingAllowed } from '../lib/weekly-tracking.js'
 import { trackingZoneOf } from '../lib/tracking-schedule.js';
 import { MANAGER_ROLES, allowRole, assertBrandAccess, assertRole } from '../lib/access.js';
 import { selectInChunks } from '../lib/chunked-in.js';
-import { readActivePrompts } from '../lib/active-prompts.js';
 import { utcDayStart } from '../lib/answered-today.js';
 
 const router = Router();
