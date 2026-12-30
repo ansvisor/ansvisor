@@ -47,6 +47,8 @@ const PART_OF: Record<string, string> = {
   'traffic/_ai-value-chart.tsx': 'traffic/_ai-value.tsx',
   'traffic/_charts.tsx': 'traffic/page.tsx',
   'components/prompts/demand-bars.tsx': 'prompts/page.tsx',
+  '(brand-visibility)/shopping/_best-sellers.tsx':
+    '(brand-visibility)/shopping/_products-table.tsx',
   '(brand-visibility)/shopping/shopping_charts.tsx': '(brand-visibility)/shopping/page.tsx',
   'audit/_charts.tsx': 'audit/page.tsx',
   'content/editor/[draftId]/_impact-conversions.tsx': 'content/editor/[draftId]/_impact-tab.tsx',
