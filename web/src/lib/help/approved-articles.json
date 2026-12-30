@@ -6827,6 +6827,10 @@
         "prompt status",
         "columns",
         "performance filter",
+        "sometimes named",
+        "named only sometimes",
+        "unsteady prompts",
+        "on and off",
         "lost prompts",
         "won prompts",
         "prompts i lost",
@@ -6908,7 +6912,7 @@
         "bulk topic"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -7057,6 +7061,10 @@
         {
           "heading": "Lost and Won",
           "text": "The **Performance** filter also has **Lost** and **Won**, after **Missing**, each with its count, such as **Lost · 12**:\n\n- **Lost**: the prompts the **Lost prompts** page lists, where your brand dropped out of an AI platform's answers or is named 2 or more places lower.\n- **Won**: the opposite, where your brand is newly named on a platform or 2 or more places higher.\n\nThey compare the period closest to your date range with the one before it: **24h** your latest tracked day with the day before, **7d** the last 7 days with the 7 before, **30d** and **90d** the last 30 days with the 30 before. Hover the filter to see which. A prompt can be in both, lost on one platform and won on another. For a brand with more than 1,000 prompts, **Won** isn't counted over 30 days: pick **7d**."
+        },
+        {
+          "heading": "Prompts you're named in only sometimes",
+          "text": "A prompt with a **Sometimes named** label is one an AI platform names your brand in on some days and leaves it out on others. Hover the label to see which platforms, and how often in the last 7 and 30 days. **Performance** has **Sometimes named** too, last in its menu, with its count.\n\nA prompt gets the label when, on at least one platform:\n\n- your brand was named in 20 to 80% of the last 30 days' answers, on at least 14 days with answers;\n- and in under 70% of the last 7 days' answers.\n\nEach platform is judged by itself, whatever date range you pick; a picked location counts only its own answers. Once a platform names you steadily for a week, the label goes away by itself, and it comes back if you slip again. Paused prompts never have it."
         },
         {
           "heading": "Filter by platform",

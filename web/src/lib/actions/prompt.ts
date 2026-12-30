@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { normalizeTags, planBulkTagChange } from '../prompt-tags';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { parseUnsteadyPrompts, type UnsteadyPrompts } from '@/lib/unsteady-prompts';
 import type { PromptSet, Prompt, AIPlatform, PromptVolume } from '@/types';
 import { ORG_PLAN_COLUMNS, getOrgPlan, planFromOrgRow } from '@/lib/guards/plan-guard';
 import { promptPlatformsAllowed } from '@/lib/guards/plan-row';
@@ -2103,6 +2104,12 @@ export interface PromptsPageData {
    */
   improving: Record<string, ImprovingAction>;
   /**
+   * The prompts AI names the brand in only sometimes, with the platforms
+   * (00803): the last 30 days, whatever the window. Null when unread. Read
+   * with the rows, so their label never lands after them.
+   */
+  unsteady?: UnsteadyPrompts | null;
+  /**
    * With `withoutAnswers`: the active prompts with no answers yet (Track
    * now), null when unread; undefined when not asked for.
    */
@@ -2197,6 +2204,7 @@ export async function getPromptsPageData(
     [visibility, positionRows],
     volumesResult,
     improving,
+    unsteady,
     withoutAnswers,
     tableViews,
   ] = await Promise.all([
@@ -2261,6 +2269,10 @@ export async function getPromptsPageData(
           return {} as Record<string, ImprovingAction>;
         },
       ),
+    getUnsteadyPrompts(brandId, opts?.region).catch((err: unknown) => {
+      console.error('[prompts] unsteady prompts read failed, rendering without them:', err);
+      return null;
+    }),
     opts?.withoutAnswers
       ? createClient()
           .then((supabase) => readUnansweredPromptIds(supabase, brandId))
@@ -2302,9 +2314,25 @@ export async function getPromptsPageData(
     volumesDegraded: volumesResult.degraded,
     visibilityDegraded: visibility.degraded,
     improving,
+    unsteady,
     ...(withoutAnswers !== undefined ? { withoutAnswers } : {}),
     ...(tableViews !== undefined ? { tableViews } : {}),
   };
+}
+
+/** The prompts named only sometimes (00803); null on a database before it. */
+async function getUnsteadyPrompts(
+  brandId: string,
+  region?: string,
+): Promise<UnsteadyPrompts | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('unsteady_prompts', {
+    p_brand_id: brandId,
+    p_region: region || undefined,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseUnsteadyPrompts(data);
 }
 
 /**

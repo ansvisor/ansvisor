@@ -22076,6 +22076,10 @@
       },
       "movesRule": "Stracone: Prompty z listy na stronie Stracone Prompty, w których Twoja marka wypadła z odpowiedzi platformy AI lub jest wymieniana o 2 lub więcej miejsc niżej. Zdobyte: nowo wymieniona na platformie AI lub o 2 lub więcej miejsc wyżej.",
       "wonTooLarge": "Zdobyte nie są liczone dla 30 dni w przypadku marki z ponad 1000 Promptów: wybierz 7 dni.",
+      "unsteady": "Czasem wymieniana",
+      "unsteadyRule": "Czasem wymieniana: w ciągu ostatnich 30 dni platforma wymieniła Twoją markę w 20–80% odpowiedzi, a w ostatnich 7 dniach w mniej niż 70%.",
+      "noneUnsteady": "Nie ma tu Promptów, w których Twoja marka pojawia się tylko czasem.",
+      "unsteadyTip": "Marka wymieniana tylko czasem na: {platforms}. Ostatnie 7 dni: {week} odpowiedzi, ostatnie 30 dni: {month}.",
       "none": "Żadne Prompty nie mają statusu {label} w tym zakresie.",
       "showAll": "Pokaż pełną wydajność",
       "order": "Najbardziej w tyle na początku: późne lub brakujące na największej liczbie platform AI, a następnie gorsza średnia pozycja."

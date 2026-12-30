@@ -22082,6 +22082,10 @@
       },
       "movesRule": "Verloren: de prompts op de pagina Verloren Prompts, waar uw merk uit de antwoorden van een AI-platform is verdwenen of 2 of meer plaatsen lager wordt genoemd. Gewonnen: nieuw genoemd op een AI-platform, of 2 of meer plaatsen hoger.",
       "wonTooLarge": "Gewonnen wordt niet over 30 dagen geteld voor een merk met meer dan 1.000 prompts: kies 7 dagen.",
+      "unsteady": "Soms genoemd",
+      "unsteadyRule": "Soms genoemd: in de afgelopen 30 dagen noemde een platform uw merk in 20–80% van de antwoorden, en in de afgelopen 7 dagen in minder dan 70%.",
+      "noneUnsteady": "Er zijn hier geen prompts waarbij uw merk maar soms wordt genoemd.",
+      "unsteadyTip": "Maar soms genoemd op {platforms}: in {week} van de antwoorden van de afgelopen 7 dagen, {month} van de afgelopen 30 dagen.",
       "none": "Geen enkele prompt is {label} in dit bereik.",
       "showAll": "Toon alle prestaties",
       "order": "Grootste achterstand eerst: laat of ontbrekend op de meeste AI-platforms, daarna de slechtste gemiddelde positie."

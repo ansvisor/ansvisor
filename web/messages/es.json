@@ -22080,6 +22080,10 @@
       },
       "movesRule": "Perdidos: los Prompts que aparecen en la página de Prompts perdidos, en los que su marca ha desaparecido de las respuestas de una plataforma de IA o se nombra 2 o más puestos más abajo. Ganados: nombrada por primera vez en una plataforma de IA, o 2 o más puestos más arriba.",
       "wonTooLarge": "Ganados no se calcula sobre 30 días para una marca con más de 1.000 Prompts: elija 7 días.",
+      "unsteady": "A veces nombrada",
+      "unsteadyRule": "A veces nombrada: en los últimos 30 días, una plataforma nombró su marca en el 20–80 % de sus respuestas y en menos del 70 % en los últimos 7 días.",
+      "noneUnsteady": "Aquí no hay prompts en los que su marca aparezca solo a veces.",
+      "unsteadyTip": "Nombrada solo a veces en {platforms}: en el {week} de las respuestas de los últimos 7 días y en el {month} de los últimos 30 días.",
       "none": "Ningún prompt está {label} en este intervalo.",
       "showAll": "Mostrar todo el rendimiento",
       "order": "Los más rezagados primero: ausentes o en últimas posiciones en la mayoría de plataformas de IA, seguidos de la peor posición media."

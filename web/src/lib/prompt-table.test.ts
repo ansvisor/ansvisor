@@ -132,6 +132,7 @@ describe('countPerformance', () => {
       missing: 0,
       lost: 0,
       won: 0,
+      unsteady: 0,
     });
   });
 
@@ -142,6 +143,24 @@ describe('countPerformance', () => {
     expect(counts.lost).toBe(2);
     expect(counts.won).toBe(1);
     expect(counts.late).toBe(1);
+  });
+});
+
+describe('Performance › named only sometimes', () => {
+  const rows = [prompt('a'), prompt('b')];
+  const unsteady = new Map([
+    ['b', [{ platform: 'gemini', answers: 30, named: 12, answers7: 7, named7: 2 }]],
+    ['gone', []],
+  ]);
+
+  it('counts and keeps its rows, and none when they could not be read', () => {
+    expect(countPerformance(rows, {}, null, unsteady).unsteady).toBe(1);
+    expect(performancePrompts(rows, 'unsteady', {}, null, unsteady).map((p) => p.id)).toEqual([
+      'b',
+    ]);
+    expect(performancePrompts(rows, 'unsteady', {})).toEqual([]);
+    expect(performanceFilterOf('unsteady')).toBe('unsteady');
+    expect(isMoveFilter('unsteady')).toBe(false);
   });
 });
 

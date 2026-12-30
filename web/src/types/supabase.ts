@@ -13254,6 +13254,10 @@ export type Database = {
         }
         Returns: Json
       }
+      unsteady_prompts: {
+        Args: { p_brand_id: string; p_region?: string }
+        Returns: Json
+      }
       visibility_won_period: {
         Args: { p_brand_id: string; p_period?: string; p_region?: string; p_topic_id?: string }
         Returns: Json
