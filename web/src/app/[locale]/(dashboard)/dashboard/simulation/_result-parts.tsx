@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import { useFormatter } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
 import { cn } from '@/lib/utils';
 
@@ -10,21 +11,30 @@ export function usePercent() {
     format.number(share / 100, { style: 'percent', maximumFractionDigits: 0 });
 }
 
+/** One card of the results. `image` names it in its picture's file name. */
 export function ResultCard({
+  image,
   title,
   hint,
   children,
 }: {
+  image: string;
   title: string;
   hint?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-3 rounded-xl bg-card p-5 text-sm text-card-foreground ring-1 ring-foreground/10">
-      <h2 className="flex items-center gap-1.5 text-base font-medium">
-        {title}
-        {hint && <InfoTip label={title} text={hint} />}
-      </h2>
+    <section
+      data-card=""
+      className="space-y-3 rounded-xl bg-card p-5 text-sm text-card-foreground ring-1 ring-foreground/10"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="flex items-center gap-1.5 text-base font-medium">
+          <span data-slot="card-title">{title}</span>
+          {hint && <InfoTip label={title} text={hint} />}
+        </h2>
+        <CardImage card={image} />
+      </div>
       {children}
     </section>
   );
@@ -58,5 +68,20 @@ export function ShareBars({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** What every result says first: it is a simulation, and unproven so far. */
+export function Untested({ text }: { text?: string }) {
+  const t = useTranslations('simulation.results');
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[13px] font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+        {t('untested')}
+      </span>
+      <span className="text-muted-foreground">
+        {t('notForecast')} {text}
+      </span>
+    </div>
   );
 }

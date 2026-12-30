@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
+import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { GOLD_SELECTED } from '@/components/ui/selected';
@@ -25,7 +26,7 @@ import {
   type ResultRow,
 } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
-import { ResultCard, ShareBars, usePercent } from './_result-parts';
+import { ResultCard, ShareBars, Untested, usePercent } from './_result-parts';
 
 /** Reasons shown: the rest are a handful of customers. */
 const REASONS = 6;
@@ -87,10 +88,15 @@ export function PredictionView({
           </button>
         ))}
       </div>
+      <Untested />
       {!read ? (
         <Skeleton className="h-96 w-full rounded-xl" />
       ) : read.ok ? (
-        <Detail detail={read.prediction} />
+        <CardImageScope
+          range={`${row.text} · ${platformLabel(row.platform)} · ${t('notForecast')}`}
+        >
+          <Detail detail={read.prediction} />
+        </CardImageScope>
       ) : (
         <div
           role="alert"
@@ -121,7 +127,11 @@ function Detail({ detail }: { detail: PredictionDetail }) {
 
   return (
     <>
-      <ResultCard title={t(`${stage}.who`)} hint={stage === 'bofu' ? undefined : t('several')}>
+      <ResultCard
+        image="simulation-who"
+        title={t(`${stage}.who`)}
+        hint={stage === 'bofu' ? undefined : t('several')}
+      >
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
           <div>
             <p className="text-4xl font-semibold tabular-nums">{percent(detail.share)}</p>
@@ -139,7 +149,7 @@ function Detail({ detail }: { detail: PredictionDetail }) {
         </div>
       </ResultCard>
       {stage === 'bofu' && (
-        <ResultCard title={t('outcomesTitle')}>
+        <ResultCard image="simulation-outcomes" title={t('outcomesTitle')}>
           <ShareBars
             bars={OUTCOMES.map((id) => ({
               id,
@@ -151,7 +161,11 @@ function Detail({ detail }: { detail: PredictionDetail }) {
         </ResultCard>
       )}
       {why && why.missed > 0 && (
-        <ResultCard title={t(`${stage}.why`, { count: why.missed })} hint={t('whyHelp')}>
+        <ResultCard
+          image="simulation-reasons"
+          title={t(`${stage}.why`, { count: why.missed })}
+          hint={t('whyHelp')}
+        >
           <ul className="space-y-2.5">
             {why.reasons.slice(0, REASONS).map((reason) => (
               <li
@@ -224,7 +238,7 @@ function Facts({ detail }: { detail: PredictionDetail }) {
     })),
   ];
   return (
-    <ResultCard title={t('title')} hint={t('help')}>
+    <ResultCard image="simulation-answers" title={t('title')} hint={t('help')}>
       <Table scrollHint>
         <TableHeader>
           <TableRow>

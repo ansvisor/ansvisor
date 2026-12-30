@@ -20,7 +20,8 @@ vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (pick: (s: { activeBrandId: string }) => unknown) => pick({ activeBrandId: 'b1' }),
+  useBrandStore: (pick: (s: object) => unknown) =>
+    pick({ activeBrandId: 'b1', brands: [], getActiveBrand: () => null }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -335,6 +336,8 @@ it('opens one result: whom they chose, why not the brand, and what the answers s
   expect(text()).toContain("Waterproof: the answer doesn't say it about you");
   expect(text()).toContain('6 of 7 answers');
   expect(text()).toContain('€90 a month');
+  expect(text()).toContain('Not tested yet');
+  expect(container.querySelectorAll('[data-action="card.saveImage"]')).toHaveLength(4);
   await press('Gemini');
   expect(actions.getSimulationPrediction).toHaveBeenLastCalledWith('b1', 'x2');
   await press('Back to all results');
