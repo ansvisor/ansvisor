@@ -26,16 +26,17 @@ export function ResultCard({
   return (
     <section
       data-card=""
-      className="space-y-3 rounded-xl bg-card p-5 text-sm text-card-foreground ring-1 ring-foreground/10"
+      className="space-y-3 rounded-xl bg-card py-5 text-sm text-card-foreground ring-1 ring-foreground/10"
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-2 px-4">
         <h2 className="flex items-center gap-1.5 text-base font-medium">
           <span data-slot="card-title">{title}</span>
           {hint && <InfoTip label={title} text={hint} />}
         </h2>
         <CardImage card={image} />
       </div>
-      {children}
+      {/* Its own space at the sides: a picture leaves the card's out. */}
+      <div className="px-4">{children}</div>
     </section>
   );
 }

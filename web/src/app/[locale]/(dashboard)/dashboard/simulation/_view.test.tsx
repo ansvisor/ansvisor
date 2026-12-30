@@ -291,7 +291,8 @@ it('shows each question on each platform, a stage at a time, under its topic', a
     ['Best trail shoes?', '20%', '40%', 'Other, 50% on Gemini'],
     ['Cheap shoes?', '0%', '–', 'None'],
   ]);
-  // The same where the card is too narrow for a table.
+  // The same where the card is too narrow for a table, its numbers in its picture too.
+  expect(container.querySelectorAll('ul button[data-card-image="keep"]')).toHaveLength(3);
   expect(
     [...container.querySelectorAll('section ul > li')].slice(0, 2).map((li) => li.textContent),
   ).toEqual([
