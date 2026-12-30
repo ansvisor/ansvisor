@@ -23953,6 +23953,29 @@
         "notCited": "Niet geciteerd"
       }
     },
+    "yourPages": {
+      "title": "Uw pagina’s",
+      "info": "De antwoorden die uw site citeren. Citeert een antwoord twee van uw pagina’s, dan tellen ze allebei. Verschillende adressen van dezelfde pagina tellen als één pagina.",
+      "question": "Welke van uw pagina’s staan in {count, plural, one {het # antwoord dat u citeert} other {de # antwoorden die u citeren}}?",
+      "home": "{site} (startpagina)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "{pct} van de antwoorden die u citeren, citeert één pagina.",
+      "dependentBody": "Als deze pagina verandert of terugzakt, kan een groot deel van uw AI-zichtbaarheid mee verdwijnen. Versterk een tweede pagina voor dezelfde prompts.",
+      "seePrompts": "{count, plural, one {# prompt} other {# prompts}} bekijken",
+      "tooFew": "{count, plural, =0 {Geen enkel antwoord citeerde uw site in deze periode.} one {Slechts # antwoord citeerde uw site in deze periode.} other {Slechts # antwoorden citeerden uw site in deze periode.}} Om uw pagina’s te vergelijken zijn er minstens {min} nodig.",
+      "pairsTitle": "Pagina’s die elkaar afwisselen",
+      "pairsInfo": "Bij dezelfde prompt citeert AI soms de ene en soms de andere pagina van u. Staan ze samen in hetzelfde antwoord, dan is dat geen probleem en staan ze hier niet. Ook uw startpagina telt niet mee.",
+      "pairsCount": "{pairs, plural, one {# paar} other {# paren}}",
+      "pairsTip": "Kies er één als hoofdpagina en link er vanaf de andere naartoe, of geef elke pagina een eigen vraag.",
+      "noPairs": "Geen twee van uw pagina’s vervangen elkaar bij dezelfde prompt.",
+      "together": "samen {pct}",
+      "neverTogether": "nooit samen",
+      "improve": "Verbeteren",
+      "improvePage": "{page} verbeteren",
+      "promptAnswers": "{main} / {other} antwoorden",
+      "morePrompts": "En nog {count, plural, one {# prompt} other {# prompts}}",
+      "morePairs": "Nog {count, plural, one {# paar} other {# paren}} tonen"
+    },
     "addCompetitor": {
       "added": "{domain} toegevoegd als concurrent",
       "failed": "Dit domein kon niet als concurrent worden toegevoegd. Probeer het opnieuw.",

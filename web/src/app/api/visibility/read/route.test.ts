@@ -58,6 +58,7 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationGaps: vi.fn(),
   getCitationClassTrend: vi.fn(),
   getCitationPositionSummary: vi.fn(),
+  getOwnCitedPages: vi.fn(),
   getCitationDecay: vi.fn(),
   getCitationDecayDetail: vi.fn(),
   getCitationRise: vi.fn(),

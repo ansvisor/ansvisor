@@ -23945,6 +23945,29 @@
         "notCited": "Atıf yok"
       }
     },
+    "yourPages": {
+      "title": "Sayfalarınız",
+      "info": "Sitenizi kaynak gösteren yanıtlar. Bir yanıtta iki sayfanız varsa ikisi de sayılır. Aynı sayfanın farklı adresleri tek sayılır.",
+      "question": "Sizi kaynak gösteren {count, plural, other {# yanıtta}} hangi sayfanız var?",
+      "home": "{site} (ana sayfa)",
+      "prompts": "{count, plural, other {# prompt}}",
+      "dependentTitle": "Atıflarınız tek sayfada toplanıyor: {pct}.",
+      "dependentBody": "Bu sayfa değişir ya da geri düşerse AI görünürlüğünüzün büyük kısmı birlikte düşebilir. Aynı promptlar için ikinci bir sayfayı güçlendirin.",
+      "seePrompts": "{count, plural, other {# promptu}} gör",
+      "tooFew": "{count, plural, =0 {Bu dönemde hiçbir yanıt sitenizi kaynak göstermedi.} other {Bu dönemde yalnız # yanıt sitenizi kaynak gösterdi.}} Sayfalarınızı karşılaştırmak için en az {min} yanıt gerekiyor.",
+      "pairsTitle": "Sırayla çıkan sayfalar",
+      "pairsInfo": "Aynı promptta AI bazen bir sayfanızı, bazen diğerini kaynak gösteriyor. İkisi aynı yanıtta birlikte çıkıyorsa sorun değildir, burada listelenmez. Ana sayfanız da sayılmaz.",
+      "pairsCount": "{pairs, plural, other {# çift}}",
+      "pairsTip": "Birini asıl sayfa seçip diğerinden ona bağlantı verin ya da her birine ayrı bir soru bırakın.",
+      "noPairs": "Aynı promptta birbirinin yerine geçen sayfanız yok.",
+      "together": "birlikte {pct}",
+      "neverTogether": "hiç birlikte değil",
+      "improve": "İyileştir",
+      "improvePage": "{page} sayfasını iyileştir",
+      "promptAnswers": "{main} / {other} yanıt",
+      "morePrompts": "Ve {count, plural, other {# prompt}} daha",
+      "morePairs": "{count, plural, other {# çift}} daha göster"
+    },
     "addCompetitor": {
       "added": "{domain} rakip olarak eklendi",
       "failed": "Bu alan adı rakip olarak eklenemedi. Lütfen tekrar deneyin.",

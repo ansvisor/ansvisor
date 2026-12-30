@@ -23955,6 +23955,29 @@
         "notCited": "Não citado"
       }
     },
+    "yourPages": {
+      "title": "Suas páginas",
+      "info": "As respostas que citam seu site. Se uma resposta cita duas páginas suas, as duas contam. Endereços diferentes da mesma página contam como uma só.",
+      "question": "Quais páginas suas estão {count, plural, one {na # resposta que cita você} other {nas # respostas que citam você}}?",
+      "home": "{site} (página inicial)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "{pct} das respostas que citam você citam uma única página.",
+      "dependentBody": "Se essa página mudar ou perder posição, boa parte da sua visibilidade na IA pode cair junto. Fortaleça uma segunda página para os mesmos prompts.",
+      "seePrompts": "Ver {count, plural, one {# prompt} other {# prompts}}",
+      "tooFew": "{count, plural, =0 {Nenhuma resposta citou seu site neste período.} one {Só # resposta citou seu site neste período.} other {Só # respostas citaram seu site neste período.}} Para comparar suas páginas são necessárias pelo menos {min}.",
+      "pairsTitle": "Páginas que se revezam",
+      "pairsInfo": "No mesmo prompt, a IA às vezes cita uma página sua e às vezes a outra. Se as duas aparecem na mesma resposta, não há problema e elas não são listadas aqui. Sua página inicial também não conta.",
+      "pairsCount": "{pairs, plural, one {# par} other {# pares}}",
+      "pairsTip": "Escolha uma como página principal e crie um link para ela na outra, ou dê a cada uma sua própria pergunta.",
+      "noPairs": "Nenhuma página sua substitui outra no mesmo prompt.",
+      "together": "juntas {pct}",
+      "neverTogether": "nunca juntas",
+      "improve": "Melhorar",
+      "improvePage": "Melhorar {page}",
+      "promptAnswers": "{main} / {other} respostas",
+      "morePrompts": "E mais {count, plural, one {# prompt} other {# prompts}}",
+      "morePairs": "Mostrar mais {count, plural, one {# par} other {# pares}}"
+    },
     "addCompetitor": {
       "added": "{domain} adicionado como concorrente",
       "failed": "Não foi possível adicionar este domínio como concorrente. Tente novamente.",

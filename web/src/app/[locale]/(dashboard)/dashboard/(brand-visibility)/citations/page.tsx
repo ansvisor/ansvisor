@@ -130,6 +130,7 @@ import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
 import { CitationsSummaryLine } from './_summary-line';
 import { DomainsTable, EmptyRows } from './_domains-table';
 import { MarketUgcCard, SourceClassesCard } from './_source-classes';
+import { YourPagesCard } from './_your-pages';
 import {
   CompetitorGapsTab,
   gapStatus,
@@ -1984,6 +1985,10 @@ export default function CitationsPage() {
                         onSelect={pickClass}
                         trend={shownTrend}
                       />
+                    )}
+
+                    {totals && totals.citations > 0 && (
+                      <YourPagesCard brandId={brand.id} filters={gapFilters} picks={filters} />
                     )}
 
                     {markets.length > 0 && <MarketUgcCard markets={markets} />}

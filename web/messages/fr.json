@@ -23957,6 +23957,29 @@
         "notCited": "Pas cité"
       }
     },
+    "yourPages": {
+      "title": "Vos pages",
+      "info": "Les réponses qui citent votre site. Si une réponse cite deux de vos pages, les deux comptent. Les différentes adresses d’une même page comptent pour une seule page.",
+      "question": "Lesquelles de vos pages figurent dans {count, plural, one {la # réponse qui vous cite} other {les # réponses qui vous citent}} ?",
+      "home": "{site} (page d’accueil)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "{pct} des réponses qui vous citent citent une seule et même page.",
+      "dependentBody": "Si cette page change ou recule, une grande partie de votre visibilité dans l’IA pourrait reculer avec elle. Renforcez une deuxième page pour les mêmes prompts.",
+      "seePrompts": "Voir {count, plural, one {# prompt} other {# prompts}}",
+      "tooFew": "{count, plural, =0 {Aucune réponse n’a cité votre site sur cette période.} one {Seulement # réponse a cité votre site sur cette période.} other {Seulement # réponses ont cité votre site sur cette période.}} Il en faut au moins {min} pour comparer vos pages.",
+      "pairsTitle": "Pages qui alternent",
+      "pairsInfo": "Pour un même prompt, l’IA cite tantôt l’une de vos pages, tantôt l’autre. Si les deux figurent dans la même réponse, ce n’est pas un problème et elles ne sont pas listées ici. Votre page d’accueil n’est pas comptée non plus.",
+      "pairsCount": "{pairs, plural, one {# paire} other {# paires}}",
+      "pairsTip": "Choisissez-en une comme page principale et faites un lien vers elle depuis l’autre, ou donnez à chacune sa propre question.",
+      "noPairs": "Aucune de vos pages n’en remplace une autre pour un même prompt.",
+      "together": "ensemble {pct}",
+      "neverTogether": "jamais ensemble",
+      "improve": "Améliorer",
+      "improvePage": "Améliorer {page}",
+      "promptAnswers": "{main} / {other} réponses",
+      "morePrompts": "Et {count, plural, one {# autre prompt} other {# autres prompts}}",
+      "morePairs": "Afficher {count, plural, one {# autre paire} other {# autres paires}}"
+    },
     "addCompetitor": {
       "added": "{domain} ajouté comme concurrent",
       "failed": "Impossible d'ajouter ce domaine comme concurrent. Veuillez réessayer.",

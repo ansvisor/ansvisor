@@ -23932,6 +23932,29 @@
         "notCited": "Not cited"
       }
     },
+    "yourPages": {
+      "title": "Your pages",
+      "info": "The answers that cite your site. An answer that cites two of your pages counts for both. A page's different addresses count as one page.",
+      "question": "Which of your pages {count, plural, one {is in the # answer that cites you?} other {are in the # answers that cite you?}}",
+      "home": "{site} (home page)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "{pct} of the answers citing you cite one page.",
+      "dependentBody": "If this page changes or slips, much of your AI visibility could go with it. Strengthen a second page for the same prompts.",
+      "seePrompts": "See {count, plural, one {# prompt} other {# prompts}}",
+      "tooFew": "{count, plural, =0 {No answer cited your site in this period.} one {Only # answer cited your site in this period.} other {Only # answers cited your site in this period.}} Comparing your pages takes at least {min}.",
+      "pairsTitle": "Pages that take turns",
+      "pairsInfo": "On the same prompt, AI sometimes cites one of your pages and sometimes the other. Two pages cited together in the same answer are fine and aren't listed. Your home page isn't counted either.",
+      "pairsCount": "{pairs, plural, one {# pair} other {# pairs}}",
+      "pairsTip": "Pick one as the main page and link to it from the other, or give each its own question.",
+      "noPairs": "No two of your pages stand in for each other on the same prompt.",
+      "together": "together {pct}",
+      "neverTogether": "never together",
+      "improve": "Improve",
+      "improvePage": "Improve {page}",
+      "promptAnswers": "{main} / {other} answers",
+      "morePrompts": "And {count, plural, one {# more prompt} other {# more prompts}}",
+      "morePairs": "Show {count, plural, one {# more pair} other {# more pairs}}"
+    },
     "addCompetitor": {
       "added": "{domain} added as competitor",
       "failed": "Could not add this domain as a competitor. Please try again.",

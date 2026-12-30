@@ -23957,6 +23957,29 @@
         "notCited": "Nicht zitiert"
       }
     },
+    "yourPages": {
+      "title": "Ihre Seiten",
+      "info": "Die Antworten, die Ihre Website zitieren. Zitiert eine Antwort zwei Ihrer Seiten, zählen beide. Verschiedene Adressen derselben Seite zählen als eine Seite.",
+      "question": "Welche Ihrer Seiten {count, plural, one {steht in der # Antwort, die Sie zitiert?} other {stehen in den # Antworten, die Sie zitieren?}}",
+      "home": "{site} (Startseite)",
+      "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "dependentTitle": "{pct} der Antworten, die Sie zitieren, zitieren eine einzige Seite.",
+      "dependentBody": "Wenn sich diese Seite ändert oder zurückfällt, kann ein großer Teil Ihrer KI-Sichtbarkeit mit ihr verloren gehen. Stärken Sie eine zweite Seite für dieselben Prompts.",
+      "seePrompts": "{count, plural, one {# Prompt} other {# Prompts}} ansehen",
+      "tooFew": "{count, plural, =0 {In diesem Zeitraum hat keine Antwort Ihre Website zitiert.} one {In diesem Zeitraum hat nur # Antwort Ihre Website zitiert.} other {In diesem Zeitraum haben nur # Antworten Ihre Website zitiert.}} Für den Vergleich Ihrer Seiten sind mindestens {min} nötig.",
+      "pairsTitle": "Seiten, die sich abwechseln",
+      "pairsInfo": "Beim selben Prompt zitiert die KI mal die eine, mal die andere Ihrer Seiten. Stehen beide in derselben Antwort, ist das kein Problem und wird hier nicht aufgeführt. Auch Ihre Startseite zählt nicht mit.",
+      "pairsCount": "{pairs, plural, one {# Paar} other {# Paare}}",
+      "pairsTip": "Wählen Sie eine als Hauptseite und verlinken Sie von der anderen darauf, oder geben Sie jeder ihre eigene Frage.",
+      "noPairs": "Keine zwei Ihrer Seiten vertreten sich beim selben Prompt gegenseitig.",
+      "together": "zusammen {pct}",
+      "neverTogether": "nie zusammen",
+      "improve": "Verbessern",
+      "improvePage": "{page} verbessern",
+      "promptAnswers": "{main} / {other} Antworten",
+      "morePrompts": "Und {count, plural, one {# weiterer Prompt} other {# weitere Prompts}}",
+      "morePairs": "{count, plural, one {# weiteres Paar} other {# weitere Paare}} anzeigen"
+    },
     "addCompetitor": {
       "added": "{domain} als Wettbewerber hinzugefügt",
       "failed": "Diese Domain konnte nicht als Wettbewerber hinzugefügt werden. Bitte versuchen Sie es erneut.",

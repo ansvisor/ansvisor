@@ -23951,6 +23951,29 @@
         "notCited": "Sin citas"
       }
     },
+    "yourPages": {
+      "title": "Sus páginas",
+      "info": "Las respuestas que citan su sitio. Si una respuesta cita dos de sus páginas, cuentan las dos. Las distintas direcciones de una página cuentan como una sola.",
+      "question": "¿Qué páginas suyas aparecen en {count, plural, one {la # respuesta que le cita} other {las # respuestas que le citan}}?",
+      "home": "{site} (página de inicio)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "El {pct} de las respuestas que le citan citan una sola página.",
+      "dependentBody": "Si esta página cambia o pierde posiciones, gran parte de su visibilidad en IA podría caer con ella. Refuerce una segunda página para los mismos prompts.",
+      "seePrompts": "Ver {count, plural, one {# prompt} other {# prompts}}",
+      "tooFew": "{count, plural, =0 {Ninguna respuesta citó su sitio en este periodo.} one {Solo # respuesta citó su sitio en este periodo.} other {Solo # respuestas citaron su sitio en este periodo.}} Para comparar sus páginas se necesitan al menos {min}.",
+      "pairsTitle": "Páginas que se turnan",
+      "pairsInfo": "En el mismo prompt, la IA cita unas veces una de sus páginas y otras veces la otra. Si las dos aparecen en la misma respuesta no hay problema y no se muestran aquí. Su página de inicio tampoco cuenta.",
+      "pairsCount": "{pairs, plural, one {# par} other {# pares}}",
+      "pairsTip": "Elija una como página principal y enlácela desde la otra, o dé a cada una su propia pregunta.",
+      "noPairs": "Ninguna de sus páginas sustituye a otra en el mismo prompt.",
+      "together": "juntas {pct}",
+      "neverTogether": "nunca juntas",
+      "improve": "Mejorar",
+      "improvePage": "Mejorar {page}",
+      "promptAnswers": "{main} / {other} respuestas",
+      "morePrompts": "Y {count, plural, one {# prompt más} other {# prompts más}}",
+      "morePairs": "Mostrar {count, plural, one {# par más} other {# pares más}}"
+    },
     "addCompetitor": {
       "added": "{domain} añadido como competidor",
       "failed": "No se pudo añadir este dominio como competidor. Inténtelo de nuevo.",
