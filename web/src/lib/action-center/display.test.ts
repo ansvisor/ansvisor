@@ -57,7 +57,7 @@ describe('actionTexts', () => {
   });
 
   it("holds copy for the library's definitions less the three retired (F08, G11, G13), the AC plan's and Ads', the twelve person-sent kinds, the catalog check's and Business Hub's two", () => {
-    expect(ACTION_KINDS).toHaveLength(81);
+    expect(ACTION_KINDS).toHaveLength(82);
   });
 
   it('names the weekly Business Hub reminder after the last entry’s days, with no signals tag', () => {
@@ -442,6 +442,24 @@ describe('actionTexts', () => {
     expect(texts.title).toBe('Seize the means');
     expect(texts.description).toBe(messages.actionCenter.actionTexts.unknown.description);
     expect(actionGoal('seize_the_means', t)).toBe(messages.actionCenter.actionTexts.unknown.goal);
+  });
+});
+
+describe('actionTexts for a second page to strengthen', () => {
+  it('names the page to work on, never the one the brand depends on', () => {
+    const texts = actionTexts(
+      action({
+        kind: 'strengthen_second_page',
+        payload: {
+          pages: ['https://www.acme.example/pricing/'],
+          mainPage: 'https://acme.example/guide',
+          targetEntity: 'prompts',
+          targetCount: 9,
+        },
+      }),
+      t,
+    );
+    expect(texts.title).toBe('Strengthen a second page: acme.example/pricing');
   });
 });
 

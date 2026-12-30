@@ -73,6 +73,8 @@ export const LIBRARY_KINDS = Object.freeze({
   // ── Owned pages ───────────────────────────────────────────────────────────
   page_citation_slipping: meta('citation', 'medium', ['citations']),
   owned_page_citation_lost: meta('citation', 'high', ['citations']),
+  // One page in 40% or more of the answers citing the brand, for 30 days (#4265).
+  citations_on_one_page: meta('citation', 'medium', ['citations']),
 
   // ── Query fan-outs ────────────────────────────────────────────────────────
   fanout_gap: meta('visibility', 'medium', ['ai_visibility']),

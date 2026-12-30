@@ -2557,6 +2557,7 @@
             "latest": "Dernières données"
           },
           "metrics": {
+            "page_share": "Part des réponses qui vous citent",
             "visibility_rate": "Taux de Visibilité",
             "mention_rate": "Taux de Mentions",
             "coverage": "Couverture",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "Baisse de couverture pour {name}",
         "description": "Vous apparaissez désormais dans {to} % de ses {prompts, plural, one {# prompt} other {# prompts}}, en recul par rapport à {from} %."
+      },
+      "citations_on_one_page": {
+        "title": "Vos citations dépendent d’une seule page : {page}",
+        "description": "Sur les 30 derniers jours, {to} % des réponses qui vous citent ont cité cette page, sur {prompts, plural, one {# prompt} other {# prompts}}."
       },
       "topic_unsteady": {
         "title": "Parfois citée : {name}",
@@ -4564,6 +4569,13 @@
         "titleGeneric": "Développer la Visibilité du sujet",
         "description": "Vous apparaissez sur une partie des Prompts de ce sujet ; le reste n'est pas couvert.",
         "goal": "Couvrir les Prompts et sous-thèmes manquants du sujet."
+      },
+      "strengthen_second_page": {
+        "title": "Renforcez une deuxième page pour {targets}",
+        "pageTitle": "Renforcez une deuxième page : {page}",
+        "titleGeneric": "Renforcez une deuxième page",
+        "description": "Une grande part des réponses qui vous citent citent la même page. Une deuxième page solide vous permet de rester cité si celle-ci change ou recule.",
+        "goal": "Votre page la plus citée dans moins de 40 % des réponses qui vous citent."
       },
       "steady_topic_visibility": {
         "title": "Être nommé à chaque fois sur {targets}",
@@ -23967,6 +23979,7 @@
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "dependentTitle": "{pct} des réponses qui vous citent citent une seule et même page.",
       "dependentBody": "Si cette page change ou recule, une grande partie de votre visibilité dans l’IA pourrait reculer avec elle. Renforcez une deuxième page pour les mêmes prompts.",
+      "topThree": "Vos trois pages les plus citées figurent dans {pct} de ces réponses.",
       "seePrompts": "Voir {count, plural, one {# prompt} other {# prompts}}",
       "tooFew": "{count, plural, =0 {Aucune réponse n’a cité votre site sur cette période.} one {Seulement # réponse a cité votre site sur cette période.} other {Seulement # réponses ont cité votre site sur cette période.}} Il en faut au moins {min} pour comparer vos pages.",
       "pairsTitle": "Pages qui alternent",

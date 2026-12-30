@@ -2557,6 +2557,7 @@
             "latest": "Meest recente gegevens"
           },
           "metrics": {
+            "page_share": "Aandeel van de antwoorden die u citeren",
             "visibility_rate": "Zichtbaarheidspercentage",
             "mention_rate": "Vermeldingspercentage",
             "coverage": "Dekking",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "Dekking gedaald in {name}",
         "description": "U verschijnt nu in {to}% van de {prompts, plural, one {# prompt} other {# prompts}}, gedaald van {from}%."
+      },
+      "citations_on_one_page": {
+        "title": "Citaties hangen af van één pagina: {page}",
+        "description": "In de afgelopen 30 dagen citeerde {to}% van de antwoorden die u citeren deze pagina, bij {prompts, plural, one {# prompt} other {# prompts}}."
       },
       "topic_unsteady": {
         "title": "Soms genoemd: {name}",
@@ -4560,6 +4565,13 @@
         "titleGeneric": "Vergroot onderwerpzichtbaarheid",
         "description": "U verschijnt op een deel van de prompts van dit onderwerp; de rest is nog niet gedekt.",
         "goal": "Dek de ontbrekende prompts en subonderwerpen van het onderwerp af."
+      },
+      "strengthen_second_page": {
+        "title": "Versterk een tweede pagina voor {targets}",
+        "pageTitle": "Versterk een tweede pagina: {page}",
+        "titleGeneric": "Versterk een tweede pagina",
+        "description": "Een groot deel van de antwoorden die u citeren, citeert dezelfde pagina. Met een sterke tweede pagina blijft u geciteerd als die verandert of terugzakt.",
+        "goal": "Uw meest geciteerde pagina in minder dan 40% van de antwoorden die u citeren."
       },
       "steady_topic_visibility": {
         "title": "Word elke keer genoemd bij {targets}",
@@ -23963,6 +23975,7 @@
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "dependentTitle": "{pct} van de antwoorden die u citeren, citeert één pagina.",
       "dependentBody": "Als deze pagina verandert of terugzakt, kan een groot deel van uw AI-zichtbaarheid mee verdwijnen. Versterk een tweede pagina voor dezelfde prompts.",
+      "topThree": "Uw drie meest geciteerde pagina’s staan in {pct} van deze antwoorden.",
       "seePrompts": "{count, plural, one {# prompt} other {# prompts}} bekijken",
       "tooFew": "{count, plural, =0 {Geen enkel antwoord citeerde uw site in deze periode.} one {Slechts # antwoord citeerde uw site in deze periode.} other {Slechts # antwoorden citeerden uw site in deze periode.}} Om uw pagina’s te vergelijken zijn er minstens {min} nodig.",
       "pairsTitle": "Pagina’s die elkaar afwisselen",

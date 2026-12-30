@@ -64,9 +64,9 @@ Under the five class cards, **Who AI cites over time** shows the same classes da
 
 ## Your pages
 
-Under Source classes on **Summary**, **Your pages** looks only at the answers that cite your site, under the filters. It lists the four pages cited in most of them, each with its share of those answers and its prompts. An answer citing two of your pages counts for both, and one page under several addresses counts once.
+Under Source classes on **Summary**, **Your pages** looks only at the answers that cite your site, under the filters. It lists the four pages cited in most of them, each with its share of those answers and its prompts. An answer citing two of your pages counts for both, and one page under several addresses counts once. A line under the list gives the share of your three most cited pages together.
 
-When 40% or more of the answers cite one page, a notice says so. **See prompts** opens the page's own view with the prompts behind it. Strengthening a second page for those prompts makes you less dependent on the first. A site with fewer than three cited pages gets no notice, and pages aren't compared under 50 answers.
+When 40% or more of the answers cite one page, a notice says so. **See prompts** opens the page's own view with the prompts behind it. Strengthening a second page for those prompts makes you less dependent on the first. A site with fewer than three cited pages gets no notice, and pages aren't compared under 50 answers. When it holds for 30 days, the Action Center raises it too.
 
 ## Pages that take turns
 

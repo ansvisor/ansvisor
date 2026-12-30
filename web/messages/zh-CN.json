@@ -2557,6 +2557,7 @@
             "latest": "最新数据"
           },
           "metrics": {
+            "page_share": "在引用您的回答中的占比",
             "visibility_rate": "可见度率",
             "mention_rate": "提及率",
             "coverage": "覆盖率",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "在 {name} 的覆盖率下降",
         "description": "您在该主题的 {prompts, plural, other {# 个 Prompt}} 中的出现比例已从 {from}% 降至 {to}%。"
+      },
+      "citations_on_one_page": {
+        "title": "引用依赖同一个页面：{page}",
+        "description": "过去 30 天，引用您的回答中有 {to}% 引用了该页面，涉及 {prompts, plural, other {# 个 Prompt}}。"
       },
       "topic_unsteady": {
         "title": "有时被提及：{name}",
@@ -4508,6 +4513,13 @@
         "titleGeneric": "拓展主题可见度",
         "description": "您仅出现在该主题的部分 Prompt 中，其余部分尚未覆盖。",
         "goal": "覆盖该主题下缺失的 Prompt 与子主题。"
+      },
+      "strengthen_second_page": {
+        "title": "为 {targets} 加强第二个页面",
+        "pageTitle": "加强第二个页面：{page}",
+        "titleGeneric": "加强第二个页面",
+        "description": "引用您的回答中，有很大一部分引用同一个页面。有了第二个有力的页面，即使该页面发生变化或排名下滑，您仍会被引用。",
+        "goal": "让被引用最多的页面在引用您的回答中占比低于 40%。"
       },
       "steady_topic_visibility": {
         "title": "在 {targets} 中每次都被提及",
@@ -23911,6 +23923,7 @@
       "prompts": "{count, plural, other {# 个 Prompt}}",
       "dependentTitle": "引用您的回答中，有 {pct} 引用了同一个页面。",
       "dependentBody": "如果该页面发生变化或排名下滑，您的大部分 AI 可见性可能会随之下降。请为相同的 Prompt 加强第二个页面。",
+      "topThree": "您被引用最多的三个页面出现在其中 {pct} 的回答中。",
       "seePrompts": "查看 {count, plural, other {# 个 Prompt}}",
       "tooFew": "{count, plural, =0 {此时间段内没有回答引用您的网站。} other {此时间段内只有 # 个回答引用了您的网站。}}比较您的页面至少需要 {min} 个。",
       "pairsTitle": "轮流出现的页面",

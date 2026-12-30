@@ -318,7 +318,7 @@ async function attachSourcePages(ctx, candidates) {
  * Lazily-loaded, memoised reads shared between families, so the prompt
  * summary two families need is fetched once.
  */
-function context(brandId, now, sources) {
+export function context(brandId, now, sources) {
   const memo = new Map();
   const once = (key, load) => {
     if (!memo.has(key)) memo.set(key, load());
@@ -338,6 +338,17 @@ function context(brandId, now, sources) {
     sources,
     week,
     prompts: () => once('prompts', () => rpc('ae_prompt_stats', week)),
+    /** The brand's own pages' citations, this week and last. */
+    ownedCitations: () =>
+      once('ownedCitations', () =>
+        rpc('ae_owned_citations', {
+          p_brand_id: brandId,
+          p_cur_from: new Date(now.getTime() - t.windowDays * DAY_MS).toISOString(),
+          p_prev_from: new Date(now.getTime() - 2 * t.windowDays * DAY_MS).toISOString(),
+        }),
+      ),
+    /** Those that stopped being cited. */
+    stoppedPages: () => once('stoppedPages', () => stoppedOwnedPages({ brandId, now })),
     dimensions: () => once('dimensions', () => rpc('ae_dimension_stats', week)),
     // This week against last over the prompts both asked (00753): what a fall
     // or a rise is judged by. The levels stay over everything asked.
@@ -581,6 +592,31 @@ export function unsteadyTopics({ cells, stats, names, texts, t }) {
     });
   }
   return found;
+}
+
+/** A page's address without its path: a site's home page. */
+const isHomePage = (url) => citedPageKey(url).split(/[/?]/).filter(Boolean).length <= 1;
+
+/** The page most of a read's answers cite (own_cited_pages, 00812), or null. */
+export function dependentPage(read, t, minAnswers = t.onePageMinAnswers) {
+  const page = read?.pages?.[0];
+  if (!page || read.answers < minAnswers || read.pageCount < t.onePageMinPages) return null;
+  return page.answers / read.answers >= t.onePageShare ? page : null;
+}
+
+/**
+ * The page to strengthen beside the one the brand depends on: of its next
+ * three, the one cited on the most of the same prompts, never a home page.
+ * Null when one of them already carries as much, as the brand has two then.
+ */
+export function secondPage(read, t) {
+  const others = (read.pages ?? []).slice(1);
+  if (others.some((page) => page.answers / read.answers >= t.onePageShare)) return null;
+  return (
+    others
+      .filter((page) => !isHomePage(page.url))
+      .sort((a, b) => (b.shared ?? 0) - (a.shared ?? 0) || b.answers - a.answers)[0] ?? null
+  );
 }
 
 // ─── The families ───────────────────────────────────────────────────────────
@@ -957,14 +993,7 @@ const FAMILIES = [
     requires: ['tracking'],
     kinds: ['page_citation_slipping', 'owned_page_citation_lost'],
     async run(ctx) {
-      const [urls, stopped] = await Promise.all([
-        rpc('ae_owned_citations', {
-          p_brand_id: ctx.brandId,
-          p_cur_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
-          p_prev_from: new Date(ctx.now.getTime() - 2 * t.windowDays * DAY_MS).toISOString(),
-        }),
-        stoppedOwnedPages(ctx),
-      ]);
+      const [urls, stopped] = await Promise.all([ctx.ownedCitations(), ctx.stoppedPages()]);
       // "Lost" is Citations › Decay's Stopped (#3648): a page cited 5 times on
       // 3 days in a week, then not once in the last 7 tracking days. The
       // week-on-week read keeps only "slipping", for pages not already lost.
@@ -1007,6 +1036,63 @@ const FAMILIES = [
         );
       }
       return found;
+    },
+  },
+
+  {
+    // Apart from the owned pages': its read failing leaves theirs standing.
+    name: 'onePage',
+    requires: ['tracking'],
+    kinds: ['citations_on_one_page'],
+    async run(ctx) {
+      const at = (daysAgo) => new Date(ctx.now.getTime() - daysAgo * DAY_MS).toISOString();
+      const pagesRead = (from, until) =>
+        rpc('own_cited_pages', { p_brand_id: ctx.brandId, p_from: from, p_until: until });
+      const half = t.onePageDays / 2;
+      const read = await pagesRead(at(t.onePageDays), at(0));
+      const page = dependentPage(read, t);
+      // No prompts: a database before 00812, or ones deleted since.
+      const prompts = (read?.topPrompts ?? []).filter((p) => p.text);
+      if (!page || prompts.length === 0) return [];
+      const second = secondPage(read, t);
+      if (!second) return [];
+
+      // It has to hold: the same page leads each half of the window too, so a
+      // few days of answers never raise it.
+      const key = citedPageKey(page.url);
+      for (const [from, until] of [
+        [at(t.onePageDays), at(half)],
+        [at(half), at(0)],
+      ]) {
+        const lead = dependentPage(await pagesRead(from, until), t, t.onePageMinAnswers / 2);
+        if (!lead || citedPageKey(lead.url) !== key) return [];
+      }
+      // A page losing its citations has a signal and an action of its own.
+      const [owned, stopped] = await Promise.all([ctx.ownedCitations(), ctx.stoppedPages()]);
+      const losing =
+        stopped.some((p) => citedPageKey(p.url) === key) ||
+        owned.some((u) => citedPageKey(u.url) === key && c.classifyOwnedPage(u, t));
+      if (losing) return [];
+
+      return [
+        {
+          ...group(
+            'citations_on_one_page',
+            'prompts',
+            prompts,
+            (p) => ({ id: p.id, label: p.text }),
+            AI,
+            {
+              url: page.url,
+              secondUrl: second.url,
+              prompts: page.prompts,
+              answers: read.answers,
+            },
+          ),
+          // The page's share, not how many prompts.
+          currentValue: Math.round((page.answers / read.answers) * 100),
+        },
+      ];
     },
   },
 

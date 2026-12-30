@@ -2557,6 +2557,7 @@
             "latest": "أحدث البيانات"
           },
           "metrics": {
+            "page_share": "الحصة من الإجابات التي تستشهد بك",
             "visibility_rate": "معدل الظهور",
             "mention_rate": "معدل الإشارة",
             "coverage": "التغطية",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "انخفضت التغطية في {name}",
         "description": "أنت تظهر الآن في {to}% من {prompts, plural, zero {طلبات Prompts الخاصة به} one {طلب Prompt الخاص به} two {طلبي Prompt الخاصين به} few {# طلبات Prompts خاصة به} many {# طلب Prompt خاص به} other {# طلب Prompt خاص به}}، هبوطاً من {from}%."
+      },
+      "citations_on_one_page": {
+        "title": "تعتمد الاستشهادات بك على صفحة واحدة: {page}",
+        "description": "في آخر 30 يومًا، استشهد {to}% من الإجابات التي تستشهد بك بهذه الصفحة ({prompts, plural, zero {لا Prompts} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# Prompt} other {# Prompt}})."
       },
       "topic_unsteady": {
         "title": "تُذكر أحيانًا: {name}",
@@ -4545,6 +4550,13 @@
         "titleGeneric": "توسيع نطاق ظهور الموضوع",
         "description": "تظهر في جزء من Prompts هذا الموضوع؛ بينما الباقي غير مغطى.",
         "goal": "تغطية Prompts والمواضيع الفرعية الناقصة في هذا الموضوع."
+      },
+      "strengthen_second_page": {
+        "title": "عزّز صفحة ثانية من أجل {targets}",
+        "pageTitle": "عزّز صفحة ثانية: {page}",
+        "titleGeneric": "عزّز صفحة ثانية",
+        "description": "جزء كبير من الإجابات التي تستشهد بك يستشهد بالصفحة نفسها. وجود صفحة ثانية قوية يبقي الاستشهاد بك إذا تغيّرت تلك الصفحة أو تراجعت.",
+        "goal": "أن تكون صفحتك الأكثر استشهادًا في أقل من 40% من الإجابات التي تستشهد بك."
       },
       "steady_topic_visibility": {
         "title": "احرص على أن تُذكر في كل مرة في {targets}",
@@ -23948,6 +23960,7 @@
       "prompts": "{count, plural, zero {لا Prompts} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
       "dependentTitle": "{pct} من الإجابات التي تستشهد بك تستشهد بصفحة واحدة.",
       "dependentBody": "إذا تغيّرت هذه الصفحة أو تراجعت فقد يتراجع معها جزء كبير من ظهورك في الذكاء الاصطناعي. عزّز صفحة ثانية للـ Prompts نفسها.",
+      "topThree": "صفحاتك الثلاث الأكثر استشهادًا موجودة في {pct} من هذه الإجابات.",
       "seePrompts": "عرض {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنين من Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
       "tooFew": "{count, plural, zero {لم تستشهد أي إجابة بموقعك في هذه الفترة.} one {إجابة واحدة فقط استشهدت بموقعك في هذه الفترة.} two {إجابتان فقط استشهدتا بموقعك في هذه الفترة.} few {# إجابات فقط استشهدت بموقعك في هذه الفترة.} many {# إجابة فقط استشهدت بموقعك في هذه الفترة.} other {# إجابة فقط استشهدت بموقعك في هذه الفترة.}} تتطلب مقارنة صفحاتك {min} على الأقل.",
       "pairsTitle": "صفحات تتناوب على الظهور",

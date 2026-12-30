@@ -5,6 +5,7 @@ const read = (over: Partial<OwnCitedPages> = {}): OwnCitedPages => ({
   answers: 100,
   pageCount: 4,
   pages: [{ url: 'https://acme.example/guide', answers: 40, prompts: 9 }],
+  topThree: null,
   pairCount: 0,
   promptCount: 0,
   pairs: [],

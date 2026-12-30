@@ -226,6 +226,27 @@ describe('signalTexts', () => {
     expect(libraryTargetCount(unsteady, [1, 2, 3])).toBe(3);
   });
 
+  it('names the page most citations hang on, with its share and prompts', () => {
+    const onePage = signal({
+      category: 'citation',
+      kind: 'citations_on_one_page',
+      payload: {
+        entity: 'prompts',
+        url: 'https://acme.example/guide/',
+        prompts: 9,
+        targets: [{ id: 'p1', label: 'Best coffee subscription?' }],
+      },
+      previousValue: null,
+      currentValue: 46,
+    });
+    expect(signalTexts(onePage, tTexts)).toEqual({
+      title: 'Citations depend on one page: acme.example/guide',
+      description:
+        'In the last 30 days, 46% of the answers citing you cited this page, on 9 prompts.',
+    });
+    expect(libraryTargetCount(onePage, [1])).toBe(9);
+  });
+
   it('names the lost page, and the platform when it was lost on one', () => {
     const lost = (platforms: string[]) =>
       signal({

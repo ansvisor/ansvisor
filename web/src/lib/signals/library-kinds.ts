@@ -35,6 +35,8 @@ export const LIBRARY_SIGNAL_KINDS = {
   competitor_winning_source: { stateKey: 'gap', positive: false },
   page_citation_slipping: { stateKey: 'slipping', positive: false },
   owned_page_citation_lost: { stateKey: 'lost', positive: false },
+  // One page in 40% or more of the answers citing the brand (#4265).
+  citations_on_one_page: { stateKey: 'opportunity', positive: false },
   fanout_gap: { stateKey: 'opportunity', positive: false },
   competitor_fanout_gap: { stateKey: 'gap', positive: false },
   gsc_demand_gap: { stateKey: 'gap', positive: false },

@@ -22,7 +22,7 @@ vi.mock('../../../config/supabase.js', () => {
 });
 vi.mock('../../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-const { LIBRARY_FAMILIES } = await import('./detect.js');
+const { context, LIBRARY_FAMILIES } = await import('./detect.js');
 const NOW = new Date('2026-12-22T05:00:00Z');
 const START = Date.parse('2026-11-23T00:00:00Z');
 const dayAt = (i) => new Date(START + i * 86_400_000).toISOString().slice(0, 10);
@@ -93,7 +93,7 @@ describe('the ownedPages family', () => {
   it("raises lost for the brand's stopped pages, with what is cited there now", async () => {
     reads();
     const family = LIBRARY_FAMILIES.find((f) => f.name === 'ownedPages');
-    const found = await family.run({ brandId: 'b1', now: NOW });
+    const found = await family.run(context('b1', NOW));
 
     const lost = found.find((s) => s.kind === 'owned_page_citation_lost');
     expect(lost.payload.targets).toEqual([
@@ -122,6 +122,6 @@ describe('the ownedPages family', () => {
       throw new Error(`unexpected ${name}`);
     });
     const family = LIBRARY_FAMILIES.find((f) => f.name === 'ownedPages');
-    expect(await family.run({ brandId: 'b1', now: NOW })).toEqual([]);
+    expect(await family.run(context('b1', NOW))).toEqual([]);
   });
 });

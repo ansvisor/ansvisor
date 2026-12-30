@@ -2557,6 +2557,7 @@
             "latest": "Aktuellste Daten"
           },
           "metrics": {
+            "page_share": "Anteil der Antworten, die Sie zitieren",
             "visibility_rate": "Sichtbarkeitsrate",
             "mention_rate": "Erwähnungsrate",
             "coverage": "Abdeckung",
@@ -2713,6 +2714,10 @@
       "topic_drop": {
         "title": "Abdeckung in {name} gesunken",
         "description": "Sie erscheinen jetzt in {to}% der zugehörigen {prompts, plural, one {# Prompt} other {# Prompts}}, gesunken von {from}%."
+      },
+      "citations_on_one_page": {
+        "title": "Zitate hängen von einer Seite ab: {page}",
+        "description": "In den letzten 30 Tagen zitierten {to} % der Antworten, die Sie zitieren, diese Seite, bei {prompts, plural, one {# Prompt} other {# Prompts}}."
       },
       "topic_unsteady": {
         "title": "Manchmal genannt: {name}",
@@ -4564,6 +4569,13 @@
         "titleGeneric": "Themen-Sichtbarkeit ausbauen",
         "description": "Sie erscheinen bei einem Teil der Prompts dieses Themas; der Rest ist nicht abgedeckt.",
         "goal": "Decken Sie die fehlenden Prompts und Unterthemen des Themas ab."
+      },
+      "strengthen_second_page": {
+        "title": "Stärken Sie eine zweite Seite für {targets}",
+        "pageTitle": "Stärken Sie eine zweite Seite: {page}",
+        "titleGeneric": "Stärken Sie eine zweite Seite",
+        "description": "Ein großer Teil der Antworten, die Sie zitieren, zitiert dieselbe Seite. Mit einer starken zweiten Seite werden Sie weiter zitiert, wenn sich die erste ändert oder zurückfällt.",
+        "goal": "Ihre meistzitierte Seite in weniger als 40 % der Antworten, die Sie zitieren."
       },
       "steady_topic_visibility": {
         "title": "Jedes Mal genannt werden bei {targets}",
@@ -23967,6 +23979,7 @@
       "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
       "dependentTitle": "{pct} der Antworten, die Sie zitieren, zitieren eine einzige Seite.",
       "dependentBody": "Wenn sich diese Seite ändert oder zurückfällt, kann ein großer Teil Ihrer KI-Sichtbarkeit mit ihr verloren gehen. Stärken Sie eine zweite Seite für dieselben Prompts.",
+      "topThree": "Ihre drei meistzitierten Seiten kommen in {pct} dieser Antworten vor.",
       "seePrompts": "{count, plural, one {# Prompt} other {# Prompts}} ansehen",
       "tooFew": "{count, plural, =0 {In diesem Zeitraum hat keine Antwort Ihre Website zitiert.} one {In diesem Zeitraum hat nur # Antwort Ihre Website zitiert.} other {In diesem Zeitraum haben nur # Antworten Ihre Website zitiert.}} Für den Vergleich Ihrer Seiten sind mindestens {min} nötig.",
       "pairsTitle": "Seiten, die sich abwechseln",

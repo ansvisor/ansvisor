@@ -49,6 +49,8 @@ export interface OwnCitedPages {
   pageCount: number;
   /** The four cited in most of them. */
   pages: OwnCitedPage[];
+  /** The answers citing one of the first three; null before 00812. */
+  topThree: number | null;
   pairCount: number;
   /** The prompts of all the pairs, each once. */
   promptCount: number;
@@ -71,6 +73,7 @@ export function readOwnCitedPages(data: unknown): OwnCitedPages | null {
       answers: num(p.answers),
       prompts: num(p.prompts),
     })),
+    topThree: typeof read.topThree === 'number' ? read.topThree : null,
     pairCount: num(read.pairCount),
     promptCount: num(read.promptCount),
     pairs: list(read.pairs).map((p) => {

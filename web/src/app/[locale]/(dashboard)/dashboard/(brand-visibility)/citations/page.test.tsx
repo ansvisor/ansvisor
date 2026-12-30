@@ -1210,6 +1210,7 @@ describe('CitationsPage: Your pages (#4264, #4265)', () => {
       answers: 12,
       pageCount: 1,
       pages: [],
+      topThree: null,
       pairCount: 0,
       promptCount: 0,
       pairs: [],
