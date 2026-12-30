@@ -21884,7 +21884,8 @@
       "failed": "{count, plural, one {Der Prompt konnte nicht gelöscht werden.} other {Die Prompts konnten nicht gelöscht werden.}}",
       "stopped": "{deleted} von {total} Prompts gelöscht",
       "stoppedDescription": "Löschen aufgrund eines Fehlers gestoppt. {kept, plural, one {Der andere Prompt befindet sich} other {Die anderen # Prompts befinden sich}} wieder in der Liste, sodass Sie es erneut versuchen können.",
-      "notDeleted": "{kept} von {total} {total, plural, one {Prompt konnte} other {Prompts konnten}} nicht gelöscht werden."
+      "notDeleted": "{kept} von {total} {total, plural, one {Prompt konnte} other {Prompts konnten}} nicht gelöscht werden.",
+      "tooLong": "Ein Prompt mit sehr langem Verlauf brauchte zu lange, um in den Papierkorb verschoben zu werden, und wurde nicht gelöscht. Pausieren Sie ihn, um das Tracking sofort zu stoppen, oder versuchen Sie es später erneut."
     },
     "columns": {
       "added": "Hinzugefügt",
@@ -29812,6 +29813,8 @@
       "restoredWaiting": "{count, plural, one {Ein Prompt wartet auf einen Platz: Ihr Plan hat keinen Platz, ihn zu verfolgen.} other {# Prompts warten auf einen Platz: Ihr Plan hat keinen Platz, sie zu verfolgen.}}",
       "restoredNoTopic": "{count, plural, one {Ein Prompt hat jetzt kein Thema, da sein Thema gelöscht wurde.} other {# Prompts haben jetzt kein Thema, da ihre Themen gelöscht wurden.}}",
       "restoreFailed": "{count, plural, one {# Element konnte nicht wiederhergestellt werden.} other {# Elemente konnten nicht wiederhergestellt werden.}}",
+      "restoreRole": "Mit Ihrer Rolle können Sie es löschen, aber nicht wiederherstellen. Bitten Sie einen Admin darum.",
+      "restoreTooLong": "Der Verlauf ist sehr lang und die Wiederherstellung hat zu lange gedauert. Es liegt noch im Papierkorb; versuchen Sie es später erneut.",
       "deletedNow": "{count, plural, one {# Element endgültig gelöscht} other {# Elemente endgültig gelöscht}}",
       "deleteFailed": "{count, plural, one {# Element konnte nicht gelöscht werden.} other {# Elemente konnten nicht gelöscht werden.}}",
       "confirmTitle": "{count, plural, one {Endgültig löschen?} other {# Elemente endgültig löschen?}}",

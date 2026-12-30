@@ -112517,6 +112517,7 @@ declare
   v_title text;
   v_detail jsonb := '{}'::jsonb;
   v_trash uuid;
+  v_topic uuid;
 begin
   if v_table is null then
     raise exception 'unknown kind of item' using errcode = '22023';
@@ -112525,9 +112526,13 @@ begin
   if p_kind = 'prompt' then
     select s.brand_id, p.text, pg_catalog.jsonb_build_object(
         'active', p.is_active,
-        'locations', greatest(1, cardinality(p.regions)),
-        'topic', (select t.name from public.topics t where t.id = p.topic_id))
-      into v_brand, v_title, v_detail
+        -- What it takes of the plan (promptLocationCount, on the web).
+        'regions', pg_catalog.to_jsonb(p.regions),
+        'daily_runs', p.daily_runs,
+        'tracking_frequency', p.tracking_frequency,
+        'topic', (select t.name from public.topics t where t.id = p.topic_id)),
+        p.topic_id
+      into v_brand, v_title, v_detail, v_topic
     from public.prompts p
     join public.prompt_sets s on s.id = p.prompt_set_id
     where p.id = p_item
@@ -112545,6 +112550,24 @@ begin
 
   if v_brand is null or not public.can_use_trash(v_brand, p_kind) then
     return null;
+  end if;
+
+  -- Its topic is in the trash already: kept, so a restore can put it back
+  -- under the topic, or say that the topic is gone.
+  if p_kind = 'prompt' and v_topic is null then
+    select v_detail || pg_catalog.jsonb_build_object('topic', i.title, 'lost_topic', i.item_id)
+      into v_detail
+    from (select 1) one
+    left join lateral (
+      select o.title, o.item_id
+      from public.trash_items o
+      join public.trash_rows l on l.trash_id = o.id
+      where o.brand_id = v_brand and o.kind = 'topic'
+        and l.part = 'link' and l.table_name = 'public.prompts' and l.column_name = 'topic_id'
+        and l.rows @> pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('id', p_item))
+      order by o.deleted_at desc
+      limit 1
+    ) i on true;
   end if;
 
   insert into public.trash_items (brand_id, kind, item_id, title, detail, deleted_by)
@@ -112624,6 +112647,12 @@ begin
         returning id into v_same;
       end if;
       v_row := v_row || pg_catalog.jsonb_build_object('prompt_set_id', v_same);
+    end if;
+    if v_row ->> 'topic_id' is null and v_item.detail ->> 'lost_topic' is not null then
+      v_row := v_row || pg_catalog.jsonb_build_object(
+        'topic_id', v_item.detail ->> 'lost_topic',
+        'category', (select t.name from public.topics t
+                     where t.id = (v_item.detail ->> 'lost_topic')::uuid));
     end if;
     if v_row ->> 'topic_id' is not null and not exists (
       select 1 from public.topics t

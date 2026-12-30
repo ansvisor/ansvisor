@@ -23,11 +23,16 @@ What is in Trash shows nowhere else: not in lists, counts, scores, exports, the 
 
 **Restore** on a row brings it back. Tick several rows to restore them together. Right after a delete, **Undo** in the message does the same.
 
-- **A prompt** comes back with its answers, scores, tags and topic. The days it spent in Trash stay empty, as it wasn't asked. If its topic was deleted, it comes back without one, and the message says so.
+- **A prompt** comes back with its answers, scores, tags and topic. The days it spent in Trash stay empty, as it wasn't asked. If its topic was deleted, before or after it, it comes back without one, and the message says so.
 - **A topic** takes back its prompts that still have no topic. If you made a topic with the same name meanwhile, they go under that one.
 - **Content** comes back with its versions and suggestions. Its share link works again.
 
-If your plan has no room, a prompt comes back waiting for a spot. It is tracked once there is room.
+If your plan has no room, a prompt comes back waiting for a spot. It is tracked once there is room. Countries, runs a day and weekly tracking count as they do on your plan.
+
+## When it can't be deleted or restored
+
+- **Your role**: some custom roles may delete content but not write it. They can't restore it; an admin can.
+- **A very long history**: moving a prompt with a very long history can take too long. Then nothing changes and the message says so. Pause the prompt to stop tracking it, or try again later. A restore that takes too long leaves the item in Trash.
 
 ## Delete now
 

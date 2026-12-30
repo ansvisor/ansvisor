@@ -224,7 +224,7 @@ describe('deleteInBatches', () => {
       'end p7',
     ]);
     expect(progress).toEqual([3, 6, 7]);
-    expect(result).toEqual({ deletedIds: ids, keptIds: [], failed: false });
+    expect(result).toEqual({ deletedIds: ids, keptIds: [], failed: false, tooLong: false });
   });
 
   test('stops at a failed call: earlier batches stay deleted, the rest is kept', async () => {
@@ -250,6 +250,7 @@ describe('deleteInBatches', () => {
       deletedIds: ['p1', 'p2', 'p3'],
       keptIds: ['p4', 'p5', 'p6', 'p7'],
       failed: true,
+      tooLong: false,
     });
   });
 
@@ -257,7 +258,7 @@ describe('deleteInBatches', () => {
     const result = await deleteInBatches(ids, async () => {
       throw new Error('network');
     });
-    expect(result).toEqual({ deletedIds: [], keptIds: ids, failed: true });
+    expect(result).toEqual({ deletedIds: [], keptIds: ids, failed: true, tooLong: false });
   });
 
   test('keeps prompts RLS left out and carries on', async () => {
@@ -268,6 +269,7 @@ describe('deleteInBatches', () => {
       deletedIds: ['p1', 'p3', 'p4', 'p5', 'p6', 'p7'],
       keptIds: ['p2'],
       failed: false,
+      tooLong: false,
     });
   });
 
@@ -278,7 +280,14 @@ describe('deleteInBatches', () => {
       return { deletedIds: [] };
     });
     expect(calls).toBe(0);
-    expect(result).toEqual({ deletedIds: [], keptIds: [], failed: false });
+    expect(result).toEqual({ deletedIds: [], keptIds: [], failed: false, tooLong: false });
+  });
+
+  test('goes on past a prompt whose history takes too long, and says so', async () => {
+    const result = await deleteInBatches(['p1', 'p2', 'p3', 'p4'], async (batch) =>
+      batch.includes('p1') ? { deletedIds: [], tooLong: true } : { deletedIds: batch },
+    );
+    expect(result).toMatchObject({ deletedIds: ['p4'], failed: false, tooLong: true });
   });
 });
 

@@ -21874,7 +21874,8 @@
       "failed": "{count, plural, one {Nie udało się usunąć prompta.} few {Nie udało się usunąć promptów.} many {Nie udało się usunąć promptów.} other {Nie udało się usunąć prompta.}}",
       "stopped": "Usunięto {deleted} z {total} promptów",
       "stoppedDescription": "Usuwanie zostało przerwane z powodu błędu. {kept, plural, one {Pozostały prompt powrócił} few {Pozostałe # prompty powróciły} many {Pozostałych # promptów powróciło} other {Pozostałe # prompta powróciło}} na listę, więc możesz spróbować ponownie.",
-      "notDeleted": "Nie udało się usunąć {kept} z {total} {total, plural, one {prompta} few {promptów} many {promptów} other {prompta}}."
+      "notDeleted": "Nie udało się usunąć {kept} z {total} {total, plural, one {prompta} few {promptów} many {promptów} other {prompta}}.",
+      "tooLong": "Przeniesienie do kosza promptu z bardzo długą historią trwało zbyt długo, więc nie został usunięty. Wstrzymaj go, aby od razu zatrzymać śledzenie, lub spróbuj ponownie później."
     },
     "columns": {
       "added": "Dodano",
@@ -29802,6 +29803,8 @@
       "restoredWaiting": "{count, plural, one {Jeden prompt czeka na miejsce: w planie nie ma miejsca, by go śledzić.} few {# prompty czekają na miejsce: w planie nie ma miejsca, by je śledzić.} many {# promptów czeka na miejsce: w planie nie ma miejsca, by je śledzić.} other {# promptu czeka na miejsce: w planie nie ma miejsca, by je śledzić.}}",
       "restoredNoTopic": "{count, plural, one {Jeden prompt nie ma teraz tematu, bo jego temat usunięto.} few {# prompty nie mają teraz tematu, bo ich tematy usunięto.} many {# promptów nie ma teraz tematu, bo ich tematy usunięto.} other {# promptu nie ma teraz tematu, bo ich tematy usunięto.}}",
       "restoreFailed": "{count, plural, one {Nie udało się przywrócić # elementu.} few {Nie udało się przywrócić # elementów.} many {Nie udało się przywrócić # elementów.} other {Nie udało się przywrócić # elementu.}}",
+      "restoreRole": "Twoja rola pozwala to usunąć, ale nie przywrócić. Poproś administratora o przywrócenie.",
+      "restoreTooLong": "Historia jest bardzo długa i przywracanie trwało zbyt długo. Element nadal jest w koszu; spróbuj ponownie później.",
       "deletedNow": "{count, plural, one {Usunięto na stałe # element} few {Usunięto na stałe # elementy} many {Usunięto na stałe # elementów} other {Usunięto na stałe # elementu}}",
       "deleteFailed": "{count, plural, one {Nie udało się usunąć # elementu.} few {Nie udało się usunąć # elementów.} many {Nie udało się usunąć # elementów.} other {Nie udało się usunąć # elementu.}}",
       "confirmTitle": "{count, plural, one {Usunąć na stałe?} few {Usunąć na stałe # elementy?} many {Usunąć na stałe # elementów?} other {Usunąć na stałe # elementu?}}",

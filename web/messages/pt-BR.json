@@ -21882,7 +21882,8 @@
       "failed": "{count, plural, one {Falha ao excluir o Prompt.} other {Falha ao excluir os Prompts.}}",
       "stopped": "{deleted} de {total} Prompts excluídos",
       "stoppedDescription": "A exclusão foi interrompida devido a um erro. {kept, plural, one {O outro Prompt voltou} other {Os outros # Prompts voltaram}} para a lista para você tentar novamente.",
-      "notDeleted": "Não foi possível excluir {kept} de {total} {total, plural, one {Prompt} other {Prompts}}."
+      "notDeleted": "Não foi possível excluir {kept} de {total} {total, plural, one {Prompt} other {Prompts}}.",
+      "tooLong": "Um prompt com histórico muito longo demorou demais para ir para a lixeira, então não foi excluído. Pause-o para parar o acompanhamento agora ou tente de novo mais tarde."
     },
     "columns": {
       "added": "Adicionado",
@@ -29810,6 +29811,8 @@
       "restoredWaiting": "{count, plural, one {Um prompt espera uma vaga: seu plano não tem espaço para monitorá-lo.} other {# prompts esperam uma vaga: seu plano não tem espaço para monitorá-los.}}",
       "restoredNoTopic": "{count, plural, one {Um prompt ficou sem tópico, porque o tópico dele foi excluído.} other {# prompts ficaram sem tópico, porque os tópicos deles foram excluídos.}}",
       "restoreFailed": "{count, plural, one {Não foi possível restaurar # item.} other {Não foi possível restaurar # itens.}}",
+      "restoreRole": "Sua função permite excluir, mas não restaurar. Peça a um administrador para restaurar.",
+      "restoreTooLong": "O histórico é muito longo e a restauração demorou demais. O item continua na lixeira; tente de novo mais tarde.",
       "deletedNow": "{count, plural, one {# item excluído para sempre} other {# itens excluídos para sempre}}",
       "deleteFailed": "{count, plural, one {Não foi possível excluir # item.} other {Não foi possível excluir # itens.}}",
       "confirmTitle": "{count, plural, one {Excluir para sempre?} other {Excluir # itens para sempre?}}",

@@ -1160,6 +1160,7 @@ function EditPromptDialog({
     useAllowedEngines(shoppingEnabled);
   const tTags = useTranslations('prompts.tags');
   const saidDeleted = useTrashUndo();
+  const tDelete = useTranslations('prompts.bulkDelete');
   const tErrors = useTranslations('prompts.errors');
   const t = useTranslations('prompts.editDialog');
   const tForm = useTranslations('prompts.form');
@@ -1256,7 +1257,11 @@ function EditPromptDialog({
     setDeleting(true);
     setError(null);
     try {
-      await deletePrompt(prompt.id);
+      const { tooLong } = await deletePrompt(prompt.id);
+      if (tooLong) {
+        setError(tDelete('tooLong'));
+        return;
+      }
       onClose();
       saidDeleted(t('deleted'), { kind: 'prompt', itemId: prompt.id }, onChanged);
       onChanged();
@@ -4196,7 +4201,9 @@ function AllPromptsTab({
           description: tDelete('stoppedDescription', { kept }),
         });
       } else if (kept > 0) {
-        toast.error(tDelete('notDeleted', { kept, total: ids.length }));
+        toast.error(tDelete('notDeleted', { kept, total: ids.length }), {
+          ...(result.tooLong && { description: tDelete('tooLong') }),
+        });
       }
       onChanged();
     },

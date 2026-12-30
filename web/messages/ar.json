@@ -21865,7 +21865,8 @@
       "failed": "{count, plural, zero {فشل حذف Prompts.} one {فشل حذف الـ Prompt.} two {فشل حذف الـ Prompts.} few {فشل حذف الـ Prompts.} many {فشل حذف الـ Prompts.} other {فشل حذف الـ Prompts.}}",
       "stopped": "تم حذف {deleted} من أصل {total} من Prompts",
       "stoppedDescription": "توقف الحذف بسبب خطأ. {kept, plural, zero {Prompts الأخرى موجودة} one {الـ Prompt الآخر موجود} two {الـ # Prompts الأخرى موجودة} few {الـ # Prompts الأخرى موجودة} many {الـ # Prompt الأخرى موجودة} other {الـ # Prompt الأخرى موجودة}} مجدداً في القائمة، لذا يمكنك المحاولة مرة أخرى.",
-      "notDeleted": "تعذر حذف {kept} من أصل {total} {total, plural, zero {Prompt} one {Prompt} two {Prompt} few {Prompts} many {Prompt} other {Prompt}}."
+      "notDeleted": "تعذر حذف {kept} من أصل {total} {total, plural, zero {Prompt} one {Prompt} two {Prompt} few {Prompts} many {Prompt} other {Prompt}}.",
+      "tooLong": "استغرق نقل موجّه ذي سجل طويل جدًا إلى سلة المهملات وقتًا أطول من اللازم، لذلك لم يُحذف. أوقفه مؤقتًا لإيقاف التتبع الآن، أو حاول مرة أخرى لاحقًا."
     },
     "columns": {
       "added": "تاريخ الإضافة",
@@ -29793,6 +29794,8 @@
       "restoredWaiting": "{count, plural, zero {# Prompt في انتظار مكان.} one {Prompt واحد في انتظار مكان: لا تتسع خطتك لمتابعته.} two {# Prompts في انتظار مكان: لا تتسع خطتك لمتابعتهما.} few {# Prompts في انتظار مكان: لا تتسع خطتك لمتابعتها.} many {# Prompt في انتظار مكان: لا تتسع خطتك لمتابعتها.} other {# Prompt في انتظار مكان: لا تتسع خطتك لمتابعتها.}}",
       "restoredNoTopic": "{count, plural, zero {# Prompt بلا موضوع.} one {Prompt واحد بلا موضوع الآن لأن موضوعه حُذف.} two {# Prompts بلا موضوع الآن لأن موضوعيهما حُذفا.} few {# Prompts بلا موضوع الآن لأن مواضيعها حُذفت.} many {# Prompt بلا موضوع الآن لأن مواضيعها حُذفت.} other {# Prompt بلا موضوع الآن لأن مواضيعها حُذفت.}}",
       "restoreFailed": "{count, plural, zero {تعذّرت الاستعادة.} one {تعذّرت استعادة عنصر واحد.} two {تعذّرت استعادة عنصرين.} few {تعذّرت استعادة # عناصر.} many {تعذّرت استعادة # عنصرًا.} other {تعذّرت استعادة # عنصر.}}",
+      "restoreRole": "يسمح لك دورك بالحذف دون الاستعادة. اطلب من أحد المسؤولين استعادته.",
+      "restoreTooLong": "سجله طويل جدًا واستغرقت استعادته وقتًا أطول من اللازم. لا يزال في سلة المهملات؛ حاول مرة أخرى لاحقًا.",
       "deletedNow": "{count, plural, zero {لم يُحذف شيء} one {حُذف عنصر واحد نهائيًا} two {حُذف عنصران نهائيًا} few {حُذفت # عناصر نهائيًا} many {حُذف # عنصرًا نهائيًا} other {حُذف # عنصر نهائيًا}}",
       "deleteFailed": "{count, plural, zero {تعذّر الحذف.} one {تعذّر حذف عنصر واحد.} two {تعذّر حذف عنصرين.} few {تعذّر حذف # عناصر.} many {تعذّر حذف # عنصرًا.} other {تعذّر حذف # عنصر.}}",
       "confirmTitle": "{count, plural, zero {حذف نهائي؟} one {حذف نهائي؟} two {حذف عنصرين نهائيًا؟} few {حذف # عناصر نهائيًا؟} many {حذف # عنصرًا نهائيًا؟} other {حذف # عنصر نهائيًا؟}}",

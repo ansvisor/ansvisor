@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { restoreTrashItem } from '@/lib/actions/trash';
-import type { TrashKind } from '@/lib/trash';
+import { RESTORE_WHY, type RestoreResult, type TrashKind } from '@/lib/trash';
 
 /**
  * The message right after something was deleted, with Undo (#4240): Undo puts
@@ -19,9 +19,16 @@ export function useTrashUndo() {
       onRestored: () => void | Promise<void>,
     ) => {
       const undo = async () => {
-        const result = await restoreTrashItem(item).catch(() => ({ ok: false as const }));
+        const result = await restoreTrashItem(item).catch(
+          (): RestoreResult => ({ ok: false, reason: 'failed' }),
+        );
         if (!result.ok) {
-          toast.error(t('restoreFailed', { count: 1 }));
+          const { reason } = result;
+          toast.error(t('restoreFailed', { count: 1 }), {
+            ...((reason === 'role' || reason === 'too_long') && {
+              description: t(RESTORE_WHY[reason]),
+            }),
+          });
           return;
         }
         const notes = [

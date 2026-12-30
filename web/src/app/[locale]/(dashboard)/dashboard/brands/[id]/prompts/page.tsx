@@ -107,6 +107,7 @@ export default function PromptsPage() {
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   const tEdit = useTranslations('prompts.editDialog');
+  const tBulkDelete = useTranslations('prompts.bulkDelete');
   const saidDeleted = useTrashUndo();
   const serverError = useServerErrorText();
   // Prompts go under topics: with none, adding a prompt asks for a topic first,
@@ -547,14 +548,19 @@ export default function PromptsPage() {
     async (promptId: string) => {
       removePromptLocal(promptId);
       try {
-        await deletePrompt(promptId);
+        const { tooLong } = await deletePrompt(promptId);
+        if (tooLong) {
+          toast.error(tBulkDelete('tooLong'));
+          await loadData();
+          return;
+        }
         saidDeleted(tEdit('deleted'), { kind: 'prompt', itemId: promptId }, loadData);
       } catch {
         toast.error('Failed to delete prompt');
         await loadData();
       }
     },
-    [removePromptLocal, loadData, saidDeleted, tEdit],
+    [removePromptLocal, loadData, saidDeleted, tEdit, tBulkDelete],
   );
 
   const openAnalyzeDialog = useCallback(async () => {

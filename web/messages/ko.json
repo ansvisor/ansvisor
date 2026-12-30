@@ -21855,7 +21855,8 @@
       "failed": "{count, plural, other {Prompt를 삭제하지 못했습니다.}}",
       "stopped": "Prompt {total}개 중 {deleted}개 삭제됨",
       "stoppedDescription": "오류가 발생하여 삭제가 중단되었습니다. {kept, plural, other {나머지 #개의 Prompt}}는 목록에 그대로 유지되므로 다시 시도할 수 있습니다.",
-      "notDeleted": "총 {total}개의 {total, plural, other {Prompt}} 중 {kept}개를 삭제하지 못했습니다."
+      "notDeleted": "총 {total}개의 {total, plural, other {Prompt}} 중 {kept}개를 삭제하지 못했습니다.",
+      "tooLong": "기록이 매우 긴 프롬프트를 휴지통으로 옮기는 데 시간이 너무 오래 걸려 삭제되지 않았습니다. 지금 추적을 멈추려면 일시 중지하거나 나중에 다시 시도하세요."
     },
     "columns": {
       "added": "추가일",
@@ -29783,6 +29784,8 @@
       "restoredWaiting": "{count, plural, other {프롬프트 #개가 자리를 기다리고 있습니다. 요금제에 추적할 자리가 없습니다.}}",
       "restoredNoTopic": "{count, plural, other {주제가 삭제되어 프롬프트 #개에 이제 주제가 없습니다.}}",
       "restoreFailed": "{count, plural, other {#개 항목을 복원하지 못했습니다.}}",
+      "restoreRole": "현재 역할로는 삭제할 수 있지만 복원할 수는 없습니다. 관리자에게 복원을 요청하세요.",
+      "restoreTooLong": "기록이 매우 길어 복원하는 데 시간이 너무 오래 걸렸습니다. 아직 휴지통에 있으니 나중에 다시 시도하세요.",
       "deletedNow": "{count, plural, other {#개 항목을 영구 삭제했습니다}}",
       "deleteFailed": "{count, plural, other {#개 항목을 삭제하지 못했습니다.}}",
       "confirmTitle": "{count, plural, other {#개 항목을 영구 삭제할까요?}}",

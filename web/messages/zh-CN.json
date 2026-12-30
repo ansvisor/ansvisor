@@ -21828,7 +21828,8 @@
       "failed": "{count, plural, other {删除 Prompt 失败。}}",
       "stopped": "已删除 {deleted} / {total} 个 Prompt",
       "stoppedDescription": "删除因出错而停止。{kept, plural, other {其余 # 个 Prompt}}已返回列表中，您可以重试。",
-      "notDeleted": "{total} 个 {total, plural, other {Prompt}} 中有 {kept} 个无法删除。"
+      "notDeleted": "{total} 个 {total, plural, other {Prompt}} 中有 {kept} 个无法删除。",
+      "tooLong": "某个提示词的历史记录很长，移至回收站耗时过久，因此未被删除。您可以先暂停它以立即停止跟踪，或稍后重试。"
     },
     "columns": {
       "added": "添加时间",
@@ -29756,6 +29757,8 @@
       "restoredWaiting": "{count, plural, other {# 个 Prompt 正在等待名额：您的套餐没有空间跟踪。}}",
       "restoredNoTopic": "{count, plural, other {# 个 Prompt 现在没有主题，因为其主题已被删除。}}",
       "restoreFailed": "{count, plural, other {# 项无法恢复。}}",
+      "restoreRole": "您的角色可以删除它，但不能恢复。请让管理员恢复。",
+      "restoreTooLong": "它的历史记录很长，恢复耗时过久。它仍在回收站中，请稍后重试。",
       "deletedNow": "{count, plural, other {已永久删除 # 项}}",
       "deleteFailed": "{count, plural, other {# 项无法删除。}}",
       "confirmTitle": "{count, plural, other {永久删除 # 项？}}",

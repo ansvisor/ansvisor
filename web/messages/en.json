@@ -21859,7 +21859,8 @@
       "failed": "{count, plural, one {Failed to delete the prompt.} other {Failed to delete the prompts.}}",
       "stopped": "{deleted} of {total} prompts deleted",
       "stoppedDescription": "Deleting stopped at an error. {kept, plural, one {The other prompt is} other {The other # prompts are}} back in the list, so you can try again.",
-      "notDeleted": "{kept} of {total} {total, plural, one {prompt} other {prompts}} couldn't be deleted."
+      "notDeleted": "{kept} of {total} {total, plural, one {prompt} other {prompts}} couldn't be deleted.",
+      "tooLong": "A prompt with a very long history took too long to move to Trash, so it wasn't deleted. Pause it to stop tracking now, or try again later."
     },
     "columns": {
       "added": "Added",
@@ -29785,6 +29786,8 @@
       "restoredWaiting": "{count, plural, one {A prompt is waiting for a spot: your plan has no room to track it.} other {# prompts are waiting for a spot: your plan has no room to track them.}}",
       "restoredNoTopic": "{count, plural, one {A prompt has no topic now, as its topic was deleted.} other {# prompts have no topic now, as their topics were deleted.}}",
       "restoreFailed": "{count, plural, one {# item couldn't be restored.} other {# items couldn't be restored.}}",
+      "restoreRole": "Your role lets you delete it but not bring it back. Ask an admin to restore it.",
+      "restoreTooLong": "Its history is very long and restoring it took too long. It's still in Trash; try again later.",
       "deletedNow": "{count, plural, one {# item deleted for good} other {# items deleted for good}}",
       "deleteFailed": "{count, plural, one {# item couldn't be deleted.} other {# items couldn't be deleted.}}",
       "confirmTitle": "{count, plural, one {Delete for good?} other {Delete # items for good?}}",

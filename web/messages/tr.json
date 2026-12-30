@@ -21872,7 +21872,8 @@
       "failed": "{count, plural, one {Prompt silinemedi.} other {Prompt'lar silinemedi.}}",
       "stopped": "{total} prompt'tan {deleted} tanesi silindi",
       "stoppedDescription": "Silme işlemi bir hata nedeniyle durduruldu. {kept, plural, one {Diğer prompt} other {Diğer # prompt}} listeye geri döndü; tekrar deneyebilirsiniz.",
-      "notDeleted": "{total} {total, plural, one {prompt'tan} other {prompt'tan}} {kept} tanesi silinemedi."
+      "notDeleted": "{total} {total, plural, one {prompt'tan} other {prompt'tan}} {kept} tanesi silinemedi.",
+      "tooLong": "Geçmişi çok uzun bir prompt'u çöp kutusuna taşımak çok uzun sürdü, bu yüzden silinmedi. Takibi hemen durdurmak için duraklatın ya da daha sonra tekrar deneyin."
     },
     "columns": {
       "added": "Eklendi",
@@ -29800,6 +29801,8 @@
       "restoredWaiting": "{count, plural, one {Bir prompt yer bekliyor: planınızda takip edecek yer yok.} other {# prompt yer bekliyor: planınızda takip edecek yer yok.}}",
       "restoredNoTopic": "{count, plural, one {Bir prompt, konusu silindiği için konusuz geldi.} other {# prompt, konuları silindiği için konusuz geldi.}}",
       "restoreFailed": "{count, plural, one {# öğe geri alınamadı.} other {# öğe geri alınamadı.}}",
+      "restoreRole": "Rolünüz bunu silmenize izin veriyor ama geri almanıza izin vermiyor. Geri alması için bir admine başvurun.",
+      "restoreTooLong": "Geçmişi çok uzun olduğu için geri almak çok uzun sürdü. Hâlâ çöp kutusunda; daha sonra tekrar deneyin.",
       "deletedNow": "{count, plural, one {# öğe kalıcı olarak silindi} other {# öğe kalıcı olarak silindi}}",
       "deleteFailed": "{count, plural, one {# öğe silinemedi.} other {# öğe silinemedi.}}",
       "confirmTitle": "{count, plural, one {Kalıcı olarak silinsin mi?} other {# öğe kalıcı olarak silinsin mi?}}",

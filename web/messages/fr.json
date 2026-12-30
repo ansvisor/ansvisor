@@ -21884,7 +21884,8 @@
       "failed": "{count, plural, one {Échec de la suppression du prompt.} other {Échec de la suppression des prompts.}}",
       "stopped": "{deleted} sur {total} prompts supprimés",
       "stoppedDescription": "La suppression s'est arrêtée en raison d'une erreur. {kept, plural, one {L'autre prompt est} other {Les # autres prompts sont}} de retour dans la liste, vous pouvez donc réessayer.",
-      "notDeleted": "Impossible de supprimer {kept} sur {total} {total, plural, one {prompt} other {prompts}}."
+      "notDeleted": "Impossible de supprimer {kept} sur {total} {total, plural, one {prompt} other {prompts}}.",
+      "tooLong": "Un prompt à l’historique très long a mis trop de temps à passer dans la corbeille et n’a donc pas été supprimé. Mettez-le en pause pour arrêter le suivi tout de suite, ou réessayez plus tard."
     },
     "columns": {
       "added": "Ajouté",
@@ -29812,6 +29813,8 @@
       "restoredWaiting": "{count, plural, one {Un prompt attend une place : votre forfait n’en a plus pour le suivre.} other {# prompts attendent une place : votre forfait n’en a plus pour les suivre.}}",
       "restoredNoTopic": "{count, plural, one {Un prompt n’a plus de sujet, car son sujet a été supprimé.} other {# prompts n’ont plus de sujet, car leurs sujets ont été supprimés.}}",
       "restoreFailed": "{count, plural, one {# élément n’a pas pu être restauré.} other {# éléments n’ont pas pu être restaurés.}}",
+      "restoreRole": "Votre rôle vous permet de le supprimer, mais pas de le restaurer. Demandez à un administrateur de le faire.",
+      "restoreTooLong": "Son historique est très long et la restauration a pris trop de temps. Il est toujours dans la corbeille ; réessayez plus tard.",
       "deletedNow": "{count, plural, one {# élément supprimé définitivement} other {# éléments supprimés définitivement}}",
       "deleteFailed": "{count, plural, one {# élément n’a pas pu être supprimé.} other {# éléments n’ont pas pu être supprimés.}}",
       "confirmTitle": "{count, plural, one {Supprimer définitivement ?} other {Supprimer définitivement # éléments ?}}",

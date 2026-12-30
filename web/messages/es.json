@@ -21878,7 +21878,8 @@
       "failed": "{count, plural, one {No se pudo eliminar el Prompt.} other {No se pudieron eliminar los Prompts.}}",
       "stopped": "{deleted} de {total} Prompts eliminados",
       "stoppedDescription": "La eliminación se detuvo debido a un error. {kept, plural, one {El otro Prompt sigue} other {Los otros # Prompts siguen}} en la lista, por lo que puede intentarlo de nuevo.",
-      "notDeleted": "No se pudieron eliminar {kept} de {total} {total, plural, one {Prompt} other {Prompts}}."
+      "notDeleted": "No se pudieron eliminar {kept} de {total} {total, plural, one {Prompt} other {Prompts}}.",
+      "tooLong": "Un prompt con un historial muy largo tardó demasiado en pasar a la papelera, así que no se eliminó. Páusalo para detener el seguimiento ahora o inténtalo más tarde."
     },
     "columns": {
       "added": "Añadido",
@@ -29806,6 +29807,8 @@
       "restoredWaiting": "{count, plural, one {Un prompt espera un hueco: su plan no tiene sitio para seguirlo.} other {# prompts esperan un hueco: su plan no tiene sitio para seguirlos.}}",
       "restoredNoTopic": "{count, plural, one {Un prompt queda sin tema, porque su tema se eliminó.} other {# prompts quedan sin tema, porque sus temas se eliminaron.}}",
       "restoreFailed": "{count, plural, one {No se pudo restaurar # elemento.} other {No se pudieron restaurar # elementos.}}",
+      "restoreRole": "Tu rol te permite eliminarlo, pero no restaurarlo. Pide a un administrador que lo restaure.",
+      "restoreTooLong": "Su historial es muy largo y restaurarlo tardó demasiado. Sigue en la papelera; inténtalo más tarde.",
       "deletedNow": "{count, plural, one {# elemento eliminado para siempre} other {# elementos eliminados para siempre}}",
       "deleteFailed": "{count, plural, one {No se pudo eliminar # elemento.} other {No se pudieron eliminar # elementos.}}",
       "confirmTitle": "{count, plural, one {¿Eliminar para siempre?} other {¿Eliminar # elementos para siempre?}}",

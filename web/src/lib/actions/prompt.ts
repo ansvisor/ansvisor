@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { normalizeTags, planBulkTagChange } from '../prompt-tags';
-import { putInTrash } from '@/lib/trash';
+import { putInTrash, TrashTooLong } from '@/lib/trash';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import type { PromptSet, Prompt, AIPlatform, PromptVolume } from '@/types';
@@ -1669,15 +1669,22 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
 /**
  * Moves a prompt to the trash with its history (#4240, 00797): it leaves
  * tracking and the plan's count at once, and can come back for 30 days.
+ * `tooLong`: its history outran the database's time limit, and it stayed.
  */
-export async function deletePrompt(id: string): Promise<void> {
+export async function deletePrompt(id: string): Promise<{ tooLong: boolean }> {
   await assertWritable();
   const supabase = await createClient();
 
   // Read first: the activity log names it, and it leaves the table.
   const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).eq('id', id);
-  if (!(await putInTrash(supabase, 'prompt', id))) throw new Error('forbidden');
+  try {
+    if (!(await putInTrash(supabase, 'prompt', id))) throw new Error('forbidden');
+  } catch (error) {
+    if (error instanceof TrashTooLong) return { tooLong: true };
+    throw error;
+  }
   await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
+  return { tooLong: false };
 }
 
 export type SetPromptsActiveResult =
@@ -2059,7 +2066,7 @@ export async function setPromptsFrequency(
  */
 export async function deletePrompts(
   ids: string[],
-): Promise<{ deletedIds: string[] } | { error: string }> {
+): Promise<{ deletedIds: string[]; tooLong?: boolean } | { error: string }> {
   await assertWritable();
   if (ids.length === 0) return { deletedIds: [] };
   if (ids.length > PROMPT_DELETE_BATCH) {
@@ -2071,11 +2078,13 @@ export async function deletePrompts(
   const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).in('id', ids);
   const deletedIds: string[] = [];
   let failed: string | null = null;
+  let tooLong = false;
   for (const id of ids) {
     try {
       if (await putInTrash(supabase, 'prompt', id)) deletedIds.push(id);
     } catch (error) {
-      failed = error instanceof Error ? error.message : String(error);
+      if (error instanceof TrashTooLong) tooLong = true;
+      else failed = error instanceof Error ? error.message : String(error);
       break;
     }
   }
@@ -2084,7 +2093,9 @@ export async function deletePrompts(
     'deleted',
     ((data ?? []) as ChangedPromptRow[]).filter((row) => deletedIds.includes(row.id)),
   );
-  return failed && deletedIds.length === 0 ? { error: failed } : { deletedIds };
+  return failed && deletedIds.length === 0
+    ? { error: failed }
+    : { deletedIds, ...(tooLong && { tooLong }) };
 }
 
 export async function deletePromptSet(id: string): Promise<void> {

@@ -3,11 +3,12 @@
 import { z } from 'zod';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { brandPromptRoom } from '@/lib/pitch-usage';
-import { placeNewPrompt } from '@/lib/prompt-locations';
+import { placeNewPrompt, promptLocationCount } from '@/lib/prompt-locations';
 import { getBrandContext, settleOrgSlots } from '@/lib/prompt-writes';
 import { assertWritable } from '@/lib/subscription-guard';
 import { createClient } from '@/lib/supabase/server';
 import {
+  outranTimeLimit,
   TRASH_DELETE_BATCH,
   TRASH_KINDS,
   TRASH_LIST_MAX,
@@ -17,6 +18,7 @@ import {
   type TrashKind,
   type TrashRef,
 } from '@/lib/trash';
+import { weeklyTrackingAllowed } from '@/lib/weekly-tracking';
 
 /**
  * Settings › Trash (#4240, 00797). Everything runs as the signed-in person:
@@ -81,8 +83,9 @@ export async function getTrash(): Promise<TrashRead> {
 
 /**
  * Puts one thing back, with its history. A prompt that was being tracked is
- * measured against the plan first: without room for its locations it comes
- * back waiting for a spot, as any prompt past the limit is saved.
+ * measured against the plan first, as the plan counts it (its countries, runs
+ * a day and weekly tracking): without room it comes back waiting for a spot,
+ * as any prompt past the limit is saved.
  */
 export async function restoreTrashItem(input: TrashRef): Promise<RestoreResult> {
   const parsed = ref.safeParse(input);
@@ -100,25 +103,44 @@ export async function restoreTrashItem(input: TrashRef): Promise<RestoreResult> 
     if (error) throw new Error(error.message);
     if (!item) return { ok: false, reason: 'gone' };
 
-    const detail = (item.detail ?? {}) as { active?: boolean; locations?: number };
+    const detail = (item.detail ?? {}) as {
+      active?: boolean;
+      regions?: unknown[] | null;
+      daily_runs?: number;
+      tracking_frequency?: string;
+    };
     const tracked = item.kind === 'prompt' && detail.active === true;
     let wait = false;
     let organizationId: string | null = null;
     if (tracked) {
       ({ organizationId } = await getBrandContext(supabase, item.brand_id));
-      const { plan, usage } = await brandPromptRoom(
-        supabase,
-        await getOrgPlan(organizationId),
-        organizationId,
-        item.brand_id,
+      const orgPlan = await getOrgPlan(organizationId);
+      const [{ plan, usage }, { data: org }] = await Promise.all([
+        brandPromptRoom(supabase, orgPlan, organizationId, item.brand_id),
+        supabase
+          .from('organizations')
+          .select('max_daily_runs, weekly_tracking')
+          .eq('id', organizationId)
+          .maybeSingle(),
+      ]);
+      const places = promptLocationCount(
+        detail.regions,
+        // trash_restore brings it back with no more runs than are allowed now.
+        Math.min(detail.daily_runs ?? 1, org?.max_daily_runs ?? 1),
+        // Where weekly tracking is off, a weekly prompt counts as a daily one.
+        weeklyTrackingAllowed(orgPlan, org?.weekly_tracking) ? detail.tracking_frequency : 'daily',
       );
-      wait = placeNewPrompt(plan, usage.total, detail.locations ?? 1) === 'wait';
+      wait = placeNewPrompt(plan, usage.total, places) === 'wait';
     }
 
     const { data, error: restoreError } = await supabase.rpc('trash_restore', {
       p_trash: item.id,
       p_wait: wait,
     });
+    if (outranTimeLimit(restoreError)) return { ok: false, reason: 'too_long' };
+    // A custom role with content but not daily work (00671) may delete a
+    // draft, not write one.
+    if (restoreError?.code === '42501') return { ok: false, reason: 'role' };
     if (restoreError) throw new Error(restoreError.message);
     if (!data) return { ok: false, reason: 'gone' };
     if (organizationId && !wait) await settleOrgSlots(organizationId);

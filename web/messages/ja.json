@@ -21873,7 +21873,8 @@
       "failed": "{count, plural, other {Promptの削除に失敗しました。}}",
       "stopped": "{total}件中{deleted}件のPromptを削除しました",
       "stoppedDescription": "エラーが発生したため削除を停止しました。{kept, plural, other {残りの#件のPromptは}}リストに戻されているため、もう一度お試しいただけます。",
-      "notDeleted": "{total}件中{kept}件の{total, plural, other {Prompt}}を削除できませんでした。"
+      "notDeleted": "{total}件中{kept}件の{total, plural, other {Prompt}}を削除できませんでした。",
+      "tooLong": "履歴が非常に長いプロンプトは、ゴミ箱への移動に時間がかかりすぎたため削除されませんでした。すぐにトラッキングを止めるには一時停止するか、後でもう一度お試しください。"
     },
     "columns": {
       "added": "追加日時",
@@ -29801,6 +29802,8 @@
       "restoredWaiting": "{count, plural, other {#件のPromptは空き待ちです。プランに追跡する空きがありません。}}",
       "restoredNoTopic": "{count, plural, other {#件のPromptは、トピックが削除されたためトピックなしになりました。}}",
       "restoreFailed": "{count, plural, other {#件を復元できませんでした。}}",
+      "restoreRole": "あなたのロールでは削除はできますが、復元はできません。管理者に復元を依頼してください。",
+      "restoreTooLong": "履歴が非常に長く、復元に時間がかかりすぎました。まだゴミ箱にあります。後でもう一度お試しください。",
       "deletedNow": "{count, plural, other {#件を完全に削除しました}}",
       "deleteFailed": "{count, plural, other {#件を削除できませんでした。}}",
       "confirmTitle": "{count, plural, other {#件を完全に削除しますか？}}",

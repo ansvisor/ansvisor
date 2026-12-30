@@ -39,6 +39,7 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { deleteTrashItems, getTrash, restoreTrashItem, type TrashRead } from '@/lib/actions/trash';
 import { formatDate } from '@/lib/format';
 import {
+  RESTORE_WHY,
   restoreAll,
   TRASH_DAYS,
   TRASH_DELETE_BATCH,
@@ -150,7 +151,7 @@ function TrashList() {
 
   const restore = async (list: TrashItem[]) => {
     setBusy(new Set(list.map((item) => item.id)));
-    const { restored, waiting, lostTopic, failed } = await restoreAll(list, restoreTrashItem);
+    const { restored, waiting, lostTopic, failed, why } = await restoreAll(list, restoreTrashItem);
     if (restored > 0) {
       const notes = [
         waiting > 0 && t('restoredWaiting', { count: waiting }),
@@ -160,7 +161,13 @@ function TrashList() {
         ...(notes.length > 0 && { description: notes.join(' ') }),
       });
     }
-    if (failed > 0) toast.error(t('restoreFailed', { count: failed }));
+    if (failed > 0) {
+      toast.error(t('restoreFailed', { count: failed }), {
+        ...(why.length > 0 && {
+          description: why.map((reason) => t(RESTORE_WHY[reason])).join(' '),
+        }),
+      });
+    }
     await leave();
   };
 

@@ -8,6 +8,7 @@ const ITEM = '33333333-3333-4333-8333-333333333333';
 
 let item: Record<string, unknown> | null;
 let used: number;
+let org: Record<string, unknown>;
 let where: [string, unknown][];
 let deleted: { id: string }[];
 const rpc = vi.fn();
@@ -17,11 +18,14 @@ const assertWritable = vi.fn();
 vi.mock('@/lib/subscription-guard', () => ({
   assertWritable: (...args: unknown[]) => assertWritable(...args),
 }));
-vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan: async () => ({}) }));
+vi.mock('@/lib/guards/plan-guard', () => ({
+  getOrgPlan: async () => ({ id: 'enterprise', features: [] }),
+}));
 vi.mock('@/lib/pitch-usage', () => ({
   brandPromptRoom: async () => ({ plan: { max: 10 }, usage: { total: used } }),
 }));
-vi.mock('@/lib/prompt-locations', () => ({
+vi.mock('@/lib/prompt-locations', async (original) => ({
+  ...(await original<typeof import('@/lib/prompt-locations')>()),
   placeNewPrompt: (plan: { max: number }, inUse: number, locations: number) =>
     inUse + locations > plan.max ? 'wait' : 'track',
 }));
@@ -32,13 +36,16 @@ vi.mock('@/lib/prompt-writes', () => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     rpc: (...args: unknown[]) => rpc(...args),
-    from: () => {
+    from: (table: string) => {
       const q = {
         select: () => q,
         delete: () => q,
-        eq: (column: string, value: unknown) => (where.push([column, value]), q),
+        eq: (column: string, value: unknown) => (
+          table === 'trash_items' && where.push([column, value]),
+          q
+        ),
         in: (column: string, value: unknown) => (where.push([column, value]), q),
-        maybeSingle: async () => ({ data: item, error: null }),
+        maybeSingle: async () => ({ data: table === 'organizations' ? org : item, error: null }),
         then: (resolve: (v: unknown) => void) => resolve({ data: deleted, error: null }),
       };
       return q;
@@ -52,12 +59,19 @@ const prompt = (detail = {}) => ({
   id: ID,
   kind: 'prompt',
   brand_id: BRAND,
-  detail: { active: true, locations: 2, ...detail },
+  detail: {
+    active: true,
+    regions: ['US', 'DE'],
+    daily_runs: 1,
+    tracking_frequency: 'daily',
+    ...detail,
+  },
 });
 
 beforeEach(() => {
   item = prompt();
   used = 0;
+  org = { max_daily_runs: 4, weekly_tracking: 'on' };
   where = [];
   deleted = [];
   settle.mockReset();
@@ -85,6 +99,37 @@ describe('restoreTrashItem', () => {
     expect(await restoreTrashItem({ id: ID })).toMatchObject({ waiting: true, lostTopic: true });
     expect(rpc).toHaveBeenCalledWith('trash_restore', { p_trash: ID, p_wait: true });
     expect(settle).not.toHaveBeenCalled();
+  });
+
+  it('counts each run a day, no more than the workspace may have now', async () => {
+    item = prompt({ daily_runs: 3 });
+    used = 5;
+    await restoreTrashItem({ id: ID });
+    expect(rpc).toHaveBeenLastCalledWith('trash_restore', { p_trash: ID, p_wait: true });
+    used = 4;
+    await restoreTrashItem({ id: ID });
+    expect(rpc).toHaveBeenLastCalledWith('trash_restore', { p_trash: ID, p_wait: false });
+    org.max_daily_runs = 1;
+    used = 8;
+    await restoreTrashItem({ id: ID });
+    expect(rpc).toHaveBeenLastCalledWith('trash_restore', { p_trash: ID, p_wait: false });
+  });
+
+  it('counts a weekly prompt as a fifth, where weekly tracking is on', async () => {
+    item = prompt({ regions: ['US', 'DE', 'FR', 'GB', 'TR'], tracking_frequency: 'weekly' });
+    used = 9;
+    await restoreTrashItem({ id: ID });
+    expect(rpc).toHaveBeenLastCalledWith('trash_restore', { p_trash: ID, p_wait: false });
+    org.weekly_tracking = 'off';
+    await restoreTrashItem({ id: ID });
+    expect(rpc).toHaveBeenLastCalledWith('trash_restore', { p_trash: ID, p_wait: true });
+  });
+
+  it('says when the role or the time limit stopped it', async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: '42501', message: 'Your role…' } });
+    expect(await restoreTrashItem({ id: ID })).toEqual({ ok: false, reason: 'role' });
+    rpc.mockResolvedValue({ data: null, error: { code: '57014', message: 'canceling' } });
+    expect(await restoreTrashItem({ id: ID })).toEqual({ ok: false, reason: 'too_long' });
   });
 
   it('asks no room for a paused prompt, a topic or a draft', async () => {

@@ -21880,7 +21880,8 @@
       "failed": "{count, plural, one {Kan de prompt niet verwijderen.} other {Kan de prompts niet verwijderen.}}",
       "stopped": "{deleted} van {total} prompts verwijderd",
       "stoppedDescription": "Het verwijderen is gestopt vanwege een fout. {kept, plural, one {De andere prompt staat} other {De andere # prompts staan}} weer in de lijst, zodat u het opnieuw kunt proberen.",
-      "notDeleted": "{kept} van {total} {total, plural, one {prompt} other {prompts}} kon niet worden verwijderd."
+      "notDeleted": "{kept} van {total} {total, plural, one {prompt} other {prompts}} kon niet worden verwijderd.",
+      "tooLong": "Een prompt met een heel lange geschiedenis kon niet op tijd naar de prullenbak worden verplaatst en is dus niet verwijderd. Pauzeer de prompt om het volgen nu te stoppen, of probeer het later opnieuw."
     },
     "columns": {
       "added": "Toegevoegd",
@@ -29808,6 +29809,8 @@
       "restoredWaiting": "{count, plural, one {Een prompt wacht op een plek: uw abonnement heeft geen ruimte om die te volgen.} other {# prompts wachten op een plek: uw abonnement heeft geen ruimte om ze te volgen.}}",
       "restoredNoTopic": "{count, plural, one {Een prompt heeft nu geen onderwerp, want dat is verwijderd.} other {# prompts hebben nu geen onderwerp, want die zijn verwijderd.}}",
       "restoreFailed": "{count, plural, one {# item kon niet worden hersteld.} other {# items konden niet worden hersteld.}}",
+      "restoreRole": "Met je rol kun je dit verwijderen, maar niet herstellen. Vraag een beheerder om het te herstellen.",
+      "restoreTooLong": "De geschiedenis is heel lang en het herstellen duurde te lang. Het staat nog in de prullenbak; probeer het later opnieuw.",
       "deletedNow": "{count, plural, one {# item definitief verwijderd} other {# items definitief verwijderd}}",
       "deleteFailed": "{count, plural, one {# item kon niet worden verwijderd.} other {# items konden niet worden verwijderd.}}",
       "confirmTitle": "{count, plural, one {Definitief verwijderen?} other {# items definitief verwijderen?}}",

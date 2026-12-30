@@ -128,6 +128,16 @@ describe('TrashSection', () => {
     expect(actions.getTrash).toHaveBeenCalledTimes(2);
   });
 
+  it('says why one could not be restored', async () => {
+    actions.restoreTrashItem.mockResolvedValue({ ok: false, reason: 'role' });
+    await render();
+    await press(button('Restore', rows()[3]));
+    expect(toast.error).toHaveBeenCalledWith("1 item couldn't be restored.", {
+      description:
+        'Your role lets you delete it but not bring it back. Ask an admin to restore it.',
+    });
+  });
+
   it('restores several ticked at once', async () => {
     await render();
     await press(rows()[0].querySelector('[role="checkbox"]'));

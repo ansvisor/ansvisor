@@ -21880,7 +21880,8 @@
       "failed": "{count, plural, one {Impossibile eliminare il prompt.} other {Impossibile eliminare i prompt.}}",
       "stopped": "{deleted} su {total} prompt eliminati",
       "stoppedDescription": "L'eliminazione si è interrotta a causa di un errore. {kept, plural, one {L'altro prompt è di nuovo} other {Gli altri # prompt sono di nuovo}} nell'elenco, quindi puoi riprovare.",
-      "notDeleted": "Impossibile eliminare {kept} su {total} {total, plural, one {prompt} other {prompt}}."
+      "notDeleted": "Impossibile eliminare {kept} su {total} {total, plural, one {prompt} other {prompt}}.",
+      "tooLong": "Un prompt con una cronologia molto lunga ha impiegato troppo tempo per passare nel cestino, quindi non è stato eliminato. Mettilo in pausa per fermare subito il monitoraggio o riprova più tardi."
     },
     "columns": {
       "added": "Aggiunto",
@@ -29808,6 +29809,8 @@
       "restoredWaiting": "{count, plural, one {Un prompt attende un posto: il suo piano non ha spazio per monitorarlo.} other {# prompt attendono un posto: il suo piano non ha spazio per monitorarli.}}",
       "restoredNoTopic": "{count, plural, one {Un prompt ora è senza argomento, perché il suo argomento è stato eliminato.} other {# prompt ora sono senza argomento, perché i loro argomenti sono stati eliminati.}}",
       "restoreFailed": "{count, plural, one {Impossibile ripristinare # elemento.} other {Impossibile ripristinare # elementi.}}",
+      "restoreRole": "Il tuo ruolo ti consente di eliminarlo ma non di ripristinarlo. Chiedi a un amministratore di farlo.",
+      "restoreTooLong": "La sua cronologia è molto lunga e il ripristino ha richiesto troppo tempo. È ancora nel cestino; riprova più tardi.",
       "deletedNow": "{count, plural, one {# elemento eliminato per sempre} other {# elementi eliminati per sempre}}",
       "deleteFailed": "{count, plural, one {Impossibile eliminare # elemento.} other {Impossibile eliminare # elementi.}}",
       "confirmTitle": "{count, plural, one {Eliminare per sempre?} other {Eliminare # elementi per sempre?}}",

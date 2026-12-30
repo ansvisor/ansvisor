@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { putInTrash, restoreAll, trashDaysLeft, type RestoreResult } from './trash';
+import { putInTrash, restoreAll, trashDaysLeft, TrashTooLong, type RestoreResult } from './trash';
 
 const NOW = Date.parse('2026-12-30T10:00:00Z');
 const DAY = 86_400_000;
@@ -31,6 +31,8 @@ describe('putInTrash', () => {
     await expect(
       putInTrash(client({ data: null, error: { message: 'demo_brand' } }), 'topic', 't1'),
     ).rejects.toThrow('demo_brand');
+    const slow = client({ data: null, error: { code: '57014', message: 'canceling statement' } });
+    await expect(putInTrash(slow, 'prompt', 'p1')).rejects.toBeInstanceOf(TrashTooLong);
   });
 });
 
@@ -48,13 +50,15 @@ describe('restoreAll', () => {
       .mockResolvedValueOnce(back({ waiting: true }))
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce({ ok: false, reason: 'gone' })
+      .mockResolvedValueOnce({ ok: false, reason: 'role' })
       .mockResolvedValueOnce(back({ lostTopic: true }));
-    const refs = ['1', '2', '3', '4'].map((id) => ({ id }));
+    const refs = ['1', '2', '3', '4', '5'].map((id) => ({ id }));
     expect(await restoreAll(refs, restore)).toEqual({
       restored: 2,
       waiting: 1,
       lostTopic: 1,
-      failed: 2,
+      failed: 3,
+      why: ['role'],
     });
   });
 });
