@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Check, FileUp, Layers, ListChecks, Loader2, Square, X } from 'lucide-react';
-import { NoKeywordList } from '@/components/onboarding-guide/first-week-welcome';
+import { NoKeywordList } from '@/components/onboarding-guide/no-keyword-list';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

@@ -1,30 +1,28 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [two step setup, short setup, see your prompt ideas, first questions, pick questions, start picking, compare page, skip import, bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
+keywords: [four step setup, 25 prompts, copy setup, copy a brand, same settings as another brand, brand template, first questions, pick questions, compare page, skip import, bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx, web/src/lib/public-demo/snapshot.ts]
 ---
-When you start with Ansvisor, a setup wizard walks you through your first brand. It takes a few minutes, and you need your brand's website. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has two or four steps: **Brand** and **Competitors**, or **Brand**, **Topics**, **Prompts** and **Competitors**. The top of the card names the step you're on and the next one, with a thin line that fills as you go. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
+When you start with Ansvisor, a setup wizard walks you through your first brand. It takes a few minutes, and you need your brand's website. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has four steps: **Brand**, **Topics**, **Prompts** and **Competitors**. The top of the card names the step you're on and the next one, with a thin line that fills as you go. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
-## Setup in two steps
-
-Some workspaces, and every self-hosted install, set up in two steps:
+## The four steps, then your first week
 
 1. **Brand**: name, website, target country and target language.
-2. **Competitors**: tick the rivals to compare with, or add your own.
+2. **Topics**: what your customers ask AI about.
+3. **Prompts**: 25 come ticked, or as many as your plan has room for.
+4. **Competitors**: tick the rivals to compare with, or add your own.
 
-Topics are chosen from your site meanwhile; change them any time in **Prompts › Topics**. If none can be found, the longer setup asks for them.
+**Add Brand** goes through the same four steps.
 
-**See your prompt ideas** opens **Prompt Suggestions**, where up to 100 questions your buyers ask AI are written, in about a minute. A short window shows your first week; **Start day 1** opens its first step. Add a question with **+**. Tracking starts within a minute of your first picks, and the answers arrive within minutes. On your first day, prompts you add later are asked the same way; after that, new prompts wait for the nightly run.
-
-Bringing prompts from another tool? Use **Import** on **Tracked Prompts**.
+As you finish, AI is asked your prompts and **Tracked** opens. The first card of your first week says your questions are being asked now; the rows fill in as the answers arrive, and the next cards open the first one with you. See **Your first week**.
 
 ## On the cloud: the trial starts by itself
 
@@ -39,7 +37,7 @@ The first screen, **How do you want to start?**, opens on the free trial. You ca
 - **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.
 - **Buy now**, or a plan without a trial, starts the plan the same day.
 
-After checkout, the setup steps open; your brand's first run starts when you finish, or with your first picked prompts in the two-step setup.
+After checkout, the setup steps open; your brand's first run starts when you finish.
 
 A self-hosted install has no such screen.
 
@@ -114,7 +112,7 @@ Uncheck any that don't apply. Add your own with **+**, up to 10 topics; one stil
 
 Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.
 
-With six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
+With six topics, each starts with four or five of the 25 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
 
 ## Coming from another tool
 
@@ -130,7 +128,7 @@ When Ansvisor doesn't know your tool's file, it matches the columns by their nam
 
 ## Step 3: Prompts
 
-On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 18 ticked, within your plan's room:
+On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 25 ticked, within your plan's room:
 
 - untick the ones that don't fit; only ticked prompts are saved;
 - remove a whole topic from its **…** menu with **Remove topic**;
@@ -203,3 +201,11 @@ To add another brand, admins and managers pick **Add Brand** in the brand switch
 When your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.
 
 Admins and managers can open the demo brand any time from the brand menu: **Show the demo brand**, also in a workspace that never had one. It doesn't count as one of your brands.
+
+## Copy the setup of another brand
+
+With **Add Brand**, **Copy the setup of** at the top starts the new brand from one of your other brands. Pick one, then tick what to take: topics, competitors, platforms and countries, content rules, alerts and table columns. **Prompts** is off at first.
+
+The next steps open filled in. The old brand's name and website are replaced with the new one's, and **Was:** shows what changed. The page says how many prompts fit your plan, and ticks those. A copied prompt takes one place for each country, or one in a pitch project, which tracks its own country only. Nothing is tracked before you finish.
+
+A competitor that is the new brand itself is left out. Connections, keys, brand facts, results, content and members are never copied, and the brand you copy from doesn't change. Prompts stay in the language they were written in.

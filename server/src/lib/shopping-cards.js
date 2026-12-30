@@ -42,6 +42,42 @@ const CURRENCY_SYMBOLS = {
   '₩': 'KRW',
 };
 
+// Dollars that say whose they are, before the bare "$" above: "CA$135",
+// "R$ 99". Not inside a longer word ("USA$" is no Australian price).
+const DOLLAR_PREFIXES = {
+  US: 'USD',
+  CA: 'CAD',
+  C: 'CAD',
+  AU: 'AUD',
+  A: 'AUD',
+  NZ: 'NZD',
+  HK: 'HKD',
+  SG: 'SGD',
+  S: 'SGD',
+  NT: 'TWD',
+  MX: 'MXN',
+  R: 'BRL',
+  RD: 'DOP',
+  CLP: 'CLP',
+  COP: 'COP',
+};
+// A space only after a full code or "R": "A $50 gift" is no Australian price.
+const PREFIXED_DOLLAR = /(?<![A-Za-z])(?:(US|CA|AU|NZ|HK|SG|NT|MX|RD|CLP|COP|R)\s?|(C|A|S))\$/;
+
+/**
+ * The currency a price's text or symbol names: a dollar's own prefix, else a
+ * three-letter code ("$49.99 CAD" is Canadian), else its symbol. Null for none.
+ */
+function currencyIn(text) {
+  const prefixed = text.match(PREFIXED_DOLLAR);
+  if (prefixed) return DOLLAR_PREFIXES[prefixed[1] ?? prefixed[2]];
+  // Digits may touch it: "135CAD".
+  const words = text.match(/(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g) ?? [];
+  const code = words.find((word) => CURRENCY_CODES.has(word));
+  if (code) return code;
+  return Object.entries(CURRENCY_SYMBOLS).find(([symbol]) => text.includes(symbol))?.[1] ?? null;
+}
+
 const CURRENCY_CODES = new Set([
   'USD',
   'EUR',
@@ -59,6 +95,13 @@ const CURRENCY_CODES = new Set([
   'DKK',
   'MXN',
   'BRL',
+  'NZD',
+  'HKD',
+  'SGD',
+  'TWD',
+  'DOP',
+  'CLP',
+  'COP',
 ]);
 
 /**
@@ -85,7 +128,7 @@ function parsePrice(value) {
     // Providers (e.g. Copilot) often leave `currency` null but ship a
     // `currencySymbol` like "₺" / "$". Map the symbol to an ISO code.
     if (!currency && typeof value.currencySymbol === 'string') {
-      currency = CURRENCY_SYMBOLS[value.currencySymbol.trim()] ?? null;
+      currency = currencyIn(value.currencySymbol);
     }
     return {
       amount: Number.isFinite(amount) ? Math.round(amount * 100) / 100 : null,
@@ -103,22 +146,7 @@ function parsePrice(value) {
   if (typeof value === 'string') {
     const trimmed = value.trim();
 
-    // Currency by leading symbol
-    let currency = null;
-    for (const [symbol, code] of Object.entries(CURRENCY_SYMBOLS)) {
-      if (trimmed.includes(symbol)) {
-        currency = code;
-        break;
-      }
-    }
-
-    // Currency by 3-letter code anywhere in the string
-    if (!currency) {
-      const codeMatch = trimmed.match(/\b([A-Z]{3})\b/);
-      if (codeMatch && CURRENCY_CODES.has(codeMatch[1])) {
-        currency = codeMatch[1];
-      }
-    }
+    const currency = currencyIn(trimmed);
 
     // Amount — first number-looking run, then disambiguate separators.
     // Providers ship every locale convention: "29.99", "29,99" (EU decimal),

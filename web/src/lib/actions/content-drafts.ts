@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { API_BASE_URL } from '@/config/api';
+import { putInTrash } from '@/lib/trash';
 import { createClient } from '@/lib/supabase/server';
 import { readAssignees } from '@/lib/action-center/assignees';
 import {
@@ -1820,17 +1821,15 @@ export async function archiveContentDraft(id: string, archived: boolean): Promis
 }
 
 /**
- * Delete a draft for good (admins and managers; content_drafts' delete
- * policy, 00233). Its versions, sources and suggestions go with it.
+ * Move a draft to the trash (#4240, 00797; admins and managers), with its
+ * versions, sources and suggestions, for 30 days.
  */
 export async function deleteContentDraft(id: string): Promise<void> {
   await assertWritable();
   if (!draftId.safeParse(id).success) throw new Error('invalid');
   const supabase = await createClient();
-  const { data, error } = await supabase.from('content_drafts').delete().eq('id', id).select('id');
-  if (error) throw new Error(error.message);
-  // No row: not the member's to delete, or gone already.
-  if (!data?.length) throw new Error('forbidden');
+  // Nothing moved: not the member's to delete, or gone already.
+  if (!(await putInTrash(supabase, 'content', id))) throw new Error('forbidden');
 }
 
 const readyAnyway = z.object({

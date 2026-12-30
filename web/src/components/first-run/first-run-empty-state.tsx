@@ -53,6 +53,7 @@ export function FirstRunEmptyState({
   return (
     <div
       role="status"
+      data-slot={live ? 'first-run-live' : undefined}
       className={cn(
         'flex items-start gap-2.5 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm',
         className,
