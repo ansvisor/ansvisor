@@ -5738,7 +5738,7 @@
         "brand not counted"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -5754,7 +5754,7 @@
         },
         {
           "heading": "Rates, sentiment and position",
-          "text": "**Mention rate** is the responses naming you divided by the tracked responses in the period. **Prompts with mentions** counts the prompts with at least one answer naming you, out of the prompts tracked. **Net sentiment** is the positive share minus the negative share of the responses naming you, from −100 to +100. Neutral answers count in the total. It is a score such as +21, not a percentage. Point at the **(?)** on a card to see its sum with your own figures: 12 ÷ 164. **Position** is your brand's place among the brands an answer names, 1 meaning named first."
+          "text": "**Mention rate** is the responses naming you divided by the tracked responses in the period. **Prompts with mentions** counts the prompts with at least one answer naming you, out of the prompts tracked. **Net sentiment** is the positive share minus the negative share of the responses naming you, from −100 to +100. Neutral answers count in the total. It is a score such as +21, not a percentage. Point at the **(?)** on a card to see its sum with your own figures: 12 ÷ 164. **Position** is your brand's place among the brands an answer names, 1 meaning named first. **Your place in the answer** is a different figure: how far down the text your name first appears."
         },
         {
           "heading": "Low sample",
@@ -5767,6 +5767,12 @@
       "title": "Visibility’s Mentions tab",
       "route": "/dashboard/mentions",
       "keywords": [
+        "wrong language",
+        "answered in english",
+        "list or table",
+        "format unknown",
+        "place in the answer",
+        "beginning of the answer",
         "mentions",
         "sentiment",
         "what ai says about you",
@@ -5794,7 +5800,7 @@
         "answers view"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -5815,6 +5821,22 @@
         {
           "heading": "Answers that skip you",
           "text": "Under the four cards on **Summary**, one bar holds every AI answer to your tracked prompts in the period. It opens with the share that name you, such as **25% of AI answers name you**. The bar shows the answers that name you, split into positive, neutral and negative, then the ones that skip you, the room left to win. Beside **Skip you**, the competitor AI names most often in those answers says in how many of them it is named, such as **Profound named in 219 of them**. When sentiment is off for the brand, the answers that name you are one part."
+        },
+        {
+          "heading": "Your place in the answer",
+          "text": "On **Summary**, **Your place in the answer** (the card's **Where** view) shows where each answer first names you: **At the beginning**, **In the middle** or **At the end**, by thirds of the text a reader sees. Links and the source list don't count, and answers under 60 words are left out. One list compares the AI platforms, the other compares you with your competitors. The percentage is the share at the beginning, with what it was in the previous period.\n\nThis isn't **Position**, which counts the brands an answer names before you: you can be the first brand named and still come at the end of a long answer. It doesn't change your visibility score. Under 20 answers, a row says **Low sample**. When earlier answers aren't counted yet, the card says from which day it counts."
+        },
+        {
+          "heading": "In a list, a sentence or a table",
+          "text": "On the same card, **How** shows the share of answers that name you in a list, in a sentence (headings too) or in a table, by AI platform and next to your competitors. An answer that does it in two ways counts in both, so the shares can add up to more than 100%. When most of a platform's answers came without formatting, its row says **Format unknown**.\n\nIn a list or table you stand beside other brands; in a sentence the answer says something about you. Below, a line counts the prompts that show a competitor in a list or table and never you: press **Show**, then **Open** to read the answer."
+        },
+        {
+          "heading": "Answers in another language",
+          "text": "On the same card, **Language** counts the answers that came in another language than their prompt, such as an English answer to a Turkish question, whether they name you or not. The platforms and markets where that is more than a stray few are listed with their share; **See** opens their answers.\n\nSuch an answer carries a small label, such as **Answered in English**. The language is read from the answer's own text. An answer that is short, mixed, mostly product names or unclear isn't marked, and neither is one whose prompt could be in either language. Brand and product names don't count. It is only a label: your scores don't change."
+        },
+        {
+          "heading": "Find answers by place, form and language",
+          "text": "On the **Answers** view, the **In the answer** button filters the table by where your name first appears and by how: in a list, a sentence or a table. It also finds the answers **In another language**. Each row shows these as small labels under the text. The labels are also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no place label."
         },
         {
           "heading": "What AI says about you",

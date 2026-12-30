@@ -1,10 +1,10 @@
 ---
 title: Visibility’s Mentions tab
 route: /dashboard/mentions
-keywords: [mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
+keywords: [wrong language, answered in english, list or table, format unknown, place in the answer, beginning of the answer, mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
 synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-30
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -28,6 +28,28 @@ The **Summary** opens with a summary line on a dark card, as on Visibility: net 
 ## Answers that skip you
 
 Under the four cards on **Summary**, one bar holds every AI answer to your tracked prompts in the period. It opens with the share that name you, such as **25% of AI answers name you**. The bar shows the answers that name you, split into positive, neutral and negative, then the ones that skip you, the room left to win. Beside **Skip you**, the competitor AI names most often in those answers says in how many of them it is named, such as **Profound named in 219 of them**. When sentiment is off for the brand, the answers that name you are one part.
+
+## Your place in the answer
+
+On **Summary**, **Your place in the answer** (the card's **Where** view) shows where each answer first names you: **At the beginning**, **In the middle** or **At the end**, by thirds of the text a reader sees. Links and the source list don't count, and answers under 60 words are left out. One list compares the AI platforms, the other compares you with your competitors. The percentage is the share at the beginning, with what it was in the previous period.
+
+This isn't **Position**, which counts the brands an answer names before you: you can be the first brand named and still come at the end of a long answer. It doesn't change your visibility score. Under 20 answers, a row says **Low sample**. When earlier answers aren't counted yet, the card says from which day it counts.
+
+## In a list, a sentence or a table
+
+On the same card, **How** shows the share of answers that name you in a list, in a sentence (headings too) or in a table, by AI platform and next to your competitors. An answer that does it in two ways counts in both, so the shares can add up to more than 100%. When most of a platform's answers came without formatting, its row says **Format unknown**.
+
+In a list or table you stand beside other brands; in a sentence the answer says something about you. Below, a line counts the prompts that show a competitor in a list or table and never you: press **Show**, then **Open** to read the answer.
+
+## Answers in another language
+
+On the same card, **Language** counts the answers that came in another language than their prompt, such as an English answer to a Turkish question, whether they name you or not. The platforms and markets where that is more than a stray few are listed with their share; **See** opens their answers.
+
+Such an answer carries a small label, such as **Answered in English**. The language is read from the answer's own text. An answer that is short, mixed, mostly product names or unclear isn't marked, and neither is one whose prompt could be in either language. Brand and product names don't count. It is only a label: your scores don't change.
+
+## Find answers by place, form and language
+
+On the **Answers** view, the **In the answer** button filters the table by where your name first appears and by how: in a list, a sentence or a table. It also finds the answers **In another language**. Each row shows these as small labels under the text. The labels are also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no place label.
 
 ## What AI says about you
 
