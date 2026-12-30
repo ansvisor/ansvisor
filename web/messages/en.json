@@ -23946,9 +23946,8 @@
       "show": "More settings",
       "hide": "Hide settings",
       "count": "How many customers should read?",
-      "count10": "{count}, a quick look",
-      "count100": "{count}, recommended",
-      "count1000": "{count}, detailed"
+      "locked": "{count}, not open yet",
+      "lockedHelp": "1,000 customers would show more detail about small groups of customers. The overall result stays about the same."
     },
     "run": {
       "preparing": "Getting your customers ready…",

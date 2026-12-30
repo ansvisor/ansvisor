@@ -23967,9 +23967,8 @@
       "show": "Altre impostazioni",
       "hide": "Nascondi impostazioni",
       "count": "Quanti clienti devono leggere?",
-      "count10": "{count}, uno sguardo rapido",
-      "count100": "{count}, consigliato",
-      "count1000": "{count}, dettagliato"
+      "locked": "{count}, non ancora disponibile",
+      "lockedHelp": "1.000 clienti mostrerebbero più dettagli sui piccoli gruppi di clienti. Il risultato complessivo resta quasi lo stesso."
     },
     "run": {
       "preparing": "Stiamo preparando i tuoi clienti…",

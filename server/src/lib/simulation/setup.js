@@ -11,7 +11,8 @@ import { keywordStage } from '../keyword-stages.js';
 
 /** Prompts one brand can choose. */
 export const PROMPT_LIMIT = 50;
-export const CUSTOMER_COUNTS = [10, 100, 1000];
+/** How many customers can read. 1,000 is shown but not open to anyone yet. */
+export const CUSTOMER_COUNTS = [100];
 export const DEFAULT_CUSTOMERS = 100;
 /** Days of answers behind each prompt's standing: the days a run reads. */
 const DAYS = 7;

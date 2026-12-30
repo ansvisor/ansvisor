@@ -23967,9 +23967,8 @@
       "show": "Meer instellingen",
       "hide": "Instellingen verbergen",
       "count": "Hoeveel klanten moeten er lezen?",
-      "count10": "{count}, een snelle blik",
-      "count100": "{count}, aanbevolen",
-      "count1000": "{count}, uitgebreid"
+      "locked": "{count}, nog niet beschikbaar",
+      "lockedHelp": "1.000 klanten zouden meer details over kleine klantgroepen tonen. Het totale resultaat blijft ongeveer gelijk."
     },
     "run": {
       "preparing": "Uw klanten worden klaargemaakt…",
