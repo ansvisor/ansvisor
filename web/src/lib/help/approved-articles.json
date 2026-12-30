@@ -6870,10 +6870,6 @@
         "prompt status",
         "columns",
         "performance filter",
-        "sometimes named",
-        "named only sometimes",
-        "unsteady prompts",
-        "on and off",
         "lost prompts",
         "won prompts",
         "prompts i lost",
@@ -6942,7 +6938,11 @@
         "filter by platform",
         "one platform",
         "chatgpt only",
-        "figures for one platform"
+        "figures for one platform",
+        "sometimes named",
+        "named only sometimes",
+        "unsteady prompts",
+        "on and off"
       ],
       "synonyms": [
         "saved filters",
