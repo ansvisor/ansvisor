@@ -26,7 +26,7 @@ import {
   type ResultRow,
 } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
-import { ResultCard, ShareBars, Untested, usePercent } from './_result-parts';
+import { ResultCard, ShareBars, TableOrList, Untested, usePercent } from './_result-parts';
 
 /** Reasons shown: the rest are a handful of customers. */
 const REASONS = 6;
@@ -237,36 +237,62 @@ function Facts({ detail }: { detail: PredictionDetail }) {
       of: (b: ResultBrand) => b.facts && needCell(need, b.facts),
     })),
   ];
-  return (
-    <ResultCard image="simulation-answers" title={t('title')} hint={t('help')}>
-      <Table scrollHint>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="min-w-36">
-              <span className="sr-only">{t('title')}</span>
+  const table = (
+    <Table scrollHint>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="min-w-36">
+            <span className="sr-only">{t('title')}</span>
+          </TableHead>
+          {brands.map((b) => (
+            <TableHead key={b.id} className={cn('min-w-28', b.own && 'text-foreground')}>
+              {b.name}
             </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {lines.map((line) => (
+          <TableRow key={line.id}>
+            <TableCell className="whitespace-normal text-muted-foreground">{line.label}</TableCell>
             {brands.map((b) => (
-              <TableHead key={b.id} className={cn('min-w-28', b.own && 'text-foreground')}>
-                {b.name}
-              </TableHead>
+              <TableCell key={b.id} className={cn('whitespace-normal', b.own && 'font-medium')}>
+                {line.of(b) ?? '–'}
+              </TableCell>
             ))}
           </TableRow>
-        </TableHeader>
-        <TableBody>
-          {lines.map((line) => (
-            <TableRow key={line.id}>
-              <TableCell className="whitespace-normal text-muted-foreground">
-                {line.label}
-              </TableCell>
-              {brands.map((b) => (
-                <TableCell key={b.id} className={cn('whitespace-normal', b.own && 'font-medium')}>
-                  {line.of(b) ?? '–'}
-                </TableCell>
-              ))}
-            </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+  // By line, not by brand: the brands stay next to each other.
+  const list = (
+    <dl className="divide-y">
+      {lines.map((line) => (
+        <div key={line.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+          <dt className="font-medium break-words">{line.label}</dt>
+          {brands.map((b) => (
+            <dd key={b.id} className="flex items-baseline justify-between gap-4">
+              <span
+                className={cn(
+                  'min-w-0 break-words',
+                  b.own ? 'font-medium' : 'text-muted-foreground',
+                )}
+              >
+                {b.name}
+              </span>
+              <span className={cn('shrink-0 text-end', b.own && 'font-medium')}>
+                {line.of(b) ?? '–'}
+              </span>
+            </dd>
           ))}
-        </TableBody>
-      </Table>
+        </div>
+      ))}
+    </dl>
+  );
+  return (
+    <ResultCard image="simulation-answers" title={t('title')} hint={t('help')}>
+      <TableOrList table={table} list={list} />
     </ResultCard>
   );
 }
