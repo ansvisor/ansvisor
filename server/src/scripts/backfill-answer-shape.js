@@ -1,7 +1,8 @@
 /**
- * Fill what the answers tracked before 00792 don't have yet: where in each
- * answer your brand and its competitors first appear (mention_place, #4241),
- * read from the stored text by the rule new answers are written with.
+ * Fill what the answers tracked before 00792 and 00793 don't have yet: where in
+ * each answer your brand and its competitors first appear (mention_place,
+ * #4241), and whether in a list, a sentence or a table (mention_forms, #4242),
+ * read from the stored text by the rules new answers are written with.
  *
  * Run: `node src/scripts/backfill-answer-shape.js [--brand <id>] [--days <n>] [--dry-run]`
  *
@@ -12,7 +13,7 @@
  *
  * Idempotent and resumable: a day whose rollups have nothing left to read is
  * passed over, so a run stopped anywhere is run again and goes on where it
- * stopped, and a day whose refresh failed is refreshed then. Only the place is
+ * stopped, and a day whose refresh failed is refreshed then. Only these are
  * written: counts, scores and sentiment stay as they are. A name today's rule
  * no longer finds in an answer that counted it is written 'unknown', which no
  * share counts, so its day can finish.
@@ -28,6 +29,7 @@ import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
 import supabaseAdmin from '../config/supabase.js';
 import { allBrandIds } from '../lib/all-brand-ids.js';
+import { UNKNOWN_FORM } from '../lib/answer-forms.js';
 import { brandContext } from '../lib/brand-recount.js';
 import { addDays, dayChunks, resultDayBound } from '../lib/citations-rollups.js';
 import { competitorsAt } from '../lib/merged-names.js';
@@ -41,7 +43,7 @@ const PAUSE_MS = 100;
 const SAMPLES = 3;
 
 const ROW_COLUMNS =
-  'id, created_at, response, citations, sentiment, mention_count, mention_place, competitor_mentions';
+  'id, created_at, response, citations, sentiment, mention_count, mention_place, mention_forms, competitor_mentions';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -65,8 +67,9 @@ export function parseArgs(argv) {
 /** What a stored answer is missing, or null when there is nothing to write. */
 export function shapeUpdate(row, brandInfo, trackedCompetitors) {
   const entries = Array.isArray(row.competitor_mentions) ? row.competitor_mentions : [];
-  const ownMissing = row.mention_count > 0 && !row.mention_place;
-  const missing = (entry) => entry?.mention_count > 0 && !entry.mention_place;
+  const ownMissing = row.mention_count > 0 && !(row.mention_place && row.mention_forms);
+  const missing = (entry) =>
+    entry?.mention_count > 0 && !(entry.mention_place && entry.mention_forms);
   if (!ownMissing && !entries.some(missing)) return null;
 
   const metrics = parseResponse(
@@ -76,14 +79,21 @@ export function shapeUpdate(row, brandInfo, trackedCompetitors) {
     competitorsAt(trackedCompetitors, row.created_at),
   );
   const next = {};
-  if (ownMissing) next.mention_place = metrics.mentionPlace ?? 'unknown';
+  if (ownMissing) {
+    next.mention_place = metrics.mentionPlace ?? 'unknown';
+    next.mention_forms = metrics.mentionForms ?? [UNKNOWN_FORM];
+  }
   if (entries.some(missing)) {
     const fresh = new Map(metrics.competitorMentions.map((m) => [m.competitor_id, m]));
-    next.competitor_mentions = entries.map((entry) =>
-      missing(entry)
-        ? { ...entry, mention_place: fresh.get(entry.competitor_id)?.mention_place ?? 'unknown' }
-        : entry,
-    );
+    next.competitor_mentions = entries.map((entry) => {
+      if (!missing(entry)) return entry;
+      const m = fresh.get(entry.competitor_id);
+      return {
+        ...entry,
+        mention_place: m?.mention_place ?? 'unknown',
+        mention_forms: m?.mention_forms ?? [UNKNOWN_FORM],
+      };
+    });
   }
   return next;
 }
@@ -107,7 +117,7 @@ async function withRetry(fn, label) {
   }
 }
 
-/** Whether a day's rollups still hold mentions whose place wasn't read. */
+/** Whether a day's rollups still hold mentions whose place or form wasn't read. */
 export async function dayNeedsFilling(db, brandId, day) {
   for (const table of ['mentions_prompt_daily', 'mentions_competitor_daily']) {
     const { data, error } = await withRetry(
@@ -118,7 +128,7 @@ export async function dayNeedsFilling(db, brandId, day) {
           .eq('brand_id', brandId)
           .eq('day', day)
           .gt('mention_answers', 0)
-          .eq('place_read', 0)
+          .or('place_read.eq.0,form_read.eq.0')
           .limit(1),
       'rollup probe',
     );
@@ -152,7 +162,8 @@ export async function fillDay(db, brandId, day, context, { dryRun, pauseMs = PAU
           if (!next) return;
           if (dryRun) {
             if (totals.samples.length < SAMPLES) {
-              totals.samples.push(`${row.id}: ${next.mention_place ?? 'competitors only'}`);
+              const own = next.mention_place && [next.mention_place, ...next.mention_forms];
+              totals.samples.push(`${row.id}: ${own ? own.join(', ') : 'competitors only'}`);
             }
           } else {
             const { error: writeError } = await withRetry(

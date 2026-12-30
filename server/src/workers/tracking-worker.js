@@ -810,6 +810,7 @@ async function trackBrand(
           mention_position: metrics.mentionPosition,
           mentioned_entity_count: metrics.mentionedEntityCount,
           mention_place: metrics.mentionPlace ?? null,
+          mention_forms: metrics.mentionForms ?? null,
           // The searches the model ran, where its API gives them (OpenAI's web_search).
           search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
         });

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { AnswerForm } from '@/lib/answer-forms';
 import type { AnswerPlace } from '@/lib/answer-place';
 import { cn } from '@/lib/utils';
 
@@ -9,20 +10,28 @@ const LABEL =
 
 /**
  * How an answer names you, as small labels under its text: where your name
- * first appears. Nothing for a short answer or one saved before it was read.
+ * first appears, and in which forms. Nothing for what isn't known: a short
+ * answer's place, a form without formatting, an answer saved before both.
  */
 export function AnswerLabels({
   place,
+  forms = [],
   className,
 }: {
   place: AnswerPlace | null;
+  forms?: AnswerForm[];
   className?: string;
 }) {
   const t = useTranslations('mentions.inAnswer');
-  if (!place) return null;
+  if (!place && forms.length === 0) return null;
   return (
     <span data-slot="answer-labels" className={cn('flex flex-wrap gap-1', className)}>
-      <span className={LABEL}>{t(`place.${place}`)}</span>
+      {place && <span className={LABEL}>{t(`place.${place}`)}</span>}
+      {forms.map((form) => (
+        <span key={form} className={LABEL}>
+          {t(`form.${form}`)}
+        </span>
+      ))}
     </span>
   );
 }

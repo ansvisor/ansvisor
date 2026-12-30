@@ -4,9 +4,9 @@
  * rewrite what it derives.
  *
  *   - mention_count, visibility_score, mention_position, mentioned_entity_count,
- *     mention_place
- *   - mention_count, visibility_score, mention_position and mention_place of each existing
- *     competitor_mentions entry whose competitor still exists
+ *     mention_place, mention_forms
+ *   - mention_count, visibility_score, mention_position, mention_place and
+ *     mention_forms of each existing competitor_mentions entry whose competitor still exists
  *   - with `cleanMarkup`, the answer text itself without ChatGPT's
  *     `<Entity …/>` tags (entity-markup.js), as new answers are saved
  *
@@ -45,13 +45,16 @@ export function recountRow(row, brandInfo, trackedCompetitors, { cleanMarkup = f
       mention_count: m.mention_count,
       visibility_score: m.visibility_score,
       mention_position: m.mention_position,
-      ...(m.mention_place ? { mention_place: m.mention_place } : {}),
+      ...(m.mention_place
+        ? { mention_place: m.mention_place, mention_forms: m.mention_forms }
+        : {}),
     };
     // A competitor the answer no longer names keeps no sentiment (00688).
     if (m.mention_count <= 0) {
       delete next.sentiment;
       delete next.sentiment_reason;
       delete next.mention_place;
+      delete next.mention_forms;
     }
     return next;
   });
@@ -62,6 +65,7 @@ export function recountRow(row, brandInfo, trackedCompetitors, { cleanMarkup = f
     mention_position: metrics.mentionPosition,
     mentioned_entity_count: metrics.mentionedEntityCount,
     mention_place: metrics.mentionPlace,
+    mention_forms: metrics.mentionForms,
     competitor_mentions: competitorMentions,
   };
   // Only a text the tags came out of, and a sentiment that moved, are written back.
@@ -75,6 +79,7 @@ export function recountRow(row, brandInfo, trackedCompetitors, { cleanMarkup = f
     next.mention_position === row.mention_position &&
     next.mentioned_entity_count === row.mentioned_entity_count &&
     next.mention_place === (row.mention_place ?? null) &&
+    JSON.stringify(next.mention_forms) === JSON.stringify(row.mention_forms ?? null) &&
     JSON.stringify(competitorMentions) === JSON.stringify(entries);
   return unchanged ? null : next;
 }

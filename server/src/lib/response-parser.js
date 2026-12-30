@@ -6,6 +6,7 @@
 import { stripEntityMarkup } from './entity-markup.js';
 import { ownBrandNames } from './brand-aliases.js';
 import { withoutAnswerSources } from './answer-sources.js';
+import { formReader } from './answer-forms.js';
 import { placeReader, withoutClosingLinks } from './answer-place.js';
 import { givesAddress, siteNameRanges, siteStem } from './site-names.js';
 
@@ -459,7 +460,7 @@ export function computeMentionPosition(text, brand, competitors = []) {
  * @param {'positive'|'neutral'|'negative'} sentiment - AI-analyzed sentiment
  * @param {Array<{ id: string, name: string, domain: string, aliases?: string[], aliasDomains?: string[] }>} [competitors] - Optional competitor list; aliases and aliasDomains are the names and domains merged into it (00543), matched as its own
  * @param {Map<string, { sentiment: string, reason?: string }> | null} [rivalSentiments] - How the answer's one analysis read each named competitor, by its id; their entries carry it
- * @returns {{ mentionCount: number, citationCount: number, citationPosition: number | null, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number, mentionPlace: string | null }}
+ * @returns {{ mentionCount: number, citationCount: number, citationPosition: number | null, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number, mentionPlace: string | null, mentionForms: string[] | null }}
  */
 export function parseResponse(
   response,
@@ -478,6 +479,9 @@ export function parseResponse(
   const placeAt = placeReader(
     matchableText(withoutClosingLinks(text), brand, competitors, text).trimEnd(),
   );
+
+  // --- How it names each: in a list, a sentence or a table (#4242); not in the score either ---
+  const formsOf = formReader(cleanText);
 
   // --- Brand citation count (hostname-based, see countOwnDomainCitations) ---
   const citationCount = countOwnDomainCitations(citations, brand.domains);
@@ -531,7 +535,9 @@ export function parseResponse(
       citation_count: compCitations,
       visibility_score: compScore,
       mention_position: competitorPositions.get(comp.id) ?? null,
-      ...(compMentions > 0 ? { mention_place: placeAt(compRanges[0][0]) } : {}),
+      ...(compMentions > 0
+        ? { mention_place: placeAt(compRanges[0][0]), mention_forms: formsOf(compRanges) }
+        : {}),
       // How the answer treats the competitor, from the answer's one analysis
       // (analyzeAnswerSentimentAI); only on an entry it read.
       ...rivalSentimentFields(rivalSentiments?.get(comp.id), compMentions),
@@ -548,6 +554,7 @@ export function parseResponse(
     mentionPosition,
     mentionedEntityCount,
     mentionPlace: placeAt(ownRanges[0]?.[0]),
+    mentionForms: formsOf(ownRanges),
   };
 }
 

@@ -9150,6 +9150,7 @@ export type Database = {
           id: string
           inline_products: Json
           mention_count: number
+          mention_forms: string[] | null
           mention_place: string | null
           mention_position: number | null
           mentioned_entity_count: number | null
@@ -9173,6 +9174,7 @@ export type Database = {
           id?: string
           inline_products?: Json
           mention_count?: number
+          mention_forms?: string[] | null
           mention_place?: string | null
           mention_position?: number | null
           mentioned_entity_count?: number | null
@@ -9196,6 +9198,7 @@ export type Database = {
           id?: string
           inline_products?: Json
           mention_count?: number
+          mention_forms?: string[] | null
           mention_place?: string | null
           mention_position?: number | null
           mentioned_entity_count?: number | null
@@ -12548,6 +12551,18 @@ export type Database = {
         }
         Returns: Json
       }
+      mentions_answer_forms: {
+        Args: {
+          p_brand_id: string
+          p_date_from: string
+          p_date_to?: string
+          p_platform?: string
+          p_region?: string
+          p_search?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
       mentions_answer_place: {
         Args: {
           p_brand_id: string
@@ -12569,6 +12584,7 @@ export type Database = {
           p_group?: string
           p_limit?: number
           p_offset?: number
+          p_form?: string
           p_place?: string
           p_platform?: string
           p_region?: string
@@ -12585,6 +12601,7 @@ export type Database = {
           p_competitor_id?: string
           p_date_from: string
           p_date_to?: string
+          p_form?: string
           p_place?: string
           p_platform?: string
           p_region?: string

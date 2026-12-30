@@ -62,6 +62,7 @@ const answer = (over: Partial<InsightsAnswer> = {}): InsightsAnswer => ({
   status: 'mentioned',
   position: 2,
   place: null,
+  forms: [],
   excerpt: 'Acme Coffee is a solid pick.',
   sources: 3,
   ownSources: 1,

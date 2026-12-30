@@ -117,6 +117,7 @@ describe('listMentions', () => {
             mention_position: 2,
             mentioned_entity_count: 4,
             mention_place: 'end',
+            mention_forms: ['table', 'list'],
             co_mentioned: [{ competitor_id: 'c1', name: 'Crema Club', mention_position: 1 }],
             response: 'Try **Crema Club** first. Acme Coffee is pricier.',
             group_key: null,
@@ -141,6 +142,7 @@ describe('listMentions', () => {
         competitor: 'c1',
         sort: 'co_mentions',
         place: 'end',
+        form: 'list',
       },
       2,
     );
@@ -155,6 +157,7 @@ describe('listMentions', () => {
       p_sentiment: 'negative',
       p_competitor_id: 'c1',
       p_place: 'end',
+      p_form: 'list',
       p_sort: 'co_mentions',
       p_group: undefined,
       p_limit: 100,
@@ -173,6 +176,7 @@ describe('listMentions', () => {
       p_sentiment: 'negative',
       p_competitor_id: 'c1',
       p_place: 'end',
+      p_form: 'list',
     });
     expect(list).toMatchObject({
       total: 214,
@@ -195,6 +199,7 @@ describe('listMentions', () => {
       position: 2,
       brandsNamed: 4,
       place: 'end',
+      forms: ['list', 'table'],
       coMentioned: [{ competitorId: 'c1', name: 'Crema Club', position: 1 }],
       excerpt: 'Try Crema Club first. Acme Coffee is pricier.',
       groupKey: null,

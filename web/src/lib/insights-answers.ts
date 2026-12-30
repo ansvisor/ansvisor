@@ -1,3 +1,4 @@
+import { parseAnswerForms, type AnswerForm } from '@/lib/answer-forms';
 import { parseAnswerPlace, type AnswerPlace } from '@/lib/answer-place';
 import { mentionExcerpt } from '@/lib/mention-match';
 import type { BreakdownMetric } from '@/lib/insights-breakdown';
@@ -34,6 +35,8 @@ export interface InsightsAnswer {
   position: number | null;
   /** Where in the answer your name first appears; null for a short answer, or one not read yet. */
   place: AnswerPlace | null;
+  /** How it names you, every form it uses; none when unknown or not read yet. */
+  forms: AnswerForm[];
   excerpt: string;
   /** Sources the answer cited, and how many of them are the brand's own domains. */
   sources: number;
@@ -171,6 +174,8 @@ export function answersUtcDays(
 export interface AnswerNaming {
   /** Where in the answer your name first appears (#4241). */
   place?: AnswerPlace | '';
+  /** In a list, a sentence or a table (#4242). */
+  form?: AnswerForm | '';
 }
 
 /** One prompt_results row as the action reads it. */
@@ -186,6 +191,7 @@ export interface AnswerRow {
   mention_count: number | null;
   mention_position: number | null;
   mention_place?: string | null;
+  mention_forms?: string[] | null;
   citation_count: number | null;
   prompts?: { text?: string | null } | { text?: string | null }[] | null;
 }
@@ -210,6 +216,7 @@ export function mapAnswerRow(row: AnswerRow, brandTerms: string[]): InsightsAnsw
     status,
     position: status === 'mentioned' ? (row.mention_position ?? null) : null,
     place: status === 'mentioned' ? parseAnswerPlace(row.mention_place) : null,
+    forms: status === 'mentioned' ? parseAnswerForms(row.mention_forms) : [],
     excerpt: status === 'noAnswer' ? '' : answerExcerpt(response, brandTerms),
     sources: Array.isArray(row.citations) ? row.citations.length : 0,
     ownSources: row.citation_count ?? 0,

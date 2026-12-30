@@ -1,3 +1,4 @@
+import { ANSWER_FORMS, parseAnswerForms, type AnswerForm } from '@/lib/answer-forms';
 import { ANSWER_PLACES, parseAnswerPlace, type AnswerPlace } from '@/lib/answer-place';
 import type { Sentiment } from '@/types';
 
@@ -25,6 +26,8 @@ export interface MentionsTableState {
   competitor: string;
   /** Where in the answer your name first appears (#4241); empty for anywhere. */
   place: AnswerPlace | '';
+  /** How it names you: in a list, a sentence or a table (#4242); empty for any. */
+  form: AnswerForm | '';
   sort: MentionSort;
   /** Empty for no grouping. */
   group: MentionGroup | '';
@@ -34,6 +37,7 @@ export const DEFAULT_MENTIONS_TABLE: MentionsTableState = {
   sentiment: '',
   competitor: '',
   place: '',
+  form: '',
   sort: 'newest',
   group: '',
 };
@@ -49,6 +53,7 @@ export function readMentionsTable(search: URLSearchParams): MentionsTableState {
     sentiment: pick(search.get('sentiment'), MENTION_SENTIMENTS),
     competitor: search.get('with') ?? '',
     place: pick(search.get('place'), ANSWER_PLACES),
+    form: pick(search.get('form'), ANSWER_FORMS),
     sort: pick(search.get('sort'), MENTION_SORTS) || DEFAULT_MENTIONS_TABLE.sort,
     group: pick(search.get('group'), MENTION_GROUPS),
   };
@@ -60,6 +65,7 @@ export function mentionsTableParams(state: MentionsTableState): Record<string, s
     sentiment: state.sentiment || null,
     with: state.competitor || null,
     place: state.place || null,
+    form: state.form || null,
     sort: state.sort === DEFAULT_MENTIONS_TABLE.sort ? null : state.sort,
     group: state.group || null,
   };
@@ -84,6 +90,8 @@ export interface MentionRow {
   brandsNamed: number | null;
   /** Where in the answer your name first appears; null for a short answer, or one not read yet. */
   place: AnswerPlace | null;
+  /** How it names you, every form it uses; none when unknown or not read yet. */
+  forms: AnswerForm[];
   /** Competitors named in the same answer, in the order they appear when known. */
   coMentioned: { competitorId: string; name: string; position: number | null }[];
   /** The passage around the brand's first mention. */
@@ -143,6 +151,7 @@ export function parseMentionsList(
       position: num(row.mention_position),
       brandsNamed: num(row.mentioned_entity_count),
       place: parseAnswerPlace(row.mention_place),
+      forms: parseAnswerForms(row.mention_forms),
       coMentioned: (Array.isArray(row.co_mentioned) ? (row.co_mentioned as Raw[]) : []).map(
         (c) => ({
           competitorId: String(c.competitor_id ?? ''),

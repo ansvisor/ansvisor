@@ -25,6 +25,7 @@ function fakeQuery(table: string) {
     'lt',
     'lte',
     'in',
+    'contains',
     'or',
     'order',
     'limit',
@@ -165,6 +166,14 @@ describe('getInsightsAnswers', () => {
     expect(call('prompt_results', 'eq')).toContainEqual(['mention_place', 'end']);
     expect(call('prompt_results', 'gt')).toEqual([['mention_count', 0]]);
     expect(page.answers[0].place).toBe('end');
+  });
+
+  it('filters by the form the answer names you in', async () => {
+    tables.prompt_results = { data: [row({ mention_forms: ['table', 'list'] })], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility', {}, null, { form: 'table' });
+    expect(call('prompt_results', 'contains')).toEqual([['mention_forms', ['table']]]);
+    expect(call('prompt_results', 'gt')).toEqual([['mention_count', 0]]);
+    expect(page.answers[0].forms).toEqual(['list', 'table']);
   });
 
   it('ignores a place it doesn’t know', async () => {

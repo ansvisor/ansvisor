@@ -52,6 +52,7 @@ export function AnswerPlaceCard({
   query,
   filters,
   stale = false,
+  views,
 }: {
   brandId: string;
   brand: string;
@@ -59,6 +60,8 @@ export function AnswerPlaceCard({
   filters: MentionsFilters;
   /** The brand's figures are old (lib/brand-freshness): no change shows. */
   stale?: boolean;
+  /** The card's switch between its views. */
+  views?: React.ReactNode;
 }) {
   const { cache } = useBrandVisibilityShell();
   const key = JSON.stringify([brandId, query]);
@@ -91,17 +94,19 @@ export function AnswerPlaceCard({
   const kept = read?.key === key ? undefined : cache.get<AnswerPlaces | null>(keptKey);
   const places = kept !== undefined ? kept : read?.brandId === brandId ? read.places : undefined;
   if (places === undefined) return <Skeleton className="h-[280px] rounded-xl" aria-hidden />;
-  return <AnswerPlaceView places={places} brand={brand} stale={stale} />;
+  return <AnswerPlaceView places={places} brand={brand} stale={stale} views={views} />;
 }
 
 export function AnswerPlaceView({
   places,
   brand,
   stale = false,
+  views,
 }: {
   places: AnswerPlaces | null;
   brand: string;
   stale?: boolean;
+  views?: React.ReactNode;
 }) {
   const t = useTranslations('mentions.overview.place');
   const tPlace = useTranslations('mentions.inAnswer.place');
@@ -126,6 +131,7 @@ export function AnswerPlaceView({
             {t('title')}
           </h3>
           <InfoTip content={t('tip')} />
+          {views}
           {!unread && places.countedFrom && (
             <span className="rounded-md border border-dashed px-1.5 py-0.5 text-[11px] text-muted-foreground">
               {t('countedFrom', { day: dayLabel(places.countedFrom, locale) })}

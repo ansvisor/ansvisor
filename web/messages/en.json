@@ -22964,6 +22964,12 @@
   },
   "mentions": {
     "inAnswer": {
+      "formLabel": "How your name appears",
+      "form": {
+        "list": "In a list",
+        "text": "In a sentence",
+        "table": "In a table"
+      },
       "label": "In the answer",
       "clear": "Clear",
       "placeLabel": "Where your name first appears",
@@ -23002,6 +23008,25 @@
       "searchAnswers": "Search prompts"
     },
     "overview": {
+      "naming": {
+        "view": "View",
+        "where": "Where",
+        "how": "How"
+      },
+      "forms": {
+        "title": "How answers name you",
+        "tip": "The share of answers that name you in a list, in a sentence (headings too) or in a table. An answer that does it in two ways counts in both, so the shares can add up to more than 100%.",
+        "meaning": "In a list or table you stand beside other brands. In a sentence the answer says something about you.",
+        "unknown": "Format unknown",
+        "unknownTip": "Most answers from this platform came without formatting, so lists and tables can't be told apart from sentences.",
+        "gaps": "{count, plural, one {# prompt shows a competitor in a list or table, and never you} other {# prompts show a competitor in a list or table, and never you}}",
+        "show": "Show",
+        "hide": "Hide",
+        "open": "Open",
+        "openPrompt": "Open the answer to “{prompt}”",
+        "first": "{count, plural, one {The first # is shown.} other {The first # are shown.}}",
+        "failed": "This couldn't be loaded. Refresh the page to try again."
+      },
       "place": {
         "title": "Your place in the answer",
         "tip": "Where your name first appears, by thirds of the text a reader sees. Links and the source list don't count. Answers under 60 words are left out. Position is something else: how many brands an answer names before you.",
