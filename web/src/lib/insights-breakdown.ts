@@ -24,6 +24,8 @@ export interface BreakdownFilters {
   dateFrom?: string;
   dateTo?: string;
   days?: DayWindow;
+  /** The period Overview is compared with (#4236); the one before without it. */
+  previousDays?: DayWindow;
   /** "Compare: Same prompts" (VIS-002); on unless explicitly false. */
   samePrompts?: boolean;
 }

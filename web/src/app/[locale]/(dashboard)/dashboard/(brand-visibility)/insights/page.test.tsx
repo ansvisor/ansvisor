@@ -550,6 +550,35 @@ describe('the Overview’s filters', () => {
     expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({ stage: undefined });
   });
 
+  it('compare with the period in the address, and with the previous one without it', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/dashboard/insights?range=7d&compare=custom&cfrom=2025-01-01&cto=2025-01-14',
+    );
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({
+      compareTo: { kind: 'custom', dayFrom: '2025-01-01', dayTo: '2025-01-14' },
+    });
+    // The read couldn't compare them: it says so, and "What to do first" stays out.
+    expect(container.querySelector('[data-slot="compared-line"]')!.textContent).toContain(
+      'Pick both days',
+    );
+    expect(window.location.search).toContain('cfrom=2025-01-01');
+    expect(window.location.search).toContain('cto=2025-01-14');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    actions.getInsightsData.mockClear();
+    // An old link's ?compare= is none of the choices.
+    window.history.replaceState(null, '', '/dashboard/insights?range=7d&compare=all');
+    await render();
+    expect(actions.getInsightsData.mock.calls[0][1]).not.toHaveProperty('compareTo');
+    expect(container.querySelector('[data-slot="compared-line"]')).toBeNull();
+    expect(window.location.search).not.toContain('compare');
+  });
+
   it('put the date range on Visibility’s tabs row, with no label, and keep it working', async () => {
     const slot = document.createElement('div');
     document.body.appendChild(slot);

@@ -14247,6 +14247,37 @@
       "removed": "Doel verwijderd.",
       "saveFailed": "Het doel kon niet worden opgeslagen. Probeer het opnieuw.",
       "removeFailed": "Het doel kon niet worden verwijderd. Probeer het opnieuw."
+    },
+    "compareWith": {
+      "label": "Vergelijk met",
+      "kind": {
+        "previous": "Vorige periode",
+        "year": "Zelfde periode vorig jaar",
+        "custom": "Eigen datums"
+      },
+      "from": "Vergelijk vanaf",
+      "to": "Vergelijk tot",
+      "name": {
+        "year": "Vorig jaar",
+        "custom": "Andere periode"
+      },
+      "line": "{cur} vergeleken met {prev}, op de {count, plural, one {# prompt} other {# prompts}} met antwoorden in beide.",
+      "perDay": "De periodes zijn niet even lang, dus aantallen zijn daggemiddelden.",
+      "tip": "Elke verandering op deze pagina vergelijkt deze twee periodes. De grote cijfers omvatten nog steeds elke prompt in het bereik.",
+      "noData": "Geen gegevens voor {prev}, dus er is niets te vergelijken.",
+      "noShared": "Geen enkele prompt heeft antwoorden in zowel dit bereik als {prev}, dus er is niets te vergelijken.",
+      "unready": "De vergelijking met {prev} kon niet worden gelezen. Probeer het zo opnieuw.",
+      "allTime": "Voor alle tijd is er geen andere periode om mee te vergelijken. Kies een korter bereik.",
+      "pickDates": "Kies beide dagen van een periode die eindigt voordat dit bereik begint. Tot dan zijn veranderingen ten opzichte van de vorige periode.",
+      "card": "{period}: {prev} · nu {cur}, zelfde prompts",
+      "cardPerDay": "{period}: {prev} per dag · nu {cur} per dag, zelfde prompts",
+      "cardNoData": "{period}: geen gegevens om te vergelijken",
+      "mentionsTip": "Hoe vaak antwoorden je merk noemden. De verandering is ten opzichte van de vergeleken periode.",
+      "citationsTip": "Hoe vaak antwoorden je pagina’s citeerden. De verandering is ten opzichte van de vergeleken periode.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Je score in de andere periode, zo getekend dat beide op dezelfde dag eindigen. Net als de doorgetrokken lijn omvat die elke toen beantwoorde prompt, niet alleen de gedeelde.",
+      "funnelNote": "Naast je aandeel: wat het was in de vergeleken periode.",
+      "sheet": "Het getoonde bereik ten opzichte van de vergeleken periode."
     }
   },
   "topics": {

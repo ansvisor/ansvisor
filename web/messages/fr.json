@@ -14251,6 +14251,37 @@
       "removed": "Objectif retiré.",
       "saveFailed": "L’objectif n’a pas pu être enregistré. Réessayez.",
       "removeFailed": "L’objectif n’a pas pu être retiré. Réessayez."
+    },
+    "compareWith": {
+      "label": "Comparer à",
+      "kind": {
+        "previous": "Période précédente",
+        "year": "Même période l’an dernier",
+        "custom": "Dates personnalisées"
+      },
+      "from": "Comparer du",
+      "to": "Comparer au",
+      "name": {
+        "year": "An dernier",
+        "custom": "Autre période"
+      },
+      "line": "{cur} comparé à {prev}, sur {count, plural, one {le # prompt ayant une réponse} other {les # prompts ayant une réponse}} dans les deux.",
+      "perDay": "Les périodes n’ont pas la même durée : les nombres sont des moyennes par jour.",
+      "tip": "Chaque évolution de cette page compare ces deux périodes. Les grands chiffres couvrent toujours tous les prompts de la plage.",
+      "noData": "Aucune donnée pour {prev}, il n’y a donc rien à comparer.",
+      "noShared": "Aucun prompt n’a de réponse à la fois dans cette plage et dans {prev}, il n’y a donc rien à comparer.",
+      "unready": "La comparaison avec {prev} n’a pas pu être lue. Réessayez dans un instant.",
+      "allTime": "Toute la période n’a pas d’autre période à laquelle se comparer. Choisissez une plage plus courte.",
+      "pickDates": "Choisissez les deux jours d’une période qui se termine avant cette plage. D’ici là, les évolutions sont par rapport à la période précédente.",
+      "card": "{period} : {prev} · maintenant {cur}, mêmes prompts",
+      "cardPerDay": "{period} : {prev} par jour · maintenant {cur} par jour, mêmes prompts",
+      "cardNoData": "{period} : aucune donnée à comparer",
+      "mentionsTip": "Nombre de fois où les réponses ont cité votre marque. L’évolution est par rapport à la période comparée.",
+      "citationsTip": "Nombre de fois où les réponses ont cité vos pages comme source. L’évolution est par rapport à la période comparée.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Votre score sur l’autre période, tracé pour que les deux se terminent le même jour. Comme la ligne pleine, il couvre tous les prompts ayant alors une réponse, pas seulement les communs.",
+      "funnelNote": "À côté de votre part : sa valeur sur la période comparée.",
+      "sheet": "La plage affichée par rapport à la période comparée."
     }
   },
   "topics": {

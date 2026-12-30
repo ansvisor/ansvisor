@@ -172,8 +172,12 @@ export interface SamePromptChanges {
   shareOfVoiceChange: number | null;
 }
 
-/** Every change the Insights page shows, measured on the shared prompts. */
-export function samePromptChanges(same: SamePromptComparison): SamePromptChanges {
+/**
+ * Every change the Insights page shows, measured on the shared prompts.
+ * `scale` multiplies the previous counts: 1, or the periods' lengths against
+ * each other when they differ (#4236), so counts compare by daily averages.
+ */
+export function samePromptChanges(same: SamePromptComparison, scale = 1): SamePromptChanges {
   const { cur, prev } = same;
   const comparable = cur.answers > 0 && prev.answers > 0;
   const visCur = brandScore(cur);
@@ -202,10 +206,12 @@ export function samePromptChanges(same: SamePromptComparison): SamePromptChanges
       return c === null || p === null ? null : round1(c - p);
     },
     mentions: { cur: cur.total_mentions, prev: prev.total_mentions },
-    answersChange: comparable ? percentageChange(cur.answers, prev.answers) : null,
-    mentionsChange: comparable ? percentageChange(cur.total_mentions, prev.total_mentions) : null,
+    answersChange: comparable ? percentageChange(cur.answers, prev.answers * scale) : null,
+    mentionsChange: comparable
+      ? percentageChange(cur.total_mentions, prev.total_mentions * scale)
+      : null,
     citationsChange: comparable
-      ? percentageChange(cur.total_citations, prev.total_citations)
+      ? percentageChange(cur.total_citations, prev.total_citations * scale)
       : null,
     sentimentChange: comparable ? sentimentPct(cur) - sentimentPct(prev) : null,
     netSentimentChange: rateChange(ratesCur.netSentiment, ratesPrev.netSentiment),
@@ -268,6 +274,8 @@ export function withPromptComparison<T extends ComparedInsights>(
   insights: T,
   same: SamePromptComparison | null,
   samePrompts: boolean,
+  /** samePromptChanges' scale for periods of different lengths. */
+  scale = 1,
 ): T & { comparison: PromptComparison | null } {
   if (!same) return { ...insights, comparison: null };
   const comparison: PromptComparison = {
@@ -278,7 +286,7 @@ export function withPromptComparison<T extends ComparedInsights>(
   };
   if (!samePrompts) return { ...insights, comparison };
 
-  const changes = samePromptChanges(same);
+  const changes = samePromptChanges(same, scale);
   const { summary, trend, competitors, sov, coverage: coverageKpi } = insights;
   return {
     ...insights,

@@ -14245,6 +14245,37 @@
       "removed": "Objetivo quitado.",
       "saveFailed": "No se pudo guardar el objetivo. Inténtalo de nuevo.",
       "removeFailed": "No se pudo quitar el objetivo. Inténtalo de nuevo."
+    },
+    "compareWith": {
+      "label": "Comparar con",
+      "kind": {
+        "previous": "Período anterior",
+        "year": "Mismo período del año pasado",
+        "custom": "Fechas personalizadas"
+      },
+      "from": "Comparar desde",
+      "to": "Comparar hasta",
+      "name": {
+        "year": "Año pasado",
+        "custom": "Otro período"
+      },
+      "line": "{cur} comparado con {prev}, con {count, plural, one {el # prompt respondido} other {los # prompts respondidos}} en ambos.",
+      "perDay": "Los períodos tienen distinta duración, así que los recuentos son promedios diarios.",
+      "tip": "Cada cambio de esta página compara estos dos períodos. Las cifras grandes siguen incluyendo todos los prompts del rango.",
+      "noData": "No hay datos de {prev}, así que no hay nada que comparar.",
+      "noShared": "Ningún prompt tuvo respuesta en este rango y también en {prev}, así que no hay nada que comparar.",
+      "unready": "No se pudo leer la comparación con {prev}. Inténtelo de nuevo en un momento.",
+      "allTime": "Todo el tiempo no tiene otro período con el que compararse. Elija un rango más corto.",
+      "pickDates": "Elija los dos días de un período que termine antes de este rango. Hasta entonces, los cambios son frente al período anterior.",
+      "card": "{period}: {prev} · ahora {cur}, mismos prompts",
+      "cardPerDay": "{period}: {prev} al día · ahora {cur} al día, mismos prompts",
+      "cardNoData": "{period}: sin datos para comparar",
+      "mentionsTip": "Veces que las respuestas nombraron su marca. El cambio es frente al período con el que compara.",
+      "citationsTip": "Veces que las respuestas citaron sus páginas. El cambio es frente al período con el que compara.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Su puntuación en el otro período, dibujada para que ambos terminen el mismo día. Como la línea continua, incluye todos los prompts respondidos entonces, no solo los compartidos.",
+      "funnelNote": "Junto a su cuota: la que tenía en el período con el que compara.",
+      "sheet": "El rango en pantalla frente al período con el que compara."
     }
   },
   "topics": {

@@ -14251,6 +14251,37 @@
       "removed": "Ziel entfernt.",
       "saveFailed": "Das Ziel konnte nicht gespeichert werden. Versuchen Sie es erneut.",
       "removeFailed": "Das Ziel konnte nicht entfernt werden. Versuchen Sie es erneut."
+    },
+    "compareWith": {
+      "label": "Vergleich",
+      "kind": {
+        "previous": "Voriger Zeitraum",
+        "year": "Gleicher Zeitraum im Vorjahr",
+        "custom": "Eigene Daten"
+      },
+      "from": "Vergleich von",
+      "to": "Vergleich bis",
+      "name": {
+        "year": "Vorjahr",
+        "custom": "Anderer Zeitraum"
+      },
+      "line": "{cur} im Vergleich zu {prev}, anhand {count, plural, one {des # Prompts} other {der # Prompts}} mit Antworten in beiden.",
+      "perDay": "Die Zeiträume sind unterschiedlich lang, daher sind Anzahlen Tagesdurchschnitte.",
+      "tip": "Jede Veränderung auf dieser Seite vergleicht diese beiden Zeiträume. Die großen Werte umfassen weiterhin alle Prompts im Zeitraum.",
+      "noData": "Keine Daten für {prev}, daher gibt es nichts zu vergleichen.",
+      "noShared": "Kein Prompt hat Antworten sowohl in diesem Zeitraum als auch in {prev}, daher gibt es nichts zu vergleichen.",
+      "unready": "Der Vergleich mit {prev} konnte nicht gelesen werden. Versuchen Sie es gleich noch einmal.",
+      "allTime": "Für den gesamten Zeitraum gibt es keinen anderen zum Vergleichen. Wählen Sie einen kürzeren.",
+      "pickDates": "Wählen Sie beide Tage eines Zeitraums, der vor diesem Zeitraum endet. Bis dahin gelten Veränderungen gegenüber dem vorigen Zeitraum.",
+      "card": "{period}: {prev} · jetzt {cur}, gleiche Prompts",
+      "cardPerDay": "{period}: {prev} pro Tag · jetzt {cur} pro Tag, gleiche Prompts",
+      "cardNoData": "{period}: keine Daten zum Vergleichen",
+      "mentionsTip": "Wie oft Antworten Ihre Marke genannt haben. Die Veränderung gilt gegenüber dem Vergleichszeitraum.",
+      "citationsTip": "Wie oft Antworten Ihre Seiten zitiert haben. Die Veränderung gilt gegenüber dem Vergleichszeitraum.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Ihr Wert im anderen Zeitraum, so gezeichnet, dass beide am selben Tag enden. Wie die durchgezogene Linie umfasst er alle damals beantworteten Prompts, nicht nur die gemeinsamen.",
+      "funnelNote": "Neben Ihrem Anteil: der Wert im Vergleichszeitraum.",
+      "sheet": "Der angezeigte Zeitraum gegenüber dem Vergleichszeitraum."
     }
   },
   "topics": {

@@ -10,6 +10,7 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
+import type { Compared } from './compare-format';
 import { InfoTip, KPI_TREND_TINTS, KpiRail, KpiRows } from './_kpi-cards';
 
 // The person's pinned cards (00586): none saved, so the defaults; what's saved is kept here.
@@ -76,6 +77,7 @@ function render(
     series?: KpiSeriesDay[] | null;
     platform?: string | null;
     onAllPlatforms?: () => void;
+    compared?: Compared | null;
   } = {},
 ) {
   act(() => {
@@ -118,6 +120,33 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+});
+
+describe('a period chosen to compare with (#4236)', () => {
+  const compared = (over: Partial<Compared> = {}): Compared => ({
+    periods: {
+      cur: { dayFrom: '2026-12-22', dayTo: '2026-12-28' },
+      prev: { dayFrom: '2025-12-22', dayTo: '2025-12-28' },
+    },
+    state: 'ok',
+    name: 'Last year',
+    samePrompts: 12,
+    figures: { mentions: { as: 'count', cur: 300, prev: 200, change: 100 } },
+    ...over,
+  });
+
+  it('puts both periods’ figures on the cards, and says which have no data', () => {
+    render(plan(7, 10), {}, { compared: compared() });
+    const text = container.textContent;
+    expect(text).toContain('Last year: 200 · now 300, same prompts');
+    expect(text).toContain('Last year: no data to compare');
+    expect(text).not.toContain('previous period');
+  });
+
+  it('leaves the cards as they were without one', () => {
+    render(plan(7, 10));
+    expect(container.textContent).not.toContain('Last year');
+  });
 });
 
 const RAIL_ORDER = [

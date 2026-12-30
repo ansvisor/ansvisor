@@ -14239,6 +14239,37 @@
       "removed": "Hedef kaldırıldı.",
       "saveFailed": "Hedef kaydedilemedi. Tekrar deneyin.",
       "removeFailed": "Hedef kaldırılamadı. Tekrar deneyin."
+    },
+    "compareWith": {
+      "label": "Kıyasla",
+      "kind": {
+        "previous": "Önceki dönem",
+        "year": "Geçen yıl aynı dönem",
+        "custom": "Özel tarihler"
+      },
+      "from": "Kıyaslanan dönemin başı",
+      "to": "Kıyaslanan dönemin sonu",
+      "name": {
+        "year": "Geçen yıl",
+        "custom": "Diğer dönem"
+      },
+      "line": "{cur}, {prev} ile kıyaslanıyor; {count, plural, one {iki dönemde de yanıt alan # Prompt} other {iki dönemde de yanıt alan # Prompt}} üzerinden.",
+      "perDay": "Dönemlerin süresi farklı olduğu için sayılar günlük ortalamadır.",
+      "tip": "Bu sayfadaki her değişim bu iki dönemi kıyaslar. Büyük sayılar yine aralıktaki bütün Prompt’ları kapsar.",
+      "noData": "{prev} için veri yok, bu yüzden kıyaslanacak bir şey yok.",
+      "noShared": "Hem bu aralıkta hem {prev} döneminde yanıt alan bir Prompt yok, bu yüzden kıyaslanacak bir şey yok.",
+      "unready": "{prev} ile kıyaslama okunamadı. Birazdan tekrar deneyin.",
+      "allTime": "Tüm zamanların kıyaslanacağı başka bir dönem yok. Daha kısa bir aralık seçin.",
+      "pickDates": "Bu aralık başlamadan biten bir dönemin iki gününü de seçin. O zamana kadar değişimler önceki döneme göredir.",
+      "card": "{period}: {prev} · şimdi {cur}, aynı Prompt’lar",
+      "cardPerDay": "{period}: günde {prev} · şimdi günde {cur}, aynı Prompt’lar",
+      "cardNoData": "{period}: kıyaslanacak veri yok",
+      "mentionsTip": "Yanıtların markanızın adını andığı sayı. Değişim, kıyasladığınız döneme göredir.",
+      "citationsTip": "Yanıtların sayfalarınıza atıf yaptığı sayı. Değişim, kıyasladığınız döneme göredir.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Diğer dönemdeki skorunuz; iki dönem aynı günde bitecek şekilde çizilir. Düz çizgi gibi o zaman yanıt alan bütün Prompt’ları kapsar, yalnız ortak olanları değil.",
+      "funnelNote": "Payınızın yanında: kıyasladığınız dönemdeki değeri.",
+      "sheet": "Ekrandaki aralık, kıyasladığınız döneme karşı."
     }
   },
   "topics": {

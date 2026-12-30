@@ -120,12 +120,15 @@ export function ShareOfVoiceCard({
   brands,
   sov,
   entities,
+  comparedName,
   className,
 }: {
   brands: CompetitorComparisonEntry[];
   sov: ShareOfVoiceData | null;
   /** The trend's brands, for each one's logo or domain. */
   entities: VisibilityRateTrendEntity[];
+  /** The period chosen to compare with (#4236), for the change column's title. */
+  comparedName?: string | null;
   className?: string;
 }) {
   const t = useTranslations('insights.sovCard');
@@ -213,7 +216,9 @@ export function ShareOfVoiceCard({
                 <th className="py-2 text-start font-medium">{t('brand')}</th>
                 <th className="w-24 px-2 py-2 text-end font-medium">{t('mentions')}</th>
                 <th className="w-56 px-2 py-2 text-start font-medium">{t('share')}</th>
-                <th className="w-28 px-2 py-2 text-end font-medium">{t('vsPrevious')}</th>
+                <th className="w-28 px-2 py-2 text-end font-medium">
+                  {comparedName ?? t('vsPrevious')}
+                </th>
                 {leadsShown && (
                   <th className="w-28 py-2 ps-2 text-end font-medium">
                     <span className="inline-flex items-center gap-1">

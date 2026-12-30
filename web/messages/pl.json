@@ -14241,6 +14241,37 @@
       "removed": "Cel usunięty.",
       "saveFailed": "Nie udało się zapisać celu. Spróbuj ponownie.",
       "removeFailed": "Nie udało się usunąć celu. Spróbuj ponownie."
+    },
+    "compareWith": {
+      "label": "Porównaj z",
+      "kind": {
+        "previous": "Poprzedni okres",
+        "year": "Ten sam okres rok temu",
+        "custom": "Własne daty"
+      },
+      "from": "Porównaj od",
+      "to": "Porównaj do",
+      "name": {
+        "year": "Rok temu",
+        "custom": "Drugi okres"
+      },
+      "line": "{cur} w porównaniu z {prev}, na podstawie {count, plural, one {# promptu} other {# promptów}} z odpowiedziami w obu okresach.",
+      "perDay": "Okresy mają różną długość, więc liczby to średnie dzienne.",
+      "tip": "Każda zmiana na tej stronie porównuje te dwa okresy. Duże liczby nadal obejmują wszystkie prompty z zakresu.",
+      "noData": "Brak danych dla {prev}, więc nie ma czego porównać.",
+      "noShared": "Żaden prompt nie ma odpowiedzi zarówno w tym zakresie, jak i w {prev}, więc nie ma czego porównać.",
+      "unready": "Nie udało się odczytać porównania z {prev}. Spróbuj ponownie za chwilę.",
+      "allTime": "Cały okres nie ma innego okresu do porównania. Wybierz krótszy zakres.",
+      "pickDates": "Wybierz oba dni okresu, który kończy się przed początkiem tego zakresu. Do tego czasu zmiany są względem poprzedniego okresu.",
+      "card": "{period}: {prev} · teraz {cur}, te same prompty",
+      "cardPerDay": "{period}: {prev} dziennie · teraz {cur} dziennie, te same prompty",
+      "cardNoData": "{period}: brak danych do porównania",
+      "mentionsTip": "Ile razy odpowiedzi wymieniły Twoją markę. Zmiana jest względem porównywanego okresu.",
+      "citationsTip": "Ile razy odpowiedzi zacytowały Twoje strony. Zmiana jest względem porównywanego okresu.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Twój wynik w drugim okresie, narysowany tak, by oba kończyły się tego samego dnia. Jak linia ciągła obejmuje wszystkie prompty z odpowiedziami w tamtym czasie, nie tylko wspólne.",
+      "funnelNote": "Obok Twojego udziału: jego wartość w porównywanym okresie.",
+      "sheet": "Wyświetlany zakres względem porównywanego okresu."
     }
   },
   "topics": {
