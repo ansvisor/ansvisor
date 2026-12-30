@@ -1,0 +1,176 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../config/supabase.js', () => ({ default: {} }));
+const { COEFFICIENTS, keptBrands, simulate } = await import('./engine.js');
+const { explain, factsOf } = await import('./explain.js');
+const { predictionRow } = await import('./predictions.js');
+const { readPrediction, readResults } = await import('./results.js');
+const { memoryDb } = await import('./memory-db.test-util.js');
+
+const BRAND = { id: 'b1', name: 'Our Shop' };
+const NEEDS = [
+  { id: 'fit', label: 'Fits wide feet' },
+  { id: 'price', label: 'Price', kind: 'price', currency: 'EUR' },
+];
+const PERSONA = {
+  id: 'p',
+  name: 'Runner',
+  share: 1,
+  priorities: { fit: 3, price: 1 },
+  budget: 100,
+  mustHave: null,
+  readDepth: 1,
+  aiTrust: 0.3,
+  threshold: 30,
+};
+const brand = (id, over = {}) => ({
+  id,
+  name: `Name of ${id}`,
+  own: id === 'b1',
+  tell: 'recommended',
+  from: 0.1,
+  link: false,
+  price: 80,
+  facts: { fit: true, price: null },
+  ...over,
+});
+const own = (over) => brand('b1', { from: 0.2, ...over });
+const rival = (over) => brand('c1', over);
+
+const reasonsFor = (answer, persona = {}, stage = 'bofu') => {
+  const input = { answers: [answer], needs: NEEDS, personas: [{ ...PERSONA, ...persona }] };
+  return explain(simulate({ ...input, customers: 100 }), stage, 'b1');
+};
+
+describe('explain', () => {
+  it.each([
+    ['absent', [rival()], {}],
+    ['unmet', [rival(), own({ facts: { fit: false } })], {}],
+    ['unsaid', [rival(), own({ tell: 'recommended', facts: { fit: null } })], {}],
+    ['opinion', [rival({ tell: 'best' }), own({ tell: 'mentioned' })], { aiTrust: 0.6 }],
+    ['must', [rival(), own({ facts: { fit: false } })], { mustHave: 'fit' }],
+  ])('names the main reason: %s', (key, answer, persona) => {
+    const { missed, reasons } = reasonsFor(answer, persona);
+    expect(missed).toBeGreaterThan(50);
+    expect(reasons[0].key).toBe(key);
+    expect(reasons.reduce((sum, r) => sum + r.count, 0)).toBe(missed);
+  });
+
+  it('says a brand far down an answer was never reached', () => {
+    const { reasons } = reasonsFor([rival(), own({ from: 1 })], { readDepth: 0.15 });
+    expect(reasons.map((r) => r.key)).toContain('unseen');
+  });
+
+  it('counts whom the brand missed by the stage’s own measure', () => {
+    const answer = [rival(), own({ facts: { fit: null } })];
+    const input = { answers: [answer], needs: NEEDS, personas: [PERSONA], customers: 100 };
+    const decisions = simulate(input);
+    for (const stage of ['tofu', 'mofu', 'bofu']) {
+      const kept = decisions.filter((d) => keptBrands(d, stage).includes('b1')).length;
+      expect(explain(decisions, stage, 'b1').missed).toBe(100 - kept);
+    }
+  });
+});
+
+it('sums up what the answers say of a brand', () => {
+  const answers = [
+    [rival(), own({ tell: 'mentioned', price: 70, facts: { fit: true } })],
+    [own({ tell: 'best', from: 0, price: 90, facts: { fit: null } }), rival()],
+    [rival()],
+  ];
+  expect(factsOf(answers, 'b1', NEEDS)).toEqual({
+    answers: 2,
+    tell: 'best',
+    place: 2,
+    price: 80,
+    link: false,
+    needs: { fit: true, price: null },
+  });
+  expect(factsOf(answers, 'nobody', NEEDS)).toBeNull();
+});
+
+const SECRET = { ...COEFFICIENTS, taste: 7.123 };
+const row = (id, over = {}, answers = [[rival(), own()]]) => ({
+  ...predictionRow(
+    {
+      run: { id: 'r2', brand_id: 'b1' },
+      prompt: { id: `q-${id}`, text: `Question ${id}`, topic_id: 't1' },
+      platform: 'chatgpt-web',
+      stage: 'bofu',
+      answers: answers.map((brands, i) => ({ resultId: `a${i}`, answeredAt: 'x', brands })),
+      audience: { needs: NEEDS, personas: [PERSONA], choice: 'buy' },
+      customers: 100,
+    },
+    SECRET,
+  ),
+  id,
+  topics: { name: 'Shoes' },
+  ...over,
+});
+const tables = (predictions) => ({
+  simulation_runs: [
+    { id: 'r1', brand_id: 'b1', status: 'done', finished_at: '2026-12-01' },
+    {
+      id: 'r2',
+      brand_id: 'b1',
+      status: 'done',
+      finished_at: '2026-12-08',
+      from_day: '2026-12-02',
+      to_day: '2026-12-08',
+    },
+    { id: 'r3', brand_id: 'b1', status: 'failed', finished_at: '2026-12-09' },
+    { id: 'r4', brand_id: 'b2', status: 'done', finished_at: '2026-12-10' },
+  ],
+  simulation_predictions: predictions,
+  competitors: [{ id: 'c1', brand_id: 'b1', name: 'Rival Inc' }],
+});
+
+describe('readResults', () => {
+  it('reads the latest finished run, naming rivals tracked or not', async () => {
+    const untracked = brand('name:acme', { name: 'ACME' });
+    const db = memoryDb(
+      tables([
+        row('x1'),
+        row('x2', {}, [[untracked]]),
+        row('x3', { run_id: 'r1' }),
+        row('x4', { brand_id: 'b2' }),
+      ]),
+    );
+    const { run, rows } = await readResults(BRAND, { db });
+    expect(run).toMatchObject({ id: 'r2', customers: 100, toDay: '2026-12-08' });
+    expect(rows.map((r) => [r.id, r.rival?.name])).toEqual([
+      ['x1', 'Rival Inc'],
+      ['x2', 'ACME'],
+    ]);
+    expect(rows[0]).toMatchObject({ topic: { id: 't1', name: 'Shoes' }, stage: 'bofu' });
+    expect(rows[1].share).toBe(0);
+  });
+
+  it('has no run before the first one ends', async () => {
+    const db = memoryDb({ simulation_runs: [] });
+    expect(await readResults(BRAND, { db })).toEqual({ run: null, rows: [] });
+  });
+});
+
+describe('readPrediction', () => {
+  it('explains a prediction, the same as it was written, without its coefficients', async () => {
+    const db = memoryDb(tables([row('x1')]));
+    const found = await readPrediction(BRAND, 'x1', { db });
+    expect(found.brands[0]).toMatchObject({ name: 'Our Shop', own: true, share: found.share });
+    expect(found.brands[1]).toMatchObject({ name: 'Rival Inc', facts: { answers: 1 } });
+    // One customer is one percent here.
+    expect(found.why.missed).toBe(100 - found.share);
+    expect(JSON.stringify(found)).not.toContain('7.123');
+    expect(found).not.toHaveProperty('coefficients');
+  });
+
+  it("finds nothing under another brand's id", async () => {
+    const db = memoryDb(tables([row('x4', { brand_id: 'b2' })]));
+    expect(await readPrediction(BRAND, 'x4', { db })).toBeNull();
+  });
+
+  it('leaves the reasons out for a prediction of older rules', async () => {
+    const db = memoryDb(tables([row('x1', { engine_version: 0 })]));
+    expect((await readPrediction(BRAND, 'x1', { db })).why).toBeNull();
+  });
+});

@@ -10,7 +10,8 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable }));
-const { getSimulationSetup, startSimulation } = await import('./simulation');
+const { getSimulationPrediction, getSimulationResults, getSimulationSetup, startSimulation } =
+  await import('./simulation');
 
 const CHOICE = { prompts: ['p1'], platforms: ['chatgpt-web'], customers: 100 };
 const api = vi.fn();
@@ -51,4 +52,13 @@ it('says a run is under way, or that the API did not answer', async () => {
   expect(await getSimulationSetup('b1')).toEqual({ ok: false, failure: 'failed' });
   session.value = null;
   expect(await getSimulationSetup('b1')).toEqual({ ok: false, failure: 'session' });
+});
+
+it('reads the results and one of them from the API', async () => {
+  answers([200, { run: null, rows: [] }], [200, { id: 'x1' }], [404, {}], [500, {}]);
+  expect(await getSimulationResults('b1')).toEqual({ run: null, rows: [] });
+  expect(await getSimulationPrediction('b1', 'x1')).toEqual({ ok: true, prediction: { id: 'x1' } });
+  expect(api.mock.calls[1][0]).toBe('http://api.test/api/simulations/b1/predictions/x1');
+  expect(await getSimulationPrediction('b1', 'x2')).toEqual({ ok: false });
+  await expect(getSimulationResults('b1')).rejects.toThrow('simulation results');
 });

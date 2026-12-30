@@ -23976,7 +23976,6 @@
       "choosing": "Uw klanten zijn aan het kiezen…",
       "progress": "Voortgang van de simulatie",
       "leave": "U kunt deze pagina verlaten. Het gaat zonder u verder.",
-      "done": "Uw laatste simulatie is klaar.",
       "failedTitle": "De laatste simulatie is niet voltooid.",
       "failed": {
         "ai_budget": "Het AI-gebruik van uw abonnement voor deze maand is op. Wat gelezen is, blijft bewaard: na de verlenging gaat het daar verder.",
@@ -23985,6 +23984,95 @@
         "no_audience": "We konden voor deze vragen geen klanten verzinnen. Kies andere vragen en probeer het opnieuw.",
         "stopped": "De simulatie stopte halverwege. Start opnieuw: het gaat verder waar het was.",
         "failed": "Er ging iets mis. Start opnieuw: het gaat verder waar het was."
+      }
+    },
+    "tabs": {
+      "results": "Resultaten",
+      "setup": "Instellen"
+    },
+    "results": {
+      "none": "Nog geen resultaten.",
+      "loadFailed": "Dit resultaat kan nu niet worden gelezen.",
+      "untested": "Nog niet getoetst",
+      "notForecast": "Dit is een simulatie, geen verkoopprognose.",
+      "days": "Antwoorden van {from} – {to}.",
+      "stages": {
+        "bofu": "Kiezen (BOFU)",
+        "mofu": "Vergelijken (MOFU)",
+        "tofu": "Leren (TOFU)"
+      },
+      "stageHelpLabel": "Wat elke fase meet",
+      "stageHelp": "Elke fase meet iets anders. Kiezen: wie klanten kozen. Vergelijken: wie ze op hun shortlist zetten. Leren: wie ze onthouden.",
+      "bofu": {
+        "question": "Hoeveel van uw klanten kozen u?",
+        "who": "Wie werd gekozen?",
+        "you": "kozen u",
+        "why": "Waarom {count, plural, one {# klant u niet koos} other {# klanten u niet kozen}}"
+      },
+      "mofu": {
+        "question": "Hoeveel van uw klanten zetten u op hun shortlist?",
+        "who": "Wie haalde de shortlist?",
+        "you": "zetten u op hun shortlist",
+        "why": "Waarom {count, plural, one {# klant u niet op de shortlist zette} other {# klanten u niet op hun shortlist zetten}}"
+      },
+      "tofu": {
+        "question": "Hoeveel van uw klanten onthouden u?",
+        "who": "Wie wordt onthouden?",
+        "you": "onthouden u",
+        "why": "Waarom {count, plural, one {# klant u niet onthoudt} other {# klanten u niet onthouden}}"
+      },
+      "tableHelp": "De rij van een onderwerp is het gemiddelde van de vragen. Klik op een getal om te zien waarom.",
+      "questionColumn": "Vraag",
+      "rivalColumn": "Sterkste concurrent",
+      "noTopic": "Geen onderwerp",
+      "openCell": "{question}, {platform}: {share}. Bekijk waarom",
+      "rivalCell": "{name}, {share} op {platform}",
+      "noRival": "Geen",
+      "platforms": "AI-platforms",
+      "back": "Terug naar alle resultaten",
+      "several": "Een klant kan meerdere merken onthouden, dus het totaal kan boven 100% uitkomen.",
+      "range": "Waarschijnlijk tussen {low} en {high}",
+      "rangeHelpLabel": "Hoe de marge wordt berekend",
+      "rangeHelp": "We deden dezelfde test nog 24 keer, met andere klanten en andere waarden voor wat we niet zeker weten. De meeste resultaten vielen binnen deze marge.",
+      "outcomesTitle": "Wat deden de klanten?",
+      "outcomes": {
+        "own": "Kozen u",
+        "rival": "Kozen een concurrent",
+        "asked": "Stelden de AI nog een vraag",
+        "kept_looking": "Zochten verder",
+        "nobody": "Kozen niemand"
+      },
+      "whyHelp": "Elke klant telt één keer, bij het grootste verschil tussen u en het merk dat de voorkeur kreeg.",
+      "reasons": {
+        "absent": "Het antwoord noemde u niet",
+        "unseen": "Ze stopten met lezen vóór u",
+        "must": "U mist iets onmisbaars: {need}",
+        "opinion": "De AI sprak sterker over een concurrent",
+        "unsaid": "{need}: het antwoord zegt dit niet over u",
+        "unmet": "{need}: volgens het antwoord voldoet u niet",
+        "taste": "Persoonlijke smaak"
+      },
+      "facts": {
+        "title": "Wat zeggen de antwoorden over elk merk?",
+        "help": "Alleen uit de AI-antwoorden gelezen, met dezelfde regels voor elk merk.",
+        "named": "Genoemd in",
+        "namedIn": "{count} van {total} antwoorden",
+        "how": "Hoe het wordt beschreven",
+        "tell": {
+          "best": "De beste keuze",
+          "recommended": "Aanbevolen",
+          "reserved": "Met voorbehoud",
+          "mentioned": "Alleen genoemd",
+          "against": "Afgeraden"
+        },
+        "place": "Plaats in het antwoord",
+        "unsaid": "Niet vermeld",
+        "met": "Ja",
+        "unmet": "Nee",
+        "per": {
+          "month": "{price} per maand",
+          "year": "{price} per jaar"
+        }
       }
     }
   },

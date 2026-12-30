@@ -23955,7 +23955,6 @@
       "choosing": "Your customers are choosing…",
       "progress": "Simulation progress",
       "leave": "You can leave this page. It goes on without you.",
-      "done": "Your last simulation is finished.",
       "failedTitle": "The last simulation didn't finish.",
       "failed": {
         "ai_budget": "Your plan's AI usage for this month is used up. What was read is kept, so it goes on from there once it renews.",
@@ -23964,6 +23963,95 @@
         "no_audience": "We couldn't invent customers for these questions. Pick other questions and try again.",
         "stopped": "It stopped halfway. Start it again: it goes on from where it was.",
         "failed": "Something went wrong. Start it again: it goes on from where it was."
+      }
+    },
+    "tabs": {
+      "results": "Results",
+      "setup": "Set-up"
+    },
+    "results": {
+      "none": "No results yet.",
+      "loadFailed": "This result can't be read right now.",
+      "untested": "Not tested yet",
+      "notForecast": "This is a simulation, not a sales forecast.",
+      "days": "Answers of {from} – {to}.",
+      "stages": {
+        "bofu": "Choose (BOFU)",
+        "mofu": "Compare (MOFU)",
+        "tofu": "Learn (TOFU)"
+      },
+      "stageHelpLabel": "What each stage measures",
+      "stageHelp": "Each stage asks something else. Choose: whom customers picked. Compare: whom they put on their shortlist. Learn: whom they remember.",
+      "bofu": {
+        "question": "How many of your customers chose you?",
+        "who": "Who was chosen?",
+        "you": "chose you",
+        "why": "Why {count, plural, one {# customer} other {# customers}} didn't choose you"
+      },
+      "mofu": {
+        "question": "How many of your customers put you on their shortlist?",
+        "who": "Who made the shortlist?",
+        "you": "put you on their shortlist",
+        "why": "Why {count, plural, one {# customer} other {# customers}} left you off their shortlist"
+      },
+      "tofu": {
+        "question": "How many of your customers remember you?",
+        "who": "Who is remembered?",
+        "you": "remember you",
+        "why": "Why {count, plural, one {# customer doesn't} other {# customers don't}} remember you"
+      },
+      "tableHelp": "A topic's row is the average of its questions. Press a number to see why.",
+      "questionColumn": "Question",
+      "rivalColumn": "Strongest competitor",
+      "noTopic": "No topic",
+      "openCell": "{question}, {platform}: {share}. See why",
+      "rivalCell": "{name}, {share} on {platform}",
+      "noRival": "None",
+      "platforms": "AI platforms",
+      "back": "Back to all results",
+      "several": "One customer can keep several brands, so the numbers can add up to more than 100%.",
+      "range": "Likely between {low} and {high}",
+      "rangeHelpLabel": "How the range is worked out",
+      "rangeHelp": "We ran the same test 24 more times, with other customers and other values for what we don't know for sure. Most results fell in this range.",
+      "outcomesTitle": "What did the customers do?",
+      "outcomes": {
+        "own": "Chose you",
+        "rival": "Chose a competitor",
+        "asked": "Asked the AI another question",
+        "kept_looking": "Kept looking",
+        "nobody": "Chose nobody"
+      },
+      "whyHelp": "Each customer counts once, under the biggest gap between you and the brand they preferred.",
+      "reasons": {
+        "absent": "The answer didn't name you",
+        "unseen": "They stopped reading before you",
+        "must": "You lack a must-have: {need}",
+        "opinion": "The AI spoke more strongly of a competitor",
+        "unsaid": "{need}: the answer doesn't say it about you",
+        "unmet": "{need}: the answer says you fall short",
+        "taste": "Personal taste"
+      },
+      "facts": {
+        "title": "What do the answers say of each brand?",
+        "help": "Read from the AI answers alone, by the same rules for every brand.",
+        "named": "Named in",
+        "namedIn": "{count} of {total} answers",
+        "how": "How it's described",
+        "tell": {
+          "best": "The best choice",
+          "recommended": "Recommended",
+          "reserved": "With reservations",
+          "mentioned": "Only mentioned",
+          "against": "Advised against"
+        },
+        "place": "Place in the answer",
+        "unsaid": "Not said",
+        "met": "Yes",
+        "unmet": "No",
+        "per": {
+          "month": "{price} a month",
+          "year": "{price} a year"
+        }
       }
     }
   },

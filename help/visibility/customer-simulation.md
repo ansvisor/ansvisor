@@ -1,7 +1,7 @@
 ---
-title: Start a customer simulation
+title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, who customers pick]
+keywords: [customer simulation, simulation, invented customers, personas, who customers pick, simulation results, shortlist]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-30
@@ -11,7 +11,7 @@ app_version: 0.5.0
 approved: false
 sources: [web/messages/en.json]
 ---
-**Customer Simulation** lets invented customers read the real AI answers to the prompts you track, and see whom they pick. None of them is a real person. It is a simulation, not a sales forecast. Admins and managers start it, on a page with three steps that opens ready to start.
+**Customer Simulation** lets invented customers read the real AI answers to the prompts you track, and see whom they pick. None of them is a real person. It is a simulation, not a sales forecast. Admins and managers start it under **Set-up**, in three steps that open ready to start. Everyone who can see the brand reads the **Results**.
 
 ## Which questions should we try?
 **Picked for you** lists up to 10 questions, the ones closest to a purchase first. **Where you're missing** lists up to 10 where a competitor is named and you aren't. With **Let me choose** you pick from all your tracked prompts: search them, or press **Filter** to narrow them by where you stand, topic, stage, country or tag. Ticking or clearing a question in the first two lists makes the list your own. You can pick up to 50 questions.
@@ -24,3 +24,9 @@ When you start, the customers are invented from the questions you picked. Once t
 
 ## While it runs
 Press **Start**. The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why. Start it again and it goes on from where it was.
+
+## Reading the results
+**Results** opens on the latest finished simulation. Each number is the percent of customers for a question on an AI platform; a topic's row is the average of its questions. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two a customer can keep several brands. **Strongest competitor** names the competitor with the highest number on any platform. **Not tested yet** means the results have not been compared with real visits.
+
+## Why customers didn't choose you
+Press a number to open it. You see whom the customers chose, the likely range, and one main reason for each customer who didn't choose you, such as a need the answer doesn't mention about you. **What do the answers say of each brand?** puts you and your competitors side by side: how each is described, its place in the answer, its price, and each need as **Yes**, **No** or **Not said**.

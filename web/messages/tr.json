@@ -23968,7 +23968,6 @@
       "choosing": "Müşterileriniz seçim yapıyor…",
       "progress": "Simülasyonun ilerleyişi",
       "leave": "Bu sayfadan çıkabilirsiniz. Simülasyon sizsiz de devam eder.",
-      "done": "Son simülasyonunuz bitti.",
       "failedTitle": "Son simülasyon tamamlanamadı.",
       "failed": {
         "ai_budget": "Planınızın bu ayki AI kullanımı doldu. Okunanlar saklandı; kullanım yenilenince kaldığı yerden devam eder.",
@@ -23977,6 +23976,95 @@
         "no_audience": "Bu sorular için müşteri kurgulayamadık. Başka sorular seçip tekrar deneyin.",
         "stopped": "Yarıda durdu. Yeniden başlatın: Kaldığı yerden devam eder.",
         "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder."
+      }
+    },
+    "tabs": {
+      "results": "Sonuçlar",
+      "setup": "Kurulum"
+    },
+    "results": {
+      "none": "Henüz sonuç yok.",
+      "loadFailed": "Bu sonuç şu anda okunamıyor.",
+      "untested": "Henüz sınanmadı",
+      "notForecast": "Bu bir simülasyon, satış tahmini değil.",
+      "days": "{from} – {to} arasındaki cevaplar.",
+      "stages": {
+        "bofu": "Seçme (BOFU)",
+        "mofu": "Karşılaştırma (MOFU)",
+        "tofu": "Öğrenme (TOFU)"
+      },
+      "stageHelpLabel": "Her aşamada ne ölçülür?",
+      "stageHelp": "Her aşamada başka şey ölçülür. Seçme: müşteriler kimi seçti. Karşılaştırma: kimi kısa listesine aldı. Öğrenme: kim aklında kaldı.",
+      "bofu": {
+        "question": "Müşterilerin kaçı sizi seçti?",
+        "who": "Kim seçildi?",
+        "you": "sizi seçti",
+        "why": "{count, plural, one {# müşteri} other {# müşteri}} sizi neden seçmedi?"
+      },
+      "mofu": {
+        "question": "Müşterilerin kaçı sizi kısa listesine aldı?",
+        "who": "Kim kısa listeye girdi?",
+        "you": "sizi kısa listesine aldı",
+        "why": "{count, plural, one {# müşteri} other {# müşteri}} sizi neden kısa listesine almadı?"
+      },
+      "tofu": {
+        "question": "Müşterilerin kaçının aklında kaldınız?",
+        "who": "Kim akılda kaldı?",
+        "you": "sizi aklında tuttu",
+        "why": "{count, plural, one {# müşterinin} other {# müşterinin}} aklında neden kalmadınız?"
+      },
+      "tableHelp": "Konu satırı, sorularının ortalamasıdır. Nedenini görmek için bir sayıya basın.",
+      "questionColumn": "Soru",
+      "rivalColumn": "En güçlü rakip",
+      "noTopic": "Konusuz",
+      "openCell": "{question}, {platform}: {share}. Nedenini gör",
+      "rivalCell": "{name}, {platform}: {share}",
+      "noRival": "Yok",
+      "platforms": "AI platformları",
+      "back": "Tüm sonuçlara dön",
+      "several": "Bir müşteri birden çok marka tutabilir; toplam %100'ü geçebilir.",
+      "range": "Olası aralık: {low} – {high}",
+      "rangeHelpLabel": "Aralık nasıl hesaplanıyor?",
+      "rangeHelp": "Aynı denemeyi başka müşterilerle ve kesin bilmediğimiz değerleri değiştirerek 24 kez daha yaptık. Sonuçların çoğu bu aralıkta kaldı.",
+      "outcomesTitle": "Müşteriler ne yaptı?",
+      "outcomes": {
+        "own": "Sizi seçti",
+        "rival": "Rakibi seçti",
+        "asked": "AI'a yeni soru sordu",
+        "kept_looking": "Aramaya devam etti",
+        "nobody": "Kimseyi seçmedi"
+      },
+      "whyHelp": "Her müşteri bir kez sayılır: tercih ettiği markayla aranızdaki en büyük fark neden olarak yazılır.",
+      "reasons": {
+        "absent": "Cevapta adınız yoktu",
+        "unseen": "Sizin olduğunuz yere kadar okumadı",
+        "must": "Olmazsa olmazı sizde yok: {need}",
+        "opinion": "AI rakibi daha güçlü anlattı",
+        "unsaid": "{need}: cevapta sizin için yazmıyor",
+        "unmet": "{need}: cevap sizi yetersiz gösteriyor",
+        "taste": "Kişisel tercih"
+      },
+      "facts": {
+        "title": "Cevaplar her marka için ne diyor?",
+        "help": "Yalnız AI cevaplarından, her marka için aynı kurallarla okunur.",
+        "named": "Adının geçtiği",
+        "namedIn": "{total} cevabın {count} tanesi",
+        "how": "Nasıl anlatılıyor",
+        "tell": {
+          "best": "En iyi seçim",
+          "recommended": "Öneriliyor",
+          "reserved": "Çekinceyle",
+          "mentioned": "Yalnız anılıyor",
+          "against": "Önerilmiyor"
+        },
+        "place": "Cevaptaki sırası",
+        "unsaid": "Yazmıyor",
+        "met": "Var",
+        "unmet": "Yok",
+        "per": {
+          "month": "Aylık {price}",
+          "year": "Yıllık {price}"
+        }
       }
     }
   },

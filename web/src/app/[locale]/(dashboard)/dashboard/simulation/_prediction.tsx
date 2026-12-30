@@ -1,0 +1,258 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { ArrowLeft } from 'lucide-react';
+import { InfoTip } from '@/components/settings/info-tip';
+import { Button } from '@/components/ui/button';
+import { GOLD_SELECTED } from '@/components/ui/selected';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { platformLabel } from '@/config/platform-labels';
+import { getSimulationPrediction, type PredictionRead } from '@/lib/actions/simulation';
+import {
+  OUTCOMES,
+  type PredictionDetail,
+  type ResultBrand,
+  type ResultNeed,
+  type ResultRow,
+} from '@/lib/simulation/results';
+import { cn } from '@/lib/utils';
+import { ResultCard, ShareBars, usePercent } from './_result-parts';
+
+/** Reasons shown: the rest are a handful of customers. */
+const REASONS = 6;
+
+/** One question on one platform: whom the customers ended up with, and why. */
+export function PredictionView({
+  brandId,
+  row,
+  others,
+  onOpen,
+  onBack,
+}: {
+  brandId: string;
+  row: ResultRow;
+  /** The same question on every platform it has a result on, this one too. */
+  others: ResultRow[];
+  onOpen: (id: string) => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations('simulation.results');
+  const tPage = useTranslations('simulation');
+  const [read, setRead] = useState<PredictionRead | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    getSimulationPrediction(brandId, row.id)
+      .catch(() => ({ ok: false }) as const)
+      .then((answer) => {
+        if (current) setRead(answer);
+      });
+    return () => {
+      current = false;
+    };
+  }, [brandId, row.id, attempt]);
+
+  return (
+    <div className="space-y-4">
+      <Button variant="outline" size="sm" onClick={onBack}>
+        <ArrowLeft className="rtl:rotate-180" aria-hidden />
+        {t('back')}
+      </Button>
+      <h2 className="text-lg font-semibold break-words">{row.text}</h2>
+      <div className="flex flex-wrap gap-2">
+        {others.map((other) => (
+          <button
+            key={other.id}
+            type="button"
+            aria-pressed={other.id === row.id}
+            onClick={() => onOpen(other.id)}
+            className={cn(
+              'cursor-pointer rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              other.id === row.id
+                ? cn('border-transparent', GOLD_SELECTED)
+                : 'bg-card hover:bg-muted',
+            )}
+          >
+            {platformLabel(other.platform)}
+          </button>
+        ))}
+      </div>
+      {!read ? (
+        <Skeleton className="h-96 w-full rounded-xl" />
+      ) : read.ok ? (
+        <Detail detail={read.prediction} />
+      ) : (
+        <div
+          role="alert"
+          className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
+        >
+          <p>{t('loadFailed')}</p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setRead(null);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {tPage('retry')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Detail({ detail }: { detail: PredictionDetail }) {
+  const t = useTranslations('simulation.results');
+  const percent = usePercent();
+  const { stage, why, needs, brands } = detail;
+  const needLabel = (id?: string) => needs.find((n) => n.id === id)?.label ?? '';
+  const most = why?.reasons[0]?.count ?? 1;
+
+  return (
+    <>
+      <ResultCard title={t(`${stage}.who`)} hint={stage === 'bofu' ? undefined : t('several')}>
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+          <div>
+            <p className="text-4xl font-semibold tabular-nums">{percent(detail.share)}</p>
+            <p className="font-medium">{t(`${stage}.you`)}</p>
+            {detail.low !== null && detail.high !== null && (
+              <p className="flex items-center gap-1 text-muted-foreground">
+                {t('range', { low: percent(detail.low), high: percent(detail.high) })}
+                <InfoTip label={t('rangeHelpLabel')} text={t('rangeHelp')} />
+              </p>
+            )}
+          </div>
+          <div className="min-w-0 flex-[1_1_18rem]">
+            <ShareBars bars={brands.map((b) => ({ ...b, label: b.name }))} />
+          </div>
+        </div>
+      </ResultCard>
+      {stage === 'bofu' && (
+        <ResultCard title={t('outcomesTitle')}>
+          <ShareBars
+            bars={OUTCOMES.map((id) => ({
+              id,
+              label: t(`outcomes.${id}`),
+              share: detail.outcomes[id] ?? 0,
+              own: id === 'own',
+            }))}
+          />
+        </ResultCard>
+      )}
+      {why && why.missed > 0 && (
+        <ResultCard title={t(`${stage}.why`, { count: why.missed })} hint={t('whyHelp')}>
+          <ul className="space-y-2.5">
+            {why.reasons.slice(0, REASONS).map((reason) => (
+              <li
+                key={`${reason.key}:${reason.needId ?? ''}`}
+                className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)_3rem] items-center gap-3"
+              >
+                <span className="break-words">
+                  {t(`reasons.${reason.key}`, { need: needLabel(reason.needId) })}
+                </span>
+                <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
+                  <span
+                    className="block h-full rounded-full bg-muted-foreground/40"
+                    style={{ width: `${(100 * reason.count) / most}%` }}
+                  />
+                </span>
+                <span className="text-end font-medium tabular-nums">{reason.count}</span>
+              </li>
+            ))}
+          </ul>
+        </ResultCard>
+      )}
+      <Facts detail={detail} />
+    </>
+  );
+}
+
+/** What the answers say of each brand, side by side. */
+function Facts({ detail }: { detail: PredictionDetail }) {
+  const t = useTranslations('simulation.results.facts');
+  const format = useFormatter();
+  const { brands, needs } = detail;
+  const price = (need: ResultNeed, amount: number) => {
+    const said = need.currency
+      ? format.number(amount, {
+          style: 'currency',
+          currency: need.currency,
+          maximumFractionDigits: 0,
+        })
+      : format.number(amount, { maximumFractionDigits: 0 });
+    return need.period === 'month' || need.period === 'year'
+      ? t(`per.${need.period}`, { price: said })
+      : said;
+  };
+  const needCell = (need: ResultNeed, facts: NonNullable<ResultBrand['facts']>) => {
+    if (need.kind === 'price' && facts.price !== null) return price(need, facts.price);
+    const met = facts.needs[need.id];
+    if (met == null) return <span className="text-muted-foreground">{t('unsaid')}</span>;
+    return met ? (
+      <span className="text-green-700 dark:text-green-400">{t('met')}</span>
+    ) : (
+      <span className="text-red-700 dark:text-red-400">{t('unmet')}</span>
+    );
+  };
+  const lines: { id: string; label: string; of: (b: ResultBrand) => React.ReactNode }[] = [
+    {
+      id: 'named',
+      label: t('named'),
+      of: (b) => t('namedIn', { count: b.facts?.answers ?? 0, total: detail.answers }),
+    },
+    { id: 'tell', label: t('how'), of: (b) => b.facts && t(`tell.${b.facts.tell}`) },
+    {
+      id: 'place',
+      label: t('place'),
+      of: (b) => b.facts && format.number(b.facts.place),
+    },
+    ...needs.map((need) => ({
+      id: `need-${need.id}`,
+      label: need.label,
+      of: (b: ResultBrand) => b.facts && needCell(need, b.facts),
+    })),
+  ];
+  return (
+    <ResultCard title={t('title')} hint={t('help')}>
+      <Table scrollHint>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="min-w-36">
+              <span className="sr-only">{t('title')}</span>
+            </TableHead>
+            {brands.map((b) => (
+              <TableHead key={b.id} className={cn('min-w-28', b.own && 'text-foreground')}>
+                {b.name}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {lines.map((line) => (
+            <TableRow key={line.id}>
+              <TableCell className="whitespace-normal text-muted-foreground">
+                {line.label}
+              </TableCell>
+              {brands.map((b) => (
+                <TableCell key={b.id} className={cn('whitespace-normal', b.own && 'font-medium')}>
+                  {line.of(b) ?? '–'}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </ResultCard>
+  );
+}

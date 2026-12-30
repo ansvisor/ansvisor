@@ -180,6 +180,7 @@ function scoreBrand(customer, brand, needs, k, round) {
   return {
     brandId: brand.id,
     own: Boolean(brand.own),
+    tell: brand.tell,
     seen: noticed < chance,
     ruledOut: Boolean(must && !must.unknown && must.value === 0),
     needs: byNeed,
@@ -190,7 +191,8 @@ function scoreBrand(customer, brand, needs, k, round) {
   };
 }
 
-const inPlay = (scores) =>
+/** The brands still in the running for a customer, best first. */
+export const inPlay = (scores) =>
   scores
     .filter((s) => s.seen && !s.ruledOut)
     .sort((a, b) => b.total - a.total || (a.brandId < b.brandId ? -1 : 1));
@@ -248,23 +250,28 @@ export function outcomeShares(decisions) {
 }
 
 /**
- * Percent of the customers per brand: who they chose (BOFU), put on a
- * shortlist (MOFU) or remember (TOFU). Past BOFU a customer can keep several
- * brands, so the shares can add up to more than 100.
+ * The brands one customer ends up with: the one they chose (BOFU), their
+ * shortlist (MOFU) or those they remember (TOFU).
+ */
+export function keptBrands(decision, stage, k = COEFFICIENTS) {
+  const { customer, outcome, brandId, scores } = decision;
+  if (stage === 'bofu') {
+    return (outcome === 'own' || outcome === 'rival') && brandId ? [brandId] : [];
+  }
+  const floor = customer.threshold + k.thresholdBase - (stage === 'mofu' ? k.nearly : k.remembered);
+  const near = inPlay(scores).filter((s) => s.total >= floor);
+  return (stage === 'mofu' ? near.slice(0, SHORTLIST_SIZE) : near).map((s) => s.brandId);
+}
+
+/**
+ * Percent of the customers per brand (keptBrands). Past BOFU a customer can
+ * keep several brands, so the shares can add up to more than 100.
  */
 export function brandShares(decisions, stage, k = COEFFICIENTS) {
   const shares = {};
   for (const d of decisions) {
-    let kept;
-    if (stage === 'bofu') {
-      kept = (d.outcome === 'own' || d.outcome === 'rival') && d.brandId ? [d.brandId] : [];
-    } else {
-      const floor =
-        d.customer.threshold + k.thresholdBase - (stage === 'mofu' ? k.nearly : k.remembered);
-      const near = inPlay(d.scores).filter((s) => s.total >= floor);
-      kept = (stage === 'mofu' ? near.slice(0, SHORTLIST_SIZE) : near).map((s) => s.brandId);
-    }
-    for (const id of kept) shares[id] = (shares[id] ?? 0) + 100 / decisions.length;
+    for (const id of keptBrands(d, stage, k))
+      shares[id] = (shares[id] ?? 0) + 100 / decisions.length;
   }
   return shares;
 }

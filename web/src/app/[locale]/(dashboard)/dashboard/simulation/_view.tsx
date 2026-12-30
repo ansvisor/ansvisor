@@ -6,9 +6,18 @@ import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserRole } from '@/hooks/use-user-role';
-import { getSimulationRun, getSimulationSetup, type SetupRead } from '@/lib/actions/simulation';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
+import {
+  getSimulationResults,
+  getSimulationRun,
+  getSimulationSetup,
+  type SetupRead,
+} from '@/lib/actions/simulation';
+import type { SimulationResults } from '@/lib/simulation/results';
 import { isLive, type SimulationRun } from '@/lib/simulation/setup';
+import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ResultsView } from './_results';
 import { RunCard } from './_run-card';
 import { SetupForm } from './_setup-form';
 
@@ -19,12 +28,14 @@ interface Loaded {
   brandId: string;
   setup: SetupRead | null;
   run: SimulationRun | null;
+  results: SimulationResults | null;
   failed: boolean;
 }
 
 /**
- * Customer simulation's page: the set-up in three steps, and the run under
- * way. Admins and managers set it up; everyone sees how the run stands.
+ * Customer simulation's page: the latest results, the set-up in three steps,
+ * and the run under way. Admins and managers set it up; everyone sees how the
+ * run stands and what came out of it.
  */
 export function SimulationView() {
   const t = useTranslations('simulation');
@@ -32,16 +43,21 @@ export function SimulationView() {
   const { canManage } = useUserRole();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [tab, setTab] = useState<'results' | 'setup'>('results');
 
   useEffect(() => {
     if (!brandId) return;
     let current = true;
-    Promise.all([canManage ? getSimulationSetup(brandId) : null, getSimulationRun(brandId)]).then(
-      ([setup, run]) => {
-        if (current) setLoaded({ brandId, setup, run, failed: setup?.ok === false });
+    Promise.all([
+      canManage ? getSimulationSetup(brandId) : null,
+      getSimulationRun(brandId),
+      getSimulationResults(brandId),
+    ]).then(
+      ([setup, run, results]) => {
+        if (current) setLoaded({ brandId, setup, run, results, failed: setup?.ok === false });
       },
       () => {
-        if (current) setLoaded({ brandId, setup: null, run: null, failed: true });
+        if (current) setLoaded({ brandId, setup: null, run: null, results: null, failed: true });
       },
     );
     return () => {
@@ -68,6 +84,12 @@ export function SimulationView() {
         const run = await getSimulationRun(brandId).catch(() => null);
         if (!current) return;
         // A look that failed changes nothing: the next one may answer.
+        if (run && !isLive(run)) {
+          // It ended: everything is read again, its results among them.
+          setTab('results');
+          setAttempt((n) => n + 1);
+          return;
+        }
         if (run) setRun(brandId, run);
         look();
       }, POLL_MS);
@@ -79,13 +101,31 @@ export function SimulationView() {
     };
   }, [live, brandId, setRun]);
 
+  const hasResults = Boolean(shown?.results?.run);
+  const open = hasResults && (tab === 'results' || !canManage) ? 'results' : 'setup';
+
   return (
     <div className="space-y-6">
       <HeaderWithAiUsage>
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </HeaderWithAiUsage>
-      <div className="max-w-3xl space-y-4">
+      {hasResults && canManage && (
+        <nav className={AREA_TABS} aria-label={t('title')}>
+          {(['results', 'setup'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={open === id ? 'page' : undefined}
+              onClick={() => setTab(id)}
+              className={areaTabClass(open === id, 'cursor-pointer')}
+            >
+              {t(`tabs.${id}`)}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className={cn('space-y-4', open === 'setup' && 'max-w-3xl')}>
         {!shown ? (
           <Skeleton className="h-96 w-full rounded-xl" />
         ) : shown.failed ? (
@@ -106,11 +146,15 @@ export function SimulationView() {
           </div>
         ) : (
           <>
-            {shown.run && <RunCard run={shown.run} />}
-            {!canManage && !live && (
+            {/* A finished run speaks through its results. */}
+            {shown.run && shown.run.status !== 'done' && <RunCard run={shown.run} />}
+            {open === 'results' && shown.results && (
+              <ResultsView key={shown.brandId} brandId={shown.brandId} results={shown.results} />
+            )}
+            {!canManage && !live && !hasResults && (
               <p className="text-sm text-muted-foreground">{t('managersOnly')}</p>
             )}
-            {shown.setup?.ok && !live && (
+            {open === 'setup' && shown.setup?.ok && !live && (
               <SetupForm
                 key={shown.brandId}
                 brandId={shown.brandId}

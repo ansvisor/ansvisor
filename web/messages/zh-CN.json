@@ -23924,7 +23924,6 @@
       "choosing": "您的客户正在选择…",
       "progress": "模拟进度",
       "leave": "您可以离开此页面，模拟会继续进行。",
-      "done": "您最近一次模拟已完成。",
       "failedTitle": "最近一次模拟未能完成。",
       "failed": {
         "ai_budget": "您的方案本月 AI 用量已用完。已阅读的内容会保留，续期后将从中断处继续。",
@@ -23933,6 +23932,95 @@
         "no_audience": "我们无法为这些问题虚构客户。请选择其他问题后重试。",
         "stopped": "模拟中途停止。请重新启动：会从中断处继续。",
         "failed": "出了点问题。请重新启动：会从中断处继续。"
+      }
+    },
+    "tabs": {
+      "results": "结果",
+      "setup": "设置"
+    },
+    "results": {
+      "none": "暂无结果。",
+      "loadFailed": "目前无法读取此结果。",
+      "untested": "尚未验证",
+      "notForecast": "这是模拟，不是销售预测。",
+      "days": "{from} – {to} 的回答。",
+      "stages": {
+        "bofu": "选择（BOFU）",
+        "mofu": "比较（MOFU）",
+        "tofu": "了解（TOFU）"
+      },
+      "stageHelpLabel": "各阶段衡量什么",
+      "stageHelp": "每个阶段衡量的内容不同。选择：客户选了谁。比较：客户把谁列入候选名单。了解：客户记住了谁。",
+      "bofu": {
+        "question": "有多少客户选择了您？",
+        "who": "谁被选中？",
+        "you": "选择了您",
+        "why": "{count, plural, other {# 位客户}}没有选择您的原因"
+      },
+      "mofu": {
+        "question": "有多少客户把您列入候选名单？",
+        "who": "谁进入了候选名单？",
+        "you": "把您列入候选名单",
+        "why": "{count, plural, other {# 位客户}}没有把您列入候选名单的原因"
+      },
+      "tofu": {
+        "question": "有多少客户记住了您？",
+        "who": "谁被记住了？",
+        "you": "记住了您",
+        "why": "{count, plural, other {# 位客户}}没有记住您的原因"
+      },
+      "tableHelp": "主题行是其下问题的平均值。点击数字可查看原因。",
+      "questionColumn": "问题",
+      "rivalColumn": "最强竞争对手",
+      "noTopic": "无主题",
+      "openCell": "{question}，{platform}：{share}。查看原因",
+      "rivalCell": "{name}，在 {platform} 上为 {share}",
+      "noRival": "无",
+      "platforms": "AI 平台",
+      "back": "返回所有结果",
+      "several": "一位客户可以保留多个品牌，因此总和可能超过 100%。",
+      "range": "可能在 {low} 到 {high} 之间",
+      "rangeHelpLabel": "范围如何计算",
+      "rangeHelp": "我们更换客户以及无法确定的数值，将同一测试又进行了 24 次。大多数结果都落在此范围内。",
+      "outcomesTitle": "客户做了什么？",
+      "outcomes": {
+        "own": "选择了您",
+        "rival": "选择了竞争对手",
+        "asked": "又向 AI 提了问题",
+        "kept_looking": "继续寻找",
+        "nobody": "谁也没选"
+      },
+      "whyHelp": "每位客户只计一次，原因取您与其偏好品牌之间最大的差距。",
+      "reasons": {
+        "absent": "回答没有提到您",
+        "unseen": "在读到您之前就停下了",
+        "must": "您缺少必备条件：{need}",
+        "opinion": "AI 对竞争对手的评价更强",
+        "unsaid": "{need}：回答没有提及您的情况",
+        "unmet": "{need}：回答称您不符合",
+        "taste": "个人偏好"
+      },
+      "facts": {
+        "title": "回答如何描述每个品牌？",
+        "help": "仅根据 AI 回答读取，对每个品牌采用相同规则。",
+        "named": "被提及",
+        "namedIn": "{total} 条回答中的 {count} 条",
+        "how": "如何描述",
+        "tell": {
+          "best": "最佳选择",
+          "recommended": "推荐",
+          "reserved": "有保留地推荐",
+          "mentioned": "仅提及",
+          "against": "不推荐"
+        },
+        "place": "在回答中的位置",
+        "unsaid": "未说明",
+        "met": "是",
+        "unmet": "否",
+        "per": {
+          "month": "每月 {price}",
+          "year": "每年 {price}"
+        }
       }
     }
   },

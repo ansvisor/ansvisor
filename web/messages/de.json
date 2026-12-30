@@ -23980,7 +23980,6 @@
       "choosing": "Ihre Kunden entscheiden sich…",
       "progress": "Fortschritt der Simulation",
       "leave": "Sie können diese Seite verlassen. Es geht ohne Sie weiter.",
-      "done": "Ihre letzte Simulation ist fertig.",
       "failedTitle": "Die letzte Simulation wurde nicht abgeschlossen.",
       "failed": {
         "ai_budget": "Die KI-Nutzung Ihres Plans für diesen Monat ist aufgebraucht. Das Gelesene bleibt erhalten, und nach der Erneuerung geht es dort weiter.",
@@ -23989,6 +23988,95 @@
         "no_audience": "Wir konnten für diese Fragen keine Kunden erfinden. Wählen Sie andere Fragen und versuchen Sie es erneut.",
         "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
         "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter."
+      }
+    },
+    "tabs": {
+      "results": "Ergebnisse",
+      "setup": "Einrichtung"
+    },
+    "results": {
+      "none": "Noch keine Ergebnisse.",
+      "loadFailed": "Dieses Ergebnis kann gerade nicht gelesen werden.",
+      "untested": "Noch nicht überprüft",
+      "notForecast": "Dies ist eine Simulation, keine Umsatzprognose.",
+      "days": "Antworten vom {from} – {to}.",
+      "stages": {
+        "bofu": "Entscheiden (BOFU)",
+        "mofu": "Vergleichen (MOFU)",
+        "tofu": "Informieren (TOFU)"
+      },
+      "stageHelpLabel": "Was jede Phase misst",
+      "stageHelp": "Jede Phase misst etwas anderes. Entscheiden: für wen sich Kunden entschieden haben. Vergleichen: wen sie in die engere Wahl nahmen. Informieren: wer ihnen im Gedächtnis blieb.",
+      "bofu": {
+        "question": "Wie viele Ihrer Kunden haben sich für Sie entschieden?",
+        "who": "Wer wurde gewählt?",
+        "you": "haben sich für Sie entschieden",
+        "why": "Warum sich {count, plural, one {# Kunde nicht für Sie entschieden hat} other {# Kunden nicht für Sie entschieden haben}}"
+      },
+      "mofu": {
+        "question": "Wie viele Ihrer Kunden haben Sie in die engere Wahl genommen?",
+        "who": "Wer kam in die engere Wahl?",
+        "you": "haben Sie in die engere Wahl genommen",
+        "why": "Warum {count, plural, one {# Kunde Sie nicht in die engere Wahl nahm} other {# Kunden Sie nicht in die engere Wahl nahmen}}"
+      },
+      "tofu": {
+        "question": "Wie vielen Ihrer Kunden sind Sie im Gedächtnis geblieben?",
+        "who": "Wer blieb im Gedächtnis?",
+        "you": "erinnern sich an Sie",
+        "why": "Warum sich {count, plural, one {# Kunde nicht an Sie erinnert} other {# Kunden nicht an Sie erinnern}}"
+      },
+      "tableHelp": "Die Zeile eines Themas ist der Durchschnitt seiner Fragen. Klicken Sie auf eine Zahl, um den Grund zu sehen.",
+      "questionColumn": "Frage",
+      "rivalColumn": "Stärkster Mitbewerber",
+      "noTopic": "Kein Thema",
+      "openCell": "{question}, {platform}: {share}. Grund ansehen",
+      "rivalCell": "{name}, {share} auf {platform}",
+      "noRival": "Keiner",
+      "platforms": "KI-Plattformen",
+      "back": "Zurück zu allen Ergebnissen",
+      "several": "Ein Kunde kann mehrere Marken behalten, daher kann die Summe über 100 % liegen.",
+      "range": "Wahrscheinlich zwischen {low} und {high}",
+      "rangeHelpLabel": "Wie die Spanne berechnet wird",
+      "rangeHelp": "Wir haben denselben Test 24 weitere Male durchgeführt, mit anderen Kunden und anderen Werten für das, was wir nicht sicher wissen. Die meisten Ergebnisse lagen in dieser Spanne.",
+      "outcomesTitle": "Was haben die Kunden getan?",
+      "outcomes": {
+        "own": "Für Sie entschieden",
+        "rival": "Für einen Mitbewerber entschieden",
+        "asked": "Der KI eine weitere Frage gestellt",
+        "kept_looking": "Weitergesucht",
+        "nobody": "Für niemanden entschieden"
+      },
+      "whyHelp": "Jeder Kunde zählt einmal, mit dem größten Abstand zwischen Ihnen und der bevorzugten Marke.",
+      "reasons": {
+        "absent": "Die Antwort nannte Sie nicht",
+        "unseen": "Sie hörten vor Ihrer Stelle auf zu lesen",
+        "must": "Ihnen fehlt ein Muss: {need}",
+        "opinion": "Die KI sprach stärker für einen Mitbewerber",
+        "unsaid": "{need}: Die Antwort sagt dazu nichts über Sie",
+        "unmet": "{need}: Laut Antwort erfüllen Sie das nicht",
+        "taste": "Persönlicher Geschmack"
+      },
+      "facts": {
+        "title": "Was sagen die Antworten über jede Marke?",
+        "help": "Nur aus den KI-Antworten gelesen, nach denselben Regeln für jede Marke.",
+        "named": "Genannt in",
+        "namedIn": "{count} von {total} Antworten",
+        "how": "Wie sie beschrieben wird",
+        "tell": {
+          "best": "Die beste Wahl",
+          "recommended": "Empfohlen",
+          "reserved": "Mit Vorbehalt",
+          "mentioned": "Nur erwähnt",
+          "against": "Es wird abgeraten"
+        },
+        "place": "Platz in der Antwort",
+        "unsaid": "Nicht erwähnt",
+        "met": "Ja",
+        "unmet": "Nein",
+        "per": {
+          "month": "{price} pro Monat",
+          "year": "{price} pro Jahr"
+        }
       }
     }
   },

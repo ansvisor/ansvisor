@@ -23978,7 +23978,6 @@
       "choosing": "Seus clientes estão escolhendo…",
       "progress": "Progresso da simulação",
       "leave": "Você pode sair desta página. Ela continua sem você.",
-      "done": "Sua última simulação terminou.",
       "failedTitle": "A última simulação não foi concluída.",
       "failed": {
         "ai_budget": "O uso de IA do seu plano neste mês acabou. O que foi lido fica guardado: ela continua dali após a renovação.",
@@ -23987,6 +23986,95 @@
         "no_audience": "Não conseguimos inventar clientes para estas perguntas. Escolha outras e tente de novo.",
         "stopped": "Ela parou no meio. Inicie de novo: ela continua de onde estava.",
         "failed": "Algo deu errado. Inicie de novo: ela continua de onde estava."
+      }
+    },
+    "tabs": {
+      "results": "Resultados",
+      "setup": "Configuração"
+    },
+    "results": {
+      "none": "Ainda sem resultados.",
+      "loadFailed": "Não é possível ler este resultado agora.",
+      "untested": "Ainda não verificado",
+      "notForecast": "Isto é uma simulação, não uma previsão de vendas.",
+      "days": "Respostas de {from} – {to}.",
+      "stages": {
+        "bofu": "Escolher (BOFU)",
+        "mofu": "Comparar (MOFU)",
+        "tofu": "Conhecer (TOFU)"
+      },
+      "stageHelpLabel": "O que cada etapa mede",
+      "stageHelp": "Cada etapa mede algo diferente. Escolher: quem os clientes escolheram. Comparar: quem entrou na lista final deles. Conhecer: de quem eles se lembram.",
+      "bofu": {
+        "question": "Quantos dos seus clientes escolheram você?",
+        "who": "Quem foi escolhido?",
+        "you": "escolheram você",
+        "why": "Por que {count, plural, one {# cliente não escolheu} many {# de clientes não escolheram} other {# clientes não escolheram}} você"
+      },
+      "mofu": {
+        "question": "Quantos dos seus clientes colocaram você na lista final?",
+        "who": "Quem entrou na lista final?",
+        "you": "colocaram você na lista final",
+        "why": "Por que {count, plural, one {# cliente não colocou} many {# de clientes não colocaram} other {# clientes não colocaram}} você na lista final"
+      },
+      "tofu": {
+        "question": "Quantos dos seus clientes se lembram de você?",
+        "who": "Quem é lembrado?",
+        "you": "se lembram de você",
+        "why": "Por que {count, plural, one {# cliente não se lembra} many {# de clientes não se lembram} other {# clientes não se lembram}} de você"
+      },
+      "tableHelp": "A linha de um tópico é a média das suas perguntas. Clique em um número para ver o motivo.",
+      "questionColumn": "Pergunta",
+      "rivalColumn": "Concorrente mais forte",
+      "noTopic": "Sem tópico",
+      "openCell": "{question}, {platform}: {share}. Ver o motivo",
+      "rivalCell": "{name}, {share} em {platform}",
+      "noRival": "Nenhum",
+      "platforms": "Plataformas de IA",
+      "back": "Voltar a todos os resultados",
+      "several": "Um cliente pode guardar várias marcas, então a soma pode passar de 100%.",
+      "range": "Provavelmente entre {low} e {high}",
+      "rangeHelpLabel": "Como o intervalo é calculado",
+      "rangeHelp": "Repetimos o mesmo teste mais 24 vezes, com outros clientes e outros valores para o que não sabemos ao certo. A maioria dos resultados ficou neste intervalo.",
+      "outcomesTitle": "O que os clientes fizeram?",
+      "outcomes": {
+        "own": "Escolheram você",
+        "rival": "Escolheram um concorrente",
+        "asked": "Fizeram outra pergunta à IA",
+        "kept_looking": "Continuaram procurando",
+        "nobody": "Não escolheram ninguém"
+      },
+      "whyHelp": "Cada cliente conta uma vez, pela maior diferença entre você e a marca que ele preferiu.",
+      "reasons": {
+        "absent": "A resposta não citou você",
+        "unseen": "Pararam de ler antes de chegar a você",
+        "must": "Falta algo indispensável em você: {need}",
+        "opinion": "A IA falou melhor de um concorrente",
+        "unsaid": "{need}: a resposta não diz isso sobre você",
+        "unmet": "{need}: a resposta diz que você não atende",
+        "taste": "Gosto pessoal"
+      },
+      "facts": {
+        "title": "O que as respostas dizem de cada marca?",
+        "help": "Lido apenas das respostas da IA, com as mesmas regras para cada marca.",
+        "named": "Citada em",
+        "namedIn": "{count} de {total} respostas",
+        "how": "Como é descrita",
+        "tell": {
+          "best": "A melhor escolha",
+          "recommended": "Recomendada",
+          "reserved": "Com ressalvas",
+          "mentioned": "Só mencionada",
+          "against": "Não recomendada"
+        },
+        "place": "Lugar na resposta",
+        "unsaid": "Não informado",
+        "met": "Sim",
+        "unmet": "Não",
+        "per": {
+          "month": "{price} por mês",
+          "year": "{price} por ano"
+        }
       }
     }
   },

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { TriangleAlert } from 'lucide-react';
-import { isLive, type SimulationRun } from '@/lib/simulation/setup';
+import type { SimulationRun } from '@/lib/simulation/setup';
 
 /** The failures with words of their own; the rest read as `failed`. */
 const FAILURES = ['ai_budget', 'provider', 'no_answers', 'no_audience', 'stopped'] as const;
@@ -11,7 +11,7 @@ type Failure = (typeof FAILURES)[number] | 'failed';
 const failureOf = (code: string | null): Failure =>
   FAILURES.find((known) => known === code) ?? 'failed';
 
-/** How the latest run stands: its progress while it goes, how it ended after. */
+/** A run under way, or why the latest one failed. */
 export function RunCard({ run }: { run: SimulationRun }) {
   const t = useTranslations('simulation.run');
   if (run.status === 'failed') {
@@ -26,13 +26,6 @@ export function RunCard({ run }: { run: SimulationRun }) {
           <p>{t(`failed.${failureOf(run.error)}`)}</p>
         </div>
       </div>
-    );
-  }
-  if (!isLive(run)) {
-    return (
-      <p role="status" className="rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10">
-        {t('done')}
-      </p>
     );
   }
   const { answersRead: read, answersTotal: total } = run;

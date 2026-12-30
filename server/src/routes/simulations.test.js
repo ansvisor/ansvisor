@@ -1,10 +1,8 @@
 import express from 'express';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
-const [assertBrandAccess, assertRole, getOrgPlan, start, run, readScreen, save] = Array.from(
-  { length: 7 },
-  () => vi.fn(),
-);
+const [assertBrandAccess, assertRole, getOrgPlan, start, run, readScreen, save, results, detail] =
+  Array.from({ length: 9 }, () => vi.fn());
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
   assertBrandAccess,
@@ -18,6 +16,7 @@ vi.mock('../lib/simulation/setup.js', () => ({
   readSetupScreen: readScreen,
   saveSetup: save,
 }));
+vi.mock('../lib/simulation/results.js', () => ({ readResults: results, readPrediction: detail }));
 const { default: router } = await import('./simulations.js');
 
 let server;
@@ -105,4 +104,29 @@ it("neither reads nor saves another organization's brand", async () => {
   expect((await setup(choice))[0]).toBe(404);
   expect(readScreen).not.toHaveBeenCalled();
   expect(save).not.toHaveBeenCalled();
+});
+
+const get = async (path) => {
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/b1/${path}`);
+  return [res.status, await res.json()];
+};
+
+it('shows the results to everyone who may see the brand, whatever their role', async () => {
+  assertRole.mockRejectedValue(refused({ status: 403 }));
+  results.mockResolvedValue({ run: null, rows: [] });
+  detail.mockResolvedValue({ id: PROMPT });
+  expect(await get('results')).toEqual([200, { run: null, rows: [] }]);
+  expect(await get(`predictions/${PROMPT}`)).toEqual([200, { id: PROMPT }]);
+  expect(detail).toHaveBeenCalledWith({ id: 'b1' }, PROMPT);
+});
+
+it("shows neither another organization's results nor a prediction that isn't the brand's", async () => {
+  detail.mockResolvedValue(null);
+  expect((await get(`predictions/${PROMPT}`))[0]).toBe(404);
+  expect((await get('predictions/nonsense'))[0]).toBe(404);
+  expect(detail).toHaveBeenCalledTimes(1);
+  assertBrandAccess.mockRejectedValue(refused({ status: 403 }));
+  expect((await get('results'))[0]).toBe(403);
+  expect((await get(`predictions/${PROMPT}`))[0]).toBe(403);
+  expect(results).not.toHaveBeenCalled();
 });

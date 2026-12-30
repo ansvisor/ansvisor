@@ -16,6 +16,7 @@ import type {
   SimulationRun,
   SimulationSetup,
 } from '@/lib/simulation/setup';
+import type { PredictionDetail, SimulationResults } from '@/lib/simulation/results';
 
 /**
  * Customer simulation (00813): its set-up through the API, which alone
@@ -30,7 +31,7 @@ type ApiResult<T> = { ok: true; data: T } | ReadFailure | { ok: false; failure: 
 /** Calls the API as the person; a failure comes back as a value. */
 async function callApi<T>(
   brandId: string,
-  path: 'setup' | 'runs',
+  path: 'setup' | 'runs' | 'results' | `predictions/${string}`,
   method: 'GET' | 'PUT' | 'POST',
   body?: unknown,
 ): Promise<ApiResult<T>> {
@@ -93,6 +94,25 @@ export async function getSimulationRun(brandId: string): Promise<SimulationRun |
         finishedAt: data.finished_at,
       }
     : null;
+}
+
+/** The latest finished run's results. Throws when they can't be read. */
+export async function getSimulationResults(brandId: string): Promise<SimulationResults> {
+  const read = await callApi<SimulationResults>(brandId, 'results', 'GET');
+  if (!read.ok) throw new Error(`simulation results: ${read.failure}`);
+  return read.data;
+}
+
+export type PredictionRead = { ok: true; prediction: PredictionDetail } | { ok: false };
+
+/** One question on one platform in detail. */
+export async function getSimulationPrediction(
+  brandId: string,
+  id: string,
+): Promise<PredictionRead> {
+  const path = `predictions/${encodeURIComponent(id)}` as const;
+  const read = await callApi<PredictionDetail>(brandId, path, 'GET');
+  return read.ok ? { ok: true, prediction: read.data } : { ok: false };
 }
 
 export type StartFailure = ApiFailure | Refusal;

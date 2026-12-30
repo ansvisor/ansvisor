@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
+import { readPrediction, readResults } from '../lib/simulation/results.js';
 import { runSimulation, startSimulation } from '../lib/simulation/run.js';
 import {
   CUSTOMER_COUNTS,
@@ -22,8 +23,13 @@ import {
  *   - POST /api/simulations/:brandId/runs: starts a run in the background
  *     (202 { runId }). 409 `not_set_up` before prompts are chosen, `running`
  *     while one is under way.
+ *   - GET /api/simulations/:brandId/results: the latest finished run, a row
+ *     for each prompt on each platform; `run` is null before the first;
+ *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
+ *     for one that isn't the brand's.
  *
- * A demo or stopped brand is refused before it gets here (demo-brand.js).
+ * Everyone who may see the brand reads the results, without the coefficients
+ * they were worked out with. A demo or stopped brand is refused before it gets here (demo-brand.js).
  * The web reads how a run stands itself, by row-level security.
  */
 
@@ -89,6 +95,29 @@ router.post('/:brandId/runs', async (req, res) => {
     return res.status(202).json({ runId: run.id });
   } catch (error) {
     return fail(req, res, error, 'simulation start error');
+  }
+});
+
+router.get('/:brandId/results', async (req, res) => {
+  try {
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    return res.json(await readResults(brand));
+  } catch (error) {
+    return fail(req, res, error, 'simulation results read error');
+  }
+});
+
+router.get('/:brandId/predictions/:id', async (req, res) => {
+  try {
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    const found = z.uuid().safeParse(req.params.id).success
+      ? await readPrediction(brand, req.params.id)
+      : null;
+    return found
+      ? res.json(found)
+      : res.status(404).json({ error: 'Not found', code: 'not_found' });
+  } catch (error) {
+    return fail(req, res, error, 'simulation prediction read error');
   }
 });
 

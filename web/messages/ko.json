@@ -23951,7 +23951,6 @@
       "choosing": "고객이 선택하는 중…",
       "progress": "시뮬레이션 진행 상황",
       "leave": "이 페이지를 떠나도 시뮬레이션은 계속됩니다.",
-      "done": "마지막 시뮬레이션이 끝났습니다.",
       "failedTitle": "마지막 시뮬레이션이 완료되지 않았습니다.",
       "failed": {
         "ai_budget": "이번 달 요금제의 AI 사용량을 모두 썼습니다. 읽은 내용은 보관되며, 갱신되면 이어서 진행합니다.",
@@ -23960,6 +23959,95 @@
         "no_audience": "이 질문들로는 고객을 만들지 못했습니다. 다른 질문을 골라 다시 시도하세요.",
         "stopped": "중간에 멈췄습니다. 다시 시작하면 멈춘 곳부터 이어집니다.",
         "failed": "문제가 발생했습니다. 다시 시작하면 멈춘 곳부터 이어집니다."
+      }
+    },
+    "tabs": {
+      "results": "결과",
+      "setup": "설정"
+    },
+    "results": {
+      "none": "아직 결과가 없습니다.",
+      "loadFailed": "지금은 이 결과를 불러올 수 없습니다.",
+      "untested": "아직 검증되지 않음",
+      "notForecast": "이것은 시뮬레이션이며 매출 예측이 아닙니다.",
+      "days": "{from}~{to}의 답변.",
+      "stages": {
+        "bofu": "선택하기(BOFU)",
+        "mofu": "비교하기(MOFU)",
+        "tofu": "알아보기(TOFU)"
+      },
+      "stageHelpLabel": "단계별로 측정하는 것",
+      "stageHelp": "단계마다 측정하는 것이 다릅니다. 선택하기: 고객이 누구를 선택했는지. 비교하기: 누구를 최종 후보에 올렸는지. 알아보기: 누구를 기억하는지.",
+      "bofu": {
+        "question": "고객 중 얼마나 우리를 선택했나요?",
+        "who": "누가 선택되었나요?",
+        "you": "우리를 선택함",
+        "why": "{count, plural, other {고객 #명}}이 우리를 선택하지 않은 이유"
+      },
+      "mofu": {
+        "question": "고객 중 얼마나 우리를 최종 후보에 올렸나요?",
+        "who": "누가 최종 후보에 올랐나요?",
+        "you": "우리를 최종 후보에 올림",
+        "why": "{count, plural, other {고객 #명}}이 우리를 최종 후보에 올리지 않은 이유"
+      },
+      "tofu": {
+        "question": "고객 중 얼마나 우리를 기억하나요?",
+        "who": "누가 기억되나요?",
+        "you": "우리를 기억함",
+        "why": "{count, plural, other {고객 #명}}이 우리를 기억하지 못하는 이유"
+      },
+      "tableHelp": "토픽 행은 해당 질문들의 평균입니다. 숫자를 누르면 이유를 볼 수 있습니다.",
+      "questionColumn": "질문",
+      "rivalColumn": "가장 강한 경쟁사",
+      "noTopic": "토픽 없음",
+      "openCell": "{question}, {platform}: {share}. 이유 보기",
+      "rivalCell": "{name}, {platform}에서 {share}",
+      "noRival": "없음",
+      "platforms": "AI 플랫폼",
+      "back": "모든 결과로 돌아가기",
+      "several": "한 고객이 여러 브랜드를 고를 수 있어 합계가 100%를 넘을 수 있습니다.",
+      "range": "예상 범위: {low}~{high}",
+      "rangeHelpLabel": "범위 계산 방법",
+      "rangeHelp": "고객과 확실히 알 수 없는 값을 바꿔 가며 같은 시험을 24번 더 했습니다. 대부분의 결과가 이 범위에 들었습니다.",
+      "outcomesTitle": "고객은 무엇을 했나요?",
+      "outcomes": {
+        "own": "우리를 선택함",
+        "rival": "경쟁사를 선택함",
+        "asked": "AI에게 다시 질문함",
+        "kept_looking": "계속 찾아봄",
+        "nobody": "아무도 선택하지 않음"
+      },
+      "whyHelp": "고객은 한 번씩만 세며, 선호한 브랜드와의 가장 큰 차이를 이유로 봅니다.",
+      "reasons": {
+        "absent": "답변에 우리가 언급되지 않음",
+        "unseen": "우리가 나오기 전에 읽기를 멈춤",
+        "must": "꼭 필요한 조건이 없음: {need}",
+        "opinion": "AI가 경쟁사를 더 강하게 추천함",
+        "unsaid": "{need}: 답변에 우리에 대한 언급이 없음",
+        "unmet": "{need}: 답변에서 충족하지 못한다고 함",
+        "taste": "개인 취향"
+      },
+      "facts": {
+        "title": "답변은 각 브랜드를 어떻게 말하나요?",
+        "help": "AI 답변만을 모든 브랜드에 같은 규칙으로 읽었습니다.",
+        "named": "언급된 답변",
+        "namedIn": "{total}개 중 {count}개",
+        "how": "설명 방식",
+        "tell": {
+          "best": "최고의 선택",
+          "recommended": "추천함",
+          "reserved": "조건부 추천",
+          "mentioned": "언급만 함",
+          "against": "추천하지 않음"
+        },
+        "place": "답변 속 순서",
+        "unsaid": "언급 없음",
+        "met": "예",
+        "unmet": "아니요",
+        "per": {
+          "month": "월 {price}",
+          "year": "연 {price}"
+        }
       }
     }
   },
