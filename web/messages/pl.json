@@ -22979,6 +22979,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Język odpowiedzi",
+      "otherLanguage": "W innym języku",
+      "answeredIn": "Język odpowiedzi: {language}",
+      "formLabel": "Jak pojawia się Państwa nazwa",
+      "form": {
+        "list": "Na liście",
+        "text": "W zdaniu",
+        "table": "W tabeli"
+      },
+      "label": "W odpowiedzi",
+      "clear": "Wyczyść",
+      "placeLabel": "Gdzie Twoja nazwa pojawia się po raz pierwszy",
+      "place": {
+        "beginning": "Na początku",
+        "middle": "W środku",
+        "end": "Na końcu"
+      }
+    },
     "chat": {
       "leastPlatform": "Która platforma AI wspomina o nas najrzadziej i dlaczego?",
       "insteadOfUs": "Którzy konkurenci są wymieniani zamiast nas?",
@@ -23008,6 +23027,46 @@
       "searchAnswers": "Szukaj promptów"
     },
     "overview": {
+      "language": {
+        "title": "Odpowiedzi w innym języku",
+        "tip": "Odpowiedzi, które przyszły w innym języku niż ich prompt, niezależnie od tego, czy wymieniają Państwa markę. Krótkie, mieszane lub niejasne odpowiedzi nie są oznaczane, a nazwy marek i produktów się nie liczą. Żaden wynik się nie zmienia.",
+        "none": "Liczba sprawdzonych odpowiedzi: {read, plural, one {#} few {#} many {#} other {#}}. Żadna nie przyszła w innym języku niż prompt.",
+        "lead": "Odpowiedzi w innym języku niż prompt: {other, plural, one {#} few {#} many {#} other {#}} z {read}.",
+        "of": "{other} z {read}",
+        "see": "Zobacz",
+        "seeRow": "Zobacz odpowiedzi w innym języku: {name}"
+      },
+      "naming": {
+        "language": "Język",
+        "view": "Widok",
+        "where": "Gdzie",
+        "how": "Jak"
+      },
+      "forms": {
+        "title": "Jak odpowiedzi wymieniają Państwa markę",
+        "tip": "Udział odpowiedzi, które wymieniają Państwa markę na liście, w zdaniu (także w nagłówku) lub w tabeli. Odpowiedź, która robi to na dwa sposoby, liczy się w obu, więc suma może przekroczyć 100%.",
+        "meaning": "Na liście lub w tabeli Państwa marka stoi obok innych. W zdaniu odpowiedź coś o niej mówi.",
+        "unknown": "Format nieznany",
+        "unknownTip": "Większość odpowiedzi z tej platformy przyszła bez formatowania, więc list i tabel nie da się odróżnić od zdań.",
+        "gaps": "{count, plural, one {# prompt pokazuje} few {# prompty pokazują} many {# promptów pokazuje} other {# promptu pokazuje}} konkurenta na liście lub w tabeli, a Państwa marki nigdy",
+        "show": "Pokaż",
+        "hide": "Ukryj",
+        "open": "Otwórz",
+        "openPrompt": "Otwórz odpowiedź na „{prompt}”",
+        "first": "{count, plural, one {Pokazano pierwszy.} few {Pokazano pierwsze #.} many {Pokazano pierwszych #.} other {Pokazano pierwsze #.}}",
+        "failed": "Nie udało się wczytać. Odśwież stronę, aby spróbować ponownie."
+      },
+      "place": {
+        "title": "Twoje miejsce w odpowiedzi",
+        "tip": "Gdzie Twoja nazwa pojawia się po raz pierwszy, według trzech równych części tekstu widocznego dla czytelnika. Linki i lista źródeł się nie liczą. Odpowiedzi poniżej 60 słów są pomijane. Pozycja to coś innego: ile marek odpowiedź wymienia przed Tobą.",
+        "countedFrom": "Liczone od {day}",
+        "notYet": "Odpowiedzi są tu liczone od następnego uruchomienia śledzenia.",
+        "lead": "W {share} {answers, plural, one {z # odpowiedzi, która Cię wymienia,} few {z # odpowiedzi, które Cię wymieniają,} many {z # odpowiedzi, które Cię wymieniają,} other {z # odpowiedzi, które Cię wymieniają,}} Twoja nazwa pojawia się na początku.",
+        "byPlatform": "Według platformy",
+        "withCompetitors": "Ty i Twoi konkurenci",
+        "all": "Pokaż wszystko",
+        "less": "Pokaż mniej"
+      },
       "sectionLabel": "Przegląd wzmianek",
       "loadError": "Nie udało się załadować przeglądu",
       "unavailable": "Dane o wzmiankach nie są jeszcze dostępne. Pojawią się po przetworzeniu danych o wzmiankach.",

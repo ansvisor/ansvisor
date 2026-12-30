@@ -16,6 +16,7 @@ import type { MentionSentiment } from '@/lib/mentions-list';
 import type { MentionsOverview } from '@/lib/mentions-overview';
 import { cn } from '@/lib/utils';
 import { getMentionsOverview } from '@/lib/visibility-reads';
+import { AnswerNamingCard } from './_answer-naming';
 import { AnswerReach } from './_answer-reach';
 import { CompetitorTable } from './_competitor-table';
 import { Headline } from './_headline';
@@ -152,6 +153,13 @@ export function MentionsOverviewTab({
               />
             )}
             <AnswerReach overview={overview} brand={brand} />
+            <AnswerNamingCard
+              brandId={brandId}
+              brand={brand}
+              query={query}
+              filters={filters}
+              stale={datedOnly}
+            />
             {/* Each card keeps its own height: the table grows with the platforms. */}
             <div className="grid items-start gap-3 xl:grid-cols-2">
               <TrendCard overview={overview} />

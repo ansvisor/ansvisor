@@ -6,6 +6,8 @@
 import { stripEntityMarkup } from './entity-markup.js';
 import { ownBrandNames } from './brand-aliases.js';
 import { withoutAnswerSources } from './answer-sources.js';
+import { formReader } from './answer-forms.js';
+import { placeReader, withoutClosingLinks } from './answer-place.js';
 import { givesAddress, siteNameRanges, siteStem } from './site-names.js';
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
@@ -38,11 +40,11 @@ const ownTerms = (brand) => [...ownBrandNames(brand), ...(brand?.domains || [])]
  * mentions), Google AI Mode's sources left out (answer-sources.js), URLs
  * stripped. A brand or competitor named after its site and called by its
  * first part is written out in full (site-names.js), so it is matched as its
- * name is.
+ * name is. `whole` is the answer the text is a part of, when it is one.
  */
-function matchableText(text, brand = null, competitors = []) {
+function matchableText(text, brand = null, competitors = [], whole = text) {
   return stripUrls(
-    withSiteNames(withoutAnswerSources(stripEntityMarkup(text)), brand, competitors, text),
+    withSiteNames(withoutAnswerSources(stripEntityMarkup(text)), brand, competitors, whole),
   );
 }
 
@@ -458,7 +460,7 @@ export function computeMentionPosition(text, brand, competitors = []) {
  * @param {'positive'|'neutral'|'negative'} sentiment - AI-analyzed sentiment
  * @param {Array<{ id: string, name: string, domain: string, aliases?: string[], aliasDomains?: string[] }>} [competitors] - Optional competitor list; aliases and aliasDomains are the names and domains merged into it (00543), matched as its own
  * @param {Map<string, { sentiment: string, reason?: string }> | null} [rivalSentiments] - How the answer's one analysis read each named competitor, by its id; their entries carry it
- * @returns {{ mentionCount: number, citationCount: number, citationPosition: number | null, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number }}
+ * @returns {{ mentionCount: number, citationCount: number, citationPosition: number | null, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number, mentionPlace: string | null, mentionForms: string[] | null }}
  */
 export function parseResponse(
   response,
@@ -471,7 +473,15 @@ export function parseResponse(
   const cleanText = matchableText(text, brand, competitors);
 
   // --- Brand mention count (on URL-stripped text to avoid double-counting) ---
-  const mentionCount = nameRanges(cleanText, ownTerms(brand)).length;
+  const ownRanges = nameRanges(cleanText, ownTerms(brand));
+  const mentionCount = ownRanges.length;
+  // --- Where in the answer a name first appears (#4241); never part of the score ---
+  const placeAt = placeReader(
+    matchableText(withoutClosingLinks(text), brand, competitors, text).trimEnd(),
+  );
+
+  // --- How it names each: in a list, a sentence or a table (#4242); not in the score either ---
+  const formsOf = formReader(cleanText);
 
   // --- Brand citation count (hostname-based, see countOwnDomainCitations) ---
   const citationCount = countOwnDomainCitations(citations, brand.domains);
@@ -495,7 +505,8 @@ export function parseResponse(
 
   // --- Competitor mentions (on URL-stripped text) ---
   const competitorMentions = competitors.map((comp) => {
-    const compMentions = nameRanges(cleanText, competitorTerms(comp)).length;
+    const compRanges = nameRanges(cleanText, competitorTerms(comp));
+    const compMentions = compRanges.length;
 
     // Same hostname rule as own citations and the Citations page: the old
     // substring check (url.includes(domain)) also matched the competitor's
@@ -524,6 +535,9 @@ export function parseResponse(
       citation_count: compCitations,
       visibility_score: compScore,
       mention_position: competitorPositions.get(comp.id) ?? null,
+      ...(compMentions > 0
+        ? { mention_place: placeAt(compRanges[0][0]), mention_forms: formsOf(compRanges) }
+        : {}),
       // How the answer treats the competitor, from the answer's one analysis
       // (analyzeAnswerSentimentAI); only on an entry it read.
       ...rivalSentimentFields(rivalSentiments?.get(comp.id), compMentions),
@@ -539,6 +553,8 @@ export function parseResponse(
     competitorMentions,
     mentionPosition,
     mentionedEntityCount,
+    mentionPlace: placeAt(ownRanges[0]?.[0]),
+    mentionForms: formsOf(ownRanges),
   };
 }
 

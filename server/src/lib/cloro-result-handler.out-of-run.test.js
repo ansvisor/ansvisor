@@ -7,13 +7,20 @@ import { describe, expect, it, vi } from 'vitest';
  */
 
 const order = vi.hoisted(() => []);
+const stored = vi.hoisted(() => []);
 vi.mock('../config/supabase.js', () => ({
   default: {
     from: () => ({
-      insert: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: { text: 'en iyi kahve hangisi' }, error: null }),
+        }),
+      }),
+      insert: (row) => ({
         select: () => ({
           single: async () => {
             order.push('insert');
+            stored.push(row);
             return { data: { id: 'result-1', created_at: '2026-12-01T10:00:00Z' }, error: null };
           },
         }),
@@ -55,6 +62,25 @@ describe('handleScraperResult and the rollups', () => {
     });
     expect(noteAnswerOutsideRun).toHaveBeenCalledWith('b1', '2026-12-01T10:00:00Z');
     expect(order).toEqual(['insert', 'citations', 'note']);
+  });
+});
+
+describe('handleScraperResult and the answer’s language', () => {
+  it('compares it with the prompt’s own', async () => {
+    await handleScraperResult({
+      aiResponse: {
+        text: 'If you want fresh coffee at home, there are three services worth a look. The first is best for small offices because you can pause it at any time, and the price is fair to all of them.',
+        citations: [],
+        model: 'gpt',
+      },
+      scraperId: 'chatgpt-web',
+      promptId: 'p1',
+      brandId: 'b1',
+      region: 'TR',
+      brandInfo: { brandName: 'Acme', domains: [] },
+      competitors: [],
+    });
+    expect(stored.at(-1)).toMatchObject({ answer_language: 'en', language_mismatch: true });
   });
 });
 

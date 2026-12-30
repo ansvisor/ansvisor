@@ -34,6 +34,7 @@ import { ResponseDrawer } from './_response-drawer';
 import { useMentionActions } from './_use-mention-actions';
 import type { useMentionsExport } from './_use-mentions-export';
 import { scheduleRead } from './_read-delay';
+import { NamingFilter } from '@/components/brand-visibility/naming-filter';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { readKey } from '@/components/brand-visibility/read-cache';
 import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
@@ -283,6 +284,7 @@ export function MentionsListTab({
         ]}
         onChange={(competitor) => patch({ competitor })}
       />
+      <NamingFilter value={table} onChange={patch} />
       <FilterSelect
         label={t('groupBy')}
         value={table.group}
