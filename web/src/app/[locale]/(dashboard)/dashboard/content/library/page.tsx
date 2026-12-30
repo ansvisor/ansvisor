@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useTrashUndo } from '@/hooks/use-trash-undo';
 import { Plus, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CardImage, CardImageScope } from '@/components/card-image';
@@ -116,6 +117,7 @@ interface LibraryRead {
 export default function ContentLibraryPage() {
   const t = useTranslations('contentEditor.library');
   const tNav = useTranslations('nav');
+  const saidDeleted = useTrashUndo();
   const tMadeIn = useTranslations('contentEditor.library.madeIn');
   const router = useRouter();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
@@ -506,7 +508,11 @@ export default function ContentLibraryPage() {
     setDeletePending(true);
     try {
       await deleteContentDraft(deleting.id);
-      toast.success(t('rowMenu.deleted', { title: titleOf(deleting) }));
+      saidDeleted(
+        t('rowMenu.deleted', { title: titleOf(deleting) }),
+        { kind: 'content', itemId: deleting.id },
+        reload,
+      );
       setDeleting(null);
       reload();
     } catch (err) {

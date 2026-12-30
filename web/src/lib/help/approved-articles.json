@@ -4364,6 +4364,9 @@
       "title": "Manage drafts in the Content Library",
       "route": "/dashboard/content/library",
       "keywords": [
+        "deleted draft",
+        "trash",
+        "restore a draft",
         "content library",
         "drafts",
         "draft status",
@@ -4384,7 +4387,7 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -4416,7 +4419,7 @@
         },
         {
           "heading": "The row menu",
-          "text": "- **Status**: set the draft to In progress, In review, Ready or Published. Ready works like the editor's Mark ready, and Published, not offered for archived drafts, asks for the page's live address. Moving a ready or published draft back to In progress or In review opens its task again. A published one also opens the action's Publish task again and stops its Live page being measured for the action.\n- **Export Word**, **Export Excel**, **Export CSV**, **Export HTML** or **Export Markdown** for that draft.\n- **Send to CMS**: send the draft to your CMS, except an archived one. Admins and managers can tick several rows to send up to 25 at once.\n- **Send to Archive** or **Restore**.\n- **Delete**: the draft leaves the Library for good, with its versions and suggestions. An Action Center task it was sent as stays.\n\nSend to CMS, archiving and deleting are for admins and managers."
+          "text": "- **Status**: set the draft to In progress, In review, Ready or Published. Ready works like the editor's Mark ready, and Published, not offered for archived drafts, asks for the page's live address. Moving a ready or published draft back to In progress or In review opens its task again. A published one also opens the action's Publish task again and stops its Live page being measured for the action.\n- **Export Word**, **Export Excel**, **Export CSV**, **Export HTML** or **Export Markdown** for that draft.\n- **Send to CMS**: send the draft to your CMS, except an archived one. Admins and managers can tick several rows to send up to 25 at once.\n- **Send to Archive** or **Restore**.\n- **Delete**: the draft moves to **Settings › Trash** for 30 days, or until you click **Undo**. Its Action Center task stays.\n\nSend to CMS, archiving and deleting are for admins and managers."
         },
         {
           "heading": "Export the list",
@@ -5051,12 +5054,14 @@
       "title": "Add your first brand",
       "route": "/dashboard/brands/new",
       "keywords": [
-        "two step setup",
-        "short setup",
-        "see your prompt ideas",
+        "four step setup",
+        "25 prompts",
+        "copy setup",
+        "copy a brand",
+        "same settings as another brand",
+        "brand template",
         "first questions",
         "pick questions",
-        "start picking",
         "compare page",
         "skip import",
         "bring prompts",
@@ -5117,15 +5122,15 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
-          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It takes a few minutes, and you need your brand's website. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has two or four steps: **Brand** and **Competitors**, or **Brand**, **Topics**, **Prompts** and **Competitors**. The top of the card names the step you're on and the next one, with a thin line that fills as you go. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
+          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It takes a few minutes, and you need your brand's website. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has four steps: **Brand**, **Topics**, **Prompts** and **Competitors**. The top of the card names the step you're on and the next one, with a thin line that fills as you go. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
         },
         {
-          "heading": "Setup in two steps",
-          "text": "Some workspaces, and every self-hosted install, set up in two steps:\n\n1. **Brand**: name, website, target country and target language.\n2. **Competitors**: tick the rivals to compare with, or add your own.\n\nTopics are chosen from your site meanwhile; change them any time in **Prompts › Topics**. If none can be found, the longer setup asks for them.\n\n**See your prompt ideas** opens **Prompt Suggestions**, where up to 100 questions your buyers ask AI are written, in about a minute. A short window shows your first week; **Start day 1** opens its first step. Add a question with **+**. Tracking starts within a minute of your first picks, and the answers arrive within minutes. On your first day, prompts you add later are asked the same way; after that, new prompts wait for the nightly run.\n\nBringing prompts from another tool? Use **Import** on **Tracked Prompts**."
+          "heading": "The four steps, then your first week",
+          "text": "1. **Brand**: name, website, target country and target language.\n2. **Topics**: what your customers ask AI about.\n3. **Prompts**: 25 come ticked, or as many as your plan has room for.\n4. **Competitors**: tick the rivals to compare with, or add your own.\n\n**Add Brand** goes through the same four steps.\n\nAs you finish, AI is asked your prompts and **Tracked** opens. The first card of your first week says your questions are being asked now; the rows fill in as the answers arrive, and the next cards open the first one with you. See **Your first week**."
         },
         {
           "heading": "On the cloud: the trial starts by itself",
@@ -5133,7 +5138,7 @@
         },
         {
           "heading": "On the cloud: choose how to start",
-          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the setup steps open; your brand's first run starts when you finish, or with your first picked prompts in the two-step setup.\n\nA self-hosted install has no such screen."
+          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the setup steps open; your brand's first run starts when you finish.\n\nA self-hosted install has no such screen."
         },
         {
           "heading": "The first-month offer, with the trial too",
@@ -5165,7 +5170,7 @@
         },
         {
           "heading": "Step 2: Topics",
-          "text": "On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.\n\nUncheck any that don't apply. Add your own with **+**, up to 10 topics; one still in the field goes along when you continue. **Continue with 6 topics** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.\n\nWith six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
+          "text": "On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.\n\nUncheck any that don't apply. Add your own with **+**, up to 10 topics; one still in the field goes along when you continue. **Continue with 6 topics** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.\n\nWith six topics, each starts with four or five of the 25 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
         },
         {
           "heading": "Coming from another tool",
@@ -5177,7 +5182,7 @@
         },
         {
           "heading": "Step 3: Prompts",
-          "text": "On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 18 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
+          "text": "On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 25 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
         },
         {
           "heading": "Going back to Topics",
@@ -5222,6 +5227,10 @@
         {
           "heading": "Add another brand later",
           "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same four steps, named in the same tabs; for an online store, **Product feed** is a fifth. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.\n\nAdmins and managers can open the demo brand any time from the brand menu: **Show the demo brand**, also in a workspace that never had one. It doesn't count as one of your brands."
+        },
+        {
+          "heading": "Copy the setup of another brand",
+          "text": "With **Add Brand**, **Copy the setup of** at the top starts the new brand from one of your other brands. Pick one, then tick what to take: topics, competitors, platforms and countries, content rules, alerts and table columns. **Prompts** is off at first.\n\nThe next steps open filled in. The old brand's name and website are replaced with the new one's, and **Was:** shows what changed. The page says how many prompts fit your plan, and ticks those. A copied prompt takes one place for each country, or one in a pitch project, which tracks its own country only. Nothing is tracked before you finish.\n\nA competitor that is the new brand itself is left out. Connections, keys, brand facts, results, content and members are never copied, and the brand you copy from doesn't change. Prompts stay in the language they were written in."
         }
       ]
     },
@@ -5445,6 +5454,8 @@
       "title": "Your first week",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "questions are being asked now",
+        "first ranking",
         "first week",
         "first week bar",
         "next step",
@@ -5471,19 +5482,19 @@
         "onboarding tour"
       ],
       "plan": "starter",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
-          "text": "A new brand's first seven days are ten small steps in a bar at the top of every page: **Keywords**, **Suggestions**, **Tracked**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. Right after setup, a window shows what the week holds; **Start day 1** opens the first step."
+          "text": "A new brand's first seven days are ten small steps in a bar at the top of every page: **Tracked**, **Suggestions**, **Keywords**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. Right after setup, **Tracked** opens with the first step's cards."
         },
         {
           "heading": "How a step works",
           "text": "On each step's page, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Next** and **Back** on the card move between them; **Next** may open a window for you, but tracks, writes or audits nothing by itself. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished."
         },
         {
-          "heading": "Keywords and suggestions",
-          "text": "**Keywords** opens the window for your own list: type or paste one keyword per line, press **Group keywords**, then have prompts written. No list? Press *I have no keyword list, let me pick from ready suggestions*.\n\nOn **Suggestions**, press **+** on the questions that fit you. AI is asked each one right away. The bar under the list counts to 25, or as many as your plan tracks, and then how many AI has answered."
+          "heading": "Tracked, Suggestions and Keywords",
+          "text": "**Tracked** shows the prompts from setup while AI is asked them. When the first answer is in, the card opens it with you.\n\n**Suggestions** has more questions: setup's 25 count already, and the bar under the list goes on to 50, or as many as your plan tracks. Press **+** on those that fit you, or **Pick the rest for me**. AI is asked each one right away.\n\n**Keywords** is optional: type or paste one keyword per line, press **Group keywords**, then have prompts written. No list? Press *I have no list, go to the next step*. Once your 50 are picked, both steps are ticked by themselves."
         },
         {
           "heading": "Content and Audit",
@@ -5495,7 +5506,7 @@
         },
         {
           "heading": "If you already have a prompt list",
-          "text": "Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 25."
+          "text": "Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 50."
         },
         {
           "heading": "How steps are ticked",
@@ -6260,6 +6271,7 @@
         "my own rules",
         "rules for prompts",
         "only buying questions",
+        "50 prompts",
         "25 prompts",
         "pick the rest for me",
         "first prompts",
@@ -6377,7 +6389,7 @@
         "chatgpt web searches as prompts"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -6388,8 +6400,8 @@
           "text": "Suggestions come from eight sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Track one to see its **Demand** level.\n- **Google Search Console**: queries people search, with impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: an online shop's questions about its categories and top products. The **Shopping** filter shows them.\n- **ChatGPT follow-ups**: questions ChatGPT suggests after your answers.\n- **ChatGPT fan-outs**: web searches ChatGPT ran while answering your prompts.\n- **Gaps**: prompts whose AI answers name rivals and rarely you.\n- **Prompt Data Sets**: prompts for your industry.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
         },
         {
-          "heading": "Your first 25 prompts",
-          "text": "For a new brand's first two weeks, a bar under the list counts the prompts you've picked, such as **8 of 25 picked**, for admins and managers. On a plan that tracks fewer than 25, it counts up to your plan's number.\n\nPress **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. AI is asked each one within a minute, on any day until you reach 25, so you don't wait for the daily run.\n\n**Pick the rest for me** adds what's missing in one go: for every five, two near a purchase, two comparing and one learning, spread over your topics. **×** closes the bar for good. Once all are picked, **See answers** opens your tracked prompts."
+          "heading": "Your first 50 prompts",
+          "text": "For a new brand's first two weeks, a bar under the list counts the prompts you've picked, those from setup included, such as **25 of 50 picked**, for admins and managers. On a plan that tracks fewer than 50, it counts up to your plan's number.\n\nPress **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. AI is asked each one within a minute, on any day until you reach 50, so you don't wait for the daily run.\n\n**Pick the rest for me** adds what's missing in one go: for every five, two near a purchase, two comparing and one learning, spread over your topics. **×** closes the bar for good. Once all are picked, **See answers** opens your tracked prompts."
         },
         {
           "heading": "Google searches on your first list",
@@ -6445,7 +6457,7 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nThe first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others.\n\nA prompt added with **+** gets its first results with the next daily run. A new brand's first 25 are asked within a minute."
+          "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nThe first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others.\n\nA prompt added with **+** gets its first results with the next daily run. A new brand's first 50 are asked within a minute."
         },
         {
           "heading": "Choose where to start",
@@ -6660,6 +6672,8 @@
       "title": "Topics tab for prompts grouped by theme",
       "route": "/dashboard/prompts/topics",
       "keywords": [
+        "trash",
+        "restore a topic",
         "topics",
         "topic",
         "add topic",
@@ -6684,7 +6698,7 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -6732,7 +6746,7 @@
         },
         {
           "heading": "Delete a topic",
-          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic."
+          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic. After that, **Settings › Trash** keeps it for 30 days: **Restore** gives it back the prompts that still have no topic."
         },
         {
           "heading": "Use topics for planning",
@@ -6745,6 +6759,16 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "deleted prompt",
+        "trash",
+        "restore a prompt",
+        "saved views",
+        "save filters",
+        "named view",
+        "views menu",
+        "save view",
+        "share a view",
+        "view changed",
         "how the score is made up",
         "why is my score low",
         "score breakdown",
@@ -6904,6 +6928,8 @@
         "figures for one platform"
       ],
       "synonyms": [
+        "saved filters",
+        "filter preset",
         "prompt list",
         "my prompts",
         "prompt table",
@@ -6914,7 +6940,7 @@
         "bulk topic"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -6938,7 +6964,11 @@
         },
         {
           "heading": "The table's toolbar",
-          "text": "The toolbar has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.\n\nA filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Competitor** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on."
+          "text": "The toolbar has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Views**, then the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.\n\nA filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Competitor** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on."
+        },
+        {
+          "heading": "Save your filters as a view",
+          "text": "Pick your filters, search, sort and columns, then choose **Save view** beside **Clear filters** and give it a name. **Views**, first in the filters' line, opens it again in one click; the date range stays the one you picked. **Keep my columns** saves the table's columns with it, and your own columns stay as they are.\n\nA view is yours alone. Admins and managers can tick **Share with everyone** on the brand; only they can change or delete a shared view. The **…** beside a view renames, shares or deletes it.\n\nIf you change a filter, the line above the table says **View changed**. Nothing is saved until you choose **Update**; **Save as new** keeps both, and **Undo** goes back. If a tag, location or competitor in a view no longer exists, the view opens without it and says so."
         },
         {
           "heading": "Prompt statuses",
@@ -7107,6 +7137,10 @@
         {
           "heading": "Open a prompt or act on it",
           "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Change topic…**, **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts. **source** and **source_detail** say where each prompt came from."
+        },
+        {
+          "heading": "Delete a prompt",
+          "text": "Admins and managers delete one prompt from its row's **…** menu, or several ticked at once. **Undo** in the message keeps them for 10 seconds. After that they stop being tracked and move, with their history, to **Settings › Trash**, where you can restore them for 30 days."
         }
       ]
     },

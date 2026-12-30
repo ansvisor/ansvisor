@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",
-      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat",
-      "seeIdeas": "Prompt önerilerinizi görün"
+      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat"
     },
     "trackingStarts": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
     "saved": "Kurulum kaydedildi. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "Kendi rakiplerinizi ekleyin",
       "add": "Ekle",
       "answersADay": "{prompts} Prompt × {platforms} platform: günde {answers} cevap.",
-      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
-      "brandReadyCompetitors": "Hazır: sırada rakipleriniz var"
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir."
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
@@ -1049,8 +1047,7 @@
       "body": "Ekranlarınızın ve e-postalarınızın dili. Hesap menüsünden istediğiniz zaman değiştirebilirsiniz. Markanızın hedef dili sonraki adımda ayrıca sorulur.",
       "continue": "Devam et",
       "failed": "Diliniz kaydedilemedi. Tekrar deneyin."
-    },
-    "trackingStartsWithPick": "Takip, sonraki ekranda seçeceğiniz ilk promptla başlar. İlk cevaplar dakikalar içinde gelir."
+    }
   },
   "planOffer": {
     "why": {
@@ -14234,7 +14231,7 @@
       "counting": "Bu konudaki Prompt'lar sayılıyor…",
       "prompts": "{count, plural, =0 {Bu konuda hiç prompt yok.} one {Bu konuda # prompt var. Silinmez: takibi ve sonuçları korunur, konusuz Prompt'lara taşınır.} other {Bu konuda # prompt var. Silinmezler: takipleri ve sonuçları korunur, konusuz Prompt'lara taşınırlar.}}",
       "promptsKept": "Prompt'ları silinmez: takipleri ve sonuçları korunur, konusuz Prompt'lara taşınırlar.",
-      "undoHint": "10 saniye boyunca geri alabilirsiniz.",
+      "undoHint": "30 gün boyunca Ayarlar › Çöp kutusu'ndan geri alabilirsiniz.",
       "keep": "Koru",
       "confirm": "Konuyu sil",
       "deleted": "Konu silindi",
@@ -14806,7 +14803,7 @@
         "delete": "Sil",
         "archived": "Arşivlendi: {title}",
         "restored": "Geri yüklendi: {title}",
-        "deleted": "Silindi: {title}",
+        "deleted": "Çöp kutusuna taşındı: {title}",
         "undo": "Geri Al",
         "failed": "Kaydedilemedi. Tekrar deneyin.",
         "forbidden": "Yalnızca yöneticiler ve müdürler içeriği arşivleyebilir veya silebilir.",
@@ -14994,7 +14991,7 @@
       },
       "deleteDialog": {
         "title": "\"{title}\" silinsin mi?",
-        "description": "Sürümleri ve önerileriyle birlikte Kütüphane'den tamamen kaldırılır. Gönderildiği Aksiyon Merkezi görevi kalır. Bu işlem geri alınamaz.",
+        "description": "Sürümleri ve önerileriyle çöp kutusuna taşınır, 30 gün sonra kalıcı olarak silinir. Gönderildiği Aksiyon Merkezi görevi kalır.",
         "cancel": "İptal",
         "confirm": "Sil"
       },
@@ -21885,7 +21882,8 @@
       "failed": "{count, plural, one {Prompt silinemedi.} other {Prompt'lar silinemedi.}}",
       "stopped": "{total} prompt'tan {deleted} tanesi silindi",
       "stoppedDescription": "Silme işlemi bir hata nedeniyle durduruldu. {kept, plural, one {Diğer prompt} other {Diğer # prompt}} listeye geri döndü; tekrar deneyebilirsiniz.",
-      "notDeleted": "{total} {total, plural, one {prompt'tan} other {prompt'tan}} {kept} tanesi silinemedi."
+      "notDeleted": "{total} {total, plural, one {prompt'tan} other {prompt'tan}} {kept} tanesi silinemedi.",
+      "tooLong": "Geçmişi çok uzun bir prompt'u çöp kutusuna taşımak çok uzun sürdü, bu yüzden silinmedi. Takibi hemen durdurmak için duraklatın ya da daha sonra tekrar deneyin."
     },
     "columns": {
       "added": "Eklendi",
@@ -21931,7 +21929,8 @@
         "metric": "Metrik",
         "location": "Konum",
         "add": "Ekle",
-        "locationLimit": "En fazla {count} konum sütunu."
+        "locationLimit": "En fazla {count} konum sütunu.",
+        "ofView": "Sırayı değiştirmek için sürükleyin ya da okları kullanın. Bunlar “{name}” görünümünün sütunları: değişiklikleriniz görünümü güncellediğinizde saklanır."
       },
       "tips": {
         "stage": "Prompt'un niyetine göre huni aşaması: TOFU (Öğren), MOFU (Karşılaştır) veya BOFU (Seç). Kodun üstüne gelince hangi sorular olduğu görünür. Hacmi analiz edilene kadar bir öneriden eklenen prompt yazıldığı aşamayı, diğerleri çizgi gösterir.",
@@ -22678,7 +22677,7 @@
       "title": "Prompt'u düzenle",
       "description": "Değişiklikler bir sonraki takip çalıştırmasından itibaren geçerli olur; geçmiş sonuçlar bu Prompt'a bağlı kalır.",
       "active": "Aktif — takip çalıştırmalarına dahil",
-      "confirmDelete": "Bu Prompt ve takip geçmişi silinsin mi?",
+      "confirmDelete": "Bu prompt silinsin mi? Geçmişiyle 30 gün çöp kutusunda kalır.",
       "keep": "Kalsın",
       "save": "Değişiklikleri kaydet",
       "updated": "Prompt güncellendi.",
@@ -22777,11 +22776,11 @@
       "competitionBars": "Rekabet 100 üzerinden {index}"
     },
     "deleteDialog": {
-      "titleOne": "Prompt ve geçmişi silinsin mi?",
-      "titleMany": "{count} Prompt ve geçmişleri silinsin mi?",
-      "bodyOne": "“{text}” ve takip sonuçları kaldırılacak.",
-      "bodyMany": "Bu Prompt'lar ve takip sonuçları kaldırılacak.",
-      "undoHint": "10 saniye içinde geri alabilirsiniz.",
+      "titleOne": "Bu prompt silinsin mi?",
+      "titleMany": "{count} prompt silinsin mi?",
+      "bodyOne": "“{text}” hemen takipten çıkar ve geçmişiyle çöp kutusuna taşınır.",
+      "bodyMany": "Prompt'lar hemen takipten çıkar ve geçmişleriyle çöp kutusuna taşınır.",
+      "undoHint": "30 gün boyunca Ayarlar › Çöp kutusu'ndan geri alabilirsiniz.",
       "keepThem": "Kalsınlar"
     },
     "bulkBar": {
@@ -29782,6 +29781,65 @@
         "self": "Bu kayıt, bağlandığınız kayıt. Kaldırırsanız dışarıda kalırsınız.",
         "not_found": "Bu adres artık listede değil."
       }
+    },
+    "trash": {
+      "title": "Çöp kutusu",
+      "tip": "Çöp kutusundakiler başka hiçbir yerde görünmez: listeler, sayılar, puanlar, dışa aktarmalar, API, MCP ve Sohbet. Takip edilmez ve planınızdan sayılmaz.",
+      "description": "Silinen prompt, konu ve içerikler {days} gün burada kalır, sonra kalıcı olarak silinir.",
+      "managersOnly": "Silinenleri yalnızca adminler ve yöneticiler görebilir ve geri alabilir.",
+      "loading": "Çöp kutusu yükleniyor",
+      "loadFailed": "Çöp kutusu yüklenemedi.",
+      "retry": "Yeniden dene",
+      "empty": "Çöp kutusu boş",
+      "emptyHint": "Bir prompt, konu ya da içerik sildiğinizde {days} gün burada bekler.",
+      "allBrands": "Tüm markalar",
+      "brand": "Marka",
+      "kinds": "Göster",
+      "tabs": {
+        "all": "Tümü",
+        "prompt": "Prompt'lar",
+        "topic": "Konular",
+        "content": "İçerikler"
+      },
+      "search": "Çöp kutusunda ara",
+      "closeSearch": "Aramayı kapat",
+      "noMatch": "Çöp kutusunda eşleşen bir şey yok.",
+      "columns": {
+        "item": "Silinen",
+        "deleted": "Silen",
+        "left": "Kalan",
+        "actions": "İşlemler"
+      },
+      "pickAll": "Tümünü seç",
+      "pick": "{title} öğesini seç",
+      "picked": "{count, plural, one {# öğe seçildi} other {# öğe seçildi}}",
+      "clearPicked": "Seçimi temizle",
+      "restore": "Geri al",
+      "deleteNow": "Kalıcı sil",
+      "deleteNowItem": "{title} öğesini kalıcı sil",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Konu",
+        "content": "İçerik"
+      },
+      "topicPrompts": "{count, plural, =0 {prompt'u yoktu} one {# prompt'u vardı} other {# prompt'u vardı}}",
+      "untitled": "Adsız",
+      "formerMember": "Eski üye",
+      "daysLeft": "{count, plural, one {# gün} other {# gün}}",
+      "capped": "{count, plural, one {Son silinen öğe gösteriliyor.} other {Son silinen # öğe gösteriliyor.}}",
+      "restored": "{count, plural, one {# öğe geri alındı} other {# öğe geri alındı}}",
+      "restoredWaiting": "{count, plural, one {Bir prompt yer bekliyor: planınızda takip edecek yer yok.} other {# prompt yer bekliyor: planınızda takip edecek yer yok.}}",
+      "restoredNoTopic": "{count, plural, one {Bir prompt, konusu silindiği için konusuz geldi.} other {# prompt, konuları silindiği için konusuz geldi.}}",
+      "restoreFailed": "{count, plural, one {# öğe geri alınamadı.} other {# öğe geri alınamadı.}}",
+      "restoreRole": "Rolünüz bunu silmenize izin veriyor ama geri almanıza izin vermiyor. Geri alması için bir admine başvurun.",
+      "restoreTooLong": "Geçmişi çok uzun olduğu için geri almak çok uzun sürdü. Hâlâ çöp kutusunda; daha sonra tekrar deneyin.",
+      "deletedNow": "{count, plural, one {# öğe kalıcı olarak silindi} other {# öğe kalıcı olarak silindi}}",
+      "deleteFailed": "{count, plural, one {# öğe silinemedi.} other {# öğe silinemedi.}}",
+      "confirmTitle": "{count, plural, one {Kalıcı olarak silinsin mi?} other {# öğe kalıcı olarak silinsin mi?}}",
+      "confirmOne": "“{title}” ve onunla saklanan her şey hemen silinir. Bu işlem geri alınamaz.",
+      "confirmMany": "Seçilenler ve onlarla saklanan her şey hemen silinir. Bu işlem geri alınamaz.",
+      "keep": "Kalsın",
+      "undo": "Geri al"
     }
   },
   "brands": {
@@ -29882,6 +29940,47 @@
         "hint": "İsteğe bağlı: Google ürün feed'i (XML) ya da mağazanızın CSV dışa aktarımı; her gün okunur. Daha sonra Ayarlar › Entegrasyonlar › Ürün kataloğu'ndan da ekleyebilirsiniz.",
         "add": "Feed'i ekle ve takibe başla",
         "skip": "Atla ve takibe başla"
+      },
+      "copy": {
+        "label": "Kurulumu kopyala <optional>(isteğe bağlı)</optional>",
+        "about": "Başka bir markanın kurulumunu kopyala",
+        "tip": "Yalnızca açabildiğiniz markalar listelenir ve kopyaladığınız marka hiç değişmez. Bağlantılar, anahtarlar, marka bilgileri, sonuçlar, içerikler ve üyeler kopyalanmaz. Kopyalanan her şeyi kaydedilmeden önce sonraki adımlarda görürsünüz.",
+        "none": "Sıfırdan başla",
+        "search": "Marka ara",
+        "noBrand": "Marka bulunamadı",
+        "loading": "Kurulumu okunuyor…",
+        "failed": "Bu markanın kurulumu şu anda okunamıyor. Yeniden seçin ya da sıfırdan başlayın.",
+        "what": "Neler kopyalansın",
+        "part": {
+          "topics": "Konular",
+          "competitors": "Rakipler",
+          "markets": "Platformlar ve ülkeler",
+          "rules": "İçerik kuralları",
+          "alerts": "Uyarılar",
+          "columns": "Tablo sütunları",
+          "prompts": "Prompt'lar"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# konu} other {# konu}}",
+          "competitors": "{count, plural, one {# rakip} other {# rakip}}",
+          "markets": "{platforms, plural, one {# platform} other {# platform}} · {countries, plural, one {# ülke} other {# ülke}}",
+          "rules": "{count, plural, one {# kural} other {# kural}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+          "none": "Kopyalanacak bir şey yok"
+        },
+        "marketsTip": "Ana ülkesi, aşağıda seçtiğiniz ülke olur. Her ek ülke, prompt başına bir prompt konumu daha kullanır.",
+        "rulesTip": "İçerik kuralları, güvenilir kaynaklar ve prompt önerisi kuralları. Markanın kendi terimleri kopyalanmaz.",
+        "promptsTip": "Her prompt'u Prompt'lar adımında görür, istemediklerinizin işaretini kaldırırsınız. Duraklatılmış prompt'lar alınmaz.",
+        "promptsMaxTip": "İlk {count} prompt'u Prompt'lar adımında görür, istemediklerinizin işaretini kaldırırsınız. Duraklatılmış prompt'lar alınmaz.",
+        "was": "Eskisi: {text}",
+        "topicsNote": "{brand} markasından kopyalandı, eski adın yerine bu markanın adı yazıldı. İstemediklerinizin işaretini kaldırın.",
+        "promptsFit": "Planınızda bu {count, plural, one {# prompt} other {# prompt}} içinden {fit} tanesine yer var, o yüzden {fit} tanesi işaretli. Fazladan işaretledikleriniz beklemeye alınır.",
+        "promptsAll": "{brand} markasından kopyalandı ve hepsi planınıza sığıyor. İstemediklerinizin işaretini kaldırın.",
+        "noTopic": "Konusuz",
+        "selfLeftOut": "{name} bu markanın kendisi olduğu için çıkarıldı.",
+        "alsoTitle": "{brand} markasından ayrıca kopyalananlar",
+        "alsoMarkets": "Prompt'lar {platforms, plural, one {# platformda} other {# platformda}} takip edilir, ülkeler: {countries}.",
+        "applyFailed": "Her şey kopyalanamadı. Ayarlar'dan yapabilirsiniz: {what}."
       }
     },
     "description": "Yapay zeka platformlarında takip ettiğiniz tüm markaları yönetin.",
@@ -36230,7 +36329,7 @@
     "nextStop": "İleri",
     "gotIt": "Anladım",
     "nameDone": "{name}, tamamlandı",
-    "noKeywordList": "Anahtar kelime listem yok, hazır prompt önerilerinden seçeyim",
+    "noKeywordList": "Listem yok, sonraki adıma geç",
     "names": {
       "keywords": "Kelimeler",
       "suggestions": "Öneriler",
@@ -36242,27 +36341,6 @@
       "connect": "Bağlantılar",
       "plan": "Plan",
       "team": "Ekip"
-    },
-    "welcome": {
-      "title": "İlk haftanız hazır",
-      "body": "{count} küçük adım, çoğu 10 dakikadan kısa. Sıradaki adım hep en üstteki çubukta durur.",
-      "pick": {
-        "when": "1. gün",
-        "title": "Seçin ve takip edin",
-        "body": "Kelimelerinizi ekleyin, size uygun soruları seçin. Cevapları her gün biz toplarız."
-      },
-      "read": {
-        "when": "2 – 3. gün",
-        "title": "Okuyun ve genişletin",
-        "body": "Nerede öneriliyorsunuz? ChatGPT başka neler soruyor?"
-      },
-      "act": {
-        "when": "4 – 7. gün",
-        "title": "Harekete geçin",
-        "body": "İçerik yazın, sitenizi denetleyin, sonucu ölçmek için verilerinizi bağlayın."
-      },
-      "after": "2. haftadan sonra yapılacakları kendi veriniz belirler.",
-      "start": "1. günü başlat"
     },
     "stops": {
       "keywords": {
@@ -36285,8 +36363,8 @@
           "body": "+ düğmesine bastığınız soru hemen takibe alınır."
         },
         "count": {
-          "title": "Kaç tane seçtiğiniz burada",
-          "body": "Eklediğiniz her soru AI’a hemen sorulur. 25 soru iyi bir başlangıç; seçmeye devam edin."
+          "title": "{more, plural, =0 {Kaç tane seçtiğiniz burada} one {# prompt daha ekleyebilirsiniz} other {# prompt daha ekleyebilirsiniz}}",
+          "body": "+ ile kendiniz ekleyin ya da kalanını bize bırakın. Eklenen prompt hemen sorulur."
         },
         "more": {
           "title": "Daha fazla fikir mi lazım?",
@@ -36294,6 +36372,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Sorularınız şu an soruluyor",
+          "body": "Cevaplar geldikçe aşağıdaki satırlar dolar. İlki gelince birlikte açalım."
+        },
         "filter": {
           "title": "Filtrelerle daraltın",
           "body": "Örneğin yalnızca hiç çıkmadığınız promptları görün."
@@ -36319,6 +36401,10 @@
         "down": {
           "title": "Aşağı kaydırıp detaylı inceleyin",
           "body": "Rakipleriniz, platformlar ve konular bu sayfada. Dilediğiniz zaman dönüp bakın."
+        },
+        "first": {
+          "title": "İlk sıralamanız",
+          "body": "İlk cevaplara göre rakiplerinizin yanındaki yeriniz. Çizgi 3. günden itibaren çıkar."
         }
       },
       "content": {
@@ -36535,5 +36621,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Görünümler",
+    "hint": "Kaydettiğiniz filtreleri açın",
+    "opened": "Görünüm: {name}",
+    "more": "{name} için seçenekler",
+    "loading": "Görünümleriniz okunuyor…",
+    "unavailable": "Görünümleriniz şu anda okunamıyor. Kapatıp yeniden deneyin.",
+    "empty": "Henüz görünüm yok",
+    "emptyHint": "Filtrelerinizi seçin, sonra Görünümü kaydet ile bir ad verin. Bir daha tek tıkla açılır.",
+    "allPrompts": "Tüm prompt'lar",
+    "mine": "Sizin",
+    "shared": "{brand} markasındaki herkesin",
+    "sharedHint": "Paylaşılan bir görünümü yalnızca adminler ve yöneticiler değiştirebilir ya da silebilir.",
+    "columns": "{count, plural, one {# sütun} other {# sütun}}",
+    "rename": "Yeniden adlandır",
+    "share": "Paylaş",
+    "unshare": "Paylaşmayı bırak",
+    "delete": "Sil",
+    "cancel": "Vazgeç",
+    "save": "Kaydet",
+    "confirm": "“{name}” silinsin mi?",
+    "confirmShared": "“{name}”, {brand} markasındaki herkes için silinsin mi?",
+    "changed": "Görünüm değişti",
+    "update": "Güncelle",
+    "saveNew": "Yeni olarak kaydet",
+    "undo": "Geri al",
+    "gone": "Artık olmadığı için çıkarıldı: {what}.",
+    "removed": "Kaldırılmış",
+    "saveView": "Görünümü kaydet",
+    "saveTitle": "Görünümü kaydet",
+    "name": "Ad",
+    "placeholder": "Örneğin: Geç kaldığımız satın alma soruları",
+    "holds": "Görünümün sakladıkları",
+    "keepColumns": "Sütunlarımı da sakla",
+    "shareWith": "{brand} markasındaki herkesle paylaş",
+    "shareHint": "Herkes açabilir; yalnızca adminler ve yöneticiler değiştirebilir ya da silebilir. Paylaşmazsanız yalnızca siz görürsünüz.",
+    "location": "Konum",
+    "search": "Arama",
+    "sort": "Sıralama",
+    "forbidden": "Paylaşılan bir görünümü yalnızca adminler ve yöneticiler değiştirebilir.",
+    "full": "Burada {count} görünüm saklayabilirsiniz. Yenisini kaydetmek için birini silin.",
+    "failed": "Kaydedilemedi. Yeniden deneyin."
   }
 }

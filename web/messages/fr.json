@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "Continuer avec {count, plural, one {# concurrent} other {# concurrents}}",
-      "startTracking": "Démarrer le suivi avec {count, plural, one {# concurrent} other {# concurrents}}",
-      "seeIdeas": "Voir vos idées de prompts"
+      "startTracking": "Démarrer le suivi avec {count, plural, one {# concurrent} other {# concurrents}}"
     },
     "trackingStarts": "Ensuite, choisissez comment commencer. Le suivi démarre {trial, select, yes {lorsque vous démarrez l'essai gratuit ou souscrivez un forfait} other {lorsque vous choisissez un forfait}}.",
     "saved": "Configuration enregistrée. Le suivi démarre {trial, select, yes {lorsque vous démarrez l'essai gratuit ou souscrivez un forfait} other {lorsque vous choisissez un forfait}}.",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "Ajoutez les vôtres",
       "add": "Ajouter",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plateforme} other {# plateformes}} : {answers, plural, one {# réponse} other {# réponses}} par jour.",
-      "firstAnswers": "Les premières réponses arrivent quelques minutes après la fin.",
-      "brandReadyCompetitors": "Prêt : place à vos concurrents"
+      "firstAnswers": "Les premières réponses arrivent quelques minutes après la fin."
     },
     "badge": {
       "trial": "Essai gratuit de {days} jours",
@@ -1049,8 +1047,7 @@
       "body": "La langue de vos écrans et de vos e-mails. Vous pouvez la changer à tout moment dans le menu du compte. La langue cible de votre marque vous sera demandée ensuite, séparément.",
       "continue": "Continuer",
       "failed": "Votre langue n'a pas pu être enregistrée. Réessayez."
-    },
-    "trackingStartsWithPick": "Le suivi commence avec le premier prompt que vous choisissez à l’écran suivant. Les premières réponses arrivent en quelques minutes."
+    }
   },
   "planOffer": {
     "why": {
@@ -14246,7 +14243,7 @@
       "counting": "Comptage des prompts dans cette thématique…",
       "prompts": "{count, plural, =0 {Aucun prompt dans cette thématique.} one {# prompt est dans cette thématique. Il n'est pas supprimé : il conserve son suivi et ses résultats, et est déplacé vers les prompts sans thématique.} other {# prompts sont dans cette thématique. Ils ne sont pas supprimés : ils conservent leur suivi et leurs résultats, et sont déplacés vers les prompts sans thématique.}}",
       "promptsKept": "Ses prompts ne sont pas supprimés : ils conservent leur suivi et leurs résultats, et sont déplacés vers les prompts sans thématique.",
-      "undoHint": "Vous pouvez annuler pendant 10 secondes.",
+      "undoHint": "Vous pouvez le restaurer depuis Paramètres › Corbeille pendant 30 jours.",
       "keep": "Conserver",
       "confirm": "Supprimer le sujet",
       "deleted": "Sujet supprimé",
@@ -14818,7 +14815,7 @@
         "delete": "Supprimer",
         "archived": "Archivé : {title}",
         "restored": "Restauré : {title}",
-        "deleted": "Supprimé : {title}",
+        "deleted": "Déplacé dans la corbeille : {title}",
         "undo": "Annuler",
         "failed": "Impossible d'enregistrer cette modification. Réessayez.",
         "forbidden": "Seuls les administrateurs et les gestionnaires peuvent archiver ou supprimer du Contenu.",
@@ -15006,7 +15003,7 @@
       },
       "deleteDialog": {
         "title": "Supprimer « {title} » ?",
-        "description": "Cet élément sera définitivement supprimé de la bibliothèque, ainsi que ses versions et suggestions. La tâche du Centre d'actions à laquelle il a été envoyé sera conservée. Cette action est irréversible.",
+        "description": "Il va dans la corbeille avec ses versions et suggestions, puis est supprimé définitivement après 30 jours. La tâche du Centre d’actions sous laquelle il a été envoyé reste.",
         "cancel": "Annuler",
         "confirm": "Supprimer"
       },
@@ -21897,7 +21894,8 @@
       "failed": "{count, plural, one {Échec de la suppression du prompt.} other {Échec de la suppression des prompts.}}",
       "stopped": "{deleted} sur {total} prompts supprimés",
       "stoppedDescription": "La suppression s'est arrêtée en raison d'une erreur. {kept, plural, one {L'autre prompt est} other {Les # autres prompts sont}} de retour dans la liste, vous pouvez donc réessayer.",
-      "notDeleted": "Impossible de supprimer {kept} sur {total} {total, plural, one {prompt} other {prompts}}."
+      "notDeleted": "Impossible de supprimer {kept} sur {total} {total, plural, one {prompt} other {prompts}}.",
+      "tooLong": "Un prompt à l’historique très long a mis trop de temps à passer dans la corbeille et n’a donc pas été supprimé. Mettez-le en pause pour arrêter le suivi tout de suite, ou réessayez plus tard."
     },
     "columns": {
       "added": "Ajouté",
@@ -21943,7 +21941,8 @@
         "metric": "Métrique",
         "location": "Lieu",
         "add": "Ajouter",
-        "locationLimit": "{count} colonnes de lieu au maximum."
+        "locationLimit": "{count} colonnes de lieu au maximum.",
+        "ofView": "Faites glisser ou utilisez les flèches pour réordonner. Ce sont les colonnes de la vue « {name} » : vos changements sont gardés quand vous la mettez à jour."
       },
       "tips": {
         "stage": "L'étape du tunnel du prompt, selon son intention : TOFU (Apprendre), MOFU (Comparer) ou BOFU (Choisir). Survolez un code pour voir ses questions. Tant que son volume n'est pas analysé, un prompt ajouté depuis une suggestion affiche l'étape pour laquelle il a été écrit ; les autres, un tiret.",
@@ -22690,7 +22689,7 @@
       "title": "Modifier le Prompt",
       "description": "Les modifications s'appliquent dès le prochain suivi ; les résultats passés restent liés à ce Prompt.",
       "active": "Actif — inclus dans les suivis",
-      "confirmDelete": "Supprimer ce Prompt et son historique de suivi ?",
+      "confirmDelete": "Supprimer ce prompt ? Il reste 30 jours dans la corbeille avec son historique.",
       "keep": "Le garder",
       "save": "Enregistrer les modifications",
       "updated": "Prompt mis à jour.",
@@ -22789,11 +22788,11 @@
       "competitionBars": "Concurrence {index} sur 100"
     },
     "deleteDialog": {
-      "titleOne": "Supprimer le Prompt et son historique ?",
-      "titleMany": "Supprimer {count} Prompts et leur historique ?",
-      "bodyOne": "« {text} » et ses résultats de suivi seront supprimés.",
-      "bodyMany": "Ces Prompts et leurs résultats de suivi seront supprimés.",
-      "undoHint": "Vous pouvez annuler pendant 10 secondes.",
+      "titleOne": "Supprimer ce prompt ?",
+      "titleMany": "Supprimer {count} prompts ?",
+      "bodyOne": "« {text} » n’est plus suivi dès maintenant et va dans la corbeille avec son historique.",
+      "bodyMany": "Ils ne sont plus suivis dès maintenant et vont dans la corbeille avec leur historique.",
+      "undoHint": "Vous pouvez restaurer depuis Paramètres › Corbeille pendant 30 jours.",
       "keepThem": "Les garder"
     },
     "bulkBar": {
@@ -29794,6 +29793,65 @@
         "self": "Cette entrée est celle par laquelle vous êtes connecté. La retirer vous verrouillerait.",
         "not_found": "Cette adresse n’est plus dans la liste."
       }
+    },
+    "trash": {
+      "title": "Corbeille",
+      "tip": "Ce qui est dans la corbeille n’apparaît nulle part ailleurs : ni dans les listes, les décomptes, les scores, les exports, l’API, MCP ou le Chat. Rien n’y est suivi ni compté dans votre forfait.",
+      "description": "Les prompts, sujets et contenus supprimés restent ici {days} jours, puis sont supprimés définitivement.",
+      "managersOnly": "Seuls les administrateurs et les managers peuvent voir et restaurer ce qui a été supprimé.",
+      "loading": "Chargement de la corbeille",
+      "loadFailed": "La corbeille n’a pas pu être chargée.",
+      "retry": "Réessayer",
+      "empty": "La corbeille est vide",
+      "emptyHint": "Quand vous supprimez un prompt, un sujet ou un contenu, il attend ici {days} jours.",
+      "allBrands": "Toutes les marques",
+      "brand": "Marque",
+      "kinds": "Afficher",
+      "tabs": {
+        "all": "Tout",
+        "prompt": "Prompts",
+        "topic": "Sujets",
+        "content": "Contenus"
+      },
+      "search": "Rechercher dans la corbeille",
+      "closeSearch": "Fermer la recherche",
+      "noMatch": "Rien dans la corbeille ne correspond.",
+      "columns": {
+        "item": "Supprimé",
+        "deleted": "Supprimé par",
+        "left": "Temps restant",
+        "actions": "Actions"
+      },
+      "pickAll": "Tout sélectionner",
+      "pick": "Sélectionner {title}",
+      "picked": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+      "clearPicked": "Effacer la sélection",
+      "restore": "Restaurer",
+      "deleteNow": "Supprimer",
+      "deleteNowItem": "Supprimer définitivement {title}",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Sujet",
+        "content": "Contenu"
+      },
+      "topicPrompts": "{count, plural, =0 {n’avait aucun prompt} one {avait # prompt} other {avait # prompts}}",
+      "untitled": "Sans titre",
+      "formerMember": "Ancien membre",
+      "daysLeft": "{count, plural, one {# jour} other {# jours}}",
+      "capped": "{count, plural, one {Le dernier élément supprimé est affiché.} other {Les # derniers éléments supprimés sont affichés.}}",
+      "restored": "{count, plural, one {# élément restauré} other {# éléments restaurés}}",
+      "restoredWaiting": "{count, plural, one {Un prompt attend une place : votre forfait n’en a plus pour le suivre.} other {# prompts attendent une place : votre forfait n’en a plus pour les suivre.}}",
+      "restoredNoTopic": "{count, plural, one {Un prompt n’a plus de sujet, car son sujet a été supprimé.} other {# prompts n’ont plus de sujet, car leurs sujets ont été supprimés.}}",
+      "restoreFailed": "{count, plural, one {# élément n’a pas pu être restauré.} other {# éléments n’ont pas pu être restaurés.}}",
+      "restoreRole": "Votre rôle vous permet de le supprimer, mais pas de le restaurer. Demandez à un administrateur de le faire.",
+      "restoreTooLong": "Son historique est très long et la restauration a pris trop de temps. Il est toujours dans la corbeille ; réessayez plus tard.",
+      "deletedNow": "{count, plural, one {# élément supprimé définitivement} other {# éléments supprimés définitivement}}",
+      "deleteFailed": "{count, plural, one {# élément n’a pas pu être supprimé.} other {# éléments n’ont pas pu être supprimés.}}",
+      "confirmTitle": "{count, plural, one {Supprimer définitivement ?} other {Supprimer définitivement # éléments ?}}",
+      "confirmOne": "« {title} » et tout ce qui est conservé avec sont supprimés maintenant. Cette action est irréversible.",
+      "confirmMany": "Les éléments et tout ce qui est conservé avec sont supprimés maintenant. Cette action est irréversible.",
+      "keep": "Conserver",
+      "undo": "Annuler"
     }
   },
   "brands": {
@@ -29894,6 +29952,47 @@
         "hint": "Facultatif : un flux de produits Google (XML) ou un export CSV de votre boutique, lu chaque jour. Vous pourrez aussi l'ajouter plus tard dans Paramètres › Intégrations › Catalogue de produits.",
         "add": "Ajouter le flux et commencer le suivi",
         "skip": "Ignorer et commencer le suivi"
+      },
+      "copy": {
+        "label": "Copier la configuration de <optional>(facultatif)</optional>",
+        "about": "Copier la configuration d’une autre marque",
+        "tip": "Seules les marques que vous pouvez ouvrir sont listées, et la marque source ne change jamais. Les connexions, clés, informations de marque, résultats, contenus et membres ne sont pas copiés. Vous voyez tout ce qui est copié aux étapes suivantes, avant l’enregistrement.",
+        "none": "Partir de zéro",
+        "search": "Rechercher une marque",
+        "noBrand": "Aucune marque trouvée",
+        "loading": "Lecture de sa configuration…",
+        "failed": "La configuration de cette marque ne peut pas être lue pour le moment. Choisissez-la à nouveau ou partez de zéro.",
+        "what": "Éléments à copier",
+        "part": {
+          "topics": "Sujets",
+          "competitors": "Concurrents",
+          "markets": "Plateformes et pays",
+          "rules": "Règles de contenu",
+          "alerts": "Alertes",
+          "columns": "Colonnes du tableau",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# sujet} other {# sujets}}",
+          "competitors": "{count, plural, one {# concurrent} other {# concurrents}}",
+          "markets": "{platforms, plural, one {# plateforme} other {# plateformes}} · {countries, plural, one {# pays} other {# pays}}",
+          "rules": "{count, plural, one {# règle} other {# règles}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Rien à copier"
+        },
+        "marketsTip": "Son pays principal devient celui que vous choisissez ci-dessous. Chaque pays supplémentaire utilise un emplacement de plus par prompt.",
+        "rulesTip": "Règles de contenu, sources fiables et règles pour les suggestions de prompts. Les termes propres à la marque ne sont pas copiés.",
+        "promptsTip": "Vous voyez chaque prompt à l’étape Prompts et décochez ceux dont vous ne voulez pas. Les prompts en pause sont laissés de côté.",
+        "promptsMaxTip": "Vous voyez les {count} premiers prompts à l’étape Prompts et décochez ceux dont vous ne voulez pas. Les prompts en pause sont laissés de côté.",
+        "was": "Avant : {text}",
+        "topicsNote": "Copié de {brand}, avec le nom de cette marque à la place de l’ancien. Décochez ce dont vous ne voulez pas.",
+        "promptsFit": "Votre forfait a de la place pour {fit} de ces {count, plural, one {# prompt} other {# prompts}} : {fit} sont donc cochés. Ceux que vous cochez en plus sont enregistrés en attente.",
+        "promptsAll": "Copiés de {brand}, et tous tiennent dans votre forfait. Décochez ceux dont vous ne voulez pas.",
+        "noTopic": "Sans sujet",
+        "selfLeftOut": "{name} est laissé de côté, car c’est cette marque.",
+        "alsoTitle": "Également copié de {brand}",
+        "alsoMarkets": "Les prompts sont suivis sur {platforms, plural, one {# plateforme} other {# plateformes}}, pays : {countries}.",
+        "applyFailed": "Tout n’a pas pu être copié. Vous pouvez le régler dans les Paramètres : {what}."
       }
     },
     "description": "Gérez toutes les marques que vous suivez sur les plateformes d'IA.",
@@ -36242,7 +36341,7 @@
     "nextStop": "Suivant",
     "gotIt": "Compris",
     "nameDone": "{name}, terminé",
-    "noKeywordList": "Je n’ai pas de liste de mots-clés, je choisis parmi les suggestions prêtes",
+    "noKeywordList": "Je n’ai pas de liste, passer à l’étape suivante",
     "names": {
       "keywords": "Mots-clés",
       "suggestions": "Suggestions",
@@ -36254,27 +36353,6 @@
       "connect": "Connexions",
       "plan": "Forfait",
       "team": "Équipe"
-    },
-    "welcome": {
-      "title": "Votre première semaine est prête",
-      "body": "{count} petites étapes, la plupart de moins de 10 minutes. La suivante vous attend toujours dans la barre du haut.",
-      "pick": {
-        "when": "Jour 1",
-        "title": "Choisissez et suivez",
-        "body": "Ajoutez vos mots-clés et choisissez les questions qui vous correspondent. Nous collectons les réponses de l’IA chaque jour."
-      },
-      "read": {
-        "when": "Jours 2 – 3",
-        "title": "Lisez et élargissez",
-        "body": "Où êtes-vous recommandé ? Que demande encore ChatGPT ?"
-      },
-      "act": {
-        "when": "Jours 4 – 7",
-        "title": "Passez à l’action",
-        "body": "Rédigez du contenu, auditez votre site et connectez vos données pour mesurer le résultat."
-      },
-      "after": "Dès la semaine 2, vos propres données décident de la suite.",
-      "start": "Commencer le jour 1"
     },
     "stops": {
       "keywords": {
@@ -36297,8 +36375,8 @@
           "body": "La question sur laquelle vous appuyez + est suivie aussitôt."
         },
         "count": {
-          "title": "Votre nombre de choix est ici",
-          "body": "Chaque question est posée à l’IA dès que vous l’ajoutez. 25 est un bon début ; continuez à choisir."
+          "title": "{more, plural, =0 {Votre nombre de choix est ici} one {Vous pouvez ajouter encore # prompt} many {Vous pouvez ajouter encore # prompts} other {Vous pouvez ajouter encore # prompts}}",
+          "body": "Ajoutez-les vous-même avec + ou laissez-nous le reste. Un prompt ajouté est posé aussitôt."
         },
         "more": {
           "title": "Besoin d’autres idées ?",
@@ -36306,6 +36384,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Vos questions sont posées en ce moment",
+          "body": "Les lignes ci-dessous se remplissent à mesure que les réponses arrivent. Nous ouvrirons la première ensemble."
+        },
         "filter": {
           "title": "Affinez avec les filtres",
           "body": "Par exemple, ne voyez que les Prompts où vous n’apparaissez jamais."
@@ -36331,6 +36413,10 @@
         "down": {
           "title": "Descendez pour voir le détail",
           "body": "Vos concurrents, les plateformes et vos sujets sont sur cette page. Revenez quand vous voulez."
+        },
+        "first": {
+          "title": "Votre premier classement",
+          "body": "Votre place à côté de vos concurrents dans les premières réponses. La courbe commence le 3e jour."
         }
       },
       "content": {
@@ -36547,5 +36633,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Vues",
+    "hint": "Ouvrir les filtres enregistrés",
+    "opened": "Vue : {name}",
+    "more": "Options de {name}",
+    "loading": "Lecture de vos vues…",
+    "unavailable": "Vos vues ne peuvent pas être lues pour le moment. Fermez ce menu et réessayez.",
+    "empty": "Aucune vue pour l’instant",
+    "emptyHint": "Choisissez vos filtres, puis Enregistrer la vue pour leur donner un nom. Ils se rouvrent en un clic.",
+    "allPrompts": "Tous les prompts",
+    "mine": "Les vôtres",
+    "shared": "Tout le monde sur {brand}",
+    "sharedHint": "Seuls les admins et les managers peuvent modifier ou supprimer une vue partagée.",
+    "columns": "{count, plural, one {# colonne} other {# colonnes}}",
+    "rename": "Renommer",
+    "share": "Partager",
+    "unshare": "Ne plus partager",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "confirm": "Supprimer « {name} » ?",
+    "confirmShared": "Supprimer « {name} » pour tout le monde sur {brand} ?",
+    "changed": "Vue modifiée",
+    "update": "Mettre à jour",
+    "saveNew": "Enregistrer comme nouvelle",
+    "undo": "Annuler les changements",
+    "gone": "N’existe plus, donc laissé de côté : {what}.",
+    "removed": "Supprimé",
+    "saveView": "Enregistrer la vue",
+    "saveTitle": "Enregistrer la vue",
+    "name": "Nom",
+    "placeholder": "Par exemple : En retard sur les questions d’achat",
+    "holds": "Ce que la vue garde",
+    "keepColumns": "Garder mes colonnes",
+    "shareWith": "Partager avec tout le monde sur {brand}",
+    "shareHint": "Tout le monde peut l’ouvrir ; seuls les admins et les managers peuvent la modifier ou la supprimer. Non partagée, vous seul la voyez.",
+    "location": "Lieu",
+    "search": "Recherche",
+    "sort": "Tri",
+    "forbidden": "Seuls les admins et les managers peuvent modifier une vue partagée.",
+    "full": "Vous pouvez garder {count} vues ici. Supprimez-en une pour en enregistrer une autre.",
+    "failed": "Enregistrement impossible. Réessayez."
   }
 }

@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
-      "startTracking": "开始跟踪 {count, plural, other {# 个竞争对手}}",
-      "seeIdeas": "查看提示词建议"
+      "startTracking": "开始跟踪 {count, plural, other {# 个竞争对手}}"
     },
     "trackingStarts": "接下来，请选择开始方式。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
     "saved": "设置已保存。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "自行添加",
       "add": "添加",
       "answersADay": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。",
-      "firstAnswers": "完成后几分钟内即可收到首批回答。",
-      "brandReadyCompetitors": "已就绪：接下来是您的竞争对手"
+      "firstAnswers": "完成后几分钟内即可收到首批回答。"
     },
     "badge": {
       "trial": "{days} 天免费试用",
@@ -1049,8 +1047,7 @@
       "body": "这是您的界面和邮件所用的语言，可随时在账户菜单中更改。品牌的目标语言会在下一步单独设置。",
       "continue": "继续",
       "failed": "无法保存您的语言，请重试。"
-    },
-    "trackingStartsWithPick": "您在下一个页面选择第一个提示词后，跟踪随即开始。首批回答会在几分钟内到达。"
+    }
   },
   "planOffer": {
     "why": {
@@ -14190,7 +14187,7 @@
       "counting": "正在统计此主题中的 Prompt…",
       "prompts": "{count, plural, =0 {此主题中没有 Prompt。} other {此主题中有 # 个 Prompt。它们不会被删除：将保留其跟踪和结果，并移至无主题的 Prompt。}}",
       "promptsKept": "其 Prompt 不会被删除：将保留其跟踪和结果，并移至无主题的 Prompt。",
-      "undoHint": "您可以在 10 秒内撤销。",
+      "undoHint": "30 天内可在“设置 › 回收站”中恢复。",
       "keep": "保留",
       "confirm": "删除主题",
       "deleted": "主题已删除",
@@ -14762,7 +14759,7 @@
         "delete": "删除",
         "archived": "已归档：{title}",
         "restored": "已恢复：{title}",
-        "deleted": "已删除：{title}",
+        "deleted": "已移至回收站：{title}",
         "undo": "撤销",
         "failed": "无法保存，请重试。",
         "forbidden": "仅管理员和经理可以归档或删除内容。",
@@ -14950,7 +14947,7 @@
       },
       "deleteDialog": {
         "title": "删除“{title}”？",
-        "description": "该内容将永久从文库中移除，包括其版本和建议。作为操作中心任务发送的内容将保留。此操作无法撤销。",
+        "description": "它会连同版本和建议移至回收站，30 天后永久删除。已发送到行动中心的任务会保留。",
         "cancel": "取消",
         "confirm": "删除"
       },
@@ -21841,7 +21838,8 @@
       "failed": "{count, plural, other {删除 Prompt 失败。}}",
       "stopped": "已删除 {deleted} / {total} 个 Prompt",
       "stoppedDescription": "删除因出错而停止。{kept, plural, other {其余 # 个 Prompt}}已返回列表中，您可以重试。",
-      "notDeleted": "{total} 个 {total, plural, other {Prompt}} 中有 {kept} 个无法删除。"
+      "notDeleted": "{total} 个 {total, plural, other {Prompt}} 中有 {kept} 个无法删除。",
+      "tooLong": "某个提示词的历史记录很长，移至回收站耗时过久，因此未被删除。您可以先暂停它以立即停止跟踪，或稍后重试。"
     },
     "columns": {
       "added": "添加时间",
@@ -21887,7 +21885,8 @@
         "metric": "指标",
         "location": "位置",
         "add": "添加",
-        "locationLimit": "最多 {count} 个位置列。"
+        "locationLimit": "最多 {count} 个位置列。",
+        "ofView": "拖动或使用箭头调整顺序。这些是视图“{name}”的列：更新视图后，您的更改才会保留。"
       },
       "tips": {
         "stage": "按意图划分的 Prompt 漏斗阶段：TOFU（了解）、MOFU（比较）或 BOFU（选择）。将鼠标悬停在代码上可查看其问题类型。在搜索量分析完成前，从建议中添加的 Prompt 显示其编写时针对的阶段，其他显示为“—”。",
@@ -22634,7 +22633,7 @@
       "title": "编辑 Prompt",
       "description": "更改将从下一次追踪运行起生效；过往结果仍保留在此 Prompt 下。",
       "active": "启用——纳入追踪运行",
-      "confirmDelete": "删除此 Prompt 及其追踪历史？",
+      "confirmDelete": "删除此 Prompt？它会连同历史记录在回收站保留 30 天。",
       "keep": "保留",
       "save": "保存更改",
       "updated": "Prompt 已更新。",
@@ -22733,11 +22732,11 @@
       "competitionBars": "竞争度 {index}/100"
     },
     "deleteDialog": {
-      "titleOne": "删除 Prompt 及其历史？",
-      "titleMany": "删除 {count} 个 Prompt 及其历史？",
-      "bodyOne": "“{text}”及其追踪结果将被删除。",
-      "bodyMany": "这些 Prompt 及其追踪结果将被删除。",
-      "undoHint": "10 秒内可撤销。",
+      "titleOne": "删除此 Prompt？",
+      "titleMany": "删除 {count} 个 Prompt？",
+      "bodyOne": "“{text}”会立即停止跟踪，并连同其历史记录移至回收站。",
+      "bodyMany": "它们会立即停止跟踪，并连同历史记录移至回收站。",
+      "undoHint": "30 天内可在“设置 › 回收站”中恢复。",
       "keepThem": "保留"
     },
     "bulkBar": {
@@ -29738,6 +29737,65 @@
         "self": "该条目正是您当前连接所用的地址。移除它会把您锁在外面。",
         "not_found": "该地址已不在列表中。"
       }
+    },
+    "trash": {
+      "title": "回收站",
+      "tip": "回收站中的内容不会出现在其他任何地方：列表、计数、得分、导出、API、MCP 和聊天中都没有。它们不会被跟踪，也不计入您的套餐。",
+      "description": "已删除的 Prompt、主题和内容会在此保留 {days} 天，之后将永久删除。",
+      "managersOnly": "只有管理员和经理可以查看和恢复已删除的内容。",
+      "loading": "正在加载回收站",
+      "loadFailed": "无法加载回收站。",
+      "retry": "重试",
+      "empty": "回收站为空",
+      "emptyHint": "您删除 Prompt、主题或内容后，它们会在此保留 {days} 天。",
+      "allBrands": "所有品牌",
+      "brand": "品牌",
+      "kinds": "显示",
+      "tabs": {
+        "all": "全部",
+        "prompt": "Prompt",
+        "topic": "主题",
+        "content": "内容"
+      },
+      "search": "搜索回收站",
+      "closeSearch": "关闭搜索",
+      "noMatch": "回收站中没有匹配项。",
+      "columns": {
+        "item": "已删除",
+        "deleted": "删除者",
+        "left": "剩余时间",
+        "actions": "操作"
+      },
+      "pickAll": "全选",
+      "pick": "选择 {title}",
+      "picked": "{count, plural, other {已选择 # 项}}",
+      "clearPicked": "清除选择",
+      "restore": "恢复",
+      "deleteNow": "永久删除",
+      "deleteNowItem": "永久删除 {title}",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "主题",
+        "content": "内容"
+      },
+      "topicPrompts": "{count, plural, =0 {没有 Prompt} other {曾有 # 个 Prompt}}",
+      "untitled": "无标题",
+      "formerMember": "前成员",
+      "daysLeft": "{count, plural, other {# 天}}",
+      "capped": "{count, plural, other {显示最近删除的 # 项。}}",
+      "restored": "{count, plural, other {已恢复 # 项}}",
+      "restoredWaiting": "{count, plural, other {# 个 Prompt 正在等待名额：您的套餐没有空间跟踪。}}",
+      "restoredNoTopic": "{count, plural, other {# 个 Prompt 现在没有主题，因为其主题已被删除。}}",
+      "restoreFailed": "{count, plural, other {# 项无法恢复。}}",
+      "restoreRole": "您的角色可以删除它，但不能恢复。请让管理员恢复。",
+      "restoreTooLong": "它的历史记录很长，恢复耗时过久。它仍在回收站中，请稍后重试。",
+      "deletedNow": "{count, plural, other {已永久删除 # 项}}",
+      "deleteFailed": "{count, plural, other {# 项无法删除。}}",
+      "confirmTitle": "{count, plural, other {永久删除 # 项？}}",
+      "confirmOne": "“{title}”及随其保存的所有内容将立即删除。此操作无法撤销。",
+      "confirmMany": "所选项目及随其保存的所有内容将立即删除。此操作无法撤销。",
+      "keep": "保留",
+      "undo": "撤销"
     }
   },
   "brands": {
@@ -29838,6 +29896,47 @@
         "hint": "可选：Google 产品 Feed（XML）或商店导出的 CSV，每天读取。之后也可以在“设置 › 集成 › 产品目录”中添加。",
         "add": "添加 Feed 并开始追踪",
         "skip": "跳过并开始追踪"
+      },
+      "copy": {
+        "label": "复制以下品牌的设置<optional>（可选）</optional>",
+        "about": "复制另一个品牌的设置",
+        "tip": "仅列出您可以打开的品牌，源品牌不会有任何变化。连接、密钥、品牌信息、结果、内容和成员不会被复制。保存之前，您可以在后续步骤中查看所有复制的内容。",
+        "none": "从头开始",
+        "search": "搜索品牌",
+        "noBrand": "未找到品牌",
+        "loading": "正在读取其设置…",
+        "failed": "暂时无法读取该品牌的设置。请重新选择，或从头开始。",
+        "what": "要复制的内容",
+        "part": {
+          "topics": "主题",
+          "competitors": "竞争对手",
+          "markets": "平台和国家/地区",
+          "rules": "内容规则",
+          "alerts": "提醒",
+          "columns": "表格列",
+          "prompts": "Prompt"
+        },
+        "amount": {
+          "topics": "{count, plural, other {# 个主题}}",
+          "competitors": "{count, plural, other {# 个竞争对手}}",
+          "markets": "{platforms, plural, other {# 个平台}} · {countries, plural, other {# 个国家/地区}}",
+          "rules": "{count, plural, other {# 条规则}}",
+          "prompts": "{count, plural, other {# 个 Prompt}}",
+          "none": "没有可复制的内容"
+        },
+        "marketsTip": "其主要国家/地区会变为您在下方选择的国家/地区。每多一个国家/地区，每个 Prompt 会多占用一个位置。",
+        "rulesTip": "内容规则、可信来源和 Prompt 建议规则。品牌自有术语不会被复制。",
+        "promptsTip": "您可以在 Prompt 步骤查看每个 Prompt，并取消勾选不需要的。已暂停的 Prompt 不包含在内。",
+        "promptsMaxTip": "您可以在 Prompt 步骤查看前 {count} 个 Prompt，并取消勾选不需要的。已暂停的 Prompt 不包含在内。",
+        "was": "原文：{text}",
+        "topicsNote": "复制自{brand}，旧名称已换成此品牌的名称。请取消勾选不需要的内容。",
+        "promptsFit": "您的套餐可容纳这 {count, plural, other {# 个 Prompt}}中的 {fit} 个，因此已勾选 {fit} 个。多勾选的会以等待状态保存。",
+        "promptsAll": "复制自{brand}，全部都在您的套餐范围内。请取消勾选不需要的。",
+        "noTopic": "无主题",
+        "selfLeftOut": "{name}就是此品牌，因此未包含。",
+        "alsoTitle": "同时从{brand}复制",
+        "alsoMarkets": "这些 Prompt 将在 {platforms, plural, other {# 个平台}}上跟踪，国家/地区：{countries}。",
+        "applyFailed": "部分内容未能复制。您可以在“设置”中进行设置：{what}。"
       }
     },
     "description": "管理您在各 AI 平台上追踪的所有品牌。",
@@ -36186,7 +36285,7 @@
     "nextStop": "下一个",
     "gotIt": "知道了",
     "nameDone": "{name}，已完成",
-    "noKeywordList": "我没有关键词列表，从现成的建议中选择",
+    "noKeywordList": "我没有列表，进入下一步",
     "names": {
       "keywords": "关键词",
       "suggestions": "建议",
@@ -36198,27 +36297,6 @@
       "connect": "连接",
       "plan": "套餐",
       "team": "团队"
-    },
-    "welcome": {
-      "title": "您的第一周已准备就绪",
-      "body": "{count} 个小步骤，大多不到 10 分钟。下一步始终显示在顶部的栏中。",
-      "pick": {
-        "when": "第 1 天",
-        "title": "选择并跟踪",
-        "body": "添加您的关键词，选择适合您的问题。我们每天收集 AI 的回答。"
-      },
-      "read": {
-        "when": "第 2 – 3 天",
-        "title": "阅读并拓展",
-        "body": "您在哪里被推荐？ChatGPT 还会问什么？"
-      },
-      "act": {
-        "when": "第 4 – 7 天",
-        "title": "采取行动",
-        "body": "撰写内容、审计网站，并连接数据来衡量结果。"
-      },
-      "after": "从第 2 周起，由您自己的数据决定该做什么。",
-      "start": "开始第 1 天"
     },
     "stops": {
       "keywords": {
@@ -36241,8 +36319,8 @@
           "body": "点击 + 的问题会立即开始跟踪。"
         },
         "count": {
-          "title": "这里显示您选了多少",
-          "body": "每个问题一经添加就会立即向 AI 提问。25 个是个好的开始，请继续选择。"
+          "title": "{more, plural, =0 {这里显示您选了多少} other {您还可以添加 # 个提示词}}",
+          "body": "点击 + 自行添加，或把剩下的交给我们。添加的提示词会立即向 AI 提问。"
         },
         "more": {
           "title": "需要更多想法？",
@@ -36250,6 +36328,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "正在向 AI 提出您的问题",
+          "body": "回答到达后，下面的行会逐一填充。我们会一起打开第一条。"
+        },
         "filter": {
           "title": "用筛选缩小范围",
           "body": "例如，只查看您从未出现的 Prompt。"
@@ -36275,6 +36357,10 @@
         "down": {
           "title": "向下滚动查看详情",
           "body": "您的竞争对手、平台和主题都在此页面。可随时回来查看。"
+        },
+        "first": {
+          "title": "您的首次排名",
+          "body": "您在首批回答中与竞争对手并列的位置。趋势线从第 3 天开始显示。"
         }
       },
       "content": {
@@ -36491,5 +36577,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "视图",
+    "hint": "打开您保存的筛选条件",
+    "opened": "视图：{name}",
+    "more": "{name}的选项",
+    "loading": "正在读取您的视图…",
+    "unavailable": "暂时无法读取您的视图。请关闭后重试。",
+    "empty": "还没有视图",
+    "emptyHint": "选好筛选条件，再点“保存视图”为其命名。以后一键即可打开。",
+    "allPrompts": "全部 Prompt",
+    "mine": "我的",
+    "shared": "{brand}的所有人",
+    "sharedHint": "只有管理员和经理可以更改或删除共享视图。",
+    "columns": "{count, plural, other {# 列}}",
+    "rename": "重命名",
+    "share": "共享",
+    "unshare": "停止共享",
+    "delete": "删除",
+    "cancel": "取消",
+    "save": "保存",
+    "confirm": "删除“{name}”？",
+    "confirmShared": "为{brand}的所有人删除“{name}”？",
+    "changed": "视图已更改",
+    "update": "更新",
+    "saveNew": "另存为新视图",
+    "undo": "撤销",
+    "gone": "已不存在，因此未包含：{what}。",
+    "removed": "已移除",
+    "saveView": "保存视图",
+    "saveTitle": "保存视图",
+    "name": "名称",
+    "placeholder": "例如：购买类问题中落后的 Prompt",
+    "holds": "视图保留的内容",
+    "keepColumns": "保留我的列",
+    "shareWith": "与{brand}的所有人共享",
+    "shareHint": "所有人都可以打开；只有管理员和经理可以更改或删除。不共享则只有您能看到。",
+    "location": "地区",
+    "search": "搜索",
+    "sort": "排序",
+    "forbidden": "只有管理员和经理可以更改共享视图。",
+    "full": "这里最多可保留 {count} 个视图。请先删除一个再保存。",
+    "failed": "未能保存。请重试。"
   }
 }

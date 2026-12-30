@@ -1,15 +1,14 @@
 /**
- * The prompts picked on a brand's first day, and its first 25, asked within
+ * The prompts picked on a brand's first day, and its first 50, asked within
  * a minute.
  *
- * Setup is two steps now (brand, competitors; owner, 2026-12-27): it ends on
- * Prompt Suggestions with nothing tracked yet, and tracking starts with the
- * first prompt picked there, not at the next nightly run. The web app says so
- * each time it saves prompts (POST /api/internal/new-prompt-volumes with
+ * Setup asks its own 25 as it ends (owner, 2026-12-30) and leads on to Prompt
+ * Suggestions for as many more; those are asked as they are picked, not at
+ * the next nightly run. The web app says so each time it saves prompts (POST /api/internal/new-prompt-volumes with
  * `firstPicks`); the picks made close together go in one run,
  * FIRST_PICKS_DELAY_MS after the last.
  *
- * The first of these is the brand's first run (first-run.js): every prompt
+ * Where setup started none, the first of these is the brand's first run (first-run.js): every prompt
  * tracked by then, with what a first run sets off. Later ones ask only the
  * prompts with no answers yet. Until the brand's first day is over
  * (isFirstDay), at most FIRST_PICKS_RUNS more runs. After it, only for the
@@ -37,13 +36,13 @@ export const FIRST_PICKS_DELAY_MS = 30_000;
 export const FIRST_PICKS_RUNS = 6;
 
 /** The first prompts a new brand is led to pick, and for how long (web/src/lib/onboarding/first-prompts.ts). */
-export const FIRST_PICKS_GOAL = 25;
+export const FIRST_PICKS_GOAL = 50;
 export const FIRST_PICKS_DAYS = 14;
 
 /** The same guard over those days, the first day's runs included. */
 export const FIRST_PICKS_GOAL_RUNS = 12;
 
-/** Brand id → its next run: the timer, and whether a pick toward the first 25 is in it. */
+/** Brand id → its next run: the timer, and whether a pick toward the first prompts is in it. */
 const waiting = new Map();
 
 const DAY_MS = 24 * 60 * 60 * 1000;

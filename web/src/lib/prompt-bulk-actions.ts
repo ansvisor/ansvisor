@@ -124,6 +124,8 @@ export interface BatchDeleteResult {
   keptIds: string[];
   /** A call failed, so the run stopped there. */
   failed: boolean;
+  /** One's history outran the database's time limit: it stayed, and the run went on. */
+  tooLong: boolean;
 }
 
 /**
@@ -134,11 +136,14 @@ export interface BatchDeleteResult {
  */
 export async function deleteInBatches(
   ids: string[],
-  deleteBatch: (ids: string[]) => Promise<{ deletedIds: string[] } | { error: string }>,
+  deleteBatch: (
+    ids: string[],
+  ) => Promise<{ deletedIds: string[]; tooLong?: boolean } | { error: string }>,
   onProgress?: (done: number) => void,
 ): Promise<BatchDeleteResult> {
   const deleted = new Set<string>();
   let failed = false;
+  let tooLong = false;
   for (let start = 0; start < ids.length; start += PROMPT_DELETE_BATCH) {
     const batch = ids.slice(start, start + PROMPT_DELETE_BATCH);
     const result = await deleteBatch(batch).catch(() => ({ error: 'unreachable' }));
@@ -147,12 +152,14 @@ export async function deleteInBatches(
       break;
     }
     for (const id of result.deletedIds) deleted.add(id);
+    if (result.tooLong) tooLong = true;
     onProgress?.(start + batch.length);
   }
   return {
     deletedIds: ids.filter((id) => deleted.has(id)),
     keptIds: ids.filter((id) => !deleted.has(id)),
     failed,
+    tooLong,
   };
 }
 
