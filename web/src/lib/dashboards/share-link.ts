@@ -4,6 +4,7 @@ import { hashShareToken, isShareToken } from '@/lib/reports/share-link';
 import { readDatePolicy, type DatePolicy } from './share-policy';
 import { readFilters, readWidgets, type DashboardFilters, type DashboardWidget } from './schema';
 import { widgetRead, type DashboardRead } from './reads';
+import type { InsightsData } from '@/lib/actions/tracking';
 
 /**
  * Custom dashboards' public links (#3643, dashboard_share_links in 00665),
@@ -85,6 +86,34 @@ export async function readSharedDashboard(
 /** How long a shared dashboard's read is kept: a link opened often reads the database once. */
 export const SHARED_READ_TTL_S = 15 * 60;
 
+/** What a shared widget draws, or puts in its CSV, of the insights read. A field the widgets start to use is added here. */
+export type SharedInsights = Pick<
+  InsightsData,
+  | 'summary'
+  | 'trend'
+  | 'trackedPrompts'
+  | 'coverage'
+  | 'sov'
+  | 'competitors'
+  | 'comparison'
+  | 'kpiSeries'
+  | 'platforms'
+>;
+
+function sharedInsights(data: InsightsData): SharedInsights {
+  return {
+    summary: data.summary,
+    trend: data.trend,
+    trackedPrompts: data.trackedPrompts,
+    coverage: data.coverage,
+    sov: data.sov,
+    competitors: data.competitors,
+    comparison: data.comparison,
+    kpiSeries: data.kpiSeries,
+    platforms: data.platforms,
+  };
+}
+
 /** One read for the dashboard's brand, run with the service role scoped to it. */
 async function runRead(brandId: string, read: DashboardRead): Promise<unknown> {
   const [{ supabaseAdmin }, { withDbClient }, tracking, citations, mentions, traffic] =
@@ -99,12 +128,14 @@ async function runRead(brandId: string, read: DashboardRead): Promise<unknown> {
   // As the visibility cache's prewarm reads: every loader takes the brand
   // and scopes its own queries to it; the brand here is the dashboard's.
   // Typed as the reads' union: each case returns its own loader's data.
-  return withDbClient<unknown>(supabaseAdmin as never, () => {
+  return withDbClient<unknown>(supabaseAdmin as never, async () => {
     switch (read.kind) {
       case 'insights':
-        return tracking.getInsightsData(
-          brandId,
-          read.args as Parameters<typeof tracking.getInsightsData>[1],
+        return sharedInsights(
+          await tracking.getInsightsData(
+            brandId,
+            read.args as Parameters<typeof tracking.getInsightsData>[1],
+          ),
         );
       case 'citations':
         return citations.getCitationsOverview(
@@ -156,7 +187,7 @@ export async function readSharedWidgets(
       try {
         const cached = unstable_cache(
           () => runRead(shared.brandId, read),
-          ['shared-dashboard', shared.dashboardId, shared.updatedAt, day, key],
+          ['shared-dashboard-2', shared.dashboardId, shared.updatedAt, day, key],
           { revalidate: SHARED_READ_TTL_S },
         );
         results.set(key, { status: 'ok', data: await cached() });

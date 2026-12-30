@@ -25,6 +25,7 @@ import { dayLabel } from './kpi-format';
 /** What the notes window shows: a day's notes, all of the range's, or a new one. */
 export type NotesView = { kind: 'day'; day: string } | { kind: 'all' } | { kind: 'new' };
 
+/** The UTC day, as the chart's own: its last day, so today's note is on it in every time zone. */
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**

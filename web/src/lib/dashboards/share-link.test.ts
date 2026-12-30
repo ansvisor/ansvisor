@@ -3,9 +3,21 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { hashShareToken, newShareToken } from '@/lib/reports/share-link';
 
-vi.mock('next/cache', () => ({ unstable_cache: (fn: () => unknown) => fn }));
+const cacheKeys = vi.hoisted(() => [] as string[][]);
+vi.mock('next/cache', () => ({
+  unstable_cache: (fn: () => unknown, key: string[]) => (cacheKeys.push(key), fn),
+}));
+vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
+vi.mock('@/lib/supabase/scoped', () => ({
+  withDbClient: (_db: unknown, run: () => unknown) => run(),
+}));
+vi.mock('@/lib/actions/citations', () => ({}));
+vi.mock('@/lib/actions/mentions', () => ({}));
+vi.mock('@/lib/actions/traffic', () => ({}));
+const tracking = vi.hoisted(() => ({ getInsightsData: vi.fn() }));
+vi.mock('@/lib/actions/tracking', () => tracking);
 
-const { readSharedDashboard } = await import('./share-link');
+const { readSharedDashboard, readSharedWidgets } = await import('./share-link');
 
 /**
  * A public dashboard link (#3643) opens its own dashboard only, while it is
@@ -98,5 +110,36 @@ describe('readSharedDashboard', () => {
     expect(
       await readSharedDashboard(token, { db: fakeDb({ ...live, dashboards: null }).db, now: NOW }),
     ).toBeNull();
+  });
+});
+
+describe('readSharedWidgets', () => {
+  it('gives the insights widgets what they draw, and nothing else of the read', async () => {
+    tracking.getInsightsData.mockResolvedValue({
+      summary: { totalResults: 12 },
+      trend: { points: [] },
+      trackedPrompts: { activeInPeriod: 3 },
+      coverage: null,
+      sov: { byPlatform: [] },
+      competitors: { brands: [] },
+      comparison: null,
+      kpiSeries: [],
+      platforms: [],
+      trendMarkers: {
+        notes: [{ id: 'n1', day: '2026-12-20', title: 'Price change', body: 'From January' }],
+        actionsCompleted: [{ id: 'a1', payload: { title: 'Espresso guide' } }],
+      },
+    });
+    const { db } = fakeDb(live);
+    const shared = (await readSharedDashboard(token, { db, now: NOW }))!;
+    const reads = await readSharedWidgets(shared, shared.widgets, shared.filters, NOW);
+
+    expect(reads.k).toMatchObject({ status: 'ok', data: { summary: { totalResults: 12 } } });
+    const sent = JSON.stringify(reads);
+    for (const text of ['trendMarkers', 'Price change', 'From January', 'Espresso guide']) {
+      expect(sent).not.toContain(text);
+    }
+    // Entries kept under the old key held the whole read.
+    expect(cacheKeys.at(-1)![0]).toBe('shared-dashboard-2');
   });
 });
