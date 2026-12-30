@@ -135,22 +135,14 @@ async function withRetry(fn, label) {
   }
 }
 
-/** Whether a day's rollups still hold answers with something not read. */
+/** Whether a day's rollups still hold answers with something not read (00795). */
 export async function dayNeedsFilling(db, brandId, day) {
-  const unread = 'and(mention_answers.gt.0,or(place_read.eq.0,form_read.eq.0))';
-  for (const [table, missing] of [
-    ['mentions_prompt_daily', `language_read.eq.0,${unread}`],
-    ['mentions_competitor_daily', unread],
-  ]) {
-    const { data, error } = await withRetry(
-      () =>
-        db.from(table).select('day').eq('brand_id', brandId).eq('day', day).or(missing).limit(1),
-      'rollup probe',
-    );
-    if (error) throw new Error(error.message);
-    if (data?.length) return true;
-  }
-  return false;
+  const { data, error } = await withRetry(
+    () => db.rpc('answer_shape_unread', { p_brand_id: brandId, p_day: day }),
+    'rollup probe',
+  );
+  if (error) throw new Error(error.message);
+  return data === true;
 }
 
 /** One brand's day: every answer read a page at a time, the missing ones written. */

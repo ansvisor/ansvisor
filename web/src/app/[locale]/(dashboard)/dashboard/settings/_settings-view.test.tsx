@@ -89,6 +89,7 @@ for (const [path, name] of [
   ['@/components/settings/white-label-section', 'WhiteLabelSection'],
   ['@/components/settings/menu-access-section', 'MenuAccessSection'],
   ['@/components/settings/activity-log-section', 'ActivityLogSection'],
+  ['@/components/settings/trash-section', 'TrashSection'],
   ['@/components/settings/work-areas-card', 'WorkAreasCard'],
   ['@/components/settings/time-zone-field', 'TimeZoneField'],
   ['@/components/settings/appearance-section', 'AppearanceSection'],
@@ -174,6 +175,22 @@ describe('SettingsView', () => {
       settingsState = null;
       useBrandStore.setState({ activeBrandId: null });
     }
+  });
+
+  it('lists Trash for the people who may delete, and opens it', async () => {
+    const view = (role: 'manager' | 'analyst') => (
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <RoleProvider role={role}>
+          <SettingsView section="trash" />
+        </RoleProvider>
+      </NextIntlClientProvider>
+    );
+    const names = () => [...container.querySelectorAll('nav button')].map((b) => b.textContent);
+    await act(async () => root.render(view('manager')));
+    expect(names()).toContain('Trash');
+    expect(container.querySelector('[data-mock="TrashSection"]')).not.toBeNull();
+    await act(async () => root.render(view('analyst')));
+    expect(names()).not.toContain('Trash');
   });
 
   it('lists Menu access, marked new, for someone who can change menus', async () => {

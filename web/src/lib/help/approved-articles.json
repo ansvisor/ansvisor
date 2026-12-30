@@ -4358,6 +4358,9 @@
       "title": "Manage drafts in the Content Library",
       "route": "/dashboard/content/library",
       "keywords": [
+        "deleted draft",
+        "trash",
+        "restore a draft",
         "content library",
         "drafts",
         "draft status",
@@ -4378,7 +4381,7 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -4410,7 +4413,7 @@
         },
         {
           "heading": "The row menu",
-          "text": "- **Status**: set the draft to In progress, In review, Ready or Published. Ready works like the editor's Mark ready, and Published, not offered for archived drafts, asks for the page's live address. Moving a ready or published draft back to In progress or In review opens its task again. A published one also opens the action's Publish task again and stops its Live page being measured for the action.\n- **Export Word**, **Export Excel**, **Export CSV**, **Export HTML** or **Export Markdown** for that draft.\n- **Send to CMS**: send the draft to your CMS, except an archived one. Admins and managers can tick several rows to send up to 25 at once.\n- **Send to Archive** or **Restore**.\n- **Delete**: the draft leaves the Library for good, with its versions and suggestions. An Action Center task it was sent as stays.\n\nSend to CMS, archiving and deleting are for admins and managers."
+          "text": "- **Status**: set the draft to In progress, In review, Ready or Published. Ready works like the editor's Mark ready, and Published, not offered for archived drafts, asks for the page's live address. Moving a ready or published draft back to In progress or In review opens its task again. A published one also opens the action's Publish task again and stops its Live page being measured for the action.\n- **Export Word**, **Export Excel**, **Export CSV**, **Export HTML** or **Export Markdown** for that draft.\n- **Send to CMS**: send the draft to your CMS, except an archived one. Admins and managers can tick several rows to send up to 25 at once.\n- **Send to Archive** or **Restore**.\n- **Delete**: the draft moves to **Settings › Trash** for 30 days, or until you click **Undo**. Its Action Center task stays.\n\nSend to CMS, archiving and deleting are for admins and managers."
         },
         {
           "heading": "Export the list",
@@ -5047,6 +5050,10 @@
       "keywords": [
         "four step setup",
         "25 prompts",
+        "copy setup",
+        "copy a brand",
+        "same settings as another brand",
+        "brand template",
         "first questions",
         "pick questions",
         "compare page",
@@ -5214,6 +5221,10 @@
         {
           "heading": "Add another brand later",
           "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same four steps, named in the same tabs; for an online store, **Product feed** is a fifth. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.\n\nAdmins and managers can open the demo brand any time from the brand menu: **Show the demo brand**, also in a workspace that never had one. It doesn't count as one of your brands."
+        },
+        {
+          "heading": "Copy the setup of another brand",
+          "text": "With **Add Brand**, **Copy the setup of** at the top starts the new brand from one of your other brands. Pick one, then tick what to take: topics, competitors, platforms and countries, content rules, alerts and table columns. **Prompts** is off at first.\n\nThe next steps open filled in. The old brand's name and website are replaced with the new one's, and **Was:** shows what changed. The page says how many prompts fit your plan, and ticks those. A copied prompt takes one place for each country, or one in a pitch project, which tracks its own country only. Nothing is tracked before you finish.\n\nA competitor that is the new brand itself is left out. Connections, keys, brand facts, results, content and members are never copied, and the brand you copy from doesn't change. Prompts stay in the language they were written in."
         }
       ]
     },
@@ -6655,6 +6666,8 @@
       "title": "Topics tab for prompts grouped by theme",
       "route": "/dashboard/prompts/topics",
       "keywords": [
+        "trash",
+        "restore a topic",
         "topics",
         "topic",
         "add topic",
@@ -6679,7 +6692,7 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -6727,7 +6740,7 @@
         },
         {
           "heading": "Delete a topic",
-          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic."
+          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic. After that, **Settings › Trash** keeps it for 30 days: **Restore** gives it back the prompts that still have no topic."
         },
         {
           "heading": "Use topics for planning",
@@ -6740,6 +6753,16 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "deleted prompt",
+        "trash",
+        "restore a prompt",
+        "saved views",
+        "save filters",
+        "named view",
+        "views menu",
+        "save view",
+        "share a view",
+        "view changed",
         "how the score is made up",
         "why is my score low",
         "score breakdown",
@@ -6899,6 +6922,8 @@
         "figures for one platform"
       ],
       "synonyms": [
+        "saved filters",
+        "filter preset",
         "prompt list",
         "my prompts",
         "prompt table",
@@ -6909,7 +6934,7 @@
         "bulk topic"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -6933,7 +6958,11 @@
         },
         {
           "heading": "The table's toolbar",
-          "text": "The toolbar has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.\n\nA filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Competitor** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on."
+          "text": "The toolbar has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Views**, then the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.\n\nA filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Competitor** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on."
+        },
+        {
+          "heading": "Save your filters as a view",
+          "text": "Pick your filters, search, sort and columns, then choose **Save view** beside **Clear filters** and give it a name. **Views**, first in the filters' line, opens it again in one click; the date range stays the one you picked. **Keep my columns** saves the table's columns with it, and your own columns stay as they are.\n\nA view is yours alone. Admins and managers can tick **Share with everyone** on the brand; only they can change or delete a shared view. The **…** beside a view renames, shares or deletes it.\n\nIf you change a filter, the line above the table says **View changed**. Nothing is saved until you choose **Update**; **Save as new** keeps both, and **Undo** goes back. If a tag, location or competitor in a view no longer exists, the view opens without it and says so."
         },
         {
           "heading": "Prompt statuses",
@@ -7102,6 +7131,10 @@
         {
           "heading": "Open a prompt or act on it",
           "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Change topic…**, **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts. **source** and **source_detail** say where each prompt came from."
+        },
+        {
+          "heading": "Delete a prompt",
+          "text": "Admins and managers delete one prompt from its row's **…** menu, or several ticked at once. **Undo** in the message keeps them for 10 seconds. After that they stop being tracked and move, with their history, to **Settings › Trash**, where you can restore them for 30 days."
         }
       ]
     },

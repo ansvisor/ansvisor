@@ -14224,7 +14224,7 @@
       "counting": "Contando los prompts en este tema…",
       "prompts": "{count, plural, =0 {No hay prompts en este tema.} one {# prompt está en este tema. No se elimina: conserva su seguimiento y resultados, y pasa a los prompts sin tema.} other {# prompts están en este tema. No se eliminan: conservan su seguimiento y resultados, y pasan a los prompts sin tema.}}",
       "promptsKept": "Sus prompts no se eliminan: conservan su seguimiento y resultados, y pasan a los prompts sin tema.",
-      "undoHint": "Puede deshacer durante 10 segundos.",
+      "undoHint": "Puede restaurarlo desde Ajustes › Papelera durante 30 días.",
       "keep": "Conservar",
       "confirm": "Eliminar tema",
       "deleted": "Tema eliminado",
@@ -14796,7 +14796,7 @@
         "delete": "Eliminar",
         "archived": "Archivado: {title}",
         "restored": "Restaurado: {title}",
-        "deleted": "Eliminado: {title}",
+        "deleted": "Movido a la papelera: {title}",
         "undo": "Deshacer",
         "failed": "No se pudo guardar. Inténtelo de nuevo.",
         "forbidden": "Solo los administradores y gestores pueden archivar o eliminar contenido.",
@@ -14984,7 +14984,7 @@
       },
       "deleteDialog": {
         "title": "¿Eliminar «{title}»?",
-        "description": "Se eliminará definitivamente de la Biblioteca, junto con sus versiones y sugerencias. La tarea del Centro de acciones a la que se envió se mantendrá. Esta acción no se puede deshacer.",
+        "description": "Pasa a la papelera con sus versiones y sugerencias, y se elimina para siempre a los 30 días. La tarea del Centro de acciones como la que se envió se conserva.",
         "cancel": "Cancelar",
         "confirm": "Eliminar"
       },
@@ -21875,7 +21875,8 @@
       "failed": "{count, plural, one {No se pudo eliminar el Prompt.} other {No se pudieron eliminar los Prompts.}}",
       "stopped": "{deleted} de {total} Prompts eliminados",
       "stoppedDescription": "La eliminación se detuvo debido a un error. {kept, plural, one {El otro Prompt sigue} other {Los otros # Prompts siguen}} en la lista, por lo que puede intentarlo de nuevo.",
-      "notDeleted": "No se pudieron eliminar {kept} de {total} {total, plural, one {Prompt} other {Prompts}}."
+      "notDeleted": "No se pudieron eliminar {kept} de {total} {total, plural, one {Prompt} other {Prompts}}.",
+      "tooLong": "Un prompt con un historial muy largo tardó demasiado en pasar a la papelera, así que no se eliminó. Páusalo para detener el seguimiento ahora o inténtalo más tarde."
     },
     "columns": {
       "added": "Añadido",
@@ -21921,7 +21922,8 @@
         "metric": "Métrica",
         "location": "Ubicación",
         "add": "Añadir",
-        "locationLimit": "{count} columnas de ubicación como máximo."
+        "locationLimit": "{count} columnas de ubicación como máximo.",
+        "ofView": "Arrastre o use las flechas para reordenar. Son las columnas de la vista «{name}»: sus cambios se conservan cuando la actualiza."
       },
       "tips": {
         "stage": "La etapa del embudo del prompt, según su intención: TOFU (Aprender), MOFU (Comparar) o BOFU (Elegir). Pase el cursor sobre un código para ver sus preguntas. Hasta que se analice su volumen, un prompt añadido desde una sugerencia muestra la etapa para la que se escribió; los demás, un guion.",
@@ -22668,7 +22670,7 @@
       "title": "Editar Prompt",
       "description": "Los cambios se aplican desde el próximo seguimiento; los resultados anteriores siguen asociados a este Prompt.",
       "active": "Activo — incluido en los seguimientos",
-      "confirmDelete": "¿Eliminar este Prompt y su historial de seguimiento?",
+      "confirmDelete": "¿Eliminar este prompt? Se queda en la papelera con su historial 30 días.",
       "keep": "Conservarlo",
       "save": "Guardar cambios",
       "updated": "Prompt actualizado.",
@@ -22767,11 +22769,11 @@
       "competitionBars": "Competencia {index} de 100"
     },
     "deleteDialog": {
-      "titleOne": "¿Eliminar el Prompt y su historial?",
-      "titleMany": "¿Eliminar {count} Prompts y su historial?",
-      "bodyOne": "«{text}» y sus resultados de seguimiento se eliminarán.",
-      "bodyMany": "Estos Prompts y sus resultados de seguimiento se eliminarán.",
-      "undoHint": "Puede deshacerlo durante 10 segundos.",
+      "titleOne": "¿Eliminar este prompt?",
+      "titleMany": "¿Eliminar {count} prompts?",
+      "bodyOne": "«{text}» deja de seguirse al momento y pasa a la papelera con su historial.",
+      "bodyMany": "Dejan de seguirse al momento y pasan a la papelera con su historial.",
+      "undoHint": "Puede restaurarlo desde Ajustes › Papelera durante 30 días.",
       "keepThem": "Conservarlos"
     },
     "bulkBar": {
@@ -29752,6 +29754,65 @@
         "self": "Esa entrada es la que está usando para conectarse. Quitarla le dejaría sin acceso.",
         "not_found": "Esa dirección ya no está en la lista."
       }
+    },
+    "trash": {
+      "title": "Papelera",
+      "tip": "Lo que está en la papelera no aparece en ningún otro sitio: ni en listas, recuentos, puntuaciones, exportaciones, la API, MCP o el Chat. No se sigue ni cuenta para su plan.",
+      "description": "Los prompts, temas y contenidos eliminados se quedan aquí {days} días y después se eliminan para siempre.",
+      "managersOnly": "Solo los administradores y gestores pueden ver y restaurar lo eliminado.",
+      "loading": "Cargando la papelera",
+      "loadFailed": "No se pudo cargar la papelera.",
+      "retry": "Reintentar",
+      "empty": "La papelera está vacía",
+      "emptyHint": "Cuando elimina un prompt, un tema o un contenido, espera aquí {days} días.",
+      "allBrands": "Todas las marcas",
+      "brand": "Marca",
+      "kinds": "Mostrar",
+      "tabs": {
+        "all": "Todo",
+        "prompt": "Prompts",
+        "topic": "Temas",
+        "content": "Contenido"
+      },
+      "search": "Buscar en la papelera",
+      "closeSearch": "Cerrar búsqueda",
+      "noMatch": "Nada en la papelera coincide.",
+      "columns": {
+        "item": "Eliminado",
+        "deleted": "Eliminado por",
+        "left": "Tiempo restante",
+        "actions": "Acciones"
+      },
+      "pickAll": "Seleccionar todo",
+      "pick": "Seleccionar {title}",
+      "picked": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+      "clearPicked": "Quitar selección",
+      "restore": "Restaurar",
+      "deleteNow": "Eliminar ya",
+      "deleteNowItem": "Eliminar {title} para siempre",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Tema",
+        "content": "Contenido"
+      },
+      "topicPrompts": "{count, plural, =0 {no tenía prompts} one {tenía # prompt} other {tenía # prompts}}",
+      "untitled": "Sin título",
+      "formerMember": "Antiguo miembro",
+      "daysLeft": "{count, plural, one {# día} other {# días}}",
+      "capped": "{count, plural, one {Se muestra el último elemento eliminado.} other {Se muestran los últimos # elementos eliminados.}}",
+      "restored": "{count, plural, one {# elemento restaurado} other {# elementos restaurados}}",
+      "restoredWaiting": "{count, plural, one {Un prompt espera un hueco: su plan no tiene sitio para seguirlo.} other {# prompts esperan un hueco: su plan no tiene sitio para seguirlos.}}",
+      "restoredNoTopic": "{count, plural, one {Un prompt queda sin tema, porque su tema se eliminó.} other {# prompts quedan sin tema, porque sus temas se eliminaron.}}",
+      "restoreFailed": "{count, plural, one {No se pudo restaurar # elemento.} other {No se pudieron restaurar # elementos.}}",
+      "restoreRole": "Tu rol te permite eliminarlo, pero no restaurarlo. Pide a un administrador que lo restaure.",
+      "restoreTooLong": "Su historial es muy largo y restaurarlo tardó demasiado. Sigue en la papelera; inténtalo más tarde.",
+      "deletedNow": "{count, plural, one {# elemento eliminado para siempre} other {# elementos eliminados para siempre}}",
+      "deleteFailed": "{count, plural, one {No se pudo eliminar # elemento.} other {No se pudieron eliminar # elementos.}}",
+      "confirmTitle": "{count, plural, one {¿Eliminar para siempre?} other {¿Eliminar # elementos para siempre?}}",
+      "confirmOne": "«{title}» y todo lo que se guarda con ello se elimina ahora. No se puede deshacer.",
+      "confirmMany": "Los elementos y todo lo que se guarda con ellos se eliminan ahora. No se puede deshacer.",
+      "keep": "Conservar",
+      "undo": "Deshacer"
     }
   },
   "brands": {
@@ -29852,6 +29913,47 @@
         "hint": "Opcional: un feed de productos de Google (XML) o una exportación CSV de su tienda, que se lee cada día. También puede añadirlo más tarde en Configuración › Integraciones › Catálogo de productos.",
         "add": "Añadir feed y comenzar seguimiento",
         "skip": "Omitir y comenzar seguimiento"
+      },
+      "copy": {
+        "label": "Copiar la configuración de <optional>(opcional)</optional>",
+        "about": "Copiar la configuración de otra marca",
+        "tip": "Solo aparecen las marcas que puede abrir, y la marca de origen nunca cambia. No se copian conexiones, claves, datos de la marca, resultados, contenido ni miembros. Verá todo lo copiado en los pasos siguientes antes de guardarlo.",
+        "none": "Empezar de cero",
+        "search": "Buscar marcas",
+        "noBrand": "No se encontró ninguna marca",
+        "loading": "Leyendo su configuración…",
+        "failed": "Ahora no se puede leer la configuración de esa marca. Elíjala de nuevo o empiece de cero.",
+        "what": "Qué copiar",
+        "part": {
+          "topics": "Temas",
+          "competitors": "Competidores",
+          "markets": "Plataformas y países",
+          "rules": "Reglas de contenido",
+          "alerts": "Alertas",
+          "columns": "Columnas de la tabla",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# tema} other {# temas}}",
+          "competitors": "{count, plural, one {# competidor} other {# competidores}}",
+          "markets": "{platforms, plural, one {# plataforma} other {# plataformas}} · {countries, plural, one {# país} other {# países}}",
+          "rules": "{count, plural, one {# regla} other {# reglas}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Nada que copiar"
+        },
+        "marketsTip": "Su país principal pasa a ser el que elija abajo. Cada país adicional usa una ubicación más por prompt.",
+        "rulesTip": "Reglas de contenido, fuentes de confianza y reglas para sugerir prompts. Los términos propios de la marca no se copian.",
+        "promptsTip": "Verá cada prompt en el paso Prompts y desmarcará los que no quiera. Los prompts en pausa no se copian.",
+        "promptsMaxTip": "Verá los primeros {count} prompts en el paso Prompts y desmarcará los que no quiera. Los prompts en pausa no se copian.",
+        "was": "Antes: {text}",
+        "topicsNote": "Copiado de {brand}, con el nombre de esta marca en lugar del anterior. Desmarque lo que no quiera.",
+        "promptsFit": "Su plan tiene sitio para {fit} de estos {count, plural, one {# prompt} other {# prompts}}, así que hay {fit} marcados. Los que marque de más se guardan en espera.",
+        "promptsAll": "Copiados de {brand}, y todos caben en su plan. Desmarque los que no quiera.",
+        "noTopic": "Sin tema",
+        "selfLeftOut": "{name} se ha omitido porque es esta misma marca.",
+        "alsoTitle": "También copiado de {brand}",
+        "alsoMarkets": "Los prompts se siguen en {platforms, plural, one {# plataforma} other {# plataformas}}, en {countries}.",
+        "applyFailed": "No se pudo copiar todo. Puede configurarlo en Ajustes: {what}."
       }
     },
     "description": "Gestione todas las marcas a las que hace seguimiento en las plataformas de IA.",
@@ -36492,5 +36594,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Vistas",
+    "hint": "Abra los filtros que guardó",
+    "opened": "Vista: {name}",
+    "more": "Opciones de {name}",
+    "loading": "Leyendo sus vistas…",
+    "unavailable": "Ahora no se pueden leer sus vistas. Cierre esto e inténtelo de nuevo.",
+    "empty": "Aún no hay vistas",
+    "emptyHint": "Elija sus filtros y use Guardar vista para ponerles un nombre. Se abren de nuevo con un clic.",
+    "allPrompts": "Todos los prompts",
+    "mine": "Suyas",
+    "shared": "Todos en {brand}",
+    "sharedHint": "Solo los administradores y gestores pueden cambiar o eliminar una vista compartida.",
+    "columns": "{count, plural, one {# columna} other {# columnas}}",
+    "rename": "Cambiar nombre",
+    "share": "Compartir",
+    "unshare": "Dejar de compartir",
+    "delete": "Eliminar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "confirm": "¿Eliminar «{name}»?",
+    "confirmShared": "¿Eliminar «{name}» para todos en {brand}?",
+    "changed": "Vista cambiada",
+    "update": "Actualizar",
+    "saveNew": "Guardar como nueva",
+    "undo": "Deshacer",
+    "gone": "Ya no existe, así que se ha omitido: {what}.",
+    "removed": "Eliminado",
+    "saveView": "Guardar vista",
+    "saveTitle": "Guardar vista",
+    "name": "Nombre",
+    "placeholder": "Por ejemplo: Tarde en preguntas de compra",
+    "holds": "Lo que conserva la vista",
+    "keepColumns": "Conservar mis columnas",
+    "shareWith": "Compartir con todos en {brand}",
+    "shareHint": "Todos pueden abrirla; solo los administradores y gestores pueden cambiarla o eliminarla. Sin compartir, solo la ve usted.",
+    "location": "Ubicación",
+    "search": "Búsqueda",
+    "sort": "Orden",
+    "forbidden": "Solo los administradores y gestores pueden cambiar una vista compartida.",
+    "full": "Puede conservar {count} vistas aquí. Elimine una para guardar otra.",
+    "failed": "No se pudo guardar. Inténtelo de nuevo."
   }
 }

@@ -31,8 +31,10 @@ vi.mock('@/lib/content/action-drafts', async (importOriginal) => ({
   reopenDraftTasks,
   unpublishDraftWork,
 }));
+const rpc = vi.fn();
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
+    rpc: (...args: unknown[]) => rpc(...args),
     auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
     from: (table: string) => {
       if (table === 'content_client_reviews') {
@@ -76,7 +78,6 @@ vi.mock('@/lib/supabase/server', () => ({
         order: () => chain,
         limit: async () => ({ data: rows, error: null }),
         update: (value: unknown) => ((write = { op: 'update', value }), writes.push(write), chain),
-        delete: () => ((write = { op: 'delete' }), writes.push(write), chain),
         maybeSingle: async () => writeResult,
         then: (resolve: (r: unknown) => void) => {
           if (write) return resolve(writeResult);
@@ -324,12 +325,13 @@ describe('the Library row menu (00233)', () => {
     await expect(archiveContentDraft(DRAFT, false)).rejects.toThrow('newer_draft');
   });
 
-  it('deletes, and calls a delete that removed nothing forbidden', async () => {
-    writeResult = { data: [{ id: DRAFT }], error: null };
+  it('moves a draft to the trash, and calls a delete that moved nothing forbidden', async () => {
+    rpc.mockResolvedValueOnce({ data: 'trash-1', error: null });
     await deleteContentDraft(DRAFT);
-    expect(writes).toEqual([{ op: 'delete', id: DRAFT }]);
+    expect(rpc).toHaveBeenCalledExactlyOnceWith('trash_put', { p_kind: 'content', p_item: DRAFT });
+    expect(writes).toEqual([]);
 
-    writeResult = { data: [], error: null };
+    rpc.mockResolvedValueOnce({ data: null, error: null });
     await expect(deleteContentDraft(DRAFT)).rejects.toThrow('forbidden');
   });
 });
