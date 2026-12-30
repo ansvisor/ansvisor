@@ -859,7 +859,8 @@
       "faqs": "Das Ändern von FAQs erfordert einen Plan",
       "writeNotes": "Das Schreiben von Notizen erfordert einen Plan",
       "setGoal": "Das Setzen eines Ziels erfordert einen Plan",
-      "startSimulation": "Zum Starten einer Simulation ist ein Plan nötig"
+      "startSimulation": "Zum Starten einer Simulation ist ein Plan nötig",
+      "changeCustomers": "Zum Ändern der Kunden ist ein Plan nötig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -23992,7 +23993,8 @@
     },
     "tabs": {
       "results": "Ergebnisse",
-      "setup": "Einrichtung"
+      "setup": "Einrichtung",
+      "customers": "Kunden"
     },
     "results": {
       "none": "Noch keine Ergebnisse.",
@@ -24077,6 +24079,80 @@
           "month": "{price} pro Monat",
           "year": "{price} pro Jahr"
         }
+      }
+    },
+    "people": {
+      "general": "Allgemein",
+      "topicsLabel": "Kunden nach Thema",
+      "topicsHelp": "Verschiedene Themen können verschiedene Kunden haben. Ein Thema ohne eigene Kunden nutzt die allgemeinen.",
+      "title": "Ihre Kunden",
+      "titleTopic": "Kunden für {topic}",
+      "edited": "Bearbeitet",
+      "note": "Alle sind erfunden. Geben Sie keine echten Personen ein. Änderungen gelten ab der nächsten Simulation.",
+      "loadFailed": "Ihre Kunden können gerade nicht gelesen werden.",
+      "edit": "Bearbeiten",
+      "editOne": "{name} bearbeiten",
+      "remove": "Löschen",
+      "removeOne": "{name} löschen",
+      "add": "Kunden hinzufügen",
+      "again": "Neu erfinden",
+      "againAsk": "Diese Kunden löschen und neue erfinden?",
+      "againText": "Ihre Änderungen gehen verloren. Neue Kunden werden erfunden, sobald Sie eine Simulation starten, die sie braucht.",
+      "removeAsk": "{name} löschen?",
+      "removeText": "Der Anteil geht an die anderen Kunden.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "incomplete": "Geben Sie einen Namen ein und wählen Sie mindestens eine Sache, die wichtig ist.",
+      "name": "Name",
+      "namePlaceholder": "Zum Beispiel: In Eile",
+      "description": "Wonach suchen sie?",
+      "share": "Wie viele von 100 Kunden sind so?",
+      "needs": "Wie wichtig ist was?",
+      "matters": {
+        "none": "Gar nicht",
+        "little": "Wenig",
+        "some": "Ziemlich",
+        "lot": "Sehr"
+      },
+      "must": "Worauf verzichten sie nicht?",
+      "mustNone": "Auf nichts Bestimmtes",
+      "decide": "Wie entscheiden sie?",
+      "reads": {
+        "label": "Wie viel einer Antwort lesen sie?",
+        "skims": "Den Anfang",
+        "reads": "Das meiste",
+        "studies": "Alles"
+      },
+      "trusts": {
+        "label": "Wie sehr vertrauen sie der Meinung der KI?",
+        "low": "Wenig",
+        "medium": "Etwas",
+        "high": "Sehr"
+      },
+      "convinced": {
+        "label": "Wie leicht entscheiden sie sich?",
+        "easily": "Leicht",
+        "normally": "Normal",
+        "hardly": "Schwer"
+      },
+      "spends": {
+        "label": "Wie viel geben sie aus?",
+        "little": "Wenig",
+        "average": "Durchschnittlich",
+        "more": "Viel",
+        "any": "Egal"
+      },
+      "budget": {
+        "once": "Höchster Betrag, den sie zahlen ({currency})",
+        "month": "Höchster Betrag pro Monat ({currency})",
+        "year": "Höchster Betrag pro Jahr ({currency})",
+        "hint": "Lassen Sie das Feld leer, dann berechnen wir den Betrag aus den Preisen in den Antworten."
+      },
+      "failed": {
+        "changed": "Jemand hat diese Kunden inzwischen geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+        "invalid": "Diese Kunden können so nicht gespeichert werden. Prüfen Sie die Namen und was ihnen wichtig ist.",
+        "not_found": "Diese Kunden gibt es nicht mehr. Laden Sie die Seite neu."
       }
     }
   },

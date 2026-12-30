@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
+import type { Customer, CustomerGroup } from '@/lib/simulation/customers';
 import type { PredictionDetail, ResultRow, SimulationResults } from '@/lib/simulation/results';
 import type { SimulationPrompt, SimulationRun, SimulationSetup } from '@/lib/simulation/setup';
 
@@ -14,6 +15,9 @@ const actions = vi.hoisted(() => ({
   getSimulationResults: vi.fn(),
   getSimulationPrediction: vi.fn(),
   startSimulation: vi.fn(),
+  getSimulationCustomers: vi.fn(),
+  saveSimulationCustomers: vi.fn(),
+  forgetSimulationCustomers: vi.fn(),
 }));
 vi.mock('@/lib/actions/simulation', () => actions);
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
@@ -364,4 +368,167 @@ it('leaves the reasons out where a run has none', async () => {
   expect(text()).toContain('Who made the shortlist?');
   expect(text()).not.toContain('Why');
   expect(text()).not.toContain('What did the customers do?');
+});
+
+const customer = (name: string, over: Partial<Customer> = {}): Customer => ({
+  id: name,
+  name,
+  description: `${name} it is.`,
+  share: 50,
+  priorities: { quiet: 5, price: 9 },
+  mustHave: null,
+  spends: 'little',
+  budget: null,
+  reads: 'reads',
+  trusts: 'medium',
+  convinced: 'normally',
+  ...over,
+});
+const group = (over: Partial<CustomerGroup> = {}): CustomerGroup => ({
+  id: 'g1',
+  topic: null,
+  needs: [
+    { id: 'quiet', label: 'Quiet', kind: null, currency: null, period: null },
+    { id: 'price', label: 'Price', kind: 'price', currency: 'EUR', period: 'month' },
+  ],
+  personas: [customer('Careful'), customer('Hasty')],
+  edited: false,
+  version: 'v1',
+  ...over,
+});
+const withCustomers = setup({ personas: ['Careful', 'Hasty'], ownTopics: ['t1'] });
+const openCustomers = async (over: Parameters<typeof show>[0] = {}, groups = [group()]) => {
+  actions.getSimulationCustomers.mockResolvedValue({ limit: 10, groups });
+  await show({ data: withCustomers, ...over });
+  await press('Edit');
+};
+const byLabel = (label: string) =>
+  [...container.querySelectorAll('label')]
+    .find((l) => l.textContent?.startsWith(label))!
+    .querySelector<HTMLInputElement>('input, textarea')!;
+const type = (label: string, value: string) =>
+  act(async () => {
+    const field = byLabel(label);
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!.call(field, value);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+const pickIn = (question: string, answer: string) =>
+  act(async () => {
+    const box = [...container.querySelectorAll('[role="group"]')].find(
+      (g) => (g.getAttribute('aria-label') ?? g.firstElementChild?.textContent) === question,
+    )!;
+    [...box.querySelectorAll('button')].find((b) => b.textContent === answer)!.click();
+  });
+const inDialog = (name: string) =>
+  act(async () =>
+    [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')]
+      .find((b) => b.textContent === name)!
+      .click(),
+  );
+const sent = () => actions.saveSimulationCustomers.mock.calls[0][2];
+
+it('has no customers to change before there are some, or for who may not', async () => {
+  await show();
+  expect(button('Customers')).toBeUndefined();
+  expect(button('Edit')).toBeUndefined();
+  await show({ role: 'analyst', data: withCustomers, outcome: results([row('x1')]) });
+  expect(button('Customers')).toBeUndefined();
+});
+
+it('changes one customer in words, and saves the whole group', async () => {
+  actions.saveSimulationCustomers.mockResolvedValue({ ok: true, group: group({ edited: true }) });
+  await openCustomers();
+  expect(text()).toContain('Careful it is.50%');
+  await press('Edit');
+  await type('Name', 'Very careful');
+  await pickIn('Quiet', 'A lot');
+  await pickIn('How much of an answer do they read?', 'All of it');
+  await pickIn("What won't they do without?", 'Quiet');
+  await pickIn('How much do they spend?', "It doesn't matter");
+  await type("The most they'd pay a month (EUR)", '40');
+  await type('Out of 100 customers', '80');
+  await press('Save');
+  expect(actions.saveSimulationCustomers).toHaveBeenCalledWith('b1', 'g1', expect.anything());
+  expect(sent()).toEqual({
+    version: 'v1',
+    personas: [
+      customer('Careful', {
+        name: 'Very careful',
+        share: 80,
+        priorities: { quiet: 9, price: 9 },
+        reads: 'studies',
+        mustHave: 'quiet',
+        spends: null,
+        budget: 40,
+      }),
+      customer('Hasty', { share: 20 }),
+    ],
+  });
+  expect(text()).toContain('Edited');
+  expect(button('Save')).toBeUndefined();
+});
+
+it('leaves what was not touched as it was', async () => {
+  actions.saveSimulationCustomers.mockResolvedValue({ ok: true, group: group() });
+  const personas = [
+    customer('Careful', { share: 1, priorities: { quiet: 6.5, price: 1 } }),
+    customer('Hasty', { share: 2 }),
+  ];
+  await openCustomers({}, [group({ personas })]);
+  await press('Edit');
+  await press('Save');
+  expect(sent().personas).toEqual(personas);
+});
+
+it('adds one once it has a name, and takes one away after asking', async () => {
+  actions.saveSimulationCustomers.mockResolvedValue({ ok: true, group: group() });
+  await openCustomers();
+  await press('Add customer');
+  expect(button('Save')!.disabled).toBe(true);
+  await type('Name', 'New one');
+  await press('Save');
+  expect(sent().personas).toHaveLength(3);
+  expect(sent().personas[2]).toMatchObject({ id: null, name: 'New one' });
+  actions.saveSimulationCustomers.mockClear();
+  await press('Delete');
+  expect(actions.saveSimulationCustomers).not.toHaveBeenCalled();
+  await inDialog('Delete');
+  expect(sent().personas).toEqual([customer('Hasty')]);
+});
+
+it("shows a topic's own customers, and forgets them to be invented again", async () => {
+  actions.forgetSimulationCustomers.mockResolvedValue({ ok: true });
+  const shoes = group({
+    id: 'g2',
+    topic: { id: 't1', name: 'Shoes' },
+    personas: [customer('Runner')],
+  });
+  await openCustomers({}, [group(), shoes]);
+  await press('Shoes');
+  expect(text()).toContain('Customers for Shoes');
+  // The only one can't be taken away, and is always all of them.
+  expect(button('Delete')).toBeUndefined();
+  await press('Invent again');
+  await inDialog('Delete');
+  expect(actions.forgetSimulationCustomers).toHaveBeenCalledWith('b1', 'g2');
+  expect(text()).toContain('Your customers');
+  expect(text()).not.toContain('Shoes');
+});
+
+it('keeps what was typed when someone else changed them first', async () => {
+  actions.saveSimulationCustomers.mockResolvedValue({ ok: false, failure: 'changed' });
+  await openCustomers();
+  await press('Edit');
+  await type('Name', 'Mine');
+  await press('Save');
+  expect(text()).toContain('Someone changed these customers in the meantime.');
+  expect(byLabel('Name').value).toBe('Mine');
+});
+
+it('asks for a plan instead of saving in a read-only workspace', async () => {
+  await openCustomers({ isLocked: true });
+  await press('Edit');
+  await press('Save');
+  expect(openUpgrade).toHaveBeenCalled();
+  expect(actions.saveSimulationCustomers).not.toHaveBeenCalled();
 });

@@ -3,6 +3,13 @@ import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
+import {
+  MAX_PERSONAS,
+  forgetCustomers,
+  personaBody,
+  readCustomers,
+  saveCustomers,
+} from '../lib/simulation/personas.js';
 import { readPrediction, readResults } from '../lib/simulation/results.js';
 import { runSimulation, startSimulation } from '../lib/simulation/run.js';
 import {
@@ -23,6 +30,11 @@ import {
  *   - POST /api/simulations/:brandId/runs: starts a run in the background
  *     (202 { runId }). 409 `not_set_up` before prompts are chosen, `running`
  *     while one is under way.
+ *   - GET /api/simulations/:brandId/customers: the invented customers, the brand's
+ *     own and its topics';
+ *   - PUT /api/simulations/:brandId/customers/:id { personas, version }: saves one
+ *     group's. 409 `changed` when someone changed it since `version`;
+ *   - DELETE /api/simulations/:brandId/customers/:id: the next run invents them anew;
  *   - GET /api/simulations/:brandId/results: the latest finished run, a row
  *     for each prompt on each platform; `run` is null before the first;
  *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
@@ -40,6 +52,18 @@ const setupBody = z.object({
   platforms: z.array(z.string().min(1).max(40)).min(1).max(30),
   customers: z.literal(CUSTOMER_COUNTS),
 });
+
+const customersBody = z.object({
+  personas: z.array(personaBody).min(1).max(MAX_PERSONAS),
+  version: z.string().min(1).max(60),
+});
+
+/** A row's id from the path; one that is no uuid is no row. */
+function rowId(req) {
+  const id = z.uuid().safeParse(req.params.id);
+  if (!id.success) throw Object.assign(new Error('Not found'), { code: 'not_found', status: 404 });
+  return id.data;
+}
 
 /** The person may work on the brand, as whoever may change its prompts. */
 async function openBrand(req) {
@@ -95,6 +119,36 @@ router.post('/:brandId/runs', async (req, res) => {
     return res.status(202).json({ runId: run.id });
   } catch (error) {
     return fail(req, res, error, 'simulation start error');
+  }
+});
+
+router.get('/:brandId/customers', async (req, res) => {
+  try {
+    const brand = await openBrand(req);
+    return res.json({ limit: MAX_PERSONAS, groups: await readCustomers(brand.id) });
+  } catch (error) {
+    return fail(req, res, error, 'simulation customers read error');
+  }
+});
+
+router.put('/:brandId/customers/:id', async (req, res) => {
+  try {
+    const parsed = customersBody.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const brand = await openBrand(req);
+    return res.json(await saveCustomers(brand.id, rowId(req), parsed.data));
+  } catch (error) {
+    return fail(req, res, error, 'simulation customers save error');
+  }
+});
+
+router.delete('/:brandId/customers/:id', async (req, res) => {
+  try {
+    const brand = await openBrand(req);
+    await forgetCustomers(brand.id, rowId(req));
+    return res.json({ ok: true });
+  } catch (error) {
+    return fail(req, res, error, 'simulation customers delete error');
   }
 });
 

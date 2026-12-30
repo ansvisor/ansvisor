@@ -859,7 +859,8 @@
       "faqs": "FAQの変更にはプランが必要です",
       "writeNotes": "メモを書くにはプランが必要です",
       "setGoal": "目標を設定するにはプランが必要です",
-      "startSimulation": "シミュレーションの開始にはプランが必要です"
+      "startSimulation": "シミュレーションの開始にはプランが必要です",
+      "changeCustomers": "顧客の変更にはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -23981,7 +23982,8 @@
     },
     "tabs": {
       "results": "結果",
-      "setup": "設定"
+      "setup": "設定",
+      "customers": "顧客"
     },
     "results": {
       "none": "まだ結果がありません。",
@@ -24066,6 +24068,80 @@
           "month": "月額{price}",
           "year": "年額{price}"
         }
+      }
+    },
+    "people": {
+      "general": "全般",
+      "topicsLabel": "トピック別の顧客",
+      "topicsHelp": "トピックごとに異なる顧客を設定できます。専用の顧客がいないトピックでは、全般の顧客を使います。",
+      "title": "あなたの顧客",
+      "titleTopic": "{topic}の顧客",
+      "edited": "編集済み",
+      "note": "全員が架空の顧客です。実在の人物は入力しないでください。変更は次のシミュレーションから反映されます。",
+      "loadFailed": "現在、顧客を読み込めません。",
+      "edit": "編集",
+      "editOne": "{name}を編集",
+      "remove": "削除",
+      "removeOne": "{name}を削除",
+      "add": "顧客を追加",
+      "again": "作り直す",
+      "againAsk": "これらの顧客を削除して、新しく作りますか？",
+      "againText": "加えた変更は失われます。新しい顧客は、必要とするシミュレーションを次に開始したときに作られます。",
+      "removeAsk": "{name}を削除しますか？",
+      "removeText": "割合はほかの顧客に振り分けられます。",
+      "save": "保存",
+      "saving": "保存中…",
+      "cancel": "キャンセル",
+      "incomplete": "名前を入力し、重視することを1つ以上選んでください。",
+      "name": "名前",
+      "namePlaceholder": "例：急いでいる人",
+      "description": "何を探していますか？",
+      "share": "顧客100人のうち、何人がこのタイプですか？",
+      "needs": "それぞれをどのくらい重視しますか？",
+      "matters": {
+        "none": "まったく",
+        "little": "少し",
+        "some": "かなり",
+        "lot": "とても"
+      },
+      "must": "絶対に譲れないものは？",
+      "mustNone": "なし",
+      "decide": "どのように決めますか？",
+      "reads": {
+        "label": "回答をどこまで読みますか？",
+        "skims": "最初だけ",
+        "reads": "大部分",
+        "studies": "すべて"
+      },
+      "trusts": {
+        "label": "AIの意見をどのくらい信頼しますか？",
+        "low": "少し",
+        "medium": "ある程度",
+        "high": "とても"
+      },
+      "convinced": {
+        "label": "どのくらい簡単に決めますか？",
+        "easily": "すぐ決める",
+        "normally": "普通",
+        "hardly": "なかなか決めない"
+      },
+      "spends": {
+        "label": "どのくらいお金を使いますか？",
+        "little": "少なめ",
+        "average": "平均的",
+        "more": "多め",
+        "any": "気にしない"
+      },
+      "budget": {
+        "once": "支払う上限額（{currency}）",
+        "month": "1か月に支払う上限額（{currency}）",
+        "year": "1年に支払う上限額（{currency}）",
+        "hint": "空欄にすると、回答に出てくる価格から計算します。"
+      },
+      "failed": {
+        "changed": "その間に、ほかの人がこれらの顧客を変更しました。ページを再読み込みして、もう一度お試しください。",
+        "invalid": "このままでは保存できません。名前と重視することを確認してください。",
+        "not_found": "これらの顧客はもうありません。ページを再読み込みしてください。"
       }
     }
   },

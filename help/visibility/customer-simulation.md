@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, who customers pick, simulation results, shortlist]
+keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, shortlist]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-30
@@ -20,7 +20,12 @@ sources: [web/messages/en.json]
 Only the platforms you track are listed. The simulation reads their answers from the last 7 days, so a question without a recent answer has nothing to read.
 
 ## Who reads the answers?
-When you start, the customers are invented from the questions you picked. Once they exist, this step shows their names. Under **More settings** you choose how many customers read: 10, 100 or 1,000.
+When you start, the customers are invented from the questions you picked. Once they exist, this step shows their names and an **Edit** button. Under **More settings** you choose how many customers read: 10, 100 or 1,000.
+
+## Changing your customers
+Once the customers exist, press **Edit** in the third step or open the **Customers** tab. Admins and managers can change each one: its name, what it looks for, how many of 100 customers are like it, how much each thing matters, what it won't do without, and how it decides. Press **Add customer** for another kind, up to 10 in a group. A topic can have customers of its own; the others use the **General** ones.
+
+What matters to them is a fixed list, worked out from your questions. Changes count from the next simulation, and results you already have stay as they are. **Invent again** deletes a group: new customers are invented the next time a simulation needs them. Don't enter real people.
 
 ## While it runs
 Press **Start**. The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why. Start it again and it goes on from where it was.

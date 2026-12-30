@@ -859,7 +859,8 @@
       "faqs": "La modifica delle FAQ richiede un piano",
       "writeNotes": "La scrittura di note richiede un piano",
       "setGoal": "Impostare un obiettivo richiede un piano",
-      "startSimulation": "Per avviare una simulazione serve un piano"
+      "startSimulation": "Per avviare una simulazione serve un piano",
+      "changeCustomers": "Per modificare i clienti serve un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -23988,7 +23989,8 @@
     },
     "tabs": {
       "results": "Risultati",
-      "setup": "Configurazione"
+      "setup": "Configurazione",
+      "customers": "Clienti"
     },
     "results": {
       "none": "Ancora nessun risultato.",
@@ -24073,6 +24075,80 @@
           "month": "{price} al mese",
           "year": "{price} all’anno"
         }
+      }
+    },
+    "people": {
+      "general": "Generale",
+      "topicsLabel": "Clienti per argomento",
+      "topicsHelp": "Ogni argomento può avere clienti diversi. Un argomento senza clienti propri usa quelli generali.",
+      "title": "I tuoi clienti",
+      "titleTopic": "Clienti per {topic}",
+      "edited": "Modificato",
+      "note": "Sono tutti inventati. Non inserire persone reali. Le modifiche valgono dalla prossima simulazione.",
+      "loadFailed": "Al momento non è possibile leggere i tuoi clienti.",
+      "edit": "Modifica",
+      "editOne": "Modifica {name}",
+      "remove": "Elimina",
+      "removeOne": "Elimina {name}",
+      "add": "Aggiungi cliente",
+      "again": "Inventa di nuovo",
+      "againAsk": "Eliminare questi clienti e inventarne altri?",
+      "againText": "Le tue modifiche andranno perse. I nuovi clienti vengono inventati al prossimo avvio di una simulazione che ne ha bisogno.",
+      "removeAsk": "Eliminare {name}?",
+      "removeText": "La sua quota passa agli altri clienti.",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "cancel": "Annulla",
+      "incomplete": "Inserisci un nome e scegli almeno una cosa che conta.",
+      "name": "Nome",
+      "namePlaceholder": "Per esempio: Di fretta",
+      "description": "Che cosa cerca?",
+      "share": "Su 100 clienti, quanti sono così?",
+      "needs": "Quanto conta ogni cosa?",
+      "matters": {
+        "none": "Per niente",
+        "little": "Poco",
+        "some": "Abbastanza",
+        "lot": "Molto"
+      },
+      "must": "A che cosa non rinuncia?",
+      "mustNone": "A niente in particolare",
+      "decide": "Come decide?",
+      "reads": {
+        "label": "Quanto legge di una risposta?",
+        "skims": "L’inizio",
+        "reads": "Gran parte",
+        "studies": "Tutto"
+      },
+      "trusts": {
+        "label": "Quanto si fida dell’opinione dell’IA?",
+        "low": "Poco",
+        "medium": "Abbastanza",
+        "high": "Molto"
+      },
+      "convinced": {
+        "label": "Quanto facilmente decide?",
+        "easily": "Facilmente",
+        "normally": "Normalmente",
+        "hardly": "Difficilmente"
+      },
+      "spends": {
+        "label": "Quanto spende?",
+        "little": "Poco",
+        "average": "Nella media",
+        "more": "Molto",
+        "any": "Non importa"
+      },
+      "budget": {
+        "once": "Il massimo che pagherebbe ({currency})",
+        "month": "Il massimo che pagherebbe al mese ({currency})",
+        "year": "Il massimo che pagherebbe all’anno ({currency})",
+        "hint": "Lascia vuoto e lo calcoliamo dai prezzi nelle risposte."
+      },
+      "failed": {
+        "changed": "Nel frattempo qualcuno ha modificato questi clienti. Ricarica la pagina e riprova.",
+        "invalid": "Così questi clienti non si possono salvare. Controlla i nomi e che cosa conta per loro.",
+        "not_found": "Questi clienti non esistono più. Ricarica la pagina."
       }
     }
   },

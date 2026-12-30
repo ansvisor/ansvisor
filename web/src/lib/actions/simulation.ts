@@ -16,6 +16,7 @@ import type {
   SimulationRun,
   SimulationSetup,
 } from '@/lib/simulation/setup';
+import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/customers';
 import type { PredictionDetail, SimulationResults } from '@/lib/simulation/results';
 
 /**
@@ -24,17 +25,31 @@ import type { PredictionDetail, SimulationResults } from '@/lib/simulation/resul
  */
 
 type Refusal = 'running' | 'invalid' | 'not_set_up';
-const REFUSALS = new Set<unknown>(['running', 'invalid', 'not_set_up'] satisfies Refusal[]);
+/** Why customers aren't saved: someone else changed them, or they are gone. */
+type CustomersRefusal = 'invalid' | 'changed' | 'not_found';
+const REFUSALS = new Set<unknown>([
+  'running',
+  'invalid',
+  'not_set_up',
+  'changed',
+  'not_found',
+] satisfies (Refusal | CustomersRefusal)[]);
 
-type ApiResult<T> = { ok: true; data: T } | ReadFailure | { ok: false; failure: Refusal };
+type ApiResult<T, R> = { ok: true; data: T } | ReadFailure | { ok: false; failure: R };
 
 /** Calls the API as the person; a failure comes back as a value. */
-async function callApi<T>(
+async function callApi<T, R extends Refusal | CustomersRefusal = Refusal>(
   brandId: string,
-  path: 'setup' | 'runs' | 'results' | `predictions/${string}`,
-  method: 'GET' | 'PUT' | 'POST',
+  path:
+    | 'setup'
+    | 'runs'
+    | 'results'
+    | 'customers'
+    | `predictions/${string}`
+    | `customers/${string}`,
+  method: 'GET' | 'PUT' | 'POST' | 'DELETE',
   body?: unknown,
-): Promise<ApiResult<T>> {
+): Promise<ApiResult<T, R>> {
   const supabase = await createClient();
   const {
     data: { session },
@@ -54,7 +69,7 @@ async function callApi<T>(
     );
     const data = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data: data as T };
-    if (REFUSALS.has(data.code)) return { ok: false, failure: data.code as Refusal };
+    if (REFUSALS.has(data.code)) return { ok: false, failure: data.code as R };
     return {
       ok: false,
       failure: apiFailure(res.status, data),
@@ -113,6 +128,38 @@ export async function getSimulationPrediction(
   const path = `predictions/${encodeURIComponent(id)}` as const;
   const read = await callApi<PredictionDetail>(brandId, path, 'GET');
   return read.ok ? { ok: true, prediction: read.data } : { ok: false };
+}
+
+/** The invented customers, for admins and managers. Throws when they can't be read. */
+export async function getSimulationCustomers(brandId: string): Promise<CustomerGroups> {
+  const read = await callApi<CustomerGroups>(brandId, 'customers', 'GET');
+  if (!read.ok) throw new Error(`simulation customers: ${read.failure}`);
+  return read.data;
+}
+
+export type CustomersFailure = ApiFailure | CustomersRefusal;
+
+/** Saves one group's customers; `version` is the one they were changed from. */
+export async function saveSimulationCustomers(
+  brandId: string,
+  groupId: string,
+  change: { personas: Customer[]; version: string },
+): Promise<{ ok: true; group: CustomerGroup } | { ok: false; failure: CustomersFailure }> {
+  await assertWritable({ brandId });
+  const path = `customers/${encodeURIComponent(groupId)}` as const;
+  const saved = await callApi<CustomerGroup, CustomersRefusal>(brandId, path, 'PUT', change);
+  return saved.ok ? { ok: true, group: saved.data } : { ok: false, failure: saved.failure };
+}
+
+/** Deletes one group's customers: the next simulation invents them anew. */
+export async function forgetSimulationCustomers(
+  brandId: string,
+  groupId: string,
+): Promise<{ ok: true } | { ok: false; failure: CustomersFailure }> {
+  await assertWritable({ brandId });
+  const path = `customers/${encodeURIComponent(groupId)}` as const;
+  const gone = await callApi<unknown, CustomersRefusal>(brandId, path, 'DELETE');
+  return gone.ok ? { ok: true } : { ok: false, failure: gone.failure };
 }
 
 export type StartFailure = ApiFailure | Refusal;

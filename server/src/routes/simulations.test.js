@@ -17,6 +17,17 @@ vi.mock('../lib/simulation/setup.js', () => ({
   saveSetup: save,
 }));
 vi.mock('../lib/simulation/results.js', () => ({ readResults: results, readPrediction: detail }));
+const [readCustomers, saveCustomers, forgetCustomers] = Array.from({ length: 3 }, () => vi.fn());
+vi.mock('../lib/simulation/personas.js', async () => {
+  const { z } = await import('zod');
+  return {
+    MAX_PERSONAS: 10,
+    personaBody: z.object({ name: z.string().min(1) }),
+    readCustomers,
+    saveCustomers,
+    forgetCustomers,
+  };
+});
 const { default: router } = await import('./simulations.js');
 
 let server;
@@ -129,4 +140,36 @@ it("shows neither another organization's results nor a prediction that isn't the
   expect((await get('results'))[0]).toBe(403);
   expect((await get(`predictions/${PROMPT}`))[0]).toBe(403);
   expect(results).not.toHaveBeenCalled();
+});
+
+const customers = async (method, id = '', body) => {
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/b1/customers${id}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  return [res.status, await res.json()];
+};
+const change = { personas: [{ name: 'Careful' }], version: 'v1' };
+
+it("reads, saves and forgets a brand's customers", async () => {
+  readCustomers.mockResolvedValue([]);
+  saveCustomers.mockResolvedValue({ id: PROMPT });
+  expect(await customers('GET')).toEqual([200, { limit: 10, groups: [] }]);
+  expect(await customers('PUT', `/${PROMPT}`, change)).toEqual([200, { id: PROMPT }]);
+  expect(saveCustomers).toHaveBeenCalledWith('b1', PROMPT, change);
+  expect(await customers('DELETE', `/${PROMPT}`)).toEqual([200, { ok: true }]);
+  expect(forgetCustomers).toHaveBeenCalledWith('b1', PROMPT);
+});
+
+it('refuses customers it cannot take, and a person who may not change them', async () => {
+  expect((await customers('PUT', `/${PROMPT}`, { ...change, personas: [] }))[0]).toBe(400);
+  expect((await customers('PUT', '/nonsense', change))[0]).toBe(404);
+  expect((await customers('DELETE', '/nonsense'))[0]).toBe(404);
+  assertRole.mockRejectedValue(refused({ status: 403 }));
+  expect((await customers('GET'))[0]).toBe(403);
+  expect((await customers('PUT', `/${PROMPT}`, change))[0]).toBe(403);
+  expect((await customers('DELETE', `/${PROMPT}`))[0]).toBe(403);
+  expect(saveCustomers).not.toHaveBeenCalled();
+  expect(forgetCustomers).not.toHaveBeenCalled();
 });

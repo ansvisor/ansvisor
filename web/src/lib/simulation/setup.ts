@@ -34,6 +34,10 @@ export interface SimulationSetup {
   ownTopics: string[];
 }
 
+/** Whether customers were invented already: there are some to change. */
+export const hasCustomers = (setup: SimulationSetup) =>
+  setup.personas.length > 0 || setup.ownTopics.length > 0;
+
 export type RunStatus = 'waiting' | 'running' | 'done' | 'failed';
 
 export interface SimulationRun {

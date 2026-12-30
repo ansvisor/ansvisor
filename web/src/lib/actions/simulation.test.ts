@@ -10,8 +10,15 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable }));
-const { getSimulationPrediction, getSimulationResults, getSimulationSetup, startSimulation } =
-  await import('./simulation');
+const {
+  forgetSimulationCustomers,
+  getSimulationCustomers,
+  saveSimulationCustomers,
+  getSimulationPrediction,
+  getSimulationResults,
+  getSimulationSetup,
+  startSimulation,
+} = await import('./simulation');
 
 const CHOICE = { prompts: ['p1'], platforms: ['chatgpt-web'], customers: 100 };
 const api = vi.fn();
@@ -61,4 +68,38 @@ it('reads the results and one of them from the API', async () => {
   expect(api.mock.calls[1][0]).toBe('http://api.test/api/simulations/b1/predictions/x1');
   expect(await getSimulationPrediction('b1', 'x2')).toEqual({ ok: false });
   await expect(getSimulationResults('b1')).rejects.toThrow('simulation results');
+});
+
+it('reads, saves and forgets customers through the API', async () => {
+  const change = { personas: [], version: 'v1' };
+  answers(
+    [200, { limit: 10, groups: [] }],
+    [200, { id: 'g1' }],
+    [409, { code: 'changed' }],
+    [200, {}],
+  );
+  expect(await getSimulationCustomers('b1')).toEqual({ limit: 10, groups: [] });
+  expect(await saveSimulationCustomers('b1', 'g1', change)).toEqual({
+    ok: true,
+    group: { id: 'g1' },
+  });
+  expect(await saveSimulationCustomers('b1', 'g1', change)).toEqual({
+    ok: false,
+    failure: 'changed',
+  });
+  expect(await forgetSimulationCustomers('b1', 'g1')).toEqual({ ok: true });
+  expect(api.mock.calls.slice(1).map(([url, init]) => [init.method, url])).toEqual([
+    ['PUT', 'http://api.test/api/simulations/b1/customers/g1'],
+    ['PUT', 'http://api.test/api/simulations/b1/customers/g1'],
+    ['DELETE', 'http://api.test/api/simulations/b1/customers/g1'],
+  ]);
+});
+
+it('changes no customers of a read-only workspace', async () => {
+  assertWritable.mockRejectedValue(new Error('read-only'));
+  await expect(
+    saveSimulationCustomers('b1', 'g1', { personas: [], version: 'v' }),
+  ).rejects.toThrow();
+  await expect(forgetSimulationCustomers('b1', 'g1')).rejects.toThrow();
+  expect(api).not.toHaveBeenCalled();
 });

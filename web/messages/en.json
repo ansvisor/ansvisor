@@ -859,7 +859,8 @@
       "faqs": "Changing FAQs needs a plan",
       "writeNotes": "Writing notes needs a plan",
       "setGoal": "Setting a goal needs a plan",
-      "startSimulation": "Starting a simulation needs a plan"
+      "startSimulation": "Starting a simulation needs a plan",
+      "changeCustomers": "Changing the customers needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -23967,7 +23968,8 @@
     },
     "tabs": {
       "results": "Results",
-      "setup": "Set-up"
+      "setup": "Set-up",
+      "customers": "Customers"
     },
     "results": {
       "none": "No results yet.",
@@ -24052,6 +24054,80 @@
           "month": "{price} a month",
           "year": "{price} a year"
         }
+      }
+    },
+    "people": {
+      "general": "General",
+      "topicsLabel": "Customers by topic",
+      "topicsHelp": "Different topics can have different customers. A topic without customers of its own uses the general ones.",
+      "title": "Your customers",
+      "titleTopic": "Customers for {topic}",
+      "edited": "Edited",
+      "note": "All of them are invented. Don't enter real people. Changes count from the next simulation.",
+      "loadFailed": "Your customers can't be read right now.",
+      "edit": "Edit",
+      "editOne": "Edit {name}",
+      "remove": "Delete",
+      "removeOne": "Delete {name}",
+      "add": "Add customer",
+      "again": "Invent again",
+      "againAsk": "Delete these customers and invent new ones?",
+      "againText": "Your changes to them are lost. New customers are invented the next time you start a simulation that needs them.",
+      "removeAsk": "Delete {name}?",
+      "removeText": "The other customers take its share.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "incomplete": "Give a name and pick at least one thing that matters.",
+      "name": "Name",
+      "namePlaceholder": "For example: In a hurry",
+      "description": "What are they looking for?",
+      "share": "Out of 100 customers, how many are like this?",
+      "needs": "How much does each thing matter?",
+      "matters": {
+        "none": "Not at all",
+        "little": "A little",
+        "some": "Quite a bit",
+        "lot": "A lot"
+      },
+      "must": "What won't they do without?",
+      "mustNone": "Nothing",
+      "decide": "How do they decide?",
+      "reads": {
+        "label": "How much of an answer do they read?",
+        "skims": "The start",
+        "reads": "Most of it",
+        "studies": "All of it"
+      },
+      "trusts": {
+        "label": "How much do they trust the AI's opinion?",
+        "low": "A little",
+        "medium": "Somewhat",
+        "high": "A lot"
+      },
+      "convinced": {
+        "label": "How easily do they decide?",
+        "easily": "Easily",
+        "normally": "Normally",
+        "hardly": "Hardly"
+      },
+      "spends": {
+        "label": "How much do they spend?",
+        "little": "A little",
+        "average": "Average",
+        "more": "A lot",
+        "any": "It doesn't matter"
+      },
+      "budget": {
+        "once": "The most they'd pay ({currency})",
+        "month": "The most they'd pay a month ({currency})",
+        "year": "The most they'd pay a year ({currency})",
+        "hint": "Leave it empty and we work it out from the prices in the answers."
+      },
+      "failed": {
+        "changed": "Someone changed these customers in the meantime. Reload the page and try again.",
+        "invalid": "These customers can't be saved like this. Check the names and what matters to them.",
+        "not_found": "These customers are gone. Reload the page."
       }
     }
   },

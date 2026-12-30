@@ -859,7 +859,8 @@
       "faqs": "更改 FAQ 需要有效方案",
       "writeNotes": "撰写备注需要订阅方案",
       "setGoal": "设定目标需要订阅方案",
-      "startSimulation": "启动模拟需要方案"
+      "startSimulation": "启动模拟需要方案",
+      "changeCustomers": "更改客户需要方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -23936,7 +23937,8 @@
     },
     "tabs": {
       "results": "结果",
-      "setup": "设置"
+      "setup": "设置",
+      "customers": "客户"
     },
     "results": {
       "none": "暂无结果。",
@@ -24021,6 +24023,80 @@
           "month": "每月 {price}",
           "year": "每年 {price}"
         }
+      }
+    },
+    "people": {
+      "general": "通用",
+      "topicsLabel": "按主题划分的客户",
+      "topicsHelp": "不同主题可以有不同的客户。没有专属客户的主题使用通用客户。",
+      "title": "您的客户",
+      "titleTopic": "{topic}的客户",
+      "edited": "已编辑",
+      "note": "他们都是虚构的。请勿填写真实人物。更改从下一次模拟开始生效。",
+      "loadFailed": "目前无法读取您的客户。",
+      "edit": "编辑",
+      "editOne": "编辑{name}",
+      "remove": "删除",
+      "removeOne": "删除{name}",
+      "add": "添加客户",
+      "again": "重新虚构",
+      "againAsk": "删除这些客户并虚构新的？",
+      "againText": "您所做的更改将丢失。下次启动需要他们的模拟时，会虚构新的客户。",
+      "removeAsk": "删除{name}？",
+      "removeText": "其占比会分给其他客户。",
+      "save": "保存",
+      "saving": "正在保存…",
+      "cancel": "取消",
+      "incomplete": "请填写名称，并至少选择一项重视的内容。",
+      "name": "名称",
+      "namePlaceholder": "例如：赶时间的人",
+      "description": "他们在找什么？",
+      "share": "每 100 位客户中有多少位是这样的？",
+      "needs": "每一项有多重要？",
+      "matters": {
+        "none": "不重要",
+        "little": "有点重要",
+        "some": "比较重要",
+        "lot": "非常重要"
+      },
+      "must": "什么是必不可少的？",
+      "mustNone": "没有",
+      "decide": "他们如何做决定？",
+      "reads": {
+        "label": "他们会读多少回答？",
+        "skims": "开头",
+        "reads": "大部分",
+        "studies": "全部"
+      },
+      "trusts": {
+        "label": "他们有多信任 AI 的意见？",
+        "low": "不太信任",
+        "medium": "有些信任",
+        "high": "非常信任"
+      },
+      "convinced": {
+        "label": "他们做决定容易吗？",
+        "easily": "容易",
+        "normally": "一般",
+        "hardly": "困难"
+      },
+      "spends": {
+        "label": "他们花多少钱？",
+        "little": "较少",
+        "average": "中等",
+        "more": "较多",
+        "any": "无所谓"
+      },
+      "budget": {
+        "once": "最多愿意支付（{currency}）",
+        "month": "每月最多愿意支付（{currency}）",
+        "year": "每年最多愿意支付（{currency}）",
+        "hint": "留空时，我们会根据回答中的价格计算。"
+      },
+      "failed": {
+        "changed": "在此期间有人更改了这些客户。请重新加载页面后再试。",
+        "invalid": "这些客户无法这样保存。请检查名称和他们重视的内容。",
+        "not_found": "这些客户已不存在。请重新加载页面。"
       }
     }
   },

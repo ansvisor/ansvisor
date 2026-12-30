@@ -859,7 +859,8 @@
       "faqs": "FAQ's wijzigen vereist een abonnement",
       "writeNotes": "Notities schrijven vereist een abonnement",
       "setGoal": "Een doel instellen vereist een abonnement",
-      "startSimulation": "Voor het starten van een simulatie is een abonnement nodig"
+      "startSimulation": "Voor het starten van een simulatie is een abonnement nodig",
+      "changeCustomers": "Voor het wijzigen van de klanten is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -23988,7 +23989,8 @@
     },
     "tabs": {
       "results": "Resultaten",
-      "setup": "Instellen"
+      "setup": "Instellen",
+      "customers": "Klanten"
     },
     "results": {
       "none": "Nog geen resultaten.",
@@ -24073,6 +24075,80 @@
           "month": "{price} per maand",
           "year": "{price} per jaar"
         }
+      }
+    },
+    "people": {
+      "general": "Algemeen",
+      "topicsLabel": "Klanten per onderwerp",
+      "topicsHelp": "Elk onderwerp kan andere klanten hebben. Een onderwerp zonder eigen klanten gebruikt de algemene.",
+      "title": "Uw klanten",
+      "titleTopic": "Klanten voor {topic}",
+      "edited": "Bewerkt",
+      "note": "Ze zijn allemaal verzonnen. Vul geen echte personen in. Wijzigingen gelden vanaf de volgende simulatie.",
+      "loadFailed": "Uw klanten kunnen nu niet worden gelezen.",
+      "edit": "Bewerken",
+      "editOne": "{name} bewerken",
+      "remove": "Verwijderen",
+      "removeOne": "{name} verwijderen",
+      "add": "Klant toevoegen",
+      "again": "Opnieuw verzinnen",
+      "againAsk": "Deze klanten verwijderen en nieuwe verzinnen?",
+      "againText": "Uw wijzigingen gaan verloren. Nieuwe klanten worden verzonnen zodra u een simulatie start die ze nodig heeft.",
+      "removeAsk": "{name} verwijderen?",
+      "removeText": "Het aandeel gaat naar de andere klanten.",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "cancel": "Annuleren",
+      "incomplete": "Geef een naam en kies minstens één ding dat belangrijk is.",
+      "name": "Naam",
+      "namePlaceholder": "Bijvoorbeeld: Heeft haast",
+      "description": "Wat zoeken ze?",
+      "share": "Hoeveel van de 100 klanten zijn zo?",
+      "needs": "Hoe belangrijk is alles?",
+      "matters": {
+        "none": "Helemaal niet",
+        "little": "Een beetje",
+        "some": "Best wel",
+        "lot": "Heel erg"
+      },
+      "must": "Waar kunnen ze niet zonder?",
+      "mustNone": "Niets in het bijzonder",
+      "decide": "Hoe beslissen ze?",
+      "reads": {
+        "label": "Hoeveel van een antwoord lezen ze?",
+        "skims": "Het begin",
+        "reads": "Het meeste",
+        "studies": "Alles"
+      },
+      "trusts": {
+        "label": "Hoeveel vertrouwen ze op de mening van de AI?",
+        "low": "Weinig",
+        "medium": "Enigszins",
+        "high": "Veel"
+      },
+      "convinced": {
+        "label": "Hoe makkelijk beslissen ze?",
+        "easily": "Makkelijk",
+        "normally": "Normaal",
+        "hardly": "Moeilijk"
+      },
+      "spends": {
+        "label": "Hoeveel geven ze uit?",
+        "little": "Weinig",
+        "average": "Gemiddeld",
+        "more": "Veel",
+        "any": "Maakt niet uit"
+      },
+      "budget": {
+        "once": "Het meeste dat ze betalen ({currency})",
+        "month": "Het meeste dat ze per maand betalen ({currency})",
+        "year": "Het meeste dat ze per jaar betalen ({currency})",
+        "hint": "Laat het leeg, dan berekenen wij het uit de prijzen in de antwoorden."
+      },
+      "failed": {
+        "changed": "Iemand heeft deze klanten intussen gewijzigd. Laad de pagina opnieuw en probeer het nog eens.",
+        "invalid": "Zo kunnen deze klanten niet worden opgeslagen. Controleer de namen en wat voor hen belangrijk is.",
+        "not_found": "Deze klanten bestaan niet meer. Laad de pagina opnieuw."
       }
     }
   },

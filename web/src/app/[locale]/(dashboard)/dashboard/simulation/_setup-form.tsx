@@ -6,7 +6,6 @@ import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-av
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { GOLD_SELECTED } from '@/components/ui/selected';
 import { platformLabel } from '@/config/platform-labels';
 import { Link } from '@/i18n/navigation';
 import { startSimulation, type StartFailure } from '@/lib/actions/simulation';
@@ -15,6 +14,7 @@ import {
   DEFAULT_CUSTOMERS,
   defaultPlatforms,
   filterPrompts,
+  hasCustomers,
   NO_FILTERS,
   orderPlatforms,
   readyPick,
@@ -23,40 +23,12 @@ import {
   type SimulationChoice,
   type SimulationSetup,
 } from '@/lib/simulation/setup';
-import { cn } from '@/lib/utils';
+import { Choice } from './_choice';
 import { PromptFilterBar } from './_prompt-filters';
 
 const MODES: PickMode[] = ['suggested', 'missed', 'own'];
 /** Rows shown before Show more. */
 const ROWS = 50;
-
-/** One of a few choices, as a button that stays pressed. */
-function Choice({
-  on,
-  onClick,
-  className,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        'inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        on ? cn('border-transparent', GOLD_SELECTED) : 'hover:bg-muted',
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -84,10 +56,13 @@ export function SetupForm({
   brandId,
   setup,
   onStarted,
+  onCustomers,
 }: {
   brandId: string;
   setup: SimulationSetup;
   onStarted: (runId: string, choice: SimulationChoice) => void;
+  /** Opens the customers, to change them. */
+  onCustomers: () => void;
 }) {
   const t = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
@@ -296,6 +271,11 @@ export function SetupForm({
             <p className="text-muted-foreground">
               {t('customers.ownTopics', { count: setup.ownTopics.length })}
             </p>
+          )}
+          {hasCustomers(setup) && (
+            <Button variant="outline" size="sm" onClick={onCustomers}>
+              {t('people.edit')}
+            </Button>
           )}
         </Step>
 

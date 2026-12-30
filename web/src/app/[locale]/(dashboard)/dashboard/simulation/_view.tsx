@@ -14,15 +14,18 @@ import {
   type SetupRead,
 } from '@/lib/actions/simulation';
 import type { SimulationResults } from '@/lib/simulation/results';
-import { isLive, type SimulationRun } from '@/lib/simulation/setup';
+import { hasCustomers, isLive, type SimulationRun } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { CustomersView } from './_customers';
 import { ResultsView } from './_results';
 import { RunCard } from './_run-card';
 import { SetupForm } from './_setup-form';
 
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
+
+type Tab = 'results' | 'setup' | 'customers';
 
 interface Loaded {
   brandId: string;
@@ -34,7 +37,7 @@ interface Loaded {
 
 /**
  * Customer simulation's page: the latest results, the set-up in three steps,
- * and the run under way. Admins and managers set it up; everyone sees how the
+ * the invented customers, and the run under way. Admins and managers set it up; everyone sees how the
  * run stands and what came out of it.
  */
 export function SimulationView() {
@@ -43,7 +46,7 @@ export function SimulationView() {
   const { canManage } = useUserRole();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState<'results' | 'setup'>('results');
+  const [tab, setTab] = useState<Tab>('results');
 
   useEffect(() => {
     if (!brandId) return;
@@ -102,7 +105,14 @@ export function SimulationView() {
   }, [live, brandId, setRun]);
 
   const hasResults = Boolean(shown?.results?.run);
-  const open = hasResults && (tab === 'results' || !canManage) ? 'results' : 'setup';
+  const tabs: Tab[] = [
+    ...(hasResults ? (['results'] as const) : []),
+    ...(canManage ? (['setup'] as const) : []),
+    ...(canManage && shown?.setup?.ok && hasCustomers(shown.setup.setup)
+      ? (['customers'] as const)
+      : []),
+  ];
+  const open = tabs.includes(tab) ? tab : (tabs[0] ?? 'setup');
 
   return (
     <div className="space-y-6">
@@ -110,9 +120,9 @@ export function SimulationView() {
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </HeaderWithAiUsage>
-      {hasResults && canManage && (
+      {tabs.length > 1 && (
         <nav className={AREA_TABS} aria-label={t('title')}>
-          {(['results', 'setup'] as const).map((id) => (
+          {tabs.map((id) => (
             <button
               key={id}
               type="button"
@@ -125,7 +135,7 @@ export function SimulationView() {
           ))}
         </nav>
       )}
-      <div className={cn('space-y-4', open === 'setup' && 'max-w-3xl')}>
+      <div className={cn('space-y-4', open !== 'results' && 'max-w-3xl')}>
         {!shown ? (
           <Skeleton className="h-96 w-full rounded-xl" />
         ) : shown.failed ? (
@@ -154,11 +164,19 @@ export function SimulationView() {
             {!canManage && !live && !hasResults && (
               <p className="text-sm text-muted-foreground">{t('managersOnly')}</p>
             )}
+            {open === 'customers' && (
+              <CustomersView
+                key={shown.brandId}
+                brandId={shown.brandId}
+                onChange={() => setAttempt((n) => n + 1)}
+              />
+            )}
             {open === 'setup' && shown.setup?.ok && !live && (
               <SetupForm
                 key={shown.brandId}
                 brandId={shown.brandId}
                 setup={shown.setup.setup}
+                onCustomers={() => setTab('customers')}
                 onStarted={(runId, choice) => {
                   setLoaded(
                     (was) =>

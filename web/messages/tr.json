@@ -859,7 +859,8 @@
       "faqs": "SSS'leri değiştirmek için bir plan gerekir",
       "writeNotes": "Not yazmak bir plan gerektirir",
       "setGoal": "Hedef koymak bir plan gerektirir",
-      "startSimulation": "Simülasyon başlatmak için plan gerekir"
+      "startSimulation": "Simülasyon başlatmak için plan gerekir",
+      "changeCustomers": "Müşterileri değiştirmek için plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -23980,7 +23981,8 @@
     },
     "tabs": {
       "results": "Sonuçlar",
-      "setup": "Kurulum"
+      "setup": "Kurulum",
+      "customers": "Müşteriler"
     },
     "results": {
       "none": "Henüz sonuç yok.",
@@ -24065,6 +24067,80 @@
           "month": "Aylık {price}",
           "year": "Yıllık {price}"
         }
+      }
+    },
+    "people": {
+      "general": "Genel",
+      "topicsLabel": "Konuya göre müşteriler",
+      "topicsHelp": "Her konunun müşterileri farklı olabilir. Kendi müşterisi olmayan konu genel müşterileri kullanır.",
+      "title": "Müşterileriniz",
+      "titleTopic": "{topic} müşterileri",
+      "edited": "Düzenlendi",
+      "note": "Hepsi kurgudur. Gerçek kişileri yazmayın. Değişiklikler bir sonraki simülasyonda geçerli olur.",
+      "loadFailed": "Müşterileriniz şu anda okunamıyor.",
+      "edit": "Düzenle",
+      "editOne": "{name}: düzenle",
+      "remove": "Sil",
+      "removeOne": "{name}: sil",
+      "add": "Müşteri ekle",
+      "again": "Yeniden kurgula",
+      "againAsk": "Bu müşteriler silinip yenileri kurgulansın mı?",
+      "againText": "Yaptığınız değişiklikler kaybolur. Bu müşterilere ihtiyaç duyan bir sonraki simülasyonu başlattığınızda yenileri kurgulanır.",
+      "removeAsk": "{name} silinsin mi?",
+      "removeText": "Payı diğer müşterilere dağılır.",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç",
+      "incomplete": "Bir ad yazın ve önem verdiği en az bir şey seçin.",
+      "name": "Adı",
+      "namePlaceholder": "Örneğin: Acelesi olan",
+      "description": "Ne arıyor?",
+      "share": "Her 100 müşteriden kaçı böyle?",
+      "needs": "Neye ne kadar önem veriyor?",
+      "matters": {
+        "none": "Hiç",
+        "little": "Az",
+        "some": "Oldukça",
+        "lot": "Çok"
+      },
+      "must": "Olmazsa olmazı ne?",
+      "mustNone": "Yok",
+      "decide": "Nasıl karar veriyor?",
+      "reads": {
+        "label": "Cevabın ne kadarını okuyor?",
+        "skims": "Başını",
+        "reads": "Çoğunu",
+        "studies": "Tamamını"
+      },
+      "trusts": {
+        "label": "AI'ın görüşüne ne kadar güveniyor?",
+        "low": "Az",
+        "medium": "Biraz",
+        "high": "Çok"
+      },
+      "convinced": {
+        "label": "Ne kadar kolay karar veriyor?",
+        "easily": "Kolay",
+        "normally": "Normal",
+        "hardly": "Zor"
+      },
+      "spends": {
+        "label": "Ne kadar harcıyor?",
+        "little": "Az",
+        "average": "Ortalama",
+        "more": "Çok",
+        "any": "Fark etmez"
+      },
+      "budget": {
+        "once": "En fazla ödeyeceği tutar ({currency})",
+        "month": "Ayda en fazla ödeyeceği tutar ({currency})",
+        "year": "Yılda en fazla ödeyeceği tutar ({currency})",
+        "hint": "Boş bırakırsanız cevaplardaki fiyatlardan biz hesaplarız."
+      },
+      "failed": {
+        "changed": "Bu müşterileri bu arada başka biri değiştirdi. Sayfayı yenileyip yeniden deneyin.",
+        "invalid": "Müşteriler bu haliyle kaydedilemiyor. Adlarını ve neye önem verdiklerini kontrol edin.",
+        "not_found": "Bu müşteriler artık yok. Sayfayı yenileyin."
       }
     }
   },
