@@ -35,6 +35,7 @@ import { useBrandShine } from '@/hooks/use-brand-shine';
 import { isDashboardHomeItem } from '@/config/home';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useAdsEnabled } from '@/components/providers/ads-provider';
+import { SIMULATION_SECTIONS } from '@/lib/menu-access';
 import { BrandAvatar } from '@/components/brand-avatar';
 import { NewPill } from '@/components/agentic/new-pill';
 import { NavIcon } from '@/components/layout/nav-icon';
@@ -117,7 +118,8 @@ export function DashboardPreview({
   // The menu by the sidebar's own rules, as for a plan with Chat: with the new
   // Chat on, Workspace and Chat sit beside the logo and Chat leaves the list.
   const brandPrefs = { ecommerce: false };
-  const hiddenSections = new Set<string>();
+  // Without the customer simulation, still being built.
+  const hiddenSections = new Set<string>(SIMULATION_SECTIONS);
   const showModes = showsModeSwitch(dashboardNav, {
     brandPrefs,
     hiddenSections,

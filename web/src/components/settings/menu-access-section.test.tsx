@@ -454,7 +454,9 @@ describe('MenuAccessSection: the preview', () => {
       menuSectionsFor(true, false),
     );
     const canUse = () => true;
-    const expected = visibleNavGroups(dashboardNav, { ecommerce: false }, hidden, true, canUse);
+    // Without Customer Simulation, off here (SIMULATION_ENABLED).
+    const off = new Set([...hidden, 'simulation']);
+    const expected = visibleNavGroups(dashboardNav, { ecommerce: false }, off, true, canUse);
     expect(items()).toEqual([
       ...expected.flatMap((group) => group.items.map((item) => item.href)),
       'connect-ai-apps',

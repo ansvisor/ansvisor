@@ -858,7 +858,8 @@
       "editProductFaq": "更改产品 FAQ 需要有效方案",
       "faqs": "更改 FAQ 需要有效方案",
       "writeNotes": "撰写备注需要订阅方案",
-      "setGoal": "设定目标需要订阅方案"
+      "setGoal": "设定目标需要订阅方案",
+      "startSimulation": "启动模拟需要方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "设置",
     "actionCenter": "行动中心",
     "insights": "可见度",
+    "simulation": "客户模拟",
     "traffic": "AI 流量与收入",
     "ads": "广告",
     "dashboards": "仪表板",
@@ -23840,6 +23842,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, other {未能添加 # 个竞争对手。您可以重试剩余的推荐。}}",
     "missingCompetitorWebsite": "在让 AI 推荐竞争对手之前，请先为该品牌添加网站。"
   },
+  "simulation": {
+    "title": "客户模拟",
+    "subtitle": "虚构的客户阅读真实的 AI 回答。看看他们选择谁以及原因。",
+    "loadFailed": "目前无法读取模拟。",
+    "retry": "重试",
+    "managersOnly": "请管理员或经理启动模拟。",
+    "noPrompts": "模拟会阅读 AI 对您所跟踪 Prompt 的回答。请先跟踪一些 Prompt。",
+    "addPrompts": "添加 Prompt",
+    "questions": {
+      "title": "要测试哪些问题？",
+      "suggested": "为您挑选",
+      "suggestedHint": "最接近购买的问题",
+      "missed": "您缺席的问题",
+      "missedHint": "竞争对手被提及，而您没有",
+      "own": "自己选择",
+      "ownHint": "您的所有问题",
+      "selectAll": "全选",
+      "clearAll": "全部清除",
+      "none": "这里没有问题。",
+      "noneMissed": "好消息：没有只提及竞争对手的问题。",
+      "more": "显示更多"
+    },
+    "standing": {
+      "missedSome": "在 {total} 个 AI 平台中，有 {count} 个提及竞争对手而未提及您",
+      "missedAll": "竞争对手被提及，而您没有",
+      "named": "回答中提及了您",
+      "namedSome": "部分平台提及了您",
+      "nobody": "您和竞争对手均未被提及",
+      "none": "暂无回答"
+    },
+    "filters": {
+      "show": "筛选",
+      "hide": "隐藏筛选",
+      "search": "搜索问题",
+      "all": "全部",
+      "opportunity": "您的现状",
+      "missed": "提及竞争对手，未提及您",
+      "named": "提及了您",
+      "topic": "主题",
+      "stage": "阶段",
+      "stages": {
+        "learn": "了解（TOFU）",
+        "compare": "比较（MOFU）",
+        "choose": "选择（BOFU）"
+      },
+      "country": "国家/地区",
+      "tag": "标签"
+    },
+    "platforms": {
+      "title": "在哪些 AI 平台上？"
+    },
+    "customers": {
+      "title": "由谁来阅读回答？",
+      "first": "启动后，我们会根据这些问题虚构您的客户。他们都不是真实人物。",
+      "ready": "根据您的问题虚构的客户。他们都不是真实人物。",
+      "ownTopics": "{count, plural, other {# 个主题有专属客户。}}"
+    },
+    "summary": "<b>{customers, number} 位客户</b>将阅读 <b>{questions, plural, other {# 个问题}}</b>的回答。",
+    "pickQuestion": "请至少选择一个问题再开始。",
+    "pickPlatform": "请至少选择一个 AI 平台再开始。",
+    "start": "开始",
+    "starting": "正在启动…",
+    "startFailed": {
+      "running": "该品牌已有模拟正在进行。重新加载页面即可查看。",
+      "invalid": "您选择的某个问题或平台已不再跟踪。请重新加载页面后重新选择。",
+      "not_set_up": "请至少选择一个问题再开始。"
+    },
+    "picked": "已选择 {count} 个问题，最多 {limit} 个",
+    "settings": {
+      "show": "更多设置",
+      "hide": "隐藏设置",
+      "count": "让多少位客户阅读？",
+      "count10": "{count} 位，快速查看",
+      "count100": "{count} 位，推荐",
+      "count1000": "{count} 位，详细"
+    },
+    "run": {
+      "preparing": "正在准备您的客户…",
+      "reading": "已阅读 {read, number} 条回答，共 {total, number} 条",
+      "choosing": "您的客户正在选择…",
+      "progress": "模拟进度",
+      "leave": "您可以离开此页面，模拟会继续进行。",
+      "done": "您最近一次模拟已完成。",
+      "failedTitle": "最近一次模拟未能完成。",
+      "failed": {
+        "ai_budget": "您的方案本月 AI 用量已用完。已阅读的内容会保留，续期后将从中断处继续。",
+        "provider": "有太多回答无法读取。请几分钟后重试：会从中断处继续。",
+        "no_answers": "这些问题在过去 7 天内没有 AI 回答。请选择其他问题，或等待下一次每日运行。",
+        "no_audience": "我们无法为这些问题虚构客户。请选择其他问题后重试。",
+        "stopped": "模拟中途停止。请重新启动：会从中断处继续。",
+        "failed": "出了点问题。请重新启动：会从中断处继续。"
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "总引用量",
     "kpiTotalCitationsSub": "覆盖 {results} 个已追踪的结果",
@@ -33730,6 +33826,7 @@
       "chat": "您想要答案，还是让它替您完成工作？",
       "portfolio": "您的所有品牌表现如何？",
       "insights": "AI 推荐您吗？频率如何？",
+      "simulation": "客户读完回答后会选择谁，为什么？",
       "prompts": "您的买家向 AI 问什么？",
       "competitors": "谁取代您被提及？",
       "traffic": "AI 访问为您带来什么？",
@@ -33779,6 +33876,9 @@
       },
       "products": {
         "see": "AI 购物回答中展示的您的产品。"
+      },
+      "simulation": {
+        "see": "阅读真实 AI 回答的虚构客户，以及他们的选择。"
       },
       "tracked": {
         "see": "我们替您向 AI 提出的问题，以及您在回答中的位置。"

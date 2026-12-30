@@ -858,7 +858,8 @@
       "editProductFaq": "Product-FAQ's wijzigen vereist een abonnement",
       "faqs": "FAQ's wijzigen vereist een abonnement",
       "writeNotes": "Notities schrijven vereist een abonnement",
-      "setGoal": "Een doel instellen vereist een abonnement"
+      "setGoal": "Een doel instellen vereist een abonnement",
+      "startSimulation": "Voor het starten van een simulatie is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "Instellen",
     "actionCenter": "Actiecentrum",
     "insights": "Zichtbaarheid",
+    "simulation": "Klantsimulatie",
     "traffic": "AI-verkeer & omzet",
     "ads": "Advertenties",
     "dashboards": "Dashboards",
@@ -23892,6 +23894,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# concurrent kon niet worden toegevoegd. U kunt de resterende suggesties opnieuw proberen.} other {# concurrenten konden niet worden toegevoegd. U kunt de resterende suggesties opnieuw proberen.}}",
     "missingCompetitorWebsite": "Voeg een website toe aan dit merk voordat u AI vraagt om concurrenten voor te stellen."
   },
+  "simulation": {
+    "title": "Klantsimulatie",
+    "subtitle": "Verzonnen klanten lezen echte AI-antwoorden. Zie wie ze kiezen en waarom.",
+    "loadFailed": "De simulatie kan nu niet worden gelezen.",
+    "retry": "Opnieuw proberen",
+    "managersOnly": "Vraag een beheerder of manager om een simulatie te starten.",
+    "noPrompts": "De simulatie leest AI-antwoorden op de prompts die u volgt. Volg er eerst een paar.",
+    "addPrompts": "Prompts toevoegen",
+    "questions": {
+      "title": "Welke vragen zullen we proberen?",
+      "suggested": "Voor u gekozen",
+      "suggestedHint": "Het dichtst bij een aankoop",
+      "missed": "Waar u ontbreekt",
+      "missedHint": "Een concurrent wordt genoemd, u niet",
+      "own": "Zelf kiezen",
+      "ownHint": "Al uw vragen",
+      "selectAll": "Alles selecteren",
+      "clearAll": "Alles wissen",
+      "none": "Hier zijn geen vragen.",
+      "noneMissed": "Goed nieuws: er is geen vraag waarbij alleen een concurrent wordt genoemd.",
+      "more": "Meer tonen"
+    },
+    "standing": {
+      "missedSome": "Op {count} van {total} AI-platforms wordt een concurrent genoemd en u niet",
+      "missedAll": "Een concurrent wordt genoemd en u niet",
+      "named": "U wordt genoemd in de antwoorden",
+      "namedSome": "U wordt op sommige platforms genoemd",
+      "nobody": "Noch u, noch een concurrent wordt genoemd",
+      "none": "Nog geen antwoorden"
+    },
+    "filters": {
+      "show": "Filteren",
+      "hide": "Filters verbergen",
+      "search": "Vragen zoeken",
+      "all": "Alle",
+      "opportunity": "Waar u staat",
+      "missed": "Concurrent genoemd, u niet",
+      "named": "U wordt genoemd",
+      "topic": "Onderwerp",
+      "stage": "Fase",
+      "stages": {
+        "learn": "Leren (TOFU)",
+        "compare": "Vergelijken (MOFU)",
+        "choose": "Kiezen (BOFU)"
+      },
+      "country": "Land",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "Op welke AI-platforms?"
+    },
+    "customers": {
+      "title": "Wie leest de antwoorden?",
+      "first": "Bij de start verzinnen we uw klanten op basis van deze vragen. Niemand is een echte persoon.",
+      "ready": "Verzonnen klanten, gemaakt op basis van uw vragen. Niemand is een echte persoon.",
+      "ownTopics": "{count, plural, one {# onderwerp heeft eigen klanten.} other {# onderwerpen hebben eigen klanten.}}"
+    },
+    "summary": "<b>{customers, number} klanten</b> lezen de antwoorden op <b>{questions, plural, one {# vraag} other {# vragen}}</b>.",
+    "pickQuestion": "Kies minstens één vraag om te starten.",
+    "pickPlatform": "Kies minstens één AI-platform om te starten.",
+    "start": "Starten",
+    "starting": "Bezig met starten…",
+    "startFailed": {
+      "running": "Voor dit merk loopt al een simulatie. Laad de pagina opnieuw om die te zien.",
+      "invalid": "Een gekozen vraag of platform wordt niet meer gevolgd. Laad de pagina opnieuw en kies nog eens.",
+      "not_set_up": "Kies minstens één vraag om te starten."
+    },
+    "picked": "{count} van {limit} vragen gekozen",
+    "settings": {
+      "show": "Meer instellingen",
+      "hide": "Instellingen verbergen",
+      "count": "Hoeveel klanten moeten er lezen?",
+      "count10": "{count}, een snelle blik",
+      "count100": "{count}, aanbevolen",
+      "count1000": "{count}, uitgebreid"
+    },
+    "run": {
+      "preparing": "Uw klanten worden klaargemaakt…",
+      "reading": "{read, number} van {total, number} antwoorden gelezen",
+      "choosing": "Uw klanten zijn aan het kiezen…",
+      "progress": "Voortgang van de simulatie",
+      "leave": "U kunt deze pagina verlaten. Het gaat zonder u verder.",
+      "done": "Uw laatste simulatie is klaar.",
+      "failedTitle": "De laatste simulatie is niet voltooid.",
+      "failed": {
+        "ai_budget": "Het AI-gebruik van uw abonnement voor deze maand is op. Wat gelezen is, blijft bewaard: na de verlenging gaat het daar verder.",
+        "provider": "Te veel antwoorden konden niet worden gelezen. Probeer het over een paar minuten opnieuw: het gaat verder waar het stopte.",
+        "no_answers": "Deze vragen hebben geen AI-antwoorden van de afgelopen 7 dagen. Kies andere of wacht op de volgende dagelijkse run.",
+        "no_audience": "We konden voor deze vragen geen klanten verzinnen. Kies andere vragen en probeer het opnieuw.",
+        "stopped": "De simulatie stopte halverwege. Start opnieuw: het gaat verder waar het was.",
+        "failed": "Er ging iets mis. Start opnieuw: het gaat verder waar het was."
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Totaal aantal citaten",
     "kpiTotalCitationsSub": "Over {results} gevolgde resultaten",
@@ -33782,6 +33878,7 @@
       "chat": "Wilt u een antwoord, of het werk gedaan?",
       "portfolio": "Hoe doen al uw merken het?",
       "insights": "Raadt AI u aan, en hoe vaak?",
+      "simulation": "Wie zouden klanten kiezen na het lezen van de antwoorden, en waarom?",
       "prompts": "Wat vragen uw kopers aan AI?",
       "competitors": "Wie wordt er in uw plaats genoemd?",
       "traffic": "Wat leveren AI-bezoeken u op?",
@@ -33831,6 +33928,9 @@
       },
       "products": {
         "see": "Welke van uw producten AI-winkelantwoorden tonen."
+      },
+      "simulation": {
+        "see": "Verzonnen klanten die echte AI-antwoorden lezen, en wie ze kiezen."
       },
       "tracked": {
         "see": "De vragen die we AI voor u stellen, met uw plek in de antwoorden."

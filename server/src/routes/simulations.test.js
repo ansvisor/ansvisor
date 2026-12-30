@@ -1,8 +1,9 @@
 import express from 'express';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
-const [assertBrandAccess, assertRole, getOrgPlan, start, run] = Array.from({ length: 5 }, () =>
-  vi.fn(),
+const [assertBrandAccess, assertRole, getOrgPlan, start, run, readScreen, save] = Array.from(
+  { length: 7 },
+  () => vi.fn(),
 );
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
@@ -11,11 +12,18 @@ vi.mock('../lib/access.js', () => ({
 }));
 vi.mock('../lib/plan-guard.js', () => ({ getOrgPlan }));
 vi.mock('../lib/simulation/run.js', () => ({ startSimulation: start, runSimulation: run }));
+vi.mock('../lib/simulation/setup.js', () => ({
+  CUSTOMER_COUNTS: [10, 100, 1000],
+  PROMPT_LIMIT: 50,
+  readSetupScreen: readScreen,
+  saveSetup: save,
+}));
 const { default: router } = await import('./simulations.js');
 
 let server;
 beforeAll(async () => {
   const app = express();
+  app.use(express.json());
   app.use((req, res, next) => {
     req.user = { id: 'u1' };
     req.log = { error: vi.fn() };
@@ -61,4 +69,40 @@ it.each([
   guard.mockRejectedValue(refused(error));
   expect((await post())[0]).toBe(status);
   expect(run).not.toHaveBeenCalled();
+});
+
+const PROMPT = '11111111-1111-4111-8111-111111111111';
+const setup = async (body) => {
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/b1/setup`, {
+    method: body ? 'PUT' : 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  return [res.status, await res.json()];
+};
+const choice = { prompts: [PROMPT], platforms: ['chatgpt-web'], customers: 100 };
+
+it('reads and saves the set-up of a brand the person may work on', async () => {
+  readScreen.mockResolvedValue({ limit: 50 });
+  expect(await setup()).toEqual([200, { limit: 50 }]);
+  expect(await setup(choice)).toEqual([200, { ok: true }]);
+  expect(save).toHaveBeenCalledWith({ id: 'b1' }, choice);
+});
+
+it.each([
+  ['no prompt', { ...choice, prompts: [] }],
+  ['more prompts than the limit', { ...choice, prompts: Array(51).fill(PROMPT) }],
+  ['no platform', { ...choice, platforms: [] }],
+  ['another number of customers', { ...choice, customers: 5000 }],
+])('saves nothing with %s', async (_, body) => {
+  expect(await setup(body)).toEqual([400, expect.objectContaining({ code: 'invalid' })]);
+  expect(save).not.toHaveBeenCalled();
+});
+
+it("neither reads nor saves another organization's brand", async () => {
+  assertBrandAccess.mockRejectedValue(refused({ status: 404 }));
+  expect((await setup())[0]).toBe(404);
+  expect((await setup(choice))[0]).toBe(404);
+  expect(readScreen).not.toHaveBeenCalled();
+  expect(save).not.toHaveBeenCalled();
 });

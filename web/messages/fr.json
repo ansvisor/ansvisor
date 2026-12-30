@@ -858,7 +858,8 @@
       "editProductFaq": "Modifier les FAQ produit nécessite un forfait",
       "faqs": "Modifier les FAQ nécessite un forfait",
       "writeNotes": "L’ajout de notes nécessite un forfait",
-      "setGoal": "Fixer un objectif nécessite un forfait"
+      "setGoal": "Fixer un objectif nécessite un forfait",
+      "startSimulation": "Lancer une simulation nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "Configurer",
     "actionCenter": "Centre d'actions",
     "insights": "Visibilité",
+    "simulation": "Simulation de clients",
     "traffic": "Trafic et revenus IA",
     "ads": "Annonces",
     "dashboards": "Tableaux de bord",
@@ -23896,6 +23898,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# concurrent n'a pas pu être ajouté. Vous pouvez réessayer les suggestions restantes.} other {# concurrents n'ont pas pu être ajoutés. Vous pouvez réessayer les suggestions restantes.}}",
     "missingCompetitorWebsite": "Ajoutez un site web à cette marque avant de demander à l'IA de suggérer des concurrents."
   },
+  "simulation": {
+    "title": "Simulation de clients",
+    "subtitle": "Des clients inventés lisent de vraies réponses d’IA. Voyez qui ils choisissent et pourquoi.",
+    "loadFailed": "La simulation ne peut pas être lue pour le moment.",
+    "retry": "Réessayer",
+    "managersOnly": "Demandez à un administrateur ou à un gestionnaire de lancer une simulation.",
+    "noPrompts": "La simulation lit les réponses de l’IA aux prompts que vous suivez. Commencez par en suivre quelques-uns.",
+    "addPrompts": "Ajouter des prompts",
+    "questions": {
+      "title": "Quelles questions essayer ?",
+      "suggested": "Choisies pour vous",
+      "suggestedHint": "Les plus proches de l’achat",
+      "missed": "Là où vous êtes absent",
+      "missedHint": "Un concurrent est cité, pas vous",
+      "own": "Je choisis",
+      "ownHint": "Toutes vos questions",
+      "selectAll": "Tout sélectionner",
+      "clearAll": "Tout désélectionner",
+      "none": "Aucune question ici.",
+      "noneMissed": "Bonne nouvelle : aucune question où seul un concurrent est cité.",
+      "more": "Afficher plus"
+    },
+    "standing": {
+      "missedSome": "Sur {count} plateformes d’IA sur {total}, un concurrent est cité et pas vous",
+      "missedAll": "Un concurrent est cité et pas vous",
+      "named": "Vous êtes cité dans les réponses",
+      "namedSome": "Vous êtes cité sur certaines plateformes",
+      "nobody": "Ni vous ni un concurrent n’êtes cités",
+      "none": "Pas encore de réponses"
+    },
+    "filters": {
+      "show": "Filtrer",
+      "hide": "Masquer les filtres",
+      "search": "Rechercher une question",
+      "all": "Tout",
+      "opportunity": "Votre situation",
+      "missed": "Concurrent cité, pas vous",
+      "named": "Vous êtes cité",
+      "topic": "Sujet",
+      "stage": "Étape",
+      "stages": {
+        "learn": "Découvrir (TOFU)",
+        "compare": "Comparer (MOFU)",
+        "choose": "Choisir (BOFU)"
+      },
+      "country": "Pays",
+      "tag": "Étiquette"
+    },
+    "platforms": {
+      "title": "Sur quelles plateformes d’IA ?"
+    },
+    "customers": {
+      "title": "Qui lit les réponses ?",
+      "first": "Au lancement, nous inventons vos clients à partir de ces questions. Aucun n’est une vraie personne.",
+      "ready": "Des clients inventés à partir de vos questions. Aucun n’est une vraie personne.",
+      "ownTopics": "{count, plural, one {# sujet a ses propres clients.} many {# de sujets ont leurs propres clients.} other {# sujets ont leurs propres clients.}}"
+    },
+    "summary": "<b>{customers, number} clients</b> liront les réponses à <b>{questions, plural, one {# question} many {# de questions} other {# questions}}</b>.",
+    "pickQuestion": "Choisissez au moins une question pour commencer.",
+    "pickPlatform": "Choisissez au moins une plateforme d’IA pour commencer.",
+    "start": "Lancer",
+    "starting": "Lancement…",
+    "startFailed": {
+      "running": "Une simulation est déjà en cours pour cette marque. Rechargez la page pour la voir.",
+      "invalid": "Une question ou une plateforme choisie n’est plus suivie. Rechargez la page et choisissez à nouveau.",
+      "not_set_up": "Choisissez au moins une question pour commencer."
+    },
+    "picked": "{count} questions choisies sur {limit}",
+    "settings": {
+      "show": "Plus de réglages",
+      "hide": "Masquer les réglages",
+      "count": "Combien de clients doivent lire ?",
+      "count10": "{count}, un aperçu rapide",
+      "count100": "{count}, recommandé",
+      "count1000": "{count}, détaillé"
+    },
+    "run": {
+      "preparing": "Préparation de vos clients…",
+      "reading": "{read, number} réponses lues sur {total, number}",
+      "choosing": "Vos clients choisissent…",
+      "progress": "Progression de la simulation",
+      "leave": "Vous pouvez quitter cette page. Elle continue sans vous.",
+      "done": "Votre dernière simulation est terminée.",
+      "failedTitle": "La dernière simulation n’est pas allée au bout.",
+      "failed": {
+        "ai_budget": "L’utilisation d’IA de votre forfait pour ce mois est épuisée. Ce qui a été lu est conservé : elle reprendra là après le renouvellement.",
+        "provider": "Trop de réponses n’ont pas pu être lues. Réessayez dans quelques minutes : elle reprend là où elle s’est arrêtée.",
+        "no_answers": "Ces questions n’ont aucune réponse d’IA des 7 derniers jours. Choisissez-en d’autres ou attendez la prochaine exécution quotidienne.",
+        "no_audience": "Nous n’avons pas pu inventer de clients pour ces questions. Choisissez-en d’autres et réessayez.",
+        "stopped": "Elle s’est arrêtée en cours de route. Relancez-la : elle reprend là où elle en était.",
+        "failed": "Une erreur est survenue. Relancez-la : elle reprend là où elle en était."
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Total des Citations",
     "kpiTotalCitationsSub": "Sur {results} résultats suivis",
@@ -33786,6 +33882,7 @@
       "chat": "Vous voulez une réponse, ou le travail fait pour vous ?",
       "portfolio": "Comment vont toutes vos marques ?",
       "insights": "L'IA vous recommande-t-elle, et à quelle fréquence ?",
+      "simulation": "Qui les clients choisiraient-ils après avoir lu les réponses, et pourquoi ?",
       "prompts": "Que demandent vos acheteurs à l'IA ?",
       "competitors": "Qui est cité à votre place ?",
       "traffic": "Que vous apportent les visites de l'IA ?",
@@ -33835,6 +33932,9 @@
       },
       "products": {
         "see": "Lesquels de vos produits l'IA montre dans ses réponses d'achat."
+      },
+      "simulation": {
+        "see": "Des clients inventés qui lisent de vraies réponses d’IA, et qui ils choisissent."
       },
       "tracked": {
         "see": "Les questions que nous posons à l'IA pour vous, avec votre place dans les réponses."

@@ -24,6 +24,7 @@ export type GuideAreaId =
   | 'chat'
   | 'portfolio'
   | 'insights'
+  | 'simulation'
   | 'prompts'
   | 'competitors'
   | 'traffic'
@@ -110,6 +111,7 @@ const OWN_ROWS: Partial<Record<GuideAreaId, GuideRow[]>> = {
     { id: 'tBots', label: 'traffic.tabs.bots', href: '/dashboard/traffic?tab=bots' },
     { id: 'tVisits', label: 'traffic.tabs.visits', href: '/dashboard/traffic?tab=visits' },
   ],
+  simulation: [{ id: 'simulation', label: 'nav.simulation', href: '/dashboard/simulation' }],
   ads: [{ id: 'ads', label: 'nav.ads', href: '/dashboard/ads' }],
   dashboards: [{ id: 'dashboards', label: 'nav.dashboards', href: '/dashboard/dashboards' }],
   reports: [
@@ -165,6 +167,7 @@ const AREAS: Record<string, { id: GuideAreaId; label: string; docs?: string }> =
     docs: 'answer-engine-insights',
   },
   '/dashboard/prompts': { id: 'prompts', label: 'nav.prompts', docs: 'prompts' },
+  '/dashboard/simulation': { id: 'simulation', label: 'nav.simulation' },
   '/dashboard/competitors': { id: 'competitors', label: 'nav.competitors', docs: 'competitors' },
   '/dashboard/traffic': { id: 'traffic', label: 'nav.traffic', docs: 'ai-traffic-analytics' },
   '/dashboard/ads': { id: 'ads', label: 'nav.ads' },

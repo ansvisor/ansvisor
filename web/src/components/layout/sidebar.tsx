@@ -52,7 +52,10 @@ import { MenuRow } from '@/components/layout/menu-row';
 import { areaHref, useArrangedMenu } from '@/components/layout/use-arranged-menu';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
-import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
+import {
+  useHiddenMenuSections,
+  useMenuSections,
+} from '@/components/providers/menu-access-provider';
 import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout/menu-dots';
 import { TabSignal } from '@/components/layout/tab-signal';
@@ -283,6 +286,8 @@ export function Sidebar({
   // sections are all off their menu goes, title and all. Ads only with Ads on,
   // or in early access (the cloud with Ads off): then marked so.
   const hiddenSections = useHiddenMenuSections();
+  // Of the sections this workspace has: one that is off for everyone isn't missing.
+  const offMenu = useMenuSections().filter((section) => hiddenSections.has(section)).length;
   const ads = useAdsOnMenu();
   const adsEarlyAccess = useAdsEarlyAccess();
   // Chat and the areas are two modes (the redesign): with the new Chat on, and
@@ -906,9 +911,9 @@ export function Sidebar({
 
         <div className="space-y-1 p-2">
           {/* Menu access: how much is off the viewer's menu, and where they change it. */}
-          {!compact && hiddenSections.size > 0 && (
+          {!compact && offMenu > 0 && (
             <p className="px-2 pb-1 text-[11px] text-muted-foreground">
-              {t('menuOff', { count: hiddenSections.size })}{' '}
+              {t('menuOff', { count: offMenu })}{' '}
               <Link
                 href="/dashboard/settings/account"
                 className="underline underline-offset-2 hover:text-foreground"

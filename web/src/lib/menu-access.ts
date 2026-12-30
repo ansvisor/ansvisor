@@ -149,14 +149,27 @@ export const ADS_SECTIONS: string[] = dashboardNav
   .filter((section): section is string => section !== null);
 
 /**
- * The left menu's sections a workspace has, in its order: Agents only with
- * the new Chat on, Ads only with Ads on; all of them with both.
+ * Sections only the customer simulation has (SIMULATION_ENABLED,
+ * lib/simulation/flag.ts). While it is off they are in no list of sections,
+ * and useHiddenMenuSections has them among the hidden ones, so no menu shows them.
  */
-export function menuSectionsFor(chatAgentic: boolean, ads = false): string[] {
+export const SIMULATION_SECTIONS: string[] = dashboardNav
+  .flatMap((group) => group.items)
+  .filter((item) => item.requiresSimulation)
+  .map((item) => menuSectionOf(item.href))
+  .filter((section): section is string => section !== null);
+
+/**
+ * The left menu's sections a workspace has, in its order: Agents only with
+ * the new Chat on, Ads only with Ads on, Customer Simulation only with it on;
+ * all of them with the three.
+ */
+export function menuSectionsFor(chatAgentic: boolean, ads = false, simulation = false): string[] {
   return MENU_SECTIONS.filter(
     (section) =>
       (chatAgentic || !CHAT_AGENTIC_SECTIONS.includes(section)) &&
-      (ads || !ADS_SECTIONS.includes(section)),
+      (ads || !ADS_SECTIONS.includes(section)) &&
+      (simulation || !SIMULATION_SECTIONS.includes(section)),
   );
 }
 

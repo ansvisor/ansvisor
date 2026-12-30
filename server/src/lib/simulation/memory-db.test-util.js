@@ -2,13 +2,13 @@
  * Tables kept in memory for the simulation's tests: as much of PostgREST as
  * its code asks for. A dotted column looks into a joined row.
  */
-export function memoryDb(tables, { replaced = [] } = {}) {
+export function memoryDb(tables, { replaced = [], standing = [] } = {}) {
   const valueOf = (row, path) => path.split('.').reduce((v, key) => v?.[key], row) ?? null;
   const from = (name) => {
     tables[name] ??= [];
     const filters = [];
     const orders = [];
-    let [op, payload, range] = ['select', null, null];
+    let [op, payload, range, key] = ['select', null, null, 'result_id'];
     const run = () => {
       if (op === 'insert') {
         const added = [payload]
@@ -24,11 +24,13 @@ export function memoryDb(tables, { replaced = [] } = {}) {
         return { data: added };
       }
       if (op === 'upsert') {
-        const ids = payload.map((r) => r.result_id);
-        tables[name] = [...tables[name].filter((r) => !ids.includes(r.result_id)), ...payload];
+        const rows = [payload].flat();
+        const ids = rows.map((r) => r[key]);
+        tables[name] = [...tables[name].filter((r) => !ids.includes(r[key])), ...rows];
         return {};
       }
       let rows = tables[name].filter((r) => filters.every((f) => f(r)));
+      if (op === 'delete') tables[name] = tables[name].filter((r) => !rows.includes(r));
       if (op === 'update') rows.forEach((r) => Object.assign(r, payload));
       for (const [column, up] of [...orders].reverse())
         rows = [...rows].sort(
@@ -44,8 +46,8 @@ export function memoryDb(tables, { replaced = [] } = {}) {
       filters.push((row) => test(valueOf(row, column), value));
       return query;
     };
-    const write = (kind) => (rows) => {
-      [op, payload] = [kind, rows];
+    const write = (kind) => (rows, options) => {
+      [op, payload, key] = [kind, rows, options?.onConflict ?? key];
       return query;
     };
     const query = {
@@ -53,6 +55,7 @@ export function memoryDb(tables, { replaced = [] } = {}) {
       insert: write('insert'),
       update: write('update'),
       upsert: write('upsert'),
+      delete: write('delete'),
       eq: filter((a, b) => a === b),
       is: filter((a, b) => a === b),
       in: filter((a, b) => b.includes(a)),
@@ -73,5 +76,10 @@ export function memoryDb(tables, { replaced = [] } = {}) {
     };
     return query;
   };
-  return { from, rpc: async () => ({ data: replaced }), tables };
+  return {
+    from,
+    rpc: (fn) =>
+      Promise.resolve({ data: fn === 'simulation_prompt_standing' ? standing : replaced }),
+    tables,
+  };
 }

@@ -13875,6 +13875,10 @@ export type Database = {
         }
         Returns: Json
       }
+      simulation_prompt_standing: {
+        Args: { p_brand_id: string; p_day_from: string; p_day_to: string }
+        Returns: Json
+      }
       unsteady_prompts: {
         Args: { p_brand_id: string; p_region?: string }
         Returns: Json

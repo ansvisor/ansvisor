@@ -858,7 +858,8 @@
       "editProductFaq": "Changing product FAQs needs a plan",
       "faqs": "Changing FAQs needs a plan",
       "writeNotes": "Writing notes needs a plan",
-      "setGoal": "Setting a goal needs a plan"
+      "setGoal": "Setting a goal needs a plan",
+      "startSimulation": "Starting a simulation needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "Set up",
     "actionCenter": "Action Center",
     "insights": "Visibility",
+    "simulation": "Customer Simulation",
     "traffic": "AI Traffic & Revenue",
     "ads": "Ads",
     "dashboards": "Dashboards",
@@ -23871,6 +23873,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# competitor couldn't be added. You can retry the remaining suggestions.} other {# competitors couldn't be added. You can retry the remaining suggestions.}}",
     "missingCompetitorWebsite": "Add a website to this brand before asking AI to suggest competitors."
   },
+  "simulation": {
+    "title": "Customer Simulation",
+    "subtitle": "Invented customers read real AI answers. See whom they pick and why.",
+    "loadFailed": "The simulation can't be read right now.",
+    "retry": "Try again",
+    "managersOnly": "Ask an admin or a manager to start a simulation.",
+    "noPrompts": "The simulation reads AI answers to the prompts you track. Track some first.",
+    "addPrompts": "Add prompts",
+    "questions": {
+      "title": "Which questions should we try?",
+      "suggested": "Picked for you",
+      "suggestedHint": "Closest to a purchase",
+      "missed": "Where you're missing",
+      "missedHint": "A competitor is named, you aren't",
+      "own": "Let me choose",
+      "ownHint": "All your questions",
+      "selectAll": "Select all",
+      "clearAll": "Clear all",
+      "none": "No questions here.",
+      "noneMissed": "Good news: no question where only a competitor is named.",
+      "more": "Show more"
+    },
+    "standing": {
+      "missedSome": "On {count} of {total} AI platforms a competitor is named and you aren't",
+      "missedAll": "A competitor is named and you aren't",
+      "named": "You're named in the answers",
+      "namedSome": "You're named on some platforms",
+      "nobody": "Neither you nor a competitor is named",
+      "none": "No answers yet"
+    },
+    "filters": {
+      "show": "Filter",
+      "hide": "Hide filters",
+      "search": "Search questions",
+      "all": "All",
+      "opportunity": "Where you stand",
+      "missed": "Competitor named, you aren't",
+      "named": "You're named",
+      "topic": "Topic",
+      "stage": "Stage",
+      "stages": {
+        "learn": "Learn (TOFU)",
+        "compare": "Compare (MOFU)",
+        "choose": "Choose (BOFU)"
+      },
+      "country": "Country",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "On which AI platforms?"
+    },
+    "customers": {
+      "title": "Who reads the answers?",
+      "first": "We invent your customers from these questions when you start. None is a real person.",
+      "ready": "Invented customers, made from your questions. None is a real person.",
+      "ownTopics": "{count, plural, one {# topic has customers of its own.} other {# topics have customers of their own.}}"
+    },
+    "summary": "<b>{customers, number} customers</b> will read the answers to <b>{questions, plural, one {# question} other {# questions}}</b>.",
+    "pickQuestion": "Pick at least one question to start.",
+    "pickPlatform": "Pick at least one AI platform to start.",
+    "start": "Start",
+    "starting": "Starting…",
+    "startFailed": {
+      "running": "A simulation is already running for this brand. Reload the page to see it.",
+      "invalid": "A question or platform you picked is no longer tracked. Reload the page and pick again.",
+      "not_set_up": "Pick at least one question to start."
+    },
+    "picked": "{count} of {limit} questions picked",
+    "settings": {
+      "show": "More settings",
+      "hide": "Hide settings",
+      "count": "How many customers should read?",
+      "count10": "{count}, a quick look",
+      "count100": "{count}, recommended",
+      "count1000": "{count}, detailed"
+    },
+    "run": {
+      "preparing": "Getting your customers ready…",
+      "reading": "{read, number} of {total, number} answers read",
+      "choosing": "Your customers are choosing…",
+      "progress": "Simulation progress",
+      "leave": "You can leave this page. It goes on without you.",
+      "done": "Your last simulation is finished.",
+      "failedTitle": "The last simulation didn't finish.",
+      "failed": {
+        "ai_budget": "Your plan's AI usage for this month is used up. What was read is kept, so it goes on from there once it renews.",
+        "provider": "Too many answers couldn't be read. Try again in a few minutes: it goes on from where it stopped.",
+        "no_answers": "These questions have no AI answers from the last 7 days. Pick others, or wait for the next daily run.",
+        "no_audience": "We couldn't invent customers for these questions. Pick other questions and try again.",
+        "stopped": "It stopped halfway. Start it again: it goes on from where it was.",
+        "failed": "Something went wrong. Start it again: it goes on from where it was."
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Total Citations",
     "kpiTotalCitationsSub": "Across {results} tracked results",
@@ -33759,6 +33855,7 @@
       "chat": "Want an answer, or the work done for you?",
       "portfolio": "How are all your brands doing?",
       "insights": "Does AI recommend you, and how often?",
+      "simulation": "Whom would customers pick after reading the answers, and why?",
       "prompts": "What do your buyers ask AI?",
       "competitors": "Who gets named instead of you?",
       "traffic": "What do AI visits bring you?",
@@ -33808,6 +33905,9 @@
       },
       "products": {
         "see": "Which of your products AI shopping answers show."
+      },
+      "simulation": {
+        "see": "Invented customers who read real AI answers, and whom they pick."
       },
       "tracked": {
         "see": "The questions we ask AI for you, with your place in the answers."

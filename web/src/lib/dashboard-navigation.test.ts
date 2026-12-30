@@ -138,6 +138,7 @@ describe('the Ads item', () => {
     expect(analytics.map((item) => item.title)).toEqual([
       'Prompts',
       'Visibility',
+      'Customer Simulation',
       'Competitors',
       'AI Referral Traffic',
       'Ads',
@@ -162,9 +163,12 @@ describe('the Ads item', () => {
     });
     expect(getDashboardNavLabel('Ads', translateNav)).toBe('nav.ads');
     expect(messages.nav.ads).toBe('Ads');
-    // No other item is behind it or marked new.
+    // No other item is behind it, and only Customer Simulation is new too.
     const others = dashboardNav.flatMap((group) => group.items).filter((item) => item !== ads);
-    expect(others.some((item) => item.requiresAds || item.newPill)).toBe(false);
+    expect(others.some((item) => item.requiresAds)).toBe(false);
+    expect(others.filter((item) => item.newPill).map((item) => item.title)).toEqual([
+      'Customer Simulation',
+    ]);
   });
 });
 
@@ -292,8 +296,9 @@ describe('the Competitors item', () => {
   const execution = dashboardNav.find((group) => group.title === 'Execution')!.items;
   const index = (title: string) => analytics.findIndex((item) => item.title === title);
 
-  it('sits right after Visibility in Analytics, gated by competitor tracking, with no badge', () => {
-    expect(index('Competitors')).toBe(index('Visibility') + 1);
+  it('sits after Visibility and Customer Simulation in Analytics, gated by competitor tracking, with no badge', () => {
+    expect(index('Customer Simulation')).toBe(index('Visibility') + 1);
+    expect(index('Competitors')).toBe(index('Visibility') + 2);
     expect(execution.map((item) => item.title)).not.toContain('Competitors');
     const item = analytics[index('Competitors')];
     expect(item).toMatchObject({
@@ -482,6 +487,7 @@ describe('the simplified menu', () => {
       [
         '/dashboard/prompts',
         '/dashboard/insights',
+        '/dashboard/simulation',
         '/dashboard/competitors',
         '/dashboard/traffic',
         '/dashboard/ads',

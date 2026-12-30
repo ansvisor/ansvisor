@@ -1,46 +1,94 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
 import { runSimulation, startSimulation } from '../lib/simulation/run.js';
+import {
+  CUSTOMER_COUNTS,
+  PROMPT_LIMIT,
+  readSetupScreen,
+  saveSetup,
+} from '../lib/simulation/setup.js';
 
 /**
  * Customer simulation, in development: not found unless the server's
  * SIMULATION_ENABLED is on.
  *
+ *   - GET /api/simulations/:brandId/setup: what the set-up screen shows.
+ *     Stored data only, no model;
+ *   - PUT /api/simulations/:brandId/setup { prompts, platforms, customers }:
+ *     saves the choices. 400 `invalid` for one that isn't the brand's own;
  *   - POST /api/simulations/:brandId/runs: starts a run in the background
  *     (202 { runId }). 409 `not_set_up` before prompts are chosen, `running`
  *     while one is under way.
  *
  * A demo or stopped brand is refused before it gets here (demo-brand.js).
- * The web reads the run and its predictions itself, by row-level security.
+ * The web reads how a run stands itself, by row-level security.
  */
 
 const router = Router();
+
+const setupBody = z.object({
+  prompts: z.array(z.uuid()).min(1).max(PROMPT_LIMIT),
+  platforms: z.array(z.string().min(1).max(40)).min(1).max(30),
+  customers: z.literal(CUSTOMER_COUNTS),
+});
+
+/** The person may work on the brand, as whoever may change its prompts. */
+async function openBrand(req) {
+  const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id, {
+    columns: 'language',
+  });
+  await assertRole(
+    req.user.id,
+    MANAGER_ROLES,
+    'Only admins and managers can run a simulation.',
+    'prompts',
+  );
+  await getOrgPlan(orgId);
+  return brand;
+}
+
+function fail(req, res, error, label) {
+  const status = error.statusCode || error.status || 500;
+  if (status >= 500) req.log.error({ err: error }, label);
+  return res
+    .status(status)
+    .json({ error: status === 500 ? 'Failed' : error.message, code: error.code });
+}
 
 router.use((req, res, next) =>
   simulationEnabled() ? next() : res.status(404).json({ error: 'Not available', code: 'off' }),
 );
 
+router.get('/:brandId/setup', async (req, res) => {
+  try {
+    return res.json(await readSetupScreen(await openBrand(req)));
+  } catch (error) {
+    return fail(req, res, error, 'simulation setup read error');
+  }
+});
+
+router.put('/:brandId/setup', async (req, res) => {
+  try {
+    const parsed = setupBody.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    await saveSetup(await openBrand(req), parsed.data);
+    return res.json({ ok: true });
+  } catch (error) {
+    return fail(req, res, error, 'simulation setup save error');
+  }
+});
+
 router.post('/:brandId/runs', async (req, res) => {
   try {
-    const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id);
-    await assertRole(
-      req.user.id,
-      MANAGER_ROLES,
-      'Only admins and managers can run a simulation.',
-      'prompts',
-    );
-    await getOrgPlan(orgId);
+    const brand = await openBrand(req);
     const run = await startSimulation({ brandId: brand.id, userId: req.user.id });
     runSimulation(run).catch((err) => req.log.error({ err }, 'simulation run error'));
     return res.status(202).json({ runId: run.id });
   } catch (error) {
-    const status = error.statusCode || error.status || 500;
-    if (status >= 500) req.log.error({ err: error }, 'simulation start error');
-    return res
-      .status(status)
-      .json({ error: status === 500 ? 'Failed' : error.message, code: error.code });
+    return fail(req, res, error, 'simulation start error');
   }
 });
 

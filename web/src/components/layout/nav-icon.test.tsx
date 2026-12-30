@@ -73,6 +73,7 @@ const MAIN_ITEMS = [
   ['Site Audit', 'swing'],
   ['Prompts', 'turn'],
   ['Visibility', 'bars'],
+  ['Customer Simulation', 'nudge'],
   ['Competitors', 'nudge'],
   ['AI Referral Traffic', 'draw'],
   ['Ads', 'call'],
@@ -88,7 +89,7 @@ async function render() {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <AdsProvider enabled>
-          <MenuAccessProvider hidden={[]} canManageMenus={false}>
+          <MenuAccessProvider hidden={[]} canManageMenus={false} simulation>
             <Sidebar />
           </MenuAccessProvider>
         </AdsProvider>

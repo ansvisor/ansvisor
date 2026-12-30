@@ -858,7 +858,8 @@
       "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan",
       "faqs": "Das Ändern von FAQs erfordert einen Plan",
       "writeNotes": "Das Schreiben von Notizen erfordert einen Plan",
-      "setGoal": "Das Setzen eines Ziels erfordert einen Plan"
+      "setGoal": "Das Setzen eines Ziels erfordert einen Plan",
+      "startSimulation": "Zum Starten einer Simulation ist ein Plan nötig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "Einrichten",
     "actionCenter": "Aktionszentrum",
     "insights": "Sichtbarkeit",
+    "simulation": "Kundensimulation",
     "traffic": "KI-Traffic & Umsatz",
     "ads": "Anzeigen",
     "dashboards": "Dashboards",
@@ -23896,6 +23898,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# Mitbewerber konnte nicht hinzugefügt werden. Sie können die restlichen Vorschläge erneut versuchen.} other {# Mitbewerber konnten nicht hinzugefügt werden. Sie können die restlichen Vorschläge erneut versuchen.}}",
     "missingCompetitorWebsite": "Fügen Sie dieser Marke eine Website hinzu, bevor Sie die KI bitten, Mitbewerber vorzuschlagen."
   },
+  "simulation": {
+    "title": "Kundensimulation",
+    "subtitle": "Erfundene Kunden lesen echte KI-Antworten. Sehen Sie, für wen sie sich entscheiden und warum.",
+    "loadFailed": "Die Simulation kann gerade nicht gelesen werden.",
+    "retry": "Erneut versuchen",
+    "managersOnly": "Bitten Sie einen Admin oder Manager, eine Simulation zu starten.",
+    "noPrompts": "Die Simulation liest KI-Antworten auf die Prompts, die Sie tracken. Tracken Sie zuerst einige.",
+    "addPrompts": "Prompts hinzufügen",
+    "questions": {
+      "title": "Welche Fragen sollen wir testen?",
+      "suggested": "Für Sie ausgewählt",
+      "suggestedHint": "Am nächsten am Kauf",
+      "missed": "Wo Sie fehlen",
+      "missedHint": "Ein Mitbewerber wird genannt, Sie nicht",
+      "own": "Selbst auswählen",
+      "ownHint": "Alle Ihre Fragen",
+      "selectAll": "Alle auswählen",
+      "clearAll": "Auswahl aufheben",
+      "none": "Hier gibt es keine Fragen.",
+      "noneMissed": "Gute Nachricht: Es gibt keine Frage, bei der nur ein Mitbewerber genannt wird.",
+      "more": "Mehr anzeigen"
+    },
+    "standing": {
+      "missedSome": "Auf {count} von {total} KI-Plattformen wird ein Mitbewerber genannt, Sie nicht",
+      "missedAll": "Ein Mitbewerber wird genannt, Sie nicht",
+      "named": "Sie werden in den Antworten genannt",
+      "namedSome": "Sie werden auf einigen Plattformen genannt",
+      "nobody": "Weder Sie noch ein Mitbewerber werden genannt",
+      "none": "Noch keine Antworten"
+    },
+    "filters": {
+      "show": "Filtern",
+      "hide": "Filter ausblenden",
+      "search": "Fragen durchsuchen",
+      "all": "Alle",
+      "opportunity": "Wo Sie stehen",
+      "missed": "Mitbewerber genannt, Sie nicht",
+      "named": "Sie werden genannt",
+      "topic": "Thema",
+      "stage": "Phase",
+      "stages": {
+        "learn": "Informieren (TOFU)",
+        "compare": "Vergleichen (MOFU)",
+        "choose": "Entscheiden (BOFU)"
+      },
+      "country": "Land",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "Auf welchen KI-Plattformen?"
+    },
+    "customers": {
+      "title": "Wer liest die Antworten?",
+      "first": "Beim Start erfinden wir Ihre Kunden anhand dieser Fragen. Niemand davon ist eine echte Person.",
+      "ready": "Erfundene Kunden, abgeleitet aus Ihren Fragen. Niemand davon ist eine echte Person.",
+      "ownTopics": "{count, plural, one {# Thema hat eigene Kunden.} other {# Themen haben eigene Kunden.}}"
+    },
+    "summary": "<b>{customers, number} Kunden</b> lesen die Antworten auf <b>{questions, plural, one {# Frage} other {# Fragen}}</b>.",
+    "pickQuestion": "Wählen Sie mindestens eine Frage aus, um zu starten.",
+    "pickPlatform": "Wählen Sie mindestens eine KI-Plattform aus, um zu starten.",
+    "start": "Starten",
+    "starting": "Wird gestartet…",
+    "startFailed": {
+      "running": "Für diese Marke läuft bereits eine Simulation. Laden Sie die Seite neu, um sie zu sehen.",
+      "invalid": "Eine ausgewählte Frage oder Plattform wird nicht mehr getrackt. Laden Sie die Seite neu und wählen Sie erneut aus.",
+      "not_set_up": "Wählen Sie mindestens eine Frage aus, um zu starten."
+    },
+    "picked": "{count} von {limit} Fragen ausgewählt",
+    "settings": {
+      "show": "Weitere Einstellungen",
+      "hide": "Einstellungen ausblenden",
+      "count": "Wie viele Kunden sollen lesen?",
+      "count10": "{count}, ein kurzer Blick",
+      "count100": "{count}, empfohlen",
+      "count1000": "{count}, ausführlich"
+    },
+    "run": {
+      "preparing": "Ihre Kunden werden vorbereitet…",
+      "reading": "{read, number} von {total, number} Antworten gelesen",
+      "choosing": "Ihre Kunden entscheiden sich…",
+      "progress": "Fortschritt der Simulation",
+      "leave": "Sie können diese Seite verlassen. Es geht ohne Sie weiter.",
+      "done": "Ihre letzte Simulation ist fertig.",
+      "failedTitle": "Die letzte Simulation wurde nicht abgeschlossen.",
+      "failed": {
+        "ai_budget": "Die KI-Nutzung Ihres Plans für diesen Monat ist aufgebraucht. Das Gelesene bleibt erhalten, und nach der Erneuerung geht es dort weiter.",
+        "provider": "Zu viele Antworten konnten nicht gelesen werden. Versuchen Sie es in ein paar Minuten erneut: Es geht an derselben Stelle weiter.",
+        "no_answers": "Zu diesen Fragen gibt es keine KI-Antworten aus den letzten 7 Tagen. Wählen Sie andere oder warten Sie auf den nächsten täglichen Lauf.",
+        "no_audience": "Wir konnten für diese Fragen keine Kunden erfinden. Wählen Sie andere Fragen und versuchen Sie es erneut.",
+        "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
+        "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter."
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Zitierungen gesamt",
     "kpiTotalCitationsSub": "Über {results} getrackte Ergebnisse hinweg",
@@ -33786,6 +33882,7 @@
       "chat": "Möchten Sie eine Antwort oder die Arbeit erledigt haben?",
       "portfolio": "Wie stehen alle Ihre Marken da?",
       "insights": "Empfiehlt die KI Sie, und wie oft?",
+      "simulation": "Für wen würden sich Kunden nach dem Lesen der Antworten entscheiden, und warum?",
       "prompts": "Was fragen Ihre Käufer die KI?",
       "competitors": "Wer wird statt Ihnen genannt?",
       "traffic": "Was bringen Ihnen KI-Besuche?",
@@ -33835,6 +33932,9 @@
       },
       "products": {
         "see": "Welche Ihrer Produkte KI-Shopping-Antworten zeigen."
+      },
+      "simulation": {
+        "see": "Erfundene Kunden, die echte KI-Antworten lesen, und für wen sie sich entscheiden."
       },
       "tracked": {
         "see": "Die Fragen, die wir der KI für Sie stellen, mit Ihrem Platz in den Antworten."

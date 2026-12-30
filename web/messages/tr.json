@@ -858,7 +858,8 @@
       "editProductFaq": "Ürün SSS'lerini değiştirmek için bir plan gerekir",
       "faqs": "SSS'leri değiştirmek için bir plan gerekir",
       "writeNotes": "Not yazmak bir plan gerektirir",
-      "setGoal": "Hedef koymak bir plan gerektirir"
+      "setGoal": "Hedef koymak bir plan gerektirir",
+      "startSimulation": "Simülasyon başlatmak için plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "Kurulum",
     "actionCenter": "Aksiyon Merkezi",
     "insights": "Görünürlük",
+    "simulation": "Müşteri Simülasyonu",
     "traffic": "AI Trafik ve Gelir",
     "ads": "Reklamlar",
     "dashboards": "Dashboard'lar",
@@ -23884,6 +23886,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# rakip eklenemedi. Kalan önerileri tekrar deneyebilirsiniz.} other {# rakip eklenemedi. Kalan önerileri tekrar deneyebilirsiniz.}}",
     "missingCompetitorWebsite": "AI'dan rakip önermesini istemeden önce bu markaya bir web sitesi ekleyin."
   },
+  "simulation": {
+    "title": "Müşteri Simülasyonu",
+    "subtitle": "Hayali müşteriler gerçek AI cevaplarını okur. Kimi, neden seçtiklerini görün.",
+    "loadFailed": "Simülasyon şu anda okunamıyor.",
+    "retry": "Tekrar dene",
+    "managersOnly": "Simülasyonu bir admin veya yönetici başlatabilir.",
+    "noPrompts": "Simülasyon, takip ettiğiniz promptlara verilen AI cevaplarını okur. Önce birkaç prompt takip edin.",
+    "addPrompts": "Prompt ekle",
+    "questions": {
+      "title": "Hangi soruları deneyelim?",
+      "suggested": "Sizin için seçtik",
+      "suggestedHint": "Satın almaya en yakın olanlar",
+      "missed": "Adınızın geçmediği yerler",
+      "missedHint": "Rakip anılıyor, siz anılmıyorsunuz",
+      "own": "Kendim seçeyim",
+      "ownHint": "Bütün sorularınız",
+      "selectAll": "Hepsini seç",
+      "clearAll": "Hepsini kaldır",
+      "none": "Burada soru yok.",
+      "noneMissed": "İyi haber: Yalnız rakibin anıldığı bir soru yok.",
+      "more": "Daha fazla göster"
+    },
+    "standing": {
+      "missedSome": "{total} AI platformunun {count} tanesinde rakip anılıyor, siz anılmıyorsunuz",
+      "missedAll": "Rakip anılıyor, siz anılmıyorsunuz",
+      "named": "Cevaplarda adınız geçiyor",
+      "namedSome": "Bazı platformlarda adınız geçiyor",
+      "nobody": "Ne siz ne de bir rakip anılıyor",
+      "none": "Henüz cevap yok"
+    },
+    "filters": {
+      "show": "Filtrele",
+      "hide": "Filtreleri gizle",
+      "search": "Sorularda ara",
+      "all": "Tümü",
+      "opportunity": "Durumunuz",
+      "missed": "Rakip anılıyor, siz anılmıyorsunuz",
+      "named": "Adınız geçiyor",
+      "topic": "Konu",
+      "stage": "Aşama",
+      "stages": {
+        "learn": "Öğrenme (TOFU)",
+        "compare": "Karşılaştırma (MOFU)",
+        "choose": "Seçme (BOFU)"
+      },
+      "country": "Ülke",
+      "tag": "Etiket"
+    },
+    "platforms": {
+      "title": "Hangi AI platformlarında?"
+    },
+    "customers": {
+      "title": "Cevapları kim okusun?",
+      "first": "Başlattığınızda müşterilerinizi bu sorulardan biz kurgularız. Hiçbiri gerçek kişi değildir.",
+      "ready": "Sorularınızdan kurgulanan müşteriler. Hiçbiri gerçek kişi değildir.",
+      "ownTopics": "{count, plural, one {# konunun kendi müşterileri var.} other {# konunun kendi müşterileri var.}}"
+    },
+    "summary": "<b>{customers, number} müşteri</b>, <b>{questions, plural, one {# sorunun} other {# sorunun}}</b> cevaplarını okuyacak.",
+    "pickQuestion": "Başlamak için en az bir soru seçin.",
+    "pickPlatform": "Başlamak için en az bir AI platformu seçin.",
+    "start": "Başlat",
+    "starting": "Başlatılıyor…",
+    "startFailed": {
+      "running": "Bu marka için zaten bir simülasyon sürüyor. Görmek için sayfayı yenileyin.",
+      "invalid": "Seçtiğiniz bir soru veya platform artık takip edilmiyor. Sayfayı yenileyip yeniden seçin.",
+      "not_set_up": "Başlamak için en az bir soru seçin."
+    },
+    "picked": "{limit} sorudan {count} tanesi seçildi",
+    "settings": {
+      "show": "Diğer ayarlar",
+      "hide": "Ayarları gizle",
+      "count": "Kaç müşteri okusun?",
+      "count10": "{count}, hızlı bakış",
+      "count100": "{count}, önerilen",
+      "count1000": "{count}, ayrıntılı"
+    },
+    "run": {
+      "preparing": "Müşterileriniz hazırlanıyor…",
+      "reading": "{total, number} cevabın {read, number} tanesi okundu",
+      "choosing": "Müşterileriniz seçim yapıyor…",
+      "progress": "Simülasyonun ilerleyişi",
+      "leave": "Bu sayfadan çıkabilirsiniz. Simülasyon sizsiz de devam eder.",
+      "done": "Son simülasyonunuz bitti.",
+      "failedTitle": "Son simülasyon tamamlanamadı.",
+      "failed": {
+        "ai_budget": "Planınızın bu ayki AI kullanımı doldu. Okunanlar saklandı; kullanım yenilenince kaldığı yerden devam eder.",
+        "provider": "Çok sayıda cevap okunamadı. Birkaç dakika sonra tekrar deneyin: Kaldığı yerden devam eder.",
+        "no_answers": "Bu soruların son 7 günde AI cevabı yok. Başka sorular seçin veya bir sonraki günlük taramayı bekleyin.",
+        "no_audience": "Bu sorular için müşteri kurgulayamadık. Başka sorular seçip tekrar deneyin.",
+        "stopped": "Yarıda durdu. Yeniden başlatın: Kaldığı yerden devam eder.",
+        "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder."
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Toplam Atıflar",
     "kpiTotalCitationsSub": "Takip edilen {results} sonuç genelinde",
@@ -33774,6 +33870,7 @@
       "chat": "Bir cevap mı istiyorsunuz, işin yapılmasını mı?",
       "portfolio": "Bütün markalarınız ne durumda?",
       "insights": "AI sizi öneriyor mu, ne sıklıkla?",
+      "simulation": "Müşteriler cevapları okuyunca kimi, neden seçer?",
       "prompts": "Müşterileriniz AI'a ne soruyor?",
       "competitors": "Sizin yerinize kimin adı geçiyor?",
       "traffic": "AI'dan gelen ziyaretler size ne kazandırıyor?",
@@ -33823,6 +33920,9 @@
       },
       "products": {
         "see": "AI alışveriş cevaplarında hangi ürünleriniz çıkıyor."
+      },
+      "simulation": {
+        "see": "Gerçek AI cevaplarını okuyan hayali müşteriler ve kimi seçtikleri."
       },
       "tracked": {
         "see": "Sizin için AI'a sorduğumuz sorular ve cevaplardaki yeriniz."

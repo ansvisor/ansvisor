@@ -34,6 +34,7 @@ import {
   ALWAYS_ON_SECTION,
   CONNECT_AI_APPS_ENTRY,
   MENU_SECTIONS,
+  SIMULATION_SECTIONS,
   WORK_AREAS,
   hiddenMenuSections,
   isWorkAreaSection,
@@ -527,7 +528,16 @@ export function MenuPreview({
     { role, roleHidden: settings.roles[role] ?? [], shown: [], hidden: [], workAreas: [] },
     sections,
   );
-  const groups = visibleNavGroups(dashboardNav, brandPrefs, hidden, chatAgentic, canUse, ads);
+  // A section this workspace doesn't have is on no one's menu.
+  const off = SIMULATION_SECTIONS.filter((section) => !sections.includes(section));
+  const groups = visibleNavGroups(
+    dashboardNav,
+    brandPrefs,
+    new Set([...hidden, ...off]),
+    chatAgentic,
+    canUse,
+    ads,
+  );
   const gates = { brandPrefs, canUse, chatAgentic };
 
   return (

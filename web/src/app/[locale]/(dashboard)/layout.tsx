@@ -23,6 +23,7 @@ import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provide
 import { chatAgenticEnabled } from '@/lib/chat/flag';
 import { AdsProvider } from '@/components/providers/ads-provider';
 import { adsEnabled } from '@/lib/ads/flag';
+import { simulationEnabled } from '@/lib/simulation/flag';
 import { ExtensionsProvider } from '@/components/extensions/extension-slot';
 import { activeExtensionIds, extensionMessagesFor } from '@/lib/extensions/server';
 import { isTourTopic } from '@/lib/chat/tour';
@@ -247,6 +248,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const chatOn = chatAgenticEnabled(profile.organization_id);
   // Ads (ADS_ENABLED): in development, off in production; the same for every workspace.
   const adsOn = adsEnabled();
+  const simulationOn = simulationEnabled();
   // Ansvisor staff (STAFF_EMAILS): only the yes or no reaches the browser.
   const staff = isChatStaff(user);
   // Extensions (src/extensions, EXTENSIONS_ENABLED): none listed, none on. The
@@ -342,8 +344,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     });
   }
   // Of the sections the workspace has: Agents only with the new Chat on,
-  // Ads only with Ads on.
-  const menu = menuOfProfile({ ...profile, role }, roleHidden, menuSectionsFor(chatOn, adsOn));
+  // Ads only with Ads on, Customer Simulation only with it on.
+  const menu = menuOfProfile(
+    { ...profile, role },
+    roleHidden,
+    menuSectionsFor(chatOn, adsOn, simulationOn),
+  );
 
   // The organization's demo brand (sample data, 00380), shown or hidden: the
   // dialog's offer reads whether the organization ever subscribed. Hidden
@@ -555,7 +561,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
                       {openInRead && <AppModeRecorder lastMode={openInRead.lastMode} />}
                       {/* Connect AI apps' window, opened from the menu item under Chat. */}
                       <ConnectAiAppsDialog />
-                      <MenuAccessProvider hidden={menu.hidden} canManageMenus={menu.canManageMenus}>
+                      <MenuAccessProvider
+                        hidden={menu.hidden}
+                        canManageMenus={menu.canManageMenus}
+                        simulation={simulationOn}
+                      >
                         <MenuLayoutProvider initial={menuLayout}>
                           <AiUsageProvider>
                             {/* The Get more window, for every limit on the page (CHAT-18 §B item 6). */}

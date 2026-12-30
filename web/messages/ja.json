@@ -858,7 +858,8 @@
       "editProductFaq": "商品FAQの変更にはプランが必要です",
       "faqs": "FAQの変更にはプランが必要です",
       "writeNotes": "メモを書くにはプランが必要です",
-      "setGoal": "目標を設定するにはプランが必要です"
+      "setGoal": "目標を設定するにはプランが必要です",
+      "startSimulation": "シミュレーションの開始にはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "設定",
     "actionCenter": "アクションセンター",
     "insights": "視認性",
+    "simulation": "顧客シミュレーション",
     "traffic": "AIトラフィックと収益",
     "ads": "広告",
     "dashboards": "ダッシュボード",
@@ -23885,6 +23887,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, other {#件の競合を追加できませんでした。残りの候補を再試行できます。}}",
     "missingCompetitorWebsite": "AIに競合の提案を求める前に、このブランドにウェブサイトを追加してください。"
   },
+  "simulation": {
+    "title": "顧客シミュレーション",
+    "subtitle": "架空の顧客が実際のAI回答を読みます。誰を選ぶのか、その理由も確認できます。",
+    "loadFailed": "現在、シミュレーションを読み込めません。",
+    "retry": "再試行",
+    "managersOnly": "シミュレーションの開始は、管理者またはマネージャーに依頼してください。",
+    "noPrompts": "シミュレーションは、追跡中のPromptに対するAI回答を読みます。まずいくつか追跡してください。",
+    "addPrompts": "Promptを追加",
+    "questions": {
+      "title": "どの質問を試しますか？",
+      "suggested": "おすすめ",
+      "suggestedHint": "購入に最も近い質問",
+      "missed": "名前が出ていない質問",
+      "missedHint": "競合他社だけが挙げられています",
+      "own": "自分で選ぶ",
+      "ownHint": "すべての質問",
+      "selectAll": "すべて選択",
+      "clearAll": "すべて解除",
+      "none": "ここには質問がありません。",
+      "noneMissed": "朗報です。競合他社だけが挙げられている質問はありません。",
+      "more": "もっと見る"
+    },
+    "standing": {
+      "missedSome": "{total}のAIプラットフォームのうち{count}で、競合他社だけが挙げられています",
+      "missedAll": "競合他社だけが挙げられています",
+      "named": "回答に名前が挙がっています",
+      "namedSome": "一部のプラットフォームで名前が挙がっています",
+      "nobody": "自社も競合他社も挙げられていません",
+      "none": "まだ回答がありません"
+    },
+    "filters": {
+      "show": "絞り込む",
+      "hide": "絞り込みを隠す",
+      "search": "質問を検索",
+      "all": "すべて",
+      "opportunity": "現在の状況",
+      "missed": "競合他社だけが挙げられている",
+      "named": "名前が挙がっている",
+      "topic": "トピック",
+      "stage": "ステージ",
+      "stages": {
+        "learn": "知る（TOFU）",
+        "compare": "比べる（MOFU）",
+        "choose": "選ぶ（BOFU）"
+      },
+      "country": "国",
+      "tag": "タグ"
+    },
+    "platforms": {
+      "title": "どのAIプラットフォームで試しますか？"
+    },
+    "customers": {
+      "title": "誰が回答を読みますか？",
+      "first": "開始すると、これらの質問をもとに架空の顧客を作ります。実在の人物はいません。",
+      "ready": "質問をもとに作った架空の顧客です。実在の人物はいません。",
+      "ownTopics": "{count, plural, other {#件のトピックには専用の顧客がいます。}}"
+    },
+    "summary": "<b>{customers, number}人の顧客</b>が<b>{questions, plural, other {#件の質問}}</b>への回答を読みます。",
+    "pickQuestion": "開始するには、質問を1つ以上選んでください。",
+    "pickPlatform": "開始するには、AIプラットフォームを1つ以上選んでください。",
+    "start": "開始",
+    "starting": "開始しています…",
+    "startFailed": {
+      "running": "このブランドではすでにシミュレーションが進行中です。ページを再読み込みすると表示されます。",
+      "invalid": "選んだ質問またはプラットフォームは、もう追跡されていません。ページを再読み込みして選び直してください。",
+      "not_set_up": "開始するには、質問を1つ以上選んでください。"
+    },
+    "picked": "{limit}件中{count}件の質問を選択中",
+    "settings": {
+      "show": "その他の設定",
+      "hide": "設定を隠す",
+      "count": "何人の顧客に読んでもらいますか？",
+      "count10": "{count}人、すばやく確認",
+      "count100": "{count}人、おすすめ",
+      "count1000": "{count}人、詳しく確認"
+    },
+    "run": {
+      "preparing": "顧客を準備しています…",
+      "reading": "{total, number}件中{read, number}件の回答を読みました",
+      "choosing": "顧客が選んでいます…",
+      "progress": "シミュレーションの進行状況",
+      "leave": "このページを離れても、シミュレーションは続きます。",
+      "done": "前回のシミュレーションが終わりました。",
+      "failedTitle": "前回のシミュレーションは完了しませんでした。",
+      "failed": {
+        "ai_budget": "今月のプランのAI使用量を使い切りました。読み終えた分は保存されており、更新後に続きから再開します。",
+        "provider": "読み取れない回答が多すぎました。数分後にもう一度お試しください。止まったところから再開します。",
+        "no_answers": "これらの質問には、過去7日間のAI回答がありません。別の質問を選ぶか、次の毎日の実行をお待ちください。",
+        "no_audience": "これらの質問では顧客を作れませんでした。別の質問を選んで、もう一度お試しください。",
+        "stopped": "途中で止まりました。もう一度開始すると、続きから再開します。",
+        "failed": "問題が発生しました。もう一度開始すると、続きから再開します。"
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "総引用数",
     "kpiTotalCitationsSub": "追跡された{results}件の結果全体",
@@ -33775,6 +33871,7 @@
       "chat": "答えが欲しいですか、それとも作業を任せたいですか。",
       "portfolio": "すべてのブランドの調子はどうですか。",
       "insights": "AIはあなたを薦めていますか。どのくらいの頻度ですか。",
+      "simulation": "回答を読んだ顧客は誰を選びますか。その理由は何ですか。",
       "prompts": "購入者はAIに何を尋ねていますか。",
       "competitors": "あなたの代わりに誰が挙げられていますか。",
       "traffic": "AIからの訪問は何をもたらしていますか。",
@@ -33824,6 +33921,9 @@
       },
       "products": {
         "see": "AIの買い物の回答に出ている自社商品です。"
+      },
+      "simulation": {
+        "see": "実際のAI回答を読む架空の顧客と、その選択。"
       },
       "tracked": {
         "see": "代わりにAIへ尋ねている質問と、回答での順位です。"

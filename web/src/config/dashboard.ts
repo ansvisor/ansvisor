@@ -14,6 +14,7 @@ import {
   Sparkles,
   Target,
   Users,
+  UserSearch,
 } from 'lucide-react';
 import type { Feature } from '@/config/plans';
 
@@ -97,6 +98,12 @@ export interface NavItem {
    * either. Ads, while it is in development.
    */
   requiresAds?: boolean;
+  /**
+   * Only with the customer simulation on (SIMULATION_ENABLED,
+   * lib/simulation/flag.ts): off, its section is among the hidden ones
+   * (useHiddenMenuSections), so the item is on no menu and in no list of sections.
+   */
+  requiresSimulation?: boolean;
   /** An outlined "New" pill after the label (NewPill), for a new area: Ads. */
   newPill?: boolean;
 }
@@ -115,7 +122,8 @@ export interface NavGroup {
  * its own address so its menu section, links and Chat's routes stay, only
  * with the new Chat on and a plan with agents), then Content and Site Audit.
  * ANALYTICS: Prompts (the way in, where a brand with no answers lands:
- * config/home.ts), Visibility, Competitors, AI Referral Traffic, Ads (only
+ * config/home.ts), Visibility, Customer Simulation (only with
+ * SIMULATION_ENABLED), Competitors, AI Referral Traffic, Ads (only
  * with ADS_ENABLED), Reports and Dashboards.
  *
  * The brands page has no item here: the brand switcher above the menu opens
@@ -259,6 +267,15 @@ export const dashboardNav: NavGroup[] = [
             requiresBrandPref: 'ecommerce',
           },
         ],
+      },
+      // Customer simulation, new, between Visibility and Competitors (owner,
+      // 2026-12-30). Only with SIMULATION_ENABLED on, while it is built.
+      {
+        title: 'Customer Simulation',
+        href: '/dashboard/simulation',
+        icon: UserSearch,
+        requiresSimulation: true,
+        newPill: true,
       },
       // The head-to-head with each competitor, after Visibility and Prompts;
       // Visibility's Leaderboard still opens it.

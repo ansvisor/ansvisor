@@ -858,7 +858,8 @@
       "editProductFaq": "Zmiana FAQ produktów wymaga planu",
       "faqs": "Zmiana FAQ wymaga planu",
       "writeNotes": "Dodawanie notatek wymaga planu",
-      "setGoal": "Ustawienie celu wymaga planu"
+      "setGoal": "Ustawienie celu wymaga planu",
+      "startSimulation": "Uruchomienie symulacji wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -1265,6 +1266,7 @@
     "chatSetUp": "Skonfiguruj",
     "actionCenter": "Centrum działań",
     "insights": "Widoczność",
+    "simulation": "Symulacja klientów",
     "traffic": "Ruch i przychody z AI",
     "ads": "Reklamy",
     "dashboards": "Pulpity",
@@ -23886,6 +23888,100 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {Nie udało się dodać # konkurenta. Możesz spróbować ponownie dla pozostałych sugestii.} few {Nie udało się dodać # konkurentów. Możesz spróbować ponownie dla pozostałych sugestii.} many {Nie udało się dodać # konkurentów. Możesz spróbować ponownie dla pozostałych sugestii.} other {Nie udało się dodać # konkurenta. Możesz spróbować ponownie dla pozostałych sugestii.}}",
     "missingCompetitorWebsite": "Dodaj stronę internetową do tej marki przed poproszeniem AI o zasugerowanie konkurentów."
   },
+  "simulation": {
+    "title": "Symulacja klientów",
+    "subtitle": "Wymyśleni klienci czytają prawdziwe odpowiedzi AI. Zobacz, kogo wybierają i dlaczego.",
+    "loadFailed": "Nie można teraz odczytać symulacji.",
+    "retry": "Spróbuj ponownie",
+    "managersOnly": "Poproś administratora lub menedżera o uruchomienie symulacji.",
+    "noPrompts": "Symulacja czyta odpowiedzi AI na śledzone przez Ciebie prompty. Najpierw zacznij śledzić kilka.",
+    "addPrompts": "Dodaj prompty",
+    "questions": {
+      "title": "Które pytania sprawdzić?",
+      "suggested": "Wybrane dla Ciebie",
+      "suggestedHint": "Najbliżej zakupu",
+      "missed": "Gdzie Cię brakuje",
+      "missedHint": "Wymieniany jest konkurent, a Ty nie",
+      "own": "Wybiorę samodzielnie",
+      "ownHint": "Wszystkie Twoje pytania",
+      "selectAll": "Zaznacz wszystko",
+      "clearAll": "Odznacz wszystko",
+      "none": "Brak pytań.",
+      "noneMissed": "Dobra wiadomość: nie ma pytań, w których wymieniany jest tylko konkurent.",
+      "more": "Pokaż więcej"
+    },
+    "standing": {
+      "missedSome": "Na {count} z {total} platform AI wymieniany jest konkurent, a Ty nie",
+      "missedAll": "Wymieniany jest konkurent, a Ty nie",
+      "named": "Twoja marka pojawia się w odpowiedziach",
+      "namedSome": "Twoja marka pojawia się na niektórych platformach",
+      "nobody": "Ani Ty, ani konkurent nie jesteście wymieniani",
+      "none": "Brak odpowiedzi"
+    },
+    "filters": {
+      "show": "Filtruj",
+      "hide": "Ukryj filtry",
+      "search": "Szukaj pytań",
+      "all": "Wszystkie",
+      "opportunity": "Twoja sytuacja",
+      "missed": "Wymieniany konkurent, a Ty nie",
+      "named": "Twoja marka jest wymieniana",
+      "topic": "Temat",
+      "stage": "Etap",
+      "stages": {
+        "learn": "Poznawanie (TOFU)",
+        "compare": "Porównywanie (MOFU)",
+        "choose": "Wybór (BOFU)"
+      },
+      "country": "Kraj",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "Na których platformach AI?"
+    },
+    "customers": {
+      "title": "Kto czyta odpowiedzi?",
+      "first": "Po uruchomieniu wymyślimy Twoich klientów na podstawie tych pytań. Nikt z nich nie jest prawdziwą osobą.",
+      "ready": "Klienci wymyśleni na podstawie Twoich pytań. Nikt z nich nie jest prawdziwą osobą.",
+      "ownTopics": "{count, plural, one {# temat ma własnych klientów.} few {# tematy mają własnych klientów.} many {# tematów ma własnych klientów.} other {# tematu ma własnych klientów.}}"
+    },
+    "summary": "<b>{customers, number} klientów</b> przeczyta odpowiedzi na <b>{questions, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}</b>.",
+    "pickQuestion": "Wybierz co najmniej jedno pytanie, aby zacząć.",
+    "pickPlatform": "Wybierz co najmniej jedną platformę AI, aby zacząć.",
+    "start": "Uruchom",
+    "starting": "Uruchamianie…",
+    "startFailed": {
+      "running": "Dla tej marki trwa już symulacja. Odśwież stronę, aby ją zobaczyć.",
+      "invalid": "Wybrane pytanie lub platforma nie są już śledzone. Odśwież stronę i wybierz ponownie.",
+      "not_set_up": "Wybierz co najmniej jedno pytanie, aby zacząć."
+    },
+    "picked": "Wybrane pytania: {count} z {limit}",
+    "settings": {
+      "show": "Więcej ustawień",
+      "hide": "Ukryj ustawienia",
+      "count": "Ilu klientów ma czytać?",
+      "count10": "{count}, szybki podgląd",
+      "count100": "{count}, zalecane",
+      "count1000": "{count}, szczegółowo"
+    },
+    "run": {
+      "preparing": "Przygotowujemy Twoich klientów…",
+      "reading": "Przeczytane odpowiedzi: {read, number} z {total, number}",
+      "choosing": "Twoi klienci wybierają…",
+      "progress": "Postęp symulacji",
+      "leave": "Możesz opuścić tę stronę. Symulacja będzie trwać dalej.",
+      "done": "Twoja ostatnia symulacja jest zakończona.",
+      "failedTitle": "Ostatnia symulacja nie została ukończona.",
+      "failed": {
+        "ai_budget": "Limit użycia AI w Twoim planie na ten miesiąc został wyczerpany. To, co przeczytano, zostaje zachowane: po odnowieniu symulacja ruszy od tego miejsca.",
+        "provider": "Nie udało się przeczytać zbyt wielu odpowiedzi. Spróbuj ponownie za kilka minut: symulacja ruszy od miejsca, w którym stanęła.",
+        "no_answers": "Te pytania nie mają odpowiedzi AI z ostatnich 7 dni. Wybierz inne lub poczekaj na następne codzienne sprawdzenie.",
+        "no_audience": "Nie udało się wymyślić klientów dla tych pytań. Wybierz inne i spróbuj ponownie.",
+        "stopped": "Symulacja zatrzymała się w połowie. Uruchom ją ponownie: ruszy od tego samego miejsca.",
+        "failed": "Coś poszło nie tak. Uruchom ją ponownie: ruszy od tego samego miejsca."
+      }
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Wszystkie cytowania",
     "kpiTotalCitationsSub": "W {results} śledzonych wynikach",
@@ -33776,6 +33872,7 @@
       "chat": "Chcesz odpowiedzi czy gotowej pracy?",
       "portfolio": "Jak radzą sobie wszystkie Twoje marki?",
       "insights": "Czy AI Cię poleca i jak często?",
+      "simulation": "Kogo wybraliby klienci po przeczytaniu odpowiedzi i dlaczego?",
       "prompts": "O co Twoi klienci pytają AI?",
       "competitors": "Kto jest wymieniany zamiast Ciebie?",
       "traffic": "Co dają Ci wizyty z AI?",
@@ -33825,6 +33922,9 @@
       },
       "products": {
         "see": "Które Twoje produkty pokazują zakupowe odpowiedzi AI."
+      },
+      "simulation": {
+        "see": "Wymyśleni klienci, którzy czytają prawdziwe odpowiedzi AI, i kogo wybierają."
       },
       "tracked": {
         "see": "Pytania, które zadajemy AI za Ciebie, z Twoim miejscem w odpowiedziach."

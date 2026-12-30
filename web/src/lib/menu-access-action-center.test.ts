@@ -43,6 +43,7 @@ describe('the menu’s sections', () => {
       'mentions',
       'citations',
       'shopping',
+      'simulation',
       'competitors',
       'traffic',
       'ads',
@@ -75,7 +76,7 @@ describe('the menu’s sections', () => {
     expect(menuSectionsFor(true, true).indexOf('ads')).toBe(
       menuSectionsFor(true, true).indexOf('traffic') + 1,
     );
-    expect(menuSectionsFor(true, true)).toEqual(MENU_SECTIONS);
+    expect(menuSectionsFor(true, true, true)).toEqual(MENU_SECTIONS);
   });
 });
 
