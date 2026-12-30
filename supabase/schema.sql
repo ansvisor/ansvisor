@@ -112276,7 +112276,8 @@ grant execute on function public.shopping_currency_fits(text, text) to authentic
 -- The brand's products whose latest price in AI answers isn't the catalog's.
 --
 -- A card counts when it is the brand's own product, matched to a live
--- catalog product, sends shoppers to the brand's own site and has a price in
+-- catalog product by its link, GTIN or listing (one matched by its title may
+-- be a lookalike the catalog doesn't have), sends shoppers to the brand's own site and has a price in
 -- its country's own currency (an answer with no location is asked from the
 -- US). It is compared with the product's live variants in that currency
 -- which are sold in that country:
@@ -112297,8 +112298,9 @@ grant execute on function public.shopping_currency_fits(text, text) to authentic
 -- per platform and country; a product is listed when one of those differs,
 -- by the newest that does.
 --
--- Read over the last p_days days by date (UTC), today's included, so `days`,
--- the days a card differed, is never more than p_days.
+-- `days`: the days a card differed on a platform and country that still
+-- does; one that has since shown the right price adds none. Read over the
+-- last p_days days by date (UTC), today's included, so never more than p_days.
 --
 -- Returns { compared, total, products }: products compared, products that
 -- differ, and up to 100 of those, the most days first.
@@ -112347,6 +112349,7 @@ begin
         on p.id = c.catalog_product_id and p.brand_id = p_brand_id and p.removed_at is null
       where c.brand_id = p_brand_id
         and c.matched_brand_role = 'own'
+        and c.catalog_match in ('listing', 'gtin', 'url')
         and c.merchant_kind = 'own'
         and c.price_amount > 0
         and c.created_at >= v_from
@@ -112423,7 +112426,9 @@ begin
     differing_days as (
       select j.product_id, count(distinct (j.created_at at time zone 'utc')::date) as days
       from judged j
-      where j.differs
+      join latest l
+        on l.product_id = j.product_id and l.platform = j.platform and l.country = j.country
+      where j.differs and l.differs
       group by j.product_id
     ),
     listed as (
@@ -112581,6 +112586,9 @@ create trigger catalog_variants_stock_changed
 -- or with no stock given, keeps it off the list. A card doesn't say which
 -- variant it shows, so all of them count.
 --
+-- Only cards matched to the product by its link, GTIN or listing count: one
+-- matched by its title may be a lookalike the catalog doesn't have.
+--
 -- It sold out when the last of them did, or when the last one that hadn't
 -- left the catalog. Only answers given after that count, in `answers`,
 -- `days`, `platforms`, `prompts` and `seen_at`: a bestseller that sold out
@@ -112627,6 +112635,7 @@ begin
         on p.id = c.catalog_product_id and p.brand_id = p_brand_id and p.removed_at is null
       where c.brand_id = p_brand_id
         and c.matched_brand_role = 'own'
+        and c.catalog_match in ('listing', 'gtin', 'url')
         and c.created_at >= v_from
         and (p_platforms is null or c.platform = any (p_platforms))
         and (p_regions is null or c.region = any (p_regions))
@@ -112770,4 +112779,6 @@ revoke all on function public.shopping_sold_out_products(uuid, integer, text[], 
   from public, anon;
 grant execute on function public.shopping_sold_out_products(uuid, integer, text[], text[], text[])
   to authenticated, service_role;
+
+notify pgrst, 'reload schema';
 

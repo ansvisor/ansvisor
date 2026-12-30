@@ -96,6 +96,15 @@ describe.skipIf(!bin)('the catalog rules on a real Postgres', () => {
     expect(products[0]).toMatchObject({ title: 'YES 8 dates of cards', days: 7 });
   });
 
+  it('counts the days only of the platforms and countries that still differ', () => {
+    const { products } = read('shopping_price_differences', 'a');
+    const of = (title) => products.find((p) => p.title === `YES ${title}`);
+    // Three wrong days on the one that is right now: none of them counts.
+    expect(of('one platform still wrong')).toMatchObject({ days: 1, platform: 'copilot' });
+    expect(of('one country still wrong')).toMatchObject({ days: 1, region: 'PR' });
+    expect(of('two platforms still wrong')).toMatchObject({ days: 2 });
+  });
+
   it('lists exactly the products AI showed after they sold out', () => {
     const { products, shown, total } = read('shopping_sold_out_products', 'd');
     expect(products.map((p) => p.title).sort()).toEqual(expected('sold-out-products.sql').sort());
@@ -116,6 +125,11 @@ describe.skipIf(!bin)('the catalog rules on a real Postgres', () => {
     expect(of('since two and a half days')).toMatchObject({ answers: 3, days: 3 });
     expect(of('since its last size left')).toMatchObject({ answers: 2, days: 2 });
     expect(of('eight dates of answers')).toMatchObject({ days: 7 });
+    expect(of('two platforms on one day')).toMatchObject({
+      answers: 2,
+      days: 1,
+      platforms: ['chatgpt-shopping', 'copilot'],
+    });
   });
 
   it('offers products in stock from the narrowest category, and dates the stock', () => {

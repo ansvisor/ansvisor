@@ -45,14 +45,14 @@ Ansvisor never guesses a country, and your score doesn't change. Products from a
 
 ## Sold-out products AI recommends
 
-On **Shelf**, once a catalog is connected, **Sold-out products AI recommends** lists the products AI answers still showed after they sold out in your catalog, over the last 7 days. Each row shows how many answers, on which platforms and for which questions, and up to three products in stock from the same category to link to.
+On **Shelf**, once a catalog is connected, **Sold-out products AI recommends** lists the products AI answers still showed after they sold out in your catalog, over the last 7 days. Each row shows the answers, platforms and questions, and up to three products in stock from the same category to link to.
 
 - A product is listed only when all its sizes and colors are sold out. Pre-order, backorder and no stock given keep it off the list.
-- Only answers given after it sold out count.
-- It leaves the list once your catalog has it in stock again.
+- Only answers given after it sold out count. A product matched only by a similar name doesn't.
+- It leaves the list once it's in stock again.
 - Stock last read more than two days ago shows its date.
 
-When a product stays sold out and AI shows it on 3 of the 7 days, Action Center can suggest linking its page to products in stock. Stock older than three days raises no action.
+When AI shows a sold-out product on 3 of the 7 days, Action Center can suggest linking its page to products in stock. Stock older than three days raises no action.
 
 ## Reading a shelf
 
@@ -60,9 +60,9 @@ Each shelf shows a question's latest products in order, with their photos, price
 
 ## Prices that differ from your catalog
 
-On **Shelf**, once a catalog is connected, **Prices that differ from your catalog** lists your products whose latest price in an AI answer isn't yours, over the last 7 days. Each row shows both prices, the answer, your product page and how many days it was seen.
+On **Shelf**, once a catalog is connected, **Prices that differ from your catalog** lists your products whose latest price in an AI answer isn't yours, over the last 7 days. Each row shows both prices, the answer, your product page and on how many days it was wrong.
 
-- Only cards that link to your own site count.
+- Only cards that link to your own site count, and never a product matched only by a similar name.
 - Prices are compared only in the country's own currency. A product with no target countries is compared in your brand's country.
 - A price within 1% of any variant's price or sale price counts as right.
 - An answer given before your price last changed is skipped.

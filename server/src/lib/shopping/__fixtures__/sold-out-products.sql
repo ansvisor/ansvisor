@@ -22,12 +22,12 @@ returns void language sql as $$
   select '00000000-0000-0000-0000-00000000000d', pid(n), k.id from catalog_categories k where k.name = any (cats);
 $$;
 -- An answer `d` days ago showing the product, for question `q`.
-create function shown(n int, d numeric, q int default 1) returns void language sql as $$
+create function shown(n int, d numeric, q int default 1, plat text default 'chatgpt-shopping', match text default 'url') returns void language sql as $$
   with r as (
     insert into prompt_results values (gen_random_uuid(), ('40000000-0000-0000-0000-00000000000' || q)::uuid, '00000000-0000-0000-0000-00000000000d')
     returning id)
-  insert into prompt_result_shopping_cards(prompt_result_id, brand_id, catalog_product_id, platform, region, created_at)
-  select id, '00000000-0000-0000-0000-00000000000d', pid(n), 'chatgpt-shopping', 'TR', now() - d * interval '1 day' from r;
+  insert into prompt_result_shopping_cards(prompt_result_id, brand_id, catalog_product_id, catalog_match, platform, region, created_at)
+  select id, '00000000-0000-0000-0000-00000000000d', pid(n), match, plat, 'TR', now() - d * interval '1 day' from r;
 $$;
 
 do $$ begin
@@ -61,4 +61,6 @@ do $$ begin
   update catalog_variants set removed_at = now() - interval '36 hours' where external_id = '54-2';
   perform item(55, 'YES eight dates of answers', '{out_of_stock}');
   perform shown(55, i) from generate_series(0, 8) i;
+  perform item(56, 'no: matched by a similar title', '{out_of_stock}'), shown(56, 0.1, 1, 'chatgpt-shopping', 'title');
+  perform item(57, 'YES two platforms on one day', '{out_of_stock}'), shown(57, 0), shown(57, 0, 1, 'copilot', 'gtin');
 end $$;

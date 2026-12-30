@@ -99,6 +99,9 @@ create trigger catalog_variants_stock_changed
 -- or with no stock given, keeps it off the list. A card doesn't say which
 -- variant it shows, so all of them count.
 --
+-- Only cards matched to the product by its link, GTIN or listing count: one
+-- matched by its title may be a lookalike the catalog doesn't have.
+--
 -- It sold out when the last of them did, or when the last one that hadn't
 -- left the catalog. Only answers given after that count, in `answers`,
 -- `days`, `platforms`, `prompts` and `seen_at`: a bestseller that sold out
@@ -145,6 +148,7 @@ begin
         on p.id = c.catalog_product_id and p.brand_id = p_brand_id and p.removed_at is null
       where c.brand_id = p_brand_id
         and c.matched_brand_role = 'own'
+        and c.catalog_match in ('listing', 'gtin', 'url')
         and c.created_at >= v_from
         and (p_platforms is null or c.platform = any (p_platforms))
         and (p_regions is null or c.region = any (p_regions))
@@ -288,3 +292,5 @@ revoke all on function public.shopping_sold_out_products(uuid, integer, text[], 
   from public, anon;
 grant execute on function public.shopping_sold_out_products(uuid, integer, text[], text[], text[])
   to authenticated, service_role;
+
+notify pgrst, 'reload schema';
