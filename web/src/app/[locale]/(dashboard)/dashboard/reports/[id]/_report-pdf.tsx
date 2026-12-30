@@ -35,6 +35,7 @@ import { formatDate, formatMoney, formatNumber, percentChange } from '@/lib/form
 import { promptListChanged } from '@/lib/reports/same-prompts';
 import { reportDay } from '@/lib/reports/title-period';
 import { getPlatformName } from '@/lib/traffic-platforms';
+import { pdfCanPrint } from '@/lib/reports/comment';
 import { withInter } from '@/lib/pdf-font';
 import { auditScoreView } from '@/lib/reports/audit-score';
 import { shownMentionEvidence } from '@/lib/reports/mention-evidence';
@@ -316,6 +317,11 @@ function PromptTable({ title, prompts }: { title: string; prompts: ReportPromptP
   );
 }
 
+/** `text`, or `instead` when the PDF's font has no shapes for its letters. */
+function pdfText(text: string, instead: string): string {
+  return pdfCanPrint(text) ? text : instead;
+}
+
 export function ReportPdfDocument({
   report,
   branding = null,
@@ -331,6 +337,7 @@ export function ReportPdfDocument({
   // The Site Audit score in points; older reports stored it on a 0–1 scale.
   const auditScore = payload.auditScore ? auditScoreView(payload.auditScore) : null;
   const look = reportLook(branding);
+  const commentFrom = branding?.companyName || report.comment?.workspace;
   // Every metric field is optional — templates only gather their own
   // sections, so each block below guards on its payload field.
   const maxSov = Math.max(...(payload.shareOfVoice?.byPlatform.map((p) => p.sov) ?? []), 1);
@@ -431,6 +438,21 @@ export function ReportPdfDocument({
           Generated on {formatDate(report.createdAt)}
         </Text>
         <View style={[styles.rule, { backgroundColor: look.accent }]} />
+
+        {/* The team's own comment (#4266), before the AI's summary. */}
+        {report.comment && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              {commentFrom ? `Comment from ${pdfText(commentFrom, 'the team')}` : 'Comment'}
+            </Text>
+            <Text style={styles.paragraph}>
+              {pdfText(
+                report.comment.text,
+                'This comment is on the online version of the report: its letters can’t be printed here.',
+              )}
+            </Text>
+          </View>
+        )}
 
         {/* Executive summary */}
         <View style={styles.section}>

@@ -3522,6 +3522,11 @@
         "source classes",
         "who ai cites over time",
         "source class trend",
+        "your pages",
+        "own cited pages",
+        "pages that take turns",
+        "overlapping pages",
+        "one page dependence",
         "earned media",
         "gap sites",
         "outreach list",
@@ -3598,7 +3603,7 @@
         "which subreddits AI cites"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -3606,7 +3611,7 @@
         },
         {
           "heading": "Sources and Summary",
-          "text": "The tab has two views, at the top:\n\n- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.\n- **Summary**: the summary cards, **Source classes**, **Who AI cites over time** and the forums of your markets.\n\nThe filters and the line under them are the same on both, and the view is kept in the page's address."
+          "text": "The tab has two views, at the top:\n\n- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.\n- **Summary**: the summary cards, **Source classes**, **Who AI cites over time**, **Your pages** and the forums of your markets.\n\nThe filters and the line under them are the same on both, and the view is kept in the page's address."
         },
         {
           "heading": "Filters",
@@ -3627,6 +3632,14 @@
         {
           "heading": "Who AI cites over time",
           "text": "Under the five class cards, **Who AI cites over time** shows the same classes day by day for the last 30 days of the selected range: one column a day, split by each class's share of that day's citations. Point at a column to read its day and shares; a grey column is a day with no citations. Above it, a line says how many points **Yours** moved from the first week to the last, so you can see your own pages gain or lose ground. It follows the platform, country and topic filters, and is left out when there's nothing to draw."
+        },
+        {
+          "heading": "Your pages",
+          "text": "Under Source classes on **Summary**, **Your pages** looks only at the answers that cite your site, under the filters. It lists the four pages cited in most of them, each with its share of those answers and its prompts. An answer citing two of your pages counts for both, and one page under several addresses counts once.\n\nWhen 40% or more of the answers cite one page, a notice says so. **See prompts** opens the page's own view with the prompts behind it. Strengthening a second page for those prompts makes you less dependent on the first. A site with fewer than three cited pages gets no notice, and pages aren't compared under 50 answers."
+        },
+        {
+          "heading": "Pages that take turns",
+          "text": "In **Your pages**, a pair is two of your pages that AI cites in turn on the same prompt: at least 10 answers to it cite your site, each page is in 30% of them or more, and each is cited more often without the other than with it. Your home page is left out.\n\nA pair shows each page's share, how often both are cited together, and its prompts when you open them. Choose one as the main page and link to it from the other, or give each its own question. **Improve** opens the page cited less in the Content Editor."
         },
         {
           "heading": "User content in your markets",
@@ -4388,6 +4401,11 @@
         "made in",
         "open chat",
         "from chat",
+        "content scorecard",
+        "result column",
+        "did my content work",
+        "30 60 90 days",
+        "page gained or lost",
         "first ai crawl",
         "ai bot visit after publish",
         "scroll sideways",
@@ -4397,7 +4415,10 @@
         "content list",
         "my articles",
         "saved pages",
-        "draft list"
+        "draft list",
+        "content performance",
+        "content report card",
+        "results after publishing"
       ],
       "plan": "all",
       "updated": "2026-12-30",
@@ -4425,6 +4446,14 @@
         {
           "heading": "A table wider than your screen",
           "text": "On a narrower screen, such as a laptop, the table is wider than its box and scrolls sideways. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Updated and the row menu. Scroll or swipe sideways to see them. Once you do, the fade shows on the left, and it goes from the right at the table's end."
+        },
+        {
+          "heading": "What a page earned after it went live",
+          "text": "On the **Published** tab, **Result** says how each page's AI citations changed: **Gained**, **No clear change**, **Lost**, **Low sample** or **Too early**. It compares the 30 days ending on day 30, 60 or 90 after publishing with the 30 days before, and shows the latest one that's ready. A result needs at least 10 citations and a change of 20% and 5 citations. A new page has nothing before it, so it shows its count, and reads Gained from 10 citations. The buttons beside **Result** filter the list.\n\nA page with no live address, off your brand's domains, or not tracked for long enough says so instead."
+        },
+        {
+          "heading": "The content scorecard",
+          "text": "Click a result to open the page's scorecard. It shows citations, prompts cited, AI visits and Google clicks at day 30, 60 and 90. Where they're measured, it adds what your kind of site counts: orders and revenue, signups and demo forms, or bookings.\n\nA stage still to come shows the day it will be ready, and no figure. A figure that wasn't measured says so and never reads as 0. Search Console keeps limited days, so clicks can be missing for older pages. The page may not be the only reason for a change.\n\nWhen a page lost citations, didn't clearly change, or still has few by day 60, **Improve** starts optimizing it from its live address."
         },
         {
           "heading": "When AI bots first visit a page",
@@ -6147,7 +6176,7 @@
         "prompt results"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -6155,7 +6184,7 @@
         },
         {
           "heading": "Your brand and competitors in the answer",
-          "text": "In a full AI answer, your brand's names, its other names included, get a solid mark and the competitors tracked in that answer a grey one, so you can find them without reading everything. Names are found as tracking counts them: whole words, in any capitalization and any language. Code and link addresses are left as written.\n\nA key above the answer shows the two marks. Untick **Highlight names** to read the answer without them; its **(i)** explains the marks. The same marks show wherever an answer opens in full: on a prompt's page, in the **Answers** tab of the **Visibility Breakdown** panel and on an answer's own page."
+          "text": "In a full AI answer, your brand's names, its other names included, get a solid mark and the competitors tracked in that answer a grey one, so you can find them without reading everything. Names are found as tracking counts them: whole words, in any capitalization and any language. Code and link addresses are left as written. A long answer you open here starts shortened: press **Show full response** to read the rest.\n\nA key above the answer shows the two marks. Untick **Highlight names** to read the answer without them; its **(i)** explains the marks. The same marks show wherever an answer opens in full: on a prompt's page, in the **Answers** tab of the **Visibility Breakdown** panel and on an answer's own page."
         },
         {
           "heading": "The four demand signals",
@@ -6838,8 +6867,6 @@
         "toolbar",
         "add column",
         "plus button",
-        "four columns",
-        "simple table",
         "first results",
         "who is ahead of me",
         "competitor ahead",
@@ -6956,7 +6983,9 @@
         "sometimes named",
         "named only sometimes",
         "unsteady prompts",
-        "on and off"
+        "on and off",
+        "all columns",
+        "hide columns"
       ],
       "synonyms": [
         "saved filters",
@@ -7071,15 +7100,15 @@
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, above the table, picks its columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, above the table, picks its columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. Every column shows from the start.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
         },
         {
           "heading": "Citation position column",
-          "text": "**Citation position** starts hidden: show it from **Columns** or the **+** at the end of the header. It shows where your site sits, on average, among the sources of the prompt's answers that cite it, over the selected range and location; 1 means your page is the first source. Lower is better. A green arrow shows it moved up against the period before, a red one that it moved down. Hover it for each platform's figure. With the platform filter set, it shows that platform's. A prompt whose answers don't cite your site shows a dash."
+          "text": "**Citation position** shows where your site sits, on average, among the sources of the prompt's answers that cite it, over the selected range and location; 1 means your page is the first source. Lower is better. A green arrow shows it moved up against the period before, a red one that it moved down. Hover it for each platform's figure. With the platform filter set, it shows that platform's. A prompt whose answers don't cite your site shows a dash."
         },
         {
           "heading": "See where a prompt came from",
-          "text": "**Source** starts hidden: show it from **Columns** or the **+** at the end of the header. It says where each prompt was added from, and under it what it came from when that's known:\n\n- **Added by hand**, **Imported**, **Prompt library**, **By topic**, **From URL** or **Brand setup**.\n- A suggestion's data, such as **Google Search Console** with the search, **Product catalog** with the category or product, or **ChatGPT fan-outs** with how many answers.\n- **Chat** or **MCP**, when you asked an assistant to add it.\n\nPrompts added before this column show the suggestion they came from. When nothing was recorded, it says **Added directly**.\n\nThe **Source** filter shows one source's prompts, with how many each has. It lists only the sources your prompts have."
+          "text": "**Source** says where each prompt was added from, and under it what it came from when that's known:\n\n- **Added by hand**, **Imported**, **Prompt library**, **By topic**, **From URL** or **Brand setup**.\n- A suggestion's data, such as **Google Search Console** with the search, **Product catalog** with the category or product, or **ChatGPT fan-outs** with how many answers.\n- **Chat** or **MCP**, when you asked an assistant to add it.\n\nPrompts added before this column show the suggestion they came from. When nothing was recorded, it says **Added directly**.\n\nThe **Source** filter shows one source's prompts, with how many each has. It lists only the sources your prompts have."
         },
         {
           "heading": "What each column means",
@@ -7095,7 +7124,7 @@
         },
         {
           "heading": "Add a column in one click",
-          "text": "The **+** at the end of the table's header lists the columns that are hidden: click one to show it. It's saved for you, as **Columns** saves it. In a brand's first three days the table starts with four columns, **Prompt**, **Platforms**, **Visibility** and **Positions**, unless you or the brand saved a view; add the others with **+** or **Columns**."
+          "text": "The **+** at the end of the table's header lists the columns that are hidden: click one to show it. It's saved for you, as **Columns** saves it. The table starts with every column, unless you or the brand saved a view, so there is no **+** until one is hidden. In a view saved before a column existed, that column stays hidden until you add it."
         },
         {
           "heading": "Demand",
@@ -7143,7 +7172,7 @@
         },
         {
           "heading": "What the AI said, in the positions panel",
-          "text": "Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's page with that answer already open. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months."
+          "text": "Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's page with that answer open, its whole text showing. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months."
         },
         {
           "heading": "Organize with tags",
@@ -7366,6 +7395,7 @@
       "title": "Generate visibility reports",
       "route": "/dashboard/reports",
       "keywords": [
+        "comment on a report",
         "same prompts",
         "new prompts in a report",
         "report section as picture",
@@ -7389,6 +7419,8 @@
         "one-page report from the e-mail"
       ],
       "synonyms": [
+        "note to client",
+        "personal message in report",
         "monthly report",
         "client report",
         "export a report",
@@ -7457,6 +7489,10 @@
         {
           "heading": "Notes in a report",
           "text": "**Notes** prints what your team wrote on the period's days in **Visibility › Overview**, each with its day. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the period has none. Whoever gets the report can read them, so switch **Notes** off under **Sections** before generating if they are for your team only. The names of the people who wrote them aren't printed, and the **Executive Summary** isn't written from them."
+        },
+        {
+          "heading": "Add your own comment",
+          "text": "Admins and Managers can put their own words above the **Executive Summary**. Open the report, click **Add comment**, write up to 1,500 characters and click **Save**. The card carries your workspace's name, or your agency's with white label in use, and the day it was last changed. Everyone who opens the report, its read-only link, its PDF or a presentation made from it reads the comment, also on links you already sent. **Edit** changes it; emptying the box and clicking **Remove** takes it away. The report's own numbers never change with it.\n\nIt is plain text: formatting and HTML are shown as typed. AI doesn't read or rewrite it. The PDF can't print some alphabets, such as Chinese, Japanese, Korean and Arabic; it then points to the online report."
         },
         {
           "heading": "Read a report",

@@ -166,6 +166,7 @@ describe('the cached reads', () => {
       'mentionsList',
       'mentionsOverview',
       'mentionsPerception',
+      'ownCitedPages',
     ]);
   });
 

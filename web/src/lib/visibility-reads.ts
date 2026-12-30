@@ -87,6 +87,8 @@ export const VISIBILITY_READS = [
   'citationClassTrend',
   // Citations › Citation position (#3646).
   'citationPosition',
+  // Citations › Your pages (#4264, #4265): the brand's own cited pages.
+  'ownCitedPages',
   // Citations › Outreach list.
   // The pages of Competitor Gaps' sites, read when a site or the page list opens.
   'citationGapPages',
@@ -210,6 +212,7 @@ export const getCitationClassTrend =
   via<typeof citations.getCitationClassTrend>('citationClassTrend');
 export const getCitationPositionSummary =
   via<typeof citations.getCitationPositionSummary>('citationPosition');
+export const getOwnCitedPages = via<typeof citations.getOwnCitedPages>('ownCitedPages');
 export const getCitationGapPages = via<typeof citations.getCitationGapPages>('citationGapPages');
 export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');

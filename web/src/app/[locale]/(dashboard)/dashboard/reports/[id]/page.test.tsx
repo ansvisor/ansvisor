@@ -26,7 +26,8 @@ vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 const getReport = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/reports', () => ({ getReport }));
+const saveReportComment = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/reports', () => ({ getReport, saveReportComment }));
 const getReportBranding = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/white-label', () => ({ getReportBranding }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -649,6 +650,109 @@ describe('ReportDetailPage › sections as pictures (#3892)', () => {
     );
     expect(container.textContent).toContain('espresso beans');
     expect(pictures()).toHaveLength(0);
+  });
+});
+
+describe('ReportDetailPage › your own comment (#4266)', () => {
+  const comment = {
+    text: 'New pages live.\n<b>Next</b>: guides',
+    updatedAt: '2026-11-02T09:00:00Z',
+    workspace: 'Acme Studio',
+  };
+
+  async function renderAs(role: 'admin' | 'manager' | 'analyst') {
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <RoleContext.Provider value={{ role }}>
+            <ReportDetailPage />
+          </RoleContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+  const button = (action: string) =>
+    container.querySelector<HTMLButtonElement>(`[data-action="reports.${action}"]`);
+  const box = () => container.querySelector('textarea')!;
+  const press = (action: string) => act(async () => button(action)!.click());
+  const type = (text: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+        box(),
+        text,
+      );
+      box().dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+  it('is written on the report, above the summary, and saved', async () => {
+    await renderAs('manager');
+    expect(container.querySelector('[data-slot="report-comment"]')).toBeNull();
+    await press('addComment');
+    expect(button('saveComment')!.disabled).toBe(true);
+    await type('x'.repeat(1501));
+    expect(container.textContent).toContain('1,501 / 1,500');
+    expect(button('saveComment')!.disabled).toBe(true);
+    saveReportComment.mockResolvedValue({ ok: true, comment });
+    await type('New pages live.');
+    await press('saveComment');
+    expect(saveReportComment).toHaveBeenCalledWith('r1', 'New pages live.');
+    const text = container.querySelector('#report-root')!.textContent!;
+    expect(text).toContain('Comment from Acme Studio');
+    expect(text.indexOf('New pages live.')).toBeLessThan(text.indexOf('Executive Summary'));
+    // Plain text: markup shows as typed.
+    expect(text).toContain('<b>Next</b>: guides');
+    expect(button('addComment')).toBeNull();
+  });
+
+  it('keeps what was typed when it can’t be saved', async () => {
+    saveReportComment.mockResolvedValue({ ok: false });
+    await renderAs('admin');
+    await press('addComment');
+    await type('Kept');
+    await press('saveComment');
+    expect(toast.error).toHaveBeenCalledWith(messages.reports.comment.saveFailed);
+    expect(box().value).toBe('Kept');
+  });
+
+  it('is removed by saving it empty', async () => {
+    getReport.mockResolvedValue({ ...report, comment });
+    saveReportComment.mockResolvedValue({ ok: true, comment: null });
+    await renderAs('admin');
+    await press('editComment');
+    await type('');
+    expect(button('saveComment')!.textContent).toBe('Remove');
+    await press('saveComment');
+    expect(container.textContent).not.toContain('Acme Studio');
+    expect(button('addComment')).not.toBeNull();
+  });
+
+  it('is only read by an Analyst, under the white label’s name', async () => {
+    getReport.mockResolvedValue({ ...report, comment });
+    getReportBranding.mockResolvedValue({ ok: true, branding: kit });
+    await renderAs('analyst');
+    expect(container.textContent).toContain('Comment from Acme Agency');
+    expect(button('editComment')).toBeNull();
+    expect(button('addComment')).toBeNull();
+  });
+
+  it('is read on a shared report, with nothing to change it', async () => {
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <ReportBody report={{ ...report, comment }} branding={null} />
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(container.textContent).toContain('Comment from Acme Studio');
+    expect(button('editComment')).toBeNull();
+  });
+
+  it('says when the PDF can’t print its letters', async () => {
+    await renderAs('admin');
+    await press('addComment');
+    expect(container.querySelector('[data-slot="report-comment-pdf"]')).toBeNull();
+    await type('本月增长');
+    expect(container.querySelector('[data-slot="report-comment-pdf"]')).not.toBeNull();
   });
 });
 

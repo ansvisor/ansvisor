@@ -14857,6 +14857,71 @@
       "failed": "Agent mislukt"
     },
     "library": {
+      "result": {
+        "column": "Resultaat",
+        "info": "De 30 dagen die eindigen op dag 30, 60 en 90 na publicatie, vergeleken met de 30 dagen ervoor. De rij toont de nieuwste die klaar is. Het resultaat volgt AI-citaten: er zijn er minstens 10 nodig, en een verandering van 20% en 5 citaten.",
+        "filters": {
+          "all": "Alle",
+          "gained": "Gestegen",
+          "flat": "Geen duidelijke verandering",
+          "lost": "Gedaald",
+          "early": "Te vroeg"
+        },
+        "states": {
+          "gained": "Gestegen",
+          "flat": "Geen duidelijke verandering",
+          "lost": "Gedaald",
+          "low": "Kleine steekproef",
+          "early": "Te vroeg",
+          "noAddress": "Geen live-adres",
+          "offDomain": "Niet op uw domeinen",
+          "untracked": "Niet gevolgd",
+          "trackedLate": "Niet te vergelijken",
+          "trackingChanged": "Niet te vergelijken"
+        },
+        "first": "Eerste resultaat: {date}",
+        "fromTo": "{prev} → {cur} citaten",
+        "count": "{count, plural, one {# citaat} other {# citaten}}",
+        "day": "Dag {day}",
+        "open": "Scorekaart van {title} openen",
+        "empty": "Geen gepubliceerde pagina heeft dit resultaat.",
+        "loadError": "Kan het resultaat niet laden.",
+        "retry": "Opnieuw proberen",
+        "card": {
+          "title": "Scorekaart van de content",
+          "published": "Gepubliceerd: {date}",
+          "stages": "Dagen na publicatie",
+          "ready": "Klaar: {date}",
+          "earlyTitle": "Eerste resultaat: {date}",
+          "earlyBody": "Wij vergelijken pas als er 30 hele dagen voorbij zijn.",
+          "notMeasured": "Niet gemeten",
+          "nothingBefore": "Niets ervoor",
+          "notCompared": "Niet te vergelijken",
+          "before": "{count} ervoor",
+          "note": "De 30 dagen tot en met dag {day} worden vergeleken met de 30 dagen voor publicatie. Deze pagina is mogelijk niet de enige reden voor de verandering.",
+          "noteNew": "Dit zijn de 30 dagen tot en met dag {day}. De pagina is nieuw, dus er is niets ervoor om mee te vergelijken. Ook andere zaken kunnen hebben meegespeeld."
+        },
+        "why": {
+          "noAddress": "Deze pagina is zonder live-adres als gepubliceerd gemarkeerd, dus er is geen resultaat. Geef het adres op met de knop Gepubliceerd in de editor.",
+          "offDomain": "Het adres van deze pagina staat niet op de domeinen van uw merk, dus de resultaten kunnen niet worden gemeten.",
+          "untracked": "Uw prompts zijn niet al deze 30 dagen gevolgd, dus citaten kunnen niet worden geteld.",
+          "trackedLate": "Uw prompts zijn niet alle 30 dagen voor publicatie gevolgd, dus citaten kunnen niet worden vergeleken.",
+          "trackingChanged": "Er zijn veel meer of veel minder AI-antwoorden gevolgd dan voor publicatie, dus citaten zijn niet eerlijk te vergelijken."
+        },
+        "clicks": {
+          "none": "Voor Google-klikken is Search Console nodig.",
+          "late": "De laatste dagen van deze periode staan nog niet in Search Console.",
+          "kept": "Search Console bewaart een beperkt aantal dagen en deze periode valt daar niet meer onder.",
+          "before": "Search Console dekt niet alle 30 dagen voor publicatie, dus klikken worden niet vergeleken."
+        },
+        "improve": {
+          "lost": "De pagina verloor citaten tegen dag {day}.",
+          "flat": "Geen duidelijke verandering tegen dag {day}.",
+          "low": "Weinig citaten tegen dag {day}.",
+          "body": "Versterk de pagina voor de AI-antwoorden van vandaag.",
+          "button": "Verbeteren"
+        }
+      },
       "export": {
         "button": "Exporteren",
         "hint": "Download de hier vermelde concepten, inclusief hun pagina's",
@@ -23888,6 +23953,29 @@
         "notCited": "Niet geciteerd"
       }
     },
+    "yourPages": {
+      "title": "Uw pagina’s",
+      "info": "De antwoorden die uw site citeren. Citeert een antwoord twee van uw pagina’s, dan tellen ze allebei. Verschillende adressen van dezelfde pagina tellen als één pagina.",
+      "question": "Welke van uw pagina’s staan in {count, plural, one {het # antwoord dat u citeert} other {de # antwoorden die u citeren}}?",
+      "home": "{site} (startpagina)",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "dependentTitle": "{pct} van de antwoorden die u citeren, citeert één pagina.",
+      "dependentBody": "Als deze pagina verandert of terugzakt, kan een groot deel van uw AI-zichtbaarheid mee verdwijnen. Versterk een tweede pagina voor dezelfde prompts.",
+      "seePrompts": "{count, plural, one {# prompt} other {# prompts}} bekijken",
+      "tooFew": "{count, plural, =0 {Geen enkel antwoord citeerde uw site in deze periode.} one {Slechts # antwoord citeerde uw site in deze periode.} other {Slechts # antwoorden citeerden uw site in deze periode.}} Om uw pagina’s te vergelijken zijn er minstens {min} nodig.",
+      "pairsTitle": "Pagina’s die elkaar afwisselen",
+      "pairsInfo": "Bij dezelfde prompt citeert AI soms de ene en soms de andere pagina van u. Staan ze samen in hetzelfde antwoord, dan is dat geen probleem en staan ze hier niet. Ook uw startpagina telt niet mee.",
+      "pairsCount": "{pairs, plural, one {# paar} other {# paren}}",
+      "pairsTip": "Kies er één als hoofdpagina en link er vanaf de andere naartoe, of geef elke pagina een eigen vraag.",
+      "noPairs": "Geen twee van uw pagina’s vervangen elkaar bij dezelfde prompt.",
+      "together": "samen {pct}",
+      "neverTogether": "nooit samen",
+      "improve": "Verbeteren",
+      "improvePage": "{page} verbeteren",
+      "promptAnswers": "{main} / {other} antwoorden",
+      "morePrompts": "En nog {count, plural, one {# prompt} other {# prompts}}",
+      "morePairs": "Nog {count, plural, one {# paar} other {# paren}} tonen"
+    },
     "addCompetitor": {
       "added": "{domain} toegevoegd als concurrent",
       "failed": "Dit domein kon niet als concurrent worden toegevoegd. Probeer het opnieuw.",
@@ -25468,7 +25556,22 @@
     "newCount": "+{count} nieuw",
     "notes": "Notities",
     "notesHint": "Wat er in deze periode buiten de gevolgde antwoorden gebeurde, zoals het team het noteerde. Context, geen gemeten oorzaak.",
-    "goal": "Doel"
+    "goal": "Doel",
+    "comment": {
+      "title": "Uw opmerking",
+      "from": "Opmerking van {name}",
+      "infoLabel": "Wie uw opmerking leest",
+      "info": "Deze staat boven de samenvatting. Iedereen die het rapport, de link of de pdf opent, leest haar. AI leest of wijzigt haar niet.",
+      "placeholder": "Wat hebt u in deze periode gedaan en wat volgt er?",
+      "count": "{count} / {max}",
+      "add": "Opmerking toevoegen",
+      "edit": "Bewerken",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "remove": "Verwijderen",
+      "saveFailed": "De opmerking kon niet worden opgeslagen. Probeer het opnieuw.",
+      "notInPdf": "De pdf kan deze tekens niet afdrukken. Er komt een verwijzing naar het online rapport."
+    }
   },
   "reportShare": {
     "title": "Dit rapport delen",
