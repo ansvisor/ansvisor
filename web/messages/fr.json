@@ -14861,6 +14861,71 @@
       "failed": "L'agent a échoué"
     },
     "library": {
+      "result": {
+        "column": "Résultat",
+        "info": "Les 30 jours se terminant au jour 30, 60 et 90 après la publication, comparés aux 30 jours d'avant. La ligne affiche le dernier résultat prêt. Il repose sur les citations IA : il en faut au moins 10, et une variation de 20 % et de 5 citations.",
+        "filters": {
+          "all": "Tous",
+          "gained": "En hausse",
+          "flat": "Pas de changement net",
+          "lost": "En baisse",
+          "early": "Trop tôt"
+        },
+        "states": {
+          "gained": "En hausse",
+          "flat": "Pas de changement net",
+          "lost": "En baisse",
+          "low": "Échantillon faible",
+          "early": "Trop tôt",
+          "noAddress": "Sans adresse en ligne",
+          "offDomain": "Hors de vos domaines",
+          "untracked": "Non suivi",
+          "trackedLate": "Non comparable",
+          "trackingChanged": "Non comparable"
+        },
+        "first": "Premier résultat : {date}",
+        "fromTo": "{prev} → {cur} citations",
+        "count": "{count, plural, one {# citation} many {# citations} other {# citations}}",
+        "day": "Jour {day}",
+        "open": "Ouvrir le bilan de {title}",
+        "empty": "Aucune page publiée n'a ce résultat.",
+        "loadError": "Impossible de charger le résultat.",
+        "retry": "Réessayer",
+        "card": {
+          "title": "Bilan du contenu",
+          "published": "Publiée : {date}",
+          "stages": "Jours après la publication",
+          "ready": "Prêt : {date}",
+          "earlyTitle": "Premier résultat : {date}",
+          "earlyBody": "Nous ne comparons pas avant 30 jours complets.",
+          "notMeasured": "Non mesuré",
+          "nothingBefore": "Rien avant",
+          "notCompared": "Non comparable",
+          "before": "{count} avant",
+          "note": "Les 30 jours se terminant au jour {day} sont comparés aux 30 jours précédant la publication. Cette page n'est peut-être pas la seule raison du changement.",
+          "noteNew": "Ce sont les 30 jours se terminant au jour {day}. La page est nouvelle, il n'y a donc rien avant à quoi la comparer. D'autres facteurs ont aussi pu jouer."
+        },
+        "why": {
+          "noAddress": "Cette page est marquée comme publiée sans son adresse en ligne, il n'y a donc pas de résultat. Indiquez l'adresse avec le bouton Publié de l'éditeur.",
+          "offDomain": "L'adresse de cette page n'est pas sur les domaines de votre marque, ses résultats ne peuvent donc pas être mesurés.",
+          "untracked": "Vos prompts n'ont pas été suivis pendant la totalité de ces 30 jours, les citations ne peuvent donc pas être comptées.",
+          "trackedLate": "Vos prompts n'ont pas été suivis pendant la totalité des 30 jours précédant la publication, les citations ne peuvent donc pas être comparées.",
+          "trackingChanged": "Beaucoup plus ou beaucoup moins de réponses IA ont été suivies qu'avant la publication, les citations ne peuvent donc pas être comparées équitablement."
+        },
+        "clicks": {
+          "none": "Les clics Google nécessitent Search Console.",
+          "late": "Les derniers jours de cette période ne sont pas encore dans Search Console.",
+          "kept": "Search Console conserve un nombre limité de jours et cette période n'est plus couverte.",
+          "before": "Search Console ne couvre pas la totalité des 30 jours précédant la publication, les clics ne sont donc pas comparés."
+        },
+        "improve": {
+          "lost": "Elle a perdu des citations au jour {day}.",
+          "flat": "Pas de changement net au jour {day}.",
+          "low": "Peu de citations au jour {day}.",
+          "body": "Renforcez la page pour les réponses IA d'aujourd'hui.",
+          "button": "Améliorer"
+        }
+      },
       "export": {
         "button": "Exporter",
         "hint": "Télécharger les brouillons listés ici, avec leurs pages",
@@ -25440,7 +25505,22 @@
     "newCount": "+{count} nouveaux",
     "notes": "Notes",
     "notesHint": "Ce qui s’est passé en dehors des réponses suivies pendant cette période, tel que noté par l’équipe. Un contexte, pas une cause mesurée.",
-    "goal": "Objectif"
+    "goal": "Objectif",
+    "comment": {
+      "title": "Votre commentaire",
+      "from": "Commentaire de {name}",
+      "infoLabel": "Qui lit votre commentaire",
+      "info": "Il apparaît au-dessus de la synthèse. Toute personne qui ouvre le rapport, son lien ou son PDF le lit. L’IA ne le lit pas et ne le modifie pas.",
+      "placeholder": "Qu’avez-vous fait sur cette période, et quelle est la suite ?",
+      "count": "{count} / {max}",
+      "add": "Ajouter un commentaire",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "remove": "Supprimer",
+      "saveFailed": "Impossible d’enregistrer le commentaire. Veuillez réessayer.",
+      "notInPdf": "Le PDF ne peut pas imprimer ces caractères. Il renverra vers le rapport en ligne."
+    }
   },
   "reportShare": {
     "title": "Partager ce rapport",

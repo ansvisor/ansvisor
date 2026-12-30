@@ -9692,6 +9692,8 @@ export type Database = {
       reports: {
         Row: {
           brand_id: string
+          comment: string | null
+          comment_updated_at: string | null
           created_at: string
           created_by: string | null
           date_from: string
@@ -9703,6 +9705,8 @@ export type Database = {
         }
         Insert: {
           brand_id: string
+          comment?: string | null
+          comment_updated_at?: string | null
           created_at?: string
           created_by?: string | null
           date_from: string
@@ -9714,6 +9718,8 @@ export type Database = {
         }
         Update: {
           brand_id?: string
+          comment?: string | null
+          comment_updated_at?: string | null
           created_at?: string
           created_by?: string | null
           date_from?: string
@@ -12279,6 +12285,8 @@ export type Database = {
         Args: { p_before: string; p_limit: number }
         Returns: number
       }
+      content_draft_scorecard: { Args: { p_draft_id: string }; Returns: Json }
+      content_scorecards: { Args: { p_brand_id: string }; Returns: Json }
       content_page_conversions: {
         Args: { p_brand_id: string; p_days: number; p_page: string }
         Returns: Json

@@ -1,8 +1,8 @@
 ---
 title: Manage drafts in the Content Library
 route: /dashboard/content/library
-keywords: [deleted draft, trash, restore a draft, content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, first ai crawl, ai bot visit after publish, scroll sideways, hidden columns]
-synonyms: [content list, my articles, saved pages, draft list]
+keywords: [deleted draft, trash, restore a draft, content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, content scorecard, result column, did my content work, 30 60 90 days, page gained or lost, first ai crawl, ai bot visit after publish, scroll sideways, hidden columns]
+synonyms: [content list, my articles, saved pages, draft list, content performance, content report card, results after publishing]
 plan: all
 updated: 2026-12-30
 last_checked: 2026-12-30
@@ -45,6 +45,20 @@ Under the status tabs, the one shown in a white chip, each filter shows its name
 ## A table wider than your screen
 
 On a narrower screen, such as a laptop, the table is wider than its box and scrolls sideways. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Updated and the row menu. Scroll or swipe sideways to see them. Once you do, the fade shows on the left, and it goes from the right at the table's end.
+
+## What a page earned after it went live
+
+On the **Published** tab, **Result** says how each page's AI citations changed: **Gained**, **No clear change**, **Lost**, **Low sample** or **Too early**. It compares the 30 days ending on day 30, 60 or 90 after publishing with the 30 days before, and shows the latest one that's ready. A result needs at least 10 citations and a change of 20% and 5 citations. A new page has nothing before it, so it shows its count, and reads Gained from 10 citations. The buttons beside **Result** filter the list.
+
+A page with no live address, off your brand's domains, or not tracked for long enough says so instead.
+
+## The content scorecard
+
+Click a result to open the page's scorecard. It shows citations, prompts cited, AI visits and Google clicks at day 30, 60 and 90. Where they're measured, it adds what your kind of site counts: orders and revenue, signups and demo forms, or bookings.
+
+A stage still to come shows the day it will be ready, and no figure. A figure that wasn't measured says so and never reads as 0. Search Console keeps limited days, so clicks can be missing for older pages. The page may not be the only reason for a change.
+
+When a page lost citations, didn't clearly change, or still has few by day 60, **Improve** starts optimizing it from its live address.
 
 ## When AI bots first visit a page
 

@@ -65,6 +65,10 @@ import { crawlDelay } from '@/lib/content/first-ai-crawl';
 import type { DraftShopping } from '@/lib/content/shopping-check';
 import { DRAFT_EXPORT_FORMATS, type DraftExportFormat } from '@/lib/content/draft-export';
 import { formatDate, formatMonthDay } from '@/lib/format';
+import type { Scorecards } from '@/lib/content/scorecard';
+import { InfoTip } from '@/components/settings/info-tip';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ResultCell } from './_scorecard';
 
 /** A date this year as "Oct 16", an older one with its year, so the table fits at 1024 px. */
 function tableDate(iso: string): string {
@@ -96,6 +100,14 @@ export interface LibrarySelection {
   onToggle: (ids: string[], on: boolean) => void;
 }
 
+/** The Published tab's results (#4263): null cards while they're read. */
+export interface LibraryResults {
+  cards: Scorecards | null;
+  failed: boolean;
+  onRetry: () => void;
+  onOpen: (draft: ContentDraftListItem) => void;
+}
+
 /**
  * The Library's list (CE-002): one row per draft, the latest changed first.
  * Columns: Content · Type · Method (Create / Optimize) · By (a person or the
@@ -105,7 +117,8 @@ export interface LibrarySelection {
  * Under By, where a draft made outside the editor was made (W4-10); beside
  * its status, its last send to the CMS, and under it, on an online shop, its
  * checked shopping path (00352); Updated's tip has the day it was created.
- * With a selection, a box to pick rows to send together.
+ * With a selection, a box to pick rows to send together; with results (the
+ * Published tab), what each page earned since it went live (#4263).
  */
 export function LibraryTable({
   drafts,
@@ -114,6 +127,7 @@ export function LibraryTable({
   cms,
   selection,
   shopping = false,
+  results,
 }: {
   drafts: ContentDraftListItem[];
   tab: LibraryTab;
@@ -123,6 +137,7 @@ export function LibraryTable({
   selection?: LibrarySelection;
   /** Whether to show each draft's shopping path: the brand sells online. */
   shopping?: boolean;
+  results?: LibraryResults;
 }) {
   const t = useTranslations('contentEditor.library');
   const tTypes = useTranslations('contentEditor.pageTypes');
@@ -160,6 +175,14 @@ export function LibraryTable({
           )}
           <TableHead className={selection ? 'ps-2' : 'ps-6'}>{t('columns.content')}</TableHead>
           <TableHead>{t('columns.type')}</TableHead>
+          {results && (
+            <TableHead>
+              <span className="flex items-center gap-1.5">
+                {t('result.column')}
+                <InfoTip label={t('result.column')} text={t('result.info')} />
+              </span>
+            </TableHead>
+          )}
           <TableHead>{t('columns.method')}</TableHead>
           <TableHead>{t('columns.by')}</TableHead>
           <TableHead>{t('columns.status')}</TableHead>
@@ -214,6 +237,11 @@ export function LibraryTable({
                   <span className="text-muted-foreground">—</span>
                 )}
               </TableCell>
+              {results && (
+                <TableCell>
+                  <DraftResult draft={draft} results={results} />
+                </TableCell>
+              )}
               <TableCell>
                 <DraftMethodBadge method={draft.method} />
               </TableCell>
@@ -266,6 +294,32 @@ export function LibraryTable({
         })}
       </TableBody>
     </Table>
+  );
+}
+
+/** A published row's result, as wide while it's read as once it's there. */
+function DraftResult({ draft, results }: { draft: ContentDraftListItem; results: LibraryResults }) {
+  const t = useTranslations('contentEditor.library');
+  if (results.failed) {
+    return (
+      <span className="text-xs whitespace-nowrap text-muted-foreground">
+        {t('result.loadError')}{' '}
+        <button type="button" className="font-medium underline" onClick={results.onRetry}>
+          {t('result.retry')}
+        </button>
+      </span>
+    );
+  }
+  if (!results.cards) return <Skeleton className="h-9 w-36" />;
+  const row = results.cards.get(draft.id);
+  // Published after the results were read: the next read has it.
+  if (!row) return <span className="text-muted-foreground">—</span>;
+  return (
+    <ResultCell
+      row={row}
+      title={draft.title.trim() || t('untitled')}
+      onOpen={() => results.onOpen(draft)}
+    />
   );
 }
 

@@ -54,6 +54,14 @@ import {
 import { gatherSection } from '@/lib/reports/gather';
 import { aiRevenueSection, revenueDays, type ReportAiRevenue } from '@/lib/reports/ai-revenue';
 import { onePage } from '@/lib/reports/board';
+import {
+  REPORT_COMMENT_COLUMNS,
+  REPORT_COMMENT_MAX,
+  cleanReportComment,
+  commentLength,
+  reportCommentOf,
+  type ReportComment,
+} from '@/lib/reports/comment';
 import { assertWritable } from '@/lib/subscription-guard';
 
 /**
@@ -366,6 +374,8 @@ export interface ReportListItem {
 
 export interface Report extends ReportListItem {
   payload: ReportPayload;
+  /** The team's own comment, beside the snapshot (#4266). */
+  comment?: ReportComment | null;
 }
 
 /** How many citation domains a report keeps (the table is capped, by design). */
@@ -1234,7 +1244,9 @@ export async function getReport(id: string): Promise<Report | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('reports')
-    .select('id, brand_id, title, template, date_from, date_to, payload, created_at')
+    .select(
+      `id, brand_id, title, template, date_from, date_to, payload, created_at, ${REPORT_COMMENT_COLUMNS}`,
+    )
     .eq('id', id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -1249,6 +1261,7 @@ export async function getReport(id: string): Promise<Report | null> {
     dateTo: data.date_to as string,
     createdAt: data.created_at as string,
     payload: data.payload as unknown as ReportPayload,
+    comment: reportCommentOf(data),
   };
 }
 
@@ -1296,6 +1309,49 @@ export async function renameReport(id: string, title: string): Promise<boolean> 
   if (error) throw new Error(error.message);
   revalidatePath('/dashboard/reports');
   return (renamed ?? []).length > 0;
+}
+
+/**
+ * Writes the team's comment on a report (#4266), or removes it when the text
+ * is empty. As renameReport: the service role writes, only after every check
+ * a member's own write would face, held to that report of that brand, and
+ * the snapshot is never touched.
+ */
+export async function saveReportComment(
+  id: string,
+  text: string,
+): Promise<{ ok: true; comment: ReportComment | null } | { ok: false }> {
+  await assertWritable();
+  const comment = cleanReportComment(text);
+  if (commentLength(comment) > REPORT_COMMENT_MAX) return { ok: false };
+  const supabase = await createClient();
+  if (!(await isManager(supabase))) return { ok: false };
+  const { data: report, error: readError } = await supabase
+    .from('reports')
+    .select('id, brand_id')
+    .eq('id', id)
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!report) return { ok: false };
+  const { data: allowed, error: accessError } = await supabase.rpc('can_access_brand', {
+    p_brand_id: report.brand_id,
+  });
+  if (accessError) throw new Error(accessError.message);
+  if (allowed !== true) return { ok: false };
+  await assertWritable({ brandId: report.brand_id });
+  const { supabaseAdmin } = await import('@/lib/supabase/admin');
+  const { data: saved, error } = await supabaseAdmin
+    .from('reports')
+    .update({
+      comment: comment || null,
+      comment_updated_at: comment ? new Date().toISOString() : null,
+    })
+    .eq('id', report.id)
+    .eq('brand_id', report.brand_id)
+    .select(REPORT_COMMENT_COLUMNS);
+  if (error) throw new Error(error.message);
+  if (!saved?.length) return { ok: false };
+  return { ok: true, comment: reportCommentOf(saved[0]) };
 }
 
 export async function deleteReport(id: string): Promise<void> {

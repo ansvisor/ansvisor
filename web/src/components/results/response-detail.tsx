@@ -2,9 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { ExternalLink, Search } from 'lucide-react';
+import { ChevronDown, ExternalLink, Search } from 'lucide-react';
 import type { PromptResultWithText } from '@/lib/actions/tracking';
 import { Badge } from '@/components/ui/badge';
+import { GOLD_BUTTON } from '@/components/ui/gold-button';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -28,16 +29,19 @@ const FOLD_AT_CHARS = 1200;
 export function ResponseDetail({
   result,
   variant,
+  startUnfolded = false,
 }: {
   result: PromptResultWithText;
   variant: 'page' | 'compact';
+  /** A long answer shows whole from the start: the person came to read this one. */
+  startUnfolded?: boolean;
 }) {
   const compact = variant === 'compact';
   const t = useTranslations('responseDetail');
   const response = cleanAnswerText(result.response, result.citations);
   const searchQueries = visibleSearchQueries(result.searchQueries);
   const foldable = compact && response.length > FOLD_AT_CHARS;
-  const [unfolded, setUnfolded] = useState(false);
+  const [unfolded, setUnfolded] = useState(startUnfolded);
   const folded = foldable && !unfolded;
   // The names to mark, from what the page already holds: the brand in the
   // store and the competitors the answer was scored against.
@@ -65,12 +69,15 @@ export function ResponseDetail({
         </div>
         {foldable && (
           <Button
-            variant="link"
+            variant="outline"
             size="sm"
-            className="mt-1 h-auto px-0 text-xs"
+            data-action="answer.showFull"
+            aria-expanded={unfolded}
+            className={cn('mt-3', GOLD_BUTTON)}
             onClick={() => setUnfolded((v) => !v)}
           >
             {unfolded ? t('showLess') : t('showFull')}
+            <ChevronDown className={cn('transition-transform', unfolded && 'rotate-180')} />
           </Button>
         )}
       </Section>

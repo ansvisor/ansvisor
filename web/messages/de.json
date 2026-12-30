@@ -14861,6 +14861,71 @@
       "failed": "Agent fehlgeschlagen"
     },
     "library": {
+      "result": {
+        "column": "Ergebnis",
+        "info": "Die 30 Tage, die an Tag 30, 60 und 90 nach der Veröffentlichung enden, im Vergleich zu den 30 Tagen davor. Die Zeile zeigt den neuesten fertigen Stand. Das Ergebnis richtet sich nach KI-Zitierungen: Nötig sind mindestens 10 sowie eine Änderung um 20 % und 5 Zitierungen.",
+        "filters": {
+          "all": "Alle",
+          "gained": "Gewonnen",
+          "flat": "Keine klare Änderung",
+          "lost": "Verloren",
+          "early": "Zu früh"
+        },
+        "states": {
+          "gained": "Gewonnen",
+          "flat": "Keine klare Änderung",
+          "lost": "Verloren",
+          "low": "Geringe Stichprobe",
+          "early": "Zu früh",
+          "noAddress": "Keine Live-Adresse",
+          "offDomain": "Nicht auf Ihren Domains",
+          "untracked": "Nicht verfolgt",
+          "trackedLate": "Nicht vergleichbar",
+          "trackingChanged": "Nicht vergleichbar"
+        },
+        "first": "Erstes Ergebnis: {date}",
+        "fromTo": "{prev} → {cur} Zitierungen",
+        "count": "{count, plural, one {# Zitierung} other {# Zitierungen}}",
+        "day": "Tag {day}",
+        "open": "Auswertung von {title} öffnen",
+        "empty": "Keine veröffentlichte Seite hat dieses Ergebnis.",
+        "loadError": "Das Ergebnis konnte nicht geladen werden.",
+        "retry": "Wiederholen",
+        "card": {
+          "title": "Inhaltsauswertung",
+          "published": "Veröffentlicht: {date}",
+          "stages": "Tage nach der Veröffentlichung",
+          "ready": "Bereit: {date}",
+          "earlyTitle": "Erstes Ergebnis: {date}",
+          "earlyBody": "Wir vergleichen erst, wenn 30 ganze Tage vorbei sind.",
+          "notMeasured": "Nicht gemessen",
+          "nothingBefore": "Nichts davor",
+          "notCompared": "Nicht vergleichbar",
+          "before": "vorher {count}",
+          "note": "Die 30 Tage bis Tag {day} werden mit den 30 Tagen vor der Veröffentlichung verglichen. Diese Seite ist möglicherweise nicht der einzige Grund für die Änderung.",
+          "noteNew": "Das sind die 30 Tage bis Tag {day}. Die Seite ist neu, daher gibt es davor nichts zu vergleichen. Auch anderes kann eine Rolle gespielt haben."
+        },
+        "why": {
+          "noAddress": "Diese Seite ist ohne Live-Adresse als veröffentlicht markiert, daher gibt es kein Ergebnis. Geben Sie die Adresse im Editor über die Schaltfläche „Veröffentlicht“ an.",
+          "offDomain": "Die Adresse dieser Seite liegt nicht auf den Domains Ihrer Marke, daher lassen sich ihre Ergebnisse nicht messen.",
+          "untracked": "Ihre Prompts wurden nicht in allen diesen 30 Tagen verfolgt, daher lassen sich Zitierungen nicht zählen.",
+          "trackedLate": "Ihre Prompts wurden nicht in allen 30 Tagen vor der Veröffentlichung verfolgt, daher lassen sich Zitierungen nicht vergleichen.",
+          "trackingChanged": "Es wurden weit mehr oder weit weniger KI-Antworten verfolgt als vor der Veröffentlichung, daher ist kein fairer Vergleich der Zitierungen möglich."
+        },
+        "clicks": {
+          "none": "Google-Klicks benötigen die Search Console.",
+          "late": "Die letzten Tage dieses Zeitraums fehlen in der Search Console noch.",
+          "kept": "Die Search Console speichert nur begrenzt viele Tage, dieser Zeitraum ist nicht mehr abgedeckt.",
+          "before": "Die Search Console deckt nicht alle 30 Tage vor der Veröffentlichung ab, daher werden Klicks nicht verglichen."
+        },
+        "improve": {
+          "lost": "Bis Tag {day} hat sie Zitierungen verloren.",
+          "flat": "Bis Tag {day} keine klare Änderung.",
+          "low": "Bis Tag {day} wenige Zitierungen.",
+          "body": "Stärken Sie die Seite für die heutigen KI-Antworten.",
+          "button": "Verbessern"
+        }
+      },
       "export": {
         "button": "Exportieren",
         "hint": "Die hier aufgeführten Entwürfe samt Seiten herunterladen",
@@ -25440,7 +25505,22 @@
     "newCount": "+{count} neu",
     "notes": "Notizen",
     "notesHint": "Was in diesem Zeitraum außerhalb der erfassten Antworten passiert ist, wie es das Team notiert hat. Kontext, keine gemessene Ursache.",
-    "goal": "Ziel"
+    "goal": "Ziel",
+    "comment": {
+      "title": "Ihr Kommentar",
+      "from": "Kommentar von {name}",
+      "infoLabel": "Wer Ihren Kommentar liest",
+      "info": "Er steht über der Zusammenfassung. Alle, die den Bericht, seinen Link oder sein PDF öffnen, lesen ihn. Die KI liest und ändert ihn nicht.",
+      "placeholder": "Was haben Sie in diesem Zeitraum getan, und was kommt als Nächstes?",
+      "count": "{count} / {max}",
+      "add": "Kommentar hinzufügen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "remove": "Entfernen",
+      "saveFailed": "Der Kommentar konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "notInPdf": "Das PDF kann diese Schriftzeichen nicht drucken. Es verweist stattdessen auf den Online-Bericht."
+    }
   },
   "reportShare": {
     "title": "Diesen Bericht teilen",

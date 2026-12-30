@@ -14836,6 +14836,71 @@
       "failed": "Agent failed"
     },
     "library": {
+      "result": {
+        "column": "Result",
+        "info": "The 30 days ending on day 30, 60 and 90 after publishing, against the 30 days before. The row shows the latest one that's ready. The result follows AI citations: it needs at least 10, and a change of 20% and 5 citations.",
+        "filters": {
+          "all": "All",
+          "gained": "Gained",
+          "flat": "No clear change",
+          "lost": "Lost",
+          "early": "Too early"
+        },
+        "states": {
+          "gained": "Gained",
+          "flat": "No clear change",
+          "lost": "Lost",
+          "low": "Low sample",
+          "early": "Too early",
+          "noAddress": "No live address",
+          "offDomain": "Not on your domains",
+          "untracked": "Not tracked",
+          "trackedLate": "Can't be compared",
+          "trackingChanged": "Can't be compared"
+        },
+        "first": "First result: {date}",
+        "fromTo": "{prev} → {cur} citations",
+        "count": "{count, plural, one {# citation} other {# citations}}",
+        "day": "Day {day}",
+        "open": "Open the scorecard of {title}",
+        "empty": "No published page has this result.",
+        "loadError": "Couldn't load the result.",
+        "retry": "Retry",
+        "card": {
+          "title": "Content scorecard",
+          "published": "Published {date}",
+          "stages": "Days after publishing",
+          "ready": "Ready {date}",
+          "earlyTitle": "First result on {date}",
+          "earlyBody": "We don't compare before 30 whole days are over.",
+          "notMeasured": "Not measured",
+          "nothingBefore": "Nothing before it",
+          "notCompared": "Can't be compared",
+          "before": "{count} before",
+          "note": "The 30 days ending on day {day} are compared with the 30 days before publishing. This page may not be the only reason for the change.",
+          "noteNew": "These are the 30 days ending on day {day}. The page is new, so there is nothing before it to compare with. Other things may have played a part too."
+        },
+        "why": {
+          "noAddress": "This page is marked published without its live address, so there is no result. Give the address with the Published button in the editor.",
+          "offDomain": "This page's address isn't on your brand's domains, so its results can't be measured.",
+          "untracked": "Your prompts weren't tracked for all of these 30 days, so citations can't be counted.",
+          "trackedLate": "Your prompts weren't tracked in all of the 30 days before publishing, so citations can't be compared.",
+          "trackingChanged": "Far more or far fewer AI answers were tracked than before publishing, so citations can't be compared fairly."
+        },
+        "clicks": {
+          "none": "Google clicks need Search Console.",
+          "late": "Search Console's last days for this period aren't in yet.",
+          "kept": "Search Console keeps limited days, and this period is no longer covered.",
+          "before": "Search Console doesn't cover all of the 30 days before publishing, so clicks aren't compared."
+        },
+        "improve": {
+          "lost": "It lost citations by day {day}.",
+          "flat": "No clear change by day {day}.",
+          "low": "Few citations by day {day}.",
+          "body": "Strengthen the page for today's AI answers.",
+          "button": "Improve"
+        }
+      },
       "export": {
         "button": "Export",
         "hint": "Download the drafts listed here, with their pages",
@@ -25415,7 +25480,22 @@
     "newCount": "+{count} new",
     "notes": "Notes",
     "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause.",
-    "goal": "Goal"
+    "goal": "Goal",
+    "comment": {
+      "title": "Your comment",
+      "from": "Comment from {name}",
+      "infoLabel": "Who reads your comment",
+      "info": "It appears above the Executive Summary. Everyone who opens the report, its link or its PDF reads it. AI does not read or change it.",
+      "placeholder": "What did you do in this period, and what comes next?",
+      "count": "{count} / {max}",
+      "add": "Add comment",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "saveFailed": "Couldn’t save the comment. Please try again.",
+      "notInPdf": "The PDF can’t print these letters. It will point to the online report instead."
+    }
   },
   "reportShare": {
     "title": "Share this report",
