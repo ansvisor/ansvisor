@@ -113,6 +113,19 @@ describe('highlightSegments', () => {
     ]);
   });
 
+  it('marks a name in underscore emphasis, never inside an identifier', () => {
+    const names = { brand: ['Acme'], competitors: ['Globex'] };
+    expect(highlightSegments('_Acme_ or **_Globex_**', names)).toEqual([
+      { text: '_' },
+      { text: 'Acme', kind: 'brand' },
+      { text: '_ or **_' },
+      { text: 'Globex', kind: 'competitor' },
+      { text: '_**' },
+    ]);
+    const code = 'acme_tools my_acme _acme_tools_ use__globex globex_2';
+    expect(highlightSegments(code, names)).toEqual([{ text: code }]);
+  });
+
   it('leaves text without names whole', () => {
     expect(highlightSegments('Nothing here', { brand: ['Acme'], competitors: [] })).toEqual([
       { text: 'Nothing here' },

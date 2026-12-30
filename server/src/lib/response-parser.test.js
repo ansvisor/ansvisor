@@ -470,6 +470,58 @@ describe('response-parser', () => {
     });
   });
 
+  describe('names in markdown emphasis', () => {
+    const brand = { brandName: 'Acme', domains: ['acme.com'] };
+    const globex = { id: 'c1', name: 'Globex', domain: 'globex.com' };
+    const forms = (name) => [
+      `_${name}_`,
+      `__${name}__`,
+      `___${name}___`,
+      `*${name}*`,
+      `**${name}**`,
+      `**_${name}_**`,
+      `_**${name}**_`,
+      `[_${name}_](https://example.com)`,
+      `_${name} is great_`,
+      `_the best is ${name}_`,
+    ];
+
+    it.each(forms('Acme'))('counts the own brand once in %s', (form) => {
+      expect(countBrandMentions(`Try ${form} now`, brand)).toBe(1);
+    });
+
+    it.each(forms('Globex'))('counts a competitor once in %s', (form) => {
+      const result = parseResponse({ text: `Try ${form} now`, citations: [] }, brand, 'neutral', [
+        globex,
+      ]);
+      expect(result.competitorMentions[0].mention_count).toBe(1);
+      expect(result.mentionCount).toBe(0);
+    });
+
+    it('counts a domain and an accented name in italics', () => {
+      expect(countBrandMentions('See _acme.com_.', brand)).toBe(1);
+      expect(countBrandMentions('_Ümit_ açık.', { brandName: 'Ümit', domains: [] })).toBe(1);
+    });
+
+    it('never matches inside an identifier', () => {
+      const text =
+        'acme_tools my_acme my_acme_app acme__tools my__acme _acme_tools_ _my_acme_ acme_2 2_acme globex_api use_globex';
+      const result = parseResponse({ text, citations: [] }, brand, 'neutral', [globex]);
+      expect(result.mentionCount).toBe(0);
+      expect(result.competitorMentions[0].mention_count).toBe(0);
+    });
+
+    it('ranks names in italics by where they stand', () => {
+      const result = computeMentionPosition('_Globex_ first, then _Acme_.', brand, [globex]);
+      expect(result.mentionPosition).toBe(2);
+      expect(result.competitorPositions.get('c1')).toBe(1);
+    });
+
+    it('gives the range of the name without its marks', () => {
+      expect(brandMentionRanges('Try _Acme_ now', brand)).toEqual([[5, 9]]);
+    });
+  });
+
   describe('ChatGPT entity markup', () => {
     const text = [
       '1. <Entity category="software" value="Tesseract" disambig="Adlift AI search optimization platform"/> — tracks answers.',
