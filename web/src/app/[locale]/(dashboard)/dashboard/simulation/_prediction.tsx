@@ -26,7 +26,15 @@ import {
   type ResultRow,
 } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
-import { ResultCard, ShareBars, TableOrList, Untested, usePercent } from './_result-parts';
+import {
+  BAR_LABEL,
+  BAR_ROW,
+  ResultCard,
+  ShareBars,
+  TableOrList,
+  Untested,
+  usePercent,
+} from './_result-parts';
 
 /** Reasons shown: the rest are a handful of customers. */
 const REASONS = 6;
@@ -69,7 +77,9 @@ export function PredictionView({
         <ArrowLeft className="rtl:rotate-180" aria-hidden />
         {t('back')}
       </Button>
-      <h2 className="text-lg font-semibold break-words">{row.text}</h2>
+      <h2 className="text-lg font-semibold break-words">
+        <bdi>{row.text}</bdi>
+      </h2>
       <div className="flex flex-wrap gap-2">
         {others.map((other) => (
           <button
@@ -166,13 +176,10 @@ function Detail({ detail }: { detail: PredictionDetail }) {
           title={t(`${stage}.why`, { count: why.missed })}
           hint={t('whyHelp')}
         >
-          <ul className="space-y-2.5">
+          <ul className="@container space-y-2.5">
             {why.reasons.slice(0, REASONS).map((reason) => (
-              <li
-                key={`${reason.key}:${reason.needId ?? ''}`}
-                className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)_3rem] items-center gap-3"
-              >
-                <span className="break-words">
+              <li key={`${reason.key}:${reason.needId ?? ''}`} className={BAR_ROW}>
+                <span className={BAR_LABEL}>
                   {t(`reasons.${reason.key}`, { need: needLabel(reason.needId) })}
                 </span>
                 <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">

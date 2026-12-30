@@ -53,6 +53,11 @@ export function TableOrList({ table, list }: { table: ReactNode; list: ReactNode
   );
 }
 
+/** A name, its bar and its number: the name over the bar where they don't fit in a row. */
+export const BAR_ROW =
+  'grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-x-3 gap-y-1 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_3rem]';
+export const BAR_LABEL = 'col-span-2 break-words @md:col-span-1';
+
 /** Shares as bars, the own brand's in gold. */
 export function ShareBars({
   bars,
@@ -61,13 +66,10 @@ export function ShareBars({
 }) {
   const percent = usePercent();
   return (
-    <ul className="space-y-2.5">
+    <ul className="@container space-y-2.5">
       {bars.map((bar) => (
-        <li
-          key={bar.id}
-          className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_3rem] items-center gap-3"
-        >
-          <span className={cn('break-words', bar.own && 'font-medium')}>{bar.label}</span>
+        <li key={bar.id} className={BAR_ROW}>
+          <span className={cn(BAR_LABEL, bar.own && 'font-medium')}>{bar.label}</span>
           <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
             <span
               className={cn(
