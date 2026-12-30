@@ -73,7 +73,7 @@ it('shows the active prompts, how each stands and no choice before the first', a
 it('shows what was chosen, without a prompt that is no longer tracked', async () => {
   const screen = await readSetupScreen(BRAND, {
     db: db({
-      simulation_settings: [{ brand_id: 'b1', platforms: ['gemini-web'], customers: 10 }],
+      simulation_settings: [{ brand_id: 'b1', platforms: ['gemini-web'], customers: 100 }],
       simulation_prompts: [
         { brand_id: 'b1', prompt_id: 'off' },
         { brand_id: 'b1', prompt_id: 'p2' },
@@ -84,13 +84,13 @@ it('shows what was chosen, without a prompt that is no longer tracked', async ()
       ],
     }),
   });
-  expect(screen.chosen).toEqual({ platforms: ['gemini-web'], customers: 10, prompts: ['p2'] });
+  expect(screen.chosen).toEqual({ platforms: ['gemini-web'], customers: 100, prompts: ['p2'] });
   expect(screen).toMatchObject({ personas: ['Careful buyer'], ownTopics: ['t1'] });
 });
 
 it('saves a choice in place of the one before, and leaves other brands’ alone', async () => {
   const memory = db({
-    simulation_settings: [{ brand_id: 'b1', platforms: ['gemini-web'], customers: 10 }],
+    simulation_settings: [{ brand_id: 'b1', platforms: ['gemini-web'], customers: 100 }],
     simulation_prompts: [
       { brand_id: 'b1', prompt_id: 'p2' },
       { brand_id: 'b2', prompt_id: 'theirs' },
@@ -111,6 +111,7 @@ it.each([
   ["another brand's prompt", { prompts: ['p1', 'theirs'] }],
   ['a paused prompt', { prompts: ['off'] }],
   ['a platform the brand isn’t tracked on', { platforms: ['grok-web'] }],
+  ['1,000 customers, which nobody has yet', { customers: 1000 }],
   ['shopping cards', { platforms: ['chatgpt-shopping'] }],
 ])('refuses %s and saves nothing', async (_, over) => {
   const memory = db();

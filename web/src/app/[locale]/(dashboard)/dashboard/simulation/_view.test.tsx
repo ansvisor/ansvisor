@@ -148,11 +148,11 @@ it('picks no more than the limit', async () => {
 
 it('comes back to what was chosen before', async () => {
   await show({
-    data: setup({ chosen: { platforms: ['gemini-web'], customers: 1000, prompts: ['p3'] } }),
+    data: setup({ chosen: { platforms: ['gemini-web'], customers: 100, prompts: ['p3'] } }),
   });
   expect(button('Let me choose')!.getAttribute('aria-pressed')).toBe('true');
   expect(listed()[0]).toContain('Question p3');
-  expect(text()).toContain('1,000 customers will read the answers to 1 question.');
+  expect(text()).toContain('100 customers will read the answers to 1 question.');
 });
 
 it('says why a start was refused', async () => {
@@ -191,6 +191,15 @@ it.each([
   await show({ latest: run({ status: 'failed', error }) });
   expect(container.querySelector('[role="alert"]')?.textContent).toContain(words);
   expect(button('Start')).toBeDefined();
+});
+
+it('shows 1,000 customers as not open, with nothing to press', async () => {
+  await show();
+  await press('More settings');
+  expect(text()).toContain('1,000, not open yet');
+  expect(
+    [...container.querySelectorAll('button')].some((b) => b.textContent?.includes('1,000')),
+  ).toBe(false);
 });
 
 it('shows an analyst how it stands, and no set-up', async () => {

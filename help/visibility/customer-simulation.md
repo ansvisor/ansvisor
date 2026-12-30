@@ -20,7 +20,7 @@ sources: [web/messages/en.json]
 Only the platforms you track are listed. The simulation reads their answers from the last 7 days, so a question without a recent answer has nothing to read.
 
 ## Who reads the answers?
-When you start, the customers are invented from the questions you picked. Once they exist, this step shows their names. Under **More settings** you choose how many customers read: 10, 100 or 1,000.
+When you start, the customers are invented from the questions you picked. Once they exist, this step shows their names. 100 customers read the answers. **More settings** also shows 1,000, which isn't open yet: it would add detail about small groups of customers, while the overall result stays about the same.
 
 ## While it runs
 Press **Start**. The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why. Start it again and it goes on from where it was.

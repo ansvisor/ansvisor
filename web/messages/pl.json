@@ -23960,9 +23960,8 @@
       "show": "Więcej ustawień",
       "hide": "Ukryj ustawienia",
       "count": "Ilu klientów ma czytać?",
-      "count10": "{count}, szybki podgląd",
-      "count100": "{count}, zalecane",
-      "count1000": "{count}, szczegółowo"
+      "locked": "{count}, jeszcze niedostępne",
+      "lockedHelp": "1000 klientów pokazałoby więcej szczegółów o małych grupach klientów. Ogólny wynik pozostaje prawie taki sam."
     },
     "run": {
       "preparing": "Przygotowujemy Twoich klientów…",

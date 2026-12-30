@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useTransition, type ReactNode } from 'react';
+import { Lock } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -11,10 +12,10 @@ import { platformLabel } from '@/config/platform-labels';
 import { Link } from '@/i18n/navigation';
 import { startSimulation, type StartFailure } from '@/lib/actions/simulation';
 import {
-  CUSTOMER_COUNTS,
-  DEFAULT_CUSTOMERS,
+  CUSTOMERS,
   defaultPlatforms,
   filterPrompts,
+  LOCKED_CUSTOMERS,
   NO_FILTERS,
   orderPlatforms,
   readyPick,
@@ -102,7 +103,6 @@ export function SetupForm({
   });
   const [mode, setMode] = useState<PickMode>(chosen?.prompts.length ? 'own' : 'suggested');
   const [own, setOwn] = useState<ReadonlySet<string>>(() => new Set(chosen?.prompts));
-  const [customers, setCustomers] = useState(chosen?.customers ?? DEFAULT_CUSTOMERS);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [rows, setRows] = useState(ROWS);
   const [more, setMore] = useState(false);
@@ -151,7 +151,7 @@ export function SetupForm({
 
   const go = guard(
     () => {
-      const choice: SimulationChoice = { prompts: [...picked], platforms, customers };
+      const choice: SimulationChoice = { prompts: [...picked], platforms, customers: CUSTOMERS };
       setFailure(null);
       start(async () => {
         const result = await startSimulation(brandId, choice).catch(
@@ -306,7 +306,7 @@ export function SetupForm({
             <p className="text-base">{t('pickQuestion')}</p>
           ) : (
             <p className="text-base">
-              {t.rich('summary', { customers, questions: picked.size, b: strong })}
+              {t.rich('summary', { customers: CUSTOMERS, questions: picked.size, b: strong })}
             </p>
           )}
           <Button
@@ -335,12 +335,15 @@ export function SetupForm({
         <div className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
           <p className="font-medium">{t('settings.count')}</p>
           <div className="flex flex-wrap gap-2">
-            {CUSTOMER_COUNTS.map((n) => (
-              <Choice key={n} on={customers === n} onClick={() => setCustomers(n)}>
-                {t(`settings.count${n}`, { count: format.number(n) })}
-              </Choice>
-            ))}
+            <span className={cn('rounded-lg px-3 py-2', GOLD_SELECTED)}>
+              {format.number(CUSTOMERS)}
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-muted-foreground">
+              <Lock className="size-3.5" aria-hidden />
+              {t('settings.locked', { count: format.number(LOCKED_CUSTOMERS) })}
+            </span>
           </div>
+          <p className="text-muted-foreground">{t('settings.lockedHelp')}</p>
         </div>
       )}
     </>
