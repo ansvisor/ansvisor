@@ -3,7 +3,10 @@ import {
   NO_FILTERS,
   defaultPlatforms,
   filterPrompts,
-  readyPick,
+  emptyGroup,
+  pickFrom,
+  readersOf,
+  sourcePrompts,
   standingLine,
   type SimulationPrompt,
 } from './setup';
@@ -21,7 +24,9 @@ const prompt = (id: string, over: Partial<SimulationPrompt> = {}): SimulationPro
 });
 const missed = { 'chatgpt-web': 'missed', 'gemini-web': 'missed' } as const;
 
-describe('readyPick', () => {
+const ids = (list: { id: string }[]) => list.map((p) => p.id);
+
+describe('sourcePrompts', () => {
   it('suggests what is closest to a purchase, where the brand is missing first', () => {
     const prompts = [
       prompt('learn', { stage: 'learn' }),
@@ -30,7 +35,9 @@ describe('readyPick', () => {
       prompt('missed', { standing: missed }),
       prompt('unanswered', { standing: {} }),
     ];
-    expect(readyPick('suggested', prompts, ALL)).toEqual(['missed', 'named', 'compare']);
+    expect(ids(sourcePrompts('suggested', prompts, ALL))).toEqual(['missed', 'named', 'compare']);
+    const many = Array.from({ length: 40 }, (_, i) => prompt(`p${i}`));
+    expect(sourcePrompts('suggested', many, ALL)).toHaveLength(10);
   });
 
   it('lists the missed ones, whatever their stage, on the platforms picked alone', () => {
@@ -41,15 +48,46 @@ describe('readyPick', () => {
       }),
       prompt('named'),
     ];
-    expect(readyPick('missed', prompts, ALL)).toEqual(['gemini']);
-    expect(readyPick('missed', prompts, ['chatgpt-web'])).toEqual([]);
+    expect(ids(sourcePrompts('missed', prompts, ALL))).toEqual(['gemini']);
+    expect(sourcePrompts('missed', prompts, ['chatgpt-web'])).toEqual([]);
   });
 
-  it('is short, and never over the limit', () => {
-    const many = Array.from({ length: 40 }, (_, i) => prompt(`p${i}`));
-    expect(readyPick('suggested', many, ALL)).toHaveLength(10);
-    expect(readyPick('suggested', many, ALL, 3)).toHaveLength(3);
+  it('lists the topics picked, the missed first, then what is asked most', () => {
+    const topic = { id: 't1', name: 'Boots' };
+    const prompts = [
+      prompt('unanswered', { topic, standing: {} }),
+      prompt('named', { topic }),
+      prompt('asked', { topic, demand: 'high' }),
+      prompt('missed', { topic, standing: missed }),
+      prompt('elsewhere', { topic: { id: 't2', name: 'Coats' } }),
+      prompt('none'),
+    ];
+    const listed = sourcePrompts('topic', prompts, ALL, ['t1']);
+    expect(ids(listed)).toEqual(['missed', 'asked', 'named', 'unanswered']);
+    // One without answers has nothing to read: it isn't ticked.
+    expect(pickFrom(listed, ALL, 50)).toEqual(['missed', 'asked', 'named']);
+    expect(pickFrom(listed, ALL, 1)).toEqual(['missed']);
+    expect(sourcePrompts('topic', prompts, ALL)).toEqual([]);
   });
+});
+
+it('knows who reads the prompts, and which group has nobody left', () => {
+  const topic = { id: 't1', name: 'Boots' };
+  const persona = (key: string, own: typeof topic | null) => ({
+    key,
+    name: key,
+    description: '',
+    topic: own,
+  });
+  const all = [persona('general', null), persona('boots', topic)];
+  const keys = (picked: SimulationPrompt[]) => readersOf(all, picked).map((p) => p.key);
+  expect(keys([])).toEqual(['general', 'boots']);
+  expect(keys([prompt('a', { topic })])).toEqual(['boots']);
+  // A topic without its own is read by the general ones.
+  expect(keys([prompt('a', { topic: { id: 't2', name: 'Coats' } })])).toEqual(['general']);
+  expect(emptyGroup(all, new Set())).toBeNull();
+  expect(emptyGroup(all, new Set(['general']))).toEqual({ topic: null });
+  expect(emptyGroup(all, new Set(['boots']))).toEqual({ topic });
 });
 
 it.each([
@@ -80,6 +118,7 @@ it('finds prompts by their words and by every filter', () => {
     topic: { id: 't1', name: 'Boots' },
     stage: 'compare',
     regions: ['DE'],
+    demand: 'high',
     tags: ['winter'],
     standing: missed,
   });
@@ -91,6 +130,7 @@ it('finds prompts by their words and by every filter', () => {
     { topic: 't1' },
     { stage: 'compare' },
     { region: 'DE' },
+    { demand: 'high' },
     { tag: 'winter' },
     { opportunity: 'missed' as const },
   ])

@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
+import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
   NO_ANSWER,
@@ -92,7 +93,22 @@ export type SetupRead = { ok: true; setup: SimulationSetup } | { ok: false; fail
 /** What the set-up screen shows. For admins and managers. */
 export async function getSimulationSetup(brandId: string): Promise<SetupRead> {
   const read = await callApi<SimulationSetup>(brandId, 'setup', 'GET');
-  return read.ok ? { ok: true, setup: read.data } : { ok: false, failure: read.failure };
+  if (!read.ok) return { ok: false, failure: read.failure };
+  const { prompts } = read.data;
+  // Demand only helps to choose: without it the set-up still works.
+  const levels = await createClient()
+    .then((supabase) =>
+      readPromptDemandLevels(
+        supabase,
+        brandId,
+        prompts.map((p) => p.id),
+      ),
+    )
+    .catch(() => null);
+  return {
+    ok: true,
+    setup: { ...read.data, prompts: prompts.map((p) => ({ ...p, demand: levels?.get(p.id) })) },
+  };
 }
 
 /** The brand's latest run; null before the first. Throws when it can't be read. */

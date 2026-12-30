@@ -1,5 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { keywordStage } from '../keyword-stages.js';
+import { audienceFor } from './audiences.js';
 
 /**
  * A brand's set-up of the customer simulation (simulation_settings and
@@ -38,6 +39,21 @@ async function readPages(query, what) {
   }
 }
 
+/** A persona's key in personas_off: its id is its audience's own. */
+export const personaKey = (audienceId, personaId) => `${audienceId}:${personaId}`;
+
+/**
+ * The audiences without the personas left out. One with none left keeps them
+ * all: somebody has to read.
+ */
+export function withoutPersonas(audiences, off = []) {
+  const out = new Set(off);
+  return audiences.map((audience) => {
+    const personas = audience.personas.filter((p) => !out.has(personaKey(audience.id, p.id)));
+    return personas.length ? { ...audience, personas } : audience;
+  });
+}
+
 const readPrompts = (db, brandId) =>
   readPages(
     () =>
@@ -73,11 +89,13 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
         p_day_to: day(now),
       })
       .then((res) => must(res, 'standing') ?? []),
-    ofBrand('simulation_settings', 'platforms, customers')
+    ofBrand('simulation_settings', 'platforms, customers, personas_off')
       .maybeSingle()
       .then((res) => must(res, 'settings')),
     readPages(() => ofBrand('simulation_prompts', 'prompt_id').order('prompt_id'), 'chosen'),
-    ofBrand('simulation_audiences', 'topic_id, personas').then((res) => must(res, 'audiences')),
+    ofBrand('simulation_audiences', 'id, topic_id, personas, topics(id, name)').then((res) =>
+      must(res, 'audiences'),
+    ),
   ]);
 
   const byPrompt = new Map();
@@ -90,7 +108,18 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
     prompts.flatMap((p) => p.platforms ?? []).filter((id) => !NOT_READ.has(id)),
   );
   const active = new Set(prompts.map((p) => p.id));
-  const personas = audiences.find((a) => a.topic_id === null)?.personas ?? [];
+  // The brand's own first: they read for every topic without its own.
+  const personas = audiences
+    .sort((a, b) => (a.topics?.name ?? '').localeCompare(b.topics?.name ?? ''))
+    .flatMap((a) =>
+      a.personas.map((p) => ({
+        key: personaKey(a.id, p.id),
+        name: p.name,
+        description: p.description ?? '',
+        topic: a.topics ? { id: a.topics.id, name: a.topics.name } : null,
+      })),
+    );
+  const keys = new Set(personas.map((p) => p.key));
   return {
     limit: PROMPT_LIMIT,
     platforms: [...platforms].sort(),
@@ -108,23 +137,25 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
           platforms: settings.platforms,
           customers: settings.customers,
           prompts: chosen.map((c) => c.prompt_id).filter((id) => active.has(id)),
+          personasOff: (settings.personas_off ?? []).filter((key) => keys.has(key)),
         }
       : null,
-    personas: personas.map((p) => p.name),
-    ownTopics: audiences.filter((a) => a.topic_id !== null).map((a) => a.topic_id),
+    personas,
   };
 }
 
 /**
  * Saves the choices, in place of the ones before. A prompt or platform that
- * isn't the brand's own is refused (`invalid`), as is more than the limit.
+ * isn't the brand's own is refused (`invalid`), as is more than the limit, or
+ * leaving out every persona of a topic that is asked about.
  *
  * @param {{ id: string }} brand
- * @param {{ prompts: string[], platforms: string[], customers: number }} choice
+ * @param {{ prompts: string[], platforms: string[], customers: number,
+ *   personasOff?: string[] }} choice
  */
 export async function saveSetup(
   brand,
-  { prompts, platforms, customers },
+  { prompts, platforms, customers, personasOff = [] },
   { db = supabaseAdmin } = {},
 ) {
   const wanted = [...new Set(prompts)];
@@ -141,14 +172,32 @@ export async function saveSetup(
   ) {
     throw refusal('invalid');
   }
+  const audiences = must(
+    await db.from('simulation_audiences').select('id, topic_id, personas').eq('brand_id', brand.id),
+    'audiences',
+  );
+  const off = new Set(personasOff);
+  const isOff = (a) => (p) => off.has(personaKey(a.id, p.id));
+  const readers = own
+    .filter((p) => wanted.includes(p.id))
+    .map((p) => audienceFor(audiences, p.topics?.id ?? null));
+  if (readers.some((a) => a?.personas.length && a.personas.every(isOff(a)))) {
+    throw refusal('invalid');
+  }
 
   must(
-    await db
-      .from('simulation_settings')
-      .upsert(
-        { brand_id: brand.id, platforms: [...new Set(platforms)], customers },
-        { onConflict: 'brand_id' },
-      ),
+    await db.from('simulation_settings').upsert(
+      {
+        brand_id: brand.id,
+        platforms: [...new Set(platforms)],
+        customers,
+        // Only what is there: another brand's, or one deleted since, says nothing.
+        personas_off: audiences.flatMap((a) =>
+          a.personas.filter(isOff(a)).map((p) => personaKey(a.id, p.id)),
+        ),
+      },
+      { onConflict: 'brand_id' },
+    ),
     'settings',
   );
   must(

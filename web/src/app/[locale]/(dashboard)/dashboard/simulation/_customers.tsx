@@ -259,7 +259,7 @@ export function CustomersView({ brandId, onChange }: { brandId: string; onChange
   }
   const { groups, limit } = read;
   const group = groups.find((g) => g.id === openId) ?? groups[0];
-  if (!group) return <p className="text-sm text-muted-foreground">{t('customers.first')}</p>;
+  if (!group) return <p className="text-sm text-muted-foreground">{t('personas.first')}</p>;
 
   return (
     <div className="space-y-4">

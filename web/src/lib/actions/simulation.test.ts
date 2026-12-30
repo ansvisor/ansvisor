@@ -10,6 +10,8 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable }));
+const readLevels = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/action-center/prompt-demand', () => ({ readPromptDemandLevels: readLevels }));
 const {
   forgetSimulationCustomers,
   getSimulationCustomers,
@@ -20,7 +22,7 @@ const {
   startSimulation,
 } = await import('./simulation');
 
-const CHOICE = { prompts: ['p1'], platforms: ['chatgpt-web'], customers: 100 };
+const CHOICE = { prompts: ['p1'], platforms: ['chatgpt-web'], customers: 100, personasOff: [] };
 const api = vi.fn();
 const answers = (...list: [number, object][]) => {
   for (const [status, body] of list)
@@ -102,4 +104,14 @@ it('changes no customers of a read-only workspace', async () => {
   ).rejects.toThrow();
   await expect(forgetSimulationCustomers('b1', 'g1')).rejects.toThrow();
   expect(api).not.toHaveBeenCalled();
+});
+
+it('adds each prompt’s Demand to the set-up, and shows it without when that fails', async () => {
+  const body = { limit: 50, prompts: [{ id: 'p1' }, { id: 'p2' }] };
+  answers([200, body], [200, body]);
+  readLevels.mockResolvedValueOnce(new Map([['p1', 'high']]));
+  const read = await getSimulationSetup('b1');
+  expect(read.ok && read.setup.prompts.map((p) => p.demand)).toEqual(['high', undefined]);
+  readLevels.mockRejectedValueOnce(new Error('down'));
+  expect(await getSimulationSetup('b1')).toMatchObject({ ok: true, setup: { limit: 50 } });
 });

@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState, useTransition, type ReactNode } from 'react';
-import { Lock } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
+import { Check, Lock } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { InfoTip } from '@/components/settings/info-tip';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { GOLD_SELECTED } from '@/components/ui/selected';
 import { platformLabel } from '@/config/platform-labels';
 import { isCloud } from '@/config/plans';
@@ -15,122 +15,112 @@ import { startSimulation, type StartFailure } from '@/lib/actions/simulation';
 import {
   CUSTOMERS,
   defaultPlatforms,
-  filterPrompts,
-  hasCustomers,
+  emptyGroup,
   LOCKED_CUSTOMERS,
-  NO_FILTERS,
   orderPlatforms,
-  readyPick,
-  standingLine,
-  type PickMode,
+  pickFrom,
+  readersOf,
+  sourcePrompts,
+  type PromptSource,
   type SimulationChoice,
   type SimulationSetup,
 } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 import { AskForMore } from './_ask-for-more';
 import { Choice } from './_choice';
-import { PromptFilterBar } from './_prompt-filters';
+import { PersonaStep } from './_setup-personas';
+import { PromptStep } from './_setup-prompts';
 
-const MODES: PickMode[] = ['suggested', 'missed', 'own'];
-/** Rows shown before Show more. */
-const ROWS = 50;
-
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3 border-b p-5 last:border-b-0">
-      <h2 className="flex items-center gap-2.5 text-base font-medium">
-        <span
-          aria-hidden
-          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-sm tabular-nums"
-        >
-          {n}
-        </span>
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
+const STEPS = ['prompts', 'platforms', 'personas', 'start'] as const;
+type StepId = (typeof STEPS)[number];
+/** Names shown of the personas picked, before "and 3 more". */
+const NAMES = 3;
 
 /**
- * The set-up, in three steps: which questions, on which AI platforms, and who
- * reads the answers. It opens ready to start: with what was chosen before, or
- * with the questions closest to buying.
+ * The set-up, one step at a time: which prompts, whose answers, which personas
+ * read them, and a last look before the start. It opens ready to start: with
+ * what was chosen before, or with the prompts closest to buying.
  */
 export function SetupForm({
   brandId,
   setup,
+  again,
   onStarted,
   onCustomers,
 }: {
   brandId: string;
   setup: SimulationSetup;
+  /** The last run didn't finish: only its start is left to press. */
+  again: boolean;
   onStarted: (runId: string, choice: SimulationChoice) => void;
-  /** Opens the customers, to change them. */
+  /** Opens the personas, to change them. */
   onCustomers: () => void;
 }) {
   const t = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
   const tReadOnly = useTranslations('readOnly.actions');
-  const format = useFormatter();
   const { guard } = useUpgradeGate();
-  const { prompts, limit, chosen } = setup;
+  const { prompts, limit, chosen, personas } = setup;
 
+  const [step, setStep] = useState<StepId>(again && chosen ? 'start' : 'prompts');
   const [platforms, setPlatforms] = useState(() => {
     const kept = chosen?.platforms.filter((id) => setup.platforms.includes(id)) ?? [];
     return kept.length ? kept : defaultPlatforms(setup.platforms);
   });
-  const [mode, setMode] = useState<PickMode>(chosen?.prompts.length ? 'own' : 'suggested');
-  const [own, setOwn] = useState<ReadonlySet<string>>(() => new Set(chosen?.prompts));
-  const [filters, setFilters] = useState(NO_FILTERS);
-  const [rows, setRows] = useState(ROWS);
-  const [more, setMore] = useState(false);
+  const [source, setSource] = useState<PromptSource>(chosen?.prompts.length ? 'own' : 'suggested');
+  const [picked, setPicked] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        chosen?.prompts.length
+          ? chosen.prompts
+          : pickFrom(sourcePrompts('suggested', prompts, platforms), platforms, limit),
+      ),
+  );
+  const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(chosen?.personasOff));
   const [failure, setFailure] = useState<StartFailure | null>(null);
   const [starting, start] = useTransition();
+  const heading = useRef<HTMLHeadingElement>(null);
 
-  const ready = useMemo(
-    () => (mode === 'own' ? null : readyPick(mode, prompts, platforms, limit)),
-    [mode, prompts, platforms, limit],
+  const readers = useMemo(
+    () =>
+      readersOf(
+        personas,
+        prompts.filter((p) => picked.has(p.id)),
+      ),
+    [personas, prompts, picked],
   );
-  const picked: ReadonlySet<string> = useMemo(() => (ready ? new Set(ready) : own), [ready, own]);
-  const listed = useMemo(() => {
-    if (!ready) {
-      const found = filterPrompts(prompts, filters, platforms);
-      // What was chosen before comes first, so it isn't lost in a long list.
-      const before = new Set(chosen?.prompts);
-      return [...found].sort((a, b) => Number(before.has(b.id)) - Number(before.has(a.id)));
-    }
-    const byId = new Map(prompts.map((p) => [p.id, p]));
-    return ready.flatMap((id) => byId.get(id) ?? []);
-  }, [ready, prompts, filters, platforms, chosen]);
+  const reading = readers.filter((p) => !off.has(p.key));
+  const empty = emptyGroup(readers, off);
+  /** What a step still needs; null when it is done. */
+  const missing: Record<StepId, string | null> = {
+    prompts: picked.size ? null : t('pickPrompt'),
+    platforms: platforms.length ? null : t('pickPlatform'),
+    personas: !empty
+      ? null
+      : empty.topic
+        ? t('personas.needTopic', { topic: empty.topic.name })
+        : t('personas.needOne'),
+    start: null,
+  };
+  const blocked = STEPS.map((id) => missing[id]).find(Boolean) ?? null;
+  /** What keeps this step from going on. */
+  const blocking = step === 'start' ? blocked : missing[step];
+  const at = STEPS.indexOf(step);
 
-  const full = picked.size >= limit;
-  const allListed = listed.length > 0 && listed.every((p) => picked.has(p.id));
-
-  /** A change to a ready-made pick makes it the person's own. */
-  const change = (next: Set<string>) => {
-    setOwn(next);
-    setMode('own');
+  /** The step's heading takes the focus, which also brings a long step's end back to its top. */
+  const open = (id: StepId) => {
+    setStep(id);
+    requestAnimationFrame(() => heading.current?.focus());
   };
-  const toggle = (id: string) => {
-    const next = new Set(picked);
-    if (!next.delete(id) && next.size < limit) next.add(id);
-    change(next);
-  };
-  const toggleAll = () => {
-    const next = new Set(picked);
-    for (const { id } of listed) {
-      if (allListed) next.delete(id);
-      else if (next.size < limit) next.add(id);
-    }
-    change(next);
-  };
-  const togglePlatform = (id: string) =>
-    setPlatforms((was) => (was.includes(id) ? was.filter((p) => p !== id) : [...was, id]));
 
   const go = guard(
     () => {
-      const choice: SimulationChoice = { prompts: [...picked], platforms, customers: CUSTOMERS };
+      const choice: SimulationChoice = {
+        prompts: [...picked],
+        platforms,
+        customers: CUSTOMERS,
+        personasOff: [...off],
+      };
       setFailure(null);
       start(async () => {
         const result = await startSimulation(brandId, choice).catch(
@@ -158,183 +148,219 @@ export function SetupForm({
     failure === 'running' || failure === 'invalid' || failure === 'not_set_up'
       ? t(`startFailed.${failure}`)
       : failure && tFailure(failure);
+  const counts: Record<StepId, string> = {
+    prompts: t('steps.promptCount', { count: picked.size }),
+    platforms: t('steps.platformCount', { count: platforms.length }),
+    personas: personas.length
+      ? t('steps.personaCount', { count: reading.length })
+      : t('steps.made'),
+    start: t('steps.check'),
+  };
+  const topics = [
+    ...new Set(prompts.flatMap((p) => (picked.has(p.id) && p.topic ? [p.topic.name] : []))),
+  ];
+  const short = (names: string[]) =>
+    names.length > NAMES
+      ? t('check.andMore', {
+          names: names.slice(0, NAMES).join(', '),
+          count: names.length - NAMES,
+        })
+      : names.join(', ');
+  const details: [Exclude<StepId, 'start'>, string][] = [
+    ['prompts', short(topics)],
+    ['platforms', short(orderPlatforms(platforms).map((id) => platformLabel(id)))],
+    ['personas', personas.length ? short(reading.map((p) => p.name)) : ''],
+  ];
   const strong = (chunks: ReactNode) => <b className="font-semibold">{chunks}</b>;
 
   return (
     <>
-      <div className="rounded-xl bg-card text-sm text-card-foreground ring-1 ring-foreground/10">
-        <Step n={1} title={t('questions.title')}>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
-            {MODES.map((id) => (
-              <Choice
-                key={id}
-                on={mode === id}
-                onClick={() => {
-                  // Their own list starts from what is ticked now.
-                  if (id === 'own') setOwn(picked);
-                  setMode(id);
-                  setRows(ROWS);
-                }}
-                className="flex-col items-start gap-0.5"
-              >
-                <span className="font-medium">{t(`questions.${id}`)}</span>
-                <span className="text-xs font-normal text-muted-foreground">
-                  {t(`questions.${id}Hint`)}
-                </span>
-              </Choice>
-            ))}
-          </div>
-          {mode === 'own' && (
-            <PromptFilterBar
-              prompts={prompts}
-              filters={filters}
-              onChange={(next) => {
-                setFilters(next);
-                setRows(ROWS);
-              }}
-              action={
-                listed.length > 0 && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={toggleAll}
-                    disabled={full && !allListed}
+      <nav aria-label={t('steps.label')}>
+        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {STEPS.map((id, i) => {
+            const on = id === step;
+            const done = i < at && !missing[id];
+            return (
+              <li key={id} className="flex">
+                <button
+                  type="button"
+                  aria-current={on ? 'step' : undefined}
+                  onClick={() => open(id)}
+                  className={cn(
+                    'flex w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    on ? cn('border-transparent', GOLD_SELECTED) : 'hover:bg-muted',
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums',
+                      on && 'bg-primary text-primary-foreground',
+                      done && 'text-emerald-700 dark:text-emerald-400',
+                    )}
                   >
-                    {allListed ? t('questions.clearAll') : t('questions.selectAll')}
-                  </Button>
-                )
-              }
+                    {done ? <Check className="size-3.5" /> : i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-medium break-words">{t(`steps.${id}`)}</span>
+                    <span className="block text-xs break-words text-muted-foreground">
+                      {counts[id]}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <section className="flex min-h-[26rem] flex-col rounded-xl bg-card text-sm text-card-foreground ring-1 ring-foreground/10">
+        <div className="flex-1 space-y-4 p-5">
+          <div>
+            <h2
+              ref={heading}
+              tabIndex={-1}
+              className="scroll-mt-32 text-base font-medium outline-none"
+            >
+              {t(step === 'start' ? 'check.title' : `${step}.title`)}
+            </h2>
+            <p className="text-muted-foreground">
+              {t(step === 'start' ? 'check.help' : `${step}.help`)}
+            </p>
+          </div>
+
+          {step === 'prompts' && (
+            <PromptStep
+              prompts={prompts}
+              platforms={platforms}
+              limit={limit}
+              picked={picked}
+              onPick={(ids) => setPicked(new Set(ids))}
+              source={source}
+              onSource={setSource}
             />
           )}
-          {listed.length ? (
-            <ul className="divide-y">
-              {listed.slice(0, rows).map((p) => {
-                const line = standingLine(p, platforms);
-                const on = picked.has(p.id);
-                return (
-                  <li key={p.id}>
-                    <label className="flex cursor-pointer items-start gap-3 py-2.5">
-                      <Checkbox
-                        className="mt-0.5"
-                        checked={on}
-                        disabled={full && !on}
-                        onCheckedChange={() => toggle(p.id)}
-                      />
-                      <span className="min-w-0">
-                        <span className="block break-words">
-                          <bdi>{p.text}</bdi>
-                        </span>
-                        <span className="block text-[13px] text-muted-foreground">
-                          {line.key === 'missedSome'
-                            ? t('standing.missedSome', { count: line.count, total: line.total })
-                            : t(`standing.${line.key}`)}
-                        </span>
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="py-2 text-muted-foreground">
-              {t(mode === 'missed' ? 'questions.noneMissed' : 'questions.none')}
-            </p>
-          )}
-          {listed.length > rows && (
-            <Button variant="outline" size="sm" onClick={() => setRows((n) => n + ROWS)}>
-              {t('questions.more')}
-            </Button>
-          )}
-        </Step>
-
-        <Step n={2} title={t('platforms.title')}>
-          <div className="flex flex-wrap gap-2">
-            {orderPlatforms(setup.platforms).map((id) => (
-              <Choice key={id} on={platforms.includes(id)} onClick={() => togglePlatform(id)}>
-                <span aria-hidden className="flex">
-                  <AIProviderAvatar provider={resolveAIProvider('', id)} plain className="size-4" />
-                </span>
-                {platformLabel(id)}
-              </Choice>
-            ))}
-          </div>
-        </Step>
-
-        <Step n={3} title={t('customers.title')}>
-          {setup.personas.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
-              {setup.personas.map((name, i) => (
-                <li key={i} className="rounded-full bg-muted px-2.5 py-1 text-[13px]">
-                  {name}
-                </li>
+          {step === 'platforms' && (
+            <div className="flex flex-wrap gap-2">
+              {orderPlatforms(setup.platforms).map((id) => (
+                <Choice
+                  key={id}
+                  on={platforms.includes(id)}
+                  onClick={() =>
+                    setPlatforms((was) =>
+                      was.includes(id) ? was.filter((p) => p !== id) : [...was, id],
+                    )
+                  }
+                >
+                  <span aria-hidden className="flex">
+                    <AIProviderAvatar
+                      provider={resolveAIProvider('', id)}
+                      plain
+                      className="size-4"
+                    />
+                  </span>
+                  {platformLabel(id)}
+                </Choice>
               ))}
-            </ul>
+            </div>
           )}
-          <p className="text-muted-foreground">
-            {t(setup.personas.length ? 'customers.ready' : 'customers.first')}
-          </p>
-          {setup.ownTopics.length > 0 && (
-            <p className="text-muted-foreground">
-              {t('customers.ownTopics', { count: setup.ownTopics.length })}
+          {step === 'personas' && (
+            <PersonaStep personas={readers} off={off} onOff={setOff} onNew={onCustomers} />
+          )}
+          {step === 'start' && (
+            <>
+              <dl className="divide-y">
+                {details.map(([id, names]) => (
+                  <div
+                    key={id}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0"
+                  >
+                    <dt className="w-32 shrink-0 text-muted-foreground">{t(`steps.${id}`)}</dt>
+                    <dd className="min-w-0 flex-[1_1_10rem]">
+                      <span className="block font-medium">{counts[id]}</span>
+                      {names && (
+                        <span className="block text-[13px] break-words text-muted-foreground">
+                          <bdi>{names}</bdi>
+                        </span>
+                      )}
+                    </dd>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={t('check.changeOne', { name: t(`steps.${id}`) })}
+                      onClick={() => open(id)}
+                    >
+                      {t('check.change')}
+                    </Button>
+                  </div>
+                ))}
+              </dl>
+              <div className="space-y-2">
+                <p className="flex items-center gap-1.5 font-medium">
+                  {t('check.agents')}
+                  <InfoTip label={t('check.agentsLabel')} text={t('check.agentsHelp')} />
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div className={cn('rounded-lg px-3 py-2', GOLD_SELECTED)}>
+                    <span className="block font-medium">
+                      {t('check.agentCount', { count: CUSTOMERS })}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{t('check.usual')}</span>
+                  </div>
+                  <div className="rounded-lg border border-dashed px-3 py-2 text-muted-foreground">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Lock className="size-3.5 shrink-0" aria-hidden />
+                      {t('check.agentCount', { count: LOCKED_CUSTOMERS })}
+                    </span>
+                    <span className="block text-xs">{t('check.locked')}</span>
+                  </div>
+                </div>
+              </div>
+              {!blocked && (
+                <p className="text-base">
+                  {t.rich('summary', { customers: CUSTOMERS, prompts: picked.size, b: strong })}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+
+        <footer className="sticky bottom-0 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-xl border-t bg-card px-5 py-3">
+          {(failureText || blocking) && (
+            <p
+              role={failureText ? 'alert' : undefined}
+              className={cn('w-full text-[13px]', failureText && 'text-destructive')}
+            >
+              {failureText || blocking}
             </p>
           )}
-          {hasCustomers(setup) && (
-            <Button variant="outline" size="sm" onClick={onCustomers}>
-              {t('people.edit')}
+          {at > 0 && (
+            <Button variant="outline" onClick={() => open(STEPS[at - 1])}>
+              {t('steps.back')}
             </Button>
           )}
-        </Step>
-
-        <section className="space-y-3 p-5">
-          {!platforms.length ? (
-            <p className="text-base">{t('pickPlatform')}</p>
-          ) : !picked.size ? (
-            <p className="text-base">{t('pickQuestion')}</p>
+          {step === 'start' ? (
+            <Button
+              className="ms-auto"
+              disabled={Boolean(blocked) || starting}
+              onClick={() => go()}
+            >
+              {starting ? t('starting') : t('start')}
+            </Button>
           ) : (
-            <p className="text-base">
-              {t.rich('summary', { customers: CUSTOMERS, questions: picked.size, b: strong })}
-            </p>
+            <Button
+              className="ms-auto"
+              disabled={Boolean(blocking)}
+              onClick={() => open(STEPS[at + 1])}
+            >
+              {t('steps.next', { step: t(`steps.${STEPS[at + 1]}`) })}
+            </Button>
           )}
-          <Button
-            size="lg"
-            className="px-5"
-            disabled={!picked.size || !platforms.length || starting}
-            onClick={() => go()}
-          >
-            {starting ? t('starting') : t('start')}
-          </Button>
-          {failureText && (
-            <p role="alert" className="text-destructive">
-              {failureText}
-            </p>
-          )}
-          <p className="text-[13px] text-muted-foreground">
-            {t('picked', { count: picked.size, limit })}
-          </p>
-        </section>
-      </div>
+        </footer>
+      </section>
 
       {/* Only Ansvisor's own cloud has something to sell. */}
       {isCloud() && <AskForMore brandId={brandId} />}
-
-      <Button variant="outline" aria-expanded={more} onClick={() => setMore((was) => !was)}>
-        {t(more ? 'settings.hide' : 'settings.show')}
-      </Button>
-      {more && (
-        <div className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
-          <p className="font-medium">{t('settings.count')}</p>
-          <div className="flex flex-wrap gap-2">
-            <span className={cn('rounded-lg px-3 py-2', GOLD_SELECTED)}>
-              {format.number(CUSTOMERS)}
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-muted-foreground">
-              <Lock className="size-3.5" aria-hidden />
-              {t('settings.locked', { count: format.number(LOCKED_CUSTOMERS) })}
-            </span>
-          </div>
-          <p className="text-muted-foreground">{t('settings.lockedHelp')}</p>
-        </div>
-      )}
     </>
   );
 }

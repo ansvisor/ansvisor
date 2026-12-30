@@ -23878,26 +23878,12 @@
   },
   "simulation": {
     "title": "Customer Simulation",
-    "subtitle": "Invented customers read real AI answers. See whom they pick and why.",
+    "subtitle": "Your customer personas (agents) read real AI answers. See whom they pick and why.",
     "loadFailed": "The simulation can't be read right now.",
     "retry": "Try again",
     "managersOnly": "Ask an admin or a manager to start a simulation.",
     "noPrompts": "The simulation reads AI answers to the prompts you track. Track some first.",
     "addPrompts": "Add prompts",
-    "questions": {
-      "title": "Which questions should we try?",
-      "suggested": "Picked for you",
-      "suggestedHint": "Closest to a purchase",
-      "missed": "Where you're missing",
-      "missedHint": "A competitor is named, you aren't",
-      "own": "Let me choose",
-      "ownHint": "All your questions",
-      "selectAll": "Select all",
-      "clearAll": "Clear all",
-      "none": "No questions here.",
-      "noneMissed": "Good news: no question where only a competitor is named.",
-      "more": "Show more"
-    },
     "standing": {
       "missedSome": "On {count} of {total} AI platforms a competitor is named and you aren't",
       "missedAll": "A competitor is named and you aren't",
@@ -23907,9 +23893,7 @@
       "none": "No answers yet"
     },
     "filters": {
-      "show": "Filter",
-      "hide": "Hide filters",
-      "search": "Search questions",
+      "search": "Search prompts",
       "all": "All",
       "opportunity": "Where you stand",
       "missed": "Competitor named, you aren't",
@@ -23925,44 +23909,30 @@
       "tag": "Tag"
     },
     "platforms": {
-      "title": "On which AI platforms?"
+      "title": "Whose answers should be read?",
+      "help": "The AI platforms you track."
     },
-    "customers": {
-      "title": "Who reads the answers?",
-      "first": "We invent your customers from these questions when you start. None is a real person.",
-      "ready": "Invented customers, made from your questions. None is a real person.",
-      "ownTopics": "{count, plural, one {# topic has customers of its own.} other {# topics have customers of their own.}}"
-    },
-    "summary": "<b>{customers, number} customers</b> will read the answers to <b>{questions, plural, one {# question} other {# questions}}</b>.",
-    "pickQuestion": "Pick at least one question to start.",
+    "summary": "<b>{customers, number} agents</b> will read the answers to <b>{prompts, plural, one {# prompt} other {# prompts}}</b>.",
     "pickPlatform": "Pick at least one AI platform to start.",
     "start": "Start",
     "starting": "Starting…",
     "startFailed": {
       "running": "A simulation is already running for this brand. Reload the page to see it.",
-      "invalid": "A question or platform you picked is no longer tracked. Reload the page and pick again.",
-      "not_set_up": "Pick at least one question to start."
-    },
-    "picked": "{count} of {limit} questions picked",
-    "settings": {
-      "show": "More settings",
-      "hide": "Hide settings",
-      "count": "How many customers should read?",
-      "locked": "{count}, not open yet",
-      "lockedHelp": "1,000 customers would show more detail about small groups of customers. The overall result stays about the same."
+      "invalid": "A prompt, platform or persona you picked is no longer there. Reload the page and pick again.",
+      "not_set_up": "Pick at least one prompt to start."
     },
     "run": {
-      "preparing": "Getting your customers ready…",
+      "preparing": "Getting your agents ready…",
       "reading": "{read, number} of {total, number} answers read",
-      "choosing": "Your customers are choosing…",
+      "choosing": "Your agents are choosing…",
       "progress": "Simulation progress",
       "leave": "You can leave this page. It goes on without you.",
       "failedTitle": "The last simulation didn't finish.",
       "failed": {
         "ai_budget": "Your plan's AI usage for this month is used up. What was read is kept, so it goes on from there once it renews.",
         "provider": "Too many answers couldn't be read. Try again in a few minutes: it goes on from where it stopped.",
-        "no_answers": "These questions have no AI answers from the last 7 days. Pick others, or wait for the next daily run.",
-        "no_audience": "We couldn't invent customers for these questions. Pick other questions and try again.",
+        "no_answers": "These prompts have no AI answers from the last 7 days. Pick others, or wait for the next daily run.",
+        "no_audience": "We couldn't make personas for these prompts. Pick other prompts and try again.",
         "stopped": "It stopped halfway. Start it again: it goes on from where it was.",
         "failed": "Something went wrong. Start it again: it goes on from where it was."
       }
@@ -23970,7 +23940,7 @@
     "tabs": {
       "results": "Results",
       "setup": "Set-up",
-      "customers": "Customers"
+      "customers": "Personas"
     },
     "results": {
       "none": "No results yet.",
@@ -24059,23 +24029,23 @@
     },
     "people": {
       "general": "General",
-      "topicsLabel": "Customers by topic",
-      "topicsHelp": "Different topics can have different customers. A topic without customers of its own uses the general ones.",
-      "title": "Your customers",
-      "titleTopic": "Customers for {topic}",
+      "topicsLabel": "Personas by topic",
+      "topicsHelp": "Different topics can have different personas. A topic without personas of its own uses the general ones.",
+      "title": "Your personas",
+      "titleTopic": "Personas for {topic}",
       "edited": "Edited",
       "note": "All of them are invented. Don't enter real people. Changes count from the next simulation.",
-      "loadFailed": "Your customers can't be read right now.",
+      "loadFailed": "Your personas can't be read right now.",
       "edit": "Edit",
       "editOne": "Edit {name}",
       "remove": "Delete",
       "removeOne": "Delete {name}",
-      "add": "Add customer",
-      "again": "Invent again",
-      "againAsk": "Delete these customers and invent new ones?",
-      "againText": "Your changes to them are lost. New customers are invented the next time you start a simulation that needs them.",
+      "add": "Add persona",
+      "again": "Make again",
+      "againAsk": "Delete these personas and make new ones?",
+      "againText": "Your changes to them are lost. New personas are made the next time you start a simulation that needs them.",
       "removeAsk": "Delete {name}?",
-      "removeText": "The other customers take its share.",
+      "removeText": "The other personas take its share.",
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
@@ -24083,7 +24053,7 @@
       "name": "Name",
       "namePlaceholder": "For example: In a hurry",
       "description": "What are they looking for?",
-      "share": "Out of 100 customers, how many are like this?",
+      "share": "Out of 100 agents, how many are like this?",
       "needs": "How much does each thing matter?",
       "matters": {
         "none": "Not at all",
@@ -24126,9 +24096,9 @@
         "hint": "Leave it empty and we work it out from the prices in the answers."
       },
       "failed": {
-        "changed": "Someone changed these customers in the meantime. Reload the page and try again.",
-        "invalid": "These customers can't be saved like this. Check the names and what matters to them.",
-        "not_found": "These customers are gone. Reload the page."
+        "changed": "Someone changed these personas in the meantime. Reload the page and try again.",
+        "invalid": "These personas can't be saved like this. Check the names and what matters to them.",
+        "not_found": "These personas are gone. Reload the page."
       }
     },
     "whatIf": {
@@ -24173,11 +24143,11 @@
       "saveFailed": "That didn't work. Try again."
     },
     "more": {
-      "ask": "Do you need more questions?",
+      "ask": "Do you need more prompts?",
       "contact": "Contact us",
-      "title": "Get more questions",
+      "title": "Get more prompts",
       "text": "Tell us how many you need. We'll write back to the e-mail address you sign in with.",
-      "amount": "How many questions?",
+      "amount": "How many prompts?",
       "period": {
         "month": "A month",
         "year": "A year"
@@ -24299,6 +24269,69 @@
         "none": "Remember nobody",
         "decided": "Remembers: {brands}"
       }
+    },
+    "pickPrompt": "Pick at least one prompt.",
+    "steps": {
+      "label": "Steps of the set-up",
+      "prompts": "Prompts",
+      "platforms": "AI platforms",
+      "personas": "Personas",
+      "start": "Start",
+      "check": "Check it",
+      "made": "Made when you start",
+      "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "platformCount": "{count, plural, one {# platform} other {# platforms}}",
+      "personaCount": "{count, plural, one {# persona} other {# personas}}",
+      "next": "Next: {step}",
+      "back": "Back"
+    },
+    "prompts": {
+      "title": "Which prompts should we try?",
+      "help": "They come from the prompts you track.",
+      "topic": "By topic",
+      "topicHint": "Brings a topic's prompts",
+      "own": "From my list",
+      "ownHint": "Search, filter, pick one by one",
+      "missed": "What you miss",
+      "missedHint": "A competitor is there, you aren't",
+      "suggested": "Picked for you",
+      "suggestedHint": "Closest to a purchase",
+      "picked": "{count} of {limit} prompts picked",
+      "first": "We ticked the {count} most important of {total}.",
+      "all": "Select all",
+      "clear": "Clear",
+      "pickTopic": "Pick a topic.",
+      "noTopics": "Your prompts have no topics yet.",
+      "none": "No prompts with these filters.",
+      "noneMissed": "Good news: no prompt where only a competitor is named.",
+      "more": "Show more"
+    },
+    "personas": {
+      "title": "Which personas should read the answers?",
+      "help": "A persona is a kind of customer you have. Agents are made from it.",
+      "first": "We make your personas from these prompts when you start. None is a real person. Then you can change them and pick who reads.",
+      "search": "Search personas",
+      "picked": "{count} of {total} personas picked",
+      "change": "Add or change",
+      "only": "Only {topic}",
+      "others": "Topics without their own",
+      "every": "Every topic",
+      "none": "No persona found.",
+      "needOne": "Pick at least one persona.",
+      "needTopic": "Pick at least one persona for {topic}."
+    },
+    "check": {
+      "title": "Check and start",
+      "help": "Nothing runs until you press Start.",
+      "change": "Change",
+      "changeOne": "Change: {name}",
+      "andMore": "{names} and {count} more",
+      "agents": "How many agents should read?",
+      "agentsLabel": "What an agent is",
+      "agentsHelp": "An agent is one customer made from your persona. The same persona becomes many agents, each with a slightly different budget and patience.",
+      "agentCount": "{count, number} agents",
+      "usual": "Enough for a clear result",
+      "locked": "Not open yet. It shows small groups in more detail."
     }
   },
   "citations": {

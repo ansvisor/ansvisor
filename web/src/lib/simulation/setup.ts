@@ -1,4 +1,5 @@
 import type { FunnelStage } from '@/lib/funnel-stages';
+import type { DemandLevel } from '@/lib/prompt-demand';
 
 /** The set-up screen's data and choices: what it offers, and what is picked. */
 
@@ -13,12 +14,26 @@ export interface SimulationPrompt {
   tags: string[];
   /** By platform with answers in the last days. */
   standing: Record<string, Standing>;
+  /** As Tracked Prompts shows it; none when it isn't known. */
+  demand?: DemandLevel;
+}
+
+/** A kind of customer the brand has: agents are made from it. */
+export interface SimulationPersona {
+  /** Its own among all the brand's personas. */
+  key: string;
+  name: string;
+  description: string;
+  /** The one topic it reads for; null for every topic without its own. */
+  topic: { id: string; name: string } | null;
 }
 
 export interface SimulationChoice {
   platforms: string[];
   customers: number;
   prompts: string[];
+  /** Keys of the personas left out: one added later reads. */
+  personasOff: string[];
 }
 
 export interface SimulationSetup {
@@ -28,15 +43,12 @@ export interface SimulationSetup {
   prompts: SimulationPrompt[];
   /** What was chosen before; null before the first time. */
   chosen: SimulationChoice | null;
-  /** The brand's customers by name; none before the first run. */
-  personas: string[];
-  /** Topics with customers of their own. */
-  ownTopics: string[];
+  /** Every topic's; none before the first run. */
+  personas: SimulationPersona[];
 }
 
 /** Whether customers were invented already: there are some to change. */
-export const hasCustomers = (setup: SimulationSetup) =>
-  setup.personas.length > 0 || setup.ownTopics.length > 0;
+export const hasCustomers = (setup: SimulationSetup) => setup.personas.length > 0;
 
 export type RunStatus = 'waiting' | 'running' | 'done' | 'failed';
 
@@ -85,6 +97,9 @@ export type StandingLine =
 const answered = (prompt: SimulationPrompt, platforms: readonly string[]) =>
   platforms.flatMap((id) => (prompt.standing[id] ? [prompt.standing[id]] : []));
 
+export const hasAnswers = (prompt: SimulationPrompt, platforms: readonly string[]) =>
+  answered(prompt, platforms).length > 0;
+
 export const missedOn = (prompt: SimulationPrompt, platforms: readonly string[]) =>
   answered(prompt, platforms).filter((s) => s === 'missed').length;
 
@@ -100,34 +115,87 @@ export function standingLine(prompt: SimulationPrompt, platforms: readonly strin
   return { key: named ? 'namedSome' : 'nobody' };
 }
 
-export type PickMode = 'suggested' | 'missed' | 'own';
+/** Where the prompts to pick from come: whole topics, the tracked list, or a ready list. */
+export type PromptSource = 'topic' | 'own' | 'missed' | 'suggested';
 
 const STAGE_RANK: Record<FunnelStage, number> = { choose: 0, compare: 1, learn: 2 };
 
 /**
- * A ready-made pick: the prompts closest to buying, or those where a
- * competitor is named and the brand isn't. Only prompts with answers to read.
+ * The prompts of a source, the most telling first: those of the topics picked,
+ * those where a competitor is named and the brand isn't, or the few closest to
+ * buying. The last two only list prompts with answers to read.
  */
-export function readyPick(
-  mode: 'suggested' | 'missed',
+export function sourcePrompts(
+  source: Exclude<PromptSource, 'own'>,
   prompts: readonly SimulationPrompt[],
   platforms: readonly string[],
-  limit = PICK_SIZE,
-): string[] {
+  topics: readonly string[] = [],
+): SimulationPrompt[] {
+  const stage = (a: SimulationPrompt, b: SimulationPrompt) =>
+    STAGE_RANK[a.stage] - STAGE_RANK[b.stage];
+  const missed = (a: SimulationPrompt, b: SimulationPrompt) =>
+    missedOn(b, platforms) - missedOn(a, platforms);
+  const demand = (a: SimulationPrompt, b: SimulationPrompt) =>
+    Number(b.demand === 'high') - Number(a.demand === 'high');
+  if (source === 'suggested') {
+    return prompts
+      .filter((p) => p.stage !== 'learn' && hasAnswers(p, platforms))
+      .sort((a, b) => stage(a, b) || missed(a, b) || a.text.localeCompare(b.text))
+      .slice(0, PICK_SIZE);
+  }
   return prompts
     .filter((p) =>
-      mode === 'missed'
+      source === 'missed'
         ? missedOn(p, platforms) > 0
-        : p.stage !== 'learn' && answered(p, platforms).length > 0,
+        : p.topic !== null && topics.includes(p.topic.id),
     )
     .sort(
       (a, b) =>
-        STAGE_RANK[a.stage] - STAGE_RANK[b.stage] ||
-        missedOn(b, platforms) - missedOn(a, platforms) ||
+        // One without answers has nothing to read.
+        Number(hasAnswers(b, platforms)) - Number(hasAnswers(a, platforms)) ||
+        missed(a, b) ||
+        demand(a, b) ||
+        stage(a, b) ||
         a.text.localeCompare(b.text),
-    )
-    .slice(0, Math.min(limit, PICK_SIZE))
+    );
+}
+
+/** What a source ticks: its first prompts with answers, up to the limit. */
+export function pickFrom(
+  listed: readonly SimulationPrompt[],
+  platforms: readonly string[],
+  limit: number,
+): string[] {
+  return listed
+    .filter((p) => hasAnswers(p, platforms))
+    .slice(0, limit)
     .map((p) => p.id);
+}
+
+/**
+ * The personas who read these prompts: a topic's own, and the general ones
+ * for every topic without its own. All of them while no prompt is picked.
+ */
+export function readersOf(
+  personas: readonly SimulationPersona[],
+  picked: readonly SimulationPrompt[],
+): SimulationPersona[] {
+  if (!picked.length) return [...personas];
+  const withOwn = new Set(personas.flatMap((p) => (p.topic ? [p.topic.id] : [])));
+  const reading = new Set(
+    picked.map((p) => (p.topic && withOwn.has(p.topic.id) ? p.topic.id : null)),
+  );
+  return personas.filter((p) => reading.has(p.topic?.id ?? null));
+}
+
+/** The first group of readers with nobody left in it: its topic, or null for the general one. */
+export function emptyGroup(
+  readers: readonly SimulationPersona[],
+  off: ReadonlySet<string>,
+): { topic: SimulationPersona['topic'] } | null {
+  const left = new Set(readers.filter((p) => !off.has(p.key)).map((p) => p.topic?.id));
+  const none = readers.find((p) => !left.has(p.topic?.id));
+  return none ? { topic: none.topic } : null;
 }
 
 export interface PromptFilters {
@@ -135,6 +203,7 @@ export interface PromptFilters {
   opportunity: '' | 'missed' | 'named';
   topic: string;
   stage: string;
+  demand: string;
   region: string;
   tag: string;
 }
@@ -144,6 +213,7 @@ export const NO_FILTERS: PromptFilters = {
   opportunity: '',
   topic: '',
   stage: '',
+  demand: '',
   region: '',
   tag: '',
 };
@@ -160,6 +230,7 @@ export function filterPrompts(
       (!filters.opportunity || answered(p, platforms).includes(filters.opportunity)) &&
       (!filters.topic || p.topic?.id === filters.topic) &&
       (!filters.stage || p.stage === filters.stage) &&
+      (!filters.demand || p.demand === filters.demand) &&
       (!filters.region || p.regions.includes(filters.region)) &&
       (!filters.tag || p.tags.includes(filters.tag)),
   );

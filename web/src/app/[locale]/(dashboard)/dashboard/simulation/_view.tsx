@@ -36,9 +36,9 @@ interface Loaded {
 }
 
 /**
- * Customer simulation's page: the latest results, the set-up in three steps,
- * the invented customers, and the run under way. Admins and managers set it up; everyone sees how the
- * run stands and what came out of it.
+ * Customer simulation's page: the set-up in four steps, the latest
+ * results, the personas, and the run under way. Admins and managers set it up;
+ * everyone sees how the run stands and what came out of it.
  */
 export function SimulationView() {
   const t = useTranslations('simulation');
@@ -46,7 +46,7 @@ export function SimulationView() {
   const { canManage } = useUserRole();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState<Tab>('results');
+  const [tab, setTab] = useState<Tab | null>(null);
 
   useEffect(() => {
     if (!brandId) return;
@@ -104,15 +104,11 @@ export function SimulationView() {
     };
   }, [live, brandId, setRun]);
 
+  const hasPersonas = Boolean(shown?.setup?.ok && hasCustomers(shown.setup.setup));
   const hasResults = Boolean(shown?.results?.run);
-  const tabs: Tab[] = [
-    ...(hasResults ? (['results'] as const) : []),
-    ...(canManage ? (['setup'] as const) : []),
-    ...(canManage && shown?.setup?.ok && hasCustomers(shown.setup.setup)
-      ? (['customers'] as const)
-      : []),
-  ];
-  const open = tabs.includes(tab) ? tab : (tabs[0] ?? 'setup');
+  // Always the same tabs in the same place, whatever there is to show yet.
+  const tabs: Tab[] = canManage ? ['setup', 'results', 'customers'] : ['results'];
+  const open = tab ?? (hasResults || !canManage ? 'results' : 'setup');
 
   return (
     <div className="space-y-6">
@@ -126,9 +122,9 @@ export function SimulationView() {
             <button
               key={id}
               type="button"
-              aria-current={open === id ? 'page' : undefined}
+              aria-current={shown && open === id ? 'page' : undefined}
               onClick={() => setTab(id)}
-              className={areaTabClass(open === id, 'cursor-pointer')}
+              className={areaTabClass(Boolean(shown) && open === id, 'cursor-pointer')}
             >
               {t(`tabs.${id}`)}
             </button>
@@ -158,13 +154,16 @@ export function SimulationView() {
           <>
             {/* A finished run speaks through its results. */}
             {shown.run && shown.run.status !== 'done' && <RunCard run={shown.run} />}
-            {open === 'results' && shown.results && (
+            {open === 'results' && shown.results && (canManage || hasResults) && (
               <ResultsView key={shown.brandId} brandId={shown.brandId} results={shown.results} />
             )}
             {!canManage && !live && !hasResults && (
               <p className="text-sm text-muted-foreground">{t('managersOnly')}</p>
             )}
-            {open === 'customers' && (
+            {open === 'customers' && !hasPersonas && (
+              <p className="text-sm text-muted-foreground">{t('personas.first')}</p>
+            )}
+            {open === 'customers' && hasPersonas && (
               <CustomersView
                 key={shown.brandId}
                 brandId={shown.brandId}
@@ -176,6 +175,7 @@ export function SimulationView() {
                 key={shown.brandId}
                 brandId={shown.brandId}
                 setup={shown.setup.setup}
+                again={shown.run?.status === 'failed'}
                 onCustomers={() => setTab('customers')}
                 onStarted={(runId, choice) => {
                   setLoaded(

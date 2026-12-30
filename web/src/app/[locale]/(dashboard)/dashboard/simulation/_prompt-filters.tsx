@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -16,6 +15,7 @@ import { regionLabel } from '@/lib/region';
 import type { PromptFilters, SimulationPrompt } from '@/lib/simulation/setup';
 
 const ALL = 'all';
+const DEMANDS = ['high', 'medium', 'low'] as const;
 
 interface Item {
   value: string;
@@ -62,26 +62,25 @@ function FilterSelect({
 
 const byLabel = (a: Item, b: Item) => a.label.localeCompare(b.label);
 
-/** Finds questions in the brand's own list: a search, and filters on request. */
+/** Finds prompts in the brand's own list: a search and filters. */
 export function PromptFilterBar({
   prompts,
   filters,
   onChange,
-  action,
 }: {
   prompts: SimulationPrompt[];
   filters: PromptFilters;
   onChange: (next: PromptFilters) => void;
-  action: ReactNode;
 }) {
   const t = useTranslations('simulation.filters');
   const locale = useLocale();
-  const [open, setOpen] = useState(false);
-  const { topics, regions, tags } = useMemo(() => {
+  const tDemand = useTranslations('promptDemand');
+  const { topics, demands, regions, tags } = useMemo(() => {
     const names = new Map(prompts.flatMap((p) => (p.topic ? [[p.topic.id, p.topic.name]] : [])));
     const plain = (values: string[]) => [...new Set(values)];
     return {
       topics: [...names].map(([value, label]) => ({ value, label })).sort(byLabel),
+      demands: DEMANDS.filter((level) => prompts.some((p) => p.demand === level)),
       regions: plain(prompts.flatMap((p) => p.regions))
         .map((value) => ({ value, label: regionLabel(value, locale) }))
         .sort(byLabel),
@@ -95,52 +94,49 @@ export function PromptFilterBar({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          value={filters.search}
-          onChange={(e) => set('search')(e.target.value)}
-          placeholder={t('search')}
-          aria-label={t('search')}
-          className="min-w-0 flex-[1_1_12rem]"
+      <Input
+        type="search"
+        value={filters.search}
+        onChange={(e) => set('search')(e.target.value)}
+        placeholder={t('search')}
+        aria-label={t('search')}
+      />
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-3">
+        <FilterSelect
+          label={t('opportunity')}
+          value={filters.opportunity}
+          items={[
+            { value: 'missed', label: t('missed') },
+            { value: 'named', label: t('named') },
+          ]}
+          onChange={set('opportunity')}
         />
-        <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {t(open ? 'hide' : 'show')}
-        </Button>
-        {action}
+        <FilterSelect
+          label={t('topic')}
+          value={filters.topic}
+          items={topics}
+          onChange={set('topic')}
+        />
+        <FilterSelect
+          label={t('stage')}
+          value={filters.stage}
+          items={FUNNEL_STAGES.map((value) => ({ value, label: t(`stages.${value}`) }))}
+          onChange={set('stage')}
+        />
+        <FilterSelect
+          label={tDemand('card.title')}
+          value={filters.demand}
+          items={demands.map((value) => ({ value, label: tDemand(`level.${value}`) }))}
+          onChange={set('demand')}
+        />
+        <FilterSelect
+          label={t('country')}
+          value={filters.region}
+          items={regions}
+          onChange={set('region')}
+        />
+        <FilterSelect label={t('tag')} value={filters.tag} items={tags} onChange={set('tag')} />
       </div>
-      {open && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
-          <FilterSelect
-            label={t('opportunity')}
-            value={filters.opportunity}
-            items={[
-              { value: 'missed', label: t('missed') },
-              { value: 'named', label: t('named') },
-            ]}
-            onChange={set('opportunity')}
-          />
-          <FilterSelect
-            label={t('topic')}
-            value={filters.topic}
-            items={topics}
-            onChange={set('topic')}
-          />
-          <FilterSelect
-            label={t('stage')}
-            value={filters.stage}
-            items={FUNNEL_STAGES.map((value) => ({ value, label: t(`stages.${value}`) }))}
-            onChange={set('stage')}
-          />
-          <FilterSelect
-            label={t('country')}
-            value={filters.region}
-            items={regions}
-            onChange={set('region')}
-          />
-          <FilterSelect label={t('tag')} value={filters.tag} items={tags} onChange={set('tag')} />
-        </div>
-      )}
     </div>
   );
 }

@@ -23891,38 +23891,22 @@
   },
   "simulation": {
     "title": "Müşteri Simülasyonu",
-    "subtitle": "Hayali müşteriler gerçek AI cevaplarını okur. Kimi, neden seçtiklerini görün.",
+    "subtitle": "Müşteri personalarınız (agentlar) gerçek AI yanıtlarını okur. Kimi neden seçtiklerini görürsünüz.",
     "loadFailed": "Simülasyon şu anda okunamıyor.",
     "retry": "Tekrar dene",
     "managersOnly": "Simülasyonu bir admin veya yönetici başlatabilir.",
-    "noPrompts": "Simülasyon, takip ettiğiniz promptlara verilen AI cevaplarını okur. Önce birkaç prompt takip edin.",
+    "noPrompts": "Simülasyon, takip ettiğiniz promptlara verilen AI yanıtlarını okur. Önce birkaç prompt takip edin.",
     "addPrompts": "Prompt ekle",
-    "questions": {
-      "title": "Hangi soruları deneyelim?",
-      "suggested": "Sizin için seçtik",
-      "suggestedHint": "Satın almaya en yakın olanlar",
-      "missed": "Adınızın geçmediği yerler",
-      "missedHint": "Rakip anılıyor, siz anılmıyorsunuz",
-      "own": "Kendim seçeyim",
-      "ownHint": "Bütün sorularınız",
-      "selectAll": "Hepsini seç",
-      "clearAll": "Hepsini kaldır",
-      "none": "Burada soru yok.",
-      "noneMissed": "İyi haber: Yalnız rakibin anıldığı bir soru yok.",
-      "more": "Daha fazla göster"
-    },
     "standing": {
       "missedSome": "{total} AI platformunun {count} tanesinde rakip anılıyor, siz anılmıyorsunuz",
       "missedAll": "Rakip anılıyor, siz anılmıyorsunuz",
-      "named": "Cevaplarda adınız geçiyor",
+      "named": "Yanıtlarda adınız geçiyor",
       "namedSome": "Bazı platformlarda adınız geçiyor",
       "nobody": "Ne siz ne de bir rakip anılıyor",
-      "none": "Henüz cevap yok"
+      "none": "Henüz yanıt yok"
     },
     "filters": {
-      "show": "Filtrele",
-      "hide": "Filtreleri gizle",
-      "search": "Sorularda ara",
+      "search": "Promptlarda ara",
       "all": "Tümü",
       "opportunity": "Durumunuz",
       "missed": "Rakip anılıyor, siz anılmıyorsunuz",
@@ -23938,44 +23922,30 @@
       "tag": "Etiket"
     },
     "platforms": {
-      "title": "Hangi AI platformlarında?"
+      "title": "Hangi yapay zekâların yanıtları okunsun?",
+      "help": "Takip ettiğiniz AI platformları."
     },
-    "customers": {
-      "title": "Cevapları kim okusun?",
-      "first": "Başlattığınızda müşterilerinizi bu sorulardan biz kurgularız. Hiçbiri gerçek kişi değildir.",
-      "ready": "Sorularınızdan kurgulanan müşteriler. Hiçbiri gerçek kişi değildir.",
-      "ownTopics": "{count, plural, one {# konunun kendi müşterileri var.} other {# konunun kendi müşterileri var.}}"
-    },
-    "summary": "<b>{customers, number} müşteri</b>, <b>{questions, plural, one {# sorunun} other {# sorunun}}</b> cevaplarını okuyacak.",
-    "pickQuestion": "Başlamak için en az bir soru seçin.",
+    "summary": "<b>{customers, number} agent</b>, <b>{prompts, plural, one {# promptun} other {# promptun}}</b> yanıtlarını okuyacak.",
     "pickPlatform": "Başlamak için en az bir AI platformu seçin.",
     "start": "Başlat",
     "starting": "Başlatılıyor…",
     "startFailed": {
       "running": "Bu marka için zaten bir simülasyon sürüyor. Görmek için sayfayı yenileyin.",
-      "invalid": "Seçtiğiniz bir soru veya platform artık takip edilmiyor. Sayfayı yenileyip yeniden seçin.",
-      "not_set_up": "Başlamak için en az bir soru seçin."
-    },
-    "picked": "{limit} sorudan {count} tanesi seçildi",
-    "settings": {
-      "show": "Diğer ayarlar",
-      "hide": "Ayarları gizle",
-      "count": "Kaç müşteri okusun?",
-      "locked": "{count}, henüz açık değil",
-      "lockedHelp": "1.000 müşteri, küçük müşteri gruplarında daha fazla ayrıntı gösterir. Genel sonuç hemen hemen aynı kalır."
+      "invalid": "Seçtiğiniz bir prompt, platform veya persona artık yok. Sayfayı yenileyip yeniden seçin.",
+      "not_set_up": "Başlamak için en az bir prompt seçin."
     },
     "run": {
-      "preparing": "Müşterileriniz hazırlanıyor…",
-      "reading": "{total, number} cevabın {read, number} tanesi okundu",
-      "choosing": "Müşterileriniz seçim yapıyor…",
+      "preparing": "Agentlarınız hazırlanıyor…",
+      "reading": "{total, number} yanıtın {read, number} tanesi okundu",
+      "choosing": "Agentlarınız seçim yapıyor…",
       "progress": "Simülasyonun ilerleyişi",
       "leave": "Bu sayfadan çıkabilirsiniz. Simülasyon sizsiz de devam eder.",
       "failedTitle": "Son simülasyon tamamlanamadı.",
       "failed": {
         "ai_budget": "Planınızın bu ayki AI kullanımı doldu. Okunanlar saklandı; kullanım yenilenince kaldığı yerden devam eder.",
-        "provider": "Çok sayıda cevap okunamadı. Birkaç dakika sonra tekrar deneyin: Kaldığı yerden devam eder.",
-        "no_answers": "Bu soruların son 7 günde AI cevabı yok. Başka sorular seçin veya bir sonraki günlük taramayı bekleyin.",
-        "no_audience": "Bu sorular için müşteri kurgulayamadık. Başka sorular seçip tekrar deneyin.",
+        "provider": "Çok sayıda yanıt okunamadı. Birkaç dakika sonra tekrar deneyin: Kaldığı yerden devam eder.",
+        "no_answers": "Bu promptların son 7 günde AI yanıtı yok. Başka promptlar seçin veya bir sonraki günlük taramayı bekleyin.",
+        "no_audience": "Bu promptlar için persona oluşturamadık. Başka promptlar seçip tekrar deneyin.",
         "stopped": "Yarıda durdu. Yeniden başlatın: Kaldığı yerden devam eder.",
         "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder."
       }
@@ -23983,14 +23953,14 @@
     "tabs": {
       "results": "Sonuçlar",
       "setup": "Kurulum",
-      "customers": "Müşteriler"
+      "customers": "Personalar"
     },
     "results": {
       "none": "Henüz sonuç yok.",
       "loadFailed": "Bu sonuç şu anda okunamıyor.",
       "untested": "Henüz sınanmadı",
       "notForecast": "Bu bir simülasyon, satış tahmini değil.",
-      "days": "{from} – {to} arasındaki cevaplar.",
+      "days": "{from} – {to} arasındaki yanıtlar.",
       "stages": {
         "bofu": "Seçme (BOFU)",
         "mofu": "Karşılaştırma (MOFU)",
@@ -24039,19 +24009,19 @@
       },
       "whyHelp": "Her müşteri bir kez sayılır: tercih ettiği markayla aranızdaki en büyük fark neden olarak yazılır.",
       "reasons": {
-        "absent": "Cevapta adınız yoktu",
+        "absent": "Yanıtta adınız yoktu",
         "unseen": "Sizin olduğunuz yere kadar okumadı",
         "must": "Olmazsa olmazı sizde yok: {need}",
         "opinion": "AI rakibi daha güçlü anlattı",
-        "unsaid": "{need}: cevapta sizin için yazmıyor",
-        "unmet": "{need}: cevap sizi yetersiz gösteriyor",
+        "unsaid": "{need}: yanıtta sizin için yazmıyor",
+        "unmet": "{need}: yanıt sizi yetersiz gösteriyor",
         "taste": "Kişisel tercih"
       },
       "facts": {
-        "title": "Cevaplar her marka için ne diyor?",
-        "help": "Yalnız AI cevaplarından, her marka için aynı kurallarla okunur.",
+        "title": "Yanıtlar her marka için ne diyor?",
+        "help": "Yalnız AI yanıtlarından, her marka için aynı kurallarla okunur.",
         "named": "Adının geçtiği",
-        "namedIn": "{total} cevabın {count} tanesi",
+        "namedIn": "{total} yanıtın {count} tanesi",
         "how": "Nasıl anlatılıyor",
         "tell": {
           "best": "En iyi seçim",
@@ -24060,7 +24030,7 @@
           "mentioned": "Yalnız anılıyor",
           "against": "Önerilmiyor"
         },
-        "place": "Cevaptaki sırası",
+        "place": "Yanıttaki sırası",
         "unsaid": "Yazmıyor",
         "met": "Var",
         "unmet": "Yok",
@@ -24072,23 +24042,23 @@
     },
     "people": {
       "general": "Genel",
-      "topicsLabel": "Konuya göre müşteriler",
-      "topicsHelp": "Her konunun müşterileri farklı olabilir. Kendi müşterisi olmayan konu genel müşterileri kullanır.",
-      "title": "Müşterileriniz",
-      "titleTopic": "{topic} müşterileri",
+      "topicsLabel": "Konuya göre personalar",
+      "topicsHelp": "Her konunun personaları farklı olabilir. Kendi personası olmayan konu genel personaları kullanır.",
+      "title": "Personalarınız",
+      "titleTopic": "{topic} personaları",
       "edited": "Düzenlendi",
       "note": "Hepsi kurgudur. Gerçek kişileri yazmayın. Değişiklikler bir sonraki simülasyonda geçerli olur.",
-      "loadFailed": "Müşterileriniz şu anda okunamıyor.",
+      "loadFailed": "Personalarınız şu anda okunamıyor.",
       "edit": "Düzenle",
       "editOne": "{name}: düzenle",
       "remove": "Sil",
       "removeOne": "{name}: sil",
-      "add": "Müşteri ekle",
-      "again": "Yeniden kurgula",
-      "againAsk": "Bu müşteriler silinip yenileri kurgulansın mı?",
-      "againText": "Yaptığınız değişiklikler kaybolur. Bu müşterilere ihtiyaç duyan bir sonraki simülasyonu başlattığınızda yenileri kurgulanır.",
+      "add": "Persona ekle",
+      "again": "Yeniden oluştur",
+      "againAsk": "Bu personalar silinip yenileri oluşturulsun mu?",
+      "againText": "Yaptığınız değişiklikler kaybolur. Bu personalara ihtiyaç duyan bir sonraki simülasyonu başlattığınızda yenileri oluşturulur.",
       "removeAsk": "{name} silinsin mi?",
-      "removeText": "Payı diğer müşterilere dağılır.",
+      "removeText": "Payı diğer personalara dağılır.",
       "save": "Kaydet",
       "saving": "Kaydediliyor…",
       "cancel": "Vazgeç",
@@ -24096,7 +24066,7 @@
       "name": "Adı",
       "namePlaceholder": "Örneğin: Acelesi olan",
       "description": "Ne arıyor?",
-      "share": "Her 100 müşteriden kaçı böyle?",
+      "share": "Her 100 agenttan kaçı böyle?",
       "needs": "Neye ne kadar önem veriyor?",
       "matters": {
         "none": "Hiç",
@@ -24108,7 +24078,7 @@
       "mustNone": "Yok",
       "decide": "Nasıl karar veriyor?",
       "reads": {
-        "label": "Cevabın ne kadarını okuyor?",
+        "label": "Yanıtın ne kadarını okuyor?",
         "skims": "Başını",
         "reads": "Çoğunu",
         "studies": "Tamamını"
@@ -24136,28 +24106,28 @@
         "once": "En fazla ödeyeceği tutar ({currency})",
         "month": "Ayda en fazla ödeyeceği tutar ({currency})",
         "year": "Yılda en fazla ödeyeceği tutar ({currency})",
-        "hint": "Boş bırakırsanız cevaplardaki fiyatlardan biz hesaplarız."
+        "hint": "Boş bırakırsanız yanıtlardaki fiyatlardan biz hesaplarız."
       },
       "failed": {
-        "changed": "Bu müşterileri bu arada başka biri değiştirdi. Sayfayı yenileyip yeniden deneyin.",
-        "invalid": "Müşteriler bu haliyle kaydedilemiyor. Adlarını ve neye önem verdiklerini kontrol edin.",
-        "not_found": "Bu müşteriler artık yok. Sayfayı yenileyin."
+        "changed": "Bu personaları bu arada başka biri değiştirdi. Sayfayı yenileyip yeniden deneyin.",
+        "invalid": "Personalar bu haliyle kaydedilemiyor. Adlarını ve neye önem verdiklerini kontrol edin.",
+        "not_found": "Bu personalar artık yok. Sayfayı yenileyin."
       }
     },
     "whatIf": {
       "title": "Ya şöyle olsaydı?",
-      "help": "Aynı müşteriler aynı cevapları yeniden okur, yalnızca işaretledikleriniz değişir. Yani fark yalnızca onlardan gelir.",
-      "intro": "AI cevapları sizin için ne deseydi? İşaretleyin.",
+      "help": "Aynı müşteriler aynı yanıtları yeniden okur, yalnızca işaretledikleriniz değişir. Yani fark yalnızca onlardan gelir.",
+      "intro": "AI yanıtları sizin için ne deseydi? İşaretleyin.",
       "options": {
-        "name": "Cevaplarda adınız geçiyor",
+        "name": "Yanıtlarda adınız geçiyor",
         "recommend": "AI sizi öneriyor",
         "first": "İlk sırada anılıyorsunuz",
-        "need": "Cevaplarda sizin için bu yazıyor: {need}"
+        "need": "Yanıtlarda sizin için bu yazıyor: {need}"
       },
       "price": {
-        "once": "Cevaplarda fiyatınız yazıyor ({currency})",
-        "month": "Cevaplarda aylık fiyatınız yazıyor ({currency})",
-        "year": "Cevaplarda yıllık fiyatınız yazıyor ({currency})"
+        "once": "Yanıtlarda fiyatınız yazıyor ({currency})",
+        "month": "Yanıtlarda aylık fiyatınız yazıyor ({currency})",
+        "year": "Yanıtlarda yıllık fiyatınız yazıyor ({currency})"
       },
       "effect": "{count, plural, one {{number} müşteri} other {{number} müşteri}}",
       "noEffect": "Etkisi yok",
@@ -24175,7 +24145,7 @@
       },
       "failed": "Şu anda hesaplanamıyor.",
       "again": "Yeniden dene",
-      "honest": "Yalnızca markanız için doğru olanları işaretleyin. Bu, cevaplarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez.",
+      "honest": "Yalnızca markanız için doğru olanları işaretleyin. Bu, yanıtlarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez.",
       "save": "Bu denemeyi kaydet",
       "saved": "Kaydedildi",
       "savedTitle": "Kayıtlı denemeler",
@@ -24186,11 +24156,11 @@
       "saveFailed": "Olmadı. Yeniden deneyin."
     },
     "more": {
-      "ask": "Daha fazla soruya mı ihtiyacınız var?",
+      "ask": "Daha fazla prompta mı ihtiyacınız var?",
       "contact": "Bize yazın",
-      "title": "Daha fazla soru alın",
+      "title": "Daha fazla prompt alın",
       "text": "Kaç tane istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız.",
-      "amount": "Kaç soru istiyorsunuz?",
+      "amount": "Kaç prompt istiyorsunuz?",
       "period": {
         "month": "Aylık",
         "year": "Yıllık"
@@ -24214,7 +24184,7 @@
       "tableHint": "Her soru, her müşterinin ne yaptığı ve kaydettiğiniz denemeler.",
       "working": "Hazırlanıyor…",
       "failed": "Dosya hazırlanamadı. Yeniden deneyin.",
-      "invented": "Müşteriler uydurmadır. Okudukları cevaplar gerçektir.",
+      "invented": "Müşteriler uydurmadır. Okudukları yanıtlar gerçektir.",
       "untested": "Sonuçlar henüz gerçek ziyaretlerle karşılaştırılmadı.",
       "average": "{count, plural, one {# sonucun} other {# sonucun}} ortalaması: her soru, her AI platformunda.",
       "reasons": "En sık nedenler",
@@ -24235,8 +24205,8 @@
         "stage": "Aşama",
         "platform": "AI platformu",
         "brand": "Marka",
-        "answersFrom": "Cevapların ilk günü",
-        "answersTo": "Cevapların son günü",
+        "answersFrom": "Yanıtların ilk günü",
+        "answersTo": "Yanıtların son günü",
         "customersEach": "Her sorudaki müşteri sayısı",
         "share": "Müşteri (%)",
         "measure": "Neyi sayıyor",
@@ -24244,8 +24214,8 @@
         "high": "Olası en çok (%)",
         "rivalShare": "Rakip (%)",
         "reason": "En sık neden",
-        "answers": "Okunan cevap",
-        "named": "Adının geçtiği cevap",
+        "answers": "Okunan yanıt",
+        "named": "Adının geçtiği yanıt",
         "price": "Fiyat",
         "currency": "Para birimi",
         "count": "Müşteri",
@@ -24256,14 +24226,14 @@
         "did": "Ne yaptı",
         "kept": "Seçtiği ya da aklında tuttuğu markalar",
         "whyNot": "Neden siz değil",
-        "changes": "Cevaplar ne derdi",
+        "changes": "Yanıtlar ne derdi",
         "before": "Şimdi (%)",
         "after": "Sonra (%)"
       }
     },
     "path": {
       "title": "Müşteriler tek tek",
-      "help": "Hepsi uydurmadır. Okudukları cevaplar gerçektir.",
+      "help": "Hepsi uydurmadır. Okudukları yanıtlar gerçektir.",
       "press": "Bir numaraya basın: o müşteri ne okudu, neden böyle karar verdi, görün.",
       "group": "{name}: {count}",
       "customer": "Müşteri {number}: {name}",
@@ -24273,27 +24243,27 @@
       "matters": "Önem verdikleri",
       "budget": "En çok yaklaşık ne öder",
       "steps": {
-        "read": "Cevabı okudu",
+        "read": "Yanıtı okudu",
         "compared": "Markaları karşılaştırdı",
         "decided": "Karar verdi",
         "next": "Sonra ne yapar?"
       },
-      "named": "{platform} cevabında ({day}) şu markalar bu sırayla geçiyor:",
-      "namedNone": "{platform} cevabında ({day}) hiçbir marka geçmiyor.",
+      "named": "{platform} yanıtında ({day}) şu markalar bu sırayla geçiyor:",
+      "namedNone": "{platform} yanıtında ({day}) hiçbir marka geçmiyor.",
       "unseen": "Fark etmedi",
-      "openAnswer": "Cevabın tamamını gör",
+      "openAnswer": "Yanıtın tamamını gör",
       "order": "Sıralamayı önem verdikleri, AI’ın her markayı nasıl anlattığı ve biraz da kişisel zevki belirler.",
       "noneLeft": "Karşılaştıracak marka kalmadı.",
       "ruledOut": "Elendi: olmazsa olmazı yok ({need})",
       "decided": {
         "chose": "{brand} markasını seçti.",
-        "asked": "En yakını {brand} oldu, ama cevapta bir şey eksikti.",
+        "asked": "En yakını {brand} oldu, ama yanıtta bir şey eksikti.",
         "kept_looking": "En yakını {brand} oldu, ama yetmedi.",
         "nobody": "Hiçbir marka yeterince iyi değildi."
       },
       "whyNot": "Neden siz değil? {reason}",
       "next": {
-        "click": "Cevaptan {brand} sitesine gider.",
+        "click": "Yanıttan {brand} sitesine gider.",
         "search": "{brand} adını bir arama motorunda aratır. Böyle bir ziyaret AI’dan gelmiş görünmez.",
         "ask": "AI’a {brand} hakkında yeni bir soru sorar: {need}",
         "look": "Başka bir kaynağa bakar.",
@@ -24312,6 +24282,69 @@
         "none": "Kimseyi aklında tutmadı",
         "decided": "Aklında kalanlar: {brands}"
       }
+    },
+    "pickPrompt": "En az bir prompt seçin.",
+    "steps": {
+      "label": "Kurulum adımları",
+      "prompts": "Promptlar",
+      "platforms": "Yapay zekâlar",
+      "personas": "Personalar",
+      "start": "Başlat",
+      "check": "Kontrol edin",
+      "made": "Başlatınca oluşur",
+      "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
+      "platformCount": "{count, plural, one {# platform} other {# platform}}",
+      "personaCount": "{count, plural, one {# persona} other {# persona}}",
+      "next": "İleri: {step}",
+      "back": "Geri"
+    },
+    "prompts": {
+      "title": "Hangi promptları deneyelim?",
+      "help": "Takip ettiğiniz promptlardan gelir.",
+      "topic": "Konuya göre",
+      "topicHint": "Bir konunun promptlarını getirir",
+      "own": "Takip listemden",
+      "ownHint": "Ara, filtrele, tek tek seç",
+      "missed": "Kaçırdıklarınız",
+      "missedHint": "Rakibiniz var, siz yoksunuz",
+      "suggested": "Sizin için seçtik",
+      "suggestedHint": "Satın almaya en yakın olanlar",
+      "picked": "{limit} prompttan {count} tanesi seçili",
+      "first": "{total} prompttan en önemli {count} tanesini işaretledik.",
+      "all": "Hepsini seç",
+      "clear": "Seçimi temizle",
+      "pickTopic": "Bir konu seçin.",
+      "noTopics": "Promptlarınızın henüz konusu yok.",
+      "none": "Bu filtrelerle prompt yok.",
+      "noneMissed": "İyi haber: Yalnız rakibinizin geçtiği bir prompt yok.",
+      "more": "Daha fazla göster"
+    },
+    "personas": {
+      "title": "Yanıtları hangi personalar okusun?",
+      "help": "Persona, sizin bir müşteri tipinizdir. Agentlar ondan üretilir.",
+      "first": "Başlattığınızda personalarınızı bu promptlardan biz oluştururuz. Hiçbiri gerçek kişi değildir. Sonra onları değiştirebilir, kimin okuyacağını seçebilirsiniz.",
+      "search": "Persona ara",
+      "picked": "{total} personadan {count} tanesi seçili",
+      "change": "Ekle veya değiştir",
+      "only": "Yalnızca {topic}",
+      "others": "Kendi personası olmayan konular",
+      "every": "Bütün konular",
+      "none": "Persona bulunamadı.",
+      "needOne": "En az bir persona seçin.",
+      "needTopic": "{topic} için en az bir persona seçin."
+    },
+    "check": {
+      "title": "Kontrol edin ve başlatın",
+      "help": "Siz başlatmadan hiçbir şey çalışmaz.",
+      "change": "Değiştir",
+      "changeOne": "Değiştir: {name}",
+      "andMore": "{names} ve {count} tane daha",
+      "agents": "Kaç agent okusun?",
+      "agentsLabel": "Agent nedir?",
+      "agentsHelp": "Agent, personanızdan üretilen tek bir müşteridir. Aynı persona, bütçesi ve sabrı biraz farklı birçok agent olur.",
+      "agentCount": "{count, number} agent",
+      "usual": "Net bir sonuç için yeterli",
+      "locked": "Henüz açık değil. Küçük grupları daha ayrıntılı gösterir."
     }
   },
   "citations": {

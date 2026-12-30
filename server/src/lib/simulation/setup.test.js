@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { memoryDb } from './memory-db.test-util.js';
 
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
-const { PROMPT_LIMIT, readSetupScreen, saveSetup } = await import('./setup.js');
+const { PROMPT_LIMIT, readSetupScreen, saveSetup, withoutPersonas } = await import('./setup.js');
 
 const BRAND = { id: 'b1', language: 'en' };
 const prompt = (id, over = {}) => ({
@@ -73,19 +73,45 @@ it('shows the active prompts, how each stands and no choice before the first', a
 it('shows what was chosen, without a prompt that is no longer tracked', async () => {
   const screen = await readSetupScreen(BRAND, {
     db: db({
-      simulation_settings: [{ brand_id: 'b1', platforms: ['gemini-web'], customers: 100 }],
+      simulation_settings: [
+        {
+          brand_id: 'b1',
+          platforms: ['gemini-web'],
+          customers: 100,
+          personas_off: ['a1:p1', 'gone:p1'],
+        },
+      ],
       simulation_prompts: [
         { brand_id: 'b1', prompt_id: 'off' },
         { brand_id: 'b1', prompt_id: 'p2' },
       ],
       simulation_audiences: [
-        { brand_id: 'b1', topic_id: null, personas: [{ name: 'Careful buyer' }] },
-        { brand_id: 'b1', topic_id: 't1', personas: [] },
+        {
+          id: 'a2',
+          brand_id: 'b1',
+          topic_id: 't1',
+          topics: { id: 't1', name: 'Boots' },
+          personas: [{ id: 'p1', name: 'Hiker' }],
+        },
+        {
+          id: 'a1',
+          brand_id: 'b1',
+          topic_id: null,
+          personas: [{ id: 'p1', name: 'Careful buyer' }],
+        },
       ],
     }),
   });
-  expect(screen.chosen).toEqual({ platforms: ['gemini-web'], customers: 100, prompts: ['p2'] });
-  expect(screen).toMatchObject({ personas: ['Careful buyer'], ownTopics: ['t1'] });
+  expect(screen.chosen).toEqual({
+    platforms: ['gemini-web'],
+    customers: 100,
+    prompts: ['p2'],
+    personasOff: ['a1:p1'],
+  });
+  expect(screen.personas).toEqual([
+    { key: 'a1:p1', name: 'Careful buyer', description: '', topic: null },
+    { key: 'a2:p1', name: 'Hiker', description: '', topic: { id: 't1', name: 'Boots' } },
+  ]);
 });
 
 it('saves a choice in place of the one before, and leaves other brands’ alone', async () => {
@@ -102,7 +128,7 @@ it('saves a choice in place of the one before, and leaves other brands’ alone'
     { db: memory },
   );
   expect(memory.tables.simulation_settings).toEqual([
-    { brand_id: 'b1', platforms: ['chatgpt-web'], customers: 100 },
+    { brand_id: 'b1', platforms: ['chatgpt-web'], customers: 100, personas_off: [] },
   ]);
   expect(memory.tables.simulation_prompts.map((p) => p.prompt_id).sort()).toEqual(['p1', 'theirs']);
 });
@@ -122,4 +148,29 @@ it.each([
   });
   expect(memory.tables.simulation_settings).toBeUndefined();
   expect(memory.tables.simulation_prompts).toBeUndefined();
+});
+
+const boots = {
+  id: 'a1',
+  brand_id: 'b1',
+  topic_id: 't1',
+  personas: [{ id: 'x' }, { id: 'y' }],
+};
+const choice = { prompts: ['p1'], platforms: ['chatgpt-web'], customers: 100 };
+
+it('keeps which personas are left out, but never all of a topic asked about', async () => {
+  const memory = db({ simulation_audiences: [boots] });
+  await saveSetup(BRAND, { ...choice, personasOff: ['a1:x', 'theirs:x'] }, { db: memory });
+  expect(memory.tables.simulation_settings[0].personas_off).toEqual(['a1:x']);
+  const none = { ...choice, personasOff: ['a1:x', 'a1:y'] };
+  await expect(saveSetup(BRAND, none, { db: memory })).rejects.toMatchObject({ code: 'invalid' });
+  // Another topic's may all be out: nobody asks about it.
+  await saveSetup(BRAND, { ...none, prompts: ['p2'], platforms: ['gemini-web'] }, { db: memory });
+  expect(memory.tables.simulation_settings[0].personas_off).toEqual(['a1:x', 'a1:y']);
+});
+
+it('leaves personas out of the reading, unless nobody would be left', () => {
+  expect(withoutPersonas([boots], ['a1:x'])[0].personas).toEqual([{ id: 'y' }]);
+  expect(withoutPersonas([boots], ['a1:x', 'a1:y'])[0].personas).toHaveLength(2);
+  expect(withoutPersonas([boots])[0].personas).toHaveLength(2);
 });

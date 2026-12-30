@@ -23847,26 +23847,12 @@
   },
   "simulation": {
     "title": "客户模拟",
-    "subtitle": "虚构的客户阅读真实的 AI 回答。看看他们选择谁以及原因。",
+    "subtitle": "您的客户画像（智能体）阅读真实的 AI 回答。看看他们选择谁以及原因。",
     "loadFailed": "目前无法读取模拟。",
     "retry": "重试",
     "managersOnly": "请管理员或经理启动模拟。",
     "noPrompts": "模拟会阅读 AI 对您所跟踪 Prompt 的回答。请先跟踪一些 Prompt。",
     "addPrompts": "添加 Prompt",
-    "questions": {
-      "title": "要测试哪些问题？",
-      "suggested": "为您挑选",
-      "suggestedHint": "最接近购买的问题",
-      "missed": "您缺席的问题",
-      "missedHint": "竞争对手被提及，而您没有",
-      "own": "自己选择",
-      "ownHint": "您的所有问题",
-      "selectAll": "全选",
-      "clearAll": "全部清除",
-      "none": "这里没有问题。",
-      "noneMissed": "好消息：没有只提及竞争对手的问题。",
-      "more": "显示更多"
-    },
     "standing": {
       "missedSome": "在 {total} 个 AI 平台中，有 {count} 个提及竞争对手而未提及您",
       "missedAll": "竞争对手被提及，而您没有",
@@ -23876,9 +23862,7 @@
       "none": "暂无回答"
     },
     "filters": {
-      "show": "筛选",
-      "hide": "隐藏筛选",
-      "search": "搜索问题",
+      "search": "搜索 Prompt",
       "all": "全部",
       "opportunity": "您的现状",
       "missed": "提及竞争对手，未提及您",
@@ -23894,44 +23878,30 @@
       "tag": "标签"
     },
     "platforms": {
-      "title": "在哪些 AI 平台上？"
+      "title": "要阅读哪些 AI 的回答？",
+      "help": "您跟踪的 AI 平台。"
     },
-    "customers": {
-      "title": "由谁来阅读回答？",
-      "first": "启动后，我们会根据这些问题虚构您的客户。他们都不是真实人物。",
-      "ready": "根据您的问题虚构的客户。他们都不是真实人物。",
-      "ownTopics": "{count, plural, other {# 个主题有专属客户。}}"
-    },
-    "summary": "<b>{customers, number} 位客户</b>将阅读 <b>{questions, plural, other {# 个问题}}</b>的回答。",
-    "pickQuestion": "请至少选择一个问题再开始。",
+    "summary": "<b>{customers, number} 个智能体</b>将阅读 <b>{prompts, plural, other {# 个 Prompt}}</b> 的回答。",
     "pickPlatform": "请至少选择一个 AI 平台再开始。",
     "start": "开始",
     "starting": "正在启动…",
     "startFailed": {
       "running": "该品牌已有模拟正在进行。重新加载页面即可查看。",
-      "invalid": "您选择的某个问题或平台已不再跟踪。请重新加载页面后重新选择。",
-      "not_set_up": "请至少选择一个问题再开始。"
-    },
-    "picked": "已选择 {count} 个问题，最多 {limit} 个",
-    "settings": {
-      "show": "更多设置",
-      "hide": "隐藏设置",
-      "count": "让多少位客户阅读？",
-      "locked": "{count} 位，尚未开放",
-      "lockedHelp": "1,000 位客户可以更详细地展示小型客户群体。整体结果基本不变。"
+      "invalid": "您选择的某个 Prompt、平台或画像已不存在。请重新加载页面后重新选择。",
+      "not_set_up": "请至少选择一个 Prompt 再开始。"
     },
     "run": {
-      "preparing": "正在准备您的客户…",
+      "preparing": "正在准备您的智能体…",
       "reading": "已阅读 {read, number} 条回答，共 {total, number} 条",
-      "choosing": "您的客户正在选择…",
+      "choosing": "您的智能体正在选择…",
       "progress": "模拟进度",
       "leave": "您可以离开此页面，模拟会继续进行。",
       "failedTitle": "最近一次模拟未能完成。",
       "failed": {
         "ai_budget": "您的方案本月 AI 用量已用完。已阅读的内容会保留，续期后将从中断处继续。",
         "provider": "有太多回答无法读取。请几分钟后重试：会从中断处继续。",
-        "no_answers": "这些问题在过去 7 天内没有 AI 回答。请选择其他问题，或等待下一次每日运行。",
-        "no_audience": "我们无法为这些问题虚构客户。请选择其他问题后重试。",
+        "no_answers": "这些 Prompt 在过去 7 天内没有 AI 回答。请选择其他 Prompt，或等待下一次每日运行。",
+        "no_audience": "我们无法为这些 Prompt 创建画像。请选择其他 Prompt 后重试。",
         "stopped": "模拟中途停止。请重新启动：会从中断处继续。",
         "failed": "出了点问题。请重新启动：会从中断处继续。"
       }
@@ -23939,7 +23909,7 @@
     "tabs": {
       "results": "结果",
       "setup": "设置",
-      "customers": "客户"
+      "customers": "画像"
     },
     "results": {
       "none": "暂无结果。",
@@ -24028,23 +23998,23 @@
     },
     "people": {
       "general": "通用",
-      "topicsLabel": "按主题划分的客户",
-      "topicsHelp": "不同主题可以有不同的客户。没有专属客户的主题使用通用客户。",
-      "title": "您的客户",
-      "titleTopic": "{topic}的客户",
+      "topicsLabel": "按主题划分的画像",
+      "topicsHelp": "不同主题可以有不同的画像。没有专属画像的主题使用通用画像。",
+      "title": "您的画像",
+      "titleTopic": "{topic}的画像",
       "edited": "已编辑",
       "note": "他们都是虚构的。请勿填写真实人物。更改从下一次模拟开始生效。",
-      "loadFailed": "目前无法读取您的客户。",
+      "loadFailed": "目前无法读取您的画像。",
       "edit": "编辑",
       "editOne": "编辑{name}",
       "remove": "删除",
       "removeOne": "删除{name}",
-      "add": "添加客户",
-      "again": "重新虚构",
-      "againAsk": "删除这些客户并虚构新的？",
-      "againText": "您所做的更改将丢失。下次启动需要他们的模拟时，会虚构新的客户。",
+      "add": "添加画像",
+      "again": "重新创建",
+      "againAsk": "删除这些画像并创建新的？",
+      "againText": "您所做的更改将丢失。下次启动需要他们的模拟时，会创建新的画像。",
       "removeAsk": "删除{name}？",
-      "removeText": "其占比会分给其他客户。",
+      "removeText": "其占比会分给其他画像。",
       "save": "保存",
       "saving": "正在保存…",
       "cancel": "取消",
@@ -24052,7 +24022,7 @@
       "name": "名称",
       "namePlaceholder": "例如：赶时间的人",
       "description": "他们在找什么？",
-      "share": "每 100 位客户中有多少位是这样的？",
+      "share": "每 100 个智能体中有多少个是这样的？",
       "needs": "每一项有多重要？",
       "matters": {
         "none": "不重要",
@@ -24095,9 +24065,9 @@
         "hint": "留空时，我们会根据回答中的价格计算。"
       },
       "failed": {
-        "changed": "在此期间有人更改了这些客户。请重新加载页面后再试。",
-        "invalid": "这些客户无法这样保存。请检查名称和他们重视的内容。",
-        "not_found": "这些客户已不存在。请重新加载页面。"
+        "changed": "在此期间有人更改了这些画像。请重新加载页面后再试。",
+        "invalid": "这些画像无法这样保存。请检查名称和他们重视的内容。",
+        "not_found": "这些画像已不存在。请重新加载页面。"
       }
     },
     "whatIf": {
@@ -24142,11 +24112,11 @@
       "saveFailed": "操作失败，请重试。"
     },
     "more": {
-      "ask": "需要更多问题吗？",
+      "ask": "需要更多 Prompt 吗？",
       "contact": "联系我们",
-      "title": "获取更多问题",
+      "title": "获取更多 Prompt",
       "text": "请告诉我们您需要多少。我们会回复到您登录所用的邮箱。",
-      "amount": "需要多少个问题？",
+      "amount": "需要多少个 Prompt？",
       "period": {
         "month": "每月",
         "year": "每年"
@@ -24268,6 +24238,69 @@
         "none": "没有记住任何品牌",
         "decided": "记住的品牌：{brands}"
       }
+    },
+    "pickPrompt": "请至少选择一个 Prompt。",
+    "steps": {
+      "label": "设置步骤",
+      "prompts": "Prompt",
+      "platforms": "AI 平台",
+      "personas": "画像",
+      "start": "启动",
+      "check": "请检查",
+      "made": "启动时创建",
+      "promptCount": "{count, plural, other {# 个 Prompt}}",
+      "platformCount": "{count, plural, other {# 个平台}}",
+      "personaCount": "{count, plural, other {# 个画像}}",
+      "next": "下一步：{step}",
+      "back": "返回"
+    },
+    "prompts": {
+      "title": "要测试哪些 Prompt？",
+      "help": "来自您跟踪的 Prompt。",
+      "topic": "按主题",
+      "topicHint": "带入某个主题的 Prompt",
+      "own": "从我的列表",
+      "ownHint": "搜索、筛选、逐个选择",
+      "missed": "您错过的",
+      "missedHint": "竞争对手在，而您不在",
+      "suggested": "为您挑选",
+      "suggestedHint": "最接近购买的 Prompt",
+      "picked": "已选择 {count} 个 Prompt，最多 {limit} 个",
+      "first": "我们从 {total} 个中勾选了最重要的 {count} 个。",
+      "all": "全选",
+      "clear": "清除",
+      "pickTopic": "请选择一个主题。",
+      "noTopics": "您的 Prompt 还没有主题。",
+      "none": "没有符合这些筛选条件的 Prompt。",
+      "noneMissed": "好消息：没有只提及竞争对手的 Prompt。",
+      "more": "显示更多"
+    },
+    "personas": {
+      "title": "由哪些画像来阅读回答？",
+      "help": "画像是您的一类客户。智能体由画像生成。",
+      "first": "启动后，我们会根据这些 Prompt 创建您的画像。他们都不是真实人物。之后您可以修改画像，并选择由谁阅读。",
+      "search": "搜索画像",
+      "picked": "已选择 {count} 个画像，共 {total} 个",
+      "change": "添加或更改",
+      "only": "仅限 {topic}",
+      "others": "没有专属画像的主题",
+      "every": "所有主题",
+      "none": "未找到画像。",
+      "needOne": "请至少选择一个画像。",
+      "needTopic": "请为“{topic}”至少选择一个画像。"
+    },
+    "check": {
+      "title": "检查并启动",
+      "help": "在您启动之前，不会运行任何内容。",
+      "change": "更改",
+      "changeOne": "更改：{name}",
+      "andMore": "{names}，以及另外 {count} 个",
+      "agents": "让多少个智能体阅读？",
+      "agentsLabel": "什么是智能体",
+      "agentsHelp": "智能体是由您的画像生成的一位客户。同一画像会生成许多智能体，每个的预算和耐心略有不同。",
+      "agentCount": "{count, number} 个智能体",
+      "usual": "足以得出清晰的结果",
+      "locked": "尚未开放。可更详细地展示小群体。"
     }
   },
   "citations": {

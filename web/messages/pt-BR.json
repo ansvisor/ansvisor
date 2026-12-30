@@ -23901,26 +23901,12 @@
   },
   "simulation": {
     "title": "Simulação de clientes",
-    "subtitle": "Clientes inventados leem respostas reais da IA. Veja quem eles escolhem e por quê.",
+    "subtitle": "Suas personas de clientes (agentes) leem respostas reais da IA. Veja quem elas escolhem e por quê.",
     "loadFailed": "Não é possível ler a simulação agora.",
     "retry": "Tentar novamente",
     "managersOnly": "Peça a um administrador ou gerente para iniciar uma simulação.",
     "noPrompts": "A simulação lê as respostas da IA aos prompts que você monitora. Monitore alguns primeiro.",
     "addPrompts": "Adicionar prompts",
-    "questions": {
-      "title": "Quais perguntas vamos testar?",
-      "suggested": "Escolhidas para você",
-      "suggestedHint": "As mais próximas da compra",
-      "missed": "Onde você não aparece",
-      "missedHint": "Um concorrente é citado, você não",
-      "own": "Quero escolher",
-      "ownHint": "Todas as suas perguntas",
-      "selectAll": "Selecionar tudo",
-      "clearAll": "Limpar tudo",
-      "none": "Nenhuma pergunta aqui.",
-      "noneMissed": "Boa notícia: não há pergunta em que só um concorrente seja citado.",
-      "more": "Mostrar mais"
-    },
     "standing": {
       "missedSome": "Em {count} de {total} plataformas de IA, um concorrente é citado e você não",
       "missedAll": "Um concorrente é citado e você não",
@@ -23930,9 +23916,7 @@
       "none": "Ainda sem respostas"
     },
     "filters": {
-      "show": "Filtrar",
-      "hide": "Ocultar filtros",
-      "search": "Buscar perguntas",
+      "search": "Buscar prompts",
       "all": "Tudo",
       "opportunity": "Sua situação",
       "missed": "Concorrente citado, você não",
@@ -23948,44 +23932,30 @@
       "tag": "Tag"
     },
     "platforms": {
-      "title": "Em quais plataformas de IA?"
+      "title": "As respostas de quais IAs vamos ler?",
+      "help": "As plataformas de IA que você monitora."
     },
-    "customers": {
-      "title": "Quem lê as respostas?",
-      "first": "Ao iniciar, inventamos seus clientes a partir destas perguntas. Nenhum é uma pessoa real.",
-      "ready": "Clientes inventados a partir das suas perguntas. Nenhum é uma pessoa real.",
-      "ownTopics": "{count, plural, one {# tópico tem clientes próprios.} many {# de tópicos têm clientes próprios.} other {# tópicos têm clientes próprios.}}"
-    },
-    "summary": "<b>{customers, number} clientes</b> vão ler as respostas a <b>{questions, plural, one {# pergunta} many {# de perguntas} other {# perguntas}}</b>.",
-    "pickQuestion": "Escolha pelo menos uma pergunta para começar.",
+    "summary": "<b>{customers, number} agentes</b> vão ler as respostas a <b>{prompts, plural, one {# prompt} many {# de prompts} other {# prompts}}</b>.",
     "pickPlatform": "Escolha pelo menos uma plataforma de IA para começar.",
     "start": "Iniciar",
     "starting": "Iniciando…",
     "startFailed": {
       "running": "Já há uma simulação em andamento para esta marca. Recarregue a página para vê-la.",
-      "invalid": "Uma pergunta ou plataforma escolhida não é mais monitorada. Recarregue a página e escolha de novo.",
-      "not_set_up": "Escolha pelo menos uma pergunta para começar."
-    },
-    "picked": "{count} de {limit} perguntas escolhidas",
-    "settings": {
-      "show": "Mais configurações",
-      "hide": "Ocultar configurações",
-      "count": "Quantos clientes devem ler?",
-      "locked": "{count}, ainda não disponível",
-      "lockedHelp": "1.000 clientes mostrariam mais detalhes sobre grupos pequenos de clientes. O resultado geral continua quase o mesmo."
+      "invalid": "Um prompt, uma plataforma ou uma persona que você escolheu não existe mais. Recarregue a página e escolha de novo.",
+      "not_set_up": "Escolha pelo menos um prompt para começar."
     },
     "run": {
-      "preparing": "Preparando seus clientes…",
+      "preparing": "Preparando seus agentes…",
       "reading": "{read, number} de {total, number} respostas lidas",
-      "choosing": "Seus clientes estão escolhendo…",
+      "choosing": "Seus agentes estão escolhendo…",
       "progress": "Progresso da simulação",
       "leave": "Você pode sair desta página. Ela continua sem você.",
       "failedTitle": "A última simulação não foi concluída.",
       "failed": {
         "ai_budget": "O uso de IA do seu plano neste mês acabou. O que foi lido fica guardado: ela continua dali após a renovação.",
         "provider": "Muitas respostas não puderam ser lidas. Tente de novo em alguns minutos: ela continua de onde parou.",
-        "no_answers": "Estas perguntas não têm respostas da IA dos últimos 7 dias. Escolha outras ou aguarde a próxima execução diária.",
-        "no_audience": "Não conseguimos inventar clientes para estas perguntas. Escolha outras e tente de novo.",
+        "no_answers": "Estes prompts não têm respostas da IA dos últimos 7 dias. Escolha outros ou aguarde a próxima execução diária.",
+        "no_audience": "Não conseguimos criar personas para estes prompts. Escolha outros e tente de novo.",
         "stopped": "Ela parou no meio. Inicie de novo: ela continua de onde estava.",
         "failed": "Algo deu errado. Inicie de novo: ela continua de onde estava."
       }
@@ -23993,7 +23963,7 @@
     "tabs": {
       "results": "Resultados",
       "setup": "Configuração",
-      "customers": "Clientes"
+      "customers": "Personas"
     },
     "results": {
       "none": "Ainda sem resultados.",
@@ -24082,23 +24052,23 @@
     },
     "people": {
       "general": "Geral",
-      "topicsLabel": "Clientes por tópico",
-      "topicsHelp": "Cada tópico pode ter clientes diferentes. Um tópico sem clientes próprios usa os gerais.",
-      "title": "Seus clientes",
-      "titleTopic": "Clientes de {topic}",
+      "topicsLabel": "Personas por tópico",
+      "topicsHelp": "Cada tópico pode ter personas diferentes. Um tópico sem personas próprias usa as gerais.",
+      "title": "Suas personas",
+      "titleTopic": "Personas de {topic}",
       "edited": "Editado",
-      "note": "Todos são inventados. Não insira pessoas reais. As mudanças valem a partir da próxima simulação.",
-      "loadFailed": "Não é possível ler seus clientes agora.",
+      "note": "Todas são inventadas. Não insira pessoas reais. As mudanças valem a partir da próxima simulação.",
+      "loadFailed": "Não é possível ler suas personas agora.",
       "edit": "Editar",
       "editOne": "Editar {name}",
       "remove": "Excluir",
       "removeOne": "Excluir {name}",
-      "add": "Adicionar cliente",
-      "again": "Inventar de novo",
-      "againAsk": "Excluir estes clientes e inventar outros?",
-      "againText": "Suas mudanças serão perdidas. Novos clientes são inventados na próxima vez que você iniciar uma simulação que precise deles.",
+      "add": "Adicionar persona",
+      "again": "Criar de novo",
+      "againAsk": "Excluir estas personas e criar outras?",
+      "againText": "Suas mudanças serão perdidas. Novas personas são criadas na próxima vez que você iniciar uma simulação que precise delas.",
       "removeAsk": "Excluir {name}?",
-      "removeText": "A parte dele passa para os outros clientes.",
+      "removeText": "A parte dela passa para as outras personas.",
       "save": "Salvar",
       "saving": "Salvando…",
       "cancel": "Cancelar",
@@ -24106,7 +24076,7 @@
       "name": "Nome",
       "namePlaceholder": "Por exemplo: Com pressa",
       "description": "O que ele procura?",
-      "share": "De cada 100 clientes, quantos são assim?",
+      "share": "De cada 100 agentes, quantos são assim?",
       "needs": "Quanto cada coisa importa?",
       "matters": {
         "none": "Nada",
@@ -24149,9 +24119,9 @@
         "hint": "Deixe em branco e calculamos com base nos preços das respostas."
       },
       "failed": {
-        "changed": "Alguém mudou estes clientes nesse meio-tempo. Recarregue a página e tente de novo.",
-        "invalid": "Estes clientes não podem ser salvos assim. Confira os nomes e o que importa para eles.",
-        "not_found": "Estes clientes não existem mais. Recarregue a página."
+        "changed": "Alguém mudou estas personas nesse meio-tempo. Recarregue a página e tente de novo.",
+        "invalid": "Estas personas não podem ser salvas assim. Confira os nomes e o que importa para elas.",
+        "not_found": "Estas personas não existem mais. Recarregue a página."
       }
     },
     "whatIf": {
@@ -24196,11 +24166,11 @@
       "saveFailed": "Não deu certo. Tente de novo."
     },
     "more": {
-      "ask": "Precisa de mais perguntas?",
+      "ask": "Precisa de mais prompts?",
       "contact": "Fale conosco",
-      "title": "Obter mais perguntas",
+      "title": "Obter mais prompts",
       "text": "Diga quantas você precisa. Responderemos ao e-mail com que você entra na conta.",
-      "amount": "Quantas perguntas?",
+      "amount": "Quantos prompts?",
       "period": {
         "month": "Por mês",
         "year": "Por ano"
@@ -24322,6 +24292,69 @@
         "none": "Não lembram de ninguém",
         "decided": "Lembra de: {brands}"
       }
+    },
+    "pickPrompt": "Escolha pelo menos um prompt.",
+    "steps": {
+      "label": "Etapas da configuração",
+      "prompts": "Prompts",
+      "platforms": "Plataformas de IA",
+      "personas": "Personas",
+      "start": "Início",
+      "check": "Confira",
+      "made": "Criadas ao iniciar",
+      "promptCount": "{count, plural, one {# prompt} many {# de prompts} other {# prompts}}",
+      "platformCount": "{count, plural, one {# plataforma} many {# de plataformas} other {# plataformas}}",
+      "personaCount": "{count, plural, one {# persona} many {# de personas} other {# personas}}",
+      "next": "Próximo: {step}",
+      "back": "Voltar"
+    },
+    "prompts": {
+      "title": "Quais prompts vamos testar?",
+      "help": "Eles vêm dos prompts que você monitora.",
+      "topic": "Por tópico",
+      "topicHint": "Traz os prompts de um tópico",
+      "own": "Da minha lista",
+      "ownHint": "Buscar, filtrar, escolher um a um",
+      "missed": "O que você perde",
+      "missedHint": "Um concorrente está lá, você não",
+      "suggested": "Escolhidos para você",
+      "suggestedHint": "Os mais próximos da compra",
+      "picked": "{count} de {limit} prompts escolhidos",
+      "first": "Marcamos os {count} mais importantes de {total}.",
+      "all": "Selecionar tudo",
+      "clear": "Limpar",
+      "pickTopic": "Escolha um tópico.",
+      "noTopics": "Seus prompts ainda não têm tópicos.",
+      "none": "Nenhum prompt com estes filtros.",
+      "noneMissed": "Boa notícia: não há prompt em que só um concorrente seja citado.",
+      "more": "Mostrar mais"
+    },
+    "personas": {
+      "title": "Quais personas devem ler as respostas?",
+      "help": "Uma persona é um tipo de cliente seu. Os agentes são criados a partir dela.",
+      "first": "Ao iniciar, criamos suas personas a partir destes prompts. Nenhuma é uma pessoa real. Depois você pode mudá-las e escolher quem lê.",
+      "search": "Buscar personas",
+      "picked": "{count} de {total} personas escolhidas",
+      "change": "Adicionar ou mudar",
+      "only": "Só {topic}",
+      "others": "Tópicos sem personas próprias",
+      "every": "Todos os tópicos",
+      "none": "Nenhuma persona encontrada.",
+      "needOne": "Escolha pelo menos uma persona.",
+      "needTopic": "Escolha pelo menos uma persona para {topic}."
+    },
+    "check": {
+      "title": "Confira e inicie",
+      "help": "Nada roda até você iniciar.",
+      "change": "Mudar",
+      "changeOne": "Mudar: {name}",
+      "andMore": "{names} e mais {count}",
+      "agents": "Quantos agentes devem ler?",
+      "agentsLabel": "O que é um agente",
+      "agentsHelp": "Um agente é um único cliente criado a partir da sua persona. A mesma persona vira muitos agentes, cada um com orçamento e paciência um pouco diferentes.",
+      "agentCount": "{count, number} agentes",
+      "usual": "Suficiente para um resultado claro",
+      "locked": "Ainda não disponível. Mostra grupos pequenos com mais detalhes."
     }
   },
   "citations": {

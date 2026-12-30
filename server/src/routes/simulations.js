@@ -60,6 +60,7 @@ const setupBody = z.object({
   prompts: z.array(z.uuid()).min(1).max(PROMPT_LIMIT),
   platforms: z.array(z.string().min(1).max(40)).min(1).max(30),
   customers: z.literal(CUSTOMER_COUNTS),
+  personasOff: z.array(z.string().min(1).max(160)).max(1000).default([]),
 });
 
 const customersBody = z.object({

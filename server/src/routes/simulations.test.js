@@ -104,7 +104,7 @@ it('reads and saves the set-up of a brand the person may work on', async () => {
   readScreen.mockResolvedValue({ limit: 50 });
   expect(await setup()).toEqual([200, { limit: 50 }]);
   expect(await setup(choice)).toEqual([200, { ok: true }]);
-  expect(save).toHaveBeenCalledWith({ id: 'b1' }, choice);
+  expect(save).toHaveBeenCalledWith({ id: 'b1' }, { ...choice, personasOff: [] });
 });
 
 it.each([

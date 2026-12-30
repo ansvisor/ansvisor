@@ -11,6 +11,7 @@ import { COEFFICIENTS, ENGINE_VERSION } from './engine.js';
 import { STAGES, brandPrices, predictionRow } from './predictions.js';
 import { readAnswer, readModelId } from './read-answer.js';
 import { keepReadings } from './readings.js';
+import { withoutPersonas } from './setup.js';
 import { audienceModelId, withBudgets, writeAudience } from './write-audience.js';
 
 /**
@@ -65,7 +66,7 @@ async function readSetup(db, brandId) {
   const [settings, chosen] = await Promise.all([
     db
       .from('simulation_settings')
-      .select('platforms, customers')
+      .select('platforms, customers, personas_off')
       .eq('brand_id', brandId)
       .maybeSingle(),
     readChosen(db, brandId),
@@ -126,6 +127,7 @@ export async function startSimulation(
         platforms: setup.platforms,
         customers: setup.customers,
         prompts: setup.prompts.map((p) => p.id),
+        personasOff: setup.personas_off ?? [],
       },
       engine_version: ENGINE_VERSION,
       requested_by: userId,
@@ -292,7 +294,7 @@ export async function runSimulation(
     const all = (await readChosen(db, run.brand_id)).filter((p) => chosen.has(p.id));
     const budget = onBudget(brand.organization_id, run.requested_by, reserve);
 
-    const { audiences } = await ensureAudiences(
+    const { audiences: everyone } = await ensureAudiences(
       {
         brand,
         prompts: all.map((p) => ({ text: p.text, topic: p.topics ?? null })),
@@ -304,6 +306,7 @@ export async function runSimulation(
       logger.warn({ err, runId: run.id }, 'simulation audience not written');
       throw new RunStop('provider');
     });
+    const audiences = withoutPersonas(everyone, run.setup.personasOff);
     const prompts = new Map(
       all.filter((p) => audienceFor(audiences, p.topic_id)).map((p) => [p.id, p]),
     );

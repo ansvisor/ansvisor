@@ -23903,26 +23903,12 @@
   },
   "simulation": {
     "title": "Kundensimulation",
-    "subtitle": "Erfundene Kunden lesen echte KI-Antworten. Sehen Sie, für wen sie sich entscheiden und warum.",
+    "subtitle": "Ihre Kundenpersonas (Agenten) lesen echte KI-Antworten. Sehen Sie, für wen sie sich entscheiden und warum.",
     "loadFailed": "Die Simulation kann gerade nicht gelesen werden.",
     "retry": "Erneut versuchen",
     "managersOnly": "Bitten Sie einen Admin oder Manager, eine Simulation zu starten.",
     "noPrompts": "Die Simulation liest KI-Antworten auf die Prompts, die Sie tracken. Tracken Sie zuerst einige.",
     "addPrompts": "Prompts hinzufügen",
-    "questions": {
-      "title": "Welche Fragen sollen wir testen?",
-      "suggested": "Für Sie ausgewählt",
-      "suggestedHint": "Am nächsten am Kauf",
-      "missed": "Wo Sie fehlen",
-      "missedHint": "Ein Mitbewerber wird genannt, Sie nicht",
-      "own": "Selbst auswählen",
-      "ownHint": "Alle Ihre Fragen",
-      "selectAll": "Alle auswählen",
-      "clearAll": "Auswahl aufheben",
-      "none": "Hier gibt es keine Fragen.",
-      "noneMissed": "Gute Nachricht: Es gibt keine Frage, bei der nur ein Mitbewerber genannt wird.",
-      "more": "Mehr anzeigen"
-    },
     "standing": {
       "missedSome": "Auf {count} von {total} KI-Plattformen wird ein Mitbewerber genannt, Sie nicht",
       "missedAll": "Ein Mitbewerber wird genannt, Sie nicht",
@@ -23932,9 +23918,7 @@
       "none": "Noch keine Antworten"
     },
     "filters": {
-      "show": "Filtern",
-      "hide": "Filter ausblenden",
-      "search": "Fragen durchsuchen",
+      "search": "Prompts durchsuchen",
       "all": "Alle",
       "opportunity": "Wo Sie stehen",
       "missed": "Mitbewerber genannt, Sie nicht",
@@ -23950,44 +23934,30 @@
       "tag": "Tag"
     },
     "platforms": {
-      "title": "Auf welchen KI-Plattformen?"
+      "title": "Wessen Antworten sollen gelesen werden?",
+      "help": "Die KI-Plattformen, die Sie tracken."
     },
-    "customers": {
-      "title": "Wer liest die Antworten?",
-      "first": "Beim Start erfinden wir Ihre Kunden anhand dieser Fragen. Niemand davon ist eine echte Person.",
-      "ready": "Erfundene Kunden, abgeleitet aus Ihren Fragen. Niemand davon ist eine echte Person.",
-      "ownTopics": "{count, plural, one {# Thema hat eigene Kunden.} other {# Themen haben eigene Kunden.}}"
-    },
-    "summary": "<b>{customers, number} Kunden</b> lesen die Antworten auf <b>{questions, plural, one {# Frage} other {# Fragen}}</b>.",
-    "pickQuestion": "Wählen Sie mindestens eine Frage aus, um zu starten.",
+    "summary": "<b>{customers, number} Agenten</b> lesen die Antworten auf <b>{prompts, plural, one {# Prompt} other {# Prompts}}</b>.",
     "pickPlatform": "Wählen Sie mindestens eine KI-Plattform aus, um zu starten.",
     "start": "Starten",
     "starting": "Wird gestartet…",
     "startFailed": {
       "running": "Für diese Marke läuft bereits eine Simulation. Laden Sie die Seite neu, um sie zu sehen.",
-      "invalid": "Eine ausgewählte Frage oder Plattform wird nicht mehr getrackt. Laden Sie die Seite neu und wählen Sie erneut aus.",
-      "not_set_up": "Wählen Sie mindestens eine Frage aus, um zu starten."
-    },
-    "picked": "{count} von {limit} Fragen ausgewählt",
-    "settings": {
-      "show": "Weitere Einstellungen",
-      "hide": "Einstellungen ausblenden",
-      "count": "Wie viele Kunden sollen lesen?",
-      "locked": "{count}, noch nicht verfügbar",
-      "lockedHelp": "1.000 Kunden würden mehr Details zu kleinen Kundengruppen zeigen. Das Gesamtergebnis bleibt etwa gleich."
+      "invalid": "Ein ausgewählter Prompt, eine Plattform oder eine Persona ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus.",
+      "not_set_up": "Wählen Sie mindestens einen Prompt aus, um zu starten."
     },
     "run": {
-      "preparing": "Ihre Kunden werden vorbereitet…",
+      "preparing": "Ihre Agenten werden vorbereitet…",
       "reading": "{read, number} von {total, number} Antworten gelesen",
-      "choosing": "Ihre Kunden entscheiden sich…",
+      "choosing": "Ihre Agenten entscheiden sich…",
       "progress": "Fortschritt der Simulation",
       "leave": "Sie können diese Seite verlassen. Es geht ohne Sie weiter.",
       "failedTitle": "Die letzte Simulation wurde nicht abgeschlossen.",
       "failed": {
         "ai_budget": "Die KI-Nutzung Ihres Plans für diesen Monat ist aufgebraucht. Das Gelesene bleibt erhalten, und nach der Erneuerung geht es dort weiter.",
         "provider": "Zu viele Antworten konnten nicht gelesen werden. Versuchen Sie es in ein paar Minuten erneut: Es geht an derselben Stelle weiter.",
-        "no_answers": "Zu diesen Fragen gibt es keine KI-Antworten aus den letzten 7 Tagen. Wählen Sie andere oder warten Sie auf den nächsten täglichen Lauf.",
-        "no_audience": "Wir konnten für diese Fragen keine Kunden erfinden. Wählen Sie andere Fragen und versuchen Sie es erneut.",
+        "no_answers": "Zu diesen Prompts gibt es keine KI-Antworten aus den letzten 7 Tagen. Wählen Sie andere oder warten Sie auf den nächsten täglichen Lauf.",
+        "no_audience": "Wir konnten für diese Prompts keine Personas erstellen. Wählen Sie andere Prompts und versuchen Sie es erneut.",
         "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
         "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter."
       }
@@ -23995,7 +23965,7 @@
     "tabs": {
       "results": "Ergebnisse",
       "setup": "Einrichtung",
-      "customers": "Kunden"
+      "customers": "Personas"
     },
     "results": {
       "none": "Noch keine Ergebnisse.",
@@ -24084,23 +24054,23 @@
     },
     "people": {
       "general": "Allgemein",
-      "topicsLabel": "Kunden nach Thema",
-      "topicsHelp": "Verschiedene Themen können verschiedene Kunden haben. Ein Thema ohne eigene Kunden nutzt die allgemeinen.",
-      "title": "Ihre Kunden",
-      "titleTopic": "Kunden für {topic}",
+      "topicsLabel": "Personas nach Thema",
+      "topicsHelp": "Verschiedene Themen können verschiedene Personas haben. Ein Thema ohne eigene Personas nutzt die allgemeinen.",
+      "title": "Ihre Personas",
+      "titleTopic": "Personas für {topic}",
       "edited": "Bearbeitet",
       "note": "Alle sind erfunden. Geben Sie keine echten Personen ein. Änderungen gelten ab der nächsten Simulation.",
-      "loadFailed": "Ihre Kunden können gerade nicht gelesen werden.",
+      "loadFailed": "Ihre Personas können gerade nicht gelesen werden.",
       "edit": "Bearbeiten",
       "editOne": "{name} bearbeiten",
       "remove": "Löschen",
       "removeOne": "{name} löschen",
-      "add": "Kunden hinzufügen",
-      "again": "Neu erfinden",
-      "againAsk": "Diese Kunden löschen und neue erfinden?",
-      "againText": "Ihre Änderungen gehen verloren. Neue Kunden werden erfunden, sobald Sie eine Simulation starten, die sie braucht.",
+      "add": "Persona hinzufügen",
+      "again": "Neu erstellen",
+      "againAsk": "Diese Personas löschen und neue erstellen?",
+      "againText": "Ihre Änderungen gehen verloren. Neue Personas werden erstellt, sobald Sie eine Simulation starten, die sie braucht.",
       "removeAsk": "{name} löschen?",
-      "removeText": "Der Anteil geht an die anderen Kunden.",
+      "removeText": "Der Anteil geht an die anderen Personas.",
       "save": "Speichern",
       "saving": "Wird gespeichert…",
       "cancel": "Abbrechen",
@@ -24108,7 +24078,7 @@
       "name": "Name",
       "namePlaceholder": "Zum Beispiel: In Eile",
       "description": "Wonach suchen sie?",
-      "share": "Wie viele von 100 Kunden sind so?",
+      "share": "Wie viele von 100 Agenten sind so?",
       "needs": "Wie wichtig ist was?",
       "matters": {
         "none": "Gar nicht",
@@ -24151,9 +24121,9 @@
         "hint": "Lassen Sie das Feld leer, dann berechnen wir den Betrag aus den Preisen in den Antworten."
       },
       "failed": {
-        "changed": "Jemand hat diese Kunden inzwischen geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
-        "invalid": "Diese Kunden können so nicht gespeichert werden. Prüfen Sie die Namen und was ihnen wichtig ist.",
-        "not_found": "Diese Kunden gibt es nicht mehr. Laden Sie die Seite neu."
+        "changed": "Jemand hat diese Personas inzwischen geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+        "invalid": "Diese Personas können so nicht gespeichert werden. Prüfen Sie die Namen und was ihnen wichtig ist.",
+        "not_found": "Diese Personas gibt es nicht mehr. Laden Sie die Seite neu."
       }
     },
     "whatIf": {
@@ -24198,11 +24168,11 @@
       "saveFailed": "Das hat nicht geklappt. Versuchen Sie es erneut."
     },
     "more": {
-      "ask": "Brauchen Sie mehr Fragen?",
+      "ask": "Brauchen Sie mehr Prompts?",
       "contact": "Schreiben Sie uns",
-      "title": "Mehr Fragen erhalten",
+      "title": "Mehr Prompts erhalten",
       "text": "Sagen Sie uns, wie viele Sie brauchen. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden.",
-      "amount": "Wie viele Fragen?",
+      "amount": "Wie viele Prompts?",
       "period": {
         "month": "Pro Monat",
         "year": "Pro Jahr"
@@ -24324,6 +24294,69 @@
         "none": "Erinnern sich an niemanden",
         "decided": "Erinnert sich an: {brands}"
       }
+    },
+    "pickPrompt": "Wählen Sie mindestens einen Prompt aus.",
+    "steps": {
+      "label": "Schritte der Einrichtung",
+      "prompts": "Prompts",
+      "platforms": "KI-Plattformen",
+      "personas": "Personas",
+      "start": "Start",
+      "check": "Prüfen",
+      "made": "Entstehen beim Start",
+      "promptCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "platformCount": "{count, plural, one {# Plattform} other {# Plattformen}}",
+      "personaCount": "{count, plural, one {# Persona} other {# Personas}}",
+      "next": "Weiter: {step}",
+      "back": "Zurück"
+    },
+    "prompts": {
+      "title": "Welche Prompts sollen wir testen?",
+      "help": "Sie stammen aus den Prompts, die Sie tracken.",
+      "topic": "Nach Thema",
+      "topicHint": "Holt die Prompts eines Themas",
+      "own": "Aus meiner Liste",
+      "ownHint": "Suchen, filtern, einzeln wählen",
+      "missed": "Was Sie verpassen",
+      "missedHint": "Ein Mitbewerber ist da, Sie nicht",
+      "suggested": "Für Sie ausgewählt",
+      "suggestedHint": "Am nächsten am Kauf",
+      "picked": "{count} von {limit} Prompts ausgewählt",
+      "first": "Wir haben die {count} wichtigsten von {total} markiert.",
+      "all": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "pickTopic": "Wählen Sie ein Thema.",
+      "noTopics": "Ihre Prompts haben noch keine Themen.",
+      "none": "Keine Prompts mit diesen Filtern.",
+      "noneMissed": "Gute Nachricht: Es gibt keinen Prompt, bei dem nur ein Mitbewerber genannt wird.",
+      "more": "Mehr anzeigen"
+    },
+    "personas": {
+      "title": "Welche Personas sollen die Antworten lesen?",
+      "help": "Eine Persona ist ein Kundentyp von Ihnen. Aus ihr entstehen Agenten.",
+      "first": "Beim Start erstellen wir Ihre Personas aus diesen Prompts. Niemand davon ist eine echte Person. Danach können Sie sie ändern und auswählen, wer liest.",
+      "search": "Personas durchsuchen",
+      "picked": "{count} von {total} Personas ausgewählt",
+      "change": "Hinzufügen oder ändern",
+      "only": "Nur {topic}",
+      "others": "Themen ohne eigene",
+      "every": "Alle Themen",
+      "none": "Keine Persona gefunden.",
+      "needOne": "Wählen Sie mindestens eine Persona aus.",
+      "needTopic": "Wählen Sie mindestens eine Persona für {topic} aus."
+    },
+    "check": {
+      "title": "Prüfen und starten",
+      "help": "Nichts läuft, bevor Sie auf „Starten“ klicken.",
+      "change": "Ändern",
+      "changeOne": "Ändern: {name}",
+      "andMore": "{names} und {count} weitere",
+      "agents": "Wie viele Agenten sollen lesen?",
+      "agentsLabel": "Was ein Agent ist",
+      "agentsHelp": "Ein Agent ist ein einzelner Kunde, der aus Ihrer Persona entsteht. Aus derselben Persona werden viele Agenten, jeder mit etwas anderem Budget und anderer Geduld.",
+      "agentCount": "{count, number} Agenten",
+      "usual": "Genug für ein klares Ergebnis",
+      "locked": "Noch nicht verfügbar. Zeigt kleine Gruppen genauer."
     }
   },
   "citations": {

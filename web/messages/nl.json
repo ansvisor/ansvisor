@@ -23899,26 +23899,12 @@
   },
   "simulation": {
     "title": "Klantsimulatie",
-    "subtitle": "Verzonnen klanten lezen echte AI-antwoorden. Zie wie ze kiezen en waarom.",
+    "subtitle": "Uw klantpersona’s (agents) lezen echte AI-antwoorden. Zie wie ze kiezen en waarom.",
     "loadFailed": "De simulatie kan nu niet worden gelezen.",
     "retry": "Opnieuw proberen",
     "managersOnly": "Vraag een beheerder of manager om een simulatie te starten.",
     "noPrompts": "De simulatie leest AI-antwoorden op de prompts die u volgt. Volg er eerst een paar.",
     "addPrompts": "Prompts toevoegen",
-    "questions": {
-      "title": "Welke vragen zullen we proberen?",
-      "suggested": "Voor u gekozen",
-      "suggestedHint": "Het dichtst bij een aankoop",
-      "missed": "Waar u ontbreekt",
-      "missedHint": "Een concurrent wordt genoemd, u niet",
-      "own": "Zelf kiezen",
-      "ownHint": "Al uw vragen",
-      "selectAll": "Alles selecteren",
-      "clearAll": "Alles wissen",
-      "none": "Hier zijn geen vragen.",
-      "noneMissed": "Goed nieuws: er is geen vraag waarbij alleen een concurrent wordt genoemd.",
-      "more": "Meer tonen"
-    },
     "standing": {
       "missedSome": "Op {count} van {total} AI-platforms wordt een concurrent genoemd en u niet",
       "missedAll": "Een concurrent wordt genoemd en u niet",
@@ -23928,9 +23914,7 @@
       "none": "Nog geen antwoorden"
     },
     "filters": {
-      "show": "Filteren",
-      "hide": "Filters verbergen",
-      "search": "Vragen zoeken",
+      "search": "Prompts zoeken",
       "all": "Alle",
       "opportunity": "Waar u staat",
       "missed": "Concurrent genoemd, u niet",
@@ -23946,44 +23930,30 @@
       "tag": "Tag"
     },
     "platforms": {
-      "title": "Op welke AI-platforms?"
+      "title": "Wiens antwoorden moeten worden gelezen?",
+      "help": "De AI-platforms die u volgt."
     },
-    "customers": {
-      "title": "Wie leest de antwoorden?",
-      "first": "Bij de start verzinnen we uw klanten op basis van deze vragen. Niemand is een echte persoon.",
-      "ready": "Verzonnen klanten, gemaakt op basis van uw vragen. Niemand is een echte persoon.",
-      "ownTopics": "{count, plural, one {# onderwerp heeft eigen klanten.} other {# onderwerpen hebben eigen klanten.}}"
-    },
-    "summary": "<b>{customers, number} klanten</b> lezen de antwoorden op <b>{questions, plural, one {# vraag} other {# vragen}}</b>.",
-    "pickQuestion": "Kies minstens één vraag om te starten.",
+    "summary": "<b>{customers, number} agents</b> lezen de antwoorden op <b>{prompts, plural, one {# prompt} other {# prompts}}</b>.",
     "pickPlatform": "Kies minstens één AI-platform om te starten.",
     "start": "Starten",
     "starting": "Bezig met starten…",
     "startFailed": {
       "running": "Voor dit merk loopt al een simulatie. Laad de pagina opnieuw om die te zien.",
-      "invalid": "Een gekozen vraag of platform wordt niet meer gevolgd. Laad de pagina opnieuw en kies nog eens.",
-      "not_set_up": "Kies minstens één vraag om te starten."
-    },
-    "picked": "{count} van {limit} vragen gekozen",
-    "settings": {
-      "show": "Meer instellingen",
-      "hide": "Instellingen verbergen",
-      "count": "Hoeveel klanten moeten er lezen?",
-      "locked": "{count}, nog niet beschikbaar",
-      "lockedHelp": "1.000 klanten zouden meer details over kleine klantgroepen tonen. Het totale resultaat blijft ongeveer gelijk."
+      "invalid": "Een gekozen prompt, platform of persona is er niet meer. Laad de pagina opnieuw en kies nog eens.",
+      "not_set_up": "Kies minstens één prompt om te starten."
     },
     "run": {
-      "preparing": "Uw klanten worden klaargemaakt…",
+      "preparing": "Uw agents worden klaargemaakt…",
       "reading": "{read, number} van {total, number} antwoorden gelezen",
-      "choosing": "Uw klanten zijn aan het kiezen…",
+      "choosing": "Uw agents zijn aan het kiezen…",
       "progress": "Voortgang van de simulatie",
       "leave": "U kunt deze pagina verlaten. Het gaat zonder u verder.",
       "failedTitle": "De laatste simulatie is niet voltooid.",
       "failed": {
         "ai_budget": "Het AI-gebruik van uw abonnement voor deze maand is op. Wat gelezen is, blijft bewaard: na de verlenging gaat het daar verder.",
         "provider": "Te veel antwoorden konden niet worden gelezen. Probeer het over een paar minuten opnieuw: het gaat verder waar het stopte.",
-        "no_answers": "Deze vragen hebben geen AI-antwoorden van de afgelopen 7 dagen. Kies andere of wacht op de volgende dagelijkse run.",
-        "no_audience": "We konden voor deze vragen geen klanten verzinnen. Kies andere vragen en probeer het opnieuw.",
+        "no_answers": "Deze prompts hebben geen AI-antwoorden van de afgelopen 7 dagen. Kies andere of wacht op de volgende dagelijkse run.",
+        "no_audience": "We konden voor deze prompts geen persona’s maken. Kies andere prompts en probeer het opnieuw.",
         "stopped": "De simulatie stopte halverwege. Start opnieuw: het gaat verder waar het was.",
         "failed": "Er ging iets mis. Start opnieuw: het gaat verder waar het was."
       }
@@ -23991,7 +23961,7 @@
     "tabs": {
       "results": "Resultaten",
       "setup": "Instellen",
-      "customers": "Klanten"
+      "customers": "Persona’s"
     },
     "results": {
       "none": "Nog geen resultaten.",
@@ -24080,23 +24050,23 @@
     },
     "people": {
       "general": "Algemeen",
-      "topicsLabel": "Klanten per onderwerp",
-      "topicsHelp": "Elk onderwerp kan andere klanten hebben. Een onderwerp zonder eigen klanten gebruikt de algemene.",
-      "title": "Uw klanten",
-      "titleTopic": "Klanten voor {topic}",
+      "topicsLabel": "Persona’s per onderwerp",
+      "topicsHelp": "Elk onderwerp kan andere persona’s hebben. Een onderwerp zonder eigen persona’s gebruikt de algemene.",
+      "title": "Uw persona’s",
+      "titleTopic": "Persona’s voor {topic}",
       "edited": "Bewerkt",
       "note": "Ze zijn allemaal verzonnen. Vul geen echte personen in. Wijzigingen gelden vanaf de volgende simulatie.",
-      "loadFailed": "Uw klanten kunnen nu niet worden gelezen.",
+      "loadFailed": "Uw persona’s kunnen nu niet worden gelezen.",
       "edit": "Bewerken",
       "editOne": "{name} bewerken",
       "remove": "Verwijderen",
       "removeOne": "{name} verwijderen",
-      "add": "Klant toevoegen",
-      "again": "Opnieuw verzinnen",
-      "againAsk": "Deze klanten verwijderen en nieuwe verzinnen?",
-      "againText": "Uw wijzigingen gaan verloren. Nieuwe klanten worden verzonnen zodra u een simulatie start die ze nodig heeft.",
+      "add": "Persona toevoegen",
+      "again": "Opnieuw maken",
+      "againAsk": "Deze persona’s verwijderen en nieuwe maken?",
+      "againText": "Uw wijzigingen gaan verloren. Nieuwe persona’s worden gemaakt zodra u een simulatie start die ze nodig heeft.",
       "removeAsk": "{name} verwijderen?",
-      "removeText": "Het aandeel gaat naar de andere klanten.",
+      "removeText": "Het aandeel gaat naar de andere persona’s.",
       "save": "Opslaan",
       "saving": "Opslaan…",
       "cancel": "Annuleren",
@@ -24104,7 +24074,7 @@
       "name": "Naam",
       "namePlaceholder": "Bijvoorbeeld: Heeft haast",
       "description": "Wat zoeken ze?",
-      "share": "Hoeveel van de 100 klanten zijn zo?",
+      "share": "Hoeveel van de 100 agents zijn zo?",
       "needs": "Hoe belangrijk is alles?",
       "matters": {
         "none": "Helemaal niet",
@@ -24147,9 +24117,9 @@
         "hint": "Laat het leeg, dan berekenen wij het uit de prijzen in de antwoorden."
       },
       "failed": {
-        "changed": "Iemand heeft deze klanten intussen gewijzigd. Laad de pagina opnieuw en probeer het nog eens.",
-        "invalid": "Zo kunnen deze klanten niet worden opgeslagen. Controleer de namen en wat voor hen belangrijk is.",
-        "not_found": "Deze klanten bestaan niet meer. Laad de pagina opnieuw."
+        "changed": "Iemand heeft deze persona’s intussen gewijzigd. Laad de pagina opnieuw en probeer het nog eens.",
+        "invalid": "Zo kunnen deze persona’s niet worden opgeslagen. Controleer de namen en wat voor hen belangrijk is.",
+        "not_found": "Deze persona’s bestaan niet meer. Laad de pagina opnieuw."
       }
     },
     "whatIf": {
@@ -24194,11 +24164,11 @@
       "saveFailed": "Dat is niet gelukt. Probeer het opnieuw."
     },
     "more": {
-      "ask": "Hebt u meer vragen nodig?",
+      "ask": "Hebt u meer prompts nodig?",
       "contact": "Schrijf ons",
-      "title": "Meer vragen krijgen",
+      "title": "Meer prompts krijgen",
       "text": "Laat weten hoeveel u er nodig hebt. We antwoorden op het e-mailadres waarmee u inlogt.",
-      "amount": "Hoeveel vragen?",
+      "amount": "Hoeveel prompts?",
       "period": {
         "month": "Per maand",
         "year": "Per jaar"
@@ -24320,6 +24290,69 @@
         "none": "Onthouden niemand",
         "decided": "Onthoudt: {brands}"
       }
+    },
+    "pickPrompt": "Kies minstens één prompt.",
+    "steps": {
+      "label": "Stappen van de instelling",
+      "prompts": "Prompts",
+      "platforms": "AI-platforms",
+      "personas": "Persona’s",
+      "start": "Start",
+      "check": "Controleer",
+      "made": "Gemaakt bij de start",
+      "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "platformCount": "{count, plural, one {# platform} other {# platforms}}",
+      "personaCount": "{count, plural, one {# persona} other {# persona’s}}",
+      "next": "Volgende: {step}",
+      "back": "Terug"
+    },
+    "prompts": {
+      "title": "Welke prompts zullen we proberen?",
+      "help": "Ze komen uit de prompts die u volgt.",
+      "topic": "Per onderwerp",
+      "topicHint": "Haalt de prompts van een onderwerp op",
+      "own": "Uit mijn lijst",
+      "ownHint": "Zoeken, filteren, één voor één kiezen",
+      "missed": "Wat u mist",
+      "missedHint": "Een concurrent staat erin, u niet",
+      "suggested": "Voor u gekozen",
+      "suggestedHint": "Het dichtst bij een aankoop",
+      "picked": "{count} van {limit} prompts gekozen",
+      "first": "We hebben de {count} belangrijkste van {total} aangevinkt.",
+      "all": "Alles selecteren",
+      "clear": "Wissen",
+      "pickTopic": "Kies een onderwerp.",
+      "noTopics": "Uw prompts hebben nog geen onderwerpen.",
+      "none": "Geen prompts met deze filters.",
+      "noneMissed": "Goed nieuws: er is geen prompt waarbij alleen een concurrent wordt genoemd.",
+      "more": "Meer tonen"
+    },
+    "personas": {
+      "title": "Welke persona’s moeten de antwoorden lezen?",
+      "help": "Een persona is een type klant van u. Daaruit worden agents gemaakt.",
+      "first": "Bij de start maken we uw persona’s op basis van deze prompts. Niemand is een echte persoon. Daarna kunt u ze wijzigen en kiezen wie leest.",
+      "search": "Persona’s zoeken",
+      "picked": "{count} van {total} persona’s gekozen",
+      "change": "Toevoegen of wijzigen",
+      "only": "Alleen {topic}",
+      "others": "Onderwerpen zonder eigen persona’s",
+      "every": "Alle onderwerpen",
+      "none": "Geen persona gevonden.",
+      "needOne": "Kies minstens één persona.",
+      "needTopic": "Kies minstens één persona voor {topic}."
+    },
+    "check": {
+      "title": "Controleer en start",
+      "help": "Er loopt niets totdat u start.",
+      "change": "Wijzigen",
+      "changeOne": "Wijzigen: {name}",
+      "andMore": "{names} en nog {count}",
+      "agents": "Hoeveel agents moeten er lezen?",
+      "agentsLabel": "Wat een agent is",
+      "agentsHelp": "Een agent is één klant die uit uw persona is gemaakt. Dezelfde persona wordt veel agents, elk met een iets ander budget en geduld.",
+      "agentCount": "{count, number} agents",
+      "usual": "Genoeg voor een duidelijk resultaat",
+      "locked": "Nog niet beschikbaar. Toont kleine groepen in meer detail."
     }
   },
   "citations": {

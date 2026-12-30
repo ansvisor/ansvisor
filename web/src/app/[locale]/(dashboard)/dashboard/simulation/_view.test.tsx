@@ -7,7 +7,12 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import type { Customer, CustomerGroup } from '@/lib/simulation/customers';
 import type { PredictionDetail, ResultRow, SimulationResults } from '@/lib/simulation/results';
-import type { SimulationPrompt, SimulationRun, SimulationSetup } from '@/lib/simulation/setup';
+import type {
+  SimulationPersona,
+  SimulationPrompt,
+  SimulationRun,
+  SimulationSetup,
+} from '@/lib/simulation/setup';
 
 const actions = vi.hoisted(() => ({
   getSimulationSetup: vi.fn(),
@@ -77,7 +82,6 @@ const setup = (over: Partial<SimulationSetup> = {}): SimulationSetup => ({
   ],
   chosen: null,
   personas: [],
-  ownTopics: [],
   ...over,
 });
 const run = (over: Partial<SimulationRun> = {}): SimulationRun => ({
@@ -159,67 +163,169 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-it('opens ready to start, on the questions closest to a purchase', async () => {
+const step = (name: string) =>
+  act(async () =>
+    [...container.querySelectorAll<HTMLButtonElement>('ol button')]
+      .find((b) => b.textContent?.includes(name))!
+      .click(),
+  );
+const persona = (key: string, name: string, topic: SimulationPersona['topic'] = null) => ({
+  key,
+  name,
+  description: `${name} looks for a bargain`,
+  topic,
+});
+const BOOTS = { id: 't1', name: 'Boots' };
+
+it('opens ready to start, on the prompts closest to a purchase', async () => {
   actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r1' });
   await show();
   expect(listed()).toEqual([
     "Question p2A competitor is named and you aren't",
     "Question p1You're named in the answers",
   ]);
-  expect(text()).toContain('100 customers will read the answers to 2 questions.');
+  // Step by step to the start.
+  await press('Next: AI platforms');
+  expect(text()).toContain('Whose answers should be read?');
+  await press('Next: Personas');
+  expect(text()).toContain('We make your personas from these prompts when you start.');
+  await press('Next: Start');
+  expect(text()).toContain('100 agents will read the answers to 2 prompts.');
   await press('Start');
   expect(actions.startSimulation).toHaveBeenCalledWith('b1', {
     prompts: ['p2', 'p1'],
     platforms: ['chatgpt-web', 'gemini-web'],
     customers: 100,
+    personasOff: [],
   });
   // The set-up gives way to the run.
-  expect(text()).toContain('Getting your customers ready');
-  expect(button('Start')).toBeUndefined();
+  expect(text()).toContain('Getting your agents ready');
+  expect(button('Next')).toBeUndefined();
 });
 
-it('makes the pick the person’s own once they change it', async () => {
+it('keeps a ready list where it is when a prompt is cleared', async () => {
   await show();
   await act(async () => container.querySelector<HTMLElement>('li [role="checkbox"]')!.click());
-  expect(button('Let me choose')!.getAttribute('aria-pressed')).toBe('true');
+  expect(button('Picked for you')!.getAttribute('aria-pressed')).toBe('true');
+  expect(listed()).toHaveLength(2);
+  expect(text()).toContain('1 of 50 prompts picked');
+  await press('From my list');
   expect(listed()).toHaveLength(3);
-  expect(text()).toContain('answers to 1 question.');
-  expect(text()).toContain('1 of 50 questions picked');
+  expect(text()).toContain('1 of 50 prompts picked');
 });
 
-it('starts nothing without a question or a platform', async () => {
-  await show({ data: setup({ chosen: null, platforms: ['chatgpt-web'] }) });
+it('brings a topic’s prompts, the most important ones up to the limit', async () => {
+  const boots = (id: string, over: Partial<SimulationPrompt> = {}) =>
+    prompt(id, { topic: BOOTS, ...over });
+  await show({
+    data: setup({
+      limit: 2,
+      prompts: [
+        boots('b1'),
+        boots('b2', { demand: 'high' }),
+        boots('b3', { standing: { 'chatgpt-web': 'missed' } }),
+        boots('unanswered', { standing: {} }),
+        prompt('other'),
+      ],
+    }),
+  });
+  await press('By topic');
+  expect(text()).toContain('Pick a topic.');
+  await press('Boots');
+  expect(listed().map((l) => l?.match(/Question (b\d|unanswered)/)?.[1])).toEqual([
+    'b3',
+    'b2',
+    'b1',
+    'unanswered',
+  ]);
+  const ticks = [...container.querySelectorAll('li [role="checkbox"]')];
+  expect(ticks.map((b) => b.getAttribute('aria-checked'))).toEqual([
+    'true',
+    'true',
+    'false',
+    'false',
+  ]);
+  expect(text()).toContain('We ticked the 2 most important of 3.');
+});
+
+it('starts nothing without a prompt or a platform', async () => {
+  await show({ data: setup({ platforms: ['chatgpt-web'] }) });
+  await step('AI platforms');
   await press('ChatGPT');
   expect(text()).toContain('Pick at least one AI platform to start.');
+  expect(button('Next')!.disabled).toBe(true);
+  await step('Prompts');
+  await press('Clear');
+  expect(text()).toContain('Pick at least one prompt.');
+  await step('Check it');
   expect(button('Start')!.disabled).toBe(true);
 });
 
 it('picks no more than the limit', async () => {
   await show({ data: setup({ limit: 1 }) });
-  await press('Let me choose');
+  await press('From my list');
   const boxes = [...container.querySelectorAll<HTMLButtonElement>('li [role="checkbox"]')];
   expect(boxes.filter((b) => !b.disabled)).toHaveLength(1);
-  expect(text()).toContain('1 of 1 questions picked');
+  expect(text()).toContain('1 of 1 prompts picked');
+});
+
+it('leaves out personas, but never all of those who read a topic', async () => {
+  actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r1' });
+  await show({
+    data: setup({
+      prompts: [prompt('p1', { topic: BOOTS }), prompt('p2')],
+      personas: [
+        persona('a:1', 'Careful'),
+        persona('a:2', 'Hurried'),
+        persona('b:1', 'Hiker', BOOTS),
+      ],
+    }),
+  });
+  await step('Personas');
+  expect(text()).toContain('3 of 3 personas picked');
+  await press('Hiker');
+  expect(text()).toContain('Pick at least one persona for Boots.');
+  expect(button('Next')!.disabled).toBe(true);
+  await press('Hiker');
+  await press('Hurried');
+  await press('Next: Start');
+  expect(text()).toContain('Careful, Hiker');
+  await press('Start');
+  expect(actions.startSimulation.mock.calls[0][1].personasOff).toEqual(['a:2']);
+});
+
+it('shows only the personas who read the prompts picked', async () => {
+  await show({
+    data: setup({ personas: [persona('a:1', 'Careful'), persona('b:1', 'Hiker', BOOTS)] }),
+  });
+  await step('Personas');
+  expect(button('Careful')).toBeDefined();
+  expect(button('Hiker')).toBeUndefined();
 });
 
 it('comes back to what was chosen before', async () => {
   await show({
-    data: setup({ chosen: { platforms: ['gemini-web'], customers: 100, prompts: ['p3'] } }),
+    data: setup({
+      chosen: { platforms: ['gemini-web'], customers: 100, prompts: ['p3'], personasOff: [] },
+    }),
   });
-  expect(button('Let me choose')!.getAttribute('aria-pressed')).toBe('true');
+  expect(button('From my list')!.getAttribute('aria-pressed')).toBe('true');
   expect(listed()[0]).toContain('Question p3');
-  expect(text()).toContain('100 customers will read the answers to 1 question.');
+  await step('Check it');
+  expect(text()).toContain('100 agents will read the answers to 1 prompt.');
 });
 
 it('says why a start was refused', async () => {
   actions.startSimulation.mockResolvedValue({ ok: false, failure: 'running' });
   await show();
+  await step('Check it');
   await press('Start');
   expect(container.querySelector('[role="alert"]')?.textContent).toContain('already running');
 });
 
 it('opens the upgrade dialog on a read-only workspace', async () => {
   await show({ isLocked: true });
+  await step('Check it');
   await press('Start');
   expect(openUpgrade).toHaveBeenCalled();
   expect(actions.startSimulation).not.toHaveBeenCalled();
@@ -229,7 +335,7 @@ it('follows a run under way until it ends', async () => {
   vi.useFakeTimers();
   await show({ latest: run() });
   expect(text()).toContain('10 of 40 answers read');
-  expect(button('Start')).toBeUndefined();
+  expect(button('Next')).toBeUndefined();
   actions.getSimulationRun.mockResolvedValue(run({ status: 'done', answersRead: 40 }));
   actions.getSimulationResults.mockResolvedValue(results([row('x1')]));
   await act(async () => vi.advanceTimersByTimeAsync(4000));
@@ -237,7 +343,7 @@ it('follows a run under way until it ends', async () => {
   expect(text()).toContain('How many of your customers chose you?');
   expect(text()).not.toContain('answers read');
   await press('Set-up');
-  expect(button('Start')).toBeDefined();
+  expect(button('Next')).toBeDefined();
   const looks = actions.getSimulationRun.mock.calls.length;
   await act(async () => vi.advanceTimersByTimeAsync(20_000));
   expect(actions.getSimulationRun).toHaveBeenCalledTimes(looks);
@@ -248,15 +354,17 @@ it.each([
   ['no_answers', 'no AI answers'],
   ['something_new', 'Something went wrong'],
 ])('says why the last run failed: %s', async (error, words) => {
-  await show({ latest: run({ status: 'failed', error }) });
+  const chosen = { platforms: ['chatgpt-web'], customers: 100, prompts: ['p1'], personasOff: [] };
+  await show({ data: setup({ chosen }), latest: run({ status: 'failed', error }) });
   expect(container.querySelector('[role="alert"]')?.textContent).toContain(words);
-  expect(button('Start')).toBeDefined();
+  // Only the start is left to press again.
+  expect(button('Start')!.disabled).toBe(false);
 });
 
-it('shows 1,000 customers as not open, with nothing to press', async () => {
+it('shows 1,000 agents as not open, with nothing to press', async () => {
   await show();
-  await press('More settings');
-  expect(text()).toContain('1,000, not open yet');
+  await step('Check it');
+  expect(text()).toContain('1,000 agentsNot open yet.');
   expect(
     [...container.querySelectorAll('button')].some((b) => b.textContent?.includes('1,000')),
   ).toBe(false);
@@ -289,7 +397,7 @@ it('says it can’t be read, and tries again', async () => {
   expect(text()).toContain("can't be read right now");
   actions.getSimulationSetup.mockResolvedValue({ ok: true, setup: setup() });
   await press('Try again');
-  expect(button('Start')).toBeDefined();
+  expect(button('Next')).toBeDefined();
 });
 
 it('shows each question on each platform, a stage at a time, under its topic', async () => {
@@ -482,11 +590,13 @@ const group = (over: Partial<CustomerGroup> = {}): CustomerGroup => ({
   version: 'v1',
   ...over,
 });
-const withCustomers = setup({ personas: ['Careful', 'Hasty'], ownTopics: ['t1'] });
+const withCustomers = setup({
+  personas: [persona('g1:1', 'Careful'), persona('g1:2', 'Hasty')],
+});
 const openCustomers = async (over: Parameters<typeof show>[0] = {}, groups = [group()]) => {
   actions.getSimulationCustomers.mockResolvedValue({ limit: 10, groups });
   await show({ data: withCustomers, ...over });
-  await press('Edit');
+  await press('Personas');
 };
 const byLabel = (label: string) =>
   [...container.querySelectorAll('label')]
@@ -513,12 +623,16 @@ const inDialog = (name: string) =>
   );
 const sent = () => actions.saveSimulationCustomers.mock.calls[0][2];
 
-it('has no customers to change before there are some, or for who may not', async () => {
+it('has no personas to change before there are some, or for who may not', async () => {
   await show();
-  expect(button('Customers')).toBeUndefined();
+  await press('Personas');
+  expect(text()).toContain('We make your personas from these prompts when you start.');
   expect(button('Edit')).toBeUndefined();
+  // The results' tab is there too, before there are any.
+  await press('Results');
+  expect(text()).toContain('No results yet.');
   await show({ role: 'analyst', data: withCustomers, outcome: results([row('x1')]) });
-  expect(button('Customers')).toBeUndefined();
+  expect(button('Personas')).toBeUndefined();
 });
 
 it('changes one customer in words, and saves the whole group', async () => {
@@ -532,7 +646,7 @@ it('changes one customer in words, and saves the whole group', async () => {
   await pickIn("What won't they do without?", 'Quiet');
   await pickIn('How much do they spend?', "It doesn't matter");
   await type("The most they'd pay a month (EUR)", '40');
-  await type('Out of 100 customers', '80');
+  await type('Out of 100 agents', '80');
   await press('Save');
   expect(actions.saveSimulationCustomers).toHaveBeenCalledWith('b1', 'g1', expect.anything());
   expect(sent()).toEqual({
@@ -569,7 +683,7 @@ it('leaves what was not touched as it was', async () => {
 it('adds one once it has a name, and takes one away after asking', async () => {
   actions.saveSimulationCustomers.mockResolvedValue({ ok: true, group: group() });
   await openCustomers();
-  await press('Add customer');
+  await press('Add persona');
   expect(button('Save')!.disabled).toBe(true);
   await type('Name', 'New one');
   await press('Save');
@@ -591,13 +705,13 @@ it("shows a topic's own customers, and forgets them to be invented again", async
   });
   await openCustomers({}, [group(), shoes]);
   await press('Shoes');
-  expect(text()).toContain('Customers for Shoes');
+  expect(text()).toContain('Personas for Shoes');
   // The only one can't be taken away, and is always all of them.
   expect(button('Delete')).toBeUndefined();
-  await press('Invent again');
+  await press('Make again');
   await inDialog('Delete');
   expect(actions.forgetSimulationCustomers).toHaveBeenCalledWith('b1', 'g2');
-  expect(text()).toContain('Your customers');
+  expect(text()).toContain('Your personas');
   expect(text()).not.toContain('Shoes');
 });
 
@@ -607,7 +721,7 @@ it('keeps what was typed when someone else changed them first', async () => {
   await press('Edit');
   await type('Name', 'Mine');
   await press('Save');
-  expect(text()).toContain('Someone changed these customers in the meantime.');
+  expect(text()).toContain('Someone changed these personas in the meantime.');
   expect(byLabel('Name').value).toBe('Mine');
 });
 
