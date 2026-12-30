@@ -21926,7 +21926,8 @@
         "metric": "Statistiek",
         "location": "Locatie",
         "add": "Toevoegen",
-        "locationLimit": "Maximaal {count} locatiekolommen."
+        "locationLimit": "Maximaal {count} locatiekolommen.",
+        "ofView": "Sleep of gebruik de pijlen om te ordenen. Dit zijn de kolommen van de weergave “{name}”: uw wijzigingen blijven bewaard als u hem bijwerkt."
       },
       "tips": {
         "stage": "De funnelfase van de prompt, op basis van de intentie: TOFU (Leren), MOFU (Vergelijken) of BOFU (Kiezen). Beweeg over een code om de vragen te zien. Tot het volume is geanalyseerd, toont een prompt die uit een suggestie is toegevoegd de fase waarvoor hij is geschreven; andere een streepje.",
@@ -36567,5 +36568,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Weergaven",
+    "hint": "Open filters die u hebt opgeslagen",
+    "opened": "Weergave: {name}",
+    "more": "Opties voor {name}",
+    "loading": "Uw weergaven worden gelezen…",
+    "unavailable": "Uw weergaven kunnen nu niet worden gelezen. Sluit dit en probeer het opnieuw.",
+    "empty": "Nog geen weergaven",
+    "emptyHint": "Kies uw filters en geef ze een naam met Weergave opslaan. Daarna openen ze met één klik.",
+    "allPrompts": "Alle prompts",
+    "mine": "Van u",
+    "shared": "Iedereen bij {brand}",
+    "sharedHint": "Alleen admins en managers kunnen een gedeelde weergave wijzigen of verwijderen.",
+    "columns": "{count, plural, one {# kolom} other {# kolommen}}",
+    "rename": "Naam wijzigen",
+    "share": "Delen",
+    "unshare": "Niet meer delen",
+    "delete": "Verwijderen",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "confirm": "“{name}” verwijderen?",
+    "confirmShared": "“{name}” verwijderen voor iedereen bij {brand}?",
+    "changed": "Weergave gewijzigd",
+    "update": "Bijwerken",
+    "saveNew": "Opslaan als nieuw",
+    "undo": "Ongedaan maken",
+    "gone": "Bestaat niet meer, dus weggelaten: {what}.",
+    "removed": "Verwijderd",
+    "saveView": "Weergave opslaan",
+    "saveTitle": "Weergave opslaan",
+    "name": "Naam",
+    "placeholder": "Bijvoorbeeld: Laat bij koopvragen",
+    "holds": "Wat de weergave bewaart",
+    "keepColumns": "Mijn kolommen bewaren",
+    "shareWith": "Delen met iedereen bij {brand}",
+    "shareHint": "Iedereen kan hem openen; alleen admins en managers kunnen hem wijzigen of verwijderen. Niet gedeeld ziet alleen u hem.",
+    "location": "Locatie",
+    "search": "Zoeken",
+    "sort": "Sortering",
+    "forbidden": "Alleen admins en managers kunnen een gedeelde weergave wijzigen.",
+    "full": "U kunt hier {count} weergaven bewaren. Verwijder er een om een andere op te slaan.",
+    "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
   }
 }

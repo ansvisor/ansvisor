@@ -21874,7 +21874,8 @@
         "metric": "指标",
         "location": "位置",
         "add": "添加",
-        "locationLimit": "最多 {count} 个位置列。"
+        "locationLimit": "最多 {count} 个位置列。",
+        "ofView": "拖动或使用箭头调整顺序。这些是视图“{name}”的列：更新视图后，您的更改才会保留。"
       },
       "tips": {
         "stage": "按意图划分的 Prompt 漏斗阶段：TOFU（了解）、MOFU（比较）或 BOFU（选择）。将鼠标悬停在代码上可查看其问题类型。在搜索量分析完成前，从建议中添加的 Prompt 显示其编写时针对的阶段，其他显示为“—”。",
@@ -36515,5 +36516,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "视图",
+    "hint": "打开您保存的筛选条件",
+    "opened": "视图：{name}",
+    "more": "{name}的选项",
+    "loading": "正在读取您的视图…",
+    "unavailable": "暂时无法读取您的视图。请关闭后重试。",
+    "empty": "还没有视图",
+    "emptyHint": "选好筛选条件，再点“保存视图”为其命名。以后一键即可打开。",
+    "allPrompts": "全部 Prompt",
+    "mine": "我的",
+    "shared": "{brand}的所有人",
+    "sharedHint": "只有管理员和经理可以更改或删除共享视图。",
+    "columns": "{count, plural, other {# 列}}",
+    "rename": "重命名",
+    "share": "共享",
+    "unshare": "停止共享",
+    "delete": "删除",
+    "cancel": "取消",
+    "save": "保存",
+    "confirm": "删除“{name}”？",
+    "confirmShared": "为{brand}的所有人删除“{name}”？",
+    "changed": "视图已更改",
+    "update": "更新",
+    "saveNew": "另存为新视图",
+    "undo": "撤销",
+    "gone": "已不存在，因此未包含：{what}。",
+    "removed": "已移除",
+    "saveView": "保存视图",
+    "saveTitle": "保存视图",
+    "name": "名称",
+    "placeholder": "例如：购买类问题中落后的 Prompt",
+    "holds": "视图保留的内容",
+    "keepColumns": "保留我的列",
+    "shareWith": "与{brand}的所有人共享",
+    "shareHint": "所有人都可以打开；只有管理员和经理可以更改或删除。不共享则只有您能看到。",
+    "location": "地区",
+    "search": "搜索",
+    "sort": "排序",
+    "forbidden": "只有管理员和经理可以更改共享视图。",
+    "full": "这里最多可保留 {count} 个视图。请先删除一个再保存。",
+    "failed": "未能保存。请重试。"
   }
 }

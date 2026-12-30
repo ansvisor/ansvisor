@@ -21928,7 +21928,8 @@
         "metric": "Métrica",
         "location": "Localidade",
         "add": "Adicionar",
-        "locationLimit": "No máximo {count} colunas de localidade."
+        "locationLimit": "No máximo {count} colunas de localidade.",
+        "ofView": "Arraste ou use as setas para reordenar. Estas são as colunas da visualização “{name}”: suas alterações ficam quando você a atualiza."
       },
       "tips": {
         "stage": "A etapa do funil do prompt, pela intenção: TOFU (Aprender), MOFU (Comparar) ou BOFU (Escolher). Passe o mouse sobre um código para ver as perguntas. Até o volume ser analisado, um prompt adicionado de uma sugestão mostra a etapa para a qual foi escrito; os outros, um traço.",
@@ -36569,5 +36570,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Visualizações",
+    "hint": "Abra os filtros que você salvou",
+    "opened": "Visualização: {name}",
+    "more": "Opções de {name}",
+    "loading": "Lendo suas visualizações…",
+    "unavailable": "Não é possível ler suas visualizações agora. Feche e tente de novo.",
+    "empty": "Nenhuma visualização ainda",
+    "emptyHint": "Escolha os filtros e use Salvar visualização para dar um nome a eles. Eles abrem de novo com um clique.",
+    "allPrompts": "Todos os prompts",
+    "mine": "Suas",
+    "shared": "Todos em {brand}",
+    "sharedHint": "Só admins e gerentes podem alterar ou excluir uma visualização compartilhada.",
+    "columns": "{count, plural, one {# coluna} other {# colunas}}",
+    "rename": "Renomear",
+    "share": "Compartilhar",
+    "unshare": "Parar de compartilhar",
+    "delete": "Excluir",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "confirm": "Excluir “{name}”?",
+    "confirmShared": "Excluir “{name}” para todos em {brand}?",
+    "changed": "Visualização alterada",
+    "update": "Atualizar",
+    "saveNew": "Salvar como nova",
+    "undo": "Desfazer",
+    "gone": "Não existe mais, então ficou de fora: {what}.",
+    "removed": "Removido",
+    "saveView": "Salvar visualização",
+    "saveTitle": "Salvar visualização",
+    "name": "Nome",
+    "placeholder": "Por exemplo: Atrasados em perguntas de compra",
+    "holds": "O que a visualização guarda",
+    "keepColumns": "Manter minhas colunas",
+    "shareWith": "Compartilhar com todos em {brand}",
+    "shareHint": "Todos podem abrir; só admins e gerentes podem alterar ou excluir. Sem compartilhar, só você vê.",
+    "location": "Localização",
+    "search": "Busca",
+    "sort": "Ordem",
+    "forbidden": "Só admins e gerentes podem alterar uma visualização compartilhada.",
+    "full": "Você pode manter {count} visualizações aqui. Exclua uma para salvar outra.",
+    "failed": "Não foi possível salvar. Tente de novo."
   }
 }

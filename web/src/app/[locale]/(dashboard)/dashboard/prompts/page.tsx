@@ -310,7 +310,7 @@ import {
   type PromptOriginId,
   type PromptOrigins,
 } from '@/lib/prompt-origin';
-import { AddColumnButton, ColumnsPanel } from './_columns-panel';
+import { AddColumnButton, ColumnsPanel, type NamedColumns } from './_columns-panel';
 import { FilterText, filterTriggerClass } from './_filter-trigger';
 import { VisibilityChange } from './_visibility-change';
 import { VisibilityScore } from './_visibility-score';
@@ -339,13 +339,27 @@ import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
 import type { SlotMeter } from '@/lib/prompt-usage-summary';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
+import { SavedViewLine } from '@/components/saved-views/saved-view-line';
+import { SavedViewsMenu } from '@/components/saved-views/saved-views-menu';
+import { useSavedViews } from '@/components/saved-views/use-saved-views';
+import {
+  EMPTY_PROMPT_VIEW,
+  promptViewFilters,
+  promptViewState,
+  withoutGone,
+  type PromptViewState,
+} from '@/lib/prompt-saved-views';
+import { sameFilters, type SavedView } from '@/lib/saved-views';
 import type { ImprovingAction } from '@/lib/improve-outcome';
 import {
   effectiveView,
   parseLocationColumn,
   pendingColumn,
+  readColumnsView,
+  sameView,
   visibleColumns,
   type PromptColumnId,
+  type PromptColumnsView,
 } from '@/lib/prompt-table-columns';
 import { stageOfIntent } from '@/lib/funnel-stages';
 import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
@@ -2824,6 +2838,12 @@ export default function PromptsPage() {
                 positionsWindow={positionsWindow}
                 positionsPreset={range ? rangePreset : '30d'}
                 regionFilter={regionFilter}
+                onRegionFilterChange={setRegionFilter}
+                regions={
+                  regionsFor === activeBrandId && availableRegions.length > 0
+                    ? availableRegions
+                    : null
+                }
                 tableViews={
                   columnViews?.brandId === activeBrandId ? columnViews.views : NO_TABLE_VIEWS
                 }
@@ -3559,6 +3579,8 @@ function AllPromptsTab({
   positionsWindow,
   positionsPreset,
   regionFilter,
+  onRegionFilterChange,
+  regions,
   tableViews,
   onTableViewsChange,
   improvingSeed,
@@ -3629,6 +3651,9 @@ function AllPromptsTab({
   positionsPreset: PromptRangePreset;
   /** Selected location; empty means every location. */
   regionFilter: string;
+  onRegionFilterChange: (region: string) => void;
+  /** The brand's locations to filter by; null until read, or when they can't be. */
+  regions: string[] | null;
   /**
    * The columns' views (PROMPT-015a), read with the rows: the person's, the
    * brand's, or none (today's columns). Columns' changes go back up.
@@ -3848,6 +3873,7 @@ function AllPromptsTab({
   const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
   const tChips = useTranslations('prompts.filterChips');
+  const tViews = useTranslations('savedViews');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
@@ -3893,9 +3919,19 @@ function AllPromptsTab({
   const brandZone = useBrandStore(
     (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
   );
-  const columns = visibleColumns(
-    effectiveView(tableViews.mine, tableViews.brand, firstDays),
-  ).filter((id) => runsShown || id !== 'perDay');
+  // Named views (#4238). One saved with its columns shows those while it's
+  // open, in place of the person's own, which stay as they are.
+  const savedViews = useSavedViews(activeBrandId, 'prompts');
+  const openedView = savedViews.active;
+  const [viewColumns, setViewColumns] = useState<PromptColumnsView | null>(null);
+  const columnsView =
+    (openedView?.config.columns && viewColumns) ||
+    effectiveView(tableViews.mine, tableViews.brand, firstDays);
+  const namedColumns: NamedColumns | undefined =
+    openedView?.config.columns && viewColumns
+      ? { name: openedView.name, view: viewColumns, onChange: setViewColumns }
+      : undefined;
+  const columns = visibleColumns(columnsView).filter((id) => runsShown || id !== 'perDay');
   const tableWidths = useTableWidths(columns, { firstDays });
   // The Improve link sits in the Work cell; with Work hidden (the default),
   // under the prompt's position, whose panel it opens.
@@ -5165,6 +5201,7 @@ function AllPromptsTab({
                 locations={trackedLocations}
                 runsShown={runsShown}
                 simple={firstDays}
+                named={namedColumns}
               />
             </span>
           )}
@@ -5465,7 +5502,137 @@ function AllPromptsTab({
       <CardImage card={card} />
     </CardImageScope>
   );
+  // What a named view keeps (#4238): every choice above the table, and its
+  // sort. The date range isn't in it: a view opens on the dates picked now.
+  const pickedState: PromptViewState = {
+    platform: platformFilter,
+    region: regionFilter,
+    status: statusFilter,
+    performance: performanceFilter,
+    source: sourceFilter,
+    stage: stageFilter,
+    rival: rival?.id ?? null,
+    tags: tagFilter,
+    tagMatch,
+    work: workFilter,
+    frequency: frequencyPick,
+    search,
+    sort: isAllPromptsSortKey(rawSort) ? { key: rawSort, dir } : null,
+  };
+  const pickedFilters = promptViewFilters(pickedState);
+  const nothingPicked = Object.keys(pickedFilters).length === 0;
+  /** A view as it can open now: without what the brand no longer has. */
+  const openable = (view: SavedView) => {
+    const state = promptViewState(view.config.filters);
+    return withoutGone(state, {
+      tags: tagOptions,
+      regions,
+      rival: !server && state.rival !== null && savedViews.rivals?.[state.rival] !== undefined,
+    });
+  };
+  const opened = openedView && openable(openedView);
+  const viewChanged =
+    openedView !== null &&
+    opened !== null &&
+    (!sameFilters(promptViewFilters(opened.state), pickedFilters) ||
+      (namedColumns !== undefined &&
+        !sameView(readColumnsView(openedView.config.columns) ?? columnsView, columnsView)));
+  const putOnTable = (state: PromptViewState) => {
+    onStatusFilterChange(state.status);
+    onRegionFilterChange(state.region);
+    onRivalChange?.(
+      state.rival ? { id: state.rival, name: savedViews.rivals?.[state.rival] ?? '' } : null,
+    );
+    setPlatformFilter(state.platform);
+    setAsideSort.current = null;
+    performanceNow.current = state.performance;
+    setPerformanceFilter(state.performance);
+    setSourceFilter(state.source);
+    setStageFilter(state.stage);
+    setTagFilter(state.tags);
+    setTagMatch(state.tagMatch);
+    setWorkFilter(state.work);
+    setFrequencyFilter(state.frequency);
+    setSearch(state.search);
+    // A null state, as every sort here: Next then hands the new sort to the table.
+    const params = new URLSearchParams(window.location.search);
+    const want = {
+      platform: state.platform,
+      performance: null,
+      sort: state.sort?.key ?? null,
+      dir: state.sort?.dir ?? null,
+    };
+    for (const [key, value] of Object.entries(want)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
+  };
+  const openView = (view: SavedView | null) => {
+    savedViews.open(view);
+    putOnTable(view ? openable(view).state : EMPTY_PROMPT_VIEW);
+    setViewColumns(view?.config.columns ? readColumnsView(view.config.columns) : null);
+  };
+  const describeState = (state: PromptViewState): string[] => {
+    const chip = (name: string, value: string) => tChips('chip', { name, value });
+    return [
+      ...(state.platform ? [chip(tChips('platform'), platformFilterLabel(state.platform))] : []),
+      ...(state.region ? [chip(tViews('location'), regionLabel(state.region, locale))] : []),
+      ...(state.status !== 'tracked' ? [chip(tStatus('label'), statusLabel(state.status))] : []),
+      ...(state.performance !== 'all'
+        ? [chip(tPerformance('label'), tPerformance(state.performance))]
+        : []),
+      ...(state.source ? [chip(tColumns('labels.source'), sourceName(state.source))] : []),
+      ...(state.stage !== 'all' ? [chip(tChips('stage'), stageName(state.stage))] : []),
+      ...(state.rival
+        ? [
+            chip(
+              tRival('label'),
+              savedViews.rivals?.[state.rival] ??
+                (rival?.id === state.rival ? rival.name : tViews('removed')),
+            ),
+          ]
+        : []),
+      ...(state.tags.length > 0 ? [chip(tChips('tags'), state.tags.join(', '))] : []),
+      ...(state.work !== 'all'
+        ? [chip(tChips('work'), tPrompts(WORK_FILTER_LABELS[state.work]))]
+        : []),
+      ...(state.frequency !== 'all'
+        ? [chip(tColumns('labels.perDay'), tPrompts(`frequency.${state.frequency}`))]
+        : []),
+      ...(state.search.trim() ? [chip(tViews('search'), state.search.trim())] : []),
+      ...(state.sort
+        ? [
+            chip(
+              tViews('sort'),
+              `${tColumns(`labels.${state.sort.key === 'position' ? 'positions' : state.sort.key}`)} ${state.sort.dir === 'asc' ? '↑' : '↓'}`,
+            ),
+          ]
+        : []),
+    ];
+  };
+  const gone = opened?.gone;
+  const goneNames = gone
+    ? [
+        ...(gone.tags.length > 0
+          ? [tChips('chip', { name: tChips('tags'), value: gone.tags.join(', ') })]
+          : []),
+        ...(gone.region
+          ? [
+              tChips('chip', {
+                name: tViews('location'),
+                value: regionLabel(gone.region, locale),
+              }),
+            ]
+          : []),
+        ...(gone.rival ? [tRival('label')] : []),
+      ]
+    : [];
+  const pickedRivalName = rival ? { [rival.id]: rival.name } : {};
+
   const clearFilters = () => {
+    // Everything off is no view: the open one stays as it was saved.
+    savedViews.open(null);
     if (statusOn) onStatusFilterChange('tracked');
     changePerformance('all');
     changePlatform(null);
@@ -5527,6 +5694,24 @@ function AllPromptsTab({
             <FilterOverflow
               pinned={2}
               filters={[
+                // Named views (#4238), before the filters they set.
+                {
+                  key: 'views',
+                  active: openedView !== null,
+                  node: (
+                    <SavedViewsMenu
+                      saved={savedViews}
+                      brandName={brandName}
+                      canManage={canManage}
+                      allLabel={tViews('allPrompts')}
+                      plain={nothingPicked}
+                      changed={viewChanged}
+                      describe={(view) => describeState(promptViewState(view.config.filters))}
+                      onOpen={openView}
+                      triggerClass={filterTriggerClass}
+                    />
+                  ),
+                },
                 // With no platform to pick (none of the prompts' engines read yet), none.
                 ...(platformItems.length > 0
                   ? [
@@ -5891,6 +6076,46 @@ function AllPromptsTab({
                 {tChips('clear')}
               </button>
             )}
+            <SavedViewLine
+              open={openedView !== null}
+              changed={viewChanged}
+              canUpdate={openedView !== null && (!openedView.shared || canManage)}
+              canSave={!nothingPicked}
+              gone={goneNames}
+              busy={savedViews.busy}
+              onUpdate={() =>
+                openedView &&
+                void savedViews.update(
+                  openedView,
+                  {
+                    config: {
+                      filters: pickedFilters,
+                      ...(namedColumns && { columns: columnsView }),
+                    },
+                  },
+                  pickedRivalName,
+                )
+              }
+              onUndo={() => openView(openedView)}
+              brandName={brandName}
+              canManage={canManage}
+              holds={describeState(pickedState)}
+              onSave={async ({ name, shared, columns: withColumns }) => {
+                const saved = await savedViews.create(
+                  {
+                    name,
+                    shared,
+                    config: {
+                      filters: pickedFilters,
+                      ...(withColumns && { columns: columnsView }),
+                    },
+                  },
+                  pickedRivalName,
+                );
+                if (saved) setViewColumns(withColumns ? columnsView : null);
+                return saved;
+              }}
+            />
           </div>
           <div className="ms-auto flex items-center gap-1.5">
             <div
@@ -6152,6 +6377,7 @@ function AllPromptsTab({
                     onViewsChange={onTableViewsChange}
                     runsShown={runsShown}
                     simple={firstDays}
+                    named={namedColumns}
                   />
                   {onEditPrompt && <span className="sr-only">{tPrompts('table.actions')}</span>}
                 </TableHead>
