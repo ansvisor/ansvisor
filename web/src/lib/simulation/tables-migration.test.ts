@@ -33,8 +33,8 @@ describe('the customer simulation tables', () => {
 
   it('gives a signed-in person no right but reading', () => {
     expect(sql).toMatch(/revoke all on table [^;]+ from public, anon, authenticated;/);
-    const grants = [...sql.matchAll(/grant (\w+) on table ([^;]+?) to authenticated;/g)];
-    expect(grants.map((m) => m[1])).toEqual(['select']);
+    const grants = [...sql.matchAll(/grant (\w+)[^;]*? on table [^;]+? to authenticated;/g)];
+    expect(grants.map((m) => m[1])).toEqual(['select', 'select']);
     expect(sql).not.toMatch(/create policy "[^"]+" on \S+ for (?!select)/);
   });
 
@@ -53,6 +53,24 @@ describe('the customer simulation tables', () => {
       expect(table).toMatch(new RegExp(`\\b${column} \\w+ not null`));
     }
     expect(table).toMatch(/\bbaseline jsonb not null/);
+  });
+
+  it('shows a signed-in person every column of a prediction but its coefficients', () => {
+    const table = sql.match(/exists public\.simulation_predictions \((.*?)\); /)![1];
+    const columns = [
+      ...table.matchAll(
+        /(?:^|, ) ?(\w+) (?:uuid|text|integer|bigint|numeric|timestamptz|jsonb)\b/g,
+      ),
+    ].map((m) => m[1]);
+    const shown = sql.match(
+      /grant select \(([^)]+)\) on table public\.simulation_predictions to authenticated;/,
+    )![1];
+    expect(columns).toContain('coefficients');
+    expect(shown.split(',').map((c) => c.trim())).toEqual(
+      columns.filter((c) => c !== 'coefficients'),
+    );
+    const whole = sql.match(/grant select on table ([^;]+) to authenticated;/)![1];
+    expect(whole).not.toContain('simulation_predictions');
   });
 
   it('changes no row, so it applies in seconds', () => {

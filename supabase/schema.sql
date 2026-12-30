@@ -115894,9 +115894,14 @@ revoke all on table public.simulation_settings, public.simulation_prompts,
   public.simulation_predictions
   from public, anon, authenticated;
 grant select on table public.simulation_settings, public.simulation_prompts,
-  public.simulation_audiences, public.simulation_readings, public.simulation_runs,
-  public.simulation_predictions
+  public.simulation_audiences, public.simulation_readings, public.simulation_runs
   to authenticated;
+-- All of a prediction but its coefficients: an install's tuned ones are its own.
+grant select (
+  id, brand_id, run_id, prompt_id, prompt_text, topic_id, platform, stage,
+  shares, outcomes, range_low, range_high, baseline, answers, audience,
+  customers, engine_version, seed, created_at
+) on table public.simulation_predictions to authenticated;
 grant all on table public.simulation_settings, public.simulation_prompts,
   public.simulation_audiences, public.simulation_readings, public.simulation_runs,
   public.simulation_predictions
