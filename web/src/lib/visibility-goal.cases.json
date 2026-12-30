@@ -88,7 +88,7 @@
         "by_competitor": []
       }
     },
-    "today": "2027-01-23",
+    "today": "2027-01-22",
     "paused": false,
     "expect": {
       "status": "on_track",

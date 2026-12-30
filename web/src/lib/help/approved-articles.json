@@ -340,7 +340,7 @@
         },
         {
           "heading": "Set a new goal",
-          "text": "When a KPI passes its goal, **Goal passed · Set a new goal** shows under its status. Click it to see the next goal, 20% above where the KPI is now; change it if you like and click **Save goal**. Nothing changes until you save. Point at a goal to see its exact number, such as 21,356 behind \"21.4K\"."
+          "text": "When a KPI passes its goal, **Goal passed · Set a new goal** shows under its status. Click it to see the next goal, 20% above where the KPI is now; change it if you like and click **Save goal**. Nothing changes until you save. Point at a goal to see its exact number, such as 21,356 behind \"21.4K\".\n\nTo give AI Visibility or Share of Voice an end date, set a goal under the trend in **Visibility › Overview**. It is the same number: changing it there changes it here. Removing the KPI removes its goal too."
         },
         {
           "heading": "Change your KPIs",
@@ -7369,11 +7369,15 @@
         },
         {
           "heading": "Templates",
-          "text": "- **Weekly Visibility Summary**: KPIs, Trend, Notes and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.\n\nA report covers whole days in UTC, today included, the same days Overview shows for that range."
+          "text": "- **Weekly Visibility Summary**: KPIs, Goal, Trend, Notes and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.\n\nA report covers whole days in UTC, today included, the same days Overview shows for that range."
         },
         {
           "heading": "Sections",
-          "text": "The full picker offers KPIs, Trend, Notes, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out."
+          "text": "The full picker offers KPIs, Goal, Trend, Notes, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out."
+        },
+        {
+          "heading": "Your goal in a report",
+          "text": "**Goal** prints the brand's goal with a date from **Visibility › Overview** as it stood on the report's last day: the start, the figure then, the target and its status. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the brand has no goal or it started later. **On track** and **Behind** describe the pace so far, not a forecast, and the **Executive Summary** isn't written from them."
         },
         {
           "heading": "Notes in a report",
@@ -8238,7 +8242,7 @@
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nParts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change and your goal's pace, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nEmpty parts and brands are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "Reports for paying workspaces",
@@ -9475,6 +9479,14 @@
         {
           "heading": "Your own notes on the trend",
           "text": "Write down what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage. Admins and Managers click **Add note** under the trend, pick the **Day** and give it a **Title**; **Details** are optional. The day gets a small paper icon on the chart, one icon even with several notes, and the list under the chart names the latest five days. Click either to read; there you can also edit or delete.\n\nEveryone who can see the brand can read its notes. Only days inside the date range are drawn, and the filters don't change them. When you ask Chat why a number moved, it sees the notes of the compared days as context, never as a proven cause. **Reports** can print the period's notes too: switch the **Notes** section off to leave them out."
+        },
+        {
+          "heading": "A goal with a date",
+          "text": "Admins and Managers click **Set a goal** under the trend, pick a measure (**Visibility score**, **Leaderboard rank** or **Share of voice**), a target and an end date at least two weeks away. With a score target already in the Action Center, the button reads **Date the goal**. A brand has one goal, and it is the same number as that KPI's target.\n\nThe line under the chart shows the start, now, the target, the days left and a status. Start and now are 7-day averages over the same prompts, so adding or pausing prompts doesn't move them, nor do the page's filters."
+        },
+        {
+          "heading": "What the goal's status means",
+          "text": "- **On track** or **Behind**: the change so far against an even pace to the target. It is not a forecast.\n- **Reached**: the last 7 days meet the target.\n- **Too early**: the goal's first two weeks.\n- **Too few answers**: too few of the same prompts were answered in both weeks.\n- **On hold**: the brand is paused.\n- **Time’s up**: the end date passed. The result stays until you set a **New goal**.\n\nThe goal also shows in the Monday summary and in reports."
         },
         {
           "heading": "Rolling and Daily trend",
