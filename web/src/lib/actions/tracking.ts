@@ -3073,22 +3073,35 @@ export async function getBrandPrompts(brandId: string): Promise<BrandPrompt[]> {
 
   const setIds = promptSets.map((s) => s.id);
 
-  const { data: prompts, error } = await supabase
-    .from('prompts')
-    .select('id, text, category, platforms, models, regions')
-    .in('prompt_set_id', setIds)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false });
+  // Every active prompt, page by page: PostgREST returns at most 1,000 rows a
+  // request, so the prompts past the first 1,000 were missing from the picker
+  // and from Run All's count. The id breaks a created_at tie, so a page can't
+  // repeat or skip a row (a bulk import gives many prompts one created_at).
+  const prompts = await readAllRpcRows<{
+    id: string;
+    text: string;
+    category: string | null;
+    platforms: string[] | null;
+    models: string[] | null;
+    regions: string[] | null;
+  }>((from, to) =>
+    supabase
+      .from('prompts')
+      .select('id, text, category, platforms, models, regions')
+      .in('prompt_set_id', setIds)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, to),
+  );
 
-  if (error) throw new Error(error.message);
-
-  return (prompts ?? []).map((p) => ({
-    id: p.id as string,
-    text: p.text as string,
-    category: (p.category as string | null) ?? undefined,
-    platforms: (p.platforms as string[]) ?? [],
-    models: (p.models as string[] | null) ?? [],
-    regions: (p.regions as string[] | null) ?? [],
+  return prompts.map((p) => ({
+    id: p.id,
+    text: p.text,
+    category: p.category ?? undefined,
+    platforms: p.platforms ?? [],
+    models: p.models ?? [],
+    regions: p.regions ?? [],
   }));
 }
 
