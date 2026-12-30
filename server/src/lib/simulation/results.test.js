@@ -150,7 +150,12 @@ describe('readResults', () => {
 
   it('has no run before the first one ends', async () => {
     const db = memoryDb({ simulation_runs: [] });
-    expect(await readResults(BRAND, { db })).toEqual({ run: null, rows: [] });
+    expect(await readResults(BRAND, { db })).toEqual({
+      run: null,
+      rows: [],
+      topics: [],
+      personas: [],
+    });
   });
 });
 

@@ -62,7 +62,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
       .maybeSingle(),
     'run',
   );
-  if (!run) return { run: null, rows: [] };
+  if (!run) return { run: null, rows: [], topics: [], personas: [] };
 
   const rows = [];
   for (let from = 0; ; from += PAGE) {
