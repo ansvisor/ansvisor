@@ -43,15 +43,8 @@ export type FinishSetupResult =
  * brand. Pressed again (a retry), it does the same and hands back the same
  * run: the alignment and the demo's hiding change nothing twice, and the
  * API's one-run-per-purchase guard returns the run already started.
- *
- * `startTracking: false` (setup in two steps, two-step-setup.ts): no prompt
- * is saved yet, and a run of none would pass for the brand's first one. The
- * first prompt picked starts it (server/src/lib/first-picks.js).
  */
-export async function finishSetupAfterPurchase(
-  brandId: string,
-  { startTracking = true }: { startTracking?: boolean } = {},
-): Promise<FinishSetupResult> {
+export async function finishSetupAfterPurchase(brandId: string): Promise<FinishSetupResult> {
   try {
     await assertWritable({ brandId });
   } catch (err) {
@@ -120,14 +113,12 @@ export async function finishSetupAfterPurchase(
 
   // The return page and the webhook found no brand then and started nothing:
   // the first run starts now, for this brand.
-  const jobId = startTracking
-    ? await startFirstRunForBrand({
-        orgId,
-        brandId: brandRead.data.id,
-        subscriptionStatus: org.subscription_status,
-        ctx: CTX,
-      })
-    : null;
+  const jobId = await startFirstRunForBrand({
+    orgId,
+    brandId: brandRead.data.id,
+    subscriptionStatus: org.subscription_status,
+    ctx: CTX,
+  });
 
   const { error: profileError } = await supabase
     .from('profiles')

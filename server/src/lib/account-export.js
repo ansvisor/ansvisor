@@ -131,6 +131,11 @@ const BRAND_TABLES = [
     table: 'competitors',
     columns: ['id', 'name', 'domain', 'created_at'],
   },
+  {
+    file: 'trend_notes.csv',
+    table: 'brand_notes',
+    columns: ['id', 'day', 'title', 'body', 'created_by', 'created_at', 'updated_at'],
+  },
   { kind: 'answers' },
   {
     file: 'sentiment_overrides.csv',
@@ -543,6 +548,7 @@ const FILE_NOTES = {
   'prompt_notes.csv': "Notes on prompts (prompt_id joins prompts.csv's id).",
   'prompt_target_urls.csv': 'Target pages set on prompts.',
   'competitors.csv': 'Competitors.',
+  'trend_notes.csv': 'The notes your team wrote on the visibility trend, by day.',
   answers:
     'Every AI answer, one file a month (UTC): the prompt, platform, model, region, scores, sources (citation_urls), the competitors it names and the full answer.',
   'sentiment_overrides.csv': "Sentiment changed by hand (result_id joins an answer's id).",

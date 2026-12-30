@@ -247,7 +247,24 @@
       "moreBrands": "今週は他にも{count, plural, other {#ブランド}}に新しい動きがあります。Ansvisorでご確認ください。",
       "button": "今週の内容を開く →",
       "why": "毎週月曜日に、可視性、AIトラフィック、アクション、アクションセンター、下書きを1通のサマリーでお届けします。セクションのオン/オフの切り替えはこちら：",
-      "revenueNoCurrency": "{amount}（通貨はまだ不明）"
+      "revenueNoCurrency": "{amount}（通貨はまだ不明）",
+      "goal": {
+        "line": "{goal}（{date} まで）：現在 {now}、開始時 {start}。{status}。",
+        "open": "目標を見る",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "目標：可視性スコア {target}",
+          "leaderboard_rank": "目標：リーダーボード {target}",
+          "share_of_voice": "目標：シェアオブボイス {target}"
+        },
+        "status": {
+          "on_track": "順調",
+          "behind": "遅れ",
+          "reached": "達成",
+          "ended": "期限終了"
+        }
+      }
     },
     "changeAlerts": {
       "subject": "{brand}：AIの回答に急な変化が{count, plural, other {#件}}",

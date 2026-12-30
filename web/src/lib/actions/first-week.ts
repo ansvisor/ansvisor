@@ -2,12 +2,14 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getGettingStartedFacts } from '@/lib/actions/getting-started';
+import { getPromptCapacity } from '@/lib/actions/prompt';
 import {
   FIRST_WEEK_STEPS,
   canMarkStep,
   firstWeekRecordKey,
   type FirstWeekFacts,
 } from '@/lib/onboarding/first-week';
+import { firstPromptsGoal } from '@/lib/onboarding/first-prompts';
 import { assertWritable } from '@/lib/subscription-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -46,7 +48,7 @@ export async function getFirstWeek(brandId: string): Promise<FirstWeekFacts | nu
   const head = { count: 'exact', head: true } as const;
   const drafts = (method: 'optimize' | 'create') =>
     supabase.from('content_drafts').select('id', head).eq('brand_id', brandId).eq('method', method);
-  const [tracked, keywords, explored, optimized, created, faqs, members, invited] =
+  const [tracked, room, keywords, explored, optimized, created, faqs, members, invited] =
     await Promise.all([
       count(
         supabase
@@ -56,6 +58,10 @@ export async function getFirstWeek(brandId: string): Promise<FirstWeekFacts | nu
           .eq('is_active', true),
         'the prompts',
       ),
+      // What the plan leaves this brand; unread, as with no limit.
+      getPromptCapacity(brandId)
+        .then(({ maxPrompts, used }) => (maxPrompts < 0 ? null : Math.max(0, maxPrompts - used)))
+        .catch(() => null),
       count(
         supabase
           .from('prompt_suggestions')
@@ -98,6 +104,7 @@ export async function getFirstWeek(brandId: string): Promise<FirstWeekFacts | nu
     ]);
   return {
     tracked,
+    goal: firstPromptsGoal(room),
     keywords: keywords > 0,
     explored: explored > 0,
     optimized: optimized > 0,

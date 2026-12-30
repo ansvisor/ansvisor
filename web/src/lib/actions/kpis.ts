@@ -100,6 +100,8 @@ interface KpiDefinitionRow {
   target: number;
   timeframe: KpiTimeframe;
   is_active: boolean;
+  /** Set on the KPI the brand's goal with a date is on (00801). */
+  goal_ends_on?: string | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -448,12 +450,14 @@ export async function getKpiSnapshots(
   const supabase = await dbClient();
   const { data, error } = await supabase
     .from('kpi_definitions')
-    .select('kpi_key, target, timeframe, is_active')
+    .select('*')
     .eq('brand_id', brandId);
   if (error) throw new Error(error.message);
 
   const rows = (data ?? []) as KpiDefinitionRow[];
-  if (rows.length === 0) {
+  // Rows that only carry the brand's goal with a date (00801) don't set the
+  // KPIs up: a brand that never had any is still offered the ready-made set.
+  if (rows.every((r) => r.goal_ends_on)) {
     const { data: brand, error: brandError } = await supabase
       .from('brands')
       .select('kpi_setup_at')
@@ -461,7 +465,7 @@ export async function getKpiSnapshots(
       .maybeSingle();
     // Without the column (a database before 00163) nothing is offered.
     const everSetUp = brandError ? true : Boolean(brand?.kpi_setup_at);
-    return { configured: false, kpis: [], everSetUp };
+    if (rows.length === 0 || !everSetUp) return { configured: false, kpis: [], everSetUp };
   }
 
   // Only registry-known keys are computable. An unknown key (a KPI removed
@@ -592,7 +596,8 @@ export async function saveKpiFramework(
     .from('kpi_definitions')
     .update({ is_active: false, updated_at: now })
     .eq('brand_id', brandId)
-    .not('kpi_key', 'in', `(${entries.map((e) => e.key).join(',')})`);
+    // The leaderboard rank is no KPI here: it is only ever the goal's.
+    .not('kpi_key', 'in', `(${[...entries.map((e) => e.key), 'leaderboard_rank'].join(',')})`);
   if (deactivateErr) throw new Error(deactivateErr.message);
 
   // Getting started's KPI step (00196). The ready-made set appears on a visit

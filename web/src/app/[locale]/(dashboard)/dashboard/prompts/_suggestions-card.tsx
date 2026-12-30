@@ -138,7 +138,6 @@ import { PromptRulesDialog, PromptRulesLine } from './_prompt-rules';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
 import { OPEN_KEYWORDS_EVENT } from '@/lib/onboarding/first-week';
-import { FirstWeekWelcome } from '@/components/onboarding-guide/first-week-welcome';
 import { FirstListWriting } from './_first-list';
 import { FirstPromptsBar, OwnListStrip } from './_first-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
@@ -1129,7 +1128,7 @@ export function SuggestionsCard({
     setAdding(false);
   };
 
-  /** "Pick the rest for me": the best mix of the list, up to the first 25. */
+  /** "Pick the rest for me": the best mix of the list, up to its first prompts' number. */
   const handlePickRest = async () => {
     const missing = Math.min(firstGoal - firstPicked, room.left ?? Infinity);
     const rest = pickTheRest(pickable, missing);
@@ -2078,7 +2077,6 @@ export function SuggestionsCard({
             />
           )}
           {topicFirst.dialog}
-          {!onTopics && loaded && suggestions.length > 0 && <FirstWeekWelcome brandId={brandId} />}
           {rulesOpen && (
             <PromptRulesDialog
               brandId={brandId}

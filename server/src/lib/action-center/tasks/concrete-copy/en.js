@@ -875,4 +875,22 @@ export default {
     'Lower the bids or pause the terms for two weeks, and watch your sales',
   'review_paid_overlap.doneWhen':
     'You’ve decided to keep, lower or pause the spend on {paidPrompt}.',
+  'check_product_prices.title': 'Check the price of {products}',
+  'check_product_prices.where': 'Your store and product feed',
+  'check_product_prices.how.product': '{product}: AI shows {shown}, your catalog says {price}',
+  'check_product_prices.how.page':
+    'Open the product page and check that the price shown and the one in its structured data are your catalog’s',
+  'check_product_prices.how.feed':
+    'Check the same price in your product feed or merchant account, and have it read again if it is old',
+  'check_product_prices.doneWhen':
+    'The product page, its structured data and your feed give the same price for {products}.',
+  'link_in_stock_products.title': 'Link {products} to products in stock',
+  'link_in_stock_products.where': 'The sold-out products’ pages',
+  'link_in_stock_products.how.product':
+    '{product} (AI answers in 7 days: {n}): add a link to a similar product you have in stock',
+  'link_in_stock_products.how.link': '{product} (AI answers in 7 days: {n}): add links to {links}',
+  'link_in_stock_products.how.back':
+    'If a product is coming back, say when on its page, and update your feed as soon as it is in stock',
+  'link_in_stock_products.doneWhen':
+    'The page of {products} links to a product in stock, or the product is back in stock.',
 };

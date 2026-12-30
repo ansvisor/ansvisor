@@ -1,28 +1,30 @@
 ---
 title: Your first week
 route: /dashboard/prompts/suggestions
-keywords: [first week, first week bar, next step, 7 day plan, add my list, own prompt list, guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
+keywords: [questions are being asked now, first ranking, first week, first week bar, next step, 7 day plan, add my list, own prompt list, guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
 synonyms: [show me around, walkthrough, tutorial, onboarding tour]
 plan: starter
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.5.0
 approved: true
 sources: [web/src/lib/onboarding/first-week.ts, web/src/components/onboarding-guide/first-week.tsx, web/src/lib/onboarding/guide.ts, web/src/components/onboarding-guide/onboarding-guide.tsx, web/src/components/onboarding-guide/guide-windows.tsx]
 ---
 
-A new brand's first seven days are ten small steps in a bar at the top of every page: **Keywords**, **Suggestions**, **Tracked**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. Right after setup, a window shows what the week holds; **Start day 1** opens the first step.
+A new brand's first seven days are ten small steps in a bar at the top of every page: **Tracked**, **Suggestions**, **Keywords**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. Right after setup, **Tracked** opens with the first step's cards.
 
 ## How a step works
 
 On each step's page, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Next** and **Back** on the card move between them; **Next** may open a window for you, but tracks, writes or audits nothing by itself. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished.
 
-## Keywords and suggestions
+## Tracked, Suggestions and Keywords
 
-**Keywords** opens the window for your own list: type or paste one keyword per line, press **Group keywords**, then have prompts written. No list? Press *I have no keyword list, let me pick from ready suggestions*.
+**Tracked** shows the prompts from setup while AI is asked them. When the first answer is in, the card opens it with you.
 
-On **Suggestions**, press **+** on the questions that fit you. AI is asked each one right away. The bar under the list counts to 25, or as many as your plan tracks, and then how many AI has answered.
+**Suggestions** has more questions: setup's 25 count already, and the bar under the list goes on to 50, or as many as your plan tracks. Press **+** on those that fit you, or **Pick the rest for me**. AI is asked each one right away.
+
+**Keywords** is optional: type or paste one keyword per line, press **Group keywords**, then have prompts written. No list? Press *I have no list, go to the next step*. Once your 50 are picked, both steps are ticked by themselves.
 
 ## Content and Audit
 
@@ -40,7 +42,7 @@ On **Suggestions**, press **+** on the questions that fit you. AI is asked each 
 
 ## If you already have a prompt list
 
-Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 25.
+Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 50.
 
 ## How steps are ticked
 

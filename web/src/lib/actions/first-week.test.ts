@@ -7,7 +7,7 @@ const db = vi.hoisted(() => ({
   asked: [] as string[],
   upsert: vi.fn(),
 }));
-const mocks = vi.hoisted(() => ({ facts: vi.fn(), writable: vi.fn() }));
+const mocks = vi.hoisted(() => ({ facts: vi.fn(), writable: vi.fn(), room: vi.fn() }));
 
 function client(who: string) {
   return {
@@ -33,6 +33,7 @@ function client(who: string) {
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => client('person') }));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: client('admin') }));
 vi.mock('@/lib/actions/getting-started', () => ({ getGettingStartedFacts: mocks.facts }));
+vi.mock('@/lib/actions/prompt', () => ({ getPromptCapacity: mocks.room }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: mocks.writable }));
 
 import { getFirstWeek, markFirstWeekStep } from './first-week';
@@ -55,6 +56,7 @@ beforeEach(() => {
   db.asked = [];
   db.upsert.mockReset().mockResolvedValue({ error: null });
   mocks.facts.mockReset().mockResolvedValue(FACTS);
+  mocks.room.mockReset().mockResolvedValue({ maxPrompts: 250, used: 0 });
   mocks.writable.mockReset().mockResolvedValue(undefined);
 });
 
@@ -62,6 +64,7 @@ describe('getFirstWeek', () => {
   it('has nothing done for a new brand with one person', async () => {
     expect(await getFirstWeek('b1')).toEqual({
       tracked: 0,
+      goal: 50,
       keywords: false,
       explored: false,
       optimized: false,
@@ -100,6 +103,15 @@ describe('getFirstWeek', () => {
       marked: ['tracked'],
     });
     log.mockRestore();
+  });
+
+  it('counts up to what the plan leaves the brand, and to 50 with no limit or none read', async () => {
+    mocks.room.mockResolvedValue({ maxPrompts: 50, used: 20 });
+    expect(await getFirstWeek('b1')).toMatchObject({ goal: 30 });
+    mocks.room.mockResolvedValue({ maxPrompts: -1, used: 0 });
+    expect(await getFirstWeek('b1')).toMatchObject({ goal: 50 });
+    mocks.room.mockRejectedValue(new Error('down'));
+    expect(await getFirstWeek('b1')).toMatchObject({ goal: 50 });
   });
 
   it("reads nothing with the service role for a brand the person can't see", async () => {

@@ -248,17 +248,10 @@ export async function readSetupProgress(
 
 /**
  * Onboarding's analytics in setup after purchase: today's events and step
- * names, with this property; and `setup_flow` for setup in two steps
- * (two-step-setup.ts), so the two ways compare. Nothing is added to today's flow.
+ * names, with this property. Nothing is added to today's flow.
  */
-export function setupFlowProps(
-  afterPurchase: boolean,
-  twoSteps = false,
-): { setup_after_purchase?: true; setup_flow?: 'two_steps' } {
-  return {
-    ...(afterPurchase ? { setup_after_purchase: true as const } : {}),
-    ...(twoSteps ? { setup_flow: 'two_steps' as const } : {}),
-  };
+export function setupFlowProps(afterPurchase: boolean): { setup_after_purchase?: true } {
+  return afterPurchase ? { setup_after_purchase: true } : {};
 }
 
 /**

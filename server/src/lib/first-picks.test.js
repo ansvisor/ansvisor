@@ -65,7 +65,7 @@ describe('runFirstPicks', () => {
   });
 });
 
-describe('runFirstPicks after the first day, toward the first 25', () => {
+describe('runFirstPicks after the first day, toward the first 50', () => {
   const day = (n) => ({ untilGoal: true, now: Date.parse(CREATED) + n * 24 * 60 * 60 * 1000 });
   beforeEach(() => {
     deps.isFirstDay.mockResolvedValue(false);
@@ -78,7 +78,7 @@ describe('runFirstPicks after the first day, toward the first 25', () => {
     expect(await runFirstPicks('b1', deps, day(14))).toEqual({ skipped: 'not_new' });
   });
 
-  it('leaves them to the night past 25 prompts, or once its runs are used', async () => {
+  it('leaves them to the night past 50 prompts, or once its runs are used', async () => {
     const ids = (n) => Array.from({ length: n }, (_, i) => `p${i}`);
     deps.activePromptIds.mockResolvedValue(ids(FIRST_PICKS_GOAL + 1));
     expect(await runFirstPicks('b1', deps, day(1))).toEqual({ skipped: 'past_goal' });
@@ -106,7 +106,7 @@ describe('queueFirstPicks', () => {
     expect(run).toHaveBeenCalledWith('first', { priority: true });
   });
 
-  it('keeps a pick toward the first 25 when another add follows it', async () => {
+  it('keeps a pick toward the first 50 when another add follows it', async () => {
     deps.isFirstDay.mockResolvedValue(false);
     deps.brandCreatedAt.mockResolvedValue(new Date().toISOString());
     const run = vi.fn();

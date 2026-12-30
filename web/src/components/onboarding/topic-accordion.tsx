@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CopiedFrom } from '@/components/onboarding/setup-copy';
 import { cn } from '@/lib/utils';
 import { StageBadge } from '@/components/prompts/stage-badge';
 import type { TopicPromptPicks } from '@/lib/onboarding-prompt-picks';
@@ -22,6 +23,7 @@ type TopicPromptsData = TopicPromptPicks;
 
 export function TopicAccordion({
   data,
+  name = data.topic,
   defaultOpen = false,
   onRemoveTopic,
   onAddPrompt,
@@ -31,6 +33,8 @@ export function TopicAccordion({
   canPickAll = true,
 }: {
   data: TopicPromptsData;
+  /** What the topic is called, where it isn't its own name (prompts under none). */
+  name?: string;
   defaultOpen?: boolean;
   onRemoveTopic: () => void;
   onAddPrompt: (prompt: string) => void;
@@ -69,7 +73,7 @@ export function TopicAccordion({
           ) : (
             <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
           )}
-          <span className="font-medium">{data.topic}</span>
+          <span className="font-medium">{name}</span>
           <span className="text-xs text-muted-foreground">
             {t('topicCount', { picked, total: data.prompts.length })}
           </span>
@@ -81,7 +85,7 @@ export function TopicAccordion({
             className="h-7 px-2 text-xs"
             onClick={onPickAll}
             disabled={!canPickAll}
-            aria-label={t('selectTopic', { topic: data.topic })}
+            aria-label={t('selectTopic', { topic: name })}
           >
             {t('selectAll')}
           </Button>
@@ -93,14 +97,14 @@ export function TopicAccordion({
             className="h-7 px-2 text-xs"
             onClick={onClear}
             disabled={picked === 0}
-            aria-label={t('clearTopic', { topic: data.topic })}
+            aria-label={t('clearTopic', { topic: name })}
           >
             {t('clear')}
           </Button>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label={t('topicActions', { topic: data.topic })}
+            aria-label={t('topicActions', { topic: name })}
             className="p-1 rounded hover:bg-muted text-muted-foreground"
           >
             <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -128,7 +132,10 @@ export function TopicAccordion({
               )}
             >
               <Checkbox checked={p.picked} onCheckedChange={() => onTogglePrompt(idx)} />
-              <span className="text-sm flex-1">{p.text}</span>
+              <span className="text-sm flex-1">
+                {p.text}
+                {p.was && <CopiedFrom was={p.was} />}
+              </span>
               {/* The funnel stage it was written for (owner, 11 Dec 2026). */}
               {p.stage && <StageBadge stage={p.stage} />}
               {p.fromFile && (
@@ -140,7 +147,7 @@ export function TopicAccordion({
           ))}
           <div className="flex items-center gap-2 mt-2">
             <Input
-              aria-label={t('newPromptLabel', { topic: data.topic })}
+              aria-label={t('newPromptLabel', { topic: name })}
               placeholder={t('newPromptPlaceholder')}
               value={newPrompt}
               onChange={(e) => setNewPrompt(e.target.value)}
