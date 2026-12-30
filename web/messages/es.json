@@ -21870,6 +21870,8 @@
       "startedBody": "Las respuestas llegarán en los próximos minutos. Visibilidad muestra la ejecución sobre la marcha.",
       "failed": "No se pudo iniciar el seguimiento",
       "alreadyAnswered": "Estos Prompts ya tienen respuestas.",
+      "laterBody": "{count, plural, one {# prompt más se consultará} other {# prompts más se consultarán}} en la próxima ejecución diaria: se alcanzó el límite de hoy para rastrear al momento.",
+      "ceiling": "Se alcanzó el límite de hoy para rastrear al momento. Estos prompts se consultarán en la próxima ejecución diaria.",
       "bulkSome": "Rastrear {count} ahora",
       "bulkTitle": "{count, plural, one {Comenzar a rastrear el prompt seleccionado que aún no tiene respuestas} other {Comenzar a rastrear los # prompts seleccionados que aún no tienen respuestas}}",
       "resumedTracking": "{count, plural, one {Reanudado: rastreando # prompt ahora} other {Reanudados: rastreando # prompts ahora}}",

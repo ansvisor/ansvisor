@@ -145,6 +145,8 @@ export function useTrackNow({
           ? await trackPromptsNow(brandId, promptIds, { resumed })
           : await trackPromptsNow(brandId, promptIds);
         if (!result.ok) {
+          // The day's limit for tracking now (Enterprise), in the person's language.
+          const why = result.code === 'daily_ceiling' ? t('ceiling') : result.message;
           // The plan isn't active: the upgrade dialog, as the guarded buttons do.
           if (result.status === 402) failureToast('subscription');
           // Resumed all the same: the daily run tracks them (the plan's
@@ -152,17 +154,19 @@ export function useTrackNow({
           else if (resumed)
             toast.success(
               t('resumedLater', { count: promptIds.length }),
-              result.message ? { description: result.message } : undefined,
+              why ? { description: why } : undefined,
             );
-          else
-            toast.error(t('failed'), result.message ? { description: result.message } : undefined);
+          else toast.error(t('failed'), why ? { description: why } : undefined);
           return;
         }
         // Started, or answered meanwhile: either way, these have nothing left to start.
+        // Those left for the daily run aren't arriving: they stay in the count.
+        const later = new Set(result.jobId === null ? [] : result.later);
+        const sent = promptIds.filter((id) => !later.has(id));
         const at = Date.now();
         setAsked((prev) => ({
           brandId,
-          ids: new Set([...(prev?.brandId === brandId ? prev.ids : []), ...promptIds]),
+          ids: new Set([...(prev?.brandId === brandId ? prev.ids : []), ...sent]),
           at,
         }));
         if (result.jobId === null) {
@@ -170,10 +174,10 @@ export function useTrackNow({
           else toast.info(t('alreadyAnswered'));
           return;
         }
-        saveTrackingJob({ jobId: result.jobId, brandId, startedAt: at, promptIds });
+        saveTrackingJob({ jobId: result.jobId, brandId, startedAt: at, promptIds: sent });
         setStarted({ brandId, count: result.count });
         toast.success(t(resumed ? 'resumedTracking' : 'startedToast', { count: result.count }), {
-          description: t('startedBody'),
+          description: later.size > 0 ? t('laterBody', { count: later.size }) : t('startedBody'),
         });
       } finally {
         setStarting(false);

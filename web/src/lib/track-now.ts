@@ -27,8 +27,11 @@ async function authHeaders(): Promise<Record<string, string> | null> {
 }
 
 export type TrackNowResult =
-  /** Started: `count` prompts are being tracked now, in job `jobId`. */
-  | { ok: true; jobId: string; count: number }
+  /**
+   * Started: `count` prompts are being tracked now, in job `jobId`. `later`:
+   * those past the day's limit for tracking now, left for the next daily run.
+   */
+  | { ok: true; jobId: string; count: number; later?: string[] }
   /** Nothing to start: every prompt asked for has answers by now. */
   | { ok: true; jobId: null; count: 0 }
   /**
@@ -58,6 +61,7 @@ export async function trackPromptsNow(
     const body = (await res.json().catch(() => ({}))) as {
       jobId?: unknown;
       newCount?: unknown;
+      laterIds?: unknown;
       message?: unknown;
       code?: unknown;
     };
@@ -71,7 +75,10 @@ export async function trackPromptsNow(
     }
     const count = Number(body.newCount) || 0;
     if (count === 0 || typeof body.jobId !== 'string') return { ok: true, jobId: null, count: 0 };
-    return { ok: true, jobId: body.jobId, count };
+    const later = Array.isArray(body.laterIds)
+      ? body.laterIds.filter((id): id is string => typeof id === 'string')
+      : [];
+    return { ok: true, jobId: body.jobId, count, ...(later.length > 0 && { later }) };
   } catch {
     return { ok: false, status: 0, message: null, code: null };
   }

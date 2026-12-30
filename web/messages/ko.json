@@ -21847,6 +21847,8 @@
       "startedBody": "몇 분 내로 답변이 도착합니다. 진행되는 동안 가시성에 실행 상태가 표시됩니다.",
       "failed": "추적을 시작할 수 없습니다",
       "alreadyAnswered": "이러한 Prompt에는 이미 답변이 있습니다.",
+      "laterBody": "{count, plural, other {나머지 #개의 Prompt는 다음 일일 실행에서 질문됩니다.}} 오늘의 즉시 추적 한도에 도달했습니다.",
+      "ceiling": "오늘의 즉시 추적 한도에 도달했습니다. 이 Prompt들은 다음 일일 실행에서 질문됩니다.",
       "bulkSome": "지금 {count}개 추적",
       "bulkTitle": "{count, plural, other {아직 답변이 없는 선택된 Prompt #개 추적 시작}}",
       "resumedTracking": "{count, plural, other {재개됨: 프롬프트 #개를 지금 추적 중}}",

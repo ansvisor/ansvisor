@@ -21866,6 +21866,8 @@
       "startedBody": "Odpowiedzi pojawią się w ciągu najbliższych kilku minut. Widoczność pokazuje postęp procesu na bieżąco.",
       "failed": "Nie udało się rozpocząć śledzenia",
       "alreadyAnswered": "Te Prompty mają już odpowiedzi.",
+      "laterBody": "{count, plural, one {Jeszcze # prompt zostanie zadany} few {Jeszcze # prompty zostaną zadane} many {Jeszcze # promptów zostanie zadanych} other {Jeszcze # prompta zostanie zadane}} w następnym codziennym przebiegu: dzisiejszy limit natychmiastowego śledzenia został osiągnięty.",
+      "ceiling": "Dzisiejszy limit natychmiastowego śledzenia został osiągnięty. Te prompty zostaną zadane w następnym codziennym przebiegu.",
       "bulkSome": "Śledź teraz ({count})",
       "bulkTitle": "{count, plural, one {Rozpocznij śledzenie wybranego promptu bez odpowiedzi} few {Rozpocznij śledzenie # wybranych promptów bez odpowiedzi} many {Rozpocznij śledzenie # wybranych promptów bez odpowiedzi} other {Rozpocznij śledzenie # wybranego promptu bez odpowiedzi}}",
       "resumedTracking": "{count, plural, one {Wznowiono: śledzenie # promptu teraz} few {Wznowiono: śledzenie # promptów teraz} many {Wznowiono: śledzenie # promptów teraz} other {Wznowiono: śledzenie # promptu teraz}}",

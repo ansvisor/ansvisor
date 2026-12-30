@@ -10,6 +10,9 @@
  *   2. a per-brand daily on-demand cap, and
  *   3. a per-brand cooldown between on-demand runs.
  *
+ * A plan without a daily on-demand cap has a limit on how many prompts can be
+ * tracked now in a day instead (on-demand-ceiling.js).
+ *
  * Self-hosted installs (isCloud() === false) are unrestricted.
  *
  * Quota accounting keys off jobs whose `data` carries `onDemand: true`, so any
@@ -18,6 +21,8 @@
  */
 import supabaseAdmin from '../config/supabase.js';
 import { isCloud, getPlan, isSubscriptionActive } from '../config/plans.js';
+import { onDemandRoom } from './on-demand-ceiling.js';
+import { applyPlanOverrides } from './plan-guard.js';
 
 /**
  * Carries the HTTP status + JSON body a route should return when a run is
@@ -39,13 +44,15 @@ export class TrackingQuotaError extends Error {
  *
  * @param {string} brandId
  * @param {string} organizationId  the brand's organization_id
+ * @returns {Promise<{ room: number | null, org: object | null }>} `room`: the prompt locations
+ *   that can still be tracked now today, null without such a limit; `org`: the row it read
  */
 export async function enforceOnDemandTrackingQuota(brandId, organizationId) {
-  if (!isCloud()) return;
+  if (!isCloud()) return { room: null, org: null };
 
   const { data: org } = await supabaseAdmin
     .from('organizations')
-    .select('plan, subscription_status')
+    .select('plan, plan_overrides, subscription_status, weekly_tracking')
     .eq('id', organizationId)
     .single();
 
@@ -59,7 +66,7 @@ export async function enforceOnDemandTrackingQuota(brandId, organizationId) {
     });
   }
 
-  const plan = getPlan(org.plan);
+  const plan = applyPlanOverrides(getPlan(org.plan), org);
   const { maxDailyOnDemand, onDemandCooldownMinutes } = plan.limits;
 
   // Daily on-demand limit
@@ -109,4 +116,18 @@ export async function enforceOnDemandTrackingQuota(brandId, organizationId) {
       });
     }
   }
+
+  const room = await onDemandRoom(organizationId, plan);
+  if (room === 0) throw askedEnoughToday();
+  return { room, org };
+}
+
+/** Today's prompts to track now are used up: the next daily run asks the rest. */
+export function askedEnoughToday() {
+  return new TrackingQuotaError(429, {
+    success: false,
+    code: 'daily_ceiling',
+    message:
+      "Today's limit for tracking now is reached. These prompts are asked in the next daily run.",
+  });
 }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * POST /analyze-new with the prompt ids a bulk import sends (up to 1,000).
@@ -63,11 +63,21 @@ function builder(table) {
 
 vi.mock('../config/supabase.js', () => ({ default: { from: (table) => builder(table) } }));
 vi.mock('../lib/job-manager.js', () => ({ createJob, getJob: vi.fn(), cancelJob: vi.fn() }));
+const readActivePrompts = vi.hoisted(() => vi.fn());
+vi.mock('../lib/active-prompts.js', () => ({ readActivePrompts }));
 vi.mock('../lib/job-runner.js', () => ({ runTrackingJob }));
-vi.mock('../lib/tracking-quota.js', () => ({
-  enforceOnDemandTrackingQuota: vi.fn(),
-  TrackingQuotaError: class TrackingQuotaError extends Error {},
-}));
+const enforceOnDemandTrackingQuota = vi.hoisted(() => vi.fn());
+vi.mock('../lib/tracking-quota.js', () => {
+  class TrackingQuotaError extends Error {
+    statusCode = 429;
+    body = { success: false, code: 'daily_ceiling' };
+  }
+  return {
+    enforceOnDemandTrackingQuota,
+    TrackingQuotaError,
+    askedEnoughToday: () => new TrackingQuotaError(),
+  };
+});
 // The caller reaches the brand; the route reads whether it is paused from it.
 vi.mock('../lib/access.js', () => ({
   assertBrandAccess,
@@ -82,7 +92,13 @@ const { default: router } = await import('./tracking.js');
 const handler = router.stack.find((layer) => layer.route?.path === '/analyze-new').route.stack[0]
   .handle;
 
-async function analyzeNew(body) {
+const checkHandler = router.stack.find((layer) => layer.route?.path === '/check').route.stack[0]
+  .handle;
+
+const analyzeNew = (body) => call(handler, body);
+const check = (body) => call(checkHandler, body);
+
+async function call(route, body) {
   const res = {
     statusCode: 200,
     body: null,
@@ -101,7 +117,7 @@ async function analyzeNew(body) {
     log: { error: vi.fn() },
     app: { get: () => null },
   };
-  await handler(req, res);
+  await route(req, res);
   return res;
 }
 
@@ -242,5 +258,68 @@ describe("the tracking router's brand refusal", () => {
     const res = await analyzeNew({ brandId: 'b1', promptIds: ids.slice(0, 2) });
     expect(res.statusCode).toBe(500);
     expect(res.body).toMatchObject({ success: false });
+  });
+});
+
+describe('POST /analyze-new past the day’s limit for tracking now (00811)', () => {
+  beforeEach(() => {
+    failTable = null;
+    answers = [];
+    createJob.mockReset().mockResolvedValue({ id: 'job-1' });
+    assertBrandAccess.mockReset().mockResolvedValue({
+      brand: { id: 'b1', organization_id: 'org-1', is_demo: false, is_active: true },
+      orgId: 'org-1',
+      role: 'manager',
+    });
+  });
+  afterEach(() => enforceOnDemandTrackingQuota.mockReset());
+
+  it('tracks what fits and names those left for the daily run', async () => {
+    enforceOnDemandTrackingQuota.mockResolvedValue({ room: 600, org: {} });
+    const res = await analyzeNew({ brandId: 'b1', promptIds: ids });
+    expect(res.body).toMatchObject({ jobId: 'job-1', newCount: 600 });
+    expect(res.body.laterIds).toEqual(ids.slice(600));
+    expect(createJob.mock.calls[0][0].data.promptIds).toEqual(ids.slice(0, 600));
+  });
+
+  it('names none when all fit', async () => {
+    enforceOnDemandTrackingQuota.mockResolvedValue({ room: 1000, org: {} });
+    const res = await analyzeNew({ brandId: 'b1', promptIds: ids });
+    expect(res.body).toMatchObject({ newCount: 1000 });
+    expect(res.body).not.toHaveProperty('laterIds');
+  });
+  describe('POST /check, a run of the whole brand', () => {
+    const active = ids.slice(0, 5).map((id) => ({ id, regions: ['TR'] }));
+    beforeEach(() => {
+      readActivePrompts.mockReset().mockResolvedValue({ data: active, error: null });
+      // Two of the five have today's answers: three are left to ask.
+      answers = active
+        .slice(0, 2)
+        .map(({ id }) => ({ promptId: id, at: new Date().toISOString() }));
+    });
+
+    it('goes ahead when what is left to ask fits, and keeps what it was measured on', async () => {
+      enforceOnDemandTrackingQuota.mockResolvedValue({ room: 3, org: { plan: 'enterprise' } });
+      const res = await check({ brandId: 'b1' });
+      expect(res.statusCode).toBe(200);
+      expect(createJob.mock.calls[0][0].data.counted).toEqual(ids.slice(2, 5));
+    });
+
+    it('starts nothing when it does not fit', async () => {
+      enforceOnDemandTrackingQuota.mockResolvedValue({ room: 2, org: { plan: 'enterprise' } });
+      const res = await check({ brandId: 'b1' });
+      expect(res.statusCode).toBe(429);
+      expect(res.body.code).toBe('daily_ceiling');
+      expect(createJob).not.toHaveBeenCalled();
+    });
+
+    it('measures nothing without the limit, nor for one prompt', async () => {
+      enforceOnDemandTrackingQuota.mockResolvedValue({ room: null, org: {} });
+      await check({ brandId: 'b1' });
+      enforceOnDemandTrackingQuota.mockResolvedValue({ room: 1, org: {} });
+      await check({ brandId: 'b1', promptId: ids[0] });
+      expect(readActivePrompts).not.toHaveBeenCalled();
+      expect(createJob).toHaveBeenCalledTimes(2);
+    });
   });
 });

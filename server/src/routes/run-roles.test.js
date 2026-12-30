@@ -84,6 +84,7 @@ async function startApp() {
   vi.doMock('../lib/tracking-quota.js', () => ({
     enforceOnDemandTrackingQuota,
     TrackingQuotaError: class extends Error {},
+    askedEnoughToday: () => new Error('later'),
   }));
   vi.doMock('../lib/volume-analysis.js', () => ({
     mapVolumeRow: vi.fn(),

@@ -343,6 +343,10 @@ Before you click **Resume**, the bar says what it uses, such as "Uses 3 of your 
 
 Resumed prompts are tracked straight away, not at the next daily run. One already answered today isn't asked again.
 
+## How many prompts can be asked in a day
+
+On Enterprise, your prompts can be asked in up to twice your plan's prompt locations a day, the daily run included. So you can pause a full set of prompts and track another the same day. Past that, **Track now** and **Resume** still work, but the prompts over the limit are asked in the next daily run, and a message says how many. The daily run itself is never cut short. On Starter and Growth, each brand has a number of runs a day you can start yourself instead.
+
 ## Open a prompt or act on it
 
 Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Change topic…**, **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.

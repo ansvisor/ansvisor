@@ -21865,6 +21865,8 @@
       "startedBody": "回答は数分以内に届きます。進行中の実行状況は可視性で確認できます。",
       "failed": "追跡を開始できませんでした",
       "alreadyAnswered": "これらのPromptにはすでに回答があります。",
+      "laterBody": "{count, plural, other {残り # 件のPromptは次回の日次実行で質問されます。}}本日の即時トラッキングの上限に達しました。",
+      "ceiling": "本日の即時トラッキングの上限に達しました。これらのPromptは次回の日次実行で質問されます。",
       "bulkSome": "今すぐ{count}件を追跡",
       "bulkTitle": "{count, plural, other {まだ回答のない選択した#件のPromptの追跡を開始}}",
       "resumedTracking": "{count, plural, other {再開しました：#件のPromptを今すぐトラッキング中}}",

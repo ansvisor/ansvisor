@@ -21820,6 +21820,8 @@
       "startedBody": "答案将在接下来的几分钟内显示。可见度将随着运行实时更新。",
       "failed": "无法开始跟踪",
       "alreadyAnswered": "这些 Prompt 已有答案。",
+      "laterBody": "{count, plural, other {其余 # 个 Prompt 将在下一次每日运行中提问：}}今天的立即追踪上限已用完。",
+      "ceiling": "今天的立即追踪上限已用完。这些 Prompt 将在下一次每日运行中提问。",
       "bulkSome": "立即跟踪 {count} 个",
       "bulkTitle": "{count, plural, other {开始跟踪 # 个尚无答案的选定 Prompt}}",
       "resumedTracking": "{count, plural, other {已恢复：正在追踪 # 个提示词}}",

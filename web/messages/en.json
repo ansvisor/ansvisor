@@ -21851,6 +21851,8 @@
       "startedBody": "Answers arrive over the next minutes. Visibility shows the run as it goes.",
       "failed": "Couldn't start tracking",
       "alreadyAnswered": "These prompts have answers already.",
+      "laterBody": "{count, plural, one {# more prompt is} other {# more prompts are}} asked in the next daily run: today's limit for tracking now is reached.",
+      "ceiling": "Today's limit for tracking now is reached. The next daily run asks these prompts.",
       "bulkSome": "Track {count} now",
       "bulkTitle": "{count, plural, one {Start tracking the selected prompt with no answers yet} other {Start tracking the # selected prompts with no answers yet}}",
       "resumedTracking": "{count, plural, one {Resumed: tracking # prompt now} other {Resumed: tracking # prompts now}}",

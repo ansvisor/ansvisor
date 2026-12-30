@@ -21872,6 +21872,8 @@
       "startedBody": "Le risposte arriveranno nei prossimi minuti. Visibilità mostrerà l'esecuzione man mano che procede.",
       "failed": "Impossibile avviare il monitoraggio",
       "alreadyAnswered": "Questi prompt hanno già delle risposte.",
+      "laterBody": "{count, plural, one {Un altro prompt verrà interrogato} other {Altri # prompt verranno interrogati}} nella prossima esecuzione giornaliera: hai raggiunto il limite di oggi per il monitoraggio immediato.",
+      "ceiling": "Hai raggiunto il limite di oggi per il monitoraggio immediato. Questi prompt verranno interrogati nella prossima esecuzione giornaliera.",
       "bulkSome": "Monitora {count} ora",
       "bulkTitle": "{count, plural, one {Inizia a monitorare il prompt selezionato senza ancora risposte} other {Inizia a monitorare i # prompt selezionati senza ancora risposte}}",
       "resumedTracking": "{count, plural, one {Ripreso: monitoraggio di # prompt in corso} other {Ripresi: monitoraggio di # prompt in corso}}",
