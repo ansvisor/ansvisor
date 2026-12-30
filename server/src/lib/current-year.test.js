@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  FRESH_FIGURES_RULE,
   currentYear,
   promptYearRule,
   refreshYears,
+  todayLine,
   withoutYear,
   yearRule,
 } from './current-year.js';
@@ -135,5 +137,24 @@ describe('the generators', () => {
     // Onboarding's prompts and its topics' prompts; the suggestions' refresh
     // lives in prompt-suggestion-refresh.js.
     expect(source('../routes/prompts.js').match(/promptYearRule\(\)/g)).toHaveLength(2);
+  });
+});
+
+// A draft written on 29 December 2026 opened with 2025's market size.
+describe("a page's dated figures", () => {
+  it('are this year’s and next year’s at the end of a year, last year’s only early in one', () => {
+    expect(FRESH_FIGURES_RULE).toContain("From October to December: this year's, and next year's");
+    expect(FRESH_FIGURES_RULE).toContain("never last year's");
+    expect(FRESH_FIGURES_RULE).toContain('From January to September');
+    expect(FRESH_FIGURES_RULE).toContain('A forecast is said as a forecast');
+  });
+
+  it('are asked for wherever facts are written or looked up, with the day', () => {
+    // Its own line in RESEARCH_RULE (the writer, the fixes, a rewrite) and in the search's rules.
+    expect(source('./content-research.js').match(/\$\{FRESH_FIGURES_RULE\}/g)).toHaveLength(2);
+    for (const path of ['./content-writer.js', './content-agent.js', './content-research.js']) {
+      expect(source(path), path).toMatch(/return `\$\{todayLine\(/);
+    }
+    expect(todayLine(new Date('2026-12-29T22:00:00Z'))).toBe('Today is 2026-12-29.');
   });
 });

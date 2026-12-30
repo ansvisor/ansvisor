@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { NoObjectGeneratedError, generateObject } from 'ai';
 import * as cheerio from 'cheerio';
 import { z } from 'zod';
+import { todayLine } from './current-year.js';
 import supabaseAdmin from '../config/supabase.js';
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
@@ -1465,6 +1466,7 @@ export function buildFixPrompt({
   careful = '',
   livePage = '',
   ownPage = '',
+  today = new Date(),
 }) {
   const lines = passages.map((p, i) => {
     const locked = lockedKeys.has(passageKey(p.text)) ? ', LOCKED' : '';
@@ -1488,7 +1490,8 @@ export function buildFixPrompt({
   const over =
     (input.rules.some((r) => r.key === 'length') ? '' : overLengthLine(input.overLength)) ||
     lengthCapLine(input.lengthCap);
-  return `Brand: ${brand?.name || 'Unknown'}
+  return `${todayLine(today)}
+Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
 ${brand?.standards ? `\n${brand.standards}\n` : ''}

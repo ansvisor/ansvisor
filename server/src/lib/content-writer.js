@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { NoObjectGeneratedError, generateObject } from 'ai';
 import { z } from 'zod';
+import { todayLine } from './current-year.js';
 import supabaseAdmin from '../config/supabase.js';
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
@@ -549,6 +550,7 @@ export function buildWritePrompt({
   linkTargets = '',
   current = null,
   ownPage = '',
+  today = new Date(),
 }) {
   const { sources } = input;
   // An existing page's length now, when its Length is among the rules (as
@@ -585,7 +587,8 @@ export function buildWritePrompt({
             '\n',
           )}${more ? '\n(The page goes on; suggest changes only to the passages above.)' : ''}`
       : `Write a new page titled about: ${draft.title || 'the questions below'}.`;
-  return `Brand: ${brand?.name || 'Unknown'}
+  return `${todayLine(today)}
+Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
 ${brand?.standards ? `\n${brand.standards}\n` : ''}

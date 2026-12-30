@@ -4,8 +4,8 @@ route: /dashboard/content/editor
 keywords: [content editor, draft, placeholders, your input needed, side panel, instructions, sources, live page, rebuild brief, mark ready, mark published, history, export, site audit estimate, health claims, supplements, chat in the editor, chat tab, continued from your chat, from your chat, this draft, ctrl j, accepted suggestions, rejected suggestions, read your choices in the editor]
 synonyms: [write an article, edit a draft, page editor, finish a page]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-10
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -51,7 +51,7 @@ In a narrow editor, such as beside the side panel on a small screen, the numbere
 
 ## Facts and your input
 
-The Content Agent looks up the facts a page needs, such as a price or a statistic, and links each to its page, never a forum or a social post. A fact no trusted page has is left out.
+The Content Agent looks up the facts a page needs, such as a price or a statistic, and links each to its page, never a forum or a social post. A fact no trusted page has is left out. Figures about a period, such as a market's size, are the newest there is: from October on, this year's and next year's forecast instead of last year's.
 
 A fact it couldn't look up stays in square brackets for you, as do up to three only your brand has, such as your customer count. Each is tinted amber; **Your input needed** in the toolbar counts them and jumps to the next one, selected so you can type over it. A model's code, such as TX-400, is a name, not a fact.
 
