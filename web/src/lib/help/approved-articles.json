@@ -6838,8 +6838,6 @@
         "toolbar",
         "add column",
         "plus button",
-        "four columns",
-        "simple table",
         "first results",
         "who is ahead of me",
         "competitor ahead",
@@ -6956,7 +6954,9 @@
         "sometimes named",
         "named only sometimes",
         "unsteady prompts",
-        "on and off"
+        "on and off",
+        "all columns",
+        "hide columns"
       ],
       "synonyms": [
         "saved filters",
