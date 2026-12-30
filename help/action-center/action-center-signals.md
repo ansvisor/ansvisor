@@ -1,11 +1,11 @@
 ---
 title: Signals in the Action Center
 route: /dashboard/action-center/signals
-keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings, added prompts, same prompts]
+keywords: [signals, sometimes named, named only sometimes, strengthen your page, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings, added prompts, same prompts]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-12-29
-last_checked: 2026-12-27
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.5.0
 approved: true
@@ -30,6 +30,14 @@ Above the cards, a bar lists the findings Ansvisor is still watching, and for a 
 A fall or a rise from one week to the next is counted on the prompts asked in both weeks, on the same platform and location: visibility drops, coverage of a topic, a platform's mention rate, a competitor gaining or passing you. Adding, pausing or removing prompts raises no signal on its own. A prompt needs answers on 3 days of the earlier week to be compared, so new prompts join in after about a week.
 
 Because of this, a signal's numbers can differ from Visibility › Overview, which counts every prompt. The signal says **Counted on the prompts asked in both weeks**. Older signals without that line were counted on every prompt.
+
+## Topics you're named in only sometimes
+
+**Sometimes named: …** covers a topic where AI names your brand on some days and leaves it out on others, for at least three of its prompts. Each platform is judged by itself: named in 20 to 80% of the last 30 days' answers, and in under 70% of the last 7 days'. The signal shows both shares and lists the prompts.
+
+You are already close here, so a stronger page is usually a quicker win than a new subject. It feeds **Strengthen your page**, which optimizes the page you have, or creates one when no page of yours is linked or cited.
+
+Prompts named steadily in the last 7 days are never counted. Once fewer than three are left, the signal resolves by itself. A topic that already has a coverage signal, such as **Coverage dropped**, gets only that one.
 
 ## Signal status
 

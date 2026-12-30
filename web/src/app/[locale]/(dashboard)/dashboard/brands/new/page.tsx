@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -10,6 +10,13 @@ import { getPitchRoom, type PitchRoom } from '@/lib/actions/pitch-projects';
 import { PITCH_DAYS, PITCH_GRACE_DAYS, PITCH_PROMPT_CAP } from '@/lib/pitch-projects';
 import { viewerTimeZone } from '@/lib/time-zone';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
+import {
+  CopiedFrom,
+  CopiedMarkets,
+  hasPart,
+  SetupCopyBox,
+  SetupCopySummary,
+} from '@/components/onboarding/setup-copy';
 import { InfoTip } from '@/components/settings/info-tip';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
 import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
@@ -19,8 +26,29 @@ import { getPromptCapacity, savePromptSet } from '@/lib/actions/prompt';
 import { addCompetitor } from '@/lib/actions/competitor';
 import { addFeedSource } from '@/lib/actions/catalog';
 import { syncCatalogSource } from '@/lib/catalog-client';
-import { addCompetitorChoice, mergeCompetitorSuggestions } from '@/lib/competitor-list';
+import { applyBrandSetup, getBrandSetup } from '@/lib/actions/brand-setup-copy';
+import {
+  addCompetitorChoice,
+  bringCompetitors,
+  mergeCompetitorSuggestions,
+  type CompetitorChoice,
+} from '@/lib/competitor-list';
+import {
+  brandRenamer,
+  copiedCompetitors,
+  copiedPromptGroups,
+  copiedRegions,
+  copiedTopics,
+  DEFAULT_SETUP_PARTS,
+  inOneCountry,
+  pickFitting,
+  promptsFitting,
+  type BrandSetup,
+  type SetupPart,
+  type SetupParts,
+} from '@/lib/setup-copy';
 import { triggerTrackingCheck } from '@/lib/actions/tracking';
+import { openWeekStep } from '@/lib/onboarding/first-week-place';
 import { bootstrapBrandVolumes } from '@/lib/actions/volumes';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -28,16 +56,15 @@ import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
   SETUP_TOPICS_MAX,
   addTopicChoice,
-  canPickMore,
   clearPicks,
   keepTopicPrompts,
-  pickAll,
   pickedCount,
   promptRoom,
   sameTopics,
   tipLimit,
   topicsWithoutPrompts,
   pickOrigin,
+  type PromptPick,
   type TopicPromptPicks,
   type WrittenTopicPrompts,
 } from '@/lib/onboarding-prompt-picks';
@@ -141,7 +168,7 @@ const BRAND_ADD = frictionFlow('brand_add');
 
 export default function NewBrandPage() {
   const router = useRouter();
-  const { addBrand, setActiveBrand, updateBrand: updateBrandInStore } = useBrandStore();
+  const { brands, addBrand, setActiveBrand, updateBrand: updateBrandInStore } = useBrandStore();
   // A read-only workspace (plan not active), also when this page is opened
   // directly: the brand isn't created, the upgrade dialog opens instead.
   const { guard } = useUpgradeGate();
@@ -149,6 +176,8 @@ export default function NewBrandPage() {
   // Prompts past the plan's limit are saved waiting for a spot, not held back.
   const tWaiting = useTranslations('prompts.waiting');
   const t = useTranslations('brands.new');
+  const tCopy = useTranslations('brands.new.copy');
+  const format = useFormatter();
   const tMarket = useTranslations('marketPicker');
   const locale = useLocale();
   const serverError = useServerErrorText();
@@ -189,6 +218,16 @@ export default function NewBrandPage() {
     step === 1 && !isLoading,
   );
   const [usState, setUsState] = useState('');
+
+  // Step 1, optional: another brand's setup to start from (#4239).
+  const [sourceId, setSourceId] = useState<string | null>(null);
+  const [setup, setSetup] = useState<BrandSetup | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const [copyParts, setCopyParts] = useState<SetupParts>(DEFAULT_SETUP_PARTS);
+  const readingSetup = useRef<string | null>(null);
+  // What the steps were last filled in from, so Back → Continue keeps the
+  // person's own ticks unless the choice changed.
+  const filledFrom = useRef<string | null>(null);
 
   // Intermediate state
   const [createdBrand, setCreatedBrand] = useState<Brand | null>(null);
@@ -232,12 +271,8 @@ export default function NewBrandPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   // Step 5
-  interface CompetitorItem {
-    name: string;
-    domain: string;
-    selected: boolean;
-  }
-  const [suggestedCompetitors, setSuggestedCompetitors] = useState<CompetitorItem[]>([]);
+  const [suggestedCompetitors, setSuggestedCompetitors] = useState<CompetitorChoice[]>([]);
+  const competitorResearch = useRef<Promise<void> | null>(null);
   const [loadingCompetitors, setLoadingCompetitors] = useState(false);
   const [competitorSuggestError, setCompetitorSuggestError] = useState(false);
   const [ecommerceDetected, setEcommerceDetected] = useState(false);
@@ -287,7 +322,7 @@ export default function NewBrandPage() {
   // Auto-fetch competitor suggestions when arriving at step 5 with none loaded
   useEffect(() => {
     if (step === 5 && !loadingCompetitors && suggestedCompetitors.length === 0 && createdBrand) {
-      fetchCompetitorSuggestions();
+      startCompetitorResearch();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
@@ -338,6 +373,77 @@ export default function NewBrandPage() {
     .replace(/^https?:\/\//, '')
     .replace(/\/.*$/, '')
     .trim();
+
+  // ── Another brand's setup (#4239) ──
+
+  // The brands the person can see, as the brand switcher lists them.
+  const copySources = (brands ?? []).filter((b) => !b.isDemo && b.id !== createdBrand?.id);
+
+  const pickSource = async (brandId: string | null) => {
+    readingSetup.current = brandId;
+    setSourceId(brandId);
+    setSetup(null);
+    setCopyFailed(false);
+    if (!brandId) return;
+    const read = await getBrandSetup(brandId).catch(() => null);
+    // Another brand picked meanwhile.
+    if (readingSetup.current !== brandId) return;
+    setSetup(read && isPitch ? inOneCountry(read) : read);
+    setCopyFailed(!read);
+  };
+
+  const copies = (part: SetupPart) => setup !== null && copyParts[part] && hasPart(setup, part);
+  const rename = setup ? brandRenamer(setup, { name: brandName, domain }) : (text: string) => text;
+  const topicsCopied = setup && copies('topics') ? copiedTopics(setup, rename) : [];
+  const topicWas = new Map(topicsCopied.map((topic) => [topic.text, topic.was]));
+  // Every copied topic may stay ticked, with room for as many as usual besides.
+  const topicsMax = SETUP_TOPICS_MAX + topicsCopied.length;
+  const rivalsCopied =
+    setup && copies('competitors')
+      ? copiedCompetitors(setup, { name: brandName, domain })
+      : { list: [], self: null };
+  // The countries every prompt of the step is tracked in; null: the brand's own.
+  const marketRegions =
+    setup && copies('markets') ? copiedRegions(setup.regions, setup.region, region) : null;
+  /** The plan's places a prompt takes: one per country. */
+  const costOf = (pick: PromptPick) => (pick.regions ?? marketRegions ?? [region]).length;
+
+  /** Fills the steps that follow from the setup picked; whether it brought topics. */
+  const fillFromSetup = (): boolean => {
+    const from = setup
+      ? JSON.stringify([setup.brandId, copyParts, brandName.trim(), domain, region])
+      : null;
+    if (from === filledFrom.current) return topicsCopied.length > 0;
+    filledFrom.current = from;
+    setTopicPrompts([]);
+    const names = topicsCopied.map((topic) => topic.text);
+    setSuggestedTopics(names);
+    setSelectedTopics(new Set(names));
+    // Those copied before go; typed and suggested ones stay.
+    setSuggestedCompetitors((prev) =>
+      bringCompetitors(
+        prev.filter((c) => !c.fromFile),
+        rivalsCopied.list,
+      ),
+    );
+    return names.length > 0;
+  };
+
+  /** The rules, alerts and columns, written last; what couldn't be is named. */
+  const copyTheRest = async (brandId: string) => {
+    if (!setup) return;
+    const asked = { rules: copies('rules'), alerts: copies('alerts'), columns: copies('columns') };
+    const wanted = (['rules', 'alerts', 'columns'] as const).filter((part) => asked[part]);
+    if (wanted.length === 0) return;
+    const { failed } = await applyBrandSetup({
+      sourceId: setup.brandId,
+      brandId,
+      ...asked,
+    }).catch(() => ({ failed: wanted }));
+    if (failed.length === 0) return;
+    const what = format.list(failed.map((part) => tCopy(`part.${part}`)));
+    toast.warning(tCopy('applyFailed', { what }));
+  };
 
   // ── Step 1 → Step 3 transition: create brand ──
 
@@ -417,9 +523,11 @@ export default function NewBrandPage() {
         void detectBrandType(brand.id);
       }
 
+      const changed = filledFrom.current;
+      const brought = fillFromSetup();
       setStep(3);
 
-      if (suggestedTopics.length === 0) {
+      if (!brought && (suggestedTopics.length === 0 || changed !== filledFrom.current)) {
         fetchTopicSuggestions();
       }
     } catch (err) {
@@ -462,7 +570,7 @@ export default function NewBrandPage() {
       const next = new Set(prev);
       if (next.has(topic)) {
         next.delete(topic);
-      } else if (next.size < SETUP_TOPICS_MAX) {
+      } else if (next.size < topicsMax) {
         next.add(topic);
       }
       return next;
@@ -471,8 +579,8 @@ export default function NewBrandPage() {
 
   // What Continue takes along: the ticks, and a topic still sitting in the
   // field. Someone who typed theirs and never pressed "+" isn't stuck.
-  const chosenTopics = addTopicChoice(suggestedTopics, selectedTopics, customTopic);
-  const topicsFull = selectedTopics.size >= SETUP_TOPICS_MAX;
+  const chosenTopics = addTopicChoice(suggestedTopics, selectedTopics, customTopic, topicsMax);
+  const topicsFull = selectedTopics.size >= topicsMax;
 
   const addCustomTopic = () => {
     if (!customTopic.trim() || topicsFull) return;
@@ -493,7 +601,24 @@ export default function NewBrandPage() {
       // the prompts made already stay, ticks and prompts typed in with them,
       // and only topics with none yet get new ones; the same topics saved
       // already aren't saved again.
-      const toWrite = topicsWithoutPrompts(topicPrompts, topicNames);
+      // Copied prompts come ticked below; a copied topic without any stays
+      // empty, as it was, so only topics added here get new prompts.
+      const copied =
+        setup && copies('prompts')
+          ? copiedPromptGroups(
+              setup,
+              copies('topics') ? topicNames : null,
+              rename,
+              copies('markets') ? { region } : null,
+            )
+          : [];
+      const onStep = [
+        ...topicPrompts,
+        ...copied.filter((group) => !topicPrompts.some((g) => g.topic === group.topic)),
+      ];
+      const toWrite = topicsWithoutPrompts(onStep, topicNames).filter(
+        (topic) => !(copies('prompts') && topicWas.has(topic)),
+      );
       if (!sameTopics(savedTopics.current, topicNames)) {
         // Until saved: a failure may have deleted the old ones.
         savedTopics.current = null;
@@ -523,8 +648,23 @@ export default function NewBrandPage() {
         written = generated;
         capacity = read;
         if (read) setPromptCapacity(read);
+      } else if (!capacity) {
+        // Copied prompts are ticked within the plan's room.
+        capacity = await getPromptCapacity(createdBrand.id).catch(() => null);
+        if (capacity) setPromptCapacity(capacity);
       }
-      setTopicPrompts(keepTopicPrompts(topicPrompts, topicNames, written, promptRoom(capacity)));
+      const room = promptRoom(capacity);
+      const places = marketRegions?.length ?? 1;
+      const groups = keepTopicPrompts(
+        onStep,
+        // The prompts without a topic (''), kept last.
+        onStep.some((group) => group.topic === '') ? [...topicNames, ''] : topicNames,
+        written,
+        room === null ? null : Math.floor(room / places),
+      );
+      const isNew = (topic: string) =>
+        copied.some((g) => g.topic === topic) && !topicPrompts.some((g) => g.topic === topic);
+      setTopicPrompts(pickFitting(groups, room, costOf, (group) => isNew(group.topic)));
       setStep(4);
     } catch (err) {
       console.error('Prompt generation error:', err);
@@ -537,6 +677,25 @@ export default function NewBrandPage() {
 
   // ── Step 4 → Step 5: save prompts + fetch competitors ──
 
+  // Where a prompt is asked: the copied platforms the plan and the brand can
+  // use, or every one of the plan's when none of them can be.
+  const targetsOf = (platforms = setup?.platforms, models = setup?.models) => {
+    const all = {
+      platforms: activeScrapers.map((s) => s.id),
+      models: activeModels.map((m) => m.id),
+    };
+    if (!copies('markets')) return all;
+    const kept = {
+      platforms: all.platforms.filter(
+        (id) =>
+          platforms?.includes(id) &&
+          (id !== 'chatgpt-shopping' || createdBrand?.shoppingModeEnabled),
+      ),
+      models: all.models.filter((id) => models?.includes(id)),
+    };
+    return kept.platforms.length + kept.models.length > 0 ? kept : all;
+  };
+
   const handleSavePromptsAndContinue = async () => {
     if (!createdBrand) return;
     setIsLoading(true);
@@ -546,12 +705,13 @@ export default function NewBrandPage() {
         tp.prompts
           .filter((p) => p.picked)
           .map((pick) => ({ ...pick, addedFrom: pickOrigin(pick, tp.topic) }))
-          .map(({ text, stage, addedFrom }) => ({
+          .map(({ text, stage, addedFrom, tags, regions, platforms, models }) => ({
             text,
             category: tp.topic,
-            platforms: activeScrapers.map((s) => s.id),
-            models: activeModels.map((m) => m.id),
+            ...targetsOf(platforms, models),
             isActive: true,
+            ...(tags && { tags }),
+            ...((regions ?? marketRegions) && { regions: regions ?? marketRegions ?? [] }),
             // The stage it was written for, kept on the prompt (00610).
             funnelStage: stage ?? null,
             addedFrom,
@@ -583,7 +743,7 @@ export default function NewBrandPage() {
       trackSavedWaiting('new_brand', result.waiting ?? 0);
 
       setStep(5);
-      fetchCompetitorSuggestions();
+      startCompetitorResearch();
     } catch {
       BRAND_ADD.failed();
       setSaveError(t('errors.savePrompts'));
@@ -593,6 +753,12 @@ export default function NewBrandPage() {
   };
 
   // ── Competitor suggestion ──
+
+  // Kept, so Finish waits for it when copied competitors let it be pressed
+  // first: the research also finds whether the brand sells online.
+  const startCompetitorResearch = () => {
+    competitorResearch.current = fetchCompetitorSuggestions();
+  };
 
   const fetchCompetitorSuggestions = async () => {
     setLoadingCompetitors(true);
@@ -736,6 +902,7 @@ export default function NewBrandPage() {
     try {
       // Shopping mode first, if it is still going on: the first run should
       // track ChatGPT Shopping on every prompt, not some of them.
+      await competitorResearch.current;
       await ecommerceSetup.current;
       const selected = takePendingCompetitor().filter((c) => c.selected);
       if (selected.length > 0) {
@@ -743,6 +910,8 @@ export default function NewBrandPage() {
           selected.map((c) => addCompetitor(createdBrand.id, { name: c.name, domain: c.domain })),
         );
       }
+
+      await copyTheRest(createdBrand.id);
 
       // The first run's job, for the landing: Tracked Prompts shows its progress.
       let jobId: string | null = null;
@@ -767,6 +936,8 @@ export default function NewBrandPage() {
       await bootstrapBrandVolumes(createdBrand.id);
 
       BRAND_ADD.completed();
+      // Its first week's cards open on Tracked Prompts, where this lands.
+      openWeekStep(createdBrand.id, 'tracked');
       toast.success(t('toasts.setupComplete'));
       // The new brand's Tracked Prompts (config/home.ts): it has no answers
       // yet, so never Visibility's Overview, even in a workspace that has.
@@ -813,7 +984,14 @@ export default function NewBrandPage() {
 
   // Select all ticks within the plan's room; both act on one topic, given its index.
   const pickAllPrompts = (topicIndex?: number) => {
-    setTopicPrompts((prev) => pickAll(prev, promptRoom(promptCapacity), topicIndex));
+    setTopicPrompts((prev) =>
+      pickFitting(
+        prev,
+        promptRoom(promptCapacity),
+        costOf,
+        topicIndex === undefined ? undefined : (_, i) => i === topicIndex,
+      ),
+    );
   };
 
   const clearPrompts = (topicIndex?: number) => {
@@ -827,7 +1005,23 @@ export default function NewBrandPage() {
   // Prompts this brand may save before hitting the org's plan cap (null =
   // unknown or unlimited); over that, Continue is disabled with an inline hint.
   const promptLimit = promptRoom(promptCapacity);
-  const overPrompts = promptLimit !== null ? Math.max(0, totalPrompts - promptLimit) : 0;
+  const ticked = topicPrompts.flatMap((tp) => tp.prompts.filter((p) => p.picked));
+  const overPrompts = totalPrompts - promptsFitting(ticked.map(costOf), promptLimit);
+  // Whether Select all (or a topic's) would tick anything more.
+  const canPick = (topicIndex?: number) =>
+    pickedCount(
+      pickFitting(
+        topicPrompts,
+        promptLimit,
+        costOf,
+        topicIndex === undefined ? undefined : (_, i) => i === topicIndex,
+      ),
+    ) > totalPrompts;
+  // With copied prompts: how many of the step's fit the plan, from none ticked.
+  const hasCopied = topicPrompts.some((tp) => tp.prompts.some((p) => p.copied));
+  const fitting = hasCopied
+    ? pickedCount(pickFitting(clearPicks(topicPrompts), promptLimit, costOf))
+    : 0;
 
   // ── Step 1: Brand info and market ──
 
@@ -866,6 +1060,19 @@ export default function NewBrandPage() {
                 })}
               </p>
             </div>
+          )}
+
+          {copySources.length > 0 && (
+            <SetupCopyBox
+              brands={copySources}
+              sourceId={sourceId}
+              setup={setup}
+              loading={sourceId !== null && !setup && !copyFailed}
+              failed={copyFailed}
+              parts={copyParts}
+              onPick={(brandId) => void pickSource(brandId)}
+              onPartsChange={setCopyParts}
+            />
           )}
 
           <div data-guide="new-brand" className="space-y-4">
@@ -1010,6 +1217,7 @@ export default function NewBrandPage() {
                 !brandName.trim() ||
                 !website.trim() ||
                 isLoading ||
+                (sourceId !== null && !setup && !copyFailed) ||
                 Boolean(pitchRefused) ||
                 (isPitch && pitchRoom !== null && pitchRoom.refusal !== null)
               }
@@ -1044,17 +1252,23 @@ export default function NewBrandPage() {
             <div className="lg:col-span-3 space-y-6">
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">{t('step3.title')}</h1>
-                <div className="flex items-center gap-2 mt-3">
-                  <span className="text-sm text-muted-foreground">{t('step3.selectUpTo')}</span>
-                  <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full bg-primary rounded-full transition-all"
-                      style={{
-                        width: `${(selectedTopics.size / 10) * 100}%`,
-                      }}
-                    />
+                {setup && topicsCopied.length > 0 ? (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {tCopy('topicsNote', { brand: setup.name })}
+                  </p>
+                ) : (
+                  <div className="flex items-center gap-2 mt-3">
+                    <span className="text-sm text-muted-foreground">{t('step3.selectUpTo')}</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{
+                          width: `${(selectedTopics.size / 10) * 100}%`,
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {loadingTopics ? (
@@ -1098,7 +1312,14 @@ export default function NewBrandPage() {
                         >
                           {isSelected && <Check className="h-3 w-3" />}
                         </div>
-                        {topic}
+                        {topicWas.get(topic) ? (
+                          <span className="min-w-0">
+                            {topic}
+                            <CopiedFrom was={topicWas.get(topic) ?? ''} />
+                          </span>
+                        ) : (
+                          topic
+                        )}
                       </button>
                     );
                   })}
@@ -1208,6 +1429,19 @@ export default function NewBrandPage() {
             )}
           </div>
 
+          {hasCopied && setup && (
+            <p data-slot="copied-prompts-note" className="mb-4 text-sm">
+              {fitting < offeredPrompts
+                ? tCopy('promptsFit', { fit: fitting, count: offeredPrompts })
+                : tCopy('promptsAll', { brand: setup.name })}
+            </p>
+          )}
+          {setup && marketRegions && (
+            <div className="mb-4">
+              <CopiedMarkets setup={setup} regions={marketRegions} />
+            </div>
+          )}
+
           {overPrompts > 0 && (
             <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
               {tWaiting('brandNote', { room: promptLimit ?? 0, count: overPrompts })}
@@ -1226,7 +1460,7 @@ export default function NewBrandPage() {
               <p data-slot="prompt-count" className="text-xs text-muted-foreground">
                 {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
               </p>
-              {promptLimit !== null && promptLimit < offeredPrompts && (
+              {!hasCopied && promptLimit !== null && promptLimit < offeredPrompts && (
                 <p className="text-xs text-muted-foreground">
                   {tPrompts('selectAllRoom', { room: promptLimit })}
                 </p>
@@ -1237,7 +1471,7 @@ export default function NewBrandPage() {
                 size="sm"
                 variant="outline"
                 onClick={() => pickAllPrompts()}
-                disabled={!canPickMore(topicPrompts, promptLimit)}
+                disabled={!canPick()}
               >
                 {tPrompts('selectAll')}
               </Button>
@@ -1262,13 +1496,14 @@ export default function NewBrandPage() {
               <TopicAccordion
                 key={`${tp.topic}-${idx}`}
                 data={tp}
+                name={tp.topic || tCopy('noTopic')}
                 defaultOpen={idx === 0}
                 onRemoveTopic={() => removeTopic(idx)}
                 onAddPrompt={(p) => addPromptToTopic(idx, p)}
                 onTogglePrompt={(pi) => togglePrompt(idx, pi)}
                 onPickAll={() => pickAllPrompts(idx)}
                 onClear={() => clearPrompts(idx)}
-                canPickAll={canPickMore(topicPrompts, promptLimit, idx)}
+                canPickAll={canPick(idx)}
               />
             ))}
             {topicPrompts.length === 0 && (
@@ -1328,6 +1563,17 @@ export default function NewBrandPage() {
 
           {ecommerceDetected && <EcommerceNote brandName={brandName.trim()} />}
 
+          {setup && (
+            <div className="mb-6 space-y-2 empty:hidden">
+              <SetupCopySummary setup={setup} parts={copyParts} onPartsChange={setCopyParts} />
+              {rivalsCopied.self && (
+                <p data-slot="self-left-out" className="text-sm text-muted-foreground">
+                  {tCopy('selfLeftOut', { name: rivalsCopied.self })}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* First, and outside the loading state: people arrive knowing their
               rivals and should not have to wait for, or scroll past, ours. */}
           <div className="mb-6 space-y-2">
@@ -1358,7 +1604,8 @@ export default function NewBrandPage() {
             </div>
           </div>
 
-          {loadingCompetitors ? (
+          {/* Copied competitors are there at once; the suggestions join them. */}
+          {loadingCompetitors && rivalsCopied.list.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
               <Sparkles className="h-5 w-5 animate-pulse" />
               <span key={competitorLoadingMsg} className="text-sm animate-in fade-in duration-500">
@@ -1370,7 +1617,7 @@ export default function NewBrandPage() {
               {competitorSuggestError && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
                   <span>{t('step5.suggestError')}</span>
-                  <Button variant="outline" size="sm" onClick={fetchCompetitorSuggestions}>
+                  <Button variant="outline" size="sm" onClick={startCompetitorResearch}>
                     {t('tryAgain')}
                   </Button>
                 </div>

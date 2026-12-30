@@ -72,6 +72,8 @@ export const METRIC_UNITS: Record<SignalMetric, SignalUnit> = {
  * `subject` naming the competitor, platform or location.
  */
 export type FigureRole =
+  /** One metric over windows of different lengths: `window` says which. */
+  | 'window'
   | 'before'
   | 'after'
   /** The earlier result days of a window, and its latest few. */
@@ -101,6 +103,8 @@ export interface SignalFigure {
    * finding sets 14 days of AI sessions beside 28 days of search clicks.
    */
   period?: ChangePeriod;
+  /** The window a `window` figure covers. */
+  window?: ChangePeriod;
 }
 
 /**
@@ -258,6 +262,16 @@ export function signalChange(signal: Signal): SignalChange | null {
         ],
       };
     }
+    case 'topic_unsteady':
+      // Two windows of the same answers, side by side: no before and after.
+      if (prev === null || cur === null) return null;
+      return {
+        period: 'last_30_days',
+        figures: [
+          { metric: 'mention_rate', role: 'window', value: prev, window: 'last_30_days' },
+          { metric: 'mention_rate', role: 'window', value: cur, window: 'last_7_days' },
+        ],
+      };
     case 'platform_gap':
       if (prev === null || cur === null) return null;
       return {

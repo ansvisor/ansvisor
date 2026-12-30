@@ -1000,4 +1000,23 @@ export default {
     'Obniż stawki lub wstrzymaj te hasła na dwa tygodnie i obserwuj sprzedaż',
   'review_paid_overlap.doneWhen':
     'Podjęto decyzję, czy utrzymać, obniżyć, czy wstrzymać wydatki na Prompt {paidPrompt}.',
+  'check_product_prices.title': 'Sprawdź cenę: {products}',
+  'check_product_prices.where': 'Twój sklep i feed produktowy',
+  'check_product_prices.how.product': '{product}: AI pokazuje {shown}, w katalogu jest {price}',
+  'check_product_prices.how.page':
+    'Otwórz stronę produktu i sprawdź, czy widoczna cena i cena w danych strukturalnych zgadzają się z katalogiem',
+  'check_product_prices.how.feed':
+    'Sprawdź tę samą cenę w feedzie produktowym lub na koncie sprzedawcy i zleć ponowny odczyt, jeśli jest stara',
+  'check_product_prices.doneWhen':
+    'Strona produktu, jej dane strukturalne i feed podają tę samą cenę: {products}.',
+  'link_in_stock_products.title': 'Podlinkuj dostępne produkty przy {products}',
+  'link_in_stock_products.where': 'Strony wyprzedanych produktów',
+  'link_in_stock_products.how.product':
+    '{product} (odpowiedzi AI w 7 dni: {n}): dodaj link do podobnego dostępnego produktu',
+  'link_in_stock_products.how.link':
+    '{product} (odpowiedzi AI w 7 dni: {n}): dodaj linki do {links}',
+  'link_in_stock_products.how.back':
+    'Jeśli produkt wróci, podaj termin na jego stronie i zaktualizuj feed, gdy tylko będzie dostępny',
+  'link_in_stock_products.doneWhen':
+    'Strona produktu prowadzi do dostępnego produktu albo produkt znów jest dostępny: {products}.',
 };

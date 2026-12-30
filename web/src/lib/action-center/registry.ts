@@ -47,6 +47,7 @@ export type ActionKind =
   | 'expand_prompt_visibility'
   | 'capture_high_demand_prompts'
   | 'expand_topic_visibility'
+  | 'steady_topic_visibility'
   | 'capture_fanout_opportunities'
   | 'increase_authority_citations'
   | 'expand_platform_visibility'
@@ -90,7 +91,11 @@ export type ActionKind =
   // Canonical tags missing or pointing where they shouldn't (F14, AC plan P-11).
   | 'fix_canonical_tags'
   // Google ads on prompts AI already picks the brand for (F15, Ads Phase 1 P4).
+  // Sold-out products AI recommends (F17, #4233).
+  | 'link_sold_out_products'
   | 'review_paid_overlap'
+  // Products AI shows at another price than the catalog's (F16, #4232).
+  | 'fix_answer_prices'
   | 'fix_content_gaps'
   | 'fix_outdated_content'
   | 'fix_entity_signals'
@@ -302,6 +307,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'expand_prompt_visibility',
   'capture_high_demand_prompts',
   'expand_topic_visibility',
+  'steady_topic_visibility',
   'capture_fanout_opportunities',
   'increase_authority_citations',
   'expand_platform_visibility',
@@ -341,7 +347,9 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'fix_crawler_access',
   'fix_structured_data',
   'fix_canonical_tags',
+  'link_sold_out_products',
   'review_paid_overlap',
+  'fix_answer_prices',
   'fix_content_gaps',
   'fix_outdated_content',
   'fix_entity_signals',

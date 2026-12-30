@@ -2,8 +2,10 @@
 
 import { z } from 'zod';
 import { normalizeTags, planBulkTagChange } from '../prompt-tags';
+import { putInTrash, TrashTooLong } from '@/lib/trash';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { parseUnsteadyPrompts, type UnsteadyPrompts } from '@/lib/unsteady-prompts';
 import type { PromptSet, Prompt, AIPlatform, PromptVolume } from '@/types';
 import { ORG_PLAN_COLUMNS, getOrgPlan, planFromOrgRow } from '@/lib/guards/plan-guard';
 import { promptPlatformsAllowed } from '@/lib/guards/plan-row';
@@ -1665,17 +1667,25 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
   return { ok: true, paused: result.paused };
 }
 
-export async function deletePrompt(id: string): Promise<void> {
+/**
+ * Moves a prompt to the trash with its history (#4240, 00797): it leaves
+ * tracking and the plan's count at once, and can come back for 30 days.
+ * `tooLong`: its history outran the database's time limit, and it stayed.
+ */
+export async function deletePrompt(id: string): Promise<{ tooLong: boolean }> {
   await assertWritable();
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from('prompts')
-    .delete()
-    .eq('id', id)
-    .select(CHANGED_PROMPT);
-  if (error) throw new Error(error.message);
+  // Read first: the activity log names it, and it leaves the table.
+  const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).eq('id', id);
+  try {
+    if (!(await putInTrash(supabase, 'prompt', id))) throw new Error('forbidden');
+  } catch (error) {
+    if (error instanceof TrashTooLong) return { tooLong: true };
+    throw error;
+  }
   await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
+  return { tooLong: false };
 }
 
 export type SetPromptsActiveResult =
@@ -2048,16 +2058,16 @@ export async function setPromptsFrequency(
 }
 
 /**
- * Delete a few prompts and their history in one write, once the undo window
- * has passed (PROMPT-006). Each prompt's answers and citations go with it, so
+ * Move a few prompts and their history to the trash (#4240), once the undo
+ * window has passed (PROMPT-006). Each prompt's answers and citations go with it, so
  * a call takes at most PROMPT_DELETE_BATCH prompts and the page calls it in
  * turn (deleteInBatches); a whole page at once outran the statement timeout
- * on big brands. Returns the ids actually deleted: RLS quietly leaves out any
- * the caller can't delete. Errors come back as values.
+ * on big brands. Returns the ids actually deleted, without any the caller
+ * can't delete, and stops at one that fails. Errors come back as values.
  */
 export async function deletePrompts(
   ids: string[],
-): Promise<{ deletedIds: string[] } | { error: string }> {
+): Promise<{ deletedIds: string[]; tooLong?: boolean } | { error: string }> {
   await assertWritable();
   if (ids.length === 0) return { deletedIds: [] };
   if (ids.length > PROMPT_DELETE_BATCH) {
@@ -2065,14 +2075,28 @@ export async function deletePrompts(
   }
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from('prompts')
-    .delete()
-    .in('id', ids)
-    .select(CHANGED_PROMPT);
-  if (error) return { error: error.message };
-  await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
-  return { deletedIds: (data ?? []).map((row) => row.id as string) };
+  // Read first: the activity log names them, and they leave the table.
+  const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).in('id', ids);
+  const deletedIds: string[] = [];
+  let failed: string | null = null;
+  let tooLong = false;
+  for (const id of ids) {
+    try {
+      if (await putInTrash(supabase, 'prompt', id)) deletedIds.push(id);
+    } catch (error) {
+      if (error instanceof TrashTooLong) tooLong = true;
+      else failed = error instanceof Error ? error.message : String(error);
+      break;
+    }
+  }
+  await logChangedPrompts(
+    supabase,
+    'deleted',
+    ((data ?? []) as ChangedPromptRow[]).filter((row) => deletedIds.includes(row.id)),
+  );
+  return failed && deletedIds.length === 0
+    ? { error: failed }
+    : { deletedIds, ...(tooLong && { tooLong }) };
 }
 
 export async function deletePromptSet(id: string): Promise<void> {
@@ -2102,6 +2126,12 @@ export interface PromptsPageData {
    * unread: the rows look as they always did.
    */
   improving: Record<string, ImprovingAction>;
+  /**
+   * The prompts AI names the brand in only sometimes, with the platforms
+   * (00803): the last 30 days, whatever the window. Null when unread. Read
+   * with the rows, so their label never lands after them.
+   */
+  unsteady?: UnsteadyPrompts | null;
   /**
    * With `withoutAnswers`: the active prompts with no answers yet (Track
    * now), null when unread; undefined when not asked for.
@@ -2197,6 +2227,7 @@ export async function getPromptsPageData(
     [visibility, positionRows],
     volumesResult,
     improving,
+    unsteady,
     withoutAnswers,
     tableViews,
   ] = await Promise.all([
@@ -2261,6 +2292,10 @@ export async function getPromptsPageData(
           return {} as Record<string, ImprovingAction>;
         },
       ),
+    getUnsteadyPrompts(brandId, opts?.region).catch((err: unknown) => {
+      console.error('[prompts] unsteady prompts read failed, rendering without them:', err);
+      return null;
+    }),
     opts?.withoutAnswers
       ? createClient()
           .then((supabase) => readUnansweredPromptIds(supabase, brandId))
@@ -2302,9 +2337,25 @@ export async function getPromptsPageData(
     volumesDegraded: volumesResult.degraded,
     visibilityDegraded: visibility.degraded,
     improving,
+    unsteady,
     ...(withoutAnswers !== undefined ? { withoutAnswers } : {}),
     ...(tableViews !== undefined ? { tableViews } : {}),
   };
+}
+
+/** The prompts named only sometimes (00803); null on a database before it. */
+async function getUnsteadyPrompts(
+  brandId: string,
+  region?: string,
+): Promise<UnsteadyPrompts | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('unsteady_prompts', {
+    p_brand_id: brandId,
+    p_region: region || undefined,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseUnsteadyPrompts(data);
 }
 
 /**

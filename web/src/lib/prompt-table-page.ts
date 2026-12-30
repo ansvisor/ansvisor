@@ -15,6 +15,7 @@ import { stageSummaries, type StageFilter, type StageSummary } from '@/lib/promp
 import { matrixLocations } from '@/lib/prompt-location-matrix';
 import { countByStatus, promptStatus, type PromptStatusFilter } from '@/lib/prompt-status';
 import type { PromptMoveSets } from '@/lib/prompt-moves';
+import { unsteadyByPrompt } from '@/lib/unsteady-prompts';
 import { countPlatforms, platformPrompts } from '@/lib/prompt-platform-filter';
 import {
   countPerformance,
@@ -90,6 +91,8 @@ export interface PromptTablePage {
   volumes: PromptVolume[];
   demand: Record<string, PromptDemandDetail>;
   improving: PromptsPageData['improving'];
+  /** Of them, those AI names the brand in only sometimes; null when unread. */
+  unsteady?: PromptsPageData['unsteady'];
   /** Rows matching the search and filters, on every page. */
   total: number;
   page: number;
@@ -143,6 +146,9 @@ export function buildPromptTablePage(
   const stageOf = (p: Prompt): FunnelStage | null =>
     stageOfIntent(volumeById.get(p.id)?.intent) ?? p.funnelStage ?? null;
 
+  // With a platform picked, only the rows unsteady on it.
+  const unsteady = data.unsteady ? unsteadyByPrompt(data.unsteady, query.platform) : null;
+
   const searched = searchPrompts(
     prompts,
     {
@@ -169,6 +175,7 @@ export function buildPromptTablePage(
       demandOf: (id) => demandById.get(id)?.total ?? null,
       stageOf,
       moves,
+      unsteady,
     },
     now,
   );
@@ -176,7 +183,7 @@ export function buildPromptTablePage(
   // The two menus count for each other, as on the page: the stages out of
   // the performance picked.
   const stageSummary = stageSummaries(
-    performancePrompts(platformed, query.performance, data.positions, moves),
+    performancePrompts(platformed, query.performance, data.positions, moves, unsteady),
     stageOf,
     (p) => (data.visibility[p.id] ? (data.visibility[p.id].score ?? 0) : null),
   );
@@ -199,11 +206,14 @@ export function buildPromptTablePage(
     volumes: ids.flatMap((id) => volumeById.get(id) ?? []),
     demand,
     improving: pick(data.improving, ids),
+    ...(data.unsteady !== undefined && {
+      unsteady: unsteady && pick(Object.fromEntries(unsteady), ids),
+    }),
     total: filtered.length,
     page,
     pageSize: query.pageSize,
     statusCounts: countByStatus(prompts, now),
-    performanceCounts: countPerformance(staged, data.positions, moves),
+    performanceCounts: countPerformance(staged, data.positions, moves, unsteady),
     platformCounts: Object.fromEntries(
       Object.entries(countPlatforms(searched)).filter(
         ([id]) => !includedPlatforms?.length || includedPlatforms.includes(id),

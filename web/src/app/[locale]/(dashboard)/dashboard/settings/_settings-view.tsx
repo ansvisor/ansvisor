@@ -22,6 +22,7 @@ import { OrganizationSection } from '@/components/settings/organization-section'
 import { WhiteLabelSection } from '@/components/settings/white-label-section';
 import { MenuAccessSection } from '@/components/settings/menu-access-section';
 import { ActivityLogSection } from '@/components/settings/activity-log-section';
+import { TrashSection } from '@/components/settings/trash-section';
 import { WorkAreasCard } from '@/components/settings/work-areas-card';
 import { DeleteAccountCard } from '@/components/settings/delete-account-card';
 import { TwoFactorCard } from '@/components/settings/two-factor-card';
@@ -398,6 +399,7 @@ export function SettingsView({
 
           {/* Who changed what (00602): Admins, on a plan with it; locked on the others. */}
           {active === 'activity-log' && <ActivityLogSection />}
+          {active === 'trash' && <TrashSection />}
 
           {active === 'authors' && hasSettingsSection('authors', { isCloud }) && <AuthorsSection />}
 

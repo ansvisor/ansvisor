@@ -20,9 +20,13 @@ function str(payload: Record<string, unknown>, key: string): string {
 /**
  * How many things a library finding is about. A group's value is its count,
  * except for the AI traffic drops, whose value is the site's visits: they
- * record their pages as `pageCount` (server library/detect.js).
+ * record their pages as `pageCount` (server library/detect.js); and of a
+ * topic named only sometimes, whose values are shares: its prompts are `prompts`.
  */
 export function libraryTargetCount(signal: Signal, targets: readonly unknown[]): number {
+  if (signal.kind === 'topic_unsteady') {
+    return Math.max(targets.length, Number(signal.payload?.prompts ?? 0));
+  }
   const pageCount = signal.payload?.pageCount;
   if (typeof pageCount === 'number') return Math.max(targets.length, pageCount);
   return Math.max(targets.length, Number(signal.currentValue ?? 0));
@@ -52,6 +56,8 @@ function librarySignalTexts(signal: Signal, t: Translator): { title: string; des
     to: signal.currentValue ?? 0,
     prompts: Number(p.prompts ?? 0),
   };
+  // Its targets are the prompts; it is about their topic.
+  if (signal.kind === 'topic_unsteady') values.name = str(p, 'topicName');
   if (entity === 'regions') values.best = locationName(str(p, 'bestRegion'));
   if (entity === 'sources') {
     // ae_citation_sources: answers citing the domain, those naming the brand,

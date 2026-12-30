@@ -856,7 +856,9 @@
       "changeTeams": "Für das Ändern von Teams ist ein Tarif erforderlich",
       "changeScim": "Für das Ändern von SCIM ist ein Tarif erforderlich",
       "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan",
-      "faqs": "Das Ändern von FAQs erfordert einen Plan"
+      "faqs": "Das Ändern von FAQs erfordert einen Plan",
+      "writeNotes": "Das Schreiben von Notizen erfordert einen Plan",
+      "setGoal": "Das Setzen eines Ziels erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -971,8 +973,7 @@
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",
-      "startTracking": "Tracking mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} starten",
-      "seeIdeas": "Ihre Prompt-Ideen ansehen"
+      "startTracking": "Tracking mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} starten"
     },
     "trackingStarts": "Wählen Sie als Nächstes, wie Sie starten möchten. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten oder ein Paket kaufen} other {wenn Sie ein Paket auswählen}}.",
     "saved": "Einrichtung gespeichert. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten oder ein Paket kaufen} other {wenn Sie ein Paket auswählen}}.",
@@ -1009,8 +1010,7 @@
       "addYourOwn": "Eigene hinzufügen",
       "add": "Hinzufügen",
       "answersADay": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}}: {answers, plural, one {# Antwort} other {# Antworten}} pro Tag.",
-      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss.",
-      "brandReadyCompetitors": "Fertig: Als Nächstes kommen Ihre Mitbewerber"
+      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss."
     },
     "badge": {
       "trial": "{days}-tägige kostenlose Testversion",
@@ -1049,8 +1049,7 @@
       "body": "Die Sprache Ihrer Oberfläche und E-Mails. Sie können sie jederzeit im Kontomenü ändern. Die Zielsprache Ihrer Marke wird danach separat abgefragt.",
       "continue": "Weiter",
       "failed": "Ihre Sprache konnte nicht gespeichert werden. Versuchen Sie es erneut."
-    },
-    "trackingStartsWithPick": "Das Tracking beginnt mit dem ersten Prompt, den Sie im nächsten Schritt auswählen. Die ersten Antworten kommen innerhalb von Minuten."
+    }
   },
   "planOffer": {
     "why": {
@@ -2715,6 +2714,10 @@
         "title": "Abdeckung in {name} gesunken",
         "description": "Sie erscheinen jetzt in {to}% der zugehörigen {prompts, plural, one {# Prompt} other {# Prompts}}, gesunken von {from}%."
       },
+      "topic_unsteady": {
+        "title": "Manchmal genannt: {name}",
+        "description": "KI nennt Sie bei {prompts, plural, one {# Prompt} other {# Prompts}} an manchen Tagen und an anderen nicht: in {to} % der Antworten der letzten 7 Tage, in {from} % der letzten 30 Tage."
+      },
       "platform_slipping": {
         "title": "Sichtbarkeit auf {name} lässt nach",
         "description": "Ihre Erwähnungsrate ist im Vergleich zur Vorwoche von {from}% auf {to}% gesunken."
@@ -2818,9 +2821,17 @@
         "title": "Starke KI-Conversions auf {targets}",
         "description": "Diese Seiten wandeln KI-Traffic weit über dem Durchschnitt Ihrer Website in wichtige Ereignisse um."
       },
+      "answer_price_mismatch": {
+        "title": "KI zeigt auf {targets} einen anderen Preis als Ihr Katalog",
+        "description": "KI-Antworten schickten Käufer an mehreren Tagen der letzten Woche mit einem Preis auf diese Seiten, der nicht dem in Ihrem Katalog entspricht."
+      },
       "paid_overlap": {
         "title": "Steigende Google-Werbeausgaben für {targets}, wofür die KI Sie bereits auswählt",
         "description": "Die KI wählt Sie bereits in den Antworten auf diese Kauf-Prompts aus, und Ihre Ausgaben bei Google für deren Suchbegriffe sind im Vergleich zu den 30 Tagen zuvor gestiegen."
+      },
+      "sold_out_recommended": {
+        "title": "KI empfiehlt ausverkaufte Produkte auf {targets}",
+        "description": "KI-Antworten zeigten diese Produkte an mehreren Tagen der letzten Woche, aber in Ihrem Katalog ist keine Größe oder Farbe davon auf Lager."
       },
       "bridge_link_gap": {
         "title": "{targets} mit Seiten verlinken, die konvertieren",
@@ -4554,6 +4565,13 @@
         "description": "Sie erscheinen bei einem Teil der Prompts dieses Themas; der Rest ist nicht abgedeckt.",
         "goal": "Decken Sie die fehlenden Prompts und Unterthemen des Themas ab."
       },
+      "steady_topic_visibility": {
+        "title": "Jedes Mal genannt werden bei {targets}",
+        "topicTitle": "Stärken Sie Ihre Seite: {topic}",
+        "titleGeneric": "Jedes Mal genannt werden",
+        "description": "KI nennt Sie bereits in einem Teil dieser Antworten. Eine stärkere Seite kann daraus jede Antwort machen.",
+        "goal": "Eine Woche lang in mindestens 70 % dieser Antworten genannt werden."
+      },
       "capture_fanout_opportunities": {
         "title": "Fan-out-Chancen bei {targets} nutzen",
         "titleGeneric": "Fan-out-Chancen bei Suchanfragen nutzen",
@@ -4625,11 +4643,23 @@
         "description": "Diese Quellen werden zitiert, wenn Antworten Ihre Marke erwähnen, und könnten auf Ihre eigenen Seiten verweisen.",
         "goal": "Verwandeln Sie Erwähnungen Dritter in Verweise auf Ihre Ressourcen."
       },
+      "fix_answer_prices": {
+        "title": "Den Preis korrigieren, den KI für {targets} zeigt",
+        "titleGeneric": "Preise korrigieren, die KI falsch zeigt",
+        "description": "KI-Antworten schickten Käufer an mehreren Tagen der letzten Woche mit einem Preis auf diese Seiten, der nicht dem in Ihrem Katalog entspricht.",
+        "goal": "Käufer finden den Preis, der ihnen gezeigt wurde."
+      },
       "review_paid_overlap": {
         "title": "Überprüfen Sie die Google Ads für {targets}, wofür die KI Sie bereits auswählt",
         "titleGeneric": "Überprüfen Sie Google Ads, bei denen die KI Sie bereits auswählt",
         "description": "Die KI wählt Sie bereits in den Antworten auf diese Kauf-Prompts aus, und Ihre Google-Ausgaben für deren Suchbegriffe steigen. Möglicherweise zahlen Sie für Klicks, die Sie ohnehin erhalten würden.",
         "goal": "Werbeausgaben dort einsetzen, wo sie zusätzliche Klicks bringen, und die KI-Antwort beibehalten."
+      },
+      "link_sold_out_products": {
+        "title": "{targets} ausverkaufter Produkte mit vorrätigen verlinken",
+        "titleGeneric": "Ausverkaufte Produkte, die KI empfiehlt, mit vorrätigen verlinken",
+        "description": "KI-Antworten zeigten diese Produkte an mehreren Tagen der letzten Woche, aber in Ihrem Katalog ist keine Größe oder Farbe davon auf Lager.",
+        "goal": "Käufer, die KI zu einem ausverkauften Produkt schickt, finden eines, das sie kaufen können."
       },
       "bridge_links": {
         "title": "Verlinken Sie {targets} mit Seiten, die konvertieren",
@@ -5101,8 +5131,12 @@
       "prioritize_targets_target": "{targets} nach Auswirkung priorisieren",
       "review_link_plan": "Hinzuzufügende Links prüfen",
       "review_link_plan_target": "Auf {targets} hinzuzufügende Links prüfen",
+      "check_product_prices": "Preise der Produkte auf der Seite und im Feed prüfen",
+      "check_product_prices_target": "Preise auf {targets} und im Feed prüfen",
       "review_paid_overlap": "Überprüfen Sie die Google Ads für diese Suchbegriffe",
       "review_paid_overlap_target": "Überprüfen Sie die Google Ads für {targets}",
+      "link_in_stock_products": "Seiten der ausverkauften Produkte mit ähnlichen vorrätigen verlinken",
+      "link_in_stock_products_target": "Auf {targets} ähnliche vorrätige Produkte verlinken",
       "define_validation_baseline": "Ausgangsbasis für Messungen erfassen",
       "define_validation_baseline_target": "Baseline für {targets} erfassen",
       "create_content_brief": "Inhalte-Briefing erstellen",
@@ -5215,7 +5249,9 @@
       "strengthen_entity_content": "Die Seite beschreibt die Marke beim erneuten Abruf so wie in ihrem Profil",
       "add_internal_links": "Die Seiten, die darauf verlinken sollen, tun dies; erneut abgerufen",
       "review_link_plan": "Jeder Link und sein Ankertext ist genehmigt oder geändert: Sie bestätigen es",
+      "check_product_prices": "Seite, strukturierte Daten und Feed zeigen denselben Preis: Sie bestätigen es",
       "review_paid_overlap": "Die Anzeige jedes Suchbegriffs wird in Google Ads beibehalten, reduziert oder pausiert: Sie bestätigen dies",
+      "link_in_stock_products": "Jede Seite eines ausverkauften Produkts verlinkt ein vorrätiges, oder das Produkt ist wieder da: Sie bestätigen es",
       "improve_cta_path": "Der Call-to-Action ist live auf der Seite: Sie bestätigen es",
       "publish_content": "Die Seite ist unter ihrer Adresse veröffentlicht und antwortet beim Abruf",
       "fix_crawler_access": "robots.txt und die Seite lassen die KI-Crawler zu; erneut abgerufen",
@@ -14171,6 +14207,115 @@
       "overallShareOfVoice": "Gesamt-Share-of-Voice",
       "sovTooltip": "Ihr Share of Voice: <strong>{sov}%</strong> — Ihre Marke macht {brand} der {total} Erwähnungen von Marke + Wettbewerbern hier aus",
       "sovSlice": "{share}% aller getrackten Erwähnungen entfielen auf {provider} (Segmentgröße)"
+    },
+    "notes": {
+      "title": "Notizen",
+      "titleDay": "Notizen · {date}",
+      "whoReads": "Alle, die diese Marke sehen, können sie lesen.",
+      "hint": "Schreiben Sie auf, was außerhalb von Ansvisor passiert ist, etwa eine neue Website, eine Kampagne, eine Preisänderung oder ein Pressebericht.",
+      "add": "Notiz hinzufügen",
+      "addTitle": "Notiz hinzufügen",
+      "editTitle": "Notiz bearbeiten",
+      "day": "Tag",
+      "noteTitle": "Titel",
+      "titlePlaceholder": "Neue Website ist online",
+      "body": "Details (optional)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# Notiz} other {# Notizen}} · {date}",
+      "more": "{count, plural, one {+# Notiz} other {+# Notizen}}",
+      "saved": "Notiz gespeichert.",
+      "savedOutside": "Notiz gespeichert. Ihr Tag liegt außerhalb des Zeitraums, daher zeigt das Diagramm sie nicht.",
+      "saveFailed": "Die Notiz konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "deleteFailed": "Die Notiz konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+      "editLabel": "{title} bearbeiten",
+      "deleteLabel": "{title} löschen"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Ziel: Sichtbarkeitswert {target}",
+        "leaderboard_rank": "Ziel: {target} in der Rangliste",
+        "share_of_voice": "Ziel: {target} Share of Voice"
+      },
+      "metric": {
+        "ai_visibility": "Sichtbarkeitswert",
+        "leaderboard_rank": "Platz in der Rangliste",
+        "share_of_voice": "Share of Voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value} %",
+      "until": "· {date} · {count, plural, =0 {letzter Tag} one {noch # Tag} other {noch # Tage}}",
+      "ended": "· endete am {date}",
+      "start": "Start",
+      "now": "jetzt <b>{value}</b>",
+      "result": "Ergebnis <b>{value}</b>",
+      "status": {
+        "on_track": "Im Plan",
+        "behind": "Im Rückstand",
+        "reached": "Erreicht",
+        "ended": "Zeit abgelaufen",
+        "early": "Noch zu früh",
+        "few": "Zu wenige Antworten",
+        "hold": "Pausiert"
+      },
+      "tip": {
+        "on_track": "Die bisherige Veränderung hält mit einem gleichmäßigen Tempo zum Ziel Schritt. Das ist keine Prognose.",
+        "behind": "Die bisherige Veränderung liegt unter einem gleichmäßigen Tempo zum Ziel. Das ist keine Prognose.",
+        "reached": "Der letzte 7-Tage-Durchschnitt erreicht das Ziel.",
+        "ended": "Der Zieltag ist vorbei. Das ist der Durchschnitt der letzten 7 Tage davor.",
+        "early": "Die ersten zwei Wochen liefern die beiden 7-Tage-Durchschnitte zum Vergleichen. Vorher gibt es nichts zu beurteilen.",
+        "few": "Zu wenige derselben Prompts wurden sowohl am Anfang als auch in den letzten 7 Tagen beantwortet, um sie zu vergleichen.",
+        "hold": "Die Marke ist pausiert, daher wird nichts Neues gemessen. Das Ziel läuft mit dem Tracking weiter."
+      },
+      "basis": "{count, plural, one {Beides sind 7-Tage-Durchschnitte über denselben # Prompt, unabhängig von den Filtern.} other {Beides sind 7-Tage-Durchschnitte über dieselben # Prompts, unabhängig von den Filtern.}}",
+      "set": "Ziel setzen",
+      "setDate": "Ziel terminieren",
+      "again": "Neues Ziel",
+      "edit": "Ziel bearbeiten",
+      "title": "Ziel setzen",
+      "editTitle": "Ziel bearbeiten",
+      "hint": "Ein Ziel pro Marke. Der Zielwert derselben KPI im Aktionszentrum ändert sich mit.",
+      "measure": "Messgröße",
+      "target": "Zielwert",
+      "endsOn": "Erreichen bis",
+      "badTarget": "Verwenden Sie eine Zahl über 0 bis 100.",
+      "badRank": "Verwenden Sie eine ganze Zahl, zum Beispiel 3.",
+      "twoWeeks": "Ein Ziel läuft mindestens zwei Wochen.",
+      "remove": "Entfernen",
+      "saved": "Ziel gespeichert.",
+      "removed": "Ziel entfernt.",
+      "saveFailed": "Das Ziel konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "removeFailed": "Das Ziel konnte nicht entfernt werden. Versuchen Sie es erneut."
+    },
+    "compareWith": {
+      "label": "Vergleich",
+      "kind": {
+        "previous": "Voriger Zeitraum",
+        "year": "Gleicher Zeitraum im Vorjahr",
+        "custom": "Eigene Daten"
+      },
+      "from": "Vergleich von",
+      "to": "Vergleich bis",
+      "name": {
+        "year": "Vorjahr",
+        "custom": "Anderer Zeitraum"
+      },
+      "line": "{cur} im Vergleich zu {prev}, anhand {count, plural, one {des # Prompts} other {der # Prompts}} mit Antworten in beiden.",
+      "perDay": "Die Zeiträume sind unterschiedlich lang, daher sind Anzahlen Tagesdurchschnitte.",
+      "tip": "Jede Veränderung auf dieser Seite vergleicht diese beiden Zeiträume. Die großen Werte umfassen weiterhin alle Prompts im Zeitraum.",
+      "noData": "Keine Daten für {prev}, daher gibt es nichts zu vergleichen.",
+      "noShared": "Kein Prompt hat Antworten sowohl in diesem Zeitraum als auch in {prev}, daher gibt es nichts zu vergleichen.",
+      "unready": "Der Vergleich mit {prev} konnte nicht gelesen werden. Versuchen Sie es gleich noch einmal.",
+      "allTime": "Für den gesamten Zeitraum gibt es keinen anderen zum Vergleichen. Wählen Sie einen kürzeren.",
+      "pickDates": "Wählen Sie beide Tage eines Zeitraums, der vor diesem Zeitraum endet. Bis dahin gelten Veränderungen gegenüber dem vorigen Zeitraum.",
+      "card": "{period}: {prev} · jetzt {cur}, gleiche Prompts",
+      "cardPerDay": "{period}: {prev} pro Tag · jetzt {cur} pro Tag, gleiche Prompts",
+      "cardNoData": "{period}: keine Daten zum Vergleichen",
+      "mentionsTip": "Wie oft Antworten Ihre Marke genannt haben. Die Veränderung gilt gegenüber dem Vergleichszeitraum.",
+      "citationsTip": "Wie oft Antworten Ihre Seiten zitiert haben. Die Veränderung gilt gegenüber dem Vergleichszeitraum.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Ihr Wert im anderen Zeitraum, so gezeichnet, dass beide am selben Tag enden. Wie die durchgezogene Linie umfasst er alle damals beantworteten Prompts, nicht nur die gemeinsamen.",
+      "funnelNote": "Neben Ihrem Anteil: der Wert im Vergleichszeitraum.",
+      "sheet": "Der angezeigte Zeitraum gegenüber dem Vergleichszeitraum."
     }
   },
   "topics": {
@@ -14233,7 +14378,7 @@
       "counting": "Prompts in diesem Thema werden gezählt…",
       "prompts": "{count, plural, =0 {Keine Prompts in diesem Thema.} one {# Prompt befindet sich in diesem Thema. Er wird nicht gelöscht: Tracking und Ergebnisse bleiben erhalten, und er wird zu den Prompts ohne Thema verschoben.} other {# Prompts befinden sich in diesem Thema. Sie werden nicht gelöscht: Tracking und Ergebnisse bleiben erhalten, und sie werden zu den Prompts ohne Thema verschoben.}}",
       "promptsKept": "Die zugehörigen Prompts werden nicht gelöscht: Tracking und Ergebnisse bleiben erhalten, und sie werden zu den Prompts ohne Thema verschoben.",
-      "undoHint": "Sie können dies 10 Sekunden lang rückgängig machen.",
+      "undoHint": "Sie können es 30 Tage lang unter Einstellungen › Papierkorb wiederherstellen.",
       "keep": "Behalten",
       "confirm": "Thema löschen",
       "deleted": "Thema gelöscht",
@@ -14805,7 +14950,7 @@
         "delete": "Löschen",
         "archived": "Archiviert: {title}",
         "restored": "Wiederhergestellt: {title}",
-        "deleted": "Gelöscht: {title}",
+        "deleted": "In den Papierkorb verschoben: {title}",
         "undo": "Rückgängig machen",
         "failed": "Konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
         "forbidden": "Nur Admins und Manager können Inhalte archivieren oder löschen.",
@@ -14993,7 +15138,7 @@
       },
       "deleteDialog": {
         "title": "„{title}“ löschen?",
-        "description": "Wird dauerhaft aus der Bibliothek entfernt, zusammen mit allen Versionen und Vorschlägen. Eine Aufgabe im Aktionszentrum, als die es gesendet wurde, bleibt bestehen. Dies kann nicht rückgängig gemacht werden.",
+        "description": "Der Inhalt kommt mit seinen Versionen und Vorschlägen in den Papierkorb und wird nach 30 Tagen endgültig gelöscht. Eine Aufgabe im Action Center, als die er gesendet wurde, bleibt.",
         "cancel": "Abbrechen",
         "confirm": "Löschen"
       },
@@ -17717,6 +17862,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Zuletzt regelmäßig genannt",
+      "steadyHint": "KI nannte Sie in mindestens 70 % der Antworten der letzten 7 Tage. Ob Sie diese Arbeit abschließen oder beenden, entscheiden Sie.",
+      "settled": "Von selbst geschlossen: KI nennt Sie dazu jetzt regelmäßig. Ändert sich das, kommt die Empfehlung zurück.",
+      "quickWin": "Schneller Erfolg",
+      "quickWinHint": "KI nennt Sie hier in mindestens 40 % der Antworten, und Sie haben bereits eine Seite, die Sie stärken können.",
+      "figures": "Letzte 7 Tage {week} · 30 Tage {month}",
+      "daysLabel": "Genannt in {month} der Antworten der letzten 30 Tage, {week} der letzten 7 Tage",
+      "week": "Letzte 7 Tage",
+      "month": "Letzte 30 Tage",
+      "whyTitle": "Warum jetzt?",
+      "whyPage": "KI nennt Sie dazu bereits an manchen Tagen. Stärken Sie die vorhandene Seite:",
+      "whyNew": "KI nennt Sie dazu bereits an manchen Tagen, ohne dass Sie eine eigene Seite dafür haben."
+    },
     "imageUpload": {
       "button": "Vom Computer hochladen",
       "uploading": "Wird hochgeladen…",
@@ -21884,7 +22043,8 @@
       "failed": "{count, plural, one {Der Prompt konnte nicht gelöscht werden.} other {Die Prompts konnten nicht gelöscht werden.}}",
       "stopped": "{deleted} von {total} Prompts gelöscht",
       "stoppedDescription": "Löschen aufgrund eines Fehlers gestoppt. {kept, plural, one {Der andere Prompt befindet sich} other {Die anderen # Prompts befinden sich}} wieder in der Liste, sodass Sie es erneut versuchen können.",
-      "notDeleted": "{kept} von {total} {total, plural, one {Prompt konnte} other {Prompts konnten}} nicht gelöscht werden."
+      "notDeleted": "{kept} von {total} {total, plural, one {Prompt konnte} other {Prompts konnten}} nicht gelöscht werden.",
+      "tooLong": "Ein Prompt mit sehr langem Verlauf brauchte zu lange, um in den Papierkorb verschoben zu werden, und wurde nicht gelöscht. Pausieren Sie ihn, um das Tracking sofort zu stoppen, oder versuchen Sie es später erneut."
     },
     "columns": {
       "added": "Hinzugefügt",
@@ -21930,7 +22090,8 @@
         "metric": "Metrik",
         "location": "Standort",
         "add": "Hinzufügen",
-        "locationLimit": "Maximal {count} Standortspalten."
+        "locationLimit": "Maximal {count} Standortspalten.",
+        "ofView": "Zum Umordnen ziehen oder die Pfeile verwenden. Das sind die Spalten der Ansicht „{name}“: Ihre Änderungen bleiben erhalten, sobald Sie sie aktualisieren."
       },
       "tips": {
         "stage": "Die Funnel-Phase des Prompts nach seiner Absicht: TOFU (Lernen), MOFU (Vergleichen) oder BOFU (Auswählen). Fahren Sie über ein Kürzel, um seine Fragen zu sehen. Bis das Volumen analysiert ist, zeigt ein aus einem Vorschlag hinzugefügter Prompt die Phase, für die er geschrieben wurde; andere zeigen einen Strich.",
@@ -22086,6 +22247,10 @@
       },
       "movesRule": "Verloren: die Prompts, die die Seite Verlorene Prompts auflistet, bei denen Ihre Marke aus den Antworten einer KI-Plattform verschwunden ist oder 2 oder mehr Plätze tiefer genannt wird. Gewonnen: neu auf einer KI-Plattform genannt oder 2 oder mehr Plätze höher.",
       "wonTooLarge": "Gewonnen wird bei einer Marke mit mehr als 1.000 Prompts nicht über 30 Tage gezählt: Wählen Sie 7 Tage.",
+      "unsteady": "Manchmal genannt",
+      "unsteadyRule": "Manchmal genannt: In den letzten 30 Tagen nannte eine Plattform Ihre Marke in 20–80 % ihrer Antworten und in den letzten 7 Tagen in weniger als 70 %.",
+      "noneUnsteady": "Hier gibt es keine Prompts, bei denen Ihre Marke nur manchmal genannt wird.",
+      "unsteadyTip": "Nur manchmal genannt auf {platforms}: in {week} der Antworten der letzten 7 Tage, in {month} der letzten 30 Tage.",
       "none": "In diesem Zeitraum ist kein Prompt {label}.",
       "showAll": "Gesamte Performance anzeigen",
       "order": "Größter Rückstand zuerst: spät oder gar nicht auf den meisten KI-Plattformen, danach schlechtere durchschnittliche Position."
@@ -22677,7 +22842,7 @@
       "title": "Prompt bearbeiten",
       "description": "Änderungen gelten ab dem nächsten Tracking-Lauf; frühere Ergebnisse bleiben diesem Prompt zugeordnet.",
       "active": "Aktiv — in Tracking-Läufen enthalten",
-      "confirmDelete": "Diesen Prompt und seinen Tracking-Verlauf löschen?",
+      "confirmDelete": "Diesen Prompt löschen? Er bleibt mit seinem Verlauf 30 Tage im Papierkorb.",
       "keep": "Behalten",
       "save": "Änderungen speichern",
       "updated": "Prompt aktualisiert.",
@@ -22776,11 +22941,11 @@
       "competitionBars": "Wettbewerb {index} von 100"
     },
     "deleteDialog": {
-      "titleOne": "Prompt und Verlauf löschen?",
-      "titleMany": "{count} Prompts und ihren Verlauf löschen?",
-      "bodyOne": "„{text}“ und seine Tracking-Ergebnisse werden entfernt.",
-      "bodyMany": "Diese Prompts und ihre Tracking-Ergebnisse werden entfernt.",
-      "undoHint": "Sie können 10 Sekunden lang rückgängig machen.",
+      "titleOne": "Diesen Prompt löschen?",
+      "titleMany": "{count} Prompts löschen?",
+      "bodyOne": "„{text}“ wird sofort nicht mehr verfolgt und kommt mit seinem Verlauf in den Papierkorb.",
+      "bodyMany": "Sie werden sofort nicht mehr verfolgt und kommen mit ihrem Verlauf in den Papierkorb.",
+      "undoHint": "Sie können dies 30 Tage lang unter Einstellungen › Papierkorb wiederherstellen.",
       "keepThem": "Behalten"
     },
     "bulkBar": {
@@ -24729,6 +24894,26 @@
       "unclassified": "{count, plural, one {# Karte hat keinen Händler-Link und ist} other {# Karten haben keinen Händler-Link und sind}} nicht in der Aufteilung enthalten.",
       "empty": "In diesem Zeitraum verlinken keine Karten für Ihre Produkte zu einem Händler."
     },
+    "priceDifferences": {
+      "title": "Preise, die vom Katalog abweichen",
+      "description": "Ihre Produkte, deren Preis in einer KI-Antwort in den letzten {days} Tagen nicht dem in Ihrem Katalog entsprach.",
+      "infoLabel": "So werden Preise verglichen",
+      "info": "Nur Karten, die zu Ihrer eigenen Website führen, zählen, nicht die von Händlern oder Marktplätzen. Verglichen wird in der eigenen Währung jedes Landes; Ihr Preis und Ihr Angebotspreis gelten beide als richtig. Abweichungen bis 1 % zählen nicht. Antworten vor Ihrer letzten Preisänderung werden übersprungen. Produkte, die nur über einen ähnlichen Namen Ihrem Katalog zugeordnet sind, zählen nicht.",
+      "higher": "{amount} höher · {percent}",
+      "lower": "{amount} niedriger · {percent}",
+      "inAnswer": "In der KI-Antwort",
+      "inCatalog": "In Ihrem Katalog",
+      "sale": "Angebotspreis",
+      "openAnswer": "Antwort öffnen",
+      "openAnswerLabel": "Antwort öffnen, die {product} zeigt",
+      "openPage": "Produktseite",
+      "openPageLabel": "{product} auf Ihrer Website in neuem Tab öffnen",
+      "days": "an {count, plural, one {# Tag} other {# Tagen}} der letzten {days}",
+      "empty": "Die Preise in KI-Antworten stimmen mit Ihrem Katalog überein.",
+      "nothingCompared": "In den letzten {days} Tagen zeigte keine KI-Antwort einen vergleichbaren Preis.",
+      "failed": "Die Preise konnten gerade nicht gelesen werden.",
+      "more": "{count, plural, one {# weiteres Produkt weicht ab.} other {# weitere Produkte weichen ab.}}"
+    },
     "resellerPrices": {
       "title": "Wiederverkäufer günstiger als Sie",
       "description": "Ihre Produkte, die im ausgewählten Zeitraum anderswo in derselben Währung mindestens {percent} günstiger als der niedrigste Preis in Ihrem Shop verkauft werden.",
@@ -24739,6 +24924,23 @@
       "untitled": "Unbenanntes Produkt",
       "unknownMerchant": "Unbekannter Händler",
       "openLink": "{merchant} in einem neuen Tab öffnen"
+    },
+    "soldOut": {
+      "title": "Ausverkaufte Produkte, die KI empfiehlt",
+      "description": "In den letzten {days} Tagen in KI-Antworten, aber nicht auf Lager. Die meisten Antworten zuerst.",
+      "infoLabel": "So werden ausverkaufte Produkte gefunden",
+      "info": "Ein Produkt steht nur hier, wenn in Ihrem Katalog alle Größen und Farben ausverkauft sind. Vorbestellung und Nachlieferung zählen als vorrätig. Es verschwindet, sobald Ihr Katalog es wieder auf Lager hat. Es zählen nur Antworten, die nach dem Ausverkauf gegeben wurden. Produkte, die nur über einen ähnlichen Namen Ihrem Katalog zugeordnet sind, zählen nicht.",
+      "answers": "{count, plural, one {# Antwort} other {# Antworten}}",
+      "prompt": "„{prompt}“",
+      "morePrompts": "{count, plural, one {# weitere Frage} other {# weitere Fragen}}",
+      "alternatives": "Ähnlich, auf Lager:",
+      "noAlternatives": "Kein anderes Produkt der Kategorie ist auf Lager.",
+      "stockAsOf": "Bestand vom {date}: Die Quelle dieses Produkts wurde seitdem nicht vollständig gelesen.",
+      "openPageLabel": "{product} auf Ihrer Website in neuem Tab öffnen",
+      "empty": "Keine KI-Antwort hat ein Produkt gezeigt, nachdem es ausverkauft war.",
+      "nothingShown": "Keine KI-Antwort hat in den letzten {days} Tagen ein Produkt gezeigt, das genau zu Ihrem Katalog passt.",
+      "failed": "Der Bestand konnte gerade nicht gelesen werden.",
+      "more": "{count, plural, one {# weiteres Produkt ist ausverkauft.} other {# weitere Produkte sind ausverkauft.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT in den USA",
@@ -25076,7 +25278,9 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Ziel",
       "trend": "Trend",
+      "notes": "Notizen",
       "shareOfVoice": "Share of Voice",
       "competitors": "Wettbewerber",
       "topicPerformance": "Themen",
@@ -25210,7 +25414,10 @@
     "newestFirst": "Neueste zuerst.",
     "citationEvidence": "Zitierungsbelege",
     "citationEvidenceDescription": "Die URLs, die KI-Antworten in diesem Zeitraum am häufigsten zitiert haben, und über welche getrackten Prompts sie erschienen sind.",
-    "newCount": "+{count} neu"
+    "newCount": "+{count} neu",
+    "notes": "Notizen",
+    "notesHint": "Was in diesem Zeitraum außerhalb der erfassten Antworten passiert ist, wie es das Team notiert hat. Kontext, keine gemessene Ursache.",
+    "goal": "Ziel"
   },
   "reportShare": {
     "title": "Diesen Bericht teilen",
@@ -29761,6 +29968,65 @@
         "self": "Dieser Eintrag ist der, über den Sie verbunden sind. Beim Entfernen wären Sie ausgesperrt.",
         "not_found": "Diese Adresse steht nicht mehr in der Liste."
       }
+    },
+    "trash": {
+      "title": "Papierkorb",
+      "tip": "Was im Papierkorb liegt, erscheint nirgendwo sonst: nicht in Listen, Zahlen, Bewertungen, Exporten, der API, MCP oder im Chat. Es wird nicht verfolgt und zählt nicht zu Ihrem Plan.",
+      "description": "Gelöschte Prompts, Themen und Inhalte bleiben {days} Tage hier und werden dann endgültig gelöscht.",
+      "managersOnly": "Nur Admins und Manager können Gelöschtes sehen und wiederherstellen.",
+      "loading": "Papierkorb wird geladen",
+      "loadFailed": "Der Papierkorb konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Der Papierkorb ist leer",
+      "emptyHint": "Wenn Sie einen Prompt, ein Thema oder Inhalte löschen, warten sie hier {days} Tage.",
+      "allBrands": "Alle Marken",
+      "brand": "Marke",
+      "kinds": "Anzeigen",
+      "tabs": {
+        "all": "Alle",
+        "prompt": "Prompts",
+        "topic": "Themen",
+        "content": "Inhalte"
+      },
+      "search": "Papierkorb durchsuchen",
+      "closeSearch": "Suche schließen",
+      "noMatch": "Nichts im Papierkorb passt dazu.",
+      "columns": {
+        "item": "Gelöscht",
+        "deleted": "Gelöscht von",
+        "left": "Verbleibend",
+        "actions": "Aktionen"
+      },
+      "pickAll": "Alle auswählen",
+      "pick": "{title} auswählen",
+      "picked": "{count, plural, one {# ausgewählt} other {# ausgewählt}}",
+      "clearPicked": "Auswahl aufheben",
+      "restore": "Wiederherstellen",
+      "deleteNow": "Endgültig löschen",
+      "deleteNowItem": "{title} endgültig löschen",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Thema",
+        "content": "Inhalt"
+      },
+      "topicPrompts": "{count, plural, =0 {hatte keine Prompts} one {hatte # Prompt} other {hatte # Prompts}}",
+      "untitled": "Ohne Titel",
+      "formerMember": "Ehemaliges Mitglied",
+      "daysLeft": "{count, plural, one {# Tag} other {# Tage}}",
+      "capped": "{count, plural, one {Das zuletzt gelöschte Element wird angezeigt.} other {Die # zuletzt gelöschten Elemente werden angezeigt.}}",
+      "restored": "{count, plural, one {# Element wiederhergestellt} other {# Elemente wiederhergestellt}}",
+      "restoredWaiting": "{count, plural, one {Ein Prompt wartet auf einen Platz: Ihr Plan hat keinen Platz, ihn zu verfolgen.} other {# Prompts warten auf einen Platz: Ihr Plan hat keinen Platz, sie zu verfolgen.}}",
+      "restoredNoTopic": "{count, plural, one {Ein Prompt hat jetzt kein Thema, da sein Thema gelöscht wurde.} other {# Prompts haben jetzt kein Thema, da ihre Themen gelöscht wurden.}}",
+      "restoreFailed": "{count, plural, one {# Element konnte nicht wiederhergestellt werden.} other {# Elemente konnten nicht wiederhergestellt werden.}}",
+      "restoreRole": "Mit Ihrer Rolle können Sie es löschen, aber nicht wiederherstellen. Bitten Sie einen Admin darum.",
+      "restoreTooLong": "Der Verlauf ist sehr lang und die Wiederherstellung hat zu lange gedauert. Es liegt noch im Papierkorb; versuchen Sie es später erneut.",
+      "deletedNow": "{count, plural, one {# Element endgültig gelöscht} other {# Elemente endgültig gelöscht}}",
+      "deleteFailed": "{count, plural, one {# Element konnte nicht gelöscht werden.} other {# Elemente konnten nicht gelöscht werden.}}",
+      "confirmTitle": "{count, plural, one {Endgültig löschen?} other {# Elemente endgültig löschen?}}",
+      "confirmOne": "„{title}“ und alles, was dazu gehört, wird jetzt gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "confirmMany": "Die Elemente und alles, was dazu gehört, werden jetzt gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "keep": "Behalten",
+      "undo": "Rückgängig"
     }
   },
   "brands": {
@@ -29861,6 +30127,47 @@
         "hint": "Optional: ein Google-Produkt-Feed (XML) oder ein CSV-Export Ihres Shops, täglich gelesen. Sie können ihn auch später unter Einstellungen › Integrationen › Produktkatalog hinzufügen.",
         "add": "Feed hinzufügen & Tracking starten",
         "skip": "Überspringen & Tracking starten"
+      },
+      "copy": {
+        "label": "Einrichtung übernehmen von <optional>(optional)</optional>",
+        "about": "Einrichtung einer anderen Marke übernehmen",
+        "tip": "Es werden nur Marken gezeigt, die Sie öffnen können, und die Quelle ändert sich nie. Verbindungen, Schlüssel, Markenfakten, Ergebnisse, Inhalte und Mitglieder werden nicht kopiert. Alles Kopierte sehen Sie in den nächsten Schritten, bevor es gespeichert wird.",
+        "none": "Neu beginnen",
+        "search": "Marken suchen",
+        "noBrand": "Keine Marke gefunden",
+        "loading": "Einrichtung wird gelesen…",
+        "failed": "Die Einrichtung dieser Marke kann gerade nicht gelesen werden. Wählen Sie sie erneut oder beginnen Sie neu.",
+        "what": "Was kopiert wird",
+        "part": {
+          "topics": "Themen",
+          "competitors": "Wettbewerber",
+          "markets": "Plattformen und Länder",
+          "rules": "Inhaltsregeln",
+          "alerts": "Benachrichtigungen",
+          "columns": "Tabellenspalten",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# Thema} other {# Themen}}",
+          "competitors": "{count, plural, one {# Wettbewerber} other {# Wettbewerber}}",
+          "markets": "{platforms, plural, one {# Plattform} other {# Plattformen}} · {countries, plural, one {# Land} other {# Länder}}",
+          "rules": "{count, plural, one {# Regel} other {# Regeln}}",
+          "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+          "none": "Nichts zu kopieren"
+        },
+        "marketsTip": "Das Hauptland wird das Land, das Sie unten wählen. Jedes weitere Land belegt pro Prompt einen Prompt-Standort mehr.",
+        "rulesTip": "Inhaltsregeln, vertrauenswürdige Quellen und Regeln für Prompt-Vorschläge. Die eigenen Begriffe der Marke bleiben zurück.",
+        "promptsTip": "Sie sehen jeden Prompt im Schritt Prompts und wählen ab, was Sie nicht möchten. Pausierte Prompts werden ausgelassen.",
+        "promptsMaxTip": "Sie sehen die ersten {count} Prompts im Schritt Prompts und wählen ab, was Sie nicht möchten. Pausierte Prompts werden ausgelassen.",
+        "was": "Vorher: {text}",
+        "topicsNote": "Von {brand} übernommen, mit dem Namen dieser Marke anstelle des alten. Wählen Sie ab, was Sie nicht möchten.",
+        "promptsFit": "Ihr Plan hat Platz für {fit} dieser {count, plural, one {# Prompt} other {# Prompts}}, daher sind {fit} ausgewählt. Weitere werden wartend gespeichert.",
+        "promptsAll": "Von {brand} übernommen, und alle passen in Ihren Plan. Wählen Sie ab, was Sie nicht möchten.",
+        "noTopic": "Kein Thema",
+        "selfLeftOut": "{name} wurde ausgelassen, da es diese Marke selbst ist.",
+        "alsoTitle": "Außerdem von {brand} übernommen",
+        "alsoMarkets": "Die Prompts werden auf {platforms, plural, one {# Plattform} other {# Plattformen}} verfolgt, in {countries}.",
+        "applyFailed": "Nicht alles konnte kopiert werden. Sie können es in den Einstellungen festlegen: {what}."
       }
     },
     "description": "Verwalten Sie alle Marken, die Sie auf KI-Plattformen beobachten.",
@@ -36209,7 +36516,7 @@
     "nextStop": "Weiter",
     "gotIt": "Verstanden",
     "nameDone": "{name}, erledigt",
-    "noKeywordList": "Ich habe keine Keyword-Liste und wähle aus fertigen Vorschlägen",
+    "noKeywordList": "Ich habe keine Liste, weiter zum nächsten Schritt",
     "names": {
       "keywords": "Keywords",
       "suggestions": "Vorschläge",
@@ -36221,27 +36528,6 @@
       "connect": "Verbinden",
       "plan": "Tarif",
       "team": "Team"
-    },
-    "welcome": {
-      "title": "Ihre erste Woche ist bereit",
-      "body": "{count} kleine Schritte, die meisten unter 10 Minuten. Der nächste steht immer in der Leiste oben.",
-      "pick": {
-        "when": "Tag 1",
-        "title": "Auswählen und tracken",
-        "body": "Fügen Sie Ihre Keywords hinzu und wählen Sie passende Fragen. Die KI-Antworten sammeln wir jeden Tag."
-      },
-      "read": {
-        "when": "Tag 2 – 3",
-        "title": "Lesen und erweitern",
-        "body": "Wo werden Sie empfohlen? Was fragt ChatGPT noch?"
-      },
-      "act": {
-        "when": "Tag 4 – 7",
-        "title": "Handeln",
-        "body": "Schreiben Sie Inhalte, prüfen Sie Ihre Website und verbinden Sie Ihre Daten, um das Ergebnis zu messen."
-      },
-      "after": "Ab Woche 2 bestimmen Ihre eigenen Daten, was zu tun ist.",
-      "start": "Tag 1 starten"
     },
     "stops": {
       "keywords": {
@@ -36264,8 +36550,8 @@
           "body": "Die Frage, bei der Sie + drücken, wird sofort getrackt."
         },
         "count": {
-          "title": "Hier sehen Sie, wie viele Sie gewählt haben",
-          "body": "Jede Frage wird der KI gestellt, sobald Sie sie hinzufügen. 25 sind ein guter Anfang; wählen Sie weiter."
+          "title": "{more, plural, =0 {Hier sehen Sie, wie viele Sie gewählt haben} one {Sie können noch # Prompt hinzufügen} other {Sie können noch # Prompts hinzufügen}}",
+          "body": "Fügen Sie sie mit + selbst hinzu oder überlassen Sie uns den Rest. Ein hinzugefügter Prompt wird sofort gestellt."
         },
         "more": {
           "title": "Mehr Ideen?",
@@ -36273,6 +36559,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Ihre Fragen werden gerade gestellt",
+          "body": "Die Zeilen unten füllen sich, sobald Antworten eintreffen. Die erste öffnen wir gemeinsam."
+        },
         "filter": {
           "title": "Mit Filtern eingrenzen",
           "body": "Sehen Sie zum Beispiel nur Prompts, bei denen Sie nie vorkommen."
@@ -36298,6 +36588,10 @@
         "down": {
           "title": "Für Details nach unten scrollen",
           "body": "Ihre Wettbewerber, die Plattformen und Ihre Themen finden Sie auf dieser Seite. Kommen Sie jederzeit zurück."
+        },
+        "first": {
+          "title": "Ihre erste Rangliste",
+          "body": "Ihr Platz neben Ihren Mitbewerbern in den ersten Antworten. Die Verlaufslinie beginnt am 3. Tag."
         }
       },
       "content": {
@@ -36514,5 +36808,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Ansichten",
+    "hint": "Gespeicherte Filter öffnen",
+    "opened": "Ansicht: {name}",
+    "more": "Optionen für {name}",
+    "loading": "Ihre Ansichten werden gelesen…",
+    "unavailable": "Ihre Ansichten können gerade nicht gelesen werden. Schließen Sie das Menü und versuchen Sie es erneut.",
+    "empty": "Noch keine Ansichten",
+    "emptyHint": "Wählen Sie Ihre Filter und geben Sie ihnen mit „Ansicht speichern“ einen Namen. Danach öffnen sie sich mit einem Klick.",
+    "allPrompts": "Alle Prompts",
+    "mine": "Ihre",
+    "shared": "Alle bei {brand}",
+    "sharedHint": "Nur Admins und Manager können eine geteilte Ansicht ändern oder löschen.",
+    "columns": "{count, plural, one {# Spalte} other {# Spalten}}",
+    "rename": "Umbenennen",
+    "share": "Teilen",
+    "unshare": "Nicht mehr teilen",
+    "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "confirm": "„{name}“ löschen?",
+    "confirmShared": "„{name}“ für alle bei {brand} löschen?",
+    "changed": "Ansicht geändert",
+    "update": "Aktualisieren",
+    "saveNew": "Als neue speichern",
+    "undo": "Rückgängig",
+    "gone": "Nicht mehr vorhanden, daher weggelassen: {what}.",
+    "removed": "Entfernt",
+    "saveView": "Ansicht speichern",
+    "saveTitle": "Ansicht speichern",
+    "name": "Name",
+    "placeholder": "Zum Beispiel: Spät bei Kauffragen",
+    "holds": "Was die Ansicht behält",
+    "keepColumns": "Meine Spalten behalten",
+    "shareWith": "Mit allen bei {brand} teilen",
+    "shareHint": "Alle können sie öffnen; nur Admins und Manager können sie ändern oder löschen. Ungeteilt sehen nur Sie sie.",
+    "location": "Standort",
+    "search": "Suche",
+    "sort": "Sortierung",
+    "forbidden": "Nur Admins und Manager können eine geteilte Ansicht ändern.",
+    "full": "Sie können hier {count} Ansichten behalten. Löschen Sie eine, um eine neue zu speichern.",
+    "failed": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut."
   }
 }

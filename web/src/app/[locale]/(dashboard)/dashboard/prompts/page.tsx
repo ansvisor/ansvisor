@@ -181,6 +181,7 @@ import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks
 import { AddChoice } from '@/components/prompts/add-choice';
 import { FirstResultsLine } from '@/components/prompts/first-results-line';
 import { countRivalLeads, type RivalLead } from '@/lib/rival-leads';
+import { unsteadyByPrompt, type UnsteadyPrompts } from '@/lib/unsteady-prompts';
 import { getFirstResults } from '@/lib/actions/first-results';
 import {
   FIRST_RESULTS_POLL_MS,
@@ -268,6 +269,7 @@ import { getTopics } from '@/lib/actions/topic';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
 import type { PromptVolume, Prompt, Topic } from '@/types';
 import { toast } from 'sonner';
+import { useTrashUndo } from '@/hooks/use-trash-undo';
 import {
   getContentUsage,
   getGenerationJobStatus,
@@ -309,7 +311,7 @@ import {
   type PromptOriginId,
   type PromptOrigins,
 } from '@/lib/prompt-origin';
-import { AddColumnButton, ColumnsPanel } from './_columns-panel';
+import { AddColumnButton, ColumnsPanel, type NamedColumns } from './_columns-panel';
 import { FilterText, filterTriggerClass } from './_filter-trigger';
 import { VisibilityChange } from './_visibility-change';
 import { VisibilityScore } from './_visibility-score';
@@ -333,18 +335,33 @@ import { PromptsTableLoading } from './_table-loading';
 import { TableWidths, useTableWidths } from './_table-widths';
 import type { RunProgress } from '@/lib/run-progress';
 import { TODAY_COLUMN, TodayCell } from './_today-cell';
+import { UnsteadyLabel } from './_unsteady-label';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
 import type { SlotMeter } from '@/lib/prompt-usage-summary';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
+import { SavedViewLine } from '@/components/saved-views/saved-view-line';
+import { SavedViewsMenu } from '@/components/saved-views/saved-views-menu';
+import { useSavedViews } from '@/components/saved-views/use-saved-views';
+import {
+  EMPTY_PROMPT_VIEW,
+  promptViewFilters,
+  promptViewState,
+  withoutGone,
+  type PromptViewState,
+} from '@/lib/prompt-saved-views';
+import { sameFilters, type SavedView } from '@/lib/saved-views';
 import type { ImprovingAction } from '@/lib/improve-outcome';
 import {
   effectiveView,
   parseLocationColumn,
   pendingColumn,
+  readColumnsView,
+  sameView,
   visibleColumns,
   type PromptColumnId,
+  type PromptColumnsView,
 } from '@/lib/prompt-table-columns';
 import { stageOfIntent } from '@/lib/funnel-stages';
 import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
@@ -1144,6 +1161,8 @@ function EditPromptDialog({
   const { allowedScraperIds, allowedModelIds, visibleScrapers, visibleModels } =
     useAllowedEngines(shoppingEnabled);
   const tTags = useTranslations('prompts.tags');
+  const saidDeleted = useTrashUndo();
+  const tDelete = useTranslations('prompts.bulkDelete');
   const tErrors = useTranslations('prompts.errors');
   const t = useTranslations('prompts.editDialog');
   const tForm = useTranslations('prompts.form');
@@ -1240,9 +1259,13 @@ function EditPromptDialog({
     setDeleting(true);
     setError(null);
     try {
-      await deletePrompt(prompt.id);
+      const { tooLong } = await deletePrompt(prompt.id);
+      if (tooLong) {
+        setError(tDelete('tooLong'));
+        return;
+      }
       onClose();
-      toast.success(t('deleted'));
+      saidDeleted(t('deleted'), { kind: 'prompt', itemId: prompt.id }, onChanged);
       onChanged();
     } catch {
       setError(t('deleteFailed'));
@@ -1706,6 +1729,8 @@ export default function PromptsPage() {
     brandId: string;
     byPrompt: Record<string, ImprovingAction>;
   } | null>(null);
+  // Those AI names the brand in only sometimes (00803), read with the rows.
+  const [unsteadyRead, setUnsteadyRead] = useState<UnsteadyPrompts | null>(null);
   // The active prompts with no answers yet (Track now), read with the rows;
   // null when that read failed.
   const [withoutAnswers, setWithoutAnswers] = useState<{
@@ -1793,6 +1818,7 @@ export default function PromptsPage() {
         setVisibility(page.visibility);
         setPositions(page.positions);
         setImprovingRead({ brandId, byPrompt: page.improving ?? {} });
+        setUnsteadyRead(page.unsteady ?? null);
         if (page.withoutAnswers !== undefined) {
           setWithoutAnswers({ brandId, ids: page.withoutAnswers });
         }
@@ -2822,6 +2848,12 @@ export default function PromptsPage() {
                 positionsWindow={positionsWindow}
                 positionsPreset={range ? rangePreset : '30d'}
                 regionFilter={regionFilter}
+                onRegionFilterChange={setRegionFilter}
+                regions={
+                  regionsFor === activeBrandId && availableRegions.length > 0
+                    ? availableRegions
+                    : null
+                }
                 tableViews={
                   columnViews?.brandId === activeBrandId ? columnViews.views : NO_TABLE_VIEWS
                 }
@@ -2879,6 +2911,7 @@ export default function PromptsPage() {
                 rival={rival}
                 onRivalChange={changeRival}
                 moves={promptMoves}
+                unsteady={unsteadyRead}
                 movesPeriod={movesPeriod}
                 justIn={runProgress ? runLit : justIn}
                 runRows={runProgress?.rows ?? null}
@@ -3557,6 +3590,8 @@ function AllPromptsTab({
   positionsWindow,
   positionsPreset,
   regionFilter,
+  onRegionFilterChange,
+  regions,
   tableViews,
   onTableViewsChange,
   improvingSeed,
@@ -3573,6 +3608,7 @@ function AllPromptsTab({
   rival = null,
   onRivalChange,
   moves = null,
+  unsteady = null,
   movesPeriod = 'day',
   justIn,
   runRows = null,
@@ -3627,6 +3663,9 @@ function AllPromptsTab({
   positionsPreset: PromptRangePreset;
   /** Selected location; empty means every location. */
   regionFilter: string;
+  onRegionFilterChange: (region: string) => void;
+  /** The brand's locations to filter by; null until read, or when they can't be. */
+  regions: string[] | null;
   /**
    * The columns' views (PROMPT-015a), read with the rows: the person's, the
    * brand's, or none (today's columns). Columns' changes go back up.
@@ -3668,6 +3707,8 @@ function AllPromptsTab({
   onRivalChange?: (rival: PickedRival | null) => void;
   /** Performance › Lost and Won's prompts; null until read (a large brand's come with its page). */
   moves?: PromptMoves | null;
+  /** The prompts named only sometimes; null when unread (a large brand's come with its page). */
+  unsteady?: UnsteadyPrompts | null;
   /** The period Lost and Won compare, the closest to the range. */
   movesPeriod?: LostPeriod;
   /** Prompts whose first answers just landed (useJustIn): lit for a moment. */
@@ -3846,6 +3887,7 @@ function AllPromptsTab({
   const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
   const tChips = useTranslations('prompts.filterChips');
+  const tViews = useTranslations('savedViews');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
@@ -3891,9 +3933,19 @@ function AllPromptsTab({
   const brandZone = useBrandStore(
     (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
   );
-  const columns = visibleColumns(
-    effectiveView(tableViews.mine, tableViews.brand, firstDays),
-  ).filter((id) => runsShown || id !== 'perDay');
+  // Named views (#4238). One saved with its columns shows those while it's
+  // open, in place of the person's own, which stay as they are.
+  const savedViews = useSavedViews(activeBrandId, 'prompts');
+  const openedView = savedViews.active;
+  const [viewColumns, setViewColumns] = useState<PromptColumnsView | null>(null);
+  const columnsView =
+    (openedView?.config.columns && viewColumns) ||
+    effectiveView(tableViews.mine, tableViews.brand, firstDays);
+  const namedColumns: NamedColumns | undefined =
+    openedView?.config.columns && viewColumns
+      ? { name: openedView.name, view: viewColumns, onChange: setViewColumns }
+      : undefined;
+  const columns = visibleColumns(columnsView).filter((id) => runsShown || id !== 'perDay');
   const tableWidths = useTableWidths(columns, { firstDays });
   // The Improve link sits in the Work cell; with Work hidden (the default),
   // under the prompt's position, whose panel it opens.
@@ -4158,7 +4210,9 @@ function AllPromptsTab({
           description: tDelete('stoppedDescription', { kept }),
         });
       } else if (kept > 0) {
-        toast.error(tDelete('notDeleted', { kept, total: ids.length }));
+        toast.error(tDelete('notDeleted', { kept, total: ids.length }), {
+          ...(result.tooLong && { description: tDelete('tooLong') }),
+        });
       }
       onChanged();
     },
@@ -4520,6 +4574,10 @@ function AllPromptsTab({
   );
   // Lost and Won's prompts as sets, for the filter and the counts.
   const movedPrompts = useMemo(() => moveSets(moves, platformFilter), [moves, platformFilter]);
+  const unsteadyRows = useMemo(
+    () => unsteady && unsteadyByPrompt(unsteady, platformFilter),
+    [unsteady, platformFilter],
+  );
   // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
   const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
@@ -4825,7 +4883,13 @@ function AllPromptsTab({
       server && serverPage
         ? serverPage.stageSummary
         : stageSummaries(
-            performancePrompts(platformed, performanceFilter, positions, movedPrompts),
+            performancePrompts(
+              platformed,
+              performanceFilter,
+              positions,
+              movedPrompts,
+              unsteadyRows,
+            ),
             stageOf,
             // A prompt with no answers in the range shows a dash, so it isn't averaged in.
             (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
@@ -4837,6 +4901,7 @@ function AllPromptsTab({
       performanceFilter,
       positions,
       movedPrompts,
+      unsteadyRows,
       stageOf,
       visibility,
     ],
@@ -4866,16 +4931,21 @@ function AllPromptsTab({
     () =>
       server && serverPage
         ? serverPage.performanceCounts
-        : countPerformance(staged, positions, movedPrompts),
-    [server, serverPage, staged, positions, movedPrompts],
+        : countPerformance(staged, positions, movedPrompts, unsteadyRows),
+    [server, serverPage, staged, positions, movedPrompts, unsteadyRows],
   );
+  // The rows named only sometimes, for their label: a large brand's with its page.
+  const unsteadyOf = (id: string) => (server ? serverPage?.unsteady?.[id] : unsteadyRows?.get(id));
+  const unsteadyKnown = server ? Boolean(serverPage?.unsteady) : unsteadyRows !== null;
   // Lost and Won wait for their read (a large brand's come with its page);
   // Won has none for 30 days of a brand too large to read them.
-  const moveCountShown = (value: PerformanceFilter) =>
-    !isMoveFilter(value) ||
-    (server
+  const performanceCountShown = (value: PerformanceFilter) => {
+    if (value === 'unsteady') return unsteadyKnown;
+    if (!isMoveFilter(value)) return true;
+    return server
       ? serverPage !== null && !serverPage.partial
-      : moves !== null && !(value === 'won' && moves.wonUnavailable));
+      : moves !== null && !(value === 'won' && moves.wonUnavailable);
+  };
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -4884,7 +4954,7 @@ function AllPromptsTab({
         ? tPerformance('all')
         : tPerformance('option', {
             label: tPerformance(value),
-            count: moveCountShown(value)
+            count: performanceCountShown(value)
               ? format.number(performanceCounts[value] ?? 0)
               : tPerformance('noCount'),
           }),
@@ -4895,6 +4965,7 @@ function AllPromptsTab({
     tPerformance(`movesTitle.${movesPeriod}`),
     tPerformance('movesRule'),
     ...(!server && moves?.wonUnavailable ? [tPerformance('wonTooLarge')] : []),
+    tPerformance('unsteadyRule'),
   ].join(' ');
 
   const filtered = useMemo(
@@ -4910,6 +4981,7 @@ function AllPromptsTab({
               demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
               stageOf,
               moves: movedPrompts,
+              unsteady: unsteadyRows,
             },
             now,
           ),
@@ -4925,6 +4997,7 @@ function AllPromptsTab({
       demandByPromptId,
       stageOf,
       movedPrompts,
+      unsteadyRows,
       now,
     ],
   );
@@ -5163,6 +5236,7 @@ function AllPromptsTab({
                 locations={trackedLocations}
                 runsShown={runsShown}
                 simple={firstDays}
+                named={namedColumns}
               />
             </span>
           )}
@@ -5463,7 +5537,137 @@ function AllPromptsTab({
       <CardImage card={card} />
     </CardImageScope>
   );
+  // What a named view keeps (#4238): every choice above the table, and its
+  // sort. The date range isn't in it: a view opens on the dates picked now.
+  const pickedState: PromptViewState = {
+    platform: platformFilter,
+    region: regionFilter,
+    status: statusFilter,
+    performance: performanceFilter,
+    source: sourceFilter,
+    stage: stageFilter,
+    rival: rival?.id ?? null,
+    tags: tagFilter,
+    tagMatch,
+    work: workFilter,
+    frequency: frequencyPick,
+    search,
+    sort: isAllPromptsSortKey(rawSort) ? { key: rawSort, dir } : null,
+  };
+  const pickedFilters = promptViewFilters(pickedState);
+  const nothingPicked = Object.keys(pickedFilters).length === 0;
+  /** A view as it can open now: without what the brand no longer has. */
+  const openable = (view: SavedView) => {
+    const state = promptViewState(view.config.filters);
+    return withoutGone(state, {
+      tags: tagOptions,
+      regions,
+      rival: !server && state.rival !== null && savedViews.rivals?.[state.rival] !== undefined,
+    });
+  };
+  const opened = openedView && openable(openedView);
+  const viewChanged =
+    openedView !== null &&
+    opened !== null &&
+    (!sameFilters(promptViewFilters(opened.state), pickedFilters) ||
+      (namedColumns !== undefined &&
+        !sameView(readColumnsView(openedView.config.columns) ?? columnsView, columnsView)));
+  const putOnTable = (state: PromptViewState) => {
+    onStatusFilterChange(state.status);
+    onRegionFilterChange(state.region);
+    onRivalChange?.(
+      state.rival ? { id: state.rival, name: savedViews.rivals?.[state.rival] ?? '' } : null,
+    );
+    setPlatformFilter(state.platform);
+    setAsideSort.current = null;
+    performanceNow.current = state.performance;
+    setPerformanceFilter(state.performance);
+    setSourceFilter(state.source);
+    setStageFilter(state.stage);
+    setTagFilter(state.tags);
+    setTagMatch(state.tagMatch);
+    setWorkFilter(state.work);
+    setFrequencyFilter(state.frequency);
+    setSearch(state.search);
+    // A null state, as every sort here: Next then hands the new sort to the table.
+    const params = new URLSearchParams(window.location.search);
+    const want = {
+      platform: state.platform,
+      performance: null,
+      sort: state.sort?.key ?? null,
+      dir: state.sort?.dir ?? null,
+    };
+    for (const [key, value] of Object.entries(want)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
+  };
+  const openView = (view: SavedView | null) => {
+    savedViews.open(view);
+    putOnTable(view ? openable(view).state : EMPTY_PROMPT_VIEW);
+    setViewColumns(view?.config.columns ? readColumnsView(view.config.columns) : null);
+  };
+  const describeState = (state: PromptViewState): string[] => {
+    const chip = (name: string, value: string) => tChips('chip', { name, value });
+    return [
+      ...(state.platform ? [chip(tChips('platform'), platformFilterLabel(state.platform))] : []),
+      ...(state.region ? [chip(tViews('location'), regionLabel(state.region, locale))] : []),
+      ...(state.status !== 'tracked' ? [chip(tStatus('label'), statusLabel(state.status))] : []),
+      ...(state.performance !== 'all'
+        ? [chip(tPerformance('label'), tPerformance(state.performance))]
+        : []),
+      ...(state.source ? [chip(tColumns('labels.source'), sourceName(state.source))] : []),
+      ...(state.stage !== 'all' ? [chip(tChips('stage'), stageName(state.stage))] : []),
+      ...(state.rival
+        ? [
+            chip(
+              tRival('label'),
+              savedViews.rivals?.[state.rival] ??
+                (rival?.id === state.rival ? rival.name : tViews('removed')),
+            ),
+          ]
+        : []),
+      ...(state.tags.length > 0 ? [chip(tChips('tags'), state.tags.join(', '))] : []),
+      ...(state.work !== 'all'
+        ? [chip(tChips('work'), tPrompts(WORK_FILTER_LABELS[state.work]))]
+        : []),
+      ...(state.frequency !== 'all'
+        ? [chip(tColumns('labels.perDay'), tPrompts(`frequency.${state.frequency}`))]
+        : []),
+      ...(state.search.trim() ? [chip(tViews('search'), state.search.trim())] : []),
+      ...(state.sort
+        ? [
+            chip(
+              tViews('sort'),
+              `${tColumns(`labels.${state.sort.key === 'position' ? 'positions' : state.sort.key}`)} ${state.sort.dir === 'asc' ? '↑' : '↓'}`,
+            ),
+          ]
+        : []),
+    ];
+  };
+  const gone = opened?.gone;
+  const goneNames = gone
+    ? [
+        ...(gone.tags.length > 0
+          ? [tChips('chip', { name: tChips('tags'), value: gone.tags.join(', ') })]
+          : []),
+        ...(gone.region
+          ? [
+              tChips('chip', {
+                name: tViews('location'),
+                value: regionLabel(gone.region, locale),
+              }),
+            ]
+          : []),
+        ...(gone.rival ? [tRival('label')] : []),
+      ]
+    : [];
+  const pickedRivalName = rival ? { [rival.id]: rival.name } : {};
+
   const clearFilters = () => {
+    // Everything off is no view: the open one stays as it was saved.
+    savedViews.open(null);
     if (statusOn) onStatusFilterChange('tracked');
     changePerformance('all');
     changePlatform(null);
@@ -5525,6 +5729,24 @@ function AllPromptsTab({
             <FilterOverflow
               pinned={2}
               filters={[
+                // Named views (#4238), before the filters they set.
+                {
+                  key: 'views',
+                  active: openedView !== null,
+                  node: (
+                    <SavedViewsMenu
+                      saved={savedViews}
+                      brandName={brandName}
+                      canManage={canManage}
+                      allLabel={tViews('allPrompts')}
+                      plain={nothingPicked}
+                      changed={viewChanged}
+                      describe={(view) => describeState(promptViewState(view.config.filters))}
+                      onOpen={openView}
+                      triggerClass={filterTriggerClass}
+                    />
+                  ),
+                },
                 // With no platform to pick (none of the prompts' engines read yet), none.
                 ...(platformItems.length > 0
                   ? [
@@ -5889,6 +6111,46 @@ function AllPromptsTab({
                 {tChips('clear')}
               </button>
             )}
+            <SavedViewLine
+              open={openedView !== null}
+              changed={viewChanged}
+              canUpdate={openedView !== null && (!openedView.shared || canManage)}
+              canSave={!nothingPicked}
+              gone={goneNames}
+              busy={savedViews.busy}
+              onUpdate={() =>
+                openedView &&
+                void savedViews.update(
+                  openedView,
+                  {
+                    config: {
+                      filters: pickedFilters,
+                      ...(namedColumns && { columns: columnsView }),
+                    },
+                  },
+                  pickedRivalName,
+                )
+              }
+              onUndo={() => openView(openedView)}
+              brandName={brandName}
+              canManage={canManage}
+              holds={describeState(pickedState)}
+              onSave={async ({ name, shared, columns: withColumns }) => {
+                const saved = await savedViews.create(
+                  {
+                    name,
+                    shared,
+                    config: {
+                      filters: pickedFilters,
+                      ...(withColumns && { columns: columnsView }),
+                    },
+                  },
+                  pickedRivalName,
+                );
+                if (saved) setViewColumns(withColumns ? columnsView : null);
+                return saved;
+              }}
+            />
           </div>
           <div className="ms-auto flex items-center gap-1.5">
             <div
@@ -6150,6 +6412,7 @@ function AllPromptsTab({
                     onViewsChange={onTableViewsChange}
                     runsShown={runsShown}
                     simple={firstDays}
+                    named={namedColumns}
                   />
                   {onEditPrompt && <span className="sr-only">{tPrompts('table.actions')}</span>}
                 </TableHead>
@@ -6588,8 +6851,9 @@ function AllPromptsTab({
                           {tFirstResults('fixFirst')}
                         </button>
                       )}
-                      {(p.tags ?? []).length > 0 && (
+                      {((p.tags ?? []).length > 0 || unsteadyOf(p.id)) && (
                         <div className="mt-1 flex flex-wrap gap-1">
+                          <UnsteadyLabel on={unsteadyOf(p.id)} />
                           {(p.tags ?? []).map((tag) => (
                             <Badge key={tag} variant="secondary" className="text-[10px]">
                               {tag}
@@ -6724,7 +6988,9 @@ function AllPromptsTab({
           ) : performanceFilter !== 'all' && staged.length > 0 ? (
             // Rows are there, just none in this group: lead back to them.
             <div className="py-10 text-center text-sm text-muted-foreground">
-              {tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
+              {performanceFilter === 'unsteady'
+                ? tPerformance('noneUnsteady')
+                : tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
               <button
                 type="button"
                 onClick={() => changePerformance('all')}

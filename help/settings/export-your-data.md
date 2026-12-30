@@ -4,7 +4,7 @@ route: /dashboard/settings/organization
 keywords: [export your data, download all data, data export, gdpr request, kvkk request, contract ends, zip export, take my data]
 synonyms: [data portability, backup my workspace, download everything, leave ansvisor, account export, data takeout]
 plan: all
-updated: 2026-12-17
+updated: 2026-12-30
 last_checked: 2026-12-17
 owner: Cihan
 app_version: 0.4.0
@@ -25,7 +25,7 @@ The .zip has a folder for each brand and a README that explains every file:
 
 - the brand and its settings, topics and prompts, competitors and domains;
 - every AI answer, one file a month, with its sources, scores and competitors;
-- daily visibility, Action Center tasks, content drafts and opportunities, site audits, brand facts and reports;
+- daily visibility, your notes on the trend, Action Center tasks, content drafts and opportunities, site audits, brand facts and reports;
 - for the whole workspace: the organization, its members, invitations and the Activity log.
 
 Left out: passwords, API keys and other secrets, billing details, and Chat conversations. We keep an answer's full text for 13 months; older answers come without it. The package holds members' names and e-mails, so share it with care.

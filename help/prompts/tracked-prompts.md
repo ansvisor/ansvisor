@@ -1,11 +1,11 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [how the score is made up, why is my score low, score breakdown, how many answers, answers in total, prompts times platforms, group by topic, sort by topic, sort by stage, focus mode, full screen, fullscreen, hide the menu, bigger table, more rows, exit focus mode, select all matching, select all prompts, every page, bulk pause all, clear selection, tracked prompts, citation position column, source column, source filter, where a prompt came from, prompt source, added by hand, added directly, imported prompts, prompts from search console, visibility change, visibility arrow, score went up, score went down, previous period, more filters, more menu, filter toolbar, toolbar, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, new answers arriving, answers per platform, progress bar, segments, segmented bar, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows, platform filter, all platforms, filter by platform, one platform, chatgpt only, figures for one platform]
-synonyms: [prompt list, my prompts, prompt table, tracked queries, change topic, move prompts to another topic, wrong topic, bulk topic]
+keywords: [deleted prompt, trash, restore a prompt, saved views, save filters, named view, views menu, save view, share a view, view changed, how the score is made up, why is my score low, score breakdown, how many answers, answers in total, prompts times platforms, group by topic, sort by topic, sort by stage, focus mode, full screen, fullscreen, hide the menu, bigger table, more rows, exit focus mode, select all matching, select all prompts, every page, bulk pause all, clear selection, tracked prompts, citation position column, source column, source filter, where a prompt came from, prompt source, added by hand, added directly, imported prompts, prompts from search console, visibility change, visibility arrow, score went up, score went down, previous period, more filters, more menu, filter toolbar, toolbar, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, new answers arriving, answers per platform, progress bar, segments, segmented bar, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows, platform filter, all platforms, filter by platform, one platform, chatgpt only, figures for one platform, sometimes named, named only sometimes, unsteady prompts, on and off]
+synonyms: [saved filters, filter preset, prompt list, my prompts, prompt table, tracked queries, change topic, move prompts to another topic, wrong topic, bulk topic]
 plan: all
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -51,9 +51,17 @@ The **Location** filter, for a brand tracked in more than one place, sits in the
 The toolbar has two lines that never wrap:
 
 - **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
-- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.
+- **Second line:** **Views**, then the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.
 
 A filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Competitor** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on.
+
+## Save your filters as a view
+
+Pick your filters, search, sort and columns, then choose **Save view** beside **Clear filters** and give it a name. **Views**, first in the filters' line, opens it again in one click; the date range stays the one you picked. **Keep my columns** saves the table's columns with it, and your own columns stay as they are.
+
+A view is yours alone. Admins and managers can tick **Share with everyone** on the brand; only they can change or delete a shared view. The **…** beside a view renames, shares or deletes it.
+
+If you change a filter, the line above the table says **View changed**. Nothing is saved until you choose **Update**; **Save as new** keeps both, and **Undo** goes back. If a tag, location or competitor in a view no longer exists, the view opens without it and says so.
 
 ## Prompt statuses
 
@@ -258,6 +266,17 @@ The **Performance** filter also has **Lost** and **Won**, after **Missing**, eac
 
 They compare the period closest to your date range with the one before it: **24h** your latest tracked day with the day before, **7d** the last 7 days with the 7 before, **30d** and **90d** the last 30 days with the 30 before. Hover the filter to see which. A prompt can be in both, lost on one platform and won on another. For a brand with more than 1,000 prompts, **Won** isn't counted over 30 days: pick **7d**.
 
+## Prompts you're named in only sometimes
+
+A prompt with a **Sometimes named** label is one an AI platform names your brand in on some days and leaves it out on others. Hover the label to see which platforms, and how often in the last 7 and 30 days. **Performance** has **Sometimes named** too, last in its menu, with its count.
+
+A prompt gets the label when, on at least one platform:
+
+- your brand was named in 20 to 80% of the last 30 days' answers, on at least 14 days with answers;
+- and in under 70% of the last 7 days' answers.
+
+Each platform is judged by itself, whatever date range you pick; a picked location counts only its own answers. Once a platform names you steadily for a week, the label goes away by itself, and it comes back if you slip again. Paused prompts never have it.
+
 ## Filter by platform
 
 The **Platform** filter, first in the line, shows one AI platform at a time. Its menu lists the platforms your plan includes that your prompts track, each with its logo and how many prompts track it. **Bing AI Mode** and **Microsoft Copilot** are listed apart.
@@ -331,3 +350,7 @@ Click a prompt's text to open its own page, with its visibility, mentions, citat
 When an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.
 
 **Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts. **source** and **source_detail** say where each prompt came from.
+
+## Delete a prompt
+
+Admins and managers delete one prompt from its row's **…** menu, or several ticked at once. **Undo** in the message keeps them for 10 seconds. After that they stop being tracked and move, with their history, to **Settings › Trash**, where you can restore them for 30 days.

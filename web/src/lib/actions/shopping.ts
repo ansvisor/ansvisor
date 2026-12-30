@@ -33,6 +33,12 @@ import {
   type ProductShelfLine,
 } from '@/lib/shopping/product-detail';
 import { priceText } from '@/lib/shopping/price';
+import { SOLD_OUT_DAYS, toSoldOutProducts, type SoldOutProducts } from '@/lib/shopping/sold-out';
+import {
+  PRICE_DIFFERENCE_DAYS,
+  toPriceDifferences,
+  type PriceDifferences,
+} from '@/lib/shopping/price-differences';
 import {
   CARD_MAX_ROWS,
   PRODUCTS_TABLE_MAX,
@@ -350,6 +356,51 @@ export async function getResellerPriceAlerts(
       priceCurrency: row.price_currency,
     })),
   );
+}
+
+/**
+ * The brand's products whose latest price in AI answers differs from its
+ * catalog's (#4232), over the last PRICE_DIFFERENCE_DAYS whatever the page's
+ * range, for its platform, region and ChatGPT market. The rule is
+ * `shopping_price_differences` (00798).
+ */
+export async function getShoppingPriceDifferences(
+  brandId: string,
+  filters: ShoppingFilters,
+): Promise<PriceDifferences> {
+  const supabase = await dbClient();
+  const { p_platforms, p_regions, p_chatgpt_regions } = windowArgs(brandId, filters);
+  const { data, error } = await supabase.rpc('shopping_price_differences', {
+    p_brand_id: brandId,
+    p_days: PRICE_DIFFERENCE_DAYS,
+    p_platforms,
+    p_regions,
+    p_chatgpt_regions,
+  });
+  if (error) throw new Error(error.message);
+  return toPriceDifferences(data);
+}
+
+/**
+ * The sold-out products AI answers showed (#4233) over the last
+ * SOLD_OUT_DAYS whatever the page's range, for its platform, region and
+ * ChatGPT market. The rule is `shopping_sold_out_products` (00799).
+ */
+export async function getShoppingSoldOutProducts(
+  brandId: string,
+  filters: ShoppingFilters,
+): Promise<SoldOutProducts> {
+  const supabase = await dbClient();
+  const { p_platforms, p_regions, p_chatgpt_regions } = windowArgs(brandId, filters);
+  const { data, error } = await supabase.rpc('shopping_sold_out_products', {
+    p_brand_id: brandId,
+    p_days: SOLD_OUT_DAYS,
+    p_platforms,
+    p_regions,
+    p_chatgpt_regions,
+  });
+  if (error) throw new Error(error.message);
+  return toSoldOutProducts(data);
 }
 
 /**

@@ -75,6 +75,7 @@ export function insightsWindowKey(
     days?: { dayFrom?: string; dayTo?: string };
     previousDays?: { dayFrom?: string; dayTo?: string };
     samePrompts?: boolean;
+    compare?: boolean;
   },
   anchored: boolean,
 ): unknown | null {
@@ -90,6 +91,8 @@ export function insightsWindowKey(
     days: dayWindow(filters.days),
     previousDays: dayWindow(filters.previousDays),
     samePrompts: filters.samePrompts !== false,
+    // Compared with a period of the person's own (#4236): the trend has its line too.
+    ...(filters.compare ? { compare: true } : {}),
   };
 }
 

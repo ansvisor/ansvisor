@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [opportunity details, source data, est. ai volume, ai searches, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this, page couldn't be read, new page on the topic]
 synonyms: [opportunity panel, opportunity page, act on an opportunity, follow an opportunity]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -22,6 +22,10 @@ An opportunity sent from an Action Center task shows that task instead: where, w
 **Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.
 
 An opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it.
+
+## When you're named only sometimes
+
+When AI names you for its prompts only sometimes, a **Sometimes named** card shows how often in the last 7 and 30 days, day by day, and under **Why now?** the page of yours to strengthen, or that you have none for it yet.
 
 ## For a group of prompts
 

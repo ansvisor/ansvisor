@@ -15,6 +15,7 @@ import {
 
 const NOTHING: FirstWeekFacts = {
   tracked: 0,
+  goal: 50,
   keywords: false,
   explored: false,
   optimized: false,
@@ -48,10 +49,12 @@ describe('the first week', () => {
 
   it('ticks what the data shows', () => {
     expect([...firstWeekDone(NOTHING, [], TRIAL)]).toEqual([]);
-    // 25 tracked: a keyword list is no longer asked for.
-    expect(firstWeekDone({ ...NOTHING, tracked: 25 }, [], TRIAL)).toEqual(
-      new Set(['keywords', 'suggestions']),
-    );
+    // Setup's own 25 leave as many to add; with them, a keyword list is no longer asked for.
+    expect(firstWeekDone({ ...NOTHING, tracked: 25 }, [], TRIAL)).toEqual(new Set());
+    for (const picked of [{ tracked: 50 }, { tracked: 25, goal: 25 }])
+      expect(firstWeekDone({ ...NOTHING, ...picked }, [], TRIAL)).toEqual(
+        new Set(['keywords', 'suggestions']),
+      );
     expect(firstWeekDone({ ...NOTHING, optimized: true, created: true }, [], TRIAL)).toEqual(
       new Set(),
     );
@@ -77,11 +80,11 @@ describe('the first week', () => {
 
   it('goes to the next open step, then back to one left open', () => {
     const steps = firstWeekSteps({ canAdmin: true, isCloud: true });
-    expect(nextOpenStep(steps, new Set(), null)).toBe('keywords');
-    expect(nextOpenStep(steps, new Set(['suggestions']), 'keywords')).toBe('tracked');
-    expect(nextOpenStep(steps, new Set(steps.slice(1)), 'team')).toBe('keywords');
+    expect(nextOpenStep(steps, new Set(), null)).toBe('tracked');
+    expect(nextOpenStep(steps, new Set(['suggestions']), 'tracked')).toBe('keywords');
+    expect(nextOpenStep(steps, new Set(steps.slice(1)), 'team')).toBe('tracked');
     expect(nextOpenStep(steps, new Set(steps), 'team')).toBeNull();
-    expect(nextOpenStep(steps, new Set(steps.slice(1)), 'keywords')).toBeNull();
+    expect(nextOpenStep(steps, new Set(steps.slice(1)), 'tracked')).toBeNull();
   });
 
   it("knows a step's page, its address's query left out", () => {
