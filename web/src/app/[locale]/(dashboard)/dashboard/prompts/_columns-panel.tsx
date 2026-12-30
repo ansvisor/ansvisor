@@ -39,8 +39,6 @@ interface ColumnsViewProps {
   canManage: boolean;
   views: PromptTableViews;
   onViewsChange: (views: PromptTableViews) => void;
-  /** A brand's first days: with no saved view, the four-column one. */
-  simple?: boolean;
   /** The open named view's own columns (#4238): changed here, kept with Update. */
   named?: NamedColumns;
 }
@@ -55,16 +53,9 @@ export interface NamedColumns {
  * The view on screen and its changes: shown at once, saved for the person
  * (and for the brand while theirs is shared) SAVE_AFTER_MS after the last.
  */
-function useColumnsView({
-  brandId,
-  canManage,
-  views,
-  onViewsChange,
-  simple,
-  named,
-}: ColumnsViewProps) {
+function useColumnsView({ brandId, canManage, views, onViewsChange, named }: ColumnsViewProps) {
   const t = useTranslations('prompts.columns.picker');
-  const view = named?.view ?? effectiveView(views.mine, views.brand, simple);
+  const view = named?.view ?? effectiveView(views.mine, views.brand);
   // Linked to the brand's view only once an admin or manager shared their
   // own: someone just looking at the brand's view changes theirs alone.
   const shared =
@@ -157,7 +148,6 @@ export function ColumnsPanel({
   onViewsChange,
   locations,
   runsShown = false,
-  simple = false,
   named,
 }: {
   brandId: string;
@@ -165,8 +155,6 @@ export function ColumnsPanel({
   canManage: boolean;
   views: PromptTableViews;
   onViewsChange: (views: PromptTableViews) => void;
-  /** A brand's first days: with no saved view, the four-column one. */
-  simple?: boolean;
   /** The locations the brand's prompts track, for location columns. */
   locations: string[];
   /** Whether the workspace has runs a day (00638): its column is listed only then. */
@@ -183,7 +171,6 @@ export function ColumnsPanel({
     canManage,
     views,
     onViewsChange,
-    simple,
     named,
   });
   const [dragging, setDragging] = useState<TableColumnId | null>(null);
