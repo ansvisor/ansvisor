@@ -92,6 +92,8 @@ export function ResultsView({ brandId, results }: { brandId: string; results: Si
     <button
       key={row.id}
       type="button"
+      // Its number is the result: it stays in the card's picture.
+      data-card-image="keep"
       onClick={() => setOpen(row.id)}
       aria-label={t('openCell', {
         question: q.text,
