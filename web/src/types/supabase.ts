@@ -12267,6 +12267,8 @@ export type Database = {
         Args: { p_before: string; p_limit: number }
         Returns: number
       }
+      content_draft_scorecard: { Args: { p_draft_id: string }; Returns: Json }
+      content_scorecards: { Args: { p_brand_id: string }; Returns: Json }
       content_page_conversions: {
         Args: { p_brand_id: string; p_days: number; p_page: string }
         Returns: Json

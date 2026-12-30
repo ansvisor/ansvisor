@@ -14832,6 +14832,71 @@
       "failed": "에이전트 실패"
     },
     "library": {
+      "result": {
+        "column": "결과",
+        "info": "게시 후 30일, 60일, 90일째에 끝나는 30일을 게시 전 30일과 비교합니다. 행에는 준비된 최신 결과가 표시됩니다. 결과는 AI 인용을 기준으로 하며, 10회 이상의 인용과 20% 및 5회 이상의 변화가 필요합니다.",
+        "filters": {
+          "all": "전체",
+          "gained": "증가",
+          "flat": "뚜렷한 변화 없음",
+          "lost": "감소",
+          "early": "아직 이름"
+        },
+        "states": {
+          "gained": "증가",
+          "flat": "뚜렷한 변화 없음",
+          "lost": "감소",
+          "low": "표본 부족",
+          "early": "아직 이름",
+          "noAddress": "게시 주소 없음",
+          "offDomain": "내 도메인이 아님",
+          "untracked": "추적 안 됨",
+          "trackedLate": "비교 불가",
+          "trackingChanged": "비교 불가"
+        },
+        "first": "첫 결과: {date}",
+        "fromTo": "인용 {prev} → {cur}회",
+        "count": "{count, plural, other {인용 #회}}",
+        "day": "{day}일째",
+        "open": "{title} 성적표 열기",
+        "empty": "이 결과에 해당하는 게시된 페이지가 없습니다.",
+        "loadError": "결과를 불러올 수 없습니다.",
+        "retry": "다시 시도",
+        "card": {
+          "title": "콘텐츠 성적표",
+          "published": "게시일: {date}",
+          "stages": "게시 후 일수",
+          "ready": "{date} 준비 완료",
+          "earlyTitle": "첫 결과: {date}",
+          "earlyBody": "30일이 온전히 지나기 전에는 비교하지 않습니다.",
+          "notMeasured": "측정 안 됨",
+          "nothingBefore": "이전 데이터 없음",
+          "notCompared": "비교 불가",
+          "before": "게시 전 {count}",
+          "note": "{day}일째에 끝나는 30일을 게시 전 30일과 비교합니다. 이 페이지가 변화의 유일한 원인이 아닐 수 있습니다.",
+          "noteNew": "{day}일째에 끝나는 30일의 수치입니다. 새 페이지이므로 비교할 이전 데이터가 없습니다. 다른 요인도 영향을 주었을 수 있습니다."
+        },
+        "why": {
+          "noAddress": "이 페이지는 실제 주소 없이 게시됨으로 표시되어 결과가 없습니다. 편집기의 게시됨 버튼에서 주소를 입력하세요.",
+          "offDomain": "이 페이지의 주소가 브랜드 도메인에 없어 결과를 측정할 수 없습니다.",
+          "untracked": "이 30일 전체 동안 Prompts가 추적되지 않아 인용을 집계할 수 없습니다.",
+          "trackedLate": "게시 전 30일 전체 동안 Prompts가 추적되지 않아 인용을 비교할 수 없습니다.",
+          "trackingChanged": "추적된 AI 답변 수가 게시 전과 크게 달라 인용을 공정하게 비교할 수 없습니다."
+        },
+        "clicks": {
+          "none": "Google 클릭수에는 Search Console이 필요합니다.",
+          "late": "이 기간의 마지막 며칠이 아직 Search Console에 들어오지 않았습니다.",
+          "kept": "Search Console은 제한된 일수만 보관하며 이 기간은 더 이상 포함되지 않습니다.",
+          "before": "Search Console이 게시 전 30일 전체를 포함하지 않아 클릭수를 비교하지 않습니다."
+        },
+        "improve": {
+          "lost": "{day}일째까지 인용이 줄었습니다.",
+          "flat": "{day}일째까지 뚜렷한 변화가 없습니다.",
+          "low": "{day}일째까지 인용이 적습니다.",
+          "body": "현재 AI 답변에 맞춰 페이지를 강화하세요.",
+          "button": "개선"
+        }
+      },
       "export": {
         "button": "내보내기",
         "hint": "여기에 나열된 초안과 해당 페이지를 다운로드합니다",
