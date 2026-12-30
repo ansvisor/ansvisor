@@ -21811,6 +21811,8 @@
       "startedBody": "Antworten treffen in den nächsten Minuten ein. Die Sichtbarkeit zeigt den Durchlauf fortlaufend an.",
       "failed": "Tracking konnte nicht gestartet werden",
       "alreadyAnswered": "Diese Prompts haben bereits Antworten.",
+      "laterBody": "{count, plural, one {# weiterer Prompt wird} other {# weitere Prompts werden}} beim nächsten täglichen Lauf abgefragt: Das heutige Limit für sofortiges Tracking ist erreicht.",
+      "ceiling": "Das heutige Limit für sofortiges Tracking ist erreicht. Diese Prompts werden beim nächsten täglichen Lauf abgefragt.",
       "bulkSome": "Jetzt {count} tracken",
       "bulkTitle": "{count, plural, one {Tracking für den ausgewählten Prompt ohne bisherige Antworten starten} other {Tracking für die # ausgewählten Prompts ohne bisherige Antworten starten}}",
       "resumedTracking": "{count, plural, one {Fortgesetzt: # Prompt wird jetzt getrackt} other {Fortgesetzt: # Prompts werden jetzt getrackt}}",

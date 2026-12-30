@@ -60,6 +60,18 @@ describe('trackPromptsNow', () => {
     });
   });
 
+  it('says which prompts were left for the daily run', async () => {
+    fetchMock.mockResolvedValue(
+      answer(200, { success: true, jobId: 'job-1', newCount: 1, laterIds: ['p3'] }),
+    );
+    expect(await trackPromptsNow('b1', ['p1', 'p3'])).toEqual({
+      ok: true,
+      jobId: 'job-1',
+      count: 1,
+      later: ['p3'],
+    });
+  });
+
   it('starts nothing when they have answers by now', async () => {
     fetchMock.mockResolvedValue(
       answer(200, { success: true, newCount: 0, message: 'All prompts already analyzed' }),

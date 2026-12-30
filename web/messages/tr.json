@@ -21799,6 +21799,8 @@
       "startedBody": "Yanıtlar birkaç dakika içinde gelir. Görünürlük, çalışma ilerledikçe gösterir.",
       "failed": "Takip başlatılamadı",
       "alreadyAnswered": "Bu Prompt'ların zaten yanıtları var.",
+      "laterBody": "{count, plural, one {# prompt daha} other {# prompt daha}} bir sonraki günlük takipte sorulacak: bugünkü hemen takip sınırı doldu.",
+      "ceiling": "Bugünkü hemen takip sınırı doldu. Bu promptlar bir sonraki günlük takipte sorulacak.",
       "bulkSome": "Şimdi {count} adedi takip et",
       "bulkTitle": "{count, plural, one {Henüz yanıtı olmayan seçili Prompt'u takip etmeye başlayın} other {Henüz yanıtı olmayan seçili # Prompt'u takip etmeye başlayın}}",
       "resumedTracking": "{count, plural, one {Devam ettirildi: # prompt şimdi takip ediliyor} other {Devam ettirildi: # prompt şimdi takip ediliyor}}",

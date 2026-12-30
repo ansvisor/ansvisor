@@ -21807,6 +21807,8 @@
       "startedBody": "Antwoorden komen binnen de komende minuten binnen. Zichtbaarheid toont de voortgang van de ronde.",
       "failed": "Tracking kon niet worden gestart",
       "alreadyAnswered": "Deze prompts hebben al antwoorden.",
+      "laterBody": "{count, plural, one {Nog # prompt wordt} other {Nog # prompts worden}} gesteld in de volgende dagelijkse run: de limiet van vandaag voor direct volgen is bereikt.",
+      "ceiling": "De limiet van vandaag voor direct volgen is bereikt. Deze prompts worden gesteld in de volgende dagelijkse run.",
       "bulkSome": "Nu {count} volgen",
       "bulkTitle": "{count, plural, one {De geselecteerde prompt zonder antwoorden beginnen te volgen} other {De # geselecteerde prompts zonder antwoorden beginnen te volgen}}",
       "resumedTracking": "{count, plural, one {Hervat: # prompt wordt nu gevolgd} other {Hervat: # prompts worden nu gevolgd}}",

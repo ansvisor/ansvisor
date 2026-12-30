@@ -2623,6 +2623,42 @@ describe('Track now', () => {
       expect(jobStore.saveTrackingJob).not.toHaveBeenCalled();
     });
 
+    it('says so in the page’s words when the day’s limit for tracking now is reached', async () => {
+      trackNowApi.trackPromptsNow.mockResolvedValue({
+        ok: false,
+        status: 429,
+        message: 'From the API.',
+        code: 'daily_ceiling',
+      });
+      await render(false);
+      await resumeFromRow();
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        "Resumed. It's tracked in the next daily run.",
+        {
+          description:
+            "Today's limit for tracking now is reached. The next daily run asks these prompts.",
+        },
+      );
+    });
+
+    it('says how many wait for the daily run, and saves only those asked', async () => {
+      trackNowApi.trackPromptsNow.mockResolvedValue({
+        ok: true,
+        jobId: 'job-2',
+        count: 1,
+        later: ['p2'],
+      });
+      await render(false);
+      await resumeFromRow();
+      expect(jobStore.saveTrackingJob).toHaveBeenCalledWith(
+        expect.objectContaining({ promptIds: [] }),
+      );
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith('Resumed: tracking 1 prompt now', {
+        description:
+          "1 more prompt is asked in the next daily run: today's limit for tracking now is reached.",
+      });
+    });
+
     it('says it has today’s answers when there is nothing to ask', async () => {
       trackNowApi.trackPromptsNow.mockResolvedValue({ ok: true, jobId: null, count: 0 });
       await render(false);

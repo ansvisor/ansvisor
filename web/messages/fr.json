@@ -21811,6 +21811,8 @@
       "startedBody": "Les réponses arriveront dans les prochaines minutes. Visibilité affiche la session au fur et à mesure.",
       "failed": "Impossible de lancer le suivi",
       "alreadyAnswered": "Ces Prompts ont déjà des réponses.",
+      "laterBody": "{count, plural, one {# autre Prompt sera interrogé} other {# autres Prompts seront interrogés}} lors du prochain passage quotidien : la limite de suivi immédiat du jour est atteinte.",
+      "ceiling": "La limite de suivi immédiat du jour est atteinte. Ces Prompts seront interrogés lors du prochain passage quotidien.",
       "bulkSome": "Suivre {count} maintenant",
       "bulkTitle": "{count, plural, one {Commencer à suivre le Prompt sélectionné sans réponse pour l'instant} other {Commencer à suivre les # Prompts sélectionnés sans réponse pour l'instant}}",
       "resumedTracking": "{count, plural, one {Repris : suivi de # prompt maintenant} other {Repris : suivi de # prompts maintenant}}",
