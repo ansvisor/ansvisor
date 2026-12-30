@@ -973,8 +973,7 @@
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
-      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始",
-      "seeIdeas": "プロンプト案を見る"
+      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始"
     },
     "trackingStarts": "次に、開始方法を選択してください。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
     "saved": "設定を保存しました。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
@@ -1011,8 +1010,7 @@
       "addYourOwn": "自分で追加",
       "add": "追加",
       "answersADay": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。",
-      "firstAnswers": "完了後、数分で最初の回答が届きます。",
-      "brandReadyCompetitors": "準備完了：次は競合です"
+      "firstAnswers": "完了後、数分で最初の回答が届きます。"
     },
     "badge": {
       "trial": "{days}日間の無料トライアル",
@@ -1051,8 +1049,7 @@
       "body": "画面とメールの言語です。アカウントメニューからいつでも変更できます。ブランドのターゲット言語は、次のステップで別に設定します。",
       "continue": "続ける",
       "failed": "言語を保存できませんでした。もう一度お試しください。"
-    },
-    "trackingStartsWithPick": "次の画面で最初のプロンプトを選ぶと、トラッキングが始まります。最初の回答は数分で届きます。"
+    }
   },
   "planOffer": {
     "why": {
@@ -2820,9 +2817,17 @@
         "title": "{targets} で好調なAIコンバージョン",
         "description": "これらのページは、サイト全体の平均を大きく上回る割合でAIトラフィックを主要イベントへと転換しています。"
       },
+      "answer_price_mismatch": {
+        "title": "{targets}でAIがカタログと異なる価格を表示",
+        "description": "過去1週間のうち複数の日に、AI回答がカタログと異なる価格で買い物客をこれらのページへ誘導しました。"
+      },
       "paid_overlap": {
         "title": "AIがすでにあなたを選出している{targets}でGoogle広告費が増加しています",
         "description": "これらの購買意向のPromptの回答でAIがすでにあなたを選出していますが、その検索語句に対してGoogleに支払っている金額が直近30日より増加しています。"
+      },
+      "sold_out_recommended": {
+        "title": "AIが{targets}の売り切れ商品をすすめています",
+        "description": "過去1週間のうち複数の日に、AI回答がこれらの商品を表示しましたが、カタログではどのサイズや色も在庫がありません。"
       },
       "bridge_link_gap": {
         "title": "{targets} からコンバージョンにつながるページへリンク",
@@ -4616,11 +4621,23 @@
         "description": "これらの情報源は、回答で自社ブランドについて言及される際に引用されており、自社ページへの参照元となる可能性があります。",
         "goal": "サードパーティでの言及を自社アセットへの引用・参照へと変えましょう。"
       },
+      "fix_answer_prices": {
+        "title": "AIが{targets}に示す価格を修正する",
+        "titleGeneric": "AIが誤って示す価格を修正する",
+        "description": "過去1週間のうち複数の日に、AI回答がカタログと異なる価格で買い物客をこれらのページへ誘導しました。",
+        "goal": "買い物客が、示されたとおりの価格を見つけられるようにします。"
+      },
       "review_paid_overlap": {
         "title": "AIがすでにあなたを選出している{targets}のGoogle広告を確認する",
         "titleGeneric": "AIがすでにあなたを選出している箇所のGoogle広告を確認する",
         "description": "これらの購買意向のPromptの回答でAIがすでにあなたを選出していますが、その検索語句に対するGoogle広告費が増加しています。出稿しなくても獲得できていたクリックに対しても費用を支払っている可能性があります。",
         "goal": "広告によって追加のクリックが得られる箇所に予算を投入しつつ、AIの回答での選出を維持します。"
+      },
+      "link_sold_out_products": {
+        "title": "売り切れ商品の{targets}から在庫のある商品へリンクする",
+        "titleGeneric": "AIがすすめる売り切れ商品から在庫のある商品へリンクする",
+        "description": "過去1週間のうち複数の日に、AI回答がこれらの商品を表示しましたが、カタログではどのサイズや色も在庫がありません。",
+        "goal": "AIから売り切れ商品に来た買い物客が、購入できる商品を見つけられるようにします。"
       },
       "bridge_links": {
         "title": "{targets} をCVにつながるページにリンク",
@@ -5092,8 +5109,12 @@
       "prioritize_targets_target": "影響度に応じて{targets}の優先順位を設定する",
       "review_link_plan": "追加するリンクを確認する",
       "review_link_plan_target": "{targets}に追加するリンクを確認する",
+      "check_product_prices": "ページとフィードで商品の価格を確認する",
+      "check_product_prices_target": "{targets}とフィードで価格を確認する",
       "review_paid_overlap": "これらの検索語句のGoogle広告を確認する",
       "review_paid_overlap_target": "{targets}のGoogle広告を確認する",
+      "link_in_stock_products": "売り切れ商品のページから在庫のある類似商品へリンクする",
+      "link_in_stock_products_target": "{targets}で在庫のある類似商品へリンクする",
       "define_validation_baseline": "測定基準となるベースラインを記録する",
       "define_validation_baseline_target": "{targets} のベースラインを記録する",
       "create_content_brief": "コンテンツ構成案を作成する",
@@ -5206,7 +5227,9 @@
       "strengthen_entity_content": "プロフィールのとおりにブランドがページで説明されており、再取得時にも反映されている",
       "add_internal_links": "リンク元のページからリンクが設定され、再取得が完了したとき",
       "review_link_plan": "各リンクとアンカーテキストが承認または変更され、確認を行ったとき",
+      "check_product_prices": "ページ、構造化データ、フィードの価格が同じになっている：ご自身で確認します",
       "review_paid_overlap": "各検索語句の広告について、Google Adsで維持、減額、または一時停止を行い、完了を確認したとき",
+      "link_in_stock_products": "売り切れ商品の各ページが在庫のある商品へリンクしている、または在庫が戻っている：ご自身で確認します",
       "improve_cta_path": "ページ上のコールトゥアクション（CTA）が公開され、確認を行ったとき",
       "publish_content": "ページが指定のアドレスで公開され、取得時に応答が得られたとき",
       "fix_crawler_access": "robots.txtとページでAIクローラーへのアクセスが許可され、再取得が完了したとき",
@@ -14302,7 +14325,7 @@
       "counting": "このトピック内のPromptをカウント中…",
       "prompts": "{count, plural, =0 {このトピックにはPromptがありません。} other {このトピックには#件のPromptがあります。これらは削除されず、追跡と結果を保持したまま、トピックのないPromptに移動します。}}",
       "promptsKept": "含まれるPromptは削除されません。追跡と結果を保持したまま、トピックのないPromptに移動します。",
-      "undoHint": "10秒以内なら元に戻せます。",
+      "undoHint": "30日間は「設定 › ゴミ箱」から復元できます。",
       "keep": "保持する",
       "confirm": "トピックを削除",
       "deleted": "トピックを削除しました",
@@ -14874,7 +14897,7 @@
         "delete": "削除",
         "archived": "アーカイブ済み: {title}",
         "restored": "復元済み: {title}",
-        "deleted": "削除済み: {title}",
+        "deleted": "ゴミ箱へ移動しました：{title}",
         "undo": "元に戻す",
         "failed": "保存できませんでした。もう一度お試しください。",
         "forbidden": "コンテンツをアーカイブまたは削除できるのは管理者とマネージャーのみです。",
@@ -15062,7 +15085,7 @@
       },
       "deleteDialog": {
         "title": "「{title}」を削除しますか？",
-        "description": "ライブラリから完全に削除され、バージョンや提案も失われます。送信先のアクションセンターのタスクは残ります。この操作は取り消せません。",
+        "description": "バージョンや提案と一緒にゴミ箱へ移動し、30日後に完全に削除されます。アクションセンターに送ったタスクは残ります。",
         "cancel": "キャンセル",
         "confirm": "削除"
       },
@@ -21953,7 +21976,8 @@
       "failed": "{count, plural, other {Promptの削除に失敗しました。}}",
       "stopped": "{total}件中{deleted}件のPromptを削除しました",
       "stoppedDescription": "エラーが発生したため削除を停止しました。{kept, plural, other {残りの#件のPromptは}}リストに戻されているため、もう一度お試しいただけます。",
-      "notDeleted": "{total}件中{kept}件の{total, plural, other {Prompt}}を削除できませんでした。"
+      "notDeleted": "{total}件中{kept}件の{total, plural, other {Prompt}}を削除できませんでした。",
+      "tooLong": "履歴が非常に長いプロンプトは、ゴミ箱への移動に時間がかかりすぎたため削除されませんでした。すぐにトラッキングを止めるには一時停止するか、後でもう一度お試しください。"
     },
     "columns": {
       "added": "追加日時",
@@ -21999,7 +22023,8 @@
         "metric": "指標",
         "location": "地域",
         "add": "追加",
-        "locationLimit": "地域列は最大{count}個までです。"
+        "locationLimit": "地域列は最大{count}個までです。",
+        "ofView": "ドラッグするか矢印で並べ替えます。これはビュー「{name}」の列です。変更はビューを更新すると保存されます。"
       },
       "tips": {
         "stage": "意図に基づくPromptのファネルステージ：TOFU（学ぶ）、MOFU（比較する）、BOFU（選ぶ）。コードにカーソルを合わせると質問の種類が表示されます。ボリュームが分析されるまでは、提案から追加したPromptには作成時のステージが、それ以外には「—」が表示されます。",
@@ -22746,7 +22771,7 @@
       "title": "Promptを編集",
       "description": "変更は次回の追跡実行から適用されます。過去の結果はこのPromptに残ります。",
       "active": "有効 — 追跡実行に含める",
-      "confirmDelete": "このPromptと追跡履歴を削除しますか？",
+      "confirmDelete": "このPromptを削除しますか？履歴と一緒に30日間ゴミ箱に残ります。",
       "keep": "残す",
       "save": "変更を保存",
       "updated": "Promptを更新しました。",
@@ -22845,11 +22870,11 @@
       "competitionBars": "競合度 {index}/100"
     },
     "deleteDialog": {
-      "titleOne": "Promptと履歴を削除しますか？",
-      "titleMany": "{count}件のPromptと履歴を削除しますか？",
-      "bodyOne": "「{text}」とその追跡結果が削除されます。",
-      "bodyMany": "これらのPromptと追跡結果が削除されます。",
-      "undoHint": "10秒間は元に戻せます。",
+      "titleOne": "このPromptを削除しますか？",
+      "titleMany": "{count}件のPromptを削除しますか？",
+      "bodyOne": "「{text}」の追跡はすぐに止まり、履歴と一緒にゴミ箱へ移動します。",
+      "bodyMany": "追跡はすぐに止まり、履歴と一緒にゴミ箱へ移動します。",
+      "undoHint": "30日間は「設定 › ゴミ箱」から復元できます。",
       "keepThem": "残す"
     },
     "bulkBar": {
@@ -24798,6 +24823,26 @@
       "unclassified": "{count, plural, other {#件のカードにはマーチャントリンクがないため、内訳に含まれていません。}}",
       "empty": "この期間内にマーチャントへリンクしている自社商品のカードはありません。"
     },
+    "priceDifferences": {
+      "title": "カタログと異なる価格",
+      "description": "過去{days}日間のAI回答で、価格がカタログと異なっていた商品です。",
+      "infoLabel": "価格の比較方法",
+      "info": "自社サイトへ誘導するカードだけが対象で、再販業者やマーケットプレイスのカードは含みません。価格は各国の通貨で比べ、通常価格とセール価格のどちらも正しい価格として扱います。1%以下の差は数えません。価格が最後に変わる前の回答は除きます。名前が似ているだけでカタログと一致した商品は数えません。",
+      "higher": "{amount}高い · {percent}",
+      "lower": "{amount}安い · {percent}",
+      "inAnswer": "AI回答での価格",
+      "inCatalog": "カタログの価格",
+      "sale": "セール価格",
+      "openAnswer": "回答を開く",
+      "openAnswerLabel": "{product}を表示した回答を開く",
+      "openPage": "商品ページ",
+      "openPageLabel": "{product}を自社サイトの新しいタブで開く",
+      "days": "過去{days}日のうち{count, plural, other {#日}}",
+      "empty": "AI回答の価格はカタログと一致しています。",
+      "nothingCompared": "過去{days}日間に、比較できる価格を示したAI回答はありませんでした。",
+      "failed": "現在、価格を読み込めません。",
+      "more": "{count, plural, other {ほか#件の商品も異なります。}}"
+    },
     "resellerPrices": {
       "title": "自社より安価な転売業者",
       "description": "選択した期間内に、自社ストアの最安値より同通貨で少なくとも{percent}以上安く他で販売されている自社商品です。",
@@ -24808,6 +24853,23 @@
       "untitled": "無題の商品",
       "unknownMerchant": "不明なマーチャント",
       "openLink": "新しいタブで{merchant}を開く"
+    },
+    "soldOut": {
+      "title": "AIがすすめる売り切れ商品",
+      "description": "過去{days}日間のAI回答に表示されたものの、在庫がない商品です。回答の多い順です。",
+      "infoLabel": "売り切れ商品の見つけ方",
+      "info": "カタログですべてのサイズと色が売り切れの商品だけを表示します。予約注文と取り寄せは在庫ありとして扱います。カタログで在庫が戻ると一覧から消えます。売り切れた後の回答だけを数えます。名前が似ているだけでカタログと一致した商品は数えません。",
+      "answers": "{count, plural, other {回答#件}}",
+      "prompt": "「{prompt}」",
+      "morePrompts": "{count, plural, other {ほか#件の質問}}",
+      "alternatives": "在庫のある類似商品：",
+      "noAlternatives": "同じカテゴリーに在庫のある商品はほかにありません。",
+      "stockAsOf": "{date}時点の在庫です。それ以降、この商品のデータ元を最後まで読み込めていません。",
+      "openPageLabel": "{product}を自社サイトの新しいタブで開く",
+      "empty": "売り切れた後に商品を表示したAI回答はありません。",
+      "nothingShown": "過去{days}日間に、カタログと正確に一致する商品を表示したAI回答はありません。",
+      "failed": "現在、在庫を読み込めません。",
+      "more": "{count, plural, other {ほか#件の商品も売り切れです。}}"
     },
     "openaiIndex": {
       "title": "米国におけるChatGPT",
@@ -29835,6 +29897,65 @@
         "self": "このエントリは、現在接続に使っているものです。削除すると締め出されてしまいます。",
         "not_found": "このアドレスはもうリストにありません。"
       }
+    },
+    "trash": {
+      "title": "ゴミ箱",
+      "tip": "ゴミ箱の中のものは、一覧、件数、スコア、エクスポート、API、MCP、チャットなど、ほかのどこにも表示されません。追跡されず、プランの数にも含まれません。",
+      "description": "削除したPrompt、トピック、コンテンツは{days}日間ここに残り、その後完全に削除されます。",
+      "managersOnly": "削除したものを表示・復元できるのは管理者とマネージャーだけです。",
+      "loading": "ゴミ箱を読み込んでいます",
+      "loadFailed": "ゴミ箱を読み込めませんでした。",
+      "retry": "再試行",
+      "empty": "ゴミ箱は空です",
+      "emptyHint": "Prompt、トピック、コンテンツを削除すると、ここで{days}日間保管されます。",
+      "allBrands": "すべてのブランド",
+      "brand": "ブランド",
+      "kinds": "表示",
+      "tabs": {
+        "all": "すべて",
+        "prompt": "Prompt",
+        "topic": "トピック",
+        "content": "コンテンツ"
+      },
+      "search": "ゴミ箱を検索",
+      "closeSearch": "検索を閉じる",
+      "noMatch": "ゴミ箱に一致するものはありません。",
+      "columns": {
+        "item": "削除したもの",
+        "deleted": "削除した人",
+        "left": "残り",
+        "actions": "操作"
+      },
+      "pickAll": "すべて選択",
+      "pick": "{title}を選択",
+      "picked": "{count, plural, other {#件を選択中}}",
+      "clearPicked": "選択を解除",
+      "restore": "復元",
+      "deleteNow": "完全に削除",
+      "deleteNowItem": "{title}を完全に削除",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "トピック",
+        "content": "コンテンツ"
+      },
+      "topicPrompts": "{count, plural, =0 {Promptなし} other {Prompt #件}}",
+      "untitled": "無題",
+      "formerMember": "以前のメンバー",
+      "daysLeft": "{count, plural, other {#日}}",
+      "capped": "{count, plural, other {最近削除した#件を表示しています。}}",
+      "restored": "{count, plural, other {#件を復元しました}}",
+      "restoredWaiting": "{count, plural, other {#件のPromptは空き待ちです。プランに追跡する空きがありません。}}",
+      "restoredNoTopic": "{count, plural, other {#件のPromptは、トピックが削除されたためトピックなしになりました。}}",
+      "restoreFailed": "{count, plural, other {#件を復元できませんでした。}}",
+      "restoreRole": "あなたのロールでは削除はできますが、復元はできません。管理者に復元を依頼してください。",
+      "restoreTooLong": "履歴が非常に長く、復元に時間がかかりすぎました。まだゴミ箱にあります。後でもう一度お試しください。",
+      "deletedNow": "{count, plural, other {#件を完全に削除しました}}",
+      "deleteFailed": "{count, plural, other {#件を削除できませんでした。}}",
+      "confirmTitle": "{count, plural, other {#件を完全に削除しますか？}}",
+      "confirmOne": "「{title}」と、一緒に保管されているものがすべて今すぐ削除されます。元に戻せません。",
+      "confirmMany": "選択したものと、一緒に保管されているものがすべて今すぐ削除されます。元に戻せません。",
+      "keep": "残す",
+      "undo": "元に戻す"
     }
   },
   "brands": {
@@ -29935,6 +30056,47 @@
         "hint": "任意：Googleの商品フィード（XML）またはストアのCSVエクスポート。毎日読み込まれます。あとから［設定］›［連携］›［商品カタログ］で追加することもできます。",
         "add": "フィードを追加して追跡を開始",
         "skip": "スキップして追跡を開始"
+      },
+      "copy": {
+        "label": "設定をコピーする元のブランド<optional>（任意）</optional>",
+        "about": "別のブランドの設定をコピー",
+        "tip": "開けるブランドだけが表示され、コピー元のブランドは変わりません。連携、キー、ブランド情報、結果、コンテンツ、メンバーはコピーされません。コピーした内容は、保存前に次のステップですべて確認できます。",
+        "none": "最初から始める",
+        "search": "ブランドを検索",
+        "noBrand": "ブランドが見つかりません",
+        "loading": "設定を読み込んでいます…",
+        "failed": "今はそのブランドの設定を読み込めません。もう一度選ぶか、最初から始めてください。",
+        "what": "コピーする内容",
+        "part": {
+          "topics": "トピック",
+          "competitors": "競合",
+          "markets": "プラットフォームと国",
+          "rules": "コンテンツルール",
+          "alerts": "アラート",
+          "columns": "表の列",
+          "prompts": "Prompt"
+        },
+        "amount": {
+          "topics": "{count, plural, other {#件のトピック}}",
+          "competitors": "{count, plural, other {#件の競合}}",
+          "markets": "{platforms, plural, other {#個のプラットフォーム}}・{countries, plural, other {#か国}}",
+          "rules": "{count, plural, other {#件のルール}}",
+          "prompts": "{count, plural, other {#件のPrompt}}",
+          "none": "コピーするものはありません"
+        },
+        "marketsTip": "メインの国は、下で選ぶ国になります。国が1つ増えるごとに、Prompt 1件につきロケーションを1つ多く使います。",
+        "rulesTip": "コンテンツルール、信頼できる情報源、Prompt提案のルールです。ブランド独自の用語はコピーされません。",
+        "promptsTip": "すべてのPromptをPromptのステップで確認し、不要なもののチェックを外せます。一時停止中のPromptは含まれません。",
+        "promptsMaxTip": "最初の{count}件のPromptをPromptのステップで確認し、不要なもののチェックを外せます。一時停止中のPromptは含まれません。",
+        "was": "変更前：{text}",
+        "topicsNote": "{brand}からコピーし、以前の名前をこのブランドの名前に置き換えました。不要なもののチェックを外してください。",
+        "promptsFit": "プランの空きは、この{count, plural, other {#件のPrompt}}のうち{fit}件分です。そのため{fit}件にチェックを付けました。さらにチェックした分は待機として保存されます。",
+        "promptsAll": "{brand}からコピーしました。すべてプランに収まります。不要なもののチェックを外してください。",
+        "noTopic": "トピックなし",
+        "selfLeftOut": "{name}はこのブランド自身のため除外しました。",
+        "alsoTitle": "{brand}からコピーするその他の設定",
+        "alsoMarkets": "Promptは{platforms, plural, other {#個のプラットフォーム}}で追跡されます。対象の国：{countries}。",
+        "applyFailed": "一部をコピーできませんでした。「設定」で指定できます：{what}。"
       }
     },
     "description": "AIプラットフォーム全体で追跡するすべてのブランドを管理します。",
@@ -36283,7 +36445,7 @@
     "nextStop": "次へ",
     "gotIt": "了解",
     "nameDone": "{name}、完了",
-    "noKeywordList": "キーワードのリストがないので、用意された提案から選ぶ",
+    "noKeywordList": "リストがないので次のステップへ",
     "names": {
       "keywords": "キーワード",
       "suggestions": "提案",
@@ -36295,27 +36457,6 @@
       "connect": "連携",
       "plan": "プラン",
       "team": "チーム"
-    },
-    "welcome": {
-      "title": "最初の1週間の準備ができました",
-      "body": "{count}個の小さなステップで、ほとんどが10分以内です。次のステップはいつも上部のバーにあります。",
-      "pick": {
-        "when": "1日目",
-        "title": "選んで追跡する",
-        "body": "キーワードを追加し、合う質問を選びます。AIの回答は毎日こちらで集めます。"
-      },
-      "read": {
-        "when": "2～3日目",
-        "title": "読んで広げる",
-        "body": "どこで推薦されていますか？ChatGPTはほかに何を尋ねていますか？"
-      },
-      "act": {
-        "when": "4～7日目",
-        "title": "行動する",
-        "body": "コンテンツを書き、サイトを監査し、成果を測るためにデータを連携します。"
-      },
-      "after": "2週目からは、ご自身のデータが次にすることを決めます。",
-      "start": "1日目を始める"
     },
     "stops": {
       "keywords": {
@@ -36338,8 +36479,8 @@
           "body": "+を押した質問はすぐに追跡されます。"
         },
         "count": {
-          "title": "選んだ数はここに表示されます",
-          "body": "追加した質問はすぐにAIに尋ねます。25個がよいスタートです。続けて選んでください。"
+          "title": "{more, plural, =0 {選んだ数はここに表示されます} other {あと#個のプロンプトを追加できます}}",
+          "body": "+で自分で追加するか、残りをお任せください。追加したプロンプトはすぐにAIに尋ねます。"
         },
         "more": {
           "title": "もっとアイデアが必要ですか？",
@@ -36347,6 +36488,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "質問を今AIに尋ねています",
+          "body": "回答が届くと、下の行が埋まっていきます。最初の回答を一緒に開きましょう。"
+        },
         "filter": {
           "title": "フィルターで絞り込む",
           "body": "たとえば、一度も登場しないPromptだけを表示できます。"
@@ -36372,6 +36517,10 @@
         "down": {
           "title": "下にスクロールして詳しく見る",
           "body": "競合、プラットフォーム、トピックはこのページにあります。いつでも戻って確認できます。"
+        },
+        "first": {
+          "title": "最初の順位",
+          "body": "最初の回答での、競合と並んだ順位です。推移の線は3日目から表示されます。"
         }
       },
       "content": {
@@ -36588,5 +36737,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "ビュー",
+    "hint": "保存したフィルターを開く",
+    "opened": "ビュー：{name}",
+    "more": "{name}のオプション",
+    "loading": "ビューを読み込んでいます…",
+    "unavailable": "今はビューを読み込めません。閉じてもう一度お試しください。",
+    "empty": "ビューはまだありません",
+    "emptyHint": "フィルターを選び、「ビューを保存」で名前を付けてください。次からはワンクリックで開けます。",
+    "allPrompts": "すべてのPrompt",
+    "mine": "自分のビュー",
+    "shared": "{brand}の全員",
+    "sharedHint": "共有ビューを変更または削除できるのは、管理者とマネージャーだけです。",
+    "columns": "{count, plural, other {#列}}",
+    "rename": "名前を変更",
+    "share": "共有",
+    "unshare": "共有をやめる",
+    "delete": "削除",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "confirm": "「{name}」を削除しますか？",
+    "confirmShared": "{brand}の全員から「{name}」を削除しますか？",
+    "changed": "ビューが変更されました",
+    "update": "更新",
+    "saveNew": "新規として保存",
+    "undo": "元に戻す",
+    "gone": "すでに存在しないため除外しました：{what}。",
+    "removed": "削除済み",
+    "saveView": "ビューを保存",
+    "saveTitle": "ビューを保存",
+    "name": "名前",
+    "placeholder": "例：購入の質問で出遅れ",
+    "holds": "ビューに残る内容",
+    "keepColumns": "列も残す",
+    "shareWith": "{brand}の全員と共有",
+    "shareHint": "全員が開けます。変更や削除ができるのは管理者とマネージャーだけです。共有しなければ、自分だけに表示されます。",
+    "location": "地域",
+    "search": "検索",
+    "sort": "並べ替え",
+    "forbidden": "共有ビューを変更できるのは、管理者とマネージャーだけです。",
+    "full": "ここに保存できるビューは{count}件です。別のビューを保存するには、1件削除してください。",
+    "failed": "保存できませんでした。もう一度お試しください。"
   }
 }

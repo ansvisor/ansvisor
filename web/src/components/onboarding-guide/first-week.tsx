@@ -100,7 +100,7 @@ function useLitStop(stops: readonly WeekStop[], from: number, home: boolean): Li
           ? null
           : ahead === first
             ? { at: first, instead: false }
-            : late && stand && canLight(stand.target)
+            : (late || stand?.now) && stand && canLight(stand.target)
               ? { at: first, instead: true }
               : late && ahead > first
                 ? { at: ahead, instead: false }
@@ -332,6 +332,7 @@ function Week({ brandId }: { brandId: string }) {
           step={step}
           stops={stops}
           at={place.stop}
+          more={facts ? Math.max(0, facts.goal - facts.tracked) : 0}
           home={onStepHome(step, pathname)}
           onPast={past}
           onBack={(stop) => {
@@ -353,6 +354,7 @@ function Coach({
   step,
   stops,
   at,
+  more,
   home,
   onPast,
   onBack,
@@ -361,6 +363,8 @@ function Coach({
   step: FirstWeekStep;
   stops: readonly WeekStop[];
   at: number;
+  /** How many of the first prompts are still to pick. */
+  more: number;
   /** On the step's own page, not one under it. */
   home: boolean;
   onPast: (stop: number, how: string) => void;
@@ -385,6 +389,7 @@ function Coach({
   const words = useCallback(
     (key: string, part: 'title' | 'body') =>
       t(`stops.${step}.${key}.${part}`, {
+        more,
         overview: tTabs('overview'),
         mentions: tTabs('mentions'),
         citations: tTabs('citations'),
@@ -398,7 +403,7 @@ function Coach({
         traffic: tNav('traffic'),
         invite: tSettings('team_inviteMember'),
       }),
-    [t, tTabs, tContent, tAudit, tFrom, tNav, tSettings, step],
+    [t, tTabs, tContent, tAudit, tFrom, tNav, tSettings, step, more],
   );
 
   // What it asks to press, pressed by the person: on to the next.

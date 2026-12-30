@@ -1,6 +1,7 @@
 'use server';
 
 import { readAllRpcRowsParallel } from '@/lib/supabase/rpc-pages';
+import { putInTrash } from '@/lib/trash';
 import { createClient } from '@/lib/supabase/server';
 import { recordSection, timed } from '@/lib/perf/read-timing';
 import { dbClient } from '@/lib/supabase/scoped';
@@ -9,7 +10,6 @@ import { API_BASE_URL } from '@/config/api';
 import type { Topic } from '@/types';
 import { DAY_MS, topicTrendDays, type TopicsWindow } from '@/lib/topic-trend';
 import { assertWritable } from '@/lib/subscription-guard';
-import { MANAGER_ROLES } from '@/lib/mcp/role-gate';
 import { isManager } from '@/lib/session-role';
 import { TOPIC_NAME_CHARS, topicNameFits } from '@/lib/topic-names';
 import { topicOfSuggestions } from '@/lib/topics/suggested-topics';
@@ -495,56 +495,17 @@ export async function getTopicsOverview(
 }
 
 /**
- * Deletes a topic for an admin or a manager. Its prompts stay, with their
- * results: prompts.topic_id is ON DELETE SET NULL, so they become prompts
- * without a topic. The topics table's row rules let every member write, so
- * the role is checked here.
+ * Moves a topic to the trash (#4240, 00797), for an admin or a manager:
+ * trash_put checks the role, as the topics table's row rules let every member
+ * write. Its prompts stay, with their results, and become prompts without a
+ * topic; restoring the topic takes back those still without one.
  */
 export async function deleteTopic(topicId: string): Promise<void> {
   await assertWritable();
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Unauthorized');
-  const { data: profile, error: profileErr } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-  if (profileErr) throw new Error(profileErr.message);
-  if (!MANAGER_ROLES.some((role) => role === profile?.role)) {
+  if (!(await putInTrash(supabase, 'topic', topicId))) {
     throw new Error('Only an admin or a manager can delete topics.');
   }
-
-  // Fetch topic to get name and brand_id
-  const { data: topic, error: fetchErr } = await supabase
-    .from('topics')
-    .select('name, brand_id')
-    .eq('id', topicId)
-    .single();
-
-  if (fetchErr) throw new Error(fetchErr.message);
-
-  // Clear category on prompts that belong to this brand and use this topic name
-  const { data: sets } = await supabase
-    .from('prompt_sets')
-    .select('id')
-    .eq('brand_id', topic.brand_id as string);
-
-  if (sets && sets.length > 0) {
-    const setIds = sets.map((s) => s.id as string);
-    await supabase
-      .from('prompts')
-      .update({ category: null })
-      .in('prompt_set_id', setIds)
-      .eq('category', topic.name as string);
-  }
-
-  // Delete the topic
-  const { error } = await supabase.from('topics').delete().eq('id', topicId);
-  if (error) throw new Error(error.message);
 }
 
 /**

@@ -29,6 +29,8 @@ vi.mock('@/lib/actions/topic', () => ({ createTopics: vi.fn() }));
 const promptActions = vi.hoisted(() => ({ getPromptCapacity: vi.fn(), savePromptSet: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => promptActions);
 vi.mock('@/lib/actions/competitor', () => ({ addCompetitor: vi.fn() }));
+const setupCopy = vi.hoisted(() => ({ getBrandSetup: vi.fn(), applyBrandSetup: vi.fn() }));
+vi.mock('@/lib/actions/brand-setup-copy', () => setupCopy);
 const catalog = vi.hoisted(() => ({ addFeedSource: vi.fn(), syncCatalogSource: vi.fn() }));
 vi.mock('@/lib/actions/catalog', () => ({ addFeedSource: catalog.addFeedSource }));
 vi.mock('@/lib/catalog-client', () => ({ syncCatalogSource: catalog.syncCatalogSource }));
@@ -62,6 +64,7 @@ vi.mock('@/components/providers/plan-provider', () => ({
   usePlanContext: () => ({ allowedModelIds: null }),
 }));
 const store = vi.hoisted(() => ({
+  brands: [] as { id: string; name: string; isDemo?: boolean }[],
   addBrand: vi.fn(),
   setActiveBrand: vi.fn(),
   updateBrand: vi.fn(),
@@ -69,7 +72,8 @@ const store = vi.hoisted(() => ({
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => store }));
 const push = vi.hoisted(() => vi.fn());
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
 
 const { default: NewBrandPage } = await import('./page');
 
@@ -581,5 +585,179 @@ describe('the new brand page as a pitch project (00677)', () => {
       (b) => b.textContent === 'Continue',
     );
     expect(next?.disabled).toBe(true);
+  });
+});
+
+describe("another brand's setup (#4239)", () => {
+  const setup = {
+    brandId: 'old',
+    name: 'Globex',
+    aliases: [],
+    domain: 'globex.com',
+    region: 'US',
+    language: 'en',
+    topics: ['Globex shoes', 'Bags'],
+    competitors: [
+      { name: 'Acme', domain: 'acme.com' },
+      { name: 'Initech', domain: 'initech.com' },
+    ],
+    prompts: [
+      ['are Globex shoes good', 'Globex shoes'],
+      ['best running shoes', 'Globex shoes'],
+      ['best leather bags', 'Bags'],
+    ].map(([text, topic]) => ({
+      text,
+      topic,
+      stage: null,
+      tags: [],
+      platforms: ['chatgpt-web'],
+      models: [],
+      regions: ['US', 'DE'],
+    })),
+    promptTotal: 3,
+    platforms: ['chatgpt-web'],
+    models: [],
+    regions: ['US', 'DE'],
+    rules: 2,
+    alerts: true,
+    columns: false,
+  };
+  const box = () => container.querySelector('[data-slot="setup-copy"]');
+  const text = () => container.textContent;
+
+  beforeEach(() => {
+    store.brands = [
+      { id: 'old', name: 'Globex' },
+      { id: 'demo', name: 'Demo brand', isDemo: true },
+    ];
+    setupCopy.getBrandSetup.mockResolvedValue(setup);
+    setupCopy.applyBrandSetup.mockResolvedValue({ failed: [] });
+    suggestCompetitors.mockResolvedValue({ competitors: [], isEcommerce: false });
+    promptActions.savePromptSet.mockResolvedValue({ promptSet: {} });
+    tracking.triggerTrackingCheck.mockResolvedValue({ jobId: 'job' });
+  });
+  afterEach(() => {
+    store.brands = [];
+    search.params = new URLSearchParams();
+  });
+
+  /** Picks Globex in the box, and ticks Prompts too when asked. */
+  async function pickGlobex({ prompts = false } = {}) {
+    await act(async () =>
+      box()!
+        .querySelector('button[role="combobox"]')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    const options = [...document.querySelectorAll('[role="option"]')];
+    expect(options.map((o) => o.textContent)).toEqual(['Start from scratch', 'Globex']);
+    await act(async () => (options[1] as HTMLElement).click());
+    if (prompts) {
+      const ticks = [...box()!.querySelectorAll<HTMLElement>('[role="checkbox"]')];
+      expect(ticks.map((tick) => tick.getAttribute('aria-checked'))).toEqual([
+        'true',
+        'true',
+        'true',
+        'true',
+        'true',
+        'false',
+        'false',
+      ]);
+      await act(async () => ticks.at(-1)!.click());
+    }
+  }
+
+  it('is offered only with another brand to copy from', async () => {
+    store.brands = [{ id: 'demo', name: 'Demo brand', isDemo: true }];
+    await render(false);
+    expect(box()).toBeNull();
+  });
+
+  it("fills the steps with the new brand's name, to look over before anything is saved", async () => {
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 5, used: 0 });
+    await render(false);
+    await pickGlobex({ prompts: true });
+    await reachCreate();
+    await clickContinue();
+
+    // Its topics, with what the changed one was; no topic is suggested.
+    expect(suggestTopics).not.toHaveBeenCalled();
+    expect(text()).toContain('Acme shoesWas: Globex shoes');
+    await clickButton('Looks good');
+
+    // Two countries a prompt: five places take two of the three.
+    expect(generatePromptsFromTopics).not.toHaveBeenCalled();
+    expect(text()).toContain('Your plan has room for 2 of these 3 prompts');
+    expect(text()).toContain('are Acme shoes good');
+    await clickContinue();
+    const { prompts } = promptActions.savePromptSet.mock.calls[0][0];
+    expect(prompts).toEqual([
+      expect.objectContaining({
+        text: 'are Acme shoes good',
+        category: 'Acme shoes',
+        platforms: ['chatgpt-web'],
+        regions: ['US', 'DE'],
+      }),
+      expect.objectContaining({ text: 'best leather bags', category: 'Bags' }),
+    ]);
+
+    // The new brand isn't its own competitor; the rest is written at the end.
+    expect(text()).toContain("Acme is left out, as it's this brand.");
+    expect(text()).toContain('Initech');
+    expect(setupCopy.applyBrandSetup).not.toHaveBeenCalled();
+    setupCopy.applyBrandSetup.mockResolvedValue({ failed: ['alerts'] });
+    await clickButton('Start tracking with 1 competitor');
+    expect(setupCopy.applyBrandSetup).toHaveBeenCalledExactlyOnceWith({
+      sourceId: 'old',
+      brandId: 'b1',
+      rules: true,
+      alerts: true,
+      columns: false,
+    });
+    expect(toast.warning).toHaveBeenCalledWith(expect.stringContaining('Alerts'));
+    expect(push).toHaveBeenCalled();
+  });
+
+  it('puts a pitch project’s copied prompts in its own country only (00677)', async () => {
+    search.params = new URLSearchParams('pitch=1');
+    pitchRoom.get.mockReset().mockResolvedValue(null);
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 2, used: 0 });
+    setupCopy.getBrandSetup.mockResolvedValue({
+      ...setup,
+      prompts: setup.prompts.map((prompt, i) =>
+        i === 0 ? { ...prompt, regions: ['DE'] } : prompt,
+      ),
+    });
+    await render(false);
+    await pickGlobex({ prompts: true });
+    await reachCreate();
+    await clickContinue();
+    await clickButton('Looks good');
+    // One place a prompt: two places take two.
+    expect(text()).toContain('Your plan has room for 2 of these 3 prompts');
+    await clickContinue();
+    const { prompts } = promptActions.savePromptSet.mock.calls[0][0];
+    expect(prompts.map((p: { regions: string[] }) => p.regions)).toEqual([['US'], ['US']]);
+  });
+
+  it('writes prompts for the copied topics when prompts are not copied', async () => {
+    generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Bags', prompts: ['which bag lasts longest'] }],
+    });
+    await render(false);
+    await pickGlobex();
+    await reachCreate();
+    await clickContinue();
+    await clickButton('Looks good');
+    expect(generatePromptsFromTopics.mock.calls[0][1]).toEqual(['Acme shoes', 'Bags']);
+  });
+
+  it('says so when the setup cannot be read, and goes on from scratch', async () => {
+    setupCopy.getBrandSetup.mockResolvedValue(null);
+    await render(false);
+    await pickGlobex();
+    expect(box()!.querySelector('[role="alert"]')).not.toBeNull();
+    await reachCreate();
+    await clickContinue();
+    expect(suggestTopics).toHaveBeenCalled();
   });
 });

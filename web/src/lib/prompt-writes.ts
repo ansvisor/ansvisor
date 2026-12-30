@@ -148,9 +148,8 @@ export type ImportPromptRowsResult =
   | { error: string; code?: typeof NO_TOPICS };
 
 /**
- * The brand's prompt set, its oldest, made now when it has none: a brand set
- * up in two steps (lib/onboarding/two-step-setup.ts) gets its first prompts
- * from Prompt Suggestions, with none saved in setup.
+ * The brand's prompt set, its oldest, made now when it has none: a brand
+ * whose setup saved no prompts gets its first ones from Prompt Suggestions.
  */
 export async function ensurePromptSet(
   supabase: Client,

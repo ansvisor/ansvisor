@@ -16,10 +16,10 @@ describe('askedAtOnce', () => {
     expect([...askedAtOnce(prompts, ago(DAY), NOW)]).toEqual(['new']);
   });
 
-  it('leaves them to the daily run on an older brand, or past its first 25', () => {
+  it('leaves them to the daily run on an older brand, or past its first 50', () => {
     expect(askedAtOnce([prompt('a', ago(0))], ago(20 * DAY), NOW).size).toBe(0);
     expect(askedAtOnce([prompt('a', ago(0))], undefined, NOW).size).toBe(0);
-    const many = Array.from({ length: 26 }, (_, i) => prompt(`p${i}`, ago(0)));
+    const many = Array.from({ length: 51 }, (_, i) => prompt(`p${i}`, ago(0)));
     expect(askedAtOnce(many, ago(DAY), NOW).size).toBe(0);
   });
 });
