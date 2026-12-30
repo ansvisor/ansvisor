@@ -16,8 +16,10 @@ import { ReportBody } from './_report-body';
 import { ReportCommentCard, ReportCommentEditor } from './_report-comment';
 import { ReportShareDialog } from '@/components/reports/report-share-dialog';
 import { Button } from '@/components/ui/button';
+import { GOLD_BUTTON } from '@/components/ui/selected';
 import { ArrowLeft, FileDown, Loader2, MessageSquareText, RotateCw, Share2 } from 'lucide-react';
 import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { reportDay } from '@/lib/reports/title-period';
 import { REPORT_TEMPLATES } from '@/lib/reports/templates';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
@@ -195,7 +197,7 @@ export default function ReportDetailPage() {
             {canManage && !report.comment && (
               <Button
                 variant="outline"
-                className="gap-2 border-gold text-gold-foreground hover:text-gold-foreground"
+                className={cn('gap-2', GOLD_BUTTON)}
                 data-action="reports.addComment"
                 disabled={commenting}
                 onClick={() => setCommenting(true)}
