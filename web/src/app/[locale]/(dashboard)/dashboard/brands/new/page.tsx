@@ -21,6 +21,7 @@ import { addFeedSource } from '@/lib/actions/catalog';
 import { syncCatalogSource } from '@/lib/catalog-client';
 import { addCompetitorChoice, mergeCompetitorSuggestions } from '@/lib/competitor-list';
 import { triggerTrackingCheck } from '@/lib/actions/tracking';
+import { openWeekStep } from '@/lib/onboarding/first-week-place';
 import { bootstrapBrandVolumes } from '@/lib/actions/volumes';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -767,6 +768,8 @@ export default function NewBrandPage() {
       await bootstrapBrandVolumes(createdBrand.id);
 
       BRAND_ADD.completed();
+      // Its first week's cards open on Tracked Prompts, where this lands.
+      openWeekStep(createdBrand.id, 'tracked');
       toast.success(t('toasts.setupComplete'));
       // The new brand's Tracked Prompts (config/home.ts): it has no answers
       // yet, so never Visibility's Overview, even in a workspace that has.

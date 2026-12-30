@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",
-      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat",
-      "seeIdeas": "Prompt önerilerinizi görün"
+      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat"
     },
     "trackingStarts": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
     "saved": "Kurulum kaydedildi. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "Kendi rakiplerinizi ekleyin",
       "add": "Ekle",
       "answersADay": "{prompts} Prompt × {platforms} platform: günde {answers} cevap.",
-      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
-      "brandReadyCompetitors": "Hazır: sırada rakipleriniz var"
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir."
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
@@ -1049,8 +1047,7 @@
       "body": "Ekranlarınızın ve e-postalarınızın dili. Hesap menüsünden istediğiniz zaman değiştirebilirsiniz. Markanızın hedef dili sonraki adımda ayrıca sorulur.",
       "continue": "Devam et",
       "failed": "Diliniz kaydedilemedi. Tekrar deneyin."
-    },
-    "trackingStartsWithPick": "Takip, sonraki ekranda seçeceğiniz ilk promptla başlar. İlk cevaplar dakikalar içinde gelir."
+    }
   },
   "planOffer": {
     "why": {
@@ -36197,7 +36194,7 @@
     "nextStop": "İleri",
     "gotIt": "Anladım",
     "nameDone": "{name}, tamamlandı",
-    "noKeywordList": "Anahtar kelime listem yok, hazır prompt önerilerinden seçeyim",
+    "noKeywordList": "Listem yok, sonraki adıma geç",
     "names": {
       "keywords": "Kelimeler",
       "suggestions": "Öneriler",
@@ -36209,27 +36206,6 @@
       "connect": "Bağlantılar",
       "plan": "Plan",
       "team": "Ekip"
-    },
-    "welcome": {
-      "title": "İlk haftanız hazır",
-      "body": "{count} küçük adım, çoğu 10 dakikadan kısa. Sıradaki adım hep en üstteki çubukta durur.",
-      "pick": {
-        "when": "1. gün",
-        "title": "Seçin ve takip edin",
-        "body": "Kelimelerinizi ekleyin, size uygun soruları seçin. Cevapları her gün biz toplarız."
-      },
-      "read": {
-        "when": "2 – 3. gün",
-        "title": "Okuyun ve genişletin",
-        "body": "Nerede öneriliyorsunuz? ChatGPT başka neler soruyor?"
-      },
-      "act": {
-        "when": "4 – 7. gün",
-        "title": "Harekete geçin",
-        "body": "İçerik yazın, sitenizi denetleyin, sonucu ölçmek için verilerinizi bağlayın."
-      },
-      "after": "2. haftadan sonra yapılacakları kendi veriniz belirler.",
-      "start": "1. günü başlat"
     },
     "stops": {
       "keywords": {
@@ -36252,8 +36228,8 @@
           "body": "+ düğmesine bastığınız soru hemen takibe alınır."
         },
         "count": {
-          "title": "Kaç tane seçtiğiniz burada",
-          "body": "Eklediğiniz her soru AI’a hemen sorulur. 25 soru iyi bir başlangıç; seçmeye devam edin."
+          "title": "{more, plural, =0 {Kaç tane seçtiğiniz burada} one {# prompt daha ekleyebilirsiniz} other {# prompt daha ekleyebilirsiniz}}",
+          "body": "+ ile kendiniz ekleyin ya da kalanını bize bırakın. Eklenen prompt hemen sorulur."
         },
         "more": {
           "title": "Daha fazla fikir mi lazım?",
@@ -36261,6 +36237,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Sorularınız şu an soruluyor",
+          "body": "Cevaplar geldikçe aşağıdaki satırlar dolar. İlki gelince birlikte açalım."
+        },
         "filter": {
           "title": "Filtrelerle daraltın",
           "body": "Örneğin yalnızca hiç çıkmadığınız promptları görün."
@@ -36286,6 +36266,10 @@
         "down": {
           "title": "Aşağı kaydırıp detaylı inceleyin",
           "body": "Rakipleriniz, platformlar ve konular bu sayfada. Dilediğiniz zaman dönüp bakın."
+        },
+        "first": {
+          "title": "İlk sıralamanız",
+          "body": "İlk cevaplara göre rakiplerinizin yanındaki yeriniz. Çizgi 3. günden itibaren çıkar."
         }
       },
       "content": {

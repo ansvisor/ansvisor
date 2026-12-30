@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
-      "startTracking": "开始跟踪 {count, plural, other {# 个竞争对手}}",
-      "seeIdeas": "查看提示词建议"
+      "startTracking": "开始跟踪 {count, plural, other {# 个竞争对手}}"
     },
     "trackingStarts": "接下来，请选择开始方式。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
     "saved": "设置已保存。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "自行添加",
       "add": "添加",
       "answersADay": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。",
-      "firstAnswers": "完成后几分钟内即可收到首批回答。",
-      "brandReadyCompetitors": "已就绪：接下来是您的竞争对手"
+      "firstAnswers": "完成后几分钟内即可收到首批回答。"
     },
     "badge": {
       "trial": "{days} 天免费试用",
@@ -1049,8 +1047,7 @@
       "body": "这是您的界面和邮件所用的语言，可随时在账户菜单中更改。品牌的目标语言会在下一步单独设置。",
       "continue": "继续",
       "failed": "无法保存您的语言，请重试。"
-    },
-    "trackingStartsWithPick": "您在下一个页面选择第一个提示词后，跟踪随即开始。首批回答会在几分钟内到达。"
+    }
   },
   "planOffer": {
     "why": {
@@ -36153,7 +36150,7 @@
     "nextStop": "下一个",
     "gotIt": "知道了",
     "nameDone": "{name}，已完成",
-    "noKeywordList": "我没有关键词列表，从现成的建议中选择",
+    "noKeywordList": "我没有列表，进入下一步",
     "names": {
       "keywords": "关键词",
       "suggestions": "建议",
@@ -36165,27 +36162,6 @@
       "connect": "连接",
       "plan": "套餐",
       "team": "团队"
-    },
-    "welcome": {
-      "title": "您的第一周已准备就绪",
-      "body": "{count} 个小步骤，大多不到 10 分钟。下一步始终显示在顶部的栏中。",
-      "pick": {
-        "when": "第 1 天",
-        "title": "选择并跟踪",
-        "body": "添加您的关键词，选择适合您的问题。我们每天收集 AI 的回答。"
-      },
-      "read": {
-        "when": "第 2 – 3 天",
-        "title": "阅读并拓展",
-        "body": "您在哪里被推荐？ChatGPT 还会问什么？"
-      },
-      "act": {
-        "when": "第 4 – 7 天",
-        "title": "采取行动",
-        "body": "撰写内容、审计网站，并连接数据来衡量结果。"
-      },
-      "after": "从第 2 周起，由您自己的数据决定该做什么。",
-      "start": "开始第 1 天"
     },
     "stops": {
       "keywords": {
@@ -36208,8 +36184,8 @@
           "body": "点击 + 的问题会立即开始跟踪。"
         },
         "count": {
-          "title": "这里显示您选了多少",
-          "body": "每个问题一经添加就会立即向 AI 提问。25 个是个好的开始，请继续选择。"
+          "title": "{more, plural, =0 {这里显示您选了多少} other {您还可以添加 # 个提示词}}",
+          "body": "点击 + 自行添加，或把剩下的交给我们。添加的提示词会立即向 AI 提问。"
         },
         "more": {
           "title": "需要更多想法？",
@@ -36217,6 +36193,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "正在向 AI 提出您的问题",
+          "body": "回答到达后，下面的行会逐一填充。我们会一起打开第一条。"
+        },
         "filter": {
           "title": "用筛选缩小范围",
           "body": "例如，只查看您从未出现的 Prompt。"
@@ -36242,6 +36222,10 @@
         "down": {
           "title": "向下滚动查看详情",
           "body": "您的竞争对手、平台和主题都在此页面。可随时回来查看。"
+        },
+        "first": {
+          "title": "您的首次排名",
+          "body": "您在首批回答中与竞争对手并列的位置。趋势线从第 3 天开始显示。"
         }
       },
       "content": {

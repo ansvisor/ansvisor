@@ -971,8 +971,7 @@
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
-      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}",
-      "seeIdeas": "See your prompt ideas"
+      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}"
     },
     "trackingStarts": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
     "saved": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
@@ -1009,8 +1008,7 @@
       "addYourOwn": "Add your own",
       "add": "Add",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
-      "firstAnswers": "First answers arrive within minutes of finishing.",
-      "brandReadyCompetitors": "Ready: next, your competitors"
+      "firstAnswers": "First answers arrive within minutes of finishing."
     },
     "badge": {
       "trial": "{days}-day free trial",
@@ -1049,8 +1047,7 @@
       "body": "The language of your screens and e-mails. Change it any time in the account menu. Your brand's target language is a separate choice, on the next step.",
       "continue": "Continue",
       "failed": "Your language couldn't be saved. Try again."
-    },
-    "trackingStartsWithPick": "Tracking starts with the first prompt you pick on the next screen. The first answers arrive within minutes."
+    }
   },
   "planOffer": {
     "why": {
@@ -36182,7 +36179,7 @@
     "nextStop": "Next",
     "gotIt": "Got it",
     "nameDone": "{name}, done",
-    "noKeywordList": "I have no keyword list, let me pick from ready suggestions",
+    "noKeywordList": "I have no list, go to the next step",
     "names": {
       "keywords": "Keywords",
       "suggestions": "Suggestions",
@@ -36194,27 +36191,6 @@
       "connect": "Connect",
       "plan": "Plan",
       "team": "Team"
-    },
-    "welcome": {
-      "title": "Your first week is ready",
-      "body": "{count} small steps, most of them under 10 minutes. The next one always waits in the bar at the top.",
-      "pick": {
-        "when": "Day 1",
-        "title": "Pick and track",
-        "body": "Add your keywords and pick the questions that fit you. We collect AI’s answers every day."
-      },
-      "read": {
-        "when": "Days 2 – 3",
-        "title": "Read and widen",
-        "body": "Where are you recommended? What else does ChatGPT ask?"
-      },
-      "act": {
-        "when": "Days 4 – 7",
-        "title": "Act on it",
-        "body": "Write content, audit your site and connect your data to measure the result."
-      },
-      "after": "From week 2 on, your own data decides what to do.",
-      "start": "Start day 1"
     },
     "stops": {
       "keywords": {
@@ -36237,8 +36213,8 @@
           "body": "The question you press + on is tracked right away."
         },
         "count": {
-          "title": "How many you’ve picked is here",
-          "body": "AI is asked each question as soon as you add it. 25 is a good start; keep picking."
+          "title": "{more, plural, =0 {How many you’ve picked is here} one {You can add # more prompt} other {You can add # more prompts}}",
+          "body": "Add them yourself with +, or leave the rest to us. A prompt you add is asked right away."
         },
         "more": {
           "title": "Want more ideas?",
@@ -36246,6 +36222,10 @@
         }
       },
       "tracked": {
+        "asking": {
+          "title": "Your questions are being asked now",
+          "body": "The rows below fill in as the answers arrive. We’ll open the first one together."
+        },
         "filter": {
           "title": "Narrow it down with filters",
           "body": "For example, see only the prompts where you never come up."
@@ -36271,6 +36251,10 @@
         "down": {
           "title": "Scroll down for the detail",
           "body": "Your competitors, the platforms and your topics are on this page. Come back any time."
+        },
+        "first": {
+          "title": "Your first ranking",
+          "body": "Where you stand next to your competitors in the first answers. The trend line starts on day 3."
         }
       },
       "content": {

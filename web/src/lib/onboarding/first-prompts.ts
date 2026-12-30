@@ -1,12 +1,13 @@
 import type { FunnelStage } from '@/lib/funnel-stages';
 
 /**
- * A new brand's first prompts (owner, 2026-12-27): 25 picked from its first
- * list, counted on Prompt Suggestions while they are, with one button that
- * picks the rest. On a plan that tracks fewer, the plan's own number; with
- * no limit (self-hosted), 25 is only what we suggest.
+ * A new brand's first prompts (owner, 2026-12-30): 50, the 25 setup starts
+ * with and as many more from its first list, counted on Prompt Suggestions
+ * while they are picked, with one button that picks the rest. On a plan that
+ * tracks fewer, the plan's own number; with no limit (self-hosted), 50 is
+ * only what we suggest. server/src/lib/first-picks.js asks them at once.
  */
-export const FIRST_PROMPTS = 25;
+export const FIRST_PROMPTS = 50;
 
 /** How long after a brand is added its first prompts are counted. */
 export const FIRST_PROMPTS_DAYS = 14;

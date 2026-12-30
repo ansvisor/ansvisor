@@ -3,7 +3,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
-import { OPEN_KEYWORDS_EVENT } from '@/lib/onboarding/first-week';
 import { openWeekStep, setWeek } from '@/lib/onboarding/first-week-place';
 import type { FirstWeekFacts } from '@/lib/onboarding/first-week';
 import type { Brand } from '@/types';
@@ -35,10 +34,11 @@ vi.mock('@/components/providers/upgrade-gate', () => ({
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 
 const { FACTS_POLL_MS, FirstWeek } = await import('./first-week');
-const { FirstWeekWelcome, NoKeywordList } = await import('./first-week-welcome');
+const { NoKeywordList } = await import('./no-keyword-list');
 
 const NOTHING: FirstWeekFacts = {
   tracked: 0,
+  goal: 50,
   keywords: false,
   explored: false,
   optimized: false,
@@ -124,10 +124,10 @@ describe('FirstWeek', () => {
   it('shows ten steps to a new brand, the first one next', async () => {
     await show('/dashboard/insights');
     expect(bar()!.querySelectorAll('[data-week-step]')).toHaveLength(10);
-    expect(current()).toBe('keywords');
+    expect(current()).toBe('tracked');
     expect(card()).toBeNull();
     await press('Continue');
-    expect(nav.push).toHaveBeenCalledWith(`${SUGGESTIONS}?keywords=1`);
+    expect(nav.push).toHaveBeenCalledWith(TRACKED);
   });
 
   it("is not there for an older brand, the demo, or someone who can't do the steps", async () => {
@@ -149,13 +149,14 @@ describe('FirstWeek', () => {
   });
 
   it('ticks what the brand has done, and goes past it', async () => {
-    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 25, audited: true });
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 50, audited: true });
     await show('/dashboard/insights');
-    expect(ticked()).toEqual(['keywords', 'suggestions', 'audit']);
+    expect(ticked()).toEqual(['suggestions', 'keywords', 'audit']);
     expect(current()).toBe('tracked');
   });
 
   it('lights one real button at a time, and pressing it goes on', async () => {
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 25 });
     openWeekStep('b1', 'suggestions');
     await show(
       SUGGESTIONS,
@@ -164,12 +165,29 @@ describe('FirstWeek', () => {
     expect(card()!.textContent).toContain('Press here: +');
     await press('+');
     await wait();
-    expect(card()!.textContent).toContain('How many you’ve picked is here');
+    expect(card()!.textContent).toContain('You can add 25 more prompts');
     // The last one isn't on the page: nothing is lit, and the bar still leads on.
     await press('Next');
     await wait();
     expect(card()).toBeNull();
     expect(bar()!.textContent).toContain('Next step');
+  });
+
+  it('starts at the run of the setup’s own prompts, or at the filters once it is over', async () => {
+    openWeekStep('b1', 'tracked');
+    const filters = '<div data-filter-line="">Filters</div>';
+    await show(TRACKED, `<div data-slot="first-run-live"></div>${filters}`);
+    expect(card()!.textContent).toContain('Your questions are being asked now');
+    await show(TRACKED, filters);
+    await wait(3_500);
+    expect(card()!.textContent).toContain('Narrow it down with filters');
+  });
+
+  it('says the first ranking at once on a brand with no trend yet', async () => {
+    openWeekStep('b1', 'overview');
+    setWeek('b1', { stop: 2 });
+    await show('/dashboard/insights', '<div data-slot="first-measurement"></div>');
+    expect(card()!.textContent).toContain('Your first ranking');
   });
 
   it('waits for a part, then goes to a later one that is there', async () => {
@@ -195,13 +213,13 @@ describe('FirstWeek', () => {
     openWeekStep('b1', 'suggestions');
     await show(SUGGESTIONS);
     expect(current()).toBe('suggestions');
-    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 25 });
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 50 });
     await wait(FACTS_POLL_MS);
-    expect(current()).toBe('tracked');
+    expect(current()).toBe('overview');
   });
 
   it('stays on a done step opened again to look at', async () => {
-    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 25 });
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 50 });
     openWeekStep('b1', 'suggestions');
     await show(SUGGESTIONS);
     await wait(FACTS_POLL_MS);
@@ -352,7 +370,7 @@ describe('FirstWeek', () => {
   it("ends Overview's cards on a new brand's first measurement", async () => {
     setWeek('b1', { step: 'overview', stop: 2 });
     await show('/dashboard/insights', '<div data-slot="first-measurement"></div>');
-    expect(card()!.textContent).toContain('Scroll down for the detail');
+    expect(card()!.textContent).toContain('Your first ranking');
   });
 
   it("opens the menu of ChatGPT's own questions, then lights a + to press", async () => {
@@ -412,29 +430,16 @@ describe('FirstWeek', () => {
   });
 });
 
-describe('the welcome', () => {
-  it('says what the week holds, once, and starts it with the keywords', async () => {
-    window.history.replaceState(null, '', `${SUGGESTIONS}?welcome=1`);
-    const asked = vi.fn();
-    window.addEventListener(OPEN_KEYWORDS_EVENT, asked);
-    await show(SUGGESTIONS, '', <FirstWeekWelcome brandId="b1" />);
-    const welcome = document.querySelector('[data-slot="first-week-welcome"]')!;
-    expect(welcome.textContent).toContain('10 small steps');
-    await press('Start day 1');
-    expect(asked).toHaveBeenCalledOnce();
-    expect(window.location.search).toBe('');
-    expect(current()).toBe('keywords');
-    window.removeEventListener(OPEN_KEYWORDS_EVENT, asked);
-  });
-
-  it('lets someone without a keyword list go on to the suggestions', async () => {
+describe('the keywords', () => {
+  it('lets someone without a keyword list go on to the next step', async () => {
     const leave = vi.fn();
     openWeekStep('b1', 'keywords');
     await show(SUGGESTIONS, '', <NoKeywordList brandId="b1" onLeave={leave} />);
-    await press('I have no keyword list, let me pick from ready suggestions');
+    await press('I have no list, go to the next step');
     expect(leave).toHaveBeenCalledOnce();
     expect(mark).toHaveBeenCalledWith('b1', 'keywords', 'skipped');
     expect(ticked()).toContain('keywords');
-    expect(current()).toBe('suggestions');
+    expect(current()).toBe('overview');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/insights');
   });
 });
