@@ -11,7 +11,7 @@ vi.mock('../lib/access.js', () => ({
 vi.mock('../lib/plan-guard.js', () => ({ getOrgPlan }));
 vi.mock('../lib/simulation/run.js', () => ({ startSimulation: start, runSimulation: run }));
 vi.mock('../lib/simulation/setup.js', () => ({
-  CUSTOMER_COUNTS: [10, 100, 1000],
+  CUSTOMER_COUNTS: [100],
   PROMPT_LIMIT: 50,
   readSetupScreen: readScreen,
   saveSetup: save,
@@ -92,7 +92,7 @@ it.each([
   ['no prompt', { ...choice, prompts: [] }],
   ['more prompts than the limit', { ...choice, prompts: Array(51).fill(PROMPT) }],
   ['no platform', { ...choice, platforms: [] }],
-  ['another number of customers', { ...choice, customers: 5000 }],
+  ['another number of customers', { ...choice, customers: 1000 }],
 ])('saves nothing with %s', async (_, body) => {
   expect(await setup(body)).toEqual([400, expect.objectContaining({ code: 'invalid' })]);
   expect(save).not.toHaveBeenCalled();

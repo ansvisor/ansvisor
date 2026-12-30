@@ -23958,9 +23958,8 @@
       "show": "Diğer ayarlar",
       "hide": "Ayarları gizle",
       "count": "Kaç müşteri okusun?",
-      "count10": "{count}, hızlı bakış",
-      "count100": "{count}, önerilen",
-      "count1000": "{count}, ayrıntılı"
+      "locked": "{count}, henüz açık değil",
+      "lockedHelp": "1.000 müşteri, küçük müşteri gruplarında daha fazla ayrıntı gösterir. Genel sonuç hemen hemen aynı kalır."
     },
     "run": {
       "preparing": "Müşterileriniz hazırlanıyor…",

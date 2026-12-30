@@ -49,8 +49,10 @@ export interface SimulationRun {
 export const isLive = (run: SimulationRun | null) =>
   run?.status === 'waiting' || run?.status === 'running';
 
-export const CUSTOMER_COUNTS = [10, 100, 1000] as const;
-export const DEFAULT_CUSTOMERS = 100;
+/** How many customers read. */
+export const CUSTOMERS = 100;
+/** Shown but not open: the API refuses it. */
+export const LOCKED_CUSTOMERS = 1000;
 
 /** How many prompts a ready-made pick has: few enough to read through. */
 const PICK_SIZE = 10;
