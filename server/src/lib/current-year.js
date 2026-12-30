@@ -32,6 +32,18 @@ export function yearRule(year = currentYear()) {
 }
 
 /**
+ * The rule for a page's dated figures. A draft written on 29 December 2026
+ * opened with 2025's market size: true, and two days from reading as two years
+ * old. The day itself is in each prompt (todayLine).
+ */
+export const FRESH_FIGURES_RULE = `- A figure about a period (a market's size, sales, a growth rate) reads as current on the day the page is written. From October to December: this year's, and next year's when an official body or a reputable source has forecast it; never last year's. From January to September: this year's when there is one, else last year's. A forecast is said as a forecast, with whose it is. Never an older year's, unless the page is about that year or compares years: with nothing newer, leave the sentence out.`;
+
+/** Today, for the prompts that hold FRESH_FIGURES_RULE. */
+export function todayLine(now = new Date()) {
+  return `Today is ${now.toISOString().slice(0, 10)}.`;
+}
+
+/**
  * The rule for generators that write prompts, stricter than yearRule: a
  * prompt is asked every day for months, and its text can't move on with the
  * year. Only a product's own model year may stay.
