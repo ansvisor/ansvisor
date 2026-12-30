@@ -25470,7 +25470,22 @@
     "newCount": "+{count} yeni",
     "notes": "Notlar",
     "notesHint": "Bu dönemde takip edilen yanıtların dışında olanlar, ekibin notlarıyla. Bağlam içindir, ölçülmüş bir neden değildir.",
-    "goal": "Hedef"
+    "goal": "Hedef",
+    "comment": {
+      "title": "Yorumunuz",
+      "from": "{name} yorumu",
+      "infoLabel": "Yorumunuzu kim okur",
+      "info": "Yönetici Özeti’nin üstünde çıkar. Raporu, linkini ya da PDF’ini açan herkes okur. AI bu metni okumaz ve değiştirmez.",
+      "placeholder": "Bu dönemde ne yaptınız, sırada ne var?",
+      "count": "{count} / {max}",
+      "add": "Yorum ekle",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "cancel": "Vazgeç",
+      "remove": "Kaldır",
+      "saveFailed": "Yorum kaydedilemedi. Lütfen tekrar deneyin.",
+      "notInPdf": "PDF bu harfleri basamıyor. Yorumun yerinde çevrimiçi rapora yönlendiren bir satır çıkar."
+    }
   },
   "reportShare": {
     "title": "Bu raporu paylaş",

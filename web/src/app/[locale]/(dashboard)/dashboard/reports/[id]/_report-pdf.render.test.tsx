@@ -82,6 +82,19 @@ describe('reportPdf', () => {
     expect(text).toContain(squash('they are not a forecast'));
   }, 30_000);
 
+  it('prints the comment before the summary, or where to read it (#4266)', async () => {
+    const at = '2026-11-02T09:00:00Z';
+    const withComment = report('October report', 'Brewline', 'Visibility rose.');
+    withComment.comment = { text: 'Kış ürünleri yayında.', updatedAt: at, workspace: 'Acme' };
+    const text = await shown(await reportPdf(withComment, null, FONTS));
+    expect(text).toContain('CommentfromAcmeKışürünleriyayında.');
+    expect(text.indexOf('Kışürünleri')).toBeLessThan(text.indexOf('ExecutiveSummary'));
+    withComment.comment = { text: '本月增长', updatedAt: at, workspace: 'Acme' };
+    expect(await shown(await reportPdf(withComment, null, FONTS))).toContain(
+      squash('This comment is on the online version of the report'),
+    );
+  }, 30_000);
+
   it('prints the team’s notes with their day', async () => {
     const withNotes = report('October report', 'Brewline', 'Visibility rose.');
     withNotes.payload.notes = [{ day: '2026-10-16', title: 'New site', body: 'Moved platform' }];

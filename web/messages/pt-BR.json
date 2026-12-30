@@ -25480,7 +25480,22 @@
     "newCount": "+{count} novas",
     "notes": "Notas",
     "notesHint": "O que aconteceu fora das respostas rastreadas neste período, conforme anotado pela equipe. É contexto, não uma causa medida.",
-    "goal": "Meta"
+    "goal": "Meta",
+    "comment": {
+      "title": "Seu comentário",
+      "from": "Comentário de {name}",
+      "infoLabel": "Quem lê seu comentário",
+      "info": "Aparece acima do resumo executivo. Todos que abrirem o relatório, o link ou o PDF vão ler. A IA não lê nem altera o texto.",
+      "placeholder": "O que você fez neste período e o que vem a seguir?",
+      "count": "{count} / {max}",
+      "add": "Adicionar comentário",
+      "edit": "Editar",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "remove": "Remover",
+      "saveFailed": "Não foi possível salvar o comentário. Tente novamente.",
+      "notInPdf": "O PDF não consegue imprimir essas letras. Ele vai indicar o relatório online."
+    }
   },
   "reportShare": {
     "title": "Compartilhar este relatório",

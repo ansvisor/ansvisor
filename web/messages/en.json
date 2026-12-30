@@ -25457,7 +25457,22 @@
     "newCount": "+{count} new",
     "notes": "Notes",
     "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause.",
-    "goal": "Goal"
+    "goal": "Goal",
+    "comment": {
+      "title": "Your comment",
+      "from": "Comment from {name}",
+      "infoLabel": "Who reads your comment",
+      "info": "It appears above the Executive Summary. Everyone who opens the report, its link or its PDF reads it. AI does not read or change it.",
+      "placeholder": "What did you do in this period, and what comes next?",
+      "count": "{count} / {max}",
+      "add": "Add comment",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "saveFailed": "Couldn’t save the comment. Please try again.",
+      "notInPdf": "The PDF can’t print these letters. It will point to the online report instead."
+    }
   },
   "reportShare": {
     "title": "Share this report",

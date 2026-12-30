@@ -25482,7 +25482,22 @@
     "newCount": "+{count} neu",
     "notes": "Notizen",
     "notesHint": "Was in diesem Zeitraum außerhalb der erfassten Antworten passiert ist, wie es das Team notiert hat. Kontext, keine gemessene Ursache.",
-    "goal": "Ziel"
+    "goal": "Ziel",
+    "comment": {
+      "title": "Ihr Kommentar",
+      "from": "Kommentar von {name}",
+      "infoLabel": "Wer Ihren Kommentar liest",
+      "info": "Er steht über der Zusammenfassung. Alle, die den Bericht, seinen Link oder sein PDF öffnen, lesen ihn. Die KI liest und ändert ihn nicht.",
+      "placeholder": "Was haben Sie in diesem Zeitraum getan, und was kommt als Nächstes?",
+      "count": "{count} / {max}",
+      "add": "Kommentar hinzufügen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "remove": "Entfernen",
+      "saveFailed": "Der Kommentar konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "notInPdf": "Das PDF kann diese Schriftzeichen nicht drucken. Es verweist stattdessen auf den Online-Bericht."
+    }
   },
   "reportShare": {
     "title": "Diesen Bericht teilen",

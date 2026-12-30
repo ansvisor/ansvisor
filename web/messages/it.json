@@ -25478,7 +25478,22 @@
     "newCount": "+{count} nuovi",
     "notes": "Note",
     "notesHint": "Cosa è successo al di fuori delle risposte monitorate in questo periodo, come annotato dal team. È contesto, non una causa misurata.",
-    "goal": "Obiettivo"
+    "goal": "Obiettivo",
+    "comment": {
+      "title": "Il tuo commento",
+      "from": "Commento di {name}",
+      "infoLabel": "Chi legge il tuo commento",
+      "info": "Appare sopra la sintesi. Lo legge chiunque apra il report, il suo link o il suo PDF. L’AI non lo legge e non lo modifica.",
+      "placeholder": "Cosa hai fatto in questo periodo e cosa viene dopo?",
+      "count": "{count} / {max}",
+      "add": "Aggiungi commento",
+      "edit": "Modifica",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "remove": "Rimuovi",
+      "saveFailed": "Impossibile salvare il commento. Riprova.",
+      "notInPdf": "Il PDF non può stampare questi caratteri. Rimanderà al report online."
+    }
   },
   "reportShare": {
     "title": "Condividi questo report",
