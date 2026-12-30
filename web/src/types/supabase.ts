@@ -10449,6 +10449,7 @@ export type Database = {
       simulation_audiences: {
         Row: {
           brand_id: string
+          choice: string
           created_at: string
           edited_at: string | null
           id: string
@@ -10459,6 +10460,7 @@ export type Database = {
         }
         Insert: {
           brand_id: string
+          choice?: string
           created_at?: string
           edited_at?: string | null
           id?: string
@@ -10469,6 +10471,7 @@ export type Database = {
         }
         Update: {
           brand_id?: string
+          choice?: string
           created_at?: string
           edited_at?: string | null
           id?: string
