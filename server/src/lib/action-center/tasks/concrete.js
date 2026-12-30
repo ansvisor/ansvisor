@@ -23,6 +23,7 @@ import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
 import { pageFacts, robotsTxtOf } from './page-facts.js';
 import { trafficFacts } from './traffic-facts.js';
 import { competitorFacts } from './competitor-facts.js';
+import { soldOutFacts } from './sold-out-facts.js';
 import { paidFacts } from './paid-facts.js';
 import { priceFacts } from './price-facts.js';
 import { placeFacts, regionName } from './place-facts.js';
@@ -159,6 +160,8 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     // A country or platform action's rates (place-facts.js), and a paid
     // overlap action's Google Ads spend (paid-facts.js): AC queue 6.
     place: placeFacts(payload, signals),
+    // The sold-out products AI recommends (sold-out-facts.js, #4233).
+    soldOut: soldOutFacts(payload),
     paid: paidFacts(payload, signals),
     // The products AI shows at another price than the catalog's (price-facts.js, #4232).
     prices: priceFacts(payload),
@@ -791,6 +794,17 @@ const BUILDERS = {
       where: ctx.answers ?? t('where'),
       how: [t('how.wait'), figure ? t('how.compare', { figure }) : null],
       doneWhen: f.place.now !== null ? t('doneWhen.more') : t('doneWhen'),
+    };
+  },
+  // The sold-out products AI recommends, each with what to link to (#4233).
+  link_in_stock_products: (f, s, ctx) => {
+    if (!f.soldOut) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: f.soldOut.first ?? t('where'),
+      how: [...ctx.soldOut, t('how.back')],
+      doneWhen: t('doneWhen'),
     };
   },
   review_paid_overlap: (f, s, ctx) => {
@@ -1437,6 +1451,31 @@ function placeLines(place, values, words, locale) {
 }
 
 /**
+ * A sold-out products action's lines (#4233): each product, the AI answers
+ * that showed it and the products in stock to link to. Fills `values` with
+ * the products by name (`products`).
+ */
+function soldOutLines(soldOut, values, words, locale) {
+  if (!soldOut) return [];
+  const digits = new Intl.NumberFormat(locale);
+  const names = soldOut.products.map((product) => words.quote(product.title));
+  const rest = soldOut.total - names.length;
+  values.products =
+    rest > 0
+      ? words.t('prompts.more', { list: names.join(words.t('list.separator')), n: rest })
+      : words.and(names);
+  return soldOut.products
+    .filter((product) => product.answers !== null)
+    .map((product) =>
+      words.t(`link_in_stock_products.how.${product.links.length ? 'link' : 'product'}`, {
+        product: words.quote(product.title),
+        n: digits.format(product.answers),
+        links: words.and(product.links.map(words.quote)),
+      }),
+    );
+}
+
+/**
  * A paid overlap action's lines: its costliest prompt's Google Ads spend in
  * the last 30 days against the 30 before, in its currency, its clicks and
  * its search terms. Fills `values` with the prompt (`paidPrompt`).
@@ -1732,6 +1771,7 @@ export function concreteTask(taskKey, facts, language = 'en') {
   const place = placeLines(facts.place, values, words, locale);
   const paid = paidLines(facts.paid, values, words, locale);
   const prices = priceLines(facts.prices, values, words, locale);
+  const soldOut = soldOutLines(facts.soldOut, values, words, locale);
 
   // A page to write: its suggested address and why it's new (new-page.js).
   const newPage = newPageFor(facts, prompts, words, locale);
@@ -1763,6 +1803,7 @@ export function concreteTask(taskKey, facts, language = 'en') {
     place,
     paid,
     prices,
+    soldOut,
   };
   const task = build(facts, subject, ctx);
   if (!task?.title) return null;

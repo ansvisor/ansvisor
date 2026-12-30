@@ -912,4 +912,14 @@ export default {
     'Controleer dezelfde prijs in je productfeed of merchantaccount en laat die opnieuw inlezen als hij oud is',
   'check_product_prices.doneWhen':
     'De productpagina, de gestructureerde data en je feed geven dezelfde prijs voor {products}.',
+  'link_in_stock_products.title': 'Link {products} naar producten op voorraad',
+  'link_in_stock_products.where': 'De pagina’s van de uitverkochte producten',
+  'link_in_stock_products.how.product':
+    '{product} (AI-antwoorden in 7 dagen: {n}): voeg een link toe naar een vergelijkbaar product op voorraad',
+  'link_in_stock_products.how.link':
+    '{product} (AI-antwoorden in 7 dagen: {n}): voeg links toe naar {links}',
+  'link_in_stock_products.how.back':
+    'Komt een product terug, zet dan op de pagina wanneer en werk je feed bij zodra het op voorraad is',
+  'link_in_stock_products.doneWhen':
+    'De pagina van {products} linkt naar een product op voorraad, of het product is weer op voorraad.',
 };

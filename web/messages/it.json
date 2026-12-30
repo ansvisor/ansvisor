@@ -2823,6 +2823,10 @@
         "title": "Spesa per annunci Google in aumento su {targets} per cui l'IA ti sceglie già",
         "description": "L'IA ti sceglie già nelle risposte a questi prompt di acquisto e la spesa su Google per i relativi termini di ricerca è aumentata rispetto ai 30 giorni precedenti."
       },
+      "sold_out_recommended": {
+        "title": "L'AI consiglia prodotti esauriti su {targets}",
+        "description": "Le risposte AI hanno mostrato questi prodotti in più giorni dell'ultima settimana, ma nel catalogo nessuna taglia o colore è disponibile."
+      },
       "bridge_link_gap": {
         "title": "Collega {targets} alle pagine che convertono",
         "description": "L'IA invia lettori a queste pagine, ma pochi convertono. Le pagine sullo stesso argomento che convertono ricevono poco traffico IA."
@@ -4634,6 +4638,12 @@
         "description": "L'IA ti sceglie già nelle risposte a questi prompt di acquisto e la spesa su Google per i relativi termini di ricerca sta aumentando. Potresti pagare per clic che otterresti comunque.",
         "goal": "Investi in annunci dove portano clic aggiuntivi e mantieni la risposta dell'IA."
       },
+      "link_sold_out_products": {
+        "title": "Collega {targets} di prodotti esauriti ad altri disponibili",
+        "titleGeneric": "Collega i prodotti esauriti che l'AI consiglia ad altri disponibili",
+        "description": "Le risposte AI hanno mostrato questi prodotti in più giorni dell'ultima settimana, ma nel catalogo nessuna taglia o colore è disponibile.",
+        "goal": "Chi arriva dall'AI su un prodotto esaurito ne trova uno da comprare."
+      },
       "bridge_links": {
         "title": "Collega {targets} a pagine che convertono",
         "titleGeneric": "Collega le pagine visitate dall'IA a pagine che convertono",
@@ -5108,6 +5118,8 @@
       "check_product_prices_target": "Controlla i prezzi su {targets} e nel feed",
       "review_paid_overlap": "Esamina gli annunci Google su questi termini di ricerca",
       "review_paid_overlap_target": "Esamina gli annunci Google su {targets}",
+      "link_in_stock_products": "Collega le pagine dei prodotti esauriti a prodotti simili disponibili",
+      "link_in_stock_products_target": "Su {targets}, aggiungi link a prodotti simili disponibili",
       "define_validation_baseline": "Registra il benchmark iniziale per misurare i risultati",
       "define_validation_baseline_target": "Registra il benchmark di riferimento per {targets}",
       "create_content_brief": "Crea un brief dei contenuti",
@@ -5222,6 +5234,7 @@
       "review_link_plan": "Ogni link e il rispettivo testo di ancoraggio sono approvati o modificati: conferma richiesta",
       "check_product_prices": "La pagina, i suoi dati strutturati e il feed mostrano lo stesso prezzo: lo confermi tu",
       "review_paid_overlap": "L'annuncio per ogni termine di ricerca viene mantenuto, ridotto o messo in pausa in Google Ads: confermalo tu",
+      "link_in_stock_products": "La pagina di ogni prodotto esaurito rimanda a uno disponibile, o il prodotto è tornato: lo confermi tu",
       "improve_cta_path": "La call to action è attiva sulla pagina: conferma richiesta",
       "publish_content": "La pagina è pubblicata al suo indirizzo e risponde al recupero",
       "fix_crawler_access": "Il file robots.txt e la pagina consentono l'accesso ai crawler IA, recuperati nuovamente",
@@ -24767,6 +24780,23 @@
       "untitled": "Prodotto senza titolo",
       "unknownMerchant": "Commerciante sconosciuto",
       "openLink": "Apri {merchant} in una nuova scheda"
+    },
+    "soldOut": {
+      "title": "Prodotti esauriti che l'AI consiglia",
+      "description": "Nelle risposte AI degli ultimi {days} giorni, ma non disponibili. Prima quelli con più risposte.",
+      "infoLabel": "Come vengono trovati i prodotti esauriti",
+      "info": "Un prodotto compare solo se tutte le sue taglie e i suoi colori sono esauriti nel tuo catalogo. Preordine e riassortimento contano come disponibili. Esce dall'elenco quando il catalogo lo dà di nuovo disponibile. Contano solo le risposte date dopo l'esaurimento. Non contano i prodotti abbinati al tuo catalogo solo per un nome simile.",
+      "answers": "{count, plural, one {# risposta} other {# risposte}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {un'altra domanda} other {altre # domande}}",
+      "alternatives": "Simili, disponibili:",
+      "noAlternatives": "Nessun altro prodotto della categoria è disponibile.",
+      "stockAsOf": "Disponibilità al {date}: da allora la fonte di questo prodotto non è stata letta per intero.",
+      "openPageLabel": "Apri {product} sul tuo sito in una nuova scheda",
+      "empty": "Nessuna risposta AI ha mostrato un prodotto dopo che si è esaurito.",
+      "nothingShown": "Nessuna risposta AI ha mostrato un prodotto abbinato con certezza al tuo catalogo negli ultimi {days} giorni.",
+      "failed": "Impossibile leggere la disponibilità in questo momento.",
+      "more": "{count, plural, one {Un altro prodotto è esaurito.} other {Altri # prodotti sono esauriti.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT negli Stati Uniti",

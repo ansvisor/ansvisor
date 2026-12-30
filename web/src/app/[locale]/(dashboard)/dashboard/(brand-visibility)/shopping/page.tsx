@@ -131,6 +131,7 @@ import { OpenAiIndexCard } from './openai_index_card';
 import { ProductMatchScores } from './product_match_scores';
 import { PriceDifferencesCard } from './price_differences_card';
 import { ResellerPriceAlerts } from './reseller_price_alerts';
+import { SoldOutCard } from './sold_out_card';
 import { useKeyedRead } from './use_keyed_read';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
@@ -620,6 +621,7 @@ export default function ShoppingPage() {
                           differences={destinations.priceDifferences}
                           loading={destinationsLoading}
                         />
+                        <SoldOutCard soldOut={destinations.soldOut} loading={destinationsLoading} />
                       </div>
                     )}
                     {shelf !== 'failed' && (

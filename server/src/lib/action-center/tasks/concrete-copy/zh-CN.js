@@ -666,4 +666,12 @@ export default {
   'check_product_prices.how.page': '打开产品页面，检查显示的价格和结构化数据中的价格是否与目录一致',
   'check_product_prices.how.feed': '在产品 Feed 或商家账户中核对同一价格，如已过时请重新读取',
   'check_product_prices.doneWhen': '产品页面、结构化数据和 Feed 为 {products} 给出相同价格。',
+  'link_in_stock_products.title': '将 {products} 链接到有库存的产品',
+  'link_in_stock_products.where': '售罄产品的页面',
+  'link_in_stock_products.how.product':
+    '{product}（7 天内 AI 回答：{n}）：添加指向有库存类似产品的链接',
+  'link_in_stock_products.how.link':
+    '{product}（7 天内 AI 回答：{n}）：添加指向以下产品的链接：{links}',
+  'link_in_stock_products.how.back': '如果产品会补货，请在页面上注明时间，并在到货后立即更新 Feed',
+  'link_in_stock_products.doneWhen': '{products} 的页面链接到有库存的产品，或该产品已恢复库存。',
 };

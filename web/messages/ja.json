@@ -2823,6 +2823,10 @@
         "title": "AIがすでにあなたを選出している{targets}でGoogle広告費が増加しています",
         "description": "これらの購買意向のPromptの回答でAIがすでにあなたを選出していますが、その検索語句に対してGoogleに支払っている金額が直近30日より増加しています。"
       },
+      "sold_out_recommended": {
+        "title": "AIが{targets}の売り切れ商品をすすめています",
+        "description": "過去1週間のうち複数の日に、AI回答がこれらの商品を表示しましたが、カタログではどのサイズや色も在庫がありません。"
+      },
       "bridge_link_gap": {
         "title": "{targets} からコンバージョンにつながるページへリンク",
         "description": "AIはこのページへ読者を誘導していますが、コンバージョンはほとんど発生していません。同じトピックでコンバージョンにつながっているページには、AIトラフィックがほとんどありません。"
@@ -4627,6 +4631,12 @@
         "description": "これらの購買意向のPromptの回答でAIがすでにあなたを選出していますが、その検索語句に対するGoogle広告費が増加しています。出稿しなくても獲得できていたクリックに対しても費用を支払っている可能性があります。",
         "goal": "広告によって追加のクリックが得られる箇所に予算を投入しつつ、AIの回答での選出を維持します。"
       },
+      "link_sold_out_products": {
+        "title": "売り切れ商品の{targets}から在庫のある商品へリンクする",
+        "titleGeneric": "AIがすすめる売り切れ商品から在庫のある商品へリンクする",
+        "description": "過去1週間のうち複数の日に、AI回答がこれらの商品を表示しましたが、カタログではどのサイズや色も在庫がありません。",
+        "goal": "AIから売り切れ商品に来た買い物客が、購入できる商品を見つけられるようにします。"
+      },
       "bridge_links": {
         "title": "{targets} をCVにつながるページにリンク",
         "titleGeneric": "AIが訪問したページをCVにつながるページにリンク",
@@ -5101,6 +5111,8 @@
       "check_product_prices_target": "{targets}とフィードで価格を確認する",
       "review_paid_overlap": "これらの検索語句のGoogle広告を確認する",
       "review_paid_overlap_target": "{targets}のGoogle広告を確認する",
+      "link_in_stock_products": "売り切れ商品のページから在庫のある類似商品へリンクする",
+      "link_in_stock_products_target": "{targets}で在庫のある類似商品へリンクする",
       "define_validation_baseline": "測定基準となるベースラインを記録する",
       "define_validation_baseline_target": "{targets} のベースラインを記録する",
       "create_content_brief": "コンテンツ構成案を作成する",
@@ -5215,6 +5227,7 @@
       "review_link_plan": "各リンクとアンカーテキストが承認または変更され、確認を行ったとき",
       "check_product_prices": "ページ、構造化データ、フィードの価格が同じになっている：ご自身で確認します",
       "review_paid_overlap": "各検索語句の広告について、Google Adsで維持、減額、または一時停止を行い、完了を確認したとき",
+      "link_in_stock_products": "売り切れ商品の各ページが在庫のある商品へリンクしている、または在庫が戻っている：ご自身で確認します",
       "improve_cta_path": "ページ上のコールトゥアクション（CTA）が公開され、確認を行ったとき",
       "publish_content": "ページが指定のアドレスで公開され、取得時に応答が得られたとき",
       "fix_crawler_access": "robots.txtとページでAIクローラーへのアクセスが許可され、再取得が完了したとき",
@@ -24760,6 +24773,23 @@
       "untitled": "無題の商品",
       "unknownMerchant": "不明なマーチャント",
       "openLink": "新しいタブで{merchant}を開く"
+    },
+    "soldOut": {
+      "title": "AIがすすめる売り切れ商品",
+      "description": "過去{days}日間のAI回答に表示されたものの、在庫がない商品です。回答の多い順です。",
+      "infoLabel": "売り切れ商品の見つけ方",
+      "info": "カタログですべてのサイズと色が売り切れの商品だけを表示します。予約注文と取り寄せは在庫ありとして扱います。カタログで在庫が戻ると一覧から消えます。売り切れた後の回答だけを数えます。名前が似ているだけでカタログと一致した商品は数えません。",
+      "answers": "{count, plural, other {回答#件}}",
+      "prompt": "「{prompt}」",
+      "morePrompts": "{count, plural, other {ほか#件の質問}}",
+      "alternatives": "在庫のある類似商品：",
+      "noAlternatives": "同じカテゴリーに在庫のある商品はほかにありません。",
+      "stockAsOf": "{date}時点の在庫です。それ以降、この商品のデータ元を最後まで読み込めていません。",
+      "openPageLabel": "{product}を自社サイトの新しいタブで開く",
+      "empty": "売り切れた後に商品を表示したAI回答はありません。",
+      "nothingShown": "過去{days}日間に、カタログと正確に一致する商品を表示したAI回答はありません。",
+      "failed": "現在、在庫を読み込めません。",
+      "more": "{count, plural, other {ほか#件の商品も売り切れです。}}"
     },
     "openaiIndex": {
       "title": "米国におけるChatGPT",

@@ -778,4 +778,14 @@ export default {
     '商品フィードまたは販売者アカウントでも同じ価格か確認し、古ければ再読み込みさせる',
   'check_product_prices.doneWhen':
     '商品ページ、構造化データ、フィードで{products}の価格が一致している。',
+  'link_in_stock_products.title': '{products}から在庫のある商品へリンクする',
+  'link_in_stock_products.where': '売り切れ商品のページ',
+  'link_in_stock_products.how.product':
+    '{product}（7日間のAI回答：{n}）：在庫のある類似商品へのリンクを追加する',
+  'link_in_stock_products.how.link':
+    '{product}（7日間のAI回答：{n}）：次の商品へのリンクを追加する：{links}',
+  'link_in_stock_products.how.back':
+    '再入荷の予定があれば商品ページに時期を書き、入荷したらすぐにフィードを更新する',
+  'link_in_stock_products.doneWhen':
+    '{products}のページが在庫のある商品へリンクしている、または在庫が戻っている。',
 };

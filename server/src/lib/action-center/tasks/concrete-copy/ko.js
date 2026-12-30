@@ -837,4 +837,14 @@ export default {
     '제품 피드나 판매자 계정에서도 같은 가격인지 확인하고, 오래된 값이면 다시 읽게 하세요',
   'check_product_prices.doneWhen':
     '제품 페이지, 구조화된 데이터, 피드가 {products}에 같은 가격을 제공합니다.',
+  'link_in_stock_products.title': '{products}에서 재고 있는 제품으로 연결하기',
+  'link_in_stock_products.where': '품절 제품 페이지',
+  'link_in_stock_products.how.product':
+    '{product} (7일간 AI 답변: {n}): 재고가 있는 비슷한 제품으로 가는 링크를 추가하세요',
+  'link_in_stock_products.how.link':
+    '{product} (7일간 AI 답변: {n}): 다음 제품으로 가는 링크를 추가하세요: {links}',
+  'link_in_stock_products.how.back':
+    '재입고 예정이면 제품 페이지에 시기를 적고, 재고가 들어오면 바로 피드를 업데이트하세요',
+  'link_in_stock_products.doneWhen':
+    '{products} 페이지가 재고 있는 제품으로 연결되거나 제품의 재고가 돌아왔습니다.',
 };

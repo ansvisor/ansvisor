@@ -2386,6 +2386,7 @@ export type Database = {
           label: string | null
           last_counts: Json | null
           last_error: string | null
+          last_ok_at: string | null
           last_status: string | null
           last_synced_at: string | null
           sync_started_at: string | null
@@ -2402,6 +2403,7 @@ export type Database = {
           label?: string | null
           last_counts?: Json | null
           last_error?: string | null
+          last_ok_at?: string | null
           last_status?: string | null
           last_synced_at?: string | null
           sync_started_at?: string | null
@@ -2418,6 +2420,7 @@ export type Database = {
           label?: string | null
           last_counts?: Json | null
           last_error?: string | null
+          last_ok_at?: string | null
           last_status?: string | null
           last_synced_at?: string | null
           sync_started_at?: string | null
@@ -2525,6 +2528,7 @@ export type Database = {
           mpn: string | null
           price: number | null
           price_changed_at: string | null
+          stock_changed_at: string | null
           product_id: string
           removed_at: string | null
           sale_price: number | null
@@ -2550,6 +2554,7 @@ export type Database = {
           mpn?: string | null
           price?: number | null
           price_changed_at?: string | null
+          stock_changed_at?: string | null
           product_id: string
           removed_at?: string | null
           sale_price?: number | null
@@ -2575,6 +2580,7 @@ export type Database = {
           mpn?: string | null
           price?: number | null
           price_changed_at?: string | null
+          stock_changed_at?: string | null
           product_id?: string
           removed_at?: string | null
           sale_price?: number | null
@@ -13213,6 +13219,16 @@ export type Database = {
         Returns: Json
       }
       shopping_price_differences: {
+        Args: {
+          p_brand_id: string
+          p_chatgpt_regions?: string[]
+          p_days?: number
+          p_platforms?: string[]
+          p_regions?: string[]
+        }
+        Returns: Json
+      }
+      shopping_sold_out_products: {
         Args: {
           p_brand_id: string
           p_chatgpt_regions?: string[]

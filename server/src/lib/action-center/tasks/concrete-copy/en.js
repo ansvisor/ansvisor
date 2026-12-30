@@ -884,4 +884,13 @@ export default {
     'Check the same price in your product feed or merchant account, and have it read again if it is old',
   'check_product_prices.doneWhen':
     'The product page, its structured data and your feed give the same price for {products}.',
+  'link_in_stock_products.title': 'Link {products} to products in stock',
+  'link_in_stock_products.where': 'The sold-out products’ pages',
+  'link_in_stock_products.how.product':
+    '{product} (AI answers in 7 days: {n}): add a link to a similar product you have in stock',
+  'link_in_stock_products.how.link': '{product} (AI answers in 7 days: {n}): add links to {links}',
+  'link_in_stock_products.how.back':
+    'If a product is coming back, say when on its page, and update your feed as soon as it is in stock',
+  'link_in_stock_products.doneWhen':
+    'The page of {products} links to a product in stock, or the product is back in stock.',
 };

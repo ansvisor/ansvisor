@@ -2823,6 +2823,10 @@
         "title": "AI 已推荐您的 {targets} 的 Google 广告支出正在增加",
         "description": "在这些购买意向 Prompts 的回答中，AI 已经推荐了您，并且您在过去 30 天内为这些搜索词支付给 Google 的费用有所上升。"
       },
+      "sold_out_recommended": {
+        "title": "AI 推荐了 {targets} 上的售罄产品",
+        "description": "过去一周有多天，AI 回答展示了这些产品，但您的目录中没有任何尺码或颜色有库存。"
+      },
       "bridge_link_gap": {
         "title": "将 {targets} 链接到高转化页面",
         "description": "AI 将读者引流到这些页面，但转化率很低；而同主题的高转化页面却几乎没有 AI 流量。"
@@ -4582,6 +4586,12 @@
         "description": "在这些购买意向 Prompts 的回答中，AI 已经推荐了您，而您在这些搜索词上的 Google 支出正在增加。您可能在为本来就能获得的点击付费。",
         "goal": "将广告预算花在能带来增量点击的地方，同时保留 AI 回答中的推荐。"
       },
+      "link_sold_out_products": {
+        "title": "将售罄产品的 {targets} 链接到有库存的产品",
+        "titleGeneric": "将 AI 推荐的售罄产品链接到有库存的产品",
+        "description": "过去一周有多天，AI 回答展示了这些产品，但您的目录中没有任何尺码或颜色有库存。",
+        "goal": "让 AI 带到售罄产品的购物者找到可购买的产品。"
+      },
       "bridge_links": {
         "title": "将 {targets} 链接到高转化页面",
         "titleGeneric": "将 AI 访问的页面链接到高转化页面",
@@ -5056,6 +5066,8 @@
       "check_product_prices_target": "核对 {targets} 和 Feed 中的价格",
       "review_paid_overlap": "审查这些搜索词上的 Google 广告",
       "review_paid_overlap_target": "审查 {targets} 上的 Google 广告",
+      "link_in_stock_products": "在售罄产品页面上链接到有库存的类似产品",
+      "link_in_stock_products_target": "在 {targets} 上链接到有库存的类似产品",
       "define_validation_baseline": "记录用于衡量的基线",
       "define_validation_baseline_target": "记录 {targets} 的基线",
       "create_content_brief": "创建内容大纲",
@@ -5170,6 +5182,7 @@
       "review_link_plan": "每个链接及其锚文本均已获得批准或修改：由您确认",
       "check_product_prices": "页面、结构化数据和 Feed 显示相同价格：由您确认",
       "review_paid_overlap": "每个搜索词的广告已在 Google Ads 中保留、降低出价或暂停：由您确认",
+      "link_in_stock_products": "每个售罄产品的页面都链接到有库存的产品，或产品已恢复库存：由您确认",
       "improve_cta_path": "行动号召已在页面上线：由您确认",
       "publish_content": "页面已在其地址发布，重新抓取时响应正常",
       "fix_crawler_access": "robots.txt 和页面已允许 AI 爬虫访问，重新抓取后确认",
@@ -24715,6 +24728,23 @@
       "untitled": "无标题产品",
       "unknownMerchant": "未知商家",
       "openLink": "在新标签页中打开 {merchant}"
+    },
+    "soldOut": {
+      "title": "AI 推荐的售罄产品",
+      "description": "过去 {days} 天出现在 AI 回答中，但已无库存。回答最多的排在最前。",
+      "infoLabel": "如何找出售罄产品",
+      "info": "只有当产品的所有尺码和颜色在您的目录中都售罄时才会列出。预售和延期交货视为有库存。目录中恢复库存后，产品会从列表中消失。只统计售罄之后的回答。仅因名称相似而与目录匹配的产品不计入。",
+      "answers": "{count, plural, other {# 个回答}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, other {还有 # 个问题}}",
+      "alternatives": "有库存的类似产品：",
+      "noAlternatives": "同类别中没有其他有库存的产品。",
+      "stockAsOf": "库存截至 {date}：此后该产品的来源未能完整读取。",
+      "openPageLabel": "在新标签页中打开您网站上的 {product}",
+      "empty": "没有 AI 回答在产品售罄后仍展示它。",
+      "nothingShown": "过去 {days} 天内，没有 AI 回答展示与您的目录准确匹配的产品。",
+      "failed": "暂时无法读取库存。",
+      "more": "{count, plural, other {还有 # 个产品已售罄。}}"
     },
     "openaiIndex": {
       "title": "美国的 ChatGPT",

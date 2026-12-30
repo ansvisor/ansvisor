@@ -120,6 +120,8 @@ export const LIBRARY_KINDS = Object.freeze({
   // ── Ads ───────────────────────────────────────────────────────────────────
   // Google spend rising on prompts AI already picks the brand for (Ads Phase
   // 1 P4, lib/ads/paid-watch.js): only while Ads is on and Google is read.
+  // Sold-out products AI answers recommend (#4233).
+  sold_out_recommended: meta('technical', 'medium', []),
   paid_overlap: meta('visibility', 'medium', ['ai_visibility']),
 });
 

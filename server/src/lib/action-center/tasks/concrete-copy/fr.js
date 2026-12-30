@@ -930,4 +930,14 @@ export default {
     'Vérifiez le même prix dans votre flux produits ou compte marchand, et faites-le relire s’il est ancien',
   'check_product_prices.doneWhen':
     'La page produit, ses données structurées et votre flux donnent le même prix pour {products}.',
+  'link_in_stock_products.title': 'Relier {products} à des produits en stock',
+  'link_in_stock_products.where': 'Les pages des produits épuisés',
+  'link_in_stock_products.how.product':
+    '{product} (réponses d’IA en 7 jours : {n}) : ajoutez un lien vers un produit similaire en stock',
+  'link_in_stock_products.how.link':
+    '{product} (réponses d’IA en 7 jours : {n}) : ajoutez des liens vers {links}',
+  'link_in_stock_products.how.back':
+    'Si un produit revient, indiquez la date sur sa page et mettez votre flux à jour dès qu’il est en stock',
+  'link_in_stock_products.doneWhen':
+    'La page de {products} renvoie vers un produit en stock, ou le produit est de nouveau en stock.',
 };

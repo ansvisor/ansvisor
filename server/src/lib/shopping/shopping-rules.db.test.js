@@ -70,7 +70,9 @@ describe.skipIf(!bin)('the catalog rules on a real Postgres', () => {
     ]);
     psql('-f', fixture('catalog-tables.sql'));
     psql('-f', migration('shopping_price_differences'));
+    psql('-f', migration('shopping_sold_out_products'));
     psql('-f', fixture('price-differences.sql'));
+    psql('-f', fixture('sold-out-products.sql'));
   }, 60_000);
 
   afterAll(() => {
@@ -101,5 +103,41 @@ describe.skipIf(!bin)('the catalog rules on a real Postgres', () => {
     expect(of('one platform still wrong')).toMatchObject({ days: 1, platform: 'copilot' });
     expect(of('one country still wrong')).toMatchObject({ days: 1, region: 'PR' });
     expect(of('two platforms still wrong')).toMatchObject({ days: 2 });
+  });
+
+  it('lists exactly the products AI showed after they sold out', () => {
+    const { products, shown, total } = read('shopping_sold_out_products', 'd');
+    expect(products.map((p) => p.title).sort()).toEqual(expected('sold-out-products.sql').sort());
+    expect(total).toBe(products.length);
+    expect(shown).toBeGreaterThan(total);
+  });
+
+  it('counts only the answers, days and questions since a product sold out', () => {
+    const { products } = read('shopping_sold_out_products', 'd');
+    const of = (title) => products.find((p) => p.title === `YES ${title}`);
+    expect(of('gone all along')).toMatchObject({ answers: 4, days: 3, prompt_count: 3 });
+    // Shown on seven days, on one of them after it sold out: no action from it.
+    expect(of('bestseller, one answer since')).toMatchObject({
+      answers: 1,
+      days: 1,
+      prompts: ['Q4'],
+    });
+    expect(of('since two and a half days')).toMatchObject({ answers: 3, days: 3 });
+    expect(of('since its last size left')).toMatchObject({ answers: 2, days: 2 });
+    expect(of('eight dates of answers')).toMatchObject({ days: 7 });
+    expect(of('two platforms on one day')).toMatchObject({
+      answers: 2,
+      days: 1,
+      platforms: ['chatgpt-shopping', 'copilot'],
+    });
+  });
+
+  it('offers products in stock from the narrowest category, and dates the stock', () => {
+    const { products } = read('shopping_sold_out_products', 'd');
+    const of = (title) => products.find((p) => p.title === `YES ${title}`);
+    expect(of('gone all along').alternatives.map((a) => a.title)).toEqual(['no: down in stock']);
+    const old = of('old stock, no category');
+    expect(old.alternatives).toEqual([]);
+    expect(Math.round((Date.now() - Date.parse(old.stock_as_of)) / 86_400_000)).toBe(9);
   });
 });

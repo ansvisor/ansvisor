@@ -2823,6 +2823,10 @@
         "title": "Yapay zekanın sizi zaten seçtiği {targets} için Google reklam harcaması artıyor",
         "description": "Yapay zeka bu satın alma odaklı prompt'ların yanıtlarında sizi zaten seçiyor ve bunların arama terimleri için Google'a ödediğiniz tutar önceki 30 güne göre arttı."
       },
+      "sold_out_recommended": {
+        "title": "AI, {targets} üzerindeki tükenmiş ürünleri öneriyor",
+        "description": "AI yanıtları bu ürünleri son bir haftanın birkaç gününde gösterdi, ancak kataloğunuzda hiçbir beden ya da rengi stokta değil."
+      },
       "bridge_link_gap": {
         "title": "{targets} sayfalarını dönüşüm sağlayan sayfalara bağlayın",
         "description": "AI okuyucuları bu sayfalara yönlendiriyor ancak çok azı dönüşüm sağlıyor. Aynı konudaki dönüşüm sağlayan sayfalar ise çok az AI trafiği alıyor."
@@ -4626,6 +4630,12 @@
         "description": "Yapay zeka bu satın alma odaklı prompt'ların yanıtlarında sizi zaten seçiyor ve bu terimlerdeki Google harcamanız artıyor. Zaten alacağınız tıklamalar için ödeme yapıyor olabilirsiniz.",
         "goal": "Yalnızca fazladan tıklama kazandıran reklamlara harcama yapın ve yapay zeka yanıtını koruyun."
       },
+      "link_sold_out_products": {
+        "title": "Tükenmiş ürünlere ait {targets} için stoktaki benzerlerine bağlantı verin",
+        "titleGeneric": "AI'ın önerdiği tükenmiş ürünlerden stoktakilere bağlantı verin",
+        "description": "AI yanıtları bu ürünleri son bir haftanın birkaç gününde gösterdi, ancak kataloğunuzda hiçbir beden ya da rengi stokta değil.",
+        "goal": "AI'ın tükenmiş bir ürüne gönderdiği kişiler satın alabilecekleri bir ürün bulur."
+      },
       "bridge_links": {
         "title": "{targets} için dönüşüm sağlayan sayfalara bağlantı ekleyin",
         "titleGeneric": "AI tarafından ziyaret edilen sayfaları dönüşüm sağlayan sayfalara bağlayın",
@@ -5100,6 +5110,8 @@
       "check_product_prices_target": "{targets} üzerindeki ve feed'inizdeki fiyatları kontrol edin",
       "review_paid_overlap": "Bu arama terimlerindeki Google reklamlarını inceleyin",
       "review_paid_overlap_target": "{targets} üzerindeki Google reklamlarını inceleyin",
+      "link_in_stock_products": "Tükenmiş ürünlerin sayfalarından stoktaki benzerlerine bağlantı verin",
+      "link_in_stock_products_target": "{targets} üzerinde stoktaki benzer ürünlere bağlantı verin",
       "define_validation_baseline": "Kıyaslama yapılacak referans noktasını kaydedin",
       "define_validation_baseline_target": "{targets} için referans noktasını kaydedin",
       "create_content_brief": "İçerik özeti oluşturun",
@@ -5214,6 +5226,7 @@
       "review_link_plan": "Her bağlantı ve bağlantı metni onaylandığında veya değiştirildiğinde: onaylarsınız",
       "check_product_prices": "Sayfa, yapılandırılmış verisi ve feed'iniz aynı fiyatı gösterdiğinde: siz onaylarsınız",
       "review_paid_overlap": "Her arama teriminin reklamı Google Ads'te tutuldu, düşürüldü veya duraklatıldı: siz onaylarsınız",
+      "link_in_stock_products": "Her tükenmiş ürünün sayfası stoktaki bir ürüne bağlandığında ya da ürün yeniden stoğa girdiğinde: siz onaylarsınız",
       "improve_cta_path": "Harekete geçirici mesaj sayfada yayında olduğunda: onaylarsınız",
       "publish_content": "Sayfa kendi adresinde yayınlandığında ve getirildiğinde yanıt verdiğinde",
       "fix_crawler_access": "robots.txt ve sayfa, yeniden getirildiğinde AI tarayıcılarına izin verdiğinde",
@@ -24759,6 +24772,23 @@
       "untitled": "Adsız ürün",
       "unknownMerchant": "Bilinmeyen satıcı",
       "openLink": "{merchant} satıcısını yeni sekmede aç"
+    },
+    "soldOut": {
+      "title": "AI'ın önerdiği tükenmiş ürünler",
+      "description": "Son {days} günde AI yanıtlarında yer aldı ama stokta yok. En çok yanıt alan en üstte.",
+      "infoLabel": "Tükenmiş ürünler nasıl bulunuyor",
+      "info": "Bir ürün, ancak kataloğunuzdaki bütün beden ve renkleri tükenmişse listelenir. Ön sipariş ve sonradan teslim, stokta sayılır. Kataloğunuz ürünü yeniden stokta gösterdiğinde ürün listeden çıkar. Yalnızca ürün tükendikten sonra verilen yanıtlar sayılır. Kataloğunuzla yalnızca adı benzediği için eşleşen ürünler sayılmaz.",
+      "answers": "{count, plural, one {# yanıt} other {# yanıt}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {# soru daha} other {# soru daha}}",
+      "alternatives": "Stokta olan benzerleri:",
+      "noAlternatives": "Bu kategoride stokta başka ürün yok.",
+      "stockAsOf": "Stok bilgisi {date} tarihli: bu ürünün kaynağı o günden beri tam okunamadı.",
+      "openPageLabel": "{product} ürününü sitenizde yeni sekmede aç",
+      "empty": "Hiçbir AI yanıtı bir ürünü tükendikten sonra göstermedi.",
+      "nothingShown": "Son {days} günde hiçbir AI yanıtı kataloğunuzla kesin eşleşen bir ürün göstermedi.",
+      "failed": "Stok bilgisi şu anda okunamadı.",
+      "more": "{count, plural, one {# ürün daha tükenmiş.} other {# ürün daha tükenmiş.}}"
     },
     "openaiIndex": {
       "title": "ABD'de ChatGPT",

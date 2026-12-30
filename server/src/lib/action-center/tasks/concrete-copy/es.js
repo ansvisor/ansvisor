@@ -917,4 +917,14 @@ export default {
     'Comprueba el mismo precio en tu feed de productos o cuenta de comerciante, y pide que se lea de nuevo si es antiguo',
   'check_product_prices.doneWhen':
     'La página del producto, sus datos estructurados y tu feed dan el mismo precio para {products}.',
+  'link_in_stock_products.title': 'Enlaza {products} con productos en stock',
+  'link_in_stock_products.where': 'Las páginas de los productos agotados',
+  'link_in_stock_products.how.product':
+    '{product} (respuestas de IA en 7 días: {n}): añade un enlace a un producto similar en stock',
+  'link_in_stock_products.how.link':
+    '{product} (respuestas de IA en 7 días: {n}): añade enlaces a {links}',
+  'link_in_stock_products.how.back':
+    'Si un producto va a volver, indica cuándo en su página y actualiza tu feed en cuanto esté en stock',
+  'link_in_stock_products.doneWhen':
+    'La página de {products} enlaza con un producto en stock, o el producto vuelve a estar en stock.',
 };

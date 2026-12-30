@@ -105,6 +105,7 @@ import {
   getShoppingMerchantSplit,
   getShoppingOverview,
   getShoppingPriceDifferences,
+  getShoppingSoldOutProducts,
 } from './shopping';
 
 function card(i: number, role: 'own' | 'competitor' | 'other', matched?: string) {
@@ -428,6 +429,26 @@ describe('getShoppingPriceDifferences', () => {
     const { fn, args } = rpcCalls[0];
     expect(fn).toBe('shopping_price_differences');
     expect(args.p_platforms).toEqual(['chatgpt']);
+    expect(args.p_days).toBe(7);
+  });
+});
+
+describe('getShoppingSoldOutProducts', () => {
+  it('reads the last seven days whatever the range, with the page’s filters', async () => {
+    rpcData.shopping_sold_out_products = {
+      shown: 4,
+      total: 1,
+      products: [{ product_id: 'p1', title: 'Down Coat', answers: 9 }],
+    };
+    const read = await getShoppingSoldOutProducts('brand-1', {
+      datePreset: '90d',
+      regions: ['US'],
+    });
+
+    expect(read).toMatchObject({ shown: 4, total: 1 });
+    const { fn, args } = rpcCalls[0];
+    expect(fn).toBe('shopping_sold_out_products');
+    expect(args.p_regions).toEqual(['US']);
     expect(args.p_days).toBe(7);
   });
 });

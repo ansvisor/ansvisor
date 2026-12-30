@@ -1514,6 +1514,49 @@ const FAMILIES = [
       return found;
     },
   },
+
+  // Sold-out products AI answers recommend (#4233): the rule Product
+  // Visibility lists them by (shopping_sold_out_products, 00799), on cards
+  // on several days, with stock read lately. A brand with no catalog has none.
+  {
+    name: 'soldOutProducts',
+    requires: ['tracking'],
+    kinds: ['sold_out_recommended'],
+    async run(ctx) {
+      const now = ctx.now.getTime();
+      const read = await rpc('shopping_sold_out_products', {
+        p_brand_id: ctx.brandId,
+        p_days: t.soldOutWindowDays,
+      });
+      const stockSince = now - t.soldOutStockMaxAgeDays * DAY_MS;
+      const rows = (read?.products ?? []).filter(
+        (row) =>
+          row.url &&
+          Number(row.days) >= t.soldOutMinDays &&
+          Date.parse(row.stock_as_of) >= stockSince,
+      );
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'sold_out_recommended',
+          'pages',
+          rows,
+          (row) => ({
+            id: row.url,
+            label: String(row.title ?? '').slice(0, 300),
+            productId: row.product_id,
+            answers: Number(row.answers),
+            days: Number(row.days),
+            alternatives: (row.alternatives ?? []).slice(0, 3).map((a) => ({
+              title: String(a.title ?? '').slice(0, 300),
+              url: a.url,
+            })),
+          }),
+          AI,
+        ),
+      ];
+    },
+  },
   // Ads Phase 1 P4: Google spend rising on prompts AI already picks the brand
   // for (lib/ads/paid-watch.js). `google_ads` is a source only while Ads is on.
   {

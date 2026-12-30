@@ -598,7 +598,9 @@
         "ad spend",
         "paid overlap",
         "wrong price",
-        "product feed"
+        "product feed",
+        "sold out",
+        "out of stock"
       ],
       "synonyms": [
         "steps",
@@ -624,6 +626,10 @@
         {
           "heading": "Tasks for an AI traffic action",
           "text": "An action about AI visits names its pages by path, and what the night measured on them:\n\n- **AI visits**: how the first page's AI visits moved, such as \"fell from 40 to 12\", and the platforms that sent most of them.\n- **Google Analytics**: the share of AI visits that engaged and the key events per 100 visits, next to the whole site's. A page only the tracking snippet measures shows its visits only.\n- **Prompts**: the prompts whose **Target URLs** include the pages. For product pages, the prompts each product is asked in most.\n- **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.\n\nThese come from what **AI Traffic & Revenue** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal."
+        },
+        {
+          "heading": "Tasks for sold-out products",
+          "text": "When AI answers still show a product on 3 of the last 7 days after every size and color of it sold out in your catalog, the task names up to three such products, how many answers showed each, and the products in stock from the same category. Link each sold-out product's page to them, then mark the task done. Ansvisor doesn't change your store or your feed. **Visibility › Products › Shelf** lists every such product."
         },
         {
           "heading": "Tasks for a technical fix",
@@ -9610,7 +9616,10 @@
         "chatgpt shopping",
         "wrong price",
         "price differs",
-        "catalog price"
+        "catalog price",
+        "sold out",
+        "out of stock",
+        "stock"
       ],
       "synonyms": [
         "which of my products AI recommends",
@@ -9633,7 +9642,7 @@
         },
         {
           "heading": "Its views",
-          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, prices that differ from your catalog, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
+          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, prices that differ from your catalog, sold-out products AI recommends, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
         },
         {
           "heading": "Colors listed separately",
@@ -9642,6 +9651,10 @@
         {
           "heading": "Countries in your feed",
           "text": "On **Readiness**, **Countries your products are sold in** reads your feed's target_countries column, which OpenAI requires for every product. It counts:\n\n- **No country**: products that name none.\n- **Wrong country code**: anything that isn't a two-letter code in capitals, such as UK or us. The right code shows beside it when only one country can be meant.\n- **Currency doesn't match the country**: a price in USD for Germany, for example. This may be fine: check it.\n\nAnsvisor never guesses a country, and your score doesn't change. Products from a store or Google Merchant Center say **Not checked**, since those don't tell us the countries. OpenAI's standard feed upload targets only the US for now; other countries need OpenAI's approval first. A feed is checked each time it's read. For an uploaded file, choose **Update** and upload it again."
+        },
+        {
+          "heading": "Sold-out products AI recommends",
+          "text": "On **Shelf**, once a catalog is connected, **Sold-out products AI recommends** lists the products AI answers still showed after they sold out in your catalog, over the last 7 days. Each row shows the answers, platforms and questions, and up to three products in stock from the same category to link to.\n\n- A product is listed only when all its sizes and colors are sold out. Pre-order, backorder and no stock given keep it off the list.\n- Only answers given after it sold out count. A product matched only by a similar name doesn't.\n- It leaves the list once it's in stock again.\n- Stock last read more than two days ago shows its date.\n\nWhen AI shows a sold-out product on 3 of the 7 days, Action Center can suggest linking its page to products in stock. Stock older than three days raises no action."
         },
         {
           "heading": "Reading a shelf",

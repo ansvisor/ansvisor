@@ -161,6 +161,7 @@ function answer() {
     split: null,
     priceAlerts: [],
     priceDifferences: { compared: 3, total: 0, products: [] },
+    soldOut: { shown: 3, total: 0, products: [] },
   });
   reads.getShoppingProducts.mockResolvedValue(null);
   reads.getOwnProducts.mockResolvedValue([]);

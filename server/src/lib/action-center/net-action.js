@@ -82,6 +82,8 @@ export const STEPS_REQUIRED = Object.freeze(
     'recover_search_performance',
     'respond_to_competitor_momentum',
     'review_paid_overlap',
+    // Named by product, with the ones in stock to link to (#4233).
+    'link_sold_out_products',
     'scale_ai_landing_pages',
   ]),
 );

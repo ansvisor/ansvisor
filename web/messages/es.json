@@ -2823,6 +2823,10 @@
         "title": "El gasto en anuncios de Google aumenta en {targets} para los que la IA ya le elige",
         "description": "La IA ya le elige en las respuestas a estos prompts de compra, y lo que paga a Google por sus términos de búsqueda aumentó en los 30 días anteriores."
       },
+      "sold_out_recommended": {
+        "title": "La IA recomienda productos agotados en {targets}",
+        "description": "Las respuestas de IA mostraron estos productos varios días de la última semana, pero tu catálogo no tiene ninguna talla ni color en stock."
+      },
       "bridge_link_gap": {
         "title": "Enlace {targets} a páginas que convierten",
         "description": "La IA dirige a los lectores a estas páginas y pocos de ellos convierten. Las páginas sobre el mismo tema que sí convierten reciben poco tráfico de IA."
@@ -4632,6 +4636,12 @@
         "description": "La IA ya le elige en las respuestas a estos prompts de compra y su gasto en Google para sus términos de búsqueda está aumentando. Podría estar pagando por clics que obtendría de todos modos.",
         "goal": "Invierta en anuncios donde sumen clics y mantenga la respuesta de la IA."
       },
+      "link_sold_out_products": {
+        "title": "Enlaza {targets} de productos agotados con otros en stock",
+        "titleGeneric": "Enlaza los productos agotados que la IA recomienda con otros en stock",
+        "description": "Las respuestas de IA mostraron estos productos varios días de la última semana, pero tu catálogo no tiene ninguna talla ni color en stock.",
+        "goal": "Quien llega desde la IA a un producto agotado encuentra uno que puede comprar."
+      },
       "bridge_links": {
         "title": "Enlace {targets} a páginas que convierten",
         "titleGeneric": "Enlace las páginas visitadas por la IA a páginas que convierten",
@@ -5106,6 +5116,8 @@
       "check_product_prices_target": "Revisa los precios en {targets} y en tu feed",
       "review_paid_overlap": "Revisar los anuncios de Google en estos términos de búsqueda",
       "review_paid_overlap_target": "Revisar los anuncios de Google en {targets}",
+      "link_in_stock_products": "Enlaza las páginas de los productos agotados con similares en stock",
+      "link_in_stock_products_target": "En {targets}, enlaza productos similares en stock",
       "define_validation_baseline": "Registrar la línea base con la que comparar",
       "define_validation_baseline_target": "Registrar la línea base para {targets}",
       "create_content_brief": "Crear un informe de Contenido",
@@ -5220,6 +5232,7 @@
       "review_link_plan": "Cada enlace y su texto de anclaje están aprobados o modificados: usted lo confirma",
       "check_product_prices": "La página, sus datos estructurados y tu feed muestran el mismo precio: tú lo confirmas",
       "review_paid_overlap": "El anuncio de cada término de búsqueda se mantiene, se reduce o se pausa en Google Ads: usted lo confirma",
+      "link_in_stock_products": "La página de cada producto agotado enlaza con uno en stock, o el producto vuelve a estar en stock: tú lo confirmas",
       "improve_cta_path": "La llamada a la acción está activa en la página: usted lo confirma",
       "publish_content": "La página está publicada en su dirección y responde al obtenerla",
       "fix_crawler_access": "robots.txt y la página permiten el acceso a los rastreadores de IA, comprobado de nuevo",
@@ -24765,6 +24778,23 @@
       "untitled": "Producto sin título",
       "unknownMerchant": "Comerciante desconocido",
       "openLink": "Abrir {merchant} en una pestaña nueva"
+    },
+    "soldOut": {
+      "title": "Productos agotados que la IA recomienda",
+      "description": "En respuestas de IA de los últimos {days} días, pero sin stock. Primero los de más respuestas.",
+      "infoLabel": "Cómo se encuentran los productos agotados",
+      "info": "Un producto solo aparece si todas sus tallas y colores están agotados en tu catálogo. La reserva y el pedido pendiente cuentan como en stock. Sale de la lista cuando tu catálogo vuelve a tenerlo en stock. Solo cuentan las respuestas dadas después de agotarse. No cuentan los productos que solo coinciden con tu catálogo por un nombre parecido.",
+      "answers": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "prompt": "«{prompt}»",
+      "morePrompts": "{count, plural, one {# pregunta más} other {# preguntas más}}",
+      "alternatives": "Similares, en stock:",
+      "noAlternatives": "No hay otro producto de su categoría en stock.",
+      "stockAsOf": "Stock del {date}: la fuente de este producto no se ha leído por completo desde entonces.",
+      "openPageLabel": "Abrir {product} en tu sitio en una pestaña nueva",
+      "empty": "Ninguna respuesta de IA mostró un producto después de agotarse.",
+      "nothingShown": "Ninguna respuesta de IA mostró un producto que coincida con exactitud con tu catálogo en los últimos {days} días.",
+      "failed": "No se pudo leer el stock en este momento.",
+      "more": "{count, plural, one {# producto más está agotado.} other {# productos más están agotados.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT en EE. UU.",

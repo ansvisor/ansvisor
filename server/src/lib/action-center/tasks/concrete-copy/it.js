@@ -900,4 +900,14 @@ export default {
     'Controlla lo stesso prezzo nel feed prodotti o nell’account commerciante e fallo rileggere se è vecchio',
   'check_product_prices.doneWhen':
     'La pagina del prodotto, i suoi dati strutturati e il feed danno lo stesso prezzo per {products}.',
+  'link_in_stock_products.title': 'Collega {products} a prodotti disponibili',
+  'link_in_stock_products.where': 'Le pagine dei prodotti esauriti',
+  'link_in_stock_products.how.product':
+    '{product} (risposte AI in 7 giorni: {n}): aggiungi un link a un prodotto simile disponibile',
+  'link_in_stock_products.how.link':
+    '{product} (risposte AI in 7 giorni: {n}): aggiungi link a {links}',
+  'link_in_stock_products.how.back':
+    'Se un prodotto tornerà, scrivi quando nella sua pagina e aggiorna il feed appena è disponibile',
+  'link_in_stock_products.doneWhen':
+    'La pagina di {products} rimanda a un prodotto disponibile, o il prodotto è di nuovo disponibile.',
 };

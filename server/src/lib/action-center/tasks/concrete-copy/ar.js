@@ -825,4 +825,14 @@ export default {
     'تحقق من السعر نفسه في ملف المنتجات أو حساب التاجر، واطلب قراءته من جديد إن كان قديمًا',
   'check_product_prices.doneWhen':
     'تعطي صفحة المنتج وبياناتها المنظمة وملف المنتجات السعر نفسه لـ {products}.',
+  'link_in_stock_products.title': 'اربط {products} بمنتجات متوفرة',
+  'link_in_stock_products.where': 'صفحات المنتجات النافدة',
+  'link_in_stock_products.how.product':
+    '{product} (إجابات الذكاء الاصطناعي في 7 أيام: {n}): أضف رابطًا إلى منتج مشابه متوفر',
+  'link_in_stock_products.how.link':
+    '{product} (إجابات الذكاء الاصطناعي في 7 أيام: {n}): أضف روابط إلى {links}',
+  'link_in_stock_products.how.back':
+    'إن كان المنتج سيعود، فاذكر الموعد في صفحته وحدّث ملف المنتجات فور توفره',
+  'link_in_stock_products.doneWhen':
+    'ترتبط صفحة {products} بمنتج متوفر، أو عاد المنتج إلى المخزون.',
 };

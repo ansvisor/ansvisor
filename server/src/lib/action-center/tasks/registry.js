@@ -223,6 +223,8 @@ export const TASKS = Object.freeze({
   review_link_plan: human('review_link_plan', { outputs: ['links'] }),
   // Ads Phase 1 P4: the person checks, in their own Google Ads account, whether
   // the search terms of prompts AI already picks them for still need the ad.
+  // The sold-out product's page links to one in stock (#4233).
+  link_in_stock_products: human('link_in_stock_products', { outputs: ['changes'] }),
   review_paid_overlap: human('review_paid_overlap', {
     requires: ['google_ads'],
     outputs: ['decisions'],

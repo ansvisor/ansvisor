@@ -2823,6 +2823,10 @@
         "title": "Gastos com anúncios do Google aumentando em {targets} onde a IA já escolhe você",
         "description": "A IA já escolhe você nas respostas a estes prompts de compra, e o que você paga ao Google pelos termos de pesquisa deles aumentou em relação aos 30 dias anteriores."
       },
+      "sold_out_recommended": {
+        "title": "A IA recomenda produtos esgotados em {targets}",
+        "description": "Respostas de IA mostraram estes produtos em vários dias da última semana, mas seu catálogo não tem nenhum tamanho ou cor em estoque."
+      },
       "bridge_link_gap": {
         "title": "Vincule {targets} a páginas que convertem",
         "description": "A IA envia leitores para estas páginas e poucos deles convertem. Páginas sobre o mesmo tópico que convertem têm pouco tráfego de IA."
@@ -4636,6 +4640,12 @@
         "description": "A IA já escolhe você nas respostas a estes prompts de compra, e seus gastos no Google para os termos de pesquisa deles estão aumentando. Você pode estar pagando por cliques que receberia de qualquer forma.",
         "goal": "Gaste em anúncios onde eles gerem cliques adicionais e mantenha a resposta da IA."
       },
+      "link_sold_out_products": {
+        "title": "Ligue {targets} de produtos esgotados a outros em estoque",
+        "titleGeneric": "Ligue os produtos esgotados que a IA recomenda a outros em estoque",
+        "description": "Respostas de IA mostraram estes produtos em vários dias da última semana, mas seu catálogo não tem nenhum tamanho ou cor em estoque.",
+        "goal": "Quem a IA envia a um produto esgotado encontra um que pode comprar."
+      },
       "bridge_links": {
         "title": "Vincule {targets} a páginas que convertem",
         "titleGeneric": "Vincule páginas visitadas por IA a páginas que convertem",
@@ -5110,6 +5120,8 @@
       "check_product_prices_target": "Confira os preços em {targets} e no seu feed",
       "review_paid_overlap": "Revise os anúncios do Google nestes termos de pesquisa",
       "review_paid_overlap_target": "Revise os anúncios do Google em {targets}",
+      "link_in_stock_products": "Coloque nas páginas dos produtos esgotados links para parecidos em estoque",
+      "link_in_stock_products_target": "Em {targets}, coloque links para produtos parecidos em estoque",
       "define_validation_baseline": "Registrar a linha de base para comparação",
       "define_validation_baseline_target": "Registrar a linha de base para {targets}",
       "create_content_brief": "Criar um briefing de conteúdo",
@@ -5224,6 +5236,7 @@
       "review_link_plan": "Cada link e seu texto-âncora são aprovados ou alterados: você confirma",
       "check_product_prices": "A página, os dados estruturados e o seu feed mostram o mesmo preço: você confirma",
       "review_paid_overlap": "O anúncio de cada termo de pesquisa é mantido, reduzido ou pausado no Google Ads: você confirma isso",
+      "link_in_stock_products": "A página de cada produto esgotado leva a um em estoque, ou o produto voltou: você confirma",
       "improve_cta_path": "A chamada para ação está ativa na página: você confirma",
       "publish_content": "A página está publicada em seu endereço e responde quando rastreada",
       "fix_crawler_access": "O robots.txt e a página permitem o acesso dos rastreadores de IA, rastreados novamente",
@@ -24769,6 +24782,23 @@
       "untitled": "Produto sem título",
       "unknownMerchant": "Lojista desconhecido",
       "openLink": "Abrir {merchant} em uma nova aba"
+    },
+    "soldOut": {
+      "title": "Produtos esgotados que a IA recomenda",
+      "description": "Em respostas de IA nos últimos {days} dias, mas sem estoque. Os com mais respostas primeiro.",
+      "infoLabel": "Como os produtos esgotados são encontrados",
+      "info": "Um produto só aparece quando todos os tamanhos e cores estão esgotados no seu catálogo. Pré-venda e encomenda contam como em estoque. Ele sai da lista quando o catálogo o tem de novo em estoque. Só contam as respostas dadas depois que ele esgotou. Produtos associados ao seu catálogo só por um nome parecido não contam.",
+      "answers": "{count, plural, one {# resposta} other {# respostas}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {mais # pergunta} other {mais # perguntas}}",
+      "alternatives": "Parecidos, em estoque:",
+      "noAlternatives": "Nenhum outro produto da categoria está em estoque.",
+      "stockAsOf": "Estoque de {date}: a fonte deste produto não foi lida por completo desde então.",
+      "openPageLabel": "Abrir {product} no seu site em uma nova aba",
+      "empty": "Nenhuma resposta de IA mostrou um produto depois que ele esgotou.",
+      "nothingShown": "Nenhuma resposta de IA mostrou um produto com correspondência exata no seu catálogo nos últimos {days} dias.",
+      "failed": "Não foi possível ler o estoque agora.",
+      "more": "{count, plural, one {Mais # produto está esgotado.} other {Mais # produtos estão esgotados.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT nos EUA",
