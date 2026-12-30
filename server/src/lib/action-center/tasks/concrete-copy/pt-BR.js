@@ -902,4 +902,13 @@ export default {
     'Reduzir os lances ou pausar os termos por duas semanas e acompanhar suas vendas',
   'review_paid_overlap.doneWhen':
     'Você decidiu manter, reduzir ou pausar o gasto com {paidPrompt}.',
+  'check_product_prices.title': 'Confira o preço de {products}',
+  'check_product_prices.where': 'Sua loja e seu feed de produtos',
+  'check_product_prices.how.product': '{product}: a IA mostra {shown}, seu catálogo diz {price}',
+  'check_product_prices.how.page':
+    'Abra a página do produto e confira se o preço exibido e o dos dados estruturados são os do seu catálogo',
+  'check_product_prices.how.feed':
+    'Confira o mesmo preço no feed de produtos ou na conta de lojista e peça nova leitura se estiver antigo',
+  'check_product_prices.doneWhen':
+    'A página do produto, os dados estruturados e o seu feed dão o mesmo preço para {products}.',
 };

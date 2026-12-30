@@ -2815,6 +2815,10 @@
         "title": "Forti conversioni IA su {targets}",
         "description": "Queste pagine convertono il traffico IA in eventi chiave con un tasso nettamente superiore a quello medio del sito."
       },
+      "answer_price_mismatch": {
+        "title": "L'AI mostra un prezzo diverso dal catalogo su {targets}",
+        "description": "Le risposte AI hanno mandato acquirenti su queste pagine con un prezzo che non è quello del tuo catalogo, in più giorni dell'ultima settimana."
+      },
       "paid_overlap": {
         "title": "Spesa per annunci Google in aumento su {targets} per cui l'IA ti sceglie già",
         "description": "L'IA ti sceglie già nelle risposte a questi prompt di acquisto e la spesa su Google per i relativi termini di ricerca è aumentata rispetto ai 30 giorni precedenti."
@@ -4618,6 +4622,12 @@
         "description": "Queste fonti vengono citate quando le risposte parlano del tuo brand e potrebbero rimandare alle tue pagine.",
         "goal": "Trasforma le menzioni di terze parti in riferimenti alle tue risorse."
       },
+      "fix_answer_prices": {
+        "title": "Correggi il prezzo che l'AI mostra per {targets}",
+        "titleGeneric": "Correggi i prezzi che l'AI mostra sbagliati",
+        "description": "Le risposte AI hanno mandato acquirenti su queste pagine con un prezzo che non è quello del tuo catalogo, in più giorni dell'ultima settimana.",
+        "goal": "Gli acquirenti trovano il prezzo che hanno visto."
+      },
       "review_paid_overlap": {
         "title": "Esamina gli annunci Google su {targets} per cui l'IA ti sceglie già",
         "titleGeneric": "Esamina gli annunci Google dove l'IA ti sceglie già",
@@ -5094,6 +5104,8 @@
       "prioritize_targets_target": "Assegna le priorità a {targets} in base all'impatto",
       "review_link_plan": "Rivedi i link da aggiungere",
       "review_link_plan_target": "Rivedi i link da aggiungere su {targets}",
+      "check_product_prices": "Controlla i prezzi dei prodotti nella pagina e nel feed",
+      "check_product_prices_target": "Controlla i prezzi su {targets} e nel feed",
       "review_paid_overlap": "Esamina gli annunci Google su questi termini di ricerca",
       "review_paid_overlap_target": "Esamina gli annunci Google su {targets}",
       "define_validation_baseline": "Registra il benchmark iniziale per misurare i risultati",
@@ -5208,6 +5220,7 @@
       "strengthen_entity_content": "La pagina descrive il brand in linea con il suo profilo, confermato da un nuovo recupero",
       "add_internal_links": "Le pagine che dovrebbero collegarsi a essa lo fanno, recuperate nuovamente",
       "review_link_plan": "Ogni link e il rispettivo testo di ancoraggio sono approvati o modificati: conferma richiesta",
+      "check_product_prices": "La pagina, i suoi dati strutturati e il feed mostrano lo stesso prezzo: lo confermi tu",
       "review_paid_overlap": "L'annuncio per ogni termine di ricerca viene mantenuto, ridotto o messo in pausa in Google Ads: confermalo tu",
       "improve_cta_path": "La call to action è attiva sulla pagina: conferma richiesta",
       "publish_content": "La pagina è pubblicata al suo indirizzo e risponde al recupero",
@@ -24723,6 +24736,26 @@
       "partLabel": "{destination}: {cards}, {percent}",
       "unclassified": "{count, plural, one {# scheda non ha link a un esercente e non è inclusa} other {# schede non hanno link a un esercente e non sono incluse}} nella ripartizione.",
       "empty": "Nessuna scheda dei tuoi prodotti rimanda a un esercente in questo intervallo."
+    },
+    "priceDifferences": {
+      "title": "Prezzi diversi dal tuo catalogo",
+      "description": "I tuoi prodotti il cui prezzo in una risposta AI non è quello del tuo catalogo, negli ultimi {days} giorni.",
+      "infoLabel": "Come vengono confrontati i prezzi",
+      "info": "Contano solo le schede che portano al tuo sito, non quelle di rivenditori o marketplace. I prezzi sono confrontati nella valuta di ciascun paese; valgono come giusti sia il tuo prezzo sia quello scontato. Le differenze fino all'1% non contano. Le risposte precedenti all'ultima modifica del tuo prezzo vengono saltate. Non contano i prodotti abbinati al tuo catalogo solo per un nome simile.",
+      "higher": "{amount} in più · {percent}",
+      "lower": "{amount} in meno · {percent}",
+      "inAnswer": "Nella risposta AI",
+      "inCatalog": "Nel tuo catalogo",
+      "sale": "prezzo scontato",
+      "openAnswer": "Apri risposta",
+      "openAnswerLabel": "Apri la risposta che mostra {product}",
+      "openPage": "Pagina prodotto",
+      "openPageLabel": "Apri {product} sul tuo sito in una nuova scheda",
+      "days": "{count, plural, one {# giorno} other {# giorni}} degli ultimi {days}",
+      "empty": "I prezzi nelle risposte AI corrispondono al tuo catalogo.",
+      "nothingCompared": "Nessuna risposta AI ha mostrato un prezzo da confrontare negli ultimi {days} giorni.",
+      "failed": "Impossibile leggere i prezzi in questo momento.",
+      "more": "{count, plural, one {# altro prodotto è diverso.} other {# altri prodotti sono diversi.}}"
     },
     "resellerPrices": {
       "title": "Rivenditori più economici del tuo negozio",

@@ -2815,6 +2815,10 @@
         "title": "{targets} üzerinde güçlü AI dönüşümleri",
         "description": "Bu sayfalar, AI trafiğini sitenizin ortalamasının oldukça üzerinde bir oranda önemli etkinliklere dönüştürüyor."
       },
+      "answer_price_mismatch": {
+        "title": "AI, {targets} için kataloğunuzdan farklı bir fiyat gösteriyor",
+        "description": "AI yanıtları, son bir haftanın birkaç gününde alışveriş yapanları bu sayfalara kataloğunuzdakinden farklı bir fiyatla yönlendirdi."
+      },
       "paid_overlap": {
         "title": "Yapay zekanın sizi zaten seçtiği {targets} için Google reklam harcaması artıyor",
         "description": "Yapay zeka bu satın alma odaklı prompt'ların yanıtlarında sizi zaten seçiyor ve bunların arama terimleri için Google'a ödediğiniz tutar önceki 30 güne göre arttı."
@@ -4610,6 +4614,12 @@
         "description": "Bu siteler, adınızın geçtiği yanıtlarda kaynak gösteriliyor. Sizden bahsettikleri sayfaya kendi sayfanızın bağlantısını eklemelerini isteyin; böylece yanıtlar doğrudan sizi kaynak gösterebilir.",
         "goal": "Üçüncü taraf bahsedilmelerini varlıklarınıza yönlendiren referanslara dönüştürün."
       },
+      "fix_answer_prices": {
+        "title": "AI'ın {targets} için gösterdiği fiyatı düzeltin",
+        "titleGeneric": "AI'ın yanlış gösterdiği fiyatları düzeltin",
+        "description": "AI yanıtları, son bir haftanın birkaç gününde alışveriş yapanları bu sayfalara kataloğunuzdakinden farklı bir fiyatla yönlendirdi.",
+        "goal": "Alışveriş yapanlar, kendilerine gösterilen fiyatı bulur."
+      },
       "review_paid_overlap": {
         "title": "Yapay zekanın sizi zaten seçtiği {targets} üzerindeki Google reklamlarını inceleyin",
         "titleGeneric": "Yapay zekanın sizi zaten seçtiği yerlerdeki Google reklamlarını inceleyin",
@@ -5086,6 +5096,8 @@
       "prioritize_targets_target": "{targets} etkiye göre önceliklendirin",
       "review_link_plan": "Eklenecek bağlantıları gözden geçirin",
       "review_link_plan_target": "{targets} üzerine eklenecek bağlantıları gözden geçirin",
+      "check_product_prices": "Ürünlerin fiyatını sayfada ve feed'inizde kontrol edin",
+      "check_product_prices_target": "{targets} üzerindeki ve feed'inizdeki fiyatları kontrol edin",
       "review_paid_overlap": "Bu arama terimlerindeki Google reklamlarını inceleyin",
       "review_paid_overlap_target": "{targets} üzerindeki Google reklamlarını inceleyin",
       "define_validation_baseline": "Kıyaslama yapılacak referans noktasını kaydedin",
@@ -5200,6 +5212,7 @@
       "strengthen_entity_content": "Sayfa, yeniden getirildiğinde markayı profilinde olduğu gibi tanımladığında",
       "add_internal_links": "Sayfaya bağlantı vermesi gereken sayfalar, yeniden getirildiğinde bağlantı verdiğinde",
       "review_link_plan": "Her bağlantı ve bağlantı metni onaylandığında veya değiştirildiğinde: onaylarsınız",
+      "check_product_prices": "Sayfa, yapılandırılmış verisi ve feed'iniz aynı fiyatı gösterdiğinde: siz onaylarsınız",
       "review_paid_overlap": "Her arama teriminin reklamı Google Ads'te tutuldu, düşürüldü veya duraklatıldı: siz onaylarsınız",
       "improve_cta_path": "Harekete geçirici mesaj sayfada yayında olduğunda: onaylarsınız",
       "publish_content": "Sayfa kendi adresinde yayınlandığında ve getirildiğinde yanıt verdiğinde",
@@ -24715,6 +24728,26 @@
       "partLabel": "{destination}: {cards}, {percent}",
       "unclassified": "{count, plural, one {# kartın satıcı bağlantısı yok ve} other {# kartın satıcı bağlantısı yok ve}} dağılımda yer almıyor.",
       "empty": "Bu aralıkta ürünlerinize ait hiçbir kart bir satıcıya yönlendirmiyor."
+    },
+    "priceDifferences": {
+      "title": "Kataloğunuzdan farklı fiyatlar",
+      "description": "Son {days} günde AI yanıtlarındaki fiyatı kataloğunuzdaki fiyatla aynı olmayan ürünleriniz.",
+      "infoLabel": "Fiyatlar nasıl karşılaştırılıyor",
+      "info": "Yalnızca alışveriş yapanları sizin sitenize götüren kartlar sayılır; satıcı ve pazaryeri kartları sayılmaz. Fiyatlar her ülkenin kendi para biriminde karşılaştırılır; hem normal hem indirimli fiyatınız doğru sayılır. %1 ve altındaki farklar sayılmaz. Fiyatınız son değişmeden önce verilen yanıtlar atlanır. Kataloğunuzla yalnızca adı benzediği için eşleşen ürünler sayılmaz.",
+      "higher": "{amount} yüksek · {percent}",
+      "lower": "{amount} düşük · {percent}",
+      "inAnswer": "AI yanıtında",
+      "inCatalog": "Kataloğunuzda",
+      "sale": "indirimli",
+      "openAnswer": "Yanıtı aç",
+      "openAnswerLabel": "{product} ürününü gösteren yanıtı aç",
+      "openPage": "Ürün sayfası",
+      "openPageLabel": "{product} ürününü sitenizde yeni sekmede aç",
+      "days": "son {days} günün {count, plural, one {# gününde} other {# gününde}}",
+      "empty": "AI yanıtlarındaki fiyatlar kataloğunuzla aynı.",
+      "nothingCompared": "Son {days} günde hiçbir AI yanıtı karşılaştırılacak bir fiyat göstermedi.",
+      "failed": "Fiyatlar şu anda okunamadı.",
+      "more": "{count, plural, one {# ürünün daha fiyatı farklı.} other {# ürünün daha fiyatı farklı.}}"
     },
     "resellerPrices": {
       "title": "Sizden daha ucuz olan satıcılar",

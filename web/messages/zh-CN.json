@@ -2815,6 +2815,10 @@
         "title": "{targets} 的 AI 转化表现强劲",
         "description": "这些页面将 AI 流量转化为关键事件的转化率远高于您全站的平均水平。"
       },
+      "answer_price_mismatch": {
+        "title": "AI 在 {targets} 上显示的价格与目录不一致",
+        "description": "过去一周有多天，AI 回答以与您目录不同的价格把购物者带到这些页面。"
+      },
       "paid_overlap": {
         "title": "AI 已推荐您的 {targets} 的 Google 广告支出正在增加",
         "description": "在这些购买意向 Prompts 的回答中，AI 已经推荐了您，并且您在过去 30 天内为这些搜索词支付给 Google 的费用有所上升。"
@@ -4566,6 +4570,12 @@
         "description": "当回答讨论您的品牌时引用了这些来源，它们本可以引用您自己的页面。",
         "goal": "将第三方提及转化为对您资产的引用。"
       },
+      "fix_answer_prices": {
+        "title": "修正 AI 为 {targets} 显示的价格",
+        "titleGeneric": "修正 AI 显示错误的价格",
+        "description": "过去一周有多天，AI 回答以与您目录不同的价格把购物者带到这些页面。",
+        "goal": "让购物者看到与所示一致的价格。"
+      },
       "review_paid_overlap": {
         "title": "审查 AI 已推荐您的 {targets} 的 Google 广告",
         "titleGeneric": "审查 AI 已推荐您的 Google 广告",
@@ -5042,6 +5052,8 @@
       "prioritize_targets_target": "按影响力排定 {targets} 的优先级",
       "review_link_plan": "审核待添加的链接",
       "review_link_plan_target": "审核要在 {targets} 上添加的链接",
+      "check_product_prices": "在页面和 Feed 中核对产品价格",
+      "check_product_prices_target": "核对 {targets} 和 Feed 中的价格",
       "review_paid_overlap": "审查这些搜索词上的 Google 广告",
       "review_paid_overlap_target": "审查 {targets} 上的 Google 广告",
       "define_validation_baseline": "记录用于衡量的基线",
@@ -5156,6 +5168,7 @@
       "strengthen_entity_content": "页面对品牌的描述与档案一致，重新抓取后确认",
       "add_internal_links": "应链接至该页面的页面已添加链接，重新抓取后确认",
       "review_link_plan": "每个链接及其锚文本均已获得批准或修改：由您确认",
+      "check_product_prices": "页面、结构化数据和 Feed 显示相同价格：由您确认",
       "review_paid_overlap": "每个搜索词的广告已在 Google Ads 中保留、降低出价或暂停：由您确认",
       "improve_cta_path": "行动号召已在页面上线：由您确认",
       "publish_content": "页面已在其地址发布，重新抓取时响应正常",
@@ -24671,6 +24684,26 @@
       "partLabel": "{destination}：{cards}，{percent}",
       "unclassified": "{count, plural, other {# 张卡片没有商家链接，因此}}不计入细分。",
       "empty": "在此时间范围内，没有指向您产品商家的卡片。"
+    },
+    "priceDifferences": {
+      "title": "与目录不一致的价格",
+      "description": "过去 {days} 天内，AI 回答中的价格与您目录不一致的产品。",
+      "infoLabel": "价格如何比较",
+      "info": "只计算指向您自己网站的卡片，不包括经销商或电商平台的卡片。价格按各国本国货币比较，原价和促销价都视为正确。1% 及以内的差异不计。您最近一次改价之前的回答会被跳过。仅因名称相似而与目录匹配的产品不计入。",
+      "higher": "高 {amount} · {percent}",
+      "lower": "低 {amount} · {percent}",
+      "inAnswer": "AI 回答中",
+      "inCatalog": "您的目录中",
+      "sale": "促销价",
+      "openAnswer": "打开回答",
+      "openAnswerLabel": "打开展示 {product} 的回答",
+      "openPage": "产品页面",
+      "openPageLabel": "在新标签页中打开您网站上的 {product}",
+      "days": "过去 {days} 天中有 {count, plural, other {# 天}}",
+      "empty": "AI 回答中的价格与您的目录一致。",
+      "nothingCompared": "过去 {days} 天内，没有 AI 回答给出可比较的价格。",
+      "failed": "暂时无法读取价格。",
+      "more": "{count, plural, other {还有 # 个产品不一致。}}"
     },
     "resellerPrices": {
       "title": "比您更便宜的分销商",

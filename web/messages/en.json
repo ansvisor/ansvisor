@@ -2815,6 +2815,10 @@
         "title": "Strong AI conversions on {targets}",
         "description": "These pages turn AI traffic into key events well above your site’s rate."
       },
+      "answer_price_mismatch": {
+        "title": "AI shows another price than your catalog on {targets}",
+        "description": "AI answers sent shoppers to these pages with a price that isn't the one in your catalog, on several days of the last week."
+      },
       "paid_overlap": {
         "title": "Google ad spend rising on {targets} AI already picks you for",
         "description": "AI already picks you in the answers to these buying prompts, and what you pay Google for their search terms rose on the 30 days before."
@@ -4606,6 +4610,12 @@
         "description": "These sites are cited when answers name you. Ask them to link the page they mention to your own, so answers can cite you directly.",
         "goal": "Turn third-party mentions into references to your assets."
       },
+      "fix_answer_prices": {
+        "title": "Fix the price AI shows for {targets}",
+        "titleGeneric": "Fix the prices AI shows wrong",
+        "description": "AI answers sent shoppers to these pages with a price that isn't the one in your catalog, on several days of the last week.",
+        "goal": "Shoppers find the price they were shown."
+      },
       "review_paid_overlap": {
         "title": "Review the Google ads on {targets} AI already picks you for",
         "titleGeneric": "Review Google ads where AI already picks you",
@@ -5073,6 +5083,8 @@
       "prioritize_targets_target": "Prioritize {targets} by impact",
       "review_link_plan": "Review the links to add",
       "review_link_plan_target": "Review the links to add on {targets}",
+      "check_product_prices": "Check the products' prices on the page and in your feed",
+      "check_product_prices_target": "Check the prices on {targets} and in your feed",
       "review_paid_overlap": "Review the Google ads on these search terms",
       "review_paid_overlap_target": "Review the Google ads on {targets}",
       "define_validation_baseline": "Record the baseline to measure against",
@@ -5187,6 +5199,7 @@
       "strengthen_entity_content": "The page describes the brand as its profile does, fetched again",
       "add_internal_links": "The pages that should link to it do, fetched again",
       "review_link_plan": "Each link and its anchor text is approved or changed: you confirm it",
+      "check_product_prices": "The page, its structured data and your feed show the same price: you confirm it",
       "review_paid_overlap": "Each search term's ad is kept, lowered or paused in Google Ads: you confirm it",
       "improve_cta_path": "The call to action is live on the page: you confirm it",
       "publish_content": "The page is published at its address and answers when fetched",
@@ -24702,6 +24715,26 @@
       "partLabel": "{destination}: {cards}, {percent}",
       "unclassified": "{count, plural, one {# card has no merchant link and is} other {# cards have no merchant link and are}} not in the split.",
       "empty": "No cards for your products link to a merchant in this window."
+    },
+    "priceDifferences": {
+      "title": "Prices that differ from your catalog",
+      "description": "Your products whose price in an AI answer isn't the one in your catalog, in the last {days} days.",
+      "infoLabel": "How prices are compared",
+      "info": "Only cards that send shoppers to your own site count, not a reseller's or a marketplace's. Prices are compared in each country's own currency, and both your price and your sale price count as right. Differences of 1% or less don't count. An answer given before your price last changed is skipped. Products matched to your catalog only by a similar name aren't counted.",
+      "higher": "{amount} higher · {percent}",
+      "lower": "{amount} lower · {percent}",
+      "inAnswer": "In the AI answer",
+      "inCatalog": "In your catalog",
+      "sale": "sale price",
+      "openAnswer": "Open answer",
+      "openAnswerLabel": "Open the answer that shows {product}",
+      "openPage": "Product page",
+      "openPageLabel": "Open {product} on your site in a new tab",
+      "days": "{count, plural, one {on # day} other {on # days}} of the last {days}",
+      "empty": "Prices in AI answers match your catalog.",
+      "nothingCompared": "No AI answer showed a price to compare in the last {days} days.",
+      "failed": "Couldn't read the prices right now.",
+      "more": "{count, plural, one {# more product differs.} other {# more products differ.}}"
     },
     "resellerPrices": {
       "title": "Resellers cheaper than you",

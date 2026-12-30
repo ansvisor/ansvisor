@@ -4,11 +4,13 @@ import { timed } from '@/lib/perf/read-timing';
 import {
   getResellerPriceAlerts,
   getShoppingMerchantSplit,
+  getShoppingPriceDifferences,
   type ShoppingFilters,
 } from '@/lib/actions/shopping';
 import { getTrafficSources, type TrafficSources } from '@/lib/actions/traffic';
 import type { CatalogSource } from '@/lib/catalog';
 import type { ShoppingMerchantSplit } from '@/lib/shopping-merchant-split';
+import type { PriceDifferences } from '@/lib/shopping/price-differences';
 import type { ResellerPriceAlert } from '@/lib/shopping-reseller-price-alert';
 
 /**
@@ -35,21 +37,29 @@ export async function getProductSources(brandId: string): Promise<ProductSources
   return { catalog, google, merchantCenterOffered };
 }
 
-/** Where AI sends shoppers, and the resellers cheaper than the brand's store (#1277). */
+/**
+ * Where AI sends shoppers, the resellers cheaper than the brand's store
+ * (#1277), and the prices in answers that differ from its catalog's (#4232).
+ */
 export interface ShoppingDestinationsRead {
   split: ShoppingMerchantSplit | null;
   priceAlerts: ResellerPriceAlert[];
+  /** Null when they couldn't be read. */
+  priceDifferences: PriceDifferences | null;
 }
 
 export async function getShoppingDestinations(
   brandId: string,
   filters: ShoppingFilters,
 ): Promise<ShoppingDestinationsRead> {
-  const [split, priceAlerts] = await Promise.all([
+  const [split, priceAlerts, priceDifferences] = await Promise.all([
     timed('merchantSplit', () => getShoppingMerchantSplit(brandId, filters)).catch(() => null),
     timed('priceAlerts', () => getResellerPriceAlerts(brandId, filters)).catch(
       () => [] as ResellerPriceAlert[],
     ),
+    timed('priceDifferences', () => getShoppingPriceDifferences(brandId, filters)).catch(
+      () => null,
+    ),
   ]);
-  return { split, priceAlerts };
+  return { split, priceAlerts, priceDifferences };
 }

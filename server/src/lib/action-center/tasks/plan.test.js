@@ -183,7 +183,9 @@ describe('planTasks', () => {
 
 describe('the task registry', () => {
   it('holds the specification’s sixty-two task primitives, learning C4’s, the AC plan’s and Ads’', () => {
-    expect(libraryTasks()).toHaveLength(66);
+    expect(libraryTasks()).toHaveLength(67);
+    // Prices AI shows wrong, checked by a person in their store and feed (#4232).
+    expect(TASKS.check_product_prices).toMatchObject({ mode: 'human', permission: 'read' });
     // Google ads where AI already picks the brand, reviewed by a person in their own account (Ads P4).
     expect(TASKS.review_paid_overlap).toMatchObject({
       mode: 'human',

@@ -2815,6 +2815,10 @@
         "title": "{targets} で好調なAIコンバージョン",
         "description": "これらのページは、サイト全体の平均を大きく上回る割合でAIトラフィックを主要イベントへと転換しています。"
       },
+      "answer_price_mismatch": {
+        "title": "{targets}でAIがカタログと異なる価格を表示",
+        "description": "過去1週間のうち複数の日に、AI回答がカタログと異なる価格で買い物客をこれらのページへ誘導しました。"
+      },
       "paid_overlap": {
         "title": "AIがすでにあなたを選出している{targets}でGoogle広告費が増加しています",
         "description": "これらの購買意向のPromptの回答でAIがすでにあなたを選出していますが、その検索語句に対してGoogleに支払っている金額が直近30日より増加しています。"
@@ -4611,6 +4615,12 @@
         "description": "これらの情報源は、回答で自社ブランドについて言及される際に引用されており、自社ページへの参照元となる可能性があります。",
         "goal": "サードパーティでの言及を自社アセットへの引用・参照へと変えましょう。"
       },
+      "fix_answer_prices": {
+        "title": "AIが{targets}に示す価格を修正する",
+        "titleGeneric": "AIが誤って示す価格を修正する",
+        "description": "過去1週間のうち複数の日に、AI回答がカタログと異なる価格で買い物客をこれらのページへ誘導しました。",
+        "goal": "買い物客が、示されたとおりの価格を見つけられるようにします。"
+      },
       "review_paid_overlap": {
         "title": "AIがすでにあなたを選出している{targets}のGoogle広告を確認する",
         "titleGeneric": "AIがすでにあなたを選出している箇所のGoogle広告を確認する",
@@ -5087,6 +5097,8 @@
       "prioritize_targets_target": "影響度に応じて{targets}の優先順位を設定する",
       "review_link_plan": "追加するリンクを確認する",
       "review_link_plan_target": "{targets}に追加するリンクを確認する",
+      "check_product_prices": "ページとフィードで商品の価格を確認する",
+      "check_product_prices_target": "{targets}とフィードで価格を確認する",
       "review_paid_overlap": "これらの検索語句のGoogle広告を確認する",
       "review_paid_overlap_target": "{targets}のGoogle広告を確認する",
       "define_validation_baseline": "測定基準となるベースラインを記録する",
@@ -5201,6 +5213,7 @@
       "strengthen_entity_content": "プロフィールのとおりにブランドがページで説明されており、再取得時にも反映されている",
       "add_internal_links": "リンク元のページからリンクが設定され、再取得が完了したとき",
       "review_link_plan": "各リンクとアンカーテキストが承認または変更され、確認を行ったとき",
+      "check_product_prices": "ページ、構造化データ、フィードの価格が同じになっている：ご自身で確認します",
       "review_paid_overlap": "各検索語句の広告について、Google Adsで維持、減額、または一時停止を行い、完了を確認したとき",
       "improve_cta_path": "ページ上のコールトゥアクション（CTA）が公開され、確認を行ったとき",
       "publish_content": "ページが指定のアドレスで公開され、取得時に応答が得られたとき",
@@ -24716,6 +24729,26 @@
       "partLabel": "{destination}: {cards}、{percent}",
       "unclassified": "{count, plural, other {#件のカードにはマーチャントリンクがないため、内訳に含まれていません。}}",
       "empty": "この期間内にマーチャントへリンクしている自社商品のカードはありません。"
+    },
+    "priceDifferences": {
+      "title": "カタログと異なる価格",
+      "description": "過去{days}日間のAI回答で、価格がカタログと異なっていた商品です。",
+      "infoLabel": "価格の比較方法",
+      "info": "自社サイトへ誘導するカードだけが対象で、再販業者やマーケットプレイスのカードは含みません。価格は各国の通貨で比べ、通常価格とセール価格のどちらも正しい価格として扱います。1%以下の差は数えません。価格が最後に変わる前の回答は除きます。名前が似ているだけでカタログと一致した商品は数えません。",
+      "higher": "{amount}高い · {percent}",
+      "lower": "{amount}安い · {percent}",
+      "inAnswer": "AI回答での価格",
+      "inCatalog": "カタログの価格",
+      "sale": "セール価格",
+      "openAnswer": "回答を開く",
+      "openAnswerLabel": "{product}を表示した回答を開く",
+      "openPage": "商品ページ",
+      "openPageLabel": "{product}を自社サイトの新しいタブで開く",
+      "days": "過去{days}日のうち{count, plural, other {#日}}",
+      "empty": "AI回答の価格はカタログと一致しています。",
+      "nothingCompared": "過去{days}日間に、比較できる価格を示したAI回答はありませんでした。",
+      "failed": "現在、価格を読み込めません。",
+      "more": "{count, plural, other {ほか#件の商品も異なります。}}"
     },
     "resellerPrices": {
       "title": "自社より安価な転売業者",

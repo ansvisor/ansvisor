@@ -381,6 +381,8 @@ export const MANUAL_TASKS: readonly string[] = [
   // The bridge links' pairs, read before they go on the pages (AC plan P-10).
   'review_link_plan',
   'review_paid_overlap',
+  // On the person's own store and feed (#4232).
+  'check_product_prices',
 ];
 
 /**

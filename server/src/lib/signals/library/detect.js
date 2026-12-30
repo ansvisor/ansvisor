@@ -1178,6 +1178,44 @@ const FAMILIES = [
     },
   },
 
+  // Products AI answers show at another price than the catalog's (#4232), on
+  // cards to the brand's own site: the rule Product Visibility lists them by
+  // (shopping_price_differences, 00798), seen on several days. A brand with
+  // no catalog has none.
+  {
+    name: 'answerPrices',
+    requires: ['tracking'],
+    kinds: ['answer_price_mismatch'],
+    async run(ctx) {
+      const read = await rpc('shopping_price_differences', {
+        p_brand_id: ctx.brandId,
+        p_days: t.answerPriceWindowDays,
+      });
+      const rows = (read?.products ?? []).filter(
+        (row) => row.url && Number(row.days) >= t.answerPriceMinDays,
+      );
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'answer_price_mismatch',
+          'pages',
+          rows,
+          (row) => ({
+            id: row.url,
+            label: String(row.title ?? '').slice(0, 300),
+            productId: row.product_id,
+            answerPrice: Number(row.answer_price),
+            catalogPrice: Number(row.catalog_price),
+            currency: row.currency,
+            platform: row.platform,
+            days: Number(row.days),
+          }),
+          AI,
+        ),
+      ];
+    },
+  },
+
   // AI Traffic Analytics' alerts (AT-013, spec §3.8). A new platform sending
   // visits is good news with no work behind it, so it is a recorder kind of
   // its own (signals/traffic-platforms.js), not a library one.

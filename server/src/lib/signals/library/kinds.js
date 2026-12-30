@@ -101,6 +101,8 @@ export const LIBRARY_KINDS = Object.freeze({
   // An online store's product pages worth optimizing, best first (AC plan
   // P-6, spec §6.1).
   product_pages_to_optimize: meta('visibility', 'medium', ['ai_visibility']),
+  // Products AI answers show at another price than the catalog's (#4232).
+  answer_price_mismatch: meta('technical', 'medium', []),
   broken_citation_target: meta('technical', 'high', ['ai_referral_traffic', 'citations']),
   cited_page_uncrawled: meta('technical', 'medium', ['citations']),
 

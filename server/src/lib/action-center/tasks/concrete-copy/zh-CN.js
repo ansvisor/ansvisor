@@ -660,4 +660,10 @@ export default {
     'AI 回答已将您列在该 Prompt 的前列：检查广告是否带来了这些回答带不来的销售',
   'review_paid_overlap.how.decide': '降低出价或将这些字词暂停两周，并观察您的销售情况',
   'review_paid_overlap.doneWhen': '您已决定对 {paidPrompt} 的支出是保持、降低还是暂停。',
+  'check_product_prices.title': '核对 {products} 的价格',
+  'check_product_prices.where': '您的商店和产品 Feed',
+  'check_product_prices.how.product': '{product}：AI 显示 {shown}，您的目录为 {price}',
+  'check_product_prices.how.page': '打开产品页面，检查显示的价格和结构化数据中的价格是否与目录一致',
+  'check_product_prices.how.feed': '在产品 Feed 或商家账户中核对同一价格，如已过时请重新读取',
+  'check_product_prices.doneWhen': '产品页面、结构化数据和 Feed 为 {products} 给出相同价格。',
 };
