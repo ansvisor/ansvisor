@@ -25361,7 +25361,22 @@
     "newCount": "新增 {count}",
     "notes": "备注",
     "notesHint": "团队记录的、本期内在被跟踪回答之外发生的事。仅供参考，并非经过衡量的原因。",
-    "goal": "目标"
+    "goal": "目标",
+    "comment": {
+      "title": "您的评论",
+      "from": "来自 {name} 的评论",
+      "infoLabel": "谁会看到您的评论",
+      "info": "显示在执行摘要上方。打开报告、其链接或 PDF 的所有人都会看到。AI 不会读取或更改这段文字。",
+      "placeholder": "这段时间您做了什么，接下来做什么？",
+      "count": "{count} / {max}",
+      "add": "添加评论",
+      "edit": "编辑",
+      "save": "保存",
+      "cancel": "取消",
+      "remove": "移除",
+      "saveFailed": "无法保存评论，请重试。",
+      "notInPdf": "PDF 无法打印这些文字，将改为提示查看在线报告。"
+    }
   },
   "reportShare": {
     "title": "分享此报告",

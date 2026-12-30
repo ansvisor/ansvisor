@@ -25411,7 +25411,22 @@
     "newCount": "+{count} nuevas",
     "notes": "Notas",
     "notesHint": "Lo que ocurrió fuera de las respuestas seguidas en este periodo, según lo anotó el equipo. Es contexto, no una causa medida.",
-    "goal": "Objetivo"
+    "goal": "Objetivo",
+    "comment": {
+      "title": "Su comentario",
+      "from": "Comentario de {name}",
+      "infoLabel": "Quién lee su comentario",
+      "info": "Aparece encima del resumen ejecutivo. Lo lee todo el que abra el informe, su enlace o su PDF. La IA no lo lee ni lo cambia.",
+      "placeholder": "¿Qué hicieron en este periodo y qué viene después?",
+      "count": "{count} / {max}",
+      "add": "Añadir comentario",
+      "edit": "Editar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "remove": "Quitar",
+      "saveFailed": "No se pudo guardar el comentario. Inténtelo de nuevo.",
+      "notInPdf": "El PDF no puede imprimir estas letras. En su lugar remitirá al informe en línea."
+    }
   },
   "reportShare": {
     "title": "Compartir este informe",

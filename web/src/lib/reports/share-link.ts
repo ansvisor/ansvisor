@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Report, ReportPayload } from '@/lib/actions/reports';
+import { REPORT_COMMENT_COLUMNS, reportCommentOf } from '@/lib/reports/comment';
 
 /**
  * Report share links (00599): a read-only link to one saved report, for a
@@ -53,7 +54,9 @@ export async function readSharedReport(
 
   const { data: row, error: reportError } = await client
     .from('reports')
-    .select('id, brand_id, title, template, date_from, date_to, payload, created_at')
+    .select(
+      `id, brand_id, title, template, date_from, date_to, payload, created_at, ${REPORT_COMMENT_COLUMNS}`,
+    )
     .eq('id', link.report_id)
     .maybeSingle();
   if (reportError) throw new Error(`Could not read the shared report: ${reportError.message}`);
@@ -79,6 +82,7 @@ export async function readSharedReport(
       dateTo: row.date_to as string,
       createdAt: row.created_at as string,
       payload: row.payload as unknown as ReportPayload,
+      comment: reportCommentOf(row),
     },
   };
 }

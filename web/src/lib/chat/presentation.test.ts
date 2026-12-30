@@ -34,6 +34,21 @@ describe('presentationSlides', () => {
     });
   });
 
+  it('puts the team’s comment first, whole, on as many slides as it needs (#4266)', () => {
+    const words = Array.from({ length: 250 }, (_, i) => `w${i}`).join(' ');
+    const slides = presentationSlides({
+      ...report({ summaryText: 'A steady month.' }),
+      comment: { text: words, updatedAt: '2026-11-02T09:00:00Z', workspace: 'Acme' },
+    });
+    const comment = slides.filter(
+      (s) => s.kind === 'summary' && s.heading.startsWith('Comment from Acme'),
+    ) as { paragraphs: string[] }[];
+    expect(comment).toHaveLength(2);
+    expect(comment.flatMap((s) => s.paragraphs).join(' ')).toBe(words);
+    expect(slides[1]).toBe(comment[0]);
+    expect(slides[3]).toMatchObject({ heading: 'Summary' });
+  });
+
   it('puts the source report and period on every data slide', () => {
     const slides = presentationSlides(
       report({

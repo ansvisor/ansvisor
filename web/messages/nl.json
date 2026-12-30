@@ -25413,7 +25413,22 @@
     "newCount": "+{count} nieuw",
     "notes": "Notities",
     "notesHint": "Wat er in deze periode buiten de gevolgde antwoorden gebeurde, zoals het team het noteerde. Context, geen gemeten oorzaak.",
-    "goal": "Doel"
+    "goal": "Doel",
+    "comment": {
+      "title": "Uw opmerking",
+      "from": "Opmerking van {name}",
+      "infoLabel": "Wie uw opmerking leest",
+      "info": "Deze staat boven de samenvatting. Iedereen die het rapport, de link of de pdf opent, leest haar. AI leest of wijzigt haar niet.",
+      "placeholder": "Wat hebt u in deze periode gedaan en wat volgt er?",
+      "count": "{count} / {max}",
+      "add": "Opmerking toevoegen",
+      "edit": "Bewerken",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "remove": "Verwijderen",
+      "saveFailed": "De opmerking kon niet worden opgeslagen. Probeer het opnieuw.",
+      "notInPdf": "De pdf kan deze tekens niet afdrukken. Er komt een verwijzing naar het online rapport."
+    }
   },
   "reportShare": {
     "title": "Dit rapport delen",
