@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
-const { LEVELS, audienceModelId, toAudience, writeAudience } = await import('./write-audience.js');
+const { LEVELS, audienceModelId, toAudience, withBudgets, writeAudience } =
+  await import('./write-audience.js');
 
 const persona = (name, over = {}) => ({
   name,
@@ -12,6 +13,7 @@ const persona = (name, over = {}) => ({
     { need: 'n2', weight: 2 },
   ],
   must_have: null,
+  spends: 'any',
   budget: null,
   reads: 'reads',
   trusts_ai: 'medium',
@@ -38,7 +40,9 @@ const clinic = () => ({
   currency: null,
   price_period: null,
   choice: 'book',
-  personas: ['Wants the best', 'In a hurry', 'Plans ahead'].map((n) => persona(n, { budget: 500 })),
+  personas: ['Wants the best', 'In a hurry', 'Plans ahead'].map((n) =>
+    persona(n, { budget: 500, spends: 'little' }),
+  ),
 });
 
 describe('toAudience', () => {
@@ -71,7 +75,7 @@ describe('toAudience', () => {
     const { needs, personas, choice } = toAudience(clinic());
     expect(choice).toBe('book');
     expect(needs.some((n) => n.kind)).toBe(false);
-    expect(personas.every((p) => p.budget === null)).toBe(true);
+    expect(personas.every((p) => p.budget === null && p.spends === null)).toBe(true);
   });
 
   it('drops what names the brand or a rival, as whole words only', () => {
@@ -116,6 +120,27 @@ describe('toAudience', () => {
   });
 });
 
+describe('withBudgets', () => {
+  const [little, more, asked, any] = [
+    { spends: 'little', budget: null },
+    { spends: 'more', budget: null },
+    { spends: 'little', budget: 3000 },
+    { spends: null, budget: null },
+  ];
+
+  it('places a budget among the real prices and keeps an amount that was given', () => {
+    const prices = [500, 100, 300, 400, 200, 0];
+    const budgets = withBudgets([little, more, asked, any], prices).map((p) => p.budget);
+    expect(budgets[0]).toBeCloseTo(200);
+    expect(budgets[1]).toBeCloseTo(460);
+    expect(budgets.slice(2)).toEqual([3000, null]);
+  });
+
+  it('works out none from a price or two', () => {
+    expect(withBudgets([little], [100, 900])).toEqual([little]);
+  });
+});
+
 describe('writeAudience', () => {
   const brand = { name: 'Kuzeyli', description: 'Outdoor giyim', language: 'tr', region: 'TR' };
 
@@ -127,7 +152,7 @@ describe('writeAudience', () => {
       { modelId: 'm', call },
     );
     const [, prompt] = call.mock.calls[0];
-    expect(prompt).toContain('Write in: Turkish');
+    expect(prompt).toContain('description in Turkish.');
     expect(prompt).toContain('Topic: Botlar');
     expect(prompt).toContain('- Kışlık bot önerir misin?');
     expect(prompt).not.toContain('Kuzeyli');
