@@ -24733,6 +24733,7 @@
       "views": {
         "all": "Wszystkie",
         "never": "Nigdy nie wyświetlone",
+        "bestSellers": "Bestsellery nieobecne w AI",
         "notClicked": "Wyświetlone, bez kliknięć",
         "notBought": "Kliknięte, bez zakupu",
         "topSellers": "Bestsellery z AI"
@@ -24769,6 +24770,60 @@
         "notClicked": "Żaden produkt nie został wyświetlony bez wizyty z AI na jego stronie.",
         "notBought": "Żaden produkt nie miał wizyt z AI bez złożenia zamówienia.",
         "topSellers": "W tym okresie brak zamówień z wizyt z AI rozpoczętych na stronie produktu."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Sprzedane · {days} dni",
+          "revenue": "Przychód",
+          "stock": "Stan",
+          "asked": "Czy pytano AI?"
+        },
+        "stock": {
+          "in_stock": "Dostępny",
+          "low": "Mały zapas"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt pyta} few {# prompty pytają} many {# promptów pyta} other {# promptu pyta}} o jego kategorię, <b>nigdy nie pokazano</b>",
+          "waiting": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} o jego kategorii, jeszcze bez odpowiedzi",
+          "none": "Żaden prompt nie pyta o jego kategorię"
+        },
+        "improve": "Ulepsz",
+        "improveLabel": "Ulepsz stronę produktu {product}",
+        "addPrompt": "Dodaj prompt",
+        "addPromptLabel": "Dodaj prompt dla produktu {product}",
+        "period": "Ostatnie {days} dni, wszystkie platformy i regiony",
+        "source": {
+          "store": "Sprzedaż: zamówienia Twojego sklepu",
+          "analytics": "Sprzedaż: Google Analytics",
+          "marketplace": "Sprzedaż: Twoje zamówienia z marketplace'ów"
+        },
+        "aboutLabel": "O tej liście",
+        "about": "Twoje najlepiej sprzedające się produkty (do {count}) bez tych, które w tych samych dniach były na karcie produktu w odpowiedzi AI. Filtry powyżej nie zmieniają tej listy. Wyprzedane produkty nie są pokazywane.",
+        "match": "Prompt liczy się, gdy zawiera słowa z kategorii lub nazwy produktu albo został na ich podstawie zaproponowany.",
+        "connect": {
+          "title": "Połącz swoją sprzedaż",
+          "text": "To, które produkty sprzedają się najlepiej, odczytujemy ze sprzedaży produktów w Google Analytics lub z połączonego sklepu.",
+          "button": "Połącz"
+        },
+        "noSales": {
+          "title": "Brak sprzedaży produktów z ostatnich {days} dni",
+          "text": "Twoje połączone źródła nie mają jeszcze sprzedaży produktów z tego okresu. Google Analytics wymaga śledzenia e-commerce, aby je przesyłać."
+        },
+        "noMatch": {
+          "title": "Twoja sprzedaż nie pasuje jeszcze do katalogu",
+          "text": "Produkty sprzedane w ostatnich {days} dniach, których nie ma w Twoim katalogu według SKU, GTIN lub nazwy: {count, number}."
+        },
+        "allShown": {
+          "title": "Twoje bestsellery pojawiają się w AI",
+          "text": "Wszystkie Twoje bestsellery ({count, number}) były w ostatnich {days} dniach w co najmniej jednej odpowiedzi AI.",
+          "inStock": "Wszystkie Twoje bestsellery, które są jeszcze dostępne, były w ostatnich {days} dniach w co najmniej jednej odpowiedzi AI."
+        },
+        "foot": {
+          "listed": "{listed} z {count, number} najlepiej sprzedających się produktów.",
+          "soldOut": "Wyprzedane, poza listą: {count, number}.",
+          "unmatched": "Sprzedane produkty niedopasowane do katalogu, poza listą: {count, number}."
+        },
+        "failed": "Nie udało się teraz odczytać Twoich bestsellerów."
       },
       "capped": "Wyświetlanie {shown} z {total} produktów: wszystkie polecone przez AI lub z wizytami z AI, a następnie pozostałe.",
       "more": "Pokaż jeszcze {count}",

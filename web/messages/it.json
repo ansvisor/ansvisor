@@ -24739,6 +24739,7 @@
       "views": {
         "all": "Tutti",
         "never": "Mai mostrati",
+        "bestSellers": "Più venduti, assenti nell'IA",
         "notClicked": "Mostrati, non cliccati",
         "notBought": "Cliccati, non acquistati",
         "topSellers": "I più venduti da IA"
@@ -24775,6 +24776,60 @@
         "notClicked": "Nessun prodotto è stato mostrato senza almeno una visita IA alla relativa pagina.",
         "notBought": "Nessun prodotto ha registrato visite IA senza ordini.",
         "topSellers": "Nessun ordine da visite IA ha avuto inizio su una pagina prodotto in questo periodo."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Venduti · {days} giorni",
+          "revenue": "Ricavi",
+          "stock": "Scorte",
+          "asked": "L'IA è stata interrogata?"
+        },
+        "stock": {
+          "in_stock": "Disponibile",
+          "low": "Scorte basse"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt chiede} other {# prompt chiedono}} della sua categoria, <b>mai mostrato</b>",
+          "waiting": "{count, plural, one {# prompt} other {# prompt}} sulla sua categoria, ancora nessuna risposta",
+          "none": "Nessun prompt chiede della sua categoria"
+        },
+        "improve": "Migliora",
+        "improveLabel": "Migliora la pagina di {product}",
+        "addPrompt": "Aggiungi prompt",
+        "addPromptLabel": "Aggiungi un prompt per {product}",
+        "period": "Ultimi {days} giorni, tutte le piattaforme e le regioni",
+        "source": {
+          "store": "Vendite: ordini del tuo negozio",
+          "analytics": "Vendite: Google Analytics",
+          "marketplace": "Vendite: i tuoi ordini sui marketplace"
+        },
+        "aboutLabel": "Informazioni su questo elenco",
+        "about": "I tuoi {count} prodotti più venduti, esclusi quelli apparsi in una scheda prodotto in una risposta dell'IA negli stessi giorni. I filtri qui sopra non cambiano questo elenco. I prodotti esauriti non sono elencati.",
+        "match": "Un prompt conta quando contiene le parole della categoria o del nome del prodotto, o è stato suggerito a partire da questi.",
+        "connect": {
+          "title": "Collega le tue vendite",
+          "text": "Leggiamo quali prodotti vendono di più dalle vendite di articoli in Google Analytics o dal tuo negozio collegato.",
+          "button": "Collega"
+        },
+        "noSales": {
+          "title": "Nessuna vendita di prodotti negli ultimi {days} giorni",
+          "text": "Le tue fonti collegate non hanno ancora vendite di prodotti per questo periodo. Google Analytics richiede il monitoraggio e-commerce per inviarle."
+        },
+        "noMatch": {
+          "title": "Le tue vendite non corrispondono ancora al catalogo",
+          "text": "Dei prodotti venduti negli ultimi {days} giorni, {count, plural, one {# non è} other {# non sono}} nel tuo catalogo per SKU, GTIN o nome."
+        },
+        "allShown": {
+          "title": "I tuoi prodotti più venduti compaiono nell'IA",
+          "text": "Negli ultimi {days} giorni {count, plural, one {il tuo prodotto più venduto è apparso} other {tutti i tuoi # prodotti più venduti sono apparsi}} in almeno una risposta dell'IA.",
+          "inStock": "Negli ultimi {days} giorni tutti i tuoi prodotti più venduti ancora disponibili sono apparsi in almeno una risposta dell'IA."
+        },
+        "foot": {
+          "listed": "{listed} su {count, plural, one {# prodotto più venduto} other {# prodotti più venduti}}.",
+          "soldOut": "{count, plural, one {Un altro è esaurito} other {Altri # sono esauriti}}.",
+          "unmatched": "{count, plural, one {# prodotto venduto non corrisponde} other {# prodotti venduti non corrispondono}} al catalogo, quindi non in elenco."
+        },
+        "failed": "Al momento non è possibile leggere i tuoi prodotti più venduti."
       },
       "capped": "Visualizzazione di {shown} su {total} prodotti: tutti quelli mostrati dall'IA o che hanno ricevuto visite, seguiti dagli altri.",
       "more": "Mostra altri {count}",

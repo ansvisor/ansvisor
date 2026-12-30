@@ -24737,6 +24737,7 @@
       "views": {
         "all": "Todos",
         "never": "Nunca mostrados",
+        "bestSellers": "Más vendidos, no en la IA",
         "notClicked": "Mostrados, no clickeados",
         "notBought": "Clickeados, no comprados",
         "topSellers": "Más vendidos desde IA"
@@ -24773,6 +24774,60 @@
         "notClicked": "Ningún producto se mostró sin recibir una visita de IA a su página.",
         "notBought": "Ningún producto tuvo visitas de IA sin registrar un pedido.",
         "topSellers": "Ningún pedido procedente de visitas de IA se inició en una página de producto durante este período."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Vendidos · {days} días",
+          "revenue": "Ingresos",
+          "stock": "Existencias",
+          "asked": "¿Se preguntó a la IA?"
+        },
+        "stock": {
+          "in_stock": "En stock",
+          "low": "Pocas unidades"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt pregunta} other {# prompts preguntan}} por su categoría, <b>nunca mostrado</b>",
+          "waiting": "{count, plural, one {# prompt} other {# prompts}} sobre su categoría, aún sin respuesta",
+          "none": "Ningún prompt pregunta por su categoría"
+        },
+        "improve": "Mejorar",
+        "improveLabel": "Mejorar la página de {product}",
+        "addPrompt": "Añadir prompt",
+        "addPromptLabel": "Añadir un prompt para {product}",
+        "period": "Últimos {days} días, todas las plataformas y regiones",
+        "source": {
+          "store": "Ventas: pedidos de su tienda",
+          "analytics": "Ventas: Google Analytics",
+          "marketplace": "Ventas: sus pedidos en marketplaces"
+        },
+        "aboutLabel": "Acerca de esta lista",
+        "about": "Sus {count} productos más vendidos, sin los que aparecieron en una tarjeta de producto en alguna respuesta de IA en los mismos días. Los filtros de arriba no cambian esta lista. Los productos agotados no aparecen.",
+        "match": "Un prompt cuenta cuando contiene las palabras de la categoría o del nombre del producto, o cuando se sugirió a partir de ellos.",
+        "connect": {
+          "title": "Conecte sus ventas",
+          "text": "Leemos qué productos se venden más en las ventas de artículos de Google Analytics o en su tienda conectada.",
+          "button": "Conectar"
+        },
+        "noSales": {
+          "title": "Sin ventas de productos en los últimos {days} días",
+          "text": "Sus fuentes conectadas aún no tienen ventas de productos en este período. Google Analytics necesita el seguimiento de comercio electrónico para enviarlas."
+        },
+        "noMatch": {
+          "title": "Sus ventas aún no coinciden con su catálogo",
+          "text": "De los productos vendidos en los últimos {days} días, {count, plural, one {# no está} other {# no están}} en su catálogo por SKU, GTIN o nombre."
+        },
+        "allShown": {
+          "title": "Sus más vendidos aparecen en la IA",
+          "text": "En los últimos {days} días, {count, plural, one {su producto más vendido apareció} other {sus # productos más vendidos aparecieron}} en al menos una respuesta de IA.",
+          "inStock": "En los últimos {days} días, todos sus productos más vendidos que siguen en stock aparecieron en al menos una respuesta de IA."
+        },
+        "foot": {
+          "listed": "{listed} de {count, plural, one {# producto más vendido} other {# productos más vendidos}}.",
+          "soldOut": "{count, plural, one {# más está agotado} other {# más están agotados}}.",
+          "unmatched": "{count, plural, one {# producto vendido no coincide} other {# productos vendidos no coinciden}} con su catálogo y no se incluyen en la lista."
+        },
+        "failed": "No se pudieron leer sus productos más vendidos en este momento."
       },
       "capped": "Mostrando {shown} de {total} productos: todos los que la IA mostró o a los que envió visitas, seguidos del resto.",
       "more": "Mostrar {count} más",

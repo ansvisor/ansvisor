@@ -24714,6 +24714,7 @@
       "views": {
         "all": "전체",
         "never": "노출 없음",
+        "bestSellers": "AI에 없는 베스트셀러",
         "notClicked": "노출됨, 클릭 없음",
         "notBought": "클릭됨, 구매 없음",
         "topSellers": "AI 추천 베스트셀러"
@@ -24750,6 +24751,60 @@
         "notClicked": "제품 페이지로의 AI 방문 없이 노출된 제품이 없습니다.",
         "notBought": "주문으로 이어지지 않은 AI 방문이 있는 제품이 없습니다.",
         "topSellers": "이 기간 동안 제품 페이지에서 시작된 AI 방문을 통한 주문이 없습니다."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "판매 · {days}일",
+          "revenue": "매출",
+          "stock": "재고",
+          "asked": "AI에 질문했나요?"
+        },
+        "stock": {
+          "in_stock": "재고 있음",
+          "low": "재고 적음"
+        },
+        "asked": {
+          "never": "카테고리 관련 Prompt {count, plural, other {#개}}, <b>노출된 적 없음</b>",
+          "waiting": "카테고리 관련 Prompt {count, plural, other {#개}}, 아직 답변 없음",
+          "none": "카테고리를 묻는 Prompt 없음"
+        },
+        "improve": "개선",
+        "improveLabel": "{product} 페이지 개선",
+        "addPrompt": "Prompt 추가",
+        "addPromptLabel": "{product}용 Prompt 추가",
+        "period": "최근 {days}일, 모든 플랫폼과 지역",
+        "source": {
+          "store": "판매: 스토어 주문",
+          "analytics": "판매: Google Analytics",
+          "marketplace": "판매: 마켓플레이스 주문"
+        },
+        "aboutLabel": "이 목록 정보",
+        "about": "가장 많이 팔린 상품 {count}개 중 같은 기간 동안 어떤 AI 답변의 상품 카드에도 나오지 않은 상품입니다. 위 필터는 이 목록을 바꾸지 않습니다. 품절된 상품은 표시되지 않습니다.",
+        "match": "상품의 카테고리나 이름에 있는 단어를 포함하거나 거기서 추천된 Prompt를 셉니다.",
+        "connect": {
+          "title": "판매 데이터를 연결하세요",
+          "text": "어떤 상품이 많이 팔리는지는 Google Analytics의 상품 매출이나 연결된 스토어에서 읽습니다.",
+          "button": "연결"
+        },
+        "noSales": {
+          "title": "최근 {days}일간 상품 판매 없음",
+          "text": "연결된 소스에 이 기간의 상품 판매가 아직 없습니다. Google Analytics에서 보내려면 전자상거래 추적이 필요합니다."
+        },
+        "noMatch": {
+          "title": "판매 데이터가 아직 카탈로그와 일치하지 않습니다",
+          "text": "최근 {days}일간 판매된 상품 중 {count, plural, other {#개}}를 SKU, GTIN, 이름으로 카탈로그에서 찾지 못했습니다."
+        },
+        "allShown": {
+          "title": "베스트셀러가 AI에 노출됩니다",
+          "text": "가장 많이 팔린 상품 {count, plural, other {#개}}가 최근 {days}일간 모두 하나 이상의 AI 답변에 나왔습니다.",
+          "inStock": "재고가 있는 베스트셀러는 최근 {days}일간 모두 하나 이상의 AI 답변에 나왔습니다."
+        },
+        "foot": {
+          "listed": "가장 많이 팔린 상품 {count, plural, other {#개}} 중 {listed}개.",
+          "soldOut": "그 외 {count, plural, other {#개}}는 품절입니다.",
+          "unmatched": "판매된 상품 {count, plural, other {#개}}는 카탈로그와 일치하지 않아 목록에 없습니다."
+        },
+        "failed": "지금은 베스트셀러를 읽을 수 없습니다."
       },
       "capped": "전체 {total}개 제품 중 {shown}개 표시 중: AI가 노출했거나 방문을 유입시킨 모든 제품 및 기타 제품.",
       "more": "{count}개 더 보기",

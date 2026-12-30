@@ -24741,6 +24741,7 @@
       "views": {
         "all": "Todos",
         "never": "Nunca exibidos",
+        "bestSellers": "Mais vendidos, fora da IA",
         "notClicked": "Exibidos, sem cliques",
         "notBought": "Clicados, sem compras",
         "topSellers": "Mais vendidos via IA"
@@ -24777,6 +24778,60 @@
         "notClicked": "Nenhum produto foi exibido sem uma visita de IA à sua página.",
         "notBought": "Nenhum produto teve visitas de IA sem um pedido.",
         "topSellers": "Nenhum pedido de visitas de IA começou em uma página de produto neste período."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Vendidos · {days} dias",
+          "revenue": "Receita",
+          "stock": "Estoque",
+          "asked": "A IA foi perguntada?"
+        },
+        "stock": {
+          "in_stock": "Em estoque",
+          "low": "Estoque baixo"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt pergunta} other {# prompts perguntam}} sobre a categoria, <b>nunca exibido</b>",
+          "waiting": "{count, plural, one {# prompt} other {# prompts}} sobre a categoria, ainda sem resposta",
+          "none": "Nenhum prompt pergunta sobre a categoria"
+        },
+        "improve": "Melhorar",
+        "improveLabel": "Melhorar a página de {product}",
+        "addPrompt": "Adicionar prompt",
+        "addPromptLabel": "Adicionar um prompt para {product}",
+        "period": "Últimos {days} dias, todas as plataformas e regiões",
+        "source": {
+          "store": "Vendas: pedidos da sua loja",
+          "analytics": "Vendas: Google Analytics",
+          "marketplace": "Vendas: seus pedidos em marketplaces"
+        },
+        "aboutLabel": "Sobre esta lista",
+        "about": "Seus {count} produtos mais vendidos, menos os que apareceram em um card de produto em alguma resposta de IA nos mesmos dias. Os filtros acima não mudam esta lista. Produtos esgotados não são listados.",
+        "match": "Um prompt conta quando tem as palavras da categoria ou do nome do produto, ou quando foi sugerido a partir deles.",
+        "connect": {
+          "title": "Conecte suas vendas",
+          "text": "Lemos quais produtos mais vendem nas vendas de itens do Google Analytics ou na sua loja conectada.",
+          "button": "Conectar"
+        },
+        "noSales": {
+          "title": "Nenhuma venda de produto nos últimos {days} dias",
+          "text": "Suas fontes conectadas ainda não têm vendas de produtos neste período. O Google Analytics precisa do acompanhamento de e-commerce para enviá-las."
+        },
+        "noMatch": {
+          "title": "Suas vendas ainda não correspondem ao seu catálogo",
+          "text": "Dos produtos vendidos nos últimos {days} dias, {count, plural, one {# não está} other {# não estão}} no seu catálogo por SKU, GTIN ou nome."
+        },
+        "allShown": {
+          "title": "Seus mais vendidos aparecem na IA",
+          "text": "Nos últimos {days} dias, {count, plural, one {seu produto mais vendido apareceu} other {todos os seus # produtos mais vendidos apareceram}} em pelo menos uma resposta de IA.",
+          "inStock": "Nos últimos {days} dias, todos os seus mais vendidos que ainda estão em estoque apareceram em pelo menos uma resposta de IA."
+        },
+        "foot": {
+          "listed": "{listed} de {count, plural, one {# produto mais vendido} other {# produtos mais vendidos}}.",
+          "soldOut": "Mais {count, plural, one {# está esgotado} other {# estão esgotados}}.",
+          "unmatched": "{count, plural, one {# produto vendido não corresponde} other {# produtos vendidos não correspondem}} ao seu catálogo e não entra na lista."
+        },
+        "failed": "Não foi possível ler seus mais vendidos agora."
       },
       "capped": "Mostrando {shown} de {total} produtos: todos que a IA exibiu ou para os quais enviou visitas, e depois os restantes.",
       "more": "Mostrar mais {count}",

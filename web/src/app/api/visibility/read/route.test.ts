@@ -100,6 +100,7 @@ const shopping = vi.hoisted(() => ({
   getShoppingActionResults: vi.fn(),
   getShoppingAiOrders: vi.fn(),
   getShoppingAmazonShareDropAlert: vi.fn(),
+  getShoppingBestSellers: vi.fn(),
   getShoppingCategories: vi.fn(),
   getShoppingFilterOptions: vi.fn(),
   getShoppingMerchantSplit: vi.fn(),
@@ -278,6 +279,9 @@ describe('POST /api/visibility/read', () => {
     const res = await post({ read: 'shoppingShelf', args: [BRAND, filters] });
     expect(res.status).toBe(200);
     expect(shopping.getShoppingShelf).toHaveBeenCalledWith(BRAND, filters);
+    shopping.getShoppingBestSellers.mockResolvedValue({ source: null, products: [] });
+    expect((await post({ read: 'shoppingBestSellers', args: [BRAND] })).status).toBe(200);
+    expect(shopping.getShoppingBestSellers).toHaveBeenCalledWith(BRAND);
   });
 
   it('logs a slow read with its sections, and answers a Server-Timing header', async () => {

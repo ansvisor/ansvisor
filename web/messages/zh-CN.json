@@ -24687,6 +24687,7 @@
       "views": {
         "all": "全部",
         "never": "从未展示",
+        "bestSellers": "畅销但 AI 未展示",
         "notClicked": "有曝光，未点击",
         "notBought": "有点击，未购买",
         "topSellers": "AI 畅销商品"
@@ -24723,6 +24724,60 @@
         "notClicked": "没有任何产品在展示后未获得 AI 访问页面。",
         "notBought": "没有任何产品在获得 AI 访问后未产生订单。",
         "topSellers": "在此期间，没有来自从产品页面开始的 AI 访问的订单。"
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "销量 · {days} 天",
+          "revenue": "收入",
+          "stock": "库存",
+          "asked": "是否问过 AI？"
+        },
+        "stock": {
+          "in_stock": "有货",
+          "low": "库存紧张"
+        },
+        "asked": {
+          "never": "{count, plural, other {# 个}} Prompt 问到其品类，<b>从未展示</b>",
+          "waiting": "{count, plural, other {# 个}} Prompt 涉及其品类，尚无回答",
+          "none": "没有 Prompt 问到其品类"
+        },
+        "improve": "改进",
+        "improveLabel": "改进 {product} 的页面",
+        "addPrompt": "添加 Prompt",
+        "addPromptLabel": "为 {product} 添加 Prompt",
+        "period": "最近 {days} 天，所有平台和地区",
+        "source": {
+          "store": "销售数据：您的店铺订单",
+          "analytics": "销售数据：Google Analytics",
+          "marketplace": "销售数据：您的电商平台订单"
+        },
+        "aboutLabel": "关于此列表",
+        "about": "您最畅销的 {count} 款商品中，同一时期内未出现在任何 AI 回答商品卡片上的商品。 上方的筛选条件不会改变此列表。 已售罄的商品不会列出。",
+        "match": "如果 Prompt 包含商品品类或名称中的词，或由其推荐而来，则会计入。",
+        "connect": {
+          "title": "连接您的销售数据",
+          "text": "我们从 Google Analytics 的商品销售数据或您已连接的店铺中读取哪些商品最畅销。",
+          "button": "连接"
+        },
+        "noSales": {
+          "title": "最近 {days} 天没有商品销售",
+          "text": "您已连接的来源在此期间还没有商品销售数据。Google Analytics 需要启用电子商务跟踪才能发送这些数据。"
+        },
+        "noMatch": {
+          "title": "您的销售数据尚未与商品目录匹配",
+          "text": "最近 {days} 天售出的商品中，有 {count, plural, other {# 款}}无法按 SKU、GTIN 或名称在您的目录中找到。"
+        },
+        "allShown": {
+          "title": "您的畅销商品已在 AI 中展示",
+          "text": "您最畅销的 {count, plural, other {# 款}}商品在最近 {days} 天内都至少出现在一个 AI 回答中。",
+          "inStock": "您仍有货的畅销商品在最近 {days} 天内都至少出现在一个 AI 回答中。"
+        },
+        "foot": {
+          "listed": "您最畅销的 {count, plural, other {# 款}}商品中的 {listed} 款。",
+          "soldOut": "另有 {count, plural, other {# 款}}已售罄。",
+          "unmatched": "{count, plural, other {# 款}}已售商品未与您的目录匹配，因此未列出。"
+        },
+        "failed": "目前无法读取您的畅销商品。"
       },
       "capped": "显示 {total} 个产品中的 {shown} 个：包括 AI 展示或导流过的所有产品，以及其余产品。",
       "more": "再显示 {count} 个",

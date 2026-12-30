@@ -18,6 +18,12 @@ const DynamicNewContentDialog = dynamic(
   { ssr: false },
 );
 
+// The prompts suggested for a best seller's page (#4262), as AI Traffic's Pages offers them.
+const DynamicPagePromptsDialog = dynamic(
+  () => import('../../traffic/_page-prompts-dialog').then((m) => m.PagePromptsDialog),
+  { ssr: false },
+);
+
 const DynamicShoppingTrendChart = dynamic(
   () => import('./shopping_charts').then((m) => m.ShoppingTrendChartView),
   {
@@ -52,6 +58,7 @@ import {
   getShoppingActionResults,
   getShoppingAiOrders,
   getShoppingAmazonShareDropAlert,
+  getShoppingBestSellers,
   getShoppingCategories,
   getShoppingFilterOptions,
   getShoppingOverview,
@@ -106,6 +113,7 @@ import { toCsv } from '@/lib/csv';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { formatRegionDisplay } from '@/lib/region';
 import { RECHECK_TARGETS } from '@/lib/shopping/recheck';
+import { BEST_SELLER_DAYS, salesSourceConnected } from '@/lib/shopping/best-sellers';
 import { catalogCountries } from '@/lib/shopping/catalog-countries';
 import { readinessChecklist } from '@/lib/shopping/readiness';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
@@ -185,16 +193,25 @@ export default function ShoppingPage() {
   const [platform, setPlatform] = useState<string>('all');
   // A shelf of ideas' question the Content Editor's Start is open on.
   const [contentStart, setContentStart] = useState<ShelfContentStart | null>(null);
+  // Or a best seller's page to improve (#4262).
+  const [improvePage, setImprovePage] = useState<string | null>(null);
   const contentPreset = useMemo<DialogPreset | null>(
     () =>
-      contentStart && {
-        kind: 'prompt',
-        id: contentStart.promptId,
-        text: contentStart.promptText,
-        method: 'create',
-      },
-    [contentStart],
+      improvePage
+        ? { kind: 'page', url: improvePage }
+        : contentStart && {
+            kind: 'prompt',
+            id: contentStart.promptId,
+            text: contentStart.promptText,
+            method: 'create',
+          },
+    [contentStart, improvePage],
   );
+  // A best seller's page prompts are suggested for, by its path, over the last 30 days.
+  const [promptsPage, setPromptsPage] = useState<{
+    path: string;
+    window: { dateFrom: string };
+  } | null>(null);
   const [region, setRegion] = useState<string>('all');
   const shoppingMarket = useShoppingMarket(activeBrandId, region);
 
@@ -342,6 +359,18 @@ export default function ShoppingPage() {
   const productsLoading = productsRead === undefined;
   // Null for a brand without a catalog, and while it reads.
   const catalogTable = productsRead ?? null;
+  // The store's best sellers AI never shows (#4262): the last 30 days on every
+  // platform, whatever the filters, so read once per brand, and again once
+  // prompts were added for one.
+  const [bestSellersTry, setBestSellersTry] = useState(0);
+  const bestSellersRead = useKeyedRead(
+    hasBrand && hasFullAccess && view === 'products' && hasCatalog,
+    'bestSellers',
+    brandKey,
+    () => getShoppingBestSellers(activeBrandId!),
+    'the best sellers AI never shows',
+    bestSellersTry,
+  );
   // No catalog: the products AI showed, by title, until one is connected.
   // Read beside the catalog's when the brand has no catalog source.
   const noCatalog =
@@ -676,6 +705,25 @@ export default function ShoppingPage() {
                   <ProductsTable
                     products={catalogTable === 'failed' ? null : catalogTable}
                     loading={productsLoading}
+                    bestSellers={{
+                      read: bestSellersRead,
+                      connected: salesSourceConnected(sources),
+                      canManage,
+                      domains: [
+                        ...(primaryDomain ? [primaryDomain] : []),
+                        ...(activeBrand?.domains ?? []).map((d) => d.domain),
+                      ],
+                      onImprove: setImprovePage,
+                      onAddPrompts: (path) =>
+                        setPromptsPage({
+                          path,
+                          window: {
+                            dateFrom: new Date(
+                              Date.now() - BEST_SELLER_DAYS * 86_400_000,
+                            ).toISOString(),
+                          },
+                        }),
+                    }}
                     onChatView={setTableView}
                   />
                 ) : hasFullAccess ? (
@@ -946,10 +994,25 @@ export default function ShoppingPage() {
         {contentPreset && activeBrandId && (
           <DynamicNewContentDialog
             open
-            onOpenChange={(open) => !open && setContentStart(null)}
+            onOpenChange={(open) => {
+              if (open) return;
+              setContentStart(null);
+              setImprovePage(null);
+            }}
             brandId={activeBrandId}
             siteType={siteTypeOf(activeBrand ?? {})}
             preset={contentPreset}
+          />
+        )}
+
+        {promptsPage && activeBrandId && (
+          <DynamicPagePromptsDialog
+            brandId={activeBrandId}
+            dateWindow={promptsPage.window}
+            domain={primaryDomain}
+            page={promptsPage.path}
+            onClose={() => setPromptsPage(null)}
+            onTracked={() => setBestSellersTry((n) => n + 1)}
           />
         )}
       </div>

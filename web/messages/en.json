@@ -24718,6 +24718,7 @@
       "views": {
         "all": "All",
         "never": "Never shown",
+        "bestSellers": "Best sellers, not in AI",
         "notClicked": "Shown, not clicked",
         "notBought": "Clicked, not bought",
         "topSellers": "Top sellers from AI"
@@ -24754,6 +24755,60 @@
         "notClicked": "No product was shown without an AI visit to its page.",
         "notBought": "No product had AI visits without an order.",
         "topSellers": "No orders from AI visits started on a product page in this period."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Sold · {days} days",
+          "revenue": "Revenue",
+          "stock": "Stock",
+          "asked": "Was AI asked?"
+        },
+        "stock": {
+          "in_stock": "In stock",
+          "low": "Low stock"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt asks} other {# prompts ask}} about its category, <b>never shown</b>",
+          "waiting": "{count, plural, one {# prompt} other {# prompts}} about its category, no answer yet",
+          "none": "No prompt asks about its category"
+        },
+        "improve": "Improve",
+        "improveLabel": "Improve the page of {product}",
+        "addPrompt": "Add prompt",
+        "addPromptLabel": "Add a prompt for {product}",
+        "period": "Last {days} days, all platforms and regions",
+        "source": {
+          "store": "Sales: your store's orders",
+          "analytics": "Sales: Google Analytics",
+          "marketplace": "Sales: your marketplace orders"
+        },
+        "aboutLabel": "About this list",
+        "about": "Your {count} best-selling products, less the ones on a product card in any AI answer in the same days. The filters above don't change this list. Sold-out products aren't listed.",
+        "match": "A prompt counts when it has the words of the product's category or name, or was suggested from them.",
+        "connect": {
+          "title": "Connect your sales",
+          "text": "We read which products sell most from the item sales in Google Analytics, or from your connected store.",
+          "button": "Connect"
+        },
+        "noSales": {
+          "title": "No product sales in the last {days} days",
+          "text": "Your connected sources have no product sales for this period yet. Google Analytics needs ecommerce tracking to send them."
+        },
+        "noMatch": {
+          "title": "Your sales don't match your catalog yet",
+          "text": "Of the products sold in the last {days} days, {count, plural, one {# isn't} other {# aren't}} in your catalog by SKU, GTIN or name."
+        },
+        "allShown": {
+          "title": "Your best sellers show up in AI",
+          "text": "In the last {days} days, {count, plural, one {your best-selling product was} other {all of your # best-selling products were}} in at least one AI answer.",
+          "inStock": "In the last {days} days, every one of your best sellers that is still in stock was in at least one AI answer."
+        },
+        "foot": {
+          "listed": "{listed} of your {count, plural, one {# best-selling product} other {# best-selling products}}.",
+          "soldOut": "{count, plural, one {# more is} other {# more are}} sold out.",
+          "unmatched": "{count, plural, one {# sold product isn't} other {# sold products aren't}} matched to your catalog, so not listed."
+        },
+        "failed": "Couldn't read your best sellers right now."
       },
       "capped": "Showing {shown} of {total} products: every one AI showed or sent visits to, then the rest.",
       "more": "Show {count} more",
