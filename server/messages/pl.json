@@ -716,5 +716,22 @@
     "button": "Otwórz Ansvisor",
     "open": "Otwórz Ansvisor",
     "why": "Otrzymujesz tę wiadomość, ponieważ Ty lub Twój zespół rozpoczęliście ten projekt pitch."
+  },
+  "purchaseRequest": {
+    "subject": "{account} – prośba: {what}",
+    "title": "Klient chce kupić więcej",
+    "account": "Konto",
+    "brand": "Marka",
+    "person": "Osoba",
+    "request": "Prośba",
+    "note": "Notatka",
+    "open": "Otwórz prośby",
+    "reply": "Odpowiedz na tę wiadomość, aby napisać do tej osoby.",
+    "wants": {
+      "simulation_questions": {
+        "month": "pytania w symulacji: {amount} miesięcznie",
+        "year": "pytania w symulacji: {amount} rocznie"
+      }
+    }
   }
 }

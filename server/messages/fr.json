@@ -716,5 +716,22 @@
     "button": "Ouvrir Ansvisor",
     "open": "Ouvrir Ansvisor",
     "why": "Vous recevez cet e-mail parce que vous ou votre équipe avez lancé ce projet de pitch."
+  },
+  "purchaseRequest": {
+    "subject": "{account} souhaite {what}",
+    "title": "Un client souhaite acheter plus",
+    "account": "Compte",
+    "brand": "Marque",
+    "person": "Personne",
+    "request": "Souhaite",
+    "note": "Note",
+    "open": "Ouvrir les demandes",
+    "reply": "Répondez à cet e-mail pour écrire à la personne.",
+    "wants": {
+      "simulation_questions": {
+        "month": "{amount} questions de simulation par mois",
+        "year": "{amount} questions de simulation par an"
+      }
+    }
   }
 }

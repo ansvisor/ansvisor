@@ -716,5 +716,22 @@
     "button": "فتح Ansvisor",
     "open": "فتح Ansvisor",
     "why": "تصلك هذه الرسالة لأنك أو فريقك بدأتم مشروع العرض هذا."
+  },
+  "purchaseRequest": {
+    "subject": "{account}: طلب {what}",
+    "title": "عميل يريد شراء المزيد",
+    "account": "الحساب",
+    "brand": "العلامة التجارية",
+    "person": "الشخص",
+    "request": "يريد",
+    "note": "ملاحظة",
+    "open": "فتح الطلبات",
+    "reply": "رد على هذه الرسالة لمراسلة الشخص.",
+    "wants": {
+      "simulation_questions": {
+        "month": "أسئلة محاكاة شهريًا: {amount}",
+        "year": "أسئلة محاكاة سنويًا: {amount}"
+      }
+    }
   }
 }

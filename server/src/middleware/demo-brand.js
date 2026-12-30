@@ -371,6 +371,8 @@ export const DEMO_GUARDED = [
   guard('PUT /simulations/:brandId/setup', brandIn('path')),
   guard('PUT /simulations/:brandId/customers/:id', brandIn('path')),
   guard('DELETE /simulations/:brandId/customers/:id', brandIn('path')),
+  // Asking to buy more (purchase-requests.js): nothing is bought for the demo brand.
+  guard('POST /purchase-requests', brandIn('body')),
   // A brand's Slack (slack.js, #2139): the demo brand connects nothing (the route refuses it too).
   guard('POST /slack/brands/:brandId/connect', brandIn('path')),
   guard('POST /slack/brands/:brandId/activate', brandIn('path')),

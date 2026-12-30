@@ -597,3 +597,12 @@ it('asks for a plan instead of saving in a read-only workspace', async () => {
   expect(openUpgrade).toHaveBeenCalled();
   expect(actions.saveSimulationCustomers).not.toHaveBeenCalled();
 });
+
+it('offers to ask for more questions on the cloud, where there is something to buy', async () => {
+  await show();
+  expect(button('Contact us')).toBeUndefined();
+  vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+  await show();
+  expect(button('Contact us')).toBeDefined();
+  vi.unstubAllEnvs();
+});

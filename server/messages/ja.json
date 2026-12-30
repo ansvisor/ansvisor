@@ -716,5 +716,22 @@
     "button": "Ansvisor を開く",
     "open": "Ansvisor を開く",
     "why": "あなたまたはチームがこのピッチプロジェクトを開始したため、このメールをお送りしています。"
+  },
+  "purchaseRequest": {
+    "subject": "{account}：{what}を希望",
+    "title": "お客様が追加購入を希望しています",
+    "account": "アカウント",
+    "brand": "ブランド",
+    "person": "担当者",
+    "request": "希望",
+    "note": "メモ",
+    "open": "リクエストを開く",
+    "reply": "このメールに返信すると、本人に届きます。",
+    "wants": {
+      "simulation_questions": {
+        "month": "月{amount}件のシミュレーション質問",
+        "year": "年{amount}件のシミュレーション質問"
+      }
+    }
   }
 }

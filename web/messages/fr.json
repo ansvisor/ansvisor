@@ -860,7 +860,8 @@
       "writeNotes": "L’ajout de notes nécessite un forfait",
       "setGoal": "Fixer un objectif nécessite un forfait",
       "startSimulation": "Lancer une simulation nécessite un forfait",
-      "changeCustomers": "Modifier les clients nécessite un forfait"
+      "changeCustomers": "Modifier les clients nécessite un forfait",
+      "askForMore": "Demander plus nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -24186,6 +24187,26 @@
       "failed": "Le calcul est impossible pour le moment.",
       "again": "Réessayer",
       "honest": "Cochez seulement ce qui est vrai de votre marque. Cela montre ce qui changerait si les réponses le disaient, pas qu’elles le diront."
+    },
+    "more": {
+      "ask": "Il vous faut plus de questions ?",
+      "contact": "Écrivez-nous",
+      "title": "Obtenir plus de questions",
+      "text": "Dites-nous combien il vous en faut. Nous répondrons à l’adresse e-mail avec laquelle vous vous connectez.",
+      "amount": "Combien de questions ?",
+      "period": {
+        "month": "Par mois",
+        "year": "Par an"
+      },
+      "wrongAmount": "Saisissez un nombre entier de 1 à 1 000 000.",
+      "note": "Quelque chose à ajouter ? (facultatif)",
+      "cancel": "Annuler",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "tooMany": "Vous avez déjà envoyé plusieurs demandes aujourd’hui. Nous répondrons d’abord à celles-ci.",
+      "sentTitle": "Nous avons reçu votre demande",
+      "sent": "Nous répondrons à {email}.",
+      "close": "Fermer"
     }
   },
   "citations": {
@@ -32091,7 +32112,9 @@
       "pitchEnded": "Projet de pitch {brand} terminé",
       "pitchDeleted": "Projet de pitch {brand} supprimé",
       "planDefault": "la valeur du forfait"
-    }
+    },
+    "requestsLink": "Demandes",
+    "requestsOpen": "Demandes ({count})"
   },
   "staffTrackingHealth": {
     "accountsLink": "Comptes",
@@ -37322,5 +37345,43 @@
     "forbidden": "Seuls les admins et les managers peuvent modifier une vue partagée.",
     "full": "Vous pouvez garder {count} vues ici. Supprimez-en une pour en enregistrer une autre.",
     "failed": "Enregistrement impossible. Réessayez."
+  },
+  "staffRequests": {
+    "accountsLink": "Comptes",
+    "title": "Demandes",
+    "description": "Les clients qui veulent acheter plus que ce que contient leur forfait.",
+    "views": {
+      "label": "Demandes affichées",
+      "open": "Ouvertes",
+      "done": "Traitées"
+    },
+    "noneOpen": "Aucune demande ouverte.",
+    "noneDone": "Rien ici pour l’instant.",
+    "brand": "Marque :",
+    "notEmailed": "aucun e-mail envoyé",
+    "doneBy": "traitée par {email}",
+    "markDone": "Clore",
+    "reopen": "Rouvrir",
+    "failed": "Enregistrement impossible. Réessayez.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Veut {amount} questions de simulation par mois",
+        "year": "Veut {amount} questions de simulation par an"
+      }
+    },
+    "recipients": {
+      "title": "Qui reçoit l’e-mail ?",
+      "text": "Chaque nouvelle demande est envoyée par e-mail à ces adresses, avec le compte, la marque, la personne et ce qu’elle veut.",
+      "label": "Ajouter une adresse",
+      "add": "Ajouter",
+      "remove": "Retirer {email}",
+      "hint": "Uniquement des adresses se terminant par {first} ou {second}.",
+      "refused": {
+        "address": "Utilisez une adresse se terminant par @ansvisor.com ou @empler.ai.",
+        "full": "La liste contient 20 adresses au maximum.",
+        "last": "Au moins une adresse doit rester.",
+        "failed": "Enregistrement impossible. Réessayez."
+      }
+    }
   }
 }

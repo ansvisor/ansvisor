@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, what if, shortlist]
+keywords: [customer simulation, simulation, invented customers, personas, edit personas, who customers pick, simulation results, what if, shortlist, more questions, buy more questions]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-30
@@ -21,6 +21,9 @@ Only the platforms you track are listed. The simulation reads their answers from
 
 ## Who reads the answers?
 When you start, the customers are invented from the questions you picked. Once they exist, this step shows their names and an **Edit** button. 100 customers read the answers. **More settings** also shows 1,000, which isn't open yet: it would add detail about small groups of customers, while the overall result stays about the same.
+
+## Do you need more questions?
+Below the three steps, press **Contact us**. Write how many questions you need, choose **A month** or **A year**, add a note if you like, and press **Send**. Our team writes back to the e-mail address you sign in with. Sending a request buys nothing and changes nothing in your plan. Admins and managers can send up to 5 requests a day for the workspace.
 
 ## Changing your customers
 Once the customers exist, press **Edit** in the third step or open the **Customers** tab. Admins and managers can change each one: its name, what it looks for, how many of 100 customers are like it, how much each thing matters, what it won't do without, and how it decides. Press **Add customer** for another kind, up to 10 in a group. A topic can have customers of its own; the others use the **General** ones.

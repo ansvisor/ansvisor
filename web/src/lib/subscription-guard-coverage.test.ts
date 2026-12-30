@@ -119,6 +119,11 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff Tracking health page (00632): the provider's balance after a top-up and the alert limits.
   'staff-tracking-health.ts:saveTrackingSettings':
     "Ansvisor staff only (STAFF_EMAILS): the scraping provider's balance and the staff alerts' limits, a table only the server reads; no customer's data, nothing that runs or costs",
+  // The staff Requests page (00816): customers asking to buy more, and whom the e-mail goes to.
+  'staff-purchase-requests.ts:setPurchaseRequestDone':
+    "Ansvisor staff only (STAFF_EMAILS): marks a customer's request as dealt with, a table only the servers read; nothing that runs or costs",
+  'staff-purchase-requests.ts:setRequestRecipient':
+    "Ansvisor staff only (STAFF_EMAILS): which of the team's own addresses a request is e-mailed to; no customer's data, nothing that runs or costs",
   // The staff account page (00638): staff allow a workspace's prompts more runs a day, or turn it off.
   'staff-daily-runs.ts:saveDailyRuns':
     "Ansvisor staff only (STAFF_EMAILS): how many runs a day a workspace's prompts may have, a column the client may not write; the customer's own prompts then count each run against their plan",

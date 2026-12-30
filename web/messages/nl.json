@@ -860,7 +860,8 @@
       "writeNotes": "Notities schrijven vereist een abonnement",
       "setGoal": "Een doel instellen vereist een abonnement",
       "startSimulation": "Voor het starten van een simulatie is een abonnement nodig",
-      "changeCustomers": "Voor het wijzigen van de klanten is een abonnement nodig"
+      "changeCustomers": "Voor het wijzigen van de klanten is een abonnement nodig",
+      "askForMore": "Om meer te vragen is een abonnement nodig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -24182,6 +24183,26 @@
       "failed": "Dit kan nu niet worden berekend.",
       "again": "Opnieuw proberen",
       "honest": "Vink alleen aan wat klopt voor uw merk. Dit toont wat er zou veranderen als de antwoorden het zeiden, niet dat ze dat gaan doen."
+    },
+    "more": {
+      "ask": "Hebt u meer vragen nodig?",
+      "contact": "Schrijf ons",
+      "title": "Meer vragen krijgen",
+      "text": "Laat weten hoeveel u er nodig hebt. We antwoorden op het e-mailadres waarmee u inlogt.",
+      "amount": "Hoeveel vragen?",
+      "period": {
+        "month": "Per maand",
+        "year": "Per jaar"
+      },
+      "wrongAmount": "Vul een heel getal in van 1 tot 1.000.000.",
+      "note": "Wilt u iets toevoegen? (optioneel)",
+      "cancel": "Annuleren",
+      "send": "Versturen",
+      "sending": "Versturen…",
+      "tooMany": "U hebt vandaag al meerdere aanvragen verstuurd. Die beantwoorden we eerst.",
+      "sentTitle": "We hebben uw aanvraag ontvangen",
+      "sent": "We antwoorden op {email}.",
+      "close": "Sluiten"
     }
   },
   "citations": {
@@ -32087,7 +32108,9 @@
       "pitchEnded": "Pitchproject {brand} beëindigd",
       "pitchDeleted": "Pitchproject {brand} verwijderd",
       "planDefault": "de standaard van het abonnement"
-    }
+    },
+    "requestsLink": "Aanvragen",
+    "requestsOpen": "Aanvragen ({count})"
   },
   "staffTrackingHealth": {
     "accountsLink": "Accounts",
@@ -37318,5 +37341,43 @@
     "forbidden": "Alleen admins en managers kunnen een gedeelde weergave wijzigen.",
     "full": "U kunt hier {count} weergaven bewaren. Verwijder er een om een andere op te slaan.",
     "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
+  },
+  "staffRequests": {
+    "accountsLink": "Accounts",
+    "title": "Aanvragen",
+    "description": "Klanten die meer willen kopen dan hun abonnement bevat.",
+    "views": {
+      "label": "Getoonde aanvragen",
+      "open": "Open",
+      "done": "Afgehandeld"
+    },
+    "noneOpen": "Geen open aanvragen.",
+    "noneDone": "Hier staat nog niets.",
+    "brand": "Merk:",
+    "notEmailed": "geen e-mail verstuurd",
+    "doneBy": "afgehandeld door {email}",
+    "markDone": "Afhandelen",
+    "reopen": "Heropenen",
+    "failed": "Opslaan is mislukt. Probeer het opnieuw.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Wil {amount} simulatievragen per maand",
+        "year": "Wil {amount} simulatievragen per jaar"
+      }
+    },
+    "recipients": {
+      "title": "Wie krijgt de e-mail?",
+      "text": "Elke nieuwe aanvraag gaat per e-mail naar deze adressen, met het account, het merk, de persoon en wat die wil.",
+      "label": "Adres toevoegen",
+      "add": "Toevoegen",
+      "remove": "{email} verwijderen",
+      "hint": "Alleen adressen die eindigen op {first} of {second}.",
+      "refused": {
+        "address": "Gebruik een adres dat eindigt op @ansvisor.com of @empler.ai.",
+        "full": "De lijst bevat maximaal 20 adressen.",
+        "last": "Er moet minstens één adres blijven.",
+        "failed": "Opslaan is mislukt. Probeer het opnieuw."
+      }
+    }
   }
 }

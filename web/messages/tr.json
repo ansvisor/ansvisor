@@ -860,7 +860,8 @@
       "writeNotes": "Not yazmak bir plan gerektirir",
       "setGoal": "Hedef koymak bir plan gerektirir",
       "startSimulation": "Simülasyon başlatmak için plan gerekir",
-      "changeCustomers": "Müşterileri değiştirmek için plan gerekir"
+      "changeCustomers": "Müşterileri değiştirmek için plan gerekir",
+      "askForMore": "Daha fazlasını istemek için plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -24174,6 +24175,26 @@
       "failed": "Şu anda hesaplanamıyor.",
       "again": "Yeniden dene",
       "honest": "Yalnızca markanız için doğru olanları işaretleyin. Bu, cevaplarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez."
+    },
+    "more": {
+      "ask": "Daha fazla soruya mı ihtiyacınız var?",
+      "contact": "Bize yazın",
+      "title": "Daha fazla soru alın",
+      "text": "Kaç tane istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız.",
+      "amount": "Kaç soru istiyorsunuz?",
+      "period": {
+        "month": "Aylık",
+        "year": "Yıllık"
+      },
+      "wrongAmount": "1 ile 1.000.000 arasında bir tam sayı yazın.",
+      "note": "Eklemek istediğiniz bir şey var mı? (isteğe bağlı)",
+      "cancel": "Vazgeç",
+      "send": "Gönder",
+      "sending": "Gönderiliyor…",
+      "tooMany": "Bugün birkaç istek gönderdiniz. Önce onları cevaplayacağız.",
+      "sentTitle": "İsteğiniz bize ulaştı",
+      "sent": "{email} adresine cevap yazacağız.",
+      "close": "Kapat"
     }
   },
   "citations": {
@@ -32079,7 +32100,9 @@
       "pitchEnded": "{brand} pitch projesi bitirildi",
       "pitchDeleted": "{brand} pitch projesi silindi",
       "planDefault": "plan varsayılanı"
-    }
+    },
+    "requestsLink": "İstekler",
+    "requestsOpen": "İstekler ({count})"
   },
   "staffTrackingHealth": {
     "accountsLink": "Hesaplar",
@@ -37310,5 +37333,43 @@
     "forbidden": "Paylaşılan bir görünümü yalnızca adminler ve yöneticiler değiştirebilir.",
     "full": "Burada {count} görünüm saklayabilirsiniz. Yenisini kaydetmek için birini silin.",
     "failed": "Kaydedilemedi. Yeniden deneyin."
+  },
+  "staffRequests": {
+    "accountsLink": "Hesaplar",
+    "title": "İstekler",
+    "description": "Planındakinden fazlasını satın almak isteyen müşteriler.",
+    "views": {
+      "label": "Gösterilen istekler",
+      "open": "Açık",
+      "done": "Tamamlanan"
+    },
+    "noneOpen": "Açık istek yok.",
+    "noneDone": "Burada henüz bir şey yok.",
+    "brand": "Marka:",
+    "notEmailed": "e-posta gönderilemedi",
+    "doneBy": "tamamlayan: {email}",
+    "markDone": "Tamamla",
+    "reopen": "Yeniden aç",
+    "failed": "Kaydedilemedi. Yeniden deneyin.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Ayda {amount} simülasyon sorusu istiyor",
+        "year": "Yılda {amount} simülasyon sorusu istiyor"
+      }
+    },
+    "recipients": {
+      "title": "E-posta kime gitsin?",
+      "text": "Her yeni istek bu adreslere e-postayla gider. İçinde hesap, marka, kişi ve ne istediği yazar.",
+      "label": "Adres ekleyin",
+      "add": "Ekle",
+      "remove": "{email} adresini çıkar",
+      "hint": "Yalnızca {first} veya {second} ile biten adresler.",
+      "refused": {
+        "address": "@ansvisor.com veya @empler.ai ile biten bir adres yazın.",
+        "full": "Listede en fazla 20 adres olabilir.",
+        "last": "En az bir adres kalmalı.",
+        "failed": "Kaydedilemedi. Yeniden deneyin."
+      }
+    }
   }
 }

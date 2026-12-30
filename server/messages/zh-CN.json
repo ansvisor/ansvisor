@@ -716,5 +716,22 @@
     "button": "打开 Ansvisor",
     "open": "打开 Ansvisor",
     "why": "您收到此邮件，是因为您或您的团队创建了这个提案项目。"
+  },
+  "purchaseRequest": {
+    "subject": "{account} 想要{what}",
+    "title": "有客户想购买更多",
+    "account": "账户",
+    "brand": "品牌",
+    "person": "联系人",
+    "request": "需求",
+    "note": "备注",
+    "open": "打开请求",
+    "reply": "回复此邮件即可直接联系对方。",
+    "wants": {
+      "simulation_questions": {
+        "month": "每月 {amount} 个模拟问题",
+        "year": "每年 {amount} 个模拟问题"
+      }
+    }
   }
 }

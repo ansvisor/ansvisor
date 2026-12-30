@@ -860,7 +860,8 @@
       "writeNotes": "メモを書くにはプランが必要です",
       "setGoal": "目標を設定するにはプランが必要です",
       "startSimulation": "シミュレーションの開始にはプランが必要です",
-      "changeCustomers": "顧客の変更にはプランが必要です"
+      "changeCustomers": "顧客の変更にはプランが必要です",
+      "askForMore": "追加のリクエストにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -24175,6 +24176,26 @@
       "failed": "現在、計算できません。",
       "again": "もう一度試す",
       "honest": "あなたのブランドに当てはまることだけをチェックしてください。回答がそう言った場合の変化を示すもので、実際にそうなるという意味ではありません。"
+    },
+    "more": {
+      "ask": "もっと質問が必要ですか？",
+      "contact": "お問い合わせ",
+      "title": "質問を追加する",
+      "text": "必要な数をお知らせください。ログイン用のメールアドレスにご返信します。",
+      "amount": "質問はいくつ必要ですか？",
+      "period": {
+        "month": "月ごと",
+        "year": "年ごと"
+      },
+      "wrongAmount": "1から1,000,000までの整数を入力してください。",
+      "note": "補足はありますか？（任意）",
+      "cancel": "キャンセル",
+      "send": "送信",
+      "sending": "送信中…",
+      "tooMany": "本日はすでに複数のリクエストをいただいています。まずそちらにお答えします。",
+      "sentTitle": "リクエストを受け付けました",
+      "sent": "{email} にご返信します。",
+      "close": "閉じる"
     }
   },
   "citations": {
@@ -32080,7 +32101,9 @@
       "pitchEnded": "ピッチプロジェクト{brand}を終了",
       "pitchDeleted": "ピッチプロジェクト{brand}を削除",
       "planDefault": "プランのデフォルト"
-    }
+    },
+    "requestsLink": "リクエスト",
+    "requestsOpen": "リクエスト（{count}）"
   },
   "staffTrackingHealth": {
     "accountsLink": "アカウント",
@@ -37311,5 +37334,43 @@
     "forbidden": "共有ビューを変更できるのは、管理者とマネージャーだけです。",
     "full": "ここに保存できるビューは{count}件です。別のビューを保存するには、1件削除してください。",
     "failed": "保存できませんでした。もう一度お試しください。"
+  },
+  "staffRequests": {
+    "accountsLink": "アカウント",
+    "title": "リクエスト",
+    "description": "プランの上限を超えて購入したいお客様です。",
+    "views": {
+      "label": "表示するリクエスト",
+      "open": "未対応",
+      "done": "対応済み"
+    },
+    "noneOpen": "未対応のリクエストはありません。",
+    "noneDone": "まだ何もありません。",
+    "brand": "ブランド：",
+    "notEmailed": "メール未送信",
+    "doneBy": "対応者：{email}",
+    "markDone": "完了",
+    "reopen": "再開",
+    "failed": "保存できませんでした。もう一度お試しください。",
+    "wants": {
+      "simulation_questions": {
+        "month": "月{amount}件のシミュレーション質問を希望",
+        "year": "年{amount}件のシミュレーション質問を希望"
+      }
+    },
+    "recipients": {
+      "title": "メールの送信先",
+      "text": "新しいリクエストは、アカウント、ブランド、担当者、希望内容とともにこれらのアドレスにメールで届きます。",
+      "label": "アドレスを追加",
+      "add": "追加",
+      "remove": "{email} を削除",
+      "hint": "{first} または {second} で終わるアドレスのみ。",
+      "refused": {
+        "address": "@ansvisor.com または @empler.ai で終わるアドレスを入力してください。",
+        "full": "登録できるアドレスは20件までです。",
+        "last": "少なくとも1件のアドレスが必要です。",
+        "failed": "保存できませんでした。もう一度お試しください。"
+      }
+    }
   }
 }

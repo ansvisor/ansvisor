@@ -860,7 +860,8 @@
       "writeNotes": "撰写备注需要订阅方案",
       "setGoal": "设定目标需要订阅方案",
       "startSimulation": "启动模拟需要方案",
-      "changeCustomers": "更改客户需要方案"
+      "changeCustomers": "更改客户需要方案",
+      "askForMore": "申请更多需要方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -24130,6 +24131,26 @@
       "failed": "目前无法计算。",
       "again": "重试",
       "honest": "请只勾选符合您品牌实际情况的内容。这里显示的是回答这样说时会有什么变化，并不表示回答一定会这样说。"
+    },
+    "more": {
+      "ask": "需要更多问题吗？",
+      "contact": "联系我们",
+      "title": "获取更多问题",
+      "text": "请告诉我们您需要多少。我们会回复到您登录所用的邮箱。",
+      "amount": "需要多少个问题？",
+      "period": {
+        "month": "每月",
+        "year": "每年"
+      },
+      "wrongAmount": "请输入 1 到 1,000,000 之间的整数。",
+      "note": "还有要补充的吗？（可选）",
+      "cancel": "取消",
+      "send": "发送",
+      "sending": "正在发送…",
+      "tooMany": "您今天已发送多个请求，我们会先回复这些请求。",
+      "sentTitle": "我们已收到您的请求",
+      "sent": "我们会回复到 {email}。",
+      "close": "关闭"
     }
   },
   "citations": {
@@ -32035,7 +32056,9 @@
       "pitchEnded": "提案项目 {brand} 已结束",
       "pitchDeleted": "提案项目 {brand} 已删除",
       "planDefault": "方案默认值"
-    }
+    },
+    "requestsLink": "请求",
+    "requestsOpen": "请求（{count}）"
   },
   "staffTrackingHealth": {
     "accountsLink": "账户",
@@ -37266,5 +37289,43 @@
     "forbidden": "只有管理员和经理可以更改共享视图。",
     "full": "这里最多可保留 {count} 个视图。请先删除一个再保存。",
     "failed": "未能保存。请重试。"
+  },
+  "staffRequests": {
+    "accountsLink": "账户",
+    "title": "请求",
+    "description": "想购买超出方案额度的客户。",
+    "views": {
+      "label": "显示的请求",
+      "open": "待处理",
+      "done": "已完成"
+    },
+    "noneOpen": "没有待处理的请求。",
+    "noneDone": "这里还没有内容。",
+    "brand": "品牌：",
+    "notEmailed": "邮件未发出",
+    "doneBy": "完成人：{email}",
+    "markDone": "完成",
+    "reopen": "重新打开",
+    "failed": "无法保存，请重试。",
+    "wants": {
+      "simulation_questions": {
+        "month": "想要每月 {amount} 个模拟问题",
+        "year": "想要每年 {amount} 个模拟问题"
+      }
+    },
+    "recipients": {
+      "title": "谁会收到邮件？",
+      "text": "每个新请求都会发送到这些地址，包含账户、品牌、联系人和需求。",
+      "label": "添加地址",
+      "add": "添加",
+      "remove": "移除 {email}",
+      "hint": "仅限以 {first} 或 {second} 结尾的地址。",
+      "refused": {
+        "address": "请使用以 @ansvisor.com 或 @empler.ai 结尾的地址。",
+        "full": "列表最多可包含 20 个地址。",
+        "last": "至少要保留一个地址。",
+        "failed": "无法保存，请重试。"
+      }
+    }
   }
 }

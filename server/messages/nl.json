@@ -716,5 +716,22 @@
     "button": "Ansvisor openen",
     "open": "Ansvisor openen",
     "why": "Je ontvangt dit omdat jij of je team dit pitchproject heeft gestart."
+  },
+  "purchaseRequest": {
+    "subject": "{account} wil {what}",
+    "title": "Een klant wil meer kopen",
+    "account": "Account",
+    "brand": "Merk",
+    "person": "Persoon",
+    "request": "Wil",
+    "note": "Notitie",
+    "open": "Aanvragen openen",
+    "reply": "Beantwoord deze e-mail om de persoon te schrijven.",
+    "wants": {
+      "simulation_questions": {
+        "month": "{amount} simulatievragen per maand",
+        "year": "{amount} simulatievragen per jaar"
+      }
+    }
   }
 }

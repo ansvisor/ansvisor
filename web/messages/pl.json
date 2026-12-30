@@ -860,7 +860,8 @@
       "writeNotes": "Dodawanie notatek wymaga planu",
       "setGoal": "Ustawienie celu wymaga planu",
       "startSimulation": "Uruchomienie symulacji wymaga planu",
-      "changeCustomers": "Zmiana klientów wymaga planu"
+      "changeCustomers": "Zmiana klientów wymaga planu",
+      "askForMore": "Prośba o więcej wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -24176,6 +24177,26 @@
       "failed": "Nie można teraz tego obliczyć.",
       "again": "Spróbuj ponownie",
       "honest": "Zaznaczaj tylko to, co jest prawdą o Twojej marce. To pokazuje, co by się zmieniło, gdyby odpowiedzi to mówiły, a nie że tak będzie."
+    },
+    "more": {
+      "ask": "Potrzebujesz więcej pytań?",
+      "contact": "Napisz do nas",
+      "title": "Zdobądź więcej pytań",
+      "text": "Powiedz nam, ilu potrzebujesz. Odpiszemy na adres e-mail, którym się logujesz.",
+      "amount": "Ile pytań?",
+      "period": {
+        "month": "Miesięcznie",
+        "year": "Rocznie"
+      },
+      "wrongAmount": "Wpisz liczbę całkowitą od 1 do 1 000 000.",
+      "note": "Chcesz coś dodać? (opcjonalnie)",
+      "cancel": "Anuluj",
+      "send": "Wyślij",
+      "sending": "Wysyłanie…",
+      "tooMany": "Wysłano dziś już kilka próśb. Najpierw odpowiemy na nie.",
+      "sentTitle": "Otrzymaliśmy Twoją prośbę",
+      "sent": "Odpiszemy na adres {email}.",
+      "close": "Zamknij"
     }
   },
   "citations": {
@@ -32081,7 +32102,9 @@
       "pitchEnded": "Projekt pitch {brand} zakończony",
       "pitchDeleted": "Projekt pitch {brand} usunięty",
       "planDefault": "wartość domyślna planu"
-    }
+    },
+    "requestsLink": "Prośby",
+    "requestsOpen": "Prośby ({count})"
   },
   "staffTrackingHealth": {
     "accountsLink": "Konta",
@@ -37312,5 +37335,43 @@
     "forbidden": "Tylko administratorzy i menedżerowie mogą zmienić udostępniony widok.",
     "full": "Możesz tu mieć widoków: {count}. Usuń jeden, aby zapisać kolejny.",
     "failed": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "staffRequests": {
+    "accountsLink": "Konta",
+    "title": "Prośby",
+    "description": "Klienci, którzy chcą kupić więcej, niż obejmuje ich plan.",
+    "views": {
+      "label": "Pokazane prośby",
+      "open": "Otwarte",
+      "done": "Załatwione"
+    },
+    "noneOpen": "Brak otwartych próśb.",
+    "noneDone": "Nic tu jeszcze nie ma.",
+    "brand": "Marka:",
+    "notEmailed": "nie wysłano e-maila",
+    "doneBy": "załatwione przez: {email}",
+    "markDone": "Załatw",
+    "reopen": "Otwórz ponownie",
+    "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Chce pytań w symulacji: {amount} miesięcznie",
+        "year": "Chce pytań w symulacji: {amount} rocznie"
+      }
+    },
+    "recipients": {
+      "title": "Kto dostaje e-mail?",
+      "text": "Każda nowa prośba trafia e-mailem na te adresy, z kontem, marką, osobą i tym, czego chce.",
+      "label": "Dodaj adres",
+      "add": "Dodaj",
+      "remove": "Usuń {email}",
+      "hint": "Tylko adresy kończące się na {first} lub {second}.",
+      "refused": {
+        "address": "Użyj adresu kończącego się na @ansvisor.com lub @empler.ai.",
+        "full": "Lista mieści najwyżej 20 adresów.",
+        "last": "Musi zostać co najmniej jeden adres.",
+        "failed": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    }
   }
 }

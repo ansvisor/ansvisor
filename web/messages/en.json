@@ -860,7 +860,8 @@
       "writeNotes": "Writing notes needs a plan",
       "setGoal": "Setting a goal needs a plan",
       "startSimulation": "Starting a simulation needs a plan",
-      "changeCustomers": "Changing the customers needs a plan"
+      "changeCustomers": "Changing the customers needs a plan",
+      "askForMore": "Asking for more needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -24161,6 +24162,26 @@
       "failed": "This can't be worked out right now.",
       "again": "Try again",
       "honest": "Tick only what is true of your brand. This shows what would change if the answers said it, not that they will."
+    },
+    "more": {
+      "ask": "Do you need more questions?",
+      "contact": "Contact us",
+      "title": "Get more questions",
+      "text": "Tell us how many you need. We'll write back to the e-mail address you sign in with.",
+      "amount": "How many questions?",
+      "period": {
+        "month": "A month",
+        "year": "A year"
+      },
+      "wrongAmount": "Enter a whole number from 1 to 1,000,000.",
+      "note": "Anything to add? (optional)",
+      "cancel": "Cancel",
+      "send": "Send",
+      "sending": "Sending…",
+      "tooMany": "You've sent several requests today. We'll answer those first.",
+      "sentTitle": "We got your request",
+      "sent": "We'll write back to {email}.",
+      "close": "Close"
     }
   },
   "citations": {
@@ -32064,7 +32085,9 @@
       "pitchEnded": "Pitch project {brand} ended",
       "pitchDeleted": "Pitch project {brand} deleted",
       "planDefault": "the plan default"
-    }
+    },
+    "requestsLink": "Requests",
+    "requestsOpen": "Requests ({count})"
   },
   "staffTrackingHealth": {
     "accountsLink": "Accounts",
@@ -37295,5 +37318,43 @@
     "forbidden": "Only admins and managers can change a shared view.",
     "full": "You can keep {count} views here. Delete one to save another.",
     "failed": "Couldn't save that. Try again."
+  },
+  "staffRequests": {
+    "accountsLink": "Accounts",
+    "title": "Requests",
+    "description": "Customers who want to buy more than their plan holds.",
+    "views": {
+      "label": "Requests shown",
+      "open": "Open",
+      "done": "Done"
+    },
+    "noneOpen": "No open requests.",
+    "noneDone": "Nothing here yet.",
+    "brand": "Brand:",
+    "notEmailed": "no e-mail went out",
+    "doneBy": "done by {email}",
+    "markDone": "Mark done",
+    "reopen": "Reopen",
+    "failed": "Couldn't save. Try again.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Wants {amount} simulation questions a month",
+        "year": "Wants {amount} simulation questions a year"
+      }
+    },
+    "recipients": {
+      "title": "Who gets the e-mail?",
+      "text": "Every new request is e-mailed to these addresses, with the account, the brand, the person and what they want.",
+      "label": "Add an address",
+      "add": "Add",
+      "remove": "Remove {email}",
+      "hint": "Only addresses ending in {first} or {second}.",
+      "refused": {
+        "address": "Use an address ending in @ansvisor.com or @empler.ai.",
+        "full": "The list holds 20 addresses at most.",
+        "last": "At least one address must stay.",
+        "failed": "Couldn't save. Try again."
+      }
+    }
   }
 }

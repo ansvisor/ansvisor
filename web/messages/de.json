@@ -860,7 +860,8 @@
       "writeNotes": "Das Schreiben von Notizen erfordert einen Plan",
       "setGoal": "Das Setzen eines Ziels erfordert einen Plan",
       "startSimulation": "Zum Starten einer Simulation ist ein Plan nötig",
-      "changeCustomers": "Zum Ändern der Kunden ist ein Plan nötig"
+      "changeCustomers": "Zum Ändern der Kunden ist ein Plan nötig",
+      "askForMore": "Um mehr anzufragen, ist ein Plan nötig"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -24186,6 +24187,26 @@
       "failed": "Das lässt sich gerade nicht berechnen.",
       "again": "Erneut versuchen",
       "honest": "Haken Sie nur an, was auf Ihre Marke zutrifft. Das zeigt, was sich ändern würde, wenn die Antworten es sagten, nicht dass sie es tun werden."
+    },
+    "more": {
+      "ask": "Brauchen Sie mehr Fragen?",
+      "contact": "Schreiben Sie uns",
+      "title": "Mehr Fragen erhalten",
+      "text": "Sagen Sie uns, wie viele Sie brauchen. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden.",
+      "amount": "Wie viele Fragen?",
+      "period": {
+        "month": "Pro Monat",
+        "year": "Pro Jahr"
+      },
+      "wrongAmount": "Geben Sie eine ganze Zahl von 1 bis 1.000.000 ein.",
+      "note": "Möchten Sie etwas hinzufügen? (optional)",
+      "cancel": "Abbrechen",
+      "send": "Senden",
+      "sending": "Wird gesendet…",
+      "tooMany": "Sie haben heute schon mehrere Anfragen gesendet. Wir beantworten zuerst diese.",
+      "sentTitle": "Ihre Anfrage ist angekommen",
+      "sent": "Wir antworten an {email}.",
+      "close": "Schließen"
     }
   },
   "citations": {
@@ -32091,7 +32112,9 @@
       "pitchEnded": "Pitch-Projekt {brand} beendet",
       "pitchDeleted": "Pitch-Projekt {brand} gelöscht",
       "planDefault": "Plan-Standard"
-    }
+    },
+    "requestsLink": "Anfragen",
+    "requestsOpen": "Anfragen ({count})"
   },
   "staffTrackingHealth": {
     "accountsLink": "Konten",
@@ -37322,5 +37345,43 @@
     "forbidden": "Nur Admins und Manager können eine geteilte Ansicht ändern.",
     "full": "Sie können hier {count} Ansichten behalten. Löschen Sie eine, um eine neue zu speichern.",
     "failed": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "staffRequests": {
+    "accountsLink": "Konten",
+    "title": "Anfragen",
+    "description": "Kunden, die mehr kaufen möchten, als ihr Plan enthält.",
+    "views": {
+      "label": "Angezeigte Anfragen",
+      "open": "Offen",
+      "done": "Erledigt"
+    },
+    "noneOpen": "Keine offenen Anfragen.",
+    "noneDone": "Hier ist noch nichts.",
+    "brand": "Marke:",
+    "notEmailed": "keine E-Mail gesendet",
+    "doneBy": "erledigt von {email}",
+    "markDone": "Erledigen",
+    "reopen": "Wieder öffnen",
+    "failed": "Speichern nicht möglich. Versuchen Sie es erneut.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Möchte {amount} Simulationsfragen pro Monat",
+        "year": "Möchte {amount} Simulationsfragen pro Jahr"
+      }
+    },
+    "recipients": {
+      "title": "Wer bekommt die E-Mail?",
+      "text": "Jede neue Anfrage geht per E-Mail an diese Adressen, mit Konto, Marke, Person und Wunsch.",
+      "label": "Adresse hinzufügen",
+      "add": "Hinzufügen",
+      "remove": "{email} entfernen",
+      "hint": "Nur Adressen, die auf {first} oder {second} enden.",
+      "refused": {
+        "address": "Verwenden Sie eine Adresse, die auf @ansvisor.com oder @empler.ai endet.",
+        "full": "Die Liste fasst höchstens 20 Adressen.",
+        "last": "Mindestens eine Adresse muss bleiben.",
+        "failed": "Speichern nicht möglich. Versuchen Sie es erneut."
+      }
+    }
   }
 }

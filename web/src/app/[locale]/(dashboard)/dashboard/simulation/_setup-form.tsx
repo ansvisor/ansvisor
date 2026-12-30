@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { GOLD_SELECTED } from '@/components/ui/selected';
 import { platformLabel } from '@/config/platform-labels';
+import { isCloud } from '@/config/plans';
 import { Link } from '@/i18n/navigation';
 import { startSimulation, type StartFailure } from '@/lib/actions/simulation';
 import {
@@ -26,6 +27,7 @@ import {
   type SimulationSetup,
 } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
+import { AskForMore } from './_ask-for-more';
 import { Choice } from './_choice';
 import { PromptFilterBar } from './_prompt-filters';
 
@@ -311,6 +313,9 @@ export function SetupForm({
           </p>
         </section>
       </div>
+
+      {/* Only Ansvisor's own cloud has something to sell. */}
+      {isCloud() && <AskForMore brandId={brandId} />}
 
       <Button variant="outline" aria-expanded={more} onClick={() => setMore((was) => !was)}>
         {t(more ? 'settings.hide' : 'settings.show')}

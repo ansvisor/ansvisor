@@ -716,5 +716,22 @@
     "button": "Ansvisor 열기",
     "open": "Ansvisor 열기",
     "why": "회원님 또는 팀이 이 피치 프로젝트를 시작했기 때문에 이 메일을 받으셨습니다."
+  },
+  "purchaseRequest": {
+    "subject": "{account}: {what} 요청",
+    "title": "고객이 추가 구매를 원합니다",
+    "account": "계정",
+    "brand": "브랜드",
+    "person": "요청자",
+    "request": "요청",
+    "note": "메모",
+    "open": "요청 열기",
+    "reply": "이 이메일에 회신하면 요청자에게 전달됩니다.",
+    "wants": {
+      "simulation_questions": {
+        "month": "월 {amount}개 시뮬레이션 질문",
+        "year": "연 {amount}개 시뮬레이션 질문"
+      }
+    }
   }
 }

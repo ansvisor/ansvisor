@@ -860,7 +860,8 @@
       "writeNotes": "La scrittura di note richiede un piano",
       "setGoal": "Impostare un obiettivo richiede un piano",
       "startSimulation": "Per avviare una simulazione serve un piano",
-      "changeCustomers": "Per modificare i clienti serve un piano"
+      "changeCustomers": "Per modificare i clienti serve un piano",
+      "askForMore": "Per chiedere di più serve un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -24182,6 +24183,26 @@
       "failed": "Al momento non è possibile calcolarlo.",
       "again": "Riprova",
       "honest": "Spunta solo ciò che è vero per il tuo brand. Mostra che cosa cambierebbe se le risposte lo dicessero, non che lo diranno."
+    },
+    "more": {
+      "ask": "Ti servono più domande?",
+      "contact": "Scrivici",
+      "title": "Ottieni più domande",
+      "text": "Dicci quante te ne servono. Risponderemo all’indirizzo e-mail con cui accedi.",
+      "amount": "Quante domande?",
+      "period": {
+        "month": "Al mese",
+        "year": "All’anno"
+      },
+      "wrongAmount": "Inserisci un numero intero da 1 a 1.000.000.",
+      "note": "Vuoi aggiungere qualcosa? (facoltativo)",
+      "cancel": "Annulla",
+      "send": "Invia",
+      "sending": "Invio…",
+      "tooMany": "Oggi hai già inviato più richieste. Risponderemo prima a quelle.",
+      "sentTitle": "Abbiamo ricevuto la tua richiesta",
+      "sent": "Risponderemo a {email}.",
+      "close": "Chiudi"
     }
   },
   "citations": {
@@ -32087,7 +32108,9 @@
       "pitchEnded": "Progetto pitch {brand} terminato",
       "pitchDeleted": "Progetto pitch {brand} eliminato",
       "planDefault": "il predefinito del piano"
-    }
+    },
+    "requestsLink": "Richieste",
+    "requestsOpen": "Richieste ({count})"
   },
   "staffTrackingHealth": {
     "accountsLink": "Account",
@@ -37318,5 +37341,43 @@
     "forbidden": "Solo admin e manager possono modificare una vista condivisa.",
     "full": "Qui può conservare {count} viste. Ne elimini una per salvarne un’altra.",
     "failed": "Salvataggio non riuscito. Riprovi."
+  },
+  "staffRequests": {
+    "accountsLink": "Account",
+    "title": "Richieste",
+    "description": "Clienti che vogliono acquistare più di quanto include il loro piano.",
+    "views": {
+      "label": "Richieste mostrate",
+      "open": "Aperte",
+      "done": "Concluse"
+    },
+    "noneOpen": "Nessuna richiesta aperta.",
+    "noneDone": "Qui non c’è ancora nulla.",
+    "brand": "Brand:",
+    "notEmailed": "nessuna e-mail inviata",
+    "doneBy": "conclusa da {email}",
+    "markDone": "Concludi",
+    "reopen": "Riapri",
+    "failed": "Salvataggio non riuscito. Riprova.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Vuole {amount} domande di simulazione al mese",
+        "year": "Vuole {amount} domande di simulazione all’anno"
+      }
+    },
+    "recipients": {
+      "title": "Chi riceve l’e-mail?",
+      "text": "Ogni nuova richiesta viene inviata per e-mail a questi indirizzi, con l’account, il brand, la persona e ciò che vuole.",
+      "label": "Aggiungi un indirizzo",
+      "add": "Aggiungi",
+      "remove": "Rimuovi {email}",
+      "hint": "Solo indirizzi che terminano con {first} o {second}.",
+      "refused": {
+        "address": "Usa un indirizzo che termina con @ansvisor.com o @empler.ai.",
+        "full": "L’elenco contiene al massimo 20 indirizzi.",
+        "last": "Deve restare almeno un indirizzo.",
+        "failed": "Salvataggio non riuscito. Riprova."
+      }
+    }
   }
 }
