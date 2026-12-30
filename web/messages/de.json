@@ -24831,6 +24831,7 @@
       "views": {
         "all": "Alle",
         "never": "Nie angezeigt",
+        "bestSellers": "Bestseller, nicht in KI",
         "notClicked": "Angezeigt, nicht geklickt",
         "notBought": "Geklickt, nicht gekauft",
         "topSellers": "Bestseller über KI"
@@ -24867,6 +24868,60 @@
         "notClicked": "Kein Produkt wurde angezeigt, ohne dass seine Seite einen KI-Besuch verzeichnete.",
         "notBought": "Kein Produkt hatte KI-Besuche ohne eine Bestellung.",
         "topSellers": "In diesem Zeitraum gab es keine Bestellungen aus KI-Besuchen, die auf einer Produktseite begannen."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Verkauft · {days} Tage",
+          "revenue": "Umsatz",
+          "stock": "Bestand",
+          "asked": "Wurde KI gefragt?"
+        },
+        "stock": {
+          "in_stock": "Auf Lager",
+          "low": "Geringer Bestand"
+        },
+        "asked": {
+          "never": "{count, plural, one {# Prompt fragt} other {# Prompts fragen}} nach der Kategorie, <b>nie angezeigt</b>",
+          "waiting": "{count, plural, one {# Prompt} other {# Prompts}} zur Kategorie, noch keine Antwort",
+          "none": "Kein Prompt fragt nach der Kategorie"
+        },
+        "improve": "Verbessern",
+        "improveLabel": "Seite von {product} verbessern",
+        "addPrompt": "Prompt hinzufügen",
+        "addPromptLabel": "Prompt für {product} hinzufügen",
+        "period": "Letzte {days} Tage, alle Plattformen und Regionen",
+        "source": {
+          "store": "Verkäufe: Bestellungen Ihres Shops",
+          "analytics": "Verkäufe: Google Analytics",
+          "marketplace": "Verkäufe: Ihre Marktplatz-Bestellungen"
+        },
+        "aboutLabel": "Über diese Liste",
+        "about": "Ihre {count} meistverkauften Produkte ohne diejenigen, die im selben Zeitraum in einer KI-Antwort auf einer Produktkarte standen. Die Filter oben ändern diese Liste nicht. Ausverkaufte Produkte werden nicht aufgeführt.",
+        "match": "Ein Prompt zählt, wenn er die Wörter der Kategorie oder des Produktnamens enthält oder daraus vorgeschlagen wurde.",
+        "connect": {
+          "title": "Verbinden Sie Ihre Verkäufe",
+          "text": "Welche Produkte sich am besten verkaufen, lesen wir aus den Artikelverkäufen in Google Analytics oder aus Ihrem verbundenen Shop.",
+          "button": "Verbinden"
+        },
+        "noSales": {
+          "title": "Keine Produktverkäufe in den letzten {days} Tagen",
+          "text": "Ihre verbundenen Quellen enthalten für diesen Zeitraum noch keine Produktverkäufe. Google Analytics benötigt dafür das E-Commerce-Tracking."
+        },
+        "noMatch": {
+          "title": "Ihre Verkäufe passen noch nicht zu Ihrem Katalog",
+          "text": "Von den in den letzten {days} Tagen verkauften Produkten {count, plural, one {ist # nicht} other {sind # nicht}} über SKU, GTIN oder Namen in Ihrem Katalog zu finden."
+        },
+        "allShown": {
+          "title": "Ihre Bestseller erscheinen in KI",
+          "text": "In den letzten {days} Tagen {count, plural, one {war Ihr meistverkauftes Produkt} other {waren alle Ihre # meistverkauften Produkte}} in mindestens einer KI-Antwort.",
+          "inStock": "In den letzten {days} Tagen war jeder Ihrer Bestseller, der noch auf Lager ist, in mindestens einer KI-Antwort."
+        },
+        "foot": {
+          "listed": "{listed} von {count, plural, one {# meistverkauften Produkt} other {# meistverkauften Produkten}}.",
+          "soldOut": "{count, plural, one {# weiteres ist} other {# weitere sind}} ausverkauft.",
+          "unmatched": "{count, plural, one {# verkauftes Produkt ist} other {# verkaufte Produkte sind}} keinem Katalogeintrag zugeordnet und daher nicht aufgeführt."
+        },
+        "failed": "Ihre Bestseller konnten gerade nicht gelesen werden."
       },
       "capped": "{shown} von {total} Produkten werden angezeigt: alle, die von KIs angezeigt wurden oder Besuche erhielten, gefolgt vom Rest.",
       "more": "{count} weitere anzeigen",

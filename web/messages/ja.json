@@ -24820,6 +24820,7 @@
       "views": {
         "all": "すべて",
         "never": "表示なし",
+        "bestSellers": "売れ筋・AI未表示",
         "notClicked": "表示あり・クリックなし",
         "notBought": "クリックあり・購入なし",
         "topSellers": "AI経由の売れ筋商品"
@@ -24856,6 +24857,60 @@
         "notClicked": "表示された商品にはすべて、ページへのAI訪問がありました。",
         "notBought": "AI訪問があったすべての商品で注文が発生しました。",
         "topSellers": "この期間、商品ページを起点とするAI訪問からの注文はありませんでした。"
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "販売数 · {days}日間",
+          "revenue": "売上",
+          "stock": "在庫",
+          "asked": "AIに質問した？"
+        },
+        "stock": {
+          "in_stock": "在庫あり",
+          "low": "残りわずか"
+        },
+        "asked": {
+          "never": "カテゴリに関する{count, plural, other {#件}}のPromptで<b>一度も表示なし</b>",
+          "waiting": "カテゴリに関するPrompt{count, plural, other {#件}}、まだ回答なし",
+          "none": "カテゴリに関するPromptなし"
+        },
+        "improve": "改善",
+        "improveLabel": "{product}のページを改善",
+        "addPrompt": "Promptを追加",
+        "addPromptLabel": "{product}のPromptを追加",
+        "period": "過去{days}日間、すべてのプラットフォームと地域",
+        "source": {
+          "store": "販売データ: ストアの注文",
+          "analytics": "販売データ: Google Analytics",
+          "marketplace": "販売データ: マーケットプレイスの注文"
+        },
+        "aboutLabel": "このリストについて",
+        "about": "最も売れた{count}商品のうち、同じ期間にどのAI回答の商品カードにも表示されなかった商品です。 上のフィルターはこのリストに影響しません。 売り切れの商品は表示されません。",
+        "match": "商品のカテゴリ名または商品名の単語を含むPrompt、またはそこから提案されたPromptを数えます。",
+        "connect": {
+          "title": "販売データを接続",
+          "text": "どの商品がよく売れているかを、Google Analyticsの商品売上または接続済みのストアから読み取ります。",
+          "button": "接続"
+        },
+        "noSales": {
+          "title": "過去{days}日間の商品売上なし",
+          "text": "接続済みのソースに、この期間の商品売上がまだありません。Google Analyticsから送るにはeコマース計測が必要です。"
+        },
+        "noMatch": {
+          "title": "販売データがまだカタログと一致していません",
+          "text": "過去{days}日間に売れた商品のうち{count, plural, other {#件}}は、SKU、GTIN、名前のいずれでもカタログに見つかりませんでした。"
+        },
+        "allShown": {
+          "title": "売れ筋商品はAIに表示されています",
+          "text": "最も売れた{count, plural, other {#商品}}は、過去{days}日間にすべて1件以上のAI回答に表示されました。",
+          "inStock": "在庫のある売れ筋商品は、過去{days}日間にすべて1件以上のAI回答に表示されました。"
+        },
+        "foot": {
+          "listed": "最も売れた{count, plural, other {#商品}}のうち{listed}件。",
+          "soldOut": "ほか{count, plural, other {#件}}は売り切れです。",
+          "unmatched": "売れた商品{count, plural, other {#件}}はカタログと一致しないため、表示していません。"
+        },
+        "failed": "現在、売れ筋商品を読み取れませんでした。"
       },
       "capped": "{total}件中{shown}件の商品を表示中（AIに表示された、またはアクセスがあった商品を優先して表示しています）。",
       "more": "さらに{count}件表示",

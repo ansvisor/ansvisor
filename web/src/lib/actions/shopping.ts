@@ -32,6 +32,12 @@ import {
   type DetailCard,
   type ProductShelfLine,
 } from '@/lib/shopping/product-detail';
+import {
+  BEST_SELLER_DAYS,
+  BEST_SELLERS,
+  toBestSellers,
+  type BestSellers,
+} from '@/lib/shopping/best-sellers';
 import { priceText } from '@/lib/shopping/price';
 import { SOLD_OUT_DAYS, toSoldOutProducts, type SoldOutProducts } from '@/lib/shopping/sold-out';
 import {
@@ -1551,6 +1557,22 @@ async function tableProductIds(
     }
   }
   return [...ids];
+}
+
+/**
+ * The catalog's best sellers no AI answer showed on a product card (#4262),
+ * as shopping_best_sellers (00806) finds them, over the last
+ * BEST_SELLER_DAYS days whatever the page's filters.
+ */
+export async function getShoppingBestSellers(brandId: string): Promise<BestSellers> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('shopping_best_sellers', {
+    p_brand_id: brandId,
+    p_days: BEST_SELLER_DAYS,
+    p_limit: BEST_SELLERS,
+  });
+  if (error) throw new Error(error.message);
+  return toBestSellers(data);
 }
 
 // ── Categories (Product Visibility, ECOM-008) ─────────────────────────────────

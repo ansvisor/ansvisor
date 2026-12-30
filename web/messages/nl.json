@@ -24827,6 +24827,7 @@
       "views": {
         "all": "Alles",
         "never": "Nooit getoond",
+        "bestSellers": "Bestsellers, niet in AI",
         "notClicked": "Getoond, niet geklikt",
         "notBought": "Geklikt, niet gekocht",
         "topSellers": "Bestsellers via AI"
@@ -24863,6 +24864,60 @@
         "notClicked": "Geen enkel product is getoond zonder een AI-bezoek aan de pagina.",
         "notBought": "Geen enkel product had AI-bezoeken zonder een bestelling.",
         "topSellers": "In deze periode zijn er geen bestellingen vanuit AI-bezoeken gestart op een productpagina."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Verkocht · {days} dagen",
+          "revenue": "Omzet",
+          "stock": "Voorraad",
+          "asked": "Is AI ernaar gevraagd?"
+        },
+        "stock": {
+          "in_stock": "Op voorraad",
+          "low": "Weinig voorraad"
+        },
+        "asked": {
+          "never": "{count, plural, one {# prompt vraagt} other {# prompts vragen}} naar de categorie, <b>nooit getoond</b>",
+          "waiting": "{count, plural, one {# prompt} other {# prompts}} over de categorie, nog geen antwoord",
+          "none": "Geen prompt vraagt naar de categorie"
+        },
+        "improve": "Verbeteren",
+        "improveLabel": "De pagina van {product} verbeteren",
+        "addPrompt": "Prompt toevoegen",
+        "addPromptLabel": "Een prompt voor {product} toevoegen",
+        "period": "Laatste {days} dagen, alle platforms en regio's",
+        "source": {
+          "store": "Verkopen: bestellingen van uw winkel",
+          "analytics": "Verkopen: Google Analytics",
+          "marketplace": "Verkopen: uw marktplaatsbestellingen"
+        },
+        "aboutLabel": "Over deze lijst",
+        "about": "Uw {count} bestverkochte producten, zonder de producten die in dezelfde dagen op een productkaart in een AI-antwoord stonden. De filters hierboven veranderen deze lijst niet. Uitverkochte producten staan er niet in.",
+        "match": "Een prompt telt mee als de woorden van de categorie of de naam van het product erin staan, of als de prompt daaruit is voorgesteld.",
+        "connect": {
+          "title": "Koppel uw verkopen",
+          "text": "We lezen welke producten het best verkopen uit de artikelverkopen in Google Analytics of uit uw gekoppelde winkel.",
+          "button": "Koppelen"
+        },
+        "noSales": {
+          "title": "Geen productverkopen in de laatste {days} dagen",
+          "text": "Uw gekoppelde bronnen hebben nog geen productverkopen voor deze periode. Google Analytics heeft e-commercetracking nodig om ze te sturen."
+        },
+        "noMatch": {
+          "title": "Uw verkopen komen nog niet overeen met uw catalogus",
+          "text": "Van de producten die in de laatste {days} dagen zijn verkocht, {count, plural, one {staat er # niet} other {staan er # niet}} in uw catalogus op SKU, GTIN of naam."
+        },
+        "allShown": {
+          "title": "Uw bestsellers verschijnen in AI",
+          "text": "In de laatste {days} dagen {count, plural, one {stond uw bestverkochte product} other {stonden al uw # bestverkochte producten}} in minstens één AI-antwoord.",
+          "inStock": "In de laatste {days} dagen stonden al uw bestsellers die nog op voorraad zijn in minstens één AI-antwoord."
+        },
+        "foot": {
+          "listed": "{listed} van uw {count, plural, one {# bestverkochte product} other {# bestverkochte producten}}.",
+          "soldOut": "Nog {count, plural, one {# is} other {# zijn}} uitverkocht.",
+          "unmatched": "{count, plural, one {# verkocht product is} other {# verkochte producten zijn}} niet aan uw catalogus gekoppeld en dus niet vermeld."
+        },
+        "failed": "Uw bestsellers konden nu niet worden gelezen."
       },
       "capped": "{shown} van {total} producten worden getoond: elk product dat AI heeft getoond of bezoeken naar heeft gestuurd, gevolgd door de rest.",
       "more": "Nog {count} tonen",

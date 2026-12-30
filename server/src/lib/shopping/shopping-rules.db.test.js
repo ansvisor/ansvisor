@@ -73,6 +73,10 @@ describe.skipIf(!bin)('the catalog rules on a real Postgres', () => {
     psql('-f', migration('shopping_sold_out_products'));
     psql('-f', fixture('price-differences.sql'));
     psql('-f', fixture('sold-out-products.sql'));
+    psql('-f', fixture('best-sellers.sql'));
+    // Twice: a migration may be applied again.
+    psql('-f', migration('shopping_best_sellers'));
+    psql('-f', migration('shopping_best_sellers'));
   }, 60_000);
 
   afterAll(() => {
@@ -139,5 +143,60 @@ describe.skipIf(!bin)('the catalog rules on a real Postgres', () => {
     const old = of('old stock, no category');
     expect(old.alternatives).toEqual([]);
     expect(Math.round((Date.now() - Date.parse(old.stock_as_of)) / 86_400_000)).toBe(9);
+  });
+
+  it('lists exactly the best sellers no answer showed, from one source of sales', () => {
+    const reads = ['e', 'f', '1'].map((brand) => read('shopping_best_sellers', brand));
+    expect(reads.map((r) => r.source)).toEqual(['store', 'analytics', 'marketplace']);
+    expect(
+      reads
+        .flatMap((r) => r.products)
+        .map((p) => p.title)
+        .sort(),
+    ).toEqual(expected('best-sellers.sql').sort());
+  });
+
+  it('adds up a product its own way: units, revenue in its main currency, stock', () => {
+    const { products, best, sold_out, unmatched } = read('shopping_best_sellers', 'e');
+    expect(products.map((p) => [p.title, p.units, p.revenue, p.currency, p.stock])).toEqual([
+      ['YES top', 12, 1000, 'TRY', 'in_stock'],
+      ['YES by its variant', 8, null, 'TRY', 'low'],
+      ['YES by its SKU', 7, 70, 'TRY', null],
+      ['YES shown long ago', 6, 60, 'TRY', 'in_stock'],
+    ]);
+    expect(products[0]).toMatchObject({
+      url: 'https://s.example/1',
+      categories: ['Kitchen > Mugs'],
+    });
+    // Shown, sold out and the twins are best sellers too; a removed product isn't.
+    expect({ best, sold_out, unmatched }).toEqual({ best: 8, sold_out: 1, unmatched: 2 });
+    const analytics = read('shopping_best_sellers', 'f');
+    expect(analytics.products[0]).toMatchObject({ units: 7, revenue: 70.5, currency: 'USD' });
+    expect(analytics.unmatched).toBe(1);
+  });
+
+  it('hands over the prompts asked in these days, and those not answered yet', () => {
+    const { prompts } = read('shopping_best_sellers', 'e');
+    expect(prompts.map((p) => [p.text, p.answered]).sort()).toEqual([
+      ['best mugs', true],
+      ['paused, answered', true],
+      ['waiting for its answers', false],
+    ]);
+  });
+
+  it('says there are no sales, and nothing to who cannot see the brand', () => {
+    expect(read('shopping_best_sellers', '2')).toMatchObject({
+      source: null,
+      best: 0,
+      products: [],
+      prompts: [],
+    });
+    const refused = psql(
+      '-c',
+      "set request.jwt.claim.role = 'authenticated'",
+      '-c',
+      "select public.shopping_best_sellers('00000000-0000-0000-0000-00000000000e') is null",
+    );
+    expect(refused.trim()).toBe('t');
   });
 });

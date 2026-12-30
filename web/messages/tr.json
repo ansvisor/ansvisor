@@ -24819,6 +24819,7 @@
       "views": {
         "all": "Tümü",
         "never": "Hiç gösterilmedi",
+        "bestSellers": "Çok satan, AI'da yok",
         "notClicked": "Gösterildi, tıklanmadı",
         "notBought": "Tıklandı, satın alınmadı",
         "topSellers": "AI kaynaklı en çok satanlar"
@@ -24855,6 +24856,60 @@
         "notClicked": "Sayfasına bir AI ziyareti gerçekleşmeden gösterilen hiçbir ürün olmadı.",
         "notBought": "Sipariş olmadan AI ziyareti alan hiçbir ürün olmadı.",
         "topSellers": "Bu dönemde bir ürün sayfasından başlayan AI ziyaretlerinden hiç sipariş gelmedi."
+      },
+      "bestSellers": {
+        "columns": {
+          "units": "Satılan · {days} gün",
+          "revenue": "Ciro",
+          "stock": "Stok",
+          "asked": "AI'a soruldu mu?"
+        },
+        "stock": {
+          "in_stock": "Stokta",
+          "low": "Az kaldı"
+        },
+        "asked": {
+          "never": "Kategorisi {count, plural, other {# promptta}} soruldu, <b>hiç gösterilmedi</b>",
+          "waiting": "Kategorisini soran {count, plural, other {# prompt}} var, henüz yanıt yok",
+          "none": "Kategorisini soran prompt yok"
+        },
+        "improve": "İyileştir",
+        "improveLabel": "{product} sayfasını iyileştir",
+        "addPrompt": "Prompt ekle",
+        "addPromptLabel": "{product} için prompt ekle",
+        "period": "Son {days} gün, tüm platformlar ve bölgeler",
+        "source": {
+          "store": "Satışlar: mağazanızın siparişleri",
+          "analytics": "Satışlar: Google Analytics",
+          "marketplace": "Satışlar: pazaryeri siparişleriniz"
+        },
+        "aboutLabel": "Bu liste hakkında",
+        "about": "En çok satan {count} ürününüzden, aynı sürede hiçbir AI yanıtında ürün kartı çıkmayanlar. Yukarıdaki filtreler bu listeyi değiştirmez. Tükenen ürünler listelenmez.",
+        "match": "Bir prompt, ürünün kategorisindeki ya da adındaki kelimeleri içeriyorsa veya bunlardan önerildiyse sayılır.",
+        "connect": {
+          "title": "Satışlarınızı bağlayın",
+          "text": "Hangi ürünün çok sattığını Google Analytics'teki ürün satışlarından ya da bağlı mağazanızdan okuruz.",
+          "button": "Bağla"
+        },
+        "noSales": {
+          "title": "Son {days} günde ürün satışı yok",
+          "text": "Bağlı kaynaklarınızda bu döneme ait ürün satışı henüz yok. Google Analytics'in bunları göndermesi için e-ticaret izlemesi gerekir."
+        },
+        "noMatch": {
+          "title": "Satışlarınız henüz kataloğunuzla eşleşmiyor",
+          "text": "Son {days} günde satılan {count, plural, other {# ürün}} SKU, GTIN ya da ada göre kataloğunuzda bulunamadı."
+        },
+        "allShown": {
+          "title": "Çok satan ürünleriniz AI'da görünüyor",
+          "text": "En çok satan {count, plural, other {# ürününüzün}} hepsi son {days} günde en az bir AI yanıtında yer aldı.",
+          "inStock": "En çok satan ürünlerinizden stokta olanların hepsi son {days} günde en az bir AI yanıtında yer aldı."
+        },
+        "foot": {
+          "listed": "En çok satan {count, plural, other {# üründen}} {listed} tanesi.",
+          "soldOut": "{count, plural, other {# ürün}} daha var ama tükendi.",
+          "unmatched": "{count, plural, other {# ürünün}} satışı kataloğunuzla eşleşmedi, listeye alınmadı."
+        },
+        "failed": "Çok satan ürünleriniz şu anda okunamadı."
       },
       "capped": "{total} üründen {shown} tanesi gösteriliyor: AI'ın gösterdiği veya ziyaret gönderdiği her bir ürün ve ardından diğerleri.",
       "more": "{count} tane daha göster",

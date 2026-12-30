@@ -121,6 +121,8 @@ export const VISIBILITY_READS = [
   'shoppingOrders',
   'shoppingDestinations',
   'shoppingProducts',
+  // The store's best sellers AI never shows (#4262).
+  'shoppingBestSellers',
   'shoppingOwnProducts',
   'shoppingCategories',
   'shoppingActionResults',
@@ -247,6 +249,8 @@ export const getShoppingAiOrders = via<typeof shopping.getShoppingAiOrders>('sho
 export const getShoppingDestinations =
   via<typeof shoppingPage.getShoppingDestinations>('shoppingDestinations');
 export const getShoppingProducts = via<typeof shopping.getShoppingProducts>('shoppingProducts');
+export const getShoppingBestSellers =
+  via<typeof shopping.getShoppingBestSellers>('shoppingBestSellers');
 export const getOwnProducts = via<typeof shopping.getOwnProducts>('shoppingOwnProducts');
 export const getShoppingCategories =
   via<typeof shopping.getShoppingCategories>('shoppingCategories');

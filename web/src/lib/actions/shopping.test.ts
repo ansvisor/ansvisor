@@ -105,6 +105,7 @@ import {
   getShoppingMerchantSplit,
   getShoppingOverview,
   getShoppingPriceDifferences,
+  getShoppingBestSellers,
   getShoppingSoldOutProducts,
 } from './shopping';
 
@@ -450,5 +451,22 @@ describe('getShoppingSoldOutProducts', () => {
     expect(fn).toBe('shopping_sold_out_products');
     expect(args.p_regions).toEqual(['US']);
     expect(args.p_days).toBe(7);
+  });
+});
+
+describe('getShoppingBestSellers', () => {
+  it('reads the 50 best sellers of the last 30 days', async () => {
+    rpcData.shopping_best_sellers = {
+      source: 'analytics',
+      best: 50,
+      products: [{ product_id: 'p1', title: 'Down Coat', units: 9 }],
+    };
+    const read = await getShoppingBestSellers('brand-1');
+
+    expect(read).toMatchObject({ source: 'analytics', best: 50, products: [{ units: 9 }] });
+    expect(rpcCalls[0]).toMatchObject({
+      fn: 'shopping_best_sellers',
+      args: { p_brand_id: 'brand-1', p_days: 30, p_limit: 50 },
+    });
   });
 });

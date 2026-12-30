@@ -13248,6 +13248,14 @@ export type Database = {
           week_start: string
         }[]
       }
+      shopping_best_sellers: {
+        Args: {
+          p_brand_id: string
+          p_days?: number
+          p_limit?: number
+        }
+        Returns: Json
+      }
       shopping_filter_options: {
         Args: { p_brand_id: string }
         Returns: {
