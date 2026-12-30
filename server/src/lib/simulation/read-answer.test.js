@@ -109,6 +109,41 @@ describe('toReadings', () => {
     expect(readings.find((r) => r.id === 'r1')).toMatchObject({ quote: null, price: null });
   });
 
+  it('knows a name in italics or bold, and a quote with other dashes', () => {
+    const job = jobOf({ response: 'Pick _Dorukan_ or **Kuzeyli** – both well‑made.' });
+    const [a, b] = [codeOf(job, 'r1'), codeOf(job, 'own')];
+    expect(a && b).toBeTruthy();
+    const quote = `**${b}** - both well-made`;
+    const readings = toReadings({ brands: [row(b, { quote })] }, job.prepared, shopNeeds);
+    expect(readings.find((r) => r.own).quote).toContain('Kuzeyli');
+  });
+
+  it('keeps the tracked brands of a long list, and ten others at most', () => {
+    const names = Array.from({ length: 14 }, (_, i) => `Marka${i}`);
+    const job = jobOf({ response: `${names.join(', ')}, Kuzeyli.` });
+    const rows = [...names, codeOf(job, 'own')].map((n) => row(n));
+    const readings = toReadings({ brands: rows }, job.prepared, shopNeeds);
+    expect(readings).toHaveLength(11);
+    expect(readings.at(-1)).toMatchObject({ own: true, tell: 'recommended' });
+  });
+
+  it("finds a name written with another hyphen, or with a note the answer doesn't have", () => {
+    const { prepared } = jobOf({ response: 'Try geo‑audit or _Sesli Pro_.' });
+    const readings = toReadings(
+      { brands: [row('geo-audit'), row('Sesli Pro (Beta)')] },
+      prepared,
+      shopNeeds,
+    );
+    expect(readings.map((r) => r.name)).toEqual(['geo-audit', 'Sesli Pro']);
+  });
+
+  it('gives an untracked company one id with and without its bracketed note', () => {
+    const idOf = (name) =>
+      toReadings({ brands: [row(name)] }, jobOf({ response: `${name}.` }).prepared, shopNeeds)[0]
+        .id;
+    expect(idOf('Sesli Pro (Beta)')).toBe(idOf('Sesli Pro'));
+  });
+
   it('keeps a tracked brand the notes leave out, as only mentioned', () => {
     const job = jobOf(shop);
     const readings = toReadings({ brands: [] }, job.prepared, shopNeeds);
@@ -169,6 +204,7 @@ describe('readAnswer', () => {
     const { brands } = await readAnswer(jobOf(shop), { modelId: 'anthropic/x', call });
     const [, schema, prompt] = call.mock.calls[0];
     expect(prompt).toContain('n1: Kara ve suya uygun');
+    expect(prompt).toContain('<always>Brand A, Brand B</always>');
     expect(prompt).not.toMatch(/Kuzeyli|Dorukan/);
     expect(schema.safeParse({ brands: [row('X')] }).success).toBe(true);
     expect(brands).toHaveLength(2);

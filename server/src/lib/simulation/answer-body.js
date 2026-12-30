@@ -39,6 +39,17 @@ export function withoutLinks(text) {
   return { text: out + text.slice(at), links };
 }
 
+/**
+ * Without Markdown's bold and italics: "_Acme_" is Acme. An underscore inside
+ * a word stays. Special hyphens and spaces become the plain ones names have.
+ */
+export const plainText = (text) =>
+  text
+    .replace(/[\u2010\u2011]/g, '-')
+    .replace(/[\u00a0\u202f]/g, ' ')
+    .replace(/[*`]+/g, '')
+    .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '');
+
 /** A, B … Z, AA, AB … */
 const letters = (i) =>
   (i < 26 ? '' : letters(Math.floor(i / 26) - 1)) + String.fromCharCode(65 + (i % 26));
@@ -65,7 +76,8 @@ const onSite = (host, domains) =>
  */
 export function prepareAnswer(result, brand, competitors) {
   const cleaned = cleanAnswerText(result.response ?? '', result.citations ?? []);
-  const { text: whole, links } = withoutLinks(withoutClosingLinks(withoutAnswerSources(cleaned)));
+  const body = plainText(withoutClosingLinks(withoutAnswerSources(cleaned)));
+  const { text: whole, links } = withoutLinks(body);
   const text = whole.slice(0, MAX_CHARS);
 
   const entities = [
