@@ -2715,6 +2715,10 @@
         "title": "La cobertura cayó en {name}",
         "description": "Ahora aparece en el {to}% de sus {prompts, plural, one {# prompt} other {# prompts}}, frente al {from}% anterior."
       },
+      "topic_unsteady": {
+        "title": "A veces nombrada: {name}",
+        "description": "La IA le nombra unos días y otros no en {prompts, plural, one {# Prompt} other {# Prompts}}: en el {to}% de las respuestas de los últimos 7 días y en el {from}% de los últimos 30."
+      },
       "platform_slipping": {
         "title": "La Visibilidad está disminuyendo en {name}",
         "description": "Su tasa de menciones bajó del {from}% al {to}% en comparación con la semana anterior."
@@ -4547,6 +4551,13 @@
         "titleGeneric": "Aumente la visibilidad del tema",
         "description": "Aparece en parte de los prompts de este tema; el resto no tiene cobertura.",
         "goal": "Cubra los prompts y subtemas pendientes del tema."
+      },
+      "steady_topic_visibility": {
+        "title": "Aparezca siempre en {targets}",
+        "topicTitle": "Refuerce su página: {topic}",
+        "titleGeneric": "Aparezca siempre",
+        "description": "La IA ya le nombra en parte de estas respuestas. Una página más sólida puede lograr que sea en todas.",
+        "goal": "Aparecer en al menos el 70% de estas respuestas durante una semana."
       },
       "capture_fanout_opportunities": {
         "title": "Aproveche las oportunidades de fan-out en {targets}",

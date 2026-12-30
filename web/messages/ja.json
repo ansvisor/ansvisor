@@ -2715,6 +2715,10 @@
         "title": "{name}のカバレッジが急落しました",
         "description": "このトピックの{prompts, plural, other {#件のPrompt}}における表示率が、{from}%から{to}%に急落しました。"
       },
+      "topic_unsteady": {
+        "title": "ときどき言及：{name}",
+        "description": "{prompts, plural, other {#件のPrompt}}で、AIは日によって貴社を挙げたり挙げなかったりしています。直近7日間の回答の{to}%、過去30日間の{from}%です。"
+      },
       "platform_slipping": {
         "title": "{name}での露出度が低下しています",
         "description": "前週と比較して、言及率が{from}%から{to}%に低下しました。"
@@ -4542,6 +4546,13 @@
         "titleGeneric": "トピックの露出度を拡大する",
         "description": "このトピックのPromptの一部には表示されていますが、残りはカバーされていません。",
         "goal": "トピック内で不足しているPromptやサブトピックをカバーします。"
+      },
+      "steady_topic_visibility": {
+        "title": "{targets}で毎回挙げられるようにする",
+        "topicTitle": "ページを強化する：{topic}",
+        "titleGeneric": "毎回挙げられるようにする",
+        "description": "AIはすでにこれらの回答の一部で貴社を挙げています。ページを強化すれば、すべての回答に広げられる可能性があります。",
+        "goal": "1週間、これらの回答の70%以上で挙げられること。"
       },
       "capture_fanout_opportunities": {
         "title": "{targets}全体のfan-out機会を獲得する",

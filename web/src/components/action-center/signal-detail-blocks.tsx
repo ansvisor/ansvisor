@@ -662,11 +662,13 @@ function useFigureText(period: ChangePeriod) {
     return [
       t(`metrics.${figure.metric}`),
       overTime && name ? name : null,
-      t(`roles.${figure.role}`, {
-        name: name || t('roles.unnamed'),
-        // Only a before and an after say their days: "previous 14 days".
-        days: PERIOD_DAYS[period] ?? '',
-      }),
+      figure.role === 'window'
+        ? t(`periods.${figure.window ?? period}`)
+        : t(`roles.${figure.role}`, {
+            name: name || t('roles.unnamed'),
+            // Only a before and an after say their days: "previous 14 days".
+            days: PERIOD_DAYS[period] ?? '',
+          }),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -749,7 +751,7 @@ function FigureRow({ figures, period }: { figures: SignalFigure[]; period: Chang
     <div className="flex flex-wrap gap-2">
       {figures.map((figure) => (
         <FigureBox
-          key={figure.role + (figure.subject ?? '')}
+          key={figure.role + (figure.window ?? figure.subject ?? '')}
           label={label(figure)}
           value={value(figure, figure.role === 'change')}
         />

@@ -2715,6 +2715,10 @@
         "title": "Abdeckung in {name} gesunken",
         "description": "Sie erscheinen jetzt in {to}% der zugehörigen {prompts, plural, one {# Prompt} other {# Prompts}}, gesunken von {from}%."
       },
+      "topic_unsteady": {
+        "title": "Manchmal genannt: {name}",
+        "description": "KI nennt Sie bei {prompts, plural, one {# Prompt} other {# Prompts}} an manchen Tagen und an anderen nicht: in {to} % der Antworten der letzten 7 Tage, in {from} % der letzten 30 Tage."
+      },
       "platform_slipping": {
         "title": "Sichtbarkeit auf {name} lässt nach",
         "description": "Ihre Erwähnungsrate ist im Vergleich zur Vorwoche von {from}% auf {to}% gesunken."
@@ -4553,6 +4557,13 @@
         "titleGeneric": "Themen-Sichtbarkeit ausbauen",
         "description": "Sie erscheinen bei einem Teil der Prompts dieses Themas; der Rest ist nicht abgedeckt.",
         "goal": "Decken Sie die fehlenden Prompts und Unterthemen des Themas ab."
+      },
+      "steady_topic_visibility": {
+        "title": "Jedes Mal genannt werden bei {targets}",
+        "topicTitle": "Stärken Sie Ihre Seite: {topic}",
+        "titleGeneric": "Jedes Mal genannt werden",
+        "description": "KI nennt Sie bereits in einem Teil dieser Antworten. Eine stärkere Seite kann daraus jede Antwort machen.",
+        "goal": "Eine Woche lang in mindestens 70 % dieser Antworten genannt werden."
       },
       "capture_fanout_opportunities": {
         "title": "Fan-out-Chancen bei {targets} nutzen",

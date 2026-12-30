@@ -104,6 +104,7 @@ const KIND_CHANGE = {
   audit_low_score: 'issue',
   cited_page_uncrawled: 'issue',
   // Ground to win.
+  topic_unsteady: 'opportunity',
   page_opportunity: 'opportunity',
   ai_landing_page_winner: 'opportunity',
   bridge_link_gap: 'opportunity',

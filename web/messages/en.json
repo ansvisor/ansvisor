@@ -2715,6 +2715,10 @@
         "title": "Coverage dropped in {name}",
         "description": "You now appear on {to}% of its {prompts, plural, one {# prompt} other {# prompts}}, down from {from}%."
       },
+      "topic_unsteady": {
+        "title": "Sometimes named: {name}",
+        "description": "AI names you on some days and not on others for {prompts, plural, one {# prompt} other {# prompts}}: in {to}% of the last 7 days’ answers, {from}% of the last 30 days’."
+      },
       "platform_slipping": {
         "title": "Visibility slipping on {name}",
         "description": "Your mention rate slipped from {from}% to {to}% against the week before."
@@ -4537,6 +4541,13 @@
         "titleGeneric": "Expand topic visibility",
         "description": "You appear on part of this topic’s prompts; the rest is uncovered.",
         "goal": "Cover the topic’s missing prompts and subtopics."
+      },
+      "steady_topic_visibility": {
+        "title": "Get named every time across {targets}",
+        "topicTitle": "Strengthen your page: {topic}",
+        "titleGeneric": "Get named every time",
+        "description": "AI already names you in some of these answers. A stronger page can make it every answer.",
+        "goal": "Be named in at least 70% of these answers for a week."
       },
       "capture_fanout_opportunities": {
         "title": "Capture fan-out opportunities across {targets}",

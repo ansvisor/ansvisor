@@ -287,6 +287,25 @@ describe('signalWhereFields', () => {
   });
 });
 
+describe('signalChange for a topic named only sometimes', () => {
+  it('sets the 30 days beside the last 7, with no before and after', () => {
+    const unsteady = signal({
+      kind: 'topic_unsteady',
+      payload: { entity: 'prompts', targets: [{ id: 'p1' }] },
+      previousValue: 50,
+      currentValue: 30,
+      changeValue: null,
+    });
+    expect(signalChange(unsteady)).toEqual({
+      period: 'last_30_days',
+      figures: [
+        { metric: 'mention_rate', role: 'window', value: 50, window: 'last_30_days' },
+        { metric: 'mention_rate', role: 'window', value: 30, window: 'last_7_days' },
+      ],
+    });
+  });
+});
+
 describe('signalLinks', () => {
   it('points at the answers behind a signal, or the page that shows its source', () => {
     expect(signalLinks(lostCitation)).toEqual([

@@ -18,6 +18,8 @@ export const LIBRARY_SIGNAL_KINDS = {
   topic_uncovered: { stateKey: 'gap', positive: false },
   topic_slipping: { stateKey: 'slipping', positive: false },
   topic_drop: { stateKey: 'dropped', positive: false },
+  // Named on some days and not on others (server 00803).
+  topic_unsteady: { stateKey: 'opportunity', positive: false },
   platform_slipping: { stateKey: 'slipping', positive: false },
   platform_drop: { stateKey: 'dropped', positive: false },
   country_gap: { stateKey: 'gap', positive: false },
