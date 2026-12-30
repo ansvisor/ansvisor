@@ -36,6 +36,7 @@ import { Badge } from '@/components/ui/badge';
 import { WorkStatusBadge } from '@/components/prompts/work-status';
 import type { PromptWorkStatus } from '@/lib/actions/prompt-workflow';
 import { Button } from '@/components/ui/button';
+import { GOLD_BUTTON } from '@/components/ui/gold-button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -934,13 +935,14 @@ function AnswerQuote({ platform: p, promptId }: { platform: PlatformPositions; p
       <blockquote className="rounded-e-md border-s-[3px] border-gold bg-muted px-3 py-2 text-xs leading-relaxed text-foreground">
         <QuoteText segments={p.latestQuote} />
       </blockquote>
-      <figcaption className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span className="text-muted-foreground">{t('label')}</span>
         <Link
           href={promptAnswersHref(promptId, p.latest?.id)}
           aria-label={t('seeFullLabel', { platform: p.label })}
-          className="font-medium text-foreground underline underline-offset-2 hover:text-muted-foreground"
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), GOLD_BUTTON)}
         >
+          <MessageSquareText />
           {t('seeFull')}
         </Link>
       </figcaption>
