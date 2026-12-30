@@ -43,7 +43,7 @@ const CHANNELS: NotifyChannel[] = ['inbox_email', 'inbox', 'inbox_slack'];
 const LANGUAGES: AnswerLanguage[] = ['en', 'tr', 'de', 'fr', 'es', 'it', 'pt', 'nl'];
 
 const SELECT =
-  'h-7 rounded-lg border bg-background px-2 text-[12.5px] text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
+  'select-arrow h-7 rounded-lg border bg-background px-2 text-[12.5px] text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 /** One setting (mockup `.srow2`): its name and a muted line, the control on the right. */
 function Row({ label, note, children }: { label: string; note: string; children: ReactNode }) {

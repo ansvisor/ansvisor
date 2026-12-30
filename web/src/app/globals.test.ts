@@ -69,3 +69,24 @@ describe('motion’s own rules (mockup idea 17)', () => {
     );
   });
 });
+
+describe('native selects (owner, 31 Dec 2026)', () => {
+  const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
+  const rule = css.slice(css.indexOf('@utility select-arrow {')).split('\n}')[0];
+
+  it('draw their arrow 12px in from the border, on the left in right-to-left languages', () => {
+    expect(rule).toContain('appearance: none;');
+    expect(rule).toContain('background-position: right 12px center;');
+    expect(rule).toMatch(/:dir\(rtl\) \{\s*background-position: left 12px center;/);
+  });
+
+  it('take the arrow in each theme’s muted text colour', () => {
+    const light = css.slice(css.indexOf('.light {')).split('\n}')[0];
+    const dark = css.slice(css.indexOf('.dark {')).split('\n}')[0];
+    for (const theme of [light, dark]) {
+      const muted = /--muted-foreground: #([0-9a-f]{6});/.exec(theme)?.[1];
+      expect(muted).toBeTruthy();
+      expect(theme).toContain(`stroke='%23${muted}'`);
+    }
+  });
+});

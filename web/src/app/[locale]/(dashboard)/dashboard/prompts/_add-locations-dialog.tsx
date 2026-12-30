@@ -319,7 +319,7 @@ export function AddLocationsDialog({
                       setTopic(e.target.value);
                       setScope('topic');
                     }}
-                    className="h-7 max-w-[160px] rounded-md border bg-background px-1.5 text-xs"
+                    className="select-arrow h-7 max-w-[160px] rounded-md border bg-background px-1.5 text-xs"
                   >
                     {topics.map((name) => (
                       <option key={name} value={name}>

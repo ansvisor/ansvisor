@@ -29,7 +29,7 @@ import { cn } from '@/lib/utils';
 import { ClassBadge } from './class-badge';
 
 const SELECT =
-  'h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
+  'select-arrow h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
 
 interface Page {
   isAdmin: boolean;
