@@ -115741,7 +115741,8 @@ create table if not exists public.simulation_audiences (
   -- What choosing a brand means here: a shop's is bought from, a clinic visited.
   choice text not null default 'choose'
     check (choice in ('choose', 'buy', 'book', 'visit', 'try', 'apply', 'contact', 'subscribe')),
-  -- [{ id, name, description, share, priorities, budget, mustHave, readDepth, aiTrust, threshold }]
+  -- [{ id, name, description, share, priorities, spends, budget, mustHave, readDepth, aiTrust,
+  --    threshold }]
   personas jsonb not null default '[]'::jsonb check (jsonb_typeof(personas) = 'array'),
   -- A person changed it: it is never written over.
   edited_at timestamptz,
