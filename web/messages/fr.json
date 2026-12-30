@@ -23001,6 +23001,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Langue de la réponse",
+      "otherLanguage": "Dans une autre langue",
+      "answeredIn": "Réponse en {language}",
+      "formLabel": "Comment votre nom apparaît",
+      "form": {
+        "list": "Dans une liste",
+        "text": "Dans une phrase",
+        "table": "Dans un tableau"
+      },
+      "label": "Dans la réponse",
+      "clear": "Effacer",
+      "placeLabel": "Où votre nom apparaît en premier",
+      "place": {
+        "beginning": "Au début",
+        "middle": "Au milieu",
+        "end": "À la fin"
+      }
+    },
     "chat": {
       "leastPlatform": "Quelle plateforme d'IA nous mentionne le moins, et pourquoi ?",
       "insteadOfUs": "Quels concurrents sont mentionnés à notre place ?",
@@ -23030,6 +23049,46 @@
       "searchAnswers": "Rechercher des Prompts"
     },
     "overview": {
+      "language": {
+        "title": "Réponses dans une autre langue",
+        "tip": "Les réponses arrivées dans une autre langue que leur prompt, qu'elles vous citent ou non. Une réponse courte, mélangée ou peu claire n'est pas marquée, et les noms de marques et de produits ne comptent pas. Aucun score ne change.",
+        "none": "Sur {read, plural, one {# réponse} other {# réponses}}, aucune n'est arrivée dans une autre langue que son prompt.",
+        "lead": "{other, plural, one {# réponse sur {read} est arrivée} other {# réponses sur {read} sont arrivées}} dans une autre langue que le prompt.",
+        "of": "{other} sur {read}",
+        "see": "Voir",
+        "seeRow": "Voir les réponses de {name} dans une autre langue"
+      },
+      "naming": {
+        "language": "Langue",
+        "view": "Vue",
+        "where": "Où",
+        "how": "Comment"
+      },
+      "forms": {
+        "title": "Comment les réponses vous citent",
+        "tip": "La part des réponses qui vous citent dans une liste, dans une phrase (titres compris) ou dans un tableau. Une réponse qui le fait de deux façons compte dans les deux : le total peut donc dépasser 100 %.",
+        "meaning": "Dans une liste ou un tableau, vous êtes à côté d'autres marques. Dans une phrase, la réponse dit quelque chose de vous.",
+        "unknown": "Format inconnu",
+        "unknownTip": "La plupart des réponses de cette plateforme sont arrivées sans mise en forme : impossible de distinguer les listes et les tableaux des phrases.",
+        "gaps": "{count, plural, one {# prompt montre} other {# prompts montrent}} un concurrent dans une liste ou un tableau, et jamais vous",
+        "show": "Afficher",
+        "hide": "Masquer",
+        "open": "Ouvrir",
+        "openPrompt": "Ouvrir la réponse à « {prompt} »",
+        "first": "{count, plural, one {Le premier est affiché.} other {Les # premiers sont affichés.}}",
+        "failed": "Le chargement a échoué. Actualisez la page pour réessayer."
+      },
+      "place": {
+        "title": "Votre place dans la réponse",
+        "tip": "Où votre nom apparaît en premier, par tiers du texte visible. Les liens et la liste des sources ne comptent pas. Les réponses de moins de 60 mots sont exclues. La position est différente : elle indique combien de marques une réponse cite avant vous.",
+        "countedFrom": "Compté depuis le {day}",
+        "notYet": "Les réponses sont comptées ici à partir de votre prochaine exécution de suivi.",
+        "lead": "Dans {share} {answers, plural, one {de la # réponse qui vous cite} other {des # réponses qui vous citent}}, votre nom apparaît au début.",
+        "byPlatform": "Par plateforme",
+        "withCompetitors": "Vous et vos concurrents",
+        "all": "Tout afficher",
+        "less": "Afficher moins"
+      },
       "sectionLabel": "Aperçu des Mentions",
       "loadError": "Impossible de charger l'aperçu",
       "unavailable": "Les chiffres de Mentions ne sont pas encore disponibles. Ils apparaîtront dès que les données de Mentions auront été préparées.",
@@ -24687,7 +24746,7 @@
       "title": "Prix différents de votre catalogue",
       "description": "Vos produits dont le prix dans une réponse d'IA n'est pas celui de votre catalogue, sur les {days} derniers jours.",
       "infoLabel": "Comment les prix sont comparés",
-      "info": "Seules comptent les fiches qui mènent à votre propre site, pas celles des revendeurs ou des places de marché. Les prix sont comparés dans la même devise et le même pays, avec votre prix soldé s'il y en a un. Les écarts de 1 % ou moins ne comptent pas. Les réponses antérieures au dernier changement de votre prix sont ignorées.",
+      "info": "Seules comptent les fiches qui mènent à votre propre site, pas celles des revendeurs ou des places de marché. Les prix sont comparés dans la devise propre à chaque pays ; votre prix et votre prix soldé sont tous deux considérés comme justes. Les écarts de 1 % ou moins ne comptent pas. Les réponses antérieures au dernier changement de votre prix sont ignorées.",
       "higher": "{amount} de plus · {percent}",
       "lower": "{amount} de moins · {percent}",
       "inAnswer": "Dans la réponse d'IA",

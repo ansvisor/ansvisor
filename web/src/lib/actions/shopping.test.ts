@@ -428,7 +428,6 @@ describe('getShoppingPriceDifferences', () => {
     const { fn, args } = rpcCalls[0];
     expect(fn).toBe('shopping_price_differences');
     expect(args.p_platforms).toEqual(['chatgpt']);
-    const days = (Date.now() - Date.parse(args.p_from as string)) / 86_400_000;
-    expect(Math.round(days)).toBe(7);
+    expect(args.p_days).toBe(7);
   });
 });

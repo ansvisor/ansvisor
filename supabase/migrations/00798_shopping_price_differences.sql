@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00786: prices in AI answers that differ from the catalog (#4232)
+-- 00798: prices in AI answers that differ from the catalog (#4232)
 -- ============================================================================
 -- Product Visibility links an AI shopping card to its catalog product
 -- (00360), but never compared the brand's own card with its own price.
@@ -14,11 +14,13 @@
 --
 -- Schema and functions only: the column is nullable with no default.
 
+set lock_timeout = '5s';
+
 alter table public.catalog_variants
   add column if not exists price_changed_at timestamptz;
 
 comment on column public.catalog_variants.price_changed_at is
-  'When price, sale_price or currency last changed (00786). Null: not since updated_at.';
+  'When price, sale_price or currency last changed (00798). Null: not since updated_at.';
 
 create or replace function public.catalog_variant_price_changed()
 returns trigger
@@ -45,25 +47,79 @@ create trigger catalog_variants_price_changed
   before update on public.catalog_variants
   for each row execute function public.catalog_variant_price_changed();
 
+-- ─── Countries and currencies ───────────────────────────────────────────────
+
+-- A location or country as a two-letter code: "US-CA" → "US", " de " → "DE",
+-- "UK" → "GB". Null for none.
+create or replace function public.shopping_country(p_text text)
+returns text
+language sql
+immutable
+parallel safe
+as $$
+  select case c when '' then null when 'UK' then 'GB' else c end
+  from (select upper(split_part(btrim(coalesce(p_text, '')), '-', 1)) as c) x
+$$;
+
+-- Whether a price in this currency is the country's own money. A bare "$" is
+-- stored as USD and a "¥" as JPY wherever the answer was given, so a USD
+-- price on a Canadian answer may be Canadian dollars: it can't be trusted.
+-- A currency's code starts with its country's; the euro and the countries
+-- that use the US dollar as their own are listed. One the list misses is not
+-- compared, never compared wrongly.
+create or replace function public.shopping_currency_fits(p_currency text, p_country text)
+returns boolean
+language sql
+immutable
+parallel safe
+as $$
+  select coalesce(
+    left(p_currency, 2) = p_country
+    or (p_currency = 'EUR' and p_country in (
+      'AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU',
+      'LV', 'MT', 'NL', 'PT', 'SI', 'SK', 'AD', 'MC', 'ME', 'SM', 'VA', 'XK'))
+    or (p_currency = 'USD' and p_country in ('EC', 'PR', 'SV')), false)
+$$;
+
+revoke all on function public.shopping_country(text) from public, anon;
+revoke all on function public.shopping_currency_fits(text, text) from public, anon;
+grant execute on function public.shopping_country(text) to authenticated, service_role;
+grant execute on function public.shopping_currency_fits(text, text) to authenticated, service_role;
+
+-- ─── The rule ───────────────────────────────────────────────────────────────
+
 -- The brand's products whose latest price in AI answers isn't the catalog's.
 --
 -- A card counts when it is the brand's own product, matched to a live
--- catalog product, and sends shoppers to the brand's own site. It is compared
--- with the product's live variants in the same currency, sold in the card's
--- country (a variant that names no country is sold in all). A variant's price
--- is its sale price when one is under the price. A card doesn't say which
--- variant it shows, so one at any of their prices, within 1%, is right. One
--- answered before any of those prices last changed is skipped.
+-- catalog product, sends shoppers to the brand's own site and has a price in
+-- its country's own currency (an answer with no location is asked from the
+-- US). It is compared with the product's live variants in that currency
+-- which are sold in that country:
+--
+--   * a variant with target countries: when they name the card's;
+--   * one with none (stores and Merchant Center never say): only in the
+--     brand's own country, or, for a currency the brand's own country doesn't
+--     use, in the country the currency is named after. A store may ask
+--     different prices in two countries that share a currency, and the
+--     catalog's one price doesn't say whose it is.
+--
+-- A card doesn't say which variant it shows, and a feed can carry a sale
+-- that hasn't begun or has ended, so a card within 1% of any variant's price
+-- or sale price is right. A card answered before one of those prices last
+-- changed, or before a variant left the catalog, is skipped.
 --
 -- Platforms answer at different moments of a run, so the latest card is taken
 -- per platform and country; a product is listed when one of those differs,
--- by the newest that does. `days`: the days a card differed since p_from.
+-- by the newest that does.
+--
+-- Read over the last p_days days by date (UTC), today's included, so `days`,
+-- the days a card differed, is never more than p_days.
 --
 -- Returns { compared, total, products }: products compared, products that
 -- differ, and up to 100 of those, the most days first.
 create or replace function public.shopping_price_differences(
   p_brand_id uuid,
-  p_from timestamptz,
+  p_days integer default 7,
   p_platforms text[] default null,
   p_regions text[] default null,
   p_chatgpt_regions text[] default null
@@ -75,14 +131,21 @@ security definer
 set search_path to 'public'
 set plan_cache_mode to 'force_custom_plan'
 as $$
+declare
+  v_from timestamptz := ((now() at time zone 'utc')::date
+    - (least(greatest(coalesce(p_days, 7), 1), 90) - 1))::timestamp at time zone 'utc';
+  v_home text;
 begin
   if auth.role() is distinct from 'service_role'
     and not public.can_access_brand(p_brand_id) then
     return jsonb_build_object('compared', 0, 'total', 0, 'products', '[]'::jsonb);
   end if;
 
+  select public.shopping_country(b.region) into v_home
+  from public.brands b where b.id = p_brand_id;
+
   return (
-    with cards as (
+    with own_cards as (
       select
         c.id,
         c.prompt_result_id,
@@ -91,7 +154,7 @@ begin
         upper(btrim(c.price_currency)) as currency,
         c.platform,
         c.region,
-        upper(split_part(coalesce(c.region, ''), '-', 1)) as country,
+        coalesce(public.shopping_country(c.region), 'US') as country,
         c.merchant_url,
         c.created_at
       from public.prompt_result_shopping_cards c
@@ -101,21 +164,34 @@ begin
         and c.matched_brand_role = 'own'
         and c.merchant_kind = 'own'
         and c.price_amount > 0
-        and nullif(btrim(c.price_currency), '') is not null
-        and c.created_at >= p_from
+        and c.created_at >= v_from
         and (p_platforms is null or c.platform = any (p_platforms))
         and (p_regions is null or c.region = any (p_regions))
         and (p_chatgpt_regions is null or c.platform <> 'chatgpt-shopping'
              or c.region = any (p_chatgpt_regions))
+    ),
+    cards as (
+      select k.*,
+        -- Where a variant that names no country can be compared.
+        case
+          when public.shopping_currency_fits(k.currency, v_home) then k.country = v_home
+          else left(k.currency, 2) = k.country
+        end as home_market
+      from own_cards k
+      where public.shopping_currency_fits(k.currency, k.country)
     ),
     -- Read per card by its product's index, not for the whole catalog.
     prices as not materialized (
       select
         v.product_id,
         v.currency,
-        v.target_countries,
         v.url,
+        case when cardinality(v.target_countries) > 0 then (
+          select array_agg(public.shopping_country(x)) from unnest(v.target_countries) x
+        ) end as countries,
         coalesce(v.price_changed_at, v.updated_at) as changed_at,
+        nullif(v.price, 0) as price,
+        nullif(v.sale_price, 0) as sale_price,
         case
           when v.sale_price > 0 and (coalesce(v.price, 0) <= 0 or v.sale_price < v.price)
             then v.sale_price
@@ -130,19 +206,28 @@ begin
     ),
     judged as (
       select k.*, near.amount as catalog_amount, near.on_sale, near.url as variant_url,
-        abs(k.amount - near.amount) > near.amount * 0.01 as differs
+        not near.fits as differs
       from cards k
       cross join lateral (
-        select x.amount, x.on_sale, x.url, max(x.changed_at) over () as changed_at
-        from prices x
-        where x.product_id = k.product_id
-          and x.currency = k.currency
-          and (x.target_countries is null or cardinality(x.target_countries) = 0
-               or k.country = '' or k.country = any (x.target_countries))
-        order by abs(x.amount - k.amount), x.amount
+        select y.amount, y.on_sale, y.url, y.fits, max(y.changed_at) over () as changed_at
+        from (
+          select x.*, coalesce(
+              abs(k.amount - x.price) <= x.price * 0.01
+              or abs(k.amount - x.sale_price) <= x.sale_price * 0.01, false) as fits
+          from prices x
+          where x.product_id = k.product_id
+            and x.currency = k.currency
+            and case when x.countries is null then k.home_market
+                else k.country = any (x.countries) end
+        ) y
+        order by y.fits desc, abs(y.amount - k.amount), y.amount
         limit 1
       ) near
       where near.changed_at <= k.created_at
+        -- A variant that has since left may be the one the card showed.
+        and not exists (
+          select 1 from public.catalog_variants gone
+          where gone.product_id = k.product_id and gone.removed_at > k.created_at)
     ),
     latest as (
       select distinct on (j.product_id, j.platform, j.country) j.*
@@ -197,10 +282,12 @@ begin
 end;
 $$;
 
-comment on function public.shopping_price_differences(uuid, timestamptz, text[], text[], text[]) is
-  'Products whose latest price on a card to the brand''s own site differs from the catalog''s by over 1%, same currency and country (#4232). Members with brand access and the service role.';
+comment on function public.shopping_price_differences(uuid, integer, text[], text[], text[]) is
+  'Products whose latest price on a card to the brand''s own site is over 1% from every price the catalog has for its country, in that country''s currency (#4232). Members with brand access and the service role.';
 
-revoke all on function public.shopping_price_differences(uuid, timestamptz, text[], text[], text[])
+revoke all on function public.shopping_price_differences(uuid, integer, text[], text[], text[])
   from public, anon;
-grant execute on function public.shopping_price_differences(uuid, timestamptz, text[], text[], text[])
+grant execute on function public.shopping_price_differences(uuid, integer, text[], text[], text[])
   to authenticated, service_role;
+
+notify pgrst, 'reload schema';

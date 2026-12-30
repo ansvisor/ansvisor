@@ -22945,6 +22945,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "回答的语言",
+      "otherLanguage": "其他语言",
+      "answeredIn": "以{language}回答",
+      "formLabel": "您的名称如何出现",
+      "form": {
+        "list": "在列表中",
+        "text": "在句子中",
+        "table": "在表格中"
+      },
+      "label": "回答中",
+      "clear": "清除",
+      "placeLabel": "您的名称首次出现的位置",
+      "place": {
+        "beginning": "开头",
+        "middle": "中间",
+        "end": "结尾"
+      }
+    },
     "chat": {
       "leastPlatform": "哪个 AI 平台提及我们的次数最少？原因是什么？",
       "insteadOfUs": "有哪些竞争对手替代我们被提及？",
@@ -22974,6 +22993,46 @@
       "searchAnswers": "搜索 Prompt"
     },
     "overview": {
+      "language": {
+        "title": "以其他语言返回的回答",
+        "tip": "返回语言与提示词不同的回答，无论是否提到您。简短、混合或不明确的回答不会标记，品牌名和产品名不计入。不会改变任何分数。",
+        "none": "{read, plural, other {# 个回答}}中，没有一个的语言与提示词不同。",
+        "lead": "{read} 个回答中有 {other, plural, other {# 个}}的语言与提示词不同。",
+        "of": "{read} 个中的 {other} 个",
+        "see": "查看",
+        "seeRow": "查看 {name} 以其他语言返回的回答"
+      },
+      "naming": {
+        "language": "语言",
+        "view": "视图",
+        "where": "位置",
+        "how": "形式"
+      },
+      "forms": {
+        "title": "回答如何提到您",
+        "tip": "在列表、句子（含标题）或表格中提到您的回答所占的比例。以两种形式提到您的回答会同时计入两者，因此合计可能超过 100%。",
+        "meaning": "在列表或表格中，您与其他品牌并列。在句子中，回答会对您有所描述。",
+        "unknown": "格式未知",
+        "unknownTip": "该平台的大多数回答没有带格式，因此无法区分列表、表格和句子。",
+        "gaps": "{count, plural, other {# 个提示词的列表或表格中有竞争对手，却从未有您}}",
+        "show": "显示",
+        "hide": "隐藏",
+        "open": "打开",
+        "openPrompt": "打开“{prompt}”的回答",
+        "first": "{count, plural, other {显示前 # 个。}}",
+        "failed": "无法加载。请刷新页面重试。"
+      },
+      "place": {
+        "title": "您在回答中的位置",
+        "tip": "按读者看到的文本三等分，显示您的名称首次出现在哪一段。链接和来源列表不计入。少于 60 个词的回答不统计。排名位置是另一项指标：它表示回答在您之前提到了多少个品牌。",
+        "countedFrom": "自 {day} 起统计",
+        "notYet": "回答将从您的下一次跟踪运行开始在此统计。",
+        "lead": "在提到您的 {answers, plural, other {# 条回答}}中，{share} 在开头就出现了您的名称。",
+        "byPlatform": "按平台",
+        "withCompetitors": "您与竞争对手",
+        "all": "显示全部",
+        "less": "收起"
+      },
       "sectionLabel": "提及概览",
       "loadError": "无法加载概览",
       "unavailable": "提及数据尚未生成。提及数据准备完毕后将显示在此处。",
@@ -24631,7 +24690,7 @@
       "title": "与目录不一致的价格",
       "description": "过去 {days} 天内，AI 回答中的价格与您目录不一致的产品。",
       "infoLabel": "价格如何比较",
-      "info": "只计算指向您自己网站的卡片，不包括经销商或电商平台的卡片。价格按相同货币和国家比较，有促销时使用促销价。1% 及以内的差异不计。您最近一次改价之前的回答会被跳过。",
+      "info": "只计算指向您自己网站的卡片，不包括经销商或电商平台的卡片。价格按各国本国货币比较，原价和促销价都视为正确。1% 及以内的差异不计。您最近一次改价之前的回答会被跳过。",
       "higher": "高 {amount} · {percent}",
       "lower": "低 {amount} · {percent}",
       "inAnswer": "AI 回答中",

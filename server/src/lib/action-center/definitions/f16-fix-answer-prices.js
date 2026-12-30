@@ -3,7 +3,7 @@
  *
  * Signal: products AI answers show, with a link to the brand's own site, at
  * another price than its catalog's, on several days of the week
- * (shopping_price_differences, 00786). A person checks that the product
+ * (shopping_price_differences, 00798). A person checks that the product
  * page, its structured data and the product feed give the same price.
  * Ansvisor changes nothing in a store or a feed.
  */

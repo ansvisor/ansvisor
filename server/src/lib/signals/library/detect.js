@@ -1180,7 +1180,7 @@ const FAMILIES = [
 
   // Products AI answers show at another price than the catalog's (#4232), on
   // cards to the brand's own site: the rule Product Visibility lists them by
-  // (shopping_price_differences, 00786), seen on several days. A brand with
+  // (shopping_price_differences, 00798), seen on several days. A brand with
   // no catalog has none.
   {
     name: 'answerPrices',
@@ -1189,7 +1189,7 @@ const FAMILIES = [
     async run(ctx) {
       const read = await rpc('shopping_price_differences', {
         p_brand_id: ctx.brandId,
-        p_from: new Date(ctx.now.getTime() - t.answerPriceWindowDays * DAY_MS).toISOString(),
+        p_days: t.answerPriceWindowDays,
       });
       const rows = (read?.products ?? []).filter(
         (row) => row.url && Number(row.days) >= t.answerPriceMinDays,

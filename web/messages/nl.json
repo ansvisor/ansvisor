@@ -22997,6 +22997,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Taal van het antwoord",
+      "otherLanguage": "In een andere taal",
+      "answeredIn": "Antwoord in het {language}",
+      "formLabel": "Hoe uw naam voorkomt",
+      "form": {
+        "list": "In een lijst",
+        "text": "In een zin",
+        "table": "In een tabel"
+      },
+      "label": "In het antwoord",
+      "clear": "Wissen",
+      "placeLabel": "Waar uw naam het eerst voorkomt",
+      "place": {
+        "beginning": "Aan het begin",
+        "middle": "In het midden",
+        "end": "Aan het eind"
+      }
+    },
     "chat": {
       "leastPlatform": "Welk AI-platform noemt ons het minst, en waarom?",
       "insteadOfUs": "Welke concurrenten worden in plaats van ons genoemd?",
@@ -23026,6 +23045,46 @@
       "searchAnswers": "Prompts zoeken"
     },
     "overview": {
+      "language": {
+        "title": "Antwoorden in een andere taal",
+        "tip": "Antwoorden die in een andere taal kwamen dan hun prompt, of ze u nu noemen of niet. Een kort, gemengd of onduidelijk antwoord wordt niet gemarkeerd, en merk- en productnamen tellen niet mee. Geen enkele score verandert.",
+        "none": "Van {read, plural, one {# antwoord} other {# antwoorden}} kwam er geen in een andere taal dan de prompt.",
+        "lead": "{other, plural, one {# van {read} antwoorden kwam} other {# van {read} antwoorden kwamen}} in een andere taal dan de prompt.",
+        "of": "{other} van {read}",
+        "see": "Bekijken",
+        "seeRow": "Antwoorden van {name} in een andere taal bekijken"
+      },
+      "naming": {
+        "language": "Taal",
+        "view": "Weergave",
+        "where": "Waar",
+        "how": "Hoe"
+      },
+      "forms": {
+        "title": "Hoe antwoorden u noemen",
+        "tip": "Het aandeel antwoorden dat u noemt in een lijst, in een zin (ook in koppen) of in een tabel. Een antwoord dat het op twee manieren doet, telt bij beide mee. Samen kan het dus meer dan 100% zijn.",
+        "meaning": "In een lijst of tabel staat u naast andere merken. In een zin zegt het antwoord iets over u.",
+        "unknown": "Opmaak onbekend",
+        "unknownTip": "De meeste antwoorden van dit platform kwamen zonder opmaak binnen, dus lijsten en tabellen zijn niet van zinnen te onderscheiden.",
+        "gaps": "{count, plural, one {# prompt toont} other {# prompts tonen}} een concurrent in een lijst of tabel, en u nooit",
+        "show": "Tonen",
+        "hide": "Verbergen",
+        "open": "Openen",
+        "openPrompt": "Antwoord op “{prompt}” openen",
+        "first": "{count, plural, one {De eerste wordt getoond.} other {De eerste # worden getoond.}}",
+        "failed": "Laden is mislukt. Vernieuw de pagina om het opnieuw te proberen."
+      },
+      "place": {
+        "title": "Uw plek in het antwoord",
+        "tip": "Waar uw naam het eerst voorkomt, per derde van de tekst die de lezer ziet. Links en de bronnenlijst tellen niet mee. Antwoorden onder de 60 woorden blijven buiten beschouwing. Positie is iets anders: hoeveel merken een antwoord vóór u noemt.",
+        "countedFrom": "Geteld sinds {day}",
+        "notYet": "Antwoorden worden hier geteld vanaf uw volgende trackingrun.",
+        "lead": "In {share} van {answers, plural, one {het # antwoord dat u noemt} other {de # antwoorden die u noemen}} staat uw naam aan het begin.",
+        "byPlatform": "Per platform",
+        "withCompetitors": "U en uw concurrenten",
+        "all": "Alles tonen",
+        "less": "Minder tonen"
+      },
       "sectionLabel": "Overzicht van vermeldingen",
       "loadError": "Kan het overzicht niet laden",
       "unavailable": "Cijfers over vermeldingen zijn nog niet beschikbaar. Ze verschijnen zodra de vermeldingsgegevens zijn verwerkt.",
@@ -24683,7 +24742,7 @@
       "title": "Prijzen die afwijken van je catalogus",
       "description": "Je producten waarvan de prijs in een AI-antwoord niet die in je catalogus is, in de laatste {days} dagen.",
       "infoLabel": "Hoe prijzen worden vergeleken",
-      "info": "Alleen kaarten die naar je eigen site leiden tellen mee, niet die van wederverkopers of marktplaatsen. Prijzen worden vergeleken in dezelfde valuta en hetzelfde land, met je actieprijs als die er is. Verschillen van 1% of minder tellen niet. Antwoorden van vóór je laatste prijswijziging worden overgeslagen.",
+      "info": "Alleen kaarten die naar je eigen site leiden tellen mee, niet die van wederverkopers of marktplaatsen. Prijzen worden vergeleken in de eigen valuta van elk land; zowel je prijs als je actieprijs geldt als juist. Verschillen van 1% of minder tellen niet. Antwoorden van vóór je laatste prijswijziging worden overgeslagen.",
       "higher": "{amount} hoger · {percent}",
       "lower": "{amount} lager · {percent}",
       "inAnswer": "In het AI-antwoord",

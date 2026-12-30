@@ -22976,6 +22976,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "The answer's language",
+      "otherLanguage": "In another language",
+      "answeredIn": "Answered in {language}",
+      "formLabel": "How your name appears",
+      "form": {
+        "list": "In a list",
+        "text": "In a sentence",
+        "table": "In a table"
+      },
+      "label": "In the answer",
+      "clear": "Clear",
+      "placeLabel": "Where your name first appears",
+      "place": {
+        "beginning": "At the beginning",
+        "middle": "In the middle",
+        "end": "At the end"
+      }
+    },
     "chat": {
       "leastPlatform": "Which AI platform mentions us least, and why?",
       "insteadOfUs": "Which competitors get mentioned instead of us?",
@@ -23005,6 +23024,46 @@
       "searchAnswers": "Search prompts"
     },
     "overview": {
+      "language": {
+        "title": "Answers in another language",
+        "tip": "Answers that came in another language than their prompt, whether they name you or not. A short, mixed or unclear answer isn't marked, and brand and product names don't count. It doesn't change any score.",
+        "none": "No answer came in another language than its prompt, of {read, plural, one {# answer} other {# answers}}.",
+        "lead": "{other, plural, one {# answer} other {# answers}} of {read} came in another language than the prompt.",
+        "of": "{other} of {read}",
+        "see": "See",
+        "seeRow": "See the answers of {name} in another language"
+      },
+      "naming": {
+        "language": "Language",
+        "view": "View",
+        "where": "Where",
+        "how": "How"
+      },
+      "forms": {
+        "title": "How answers name you",
+        "tip": "The share of answers that name you in a list, in a sentence (headings too) or in a table. An answer that does it in two ways counts in both, so the shares can add up to more than 100%.",
+        "meaning": "In a list or table you stand beside other brands. In a sentence the answer says something about you.",
+        "unknown": "Format unknown",
+        "unknownTip": "Most answers from this platform came without formatting, so lists and tables can't be told apart from sentences.",
+        "gaps": "{count, plural, one {# prompt shows a competitor in a list or table, and never you} other {# prompts show a competitor in a list or table, and never you}}",
+        "show": "Show",
+        "hide": "Hide",
+        "open": "Open",
+        "openPrompt": "Open the answer to “{prompt}”",
+        "first": "{count, plural, one {The first # is shown.} other {The first # are shown.}}",
+        "failed": "This couldn't be loaded. Refresh the page to try again."
+      },
+      "place": {
+        "title": "Your place in the answer",
+        "tip": "Where your name first appears, by thirds of the text a reader sees. Links and the source list don't count. Answers under 60 words are left out. Position is something else: how many brands an answer names before you.",
+        "countedFrom": "Counted since {day}",
+        "notYet": "Answers are counted here from your next tracking run on.",
+        "lead": "In {share} of the {answers, plural, one {# answer that names you} other {# answers that name you}}, your name comes at the beginning.",
+        "byPlatform": "By platform",
+        "withCompetitors": "You and your competitors",
+        "all": "Show all",
+        "less": "Show less"
+      },
       "sectionLabel": "Mentions overview",
       "loadError": "Couldn't load the overview",
       "unavailable": "Mention figures aren't available yet. They appear once the mentions data has been prepared.",
@@ -24662,7 +24721,7 @@
       "title": "Prices that differ from your catalog",
       "description": "Your products whose price in an AI answer isn't the one in your catalog, in the last {days} days.",
       "infoLabel": "How prices are compared",
-      "info": "Only cards that send shoppers to your own site count, not a reseller's or a marketplace's. Prices are compared in the same currency and country, with your sale price when one is on. Differences of 1% or less don't count. An answer given before your price last changed is skipped.",
+      "info": "Only cards that send shoppers to your own site count, not a reseller's or a marketplace's. Prices are compared in each country's own currency, and both your price and your sale price count as right. Differences of 1% or less don't count. An answer given before your price last changed is skipped.",
       "higher": "{amount} higher · {percent}",
       "lower": "{amount} lower · {percent}",
       "inAnswer": "In the AI answer",

@@ -361,7 +361,7 @@ export async function getResellerPriceAlerts(
  * The brand's products whose latest price in AI answers differs from its
  * catalog's (#4232), over the last PRICE_DIFFERENCE_DAYS whatever the page's
  * range, for its platform, region and ChatGPT market. The rule is
- * `shopping_price_differences` (00786).
+ * `shopping_price_differences` (00798).
  */
 export async function getShoppingPriceDifferences(
   brandId: string,
@@ -371,7 +371,7 @@ export async function getShoppingPriceDifferences(
   const { p_platforms, p_regions, p_chatgpt_regions } = windowArgs(brandId, filters);
   const { data, error } = await supabase.rpc('shopping_price_differences', {
     p_brand_id: brandId,
-    p_from: daysAgoIso(PRICE_DIFFERENCE_DAYS),
+    p_days: PRICE_DIFFERENCE_DAYS,
     p_platforms,
     p_regions,
     p_chatgpt_regions,

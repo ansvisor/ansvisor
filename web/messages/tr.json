@@ -22989,6 +22989,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Yanıtın dili",
+      "otherLanguage": "Başka dilde",
+      "answeredIn": "Yanıtın dili: {language}",
+      "formLabel": "Adınızın geçme biçimi",
+      "form": {
+        "list": "Listede",
+        "text": "Cümlede",
+        "table": "Tabloda"
+      },
+      "label": "Yanıtta",
+      "clear": "Temizle",
+      "placeLabel": "Adınızın ilk geçtiği yer",
+      "place": {
+        "beginning": "Başta",
+        "middle": "Ortada",
+        "end": "Sonda"
+      }
+    },
     "chat": {
       "leastPlatform": "Bizden en az bahseden AI platformu hangisi ve neden?",
       "insteadOfUs": "Bizim yerimize hangi rakiplerden bahsediliyor?",
@@ -23018,6 +23037,46 @@
       "searchAnswers": "Prompt'ları ara"
     },
     "overview": {
+      "language": {
+        "title": "Başka dilde gelen yanıtlar",
+        "tip": "Promptundan başka bir dilde gelen yanıtlar; sizi ansın veya anmasın. Kısa, karışık veya dili belirsiz yanıtlar işaretlenmez; marka ve ürün adları sayılmaz. Hiçbir puanı değiştirmez.",
+        "none": "{read, plural, one {# yanıtın} other {# yanıtın}} hiçbiri promptundan başka bir dilde gelmedi.",
+        "lead": "{read} yanıtın {other, plural, one {# tanesi} other {# tanesi}} promptundan başka bir dilde geldi.",
+        "of": "{read} yanıttan {other}",
+        "see": "Gör",
+        "seeRow": "{name} için başka dilde gelen yanıtları gör"
+      },
+      "naming": {
+        "language": "Dil",
+        "view": "Görünüm",
+        "where": "Nerede",
+        "how": "Nasıl"
+      },
+      "forms": {
+        "title": "Yanıtlar sizi nasıl anıyor",
+        "tip": "Sizi listede, cümlede (başlıklar dahil) veya tabloda anan yanıtların payı. Bunu iki biçimde yapan yanıt ikisinde de sayılır; bu yüzden payların toplamı %100'ü geçebilir.",
+        "meaning": "Listede veya tabloda diğer markalarla yan yana durursunuz. Cümlede yanıt sizin hakkınızda bir şey söyler.",
+        "unknown": "Biçim bilinmiyor",
+        "unknownTip": "Bu platformun yanıtlarının çoğu biçimlendirme olmadan geldi; bu yüzden listeler ve tablolar cümlelerden ayırt edilemiyor.",
+        "gaps": "{count, plural, one {# promptta} other {# promptta}} rakip listede veya tabloda, siz hiç yoksunuz",
+        "show": "Göster",
+        "hide": "Gizle",
+        "open": "Aç",
+        "openPrompt": "“{prompt}” yanıtını aç",
+        "first": "{count, plural, one {İlk # tanesi gösteriliyor.} other {İlk # tanesi gösteriliyor.}}",
+        "failed": "Yüklenemedi. Tekrar denemek için sayfayı yenileyin."
+      },
+      "place": {
+        "title": "AI yanıtında yeriniz",
+        "tip": "Adınızın ilk geçtiği yer, okurun gördüğü metnin üçte birlik dilimlerine göre. Bağlantılar ve kaynak listesi sayılmaz. 60 kelimeden kısa yanıtlar dışarıda kalır. Konum farklıdır: bir yanıtta sizden önce kaç markanın anıldığını gösterir.",
+        "countedFrom": "{day} tarihinden beri sayılıyor",
+        "notYet": "Yanıtlar burada bir sonraki takip çalışmanızdan itibaren sayılır.",
+        "lead": "Sizi anan {answers, plural, one {# yanıtın} other {# yanıtın}} {share} kadarında adınız başta geçiyor.",
+        "byPlatform": "Platforma göre",
+        "withCompetitors": "Siz ve rakipleriniz",
+        "all": "Tümünü göster",
+        "less": "Daha az göster"
+      },
       "sectionLabel": "Bahsedilmelere genel bakış",
       "loadError": "Genel bakış yüklenemedi",
       "unavailable": "Bahsedilme sayıları henüz mevcut değil. Bahsedilmeler verisi hazırlandığında görünecektir.",
@@ -24675,7 +24734,7 @@
       "title": "Kataloğunuzdan farklı fiyatlar",
       "description": "Son {days} günde AI yanıtlarındaki fiyatı kataloğunuzdaki fiyatla aynı olmayan ürünleriniz.",
       "infoLabel": "Fiyatlar nasıl karşılaştırılıyor",
-      "info": "Yalnızca alışveriş yapanları sizin sitenize götüren kartlar sayılır; satıcı ve pazaryeri kartları sayılmaz. Fiyatlar aynı para biriminde ve aynı ülkede, indirim varsa indirimli fiyatınızla karşılaştırılır. %1 ve altındaki farklar sayılmaz. Fiyatınız son değişmeden önce verilen yanıtlar atlanır.",
+      "info": "Yalnızca alışveriş yapanları sizin sitenize götüren kartlar sayılır; satıcı ve pazaryeri kartları sayılmaz. Fiyatlar her ülkenin kendi para biriminde karşılaştırılır; hem normal hem indirimli fiyatınız doğru sayılır. %1 ve altındaki farklar sayılmaz. Fiyatınız son değişmeden önce verilen yanıtlar atlanır.",
       "higher": "{amount} yüksek · {percent}",
       "lower": "{amount} düşük · {percent}",
       "inAnswer": "AI yanıtında",

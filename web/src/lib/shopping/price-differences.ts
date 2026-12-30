@@ -1,12 +1,13 @@
 /**
  * Prices in AI answers that differ from the catalog (#4232), as
- * shopping_price_differences (00786) finds them. The rule lives there, once:
- * the brand's own cards to its own site, same currency and country, over 1%
- * apart, a card answered before the price last changed skipped. The nightly
+ * shopping_price_differences (00798) finds them. The rule lives there, once:
+ * the brand's own cards to its own site, in their country's currency, over 1%
+ * from every price the catalog has there, a card answered before the price
+ * last changed skipped. The nightly
  * signals pass (server/src/lib/signals/library/detect.js) reads it too.
  */
 
-/** The days read, whatever the page's range: an older price says little about today's. */
+/** The days read, by date (UTC) with today's, whatever the page's range: an older price says little about today's. */
 export const PRICE_DIFFERENCE_DAYS = 7;
 
 export interface PriceDifference {
