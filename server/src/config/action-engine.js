@@ -281,6 +281,11 @@ export const ENGINE_THRESHOLDS = Object.freeze({
     /** A page the sitemap dates within this many days, not cited or visited from AI yet, is a target too. */
     bridgeNewPageDays: 60,
 
+    // Prices in AI answers that differ from the catalog (#4232)
+    /** Days of cards compared with the catalog… */
+    answerPriceWindowDays: 7,
+    /** …and the days of them a product's price must differ: one day's difference raises nothing. */
+    answerPriceMinDays: 3,
     // Sold-out products AI recommends (#4233)
     /** Days of answers read… */
     soldOutWindowDays: 7,

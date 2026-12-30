@@ -104,6 +104,7 @@ import {
   getShoppingKpis,
   getShoppingMerchantSplit,
   getShoppingOverview,
+  getShoppingPriceDifferences,
   getShoppingSoldOutProducts,
 } from './shopping';
 
@@ -411,6 +412,27 @@ describe('getResellerPriceAlerts', () => {
   });
 });
 
+describe('getShoppingPriceDifferences', () => {
+  it('reads the last seven days whatever the range, with the page’s filters', async () => {
+    rpcData.shopping_price_differences = {
+      compared: 2,
+      total: 1,
+      products: [{ product_id: 'p1', title: 'Runner', answer_price: '1299', catalog_price: 1099 }],
+    };
+    const read = await getShoppingPriceDifferences('brand-1', {
+      datePreset: '90d',
+      platforms: ['chatgpt'],
+    });
+
+    expect(read).toMatchObject({ compared: 2, total: 1 });
+    expect(read.products[0]).toMatchObject({ answerPrice: 1299, catalogPrice: 1099 });
+    const { fn, args } = rpcCalls[0];
+    expect(fn).toBe('shopping_price_differences');
+    expect(args.p_platforms).toEqual(['chatgpt']);
+    expect(args.p_days).toBe(7);
+  });
+});
+
 describe('getShoppingSoldOutProducts', () => {
   it('reads the last seven days whatever the range, with the page’s filters', async () => {
     rpcData.shopping_sold_out_products = {
@@ -427,7 +449,6 @@ describe('getShoppingSoldOutProducts', () => {
     const { fn, args } = rpcCalls[0];
     expect(fn).toBe('shopping_sold_out_products');
     expect(args.p_regions).toEqual(['US']);
-    const days = (Date.now() - Date.parse(args.p_from as string)) / 86_400_000;
-    expect(Math.round(days)).toBe(7);
+    expect(args.p_days).toBe(7);
   });
 });

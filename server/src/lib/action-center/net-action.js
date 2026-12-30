@@ -43,7 +43,7 @@ export const NET_ACTION_PARTS = Object.freeze([
  * content gap, outdated content and internal link fixes; queue 2 the AI
  * traffic and Google Analytics ones; queue 3 the competitor ones; queue 4
  * the third-party source ones; queue 5 the Search Console and fan-out ones;
- * queue 6 the country, platform and paid overlap ones).
+ * queue 6 the country, platform and paid overlap ones; #4232 the prices).
  */
 export const STEPS_REQUIRED = Object.freeze(
   new Set([
@@ -59,6 +59,7 @@ export const STEPS_REQUIRED = Object.freeze(
     'earn_third_party_presence',
     'expand_country_visibility',
     'expand_platform_visibility',
+    'fix_answer_prices',
     'fix_broken_citation_targets',
     'fix_canonical_tags',
     'fix_content_gaps',

@@ -32,6 +32,10 @@ export const MENTION_EXPORT_HEADERS = [
   'brands_named',
   'co_mentioned',
   'excerpt',
+  // Last, so the columns before it stay where they were.
+  'place_in_answer',
+  'named_in',
+  'other_language',
 ];
 
 function exportRow(row: MentionRow): Record<string, string | number | null> {
@@ -48,6 +52,9 @@ function exportRow(row: MentionRow): Record<string, string | number | null> {
     brands_named: row.brandsNamed,
     co_mentioned: row.coMentioned.map((c) => c.name).join('; '),
     excerpt: row.excerpt,
+    place_in_answer: row.place,
+    named_in: row.forms.join('; '),
+    other_language: row.otherLanguage,
   };
 }
 

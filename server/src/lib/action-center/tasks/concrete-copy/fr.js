@@ -920,6 +920,16 @@ export default {
     'Baisser les enchères ou mettre les termes en pause pendant deux semaines, et suivre vos ventes',
   'review_paid_overlap.doneWhen':
     'Vous avez décidé de maintenir, de réduire ou de suspendre les dépenses sur {paidPrompt}.',
+  'check_product_prices.title': 'Vérifier le prix de {products}',
+  'check_product_prices.where': 'Votre boutique et votre flux produits',
+  'check_product_prices.how.product':
+    '{product} : l’IA affiche {shown}, votre catalogue indique {price}',
+  'check_product_prices.how.page':
+    'Ouvrez la page produit et vérifiez que le prix affiché et celui des données structurées sont ceux de votre catalogue',
+  'check_product_prices.how.feed':
+    'Vérifiez le même prix dans votre flux produits ou compte marchand, et faites-le relire s’il est ancien',
+  'check_product_prices.doneWhen':
+    'La page produit, ses données structurées et votre flux donnent le même prix pour {products}.',
   'link_in_stock_products.title': 'Relier {products} à des produits en stock',
   'link_in_stock_products.where': 'Les pages des produits épuisés',
   'link_in_stock_products.how.product':

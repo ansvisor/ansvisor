@@ -2818,6 +2818,10 @@
         "title": "Sterke AI-conversies op {targets}",
         "description": "Deze pagina's zetten AI-verkeer om in belangrijke gebeurtenissen, ruim boven het gemiddelde van uw site."
       },
+      "answer_price_mismatch": {
+        "title": "AI toont een andere prijs dan je catalogus op {targets}",
+        "description": "AI-antwoorden stuurden kopers op meerdere dagen van de afgelopen week naar deze pagina's met een prijs die niet die in je catalogus is."
+      },
       "paid_overlap": {
         "title": "Google-advertentie-uitgaven stijgen voor {targets} waar AI u al voor kiest",
         "description": "AI kiest u al in de antwoorden op deze koopprompts, en wat u aan Google betaalt voor de bijbehorende zoektermen is gestegen ten opzichte van de voorgaande 30 dagen."
@@ -4625,6 +4629,12 @@
         "description": "Deze bronnen worden geciteerd wanneer antwoorden uw merk bespreken, en kunnen naar uw eigen pagina's verwijzen.",
         "goal": "Zet vermeldingen van derden om in referenties naar uw assets."
       },
+      "fix_answer_prices": {
+        "title": "Corrigeer de prijs die AI toont voor {targets}",
+        "titleGeneric": "Corrigeer de prijzen die AI verkeerd toont",
+        "description": "AI-antwoorden stuurden kopers op meerdere dagen van de afgelopen week naar deze pagina's met een prijs die niet die in je catalogus is.",
+        "goal": "Kopers vinden de prijs die ze te zien kregen."
+      },
       "review_paid_overlap": {
         "title": "Beoordeel de Google-advertenties voor {targets} waar AI u al voor kiest",
         "titleGeneric": "Beoordeel Google-advertenties waar AI u al kiest",
@@ -5107,6 +5117,8 @@
       "prioritize_targets_target": "Prioriteer {targets} op basis van impact",
       "review_link_plan": "Beoordeel de toe te voegen links",
       "review_link_plan_target": "Beoordeel de links die moeten worden toegevoegd aan {targets}",
+      "check_product_prices": "Controleer de prijzen van de producten op de pagina en in je feed",
+      "check_product_prices_target": "Controleer de prijzen op {targets} en in je feed",
       "review_paid_overlap": "Beoordeel de Google-advertenties voor deze zoektermen",
       "review_paid_overlap_target": "Beoordeel de Google-advertenties voor {targets}",
       "link_in_stock_products": "Link de pagina's van uitverkochte producten naar vergelijkbare op voorraad",
@@ -5223,6 +5235,7 @@
       "strengthen_entity_content": "De pagina beschrijft het merk zoals het profiel dat doet, na opnieuw ophalen",
       "add_internal_links": "De pagina's die ernaar moeten linken doen dat, opnieuw opgehaald",
       "review_link_plan": "Elke link en de bijbehorende ankertekst is goedgekeurd of gewijzigd: u bevestigt dit",
+      "check_product_prices": "De pagina, de gestructureerde data en je feed tonen dezelfde prijs: jij bevestigt het",
       "review_paid_overlap": "De advertentie voor elke zoekterm is behouden, verlaagd of onderbroken in Google Ads: u bevestigt dit",
       "link_in_stock_products": "De pagina van elk uitverkocht product linkt naar een product op voorraad, of het product is terug: jij bevestigt het",
       "improve_cta_path": "De call-to-action staat live op de pagina: u bevestigt dit",
@@ -22997,6 +23010,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Taal van het antwoord",
+      "otherLanguage": "In een andere taal",
+      "answeredIn": "Antwoord in het {language}",
+      "formLabel": "Hoe uw naam voorkomt",
+      "form": {
+        "list": "In een lijst",
+        "text": "In een zin",
+        "table": "In een tabel"
+      },
+      "label": "In het antwoord",
+      "clear": "Wissen",
+      "placeLabel": "Waar uw naam het eerst voorkomt",
+      "place": {
+        "beginning": "Aan het begin",
+        "middle": "In het midden",
+        "end": "Aan het eind"
+      }
+    },
     "chat": {
       "leastPlatform": "Welk AI-platform noemt ons het minst, en waarom?",
       "insteadOfUs": "Welke concurrenten worden in plaats van ons genoemd?",
@@ -23026,6 +23058,46 @@
       "searchAnswers": "Prompts zoeken"
     },
     "overview": {
+      "language": {
+        "title": "Antwoorden in een andere taal",
+        "tip": "Antwoorden die in een andere taal kwamen dan hun prompt, of ze u nu noemen of niet. Een kort, gemengd of onduidelijk antwoord wordt niet gemarkeerd, en merk- en productnamen tellen niet mee. Geen enkele score verandert.",
+        "none": "Van {read, plural, one {# antwoord} other {# antwoorden}} kwam er geen in een andere taal dan de prompt.",
+        "lead": "{other, plural, one {# van {read} antwoorden kwam} other {# van {read} antwoorden kwamen}} in een andere taal dan de prompt.",
+        "of": "{other} van {read}",
+        "see": "Bekijken",
+        "seeRow": "Antwoorden van {name} in een andere taal bekijken"
+      },
+      "naming": {
+        "language": "Taal",
+        "view": "Weergave",
+        "where": "Waar",
+        "how": "Hoe"
+      },
+      "forms": {
+        "title": "Hoe antwoorden u noemen",
+        "tip": "Het aandeel antwoorden dat u noemt in een lijst, in een zin (ook in koppen) of in een tabel. Een antwoord dat het op twee manieren doet, telt bij beide mee. Samen kan het dus meer dan 100% zijn.",
+        "meaning": "In een lijst of tabel staat u naast andere merken. In een zin zegt het antwoord iets over u.",
+        "unknown": "Opmaak onbekend",
+        "unknownTip": "De meeste antwoorden van dit platform kwamen zonder opmaak binnen, dus lijsten en tabellen zijn niet van zinnen te onderscheiden.",
+        "gaps": "{count, plural, one {# prompt toont} other {# prompts tonen}} een concurrent in een lijst of tabel, en u nooit",
+        "show": "Tonen",
+        "hide": "Verbergen",
+        "open": "Openen",
+        "openPrompt": "Antwoord op “{prompt}” openen",
+        "first": "{count, plural, one {De eerste wordt getoond.} other {De eerste # worden getoond.}}",
+        "failed": "Laden is mislukt. Vernieuw de pagina om het opnieuw te proberen."
+      },
+      "place": {
+        "title": "Uw plek in het antwoord",
+        "tip": "Waar uw naam het eerst voorkomt, per derde van de tekst die de lezer ziet. Links en de bronnenlijst tellen niet mee. Antwoorden onder de 60 woorden blijven buiten beschouwing. Positie is iets anders: hoeveel merken een antwoord vóór u noemt.",
+        "countedFrom": "Geteld sinds {day}",
+        "notYet": "Antwoorden worden hier geteld vanaf uw volgende trackingrun.",
+        "lead": "In {share} van {answers, plural, one {het # antwoord dat u noemt} other {de # antwoorden die u noemen}} staat uw naam aan het begin.",
+        "byPlatform": "Per platform",
+        "withCompetitors": "U en uw concurrenten",
+        "all": "Alles tonen",
+        "less": "Minder tonen"
+      },
       "sectionLabel": "Overzicht van vermeldingen",
       "loadError": "Kan het overzicht niet laden",
       "unavailable": "Cijfers over vermeldingen zijn nog niet beschikbaar. Ze verschijnen zodra de vermeldingsgegevens zijn verwerkt.",
@@ -24679,6 +24751,26 @@
       "unclassified": "{count, plural, one {# kaart heeft geen verkoperslink en is} other {# kaarten hebben geen verkoperslink en zijn}} niet opgenomen in de verdeling.",
       "empty": "Geen kaarten voor uw producten linken naar een verkoper in deze periode."
     },
+    "priceDifferences": {
+      "title": "Prijzen die afwijken van je catalogus",
+      "description": "Je producten waarvan de prijs in een AI-antwoord niet die in je catalogus is, in de laatste {days} dagen.",
+      "infoLabel": "Hoe prijzen worden vergeleken",
+      "info": "Alleen kaarten die naar je eigen site leiden tellen mee, niet die van wederverkopers of marktplaatsen. Prijzen worden vergeleken in de eigen valuta van elk land; zowel je prijs als je actieprijs geldt als juist. Verschillen van 1% of minder tellen niet. Antwoorden van vóór je laatste prijswijziging worden overgeslagen.",
+      "higher": "{amount} hoger · {percent}",
+      "lower": "{amount} lager · {percent}",
+      "inAnswer": "In het AI-antwoord",
+      "inCatalog": "In je catalogus",
+      "sale": "actieprijs",
+      "openAnswer": "Antwoord openen",
+      "openAnswerLabel": "Open het antwoord dat {product} toont",
+      "openPage": "Productpagina",
+      "openPageLabel": "Open {product} op je site in een nieuw tabblad",
+      "days": "op {count, plural, one {# dag} other {# dagen}} van de laatste {days}",
+      "empty": "Prijzen in AI-antwoorden komen overeen met je catalogus.",
+      "nothingCompared": "Geen AI-antwoord toonde een vergelijkbare prijs in de laatste {days} dagen.",
+      "failed": "De prijzen konden nu niet worden gelezen.",
+      "more": "{count, plural, one {Nog # product wijkt af.} other {Nog # producten wijken af.}}"
+    },
     "resellerPrices": {
       "title": "Wederverkopers die goedkoper zijn dan u",
       "description": "Uw producten die elders worden verkocht voor ten minste {percent} minder dan de laagste prijs in uw winkel, in dezelfde valuta, in de geselecteerde periode.",
@@ -24694,7 +24786,7 @@
       "title": "Uitverkochte producten die AI aanbeveelt",
       "description": "In AI-antwoorden van de laatste {days} dagen, maar niet op voorraad. De meeste antwoorden eerst.",
       "infoLabel": "Hoe uitverkochte producten worden gevonden",
-      "info": "Een product staat hier alleen als alle maten en kleuren in je catalogus uitverkocht zijn. Pre-order en nabestelling tellen als op voorraad. Het verdwijnt zodra je catalogus het weer op voorraad heeft.",
+      "info": "Een product staat hier alleen als alle maten en kleuren in je catalogus uitverkocht zijn. Pre-order en nabestelling tellen als op voorraad. Het verdwijnt zodra je catalogus het weer op voorraad heeft. Alleen antwoorden van nadat het uitverkocht raakte tellen mee.",
       "answers": "{count, plural, one {# antwoord} other {# antwoorden}}",
       "prompt": "“{prompt}”",
       "morePrompts": "{count, plural, one {nog # vraag} other {nog # vragen}}",
@@ -24702,7 +24794,7 @@
       "noAlternatives": "Geen ander product uit de categorie is op voorraad.",
       "stockAsOf": "Voorraad van {date}: de bron van dit product is sindsdien niet volledig gelezen.",
       "openPageLabel": "Open {product} op je site in een nieuw tabblad",
-      "empty": "Alle producten die AI aanbeveelt zijn op voorraad.",
+      "empty": "Geen enkel AI-antwoord toonde een product nadat het uitverkocht was.",
       "nothingShown": "Geen AI-antwoord toonde een product uit je catalogus in de laatste {days} dagen.",
       "failed": "De voorraad kon nu niet worden gelezen.",
       "more": "{count, plural, one {Nog # product is uitverkocht.} other {Nog # producten zijn uitverkocht.}}"

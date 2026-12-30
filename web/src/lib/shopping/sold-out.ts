@@ -1,6 +1,6 @@
 /**
  * Sold-out products AI answers still recommend (#4233), as
- * shopping_sold_out_products (00787) finds them. The rule lives there, once:
+ * shopping_sold_out_products (00799) finds them. The rule lives there, once:
  * every live variant sold out, pre-orders and backorders counted as in
  * stock. The nightly signals pass (server/src/lib/signals/library/detect.js)
  * reads it too.

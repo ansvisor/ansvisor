@@ -129,6 +129,7 @@ import { NoCardsYet } from './_no-cards-yet';
 import { MerchantSplitCard } from './merchant_split_card';
 import { OpenAiIndexCard } from './openai_index_card';
 import { ProductMatchScores } from './product_match_scores';
+import { PriceDifferencesCard } from './price_differences_card';
 import { ResellerPriceAlerts } from './reseller_price_alerts';
 import { SoldOutCard } from './sold_out_card';
 import { useKeyedRead } from './use_keyed_read';
@@ -616,6 +617,10 @@ export default function ShoppingPage() {
                         One column where the page is narrow (Chat's panel open). */}
                     {hasCatalog && (
                       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-4">
+                        <PriceDifferencesCard
+                          differences={destinations.priceDifferences}
+                          loading={destinationsLoading}
+                        />
                         <SoldOutCard soldOut={destinations.soldOut} loading={destinationsLoading} />
                       </div>
                     )}

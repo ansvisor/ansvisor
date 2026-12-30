@@ -1,7 +1,7 @@
 ---
 title: Visibility’s Products tab
 route: /dashboard/shopping
-keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping, sold out, out of stock, stock]
+keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping, wrong price, price differs, catalog price, sold out, out of stock, stock]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
 updated: 2026-12-30
@@ -23,7 +23,7 @@ When the brand's site is an online store but Shopping mode is off, the tab says 
 
 A second row of tabs holds its views, as on the Mentions tab:
 
-- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, sold-out products AI recommends, and each shopping question's latest shelf, with **Why not you?** where you're missing.
+- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, prices that differ from your catalog, sold-out products AI recommends, and each shopping question's latest shelf, with **Why not you?** where you're missing.
 - **Categories**: each category of your catalog, its shelf share and its rival.
 - **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.
 - **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.
@@ -45,9 +45,10 @@ Ansvisor never guesses a country, and your score doesn't change. Products from a
 
 ## Sold-out products AI recommends
 
-On **Shelf**, once a catalog is connected, **Sold-out products AI recommends** lists the products AI answers showed in the last 7 days, whatever the range, that your catalog has out of stock. Each row shows how many answers, on which platforms and for which questions, and up to three products in stock from the same category to link to.
+On **Shelf**, once a catalog is connected, **Sold-out products AI recommends** lists the products AI answers still showed after they sold out in your catalog, over the last 7 days. Each row shows how many answers, on which platforms and for which questions, and up to three products in stock from the same category to link to.
 
 - A product is listed only when all its sizes and colors are sold out. Pre-order, backorder and no stock given keep it off the list.
+- Only answers given after it sold out count.
 - It leaves the list once your catalog has it in stock again.
 - Stock last read more than two days ago shows its date.
 
@@ -56,6 +57,17 @@ When a product stays sold out and AI shows it on 3 of the 7 days, Action Center 
 ## Reading a shelf
 
 Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. When a marketplace or reseller sells one, its shop says **not your site**; when shops other than yours sell all of them, the shelf adds **your site isn't here**: shoppers who pick them buy elsewhere. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. When the answer names your brand but shows none of your products, it says **Named in the answer, not on the shelf**: AI knows you, so your product pages are what to work on. A photo that can't load shows a bag and the product's first letter.
+
+## Prices that differ from your catalog
+
+On **Shelf**, once a catalog is connected, **Prices that differ from your catalog** lists your products whose latest price in an AI answer isn't yours, over the last 7 days. Each row shows both prices, the answer, your product page and how many days it was seen.
+
+- Only cards that link to your own site count.
+- Prices are compared only in the country's own currency. A product with no target countries is compared in your brand's country.
+- A price within 1% of any variant's price or sale price counts as right.
+- An answer given before your price last changed is skipped.
+
+When a price differs on 3 of the 7 days, Action Center can suggest checking your product page and feed. AI platforms read prices in their own time, so an answer can stay behind after you fix it.
 
 ## Shelves of ideas, and what's counted
 

@@ -2818,6 +2818,10 @@
         "title": "Wysoka konwersja z AI na {targets}",
         "description": "Te strony przekształcają ruch z AI w kluczowe zdarzenia znacznie powyżej średniej Twojej witryny."
       },
+      "answer_price_mismatch": {
+        "title": "AI pokazuje inną cenę niż katalog: {targets}",
+        "description": "Odpowiedzi AI w kilku dniach ostatniego tygodnia kierowały kupujących na te strony z ceną inną niż w Twoim katalogu."
+      },
       "paid_overlap": {
         "title": "Wydatki na reklamy Google rosną dla {targets}, dla których AI już Cię wybiera",
         "description": "AI już wybiera Cię w odpowiedziach na te intencje zakupowe, a Twoje wydatki w Google na powiązane wyszukiwane hasła wzrosły w porównaniu z poprzednimi 30 dniami."
@@ -4619,6 +4623,12 @@
         "description": "Te źródła są cytowane, gdy odpowiedzi wspominają o Twojej marce, i mogłyby odsyłać bezpośrednio do Twoich stron.",
         "goal": "Zmień wzmianki z innych źródeł w odnośniki do Twoich zasobów."
       },
+      "fix_answer_prices": {
+        "title": "Popraw cenę, którą pokazuje AI: {targets}",
+        "titleGeneric": "Popraw ceny, które AI pokazuje błędnie",
+        "description": "Odpowiedzi AI w kilku dniach ostatniego tygodnia kierowały kupujących na te strony z ceną inną niż w Twoim katalogu.",
+        "goal": "Kupujący znajdują cenę, którą im pokazano."
+      },
       "review_paid_overlap": {
         "title": "Przejrzyj reklamy Google dla {targets}, dla których AI już Cię wybiera",
         "titleGeneric": "Przejrzyj reklamy Google tam, gdzie AI już Cię wybiera",
@@ -5101,6 +5111,8 @@
       "prioritize_targets_target": "Ustal priorytety dla {targets} według wpływu",
       "review_link_plan": "Przejrzyj linki do dodania",
       "review_link_plan_target": "Przejrzyj linki do dodania na {targets}",
+      "check_product_prices": "Sprawdź ceny produktów na stronie i w feedzie",
+      "check_product_prices_target": "Sprawdź ceny na stronie i w feedzie: {targets}",
       "review_paid_overlap": "Przejrzyj reklamy Google dla tych wyszukiwanych haseł",
       "review_paid_overlap_target": "Przejrzyj reklamy Google dla {targets}",
       "link_in_stock_products": "Dodaj na stronach wyprzedanych produktów linki do podobnych dostępnych",
@@ -5217,6 +5229,7 @@
       "strengthen_entity_content": "Strona opisuje markę zgodnie z jej profilem, co potwierdza ponowne pobranie",
       "add_internal_links": "Strony, które powinny do niej linkować, robią to (potwierdzone ponownym pobraniem)",
       "review_link_plan": "Każdy link i jego tekst zakotwiczenia (anchor) zostały zatwierdzone lub zmienione – potwierdzasz to",
+      "check_product_prices": "Strona, jej dane strukturalne i feed pokazują tę samą cenę: Ty to potwierdzasz",
       "review_paid_overlap": "Reklama każdego wyszukiwanego hasła została zachowana, ograniczona lub wstrzymana w Google Ads: potwierdzasz to",
       "link_in_stock_products": "Strona każdego wyprzedanego produktu prowadzi do dostępnego albo produkt znów jest dostępny: Ty to potwierdzasz",
       "improve_cta_path": "Wezwanie do działania (CTA) działa na stronie – potwierdzasz to",
@@ -22991,6 +23004,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Język odpowiedzi",
+      "otherLanguage": "W innym języku",
+      "answeredIn": "Język odpowiedzi: {language}",
+      "formLabel": "Jak pojawia się Państwa nazwa",
+      "form": {
+        "list": "Na liście",
+        "text": "W zdaniu",
+        "table": "W tabeli"
+      },
+      "label": "W odpowiedzi",
+      "clear": "Wyczyść",
+      "placeLabel": "Gdzie Twoja nazwa pojawia się po raz pierwszy",
+      "place": {
+        "beginning": "Na początku",
+        "middle": "W środku",
+        "end": "Na końcu"
+      }
+    },
     "chat": {
       "leastPlatform": "Która platforma AI wspomina o nas najrzadziej i dlaczego?",
       "insteadOfUs": "Którzy konkurenci są wymieniani zamiast nas?",
@@ -23020,6 +23052,46 @@
       "searchAnswers": "Szukaj promptów"
     },
     "overview": {
+      "language": {
+        "title": "Odpowiedzi w innym języku",
+        "tip": "Odpowiedzi, które przyszły w innym języku niż ich prompt, niezależnie od tego, czy wymieniają Państwa markę. Krótkie, mieszane lub niejasne odpowiedzi nie są oznaczane, a nazwy marek i produktów się nie liczą. Żaden wynik się nie zmienia.",
+        "none": "Liczba sprawdzonych odpowiedzi: {read, plural, one {#} few {#} many {#} other {#}}. Żadna nie przyszła w innym języku niż prompt.",
+        "lead": "Odpowiedzi w innym języku niż prompt: {other, plural, one {#} few {#} many {#} other {#}} z {read}.",
+        "of": "{other} z {read}",
+        "see": "Zobacz",
+        "seeRow": "Zobacz odpowiedzi w innym języku: {name}"
+      },
+      "naming": {
+        "language": "Język",
+        "view": "Widok",
+        "where": "Gdzie",
+        "how": "Jak"
+      },
+      "forms": {
+        "title": "Jak odpowiedzi wymieniają Państwa markę",
+        "tip": "Udział odpowiedzi, które wymieniają Państwa markę na liście, w zdaniu (także w nagłówku) lub w tabeli. Odpowiedź, która robi to na dwa sposoby, liczy się w obu, więc suma może przekroczyć 100%.",
+        "meaning": "Na liście lub w tabeli Państwa marka stoi obok innych. W zdaniu odpowiedź coś o niej mówi.",
+        "unknown": "Format nieznany",
+        "unknownTip": "Większość odpowiedzi z tej platformy przyszła bez formatowania, więc list i tabel nie da się odróżnić od zdań.",
+        "gaps": "{count, plural, one {# prompt pokazuje} few {# prompty pokazują} many {# promptów pokazuje} other {# promptu pokazuje}} konkurenta na liście lub w tabeli, a Państwa marki nigdy",
+        "show": "Pokaż",
+        "hide": "Ukryj",
+        "open": "Otwórz",
+        "openPrompt": "Otwórz odpowiedź na „{prompt}”",
+        "first": "{count, plural, one {Pokazano pierwszy.} few {Pokazano pierwsze #.} many {Pokazano pierwszych #.} other {Pokazano pierwsze #.}}",
+        "failed": "Nie udało się wczytać. Odśwież stronę, aby spróbować ponownie."
+      },
+      "place": {
+        "title": "Twoje miejsce w odpowiedzi",
+        "tip": "Gdzie Twoja nazwa pojawia się po raz pierwszy, według trzech równych części tekstu widocznego dla czytelnika. Linki i lista źródeł się nie liczą. Odpowiedzi poniżej 60 słów są pomijane. Pozycja to coś innego: ile marek odpowiedź wymienia przed Tobą.",
+        "countedFrom": "Liczone od {day}",
+        "notYet": "Odpowiedzi są tu liczone od następnego uruchomienia śledzenia.",
+        "lead": "W {share} {answers, plural, one {z # odpowiedzi, która Cię wymienia,} few {z # odpowiedzi, które Cię wymieniają,} many {z # odpowiedzi, które Cię wymieniają,} other {z # odpowiedzi, które Cię wymieniają,}} Twoja nazwa pojawia się na początku.",
+        "byPlatform": "Według platformy",
+        "withCompetitors": "Ty i Twoi konkurenci",
+        "all": "Pokaż wszystko",
+        "less": "Pokaż mniej"
+      },
       "sectionLabel": "Przegląd wzmianek",
       "loadError": "Nie udało się załadować przeglądu",
       "unavailable": "Dane o wzmiankach nie są jeszcze dostępne. Pojawią się po przetworzeniu danych o wzmiankach.",
@@ -24673,6 +24745,26 @@
       "unclassified": "{count, plural, one {# karta nie ma linku do sprzedawcy i nie jest uwzględniona} few {# karty nie mają linku do sprzedawcy i nie są uwzględnione} many {# kart nie ma linku do sprzedawcy i nie jest uwzględnionych} other {# kart nie ma linku do sprzedawcy i nie jest uwzględnionych}} w podziale.",
       "empty": "W tym okresie żadne karty Twoich produktów nie prowadzą do sprzedawcy."
     },
+    "priceDifferences": {
+      "title": "Ceny inne niż w katalogu",
+      "description": "Twoje produkty, których cena w odpowiedzi AI różni się od ceny w katalogu, z ostatnich {days} dni.",
+      "infoLabel": "Jak porównujemy ceny",
+      "info": "Liczą się tylko karty prowadzące do Twojej witryny, a nie do sprzedawców czy marketplace'ów. Ceny porównujemy w walucie danego kraju; za poprawną uznajemy zarówno cenę zwykłą, jak i promocyjną. Różnice do 1% się nie liczą. Odpowiedzi sprzed ostatniej zmiany Twojej ceny są pomijane.",
+      "higher": "{amount} więcej · {percent}",
+      "lower": "{amount} mniej · {percent}",
+      "inAnswer": "W odpowiedzi AI",
+      "inCatalog": "W Twoim katalogu",
+      "sale": "cena promocyjna",
+      "openAnswer": "Otwórz odpowiedź",
+      "openAnswerLabel": "Otwórz odpowiedź, która pokazuje {product}",
+      "openPage": "Strona produktu",
+      "openPageLabel": "Otwórz {product} w swojej witrynie w nowej karcie",
+      "days": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} z ostatnich {days}",
+      "empty": "Ceny w odpowiedziach AI zgadzają się z katalogiem.",
+      "nothingCompared": "Żadna odpowiedź AI z ostatnich {days} dni nie pokazała ceny do porównania.",
+      "failed": "Nie udało się teraz odczytać cen.",
+      "more": "{count, plural, one {Jeszcze # produkt się różni.} few {Jeszcze # produkty się różnią.} many {Jeszcze # produktów się różni.} other {Jeszcze # produktu się różni.}}"
+    },
     "resellerPrices": {
       "title": "Sprzedawcy tańsi od Ciebie",
       "description": "Twoje produkty sprzedawane w innych miejscach o co najmniej {percent} taniej niż najniższa cena w Twoim sklepie, w tej samej walucie, w wybranym okresie.",
@@ -24688,7 +24780,7 @@
       "title": "Wyprzedane produkty, które poleca AI",
       "description": "W odpowiedziach AI z ostatnich {days} dni, ale niedostępne. Najpierw te z największą liczbą odpowiedzi.",
       "infoLabel": "Jak znajdujemy wyprzedane produkty",
-      "info": "Produkt jest na liście tylko wtedy, gdy w katalogu wyprzedane są wszystkie jego rozmiary i kolory. Przedsprzedaż i zamówienie oczekujące liczą się jako dostępne. Znika z listy, gdy w katalogu znów jest dostępny.",
+      "info": "Produkt jest na liście tylko wtedy, gdy w katalogu wyprzedane są wszystkie jego rozmiary i kolory. Przedsprzedaż i zamówienie oczekujące liczą się jako dostępne. Znika z listy, gdy w katalogu znów jest dostępny. Liczą się tylko odpowiedzi udzielone po wyprzedaniu produktu.",
       "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
       "prompt": "„{prompt}”",
       "morePrompts": "{count, plural, one {jeszcze # pytanie} few {jeszcze # pytania} many {jeszcze # pytań} other {jeszcze # pytania}}",
@@ -24696,7 +24788,7 @@
       "noAlternatives": "Żaden inny produkt z tej kategorii nie jest dostępny.",
       "stockAsOf": "Stan na {date}: od tego dnia źródło tego produktu nie zostało odczytane w całości.",
       "openPageLabel": "Otwórz {product} w swojej witrynie w nowej karcie",
-      "empty": "Wszystkie produkty polecane przez AI są dostępne.",
+      "empty": "Żadna odpowiedź AI nie pokazała produktu po jego wyprzedaniu.",
       "nothingShown": "Żadna odpowiedź AI z ostatnich {days} dni nie pokazała produktu z Twojego katalogu.",
       "failed": "Nie udało się teraz odczytać stanów.",
       "more": "{count, plural, one {Jeszcze # produkt jest wyprzedany.} few {Jeszcze # produkty są wyprzedane.} many {Jeszcze # produktów jest wyprzedanych.} other {Jeszcze # produktu jest wyprzedane.}}"

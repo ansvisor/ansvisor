@@ -1178,6 +1178,44 @@ const FAMILIES = [
     },
   },
 
+  // Products AI answers show at another price than the catalog's (#4232), on
+  // cards to the brand's own site: the rule Product Visibility lists them by
+  // (shopping_price_differences, 00798), seen on several days. A brand with
+  // no catalog has none.
+  {
+    name: 'answerPrices',
+    requires: ['tracking'],
+    kinds: ['answer_price_mismatch'],
+    async run(ctx) {
+      const read = await rpc('shopping_price_differences', {
+        p_brand_id: ctx.brandId,
+        p_days: t.answerPriceWindowDays,
+      });
+      const rows = (read?.products ?? []).filter(
+        (row) => row.url && Number(row.days) >= t.answerPriceMinDays,
+      );
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'answer_price_mismatch',
+          'pages',
+          rows,
+          (row) => ({
+            id: row.url,
+            label: String(row.title ?? '').slice(0, 300),
+            productId: row.product_id,
+            answerPrice: Number(row.answer_price),
+            catalogPrice: Number(row.catalog_price),
+            currency: row.currency,
+            platform: row.platform,
+            days: Number(row.days),
+          }),
+          AI,
+        ),
+      ];
+    },
+  },
+
   // AI Traffic Analytics' alerts (AT-013, spec §3.8). A new platform sending
   // visits is good news with no work behind it, so it is a recorder kind of
   // its own (signals/traffic-platforms.js), not a library one.
@@ -1478,7 +1516,7 @@ const FAMILIES = [
   },
 
   // Sold-out products AI answers recommend (#4233): the rule Product
-  // Visibility lists them by (shopping_sold_out_products, 00787), on cards
+  // Visibility lists them by (shopping_sold_out_products, 00799), on cards
   // on several days, with stock read lately. A brand with no catalog has none.
   {
     name: 'soldOutProducts',
@@ -1488,7 +1526,7 @@ const FAMILIES = [
       const now = ctx.now.getTime();
       const read = await rpc('shopping_sold_out_products', {
         p_brand_id: ctx.brandId,
-        p_from: new Date(now - t.soldOutWindowDays * DAY_MS).toISOString(),
+        p_days: t.soldOutWindowDays,
       });
       const stockSince = now - t.soldOutStockMaxAgeDays * DAY_MS;
       const rows = (read?.products ?? []).filter(

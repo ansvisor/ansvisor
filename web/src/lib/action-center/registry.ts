@@ -93,6 +93,8 @@ export type ActionKind =
   // Sold-out products AI recommends (F17, #4233).
   | 'link_sold_out_products'
   | 'review_paid_overlap'
+  // Products AI shows at another price than the catalog's (F16, #4232).
+  | 'fix_answer_prices'
   | 'fix_content_gaps'
   | 'fix_outdated_content'
   | 'fix_entity_signals'
@@ -345,6 +347,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'fix_canonical_tags',
   'link_sold_out_products',
   'review_paid_overlap',
+  'fix_answer_prices',
   'fix_content_gaps',
   'fix_outdated_content',
   'fix_entity_signals',

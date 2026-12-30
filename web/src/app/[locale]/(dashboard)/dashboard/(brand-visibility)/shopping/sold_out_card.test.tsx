@@ -43,7 +43,9 @@ describe('SoldOutCard', () => {
   });
 
   it('says all are in stock only when some were shown', () => {
-    expect(html({ shown: 5, total: 0, products: [] })).toContain('is in stock.');
+    expect(html({ shown: 5, total: 0, products: [] })).toContain(
+      'No AI answer showed a product after it sold out.',
+    );
     expect(html({ shown: 0, total: 0, products: [] })).toContain('No AI answer showed a product');
     expect(html(null)).toContain('read the stock right now');
   });

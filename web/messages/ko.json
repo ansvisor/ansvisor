@@ -2818,6 +2818,10 @@
         "title": "{targets}의 높은 AI 전환율",
         "description": "이 페이지들은 AI 트래픽을 사이트 평균보다 훨씬 높은 비율로 주요 이벤트로 전환하고 있습니다."
       },
+      "answer_price_mismatch": {
+        "title": "{targets}에서 AI가 카탈로그와 다른 가격을 표시",
+        "description": "지난 한 주 중 여러 날, AI 답변이 카탈로그와 다른 가격으로 구매자를 이 페이지로 보냈습니다."
+      },
       "paid_overlap": {
         "title": "AI가 이미 귀하를 추천하는 {targets}의 Google 광고 지출 증가",
         "description": "AI가 이러한 구매 관련 프롬프트의 답변에서 이미 귀하를 추천하고 있으며, 해당 검색어에 대해 Google에 지불하는 비용이 지난 30일 대비 증가했습니다."
@@ -4600,6 +4604,12 @@
         "description": "이러한 출처는 답변에서 귀하의 브랜드를 다룰 때 인용되며, 귀하의 페이지를 직접 참조하도록 유도할 수 있습니다.",
         "goal": "서드파티 언급을 내 애셋으로 연결되는 인용으로 전환하세요."
       },
+      "fix_answer_prices": {
+        "title": "AI가 {targets}에 표시하는 가격 바로잡기",
+        "titleGeneric": "AI가 잘못 표시하는 가격 바로잡기",
+        "description": "지난 한 주 중 여러 날, AI 답변이 카탈로그와 다른 가격으로 구매자를 이 페이지로 보냈습니다.",
+        "goal": "구매자가 안내받은 가격을 그대로 보게 됩니다."
+      },
       "review_paid_overlap": {
         "title": "AI가 이미 귀하를 추천하는 {targets}의 Google 광고 검토",
         "titleGeneric": "AI가 이미 귀하를 추천하는 검색어의 Google 광고 검토",
@@ -5082,6 +5092,8 @@
       "prioritize_targets_target": "영향도에 따라 {targets}의 우선순위 지정",
       "review_link_plan": "추가할 링크 검토",
       "review_link_plan_target": "{targets}에 추가할 링크 검토",
+      "check_product_prices": "페이지와 피드에서 제품 가격 확인하기",
+      "check_product_prices_target": "{targets}와 피드에서 가격 확인하기",
       "review_paid_overlap": "해당 검색어의 Google 광고 검토",
       "review_paid_overlap_target": "{targets}의 Google 광고 검토",
       "link_in_stock_products": "품절 제품 페이지에서 재고 있는 비슷한 제품으로 연결하기",
@@ -5198,6 +5210,7 @@
       "strengthen_entity_content": "페이지가 프로필 내용대로 브랜드를 설명하고 있으며, 다시 가져왔을 때 확인되는 경우",
       "add_internal_links": "해당 페이지로 연결되어야 하는 페이지들의 링크가 연결되고 다시 가져와졌을 때",
       "review_link_plan": "각 링크와 앵커 텍스트가 승인되거나 변경되어 직접 확인했을 때",
+      "check_product_prices": "페이지, 구조화된 데이터, 피드가 같은 가격을 표시함: 직접 확인합니다",
       "review_paid_overlap": "Google Ads에서 각 검색어의 광고가 유지, 감액 또는 일시중지됨: 확인 완료",
       "link_in_stock_products": "각 품절 제품 페이지가 재고 있는 제품으로 연결되거나 재고가 돌아옴: 직접 확인합니다",
       "improve_cta_path": "페이지에 콜투액션(CTA)이 적용되어 직접 확인했을 때",
@@ -22972,6 +22985,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "답변의 언어",
+      "otherLanguage": "다른 언어",
+      "answeredIn": "{language}로 답변",
+      "formLabel": "이름이 나오는 형식",
+      "form": {
+        "list": "목록",
+        "text": "문장",
+        "table": "표"
+      },
+      "label": "답변 내",
+      "clear": "지우기",
+      "placeLabel": "이름이 처음 나오는 위치",
+      "place": {
+        "beginning": "앞부분",
+        "middle": "중간",
+        "end": "끝부분"
+      }
+    },
     "chat": {
       "leastPlatform": "우리를 가장 적게 언급하는 AI 플랫폼은 어디이며, 그 이유는 무엇인가요?",
       "insteadOfUs": "우리 대신 어떤 경쟁사가 언급되고 있나요?",
@@ -23001,6 +23033,46 @@
       "searchAnswers": "프롬프트 검색"
     },
     "overview": {
+      "language": {
+        "title": "다른 언어로 온 답변",
+        "tip": "프롬프트와 다른 언어로 온 답변입니다. 귀사를 언급했는지와는 상관없습니다. 짧거나 언어가 섞였거나 불분명한 답변은 표시하지 않으며, 브랜드와 제품 이름은 세지 않습니다. 점수는 바뀌지 않습니다.",
+        "none": "{read, plural, other {답변 #개}} 중 프롬프트와 다른 언어로 온 답변은 없습니다.",
+        "lead": "답변 {read}개 중 {other, plural, other {#개}}가 프롬프트와 다른 언어로 왔습니다.",
+        "of": "{read}개 중 {other}개",
+        "see": "보기",
+        "seeRow": "{name}의 다른 언어 답변 보기"
+      },
+      "naming": {
+        "language": "언어",
+        "view": "보기",
+        "where": "위치",
+        "how": "형식"
+      },
+      "forms": {
+        "title": "답변이 귀사를 언급하는 방식",
+        "tip": "귀사 이름이 목록, 문장(제목 포함) 또는 표에 나온 답변의 비율입니다. 두 가지 형식으로 나온 답변은 양쪽 모두에 포함되므로 합계가 100%를 넘을 수 있습니다.",
+        "meaning": "목록이나 표에서는 다른 브랜드와 나란히 놓입니다. 문장에서는 답변이 귀사에 대해 무언가를 말합니다.",
+        "unknown": "형식 알 수 없음",
+        "unknownTip": "이 플랫폼의 답변은 대부분 서식 없이 들어와 목록과 표를 문장과 구별할 수 없습니다.",
+        "gaps": "{count, plural, other {프롬프트 #개에서 경쟁사만 목록이나 표에 나옵니다}}",
+        "show": "표시",
+        "hide": "숨기기",
+        "open": "열기",
+        "openPrompt": "“{prompt}” 답변 열기",
+        "first": "{count, plural, other {처음 #개를 표시합니다.}}",
+        "failed": "불러오지 못했습니다. 페이지를 새로 고쳐 다시 시도하세요."
+      },
+      "place": {
+        "title": "답변 속 내 자리",
+        "tip": "독자가 보는 글을 3등분했을 때 이름이 처음 나오는 위치입니다. 링크와 출처 목록은 세지 않습니다. 60단어 미만의 답변은 제외됩니다. 순위는 다른 지표로, 답변이 내 브랜드보다 먼저 언급한 브랜드 수를 보여 줍니다.",
+        "countedFrom": "{day}부터 집계",
+        "notYet": "답변은 다음 추적 실행부터 여기에 집계됩니다.",
+        "lead": "나를 언급한 {answers, plural, other {답변 #개}} 중 {share}에서 이름이 앞부분에 나옵니다.",
+        "byPlatform": "플랫폼별",
+        "withCompetitors": "나와 경쟁사",
+        "all": "모두 보기",
+        "less": "간단히 보기"
+      },
       "sectionLabel": "언급 개요",
       "loadError": "개요를 불러올 수 없습니다",
       "unavailable": "언급 수치를 아직 사용할 수 없습니다. 언급 데이터가 준비되면 표시됩니다.",
@@ -24654,6 +24726,26 @@
       "unclassified": "{count, plural, other {#개의 카드}}에 판매처 링크가 없어 분류에서 제외되었습니다.",
       "empty": "이 기간에는 판매처로 연결되는 제품 카드가 없습니다."
     },
+    "priceDifferences": {
+      "title": "카탈로그와 다른 가격",
+      "description": "최근 {days}일간 AI 답변의 가격이 카탈로그와 다른 제품입니다.",
+      "infoLabel": "가격 비교 방법",
+      "info": "자사 사이트로 연결되는 카드만 포함하며, 리셀러나 마켓플레이스 카드는 제외합니다. 각 국가의 통화로 가격을 비교하며, 정가와 할인가를 모두 맞는 가격으로 봅니다. 1% 이하의 차이는 세지 않습니다. 가격이 마지막으로 바뀌기 전의 답변은 건너뜁니다.",
+      "higher": "{amount} 높음 · {percent}",
+      "lower": "{amount} 낮음 · {percent}",
+      "inAnswer": "AI 답변 가격",
+      "inCatalog": "카탈로그 가격",
+      "sale": "할인가",
+      "openAnswer": "답변 열기",
+      "openAnswerLabel": "{product}을(를) 보여 준 답변 열기",
+      "openPage": "제품 페이지",
+      "openPageLabel": "새 탭에서 내 사이트의 {product} 열기",
+      "days": "최근 {days}일 중 {count, plural, other {#일}}",
+      "empty": "AI 답변의 가격이 카탈로그와 일치합니다.",
+      "nothingCompared": "최근 {days}일간 비교할 가격을 보여 준 AI 답변이 없습니다.",
+      "failed": "지금은 가격을 읽을 수 없습니다.",
+      "more": "{count, plural, other {제품 #개가 더 다릅니다.}}"
+    },
     "resellerPrices": {
       "title": "내 스토어보다 저렴한 리셀러",
       "description": "선택한 기간 동안 동일 통화 기준, 내 스토어의 최저가보다 최소 {percent} 이상 저렴하게 다른 곳에서 판매 중인 제품입니다.",
@@ -24669,7 +24761,7 @@
       "title": "AI가 추천하는 품절 제품",
       "description": "최근 {days}일간 AI 답변에 나왔지만 재고가 없는 제품입니다. 답변이 많은 순입니다.",
       "infoLabel": "품절 제품을 찾는 방법",
-      "info": "카탈로그에서 모든 사이즈와 색상이 품절된 제품만 표시합니다. 예약 주문과 입고 대기는 재고 있음으로 봅니다. 카탈로그에 재고가 다시 생기면 목록에서 사라집니다.",
+      "info": "카탈로그에서 모든 사이즈와 색상이 품절된 제품만 표시합니다. 예약 주문과 입고 대기는 재고 있음으로 봅니다. 카탈로그에 재고가 다시 생기면 목록에서 사라집니다. 품절된 뒤에 나온 답변만 셉니다.",
       "answers": "{count, plural, other {답변 #개}}",
       "prompt": "“{prompt}”",
       "morePrompts": "{count, plural, other {질문 #개 더}}",
@@ -24677,7 +24769,7 @@
       "noAlternatives": "같은 카테고리에 재고가 있는 다른 제품이 없습니다.",
       "stockAsOf": "{date} 기준 재고입니다. 그 이후로 이 제품의 소스를 끝까지 읽지 못했습니다.",
       "openPageLabel": "새 탭에서 내 사이트의 {product} 열기",
-      "empty": "AI가 추천하는 제품이 모두 재고가 있습니다.",
+      "empty": "품절된 뒤에 제품을 보여준 AI 답변이 없습니다.",
       "nothingShown": "최근 {days}일간 카탈로그의 제품을 보여 준 AI 답변이 없습니다.",
       "failed": "지금은 재고를 읽을 수 없습니다.",
       "more": "{count, plural, other {제품 #개가 더 품절입니다.}}"

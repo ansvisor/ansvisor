@@ -47,6 +47,9 @@ vi.mock('@/lib/actions/tracking', () => ({
 }));
 vi.mock('@/lib/actions/mentions', () => ({
   getMentionsOverview: reads.getMentionsOverview,
+  getMentionsAnswerForms: vi.fn(),
+  getMentionsAnswerLanguage: vi.fn(),
+  getMentionsAnswerPlace: vi.fn(),
   getMentionsPerception: vi.fn(),
   listMentions: reads.listMentions,
 }));
@@ -100,6 +103,7 @@ const shopping = vi.hoisted(() => ({
   getShoppingFilterOptions: vi.fn(),
   getShoppingMerchantSplit: vi.fn(),
   getShoppingOverview: vi.fn(),
+  getShoppingPriceDifferences: vi.fn(),
   getShoppingProducts: vi.fn(),
   getShoppingSearchAppearance: vi.fn(),
   getShoppingShelf: vi.fn(),
@@ -352,10 +356,16 @@ describe('POST /api/visibility/read', () => {
   it('reads where AI sends shoppers in one read, a part that fails coming back empty', async () => {
     shopping.getShoppingMerchantSplit.mockRejectedValue(new Error('down'));
     shopping.getResellerPriceAlerts.mockResolvedValue([{ productTitle: 'Beans' }]);
+    shopping.getShoppingPriceDifferences.mockRejectedValue(new Error('down'));
     shopping.getShoppingSoldOutProducts.mockRejectedValue(new Error('down'));
     const res = await post({ read: 'shoppingDestinations', args: [BRAND, { datePreset: '7d' }] });
     expect(await res.json()).toEqual({
-      data: { split: null, priceAlerts: [{ productTitle: 'Beans' }], soldOut: null },
+      data: {
+        split: null,
+        priceAlerts: [{ productTitle: 'Beans' }],
+        priceDifferences: null,
+        soldOut: null,
+      },
     });
   });
 });

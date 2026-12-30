@@ -595,3 +595,32 @@ describe('shopping-cards – matchCardBrand', () => {
     });
   });
 });
+
+describe('shopping-cards – whose dollar a price is in', () => {
+  const read = (price) => parsePerplexityCard({ title: 'X', price }, 0);
+
+  it.each([
+    ['CA$135.00', 'CAD', 135],
+    ['C$135.00', 'CAD', 135],
+    ['A$49.95', 'AUD', 49.95],
+    ['AU$49.95', 'AUD', 49.95],
+    ['R$ 1.299,90', 'BRL', 1299.9],
+    ['MX$1,299.00', 'MXN', 1299],
+    ['NZ$20', 'NZD', 20],
+    ['HK$880', 'HKD', 880],
+    ['S$59.90', 'SGD', 59.9],
+    ['US$49.99', 'USD', 49.99],
+    ['US $49.99', 'USD', 49.99],
+    ['$49.99 CAD', 'CAD', 49.99],
+    ['$49.99', 'USD', 49.99],
+    ['A $50 gift', 'USD', 50],
+    ['₺499,90', 'TRY', 499.9],
+  ])('%s is %s', (price, currency, amount) => {
+    expect(read(price)).toMatchObject({ price_currency: currency, price_amount: amount });
+  });
+
+  it("reads Copilot's symbol the same way", () => {
+    const card = parseCopilotCard({ name: 'X', price: { amount: 135, currencySymbol: 'CA$' } }, 0);
+    expect(card.price_currency).toBe('CAD');
+  });
+});

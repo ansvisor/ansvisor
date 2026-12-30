@@ -3,7 +3,7 @@
  *
  * Signal: products AI answers showed on several days of the week that the
  * brand's catalog has no variant of in stock (shopping_sold_out_products,
- * 00787). A person links each one's page to similar products in stock, which
+ * 00799). A person links each one's page to similar products in stock, which
  * the step names. Ansvisor changes nothing in a store or a feed.
  */
 

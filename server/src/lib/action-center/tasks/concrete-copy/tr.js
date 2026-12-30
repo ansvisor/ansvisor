@@ -913,6 +913,15 @@ export default {
     'Teklifleri düşürün ya da terimleri iki haftalığına duraklatın ve satışlarınızı izleyin',
   'review_paid_overlap.doneWhen':
     '{paidPrompt} için harcamayı sürdürme, düşürme ya da duraklatma kararınızı verdiniz.',
+  'check_product_prices.title': '{products} ürününün fiyatını kontrol edin',
+  'check_product_prices.where': "Mağazanız ve ürün feed'iniz",
+  'check_product_prices.how.product': '{product}: AI {shown} gösteriyor, kataloğunuzda {price}',
+  'check_product_prices.how.page':
+    'Ürün sayfasını açın; görünen fiyatın ve yapılandırılmış verideki fiyatın kataloğunuzla aynı olduğunu kontrol edin',
+  'check_product_prices.how.feed':
+    "Aynı fiyatı ürün feed'inizde ya da satıcı hesabınızda kontrol edin, eskiyse yeniden okutun",
+  'check_product_prices.doneWhen':
+    "Ürün sayfası, yapılandırılmış verisi ve feed'iniz {products} için aynı fiyatı veriyor.",
   'link_in_stock_products.title': '{products} sayfasından stoktaki ürünlere bağlantı verin',
   'link_in_stock_products.where': 'Tükenmiş ürünlerin sayfaları',
   'link_in_stock_products.how.product':

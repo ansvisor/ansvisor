@@ -40,7 +40,14 @@ import { getFirstAnswers } from '@/lib/actions/first-results';
 import { getFirstWeek } from '@/lib/actions/first-week';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
-import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
+import {
+  getMentionsAnswerForms,
+  getMentionsAnswerLanguage,
+  getMentionsAnswerPlace,
+  getMentionsOverview,
+  getMentionsPerception,
+  listMentions,
+} from '@/lib/actions/mentions';
 import {
   getCompetitorProducts,
   getCompetitorSummary,
@@ -123,6 +130,9 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   competitors: getCompetitors,
   mentionsOverview: getMentionsOverview,
   mentionsList: listMentions,
+  mentionsAnswerPlace: getMentionsAnswerPlace,
+  mentionsAnswerForms: getMentionsAnswerForms,
+  mentionsAnswerLanguage: getMentionsAnswerLanguage,
   mentionsPerception: getMentionsPerception,
   citationsOverview: getCitationsOverview,
   citationGaps: getCitationGaps,

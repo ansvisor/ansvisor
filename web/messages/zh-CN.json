@@ -2818,6 +2818,10 @@
         "title": "{targets} 的 AI 转化表现强劲",
         "description": "这些页面将 AI 流量转化为关键事件的转化率远高于您全站的平均水平。"
       },
+      "answer_price_mismatch": {
+        "title": "AI 在 {targets} 上显示的价格与目录不一致",
+        "description": "过去一周有多天，AI 回答以与您目录不同的价格把购物者带到这些页面。"
+      },
       "paid_overlap": {
         "title": "AI 已推荐您的 {targets} 的 Google 广告支出正在增加",
         "description": "在这些购买意向 Prompts 的回答中，AI 已经推荐了您，并且您在过去 30 天内为这些搜索词支付给 Google 的费用有所上升。"
@@ -4573,6 +4577,12 @@
         "description": "当回答讨论您的品牌时引用了这些来源，它们本可以引用您自己的页面。",
         "goal": "将第三方提及转化为对您资产的引用。"
       },
+      "fix_answer_prices": {
+        "title": "修正 AI 为 {targets} 显示的价格",
+        "titleGeneric": "修正 AI 显示错误的价格",
+        "description": "过去一周有多天，AI 回答以与您目录不同的价格把购物者带到这些页面。",
+        "goal": "让购物者看到与所示一致的价格。"
+      },
       "review_paid_overlap": {
         "title": "审查 AI 已推荐您的 {targets} 的 Google 广告",
         "titleGeneric": "审查 AI 已推荐您的 Google 广告",
@@ -5055,6 +5065,8 @@
       "prioritize_targets_target": "按影响力排定 {targets} 的优先级",
       "review_link_plan": "审核待添加的链接",
       "review_link_plan_target": "审核要在 {targets} 上添加的链接",
+      "check_product_prices": "在页面和 Feed 中核对产品价格",
+      "check_product_prices_target": "核对 {targets} 和 Feed 中的价格",
       "review_paid_overlap": "审查这些搜索词上的 Google 广告",
       "review_paid_overlap_target": "审查 {targets} 上的 Google 广告",
       "link_in_stock_products": "在售罄产品页面上链接到有库存的类似产品",
@@ -5171,6 +5183,7 @@
       "strengthen_entity_content": "页面对品牌的描述与档案一致，重新抓取后确认",
       "add_internal_links": "应链接至该页面的页面已添加链接，重新抓取后确认",
       "review_link_plan": "每个链接及其锚文本均已获得批准或修改：由您确认",
+      "check_product_prices": "页面、结构化数据和 Feed 显示相同价格：由您确认",
       "review_paid_overlap": "每个搜索词的广告已在 Google Ads 中保留、降低出价或暂停：由您确认",
       "link_in_stock_products": "每个售罄产品的页面都链接到有库存的产品，或产品已恢复库存：由您确认",
       "improve_cta_path": "行动号召已在页面上线：由您确认",
@@ -22945,6 +22958,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "回答的语言",
+      "otherLanguage": "其他语言",
+      "answeredIn": "以{language}回答",
+      "formLabel": "您的名称如何出现",
+      "form": {
+        "list": "在列表中",
+        "text": "在句子中",
+        "table": "在表格中"
+      },
+      "label": "回答中",
+      "clear": "清除",
+      "placeLabel": "您的名称首次出现的位置",
+      "place": {
+        "beginning": "开头",
+        "middle": "中间",
+        "end": "结尾"
+      }
+    },
     "chat": {
       "leastPlatform": "哪个 AI 平台提及我们的次数最少？原因是什么？",
       "insteadOfUs": "有哪些竞争对手替代我们被提及？",
@@ -22974,6 +23006,46 @@
       "searchAnswers": "搜索 Prompt"
     },
     "overview": {
+      "language": {
+        "title": "以其他语言返回的回答",
+        "tip": "返回语言与提示词不同的回答，无论是否提到您。简短、混合或不明确的回答不会标记，品牌名和产品名不计入。不会改变任何分数。",
+        "none": "{read, plural, other {# 个回答}}中，没有一个的语言与提示词不同。",
+        "lead": "{read} 个回答中有 {other, plural, other {# 个}}的语言与提示词不同。",
+        "of": "{read} 个中的 {other} 个",
+        "see": "查看",
+        "seeRow": "查看 {name} 以其他语言返回的回答"
+      },
+      "naming": {
+        "language": "语言",
+        "view": "视图",
+        "where": "位置",
+        "how": "形式"
+      },
+      "forms": {
+        "title": "回答如何提到您",
+        "tip": "在列表、句子（含标题）或表格中提到您的回答所占的比例。以两种形式提到您的回答会同时计入两者，因此合计可能超过 100%。",
+        "meaning": "在列表或表格中，您与其他品牌并列。在句子中，回答会对您有所描述。",
+        "unknown": "格式未知",
+        "unknownTip": "该平台的大多数回答没有带格式，因此无法区分列表、表格和句子。",
+        "gaps": "{count, plural, other {# 个提示词的列表或表格中有竞争对手，却从未有您}}",
+        "show": "显示",
+        "hide": "隐藏",
+        "open": "打开",
+        "openPrompt": "打开“{prompt}”的回答",
+        "first": "{count, plural, other {显示前 # 个。}}",
+        "failed": "无法加载。请刷新页面重试。"
+      },
+      "place": {
+        "title": "您在回答中的位置",
+        "tip": "按读者看到的文本三等分，显示您的名称首次出现在哪一段。链接和来源列表不计入。少于 60 个词的回答不统计。排名位置是另一项指标：它表示回答在您之前提到了多少个品牌。",
+        "countedFrom": "自 {day} 起统计",
+        "notYet": "回答将从您的下一次跟踪运行开始在此统计。",
+        "lead": "在提到您的 {answers, plural, other {# 条回答}}中，{share} 在开头就出现了您的名称。",
+        "byPlatform": "按平台",
+        "withCompetitors": "您与竞争对手",
+        "all": "显示全部",
+        "less": "收起"
+      },
       "sectionLabel": "提及概览",
       "loadError": "无法加载概览",
       "unavailable": "提及数据尚未生成。提及数据准备完毕后将显示在此处。",
@@ -24627,6 +24699,26 @@
       "unclassified": "{count, plural, other {# 张卡片没有商家链接，因此}}不计入细分。",
       "empty": "在此时间范围内，没有指向您产品商家的卡片。"
     },
+    "priceDifferences": {
+      "title": "与目录不一致的价格",
+      "description": "过去 {days} 天内，AI 回答中的价格与您目录不一致的产品。",
+      "infoLabel": "价格如何比较",
+      "info": "只计算指向您自己网站的卡片，不包括经销商或电商平台的卡片。价格按各国本国货币比较，原价和促销价都视为正确。1% 及以内的差异不计。您最近一次改价之前的回答会被跳过。",
+      "higher": "高 {amount} · {percent}",
+      "lower": "低 {amount} · {percent}",
+      "inAnswer": "AI 回答中",
+      "inCatalog": "您的目录中",
+      "sale": "促销价",
+      "openAnswer": "打开回答",
+      "openAnswerLabel": "打开展示 {product} 的回答",
+      "openPage": "产品页面",
+      "openPageLabel": "在新标签页中打开您网站上的 {product}",
+      "days": "过去 {days} 天中有 {count, plural, other {# 天}}",
+      "empty": "AI 回答中的价格与您的目录一致。",
+      "nothingCompared": "过去 {days} 天内，没有 AI 回答给出可比较的价格。",
+      "failed": "暂时无法读取价格。",
+      "more": "{count, plural, other {还有 # 个产品不一致。}}"
+    },
     "resellerPrices": {
       "title": "比您更便宜的分销商",
       "description": "在所选时间范围内，在其他地方销售的相同币种的您的产品，价格至少比您店铺的最低价低 {percent}。",
@@ -24642,7 +24734,7 @@
       "title": "AI 推荐的售罄产品",
       "description": "过去 {days} 天出现在 AI 回答中，但已无库存。回答最多的排在最前。",
       "infoLabel": "如何找出售罄产品",
-      "info": "只有当产品的所有尺码和颜色在您的目录中都售罄时才会列出。预售和延期交货视为有库存。目录中恢复库存后，产品会从列表中消失。",
+      "info": "只有当产品的所有尺码和颜色在您的目录中都售罄时才会列出。预售和延期交货视为有库存。目录中恢复库存后，产品会从列表中消失。只统计售罄之后的回答。",
       "answers": "{count, plural, other {# 个回答}}",
       "prompt": "“{prompt}”",
       "morePrompts": "{count, plural, other {还有 # 个问题}}",
@@ -24650,7 +24742,7 @@
       "noAlternatives": "同类别中没有其他有库存的产品。",
       "stockAsOf": "库存截至 {date}：此后该产品的来源未能完整读取。",
       "openPageLabel": "在新标签页中打开您网站上的 {product}",
-      "empty": "AI 推荐的产品都有库存。",
+      "empty": "没有 AI 回答在产品售罄后仍展示它。",
       "nothingShown": "过去 {days} 天内，没有 AI 回答展示您目录中的产品。",
       "failed": "暂时无法读取库存。",
       "more": "{count, plural, other {还有 # 个产品已售罄。}}"

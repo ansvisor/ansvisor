@@ -4,7 +4,8 @@
  * The shared Task Library of the V1 specification: sixty-two primitives with
  * stable ids, which every definition builds its plan from, and one added
  * since (learning C4's analyze_winning_pages, AC plan P-10's
- * review_link_plan, Ads Phase 1 P4's review_paid_overlap). An action tells the
+ * review_link_plan, Ads Phase 1 P4's review_paid_overlap, #4232's
+ * check_product_prices). An action tells the
  * user what to achieve; its tasks say how, and a task is one of these.
  *
  * Each primitive declares, in the specification's terms:
@@ -228,6 +229,8 @@ export const TASKS = Object.freeze({
     requires: ['google_ads'],
     outputs: ['decisions'],
   }),
+  // The product page, its structured data and the feed give one price (#4232).
+  check_product_prices: human('check_product_prices', { outputs: ['changes'] }),
   define_validation_baseline: system('define_validation_baseline', {
     outputs: ['baseline', 'window'],
   }),

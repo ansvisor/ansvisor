@@ -383,6 +383,8 @@ export const MANUAL_TASKS: readonly string[] = [
   // On the person's own product pages (#4233).
   'link_in_stock_products',
   'review_paid_overlap',
+  // On the person's own store and feed (#4232).
+  'check_product_prices',
 ];
 
 /**

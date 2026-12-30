@@ -828,6 +828,15 @@ export default {
     '입찰가를 낮추거나 2주 동안 검색어를 일시중지하고 판매 추이를 지켜보세요',
   'review_paid_overlap.doneWhen':
     '{paidPrompt}에 대한 지출을 유지할지, 줄일지, 일시중지할지 결정했습니다.',
+  'check_product_prices.title': '{products} 가격 확인하기',
+  'check_product_prices.where': '스토어와 제품 피드',
+  'check_product_prices.how.product': '{product}: AI 표시 {shown}, 카탈로그 {price}',
+  'check_product_prices.how.page':
+    '제품 페이지를 열어 표시된 가격과 구조화된 데이터의 가격이 카탈로그와 같은지 확인하세요',
+  'check_product_prices.how.feed':
+    '제품 피드나 판매자 계정에서도 같은 가격인지 확인하고, 오래된 값이면 다시 읽게 하세요',
+  'check_product_prices.doneWhen':
+    '제품 페이지, 구조화된 데이터, 피드가 {products}에 같은 가격을 제공합니다.',
   'link_in_stock_products.title': '{products}에서 재고 있는 제품으로 연결하기',
   'link_in_stock_products.where': '품절 제품 페이지',
   'link_in_stock_products.how.product':

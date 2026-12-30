@@ -41,7 +41,7 @@ describe('soldOutProducts', () => {
     });
     expect(rpc).toHaveBeenCalledWith('shopping_sold_out_products', {
       p_brand_id: 'b1',
-      p_from: '2026-12-23T03:00:00.000Z',
+      p_days: 7,
     });
   });
 

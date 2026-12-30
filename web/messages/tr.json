@@ -2818,6 +2818,10 @@
         "title": "{targets} üzerinde güçlü AI dönüşümleri",
         "description": "Bu sayfalar, AI trafiğini sitenizin ortalamasının oldukça üzerinde bir oranda önemli etkinliklere dönüştürüyor."
       },
+      "answer_price_mismatch": {
+        "title": "AI, {targets} için kataloğunuzdan farklı bir fiyat gösteriyor",
+        "description": "AI yanıtları, son bir haftanın birkaç gününde alışveriş yapanları bu sayfalara kataloğunuzdakinden farklı bir fiyatla yönlendirdi."
+      },
       "paid_overlap": {
         "title": "Yapay zekanın sizi zaten seçtiği {targets} için Google reklam harcaması artıyor",
         "description": "Yapay zeka bu satın alma odaklı prompt'ların yanıtlarında sizi zaten seçiyor ve bunların arama terimleri için Google'a ödediğiniz tutar önceki 30 güne göre arttı."
@@ -4617,6 +4621,12 @@
         "description": "Bu siteler, adınızın geçtiği yanıtlarda kaynak gösteriliyor. Sizden bahsettikleri sayfaya kendi sayfanızın bağlantısını eklemelerini isteyin; böylece yanıtlar doğrudan sizi kaynak gösterebilir.",
         "goal": "Üçüncü taraf bahsedilmelerini varlıklarınıza yönlendiren referanslara dönüştürün."
       },
+      "fix_answer_prices": {
+        "title": "AI'ın {targets} için gösterdiği fiyatı düzeltin",
+        "titleGeneric": "AI'ın yanlış gösterdiği fiyatları düzeltin",
+        "description": "AI yanıtları, son bir haftanın birkaç gününde alışveriş yapanları bu sayfalara kataloğunuzdakinden farklı bir fiyatla yönlendirdi.",
+        "goal": "Alışveriş yapanlar, kendilerine gösterilen fiyatı bulur."
+      },
       "review_paid_overlap": {
         "title": "Yapay zekanın sizi zaten seçtiği {targets} üzerindeki Google reklamlarını inceleyin",
         "titleGeneric": "Yapay zekanın sizi zaten seçtiği yerlerdeki Google reklamlarını inceleyin",
@@ -5099,6 +5109,8 @@
       "prioritize_targets_target": "{targets} etkiye göre önceliklendirin",
       "review_link_plan": "Eklenecek bağlantıları gözden geçirin",
       "review_link_plan_target": "{targets} üzerine eklenecek bağlantıları gözden geçirin",
+      "check_product_prices": "Ürünlerin fiyatını sayfada ve feed'inizde kontrol edin",
+      "check_product_prices_target": "{targets} üzerindeki ve feed'inizdeki fiyatları kontrol edin",
       "review_paid_overlap": "Bu arama terimlerindeki Google reklamlarını inceleyin",
       "review_paid_overlap_target": "{targets} üzerindeki Google reklamlarını inceleyin",
       "link_in_stock_products": "Tükenmiş ürünlerin sayfalarından stoktaki benzerlerine bağlantı verin",
@@ -5215,6 +5227,7 @@
       "strengthen_entity_content": "Sayfa, yeniden getirildiğinde markayı profilinde olduğu gibi tanımladığında",
       "add_internal_links": "Sayfaya bağlantı vermesi gereken sayfalar, yeniden getirildiğinde bağlantı verdiğinde",
       "review_link_plan": "Her bağlantı ve bağlantı metni onaylandığında veya değiştirildiğinde: onaylarsınız",
+      "check_product_prices": "Sayfa, yapılandırılmış verisi ve feed'iniz aynı fiyatı gösterdiğinde: siz onaylarsınız",
       "review_paid_overlap": "Her arama teriminin reklamı Google Ads'te tutuldu, düşürüldü veya duraklatıldı: siz onaylarsınız",
       "link_in_stock_products": "Her tükenmiş ürünün sayfası stoktaki bir ürüne bağlandığında ya da ürün yeniden stoğa girdiğinde: siz onaylarsınız",
       "improve_cta_path": "Harekete geçirici mesaj sayfada yayında olduğunda: onaylarsınız",
@@ -22989,6 +23002,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Yanıtın dili",
+      "otherLanguage": "Başka dilde",
+      "answeredIn": "Yanıtın dili: {language}",
+      "formLabel": "Adınızın geçme biçimi",
+      "form": {
+        "list": "Listede",
+        "text": "Cümlede",
+        "table": "Tabloda"
+      },
+      "label": "Yanıtta",
+      "clear": "Temizle",
+      "placeLabel": "Adınızın ilk geçtiği yer",
+      "place": {
+        "beginning": "Başta",
+        "middle": "Ortada",
+        "end": "Sonda"
+      }
+    },
     "chat": {
       "leastPlatform": "Bizden en az bahseden AI platformu hangisi ve neden?",
       "insteadOfUs": "Bizim yerimize hangi rakiplerden bahsediliyor?",
@@ -23018,6 +23050,46 @@
       "searchAnswers": "Prompt'ları ara"
     },
     "overview": {
+      "language": {
+        "title": "Başka dilde gelen yanıtlar",
+        "tip": "Promptundan başka bir dilde gelen yanıtlar; sizi ansın veya anmasın. Kısa, karışık veya dili belirsiz yanıtlar işaretlenmez; marka ve ürün adları sayılmaz. Hiçbir puanı değiştirmez.",
+        "none": "{read, plural, one {# yanıtın} other {# yanıtın}} hiçbiri promptundan başka bir dilde gelmedi.",
+        "lead": "{read} yanıtın {other, plural, one {# tanesi} other {# tanesi}} promptundan başka bir dilde geldi.",
+        "of": "{read} yanıttan {other}",
+        "see": "Gör",
+        "seeRow": "{name} için başka dilde gelen yanıtları gör"
+      },
+      "naming": {
+        "language": "Dil",
+        "view": "Görünüm",
+        "where": "Nerede",
+        "how": "Nasıl"
+      },
+      "forms": {
+        "title": "Yanıtlar sizi nasıl anıyor",
+        "tip": "Sizi listede, cümlede (başlıklar dahil) veya tabloda anan yanıtların payı. Bunu iki biçimde yapan yanıt ikisinde de sayılır; bu yüzden payların toplamı %100'ü geçebilir.",
+        "meaning": "Listede veya tabloda diğer markalarla yan yana durursunuz. Cümlede yanıt sizin hakkınızda bir şey söyler.",
+        "unknown": "Biçim bilinmiyor",
+        "unknownTip": "Bu platformun yanıtlarının çoğu biçimlendirme olmadan geldi; bu yüzden listeler ve tablolar cümlelerden ayırt edilemiyor.",
+        "gaps": "{count, plural, one {# promptta} other {# promptta}} rakip listede veya tabloda, siz hiç yoksunuz",
+        "show": "Göster",
+        "hide": "Gizle",
+        "open": "Aç",
+        "openPrompt": "“{prompt}” yanıtını aç",
+        "first": "{count, plural, one {İlk # tanesi gösteriliyor.} other {İlk # tanesi gösteriliyor.}}",
+        "failed": "Yüklenemedi. Tekrar denemek için sayfayı yenileyin."
+      },
+      "place": {
+        "title": "AI yanıtında yeriniz",
+        "tip": "Adınızın ilk geçtiği yer, okurun gördüğü metnin üçte birlik dilimlerine göre. Bağlantılar ve kaynak listesi sayılmaz. 60 kelimeden kısa yanıtlar dışarıda kalır. Konum farklıdır: bir yanıtta sizden önce kaç markanın anıldığını gösterir.",
+        "countedFrom": "{day} tarihinden beri sayılıyor",
+        "notYet": "Yanıtlar burada bir sonraki takip çalışmanızdan itibaren sayılır.",
+        "lead": "Sizi anan {answers, plural, one {# yanıtın} other {# yanıtın}} {share} kadarında adınız başta geçiyor.",
+        "byPlatform": "Platforma göre",
+        "withCompetitors": "Siz ve rakipleriniz",
+        "all": "Tümünü göster",
+        "less": "Daha az göster"
+      },
       "sectionLabel": "Bahsedilmelere genel bakış",
       "loadError": "Genel bakış yüklenemedi",
       "unavailable": "Bahsedilme sayıları henüz mevcut değil. Bahsedilmeler verisi hazırlandığında görünecektir.",
@@ -24671,6 +24743,26 @@
       "unclassified": "{count, plural, one {# kartın satıcı bağlantısı yok ve} other {# kartın satıcı bağlantısı yok ve}} dağılımda yer almıyor.",
       "empty": "Bu aralıkta ürünlerinize ait hiçbir kart bir satıcıya yönlendirmiyor."
     },
+    "priceDifferences": {
+      "title": "Kataloğunuzdan farklı fiyatlar",
+      "description": "Son {days} günde AI yanıtlarındaki fiyatı kataloğunuzdaki fiyatla aynı olmayan ürünleriniz.",
+      "infoLabel": "Fiyatlar nasıl karşılaştırılıyor",
+      "info": "Yalnızca alışveriş yapanları sizin sitenize götüren kartlar sayılır; satıcı ve pazaryeri kartları sayılmaz. Fiyatlar her ülkenin kendi para biriminde karşılaştırılır; hem normal hem indirimli fiyatınız doğru sayılır. %1 ve altındaki farklar sayılmaz. Fiyatınız son değişmeden önce verilen yanıtlar atlanır.",
+      "higher": "{amount} yüksek · {percent}",
+      "lower": "{amount} düşük · {percent}",
+      "inAnswer": "AI yanıtında",
+      "inCatalog": "Kataloğunuzda",
+      "sale": "indirimli",
+      "openAnswer": "Yanıtı aç",
+      "openAnswerLabel": "{product} ürününü gösteren yanıtı aç",
+      "openPage": "Ürün sayfası",
+      "openPageLabel": "{product} ürününü sitenizde yeni sekmede aç",
+      "days": "son {days} günün {count, plural, one {# gününde} other {# gününde}}",
+      "empty": "AI yanıtlarındaki fiyatlar kataloğunuzla aynı.",
+      "nothingCompared": "Son {days} günde hiçbir AI yanıtı karşılaştırılacak bir fiyat göstermedi.",
+      "failed": "Fiyatlar şu anda okunamadı.",
+      "more": "{count, plural, one {# ürünün daha fiyatı farklı.} other {# ürünün daha fiyatı farklı.}}"
+    },
     "resellerPrices": {
       "title": "Sizden daha ucuz olan satıcılar",
       "description": "Seçilen aralıkta, mağazanızdaki en düşük fiyattan aynı para biriminde en az {percent} daha ucuza başka yerlerde satılan ürünleriniz.",
@@ -24686,7 +24778,7 @@
       "title": "AI'ın önerdiği tükenmiş ürünler",
       "description": "Son {days} günde AI yanıtlarında yer aldı ama stokta yok. En çok yanıt alan en üstte.",
       "infoLabel": "Tükenmiş ürünler nasıl bulunuyor",
-      "info": "Bir ürün, ancak kataloğunuzdaki bütün beden ve renkleri tükenmişse listelenir. Ön sipariş ve sonradan teslim, stokta sayılır. Kataloğunuz ürünü yeniden stokta gösterdiğinde ürün listeden çıkar.",
+      "info": "Bir ürün, ancak kataloğunuzdaki bütün beden ve renkleri tükenmişse listelenir. Ön sipariş ve sonradan teslim, stokta sayılır. Kataloğunuz ürünü yeniden stokta gösterdiğinde ürün listeden çıkar. Yalnızca ürün tükendikten sonra verilen yanıtlar sayılır.",
       "answers": "{count, plural, one {# yanıt} other {# yanıt}}",
       "prompt": "“{prompt}”",
       "morePrompts": "{count, plural, one {# soru daha} other {# soru daha}}",
@@ -24694,7 +24786,7 @@
       "noAlternatives": "Bu kategoride stokta başka ürün yok.",
       "stockAsOf": "Stok bilgisi {date} tarihli: bu ürünün kaynağı o günden beri tam okunamadı.",
       "openPageLabel": "{product} ürününü sitenizde yeni sekmede aç",
-      "empty": "AI'ın önerdiği ürünlerin hepsi stokta.",
+      "empty": "Hiçbir AI yanıtı bir ürünü tükendikten sonra göstermedi.",
       "nothingShown": "Son {days} günde hiçbir AI yanıtı kataloğunuzdan bir ürün göstermedi.",
       "failed": "Stok bilgisi şu anda okunamadı.",
       "more": "{count, plural, one {# ürün daha tükenmiş.} other {# ürün daha tükenmiş.}}"

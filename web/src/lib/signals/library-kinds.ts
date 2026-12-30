@@ -54,6 +54,8 @@ export const LIBRARY_SIGNAL_KINDS = {
   // Sold-out products AI answers recommend (#4233).
   sold_out_recommended: { stateKey: 'issue', positive: false },
   paid_overlap: { stateKey: 'opportunity', positive: false },
+  // Products AI answers show at another price than the catalog's (#4232).
+  answer_price_mismatch: { stateKey: 'issue', positive: false },
   broken_citation_target: { stateKey: 'issue', positive: false },
   cited_page_uncrawled: { stateKey: 'issue', positive: false },
   crawler_blocked: { stateKey: 'issue', positive: false },
