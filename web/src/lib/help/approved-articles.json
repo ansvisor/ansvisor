@@ -7366,6 +7366,7 @@
       "title": "Generate visibility reports",
       "route": "/dashboard/reports",
       "keywords": [
+        "comment on a report",
         "same prompts",
         "new prompts in a report",
         "report section as picture",
@@ -7389,6 +7390,8 @@
         "one-page report from the e-mail"
       ],
       "synonyms": [
+        "note to client",
+        "personal message in report",
         "monthly report",
         "client report",
         "export a report",
@@ -7457,6 +7460,10 @@
         {
           "heading": "Notes in a report",
           "text": "**Notes** prints what your team wrote on the period's days in **Visibility › Overview**, each with its day. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the period has none. Whoever gets the report can read them, so switch **Notes** off under **Sections** before generating if they are for your team only. The names of the people who wrote them aren't printed, and the **Executive Summary** isn't written from them."
+        },
+        {
+          "heading": "Add your own comment",
+          "text": "Admins and Managers can put their own words above the **Executive Summary**. Open the report, click **Add comment**, write up to 1,500 characters and click **Save**. The card carries your workspace's name, or your agency's with white label in use, and the day it was last changed. Everyone who opens the report, its read-only link, its PDF or a presentation made from it reads the comment, also on links you already sent. **Edit** changes it; emptying the box and clicking **Remove** takes it away. The report's own numbers never change with it.\n\nIt is plain text: formatting and HTML are shown as typed. AI doesn't read or rewrite it. The PDF can't print some alphabets, such as Chinese, Japanese, Korean and Arabic; it then points to the online report."
         },
         {
           "heading": "Read a report",

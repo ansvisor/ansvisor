@@ -1,6 +1,6 @@
 import { createTranslator } from 'next-intl';
 import messages from '../../../messages/en.json';
-import { getReportFor } from '@/lib/mcp/data';
+import { getReportCommentFor, getReportFor } from '@/lib/mcp/data';
 import { fileChatOutput } from './file-output';
 import { PPTX_MIME } from './files';
 import { presentationSlides, type PresentationReport } from './presentation';
@@ -34,7 +34,10 @@ export async function makeChatPresentation(ctx: ChatToolContext, input: Presenta
 
   // The stored payload is immutable (lib/actions/reports); older reports
   // simply lack the fields shipped after them, and the mapping skips them.
-  const slides = presentationSlides(report as unknown as PresentationReport);
+  const slides = presentationSlides({
+    ...(report as unknown as PresentationReport),
+    comment: await getReportCommentFor(ctx, report.id),
+  });
   const body = await renderPresentationPptx(slides);
 
   const title = t('title', { title: report.title });

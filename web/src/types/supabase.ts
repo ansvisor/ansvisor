@@ -9692,6 +9692,8 @@ export type Database = {
       reports: {
         Row: {
           brand_id: string
+          comment: string | null
+          comment_updated_at: string | null
           created_at: string
           created_by: string | null
           date_from: string
@@ -9703,6 +9705,8 @@ export type Database = {
         }
         Insert: {
           brand_id: string
+          comment?: string | null
+          comment_updated_at?: string | null
           created_at?: string
           created_by?: string | null
           date_from: string
@@ -9714,6 +9718,8 @@ export type Database = {
         }
         Update: {
           brand_id?: string
+          comment?: string | null
+          comment_updated_at?: string | null
           created_at?: string
           created_by?: string | null
           date_from?: string

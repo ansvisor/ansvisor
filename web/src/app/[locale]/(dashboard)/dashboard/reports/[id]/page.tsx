@@ -13,10 +13,13 @@ import { getReportBranding } from '@/lib/actions/white-label';
 import { type ReportBranding } from '@/lib/white-label/kit';
 import { saveReportPdf } from '../_save-pdf';
 import { ReportBody } from './_report-body';
+import { ReportCommentCard, ReportCommentEditor } from './_report-comment';
 import { ReportShareDialog } from '@/components/reports/report-share-dialog';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileDown, Loader2, RotateCw, Share2 } from 'lucide-react';
+import { GOLD_BUTTON } from '@/components/ui/selected';
+import { ArrowLeft, FileDown, Loader2, MessageSquareText, RotateCw, Share2 } from 'lucide-react';
 import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { reportDay } from '@/lib/reports/title-period';
 import { REPORT_TEMPLATES } from '@/lib/reports/templates';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
@@ -43,6 +46,7 @@ export default function ReportDetailPage() {
   // Share with prospect (00677) opens the report with its share dialog: ?share=1.
   const askedToShare = useSearchParams()?.get('share') === '1';
   const [sharing, setSharing] = useState(askedToShare);
+  const [commenting, setCommenting] = useState(false);
   // A pitch project's report: its links end when the pitch is deleted (00677).
   const pitchExpiresAt = useBrandStore(
     (st) => st.brands.find((b) => b.id === report?.brandId)?.pitchExpiresAt ?? null,
@@ -56,6 +60,7 @@ export default function ReportDetailPage() {
     setLoading(true);
     setLoadFailed(false);
     setBranding(undefined);
+    setCommenting(false);
     getReport(id)
       .then((r) => {
         if (cancelled) return;
@@ -169,8 +174,8 @@ export default function ReportDetailPage() {
   return (
     <div className="space-y-6">
       <HeaderWithAiUsage>
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1 basis-64 space-y-1">
             <Link
               href="/dashboard/reports"
               className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -188,7 +193,19 @@ export default function ReportDetailPage() {
               {formatDate(report.createdAt)}
             </p>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex flex-wrap gap-2">
+            {canManage && !report.comment && (
+              <Button
+                variant="outline"
+                className={cn('gap-2', GOLD_BUTTON)}
+                data-action="reports.addComment"
+                disabled={commenting}
+                onClick={() => setCommenting(true)}
+              >
+                <MessageSquareText className="h-4 w-4" />
+                {t('comment.add')}
+              </Button>
+            )}
             {canManage && (
               <Button
                 variant="outline"
@@ -227,6 +244,25 @@ export default function ReportDetailPage() {
         report={report}
         branding={branding}
         imageRange={`${reportDay(report.dateFrom)} — ${reportDay(report.dateTo)}`}
+        comment={
+          commenting && canManage ? (
+            <ReportCommentEditor
+              reportId={report.id}
+              comment={report.comment ?? null}
+              onCancel={() => setCommenting(false)}
+              onSaved={(comment) => {
+                setReport({ ...report, comment });
+                setCommenting(false);
+              }}
+            />
+          ) : report.comment ? (
+            <ReportCommentCard
+              comment={report.comment}
+              branding={branding}
+              onEdit={canManage ? () => setCommenting(true) : undefined}
+            />
+          ) : null
+        }
       />
 
       {canManage && (

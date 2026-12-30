@@ -25417,7 +25417,22 @@
     "newCount": "+{count} nouveaux",
     "notes": "Notes",
     "notesHint": "Ce qui s’est passé en dehors des réponses suivies pendant cette période, tel que noté par l’équipe. Un contexte, pas une cause mesurée.",
-    "goal": "Objectif"
+    "goal": "Objectif",
+    "comment": {
+      "title": "Votre commentaire",
+      "from": "Commentaire de {name}",
+      "infoLabel": "Qui lit votre commentaire",
+      "info": "Il apparaît au-dessus de la synthèse. Toute personne qui ouvre le rapport, son lien ou son PDF le lit. L’IA ne le lit pas et ne le modifie pas.",
+      "placeholder": "Qu’avez-vous fait sur cette période, et quelle est la suite ?",
+      "count": "{count} / {max}",
+      "add": "Ajouter un commentaire",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "remove": "Supprimer",
+      "saveFailed": "Impossible d’enregistrer le commentaire. Veuillez réessayer.",
+      "notInPdf": "Le PDF ne peut pas imprimer ces caractères. Il renverra vers le rapport en ligne."
+    }
   },
   "reportShare": {
     "title": "Partager ce rapport",

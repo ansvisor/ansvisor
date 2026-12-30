@@ -1,3 +1,4 @@
+import { reportCommentOf, type ReportComment } from '@/lib/reports/comment';
 import { createTranslator } from 'next-intl';
 import { DEFAULT_WEEKLY_DAY } from '@/lib/weekly-tracking';
 import messages from '../../../messages/en.json';
@@ -5448,4 +5449,26 @@ export async function getReportFor(
     created_at: data.created_at as string,
     payload: data.payload,
   };
+}
+
+/**
+ * The team's comment on a report of the organization's (#4266), for the deck.
+ * Kept out of getReportFor: the AI isn't handed it.
+ */
+export async function getReportCommentFor(
+  auth: McpAuthContext,
+  reportId: string,
+): Promise<ReportComment | null> {
+  if (!auth.organizationId) return null;
+  const { data, error } = await supabaseAdmin
+    .from('reports')
+    .select(
+      'brand_id, comment, comment_updated_at, brands!inner(organization_id, organizations(name))',
+    )
+    .eq('id', reportId)
+    .eq('brands.organization_id', auth.organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data || !(await mayUseBrand(auth, data.brand_id as string))) return null;
+  return reportCommentOf(data);
 }

@@ -25407,7 +25407,22 @@
     "newCount": "+{count} nowych",
     "notes": "Notatki",
     "notesHint": "Co wydarzyło się w tym okresie poza śledzonymi odpowiedziami, według notatek zespołu. To kontekst, a nie zmierzona przyczyna.",
-    "goal": "Cel"
+    "goal": "Cel",
+    "comment": {
+      "title": "Twój komentarz",
+      "from": "Komentarz od: {name}",
+      "infoLabel": "Kto czyta Twój komentarz",
+      "info": "Pojawia się nad podsumowaniem. Przeczyta go każdy, kto otworzy raport, jego link lub plik PDF. AI go nie czyta ani nie zmienia.",
+      "placeholder": "Co udało się zrobić w tym okresie i co dalej?",
+      "count": "{count} / {max}",
+      "add": "Dodaj komentarz",
+      "edit": "Edytuj",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "remove": "Usuń",
+      "saveFailed": "Nie udało się zapisać komentarza. Spróbuj ponownie.",
+      "notInPdf": "PDF nie może wydrukować tych znaków. Zamiast tego odeśle do raportu online."
+    }
   },
   "reportShare": {
     "title": "Udostępnij ten raport",

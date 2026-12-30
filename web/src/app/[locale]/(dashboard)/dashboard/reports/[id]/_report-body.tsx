@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
+import { ReportCommentCard } from './_report-comment';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Reuse the insights page's Recharts trend chart (same VisibilityTrendPoint
@@ -147,10 +148,13 @@ export function ReportBody({
   report,
   branding,
   imageRange,
+  comment,
 }: {
   report: Report;
   branding: ReportBranding | null | undefined;
   imageRange?: string;
+  /** The dashboard's comment, with its Edit or its editor; without it, the saved one as readers see it. */
+  comment?: ReactNode;
 }) {
   const t = useTranslations('reports');
   const trendRef = useRef<HTMLDivElement>(null);
@@ -189,6 +193,11 @@ export function ReportBody({
     <CardImageScope range={imageRange ?? null} brandId={report.brandId}>
       <div id="report-root" className="space-y-6">
         {branding && <ReportCover branding={branding} brandName={payload.brandName} />}
+
+        {/* The team's own words come first; the AI's summary follows. */}
+        {comment !== undefined
+          ? comment
+          : report.comment && <ReportCommentCard comment={report.comment} branding={branding} />}
 
         <Card>
           <CardHeader>
