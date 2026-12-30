@@ -1,11 +1,11 @@
 ---
 title: Manage drafts in the Content Library
 route: /dashboard/content/library
-keywords: [content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, first ai crawl, ai bot visit after publish, scroll sideways, hidden columns]
+keywords: [deleted draft, trash, restore a draft, content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, first ai crawl, ai bot visit after publish, scroll sideways, hidden columns]
 synonyms: [content list, my articles, saved pages, draft list]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-10
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -56,7 +56,7 @@ A page that went live through Send to CMS shows a link icon beside its status. P
 - **Export Word**, **Export Excel**, **Export CSV**, **Export HTML** or **Export Markdown** for that draft.
 - **Send to CMS**: send the draft to your CMS, except an archived one. Admins and managers can tick several rows to send up to 25 at once.
 - **Send to Archive** or **Restore**.
-- **Delete**: the draft leaves the Library for good, with its versions and suggestions. An Action Center task it was sent as stays.
+- **Delete**: the draft moves to **Settings › Trash** for 30 days, or until you click **Undo**. Its Action Center task stays.
 
 Send to CMS, archiving and deleting are for admins and managers.
 

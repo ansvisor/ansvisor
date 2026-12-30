@@ -19,6 +19,7 @@ import {
   Store,
   SunMoon,
   Tag,
+  Trash2,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -59,7 +60,15 @@ export const SETTINGS_NAV_GROUPS: readonly {
   },
   {
     id: 'brandData',
-    sections: ['brands', 'integrations', 'ai-providers', 'content', 'authors', 'white-label'],
+    sections: [
+      'brands',
+      'integrations',
+      'ai-providers',
+      'content',
+      'authors',
+      'white-label',
+      'trash',
+    ],
   },
   { id: 'chatApi', sections: ['chat', 'api-keys'] },
 ];
@@ -82,6 +91,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, { icon: Icon; motion: NavIc
   content: { icon: FileText, motion: 'write' },
   authors: { icon: PenLine, motion: 'lift' },
   'white-label': { icon: Tag, motion: 'lift' },
+  trash: { icon: Trash2, motion: 'lift' },
   chat: { icon: MessageSquare, motion: 'lift' },
   'api-keys': { icon: KeyRound, motion: 'lift' },
 };
@@ -129,7 +139,7 @@ export function useSettingsNav(): SettingsNavGroup[] {
   const { dots } = useSettingsDots();
   const pendingRequests = useSettingsNavStore((s) => s.pendingRequests);
   const extensionSections = useExtensionSettingsSections();
-  const { canAdmin } = useUserRole();
+  const { canAdmin, canManage } = useUserRole();
 
   const labels: Record<SettingsSection, string> = {
     // Account's address, named Profile (the redesign, 2026-11-30).
@@ -150,6 +160,7 @@ export function useSettingsNav(): SettingsNavGroup[] {
     content: t('content.title'),
     authors: t('authors.title'),
     'white-label': t('whiteLabel.title'),
+    trash: t('trash.title'),
     chat: t('chatSettings'),
     'api-keys': t('apiKeys'),
   };
@@ -159,6 +170,8 @@ export function useSettingsNav(): SettingsNavGroup[] {
     (id !== 'menu-access' || canManageMenus) &&
     // The activity log is the Admins' (00602).
     (id !== 'activity-log' || canAdmin) &&
+    // Trash: the people who may delete, and so restore (#4240).
+    (id !== 'trash' || canManage) &&
     ((id !== 'roles-access' && id !== 'chat') || chatAgentic) &&
     // With the new Chat on, Team is in Team & access.
     (id !== 'team' || !chatAgentic);

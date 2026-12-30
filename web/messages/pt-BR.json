@@ -14231,7 +14231,7 @@
       "counting": "Contando os prompts neste tópico…",
       "prompts": "{count, plural, =0 {Nenhum prompt está neste tópico.} one {# prompt está neste tópico. Ele não é excluído: mantém o rastreamento e os resultados, e vai para prompts sem tópico.} other {# prompts estão neste tópico. Eles não são excluídos: mantêm o rastreamento e os resultados, e vão para prompts sem tópico.}}",
       "promptsKept": "Os prompts dele não são excluídos: mantêm o rastreamento e os resultados, e vão para prompts sem tópico.",
-      "undoHint": "Você pode desfazer por 10 segundos.",
+      "undoHint": "Você pode restaurá-lo em Configurações › Lixeira por 30 dias.",
       "keep": "Manter",
       "confirm": "Excluir tópico",
       "deleted": "Tópico excluído",
@@ -14803,7 +14803,7 @@
         "delete": "Excluir",
         "archived": "Arquivado: {title}",
         "restored": "Restaurado: {title}",
-        "deleted": "Excluído: {title}",
+        "deleted": "Movido para a lixeira: {title}",
         "undo": "Desfazer",
         "failed": "Não foi possível salvar. Tente novamente.",
         "forbidden": "Apenas administradores e gerentes podem arquivar ou excluir conteúdo.",
@@ -14991,7 +14991,7 @@
       },
       "deleteDialog": {
         "title": "Excluir “{title}”?",
-        "description": "O item sairá da Biblioteca em definitivo, com suas versões e sugestões. A tarefa da Central de ações para a qual foi enviado permanece. Esta ação não pode ser desfeita.",
+        "description": "Vai para a lixeira com as versões e sugestões e é excluído para sempre depois de 30 dias. A tarefa da Central de ações como a qual foi enviado permanece.",
         "cancel": "Cancelar",
         "confirm": "Excluir"
       },
@@ -21882,7 +21882,8 @@
       "failed": "{count, plural, one {Falha ao excluir o Prompt.} other {Falha ao excluir os Prompts.}}",
       "stopped": "{deleted} de {total} Prompts excluídos",
       "stoppedDescription": "A exclusão foi interrompida devido a um erro. {kept, plural, one {O outro Prompt voltou} other {Os outros # Prompts voltaram}} para a lista para você tentar novamente.",
-      "notDeleted": "Não foi possível excluir {kept} de {total} {total, plural, one {Prompt} other {Prompts}}."
+      "notDeleted": "Não foi possível excluir {kept} de {total} {total, plural, one {Prompt} other {Prompts}}.",
+      "tooLong": "Um prompt com histórico muito longo demorou demais para ir para a lixeira, então não foi excluído. Pause-o para parar o acompanhamento agora ou tente de novo mais tarde."
     },
     "columns": {
       "added": "Adicionado",
@@ -21928,7 +21929,8 @@
         "metric": "Métrica",
         "location": "Localidade",
         "add": "Adicionar",
-        "locationLimit": "No máximo {count} colunas de localidade."
+        "locationLimit": "No máximo {count} colunas de localidade.",
+        "ofView": "Arraste ou use as setas para reordenar. Estas são as colunas da visualização “{name}”: suas alterações ficam quando você a atualiza."
       },
       "tips": {
         "stage": "A etapa do funil do prompt, pela intenção: TOFU (Aprender), MOFU (Comparar) ou BOFU (Escolher). Passe o mouse sobre um código para ver as perguntas. Até o volume ser analisado, um prompt adicionado de uma sugestão mostra a etapa para a qual foi escrito; os outros, um traço.",
@@ -22675,7 +22677,7 @@
       "title": "Editar Prompt",
       "description": "As alterações valem a partir do próximo rastreamento; os resultados anteriores continuam ligados a este Prompt.",
       "active": "Ativo — incluído nos rastreamentos",
-      "confirmDelete": "Excluir este Prompt e seu histórico de rastreamento?",
+      "confirmDelete": "Excluir este prompt? Ele fica na lixeira com o histórico por 30 dias.",
       "keep": "Manter",
       "save": "Salvar alterações",
       "updated": "Prompt atualizado.",
@@ -22774,11 +22776,11 @@
       "competitionBars": "Concorrência {index} de 100"
     },
     "deleteDialog": {
-      "titleOne": "Excluir o Prompt e seu histórico?",
-      "titleMany": "Excluir {count} Prompts e seus históricos?",
-      "bodyOne": "«{text}» e seus resultados de rastreamento serão removidos.",
-      "bodyMany": "Estes Prompts e seus resultados de rastreamento serão removidos.",
-      "undoHint": "Você pode desfazer por 10 segundos.",
+      "titleOne": "Excluir este prompt?",
+      "titleMany": "Excluir {count} prompts?",
+      "bodyOne": "“{text}” deixa de ser monitorado na hora e vai para a lixeira com o histórico.",
+      "bodyMany": "Eles deixam de ser monitorados na hora e vão para a lixeira com o histórico.",
+      "undoHint": "Você pode restaurar em Configurações › Lixeira por 30 dias.",
       "keepThem": "Manter"
     },
     "bulkBar": {
@@ -29759,6 +29761,65 @@
         "self": "Essa entrada é a que você está usando para se conectar. Removê-la deixaria você de fora.",
         "not_found": "Esse endereço não está mais na lista."
       }
+    },
+    "trash": {
+      "title": "Lixeira",
+      "tip": "O que está na lixeira não aparece em nenhum outro lugar: nem em listas, contagens, pontuações, exportações, API, MCP ou Chat. Não é monitorado e não conta no seu plano.",
+      "description": "Prompts, tópicos e conteúdos excluídos ficam aqui por {days} dias e depois são excluídos para sempre.",
+      "managersOnly": "Só administradores e gerentes podem ver e restaurar o que foi excluído.",
+      "loading": "Carregando a lixeira",
+      "loadFailed": "Não foi possível carregar a lixeira.",
+      "retry": "Tentar de novo",
+      "empty": "A lixeira está vazia",
+      "emptyHint": "Quando você exclui um prompt, um tópico ou um conteúdo, ele espera aqui por {days} dias.",
+      "allBrands": "Todas as marcas",
+      "brand": "Marca",
+      "kinds": "Mostrar",
+      "tabs": {
+        "all": "Tudo",
+        "prompt": "Prompts",
+        "topic": "Tópicos",
+        "content": "Conteúdo"
+      },
+      "search": "Buscar na lixeira",
+      "closeSearch": "Fechar busca",
+      "noMatch": "Nada na lixeira corresponde.",
+      "columns": {
+        "item": "Excluído",
+        "deleted": "Excluído por",
+        "left": "Tempo restante",
+        "actions": "Ações"
+      },
+      "pickAll": "Selecionar tudo",
+      "pick": "Selecionar {title}",
+      "picked": "{count, plural, one {# selecionado} other {# selecionados}}",
+      "clearPicked": "Limpar seleção",
+      "restore": "Restaurar",
+      "deleteNow": "Excluir agora",
+      "deleteNowItem": "Excluir {title} para sempre",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Tópico",
+        "content": "Conteúdo"
+      },
+      "topicPrompts": "{count, plural, =0 {não tinha prompts} one {tinha # prompt} other {tinha # prompts}}",
+      "untitled": "Sem título",
+      "formerMember": "Ex-membro",
+      "daysLeft": "{count, plural, one {# dia} other {# dias}}",
+      "capped": "{count, plural, one {O último item excluído é mostrado.} other {Os últimos # itens excluídos são mostrados.}}",
+      "restored": "{count, plural, one {# item restaurado} other {# itens restaurados}}",
+      "restoredWaiting": "{count, plural, one {Um prompt espera uma vaga: seu plano não tem espaço para monitorá-lo.} other {# prompts esperam uma vaga: seu plano não tem espaço para monitorá-los.}}",
+      "restoredNoTopic": "{count, plural, one {Um prompt ficou sem tópico, porque o tópico dele foi excluído.} other {# prompts ficaram sem tópico, porque os tópicos deles foram excluídos.}}",
+      "restoreFailed": "{count, plural, one {Não foi possível restaurar # item.} other {Não foi possível restaurar # itens.}}",
+      "restoreRole": "Sua função permite excluir, mas não restaurar. Peça a um administrador para restaurar.",
+      "restoreTooLong": "O histórico é muito longo e a restauração demorou demais. O item continua na lixeira; tente de novo mais tarde.",
+      "deletedNow": "{count, plural, one {# item excluído para sempre} other {# itens excluídos para sempre}}",
+      "deleteFailed": "{count, plural, one {Não foi possível excluir # item.} other {Não foi possível excluir # itens.}}",
+      "confirmTitle": "{count, plural, one {Excluir para sempre?} other {Excluir # itens para sempre?}}",
+      "confirmOne": "“{title}” e tudo o que está guardado com ele são excluídos agora. Não dá para desfazer.",
+      "confirmMany": "Os itens e tudo o que está guardado com eles são excluídos agora. Não dá para desfazer.",
+      "keep": "Manter",
+      "undo": "Desfazer"
     }
   },
   "brands": {
@@ -36553,5 +36614,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Visualizações",
+    "hint": "Abra os filtros que você salvou",
+    "opened": "Visualização: {name}",
+    "more": "Opções de {name}",
+    "loading": "Lendo suas visualizações…",
+    "unavailable": "Não é possível ler suas visualizações agora. Feche e tente de novo.",
+    "empty": "Nenhuma visualização ainda",
+    "emptyHint": "Escolha os filtros e use Salvar visualização para dar um nome a eles. Eles abrem de novo com um clique.",
+    "allPrompts": "Todos os prompts",
+    "mine": "Suas",
+    "shared": "Todos em {brand}",
+    "sharedHint": "Só admins e gerentes podem alterar ou excluir uma visualização compartilhada.",
+    "columns": "{count, plural, one {# coluna} other {# colunas}}",
+    "rename": "Renomear",
+    "share": "Compartilhar",
+    "unshare": "Parar de compartilhar",
+    "delete": "Excluir",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "confirm": "Excluir “{name}”?",
+    "confirmShared": "Excluir “{name}” para todos em {brand}?",
+    "changed": "Visualização alterada",
+    "update": "Atualizar",
+    "saveNew": "Salvar como nova",
+    "undo": "Desfazer",
+    "gone": "Não existe mais, então ficou de fora: {what}.",
+    "removed": "Removido",
+    "saveView": "Salvar visualização",
+    "saveTitle": "Salvar visualização",
+    "name": "Nome",
+    "placeholder": "Por exemplo: Atrasados em perguntas de compra",
+    "holds": "O que a visualização guarda",
+    "keepColumns": "Manter minhas colunas",
+    "shareWith": "Compartilhar com todos em {brand}",
+    "shareHint": "Todos podem abrir; só admins e gerentes podem alterar ou excluir. Sem compartilhar, só você vê.",
+    "location": "Localização",
+    "search": "Busca",
+    "sort": "Ordem",
+    "forbidden": "Só admins e gerentes podem alterar uma visualização compartilhada.",
+    "full": "Você pode manter {count} visualizações aqui. Exclua uma para salvar outra.",
+    "failed": "Não foi possível salvar. Tente de novo."
   }
 }

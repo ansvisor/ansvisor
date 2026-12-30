@@ -146,9 +146,16 @@ describe('backfill-answer-shape', () => {
     expect(db.rpc).not.toHaveBeenCalled();
   });
 
-  it('passes over a day whose rollups have every place', async () => {
-    expect(await dayNeedsFilling(fakeDb(), 'b1', '2026-12-01')).toBe(false);
-    const left = fakeDb({ probe: (t) => (t === 'mentions_competitor_daily' ? [{ day: 1 }] : []) });
-    expect(await dayNeedsFilling(left, 'b1', '2026-12-01')).toBe(true);
+  it('asks the rollups whether a day has anything left', async () => {
+    const db = { rpc: vi.fn(async () => ({ data: false, error: null })) };
+    expect(await dayNeedsFilling(db, 'b1', '2026-12-01')).toBe(false);
+    expect(db.rpc).toHaveBeenCalledWith('answer_shape_unread', {
+      p_brand_id: 'b1',
+      p_day: '2026-12-01',
+    });
+    db.rpc.mockResolvedValue({ data: true, error: null });
+    expect(await dayNeedsFilling(db, 'b1', '2026-12-01')).toBe(true);
+    db.rpc.mockResolvedValue({ data: null, error: { code: '42883', message: 'no function' } });
+    await expect(dayNeedsFilling(db, 'b1', '2026-12-01')).rejects.toThrow('no function');
   });
 });

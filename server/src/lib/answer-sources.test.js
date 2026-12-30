@@ -11,6 +11,17 @@ const LIST = [
   '',
 ].join('\n');
 
+const words = (n) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
+/** A run of source cards, as Google AI Mode writes them between paragraphs. */
+const CARDS = Array.from({ length: 6 }, () =>
+  [
+    '- Acme.com',
+    'Acme.com',
+    'Used cars and prices - acme.com',
+    'Thousands of used cars of every make and model from acme.com, updated every day...',
+  ].join('\n\n'),
+).join('\n\n');
+
 const answer = (body) => `${body}\n\n${LIST}`;
 
 describe('withoutAnswerSources', () => {
@@ -84,5 +95,32 @@ describe('a brand Google AI Mode only cites', () => {
   it('is mentioned where the prose names it', () => {
     const text = answer(`The widest choice is on acme.com.${J}Acme.com +2`);
     expect(countBrandMentions(text, brand)).toBe(1);
+  });
+});
+
+describe('where a name appears in an answer with source cards', () => {
+  const rival = [{ id: 'c1', name: 'Globex', domain: '' }];
+  const placeOf = (body, name = 'Initech') =>
+    parseResponse({ text: answer(body), citations: [] }, { brandName: name, domains: [] })
+      .mentionPlace;
+
+  it('measures the prose alone, not the cards or the closing list', () => {
+    expect(placeOf(`${words(90)} Initech\n\n${CARDS}`)).toBe('end');
+    expect(placeOf(`${words(45)} Initech ${words(45)}\n\n${CARDS}`)).toBe('middle');
+    expect(placeOf(`Initech ${words(90)}\n\n${CARDS}`)).toBe('beginning');
+  });
+
+  it('keeps a short answer short, however many cards follow it', () => {
+    expect(placeOf(`Initech ${words(29)}\n\n${CARDS}`)).toBe('short');
+  });
+
+  it('places a competitor by the same prose', () => {
+    const { competitorMentions } = parseResponse(
+      { text: answer(`Initech ${words(90)} Globex\n\n${CARDS}`), citations: [] },
+      { brandName: 'Initech', domains: [] },
+      'neutral',
+      rival,
+    );
+    expect(competitorMentions[0].mention_place).toBe('end');
   });
 });
