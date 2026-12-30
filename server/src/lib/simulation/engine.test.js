@@ -1,25 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { changeAnswer } from './changes';
-import {
-  brandShares,
-  makeCustomers,
-  outcomeShares,
-  shareRange,
-  simulate,
-  type BrandReading,
-  type Need,
-  type Persona,
-  type SimulationInput,
-} from './engine';
-
-const persona = (over: Partial<Persona> & Pick<Persona, 'id' | 'priorities'>): Persona => ({
+import { changeAnswer } from './changes.js';
+import { brandShares, makeCustomers, outcomeShares, shareRange, simulate } from './engine.js';
+const persona = (over) => ({
   share: 1,
   readDepth: 0.7,
   aiTrust: 0.2,
   threshold: 52,
   ...over,
 });
-const brand = (id: string, over: Partial<BrandReading> = {}): BrandReading => ({
+
+const brand = (id, over = {}) => ({
   id,
   tell: 'recommended',
   from: 0.3,
@@ -27,10 +17,11 @@ const brand = (id: string, over: Partial<BrandReading> = {}): BrandReading => ({
   facts: {},
   ...over,
 });
-const own = (over: Partial<BrandReading> = {}) => brand('own', { own: true, ...over });
+
+const own = (over = {}) => brand('own', { own: true, ...over });
 
 /** One case per industry: its own needs, a rival that is told well, us barely. */
-const INDUSTRIES: Record<string, { needs: Need[]; prices?: [number, number]; budget?: number }> = {
+const INDUSTRIES = {
   shop: {
     needs: [{ id: 'waterproof' }, { id: 'price', kind: 'price' }, { id: 'delivery' }],
     prices: [1850, 2790],
@@ -46,7 +37,7 @@ const INDUSTRIES: Record<string, { needs: Need[]; prices?: [number, number]; bud
   bank: { needs: [{ id: 'fees' }, { id: 'app' }, { id: 'trust' }] },
 };
 
-function caseOf(name: string): SimulationInput {
+function caseOf(name) {
   const { needs, prices, budget } = INDUSTRIES[name];
   const met = Object.fromEntries(needs.map((n) => [n.id, n.kind ? null : true]));
   return {
@@ -75,7 +66,6 @@ describe('the customer simulation, in every industry', () => {
     const before = outcomeShares(simulate(input));
     expect(Object.values(before).reduce((s, x) => s + x, 0)).toBeCloseTo(100);
     expect(before.rival).toBeGreaterThan(before.own);
-
     const after = {
       ...input,
       answers: input.answers.map((a) =>
@@ -83,9 +73,7 @@ describe('the customer simulation, in every industry', () => {
           { type: 'tell', tell: 'best' },
           { type: 'place', place: 1 },
           ...needs.map((n) =>
-            n.kind
-              ? ({ type: 'price', price: prices![0] } as const)
-              : ({ type: 'fact', needId: n.id } as const),
+            n.kind ? { type: 'price', price: prices[0] } : { type: 'fact', needId: n.id },
           ),
         ]),
       ),
@@ -118,7 +106,7 @@ describe('simulate', () => {
 
   it("keeps a brand's scores when another brand joins the answer", () => {
     const joined = input.answers.map((a) => [...a, brand('newcomer')]);
-    const of = (answers: BrandReading[][]) =>
+    const of = (answers) =>
       simulate({ ...input, answers }).map((d) => d.scores.find((s) => s.brandId === 'rival'));
     expect(of(joined)).toEqual(of(input.answers));
   });
@@ -132,7 +120,7 @@ describe('simulate', () => {
 
   it('never picks a brand said to miss the must-have, but silence is not a no', () => {
     const strict = [persona({ id: 'p', priorities: { insurance: 1 }, mustHave: 'insurance' })];
-    const run = (insurance: boolean | null) =>
+    const run = (insurance) =>
       simulate({
         ...input,
         personas: strict,
@@ -140,6 +128,13 @@ describe('simulate', () => {
       });
     expect(run(false).every((d) => d.scores[0].ruledOut && d.outcome === 'nobody')).toBe(true);
     expect(run(null).some((d) => d.scores[0].ruledOut)).toBe(false);
+  });
+
+  it('hardly ever has a brand the answer advises against chosen on its word alone', () => {
+    const of = (tell) =>
+      outcomeShares(simulate({ ...input, answers: [[own({ tell, from: 0 })]] })).own;
+    expect(of('against')).toBeLessThan(5);
+    expect(of('against')).toBeLessThan(of('best'));
   });
 
   it('spreads the customers over the answers', () => {
@@ -162,7 +157,7 @@ describe('simulate', () => {
 });
 
 describe('makeCustomers', () => {
-  const needs: Need[] = [{ id: 'a' }, { id: 'b' }];
+  const needs = [{ id: 'a' }, { id: 'b' }];
 
   it('splits the customers by share, all of them', () => {
     const personas = [1, 1, 1].map((share, i) =>
@@ -182,7 +177,7 @@ describe('makeCustomers', () => {
 describe('brandShares', () => {
   it('keeps more brands the earlier the stage', () => {
     const decisions = simulate(caseOf('software'));
-    const total = (stage: 'tofu' | 'mofu' | 'bofu') =>
+    const total = (stage) =>
       Object.values(brandShares(decisions, stage)).reduce((s, x) => s + x, 0);
     expect(total('bofu')).toBeLessThanOrEqual(100);
     expect(total('mofu')).toBeGreaterThanOrEqual(total('bofu'));
@@ -203,7 +198,7 @@ describe('shareRange', () => {
   it('holds the result', () => {
     const input = caseOf('bank');
     const now = brandShares(simulate(input), 'bofu').rival ?? 0;
-    const range = shareRange(input, 'bofu', 'rival')!;
+    const range = shareRange(input, 'bofu', 'rival');
     expect(range.low).toBeLessThanOrEqual(now);
     expect(range.high).toBeGreaterThanOrEqual(now);
   });
