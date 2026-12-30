@@ -1,11 +1,11 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, route, routes, your route, see all routes, one goal, more demos and sign-ups, more sales from ai, goal target, target, set a target, next brand above, stay first, list or board, playbook board, to do, in progress, done, status box, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand, change route, completed steps, show done steps]
+keywords: [playbook, route, routes, your route, see all routes, one goal, more demos and sign-ups, more sales from ai, goal target, target, set a target, next brand above, stay first, list or board, playbook board, to do, in progress, done, status box, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, fill prompt quota, free prompt slots, split prompts, review prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand, change route, completed steps, show done steps]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-27
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -52,7 +52,7 @@ Once a route is picked, **List** and **Board** sit at the right of the tabs, as 
 
 ## The Playbook Board
 
-**Board** shows the steps in three columns under your goal and route: **To do**, **In progress** (a step waiting for its data, or whose count has started, such as 2 of 3 drafts) and **Done** (done or skipped). Each card says **Step 3 · Content**, who does it, about how long, its count, and has one main button that says only what it does, such as **Add**, **Open** or **See**; point at it for the full label. Steps tick themselves from your data, so cards don't move by hand. Switching the route, **Skip** and giving a step to someone are on the **List**.
+**Board** shows the steps in three columns under your goal and route: **To do**, **In progress** (a step waiting for its data, or whose count has started, such as 2 of 3 drafts) and **Done** (done or skipped). Each card says **Step 3 · Content**, who does it, about how long, its count, and has one main button that says only what it does, such as **Fill**, **Open** or **See**; point at it for the full label. Steps tick themselves from your data, so cards don't move by hand. Switching the route, **Skip** and giving a step to someone are on the **List**.
 
 ## Turn on conversions
 
@@ -63,8 +63,22 @@ Once the AI Traffic snippet has seen AI visits, admins and managers get a **Turn
 Most steps are done without leaving the playbook:
 
 - **Assign**: pick a person who can see the brand. Everyone then sees **Assigned to** with their name on the step.
-- **Add**, on the prompts step: tracks all your open prompt suggestions at once; the step says how many are ready, such as **98 prompt suggestions ready**. If your plan's prompts are full, the rest wait for a spot, as on **Prompt Suggestions**. With no suggestions left, the button opens Prompt Suggestions.
+- **Fill**, on the prompts step: writes prompts for your plan’s free slots, as the next section says.
 - **Add**, on the competitors step: suggests competitors you don't track yet. Untick any you don't want, then add the rest.
+
+## Filling your prompt quota
+
+Admins and managers press **Fill** on the prompts step. It shows your free slots split over where prompts can come from: your products, keywords and topics, your own list, Search Console, ChatGPT fan-outs and follow-up questions. Change any number with **−** and **+**; the total stays the same. A source with nothing to give says why.
+
+Next, paste or upload your own list, or press **Skip** and its slots go to keywords and topics. The writing takes a few minutes, and you can close the window. One fill writes up to 250 prompts, even with more slots free, and counts toward your plan's monthly writing limit. Slots with no good question stay free.
+
+On a new brand, fan-outs and follow-up questions say **Tomorrow**: they come from your prompts' own answers, after the next daily run. Their slots are kept for them, not locked.
+
+## Reviewing the new prompts
+
+When the list is ready, the step's button says **Review**. Each prompt shows where it came from, its topic and its buying stage; the ones that fit your free slots are ticked. Untick any you don't want, press **Track** and choose the AI platforms. Nothing is tracked before that, and the others stay in **Prompt Suggestions**.
+
+If some prompts come tomorrow, the step says how many and stays open. Once they are written, **Review** comes back. Until then, **Change** starts a new split.
 
 ## Connecting, writing and agents
 

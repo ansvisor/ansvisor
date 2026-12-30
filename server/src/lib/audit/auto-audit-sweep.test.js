@@ -14,6 +14,7 @@ let ops;
 let auditRows;
 let triedRows;
 let failCounts;
+let news;
 let fixedActions;
 let actionsError;
 let recentAudits;
@@ -146,6 +147,7 @@ beforeEach(async () => {
   auditRows = [];
   triedRows = [];
   failCounts = {};
+  news = new Map();
   fixedActions = [];
   actionsError = null;
   recentAudits = [];
@@ -184,6 +186,7 @@ beforeEach(async () => {
       return quota;
     }),
   }));
+  vi.doMock('./run-news.js', () => ({ runNews: vi.fn(async () => news) }));
   vi.doMock('./auto-audit-email.js', () => ({ sendAutoAuditEmail }));
   ({ sweepAutoAudits: sweep } = await import('./auto-audit-sweep.js'));
 });
@@ -193,6 +196,7 @@ afterEach(() => {
   vi.doUnmock('../rpc-pages.js');
   vi.doUnmock('../plan-guard.js');
   vi.doUnmock('./auto-audit-email.js');
+  vi.doUnmock('./run-news.js');
 });
 
 const run = () => sweep({ readInbox, startAudits, now: NOW });
@@ -208,6 +212,10 @@ describe('sweepAutoAudits', () => {
       { id: 'brand-b:/b-70', brand_id: 'brand-b', status: 'completed' },
     ];
     failCounts = { 'brand-a:/pinned': 2, 'brand-a:/a-90': 1, 'brand-b:/b-80': 3 };
+    news = new Map([
+      ['brand-a', { newCritical: ['canonical'], unreachable: false }],
+      ['brand-b', { newCritical: [], unreachable: false }],
+    ]);
 
     expect(await run()).toEqual({ runs: 1 });
 
@@ -241,8 +249,15 @@ describe('sweepAutoAudits', () => {
     expect(sendAutoAuditEmail).toHaveBeenCalledWith('org-1', {
       brands: [
         // Each brand by its id too: the e-mail lists to each person the brands they see.
-        { id: 'brand-a', name: 'Acme Coffee', pages: 3, completed: 2, criticalIssues: 3 },
-        { id: 'brand-b', name: 'Acme Tea', pages: 2, completed: 2, criticalIssues: 3 },
+        // Acme Tea still fails checks, but none is new: it isn't in it.
+        {
+          id: 'brand-a',
+          name: 'Acme Coffee',
+          pages: 3,
+          completed: 2,
+          newCritical: ['canonical'],
+          unreachable: false,
+        },
       ],
       nextRunAt: '2026-10-14T00:00:00.000Z',
     });
@@ -304,6 +319,7 @@ describe('sweepAutoAudits', () => {
   it("caps the run at what's left of the quota, and records an empty run without e-mail", async () => {
     quotas['org-1'].used = 98;
     auditRows = [{ id: 'brand-a:/pinned', brand_id: 'brand-a', status: 'completed' }];
+    news = new Map([['brand-a', { newCritical: [], unreachable: true }]]);
     await run();
     expect(runOps()[0].upsert.slots).toBe(2);
     expect(startAudits.mock.calls.map(([brand, urls]) => [brand, urls.length])).toEqual([
@@ -317,6 +333,15 @@ describe('sweepAutoAudits', () => {
     expect(runOps().map((op) => op.upsert?.slots ?? op.update?.status)).toEqual([0, 'completed']);
     expect(startAudits).not.toHaveBeenCalled();
     expect(sendAutoAuditEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends no e-mail when the run found nothing new', async () => {
+    auditRows = [{ id: 'brand-a:/pinned', brand_id: 'brand-a', status: 'completed' }];
+    failCounts = { 'brand-a:/pinned': 12 };
+    news = new Map([['brand-a', { newCritical: [], unreachable: false }]]);
+    await run();
+    expect(runOps().at(-1).update).toMatchObject({ status: 'completed' });
+    expect(sendAutoAuditEmail).not.toHaveBeenCalled();
   });
 
   it('e-mails only when the org asked, and skips an org without a subscription', async () => {

@@ -23,6 +23,7 @@ import {
   getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   getDashboardNavLabel,
+  INTEGRATIONS_FOOT_ITEM,
   showsModeSwitch,
   visibleNavGroups,
 } from '@/lib/dashboard-navigation';
@@ -38,13 +39,12 @@ import { BrandAvatar } from '@/components/brand-avatar';
 import { NewPill } from '@/components/agentic/new-pill';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
+import { NavGroupHeading } from '@/components/layout/nav-group-heading';
 import {
   MENU_BOTTOM_BUTTON,
   NAV_ACTIVE,
   FOOT_HIGHLIGHT,
   NAV_ACTIVE_FILL,
-  NAV_GROUP_HINT,
-  NAV_GROUP_TITLE,
   NAV_ITEM,
 } from '@/components/layout/nav-item-classes';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -102,6 +102,7 @@ export function DashboardPreview({
   const tVisibility = useTranslations('brandVisibility');
   const tInsights = useTranslations('insights');
   const tApps = useTranslations('connectAiApps');
+  const tSettings = useTranslations('settings');
   const chatAgentic = useChatAgentic();
   const ads = useAdsEnabled();
   const { resolvedTheme } = useTheme();
@@ -204,24 +205,13 @@ export function DashboardPreview({
           {groups.map((group, i) => (
             <div key={i} className="mb-4">
               {group.title && (
-                <div
-                  data-nav-group={group.title}
-                  className={cn(
-                    'px-2',
-                    NAV_GROUP_TITLE,
-                    !getDashboardNavGroupHint(group.title, t) && 'mb-1',
-                  )}
-                >
-                  {getDashboardNavGroupLabel(group.title, t)}
-                </div>
-              )}
-              {group.title && getDashboardNavGroupHint(group.title, t) && (
-                <div
-                  data-nav-group-hint={group.title}
-                  className={cn('mb-1.5 px-2', NAV_GROUP_HINT)}
-                >
-                  {getDashboardNavGroupHint(group.title, t)}
-                </div>
+                <NavGroupHeading
+                  group={group.title}
+                  label={getDashboardNavGroupLabel(group.title, t)}
+                  hint={getDashboardNavGroupHint(group.title, t)}
+                  still
+                  className="px-2"
+                />
               )}
               {!group.title && i > 0 && <Separator className="mb-2" />}
               <div className="space-y-0.5">
@@ -247,10 +237,6 @@ export function DashboardPreview({
 
         <div className="space-y-1 p-2">
           <div data-preview-foot className="space-y-1">
-            <span className={cn(NAV_ITEM, 'w-full', FOOT_HIGHLIGHT)}>
-              <NavIcon icon={GUIDE_NAV_ITEM.icon} />
-              <span className="flex-1 truncate">{t('guide')}</span>
-            </span>
             {showModes && (
               <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
                 <NavIcon icon={CHAT_FOOT_ITEM.icon} />
@@ -258,8 +244,16 @@ export function DashboardPreview({
               </span>
             )}
             <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
+              <NavIcon icon={INTEGRATIONS_FOOT_ITEM.icon} />
+              <span className="flex-1 truncate">{tSettings('integrations')}</span>
+            </span>
+            <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
               <NavIcon icon={Plug} />
               <span className="flex-1 truncate">{tApps('menuLabel')}</span>
+            </span>
+            <span className={cn(NAV_ITEM, 'w-full', FOOT_HIGHLIGHT)}>
+              <NavIcon icon={GUIDE_NAV_ITEM.icon} />
+              <span className="flex-1 truncate">{t('guide')}</span>
             </span>
           </div>
           <div className="flex items-center justify-between gap-1">

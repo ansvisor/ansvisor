@@ -2,6 +2,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { presetPeriod } from '@/lib/reports/period';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
@@ -185,10 +186,7 @@ describe('Reports', () => {
 
   it('asks before a second report of the same template and days: Open it, or Generate anyway (UX audit RP-11)', async () => {
     // The dialog opens on the Executive summary over 30 days: a saved one covers them.
-    const to = new Date();
-    const from = new Date();
-    from.setDate(from.getDate() - 30);
-    const [dateFrom, dateTo] = [from.toISOString(), to.toISOString()];
+    const { dateFrom, dateTo } = presetPeriod('30d');
     reports.getReports.mockResolvedValue([
       {
         id: 'r9',
@@ -532,7 +530,7 @@ describe('template cards (the owner’s mockup, 2026-11-30)', () => {
     expect(opts).toMatchObject({
       template: 'weekly_visibility',
       title: undefined,
-      sections: ['kpis', 'trend', 'shareOfVoice'],
+      sections: ['kpis', 'goal', 'trend', 'notes', 'shareOfVoice'],
     });
     const days = (Date.parse(opts.dateTo) - Date.parse(opts.dateFrom)) / 86_400_000;
     expect(Math.round(days)).toBe(7);
@@ -552,18 +550,15 @@ describe('template cards (the owner’s mockup, 2026-11-30)', () => {
   });
 
   it('asks before a second report of the same template and days, in Generate Report’s window (RP-11)', async () => {
-    const to = new Date();
-    const from = new Date();
-    from.setDate(from.getDate() - 7);
+    const period = presetPeriod('7d');
     reports.getReports.mockResolvedValue([
       {
         id: 'r9',
         brandId: 'b1',
         title: 'This week',
         template: 'weekly_visibility',
-        dateFrom: from.toISOString(),
-        dateTo: to.toISOString(),
-        createdAt: to.toISOString(),
+        ...period,
+        createdAt: period.dateTo,
       },
     ]);
     reports.createReport.mockResolvedValue({ id: 'r12' });
@@ -580,7 +575,7 @@ describe('template cards (the owner’s mockup, 2026-11-30)', () => {
     expect(reports.createReport).toHaveBeenCalledTimes(1);
     expect(reports.createReport.mock.calls[0][1]).toMatchObject({
       template: 'weekly_visibility',
-      sections: ['kpis', 'trend', 'shareOfVoice'],
+      sections: ['kpis', 'goal', 'trend', 'notes', 'shareOfVoice'],
     });
   });
 

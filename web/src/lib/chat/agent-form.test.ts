@@ -165,7 +165,7 @@ describe('a new agent', () => {
     ).toEqual([]);
   });
 
-  it('starts Agency Client Reporter on All brands, monthly, with the instructions handed in', () => {
+  it('starts Agency Client Reporter on the brand on screen, monthly, with the instructions handed in', () => {
     const form = formFromPreset(SETUP, readyPreset('agency-reporter')!, {
       timeZone: 'UTC',
       brandId: BRAND_2,
@@ -173,8 +173,8 @@ describe('a new agent', () => {
     });
     expect(form).toMatchObject({
       skills: ['report'],
-      allBrands: true,
-      brandIds: [],
+      allBrands: false,
+      brandIds: [BRAND_2],
       instructions: 'Report on last month.',
     });
     expect(form.triggers.map(triggerInputOf)).toEqual([

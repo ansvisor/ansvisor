@@ -30,6 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
+import { formatMoneyIn } from '@/lib/traffic-ai-value';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { citationState, pageStatuses, pageUrl } from '@/lib/traffic-pages';
 import {
@@ -184,6 +185,7 @@ export function PagesCard({
   rangeLabel,
   domain,
   analyticsMissing,
+  currency,
   actions,
   brokenActions,
 }: {
@@ -195,6 +197,8 @@ export function PagesCard({
   domain: string | undefined;
   /** Google Analytics has no data for the brand: key events and No AI traffic are partial (§3.8b). */
   analyticsMissing: boolean;
+  /** The currency Google Analytics' revenue is in; null while it isn't known. */
+  currency: string | null;
   /** The section's Excel / CSV buttons (AT-015). */
   actions?: ReactNode;
   /** Broken AI links' own Excel / CSV: the redirect list (AT-012). */
@@ -202,6 +206,7 @@ export function PagesCard({
 }) {
   const t = useTranslations('traffic.pageList');
   const tReason = useTranslations('traffic.pageOpportunities');
+  const tCurrency = useTranslations('traffic.currency');
   const router = useRouter();
   const { askOne } = useRecentAudit();
   const [tab, setTab] = useState<TrafficPagesTab>('noAiTraffic');
@@ -536,7 +541,7 @@ export function PagesCard({
                       <TableCell className="text-end text-sm">{num(row.sessions)}</TableCell>
                       <TableCell className="text-end font-semibold text-sm">
                         {signal === 'revenue'
-                          ? num(Math.round(row.revenue))
+                          ? formatMoneyIn(row.revenue, currency)
                           : signal === 'transactions'
                             ? num(row.transactions)
                             : signal === 'key_events'
@@ -544,6 +549,11 @@ export function PagesCard({
                               : tReason('minutes', {
                                   minutes: formatNumber(Math.round(row.engagementSeconds / 60)),
                                 })}
+                        {signal === 'revenue' && !currency && (
+                          <span className="block text-[10px] font-normal text-muted-foreground">
+                            {tCurrency('short')}
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell className="text-end text-sm text-muted-foreground tabular-nums">
                         {row.valueRank === null ? '—' : `#${row.valueRank}`}

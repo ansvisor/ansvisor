@@ -1,4 +1,5 @@
 import type { Brand } from '@/types';
+import { presetPeriod } from '@/lib/reports/period';
 import {
   REPORT_TEMPLATE_CARDS,
   type ReportTemplateDef,
@@ -74,8 +75,8 @@ export interface PortfolioBrand {
   lastReport: string | null;
   /**
    * What AI visits bought over the last four weeks and the four before
-   * (Google Analytics' purchase revenue, in the property's currency: the sync
-   * keeps no currency code, so brands are never added up). Null without
+   * (Google Analytics' purchase revenue, each in its property's currency, so
+   * brands are never added up). Null without
    * Analytics data, or with no purchases from AI in either window.
    */
   aiRevenue: AiRevenue | null;
@@ -84,6 +85,8 @@ export interface PortfolioBrand {
 }
 
 export interface AiRevenue {
+  /** The Analytics property's currency (00755); null while it isn't known. */
+  currency: string | null;
   current: number;
   previous: number;
 }
@@ -103,7 +106,9 @@ export function revenueWindows(weeks: DayRange[]): { current: DayRange; previous
 }
 
 /** Whole percent against the four weeks before; null with nothing before to compare. */
-export function revenueChange(revenue: AiRevenue | null): number | null {
+export function revenueChange(
+  revenue: Pick<AiRevenue, 'current' | 'previous'> | null,
+): number | null {
   if (!revenue || revenue.previous <= 0) return null;
   return Math.round(((revenue.current - revenue.previous) / revenue.previous) * 100);
 }
@@ -253,24 +258,15 @@ export function isBulkReportTemplate(id: unknown): id is ReportTemplateId {
   return typeof id === 'string' && (REPORT_TEMPLATE_CARDS as readonly string[]).includes(id);
 }
 
-const PRESET_DAYS: Record<ReportTemplateDef['defaultPreset'], number> = {
-  '7d': 7,
-  '30d': 30,
-  '90d': 90,
-};
-
 /**
  * A template's default period as a Reports card's Generate makes it: the
- * last 7, 30 or 90 days up to now.
+ * last 7, 30 or 90 days, today included.
  */
 export function templatePeriod(
   preset: ReportTemplateDef['defaultPreset'],
   now: Date,
 ): { dateFrom: string; dateTo: string } {
-  return {
-    dateFrom: new Date(now.getTime() - PRESET_DAYS[preset] * DAY_MS).toISOString(),
-    dateTo: now.toISOString(),
-  };
+  return presetPeriod(preset, now);
 }
 
 /**

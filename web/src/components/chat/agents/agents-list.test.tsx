@@ -20,7 +20,11 @@ import { AGENT_ID, NOW, listItem, listResult } from '@/lib/chat/testing/agent-fi
 
 // The brand on screen: the demo brand when a test says.
 const brandStore = vi.hoisted(() => ({
-  state: { brands: [] as { id: string; isDemo?: boolean }[], activeBrandId: null as string | null },
+  state: {
+    brands: [] as { id: string; name?: string; isDemo?: boolean }[],
+    activeBrandId: null as string | null,
+    loaded: true,
+  },
 }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (select: (state: typeof brandStore.state) => unknown) => select(brandStore.state),
@@ -143,7 +147,7 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   vi.unstubAllGlobals();
-  brandStore.state = { brands: [], activeBrandId: null };
+  brandStore.state = { brands: [], activeBrandId: null, loaded: true };
 });
 
 describe('AgentsList (Agent Center › Your agents)', () => {
@@ -158,7 +162,12 @@ describe('AgentsList (Agent Center › Your agents)', () => {
       'Archived3',
     ]);
     expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-slot="agents-count"]')?.textContent).toBe('4');
+    // The title counts the agents, on or not, as the tabs do; how many are on is in its tip.
+    const count = container.querySelector('[data-slot="agents-count"]');
+    expect(count?.textContent).toBe('6');
+    expect(count?.getAttribute('title')).toBe(
+      '6 agents for this brand, 4 on · your plan keeps up to 25 on across all brands',
+    );
 
     await click(tabs[2]);
     expect(listCalls().at(-1)).toBe('/api/chat/agents?view=paused');
@@ -166,7 +175,11 @@ describe('AgentsList (Agent Center › Your agents)', () => {
   });
 
   it('shows no active count on the demo brand, whose sample agents never count (00475)', async () => {
-    brandStore.state = { brands: [{ id: 'demo', isDemo: true }], activeBrandId: 'demo' };
+    brandStore.state = {
+      brands: [{ id: 'demo', isDemo: true }],
+      activeBrandId: 'demo',
+      loaded: true,
+    };
     await render();
     expect(cards().length).toBeGreaterThan(0);
     expect(container.querySelector('[data-slot="agents-count"]')).toBeNull();
@@ -570,7 +583,7 @@ describe('Action Center › Agents', () => {
     for (const slot of ['agent-center-yours', 'agent-center-ready']) {
       expect(container.querySelector(`[data-slot="${slot}"]`)?.hasAttribute('hidden')).toBe(false);
     }
-    expect(container.querySelector('[data-slot="agents-count"]')?.textContent).toBe('4');
+    expect(container.querySelector('[data-slot="agents-count"]')?.textContent).toBe('6');
     expect(cards()).toHaveLength(2);
     // Ask Chat to make one only fills Chat's box: the person reads it and sends it.
     // An icon named on hover (the redesign's header), named for screen readers too.
@@ -696,6 +709,103 @@ describe('an AEO Operator’s card (AEO Operator plan §4.3)', () => {
     await render();
     expect(cards()[0].querySelector('[data-slot="agent-operator-badge"]')).not.toBeNull();
     expect(cards()[0].querySelector('[data-slot="agent-operator-today"]')).toBeNull();
+  });
+});
+
+describe('the brand on screen', () => {
+  const ACME = { id: 'bbbbbbbb-0000-4000-8000-00000000000a', name: 'Acme' };
+  const GLOBEX = { id: 'bbbbbbbb-0000-4000-8000-00000000000b', name: 'Globex' };
+  const open = (brand: { id: string }) => {
+    brandStore.state = { brands: [ACME, GLOBEX], activeBrandId: brand.id, loaded: true };
+  };
+
+  it('asks for its agents, and again when the brand changes, never showing the other’s meanwhile', async () => {
+    open(ACME);
+    await render();
+    expect(listCalls()).toEqual([`/api/chat/agents?view=mine&brandId=${ACME.id}`]);
+    expect(schedules.listChatSchedules).toHaveBeenLastCalledWith(ACME.id);
+    expect(cards()).toHaveLength(2);
+
+    let finish: (res: Response) => void = () => undefined;
+    answer = () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      }) as unknown as Response;
+    open(GLOBEX);
+    await render();
+    expect(listCalls().at(-1)).toBe(`/api/chat/agents?view=mine&brandId=${GLOBEX.id}`);
+    expect(schedules.listChatSchedules).toHaveBeenLastCalledWith(GLOBEX.id);
+    expect(cards()).toHaveLength(0);
+    expect(all('[data-slot="tab-count"]')).toHaveLength(0);
+    expect(container.querySelector('[data-slot="agents-count"]')).toBeNull();
+    await act(async () =>
+      finish(Response.json({ ok: true, ...listResult([listItem({ name: 'Globex watch' })]) })),
+    );
+    await settle();
+    expect(cards().map((card) => card.getAttribute('aria-label'))).toEqual(['Globex watch']);
+  });
+
+  it('drops a slower answer for the brand left', async () => {
+    const pending = new Map<string, (res: Response) => void>();
+    answer = (url) =>
+      new Promise<Response>((resolve) => {
+        pending.set(url, resolve);
+      }) as unknown as Response;
+    open(ACME);
+    await render();
+    open(GLOBEX);
+    await render();
+    const send = async (id: string, name: string) => {
+      await act(async () =>
+        pending.get(`/api/chat/agents?view=mine&brandId=${id}`)!(
+          Response.json({ ok: true, ...listResult([listItem({ name })]) }),
+        ),
+      );
+      await settle();
+    };
+    await send(GLOBEX.id, 'Globex watch');
+    await send(ACME.id, 'Acme watch');
+    expect(cards().map((card) => card.getAttribute('aria-label'))).toEqual(['Globex watch']);
+  });
+
+  it('reads nothing until the brands load, so no other brand’s agents flash by', async () => {
+    brandStore.state = { brands: [], activeBrandId: null, loaded: false };
+    schedules.listChatSchedules.mockClear();
+    await render();
+    expect(listCalls()).toEqual([]);
+    expect(schedules.listChatSchedules).not.toHaveBeenCalled();
+    open(ACME);
+    await render();
+    expect(listCalls()).toEqual([`/api/chat/agents?view=mine&brandId=${ACME.id}`]);
+  });
+
+  it('runs an agent on it only, and says so first', async () => {
+    open(ACME);
+    page.agents[0] = {
+      ...page.agents[0],
+      scope: { allBrands: true, brands: ['Acme', 'Globex'] },
+      runBrands: 1,
+    };
+    answer = (url) =>
+      url.endsWith('/run')
+        ? Response.json(
+            {
+              ok: true,
+              runs: [{ brand: 'Acme', status: 'queued', repeated: false, coalesced: false }],
+            },
+            { status: 202 },
+          )
+        : Response.json({ ok: true, ...page });
+    await render();
+    await click(cards()[0].querySelector<HTMLElement>('[data-action="agents.run"]')!);
+    expect(document.body.querySelector('[data-slot="agent-run-brands"]')?.textContent).toBe(
+      'Runs on Acme only, the brand you have open.',
+    );
+    await click(document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/chat/agents/${AGENT_ID}/run`,
+      expect.objectContaining({ body: JSON.stringify({ brandId: ACME.id }) }),
+    );
   });
 });
 

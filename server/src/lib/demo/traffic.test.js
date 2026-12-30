@@ -139,6 +139,7 @@ describe('trafficRows: page opportunities and settings', () => {
   it('maps the demo’s sample properties and turns conversions on', () => {
     expect(rows.brand).toEqual({
       ga_property_id: GA_PROPERTY_ID,
+      ga_currency: 'USD',
       gsc_property: 'sc-domain:brewline.example',
       conversions_enabled: true,
     });

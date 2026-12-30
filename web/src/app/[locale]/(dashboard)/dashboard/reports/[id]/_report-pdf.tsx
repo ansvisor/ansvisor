@@ -30,7 +30,10 @@ import {
   Image,
 } from '@react-pdf/renderer';
 import type { Report, ReportPromptPerf } from '@/lib/actions/reports';
+import type { GoalView } from '@/lib/visibility-goal';
 import { formatDate, formatMoney, formatNumber, percentChange } from '@/lib/format';
+import { promptListChanged } from '@/lib/reports/same-prompts';
+import { reportDay } from '@/lib/reports/title-period';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { withInter } from '@/lib/pdf-font';
 import { auditScoreView } from '@/lib/reports/audit-score';
@@ -39,7 +42,7 @@ import { visibilityKpis } from '@/lib/reports/visibility-kpis';
 import type { ScoreRange } from '@/lib/audit/score-range';
 import { reportLook, type ReportBranding } from '@/lib/white-label/kit';
 import { LEADERBOARD_MIN_PROMPTS, leaderboardRows } from '@/lib/reports/leaderboard';
-import { formatAmount } from '@/lib/traffic-ai-value';
+import { formatMoneyIn } from '@/lib/traffic-ai-value';
 
 // Word-splitting hyphenation looks broken in tables; wrap whole words only.
 Font.registerHyphenationCallback((word) => [word]);
@@ -50,6 +53,40 @@ const MUTED = '#6b7280';
 const BORDER = '#e5e7eb';
 const GREEN = '#059669';
 const RED = '#dc2626';
+
+const GOAL_NAMES = {
+  ai_visibility: 'Visibility score',
+  leaderboard_rank: 'Leaderboard rank',
+  share_of_voice: 'Share of voice',
+} as const;
+const GOAL_WORDS = {
+  on_track: 'On track',
+  behind: 'Behind',
+  reached: 'Reached',
+  ended: 'Time’s up',
+  early: 'Too early',
+  few: 'Too few answers',
+  hold: 'On hold: the brand is paused',
+} as const;
+
+/** "Visibility score 50 by Mar 31, 2027 · start 38, now 43.9 · On track". */
+function goalLine(goal: GoalView): string {
+  const figure = (value: number) =>
+    goal.metric === 'leaderboard_rank'
+      ? `#${value}`
+      : goal.metric === 'share_of_voice'
+        ? `${value}%`
+        : String(value);
+  return [
+    `${GOAL_NAMES[goal.metric]} ${figure(goal.target)} by ${formatDate(`${goal.endsOn}T12:00:00`)}`,
+    goal.start !== null && goal.now !== null
+      ? `start ${figure(goal.start)}, ${goal.over ? 'result' : 'now'} ${figure(goal.now)}`
+      : null,
+    GOAL_WORDS[goal.status],
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
 
 const styles = StyleSheet.create({
   page: {
@@ -390,7 +427,7 @@ export function ReportPdfDocument({
           </Text>
         )}
         <Text style={styles.subtitle}>
-          {payload.brandName} · {formatDate(report.dateFrom)} — {formatDate(report.dateTo)} ·
+          {payload.brandName} · {reportDay(report.dateFrom)} — {reportDay(report.dateTo)} ·
           Generated on {formatDate(report.createdAt)}
         </Text>
         <View style={[styles.rule, { backgroundColor: look.accent }]} />
@@ -400,6 +437,16 @@ export function ReportPdfDocument({
           <Text style={styles.sectionTitle}>Executive Summary</Text>
           <Text style={styles.paragraph}>{payload.summaryText}</Text>
         </View>
+
+        {/* What the changes below compare, when prompts came or went. */}
+        {payload.promptComparison && promptListChanged(payload.promptComparison) && (
+          <Text style={{ fontSize: 7, color: MUTED, marginTop: -8, marginBottom: 12 }}>
+            Changes compare only the prompts answered in both periods:{' '}
+            {formatNumber(payload.promptComparison.samePrompts)}. New in this period:{' '}
+            {formatNumber(payload.promptComparison.newPrompts)}. Not answered in this period:{' '}
+            {formatNumber(payload.promptComparison.droppedPrompts)}.
+          </Text>
+        )}
 
         {/* KPI row */}
         {payload.insights && (
@@ -420,6 +467,20 @@ export function ReportPdfDocument({
           <Text style={{ fontSize: 7, color: MUTED, marginTop: -8, marginBottom: 12 }}>
             &quot;Brand Citations&quot; counts citations of your own site in AI answers.
           </Text>
+        )}
+
+        {/* The goal with a date */}
+        {payload.goal && (
+          <View style={styles.section} wrap={false}>
+            <Text style={styles.sectionTitle}>Goal</Text>
+            <Text style={styles.cell}>{goalLine(payload.goal)}</Text>
+            {payload.goal.start !== null && (
+              <Text style={{ fontSize: 7, color: MUTED, marginTop: 3 }}>
+                7-day averages over the same {payload.goal.prompts} prompts. On track and Behind
+                compare the pace so far with an even pace; they are not a forecast.
+              </Text>
+            )}
+          </View>
         )}
 
         {/* Visibility trend */}
@@ -443,6 +504,28 @@ export function ReportPdfDocument({
                 </View>
               )}
             </View>
+          </View>
+        )}
+
+        {/* The team's own notes */}
+        {payload.notes && payload.notes.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Notes</Text>
+            <Text style={{ fontSize: 7, color: MUTED, marginBottom: 6 }}>
+              What happened outside the tracked answers in this period, as the team noted it.
+              Context, not a measured cause.
+            </Text>
+            {payload.notes.map((note, i) => (
+              <View key={i} style={{ flexDirection: 'row', marginBottom: 5 }} wrap={false}>
+                <Text style={[styles.cell, { width: 70, color: MUTED }]}>
+                  {formatDate(`${note.day}T12:00:00`)}
+                </Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.cell, { fontWeight: 700 }]}>{note.title}</Text>
+                  {note.body ? <Text style={styles.cell}>{note.body}</Text> : null}
+                </View>
+              </View>
+            ))}
           </View>
         )}
 
@@ -677,7 +760,8 @@ export function ReportPdfDocument({
           <View style={styles.section} wrap={false}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
               <Text style={styles.sectionTitle}>
-                AI Revenue — {formatAmount(payload.aiRevenue.revenue)}
+                AI Revenue —{' '}
+                {formatMoneyIn(payload.aiRevenue.revenue, payload.aiRevenue.currency ?? null)}
               </Text>
               <View style={{ marginBottom: 6 }}>
                 <DeltaText
@@ -687,8 +771,8 @@ export function ReportPdfDocument({
             </View>
             <Text style={{ fontSize: 8, color: MUTED }}>
               From Google Analytics · {formatNumber(payload.aiRevenue.sessions)} AI sessions ·{' '}
-              {formatAmount(payload.aiRevenue.revenuePrev)} the period before · in the Analytics
-              property&apos;s currency
+              {formatMoneyIn(payload.aiRevenue.revenuePrev, payload.aiRevenue.currency ?? null)} the
+              period before · in the Analytics property&apos;s currency
             </Text>
           </View>
         )}

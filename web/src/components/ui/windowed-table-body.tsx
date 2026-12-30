@@ -38,13 +38,16 @@ const NO_HEIGHTS: ReadonlyMap<string, number> = new Map();
  *
  * The columns keep their widths as other rows come into sight, the first
  * one taking what is left; they are measured again when `layoutKey`, the
- * rows or the table's own width change.
+ * rows or the table's own width change. A wider row still widens its column:
+ * a table that knows its widths sets them itself (`table-fixed` and a
+ * `<colgroup>`) and passes `fixedColumns`.
  */
 export function WindowedTableBody<T>({
   items,
   itemKey,
   layoutKey,
   colSpan,
+  fixedColumns = false,
   lead,
   children,
 }: {
@@ -54,6 +57,8 @@ export function WindowedTableBody<T>({
   layoutKey: string;
   /** How many columns the table has. */
   colSpan: number;
+  /** The table sets its columns' widths: none is measured here. */
+  fixedColumns?: boolean;
   /** Rows before the items, always drawn (a table's averages). */
   lead?: ReactNode;
   /** One item's `<TableRow>`. */
@@ -126,7 +131,7 @@ export function WindowedTableBody<T>({
         heights.current.clear();
         average.current = null;
       }
-      holdColumns(scroller, moved || again);
+      if (!fixedColumns) holdColumns(scroller, moved || again);
       measuredFor.current = layout;
 
       const rows = drawnRows(body);
@@ -149,7 +154,7 @@ export function WindowedTableBody<T>({
       }
       look();
     },
-    [layoutKey, look],
+    [fixedColumns, layoutKey, look],
   );
 
   useLayoutEffect(() => {

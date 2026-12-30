@@ -246,18 +246,72 @@
       "upNext": "다음 할 일: {items}.",
       "moreBrands": "이번 주 소식이 있는 {count, plural, other {브랜드 #개가}} 더 있습니다. Ansvisor에서 확인하세요.",
       "button": "이번 주 열기 →",
-      "why": "매주 월요일, 가시성, AI 트래픽, 액션, Action Center, 초안을 한 번에 요약해 드립니다. 섹션을 켜거나 끄려면:"
+      "why": "매주 월요일, 가시성, AI 트래픽, 액션, Action Center, 초안을 한 번에 요약해 드립니다. 섹션을 켜거나 끄려면:",
+      "revenueNoCurrency": "{amount}(통화 아직 알 수 없음)",
+      "goal": {
+        "line": "{goal} ({date}까지): 현재 {now}, 시작 시 {start}. {status}.",
+        "open": "목표 보기",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "목표: 가시성 점수 {target}",
+          "leaderboard_rank": "목표: 리더보드 {target}",
+          "share_of_voice": "목표: 점유율(SoV) {target}"
+        },
+        "status": {
+          "on_track": "순조로움",
+          "behind": "뒤처짐",
+          "reached": "달성",
+          "ended": "기한 종료"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand}: AI 답변에서 급격한 변화 {count, plural, other {#건}}",
+      "title": "{brand}의 급격한 변화 {count, plural, other {#건}}",
+      "line": "{day} 브랜드의 마지막 실행 후 확인했습니다. 각 변화는 최근 3일 또는 7일 동안 유지되었으며 그 전 28일과 비교했습니다.",
+      "counts": "상승 {up} · 하락 {down}",
+      "you": "내 브랜드",
+      "rival": "{name}",
+      "aRival": "경쟁사",
+      "metrics": {
+        "visibility": "가시성",
+        "share_of_voice": "점유율",
+        "negative_sentiment": "부정적 감성",
+        "average_position": "평균 순위",
+        "citation_share": "인용 점유율"
+      },
+      "windows": {
+        "3d": "최근 3일",
+        "7d": "최근 7일"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, {baseline}에서 상승 ({window}, 답변 {answers}개).",
+        "fell": "{platform}: {subject}, {metric} {current}, {baseline}에서 하락 ({window}, 답변 {answers}개).",
+        "worse": "{platform}: {subject}, {metric} {change}위만큼 나빠짐, {baseline} → {current} ({window}, 답변 {answers}개).",
+        "better": "{platform}: {subject}, {metric} {change}위만큼 좋아짐, {baseline} → {current} ({window}, 답변 {answers}개)."
+      },
+      "more": "브랜드 가시성에 변화 {count, plural, other {#건}}이 더 있습니다.",
+      "button": "변화 보기",
+      "why": "{brand}의 변화 알림이 켜져 있어 이 이메일을 보내드립니다. 하루 최대 한 번입니다.",
+      "summaryWeek": "이번 주의 급격한 변화(각각 며칠간 유지됨):",
+      "summaryMonth": "급격한 변화"
     }
   },
   "autoAudit": {
-    "subject": "Site Audit 결과: {summary}",
-    "title": "자동 감사 완료",
-    "summary": "{pages, plural, other {페이지 #개}} 감사 · {issues, plural, other {심각한 문제 #개}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · 다음 실행 {date}",
+    "subject": "Site Audit 결과: {news}",
+    "newCritical": "{count, plural, other {새로운 심각한 문제}}: {issues}",
+    "critical": {
+      "ai-bot-access": "AI 크롤러 차단됨",
+      "json-ld-validity": "구조화된 데이터 오류",
+      "canonical": "canonical 또는 noindex 문제"
+    },
+    "unreachable": "자동 감사에서 어떤 페이지도 감사하지 못했습니다",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, other {페이지 #개}} 감사 · 다음 실행 {date}",
     "failed": "{count, plural, other {페이지 #개를}} 감사하지 못했습니다. 다음 실행에서 다시 진행됩니다.",
     "button": "Site Audit 열기",
-    "footer": "Site Audit 설정에서 자동 감사 이메일이 켜져 있어 이 메일을 받으셨습니다.",
+    "footer": "Site Audit 설정에서 자동 감사 이메일이 켜져 있어 이 메일을 받으셨습니다. 새로운 심각한 문제가 발견되거나 어떤 페이지도 감사하지 못한 경우에만 발송됩니다.",
     "change": "변경하기"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "{plan} 중 일부가 아직 작업 중입니다. 각 에이전트의 현재 상태는 다음과 같으며, 작업은 계속 진행됩니다."
   },
   "pulse": {
+    "samePrompts": "두 주 모두 질문한 프롬프트만으로 계산했습니다.",
     "titleWeek": "주간 펄스",
     "titleDay": "일간 펄스",
     "windowWeek": "최근 7일",

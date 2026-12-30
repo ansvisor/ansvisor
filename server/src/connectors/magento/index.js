@@ -28,7 +28,8 @@ import { ConnectorHttpError } from '../http.js';
  * A configurable product becomes one item per enabled child simple product,
  * under the parent's id, name and link. A child that's "Not Visible
  * Individually" and has no enabled parent isn't sold on its own, so it's
- * left out.
+ * left out. A bundle or a grouped product becomes one item, priced by its
+ * parts: Magento gives it no price of its own, or only a part of it.
  */
 
 /** Pages read at most, so a store that pages forever can't hold the run. */
@@ -61,6 +62,9 @@ const money = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+
+/** To cents as Magento rounds: half a cent goes up, also when 1.15 × 0.9 comes out a hair below. */
+const cents = (amount) => Math.round(Number((amount * 100).toFixed(6))) / 100;
 
 const text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
 
@@ -384,6 +388,71 @@ function salePrice(product, price, today) {
   return special;
 }
 
+/**
+ * What a shopper picks in a bundle or a grouped product: for each choice, the
+ * links of the parts to take one of. A bundle's choices are its required
+ * options, or all its parts as one when it requires none. A grouped product is
+ * one choice between its products.
+ */
+function choicesOf(product) {
+  if (product.type_id === 'grouped') {
+    const links = (product.product_links ?? []).filter((l) => l?.link_type === 'associated');
+    return [{ required: true, links: links.map((l) => ({ sku: l.linked_product_sku })) }];
+  }
+  const options = (product.extension_attributes?.bundle_product_options ?? []).map((o) => ({
+    required: o?.required === true,
+    links: o?.product_links ?? [],
+  }));
+  const required = options.filter((o) => o.required);
+  return required.length ? required : [{ required: false, links: options.flatMap((o) => o.links) }];
+}
+
+/**
+ * A product's price, its sale price and whether its parts can be bought. A
+ * bundle or a grouped product costs what its cheapest parts in stock do, the
+ * price the store shows as "From" or "Starting at". A bundle with a fixed price
+ * costs that, and what the parts add to it. The lowest price and the lowest
+ * sale price can come from two parts, as in Magento. One that needs a sold-out
+ * part can't be bought, and keeps that part in its price.
+ */
+function offerOf(product, { bySku, inStock, today }) {
+  const price = Number(product.price);
+  const isBundle = product.type_id === 'bundle';
+  if (!isBundle && product.type_id !== 'grouped') {
+    return { price, sale: salePrice(product, price, today), available: true };
+  }
+  const fixed = isBundle && Number(attr(product, 'price_type')) === 1;
+  // A bundle's special price isn't an amount but the percentage that's left to pay.
+  const paid = isBundle ? (salePrice(product, 100, today) ?? 100) / 100 : 1;
+  const costOf = ({ link, part }) => {
+    const qty = Number(link.qty) || 1;
+    // To a fixed price, a part adds an amount or a percentage of that price.
+    const list = fixed
+      ? (Number(link.price) || 0) * (link.price_type === 1 ? price / 100 : 1)
+      : Number(part.price) || 0;
+    const special = fixed ? undefined : salePrice(part, list, today);
+    return { full: cents(list) * qty, now: cents((special ?? list) * paid) * qty };
+  };
+
+  let full = fixed ? price : 0;
+  let now = full * paid;
+  let available = true;
+  for (const { required, links } of choicesOf(product)) {
+    // A disabled part isn't in the product list, nor offered in the store.
+    const parts = links
+      .map((link) => ({ link, part: bySku.get(link?.sku) }))
+      .filter(({ part }) => part);
+    const salable = parts.filter(({ part }) => inStock(part));
+    if (!salable.length) available = false;
+    // An optional part changes nothing about the price a fixed one starts at.
+    if (!parts.length || (fixed && !required)) continue;
+    const costs = (salable.length ? salable : parts).map(costOf);
+    full += Math.min(...costs.map((c) => c.full));
+    now += Math.min(...costs.map((c) => c.now));
+  }
+  return { price: cents(full), sale: cents(now), available };
+}
+
 /** The storefront link: the product's URL key and the store's suffix. */
 function linkOf(product, links, suffix) {
   if (!links) return undefined;
@@ -404,6 +473,7 @@ function categoriesOf(product, categories) {
 /** Every product's items: one per configurable child, one for each other product sold alone. */
 function buildItems(products, { categories, labels, stock, config, suffix, today }) {
   const byId = new Map(products.filter((p) => p.id != null).map((p) => [String(p.id), p]));
+  const bySku = new Map(products.map((p) => [p.sku, p]));
   const childOf = new Map();
   for (const parent of products) {
     if (parent.type_id !== 'configurable') continue;
@@ -419,8 +489,7 @@ function buildItems(products, { categories, labels, stock, config, suffix, today
     const images = imagesOf(product, config.media);
     const groupImages = parent ? imagesOf(parent, config.media) : [];
     const all = [...new Set([...images, ...groupImages])];
-    const price = Number(product.price);
-    const sale = salePrice(product, price, today);
+    const { price, sale, available } = offerOf(product, { bySku, inStock, today });
     const { item, error } = toItem(
       {
         id: product.id == null ? undefined : String(product.id),
@@ -440,9 +509,11 @@ function buildItems(products, { categories, labels, stock, config, suffix, today
         sku: text(product.sku),
         mpn: text(String(attr(product, 'mpn') ?? '')),
         price: priceText(price, config.currency),
-        sale_price: sale === undefined ? undefined : priceText(sale, config.currency),
+        sale_price: sale < price ? priceText(sale, config.currency) : undefined,
         availability:
-          inStock(product) && (!parent || inStock(parent)) ? 'in stock' : 'out of stock',
+          available && inStock(product) && (!parent || inStock(parent))
+            ? 'in stock'
+            : 'out of stock',
         color: optionLabel(product, 'color', labels),
         size: optionLabel(product, 'size', labels),
         material: optionLabel(product, 'material', labels),

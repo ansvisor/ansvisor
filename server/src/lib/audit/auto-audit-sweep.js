@@ -5,7 +5,7 @@
  * its brands' Site Audit fixes were completed on and not audited or tried
  * since (learning B7), then the top pages of their Opportunities inboxes,
  * and once every audit has finished, records the run and, when the team
- * asked for it, e-mails them.
+ * asked for it, e-mails them what it found that the run before didn't.
  *
  * The inbox read and the audit start live in routes/audits.js; they're
  * passed in, so this module doesn't import a route (and tests stand them in).
@@ -17,6 +17,7 @@ import { readAllRpcRows } from '../rpc-pages.js';
 import { logger } from '../logger.js';
 import { AUTO_AUDIT, pickRunPages, runPageKey } from './auto-audit.js';
 import { sendAutoAuditEmail } from './auto-audit-email.js';
+import { runNews } from './run-news.js';
 import { excludePatternMatcher, opportunityKey } from './opportunities.js';
 import { pageKey } from './history.js';
 import { onBrandDomain } from './host.js';
@@ -327,7 +328,10 @@ export async function fixedPages(brands, now) {
   return due;
 }
 
-/** Record the finished run and, when the org asked for it, e-mail what it found. */
+/**
+ * Record the finished run and, when the org asked for it, e-mail what it found
+ * that the run before didn't. A run with nothing new sends no e-mail.
+ */
 async function finishRun({ runId, orgId, brands, auditIds, emailAfterRun, nextRunAt }) {
   const { data: rows, error } = auditIds.length
     ? await supabaseAdmin.from('site_audits').select('id, brand_id, status').in('id', auditIds)
@@ -365,9 +369,15 @@ async function finishRun({ runId, orgId, brands, auditIds, emailAfterRun, nextRu
     .eq('id', runId);
   if (doneErr) throw new Error(doneErr.message);
 
-  const emailed =
-    emailAfterRun && perBrand.length > 0
-      ? await sendAutoAuditEmail(orgId, { brands: perBrand, nextRunAt })
-      : false;
+  let emailed = false;
+  if (emailAfterRun && perBrand.length > 0) {
+    const news = await runNews({ orgId, runId, audits: rows ?? [] });
+    const withNews = perBrand
+      .map(({ id, name, pages, completed }) => ({ id, name, pages, completed, ...news.get(id) }))
+      .filter((brand) => brand.newCritical?.length > 0 || brand.unreachable);
+    if (withNews.length > 0) {
+      emailed = await sendAutoAuditEmail(orgId, { brands: withNews, nextRunAt });
+    }
+  }
   logger.info({ orgId, runId, brands: perBrand, emailed }, '[auto-audit] run finished');
 }

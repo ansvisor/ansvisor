@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { analyzeNewPrompts } from '@/lib/actions/tracking';
 import { createClient } from '@/lib/supabase/server';
 import { addPromptToSet, type PromptAddFailureCode } from '@/lib/actions/prompt';
 import { addPromptTargetUrl } from '@/lib/actions/prompt-workflow';
@@ -12,6 +13,7 @@ import {
   type PromptSuggestionSource,
   type SuggestionSourceData,
 } from '@/lib/prompt-suggestion-source';
+import { pageOrigin, suggestionOrigin } from '@/lib/prompt-origin';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
   NO_ANSWER,
@@ -21,12 +23,17 @@ import {
   type ReadFailure,
 } from '@/lib/api-failure';
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
-import { LIST_FULL } from '@/lib/prompts/suggestion-batches';
+import { LIST_FULL, mostSearchedFirst } from '@/lib/prompts/suggestion-batches';
 import {
   isExpiredBusinessHubSuggestion,
   readAllSuggestionPages,
 } from '@/lib/prompts/suggestion-export';
 import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
+import {
+  isWritingRefusal,
+  type WritingRefusal,
+  type WritingUsage,
+} from '@/lib/prompts/writing-limits';
 import {
   NO_CATALOG,
   NO_SOURCE_DATA,
@@ -50,6 +57,7 @@ import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
 import { recordSection } from '@/lib/perf/read-timing';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
+import { noteSuggestions, noteSuggestionsById } from '@/lib/activity-log/suggestions';
 import {
   linkSuggestionsToTopic,
   readBrandTopics,
@@ -205,7 +213,7 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
     const { suggestions, lockedPreview } = await lockAtLimit(
       supabase,
       brandId,
-      data.suggestions.map(mapRow),
+      mostSearchedFirst(data.suggestions.map(mapRow)),
       lockState,
     );
     return {
@@ -254,7 +262,12 @@ export type RefreshPromptSuggestionsResult =
   | { ok: true; suggestions: PromptSuggestion[]; lockedPreview: LockedPreview | null }
   | {
       ok: false;
-      failure: typeof NO_TOPICS | typeof LIST_FULL | typeof NO_CATALOG | typeof NO_SOURCE_DATA;
+      failure:
+        | typeof NO_TOPICS
+        | typeof LIST_FULL
+        | typeof NO_CATALOG
+        | typeof NO_SOURCE_DATA
+        | WritingRefusal;
     }
   | ReadFailure;
 
@@ -302,6 +315,7 @@ export async function refreshPromptSuggestions(
       if (body.code === LIST_FULL) return { ok: false, failure: LIST_FULL };
       if (body.code === NO_CATALOG) return { ok: false, failure: NO_CATALOG };
       if (body.code === NO_SOURCE_DATA) return { ok: false, failure: NO_SOURCE_DATA };
+      if (isWritingRefusal(body.code)) return { ok: false, failure: body.code };
       return {
         ok: false,
         failure: apiFailure(res.status, body),
@@ -309,10 +323,46 @@ export async function refreshPromptSuggestions(
       };
     }
     const data = (await res.json()) as { suggestions: SuggestionRow[] };
-    return { ok: true, ...(await lockAtLimit(supabase, brandId, data.suggestions.map(mapRow))) };
+    return {
+      ok: true,
+      ...(await lockAtLimit(supabase, brandId, mostSearchedFirst(data.suggestions.map(mapRow)))),
+    };
   } catch {
     // No answer, or one cut off: a dropped connection.
     return NO_ANSWER;
+  }
+}
+
+/**
+ * The month's allowance of prompts AI writes for the brand's workspace
+ * (owner, 2026-12-28). Null self-hosted, which has none, and when it can't
+ * be read: the page then shows no count.
+ */
+export async function getWritingUsage(brandId: string): Promise<WritingUsage | null> {
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return null;
+  try {
+    const res = await fetch(
+      `${AEO_SERVER_URL}/api/prompts/suggestions/${encodeURIComponent(brandId)}/writing-usage`,
+      { headers: { Authorization: `Bearer ${session.access_token}` } },
+    );
+    if (!res.ok) return null;
+    const body = (await res.json()) as Partial<WritingUsage>;
+    if (typeof body.limit !== 'number' || typeof body.used !== 'number' || !body.resetsAt) {
+      return null;
+    }
+    return {
+      limit: body.limit,
+      used: body.used,
+      remaining: body.remaining ?? Math.max(0, body.limit - body.used),
+      enabled: body.enabled !== false,
+      resetsAt: body.resetsAt,
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -406,7 +456,11 @@ export async function topUpPromptSuggestions(
     return {
       ok: true,
       refreshed: true,
-      ...(await lockAtLimit(supabase, brandId, (data.suggestions ?? []).map(mapRow))),
+      ...(await lockAtLimit(
+        supabase,
+        brandId,
+        mostSearchedFirst((data.suggestions ?? []).map(mapRow)),
+      )),
     };
   } catch {
     // No answer, or one cut off: a dropped connection.
@@ -544,7 +598,17 @@ export async function dismissSuggestion(suggestionId: string): Promise<{ success
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Server error: ${res.status}`);
   }
+  await noteDismissed([suggestionId]);
   return res.json();
+}
+
+/** Dismissed at once: one row in the activity log a brand (#3891), read as the person. */
+async function noteDismissed(ids: string[]): Promise<void> {
+  try {
+    noteSuggestionsById(await createClient(), { kind: 'prompt', decision: 'dismissed', ids });
+  } catch (err) {
+    console.error('Activity log: could not note suggestions dismissed:', err);
+  }
 }
 
 /** Suggestions one dismiss round sends at once. */
@@ -583,6 +647,7 @@ export async function dismissSuggestions(
         }),
       );
     }
+    await noteDismissed(dismissed);
     return { ok: true, dismissed, failed };
   } catch {
     return { ok: false, failure: 'failed' };
@@ -712,7 +777,9 @@ export async function acceptSuggestion(
     text: edited ?? row.suggested_text,
     category: topic.category,
     sourceData: sourceOfRow(row),
+    addedFrom: suggestionOrigin(row),
     funnelStage: parseFunnelStage(row.funnel_stage as string | null),
+    untilGoal: true,
   });
   if ('error' in result) {
     // A topic made for a prompt that wasn't added would sit empty.
@@ -723,6 +790,12 @@ export async function acceptSuggestion(
 
   // A prompt saved waiting for a spot is still the suggestion's: it is added.
   await ackAccepted(session.access_token, suggestionId, result.prompt.id);
+  noteSuggestions(supabase, {
+    kind: 'prompt',
+    decision: 'accepted',
+    brandId: row.brand_id,
+    count: 1,
+  });
   revalidatePath('/dashboard/prompts');
   return result.waiting
     ? { promptId: result.prompt.id, waiting: true }
@@ -816,6 +889,7 @@ export async function trackSuggestions(
       text: edits.get(id) ?? (row.suggested_text as string),
       category: topic.category,
       sourceData: sourceOfRow(row),
+      addedFrom: suggestionOrigin(row),
       funnelStage: parseFunnelStage(row.funnel_stage as string | null),
     });
     if ('error' in result) {
@@ -832,6 +906,12 @@ export async function trackSuggestions(
   }
 
   await Promise.all(added.map((a) => ackAccepted(session.access_token, a.id, a.promptId)));
+  noteSuggestions(supabase, {
+    kind: 'prompt',
+    decision: 'accepted',
+    brandId,
+    count: added.length,
+  });
   if (added.length > 0) revalidatePath('/dashboard/prompts');
   const waitingIds = added.filter((a) => a.waiting).map((a) => a.id);
   return {
@@ -851,6 +931,8 @@ export interface TrackAllSuggestionsResult {
   skippedIds: string[];
   /** Not added because the brand already tracks the text (or one before it had it); absent when none. */
   duplicateIds?: string[];
+  /** Asked for with `start`, and their first run began; absent otherwise. */
+  analysisStarted?: true;
   /** Why none were added; `code` 'no_topics' when the brand has no topic yet. */
   error?: string;
   code?: PromptAddFailureCode;
@@ -889,7 +971,15 @@ const TRACK_ALL_MARK = 25;
  */
 export async function trackAllSuggestions(
   suggestionIds: string[],
-  options?: { platforms?: string[]; models?: string[]; texts?: Record<string, string> },
+  options?: {
+    platforms?: string[];
+    models?: string[];
+    texts?: Record<string, string>;
+    /** Track now: the tracked ones are asked right away, not with the next daily run. */
+    start?: boolean;
+    /** Pick the rest for me: toward a new brand's first 25, asked at once. */
+    untilGoal?: boolean;
+  },
 ): Promise<TrackAllSuggestionsResult> {
   const ids = Array.isArray(suggestionIds)
     ? [...new Set(suggestionIds.filter((id) => typeof id === 'string' && id))]
@@ -969,10 +1059,13 @@ export async function trackAllSuggestions(
       models: target.models,
       regions: [region],
       funnelStage: parseFunnelStage(row.funnel_stage as string | null),
+      addedFrom: suggestionOrigin(row),
     };
   });
   const made = [...topicOf.values()].map((t) => t.madeTopicId).filter((t): t is string => !!t);
-  const result = await importPromptRowsWith(supabase, brandId, importRows);
+  const result = await importPromptRowsWith(supabase, brandId, importRows, {
+    untilGoal: options?.untilGoal === true,
+  });
   if ('error' in result) {
     if (made.length) await supabase.from('topics').delete().in('id', made);
     return {
@@ -1039,11 +1132,26 @@ export async function trackAllSuggestions(
     } catch (err) {
       console.error('Activity log: could not log a prompt change:', err);
     }
+    noteSuggestions(supabase, {
+      kind: 'prompt',
+      decision: 'accepted',
+      brandId,
+      count: addedIds.length,
+    });
     revalidatePath('/dashboard/prompts');
   }
   const waitingIds = addedIds.filter((id) => imported.get(id)!.waiting);
+  // A waiting prompt isn't tracked: it gets no first run.
+  const { started } =
+    options?.start === true
+      ? await analyzeNewPrompts(
+          brandId,
+          addedIds.map((id) => imported.get(id)!).flatMap((r) => (r.waiting ? [] : [r.id])),
+        )
+      : { started: false };
   return {
     trackedIds: addedIds,
+    ...(started && { analysisStarted: true as const }),
     ...(waitingIds.length > 0 && { waitingIds }),
     skippedIds,
     ...(duplicateIds.length > 0 && { duplicateIds }),
@@ -1081,12 +1189,15 @@ const MAX_PAGE_PROMPTS = 10;
  * yet gets `no_topics` before any topic is made for it: the person adds one.
  * The prompts past the plan's limit are saved waiting for a
  * spot (waitingIds), their page target kept for when they are tracked.
+ * `from`: the callers without a page, Google queries no prompt covers and
+ * People Also Ask questions, kept as the prompts' source (00751).
  */
 export async function trackPagePrompts(
   brandId: string,
   pageUrl: string | null,
   prompts: { text: string; topic: string }[],
   engines?: PickedPromptEngines,
+  from?: 'gsc' | 'paa',
 ): Promise<TrackPagePromptsResult> {
   await assertWritable({ brandId });
   const wanted = (Array.isArray(prompts) ? prompts : [])
@@ -1134,6 +1245,12 @@ export async function trackPagePrompts(
       ...target,
       text: p.text.trim(),
       category: topic ?? (named || undefined),
+      addedFrom:
+        from === 'gsc'
+          ? { source: 'gsc', detail: p.text }
+          : from === 'paa'
+            ? { source: 'paa' }
+            : pageOrigin(pageUrl),
     });
     if ('error' in result) {
       // A topic made for a prompt that wasn't added would sit empty.

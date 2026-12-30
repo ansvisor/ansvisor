@@ -18,7 +18,7 @@ import * as cheerio from 'cheerio';
 import supabaseAdmin from '../config/supabase.js';
 import { fetchViaScrapeDo } from './audit/fetcher.js';
 import { isCoveredByPrompts } from './gsc-suggestions.js';
-import { isExcludedPath } from './page-paths.js';
+import { isExcludedPath, realPagePath } from './page-paths.js';
 import { logger } from './logger.js';
 
 const WINDOW_DAYS = 28;
@@ -40,7 +40,7 @@ const MIN_AI_SESSIONS = 3;
 export function aggregateByPage(rows, fields) {
   const byPage = new Map();
   for (const row of rows || []) {
-    const page = row.landing_page ?? '';
+    const page = realPagePath(row.landing_page);
     if (isExcludedPath(page)) continue;
     const acc = byPage.get(page) ?? { landing_page: page };
     for (const field of fields) acc[field] = (acc[field] ?? 0) + (Number(row[field]) || 0);
@@ -53,7 +53,7 @@ export function aggregateByPage(rows, fields) {
 export function aiPlatformsByPage(rows) {
   const byPage = new Map();
   for (const row of rows || []) {
-    const page = row.landing_page ?? '';
+    const page = realPagePath(row.landing_page);
     const platform = row.platform;
     if (!platform) continue;
     const acc = byPage.get(page) ?? new Map();

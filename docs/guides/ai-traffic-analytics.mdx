@@ -26,7 +26,7 @@ On Ansvisor Cloud, while the workspace's plan has ended ([read-only](/faq)), the
 
 <Steps>
   <Step title="Add the tracking snippet">
-    Copy the snippet from the page. It sits at the top until the snippet has sent a visit in the last week; after that, **Code** in the Data sources strip opens it. It looks like:
+    Copy the snippet from the page. It sits at the top until the snippet has sent a visit in the last week (with Google Analytics connected, as one line that **Show steps** opens); after that, **Code** in the Data sources strip opens it. It looks like:
     ```html
     <script src="https://YOUR_API_URL/t.js" data-t="YOUR_TRACKING_CODE" defer></script>
     ```
@@ -105,9 +105,9 @@ AI Overviews and AI Mode clicks are part of Google organic clicks, and Google do
 The **Revenue ledger** tab (its address keeps `?tab=conversions`) opens with what AI visitors brought in the range, on every plan:
 
 - **A sentence** that sums up the orders and their revenue against the period before, the forms, the deals won and the page with the most order revenue, with **Ask why in Chat**.
-- **Three cards**: **AI orders**, each currency on its own; **Forms**, by type, or Google Analytics key events (below); **Sales deals** from HubSpot (Growth plan or above, HubSpot connected).
-- **From visibility to revenue**: the AI visibility score (left out when it can't be read), AI visits, orders and forms, and order revenue.
-- **The ledger**: every order, form, deal and Google Analytics day, newest first, with its AI source, landing page, amount and source. **Change** is the last change shipped on that page before the record, with its action and its proof tag (**Proven**, **Measuring** or **No meaningful change**). Filter it by kind and AI source, or search it.
+- **The cards**: **AI orders**, each currency on its own; **Leads**, by type, or Google Analytics' **Key events** (below), with the page most leads landed on; an online store sees its **Forms** instead. **Sales deals** join only with HubSpot connected (Growth plan or above). With no lead yet, the card says the next step: the snippet, then conversions, then a thank-you page.
+- **From visibility to revenue**: the AI visibility score (left out when it can't be read), AI visits, leads, orders and order revenue. A store's strip has no leads.
+- **The ledger**: every order, form, deal and Google Analytics day, newest first, under its day with the day's order total, with its AI source, landing page and amount. **Change** is the last change shipped on that page before the record, with its action and its proof tag (**Proven**, **Measuring** or **No meaningful change**). Filter it by kind and AI source, or search it.
 
 <Note>
 Currencies are never added together, and orders are never added to deals. An order is counted once: Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the snippet and the Shopify pixel counted no order with a value in the range. A form is counted once too: Google Analytics' key events appear only when they counted no conversion at all. Open deals' amounts are gray: they aren't revenue yet.
@@ -117,9 +117,9 @@ The tab lists the newest 500 records, and its counts cover them all; an export h
 
 #### Google Analytics key events
 
-With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount, under the **Forms** filter. The count is the day's key events minus its purchases: GA4 marks a purchase as a key event by default, and purchases have rows of their own. A day and platform with none left isn't listed.
+With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount, under the **Key events** filter. The count is the day's key events minus its purchases: GA4 marks a purchase as a key event by default, and purchases have rows of their own. A day and platform with none left isn't listed.
 
-To count nothing twice, key events appear only when the tracking snippet and the Shopify pixel counted no conversion at all in the range (no order, form or call). The **Forms** card then counts them, against the period before when Google Analytics covers it, and says they're Google Analytics key events. Exports include them, with a **Key events** column.
+To count nothing twice, key events appear only when the tracking snippet and the Shopify pixel counted no conversion at all in the range (no order, form or call). A **Key events** card then counts them, against the period before when Google Analytics covers it. They aren't called leads: Ansvisor gets their number, not which events they were. Exports include them, with a **Key events** column.
 
 ### Where AI visitors convert
 

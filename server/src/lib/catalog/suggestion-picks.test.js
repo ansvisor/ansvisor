@@ -81,6 +81,7 @@ describe('pagePickerPage', () => {
   it("lists the brand's Analytics pages most visited first, searched by path", async () => {
     const db = fakeDb({ rpc: () => gaRows });
     expect(await pagePickerPage('b1', { db })).toEqual({
+      from: 'analytics',
       pages: [
         { path: '/solutions/inventory', sessions: 1240, aiSessions: 86 },
         { path: '/pricing', sessions: 980, aiSessions: 41 },
@@ -90,6 +91,47 @@ describe('pagePickerPage', () => {
     });
     const found = await pagePickerPage('b1', { db, search: 'PRIC' });
     expect(found.pages.map((p) => p.path)).toEqual(['/pricing']);
+  });
+});
+
+describe('without Analytics', () => {
+  const site_pages = [
+    {
+      url: 'https://site.com/guide',
+      title: 'Buying guide',
+      h1: null,
+      description: 'How to pick a tent.',
+      ai_citations: 7,
+    },
+    { url: 'https://site.com', title: null, h1: 'Home', description: null, ai_citations: 2 },
+    { url: 'https://shop.site.com/guide', title: 'Other', ai_citations: 1 },
+  ];
+
+  it("lists the site's kept pages, each path once, searched by path or title", async () => {
+    const db = fakeDb({ tables: { site_pages } });
+    expect(await pagePickerPage('b1', { db })).toEqual({
+      from: 'site',
+      pages: [
+        { path: '/guide', sessions: 0, aiSessions: 0, title: 'Buying guide', citations: 7 },
+        { path: '/', sessions: 0, aiSessions: 0, title: 'Home', citations: 2 },
+      ],
+      total: 2,
+    });
+    expect(db.calls[0].filters).toContainEqual(['eq', 'brand_id', 'b1']);
+    expect((await pagePickerPage('b1', { db, search: 'BUYING' })).total).toBe(1);
+  });
+
+  it('hands over the picked ones with the words already kept, never another path', async () => {
+    const db = fakeDb({ tables: { site_pages } });
+    const { pages } = await pickedCandidates('b1', { pages: ['/guide', '/not-ours'] }, { db });
+    expect(pages).toEqual([
+      expect.objectContaining({
+        kind: 'picked',
+        landingPage: '/guide',
+        sessions: 0,
+        pageText: 'Buying guide — How to pick a tent.',
+      }),
+    ]);
   });
 });
 

@@ -51,9 +51,9 @@ Expand a prompt to see its searches, each with its **Engine**, **Times searched*
 - **Engine**: the engines that ran it;
 - **Times searched**: how often it ran in the range;
 - **Sourced prompts**: the tracked prompts whose answers ran it;
-- **Intent**: the kind of search, such as How-to, Comparison or Best / Top.
+- **Intent**: the kind of search, such as How-to, Comparison or Best / Top. The most searched ones fill in first; the others when you open their page or prompt.
 
-Both views have a search box to narrow the list.
+Both views have a search box to narrow the list, and show 10 rows a page. Under the list, **Rows per page** changes that to 50, 100, 250, 500 or 1000; your browser keeps the choice.
 
 ## Download the searches
 
@@ -68,10 +68,10 @@ When the tab has no searches, the icon is faded and says why.
 
 ## Track a search as a prompt
 
-Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.
+Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.
 
 Each search you track uses one of your plan's prompt locations; a line under the tab's short description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first.
 
 ## Pick the date range
 
-The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom, at the top of the tab's table, beside its views. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track.
+The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom, at the top of the tab's table, beside its views. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. When you switch, the last range stays on screen, faded, until the new one is in. The tab has no **Location** filter: it shows the searches from every location you track.

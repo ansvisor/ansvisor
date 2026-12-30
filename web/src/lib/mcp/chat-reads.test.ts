@@ -732,6 +732,7 @@ describe('Google reads', () => {
         aiKeyEvents: 5,
         aiKeyEventSessions: 4,
         aiRevenue: 0,
+        currency: null,
         organic: { sessions: 500, engagedSessions: 0, keyEvents: 0, keyEventSessions: 0 },
       },
     });

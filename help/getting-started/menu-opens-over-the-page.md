@@ -4,15 +4,15 @@ route: /dashboard
 keywords: [left menu, sidebar, icons only, collapsed menu, keep menu open, pin the menu, account menu, brand menu, settings menu]
 synonyms: [menu shrinks, sidebar closes, menu folds to icons, menu too narrow, sidebar keeps collapsing]
 plan: all
-updated: 2026-12-21
-last_checked: 2026-12-21
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [web/src/components/layout/sidebar.tsx, web/src/components/layout/user-profile-nav-item.tsx]
 ---
 
-The left menu can be kept as icons, so the page has more room. You can still open it with its labels whenever you need them, without changing how you keep it.
+The left menu starts open with its names; in a narrow window it starts as icons. You can keep it as icons, so the page has more room, and it stays the way you leave it. You can still open it with its labels whenever you need them, without changing how you keep it.
 
 ## Open it for a moment
 

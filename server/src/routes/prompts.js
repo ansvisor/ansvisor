@@ -12,6 +12,7 @@ import {
   PlanLimitError,
   enforceFeature,
   getImproveQuotaStatus,
+  getOrgPlan,
   requireFeature,
   reserveAiBudget,
 } from '../lib/plan-guard.js';
@@ -23,6 +24,8 @@ import {
   SUGGESTION_COUNTS,
   SUGGESTION_SOURCES,
   refreshBrandSuggestions,
+  suggestionCountMax,
+  suggestionTarget,
 } from '../lib/prompt-suggestion-refresh.js';
 import { MAX_PICKED, pagePickerPage } from '../lib/catalog/suggestion-picks.js';
 import {
@@ -52,7 +55,9 @@ import {
   sendImproveToActionCenter,
 } from '../lib/action-center/from-prompt-improve.js';
 import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
-import { yearRule } from '../lib/current-year.js';
+import { businessQuestionsRule, ruleStages } from '../lib/business-questions.js';
+import { promptYearRule, withoutYear } from '../lib/current-year.js';
+import { promptRulesSection, readPromptRules } from '../lib/prompt-rules.js';
 import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
 import {
   STAGE_NEW_ANGLES_RULE,
@@ -70,6 +75,12 @@ import {
   topicPromptsBodySchema,
   trackedPromptsPart,
 } from '../lib/topic-prompts-scale.js';
+import {
+  topicTotalBodySchema,
+  topicTotalMax,
+  writeTopicTotal,
+} from '../lib/topic-prompts-total.js';
+import { promptWritingUsage, writePrompts } from '../lib/prompt-writing.js';
 import { businessHubEnabled } from '../lib/business-hub/flag.js';
 import {
   BUSINESS_HUB_ATTEMPTS,
@@ -166,6 +177,35 @@ function writeListOnce(key, write) {
   return list;
 }
 
+/** How many suggestions the brand has, or with `status` of that kind. */
+async function countSuggestions(brandId, status) {
+  let query = supabaseAdmin
+    .from('prompt_suggestions')
+    .select('id', { count: 'exact', head: true })
+    .eq('brand_id', brandId);
+  if (status) query = query.eq('status', status);
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/**
+ * Writes a list on the month's allowance (lib/prompt-writing.js), `count`
+ * long or what is left of it. A brand's very first list, which the page
+ * writes by itself and names no count for, doesn't draw on it.
+ */
+async function writeAskedList(orgId, brandId, count, options) {
+  if (count === undefined && (await countSuggestions(brandId)) === 0) {
+    return refreshBrandSuggestions(brandId, options());
+  }
+  const [plan, before] = await Promise.all([getOrgPlan(orgId), countSuggestions(brandId, 'new')]);
+  const prompts = Math.min(count ?? suggestionTarget(plan), suggestionCountMax(plan));
+  return writePrompts({ orgId, brandId, source: 'find', prompts }, async (granted) => {
+    const list = await refreshBrandSuggestions(brandId, options(granted));
+    return { value: list, written: list.length - before };
+  });
+}
+
 router.post(
   '/suggestions/:brandId/refresh',
   requireFeature('prompt_suggestions'),
@@ -183,12 +223,12 @@ router.post(
       const suggestionsNow = await writeListOnce(
         `${req.params.brandId} ${JSON.stringify(body.data)}`,
         () =>
-          refreshBrandSuggestions(req.params.brandId, {
+          writeAskedList(brand.organization_id, req.params.brandId, body.data.count, (count) => ({
             orgId: brand.organization_id,
             log: req.log,
             language: body.data.language,
             stage: body.data.stage,
-            count: body.data.count,
+            count,
             source: body.data.source,
             industry: body.data.industry,
             picks:
@@ -200,7 +240,7 @@ router.post(
                   }
                 : null,
             append: true,
-          }),
+          })),
       );
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {
@@ -209,6 +249,30 @@ router.post(
       return res
         .status(status)
         .json({ error: error.message || 'Failed to generate suggestions', code: error.code });
+    }
+  },
+);
+
+/**
+ * GET /api/prompts/suggestions/:brandId/writing-usage
+ *
+ * The month's allowance of prompts AI writes for the workspace
+ * (lib/prompt-writing.js): { limit, used, remaining, enabled, resetsAt }, or
+ * { unlimited: true } self-hosted.
+ */
+router.get(
+  '/suggestions/:brandId/writing-usage',
+  requireFeature('prompt_suggestions'),
+  async (req, res) => {
+    try {
+      const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+      return res.json(await promptWritingUsage(brand.organization_id));
+    } catch (error) {
+      const status = error.status || error.statusCode || 500;
+      req.log.error({ err: error }, 'prompt writing usage error');
+      return res
+        .status(status)
+        .json({ error: error.message || 'Failed to read the usage', code: error.code });
     }
   },
 );
@@ -365,14 +429,16 @@ function businessHubOnly(req, res, next) {
  * model and at most two retries. Not charged to the AI budget, as Refresh
  * isn't; the route's limiter and its roles bound it.
  */
-async function writeTopicPrompts({ brand, topicNames, trackedTexts, topics }) {
+async function writeTopicPrompts({ brand, topicNames, trackedTexts, topics, rules }) {
   const model = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const { object } = await withRetry(
     () =>
       generateObject({
         model: resolveModel(model),
         schema: topicPromptsSchema,
-        system: topicPromptsSystem({ langName: getLanguageName(brand.language) }),
+        system:
+          topicPromptsSystem({ langName: getLanguageName(brand.language) }) +
+          promptRulesSection(rules),
         prompt: topicPromptsRequest({ brand, topicNames, trackedTexts, topics }),
       }),
     { attempts: BUSINESS_HUB_ATTEMPTS, baseDelayMs: 500, label: 'business-hub-topics' },
@@ -452,6 +518,7 @@ router.post(
         topicNames: existingTopics.map((t) => t.name),
         trackedTexts,
         topics,
+        rules: await readPromptRules(brandId),
       });
       const result = businessHubRows({
         answer,
@@ -493,8 +560,8 @@ const pickerPagesQuery = z.object({
 
 /**
  * GET /api/prompts/suggestions/:brandId/pages?search=…&offset=…
- * A page of the brand's site pages (Google Analytics, last 28 days) to pick
- * a suggestion list from (owner, 2026-12-22); none without Analytics.
+ * A page of the brand's site pages (Google Analytics, last 28 days, else the
+ * site's kept page list) to pick a suggestion list from (owner, 2026-12-22).
  */
 router.get(
   '/suggestions/:brandId/pages',
@@ -696,11 +763,12 @@ function getSystemPrompt(langName) {
 
 CRITICAL RULES:
 - Do NOT use the brand name in prompts. These must be generic, high-volume industry queries.
-${yearRule()}
+${promptYearRule()}
 - Each prompt MUST be between 30 and 100 characters long. Aim for 40-80 characters.
 - The goal is to measure whether the brand appears organically in AI responses when users search for general topics.
 - Think about what potential customers search BEFORE they know about any specific brand.
 - Focus on high search-volume queries that are relevant to what the brand does.
+${businessQuestionsRule()}
 
 Generate prompts like these (generic, no brand names):
 - "Best project management tools for remote teams"
@@ -768,7 +836,9 @@ Based on this brand's industry and context, generate 10 short, generic search pr
       { attempts: 3, baseDelayMs: 500, label: 'prompt-suggest' },
     );
 
-    return res.json({ prompts: object.prompts });
+    return res.json({
+      prompts: object.prompts.map((p) => ({ ...p, text: withoutYear(p.text) })),
+    });
   } catch (error) {
     if (error.status) {
       return res.status(error.status).json({ error: error.message, code: error.code });
@@ -822,12 +892,21 @@ router.post('/from-topics', async (req, res) => {
       ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count, fifths: stage === 'choose' ? 4 : 2 })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
       : '';
 
+    // A store has its own rule, the buying questions above.
+    const fit =
+      siteType === 'ecommerce' ? '' : businessQuestionsRule({ stages: ruleStages(stage) });
+    const fitRule = fit ? `\n${fit}` : '';
+
     // The brand's id came from the request: its access first (404 / 403),
     // and the reads are held to the caller's organization as well.
     let tracked = null;
+    let rules = [];
     if (brandId) {
       const { orgId } = await assertBrandAccess(brandId, req.user.id);
-      tracked = await readTrackedPrompts({ brandId, orgId, topics });
+      [tracked, rules] = await Promise.all([
+        readTrackedPrompts({ brandId, orgId, topics }),
+        readPromptRules(brandId),
+      ]);
     }
     const trackedPart = tracked ? trackedPromptsPart(tracked.byTopic) : '';
     const anglesRule = trackedPart ? `\n${stage ? STAGE_NEW_ANGLES_RULE : NEW_ANGLES_RULE}` : '';
@@ -849,7 +928,7 @@ router.post('/from-topics', async (req, res) => {
 RULES:
 - Keep prompts SHORT and concise — between 30 and 100 characters. Aim for 40-80 characters.
 - Write them like real quick searches, e.g. "best CRM software for growing small businesses" or "top email marketing tools for startups".
-${yearRule()}
+${promptYearRule()}
 - Do NOT use the brand name "${brandName}" in the prompts.
 - Each prompt should be relevant to the specific topic it belongs to.
 - Focus on queries where the brand could organically appear in AI-generated answers.
@@ -857,8 +936,8 @@ ${
   stage
     ? topicStageRule(stage, count)
     : '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.'
-}${anglesRule}${buyingRule}
-IMPORTANT: All prompts MUST be written in ${langName}.`,
+}${fitRule}${anglesRule}${buyingRule}
+IMPORTANT: All prompts MUST be written in ${langName}.${promptRulesSection(rules)}`,
           prompt: `Brand: ${brandName}
 Industry: ${industry || 'Not specified'}
 Description: ${description || 'Not specified'}
@@ -874,6 +953,7 @@ Return the exact topic names as provided above.`,
 
     const written = object.topicPrompts.map((t) => ({
       ...t,
+      prompts: t.prompts.map(withoutYear),
       ...(store ? { buying: buyingPositions(t.buying, t.prompts.length) } : {}),
       ...(stage ? { stages: topicPromptStages(stage, t.prompts.length) } : {}),
     }));
@@ -891,6 +971,59 @@ Return the exact topic names as provided above.`,
       error: 'Failed to generate prompts from topics',
       details: error.message,
     });
+  }
+});
+
+/**
+ * POST /api/prompts/by-topic/:brandId
+ * Body: { topicIds, total: 25 | 50 | 100 | 250, stage? }
+ * Returns: { topicPrompts: [{ topicId, topic, prompts, stages }] }
+ *
+ * "By topic" on Prompt Suggestions (owner, 2026-12-28): `total` prompts
+ * shared among the topics (lib/topic-prompts-total.js). More than the plan
+ * writes a time is refused (`count_over_plan`); with less left this month,
+ * what is left is written (lib/prompt-writing.js). Nothing is saved.
+ */
+router.post('/by-topic/:brandId', requireFeature('prompt_suggestions'), async (req, res) => {
+  try {
+    const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id, {
+      columns: 'name, industry, description, language, site_type',
+    });
+    await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
+    const parsed = topicTotalBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request' });
+    const max = topicTotalMax(await getOrgPlan(orgId));
+    if (parsed.data.total > max) {
+      return res.status(403).json({
+        error: `Your plan writes up to ${max} prompts at a time.`,
+        code: 'count_over_plan',
+      });
+    }
+    const topicPrompts = await writePrompts(
+      { orgId, brandId: brand.id, source: 'topics', prompts: parsed.data.total },
+      async (total) => {
+        const written = await writeTopicTotal({
+          brand,
+          orgId,
+          ...parsed.data,
+          total,
+          log: req.log,
+        });
+        return {
+          value: written,
+          written: written.reduce((sum, topic) => sum + topic.prompts.length, 0),
+        };
+      },
+    );
+    return res.json({ topicPrompts });
+  } catch (error) {
+    if (error.status || error instanceof PlanLimitError) {
+      return res
+        .status(error.status ?? error.statusCode ?? 402)
+        .json({ error: error.message, code: error.code });
+    }
+    req.log.error({ err: error }, 'prompts by topic error');
+    return res.status(500).json({ error: 'Failed to generate prompts by topic' });
   }
 });
 

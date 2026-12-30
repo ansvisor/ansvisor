@@ -54,10 +54,10 @@ git checkout v0.1.0    # previous tag
 docker compose up -d --build
 ```
 
-Database migrations are **not** automatically reversed. If a new migration introduced a breaking schema change, you may need to manually restore from a Supabase backup taken before the upgrade.
+Database migrations are **not** automatically reversed. If a new migration introduced a breaking schema change, you may need to [restore a backup](/self-host/backups#restore-into-a-fresh-install) taken before the upgrade.
 
 <Tip>
-**Always take a Supabase backup before upgrading** in production. From the Supabase dashboard: Database → Backups → New backup. Free tier includes daily backups; Pro tier offers point-in-time recovery.
+**Always take a backup before upgrading** in production. If you set up the [nightly backup](/self-host/backups), run it once more: `sudo systemctl start ansvisor-backup.service`. Supabase also backs up the database of paid projects every day (**Database → Backups**); the Free plan has no automatic backups.
 </Tip>
 
 ## Watching the changelog

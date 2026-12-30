@@ -9,8 +9,10 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useUserRole } from '@/hooks/use-user-role';
+import { useBrandRead } from '@/components/brand-visibility/shell-context';
 import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { addCompetitor, deleteCompetitor } from '@/lib/actions/competitor';
 import type { CompetitorTimeline } from '@/lib/competitor-timeline';
 import { CompetitorTimelineCard } from './_timeline-card';
@@ -20,6 +22,7 @@ import type { CompetitorComparisonData } from '@/lib/actions/tracking';
 // Reads go through a route, side by side: as server actions each waited for
 // the one before it, so the page took the sum of them.
 import {
+  getBrandFilterOptions,
   getCompetitorComparison,
   getCompetitors,
   getCompetitorSentiment,
@@ -40,6 +43,8 @@ import { foldGrid, rankWithYou } from '@/lib/competitors/grid-rank';
 import {
   COMPETITOR_DATE_PRESETS,
   COMPETITORS_DEFAULT_RANGE,
+  VIEW_COMPARISON,
+  VIEW_PARAM,
   competitorComparisonWindow,
   latestRunWindow,
 } from '@/lib/competitors/range';
@@ -74,7 +79,11 @@ import {
   useStaleDay,
   useStaleRangeLabel,
 } from '@/components/providers/brand-freshness-provider';
-import { breakdownForPlan, planEngineKeys } from '@/lib/competitors/plan-engines';
+import {
+  breakdownForPlan,
+  planEngineKeys,
+  trackedEngineKeys,
+} from '@/lib/competitors/plan-engines';
 import type { Brand, Competitor } from '@/types';
 import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -781,19 +790,23 @@ function CompetitorCard({
 
 function PlatformBreakdown({
   data,
+  trackedPlatforms,
   brandName,
   competitorName,
 }: {
   data: HeadToHeadData;
+  trackedPlatforms: string[] | null;
   brandName: string;
   competitorName: string;
 }) {
   const t = useTranslations('competitors');
   const { planId, isCloud, allowedModelIds } = usePlanContext();
-  // Only the engines the plan tracks, those without answers too (UX audit CP-04).
+  // The engines the brand's prompts are asked on, those without answers yet too
+  // (UX audit CP-04; owner, 29 Dec 2026: not every engine of the plan).
   const { rows, notInPlan } = breakdownForPlan(
     data.platformRows,
     isCloud ? planEngineKeys(PLANS[planId]?.limits.allowedScrapers, allowedModelIds) : null,
+    trackedPlatforms && trackedEngineKeys(trackedPlatforms),
   );
 
   return (
@@ -1679,11 +1692,13 @@ function GapStrengthList({
 
 function HeadToHeadSection({
   data,
+  trackedPlatforms,
   brandName,
   competitorName,
   loadRuns,
 }: {
   data: HeadToHeadData;
+  trackedPlatforms: string[] | null;
   brandName: string;
   competitorName: string;
   loadRuns: LoadRuns;
@@ -1751,7 +1766,12 @@ function HeadToHeadSection({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Platform Breakdown */}
-        <PlatformBreakdown data={data} brandName={brandName} competitorName={competitorName} />
+        <PlatformBreakdown
+          data={data}
+          trackedPlatforms={trackedPlatforms}
+          brandName={brandName}
+          competitorName={competitorName}
+        />
 
         {/* Gaps & Strengths */}
         <Card className="lg:col-span-2">
@@ -2057,9 +2077,33 @@ export default function CompetitorsPage() {
   useEffect(() => {
     if (selectedCompetitorId) revealHeading();
   }, [selectedCompetitorId, revealHeading]);
+  // ?view=comparison (Compare on a sharp change): the page goes to the head-to-head
+  // once, when it and everything above it are read, so nothing moves it after. A
+  // person who scrolls, clicks or types first stays where they are.
+  const [comparisonFromLink, setComparisonFromLink] = useState(false);
+  useEffect(() => {
+    if (readUrlParam(VIEW_PARAM) !== VIEW_COMPARISON) return;
+    writeUrlParams({ [VIEW_PARAM]: null });
+    setComparisonFromLink(true);
+  }, []);
+  useEffect(() => {
+    if (!comparisonFromLink) return;
+    const stay = () => setComparisonFromLink(false);
+    const events = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const;
+    for (const event of events) window.addEventListener(event, stay, { passive: true });
+    return () => {
+      for (const event of events) window.removeEventListener(event, stay);
+    };
+  }, [comparisonFromLink]);
   // The grid's groups shown whole ("Show N more"), by their key; folded at first.
   const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [h2hData, setH2hData] = useState<HeadToHeadData | null>(null);
+  // The platforms the brand's prompts are asked on, for the Platform Breakdown.
+  const filterOptions = useBrandRead(
+    'filterOptions',
+    selectedCompetitorId ? brand?.id : null,
+    getBrandFilterOptions,
+  );
   // Whose h2hData is: the next goal reads its rival's topics from it when open.
   const [h2hOf, setH2hOf] = useState<string | null>(null);
   const [h2hLoading, setH2hLoading] = useState(false);
@@ -2394,6 +2438,22 @@ export default function CompetitorsPage() {
     goalTopics = 'loading';
   }
 
+  const comparisonSettled =
+    comparisonRead &&
+    !comparisonLoading &&
+    !sentimentLoading &&
+    selectedCompetitorId !== null &&
+    h2hOf === selectedCompetitorId &&
+    !h2hLoading &&
+    goalTopics !== 'loading' &&
+    !goalTopicsPending;
+  useEffect(() => {
+    if (!comparisonFromLink || !comparisonSettled) return;
+    setComparisonFromLink(false);
+    revealComparison.current = true;
+    revealHeading();
+  }, [comparisonFromLink, comparisonSettled, revealHeading]);
+
   // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its period, the
   // competitors listed by id with their domains, and the one open for the head-to-head (its id
   // is in the URL, ?competitor=; its name comes with it).
@@ -2593,6 +2653,7 @@ export default function CompetitorsPage() {
       toCsv(rows, BENCHMARK_EXPORT_HEADERS),
       await exportFileName(`${brand.slug}_competitors_${today}.csv`),
     );
+    noteExport(brand.id, 'competitors', 'csv', rows.length);
   }
 
   async function exportHeadToHead() {
@@ -2614,6 +2675,7 @@ export default function CompetitorsPage() {
         `${brand.slug}_head-to-head_${slugify(selectedCompetitor.name)}_${today}.csv`,
       ),
     );
+    noteExport(brand.id, 'competitors', 'csv', rows.length);
   }
 
   if (loading) {
@@ -3023,6 +3085,7 @@ export default function CompetitorsPage() {
                     >
                       <HeadToHeadSection
                         data={h2hData}
+                        trackedPlatforms={filterOptions?.platforms ?? null}
                         brandName={brand.name}
                         competitorName={selectedCompetitor?.name ?? ''}
                         loadRuns={loadRuns}

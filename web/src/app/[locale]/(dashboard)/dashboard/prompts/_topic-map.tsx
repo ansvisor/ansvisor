@@ -163,7 +163,7 @@ export function TopicMap({ data }: { data: TopicMapData }) {
           {t('siteFacts', {
             kind: t(KIND_KEY[site.kind]),
             citations: site.citations,
-            topics: site.topicIds.length,
+            topics: site.topicCount,
           })}
         </span>
         <DetailButtons
@@ -359,7 +359,7 @@ export function TopicMap({ data }: { data: TopicMapData }) {
                       [
                         [t('type'), kind],
                         [t('citations'), formatNumber(site.citations)],
-                        [t('topics'), formatNumber(site.topicIds.length)],
+                        [t('topics'), formatNumber(site.topicCount)],
                       ],
                     )}
                     className={cn(

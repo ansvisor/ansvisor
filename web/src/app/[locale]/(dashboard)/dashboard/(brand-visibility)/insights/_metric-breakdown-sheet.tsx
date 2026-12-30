@@ -101,6 +101,7 @@ export function MetricBreakdownSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, brandId, metric, filtersKey, locale, caughtError, t]);
 
+  const tCompare = useTranslations('insights.compareWith');
   const title = metric ? t('title', { metric }) : '';
 
   return (
@@ -119,7 +120,9 @@ export function MetricBreakdownSheet({
                 ? t('compareHint')
                 : data.windowDays === null
                   ? t('allTimeHint')
-                  : t('lastVsPrevious', { days: data.windowDays })}
+                  : filters?.previousDays
+                    ? tCompare('sheet')
+                    : t('lastVsPrevious', { days: data.windowDays })}
             </SheetDescription>
           </SheetHeader>
 

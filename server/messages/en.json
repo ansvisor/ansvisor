@@ -246,7 +246,25 @@
       "upNext": "Up next: {items}.",
       "moreBrands": "And {count, plural, one {# more brand} other {# more brands}} with news this week, in Ansvisor.",
       "button": "Open this week →",
-      "why": "Every Monday: visibility, AI traffic, actions, the Action Center and drafts in one summary. Turn sections on or off in"
+      "why": "Every Monday: visibility, AI traffic, actions, the Action Center and drafts in one summary. Turn sections on or off in",
+      "revenueNoCurrency": "{amount} (currency not known yet)",
+      "goal": {
+        "line": "{goal} by {date}: now {now}, {start} at the start. {status}.",
+        "open": "See the goal",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "Goal: Visibility score {target}",
+          "leaderboard_rank": "Goal: {target} on the leaderboard",
+          "share_of_voice": "Goal: {target} share of voice"
+        },
+        "status": {
+          "on_track": "On track",
+          "behind": "Behind",
+          "reached": "Reached",
+          "ended": "Time’s up"
+        }
+      }
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# sharp change} other {# sharp changes}} in AI answers",
@@ -281,14 +299,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Site Audit: {summary}",
-    "title": "Auto-audit finished",
-    "summary": "{pages, plural, one {# page} other {# pages}} audited · {issues, plural, one {# critical issue} other {# critical issues}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · next run {date}",
+    "subject": "Site Audit: {news}",
+    "newCritical": "{count, plural, one {New critical issue} other {New critical issues}}: {issues}",
+    "critical": {
+      "ai-bot-access": "AI crawlers blocked",
+      "json-ld-validity": "structured data broken",
+      "canonical": "canonical or noindex problem"
+    },
+    "unreachable": "Auto-audit couldn't audit any page",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# page} other {# pages}} audited · next run {date}",
     "failed": "{count, plural, one {# page couldn't} other {# pages couldn't}} be audited; they're left to the next run.",
     "button": "Open Site Audit",
-    "footer": "You're receiving this because auto-audit e-mails are on in Site Audit settings.",
+    "footer": "You're receiving this because auto-audit e-mails are on in Site Audit settings. One comes only when a run finds a new critical issue or can't audit any page.",
     "change": "Change them"
   },
   "goLive": {
@@ -360,6 +383,7 @@
     "deadline": "Some of {plan} are still working: this is where each one is now. They carry on."
   },
   "pulse": {
+    "samePrompts": "Counted on the prompts asked in both weeks.",
     "titleWeek": "Weekly Pulse",
     "titleDay": "Daily Pulse",
     "windowWeek": "last 7 days",

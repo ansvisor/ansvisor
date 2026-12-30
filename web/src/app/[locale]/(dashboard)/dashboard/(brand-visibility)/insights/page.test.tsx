@@ -35,6 +35,7 @@ vi.mock('@/lib/visibility-reads', () => ({
   getTopics: actions.getTopics,
   // The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
   getOpenActionCountsByKpi: async () => ({}),
+  getVisibilityGoal: async () => ({ goal: null, scoreTarget: null }),
   readUserBrandState: (...args: unknown[]) => userState.readUserBrandState(...args),
   // The cards' other reads, each with tests of its own: they answer nothing here.
   getBrandChanges: () => alerts.getBrandChanges(),
@@ -54,6 +55,7 @@ vi.mock('@/lib/visibility-reads', () => ({
     percent: null,
   }),
   getRepeatGaps: async () => ({ gaps: [], noOverview: [] }),
+  getRunProgress: async () => null,
   // The first times in AI have their own tests: none here.
   getFirstTimes: async () => ({ times: null, closed: false, open: false }),
 }));
@@ -150,8 +152,12 @@ vi.mock('./_leaderboard', () => ({
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
 vi.mock('./_rival-alerts', () => ({
-  RivalAlerts: ({ result }: { result?: { ok: boolean } }) =>
-    result?.ok ? <div>RIVAL ALERTS</div> : null,
+  useRivalAlerts: (_: string, result?: { ok: boolean }) => ({
+    passed: result?.ok ? {} : null,
+    overtook: null,
+  }),
+  RivalAlerts: ({ alerts }: { alerts: { passed: object | null } }) =>
+    alerts.passed ? <div>RIVAL ALERTS</div> : null,
 }));
 vi.mock('./_value-cards', () => ({
   ValueCards: () => (
@@ -315,7 +321,7 @@ beforeEach(() => {
   useMenuStateStore.setState({ read: null });
   alerts.getBrandChanges.mockReset().mockResolvedValue({ ok: false });
   alerts.getRivalSignals.mockReset().mockResolvedValue({ ok: false });
-  window.localStorage.removeItem('ansvisor:room:overview-alerts:b1');
+  window.localStorage.removeItem('ansvisor:room:overview-highlights:b1');
   actions.getInsightsData.mockReset();
   // By default a section read again fails again.
   actions.getInsightsSections.mockReset();
@@ -377,11 +383,11 @@ describe('the Overview tab while it loads', () => {
     await act(async () => answer(insights()));
     expect(container.querySelector('[data-testid="overview-skeleton"]')).toBeNull();
     expect(container.textContent).toContain('KPI CARDS');
-    // Plan v3 items 4 and 5: the month's work, then what we earned you, above the metric cards.
+    // Plan v3 items 4 and 5: the month's work, then what we earned you, under the figures (owner, 29 Dec 2026).
     const text = container.textContent ?? '';
     expect(text.indexOf('THIS MONTH')).toBeGreaterThan(-1);
     expect(text.indexOf('THIS MONTH')).toBeLessThan(text.indexOf('EARNED'));
-    expect(text.indexOf('EARNED')).toBeLessThan(text.indexOf('KPI CARDS'));
+    expect(text.indexOf('THIS MONTH')).toBeGreaterThan(text.indexOf('KPI CARDS'));
   });
 
   it('sends its reads side by side: the figures, the filters’ choices and topics, the Opportunities card', async () => {
@@ -414,7 +420,7 @@ describe('the Overview tab while it loads', () => {
   it('keeps the alerts’ last height free while they are still being read', async () => {
     const room = () =>
       container.querySelector<HTMLElement>('[aria-hidden][style*="height: 132px"]');
-    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    window.localStorage.setItem('ansvisor:room:overview-highlights:b1', '132');
     let answer: (read: { ok: boolean }) => void = () => {};
     alerts.getRivalSignals.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     actions.getInsightsData.mockResolvedValue(insights());
@@ -427,7 +433,7 @@ describe('the Overview tab while it loads', () => {
   });
 
   it('keeps no room for alerts whose read failed', async () => {
-    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    window.localStorage.setItem('ansvisor:room:overview-highlights:b1', '132');
     alerts.getRivalSignals.mockRejectedValue(new Error('timeout'));
     actions.getInsightsData.mockResolvedValue(insights());
     await render();
@@ -458,7 +464,7 @@ describe('the Overview’s filters', () => {
   const trigger = (name: string) =>
     container.querySelector<HTMLElement>(`[role="combobox"][aria-label="${name}"]`);
 
-  it('are compact buttons named Topic, Region and AI model, showing All', async () => {
+  it('are compact buttons named Compare with, Topic, Region and AI model, showing All', async () => {
     actions.getTopics.mockResolvedValueOnce([{ id: 't1', name: 'Espresso' }] as never);
     actions.getInsightsData.mockResolvedValue(insights());
     await render();
@@ -473,7 +479,7 @@ describe('the Overview’s filters', () => {
     // In that order, and with no label above them.
     expect(
       [...container.querySelectorAll('[role="combobox"]')].map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Topic', 'Region', 'AI Model']);
+    ).toEqual(['Compare with', 'Topic', 'Region', 'AI Model']);
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Region',
     );
@@ -542,6 +548,35 @@ describe('the Overview’s filters', () => {
     window.history.replaceState(null, '', '/dashboard/insights?stage=buy');
     await render();
     expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({ stage: undefined });
+  });
+
+  it('compare with the period in the address, and with the previous one without it', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/dashboard/insights?range=7d&compare=custom&cfrom=2025-01-01&cto=2025-01-14',
+    );
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({
+      compareTo: { kind: 'custom', dayFrom: '2025-01-01', dayTo: '2025-01-14' },
+    });
+    // The read couldn't compare them: it says so, and "What to do first" stays out.
+    expect(container.querySelector('[data-slot="compared-line"]')!.textContent).toContain(
+      'Pick both days',
+    );
+    expect(window.location.search).toContain('cfrom=2025-01-01');
+    expect(window.location.search).toContain('cto=2025-01-14');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    actions.getInsightsData.mockClear();
+    // An old link's ?compare= is none of the choices.
+    window.history.replaceState(null, '', '/dashboard/insights?range=7d&compare=all');
+    await render();
+    expect(actions.getInsightsData.mock.calls[0][1]).not.toHaveProperty('compareTo');
+    expect(container.querySelector('[data-slot="compared-line"]')).toBeNull();
+    expect(window.location.search).not.toContain('compare');
   });
 
   it('put the date range on Visibility’s tabs row, with no label, and keep it working', async () => {
@@ -1240,6 +1275,8 @@ describe('what to do first', () => {
       actions.getInsightsData.mockResolvedValue(withFirstMoves());
       await render();
       expect(hide()!.getAttribute('data-action')).toBe('visibility.firstMovesHide');
+      // The button sits in the band's own corner, not over the section's eye.
+      expect(band()!.className.split(' ')).toContain('relative');
       await act(async () => hide()!.click());
       expect(userState.showCard).toHaveBeenCalledWith('b1', 'first-moves-open');
       expect(band()).toBeNull();
@@ -1320,6 +1357,39 @@ describe('the Share of funnel card', () => {
     expect(card()).not.toBeNull();
     expect(card()!.querySelector('[data-stage="choose"]')!.textContent).toContain('Northbound');
     expect(card()!.textContent).toContain('Northbound has 80.0% of answers and you 20.0%');
+  });
+
+  it('carries the page’s AI model filter, so the platform is picked without scrolling up (owner, 29 Dec 2026)', async () => {
+    actions.getBrandFilterOptions.mockResolvedValue({
+      regions: [],
+      models: ['gpt-5-5', 'gemini-3-pro'],
+    } as never);
+    actions.getInsightsData.mockResolvedValue(
+      funnel([
+        { intent: 'best-top', prompts: 4, answers: 60, mentions: 2, competitors: { c1: 8 } },
+      ]),
+    );
+    await render();
+    const inCard = () =>
+      card()!.querySelector<HTMLElement>('[role="combobox"][aria-label="AI Model"]')!;
+    expect(inCard().textContent).toMatch(/^AI Model:All/);
+    await act(async () => inCard().click());
+    const option = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent === 'Gemini',
+    )!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+    expect(actions.getInsightsData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ model: 'gemini-3-pro' }),
+    );
+    // The page's own filter shows it too: one choice, in both places.
+    const all = [...container.querySelectorAll('[role="combobox"][aria-label="AI Model"]')];
+    expect(all.length).toBeGreaterThan(1);
+    for (const button of all) expect(button.textContent).toMatch(/^AI Model:Gemini/);
+    actions.getBrandFilterOptions.mockResolvedValue({ regions: [], models: [] });
   });
 
   it('is left out when no answered prompt has a stage, or the read has none', async () => {

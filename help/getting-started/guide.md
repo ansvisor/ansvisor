@@ -4,14 +4,14 @@ route: /dashboard/guide
 keywords: [do it together, step by step on the page, show me where to click, how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
 synonyms: [where do I start, what does this page do, product tour, user manual, how does Ansvisor work]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-27
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: true
 sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-topics.ts, web/src/components/guide/guide-topics.tsx, web/src/components/guide/guide-clip.tsx, web/src/components/guide/guide-clip-scenes.tsx, web/src/components/guide/guide-clips.ts, web/src/components/guide/guide-walk.tsx, web/src/lib/guide-walks.ts, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
 ---
-**Guide**, at the foot of the left menu above **Chat** and **MCP**, shows how every part of Ansvisor works, then does it with you on your own pages. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**.
+**Guide**, at the foot of the left menu under **Chat**, **Integrations** and **MCP**, shows how every part of Ansvisor works, then does it with you on your own pages. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**.
 
 ## Pick an area
 

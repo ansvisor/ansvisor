@@ -4,7 +4,6 @@ import { z } from 'zod';
 import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
-import bodyParser from 'body-parser';
 import { Server as SocketIOServer } from 'socket.io';
 import cron from 'node-cron';
 
@@ -17,14 +16,22 @@ import {
   metricsPort,
   startInternalMetricsServer,
 } from './lib/metrics.js';
-import { webhookSecretsMatch } from './lib/webhook-secret.js';
+import { requireCronSecret } from './middleware/cron-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
+import { registerGracefulShutdown } from './lib/graceful-shutdown.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
 import { pruneWorkspaceActivity } from './lib/activity-log.js';
 import { clearOldAnswerText } from './lib/answer-retention.js';
 import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
 import requestIdMiddleware from './middleware/request-id.js';
+import {
+  readFormBody,
+  readJsonBody,
+  readLargeApiBody,
+  readLargeInternalBody,
+  refuseLargeBody,
+} from './middleware/body-limits.js';
 import { requireActiveSubscription } from './middleware/subscription.js';
 import { refuseCustomRoleWrites } from './middleware/custom-role.js';
 import { requestScope } from './lib/request-scope.js';
@@ -63,6 +70,7 @@ import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.
 import internalLogStreamsRoutes from './routes/internal-log-streams.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
+import { purgeTrash } from './lib/trash.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
 import {
   createJob,
@@ -86,6 +94,7 @@ import { runExtraRuns } from './lib/extra-runs.js';
 import { trackingZoneOf } from './lib/tracking-schedule.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
 import { fillInsightsRollupsOnStart } from './lib/insights-backfill.js';
+import { recountOldMentionsOnStart } from './lib/mention-recount-fill.js';
 import { fillOpportunityImpactOnStart } from './lib/opportunity-impact-fill.js';
 import { rebuildQueuedCitationRollups, REBUILD_QUEUE_SCHEDULE } from './lib/citations-rollups.js';
 import { sweepActionValidation } from './lib/action-center/validate.js';
@@ -96,6 +105,7 @@ import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
 import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
 import { sweepLivePages } from './lib/faqs/live.js';
 import { wakeFaqWorker } from './lib/faqs/worker.js';
+import { wakeDraftQueue } from './lib/content-queue.js';
 import { runWarehouseExports } from './lib/warehouse-export-worker.js';
 import { purgeLogStreamDeliveries, runLogStreams } from './lib/log-stream-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
@@ -211,12 +221,12 @@ app.use('/', botIngestRoutes);
 // --- Public traffic tracking (before helmet/cors — needs its own CORS for any origin) ---
 // Mounted before the JSON and form parsers too: anyone can post to /track, so
 // its own limiter runs first and its body is read only up to its own 64 KB,
-// whatever its content type, never by the 50 MB parsers below.
+// whatever its content type, never by the parsers below.
 app.use('/', trafficRoutes);
 
 // --- The free report card's form on www.ansvisor.com (routes/public-report-card.js) ---
 // Public like /track: its own CORS (REPORT_CARD_ORIGINS), limiter and 16 KB
-// body, before the dashboard's CORS and the 50 MB parsers below.
+// body, before the dashboard's CORS and the parsers below.
 app.use('/public/report-card', publicReportCardRoutes);
 
 // --- The free agent readiness page's checks (routes/internal-agent-readiness.js, #3833) ---
@@ -229,8 +239,10 @@ app.use('/internal/agent-readiness', internalAgentReadinessRoutes);
 // CORS, before the dashboard's, which would refuse that origin.
 app.use('/shopify/admin', shopifyAdminRoutes);
 
-app.use(bodyParser.json({ limit: '50mb' }));
-app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+// 2 MB for every route below, but the few named in middleware/body-limits.js
+// with a larger limit: theirs is read once the caller is known (#4041).
+app.use(readJsonBody);
+app.use(readFormBody);
 
 // --- Request logger (before everything to catch all requests) ---
 app.use(requestIdMiddleware);
@@ -268,6 +280,10 @@ app.use(
 
 // --- Rate limiting ---
 app.use('/api', apiLimiter);
+
+// --- The internal routes' large bodies (middleware/body-limits.js) ---
+// For a caller with CRON_SECRET only, before the routes that read them.
+app.use(readLargeInternalBody);
 
 // --- Socket.IO ---
 const io = new SocketIOServer(server, {
@@ -500,6 +516,11 @@ async function runDailyTracking() {
     logger.error({ err }, '[content-history] daily prune failed');
   });
 
+  // Trash past its 30 days (#4240).
+  purgeTrash().catch((err) => {
+    logger.error({ err }, '[trash] daily purge failed');
+  });
+
   // Site Audit's kept AI verdicts no audit has read for 180 days (00430).
   pruneLlmVerdicts().catch((err) => {
     logger.error({ err }, '[audit] daily AI verdicts prune failed');
@@ -688,23 +709,13 @@ async function runDailyTracking() {
 // --- Daily health report (CRON_SECRET auth, Vercel Cron) ---
 // Answers at once and reports in the background: timing the page reads can
 // take longer than a cron request may stay open.
-app.post('/api/internal/health-report', (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/health-report', requireCronSecret, (req, res) => {
   sendHealthReport().catch((err) => logger.error({ err }, '[health] daily report failed'));
   return res.status(202).json({ success: true });
 });
 
 // --- Internal cron endpoint (CRON_SECRET auth, used by Vercel Cron in cloud mode) ---
-app.post('/api/internal/daily-tracking', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/daily-tracking', requireCronSecret, async (req, res) => {
   try {
     const result = await runDailyTracking();
     return res.json({ success: true, ...result });
@@ -722,12 +733,7 @@ app.post('/api/internal/daily-tracking', async (req, res) => {
 // the cached-brief early-return (MCP callers want a fresh brief; for
 // cached reads they should use get_content_opportunity instead). Never on
 // a demo brand (00380): 402 demo_brand, as the API answers.
-app.post('/api/internal/content/:id/brief', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/content/:id/brief', requireCronSecret, async (req, res) => {
   try {
     const { id } = req.params;
     if (await isDemoBrandRow('content_opportunities', id)) {
@@ -748,10 +754,13 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
     }
     // PlanLimitError (brief quota exhausted / inactive subscription) carries
     // a statusCode — surface it so the MCP layer can relay a clear message.
-    if (err.statusCode) {
+    if (err instanceof PlanLimitError) {
       return res
         .status(err.statusCode)
         .json({ success: false, error: 'quota_exceeded', message: err.message });
+    }
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
     }
     req.log.error({ err }, 'internal content brief error');
     return res.status(500).json({ success: false, message: err.message });
@@ -766,12 +775,7 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
 // running (the MCP caller then polls get_site_audit for the result). A page
 // audited in the last minutes answers 409 recently_audited unless `force`.
 // Never on a demo brand (00380).
-app.post('/api/internal/site-audits', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/site-audits', requireCronSecret, async (req, res) => {
   try {
     const { brandId, url, force } = req.body || {};
     if (!brandId || !url) {
@@ -807,12 +811,7 @@ app.post('/api/internal/site-audits', async (req, res) => {
 // getSiteAuditQuotaStatus the dashboard uses, so the MCP `get_site_audit_quota`
 // tool shares one source of truth for plan limits + usage counting. The web
 // MCP layer passes its authenticated org id.
-app.get('/api/internal/site-audit-quota', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.get('/api/internal/site-audit-quota', requireCronSecret, async (req, res) => {
   try {
     // Express gives an array when a query param is repeated; take the first so
     // a single string always reaches getSiteAuditQuotaStatus.
@@ -840,12 +839,7 @@ app.get('/api/internal/site-audit-quota', async (req, res) => {
 // answers a member (getAiUsage), so the MCP `get_ai_usage` tool reads the
 // Billing meter's own numbers. The web MCP layer passes its authenticated org
 // id. Without an active plan there is no allowance to meter: 402 plan_limit.
-app.get('/api/internal/ai-usage', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.get('/api/internal/ai-usage', requireCronSecret, async (req, res) => {
   try {
     const raw = req.query.orgId;
     const orgId = z.guid().safeParse(Array.isArray(raw) ? raw[0] : raw);
@@ -869,11 +863,7 @@ app.get('/api/internal/ai-usage', async (req, res) => {
 // /api/integrations/config answers a member: the MCP tools have no member
 // session to ask with (Product Visibility's readiness checks Merchant Center
 // only where it is offered). Booleans only.
-app.get('/api/internal/integrations-config', (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
+app.get('/api/internal/integrations-config', requireCronSecret, (req, res) => {
   return res.json({ success: true, config: integrationsConfig() });
 });
 
@@ -943,12 +933,7 @@ app.use('/api/internal/log-streams', internalLogStreamsRoutes);
 // secret, checks the user's plan includes prompt_improve and creates the
 // Action Center action exactly as the Improve tab's "Send Actions" does.
 // Never on a demo brand's prompt (00380).
-app.post('/api/internal/prompts/:promptId/improve/action', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/prompts/:promptId/improve/action', requireCronSecret, async (req, res) => {
   try {
     const { userId, ...body } = req.body || {};
     if (!userId) {
@@ -993,12 +978,7 @@ const internalPublishBody = z.object({
   orgId: z.guid(),
 });
 
-app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/content-drafts/:draftId/publish', requireCronSecret, async (req, res) => {
   const draftId = z.guid().safeParse(req.params.draftId);
   const body = internalPublishBody.safeParse(req.body ?? {});
   if (!draftId.success || !body.success) {
@@ -1041,12 +1021,7 @@ app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
 // Recomputes prompt_results.citation_count for the brand against its current
 // domain list so the stored tally never diverges from the Citations page's
 // live classification. See lib/citation-recount.js.
-app.post('/api/internal/recount-citations', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/recount-citations', requireCronSecret, async (req, res) => {
   const { brandId } = req.body || {};
   if (!brandId) {
     return res.status(400).json({ success: false, message: 'brandId is required' });
@@ -1070,11 +1045,7 @@ app.post('/api/internal/recount-citations', async (req, res) => {
 // or neither, in the background (lib/shopping-card-rematch.js, 00577): a card
 // stored under an old name or before a competitor was added keeps its match
 // otherwise. Answers 202 at once.
-app.post('/api/internal/rematch-shopping-cards', (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
+app.post('/api/internal/rematch-shopping-cards', requireCronSecret, (req, res) => {
   const { brandId } = req.body || {};
   if (typeof brandId !== 'string' || !/^[0-9a-f-]{36}$/i.test(brandId)) {
     return res.status(400).json({ success: false, message: 'brandId is required' });
@@ -1136,7 +1107,9 @@ app.use('/shopify', shopifyRoutes);
 // (middleware/demo-brand.js), and so is a
 // workspace whose plan has ended (middleware/subscription.js): both checked
 // once the person is known, before any route, the demo brand first so its
-// answer is the same with a plan or without one. Then a custom role's
+// answer is the same with a plan or without one. A large route's body
+// (middleware/body-limits.js) is read just before them: they find the brand
+// in it, and a stranger's is never read. Then a custom role's
 // permissions (middleware/custom-role.js, 00670). The webhooks, callbacks and
 // internal endpoints above never reach them. Each request keeps its own
 // store (lib/request-scope.js): the caller's brand access is read once,
@@ -1146,6 +1119,7 @@ app.use(
   requestScope,
   Middleware.decodeToken.bind(Middleware),
   refuseOutsideIpAllowlist,
+  readLargeApiBody,
   refuseDemoBrandWrites,
   requireActiveSubscription,
   refuseCustomRoleWrites,
@@ -1165,11 +1139,17 @@ app.get('/', (req, res) => {
   });
 });
 
+// --- A body over its limit: 413 too_large ---
+app.use(refuseLargeBody);
+
 // --- Global error handler ---
-app.use((err, req, res, _next) => {
+app.use((err, req, res, next) => {
   // Module logger, not req.log: an error thrown before requestIdMiddleware
   // (e.g. in the public traffic routes or body parser) has no req.log.
   logger.error({ err }, 'unhandled error');
+  if (res.headersSent) {
+    return next(err);
+  }
   const status = err.status || 500;
   res.status(status).json({
     success: false,
@@ -1181,6 +1161,18 @@ app.use((err, req, res, _next) => {
 
 // --- Start ---
 const PORT = process.env.PORT || 80;
+let recoveryInterval = null;
+
+registerGracefulShutdown({
+  server,
+  io,
+  log: logger,
+  onShutdown: [
+    () => {
+      if (recoveryInterval) clearInterval(recoveryInterval);
+    },
+  ],
+});
 
 server.listen(PORT, async () => {
   logger.info({ port: PORT, env: process.env.NODE_ENV }, 'server running');
@@ -1218,7 +1210,7 @@ server.listen(PORT, async () => {
   const recover = () =>
     recoverWaitingJobs(io).catch((err) => logger.error({ err }, 'waiting-job recovery failed'));
   await recover();
-  setInterval(recover, 60_000);
+  recoveryInterval = setInterval(recover, 60_000);
 
   // Fill the Insights rollups' history where a migration's new columns left
   // it empty (00587: Overview's Named first and Citation share cards), in the
@@ -1230,6 +1222,10 @@ server.listen(PORT, async () => {
   // gives, the same way: in the background, brand by brand, one read once
   // every row is in step.
   fillOpportunityImpactOnStart();
+
+  // Stored answers counted again after the way mentions are counted changed
+  // (00757), brand by brand in the background, so trends show no step.
+  recountOldMentionsOnStart();
 
   // Rebuild the citation rollups of brands whose prompts changed topic
   // (00118), and the Insights days of deleted prompts (00192), within
@@ -1273,6 +1269,9 @@ server.listen(PORT, async () => {
   // FAQs for many pages (00709, #3867): what someone asked for runs at once;
   // every minute takes up what a stopped server left.
   cron.schedule('* * * * *', wakeFaqWorker);
+  // The Content plan's drafts asked for together (00763), one at a time per
+  // workspace: every minute takes up what a stopped server left.
+  cron.schedule('* * * * *', wakeDraftQueue);
   // The live pages of FAQs sent or downloaded, each read once a day until
   // its FAQ is seen there: that day its results start (00711).
   cron.schedule('50 * * * *', () => {

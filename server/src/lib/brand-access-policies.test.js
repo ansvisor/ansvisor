@@ -64,6 +64,8 @@ const SERVER_ONLY = [
   'cited_page_features',
   'cloro_pending_tasks',
   'competitor_timeline_scans',
+  // Content plan's drafts waiting to be written (00763): through the API, which checks the brand.
+  'content_draft_queue',
   // A Content draft's client approval links (00606): the web's server reads them by
   // their token's hash, or after the member's own draft read and brand access.
   'content_share_links',
@@ -77,6 +79,10 @@ const SERVER_ONLY = [
   'jobs',
   // A brand's keyword import rounds a day (00666): the API counts them.
   'keyword_import_rounds',
+  // The keywords a brand's prompts were written for (00758): the API leaves them out.
+  'keyword_uses',
+  // Which counting a brand's stored mentions have; read by the recount on start (00757).
+  'mention_recounts',
   'mentions_entities_daily',
   // A Shopify connection started in Ansvisor (00697, #1266): its state's hash, for the callback.
   'shopify_oauth_states',
@@ -90,6 +96,8 @@ const SERVER_ONLY = [
   // Which notification e-mail went to whom (00556): the senders' claims.
   'notification_sends',
   'prompt_improve_suggestions',
+  // Prompts AI wrote per ask (00765): the API counts them against the month's allowance.
+  'prompt_writing_usage',
   // Tracked Prompts' stored 30 days per large brand (00630), read through
   // prompt_summaries_30d_read and prompt_summaries_live.
   'prompt_summaries_30d',

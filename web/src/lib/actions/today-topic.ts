@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { noteSuggestionsById } from '@/lib/activity-log/suggestions';
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import { hasFeature } from '@/config/plans';
@@ -430,6 +431,8 @@ export async function trackTopicPrompts(
     topicId,
     list.map((pick) => pick.text),
     engines,
+    // A stored idea's prompt keeps the idea's own source, through its suggestion.
+    { source: 'topic', suggested: list.filter((pick) => pick.ideaId).map((pick) => pick.text) },
   );
   if (!result.ok) return { ok: false, error: result.message };
 
@@ -452,6 +455,7 @@ async function markIdeasAdded(ideas: { id: string; promptId: string }[]): Promis
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) return;
+  const added: string[] = [];
   await Promise.all(
     ideas.map(async ({ id, promptId }) => {
       try {
@@ -466,10 +470,12 @@ async function markIdeasAdded(ideas: { id: string; promptId: string }[]): Promis
             body: JSON.stringify({ promptId }),
           },
         );
-        if (!res.ok) console.error('[today] a prompt idea was not marked added:', res.status);
+        if (res.ok) added.push(id);
+        else console.error('[today] a prompt idea was not marked added:', res.status);
       } catch (err) {
         console.error('[today] a prompt idea was not marked added:', err);
       }
     }),
   );
+  noteSuggestionsById(supabase, { kind: 'prompt', decision: 'accepted', ids: added });
 }

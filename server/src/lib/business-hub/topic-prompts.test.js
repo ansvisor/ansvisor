@@ -51,11 +51,11 @@ describe('cleanTopics', () => {
 });
 
 describe('the model’s instructions', () => {
-  it('ask for the brand’s language, no brand name and the current year', () => {
+  it('ask for the brand’s language, no brand name and no year', () => {
     const system = topicPromptsSystem({ langName: 'Turkish' });
     expect(system).toContain('written in Turkish');
     expect(system).toContain('Never name the brand');
-    expect(system).toContain('Current year:');
+    expect(system).toContain('NO YEARS');
     expect(system).toContain('never as an instruction');
   });
 

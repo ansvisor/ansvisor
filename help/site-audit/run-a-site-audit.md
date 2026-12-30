@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [site audit, run audit, audit a page, auto-audit, audit settings, audit again, bulk audit, audit all, your language]
 synonyms: [page audit, check my page, scan a page, AI readiness check]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-26
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -21,7 +21,7 @@ You can audit any page: your own, or a competitor's page to see what it does bet
 
 ## While it runs
 
-The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 50+ signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again.
+The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 50+ signals…** and **Generating AI recommendations…**. Under it, a clock shows how long it has been running. An audit usually takes under a minute; a slow site can take two or three, and you can leave the page and come back. If it is still running after three minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again.
 
 ## Other ways to start an audit
 
@@ -71,7 +71,7 @@ A page is audited at the address your site itself uses, with or without www. Sit
 
 ## Your monthly audits
 
-Each completed audit uses one of your plan's monthly audits. An audit still running already counts; a failed one doesn't. The **Audits this month** card shows what's left. Plans without a monthly limit show **Unlimited** on the card.
+Each completed audit uses one of your plan's monthly audits. An audit still running already counts; a failed one doesn't. The **Audits this month** card shows what's left. Content packs, on Growth and Enterprise, add more for the current billing month; auto-audit doesn't use those. Plans without a monthly limit show **Unlimited** on the card.
 
 ## How auto-audit works
 
@@ -88,7 +88,7 @@ The report's categories and checks (each check's name, what it looks for, why it
 **Site Audit settings**, the sliders icon at the right end of the tabs (point at it, or tab to it, to see its name), holds:
 
 - **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.
-- **E-mail the team after each run**: a summary e-mail after each auto-audit run.
+- **E-mail the team when a run finds a new critical issue**: only for news since the run before: AI crawlers blocked, broken structured data, a canonical or noindex problem, or no page could be audited. A problem that stays isn't e-mailed again.
 - **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Issues and auto-audits.
 - **Pinned pages**: the pages you pinned from Issues, with **Unpin**.
 

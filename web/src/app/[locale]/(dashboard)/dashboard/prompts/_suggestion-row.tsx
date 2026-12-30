@@ -65,7 +65,10 @@ function gaEvidence(d: GaSuggestionSourceData, t: Translate): { label: string; t
   if (d.kind === 'picked') {
     return {
       label: t('pickedLabel'),
-      tooltip: t('pickedTooltip', { page: d.landingPage, sessions: formatNumber(d.sessions) }),
+      tooltip:
+        d.sessions > 0
+          ? t('pickedTooltip', { page: d.landingPage, sessions: formatNumber(d.sessions) })
+          : t('pickedTooltipPage', { page: d.landingPage }),
     };
   }
   if (d.kind === 'ai_momentum') {
@@ -418,6 +421,13 @@ function GoogleKeywordBadge({ keyword, searches, region }: GoogleKeywordSuggesti
 }
 
 /**
+ * A fan-out search found in this many answers in the 30 days is marked High
+ * frequency, as the Fan-outs tab names its most repeated ones (owner,
+ * 2026-12-28).
+ */
+const HIGH_FREQUENCY_ANSWERS = 5;
+
+/**
  * One suggestion in the list. A list holds up to 500 of them, so a row is
  * drawn again only when something of its own changes, never for a letter
  * typed in the search or another row's button: the card gives it plain
@@ -461,6 +471,7 @@ export const SuggestionRow = memo(function SuggestionRow({
   const t = useTranslations('prompts.suggestions');
   const tEvidence = useTranslations('prompts.suggestions.evidence');
   const tRoom = useTranslations('prompts.room');
+  const tFanouts = useTranslations('prompts.fanout');
   const gsc = gscSourceData(s);
   const ga = gaSourceData(s);
   const product = catalogProductSourceData(s);
@@ -565,10 +576,21 @@ export const SuggestionRow = memo(function SuggestionRow({
               </Badge>
             </HoverTip>
           ) : fanout ? (
-            <Badge variant="outline" className="gap-1 text-xs font-normal tabular-nums">
-              <TrendingUp className="h-3 w-3" />
-              {t('chatGptFanout.searchedIn', { count: fanout.answers })}
-            </Badge>
+            <>
+              {fanout.answers >= HIGH_FREQUENCY_ANSWERS && (
+                <Badge
+                  variant="outline"
+                  data-slot="high-frequency"
+                  className="border-transparent bg-foreground text-xs font-normal text-background"
+                >
+                  {tFanouts('highFrequency')}
+                </Badge>
+              )}
+              <Badge variant="outline" className="gap-1 text-xs font-normal tabular-nums">
+                <TrendingUp className="h-3 w-3" />
+                {t('chatGptFanout.searchedIn', { count: fanout.answers })}
+              </Badge>
+            </>
           ) : null}
           {gap?.rising && (
             <HoverTip

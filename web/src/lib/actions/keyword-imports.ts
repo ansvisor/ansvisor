@@ -6,14 +6,16 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { NO_ANSWER, apiFailure, responseFailure, type ReadFailure } from '@/lib/api-failure';
 import type { FunnelStage } from '@/lib/funnel-stages';
 import type { KeywordRow } from '@/lib/keyword-import';
+import type { PerKeyword, PromptLength } from '@/lib/prompts/keyword-spread';
 import { keywordRefusal, type KeywordRefusal } from '@/lib/prompts/keyword-import-rounds';
 
 /**
  * A person's own keywords (#3645, 00731): Prompts › Suggestions › Find New
  * Prompts. The browser reads the list (lib/keyword-import.ts) and sends its
  * keywords here in parts; the API groups them with no model and waits. Only
- * writeKeywordGroups has prompts written, for the groups the person kept, in
- * the background and on the workspace's AI usage. Every failure comes back
+ * writeKeywordGroups and writePickedKeywords have prompts written, for the
+ * groups or the keywords the person picked, in the background and on the
+ * workspace's AI usage. Every failure comes back
  * as a value, as the suggestions' actions do.
  */
 
@@ -28,6 +30,8 @@ export interface KeywordImport {
   fileName: string | null;
   keywords: number;
   covered: number;
+  /** Its keywords prompts were written for, by it or an earlier list (00758). */
+  used: number;
   groups: number;
   topicGroups: number;
   groupsWritten: number;
@@ -65,7 +69,10 @@ export interface KeywordCatalogItem {
 export interface KeywordRoundGroup {
   id: string;
   label: string;
+  /** Its keywords no prompt was written for yet. */
   size: number;
+  /** The same, those that say the same counted once; absent from an API before 00758. */
+  distinct?: number;
   volume: number | null;
   /** The keywords that fit no group. */
   other: boolean;
@@ -82,10 +89,12 @@ export interface KeywordRoundGroup {
   sample: string[];
 }
 
-/** A group to write: its stage, and its topic and catalog item when the person changed them. */
+/** A group kept: its stage, its prompts, and its topic and catalog item when the person changed them. */
 export interface KeywordGroupPick {
   id: string;
   stage: FunnelStage | null;
+  /** The prompts it gets; 0 for none this round, keeping its place. */
+  prompts: number;
   topicId?: string;
   newTopic?: string;
   /** null: about nothing in the catalog. */
@@ -95,6 +104,8 @@ export interface KeywordGroupPick {
 export interface KeywordRound {
   /** Groups the plan writes in one round, at most. */
   max: number;
+  /** Prompts the plan writes in one round, at most; absent from an API before 00758. */
+  prompts?: number;
   /** The stages a group may have: the ones the person ticked, all three for Auto. */
   stages: FunnelStage[];
   /** The brand's topics, which a group may be moved to. */
@@ -126,6 +137,7 @@ interface ImportRow {
   file_name: string | null;
   keywords: number;
   covered: number;
+  used?: number;
   groups: number;
   topic_groups: number;
   groups_written: number;
@@ -152,6 +164,7 @@ function mapImport(row: ImportRow): KeywordImport {
     fileName: row.file_name,
     keywords: row.keywords,
     covered: row.covered,
+    used: row.used ?? 0,
     groups: row.groups,
     topicGroups: row.topic_groups,
     groupsWritten: row.groups_written,
@@ -214,7 +227,6 @@ export async function createKeywordImport(input: {
   language?: string;
   /** The funnel stages its prompts may have; all three for Auto. */
   stages: FunnelStage[];
-  promptsPerGroup: 3 | 5;
 }): Promise<KeywordImportResult<{ id: string }>> {
   await assertWritable({ brandId: input.brandId });
   const result = await call<{ id: string }>('', { method: 'POST', body: input });
@@ -245,16 +257,91 @@ export async function startKeywordImport(importId: string): Promise<KeywordImpor
 /**
  * A round of writing, in the background: prompts for the groups kept, each
  * at its stage (null: the model picks) and topic, from the ones the import's `round`
- * offers. The one call here that uses AI.
+ * offers. `perKeyword`: its prompts are that many for each keyword; `length`:
+ * how long they are. Uses AI, as writePickedKeywords does.
  */
 export async function writeKeywordGroups(
   importId: string,
   groups: KeywordGroupPick[],
+  options: { perKeyword?: PerKeyword; length: PromptLength },
 ): Promise<KeywordImportResult<object>> {
   await assertWritable();
   const result = await call<object>(`/${encodeURIComponent(importId)}/next`, {
     method: 'POST',
-    body: { groups },
+    body: { groups, ...options },
+  });
+  return result.ok ? { ok: true } : result;
+}
+
+export type KeywordState = 'all' | 'used' | 'unused';
+
+/** A keyword of the brand's list, as the person picks from it. */
+export interface ImportKeyword {
+  text: string;
+  volume: number | null;
+  /** Prompts the brand's lists wrote for it. */
+  prompts: number;
+  used: boolean;
+  /** A tracked prompt asks about it. */
+  covered: boolean;
+}
+
+export interface ImportKeywords {
+  /** The list a round for picked keywords runs on; null while there is none. */
+  importId: string | null;
+  /** A round is writing now: none starts and no keyword goes. */
+  running: boolean;
+  /** Every keyword of the brand's, and how many of them are used, whatever the search. */
+  all: number;
+  used: number;
+  /** How many the search finds; `keywords` has a page of them, the most searched first. */
+  total: number;
+  keywords: ImportKeyword[];
+  /** Prompts the plan writes in one round, at most. */
+  prompts: number;
+}
+
+/** The brand's keywords, over every list it sent, used ones too: a page of those the search finds. */
+export async function listBrandKeywords(
+  brandId: string,
+  { search, state, page }: { search: string; state: KeywordState; page: number },
+): Promise<KeywordImportResult<{ list: ImportKeywords }>> {
+  const query = new URLSearchParams({
+    brandId,
+    q: search.trim().slice(0, 200),
+    state,
+    page: String(page),
+  });
+  const result = await call<ImportKeywords>(`/list?${query}`, { method: 'GET' });
+  return result.ok ? { ok: true, list: result.data } : result;
+}
+
+/** Takes keywords out of the brand's list; their prompts stay. */
+export async function removeBrandKeywords(
+  brandId: string,
+  keywords: string[],
+): Promise<KeywordImportResult<{ removed: number }>> {
+  await assertWritable({ brandId });
+  const result = await call<{ removed: number }>('/remove', {
+    method: 'POST',
+    body: { brandId, keywords },
+  });
+  return result.ok ? { ok: true, removed: result.data.removed } : result;
+}
+
+/**
+ * A round of writing for keywords the person picked, used ones too, each
+ * with its number of prompts. Counts as a round of the day, and uses AI.
+ */
+export async function writePickedKeywords(
+  importId: string,
+  keywords: { text: string; prompts: number }[],
+  length: PromptLength,
+): Promise<KeywordImportResult<object>> {
+  await assertWritable();
+  const result = await call<object>(`/${encodeURIComponent(importId)}/next`, {
+    method: 'POST',
+    body: { keywords, length },
   });
   return result.ok ? { ok: true } : result;
 }

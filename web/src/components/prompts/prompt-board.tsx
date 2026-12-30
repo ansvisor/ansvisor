@@ -37,8 +37,9 @@ const MOVE_ICON = { none: Plus, todo: ArrowRight, in_progress: Check } as const;
 /**
  * Tracked Prompts' Board: the prompts the table's filters keep, one column
  * per work status, each in the table's order. A card opens the prompt; its
- * button moves it on (no status → To do → In progress → Done) and its Work
- * chip sets any status, for those who may change it.
+ * button moves it on (no status → To do → In progress → Done), its Work chip
+ * sets any status and dragging it to a column sets that one's, for those who
+ * may change it.
  */
 export function PromptBoard({
   prompts,
@@ -86,6 +87,16 @@ export function PromptBoard({
       emptyText={t('empty')}
       moreText={(count) => t('more', { count })}
       moreAction="prompts.board.more"
+      onDropCard={
+        onStatusChange
+          ? (id, to) => {
+              const prompt = prompts.find((p) => p.id === id);
+              const column = PROMPT_BOARD_COLUMNS.find((c) => c === to);
+              if (!prompt || !column || promptBoardColumn(statusOf(prompt)) === column) return;
+              onStatusChange(prompt, column === 'none' ? null : column);
+            }
+          : undefined
+      }
     />
   );
 }
@@ -149,6 +160,8 @@ function PromptCard({
       <Link
         href={`/dashboard/prompts/${prompt.id}`}
         data-action="prompts.board.open"
+        // The card drags, not the link in it.
+        draggable={false}
         className="mt-2 block text-sm font-medium leading-snug wrap-break-word hover:underline focus-visible:underline focus-visible:outline-none"
       >
         <span className="line-clamp-3">{prompt.text}</span>

@@ -316,7 +316,8 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(3, title(PAGE), rows(['@q3', '=ChatGPT'], ['@q1', '=Gemini'])),
   ],
   decay: [
-    beat(1, keys('sources', '*!decay')),
+    beat(1, keys('sources', '*!citeChange')),
+    beat(1, keys('*!falling')),
     beat(2, keys('*!yours'), rows([PAGE, '-8'], [PAGE_3, '-3'])),
     beat(3, rows([`*${PAGE}`, '-8'], [PAGE_3, '-3'])),
     beat(3, title(PAGE), trend(true), rows(['=northbound.example/espresso', '~isNew'])),
@@ -893,7 +894,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     ),
     beat(
       3,
-      keys('sources', '!urls', 'decay'),
+      keys('sources', '!urls', 'citeChange'),
       rows(['=beanreview.example/top', '=88'], [PAGE, '=49']),
     ),
   ],
@@ -954,15 +955,12 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(3, done('=outreach.csv')),
   ],
   vRivalSources: [
-    beat(1, keys('!gaps', 'outreach'), keys('citations.page.gapList', '*!byCompetitor')),
+    beat(1, keys('!gaps', 'outreach'), keys('*!byCompetitor', 'citations.page.gapList')),
     beat(2, menu(`*${RIVAL}`, RIVAL_2)),
     beat(
       3,
       title('alsoCitesUs'),
-      rows(
-        ['=beanreview.example', '~citations.page.yes'],
-        ['=coffeeforum.example', '_citations.page.no'],
-      ),
+      rows(['=beanreview.example', '=18'], ['=coffeeforum.example', '=0']),
     ),
   ],
   vClasses: [
@@ -2011,7 +2009,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
       card(
         title('prompts.suggestions.byTopic.title'),
         rows(['[x]', '@topic1'], ['*[ ]', '@topic3']),
-        field('=10', 'mPerTopic'),
+        field('=50', 'mHowMany'),
       ),
     ),
     beat(3, card(rows(['[x]', '@topic1'], ['[x]', '@topic3']), keys('*!mGenerate'))),
@@ -2220,12 +2218,12 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
       rows(
         ['visibility', '#58'],
         ['traffic.ledger.flow.visits', '=406'],
-        ['traffic.ledger.flow.conversions', '=19'],
+        ['traffic.ledger.table.kinds.order', '=19'],
       ),
     ),
     beat(
       3,
-      rows(['traffic.ledger.flow.visits', '=406'], ['*traffic.ledger.flow.conversions', '=19']),
+      rows(['traffic.ledger.flow.visits', '=406'], ['*traffic.ledger.table.kinds.order', '=19']),
     ),
   ],
   mLedgerFind: [

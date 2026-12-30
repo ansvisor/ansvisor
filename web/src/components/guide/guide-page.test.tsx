@@ -130,7 +130,7 @@ afterEach(() => {
 
 it('opens on the first area, and keeps the area picked in the address', () => {
   show();
-  expect(area()).toBe('Visibility');
+  expect(area()).toBe('Action Center');
   click('Content');
   expect(area()).toBe('Content');
   expect(window.location.search).toBe('?area=content');
@@ -139,10 +139,10 @@ it('opens on the first area, and keeps the area picked in the address', () => {
 });
 
 it('opens on the area in the address, and Next goes to the one below it', () => {
-  window.history.replaceState(null, '', '/?area=dashboards');
+  window.history.replaceState(null, '', '/?area=reports');
   show();
-  click('Next: Reports');
-  expect(area()).toBe('Reports');
+  click('Next: Dashboards');
+  expect(area()).toBe('Dashboards');
   expect(document.activeElement).toBe(container.querySelector('h2'));
 });
 
@@ -150,7 +150,7 @@ it('opens on the first area when the one in the address is off the menu', () => 
   state.hidden = new Set(['content']);
   window.history.replaceState(null, '', '/?area=content');
   show();
-  expect(area()).toBe('Visibility');
+  expect(area()).toBe('Action Center');
   expect(listed()).not.toContain('Content');
 });
 

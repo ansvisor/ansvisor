@@ -76,6 +76,14 @@ describe('POST /api/internal/new-prompt-volumes', () => {
     expect(runTrackingJob).toHaveBeenCalledWith('job1', undefined, { priority: true });
   });
 
+  it('passes on that they count toward the first 25', async () => {
+    await post({ brandId: BRAND, firstPicks: true, untilGoal: true });
+    expect(queueFirstPicks).toHaveBeenCalledWith(BRAND, {
+      run: expect.any(Function),
+      untilGoal: true,
+    });
+  });
+
   it('says why nothing was queued', async () => {
     queueNewPromptVolumes.mockResolvedValue({ queued: false, reason: 'brand_paused' });
     const res = await post({ brandId: BRAND });

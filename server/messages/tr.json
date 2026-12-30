@@ -246,18 +246,72 @@
       "upNext": "Sırada: {items}.",
       "moreBrands": "Bu hafta haberi olan {count, plural, one {# marka daha} other {# marka daha}} Ansvisor'da.",
       "button": "Bu haftayı aç →",
-      "why": "Her pazartesi: görünürlük, AI trafiği, aksiyonlar, Aksiyon Merkezi ve taslaklar tek bir özette. Bölümleri açmak veya kapatmak için:"
+      "why": "Her pazartesi: görünürlük, AI trafiği, aksiyonlar, Aksiyon Merkezi ve taslaklar tek bir özette. Bölümleri açmak veya kapatmak için:",
+      "revenueNoCurrency": "{amount} (para birimi henüz bilinmiyor)",
+      "goal": {
+        "line": "{goal}, {date} tarihine kadar: şimdi {now}, başlangıçta {start}. {status}.",
+        "open": "Hedefi görün",
+        "rank": "#{rank}",
+        "percent": "%{value}",
+        "label": {
+          "ai_visibility": "Hedef: Görünürlük skoru {target}",
+          "leaderboard_rank": "Hedef: Sıralamada {target}",
+          "share_of_voice": "Hedef: {target} ses payı"
+        },
+        "status": {
+          "on_track": "Yolunda",
+          "behind": "Geride",
+          "reached": "Ulaşıldı",
+          "ended": "Süre doldu"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand}: AI yanıtlarında {count, plural, one {# keskin değişim} other {# keskin değişim}}",
+      "title": "{brand} için {count, plural, one {keskin bir değişim} other {# keskin değişim}}",
+      "line": "Markanın {day} tarihindeki son çalıştırmasından sonra kontrol edildi. Her değişim son 3 veya 7 gün boyunca sürdü ve önceki 28 günle karşılaştırıldı.",
+      "counts": "{up} yükseliş · {down} düşüş",
+      "you": "markanız",
+      "rival": "{name}",
+      "aRival": "bir rakip",
+      "metrics": {
+        "visibility": "Görünürlük",
+        "share_of_voice": "Ses payı",
+        "negative_sentiment": "Olumsuz duygu",
+        "average_position": "Ortalama sıra",
+        "citation_share": "Kaynak payı"
+      },
+      "windows": {
+        "3d": "son 3 gün",
+        "7d": "son 7 gün"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, {baseline} değerinden yükseldi ({window}, {answers} yanıt).",
+        "fell": "{platform}: {subject}, {metric} {current}, {baseline} değerinden düştü ({window}, {answers} yanıt).",
+        "worse": "{platform}: {subject}, {metric} {change} sıra kötüleşti, {baseline} → {current} ({window}, {answers} yanıt).",
+        "better": "{platform}: {subject}, {metric} {change} sıra iyileşti, {baseline} → {current} ({window}, {answers} yanıt)."
+      },
+      "more": "Marka Görünürlüğü'nde {count, plural, one {# değişim daha} other {# değişim daha}} var.",
+      "button": "Değişimleri görün",
+      "why": "Bu e-postayı {brand} için Değişim uyarıları açık olduğu için alıyorsunuz. Günde en fazla bir tane gönderilir.",
+      "summaryWeek": "Bu haftanın keskin değişimleri, her biri birkaç gün sürdü:",
+      "summaryMonth": "Keskin değişimler"
     }
   },
   "autoAudit": {
-    "subject": "Site Denetimi: {summary}",
-    "title": "Otomatik denetim tamamlandı",
-    "summary": "{pages, plural, one {# sayfa} other {# sayfa}} denetlendi · {issues, plural, one {# kritik sorun} other {# kritik sorun}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · sonraki çalıştırma {date}",
+    "subject": "Site Denetimi: {news}",
+    "newCritical": "{count, plural, one {Yeni kritik sorun} other {Yeni kritik sorunlar}}: {issues}",
+    "critical": {
+      "ai-bot-access": "AI tarayıcıları engellendi",
+      "json-ld-validity": "yapılandırılmış veri bozuk",
+      "canonical": "canonical veya noindex sorunu"
+    },
+    "unreachable": "Otomatik denetim hiçbir sayfayı denetleyemedi",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# sayfa} other {# sayfa}} denetlendi · sonraki çalıştırma {date}",
     "failed": "{count, plural, one {# sayfa} other {# sayfa}} denetlenemedi; bir sonraki çalıştırmaya bırakıldı.",
     "button": "Site Denetimi'ni aç",
-    "footer": "Bunu, Site Denetimi ayarlarında otomatik denetim e-postaları açık olduğu için alıyorsunuz.",
+    "footer": "Bunu, Site Denetimi ayarlarında otomatik denetim e-postaları açık olduğu için alıyorsunuz. Yalnızca yeni bir kritik sorun bulunduğunda veya hiçbir sayfa denetlenemediğinde gelir.",
     "change": "Değiştirin"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "{plan}: bazıları hâlâ çalışıyor, burada her birinin şu anki durumu var. Çalışmaya devam ediyorlar."
   },
   "pulse": {
+    "samePrompts": "Yalnızca iki haftada da sorulan promptlara göre.",
     "titleWeek": "Haftalık Özet",
     "titleDay": "Günlük Özet",
     "windowWeek": "son 7 gün",

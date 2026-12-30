@@ -82,6 +82,7 @@
       "group": "Concepts",
       "pages": [
         "concepts/what-is-aeo",
+        "concepts/architecture",
         "concepts/visibility-scoring",
         "concepts/topics-and-prompts",
         "concepts/measuring-impact",
@@ -167,6 +168,7 @@
         "self-host/env-variables",
         "self-host/data-flows",
         "self-host/observability",
+        "self-host/backups",
         "self-host/upgrading"
       ]
     },

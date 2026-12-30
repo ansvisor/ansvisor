@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
+keywords: [citations, favorite sites, starred sites, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, change tab, rising pages, pages cited more, new cited pages, recovering pages, falling pages, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, citations rising, page cited more often, which pages gained citations, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-23
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -35,15 +35,15 @@ The filters are kept in the page's address, so a refresh or a shared link opens 
 
 ## The summary line
 
-Under the filters, one line on a dark card, as on Mentions, sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The domains and the top source follow the source choice, as **Unique Domains** does. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send.
+Under the filters, one line on a dark card, as on Mentions, sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The citations, the domains and the top source follow the source choice: under **You** it reads *40 of 900 citations*, your site's out of all of them. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send.
 
 ## Summary cards
 
 Four cards sit at the top of **Summary**:
 
-- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.
+- **Total Citations**: the citations in the window in the source choice you made, across the tracked results (AI answers) in it.
 - **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.
-- **Avg citations per result**: the number of links per AI answer.
+- **Avg citations per result**: the number of those links per AI answer.
 - **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice.
 
 ## Source classes
@@ -68,7 +68,7 @@ At the end of **Summary**, this card lists the main forums and review sites of e
 
 ## Top Sources and the source choice
 
-On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
+On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Google vs AI** and **Change**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -77,7 +77,7 @@ Above the Domains and URLs tables, four buttons choose which sources they list:
 - **Third-Party**: every other site.
 - **All** (the default): every source.
 
-The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**.
+The choice doesn't change **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**.
 
 ## The Domains tab
 
@@ -92,21 +92,27 @@ On a domain that isn't yours or a tracked competitor's, the **+** button (**Add 
 
 ## The URLs tab
 
-The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the small icon beside the title opens the page itself.
+The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the small icon beside the title opens the page itself.
 
 The tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page.
 
 ## The Outreach list tab
 
-The **Outreach list** tab turns the gap sites into a work list. It lists the same sites as **Competitor Gaps**: third-party sites cited in at least two answers that name a competitor and not you, and never in an answer where you appear. It shows up to 200 sites, most cited first, with these columns:
+The **Outreach list** tab turns **Competitor Gaps** into a work list: third-party sites cited in at least two answers that name a competitor and not you. **All** shows the 100 cited most, and **Never with you** up to 100 that no answer with you cites. The columns:
 
 - **Site**: the domain, its source type and a link that opens it.
 - **Pages cited**: the site's pages those answers cite, most cited first.
 - **Prompts**: the tracked prompts those answers came from.
 - **Competitors named**: the competitors those answers name.
-- **Answers · last cited**: how many answers cite the site, and when it was last cited.
+- **Answers · last cited**: how many answers without you cite the site, how many have you too, and when it was last cited.
 
 It follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses.
+
+## Favorite sites on the Outreach list
+
+Click the star beside a site to add it to your favorites; click it again to take it off. **Favorites**, beside **All** and **Never with you**, lists only the starred sites, and the export marks them in its **favorite** column.
+
+Favorites belong to the brand, so your whole team sees the same stars. Admins and Managers change them. A starred site shows while it is on the list for your filters; its star stays when it leaves and is there when it comes back.
 
 ## Stores left out of the Outreach list
 
@@ -138,9 +144,25 @@ Mark the videos that are yours to compare them with the rest:
 
 Admins and Managers mark videos and set the channels; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column.
 
-## The Decay tab
+## The Change tab
 
-The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:
+The **Change** tab shows which pages AI cites more and which it cites less. Choose **Rising** or **Falling**, then **All pages**, **Yours** or **Competitors**. Click a page for its details. A page that is climbing back can be on both lists.
+
+It needs 14 days of tracking. With 24h or 7d it reads the last 28 days.
+
+## Rising pages
+
+**Rising** lists the pages whose citations at least doubled in the last 7 tracking days, against the 7 before them. A page needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't look like a rise. When a platform starts citing more pages in every answer, that isn't one either.
+
+- **New**: first cited in this period.
+- **Rising**: cited more than the week before.
+- **Recovering**: rising, but still below its best earlier week in the period.
+
+In a page's details, **Where it rose** lists each prompt and platform that cites it, with its citations before and in the last 7 days. The most gained come first.
+
+## Falling pages
+
+**Falling** lists the cited pages whose citations fell over the period. Each row shows:
 
 - **Peak**: the day the page was cited most, and its citations that week.
 - **Last cited**: the last day an answer cited it.
@@ -148,11 +170,11 @@ The **Decay** tab lists the cited pages whose citations fell over the period. **
 - **Decline**: how far it fell from its best week, and in how many days.
 - **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.
 
-A page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days.
+A page counts after 5 citations on 3 days in a week. Adding or removing prompts doesn't count as a fall, nor does a platform citing fewer pages in every answer. Addresses of one page count together, whatever tags AI platforms add. Pages first cited in the last 14 tracking days aren't judged.
 
-## A decaying page's details
+## A falling page's details
 
-Click a row on the **Decay** tab to open the page's details: its peak, last citation and decline, and its daily citations over the last 30 days.
+Click a row under **Falling** to open the page's details: its peak, last citation and decline, and its daily citations over the last 30 days.
 
 **Where it stopped** lists each prompt and platform whose answers cited the page, with the last day they did and its citations before and in the last 7 days. Where answers stopped citing it, **Cited there now** shows the page those answers cite most since, marked as yours, a competitor's or a third party's. **Still cited** means it was cited there in the last 7 days.
 
@@ -176,8 +198,8 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 
 - **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.
 - **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.
-- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
-- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.
+- **Competitor Gaps**: the list on screen: source types, answers without and with you, and competitors.
+- **Outreach list**: each site with the same figures, its last cited date, and its most cited pages and prompts (up to 20 of each).
 - **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel.
 - **Social**: the view on screen: the channels, a channel's posts, Reddit's communities or its pages.
 

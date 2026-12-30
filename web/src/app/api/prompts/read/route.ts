@@ -7,7 +7,9 @@ import {
   type PromptsPageData,
 } from '@/lib/actions/prompt';
 import { getPromptVolumes, getVolumeAnalysisStatus } from '@/lib/actions/volumes';
-import { getPromptMoves } from '@/lib/actions/lost-prompts';
+import { getQueryFanout } from '@/lib/actions/fanout';
+import { packFanout } from '@/lib/fanout-windows';
+import { getPromptMoves, getRivalLeads } from '@/lib/actions/lost-prompts';
 import { LOST_PERIODS } from '@/lib/lost-prompts';
 import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
 import { PAGE_SIZE_OPTIONS } from '@/lib/page-size';
@@ -25,6 +27,8 @@ import {
   includedPlatformsOf,
   platformFigures,
 } from '@/lib/prompt-platform-filter';
+import { PROMPT_ORIGIN_IDS } from '@/lib/prompt-origin';
+import { readBrandPromptOrigins } from '@/lib/prompt-origin-read';
 import { STAGE_FILTERS } from '@/lib/prompt-stage-filter';
 
 /**
@@ -54,6 +58,7 @@ const tableQuery = z
     search: z.string().max(200),
     status: z.enum(['tracked', 'active', 'new', 'paused', 'waiting', 'all']),
     work: z.enum(['all', 'none', 'todo', 'in_progress', 'done']),
+    frequency: z.enum(['all', 'daily', 'weekly']).optional(),
     tags: z.array(z.string().max(60)).max(20),
     tagMatch: z.enum(['all', 'any']),
     stage: z.enum(STAGE_FILTERS as [string, ...string[]]),
@@ -63,6 +68,9 @@ const tableQuery = z
     board: z.boolean(),
     /** The platform filter: one platform's prompts and figures; null for every platform. */
     platform: z.enum(PLATFORM_FILTER_IDS as [string, ...string[]]).nullish(),
+    /** The source filter, and whether the page needs the sources (00751). */
+    source: z.enum(PROMPT_ORIGIN_IDS).nullish(),
+    sources: z.boolean().optional(),
     /**
      * With the volumes and the moves: Demand, the stage menu's counts, Lost
      * and Won's. Off, the page waits for neither unless its rows follow them.
@@ -109,6 +117,16 @@ const movesOptions = z
   })
   .strict();
 
+// The Competitor filter's read: the table's window, location and platform.
+const rivalOptions = z
+  .object({
+    from: z.iso.datetime({ offset: true }).max(40),
+    to: z.iso.datetime({ offset: true }).max(40).optional(),
+    region: z.string().max(32).nullish(),
+    platform: z.string().max(40).nullish(),
+  })
+  .strict();
+
 // The platform filter's read: the table's window and location.
 const platformFigureOptions = z
   .object({
@@ -119,6 +137,16 @@ const platformFigureOptions = z
   })
   .strict()
   .nullish();
+
+// Fan-outs' read: the page's range.
+const fanoutOptions = z
+  .object({
+    days: z.number().int().min(1).max(3650).nullish(),
+    from: z.iso.datetime({ offset: true }).max(40).nullish(),
+    to: z.iso.datetime({ offset: true }).max(40).nullish(),
+    fresh: z.boolean().nullish(),
+  })
+  .strict();
 
 const body = z.discriminatedUnion('read', [
   z.object({
@@ -131,6 +159,7 @@ const body = z.discriminatedUnion('read', [
   // Every prompt's text, for a large brand's duplicate checks, once one opens.
   z.object({ read: z.literal('texts'), args: z.tuple([z.guid(), pageDataOptions]) }),
   z.object({ read: z.literal('moves'), args: z.tuple([z.guid(), movesOptions]) }),
+  z.object({ read: z.literal('rivalLeads'), args: z.tuple([z.guid(), rivalOptions]) }),
   z.object({
     read: z.literal('platformFigures'),
     args: z.tuple([z.guid(), platformFigureOptions]),
@@ -140,6 +169,9 @@ const body = z.discriminatedUnion('read', [
     read: z.literal('citationPositions'),
     args: z.tuple([z.guid(), platformFigureOptions]),
   }),
+  // The Source column and its filter (00751).
+  z.object({ read: z.literal('origins'), args: z.tuple([z.guid()]) }),
+  z.object({ read: z.literal('fanout'), args: z.tuple([z.guid(), fanoutOptions]) }),
   z.object({
     read: z.literal('tablePage'),
     args: z.tuple([z.guid(), pageDataOptions, tableQuery]),
@@ -179,6 +211,7 @@ function serverPageData(data: PromptsPageData, now: number): PromptsPageData {
     positions: {},
     volumes: [],
     improving: {},
+    unsteady: undefined,
     server: buildPromptRosterSummary(data, now),
   };
 }
@@ -242,6 +275,21 @@ export async function POST(req: Request) {
       getPromptPlatformFigures(brandId, key),
     );
   };
+  // Where each prompt was added from, through the minute's cache, only for a
+  // page that shows or filters by it. A failed read leaves the column empty,
+  // but not the filter: its rows can't be told apart then.
+  const originsFor = async (query: TableQuery) => {
+    if (!query.sources && !query.source) return null;
+    try {
+      return await cachedRead(readCacheKey(user.id, brandId, 'origins', null), () =>
+        readBrandPromptOrigins(supabase, brandId),
+      );
+    } catch (err) {
+      if (query.source) throw err;
+      console.error('[prompts/read] sources read failed, rendering without them:', err);
+      return null;
+    }
+  };
   type TableQuery = z.infer<typeof tableQuery>;
   type Volumes = Awaited<ReturnType<typeof volumesFor>>;
   // What a page waits for beside the roster: the volumes and the moves when
@@ -250,6 +298,9 @@ export async function POST(req: Request) {
     query.volumes || needsVolumes(query as PromptTableQuery) ? volumesFor() : null;
   const movesOf = (query: TableQuery, options: PageDataOptions) =>
     query.volumes || needsMoves(query as PromptTableQuery) ? movesFor(options) : null;
+  // The sources start beside the roster, after it: a `fresh` roster forgets
+  // the brand's reads first. tablePageOf waits for the same read.
+  const readAhead = (query: TableQuery) => void originsFor(query).catch(() => {});
   const tablePageOf = async (
     data: PromptsPageData,
     volumes: Volumes | null,
@@ -258,6 +309,7 @@ export async function POST(req: Request) {
     options: PageDataOptions,
   ) => {
     const platform = query.platform ?? null;
+    const origins = await originsFor(query);
     // A platform picked: its own figures stand in for every platform's.
     const figures = platform
       ? platformFigures(
@@ -279,6 +331,7 @@ export async function POST(req: Request) {
       moveSets(moves, platform),
       // From every platform's Positions dots, before a platform's stand in.
       includedPlatformsOf(data.positions),
+      origins,
     );
     return query.volumes ? page : { ...page, partial: true };
   };
@@ -299,6 +352,7 @@ export async function POST(req: Request) {
           roster(options),
           table ? volumesOf(table) : null,
           table ? movesOf(table, options) : null,
+          table && readAhead(table),
         ]);
         const now = Date.now();
         const count = data.promptSets.reduce((n, ps) => n + ps.prompts.length, 0);
@@ -325,6 +379,7 @@ export async function POST(req: Request) {
         roster(options),
         volumesOf(query),
         movesOf(query, options),
+        readAhead(query),
       ]);
       if (!all) return tablePageOf(data, volumes, query, moves, options);
       // The same page, long enough for every row.
@@ -341,6 +396,12 @@ export async function POST(req: Request) {
   } else if (parsed.data.read === 'moves') {
     const [, options] = parsed.data.args;
     run = () => getPromptMoves(brandId, options);
+  } else if (parsed.data.read === 'rivalLeads') {
+    const [, options] = parsed.data.args;
+    run = () =>
+      cachedRead(readCacheKey(user.id, brandId, 'rivalLeads', options), () =>
+        getRivalLeads(brandId, options),
+      );
   } else if (parsed.data.read === 'platformFigures') {
     const [, options] = parsed.data.args;
     run = () => platformRowsFor(options);
@@ -355,6 +416,21 @@ export async function POST(req: Request) {
     run = () =>
       cachedRead(readCacheKey(user.id, brandId, 'citationPositions', key), () =>
         getPromptCitationPositions(brandId, key),
+      );
+  } else if (parsed.data.read === 'origins') {
+    // Not cached: read again as soon as a prompt is added.
+    run = () => readBrandPromptOrigins(supabase, brandId);
+  } else if (parsed.data.read === 'fanout') {
+    const [, options] = parsed.data.args;
+    const key = {
+      days: orUndefined(options.days),
+      from: orUndefined(options.from),
+      to: orUndefined(options.to),
+    };
+    if (options.fresh) forgetBrandReads(brandId);
+    run = () =>
+      cachedRead(readCacheKey(user.id, brandId, 'fanout', key), () =>
+        getQueryFanout(brandId, key).then(packFanout),
       );
   } else {
     // The volumes and whether an analysis is running for the brand (null

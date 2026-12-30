@@ -1,4 +1,5 @@
 import type { ContentOpportunity } from '@/types';
+import { noteRunDismissed } from '@/lib/activity-log/suggestions';
 import type { RunActor } from './access';
 import { actingRefusalOf, apiAs, type ActingRefusal } from './api';
 
@@ -45,6 +46,7 @@ export async function dismissSuggestionFor(
       { method: 'POST' },
     );
     if (!res.ok) throw new Error(String(res.body.error || `Server error: ${res.status}`));
+    noteRunDismissed(actor, suggestionId);
     return res.body as { success: boolean };
   } catch (err) {
     const refused = actingRefusalOf(err);

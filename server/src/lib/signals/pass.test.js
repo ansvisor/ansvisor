@@ -26,6 +26,10 @@ const sweepActionTasks = vi.fn();
 vi.mock('../action-center/task-writer/index.js', () => ({
   sweepActionTasks: (...a) => sweepActionTasks(...a),
 }));
+const closeResolvedActions = vi.fn();
+vi.mock('../action-center/close-resolved.js', () => ({
+  closeResolvedActions: (...a) => closeResolvedActions(...a),
+}));
 const sweepStaleActions = vi.fn();
 vi.mock('../action-center/stale.js', () => ({
   sweepStaleActions: (...a) => sweepStaleActions(...a),
@@ -77,6 +81,8 @@ function mockDb({ runs = [], passes = [] } = {}) {
 }
 
 beforeEach(() => {
+  closeResolvedActions.mockReset();
+  closeResolvedActions.mockResolvedValue({ closed: 2 });
   sweepStaleActions.mockReset();
   sweepStaleActions.mockResolvedValue({ marked: 1, cleared: 0 });
   from.mockReset();
@@ -193,6 +199,36 @@ describe('runSignalPass', () => {
     sweepStaleActions.mockRejectedValue(new Error('timeout'));
     await runSignalPass(BRAND, { now: NOW });
     expect(writes[0].row).toMatchObject({ outcome: 'recorded', detail: { stale: null } });
+  });
+
+  // 00754: an untouched action whose signals all resolved closes by itself.
+  it('closes resolved actions after recording and before generating, skipped nights too', async () => {
+    let writes = mockDb({ runs: [{ completed_at: RUN_AT }] });
+    recordSignalsForBrand.mockResolvedValue({ inserted: 0 });
+    generateActionsForBrand.mockResolvedValue({ created: 0 });
+    await runSignalPass(BRAND, { now: NOW });
+    expect(closeResolvedActions).toHaveBeenCalledWith(BRAND, { now: NOW });
+    const [at] = closeResolvedActions.mock.invocationCallOrder;
+    expect(at).toBeGreaterThan(recordSignalsForBrand.mock.invocationCallOrder.at(-1));
+    expect(at).toBeLessThan(generateActionsForBrand.mock.invocationCallOrder.at(-1));
+    expect(writes[0].row.detail.resolved).toEqual({ closed: 2 });
+
+    writes = mockDb({ runs: [{ completed_at: RUN_AT }] });
+    recordSignalsForBrand.mockResolvedValue({ skipped: 'no_fresh_results' });
+    await runSignalPass(BRAND, { now: NOW });
+    expect(closeResolvedActions).toHaveBeenCalledTimes(2);
+  });
+
+  it('goes on with the pass when closing resolved actions fails', async () => {
+    const writes = mockDb({ runs: [{ completed_at: RUN_AT }] });
+    recordSignalsForBrand.mockResolvedValue({ inserted: 0 });
+    generateActionsForBrand.mockResolvedValue({ created: 1 });
+    closeResolvedActions.mockRejectedValue(new Error('timeout'));
+    await runSignalPass(BRAND, { now: NOW });
+    expect(writes[0].row).toMatchObject({
+      outcome: 'recorded',
+      detail: { resolved: null, actions: { created: 1 } },
+    });
   });
 
   // ChatGPT Business Hub (BUSINESS_HUB_ENABLED): the setup action, once per brand.

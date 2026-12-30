@@ -890,4 +890,24 @@ export default {
     'Abbassa le offerte o metti in pausa i termini per due settimane, e osserva le tue vendite',
   'review_paid_overlap.doneWhen':
     'Hai deciso se mantenere, ridurre o mettere in pausa la spesa su {paidPrompt}.',
+  'check_product_prices.title': 'Controlla il prezzo di {products}',
+  'check_product_prices.where': 'Il tuo negozio e il feed prodotti',
+  'check_product_prices.how.product':
+    '{product}: l’AI mostra {shown}, il tuo catalogo indica {price}',
+  'check_product_prices.how.page':
+    'Apri la pagina del prodotto e controlla che il prezzo visibile e quello nei dati strutturati siano quelli del catalogo',
+  'check_product_prices.how.feed':
+    'Controlla lo stesso prezzo nel feed prodotti o nell’account commerciante e fallo rileggere se è vecchio',
+  'check_product_prices.doneWhen':
+    'La pagina del prodotto, i suoi dati strutturati e il feed danno lo stesso prezzo per {products}.',
+  'link_in_stock_products.title': 'Collega {products} a prodotti disponibili',
+  'link_in_stock_products.where': 'Le pagine dei prodotti esauriti',
+  'link_in_stock_products.how.product':
+    '{product} (risposte AI in 7 giorni: {n}): aggiungi un link a un prodotto simile disponibile',
+  'link_in_stock_products.how.link':
+    '{product} (risposte AI in 7 giorni: {n}): aggiungi link a {links}',
+  'link_in_stock_products.how.back':
+    'Se un prodotto tornerà, scrivi quando nella sua pagina e aggiorna il feed appena è disponibile',
+  'link_in_stock_products.doneWhen':
+    'La pagina di {products} rimanda a un prodotto disponibile, o il prodotto è di nuovo disponibile.',
 };

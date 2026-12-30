@@ -90,7 +90,7 @@ export interface ExplainChangeParams {
 /** Periods that can't be compared, in words for the model to say back. */
 export interface ExplainChangeRefusal {
   ok: false;
-  code: 'invalid_input';
+  code: 'invalid_input' | 'not_found';
   message: string;
 }
 
@@ -108,9 +108,10 @@ export interface ExplainChangeOutput {
 export class ExplainChangeInputError extends Error {}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const isoDay = (at: number) => new Date(at).toISOString().slice(0, 10);
-const dayOf = (value: string) => Date.parse(`${value.slice(0, 10)}T00:00:00Z`);
-const daysBetween = (from: string, to: string) => Math.round((dayOf(to) - dayOf(from)) / DAY_MS);
+export const isoDay = (at: number) => new Date(at).toISOString().slice(0, 10);
+export const dayOf = (value: string) => Date.parse(`${value.slice(0, 10)}T00:00:00Z`);
+export const daysBetween = (from: string, to: string) =>
+  Math.round((dayOf(to) - dayOf(from)) / DAY_MS);
 /** A real calendar day as YYYY-MM-DD: "2026-02-30" and "2026-13-45" aren't. */
 const isDay = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -293,16 +294,16 @@ const keyFor = (
     : [row.prompt_id, whyEngineOf(row), row.region ?? ''].join('|');
 
 /** A site's name as compared: lower case, without "www.". */
-const hostOf = (url: string) => {
+export const hostOf = (url: string) => {
   try {
     return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
   } catch {
     return null;
   }
 };
-const onSite = (host: string | null, sites: string[]) =>
+export const onSite = (host: string | null, sites: string[]) =>
   !!host && sites.some((site) => host === site || host.endsWith(`.${site}`));
-const siteOf = (domain: string | null | undefined) =>
+export const siteOf = (domain: string | null | undefined) =>
   domain ? hostOf(domain.includes('://') ? domain : `https://${domain.trim()}`) : null;
 
 /** A cell, with the engines and locations its answers come from. */
@@ -931,10 +932,10 @@ const STATUS_RANK: Record<string, number> = { pass: 0, na: 0, warn: 1, fail: 2 }
  * by the end of period b, signal by signal (SITE_SIGNALS). Read newest first,
  * from AUDIT_LOOKBACK_DAYS before period a.
  */
-async function readSiteChanges(
+export async function readSiteChanges(
   brandId: string,
   urls: string[],
-  periods: ReturnType<typeof whyPeriods>,
+  periods: Pick<ReturnType<typeof whyPeriods>, 'a' | 'b'>,
 ): Promise<(CellEvidence['siteChanges'][number] & { page: string })[]> {
   if (urls.length === 0) return [];
   const pages = new Map(urls.map((url) => [pageKey(url) ?? url, url]));

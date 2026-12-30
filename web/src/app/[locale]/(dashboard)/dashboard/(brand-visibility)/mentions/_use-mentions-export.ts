@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { exportMentions, getMentionsOverview } from '@/lib/actions/mentions';
 import {
   mentionsCsv,
@@ -89,6 +90,7 @@ export function useMentionsExport({
   const tBrandVisibility = useTranslations('brandVisibility');
   const tFilters = useTranslations('mentions.filters');
   const tTable = useTranslations('mentions.table');
+  const tNaming = useTranslations('mentions.inAnswer');
   const tSentiment = useTranslations('mentions.overview.sentiment');
   const tHeadline = useTranslations('mentions.overview.headline');
   const tKpi = useTranslations('mentions.overview.kpi');
@@ -158,6 +160,20 @@ export function useMentionsExport({
           ? [{ label: tTable('sentiment'), value: tSentiment(table.sentiment) }]
           : []),
         ...(table.competitor ? [{ label: tTable('coMentioned'), value: competitor }] : []),
+        ...(table.place || table.form || table.language
+          ? [
+              {
+                label: tNaming('label'),
+                value: [
+                  table.place && tNaming(`place.${table.place}`),
+                  table.form && tNaming(`form.${table.form}`),
+                  table.language && tNaming('otherLanguage'),
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              },
+            ]
+          : []),
         { label: t('facts.responses'), value: overview.current.answers },
         // The card's Total mentions (every time a response names the brand),
         // then the responses the rows below are.
@@ -174,6 +190,7 @@ export function useMentionsExport({
         }),
         mentionsExportFileName(slug, new Date(), await exportFileWord()),
       );
+      noteExport(brandId, 'mentions', 'csv', list.rows.length);
       if (capped) toast.warning(t('capped', shown));
     } catch (err) {
       toast.error(serverError(err, t('exportFailed')));
@@ -222,7 +239,7 @@ export function useMentionsExport({
             ? '—'
             : cur.answers < LOW_SAMPLE_MENTIONS
               ? `${f.percent(rate, 1)} · ${tKpi('lowSample', { count: cur.answers })}`
-              : `${f.percent(rate, 1)} ${tKpi('mentionRateSub', { count: f.number(cur.answers) })}`,
+              : `${f.percent(rate, 1)} · ${tKpi('mentionRateSub', { named: f.number(cur.mentions), count: f.number(cur.answers) })}`,
         ),
         line(
           tKpi('promptsWithMentions'),

@@ -15,15 +15,24 @@ interface Run {
 let runs: Run[] = [];
 /** The brand's newest answer's time, or none. */
 let newestAnswer: string | null = null;
+/** The newest one before a given time, for a read that asks for that. */
+let earlierAnswer: string | null = null;
 
 function promptResults() {
+  let before: string | null = null;
   const b = {
     select: () => b,
     eq: () => b,
+    lt: (_col: string, at: string) => {
+      before = at;
+      return b;
+    },
     order: () => b,
     limit: () => b,
-    then: (resolve: (r: unknown) => void) =>
-      resolve({ data: newestAnswer ? [{ created_at: newestAnswer }] : [], error: null }),
+    then: (resolve: (r: unknown) => void) => {
+      const at = [newestAnswer, earlierAnswer].find((a) => a && (!before || a < before));
+      resolve({ data: at ? [{ created_at: at }] : [], error: null });
+    },
   };
   return b;
 }
@@ -86,6 +95,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-10-15T13:00:00.000Z'));
   newestAnswer = null;
+  earlierAnswer = null;
 });
 
 afterEach(() => {
@@ -155,6 +165,20 @@ describe('getTrackingWindow and answers outside a run', () => {
     expect(await getTrackingWindow('b1')).toMatchObject({
       runDays: { dayFrom: '2026-10-14', dayTo: '2026-10-14' },
       anchored: { dateTo: '2026-10-14T02:50:00.000Z' },
+    });
+  });
+
+  it('keeps the answers from before the run that streams in, and none of its own', async () => {
+    runs = [
+      yesterdaysRun,
+      { source: 'cron', started_at: '2026-10-15T12:30:00.000Z', completed_at: null },
+    ];
+    newestAnswer = '2026-10-15T12:45:00.000Z';
+    earlierAnswer = '2026-10-14T20:00:00.000Z';
+
+    expect(await getTrackingWindow('b1')).toMatchObject({
+      runDays: { dayFrom: '2026-10-14', dayTo: '2026-10-14' },
+      anchored: { dateTo: '2026-10-14T20:00:00.000Z' },
     });
   });
 

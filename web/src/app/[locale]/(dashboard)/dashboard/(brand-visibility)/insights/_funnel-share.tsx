@@ -18,14 +18,21 @@ import { changeFrom, changeWords, TONE_TEXT, type Change } from './kpi-format';
 export function FunnelShareCard({
   share,
   names,
+  filter,
+  compared = false,
   className,
 }: {
   share: FunnelShare;
   /** Competitor names by id; one not found is "A competitor". */
   names: Record<string, string>;
+  /** The page's AI model filter again, at the card's top right. */
+  filter?: React.ReactNode;
+  /** The change is against a period the person chose (#4236), not the previous one. */
+  compared?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.funnel');
+  const tCompare = useTranslations('insights.compareWith');
   const words = changeWords(useTranslations('metrics.change'));
   const locale = useLocale();
   const f = numberFormat(locale);
@@ -56,7 +63,10 @@ export function FunnelShareCard({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
-          <CardImage card="share-of-funnel" />
+          <div className="flex min-w-0 items-center gap-1.5">
+            {filter}
+            <CardImage card="share-of-funnel" />
+          </div>
         </div>
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
@@ -131,7 +141,11 @@ export function FunnelShareCard({
           </p>
         )}
         {choose?.status === 'lead' && <p className="text-sm">{t('chooseLead')}</p>}
-        {withChange && <p className="text-xs text-muted-foreground">{t('changeNote')}</p>}
+        {withChange && (
+          <p className="text-xs text-muted-foreground">
+            {compared ? tCompare('funnelNote') : t('changeNote')}
+          </p>
+        )}
         {share.unstagedPrompts > 0 && (
           <p className="text-xs text-muted-foreground">
             {t('unstaged', { count: share.unstagedPrompts })}

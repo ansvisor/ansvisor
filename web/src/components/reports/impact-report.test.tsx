@@ -144,6 +144,7 @@ const report = (more: Partial<ImpactReport> = {}): ImpactReport => ({
     previous: 100,
     pages: 2,
     revenue: { current: 0, previous: 0 },
+    currency: null,
     purchases: { current: 0, previous: 0 },
   },
   generatedAt: '2026-10-31T09:14:00.000Z',
@@ -424,16 +425,17 @@ describe('ImpactReportView', () => {
           previous: 100,
           pages: 2,
           revenue: { current: 4210.4, previous: 3100 },
+          currency: 'TRY',
           purchases: { current: 37, previous: 30 },
         },
       }),
     });
     await render();
     const card = $('[data-slot="impact-revenue"]')!;
-    // In the property's currency, as a plain number: the sync keeps no currency code.
+    // In the property's currency (00755).
     expect(card.querySelector('small')?.textContent).toContain('AI revenue from changed pages');
-    expect(card.querySelector('b')?.textContent).toBe('4,210');
-    expect(card.querySelector('em')?.textContent).toBe('37 purchases · Sep: 3,100');
+    expect(card.querySelector('b')?.textContent).toBe('TRY\u00a04,210');
+    expect(card.querySelector('em')?.textContent).toBe('37 purchases · Sep: TRY\u00a03,100');
     expect(card.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
       'About AI revenue',
     );
@@ -449,6 +451,7 @@ describe('ImpactReportView', () => {
           previous: 100,
           pages: 2,
           revenue: { current: 4210.4, previous: 3100 },
+          currency: 'TRY',
           purchases: { current: 37, previous: 30 },
         },
         proofRevenue: {
@@ -462,7 +465,7 @@ describe('ImpactReportView', () => {
     });
     await render();
     const card = $('[data-slot="impact-revenue"]')!;
-    expect(card.querySelector('b')?.textContent).toBe('4,210');
+    expect(card.querySelector('b')?.textContent).toBe('TRY\u00a04,210');
     expect($('[data-slot="impact-revenue-proof"]')?.textContent?.replace(/\u00a0/g, ' ')).toBe(
       'Visibility rose with proof on /gift-guide; AI brought TRY 33,700 (previous 30 days: TRY 18,400).',
     );
@@ -510,6 +513,7 @@ describe('ImpactReportView', () => {
           previous: 0,
           pages: 1,
           revenue: { current: 0, previous: 1250 },
+          currency: null,
           purchases: { current: 0, previous: 4 },
         },
       }),
@@ -518,7 +522,9 @@ describe('ImpactReportView', () => {
     // A month with none after one with some still shows: the drop is the news.
     const card = $('[data-slot="impact-revenue"]')!;
     expect(card.querySelector('b')?.textContent).toBe('0');
-    expect(card.querySelector('em')?.textContent).toBe('0 purchases · Eyl: 1.250');
+    expect(card.querySelector('em')?.textContent).toBe(
+      '0 purchases · Eyl: 1.250 · Currency not known yet',
+    );
   });
 
   it('shows no sign on a lift or a traffic change of zero', async () => {
@@ -531,6 +537,7 @@ describe('ImpactReportView', () => {
           previous: 100,
           pages: 1,
           revenue: { current: 0, previous: 0 },
+          currency: null,
           purchases: { current: 0, previous: 0 },
         },
       }),

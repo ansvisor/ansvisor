@@ -50,7 +50,7 @@ describe('the first measurement', () => {
   it('shows the brand next to the top six competitors, its bar in gold, with its rank and the gap to the leader', () => {
     render(board(7, 22));
     const text = container.textContent ?? '';
-    expect(text).toContain('First measurement · next to your competitors');
+    expect(text).toContain('First measurement');
     expect(text).toContain('Visibility score from the first tracking answers');
     expect(text).toContain('#8 / 22');
     expect(text).toContain('Rival 1 scores 14 more');

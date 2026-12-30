@@ -33,8 +33,12 @@ describe('parseAutomationSettings', () => {
     const missing: Record<string, unknown> = { ...allOn() };
     delete missing.brand_facts;
     expect(parseAutomationSettings(missing)).toBeNull();
-    expect(parseAutomationSettings({ ...allOn(), sentiment: { enabled: false } })).toBeNull();
-    const renamed: Record<string, unknown> = { ...missing, sentiment: missing.action_center };
+    expect(parseAutomationSettings({ ...allOn(), other: { enabled: false } })).toBeNull();
+    // Sentiment has a switch and no cap.
+    expect(
+      parseAutomationSettings({ ...allOn(), sentiment: { enabled: true, monthlyCap: 5 } }),
+    ).toBeNull();
+    const renamed: Record<string, unknown> = { ...missing, other: missing.action_center };
     expect(parseAutomationSettings(renamed)).toBeNull();
   });
 

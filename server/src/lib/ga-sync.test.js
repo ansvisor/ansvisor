@@ -33,6 +33,10 @@ vi.mock('../config/supabase.js', () => ({
         not: filter('not'),
         limit: () => chain,
         upsert: async () => ({ error: null }),
+        update: (values) => {
+          call.update = values;
+          return chain;
+        },
         then: (resolve) => resolve({ data: tables[table] ?? [], error: deleteError }),
       };
       return chain;
@@ -62,6 +66,7 @@ import {
   mapItemRows,
   mapPageRows,
   readReportRows,
+  reportCurrency,
   runGaSync,
   unclassifiedSources,
 } from './ga-sync.js';
@@ -699,6 +704,65 @@ describe('runGaSync', () => {
       expect(target).toEqual({ entityId: 'org_paying', accountId: 'ca_paying' });
       expect(property).toBe('123');
     }
+  });
+
+  /** The currency of the property's revenue (00755). */
+  describe('the revenue’s currency', () => {
+    const days = (request) => {
+      const { startDate, endDate } = request.dateRanges[0];
+      return (Date.parse(endDate) - Date.parse(startDate)) / 86_400_000 + 1;
+    };
+    const aiReads = () =>
+      runGaReport.mock.calls
+        .map(([, , request]) => request)
+        .filter((r) => r.dimensions.some((d) => d.name === 'landingPagePlusQueryString'));
+    const stored = () => calls.filter((call) => call.table === 'brands' && call.update);
+    const syncWith = async ({ known, reported }) => {
+      tables.brands = [
+        { id: 'b1', organization_id: 'paying', ga_property_id: '123', ga_currency: known },
+      ];
+      // Not a first sync: it has rows.
+      tables.ga_page_stats = [{ id: 'r1' }];
+      runGaReport.mockResolvedValue({
+        rows: [],
+        rowCount: 0,
+        metadata: reported ? { currencyCode: reported } : {},
+      });
+      await runGaSync({ brandId: 'b1' });
+    };
+
+    it('is read from the report, and only as a currency code', () => {
+      expect(reportCurrency({ metadata: { currencyCode: 'try' } })).toBe('TRY');
+      expect(reportCurrency({ metadata: {} })).toBeNull();
+      expect(reportCurrency({})).toBeNull();
+      expect(reportCurrency({ metadata: { currencyCode: '(not set)' } })).toBeNull();
+    });
+
+    it('is kept with the brand, only while it still uses the property read', async () => {
+      await syncWith({ known: null, reported: 'TRY' });
+      expect(stored()).toHaveLength(1);
+      expect(stored()[0].update).toEqual({ ga_currency: 'TRY' });
+      expect(stored()[0].filters).toEqual([
+        ['eq', 'id', 'b1'],
+        ['eq', 'ga_property_id', '123'],
+      ]);
+      expect(aiReads()).toHaveLength(1);
+    });
+
+    it('isn’t written again when it’s the same, nor when the report doesn’t say', async () => {
+      await syncWith({ known: 'TRY', reported: 'TRY' });
+      await syncWith({ known: 'TRY', reported: null });
+      expect(stored()).toHaveLength(0);
+    });
+
+    it('reads the whole history again when it changed, so two currencies are never added up', async () => {
+      await syncWith({ known: 'TRY', reported: 'EUR' });
+      const reads = aiReads();
+      expect(reads).toHaveLength(2);
+      expect(days(reads[1])).toBeGreaterThan(days(reads[0]));
+      expect(days(reads[1])).toBeGreaterThan(300);
+      expect(stored()[0].update).toEqual({ ga_currency: 'EUR' });
+    });
   });
 
   it('reads no brand when no connected organization is on a plan', async () => {

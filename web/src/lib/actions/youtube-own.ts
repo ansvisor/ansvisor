@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
+import { brandInput, EDITORS, editableBrand, MISSING_TABLE, signedIn } from '@/lib/brand-marks';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
   normalizeYoutubeHandle,
@@ -22,53 +22,10 @@ export interface YoutubeOwnState extends YoutubeOwnMarks {
   canEdit: boolean;
 }
 
-type Client = Awaited<ReturnType<typeof createClient>>;
-
-/** A database without 00696 yet: no marks, nothing to change. */
-const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
-
-const EDITORS = new Set(['admin', 'manager']);
-
 /** More marked videos than any brand has; a read stops here. */
 const MARKED_MAX = 2000;
 
-// guid, not uuid: the demo brand's id is made by hand.
-const brandInput = z.guid();
 const videoInput = z.string().regex(/^[A-Za-z0-9_-]{11}$/);
-
-async function signedIn() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Unauthorized');
-  const { data: profile, error } = await supabase
-    .from('profiles')
-    .select('role, organization_id')
-    .eq('id', user.id)
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!profile?.organization_id) throw new Error('No organization');
-  return { supabase, user, role: profile.role, organizationId: profile.organization_id };
-}
-
-/** The brand, when it is in the person's workspace and not the demo; otherwise "not found". */
-async function editableBrand(
-  supabase: Client,
-  brandId: string,
-  organizationId: string,
-): Promise<string> {
-  const { data, error } = await supabase
-    .from('brands')
-    .select('id')
-    .eq('id', brandId)
-    .eq('organization_id', organizationId)
-    .eq('is_demo', false)
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error('Brand not found');
-  return data.id;
-}
 
 /** The brand's marks and whether the person may change them. Reading writes nothing. */
 export async function getYoutubeOwnMarks(brandId: string): Promise<YoutubeOwnState> {

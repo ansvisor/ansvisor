@@ -579,6 +579,21 @@ describe('ReportDetailPage › AI revenue (growth plan item 17)', () => {
     );
   });
 
+  it('shows the amounts in the currency they were saved with (00755)', async () => {
+    getReport.mockResolvedValue({
+      ...report,
+      template: 'board_report',
+      payload: {
+        ...report.payload,
+        aiRevenue: { currency: 'EUR', revenue: 12480.4, revenuePrev: 9984, sessions: 3120 },
+      },
+    });
+    await render();
+    const card = revenueCard()!;
+    expect(card.textContent).toContain('AI revenue €12,480 +25%');
+    expect(card.textContent).toContain('€9,984 the period before');
+  });
+
   it('shows nothing for a report without it', async () => {
     await render();
     expect(revenueCard()).toBeNull();
@@ -634,5 +649,27 @@ describe('ReportDetailPage › sections as pictures (#3892)', () => {
     );
     expect(container.textContent).toContain('espresso beans');
     expect(pictures()).toHaveLength(0);
+  });
+});
+
+describe('ReportDetailPage › topic and prompt performance headings', () => {
+  const heads = () => [...container.querySelectorAll('th')].map((th) => th.textContent);
+  const performance = (figures: object) => ({
+    topicPerformance: [{ name: 'Beans', results: 4, change: null, ...figures }],
+    promptPerformance: { best: [{ text: 'best beans', runs: 4, ...figures }], worst: [] },
+  });
+
+  it.each([
+    ['a score', { score: 62 }, 'Visibility score'],
+    ['an older report’s rate', { visibilityRate: 40 }, 'Visibility rate'],
+    ['the oldest reports’ average', { avgVisibility: 55 }, 'Visibility score'],
+  ])('names the column of %s', async (_, figures, name) => {
+    getReport.mockResolvedValue({
+      ...report,
+      payload: { ...report.payload, ...performance(figures) } as unknown as Report['payload'],
+    });
+    await render();
+    expect(heads().filter((head) => head === name)).toHaveLength(2);
+    expect(container.textContent).not.toContain('reports.kpi');
   });
 });

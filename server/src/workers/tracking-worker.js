@@ -19,6 +19,7 @@ import { hasFeature, getPlan, isCloud, applyNoCardTrial } from '../config/plans.
 import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
+import { writeLaterParts } from '../lib/prompt-fill.js';
 import { firstTopicIdeas } from '../lib/topic-ideas.js';
 import { sweepBudgetCheck } from '../lib/sweep-ai-budget.js';
 import { recordJobUnits } from '../lib/automation-jobs.js';
@@ -26,6 +27,7 @@ import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
 import { persistCitationRows } from '../lib/citation-rows.js';
+import { languageColumns, trackedNames } from '../lib/answer-language.js';
 import { persistShoppingCards, resultRow } from '../lib/cloro-result-handler.js';
 import { isUnknownCity, locationsForModels, locationsForScraper } from '../lib/locations.js';
 import { supportedLocations } from '../lib/cloro-countries.js';
@@ -774,7 +776,7 @@ async function trackBrand(
       try {
         const aiResponse = await runPrompt(prompt.text, modelName, region);
 
-        const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+        const mentionCount = countBrandMentions(aiResponse.text, brandInfo, competitors);
         // The brand's and the named competitors' sentiment in one call; a
         // failed analysis is saved neutral, and counted (answer-sentiment.js).
         const { sentimentResult, rivalSentiments } = await answerSentiment({
@@ -808,6 +810,13 @@ async function trackBrand(
           competitor_mentions: metrics.competitorMentions,
           mention_position: metrics.mentionPosition,
           mentioned_entity_count: metrics.mentionedEntityCount,
+          mention_place: metrics.mentionPlace ?? null,
+          mention_forms: metrics.mentionForms ?? null,
+          ...languageColumns({
+            response: aiResponse.text,
+            prompt: prompt.text,
+            names: trackedNames(brandInfo, competitors),
+          }),
           // The searches the model ran, where its API gives them (OpenAI's web_search).
           search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
         });
@@ -1345,7 +1354,7 @@ async function trackBrand(
             }
             logger.debug({ taskId, scraperId }, 'scraper task completed, inserting result');
 
-            const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+            const mentionCount = countBrandMentions(aiResponse.text, brandInfo, competitors);
             // The brand's and the named competitors' sentiment in one call; a
             // failed analysis is saved neutral, and counted (answer-sentiment.js).
             const { sentimentResult, rivalSentiments } = await answerSentiment({
@@ -1374,6 +1383,11 @@ async function trackBrand(
                 brandId,
                 region: meta.region,
                 metrics,
+                language: languageColumns({
+                  response: aiResponse.text,
+                  prompt: meta.prompt.text,
+                  names: trackedNames(brandInfo, competitors),
+                }),
               }),
             );
             await persistShoppingCards({
@@ -1457,6 +1471,20 @@ async function trackBrand(
           plan: suggestionPlan,
           subscriptionStatus: org?.subscription_status ?? null,
           log: logger,
+        });
+      }
+      // The rest of a new brand's prompt fill: ChatGPT's searches and
+      // follow-ups, now that its prompts have answers (prompt-fill.js). It
+      // waits with the nightly suggestions when the AI budget is used up.
+      if (isFullRun) {
+        writeLaterParts(brandId, {
+          orgId: brand.organization_id,
+          plan: suggestionPlan,
+          subscriptionStatus: org?.subscription_status ?? null,
+          log: logger,
+          stopped: () =>
+            source === 'cron' &&
+            sweepBudgetCheck('[prompt-fill]', { job: 'prompt_suggestions' })(brand.organization_id),
         });
       }
       if (hasFeature(plan, 'content_optimization')) {

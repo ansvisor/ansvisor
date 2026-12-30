@@ -1049,7 +1049,10 @@ describe('the site’s own events and embedded forms (00619)', () => {
       expect.objectContaining({ g: 'demo', o: 'embed', n: 'Calendly' }),
       expect.objectContaining({ g: 'signup', o: 'embed', n: 'HubSpot' }),
     ]);
-    expect(JSON.stringify(page.beacons)).not.toMatch(/ann@example|555|invitee|responseId|r1|f-1/);
+    // Whole values: a random page id can hold 555, or f-1, by chance.
+    expect(JSON.stringify(page.beacons)).not.toMatch(
+      /ann@example|5550000|invitee|responseId|"r1"|"f-1"/,
+    );
     expect(eventRow('b1', conversionsOf(page)[1])).toMatchObject({
       goal: 'demo',
       origin: 'embed',

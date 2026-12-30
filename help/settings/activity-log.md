@@ -1,15 +1,15 @@
 ---
 title: See who signed in and who changed what in the activity log
 route: /dashboard/settings/activity-log
-keywords: [activity log, audit log, who signed in, sign-in history, api key created, mcp connected, who changed what, change history, download activity csv, team changes, share link created, integration connected, sso changed, agent run, skill used]
+keywords: [activity log, audit log, who signed in, sign-in history, api key created, mcp connected, who changed what, change history, download activity csv, team changes, share link created, integration connected, sso changed, agent run, skill used, who exported data, who downloaded csv, who imported, who started site audit, who had content written, who dismissed suggestion, who accepted suggestion]
 synonyms: [audit trail, history of changes, who deleted, who invited, security log, compliance log]
 plan: enterprise
-updated: 2026-12-26
-last_checked: 2026-12-26
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.4.0
 approved: false
-sources: [web/src/components/settings/activity-log-section.tsx, supabase/migrations/00602_workspace_activity_log.sql, supabase/migrations/00642_account_exports.sql, supabase/migrations/00714_activity_log_sign_ins.sql, web/src/lib/activity-log/usage.ts, web/src/lib/agency-plans.ts]
+sources: [web/src/components/settings/activity-log-section.tsx, supabase/migrations/00602_workspace_activity_log.sql, supabase/migrations/00642_account_exports.sql, supabase/migrations/00714_activity_log_sign_ins.sql, web/src/lib/activity-log/usage.ts, web/src/lib/activity-log/suggestions.ts, web/src/lib/activity-log/transfers.ts, server/src/lib/activity-usage.js, web/src/lib/agency-plans.ts]
 ---
 **Settings › Activity log** shows who signed in, who changed what in your workspace, and when, newest first. Only admins see it, on Enterprise and the agency plans. On other plans the page is locked, with **Contact sales**; changes are logged on every plan, so the log of them is already there when you upgrade.
 
@@ -43,7 +43,24 @@ It never keeps passwords, key values or e-mail addresses.
 
 It also shows each skill used in Chat, whether the person called it by its name or Chat picked it. The messages, the agent's instructions and what they wrote are never in the log.
 
-These rows are logged only while your plan has the activity log, so they start on the day you upgrade. They aren't sent to your SIEM.
+## Content and suggestions
+
+- **Content**: who had a new page, a page optimization, edits, a content brief, FAQs or ad drafts written, and for which brand. It is logged when the work is asked for, so a page that fails to finish still shows. Typing in the editor isn't logged, nor are the fixes it asks for by itself.
+- **Suggestions**: who accepted or dismissed prompt suggestions, topic suggestions and content opportunities. An opportunity counts as accepted when it is sent out, sent to the Action Center, or a draft is started from it. Several at once are one row with their number; very long lists can take a few rows.
+
+The row says when it came through Chat, an agent or MCP. Titles, prompts and texts never show under these two types. A prompt added from a suggestion also shows under **Prompts**, with its text.
+
+## Site Audits, exports and imports
+
+- **Site Audit**: who started an audit and of how many pages, from the app, Chat or MCP. Audits Ansvisor runs by itself aren't logged.
+- **File exports**: who saved data as a file (CSV, Excel, Word, PDF and others) or sent it to Google Sheets, Google Docs or Notion, with the brand, the kind of data for a file, and the number of rows when it is a table. Copying and saving a card as a picture aren't logged.
+- **Imports**: who brought in competitors, keywords, ChatGPT Business Hub numbers, AI bot logs or a Search Console report, and how many rows. Imported prompts show under **Prompts**, as added.
+
+The file's name and what is in it are never in the log.
+
+## When usage is logged
+
+Agent runs, skills, content, suggestions, Site Audits, exports and imports are logged only while your plan has the activity log, so they start on the day you upgrade. They aren't sent to your SIEM.
 
 ## Filter and download
 

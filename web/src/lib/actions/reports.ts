@@ -1,6 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { NOTE_COLUMNS, parseBrandNotes } from '@/lib/brand-notes';
+import { readGaCurrency } from '@/lib/ga-currency';
 import { createClient } from '@/lib/supabase/server';
 import { isManager } from '@/lib/session-role';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
@@ -11,6 +13,7 @@ import {
   getInsightsSummary,
   getShareOfVoiceData,
   getCompetitorComparison,
+  getSamePromptComparison,
   getVisibilityRateTrend,
   getVisibilityRateKpi,
   getTrackedPromptsKpi,
@@ -22,12 +25,23 @@ import {
 import { getCitationsOverview, type CitationsSourceBreakdown } from '@/lib/actions/citations';
 import { getShoppingKpis } from '@/lib/actions/shopping';
 import { getTrafficAiPipeline, type TrafficAiPipeline } from '@/lib/actions/traffic';
+import { readBrandGoal } from '@/lib/visibility-goal-read';
+import type { GoalView } from '@/lib/visibility-goal';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { hasFeature } from '@/config/plans';
 import { type SourceCategory } from '@/lib/citations/classify';
 import { auditSnapshotFrom, type AuditSnapshotRow } from '@/lib/reports/audit-score';
 import { readEarlierPageAudits } from '@/lib/audit/page-trend';
 import type { ScoreRange } from '@/lib/audit/score-range';
+import type { DayWindow } from '@/lib/insights-windows';
+import { wholeDayPeriod } from '@/lib/reports/period';
+import {
+  promptListChanged,
+  summarySnapshot,
+  topicChange,
+  withSamePromptChanges,
+  type ReportPromptComparison,
+} from '@/lib/reports/same-prompts';
 import { markdownToPlainText } from '@/lib/markdown-plain';
 import { countTrafficLogs, scanTrafficLogs } from '@/lib/traffic-scan';
 import { LOW_SAMPLE_VISITS } from '@/lib/traffic-change';
@@ -270,11 +284,21 @@ export interface ReportPayload {
    * without it. Absent on every other report.
    */
   sentimentOff?: true;
+  /**
+   * The prompts every change is measured on: those answered in both periods,
+   * as on Overview. Absent on reports generated before it shipped, whose
+   * changes compare every prompt.
+   */
+  promptComparison?: ReportPromptComparison;
   insights?: InsightsSummary;
   /** Prompt-level Visibility Rate — leads the KPI row (#492); absent on reports generated before this shipped. */
   visibilityRate?: ReportVisibilityRate;
   /** Daily visibility trend over the report period. */
   visibilityTrend?: VisibilityTrendPoint[];
+  /** The brand's goal with a date, as it stood on the period's last day (#4235). */
+  goal?: GoalView;
+  /** The team's own notes on the period's days, oldest first (#4234); never who wrote them. */
+  notes?: ReportNote[];
   /** Best/worst performing prompts in the period. */
   promptPerformance?: {
     best: ReportPromptPerf[];
@@ -323,6 +347,13 @@ export interface ReportPayload {
   };
 }
 
+/** A note of the team's in a report (#4234). */
+export interface ReportNote {
+  day: string;
+  title: string;
+  body: string;
+}
+
 export interface ReportListItem {
   id: string;
   brandId: string;
@@ -339,6 +370,8 @@ export interface Report extends ReportListItem {
 
 /** How many citation domains a report keeps (the table is capped, by design). */
 const REPORT_TOP_DOMAINS = 10;
+/** Notes a report prints, at most. */
+const REPORT_NOTES = 50;
 
 /** How many best/worst prompts a report keeps. */
 const REPORT_PROMPT_COUNT = 5;
@@ -488,6 +521,7 @@ const REPORT_TOPIC_COUNT = 8;
  * then resolve topic names.
  */
 interface TopicPerfRow {
+  topic_id: string | null;
   topic_name: string | null;
   runs: number;
   visible_runs: number;
@@ -506,9 +540,10 @@ interface TopicPerfRow {
 
 async function getTopicPerformance(
   brandId: string,
-  dateFrom: string,
-  dateTo: string,
+  range: { dateFrom: string; dateTo: string; days: DayWindow },
+  onSamePrompts: boolean,
 ): Promise<ReportTopicPerf[]> {
+  const { dateFrom, dateTo } = range;
   const supabase = await createClient();
   const prev = previousWindow(dateFrom, dateTo);
 
@@ -522,7 +557,7 @@ async function getTopicPerformance(
 
   const rows = (data ?? []) as unknown as TopicPerfRow[];
 
-  return rows
+  const topics = rows
     .filter((r) => r.runs > 0 && r.topic_name)
     .map((r) => {
       // AI Visibility Score over the topic's answers, per window — same
@@ -544,6 +579,7 @@ async function getTopicPerformance(
             }) ?? 0)
           : null;
       return {
+        id: r.topic_id,
         name: r.topic_name!,
         avgVisibility: round1(r.sum_visibility / r.runs),
         visibilityRate: Math.round((r.visible_runs / r.runs) * 1000) / 10,
@@ -554,6 +590,22 @@ async function getTopicPerformance(
     })
     .sort((a, b) => b.results - a.results || b.score - a.score)
     .slice(0, REPORT_TOPIC_COUNT);
+
+  // The prompt list changed: a topic's change counts only its prompts
+  // answered in both periods. A topic whose read fails shows no change rather
+  // than one the new prompts made.
+  return Promise.all(
+    topics.map(async ({ id, ...topic }) => {
+      if (!onSamePrompts) return topic;
+      const same = id
+        ? await getSamePromptComparison(brandId, { ...range, topicId: id }).catch((err) => {
+            console.error(`[reports] a topic's same-prompt change failed (brand ${brandId})`, err);
+            return null;
+          })
+        : null;
+      return { ...topic, change: topicChange(same) };
+    }),
+  );
 }
 
 /**
@@ -647,7 +699,7 @@ async function getRevenueSnapshot(
     return { revenue: Number(row?.ai_revenue) || 0, sessions: Number(row?.ai_sessions) || 0 };
   };
   const [current, previous] = await Promise.all([totals(days.current), totals(days.previous)]);
-  return aiRevenueSection(current, previous);
+  return aiRevenueSection(current, previous, await readGaCurrency(supabase, brandId));
 }
 
 /**
@@ -704,6 +756,25 @@ async function getAuditSnapshot(brandId: string, dateTo: string): Promise<Report
   return auditSnapshotFrom([latest, ...earlier]);
 }
 
+/** The team's notes on the report's days, oldest first, without who wrote them. */
+async function getNotesSnapshot(
+  brandId: string,
+  dateFrom: string,
+  dateTo: string,
+): Promise<ReportNote[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('brand_notes')
+    .select(NOTE_COLUMNS)
+    .eq('brand_id', brandId)
+    .gte('day', dateFrom.slice(0, 10))
+    .lte('day', dateTo.slice(0, 10))
+    .order('day', { ascending: true })
+    .limit(REPORT_NOTES);
+  if (error) throw new Error(error.message);
+  return parseBrandNotes(data).map(({ day, title, body }) => ({ day, title, body }));
+}
+
 /**
  * Visibility Rate KPI for the report snapshot (#492) — same shape and
  * denominator as the Insights dashboard's headline metric, so a report's KPI
@@ -711,23 +782,19 @@ async function getAuditSnapshot(brandId: string, dateTo: string): Promise<Report
  */
 async function getReportVisibilityRate(
   brandId: string,
-  range: { dateFrom: string; dateTo: string },
+  range: { dateFrom: string; dateTo: string; days: DayWindow },
 ): Promise<ReportVisibilityRate> {
   const supabase = await createClient();
   const [rate, tracked, visRes] = await Promise.all([
     getVisibilityRateKpi(brandId, range),
     getTrackedPromptsKpi(brandId, range),
-    supabase.rpc('ai_visibility_aggregates', {
+    supabase.rpc('ai_visibility_aggregates_daily', {
       p_brand_id: brandId,
-      p_platform: undefined,
-      p_models: undefined,
-      p_region: undefined,
-      p_date_from: range.dateFrom,
-      p_date_to: range.dateTo,
-      p_prompt_id: undefined,
-      p_topic_id: undefined,
+      p_day_from: range.days.dayFrom,
+      p_day_to: range.days.dayTo,
     }),
   ]);
+  if (visRes.error) throw new Error(visRes.error.message);
   const promptCount = tracked.activeInPeriod;
   const vis = (visRes.data ?? {}) as {
     answers?: number;
@@ -886,8 +953,9 @@ export async function createReport(
   } = await supabase.auth.getSession();
   if (!session) throw new Error('Not authenticated');
 
-  const { dateFrom, dateTo } = opts;
-  const range = { dateFrom, dateTo };
+  // Whole days: the figures come from the daily rollups, as Overview's do.
+  const range = wholeDayPeriod(opts.dateFrom, opts.dateTo);
+  const { dateFrom, dateTo } = range;
   const template = getReportTemplate(opts.template);
 
   // The brand row gates the shopping section server-side: even if a caller
@@ -942,12 +1010,23 @@ export async function createReport(
   //    aggregate RPCs, which read the whole window in a single statement and
   //    are therefore the ones that run out of the database's per-statement
   //    time budget when everything else competes for the same I/O.
-  const [insights, visibilityRate, sov, comparison, trend] = await Promise.all([
+  const comparesPeriods =
+    has('kpis') || has('shareOfVoice') || has('competitors') || has('topicPerformance');
+  const [insights, visibilityRate, sov, comparison, trend, same] = await Promise.all([
     pick('kpis', () => getInsightsSummary(brandId, range)),
     pick('kpis', () => getReportVisibilityRate(brandId, range)),
     pick('shareOfVoice', () => getShareOfVoiceData(brandId, range)),
     pick('competitors', () => getCompetitorComparison(brandId, range)),
     pick('trend', () => getVisibilityRateTrend(brandId, range)),
+    // Without it the changes compare every prompt, as reports always did.
+    comparesPeriods
+      ? gatherSection(
+          'same prompts',
+          () => getSamePromptComparison(brandId, range),
+          (message, err) => console.error(`${message} (brand ${brandId})`, err),
+          () => {},
+        )
+      : null,
   ]);
 
   const [
@@ -962,6 +1041,8 @@ export async function createReport(
     aiPipeline,
     shoppingVisibility,
     auditScore,
+    notes,
+    goal,
   ] = await Promise.all([
     pick('citations', () =>
       getCitationsOverview(brandId, { datePreset: 'custom', dateFrom, dateTo }),
@@ -970,12 +1051,14 @@ export async function createReport(
     pick('mentionEvidence', () => getMentionEvidence(brandId, brandName, dateFrom, dateTo)),
     pick('citationEvidence', () => getCitationEvidence(brandId, dateFrom, dateTo)),
     pick('queryFanout', () => getFanoutSnapshot(brandId, dateFrom, dateTo)),
-    pick('topicPerformance', () => getTopicPerformance(brandId, dateFrom, dateTo)),
+    pick('topicPerformance', () => getTopicPerformance(brandId, range, promptListChanged(same))),
     pick('aiTraffic', () => getTrafficSnapshot(brandId, dateFrom, dateTo)),
     pick('aiRevenue', () => getRevenueSnapshot(brandId, dateFrom, dateTo)),
     pick('aiPipeline', () => getPipelineSnapshot(brandId, dateFrom, dateTo)),
     pick('shoppingVisibility', () => getShoppingSnapshot(brandId, dateFrom, dateTo)),
     pick('auditScore', () => getAuditSnapshot(brandId, dateTo)),
+    pick('notes', () => getNotesSnapshot(brandId, dateFrom, dateTo)),
+    pick('goal', async () => (await readBrandGoal(brandId, dateTo.slice(0, 10))).goal),
   ]);
 
   // Adapt VisibilityRateTrendData → VisibilityTrendPoint[] so the report
@@ -1007,6 +1090,8 @@ export async function createReport(
     ...(insights ? { insights } : {}),
     ...(visibilityRate ? { visibilityRate } : {}),
     ...(visibilityTrend ? { visibilityTrend } : {}),
+    ...(goal ? { goal } : {}),
+    ...(notes && notes.length > 0 ? { notes } : {}),
     ...(promptPerformance ? { promptPerformance } : {}),
     ...(mentionEvidence && mentionEvidence.length > 0 ? { mentionEvidence } : {}),
     ...(citationEvidence && citationEvidence.length > 0 ? { citationEvidence } : {}),
@@ -1051,7 +1136,9 @@ export async function createReport(
 
   // The board report is one page: its lists are cut before the summary is
   // written from them and before it is saved, so its page and PDF agree.
-  const snapshot = template.id === 'board_report' ? onePage(gathered) : gathered;
+  const measured = withSamePromptChanges(gathered, same);
+  const snapshot = template.id === 'board_report' ? onePage(measured) : measured;
+  const written = summarySnapshot(snapshot);
 
   // 2. AI executive summary from the server (content.js-style single call).
   //    The template id lets the server flavor the prose for the report type.
@@ -1067,13 +1154,17 @@ export async function createReport(
     body: JSON.stringify({
       brandId,
       snapshot: {
-        ...snapshot,
+        ...written,
         missingSections: undefined,
         sentimentOff: undefined,
+        // What the team typed isn't measured: the prose never tells it as a reason.
+        notes: undefined,
+        // Nor of the goal: On track is a pace, which prose would tell as a forecast.
+        goal: undefined,
         insights:
-          sentimentOff && snapshot.insights
-            ? { ...snapshot.insights, positiveSentimentPct: undefined, sentimentChange: undefined }
-            : snapshot.insights,
+          sentimentOff && written.insights
+            ? { ...written.insights, positiveSentimentPct: undefined, sentimentChange: undefined }
+            : written.insights,
       },
       dateFrom,
       dateTo,

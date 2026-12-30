@@ -57,6 +57,7 @@ function rpcResult(fn: string) {
       {
         domain: 'news.example',
         competitor_answers: 5,
+        ...(fn === 'citation_gap_domains' && { present_answers: 9 }),
         appears_in_ours: true,
         strength: 1.2,
         competitor_names: ['Rival'],
@@ -67,7 +68,13 @@ function rpcResult(fn: string) {
   }
   return [
     { competitor_id: 'c1', domain: 'reviews.example', answers_feeding: 3, strength: 0.75 },
-    { competitor_id: 'c1', domain: 'news.example', answers_feeding: 6, strength: 1.5 },
+    {
+      competitor_id: 'c1',
+      domain: 'news.example',
+      answers_feeding: 6,
+      strength: 1.5,
+      ...(fn === 'citation_competitor_sources' && { gap_answers: 2 }),
+    },
   ];
 }
 
@@ -134,6 +141,23 @@ describe('getCitationGaps, in one read (00723)', () => {
             appears_in_ours: false,
           },
         ],
+        wide: [
+          {
+            domain: 'news.example',
+            competitor_answers: 5,
+            present_answers: 9,
+            competitor_names: ['Rival'],
+          },
+        ],
+        missing: [
+          {
+            competitor_id: 'c1',
+            domain: 'news.example',
+            gap_answers: 4,
+            present_answers: 2,
+            total_sites: 120,
+          },
+        ],
       },
       error: null,
     });
@@ -159,6 +183,28 @@ describe('getCitationGaps, in one read (00723)', () => {
       totalAnswers: 50,
       ourAnswerCount: 4,
       lowVisibility: true,
+      // The sites cited where the brand is too, since 00767.
+      sites: [
+        {
+          domain: 'news.example',
+          category: 'other',
+          gapAnswers: 5,
+          presentAnswers: 9,
+          competitors: ['Rival'],
+        },
+      ],
+      sitesByCompetitor: {
+        c1: [
+          {
+            domain: 'news.example',
+            category: 'other',
+            gapAnswers: 4,
+            presentAnswers: 2,
+            competitors: ['Rival'],
+          },
+        ],
+      },
+      siteTotals: { c1: 120 },
       gapDomains: [
         {
           domain: 'reviews.example',
@@ -239,7 +285,7 @@ describe('getCitationGaps', () => {
   });
 
   it('keeps a single-prompt filter on the raw functions', async () => {
-    await getCitationGaps('b1', { datePreset: '30d', promptIds: ['p1'] });
+    const gaps = await getCitationGaps('b1', { datePreset: '30d', promptIds: ['p1'] });
 
     expect(rpcCalls.map((c) => c.fn).sort()).toEqual([
       'citation_competitor_sources',
@@ -247,6 +293,18 @@ describe('getCitationGaps', () => {
     ]);
     expect(rpcCalls[0].args).toMatchObject({ p_prompt_ids: ['p1'] });
     expect(rpcCalls[0].args).not.toHaveProperty('p_day_from');
+    // With the sites cited where the brand is too (00767).
+    expect(gaps.sites.map((s) => [s.domain, s.gapAnswers, s.presentAnswers])).toEqual([
+      ['news.example', 5, 9],
+      ['reviews.example', 3, 0],
+    ]);
+    expect(
+      gaps.sitesByCompetitor.c1.map((s) => [s.domain, s.gapAnswers, s.presentAnswers]),
+    ).toEqual([
+      ['reviews.example', 3, 0],
+      ['news.example', 2, 4],
+    ]);
+    expect(gaps.siteTotals).toEqual({ c1: 2 });
   });
 
   it("reads 24h as the latest completed run's days", async () => {

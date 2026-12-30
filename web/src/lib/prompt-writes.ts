@@ -10,6 +10,7 @@ import type { Plan } from '@/config/plans';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
 import { normalizeTags } from '@/lib/prompt-tags';
+import { validPromptOrigin, type PromptOrigin } from '@/lib/prompt-origin';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 
 /**
@@ -127,6 +128,8 @@ export interface ImportPromptRow {
   funnelStage?: FunnelStage | null;
   /** Custom tags (a file's Tags column), kept on the prompt (00634); at most 10. */
   tags?: string[];
+  /** Where it was added from, kept on the prompt (prompts.added_from, 00751). */
+  addedFrom?: PromptOrigin | null;
 }
 
 /** One saved row: tracked, or waiting for a spot when the plan's locations ran out. */
@@ -145,9 +148,8 @@ export type ImportPromptRowsResult =
   | { error: string; code?: typeof NO_TOPICS };
 
 /**
- * The brand's prompt set, its oldest, made now when it has none: a brand set
- * up in two steps (lib/onboarding/two-step-setup.ts) gets its first prompts
- * from Prompt Suggestions, with none saved in setup.
+ * The brand's prompt set, its oldest, made now when it has none: a brand
+ * whose setup saved no prompts gets its first ones from Prompt Suggestions.
  */
 export async function ensurePromptSet(
   supabase: Client,
@@ -185,6 +187,8 @@ export async function importPromptRowsWith(
   supabase: Client,
   brandId: string,
   rows: ImportPromptRow[],
+  /** Picked toward a new brand's first 25: asked at once after its first day too. */
+  { untilGoal = false }: { untilGoal?: boolean } = {},
 ): Promise<ImportPromptRowsResult> {
   // Prompts are grouped under topics: a brand without one adds a topic first,
   // even when the file names topics of its own.
@@ -282,6 +286,10 @@ export async function importPromptRowsWith(
       funnel_stage: parseFunnelStage(r.funnelStage) ?? '',
       // Unknown to import_prompts before 00634, and so left out there.
       tags: normalizeTags(r.tags ?? []),
+      // Unknown to import_prompts before 00751, and so left out there.
+      ...(validPromptOrigin(r.addedFrom)
+        ? { added_from: { ...validPromptOrigin(r.addedFrom) } }
+        : {}),
     })),
   });
   if (error) return { error: error.message };
@@ -290,7 +298,9 @@ export async function importPromptRowsWith(
   await settleOrgSlots(orgId, plan);
   // Their keyword analysis (funnel stage, Demand) within minutes, and on the
   // brand's first day their first answers too.
-  if (inserted?.length) await askNewPromptVolumes(brandId, { firstPicks: true });
+  if (inserted?.length) {
+    await askNewPromptVolumes(brandId, { firstPicks: true, ...(untilGoal && { untilGoal }) });
+  }
   return { imported: (inserted ?? []) as ImportedPromptRow[], duplicates };
 }
 
@@ -326,7 +336,9 @@ export type AddTopicPromptsResult =
  * through importPromptRowsWith. A text the brand already tracks is skipped
  * (the natural key, §11c). `startRuns` submits the tracked ones for their
  * first run and says whether it started; without it they wait for the next
- * scheduled run.
+ * scheduled run. `origin`: where the texts come from, kept on each prompt;
+ * the ones in `suggested` are stored suggestions the caller marks added, and
+ * are read through those instead.
  */
 export async function addTopicPromptsWith(
   supabase: Client,
@@ -335,6 +347,7 @@ export async function addTopicPromptsWith(
   texts: string[],
   startRuns?: (promptIds: string[]) => Promise<boolean>,
   engines?: { platforms: string[]; models?: string[] },
+  origin?: { source: 'chat' | 'mcp' | 'topic'; suggested?: readonly string[] },
 ): Promise<AddTopicPromptsResult> {
   const { data: topic, error: topicError } = await supabase
     .from('topics')
@@ -368,6 +381,11 @@ export async function addTopicPromptsWith(
   const tracked = new Set(
     ((existingRead.data ?? []) as { text: string }[]).map((p) => textKey(p.text)),
   );
+  const addedFrom = origin && {
+    source: origin.source,
+    ...(origin.source === 'topic' ? { detail: topic.name as string } : {}),
+  };
+  const suggested = new Set((origin?.suggested ?? []).map(textKey));
   const rows: ImportPromptRow[] = [];
   const skipped: Extract<AddTopicPromptsResult, { ok: true }>['skipped'] = [];
   for (const raw of texts) {
@@ -385,6 +403,7 @@ export async function addTopicPromptsWith(
         platforms,
         models,
         regions: [region],
+        ...(addedFrom && !suggested.has(textKey(text)) ? { addedFrom } : {}),
       });
     }
   }

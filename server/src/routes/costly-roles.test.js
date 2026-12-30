@@ -187,6 +187,11 @@ const ROUTES = [
     'Only admins and managers can generate prompt suggestions.',
   ],
   [
+    `/prompts/by-topic/${BRAND}`,
+    { topicIds: [PROMPT], total: 25 },
+    'Only admins and managers can generate prompt suggestions.',
+  ],
+  [
     '/content/o1/send-webhook',
     {},
     'Only admins and managers can send opportunities to the webhook.',

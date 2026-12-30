@@ -1,20 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
-import { ArrowRight, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { setGuide } from '@/lib/onboarding/guide';
-import { WELCOME_PARAM } from '@/lib/onboarding/two-step-setup';
-import { readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { useTranslations } from 'next-intl';
+import { Loader2 } from 'lucide-react';
 
 /**
  * A brand's first list of suggestions (owner, 2026-12-27): what is being
@@ -48,77 +35,5 @@ export function FirstListWriting() {
         ))}
       </div>
     </div>
-  );
-}
-
-/**
- * The welcome after setup, once the list is there. `count`: the questions
- * listed; `room`: how many the plan can still track, null for no limit;
- * `platforms`: where they are asked, by name. "Show me" starts the guide.
- */
-export function FirstListWelcome({
-  brandId,
-  count,
-  room,
-  platforms,
-}: {
-  brandId: string;
-  count: number;
-  room: number | null;
-  platforms: string[];
-}) {
-  const t = useTranslations('prompts.suggestions.welcome');
-  const format = useFormatter();
-  const [open, setOpen] = useState(() => readUrlParam(WELCOME_PARAM) === '1');
-  const close = () => {
-    setOpen(false);
-    // Off the address too: opening the page again doesn't welcome twice.
-    writeUrlParams({ [WELCOME_PARAM]: '' }, { [WELCOME_PARAM]: '' });
-  };
-  const steps = [
-    t('step1'),
-    platforms.length > 0
-      ? t('step2', { platforms: format.list(platforms, { type: 'conjunction' }) })
-      : t('step2Any'),
-    t('step3'),
-  ];
-  return (
-    <Dialog open={open && count > 0} onOpenChange={(next) => !next && close()}>
-      <DialogContent data-slot="first-list-welcome">
-        <DialogHeader>
-          <DialogTitle className="pe-8 leading-snug">{t('title', { count })}</DialogTitle>
-          <DialogDescription>
-            {room === null ? t('bodyNoLimit') : t('body', { max: room })}
-          </DialogDescription>
-        </DialogHeader>
-        <ol className="space-y-3 text-sm">
-          {steps.map((step, i) => (
-            <li key={i} className="flex items-start gap-2.5">
-              <span
-                aria-hidden
-                className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[11px] font-semibold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
-              >
-                {i + 1}
-              </span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
-        <DialogFooter>
-          <Button variant="outline" onClick={close}>
-            {t('lookAround')}
-          </Button>
-          <Button
-            onClick={() => {
-              close();
-              setGuide(brandId, { step: 'find', off: false });
-            }}
-          >
-            {t('showMe')}
-            <ArrowRight data-icon="inline-end" />
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

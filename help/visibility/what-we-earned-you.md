@@ -4,14 +4,14 @@ route: /dashboard/insights
 keywords: [what we earned you, since you started, visibility gain, rank among competitors, AI visits, share summary, results]
 synonyms: [what did ansvisor achieve, show my boss the results, before and after, how much did visibility grow, proof of value]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.4.0
 approved: false
 sources: [web/messages/en.json]
 ---
-The **What we earned you** card on the **Visibility** page compares where you started with Ansvisor with where you are today: your visibility score, your rank among competitors, and the visits AI assistants sent to your site. It sits below the summary strip, above the metric cards. Every number on it is measured.
+The **What we earned you** card on the **Visibility** page compares where you started with Ansvisor with where you are today: your visibility score, your rank among competitors, and the visits AI assistants sent to your site. It sits under the key metric cards and the trend. Every number on it is measured.
 
 ## Choosing the period
 The pill at the top right picks the period. **Since you started** runs from the day you added the brand to today and says how long that is, such as "30 days" or "3 months". After a year it becomes **Last 12 months**. **This month** runs from the first of the month. The comparison always starts at the period's first days.
@@ -34,4 +34,4 @@ With AI traffic connected, the card shows the visits AI assistants sent to your 
 **Share summary** lets you copy the card's figures as text, or open an e-mail with them to send to your manager. Nothing is sent by Ansvisor itself.
 
 ## Hiding the card
-After a brand's first 14 days, the card starts hidden at the top of Overview: a line names the hidden cards, and **Show** opens them for you on this brand, on every device. The eye icon at the card's top right hides **What we earned you** again. Hiding or showing it changes nothing for your teammates.
+After a brand's first 14 days, the card starts hidden under the key metric cards and the trend: a heading names the hidden cards, and the eye icon beside it opens them for you on this brand, on every device. The eye icon at the card's top right hides **What we earned you** again. Hiding or showing it changes nothing for your teammates.

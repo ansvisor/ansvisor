@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [no ai traffic, cited not clicked, broken ai links, untracked google searches, untracked google queries, own brand name search, showing the last 28 days, pages]
 synonyms: [pages without ai visits, 404 from ai, redirect suggestions, ai taking google clicks]
 plan: all
-updated: 2026-12-26
+updated: 2026-12-28
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -20,6 +20,8 @@ The **Pages** tab of **AI Traffic & Revenue** answers which pages get AI visits,
 - **Traffic, no prompt**: pages AI assistants sent visitors to that no tracked prompt's answer cited.
 - **Broken AI links**: pages AI visitors landed on that don't exist.
 - **All pages**: every page with AI visits, citations, traffic or a sitemap entry in the range.
+
+When Google Analytics runs inside a Shopify custom pixel, it reports the pixel's own long address. Ansvisor reads it as the page the visitor was on, and adds both together. This also covers days already stored.
 
 ## Next steps from a page
 
@@ -39,7 +41,7 @@ Each comes with a suggested **Redirect to**: a **Similar page**, **The page abov
 
 ## Google Search: 28 days or more
 
-Google reports searches about two days late, so a day or a week would be nearly empty. With 24h, 7d or a shorter custom range, the **Google Search** tab reads the last 28 days Google has reported instead, and says **Showing the last 28 days** on top. Its exports and card pictures use the same days, and so does the number of untracked searches under **Key figures** on **Overview**. The other tabs keep the range you picked.
+Google reports searches about two days late, so a day or a week would be nearly empty. With 24h, 7d or a shorter custom range, the **Google Search** tab reads the last 28 days Google has reported instead, and says **Showing the last 28 days** on top. Its exports and card pictures use the same days, and so does the number of untracked searches under **Key metrics** on **Overview**. The other tabs keep the range you picked.
 
 ## Is AI taking Google clicks?
 
@@ -51,4 +53,4 @@ With Search Console connected, **Is AI taking Google clicks?** lists pages whose
 
 ## Your brand's own name in Google searches
 
-Searches that are only your brand's name or web address are left out of the list, its export and the count under **Key figures**. Longer searches that contain the name, such as "acme pricing", stay. Misspellings stay too, because a near name can belong to someone else. To leave one out, add it to **Other names** in **Settings › General**; answers that use it then count as naming your brand.
+Searches that are only your brand's name or web address are left out of the list, its export and the count under **Key metrics**. Longer searches that contain the name, such as "acme pricing", stay. Misspellings stay too, because a near name can belong to someone else. To leave one out, add it to **Other names** in **Settings › General**; answers that use it then count as naming your brand.

@@ -93,8 +93,8 @@ describe('getClosedThisWeekCount', () => {
       ['eq', 'brand_id', 'b1'],
       ['in', 'status', ['completed', 'dismissed']],
       ['is', 'deleted_at', null],
-      // Refreshed ones are counted apart.
-      ['or', 'dismiss_reason.is.null,dismiss_reason.neq.replaced'],
+      // Not the ones the nightly pass closed itself.
+      ['or', 'dismiss_reason.is.null,dismiss_reason.not.in.(replaced,signals_resolved)'],
       ['gte', 'updated_at', '2026-11-14T12:00:00.000Z'],
     ]);
   });

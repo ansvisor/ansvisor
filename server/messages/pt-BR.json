@@ -246,18 +246,72 @@
       "upNext": "Próximos passos: {items}.",
       "moreBrands": "E {count, plural, one {mais # marca} many {mais # marcas} other {mais # marcas}} com novidades nesta semana, no Ansvisor.",
       "button": "Abrir esta semana →",
-      "why": "Toda segunda-feira: visibilidade, tráfego de IA, ações, a Central de ações e rascunhos em um só resumo. Ative ou desative seções em"
+      "why": "Toda segunda-feira: visibilidade, tráfego de IA, ações, a Central de ações e rascunhos em um só resumo. Ative ou desative seções em",
+      "revenueNoCurrency": "{amount} (moeda ainda não conhecida)",
+      "goal": {
+        "line": "{goal} até {date}: agora {now}, {start} no início. {status}.",
+        "open": "Ver a meta",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "Meta: pontuação de visibilidade {target}",
+          "leaderboard_rank": "Meta: {target} no ranking",
+          "share_of_voice": "Meta: {target} de share of voice"
+        },
+        "status": {
+          "on_track": "No ritmo",
+          "behind": "Atrasada",
+          "reached": "Alcançada",
+          "ended": "Prazo encerrado"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# mudança brusca} many {# mudanças bruscas} other {# mudanças bruscas}} nas respostas da IA",
+      "title": "{count, plural, one {Uma mudança brusca} many {# mudanças bruscas} other {# mudanças bruscas}} para {brand}",
+      "line": "Verificado após a última execução da marca, em {day}. Cada mudança se manteve nos últimos 3 ou 7 dias, em comparação com os 28 dias anteriores.",
+      "counts": "{up} em alta · {down} em queda",
+      "you": "sua marca",
+      "rival": "{name}",
+      "aRival": "um concorrente",
+      "metrics": {
+        "visibility": "Visibilidade",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Sentimento negativo",
+        "average_position": "Posição média",
+        "citation_share": "Participação nas citações"
+      },
+      "windows": {
+        "3d": "últimos 3 dias",
+        "7d": "últimos 7 dias"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, subiu de {baseline} ({window}, {answers} respostas).",
+        "fell": "{platform}: {subject}, {metric} {current}, caiu de {baseline} ({window}, {answers} respostas).",
+        "worse": "{platform}: {subject}, {metric} piorou {change} posições, {baseline} → {current} ({window}, {answers} respostas).",
+        "better": "{platform}: {subject}, {metric} melhorou {change} posições, {baseline} → {current} ({window}, {answers} respostas)."
+      },
+      "more": "{count, plural, one {E mais # mudança} many {E mais # mudanças} other {E mais # mudanças}} em Visibilidade da marca.",
+      "button": "Ver as mudanças",
+      "why": "Você recebe este e-mail porque os Alertas de mudança estão ativados para {brand}. No máximo um por dia.",
+      "summaryWeek": "Mudanças bruscas desta semana, cada uma mantida por vários dias:",
+      "summaryMonth": "Mudanças bruscas"
     }
   },
   "autoAudit": {
-    "subject": "Auditoria do site: {summary}",
-    "title": "Auditoria automática concluída",
-    "summary": "{pages, plural, one {# página auditada} many {# páginas auditadas} other {# páginas auditadas}} · {issues, plural, one {# problema crítico} many {# problemas críticos} other {# problemas críticos}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · próxima execução em {date}",
+    "subject": "Auditoria do site: {news}",
+    "newCritical": "{count, plural, one {Novo problema crítico} many {Novos problemas críticos} other {Novos problemas críticos}}: {issues}",
+    "critical": {
+      "ai-bot-access": "rastreadores de IA bloqueados",
+      "json-ld-validity": "dados estruturados corrompidos",
+      "canonical": "problema com canonical ou noindex"
+    },
+    "unreachable": "A auditoria automática não conseguiu auditar nenhuma página",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# página auditada} many {# páginas auditadas} other {# páginas auditadas}} · próxima execução em {date}",
     "failed": "{count, plural, one {# página não pôde ser auditada; ela fica para a próxima execução.} many {# páginas não puderam ser auditadas; elas ficam para a próxima execução.} other {# páginas não puderam ser auditadas; elas ficam para a próxima execução.}}",
     "button": "Abrir Auditoria do site",
-    "footer": "Você está recebendo este e-mail porque os e-mails de auditoria automática estão ativados nas configurações da Auditoria do site.",
+    "footer": "Você está recebendo este e-mail porque os e-mails de auditoria automática estão ativados nas configurações da Auditoria do site. Ele só chega quando uma execução encontra um novo problema crítico ou não consegue auditar nenhuma página.",
     "change": "Alterá-los"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "Entre {plan}, alguns ainda estão trabalhando: aqui está onde cada um está agora. Eles continuam."
   },
   "pulse": {
+    "samePrompts": "Calculado com os prompts consultados nas duas semanas.",
     "titleWeek": "Weekly Pulse",
     "titleDay": "Daily Pulse",
     "windowWeek": "nos últimos 7 dias",

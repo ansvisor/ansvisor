@@ -31,6 +31,13 @@ export const SERVER_ACTIVITY_ACTIONS = [
   'integration.connected',
   'integration.changed',
   'integration.disconnected',
+  // How the workspace is used (#3891, activity-usage.js), on the plans with the log.
+  'content.written',
+  'suggestion.accepted',
+  'suggestion.dismissed',
+  'site_audit.started',
+  'export.sent',
+  'import.added',
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

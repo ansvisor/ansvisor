@@ -51,6 +51,7 @@ const ga = (over: Partial<SourceState> = {}): SourceState => ({
 const conversions = (over: Partial<TrafficConversions> = {}): TrafficConversions => ({
   aiVisits: 64,
   hasRevenue: false,
+  currency: null,
   widened: false,
   pageCount: 2,
   answerCount: 1,
@@ -153,10 +154,11 @@ describe('ConversionsSection', () => {
   });
 
   it('adds revenue and ranks by it when the property reports purchases', async () => {
-    getTrafficConversions.mockResolvedValue(conversions({ hasRevenue: true }));
+    getTrafficConversions.mockResolvedValue(conversions({ hasRevenue: true, currency: 'EUR' }));
     await render();
     expect(text()).toContain('Ranked by revenue from AI visits');
-    expect(rows(0)[0]).toEqual(['/gifts', '50', '5', '121', '8%', 'ChatGPT']);
+    expect(text()).toContain("Revenue in EUR, your Google Analytics property's currency.");
+    expect(rows(0)[0]).toEqual(['/gifts', '50', '5', '€121', '8%', 'ChatGPT']);
   });
 
   it('says when a thin range read the last 30 days instead', async () => {

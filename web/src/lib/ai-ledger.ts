@@ -2,7 +2,7 @@
  * AI Traffic › Revenue ledger (00612): the orders, forms and deals AI
  * assistants brought, in one list, each tied to the last change shipped on
  * its page. The orders and forms are the tracking snippet's and the Shopify
- * pixel's (00286); Google Analytics' AI purchases join by day and platform
+ * pixel's (00286); Google Analytics' AI purchases join by day, platform and page
  * only when neither credited an order with a value in the range, so an
  * order is counted once, and its other key events (00614) only when neither
  * counted a conversion at all; HubSpot's AI-sourced deals come with the
@@ -20,6 +20,7 @@ import { percentChange } from '@/lib/format';
 import { proofTagOf, type ProofTag } from '@/lib/impact/proof';
 import { OUTCOMES, type ImpactOutcome } from '@/lib/impact/report';
 import { actionCode } from '@/lib/action-center/action-ref';
+import type { OrderNote } from '@/lib/one-order';
 import { getPlatformName } from '@/lib/traffic-platforms';
 
 /** The records the tab reads at most: it lists and pages these; the counts cover every one. */
@@ -70,7 +71,7 @@ export interface LedgerEntry {
   status: DealStatus | null;
   /** The AI platform's key (chatgpt.com), or the raw source the list doesn't name. */
   aiSource: string | null;
-  /** The page the AI visit landed on, as a key ("/gift-guide"); null for Analytics' days. */
+  /** The page the AI visit landed on, as a key ("/gift-guide"); null when Analytics names none. */
   landing: string | null;
   /** Null when sent without a value (or, for an order, without its currency). */
   value: number | null;
@@ -81,9 +82,9 @@ export interface LedgerEntry {
   goal: string | null;
   /** The form's or the call's own name ("pricing-demo"). */
   label: string | null;
-  /** Analytics' purchases that day, for a ga_day. */
+  /** Analytics' purchases that day on that page, for a ga_day. */
   purchases: number | null;
-  /** Analytics' key events that day less its purchases, for a ga_key. */
+  /** Analytics' key events that day on that page less its purchases, for a ga_key. */
   keyEvents: number | null;
   change: LedgerChange | null;
 }
@@ -117,11 +118,17 @@ export interface LedgerTotals {
     won: Money[];
     open: Money[];
   } | null;
-  /** Google Analytics' AI purchases, when the list holds its days; revenue has no currency. */
+  /** Google Analytics' AI purchases, when the list holds its days. */
   ga: {
     purchases: number;
     revenue: number;
+    /** Analytics' own AI sessions in the range (00760): what its revenue is divided by. */
+    sessions: number | null;
+    /** The property's currency (00755); null while it isn't known. */
+    currency: string | null;
     prev: { purchases: number; revenue: number } | null;
+    /** One order that makes much of the revenue or its change (one-order.ts). */
+    oneOrder?: OrderNote | null;
   } | null;
   /**
    * Google Analytics' key events from AI sessions less its purchases, when
@@ -210,8 +217,12 @@ function entryOf(r: Record<string, unknown>): LedgerEntry | null {
   };
 }
 
-/** ai_revenue_ledger's jsonb as the tab reads it; null for an answer without one (no access). */
-export function parseAiLedger(raw: unknown): AiLedger | null {
+/**
+ * ai_revenue_ledger's jsonb as the tab reads it; null for an answer without one (no access).
+ * `gaCurrency` is the Analytics property's (brands.ga_currency): the function leaves its
+ * purchases without one.
+ */
+export function parseAiLedger(raw: unknown, gaCurrency: string | null = null): AiLedger | null {
   if (!isRecord(raw)) return null;
   const counts = isRecord(raw.counts) ? raw.counts : {};
   const totals = isRecord(raw.totals) ? raw.totals : {};
@@ -226,7 +237,8 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
   return {
     entries: list(raw.entries)
       .map(entryOf)
-      .filter((e): e is LedgerEntry => e !== null),
+      .filter((e): e is LedgerEntry => e !== null)
+      .map((e) => (e.kind === 'ga_day' ? { ...e, currency: e.currency ?? gaCurrency } : e)),
     counts: {
       order: num(counts.order),
       form: num(counts.form),
@@ -266,6 +278,8 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
         ? {
             purchases: num(ga.purchases),
             revenue: num(ga.revenue),
+            sessions: maybeNum(ga.sessions),
+            currency: gaCurrency,
             prev: gaPrev
               ? { purchases: num(gaPrev.purchases), revenue: num(gaPrev.revenue) }
               : null,
@@ -276,7 +290,7 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
         top && str(top.page)
           ? {
               page: String(top.page),
-              currency: str(top.currency),
+              currency: str(top.currency) ?? (ga ? gaCurrency : null),
               revenue: num(top.revenue),
               orders: num(top.orders),
             }
@@ -351,13 +365,13 @@ export function moneyChange(
 /**
  * The orders the tab's first card and sentence count: the snippet's and the
  * pixel's, or Google Analytics' purchases when the list holds its days
- * (then the snippet's orders without a value are listed, never added: they
- * may be the same purchases).
+ * (then the snippet's orders without a value are left out: they may be the
+ * same purchases, 00762).
  */
 export interface OrderFigures {
   via: 'snippet' | 'ga4';
   count: number;
-  /** Per currency; Analytics' revenue is one amount without one. */
+  /** Per currency; Analytics' revenue is one amount, in its property's (null: not known). */
   revenue: Money[];
   /** The count before; null when there is nothing to compare with. */
   prevCount: number | null;
@@ -371,7 +385,8 @@ export function orderFigures(ledger: AiLedger): OrderFigures {
     return {
       via: 'ga4',
       count: ga.purchases,
-      revenue: ga.revenue > 0 ? [{ currency: null, amount: ga.revenue, count: ga.purchases }] : [],
+      revenue:
+        ga.revenue > 0 ? [{ currency: ga.currency, amount: ga.revenue, count: ga.purchases }] : [],
       prevCount: ga.prev?.purchases ?? null,
       revenueChange: ga.prev ? percentChange(ga.revenue, ga.prev.revenue) : null,
     };
@@ -402,6 +417,44 @@ export function formFigures(ledger: AiLedger): FormFigures {
   const { gaKeys, forms } = ledger.totals;
   if (gaKeys) return { via: 'ga4', count: gaKeys.keyEvents, prevCount: gaKeys.prev };
   return { via: 'snippet', count: forms.count, prevCount: forms.prev };
+}
+
+const FORM_GOALS = ['signup', 'demo', 'newsletter', 'custom'] as const;
+export type FormGoal = (typeof FORM_GOALS)[number];
+/** A form's goal as the ledger names it; another name counts as custom, as the snippet files it. */
+export const formGoalOf = (goal: string | null): FormGoal =>
+  (FORM_GOALS as readonly string[]).includes(goal ?? '') ? (goal as FormGoal) : 'custom';
+
+/** The snippet's forms by goal as the ledger names them, the most first. */
+export function leadGoals(ledger: AiLedger): { goal: FormGoal; count: number }[] {
+  const counts = new Map<FormGoal, number>();
+  for (const g of ledger.totals.forms.goals) {
+    const goal = formGoalOf(g.goal);
+    counts.set(goal, (counts.get(goal) ?? 0) + g.count);
+  }
+  return [...counts]
+    .map(([goal, count]) => ({ goal, count }))
+    .sort((a, b) => b.count - a.count || a.goal.localeCompare(b.goal));
+}
+
+/**
+ * The landing page most of the snippet's forms started on; null without one,
+ * or when the list doesn't hold every form of the range (LEDGER_LIMIT).
+ */
+export function leadsTopPage(ledger: AiLedger): { page: string; count: number } | null {
+  const forms = ledger.entries.filter((e) => e.kind === 'form');
+  if (forms.length === 0 || forms.length < ledger.counts.form) return null;
+  const counts = new Map<string, number>();
+  for (const { landing } of forms) {
+    if (landing) counts.set(landing, (counts.get(landing) ?? 0) + 1);
+  }
+  const [top] = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return top ? { page: top[0], count: top[1] } : null;
+}
+
+/** HubSpot's deals once it is connected for the brand: without a CRM there is nothing to show. */
+export function connectedDeals(ledger: AiLedger): LedgerTotals['deals'] {
+  return ledger.totals.deals?.connected ? ledger.totals.deals : null;
 }
 
 /** Every record in the range, past the limit read. */
@@ -445,7 +498,7 @@ export interface LedgerSummary {
 export function ledgerSummary(ledger: AiLedger): LedgerSummary {
   const orders = orderFigures(ledger);
   const forms = formFigures(ledger);
-  // Analytics' revenue is one amount without a currency; the snippet's, one per currency.
+  // Analytics' revenue is one amount, its currency known or not; the snippet's, one per currency.
   const money = orders.via === 'ga4' ? (orders.revenue[0] ?? null) : mainMoney(orders.revenue);
   const currencies = orders.revenue.filter((m) => m.currency !== null).length;
   const deals = ledger.totals.deals;
@@ -468,6 +521,63 @@ export function ledgerSummary(ledger: AiLedger): LedgerSummary {
   };
 }
 
+/** Which of the list's columns have anything to show: an empty one is left out, with a line saying what fills it. */
+export function ledgerColumns(entries: readonly LedgerEntry[]): {
+  landing: boolean;
+  change: boolean;
+  /** Only when the records have more than one: a single source is said once, under the table. */
+  source: boolean;
+} {
+  return {
+    source: new Set(entries.map((e) => e.source)).size > 1,
+    landing: entries.some((e) => e.landing !== null),
+    change: entries.some((e) => e.change !== null),
+  };
+}
+
+/** Records shown under one day's heading. */
+export interface LedgerDay {
+  /** The day as `dayOf` gives it. */
+  day: string;
+  entries: LedgerEntry[];
+  /**
+   * The day's orders per currency, over every record kept, not the page
+   * alone. Deals and forms aren't in it: they're never added to orders.
+   */
+  revenue: { currency: string | null; amount: number }[];
+}
+
+/**
+ * The page's records under their days, in the order they come, each day with
+ * its total. `dayOf` names a record's day on the reader's clock; `all` is
+ * every record the filters keep, so a day split over two pages has one total.
+ * `partial` is a day the list holds only part of: it gets no total.
+ */
+export function ledgerDays(
+  page: readonly LedgerEntry[],
+  all: readonly LedgerEntry[],
+  dayOf: (entry: LedgerEntry) => string,
+  partial: string | null = null,
+): LedgerDay[] {
+  const days = new Map<string, LedgerDay>();
+  for (const entry of page) {
+    const day = dayOf(entry);
+    const group = days.get(day);
+    if (group) group.entries.push(entry);
+    else days.set(day, { day, entries: [entry], revenue: [] });
+  }
+  for (const entry of all) {
+    if (entry.value === null || filterKindOf(entry.kind) !== 'order') continue;
+    const day = dayOf(entry);
+    const group = days.get(day);
+    if (!group || day === partial) continue;
+    const sum = group.revenue.find((r) => r.currency === entry.currency);
+    if (sum) sum.amount += entry.value;
+    else group.revenue.push({ currency: entry.currency, amount: entry.value });
+  }
+  return [...days.values()];
+}
+
 // ─── The list ─────────────────────────────────────────────────────────────────
 
 /** The list's kind chips: Analytics' purchase days are orders, its key-event days forms. */
@@ -487,6 +597,8 @@ export function filterKindCount(ledger: AiLedger, kind: LedgerFilterKind): numbe
 
 export interface LedgerFilters {
   kind: LedgerFilterKind;
+  /** A form's goal, as formGoalOf names it; none for every one. */
+  goal?: FormGoal;
   /** An AI source's key; empty for all. */
   aiSource: string;
   search: string;
@@ -495,11 +607,12 @@ export interface LedgerFilters {
 /** The records a kind, an AI source and a search keep: the page, the label, the source or the change. */
 export function filterLedger(
   entries: readonly LedgerEntry[],
-  { kind, aiSource, search }: LedgerFilters,
+  { kind, goal, aiSource, search }: LedgerFilters,
 ): LedgerEntry[] {
   const needle = search.trim().toLowerCase();
   return entries.filter((e) => {
     if (kind !== 'all' && filterKindOf(e.kind) !== kind) return false;
+    if (goal && formGoalOf(e.goal) !== goal) return false;
     if (aiSource && e.aiSource !== aiSource) return false;
     if (!needle) return true;
     return [

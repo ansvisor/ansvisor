@@ -1,4 +1,5 @@
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { withoutAnswerSources } from '@/lib/answer-sources';
+import { cleanAnswerText } from '@/lib/answer-text';
 
 /**
  * Finding a brand's or competitor's name in an AI answer the way tracking
@@ -6,7 +7,7 @@ import { stripEntityMarkup } from '@/lib/entity-markup';
  * case-insensitive whole word, with a Unicode boundary only on a side where
  * the name ends in a letter or number of a space-separated script, in the
  * answer as its reader sees it (ChatGPT's entity tags read as their names,
- * links as their labels, bare URLs dropped).
+ * links as their labels, bare URLs dropped, Google AI Mode's sources left out).
  */
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
@@ -30,6 +31,20 @@ function namesRegex(terms: string[]): RegExp | null {
     (a, b) => b.length - a.length,
   );
   return unique.length > 0 ? new RegExp(unique.map(namePattern).join('|'), 'giu') : null;
+}
+
+/**
+ * A site's name by its first part, "Acme" for "acme.com", as tracking counts
+ * it (server/src/lib/site-names.js, which also decides whether it counts):
+ * only for quoting, and marking the name in, an answer that names the brand no
+ * other way.
+ */
+function siteStemRegex(terms: string[]): RegExp | null {
+  const stems = terms
+    .map((t) => /^([\p{L}\p{N}][\p{L}\p{N}-]{2,})(?:\.[a-z]{2,}){1,2}$/iu.exec(t.trim())?.[1])
+    .filter((stem): stem is string => !!stem)
+    .map((stem) => stem[0].toUpperCase() + stem.slice(1).toLowerCase());
+  return stems.length > 0 ? new RegExp([...new Set(stems)].map(namePattern).join('|'), 'gu') : null;
 }
 
 /** Whether a text names one of the terms, as tracking finds a name. */
@@ -83,7 +98,7 @@ function tablesAsProse(text: string): string {
  */
 export function answerProse(response: string): string {
   return tablesAsProse(
-    stripUrls(stripEntityMarkup(response)).replace(
+    stripUrls(withoutAnswerSources(cleanAnswerText(response))).replace(
       /^[ \t]*(?:#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+)/gm,
       '',
     ),
@@ -103,7 +118,7 @@ const EXCERPT_RADIUS = 110;
  */
 export function mentionExcerpt(response: string, brandTerms: string[]): string {
   const prose = answerProse(response);
-  const match = namesRegex(brandTerms)?.exec(prose);
+  const match = namesRegex(brandTerms)?.exec(prose) ?? siteStemRegex(brandTerms)?.exec(prose);
   if (!match) return cut(prose, 0, EXCERPT_RADIUS * 2);
   return cut(prose, match.index - EXCERPT_RADIUS, match.index + match[0].length + EXCERPT_RADIUS);
 }
@@ -135,39 +150,51 @@ export interface TextSegment {
 /**
  * A text split around the names in it, for highlighting: the brand's names
  * and the competitors'. The longer name wins where two overlap, and a name
- * on both lists counts as the brand's.
+ * on both lists counts as the brand's. A text that names a brand called
+ * after its site no other way has the site's first part marked ("Acme").
  */
 export function highlightSegments(
   text: string,
   names: { brand: string[]; competitors: string[] },
 ): TextSegment[] {
-  return nameSegmenter(names)(text);
+  return nameSegmenter(names, { stems: !namesAny(text, names.brand) })(text);
 }
 
 /**
  * highlightSegments with its pattern built once, for splitting many texts
- * by the same names (every text node of a long answer).
+ * by the same names (every text node of a long answer). `stems` also marks a
+ * site's name by its first part, for an answer that names the brand no other
+ * way.
  */
-export function nameSegmenter(names: {
-  brand: string[];
-  competitors: string[];
-}): (text: string) => TextSegment[] {
+export function nameSegmenter(
+  names: { brand: string[]; competitors: string[] },
+  { stems = false }: { stems?: boolean } = {},
+): (text: string) => TextSegment[] {
   const brand = new Set(names.brand.map((n) => n.trim().toLowerCase()).filter(Boolean));
   const regex = namesRegex([...names.brand, ...names.competitors]);
-  return (text) => {
-    if (!regex || !text) return text ? [{ text }] : [];
+  const stem = stems ? siteStemRegex(names.brand) : null;
+  const split = (
+    text: string,
+    pattern: RegExp | null,
+    kindOf: (name: string) => MentionKind,
+  ): TextSegment[] => {
+    if (!pattern || !text) return text ? [{ text }] : [];
     const segments: TextSegment[] = [];
     let last = 0;
-    for (const match of text.matchAll(regex)) {
+    for (const match of text.matchAll(pattern)) {
       const at = match.index ?? 0;
       if (at > last) segments.push({ text: text.slice(last, at) });
-      segments.push({
-        text: match[0],
-        kind: brand.has(match[0].toLowerCase()) ? 'brand' : 'competitor',
-      });
+      segments.push({ text: match[0], kind: kindOf(match[0]) });
       last = at + match[0].length;
     }
     if (last < text.length) segments.push({ text: text.slice(last) });
     return segments;
+  };
+  return (text) => {
+    const named = split(text, regex, (name) =>
+      brand.has(name.toLowerCase()) ? 'brand' : 'competitor',
+    );
+    if (!stem) return named;
+    return named.flatMap((part) => (part.kind ? [part] : split(part.text, stem, () => 'brand')));
   };
 }

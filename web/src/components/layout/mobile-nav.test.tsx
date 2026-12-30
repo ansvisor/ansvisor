@@ -209,9 +209,15 @@ describe('MobileNav', () => {
       expect(document.querySelector('[data-nav-group="Analytics"]')?.textContent).toBe(
         'Analytics & Data',
       );
-      expect(document.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
-        'Track · measure · discover',
-      );
+      // A phone has no hover: a tap on the (i) opens a small box, never a line in the menu.
+      const hint = () => document.querySelector('[data-nav-group-hint="Analytics"]');
+      expect(hint()).toBeNull();
+      const about = document.querySelector<HTMLButtonElement>(
+        'button[aria-label="About Analytics & Data"]',
+      )!;
+      await act(async () => about.click());
+      expect(hint()?.textContent).toBe('Track · measure · discover');
+      expect(hint()?.closest('nav')).toBeNull();
     });
 
     it('marks Chat as the mode on Chat', async () => {
@@ -337,11 +343,23 @@ describe('MobileNav', () => {
     expect(document.body.textContent).not.toContain('Soon');
   });
 
-  it('has Guide first at its foot, whatever menu access hides', async () => {
+  it('has Guide last of its foot’s rows, whatever menu access hides', async () => {
     await open(['reports']);
     const guide = link('/dashboard/guide');
     expect(guide?.closest('nav')).toBeNull();
-    expect(guide?.parentElement?.firstElementChild).toBe(guide);
+    expect(guide?.nextElementSibling?.getAttribute('data-slot')).toBe('mobile-nav-foot-buttons');
+  });
+
+  it('has Integrations right above MCP at its foot, and closes when it is picked', async () => {
+    await open([], true);
+    const row = link('/dashboard/settings/integrations') as HTMLAnchorElement;
+    expect(row.textContent).toBe('Integrations');
+    expect(row.closest('nav')).toBeNull();
+    expect(row.previousElementSibling?.getAttribute('href')).toBe('/dashboard/chat');
+    expect(row.nextElementSibling?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+    row.addEventListener('click', (e) => e.preventDefault());
+    await act(async () => row.click());
+    expect(link('/dashboard/settings/integrations')).toBeNull();
   });
 
   // Connect AI apps (MCP): under the menu, as the sidebar has it.

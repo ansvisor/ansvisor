@@ -37,6 +37,7 @@ const getTopicMap = vi.fn(async () => ({
   prompts: [],
   links: [{ topicId: 't1', domain: 'acme.example', citations: 6 }],
   siteKinds: { 'acme.example': 'you' },
+  siteTotals: {},
 }));
 // The leaderboard's rows: none unless a test gives some.
 let topicRows: Record<string, unknown>[] = [];
@@ -635,7 +636,7 @@ describe('Delete topic in a row\'s "…" menu', () => {
     expect(getPromptCountByTopic).toHaveBeenCalledExactlyOnceWith('b1', 't1');
     expect(dialog()?.textContent).toContain('Delete the topic "Espresso"?');
     expect(dialog()?.textContent).toContain(
-      "3 prompts are in this topic. They aren't deleted: they keep their tracking and results, and move to prompts without a topic. You can undo for 10 seconds.",
+      "3 prompts are in this topic. They aren't deleted: they keep their tracking and results, and move to prompts without a topic. You can restore it from Settings › Trash for 30 days.",
     );
     expect(deleteTopic).not.toHaveBeenCalled();
   });

@@ -18,6 +18,7 @@ import {
 } from './improve-cost.js';
 import { FAQ_PAGES_PER_CONTENT } from '../config/faqs.js';
 import { effectiveModelId, isLocalModel } from './local-model.js';
+import { jobSettingOf } from './automation-jobs.js';
 import { logger } from './logger.js';
 import { chatAgenticEnabled } from './chat-flag.js';
 import { creditRoomUsd, creditsLeftUsd, drawCredits } from './ai-credits.js';
@@ -103,6 +104,26 @@ function noPlanOf(org) {
 const noPlanMark = (plan) => (plan.noPlan ? { noPlan: true } : {});
 
 /**
+ * The plan with what staff set for the workspace's Site Audits (00631,
+ * `automation_settings.site_audit`): a monthly cap, over every audit of the
+ * month, the customer's own too, and never above the plan's own limit; and
+ * whether its automatic runs are turned off. `auditSetting` keeps the plan's
+ * own limit, which decides whether automatic runs are on by default: capping
+ * an unlimited plan must not start them.
+ */
+export function applyAuditSetting(plan, settings) {
+  const { enabled, monthlyCap } = jobSettingOf(settings, 'site_audit');
+  if (enabled && monthlyCap === null) return plan;
+  const own = plan.limits.maxSiteAudits;
+  const max = monthlyCap === null ? own : own === -1 ? monthlyCap : Math.min(own, monthlyCap);
+  return {
+    ...plan,
+    auditSetting: { autoOff: !enabled, ownLimit: own },
+    limits: { ...plan.limits, maxSiteAudits: max },
+  };
+}
+
+/**
  * Resolve an organization's plan directly by org id.
  * Self-hosted → returns self_hosted plan (unlimited).
  *
@@ -115,7 +136,7 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
   const { data: org } = await supabaseAdmin
     .from('organizations')
     .select(
-      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan, no_card_trial_extended_at',
+      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan, no_card_trial_extended_at, automation_settings',
     )
     .eq('id', orgId)
     .single();
@@ -138,7 +159,10 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
     applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org),
     org,
   );
-  return applyTopUps(plan, await topUpsThisPeriod(orgId, org));
+  return applyTopUps(
+    applyAuditSetting(plan, org.automation_settings),
+    await topUpsThisPeriod(orgId, org),
+  );
 }
 
 /**
@@ -156,7 +180,7 @@ async function topUpsThisPeriod(orgId, org, now = new Date()) {
         : startOfCurrentMonth(now);
     const { data, error } = await supabaseAdmin
       .from('usage_top_ups')
-      .select('ai_usd, briefs, opportunities, multiplier')
+      .select('ai_usd, briefs, opportunities, site_audits, multiplier')
       .eq('organization_id', orgId)
       .gte('paid_at', since.toISOString())
       .is('refunded_at', null);
@@ -167,9 +191,10 @@ async function topUpsThisPeriod(orgId, org, now = new Date()) {
         aiUsd: sum.aiUsd + (Number(row.ai_usd) || 0),
         briefs: sum.briefs + (Number(row.briefs) || 0),
         opportunities: sum.opportunities + (Number(row.opportunities) || 0),
+        siteAudits: sum.siteAudits + (Number(row.site_audits) || 0),
         multiplier: sum.multiplier + (Number(row.multiplier) || 0),
       }),
-      { aiUsd: 0, briefs: 0, opportunities: 0, multiplier: 0 },
+      { aiUsd: 0, briefs: 0, opportunities: 0, siteAudits: 0, multiplier: 0 },
     );
   } catch (err) {
     logger.error({ err, orgId }, '[plan-guard] AI top-ups not read; the plan counts none');
@@ -179,21 +204,25 @@ async function topUpsThisPeriod(orgId, org, now = new Date()) {
 
 /**
  * The plan with this period's AI top-ups (00546): their AI dollars on the
- * monthly AI budget, their briefs and opportunities on the month's limits.
- * An unlimited limit (-1) stays so. `topUp` marks the plan with the "+Nx"
- * bought this period, for what shows it.
+ * monthly AI budget, their briefs, opportunities and Site Audits (00749) on
+ * the month's limits. An unlimited limit (-1) stays so. `topUp` marks the
+ * plan with the "+Nx" bought this period, for what shows it, and the Site
+ * Audits it added (0 on an unlimited plan).
  */
 export function applyTopUps(plan, topUps) {
   if (!topUps) return plan;
   const add = (base, extra) => (typeof base !== 'number' || base === -1 ? base : base + extra);
+  const audits = plan.limits.maxSiteAudits;
+  const siteAudits = typeof audits === 'number' && audits !== -1 ? (topUps.siteAudits ?? 0) : 0;
   return {
     ...plan,
-    topUp: { multiplier: topUps.multiplier },
+    topUp: { multiplier: topUps.multiplier, siteAudits },
     limits: {
       ...plan.limits,
       improveMonthlyBudgetUsd: add(plan.limits.improveMonthlyBudgetUsd, topUps.aiUsd),
       maxBriefGenerations: add(plan.limits.maxBriefGenerations, topUps.briefs),
       maxOpportunitiesPerMonth: add(plan.limits.maxOpportunitiesPerMonth, topUps.opportunities),
+      maxSiteAudits: add(audits, siteAudits),
     },
   };
 }
@@ -1187,7 +1216,13 @@ async function readSiteAuditSettings(orgId) {
  * each run's share, the five runs and which are recorded, the share the runs
  * still to come keep out of the user's pool, and the run whose turn it is.
  */
-async function siteAuditAutoStatus(orgId, limit, periodStart, now, { noPlan = false } = {}) {
+async function siteAuditAutoStatus(
+  orgId,
+  limit,
+  periodStart,
+  now,
+  { noPlan = false, off = false, ownLimit = limit } = {},
+) {
   const [settings, { data: runRows, error }] = await Promise.all([
     readSiteAuditSettings(orgId),
     supabaseAdmin
@@ -1199,7 +1234,9 @@ async function siteAuditAutoStatus(orgId, limit, periodStart, now, { noPlan = fa
   if (error) throw new Error(error.message);
 
   // No plan, no runs: the morning sweep skips an organization without one.
-  const enabled = !noPlan && autoAuditEnabled(settings.autoAudit, limit);
+  // Nor where staff turned them off. The default follows the plan's own
+  // limit, not a cap staff put on it.
+  const enabled = !noPlan && !off && autoAuditEnabled(settings.autoAudit, ownLimit);
   const perRun = perRunSlots(limit);
   const periodEnd = shiftMonthClamped(periodStart, 1);
   const schedule = runSchedule(periodStart, periodEnd);
@@ -1234,21 +1271,35 @@ async function siteAuditAutoStatus(orgId, limit, periodStart, now, { noPlan = fa
 /**
  * The org's Site Audit quota this period: completed and running audits
  * against plan.limits.maxSiteAudits (Starter 100, Growth 500,
- * Enterprise/Self-hosted unlimited), and the auto-audit share. `readOnly` as
+ * Enterprise/Self-hosted unlimited; content packs paid this period add to
+ * it), and the auto-audit share. The share is the plan's own: `extra`, the
+ * audits content packs added, are all the user's. `readOnly` as
  * resolveOrgPlanByOrgId: without an active plan, a limit of 0 and no runs.
  */
 async function siteAuditQuota(orgId, now, { readOnly = false } = {}) {
   const plan = await resolveOrgPlanByOrgId(orgId, { readOnly });
   const limit = plan.limits.maxSiteAudits;
+  const extra = plan.topUp?.siteAudits ?? 0;
   const periodStart = await quotaPeriodStart(orgId, now);
   const [{ used, autoUsed }, running, autoRunning, auto] = await Promise.all([
     limit === -1 ? { used: 0, autoUsed: 0 } : countSiteAuditUsage(orgId, periodStart),
     limit === -1 ? 0 : countRunningSiteAudits(orgId),
     limit === -1 ? 0 : countRunningSiteAudits(orgId, 'auto'),
-    siteAuditAutoStatus(orgId, limit, periodStart, now, { noPlan: plan.noPlan === true }),
+    siteAuditAutoStatus(orgId, limit - extra, periodStart, now, {
+      noPlan: plan.noPlan === true,
+      off: plan.auditSetting?.autoOff,
+      ownLimit: plan.auditSetting?.ownLimit,
+    }),
   ]);
   // The quota card tells the runs' audits (done and running) from the user's.
-  return { plan, limit, used, running, auto: { ...auto, used: autoUsed, running: autoRunning } };
+  return {
+    plan,
+    limit,
+    extra,
+    used,
+    running,
+    auto: { ...auto, used: autoUsed, running: autoRunning },
+  };
 }
 
 /**
@@ -1301,19 +1352,23 @@ export async function enforceSiteAuditQuota(
 
 /**
  * Get current Site Audit quota status without enforcing.
- * Returns { used, running, limit, remaining, auto }: remaining is the user's
+ * Returns { used, running, limit, extra, remaining, auto }: extra is the part
+ * of limit content packs added this period (left out at 0); remaining is the user's
  * pool, with running audits and the auto-audit runs still to come taken out;
  * auto is where auto-audit stands (siteAuditAutoStatus, plus what its runs
  * used this period and have running). `readOnly` as siteAuditQuota, with
  * `noPlan: true`.
  */
 export async function getSiteAuditQuotaStatus(orgId, { now = new Date(), readOnly = false } = {}) {
-  const { plan, limit, used, running, auto } = await siteAuditQuota(orgId, now, { readOnly });
+  const { plan, limit, extra, used, running, auto } = await siteAuditQuota(orgId, now, {
+    readOnly,
+  });
   if (limit === -1) return { used: 0, running: 0, limit: -1, remaining: -1, auto };
   return {
     used,
     running,
     limit,
+    ...(extra > 0 ? { extra } : {}),
     remaining: Math.max(0, limit - used - running - auto.reserved),
     auto,
     ...noPlanMark(plan),

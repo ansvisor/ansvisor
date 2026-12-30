@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Check, FileUp, Layers, ListChecks, Loader2, Square, X } from 'lucide-react';
+import { NoKeywordList } from '@/components/onboarding-guide/no-keyword-list';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -33,10 +34,12 @@ import { getLatestKeywordImport } from '@/lib/prompt-tab-reads';
 import { ROUNDS_PER_DAY } from '@/lib/prompts/keyword-import-rounds';
 import { readKeywordFile } from '@/lib/keyword-file';
 import { KeywordGroupsStep, POLL_MS, useImportFailure } from './_keyword-groups';
+import { KeywordListStep } from './_keyword-list';
 
 /**
  * Prompts › Suggestions › Find New Prompts › Your own keywords (#3645,
- * 00731): a pasted list, or a keyword file, turned into prompt suggestions.
+ * 00731): the brand's keywords (_keyword-list.tsx), and with none yet, or to
+ * add more, a pasted list or a keyword file, turned into prompt suggestions.
  * The list is read here, in the browser, and its keywords sent in parts; the
  * API groups them with no model, the window shows the groups
  * (_keyword-groups.tsx), and only the ones kept are written, in the
@@ -58,7 +61,7 @@ export function KeywordImportDialog({
   brandId: string;
   /** The page's language when it isn't the brand's; the brand's otherwise. */
   language?: string;
-  /** An import whose groups wait: the window opens on them. */
+  /** An import whose groups wait: the window opens on them; without one, on the brand's keywords. */
   importId?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -72,13 +75,14 @@ export function KeywordImportDialog({
   const pasteHintId = useId();
   // The list sent from this window, while its groups show.
   const [sentId, setSentId] = useState<string | null>(null);
+  // The brand's keywords, or the step that adds some: `first` when it has none yet.
+  const [step, setStep] = useState<'list' | 'add' | 'first'>('list');
   const [mode, setMode] = useState<Mode>('paste');
   const [fileName, setFileName] = useState<string | null>(null);
   const [pasted, setPasted] = useState('');
   const [read, setRead] = useState<KeywordFile | null>(null);
   const [reading, setReading] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
-  const [perGroup, setPerGroup] = useState<3 | 5>(5);
   // Auto takes a group's stage from its keywords; ticked ones hold it to those.
   const [auto, setAuto] = useState(true);
   const [ticked, setTicked] = useState<FunnelStage[]>([...FUNNEL_STAGES]);
@@ -131,7 +135,6 @@ export function KeywordImportDialog({
       fileName: mode === 'file' ? (fileName ?? undefined) : undefined,
       language,
       stages: auto ? [...FUNNEL_STAGES] : ticked,
-      promptsPerGroup: perGroup,
     }).catch(() => NO_ANSWER);
     if (!created.ok) {
       setSending(null);
@@ -161,7 +164,12 @@ export function KeywordImportDialog({
   const close = () => {
     if (sending) return;
     reset();
+    setStep('list');
     onOpenChange(false);
+  };
+  const writing = () => {
+    close();
+    onStarted();
   };
   const shownId = sentId ?? importId;
 
@@ -179,10 +187,24 @@ export function KeywordImportDialog({
             importId={shownId}
             onBack={sentId ? () => setSentId(null) : undefined}
             onClose={close}
-            onWriting={() => {
-              close();
-              onStarted();
-            }}
+            onWriting={writing}
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  if (step === 'list') {
+    return (
+      <Dialog open={open} onOpenChange={(next) => !next && close()}>
+        <DialogContent className="sm:max-w-3xl" data-slot="keyword-import-dialog">
+          <KeywordListStep
+            key={brandId}
+            brandId={brandId}
+            onAdd={() => setStep('add')}
+            onEmpty={() => setStep('first')}
+            onClose={close}
+            onWriting={writing}
           />
         </DialogContent>
       </Dialog>
@@ -191,13 +213,23 @@ export function KeywordImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent className="sm:max-w-xl" data-slot="keyword-import-dialog">
+      <DialogContent
+        // On a low screen it scrolls: its × and Group were off the screen.
+        className="max-h-[calc(100dvh-1rem)] overflow-y-auto sm:max-w-xl"
+        data-slot="keyword-import-dialog"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5">
             {t('title')}
-            <InfoTip label={t('infoLabel')} text={[t('info'), t('infoVolume'), t('infoLimit')]} />
+            <InfoTip
+              label={t('infoLabel')}
+              text={[t('info'), t('infoVolume'), t('infoLimit', { rounds: ROUNDS_PER_DAY })]}
+            />
           </DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
+          <DialogDescription>
+            {t('description')}
+            {step === 'add' && ` ${t('pick.addHint')}`}
+          </DialogDescription>
         </DialogHeader>
 
         <div
@@ -263,43 +295,59 @@ export function KeywordImportDialog({
               value={pasted}
               onChange={(e) => onPaste(e.target.value)}
               rows={6}
-              placeholder={t('pastePlaceholder')}
+              // Empty, with the caret in it: example words in grey read as a list
+              // already there, and a click seemed to do nothing (owner, 29 Dec 2026).
+              autoFocus
               aria-label={t('modePaste')}
               aria-describedby={pasteHintId}
               className="block w-full rounded-lg border bg-transparent p-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <p id={pasteHintId} className="text-xs text-muted-foreground">
-              {t('pasteHint')}
+              {t('pasteHint')}{' '}
+              {t('pasteExample', { words: t('pastePlaceholder').split('\n').join(' · ') })}
             </p>
           </div>
         )}
 
-        {unreadable && <p className="text-sm text-destructive">{t('unreadable')}</p>}
-        {read && keywords.length === 0 && !unreadable && (
-          <p className="text-sm text-destructive">{t('noKeywords')}</p>
-        )}
-        {read && keywords.length > 0 && (
-          <div className="rounded-lg border p-3 text-sm" data-slot="keyword-import-summary">
-            <p className="font-medium">{t('summary', { count: keywords.length })}</p>
-            <p className="text-xs text-muted-foreground">
-              {t('summaryRows', {
-                rows: formatNumber(read.rows),
-                repeated: read.repeated,
-                skipped: read.skipped,
-              })}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {read.volumeHeader
-                ? t('volumeColumn', { column: read.volumeHeader })
-                : t('noVolumeColumn')}
-            </p>
-            {read.truncated > 0 && (
-              <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-                {t('truncated', { count: read.truncated })}
-              </p>
-            )}
+        {/* Always there, and as tall empty as full: coming up at the first letter it
+            made the window grow and jump (owner, 29 Dec 2026). */}
+        <div
+          className="grid items-center rounded-lg border p-3 text-sm *:col-start-1 *:row-start-1"
+          data-slot="keyword-import-summary"
+        >
+          {/* Keeps the room of a full one, also where its lines wrap. */}
+          <div aria-hidden className="invisible">
+            <p className="font-medium">{t('summary', { count: 1 })}</p>
+            <p className="text-xs">{t('summaryRows', { rows: '1', repeated: 0, skipped: 0 })}</p>
+            <p className="text-xs">{t('noVolumeColumn')}</p>
           </div>
-        )}
+          {unreadable || (read && keywords.length === 0) ? (
+            <p className="text-destructive">{t(unreadable ? 'unreadable' : 'noKeywords')}</p>
+          ) : !read ? (
+            <p className="text-xs text-muted-foreground">{t('summaryEmpty')}</p>
+          ) : (
+            <div data-slot="keyword-import-read">
+              <p className="font-medium">{t('summary', { count: keywords.length })}</p>
+              <p className="text-xs text-muted-foreground">
+                {t('summaryRows', {
+                  rows: formatNumber(read.rows),
+                  repeated: read.repeated,
+                  skipped: read.skipped,
+                })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {read.volumeHeader
+                  ? t('volumeColumn', { column: read.volumeHeader })
+                  : t('noVolumeColumn')}
+              </p>
+              {read.truncated > 0 && (
+                <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                  {t('truncated', { count: read.truncated })}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="space-y-2 text-sm">
           <div className="flex flex-wrap items-center gap-2">
@@ -363,35 +411,14 @@ export function KeywordImportDialog({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">{t('perGroup')}</span>
-            <div
-              role="group"
-              aria-label={t('perGroup')}
-              className="inline-flex h-8 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
-            >
-              {([3, 5] as const).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={perGroup === n}
-                  onClick={() => setPerGroup(n)}
-                  className={cn(
-                    'min-w-9 rounded-md px-2.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    perGroup === n ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                  )}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
+        {step !== 'add' && <NoKeywordList brandId={brandId} onLeave={close} />}
         <DialogFooter>
-          <Button variant="outline" onClick={close} disabled={!!sending}>
-            {t('cancel')}
+          <Button
+            variant="outline"
+            onClick={step === 'add' ? () => (reset(), setStep('list')) : close}
+            disabled={!!sending}
+          >
+            {t(step === 'add' ? 'back' : 'cancel')}
           </Button>
           <Button
             onClick={() => void handleGroup()}
@@ -419,7 +446,8 @@ const dismissedKey = (brandId: string) => `ansvisor.keywordImport.dismissed.${br
  * The brand's latest import, above the Suggestions list: grouping and writing
  * as they run, with Stop; its groups while they wait to be checked; once
  * written, Review to see its prompts under their groups, and Write next for
- * the next groups. Check and Write next open the groups' step (`onGroups`).
+ * the next groups. Check and Write next open the groups' step (`onGroups`),
+ * Your keywords the brand's list (`onList`).
  * `reloadKey` changes when work starts here. `onWritten` reloads the list as
  * a round ends.
  */
@@ -430,6 +458,7 @@ export function KeywordImportCard({
   onWritten,
   onReview,
   onGroups,
+  onList,
 }: {
   brandId: string;
   reloadKey: number;
@@ -437,6 +466,7 @@ export function KeywordImportCard({
   onWritten: () => void;
   onReview: (importId: string) => void;
   onGroups: (importId: string) => void;
+  onList: () => void;
 }) {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const failed = useImportFailure();
@@ -500,6 +530,9 @@ export function KeywordImportCard({
   // Every keyword is in a tracked prompt already: no group was made.
   const allCovered =
     current.status === 'ready' && current.groups + current.groupsWritten + left === 0;
+  // Its keywords in use: covered by a tracked prompt, or written for already.
+  const used = Math.min(current.keywords, current.covered + current.used);
+  const showsUse = !current.running && !toCheck && !allCovered && current.keywords > 0;
   const stop = async () => {
     setBusy(true);
     const result = await stopKeywordImport(current.id);
@@ -544,11 +577,7 @@ export function KeywordImportCard({
               ? step
               : toCheck
                 ? t('checkHint')
-                : t('doneDetail', {
-                    keywords: current.keywords,
-                    covered: current.covered,
-                    groups: current.groups,
-                  })}
+                : t('doneDetail', { keywords: current.keywords, groups: current.groups })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -561,6 +590,11 @@ export function KeywordImportCard({
           {!current.running && current.promptsWritten > 0 && (
             <Button size="sm" variant="outline" onClick={() => onReview(current.id)}>
               {t('reviewButton')}
+            </Button>
+          )}
+          {canManage && current.status === 'ready' && !current.running && current.keywords > 0 && (
+            <Button size="sm" variant="outline" onClick={onList}>
+              {t('pick.open')}
             </Button>
           )}
           {canManage && left > 0 && !current.running && (
@@ -592,10 +626,29 @@ export function KeywordImportCard({
           {current.status === 'failed' ? t('groupsFailed') : t('failed')}
         </p>
       )}
-      {!current.running && !toCheck && left > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {t('groupsLeft', { count: left, rounds: ROUNDS_PER_DAY })}
-        </p>
+      {showsUse && (
+        <div className="mt-3 space-y-1.5 text-xs text-muted-foreground" data-slot="keyword-use">
+          <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400"
+              style={{ width: `${(used / current.keywords) * 100}%` }}
+            />
+          </div>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
+              />
+              {t('keywordsUsed', { count: used })}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="h-2 w-2 rounded-full border bg-muted" />
+              {t('keywordsWaiting', { count: current.keywords - used })}
+            </span>
+          </p>
+          {left > 0 && <p>{t('nextHint', { rounds: ROUNDS_PER_DAY })}</p>}
+        </div>
       )}
     </div>
   );

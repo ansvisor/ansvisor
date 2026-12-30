@@ -17,6 +17,7 @@ import { ReportShareDialog } from '@/components/reports/report-share-dialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, FileDown, Loader2, RotateCw, Share2 } from 'lucide-react';
 import { formatDate } from '@/lib/format';
+import { reportDay } from '@/lib/reports/title-period';
 import { REPORT_TEMPLATES } from '@/lib/reports/templates';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -183,7 +184,7 @@ export default function ReportDetailPage() {
                 t.has(`templates.${report.template}.name`) && (
                   <>{t(`templates.${report.template}.name`)} · </>
                 )}
-              {formatDate(report.dateFrom)} — {formatDate(report.dateTo)} · {t('generatedOn')}{' '}
+              {reportDay(report.dateFrom)} — {reportDay(report.dateTo)} · {t('generatedOn')}{' '}
               {formatDate(report.createdAt)}
             </p>
           </div>
@@ -225,7 +226,7 @@ export default function ReportDetailPage() {
       <ReportBody
         report={report}
         branding={branding}
-        imageRange={`${formatDate(report.dateFrom)} — ${formatDate(report.dateTo)}`}
+        imageRange={`${reportDay(report.dateFrom)} — ${reportDay(report.dateTo)}`}
       />
 
       {canManage && (

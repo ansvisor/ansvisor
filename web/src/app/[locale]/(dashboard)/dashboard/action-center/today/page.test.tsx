@@ -207,6 +207,7 @@ vi.mock('@/lib/actions/getting-started', () => ({
 }));
 let canManage = true;
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage }) }));
+vi.mock('@/lib/actions/prompt-fill', () => ({ getPromptFill: vi.fn(async () => null) }));
 vi.mock('@/lib/actions/today-waiting', () => ({ getTodayWaiting: reads.getTodayWaiting }));
 vi.mock('@/lib/actions/today-changes', () => ({ getTodayChanges: reads.getTodayChanges }));
 let hidden = new Set<string>();

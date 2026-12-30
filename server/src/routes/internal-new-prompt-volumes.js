@@ -9,7 +9,8 @@
  * sweep covers an ask that never arrives.
  *
  * With `firstPicks` (prompts a person added, not setup's own), a brand on its
- * first day also has them asked within a minute (lib/first-picks.js).
+ * first day also has them asked within a minute (lib/first-picks.js); with
+ * `untilGoal` too (picked on Prompt Suggestions), until its first 25.
  *
  * Mounted in server.js before the authenticated /api routes.
  */
@@ -23,7 +24,11 @@ import { webhookSecretsMatch } from '../lib/webhook-secret.js';
 
 const router = Router();
 
-const body = z.object({ brandId: z.guid(), firstPicks: z.boolean().optional() });
+const body = z.object({
+  brandId: z.guid(),
+  firstPicks: z.boolean().optional(),
+  untilGoal: z.boolean().optional(),
+});
 
 router.post('/', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
@@ -35,13 +40,16 @@ router.post('/', async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({ success: false, message: 'brandId must be a uuid' });
   }
-  const { brandId, firstPicks } = parsed.data;
+  const { brandId, firstPicks, untilGoal } = parsed.data;
 
   // Its own timer and checks: the picks are asked whether or not the
   // keyword analysis can run.
   if (firstPicks) {
     const io = req.app.get('io');
-    queueFirstPicks(brandId, { run: (jobId, options) => runTrackingJob(jobId, io, options) });
+    queueFirstPicks(brandId, {
+      run: (jobId, options) => runTrackingJob(jobId, io, options),
+      ...(untilGoal && { untilGoal }),
+    });
   }
 
   try {

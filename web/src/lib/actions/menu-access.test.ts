@@ -197,7 +197,7 @@ describe('setRoleMenu', () => {
         row: {
           organization_id: ORG,
           role: 'analyst',
-          hidden_sections: ['reports', 'content'],
+          hidden_sections: ['content', 'reports'],
           updated_by: ME,
         },
         options: { onConflict: 'organization_id,role' },

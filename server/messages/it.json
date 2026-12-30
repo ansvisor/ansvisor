@@ -246,18 +246,72 @@
       "upNext": "A seguire: {items}.",
       "moreBrands": "E {count, plural, one {# altro brand} many {altri # brand} other {altri # brand}} con novità questa settimana, in Ansvisor.",
       "button": "Apri questa settimana →",
-      "why": "Ogni lunedì: visibilità, traffico IA, azioni, Centro azioni e bozze in un unico riepilogo. Attiva o disattiva le sezioni in"
+      "why": "Ogni lunedì: visibilità, traffico IA, azioni, Centro azioni e bozze in un unico riepilogo. Attiva o disattiva le sezioni in",
+      "revenueNoCurrency": "{amount} (valuta non ancora nota)",
+      "goal": {
+        "line": "{goal} entro il {date}: ora {now}, {start} all’inizio. {status}.",
+        "open": "Vedi l’obiettivo",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "Obiettivo: punteggio di visibilità {target}",
+          "leaderboard_rank": "Obiettivo: {target} in classifica",
+          "share_of_voice": "Obiettivo: {target} di share of voice"
+        },
+        "status": {
+          "on_track": "In linea",
+          "behind": "In ritardo",
+          "reached": "Raggiunto",
+          "ended": "Tempo scaduto"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# variazione netta} many {# variazioni nette} other {# variazioni nette}} nelle risposte dell’IA",
+      "title": "{count, plural, one {Una variazione netta} many {# variazioni nette} other {# variazioni nette}} per {brand}",
+      "line": "Verificato dopo l’ultima esecuzione del brand, il {day}. Ogni variazione si è mantenuta negli ultimi 3 o 7 giorni, rispetto ai 28 giorni precedenti.",
+      "counts": "{up} in salita · {down} in calo",
+      "you": "il tuo brand",
+      "rival": "{name}",
+      "aRival": "un concorrente",
+      "metrics": {
+        "visibility": "Visibilità",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Sentiment negativo",
+        "average_position": "Posizione media",
+        "citation_share": "Quota di citazioni"
+      },
+      "windows": {
+        "3d": "ultimi 3 giorni",
+        "7d": "ultimi 7 giorni"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, in salita da {baseline} ({window}, {answers} risposte).",
+        "fell": "{platform}: {subject}, {metric} {current}, in calo da {baseline} ({window}, {answers} risposte).",
+        "worse": "{platform}: {subject}, {metric} peggiorata di {change} posizioni, {baseline} → {current} ({window}, {answers} risposte).",
+        "better": "{platform}: {subject}, {metric} migliorata di {change} posizioni, {baseline} → {current} ({window}, {answers} risposte)."
+      },
+      "more": "{count, plural, one {E # altra variazione} many {E altre # variazioni} other {E altre # variazioni}} in Visibilità del brand.",
+      "button": "Vedi le variazioni",
+      "why": "Ricevi questa e-mail perché gli avvisi di variazione sono attivi per {brand}. Al massimo una al giorno.",
+      "summaryWeek": "Variazioni nette di questa settimana, ognuna mantenuta per più giorni:",
+      "summaryMonth": "Variazioni nette"
     }
   },
   "autoAudit": {
-    "subject": "Audit del sito: {summary}",
-    "title": "Audit automatico completato",
-    "summary": "{pages, plural, one {# pagina analizzata} many {# pagine analizzate} other {# pagine analizzate}} · {issues, plural, one {# problema critico} many {# problemi critici} other {# problemi critici}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · prossima esecuzione {date}",
+    "subject": "Audit del sito: {news}",
+    "newCritical": "{count, plural, one {Nuovo problema critico} many {Nuovi problemi critici} other {Nuovi problemi critici}}: {issues}",
+    "critical": {
+      "ai-bot-access": "crawler IA bloccati",
+      "json-ld-validity": "dati strutturati non validi",
+      "canonical": "problema di canonical o noindex"
+    },
+    "unreachable": "L'audit automatico non è riuscito ad analizzare nessuna pagina",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# pagina analizzata} many {# pagine analizzate} other {# pagine analizzate}} · prossima esecuzione {date}",
     "failed": "{count, plural, one {# pagina non è stata analizzata; verrà ripresa alla prossima esecuzione.} many {# pagine non sono state analizzate; verranno riprese alla prossima esecuzione.} other {# pagine non sono state analizzate; verranno riprese alla prossima esecuzione.}}",
     "button": "Apri Audit del sito",
-    "footer": "Ricevi questa e-mail perché le e-mail dell'audit automatico sono attive nelle impostazioni di Audit del sito.",
+    "footer": "Ricevi questa e-mail perché le e-mail dell'audit automatico sono attive nelle impostazioni di Audit del sito. Arriva solo quando un'esecuzione trova un nuovo problema critico o non riesce ad analizzare nessuna pagina.",
     "change": "Modificale"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "Tra {plan}, alcuni sono ancora al lavoro: ecco a che punto è ciascuno ora. Continuano a lavorare."
   },
   "pulse": {
+    "samePrompts": "Calcolato sui prompt interrogati in entrambe le settimane.",
     "titleWeek": "Weekly Pulse",
     "titleDay": "Daily Pulse",
     "windowWeek": "negli ultimi 7 giorni",

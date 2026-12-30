@@ -18,6 +18,7 @@ const reads = vi.hoisted(() => ({
   getMentionsOverview: vi.fn(),
   listMentions: vi.fn(),
   getCitationsOverview: vi.fn(),
+  getCitationGapPages: vi.fn(),
   getCitationOutreach: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
@@ -46,6 +47,9 @@ vi.mock('@/lib/actions/tracking', () => ({
 }));
 vi.mock('@/lib/actions/mentions', () => ({
   getMentionsOverview: reads.getMentionsOverview,
+  getMentionsAnswerForms: vi.fn(),
+  getMentionsAnswerLanguage: vi.fn(),
+  getMentionsAnswerPlace: vi.fn(),
   getMentionsPerception: vi.fn(),
   listMentions: reads.listMentions,
 }));
@@ -56,7 +60,10 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationPositionSummary: vi.fn(),
   getCitationDecay: vi.fn(),
   getCitationDecayDetail: vi.fn(),
+  getCitationRise: vi.fn(),
+  getCitationRiseDetail: vi.fn(),
   getCitationGoogleVsAi: vi.fn(),
+  getCitationGapPages: reads.getCitationGapPages,
   getCitationOutreach: reads.getCitationOutreach,
   getCitationYoutube: reads.getCitationYoutube,
   getCitationYoutubePrompts: reads.getCitationYoutubePrompts,
@@ -72,10 +79,12 @@ vi.mock('@/lib/actions/competitor', () => ({
   getCompetitorTimeline: vi.fn(),
   getMergedCompetitors: reads.getMergedCompetitors,
 }));
+vi.mock('@/lib/actions/first-week', () => ({ getFirstWeek: vi.fn() }));
 vi.mock('@/lib/actions/insights-answers', () => ({ getInsightsAnswers: vi.fn() }));
 vi.mock('@/lib/actions/change-alerts', () => ({ getBrandChanges: reads.getBrandChanges }));
 vi.mock('@/lib/actions/rival-alerts', () => ({ getRivalSignals: vi.fn() }));
 vi.mock('@/lib/actions/insights-this-month', () => ({ getThisMonthWork: vi.fn() }));
+vi.mock('@/lib/actions/visibility-goal', () => ({ getVisibilityGoal: vi.fn() }));
 vi.mock('@/lib/actions/open-actions-by-kpi', () => ({ getOpenActionCountsByKpi: vi.fn() }));
 vi.mock('@/lib/actions/business-hub', () => ({ getBusinessHubCard: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));
@@ -95,9 +104,11 @@ const shopping = vi.hoisted(() => ({
   getShoppingFilterOptions: vi.fn(),
   getShoppingMerchantSplit: vi.fn(),
   getShoppingOverview: vi.fn(),
+  getShoppingPriceDifferences: vi.fn(),
   getShoppingProducts: vi.fn(),
   getShoppingSearchAppearance: vi.fn(),
   getShoppingShelf: vi.fn(),
+  getShoppingSoldOutProducts: vi.fn(),
 }));
 vi.mock('@/lib/actions/shopping', () => shopping);
 vi.mock('@/lib/actions/shopping-market', () => ({ getBrandMarketCountries: vi.fn() }));
@@ -346,9 +357,16 @@ describe('POST /api/visibility/read', () => {
   it('reads where AI sends shoppers in one read, a part that fails coming back empty', async () => {
     shopping.getShoppingMerchantSplit.mockRejectedValue(new Error('down'));
     shopping.getResellerPriceAlerts.mockResolvedValue([{ productTitle: 'Beans' }]);
+    shopping.getShoppingPriceDifferences.mockRejectedValue(new Error('down'));
+    shopping.getShoppingSoldOutProducts.mockRejectedValue(new Error('down'));
     const res = await post({ read: 'shoppingDestinations', args: [BRAND, { datePreset: '7d' }] });
     expect(await res.json()).toEqual({
-      data: { split: null, priceAlerts: [{ productTitle: 'Beans' }] },
+      data: {
+        split: null,
+        priceAlerts: [{ productTitle: 'Beans' }],
+        priceDifferences: null,
+        soldOut: null,
+      },
     });
   });
 });

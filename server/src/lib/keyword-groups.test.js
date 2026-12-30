@@ -24,6 +24,10 @@ import {
   rankGroups,
   startsTicked,
   stem,
+  roundParts,
+  partBatches,
+  keywordKey,
+  withinMost,
 } from './keyword-groups.js';
 
 const kw = (text, volume = null) => ({ text, volume });
@@ -64,6 +68,16 @@ describe('coveredByTracked', () => {
     expect(covered(keywordTokens('backpacking tent'))).toBe(true);
     expect(covered(keywordTokens('3 person tent'))).toBe(false);
     expect(covered([])).toBe(false);
+  });
+
+  it('leaves a broad keyword open when only a much narrower prompt holds its words', () => {
+    const narrow = 'I want a clean automatic car for sale in Izmir under 900000 for a student';
+    const covered = coveredByTracked([narrow]);
+    expect(covered(keywordTokens('car for sale'))).toBe(false);
+    expect(covered(keywordTokens('clean automatic car for sale izmir'))).toBe(true);
+    expect(
+      coveredByTracked([narrow, 'Find me a car for sale'])(keywordTokens('car for sale')),
+    ).toBe(true);
   });
 
   it('needs the words in the same prompt', () => {
@@ -182,22 +196,39 @@ describe('rankGroups', () => {
 
 describe('importCaps', () => {
   it.each([
-    ['a trial without a card', { noCardTrial: true, limits: { maxPrompts: 25 } }, 25, 5, 1],
-    ['a trial', { trial: true, limits: { maxPrompts: 250 } }, 100, 20, 4],
+    ['a trial without a card', { noCardTrial: true, limits: { maxPrompts: 25 } }, 50, 10, 2],
+    ['a trial', { trial: true, limits: { maxPrompts: 250 } }, 50, 10, 2],
     ['Starter', { limits: { maxPrompts: 50 } }, 50, 10, 2],
-    ['Growth', { limits: { maxPrompts: 250 } }, 250, 50, 10],
-    ['Enterprise', { limits: { maxPrompts: 3000 } }, 500, 100, 20],
-    ['self-hosted', { limits: { maxPrompts: -1 } }, 500, 100, 20],
+    ['Growth', { limits: { maxPrompts: 250 } }, 100, 20, 4],
+    ['Enterprise', { limits: { maxPrompts: 3000 } }, 250, 50, 10],
+    ['self-hosted', { limits: { maxPrompts: -1 } }, 250, 50, 10],
   ])('%s', (_name, plan, prompts, groups, calls) => {
     expect(importCaps(plan)).toEqual({ prompts, groups, calls });
   });
 
   it('takes more groups at 3 prompts a group', () => {
     expect(importCaps({ limits: { maxPrompts: 250 } }, 3)).toEqual({
-      prompts: 250,
-      groups: 83,
-      calls: 17,
+      prompts: 100,
+      groups: 33,
+      calls: 7,
     });
+  });
+});
+
+describe('withinMost', () => {
+  const part = (id, want, keywords = []) => ({ id, want, keywords });
+
+  it('keeps the first parts whole and cuts the one the allowance ends in', () => {
+    const parts = [part('a', 5), part('b', 5), part('c', 5)];
+    expect(withinMost(parts, 15)).toEqual(parts);
+    expect(withinMost(parts, 7)).toEqual([part('a', 5), part('b', 2)]);
+    expect(withinMost(parts, 0)).toEqual([]);
+  });
+
+  it('writes whole keywords only when each gets its number', () => {
+    const parts = [part('a', 9, [kw('x'), kw('y'), kw('z')])];
+    expect(withinMost(parts, 7, 3)).toEqual([part('a', 6, [kw('x'), kw('y')])]);
+    expect(withinMost(parts, 2, 3)).toEqual([]);
   });
 });
 
@@ -266,5 +297,47 @@ describe('AI assistants’ names', () => {
     const { groups } = groupKeywords(texts.map((text) => ({ text, volume: null })));
     expect(groups[0].label).toBe('ChatGPT ads');
     expect(keywordLabel({ text: 'chatgpt plugins' })).toBe('ChatGPT plugins');
+  });
+});
+
+describe('keywordKey', () => {
+  it('is one for keywords that say the same', () => {
+    expect(keywordKey('used cars')).toBe(keywordKey('car, used'));
+    expect(keywordKey('used car')).not.toBe(keywordKey('new car'));
+  });
+});
+
+describe('a round’s parts and calls', () => {
+  const words = (n) =>
+    Array.from({ length: n }, (_, i) => ({ text: `word${i} thing`, volume: null }));
+
+  it('splits a large group, and fills calls by prompts and by groups', () => {
+    const parts = roundParts([{ id: 'a', want: 30, keywords: words(40) }]);
+    expect(parts.map((p) => [p.want, p.keywords.length])).toEqual([
+      [15, 20],
+      [15, 20],
+    ]);
+    expect(partBatches(parts)).toHaveLength(2);
+    const small = Array.from({ length: 12 }, (_, i) => ({ id: i, want: 1, keywords: words(3) }));
+    expect(partBatches(roundParts(small)).map((b) => b.length)).toEqual([10, 2]);
+  });
+
+  it('gives each keyword its number of prompts, up to the group’s', () => {
+    const [part, ...more] = roundParts([{ want: 6, keywords: words(5) }], { perKeyword: 3 });
+    expect(more).toEqual([]);
+    expect([part.want, part.keywords.length]).toEqual([6, 2]);
+  });
+
+  it('writes many prompts of a picked keyword from the angles its stages allow', () => {
+    const picked = (want, stages) =>
+      roundParts([{ picked: true, want, keywords: words(1), stage: null }], { stages });
+    const total = (parts) => parts.reduce((sum, p) => sum + p.want, 0);
+    expect(picked(5)).toHaveLength(1);
+    expect(picked(5)[0].angle).toBeUndefined();
+    expect(new Set(picked(100).map((p) => p.angle)).size).toBe(7);
+    expect(total(picked(100))).toBe(100);
+    const learn = picked(100, ['learn']);
+    expect(learn.every((p) => p.stage === 'learn' && p.want <= 15)).toBe(true);
+    expect(total(learn)).toBe(100);
   });
 });

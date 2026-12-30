@@ -2,25 +2,31 @@
 title: Add-ons: slots, brands and content packs
 route: /dashboard/settings/billing
 keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, content pack, add pack, AI top-up, more prompts, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
-synonyms: [buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
+synonyms: [several content packs, more site audits, extra audits, buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
 plan: starter
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: true
 sources: [web/src/components/ai-usage/content-pack.tsx, web/src/components/ai-usage/add-pack.tsx, web/src/lib/billing/content-estimate.ts, web/src/components/settings/plan-add-ons-card.tsx, web/src/components/settings/plan-slots-section.tsx, web/src/lib/billing/slot-discount.ts, web/src/lib/actions/plan-add-ons.ts, web/src/components/settings/add-ons-card.tsx, web/src/components/ai-usage/get-more.tsx, web/src/lib/actions/add-ons.ts]
 ---
 
-**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys the same slots, extra brands and content packs, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
+**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys extra brands and content packs at the same prices, and gets more slots with its contract; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
 
 ## Slots
 
-A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). The table lists them under **Included in your plan**, the rest under **Add a platform**. Click **+** or **−** to add or remove 100 slots.
+A slot tracks one prompt in one location on one platform, every day. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Click **+** or **−** to add or remove 100 slots.
 
-Prices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.
+Prices per 100 slots a month: $20 on the standard platforms, $60 on ChatGPT Ads and Meta AI, $80 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period. Slots you already pay for keep their price until you change how many you have.
 
-You can't go below the slots a platform uses: remove it from some prompts first.
+If you go below what a platform uses, the newest prompt locations past your slots wait for a slot.
+
+## More slots than you can buy here
+
+On Growth, you can add up to 2,000 extra slots on each platform. For more, click **Contact us** under the table and we make you an offer.
+
+On Enterprise, slots come with your contract: the card shows **Contact us** instead of prices. You can still lower slots you bought before.
 
 ## Meta AI slots
 
@@ -28,37 +34,52 @@ Meta AI is tracked as a signed-out visitor sees it, in every country but China a
 
 ## Volume discount
 
-The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. A bar with marks at $500, $1k, $2k and $4k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan.
+The more slots you add, the less each costs: 2% off the part of your monthly slots price above $1,000, 3% above $3,000 and 5% above $6,000. A bar with marks at $1k, $3k and $6k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan.
 
 ## Add more to your plan (Growth)
 
 - **Extra tracking:** no longer sold; slots replace it. A workspace that has a tier keeps it, and can remove it.
 - **Extra brands:** each with its own topics, competitors and white-label reports, at a monthly price per brand.
-- **Content pack:** one payment for more content until your plan renews, as below.
+- **Content pack:** one payment for more content this billing month, as below.
 
 On a yearly plan, slots and brands show yearly prices, with 2 months free.
 
 ## Content packs
 
-A content pack is for making more content this period, built on AI search data: the questions your buyers ask and ChatGPT searches for. It was called an AI usage top-up; what it adds and costs is the same. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities and briefs.
+A content pack is for making more content this billing month. It was called an AI usage top-up. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.
 
 Each size says roughly what it is enough for: new pages, optimized pages **or** pages with FAQs, not all of them. They share one pack, and longer pages and Chat use more of it. Every 3 pages with FAQs also use one of the pack's content opportunities. The **(i)** under the sizes says this.
 
-It is one payment, lasts until your plan renews and doesn't renew itself. You can buy another any time.
+## What a content pack does with your data
+
+You can export your data any time. A pack pays for turning it into pages, in four steps:
+
+1. **Signals**: Ansvisor finds the questions where a competitor is ahead and you aren't named.
+2. **Brief**: the page builds on the pages AI cites and the searches it runs to answer.
+3. **Rules**: it's written with your brand facts and quality rules, and the editor shows the rules still open.
+4. **Results**: Ansvisor follows the page's citations and suggests an update when they stop.
+
+Cited pages come from every AI platform you track. Searches come from the platforms that share them, today mostly ChatGPT. No tool can promise that AI cites a page.
+
+## How many packs you can buy
+
+Use **−** and **+** on each size, up to 10 of each, and mix sizes: it's all one payment, and each pack adds its full amount. Packs count in the billing month you buy them in, on yearly plans too, and don't renew. The date under the sizes says when that month ends. You can buy more any time.
+
+The Site Audits count at once in **Audits this month** on Site Audit. They are all yours: auto-audit keeps only its share of your plan's own audits.
 
 ## Add a content pack from the Content page
 
 1. On **Content**, click **Add pack** on **Your content allowance this month**. It's there before and after a limit is reached, and where an opportunity's brief says the monthly limit is reached.
-2. Pick **Small**, **Medium** or **Large**.
+2. Choose how many of **Small**, **Medium** and **Large** with **−** and **+**. One **Medium** is already picked.
 3. Click **Pay**, then **Pay** again to charge the card on file.
 
-The pack counts as soon as the payment is confirmed. Or buy it in **Settings › Plans & billing**, under **Add-ons**, with your other add-ons: click a size to put it in the cart, and again to take it out.
+They count as soon as the payment is confirmed. Or buy them in **Settings › Plans & billing**, under **Add-ons**, with your other add-ons: **+** puts a pack in the cart, **−** takes it out.
 
 Growth and Enterprise have **Add pack**; Starter gets more by moving to Growth, and a free trial by starting its plan. Only admins pay: others see the packs and can **Ask your Admin**.
 
 ## Review and pay
 
-Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a content pack in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.
+Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, content packs in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.
 
 Only admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first.
 
@@ -76,7 +97,7 @@ You don't have to go to Billing: wherever a limit shows, **Get more AI credits**
 
 ## What the Get more window shows
 
-The window shows your plan and what the next plan would add, and where the limit stands (for example "AI usage this month: 100% · Growth · resets Nov 1" or "Storage 24.6 of 25 GB"). It has two tabs. On **AI credits**, Growth and Enterprise admins pick a content pack, which also adds AI usage for Chat, click **Pay**, then **Pay** again to charge the card on file at once; Starter is offered Growth. On **Storage**, pick a pack and click **Continue to payment**, as below.
+The window shows your plan and what the next plan would add, and where the limit stands (for example "AI usage this month: 100% · Growth · resets Nov 1" or "Storage 24.6 of 25 GB"). It has two tabs. On **AI credits**, Growth and Enterprise admins pick content packs, which also add AI usage for Chat, click **Pay**, then **Pay** again to charge the card on file at once; Starter is offered Growth. On **Storage**, pick a pack and click **Continue to payment**, as below.
 
 On Enterprise, the window also has **Use your own key**: on the other plans, Chat runs on the plan's AI limit and credit packs.
 

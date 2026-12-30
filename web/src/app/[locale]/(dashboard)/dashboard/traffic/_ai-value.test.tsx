@@ -33,7 +33,10 @@ vi.mock('next/dynamic', () => ({
     },
 }));
 
-const { AiValueCard, AiValueSection } = await import('./_ai-value');
+vi.mock('./_ai-purchases', () => ({ AiPurchases: () => <div data-slot="purchases" /> }));
+
+const { AiPurchasesCard, AiValueCard, AiValueSection, SellingAssistantsCard } =
+  await import('./_ai-value');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -131,6 +134,18 @@ describe('AiValueCard', () => {
     expect(text).toContain('24 purchases · 3.00 per AI session');
     // From the latest synced day, not today.
     expect(fresh()).toBe('Google Analytics · updated daily · data through Nov 28');
+  });
+
+  it('names the one order a fall comes from', async () => {
+    const text = await renderCard(
+      gaRevenueValue({
+        currency: 'USD',
+        oneOrder: { day: '2026-10-20', amount: 900, period: 'previous', share: 0.45 },
+      }),
+    );
+    expect(text).toContain(
+      'One order of $900 on Oct 20 was 45% of the revenue in the period before',
+    );
   });
 
   it("writes Analytics' last day in the interface language", async () => {
@@ -254,10 +269,56 @@ describe('AiValueCard', () => {
   });
 });
 
+describe('the purchases beside the revenue', () => {
+  const render = async (node: React.ReactNode) => {
+    await act(async () => root.render(wrap(node)));
+    return container.textContent;
+  };
+
+  it('counts them with the period before and the average, and opens the list', async () => {
+    const onShow = vi.fn();
+    const value = gaRevenueValue({ currency: 'EUR' });
+    const text = await render(<AiPurchasesCard value={value} mode="gaRevenue" onShow={onShow} />);
+    expect(text).toContain('Purchases from AI24');
+    expect(text).toContain('18 in the period before');
+    expect(text).toContain('€50 per purchase on average');
+    await act(async () => container.querySelector<HTMLButtonElement>('button')!.click());
+    expect(onShow).toHaveBeenCalled();
+  });
+
+  it('names the assistants that sold, never one that didn’t', async () => {
+    const text = await render(<SellingAssistantsCard value={gaRevenueValue()} mode="gaRevenue" />);
+    expect(text).toContain('2ChatGPT 18 · Perplexity 6');
+    expect(text).not.toContain('Other');
+  });
+});
+
 describe('AiValueSection', () => {
+  it('opens on the purchases when there are some, and on the assistants otherwise', async () => {
+    const section = (value: TrafficAiValue) =>
+      wrap(
+        <AiValueSection
+          value={value}
+          mode="gaRevenue"
+          range={RANGE}
+          purchases={{ brandId: 'b1', dateWindow: {} }}
+        />,
+      );
+    const tabs = () =>
+      [...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
+    await act(async () => root.render(section(gaRevenueValue())));
+    expect(tabs()).toEqual(['Purchases', 'By landing page', 'By assistant']);
+    expect(container.querySelector('[data-slot="purchases"]')).not.toBeNull();
+
+    const none = { sessions: 400, keyEvents: 0, keyEventSessions: 0, transactions: 0, revenue: 0 };
+    await act(async () => root.render(section(gaRevenueValue({ ai: none }))));
+    expect(tabs()).not.toContain('Purchases');
+    expect(container.querySelector('[data-slot="purchases"]')).toBeNull();
+  });
+
   it('breaks AI revenue down by assistant, with Google organic per session beside it', async () => {
-    const text = await renderSection(gaRevenueValue());
-    expect(text).toContain('Revenue from AI');
+    const text = await renderSection(gaRevenueValue({ currency: 'EUR' }));
+    expect(text).toContain('Sales from AI');
     expect(text).toContain(
       'Purchase revenue Google Analytics recorded in sessions from AI assistants, last 30 days · updated daily, data through Nov 28',
     );
@@ -265,16 +326,25 @@ describe('AiValueSection', () => {
       [...r.querySelectorAll('td')].map((td) => td.textContent),
     );
     expect(rows).toEqual([
-      ['ChatGPT', '900', '18', '3.21'],
-      ['Perplexity', '300', '6', '3.00'],
-      ['Other', '0', '0', '0.00'],
+      ['ChatGPT', '280', '18', '€900', '€3.21'],
+      ['Perplexity', '100', '6', '€300', '€3.00'],
+      ['Other', '20', '0', '€0', '€0.00'],
+      ['Total', '400', '24', '€1,200', '€3.00'],
     ]);
     // 2,000 over 4,000 organic sessions.
-    expect(text).toContain('Google organic: 0.50 per session in the same days.');
-    expect(text).toContain("Revenue in your Google Analytics property's currency.");
+    expect(text).toContain('Google organic: €0.50 per session in the same days.');
+    expect(text).toContain("Revenue in EUR, your Google Analytics property's currency.");
     expect(text).toContain('AI Overviews and AI Mode visits look like Google organic');
     expect(container.querySelector('[data-slot="ai-value-bars"]')?.textContent).toBe(
       'chatgpt.com,perplexity.ai',
+    );
+  });
+
+  it('says so when the currency isn’t known yet, rather than leave a bare number (00755)', async () => {
+    const text = await renderSection(gaRevenueValue());
+    expect(text).toContain('0.50 (currency not known yet) per session');
+    expect(text).toContain(
+      'Currency not known yet: it comes with the next daily Google Analytics sync.',
     );
   });
 
@@ -283,7 +353,7 @@ describe('AiValueSection', () => {
     expect(text).toContain('updated daily, data through 28 Kas');
   });
 
-  it('switches to landing pages, and says how many there are', async () => {
+  it('switches to landing pages, the ones without a sale in one row, up to the same total', async () => {
     await renderSection(gaRevenueValue());
     const byPage = [...container.querySelectorAll('[role="tab"]')].find(
       (b) => b.textContent === 'By landing page',
@@ -295,10 +365,11 @@ describe('AiValueSection', () => {
       [...r.querySelectorAll('td')].map((td) => td.textContent),
     );
     expect(rows).toEqual([
-      ['/gifts', '900', '15', '6.00'],
-      ['/shop?ref=x', '300', '9', '3.00'],
+      ['/gifts', '150', '15', '900', '6.00'],
+      ['/shop?ref=x', '100', '9', '300', '3.00'],
+      ['10 pages without sales', '150', '0', '0', '—'],
+      ['Total', '400', '24', '1,200', '3.00'],
     ]);
-    expect(container.textContent).toContain('Top 2 of 12 landing pages');
   });
 
   it('shows demand by assistant: conversions, rate and Google organic, never added together', async () => {

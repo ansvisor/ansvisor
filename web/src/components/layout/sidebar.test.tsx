@@ -198,7 +198,7 @@ describe('Sidebar', () => {
     expect(place()).toBe(drawn);
     expect(place().className).toContain(width);
     // Told to the server for the next page.
-    expect(document.cookie).toContain(`ansvisor_sidebar=${collapsed ? 'closed' : 'open'}`);
+    expect(document.cookie).toContain(`ansvisor_menu=${collapsed ? 'closed' : 'open'}`);
     act(() => hydrated.unmount());
   });
 
@@ -495,7 +495,7 @@ describe('Sidebar', () => {
     it('has no pin, and its logo goes home as everywhere', async () => {
       useChatRailStore.setState({ open: true });
       await render();
-      expect(container.querySelector('aside button[aria-pressed]')).toBeNull();
+      expect(container.querySelector('aside button[aria-pressed]:not([data-action])')).toBeNull();
       expect(button('Let the sidebar hide')).toBeNull();
       expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
       const logo = () => container.querySelector('aside [data-image]')!.closest('a')!;
@@ -513,7 +513,9 @@ describe('Sidebar', () => {
       expect(aside().className).toContain('w-60');
       expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
       expect(container.querySelector('a[data-nav-item][href="/dashboard/agent"]')).not.toBeNull();
-      expect(container.querySelector('aside button[aria-pressed]')).not.toBeNull();
+      expect(
+        container.querySelector('aside button[aria-pressed]:not([data-action])'),
+      ).not.toBeNull();
     });
   });
   describe('a collapsed sidebar opening over the page (UX audit CH-01)', () => {
@@ -1000,22 +1002,27 @@ describe('Sidebar', () => {
       stored.set('ansvisor.sidebar.contentOpen', '0');
       await renderSidebar();
       const title = container.querySelector('[data-nav-group="Analytics"]')!;
-      expect(title.tagName).toBe('DIV');
+      expect(title.tagName).toBe('SPAN');
       expect(title.textContent).toBe('Analytics & Data');
-      // Under each title, a quieter line says what the group helps a team do.
-      expect(container.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
-        'Track · measure · discover',
-      );
-      expect(container.querySelector('[data-nav-group-hint="Execution"]')?.textContent).toBe(
-        'Act · improve · win',
-      );
-      // Near-black and semibold in light mode (option D), grey in dark; the hint stays grey.
+      // Beside each title, an (i) says what the group helps a team do; no line under it.
+      const hint = (group: string) => document.querySelector(`[data-nav-group-hint="${group}"]`);
+      expect(hint('Analytics')).toBeNull();
+      for (const [group, name, words] of [
+        ['Analytics', 'Analytics & Data', 'Track · measure · discover'],
+        ['Execution', 'Execution', 'Act · improve · win'],
+      ]) {
+        const about = container.querySelector<HTMLElement>(`button[aria-label="About ${name}"]`)!;
+        await act(async () => about.click());
+        expect(hint(group)?.textContent).toBe(words);
+        expect(container.contains(hint(group))).toBe(false);
+        await act(async () => about.click());
+      }
+      // As written, not in capitals (owner, 30 Dec 2026).
+      expect(title.className).not.toContain('uppercase');
+      // Near-black and semibold in light mode (option D), gold in dark.
       expect(title.className).toContain('text-foreground');
       expect(title.className).toContain('font-semibold');
-      expect(title.className).toContain('dark:text-muted-foreground');
-      expect(container.querySelector('[data-nav-group-hint="Analytics"]')!.className).toContain(
-        'text-muted-foreground',
-      );
+      expect(title.className).toContain('dark:text-gold');
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();
@@ -1033,6 +1040,97 @@ describe('Sidebar', () => {
       await renderSidebar();
       expect(container.querySelector('[data-nav-group]')).toBeNull();
       expect(container.querySelector('a[href="/dashboard/mentions"]')).not.toBeNull();
+    });
+  });
+
+  // A click on Integrations' icon opened Chat: the foot's rows moved down as
+  // the menu opened under the pointer (28 Dec 2026). jsdom lays nothing out,
+  // so this pins what keeps them still.
+  it('keeps the rows at its foot in place as it opens: the same heights as icons alone', async () => {
+    const parts = () => {
+      const buttons = container.querySelector('[data-slot="sidebar-foot-buttons"]')!;
+      const rows = [...container.querySelectorAll('[data-menu-group="foot"] > [data-nav-item]')];
+      return {
+        rows: rows.map((el) => [el.getAttribute('href'), el.className.includes('min-h-8')]),
+        stacked: buttons.outerHTML.includes('flex-col'),
+        heights: [...buttons.querySelectorAll('button')].map((b) => b.className.includes('h-8')),
+      };
+    };
+    const show = () =>
+      act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <ChatAgenticProvider enabled>
+              <Sidebar />
+            </ChatAgenticProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    const rows = [
+      ['/dashboard/chat', true],
+      ['/dashboard/settings/integrations', true],
+      [null, true], // MCP, a button.
+      ['/dashboard/guide', true],
+    ];
+    await show();
+    expect(parts()).toEqual({ rows, stacked: false, heights: [true, true, true, true] });
+    act(() => useSidebarStore.setState({ isCollapsed: true }));
+    expect(parts()).toEqual({ rows, stacked: false, heights: [true, true] });
+  });
+
+  // Settings › Integrations, at the foot of the sidebar right above MCP.
+  describe('Integrations', () => {
+    const renderIn = async (locale: string, texts: typeof messages, hidden: string[] = []) => {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale={locale} messages={texts} timeZone="UTC">
+            <MenuAccessProvider hidden={hidden} canManageMenus={false}>
+              <ChatAgenticProvider enabled>
+                <Sidebar />
+              </ChatAgenticProvider>
+            </MenuAccessProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+    const row = () =>
+      container.querySelector<HTMLAnchorElement>(
+        'a[data-nav-foot][href="/dashboard/settings/integrations"]',
+      );
+
+    it('sits between Chat and MCP, with its own icon and no tooltip', async () => {
+      await renderIn('en', messages);
+      expect(row()!.textContent).toBe('Integrations');
+      const foot = [...container.querySelectorAll('[data-menu-group="foot"] > [data-nav-item]')];
+      const at = foot.indexOf(row()!);
+      expect(foot[at - 1]?.getAttribute('href')).toBe('/dashboard/chat');
+      expect(foot[at + 1]?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+      expect(row()!.querySelector('svg.lucide-blocks')).not.toBeNull();
+      expect(row()!.getAttribute('title')).toBeNull();
+      expect(row()!.getAttribute('aria-current')).toBeNull();
+      // The keyboard's focus shows, as on its neighbours.
+      expect(row()!.className).toContain('focus-visible:ring-2');
+    });
+
+    it('is its icon alone when collapsed, named by its tooltip', async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderIn('en', messages);
+      expect(row()!.textContent).toBe('');
+      expect(row()!.getAttribute('title')).toBe('Integrations');
+      expect(row()!.getAttribute('aria-label')).toBe('Integrations');
+    });
+
+    it('takes the name its Settings section has in the language', async () => {
+      const turkish = (await import('../../../messages/tr.json')).default;
+      await renderIn('tr', turkish as unknown as typeof messages);
+      expect(row()!.textContent).toBe(turkish.settings.integrations);
+      expect(row()!.textContent).toBe('Entegrasyonlar');
+    });
+
+    // Every role has the section in Settings, and menu access has no line for it.
+    it('stays whatever menu access hides', async () => {
+      await renderIn('en', messages, ['agent', 'connect-ai-apps', 'content']);
+      expect(row()).not.toBeNull();
     });
   });
 
@@ -1058,8 +1156,9 @@ describe('Sidebar', () => {
 
     it('sits at the foot as MCP, under the menu and above the bottom row, with no tooltip, and opens the window', async () => {
       await renderWith();
-      // Last of the links the arrow keys reach, out of the menu that scrolls.
-      expect(items().at(-1)).toBe(connect());
+      // Right above Guide, the last of the links the arrow keys reach, out of the menu that scrolls.
+      expect(items().at(-2)).toBe(connect());
+      expect(items().at(-1)?.getAttribute('href')).toBe('/dashboard/guide');
       expect(connect()!.closest('[data-slot="scroll-area"]')).toBeNull();
       expect(connect()!.closest('nav')).toBeNull();
       // Above the bottom row's buttons.
@@ -1075,7 +1174,7 @@ describe('Sidebar', () => {
     it('stays at the foot when Chat is off the menu', async () => {
       await renderWith(['agent']);
       expect(container.querySelector('a[href="/dashboard/agent"]')).toBeNull();
-      expect(items().at(-1)).toBe(connect());
+      expect(items().at(-2)).toBe(connect());
     });
 
     // Menu access (Connect AI apps (MCP)): off the viewer's menu, only the
@@ -1162,7 +1261,8 @@ describe('Sidebar', () => {
     const aside = () => container.querySelector('aside')!;
     const button = (label: string) =>
       container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
-    const pin = () => container.querySelector<HTMLButtonElement>('aside button[aria-pressed]');
+    const pin = () =>
+      container.querySelector<HTMLButtonElement>('aside button[aria-pressed]:not([data-action])');
     const hover = () =>
       act(async () => {
         aside().dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -1267,7 +1367,8 @@ describe('Sidebar', () => {
     const room = () => aside().previousElementSibling!;
     const button = (label: string) =>
       container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
-    const pin = () => container.querySelector<HTMLButtonElement>('aside button[aria-pressed]');
+    const pin = () =>
+      container.querySelector<HTMLButtonElement>('aside button[aria-pressed]:not([data-action])');
     const pinned = () => useSidebarStore.getState().isCollapsed;
 
     afterEach(() => vi.useRealTimers());

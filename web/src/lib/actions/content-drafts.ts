@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { API_BASE_URL } from '@/config/api';
+import { putInTrash } from '@/lib/trash';
 import { createClient } from '@/lib/supabase/server';
 import { readAssignees } from '@/lib/action-center/assignees';
 import {
@@ -151,6 +152,7 @@ import {
   startOpportunity,
   type UpdateContentDraftResult,
 } from '@/lib/content/draft-writes';
+import { viaHeaders } from '@/lib/activity-log/via';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
 import { refreshYears } from '@/lib/content/current-year';
@@ -1325,7 +1327,7 @@ export async function startDraftFromAction(
         );
       if (inputsError) console.error("Failed to put the page's links in Your input:", inputsError);
     }
-    if (opportunityRow?.id) await startOpportunity(supabase, brandId, opportunityRow.id);
+    if (opportunityRow?.id) await startOpportunity(supabase, brandId, opportunityRow.id, user.id);
     if (taskRes.data.status === 'todo') {
       // The draft is started either way; the task's status can be set in the drawer.
       await setDraftTasksStatus(
@@ -1819,17 +1821,15 @@ export async function archiveContentDraft(id: string, archived: boolean): Promis
 }
 
 /**
- * Delete a draft for good (admins and managers; content_drafts' delete
- * policy, 00233). Its versions, sources and suggestions go with it.
+ * Move a draft to the trash (#4240, 00797; admins and managers), with its
+ * versions, sources and suggestions, for 30 days.
  */
 export async function deleteContentDraft(id: string): Promise<void> {
   await assertWritable();
   if (!draftId.safeParse(id).success) throw new Error('invalid');
   const supabase = await createClient();
-  const { data, error } = await supabase.from('content_drafts').delete().eq('id', id).select('id');
-  if (error) throw new Error(error.message);
-  // No row: not the member's to delete, or gone already.
-  if (!data?.length) throw new Error('forbidden');
+  // Nothing moved: not the member's to delete, or gone already.
+  if (!(await putInTrash(supabase, 'content', id))) throw new Error('forbidden');
 }
 
 const readyAnyway = z.object({
@@ -2470,6 +2470,7 @@ export async function rebuildDraftBrief(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({ brandId, sources, ...(rules?.length ? { rules } : {}) }),
     });
@@ -2552,6 +2553,7 @@ export async function fixDraftRules(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({
         brandId,
@@ -2748,6 +2750,7 @@ export async function handOffDraft(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({
         brandId,
@@ -2841,6 +2844,7 @@ async function startAgentRun(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({ brandId, ...request }),
     });

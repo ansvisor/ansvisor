@@ -10,6 +10,7 @@
  * is written as it happens, not reconstructed.
  */
 
+import { readGaCurrency } from '@/lib/ga-currency';
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import {
@@ -126,6 +127,11 @@ export interface ActionItem {
    * data (00563): refreshed, not closed by anyone.
    */
   replaced?: boolean;
+  /**
+   * Closed by the nightly pass because every signal behind it had resolved
+   * and nobody had started (00754): not closed by anyone either.
+   */
+  signalsResolved?: boolean;
   taskTotal: number;
   taskCompleted: number;
   signalCount: number;
@@ -448,7 +454,7 @@ async function readActionRevenue(
       p_limit: 5,
     });
     if (error) throw new Error(error.message);
-    return parseChangeRevenue(data);
+    return parseChangeRevenue(data, await readGaCurrency(supabase, brandId));
   } catch (error) {
     console.error(
       '[action-center] could not read the revenue on the action’s page:',

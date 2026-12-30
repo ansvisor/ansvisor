@@ -19,11 +19,13 @@ export const ASK_TIMEOUT_MS = 3_000;
  *
  * `firstPicks`: prompts a person added, not setup's own. On a brand's first
  * day the API also asks them within a minute (server/src/lib/first-picks.js),
- * so tracking starts with the first prompt picked.
+ * so tracking starts with the first prompt picked. `untilGoal`: picked on
+ * Prompt Suggestions, they're asked at once after that day too, until the
+ * brand's first 25.
  */
 export async function askNewPromptVolumes(
   brandId: string | null | undefined,
-  { firstPicks = false }: { firstPicks?: boolean } = {},
+  { firstPicks = false, untilGoal = false }: { firstPicks?: boolean; untilGoal?: boolean } = {},
 ): Promise<void> {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret || !brandId) return;
@@ -34,7 +36,11 @@ export async function askNewPromptVolumes(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${cronSecret}`,
       },
-      body: JSON.stringify({ brandId, ...(firstPicks && { firstPicks }) }),
+      body: JSON.stringify({
+        brandId,
+        ...(firstPicks && { firstPicks }),
+        ...(untilGoal && { untilGoal }),
+      }),
       cache: 'no-store',
       signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
     });

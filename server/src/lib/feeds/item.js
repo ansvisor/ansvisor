@@ -77,8 +77,16 @@ export class FeedFormatError extends Error {
 
 const SYMBOL_CURRENCY = { '€': 'EUR', '£': 'GBP', '₺': 'TRY', '¥': 'JPY', '₹': 'INR' };
 
-/** A decimal written with either separator, thousands grouped or not: "1,234.50", "1.234,50", "15,00". */
-function amountOf(raw) {
+// Currencies whose prices have three decimals (ISO 4217): "4.750 KWD" is 4.75
+// dinars. The Iraqi dinar is left out: it has three on paper, but its prices
+// are whole thousands, so "25.000 IQD" is 25,000.
+const THREE_DECIMALS = new Set(['BHD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND']);
+
+/**
+ * A decimal written with either separator, thousands grouped or not:
+ * "1,234.50", "1.234,50", "15,00". The currency settles "4.750".
+ */
+function amountOf(raw, currency) {
   // \s covers the no-break space too.
   const digits = raw.replace(/[\s']/g, '');
   if (!/^\d[\d.,]*$/.test(digits)) return null;
@@ -96,8 +104,18 @@ function amountOf(raw) {
     else {
       const parts = digits.split(sep);
       const tail = parts[parts.length - 1];
-      // One mark with one or two digits after it is a decimal; groups of three are thousands.
-      normalized = parts.length === 2 && tail.length !== 3 ? parts.join('.') : parts.join('');
+      // One mark with one or two digits after it is a decimal; groups of three
+      // are thousands. Three digits are a decimal after all when what's in
+      // front can't be a thousands group: it starts with a zero ("0.125") or
+      // has more than three digits ("1250.000"). So are they after a dot in a
+      // currency that has three decimals.
+      const decimal =
+        parts.length === 2 &&
+        (tail.length !== 3 ||
+          parts[0].startsWith('0') ||
+          parts[0].length > 3 ||
+          (sep === '.' && THREE_DECIMALS.has(currency)));
+      normalized = decimal ? parts.join('.') : parts.join('');
     }
   }
   const amount = Number(normalized);
@@ -125,9 +143,10 @@ export function parseMoney(value) {
   const [, before, number, after] = m;
   const code = (before ?? after)?.toUpperCase() ?? null;
   if (before && after && before.toUpperCase() !== after.toUpperCase()) return null;
-  const amount = amountOf(number);
+  currency = code ?? currency;
+  const amount = amountOf(number, currency);
   if (amount === null) return null;
-  return { amount, currency: code ?? currency };
+  return { amount, currency };
 }
 
 /** "in stock", "In-Stock", "in_stock" → "in_stock". */

@@ -12,6 +12,7 @@
  */
 
 import { getFormatLocale } from '@/lib/format';
+import type { OrderNote } from '@/lib/one-order';
 import { LOW_SAMPLE_VISITS, visitChange, type VisitChange } from '@/lib/traffic-change';
 import { conversionRate, type ConversionRate } from '@/lib/traffic-conversions';
 import { COMPARISON_MIN_KEY_EVENTS, organicRatio } from '@/lib/traffic-kpis';
@@ -62,6 +63,8 @@ export interface SnippetOrders {
 export type OrderVia = 'shopify' | 'tracking';
 
 export interface TrafficAiValue {
+  /** The currency Google Analytics' revenue is in (00755); null while it isn't known. */
+  currency: string | null;
   /** The latest day Google Analytics has been synced for; null before the first sync. */
   through: string | null;
   firstDay: string | null;
@@ -70,6 +73,8 @@ export interface TrafficAiValue {
   ai: AiFigures;
   /** The same-length period before; null for all time or when Analytics doesn't cover it. */
   prev: Omit<AiFigures, 'keyEventSessions'> | null;
+  /** One Analytics order that makes much of the revenue or its change (one-order.ts). */
+  oneOrder?: OrderNote | null;
   /** Google organic (the Organic Search channel) on the same days: the comparison. */
   organic: AiFigures;
   days: AiValueDay[];
@@ -110,8 +115,11 @@ function figuresOf(v: unknown): AiFigures {
   };
 }
 
-/** ga_ai_value's jsonb as the page reads it; null for an answer without one. */
-export function parseAiValue(raw: unknown): TrafficAiValue | null {
+/**
+ * ga_ai_value's jsonb as the page reads it; null for an answer without one.
+ * `currency` is the property's (brands.ga_currency).
+ */
+export function parseAiValue(raw: unknown, currency: string | null = null): TrafficAiValue | null {
   const r = obj(raw);
   if (!r) return null;
   const prev = obj(r.prev);
@@ -119,6 +127,7 @@ export function parseAiValue(raw: unknown): TrafficAiValue | null {
   const lastOrder = obj(snippet?.last_order_at) ?? {};
   const via = (v: unknown): OrderVia => (v === 'shopify' ? 'shopify' : 'tracking');
   return {
+    currency,
     through: str(r.through),
     firstDay: str(r.first_day),
     hasPurchases: r.has_purchases === true,
@@ -671,9 +680,8 @@ export function pageRows(value: TrafficAiValue): PageRow[] {
 // ─── Formatting ───────────────────────────────────────────────────────────────
 
 /**
- * An amount in the property's currency, as a plain number: the sync stores
- * no currency code, so none is guessed. Whole by default; per-session
- * amounts take two decimals.
+ * An amount as a plain number, for one whose currency isn't known: none is
+ * guessed. Whole by default; per-session amounts take two decimals.
  */
 export function formatAmount(value: number, decimals = 0, locale = getFormatLocale()): string {
   return value.toLocaleString(locale, {
@@ -687,13 +695,14 @@ export function formatCurrencies(amounts: CurrencyAmount[], decimals = 0): strin
   return amounts.map((a) => formatMoneyIn(a.amount, a.currency, decimals)).join(' + ');
 }
 
-/** An amount in a known currency; the number alone for a code Intl doesn't know. */
+/** An amount in a currency; the number alone without one, or for a code Intl doesn't know. */
 export function formatMoneyIn(
   value: number,
-  currency: string,
+  currency: string | null,
   decimals = 0,
   locale = getFormatLocale(),
 ): string {
+  if (!currency) return formatAmount(value, decimals, locale);
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',

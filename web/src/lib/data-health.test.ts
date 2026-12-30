@@ -49,6 +49,38 @@ describe('dataHealthArgs', () => {
     ).not.toHaveProperty('completeTo');
   });
 
+  it('counts the prompts tracked after the run once their answers are in', () => {
+    const run = {
+      runDays: { dayFrom: '2026-11-28', dayTo: '2026-11-28' },
+      lastRunAt: '2026-11-28T03:19:38Z',
+    };
+    const args = (answersUntil: string | null) =>
+      dataHealthArgs({ ...base, datePreset: '24h' }, NOW, { ...run, answersUntil });
+    expect(args('2026-11-28T09:54:00Z')).toMatchObject({
+      dayTo: '2026-11-28',
+      completeTo: '2026-11-28',
+      askedBefore: '2026-11-28T09:54:00Z',
+    });
+    // Nothing came after it: the run's own prompts.
+    expect(args(null).askedBefore).toBe('2026-11-28T03:19:38Z');
+    expect(args('2026-11-28T03:19:00Z').askedBefore).toBe('2026-11-28T03:19:38Z');
+  });
+
+  it("doesn't expect a second day from every prompt when one was tracked the day after the run", () => {
+    expect(
+      dataHealthArgs({ ...base, datePreset: '24h' }, NOW, {
+        runDays: { dayFrom: '2026-11-27', dayTo: '2026-11-28' },
+        lastRunAt: '2026-11-27T03:19:38Z',
+        answersUntil: '2026-11-28T09:54:00Z',
+      }),
+    ).toMatchObject({
+      dayFrom: '2026-11-27',
+      dayTo: '2026-11-28',
+      completeTo: '2026-11-27',
+      askedBefore: '2026-11-28T09:54:00Z',
+    });
+  });
+
   it('reads 24h before the first run as the two UTC days it touches', () => {
     expect(dataHealthArgs({ ...base, datePreset: '24h' }, NOW)).toMatchObject({
       dayFrom: '2026-11-27',

@@ -57,7 +57,7 @@ describe('actionTexts', () => {
   });
 
   it("holds copy for the library's definitions less the three retired (F08, G11, G13), the AC plan's and Ads', the twelve person-sent kinds, the catalog check's and Business Hub's two", () => {
-    expect(ACTION_KINDS).toHaveLength(78);
+    expect(ACTION_KINDS).toHaveLength(81);
   });
 
   it('names the weekly Business Hub reminder after the last entry’s days, with no signals tag', () => {
@@ -104,6 +104,10 @@ describe('actionTexts', () => {
     expect(actionContextTags({ ...resolved, status: 'new', signalCount: 2 }, tPage)).toEqual([
       '2 signals',
     ]);
+    // Closed by the nightly pass for that reason (00754): it says so.
+    expect(
+      actionContextTags({ ...resolved, status: 'dismissed', signalsResolved: true }, tPage),
+    ).toEqual(['Closed: signals resolved']);
   });
 
   it('marks an action added by hand, and only that one, with its prompts counted', () => {
@@ -442,6 +446,15 @@ describe('actionTexts', () => {
 });
 
 /** A page sent from a Site Audit report (learning D2). */
+describe('actionTexts for prompts named only sometimes', () => {
+  it('names the topic when they share one, else how many prompts', () => {
+    const title = (payload: Record<string, unknown>) =>
+      actionTexts(action({ kind: 'steady_topic_visibility', payload }), t).title;
+    expect(title({ topicName: 'Subscriptions' })).toBe('Strengthen your page: Subscriptions');
+    expect(title({})).toBe('Get named every time');
+  });
+});
+
 describe('actionTexts for a page sent from Site Audit', () => {
   const tTexts = createTranslator({
     locale: 'en',

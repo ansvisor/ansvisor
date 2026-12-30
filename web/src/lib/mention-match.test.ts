@@ -53,6 +53,25 @@ describe('mentionExcerpt', () => {
     expect(mentionExcerpt(text, ['acme.com'])).toMatch(/later acme\.com appears$/);
   });
 
+  it("quotes the prose, not Google AI Mode's sources", () => {
+    const text = [
+      'Globex is quick.\u2060Acme.com +2',
+      '- Acme.com\n\nUsed cars and prices - acme.com\n\nThousands of cars...',
+      'The widest choice is on acme.com today.\u2060Acme.com',
+      '## Sources\n\n- [Used cars and prices - acme.com](https://www.acme.com)',
+    ].join('\n\n');
+    expect(mentionExcerpt(text, ['acme.com'])).toBe(
+      'Globex is quick. The widest choice is on acme.com today.',
+    );
+  });
+
+  it('quotes a site named by its first part', () => {
+    const text = `${'Words come first. '.repeat(20)}Compare Acme, Globex and Initech.`;
+    expect(mentionExcerpt(text, ['acme.com'])).toContain('Compare Acme, Globex');
+    // Written small, it is only a word.
+    expect(mentionExcerpt(`Start. ${'x '.repeat(300)}acme`, ['acme.com'])).toMatch(/^Start\./);
+  });
+
   it("opens with the answer's start when no name matches", () => {
     const excerpt = mentionExcerpt(long(80), ['Acme']);
     expect(excerpt.startsWith('word0 word1')).toBe(true);
@@ -73,6 +92,23 @@ describe('highlightSegments', () => {
       { text: 'Acme Roasters', kind: 'competitor' },
       { text: ' and ' },
       { text: 'crema club', kind: 'competitor' },
+      { text: '.' },
+    ]);
+  });
+
+  it('marks a site’s first part where the brand is named no other way', () => {
+    const names = { brand: ['acme.com'], competitors: ['Globex'] };
+    expect(highlightSegments('Look at Acme and Globex; an acme of its kind.', names)).toEqual([
+      { text: 'Look at ' },
+      { text: 'Acme', kind: 'brand' },
+      { text: ' and ' },
+      { text: 'Globex', kind: 'competitor' },
+      { text: '; an acme of its kind.' },
+    ]);
+    // Named in full, the everyday word stays a word.
+    expect(highlightSegments('Acme of all: acme.com.', names)).toEqual([
+      { text: 'Acme of all: ' },
+      { text: 'acme.com', kind: 'brand' },
       { text: '.' },
     ]);
   });

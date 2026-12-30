@@ -152,6 +152,16 @@ describe('pageDecay', () => {
     expect(pageDecay(days, cited)).toBeNull();
   });
 
+  it('does not take added prompts for a fall', () => {
+    // 3 a day all along; the answers go from 20 to 160 a day in the last week.
+    const { days, cited } = period(Array(28).fill(3), 20);
+    const grown = days.map((d, i) => (i >= 21 ? { ...d, answers: 160 } : d));
+    expect(pageDecay(grown, cited)).toBeNull();
+    // A page that did stop is still found.
+    const gone = new Map([...cited].filter(([day]) => day < dayAt(21)));
+    expect(pageDecay(grown, gone)?.status).toBe('stopped');
+  });
+
   it('compares rates, so fewer answers is not a decline', () => {
     const peak = period([...Array(7).fill(4), ...Array(14).fill(4)], 20);
     const days = peak.days.map((d, i) => (i >= 14 ? { ...d, answers: 5 } : d));
@@ -199,6 +209,23 @@ describe('pageDecay', () => {
   it('reads days in any order', () => {
     const { days, cited } = period([...Array(7).fill(2), ...Array(14).fill(0)]);
     expect(pageDecay([...days].reverse(), cited)?.peakDay).toBe(dayAt(6));
+  });
+
+  it('is no fall when the platform only cites fewer pages', () => {
+    const { days, cited } = period([
+      ...Array(14).fill(6),
+      ...Array(7).fill(6),
+      ...Array(7).fill(2),
+    ]);
+    const at = (share: number) =>
+      new Map([...cited].map(([day, n]) => [day, day >= dayAt(21) ? n : n * share]));
+    expect(pageDecay(days, cited)?.status).toBe('fading');
+    // A third of the links an answer now: the page keeps its place.
+    expect(pageDecay(days, cited, at(1 / 3))).toBeNull();
+    // It lost more than its platform did; the numbers stay the ones counted.
+    expect(pageDecay(days, cited, at(0.8))).toMatchObject({ peakCitations: 42, nowCitations: 14 });
+    // Too few citations at today's level to say anything.
+    expect(pageDecay(days, cited, at(0.05))).toBeNull();
   });
 });
 

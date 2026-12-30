@@ -186,6 +186,10 @@ export const DEMO_GUARDED = [
   guard('PATCH /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
   guard('DELETE /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
 
+  // The Content plan's drafts written in a queue (content-draft-queue.js, 00763).
+  guard('POST /content-drafts/queue', brandIn('body')),
+  guard('POST /content-drafts/queue/ready', brandIn('body')),
+  guard('POST /content-drafts/queue/cancel', brandIn('body')),
   // FAQs for many pages (content-faqs.js, #3867): suggesting and writing cost
   // AI, and sending reaches a real site.
   guard('POST /content-faqs/pages', brandIn('body')),
@@ -354,10 +358,14 @@ export const DEMO_GUARDED = [
   guard('DELETE /integrations/:provider/brands/:brandId', brandIn('path')),
   // Keyword imports (keyword-imports.js, #3645): a demo brand imports nothing.
   guard('POST /keyword-imports', brandIn('body')),
+  guard('POST /keyword-imports/remove', brandIn('body')),
   guard('PUT /keyword-imports/:id/chunks/:seq', rowIn('keyword_imports', 'path')),
   guard('POST /keyword-imports/:id/start', rowIn('keyword_imports', 'path')),
   guard('POST /keyword-imports/:id/next', rowIn('keyword_imports', 'path')),
   guard('POST /keyword-imports/:id/stop', rowIn('keyword_imports', 'path')),
+  // The Playbook's prompt fill (prompt-fills.js): the demo brand writes none.
+  guard('POST /prompt-fills/:brandId', brandIn('path')),
+  guard('POST /prompt-fills/:brandId/reviewed', brandIn('path')),
   // A brand's Slack (slack.js, #2139): the demo brand connects nothing (the route refuses it too).
   guard('POST /slack/brands/:brandId/connect', brandIn('path')),
   guard('POST /slack/brands/:brandId/activate', brandIn('path')),
@@ -375,6 +383,7 @@ export const DEMO_GUARDED = [
   guard('POST /prompts/suggestions/:brandId/page', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/business-hub', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/keep', brandIn('path')),
+  guard('POST /prompts/by-topic/:brandId', brandIn('path')),
   guard('POST /prompts/suggestions/:id/dismiss', rowIn('prompt_suggestions', 'path')),
   guard('POST /prompts/suggestions/:id/accept', rowIn('prompt_suggestions', 'path')),
   guard('POST /prompts/:promptId/improve', rowIn('prompts', 'path', 'promptId')),

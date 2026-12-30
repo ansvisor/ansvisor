@@ -182,13 +182,13 @@ const tChat2 = createTranslator({ locale: 'en', messages, namespace: 'chatEngine
  * Export chat (CHAT-23 `chat.export`): the whole chat as one file, each
  * question under "You" and its answer after it, with the time line of its
  * newest answer. The person's own chat or one shared with them; null
- * otherwise, and for a chat with nothing in it.
+ * otherwise, and for a chat with nothing in it. `brandId`: the chat's.
  */
 export async function readChatExport(
   actor: ChatActor,
   chatId: string,
   appOrigin: string | null,
-): Promise<ExportAnswer | null> {
+): Promise<(ExportAnswer & { brandId: string | null }) | null> {
   const chat = await readChat(await createClient(), actor, chatId);
   if (!chat) return null;
   const { data: rows, error } = await supabaseAdmin
@@ -209,6 +209,7 @@ export async function readChatExport(
   const last = [...said].reverse().find((row) => row.role === 'assistant') ?? said[said.length - 1];
   const generatedAt = last.generated_at ?? last.created_at;
   return {
+    brandId: chat.brandId ?? null,
     markdown,
     question: chat.title ?? tChat('untitledExport'),
     chatTitle: chat.title,
@@ -226,11 +227,12 @@ export async function readChatExport(
 
 /** A file's row, as its downloads read it. */
 const STORED_COLUMNS =
-  'id, title, mime_type, formats, storage_path, size_bytes, generated_at, data_as_of, timezone';
+  'id, title, brand_id, mime_type, formats, storage_path, size_bytes, generated_at, data_as_of, timezone';
 
 interface StoredRow {
   id: string;
   title: string;
+  brand_id: string | null;
   mime_type: string;
   formats: string[];
   storage_path: string;
@@ -248,6 +250,7 @@ async function storedFile(row: StoredRow, appOrigin: string | null): Promise<Sto
   if (error || !blob) throw new Error(`Could not read the file: ${error?.message ?? 'missing'}`);
   return {
     title: row.title,
+    brandId: row.brand_id,
     mimeType: row.mime_type,
     formats: row.formats,
     generatedAt: row.generated_at,

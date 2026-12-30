@@ -149,7 +149,8 @@ export function KeywordImportReview({
           {shown.map((group) => {
             const ids = group.prompts.map((p) => p.id);
             const allOn = ids.every((id) => !unticked.has(id));
-            const topic = group.prompts.find((p) => p.topicName)?.topicName ?? null;
+            const inGroup = group.prompts.filter((p) => !keywordImportSourceData(p)?.ownTopic);
+            const topic = inGroup.find((p) => p.topicName)?.topicName ?? null;
             return (
               <li key={group.key} className="rounded-lg border bg-card" data-slot="review-group">
                 <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 border-b p-3">
@@ -203,7 +204,8 @@ export function KeywordImportReview({
                 </div>
                 <ul className="divide-y">
                   {group.prompts.map((p) => {
-                    const covers = keywordImportSourceData(p)?.keywords ?? [];
+                    const source = keywordImportSourceData(p);
+                    const covers = source?.keywords ?? [];
                     const on = !unticked.has(p.id);
                     return (
                       <li
@@ -225,6 +227,12 @@ export function KeywordImportReview({
                           </p>
                           <div className="flex flex-wrap items-center gap-1.5">
                             {p.funnelStage && <StageBadge stage={p.funnelStage} short />}
+                            {source?.ownTopic && p.topicName && (
+                              <Badge variant="outline" className="gap-1 text-xs font-normal">
+                                <Tag className="h-3 w-3 text-muted-foreground" />
+                                {p.topicName}
+                              </Badge>
+                            )}
                             {covers.length > 0 && (
                               <span className="text-xs text-muted-foreground">
                                 {t('covers', { keywords: covers.slice(0, 4).join(', ') })}

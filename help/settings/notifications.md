@@ -43,12 +43,12 @@ Each e-mail comes once, only for brands you can open.
 
 On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:
 
-- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.
+- **Visibility**: the visibility score, its change and your goal's pace, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.
 - **AI visits**: visits from AI assistants and their change.
 - **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.
 - Actions done and open, the next by priority and a change proven that week.
 
-Parts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
+Empty parts and brands are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
 
 ## Reports for paying workspaces
 

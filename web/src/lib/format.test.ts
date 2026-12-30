@@ -57,6 +57,13 @@ test('formatCompactNumber abbreviates from 1,000 up', () => {
   expect(formatCompactNumber(3_000_000_000)).toBe('3B');
 });
 
+test('formatCompactNumber moves up a unit when rounding reaches 1,000', () => {
+  expect(formatCompactNumber(999_949)).toBe('999.9k');
+  expect(formatCompactNumber(999_950)).toBe('1M');
+  expect(formatCompactNumber(999_949_999)).toBe('999.9M');
+  expect(formatCompactNumber(999_950_000)).toBe('1B');
+});
+
 test('dates read in English whatever the browser locale is', () => {
   const toLocaleDateString = Date.prototype.toLocaleDateString;
   const toLocaleStringDate = Date.prototype.toLocaleString;
@@ -105,6 +112,12 @@ test('numbers, money and dates follow the interface language once it is set (LOC
     expect(formatMoney(12000.5, 'EUR')).toMatch(/^12\.001\s€$/);
     expect(formatDate(iso)).toBe('17. Okt. 2026');
     expect(formatCompactNumber(1_500_000)).toMatch(/1,5\sMio\./);
+
+    // Turkish: "bin", never the "B" that reads as a billion.
+    setFormatLocale('tr');
+    expect(formatCompactNumber(7500)).toMatch(/^7,5\sbin$/);
+    expect(formatCompactNumber(2_500_000)).toBe('2,5m');
+    expect(formatCompactNumber(3_000_000_000)).toMatch(/^3\sMr$/);
 
     setFormatLocale('fr');
     expect(formatNumber(1234.5)).toMatch(/^1\s234,5$/);

@@ -64,8 +64,13 @@ vi.mock('@/lib/supabase/server', () => ({
 const readAssignees = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/action-center/assignees', () => ({ readAssignees }));
 const updateOpportunityStatus = vi.hoisted(() => vi.fn());
+const bulkUpdateStatus = vi.hoisted(() => vi.fn());
 const getOpportunityMaturity = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/content', () => ({ updateOpportunityStatus, getOpportunityMaturity }));
+vi.mock('@/lib/actions/content', () => ({
+  bulkUpdateStatus,
+  updateOpportunityStatus,
+  getOpportunityMaturity,
+}));
 
 const getSuggestionSourceStates = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/integrations', () => ({ getSuggestionSourceStates }));
@@ -76,8 +81,10 @@ const {
   getContentPlanInsights,
   getPlanPriorities,
   hidePlanRow,
+  hidePlanRows,
   setPlanRowPriority,
   showPlanRow,
+  showPlanRows,
 } = await import('./content-plan');
 
 beforeEach(() => {
@@ -91,6 +98,7 @@ beforeEach(() => {
   writes = [];
   readAssignees.mockReset().mockResolvedValue(new Map());
   updateOpportunityStatus.mockReset().mockResolvedValue({});
+  bulkUpdateStatus.mockReset().mockResolvedValue({ updated: 0 });
   getOpportunityMaturity.mockReset().mockResolvedValue(null);
   getSuggestionSourceStates.mockReset().mockResolvedValue({ ga: GA_CONNECTED });
 });
@@ -379,6 +387,56 @@ describe('the Plan’s row marks (00229)', () => {
     await expect(showPlanRow(BRAND, 'opportunity:not-an-id')).rejects.toThrow('invalid');
     expect(writes).toEqual([]);
     expect(updateOpportunityStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe('hiding several rows at once', () => {
+  const O1 = '44444444-4444-4444-4444-444444444441';
+  const O2 = '44444444-4444-4444-4444-444444444442';
+  const GONE = '44444444-4444-4444-4444-444444444443';
+
+  it('marks them in one write, each opportunity’s status kept, and dismisses the opportunities', async () => {
+    reads.content_opportunities = [
+      { id: O1, status: 'reviewed' },
+      { id: O2, status: 'completed' },
+    ];
+    const keys = [
+      `opportunity:${O1}`,
+      `opportunity:${O2}`,
+      `opportunity:${GONE}`,
+      'page:a.example/x',
+    ];
+    await expect(hidePlanRows(BRAND, [...keys, keys[0]])).resolves.toEqual({
+      hidden: [keys[0], keys[1], keys[3]],
+    });
+    expect(filters).toContainEqual(['content_opportunities', 'eq', 'brand_id', BRAND]);
+    expect(writes).toHaveLength(1);
+    expect(writes[0].value).toEqual([
+      expect.objectContaining({ row_key: keys[0], restore_status: 'reviewed' }),
+      expect.objectContaining({ row_key: keys[1], restore_status: 'new' }),
+      expect.objectContaining({ row_key: keys[3], restore_status: null }),
+    ]);
+    expect(bulkUpdateStatus).toHaveBeenCalledWith([O1, O2], 'dismissed');
+  });
+
+  it('touches no opportunity for pages’ rows, and refuses what isn’t a list of row keys', async () => {
+    await hidePlanRows(BRAND, ['page:a.example/x']);
+    expect(bulkUpdateStatus).not.toHaveBeenCalled();
+    writes = [];
+    await expect(hidePlanRows(BRAND, [])).rejects.toThrow('invalid');
+    await expect(hidePlanRows(BRAND, ['opportunity:nope'])).rejects.toThrow('invalid');
+    await expect(hidePlanRows(BRAND, [`opportunity:${GONE}`])).rejects.toThrow('not_found');
+    expect(writes).toEqual([]);
+  });
+
+  it('shows them again, each with the status it had', async () => {
+    single.content_plan_marks = { restore_status: 'sent', row_key: 'x' };
+    single.content_opportunities = { status: 'dismissed' };
+    await showPlanRows(BRAND, [`opportunity:${O1}`, `opportunity:${O2}`]);
+    expect(updateOpportunityStatus.mock.calls).toEqual([
+      [O1, 'sent'],
+      [O2, 'sent'],
+    ]);
   });
 });
 

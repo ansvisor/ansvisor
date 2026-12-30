@@ -28,6 +28,8 @@ const getTrafficPages = vi.fn(async () => ({
 vi.mock('@/lib/actions/traffic', () => ({}));
 vi.mock('@/lib/traffic-reads', () => ({
   getTrafficGoogleTotals: (...args: unknown[]) => getTrafficGoogleTotals(...args),
+  // The Purchases tab's list: tested with it.
+  getTrafficLedger: async () => null,
   getTrafficPageCounts: async (...args: unknown[]) =>
     (await getTrafficPages(...(args as []))).counts,
   // The summary line's untracked Google queries (AT-009): tested with the line.
@@ -98,6 +100,7 @@ const TOTALS: TrafficGoogleTotals = {
     aiKeyEvents: 1,
     aiKeyEventSessions: 1,
     aiRevenue: 0,
+    currency: null,
     // Google organic: 58% engaged, as in the mockup.
     organic: { sessions: 1000, engagedSessions: 580, keyEvents: 60, keyEventSessions: 50 },
   },
@@ -435,11 +438,14 @@ describe('TrafficKpis', () => {
         aiKeyEvents: 3,
         aiKeyEventSessions: 3,
         aiRevenue: 1240.4,
+        currency: 'TRY',
       },
     });
     await render({ preset: '30d', dateWindow: { dateFrom: '2026-09-18T12:30:00.000Z' } });
     // 3 key events: too few to compare with organic (§5.4).
-    expect(card('Key events from AI')).toBe('Key events from AI33% of AI sessions · 1,240 revenue');
+    expect(card('Key events from AI')).toBe(
+      'Key events from AI33% of AI sessions · TRY\u00a01,240 revenue',
+    );
   });
 
   it('keeps the plain line while a rate is unknown, and without organic data', async () => {
@@ -532,7 +538,7 @@ describe('TrafficKpis', () => {
     expect(card('Engaged visits')).toContain('Syncing… · about 15 min');
     expect(card('Google clicks')).toContain('Choose a property for this brand');
     expect(container.querySelector('a')!.getAttribute('href')).toBe(
-      '/dashboard/settings?tab=integrations',
+      '/dashboard/settings/integrations?integration=google-search-console',
     );
   });
 
@@ -567,14 +573,14 @@ describe('TrafficKpis', () => {
     expect(card('AI share of traffic')).toBe('AI share of traffic—');
   });
 
-  it('opens with AI revenue from Google Analytics, and Revenue from AI right under the cards', async () => {
+  it('opens with AI revenue from Google Analytics, and Sales from AI right under the cards', async () => {
     getTrafficGoogleTotals.mockResolvedValue({ ...TOTALS, value: gaRevenueValue() });
     await render({ preset: '30d', dateWindow: { dateFrom: '2026-10-30T12:30:00.000Z' } });
     expect(card('AI revenue')).toContain('1,200+20%');
     expect(card('AI revenue')).toContain('24 purchases · 3.00 per AI session');
     expect(card('AI revenue')).toContain('Google Analytics · updated daily · data through Nov 28');
     const section = container.querySelector('[data-slot="ai-value-section"]');
-    expect(section?.textContent).toContain('Revenue from AI');
+    expect(section?.textContent).toContain('Sales from AI');
     // After the row of cards.
     const grid = container.querySelector('[data-slot="kpi-rail"]')!;
     expect(grid.compareDocumentPosition(section!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

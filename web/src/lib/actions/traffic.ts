@@ -7,6 +7,7 @@ import { GOOGLE_PAGES_MIN_IMPRESSIONS, googlePagesWindow } from '@/lib/traffic-g
 import { TRAFFIC_PAGE_SIZE, countTrafficLogs, scanTrafficLogs } from '@/lib/traffic-scan';
 import { expandDateToEndOfDay, utcDay } from '@/lib/dates';
 import { isHourlyWindow, listUtcHours, utcHourKey } from '@/lib/traffic-buckets';
+import { previousTrafficWindow } from '@/lib/traffic-range';
 import { CONVERSIONS_FALLBACK_DAYS, widensToLast30Days } from '@/lib/traffic-conversions';
 import { getSuggestionSourceStates, type SourceState } from '@/lib/actions/integrations';
 import { readSnippet } from '@/lib/traffic-snippet';
@@ -18,6 +19,8 @@ import {
   type TrafficAiValue,
   type WonDeals,
 } from '@/lib/traffic-ai-value';
+import { readGaCurrency } from '@/lib/ga-currency';
+import { orderNote, readLargestOrders } from '@/lib/one-order';
 import { LEDGER_LIMIT, markThankYouPages, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
 import {
   CHANGE_REVENUE_DAYS,
@@ -153,13 +156,6 @@ function mapLogRow(row: Record<string, unknown>): TrafficLog {
   };
 }
 
-/** Window of equal length immediately before [from, to]. */
-function previousWindow(from: string, to: string): { from: string; to: string } {
-  const fromMs = new Date(from).getTime();
-  const toMs = new Date(to).getTime();
-  return { from: new Date(fromMs - (toMs - fromMs)).toISOString(), to: from };
-}
-
 function resolveTrafficWindow(window?: TrafficDateWindow): {
   from?: string;
   to?: string;
@@ -177,7 +173,7 @@ function resolveTrafficWindow(window?: TrafficDateWindow): {
     return { to };
   }
 
-  const prev = previousWindow(from, to);
+  const prev = previousTrafficWindow(from, to);
   return { from, to, prevFrom: prev.from, prevTo: prev.to };
 }
 
@@ -920,6 +916,8 @@ export interface TrafficConversions {
   aiVisits: number;
   /** The property reports purchases: the cards rank by revenue. */
   hasRevenue: boolean;
+  /** The currency the revenue is in (00755); null while it isn't known. */
+  currency: string | null;
   /** The range had fewer than 30 AI visits, so the last 30 days were read instead. */
   widened: boolean;
   pageCount: number;
@@ -935,12 +933,15 @@ async function readConversions(
   until: string | null,
   limit: number,
 ): Promise<Omit<TrafficConversions, 'widened'>> {
-  const { data, error } = await supabase.rpc('ai_traffic_conversions', {
-    p_brand_id: brandId,
-    p_since: since,
-    p_until: until,
-    p_limit: limit,
-  });
+  const [{ data, error }, currency] = await Promise.all([
+    supabase.rpc('ai_traffic_conversions', {
+      p_brand_id: brandId,
+      p_since: since,
+      p_until: until,
+      p_limit: limit,
+    }),
+    readGaCurrency(supabase, brandId),
+  ]);
   if (error) throw new Error(error.message);
   const raw = (data ?? {}) as Record<string, unknown>;
   const n = (v: unknown) => Number(v) || 0;
@@ -948,6 +949,7 @@ async function readConversions(
   return {
     aiVisits: n(raw.sessions),
     hasRevenue: raw.has_revenue === true,
+    currency,
     pageCount: n(raw.page_count),
     answerCount: n(raw.answer_count),
     pages: list(raw.pages).map((r) => ({
@@ -1138,15 +1140,26 @@ export async function getTrafficLedger(
     'crm_integrations',
   );
   const { from, to } = resolveTrafficWindow(window);
-  const { data, error } = await supabase.rpc('ai_revenue_ledger', {
-    p_brand_id: brandId,
-    p_since: from ?? null,
-    p_until: to ?? null,
-    p_deals: deals,
-    p_limit: limit,
-  });
+  const [{ data, error }, gaCurrency, largest] = await Promise.all([
+    supabase.rpc('ai_revenue_ledger', {
+      p_brand_id: brandId,
+      p_since: from ?? null,
+      p_until: to ?? null,
+      p_deals: deals,
+      p_limit: limit,
+    }),
+    readGaCurrency(supabase, brandId),
+    readLargestOrders(
+      supabase,
+      brandId,
+      utcDay(from) ?? null,
+      utcDay(to) ?? new Date().toISOString().slice(0, 10),
+    ),
+  ]);
   if (error) throw new Error(error.message);
-  const ledger = parseAiLedger(data);
+  const ledger = parseAiLedger(data, gaCurrency);
+  const gaTotals = ledger?.totals.ga;
+  if (gaTotals) gaTotals.oneOrder = orderNote(largest, gaTotals, gaTotals.prev);
   if (!ledger?.entries.some((e) => e.source === 'snippet')) return ledger;
   // The snippet's records thank-you pages counted (00616), by their ids: the newest of the
   // range, as many as the ledger lists, through the conversions index.
@@ -1188,14 +1201,17 @@ export async function getTrafficChangeRevenue(brandId: string): Promise<AiChange
     await getOrgPlan(brand.organization_id as string, supabase),
     'crm_integrations',
   );
-  const { data, error } = await supabase.rpc('ai_revenue_by_change', {
-    p_brand_id: brandId,
-    p_shipped_from: new Date(Date.now() - CHANGE_REVENUE_DAYS * 86_400_000).toISOString(),
-    p_deals: deals,
-    p_limit: CHANGE_REVENUE_LIMIT,
-  });
+  const [{ data, error }, gaCurrency] = await Promise.all([
+    supabase.rpc('ai_revenue_by_change', {
+      p_brand_id: brandId,
+      p_shipped_from: new Date(Date.now() - CHANGE_REVENUE_DAYS * 86_400_000).toISOString(),
+      p_deals: deals,
+      p_limit: CHANGE_REVENUE_LIMIT,
+    }),
+    readGaCurrency(supabase, brandId),
+  ]);
   if (error) throw new Error(error.message);
-  return parseChangeRevenue(data);
+  return parseChangeRevenue(data, gaCurrency);
 }
 
 /** The Revenue ledger's first step: the brand's AI visibility score for the range. */
@@ -1279,8 +1295,10 @@ export interface TrafficGoogleTotals {
     aiEngagedSessions: number;
     aiKeyEvents: number;
     aiKeyEventSessions: number;
-    /** AI sessions' purchase revenue, in the property's currency; 0 without e-commerce. */
+    /** AI sessions' purchase revenue; 0 without e-commerce. */
     aiRevenue: number;
+    /** The currency it is in (00755); null while it isn't known. */
+    currency: string | null;
     /** Google organic (the Organic Search channel), the page's comparison (AT-005). */
     organic: TrafficEngagement;
   } | null;
@@ -1391,7 +1409,7 @@ export async function getTrafficGoogleTotals(
   const shift = (day: string, days: number) =>
     new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-  const [ga, gsc, hourly, value, wonDeals] = await Promise.all([
+  const [ga, gsc, hourly, value, wonDeals, currency, orders] = await Promise.all([
     opts.ga
       ? supabase
           .rpc('ga_traffic_totals', { p_brand_id: brandId, p_since: since, p_until: until })
@@ -1423,6 +1441,9 @@ export async function getTrafficGoogleTotals(
       : null,
     // HubSpot's won deals, for a line on the same card: never added to revenue.
     opts.value ? readWonDeals(supabase, brandId, since, until).catch(() => null) : null,
+    opts.ga || opts.value ? readGaCurrency(supabase, brandId) : null,
+    // Whether one large order makes the revenue or its change.
+    opts.value ? readLargestOrders(supabase, brandId, since, until) : null,
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
@@ -1433,6 +1454,19 @@ export async function getTrafficGoogleTotals(
   // 00570, or a slow read), the first card shows "—" and the rest of the
   // Google totals still load.
   if (value?.error) console.error('[traffic] ga_ai_value read failed', value.error.message);
+
+  const aiValue = value && !value.error ? parseAiValue(value.data, currency) : null;
+  if (aiValue && orders) {
+    const figures = (f: { revenue: number; transactions: number }) => ({
+      revenue: f.revenue,
+      purchases: f.transactions,
+    });
+    aiValue.oneOrder = orderNote(
+      orders,
+      figures(aiValue.ai),
+      aiValue.prev ? figures(aiValue.prev) : null,
+    );
+  }
 
   const gaRow = ga?.data;
   const gscRow = gsc?.data;
@@ -1446,6 +1480,7 @@ export async function getTrafficGoogleTotals(
           aiKeyEvents: Number(gaRow.ai_key_events) || 0,
           aiKeyEventSessions: Number(gaRow.ai_key_event_sessions) || 0,
           aiRevenue: Number(gaRow.ai_revenue) || 0,
+          currency,
           organic: {
             sessions: Number(gaRow.organic_sessions) || 0,
             engagedSessions: Number(gaRow.organic_engaged_sessions) || 0,
@@ -1473,7 +1508,7 @@ export async function getTrafficGoogleTotals(
             hourly: false,
           }
         : null,
-    ...(value ? { value: value.error ? null : parseAiValue(value.data) } : {}),
+    ...(value ? { value: aiValue } : {}),
     ...(opts.value ? { wonDeals } : {}),
   };
 }

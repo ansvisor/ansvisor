@@ -7,6 +7,7 @@ import {
   type LedgerSetupInput,
   type LedgerSetupRead,
   type LedgerWayId,
+  leadsNextStep,
 } from './ledger-setup';
 
 /**
@@ -209,5 +210,22 @@ describe('ledgerWayGroups', () => {
     const g = ledgerWayGroups(setup({ read: read({ facts: null }), ga: 'connected' }));
     expect(g.setUp).toEqual([]);
     expect(ids(g.other)).toEqual(['hubspot']);
+  });
+});
+
+describe('leadsNextStep', () => {
+  const step = (over: Partial<Parameters<typeof leadsNextStep>[0]> = {}) =>
+    leadsNextStep({ snippet: 'active', conversionsEnabled: true, thankYouPages: 0, ...over });
+
+  it('goes snippet, conversions, page, then waits, and never names another tool', () => {
+    expect(step({ snippet: 'not_detected', conversionsEnabled: false })).toBe('snippet');
+    expect(step({ snippet: 'not_detected', thankYouPages: 2 })).toBe('snippet');
+    expect(step({ conversionsEnabled: false, thankYouPages: 2 })).toBe('conversions');
+    expect(step()).toBe('page');
+    expect(step({ thankYouPages: 1 })).toBe('waiting');
+  });
+
+  it('doesn’t call the snippet missing while its state is unknown', () => {
+    expect(step({ snippet: null })).toBe('page');
   });
 });

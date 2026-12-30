@@ -48,6 +48,8 @@ export const LIBRARY_KINDS = Object.freeze({
   topic_uncovered: meta('visibility', 'medium', ['ai_visibility', 'share_of_voice']),
   topic_slipping: meta('visibility', 'medium', ['share_of_voice']),
   topic_drop: meta('visibility', 'high', ['share_of_voice', 'ai_visibility']),
+  // Named on some days and not on others (00803): one signal per topic.
+  topic_unsteady: meta('visibility', 'medium', ['ai_visibility', 'mentions']),
 
   // ── Platforms and regions ─────────────────────────────────────────────────
   platform_slipping: meta('visibility', 'medium', ['ai_visibility']),
@@ -101,6 +103,8 @@ export const LIBRARY_KINDS = Object.freeze({
   // An online store's product pages worth optimizing, best first (AC plan
   // P-6, spec §6.1).
   product_pages_to_optimize: meta('visibility', 'medium', ['ai_visibility']),
+  // Products AI answers show at another price than the catalog's (#4232).
+  answer_price_mismatch: meta('technical', 'medium', []),
   broken_citation_target: meta('technical', 'high', ['ai_referral_traffic', 'citations']),
   cited_page_uncrawled: meta('technical', 'medium', ['citations']),
 
@@ -118,6 +122,8 @@ export const LIBRARY_KINDS = Object.freeze({
   // ── Ads ───────────────────────────────────────────────────────────────────
   // Google spend rising on prompts AI already picks the brand for (Ads Phase
   // 1 P4, lib/ads/paid-watch.js): only while Ads is on and Google is read.
+  // Sold-out products AI answers recommend (#4233).
+  sold_out_recommended: meta('technical', 'medium', []),
   paid_overlap: meta('visibility', 'medium', ['ai_visibility']),
 });
 
@@ -131,7 +137,7 @@ export const LIBRARY_KINDS = Object.freeze({
  * can lead and gain at the same time; those stay independent.
  */
 export const EXCLUSIVE_KIND_GROUPS = Object.freeze([
-  Object.freeze(['topic_gap', 'topic_uncovered', 'topic_slipping', 'topic_drop']),
+  Object.freeze(['topic_gap', 'topic_uncovered', 'topic_slipping', 'topic_drop', 'topic_unsteady']),
   Object.freeze(['platform_slipping', 'platform_drop']),
   Object.freeze([
     'competitor_winning_source',

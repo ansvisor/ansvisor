@@ -9,11 +9,18 @@
  *     zero nor towards a window.
  *   - Rates, not counts, are compared: citations ÷ answers. Removing prompts,
  *     turning off a platform or a short run then can't fake a decline.
+ *   - A platform may start citing fewer pages in every answer (Gemini halved
+ *     them in a day). The read (00784) also gives the page's citations at each
+ *     platform's level of the latest window: `levels`. The peak is found, and
+ *     the fall judged, by them; the numbers shown are the citations counted.
  *   - The peak is the window with the highest rate that has at least
  *     DECAY_MIN_PEAK_CITATIONS citations on DECAY_MIN_PEAK_DAYS days, and
  *     ends before the latest window begins.
- *   - "Now" is the latest window. The decline is 1 − now ÷ peak; a page
- *     decayed when it fell by DECAY_MIN_DECLINE or more.
+ *   - "Now" is the latest window. The decline is 1 − now ÷ peak, by rate and
+ *     by count, and the smaller of the two is the page's: prompts added since
+ *     the peak bring answers that never cited the page, which lowers its rate
+ *     while the prompts that cited it still do. A page decayed when it fell
+ *     by DECAY_MIN_DECLINE or more.
  *   - A page first cited in the latest DECAY_NEW_PAGE_DAYS tracking days is
  *     new: it has no normal yet, so it isn't judged.
  *
@@ -54,7 +61,7 @@ export interface DecayResult {
   nowCitations: number;
   /** The last day the page was cited. */
   lastCited: string;
-  /** 0–1: how much of the peak rate is gone. */
+  /** 0–1: how much of the peak is gone, by rate or by count, the smaller. */
   decline: number;
   /**
    * Calendar days from the peak day to the last citation (stopped) or to the
@@ -66,6 +73,7 @@ export interface DecayResult {
 interface Window {
   start: number;
   citations: number;
+  level: number;
   answers: number;
   citedDays: number;
 }
@@ -76,19 +84,27 @@ function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 }
 
-function windowAt(start: number, cites: number[], answers: number[]): Window {
+function windowAt(start: number, cites: number[], levels: number[], answers: number[]): Window {
   let citations = 0;
+  let level = 0;
   let total = 0;
   let citedDays = 0;
   for (let i = start; i < start + DECAY_WINDOW_DAYS; i += 1) {
     citations += cites[i];
+    level += levels[i];
     total += answers[i];
     if (cites[i] > 0) citedDays += 1;
   }
-  return { start, citations, answers: total, citedDays };
+  return { start, citations, level, answers: total, citedDays };
 }
 
-const rate = (w: Window) => (w.answers > 0 ? w.citations / w.answers : 0);
+const rate = (citations: number, w: Window) => (w.answers > 0 ? citations / w.answers : 0);
+
+/** The fall from one window to another, by rate and by count, the smaller. */
+const fall = (from: number, peak: Window, now: Window) =>
+  from > 0
+    ? Math.min(1 - rate(now.citations, now) / rate(from, peak), 1 - now.citations / from)
+    : 0;
 
 /** Whether the period has enough tracking days for the rule. */
 export function hasEnoughTrackingDays(days: DecayDay[]): boolean {
@@ -101,32 +117,37 @@ export function hasEnoughTrackingDays(days: DecayDay[]): boolean {
  *
  * @param days the period's days, any order; days without answers are gaps
  * @param cited the page's citations by 'YYYY-MM-DD'
+ * @param levels the same at the platforms' level of the latest window
  */
-export function pageDecay(days: DecayDay[], cited: Map<string, number>): DecayResult | null {
+export function pageDecay(
+  days: DecayDay[],
+  cited: Map<string, number>,
+  levels: Map<string, number> = cited,
+): DecayResult | null {
   const tracked = days.filter((d) => d.answers > 0).sort((a, b) => a.day.localeCompare(b.day));
   const n = tracked.length;
   if (n < DECAY_MIN_TRACKING_DAYS) return null;
 
   const cites = tracked.map((d) => Math.max(0, cited.get(d.day) ?? 0));
+  const level = tracked.map((d) => Math.max(0, levels.get(d.day) ?? 0));
   const answers = tracked.map((d) => d.answers);
 
   const firstCited = cites.findIndex((c) => c > 0);
   if (firstCited < 0 || firstCited >= n - DECAY_NEW_PAGE_DAYS) return null;
 
-  const now = windowAt(n - DECAY_WINDOW_DAYS, cites, answers);
+  const now = windowAt(n - DECAY_WINDOW_DAYS, cites, level, answers);
 
   // Windows that end before the latest one starts; the latest-ending one wins a tie.
   let peak: Window | null = null;
   for (let start = 0; start + DECAY_WINDOW_DAYS <= n - DECAY_WINDOW_DAYS; start += 1) {
-    const w = windowAt(start, cites, answers);
-    if (w.citations < DECAY_MIN_PEAK_CITATIONS || w.citedDays < DECAY_MIN_PEAK_DAYS) continue;
-    if (!peak || rate(w) >= rate(peak)) peak = w;
+    const w = windowAt(start, cites, level, answers);
+    if (w.level < DECAY_MIN_PEAK_CITATIONS || w.citedDays < DECAY_MIN_PEAK_DAYS) continue;
+    if (!peak || rate(w.level, w) >= rate(peak.level, peak)) peak = w;
   }
   if (!peak) return null;
 
-  const peakRate = rate(peak);
-  const decline = peakRate > 0 ? 1 - rate(now) / peakRate : 0;
-  if (decline < DECAY_MIN_DECLINE) return null;
+  if (fall(peak.level, peak, now) < DECAY_MIN_DECLINE) return null;
+  const decline = fall(peak.citations, peak, now);
 
   let peakIndex = peak.start;
   for (let i = peak.start; i < peak.start + DECAY_WINDOW_DAYS; i += 1) {

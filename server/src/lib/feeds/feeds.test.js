@@ -49,6 +49,42 @@ describe('parseMoney', () => {
     expect(parseMoney('USD 15 EUR')).toBeNull();
     expect(parseMoney('-5 USD')).toBeNull();
   });
+
+  it('reads three decimals in the currencies that have them', () => {
+    expect(parseMoney('4.750 KWD')).toEqual({ amount: 4.75, currency: 'KWD' });
+    expect(parseMoney('BHD 12.500')).toEqual({ amount: 12.5, currency: 'BHD' });
+    expect(parseMoney('0.750 omr')).toEqual({ amount: 0.75, currency: 'OMR' });
+    expect(parseMoney('10.000 JOD')).toEqual({ amount: 10, currency: 'JOD' });
+    expect(parseMoney('129.900 TND')).toEqual({ amount: 129.9, currency: 'TND' });
+    expect(parseMoney('35.250 LYD')).toEqual({ amount: 35.25, currency: 'LYD' });
+    // Thousands written out stay thousands.
+    expect(parseMoney('1,250.500 KWD')).toEqual({ amount: 1250.5, currency: 'KWD' });
+    expect(parseMoney('1.250,500 TND')).toEqual({ amount: 1250.5, currency: 'TND' });
+    expect(parseMoney('4,750 KWD')).toEqual({ amount: 4750, currency: 'KWD' });
+    expect(parseMoney('1.234.567 KWD')).toEqual({ amount: 1234567, currency: 'KWD' });
+    expect(parseMoney('1250.000 KWD')).toEqual({ amount: 1250, currency: 'KWD' });
+  });
+
+  it('keeps three digits after one mark as thousands in other currencies', () => {
+    expect(parseMoney('1.500 EUR')).toEqual({ amount: 1500, currency: 'EUR' });
+    expect(parseMoney('1,500 USD')).toEqual({ amount: 1500, currency: 'USD' });
+    expect(parseMoney('4.750')).toEqual({ amount: 4750, currency: null });
+    // Iraqi dinar prices are whole thousands.
+    expect(parseMoney('25.000 IQD')).toEqual({ amount: 25000, currency: 'IQD' });
+  });
+
+  it("reads three digits as a decimal when what's in front can't be thousands", () => {
+    expect(parseMoney('1250.000 EUR')).toEqual({ amount: 1250, currency: 'EUR' });
+    expect(parseMoney('25000.000 IQD')).toEqual({ amount: 25000, currency: 'IQD' });
+    expect(parseMoney('1250,000')).toEqual({ amount: 1250, currency: null });
+    expect(parseMoney('999.000 EUR')).toEqual({ amount: 999000, currency: 'EUR' });
+  });
+
+  it('reads a zero in front as a decimal in any currency', () => {
+    expect(parseMoney('0.125 USD')).toEqual({ amount: 0.125, currency: 'USD' });
+    expect(parseMoney('0,125 EUR')).toEqual({ amount: 0.125, currency: 'EUR' });
+    expect(parseMoney('0.999')).toEqual({ amount: 0.999, currency: null });
+  });
 });
 
 describe('parseGoogleFeedXml', () => {
@@ -214,6 +250,18 @@ describe('parseCsvFeed', () => {
       title: 'Product 9999, blue',
       price: { amount: 9999.99, currency: 'USD' },
     });
+  });
+});
+
+describe('a feed priced in a currency with three decimals', () => {
+  it('keeps the price and the sale price as the feed writes them', () => {
+    const csv =
+      'id,title,link,price,sale_price,availability\n' +
+      '1,Mug,https://s.example/m,4.750 KWD,3.500 KWD,in stock';
+    const { items, errors } = parseCsvFeed(csv);
+    expect(errors).toEqual([]);
+    expect(items[0].price).toEqual({ amount: 4.75, currency: 'KWD' });
+    expect(items[0].salePrice).toEqual({ amount: 3.5, currency: 'KWD' });
   });
 });
 

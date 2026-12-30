@@ -4,7 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { CitationOutreach, CitationOutreachRow } from '@/lib/actions/citations';
-import { OutreachListTab } from './_outreach-list';
+import type { FavoriteSites } from '@/lib/actions/favorite-sites';
+import { OutreachListTab, shownOutreachRows } from './_outreach-list';
 
 /**
  * Citations › Outreach list (growth plan items 13–14): each site with a few
@@ -20,6 +21,7 @@ const site = (over: Partial<CitationOutreachRow> = {}): CitationOutreachRow => (
   domain: 'reviews.example',
   category: 'review',
   answers: 1234,
+  presentAnswers: 56,
   lastSeen: '2026-10-19T08:00:00+00:00',
   competitors: ['Rival One', 'Rival Two', 'Rival Three', 'Rival Four', 'Rival Five'],
   pages: [
@@ -41,11 +43,13 @@ const site = (over: Partial<CitationOutreachRow> = {}): CitationOutreachRow => (
 let container: HTMLDivElement;
 let root: Root;
 const onRetry = vi.fn();
+const onFavorite = vi.fn();
 
 async function render(props: {
   outreach: CitationOutreach | null;
   loading?: boolean;
   failed?: boolean;
+  favorites?: FavoriteSites;
 }) {
   const rows = props.outreach?.rows.length ?? 0;
   await act(async () => {
@@ -54,6 +58,11 @@ async function render(props: {
         <OutreachListTab
           loading={props.loading ?? false}
           outreach={props.outreach}
+          rows={props.outreach?.rows ?? []}
+          scope="all"
+          onScopeChange={() => {}}
+          favorites={props.favorites ?? null}
+          onFavorite={onFavorite}
           failed={props.failed ?? false}
           onRetry={onRetry}
           page={1}
@@ -72,6 +81,7 @@ const row = (domain: string) =>
 
 beforeEach(() => {
   onRetry.mockReset();
+  onFavorite.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -83,8 +93,35 @@ afterEach(() => {
 });
 
 describe('OutreachListTab', () => {
+  it('stars a site, counts the starred ones and lists them alone', async () => {
+    const outreach = {
+      rows: [site(), site({ domain: 'news.example' })],
+      total: 2,
+      neverTotal: 0,
+      stores: 0,
+    };
+    await render({ outreach, favorites: { domains: ['news.example'], canEdit: true } });
+    const star = (domain: string) =>
+      container.querySelector<HTMLButtonElement>(`[data-outreach-star="${domain}"]`);
+    expect(star('news.example')?.getAttribute('aria-pressed')).toBe('true');
+    act(() => star('reviews.example')!.click());
+    act(() => star('news.example')!.click());
+    expect(onFavorite.mock.calls).toEqual([
+      ['reviews.example', true],
+      ['news.example', false],
+    ]);
+    const chips = [...container.querySelectorAll('button')].map((b) => b.textContent);
+    expect(chips).toContain('Favorites1');
+    expect(shownOutreachRows(outreach, 'favorites', ['news.example'])).toEqual([outreach.rows[1]]);
+
+    // Someone who can't change them sees the stars that are there.
+    await render({ outreach, favorites: { domains: ['news.example'], canEdit: false } });
+    expect(star('news.example')?.disabled).toBe(true);
+    expect(star('reviews.example')).toBeNull();
+  });
+
   it('lists each site with its pages, prompts and competitors, the rest counted', async () => {
-    await render({ outreach: { rows: [site()], total: 1, stores: 0 } });
+    await render({ outreach: { rows: [site()], total: 1, neverTotal: 0, stores: 0 } });
 
     const headers = [...container.querySelectorAll('th')].map((th) => th.textContent);
     expect(headers).toEqual([
@@ -114,7 +151,7 @@ describe('OutreachListTab', () => {
 
     expect(cells[2].textContent).toBe('best tool for teamstool alternatives+1 more');
     expect(cells[3].textContent).toBe('Rival OneRival TwoRival Three+2 more');
-    expect(cells[4].textContent).toBe('1,234Oct 19, 2026');
+    expect(cells[4].textContent).toBe('1,23456 answers with youOct 19, 2026');
   });
 
   it('counts nothing more when every page, prompt and competitor is shown', async () => {
@@ -130,6 +167,7 @@ describe('OutreachListTab', () => {
           }),
         ],
         total: 1,
+        neverTotal: 0,
         stores: 0,
       },
     });
@@ -138,29 +176,29 @@ describe('OutreachListTab', () => {
   });
 
   it('says when it shows the top sites of more', async () => {
-    await render({ outreach: { rows: [site()], total: 340, stores: 0 } });
+    await render({ outreach: { rows: [site()], total: 340, neverTotal: 0, stores: 0 } });
     expect(container.textContent).toContain('Top 1 of 340 sites');
   });
 
   it('says when no site is left for the filters', async () => {
-    await render({ outreach: { rows: [], total: 0, stores: 0 } });
+    await render({ outreach: { rows: [], total: 0, neverTotal: 0, stores: 0 } });
     expect(container.textContent).toContain('No outreach sites for these filters');
     expect(container.querySelector('table')).toBeNull();
   });
 
   it('says how many stores and company sites it left out, why behind an (i)', async () => {
-    await render({ outreach: { rows: [site()], total: 1, stores: 4 } });
+    await render({ outreach: { rows: [site()], total: 1, neverTotal: 0, stores: 4 } });
     const note = container.querySelector('[data-outreach-stores]')!;
     expect(note.textContent).toMatch(/^Stores and company sites left out: 4Stores, marketplaces/);
     expect(note.querySelector('button')!.getAttribute('aria-label')).toBe("Why they're left out");
 
     // Said with an empty list too: every site may have been a store.
-    await render({ outreach: { rows: [], total: 0, stores: 2 } });
+    await render({ outreach: { rows: [], total: 0, neverTotal: 0, stores: 2 } });
     expect(container.querySelector('[data-outreach-stores]')!.textContent).toMatch(
       /^Stores and company sites left out: 2/,
     );
 
-    await render({ outreach: { rows: [site()], total: 1, stores: 0 } });
+    await render({ outreach: { rows: [site()], total: 1, neverTotal: 0, stores: 0 } });
     expect(container.querySelector('[data-outreach-stores]')).toBeNull();
   });
 

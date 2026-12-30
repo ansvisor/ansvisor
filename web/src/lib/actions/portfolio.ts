@@ -1,5 +1,6 @@
 'use server';
 
+import { readGaCurrency } from '@/lib/ga-currency';
 import { dbClient } from '@/lib/supabase/scoped';
 import { createClient } from '@/lib/supabase/server';
 import { isManager } from '@/lib/session-role';
@@ -152,7 +153,11 @@ async function aiRevenue(
       windowRevenue(supabase, brandId, windows.previous),
     ]);
     if (current <= 0 && previous <= 0) return null;
-    return { current: round2(current), previous: round2(previous) };
+    return {
+      currency: await readGaCurrency(supabase, brandId),
+      current: round2(current),
+      previous: round2(previous),
+    };
   } catch (err) {
     console.error('[portfolio] AI revenue read failed', brandId, err);
     return null;

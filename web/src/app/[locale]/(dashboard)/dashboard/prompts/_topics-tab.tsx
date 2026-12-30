@@ -13,6 +13,7 @@ import {
   type TopicOverviewRow,
   type TopicOverviewSummary,
 } from '@/lib/actions/topic';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { getTopicMap, getTopicsOverview } from '@/lib/prompt-tab-reads';
 import type { TopicMapData } from '@/lib/topics/map';
@@ -646,7 +647,8 @@ export function TopicsTab({
     link.click();
 
     URL.revokeObjectURL(url);
-  }, [activeBrand?.slug, canExport, rangePreset, topics]);
+    noteExport(activeBrand?.id, 'topics', 'csv', rows.length);
+  }, [activeBrand?.id, activeBrand?.slug, canExport, rangePreset, topics]);
 
   if (!activeBrandId) {
     return (

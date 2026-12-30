@@ -55,6 +55,7 @@ import {
 } from '@/components/ui/table';
 import { formatNumber } from '@/lib/format';
 import { RowsLoading } from '@/components/ui/rows-loading';
+import { GOLD_SELECTED } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 
 export type SocialView = 'channels' | 'posts';
@@ -239,7 +240,11 @@ function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-md border p-0.5 text-xs" role="group" aria-label={label}>
+    <div
+      className="inline-flex gap-0.5 rounded-md border p-0.5 text-xs"
+      role="group"
+      aria-label={label}
+    >
       {options.map((option) => (
         <button
           key={option.value}
@@ -248,9 +253,7 @@ function Segmented<T extends string>({
           aria-pressed={value === option.value}
           className={cn(
             'rounded px-2.5 py-1 transition-colors',
-            value === option.value
-              ? 'bg-muted font-medium text-foreground'
-              : 'text-muted-foreground hover:text-foreground',
+            value === option.value ? GOLD_SELECTED : 'text-muted-foreground hover:text-foreground',
           )}
         >
           {option.label}

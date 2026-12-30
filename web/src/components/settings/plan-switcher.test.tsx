@@ -623,6 +623,14 @@ describe('choosing a plan once the old one has ended', () => {
     expect(container.textContent).not.toContain('Opening checkout');
   });
 
+  it('gives the start choice a width of its own in the row', async () => {
+    await render('starter', { status: 'canceled' });
+    // A container sizes itself to its room: in a box as wide as its content it had none.
+    const choice = document.querySelector('[data-slot="start-choice"]')!;
+    expect(choice.parentElement!.className).toContain('@container');
+    expect(choice.closest('[data-slot="plan-choice"]')!.className).toContain('flex-[1_1_32rem]');
+  });
+
   it('shows the plans’ details in their cards on request, and hides them again', async () => {
     await render('starter', { status: 'canceled' });
     const toggle = () =>

@@ -40,6 +40,8 @@ If a KPI's data can't be read this time, the other KPIs still show, and an amber
 
 When a KPI passes its goal, **Goal passed · Set a new goal** shows under its status. Click it to see the next goal, 20% above where the KPI is now; change it if you like and click **Save goal**. Nothing changes until you save. Point at a goal to see its exact number, such as 21,356 behind "21.4K".
 
+To give AI Visibility or Share of Voice an end date, set a goal under the trend in **Visibility › Overview**. It is the same number: changing it there changes it here. Removing the KPI removes its goal too.
+
 ## Change your KPIs
 
 Click **Add KPI** at the right of the tabs, or **Edit KPIs**, the settings icon beside it (point at it to see its name), to open the framework. **Configure KPIs** opens it too before any KPI is set. Pick a template (**AI Search Visibility**, **Brand Monitoring** or **Custom Framework**; **Content Performance** is marked coming soon), a time period (Weekly, Monthly or Quarterly) and a target for each KPI, then click **Save & Apply**. Only admins and managers can change KPIs.

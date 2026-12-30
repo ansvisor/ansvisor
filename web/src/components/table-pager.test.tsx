@@ -3,7 +3,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import messages from '../../messages/en.json';
-import { parsePageSize, TablePager, PAGE_SIZE_OPTIONS } from './table-pager';
+import {
+  parsePageSize,
+  TablePager,
+  PAGE_SIZE_OPTIONS,
+  SHORT_PAGE_SIZE_OPTIONS,
+} from './table-pager';
 
 (
   globalThis as typeof globalThis & {
@@ -51,6 +56,12 @@ describe('parsePageSize', () => {
     expect(parsePageSize('99')).toBeNull();
     expect(parsePageSize(null)).toBeNull();
     expect(parsePageSize('abc')).toBeNull();
+  });
+
+  it('takes ten only for a list that offers it', () => {
+    expect(SHORT_PAGE_SIZE_OPTIONS).toEqual([10, 50, 100, 250, 500, 1000]);
+    expect(parsePageSize('10')).toBeNull();
+    expect(parsePageSize('10', SHORT_PAGE_SIZE_OPTIONS)).toBe(10);
   });
 });
 

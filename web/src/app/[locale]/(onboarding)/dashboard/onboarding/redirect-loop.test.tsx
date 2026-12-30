@@ -215,6 +215,7 @@ vi.mock('@/lib/demo/demo-client', () => ({
 }));
 vi.mock('@/lib/ai-brand-setup', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/ai-brand-setup')>()),
+  readSiteLanguage: vi.fn(async () => null),
   suggestTopics: vi.fn(() => new Promise(() => {})),
   generatePromptsFromTopics: vi.fn(() => new Promise(() => {})),
   suggestCompetitors: vi.fn(() => new Promise(() => {})),

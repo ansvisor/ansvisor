@@ -28,16 +28,24 @@ const LARGE_LIST_MIN_PROMPTS = 1000;
 
 /**
  * The most a list may hold when picked by hand, as the server's
- * suggestionCountMax: 250 on a plan that tracks 1,000 prompts or more (or
- * has no limit), outside a trial; else suggestionListMax.
+ * suggestionCountMax: 50 in a trial (owner, 2026-12-28), 250 on a plan that
+ * tracks 1,000 prompts or more (or has no limit); else suggestionListMax.
  */
 export function suggestionCountMax(plan: {
   planId: PlanId;
   trialEndsAt: string | null;
   noCardTrial: boolean;
 }): SuggestionCount {
-  if (plan.trialEndsAt || plan.noCardTrial) return suggestionListMax(plan);
+  if (plan.trialEndsAt || plan.noCardTrial) return 50;
   const max = PLANS[plan.planId]?.limits.maxPrompts;
   if (typeof max === 'number' && (max < 0 || max >= LARGE_LIST_MIN_PROMPTS)) return 250;
   return suggestionListMax(plan);
+}
+
+/**
+ * The most Generate by topic writes a time, all its topics together, as the
+ * server's topicTotalMax: suggestionCountMax.
+ */
+export function topicTotalMax(plan: Parameters<typeof suggestionCountMax>[0]): SuggestionCount {
+  return suggestionCountMax(plan);
 }

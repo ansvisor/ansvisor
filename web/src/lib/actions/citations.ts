@@ -16,7 +16,7 @@ import { classifyArticleType } from '@/lib/citations/article-type';
 import { readSiteRoles } from '@/lib/citations/site-roles';
 import { isStoreSite } from '@/lib/citations/stores';
 import { scopeDomainArgs, type CitationsSourceScope } from '@/lib/citations/scope';
-import { citationUrlMatchKey, normalizeCitationUrl } from '@/lib/citations/normalize';
+import { citationUrlMatchKey, citedTitle, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { rollupDayWindow, runDayWindow, type DayWindow } from '@/lib/citations/rollup-window';
 import { competitorDomainRows, mergedCompetitorDomains } from '@/lib/competitor-merge';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
@@ -26,6 +26,7 @@ import { previousWindow } from '@/lib/prompt-position-summary';
 import {
   groupYoutubeUrls,
   youtubeVideoId,
+  youtubeWatchUrl,
   YOUTUBE_DOMAINS,
   type YoutubePage,
   type YoutubeVideo,
@@ -40,6 +41,7 @@ import {
 import {
   compareDecay,
   dailySeries,
+  DECAY_MIN_PEAK_CITATIONS,
   DECAY_WINDOW_DAYS,
   decayDayWindow,
   fillDays,
@@ -49,6 +51,7 @@ import {
   type DecayResult,
   type DecayWindow,
 } from '@/lib/citations/decay';
+import { pageRise, type RiseResult } from '@/lib/citations/rise';
 import {
   compareGoogleVsAi,
   googleVsAiTotals,
@@ -503,12 +506,12 @@ export async function getCitationsOverview(
         url: row.url,
         domain: row.domain,
         category,
-        title: row.title ?? '',
+        title: citedTitle(row.url, row.title),
         models: (row.models ?? []).slice().sort(),
         totalCitations: Number(row.total_citations),
         resultsCiting,
         usagePct: usagePct(resultsCiting),
-        articleType: classifyArticleType(row.url, row.title ?? undefined),
+        articleType: classifyArticleType(row.url, citedTitle(row.url, row.title)),
       };
     });
 
@@ -610,6 +613,21 @@ export interface CitationGapDomain {
   strength: number;
 }
 
+/**
+ * A third-party site cited where a competitor is named and the brand isn't in
+ * the answer, whether or not other answers cite it with the brand in them.
+ */
+export interface CitationGapSite {
+  domain: string;
+  category: SourceCategory;
+  /** Answers citing it with a competitor (the one picked) and without the brand. */
+  gapAnswers: number;
+  /** Answers citing it with the brand in them (and the competitor picked). */
+  presentAnswers: number;
+  /** The competitors those answers name (top few). */
+  competitors: string[];
+}
+
 /** A domain that feeds a specific competitor's AI visibility. */
 export interface CompetitorSourceDomain {
   domain: string;
@@ -627,7 +645,12 @@ export interface CitationGapCompetitor {
 }
 
 export interface CitationGaps {
-  /** Outreach list: domains citing ≥1 competitor and never citing/mentioning us. */
+  /** Competitor Gaps' lists: every such site, and each competitor's (100 at most). */
+  sites: CitationGapSite[];
+  sitesByCompetitor: Record<string, CitationGapSite[]>;
+  /** Each competitor's sites in all. */
+  siteTotals: Record<string, number>;
+  /** The Gap source class: domains citing ≥1 competitor and never citing/mentioning us. */
   gapDomains: CitationGapDomain[];
   /** Per-competitor source map, keyed by competitor id. */
   byCompetitor: Record<string, CompetitorSourceDomain[]>;
@@ -708,12 +731,16 @@ export async function getCitationGaps(
     competitor_names: string[] | null;
     our_answer_count: number;
     total_answers: number;
+    /** Since 00767. */
+    present_answers?: number | null;
   }
   interface CompSourceRow {
     competitor_id: string;
     domain: string;
     answers_feeding: number;
     strength: number;
+    /** Since 00767. */
+    gap_answers?: number;
   }
   /** citation_gaps_daily_json (00723): both lists, strongest first. */
   interface GapsJson {
@@ -726,6 +753,20 @@ export async function getCitationGaps(
       competitor_names: string[];
     }[];
     sources: (CompSourceRow & { appears_in_ours: boolean })[];
+    /** Since 00767: the sites cited where the brand is too, beside the rest. */
+    wide?: {
+      domain: string;
+      competitor_answers: number;
+      present_answers: number;
+      competitor_names: string[];
+    }[];
+    missing?: {
+      competitor_id: string;
+      domain: string;
+      gap_answers: number;
+      present_answers: number;
+      total_sites: number;
+    }[];
   }
 
   // Daily rollups (00203) unless the filters need the raw rows, as on the
@@ -741,11 +782,17 @@ export async function getCitationGaps(
       };
   const lowVisibilityOf = (ours: number, total: number) =>
     total > 0 && ours / total < GAP_LOW_VISIBILITY_RATIO;
-  const competitorsWith = (byCompetitor: Record<string, CompetitorSourceDomain[]>) =>
+  // The competitor with the most sites to win first.
+  const competitorsWith = (
+    byCompetitor: Record<string, CompetitorSourceDomain[]>,
+    siteTotals: Record<string, number>,
+  ) =>
     competitorList
       .filter((c) => byCompetitor[c.id]?.length)
       .map((c) => ({ id: c.id, name: competitorNameById.get(c.id) ?? c.name }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort(
+        (a, b) => (siteTotals[b.id] ?? 0) - (siteTotals[a.id] ?? 0) || a.name.localeCompare(b.name),
+      );
 
   // Both lists in one read (00723), ranked and cut in the database. The row
   // functions below send every site, which PostgREST cuts at 1000: they stay
@@ -770,9 +817,30 @@ export async function getCitationGaps(
           strength: Number(row.strength),
         });
       }
+      const sitesByCompetitor: Record<string, CitationGapSite[]> = {};
+      const siteTotals: Record<string, number> = {};
+      for (const row of read?.missing ?? []) {
+        (sitesByCompetitor[row.competitor_id] ??= []).push({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          gapAnswers: Number(row.gap_answers),
+          presentAnswers: Number(row.present_answers),
+          competitors: [competitorNameById.get(row.competitor_id) ?? 'Competitor'],
+        });
+        siteTotals[row.competitor_id] = Number(row.total_sites);
+      }
       const totalAnswers = Number(read?.total_answers ?? 0);
       const ourAnswerCount = Number(read?.our_answer_count ?? 0);
       return {
+        sites: (read?.wide ?? []).map((row) => ({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          gapAnswers: Number(row.competitor_answers),
+          presentAnswers: Number(row.present_answers),
+          competitors: row.competitor_names,
+        })),
+        sitesByCompetitor,
+        siteTotals,
         gapDomains: (read?.gaps ?? []).map((row) => ({
           domain: row.domain,
           category: classifyDomain(row.domain, classifyCtx),
@@ -781,7 +849,7 @@ export async function getCitationGaps(
           strength: Number(row.strength),
         })),
         byCompetitor,
-        competitors: competitorsWith(byCompetitor),
+        competitors: competitorsWith(byCompetitor, siteTotals),
         ourAnswerCount,
         totalAnswers,
         lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
@@ -853,13 +921,182 @@ export async function getCitationGaps(
       .slice(0, GAP_MAX_ROWS);
   }
 
+  // The wider lists. citation_*_daily has no such counts, and is read only
+  // until 00723 is applied: the sites it can tell are those never beside us.
+  const bySites = (a: CitationGapSite, b: CitationGapSite) =>
+    b.gapAnswers - a.gapAnswers ||
+    a.presentAnswers - b.presentAnswers ||
+    a.domain.localeCompare(b.domain);
+  const sites = domainRows
+    .filter((r) => Number(r.competitor_answers) >= GAP_MIN_COMPETITOR_ANSWERS)
+    .filter((r) => !r.appears_in_ours || r.present_answers != null)
+    .map((r) => ({
+      domain: r.domain,
+      category: categoryOf(r.domain),
+      gapAnswers: Number(r.competitor_answers),
+      presentAnswers: Number(r.present_answers ?? 0),
+      competitors: (r.competitor_names ?? []).slice(0, GAP_MAX_COMPETITOR_CHIPS),
+    }))
+    .sort(bySites)
+    .slice(0, GAP_MAX_ROWS);
+  const sitesByCompetitor: Record<string, CitationGapSite[]> = {};
+  for (const row of (compRes.data as CompSourceRow[] | null) ?? []) {
+    const gapAnswers =
+      row.gap_answers ?? (appearsInOurs.get(row.domain) ? 0 : Number(row.answers_feeding));
+    if (gapAnswers < GAP_MIN_COMPETITOR_ANSWERS) continue;
+    (sitesByCompetitor[row.competitor_id] ??= []).push({
+      domain: row.domain,
+      category: categoryOf(row.domain),
+      gapAnswers: Number(gapAnswers),
+      presentAnswers: Number(row.answers_feeding) - Number(gapAnswers),
+      competitors: [competitorNameById.get(row.competitor_id) ?? 'Competitor'],
+    });
+  }
+  const siteTotals: Record<string, number> = {};
+  for (const [competitorId, list] of Object.entries(sitesByCompetitor)) {
+    siteTotals[competitorId] = list.length;
+    sitesByCompetitor[competitorId] = list.sort(bySites).slice(0, GAP_MAX_ROWS);
+  }
+
   return {
+    sites,
+    sitesByCompetitor,
+    siteTotals,
     gapDomains,
     byCompetitor,
-    competitors: competitorsWith(byCompetitor),
+    competitors: competitorsWith(byCompetitor, siteTotals),
     ourAnswerCount,
     totalAnswers,
     lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
+  };
+}
+
+// ─── Competitor Gaps' pages ──────────────────────────────────────────────────
+
+/** A prompt behind a page, with the page's answers to it. */
+export interface CitationGapPagePrompt {
+  id: string;
+  text: string;
+  gapAnswers: number;
+  presentAnswers: number;
+}
+
+/** A page (or video) of a Competitor Gaps site. */
+export interface CitationGapPage {
+  domain: string;
+  category: SourceCategory;
+  url: string;
+  title: string;
+  /** Answers citing it with a competitor (the one picked) and without the brand. */
+  gapAnswers: number;
+  /** Answers citing it with the brand in them (and the competitor picked). */
+  presentAnswers: number;
+  /** The prompts it was cited on most, and how many in all. */
+  prompts: CitationGapPagePrompt[];
+  promptCount: number;
+}
+
+export interface CitationGapPages {
+  pages: CitationGapPage[];
+  /** Every page of each kind; the list holds GAP_MAX_ROWS of each at most. */
+  totals: { missing: number; sometimes: number; present: number };
+}
+
+interface GapPagesJson {
+  missing: number;
+  sometimes: number;
+  present: number;
+  pages: {
+    domain: string;
+    url: string;
+    title: string | null;
+    gap: number;
+    present: number;
+    prompts: { id: string; text: string; gap: number; present: number }[];
+    prompt_count: number;
+  }[];
+}
+
+/**
+ * The pages behind Competitor Gaps' sites (citation_gap_pages, 00776): which
+ * address AI answers cite where a competitor is named and the brand isn't,
+ * and which where it is. `domains` are the sites on screen; the competitor is
+ * the one picked, or null for any. Same window and rule as getCitationGaps,
+ * from the stored citations; the function checks the brand is the member's.
+ */
+export async function getCitationGapPages(
+  brandId: string,
+  filters: CitationsFilters,
+  domains: string[],
+  competitorId: string | null,
+): Promise<CitationGapPages> {
+  const sites = [...new Set(domains.map(normalizeDomain).filter(Boolean))].slice(0, GAP_MAX_ROWS);
+  if (sites.length === 0) {
+    return { pages: [], totals: { missing: 0, sometimes: 0, present: 0 } };
+  }
+  const supabase = await dbClient();
+
+  const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
+    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+    competitorDomainRows(supabase, brandId),
+    rollupWindow(supabase, brandId, filters),
+  ]);
+  const brandDomains = (brandDomainRows ?? [])
+    .map((r) => normalizeDomain((r as { domain: string }).domain))
+    .filter(Boolean);
+  const competitorDomains = (competitorRows ?? [])
+    .map((r) => normalizeDomain(r.domain))
+    .filter(Boolean);
+
+  // The sites' own window: whole UTC days, or the filters' range as it is.
+  const range = window
+    ? {
+        from: window.dayFrom && `${window.dayFrom}T00:00:00.000Z`,
+        to: window.dayTo && `${window.dayTo}T23:59:59.999Z`,
+      }
+    : resolveDateRange(filters);
+
+  const { data, error } = await supabase.rpc('citation_gap_pages', {
+    p_brand_id: brandId,
+    p_domains: sites,
+    p_brand_domains: brandDomains,
+    p_competitor_id: competitorId ?? undefined,
+    p_date_from: range.from ?? undefined,
+    p_date_to: (window ? range.to : expandDateToEndOfDay(range.to)) ?? undefined,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+    p_prompt_ids: filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+    p_limit: GAP_MAX_ROWS,
+  });
+  if (error) throw new Error(error.message);
+
+  const read = data as unknown as GapPagesJson | null;
+  const classifyCtx = { brandDomains, competitorDomains };
+  return {
+    pages: (read?.pages ?? []).map((page) => {
+      const videoId = youtubeVideoId(page.url);
+      return {
+        domain: page.domain,
+        category: classifyDomain(page.domain, classifyCtx),
+        url: videoId ? youtubeWatchUrl(videoId) : page.url,
+        title: citedTitle(page.url, page.title),
+        gapAnswers: Number(page.gap),
+        presentAnswers: Number(page.present),
+        prompts: page.prompts.map((prompt) => ({
+          id: prompt.id,
+          text: prompt.text,
+          gapAnswers: Number(prompt.gap),
+          presentAnswers: Number(prompt.present),
+        })),
+        promptCount: Number(page.prompt_count),
+      };
+    }),
+    totals: {
+      missing: Number(read?.missing ?? 0),
+      sometimes: Number(read?.sometimes ?? 0),
+      present: Number(read?.present ?? 0),
+    },
   };
 }
 
@@ -881,13 +1118,15 @@ export interface CitationOutreachPrompt {
 
 /**
  * A third-party site AI answers cite when they name a competitor and leave
- * the brand out, and never where the brand is (Competitor Gaps' rule).
+ * the brand out (Competitor Gaps' rule).
  */
 export interface CitationOutreachRow {
   domain: string;
   category: SourceCategory;
   /** Answers citing it that name a competitor and not the brand. */
   answers: number;
+  /** Answers citing it with the brand in them; 0 for a site never beside it. */
+  presentAnswers: number;
   /** When one of those answers was last given; null when none is left to read. */
   lastSeen: string | null;
   /** The competitors those answers name. */
@@ -904,11 +1143,14 @@ export interface CitationOutreach {
   rows: CitationOutreachRow[];
   /** Sites that qualify in all, stores left out; the list stops at OUTREACH_MAX_ROWS. */
   total: number;
+  /** Those of them in no answer the brand is in. */
+  neverTotal: number;
   /** Stores, marketplaces and companies' own sites left out of the list (stores.ts). */
   stores: number;
 }
 
-const OUTREACH_MAX_ROWS = 200;
+/** Of each list: every site, and those never cited where the brand is. */
+const OUTREACH_MAX_ROWS = 100;
 
 interface OutreachDbRow {
   domain: string;
@@ -920,6 +1162,9 @@ interface OutreachDbRow {
   prompts: unknown;
   prompt_count: number;
   total_domains: number;
+  /** Since 00767; before it, every site listed was in no answer with the brand. */
+  present_answers?: number;
+  never_domains?: number;
 }
 
 /** The function's jsonb lists, read defensively: an entry without its key is dropped. */
@@ -931,7 +1176,7 @@ function outreachPages(value: unknown): CitationOutreachPage[] {
     return [
       {
         url: page.url,
-        title: typeof page.title === 'string' ? page.title : '',
+        title: citedTitle(page.url, typeof page.title === 'string' ? page.title : ''),
         answers: Number(page.answers ?? 0),
       },
     ];
@@ -949,9 +1194,9 @@ function outreachPrompts(value: unknown): CitationOutreachPrompt[] {
 
 /**
  * The Citations Outreach list: the third-party sites AI answers cite next to
- * a competitor and never next to the brand, with their pages, the prompts
+ * a competitor and without the brand, with their pages, the prompts
  * they were cited on, the competitors named, the answers and when last seen
- * (citation_outreach, 00601). Only what the answers cite: no contact details.
+ * (citation_outreach, 00767). Only what the answers cite: no contact details.
  *
  * The sites are Competitor Gaps' (the same rule and daily rollups), over the
  * same whole UTC days as the other tabs; a single-prompt filter, or 24h before
@@ -1008,6 +1253,7 @@ export async function getCitationOutreach(
     domain: row.domain,
     category: classifyDomain(row.domain, classifyCtx),
     answers: Number(row.answers),
+    presentAnswers: Number(row.present_answers ?? 0),
     lastSeen: row.last_seen ?? null,
     competitors: row.competitors ?? [],
     pages: outreachPages(row.pages),
@@ -1030,7 +1276,15 @@ export async function getCitationOutreach(
   // Only the sites read can be checked: the total leaves out the stores among them.
   const total = Math.max(rows.length, Number(dbRows[0]?.total_domains ?? 0) - stores);
 
-  return { rows, total, stores };
+  const never = (list: CitationOutreachRow[]) => list.filter((row) => row.presentAnswers === 0);
+  const neverRows = never(rows).length;
+  const neverTotal = Math.max(
+    neverRows,
+    Number(dbRows[0]?.never_domains ?? dbRows[0]?.total_domains ?? 0) -
+      (never(listed).length - neverRows),
+  );
+
+  return { rows, total, neverTotal, stores };
 }
 
 // ─── YouTube (#3535) ──────────────────────────────────────────────────────────
@@ -1101,7 +1355,7 @@ export async function getCitationYoutube(
   const { videos, pages } = groupYoutubeUrls(
     urlRows.map((row) => ({
       url: row.url,
-      title: row.title,
+      title: citedTitle(row.url, row.title),
       totalCitations: Number(row.total_citations),
       resultsCiting: Number(row.results_citing),
       models: row.models ?? [],
@@ -1377,7 +1631,7 @@ export async function getCitationSocial(
     urlRows.map((row) => ({
       url: row.url,
       domain: normalizeDomain(row.domain || row.url),
-      title: row.title,
+      title: citedTitle(row.url, row.title),
       totalCitations: Number(row.total_citations),
       resultsCiting: Number(row.results_citing),
       models: row.models ?? [],
@@ -1591,6 +1845,8 @@ export type CitationDecayOwner = 'you' | 'competitor' | 'other';
 
 export interface CitationDecayPage extends DecayResult {
   url: string;
+  /** The stored addresses counted as this page, for its details. */
+  urlIds: number[];
   domain: string;
   title: string | null;
   owner: CitationDecayOwner;
@@ -1697,10 +1953,13 @@ export async function getCitationDecay(
     days: DecayDay[];
     urls: {
       url: string;
+      url_ids?: number[];
       domain: string;
       title: string | null;
       days: string[];
       counts: number[];
+      /** At each platform's level of the latest 7 tracking days (00784). */
+      levels?: number[];
     }[];
   };
 
@@ -1710,14 +1969,18 @@ export async function getCitationDecay(
   const pages: CitationDecayPage[] = [];
   for (const row of data.urls ?? []) {
     const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
-    const decay = pageDecay(days, cited);
+    const levels = row.levels
+      ? new Map(row.days.map((day, i) => [day, Number(row.levels?.[i] ?? 0)]))
+      : cited;
+    const decay = pageDecay(days, cited, levels);
     if (!decay) continue;
     const domain = normalizeDomain(row.domain);
     pages.push({
       ...decay,
       url: row.url,
+      urlIds: row.url_ids ?? [],
       domain,
-      title: row.title,
+      title: citedTitle(row.url, row.title),
       ...ownerOf(domain),
       daily: dailySeries(days, cited),
       peakIndex: days.slice(-30).findIndex((d) => d.day === decay.peakDay),
@@ -1776,16 +2039,20 @@ export interface CitationDecayDetail {
  * answers stopped citing it, the last day each did and the pages those
  * answers cite now. Read through citation_url_decay_detail (00668) as the
  * member, over the window the list used; the function checks the brand is
- * theirs. Only stored citations: no fetching and no model.
+ * theirs. `urlIds` are the page's addresses as the list named them; without
+ * them the function looks them up, which is slow on a large brand. Only
+ * stored citations: no fetching and no model.
  */
 export async function getCitationDecayDetail(
   brandId: string,
   url: string,
   filters: CitationsFilters,
+  urlIds: number[] = [],
 ): Promise<CitationDecayDetail> {
   if (typeof url !== 'string' || !url)
     return { pairs: [], prompts: 0, platforms: 0, stillCited: 0 };
   const window = decayDayWindow(filters);
+  const ids = (Array.isArray(urlIds) ? urlIds : []).filter((id) => Number.isSafeInteger(id));
   const supabase = await dbClient();
   const [ownerOf, res] = await Promise.all([
     decayOwnership(supabase, brandId),
@@ -1799,6 +2066,7 @@ export async function getCitationDecayDetail(
       p_prompt_ids:
         filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
       p_recent_days: DECAY_WINDOW_DAYS,
+      p_url_ids: ids.length > 0 ? ids.slice(0, 500) : undefined,
     }),
   ]);
   if (res.error) throw new Error(res.error.message);
@@ -1838,7 +2106,7 @@ export async function getCitationDecayDetail(
         return {
           url: u.url,
           domain,
-          title: u.title,
+          title: citedTitle(u.url, u.title),
           citations: u.citations,
           ...ownerOf(domain),
         };
@@ -1851,6 +2119,187 @@ export async function getCitationDecayDetail(
     prompts: new Set(pairs.map((p) => p.promptId)).size,
     platforms: new Set(pairs.map((p) => p.model)).size,
     stillCited: pairs.filter((p) => p.now > 0).length,
+  };
+}
+
+// ─── Citation rise ────────────────────────────────────────────────────────────
+
+export interface CitationRisePage extends RiseResult {
+  url: string;
+  /** The stored addresses counted as this page, for its details. */
+  urlIds: number[];
+  domain: string;
+  title: string | null;
+  owner: CitationDecayOwner;
+  /** The competitor's name, for owner 'competitor'. */
+  competitor: string | null;
+  /** Daily citations over the last 30 days of the period; null where no run. */
+  daily: (number | null)[];
+  /** Where in `daily` the latest week starts. */
+  nowIndex: number;
+}
+
+export interface CitationRise {
+  /** As in CitationDecay. */
+  status: CitationDecay['status'];
+  window: DecayWindow;
+  /** The two weeks compared; null without enough tracking days. */
+  weeks: { prevFrom: string; nowFrom: string } | null;
+  pages: CitationRisePage[];
+  totals: { pages: number; yours: number };
+}
+
+/**
+ * Citations › Change › Rising: the pages cited at least twice as much in the
+ * latest 7 tracking days as in the 7 before, over the prompts asked in both.
+ * Read through citation_url_rise (00783), as the member: the function checks
+ * the brand is theirs. The rule (lib/citations/rise.ts) runs here. No fetching
+ * and no model.
+ */
+export async function getCitationRise(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationRise> {
+  const window = decayDayWindow(filters);
+  const empty = (status: CitationRise['status']): CitationRise => ({
+    status,
+    window,
+    weeks: null,
+    pages: [],
+    totals: { pages: 0, yours: 0 },
+  });
+  if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter');
+
+  const supabase = await dbClient();
+  const [ownerOf, res] = await Promise.all([
+    decayOwnership(supabase, brandId),
+    supabase.rpc('citation_url_rise', {
+      p_brand_id: brandId,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+      p_min_citations: DECAY_MIN_PEAK_CITATIONS,
+      p_limit: DECAY_URL_LIMIT,
+    }),
+  ]);
+  if (res.error) throw new Error(res.error.message);
+  const data = res.data as unknown as {
+    days: DecayDay[];
+    prev_from: string | null;
+    now_from: string | null;
+    urls: {
+      url: string;
+      url_ids: number[];
+      domain: string;
+      title: string | null;
+      days: string[];
+      counts: number[];
+      level: number;
+    }[];
+  } | null;
+  if (!data?.prev_from || !data.now_from) return empty('notEnoughDays');
+
+  const weeks = { prevFrom: data.prev_from, nowFrom: data.now_from };
+  const days = fillDays(window.dayFrom, window.dayTo, data.days ?? []);
+  const tracked = days.filter((d) => d.answers > 0).map((d) => d.day);
+  const nowIndex = days.slice(-30).findIndex((d) => d.day >= weeks.nowFrom);
+
+  const pages: CitationRisePage[] = [];
+  for (const row of data.urls ?? []) {
+    const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
+    const rise = pageRise(tracked, cited, weeks, Number(row.level));
+    if (!rise) continue;
+    const domain = normalizeDomain(row.domain);
+    pages.push({
+      ...rise,
+      url: row.url,
+      urlIds: row.url_ids ?? [],
+      domain,
+      title: citedTitle(row.url, row.title),
+      ...ownerOf(domain),
+      daily: dailySeries(days, cited),
+      nowIndex,
+    });
+  }
+  pages.sort((a, b) => b.now - b.prev - (a.now - a.prev));
+
+  return {
+    status: 'ok',
+    window,
+    weeks,
+    pages,
+    totals: { pages: pages.length, yours: pages.filter((p) => p.owner === 'you').length },
+  };
+}
+
+/** One prompt on one platform in a rising page's drawer. */
+export interface CitationRisePair {
+  promptId: string;
+  promptText: string;
+  /** The model the answers were stored under (prompt_results.model_used). */
+  model: string;
+  prev: number;
+  now: number;
+}
+
+export interface CitationRiseDetail {
+  /** The most citations gained first. */
+  pairs: CitationRisePair[];
+  /** Prompts and platforms citing the page in the latest week. */
+  prompts: number;
+  platforms: number;
+}
+
+/**
+ * A rising page's drawer: its citations per prompt and platform in the two
+ * weeks the list compared (`weeks`), over the same prompts. Read through
+ * citation_url_rise_detail (00782) as the member; the function checks the
+ * brand is theirs.
+ */
+export async function getCitationRiseDetail(
+  brandId: string,
+  urlIds: number[],
+  weeks: { prevFrom: string; nowFrom: string },
+  filters: CitationsFilters,
+): Promise<CitationRiseDetail> {
+  const ids = (Array.isArray(urlIds) ? urlIds : []).filter((id) => Number.isSafeInteger(id));
+  const isDay = (day: unknown) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
+  if (ids.length === 0 || !isDay(weeks?.prevFrom) || !isDay(weeks?.nowFrom)) {
+    return { pairs: [], prompts: 0, platforms: 0 };
+  }
+  const supabase = await dbClient();
+  const res = await supabase.rpc('citation_url_rise_detail', {
+    p_brand_id: brandId,
+    p_url_ids: ids.slice(0, 500),
+    p_prev_from: weeks.prevFrom,
+    p_now_from: weeks.nowFrom,
+    p_day_to: decayDayWindow(filters).dayTo,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+  });
+  if (res.error) throw new Error(res.error.message);
+  const rows = (res.data ?? []) as unknown as {
+    prompt_id: string;
+    prompt_text: string | null;
+    model: string | null;
+    prev: number;
+    now: number;
+  }[];
+  const pairs = rows.map((r) => ({
+    promptId: r.prompt_id,
+    promptText: r.prompt_text ?? '',
+    model: r.model ?? '',
+    prev: r.prev,
+    now: r.now,
+  }));
+  const citing = pairs.filter((p) => p.now > 0);
+  return {
+    pairs,
+    prompts: new Set(citing.map((p) => p.promptId)).size,
+    platforms: new Set(citing.map((p) => p.model)).size,
   };
 }
 
@@ -2106,7 +2555,7 @@ export async function getCitationUrlDetail(
   for (const row of ((candidateRows ?? []) as CandidateRow[]).slice().sort((a, b) => a.id - b.id)) {
     if (normalizeCitationUrl(row.url) !== targetUrl) continue;
     urlIds.push(row.id);
-    if (!title && row.title) title = row.title;
+    title ||= citedTitle(row.url, row.title);
   }
 
   const topicPromptIds = await resolveTopicPromptIds(supabase, filters);

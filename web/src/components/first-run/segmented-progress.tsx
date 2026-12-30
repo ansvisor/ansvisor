@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import type { PlatformFill } from '@/lib/first-run-fill';
 import { PLATFORM_FILTER_IDS } from '@/lib/prompt-platform-filter';
 import { cn } from '@/lib/utils';
@@ -49,13 +49,14 @@ function stateOf(p: PlatformFill): SegmentState {
 
 function Label({ platform, state }: { platform: PlatformFill; state: SegmentState }) {
   const t = useTranslations('firstRun');
+  const format = useFormatter();
+  const count = { done: format.number(platform.done), total: format.number(platform.total) };
   return (
     <span
       className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-muted-foreground"
       title={t('platformCount', {
         platform: platform.label,
-        done: platform.done,
-        total: platform.total,
+        ...count,
       })}
     >
       <span
@@ -69,9 +70,7 @@ function Label({ platform, state }: { platform: PlatformFill; state: SegmentStat
       />
       <span className="min-w-0 truncate font-medium text-foreground">{platform.label}</span>
       {/* Room for "10/10" from the start, so a count growing a digit moves nothing. */}
-      <span className="shrink-0 tabular-nums">
-        {t('fraction', { done: platform.done, total: platform.total })}
-      </span>
+      <span className="shrink-0 tabular-nums">{t('fraction', count)}</span>
     </span>
   );
 }

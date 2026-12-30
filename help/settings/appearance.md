@@ -4,8 +4,8 @@ route: /dashboard/settings/appearance
 keywords: [appearance, theme, dark mode, light mode, system theme, sidebar, keep open, auto-hide, start page, open in chat]
 synonyms: [follow my device theme, pin the menu, hide the menu, land on chat, where I land after signing in, start in workspace, last used]
 plan: all
-updated: 2026-12-09
-last_checked: 2026-12-09
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -19,7 +19,7 @@ Pick **System**, **Light** or **Dark**; each card shows a small picture of it. *
 
 ## Sidebar
 
-**Keep open** keeps the left menu pinned next to the page. **Auto-hide** shrinks it to icons when the mouse leaves and opens it again when you point at it. It is the same as the pin button at the bottom of the menu: change either one and the other follows. It is kept in this browser. Chat's pages keep their own narrow menu, as before.
+**Keep open**, the default, keeps the left menu pinned next to the page. **Auto-hide** shrinks it to icons when the mouse leaves and opens it again when you point at it. It is the same as the pin button at the bottom of the menu: change either one and the other follows. It is kept in this browser. Chat's pages keep their own narrow menu, as before.
 
 ## Open Ansvisor in
 

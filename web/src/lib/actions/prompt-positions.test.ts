@@ -68,6 +68,7 @@ function from(table: string) {
           category: null,
           is_active: true,
           prompt_set_id: 'set-1',
+          platforms: ['chatgpt-web', 'gemini-web', 'google-aimode'],
         };
       case 'prompt_sets':
         return { brand_id: BRAND };
@@ -233,6 +234,13 @@ describe('getPromptPositions: quotes from the latest answers', () => {
     ];
     competitorRows = [{ name: 'Seajets', domain: 'seajets.com' }];
     mergedRows = [{ name: 'Sea Jets', domain: null }];
+  });
+
+  it('lists the platforms the prompt is asked on, not every one the plan includes', async () => {
+    const data = await getPromptPositions(P1, FROM);
+    const open = data!.platforms.filter((p) => p.access.state === 'included').map((p) => p.id);
+    // Google AI Mode has no answer yet: tracked, so listed.
+    expect(open).toEqual(['chatgpt-web', 'gemini-web', 'google-aimode']);
   });
 
   it("quotes each engine's latest answer, the brand and the competitors marked", async () => {

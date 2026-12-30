@@ -5,9 +5,11 @@ import type * as dashboards from '@/lib/actions/dashboards';
 import type * as dataHealth from '@/lib/actions/data-health';
 import type * as firstResults from '@/lib/actions/first-results';
 import type * as firstTimes from '@/lib/actions/first-times';
+import type * as firstWeek from '@/lib/actions/first-week';
 import type * as insightsAnswers from '@/lib/actions/insights-answers';
 import type * as changeAlerts from '@/lib/actions/change-alerts';
 import type * as rivalAlerts from '@/lib/actions/rival-alerts';
+import type * as runProgress from '@/lib/actions/run-progress';
 import type * as thisMonth from '@/lib/actions/insights-this-month';
 import type * as openActions from '@/lib/actions/open-actions-by-kpi';
 import type * as businessHub from '@/lib/actions/business-hub';
@@ -20,6 +22,7 @@ import type * as shoppingMarket from '@/lib/actions/shopping-market';
 import type * as openAiIndex from '@/lib/actions/shopping-openai-index';
 import type * as topic from '@/lib/actions/topic';
 import type * as tracking from '@/lib/actions/tracking';
+import type * as visibilityGoal from '@/lib/actions/visibility-goal';
 import type * as youtubeOwn from '@/lib/actions/youtube-own';
 import type * as shoppingPage from '@/lib/shopping/page-reads';
 
@@ -52,6 +55,8 @@ export const VISIBILITY_READS = [
   'firstTimes',
   // How far AI is with a new brand's first prompts.
   'firstAnswers',
+  // What a new brand has done of its first week.
+  'firstWeek',
   // Overview's cards and panels.
   'insightsAnswers',
   'insightsBreakdown',
@@ -60,15 +65,21 @@ export const VISIBILITY_READS = [
   'insightsThisMonth',
   'insightsOpenActions',
   'insightsBusinessHub',
+  // The trend's goal with a date (#4235).
+  'insightsGoal',
   'insightsLocationQuota',
   'insightsUserState',
   'filterOptions',
+  'runProgress',
   'trackingWindow',
   'prompts',
   'topics',
   'competitors',
   'mentionsOverview',
   'mentionsList',
+  'mentionsAnswerPlace',
+  'mentionsAnswerForms',
+  'mentionsAnswerLanguage',
   'mentionsPerception',
   'citationsOverview',
   'citationGaps',
@@ -77,6 +88,8 @@ export const VISIBILITY_READS = [
   // Citations › Citation position (#3646).
   'citationPosition',
   // Citations › Outreach list.
+  // The pages of Competitor Gaps' sites, read when a site or the page list opens.
+  'citationGapPages',
   'citationOutreach',
   // Citations › YouTube (#3535): the videos, and one video's prompts.
   'citationYoutube',
@@ -90,6 +103,9 @@ export const VISIBILITY_READS = [
   // Citations › Decay (#3648): the pages AI stopped citing.
   'citationDecay',
   'citationDecayDetail',
+  // Citations › Change: the pages AI cites more than the week before.
+  'citationRise',
+  'citationRiseDetail',
   // Citations › Google vs AI (#3481): Search Console beside the citations, per page.
   'citationGoogleVsAi',
   'hasCitations',
@@ -152,6 +168,7 @@ export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getRepeatGaps = via<typeof dataHealth.getRepeatGaps>('repeatGaps');
 export const getChosenFirst = via<typeof chosenFirst.getChosenFirst>('chosenFirst');
 export const getFirstAnswers = via<typeof firstResults.getFirstAnswers>('firstAnswers');
+export const getFirstWeek = via<typeof firstWeek.getFirstWeek>('firstWeek');
 export const getFirstTimes = via<typeof firstTimes.getFirstTimes>('firstTimes');
 // Overview's cards and panels.
 export const getInsightsAnswers = via<typeof insightsAnswers.getInsightsAnswers>('insightsAnswers');
@@ -161,6 +178,7 @@ export const getRivalSignals = via<typeof rivalAlerts.getRivalSignals>('insights
 export const getThisMonthWork = via<typeof thisMonth.getThisMonthWork>('insightsThisMonth');
 export const getOpenActionCountsByKpi =
   via<typeof openActions.getOpenActionCountsByKpi>('insightsOpenActions');
+export const getVisibilityGoal = via<typeof visibilityGoal.getVisibilityGoal>('insightsGoal');
 export const getBusinessHubCard = via<typeof businessHub.getBusinessHubCard>('insightsBusinessHub');
 export const getLocationQuota = via<typeof prompt.getLocationQuota>('insightsLocationQuota');
 export const readUserBrandState =
@@ -169,12 +187,19 @@ export const readUserBrandState =
 export const openDashboards = via<typeof dashboards.openDashboards>('openDashboards');
 
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
+export const getRunProgress = via<typeof runProgress.getRunProgress>('runProgress');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');
 export const getTopics = via<typeof topic.getTopics>('topics');
 export const getCompetitors = via<typeof competitor.getCompetitors>('competitors');
 export const getMentionsOverview = via<typeof mentions.getMentionsOverview>('mentionsOverview');
 export const listMentions = via<typeof mentions.listMentions>('mentionsList');
+export const getMentionsAnswerPlace =
+  via<typeof mentions.getMentionsAnswerPlace>('mentionsAnswerPlace');
+export const getMentionsAnswerForms =
+  via<typeof mentions.getMentionsAnswerForms>('mentionsAnswerForms');
+export const getMentionsAnswerLanguage =
+  via<typeof mentions.getMentionsAnswerLanguage>('mentionsAnswerLanguage');
 export const getMentionsPerception =
   via<typeof mentions.getMentionsPerception>('mentionsPerception');
 export const getCitationsOverview = via<typeof citations.getCitationsOverview>('citationsOverview');
@@ -183,6 +208,7 @@ export const getCitationClassTrend =
   via<typeof citations.getCitationClassTrend>('citationClassTrend');
 export const getCitationPositionSummary =
   via<typeof citations.getCitationPositionSummary>('citationPosition');
+export const getCitationGapPages = via<typeof citations.getCitationGapPages>('citationGapPages');
 export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =
@@ -197,6 +223,9 @@ export const getCitationRedditCommunities = via<typeof citations.getCitationRedd
 export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
 export const getCitationDecayDetail =
   via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
+export const getCitationRise = via<typeof citations.getCitationRise>('citationRise');
+export const getCitationRiseDetail =
+  via<typeof citations.getCitationRiseDetail>('citationRiseDetail');
 export const getCitationGoogleVsAi =
   via<typeof citations.getCitationGoogleVsAi>('citationGoogleVsAi');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');

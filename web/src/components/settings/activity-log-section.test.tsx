@@ -284,6 +284,48 @@ describe('ActivityLogSection', () => {
     ]);
   });
 
+  it('names Site Audits, exports and imports by kind, format and rows', async () => {
+    const row = (id: string, action: ActivityLogEntry['action'], details = {}) =>
+      entry({ id, action, details, targetType: null, targetName: null });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          row('a', 'site_audit.started', { count: 12 }),
+          row('b', 'site_audit.started', { count: 1, via: 'mcp' }),
+          row('c', 'export.downloaded', { kind: 'prompts', format: 'csv', rows: 1200 }),
+          row('d', 'export.downloaded', { kind: 'reports', format: 'pdf' }),
+          row('e', 'export.downloaded', { redacted: true }),
+          row('f', 'export.sent', { app: 'google-sheets', rows: 1 }),
+          row('g', 'export.sent', { app: 'notion' }),
+          row('h', 'import.added', { kind: 'keywords', rows: 300 }),
+          row('i', 'content.written', { kind: 'page', count: 1, via: 'chat' }),
+          row('j', 'content.written', { kind: 'faqs', count: 3 }),
+          row('k', 'content.written', { redacted: true }),
+          row('l', 'suggestion.accepted', { kind: 'prompt', count: 40 }),
+          row('m', 'suggestion.dismissed', { kind: 'opportunity', count: 1, via: 'agent' }),
+          row('n', 'suggestion.dismissed', { redacted: true }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((cells) => cells[1])).toEqual([
+      'Started a Site Audit of 12 pages',
+      'Started a Site Audit of 1 pageThrough MCP',
+      'Exported data to a filePrompts · CSV · 1,200 rows',
+      'Exported data to a fileReports · PDF',
+      'Exported data to a file',
+      'Exported data to Google Sheets1 row',
+      'Exported data to Notion',
+      'Imported dataKeywords · 300 rows',
+      'Had content writtenNew page · Through Chat',
+      'Had content writtenFAQs for 3 pages',
+      'Had content written',
+      'Accepted 40 prompt suggestions',
+      'Dismissed 1 content opportunityThrough an agent',
+      'Dismissed suggestions',
+    ]);
+  });
+
   it('pages 50 at a time', async () => {
     actions.getActivityLog.mockResolvedValue(read({ total: 120 }));
     await render();

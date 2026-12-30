@@ -18,6 +18,8 @@ export const LIBRARY_SIGNAL_KINDS = {
   topic_uncovered: { stateKey: 'gap', positive: false },
   topic_slipping: { stateKey: 'slipping', positive: false },
   topic_drop: { stateKey: 'dropped', positive: false },
+  // Named on some days and not on others (server 00803).
+  topic_unsteady: { stateKey: 'opportunity', positive: false },
   platform_slipping: { stateKey: 'slipping', positive: false },
   platform_drop: { stateKey: 'dropped', positive: false },
   country_gap: { stateKey: 'gap', positive: false },
@@ -51,7 +53,11 @@ export const LIBRARY_SIGNAL_KINDS = {
   bridge_link_gap: { stateKey: 'opportunity', positive: false },
   product_pages_to_optimize: { stateKey: 'opportunity', positive: false },
   // Google spend rising where AI already picks the brand (Ads Phase 1 P4).
+  // Sold-out products AI answers recommend (#4233).
+  sold_out_recommended: { stateKey: 'issue', positive: false },
   paid_overlap: { stateKey: 'opportunity', positive: false },
+  // Products AI answers show at another price than the catalog's (#4232).
+  answer_price_mismatch: { stateKey: 'issue', positive: false },
   broken_citation_target: { stateKey: 'issue', positive: false },
   cited_page_uncrawled: { stateKey: 'issue', positive: false },
   crawler_blocked: { stateKey: 'issue', positive: false },

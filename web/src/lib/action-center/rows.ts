@@ -51,7 +51,7 @@ export interface ActionRow {
   priority_reason: unknown;
   priority_updated_at: string | null;
   stale_at?: string | null;
-  /** Why it was dismissed (00366); `replaced` when the nightly pass refreshed it (00563). */
+  /** Why it was dismissed (00366), or why the nightly pass closed it (PASS_CLOSED_REASONS). */
   dismiss_reason?: string | null;
   /** When it was completed; null while open or dismissed. */
   completed_at?: string | null;
@@ -103,6 +103,7 @@ export function actionItemFromRow(
     completedAt: row.completed_at ?? null,
     outcome: (row.outcome as ActionOutcome | null | undefined) ?? null,
     replaced: row.status === 'dismissed' && row.dismiss_reason === 'replaced',
+    signalsResolved: row.status === 'dismissed' && row.dismiss_reason === 'signals_resolved',
     priorityScore: score,
     priorityLevel: storedPriorityLevel(row.priority_level, score),
     // "Lost ground on 12 prompts", as the title counts them (AC-009).

@@ -209,10 +209,14 @@ function listItem(
   };
 }
 
-/** The Scheduled page's rows (above): jobs newest first, and the agents' Schedule triggers. */
+/**
+ * The Scheduled page's rows (above): jobs newest first, and the agents'
+ * Schedule triggers. With `brandId`, only the jobs about that brand or no brand.
+ */
 export async function readScheduleList(
   reader: ScheduleReader,
   now: Date = new Date(),
+  brandId?: string,
 ): Promise<{ jobs: ScheduleListItem[]; agents: AgentScheduleItem[] }> {
   let query = supabaseAdmin
     .from('chat_schedules')
@@ -223,7 +227,9 @@ export async function readScheduleList(
   if (reader.role !== 'admin') query = query.eq('created_by', reader.userId);
   const { data, error } = await query;
   if (error) throw new Error(`Could not read the scheduled jobs: ${error.message}`);
-  const jobs = ((data ?? []) as JobRow[]).filter((job) => canSeeJob(reader, job));
+  const jobs = ((data ?? []) as JobRow[]).filter(
+    (job) => canSeeJob(reader, job) && (!brandId || !job.brand_id || job.brand_id === brandId),
+  );
   const [brands, people, last, agents] = await Promise.all([
     namesOf(
       jobs.flatMap((j) => (j.brand_id ? [j.brand_id] : [])),

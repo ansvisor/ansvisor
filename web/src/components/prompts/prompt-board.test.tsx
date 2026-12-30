@@ -85,6 +85,27 @@ const move = (id: string) =>
     `[data-prompt-id="${id}"] [data-action^="prompts.board.move"]`,
   );
 
+/** Drags a prompt's card onto a column. */
+function drag(id: string, to: string) {
+  const data = new Map<string, string>();
+  const dataTransfer = {
+    setData: (type: string, value: string) => data.set(type, value),
+    getData: (type: string) => data.get(type) ?? '',
+    get types() {
+      return [...data.keys()];
+    },
+  };
+  const fire = (el: Element, type: string) =>
+    act(() => {
+      el.dispatchEvent(
+        Object.assign(new Event(type, { bubbles: true, cancelable: true }), { dataTransfer }),
+      );
+    });
+  fire(container.querySelector(`[data-prompt-id="${id}"]`)!, 'dragstart');
+  fire(column(to), 'dragover');
+  fire(column(to), 'drop');
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   container = document.createElement('div');
@@ -197,5 +218,22 @@ describe('PromptBoard', () => {
   it('says so in an empty column', () => {
     render([base]);
     expect(column('done').textContent).toContain('No prompts here');
+  });
+
+  it("gives a card the status of the column it's dragged to", () => {
+    const todo: Prompt = { ...base, id: 'p2', workStatus: 'todo' };
+    render([base, todo]);
+    drag('p1', 'in_progress');
+    expect(onStatusChange).toHaveBeenLastCalledWith(base, 'in_progress');
+    drag('p2', 'none');
+    expect(onStatusChange).toHaveBeenLastCalledWith(todo, null);
+    // Dropped where it was: nothing to change.
+    drag('p2', 'todo');
+    expect(onStatusChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("doesn't drag for those who can't change a status", () => {
+    render([base], { canChange: false });
+    expect(column('none').querySelector('li')!.getAttribute('draggable')).toBeNull();
   });
 });

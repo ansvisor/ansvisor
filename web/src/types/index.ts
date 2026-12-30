@@ -39,6 +39,8 @@ export interface Brand {
   siteType?: string;
   /** auto = detected from the brand's site at setup or by its catalog; manual = a person chose it (00379). */
   siteTypeSource?: 'auto' | 'manual';
+  /** The currency Google Analytics' revenue is in (00755); null or absent while it isn't known. */
+  gaCurrency?: string | null;
   /** The snippet follows AI visitors to conversions (CE-017, 00286); off by default. */
   conversionsEnabled?: boolean;
   /** 'wait' keeps the snippet's visitor id only after the site's consent, 'always' at once. */
@@ -318,6 +320,8 @@ export interface ContentOpportunitySourceData {
    */
   questionVolume?: number;
   targetPages?: OpportunityPage[];
+  /** Closed by itself, once AI named the brand steadily (opportunity-steadiness.js). */
+  settled?: { at: string };
   /**
    * The candidate pages the generator weighed (#2394), each with the model's
    * one-line reason; `chosen` on the ones the decision acts on. Absent on
@@ -480,6 +484,20 @@ export interface ContentOpportunity {
   webhookResponse?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
+  /** Its prompts AI names the brand for only sometimes, while it is open. */
+  unsteady?: OpportunityUnsteady;
+  /** Work already started on prompts AI has named the brand for steadily since. */
+  steady?: boolean;
+}
+
+/** How often AI names the brand on an opportunity's unsteady prompts, as shares. */
+export interface OpportunityUnsteady {
+  prompts: number;
+  /** Over the last 7 days, and over all 30. */
+  week: number;
+  month: number;
+  /** Each of the 30 days, oldest first; null for one without an answer. */
+  days: (number | null)[];
 }
 
 export interface WebhookConfig {

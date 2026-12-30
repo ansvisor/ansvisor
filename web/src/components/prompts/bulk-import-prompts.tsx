@@ -40,10 +40,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { noteTransfer } from '@/lib/activity-log/note-transfer';
 import { cn } from '@/lib/utils';
 import { toCsv } from '@/lib/csv';
 import { formatNumber } from '@/lib/format';
 import { importPrompts } from '@/lib/actions/prompt';
+import { analyzeNewPrompts } from '@/lib/actions/tracking';
 import { createPromptSimilarityIndex, type NearDuplicateMatch } from '@/lib/prompt-similarity';
 import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
@@ -81,6 +83,7 @@ import { ImportCompetitors } from '@/components/prompts/import-competitors';
 import { regionLabel } from '@/lib/region';
 import type { Topic } from '@/types';
 import { SETUP_ACTION_CLASS } from '@/components/onboarding/setup-step';
+import { AddChoice } from '@/components/prompts/add-choice';
 import { PlatformChips, type PlatformChoice } from '@/components/prompts/platform-chips';
 
 /** What setup takes from a file: the ticked rows, nothing saved yet. */
@@ -437,7 +440,7 @@ export function BulkImportPrompts({
   const errorRows = preview?.rows.filter((r) => r.status === 'error') ?? [];
   const totalCandidates = (preview?.counts.valid ?? 0) + overRows.length;
 
-  const handleImport = async () => {
+  const handleImport = async ({ start = true }: { start?: boolean } = {}) => {
     if (importing || !canImport) return;
     if (onCollect) {
       onCollect({
@@ -475,11 +478,15 @@ export function BulkImportPrompts({
       failure: null,
     };
     setProgress({ done: 0, total: rows.length });
+    // A long file goes in parts, and starts once they are all in: each start is
+    // one of the day's runs, and the second would meet the wait between two.
+    const parts = rows.length > IMPORT_CHUNK_SIZE;
+    const saved: string[] = [];
     try {
       for (const [n, chunk] of chunks(rows, IMPORT_CHUNK_SIZE).entries()) {
         let result: Awaited<ReturnType<typeof importPrompts>>;
         try {
-          result = await importPrompts(brandId, chunk);
+          result = await importPrompts(brandId, chunk, 'import', { start: start && !parts });
         } catch {
           result = { error: t('failed') };
         }
@@ -492,9 +499,16 @@ export function BulkImportPrompts({
         done.waiting += waiting;
         done.duplicates += result.duplicates ?? 0;
         done.analysisStarted ||= result.analysisStarted;
+        const waits = new Set(result.waitingIdx);
+        const { importedIdx } = result;
+        saved.push(...result.promptIds.filter((_, i) => !waits.has(importedIdx[i])));
         setProgress({ done: (n + 1) * IMPORT_CHUNK_SIZE, total: rows.length });
       }
-      const saved = done.added + done.waiting;
+      if (start && parts && saved.length > 0) {
+        const run = await analyzeNewPrompts(brandId, saved).catch(() => ({ started: false }));
+        done.analysisStarted = run.started;
+      }
+      const savedCount = done.added + done.waiting;
       // After the prompts, and not when they stopped half-way: the same file is imported again.
       if (!done.failure) {
         for (const chunk of chunks(pickedCompetitors, COMPETITOR_CHUNK_SIZE)) {
@@ -507,22 +521,30 @@ export function BulkImportPrompts({
           }
         }
       }
+      if (done.competitors > 0) {
+        noteTransfer({
+          direction: 'import',
+          brandId,
+          kind: 'competitors',
+          rows: done.competitors,
+        });
+      }
       if (fromTool) {
         track('prompts_brought_from_tool', {
           tool,
           recognized: !!match?.preset,
-          prompts: saved,
+          prompts: savedCount,
           competitors: done.competitors,
         });
       }
-      if (saved === 0 && done.failure) {
+      if (savedCount === 0 && done.failure) {
         // Nothing went in: the error, as before, and the preview stays.
         toast.error(done.failure);
         return;
       }
       if (done.waiting > 0) trackSavedWaiting('import', done.waiting);
       setSummary(done);
-      if (saved > 0) onImported();
+      if (savedCount > 0) onImported();
     } finally {
       setImporting(false);
       setProgress(null);
@@ -629,26 +651,36 @@ export function BulkImportPrompts({
     );
   }
 
-  const action = (
-    <Button
-      type="button"
-      onClick={handleImport}
-      disabled={importing || !canImport}
-      className={cn(frame && SETUP_ACTION_CLASS)}
-    >
-      {importing ? (
-        <Loader2 className="me-2 h-4 w-4 animate-spin" />
-      ) : (
-        !frame && <Upload className="me-2 h-4 w-4" />
-      )}
-      {progress
-        ? t('progress', {
-            done: formatNumber(Math.min(progress.done, progress.total)),
-            total: formatNumber(progress.total),
-          })
-        : t(collecting ? 'add' : 'import')}
-    </Button>
-  );
+  const progressLabel = progress
+    ? t('progress', {
+        done: formatNumber(Math.min(progress.done, progress.total)),
+        total: formatNumber(progress.total),
+      })
+    : undefined;
+  // Setup starts the brand's first run itself, and competitors alone start none.
+  const action =
+    !frame && !collecting && activeImportable.length > 0 ? (
+      <AddChoice
+        onAdd={(choice) => void handleImport(choice)}
+        busy={importing}
+        disabled={!canImport}
+        busyLabel={progressLabel}
+      />
+    ) : (
+      <Button
+        type="button"
+        onClick={() => void handleImport()}
+        disabled={importing || !canImport}
+        className={cn(frame && SETUP_ACTION_CLASS)}
+      >
+        {importing ? (
+          <Loader2 className="me-2 h-4 w-4 animate-spin" />
+        ) : (
+          !frame && <Upload className="me-2 h-4 w-4" />
+        )}
+        {progressLabel ?? t(collecting ? 'add' : 'import')}
+      </Button>
+    );
 
   const form = (
     <div className="space-y-3">

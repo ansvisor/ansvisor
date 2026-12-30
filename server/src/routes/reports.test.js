@@ -108,6 +108,14 @@ describe('POST /summary', () => {
     expect(sent.visibilityRate).toEqual(snapshot.visibilityRate);
   });
 
+  it('tells the model to measure change on the prompts both periods share', async () => {
+    await summarize();
+    const { system } = generateText.mock.calls[0][0];
+    expect(system).toContain('only the samePrompts answered in both periods');
+    expect(system).toContain('never pair visibilityBefore with visibilityRate.score');
+    expect(system).toContain('unless its own delta says so');
+  });
+
   it('writes the board report short, and AI revenue without a currency (growth plan item 17)', async () => {
     const { status } = await summarize({ brandId: 'b1', snapshot, template: 'board_report' });
     expect(status).toBe(200);
@@ -121,6 +129,14 @@ describe('POST /summary', () => {
     const { status } = await summarize({ brandId: 'b1', snapshot, model: 'openai/gpt-5' });
     expect(status).toBe(200);
     expect(resolveModel.mock.calls).toEqual([[]]);
+  });
+
+  it('answers with an error when the model returns no text', async () => {
+    // What a prompt the provider blocks for safety comes back as.
+    generateText.mockResolvedValue({ text: ' ', finishReason: 'content-filter' });
+    const { status, body } = await summarize();
+    expect(status).toBe(500);
+    expect(body).toEqual({ success: false, message: 'The AI model returned no summary.' });
   });
 
   it('refuses a request without a snapshot', async () => {

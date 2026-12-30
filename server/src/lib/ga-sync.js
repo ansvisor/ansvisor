@@ -433,35 +433,82 @@ export const GA_AI_FILTER = {
   },
 };
 
+/**
+ * The currency a report's revenue is in (GA4's metadata.currencyCode, ISO
+ * 4217: the property's own), or null when the report doesn't say.
+ */
+export function reportCurrency(report) {
+  const code = String(report?.metadata?.currencyCode ?? '')
+    .trim()
+    .toUpperCase();
+  return /^[A-Z]{3}$/.test(code) ? code : null;
+}
+
+/** The currency the brand's stored revenue is in (00755); null when unknown or unreadable. */
+async function storedCurrency(brandId) {
+  const { data, error } = await supabaseAdmin
+    .from('brands')
+    .select('ga_currency')
+    .eq('id', brandId)
+    .limit(1);
+  if (error) {
+    logger.warn({ brandId, err: error.message }, '[ga-sync] revenue currency not read');
+    return null;
+  }
+  return data?.[0]?.ga_currency ?? null;
+}
+
+/** Keeps the currency with the brand, unless its property changed meanwhile. Best effort. */
+async function storeCurrency(brand, currency) {
+  const { error } = await supabaseAdmin
+    .from('brands')
+    .update({ ga_currency: currency })
+    .eq('id', brand.id)
+    .eq('ga_property_id', brand.ga_property_id);
+  if (error) {
+    logger.warn({ brandId: brand.id, err: error.message }, '[ga-sync] revenue currency not stored');
+  }
+}
+
 async function syncBrand(brand, { aiHistory = false } = {}) {
   const target = composioTarget(brand.connection);
   const first = await isFirstSync(brand.id);
   const days = dayRange(first ? BACKFILL_DAYS : REFRESH_DAYS);
   const dateRanges = [{ startDate: days[days.length - 1], endDate: days[0] }];
-  const aiDays = aiReportDays({ first, aiHistory });
+  let aiDays = aiReportDays({ first, aiHistory });
   const metrics = TRAFFIC_METRICS.map((name) => ({ name }));
 
   // The AI slice is small enough to take in one call — a live property
   // produced 96 rows over 90 days — so it keeps the full entry URL and needs
   // no ceiling.
-  const aiReport = await runGaReport(target, brand.ga_property_id, {
-    dateRanges: [{ startDate: aiDays[aiDays.length - 1], endDate: aiDays[0] }],
-    dimensions: [
-      { name: 'date' },
-      { name: 'sessionSource' },
-      // ChatGPT Shopping's sessions have medium feed (#1283).
-      { name: 'sessionMedium' },
-      { name: 'sessionDefaultChannelGroup' },
-      { name: 'landingPage' },
-      { name: 'landingPagePlusQueryString' },
-    ],
-    metrics,
-    // A host on the list or one of its subdomains, never a substring match —
-    // see ai-sources.js for why — or GA4's AI Assistant channel.
-    dimensionFilter: GA_AI_FILTER,
-    orderBys: PAGE_ORDER,
-    limit: 100_000,
-  });
+  const readAi = () =>
+    runGaReport(target, brand.ga_property_id, {
+      dateRanges: [{ startDate: aiDays[aiDays.length - 1], endDate: aiDays[0] }],
+      dimensions: [
+        { name: 'date' },
+        { name: 'sessionSource' },
+        // ChatGPT Shopping's sessions have medium feed (#1283).
+        { name: 'sessionMedium' },
+        { name: 'sessionDefaultChannelGroup' },
+        { name: 'landingPage' },
+        { name: 'landingPagePlusQueryString' },
+      ],
+      metrics,
+      // A host on the list or one of its subdomains, never a substring match —
+      // see ai-sources.js for why — or GA4's AI Assistant channel.
+      dimensionFilter: GA_AI_FILTER,
+      orderBys: PAGE_ORDER,
+      limit: 100_000,
+    });
+  let aiReport = await readAi();
+  const currency = reportCurrency(aiReport);
+  const knownCurrency = await storedCurrency(brand.id);
+  // The property's currency changed: GA4 reports every day in the new one, so
+  // the days already stored are read again rather than added up across two.
+  if (currency && knownCurrency && currency !== knownCurrency && !first && !aiHistory) {
+    aiDays = aiReportDays({ first, aiHistory: true });
+    aiReport = await readAi();
+  }
   const aiMapped = mapAiTrafficRows(brand.id, aiReport);
   if (aiMapped.length) {
     await upsertAll(
@@ -474,6 +521,8 @@ async function syncBrand(brand, { aiHistory = false } = {}) {
     await deleteRowsWithoutMedium(brand.id, { from: aiDays[aiDays.length - 1], to: aiDays[0] });
   }
   const aiRows = aiMapped.length;
+  // After the rows, so the code never names amounts still in the old currency.
+  if (currency && currency !== knownCurrency) await storeCurrency(brand, currency);
 
   // Every channel's sessions over the same days (AT-005): a dozen rows a
   // day, so one call. Organic Search is the AI Traffic page's comparison.

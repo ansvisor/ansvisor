@@ -17,6 +17,7 @@ const EMPTY = figures(0, 0, 0, 0, 0);
 
 /** Nothing synced, conversions off: the "nothing" branch. */
 export const emptyValue = (over: Partial<TrafficAiValue> = {}): TrafficAiValue => ({
+  currency: null,
   through: null,
   firstDay: null,
   hasPurchases: false,

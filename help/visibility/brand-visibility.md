@@ -1,11 +1,11 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, chosen first, who does ai name first, prompts where a rival is first, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, caught up answers, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, chosen first, who does ai name first, prompts where a rival is first, highlights, hide highlights, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, caught up answers, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, own notes, notes on the trend, add note, campaign note, what happened that day, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-30
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -34,9 +34,13 @@ A self-hosted instance also has **Test Single Prompt** and **Run All**, for admi
 
 When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **What won and lost you points** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before.
 
+## Highlights
+
+**Highlights**, under the filters, keeps what stands out in one card: the summary line, then up to two lines about a competitor that passed you and the week's sharp changes. **Show more** at the card's foot lists the rest. The heading counts what went up and down, a competitor that passed you among the falls. The eye icon on the heading hides the card or shows it again; the heading and its counts stay. It stays as you leave it, per brand, on all devices. Your teammates see their own choice.
+
 ## What to do first
 
-Under the filters, a dark card with a gold dot shows what to do first. It starts as one line: your Visibility score and rank, what moved, and **Ask why in Chat** on its right. **Show suggestions** opens your next goal and **Do these first**; **Hide suggestions** (the eye icon) folds it back into one line. It stays as you leave it, open or one line, per brand, on all devices.
+The top of the **Highlights** card shows what to do first. It starts as one line: your Visibility score and rank, what moved, and **Ask why in Chat** on its right. **Show suggestions** opens your next goal and **Do these first**; **Hide suggestions** (the arrow at its corner) folds it back into one line. It stays as you leave it, open or one line, per brand, on all devices.
 
 ## Your next goal and first moves
 
@@ -66,8 +70,8 @@ Under the summary line, a line names a competitor that passed your 7-day visibil
 
 Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:
 
-- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.
-- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.
+- The trend and the **Leaderboard** move up, right under **Highlights**, above the key metric cards.
+- In the trend's place, **First measurement** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.
 - The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.
 - The summary line says **First measurement · trend from day 3**, without what moved most.
 
@@ -88,7 +92,7 @@ A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
 ## The cards' row and pins
 
-All twelve cards sit on one row, each with a filled daily line. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand.
+All twelve cards sit on one row, each with a filled daily line. **Scroll right to see more** shows while cards wait at the end. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. Your pinned cards come first: at the start, Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** stays last. Click a card's pin to move it to the front, or back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand.
 
 ## Coverage and the rates
 
@@ -113,6 +117,29 @@ The trend draws your Visibility over the date range as a bold dark line, its log
 ## Completed actions on the trend
 
 The trend also marks the latest three days on which actions were completed, each with a ✓. The list under the chart names them. Click a day with one action to open that action, or a day with several to see the completed actions. Clicking a ✓ on the chart does the same. Actions belong to the whole brand, so the topic, region and model filters don't change these marks.
+
+## Your own notes on the trend
+
+Write down what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage. Admins and Managers click **Add note** under the trend, pick the **Day** and give it a **Title**; **Details** are optional. The day gets a small paper icon on the chart, one icon even with several notes, and the list under the chart names the latest five days. Click either to read; there you can also edit or delete.
+
+Everyone who can see the brand can read its notes. Only days inside the date range are drawn, and the filters don't change them. When you ask Chat why a number moved, it sees the notes of the compared days as context, never as a proven cause. **Reports** can print the period's notes too: switch the **Notes** section off to leave them out.
+
+## A goal with a date
+
+Admins and Managers click **Set a goal** under the trend, pick a measure (**Visibility score**, **Leaderboard rank** or **Share of voice**), a target and an end date at least two weeks away. With a score target already in the Action Center, the button reads **Date the goal**. A brand has one goal, and it is the same number as that KPI's target.
+
+The line under the chart shows the start, now, the target, the days left and a status. Start and now are 7-day averages over the same prompts, so adding or pausing prompts doesn't move them, nor do the page's filters.
+
+## What the goal's status means
+
+- **On track** or **Behind**: the change so far against an even pace to the target. It is not a forecast.
+- **Reached**: the last 7 days meet the target.
+- **Too early**: the goal's first two weeks.
+- **Too few answers**: too few of the same prompts were answered in both weeks.
+- **On hold**: the brand is paused.
+- **Time’s up**: the end date passed. The result stays until you set a **New goal**.
+
+The goal also shows in the Monday summary and in reports.
 
 ## Rolling and Daily trend
 
@@ -162,9 +189,13 @@ Each platform has one name everywhere in Ansvisor, in reports and e-mails too: G
 
 Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, those **Caught up** the same day, the **Missing** and the **Last answer**. Its header sums it up: "Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received". A prompt tracked in two countries is two prompt locations.
 
-Expected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.
+Expected is today's tracked prompts × their locations × the days since each was added, without the places a platform never answers from. The day a prompt is added counts only if it was asked that day: one waiting for the night's run isn't missing. A day with no answer counts as not tracked, never as not mentioned. Today's answers count as they arrive.
 
-**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick.
+**Last 24 hours** counts the last finished run, plus prompts tracked after it once their answers arrive. Data health follows the date range, region and topic you pick.
+
+## Data health while the daily run goes on
+
+While the day's run goes on, a line in **Data health** says **Today's answers are arriving**, with how many are in and a bar per platform. They join the table when the run ends.
 
 ## Prompts a platform keeps leaving empty
 
@@ -202,7 +233,9 @@ Prompts whose intent hasn't been read yet have no stage; the card counts them. W
 
 ## Topics you win and lose
 
-**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, each a gold pill that grows stronger the higher the score, as in **You vs. rivals**. The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, each a gold pill that grows stronger the higher the score, as in **You vs. rivals**. The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page. The card is as tall as **Share of funnel** beside it and shows the topics that fit; **Show all** opens the rest.
+
+The **AI model** choice at the top right of this card and of **Share of funnel** is the page's own filter: pick ChatGPT there and the whole tab shows ChatGPT, with the card still in front of you.
 
 ## Lost and won prompts
 
@@ -247,6 +280,20 @@ Under the tabs, each filter is a button showing its choice, such as **Region: Al
 - **AI Model**: one AI platform; versions of the same engine count as one.
 
 The filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs.
+
+## Compare with another period
+
+**Compare with**, first in the filter row, picks what the date range is measured against:
+
+- **Previous period**: the days just before it, as usual.
+- **Same period last year**: the same dates a year earlier.
+- **Custom dates**: any period that ends before the range starts.
+
+A line under the filters names both periods and how many prompts were answered in both; changes use only those prompts. Each key metric card shows both figures, the trend adds the other period as a dashed line, and **What changed** lists the prompts, topics and platforms that moved most.
+
+If the periods differ in length, counts are compared as daily averages. A period without data says so instead of showing 0. **All** has nothing to compare with.
+
+While you compare, **Highlights** are hidden: they're about recent changes. The choice stays in the page's address.
 
 ## Funnel stage
 

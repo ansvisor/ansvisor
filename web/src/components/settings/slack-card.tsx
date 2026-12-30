@@ -58,6 +58,7 @@ import {
 } from '@/lib/slack-client';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { SampleDataBadge } from './sample-data-badge';
+import { integrationReturnUrl } from '@/lib/integration-links';
 import { useReportIntegration } from './integration-status';
 
 const WARN_BADGE =
@@ -165,10 +166,7 @@ export function SlackCard() {
     const brandId = activeBrandId;
     setAction('connect');
     try {
-      const started = await startSlackConnect(
-        brandId,
-        `${window.location.origin}${window.location.pathname}`,
-      );
+      const started = await startSlackConnect(brandId, integrationReturnUrl('slack'));
       if (!started.ok) {
         refused(started.code);
         return;

@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { currentYear, refreshYears, yearRule } from './current-year.js';
+import {
+  currentYear,
+  promptYearRule,
+  refreshYears,
+  withoutYear,
+  yearRule,
+} from './current-year.js';
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -34,6 +40,72 @@ describe('refreshYears', () => {
   });
 });
 
+/** Every place that has a model write prompts to track. */
+const PROMPT_WRITERS = [
+  './keyword-import-job.js',
+  './page-prompt-suggestions.js',
+  './prompt-data-sets.js',
+  './prompt-suggestion-refresh.js',
+  './business-hub/topic-prompts.js',
+  '../routes/prompts.js',
+];
+
+// A prompt is asked every day for months: no "in 2026" in it.
+describe('withoutYear', () => {
+  it.each([
+    ['Best project management tools in 2026?', 'Best project management tools?'],
+    ['What are the best cars of 2026 in Germany?', 'What are the best cars in Germany?'],
+    ['Best CRM tools for small teams 2026', 'Best CRM tools for small teams'],
+    ["Ev fiyatları 2026'da ne civarda?", 'Ev fiyatları ne civarda?'],
+    ['Kira fiyatları 2026 yılında ne kadar oldu?', 'Kira fiyatları ne kadar oldu?'],
+    ['2026 yılı için ideal aile arabaları hangileri?', 'İdeal aile arabaları hangileri?'],
+    ['Sahilde 2026 yaz tatili için ev önerileri.', 'Sahilde yaz tatili için ev önerileri.'],
+    ['Beste CRM-Software im Jahr 2026?', 'Beste CRM-Software?'],
+    ['Meilleurs logiciels CRM en 2026 ?', 'Meilleurs logiciels CRM?'],
+    ['Migliori auto del 2026?', 'Migliori auto?'],
+    ['Mejores coches de 2026', 'Mejores coches'],
+    ['Melhores carros em 2026?', 'Melhores carros?'],
+    ['Beste laptops van 2026?', 'Beste laptops?'],
+    ['Najlepsze laptopy w 2026 roku?', 'Najlepsze laptopy?'],
+    ['2026年におすすめのCRMは？', 'おすすめのCRMは？'],
+    ['2026年最好的笔记本电脑有哪些？', '最好的笔记本电脑有哪些？'],
+    ['2026년에 가장 좋은 노트북은?', '가장 좋은 노트북은?'],
+    ['أفضل السيارات في عام 2026؟', 'أفضل السيارات؟'],
+  ])('takes the year out of %s', (text, expected) => {
+    expect(withoutYear(text)).toBe(expected);
+  });
+
+  it('keeps a model year, also beside a year that goes', () => {
+    for (const text of [
+      'Best 2026 model SUV',
+      '2026 model SUV fiyatları nedir?',
+      'Beste Modelle 2026',
+      '2026年モデルのSUVは？',
+    ]) {
+      expect(withoutYear(text)).toBe(text);
+    }
+    expect(withoutYear('2026 yılında alınacak 2026 model SUV hangisi?')).toBe(
+      'Alınacak 2026 model SUV hangisi?',
+    );
+  });
+
+  it('keeps what is not the year of asking', () => {
+    for (const text of [
+      'What changed since 2025?',
+      'Which phones were released in 2026?',
+      'Plans for the 2026-2027 season',
+      'Espresso history in 2019',
+      'A flat for 2026 euros a month',
+      'Best CRM tools',
+      'In 2026?',
+      '',
+    ]) {
+      expect(withoutYear(text)).toBe(text);
+    }
+    expect(withoutYear(null)).toBeNull();
+  });
+});
+
 describe('the generators', () => {
   it('get the current year and a rule to leave years out unless one belongs', () => {
     expect(currentYear(new Date('2027-01-01T00:00:00Z'))).toBe(2027);
@@ -43,20 +115,25 @@ describe('the generators', () => {
     expect(rule).not.toContain('2026');
   });
 
+  it('tell a prompt writer to name no year but a model year', () => {
+    const rule = promptYearRule(2027);
+    expect(rule).toContain('never write a year');
+    expect(rule).toContain('"in 2027"');
+    expect(rule).toContain('a 2027 model SUV');
+  });
+
   it('reach every generator that writes prompts or opportunity titles', () => {
-    for (const path of [
-      './opportunity-generator.js',
-      './page-prompt-suggestions.js',
-      './prompt-suggestion-refresh.js',
-      '../routes/prompts.js',
-    ]) {
+    expect(source('./opportunity-generator.js')).toContain('${yearRule()}');
+    for (const path of PROMPT_WRITERS) {
       const code = source(path);
-      expect(code, path).toContain('yearRule()');
+      expect(code, path).toContain('${promptYearRule()}');
+      // Told so, and cleaned as well: the model often writes one all the same.
+      expect(code, path).toContain('withoutYear(');
       // No example or instruction writes the year in by itself.
       expect(code, path).not.toMatch(/\$\{\s*(?:currentYear|new Date\(\)\.getFullYear\(\))\s*\}/);
     }
     // Onboarding's prompts and its topics' prompts; the suggestions' refresh
     // lives in prompt-suggestion-refresh.js.
-    expect(source('../routes/prompts.js').match(/yearRule\(\)/g)).toHaveLength(2);
+    expect(source('../routes/prompts.js').match(/promptYearRule\(\)/g)).toHaveLength(2);
   });
 });

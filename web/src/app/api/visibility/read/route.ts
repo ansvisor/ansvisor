@@ -6,6 +6,7 @@ import {
   getCitationClassTrend,
   getCitationPositionSummary,
   getCitationGaps,
+  getCitationGapPages,
   getCitationOutreach,
   getCitationRedditCommunities,
   getCitationsOverview,
@@ -15,6 +16,8 @@ import {
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationRise,
+  getCitationRiseDetail,
   getCitationGoogleVsAi,
 } from '@/lib/actions/citations';
 import {
@@ -26,16 +29,26 @@ import { getInsightsAnswers } from '@/lib/actions/insights-answers';
 import { getBrandChanges } from '@/lib/actions/change-alerts';
 import { getRivalSignals } from '@/lib/actions/rival-alerts';
 import { getThisMonthWork } from '@/lib/actions/insights-this-month';
+import { getVisibilityGoal } from '@/lib/actions/visibility-goal';
 import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
 import { getBusinessHubCard } from '@/lib/actions/business-hub';
 import { getLocationQuota } from '@/lib/actions/prompt';
 import { readUserBrandState } from '@/lib/actions/user-brand-state';
 import { openDashboards } from '@/lib/actions/dashboards';
 import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
+import { getRunProgress } from '@/lib/actions/run-progress';
 import { getFirstAnswers } from '@/lib/actions/first-results';
+import { getFirstWeek } from '@/lib/actions/first-week';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
-import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
+import {
+  getMentionsAnswerForms,
+  getMentionsAnswerLanguage,
+  getMentionsAnswerPlace,
+  getMentionsOverview,
+  getMentionsPerception,
+  listMentions,
+} from '@/lib/actions/mentions';
 import {
   getCompetitorProducts,
   getCompetitorSummary,
@@ -100,27 +113,34 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   chosenFirst: getChosenFirst,
   firstTimes: getFirstTimes,
   firstAnswers: getFirstAnswers,
+  firstWeek: getFirstWeek,
   insightsAnswers: getInsightsAnswers,
   insightsBreakdown: getInsightsBreakdown,
   insightsBrandChanges: getBrandChanges,
   insightsRivalSignals: getRivalSignals,
   insightsThisMonth: getThisMonthWork,
   insightsOpenActions: getOpenActionCountsByKpi,
+  insightsGoal: getVisibilityGoal,
   insightsBusinessHub: getBusinessHubCard,
   insightsLocationQuota: getLocationQuota,
   insightsUserState: readUserBrandState,
   filterOptions: getBrandFilterOptions,
+  runProgress: getRunProgress,
   trackingWindow: getTrackingWindow,
   prompts: getBrandPrompts,
   topics: getTopics,
   competitors: getCompetitors,
   mentionsOverview: getMentionsOverview,
   mentionsList: listMentions,
+  mentionsAnswerPlace: getMentionsAnswerPlace,
+  mentionsAnswerForms: getMentionsAnswerForms,
+  mentionsAnswerLanguage: getMentionsAnswerLanguage,
   mentionsPerception: getMentionsPerception,
   citationsOverview: getCitationsOverview,
   citationGaps: getCitationGaps,
   citationClassTrend: getCitationClassTrend,
   citationPosition: getCitationPositionSummary,
+  citationGapPages: getCitationGapPages,
   citationOutreach: getCitationOutreach,
   citationYoutube: getCitationYoutube,
   citationYoutubePrompts: getCitationYoutubePrompts,
@@ -130,6 +150,8 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   citationRedditCommunities: getCitationRedditCommunities,
   citationDecay: getCitationDecay,
   citationDecayDetail: getCitationDecayDetail,
+  citationRise: getCitationRise,
+  citationRiseDetail: getCitationRiseDetail,
   citationGoogleVsAi: getCitationGoogleVsAi,
   hasCitations: brandHasCitations,
   shoppingMarket: getBrandMarketCountries,

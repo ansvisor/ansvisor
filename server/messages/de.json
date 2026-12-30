@@ -246,18 +246,72 @@
       "upNext": "Als Nächstes: {items}.",
       "moreBrands": "Und {count, plural, one {# weitere Marke} other {# weitere Marken}} mit Neuigkeiten diese Woche, in Ansvisor.",
       "button": "Diese Woche öffnen →",
-      "why": "Jeden Montag: Sichtbarkeit, KI-Traffic, Aktionen, das Aktionszentrum und Entwürfe in einer Übersicht. Abschnitte ein- oder ausschalten:"
+      "why": "Jeden Montag: Sichtbarkeit, KI-Traffic, Aktionen, das Aktionszentrum und Entwürfe in einer Übersicht. Abschnitte ein- oder ausschalten:",
+      "revenueNoCurrency": "{amount} (Währung noch nicht bekannt)",
+      "goal": {
+        "line": "{goal} bis {date}: jetzt {now}, am Anfang {start}. {status}.",
+        "open": "Ziel ansehen",
+        "rank": "#{rank}",
+        "percent": "{value} %",
+        "label": {
+          "ai_visibility": "Ziel: Sichtbarkeitswert {target}",
+          "leaderboard_rank": "Ziel: {target} in der Rangliste",
+          "share_of_voice": "Ziel: {target} Share of Voice"
+        },
+        "status": {
+          "on_track": "Im Plan",
+          "behind": "Im Rückstand",
+          "reached": "Erreicht",
+          "ended": "Zeit abgelaufen"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# starke Veränderung} other {# starke Veränderungen}} in KI-Antworten",
+      "title": "{count, plural, one {Eine starke Veränderung} other {# starke Veränderungen}} für {brand}",
+      "line": "Geprüft nach dem letzten Lauf der Marke am {day}. Jede Veränderung hielt über die letzten 3 oder 7 Tage an, verglichen mit den 28 Tagen davor.",
+      "counts": "{up} hoch · {down} runter",
+      "you": "Ihre Marke",
+      "rival": "{name}",
+      "aRival": "ein Wettbewerber",
+      "metrics": {
+        "visibility": "Sichtbarkeit",
+        "share_of_voice": "Share of Voice",
+        "negative_sentiment": "Negatives Sentiment",
+        "average_position": "Durchschnittliche Position",
+        "citation_share": "Zitierungsanteil"
+      },
+      "windows": {
+        "3d": "letzte 3 Tage",
+        "7d": "letzte 7 Tage"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, gestiegen von {baseline} ({window}, {answers} Antworten).",
+        "fell": "{platform}: {subject}, {metric} {current}, gesunken von {baseline} ({window}, {answers} Antworten).",
+        "worse": "{platform}: {subject}, {metric} um {change} Plätze verschlechtert, {baseline} → {current} ({window}, {answers} Antworten).",
+        "better": "{platform}: {subject}, {metric} um {change} Plätze verbessert, {baseline} → {current} ({window}, {answers} Antworten)."
+      },
+      "more": "{count, plural, one {Und # weitere Veränderung} other {Und # weitere Veränderungen}} unter Markensichtbarkeit.",
+      "button": "Veränderungen ansehen",
+      "why": "Sie erhalten diese E-Mail, weil Veränderungswarnungen für {brand} aktiviert sind. Höchstens eine pro Tag.",
+      "summaryWeek": "Starke Veränderungen dieser Woche, jede hielt mehrere Tage an:",
+      "summaryMonth": "Starke Veränderungen"
     }
   },
   "autoAudit": {
-    "subject": "Website-Audit: {summary}",
-    "title": "Automatisches Audit abgeschlossen",
-    "summary": "{pages, plural, one {# Seite} other {# Seiten}} geprüft · {issues, plural, one {# kritisches Problem} other {# kritische Probleme}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · nächster Lauf {date}",
+    "subject": "Website-Audit: {news}",
+    "newCritical": "{count, plural, one {Neues kritisches Problem} other {Neue kritische Probleme}}: {issues}",
+    "critical": {
+      "ai-bot-access": "KI-Crawler blockiert",
+      "json-ld-validity": "strukturierte Daten fehlerhaft",
+      "canonical": "Canonical- oder Noindex-Problem"
+    },
+    "unreachable": "Das automatische Audit konnte keine Seite prüfen",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# Seite} other {# Seiten}} geprüft · nächster Lauf {date}",
     "failed": "{count, plural, one {# Seite konnte} other {# Seiten konnten}} nicht geprüft werden; sie bleiben für den nächsten Lauf.",
     "button": "Website-Audit öffnen",
-    "footer": "Sie erhalten diese E-Mail, weil E-Mails zum automatischen Audit in den Website-Audit-Einstellungen aktiviert sind.",
+    "footer": "Sie erhalten diese E-Mail, weil E-Mails zum automatischen Audit in den Website-Audit-Einstellungen aktiviert sind. Sie kommt nur, wenn ein Lauf ein neues kritisches Problem findet oder keine Seite prüfen kann.",
     "change": "Ändern"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "Einige der {plan}, laufen noch: Hier steht, wo jeder gerade ist. Sie arbeiten weiter."
   },
   "pulse": {
+    "samePrompts": "Berechnet mit den Prompts, die in beiden Wochen gestellt wurden.",
     "titleWeek": "Weekly Pulse",
     "titleDay": "Daily Pulse",
     "windowWeek": "letzten 7 Tagen",

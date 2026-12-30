@@ -9,6 +9,7 @@ import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Prompt } from '@/types';
 import type { FirstRun } from '@/hooks/use-first-run';
+import type { RunProgress } from '@/lib/run-progress';
 
 /** The search opens from its small button (owner, 22 Dec 2026): click it, then the field. */
 function openSearch(root: ParentNode): HTMLInputElement {
@@ -70,8 +71,18 @@ const pageReads = vi.hoisted(() => ({
   readPromptTablePage: vi.fn(),
   readMatchingPrompts: vi.fn(),
   readPromptPlatformFigures: vi.fn(),
+  readPromptOrigins: vi.fn(),
+  readRivalLeads: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
+// Named views (#4238): none unless a test gives some.
+const viewActions = vi.hoisted(() => ({
+  getSavedViews: vi.fn(async (): Promise<unknown> => ({ views: [], rivals: {} })),
+  createSavedView: vi.fn(),
+  updateSavedView: vi.fn(),
+  deleteSavedView: vi.fn(),
+}));
+vi.mock('@/lib/actions/saved-views', () => viewActions);
 vi.mock('@/lib/prompts-reads', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/prompts-reads')>()),
   ...pageReads,
@@ -97,11 +108,15 @@ vi.mock('@/lib/actions/volumes', () => volumes);
 const filterOptions = vi.hoisted(() => ({ regions: [] as string[] }));
 const visibilityReads = vi.hoisted(() => ({
   getBrandFilterOptions: vi.fn(async () => ({ regions: filterOptions.regions })),
+  // The day's run while it goes on: none unless a test says so.
+  getRunProgress: vi.fn(async (): Promise<RunProgress | null> => null),
 }));
 vi.mock('@/lib/visibility-reads', () => visibilityReads);
 // The brand's topics, as the Add Prompt dialog reads them: one unless a test says none.
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn() }));
 vi.mock('@/lib/actions/topic', () => topicActions);
+const promptTopic = vi.hoisted(() => ({ movePromptsToTopic: vi.fn() }));
+vi.mock('@/lib/actions/prompt-topic', () => promptTopic);
 const COFFEE_TOPIC = {
   id: 't1',
   brandId: 'b1',
@@ -320,6 +335,8 @@ beforeEach(() => {
   pageReads.readPromptVolumes.mockReset().mockImplementation(volumesFromPageData);
   pageReads.readPromptTablePage.mockReset();
   pageReads.readPromptPlatformFigures.mockReset();
+  pageReads.readPromptOrigins.mockReset().mockResolvedValue(null);
+  pageReads.readRivalLeads.mockReset().mockResolvedValue([]);
   visibilityReads.getBrandFilterOptions
     .mockReset()
     .mockImplementation(async () => ({ regions: filterOptions.regions }));
@@ -337,6 +354,19 @@ afterEach(() => {
 
 // Each test opens the page fresh: nothing kept from the one before.
 afterEach(() => forgetReads());
+
+describe("the table's columns", () => {
+  it('have set widths, so they stay in place as other rows are drawn', async () => {
+    await render(false);
+    const table = container.querySelector<HTMLTableElement>('[data-slot="table"]')!;
+    expect(table.className).toContain('table-fixed');
+    const cols = [...table.querySelectorAll('col')];
+    expect(cols).toHaveLength(table.tHead!.rows[0].cells.length);
+    // Prompt has none: it takes the room left.
+    expect(cols[0].style.width).toBe('');
+    for (const col of cols.slice(1)) expect(col.style.width).toMatch(/^\d+px$/);
+  });
+});
 
 describe("Tracked Prompts during the brand's first run", () => {
   it('reads the table again once the run is done, for this brand only', async () => {
@@ -467,10 +497,16 @@ describe("Tracked Prompts in a brand's first days", () => {
     });
     firstResults.getFirstResults.mockResolvedValue({
       answers: 4,
+      due: { prompts: 2, platforms: 2, answers: 4 },
       answersWithBrand: 2,
       leaders: { p1: { name: 'Profound', position: 1 } },
-      topRival: { name: 'Profound', promptIds: ['p1'] },
+      rivals: [{ id: 'c1', name: 'Profound', promptIds: ['p1'] }],
+      topRival: { id: 'c1', name: 'Profound', promptIds: ['p1'] },
     });
+  });
+
+  beforeEach(() => {
+    pageReads.readRivalLeads.mockResolvedValue([{ id: 'c1', name: 'Profound', promptIds: ['p1'] }]);
   });
 
   const rows = () => [...container.querySelectorAll('tbody tr')].map((r) => r.textContent ?? '');
@@ -478,13 +514,37 @@ describe("Tracked Prompts in a brand's first days", () => {
   it('says how the first answers went, lists the furthest behind first and names who leads', async () => {
     await render(false);
     expect(firstResults.getFirstResults).toHaveBeenCalledWith('b1');
-    expect(container.textContent).toContain("Your first results are in: you're in 2 of 4 answers.");
+    expect(container.textContent).toContain(
+      "2 prompts × 2 platforms × 24h = 4 answers. You're in 2 of them.",
+    );
     expect(container.textContent).toContain('Profound is ahead of you on 1 prompt.');
     expect(rows()[0]).toContain('Best coffee subscription?');
     expect(rows()[0]).toContain('Profound #1');
     expect(rows()[0]).toContain('Fix this first');
     expect(rows()[1]).not.toContain('Fix this first');
     expect(container.querySelectorAll('[data-leader]')).toHaveLength(1);
+  });
+
+  it('counts every answer of a longer range, and reads who is ahead over it', async () => {
+    query.search = 'range=7d';
+    await render(false);
+    // Two prompts of one platform with two days' answers each.
+    expect(container.textContent).toContain(
+      "2 prompts × 1 platform × 7d: 4 answers. You're in 1 of them.",
+    );
+    expect(pageReads.readRivalLeads).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ region: null, platform: null }),
+    );
+    expect(container.textContent).toContain('Profound is ahead of you on 1 prompt.');
+  });
+
+  it('wraps the words of a prompt that is not named, clear of See answer', async () => {
+    await render(false);
+    const words = [...container.querySelectorAll('[data-position-word]')];
+    expect(words.map((w) => w.textContent)).toEqual(['Not mentioned']);
+    // Its cell keeps numbers on one line; long words must not run out of it.
+    expect(words[0].className).toContain('whitespace-normal');
   });
 
   it('narrows the table to the prompts the competitor leads, until Show all', async () => {
@@ -496,6 +556,24 @@ describe("Tracked Prompts in a brand's first days", () => {
     await act(async () => button('Show all')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
     expect(container.textContent).toContain('2 of 2 prompts');
+  });
+
+  it('picks that competitor in the filter, and Clear filters brings the rest back', async () => {
+    await render(false);
+    const clear = () => container.querySelector<HTMLButtonElement>('[data-clear-filters]');
+    const filter = () =>
+      container.querySelector('[data-rival-filter]')!.textContent!.replace('▼', '');
+    expect(clear()).toBeNull();
+    expect(filter()).toBe('Competitor');
+    await act(async () => button('Show this prompt')?.click());
+    expect(filter()).toBe('Competitor: Profound');
+    // The latest answers say who is ahead: nothing more is read.
+    expect(pageReads.readRivalLeads).not.toHaveBeenCalled();
+    await act(async () => clear()!.click());
+    expect(filter()).toBe('Competitor');
+    expect(container.textContent).toContain('2 of 2 prompts');
+    expect(button('Show this prompt')).toBeTruthy();
+    expect(clear()).toBeNull();
   });
 
   it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
@@ -858,6 +936,50 @@ describe('the Location filter', () => {
   });
 });
 
+describe('the Frequency filter', () => {
+  const openMore = async () => {
+    const more = container.querySelector<HTMLButtonElement>('[data-more-filters]')!;
+    await act(async () => more.click());
+    return document.querySelector<HTMLButtonElement>('[data-filter-key-more="frequency"] button');
+  };
+  const show = async (prompts: Prompt[]) => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts }],
+      visibility: {},
+      positions: {},
+    });
+    await render(false);
+  };
+
+  it('sits in More where a prompt is tracked weekly, and keeps those picked', async () => {
+    await show([
+      { ...prompt, id: 'p1', text: 'Asked every day' },
+      { ...prompt, id: 'p2', text: 'Asked once a week', trackingFrequency: 'weekly', weeklyDay: 1 },
+    ]);
+    const trigger = await openMore();
+    expect(trigger?.getAttribute('aria-label')).toBe('Frequency');
+    await act(async () => trigger!.click());
+    const weekly = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent === 'Weekly',
+    )!;
+    // Base UI picks the highlighted option: the pointer moves onto it first.
+    await act(async () => {
+      weekly.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => weekly.click());
+    const rows = [...container.querySelectorAll('tbody tr')].map((r) => r.textContent ?? '');
+    expect(rows.some((r) => r.includes('Asked once a week'))).toBe(true);
+    expect(rows.some((r) => r.includes('Asked every day'))).toBe(false);
+  });
+
+  it('is left out where every prompt is daily and the plan has no other choice', async () => {
+    await show([{ ...prompt, id: 'p1' }]);
+    expect(await openMore()).toBeNull();
+  });
+});
+
 describe('the Tags filter (#2378)', () => {
   const tagged = (id: string, text: string, tags: string[]): Prompt => ({
     ...prompt,
@@ -879,10 +1001,18 @@ describe('the Tags filter (#2378)', () => {
     });
     await render(false);
   };
+  /** Tags sits in More, which stays open once opened. */
+  const tagTrigger = async () => {
+    const find = () =>
+      document.querySelector<HTMLButtonElement>('[data-filter-key-more="tags"] button');
+    if (!find()) {
+      const more = container.querySelector<HTMLButtonElement>('[data-more-filters]')!;
+      await act(async () => more.click());
+    }
+    return find()!;
+  };
   const openTagFilter = async () => {
-    const trigger = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.getAttribute('aria-label') === 'Tags',
-    )!;
+    const trigger = await tagTrigger();
     await act(async () => trigger.click());
   };
   const toggleTag = async (tag: string) => {
@@ -943,7 +1073,7 @@ describe('the Tags filter (#2378)', () => {
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).toContain(neither.text);
-    expect(button('All tags')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags');
   });
 
   it('keeps the prompts carrying one picked tag, and offers no match mode yet', async () => {
@@ -953,7 +1083,7 @@ describe('the Tags filter (#2378)', () => {
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).not.toContain(neither.text);
-    expect(button('1 tag')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags: coffee');
     expect(matchSelect()).toBeUndefined();
   });
 
@@ -1046,7 +1176,7 @@ describe('the Tags filter (#2378)', () => {
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).toContain(neither.text);
-    expect(button('All tags')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags');
   });
 
   it('keeps the picked tags that still exist when only one is removed', async () => {
@@ -1073,7 +1203,7 @@ describe('the Tags filter (#2378)', () => {
     await saveDialog('Remove from 1 prompt');
 
     // coffee still filters; only the gone tag left the filter.
-    expect(button('1 tag')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags: coffee');
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).not.toContain(neither.text);
@@ -1112,11 +1242,7 @@ describe('the Tags filter (#2378)', () => {
 
     // No tags left anywhere: the filter control goes, and the table is not
     // stuck empty behind an invisible filter.
-    expect(
-      [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-        (b) => b.getAttribute('aria-label') === 'Tags',
-      ),
-    ).toBeUndefined();
+    expect(document.querySelector('[data-filter-key-more="tags"], [data-more-active]')).toBeNull();
     expect(container.textContent).toContain(only.text);
     expect(container.textContent).toContain(plain.text);
   });
@@ -1136,7 +1262,7 @@ describe('the Tags filter (#2378)', () => {
     await render(false);
 
     // The old brand's tags don't filter the new brand's roster.
-    expect(button('All tags')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags');
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).toContain(neither.text);
@@ -1169,6 +1295,47 @@ describe('the Tags filter (#2378)', () => {
       (b) => b.textContent?.trim() === 'Add to 1 prompt',
     )!;
     expect(save.disabled).toBe(false);
+  });
+
+  it('moves the selected prompts to a new topic', async () => {
+    promptTopic.movePromptsToTopic.mockResolvedValue({
+      updated: 1,
+      unchanged: 0,
+      topic: { id: 't9', name: 'Tea' },
+    });
+    await renderTagged();
+    await selectRow(both.text);
+    const topicButton = [...container.querySelectorAll<HTMLButtonElement>('button')].filter(
+      (b) => b.textContent?.trim() === 'Topic' && b.className.includes('h-7 gap-1.5'),
+    );
+    expect(topicButton).toHaveLength(1);
+    await act(async () => topicButton[0].click());
+    await act(async () => {});
+    expect(dialog()!.textContent).toContain('Change topic');
+
+    await act(async () => dialog()!.querySelector<HTMLElement>('[role="combobox"]')!.click());
+    const choice = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) =>
+      el.textContent?.includes('New topic…'),
+    )!;
+    // Base UI picks the highlighted option: the pointer moves onto it first.
+    await act(async () => {
+      choice.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => choice.click());
+    const input = dialog()!.querySelector<HTMLInputElement>('#change-topic-name')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(
+        input,
+        'Tea',
+      );
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await saveDialog('Move 1 prompt');
+
+    expect(promptTopic.movePromptsToTopic).toHaveBeenCalledWith(expect.any(String), [both.id], {
+      name: 'Tea',
+    });
+    expect(toast.success).toHaveBeenCalledWith('1 prompt moved to Tea');
   });
 });
 
@@ -1268,7 +1435,7 @@ describe('Add Prompt on a brand without topics', () => {
     await act(async () => button('Add prompt')!.click());
     expect(dialog()?.textContent).toContain('Add a topic first');
     expect(addTopic()).toBeDefined();
-    expect(button('Save & close')).toBeUndefined();
+    expect(button('Track now')).toBeUndefined();
     expect(actions.importPrompts).not.toHaveBeenCalled();
   });
 
@@ -1293,7 +1460,7 @@ describe('Add Prompt on a brand without topics', () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     expect(dialog()?.textContent).not.toContain('Add a topic first');
-    expect(button('Save & close')).toBeDefined();
+    expect(button('Track now')).toBeDefined();
   });
 
   it('reads the topics again on every open, so one added since counts', async () => {
@@ -1315,7 +1482,7 @@ describe('Add Prompt on a brand without topics', () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     await typePrompt('Best espresso beans?');
-    await act(async () => button('Save & close')!.click());
+    await act(async () => button('Track now')!.click());
     expect(actions.importPrompts).toHaveBeenCalled();
     expect(dialog()?.textContent).toContain('Add a topic first');
     expect(addTopic()).toBeDefined();
@@ -1337,7 +1504,7 @@ describe("Add Prompt's prompt_add flow", () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     await typePrompt(text);
-    await act(async () => button('Save & close')!.click());
+    await act(async () => button('Track now')!.click());
   }
 
   it('starts as the dialog opens and completes once prompts are added, never sending them', async () => {
@@ -1383,7 +1550,7 @@ describe("Add Prompt's prompt_add flow", () => {
   });
 });
 
-describe('Add Prompt: Save & add more', () => {
+describe('Add Prompt: Track now or Just add', () => {
   const TEA_TOPIC = { ...COFFEE_TOPIC, id: 't2', name: 'Tea' };
   const promptField = () => dialog()!.querySelector<HTMLInputElement>('input')!;
   const topicSelect = () => dialog()!.querySelector<HTMLElement>('[role="combobox"]')!;
@@ -1410,7 +1577,28 @@ describe('Add Prompt: Save & add more', () => {
     });
   });
 
-  it('keeps the picked topic and puts the cursor back in the prompt field', async () => {
+  it('adds without a run on Just add, and asks right away on Track now, then closes', async () => {
+    await render(false);
+    for (const [name, start] of [
+      ['Just add', false],
+      ['Track now', true],
+    ] as const) {
+      await act(async () => button('Add prompt')!.click());
+      await typePrompt(`Best green tea, ${name}?`);
+      await act(async () =>
+        [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === name)!.click(),
+      );
+      expect(actions.importPrompts).toHaveBeenLastCalledWith(
+        'b1',
+        [expect.objectContaining({ text: `Best green tea, ${name}?`, topic: 'Coffee' })],
+        'manual',
+        { start },
+      );
+      expect(dialog()).toBeNull();
+    }
+  });
+
+  it('keeps the picked topic for the next prompt after Add to list', async () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     await act(async () => topicSelect().click());
@@ -1421,22 +1609,9 @@ describe('Add Prompt: Save & add more', () => {
       tea.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
     });
     await act(async () => tea.click());
-
     await typePrompt('Best green tea?');
-    await press('Save & add more');
-    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
-      expect.objectContaining({ text: 'Best green tea?', topic: 'Tea' }),
-    ]);
-    expect(dialog()).not.toBeNull();
-    expect(promptField().value).toBe('');
-    expect(document.activeElement).toBe(promptField());
+    await press('Add to list');
     expect(topicSelect().textContent).toContain('Tea');
-
-    await typePrompt('Best oolong?');
-    await press('Save & add more');
-    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
-      expect.objectContaining({ text: 'Best oolong?', topic: 'Tea' }),
-    ]);
     expect(document.activeElement).toBe(promptField());
   });
 
@@ -1808,7 +1983,7 @@ describe('the tabs, in one row', () => {
     const views = container.querySelector('[data-toolbar-views]')!;
     expect(views.contains(range())).toBe(true);
     expect(views.querySelector('[role="group"][aria-label="View"]')!.nextElementSibling).toBe(
-      range()!.closest('[data-date-range]'),
+      range()!.closest('[data-date-range]')!.parentElement,
     );
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Date Range',
@@ -1833,7 +2008,7 @@ describe('the tabs, in one row', () => {
     ]);
   });
 
-  it('offers Suggest prompts by Columns with how many are ready, and it opens Suggestions', async () => {
+  it('offers Suggest prompts beside the filters with how many are ready, and it opens Suggestions', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
@@ -1847,9 +2022,9 @@ describe('the tabs, in one row', () => {
       '[data-action="prompts.suggestPrompts"]',
     )!;
     expect(suggest.textContent).toBe('Suggest prompts99 ready');
-    // On the filters' line with Columns, pinned at its right end.
+    // On the filters' line, pinned at its right end.
     const line = suggest.closest('[data-toolbar-filters]')!;
-    expect(line.textContent).toContain('Columns');
+    expect(line.textContent).not.toContain('Columns');
     expect(line.lastElementChild).toBe(suggest);
     await act(async () => suggest.click());
     expect(window.location.pathname).toBe('/dashboard/prompts/suggestions');
@@ -1861,6 +2036,9 @@ describe('the tabs, in one row', () => {
     expect(container.querySelector('[data-action="prompts.suggestPrompts"]')?.textContent).toBe(
       'Suggest prompts',
     );
+    // What it opens shows in our own tooltip on focus or hover, not the browser's slow note.
+    const suggest = container.querySelector<HTMLElement>('[data-action="prompts.suggestPrompts"]')!;
+    expect(suggest.getAttribute('title')).toBeNull();
   });
 
   it('follows the Topics tab’s own count once it has read its topics', async () => {
@@ -2013,7 +2191,7 @@ describe('a volume analysis already running', () => {
       setValue.call(input, second.text);
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await act(async () => button('Save & close')!.click());
+    await act(async () => button('Track now')!.click());
     await act(async () => {});
 
     expect(cellOf(second, 'Stage').querySelector('[data-stage-analyzing]')).not.toBeNull();
@@ -2030,7 +2208,7 @@ describe('Location in the filter row', () => {
     const trigger = container.querySelector<HTMLElement>(
       '[data-filter-row] [aria-label="Location"]',
     )!;
-    expect(trigger.textContent).toContain('All Locations');
+    expect(trigger.textContent).toMatch(/^Location\W*$/);
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Location',
     );
@@ -2189,11 +2367,75 @@ describe('Track now', () => {
     // Asked of the table's own read, not read on their own once the rows are in.
     expect(actions.getPromptsPageData).toHaveBeenCalledOnce();
     expect(actions.getPromptsPageData.mock.calls[0][1]).toMatchObject({ withoutAnswers: true });
-    expect(line('waiting')?.textContent).toBe('2 prompts have no answers yet·Track now');
+    expect(line('waiting')?.textContent).toBe('1 of 3 prompts answered·Track now');
     expect(container.querySelector('[data-notices]')?.contains(line('waiting'))).toBe(true);
     expect(trackNowButton()?.getAttribute('aria-label')).toBe('Track 2 prompts now');
     // Not Analyze: that is the volume analysis.
     expect(line('waiting')?.textContent).not.toContain('Analyze');
+  });
+
+  describe("while the day's run goes on", () => {
+    const going = (p1: string[]): RunProgress => ({
+      platforms: [
+        { id: 'chatgpt-web', label: 'ChatGPT', total: 1250, done: 982 },
+        { id: 'gemini-web', label: 'Gemini', total: 1250, done: 970 },
+      ],
+      prompts: 1250,
+      answered: 982,
+      rows: {
+        p1: { due: ['chatgpt-web', 'gemini-web'], in: p1 },
+        p2: { due: ['chatgpt-web', 'gemini-web'], in: [] },
+      },
+    });
+    const strip = () => container.querySelector('[data-slot="today-run"]');
+    const cells = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-today]')].map((el) => el.textContent);
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+    afterEach(() => {
+      vi.useRealTimers();
+      visibilityReads.getRunProgress.mockReset().mockResolvedValue(null);
+    });
+    const pass = async (ms: number) => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    };
+
+    it('counts its answers, says where each row is, and offers no Track now', async () => {
+      visibilityReads.getRunProgress.mockResolvedValue(going(['chatgpt-web']));
+      await render(false);
+      await pass(100);
+      expect(strip()?.textContent).toContain("Today's answers are arriving · 1,952 of 2,500.");
+      expect(container.querySelector('[data-track-now="daily"]')?.textContent).toBe(
+        'Daily tracking is running · 982 of 1,250 prompts answered',
+      );
+      expect(line('waiting')).toBeNull();
+      expect(cells()).toEqual(expect.arrayContaining(['1 of 2 in', 'Next']));
+      expect(visibilityReads.getRunProgress).toHaveBeenLastCalledWith(
+        'b1',
+        expect.arrayContaining(['p1', 'p2']),
+      );
+    });
+
+    it('lights the row that got its last answer, and reads the table again at the end', async () => {
+      visibilityReads.getRunProgress.mockResolvedValue(going(['chatgpt-web']));
+      await render(false);
+      await pass(100);
+      expect(container.querySelector('[data-just-in]')).toBeNull();
+      visibilityReads.getRunProgress.mockResolvedValue(going(['chatgpt-web', 'gemini-web']));
+      await pass(20_000);
+      expect(cells()).toContain('Updated');
+      expect(container.querySelectorAll('[data-just-in]')).toHaveLength(1);
+
+      const reads = actions.getPromptsPageData.mock.calls.length;
+      visibilityReads.getRunProgress.mockResolvedValue(null);
+      await pass(20_000);
+      expect(actions.getPromptsPageData.mock.calls.length).toBe(reads + 1);
+      expect(strip()).toBeNull();
+      expect(cells()).toEqual([]);
+      expect(line('waiting')).not.toBeNull();
+    });
   });
 
   it('says nothing of it while the first run asks them', async () => {
@@ -2442,7 +2684,7 @@ describe('Track now', () => {
       expect(arriving()).toBe(1);
       expect(line('started')?.textContent).toBe('Tracking 1 prompt now·See answers');
       // p3 is asked already: the line counts p1 only.
-      expect(line('waiting')?.textContent).toBe('1 prompt has no answers yet·Track now');
+      expect(line('waiting')?.textContent).toBe('1 of 3 prompts answered·Track now');
 
       await act(async () => root.unmount());
       root = createRoot(container);
@@ -2879,7 +3121,7 @@ describe('the Prompt column: always readable, in full', () => {
     expect(row.textContent).not.toContain('Full text');
   });
 
-  it('puts the views and the search on the first line, Columns, the filters and Suggest prompts on the second (owner, 22 Dec 2026)', async () => {
+  it('puts the views, Columns and the search on the first line, only filters and Suggest prompts on the second (owner, 28 Dec 2026)', async () => {
     await render(false);
     const views = container.querySelector('[data-toolbar-views]')!;
     const search = openSearch(views).closest('[data-search]')!;
@@ -2890,25 +3132,24 @@ describe('the Prompt column: always readable, in full', () => {
     expect(search.querySelector('[data-slot="collapsed-search"]')).not.toBeNull();
 
     const filters = container.querySelector('[data-toolbar-filters]')!;
-    // Neither line wraps.
-    expect(views.className).not.toContain('flex-wrap');
-    expect(filters.className).not.toContain('flex-wrap');
-    // Columns first, Suggest prompts last and pinned at the right.
-    const columns = [...filters.querySelectorAll('button')].find((b) =>
-      b.textContent?.startsWith('Columns'),
-    )!;
-    expect(
-      filters.firstElementChild?.contains(columns) || filters.firstElementChild === columns,
-    ).toBe(true);
+    // Neither line wraps, but on a phone or beside Chat.
+    expect(views.classList).not.toContain('flex-wrap');
+    expect(filters.classList).not.toContain('flex-wrap');
+    expect(views.classList).toContain('@max-[560px]/toolbar:flex-wrap');
+    expect(filters.classList).toContain('@max-[560px]/filters:flex-wrap');
+    // Columns leads the table's own buttons; Suggest prompts is last, pinned at the right.
+    expect(search.querySelector('button')!.textContent).toMatch(/^Columns/);
+    expect(filters.textContent).not.toContain('Columns');
     const suggest = filters.querySelector('[data-action="prompts.suggestPrompts"]')!;
     expect(filters.lastElementChild).toBe(suggest);
     expect(suggest.className).toContain('ms-auto');
     expect(suggest.className).toContain('shrink-0');
-    // The filters in order: Status, Performance, Stage, then Work, the first to move into More.
+    // The saved views before the filters (#4238), then these in order, Stage the first to move into More, where Work always is.
     const keys = [...filters.querySelectorAll<HTMLElement>('[data-filter-key]')].map(
       (el) => el.dataset.filterKey,
     );
-    expect(keys).toEqual(['status', 'performance', 'stage', 'work']);
+    expect(keys).toEqual(['views', 'status', 'performance', 'source', 'stage', 'rival']);
+    expect(filters.querySelector('[data-more-filters]')).not.toBeNull();
     // No filter keeps a fixed width: each is as wide as its choice.
     for (const trigger of filters.querySelectorAll('[data-slot="select-trigger"]')) {
       expect(trigger.className).not.toMatch(/(^|\s)w-\d/);
@@ -3010,16 +3251,14 @@ describe('the Board (?layout=board)', () => {
         `section[data-column="${column}"] [data-slot="prompt-card"]`,
       ),
     ].map((card) => card.dataset.promptId);
-  const hasWorkFilter = () =>
-    [...container.querySelectorAll('[data-filter-row] *')].some(
-      (el) => el.textContent?.trim() === 'All work',
-    );
+  // Work sits in More: with no tags, More is there only while Work is.
+  const hasWorkFilter = () => container.querySelector('[data-more-filters]') !== null;
   const showBoard = async () => {
     await act(async () => button('Board')!.click());
     await act(async () => {});
   };
 
-  it('opens from the Table | Locations | Board switch, kept in the URL, with no Work filter', async () => {
+  it('opens from the Table | Board | Locations switch, kept in the URL, with no Work filter', async () => {
     await render(false);
     expect(board()).toBeNull();
     expect(hasWorkFilter()).toBe(true);
@@ -3182,6 +3421,26 @@ describe('the funnel stage filter and the Stage column', () => {
       'Choose · BOFU1 · visibility 10',
       'No stage yet0',
     ]);
+  });
+
+  it('labels the prompts named only sometimes, and keeps only them when picked', async () => {
+    const page = await actions.getPromptsPageData();
+    actions.getPromptsPageData.mockResolvedValue({
+      ...page,
+      unsteady: {
+        [learnB.id]: [{ platform: 'gemini-web', answers: 30, named: 12, answers7: 7, named7: 2 }],
+      },
+    });
+    await render(false);
+    const labels = container.querySelectorAll<HTMLElement>('[data-slot=unsteady-label]');
+    expect(labels).toHaveLength(1);
+    expect(labels[0].title).toBe(
+      'Named only sometimes on Gemini: in 29% of the last 7 days’ answers, 40% of the last 30 days’.',
+    );
+    await openMenu('Performance');
+    expect(options('All performance')).toContain('Sometimes named · 1');
+    await pick('Sometimes named');
+    expect(shown()).toEqual([learnB]);
   });
 
   it('keeps the prompts with no stage yet apart', async () => {
@@ -3369,43 +3628,38 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
   });
 });
 
-describe('the filters on, as chips beside the count', () => {
-  it('counts what the table shows out of every prompt, with the filters on as chips (owner, 22 Dec 2026)', async () => {
+describe('the filters say their own choice', () => {
+  const filter = (key: string) =>
+    container.querySelector<HTMLElement>(
+      `[data-filter-key="${key}"] [data-slot="select-trigger"]`,
+    )!;
+  const clear = () => container.querySelector<HTMLButtonElement>('[data-clear-filters]');
+
+  it('opens on Active + New with nothing gold and nothing to clear (owner, 28 Dec 2026)', async () => {
     await render(false);
-    const chips = () =>
-      [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
-    // The table opens on Active + New: its chip, and no "Filtered by status" line.
-    expect(chips()).toEqual(['Status: Active + New']);
-    expect(container.textContent).not.toContain('Filtered by status');
+    expect(filter('status').textContent).toContain('Status: Active + New');
+    expect(filter('performance').textContent).toMatch(/^Performance\W*$/);
+    expect(filter('source').textContent).toMatch(/^Source\W*$/);
+    expect(filter('stage').textContent).toMatch(/^Stage\W*$/);
+    expect(container.querySelector('[data-toolbar-filters] .border-gold[aria-label]')).toBeNull();
+    expect(clear()).toBeNull();
     expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
       /^\d+ of \d+ prompts$/,
     );
+  });
 
-    // A search adds its chip; Clear filters takes every filter off.
+  it('clears a search and goes back to Active + New', async () => {
+    await render(false);
     const input = openSearch(container);
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
       set.call(input, 'espresso');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    expect(chips()).toEqual(['Status: Active + New', 'Search: “espresso”']);
-    await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
-    );
-    expect(chips()).toEqual([]);
+    await act(async () => clear()!.click());
     expect(input.value).toBe('');
-    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
-      /^All prompts \(\d+\)$/,
-    );
-  });
-
-  it('takes one filter off with its ×', async () => {
-    await render(false);
-    await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-filter-chip="status"] button')!.click(),
-    );
-    expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
+    expect(filter('status').textContent).toContain('Status: Active + New');
+    expect(clear()).toBeNull();
   });
 });
 
@@ -3503,10 +3757,9 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
 
   const shown = () =>
     [both, geminiOnly].filter((p) => container.textContent?.includes(p.text)).map((p) => p.id);
-  const chips = () =>
-    [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
+  const trigger = () => container.querySelector<HTMLButtonElement>('[aria-label="Platform"]')!;
 
-  it('opens on the platform in the link, with its figures only, and its chip', async () => {
+  it('opens on the platform in the link, with its figures only, and says so', async () => {
     query.search = 'platform=chatgpt-web';
     await render(false);
     expect(pageReads.readPromptPlatformFigures).toHaveBeenCalledWith('b1', {
@@ -3517,7 +3770,8 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     expect(shown()).toEqual(['p1']);
     // ChatGPT's mentions only, not every platform's 9.
     expect(cellOf(both, 'Mentions').textContent).toBe('3');
-    expect(chips()).toContain('Platform: ChatGPT');
+    expect(trigger().textContent).toContain('Platform: ChatGPT');
+    expect(trigger().className).toContain('border-gold');
     expect(
       container.querySelector('[data-platform-hint] [role="img"]')?.getAttribute('aria-label'),
     ).toContain("for ChatGPT's answers only");
@@ -3531,12 +3785,12 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     );
   });
 
-  it('goes back to every platform with the chip’s ×, and leaves the link', async () => {
+  it('goes back to every platform with Clear filters, and leaves the link', async () => {
     query.search = 'platform=chatgpt-web';
     window.history.replaceState(null, '', '/?platform=chatgpt-web');
     await render(false);
     await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-filter-chip="platform"] button')!.click(),
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
     );
     expect(shown()).toEqual(['p1', 'p2']);
     expect(cellOf(both, 'Mentions').textContent).toBe('9');
@@ -3546,9 +3800,8 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
   it('lists the platforms the prompts track, with their counts, and keeps the pick in the link', async () => {
     await render(false);
     expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
-    const trigger = container.querySelector<HTMLButtonElement>('[aria-label="Platform"]')!;
-    expect(trigger.textContent).toContain('All platforms');
-    await act(async () => trigger.click());
+    expect(trigger().textContent).toMatch(/^Platform\W*$/);
+    await act(async () => trigger().click());
     const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')].map(
       (el) => el.textContent,
     );
@@ -3564,7 +3817,7 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     expect(window.location.search).toContain('platform=gemini-web');
     expect(shown()).toEqual(['p1', 'p2']);
     expect(cellOf(both, 'Mentions').textContent).toBe('6');
-    expect(container.querySelector('[data-platform-clear]')).not.toBeNull();
+    expect(trigger().textContent).toContain('Platform: Gemini');
   });
 
   it('reads an unknown platform in the link as every platform', async () => {
@@ -3572,7 +3825,150 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     await render(false);
     expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
     expect(shown()).toEqual(['p1', 'p2']);
-    expect(chips().some((c) => c?.startsWith('Platform'))).toBe(false);
+    expect(trigger().textContent).not.toContain('Platform:');
+  });
+});
+
+describe('the Source column and filter (00751)', () => {
+  const other: Prompt = { ...prompt, id: 'p2', text: 'Best espresso beans?' };
+  const show = (hidden: string[]) =>
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, other] }],
+      visibility: {},
+      positions: {},
+      tableViews: { mine: { order: ['source', 'positions'], hidden }, brand: null },
+    });
+  const shown = () =>
+    [prompt, other].filter((p) => container.textContent?.includes(p.text)).map((p) => p.id);
+  const pick = async (name: string) => {
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-source-filter]')!.click(),
+    );
+    await act(async () => {});
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) =>
+      el.textContent?.startsWith(name),
+    )!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    pageReads.readPromptOrigins.mockResolvedValue({
+      p1: { source: 'gsc', detail: 'coffee subscription' },
+      p2: { source: 'unknown' },
+    });
+  });
+
+  it('stays hidden, and reads nothing, until someone shows it', async () => {
+    show(['source']);
+    await render(false);
+    expect(container.querySelector('[data-prompt-source]')).toBeNull();
+    expect(pageReads.readPromptOrigins).not.toHaveBeenCalled();
+  });
+
+  it("names each prompt's source, with what it came from under it", async () => {
+    show([]);
+    await render(false);
+    expect(pageReads.readPromptOrigins).toHaveBeenCalledTimes(1);
+    const cell = cellOf(prompt, 'Source');
+    expect(cell.textContent).toBe('Google Search Consolecoffee subscription');
+    expect(cell.querySelector('[title="coffee subscription"]')?.className).toContain('truncate');
+    expect(cellOf(other, 'Source').textContent).toBe('Added directly');
+  });
+
+  it('shows a dash when the sources can’t be read', async () => {
+    show([]);
+    pageReads.readPromptOrigins.mockRejectedValue(new Error('timeout'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await render(false);
+    expect(cellOf(prompt, 'Source').textContent).toBe('—');
+    expect(shown()).toEqual(['p1', 'p2']);
+  });
+
+  it('lists only the sources the brand has, read as the menu opens, and keeps one’s prompts', async () => {
+    show(['source']);
+    await render(false);
+    await pick('Google Search Console');
+    expect(pageReads.readPromptOrigins).toHaveBeenCalledTimes(1);
+    expect(shown()).toEqual(['p1']);
+    expect(container.querySelector('[data-source-filter]')!.textContent).toContain(
+      'Source: Google Search Console',
+    );
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
+    expect(shown()).toEqual(['p1', 'p2']);
+  });
+});
+
+describe('the Competitor filter (00766)', () => {
+  const other: Prompt = { ...prompt, id: 'p2', text: 'Best espresso beans?' };
+  const shown = () =>
+    [prompt, other].filter((p) => container.textContent?.includes(p.text)).map((p) => p.id);
+  const open = async () => {
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-rival-filter]')!.click(),
+    );
+    await act(async () => {});
+    return [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+  };
+  const pick = async (name: string) => {
+    const option = (await open()).find((el) => el.textContent?.startsWith(name))!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, other] }],
+      visibility: {},
+      positions: {},
+    });
+    pageReads.readRivalLeads.mockResolvedValue([
+      { id: 'c1', name: 'Northbound', promptIds: ['p1', 'p2', 'deleted'] },
+      { id: 'c2', name: 'Harbor', promptIds: ['p2'] },
+    ]);
+  });
+
+  it('sits right before More and reads nothing until it opens', async () => {
+    await render(false);
+    const keys = [...container.querySelectorAll<HTMLElement>('[data-filter-key]')];
+    expect(keys.at(-1)!.dataset.filterKey).toBe('rival');
+    expect(pageReads.readRivalLeads).not.toHaveBeenCalled();
+  });
+
+  it('lists the competitors ahead, with on how many of the prompts shown', async () => {
+    await render(false);
+    expect((await open()).map((el) => el.textContent)).toEqual(['All', 'Northbound2', 'Harbor1']);
+  });
+
+  it('keeps the prompts one is ahead on, says how many, and All or Clear filters undo it', async () => {
+    await render(false);
+    await pick('Harbor');
+    expect(shown()).toEqual(['p2']);
+    expect(container.querySelector('[data-rival-filter]')!.textContent).toContain(
+      'Competitor: Harbor',
+    );
+    expect(container.querySelector('[data-rival-ahead]')!.textContent).toBe(
+      'Harbor is ahead of you on 1 prompt.',
+    );
+    await pick('All');
+    expect(shown()).toEqual(['p1', 'p2']);
+    await pick('Harbor');
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
+    expect(shown()).toEqual(['p1', 'p2']);
   });
 });
 
@@ -3774,5 +4170,120 @@ describe('focus mode (owner, 24 Dec 2026)', () => {
     await render(false);
     expect(container.querySelector('h1')?.textContent).toBe('Prompts');
     expect(focusButton()).toBeNull();
+  });
+});
+
+describe('named views (#4238)', () => {
+  const paused: Prompt = { ...prompt, id: 'p2', text: 'Espresso at home?', isActive: false };
+  const mine = {
+    id: 'v1',
+    name: 'Paused ones',
+    shared: false,
+    config: { filters: { status: 'paused', tags: ['spring'] } },
+  };
+  const shared = { ...mine, id: 'v2', name: 'Weekly meeting', shared: true };
+  const rowsShown = () => container.querySelector('[data-slot="table-body"]')?.textContent ?? '';
+  const trigger = () => container.querySelector<HTMLButtonElement>('[data-saved-views]')!;
+  const press = (el: Element | null | undefined) =>
+    act(async () => (el as HTMLButtonElement).click());
+  const viewRow = (name: string) =>
+    [...document.querySelectorAll('li')].find((li) => li.textContent?.includes(name));
+  const type = (input: HTMLInputElement, value: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+  beforeEach(() => {
+    // The dialog's tick boxes measure themselves.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [{ ...prompt, tags: ['summer'] }, paused] }],
+      visibility: {},
+      positions: {},
+    });
+    viewActions.getSavedViews.mockResolvedValue({ views: [mine, shared], rivals: {} });
+  });
+
+  it('are read when the menu opens; one opens without a tag that is gone, and says so', async () => {
+    await render(false);
+    expect(viewActions.getSavedViews).not.toHaveBeenCalled();
+    expect(trigger().textContent).toBe('Views');
+    await press(trigger());
+    expect(document.body.textContent).toContain('Everyone on Acme');
+    await press(viewRow('Paused ones')!.querySelector('button'));
+
+    expect(trigger().textContent).toBe('Paused ones');
+    expect(container.querySelector('[data-view-gone]')?.textContent).toContain(
+      'No longer here, so left out: Tags: spring.',
+    );
+    expect(container.querySelector('[data-view-changed]')).toBeNull();
+    expect(viewActions.updateSavedView).not.toHaveBeenCalled();
+    expect(rowsShown()).toContain('Espresso at home?');
+    expect(rowsShown()).not.toContain('Best coffee subscription?');
+  });
+
+  it('says it changed, keeps it as it was until Update, and Undo brings it back', async () => {
+    await render(false);
+    await press(trigger());
+    await press(viewRow('Paused ones')!.querySelector('button'));
+    await type(openSearch(container), 'espresso');
+    expect(container.querySelector('[data-view-changed]')).not.toBeNull();
+    expect(viewActions.updateSavedView).not.toHaveBeenCalled();
+
+    await press(button('Undo'));
+    expect(container.querySelector('[data-view-changed]')).toBeNull();
+    expect(container.querySelector<HTMLInputElement>('[data-search] input')?.value ?? '').toBe('');
+
+    await type(openSearch(container), 'espresso');
+    const config = { filters: { status: 'paused', search: 'espresso' } };
+    viewActions.updateSavedView.mockResolvedValue({ ok: true, view: { ...mine, config } });
+    await press(button('Update'));
+    expect(viewActions.updateSavedView).toHaveBeenCalledExactlyOnceWith('b1', 'v1', { config });
+    expect(container.querySelector('[data-view-line]')).toBeNull();
+    expect(container.querySelector('[data-view-gone]')).toBeNull();
+  });
+
+  it("offers no change to a shared view to someone who can't manage the brand", async () => {
+    role.canManage = false;
+    await render(false);
+    await press(trigger());
+    expect(viewRow('Paused ones')!.querySelectorAll('button')).toHaveLength(2);
+    expect(viewRow('Weekly meeting')!.querySelectorAll('button')).toHaveLength(1);
+    await press(viewRow('Weekly meeting')!.querySelector('button'));
+    await type(openSearch(container), 'espresso');
+    expect(container.textContent).toContain('View changed');
+    expect(button('Update')).toBeUndefined();
+    expect(button('Save as new')).toBeDefined();
+  });
+
+  it('are saved from the filters picked, with the columns unless unticked', async () => {
+    viewActions.createSavedView.mockResolvedValue({
+      ok: true,
+      view: { ...mine, id: 'v3', name: 'Espresso', config: { filters: { search: 'espresso' } } },
+    });
+    await render(false);
+    expect(container.querySelector('[data-save-view]')).toBeNull();
+    await type(openSearch(container), 'espresso');
+    await press(container.querySelector('[data-save-view]'));
+    expect(document.body.textContent).toContain('Search: espresso');
+    await type(document.querySelector<HTMLInputElement>('input[aria-label="Name"]')!, 'Espresso');
+    await press(document.querySelector('form [role="checkbox"]'));
+    await press(document.querySelector('form [type="submit"]'));
+    expect(viewActions.createSavedView).toHaveBeenCalledExactlyOnceWith('b1', 'prompts', {
+      name: 'Espresso',
+      shared: false,
+      config: { filters: { search: 'espresso' } },
+    });
+    expect(trigger().textContent).toBe('Espresso');
   });
 });

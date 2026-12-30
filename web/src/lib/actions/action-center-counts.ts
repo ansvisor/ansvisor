@@ -5,6 +5,7 @@ import { closedSince } from '@/lib/action-center/actions-visit';
 import {
   CLOSED_ACTION_STATUSES,
   OPEN_ACTION_STATUSES,
+  PASS_CLOSED_REASONS,
   countOpenActions,
   type ActionStatus,
   type OpenActionCounts,
@@ -54,8 +55,9 @@ export async function getClosedThisWeekCount(brandId: string): Promise<number> {
     .eq('brand_id', brandId)
     .in('status', [...CLOSED_ACTION_STATUSES])
     .is('deleted_at', null)
-    // Refreshed ones (replaced by the nightly pass, 00563) are counted apart.
-    .or('dismiss_reason.is.null,dismiss_reason.neq.replaced')
+    // Not what the nightly pass closed itself: refreshed ones (00563) are
+    // counted apart, and ones whose signals resolved (00754) are nobody's work.
+    .or(`dismiss_reason.is.null,dismiss_reason.not.in.(${PASS_CLOSED_REASONS.join(',')})`)
     .gte('updated_at', closedSince(new Date()));
   if (error) throw new Error(error.message);
   return count ?? 0;

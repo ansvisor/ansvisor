@@ -6,11 +6,13 @@ import { createAgent, listAgents, type AgentDetail, type AgentListResult } from 
 import { chatActor, runFailure } from '@/lib/chat/run-api';
 
 /**
- * GET /api/chat/agents?view=mine|workspace|paused|archived&q=
+ * GET /api/chat/agents?view=mine|workspace|paused|archived&q=&brandId=
  *
  * Chat › Agents (CHAT-21 §B): the agents the person may see in a tab, with
  * each tab's count, the active count and the plan's cap. Every role reads;
- * a private agent only its owner and the Admins (§K item 51).
+ * a private agent only its owner and the Admins (§K item 51). `brandId`:
+ * only the agents that work on that brand, as Agent Center asks for the
+ * brand on screen; none for a brand the person can't use.
  *
  * POST /api/chat/agents `{ name, visibility?, maxRunShare?, maxMonthShare?,
  * skills, instructions?, mode?, connections?, model?, effort?, scope,

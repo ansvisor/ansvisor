@@ -3,8 +3,9 @@
 import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
-import { Banknote, Target } from 'lucide-react';
+import { Banknote, ShoppingCart, Store, Target } from 'lucide-react';
 import { CardImage } from '@/components/card-image';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -19,9 +20,13 @@ import {
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
+import { cn } from '@/lib/utils';
 import type { VisitChange } from '@/lib/traffic-change';
+import { useOneOrderLine } from '@/lib/use-one-order-line';
 import { formatGoogleDays, formatPctChange, formatRatio, formatShare } from '@/lib/traffic-kpis';
 import { getPlatformName } from '@/lib/traffic-platforms';
+import { purchaseFigures, sellingAssistants, sellingPages } from '@/lib/traffic-purchases';
+import type { TrafficDateWindow } from '@/lib/actions/traffic';
 import {
   OTHER_PLATFORM,
   assistantRows,
@@ -34,6 +39,7 @@ import {
   formatAmount,
   formatCurrencies,
   formatMoneyIn,
+  isRevenueMode,
   lastOrderAt,
   orderAssistantRows,
   orderCounts,
@@ -52,6 +58,7 @@ import {
   type TrafficAiValue,
   type WonDeals,
 } from '@/lib/traffic-ai-value';
+import { useGaAmount } from '@/lib/use-ga-amount';
 import type { ConversionRate } from '@/lib/traffic-conversions';
 import {
   KPI_TREND_TINTS,
@@ -62,6 +69,7 @@ import {
 } from '../(brand-visibility)/insights/_kpi-cards';
 import type { Change } from '../(brand-visibility)/insights/kpi-format';
 import { assistantColor } from './_chart-labels';
+import { AiPurchases } from './_ai-purchases';
 
 const AiValueBars = dynamic(() => import('./_ai-value-chart').then((m) => m.AiValueBars), {
   ssr: false,
@@ -220,6 +228,8 @@ export function AiValueCard({
   const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
   const ordersLine = useOrdersLine();
+  const orderLine = useOneOrderLine();
+  const tCurrency = useTranslations('traffic.currency');
 
   const revenueHead = { label: t('aiRevenue'), tooltip: t('aiRevenueTip'), icon: Banknote };
   if (!value || !mode || mode === 'none')
@@ -252,7 +262,7 @@ export function AiValueCard({
     return (
       <MetricCard
         {...revenueHead}
-        value={formatAmount(revenue)}
+        value={formatMoneyIn(revenue, value.currency)}
         delta={change}
         tint={changeTint(raw)}
         sub={
@@ -260,11 +270,19 @@ export function AiValueCard({
             ? t('revenueNone', { range: range.label, sessions })
             : per === null
               ? t('revenueSubNoSessions', { purchases: transactions })
-              : t('revenueSub', { purchases: transactions, amount: formatAmount(per, 2) })
+              : t('revenueSub', {
+                  purchases: transactions,
+                  amount: formatMoneyIn(per, value.currency, 2),
+                })
         }
         footer={
           <CardFooter
-            lines={[ordersLine(value), dealsLine]}
+            lines={[
+              revenue > 0 && !value.currency ? tCurrency('unknown') : null,
+              orderLine(value.oneOrder, value.currency),
+              ordersLine(value),
+              dealsLine,
+            ]}
             spark={series('revenue')}
             bad={change?.tone === 'bad'}
             fresh={freshGa}
@@ -379,6 +397,82 @@ export function AiValueCard({
   );
 }
 
+/**
+ * Purchases from AI, beside the revenue: how many, against the period
+ * before, and the average order. Its button opens the purchases themselves
+ * in the section below. Nothing without revenue (Demand from AI).
+ */
+export function AiPurchasesCard({
+  value,
+  mode,
+  onShow,
+}: {
+  value: TrafficAiValue;
+  mode: AiValueMode;
+  /** Opens the section's Purchases tab. */
+  onShow: () => void;
+}) {
+  const t = useTranslations('traffic.aiValue');
+  const figures = purchaseFigures(value, mode);
+  if (!figures) return null;
+  const { purchases, previous, average } = figures;
+  return (
+    <MetricCard
+      label={t('purchases')}
+      tooltip={t('purchasesTip')}
+      icon={ShoppingCart}
+      value={formatNumber(purchases)}
+      tint={KPI_TREND_TINTS.none}
+      sub={previous === null ? undefined : t('purchasesPrevious', { previous })}
+      footer={
+        <div className="flex min-w-0 flex-col items-start gap-1.5">
+          {average && (
+            <span className="text-xs text-muted-foreground">
+              {t('averageOrder', { amount: formatMoneyIn(average.amount, average.currency) })}
+            </span>
+          )}
+          {purchases > 0 && (
+            <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onShow}>
+              {t('whichPages')}
+            </Button>
+          )}
+        </div>
+      }
+    />
+  );
+}
+
+/** The assistants that brought a purchase, each with its count. */
+export function SellingAssistantsCard({
+  value,
+  mode,
+}: {
+  value: TrafficAiValue;
+  mode: AiValueMode;
+}) {
+  const t = useTranslations('traffic.aiValue');
+  const selling = sellingAssistants(value, mode);
+  return (
+    <MetricCard
+      label={t('sellingAssistants')}
+      tooltip={t('sellingAssistantsTip')}
+      icon={Store}
+      value={formatNumber(selling.length)}
+      tint={KPI_TREND_TINTS.none}
+      sub={
+        selling.length === 0
+          ? t('sellingAssistantsNone')
+          : selling
+              .map(
+                (a) =>
+                  `${a.platform === OTHER_PLATFORM ? t('section.other') : getPlatformName(a.platform)} ${formatNumber(a.purchases)}`,
+              )
+              .join(' · ')
+      }
+    />
+  );
+}
+
 // ─── The section under the cards ─────────────────────────────────────────────
 
 const num = (n: number) => <span className="tabular-nums">{formatNumber(n)}</span>;
@@ -415,28 +509,44 @@ function pathOf(page: string): string {
   }
 }
 
+/** The section's id: the Purchases card scrolls to it. */
+export const AI_SALES_ID = 'ai-sales';
+
+export type SalesView = 'purchases' | 'page' | 'assistant';
+
 /**
- * "Revenue from AI" (or "Demand from AI"), right under the KPI cards: the
+ * "Sales from AI" (or "Demand from AI"), right under the KPI cards: the
  * card's figure by day and assistant (stacked bars) and a table by
- * assistant or by landing page, from the same source as the card. Nothing
- * when there is nothing to break down.
+ * assistant or by landing page, from the same source as the card. With
+ * revenue it's "Sales from AI", and opens on the purchases themselves; every
+ * table adds up to the same total. Nothing when there is nothing to break down.
  */
 export function AiValueSection({
   value,
   mode,
   range,
+  purchases,
+  view = null,
+  onView,
   actions,
 }: {
   value: TrafficAiValue;
   mode: AiValueMode;
   range: ValueRange;
+  /** Whose purchases the Purchases tab reads; no tab without. */
+  purchases?: { brandId: string; dateWindow: TrafficDateWindow };
+  /** The tab picked; null opens on the first one with something to show. */
+  view?: SalesView | null;
+  onView?: (view: SalesView) => void;
   /** The table's export buttons. */
   actions?: ReactNode;
 }) {
   const t = useTranslations('traffic.aiValue.section');
   const tValue = useTranslations('traffic.aiValue');
   const locale = intlLocaleOf(useLocale());
-  const [view, setView] = useState<'assistant' | 'page'>('assistant');
+  const tCurrency = useTranslations('traffic.currency');
+  const gaAmount = useGaAmount();
+  const [picked, setPicked] = useState<SalesView | null>(null);
 
   if (mode === 'none') return null;
   const snippetOrders = mode === 'snippetRevenue';
@@ -450,7 +560,7 @@ export function AiValueSection({
   const source = demandSource(value);
   const fresh = value.through ? formatGoogleDays(value.through, value.through, locale) : '';
 
-  const title = mode === 'demand' ? t('demandTitle') : t('revenueTitle');
+  const title = mode === 'demand' ? t('demandTitle') : t('salesTitle');
   const subtitle =
     mode === 'gaRevenue'
       ? t('revenueSub', { range: range.label, day: fresh })
@@ -474,17 +584,41 @@ export function AiValueSection({
     metric === 'orderRevenue' && primaryCurrency
       ? formatMoneyIn(v, primaryCurrency)
       : metric === 'revenue'
-        ? formatAmount(v)
+        ? formatMoneyIn(v, value.currency)
         : formatNumber(v);
 
   const pages = snippetOrders ? [] : pageRows(value);
   const orderPages = snippetOrders ? orderPageRows(value) : [];
   const hasPages = snippetOrders ? orderPages.length > 0 : pages.length > 0;
-  const shownView = hasPages ? view : 'assistant';
+  const sales = isRevenueMode(mode);
+  const hasPurchases =
+    sales && purchases !== undefined && (purchaseFigures(value, mode)?.purchases ?? 0) > 0;
+  const wanted = (onView ? view : picked) ?? (hasPurchases ? 'purchases' : 'assistant');
+  const shownView: SalesView =
+    (wanted === 'purchases' && !hasPurchases) || (wanted === 'page' && !hasPages)
+      ? 'assistant'
+      : wanted;
   const withConversions = mode === 'demand' && source === 'snippet';
 
   const organicPer = perSession(value.organic.revenue, value.organic.sessions);
   const organicRate = formatShare(value.organic.keyEventSessions, value.organic.sessions);
+
+  const selling = sellingPages(value);
+  const totalPer = perSession(value.ai.revenue, value.ai.sessions);
+  /** Analytics' totals, the same under both tables and on the cards. */
+  const gaTotal = (
+    <TableRow className="border-t font-medium" data-slot="sales-total">
+      <TableCell>{t('total')}</TableCell>
+      <TableCell className="text-end">{num(value.ai.sessions)}</TableCell>
+      <TableCell className="text-end">{num(value.ai.transactions)}</TableCell>
+      <TableCell className="text-end tabular-nums">
+        {formatMoneyIn(value.ai.revenue, value.currency)}
+      </TableCell>
+      <TableCell className="text-end tabular-nums">
+        {totalPer === null ? '—' : formatMoneyIn(totalPer, value.currency, 2)}
+      </TableCell>
+    </TableRow>
+  );
 
   const assistantTable = snippetOrders ? (
     <Table>
@@ -514,8 +648,9 @@ export function AiValueSection({
       <TableHeader>
         <TableRow>
           <TableHead>{t('columns.assistant')}</TableHead>
-          <TableHead className="text-end">{t('columns.revenue')}</TableHead>
+          <TableHead className="text-end">{t('columns.sessions')}</TableHead>
           <TableHead className="text-end">{t('columns.purchases')}</TableHead>
+          <TableHead className="text-end">{t('columns.revenue')}</TableHead>
           <TableHead className="text-end">{t('columns.perSession')}</TableHead>
         </TableRow>
       </TableHeader>
@@ -525,13 +660,19 @@ export function AiValueSection({
             <TableCell>
               <AssistantName platform={r.platform} />
             </TableCell>
-            <TableCell className="text-end tabular-nums">{formatAmount(r.revenue)}</TableCell>
+            <TableCell className="text-end">{num(r.sessions)}</TableCell>
             <TableCell className="text-end">{num(r.transactions)}</TableCell>
             <TableCell className="text-end tabular-nums">
-              {r.revenuePerSession === null ? '—' : formatAmount(r.revenuePerSession, 2)}
+              {formatMoneyIn(r.revenue, value.currency)}
+            </TableCell>
+            <TableCell className="text-end tabular-nums">
+              {r.revenuePerSession === null
+                ? '—'
+                : formatMoneyIn(r.revenuePerSession, value.currency, 2)}
             </TableCell>
           </TableRow>
         ))}
+        {gaTotal}
       </TableBody>
     </Table>
   ) : (
@@ -597,8 +738,9 @@ export function AiValueSection({
           <TableHead>{t('columns.page')}</TableHead>
           {mode === 'gaRevenue' ? (
             <>
-              <TableHead className="text-end">{t('columns.revenue')}</TableHead>
+              <TableHead className="text-end">{t('columns.sessions')}</TableHead>
               <TableHead className="text-end">{t('columns.purchases')}</TableHead>
+              <TableHead className="text-end">{t('columns.revenue')}</TableHead>
               <TableHead className="text-end">{t('columns.perSession')}</TableHead>
             </>
           ) : (
@@ -613,17 +755,22 @@ export function AiValueSection({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {pages.map((r) => (
+        {(mode === 'gaRevenue' ? selling.rows : pages).map((r) => (
           <TableRow key={r.page}>
             <TableCell className="max-w-[16rem] truncate" title={r.page}>
               {pathOf(r.page)}
             </TableCell>
             {mode === 'gaRevenue' ? (
               <>
-                <TableCell className="text-end tabular-nums">{formatAmount(r.revenue)}</TableCell>
+                <TableCell className="text-end">{num(r.sessions)}</TableCell>
                 <TableCell className="text-end">{num(r.transactions)}</TableCell>
                 <TableCell className="text-end tabular-nums">
-                  {r.revenuePerSession === null ? '—' : formatAmount(r.revenuePerSession, 2)}
+                  {formatMoneyIn(r.revenue, value.currency)}
+                </TableCell>
+                <TableCell className="text-end tabular-nums">
+                  {r.revenuePerSession === null
+                    ? '—'
+                    : formatMoneyIn(r.revenuePerSession, value.currency, 2)}
                 </TableCell>
               </>
             ) : (
@@ -639,6 +786,22 @@ export function AiValueSection({
             )}
           </TableRow>
         ))}
+        {mode === 'gaRevenue' && selling.rest && (
+          <TableRow className="text-muted-foreground" data-slot="other-pages">
+            <TableCell>
+              {t(selling.rest.purchases > 0 ? 'otherPages' : 'pagesWithoutSales', {
+                count: selling.rest.pages,
+              })}
+            </TableCell>
+            <TableCell className="text-end">{num(selling.rest.sessions)}</TableCell>
+            <TableCell className="text-end">{num(selling.rest.purchases)}</TableCell>
+            <TableCell className="text-end tabular-nums">
+              {formatMoneyIn(selling.rest.revenue, value.currency)}
+            </TableCell>
+            <TableCell className="text-end">—</TableCell>
+          </TableRow>
+        )}
+        {mode === 'gaRevenue' && gaTotal}
       </TableBody>
     </Table>
   );
@@ -648,8 +811,8 @@ export function AiValueSection({
       ? [
           organicPer === null || value.organic.revenue === 0
             ? t('organicNoRevenue')
-            : t('organicPerSession', { amount: formatAmount(organicPer, 2) }),
-          t('currency'),
+            : t('organicPerSession', { amount: gaAmount(organicPer, value.currency, 2) }),
+          value.currency ? tCurrency('known', { currency: value.currency }) : tCurrency('unknown'),
         ]
       : mode === 'snippetRevenue'
         ? [
@@ -662,14 +825,14 @@ export function AiValueSection({
             ...(organicRate === null ? [] : [t('organicRate', { rate: organicRate })]),
             ...(withConversions ? [t('sources')] : []),
           ];
-  if (shownView === 'page') {
+  if (shownView === 'page' && mode !== 'gaRevenue') {
     const total = snippetOrders ? orderPages.length : value.pageCount;
     const shown = snippetOrders ? orderPages.length : pages.length;
     if (total > shown) notes.unshift(t('pagesShown', { shown, total }));
   }
 
   return (
-    <Card data-slot="ai-value-section">
+    <Card data-slot="ai-value-section" id={AI_SALES_ID} className="scroll-mt-20">
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
@@ -677,11 +840,16 @@ export function AiValueSection({
             <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>
           </div>
           <div className="flex items-center gap-2">
-            {hasPages && (
-              <Tabs value={shownView} onValueChange={(v) => setView(v as 'assistant' | 'page')}>
+            {(hasPages || hasPurchases) && (
+              <Tabs value={shownView} onValueChange={(v) => (onView ?? setPicked)(v as SalesView)}>
                 <TabsList variant="line" aria-label={title}>
+                  {hasPurchases && <TabsTrigger value="purchases">{t('byPurchase')}</TabsTrigger>}
+                  {/* With purchases first, the pages behind them come next. */}
+                  {hasPurchases && hasPages && (
+                    <TabsTrigger value="page">{t('byPage')}</TabsTrigger>
+                  )}
                   <TabsTrigger value="assistant">{t('byAssistant')}</TabsTrigger>
-                  <TabsTrigger value="page">{t('byPage')}</TabsTrigger>
+                  {!hasPurchases && <TabsTrigger value="page">{t('byPage')}</TabsTrigger>}
                 </TabsList>
               </Tabs>
             )}
@@ -691,8 +859,13 @@ export function AiValueSection({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {/* Side by side from 1,280px: the demand table's five columns need the room. */}
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        {/* Demand sits side by side from 1,280px; the sales tables need the full width. */}
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-4',
+            !sales && 'xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]',
+          )}
+        >
           <div className="min-w-0">
             <AiValueBars series={series} label={chartLabel} nameOf={nameOf} format={formatPoint} />
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
@@ -709,7 +882,13 @@ export function AiValueSection({
             </div>
           </div>
           <div className="min-w-0 overflow-x-auto [&_th]:whitespace-normal">
-            {shownView === 'page' ? pageTable : assistantTable}
+            {shownView === 'purchases' && purchases ? (
+              <AiPurchases {...purchases} fromAnalytics={mode === 'gaRevenue'} />
+            ) : shownView === 'page' ? (
+              pageTable
+            ) : (
+              assistantTable
+            )}
             {notes.map((note) => (
               <p key={note} className="mt-2 text-xs text-muted-foreground">
                 {note}

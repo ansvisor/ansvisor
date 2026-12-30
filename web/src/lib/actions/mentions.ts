@@ -5,6 +5,9 @@ import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
 import { mentionExcerpt } from '@/lib/mention-match';
 import { timed } from '@/lib/perf/read-timing';
+import { parseAnswerFormsData, type AnswerFormsData } from '@/lib/answer-forms';
+import { parseAnswerLanguages, type AnswerLanguages } from '@/lib/answer-language';
+import { parseAnswerPlaces, type AnswerPlaces } from '@/lib/answer-place';
 import { MENTIONS_EXPORT_CAP } from '@/lib/mentions-export';
 import type { MentionsQuery } from '@/lib/mentions-filters';
 import {
@@ -50,6 +53,78 @@ export async function getMentionsOverview(
 }
 
 /**
+ * Where in the answers your brand and its competitors first appear (#4241),
+ * for a window and the window before it, from the mention rollups
+ * (mentions_answer_place, 00792). Null as getMentionsOverview.
+ */
+export async function getMentionsAnswerPlace(
+  brandId: string,
+  query: MentionsQuery,
+): Promise<AnswerPlaces | null> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('mentions_answer_place', {
+    p_brand_id: brandId,
+    p_date_from: query.from,
+    p_date_to: query.to,
+    p_platform: query.platform,
+    p_region: query.region,
+    p_topic_id: query.topicId,
+    p_search: query.search,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseAnswerPlaces(data);
+}
+
+/**
+ * How the answers name your brand and its competitors (#4242): in a list, a
+ * sentence or a table, with the prompts that list a competitor and never you
+ * (mentions_answer_forms, 00793). Null as getMentionsOverview.
+ */
+export async function getMentionsAnswerForms(
+  brandId: string,
+  query: MentionsQuery,
+): Promise<AnswerFormsData | null> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('mentions_answer_forms', {
+    p_brand_id: brandId,
+    p_date_from: query.from,
+    p_date_to: query.to,
+    p_platform: query.platform,
+    p_region: query.region,
+    p_topic_id: query.topicId,
+    p_search: query.search,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseAnswerFormsData(data);
+}
+
+/**
+ * How many answers came in another language than their prompt (#4237), per
+ * platform and market, naming the brand or not (mentions_answer_language,
+ * 00794). Null as getMentionsOverview.
+ */
+export async function getMentionsAnswerLanguage(
+  brandId: string,
+  query: MentionsQuery,
+): Promise<AnswerLanguages | null> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('mentions_answer_language', {
+    p_brand_id: brandId,
+    p_date_from: query.from,
+    p_date_to: query.to,
+    p_platform: query.platform,
+    p_region: query.region,
+    p_topic_id: query.topicId,
+    p_search: query.search,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseAnswerLanguages(data);
+}
+
+/**
  * A page of the Mentions table (MS-07): the answers naming the brand in the
  * window, filtered, sorted and grouped as the table asks, from mentions_list
  * (00158). Each answer's text is cut here to the passage around the brand's
@@ -64,15 +139,16 @@ export async function listMentions(
   page: number,
 ): Promise<MentionsList | null> {
   const supabase = await dbClient();
-  const [list, brandTerms] = await Promise.all([
+  const [list, brandTerms, occurrences] = await Promise.all([
     timed('page', () => readMentionsPage(supabase, brandId, query, table, page)),
     timed('brandTerms', () => readBrandTerms(supabase, brandId)),
+    timed('occurrences', () => readOccurrences(supabase, brandId, query, table)),
   ]);
   if (list.error?.code === 'PGRST202') return null;
   if (list.error) throw new Error(list.error.message);
 
   const parsed = parseMentionsList(list.data, (response) => mentionExcerpt(response, brandTerms));
-  return parsed ? { ...parsed, brandTerms } : null;
+  return parsed ? { ...parsed, occurrences, brandTerms } : null;
 }
 
 /** The table's pages Export CSV reads at once. */
@@ -146,11 +222,46 @@ function readMentionsPage(
     p_search: query.search,
     p_sentiment: table.sentiment || undefined,
     p_competitor_id: table.competitor || undefined,
+    p_place: table.place || undefined,
+    p_form: table.form || undefined,
+    p_other_language: table.language !== '' || undefined,
     p_sort: table.sort,
     p_group: table.group || undefined,
     p_limit: MENTIONS_PAGE_SIZE,
     p_offset: Math.max(0, page) * MENTIONS_PAGE_SIZE,
   });
+}
+
+/**
+ * How many times the table's answers name the brand, over every page
+ * (mentions_occurrences, 00770). Null when it can't be read: the line above
+ * the table then counts the answers alone.
+ */
+async function readOccurrences(
+  supabase: Supabase,
+  brandId: string,
+  query: MentionsQuery,
+  table: MentionsTableState,
+): Promise<number | null> {
+  const { data, error } = await supabase.rpc('mentions_occurrences', {
+    p_brand_id: brandId,
+    p_date_from: query.from,
+    p_date_to: query.to,
+    p_platform: query.platform,
+    p_region: query.region,
+    p_topic_id: query.topicId,
+    p_search: query.search,
+    p_sentiment: table.sentiment || undefined,
+    p_competitor_id: table.competitor || undefined,
+    p_place: table.place || undefined,
+    p_form: table.form || undefined,
+    p_other_language: table.language !== '' || undefined,
+  });
+  if (error) {
+    if (error.code !== 'PGRST202') console.error('[mentions] Occurrences not read:', error.message);
+    return null;
+  }
+  return data === null ? null : Number(data);
 }
 
 /** The names tracking matches the brand by: its name and its domains. */

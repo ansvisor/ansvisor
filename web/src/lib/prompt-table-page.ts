@@ -15,6 +15,7 @@ import { stageSummaries, type StageFilter, type StageSummary } from '@/lib/promp
 import { matrixLocations } from '@/lib/prompt-location-matrix';
 import { countByStatus, promptStatus, type PromptStatusFilter } from '@/lib/prompt-status';
 import type { PromptMoveSets } from '@/lib/prompt-moves';
+import { unsteadyByPrompt } from '@/lib/unsteady-prompts';
 import { countPlatforms, platformPrompts } from '@/lib/prompt-platform-filter';
 import {
   countPerformance,
@@ -25,8 +26,15 @@ import {
   stagePrompts,
   tagOptionsOf,
   type PerformanceFilter,
+  type FrequencyFilter,
   type WorkFilter,
 } from '@/lib/prompt-table';
+import {
+  countOrigins,
+  originPrompts,
+  type PromptOriginId,
+  type PromptOrigins,
+} from '@/lib/prompt-origin';
 import type { SortDir } from '@/app/[locale]/(dashboard)/dashboard/prompts/prompt-sort';
 import type { Prompt, PromptVolume } from '@/types';
 
@@ -37,6 +45,8 @@ export interface PromptTableQuery {
   search: string;
   status: PromptStatusFilter;
   work: WorkFilter;
+  /** Absent for All. */
+  frequency?: FrequencyFilter;
   tags: string[];
   tagMatch: 'all' | 'any';
   stage: StageFilter;
@@ -51,11 +61,15 @@ export interface PromptTableQuery {
    * every platform.
    */
   platform?: string | null;
+  /** The source filter: only the prompts added from it (prompt-origin.ts). */
+  source?: PromptOriginId | null;
+  /** The Source column or its filter is on: the page's sources and their counts come too. */
+  sources?: boolean;
 }
 
-/** Whether a query's rows or their order follow the volumes: the stages and the Demand sort. */
+/** Whether a query's rows or their order follow the volumes: the stages, their sort and the Demand sort. */
 export function needsVolumes(query: Pick<PromptTableQuery, 'stage' | 'sort'>): boolean {
-  return query.stage !== 'all' || query.sort === 'volume';
+  return query.stage !== 'all' || query.sort === 'volume' || query.sort === 'stage';
 }
 
 /** Whether a query's rows follow the prompts lost and won over the period. */
@@ -77,6 +91,8 @@ export interface PromptTablePage {
   volumes: PromptVolume[];
   demand: Record<string, PromptDemandDetail>;
   improving: PromptsPageData['improving'];
+  /** Of them, those AI names the brand in only sometimes; null when unread. */
+  unsteady?: PromptsPageData['unsteady'];
   /** Rows matching the search and filters, on every page. */
   total: number;
   page: number;
@@ -86,6 +102,13 @@ export interface PromptTablePage {
   performanceCounts: Record<PerformanceFilter, number>;
   /** The platform filter's counts: the prompts tracking each, out of the search and Status. */
   platformCounts?: Record<string, number>;
+  /**
+   * With `sources`: where each row on this page was added from, and how many
+   * prompts each source has, for its filter (countOrigins); null when they
+   * can't be read.
+   */
+  origins?: PromptOrigins | null;
+  sourceCounts?: Partial<Record<PromptOriginId, number>> | null;
   stageSummary: Record<StageFilter, StageSummary>;
   tagOptions: string[];
   /** Every prompt's count, as the page's usage line reads `allPrompts.length`. */
@@ -114,6 +137,8 @@ export function buildPromptTablePage(
    * null counts every platform the prompts track.
    */
   includedPlatforms: readonly string[] | null = null,
+  /** Every prompt's source, when the query asks for them; null when unread. */
+  origins: PromptOrigins | null = null,
 ): PromptTablePage {
   const prompts = data.promptSets.flatMap((ps) => ps.prompts);
   const volumeById = new Map(data.volumes.map((v) => [v.promptId, v]));
@@ -121,12 +146,16 @@ export function buildPromptTablePage(
   const stageOf = (p: Prompt): FunnelStage | null =>
     stageOfIntent(volumeById.get(p.id)?.intent) ?? p.funnelStage ?? null;
 
+  // With a platform picked, only the rows unsteady on it.
+  const unsteady = data.unsteady ? unsteadyByPrompt(data.unsteady, query.platform) : null;
+
   const searched = searchPrompts(
     prompts,
     {
       search: query.search,
       status: query.status,
       work: query.work,
+      frequency: query.frequency,
       tags: query.tags,
       tagMatch: query.tagMatch,
       board: query.board,
@@ -134,7 +163,8 @@ export function buildPromptTablePage(
     (p) => p.workStatus,
     now,
   );
-  const platformed = platformPrompts(searched, query.platform ?? null);
+  const onPlatform = platformPrompts(searched, query.platform ?? null);
+  const platformed = originPrompts(onPlatform, query.source ?? null, origins);
   const staged = stagePrompts(platformed, query.stage, stageOf);
   const filtered = orderPrompts(
     staged,
@@ -143,7 +173,9 @@ export function buildPromptTablePage(
       visibility: data.visibility,
       positions: data.positions,
       demandOf: (id) => demandById.get(id)?.total ?? null,
+      stageOf,
       moves,
+      unsteady,
     },
     now,
   );
@@ -151,7 +183,7 @@ export function buildPromptTablePage(
   // The two menus count for each other, as on the page: the stages out of
   // the performance picked.
   const stageSummary = stageSummaries(
-    performancePrompts(platformed, query.performance, data.positions, moves),
+    performancePrompts(platformed, query.performance, data.positions, moves, unsteady),
     stageOf,
     (p) => (data.visibility[p.id] ? (data.visibility[p.id].score ?? 0) : null),
   );
@@ -174,16 +206,25 @@ export function buildPromptTablePage(
     volumes: ids.flatMap((id) => volumeById.get(id) ?? []),
     demand,
     improving: pick(data.improving, ids),
+    ...(data.unsteady !== undefined && {
+      unsteady: unsteady && pick(Object.fromEntries(unsteady), ids),
+    }),
     total: filtered.length,
     page,
     pageSize: query.pageSize,
     statusCounts: countByStatus(prompts, now),
-    performanceCounts: countPerformance(staged, data.positions, moves),
+    performanceCounts: countPerformance(staged, data.positions, moves, unsteady),
     platformCounts: Object.fromEntries(
       Object.entries(countPlatforms(searched)).filter(
         ([id]) => !includedPlatforms?.length || includedPlatforms.includes(id),
       ),
     ),
+    ...(query.sources
+      ? {
+          origins: origins && pick(origins, ids),
+          sourceCounts: origins && countOrigins(onPlatform, prompts, origins),
+        }
+      : {}),
     stageSummary,
     tagOptions: tagOptionsOf(prompts),
     promptCount: prompts.length,

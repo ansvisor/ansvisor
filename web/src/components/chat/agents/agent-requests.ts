@@ -40,9 +40,10 @@ async function readJson<T>(url: string): Promise<T | null> {
   return res?.ok && body?.ok ? body : null;
 }
 
-/** A tab of the list, or null when it couldn't be read. */
-export function readAgents(view: AgentListView, q: string) {
+/** A tab of a brand's list (every brand's without one), or null when it couldn't be read. */
+export function readAgents(view: AgentListView, q: string, brandId: string | null) {
   const params = new URLSearchParams({ view });
+  if (brandId) params.set('brandId', brandId);
   if (q) params.set('q', q);
   return readJson<AgentListResult>(`/api/chat/agents?${params}`);
 }
@@ -97,9 +98,11 @@ export const changeAgent = (id: string, change: AgentChange) =>
 export const duplicateAgent = (id: string) =>
   send<{ agent: AgentDetail }>(`/api/chat/agents/${id}/duplicate`, {});
 
-/** Run now: each brand's run, queued. */
-export const runAgentNow = (id: string) =>
-  send<{ runs: RunNowItem[] }>(`/api/chat/agents/${id}/run`, { body: '{}' });
+/** Run now: a run on this brand, or on each brand of its scope without one, queued. */
+export const runAgentNow = (id: string, brandId?: string) =>
+  send<{ runs: RunNowItem[] }>(`/api/chat/agents/${id}/run`, {
+    body: JSON.stringify(brandId ? { brandId } : {}),
+  });
 
 /** Save as draft (CHAT-21 §D item 17): the new agent's detail. */
 export const createAgent = (input: Record<string, unknown>) =>

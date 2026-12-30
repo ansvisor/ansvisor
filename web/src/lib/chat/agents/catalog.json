@@ -461,8 +461,7 @@
         }
       ],
       "status": "ready",
-      "needs": [],
-      "allBrands": true
+      "needs": []
     },
     {
       "id": "paid-opportunity",

@@ -10,6 +10,17 @@ const nextConfig: NextConfig = {
   // machine, smaller than CI's runner, it is the likely reason two
   // production builds failed on 13 Dec 2026 while CI's build passed.
   typescript: { ignoreBuildErrors: true },
+  // Keeps the production build inside Vercel's 8 GB build machine. On 27 Dec
+  // 2026 a build ran out of memory there after compiling for 22 minutes.
+  // Measured on CI's runner (#4079): the peak goes from about 6.8 GB to
+  // 5.3 GB, and the build takes about a minute either way.
+  experimental: {
+    // Without the cache on disk; compiling from it was no faster on CI.
+    turbopackFileSystemCacheForBuild: false,
+    // One worker reads the pages' data while the compiler still holds its
+    // memory, not one per core.
+    cpus: 1,
+  },
   // The Docker image (web/Dockerfile) runs the self-contained server that
   // `output: 'standalone'` writes to .next/standalone; its builder stage sets
   // NEXT_OUTPUT. Other builds (Vercel, `yarn build`) keep the default output.
@@ -28,10 +39,14 @@ const nextConfig: NextConfig = {
     // The free report card's PDF, for the API server's e-mail.
     '/api/internal/report-card/pdf': ['./public/fonts/**/*'],
   },
-  // MCP over OAuth (#2141): the consent page is never framed (another site
-  // can't overlay its Allow button), never cached, and sends no referrer to
-  // the app it hands the person back to.
+  // Baseline security headers on all routes; OAuth consent pages (#2141) get
+  // stricter headers so another site can't frame the Allow button, cache the
+  // page, or receive a referrer.
   async headers() {
+    const baseline = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ];
     const consent = [
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
@@ -39,8 +54,9 @@ const nextConfig: NextConfig = {
       { key: 'Cache-Control', value: 'no-store' },
     ];
     return [
+      { source: '/:path*', headers: baseline },
       { source: '/oauth/:path*', headers: consent },
-      { source: '/en/oauth/:path*', headers: consent },
+      { source: '/:locale/oauth/:path*', headers: consent },
     ];
   },
   // MCP over OAuth (#2141): the discovery documents sit at the root's

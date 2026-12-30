@@ -25,6 +25,8 @@ export const PROMPT_COLUMNS = [
   'runs',
   // Frequency (00638, 00659): shown only where the workspace may run prompts more than once a day or weekly.
   'perDay',
+  // Source (00751): where the prompt was added from. Optional, hidden until someone shows it.
+  'source',
   'added',
   'lastRun',
 ] as const;
@@ -69,14 +71,14 @@ export function isLocationColumn(id: string): id is LocationColumnId {
  */
 export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
   order: [...PROMPT_COLUMNS],
-  hidden: ['work', 'citationPosition'],
+  hidden: ['work', 'citationPosition', 'source'],
 };
 
 /**
  * Optional columns: hidden by default, and hidden too in a view saved before
  * they were added, so nobody's table grows a column they didn't pick.
  */
-const OPTIONAL_COLUMNS: readonly PromptColumnId[] = ['citationPosition'];
+const OPTIONAL_COLUMNS: readonly PromptColumnId[] = ['citationPosition', 'source'];
 
 /**
  * A brand's first days (owner, 2026-12-17): four columns, so someone new reads
@@ -225,6 +227,11 @@ export function pendingColumn(
   if (hasAnswers) return null;
   if (region && !prompt.regions.includes(region)) return null;
   if (!prompt.isActive && columns.includes('status')) return null;
+  return firstAnswerColumn(columns);
+}
+
+/** The first of the columns shown that reads answers; null when none does. */
+export function firstAnswerColumn(columns: readonly TableColumnId[]): PromptColumnId | null {
   return (
     columns.find((id): id is PromptColumnId => ANSWER_COLUMNS.includes(id as PromptColumnId)) ??
     null

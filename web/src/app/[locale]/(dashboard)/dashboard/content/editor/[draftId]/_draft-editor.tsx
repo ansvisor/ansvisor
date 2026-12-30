@@ -52,6 +52,7 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { DraftMethodBadge, DraftStatusBadge } from '@/components/content/draft-badges';
 import { ClientApprovalBadge, ClientApprovalDialog } from '@/components/content/client-approval';
 import { PublishDialog } from '@/components/content/publish-dialog';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { AiImageBadges } from '@/lib/content/ai-image-badges';
 import { ContentImage } from '@/lib/content/content-image';
 import { readLiveUrl } from '@/lib/content/publish-client';
@@ -3136,6 +3137,7 @@ export function DraftEditor({
         ),
         draftExportFileName(name, format, await exportFileWord()),
       );
+      noteExport(draft.brandId, 'content', format);
     } catch (err) {
       console.error('Failed to export the page:', err);
       toast.error(serverError(err, t('export.failed')));

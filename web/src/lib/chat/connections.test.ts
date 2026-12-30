@@ -75,6 +75,7 @@ describe('connectionRecords', () => {
     expect(byKey(records, 'bigcommerce')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'squarespace')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'opencart')).toMatchObject({ status: 'not_connected' });
+    expect(byKey(records, 'prestashop')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'magento')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'shopware')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'trendyol')).toMatchObject({ status: 'not_connected' });
@@ -195,6 +196,7 @@ describe('connectionRecords', () => {
           { kind: 'bigcommerce', last_status: 'ok', account: 'catalog.acme.com' },
           { kind: 'squarespace', last_status: 'ok', account: 'studio.acme.com' },
           { kind: 'opencart', last_status: 'ok', account: 'store.acme.com' },
+          { kind: 'prestashop', last_status: 'ok', account: 'boutique.acme.com/fr' },
           { kind: 'magento', last_status: 'ok', account: 'shop.acme.com' },
           { kind: 'shopware', last_status: 'ok', account: 'acme.com/de' },
           { kind: 'trendyol', last_status: 'ok', account: '123456' },
@@ -257,6 +259,14 @@ describe('connectionRecords', () => {
     });
     expect(connectionToolName('squarespace')).toBe('Squarespace');
     expect(connectionToolName('opencart')).toBe('OpenCart');
+    expect(byKey(records, 'prestashop')).toMatchObject({
+      status: 'connected',
+      account: 'boutique.acme.com/fr',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#product-catalog',
+      uses: ['/shopping', '/feed-advisor'],
+    });
+    expect(connectionToolName('prestashop')).toBe('PrestaShop');
     expect(byKey(records, 'magento')).toMatchObject({
       status: 'connected',
       account: 'shop.acme.com',

@@ -1,4 +1,4 @@
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 
 ARG VERSION=0.1.0
 LABEL org.opencontainers.image.title="Ansvisor Web"
@@ -36,7 +36,7 @@ ARG NEXT_PUBLIC_IS_CLOUD
 RUN for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_API_URL NEXT_PUBLIC_APP_URL NEXT_PUBLIC_IS_CLOUD; do \
       if [ -z "$(printenv $v)" ]; then unset $v; fi; \
     done; \
-    npm run build
+    if [ -f yarn.lock ]; then yarn build; else npm run build; fi
 # Next.js copies .env and .env.production into the standalone output. Drop
 # them so no env file reaches the final image: the container gets its
 # runtime values from env_file or the host instead.

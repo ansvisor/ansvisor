@@ -56,6 +56,7 @@ vi.mock('../chat-thread-view', () => ({
     onConversation,
     chips,
     onRemoveChip,
+    onBoxSent,
     pageReferences,
     pageRoute,
     pageView,
@@ -73,6 +74,7 @@ vi.mock('../chat-thread-view', () => ({
     onConversation?: (id: string) => void;
     chips?: { key: string; label: string; value?: string }[];
     onRemoveChip?: (key: string) => void;
+    onBoxSent?: () => void;
     pageReferences?: ChatReference[];
     pageRoute?: string;
     pageView?: (route?: string) => unknown;
@@ -115,7 +117,14 @@ vi.mock('../chat-thread-view', () => ({
         ))}
         {afterLast?.({ send: () => undefined, disabled: false })}
         <textarea data-action="composer.input" />
-        <button type="button" data-testid="send" onClick={() => onConversation?.('chat-new')}>
+        <button
+          type="button"
+          data-testid="send"
+          onClick={() => {
+            onConversation?.('chat-new');
+            onBoxSent?.();
+          }}
+        >
           send
         </button>
       </div>
@@ -150,6 +159,21 @@ function Page() {
   return (
     <>
       <AskAboutThis reference={CHART} />
+      {/* See why on a sharp change (_change-alerts.tsx). */}
+      <button
+        type="button"
+        data-testid="see-why"
+        onClick={() => {
+          panelState?.fill('Why did it fall?', {
+            reference: { type: 'change', id: 'a1', label: 'Gemini 12.1, down from 34.5' },
+            chips: [
+              { key: 'dates', label: 'Dec 24 – 26', value: '2026-12-24/2026-12-26' },
+              { key: 'filter:platform', label: 'Gemini', value: 'gemini-web' },
+            ],
+          });
+          if (!panelState?.open) panelState?.toggle();
+        }}
+      />
       {/* Ask Ansvisor in the account menu (user-profile-nav-item.tsx). */}
       <button type="button" data-testid="ask-ansvisor" onClick={() => panelState?.openHelp()}>
         Ask Ansvisor
@@ -718,6 +742,35 @@ describe('the page’s context (W1-08)', () => {
     );
     // Nothing sent: only the look for the page's own chat, which has none.
     expect(calls.filter((url) => !url.startsWith('/api/chat/conversations/panel?'))).toEqual([]);
+  });
+
+  it('gives See why the change’s own days and platform, until it is sent', async () => {
+    pageContext = {
+      pageName: 'Visibility',
+      dateRange: { from: '24h', to: null, label: 'Last 24 hours' },
+      filters: [
+        { key: 'platform', label: 'All platforms', value: '' },
+        { key: 'region', label: 'Germany', value: 'DE' },
+      ],
+    };
+    await render();
+    const labels = () =>
+      [...container.querySelectorAll('[data-testid="chips"] li')].map((li) =>
+        li.textContent!.replace('×', ''),
+      );
+    const seeWhy = () => click(container.querySelector('[data-testid="see-why"]'));
+    const page = ['Visibility', 'Acme Coffee', 'Last 24 hours', 'All platforms', 'Germany'];
+    await seeWhy();
+    expect(labels()).toEqual(['Visibility', 'Acme Coffee', 'Dec 24 – 26', 'Gemini']);
+    // Taken off, it is off this question; the page's doesn't come in its place.
+    await click(container.querySelector('[data-chip="filter:platform"]'));
+    expect(labels()).toEqual(['Visibility', 'Acme Coffee', 'Dec 24 – 26']);
+    // Sent: the next question is the page's again, its filters as they were.
+    await click(container.querySelector('[data-testid="send"]'));
+    expect(labels()).toEqual(page);
+    // Another See why has its own, whole.
+    await seeWhy();
+    expect(labels()).toEqual(['Visibility', 'Acme Coffee', 'Dec 24 – 26', 'Gemini']);
   });
 
   it('opens the panel from Ask about this with the object attached', async () => {

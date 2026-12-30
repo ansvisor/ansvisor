@@ -4,7 +4,9 @@ import { LANGUAGES, REGIONS } from '@/config/prompt-options';
 import {
   DEFAULT_MARKET,
   languageForRegion,
+  mainLanguageOf,
   marketFromDomain,
+  marketFromLanguage,
   regionFromDomain,
 } from './market-from-domain';
 
@@ -44,6 +46,30 @@ describe('the target market a website names', () => {
     const languages = LANGUAGES.map((l) => l.code as string);
     for (const { code } of REGIONS) {
       expect(languages).toContain(languageForRegion(code));
+    }
+  });
+
+  it('knows the main language of the countries the step only lists', () => {
+    expect(['BR', 'IN', 'PT', 'PL', 'AR', 'AT', 'VN'].map(mainLanguageOf)).toEqual([
+      'pt',
+      'en',
+      'pt',
+      'pl',
+      'es',
+      'de',
+      'vi',
+    ]);
+    expect(mainLanguageOf('nowhere')).toBe('en');
+  });
+
+  it("reads a site's own language as the country it is most spoken in, and plain English as nothing", () => {
+    expect(marketFromLanguage('tr')).toEqual({ region: 'TR', language: 'tr' });
+    expect(marketFromLanguage('tr-TR')).toEqual({ region: 'TR', language: 'tr' });
+    expect(marketFromLanguage('pt-BR')).toEqual({ region: 'BR', language: 'pt' });
+    expect(marketFromLanguage('de-AT')).toEqual({ region: 'AT', language: 'de' });
+    expect(marketFromLanguage('en-GB')).toEqual({ region: 'GB', language: 'en' });
+    for (const tag of ['en', 'en-US', 'x', '{{lang}}', null]) {
+      expect(marketFromLanguage(tag)).toBeNull();
     }
   });
 });

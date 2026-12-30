@@ -2,8 +2,10 @@
 
 import { z } from 'zod';
 import { normalizeTags, planBulkTagChange } from '../prompt-tags';
+import { putInTrash, TrashTooLong } from '@/lib/trash';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { parseUnsteadyPrompts, type UnsteadyPrompts } from '@/lib/unsteady-prompts';
 import type { PromptSet, Prompt, AIPlatform, PromptVolume } from '@/types';
 import { ORG_PLAN_COLUMNS, getOrgPlan, planFromOrgRow } from '@/lib/guards/plan-guard';
 import { promptPlatformsAllowed } from '@/lib/guards/plan-row';
@@ -101,13 +103,19 @@ import {
 } from '@/lib/prompt-writes';
 import { captureForSessionUser } from '@/lib/posthog-server';
 import {
-  columnRefused,
-  sourceDataRefused,
   validPromptSourceData,
+  writeWithoutRefused,
   type PromptSourceData,
 } from '@/lib/prompt-suggestion-source';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
+import type { TablesInsert } from '@/types/supabase';
+import {
+  importOrigin,
+  validPromptOrigin,
+  type ImportOrigin,
+  type PromptOrigin,
+} from '@/lib/prompt-origin';
 
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
 
@@ -298,6 +306,8 @@ interface SavePromptSetInput {
     /** Countries and tags from another tool's file (#3841); none: the brand's location. */
     regions?: string[];
     tags?: string[];
+    /** Where it was added from (prompts.added_from, 00751); checked before it is written. */
+    addedFrom?: PromptOrigin | null;
   }[];
 }
 
@@ -427,9 +437,9 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
       }),
     );
 
-    const rows = [];
-    /** Each row's funnel stage, by place (00610). */
-    const stages: (FunnelStage | null | undefined)[] = [];
+    const rows: TablesInsert<'prompts'>[] = [];
+    /** Each row's funnel stage (00610) and source (00751), by place. */
+    const extras: { stage: FunnelStage | null | undefined; origin: PromptOrigin | null }[] = [];
     let activeSeen = 0;
     const anyTags = input.prompts.some((p) => p.tags?.length);
     for (const p of input.prompts) {
@@ -455,21 +465,27 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
         ...(anyTags ? { tags: normalizeTags(p.tags ?? []) } : {}),
         ...(waits ? waitingPromptColumns() : { is_active: active }),
       });
-      stages.push(p.funnelStage);
+      extras.push({ stage: p.funnelStage, origin: validPromptOrigin(p.addedFrom) });
     }
 
-    let { data: prompts, error: promptError } = await supabase
-      .from('prompts')
-      .insert(rows.map((row, i) => ({ ...row, ...stageColumn(stages[i]) })))
-      .select();
-    // Before 00610 the stages aren't kept; the prompts are saved anyway.
-    if (columnRefused(promptError, 'funnel_stage')) {
-      console.warn('[prompts] funnel_stage not kept:', promptError?.message);
-      ({ data: prompts, error: promptError } = await supabase
-        .from('prompts')
-        .insert(rows)
-        .select());
-    }
+    // Before 00610 the stages aren't kept, before 00751 the sources; the
+    // prompts are saved anyway.
+    const { data: prompts, error: promptError } = await writeWithoutRefused(
+      ['funnel_stage', 'added_from'],
+      (kept) =>
+        supabase
+          .from('prompts')
+          .insert(
+            rows.map((row, i) => ({
+              ...row,
+              ...(kept.has('funnel_stage') ? stageColumn(extras[i].stage) : {}),
+              ...(kept.has('added_from') && extras[i].origin
+                ? { added_from: { ...extras[i].origin } }
+                : {}),
+            })),
+          )
+          .select(),
+    );
 
     if (promptError) return { error: promptError.message };
     insertedPrompts = (prompts as Record<string, unknown>[]) ?? [];
@@ -1128,6 +1144,10 @@ interface AddPromptInput {
    * suggestion (prompts.funnel_stage, 00610).
    */
   funnelStage?: FunnelStage | null;
+  /** Where it was added from (prompts.added_from, 00751); checked before it is written. */
+  addedFrom?: PromptOrigin | null;
+  /** Picked on Prompt Suggestions: a new brand's first 25 are asked within a minute. */
+  untilGoal?: boolean;
 }
 
 /**
@@ -1227,29 +1247,26 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
   // (00610).
   const sourceData = validPromptSourceData(input.sourceData);
   const stage = parseFunnelStage(input.funnelStage);
-  let withSource = !!sourceData;
-  let withStage = !!stage;
-  const insert = () =>
-    supabase
-      .from('prompts')
-      .insert({
-        ...row,
-        ...(withSource ? { source_data: sourceData } : {}),
-        ...(withStage ? { funnel_stage: stage } : {}),
-      })
-      .select()
-      .single();
-  let { data, error } = await insert();
-  if (withSource && sourceDataRefused(error)) {
-    console.warn('[prompts] source_data not kept:', error?.message);
-    withSource = false;
-    ({ data, error } = await insert());
-  }
-  if (withStage && columnRefused(error, 'funnel_stage')) {
-    console.warn('[prompts] funnel_stage not kept:', error?.message);
-    withStage = false;
-    ({ data, error } = await insert());
-  }
+  // And where it was added from, for the Source column (00751).
+  const addedFrom = validPromptOrigin(input.addedFrom);
+  const { data, error } = await writeWithoutRefused(
+    [
+      ...(sourceData ? ['source_data'] : []),
+      ...(stage ? ['funnel_stage'] : []),
+      ...(addedFrom ? ['added_from'] : []),
+    ],
+    (kept) =>
+      supabase
+        .from('prompts')
+        .insert({
+          ...row,
+          ...(kept.has('source_data') ? { source_data: sourceData } : {}),
+          ...(kept.has('funnel_stage') ? { funnel_stage: stage } : {}),
+          ...(kept.has('added_from') ? { added_from: { ...addedFrom } } : {}),
+        })
+        .select()
+        .single(),
+  );
 
   if (error || !data) {
     return { error: error?.message ?? 'Failed to add prompt' };
@@ -1270,7 +1287,10 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
   });
   // Its keyword analysis (funnel stage, Demand) within minutes, and on the
   // brand's first day its first answers too.
-  await askNewPromptVolumes(ps.brand_id as string, { firstPicks: true });
+  await askNewPromptVolumes(ps.brand_id as string, {
+    firstPicks: true,
+    ...(input.untilGoal === true && { untilGoal: true }),
+  });
   const prompt = mapPromptRow(data as Record<string, unknown>);
   return waiting ? { prompt, waiting: true } : { prompt };
 }
@@ -1329,6 +1349,7 @@ export async function addPromptToBrand(
     category: input.category,
     platforms: input.platforms,
     models: input.models ?? [],
+    addedFrom: { source: 'manual' },
   });
   if ('error' in result) return { error: result.error, code: result.code };
 
@@ -1489,11 +1510,15 @@ export type ImportPromptsResult =
  *
  * Past the limit, the rest are saved waiting for a spot (p_over_limit
  * 'wait', 00535) and listed in `waitingIdx`; they aren't tracked, so they
- * get no first run.
+ * get no first run. `from`: what they were added with (Add prompt's list, a
+ * file, the library, By topic), kept as each prompt's source (00751).
+ * `start: false` (Just add) leaves their first answers to the next daily run.
  */
 export async function importPrompts(
   brandId: string,
   rows: ImportPromptRow[],
+  from: ImportOrigin = 'manual',
+  { start = true }: { start?: boolean } = {},
 ): Promise<ImportPromptsResult> {
   await assertWritable({ brandId });
   if (rows.length === 0) return { importedIdx: [], promptIds: [], analysisStarted: false };
@@ -1506,12 +1531,17 @@ export async function importPrompts(
     };
   }
   const supabase = await createClient();
-  const result = await importPromptRowsWith(supabase, brandId, rows);
+  const result = await importPromptRowsWith(
+    supabase,
+    brandId,
+    // By the path alone: a row's own say isn't taken.
+    rows.map((row) => ({ ...row, addedFrom: importOrigin(from, row.topic) })),
+  );
   if ('error' in result) return result;
   const imported = result.imported;
   // Only the tracked ones get a first run: a waiting prompt isn't tracked.
   const tracked = imported.filter((r) => !r.waiting).map((r) => r.id);
-  const { started } = await analyzeNewPrompts(brandId, tracked);
+  const { started } = start ? await analyzeNewPrompts(brandId, tracked) : { started: false };
   await logPromptChange(supabase, 'added', brandId, () => {
     const textOf = new Map(rows.map((row) => [row.idx, row.text]));
     return imported.map((r) => ({ id: r.id, text: textOf.get(r.idx) ?? null }));
@@ -1538,17 +1568,24 @@ export type { AddTopicPromptsResult } from '@/lib/prompt-writes';
  * through addTopicPromptsWith (lib/prompt-writes): the same checks and the
  * same locked write that stops at the plan's locations as importPrompts; the
  * first run is started here, with the person's session. A text the brand already
- * tracks is skipped (the natural key, §11c). Errors come back as values (#427).
+ * tracks is skipped (the natural key, §11c). `origin`: prompts written for
+ * the topic on a screen rather than by Chat (addTopicPromptsWith's). Errors
+ * come back as values (#427).
  */
 export async function addTopicPrompts(
   brandId: string,
   topicId: string,
   texts: string[],
   engines?: PickedPromptEngines,
+  origin?: { source: 'topic'; suggested?: string[] },
 ): Promise<AddTopicPromptsResult> {
   try {
     await assertWritable({ brandId });
-    return await addPromptsToTopic(brandId, topicId, texts, cleanPickedEngines(engines));
+    const suggested = Array.isArray(origin?.suggested) ? origin.suggested : [];
+    return await addPromptsToTopic(brandId, topicId, texts, cleanPickedEngines(engines), {
+      source: origin?.source === 'topic' ? 'topic' : 'chat',
+      suggested: suggested.filter((text) => typeof text === 'string'),
+    });
   } catch (err) {
     console.error('Failed to add prompts from Chat:', err);
     return { ok: false, reason: 'failed', message: 'The prompts couldn’t be added. Try again.' };
@@ -1560,6 +1597,7 @@ async function addPromptsToTopic(
   topicId: string,
   texts: string[],
   engines?: PickedPromptEngines,
+  origin?: Parameters<typeof addTopicPromptsWith>[6],
 ): Promise<AddTopicPromptsResult> {
   const supabase = await createClient();
   if (!(await isManager(supabase))) {
@@ -1579,6 +1617,7 @@ async function addPromptsToTopic(
       return started;
     },
     engines,
+    origin,
   );
   if (result.ok) {
     await logPromptChange(supabase, 'added', brandId, () => [
@@ -1628,17 +1667,25 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
   return { ok: true, paused: result.paused };
 }
 
-export async function deletePrompt(id: string): Promise<void> {
+/**
+ * Moves a prompt to the trash with its history (#4240, 00797): it leaves
+ * tracking and the plan's count at once, and can come back for 30 days.
+ * `tooLong`: its history outran the database's time limit, and it stayed.
+ */
+export async function deletePrompt(id: string): Promise<{ tooLong: boolean }> {
   await assertWritable();
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from('prompts')
-    .delete()
-    .eq('id', id)
-    .select(CHANGED_PROMPT);
-  if (error) throw new Error(error.message);
+  // Read first: the activity log names it, and it leaves the table.
+  const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).eq('id', id);
+  try {
+    if (!(await putInTrash(supabase, 'prompt', id))) throw new Error('forbidden');
+  } catch (error) {
+    if (error instanceof TrashTooLong) return { tooLong: true };
+    throw error;
+  }
   await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
+  return { tooLong: false };
 }
 
 export type SetPromptsActiveResult =
@@ -2011,16 +2058,16 @@ export async function setPromptsFrequency(
 }
 
 /**
- * Delete a few prompts and their history in one write, once the undo window
- * has passed (PROMPT-006). Each prompt's answers and citations go with it, so
+ * Move a few prompts and their history to the trash (#4240), once the undo
+ * window has passed (PROMPT-006). Each prompt's answers and citations go with it, so
  * a call takes at most PROMPT_DELETE_BATCH prompts and the page calls it in
  * turn (deleteInBatches); a whole page at once outran the statement timeout
- * on big brands. Returns the ids actually deleted: RLS quietly leaves out any
- * the caller can't delete. Errors come back as values.
+ * on big brands. Returns the ids actually deleted, without any the caller
+ * can't delete, and stops at one that fails. Errors come back as values.
  */
 export async function deletePrompts(
   ids: string[],
-): Promise<{ deletedIds: string[] } | { error: string }> {
+): Promise<{ deletedIds: string[]; tooLong?: boolean } | { error: string }> {
   await assertWritable();
   if (ids.length === 0) return { deletedIds: [] };
   if (ids.length > PROMPT_DELETE_BATCH) {
@@ -2028,14 +2075,28 @@ export async function deletePrompts(
   }
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from('prompts')
-    .delete()
-    .in('id', ids)
-    .select(CHANGED_PROMPT);
-  if (error) return { error: error.message };
-  await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
-  return { deletedIds: (data ?? []).map((row) => row.id as string) };
+  // Read first: the activity log names them, and they leave the table.
+  const { data } = await supabase.from('prompts').select(CHANGED_PROMPT).in('id', ids);
+  const deletedIds: string[] = [];
+  let failed: string | null = null;
+  let tooLong = false;
+  for (const id of ids) {
+    try {
+      if (await putInTrash(supabase, 'prompt', id)) deletedIds.push(id);
+    } catch (error) {
+      if (error instanceof TrashTooLong) tooLong = true;
+      else failed = error instanceof Error ? error.message : String(error);
+      break;
+    }
+  }
+  await logChangedPrompts(
+    supabase,
+    'deleted',
+    ((data ?? []) as ChangedPromptRow[]).filter((row) => deletedIds.includes(row.id)),
+  );
+  return failed && deletedIds.length === 0
+    ? { error: failed }
+    : { deletedIds, ...(tooLong && { tooLong }) };
 }
 
 export async function deletePromptSet(id: string): Promise<void> {
@@ -2065,6 +2126,12 @@ export interface PromptsPageData {
    * unread: the rows look as they always did.
    */
   improving: Record<string, ImprovingAction>;
+  /**
+   * The prompts AI names the brand in only sometimes, with the platforms
+   * (00803): the last 30 days, whatever the window. Null when unread. Read
+   * with the rows, so their label never lands after them.
+   */
+  unsteady?: UnsteadyPrompts | null;
   /**
    * With `withoutAnswers`: the active prompts with no answers yet (Track
    * now), null when unread; undefined when not asked for.
@@ -2160,6 +2227,7 @@ export async function getPromptsPageData(
     [visibility, positionRows],
     volumesResult,
     improving,
+    unsteady,
     withoutAnswers,
     tableViews,
   ] = await Promise.all([
@@ -2224,6 +2292,10 @@ export async function getPromptsPageData(
           return {} as Record<string, ImprovingAction>;
         },
       ),
+    getUnsteadyPrompts(brandId, opts?.region).catch((err: unknown) => {
+      console.error('[prompts] unsteady prompts read failed, rendering without them:', err);
+      return null;
+    }),
     opts?.withoutAnswers
       ? createClient()
           .then((supabase) => readUnansweredPromptIds(supabase, brandId))
@@ -2265,9 +2337,25 @@ export async function getPromptsPageData(
     volumesDegraded: volumesResult.degraded,
     visibilityDegraded: visibility.degraded,
     improving,
+    unsteady,
     ...(withoutAnswers !== undefined ? { withoutAnswers } : {}),
     ...(tableViews !== undefined ? { tableViews } : {}),
   };
+}
+
+/** The prompts named only sometimes (00803); null on a database before it. */
+async function getUnsteadyPrompts(
+  brandId: string,
+  region?: string,
+): Promise<UnsteadyPrompts | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('unsteady_prompts', {
+    p_brand_id: brandId,
+    p_region: region || undefined,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseUnsteadyPrompts(data);
 }
 
 /**

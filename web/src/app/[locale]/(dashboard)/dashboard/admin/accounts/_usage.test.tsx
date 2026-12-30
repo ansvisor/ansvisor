@@ -26,6 +26,7 @@ const accountStop = vi.hoisted(() => ({
   stop: vi.fn(async () => ({ ok: true as const })),
   start: vi.fn(async () => ({ ok: true as const })),
   setLimit: vi.fn(async () => ({ ok: true as const })),
+  setPlatforms: vi.fn(async () => ({ ok: true as const })),
 }));
 vi.mock('@/lib/actions/staff-accounts', () => ({
   assignContractPlan: vi.fn(),
@@ -35,6 +36,7 @@ vi.mock('@/lib/actions/staff-accounts', () => ({
   stopAccount: accountStop.stop,
   startAccount: accountStop.start,
   setPlanLimit: accountStop.setLimit,
+  setPlanPlatforms: accountStop.setPlatforms,
 }));
 const stopBrand = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
@@ -45,6 +47,7 @@ const saveRuns = vi.hoisted(() =>
 );
 vi.mock('@/lib/actions/staff-daily-runs', () => ({ saveDailyRuns: saveRuns }));
 const saveWeekly = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
+vi.mock('@/lib/actions/staff-prompt-writing', () => ({ savePromptWriting: vi.fn() }));
 vi.mock('@/lib/actions/staff-weekly-tracking', () => ({ saveWeeklyTracking: saveWeekly }));
 vi.mock('@/lib/actions/staff-pitch-projects', () => ({
   extendPitchProject: vi.fn(),
@@ -90,6 +93,8 @@ const SUMMARY: AccountSummary = {
   cancelAtPeriodEnd: false,
   brandsUsed: 2,
   brandLimit: 10,
+  promptsUsed: 40,
+  promptLimit: 100,
   brandStates: [
     { id: 'b-one', name: 'Brand One', active: true, stoppedAt: null },
     { id: 'b-two', name: 'Brand Two', active: false, stoppedAt: null },
@@ -114,8 +119,6 @@ const SSO: SsoConnectionState = {
 const DETAIL: AccountDetail = {
   ...SUMMARY,
   memberCount: 3,
-  promptsUsed: 40,
-  promptLimit: 100,
   limits: PLANS.enterprise.limits,
   planOverrides: null,
   brands: [
@@ -124,6 +127,8 @@ const DETAIL: AccountDetail = {
       name: 'Brand One',
       active: true,
       stoppedAt: null,
+      prompts: 25,
+      lastAnswerAt: '2026-12-28T10:00:00Z',
       usage: usage({ answers: 12000, aiUses: 300, contentDrafts: 4, estCostUsd: 1200 }),
     },
     {
@@ -131,6 +136,8 @@ const DETAIL: AccountDetail = {
       name: 'Brand Two',
       active: false,
       stoppedAt: null,
+      prompts: 15,
+      lastAnswerAt: '2026-12-14T09:00:00Z',
       usage: usage({ answers: 480, siteAudits: 1, estCostUsd: 0.4 }),
     },
     {
@@ -138,6 +145,8 @@ const DETAIL: AccountDetail = {
       name: null,
       active: true,
       stoppedAt: null,
+      prompts: 0,
+      lastAnswerAt: null,
       usage: usage({ aiUses: 12, estCostUsd: 34 }),
     },
   ],
@@ -157,6 +166,7 @@ const automation = (over: Partial<AutomationJobs['settings']> = {}): AutomationJ
       job === 'action_center' ? { uses: 388, costUsd: 11.3 } : null,
     ]),
   ) as AutomationJobs['usage'],
+  sentimentBrands: { total: 3, off: 0 },
 });
 const AUTOMATION = automation();
 
@@ -339,13 +349,13 @@ describe('AccountDetailView', () => {
     );
     const rows = $$('[data-slot="staff-brands"] tbody tr');
     expect(rows.map((row) => cells(row)[0])).toEqual([
-      'Brand One',
-      'Brand Two',
+      'Brand OneRunning',
+      'Brand TwoPaused by the customer',
       'Not tied to a brand (Chat, briefs)',
     ]);
     expect(cells(rows[0]).slice(1)).toEqual([
-      'Running',
-      '12,000',
+      '25',
+      '12,000last Dec 28, 2026',
       '300',
       '4',
       '0',
@@ -353,8 +363,8 @@ describe('AccountDetailView', () => {
       'Stop',
     ]);
     expect(cells(rows[1]).slice(1)).toEqual([
-      'Paused by the customer',
-      '480',
+      '15',
+      '480last Dec 14, 2026',
       '0',
       '0',
       '1',
@@ -383,7 +393,10 @@ describe('AccountDetailView', () => {
       />,
     );
     const rows = $$('[data-slot="staff-brands"] tbody tr');
-    expect(cells(rows[1])[1]).toBe('Stopped by Ansvisor');
+    expect(cells(rows[1])[0]).toContain('Stopped by AnsvisorDec 14, 2026');
+    // What it cost was before it stopped: the date of its last answer, and the note, say so.
+    expect(cells(rows[1])[2]).toBe('480last Dec 14, 2026');
+    expect($$('[data-slot="staff-brands-note"]')[0].textContent).toContain('costs nothing now');
     expect(cells(rows[1]).at(-1)).toBe('Start again');
 
     await act(async () => rows[0].querySelector<HTMLButtonElement>('button')!.click());
@@ -561,7 +574,7 @@ describe('stopping the whole account (00625)', () => {
     const jobRow = (job: string) => $(`[data-slot="staff-automation"] tr[data-job="${job}"]`)!;
     const save = () => act(async () => $('[data-action="staff-automation.save"]')!.click());
 
-    it('lists the jobs as the mockup does: sentiment and site audit set elsewhere', async () => {
+    it('lists the jobs with their usage, caps and switches', async () => {
       await render(
         <AccountDetailView
           dailyRuns={DAILY_RUNS}
@@ -588,7 +601,7 @@ describe('stopping the whole account (00625)', () => {
       ]);
       expect(
         $$('[data-slot="staff-automation"] tbody tr').map((row) => row.getAttribute('data-job')),
-      ).toEqual(['sentiment', ...AUTOMATION_JOBS, 'site_audit']);
+      ).toEqual([...AUTOMATION_JOBS]);
 
       expect(cells(jobRow('action_center')).slice(0, 4)).toEqual([
         'Action Center',
@@ -607,14 +620,15 @@ describe('stopping the whole account (00625)', () => {
         'Every night and every 10 minutes, 2,000 prompts a night',
       );
 
-      // Sentiment points to its per-brand switch; site audit is the customer's.
+      // Sentiment has a switch and no cap; Site Audit has both.
       expect(jobRow('sentiment').querySelector('a')?.getAttribute('href')).toBe(
         '/dashboard/admin/sentiment',
       );
-      expect(jobRow('sentiment').querySelector('input, [role="switch"]')).toBeNull();
-      expect(cells(jobRow('sentiment')).at(-1)).toBe('Per brand');
-      expect(cells(jobRow('site_audit')).at(-1)).toBe('Customer');
-      expect(jobRow('site_audit').textContent).toContain('Customer setting: Settings › Site audit');
+      expect(jobRow('sentiment').querySelector('input')).toBeNull();
+      expect(jobRow('sentiment').querySelector('[role="switch"]')).not.toBeNull();
+      expect(jobRow('site_audit').querySelector('input')).not.toBeNull();
+      expect(jobRow('site_audit').querySelector('[role="switch"]')).not.toBeNull();
+      expect(jobRow('site_audit').textContent).toContain('audits the customer starts');
     });
 
     it('saves every job together, a switch and a cap at a time', async () => {
@@ -841,6 +855,49 @@ describe('weekly tracking (00659)', () => {
   });
 });
 
+describe('prompt writing (00765)', () => {
+  it('shows the month by source against its allowance, and logs what staff changed', async () => {
+    const before = { enabled: true, monthly: null, extra: 0 };
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={{ override: null, weeklyPrompts: 0, planLocations: 0 }}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        promptWriting={{
+          settings: { enabled: true, monthly: 3000, extra: 500 },
+          planMonthly: 2500,
+          bySource: {
+            find: { prompts: 100, costUsd: 0.2 },
+            topics: { prompts: 200, costUsd: 0 },
+            keywords: { prompts: 40, costUsd: 2 },
+          },
+          resetsAt: '2027-01-12T12:00:00Z',
+        }}
+        changes={[
+          {
+            id: 'writing',
+            staffEmail: 'staff@ansvisor.example',
+            action: 'prompt_writing_changed',
+            details: {
+              before: { prompt_writing: before },
+              after: { prompt_writing: { enabled: false, monthly: 3000, extra: 500 } },
+            },
+            createdAt: '2026-12-29T10:00:00Z',
+          },
+        ]}
+      />,
+    );
+    const text = $('[data-slot="staff-prompt-writing"]')!.textContent;
+    expect(text).toContain('340 of 3,500 written this month');
+    expect($('[data-source="keywords"]')!.textContent).toContain('40');
+    expect(container.textContent).toContain(
+      'Turned prompt writing off · Changed prompts written a month from the plan’s to 3,000 · Changed this month’s extra prompts from 0 to 500',
+    );
+  });
+});
+
 describe('custom limits (scale PR 8)', () => {
   const row = (key: string) => $(`[data-slot="staff-plan-limits"] tr[data-limit="${key}"]`)!;
   const button = (key: string, label: string) =>
@@ -870,12 +927,17 @@ describe('custom limits (scale PR 8)', () => {
     );
     expect(cells(row('maxBrands'))).toEqual(['Brands', '1', '4Custom', 'ChangeUse plan default']);
     expect(cells(row('maxPrompts'))).toEqual([
-      'Prompts',
+      'Tracked prompts',
       '3,000',
       'UnlimitedCustom',
       'ChangeUse plan default',
     ]);
-    expect(cells(row('maxPlatforms'))).toEqual(['AI platforms', '6', 'Plan default', 'Set']);
+    expect(cells(row('platforms'))).toEqual([
+      'AI platforms',
+      '5',
+      'ChatGPT, Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode',
+      'Set',
+    ]);
   });
 
   it('sets a limit, only a whole number in range, and gives one back to the plan', async () => {
@@ -902,6 +964,40 @@ describe('custom limits (scale PR 8)', () => {
 
     await act(async () => button('maxBrands', 'Use plan default').click());
     expect(accountStop.setLimit).toHaveBeenLastCalledWith(DETAIL.id, 'maxBrands', null);
+  });
+
+  it('picks the AI platforms by name, at least one, and gives them back to the plan', async () => {
+    accountStop.setPlatforms.mockClear();
+    const view = (planOverrides: Record<string, unknown>) => (
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={{ ...DETAIL, planOverrides }}
+        changes={[]}
+      />
+    );
+    await render(view({}));
+    await act(async () => button('platforms', 'Set').click());
+    const chip = (label: string) =>
+      row('platforms').querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+    // The plan's own start picked; every other one can be added.
+    await act(async () => chip('Remove Bing AI Mode').click());
+    await act(async () => chip('Add Perplexity').click());
+    await act(async () => button('platforms', 'Save').click());
+    expect(accountStop.setPlatforms).toHaveBeenCalledWith(DETAIL.id, [
+      'chatgpt-web',
+      'gemini-web',
+      'google-aio',
+      'google-aimode',
+      'perplexity-web',
+    ]);
+
+    await render(view({ allowedScrapers: ['google-aio', 'chatgpt-web', 'chatgpt-shopping'] }));
+    expect(row('platforms').textContent).toContain('ChatGPT, Google AI Overviews');
+    await act(async () => button('platforms', 'Use plan default').click());
+    expect(accountStop.setPlatforms).toHaveBeenLastCalledWith(DETAIL.id, null);
   });
 
   it('is only on an Enterprise contract set up by hand', async () => {
@@ -936,7 +1032,11 @@ describe('custom limits (scale PR 8)', () => {
         changes={[change(null, 10_000), change(10_000, null)]}
       />,
     );
-    expect(container.textContent).toContain('Changed Prompts from the plan default to 10,000');
-    expect(container.textContent).toContain('Changed Prompts from 10,000 to the plan default');
+    expect(container.textContent).toContain(
+      'Changed Tracked prompts from the plan default to 10,000',
+    );
+    expect(container.textContent).toContain(
+      'Changed Tracked prompts from 10,000 to the plan default',
+    );
   });
 });

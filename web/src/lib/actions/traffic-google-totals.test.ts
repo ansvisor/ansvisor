@@ -16,6 +16,9 @@ function from(table: string) {
     eq: (col: string, v: unknown) => (filters.push([table, `eq.${col}`, v]), query),
     gte: (col: string, v: unknown) => (filters.push([table, `gte.${col}`, v]), query),
     lt: (col: string, v: unknown) => (filters.push([table, `lt.${col}`, v]), query),
+    lte: (col: string, v: unknown) => (filters.push([table, `lte.${col}`, v]), query),
+    gt: (col: string, v: unknown) => (filters.push([table, `gt.${col}`, v]), query),
+    order: () => query,
     limit: async () => ({ data: tables[table] ?? [], error: null }),
     maybeSingle: async () => ({ data: tables[table] ?? null, error: null }),
   };
@@ -70,6 +73,7 @@ beforeEach(() => {
   for (const k of Object.keys(tables)) delete tables[k];
   filters.length = 0;
   plan.crm = true;
+  tables.brands = { ga_currency: 'TRY', organization_id: 'org-1' };
   rpc.mockImplementation(async (fn: string) => ({
     data: fn === 'ga_traffic_totals' ? GA_ROW : fn === 'gsc_hourly_totals' ? null : GSC_ROW,
     error: null,
@@ -109,6 +113,7 @@ describe('getTrafficGoogleTotals', () => {
         aiKeyEvents: 1,
         aiKeyEventSessions: 1,
         aiRevenue: 149.9,
+        currency: 'TRY',
         // Google organic, the page's comparison (AT-005).
         organic: { sessions: 1000, engagedSessions: 580, keyEvents: 60, keyEventSessions: 50 },
       },
@@ -274,7 +279,7 @@ describe('getTrafficGoogleTotals', () => {
           ? {
               through: '2026-10-17',
               has_purchases: true,
-              ai: { sessions: 4, revenue: 149.9, transactions: 1 },
+              ai: { sessions: 4, revenue: 149.9, transactions: 2 },
               days: [],
               pages: [],
               snippet: null,
@@ -284,12 +289,15 @@ describe('getTrafficGoogleTotals', () => {
             : GSC_ROW,
       error: null,
     }));
+    tables.ga_ai_traffic_stats = [{ date: '2026-10-17', purchase_revenue: 120 }];
     const totals = await getTrafficGoogleTotals('b1', DAY, {
       ga: true,
       gsc: false,
       gscLatestDays: 1,
       value: true,
     });
+    // One of the two purchases makes most of the revenue.
+    expect(totals.value?.oneOrder).toMatchObject({ day: '2026-10-17', period: 'current' });
     expect(rpc).toHaveBeenCalledWith('ga_ai_value', {
       p_brand_id: 'b1',
       p_since: '2026-10-17',
@@ -299,7 +307,7 @@ describe('getTrafficGoogleTotals', () => {
     expect(totals.value).toMatchObject({
       through: '2026-10-17',
       hasPurchases: true,
-      ai: { sessions: 4, revenue: 149.9, transactions: 1 },
+      ai: { sessions: 4, revenue: 149.9, transactions: 2 },
     });
 
     // Without Analytics: the snippet's and Shopify's orders still count.

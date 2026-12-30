@@ -13,12 +13,8 @@ import { formatRelative } from '@/lib/format-relative';
 import { useIntegrationConnect } from '@/hooks/use-integration-connect';
 import type { IntegrationProvider, SourceState } from '@/lib/actions/integrations';
 import type { TrafficSources } from '@/lib/actions/traffic';
-import {
-  INTEGRATIONS_SETTINGS_PATH,
-  googleSourceStatus,
-  snippetStateOf,
-  sourceHost,
-} from '@/lib/traffic-sources';
+import { integrationPanelPath } from '@/lib/integration-links';
+import { googleSourceStatus, snippetStateOf, sourceHost } from '@/lib/traffic-sources';
 
 /**
  * Google Analytics or Google Search Console: connected with its property and
@@ -57,7 +53,7 @@ export function GoogleSource({
 
   const manage = (
     <Link
-      href={INTEGRATIONS_SETTINGS_PATH}
+      href={integrationPanelPath(provider)}
       className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-7 text-xs')}
     >
       {t('manage')}

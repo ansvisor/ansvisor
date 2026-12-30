@@ -55,6 +55,7 @@
       "custom": "datas selecionadas"
     },
     "columns": {
+      "youInAnswers": "Você nas respostas",
       "prompt": "Prompt",
       "topic": "Tópico",
       "category": "Categoria",
@@ -107,6 +108,7 @@
       "peakWeekCitations": "Citações na semana de pico",
       "lastCited": "Última citação",
       "latestWeekCitations": "Citações na última semana",
+      "previousWeekCitations": "Citações na semana anterior",
       "decline": "Queda (%)",
       "days": "Dias em queda",
       "group": "Grupo",
@@ -122,7 +124,10 @@
       "impact": "Impacto",
       "score": "Pontuação",
       "relatedPrompt": "Prompt relacionado",
-      "suggested": "Sugerido"
+      "suggested": "Sugerido",
+      "source": "Fonte",
+      "sourceDetail": "Detalhe da fonte",
+      "favorite": "Favorito"
     }
   },
   "docs": {
@@ -325,8 +330,28 @@
   },
   "contentPack": {
     "title": "Pacote de conteúdo",
-    "line": "Não é um conteúdo qualquer. É conteúdo criado com dados de busca em IA.",
-    "source": "Parte das perguntas que seus compradores fazem e que o ChatGPT pesquisa.",
+    "line": "Qualquer um pode exportar os dados. Nós os transformamos em conteúdo que a IA pode citar.",
+    "source": "Parte das perguntas que seus compradores fazem à IA e das respostas que recebem.",
+    "steps": {
+      "signals": {
+        "title": "Sinais",
+        "text": "Encontra as perguntas em que um concorrente está à frente e você não é mencionado."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Baseia-se nas páginas que a IA cita e nas buscas que ela faz para responder."
+      },
+      "rules": {
+        "title": "Regras",
+        "text": "Escreve com os fatos da sua marca e suas regras de qualidade, e mostra o que ainda falta."
+      },
+      "results": {
+        "title": "Resultados",
+        "text": "Acompanha as citações da sua página e sugere uma atualização quando elas param."
+      },
+      "info": "De onde vem isto",
+      "infoText": "As páginas citadas vêm de todas as plataformas de IA que você acompanha. As buscas vêm das plataformas que as compartilham, hoje principalmente o ChatGPT."
+    },
     "label": "Pacotes de conteúdo",
     "sizes": {
       "small": "Pequeno",
@@ -335,21 +360,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Pacote de conteúdo · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Aproximadamente, uma destas opções",
     "pages": "<b>{count, number}</b> novas páginas",
     "optimizations": "<b>{count, number}</b> páginas otimizadas",
     "faqPages": "<b>{count, number}</b> páginas com FAQ",
     "also": "Também +{opportunities} oportunidades de conteúdo e +{briefs} briefings",
+    "audits": "+{count, number} auditorias do site",
     "usage": "{multiplier}x de uso de IA, inclusive no Chat",
     "terms": "Pagamento único · até {date} · não renova",
-    "termsNoDate": "Pagamento único · até o plano renovar · não renova",
+    "termsNoDate": "Pagamento único · somente para o mês de cobrança atual · não renova",
     "info": "Para que serve um pacote",
     "infoText": "Os números são limites máximos aproximados. Novas páginas, otimizações e FAQs dividem o mesmo pacote. Páginas mais longas e o Chat usam mais. A cada {per} páginas com FAQ, uma das oportunidades de conteúdo do pacote também é usada.",
     "until": "Até {date}",
     "add": "Adicionar pacote",
+    "fewer": "Um pacote a menos: {pack}",
+    "more": "Um pacote a mais: {pack}",
     "ask": "Comprar um pacote de conteúdo",
     "done": "Pacote comprado. Ele vale assim que o pagamento for confirmado.",
-    "briefsUsed": "Você usou todos os {limit} briefings de conteúdo deste período de cobrança. Um pacote de conteúdo adiciona mais agora, ou aguarde a renovação do seu plano."
+    "doneMore": "Pacotes comprados. Eles valem assim que o pagamento for confirmado.",
+    "briefsUsed": "Você usou todos os {limit} briefings de conteúdo deste período de cobrança. Um pacote de conteúdo adiciona mais agora, ou aguarde o próximo mês de cobrança."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +409,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Pagar {price} agora, com o cartão cadastrado? O valor é adicionado a este período até a renovação do seu plano.",
+        "confirm": "Pagar {price} agora, com o cartão cadastrado? A compra vale somente no mês de cobrança atual.",
         "pay": "Pagar {price}",
         "cancel": "Cancelar",
         "paying": "Pagando…",
@@ -566,7 +596,6 @@
     "keepTrial": "Manter teste",
     "extendNote": "Cartão salvo pelo Stripe · nenhuma cobrança antes de {date}",
     "extensionUsed": "Seu teste já foi estendido.",
-    "limitHowExtend": "Seu teste gratuito monitora até {prompts} Prompts. Adicione um cartão para monitorar até {extended}, grátis por mais {days} dias.",
     "result": {
       "started": "Seu plano começou. Os limites dele foram liberados.",
       "saved": "Cartão salvo. Seu plano começa quando seu teste terminar.",
@@ -820,13 +849,16 @@
       "requestIntegrations": "Pedir uma integração exige um plano",
       "changeChatSettings": "Alterar as configurações do Chat exige um plano",
       "changeTags": "Alterar tags exige um plano",
+      "changeTopic": "Mudar um tópico exige um plano",
       "removeTags": "Remover tags exige um plano",
       "addActions": "Adicionar ações requer um plano",
       "setFrequency": "Mudar a frequência exige um plano",
       "changeTeams": "Alterar equipes exige um plano",
       "changeScim": "Alterar o SCIM exige um plano",
       "editProductFaq": "Alterar as FAQs de produtos requer um plano",
-      "faqs": "Alterar as FAQs requer um plano"
+      "faqs": "Alterar as FAQs requer um plano",
+      "writeNotes": "Escrever notas requer um plano",
+      "setGoal": "Definir uma meta requer um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -941,8 +973,7 @@
     },
     "competitors": {
       "continue": "Continuar com {count, plural, one {# concorrente} other {# concorrentes}}",
-      "startTracking": "Iniciar monitoramento com {count, plural, one {# concorrente} other {# concorrentes}}",
-      "seeIdeas": "Ver suas ideias de prompts"
+      "startTracking": "Iniciar monitoramento com {count, plural, one {# concorrente} other {# concorrentes}}"
     },
     "trackingStarts": "Em seguida, escolha como deseja começar. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
     "saved": "Configuração salva. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
@@ -952,6 +983,8 @@
     "managePlan": "Gerenciar seu plano",
     "steps": {
       "label": "Etapa {current} de {total}",
+      "next": "a seguir: {step}",
+      "last": "última etapa",
       "brand": "Marca",
       "topics": "Tópicos",
       "prompts": "Prompts",
@@ -977,8 +1010,7 @@
       "addYourOwn": "Adicione os seus",
       "add": "Adicionar",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# resposta} other {# respostas}} por dia.",
-      "firstAnswers": "As primeiras respostas chegam poucos minutos depois de concluir.",
-      "brandReadyCompetitors": "Pronto: agora, seus concorrentes"
+      "firstAnswers": "As primeiras respostas chegam poucos minutos depois de concluir."
     },
     "badge": {
       "trial": "Teste grátis de {days} dias",
@@ -1017,8 +1049,7 @@
       "body": "O idioma das suas telas e dos seus e-mails. Você pode mudar quando quiser no menu da conta. O idioma-alvo da sua marca é pedido depois, separadamente.",
       "continue": "Continuar",
       "failed": "Não foi possível salvar seu idioma. Tente novamente."
-    },
-    "trackingStartsWithPick": "O monitoramento começa com o primeiro prompt que você escolher na próxima tela. As primeiras respostas chegam em minutos."
+    }
   },
   "planOffer": {
     "why": {
@@ -1141,7 +1172,9 @@
     "ready": "Seus primeiros resultados estão prontos",
     "moreArriving": "Novas respostas estão chegando",
     "moreQueued": "Seu rastreamento começa assim que chegar a vez dele",
-    "updates": "Os números aqui são atualizados quando o rastreamento termina."
+    "updates": "Os números aqui são atualizados quando o rastreamento termina.",
+    "todayArriving": "As respostas de hoje estão chegando · {current} de {total}.",
+    "todayNote": "As pontuações são atualizadas quando o monitoramento termina."
   },
   "managersOnly": {
     "suggestPrompts": "Peça a um Administrador ou Gerente para gerar sugestões de prompts.",
@@ -1253,6 +1286,7 @@
     "execution": "Execução",
     "analyticsHint": "Monitorar · medir · descobrir",
     "executionHint": "Agir · melhorar · vencer",
+    "aboutGroup": "Sobre {name}",
     "actions": "Ações",
     "signals": "Sinais",
     "agents": "Agentes",
@@ -1281,6 +1315,26 @@
     "contentCalendar": "Calendário",
     "contentPlan": "Plano",
     "contentEditor": "Editor",
+    "arrange": {
+      "edit": "Editar menu",
+      "editing": "Arraste para mover; pressione o olho para ocultar.",
+      "done": "Concluir",
+      "move": "Mover",
+      "moveRow": "Mover {label} com as setas para cima e para baixo",
+      "moved": "{label}: movido",
+      "hide": "Ocultar",
+      "hideRow": "Ocultar {label} do menu",
+      "hiddenNow": "{label} não aparece mais no seu menu",
+      "hidden": "Ocultos",
+      "show": "Colocar de volta no menu",
+      "showRow": "Colocar {label} de volta no menu",
+      "shownNow": "{label} está de volta ao seu menu",
+      "showAll": "Colocar tudo de volta",
+      "allShownNow": "Tudo está de volta ao seu menu",
+      "undo": "Desfazer",
+      "failed": "Não foi possível salvar seu menu. Tente novamente.",
+      "pageHidden": "Esta página está oculta no seu menu. A página e os dados funcionam como antes."
+    },
     "toggleSubmenu": "Mostrar ou ocultar {label}",
     "menuOff": "{count, plural, one {# seção fora} other {# seções fora}} do seu menu.",
     "menuOffChange": "Alterar",
@@ -2549,6 +2603,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Calculado com os prompts consultados nas duas semanas.",
       "sharp_drop": {
         "title": "Queda acentuada na Visibilidade",
         "description": "Você estava visível em {from}% das respostas, agora em {to}%."
@@ -2659,6 +2714,10 @@
         "title": "A cobertura caiu em {name}",
         "description": "Agora você aparece em {to}% dos seus {prompts, plural, one {# prompt} other {# prompts}}, abaixo de {from}%."
       },
+      "topic_unsteady": {
+        "title": "Às vezes citada: {name}",
+        "description": "A IA cita você em alguns dias e em outros não em {prompts, plural, one {# Prompt} other {# Prompts}}: em {to}% das respostas dos últimos 7 dias e em {from}% dos últimos 30 dias."
+      },
       "platform_slipping": {
         "title": "Visibilidade em queda em {name}",
         "description": "Sua taxa de menções caiu de {from}% para {to}% em relação à semana anterior."
@@ -2762,9 +2821,17 @@
         "title": "Fortes conversões de IA em {targets}",
         "description": "Estas páginas convertem o tráfego de IA em eventos-chave bem acima da taxa do seu site."
       },
+      "answer_price_mismatch": {
+        "title": "A IA mostra um preço diferente do catálogo em {targets}",
+        "description": "Respostas de IA enviaram compradores a estas páginas com um preço que não é o do seu catálogo, em vários dias da última semana."
+      },
       "paid_overlap": {
         "title": "Gastos com anúncios do Google aumentando em {targets} onde a IA já escolhe você",
         "description": "A IA já escolhe você nas respostas a estes prompts de compra, e o que você paga ao Google pelos termos de pesquisa deles aumentou em relação aos 30 dias anteriores."
+      },
+      "sold_out_recommended": {
+        "title": "A IA recomenda produtos esgotados em {targets}",
+        "description": "Respostas de IA mostraram estes produtos em vários dias da última semana, mas seu catálogo não tem nenhum tamanho ou cor em estoque."
       },
       "bridge_link_gap": {
         "title": "Vincule {targets} a páginas que convertem",
@@ -2970,6 +3037,7 @@
       "tags": {
         "signals": "{count, plural, one {1 sinal} other {# sinais}}",
         "signalResolved": "Sinal resolvido, revise",
+        "closedSignalsResolved": "Fechada: sinais resolvidos",
         "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
         "pages": "{count, plural, one {1 página} other {# páginas}}",
         "sources": "{count, plural, one {# fonte} other {# fontes}}",
@@ -3349,6 +3417,7 @@
         "affectedPage": "Página",
         "affectedCompetitor": "Concorrente",
         "affectedTopic": "Tópico",
+        "affectedSource": "Site",
         "type": "Tipo",
         "entity": "Afetado",
         "signal": "Sinal",
@@ -3372,7 +3441,8 @@
           "pages": "{count, plural, one {página} other {páginas}}",
           "platforms": "{count, plural, one {plataforma} other {plataformas}}",
           "competitors": "{count, plural, one {concorrente} other {concorrentes}}",
-          "topics": "{count, plural, one {tópico} other {tópicos}}"
+          "topics": "{count, plural, one {tópico} other {tópicos}}",
+          "sources": "{count, plural, one {site} other {sites}}"
         },
         "tabs": {
           "overview": "Visão geral",
@@ -3420,6 +3490,8 @@
           "issues": "Problemas",
           "competitors": "Concorrentes",
           "topics": "Tópicos",
+          "sources": "Sites",
+          "examplePrompts": "Prompts de exemplo",
           "more": "Mostrando {shown} de {total}",
           "empty": "Nada registrado para listar para esta ação.",
           "demand": "Demanda"
@@ -3453,6 +3525,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",
             "pages": "{count, plural, one {# página} other {# páginas}}",
             "topics": "prompts em {count, plural, one {# tópico} other {# tópicos}}",
+            "sources": "{count, plural, one {# site} other {# sites}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts em {label}",
@@ -3461,7 +3534,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
             "pages": "{count, plural, one {página} other {páginas}}",
-            "topics": "{count, plural, one {tópico} other {tópicos}}"
+            "topics": "{count, plural, one {tópico} other {tópicos}}",
+            "sources": "{count, plural, one {site} other {sites}}"
           },
           "scope": {
             "all": "{count, plural, =2 {ambos os {noun}} other {todos os # {noun}}}",
@@ -3495,6 +3569,11 @@
             "mentionLossAll": "As respostas de IA pararam de mencionar sua marca{platforms}{when}.",
             "mentionGap": "As respostas de IA para {subject} mencionam sua marca sem citar você{platforms}{when}.",
             "mentionGapAll": "As respostas de IA mencionam sua marca sem citar você{platforms}{when}.",
+            "sourcePresence": "As respostas de IA citam {subject} e não mencionam sua marca.",
+            "sourceRare": "As respostas de IA citam {subject} com frequência e raramente mencionam sua marca.",
+            "sourceLinks": "As respostas de IA que mencionam sua marca citam {subject}.",
+            "topicLoss": "Sua visibilidade em IA para {subject} caiu{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Sua visibilidade em IA para {subject} é de {now}%} other {Sua visibilidade em IA para {subject} é baixa}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {está} other {estão}}} other {Um concorrente está}} à sua frente em {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {está} other {estão}}} other {Um concorrente está}} à sua frente{platforms}{when}.",
             "competitorAhead": "Você ultrapassou {competitor} em {subject}{platforms}{when}.",
@@ -3503,6 +3582,7 @@
             "trafficLossAll": "As visitas de IA para seu site caíram{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {atrai} other {atraem}} menos visitas de IA do que {count, plural, one {poderia} other {poderiam}}{when}.",
             "trafficGapAll": "Suas páginas atraem menos visitas de IA do que poderiam{when}.",
+            "noAiVisits": "{subject} não {count, plural, one {recebe} other {recebem}} visitas de IA.",
             "trafficGain": "As visitas de IA para {subject} aumentaram{fromTo}{when}.",
             "trafficGainAll": "As visitas de IA para seu site aumentaram{fromTo}{when}.",
             "searchLoss": "Os cliques da pesquisa do Google para {subject} caíram{when}.",
@@ -3535,6 +3615,10 @@
             "mentionLossAll": "Mencionado novamente em respostas de IA{platforms} até {date}.",
             "mentionGap": "Citado, não apenas mencionado, em {scope} até {date}.",
             "mentionGapAll": "Citado, não apenas mencionado, em respostas de IA{platforms} até {date}.",
+            "sourcePresence": "Mencionado em {scope} até {date}.",
+            "sourceLinks": "Links para suas páginas em {scope} até {date}.",
+            "topicLoss": "{hasRate, select, yes {Visibilidade em IA para {subject} de volta a {target}%} other {Visibilidade em IA para {subject} de volta ao nível anterior}} até {date}.",
+            "topicGap": "{hasRate, select, yes {Visibilidade em IA para {subject} em {target}%} other {Visibilidade em IA para {subject} {points} pontos maior}} até {date}.",
             "competitorBehind": "À frente de {competitor} em {scope} até {date}.",
             "competitorBehindAll": "De volta à frente de {competitor}{platforms} até {date}.",
             "competitorAhead": "Continuar à frente de {competitor} em {scope} até {date}.",
@@ -3543,6 +3627,7 @@
             "trafficLossAll": "{hasVisits, select, yes {Visitas de IA de volta a {before}} other {Visitas de IA recuperadas}} até {date}.",
             "trafficGap": "Mais visitas de IA para {scope} até {date}.",
             "trafficGapAll": "Mais visitas de IA para as suas páginas até {date}.",
+            "noAiVisits": "Primeiras visitas de IA para {scope} até {date}.",
             "trafficGain": "{hasVisits, select, yes {Visitas de IA para {subject} em {now} ou mais} other {Visitas de IA mantidas em {scope}}} até {date}.",
             "trafficGainAll": "{hasVisits, select, yes {Visitas de IA em {now} ou mais} other {Visitas de IA mantidas}} até {date}.",
             "searchLoss": "Cliques de pesquisa recuperados em {scope} até {date}.",
@@ -3581,6 +3666,7 @@
           "reopened": "Ação reaberta — sua condição está ocorrendo novamente",
           "replaced": "Substituída por uma ação mais recente do mesmo tipo: ninguém trabalhava nela havia 30 dias",
           "replaces": "Aberta no lugar de uma ação mais antiga do mesmo tipo em que ninguém trabalhava havia 30 dias",
+          "signals_resolved": "Fechada automaticamente: todos os sinais que a originaram tinham sido resolvidos e ninguém havia começado a trabalhar nela",
           "signals_linked": "{count, plural, one {1 novo sinal vinculado} other {# novos sinais vinculados}}",
           "status_changed": "Status alterado para {to}",
           "assigned": "Responsável alterado",
@@ -4477,6 +4563,13 @@
         "description": "Você aparece em parte dos prompts deste tópico; o restante não está coberto.",
         "goal": "Cubra os prompts e subtópicos ausentes do tópico."
       },
+      "steady_topic_visibility": {
+        "title": "Seja citado sempre em {targets}",
+        "topicTitle": "Fortaleça sua página: {topic}",
+        "titleGeneric": "Seja citado sempre",
+        "description": "A IA já cita você em parte dessas respostas. Uma página mais forte pode levar você a todas.",
+        "goal": "Ser citado em pelo menos 70% dessas respostas por uma semana."
+      },
       "capture_fanout_opportunities": {
         "title": "Capture oportunidades de fan-out em {targets}",
         "titleGeneric": "Capture oportunidades de fan-out de consultas",
@@ -4548,11 +4641,23 @@
         "description": "Estas fontes são citadas quando as respostas abordam sua marca e poderiam referenciar suas próprias páginas.",
         "goal": "Transforme menções de terceiros em referências para seus ativos."
       },
+      "fix_answer_prices": {
+        "title": "Corrija o preço que a IA mostra para {targets}",
+        "titleGeneric": "Corrija os preços que a IA mostra errado",
+        "description": "Respostas de IA enviaram compradores a estas páginas com um preço que não é o do seu catálogo, em vários dias da última semana.",
+        "goal": "Os compradores encontram o preço que viram."
+      },
       "review_paid_overlap": {
         "title": "Revise os anúncios do Google em {targets} onde a IA já escolhe você",
         "titleGeneric": "Revise os anúncios do Google onde a IA já escolhe você",
         "description": "A IA já escolhe você nas respostas a estes prompts de compra, e seus gastos no Google para os termos de pesquisa deles estão aumentando. Você pode estar pagando por cliques que receberia de qualquer forma.",
         "goal": "Gaste em anúncios onde eles gerem cliques adicionais e mantenha a resposta da IA."
+      },
+      "link_sold_out_products": {
+        "title": "Ligue {targets} de produtos esgotados a outros em estoque",
+        "titleGeneric": "Ligue os produtos esgotados que a IA recomenda a outros em estoque",
+        "description": "Respostas de IA mostraram estes produtos em vários dias da última semana, mas seu catálogo não tem nenhum tamanho ou cor em estoque.",
+        "goal": "Quem a IA envia a um produto esgotado encontra um que pode comprar."
       },
       "bridge_links": {
         "title": "Vincule {targets} a páginas que convertem",
@@ -5024,8 +5129,12 @@
       "prioritize_targets_target": "Priorizar {targets} por impacto",
       "review_link_plan": "Revisar os links a adicionar",
       "review_link_plan_target": "Revisar os links a adicionar em {targets}",
+      "check_product_prices": "Confira os preços dos produtos na página e no seu feed",
+      "check_product_prices_target": "Confira os preços em {targets} e no seu feed",
       "review_paid_overlap": "Revise os anúncios do Google nestes termos de pesquisa",
       "review_paid_overlap_target": "Revise os anúncios do Google em {targets}",
+      "link_in_stock_products": "Coloque nas páginas dos produtos esgotados links para parecidos em estoque",
+      "link_in_stock_products_target": "Em {targets}, coloque links para produtos parecidos em estoque",
       "define_validation_baseline": "Registrar a linha de base para comparação",
       "define_validation_baseline_target": "Registrar a linha de base para {targets}",
       "create_content_brief": "Criar um briefing de conteúdo",
@@ -5138,7 +5247,9 @@
       "strengthen_entity_content": "A página descreve a marca conforme o perfil dela, mantida ao buscá-la novamente",
       "add_internal_links": "As páginas que devem apontar para ela o fazem, rastreadas novamente",
       "review_link_plan": "Cada link e seu texto-âncora são aprovados ou alterados: você confirma",
+      "check_product_prices": "A página, os dados estruturados e o seu feed mostram o mesmo preço: você confirma",
       "review_paid_overlap": "O anúncio de cada termo de pesquisa é mantido, reduzido ou pausado no Google Ads: você confirma isso",
+      "link_in_stock_products": "A página de cada produto esgotado leva a um em estoque, ou o produto voltou: você confirma",
       "improve_cta_path": "A chamada para ação está ativa na página: você confirma",
       "publish_content": "A página está publicada em seu endereço e responde quando rastreada",
       "fix_crawler_access": "O robots.txt e a página permitem o acesso dos rastreadores de IA, rastreados novamente",
@@ -5287,6 +5398,7 @@
         "triggeredBy": "Consolidado a partir de {count, plural, one {# sinal} other {# sinais}}",
         "dismissedBecause": "Descartada: {reason}.",
         "replaced": "Substituída por uma ação mais recente do mesmo tipo: ninguém trabalhava nela havia 30 dias, então as novas descobertas abriram uma nova.",
+        "signalsResolved": "Fechada automaticamente: todos os sinais que a originaram tinham sido resolvidos e ninguém havia começado a trabalhar nela. Se o problema voltar, uma nova ação será aberta.",
         "readings": "Leituras após o encerramento: {list}.",
         "reading": "dia {day}, {outcome}",
         "finalOn": "A leitura final ocorre no dia {day}.",
@@ -5537,6 +5649,29 @@
     "sendFailed": "Falha ao enviar a mensagem"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} no {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Principalmente a lista de Prompts alterada, não as respostas.",
+        "same_prompts": "Também mudou nos mesmos Prompts.",
+        "cannot_compare": "Poucos Prompts foram feitos nos dois períodos para comparar.",
+        "no_detail": "Agora só é possível ler os dois valores desta mudança."
+      },
+      "countedAll": "Na época, esta mudança foi contada em todos os Prompts.",
+      "whereRose": "Onde {name} mais subiu",
+      "whereFell": "Onde {name} mais caiu",
+      "noMoved": "Nenhum Prompt sozinho mudou muito.",
+      "tookPlace": "Onde um concorrente ocupou o seu lugar",
+      "tookCitations": "Onde um concorrente é citado no seu lugar",
+      "notTaken": "{name} não ocupou o seu lugar nos Prompts comparados.",
+      "noneTook": "Nenhum concorrente ocupou o seu lugar nos Prompts lidos.",
+      "citedNow": "Citadas agora, antes não",
+      "ownLost": "Suas páginas que deixaram de ser citadas",
+      "site": "Suas páginas citadas que mudaram",
+      "competitor": "Concorrente",
+      "answers": "{count, plural, one {# resposta} other {# respostas}}"
+    },
     "aria": "Por que mudou",
     "versus": "{now} em relação a {before}",
     "was": "antes {value}",
@@ -5640,7 +5775,7 @@
   },
   "cardImage": {
     "answer": "De uma resposta do Chat",
-    "figures": "Números principais",
+    "figures": "Métricas principais",
     "label": "Salvar como imagem",
     "png": "Baixar PNG",
     "copy": "Copiar imagem",
@@ -7061,7 +7196,8 @@
         "table": "Tabela",
         "prompt": "Prompt",
         "page": "Página",
-        "task": "Tarefa da Central de ações"
+        "task": "Tarefa da Central de ações",
+        "change": "Mudança brusca"
       }
     },
     "plus": {
@@ -9426,6 +9562,7 @@
     "runConfirm": {
       "title": "Executar {name} agora?",
       "brands": "{count, plural, one {Executa em # marca} other {Executa em # marcas, uma execução cada}}",
+      "onBrand": "Executa apenas em {brand}, a marca que está aberta.",
       "usage": "Usa o uso de IA do seu plano.",
       "usageCap": "Usa o uso de IA do seu plano: no máximo {cap} do seu limite mensal de IA por execução.",
       "usageAverage": "Suas execuções usaram cerca de {average} cada nos últimos 30 dias.",
@@ -9867,7 +10004,7 @@
     "closeDenial": "Fechar",
     "list": {
       "newAgent": "Novo agente",
-      "activeTip": "{active, plural, one {# agente ativado} other {# agentes ativados}}{limit, select, none {} other { · seu plano mantém até {limit} ativados}}",
+      "countTip": "{total, plural, one {# agente para esta marca} other {# agentes para esta marca}}, ativados: {active}{limit, select, none {} other { · seu plano mantém até {limit} ativados somando todas as marcas}}",
       "tabsLabel": "Agentes a exibir",
       "tabs": {
         "mine": "Meus",
@@ -11235,6 +11372,7 @@
       "autoPerRun": "Automático · {perRun} páginas por execução",
       "howItWorks": "Como funciona",
       "how1": "Seu plano inclui <b>{limit} auditorias por mês</b>.",
+      "howExtra": "Os pacotes de conteúdo adicionam mais <b>{extra}</b> neste mês de cobrança.",
       "how2": "<b>{share}%</b> é executado automaticamente: <b>{runShare}%</b> nos dias 1, 7, 14, 21 e 28 do seu mês de faturamento, nas páginas de maior prioridade.",
       "how3": "Os outros <b>{rest}%</b> são seus: uma única URL ou em massa a partir de Oportunidades.",
       "how4": "Desative a auditoria automática nas <settings>Configurações</settings> para manter todas as {limit}.",
@@ -11269,7 +11407,7 @@
       "nextRun": "Próxima execução: {date}",
       "firstRun": "Primeira execução: {date}",
       "withinADay": "em até um dia",
-      "emailLabel": "Enviar e-mail para a equipe após cada execução",
+      "emailLabel": "Enviar e-mail à equipe quando uma execução encontrar um novo problema crítico",
       "excludeTitle": "Páginas excluídas",
       "excludeHelp": "Um caminho por linha, * para qualquer caractere. Estas páginas ficam fora de Oportunidades e auditorias automáticas.",
       "pinnedTitle": "Páginas fixadas",
@@ -11465,6 +11603,7 @@
       "notCharged": "Esta Auditoria não foi descontada das auditorias do seu plano.",
       "guide": "Como permitir o Ansvisor"
     },
+    "runningNote": "Normalmente menos de um minuto. Um site lento pode levar dois ou três; você pode sair desta página e voltar depois.",
     "takingLongerThanExpected": "Esta Auditoria está demorando mais do que o esperado.",
     "checkAgain": "Verificar novamente",
     "scoreChange": "{change} desde {date}",
@@ -13026,6 +13165,7 @@
       "firstMeasurementHint": "As variações aparecem quando um período anterior tem respostas para comparar."
     },
     "kpi": {
+      "railHint": "Role para a direita para ver mais",
       "notNamedYet": "Ainda não citado",
       "notNamedSub": "Aparece quando as respostas de IA citarem você",
       "showAll": "Mostrar todas as {count} métricas",
@@ -13208,9 +13348,9 @@
       "empty": "Ainda não há Prompts monitorados em nenhuma plataforma de IA neste período.",
       "emptyPaused": "O rastreamento desta marca está pausado, então nenhuma resposta é esperada neste período.",
       "loadFailed": "Não foi possível carregar a saúde dos dados",
-      "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
+      "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. O dia em que um Prompt é adicionado só conta se ele foi monitorado nesse dia. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
       "pausedNote": "Um Prompt pausado por um tempo pode aparecer como faltando nesses dias. As respostas de hoje contam conforme chegam, nunca como faltando.",
-      "runNote": "As últimas 24 horas contam a última execução concluída: uma resposta que essa execução não trouxe conta como faltante.",
+      "runNote": "As últimas 24 horas contam a última execução concluída e os prompts monitorados depois dela: uma resposta que não chegou conta como faltante.",
       "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
       "scopeLocations": "{prompts, plural, one {# prompt} other {# prompts}} em {locations, plural, one {# local de prompt} other {# locais de prompt}}",
       "range": {
@@ -13397,7 +13537,6 @@
       "show": "Mostrar",
       "open": "Abrir",
       "openLabel": "{step}: abrir a prova",
-      "line": "Suas primeiras vezes na IA: {reached}/{total}",
       "next": "A seguir: {step}",
       "leaves": "Este cartão sairá sozinho: {date}.",
       "loadFailed": "Não foi possível carregar suas primeiras vezes na IA",
@@ -13499,8 +13638,13 @@
         "openVisits": "Abrir visitas"
       }
     },
+    "highlights": {
+      "title": "Destaques",
+      "hide": "Ocultar destaques",
+      "show": "Mostrar destaques",
+      "saveFailed": "Não foi possível salvar sua escolha"
+    },
     "valueCards": {
-      "hiddenLine": "Ocultos: {cards}",
       "show": "Mostrar",
       "hideFailed": "Não foi possível ocultar o cartão",
       "showFailed": "Não foi possível mostrar os cartões"
@@ -13521,9 +13665,8 @@
     "changeAlerts": {
       "label": "Mudanças bruscas",
       "title": "Mudanças bruscas",
-      "held": "mantidas nos últimos 3 ou 7 dias vs. os 28 dias anteriores",
       "infoLabel": "Sobre mudanças bruscas",
-      "info": "Verificado uma vez por dia após a última execução da marca. Cada plataforma de IA é comparada separadamente, então um dia atípico nunca aparece aqui. Uma mudança fica listada por 7 dias. Os limites são definidos em Configurações › Notificações.",
+      "info": "Verificado uma vez por dia após a última execução da marca. Cada plataforma de IA é comparada separadamente, então um dia atípico nunca aparece aqui. Só contam os prompts consultados nos dois períodos, então adicionar ou pausar prompts não aparece como mudança. Uma mudança fica listada por 7 dias. Os limites são definidos em Configurações › Notificações.",
       "settings": "Configurações de alerta",
       "counts": "<rise>{up} em alta</rise> · <fall>{down} em queda</fall>",
       "metrics": {
@@ -13551,7 +13694,8 @@
       "compare": "Comparar",
       "why": "Ver por quê",
       "whyQuestion": "Por que nossa {metric} mudou no {platform}: {current} nos {window} contra {baseline} nos 28 dias anteriores? Mostre as respostas e o concorrente que ocupou o lugar.",
-      "whyRivalQuestion": "Por que a {metric} de {name} subiu no {platform}: {current} nos {window} contra {baseline} antes? Mostre as respostas em que eles ocuparam nosso lugar.",
+      "whyRivalQuestion": "Por que a {metric} de {name} subiu no {platform}: {current} nos {window} contra {baseline} nos 28 dias anteriores? Mostre as respostas em que eles ocuparam nosso lugar.",
+      "chatDays": "{days} vs. os 28 dias anteriores",
       "close": "Ocultar esta mudança por uma semana",
       "moreBoth": "Mostrar mais {up} em alta · {down} em queda",
       "moreUp": "Mostrar mais {count} em alta",
@@ -13627,7 +13771,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Primeira medição · ao lado dos seus concorrentes",
+      "title": "Primeira medição",
       "subtitle": "Pontuação de visibilidade das primeiras respostas monitoradas",
       "rank": "#{rank} / {count}",
       "behind": "{name} tem {value} a mais",
@@ -14061,6 +14205,115 @@
       "overallShareOfVoice": "Share of Voice geral",
       "sovTooltip": "Sua participação de voz: <strong>{sov}%</strong> — sua marca responde por {brand} das {total} menções de marca + concorrentes aqui",
       "sovSlice": "{share}% de todas as menções rastreadas aconteceram no {provider} (tamanho da fatia)"
+    },
+    "notes": {
+      "title": "Notas",
+      "titleDay": "Notas · {date}",
+      "whoReads": "Todos que veem esta marca podem lê-las.",
+      "hint": "Escreva o que aconteceu fora do Ansvisor, como um site novo, uma campanha, uma mudança de preço ou uma matéria na imprensa.",
+      "add": "Adicionar nota",
+      "addTitle": "Adicionar uma nota",
+      "editTitle": "Editar nota",
+      "day": "Dia",
+      "noteTitle": "Título",
+      "titlePlaceholder": "Site novo no ar",
+      "body": "Detalhes (opcional)",
+      "marker": "{title} · {date}",
+      "markers": "{count, plural, one {# nota} other {# notas}} · {date}",
+      "more": "{count, plural, one {+# nota} other {+# notas}}",
+      "saved": "Nota salva.",
+      "savedOutside": "Nota salva. O dia está fora do período, então o gráfico não a mostra.",
+      "saveFailed": "Não foi possível salvar a nota. Tente novamente.",
+      "deleteFailed": "Não foi possível excluir a nota. Tente novamente.",
+      "editLabel": "Editar {title}",
+      "deleteLabel": "Excluir {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Meta: pontuação de visibilidade {target}",
+        "leaderboard_rank": "Meta: {target} no ranking",
+        "share_of_voice": "Meta: {target} de share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Pontuação de visibilidade",
+        "leaderboard_rank": "Posição no ranking",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {último dia} one {falta # dia} other {faltam # dias}}",
+      "ended": "· terminou em {date}",
+      "start": "Início",
+      "now": "agora <b>{value}</b>",
+      "result": "resultado <b>{value}</b>",
+      "status": {
+        "on_track": "No ritmo",
+        "behind": "Atrasada",
+        "reached": "Alcançada",
+        "ended": "Prazo encerrado",
+        "early": "Cedo demais",
+        "few": "Poucas respostas",
+        "hold": "Em pausa"
+      },
+      "tip": {
+        "on_track": "A mudança até agora acompanha um ritmo constante rumo à meta. Não é uma previsão.",
+        "behind": "A mudança até agora está abaixo de um ritmo constante rumo à meta. Não é uma previsão.",
+        "reached": "A última média de 7 dias atinge a meta.",
+        "ended": "O dia da meta passou. Esta é a média dos seus últimos 7 dias.",
+        "early": "As duas primeiras semanas dão as duas médias de 7 dias para comparar. Até lá não há o que avaliar.",
+        "few": "Poucos dos mesmos Prompts tiveram resposta tanto no início quanto nos últimos 7 dias para comparar.",
+        "hold": "A marca está pausada, então nada novo é medido. A meta continua quando o rastreamento voltar."
+      },
+      "basis": "{count, plural, one {As duas são médias de 7 dias sobre o mesmo # Prompt, sejam quais forem os filtros.} other {As duas são médias de 7 dias sobre os mesmos # Prompts, sejam quais forem os filtros.}}",
+      "set": "Definir meta",
+      "setDate": "Pôr data na meta",
+      "again": "Nova meta",
+      "edit": "Editar meta",
+      "title": "Definir uma meta",
+      "editTitle": "Editar meta",
+      "hint": "Uma meta por marca. O alvo do mesmo KPI na Central de ações muda junto.",
+      "measure": "Medida",
+      "target": "Alvo",
+      "endsOn": "Alcançar até",
+      "badTarget": "Use um número acima de 0, até 100.",
+      "badRank": "Use um número inteiro, como 3.",
+      "twoWeeks": "Uma meta dura pelo menos duas semanas.",
+      "remove": "Remover",
+      "saved": "Meta salva.",
+      "removed": "Meta removida.",
+      "saveFailed": "Não foi possível salvar a meta. Tente novamente.",
+      "removeFailed": "Não foi possível remover a meta. Tente novamente."
+    },
+    "compareWith": {
+      "label": "Comparar com",
+      "kind": {
+        "previous": "Período anterior",
+        "year": "Mesmo período do ano passado",
+        "custom": "Datas personalizadas"
+      },
+      "from": "Comparar de",
+      "to": "Comparar até",
+      "name": {
+        "year": "Ano passado",
+        "custom": "Outro período"
+      },
+      "line": "{cur} em comparação com {prev}, {count, plural, one {no # prompt respondido} other {nos # prompts respondidos}} em ambos.",
+      "perDay": "Os períodos têm durações diferentes, então as contagens são médias diárias.",
+      "tip": "Cada mudança nesta página compara estes dois períodos. Os números grandes continuam cobrindo todos os prompts do intervalo.",
+      "noData": "Não há dados de {prev}, então não há o que comparar.",
+      "noShared": "Nenhum prompt teve resposta neste intervalo e também em {prev}, então não há o que comparar.",
+      "unready": "Não foi possível ler a comparação com {prev}. Tente novamente em instantes.",
+      "allTime": "Todo o período não tem outro com que comparar. Escolha um intervalo menor.",
+      "pickDates": "Escolha os dois dias de um período que termine antes deste intervalo. Até lá, as mudanças são em relação ao período anterior.",
+      "card": "{period}: {prev} · agora {cur}, mesmos prompts",
+      "cardPerDay": "{period}: {prev} por dia · agora {cur} por dia, mesmos prompts",
+      "cardNoData": "{period}: sem dados para comparar",
+      "mentionsTip": "Vezes em que as respostas citaram o nome da sua marca. A mudança é em relação ao período comparado.",
+      "citationsTip": "Vezes em que as respostas citaram suas páginas como fonte. A mudança é em relação ao período comparado.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Sua pontuação no outro período, desenhada para que ambos terminem no mesmo dia. Como a linha contínua, cobre todos os prompts respondidos na época, não só os em comum.",
+      "funnelNote": "Ao lado da sua participação: quanto era no período comparado.",
+      "sheet": "O intervalo na tela em relação ao período comparado."
     }
   },
   "topics": {
@@ -14123,7 +14376,7 @@
       "counting": "Contando os prompts neste tópico…",
       "prompts": "{count, plural, =0 {Nenhum prompt está neste tópico.} one {# prompt está neste tópico. Ele não é excluído: mantém o rastreamento e os resultados, e vai para prompts sem tópico.} other {# prompts estão neste tópico. Eles não são excluídos: mantêm o rastreamento e os resultados, e vão para prompts sem tópico.}}",
       "promptsKept": "Os prompts dele não são excluídos: mantêm o rastreamento e os resultados, e vão para prompts sem tópico.",
-      "undoHint": "Você pode desfazer por 10 segundos.",
+      "undoHint": "Você pode restaurá-lo em Configurações › Lixeira por 30 dias.",
       "keep": "Manter",
       "confirm": "Excluir tópico",
       "deleted": "Tópico excluído",
@@ -14497,6 +14750,56 @@
         "undo": "Desfazer",
         "failed": "Não foi possível salvar isso. Tente novamente."
       },
+      "bulk": {
+        "selectAll": "Selecionar todas as linhas exibidas",
+        "selectRow": "Selecionar {title}",
+        "selected": "{count} selecionadas",
+        "create": "Criar",
+        "hide": "Ocultar",
+        "clear": "Limpar",
+        "cancel": "Cancelar",
+        "hideTitle": "{count, plural, one {Ocultar # linha do plano?} other {Ocultar # linhas do plano?}}",
+        "hideConfirm": "As oportunidades delas também são descartadas. Você pode mostrá-las novamente abaixo da lista.",
+        "more": "e mais {count}",
+        "hidden": "{count, plural, one {# linha oculta} other {# linhas ocultas}}"
+      },
+      "create": {
+        "title": "Criar {count, plural, one {# rascunho} other {# rascunhos}}?",
+        "order": "O Agente de Conteúdo os escreve um após o outro, nesta ordem. Você pode fechar a página.",
+        "noneTitle": "Nada para criar aqui",
+        "none": "Selecione linhas marcadas como Criar que ainda não têm rascunho.",
+        "leftOptimize": "{count, plural, one {# linha de uma página existente fica de fora: otimize-a pelo próprio botão.} other {# linhas de páginas existentes ficam de fora: otimize-as pelos próprios botões.}}",
+        "leftOthers": "{count, plural, one {# linha já tem um rascunho ou está aguardando um.} other {# linhas já têm um rascunho ou estão aguardando um.}}",
+        "enough": "O uso de IA restante é suficiente para cerca de {count, plural, one {# rascunho} other {# rascunhos}}.",
+        "notEnough": "O uso de IA restante é suficiente para cerca de {count, plural, one {# rascunho} other {# rascunhos}}. O restante será interrompido, sem nenhuma cobrança.",
+        "queued": "{count, plural, one {# rascunho} other {# rascunhos}} na fila",
+        "already": "Estes rascunhos já estão sendo criados.",
+        "failed": "Não foi possível iniciar os rascunhos. Tente novamente.",
+        "forbidden": "Somente administradores e gerentes podem criar vários rascunhos de uma vez."
+      },
+      "queue": {
+        "progress": "{writing} em redação · {waiting} aguardando",
+        "about": "Como os rascunhos são criados em ordem",
+        "hint": "Os rascunhos são escritos um por vez no seu espaço de trabalho. Eles continuam se você fechar a página. Cancelar interrompe os que ainda não começaram.",
+        "cancelWaiting": "Cancelar os que aguardam",
+        "stopped": "{count, plural, one {# rascunho não foi criado.} other {# rascunhos não foram criados.}}",
+        "cancelled": "{count, plural, one {# rascunho cancelado} other {# rascunhos cancelados}}",
+        "started": "Eles já começaram.",
+        "cancelFailed": "Não foi possível cancelar. Tente novamente.",
+        "status": {
+          "waiting": "Aguardando",
+          "writing": "Escrevendo",
+          "done": "Rascunho pronto",
+          "failed": "Falhou",
+          "stopped": "Interrompido"
+        },
+        "reasons": {
+          "ai_budget": "O uso de IA deste mês acabou.",
+          "team_ai_share": "A parte do uso de IA da sua equipe acabou.",
+          "no_subscription": "O plano não está ativo.",
+          "no_access": "A pessoa que pediu não tem mais acesso."
+        }
+      },
       "hidden": {
         "toggle": "{count, plural, one {# linha oculta} other {# linhas ocultas}} · {open, select, true {Ocultar} other {Mostrar}}",
         "show": "Mostrar novamente"
@@ -14645,7 +14948,7 @@
         "delete": "Excluir",
         "archived": "Arquivado: {title}",
         "restored": "Restaurado: {title}",
-        "deleted": "Excluído: {title}",
+        "deleted": "Movido para a lixeira: {title}",
         "undo": "Desfazer",
         "failed": "Não foi possível salvar. Tente novamente.",
         "forbidden": "Apenas administradores e gerentes podem arquivar ou excluir conteúdo.",
@@ -14833,7 +15136,7 @@
       },
       "deleteDialog": {
         "title": "Excluir “{title}”?",
-        "description": "O item sairá da Biblioteca em definitivo, com suas versões e sugestões. A tarefa da Central de ações para a qual foi enviado permanece. Esta ação não pode ser desfeita.",
+        "description": "Vai para a lixeira com as versões e sugestões e é excluído para sempre depois de 30 dias. A tarefa da Central de ações como a qual foi enviado permanece.",
         "cancel": "Cancelar",
         "confirm": "Excluir"
       },
@@ -17557,6 +17860,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Citada com regularidade ultimamente",
+      "steadyHint": "A IA citou você em 70% ou mais das respostas dos últimos 7 dias. Terminar este trabalho ou deixá-lo: a decisão é sua.",
+      "settled": "Fechada automaticamente: a IA agora cita você com regularidade neste tema. Ela volta se isso mudar.",
+      "quickWin": "Ganho rápido",
+      "quickWinHint": "A IA cita você aqui em pelo menos 40% das respostas, e você já tem uma página para fortalecer.",
+      "figures": "Últimos 7 dias {week} · 30 dias {month}",
+      "daysLabel": "Citada em {month} das respostas dos últimos 30 dias, {week} dos últimos 7 dias",
+      "week": "Últimos 7 dias",
+      "month": "Últimos 30 dias",
+      "whyTitle": "Por que agora?",
+      "whyPage": "A IA já cita você neste tema em alguns dias. Fortaleça a página que você tem:",
+      "whyNew": "A IA já cita você neste tema em alguns dias, sem que você tenha uma página dedicada."
+    },
     "imageUpload": {
       "button": "Fazer upload do seu computador",
       "uploading": "Enviando…",
@@ -17617,6 +17934,11 @@
         "draftDetailPage": "O agente de Conteúdo sugere alterações em {page} a partir do briefing, seguindo suas regras e as do tipo de página.",
         "review": "Você revisa",
         "reviewDetail": "O editor abre enquanto o texto é escrito. Ao marcá-lo como pronto, você recebe uma estimativa gratuita da sua pontuação na Auditoria do site. Nada é publicado."
+      },
+      "stages": {
+        "page": "Lendo {page}. Isso pode levar um minuto.",
+        "draft": "Preparando o rascunho…",
+        "agent": "O agente está começando. O editor abre em instantes."
       },
       "usage": "Usa cerca de <b>{estimate}</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
       "usageSmall": "Usa menos de <b>1%</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
@@ -18448,7 +18770,11 @@
       "notFound": "Ainda não foi encontrado na página inicial de {domain}.",
       "unreachable": "Não foi possível carregar a página inicial de {domain}. Tente novamente em alguns minutos.",
       "noDomain": "Adicione o domínio do seu site nas configurações da marca para verificá-lo.",
-      "failed": "A verificação não foi executada. Tente novamente."
+      "failed": "A verificação não foi executada. Tente novamente.",
+      "rowTitle": "Código de rastreamento não instalado.",
+      "rowBody": "Os números vêm do Google Analytics. Com o código, as visitas aparecem na hora, e cada formulário e pedido é contado um a um.",
+      "showSteps": "Mostrar etapas",
+      "hideSteps": "Ocultar"
     },
     "copySnippet": "Copiar script de rastreamento",
     "snippetMessage": {
@@ -18742,6 +19068,24 @@
       },
       "surfaceTips": {
         "shopping": "Visitas de cartões de produtos do {platform} Shopping: links de produtos no seu feed com a tag utm_medium=feed. Elas fazem parte das visitas de {platform}, não são somadas a elas."
+      },
+      "coverage": {
+        "total": "Total",
+        "apartTitle": "Visitas de IA que não podem ser medidas à parte",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews e AI Mode",
+            "why": "O Google não separa esses cliques da busca comum. Eles estão no seu tráfego orgânico do Google."
+          },
+          "bing": {
+            "name": "Respostas de IA no Bing",
+            "why": "O Google Analytics as conta junto com a busca do Bing. Com o código de rastreamento no seu site, elas aparecem à parte."
+          },
+          "direct": {
+            "name": "Visitas sem origem informada",
+            "why": "Alguns aplicativos não informam a origem. Elas ficam no tráfego direto, e ninguém sabe quantas vieram da IA."
+          }
+        }
       }
     },
     "kpis": {
@@ -18829,7 +19173,6 @@
       "sendPurchases": "Enviar receita de compras do Google Analytics",
       "sendPurchasesQuestion": "Como envio a receita de compras do Google Analytics para o Ansvisor?",
       "section": {
-        "revenueTitle": "Receita de IA",
         "demandTitle": "Demanda de IA",
         "revenueSub": "Receita de compras que o Google Analytics registrou em sessões de assistentes de IA, {range} · atualizado diariamente, dados até {day}",
         "ordersSub": "Pedidos atribuídos ao assistente de IA que enviou o visitante primeiro, {range} · {source}, ao vivo",
@@ -18850,21 +19193,43 @@
           "conversions": "Conversões",
           "keyEvents": "Eventos principais",
           "rate": "Taxa de conversão",
-          "vsOrganic": "vs Google orgânico"
+          "vsOrganic": "vs Google orgânico",
+          "day": "Dia",
+          "amount": "Valor",
+          "sessions": "Sessões"
         },
         "other": "Outros",
         "lowSample": "Amostra pequena",
         "organicPerSession": "Google orgânico: {amount} por sessão nos mesmos dias.",
         "organicNoRevenue": "O Google orgânico não registrou receita de compras nos mesmos dias.",
         "organicRate": "Google orgânico: {rate} das sessões converteram nos mesmos dias.",
-        "currency": "Receita na moeda da sua propriedade do Google Analytics.",
         "ordersNote": "Pedidos com valor, cada moeda separada, nunca somadas.",
         "chartCurrency": "O gráfico mostra {currency}; a tabela lista todas as moedas.",
         "sources": "As conversões vêm do rastreamento do Ansvisor; eventos principais e taxas, do Google Analytics. Nunca são somados.",
         "pagesShown": "Top {shown, number} de {total, plural, one {# página de destino} other {# páginas de destino}}",
         "footnote": "Visitas do AI Overviews e do AI Mode aparecem como Google orgânico no Google Analytics e não estão incluídas. Visitas sem referenciador contam como Direto.",
-        "footnoteSnippet": "O AI Overviews e o AI Mode não enviam referenciador próprio e não estão incluídos. Visitas sem referenciador contam como Direto."
-      }
+        "footnoteSnippet": "O AI Overviews e o AI Mode não enviam referenciador próprio e não estão incluídos. Visitas sem referenciador contam como Direto.",
+        "salesTitle": "Vendas vindas da IA",
+        "byPurchase": "Compras",
+        "total": "Total",
+        "purchasesFailed": "Não foi possível carregar as compras. Atualize a página para tentar de novo.",
+        "purchasesNone": "Nenhuma compra neste período.",
+        "pageNotNamed": "Página não informada",
+        "showAll": "Mostrar tudo",
+        "showFewer": "Mostrar menos",
+        "purchasesCapped": "A lista traz as {shown, number} compras mais recentes de {total, number}.",
+        "purchasesFromOrders": "{count, plural, one {Este é o # pedido contado} other {Estes são os # pedidos contados}} um a um pelo snippet de rastreamento e pela Shopify; o total acima é do Google Analytics. Os dois podem diferir e nunca são somados.",
+        "pagesWithoutSales": "{count, plural, one {# página sem vendas} other {# páginas sem vendas}}",
+        "otherPages": "{count, plural, one {# outra página} other {# outras páginas}}"
+      },
+      "purchases": "Compras vindas da IA",
+      "purchasesTip": "Compras em visitas vindas de um assistente de IA, da mesma fonte da receita de IA ao lado. A média é essa receita dividida pelas compras, em uma só moeda.",
+      "purchasesPrevious": "{previous, number} no período anterior",
+      "averageOrder": "{amount} por compra em média",
+      "whichPages": "Quais páginas?",
+      "sellingAssistants": "Assistentes com vendas",
+      "sellingAssistantsTip": "Os assistentes de IA cujos visitantes compraram algo, com as compras de cada um.",
+      "sellingAssistantsNone": "Nenhuma compra de um assistente de IA neste período"
     },
     "sources": {
       "label": "Fontes de dados",
@@ -19448,6 +19813,8 @@
         "revenue": "<b>{amount}</b> em receita",
         "revenueMore": "<b>{amount}</b> em receita, mais {count, plural, one {# outra moeda} other {# outras moedas}}",
         "change": "<b>{change}</b> em relação ao período anterior",
+        "oneOrder": "um único pedido de <b>{amount}</b> em {day} é {share} da receita",
+        "oneOrderBefore": "um único pedido de <b>{amount}</b> em {day} foi {share} da receita do período anterior",
         "forms": "<b>{count, plural, one {# formulário enviado} other {# formulários enviados}}</b>",
         "keyEvents": "<b>{count, plural, one {# evento principal} other {# eventos principais}}</b> no Google Analytics",
         "won": "<b>{count, plural, one {# negócio ganho} other {# negócios ganhos}}</b>",
@@ -19463,19 +19830,16 @@
         "keyEventsCount": "{count, plural, one {# evento principal do Google Analytics} other {# eventos principais do Google Analytics}}",
         "alsoIn": "também {amounts}",
         "noOrders": "Nenhum pedido neste período",
+        "ordersNotMeasured": "Não medido: ative as conversões para contar pedidos",
         "forms": "Formulários",
         "formsTip": "Cadastros, pedidos de demonstração, newsletter e outros formulários enviados por visitantes que vieram de um assistente de IA, contados pelo snippet de rastreamento. Quando ele não contou nenhuma conversão no período, os eventos principais de sessões de IA do Google Analytics no lugar, sem as compras. A variação é em relação ao período anterior.",
         "noForms": "Nenhum formulário neste período",
+        "formsNotMeasured": "Não medido: ative as conversões para contar formulários",
         "deals": "Negócios de vendas",
         "dealsTip": "Negócios do HubSpot de contatos que vieram primeiro de uma resposta de IA: os ganhos pela data de fechamento, os abertos criados no período e ainda abertos. Nunca somados aos pedidos.",
         "dealsSub": "{won} ganhos · {open} abertos",
         "dealsOpenSub": "{won} ganhos · {open} abertos ({amount})",
-        "noDeals": "Nenhum negócio neste período",
-        "locked": "Incluído no {plan}",
-        "upgrade": "Fazer upgrade",
-        "askAdmin": "Peça a um Administrador para fazer o upgrade",
-        "hubspotOff": "O HubSpot não está conectado",
-        "connect": "Conectar HubSpot"
+        "noDeals": "Nenhum negócio neste período"
       },
       "sources": {
         "shopify": "Pixel da Shopify",
@@ -19483,7 +19847,8 @@
         "page": "Página de agradecimento",
         "shopifyAndSnippet": "Pixel da Shopify e snippet de rastreamento",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "Snippet de rastreamento e páginas de agradecimento"
       },
       "flow": {
         "label": "Da visibilidade à receita",
@@ -19491,14 +19856,15 @@
         "visibilitySub": "Pontuação de visibilidade em IA, como em Visibilidade",
         "visibilityChange": "{change} em relação ao período anterior",
         "visits": "Visitas de IA",
-        "conversions": "Pedidos + formulários",
         "conversionsSub": "{share} das visitas de IA",
         "revenue": "Receita de pedidos",
-        "perVisit": "{amount} por visita de IA"
+        "perSession": "{amount} por sessão de IA",
+        "perVisit": "{amount} por visita de IA",
+        "notMeasured": "Não medido"
       },
       "table": {
         "title": "Livro",
-        "info": "Pedidos e formulários vêm do snippet de rastreamento e do pixel da Shopify; negócios, do HubSpot. Um pedido conta uma vez: as compras do Google Analytics aparecem, por dia e plataforma de IA, só quando o snippet não contou nenhum pedido com valor no período, e seus outros eventos principais só quando ele não contou nenhuma conversão. Moedas nunca são somadas, nem pedidos com negócios. Mudança: a última mudança publicada na página antes do registro.",
+        "info": "Pedidos e formulários vêm do snippet de rastreamento e do pixel da Shopify; negócios, do HubSpot. Um pedido conta uma vez: as compras do Google Analytics aparecem, por dia, plataforma de IA e página de entrada, só quando o snippet não contou nenhum pedido com valor no período, e seus outros eventos principais só quando ele não contou nenhuma conversão. Moedas nunca são somadas, nem pedidos com negócios. Mudança: a última mudança publicada na página antes do registro.",
         "search": "Pesquisar páginas ou registros",
         "allSources": "Todas as fontes de IA",
         "kinds": {
@@ -19508,7 +19874,6 @@
           "deal": "Negócios"
         },
         "columns": {
-          "date": "Data",
           "record": "Registro",
           "aiSource": "Fonte de IA",
           "landing": "Página de entrada",
@@ -19522,6 +19887,7 @@
           "form": "Formulário · {name}",
           "deal": "Negócio · {status, select, won {ganho} open {aberto} lost {perdido} other {desconhecido}}",
           "gaDay": "GA4 · {count, plural, one {# compra} other {# compras}}",
+          "gaRefund": "GA4 · reembolso",
           "gaKeys": "GA4 · {count, plural, one {# evento principal} other {# eventos principais}}",
           "goals": {
             "signup": "cadastro",
@@ -19533,10 +19899,16 @@
         "changeHint": "A última mudança publicada nesta página antes do registro: {title} ({date})",
         "noChange": "Sem alteração significativa",
         "fixedValue": "valor fixo",
-        "landingByDay": "O Google Analytics informa estes dados por dia, não por página. As páginas estão abaixo, em {section}.",
+        "landingUnknown": "Página não informada",
+        "landingUnknownHint": "O Google Analytics registrou estas visitas sem página de entrada.",
+        "noLanding": "Sem coluna de página de entrada: nenhum registro deste período informa uma. O Google Analytics a preenche quando registrou a página em que a visita começou; o snippet de rastreamento e o pixel da Shopify sempre fazem isso.",
+        "noChanges": "Sem coluna de mudança: nenhuma mudança foi publicada nestas páginas antes destes registros. Ela é preenchida quando a mudança de uma ação é publicada em uma delas.",
         "noMatch": "Nenhum registro corresponde a esses filtros.",
         "openNote": "Os valores dos negócios abertos ficam em cinza: ainda não são receita.",
-        "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos."
+        "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos.",
+        "noneShipped": "Nenhuma alteração registrada",
+        "onlySource": "Fonte: {source}",
+        "notCause": "A alteração é a última publicada na página antes do registro. Isso não significa que ela causou a venda."
       },
       "changes": {
         "title": "Receita de IA nas páginas alteradas",
@@ -19638,6 +20010,34 @@
             "ready": "Conectado: os negócios de contatos que vieram de assistentes de IA aparecem conforme são criados e ganhos.",
             "connect": "Conectar HubSpot",
             "upgrade": "Fazer upgrade"
+          }
+        }
+      },
+      "leads": {
+        "title": "Leads",
+        "tip": "Cadastros, pedidos de demonstração e outros formulários de visitantes vindos de um assistente de IA, cada um contado uma vez: pelo snippet de rastreamento, por formulários incorporados e pelas suas páginas de agradecimento. Um lead não é um negócio ganho. A variação é em relação ao período anterior.",
+        "none": "Nenhum lead neste período",
+        "keyEvents": "Eventos principais",
+        "topPage": "Página principal",
+        "topPageTip": "A página em que mais leads chegaram primeiro a partir de um assistente de IA.",
+        "topPageSub": "{count} de {total, plural, one {# lead} other {# leads}} começaram aqui",
+        "otherWays": "Outras formas",
+        "steps": {
+          "snippet": {
+            "body": "Primeiro, o snippet de rastreamento: ele não está no seu site e, sem ele, nenhum formulário ou página é contado.",
+            "action": "Mostrar código"
+          },
+          "conversions": {
+            "body": "Ative as conversões e depois coloque a nova tag no seu site.",
+            "action": "Ativar"
+          },
+          "page": {
+            "body": "Adicione a página que abre depois do envio de um formulário, como /obrigado.",
+            "action": "Adicionar uma página"
+          },
+          "waiting": {
+            "body": "{count, plural, one {# página está na lista} other {# páginas estão na lista}}: aguardando um visitante de IA chegar a uma.",
+            "action": "Testar"
           }
         }
       }
@@ -19892,6 +20292,12 @@
       "customFrom": "desde {from}",
       "customTo": "até {to}",
       "selected": "período selecionado"
+    },
+    "currency": {
+      "amountUnknown": "{amount} (moeda ainda não conhecida)",
+      "short": "Moeda ainda não conhecida",
+      "unknown": "Moeda ainda não conhecida: ela chega com a próxima sincronização diária do Google Analytics.",
+      "known": "Receita em {currency}, a moeda da sua propriedade do Google Analytics."
     }
   },
   "ads": {
@@ -20300,13 +20706,30 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "Todos",
+      "label": "Concorrente",
+      "title": "Mostra os prompts em que um concorrente está à sua frente.",
+      "loading": "Lendo os concorrentes…",
+      "unavailable": "Não é possível ler os concorrentes agora.",
+      "empty": "Nenhum concorrente está à sua frente nesses prompts.",
+      "none": "{name} não está à sua frente em nenhum prompt desta lista."
+    },
     "firstResults": {
-      "line": "Seus primeiros resultados chegaram: você aparece em {mentioned} de {answers} respostas.",
+      "countPrompts": "{prompts, plural, one {{promptsText} prompt} other {{promptsText} prompts}}",
+      "countPlatforms": "{platforms, plural, one {# plataforma} other {# plataformas}}",
+      "countDays": "{days} d",
+      "countHours": "24 h",
+      "countAnswers": "{answers, plural, one {{answersText} resposta} other {{answersText} respostas}}",
+      "sum": "{factors} = {answers}.",
+      "sumShort": "{factors}: {answers}.",
+      "sumMixed": "{prompts, plural, one {{promptsText} prompt} other {{promptsText} prompts}}, {answers, plural, one {{answersText} resposta} other {{answersText} respostas}} no total.",
+      "allIn": "Você aparece em {mentioned} delas.",
       "rival": "{name} está à sua frente em {count, plural, one {# prompt} other {# prompts}}.",
       "show": "{count, plural, one {Mostrar este prompt} other {Mostrar estes # prompts}}",
       "showing": "Mostrando {count, plural, one {o prompt} other {os # prompts}} que {name} lidera.",
       "showAll": "Mostrar todos",
-      "info": "Contado sobre as respostas dos seus primeiros dias de monitoramento. Um concorrente está à frente em um prompt quando a IA o cita e não você, ou o coloca acima de você. Até você escolher uma coluna, a tabela mostra primeiro os prompts em que você está mais atrás.",
+      "info": "Contado sobre as respostas do período escolhido. Sem o sinal de igual, alguns dias não têm respostas, alguns prompts foram adicionados depois ou uma plataforma não respondeu. Um concorrente está à frente em um prompt quando a IA o cita e não você, ou o coloca acima de você.",
       "leader": "{name} #{position}",
       "leaderUnranked": "{name} citado",
       "leaderTip": "{name} lidera este prompt nas suas primeiras respostas.",
@@ -20435,8 +20858,6 @@
       "removeTag": "Remover tag {tag}",
       "placeholder": "Adicione uma tag e pressione Enter",
       "hint": "Até 10 tags, 50 caracteres cada.",
-      "allTags": "Todas as tags",
-      "selected": "{count, plural, one {# tag} other {# tags}}",
       "match": "Correspondência",
       "matchAll": "Corresponder a todas",
       "matchAny": "Corresponder a qualquer uma"
@@ -20500,6 +20921,47 @@
     "presenceRate": "Taxa de presença",
     "gaps": "Lacunas de Conteúdo",
     "suggestions": {
+      "writing": {
+        "used": "{used} de {limit} prompts escritos neste mês",
+        "left": "{left, plural, one {Resta #} other {Restam #}} neste mês; é o que será escrito.",
+        "none": "Os {limit, number} prompts deste mês já foram escritos. A contagem recomeça em {date}.",
+        "noneShort": "Os prompts deste mês já foram escritos.",
+        "askAdmin": "Peça um plano maior a um administrador do seu espaço de trabalho.",
+        "off": "A escrita de prompts com IA está desativada no momento para o seu espaço de trabalho.",
+        "contact": "Fale conosco",
+        "aboutLabel": "O que conta",
+        "about": "Prompts que a IA escreve por tópico, a partir das suas palavras-chave e ao buscar novos prompts. Os que você digita ou importa não contam. Recomeça em {date}.",
+        "planTitle": "Os {limit, number} prompts deste mês já foram escritos",
+        "planBody": "A contagem recomeça em {date}. Um plano maior escreve mais todo mês.",
+        "planLine": "{count, number} prompts escritos por IA por mês",
+        "customLine": "Seu próprio número de prompts escritos por IA",
+        "current": "Seu plano",
+        "notNow": "Agora não"
+      },
+      "rules": {
+        "title": "Suas regras",
+        "applied": "{count, plural, one {# regra se aplica} other {# regras se aplicam}}",
+        "none": "Opcional: nenhuma regra ainda",
+        "dialogTitle": "Suas regras para sugestões",
+        "description": "Cada prompt sugerido para esta marca segue essas regras. Escreva uma regra por linha.",
+        "placeholder": "Nada de perguntas sobre aluguel",
+        "saved": "Regras de sugestões salvas",
+        "readFailed": "Não foi possível abrir as regras. Tente novamente.",
+        "examples": {
+          "buying": {
+            "label": "Só compra",
+            "rule": "Só perguntas de quem quer comprar"
+          },
+          "short": {
+            "label": "Mais curtos",
+            "rule": "Prompts curtos, com no máximo 10 palavras"
+          },
+          "city": {
+            "label": "Usar cidades",
+            "rule": "Citar uma cidade quando fizer sentido"
+          }
+        }
+      },
       "loadFailed": "Não foi possível carregar as sugestões",
       "loadUnavailable": "O Ansvisor não está respondendo no momento. Tente novamente em instantes.",
       "retry": "Tentar novamente",
@@ -20513,7 +20975,6 @@
       "addAllConfirm": {
         "title": "Adicionar {count, plural, one {# sugestão} other {# sugestões}} aos seus prompts monitorados?",
         "body": "Cada uma é monitorada no local da sua marca, então usa um dos locais de prompt do seu plano.",
-        "confirm": "Adicionar {count, number}",
         "cancel": "Cancelar",
         "platforms": "Acompanhar em"
       },
@@ -20670,7 +21131,7 @@
         "importsUsed": "Esta marca já agrupou suas {count} listas de palavras-chave de hoje. Tente de novo amanhã.",
         "groupsChanged": "Estes grupos mudaram nesse meio-tempo. Veja como estão agora.",
         "groupingTitle": "Agrupando suas palavras-chave…",
-        "groupingHint": "Isso não usa AI. Você pode fechar esta janela: os grupos vão esperar em Sugestões.",
+        "groupingHint": "Você pode fechar esta janela: os grupos vão esperar em Sugestões.",
         "groupsTitle": "{groups, plural, one {# grupo} other {# grupos}} de {keywords, plural, one {# palavra-chave} other {# palavras-chave}}",
         "groupsDescription": "Confira os tópicos e as etapas e depois escreva. Nada é monitorado até você adicionar.",
         "picked": "{groups, plural, one {# grupo} other {# grupos}}{own, plural, =0 {} other { · # dos seus tópicos}}{fresh, plural, =0 {} one { · # novo} other { · # novos}}",
@@ -20683,7 +21144,7 @@
         "catalogSearch": "Pesquise no seu catálogo…",
         "catalogAbout": "Cada grupo é associado a uma categoria ou a um produto do seu catálogo, para que os prompts sobre orçamento usem seus preços reais. Escolha outro ou Sem correspondência.",
         "coveredNote": "{count, plural, one {# palavra-chave já coberta pelos seus prompts monitorados ficou de fora.} other {# palavras-chave já cobertas pelos seus prompts monitorados ficaram de fora.}}",
-        "checkHint": "Confira os grupos e depois escreva. Até lá, nenhuma AI é usada.",
+        "checkHint": "Confira os grupos e depois escreva. Até lá, nenhum prompt é escrito.",
         "check": "Conferir",
         "allGroups": "Todos os grupos",
         "autoCount": "Automático · {count}",
@@ -20700,9 +21161,9 @@
         "nothingLeft": "Todos os grupos já foram escritos.",
         "title": "Prompts a partir das suas palavras-chave",
         "infoLabel": "Sobre os prompts a partir das suas palavras-chave",
-        "info": "O Ansvisor agrupa suas palavras-chave sem AI e mostra os grupos. Os prompts são escritos só para os grupos que você mantiver. Nada é monitorado até você adicionar.",
+        "info": "O Ansvisor agrupa suas palavras-chave e mostra os grupos. Os prompts são escritos só para os grupos que você mantiver. Nada é monitorado até você adicionar.",
         "infoVolume": "Para classificar os grupos por buscas, cole duas colunas de uma planilha com os cabeçalhos, como Keyword e Volume.",
-        "infoLimit": "Cada rodada escreve prompts para os principais grupos até o limite do seu plano. Escreva os próximos grupos depois, em até três rodadas por dia.",
+        "infoLimit": "Você escolhe quantos prompts uma rodada escreve, até o limite do seu plano. Escreva mais depois, em até {rounds} rodadas por dia.",
         "description": "Cole uma lista ou envie um arquivo do seu rastreador de posições, do Search Console ou do Google Ads.",
         "modeFile": "Enviar um arquivo",
         "modePaste": "Colar uma lista",
@@ -20710,14 +21171,15 @@
         "dropHint": "CSV, TSV, TXT ou XLSX, até 50.000 palavras-chave. As colunas Keyword e Volume são encontradas automaticamente.",
         "pastePlaceholder": "tênis de corrida\ntênis de trilha\ntênis para pé chato",
         "pasteHint": "Uma palavra-chave por linha. Vírgulas também funcionam.",
+        "pasteExample": "Por exemplo: {words}.",
         "unreadable": "Não foi possível ler este arquivo. Salve-o como CSV ou XLSX e tente de novo.",
         "noKeywords": "Nenhuma palavra-chave encontrada. Verifique se o arquivo tem uma coluna Keyword ou Query.",
         "summary": "{count, plural, one {# palavra-chave pronta para agrupar} other {# palavras-chave prontas para agrupar}}",
         "summaryRows": "{rows} linhas lidas · {repeated, plural, =0 {sem repetidas} one {# repetida mesclada} other {# repetidas mescladas}} · {skipped, plural, =0 {nenhuma ignorada} one {# ignorada} other {# ignoradas}}",
         "volumeColumn": "Classificado pela coluna “{column}”",
+        "summaryEmpty": "Aqui aparece quantas palavras-chave lemos, com as repetidas e as linhas ignoradas.",
         "noVolumeColumn": "Sem coluna de volume: os grupos são classificados pelo número de palavras-chave",
         "truncated": "{count, plural, one {# linha acima de 50.000 deixada de fora} other {# linhas acima de 50.000 deixadas de fora}}",
-        "perGroup": "Prompts por grupo",
         "stage": "Etapa do funil",
         "cancel": "Cancelar",
         "sending": "Enviando {sent} de {total}…",
@@ -20725,16 +21187,15 @@
         "doneToast": "{count, plural, one {# prompt escrito} other {# prompts escritos}} a partir das suas palavras-chave",
         "runningTitle": "Processando {file}",
         "pastedList": "sua lista",
-        "stepWriting": "Escrevendo prompts: {written} de {groups} grupos concluídos. Você pode sair desta página.",
+        "stepWriting": "Escrevendo prompts: {written} de {groups} grupos concluídos.",
         "doneTitle": "{count, plural, one {# prompt escrito} other {# prompts escritos}} para {groups, plural, one {# grupo de palavras-chave} other {# grupos de palavras-chave}}",
-        "doneDetail": "{keywords, plural, one {# palavra-chave} other {# palavras-chave}} em {groups, plural, one {# grupo} other {# grupos}} · {covered, plural, =0 {nenhuma já monitorada} one {# já coberta por prompts monitorados} other {# já cobertas por prompts monitorados}}",
+        "doneDetail": "{keywords, plural, one {# palavra-chave} other {# palavras-chave}} em {groups, plural, one {# grupo} other {# grupos}}",
         "stop": "Parar",
         "writeNext": "Escrever próximos",
         "close": "Fechar",
         "aiLimit": "O uso de AI deste mês acabou. Os prompts escritos até agora ficam; escreva o resto quando renovar ou com mais uso de AI.",
         "stopped": "Parado. Os prompts escritos até agora ficam em Sugestões.",
         "failed": "Algo deu errado ao escrever. Os prompts escritos até agora ficam; tente Escrever próximos.",
-        "groupsLeft": "{count, plural, one {# grupo restante} other {# grupos restantes}}. Cada marca escreve até {rounds} rodadas por dia.",
         "usage": "Usa cerca de <b>{estimate}</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
         "usageSmall": "Usa menos de <b>1%</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
         "reviewButton": "Revisar",
@@ -20754,6 +21215,61 @@
           "pickAll": "Escolher todos",
           "pickNone": "Limpar",
           "track": "Monitorar"
+        },
+        "spread": {
+          "label": "Distribuição",
+          "auto": "Ansvisor escolhe",
+          "autoHint": "Grupos mais pesquisados, ou com mais palavras-chave, recebem mais prompts. Grupos pequenos podem esperar outra rodada.",
+          "mix": "Misto",
+          "mixHint": "Cada grupo recebe a mesma quantidade, então a primeira rodada mostra todos os seus tópicos.",
+          "each": "Cada palavra-chave",
+          "eachHint": "Cada palavra-chave recebe prompts próprios. As que dizem o mesmo contam como uma.",
+          "perKeyword": "Por palavra-chave",
+          "thisRound": "Nesta rodada",
+          "later": "depois",
+          "eachNote": "{keywords} palavras-chave precisam de {total} prompts. Esta rodada escreve {now}; o resto espera.",
+          "length": "Tamanho",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "lengths": {
+            "mix": "Misto",
+            "short": "Curtos",
+            "medium": "Médios",
+            "detailed": "Detalhados"
+          }
+        },
+        "keywordsUsed": "{count, plural, one {# palavra-chave usada} other {# palavras-chave usadas}}",
+        "keywordsWaiting": "{count, plural, one {# palavra-chave em espera} other {# palavras-chave em espera}}",
+        "nextHint": "A próxima rodada começa pelas palavras-chave não usadas, mesmo que você envie a mesma lista de novo. Até {rounds} rodadas por dia.",
+        "pick": {
+          "open": "Suas palavras-chave",
+          "title": "Suas palavras-chave",
+          "description": "Você pode escolher de novo palavras-chave já usadas. Os prompts que você já tem não se repetem.",
+          "search": "Buscar nas suas palavras-chave",
+          "show": "Mostrar",
+          "written": "{count, plural, one {# prompt escrito} other {# prompts escritos}}",
+          "tracked": "Já monitorada",
+          "usedRow": "Usada",
+          "unusedRow": "Em espera",
+          "volume": "{volume} buscas por mês",
+          "counts": "{all, plural, one {# palavra-chave} other {# palavras-chave}} · {used, number} usadas · {waiting, number} em espera",
+          "add": "Adicionar palavras-chave",
+          "addHint": "As novas se juntam às que você já tem. Uma palavra-chave enviada duas vezes conta uma vez.",
+          "selectPage": "Selecionar esta página",
+          "remove": "Remover",
+          "removeOne": "Remover {keyword}",
+          "removed": "{count, plural, one {# palavra-chave removida} other {# palavras-chave removidas}}",
+          "selected": "{count, plural, one {# palavra-chave selecionada} other {# palavras-chave selecionadas}}",
+          "writing": "Os prompts estão sendo escritos. Quando terminar, você pode escrever mais ou remover palavras-chave.",
+          "none": "Nenhuma palavra-chave encontrada.",
+          "unread": "Não foi possível ler suas palavras-chave.",
+          "manyHint": "Os prompts cobrem necessidades, orçamentos, lugares e etapas diferentes. Uma palavra-chave com menos perguntas reais recebe menos.",
+          "fewHint": "Começa pelas perguntas mais comuns sobre a palavra-chave.",
+          "sum": "{count, plural, one {# palavra-chave} other {# palavras-chave}} × {per, plural, one {# prompt} other {# prompts}}",
+          "states": {
+            "all": "Todas",
+            "unused": "Em espera",
+            "used": "Usadas"
+          }
         }
       },
       "edit": {
@@ -20765,16 +21281,18 @@
         "edited": "Editado"
       },
       "byTopic": {
-        "buttonTitle": "Escolha tópicos e receba 5, 10 ou 25 prompts para cada",
+        "buttonTitle": "Escolha tópicos e receba 25, 50, 100 ou 250 prompts para eles",
         "emptyButton": "Gerar por tópico",
         "title": "Gerar prompts por tópico",
-        "description": "Escolha tópicos e quantos prompts criar para cada um. Os novos prompts trazem ângulos que os prompts já monitorados do tópico ainda não cobrem. Você pode revisar e editar antes de adicionar qualquer coisa.",
+        "description": "Escolha tópicos e quantos prompts criar no total. Os novos prompts trazem ângulos que os prompts já monitorados dos tópicos ainda não cobrem. Você pode revisar e editar antes de adicionar qualquer coisa.",
         "loading": "Lendo seus tópicos",
         "topics": "Tópicos",
         "pickAll": "Selecionar tudo",
         "pickNone": "Limpar tudo",
         "tracked": "{count, plural, one {# prompt} other {# prompts}}",
-        "perTopic": "Prompts por tópico",
+        "eachTopic": "{count} por tópico",
+        "eachTopicRange": "{min}–{max} por tópico",
+        "fewestFirst": "Eles vão para os tópicos com menos prompts monitorados.",
         "pickedCount": "{topics, plural, one {# tópico selecionado} other {# tópicos selecionados}} · {prompts, plural, one {# prompt} other {# prompts}}",
         "cancel": "Cancelar",
         "generate": "Gerar",
@@ -20786,7 +21304,7 @@
         "dailyLimit": "Você usou todas as ideias de prompts de hoje. Tente novamente amanhã ou adicione prompts manualmente.",
         "topicsFailed": "Não foi possível ler seus tópicos. Tente novamente.",
         "reviewTitle": "Gerado para {topics}",
-        "reviewDescription": "Até {count} prompts novos para cada tópico selecionado, sem repetir os já monitorados. Desmarque os que não deseja, edite o texto se necessário e adicione-os.",
+        "reviewDescription": "Até {count} prompts novos para os tópicos selecionados, sem repetir os já monitorados. Desmarque os que não deseja, edite o texto se necessário e adicione-os.",
         "include": "Incluir “{text}”",
         "addSelected": "Adicionar selecionados ({count})",
         "adding": "Adicionando…",
@@ -20827,6 +21345,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "Escrito a partir de {page}, uma página que você escolheu",
         "aiAssistants": "Assistentes de IA",
         "pickedLabel": "Página escolhida",
         "pickedTooltip": "Você escolheu {page} para esta lista ({sessions} visitas nos últimos 28 dias).",
@@ -20955,6 +21474,7 @@
         "noSourceData": "Essa fonte ainda não tem nada novo para sugerir."
       },
       "picks": {
+        "noPages": "Ainda não há páginas. Elas aparecem quando a lista de páginas do seu site é lida no primeiro monitoramento.",
         "title": "Escolha de onde vêm as sugestões",
         "description": "A próxima lista é escrita só a partir destes. Um produto escolhido não precisa de dados de vendas.",
         "descriptionPages": "A próxima lista é escrita só a partir destas páginas: as perguntas que elas respondem, não suas URLs.",
@@ -20969,6 +21489,11 @@
           "pages": "Buscar páginas…"
         },
         "columns": {
+          "sitePages": {
+            "name": "Página",
+            "detail": "Citações de IA",
+            "extra": "Título"
+          },
           "categories": {
             "name": "Categoria",
             "detail": "Produtos",
@@ -21039,22 +21564,12 @@
         "promptsAdd": "Adicione uma com + e nós a acompanhamos todos os dias.",
         "topicsHint": "Assuntos que você ainda não acompanha. Adicione um e ele vem com seus próprios prompts."
       },
-      "welcome": {
-        "title": "{count} perguntas que seus compradores fazem à IA",
-        "body": "Escolha até {max} para monitorar. Fazemos essas perguntas à IA todos os dias e mostramos sua posição em relação aos concorrentes.",
-        "bodyNoLimit": "Escolha as que quer monitorar. Fazemos essas perguntas à IA todos os dias e mostramos sua posição em relação aos concorrentes.",
-        "step1": "Escolha com + as perguntas que importam para você",
-        "step2": "Perguntamos todos os dias a {platforms}",
-        "step2Any": "Perguntamos às plataformas de IA todos os dias",
-        "step3": "Veja quem é citado e o que fazer",
-        "showMe": "Mostrar",
-        "lookAround": "Vou explorar por conta própria"
-      },
       "googleKeyword": {
         "searches": "{searches}/mês",
         "tooltip": "“{keyword}” é pesquisado no Google cerca de {searches} vezes por mês ({country}). Os mecanismos de IA não divulgam seus números."
       },
       "firstPrompts": {
+        "asking": "A IA recebe a pergunta em menos de um minuto.",
         "picked": "{picked} de {goal} escolhidos",
         "hint": "Escolha as perguntas que seus compradores fariam. Cada uma é feita à IA assim que você a adiciona.",
         "platforms": "Perguntados todos os dias em {platforms}.",
@@ -21274,9 +21789,17 @@
         }
       }
     },
+    "today": {
+      "title": "Hoje",
+      "hint": "Cada círculo é uma plataforma de IA. Ele fica dourado quando a resposta de hoje chega. As pontuações são atualizadas quando o monitoramento termina.",
+      "waiting": "Na fila",
+      "arriving": "{done} de {total}",
+      "done": "Atualizado",
+      "line": "Monitoramento diário em andamento · {answered} de {total} Prompts respondidos"
+    },
     "trackNow": {
-      "count": "{count, plural, one {# prompt ainda não tem respostas} other {# prompts ainda não têm respostas}}",
-      "hint": "Eles receberão as primeiras respostas na próxima execução de monitoramento. Monitorar agora consulta os mecanismos de IA neste momento.",
+      "answered": "{answered} de {active, plural, one {# prompt} other {# prompts}} com resposta",
+      "hint": "{count, plural, one {O prompt restante recebe} other {Os # prompts restantes recebem}} as primeiras respostas no próximo rastreamento. O rastreamento imediato pergunta aos mecanismos de IA agora.",
       "track": "Monitorar agora",
       "trackLabel": "{count, plural, one {Monitorar # prompt agora} other {Monitorar # prompts agora}}",
       "starting": "Iniciando monitoramento…",
@@ -21501,12 +22024,25 @@
       "removed": "{count, plural, one {Tags removidas de # Prompt} other {Tags removidas de # Prompts}}",
       "saveFailed": "Não foi possível salvar as tags. Tente novamente."
     },
+    "bulkTopic": {
+      "bulkButton": "Tópico",
+      "title": "Mudar de tópico",
+      "lead": "{count, plural, one {Mova o Prompt para outro tópico. O rastreamento e os resultados continuam iguais.} other {Mova os # Prompts selecionados para outro tópico. O rastreamento e os resultados continuam iguais.}}",
+      "newTopic": "Novo tópico…",
+      "newName": "Nome do novo tópico",
+      "same": "{count, plural, one {O Prompt já está neste tópico.} other {Os Prompts selecionados já estão neste tópico.}}",
+      "save": "{count, plural, one {Mover # Prompt} other {Mover # Prompts}}",
+      "done": "{count, plural, one {# Prompt movido para {topic}} other {# Prompts movidos para {topic}}}",
+      "loadFailed": "Não foi possível carregar seus tópicos. Feche esta janela e tente de novo.",
+      "saveFailed": "Não foi possível mudar o tópico. Tente de novo."
+    },
     "bulkDelete": {
       "progress": "Excluindo {done} de {total} Prompts…",
       "failed": "{count, plural, one {Falha ao excluir o Prompt.} other {Falha ao excluir os Prompts.}}",
       "stopped": "{deleted} de {total} Prompts excluídos",
       "stoppedDescription": "A exclusão foi interrompida devido a um erro. {kept, plural, one {O outro Prompt voltou} other {Os outros # Prompts voltaram}} para a lista para você tentar novamente.",
-      "notDeleted": "Não foi possível excluir {kept} de {total} {total, plural, one {Prompt} other {Prompts}}."
+      "notDeleted": "Não foi possível excluir {kept} de {total} {total, plural, one {Prompt} other {Prompts}}.",
+      "tooLong": "Um prompt com histórico muito longo demorou demais para ir para a lixeira, então não foi excluído. Pause-o para parar o acompanhamento agora ou tente de novo mais tarde."
     },
     "columns": {
       "added": "Adicionado",
@@ -21526,7 +22062,8 @@
         "runs": "Execuções",
         "added": "Adicionado",
         "lastRun": "Última execução",
-        "perDay": "Frequência"
+        "perDay": "Frequência",
+        "source": "Fonte"
       },
       "picker": {
         "button": "Colunas · {count}",
@@ -21551,17 +22088,18 @@
         "metric": "Métrica",
         "location": "Localidade",
         "add": "Adicionar",
-        "locationLimit": "No máximo {count} colunas de localidade."
+        "locationLimit": "No máximo {count} colunas de localidade.",
+        "ofView": "Arraste ou use as setas para reordenar. Estas são as colunas da visualização “{name}”: suas alterações ficam quando você a atualiza."
       },
       "tips": {
         "stage": "A etapa do funil do prompt, pela intenção: TOFU (Aprender), MOFU (Comparar) ou BOFU (Escolher). Passe o mouse sobre um código para ver as perguntas. Até o volume ser analisado, um prompt adicionado de uma sugestão mostra a etapa para a qual foi escrito; os outros, um traço.",
         "status": "Novo: adicionado nas últimas 24 horas. Ativo: sendo monitorado. Pausado: não monitorado.",
         "platforms": "As plataformas de IA em que este Prompt é monitorado. Passe o cursor sobre um logo para ver o nome.",
         "work": "Seu trabalho de Conteúdo neste prompt.",
-        "visibility": "Pontuação de 0 a 100 durante o {range}: Menções 60%, Citações 25%, posição 15%.",
-        "mentions": "Com que frequência as respostas de IA mencionaram sua marca durante o {range}.",
-        "citations": "Com que frequência as respostas de IA citaram suas páginas durante o {range}.",
-        "positions": "Onde as respostas de IA mencionam sua marca, em média, durante o {range}. Menor é melhor.",
+        "visibility": "Pontuação de 0 a 100 sobre todas as respostas ({range}):\naté 60 pontos: quantas respostas citam você\naté 25 pontos: quantas usam seu site como fonte\naté 15 pontos: quão cedo você é citado\nRespostas que não citam você reduzem a pontuação.",
+        "mentions": "Quantas vezes as respostas de IA citam seu nome no total ({range}). Uma resposta pode citar mais de uma vez.",
+        "citations": "Quantas vezes as respostas de IA usam suas páginas como fonte no total ({range}). Uma resposta pode usar mais de uma.",
+        "positions": "Sua posição média nas respostas que citam você ({range}). 1 é a melhor. Respostas que não citam você não contam.",
         "citationPosition": "Onde seu site aparece entre as fontes das respostas de IA que o citam, em média, durante o {range}. 1 é a primeira fonte. Menor é melhor.",
         "volume": "A demanda mostra o quanto o tema deste Prompt é buscado no Google, em comparação com seus outros Prompts: mais barras, mais buscas. Passe o mouse sobre as barras para ver as palavras-chave do Google e suas buscas mensais. Não é uma contagem de buscas com IA.",
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
@@ -21570,7 +22108,8 @@
         "lastRun": "Quando este prompt foi verificado pela última vez.",
         "prompt": "O que as pessoas perguntam à IA.",
         "topic": "O assunto sobre o qual as pessoas perguntam à IA.",
-        "perDay": "Com que frequência este prompt é perguntado em cada plataforma: diariamente, mais de uma vez por dia ou semanalmente em um dia. Um prompt semanal conta 1/5 dos seus locais no seu plano."
+        "perDay": "Com que frequência este prompt é perguntado em cada plataforma: diariamente, mais de uma vez por dia ou semanalmente em um dia. Um prompt semanal conta 1/5 dos seus locais no seu plano.",
+        "source": "De onde o prompt foi adicionado: digitado, importado ou de uma sugestão e dos dados por trás dela. “Adicionado diretamente” significa que a fonte não foi registrada."
       },
       "improving": {
         "label": "{code} · Otimizando",
@@ -21706,6 +22245,10 @@
       },
       "movesRule": "Perdidos: os prompts listados na página Prompts perdidos, em que sua marca saiu das respostas de uma plataforma de IA ou é citada 2 ou mais posições abaixo. Ganhos: passou a ser citada em uma plataforma de IA, ou subiu 2 ou mais posições.",
       "wonTooLarge": "Ganhos não é contado em 30 dias para uma marca com mais de 1.000 prompts: escolha 7 dias.",
+      "unsteady": "Às vezes citada",
+      "unsteadyRule": "Às vezes citada: nos últimos 30 dias, uma plataforma citou sua marca em 20–80% das respostas, e em menos de 70% nos últimos 7 dias.",
+      "noneUnsteady": "Não há prompts aqui em que sua marca aparece só às vezes.",
+      "unsteadyTip": "Citada só às vezes em {platforms}: em {week} das respostas dos últimos 7 dias e {month} dos últimos 30 dias.",
       "none": "Nenhum prompt está como {label} neste intervalo.",
       "showAll": "Mostrar todo o desempenho",
       "order": "Mais atrasados primeiro: ausentes ou tardios na maioria das plataformas de IA, seguidos pela pior posição média."
@@ -21715,7 +22258,6 @@
       "title": "Mostra os prompts que uma plataforma de IA acompanha, só com os números dessa plataforma.",
       "all": "Todas as plataformas",
       "count": "· {count}",
-      "clear": "Mostrar todas as plataformas",
       "hint": "Visibility, Mentions, Citations, Positions, Runs e as contagens de Performance são só das respostas de {platform}. Escolha Todas as plataformas para juntar todas de novo.",
       "noVisibilityForLocation": "Com um local escolhido, Visibility, Mentions e Citations não são guardados por plataforma, então mostram —.",
       "failed": "Não foi possível ler os números desta plataforma. Tente de novo em instantes."
@@ -21977,7 +22519,6 @@
         "repeat": "Igual a outro prompt"
       },
       "platforms": "Monitorar em",
-      "addButton": "{count, plural, =0 {Adicionar prompts} one {Adicionar # prompt} other {Adicionar # prompts}}",
       "loadFailed": "Não foi possível carregar a biblioteca de prompts. Feche esta janela e tente de novo."
     },
     "bulkImport": {
@@ -22267,6 +22808,12 @@
       "saving": "Salvando…",
       "removePlatform": "Remover {name}"
     },
+    "addChoice": {
+      "trackNow": "Monitorar agora",
+      "justAdd": "Só adicionar",
+      "aboutLabel": "Monitorar agora ou só adicionar",
+      "about": "“Monitorar agora” pergunta aos mecanismos de IA na hora. “Só adicionar” deixa as primeiras respostas para o próximo monitoramento diário."
+    },
     "addDialog": {
       "title": "Adicionar Prompt",
       "description": "Rastreie um novo Prompt desta marca nas plataformas selecionadas.",
@@ -22276,9 +22823,6 @@
       "addToList": "Adicionar à lista",
       "readyToSave": "Pronto para salvar ({count})",
       "removeStaged": "Remover «{text}» da lista",
-      "saveAndMore": "Salvar e adicionar mais",
-      "saveAndClose": "Salvar e fechar",
-      "saveCountAndClose": "Salvar {count} e fechar",
       "duplicate": "Este Prompt já está rastreado ou na lista.",
       "similar": {
         "label": "Parece com: \"{match}\"",
@@ -22296,7 +22840,7 @@
       "title": "Editar Prompt",
       "description": "As alterações valem a partir do próximo rastreamento; os resultados anteriores continuam ligados a este Prompt.",
       "active": "Ativo — incluído nos rastreamentos",
-      "confirmDelete": "Excluir este Prompt e seu histórico de rastreamento?",
+      "confirmDelete": "Excluir este prompt? Ele fica na lixeira com o histórico por 30 dias.",
       "keep": "Manter",
       "save": "Salvar alterações",
       "updated": "Prompt atualizado.",
@@ -22320,15 +22864,11 @@
     },
     "noSearchMatch": "Nenhum Prompt corresponde à busca.",
     "filterChips": {
-      "label": "Filtros ativos",
       "chip": "{name}: {value}",
-      "remove": "Remover o filtro {name}",
       "clear": "Limpar filtros",
       "stage": "Etapa",
       "tags": "Tags",
       "work": "Trabalho",
-      "search": "Busca",
-      "searchValue": "“{text}”",
       "platform": "Plataforma"
     },
     "rowMenu": {
@@ -22336,6 +22876,7 @@
       "pause": "Pausar rastreamento",
       "resume": "Retomar rastreamento",
       "frequency": "Frequência…",
+      "topic": "Mudar de tópico…",
       "improve": "Melhorar posição…",
       "openSuggestion": "Abrir sugestão de conteúdo",
       "suggesting": "Escrevendo uma sugestão…",
@@ -22345,6 +22886,20 @@
     },
     "workFilter": {
       "all": "Todo o trabalho"
+    },
+    "scoreCard": {
+      "open": "Visibilidade {score}: como esta pontuação é formada",
+      "title": "Como esta pontuação é formada",
+      "over": "{count, plural, one {# resposta} many {# respostas} other {# respostas}} · {range}",
+      "named": "Seu nome aparece em {count} de {total} respostas.",
+      "cited": "Seu site é uma fonte em {count} de {total} respostas.",
+      "place": "Quão cedo você é citado nessas respostas.",
+      "placeAverage": "Nas respostas que citam você, sua posição média é {place}.",
+      "placeFew": "Esta parte conta pouco enquanto poucas respostas citam você.",
+      "placeNone": "Nenhuma resposta cita você ainda.",
+      "gapNamed": "Onde há mais pontos a ganhar: {count, plural, one {# resposta que não cita você} many {# respostas que não citam você} other {# respostas que não citam você}}.",
+      "gapCited": "Onde há mais pontos a ganhar: {count, plural, one {# resposta que não usa seu site como fonte} many {# respostas que não usam seu site como fonte} other {# respostas que não usam seu site como fonte}}.",
+      "gapNone": "Todas as respostas citam você e usam seu site como fonte."
     },
     "visibilityChange": {
       "up": "Visibilidade {now}/100, acima dos {before} do período anterior",
@@ -22373,8 +22928,6 @@
       "actions": "Ações",
       "citedTitle": "{cited} de {total} URLs de destino citadas em respostas de IA",
       "cited": "{cited}/{total} citadas",
-      "visibilityTitle": "Mencionada em {mentioned} de {runs} respostas ({range}) · citada em {cited}",
-      "visibilityTitleFactor": "Mencionada em {mentioned} de {runs} respostas ({range}) · citada em {cited} · fator de posição {factor}",
       "viewPositions": "Ver posições de {prompt}",
       "morePlatforms": "+{count} mais",
       "morePlatformsLabel": "Também acompanhado em: {names}",
@@ -22386,11 +22939,11 @@
       "competitionBars": "Concorrência {index} de 100"
     },
     "deleteDialog": {
-      "titleOne": "Excluir o Prompt e seu histórico?",
-      "titleMany": "Excluir {count} Prompts e seus históricos?",
-      "bodyOne": "«{text}» e seus resultados de rastreamento serão removidos.",
-      "bodyMany": "Estes Prompts e seus resultados de rastreamento serão removidos.",
-      "undoHint": "Você pode desfazer por 10 segundos.",
+      "titleOne": "Excluir este prompt?",
+      "titleMany": "Excluir {count} prompts?",
+      "bodyOne": "“{text}” deixa de ser monitorado na hora e vai para a lixeira com o histórico.",
+      "bodyMany": "Eles deixam de ser monitorados na hora e vão para a lixeira com o histórico.",
+      "undoHint": "Você pode restaurar em Configurações › Lixeira por 30 dias.",
       "keepThem": "Manter"
     },
     "bulkBar": {
@@ -22454,6 +23007,7 @@
       "title": "Frequência de monitoramento",
       "lead": "Com que frequência os prompts selecionados são perguntados em cada plataforma. Prompts semanais permitem que seu plano cubra muito mais prompts.",
       "leadDaily": "Quantas vezes por dia os prompts selecionados são perguntados em cada plataforma. A visibilidade mostra a média do dia entre as execuções.",
+      "all": "Todas as frequências",
       "daily": "Diária",
       "dailyHint": "todo dia · por volta das {time}",
       "weekly": "Semanal",
@@ -22470,6 +23024,28 @@
       "cellDaily": "{count, plural, one {Diária} other {#× por dia}}",
       "cellWeekly": "Semanal · {day}",
       "next": "Próx.: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Adicionado manualmente",
+        "import": "Importado",
+        "library": "Biblioteca de prompts",
+        "setup": "Configuração da marca",
+        "topic": "Por tópico",
+        "url": "De uma URL",
+        "paa": "As pessoas também perguntam",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Adicionado diretamente"
+      },
+      "category": "Categoria: {name}",
+      "product": "Produto: {name}",
+      "suggestedAfter": "{count, plural, one {Sugerido após # resposta} other {Sugerido após # respostas}}",
+      "filterTitle": "Mostra os prompts adicionados de uma única fonte.",
+      "loading": "Lendo as fontes…",
+      "unavailable": "Não é possível ler as fontes no momento.",
+      "none": "Nenhum prompt desta lista veio de {source}.",
+      "showAll": "Mostrar todas as fontes"
     }
   },
   "promptDemand": {
@@ -22575,6 +23151,25 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "languageLabel": "Idioma da resposta",
+      "otherLanguage": "Em outro idioma",
+      "answeredIn": "Respondida em {language}",
+      "formLabel": "Como seu nome aparece",
+      "form": {
+        "list": "Em uma lista",
+        "text": "Em uma frase",
+        "table": "Em uma tabela"
+      },
+      "label": "Na resposta",
+      "clear": "Limpar",
+      "placeLabel": "Onde seu nome aparece primeiro",
+      "place": {
+        "beginning": "No início",
+        "middle": "No meio",
+        "end": "No fim"
+      }
+    },
     "chat": {
       "leastPlatform": "Qual plataforma de IA nos menciona menos e por quê?",
       "insteadOfUs": "Quais concorrentes são mencionados em vez de nós?",
@@ -22604,6 +23199,46 @@
       "searchAnswers": "Pesquisar Prompts"
     },
     "overview": {
+      "language": {
+        "title": "Respostas em outro idioma",
+        "tip": "Respostas que vieram em um idioma diferente do prompt, citando você ou não. Respostas curtas, misturadas ou pouco claras não são marcadas, e nomes de marcas e produtos não contam. Nenhuma pontuação muda.",
+        "none": "De {read, plural, one {# resposta} other {# respostas}}, nenhuma veio em um idioma diferente do prompt.",
+        "lead": "{other, plural, one {# de {read} respostas veio} other {# de {read} respostas vieram}} em um idioma diferente do prompt.",
+        "of": "{other} de {read}",
+        "see": "Ver",
+        "seeRow": "Ver as respostas de {name} em outro idioma"
+      },
+      "naming": {
+        "language": "Idioma",
+        "view": "Visualização",
+        "where": "Onde",
+        "how": "Como"
+      },
+      "forms": {
+        "title": "Como as respostas citam você",
+        "tip": "A parcela das respostas que citam você em uma lista, em uma frase (títulos também) ou em uma tabela. Uma resposta que faz isso de duas formas conta nas duas, então a soma pode passar de 100%.",
+        "meaning": "Em uma lista ou tabela, você fica ao lado de outras marcas. Em uma frase, a resposta diz algo sobre você.",
+        "unknown": "Formato desconhecido",
+        "unknownTip": "A maioria das respostas desta plataforma chegou sem formatação, então não dá para distinguir listas e tabelas de frases.",
+        "gaps": "{count, plural, one {# prompt mostra} other {# prompts mostram}} um concorrente em uma lista ou tabela, e nunca você",
+        "show": "Mostrar",
+        "hide": "Ocultar",
+        "open": "Abrir",
+        "openPrompt": "Abrir a resposta de “{prompt}”",
+        "first": "{count, plural, one {O primeiro é mostrado.} other {Os primeiros # são mostrados.}}",
+        "failed": "Não foi possível carregar. Atualize a página para tentar de novo."
+      },
+      "place": {
+        "title": "Seu lugar na resposta",
+        "tip": "Onde seu nome aparece primeiro, por terços do texto que o leitor vê. Links e a lista de fontes não contam. Respostas com menos de 60 palavras ficam de fora. Posição é outra coisa: quantas marcas uma resposta cita antes de você.",
+        "countedFrom": "Contado desde {day}",
+        "notYet": "As respostas são contadas aqui a partir da sua próxima execução de monitoramento.",
+        "lead": "Em {share} {answers, plural, one {da # resposta que cita você} other {das # respostas que citam você}}, seu nome aparece no início.",
+        "byPlatform": "Por plataforma",
+        "withCompetitors": "Você e seus concorrentes",
+        "all": "Mostrar tudo",
+        "less": "Mostrar menos"
+      },
       "sectionLabel": "Visão geral de Menções",
       "loadError": "Não foi possível carregar a visão geral",
       "unavailable": "Os números de Menções ainda não estão disponíveis. Eles aparecerão assim que os dados de Menções forem preparados.",
@@ -22627,19 +23262,27 @@
       "kpi": {
         "totalMentions": "Total de menções",
         "totalMentionsTip": "Cada vez que as respostas mencionam {brand}: uma resposta que menciona sua marca três vezes conta como três, assim como na aba Visão geral.",
-        "totalMentionsSub": "vezes que as respostas mencionaram {brand}",
+        "totalMentionsSub": "{count, plural, one {em # resposta que menciona você} other {em # respostas que mencionam você}}",
         "mentionRate": "Taxa de menções",
         "mentionRateTip": "A porcentagem de respostas monitoradas que mencionam {brand}.",
-        "mentionRateSub": "de {count} respostas monitoradas",
+        "mentionRateSub": "{named} de {count} respostas monitoradas",
         "promptsWithMentions": "Prompts com menções",
         "promptsWithMentionsTip": "Prompts com pelo menos uma resposta mencionando {brand} neste período.",
         "promptsWithMentionsSub": "de {count} prompts monitorados",
         "netSentiment": "Sentimento líquido",
-        "netSentimentTip": "Porcentagem positiva menos a negativa das respostas que mencionam {brand}, de −100 a +100. As menções neutras são consideradas no total.",
-        "sampleTip": "{count, plural, one {Com base em {shown} resposta monitorada} other {Com base em {shown} respostas monitoradas}} neste período.",
-        "sampleTipNamed": "{count, plural, one {Com base em # resposta mencionando {brand}} other {Com base em # respostas mencionando {brand}}} neste período.",
+        "netSentimentTip": "Cada resposta que menciona {brand} tem um único tom: positivo, neutro ou negativo. A pontuação é a porcentagem positiva menos a negativa, de −100 a +100. É uma pontuação, não uma porcentagem.",
         "splitLabel": "{positive} positivo, {neutral} neutro, {negative} negativo",
-        "lowSample": "{count, plural, one {Amostra baixa · # resposta} other {Amostra baixa · # respostas}}"
+        "lowSample": "{count, plural, one {Amostra baixa · # resposta} other {Amostra baixa · # respostas}}",
+        "splitCount": "{count, plural, one {# resposta} other {# respostas}}",
+        "math": {
+          "title": "Como é calculado",
+          "average": "{times} menções ÷ {count} respostas = {average} por resposta",
+          "rate": "{part} que mencionam você ÷ {count} monitoradas = {percent}",
+          "prompts": "{part} com menção ÷ {count} monitorados = {percent}",
+          "positive": "Positivas: {part} ÷ {count} = {percent}",
+          "negative": "Negativas: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, exibido como {net}"
+        }
       },
       "sentiment": {
         "positive": "Positivo",
@@ -22681,7 +23324,7 @@
       },
       "says": {
         "title": "O que a IA diz sobre você",
-        "tip": "Os trechos em torno de {brand} nas respostas de IA mais recentes que a citam, agrupados pelo tom da resposta. Corrigir envia uma crítica para a Central de ações.",
+        "tip": "Os trechos em torno de {brand} nas respostas de IA mais recentes que a citam, agrupados pelo tom da resposta. Corrigir envia uma crítica para a Central de ações. Aqui cada resposta conta uma vez, não importa quantas vezes ela mencione você.",
         "groupsLabel": "Tom",
         "group": {
           "positive": "Elogios",
@@ -22713,6 +23356,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} aparece {mentions, plural, one {# vez} many {# vezes} other {# vezes}} em {responses, plural, one {# resposta} many {# respostas} other {# respostas}} a {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}",
       "sectionLabel": "Tabela de menções",
       "tableLabel": "Respostas que mencionam sua marca",
       "sentiment": "Sentimento",
@@ -23187,6 +23831,7 @@
     "summary": {
       "label": "Resumo",
       "citations": "{count, plural, one {<b>#</b> citação} other {<b>#</b> citações}} em {results, plural, one {# resultado monitorado} other {# resultados monitorados}}",
+      "citationsOf": "<b>{count, number}</b> de {total, plural, one {# citação} other {# citações}} em {results, plural, one {# resultado monitorado} other {# resultados monitorados}}",
       "domains": "{count, plural, one {<b>#</b> domínio} other {<b>#</b> domínios}}",
       "topSource": "a fonte mais citada é <b>{domain}</b> ({share})",
       "askWhyText": "Por que nossas citações mudaram? {summary}"
@@ -23322,6 +23967,7 @@
       "searchNoMatch": "Nada corresponde a “{query}”",
       "searchClear": "Limpar pesquisa",
       "columns": {
+        "nextStep": "O que você pode fazer",
         "rank": "Posição",
         "domain": "Domínio",
         "url": "URL",
@@ -23329,17 +23975,17 @@
         "usage": "Uso",
         "avgCitations": "Média de citações",
         "citations": "Citações",
+        "citationsTotal": "{count, number} no total",
         "addCompetitor": "Adicionar como concorrente",
         "sourceType": "Tipo de fonte",
-        "competitorAnswers": "Respostas de concorrentes",
-        "whichCompetitors": "Quais concorrentes",
-        "strength": "Força",
-        "answersFeeding": "Respostas alimentadas",
-        "alsoCitesUs": "Também cita você?"
+        "competitorAnswers": "Concorrente sim, você não",
+        "alsoCitesUs": "Você também aparece"
       },
       "openDomain": "Abrir {domain} em uma nova aba",
       "openPage": "Abrir a página citada em uma nova aba",
       "openPageTitle": "Abrir página citada",
+      "siteOnly": "Somente o endereço do site",
+      "siteOnlyHint": "Algumas plataformas, como o Google AI Mode, informam o site sem a página. As citações de todas as páginas informadas assim são contadas aqui.",
       "loadFailedTitle": "Não foi possível carregar os dados de citações",
       "loadFailedBody": "Tente novamente.",
       "retry": "Tentar novamente",
@@ -23349,17 +23995,16 @@
       "showAll": "Mostrar todos os dados",
       "noMatch": "Nenhuma citação corresponde aos seus filtros",
       "noMatchBody": "Tente ampliar o intervalo de datas ou remover filtros.",
-      "gapMethodology": "Fontes que aparecem em respostas que mencionam concorrentes, mas não você, ponderadas pelo número de fontes de cada resposta.",
+      "gapMethodology": "Conta, para cada site, as respostas que o citam e mencionam um concorrente, mas não você, e ao lado as respostas em que você aparece. Um site entra na lista a partir de 2 respostas sem você. Abra um site para ver suas páginas. Sua presença é medida nas respostas que citam a página, não no texto dela.",
       "strengthTitle": "Força {pct}%",
       "noGaps": "Nenhum domínio com lacuna para estes filtros",
-      "noGapsBody": "Todo domínio que cita um concorrente também cita você, ou ainda não há dados suficientes.",
+      "noGapsBody": "Nenhum site é citado em 2 ou mais respostas que mencionam um concorrente e não você, ou ainda não há dados suficientes.",
       "noCompetitorData": "Ainda não há dados de fontes de concorrentes",
       "noCompetitorDataBody": "Adicione concorrentes (com domínios) e deixe algumas execuções de monitoramento serem concluídas.",
       "competitor": "Concorrente",
-      "selectCompetitor": "Selecionar concorrente",
       "yes": "✓ Sim",
       "no": "✗ Não",
-      "gapList": "Lista de lacunas",
+      "gapList": "Todos os concorrentes",
       "byCompetitor": "Por concorrente",
       "howItWorks": "Como isso funciona",
       "lowVisibility": "Sua Visibilidade está baixa neste período, então esta lista pode ser ampla — concentre-se primeiro na Visibilidade básica.",
@@ -23370,15 +24015,64 @@
       "tabOutreach": "Lista de outreach",
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
+      "gaps": {
+        "rowsLabel": "Mostrar",
+        "rows": {
+          "sites": "Sites",
+          "pages": "Páginas"
+        },
+        "allPages": "Todas as páginas",
+        "status": {
+          "missing": "Você não aparece",
+          "sometimes": "Às vezes aparece",
+          "present": "Você aparece"
+        },
+        "columns": {
+          "site": "Site e suas páginas",
+          "page": "Página",
+          "status": "Você nas respostas",
+          "prompts": "Prompts"
+        },
+        "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "promptAnswers": "sem você: {missing} · com você: {present}",
+        "morePrompts": "{count, plural, one {mais # prompt} other {mais # prompts}}",
+        "pagesLoading": "Lendo as páginas…",
+        "pagesFailed": "Não foi possível ler as páginas.",
+        "noPages": "Nenhuma página para mostrar aqui.",
+        "showing": "Primeiras {shown} de {total} páginas",
+        "siteOnly": "A resposta indicou só o site, não a página",
+        "lead": "Quando a IA menciona {competitor} e não {brand}, ela se apoia mais nestes sites.",
+        "leadAny": "Quando a IA menciona um concorrente e não {brand}, ela se apoia mais nestes sites.",
+        "ask": "A IA cita {domain} em {count, plural, one {# resposta que menciona} many {# respostas que mencionam} other {# respostas que mencionam}} {competitor} e não {brand}. Quais são esses Prompts e o que devo fazer primeiro neste site?",
+        "askAny": "A IA cita {domain} em {count, plural, one {# resposta que menciona} many {# respostas que mencionam} other {# respostas que mencionam}} um concorrente e não {brand}. Quais são esses Prompts e o que devo fazer primeiro neste site?",
+        "stepHint": "Abre o Chat com a pergunta pronta",
+        "steps": {
+          "video": "Faça um vídeo sobre este tema",
+          "featurePage": "Apareça nesta página",
+          "reply": "Responda em um tópico",
+          "post": "Publique sobre este tema",
+          "feature": "Apareça neste site",
+          "write": "Escreva sobre este tema"
+        }
+      },
       "outreach": {
-        "lead": "Sites que a IA cita ao lado dos seus concorrentes, nunca ao seu lado.",
-        "method": "Os mesmos sites de Lacunas de concorrentes: citados em pelo menos 2 respostas que mencionam um concorrente e não você, e em nenhuma resposta em que você aparece. Cada linha mostra as páginas citadas, os Prompts em que foram citadas e os concorrentes mencionados. O Ansvisor lê apenas o que as respostas da IA citam, nunca dados de contato.",
+        "noFavoritesBody": "Clique na estrela ao lado de um site para mantê-lo aqui.",
+        "noFavorites": "Ainda não há sites favoritos",
+        "starFailed": "Não foi possível salvar o favorito. Tente novamente.",
+        "unstar": "Remover {domain} dos favoritos",
+        "star": "Adicionar {domain} aos favoritos",
+        "favorites": "Favoritos",
+        "all": "Todos",
+        "never": "Nunca com você",
+        "withYou": "{count, plural, one {# resposta com você} many {# respostas com você} other {# respostas com você}}",
+        "lead": "Sites que a IA cita quando menciona um concorrente e não você.",
+        "method": "Os mesmos sites de Lacunas de concorrentes: citados em pelo menos 2 respostas que mencionam um concorrente e não você. Cada linha mostra as páginas citadas, os Prompts em que foram citadas e os concorrentes mencionados. O Ansvisor lê apenas o que as respostas da IA citam, nunca dados de contato.",
         "showing": "Os {shown} primeiros de {total} sites",
         "storesOut": "Lojas e sites de empresas deixados de fora: {count}",
         "storesWhy": "Por que ficam de fora",
         "storesInfo": "Lojas, marketplaces e sites próprios de empresas vendem os próprios produtos e não destacam os de outra marca, por isso não são sites para contatar. O Ansvisor os reconhece pelo tipo do site ou pelas páginas citadas: páginas de produto e de categoria, ou títulos como “Comprar online”. Adicione um que concorra com você na página Concorrentes.",
         "empty": "Nenhum site de outreach para estes filtros",
-        "emptyBody": "Todo site citado ao lado de um concorrente também é citado onde você aparece, ou ainda não há dados suficientes.",
+        "emptyBody": "Nenhum site é citado em 2 ou mais respostas que mencionam um concorrente e não você, ou ainda não há dados suficientes.",
         "more": "+{count} a mais",
         "cited": "Citado em {count, plural, one {# resposta} other {# respostas}}",
         "columns": {
@@ -23532,8 +24226,33 @@
         "communitiesEmpty": "Nenhuma comunidade do Reddit citada com esses filtros"
       }
     },
+    "change": {
+      "tab": "Mudanças",
+      "rising": "Em alta",
+      "falling": "Em baixa",
+      "readError": "Não foi possível carregar as páginas em alta",
+      "summary": "{pages, plural, one {# página ganhou} other {# páginas ganharam}} citações · {yours} suas",
+      "summaryNone": "Nenhuma página ganhou citações",
+      "method": "Uma página aparece quando suas citações pelo menos dobraram nos últimos 7 dias de monitoramento em relação aos 7 anteriores. Ela precisa de pelo menos 5 citações em 3 dias. Só contam os prompts feitos nas duas semanas, então adicionar prompts não parece uma alta, nem uma plataforma que passa a citar mais páginas em cada resposta. Nova: citada pela primeira vez no período. Recuperando: sobe, mas ainda abaixo da melhor semana anterior. Lido das citações que o Ansvisor já armazena.",
+      "promptFilterBody": "Remova o filtro de prompt para ver quais páginas ganharam citações.",
+      "empty": "Nenhuma página dobrou suas citações na última semana",
+      "emptyBody": "Uma página aparece aqui quando a IA a cita pelo menos o dobro da semana anterior, e pelo menos 5 vezes.",
+      "times": "{times}×",
+      "firstTime": "primeira vez",
+      "fromNone": "nenhuma na semana anterior",
+      "columns": {
+        "now": "Últimos 7 dias",
+        "prev": "7 dias anteriores",
+        "gained": "Aumento"
+      },
+      "drawer": {
+        "chart": "Citações por dia, últimos {days} dias. Os últimos 7 dias de monitoramento em verde; um dia sem execução, tracejado.",
+        "whereTitle": "Onde subiu",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# plataforma} other {# plataformas}}",
+        "readError": "Não foi possível carregar onde a página subiu"
+      }
+    },
     "decay": {
-      "tab": "Queda",
       "readError": "Não foi possível carregar a queda de citações",
       "filter": {
         "all": "Todas as páginas",
@@ -23547,19 +24266,22 @@
       },
       "status": {
         "stopped": "Parou",
-        "fading": "Em queda"
+        "fading": "Em queda",
+        "new": "Nova",
+        "rising": "Em alta",
+        "recovering": "Recuperando"
       },
       "summary": "{pages, plural, one {# página perdeu} other {# páginas perderam}} citações · {yours} suas · {lost, plural, one {# citação} other {# citações}} a menos por semana",
       "summaryNone": "Nenhuma página perdeu citações",
-      "method": "Uma página aparece quando suas citações caíram pela metade ou mais em relação à melhor semana dela no período. Essa semana precisa de pelo menos 5 citações em 3 dias. As citações são comparadas por resposta, então menos prompts ou uma execução perdida não contam como queda, e dias sem monitoramento são ignorados. Páginas citadas pela primeira vez nos últimos 14 dias de monitoramento são novas e não são avaliadas. Parou: sem citações nos últimos 7 dias de monitoramento. Lido das citações que o Ansvisor já armazena.",
+      "method": "Uma página aparece quando suas citações caíram pela metade ou mais em relação à melhor semana dela no período. Essa semana precisa de pelo menos 5 citações em 3 dias. As citações são comparadas por resposta, então adicionar ou remover prompts ou uma execução perdida não contam como queda, e dias sem monitoramento são ignorados. Uma plataforma que passa a citar menos páginas em cada resposta também não é uma queda. Páginas citadas pela primeira vez nos últimos 14 dias de monitoramento são novas e não são avaliadas. Parou: sem citações nos últimos 7 dias de monitoramento. Lido das citações que o Ansvisor já armazena.",
       "window": {
         "widened": "Mostrando os últimos 28 dias: um período mais curto não basta para ver uma queda.",
         "capped": "Mostrando os últimos 90 dias."
       },
-      "promptFilter": "A queda considera todos os prompts",
+      "promptFilter": "Esta lista considera todos os prompts",
       "promptFilterBody": "Remova o filtro de prompt para ver quais páginas perderam citações.",
       "notEnoughDays": "Ainda não há dias de monitoramento suficientes",
-      "notEnoughDaysBody": "A queda compara duas semanas de monitoramento. Volte após 14 dias de monitoramento ou escolha um período maior.",
+      "notEnoughDaysBody": "Esta lista compara duas semanas de monitoramento. Volte após 14 dias de monitoramento ou escolha um período maior.",
       "empty": "Nenhuma página perdeu citações neste período",
       "emptyBody": "Toda página que a IA citou pelo menos 5 vezes em uma semana ainda é citada a pelo menos metade desse ritmo. Tente 90 dias para olhar mais para trás.",
       "columns": {
@@ -24170,6 +24892,26 @@
       "unclassified": "{count, plural, one {# card não tem link de comerciante e não está} other {# cards não têm link de comerciante e não estão}} na distribuição.",
       "empty": "Nenhum card dos seus produtos direciona a um comerciante neste período."
     },
+    "priceDifferences": {
+      "title": "Preços diferentes do seu catálogo",
+      "description": "Seus produtos cujo preço em uma resposta de IA não é o do seu catálogo, nos últimos {days} dias.",
+      "infoLabel": "Como os preços são comparados",
+      "info": "Só contam os cards que levam ao seu próprio site, não os de revendedores ou marketplaces. Os preços são comparados na moeda de cada país, e tanto o seu preço quanto o promocional contam como certos. Diferenças de 1% ou menos não contam. Respostas anteriores à última mudança do seu preço são ignoradas. Produtos associados ao seu catálogo só por um nome parecido não contam.",
+      "higher": "{amount} a mais · {percent}",
+      "lower": "{amount} a menos · {percent}",
+      "inAnswer": "Na resposta de IA",
+      "inCatalog": "No seu catálogo",
+      "sale": "preço promocional",
+      "openAnswer": "Abrir resposta",
+      "openAnswerLabel": "Abrir a resposta que mostra {product}",
+      "openPage": "Página do produto",
+      "openPageLabel": "Abrir {product} no seu site em uma nova aba",
+      "days": "em {count, plural, one {# dia} other {# dias}} dos últimos {days}",
+      "empty": "Os preços nas respostas de IA batem com o seu catálogo.",
+      "nothingCompared": "Nenhuma resposta de IA mostrou um preço para comparar nos últimos {days} dias.",
+      "failed": "Não foi possível ler os preços agora.",
+      "more": "{count, plural, one {Mais # produto está diferente.} other {Mais # produtos estão diferentes.}}"
+    },
     "resellerPrices": {
       "title": "Revendedores mais baratos que você",
       "description": "Seus produtos vendidos em outros locais por pelo menos {percent} a menos do que o menor preço na sua loja, na mesma moeda, no período selecionado.",
@@ -24180,6 +24922,23 @@
       "untitled": "Produto sem título",
       "unknownMerchant": "Lojista desconhecido",
       "openLink": "Abrir {merchant} em uma nova aba"
+    },
+    "soldOut": {
+      "title": "Produtos esgotados que a IA recomenda",
+      "description": "Em respostas de IA nos últimos {days} dias, mas sem estoque. Os com mais respostas primeiro.",
+      "infoLabel": "Como os produtos esgotados são encontrados",
+      "info": "Um produto só aparece quando todos os tamanhos e cores estão esgotados no seu catálogo. Pré-venda e encomenda contam como em estoque. Ele sai da lista quando o catálogo o tem de novo em estoque. Só contam as respostas dadas depois que ele esgotou. Produtos associados ao seu catálogo só por um nome parecido não contam.",
+      "answers": "{count, plural, one {# resposta} other {# respostas}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {mais # pergunta} other {mais # perguntas}}",
+      "alternatives": "Parecidos, em estoque:",
+      "noAlternatives": "Nenhum outro produto da categoria está em estoque.",
+      "stockAsOf": "Estoque de {date}: a fonte deste produto não foi lida por completo desde então.",
+      "openPageLabel": "Abrir {product} no seu site em uma nova aba",
+      "empty": "Nenhuma resposta de IA mostrou um produto depois que ele esgotou.",
+      "nothingShown": "Nenhuma resposta de IA mostrou um produto com correspondência exata no seu catálogo nos últimos {days} dias.",
+      "failed": "Não foi possível ler o estoque agora.",
+      "more": "{count, plural, one {Mais # produto está esgotado.} other {Mais # produtos estão esgotados.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT nos EUA",
@@ -24517,7 +25276,9 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Meta",
       "trend": "Tendência",
+      "notes": "Notas",
       "shareOfVoice": "Share of Voice",
       "competitors": "Concorrentes",
       "topicPerformance": "Tópicos",
@@ -24624,6 +25385,7 @@
     "executiveSummary": "Resumo executivo",
     "kpi": {
       "visibilityScore": "Pontuação de Visibilidade",
+      "visibilityRate": "Taxa de Visibilidade",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts com menção",
       "promptsWithMentionSub": "{visible} de {total} Prompts",
@@ -24640,6 +25402,7 @@
     "noData": "Sem dados para este período.",
     "you": "(você)",
     "kpiCitationsNote": "\"Citações da marca\" contabiliza as citações do seu próprio site em respostas de IA.",
+    "samePromptsNote": "As variações comparam apenas os Prompts respondidos nos dois períodos: {same}. Novos neste período: {added}. Sem resposta neste período: {dropped}.",
     "leaderboardRankNote": "Classificado pela pontuação de Visibilidade. Marcas mencionadas em menos de {min} prompts são listadas por último como Amostra baixa.",
     "lowSample": "Amostra baixa",
     "lowSampleTip": "Mencionada em menos de {min} prompts neste período: poucas respostas para classificar.",
@@ -24649,7 +25412,10 @@
     "newestFirst": "Mais recentes primeiro.",
     "citationEvidence": "Evidências de citações",
     "citationEvidenceDescription": "As URLs mais citadas pelas respostas de IA neste período e quais Prompts monitorados as exibiram.",
-    "newCount": "+{count} novas"
+    "newCount": "+{count} novas",
+    "notes": "Notas",
+    "notesHint": "O que aconteceu fora das respostas rastreadas neste período, conforme anotado pela equipe. É contexto, não uma causa medida.",
+    "goal": "Meta"
   },
   "reportShare": {
     "title": "Compartilhar este relatório",
@@ -25522,7 +26288,12 @@
         "integration": "Integrações",
         "share": "Links de compartilhamento",
         "notification": "Notificações",
-        "agent": "Agentes e habilidades"
+        "agent": "Agentes e habilidades",
+        "content": "Conteúdo",
+        "suggestion": "Sugestões",
+        "site_audit": "Auditoria do site",
+        "export": "Exportações de arquivos",
+        "import": "Importações"
       },
       "columns": {
         "when": "Quando",
@@ -25646,6 +26417,29 @@
           "run_ended": "Executou o agente {name}",
           "run_ended_deleted": "Executou um agente excluído depois",
           "skill_used": "Usou a habilidade {name}"
+        },
+        "export": {
+          "downloaded": "Exportou dados para um arquivo",
+          "sent": "Exportou dados para {app}"
+        },
+        "import": {
+          "added": "Importou dados"
+        },
+        "content": {
+          "written": "Encomendou conteúdo"
+        },
+        "suggestion": {
+          "accepted": "Aceitou sugestões",
+          "accepted_prompt": "Aceitou {count, plural, one {# sugestão de Prompt} other {# sugestões de Prompts}}",
+          "accepted_topic": "Aceitou {count, plural, one {# sugestão de tópico} other {# sugestões de tópicos}}",
+          "accepted_opportunity": "Aceitou {count, plural, one {# oportunidade de conteúdo} other {# oportunidades de conteúdo}}",
+          "dismissed": "Dispensou sugestões",
+          "dismissed_prompt": "Dispensou {count, plural, one {# sugestão de Prompt} other {# sugestões de Prompts}}",
+          "dismissed_topic": "Dispensou {count, plural, one {# sugestão de tópico} other {# sugestões de tópicos}}",
+          "dismissed_opportunity": "Dispensou {count, plural, one {# oportunidade de conteúdo} other {# oportunidades de conteúdo}}"
+        },
+        "site_audit": {
+          "started": "Iniciou uma auditoria do site de {count, plural, one {# página} other {# páginas}}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25653,7 +26447,9 @@
       "via": {
         "dashboard": "Pelo painel",
         "api": "Pela Public API",
-        "mcp": "Pelo MCP"
+        "mcp": "Pelo MCP",
+        "chat": "Pelo Chat",
+        "agent": "Por um agente"
       },
       "areaGroups": {
         "access": "Segurança e acesso",
@@ -25690,7 +26486,42 @@
         "agent": "Iniciado por outro agente"
       },
       "runSkills": "{count, plural, one {Habilidade: {list}} other {Habilidades: {list}}}",
-      "skillPickedByChat": "Escolhida pelo Chat"
+      "skillPickedByChat": "Escolhida pelo Chat",
+      "contentKinds": {
+        "page": "Nova página",
+        "optimization": "Otimização de página",
+        "edits": "{count, plural, one {# edição} other {# edições}}",
+        "brief": "Briefing de conteúdo",
+        "faqs": "Perguntas frequentes para {count, plural, one {# página} other {# páginas}}",
+        "ads": "{count, plural, one {# rascunho de anúncio} other {# rascunhos de anúncios}}"
+      },
+      "transferRows": "{count, plural, one {# linha} other {# linhas}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Sugestões",
+        "topics": "Tópicos",
+        "fanouts": "Fan-outs",
+        "answers": "Respostas",
+        "citations": "Citações",
+        "mentions": "Menções",
+        "competitors": "Concorrentes",
+        "products": "Produtos",
+        "traffic": "Tráfego de IA",
+        "audit": "Auditoria do site",
+        "opportunities": "Oportunidades de conteúdo",
+        "content": "Conteúdo",
+        "signals": "Sinais",
+        "actions": "Ações",
+        "reports": "Relatórios",
+        "dashboards": "Painéis",
+        "ads": "Anúncios",
+        "chat": "Chat",
+        "activity_log": "Registro de atividades",
+        "keywords": "Palavras-chave",
+        "business_hub": "Business Hub",
+        "bot_logs": "Logs de bots de IA",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Stream para o seu SIEM",
@@ -26113,7 +26944,7 @@
       "new": "Novo",
       "description": "Saiba quando os números de uma marca ou de um concorrente mudam bruscamente em uma plataforma de IA. Verificado uma vez por dia após a última execução da marca: os últimos 3 e 7 dias em comparação com os 28 dias anteriores, então um dia atípico nunca gera alerta.",
       "infoLabel": "Como as mudanças são encontradas",
-      "info": "Cada plataforma de IA é comparada separadamente. Uma mudança é avisada uma vez; a mesma variação não é avisada de novo por 7 dias. Uma janela com poucas respostas não é comparada.",
+      "info": "Cada plataforma de IA é comparada separadamente. Só contam os prompts consultados nos dois períodos, então adicionar ou pausar prompts não aparece como mudança. Uma mudança é avisada uma vez; a mesma variação não é avisada de novo por 7 dias. Uma janela com poucas respostas não é comparada.",
       "competitorsTracked": "{count, plural, =0 {Nenhum concorrente monitorado} one {# concorrente monitorado} other {# concorrentes monitorados}}",
       "toggle": "Alertas de mudança para {brand}",
       "on": "Ativado",
@@ -26200,7 +27031,6 @@
       "label": "Idioma",
       "automatic": "Automático ({language})",
       "hint": "O idioma das telas do Ansvisor, apenas para você. O idioma do conteúdo das suas marcas não muda.",
-      "loading": "Carregando idiomas…",
       "moreSoon": "Mais idiomas estão a caminho.",
       "preview": "A equipe e as versões de teste também visualizam os idiomas que ainda não têm tradução. O texto ausente é exibido em inglês.",
       "saved": "Idioma salvo",
@@ -26389,6 +27219,10 @@
     "planAddOns": {
       "title": "Adicione mais ao seu plano",
       "slots": {
+        "contactTitle": "Mais rastreamento",
+        "contact": "Precisa de mais slots ou de outra plataforma? Diga quantos: nós os incluímos no seu contrato.",
+        "max": "Até {max} slots extras por plataforma aqui. Precisa de mais? Faremos uma proposta.",
+        "contactUs": "Fale conosco",
         "title": "Compre slots extras",
         "description": "O plano {plan} inclui {included} slots em cada plataforma padrão. Escolha slots extras em qualquer plataforma; você pode reduzir qualquer um deles até 0.",
         "descriptionNone": "Escolha slots extras em qualquer plataforma; você pode reduzir qualquer um deles até 0.",
@@ -26463,6 +27297,8 @@
         "brands": "{count, plural, =0 {Nenhuma marca extra} one {# marca extra} other {# marcas extras}}",
         "dueToday": "A pagar hoje",
         "dueTodayNote": "O restante deste período para slots, monitoramento extra e marcas, e um pacote de conteúdo integral.",
+        "dueTodayPacks": "Cobrado uma única vez, integralmente.",
+        "dueTodayPlan": "O restante deste período para slots, monitoramento extra e marcas.",
         "slots": "Slots de {platform}",
         "slotsValue": "{slots} (+{extra} adicionados)",
         "volumeDiscount": "Desconto por volume ({percent}%)",
@@ -26505,7 +27341,7 @@
         "trial": "Os complementos podem ser comprados depois que seu plano começar.",
         "no_plan": "Os complementos podem ser comprados enquanto seu plano estiver ativo.",
         "ending": "Seu plano está programado para terminar. Mantenha seu plano para alterar os complementos.",
-        "contact_sales": "Este nível é vendido pela nossa equipe de vendas.",
+        "contact_sales": "Para esse volume de rastreamento, fale conosco: faremos uma proposta.",
         "unavailable": "Este complemento não pode ser comprado no momento.",
         "below_usage": "Você usa {prompts} locais de Prompts e {brands} marcas; os novos limites são {limitPrompts} e {limitBrands}. Pause Prompts ou remova marcas primeiro.",
         "payment_failed": "O pagamento não foi concluído.",
@@ -26522,14 +27358,15 @@
         "slots": "Monitoramento extra de {platform}",
         "slotsCount": "{slots} slots",
         "remove": "Remover {item}",
-        "discount": "Desconto por volume de {percent}% no monitoramento extra, já incluído nos preços acima.",
         "discountDrops": "Seu desconto por volume cai de {from}% para {to}%, então os preços acima aumentam.",
         "brands": "{count, plural, one {# marca} other {# marcas}} · {price} cada",
         "total": "Total {interval, select, year {anual} other {mensal}} a partir da próxima renovação <b>{price}</b>",
         "undoAll": "Desfazer todas as alterações",
         "dueToday": "A pagar hoje: os itens adicionados pelo restante deste período, exibidos em Revisar e pagar.",
         "dueTodayAmount": "A pagar hoje: <b>{price}</b> pelos itens adicionados, pelo restante deste período.",
-        "dueTodayUntil": "A pagar hoje: <b>{price}</b>, só pelos dias que faltam até {date}. A partir de {date}, você paga o total {interval, select, year {anual} other {mensal}} acima."
+        "dueTodayUntil": "A pagar hoje: <b>{price}</b>, só pelos dias que faltam até {date}. A partir de {date}, você paga o total {interval, select, year {anual} other {mensal}} acima.",
+        "dueTodayPacks": "A pagar hoje: <b>{price}</b>, cobrado uma única vez, integralmente.",
+        "dueTodayMixed": "A pagar hoje: <b>{price}</b>, pelo restante deste período para os itens adicionados ao plano, e pacotes de conteúdo integrais."
       }
     },
     "cancelsOn": "A assinatura termina em {date}",
@@ -29129,6 +29966,65 @@
         "self": "Essa entrada é a que você está usando para se conectar. Removê-la deixaria você de fora.",
         "not_found": "Esse endereço não está mais na lista."
       }
+    },
+    "trash": {
+      "title": "Lixeira",
+      "tip": "O que está na lixeira não aparece em nenhum outro lugar: nem em listas, contagens, pontuações, exportações, API, MCP ou Chat. Não é monitorado e não conta no seu plano.",
+      "description": "Prompts, tópicos e conteúdos excluídos ficam aqui por {days} dias e depois são excluídos para sempre.",
+      "managersOnly": "Só administradores e gerentes podem ver e restaurar o que foi excluído.",
+      "loading": "Carregando a lixeira",
+      "loadFailed": "Não foi possível carregar a lixeira.",
+      "retry": "Tentar de novo",
+      "empty": "A lixeira está vazia",
+      "emptyHint": "Quando você exclui um prompt, um tópico ou um conteúdo, ele espera aqui por {days} dias.",
+      "allBrands": "Todas as marcas",
+      "brand": "Marca",
+      "kinds": "Mostrar",
+      "tabs": {
+        "all": "Tudo",
+        "prompt": "Prompts",
+        "topic": "Tópicos",
+        "content": "Conteúdo"
+      },
+      "search": "Buscar na lixeira",
+      "closeSearch": "Fechar busca",
+      "noMatch": "Nada na lixeira corresponde.",
+      "columns": {
+        "item": "Excluído",
+        "deleted": "Excluído por",
+        "left": "Tempo restante",
+        "actions": "Ações"
+      },
+      "pickAll": "Selecionar tudo",
+      "pick": "Selecionar {title}",
+      "picked": "{count, plural, one {# selecionado} other {# selecionados}}",
+      "clearPicked": "Limpar seleção",
+      "restore": "Restaurar",
+      "deleteNow": "Excluir agora",
+      "deleteNowItem": "Excluir {title} para sempre",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Tópico",
+        "content": "Conteúdo"
+      },
+      "topicPrompts": "{count, plural, =0 {não tinha prompts} one {tinha # prompt} other {tinha # prompts}}",
+      "untitled": "Sem título",
+      "formerMember": "Ex-membro",
+      "daysLeft": "{count, plural, one {# dia} other {# dias}}",
+      "capped": "{count, plural, one {O último item excluído é mostrado.} other {Os últimos # itens excluídos são mostrados.}}",
+      "restored": "{count, plural, one {# item restaurado} other {# itens restaurados}}",
+      "restoredWaiting": "{count, plural, one {Um prompt espera uma vaga: seu plano não tem espaço para monitorá-lo.} other {# prompts esperam uma vaga: seu plano não tem espaço para monitorá-los.}}",
+      "restoredNoTopic": "{count, plural, one {Um prompt ficou sem tópico, porque o tópico dele foi excluído.} other {# prompts ficaram sem tópico, porque os tópicos deles foram excluídos.}}",
+      "restoreFailed": "{count, plural, one {Não foi possível restaurar # item.} other {Não foi possível restaurar # itens.}}",
+      "restoreRole": "Sua função permite excluir, mas não restaurar. Peça a um administrador para restaurar.",
+      "restoreTooLong": "O histórico é muito longo e a restauração demorou demais. O item continua na lixeira; tente de novo mais tarde.",
+      "deletedNow": "{count, plural, one {# item excluído para sempre} other {# itens excluídos para sempre}}",
+      "deleteFailed": "{count, plural, one {Não foi possível excluir # item.} other {Não foi possível excluir # itens.}}",
+      "confirmTitle": "{count, plural, one {Excluir para sempre?} other {Excluir # itens para sempre?}}",
+      "confirmOne": "“{title}” e tudo o que está guardado com ele são excluídos agora. Não dá para desfazer.",
+      "confirmMany": "Os itens e tudo o que está guardado com eles são excluídos agora. Não dá para desfazer.",
+      "keep": "Manter",
+      "undo": "Desfazer"
     }
   },
   "brands": {
@@ -29229,6 +30125,47 @@
         "hint": "Opcional: um feed de produtos do Google (XML) ou uma exportação CSV da sua loja, lido todos os dias. Você também pode adicioná-lo depois em Configurações › Integrações › Catálogo de produtos.",
         "add": "Adicionar feed e começar a monitorar",
         "skip": "Pular e começar a monitorar"
+      },
+      "copy": {
+        "label": "Copiar a configuração de <optional>(opcional)</optional>",
+        "about": "Copiar a configuração de outra marca",
+        "tip": "Só aparecem as marcas que você pode abrir, e a marca de origem nunca muda. Conexões, chaves, fatos da marca, resultados, conteúdo e membros não são copiados. Você vê tudo o que foi copiado nas próximas etapas, antes de salvar.",
+        "none": "Começar do zero",
+        "search": "Buscar marcas",
+        "noBrand": "Nenhuma marca encontrada",
+        "loading": "Lendo a configuração…",
+        "failed": "Não é possível ler a configuração dessa marca agora. Escolha-a de novo ou comece do zero.",
+        "what": "O que copiar",
+        "part": {
+          "topics": "Tópicos",
+          "competitors": "Concorrentes",
+          "markets": "Plataformas e países",
+          "rules": "Regras de conteúdo",
+          "alerts": "Alertas",
+          "columns": "Colunas da tabela",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# tópico} other {# tópicos}}",
+          "competitors": "{count, plural, one {# concorrente} other {# concorrentes}}",
+          "markets": "{platforms, plural, one {# plataforma} other {# plataformas}} · {countries, plural, one {# país} other {# países}}",
+          "rules": "{count, plural, one {# regra} other {# regras}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Nada para copiar"
+        },
+        "marketsTip": "O país principal passa a ser o que você escolher abaixo. Cada país a mais usa uma localização a mais por prompt.",
+        "rulesTip": "Regras de conteúdo, fontes confiáveis e regras para sugestões de prompts. Os termos próprios da marca não são copiados.",
+        "promptsTip": "Você vê cada prompt na etapa Prompts e desmarca os que não quer. Prompts pausados ficam de fora.",
+        "promptsMaxTip": "Você vê os primeiros {count} prompts na etapa Prompts e desmarca os que não quer. Prompts pausados ficam de fora.",
+        "was": "Antes: {text}",
+        "topicsNote": "Copiado de {brand}, com o nome desta marca no lugar do antigo. Desmarque o que não quiser.",
+        "promptsFit": "Seu plano tem espaço para {fit} destes {count, plural, one {# prompt} other {# prompts}}, então {fit} estão marcados. Os que você marcar a mais são salvos em espera.",
+        "promptsAll": "Copiados de {brand}, e todos cabem no seu plano. Desmarque os que não quiser.",
+        "noTopic": "Sem tópico",
+        "selfLeftOut": "{name} ficou de fora, porque é esta própria marca.",
+        "alsoTitle": "Também copiado de {brand}",
+        "alsoMarkets": "Os prompts são monitorados em {platforms, plural, one {# plataforma} other {# plataformas}}, países: {countries}.",
+        "applyFailed": "Não foi possível copiar tudo. Você pode definir em Configurações: {what}."
       }
     },
     "description": "Gerencie todas as marcas que você monitora nas plataformas de IA.",
@@ -30024,6 +30961,10 @@
         "name": "OpenCart",
         "description": "Os produtos da sua loja, lidos com o login dela."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "Os produtos da sua loja, lidos com o login dela."
+      },
       "magento": {
         "name": "Magento",
         "description": "Os produtos da sua loja, lidos com o login dela."
@@ -30234,6 +31175,7 @@
       "plan": "Plano",
       "status": "Status",
       "brands": "Marcas",
+      "prompts": "Prompts monitorados",
       "answers": "Respostas de IA",
       "aiUses": "Usos de IA",
       "estCost": "Custo est.",
@@ -30390,7 +31332,7 @@
       "empty": "Nenhuma marca ainda.",
       "columns": {
         "brand": "Marca",
-        "status": "Status",
+        "prompts": "Prompts monitorados",
         "answers": "Respostas de IA",
         "aiUses": "Usos de IA",
         "content": "Rascunhos de conteúdo",
@@ -30401,6 +31343,8 @@
       "paused": "Pausada pelo cliente",
       "notTied": "Sem marca vinculada (Chat, briefs)",
       "stopped": "Parada pelo Ansvisor",
+      "lastAnswer": "última: {date}",
+      "stoppedNote": "Uma marca parada ou pausada não custa mais nada. Os números são o que ela usou nos últimos {days} dias, antes de parar.",
       "actionsLabel": "Parar ou reativar",
       "stop": "Parar",
       "start": "Reativar",
@@ -30462,15 +31406,14 @@
         },
         "site_audit": {
           "name": "Auditoria do site",
-          "note": "Configuração do cliente: Configurações › Auditoria do site",
+          "note": "O limite também conta as auditorias iniciadas pelo cliente. Desativar interrompe só as automáticas.",
           "runs": "Na programação do cliente"
         }
       },
       "noCap": "Sem limite",
       "capLabel": "Limite mensal de {job}",
       "switchLabel": "{job} ativada",
-      "perBrand": "Por marca",
-      "customer": "Cliente",
+      "sentimentOff": "Desativado em {off} de {total, plural, one {# marca} other {# marcas}} · ajustar por marca",
       "footer": "Desativada: a tarefa não roda para esta conta. Um limite a interrompe pelo resto do mês (oportunidades, tarefas ou execuções, conforme cada tarefa conta). O monitoramento em si é controlado por Parar em cada marca.",
       "save": "Salvar",
       "saving": "Salvando…",
@@ -30488,6 +31431,29 @@
       "planOnly": "Só contas Growth e Enterprise podem ter mais de uma execução por dia.",
       "saved": "Os prompts agora podem rodar até {runs} vezes por dia.",
       "turnedOff": "Execuções por dia desativado: cada prompt roda uma vez por dia."
+    },
+    "promptWriting": {
+      "title": "Escrita de prompts",
+      "description": "Prompts que a IA escreve quando alguém desta conta pede: por tópico, a partir de palavras-chave e ao buscar novos prompts.",
+      "used": "{used} de {limit} escritos neste mês · recomeça em {date}",
+      "source": "Origem",
+      "prompts": "Prompts",
+      "cost": "Custo para nós",
+      "sources": {
+        "find": "Buscar novos prompts",
+        "topics": "Por tópico",
+        "keywords": "Palavras-chave próprias"
+      },
+      "total": "Total",
+      "monthly": "Por mês",
+      "planDefault": "Plano: {count, number}",
+      "extra": "Extra neste mês",
+      "on": "Ativada",
+      "off": "Desativada",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "invalid": "Digite um número inteiro de até {max, number}.",
+      "note": "Deixe o mês vazio para usar o número do plano. O extra termina em {date}. Desativada, a escrita para; nada é excluído."
     },
     "weeklyTracking": {
       "title": "Monitoramento semanal",
@@ -30519,9 +31485,11 @@
       "saved": "{limit} definido como {value}.",
       "reset": "{limit} voltou ao padrão do plano.",
       "note": "Reduzir um limite não remove nada que o cliente já adicionou; ele só não pode adicionar mais até ficar abaixo do limite. Os complementos comprados são somados.",
+      "platformsPick": "Plataformas que esta conta pode acompanhar",
+      "platformsHint": "Elas são oferecidas aos novos prompts. Um prompt mantém as plataformas dele: a que você remover aqui deixa de ser consultada a partir da próxima execução; a que você adicionar precisa ser escolhida nesse prompt.",
       "rows": {
         "maxBrands": "Marcas",
-        "maxPrompts": "Prompts",
+        "maxPrompts": "Prompts monitorados",
         "maxPlatforms": "Plataformas de IA",
         "maxTeamMembers": "Membros da equipe",
         "maxDomainsPerBrand": "Domínios por marca"
@@ -30641,6 +31609,10 @@
       "accountStarted": "Reativou a conta ({status})",
       "automationChanged": "Alterou as tarefas automáticas",
       "dailyRunsChanged": "Alterou as execuções por dia de {from} para {to}",
+      "promptWritingOn": "Ativou a escrita de prompts",
+      "promptWritingOff": "Desativou a escrita de prompts",
+      "promptWritingMonthly": "Alterou os prompts escritos por mês de {from, plural, =-1 {padrão do plano} other {{from, number}}} para {to, plural, =-1 {padrão do plano} other {{to, number}}}",
+      "promptWritingExtra": "Alterou os prompts extras deste mês de {from, number} para {to, number}",
       "weeklyTrackingChanged": "Alterou o monitoramento semanal de {from, select, on {ativado} off {desativado} other {padrão do plano}} para {to, select, on {ativado} off {desativado} other {padrão do plano}}",
       "limitChanged": "Alterou {limit} de {from} para {to}",
       "ssoConnected": "Conectou o login corporativo ({domains})",
@@ -31367,8 +32339,7 @@
       "connect_hubspot": "Conectar o HubSpot",
       "see_integrations": "Ver outras opções",
       "add_prompts": "Adicionar os prompts sugeridos",
-      "review_first": "Revisar antes",
-      "add_prompts_count": "{count, plural, one {Adicionar # prompt sugerido} other {Adicionar # prompts sugeridos}}",
+      "review_first": "Ver as sugestões",
       "add_competitors": "Adicionar os concorrentes sugeridos",
       "choose": "Escolher",
       "open_shelf": "Abrir as prateleiras",
@@ -31399,7 +32370,7 @@
       "connect_hubspot": "Conectar",
       "see_integrations": "Ver",
       "add_prompts": "Adicionar",
-      "review_first": "Revisar",
+      "review_first": "Sugestões",
       "add_competitors": "Adicionar",
       "choose": "Escolher",
       "open_shelf": "Abrir",
@@ -31461,7 +32432,6 @@
       "default": "Nossa escolha para começar. Quando os dados de busca dos seus prompts chegarem, recomendaremos com base neles."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# sugestão de prompt pronta} other {# sugestões de prompts prontas}}",
       "backToPlaybook": "Voltar ao meu playbook",
       "inProgress": "Em andamento",
       "seeSteps": "Ver as etapas desta rota",
@@ -31489,9 +32459,6 @@
       "assignedTo": "Atribuído a {name}",
       "unassignDone": "Agora ninguém está com este passo",
       "assignFailed": "Não foi possível atribuir o passo. Tente novamente.",
-      "promptsAdded": "{count, plural, one {# prompt adicionado} other {# prompts adicionados}}",
-      "promptsAddFailed": "Não foi possível adicionar os prompts. Tente novamente.",
-      "promptsNoneLeft": "Essas sugestões já foram adicionadas ou dispensadas.",
       "connectAbout": "Conecte aqui. A etapa se marca sozinha assim que a conexão estiver ativa.",
       "started": "Playbook iniciado",
       "startFailed": "Não foi possível iniciar o playbook. Tente novamente.",
@@ -31540,6 +32507,105 @@
         "name": "Mais cadastros vindos da IA",
         "about": "Seja citado em mais respostas de IA sobre apps como o seu e transforme as visitas em cadastros.",
         "measure": "Medido por: cadastros de visitas da IA"
+      }
+    },
+    "fill": {
+      "title": "Preencha {count, plural, one {sua # vaga livre} other {suas # vagas livres}}",
+      "about": "Sugerimos como dividi-las conforme a origem dos seus prompts. Mude os números como quiser; o total continua o mesmo.",
+      "capped": "Você tem {free} vagas livres, e uma lista preenche até {count}.",
+      "tomorrow": "Amanhã",
+      "tomorrowNote": "Os fan-outs e as perguntas de acompanhamento vêm das respostas aos seus próprios prompts, então escrevemos esses prompts depois do próximo monitoramento diário. As vagas deles ficam guardadas, não bloqueadas: você pode usá-las para qualquer coisa.",
+      "sources": {
+        "catalog": {
+          "name": "Seus produtos",
+          "about": "Perguntas que os compradores fazem sobre suas categorias e produtos"
+        },
+        "keywords": {
+          "name": "Palavras-chave e tópicos",
+          "about": "O que as pessoas pesquisam no Google sobre seus tópicos"
+        },
+        "own": {
+          "name": "Sua própria lista",
+          "about": "Prompts que você cola ou envia na próxima etapa"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "Buscas que já trazem pessoas ao seu site"
+        },
+        "fanout": {
+          "name": "Fan-outs do ChatGPT",
+          "about": "Buscas que o ChatGPT faz enquanto responde aos seus prompts"
+        },
+        "follow_up": {
+          "name": "Perguntas de acompanhamento",
+          "about": "O que o ChatGPT se oferece para responder em seguida"
+        }
+      },
+      "closed": {
+        "catalog": "Nenhum produto conectado ainda",
+        "keywords": "Ainda não há tópicos para usar como base",
+        "own": "Nada para adicionar agora",
+        "gsc": "Não conectado, ou ainda sem buscas para usar",
+        "fanout": "Ainda não há fan-outs para usar",
+        "follow_up": "Ainda não há perguntas de acompanhamento para usar"
+      },
+      "less": "Menos de {source}",
+      "more": "Mais de {source}",
+      "reset": "Voltar à nossa divisão",
+      "next": "Próximo",
+      "back": "Voltar",
+      "splitFoot": "Você revisa cada prompt antes de ele ser monitorado.",
+      "noFreeTitle": "Nenhuma vaga livre",
+      "noFree": "Todas as vagas de prompts do seu plano estão em uso. Pause um prompt para abrir espaço para outro.",
+      "loading": "Abrindo…",
+      "loadFailed": "Não foi possível abrir suas vagas livres",
+      "retry": "Tentar de novo",
+      "startFailed": "Não foi possível começar. Tente de novo.",
+      "busy": "Uma lista já está sendo escrita para esta marca.",
+      "ownTitle": "Sua própria lista",
+      "ownAbout": "Cole até {count, plural, one {# prompt} other {# prompts}}, um por linha. As vagas que sobrarem vão para palavras-chave e tópicos.",
+      "ownPlaceholder": "melhores tênis de corrida para pés chatos\nquais tênis de corrida duram mais",
+      "ownFile": "Enviar um arquivo",
+      "ownBadFile": "Não foi possível ler prompts deste arquivo. Use um arquivo .xlsx, .csv ou .txt com um prompt em cada linha.",
+      "ownCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "ownOver": "{count, plural, one {# prompt} other {# prompts}}: usamos os primeiros {used}",
+      "ownSkip": "Pular",
+      "writingTitle": "Escrevendo sua lista",
+      "writingAbout": "Isso leva alguns minutos. Você pode fechar esta janela: a lista espera por você no Playbook.",
+      "written": "{count} de {total}",
+      "found": "{count, plural, one {# prompt} other {# prompts}}",
+      "state": {
+        "waiting": "Aguardando",
+        "empty": "Nada encontrado",
+        "limit": "Limite mensal atingido",
+        "failed": "Não foi possível escrever"
+      },
+      "reviewTitle": "{count, plural, one {Revise # prompt} other {Revise # prompts}}",
+      "reviewAbout": "Desmarque os que você não quer. Só os marcados são monitorados.",
+      "all": "Todos",
+      "restStay": "Os outros ficam em Sugestões.",
+      "overFree": "{count, plural, one {Você tem # vaga livre} other {Você tem # vagas livres}}: os demais aguardam uma vaga.",
+      "track": "Monitorar {count}",
+      "again": "Nova divisão",
+      "tracked": "{count, plural, one {# prompt agora é monitorado} other {# prompts agora são monitorados}}",
+      "trackFailed": "Não foi possível monitorar os prompts. Tente de novo.",
+      "laterNote": "{count, plural, one {Mais # prompt chega} other {Mais # prompts chegam}} depois do próximo monitoramento diário.",
+      "freeNote": "{count, plural, one {# vaga continua livre} other {# vagas continuam livres}}: não encontramos mais perguntas boas, e uma fraca só ocuparia espaço.",
+      "limitNote": "O limite mensal do seu plano para escrever prompts foi atingido.",
+      "failedNote": "Não foi possível escrever alguns prompts. Comece uma nova divisão para tentar de novo.",
+      "nothingTitle": "Nada para revisar",
+      "nothing": "Todos os prompts da última lista já foram decididos.",
+      "note": {
+        "free": "{count, plural, one {# vaga livre} other {# vagas livres}}",
+        "writing": "Sua lista está sendo escrita",
+        "ready": "{count, plural, one {# prompt pronto para revisar} other {# prompts prontos para revisar}}",
+        "tomorrow": "{count, plural, one {# prompt chega amanhã} other {# prompts chegam amanhã}}"
+      },
+      "button": {
+        "fill": "Preencher",
+        "writing": "Ver",
+        "ready": "Revisar",
+        "tomorrow": "Alterar"
       }
     }
   },
@@ -32999,7 +34065,7 @@
       "mSugTopic": {
         "title": "Escreva prompts para um tópico",
         "s1": "Clique em <b>{findNew}</b> e escolha <b>{mStartTopics}</b>.",
-        "s2": "Marque seus tópicos e defina <b>{mPerTopic}</b>.",
+        "s2": "Marque seus tópicos e defina <b>{mHowMany}</b>.",
         "s3": "Clique em <b>{mGenerate}</b> e fique com os que você gostar.",
         "why": "Um tópico com poucos prompts ganha o bastante para mostrar como você está."
       },
@@ -33341,7 +34407,7 @@
         "title": "Olhe um período mais longo",
         "s1": "Escolha 30 ou 90 dias, ou <b>{allTime}</b>, à direita das abas.",
         "s2": "Clique em <b>{custom}</b> e preencha <b>{dateFrom}</b> e <b>{dateTo}</b> para uma campanha ou temporada.",
-        "s3": "As tabelas contam esses dias; <b>{decay}</b> precisa de algumas semanas para mostrar uma queda.",
+        "s3": "As tabelas contam esses dias; <b>{citeChange}</b> precisa de algumas semanas para mostrar uma queda.",
         "why": "Um período longo mostra as páginas a que a IA volta, não a escolha de um dia."
       },
       "vTopUrls": {
@@ -33375,14 +34441,14 @@
       },
       "vOutreach": {
         "title": "Monte sua lista de contatos",
-        "s1": "Abra <b>{outreach}</b>: sites que a IA cita junto de concorrentes e nunca junto de você.",
+        "s1": "Abra <b>{outreach}</b>: sites que a IA cita quando menciona um concorrente e não você.",
         "s2": "Leia <b>{pagesCited}</b> e <b>{competitorsNamed}</b> para saber sobre qual página falar.",
         "s3": "Clique em <b>{exportCsv}</b> para trabalhar a lista com sua equipe.",
         "why": "Você escreve para os poucos sites que contam nas respostas de IA."
       },
       "decay": {
         "title": "Detecte páginas que perdem citações",
-        "s1": "Abra <b>{decay}</b>.",
+        "s1": "Abra <b>{citeChange}</b> e depois <b>{falling}</b>.",
         "s2": "Escolha <b>{yours}</b>.",
         "s3": "Clique em uma página para ver onde ela deixou de ser citada e quem é citado no lugar agora.",
         "why": "Você pode atualizar uma página antes que ela suma das respostas."
@@ -33405,7 +34471,7 @@
         "title": "Veja o que alimenta um concorrente",
         "s1": "Abra <b>{gaps}</b> e clique em <b>{byCompetitor}</b>.",
         "s2": "Escolha um concorrente: as fontes mais fortes dele vêm primeiro.",
-        "s3": "<b>{alsoCitesUs}</b> marca os sites que já citam você.",
+        "s3": "<b>{alsoCitesUs}</b> conta as respostas em que o mesmo site aparece com você.",
         "why": "Você vê quais fontes sustentam um concorrente e quais vocês dividem."
       },
       "vSocial": {
@@ -35436,6 +36502,200 @@
       "openDraft": "Isso é feito em um rascunho aberto. Abra primeiro um dos seus rascunhos."
     }
   },
+  "firstWeek": {
+    "label": "Sua primeira semana",
+    "continue": "Continuar",
+    "next": "Próximo passo",
+    "finish": "Concluir",
+    "hide": "Ocultar a primeira semana",
+    "close": "Fechar",
+    "back": "Voltar",
+    "skipStop": "Pular",
+    "nextStop": "Avançar",
+    "gotIt": "Entendi",
+    "nameDone": "{name}, concluído",
+    "noKeywordList": "Não tenho lista, ir para a próxima etapa",
+    "names": {
+      "keywords": "Palavras-chave",
+      "suggestions": "Sugestões",
+      "tracked": "Monitorados",
+      "overview": "Visão geral",
+      "explore": "Explorar",
+      "content": "Conteúdo",
+      "audit": "Auditoria",
+      "connect": "Conectar",
+      "plan": "Plano",
+      "team": "Equipe"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Digite ou cole suas palavras-chave",
+          "body": "Uma por linha. Se sua lista está em um arquivo, escolha enviá-lo."
+        },
+        "group": {
+          "title": "Depois clique aqui",
+          "body": "Agrupamos as palavras-chave por tema. Nada é monitorado até você adicionar."
+        },
+        "prompts": {
+          "title": "Se os grupos estiverem certos, clique aqui",
+          "body": "As sugestões chegam à sua lista em um ou dois minutos."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Clique aqui: +",
+          "body": "A pergunta em que você clica em + é monitorada na hora."
+        },
+        "count": {
+          "title": "{more, plural, =0 {Veja aqui quantas você escolheu} one {Você pode adicionar mais # prompt} many {Você pode adicionar mais # prompts} other {Você pode adicionar mais # prompts}}",
+          "body": "Adicione com + ou deixe o restante com a gente. Cada prompt adicionado é perguntado na hora."
+        },
+        "more": {
+          "title": "Quer mais ideias?",
+          "body": "Gere aqui novas sugestões a partir dos seus dados, temas ou palavras-chave."
+        }
+      },
+      "tracked": {
+        "asking": {
+          "title": "Suas perguntas estão sendo feitas agora",
+          "body": "As linhas abaixo se preenchem conforme as respostas chegam. Vamos abrir a primeira juntos."
+        },
+        "filter": {
+          "title": "Refine com os filtros",
+          "body": "Por exemplo, veja só os Prompts em que você nunca aparece."
+        },
+        "open": {
+          "title": "Cada linha é uma pergunta",
+          "body": "Clique neste botão para ver seu lugar nas respostas."
+        },
+        "answer": {
+          "title": "A resposta real da IA",
+          "body": "Abra aqui o texto completo: quem é citado e em quais páginas a IA se baseou."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Comece aqui",
+          "body": "Todos os seus Prompts juntos: quanto você aparece nas respostas da IA."
+        },
+        "tabs": {
+          "title": "Cada aba responde a uma pergunta",
+          "body": "{overview}: qual é a visibilidade da nossa marca nas respostas da IA?\n{mentions}: como falam da nossa marca?\n{citations}: para quais URLs os usuários são enviados?"
+        },
+        "down": {
+          "title": "Role para baixo para ver os detalhes",
+          "body": "Seus concorrentes, as plataformas e seus temas estão nesta página. Volte quando quiser."
+        },
+        "first": {
+          "title": "Sua primeira classificação",
+          "body": "Seu lugar ao lado dos concorrentes nas primeiras respostas. A linha de tendência começa no dia 3."
+        }
+      },
+      "content": {
+        "new": {
+          "title": "As novas ideias começam aqui",
+          "body": "Oportunidades são as lacunas nas respostas da IA. Novas chegam sozinhas; peça mais com este botão."
+        },
+        "open": {
+          "title": "Abra uma oportunidade",
+          "body": "Clique no título para ver por que ela importa e o que escrever."
+        },
+        "brief": {
+          "title": "Primeiro, o brief",
+          "body": "“{brief}” lista o que a página deve cobrir. Entregue a quem escreve ou siga direto."
+        },
+        "send": {
+          "title": "Usa suas próprias ferramentas?",
+          "body": "Por este menu você envia a oportunidade ao seu sistema por webhook."
+        },
+        "write": {
+          "title": "Peça para escrever",
+          "body": "“{write}” prepara o brief e o rascunho juntos. Nada é publicado sem você.\nEsta etapa termina quando você melhorar uma página, escrever uma nova e criar um FAQ."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Digite uma página e clique em “{run}”",
+          "body": "Seu endereço já está preenchido; você pode digitar qualquer página. Verificamos se a IA consegue abrir, ler e usar a página."
+        },
+        "open": {
+          "title": "Abra um resultado",
+          "body": "As páginas auditadas ficam em {pages}. Clique em uma para ver os detalhes."
+        },
+        "example": {
+          "title": "É assim que um resultado aparece",
+          "body": "Ainda não há resultado para mostrar. Quando uma página for auditada, você verá a pontuação e o que corrigir, como aqui."
+        },
+        "score": {
+          "title": "A pontuação da página",
+          "body": "Aqui contamos o que passou, o que precisa de atenção e o que falhou."
+        },
+        "fixes": {
+          "title": "Os detalhes estão abaixo",
+          "body": "Veja o que corrigir e a pontuação de cada parte. Comece pelo que falhou."
+        },
+        "bulk": {
+          "title": "Audite muitas páginas de uma vez",
+          "body": "Em {issues}, marque as páginas e inicie todas juntas. A caixa do topo marca a lista inteira."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "O que o ChatGPT pergunta?",
+          "body": "Ao responder, o ChatGPT faz as próprias buscas e sugere perguntas de acompanhamento. Escolha “{fanout}” ou “{followUps}” neste menu. Eles se enchem quando chegam suas primeiras respostas."
+        },
+        "pick": {
+          "title": "Monitore as que combinam",
+          "body": "Clique em + em uma pergunta vinda do ChatGPT. Esta etapa termina quando você monitora uma."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Conecte o Search Console",
+          "body": "Veja quais buscas no Google já trazem visitantes. Clique no cartão e entre com o Google."
+        },
+        "analytics": {
+          "title": "Depois, o Google Analytics",
+          "body": "Veja quantas visitas e quanta receita a IA traz para você."
+        },
+        "catalog": {
+          "title": "Você tem uma loja online?",
+          "body": "Adicione seu catálogo de produtos para ver quais a IA recomenda. Se você não vende online, siga em frente."
+        },
+        "visits": {
+          "title": "Conte as visitas vindas da IA",
+          "body": "Abra “{traffic}” e adicione o código curto ao seu site. Ele mostra em quais páginas chegam as pessoas vindas do ChatGPT e de outras IAs."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Seu plano está aqui",
+          "body": "Seu plano e quanto dele você já usou."
+        },
+        "choose": {
+          "title": "Escolha o que combina com você",
+          "body": "Compare Prompts, plataformas e marcas. Seus dados continuam como estão quando você muda de plano."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Convide alguém da equipe",
+          "body": "Clique em “{invite}”. Você escolhe o que cada pessoa vê."
+        },
+        "form": {
+          "title": "Endereço, função e marcas",
+          "body": "Digite o e-mail, escolha uma função e envie. Esta etapa termina quando o convite é enviado."
+        }
+      }
+    },
+    "exampleAudit": {
+      "label": "Exemplo",
+      "ok": "Os bots de IA conseguem abrir a página",
+      "warn": "O primeiro parágrafo não responde à pergunta",
+      "bad": "Não há autor nem data na página"
+    }
+  },
   "onboardingGuide": {
     "progress": "{n} de {total}",
     "skip": "Pular",
@@ -35546,5 +36806,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Visualizações",
+    "hint": "Abra os filtros que você salvou",
+    "opened": "Visualização: {name}",
+    "more": "Opções de {name}",
+    "loading": "Lendo suas visualizações…",
+    "unavailable": "Não é possível ler suas visualizações agora. Feche e tente de novo.",
+    "empty": "Nenhuma visualização ainda",
+    "emptyHint": "Escolha os filtros e use Salvar visualização para dar um nome a eles. Eles abrem de novo com um clique.",
+    "allPrompts": "Todos os prompts",
+    "mine": "Suas",
+    "shared": "Todos em {brand}",
+    "sharedHint": "Só admins e gerentes podem alterar ou excluir uma visualização compartilhada.",
+    "columns": "{count, plural, one {# coluna} other {# colunas}}",
+    "rename": "Renomear",
+    "share": "Compartilhar",
+    "unshare": "Parar de compartilhar",
+    "delete": "Excluir",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "confirm": "Excluir “{name}”?",
+    "confirmShared": "Excluir “{name}” para todos em {brand}?",
+    "changed": "Visualização alterada",
+    "update": "Atualizar",
+    "saveNew": "Salvar como nova",
+    "undo": "Desfazer",
+    "gone": "Não existe mais, então ficou de fora: {what}.",
+    "removed": "Removido",
+    "saveView": "Salvar visualização",
+    "saveTitle": "Salvar visualização",
+    "name": "Nome",
+    "placeholder": "Por exemplo: Atrasados em perguntas de compra",
+    "holds": "O que a visualização guarda",
+    "keepColumns": "Manter minhas colunas",
+    "shareWith": "Compartilhar com todos em {brand}",
+    "shareHint": "Todos podem abrir; só admins e gerentes podem alterar ou excluir. Sem compartilhar, só você vê.",
+    "location": "Localização",
+    "search": "Busca",
+    "sort": "Ordem",
+    "forbidden": "Só admins e gerentes podem alterar uma visualização compartilhada.",
+    "full": "Você pode manter {count} visualizações aqui. Exclua uma para salvar outra.",
+    "failed": "Não foi possível salvar. Tente de novo."
   }
 }

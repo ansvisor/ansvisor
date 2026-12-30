@@ -29,6 +29,7 @@ import { Link } from '@/i18n/navigation';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { formatNumber } from '@/lib/format';
 import { RowsLoading } from '@/components/ui/rows-loading';
+import { GOLD_SELECTED } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { dayLabel, pageLabel, picked } from './_decay-tab';
@@ -201,9 +202,7 @@ export function GoogleVsAiTab({
       data-guide={value === 'googleOnly' ? 'google-only' : undefined}
       className={cn(
         'whitespace-nowrap rounded px-2.5 py-1 transition-colors',
-        view === value
-          ? 'bg-muted font-medium text-foreground'
-          : 'text-muted-foreground hover:text-foreground',
+        view === value ? GOLD_SELECTED : 'text-muted-foreground hover:text-foreground',
       )}
     >
       {t(value === 'all' ? 'filter.all' : `label.${value}`)}
@@ -256,7 +255,7 @@ export function GoogleVsAiTab({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
-          className="inline-flex flex-wrap rounded-md border p-0.5 text-xs"
+          className="inline-flex flex-wrap gap-0.5 rounded-md border p-0.5 text-xs"
           role="group"
           aria-label={t('tab')}
         >

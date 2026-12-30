@@ -22,6 +22,9 @@ import {
 /** content_generate: Write this, until the Content Agent writes the page. */
 const CONTENT_GENERATE = frictionFlow('content_generate');
 
+/** What Write this is at until the editor opens: reading the live page is most of the wait. */
+export type WriteThisStage = 'page' | 'draft' | 'agent';
+
 /** How Write this's start went. */
 export type WriteThisOutcome =
   /**
@@ -58,6 +61,7 @@ export async function startWriteThis({
   describeRule,
   expand = null,
   newPage = false,
+  onStage,
 }: {
   opportunity: ContentOpportunity;
   siteType: SiteType;
@@ -71,6 +75,8 @@ export async function startWriteThis({
    * topic instead, from the brief, leaving that page as it is.
    */
   newPage?: boolean;
+  /** Told what it is at, to say so while the person waits. */
+  onStage?: (stage: WriteThisStage) => void;
 }): Promise<WriteThisOutcome> {
   const brandId = opportunity.brandId;
   let start = newPage
@@ -87,6 +93,7 @@ export async function startWriteThis({
   try {
     // An existing page is read first: the agent's suggestions are on its live text.
     if (start.page) {
+      onStage?.('page');
       const read = await importContentPage(brandId, start.page.url);
       if ('page' in read) {
         bodyHtml = cleanHtml(read.page.html, { keepImages: true }).html;
@@ -98,6 +105,7 @@ export async function startWriteThis({
         start = { ...writeThisNewPage(opportunity, siteType), pageType: start.pageType };
       }
     }
+    onStage?.('draft');
     sourceUrl = start.page?.url ?? unread?.url;
     id = await createContentDraft(brandId, {
       method: start.method,
@@ -114,6 +122,7 @@ export async function startWriteThis({
     CONTENT_GENERATE.failed();
     return { kind: 'draftFailed', error };
   }
+  onStage?.('agent');
   let started: Awaited<ReturnType<typeof startAgentWriting>>;
   try {
     const request = await agentWriteRequest(

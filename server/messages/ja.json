@@ -246,18 +246,72 @@
       "upNext": "次の予定：{items}。",
       "moreBrands": "今週は他にも{count, plural, other {#ブランド}}に新しい動きがあります。Ansvisorでご確認ください。",
       "button": "今週の内容を開く →",
-      "why": "毎週月曜日に、可視性、AIトラフィック、アクション、アクションセンター、下書きを1通のサマリーでお届けします。セクションのオン/オフの切り替えはこちら："
+      "why": "毎週月曜日に、可視性、AIトラフィック、アクション、アクションセンター、下書きを1通のサマリーでお届けします。セクションのオン/オフの切り替えはこちら：",
+      "revenueNoCurrency": "{amount}（通貨はまだ不明）",
+      "goal": {
+        "line": "{goal}（{date} まで）：現在 {now}、開始時 {start}。{status}。",
+        "open": "目標を見る",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "目標：可視性スコア {target}",
+          "leaderboard_rank": "目標：リーダーボード {target}",
+          "share_of_voice": "目標：シェアオブボイス {target}"
+        },
+        "status": {
+          "on_track": "順調",
+          "behind": "遅れ",
+          "reached": "達成",
+          "ended": "期限終了"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand}：AIの回答に急な変化が{count, plural, other {#件}}",
+      "title": "{brand}に急な変化が{count, plural, other {#件}}",
+      "line": "{day}のブランドの前回の実行後に確認しました。いずれの変化も過去3日間または7日間続いたもので、その前の28日間と比較しています。",
+      "counts": "上昇 {up} · 下落 {down}",
+      "you": "あなたのブランド",
+      "rival": "{name}",
+      "aRival": "競合",
+      "metrics": {
+        "visibility": "可視性",
+        "share_of_voice": "シェア・オブ・ボイス",
+        "negative_sentiment": "ネガティブなセンチメント",
+        "average_position": "平均順位",
+        "citation_share": "引用シェア"
+      },
+      "windows": {
+        "3d": "過去3日間",
+        "7d": "過去7日間"
+      },
+      "item": {
+        "rose": "{platform}：{subject}、{metric} {current}、{baseline}から上昇 ({window}、{answers}件の回答)。",
+        "fell": "{platform}：{subject}、{metric} {current}、{baseline}から低下 ({window}、{answers}件の回答)。",
+        "worse": "{platform}：{subject}、{metric}が{change}位分悪化、{baseline} → {current} ({window}、{answers}件の回答)。",
+        "better": "{platform}：{subject}、{metric}が{change}位分改善、{baseline} → {current} ({window}、{answers}件の回答)。"
+      },
+      "more": "ブランドの可視性にほか{count, plural, other {#件}}の変化があります。",
+      "button": "変化を見る",
+      "why": "{brand}の変化アラートがオンになっているため、このメールをお送りしています。1日1通までです。",
+      "summaryWeek": "今週の急な変化（いずれも数日間継続）：",
+      "summaryMonth": "急な変化"
     }
   },
   "autoAudit": {
-    "subject": "サイト監査：{summary}",
-    "title": "自動監査が完了しました",
-    "summary": "{pages, plural, other {#ページ}}を監査 · {issues, plural, other {重大な問題 #件}}",
-    "brandLine": "{brand}：{summary}",
-    "headline": "{summary} · 次回の実行：{date}",
+    "subject": "サイト監査：{news}",
+    "newCritical": "{count, plural, other {新しい重大な問題}}：{issues}",
+    "critical": {
+      "ai-bot-access": "AIクローラーがブロックされています",
+      "json-ld-validity": "構造化データが破損しています",
+      "canonical": "canonicalまたはnoindexの問題"
+    },
+    "unreachable": "自動監査でどのページも監査できませんでした",
+    "brandLine": "{brand}：{news}",
+    "headline": "{pages, plural, other {#ページ}}を監査 · 次回の実行：{date}",
     "failed": "{count, plural, other {#ページ}}を監査できませんでした。次回の実行で監査します。",
     "button": "サイト監査を開く",
-    "footer": "「サイト監査の設定」で自動監査のメールがオンになっているため、このメールをお送りしています。",
+    "footer": "「サイト監査の設定」で自動監査のメールがオンになっているため、このメールをお送りしています。新しい重大な問題が見つかったとき、またはどのページも監査できなかったときにのみ届きます。",
     "change": "変更する"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "{plan}の一部はまだ作業中です。以下は各エージェントの現在の状況です。作業は引き続き行われます。"
   },
   "pulse": {
+    "samePrompts": "両方の週で質問したプロンプトのみで集計しています。",
     "titleWeek": "ウィークリーパルス",
     "titleDay": "デイリーパルス",
     "windowWeek": "過去7日間",

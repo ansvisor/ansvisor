@@ -17,12 +17,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { NavGroupHeading } from '@/components/layout/nav-group-heading';
 import {
   FOOT_HIGHLIGHT,
   NAV_ACTIVE,
   NAV_ACTIVE_PARENT,
-  NAV_GROUP_HINT,
-  NAV_GROUP_TITLE,
   NAV_HOVER,
   NAV_ITEM,
 } from '@/components/layout/nav-item-classes';
@@ -146,10 +145,12 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
       </div>
       <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2 py-4" aria-label={t('menu')}>
         <div className="space-y-0.5">
-          <div className="px-2 pb-1.5">
-            <p className={NAV_GROUP_TITLE}>{tNav('analytics')}</p>
-            <p className={NAV_GROUP_HINT}>{tNav('analyticsHint')}</p>
-          </div>
+          <NavGroupHeading
+            group="Analytics"
+            label={tNav('analytics')}
+            hint={tNav('analyticsHint')}
+            className="px-2"
+          />
           <OpenItem
             section="visibility"
             current={section}
@@ -173,10 +174,12 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
           <LockedItem what="reports" icon={FileChartColumn} label={tNav('reports')} />
         </div>
         <div className="space-y-0.5">
-          <div className="px-2 pb-1.5">
-            <p className={NAV_GROUP_TITLE}>{tNav('execution')}</p>
-            <p className={NAV_GROUP_HINT}>{tNav('executionHint')}</p>
-          </div>
+          <NavGroupHeading
+            group="Execution"
+            label={tNav('execution')}
+            hint={tNav('executionHint')}
+            className="px-2"
+          />
           <OpenItem
             section="actions"
             current={section}

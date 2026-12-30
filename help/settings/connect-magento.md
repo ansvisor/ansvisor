@@ -1,7 +1,7 @@
 ---
 title: Connect a Magento or Adobe Commerce catalog
 route: /dashboard/settings/integrations
-keywords: [Magento, Adobe Commerce, product catalog, integration, access token, stock]
+keywords: [Magento, Adobe Commerce, product catalog, integration, access token, stock, bundle, grouped product]
 synonyms: [import Magento products, connect Magento 2 store, Magento REST API]
 plan: all
 updated: 2026-12-27
@@ -25,6 +25,14 @@ Magento lets an integration change what it can open, but Ansvisor only reads. On
 Select the brand, open **Settings › Integrations** and click the **Magento** card, under **Stores**. Choose **Connect Magento**, then enter the store address shoppers open and the access token.
 
 Product links end in **.html**, Magento's default. If your store uses another suffix, type it in **Product URL suffix**, or type **none** if it uses none.
+
+## Bundles and grouped products
+
+A bundle or a grouped product is one product in the catalog, at the lowest price a shopper can buy it for: the price its page in the store starts from.
+
+For a bundle, that's the cheapest choice in stock of everything it requires, or, if the bundle has a fixed price, that price and what those choices add to it. For a grouped product, that's the price of its cheapest product in stock. The sale price is the same price with today's special prices.
+
+A bundle is out of stock when something it requires is sold out, and a grouped product when all its products are.
 
 ## Let Ansvisor read stock
 

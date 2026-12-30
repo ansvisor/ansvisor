@@ -67,8 +67,13 @@ const client = vi.hoisted(() => ({
   isTimeout: (err: unknown) => (err as { name?: string })?.name === 'TimeoutError',
 }));
 vi.mock('@/lib/integrations-client', () => client);
+/** Where each provider's sign-in comes back to, as its panel asks for it. */
+const returnsTo = vi.hoisted(() => ({}) as Record<string, () => string>);
 vi.mock('@/hooks/use-integration-connect', () => ({
-  useIntegrationConnect: () => ({ connecting: false, connect: vi.fn() }),
+  useIntegrationConnect: (provider: string, { callbackUrl }: { callbackUrl: () => string }) => {
+    returnsTo[provider] = callbackUrl;
+    return { connecting: false, connect: vi.fn() };
+  },
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 const plan = vi.hoisted(() => ({ isCloud: true, ownPlanId: 'growth' }));
@@ -583,6 +588,62 @@ describe('IntegrationsSection drawer', () => {
     await act(async () => close.click());
     expect(window.location.search).toBe('');
     expect(tile('slack')!.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('comes back from a sign-in to the panel it started in, its property to pick on screen', async () => {
+    await render();
+    const providers = {
+      'google-analytics': 'google-analytics',
+      'google-search-console': 'google-search-console',
+      'google-sheets': 'google-sheets',
+      'google-merchant-center': 'merchant-center',
+    };
+    for (const [provider, key] of Object.entries(providers)) {
+      const back = new URL(returnsTo[provider]());
+      expect(back.origin).toBe(window.location.origin);
+      expect(back.pathname + back.search).toBe(
+        `/dashboard/settings/integrations?integration=${key}`,
+      );
+    }
+
+    // The window was blocked: this tab went to Google and lands on that address.
+    act(() => root.unmount());
+    root = createRoot(container);
+    statuses['google-analytics'] = 'connected';
+    integrations.getGaBrandMappings.mockResolvedValue([]);
+    client.readGaProperties.mockResolvedValue({ ok: true, value: [] });
+    window.history.replaceState(null, '', returnsTo['google-analytics']());
+    await render();
+    expect(drawerOpen()).toBe(true);
+    expect(panel('google-analytics')!.hidden).toBe(false);
+    expect(panel('google-analytics')!.textContent).toContain(
+      messages.settings.integrations_propertyMapping,
+    );
+  });
+
+  it('stays open on the click that only comes back to the page, and closes on the next one', async () => {
+    window.history.replaceState(null, '', '/dashboard/settings/integrations?integration=slack');
+    await render();
+    const now = vi.spyOn(performance, 'now');
+    const clickOutside = () =>
+      act(async () => {
+        const overlay = document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!;
+        for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+          overlay.dispatchEvent(
+            new MouseEvent(type, { bubbles: true, cancelable: true, composed: true }),
+          );
+        }
+      });
+    const expanded = () => tile('slack')!.getAttribute('aria-expanded');
+    now.mockReturnValue(10_000);
+    window.dispatchEvent(new Event('focus'));
+    now.mockReturnValue(10_100);
+    await clickOutside();
+    expect(expanded()).toBe('true');
+    now.mockReturnValue(12_000);
+    await clickOutside();
+    expect(expanded()).toBe('false');
+    now.mockRestore();
   });
 
   it('carries each card’s old anchor, which the tour outlines', async () => {

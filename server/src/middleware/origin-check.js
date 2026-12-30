@@ -1,25 +1,28 @@
 /**
- * Hostname of an absolute URL, or '' when `value` is not one. `new URL()` throws
+ * Normalized origin (scheme + host + port) of an absolute URL, or '' when
+ * `value` is not one or has an opaque (`"null"`) origin. `new URL()` throws
  * on anything that is not an absolute URL (`foo`, `example.com`), and parses a
- * scheme-less `localhost:3000` as scheme "localhost:" with no host at all.
+ * scheme-less `localhost:3000` as scheme "localhost:" with an opaque origin.
  */
-function hostnameOf(value) {
+function originOf(value) {
   try {
-    return new URL(value).hostname;
+    const origin = new URL(value).origin;
+    return origin === 'null' ? '' : origin;
   } catch {
     return '';
   }
 }
 
 /**
- * True when the host of `headerValue` (a Referer or Origin header) matches the
- * host of one of `allowedOrigins`. Both sides are untrusted input, so neither
- * may throw: a header that can't be parsed is not allowed, and an allow-list
- * entry that can't be parsed is skipped so it can't break the valid ones.
+ * True when the origin (scheme, host and port) of `headerValue` (a Referer or
+ * Origin header) matches one of `allowedOrigins`. Both sides are untrusted
+ * input, so neither may throw: a header that can't be parsed is not allowed,
+ * and an allow-list entry that can't be parsed is skipped so it can't break
+ * the valid ones.
  */
 export function isAllowedOrigin(headerValue, allowedOrigins) {
-  const hostname = hostnameOf(headerValue);
-  if (!hostname) return false;
+  const origin = originOf(headerValue);
+  if (!origin) return false;
 
-  return allowedOrigins.some((origin) => hostnameOf(origin) === hostname);
+  return allowedOrigins.some((entry) => originOf(entry) === origin);
 }

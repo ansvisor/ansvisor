@@ -77,6 +77,14 @@ describe('the range carries between Visibility and Competitors', () => {
     expect(competitorsHref({ range: 'ytd' })).toBe('/dashboard/competitors');
   });
 
+  it('opens at the comparison only when asked, with a competitor to compare', () => {
+    const range = { range: 'custom', from: '2026-12-22', to: '2026-12-24' };
+    expect(competitorsHref(range, 'c1', { atComparison: true })).toBe(
+      '/dashboard/competitors?competitor=c1&preset=custom&from=2026-12-22&to=2026-12-24&view=comparison',
+    );
+    expect(competitorsHref(range, undefined, { atComparison: true })).not.toContain('view=');
+  });
+
   it('comes back to the Overview on the same range', () => {
     for (const range of ALL_DATE_PRESETS) {
       const from = range === 'custom' ? '2026-11-01' : '';

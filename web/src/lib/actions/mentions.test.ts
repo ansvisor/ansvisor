@@ -116,6 +116,9 @@ describe('listMentions', () => {
             mention_count: 2,
             mention_position: 2,
             mentioned_entity_count: 4,
+            mention_place: 'end',
+            mention_forms: ['table', 'list'],
+            other_language: 'en',
             co_mentioned: [{ competitor_id: 'c1', name: 'Crema Club', mention_position: 1 }],
             response: 'Try **Crema Club** first. Acme Coffee is pricier.',
             group_key: null,
@@ -129,10 +132,20 @@ describe('listMentions', () => {
       data: { name: 'Acme Coffee', brand_domains: [{ domain: 'acme.com' }] },
       error: null,
     };
+    rpc.mockImplementation((async (name: string) =>
+      name === 'mentions_occurrences' ? { data: 389, error: null } : result) as never);
     const list = await listMentions(
       'b1',
       { from: '2026-10-10T00:00:00.000Z', platform: 'gemini-web' },
-      { ...DEFAULT_MENTIONS_TABLE, sentiment: 'negative', competitor: 'c1', sort: 'co_mentions' },
+      {
+        ...DEFAULT_MENTIONS_TABLE,
+        sentiment: 'negative',
+        competitor: 'c1',
+        sort: 'co_mentions',
+        place: 'end',
+        form: 'list',
+        language: 'other',
+      },
       2,
     );
     expect(rpc).toHaveBeenCalledWith('mentions_list', {
@@ -145,15 +158,34 @@ describe('listMentions', () => {
       p_search: undefined,
       p_sentiment: 'negative',
       p_competitor_id: 'c1',
+      p_place: 'end',
+      p_form: 'list',
+      p_other_language: true,
       p_sort: 'co_mentions',
       p_group: undefined,
       p_limit: 100,
       p_offset: 200,
     });
     expect(tableCalls).toContainEqual(['eq', 'id', 'b1']);
+    // How often those answers name the brand, under the same filters.
+    expect(rpc).toHaveBeenCalledWith('mentions_occurrences', {
+      p_brand_id: 'b1',
+      p_date_from: '2026-10-10T00:00:00.000Z',
+      p_date_to: undefined,
+      p_platform: 'gemini-web',
+      p_region: undefined,
+      p_topic_id: undefined,
+      p_search: undefined,
+      p_sentiment: 'negative',
+      p_competitor_id: 'c1',
+      p_place: 'end',
+      p_form: 'list',
+      p_other_language: true,
+    });
     expect(list).toMatchObject({
       total: 214,
       prompts: 12,
+      occurrences: 389,
       brandTerms: ['Acme Coffee', 'acme.com'],
     });
     expect(list?.rows[0]).toEqual({
@@ -170,6 +202,9 @@ describe('listMentions', () => {
       occurrences: 2,
       position: 2,
       brandsNamed: 4,
+      place: 'end',
+      forms: ['list', 'table'],
+      otherLanguage: 'en',
       coMentioned: [{ competitorId: 'c1', name: 'Crema Club', position: 1 }],
       excerpt: 'Try Crema Club first. Acme Coffee is pricier.',
       groupKey: null,

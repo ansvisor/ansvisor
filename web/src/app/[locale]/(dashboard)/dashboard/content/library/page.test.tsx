@@ -17,6 +17,10 @@ const markContentDraftReady = vi.fn();
 const setContentDraftStatus = vi.fn();
 const archiveContentDraft = vi.fn();
 const deleteContentDraft = vi.fn();
+const restoreTrashItem = vi.fn();
+vi.mock('@/lib/actions/trash', () => ({
+  restoreTrashItem: (item: unknown) => restoreTrashItem(item),
+}));
 const getContentDraftPages = vi.fn();
 const getDraftHowMade = vi.fn();
 vi.mock('@/lib/actions/content-how-made', () => ({
@@ -1400,8 +1404,16 @@ describe('a Library row’s menu (00233)', () => {
     )!;
     await act(async () => confirm.click());
     expect(deleteContentDraft).toHaveBeenCalledWith('d1');
-    expect(toast.success).toHaveBeenCalledWith('Deleted: Pipeline forecasting');
+    const [said, { action }] = toast.success.mock.calls[0];
+    expect(said).toBe('Moved to Trash: Pipeline forecasting');
     expect(getContentDrafts).toHaveBeenCalledTimes(2);
+
+    // Undo brings it back from the trash, and into the list.
+    restoreTrashItem.mockResolvedValue({ ok: true });
+    expect(action.label).toBe('Undo');
+    await act(async () => action.onClick());
+    expect(restoreTrashItem).toHaveBeenCalledExactlyOnceWith({ kind: 'content', itemId: 'd1' });
+    expect(getContentDrafts).toHaveBeenCalledTimes(3);
   });
 
   it('says what to do when a newer draft does the same work as the one restored', async () => {

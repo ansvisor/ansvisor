@@ -63,16 +63,16 @@ describe('SetupStep', () => {
 });
 
 describe('SetupField', () => {
-  it('numbers the field, says "Start here" on the current one and ticks a done one', () => {
+  it('says "Start here" on the current field, with no numbers', () => {
     const { container, unmount } = mount(
       <>
-        <SetupField number={1} htmlFor="a" label="Brand name" state="done">
+        <SetupField htmlFor="a" label="Brand name" state="done">
           <input id="a" />
         </SetupField>
-        <SetupField number={2} htmlFor="b" label="Website" state="current">
+        <SetupField htmlFor="b" label="Website" state="current">
           <input id="b" />
         </SetupField>
-        <SetupField number={3} htmlFor="c" label="Describe your brand" state="todo">
+        <SetupField htmlFor="c" label="Describe your brand" state="todo">
           <input id="c" />
         </SetupField>
       </>,
@@ -80,10 +80,9 @@ describe('SetupField', () => {
     const labels = [...container.querySelectorAll('label')];
     expect(labels.map((l) => l.textContent)).toEqual([
       'Brand name',
-      '2WebsiteStart here',
-      '3Describe your brand',
+      'WebsiteStart here',
+      'Describe your brand',
     ]);
-    expect(labels[0].querySelector('svg')).not.toBeNull();
     expect(labels.map((l) => l.htmlFor)).toEqual(['a', 'b', 'c']);
     unmount();
   });

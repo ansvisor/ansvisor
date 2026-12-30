@@ -150,7 +150,8 @@ export const NEVER_GIVE_UP_RULES = [
 export const WHY_READ_RULES = [
   'A why question ("why did it fall", "neden düştü", "what happened to our score"), in any language:',
   '- Always read explain_change first, for the number they mean. No number named: the one the page or this chat is about, else visibility_score. They name a platform: that platform. They give periods or days (also "12/100 in the last 3 days (Dec 23 – 25) vs 35 in the 28 days before"): those exact days, for both periods.',
-  "- A competitor's number: get_competitor_head_to_head for that competitor, and explain_change for the brand on the same platform. The tone of answers: get_mentions_summary, and list_mentions with sentiment negative. AI visits, orders or revenue: get_ai_traffic_summary. Another number: the read that gives it by date.",
+  '- A sharp change attached to the message: explain_change once, whatever its other inputs; the app reads exactly that change.',
+  "- A competitor's number: explain_change with `competitor` (its name), the metric they name (Visibility is visibility_score), the platform and the exact days of both periods; \"last 3 days vs the 28 days before\" is 3 days against the 28 just before them. Never explain the brand's own number under a question about a competitor's. The tone of answers: get_mentions_summary, and list_mentions with sentiment negative. AI visits, orders or revenue: get_ai_traffic_summary. Another number: the read that gives it by date.",
   '- When it moved within normal swing, or on few answers, still read what moved: explain_change gives it (`moved`).',
   '- Never stop without a read, and never because the change is small, short or new.',
 ].join('\n');
@@ -161,6 +162,14 @@ export const WHY_READ_RULES = [
  * is worded (CHAT-22 §1).
  */
 export const WHY_WRITE_RULES = [
+  'When the result has `change`, it is one change of one subject on one platform, and the card shows it. Answer about exactly that, in this order, one or two sentences each:',
+  "a. `change.verdict` prompt_list: open with it: the prompt list changed (`list.added`, `list.removed`), and on the prompts asked in both periods the number went from `same_prompts.value_a` to `value_b`, so most of the change is the list's, not the answers'. cannot_compare: open with too few prompts asked in both periods to tell. no_detail: only the values can be read now.",
+  "b. Whose number (`change.subject`: a competitor's by its name, never as the brand's), on which platform, `value_b` now and `value_a` before, with both periods. They are the page's own values: never say they can't be found or reproduced, and never replace them. When counted_over is all_prompts and same_prompts is there, say the page counted every prompt then, and give the same prompts' values beside it.",
+  'c. Where it moved most: one or two prompts of `moved.rows` by their words, with their answers before and now.',
+  "d. took_place: the prompts where the competitor came in while the brand fell out, with both counts (`by` cited: of the answers citing each one's site, never of those naming them; named: of the answers naming them); the answers open from the card. With total 0, say plainly that they didn't take the brand's place on the prompts compared.",
+  'e. Likely reasons, marked as likely, only from `pages` (cited now and not before; own pages no longer cited) and `site`. None there: say the answers show where it moved, not one clear reason.',
+  'f. One next step, a check: an answer or a page to open. Never a task and never a promise.',
+  'Without `change`:',
   "Answering why a number moved, from explain_change's result (the app shows a card over your text with the values, platforms, prompts, causes and named competitors). Unless the person asked for more: four short parts, one or two sentences each, no table and no heading:",
   '1. What moved. Whose number it is, always: "Your Gemini visibility score", "Gemini\'deki görünürlük puanınız", never "Gemini fell". Both values, the change, the two periods, and whether it improved or declined as `direction` has it (for the average position a lower number is better). Name visibility as the share of tracked prompts where the brand appears, never the Insights Visibility score; visibility_score is the Visibility score on the Insights card: say which of its `components` moved it, in points of the score.',
   "2. Where, from `moved`: the platform and topic that moved most with their before and now, one or two prompts lost (or gained) by their words, and who took the place: a prompt's `rival`, a cause's `rivals`, or `named.risen` with its two shares. Link the platform to its answers: [Gemini](/dashboard/prompts?platform=SLUG), with its slug. With lost prompts, link [the lost prompts](/dashboard/insights/lost) once.",

@@ -54,9 +54,10 @@ export function openRouterFetch(routing, own) {
 /**
  * A fetch for the local server that says where it looked when no answer
  * comes: Node's own error is "fetch failed", and for `localhost` even its
- * cause has no text. It is thrown as a plain error, which the AI SDK doesn't
- * try twice more over 6 seconds. A call stopped by its own time limit keeps
- * its error.
+ * cause has no text. It is thrown as a plain error without a `cause`, which
+ * the AI SDK doesn't try twice more over 6 seconds: it looks for a network
+ * error's code down the causes. A call stopped by its own time limit keeps its
+ * error.
  *
  * @param {string} baseURL
  * @returns {typeof fetch}
@@ -70,7 +71,6 @@ function localFetch(baseURL) {
       const reason = err.cause?.message || err.cause?.code || err.message;
       throw new Error(
         `The local AI server at ${baseURL} (LOCAL_AI_BASE_URL) didn't answer: ${reason}`,
-        { cause: err },
       );
     }
   };

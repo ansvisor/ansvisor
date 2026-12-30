@@ -1,0 +1,97 @@
+---
+title: "Architecture"
+description: "How the Next.js web app, Express API server, Supabase database, scheduled tracking jobs, AI answer engines and webhooks fit together."
+---
+
+Ansvisor is split into two runtime services backed by one Supabase project:
+
+- **`web/`** — Next.js 16 (App Router, TypeScript) serving the dashboard UI, the public Metrics API (`/api/v1`), the MCP server (`/api/mcp`), OAuth endpoints (`/api/oauth`), Stripe webhooks (`/api/stripe`), and cloud cron triggers (`/api/cron`).
+- **`server/`** — Express (Node.js ESM) running core API routes, background tracking jobs, site audits, CMS/store connectors, scheduled sweeps, and outgoing webhooks.
+- **`supabase/`** — Postgres database (with Row-Level Security), authentication, numbered migrations (`supabase/migrations/`), and the consolidated fresh-install snapshot (`supabase/schema.sql`).
+
+## System overview
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    B["Browser"]
+    AI["API & MCP clients"]
+  end
+
+  subgraph Web["web/ (Next.js App Router)"]
+    UI["Dashboard UI & Server Actions"]
+    PUB["/api/v1 & /api/mcp (/api/oauth)"]
+    VCRON["/api/cron (cloud triggers)"]
+  end
+
+  subgraph Server["server/ (Express API)"]
+    API["/api routes & Socket.IO"]
+    INT["/api/internal/* (CRON_SECRET)"]
+    JOBS["Tracking jobs & background sweeps"]
+    WH["Webhook dispatcher<br/>(lib/webhook-dispatch.js)"]
+  end
+
+  DB[("supabase/<br/>Postgres, RLS, Auth")]
+
+  subgraph External
+    E["AI answer engines"]
+    H["Outgoing webhook endpoints"]
+  end
+
+  B --> UI
+  AI -->|"API key / OAuth"| PUB
+  UI -->|"Bearer JWT"| API
+  PUB -->|"API key / OAuth + service role"| DB
+  PUB -->|"CRON_SECRET"| INT
+  UI -->|"Session & RLS"| DB
+  VCRON -->|"CRON_SECRET"| INT
+  API -->|"Service role"| DB
+  INT --> JOBS
+  JOBS --> DB
+  JOBS -->|"Tracked prompts"| E
+  E -.->|"Callbacks / results"| API
+  JOBS --> WH
+  WH -.->|"JSON events (X-Webhook-Secret)"| H
+```
+
+<Note>
+External tracking targets are shown generically as **AI answer engines**. For the full list of optional outbound integrations, environment variables and data-residency controls on a self-hosted install, see [Data flows and residency](/self-host/data-flows).
+</Note>
+
+## Request paths
+
+- **Dashboard (`web/` → `server/`):** Users sign in through Supabase Auth. Next.js middleware (`web/src/proxy.ts`) manages session cookies, locale routing, two-factor checks, and IP allowlisting. Dashboard pages read data directly through Supabase (respecting RLS) or call the Express API (`NEXT_PUBLIC_API_URL`) with the user's bearer token.
+- **Public API & MCP (`web/src/app/api/v1/`, `web/src/app/api/mcp/`):** External tools and AI assistants authenticate with workspace `ans_` API keys or OAuth (`/api/oauth`). Both surfaces share the same authentication and data layer, and most routes share one handler. After verifying the caller's organization, read operations query Supabase via `supabaseAdmin` (service role); long-running or server-owned actions (such as starting a site audit or generating a brief) forward to `server/` internal routes authenticated with `CRON_SECRET`.
+- **Internal API (`server/src/server.js` & `web/src/app/api/internal/`):** Endpoints under `server/` `/api/internal/*` are shared-secret authenticated (`CRON_SECRET`) and handle triggers from `web/`, cron jobs, and internal Chat/agent workflows. Communication also goes the other way for select tasks (for example, `server/` calls `web/`'s `/api/internal/visibility-invalidate` and `/api/internal/report-card/pdf`).
+
+## Daily tracking and background jobs
+
+Tracking runs and maintenance sweeps are coordinated differently depending on how Ansvisor is deployed:
+
+- **Cloud mode (`IS_CLOUD=true`):** Vercel Cron (`web/vercel.json`) hits `/api/cron/daily-tracking`, which triggers `POST /api/internal/daily-tracking` on `server/` with `CRON_SECRET` for the default daily batch. Brands with a configured tracking time zone run separately at ~03:00 local time from `server/`'s hourly `local-tracking` scheduler (`server/src/lib/local-tracking.js`).
+- **Self-hosted (`IS_CLOUD=false`):** `server/src/server.js` registers its own daily `node-cron` schedule (`DAILY_CRON_SCHEDULE`), unless disabled with `SELF_HOSTED_CRON=false` (for example, when using the Kubernetes `CronJob` in `deploy/helm/ansvisor/`).
+- **Job queue:** Jobs are persisted in the Supabase `jobs` table (`server/src/lib/job-manager.js`) rather than an external Redis/Bull broker. Active jobs run in the server process, and startup recovery picks up waiting jobs left behind by restarts.
+
+## Database and auth boundary
+
+Both `web/` and `server/` share the same Supabase project:
+
+- **`web/`** uses the anon client with session cookies for dashboard user requests (enforcing RLS) and `web/src/lib/supabase/admin.ts` (`supabaseAdmin`) for trusted server-side operations such as `/api/v1`, `/api/mcp`, and `/api/stripe/webhook` after validating API keys, OAuth tokens, or webhook signatures.
+- **`server/`** verifies caller JWTs against Supabase Auth (`server/src/middleware/index.js`) and uses `supabaseAdmin` (`server/src/config/supabase.js`) with explicit organization/brand scoping.
+- **Schema changes** live as numbered SQL files in `supabase/migrations/`. `supabase/schema.sql` is regenerated from them with `bash supabase/build-schema.sh` for fresh installs.
+
+## Outgoing webhooks
+
+`server/src/lib/webhook-dispatch.js` and `server/src/lib/webhook-deliveries.js` send event notifications (such as completed tracking runs, daily pulses, actions, or published drafts) to customer-configured HTTP endpoints.
+
+## Deployment layouts
+
+- **Docker Compose:** `docker-compose.yml` builds and runs `web/` (port `3000`) and `server/` (port `80`), waiting for the server health check (`GET /`).
+- **Render:** `render.yaml` deploys the same two Docker services against an external Supabase project.
+- **Kubernetes:** `deploy/helm/ansvisor/` provides a Helm chart for `web/`, `server/`, and an optional daily tracking `CronJob`.
+
+## Related docs
+
+- [Data flows and residency](/self-host/data-flows) — every outbound destination and environment variable for self-hosted installs
+- [API authentication](/api-reference/authentication) — API keys, OAuth, and bearer tokens for `/api/v1` and `/api/mcp`
+- [Webhooks](/api-reference/webhooks) — event payloads and signature verification

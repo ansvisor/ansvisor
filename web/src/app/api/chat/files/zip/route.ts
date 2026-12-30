@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
+import { chatAppOrigin } from '@/lib/chat/app-origin';
 import { zipChatFiles } from '@/lib/chat/file-store';
 import { ZIP_MAX_FILES } from '@/lib/chat/files';
 import { chatActor, runFailure } from '@/lib/chat/run-api';
@@ -22,12 +24,21 @@ export async function POST(req: Request) {
     if (actor instanceof NextResponse) return actor;
     const input = body.safeParse(await req.json().catch(() => ({})));
     if (!input.success) return runFailure(400, 'failed', 'invalid', 'Pick 1 to 50 files');
-    const zip = await zipChatFiles(actor, input.data.ids, new URL(req.url).origin);
+    const zip = await zipChatFiles(actor, input.data.ids, chatAppOrigin(req));
     if (!zip.ok) {
       return zip.failure === 'too_big'
         ? runFailure(413, 'failed', 'too_big', 'More than 100 MB')
         : runFailure(404, 'not_found', 'not_found', 'Not found');
     }
+    logAfterAnswer(() =>
+      logExport({
+        organizationId: actor.organizationId,
+        brandId: null,
+        userId: actor.userId,
+        kind: 'chat',
+        format: 'zip',
+      }),
+    );
     // Streamed as it is made: never held whole (a function's body is capped, a stream isn't).
     return new NextResponse(zip.stream, {
       headers: {

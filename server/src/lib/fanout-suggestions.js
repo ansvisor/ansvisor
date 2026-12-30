@@ -13,6 +13,7 @@
  */
 
 import supabaseAdmin from '../config/supabase.js';
+import { currentYear } from './current-year.js';
 import { isCoveredByTokenSets, promptTokenSets } from './gsc-suggestions.js';
 
 /** The searches read: the last 30 days, as ChatGPT's follow-ups. */
@@ -26,15 +27,33 @@ const MAX_CHARS = 200;
 /** Prompt ids read at once (URL length, as fanout.ts reads them). */
 const PROMPT_READ_CHUNK = 100;
 
+const YEAR = '(?:19|20)\\d{2}';
+/** The words that make the year beside them what is looked for, before it. */
+const YEAR_WANTED_BEFORE =
+  '(?:mod[eè]l\\p{L}*(?:\\s+(?:year|yılı))?|baujahr|(?:from|since|after|before|ab|seit|vor|nach|desde|depuis|dal|vanaf|od|do|à\\s+partir\\s+de|a\\s+partir\\s+de))\\s+';
+/** And after it: "2021 model", "2021 ve üzeri", "2021 or newer", "2021+". */
+const YEAR_WANTED_AFTER =
+  '(?:\\s*\\+|\\s*[-–—/]\\s*\\d{2}|\\s+(?:yılı\\s+)?mod[eè]l|\\s+(?:ve\\s+)?(?:üst|üzer|sonra|alt|önce)\\p{L}*|\\s+(?:or|and)\\s+(?:newer|later|older|up|above|below)|\\s+(?:oder|und)\\s+(?:neuer|jünger|älter|später)|\\s+(?:o|e|et|ou|of)\\s+(?:más|mais|plus|più|nieuwer)|\\s*年?\\s*(?:モデル|式|款|以降|以後|以后|以上)|\\s*(?:년형|년식|년\\s*이후))';
+/** Every year in a search: one looked for with its words, or alone. */
+const YEARS = new RegExp(
+  `(?<!\\p{L})${YEAR_WANTED_BEFORE}${YEAR}(?!\\d)|(?<!\\d)${YEAR}${YEAR_WANTED_AFTER}|(?<!\\p{L})(?:(?:in|for|of)\\s+)?(?<![\\d\\p{L}])${YEAR}(?:['’]\\p{L}+)?(?![\\p{L}\\p{N}])`,
+  'giu',
+);
+const ONLY_A_YEAR = new RegExp(`^(?:(?:in|for|of)\\s+)?(${YEAR})(?:['’]\\p{L}+)?$`, 'iu');
+
 /**
- * A search's text as a suggestion: a year taken out ("best running shoes
- * 2026" stays a good prompt next year), spacing tidied, no stray marks at
- * either end.
+ * A search's text as a suggestion: the year ChatGPT adds for fresh results
+ * taken out ("best running shoes 2026" stays a good prompt next year),
+ * spacing tidied, no stray marks at either end. A year that is looked for
+ * stays: a model year or its limit ("2021 ve üzeri satılık Corsa"), a range,
+ * and any year before last year.
  */
-export function cleanFanoutText(text) {
+export function cleanFanoutText(text, year = currentYear()) {
   return String(text ?? '')
-    .replace(/\b(?:in|for|of)\s+(?:19|20)\d{2}\b/giu, ' ')
-    .replace(/\b(?:19|20)\d{2}(?:['’]\p{L}+)?(?![\p{L}\p{N}])/gu, ' ')
+    .replace(YEARS, (match) => {
+      const alone = match.match(ONLY_A_YEAR);
+      return alone && Number(alone[1]) >= year - 1 ? ' ' : match;
+    })
     .replace(/\(\s*\)|\[\s*\]/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s,.:;!?|/-]+|[\s,.:;|/-]+$/gu, '')
@@ -56,7 +75,8 @@ export function fanoutKey(text) {
  * once, as its most searched wording, with the prompts every wording ran for.
  * Skips ones too short or too long to be a prompt, `excluded` ones (fanoutKey
  * of waiting and dismissed suggestions) and ones a tracked prompt covers.
- * Most answers first, then in the order read; at most `limit`. Pure.
+ * Most answers first, then the most prompts, then in the order read; at most
+ * `limit`. Pure.
  *
  * @param {Array<{ query: unknown, answers: unknown, prompt_ids?: unknown }>} rows
  * @param {string[]} trackedTexts
@@ -92,7 +112,7 @@ export function composeFanoutCandidates(
   }
   return [...byKey.values()]
     .filter((c) => !isCoveredByTokenSets(c.query, tokenSets))
-    .sort((a, b) => b.answers - a.answers)
+    .sort((a, b) => b.answers - a.answers || b.promptIds.length - a.promptIds.length)
     .slice(0, Math.max(0, limit));
 }
 

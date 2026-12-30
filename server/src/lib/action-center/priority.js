@@ -102,8 +102,11 @@ const KIND_CHANGE = {
   weak_internal_links: 'issue',
   content_gap: 'issue',
   audit_low_score: 'issue',
+  sold_out_recommended: 'issue',
   cited_page_uncrawled: 'issue',
+  answer_price_mismatch: 'issue',
   // Ground to win.
+  topic_unsteady: 'opportunity',
   page_opportunity: 'opportunity',
   ai_landing_page_winner: 'opportunity',
   bridge_link_gap: 'opportunity',

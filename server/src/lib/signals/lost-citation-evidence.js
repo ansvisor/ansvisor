@@ -15,6 +15,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { chunkIds } from '../chunked-in.js';
 import { extractHostname, ownDomainMatcher } from '../response-parser.js';
+import { citedPageUrl } from '../citations/page-url.js';
 import { pageCitationDrops } from '../audit/citation-drop.js';
 import { pageKey as auditPageKey } from '../audit/history.js';
 import { logger } from '../logger.js';
@@ -73,7 +74,7 @@ export function summarizeLostCitation(rows, isOwn, quietDays) {
       const seen = lost.get(key);
       if (!seen) {
         lost.set(key, {
-          url: cite.url,
+          url: citedPageUrl(cite.url),
           position: i + 1,
           lastCitedAt: row.created_at,
           platforms: [row.platform],
@@ -96,7 +97,7 @@ export function summarizeLostCitation(rows, isOwn, quietDays) {
       if (!key || isOwn(cite.url) || counted.has(key)) return;
       counted.add(key);
       const entry = now.get(key) ?? {
-        url: cite.url,
+        url: citedPageUrl(cite.url),
         domain: extractHostname(cite.url),
         answers: 0,
         bestPosition: i + 1,

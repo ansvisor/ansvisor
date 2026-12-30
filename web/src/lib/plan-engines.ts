@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getPlan, noCardTrialScrapers, type PlanId } from '@/config/plans';
-import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
+import { ALL_MODELS, ALL_SCRAPERS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import { boughtSlots, promptPlatformsAllowed, sellsSlots, withSlots } from '@/lib/guards/plan-row';
 import { stillWaiting } from '@/lib/prompt-slots';
 
@@ -75,7 +75,7 @@ export async function alignPromptsToPlanForOrg(
   // Overviews (00582); one extended with a card, its plan's platforms
   // (00655): whichever route aligns its prompts.
   const trialPlatforms = await noCardTrialPlatforms(orgId, planId);
-  const platforms = trialPlatforms
+  let platforms = trialPlatforms
     ? ALL_SCRAPERS.filter((s) => trialPlatforms.includes(s.id)).map((s) => s.id)
     : planPlatforms;
 
@@ -89,7 +89,16 @@ export async function alignPromptsToPlanForOrg(
       .select('plan_overrides')
       .eq('id', orgId)
       .maybeSingle();
-    const overrides = org?.plan_overrides as { allowedModels?: string[] } | null;
+    const overrides = org?.plan_overrides as {
+      allowedModels?: string[];
+      allowedScrapers?: string[];
+    } | null;
+    // The platforms staff picked for the account (staff-plan-overrides.ts).
+    if (overrides?.allowedScrapers) {
+      platforms = PROMPT_SCRAPERS.filter((s) => overrides.allowedScrapers!.includes(s.id)).map(
+        (s) => s.id,
+      );
+    }
     if (overrides?.allowedModels) {
       models = ALL_MODELS.filter((m) => overrides.allowedModels!.includes(m.id)).map((m) => m.id);
     }

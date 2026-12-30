@@ -2,6 +2,7 @@
 
 import { readAllRpcRowsParallel } from '@/lib/supabase/rpc-pages';
 import { dbClient } from '@/lib/supabase/scoped';
+import { readCitationList } from '@/lib/citations/aggregate-reads';
 import { classifyDomain, normalizeDomain } from '@/lib/citations/classify';
 import { utcDay } from '@/lib/citations/rollup-window';
 import { competitorDomainRows } from '@/lib/competitor-merge';
@@ -9,20 +10,28 @@ import { getTopicsOverview } from '@/lib/actions/topic';
 import { getPromptVisibilitySummaries } from '@/lib/actions/tracking';
 import type { TopicsWindow } from '@/lib/topic-trend';
 import {
-  MAP_SITES_PER_TOPIC,
+  MAP_SITES_READ,
   topicMapFromParts,
   type TopicMapData,
   type TopicMapLink,
   type TopicMapSiteKind,
 } from '@/lib/topics/map';
 
-const EMPTY: TopicMapData = { topics: [], totalTopics: 0, prompts: [], links: [], siteKinds: {} };
+const EMPTY: TopicMapData = {
+  topics: [],
+  totalTopics: 0,
+  prompts: [],
+  links: [],
+  siteKinds: {},
+  siteTotals: {},
+};
 
 /**
  * The Topics tab's Map (#3476) for a brand over the tab's period: its topics'
  * figures (the leaderboard's own read), its active prompts with their brand
  * mentions, and each topic's most cited sites from the daily citation
- * rollups (topic_map_domains, 00657). Reads only, with the person's own
+ * rollups (topic_map_domains, 00657), with every site's citations over the
+ * same days as Citations counts them. Reads only, with the person's own
  * client, so the row rules keep it to their organization; a brand they can't
  * see reads as empty. No model calls and nothing fetched from outside.
  */
@@ -37,16 +46,29 @@ export async function getTopicMap(brandId: string, window: TopicsWindow): Promis
   if (brandError) throw new Error(brandError.message);
   if (!brand) return EMPTY;
 
-  const [overview, summaries, promptRows, domainRes, brandDomainRes, competitorRes] =
+  const days = {
+    p_brand_id: brandId,
+    p_day_from: utcDay(new Date(window.from)),
+    p_day_to: utcDay(window.to ? new Date(window.to) : new Date()),
+  };
+  const [overview, summaries, promptRows, domainRes, totalRows, brandDomainRes, competitorRes] =
     await Promise.all([
       getTopicsOverview(brandId, window),
       getPromptVisibilitySummaries(brandId, { from: window.from, to: window.to }),
       readBrandPrompts(supabase, brandId),
       supabase.rpc('topic_map_domains', {
-        p_brand_id: brandId,
-        p_day_from: utcDay(new Date(window.from)),
-        p_day_to: utcDay(window.to ? new Date(window.to) : new Date()),
-        p_per_topic: MAP_SITES_PER_TOPIC,
+        ...days,
+        p_per_topic: MAP_SITES_READ,
+      }),
+      readCitationList<{ domain: string; total_citations: number | string }>({
+        jsonFunction: 'citations_domains_daily_json',
+        json: () => supabase.rpc('citations_domains_daily_json', days),
+        page: (from, to) =>
+          supabase
+            .rpc('citations_domains_daily', days)
+            .order('total_citations', { ascending: false })
+            .order('domain', { ascending: true })
+            .range(from, to),
       }),
       supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
       competitorDomainRows(supabase, brandId),
@@ -86,7 +108,9 @@ export async function getTopicMap(brandId: string, window: TopicsWindow): Promis
     prompts: promptRows,
     promptMentions,
     links,
+    totals: totalRows.map((r) => ({ domain: r.domain, citations: Number(r.total_citations) })),
     kindOf,
+    ownDomains: ctx.brandDomains,
   });
 }
 

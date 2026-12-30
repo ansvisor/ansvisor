@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { offeredAdChannels } from '../config/ad-limits.js';
 import { ADS_THRESHOLDS, adsThresholds, googleAdsLive } from '../config/ads.js';
 import { MANAGER_ROLES, assertBrandAccess, assertRole, brandAccessOf } from '../lib/access.js';
+import { logContentWritten, viaOf } from '../lib/activity-usage.js';
 import { adsEnabled } from '../lib/ads-flag.js';
 import { logNotifyMe, readAdsActivity } from '../lib/ads/activity.js';
 import {
@@ -352,6 +353,17 @@ router.post('/opportunities/:promptId/drafts', async (req, res) => {
       channels,
       ...(body.data.drafts ? { given: body.data.drafts, source: 'chat' } : { source: 'drawer' }),
     });
+    // The same key again answers what it saved: written, and logged, once.
+    if (made.created) {
+      void logContentWritten({
+        orgId,
+        brandId: brand.id,
+        actorId: req.user.id,
+        kind: 'ads',
+        count: made.drafts.length,
+        via: viaOf(req),
+      });
+    }
     return res.status(made.created ? 201 : 200).json(made);
   } catch (err) {
     if (err instanceof AdDraftsError) {

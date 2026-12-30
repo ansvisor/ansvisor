@@ -7,6 +7,7 @@ import { ArrowUpRight, ChevronDown, Copy, ExternalLink, Send, Sparkles } from 'l
 import { toast } from 'sonner';
 import type { Components } from 'react-markdown';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
+import { AnswerLabels } from '@/components/brand-visibility/answer-labels';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Markdown } from '@/components/ui/markdown-lazy';
@@ -23,7 +24,7 @@ import { Link } from '@/i18n/navigation';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getMentionResponse } from '@/lib/actions/mentions';
 import { classifyDomain, extractHostname } from '@/lib/citations/classify';
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { cleanAnswerText } from '@/lib/answer-text';
 import { mentionPlatformLabel } from '@/lib/mentions-headline';
 import type { MentionRow, MentionSentiment, SentimentOverride } from '@/lib/mentions-list';
 import { formatRegionDisplay } from '@/lib/region';
@@ -144,7 +145,8 @@ export function ResponseDrawer({
       : answer?.status === 'ok'
         ? answer.override
         : null;
-  const response = answer?.status === 'ok' ? stripEntityMarkup(answer.response) : '';
+  const response =
+    answer?.status === 'ok' ? cleanAnswerText(answer.response, answer.citations) : '';
 
   // The marks inside the rendered answer; keyed below so new names re-render it.
   const components = useMemo<Partial<Components>>(() => {
@@ -228,6 +230,7 @@ export function ResponseDrawer({
                       : t('positionOnly', { position: row.position })}
                   </span>
                 )}
+                <AnswerLabels place={row.place} forms={row.forms} language={row.otherLanguage} />
                 {row.topicName && (
                   <span className={chip}>{t('topic', { topic: row.topicName })}</span>
                 )}

@@ -22,6 +22,9 @@ const FIELD = 'input[type="text"], input:not([type]), textarea';
 const CHAT_BOX = '[data-action="composer.input"]';
 const CHAT_SEND = '[data-action="composer.send"]';
 
+/** Check again, or the folded row's Show steps that opens it. */
+const SNIPPET_CHECK = '[data-guide="snippet-check"]';
+
 const press = (step: number, name: string): WalkStop => ({ step, name });
 const see = (step: number, name: string): WalkStop => ({ step, name, look: true });
 const at = (step: number, selector: string): WalkStop => ({ step, at: selector });
@@ -194,7 +197,12 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     press(2, 'you'),
     at(3, 'tbody a[href*="/dashboard/citations/"]'),
   ],
-  decay: [press(1, 'decay'), press(2, 'yours'), at(3, '[data-decay-page]')],
+  decay: [
+    press(1, 'citeChange'),
+    press(1, 'falling'),
+    press(2, 'yours'),
+    at(3, '[data-decay-page]'),
+  ],
   gaps: [press(1, 'gaps'), seeAt(2, ROW), press(3, 'outreach')],
   google: [
     see(1, 'googleVsAi'),
@@ -260,7 +268,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   trafficConnect: [
     see(1, 'dataSources'),
     press(1, 'install'),
-    press(2, 'checkAgain'),
+    at(2, SNIPPET_CHECK),
     press(3, 'connect'),
   ],
   trafficPages: [
@@ -475,7 +483,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     press(2, 'sentimentWrong'),
     see(3, 'saveCorrection'),
   ],
-  vCiteRange: [at(1, '[data-preset="90d"]'), at(2, '[data-preset="custom"]'), see(3, 'decay')],
+  vCiteRange: [at(1, '[data-preset="90d"]'), at(2, '[data-preset="custom"]'), see(3, 'citeChange')],
   vTopUrls: [
     at(1, '[data-preset="30d"]'),
     press(1, 'sources'),
@@ -923,7 +931,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   mSugTopic: [
     press(1, 'findNew'),
     at(1, '[data-action="suggestions.openByTopic"]'),
-    see(2, 'mPerTopic'),
+    see(2, 'mHowMany'),
     press(3, 'mGenerate'),
   ],
   mSugKeywords: [
@@ -1000,7 +1008,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     see(2, 'mPlatformsTable'),
     seeAt(3, '[data-tab-panel="overview"] thead th:nth-child(3)'),
   ],
-  mTrafDeveloper: [press(1, 'install'), press(2, 'mEmailDev'), press(3, 'checkAgain')],
+  mTrafDeveloper: [press(1, 'install'), press(2, 'mEmailDev'), at(3, SNIPPET_CHECK)],
   mTrafExport: [at(1, '[data-preset="30d"]'), press(2, 'mExport'), press(3, 'mExcel')],
   mPagesTop: [at(1, '[data-preset="30d"]'), press(2, 'mAllPages'), see(3, 'mAiVisibility')],
   mPagesBroken: [
@@ -1018,7 +1026,11 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   mLedgerRead: [
     at(1, '[data-preset="30d"]'),
     seeAt(2, '[data-slot="ledger-flow"]'),
-    seeAt(3, '[data-slot="ledger-flow"] [data-step="conversions"]'),
+    // A store's strip has orders and no leads; a brand without orders, the other way round.
+    seeAt(
+      3,
+      '[data-slot="ledger-flow"] [data-step="leads"], [data-slot="ledger-flow"] [data-step="orders"]',
+    ),
   ],
   mLedgerFind: [press(1, 'mLedgerOrders'), press(2, 'mLedgerSources'), press(3, 'mLedgerSearch')],
   mLedgerThank: [

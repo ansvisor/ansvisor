@@ -13,12 +13,11 @@
  */
 
 import { useEffect, useId, useMemo, useState } from 'react';
-import { AlertCircle, Info, Loader2, Plus } from 'lucide-react';
+import { AlertCircle, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
@@ -40,6 +39,7 @@ import {
   type PromptLibrary,
 } from '@/lib/prompt-library/library';
 import type { Topic } from '@/types';
+import { AddChoice } from '@/components/prompts/add-choice';
 import { PlatformChips, type PlatformChoice } from '@/components/prompts/platform-chips';
 import { StageBadge } from '@/components/prompts/stage-badge';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
@@ -181,7 +181,7 @@ export function LibraryImportPrompts({
   ];
   const topic = topics.find((item) => item.id === topicId) ?? null;
 
-  const handleAdd = async () => {
+  const handleAdd = async ({ start }: { start: boolean }) => {
     if (toAdd.length === 0 || saving || engines.length === 0) return;
     setSaving(true);
     setError(null);
@@ -192,7 +192,7 @@ export function LibraryImportPrompts({
         models: modelChoices.filter((c) => engines.includes(c.id)).map((c) => c.id),
         region: defaultRegion,
       });
-      const result = await importPrompts(brandId, rows);
+      const result = await importPrompts(brandId, rows, 'library', { start });
       if ('error' in result) {
         setError(serverError(result, result.error));
         return;
@@ -439,18 +439,11 @@ export function LibraryImportPrompts({
           )}
 
           <div className="flex justify-end">
-            <Button
-              type="button"
-              onClick={handleAdd}
-              disabled={saving || toAdd.length === 0 || engines.length === 0}
-            >
-              {saving ? (
-                <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="me-2 h-4 w-4" />
-              )}
-              {t('addButton', { count: toAdd.length })}
-            </Button>
+            <AddChoice
+              onAdd={(choice) => void handleAdd(choice)}
+              busy={saving}
+              disabled={toAdd.length === 0 || engines.length === 0}
+            />
           </div>
         </>
       )}

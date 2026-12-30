@@ -47,6 +47,7 @@ export type ActionKind =
   | 'expand_prompt_visibility'
   | 'capture_high_demand_prompts'
   | 'expand_topic_visibility'
+  | 'steady_topic_visibility'
   | 'capture_fanout_opportunities'
   | 'increase_authority_citations'
   | 'expand_platform_visibility'
@@ -90,7 +91,11 @@ export type ActionKind =
   // Canonical tags missing or pointing where they shouldn't (F14, AC plan P-11).
   | 'fix_canonical_tags'
   // Google ads on prompts AI already picks the brand for (F15, Ads Phase 1 P4).
+  // Sold-out products AI recommends (F17, #4233).
+  | 'link_sold_out_products'
   | 'review_paid_overlap'
+  // Products AI shows at another price than the catalog's (F16, #4232).
+  | 'fix_answer_prices'
   | 'fix_content_gaps'
   | 'fix_outdated_content'
   | 'fix_entity_signals'
@@ -224,15 +229,25 @@ export const ACTION_DISMISS_REASONS = [
 export type ActionDismissReason = (typeof ACTION_DISMISS_REASONS)[number];
 
 /**
- * Why a dismissed action closed, as History says it: a person's reason, or
- * `replaced` when the nightly pass replaced it with a new one of its kind
- * after it went stale untouched (00563). Never offered to a person.
+ * The reasons only the nightly pass gives, for an action nobody touched:
+ * `replaced`, a new one of its kind took its place after it went stale
+ * (00563); `signals_resolved`, every signal behind it resolved (00754). Never
+ * offered to a person.
  */
-export type ActionClosedReason = ActionDismissReason | 'replaced';
+export const PASS_CLOSED_REASONS = ['replaced', 'signals_resolved'] as const;
+export type PassClosedReason = (typeof PASS_CLOSED_REASONS)[number];
 
-/** A stored dismiss reason as History reads it: a person's, or `replaced`; null otherwise. */
+/** Why a dismissed action closed, as History says it: a person's reason, or the nightly pass's. */
+export type ActionClosedReason = ActionDismissReason | PassClosedReason;
+
+/** Whether the nightly pass closed it, rather than a person. */
+export function isPassClosedReason(value: unknown): value is PassClosedReason {
+  return (PASS_CLOSED_REASONS as readonly unknown[]).includes(value);
+}
+
+/** A stored dismiss reason as History reads it: a person's, or the pass's; null otherwise. */
 export function closedReasonOf(value: unknown): ActionClosedReason | null {
-  return value === 'replaced' ? 'replaced' : dismissReasonOf(value);
+  return isPassClosedReason(value) ? value : dismissReasonOf(value);
 }
 
 /** A stored dismiss reason, if it is one of ACTION_DISMISS_REASONS; null otherwise. */
@@ -292,6 +307,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'expand_prompt_visibility',
   'capture_high_demand_prompts',
   'expand_topic_visibility',
+  'steady_topic_visibility',
   'capture_fanout_opportunities',
   'increase_authority_citations',
   'expand_platform_visibility',
@@ -331,7 +347,9 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'fix_crawler_access',
   'fix_structured_data',
   'fix_canonical_tags',
+  'link_sold_out_products',
   'review_paid_overlap',
+  'fix_answer_prices',
   'fix_content_gaps',
   'fix_outdated_content',
   'fix_entity_signals',

@@ -18,10 +18,11 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
+import { promptRulesSection } from './prompt-rules.js';
 import { withRetry } from './retry.js';
 import { isCoveredByPrompts, normalizeTokens } from './gsc-suggestions.js';
 import { readPage, summaryText, toAbsoluteUrl } from './ga-suggestions.js';
-import { yearRule } from './current-year.js';
+import { promptYearRule, withoutYear } from './current-year.js';
 
 /** Suggestions asked for; the schema floor keeps a short answer usable. */
 export const PAGE_SUGGESTIONS = 5;
@@ -126,12 +127,13 @@ export function finishSuggestions(raw, { existingPromptTexts, queries }) {
   const seen = new Set();
   const out = [];
   for (const s of raw) {
-    const key = s.text.trim().toLowerCase();
+    const text = withoutYear(s.text.trim());
+    const key = text.toLowerCase();
     if (tracked.has(key) || seen.has(key)) continue;
     seen.add(key);
     const query = s.sourceQuery ? byQuery.get(s.sourceQuery.trim().toLowerCase()) : undefined;
     out.push({
-      text: s.text.trim(),
+      text,
       topic: s.topic.trim(),
       reason: s.reason.trim(),
       sourceQuery: query?.query ?? null,
@@ -211,7 +213,7 @@ export function buildPagePrompt({ context, page, summary, figures, queries }) {
 
 RULES:
 - Suggest ${PAGE_SUGGESTIONS} prompts that are NOT already tracked by this brand. No two may be rephrasings of the same question.
-${yearRule()}
+${promptYearRule()}
 - Each prompt: 30-100 chars, generic, no brand names, written in ${langName}.
 - Write at the level of the need the page serves, NOT the page's product name or URL.
 - Group each prompt under a short topic label (2-4 words). Reuse existing topic labels when they fit.
@@ -220,7 +222,7 @@ ${yearRule()}
       ? `
 - REAL SEARCH DEMAND: Google Search Console queries that share this page's words are provided. Derive suggestions from those that fit the page: rephrase the query as a natural question to an AI assistant, keeping its intent exactly. For each such suggestion set sourceQuery to the EXACT original query, verbatim. Never set sourceQuery otherwise.`
       : ''
-  }`;
+  }${promptRulesSection(context.promptRules)}`;
 
   const facts = figures
     ? `In the range shown: ${figures.sessions} sessions from every channel, ${figures.keyEvents} key events, ${figures.aiVisits} visits from AI assistants, cited ${figures.citations} times in tracked AI answers, ${figures.targetingPrompts} tracked prompts pointing to it.`

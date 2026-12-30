@@ -48,11 +48,11 @@ function highlightLine(h) {
 function warningLine(w) {
   switch (w.type) {
     case 'sharp_drop':
-      return `Visibility score dropped sharply: *${mrkdwn(w.from)} → ${mrkdwn(w.to)}* from the 7 days before to the last 7 days`;
+      return `Visibility score dropped sharply: *${mrkdwn(w.from)} → ${mrkdwn(w.to)}* from the 7 days before to the last 7 days, on the prompts asked in both`;
     case 'visibility_slipping':
-      return `Visibility score is slipping: *${mrkdwn(w.from)} → ${mrkdwn(w.to)}* from the 7 days before to the last 7 days`;
+      return `Visibility score is slipping: *${mrkdwn(w.from)} → ${mrkdwn(w.to)}* from the 7 days before to the last 7 days, on the prompts asked in both`;
     case 'competitor_surge':
-      return `*${mrkdwn(w.competitorName)}* surged from ${mrkdwn(w.from)} (the 7 days before) to ${mrkdwn(w.to)} (the last 7 days)`;
+      return `*${mrkdwn(w.competitorName)}* surged from ${mrkdwn(w.from)} (the 7 days before) to ${mrkdwn(w.to)} (the last 7 days), on the prompts asked in both`;
     case 'competitor_crossed':
       return `*${mrkdwn(w.competitorName)}* crossed above your visibility score in the last 7 days (${mrkdwn(w.competitorRate)} vs ${mrkdwn(w.brandRate)})`;
     case 'lost_citations':

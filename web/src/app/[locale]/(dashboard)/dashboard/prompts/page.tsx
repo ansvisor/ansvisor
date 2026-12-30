@@ -9,7 +9,6 @@ import {
   useMemo,
   type CSSProperties,
 } from 'react';
-import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -17,6 +16,7 @@ import { useElementHeight } from '@/hooks/use-element-height';
 import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -140,12 +140,9 @@ import {
   AlertCircle,
   BarChart3,
   Layers,
-  HelpCircle,
   Loader2,
   Pencil,
   Plus,
-  ChevronUp,
-  ChevronDown,
   Trash2,
   X,
   ArrowUp,
@@ -158,6 +155,7 @@ import {
   FilePlus,
   FileText,
   RotateCw,
+  FolderInput,
   MessageSquareText,
   Sparkles,
   Check,
@@ -167,9 +165,9 @@ import { NewContentDialog, type DialogPreset } from '@/components/content/new-co
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
+import { GOLD_BUTTON } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 import { forgetReads, peekRead, readKey, rememberRead } from '@/lib/read-cache';
-import { visibilityBarClass, visibilityColorClass } from '@/lib/visibility-tone';
 import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
   opensPositionsPanel,
@@ -180,12 +178,25 @@ import {
 } from '@/lib/prompt-position-summary';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
+import { AddChoice } from '@/components/prompts/add-choice';
 import { FirstResultsLine } from '@/components/prompts/first-results-line';
+import { countRivalLeads, type RivalLead } from '@/lib/rival-leads';
+import { unsteadyByPrompt, type UnsteadyPrompts } from '@/lib/unsteady-prompts';
 import { getFirstResults } from '@/lib/actions/first-results';
-import { fixFirst, inFirstDays, type FirstResults, type PromptLeader } from '@/lib/first-results';
+import {
+  FIRST_RESULTS_POLL_MS,
+  fixFirst,
+  inFirstDays,
+  rangeAnswers,
+  type FirstResults,
+  type PromptLeader,
+} from '@/lib/first-results';
 import { useJustIn } from '@/hooks/use-just-in';
+import { useRangeRivals } from '@/hooks/use-range-rivals';
+import { useRunProgress } from '@/hooks/use-run-progress';
 import { fillDone, fillProgress, platformFill } from '@/lib/first-run-fill';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
+import { TodayRunStrip } from '@/components/first-run/today-run-strip';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
@@ -205,7 +216,9 @@ import type { CitationPositionSummary } from '@/lib/citation-position';
 import { platformLabel } from '@/config/platform-labels';
 import {
   readPromptCitationPositions,
+  readPromptOrigins,
   readPromptMoves,
+  readRivalLeads,
   readPromptPlatformFigures,
   readPromptsPageData,
   readPromptVolumes,
@@ -250,12 +263,13 @@ import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
-import { TrackNowLine, useTrackNow } from './_track-now';
+import { TrackNowLine, askedAtOnce, useTrackNow, DailyRunLine } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
 import { getTopics } from '@/lib/actions/topic';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
 import type { PromptVolume, Prompt, Topic } from '@/types';
 import { toast } from 'sonner';
+import { useTrashUndo } from '@/hooks/use-trash-undo';
 import {
   getContentUsage,
   getGenerationJobStatus,
@@ -277,15 +291,30 @@ import { GoogleSheetsExport, type ExportTable } from '@/components/google-sheets
 import { toCsv } from '@/lib/csv';
 import { formatRelative } from '@/lib/format-relative';
 import { frictionFlow } from '@/lib/friction-events';
-import { isAllPromptsSortKey, type AllPromptsSortKey, type SortDir } from './prompt-sort';
+import {
+  firstSortDir,
+  isAllPromptsSortKey,
+  type AllPromptsSortKey,
+  type SortDir,
+} from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
 import { resumeQuota } from './_resume-quota';
 import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
 import { PlatformFilter } from './_platform-filter';
-import { AddColumnButton, ColumnsPanel } from './_columns-panel';
-import { FilterChips, type FilterChip } from './_filter-chips';
+import { SourceCell, usePromptOriginText } from './_source-cell';
+import { RivalFilter, type PickedRival } from './_rival-filter';
+import { SourceFilter } from './_source-filter';
+import {
+  countOrigins,
+  originPrompts,
+  type PromptOriginId,
+  type PromptOrigins,
+} from '@/lib/prompt-origin';
+import { AddColumnButton, ColumnsPanel, type NamedColumns } from './_columns-panel';
+import { FilterText, filterTriggerClass } from './_filter-trigger';
 import { VisibilityChange } from './_visibility-change';
+import { VisibilityScore } from './_visibility-score';
 import { PlanLimitButtons, PlanUpgradeButton } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
@@ -298,22 +327,41 @@ import {
 } from './_location-matrix';
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { FindReplaceDialog } from './_find-replace-dialog';
+import { ChangeTopicDialog } from './_change-topic-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
 import { WhileOpen } from '@/components/ui/while-open';
 import { WindowedTableBody } from '@/components/ui/windowed-table-body';
 import { PromptsTableLoading } from './_table-loading';
+import { TableWidths, useTableWidths } from './_table-widths';
+import type { RunProgress } from '@/lib/run-progress';
+import { TODAY_COLUMN, TodayCell } from './_today-cell';
+import { UnsteadyLabel } from './_unsteady-label';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
 import type { SlotMeter } from '@/lib/prompt-usage-summary';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
+import { SavedViewLine } from '@/components/saved-views/saved-view-line';
+import { SavedViewsMenu } from '@/components/saved-views/saved-views-menu';
+import { useSavedViews } from '@/components/saved-views/use-saved-views';
+import {
+  EMPTY_PROMPT_VIEW,
+  promptViewFilters,
+  promptViewState,
+  withoutGone,
+  type PromptViewState,
+} from '@/lib/prompt-saved-views';
+import { sameFilters, type SavedView } from '@/lib/saved-views';
 import type { ImprovingAction } from '@/lib/improve-outcome';
 import {
   effectiveView,
   parseLocationColumn,
   pendingColumn,
+  readColumnsView,
+  sameView,
   visibleColumns,
   type PromptColumnId,
+  type PromptColumnsView,
 } from '@/lib/prompt-table-columns';
 import { stageOfIntent } from '@/lib/funnel-stages';
 import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
@@ -332,6 +380,7 @@ import {
   stagePrompts,
   tagOptionsOf,
   type PerformanceFilter,
+  type FrequencyFilter,
 } from '@/lib/prompt-table';
 import { STAGE_FILTERS, stageSummaries, type StageFilter } from '@/lib/prompt-stage-filter';
 import {
@@ -382,131 +431,7 @@ import { exportFileName } from '@/lib/white-label/export-name';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { PromptsInfo } from './_prompts-guide';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
-
-// ─── Info Tooltip ─────────────────────────────────────────────────────────────
-
-/**
- * A (?) with its hint on hover or focus. In a column header (`inHeader`) the
- * (?) shows only while the header is hovered or focused, on a device that can
- * hover, so the header row reads calmer; its place is kept, nothing moves
- * (owner, 22 Dec 2026). A touch screen keeps it in sight.
- */
-function InfoTip({ content, inHeader = false }: { content: string; inHeader?: boolean }) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const ref = useRef<HTMLSpanElement>(null);
-
-  function show() {
-    const r = ref.current?.getBoundingClientRect();
-    if (r) setPos({ x: r.left + r.width / 2, y: r.bottom + 6 });
-  }
-
-  return (
-    <>
-      <span
-        ref={ref}
-        onMouseEnter={show}
-        onMouseLeave={() => setPos(null)}
-        onFocus={show}
-        onBlur={() => setPos(null)}
-        tabIndex={0}
-        role="img"
-        aria-label={content}
-        data-header-hint={inHeader || undefined}
-        className={cn(
-          'inline-flex items-center cursor-help rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-          inHeader &&
-            'transition-opacity [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-within/head:opacity-100',
-        )}
-      >
-        <HelpCircle className="h-3 w-3 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
-      </span>
-      {pos &&
-        createPortal(
-          <div
-            style={{ left: pos.x, top: pos.y, transform: 'translateX(-50%)' }}
-            className="pointer-events-none fixed z-[9999] w-56 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
-          >
-            {content}
-          </div>,
-          document.body,
-        )}
-    </>
-  );
-}
-
-function ColHead({
-  children,
-  tooltip,
-  className,
-}: {
-  children: React.ReactNode;
-  tooltip: string;
-  className?: string;
-}) {
-  return (
-    <TableHead className={cn('group/head', className)}>
-      <span className="inline-flex items-center gap-1">
-        {children}
-        <InfoTip content={tooltip} inHeader />
-      </span>
-    </TableHead>
-  );
-}
-
-// ─── Sortable column header (All Prompts) ─────────────────────────────────────
-
-/**
- * Clickable header that toggles asc⇄desc for its column and marks the active
- * sort with a chevron. The InfoTip lives outside the button so hovering /
- * clicking the help icon doesn't trigger a sort.
- */
-function SortableHead({
-  children,
-  tooltip,
-  className,
-  sortKey,
-  activeSort,
-  dir,
-  onSort,
-}: {
-  children: React.ReactNode;
-  tooltip: string;
-  className?: string;
-  sortKey: AllPromptsSortKey;
-  activeSort: AllPromptsSortKey | null;
-  dir: SortDir;
-  onSort: (key: AllPromptsSortKey) => void;
-}) {
-  const t = useTranslations('prompts.table');
-  const active = activeSort === sortKey;
-  return (
-    <TableHead
-      className={cn('group/head', className)}
-      aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-    >
-      <span className="inline-flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => onSort(sortKey)}
-          aria-label={t('sortBy', { column: typeof children === 'string' ? children : sortKey })}
-          className={cn(
-            'inline-flex items-center gap-1 transition-colors hover:text-foreground',
-            active ? 'text-foreground' : 'text-muted-foreground',
-          )}
-        >
-          {children}
-          {active &&
-            (dir === 'asc' ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            ))}
-        </button>
-        <InfoTip content={tooltip} inHeader />
-      </span>
-    </TableHead>
-  );
-}
+import { ColHead, InfoTip, SortableHead } from './_column-heads';
 
 /**
  * CSV headers. The window-scoped columns carry the selected range in their
@@ -538,6 +463,9 @@ const promptExportHeaders = (suffix: string) => [
   'last_run_at',
   // Citation position (#3646): where the brand's site ranks among the sources.
   `avg_citation_position_${suffix}`,
+  // Where the prompt was added from (00751), and what it came from.
+  'source',
+  'source_detail',
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -841,7 +769,6 @@ function AddPromptDialog({
     useAllowedEngines(shoppingEnabled);
   const tCommon = useTranslations('common');
   const t = useTranslations('prompts.addDialog');
-  const tForm = useTranslations('prompts.form');
   const serverError = useServerErrorText();
 
   const [text, setText] = useState('');
@@ -952,9 +879,9 @@ function AddPromptDialog({
 
   /**
    * Save the list in one locked call (the same path as Bulk import, so the
-   * plan limit holds the same way), then close or stay open for more.
+   * plan limit holds the same way), then close. `start`: asked right away.
    */
-  const handleSave = async (closeAfter: boolean) => {
+  const handleSave = async ({ start }: { start: boolean }) => {
     if (toSave.length === 0 || saving) return;
     if (typed && !typedCounts && staged.length === 0) {
       setError(t('duplicate'));
@@ -973,6 +900,8 @@ function AddPromptDialog({
           models: s.models,
           regions: [defaultRegion],
         })),
+        'manual',
+        { start },
       );
       if ('error' in result) {
         PROMPT_ADD.failed(result.code);
@@ -998,8 +927,7 @@ function AddPromptDialog({
       setStaged([]);
       setText('');
       setDismissedNearKey(null);
-      if (closeAfter) onClose();
-      else setRefocusText((n) => n + 1);
+      onClose();
       onAdded();
     } catch {
       PROMPT_ADD.failed();
@@ -1150,33 +1078,11 @@ function AddPromptDialog({
                 <Button type="button" variant="outline" onClick={handleClose} disabled={saving}>
                   {tCommon('cancel')}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleSave(false)}
-                  disabled={saving || toSave.length === 0}
-                >
-                  {t('saveAndMore')}
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => handleSave(true)}
-                  disabled={saving || toSave.length === 0}
-                >
-                  {saving ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {tForm('saving')}
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="me-2 h-4 w-4" />
-                      {toSave.length > 1
-                        ? t('saveCountAndClose', { count: toSave.length })
-                        : t('saveAndClose')}
-                    </>
-                  )}
-                </Button>
+                <AddChoice
+                  onAdd={(choice) => void handleSave(choice)}
+                  busy={saving}
+                  disabled={toSave.length === 0}
+                />
               </DialogFooter>
             </TabsContent>
             <TabsContent value="bulk" className="mt-3">
@@ -1255,6 +1161,8 @@ function EditPromptDialog({
   const { allowedScraperIds, allowedModelIds, visibleScrapers, visibleModels } =
     useAllowedEngines(shoppingEnabled);
   const tTags = useTranslations('prompts.tags');
+  const saidDeleted = useTrashUndo();
+  const tDelete = useTranslations('prompts.bulkDelete');
   const tErrors = useTranslations('prompts.errors');
   const t = useTranslations('prompts.editDialog');
   const tForm = useTranslations('prompts.form');
@@ -1351,9 +1259,13 @@ function EditPromptDialog({
     setDeleting(true);
     setError(null);
     try {
-      await deletePrompt(prompt.id);
+      const { tooLong } = await deletePrompt(prompt.id);
+      if (tooLong) {
+        setError(tDelete('tooLong'));
+        return;
+      }
       onClose();
-      toast.success(t('deleted'));
+      saidDeleted(t('deleted'), { kind: 'prompt', itemId: prompt.id }, onChanged);
       onChanged();
     } catch {
       setError(t('deleteFailed'));
@@ -1817,6 +1729,8 @@ export default function PromptsPage() {
     brandId: string;
     byPrompt: Record<string, ImprovingAction>;
   } | null>(null);
+  // Those AI names the brand in only sometimes (00803), read with the rows.
+  const [unsteadyRead, setUnsteadyRead] = useState<UnsteadyPrompts | null>(null);
   // The active prompts with no answers yet (Track now), read with the rows;
   // null when that read failed.
   const [withoutAnswers, setWithoutAnswers] = useState<{
@@ -1904,6 +1818,7 @@ export default function PromptsPage() {
         setVisibility(page.visibility);
         setPositions(page.positions);
         setImprovingRead({ brandId, byPrompt: page.improving ?? {} });
+        setUnsteadyRead(page.unsteady ?? null);
         if (page.withoutAnswers !== undefined) {
           setWithoutAnswers({ brandId, ids: page.withoutAnswers });
         }
@@ -2327,11 +2242,17 @@ export default function PromptsPage() {
         : new Set(allPrompts.filter((p) => p.isActive).map((p) => p.id)),
     [allPrompts, server, withoutAnswers, activeBrandId],
   );
+  const nowMs = now.getTime();
+  const atOnce = useMemo(
+    () => (server ? undefined : askedAtOnce(allPrompts, activeBrand?.createdAt, nowMs)),
+    [server, allPrompts, activeBrand?.createdAt, nowMs],
+  );
   const trackNow = useTrackNow({
     brandId: activeBrandId,
     ids: canManage && withoutAnswers?.brandId === activeBrandId ? withoutAnswers.ids : null,
     activeIds: activePromptIds,
-    now: now.getTime(),
+    atOnce,
+    now: nowMs,
   });
 
   // While the brand's first run, or a Track now run, brings answers in, they
@@ -2353,6 +2274,16 @@ export default function PromptsPage() {
   // banner, and the rows that just got theirs lit for a moment.
   const answeredIds = useMemo(() => new Set(Object.keys(visibility)), [visibility]);
   const justIn = useJustIn(answeredIds, filling);
+  // The day's run while it goes on (after the first one, which has its own
+  // strip): its answers counted above the table, a Today column for the rows
+  // in view, each lit when its last answer lands. The rows keep their scores
+  // and order until it ends; then they're read again.
+  const [rowsInView, setRowsInView] = useState<string[]>([]);
+  const { progress: runProgress, lit: runLit } = useRunProgress(activeBrandId, {
+    enabled: promptDataWanted && !firstRun,
+    promptIds: rowsInView,
+    onEnd: () => void loadData(undefined, { quiet: true }),
+  });
   const firstRunPlatforms = useMemo(
     () =>
       firstRun && !firstRun.queued && !server ? platformFill(allPrompts, positions) : undefined,
@@ -2407,7 +2338,7 @@ export default function PromptsPage() {
   const promptCount = server ? server.summary.promptCount : allPrompts.length;
 
   // A brand's first days (inFirstDays): once its first run is done, the line
-  // above the table says how its first answers went and who leads; the table
+  // above the table counts them over 24 hours and says who leads; the table
   // lists the prompts it's furthest behind on first, each row naming the
   // competitor ahead there. Not for a large brand read through the server.
   const firstDays = !server && inFirstDays(allPrompts, now.getTime());
@@ -2415,7 +2346,8 @@ export default function PromptsPage() {
   const answeredCount = Object.keys(visibility).length;
   const [firstResults, setFirstResults] = useState<{
     brandId: string;
-    results: FirstResults;
+    /** Null when they couldn't be read. */
+    results: FirstResults | null;
   } | null>(null);
   useEffect(() => {
     if (!firstDays || firstRunGoing || !activeBrandId || answeredCount === 0) return undefined;
@@ -2424,20 +2356,84 @@ export default function PromptsPage() {
       .then((results) => {
         if (live) setFirstResults({ brandId: activeBrandId, results });
       })
-      .catch(() => {});
+      .catch(() => {
+        // A later read that fails keeps the ones shown.
+        if (live)
+          setFirstResults((prev) =>
+            prev?.brandId === activeBrandId ? prev : { brandId: activeBrandId, results: null },
+          );
+      });
     return () => {
       live = false;
     };
-  }, [firstDays, firstRunGoing, activeBrandId, answeredCount]);
+    // `positions` is new with each read of the table: another platform's answer
+    // to an answered prompt counts too.
+  }, [firstDays, firstRunGoing, activeBrandId, answeredCount, positions]);
+  // While some of the first answers are still due, the line and the rows keep
+  // up with them; read no more once they're all in, or in a hidden tab.
+  const stillDue =
+    firstDays &&
+    !firstRunGoing &&
+    firstResults?.brandId === activeBrandId &&
+    firstResults.results !== null &&
+    firstResults.results.answers < firstResults.results.due.answers;
+  useEffect(() => {
+    if (!stillDue || filling || !promptDataWanted || loading) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) void loadData(undefined, { quiet: true });
+    }, FIRST_RESULTS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [stillDue, filling, promptDataWanted, loading, loadData]);
   const shownFirstResults =
     firstDays && firstResults?.brandId === activeBrandId ? firstResults.results : null;
-  // "Show these 14 prompts": the table narrowed to them, until Show all.
-  const [onlyPrompts, setOnlyPrompts] = useState<{
-    brandId: string;
-    ids: ReadonlySet<string>;
-  } | null>(null);
-  const onlyPromptIds =
-    shownFirstResults && onlyPrompts?.brandId === activeBrandId ? onlyPrompts.ids : null;
+  // The Competitor filter's choice. Kept here: the first days' line above the
+  // table ("Show these 14 prompts") picks it too. Another brand has its own.
+  const [pickedRival, setPickedRival] = useState<{ brandId: string; rival: PickedRival } | null>(
+    null,
+  );
+  const rival = pickedRival?.brandId === activeBrandId ? pickedRival.rival : null;
+  // The line above the table: every answer in the page's dates, and who is ahead
+  // over them. Not for a large brand, whose rows aren't all here.
+  // In a brand's first days, 24 hours is each prompt's latest answer: a day it
+  // was also asked by hand would count it twice.
+  const latestWanted = firstDays && rangePreset === '24h' && regionFilter === '';
+  const latestResults = latestWanted && shownFirstResults?.answers ? shownFirstResults : null;
+  // Until they're read the line waits, rather than change its numbers.
+  const latestPending = latestWanted && firstResults?.brandId !== activeBrandId;
+  const rangeResults = useMemo(
+    () =>
+      server || firstRunGoing || latestPending
+        ? null
+        : latestResults
+          ? {
+              prompts: latestResults.due.prompts,
+              platforms: latestResults.due.platforms,
+              answers: latestResults.answers,
+              answersWithBrand: latestResults.answersWithBrand,
+            }
+          : rangeAnswers(allPrompts, visibility, { located: regionFilter !== '' }),
+    [server, firstRunGoing, latestPending, latestResults, allPrompts, visibility, regionFilter],
+  );
+  const readRivals = useRangeRivals(
+    rangeResults && !latestResults && !loading ? activeBrandId : null,
+    {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || null,
+      // Read again with each read of the table.
+      readFor: visibility,
+    },
+  );
+  const rangeRivals = latestResults ? latestResults.rivals : readRivals;
+  const changeRival = useCallback(
+    (next: PickedRival | null) =>
+      setPickedRival(
+        next && activeBrandId
+          ? { brandId: activeBrandId, rival: { id: next.id, name: next.name } }
+          : null,
+      ),
+    [activeBrandId],
+  );
   const canExport =
     loadedExportKey === exportKey &&
     !loadFailed &&
@@ -2460,6 +2456,11 @@ export default function PromptsPage() {
 
   // The rows the Tracked table shows after its filters, set by the table.
   const currentPromptRows = useRef<Prompt[] | null>(null);
+  const { name: originName, detail: originDetail } = usePromptOriginText();
+  const originText = useMemo(
+    () => ({ name: originName, detail: originDetail }),
+    [originName, originDetail],
+  );
   // The rows and columns both exports carry: CSV and Google Sheets.
   const exportTable = useCallback(async (): Promise<ExportTable> => {
     const rangeSuffix = rangePreset;
@@ -2488,18 +2489,28 @@ export default function PromptsPage() {
       volumeOf = new Map((volumesRead?.volumes ?? []).map((v) => [v.promptId, v]));
       demand = promptDemandDetails(prompts, volumeOf);
     }
-    // Citation position (#3646) over the same window: empty when it can't be read.
-    const citationPositions = activeBrandId
-      ? await readPromptCitationPositions(activeBrandId, {
-          days: range?.days,
-          from: range?.from,
-          to: range?.to,
-          region: regionFilter || undefined,
-        }).catch((err) => {
-          console.error('Failed to read the citation positions for the export:', err);
-          return {} as Record<string, CitationPositionSummary>;
-        })
-      : {};
+    // Citation position (#3646) over the same window, and where each prompt was
+    // added from (00751): empty when they can't be read.
+    const [citationPositions, origins]: [
+      Record<string, CitationPositionSummary>,
+      PromptOrigins | null,
+    ] = activeBrandId
+      ? await Promise.all([
+          readPromptCitationPositions(activeBrandId, {
+            days: range?.days,
+            from: range?.from,
+            to: range?.to,
+            region: regionFilter || undefined,
+          }).catch((err) => {
+            console.error('Failed to read the citation positions for the export:', err);
+            return {} as Record<string, CitationPositionSummary>;
+          }),
+          readPromptOrigins(activeBrandId).catch((err) => {
+            console.error('Failed to read the sources for the export:', err);
+            return null;
+          }),
+        ])
+      : [{}, null];
     const rows = prompts.map((p) => ({
       text: p.text,
       topic_id: p.topicId ?? '',
@@ -2520,6 +2531,8 @@ export default function PromptsPage() {
       [`runs_${rangeSuffix}`]: figures[p.id]?.runs ?? '',
       last_run_at: figures[p.id]?.lastRunAt ?? '',
       [`avg_citation_position_${rangeSuffix}`]: citationPositions[p.id]?.avg ?? '',
+      source: origins?.[p.id] ? originText.name(origins[p.id].source) : '',
+      source_detail: (origins?.[p.id] && originText.detail(origins[p.id])) || '',
     }));
     return { rows, headers: promptExportHeaders(rangeSuffix) };
   }, [
@@ -2535,6 +2548,7 @@ export default function PromptsPage() {
     view,
     isLocked,
     tPrompts,
+    originText,
   ]);
 
   // Suggestions' Export CSV: the Suggestions card sets it, with the list's
@@ -2576,7 +2590,21 @@ export default function PromptsPage() {
     link.click();
 
     URL.revokeObjectURL(url);
-  }, [activeBrand?.slug, canExport, canExportSuggestions, exportTable, onSuggestions, tPrompts]);
+    noteExport(
+      activeBrand?.id,
+      exportSuggestions ? 'suggestions' : 'prompts',
+      'csv',
+      table.rows.length,
+    );
+  }, [
+    activeBrand?.id,
+    activeBrand?.slug,
+    canExport,
+    canExportSuggestions,
+    exportTable,
+    onSuggestions,
+    tPrompts,
+  ]);
 
   // Chat's side panel sees the page (W1-08): its range, its location where
   // the tab reads one, and a tracked prompt the brand doesn't show up for
@@ -2772,7 +2800,8 @@ export default function PromptsPage() {
               {firstRun && promptCount > 0 && !focus && (
                 <FirstRunEmptyState run={firstRun} live platforms={firstRunPlatforms} />
               )}
-              {newAnswersPlatforms && !focus && (
+              {runProgress && promptCount > 0 && !focus && <TodayRunStrip progress={runProgress} />}
+              {newAnswersPlatforms && !runProgress && !focus && (
                 <FirstRunEmptyState
                   run={{
                     queued: false,
@@ -2784,12 +2813,14 @@ export default function PromptsPage() {
                   platforms={newAnswersPlatforms}
                 />
               )}
-              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && !focus && (
+              {!firstRun && rangeResults && !focus && (
                 <FirstResultsLine
-                  results={shownFirstResults}
-                  showing={onlyPromptIds !== null}
-                  onShow={(ids) => setOnlyPrompts({ brandId: activeBrandId, ids: new Set(ids) })}
-                  onShowAll={() => setOnlyPrompts(null)}
+                  results={rangeResults}
+                  period={rangePreset === '24h' ? '24h' : positionsWindow.days}
+                  rivals={rangeRivals ?? []}
+                  rivalId={rival?.id ?? null}
+                  onShow={changeRival}
+                  onShowAll={() => changeRival(null)}
                 />
               )}
               <AllPromptsTab
@@ -2817,6 +2848,12 @@ export default function PromptsPage() {
                 positionsWindow={positionsWindow}
                 positionsPreset={range ? rangePreset : '30d'}
                 regionFilter={regionFilter}
+                onRegionFilterChange={setRegionFilter}
+                regions={
+                  regionsFor === activeBrandId && availableRegions.length > 0
+                    ? availableRegions
+                    : null
+                }
                 tableViews={
                   columnViews?.brandId === activeBrandId ? columnViews.views : NO_TABLE_VIEWS
                 }
@@ -2852,9 +2889,14 @@ export default function PromptsPage() {
                     )}
                     {planEnded(usageState) && <PlanEndedLine planHref={planHref} />}
                     {/* Not while the first run asks them: their answers are coming. */}
-                    {!loading && canManage && !firstRun && (
+                    {!loading && runProgress && (
+                      <DailyRunLine answered={runProgress.answered} prompts={runProgress.prompts} />
+                    )}
+                    {!loading && canManage && !firstRun && !runProgress && (
                       <TrackNowLine
                         count={trackNow.noAnswers.size}
+                        answered={trackNow.answeredCount}
+                        active={trackNow.activeCount}
                         starting={trackNow.starting}
                         startedCount={trackNow.startedCount}
                         onTrack={() => startTrackNow([...trackNow.noAnswers])}
@@ -2864,10 +2906,16 @@ export default function PromptsPage() {
                 }
                 firstDays={firstDays}
                 firstResults={shownFirstResults}
-                onlyPromptIds={onlyPromptIds}
+                rangeRivals={rangeRivals}
+                rivalSaidAbove={!firstRun && rangeResults !== null && !focus}
+                rival={rival}
+                onRivalChange={changeRival}
                 moves={promptMoves}
+                unsteady={unsteadyRead}
                 movesPeriod={movesPeriod}
-                justIn={justIn}
+                justIn={runProgress ? runLit : justIn}
+                runRows={runProgress?.rows ?? null}
+                onRowsInView={setRowsInView}
                 trackNow={
                   canManage
                     ? {
@@ -3009,9 +3057,12 @@ function PositionValue({
   const t = useTranslations('prompts.positions');
   const kind = positionCellKind(cell, vis);
   if (kind === 'notMentioned' || kind === 'citedOnly') {
+    // Wraps within the cell's fixed width: "Cited only" is longer in some
+    // languages, and on one line it ran under the See answer button.
     return (
       <span
-        className="text-xs text-muted-foreground"
+        className="block whitespace-normal break-words text-xs leading-tight text-muted-foreground"
+        data-position-word
         title={
           kind === 'citedOnly'
             ? t('citedOnlyTitle', { cited: vis?.citationAnswers ?? 0, count: vis?.runs ?? 0 })
@@ -3086,12 +3137,13 @@ function CitationPositionValue({
           )),
   ];
   return (
-    <span className="inline-flex items-center gap-1 tabular-nums" title={lines.join('\n')}>
+    // The change hangs off the number, so the numbers stay centered and line up.
+    <span className="relative inline-flex tabular-nums" title={lines.join('\n')}>
       <span className="text-sm font-semibold">#{figure.avg.toFixed(1)}</span>
       {delta !== null && delta !== 0 && (
         <span
           className={cn(
-            'inline-flex items-center text-[10px] font-medium',
+            'absolute inset-y-0 start-full ms-1 inline-flex items-center text-[10px] font-medium',
             delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
           )}
         >
@@ -3236,6 +3288,7 @@ function RowActionsMenu({
   onEdit,
   onToggleActive,
   onFrequency,
+  onChangeTopic,
   workStatus,
   onWorkStatusChange,
   onImprove,
@@ -3253,6 +3306,8 @@ function RowActionsMenu({
   onToggleActive: () => void;
   /** Opens Frequency for this prompt (00638, 00659); absent where there is nothing to choose. */
   onFrequency?: () => void;
+  /** Opens Change topic for this prompt. */
+  onChangeTopic: () => void;
   /** The prompt's work status, set from its own submenu (the Work column starts hidden). */
   workStatus: PromptWorkStatus | null;
   onWorkStatusChange: (status: PromptWorkStatus | null) => void;
@@ -3331,6 +3386,10 @@ function RowActionsMenu({
             {tMenu('frequency')}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem className="gap-2" onClick={onChangeTopic}>
+          <FolderInput className="h-3.5 w-3.5" />
+          {tMenu('topic')}
+        </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="gap-2">
             <ListChecks className="h-3.5 w-3.5" />
@@ -3531,6 +3590,8 @@ function AllPromptsTab({
   positionsWindow,
   positionsPreset,
   regionFilter,
+  onRegionFilterChange,
+  regions,
   tableViews,
   onTableViewsChange,
   improvingSeed,
@@ -3542,10 +3603,16 @@ function AllPromptsTab({
   trackNow,
   firstDays = false,
   firstResults = null,
-  onlyPromptIds = null,
+  rangeRivals = null,
+  rivalSaidAbove = false,
+  rival = null,
+  onRivalChange,
   moves = null,
+  unsteady = null,
   movesPeriod = 'day',
   justIn,
+  runRows = null,
+  onRowsInView,
   statusFilter,
   onStatusFilterChange,
   onSwap,
@@ -3596,6 +3663,9 @@ function AllPromptsTab({
   positionsPreset: PromptRangePreset;
   /** Selected location; empty means every location. */
   regionFilter: string;
+  onRegionFilterChange: (region: string) => void;
+  /** The brand's locations to filter by; null until read, or when they can't be. */
+  regions: string[] | null;
   /**
    * The columns' views (PROMPT-015a), read with the rows: the person's, the
    * brand's, or none (today's columns). Columns' changes go back up.
@@ -3628,14 +3698,25 @@ function AllPromptsTab({
   firstDays?: boolean;
   /** Its first results (getFirstResults): who leads each prompt, and so which to fix first. */
   firstResults?: FirstResults | null;
-  /** Only these prompts, from the first results' line; null for all. */
-  onlyPromptIds?: ReadonlySet<string> | null;
+  /** Who is ahead over the page's dates and location, on every platform; null until read. */
+  rangeRivals?: RivalLead[] | null;
+  /** The line above the table says how many prompts the picked competitor leads. */
+  rivalSaidAbove?: boolean;
+  /** The competitor picked in the filter: the prompts it is ahead on; null for all. */
+  rival?: PickedRival | null;
+  onRivalChange?: (rival: PickedRival | null) => void;
   /** Performance › Lost and Won's prompts; null until read (a large brand's come with its page). */
   moves?: PromptMoves | null;
+  /** The prompts named only sometimes; null when unread (a large brand's come with its page). */
+  unsteady?: UnsteadyPrompts | null;
   /** The period Lost and Won compare, the closest to the range. */
   movesPeriod?: LostPeriod;
   /** Prompts whose first answers just landed (useJustIn): lit for a moment. */
   justIn?: ReadonlySet<string>;
+  /** While the day's run goes on: the rows' platforms that are in, for the Today column. */
+  runRows?: RunProgress['rows'] | null;
+  /** Told the rows the table shows, on its page. */
+  onRowsInView?: (ids: string[]) => void;
   trackNow?: {
     /** The active prompts with no answers yet. */
     noAnswers: ReadonlySet<string>;
@@ -3727,6 +3808,7 @@ function AllPromptsTab({
     rows: PlatformFigureRows | null;
   } | null>(null);
   const tPlatform = useTranslations('prompts.platformFilter');
+  const tRival = useTranslations('prompts.rival');
   useEffect(() => {
     if (!platformReadKey) return undefined;
     let cancelled = false;
@@ -3805,6 +3887,7 @@ function AllPromptsTab({
   const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
   const tChips = useTranslations('prompts.filterChips');
+  const tViews = useTranslations('savedViews');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
@@ -3850,9 +3933,20 @@ function AllPromptsTab({
   const brandZone = useBrandStore(
     (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
   );
-  const columns = visibleColumns(
-    effectiveView(tableViews.mine, tableViews.brand, firstDays),
-  ).filter((id) => runsShown || id !== 'perDay');
+  // Named views (#4238). One saved with its columns shows those while it's
+  // open, in place of the person's own, which stay as they are.
+  const savedViews = useSavedViews(activeBrandId, 'prompts');
+  const openedView = savedViews.active;
+  const [viewColumns, setViewColumns] = useState<PromptColumnsView | null>(null);
+  const columnsView =
+    (openedView?.config.columns && viewColumns) ||
+    effectiveView(tableViews.mine, tableViews.brand, firstDays);
+  const namedColumns: NamedColumns | undefined =
+    openedView?.config.columns && viewColumns
+      ? { name: openedView.name, view: viewColumns, onChange: setViewColumns }
+      : undefined;
+  const columns = visibleColumns(columnsView).filter((id) => runsShown || id !== 'perDay');
+  const tableWidths = useTableWidths(columns, { firstDays });
   // The Improve link sits in the Work cell; with Work hidden (the default),
   // under the prompt's position, whose panel it opens.
   const workShown = columns.includes('work');
@@ -3895,6 +3989,117 @@ function AllPromptsTab({
   }, [citationPositionKey]);
   const citationPositions =
     citationPositionRead?.key === citationPositionKey ? citationPositionRead.byPrompt : null;
+  // Competitor (00766): the prompts one competitor is ahead on over the table's
+  // days, as the line above the table read them (rangeRivals); for one
+  // platform, read here once the menu opened or one is picked. A large
+  // brand's table, paged on the server, has no such filter.
+  const [rivalMenuOpened, setRivalMenuOpened] = useState(false);
+  const rivalsKey =
+    !(rangeRivals && !platformFilter) &&
+    !server &&
+    !loading &&
+    activeBrandId &&
+    (rivalMenuOpened || rival)
+      ? JSON.stringify([
+          activeBrandId,
+          positionsWindow.from,
+          positionsWindow.to ?? '',
+          regionFilter,
+          platformFilter,
+        ])
+      : null;
+  const [rivalsRead, setRivalsRead] = useState<{ key: string; leads: RivalLead[] | null } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!rivalsKey) return undefined;
+    let cancelled = false;
+    readRivalLeads(activeBrandId, {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || null,
+      platform: platformFilter,
+    })
+      .catch((err) => {
+        console.error('Failed to read the competitors ahead:', err);
+        return null;
+      })
+      .then((leads) => {
+        if (!cancelled) setRivalsRead({ key: rivalsKey, leads });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // The window, location and platform are in the key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rivalsKey, rosterVisibility]);
+  const rivalLeads =
+    rangeRivals && !platformFilter
+      ? rangeRivals
+      : rivalsRead?.key === rivalsKey
+        ? rivalsRead.leads
+        : null;
+  const rivalsLoading = rivalsKey !== null && rivalsRead?.key !== rivalsKey;
+  // Source (00751): one source's prompts. The sources are read only while the
+  // column shows, one is picked or the filter's menu was opened.
+  const [sourceFilter, setSourceFilter] = useState<PromptOriginId | null>(null);
+  const [sourceMenuOpened, setSourceMenuOpened] = useState(false);
+  const [sourceBrand, setSourceBrand] = useState(activeBrandId);
+  // Another brand has its own sources: nothing stays picked.
+  if (sourceBrand !== activeBrandId) {
+    setSourceBrand(activeBrandId);
+    setSourceFilter(null);
+    setSourceMenuOpened(false);
+  }
+  const sourcesWanted = columns.includes('source') || sourceFilter !== null || sourceMenuOpened;
+  // Read again when prompts were added since: the key is the roster's size and newest prompt.
+  const originsKey = useMemo(
+    () =>
+      sourcesWanted && !server && !loading && activeBrandId
+        ? JSON.stringify([
+            activeBrandId,
+            rosterRows.length,
+            rosterRows.reduce((last, p) => (p.createdAt > last ? p.createdAt : last), ''),
+          ])
+        : null,
+    [sourcesWanted, server, loading, activeBrandId, rosterRows],
+  );
+  const [originsRead, setOriginsRead] = useState<{
+    brandId: string;
+    key: string;
+    origins: PromptOrigins | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!originsKey) return undefined;
+    let cancelled = false;
+    readPromptOrigins(activeBrandId)
+      .catch((err) => {
+        console.error('Failed to read where the prompts came from:', err);
+        return null;
+      })
+      .then((origins) => {
+        if (cancelled) return;
+        setOriginsRead((last) => ({
+          brandId: activeBrandId,
+          key: originsKey,
+          // A failed read again keeps the ones on screen.
+          origins: origins ?? (last?.brandId === activeBrandId ? last.origins : null),
+        }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [originsKey, activeBrandId]);
+  const origins = server
+    ? (serverPage?.origins ?? null)
+    : originsRead?.brandId === activeBrandId
+      ? originsRead.origins
+      : null;
+  const originsLoading = server
+    ? sourcesWanted && serverPage?.origins === undefined
+    : originsKey !== null && originsRead?.key !== originsKey;
+  const { name: sourceName } = usePromptOriginText();
+  const tOrigin = useTranslations('prompts.origin');
   const tLocations = useTranslations('prompts.locations');
   const tBoard = useTranslations('prompts.board');
   const tMetrics = useTranslations('prompts.locations.metrics');
@@ -4005,7 +4210,9 @@ function AllPromptsTab({
           description: tDelete('stoppedDescription', { kept }),
         });
       } else if (kept > 0) {
-        toast.error(tDelete('notDeleted', { kept, total: ids.length }));
+        toast.error(tDelete('notDeleted', { kept, total: ids.length }), {
+          ...(result.tooLong && { description: tDelete('tooLong') }),
+        });
       }
       onChanged();
     },
@@ -4356,6 +4563,9 @@ function AllPromptsTab({
   // so its pinned header row shows under the toolbar, never behind it.
   const { ref: toolbarRef, height: toolbarHeight } = useElementHeight();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
+  // Only where the Frequency column shows: elsewhere every prompt is daily.
+  const [frequencyPick, setFrequencyFilter] = useState<FrequencyFilter>('all');
+  const frequencyFilter = runsShown ? frequencyPick : 'all';
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
   const performanceParam = useSearchParams().get('performance');
@@ -4364,6 +4574,10 @@ function AllPromptsTab({
   );
   // Lost and Won's prompts as sets, for the filter and the counts.
   const movedPrompts = useMemo(() => moveSets(moves, platformFilter), [moves, platformFilter]);
+  const unsteadyRows = useMemo(
+    () => unsteady && unsteadyByPrompt(unsteady, platformFilter),
+    [unsteady, platformFilter],
+  );
   // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
   const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
@@ -4431,6 +4645,8 @@ function AllPromptsTab({
   // Add or remove platforms on the selected prompts (00564), where the plan
   // has tracking slots.
   // How often the selected prompts, or one row's, run (00638, 00659).
+  // Change topic: the selected prompts, or one row's.
+  const [topicFor, setTopicFor] = useState<ReadonlySet<string> | null>(null);
   const [frequencyFor, setFrequencyFor] = useState<ReadonlySet<string> | null>(null);
   const [bulkPlatforms, setBulkPlatforms] = useState<{
     open: boolean;
@@ -4501,16 +4717,15 @@ function AllPromptsTab({
   const handleSort = useCallback(
     (key: AllPromptsSortKey) => {
       const params = new URLSearchParams(Array.from(searchParams.entries()));
-      // Position is best when lowest, so it starts at asc (#1 first). Under the
+      // Position is best when lowest, so it starts at asc (#1 first); topics start
+      // from A and stages from the funnel's top (firstSortDir). Under the
       // furthest-behind order no column is active, so any header starts afresh.
       const nextDir: SortDir =
         activeSort === key && !latenessOrder
           ? dir === 'desc'
             ? 'asc'
             : 'desc'
-          : key === 'position'
-            ? 'asc'
-            : 'desc';
+          : firstSortDir(key);
       params.set('tab', 'all');
       params.set('sort', key);
       params.set('dir', nextDir);
@@ -4561,16 +4776,59 @@ function AllPromptsTab({
         ? prompts
         : searchPrompts(
             prompts,
-            { search, status: statusFilter, work: workFilter, tags: tagFilter, tagMatch, board },
+            {
+              search,
+              status: statusFilter,
+              work: workFilter,
+              frequency: frequencyFilter,
+              tags: tagFilter,
+              tagMatch,
+              board,
+            },
             statusOf,
             now,
           ),
-    [server, prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
+    [
+      server,
+      prompts,
+      search,
+      statusFilter,
+      workFilter,
+      frequencyFilter,
+      board,
+      tagFilter,
+      tagMatch,
+      statusOf,
+      now,
+    ],
   );
   // The platform filter after them: its counts are out of the search and Status.
-  const platformed = useMemo(
+  const onPlatform = useMemo(
     () => (server ? searched : platformPrompts(searched, platformFilter)),
     [server, searched, platformFilter],
+  );
+  // The source filter after it, the same way.
+  const sourced = useMemo(
+    () => (server ? onPlatform : originPrompts(onPlatform, sourceFilter, origins)),
+    [server, onPlatform, sourceFilter, origins],
+  );
+  // The competitor filter after them: the prompts the one picked is ahead on.
+  const rivalOn = !server && rival !== null;
+  const platformed = useMemo(() => {
+    if (!rivalOn || !rivalLeads) return sourced;
+    const ahead = new Set(rivalLeads.find((r) => r.id === rival.id)?.promptIds);
+    return sourced.filter((p) => ahead.has(p.id));
+  }, [rivalOn, rival, rivalLeads, sourced]);
+  const rivalCounts = useMemo(
+    () => rivalLeads && countRivalLeads(rivalLeads, sourced),
+    [rivalLeads, sourced],
+  );
+  const sourceCounts = useMemo(
+    () =>
+      server
+        ? (serverPage?.sourceCounts ?? null)
+        : origins && countOrigins(onPlatform, rosterRows, origins),
+    [server, serverPage, origins, onPlatform, rosterRows],
   );
   const platformCounts = useMemo(
     () => (server ? (serverPage?.platformCounts ?? {}) : countPlatforms(searched)),
@@ -4625,7 +4883,13 @@ function AllPromptsTab({
       server && serverPage
         ? serverPage.stageSummary
         : stageSummaries(
-            performancePrompts(platformed, performanceFilter, positions, movedPrompts),
+            performancePrompts(
+              platformed,
+              performanceFilter,
+              positions,
+              movedPrompts,
+              unsteadyRows,
+            ),
             stageOf,
             // A prompt with no answers in the range shows a dash, so it isn't averaged in.
             (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
@@ -4637,6 +4901,7 @@ function AllPromptsTab({
       performanceFilter,
       positions,
       movedPrompts,
+      unsteadyRows,
       stageOf,
       visibility,
     ],
@@ -4666,16 +4931,21 @@ function AllPromptsTab({
     () =>
       server && serverPage
         ? serverPage.performanceCounts
-        : countPerformance(staged, positions, movedPrompts),
-    [server, serverPage, staged, positions, movedPrompts],
+        : countPerformance(staged, positions, movedPrompts, unsteadyRows),
+    [server, serverPage, staged, positions, movedPrompts, unsteadyRows],
   );
+  // The rows named only sometimes, for their label: a large brand's with its page.
+  const unsteadyOf = (id: string) => (server ? serverPage?.unsteady?.[id] : unsteadyRows?.get(id));
+  const unsteadyKnown = server ? Boolean(serverPage?.unsteady) : unsteadyRows !== null;
   // Lost and Won wait for their read (a large brand's come with its page);
   // Won has none for 30 days of a brand too large to read them.
-  const moveCountShown = (value: PerformanceFilter) =>
-    !isMoveFilter(value) ||
-    (server
+  const performanceCountShown = (value: PerformanceFilter) => {
+    if (value === 'unsteady') return unsteadyKnown;
+    if (!isMoveFilter(value)) return true;
+    return server
       ? serverPage !== null && !serverPage.partial
-      : moves !== null && !(value === 'won' && moves.wonUnavailable));
+      : moves !== null && !(value === 'won' && moves.wonUnavailable);
+  };
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -4684,7 +4954,7 @@ function AllPromptsTab({
         ? tPerformance('all')
         : tPerformance('option', {
             label: tPerformance(value),
-            count: moveCountShown(value)
+            count: performanceCountShown(value)
               ? format.number(performanceCounts[value] ?? 0)
               : tPerformance('noCount'),
           }),
@@ -4695,6 +4965,7 @@ function AllPromptsTab({
     tPerformance(`movesTitle.${movesPeriod}`),
     tPerformance('movesRule'),
     ...(!server && moves?.wonUnavailable ? [tPerformance('wonTooLarge')] : []),
+    tPerformance('unsteadyRule'),
   ].join(' ');
 
   const filtered = useMemo(
@@ -4702,20 +4973,21 @@ function AllPromptsTab({
       server
         ? staged
         : orderPrompts(
-            onlyPromptIds ? staged.filter((p) => onlyPromptIds.has(p.id)) : staged,
+            staged,
             { performance: performanceFilter, rawSort, dir, firstDays },
             {
               visibility,
               positions,
               demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
+              stageOf,
               moves: movedPrompts,
+              unsteady: unsteadyRows,
             },
             now,
           ),
     [
       server,
       staged,
-      onlyPromptIds,
       performanceFilter,
       rawSort,
       dir,
@@ -4723,7 +4995,9 @@ function AllPromptsTab({
       visibility,
       positions,
       demandByPromptId,
+      stageOf,
       movedPrompts,
+      unsteadyRows,
       now,
     ],
   );
@@ -4746,12 +5020,14 @@ function AllPromptsTab({
   // the status' count ("Tracked prompts (51 of 243)"), not the status' count alone.
   const narrowed =
     platformFilter !== null ||
+    sourceFilter !== null ||
     performanceFilter !== 'all' ||
     stageFilter !== 'all' ||
     workFilter !== 'all' ||
+    frequencyFilter !== 'all' ||
     tagFilter.length > 0 ||
     search.trim() !== '' ||
-    onlyPromptIds !== null;
+    rivalOn;
   const listLoaded = !server || serverPage != null;
 
   useEffect(() => {
@@ -4765,7 +5041,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${frequencyFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${sourceFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${rivalOn ? rival.id : 'all'}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(
@@ -4782,17 +5058,23 @@ function AllPromptsTab({
   // A large brand's page holds just the rows on screen; the Board shows the
   // first BOARD_SERVER_ROWS, with a note to narrow them.
   const shownRows = server ? filtered : filtered.slice(promptsPager.start, promptsPager.end);
+  const shownRowIds = layout === 'table' ? shownRows.map((p) => p.id).join(',') : '';
+  useEffect(() => {
+    onRowsInView?.(shownRowIds ? shownRowIds.split(',') : []);
+  }, [onRowsInView, shownRowIds]);
   const tableQuery: ServerTableQuery = {
     page: board ? 0 : promptsPager.page,
     pageSize: board ? BOARD_SERVER_ROWS : pageSize,
     search: search.trim(),
     status: statusFilter,
     work: workFilter,
+    ...(frequencyFilter !== 'all' && { frequency: frequencyFilter }),
     tags: tagFilter,
     tagMatch,
     stage: stageFilter,
     performance: performanceFilter,
     platform: platformFilter,
+    ...(sourcesWanted ? { source: sourceFilter, sources: true } : {}),
     sort: rawSort,
     dir,
     board,
@@ -4892,48 +5174,81 @@ function AllPromptsTab({
   // search. It stays while the rows load or fail to (the card's other
   // states), so a range just picked, or focus mode, never blinks away.
   const toolbarViews = (
-    <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
+    <div className="@container/toolbar min-w-0">
+      {/* One line; on a phone or beside Chat the dates go under it, so the
+          buttons at the right are never pushed out of the card. */}
       <div
-        role="group"
-        aria-label={tLocations('view')}
-        // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
-        className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
+        className="flex min-w-0 items-center gap-2 @max-[560px]/toolbar:flex-wrap"
+        data-toolbar-views
       >
-        {PROMPT_LAYOUTS.map((l) => {
-          const Icon = LAYOUT_ICONS[l];
-          return (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={layout === l}
-              data-guide={l === 'locations' ? 'locations-view' : undefined}
-              onClick={() => changeLayout(l)}
-              // Read ahead, so the Locations view opens on its data.
-              onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
-              onFocus={l === 'locations' ? prefetchLocations : undefined}
-              className={cn(
-                'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
-                layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden />
-              {l === 'board' ? tBoard('layout') : tLocations(l)}
-            </button>
-          );
-        })}
-      </div>
-      {dateRange}
-      {/* A small search button at the right that opens the field (owner,
-          22 Dec 2026), with focus mode's switch just before it. */}
-      <div data-search className="ms-auto flex min-w-0 shrink items-center justify-end gap-1.5">
-        {onFocusChange && <FocusModeButton on={focus} onChange={onFocusChange} />}
-        <CollapsedSearch
-          label={tCommon('searchPromptsLabel')}
-          closeLabel={tCommon('closeSearch')}
-          placeholder={tCommon('searchPrompts')}
-          value={search}
-          onChange={setSearch}
-        />
+        <div
+          role="group"
+          aria-label={tLocations('view')}
+          // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
+          className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
+        >
+          {PROMPT_LAYOUTS.map((l) => {
+            const Icon = LAYOUT_ICONS[l];
+            const name = l === 'board' ? tBoard('layout') : tLocations(l);
+            return (
+              <button
+                key={l}
+                type="button"
+                aria-label={name}
+                aria-pressed={layout === l}
+                data-guide={l === 'locations' ? 'locations-view' : undefined}
+                onClick={() => changeLayout(l)}
+                // Read ahead, so the Locations view opens on its data.
+                onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
+                onFocus={l === 'locations' ? prefetchLocations : undefined}
+                className={cn(
+                  'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
+                  layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+                )}
+              >
+                <Icon className="h-4 w-4" aria-hidden />
+                {/* On a phone or beside Chat only the open view keeps its name. */}
+                <span className={cn(layout !== l && '@max-[640px]/toolbar:hidden')}>{name}</span>
+              </button>
+            );
+          })}
+        </div>
+        {dateRange && (
+          <div className="flex min-w-0 max-w-full @max-[560px]/toolbar:order-last">{dateRange}</div>
+        )}
+        {/* A small search button at the right that opens the field (owner,
+          22 Dec 2026), with Columns and focus mode's switch just before it:
+          what the table looks like is up here, what it holds is the filters'
+          line (owner, 28 Dec 2026). */}
+        <div
+          data-search
+          className="group/search ms-auto flex min-w-0 shrink items-center justify-end gap-1.5"
+        >
+          {layout === 'table' && (
+            // An open search takes its place on a very narrow toolbar.
+            <span className="contents @max-[760px]/toolbar:group-has-[input]/search:hidden">
+              <ColumnsPanel
+                brandId={activeBrandId}
+                brandName={brandName}
+                canManage={canManage}
+                views={tableViews}
+                onViewsChange={onTableViewsChange}
+                locations={trackedLocations}
+                runsShown={runsShown}
+                simple={firstDays}
+                named={namedColumns}
+              />
+            </span>
+          )}
+          {onFocusChange && <FocusModeButton on={focus} onChange={onFocusChange} />}
+          <CollapsedSearch
+            label={tCommon('searchPromptsLabel')}
+            closeLabel={tCommon('closeSearch')}
+            placeholder={tCommon('searchPrompts')}
+            value={search}
+            onChange={setSearch}
+          />
+        </div>
       </div>
     </div>
   );
@@ -5027,17 +5342,32 @@ function AllPromptsTab({
   // The columns, by id, in today's order; the view picks and orders them (PROMPT-015a).
   const headCells: Record<PromptColumnId, React.ReactNode> = {
     topic: (
-      <ColHead key="topic" tooltip={tTips('topic')}>
+      <SortableHead
+        key="topic"
+        tooltip={tTips('topic')}
+        sortKey="topic"
+        activeSort={latenessOrder ? null : activeSort}
+        dir={dir}
+        onSort={handleSort}
+      >
         {tColumns('labels.topic')}
-      </ColHead>
+      </SortableHead>
     ),
     stage: (
-      <ColHead key="stage" className="text-center" tooltip={tTips('stage')}>
+      <SortableHead
+        key="stage"
+        centered
+        tooltip={tTips('stage')}
+        sortKey="stage"
+        activeSort={latenessOrder ? null : activeSort}
+        dir={dir}
+        onSort={handleSort}
+      >
         {tColumns('labels.stage')}
-      </ColHead>
+      </SortableHead>
     ),
     status: (
-      <ColHead key="status" className="text-center" tooltip={tTips('status')}>
+      <ColHead key="status" centered tooltip={tTips('status')}>
         {tColumns('labels.status')}
       </ColHead>
     ),
@@ -5047,19 +5377,19 @@ function AllPromptsTab({
       </ColHead>
     ),
     perDay: (
-      <ColHead key="perDay" className="text-center" tooltip={tTips('perDay')}>
+      <ColHead key="perDay" centered tooltip={tTips('perDay')}>
         {tColumns('labels.perDay')}
       </ColHead>
     ),
     work: (
-      <ColHead key="work" className="text-center" tooltip={tTips('work')}>
+      <ColHead key="work" centered tooltip={tTips('work')}>
         {tColumns('labels.work')}
       </ColHead>
     ),
     visibility: (
       <SortableHead
         key="visibility"
-        className="text-end"
+        centered
         tooltip={tTips('visibility', { range: rangeLabel })}
         sortKey="visibility"
         activeSort={latenessOrder ? null : activeSort}
@@ -5072,7 +5402,7 @@ function AllPromptsTab({
     mentions: (
       <SortableHead
         key="mentions"
-        className="text-end"
+        centered
         tooltip={tTips('mentions', { range: rangeLabel })}
         sortKey="mentions"
         activeSort={latenessOrder ? null : activeSort}
@@ -5085,7 +5415,7 @@ function AllPromptsTab({
     citations: (
       <SortableHead
         key="citations"
-        className="text-end"
+        centered
         tooltip={tTips('citations', { range: rangeLabel })}
         sortKey="citations"
         activeSort={latenessOrder ? null : activeSort}
@@ -5111,7 +5441,7 @@ function AllPromptsTab({
     citationPosition: (
       <ColHead
         key="citationPosition"
-        className="text-end"
+        centered
         tooltip={tTips('citationPosition', { range: rangeLabel })}
       >
         {tColumns('labels.citationPosition')}
@@ -5130,14 +5460,14 @@ function AllPromptsTab({
       </SortableHead>
     ),
     competition: (
-      <ColHead key="competition" className="text-center" tooltip={tTips('competition')}>
+      <ColHead key="competition" centered tooltip={tTips('competition')}>
         {tColumns('labels.competition')}
       </ColHead>
     ),
     runs: (
       <SortableHead
         key="runs"
-        className="text-end"
+        centered
         tooltip={tTips('runs', { range: rangeLabel })}
         sortKey="runs"
         activeSort={latenessOrder ? null : activeSort}
@@ -5147,10 +5477,15 @@ function AllPromptsTab({
         {tColumns('labels.runs')}
       </SortableHead>
     ),
+    source: (
+      <ColHead key="source" tooltip={tTips('source')}>
+        {tColumns('labels.source')}
+      </ColHead>
+    ),
     added: (
       <SortableHead
         key="added"
-        className="text-end"
+        centered
         tooltip={tTips('added')}
         sortKey="added"
         activeSort={latenessOrder ? null : activeSort}
@@ -5163,7 +5498,7 @@ function AllPromptsTab({
     lastRun: (
       <SortableHead
         key="lastRun"
-        className="text-end"
+        centered
         tooltip={tTips('lastRun')}
         sortKey="lastRun"
         activeSort={latenessOrder ? null : activeSort}
@@ -5175,79 +5510,23 @@ function AllPromptsTab({
     ),
   };
 
-  // The filters on now, beside the count, each with × (owner, 22 Dec 2026).
-  const filterChips: FilterChip[] = [
-    ...(statusFilter !== 'all'
-      ? [
-          {
-            key: 'status',
-            name: tStatus('label'),
-            value: statusLabel(statusFilter),
-            onRemove: () => onStatusFilterChange('all'),
-          },
-        ]
-      : []),
-    ...(performanceFilter !== 'all'
-      ? [
-          {
-            key: 'performance',
-            name: tPerformance('label'),
-            value: tPerformance(performanceFilter),
-            onRemove: () => changePerformance('all'),
-          },
-        ]
-      : []),
-    ...(platformName
-      ? [
-          {
-            key: 'platform',
-            name: tChips('platform'),
-            value: platformName,
-            onRemove: () => changePlatform(null),
-          },
-        ]
-      : []),
-    ...(stageFilter !== 'all'
-      ? [
-          {
-            key: 'stage',
-            name: tChips('stage'),
-            value: stageName(stageFilter),
-            onRemove: () => setStageFilter('all'),
-          },
-        ]
-      : []),
-    ...(tagFilter.length > 0
-      ? [
-          {
-            key: 'tags',
-            name: tChips('tags'),
-            value: tagFilter.join(', '),
-            onRemove: () => setTagFilter([]),
-          },
-        ]
-      : []),
-    ...(!board && workFilter !== 'all'
-      ? [
-          {
-            key: 'work',
-            name: tChips('work'),
-            value: tPrompts(WORK_FILTER_LABELS[workFilter] ?? 'workFilter.all'),
-            onRemove: () => setWorkFilter('all'),
-          },
-        ]
-      : []),
-    ...(search.trim() !== ''
-      ? [
-          {
-            key: 'search',
-            name: tChips('search'),
-            value: tChips('searchValue', { text: search.trim() }),
-            onRemove: () => setSearch(''),
-          },
-        ]
-      : []),
-  ];
+  // Active + New is how the table opens, and All hides nothing: neither counts as a filter.
+  const statusOn = statusFilter !== 'tracked' && statusFilter !== 'all';
+  const filtersOn =
+    statusOn ||
+    performanceFilter !== 'all' ||
+    platformFilter !== null ||
+    sourceFilter !== null ||
+    rivalOn ||
+    stageFilter !== 'all' ||
+    tagFilter.length > 0 ||
+    (!board && workFilter !== 'all') ||
+    frequencyFilter !== 'all' ||
+    search.trim() !== '';
+  const rivalAhead =
+    rivalOn && !(rivalSaidAbove && !platformFilter)
+      ? rivalCounts?.find((r) => r.id === rival.id)
+      : undefined;
   /** The table or the location matrix as a picture; the Board is a place to work, not a chart. */
   const picture = (card: string) => (
     <CardImageScope
@@ -5258,12 +5537,145 @@ function AllPromptsTab({
       <CardImage card={card} />
     </CardImageScope>
   );
+  // What a named view keeps (#4238): every choice above the table, and its
+  // sort. The date range isn't in it: a view opens on the dates picked now.
+  const pickedState: PromptViewState = {
+    platform: platformFilter,
+    region: regionFilter,
+    status: statusFilter,
+    performance: performanceFilter,
+    source: sourceFilter,
+    stage: stageFilter,
+    rival: rival?.id ?? null,
+    tags: tagFilter,
+    tagMatch,
+    work: workFilter,
+    frequency: frequencyPick,
+    search,
+    sort: isAllPromptsSortKey(rawSort) ? { key: rawSort, dir } : null,
+  };
+  const pickedFilters = promptViewFilters(pickedState);
+  const nothingPicked = Object.keys(pickedFilters).length === 0;
+  /** A view as it can open now: without what the brand no longer has. */
+  const openable = (view: SavedView) => {
+    const state = promptViewState(view.config.filters);
+    return withoutGone(state, {
+      tags: tagOptions,
+      regions,
+      rival: !server && state.rival !== null && savedViews.rivals?.[state.rival] !== undefined,
+    });
+  };
+  const opened = openedView && openable(openedView);
+  const viewChanged =
+    openedView !== null &&
+    opened !== null &&
+    (!sameFilters(promptViewFilters(opened.state), pickedFilters) ||
+      (namedColumns !== undefined &&
+        !sameView(readColumnsView(openedView.config.columns) ?? columnsView, columnsView)));
+  const putOnTable = (state: PromptViewState) => {
+    onStatusFilterChange(state.status);
+    onRegionFilterChange(state.region);
+    onRivalChange?.(
+      state.rival ? { id: state.rival, name: savedViews.rivals?.[state.rival] ?? '' } : null,
+    );
+    setPlatformFilter(state.platform);
+    setAsideSort.current = null;
+    performanceNow.current = state.performance;
+    setPerformanceFilter(state.performance);
+    setSourceFilter(state.source);
+    setStageFilter(state.stage);
+    setTagFilter(state.tags);
+    setTagMatch(state.tagMatch);
+    setWorkFilter(state.work);
+    setFrequencyFilter(state.frequency);
+    setSearch(state.search);
+    // A null state, as every sort here: Next then hands the new sort to the table.
+    const params = new URLSearchParams(window.location.search);
+    const want = {
+      platform: state.platform,
+      performance: null,
+      sort: state.sort?.key ?? null,
+      dir: state.sort?.dir ?? null,
+    };
+    for (const [key, value] of Object.entries(want)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
+  };
+  const openView = (view: SavedView | null) => {
+    savedViews.open(view);
+    putOnTable(view ? openable(view).state : EMPTY_PROMPT_VIEW);
+    setViewColumns(view?.config.columns ? readColumnsView(view.config.columns) : null);
+  };
+  const describeState = (state: PromptViewState): string[] => {
+    const chip = (name: string, value: string) => tChips('chip', { name, value });
+    return [
+      ...(state.platform ? [chip(tChips('platform'), platformFilterLabel(state.platform))] : []),
+      ...(state.region ? [chip(tViews('location'), regionLabel(state.region, locale))] : []),
+      ...(state.status !== 'tracked' ? [chip(tStatus('label'), statusLabel(state.status))] : []),
+      ...(state.performance !== 'all'
+        ? [chip(tPerformance('label'), tPerformance(state.performance))]
+        : []),
+      ...(state.source ? [chip(tColumns('labels.source'), sourceName(state.source))] : []),
+      ...(state.stage !== 'all' ? [chip(tChips('stage'), stageName(state.stage))] : []),
+      ...(state.rival
+        ? [
+            chip(
+              tRival('label'),
+              savedViews.rivals?.[state.rival] ??
+                (rival?.id === state.rival ? rival.name : tViews('removed')),
+            ),
+          ]
+        : []),
+      ...(state.tags.length > 0 ? [chip(tChips('tags'), state.tags.join(', '))] : []),
+      ...(state.work !== 'all'
+        ? [chip(tChips('work'), tPrompts(WORK_FILTER_LABELS[state.work]))]
+        : []),
+      ...(state.frequency !== 'all'
+        ? [chip(tColumns('labels.perDay'), tPrompts(`frequency.${state.frequency}`))]
+        : []),
+      ...(state.search.trim() ? [chip(tViews('search'), state.search.trim())] : []),
+      ...(state.sort
+        ? [
+            chip(
+              tViews('sort'),
+              `${tColumns(`labels.${state.sort.key === 'position' ? 'positions' : state.sort.key}`)} ${state.sort.dir === 'asc' ? '↑' : '↓'}`,
+            ),
+          ]
+        : []),
+    ];
+  };
+  const gone = opened?.gone;
+  const goneNames = gone
+    ? [
+        ...(gone.tags.length > 0
+          ? [tChips('chip', { name: tChips('tags'), value: gone.tags.join(', ') })]
+          : []),
+        ...(gone.region
+          ? [
+              tChips('chip', {
+                name: tViews('location'),
+                value: regionLabel(gone.region, locale),
+              }),
+            ]
+          : []),
+        ...(gone.rival ? [tRival('label')] : []),
+      ]
+    : [];
+  const pickedRivalName = rival ? { [rival.id]: rival.name } : {};
+
   const clearFilters = () => {
-    onStatusFilterChange('all');
+    // Everything off is no view: the open one stays as it was saved.
+    savedViews.open(null);
+    if (statusOn) onStatusFilterChange('tracked');
     changePerformance('all');
     changePlatform(null);
+    setSourceFilter(null);
+    onRivalChange?.(null);
     setStageFilter('all');
     setWorkFilter('all');
+    setFrequencyFilter('all');
     setTagFilter([]);
     setSearch('');
   };
@@ -5299,34 +5711,64 @@ function AllPromptsTab({
           apart from the filters, with the table. */}
       <CardHeader ref={toolbarRef} className="gap-2 pb-2">
         {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
-            search, then Columns, the filters and, pinned at the right,
-            Suggest prompts. Filters that don't fit move, from the end, into More. */}
+            table's own buttons, then only filters and, pinned at the right,
+            Suggest prompts. Filters that don't fit move, from the end, into More.
+            On a phone Suggest prompts goes under them rather than over them. */}
         {/* min-w-0: at 1024px the row shrinks inside the card instead of
             pushing Suggest prompts past its edge. */}
-        <div className="flex min-w-0 flex-col gap-2" data-filter-row data-card-image="skip">
+        <div
+          className="@container/filters flex min-w-0 flex-col gap-2"
+          data-filter-row
+          data-card-image="skip"
+        >
           {toolbarViews}
-          <div className="flex min-w-0 items-center gap-1.5" data-toolbar-filters>
-            {layout === 'table' && (
-              <ColumnsPanel
-                brandId={activeBrandId}
-                brandName={brandName}
-                canManage={canManage}
-                views={tableViews}
-                onViewsChange={onTableViewsChange}
-                locations={trackedLocations}
-                runsShown={runsShown}
-                simple={firstDays}
-              />
-            )}
-            {layout === 'table' && (
-              <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
-            )}
+          <div
+            className="flex min-w-0 items-center gap-1.5 @max-[560px]/filters:flex-wrap"
+            data-toolbar-filters
+          >
             <FilterOverflow
               pinned={2}
               filters={[
+                // Named views (#4238), before the filters they set.
+                {
+                  key: 'views',
+                  active: openedView !== null,
+                  node: (
+                    <SavedViewsMenu
+                      saved={savedViews}
+                      brandName={brandName}
+                      canManage={canManage}
+                      allLabel={tViews('allPrompts')}
+                      plain={nothingPicked}
+                      changed={viewChanged}
+                      describe={(view) => describeState(promptViewState(view.config.filters))}
+                      onOpen={openView}
+                      triggerClass={filterTriggerClass}
+                    />
+                  ),
+                },
+                // With no platform to pick (none of the prompts' engines read yet), none.
+                ...(platformItems.length > 0
+                  ? [
+                      {
+                        key: 'platform',
+                        active: platformFilter !== null,
+                        node: (
+                          <PlatformFilter
+                            value={platformFilter}
+                            options={platformItems}
+                            onChange={changePlatform}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                ...(locationFilter
+                  ? [{ key: 'location', active: locationFilterActive, node: locationFilter }]
+                  : []),
                 {
                   key: 'status',
-                  active: statusFilter !== 'tracked',
+                  active: statusOn,
                   node: (
                     <Select
                       value={statusFilter}
@@ -5335,10 +5777,21 @@ function AllPromptsTab({
                       }
                       items={STATUS_FILTERS.map((value) => ({ value, label: statusLabel(value) }))}
                     >
-                      {/* Each filter is as wide as its choice (owner, 12 Dec 2026), so
-                          Columns and Prompt öner fit on the filters' row. */}
-                      <SelectTrigger className="h-8 text-xs" aria-label={tStatus('label')}>
-                        <SelectValue />
+                      {/* Each filter is as wide as its choice (owner, 12 Dec 2026). Status
+                          always says its choice: it starts on Active + New. */}
+                      <SelectTrigger
+                        className={filterTriggerClass(statusOn)}
+                        aria-label={tStatus('label')}
+                      >
+                        <SelectValue>
+                          {(value) => (
+                            <FilterText
+                              name={tStatus('label')}
+                              value={statusLabel(value as PromptStatusFilter)}
+                              on={statusOn}
+                            />
+                          )}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {STATUS_FILTERS.map((value) => (
@@ -5362,17 +5815,21 @@ function AllPromptsTab({
                       items={performanceItems}
                     >
                       <SelectTrigger
-                        className="h-8 text-xs"
+                        className={filterTriggerClass(performanceFilter !== 'all')}
                         aria-label={tPerformance('label')}
                         title={performanceTitle}
                       >
                         <SelectValue>
-                          {(value) =>
-                            value === 'all'
-                              ? tPerformance('label')
-                              : (performanceItems.find((item) => item.value === value)?.label ??
-                                null)
-                          }
+                          {(value) => (
+                            <FilterText
+                              name={tPerformance('label')}
+                              value={
+                                value === 'all'
+                                  ? undefined
+                                  : performanceItems.find((item) => item.value === value)?.label
+                              }
+                            />
+                          )}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -5385,25 +5842,19 @@ function AllPromptsTab({
                     </Select>
                   ),
                 },
-                // With no platform to pick (none of the prompts' engines read yet), none.
-                ...(platformItems.length > 0
-                  ? [
-                      {
-                        key: 'platform',
-                        active: platformFilter !== null,
-                        node: (
-                          <PlatformFilter
-                            value={platformFilter}
-                            options={platformItems}
-                            onChange={changePlatform}
-                          />
-                        ),
-                      },
-                    ]
-                  : []),
-                ...(locationFilter
-                  ? [{ key: 'location', active: locationFilterActive, node: locationFilter }]
-                  : []),
+                {
+                  key: 'source',
+                  active: sourceFilter !== null,
+                  node: (
+                    <SourceFilter
+                      value={sourceFilter}
+                      counts={sourceCounts}
+                      loading={originsLoading}
+                      onOpen={() => setSourceMenuOpened(true)}
+                      onChange={setSourceFilter}
+                    />
+                  ),
+                },
                 {
                   key: 'stage',
                   active: stageFilter !== 'all',
@@ -5414,11 +5865,18 @@ function AllPromptsTab({
                       items={stageItems}
                     >
                       <SelectTrigger
-                        className="h-8 text-xs"
+                        className={filterTriggerClass(stageFilter !== 'all')}
                         aria-label={tFunnel('filter')}
                         title={tStage('title')}
                       >
-                        <SelectValue />
+                        <SelectValue>
+                          {(value) => (
+                            <FilterText
+                              name={tChips('stage')}
+                              value={value === 'all' ? undefined : stageName(value as StageFilter)}
+                            />
+                          )}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {stageItems.map((item) => (
@@ -5451,10 +5909,30 @@ function AllPromptsTab({
                     </Select>
                   ),
                 },
+                // Right before More (owner, 29 Dec 2026).
+                ...(!server && onRivalChange
+                  ? [
+                      {
+                        key: 'rival',
+                        active: rivalOn,
+                        node: (
+                          <RivalFilter
+                            value={rival}
+                            counts={rivalCounts}
+                            loading={rivalsLoading}
+                            onOpen={() => setRivalMenuOpened(true)}
+                            onChange={onRivalChange}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                // Tags, Work and Frequency are always in More (owner, 28 Dec 2026).
                 ...((tagOptions ?? tagFilter).length > 0
                   ? [
                       {
                         key: 'tags',
+                        inMore: true,
                         active: tagFilter.length > 0,
                         node: (
                           <TagFilter
@@ -5469,12 +5947,12 @@ function AllPromptsTab({
                     ]
                   : []),
                 // The Board has no Work filter: its columns are the work statuses.
-                // Last, so it is the first to move into More.
                 ...(board
                   ? []
                   : [
                       {
                         key: 'work',
+                        inMore: true,
                         active: workFilter !== 'all',
                         node: (
                           <Select
@@ -5482,16 +5960,22 @@ function AllPromptsTab({
                             onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
                           >
                             <SelectTrigger
-                              className="h-8 text-xs"
+                              className={filterTriggerClass(workFilter !== 'all')}
                               aria-label={tPrompts('filterChips.work')}
                             >
-                              <SelectValue placeholder={tPrompts('workFilter.all')}>
-                                {(value) =>
-                                  tPrompts(
-                                    WORK_FILTER_LABELS[(value as string) ?? 'all'] ??
-                                      'workFilter.all',
-                                  )
-                                }
+                              <SelectValue>
+                                {(value) => (
+                                  <FilterText
+                                    name={tChips('work')}
+                                    value={
+                                      value && value !== 'all'
+                                        ? tPrompts(
+                                            WORK_FILTER_LABELS[value as string] ?? 'workFilter.all',
+                                          )
+                                        : undefined
+                                    }
+                                  />
+                                )}
                               </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
@@ -5505,26 +5989,75 @@ function AllPromptsTab({
                         ),
                       },
                     ]),
+                ...(runsShown
+                  ? [
+                      {
+                        key: 'frequency',
+                        inMore: true,
+                        active: frequencyFilter !== 'all',
+                        node: (
+                          <Select
+                            value={frequencyFilter}
+                            onValueChange={(v) =>
+                              setFrequencyFilter((v as FrequencyFilter | null) ?? 'all')
+                            }
+                          >
+                            <SelectTrigger
+                              className={filterTriggerClass(frequencyFilter !== 'all')}
+                              aria-label={tColumns('labels.perDay')}
+                            >
+                              <SelectValue>
+                                {(value) => (
+                                  <FilterText
+                                    name={tColumns('labels.perDay')}
+                                    value={
+                                      value === 'daily' || value === 'weekly'
+                                        ? tPrompts(`frequency.${value}`)
+                                        : undefined
+                                    }
+                                  />
+                                )}
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">{tPrompts('frequency.all')}</SelectItem>
+                              <SelectItem value="daily">{tPrompts('frequency.daily')}</SelectItem>
+                              <SelectItem value="weekly">{tPrompts('frequency.weekly')}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        ),
+                      },
+                    ]
+                  : []),
               ]}
             />
             {onSuggestPrompts && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-action="prompts.suggestPrompts"
-                title={tPrompts('suggestButton.title')}
-                onClick={onSuggestPrompts}
-                className="ms-auto h-8 shrink-0 gap-1.5 border-gold text-xs shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                {tPrompts('suggestButton.label')}
-                {suggestionCount ? (
-                  <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
-                    {tPrompts('suggestButton.ready', { count: suggestionCount })}
-                  </span>
-                ) : null}
-              </Button>
+              <Tooltip>
+                {/* Shown at once: the browser's own note waits, and few saw it. */}
+                <TooltipTrigger
+                  delay={150}
+                  closeDelay={0}
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-action="prompts.suggestPrompts"
+                      onClick={onSuggestPrompts}
+                      className={cn('ms-auto h-8 shrink-0 gap-1.5 text-xs', GOLD_BUTTON)}
+                    />
+                  }
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {tPrompts('suggestButton.label')}
+                  {suggestionCount ? (
+                    <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
+                      {tPrompts('suggestButton.ready', { count: suggestionCount })}
+                    </span>
+                  ) : null}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{tPrompts('suggestButton.title')}</TooltipContent>
+              </Tooltip>
             )}
           </div>
         </div>
@@ -5561,7 +6094,63 @@ function AllPromptsTab({
                 />
               </span>
             )}
-            <FilterChips chips={filterChips} onClear={clearFilters} />
+            {/* Where the line above the table doesn't say it. */}
+            {rivalAhead && (
+              <span data-rival-ahead className="text-xs text-muted-foreground">
+                {tFirstResults('rival', rivalAhead)}
+              </span>
+            )}
+            {/* Each filter says its own choice; here is only the way out of them all. */}
+            {filtersOn && (
+              <button
+                type="button"
+                data-clear-filters
+                onClick={clearFilters}
+                className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+              >
+                {tChips('clear')}
+              </button>
+            )}
+            <SavedViewLine
+              open={openedView !== null}
+              changed={viewChanged}
+              canUpdate={openedView !== null && (!openedView.shared || canManage)}
+              canSave={!nothingPicked}
+              gone={goneNames}
+              busy={savedViews.busy}
+              onUpdate={() =>
+                openedView &&
+                void savedViews.update(
+                  openedView,
+                  {
+                    config: {
+                      filters: pickedFilters,
+                      ...(namedColumns && { columns: columnsView }),
+                    },
+                  },
+                  pickedRivalName,
+                )
+              }
+              onUndo={() => openView(openedView)}
+              brandName={brandName}
+              canManage={canManage}
+              holds={describeState(pickedState)}
+              onSave={async ({ name, shared, columns: withColumns }) => {
+                const saved = await savedViews.create(
+                  {
+                    name,
+                    shared,
+                    config: {
+                      filters: pickedFilters,
+                      ...(withColumns && { columns: columnsView }),
+                    },
+                  },
+                  pickedRivalName,
+                );
+                if (saved) setViewColumns(withColumns ? columnsView : null);
+                return saved;
+              }}
+            />
           </div>
           <div className="ms-auto flex items-center gap-1.5">
             <div
@@ -5627,6 +6216,9 @@ function AllPromptsTab({
               { action: tActions('removeLocations') },
             )}
             onReplace={guard(() => setReplacing(true), { action: tActions('editPrompts') })}
+            onTopic={guard(() => setTopicFor(new Set(selectedIds)), {
+              action: tActions('changeTopic'),
+            })}
             onAddTags={guard(() => setBulkTags({ open: true, preset: { mode: 'add' } }), {
               action: tActions('changeTags'),
             })}
@@ -5754,10 +6346,21 @@ function AllPromptsTab({
             </div>
           )
         ) : (
-          <Table stickyHeader stickyFirstColumn scrollHint aria-rowcount={pageRows.length + 1}>
+          <Table
+            stickyHeader
+            stickyFirstColumn
+            scrollHint
+            aria-rowcount={pageRows.length + 1}
+            // Set widths: read from the rows drawn, the columns moved as it scrolled.
+            className="table-fixed"
+            style={{ minWidth: tableWidths.minWidth + (runRows ? TODAY_COLUMN : 0) }}
+          >
             {latenessOrder && (
               <TableCaption className="sr-only">{tPerformance('order')}</TableCaption>
             )}
+            <TableWidths
+              widths={runRows ? [TODAY_COLUMN, ...tableWidths.widths] : tableWidths.widths}
+            />
             <TableHeader>
               <TableRow>
                 <TableHead className="group/head ps-6">
@@ -5784,6 +6387,9 @@ function AllPromptsTab({
                     </span>
                   )}
                 </TableHead>
+                {runRows && (
+                  <ColHead tooltip={tPrompts('today.hint')}>{tPrompts('today.title')}</ColHead>
+                )}
                 {columns.map((id) => {
                   const loc = parseLocationColumn(id);
                   return loc ? (
@@ -5798,7 +6404,7 @@ function AllPromptsTab({
                   );
                 })}
                 {/* + Add column, then the row menus' column. */}
-                <TableHead className="text-end pe-6 w-[60px]">
+                <TableHead className="text-end pe-6">
                   <AddColumnButton
                     brandId={activeBrandId}
                     canManage={canManage}
@@ -5806,6 +6412,7 @@ function AllPromptsTab({
                     onViewsChange={onTableViewsChange}
                     runsShown={runsShown}
                     simple={firstDays}
+                    named={namedColumns}
                   />
                   {onEditPrompt && <span className="sr-only">{tPrompts('table.actions')}</span>}
                 </TableHead>
@@ -5815,8 +6422,9 @@ function AllPromptsTab({
             <WindowedTableBody
               items={pageRows}
               itemKey={promptId}
-              layoutKey={`${focus}|${columns.join(',')}`}
-              colSpan={columns.length + 2}
+              layoutKey={`${focus}|${runRows !== null}|${columns.join(',')}`}
+              colSpan={columns.length + (runRows ? 3 : 2)}
+              fixedColumns
             >
               {(p) => {
                 const vol = volumeByPromptId.get(p.id);
@@ -5986,42 +6594,14 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   visibility: (
-                    <TableCell key="visibility" className="text-end">
+                    <TableCell key="visibility" className="text-center">
                       {vis ? (
-                        <div
-                          className="inline-flex items-center gap-2 justify-end min-w-[146px]"
-                          title={tPrompts(
-                            vis.positionFactor !== null
-                              ? 'table.visibilityTitleFactor'
-                              : 'table.visibilityTitle',
-                            {
-                              mentioned: vis.mentionAnswers,
-                              runs: vis.runs,
-                              range: rangeLabel,
-                              cited: vis.citationAnswers,
-                              factor: vis.positionFactor?.toFixed(2) ?? '',
-                            },
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              'text-sm font-semibold tabular-nums',
-                              visibilityColorClass(vis.score ?? 0),
-                            )}
-                          >
-                            {vis.score ?? 0}
-                          </span>
-                          <div className="h-1.5 w-16 rounded-full bg-muted overflow-hidden">
-                            <div
-                              className={cn(
-                                'h-full rounded-full',
-                                visibilityBarClass(vis.score ?? 0),
-                              )}
-                              style={{
-                                width: `${Math.min(100, Math.max(0, vis.score ?? 0))}%`,
-                              }}
-                            />
-                          </div>
+                        <div className="inline-flex items-center gap-2">
+                          <VisibilityScore
+                            vis={vis}
+                            avgPosition={positions[p.id]?.avg ?? null}
+                            rangeLabel={rangeLabel}
+                          />
                           <VisibilityChange score={vis.score} previous={vis.previousScore} />
                         </div>
                       ) : (
@@ -6029,8 +6609,13 @@ function AllPromptsTab({
                       )}
                     </TableCell>
                   ),
+                  source: (
+                    <TableCell key="source">
+                      <SourceCell origin={origins?.[p.id]} loading={originsLoading} />
+                    </TableCell>
+                  ),
                   citationPosition: (
-                    <TableCell key="citationPosition" className="text-end">
+                    <TableCell key="citationPosition" className="text-center">
                       {pendingAt === 'citationPosition' ? (
                         noAnswers('citationPosition')
                       ) : (
@@ -6043,12 +6628,12 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   mentions: (
-                    <TableCell key="mentions" className="text-end tabular-nums text-sm">
+                    <TableCell key="mentions" className="text-center tabular-nums text-sm">
                       {vis ? formatNumber(vis.totalMentions) : noAnswers('mentions')}
                     </TableCell>
                   ),
                   citations: (
-                    <TableCell key="citations" className="text-end tabular-nums text-sm">
+                    <TableCell key="citations" className="text-center tabular-nums text-sm">
                       {vis ? formatNumber(vis.totalCitations) : noAnswers('citations')}
                     </TableCell>
                   ),
@@ -6158,7 +6743,7 @@ function AllPromptsTab({
                   runs: (
                     <TableCell
                       key="runs"
-                      className="text-end tabular-nums text-sm"
+                      className="text-center tabular-nums text-sm"
                       title={
                         vis
                           ? runsCellTitle(
@@ -6175,7 +6760,7 @@ function AllPromptsTab({
                   added: (
                     <TableCell
                       key="added"
-                      className="text-end text-xs whitespace-nowrap text-muted-foreground"
+                      className="text-center text-xs whitespace-nowrap text-muted-foreground"
                       title={new Date(p.createdAt).toLocaleString(locale, {
                         dateStyle: 'medium',
                         timeStyle: 'short',
@@ -6185,7 +6770,7 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   lastRun: (
-                    <TableCell key="lastRun" className="text-end text-xs text-muted-foreground">
+                    <TableCell key="lastRun" className="text-center text-xs text-muted-foreground">
                       {pendingAt === 'lastRun'
                         ? noAnswers('lastRun')
                         : formatRelative(vis?.lastRunAt, tCommon)}
@@ -6266,8 +6851,9 @@ function AllPromptsTab({
                           {tFirstResults('fixFirst')}
                         </button>
                       )}
-                      {(p.tags ?? []).length > 0 && (
+                      {((p.tags ?? []).length > 0 || unsteadyOf(p.id)) && (
                         <div className="mt-1 flex flex-wrap gap-1">
+                          <UnsteadyLabel on={unsteadyOf(p.id)} />
                           {(p.tags ?? []).map((tag) => (
                             <Badge key={tag} variant="secondary" className="text-[10px]">
                               {tag}
@@ -6276,6 +6862,11 @@ function AllPromptsTab({
                         </div>
                       )}
                     </TableCell>
+                    {runRows && (
+                      <TableCell>
+                        <TodayCell row={runRows[p.id]} />
+                      </TableCell>
+                    )}
                     {columns.map((id) => {
                       const loc = parseLocationColumn(id);
                       if (!loc) return cells[id as PromptColumnId];
@@ -6298,7 +6889,7 @@ function AllPromptsTab({
                               window={positionsWindow}
                               awaiting={awaiting}
                               trackedNow={trackNow?.arriving.has(p.id)}
-                              className="font-normal"
+                              className="font-normal whitespace-normal"
                             />
                           ) : value === null ? (
                             <span className="text-xs font-normal text-muted-foreground">—</span>
@@ -6326,6 +6917,9 @@ function AllPromptsTab({
                                 })
                               : undefined
                           }
+                          onChangeTopic={guard(() => setTopicFor(new Set([p.id])), {
+                            action: tActions('changeTopic'),
+                          })}
                           workStatus={statusOf(p)}
                           onWorkStatusChange={guard(
                             (s: PromptWorkStatus | null) => handleStatusChange(p, s),
@@ -6394,13 +6988,39 @@ function AllPromptsTab({
           ) : performanceFilter !== 'all' && staged.length > 0 ? (
             // Rows are there, just none in this group: lead back to them.
             <div className="py-10 text-center text-sm text-muted-foreground">
-              {tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
+              {performanceFilter === 'unsteady'
+                ? tPerformance('noneUnsteady')
+                : tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
               <button
                 type="button"
                 onClick={() => changePerformance('all')}
                 className="underline underline-offset-2 hover:text-foreground"
               >
                 {tPerformance('showAll')}
+              </button>
+            </div>
+          ) : sourceFilter && stageFilter === 'all' && performanceFilter === 'all' ? (
+            // One source picked and none of the rows came from it: lead back to them.
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tOrigin('none', { source: sourceName(sourceFilter) })}{' '}
+              <button
+                type="button"
+                onClick={() => setSourceFilter(null)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {tOrigin('showAll')}
+              </button>
+            </div>
+          ) : rivalOn && stageFilter === 'all' && performanceFilter === 'all' ? (
+            // The competitor picked is ahead on none of the rows: lead back to them.
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tRival('none', { name: rival.name })}{' '}
+              <button
+                type="button"
+                onClick={() => onRivalChange?.(null)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {tFirstResults('showAll')}
               </button>
             </div>
           ) : statusFilter === 'all' ? (
@@ -6455,6 +7075,18 @@ function AllPromptsTab({
               prompts={bulkRows}
               selectedIds={selectedIds}
               preset={bulkTags.preset}
+              onDone={onChanged}
+            />
+          </WhileOpen>
+          <WhileOpen open={topicFor !== null}>
+            <ChangeTopicDialog
+              open={topicFor !== null}
+              onOpenChange={(open) => {
+                if (!open) setTopicFor(null);
+              }}
+              brandId={activeBrandId}
+              prompts={bulkRows}
+              promptIds={topicFor ?? selectedIds}
               onDone={onChanged}
             />
           </WhileOpen>

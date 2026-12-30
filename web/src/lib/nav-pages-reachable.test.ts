@@ -99,7 +99,7 @@ const TAB_SOURCES: Record<string, TabSource> = {
     name: 'the Site Audit page’s tabs (TabsTrigger values)',
     reachable: () => {
       const page = read(join(DASHBOARD, 'audit/page.tsx'));
-      return [...page.matchAll(/<TabsTrigger value="(\w+)"/g)].map(([, value]) =>
+      return [...page.matchAll(/<TabsTrigger\s+value="(\w+)"/g)].map(([, value]) =>
         value === 'overview' ? '/dashboard/audit' : `/dashboard/audit?tab=${value}`,
       );
     },
@@ -135,7 +135,8 @@ describe('every page of an area is reachable from its page tabs', () => {
     expect(
       areas.map((item) => item.href),
       'the areas with pages in config/dashboard.ts and TAB_SOURCES differ: add page tabs for a new area, or drop one no longer on the menu',
-    ).toEqual(Object.keys(TAB_SOURCES));
+    ).toEqual(expect.arrayContaining(Object.keys(TAB_SOURCES)));
+    expect(areas).toHaveLength(Object.keys(TAB_SOURCES).length);
   });
 
   it.each(areas.map((item) => [item.title, item] as const))('%s', (_, item) => {

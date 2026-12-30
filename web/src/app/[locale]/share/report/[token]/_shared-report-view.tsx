@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import type { Report } from '@/lib/actions/reports';
 import type { ReportBranding } from '@/lib/white-label/kit';
 import { formatDate } from '@/lib/format';
+import { reportDay } from '@/lib/reports/title-period';
 import { siteConfig } from '@/config/site';
 import { ReportBody } from '../../../(dashboard)/dashboard/reports/[id]/_report-body';
 import { saveReportPdf } from '../../../(dashboard)/dashboard/reports/_save-pdf';
@@ -47,7 +48,7 @@ export function SharedReportView({
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">{report.title}</h1>
           <p className="text-sm text-muted-foreground">
-            {formatDate(report.dateFrom)} — {formatDate(report.dateTo)} · {t('generatedOn')}{' '}
+            {reportDay(report.dateFrom)} — {reportDay(report.dateTo)} · {t('generatedOn')}{' '}
             {formatDate(report.createdAt)}
           </p>
         </div>

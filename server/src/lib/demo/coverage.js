@@ -25,6 +25,8 @@ export const SKIPPED = {
     'Content › FAQs pages (00709): asked for by a person; the demo brand’s writes are refused.',
   faq_sets: 'Content › FAQs question sets (00709): the demo brand’s writes are refused.',
   faq_items: 'Content › FAQs questions (00709): the demo brand’s writes are refused.',
+  content_draft_queue:
+    'Content plan drafts waiting to be written (00763): asked for by a person; the demo brand’s writes are refused.',
   brand_bing_webmaster:
     "A brand's Bing Webmaster Tools key (00694): a person's own secret; the demo brand's writes are refused.",
   brand_pitches:
@@ -34,6 +36,14 @@ export const SKIPPED = {
   keyword_import_groups:
     "A keyword import's groups (00666): only an import makes them, and a demo brand has none.",
   keyword_import_rounds: "A brand's keyword import rounds a day (00666): a demo brand runs none.",
+  keyword_uses:
+    "The keywords a brand's own lists were written for (00758): a demo brand imports none.",
+  prompt_fills:
+    "The Playbook's prompt fill (00785): a person asks for it; the demo brand's writes are refused.",
+  prompt_writing_usage:
+    'Prompts AI wrote when a person asked (00765): a demo brand asks for none (its writes are refused).',
+  mention_recounts:
+    "Which counting a brand's stored mentions have (00757): the recount on start notes it, a demo brand's included.",
   sent_pulses: 'Pulse e-mails sent: nobody is mailed about a demo brand.',
   slack_posts:
     "Messages posted to a brand's Slack channel (00515): a demo brand never posts to Slack; its card shows sample data from the web's own list (web lib/demo/integrations.ts).",
@@ -83,8 +93,16 @@ export const SKIPPED = {
     "A brand's own YouTube channel handles (00696), added by an Admin or a Manager: demo writes are refused, so the demo's cited videos all show as other channels'.",
   brand_youtube_videos:
     "YouTube videos an Admin or a Manager marked as the brand's own (00696): a mark is a person's click, refused on a demo brand.",
+  brand_favorite_sites:
+    "Sites an Admin or a Manager starred on the Outreach list (00772): a star is a person's click, refused on a demo brand.",
+  brand_notes:
+    "Notes an Admin or a Manager writes on the visibility trend (00800): a person's own words, refused on a demo brand, so it has none.",
+  trash_items:
+    'Trash (00797): prompts, topics and content deleted in the last 30 days; the demo brand’s own can’t be deleted, so it holds none.',
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
+  saved_views:
+    "Named views of a list's filters (00796), a person's own or shared by an Admin or a Manager: the demo brand starts with none.",
   sentiment_overrides:
     "A person's sentiment corrections on Mentions: the demo's answers carry their own.",
   merged_competitors:

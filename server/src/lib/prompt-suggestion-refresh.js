@@ -8,13 +8,16 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { resolveModel } from './ai-provider.js';
+import { isDataForSeoConfigured } from './dataforseo.js';
 import { getLanguageName } from './languages.js';
 import { getOrgPlan, reserveRelevanceAllowance, settleRelevanceUsage } from './plan-guard.js';
 import { withRetry } from './retry.js';
+import { noteWritingCall } from './writing-cost.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import { followUpKey, getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
 import { DATA_SET_SOURCE, chooseFromDataSet, dataSetSourceData } from './data-set-suggestions.js';
+import { keepByPromptRules, promptRulesSection, readPromptRules } from './prompt-rules.js';
 import {
   MAX_GAPS,
   SUGGESTIONS_PER_GAP,
@@ -39,7 +42,8 @@ import { storeChoiceRule } from './setup-buying-questions.js';
 import { isLiveKeywordImportRow } from './keyword-groups.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { addKeywordSearches, keywordRule, namesKeywords } from './suggestion-keywords.js';
-import { yearRule } from './current-year.js';
+import { businessQuestionsRule, ruleStages } from './business-questions.js';
+import { promptYearRule, withoutYear } from './current-year.js';
 import {
   BUSINESS_HUB_SOURCE,
   isExpiredBusinessHubRow,
@@ -58,6 +62,7 @@ export async function loadSuggestionContext(brandId) {
     { data: existingPrompts },
     { data: existingTopics },
     { data: recentResults },
+    promptRules,
   ] = await Promise.all([
     supabaseAdmin
       .from('brands')
@@ -82,6 +87,7 @@ export async function loadSuggestionContext(brandId) {
       .eq('brand_id', brandId)
       .order('created_at', { ascending: false })
       .limit(200),
+    readPromptRules(brandId),
   ]);
 
   const competitorCount = new Map();
@@ -127,6 +133,7 @@ export async function loadSuggestionContext(brandId) {
 
   return {
     brand: brand || {},
+    promptRules,
     existingPromptTexts: (existingPrompts || []).map((p) => p.text),
     existingTopicNames: (existingTopics || []).map((t) => t.name),
     topCompetitors,
@@ -186,6 +193,8 @@ const MIN_SUGGESTIONS = 15;
  */
 export const SUGGESTIONS_PER_REFRESH = 100;
 export const SUGGESTIONS_ON_SMALL_PLANS = 50;
+/** How many follow-up questions are read for each suggestion asked for from them alone. */
+const FOLLOW_UPS_READ = 2;
 
 /**
  * Suggestions a brand keeps waiting at most (owner, 2026-12-22): a new list
@@ -258,6 +267,11 @@ export const SUGGESTION_SOURCES = [
 ];
 /** The sources a model writes a list from alone, and the source their rows keep. */
 export const DATA_ONLY_SOURCES = { gap: 'gap', gsc: 'gsc', ga: 'ga', follow_up: 'chatgpt' };
+/**
+ * The brand's topics alone, each prompt with the Google search behind it (a
+ * prompt fill's keywords, prompt-fill.js). Not one of Find New Prompts' own.
+ */
+export const KEYWORDS_SOURCE = 'keywords';
 /** ChatGPT's fan-out searches, brought in as ChatGPT searched them (fanout-suggestions.js). */
 export const FANOUT_SOURCE = 'fanout';
 /** The refusal of a list from one data source when it has nothing to write from. */
@@ -273,13 +287,16 @@ export function suggestionTarget(plan) {
     : SUGGESTIONS_PER_REFRESH;
 }
 
+/** A trial's most a time when the person picks a count (owner, 2026-12-28). */
+export const TRIAL_COUNT_MAX = 50;
+
 /**
  * The most one list may hold when the person picks a count: 250 on a plan
- * that tracks LARGE_LIST_MIN_PROMPTS or more or has no limit, outside a
- * trial; else the plan's list (suggestionTarget).
+ * that tracks LARGE_LIST_MIN_PROMPTS or more or has no limit, TRIAL_COUNT_MAX
+ * in a trial; else the plan's list (suggestionTarget).
  */
 export function suggestionCountMax(plan) {
-  if (plan?.trial === true || plan?.noCardTrial === true) return suggestionTarget(plan);
+  if (plan?.trial === true || plan?.noCardTrial === true) return TRIAL_COUNT_MAX;
   const max = plan?.limits?.maxPrompts;
   if (typeof max === 'number' && (max < 0 || max >= LARGE_LIST_MIN_PROMPTS)) {
     return LARGE_SUGGESTION_LIST;
@@ -590,7 +607,8 @@ async function generateSuggestions(
   // One data source alone (owner, 2026-12-24): only its candidates are read,
   // and every suggestion is asked to come from them.
   const only = Object.hasOwn(DATA_ONLY_SOURCES, source) ? source : null;
-  const skip = (from) => catalogOnly || (only !== null && only !== from);
+  const plain = source === KEYWORDS_SOURCE;
+  const skip = (from) => catalogOnly || plain || (only !== null && only !== from);
   ctx.waitingTexts = waitingTexts.slice(0, WAITING_SHOWN);
   const langName = getLanguageName(language || ctx.brand.language);
 
@@ -614,14 +632,15 @@ async function generateSuggestions(
   // The follow-up questions ChatGPT suggested after the brand's answers
   // (#3530), read from stored answers — [] without any, which keeps every
   // prompt block below unchanged.
-  // From the follow-ups alone, as many as the list asks for.
+  // From the follow-ups alone, twice as many as the list asks for: some only
+  // make sense inside their conversation or repeat each other, and are skipped.
+  // None a suggestion was already written from.
   const followUpCandidates = skip('follow_up')
     ? []
-    : await getFollowUpSuggestionCandidates(
-        brandId,
-        ctx.existingPromptTexts,
-        only === 'follow_up' ? { limit: target } : undefined,
-      );
+    : await getFollowUpSuggestionCandidates(brandId, ctx.existingPromptTexts, {
+        used: keep ? ['added', 'new'] : ['added'],
+        ...(only === 'follow_up' ? { limit: target * FOLLOW_UPS_READ } : {}),
+      });
 
   // The tracked prompts whose answers name competitors and not the brand
   // (00739), read from stored answers — [] without any, like the others.
@@ -638,7 +657,7 @@ async function generateSuggestions(
   const trackedTexts = await brandPromptTexts(brandId, log);
   const [catalogCandidates, productCandidates] = picked
     ? [picked.categories, picked.products]
-    : only
+    : only || plain
       ? [[], []]
       : await Promise.all([
           getCatalogSuggestionCandidates(brandId, { plan }),
@@ -690,7 +709,11 @@ async function generateSuggestions(
 
   const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const aiModel = resolveModel(promptModel);
-  const parts = Math.max(1, Math.ceil(listTarget / SUGGESTIONS_PER_CALL));
+  // From the follow-ups alone, a part more for every four: what one part
+  // writes, another may have too, or the brand may already track.
+  const asked =
+    only === 'follow_up' ? Math.min(onlyCount, Math.ceil(listTarget * 1.25)) : listTarget;
+  const parts = Math.max(1, Math.ceil(asked / SUGGESTIONS_PER_CALL));
   const results = await Promise.allSettled(
     Array.from({ length: parts }, (_, part) =>
       generatePart({
@@ -733,7 +756,7 @@ async function generateSuggestions(
     );
   }
   return {
-    suggestions: mergeParts(written, listTarget),
+    suggestions: mergeParts(written, asked),
     gscCandidates,
     gaCandidates,
     followUpCandidates,
@@ -789,11 +812,15 @@ async function generatePart({
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
 
+  // A store has its own rule (storeChoiceRule); a list from one source keeps to what it lists.
+  const fit =
+    store || only || catalogOnly ? '' : businessQuestionsRule({ stages: ruleStages(stage) });
+
   const system = `You are an AEO (Answer Engine Optimization) strategist. You suggest NEW search prompts a brand should track in AI engines (ChatGPT, Perplexity, Gemini, Claude).
 
 RULES:
 - Suggest ${SUGGESTIONS_PER_CALL} prompts that are NOT already tracked by this brand.
-${yearRule()}
+${promptYearRule()}
 - Every suggestion must be distinct: no two may be rephrasings of the same question.
 - Each prompt: 30-100 chars, generic, no brand names, written in ${langName}.
 - Group each prompt under a short topic label (2-4 words). Reuse existing topic labels when they fit; otherwise create a clean new one.
@@ -843,9 +870,9 @@ ${
   }${
     only
       ? `
-- ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write ${only === 'gap' ? `up to ${SUGGESTIONS_PER_GAP} suggestions for each gap listed, each asking its need a different way` : 'one suggestion for each item listed'}, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
+- ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write ${only === 'gap' ? `up to ${SUGGESTIONS_PER_GAP} suggestions for each gap listed, each asking its need a different way` : `one suggestion for each item listed${only === 'follow_up' ? `, leaving out the ones to skip and any that ask what another already asks, until you have ${SUGGESTIONS_PER_CALL} or the list ends` : ''}`}, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
       : ''
-  }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
+  }${fit ? `\n${fit}` : ''}${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogOnly
       ? `
 - ONLY FROM WHAT IS LISTED: the person asked for suggestions from the catalog categories, products or site pages listed below, and nothing else. Every suggestion must come from one of them: set sourceCategory, sourceProduct or sourcePage on each, spread over all of them, several from each where they allow.`
@@ -869,7 +896,7 @@ ${
       ? `
 - MODEL COMPARISONS: pairs of the brand's own top products are provided, each pair from one category and keyed M1, M2…; both sell, or both show on AI shopping cards. Write one suggestion for each pair: the head-to-head question a shopper asks an AI assistant when choosing between the two, such as "{product A} or {product B}?" or "{product A} vs {product B}: which is better for {use}?". Name both products as shoppers know them, by their model names, without the brand's own name. For each such suggestion set sourcePair to the pair's key, verbatim (e.g. "M1"), and never set it together with sourceQuery, sourcePage, sourceCategory or sourceProduct.`
       : ''
-  }`;
+  }${promptRulesSection(ctx.promptRules)}`;
 
   const v = ctx.volume;
   const volumeBlock =
@@ -919,11 +946,17 @@ ${gscCandidates
     gaCandidates.length
       ? `
 
-Pages from this brand's own Google Analytics (last 28 days, none covered by a tracked prompt):
+${gaCandidates.some((c) => c.sessions > 0 || c.aiSessions > 0) ? "Pages from this brand's own Google Analytics (last 28 days, none covered by a tracked prompt)" : "Pages of this brand's own site"}:
 ${gaCandidates
   .map((c) => {
     if (c.kind === 'picked') {
-      return `  • ${c.landingPage} — picked by the person; ${c.sessions.toLocaleString('en-US')} sessions${c.aiSessions > 0 ? `, ${c.aiSessions.toLocaleString('en-US')} AI-referred` : ''} (the page wasn't read: infer the need it serves from its path)`;
+      const visits =
+        c.sessions > 0
+          ? `; ${c.sessions.toLocaleString('en-US')} sessions${c.aiSessions > 0 ? `, ${c.aiSessions.toLocaleString('en-US')} AI-referred` : ''}`
+          : '';
+      return c.pageText
+        ? `  • ${c.landingPage} — picked by the person${visits}\n    the page says: ${c.pageText.slice(0, 300)}`
+        : `  • ${c.landingPage} — picked by the person${visits} (the page wasn't read: infer the need it serves from its path)`;
     }
     const evidence =
       c.kind === 'revenue_blind_spot'
@@ -1024,7 +1057,8 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
       { attempts: REFRESH_ATTEMPTS, baseDelayMs: 500, label: 'suggestion-refresh' },
     );
     usage = callUsage;
-    return object.suggestions;
+    noteWritingCall(promptModel, callUsage);
+    return object.suggestions.map((s) => ({ ...s, text: withoutYear(s.text) }));
   } finally {
     if (rate) await settleRating(log, reservation, { modelId: promptModel, attempts, usage });
   }
@@ -1181,16 +1215,23 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
  * A list of ChatGPT's fan-out searches, as ChatGPT searched them (owner,
  * 2026-12-24): the `target` most searched, none a tracked prompt covers or a
  * waiting suggestion repeats, each under the topic of the prompts it ran for.
- * No model call. Throws 409 `no_source_data` when there is none to bring in.
+ * No model call, but for the check of the brand's own rules when it has some
+ * (00764). Throws 409 `no_source_data` when there is none to bring in.
  */
 async function writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep }) {
   // Every tracked prompt, so a brand tracking thousands gets none repeated.
   const trackedTexts = await allBrandPromptTexts(brandId);
-  const candidates = await getFanoutSuggestionCandidates(brandId, {
+  const rules = await readPromptRules(brandId);
+  const found = await getFanoutSuggestionCandidates(brandId, {
     trackedTexts,
     waitingTexts,
-    limit: target,
+    // With rules, some more are read, for the ones the rules leave out.
+    limit: rules.length ? target * 2 : target,
   });
+  const candidates = (await keepByPromptRules(found, rules, { textOf: (c) => c.query, log })).slice(
+    0,
+    target,
+  );
   if (candidates.length === 0) {
     throw Object.assign(new Error('ChatGPT has run no new searches for your prompts yet.'), {
       status: 409,
@@ -1248,7 +1289,8 @@ async function writeDataSetSuggestions(
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
   const rows = chosen.map(({ prompt, text, topic }) => ({
     brand_id: brandId,
-    suggested_text: text,
+    // A set written before the rule may hold one with a year.
+    suggested_text: withoutYear(text),
     topic_name: topic || prompt.topic,
     topic_id: topicIds.get(topicKey(topic || prompt.topic)) ?? null,
     reason: null,
@@ -1338,7 +1380,9 @@ export async function refreshBrandSuggestions(
     });
   }
   // The brand's first list also names the Google searches behind its prompts.
-  const keywords = await namesKeywords(brandId);
+  // So does a list written from keywords.
+  const keywords =
+    source === KEYWORDS_SOURCE ? isDataForSeoConfigured() : await namesKeywords(brandId);
   const {
     suggestions,
     brand,
@@ -1526,7 +1570,8 @@ export async function refreshBrandSuggestions(
 
   const written = await replaceNewSuggestions(
     brandId,
-    onlyRowSource ? rows.filter((row) => row.source === onlyRowSource) : rows,
+    // More are asked for than the list takes when they come from follow-ups.
+    onlyRowSource ? rows.filter((row) => row.source === onlyRowSource).slice(0, target) : rows,
     log,
     { keep },
   );

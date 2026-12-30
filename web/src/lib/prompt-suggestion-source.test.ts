@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   businessHubSourceData,
@@ -17,7 +17,7 @@ import {
   keywordImportSourceData,
   gscSourceData,
   promptSourceData,
-  sourceDataRefused,
+  writeWithoutRefused,
   validPromptSourceData,
   type CatalogProductSuggestionSourceData,
   type CatalogSuggestionSourceData,
@@ -294,23 +294,29 @@ describe('validPromptSourceData', () => {
   });
 });
 
-describe('sourceDataRefused', () => {
+describe('columnRefused, source_data', () => {
   it('reads a missing column or the check turning it down as refused, nothing else', () => {
     expect(
-      sourceDataRefused({
-        code: 'PGRST204',
-        message: "Could not find the 'source_data' column of 'prompts' in the schema cache",
-      }),
+      columnRefused(
+        {
+          code: 'PGRST204',
+          message: "Could not find the 'source_data' column of 'prompts' in the schema cache",
+        },
+        'source_data',
+      ),
     ).toBe(true);
     expect(
-      sourceDataRefused({
-        code: '23514',
-        message:
-          'new row for relation "prompts" violates check constraint "prompts_source_data_check"',
-      }),
+      columnRefused(
+        {
+          code: '23514',
+          message:
+            'new row for relation "prompts" violates check constraint "prompts_source_data_check"',
+        },
+        'source_data',
+      ),
     ).toBe(true);
-    expect(sourceDataRefused({ code: '23505', message: 'duplicate key' })).toBe(false);
-    expect(sourceDataRefused(null)).toBe(false);
+    expect(columnRefused({ code: '23505', message: 'duplicate key' }, 'source_data')).toBe(false);
+    expect(columnRefused(null, 'source_data')).toBe(false);
   });
 });
 
@@ -407,5 +413,36 @@ describe('a prompt tracked from a keyword group matched to the catalog (00734)',
 
   it('keeps nothing without a match', () => {
     expect(sourceOf()).toBeNull();
+  });
+});
+
+describe('writeWithoutRefused', () => {
+  const missing = (column: string) => ({
+    error: { code: 'PGRST204', message: `Could not find the '${column}' column of 'prompts'` },
+  });
+
+  it('writes again without each column the database refuses, whichever comes first', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const tried: string[][] = [];
+    const result = await writeWithoutRefused(
+      ['source_data', 'funnel_stage', 'added_from'],
+      async (kept) => {
+        tried.push([...kept]);
+        if (kept.has('added_from')) return missing('added_from');
+        return kept.has('source_data') ? missing('source_data') : { error: null };
+      },
+    );
+    expect(result.error).toBeNull();
+    expect(tried).toEqual([
+      ['source_data', 'funnel_stage', 'added_from'],
+      ['source_data', 'funnel_stage'],
+      ['funnel_stage'],
+    ]);
+  });
+
+  it('gives back any other error at once', async () => {
+    const write = vi.fn(async () => ({ error: { code: '23505', message: 'added_from twice' } }));
+    expect((await writeWithoutRefused(['added_from'], write)).error?.code).toBe('23505');
+    expect(write).toHaveBeenCalledOnce();
   });
 });

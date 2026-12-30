@@ -386,6 +386,189 @@ describe('a sync through the harness', () => {
   });
 });
 
+describe('bundles and grouped products', () => {
+  it('keeps each as one product, at the price it starts from', async () => {
+    const { data, result, repeat } = await setup();
+    data.pages[1].items.push(...data.kits.products);
+    data.websiteStock.push(...data.kits.websiteStock);
+    expect((await repeat()).counts).toMatchObject({ items: 9, skipped: 0 });
+    const kit = result.products.find((p) => p.external_id === '43');
+    expect(kit).toMatchObject({
+      title: 'Trail Stretch Kit',
+      url: 'https://shop.example/trail-stretch-kit.html',
+    });
+    const variants = result.variants.filter((v) => Number(v.external_id) >= 40);
+    expect(variants.map((v) => [v.sku, v.price, v.sale_price, v.availability])).toEqual([
+      // Its straps are sold on their own too, the ball only in the kit.
+      ['TS-6', 14, null, 'in_stock'],
+      ['TS-8', 17, null, 'in_stock'],
+      ['KIT-1', 37, null, 'in_stock'],
+      ['TS-SET', 14, null, 'in_stock'],
+    ]);
+    expect(variants.find((v) => v.sku === 'KIT-1').product_id).toBe(kit.id);
+
+    expect((await repeat()).counts).toMatchObject({
+      products: { unchanged: 7, changed: 0, removed: 0 },
+      variants: { unchanged: 9, changed: 0, removed: 0 },
+    });
+  });
+
+  const attributes = (values) =>
+    Object.entries(values).map(([attribute_code, value]) => ({ attribute_code, value }));
+  const part = (id, sku, price, special_price) => ({
+    id,
+    sku,
+    name: sku,
+    price,
+    status: 1,
+    visibility: 1,
+    type_id: 'simple',
+    custom_attributes: attributes(special_price ? { special_price } : {}),
+  });
+  const PARTS = [
+    part(80, 'A-10', 10),
+    part(81, 'B-20', 20),
+    part(82, 'C-30-NOW-24', 30, '24.000000'),
+    part(83, 'D-40-NOW-9', 40, '9.000000'),
+    part(84, 'E-9.95', 9.95),
+    part(85, 'F-1.15', 1.15),
+    part(86, 'SOLD-OUT-5', 5),
+  ];
+  /** An option of a bundle: `[sku, quantity, what it adds to a fixed price, 1 for a percentage]`. */
+  const option = (required, ...links) => ({
+    required,
+    product_links: links.map(([sku, qty = 1, price = null, price_type = null]) => ({
+      sku,
+      qty,
+      price,
+      price_type,
+    })),
+  });
+  const bundle = (options, values = {}, price = 0) => ({
+    type_id: 'bundle',
+    price,
+    extension_attributes: { bundle_product_options: options },
+    custom_attributes: attributes({ price_type: price ? '1' : '0', ...values }),
+  });
+  const grouped = (...links) => ({
+    type_id: 'grouped',
+    product_links: links.map(([linked_product_sku, link_type = 'associated']) => ({
+      link_type,
+      linked_product_sku,
+    })),
+  });
+
+  /** What the catalog says of a product made of PARTS: `[price, sale price, availability]`. */
+  async function saved(product, { inventory = true, salable = true } = {}) {
+    const { data, result, repeat } = await setup({ inventory });
+    const made = { id: 90, sku: 'MADE', name: 'Made of parts', visibility: 4, ...product };
+    for (const { id, sku } of [...PARTS, made]) {
+      const sells = sku === 'MADE' ? salable : sku !== 'SOLD-OUT-5';
+      data.websiteStock.push({ sku, qty: 0, is_salable: sells });
+      data.stockItems.push({ product_id: id, is_in_stock: sells });
+    }
+    data.pages[1].items.push(...PARTS, made);
+    const { counts } = await repeat();
+    const variant = result.variants.find((v) => v.sku === 'MADE');
+    return variant ? [variant.price, variant.sale_price, variant.availability] : counts.errors;
+  }
+
+  // The prices are the ones a Magento 2.4.9 store shows for the same products.
+  it.each([
+    [
+      'the cheapest part of each option a bundle requires',
+      bundle([
+        option(true, ['B-20'], ['A-10']),
+        option(true, ['C-30-NOW-24']),
+        option(false, ['A-10']),
+      ]),
+      [40, 34],
+    ],
+    ['the cheapest part in stock', bundle([option(true, ['SOLD-OUT-5'], ['A-10'])]), [10, null]],
+    [
+      'the cheapest part of all when a bundle requires none',
+      bundle([option(false, ['C-30-NOW-24']), option(false, ['B-20'])]),
+      [20, null],
+    ],
+    [
+      'a percentage of each part, in whole cents, times its quantity',
+      bundle([option(true, ['E-9.95', 3]), option(true, ['F-1.15'])], {
+        special_price: '90.000000',
+      }),
+      [31, 27.92],
+    ],
+    [
+      'a percentage only on its dates',
+      bundle([option(true, ['A-10'])], {
+        special_price: '50.000000',
+        special_to_date: '2026-12-24 00:00:00',
+      }),
+      [10, null],
+    ],
+    [
+      'a fixed price',
+      bundle([option(true, ['A-10', 1, 0, 0])], { special_price: '80.000000' }, 250),
+      [250, 200],
+    ],
+    [
+      'a fixed price and the least its parts in stock add to it',
+      bundle(
+        [
+          option(
+            true,
+            ['SOLD-OUT-5', 1, 1, 0],
+            ['A-10', 2, 15, 0],
+            // 10% of the bundle's price. That this part is on sale doesn't count.
+            ['C-30-NOW-24', 1, 10, 1],
+          ),
+          option(false, ['A-10', 1, 5, 0]),
+        ],
+        { special_price: '80.000000' },
+        250,
+      ),
+      [275, 220],
+    ],
+    [
+      'what its parts add to a fixed price of 0',
+      bundle([option(true, ['A-10', 1, 15, 0])], { price_type: '1' }),
+      [15, null],
+    ],
+    [
+      'the cheapest product of a group',
+      grouped(['C-30-NOW-24'], ['D-40-NOW-9'], ['B-20'], ['A-10', 'related']),
+      [20, 9],
+    ],
+  ])('takes %s', async (_, product, [price, sale]) => {
+    expect(await saved(product)).toEqual([price, sale, 'in_stock']);
+  });
+
+  it.each([true, false])(
+    'is out of stock without a part it needs, and keeps its price (inventory: %s)',
+    async (inventory) => {
+      for (const [product, price] of [
+        [bundle([option(true, ['SOLD-OUT-5']), option(true, ['A-10'])]), 15],
+        // Disabled in Magento, so not in the product list.
+        [bundle([option(true, ['DISABLED']), option(true, ['A-10'])]), 10],
+        // One of its parts has to be picked, required or not.
+        [bundle([option(false, ['SOLD-OUT-5', 1, 5, 0])], {}, 100), 100],
+        [grouped(['SOLD-OUT-5']), 5],
+      ]) {
+        expect(await saved(product, { inventory })).toEqual([price, null, 'out_of_stock']);
+        await api.close();
+      }
+    },
+  );
+
+  it('is out of stock when the store says so, whatever its parts', async () => {
+    const product = bundle([option(true, ['A-10'])]);
+    expect(await saved(product, { salable: false })).toEqual([10, null, 'out_of_stock']);
+  });
+
+  it('is skipped when none of its parts gives it a price', async () => {
+    expect(await saved(grouped(['DISABLED']))).toEqual(['Item 6: price is missing.']);
+  });
+});
+
 describe('stock', () => {
   /** What the catalog says of each variant, by SKU. */
   const stockOf = ({ variants }) =>

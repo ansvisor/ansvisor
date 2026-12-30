@@ -63,8 +63,7 @@ import {
   MAX_MONTHLY_CAP,
   NIGHTLY_DEMAND_PROMPTS,
   capFromInput,
-  isAutomationJob,
-  type AutomationJob,
+  hasCap,
   type AutomationJobs,
 } from '@/lib/staff-automation';
 import { USAGE_DAYS } from '@/lib/staff-usage';
@@ -73,10 +72,12 @@ import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from '../_account-status';
 import { StaffTitle } from '../_accounts-list';
 import { Count, EstCost, useUsd } from '../_usage';
-import { PlanLimitsCard } from './_plan-limits';
+import { PlanLimitsCard, platformNames } from './_plan-limits';
 import { SsoCard } from './_sso';
 import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
+import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
+import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
 
 /** The limits the Now / After table compares, in the mockup's order. */
@@ -126,6 +127,7 @@ export function AccountDetailView({
   weeklyTracking,
   sso,
   pitches = [],
+  promptWriting = null,
   changes,
 }: {
   account: AccountDetail;
@@ -135,6 +137,8 @@ export function AccountDetailView({
   sso: SsoConnectionState;
   /** Its pitch projects (00677), newest first. */
   pitches?: StaffPitch[];
+  /** The prompts AI writes for it, and staff's settings for them (00765). */
+  promptWriting?: PromptWritingState | null;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -366,6 +370,7 @@ export function AccountDetailView({
       <AutomationCard accountId={account.id} jobs={automation} />
       <DailyRunsCard accountId={account.id} planId={account.planId} state={dailyRuns} />
       <WeeklyTrackingCard accountId={account.id} planId={account.planId} state={weeklyTracking} />
+      {promptWriting && <PromptWritingCard accountId={account.id} state={promptWriting} />}
 
       <Card data-slot="staff-contract-plan">
         <CardHeader>
@@ -669,19 +674,13 @@ export function AccountDetailView({
   );
 }
 
-/** The jobs' rows, in the approved mockup's order: Sentiment and Site audit are set elsewhere. */
-const AUTOMATION_ROWS = [
-  'sentiment',
-  ...AUTOMATION_JOBS,
-  'site_audit',
-] as const satisfies readonly (AutomationJob | 'sentiment' | 'site_audit')[];
-
 /**
  * The AI work that runs by itself for this account (00631, scale plan PR 6),
  * as the approved mockup lays it out: each job's last USAGE_DAYS days of AI
  * uses and cost where the ledger tells them apart, a monthly cap and an on
- * switch, saved together. Sentiment is set per brand (the staff Sentiment
- * page), Site audit by the customer: both only say where.
+ * switch, saved together. Sentiment's switch turns every brand of the
+ * account (one brand by itself is on the staff Sentiment page); Site Audit's
+ * cap also counts the audits the customer starts.
  */
 function AutomationCard({ accountId, jobs }: { accountId: string; jobs: AutomationJobs }) {
   const t = useTranslations('staffAccounts.automation');
@@ -750,28 +749,28 @@ function AutomationCard({ accountId, jobs }: { accountId: string; jobs: Automati
             </TableRow>
           </TableHeader>
           <TableBody>
-            {AUTOMATION_ROWS.map((row) => {
-              const job = isAutomationJob(row) ? row : null;
-              const usage = job ? jobs.usage[job] : null;
-              const on = job ? enabled[job] : true;
+            {AUTOMATION_JOBS.map((job) => {
+              const usage = jobs.usage[job];
+              const on = enabled[job];
+              const { off, total } = jobs.sentimentBrands;
               return (
-                <TableRow key={row} data-job={row}>
+                <TableRow key={job} data-job={job}>
                   <TableCell className="whitespace-normal">
-                    <p className="font-medium">{t(`jobs.${row}.name`)}</p>
-                    {row === 'sentiment' && (
+                    <p className="font-medium">{t(`jobs.${job}.name`)}</p>
+                    {job === 'sentiment' && (
                       <Link
                         href="/dashboard/admin/sentiment"
                         className="text-xs text-muted-foreground underline-offset-4 hover:underline"
                       >
-                        {t('jobs.sentiment.note')}
+                        {off > 0 ? t('sentimentOff', { off, total }) : t('jobs.sentiment.note')}
                       </Link>
                     )}
-                    {row === 'site_audit' && (
+                    {job === 'site_audit' && (
                       <p className="text-xs text-muted-foreground">{t('jobs.site_audit.note')}</p>
                     )}
                   </TableCell>
                   <TableCell className="whitespace-normal text-muted-foreground">
-                    {t(`jobs.${row}.runs`, { prompts: NIGHTLY_DEMAND_PROMPTS })}
+                    {t(`jobs.${job}.runs`, { prompts: NIGHTLY_DEMAND_PROMPTS })}
                   </TableCell>
                   <TableCell className="text-end">
                     {usage ? <Count value={usage.uses} /> : dash}
@@ -780,7 +779,7 @@ function AutomationCard({ accountId, jobs }: { accountId: string; jobs: Automati
                     {usage ? <span className="tabular-nums">{usd(usage.costUsd)}</span> : dash}
                   </TableCell>
                   <TableCell>
-                    {job ? (
+                    {hasCap(job) ? (
                       <Input
                         inputMode="numeric"
                         value={caps[job]}
@@ -797,33 +796,27 @@ function AutomationCard({ accountId, jobs }: { accountId: string; jobs: Automati
                     )}
                   </TableCell>
                   <TableCell className="text-end">
-                    {job ? (
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={on}
-                        aria-label={t('switchLabel', { job: t(`jobs.${job}.name`) })}
-                        disabled={saving}
-                        onClick={() => setEnabled((current) => ({ ...current, [job]: !on }))}
-                        data-slot="staff-automation-switch"
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      aria-label={t('switchLabel', { job: t(`jobs.${job}.name`) })}
+                      disabled={saving}
+                      onClick={() => setEnabled((current) => ({ ...current, [job]: !on }))}
+                      data-slot="staff-automation-switch"
+                      className={cn(
+                        'relative inline-block h-[18px] w-[30px] shrink-0 rounded-full align-middle transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60',
+                        on ? 'bg-foreground' : 'bg-muted-foreground/40',
+                      )}
+                    >
+                      <span
+                        aria-hidden
                         className={cn(
-                          'relative inline-block h-[18px] w-[30px] shrink-0 rounded-full align-middle transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60',
-                          on ? 'bg-foreground' : 'bg-muted-foreground/40',
+                          'absolute top-0.5 size-3.5 rounded-full bg-background transition-[inset-inline-start]',
+                          on ? 'start-[14px]' : 'start-0.5',
                         )}
-                      >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            'absolute top-0.5 size-3.5 rounded-full bg-background transition-[inset-inline-start]',
-                            on ? 'start-[14px]' : 'start-0.5',
-                          )}
-                        />
-                      </button>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        {t(row === 'sentiment' ? 'perBrand' : 'customer')}
-                      </span>
-                    )}
+                      />
+                    </button>
                   </TableCell>
                 </TableRow>
               );
@@ -950,7 +943,7 @@ function BrandsCard({ account }: { account: AccountDetail }) {
             <TableHeader>
               <TableRow>
                 <TableHead>{t('columns.brand')}</TableHead>
-                <TableHead>{t('columns.status')}</TableHead>
+                <TableHead className="text-end">{t('columns.prompts')}</TableHead>
                 <TableHead className="text-end">{t('columns.answers')}</TableHead>
                 <TableHead className="text-end">{t('columns.aiUses')}</TableHead>
                 <TableHead className="text-end">{t('columns.content')}</TableHead>
@@ -969,20 +962,36 @@ function BrandsCard({ account }: { account: AccountDetail }) {
                   className={brand.id === null ? 'text-muted-foreground' : undefined}
                 >
                   <TableCell className={brand.id === null ? 'italic' : 'font-medium'}>
-                    {brand.name ?? t('notTied')}
-                  </TableCell>
-                  <TableCell>
+                    <span className="block">{brand.name ?? t('notTied')}</span>
                     {brand.id !== null && (
-                      <DotBadge
-                        tone={brand.stoppedAt ? 'red' : brand.active ? 'green' : 'muted'}
-                        data-slot="staff-brand-state"
-                      >
-                        {brand.stoppedAt ? t('stopped') : brand.active ? t('running') : t('paused')}
-                      </DotBadge>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground">
+                        <DotBadge
+                          tone={brand.stoppedAt ? 'red' : brand.active ? 'green' : 'muted'}
+                          data-slot="staff-brand-state"
+                        >
+                          {brand.stoppedAt
+                            ? t('stopped')
+                            : brand.active
+                              ? t('running')
+                              : t('paused')}
+                        </DotBadge>
+                        {brand.stoppedAt && formatDate(brand.stoppedAt)}
+                      </span>
                     )}
+                  </TableCell>
+                  <TableCell className="text-end" data-slot="staff-brand-prompts">
+                    {brand.id !== null && <Count value={brand.prompts} />}
                   </TableCell>
                   <TableCell className="text-end">
                     <Count value={brand.usage.answers} />
+                    {brand.lastAnswerAt && (
+                      <span
+                        className="block whitespace-nowrap text-xs text-muted-foreground"
+                        data-slot="staff-brand-last-answer"
+                      >
+                        {t('lastAnswer', { date: formatDate(brand.lastAnswerAt) })}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="text-end">
                     <Count value={brand.usage.aiUses} />
@@ -1013,6 +1022,11 @@ function BrandsCard({ account }: { account: AccountDetail }) {
               ))}
             </TableBody>
           </Table>
+        )}
+        {account.brands.some((b) => !b.active && b.usage.answers > 0) && (
+          <p className="mt-3 text-xs text-muted-foreground" data-slot="staff-brands-note">
+            {t('stoppedNote', { days: USAGE_DAYS })}
+          </p>
         )}
       </CardContent>
       <Dialog open={pending !== null} onOpenChange={(open) => !open && !busy && setPending(null)}>
@@ -1106,6 +1120,27 @@ function ChangeLine({ change }: { change: StaffChange }) {
       to: side(after.weekly_tracking),
     });
   }
+  if (change.action === 'prompt_writing_changed') {
+    // The settings as the card sent them, `extra` a number: not as the column keeps it.
+    const side = (value: unknown) => {
+      const { enabled, monthly } = writingFromStored(value);
+      const extra = (value as { extra?: unknown } | null)?.extra;
+      return { enabled, monthly: monthly ?? -1, extra: typeof extra === 'number' ? extra : 0 };
+    };
+    const from = side(before.prompt_writing);
+    const to = side(after.prompt_writing);
+    return [
+      ...(from.enabled !== to.enabled
+        ? [t(to.enabled ? 'promptWritingOn' : 'promptWritingOff')]
+        : []),
+      ...(from.monthly !== to.monthly
+        ? [t('promptWritingMonthly', { from: from.monthly, to: to.monthly })]
+        : []),
+      ...(from.extra !== to.extra
+        ? [t('promptWritingExtra', { from: from.extra, to: to.extra })]
+        : []),
+    ].join(' · ');
+  }
   if (change.action === 'daily_runs_changed') {
     const runs = (value: unknown) => (typeof value === 'number' && value > 1 ? value : 1);
     return t('dailyRunsChanged', {
@@ -1133,7 +1168,17 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'plan_limit_changed') {
     const key = Object.keys(after)[0];
-    const limit = isOverrideKey(key) ? tLimits(`rows.${key}`) : String(key ?? '—');
+    if (key === 'allowedScrapers') {
+      const names = (value: unknown) =>
+        Array.isArray(value) ? platformNames(value) : t('planDefault');
+      return t('limitChanged', {
+        limit: tLimits('rows.maxPlatforms'),
+        from: names(before[key]),
+        to: names(after[key]),
+      });
+    }
+    const limit =
+      isOverrideKey(key) || key === 'maxPlatforms' ? tLimits(`rows.${key}`) : String(key ?? '—');
     const shown = (value: unknown) =>
       typeof value !== 'number'
         ? t('planDefault')

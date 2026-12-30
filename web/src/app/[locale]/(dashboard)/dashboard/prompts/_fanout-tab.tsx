@@ -1,18 +1,19 @@
 'use client';
 
-import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
+import { engineLabels, usePlatformsOnce } from '@/components/prompts/platform-confirm';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import {
-  getQueryFanout,
   trackFanoutQuery,
   classifyFanoutIntents,
   type QueryFanoutData,
   type FanoutSubQuery,
 } from '@/lib/actions/fanout';
+import { noteExport } from '@/lib/activity-log/note-transfer';
+import { readQueryFanout } from '@/lib/prompts-reads';
 import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
 import type { PromptRange } from '@/config/prompt-options';
 import { PlatformsCell } from '@/components/citations/source-cells';
@@ -32,7 +33,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Check, ChevronRight, Plus, Loader2, Search } from 'lucide-react';
-import { usePagination, TablePager } from '@/components/table-pager';
+import {
+  SHORT_PAGE_SIZE_OPTIONS,
+  TablePager,
+  usePageSize,
+  usePagination,
+} from '@/components/table-pager';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
@@ -124,6 +130,16 @@ export function fanoutExportRows(
 const INTENT_CHUNK_SIZE = 20;
 
 /**
+ * How many of the most searched are classified ahead of being looked at. A
+ * large brand has tens of thousands of searches a week, a request per twenty
+ * of them; the rest are classified as their page or prompt is opened.
+ */
+const INTENTS_AHEAD = 200;
+
+/** A range read earlier is shown again as it was, without a new read, for this long. */
+const RANGE_KEPT_MS = 5 * 60_000;
+
+/**
  * A sub-query as the server keys its intent (normalizeIntentQuery, #333):
  * whitespace collapsed, trimmed, lower-cased, at most 512 characters. A
  * lower-case-only key missed a query with doubled spaces.
@@ -132,6 +148,7 @@ export function intentKey(query: string): string {
   return query.replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 512);
 }
 
+/** The rows a list opens with; people can pick more, kept in this browser. */
 const FANOUT_PAGE_SIZE = 10;
 
 /**
@@ -162,7 +179,8 @@ export function QueryFanoutTab({
   dateRange = null,
 }: QueryFanoutTabProps) {
   const [data, setData] = useState<QueryFanoutData | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Which brand and range `data` holds; another one is on its way while they differ.
+  const [shown, setShown] = useState<{ brandId: string; range: PromptRange | null } | null>(null);
   const [addingKey, setAddingKey] = useState<string | null>(null);
   // Intent is keyed by the lower-cased sub-query (matches the server cache key).
   const [intents, setIntents] = useState<Record<string, string>>({});
@@ -174,6 +192,9 @@ export function QueryFanoutTab({
   // instead, and the intents (an AI call the API refuses then) aren't asked.
   const { guard, isLocked } = useUpgradeGate();
   const t = useTranslations('prompts.fanout');
+  // The words for the platforms kept, shared with Prompt Suggestions.
+  const tPicks = useTranslations('prompts.suggestions.firstPrompts');
+  const format = useFormatter();
   const tHeader = useTranslations('prompts.header');
   const tActions = useTranslations('readOnly.actions');
   const brandSlug = useBrandStore(
@@ -191,6 +212,15 @@ export function QueryFanoutTab({
   // the previous chain instead of racing it.
   const intentsRef = useRef<Record<string, string>>({});
   const intentRunRef = useRef(0);
+  // The ranges read so far, by brand and preset, and the read last asked for.
+  const readsRef = useRef(new Map<string, { at: number; data: QueryFanoutData }>());
+  const loadRunRef = useRef(0);
+
+  // The first read of a brand has nothing to show yet. A new range keeps the
+  // last one's rows in place, dimmed, until its own arrive: the page used to
+  // fold up and unfold at every switch.
+  const loading = shown?.brandId !== brandId;
+  const refreshing = !loading && shown?.range !== range;
 
   const filteredSubQueries = useMemo<FanoutSubQuery[]>(() => {
     if (!data) return [];
@@ -202,12 +232,19 @@ export function QueryFanoutTab({
     );
   }, [data, searchText, engine]);
 
+  // Both views' rows per page.
+  const [pageSize, setPageSize] = usePageSize(
+    'ansvisor.fanouts.pageSize',
+    FANOUT_PAGE_SIZE,
+    SHORT_PAGE_SIZE_OPTIONS,
+  );
+
   // Shared pager for the HighFrequencyView — reset whenever brandId, view, the engine or the search term changes.
   const pager = usePagination(
     filteredSubQueries.length,
     // resetKey: changing brand, switching away from/back to frequency view, picking an engine or typing a search term resets to page 0
-    `${brandId}::${view}::${engine}::${searchText}`,
-    FANOUT_PAGE_SIZE,
+    `${brandId}::${view}::${engine}::${searchText}::${pageSize}`,
+    pageSize,
   );
 
   /**
@@ -261,28 +298,41 @@ export function QueryFanoutTab({
         intentsRef.current = { ...intentsRef.current, ...map };
         setIntents(intentsRef.current);
       } catch {
-        // The background run still reaches them.
+        // Its rows keep the "—"; opened again, they are asked again.
       }
     }
   }, []);
 
   const load = useCallback(
-    async (options?: { silent?: boolean }) => {
-      const silent = options?.silent ?? false;
-      if (!silent) {
-        setLoading(true);
-      }
+    async (options?: { fresh?: boolean }) => {
+      const run = ++loadRunRef.current;
+      const key = `${brandId}|${rangePreset}|${rangePreset === 'custom' ? `${range?.from}|${range?.to}` : ''}`;
+      const show = (result: QueryFanoutData) => {
+        setData(result);
+        setShown({ brandId, range });
+        if (!isLocked)
+          void classifyProgressively(result.subQueries.slice(0, INTENTS_AHEAD).map((s) => s.query));
+      };
+      // After a Track every range has changed.
+      if (options?.fresh) readsRef.current.clear();
+      const kept = readsRef.current.get(key);
+      if (kept && Date.now() - kept.at < RANGE_KEPT_MS) return show(kept.data);
       try {
-        const result = await getQueryFanout(brandId, {
+        const result = await readQueryFanout(brandId, {
           days: range?.days,
           from: range?.from,
           to: range?.to,
+          fresh: options?.fresh,
         });
-        setData(result);
-        if (!isLocked) void classifyProgressively(result.subQueries.map((s) => s.query));
+        if (loadRunRef.current !== run) return;
+        readsRef.current.set(key, { at: Date.now(), data: result });
+        show(result);
       } catch (err) {
+        if (loadRunRef.current !== run) return;
         console.error('[fanout] load failed', err);
-        toast.error(userErrorMessage(err, t('loadFailed')));
+        toast.error(t('loadFailed'));
+        // A refresh after a Track keeps what is on screen.
+        if (options?.fresh) return;
         setData({
           subQueries: [],
           totalObserved: 0,
@@ -290,19 +340,17 @@ export function QueryFanoutTab({
           engines: [],
           truncated: false,
         });
-      } finally {
-        if (!silent) {
-          setLoading(false);
-        }
+        setShown({ brandId, range });
       }
     },
-    [brandId, range, classifyProgressively, isLocked, t],
+    [brandId, range, rangePreset, classifyProgressively, isLocked, t],
   );
 
   useEffect(() => {
-    load();
-    // Cancel the in-flight classification chain on unmount/brand switch.
+    void load();
+    // Cancel the in-flight read and classification chain on unmount/brand switch.
     return () => {
+      loadRunRef.current += 1;
       intentRunRef.current += 1;
     };
   }, [load]);
@@ -380,14 +428,27 @@ export function QueryFanoutTab({
   // window, not just those with observed fan-out, so it needs its own pager.
   const byPromptPager = usePagination(
     filteredByPrompt.length,
-    `${brandId}::${view}::${engine}::${searchText}`,
-    FANOUT_PAGE_SIZE,
+    `${brandId}::${view}::${engine}::${searchText}::${pageSize}`,
+    pageSize,
   );
 
-  const { askPlatforms } = usePlatformConfirm();
+  // The High frequency page on screen, for the ones past those classified
+  // ahead; a moment later, so typing a search doesn't ask at every letter. Of
+  // a long page only its first ones, as many as are classified ahead.
+  useEffect(() => {
+    if (isLocked || loading || view !== 'frequency') return;
+    const rows = filteredSubQueries
+      .slice(pager.start, Math.min(pager.end, pager.start + INTENTS_AHEAD))
+      .map((sq) => sq.query);
+    const timer = setTimeout(() => void classifyOpened(rows), 600);
+    return () => clearTimeout(timer);
+  }, [isLocked, loading, view, filteredSubQueries, pager.start, pager.end, classifyOpened]);
+
+  // Asked with the first search tracked, kept for the next ones.
+  const once = usePlatformsOnce(brandId);
   async function handleTrack(query: string) {
     // The platforms first (owner, 2026-12-23): nothing starts until picked.
-    const engines = await askPlatforms(1);
+    const engines = await once.pick(1);
     if (!engines) return;
     setAddingKey(query.toLowerCase());
     try {
@@ -398,7 +459,12 @@ export function QueryFanoutTab({
         return;
       }
       if (!showWaiting('fanout', 0, result.waiting ? 1 : 0)) {
-        toast.success(t('tracked'));
+        toast.success(t('tracked'), {
+          description: tPicks('platforms', {
+            platforms: format.list(engineLabels(engines), { type: 'conjunction' }),
+          }),
+          action: { label: tPicks('change'), onClick: () => void once.change() },
+        });
       }
       room.reload();
       setData((prev) => {
@@ -417,7 +483,7 @@ export function QueryFanoutTab({
           }),
         };
       });
-      await load({ silent: true });
+      await load({ fresh: true });
       await onTracked?.();
     } catch (err) {
       console.error('[fanout] track failed', err);
@@ -435,7 +501,7 @@ export function QueryFanoutTab({
 
   // Export CSV: every sub-query under the tab's filters, the High frequency
   // list in full (By prompt shows the same searches, grouped).
-  const canExport = !loading && filteredSubQueries.length > 0;
+  const canExport = !loading && !refreshing && filteredSubQueries.length > 0;
   const handleExportCsv = useCallback(async () => {
     if (!canExport) return;
     const csv = toCsv(fanoutExportRows(filteredSubQueries, intents), FANOUT_EXPORT_HEADERS);
@@ -449,7 +515,8 @@ export function QueryFanoutTab({
     );
     link.click();
     URL.revokeObjectURL(url);
-  }, [brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
+    noteExport(brandId, 'fanouts', 'csv', filteredSubQueries.length);
+  }, [brandId, brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
 
   return (
     <div className="space-y-4">
@@ -462,8 +529,13 @@ export function QueryFanoutTab({
           />,
           actionsSlot,
         )}
-      {!loading && data && !isEmpty && <FanoutWords brandId={brandId} data={data} />}
-      <Card>
+      {loading ? (
+        // The folded Words card's place, so the list doesn't move when it comes.
+        <Skeleton className="h-[76px] w-full rounded-xl" data-slot="fanout-words-loading" />
+      ) : (
+        data && !isEmpty && <FanoutWords brandId={brandId} data={data} />
+      )}
+      <Card aria-busy={loading || refreshing}>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-1">
@@ -484,7 +556,7 @@ export function QueryFanoutTab({
               <div className="contents" data-card-image="skip">
                 {dateRange}
               </div>
-              {!loading && !isEmpty && (
+              {(loading || !isEmpty) && (
                 <div
                   role="group"
                   aria-label={tHeader('tabs.fanout')}
@@ -518,15 +590,18 @@ export function QueryFanoutTab({
                   </button>
                 </div>
               )}
-              {!loading && !isEmpty && <CardImage card="query-fanouts" />}
+              {(loading || !isEmpty) && <CardImage card="query-fanouts" />}
             </div>
           </div>
           <p className="text-xs text-muted-foreground" data-fanout-intro>
             {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}
           </p>
-          {!loading && !isEmpty && <PromptRoomLeft left={room.left} className="block" />}
+          {(loading || !isEmpty) && <PromptRoomLeft left={room.left} className="block" />}
         </CardHeader>
-        <CardContent>
+        <CardContent
+          className={cn('transition-opacity', refreshing && 'opacity-60')}
+          data-refreshing={refreshing || undefined}
+        >
           {!loading && data && data.engines.length > 0 && (
             <div className="mb-4 space-y-2.5">
               <FanoutEngineStrip
@@ -540,8 +615,11 @@ export function QueryFanoutTab({
           )}
           {loading ? (
             <div className="space-y-2">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-11 w-full" />
+              {/* The engine chips, the search box, then a page of rows. */}
+              <Skeleton className="h-7 w-2/3" />
+              <Skeleton className="h-8 w-60" />
+              {Array.from({ length: FANOUT_PAGE_SIZE }).map((_, i) => (
+                <Skeleton key={i} className="h-9 w-full" />
               ))}
             </div>
           ) : isEmpty ? (
@@ -553,6 +631,8 @@ export function QueryFanoutTab({
               addingKey={addingKey}
               full={room.left === 0}
               pager={pager}
+              pageSize={pageSize}
+              onPageSize={setPageSize}
               rangeLabel={rangeLabel}
               engine={engine}
               onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
@@ -567,6 +647,8 @@ export function QueryFanoutTab({
               addingKey={addingKey}
               full={room.left === 0}
               pager={byPromptPager}
+              pageSize={pageSize}
+              onPageSize={setPageSize}
               rangeLabel={rangeLabel}
               engine={engine}
               onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
@@ -628,6 +710,8 @@ function HighFrequencyView({
   addingKey,
   full,
   pager,
+  pageSize,
+  onPageSize,
   rangeLabel,
   engine,
   onTrack,
@@ -640,6 +724,8 @@ function HighFrequencyView({
   /** The plan's prompt locations are all in use: a + saves it waiting. */
   full: boolean;
   pager: ReturnType<typeof usePagination>;
+  pageSize: number;
+  onPageSize: (size: number) => void;
   rangeLabel: string;
   engine: string | null;
   onTrack: (query: string) => void;
@@ -714,6 +800,9 @@ function HighFrequencyView({
             start={pager.start}
             end={pager.end}
             onPage={pager.setPage}
+            pageSize={pageSize}
+            onPageSize={onPageSize}
+            pageSizes={SHORT_PAGE_SIZE_OPTIONS}
           />
         </>
       )}
@@ -749,6 +838,8 @@ function ByPromptView({
   addingKey,
   full,
   pager,
+  pageSize,
+  onPageSize,
   rangeLabel,
   engine,
   onTrack,
@@ -764,6 +855,8 @@ function ByPromptView({
   /** The plan's prompt locations are all in use: a + saves it waiting. */
   full: boolean;
   pager: ReturnType<typeof usePagination>;
+  pageSize: number;
+  onPageSize: (size: number) => void;
   rangeLabel: string;
   engine: string | null;
   onTrack: (query: string) => void;
@@ -955,6 +1048,9 @@ function ByPromptView({
             start={pager.start}
             end={pager.end}
             onPage={pager.setPage}
+            pageSize={pageSize}
+            onPageSize={onPageSize}
+            pageSizes={SHORT_PAGE_SIZE_OPTIONS}
           />
         </>
       )}

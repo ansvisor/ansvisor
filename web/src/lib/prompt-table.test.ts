@@ -74,6 +74,19 @@ describe('searchPrompts', () => {
     );
   });
 
+  it('keeps the prompts asked daily, or weekly', () => {
+    const mixed = [
+      prompt('day'),
+      prompt('twice', { dailyRuns: 2 }),
+      prompt('week', { trackingFrequency: 'weekly' }),
+    ];
+    const by = (frequency: PromptSearch['frequency']) =>
+      searchPrompts(mixed, { ...all, frequency }, noWork, NOW).map((p) => p.id);
+    expect(by('daily')).toEqual(['day', 'twice']);
+    expect(by('weekly')).toEqual(['week']);
+    expect(by('all')).toEqual(by(undefined));
+  });
+
   it('matches every tag or any tag', () => {
     const tags = ['q1', 'shoes'];
     expect(searchPrompts(rows, { ...all, tags }, noWork, NOW).map((p) => p.id)).toEqual(['a']);
@@ -119,6 +132,7 @@ describe('countPerformance', () => {
       missing: 0,
       lost: 0,
       won: 0,
+      unsteady: 0,
     });
   });
 
@@ -129,6 +143,24 @@ describe('countPerformance', () => {
     expect(counts.lost).toBe(2);
     expect(counts.won).toBe(1);
     expect(counts.late).toBe(1);
+  });
+});
+
+describe('Performance › named only sometimes', () => {
+  const rows = [prompt('a'), prompt('b')];
+  const unsteady = new Map([
+    ['b', [{ platform: 'gemini', answers: 30, named: 12, answers7: 7, named7: 2 }]],
+    ['gone', []],
+  ]);
+
+  it('counts and keeps its rows, and none when they could not be read', () => {
+    expect(countPerformance(rows, {}, null, unsteady).unsteady).toBe(1);
+    expect(performancePrompts(rows, 'unsteady', {}, null, unsteady).map((p) => p.id)).toEqual([
+      'b',
+    ]);
+    expect(performancePrompts(rows, 'unsteady', {})).toEqual([]);
+    expect(performanceFilterOf('unsteady')).toBe('unsteady');
+    expect(isMoveFilter('unsteady')).toBe(false);
   });
 });
 
@@ -199,6 +231,31 @@ describe('orderPrompts', () => {
       NOW,
     ).map((p) => p.id);
     expect(ids.slice(0, 2)).toEqual(['low', 'high']);
+  });
+
+  it('gathers a topic’s or a stage’s prompts, the most visible first in each', () => {
+    const topics: Record<string, string> = {
+      fresh: 'Villa',
+      high: 'Car',
+      low: 'Villa',
+      none: 'Car',
+    };
+    const named = rows.map((p) => ({ ...p, category: topics[p.id] }));
+    const by = (rawSort: string, dir: 'asc' | 'desc') =>
+      orderPrompts(
+        named,
+        { performance: 'all', rawSort, dir },
+        {
+          ...figures,
+          stageOf: (p) => (p.id === 'high' ? 'choose' : p.id === 'low' ? 'learn' : null),
+        },
+        NOW,
+      ).map((p) => p.id);
+    expect(by('topic', 'asc').map((id) => topics[id])).toEqual(['Car', 'Car', 'Villa', 'Villa']);
+    expect(by('topic', 'asc')[0]).toBe('high');
+    expect(by('topic', 'desc').map((id) => topics[id])).toEqual(['Villa', 'Villa', 'Car', 'Car']);
+    expect(by('stage', 'asc').slice(0, 2)).toEqual(['low', 'high']);
+    expect(by('stage', 'desc').slice(0, 2)).toEqual(['high', 'low']);
   });
 
   it('keeps one Performance option and puts the furthest behind first', () => {

@@ -23,6 +23,7 @@ import type { AgentListItem, AgentListResult } from '@/lib/chat/agents';
 import { AGENT_TABS, averageShare, barWidth, percentOf, writesAgents } from '@/lib/chat/agent-view';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
 import { cn } from '@/lib/utils';
+import { useBrandStore } from '@/stores/use-brand-store';
 import { AgentDot, agentDotOf } from './agent-dot';
 import {
   AgentDenial,
@@ -42,13 +43,14 @@ import { RunNowDialog } from './run-now-dialog';
 /**
  * Agent Center's Your agents tab (CHAT-21 §B; governance mockup `#g-agents`;
  * CHAT-27 item 24; agent-center.tsx holds the title, New agent and the
- * tabs): the agents the person may see, under Mine · Workspace · Paused ·
- * Archived with their counts, and a search by name or skill. One card per
+ * tabs): the brand on screen's agents that the person may see (the server's
+ * agentOnBrand), read again when the brand changes, under Mine · Workspace ·
+ * Paused · Archived with their counts, and a search by name or skill. One card per
  * agent: its state, skills and mode, its triggers in short, next run,
  * scope, last run, the last 30 days' outcomes and its AI use as a share of
  * the monthly limit with a thin bar. An AEO Operator's card also has its
  * badge, its daily budget and a line for today's plan (AEO Operator plan
- * §4.3). Each card's Run now and Pause / Resume
+ * §4.3). Each card's Run now, on the brand on screen, and Pause / Resume
  * are the ones the server's `can` gives the row. Analysts and Agency
  * partners read, and start on Workspace. A card's first button opens its
  * run in Chat (runInChatOf).
@@ -74,10 +76,12 @@ const SEARCH_DELAY_MS = 250;
 /** The mockup's `.btn.sm`, as a link. */
 const SMALL_LINK = buttonVariants({ variant: 'outline', size: 'sm' });
 
-type ListState =
+/** What was read, and for which brand: another brand's rows are never shown. */
+type ListState = { brandId: string | null } & (
   | { status: 'loading'; data: AgentListResult | null }
   | { status: 'ready'; data: AgentListResult }
-  | { status: 'error'; data: AgentListResult | null };
+  | { status: 'error'; data: AgentListResult | null }
+);
 
 /** "AI use · 30 days": the share with a thin bar; its runs, average and cap on hover (CHAT-27 item 24). */
 function AiUseCell({ agent }: { agent: AgentListItem }) {
@@ -162,10 +166,13 @@ function AgentCard({
   agent,
   words,
   actions,
+  brand,
 }: {
   agent: AgentListItem;
   words: AgentWords;
   actions: ReturnType<typeof useAgentActions>;
+  /** The brand on screen, which Run now runs on; null without one. */
+  brand: { id: string; name: string } | null;
 }) {
   const t = useTranslations('chatAgents');
   const tList = useTranslations('chatAgents.list');
@@ -270,7 +277,12 @@ function AgentCard({
             variant="outline"
             data-action="agents.run"
             disabled={actions.isBusy(agent.id)}
-            onClick={() => void actions.act(agent, 'run')}
+            onClick={() =>
+              void actions.act(
+                brand ? { ...agent, onBrand: { id: brand.id, name: brand.name } } : agent,
+                'run',
+              )
+            }
           >
             {t('actions.runNow')}
           </Button>
@@ -297,6 +309,8 @@ function AgentCard({
   );
 }
 
+export type AgentsSummary = Pick<AgentListResult, 'total' | 'active' | 'activeLimit'>;
+
 export function AgentsList({
   now: nowProp,
   timeZone,
@@ -305,8 +319,8 @@ export function AgentsList({
 }: {
   now?: Date;
   timeZone?: string;
-  /** The agents on and the plan's most, for Agent Center's count beside its title. */
-  onSummary?: (summary: { active: number; activeLimit: number | null }) => void;
+  /** The brand's agents, those on and the plan's most, for the title's count; null while unread. */
+  onSummary?: (summary: AgentsSummary | null) => void;
   /**
    * What Chat's side panel sees of the list (the owner's plan of 2026-11-16, step 9): the
    * tab, the search, and once read the agents listed by id, with how many the tab has.
@@ -320,19 +334,29 @@ export function AgentsList({
   const [tab, setTab] = useState<AgentListView>(writer ? 'mine' : 'workspace');
   const [query, setQuery] = useState('');
   const [q, setQ] = useState('');
-  const [list, setList] = useState<ListState>({ status: 'loading', data: null });
+  const brandId = useBrandStore((s) => s.activeBrandId);
+  const brand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId) ?? null);
+  // Before the brands load, no brand on screen isn't known to mean none: nothing is read yet.
+  const brandKnown = useBrandStore((s) => s.loaded || s.activeBrandId !== null);
+  const [read, setList] = useState<ListState>({ brandId, status: 'loading', data: null });
+  // The brand changed since the read: loading, with none of the other brand's rows.
+  const list: ListState =
+    read.brandId === brandId ? read : { brandId, status: 'loading', data: null };
   // Read again after a button: the tab and search shown then, not those of the click.
   const [reloads, setReloads] = useState(0);
   // Only the newest read lands: a slower, older one is dropped.
   const asked = useRef(0);
 
-  const load = useCallback(async (view: AgentListView, search: string) => {
+  const load = useCallback(async (view: AgentListView, search: string, brandId: string | null) => {
     const ask = ++asked.current;
-    setList((was) => ({ status: 'loading', data: was.data }));
-    const read = await readAgents(view, search);
+    const kept = (was: ListState) => (was.brandId === brandId ? was.data : null);
+    setList((was) => ({ brandId, status: 'loading', data: kept(was) }));
+    const answer = await readAgents(view, search, brandId);
     if (ask !== asked.current) return;
     setList((was) =>
-      read ? { status: 'ready', data: read } : { status: 'error', data: was.data },
+      answer
+        ? { brandId, status: 'ready', data: answer }
+        : { brandId, status: 'error', data: kept(was) },
     );
   }, []);
 
@@ -343,10 +367,11 @@ export function AgentsList({
   }, [query]);
 
   useEffect(() => {
-    // The tab, read from the API (with its loading state) whenever the tab or search changes.
+    if (!brandKnown) return;
+    // The tab, read from the API (with its loading state) whenever the tab, search or brand changes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load(tab, q);
-  }, [load, tab, q, reloads]);
+    void load(tab, q, brandId);
+  }, [load, tab, q, brandId, brandKnown, reloads]);
 
   // A fresh clock with every read, so "Today" and "Next run" stay right.
   const now = useMemo(() => nowProp ?? new Date(), [nowProp, list.data]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -361,7 +386,7 @@ export function AgentsList({
   const agents = data?.agents ?? [];
 
   useEffect(() => {
-    if (data) onSummary?.({ active: data.active, activeLimit: data.activeLimit });
+    onSummary?.(data && { total: data.total, active: data.active, activeLimit: data.activeLimit });
   }, [data, onSummary]);
 
   // By value: the list is a new array with every read.
@@ -466,7 +491,7 @@ export function AgentsList({
           className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3"
         >
           {agents.map((agent) => (
-            <AgentCard key={agent.id} agent={agent} words={words} actions={actions} />
+            <AgentCard key={agent.id} agent={agent} words={words} actions={actions} brand={brand} />
           ))}
         </div>
       )}

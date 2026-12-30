@@ -50,6 +50,7 @@ import {
 } from '@/components/ui/table';
 import { formatNumber } from '@/lib/format';
 import { RowsLoading } from '@/components/ui/rows-loading';
+import { GOLD_BUTTON, GOLD_SELECTED } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 
 export type YoutubeView = 'videos' | 'pages';
@@ -197,7 +198,10 @@ function VideoRow({
                     aria-pressed={video.own === 'marked'}
                     data-youtube-mark={video.videoId}
                     data-card-image="skip"
-                    className="inline-flex items-center gap-0.5 rounded px-1 font-medium text-foreground/80 underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium text-foreground disabled:opacity-50',
+                      video.own ? 'text-muted-foreground hover:bg-muted' : GOLD_BUTTON,
+                    )}
                   >
                     {saving ? (
                       <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
@@ -361,7 +365,13 @@ function ChannelControl({
       )}
       <Popover onOpenChange={(next) => next && setDraft('')}>
         <PopoverTrigger
-          render={<Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 text-xs" />}
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn('h-8 shrink-0 gap-1.5 text-xs', GOLD_BUTTON)}
+            />
+          }
           data-action="citations.youtube.channels"
         >
           {handles.length ? t('editChannels') : t('addChannel')}
@@ -571,9 +581,7 @@ export function YoutubeTab({
       aria-pressed={picked}
       className={cn(
         'rounded px-2.5 py-1 transition-colors',
-        picked
-          ? 'bg-muted font-medium text-foreground'
-          : 'text-muted-foreground hover:text-foreground',
+        picked ? GOLD_SELECTED : 'text-muted-foreground hover:text-foreground',
       )}
     >
       {label}
@@ -592,7 +600,7 @@ export function YoutubeTab({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="inline-flex rounded-md border p-0.5 text-xs"
+            className="inline-flex gap-0.5 rounded-md border p-0.5 text-xs"
             role="group"
             aria-label={tPage('tabYoutube')}
           >
@@ -600,7 +608,7 @@ export function YoutubeTab({
             {viewButton('pages', t('pages'))}
           </div>
           <div
-            className="inline-flex rounded-md border p-0.5 text-xs"
+            className="inline-flex gap-0.5 rounded-md border p-0.5 text-xs"
             role="group"
             aria-label={t('sideLabel')}
           >

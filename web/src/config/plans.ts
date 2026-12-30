@@ -220,7 +220,7 @@ export const TRIAL_STORAGE_GB = 1;
  * starts on Starter, and until a card is added it tracks less: these prompt
  * locations and brands at most, without the features that act outside the
  * app (agents, the API and MCP). The card added gives the chosen plan's own.
- * Owner, 2026-12-04: 25 prompts on ChatGPT and Gemini, one brand.
+ * Owner: 50 prompts on ChatGPT and Gemini, one brand (25 until 2026-12-29).
  *
  * `enabled` turns it on for the plan step (NO_CARD_TRIAL=on|off overrides
  * it); `dailyCap` is the most no-card trials a day starts, the others then
@@ -230,7 +230,7 @@ export const TRIAL_STORAGE_GB = 1;
 export const NO_CARD_TRIAL = {
   enabled: true,
   dailyCap: 20,
-  maxPrompts: 25,
+  maxPrompts: 50,
   maxBrands: 1,
   withheldFeatures: ['ai_agent', 'api_access'] as readonly Feature[],
   /**

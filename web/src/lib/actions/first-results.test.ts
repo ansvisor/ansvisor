@@ -14,12 +14,20 @@ vi.mock('@/lib/supabase/scoped', () => ({
     from: (table: string) => {
       calls = [...calls, ['from', table]];
       const chain: Record<string, unknown> = {};
-      for (const method of ['select', 'eq', 'neq', 'gte', 'not', 'in', 'order']) {
+      for (const method of ['select', 'eq', 'neq', 'gte', 'lte', 'not', 'in', 'order']) {
         chain[method] = (...args: unknown[]) => (calls.push([method, ...args]), chain);
       }
       chain.limit = (...args: unknown[]) => {
         calls.push(['limit', ...args]);
         return Promise.resolve({ data: table === 'prompts' ? prompts : rows, error: null });
+      };
+      chain.range = (from: number, to: number) => {
+        calls.push(['range', from, to]);
+        return Promise.resolve({
+          data: (table === 'prompts' ? prompts : rows).slice(from, to + 1),
+          error: null,
+          count: (table === 'prompts' ? prompts : rows).length,
+        });
       };
       return chain;
     },
@@ -36,9 +44,16 @@ beforeEach(() => {
 
 describe('getFirstResults', () => {
   it("reads the brand's recent answers and names who leads each prompt", async () => {
+    prompts = ['p1', 'p2'].map((id) => ({
+      id,
+      platforms: ['chatgpt', 'gemini'],
+      regions: ['US'],
+    }));
     rows = [
       {
         prompt_id: 'p1',
+        platform: 'chatgpt',
+        region: 'US',
         mention_count: 0,
         mention_position: null,
         competitor_mentions: [
@@ -48,6 +63,8 @@ describe('getFirstResults', () => {
       },
       {
         prompt_id: 'p2',
+        platform: 'gemini',
+        region: 'US',
         mention_count: 1,
         mention_position: 2,
         competitor_mentions: null,
@@ -55,15 +72,48 @@ describe('getFirstResults', () => {
     ];
     const result = await getFirstResults('brand-1');
     expect(result).toEqual({
+      due: { prompts: 2, platforms: 2, answers: 4 },
       answers: 2,
       answersWithBrand: 1,
       leaders: { p1: { name: 'Profound', position: 1 } },
-      topRival: { name: 'Profound', promptIds: ['p1'] },
+      rivals: [{ id: 'c1', name: 'Profound', promptIds: ['p1'] }],
+      topRival: { id: 'c1', name: 'Profound', promptIds: ['p1'] },
     });
     expect(calls).toContainEqual(['from', 'prompt_results']);
     expect(calls).toContainEqual(['eq', 'brand_id', 'brand-1']);
     expect(calls).toContainEqual(['neq', 'platform', 'chatgpt-shopping']);
-    expect(calls.find(([m]) => m === 'limit')).toEqual(['limit', 2000]);
+    expect(calls.filter(([m]) => m === 'range')).toEqual([
+      ['range', 0, 999],
+      ['range', 0, 999],
+    ]);
+    expect(calls).toContainEqual(['eq', 'prompt_sets.brand_id', 'brand-1']);
+    expect(calls).toContainEqual(['eq', 'is_active', true]);
+  });
+
+  it('counts every answer past the read’s 1,000 rows', async () => {
+    const platforms = ['chatgpt', 'gemini', 'google-ai-mode'];
+    prompts = Array.from({ length: 1250 }, (_, i) => ({ id: `p${i}`, platforms, regions: ['US'] }));
+    rows = Array.from({ length: 2550 }, (_, i) => ({
+      prompt_id: `p${i % 850}`,
+      platform: platforms[Math.floor(i / 850)],
+      region: 'US',
+      mention_count: i < 600 ? 1 : 0,
+      mention_position: null,
+      competitor_mentions: null,
+    }));
+    expect(await getFirstResults('brand-1')).toMatchObject({
+      due: { prompts: 1250, platforms: 3, answers: 3750 },
+      answers: 2550,
+      answersWithBrand: 600,
+    });
+    expect(calls.filter(([m]) => m === 'range')).toEqual([
+      // The prompts' and the answers' first pages, then the rest of both.
+      ['range', 0, 999],
+      ['range', 0, 999],
+      ['range', 1000, 1999],
+      ['range', 1000, 1999],
+      ['range', 2000, 2999],
+    ]);
   });
 });
 

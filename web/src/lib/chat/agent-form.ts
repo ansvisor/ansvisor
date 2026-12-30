@@ -691,12 +691,11 @@ export function presetTriggerDraft(
  */
 export function formFromPreset(
   setup: Pick<AgentFormSetup, 'brands' | 'runShareDefault' | 'fullAuto'>,
-  preset: Pick<AgentPreset, 'skills' | 'triggers' | 'mode' | 'connections' | 'allBrands'>,
+  preset: Pick<AgentPreset, 'skills' | 'triggers' | 'mode' | 'connections'>,
   options: { timeZone: string; brandId: string | null; instructions?: string },
 ): AgentFormState {
   const skills = [...preset.skills];
-  const allBrands =
-    preset.allBrands === true || preset.triggers.some((trigger) => trigger.kind === 'brand_added');
+  const allBrands = preset.triggers.some((trigger) => trigger.kind === 'brand_added');
   // The AEO Operator's preset: the Operator's own form, on its preset's schedule.
   if (isOperatorSkills(skills)) {
     const form = operatorForm(

@@ -9,7 +9,9 @@
 export const MAP_MAX_TOPICS = 20;
 /** Sites a topic brings at most. */
 export const MAP_SITES_PER_TOPIC = 10;
-/** Sites the map shows at most, the most cited first. */
+/** Sites read per topic: more than are drawn, so a site's topics are counted beyond its lines. */
+export const MAP_SITES_READ = 50;
+/** Sites the map shows at most, the most cited first; the brand's own is always among them. */
 export const MAP_MAX_SITES = 25;
 /** Prompts a picked topic shows at most. */
 export const MAP_PROMPTS_PER_TOPIC = 12;
@@ -45,10 +47,18 @@ export interface TopicMapData {
   totalTopics: number;
   /** Each shown topic's most mentioned prompts, MAP_PROMPTS_PER_TOPIC at most. */
   prompts: TopicMapPrompt[];
-  /** Each shown topic's most cited sites, MAP_SITES_PER_TOPIC at most. */
+  /**
+   * Each shown topic's most cited sites, MAP_SITES_PER_TOPIC at most, and the
+   * brand's own site wherever it is cited.
+   */
   links: TopicMapLink[];
   /** What each linked site is to the brand. */
   siteKinds: Record<string, TopicMapSiteKind>;
+  /**
+   * Each linked site's citations over the whole period, and the topics citing
+   * it, drawn or not: the same figure as Overview and Citations show.
+   */
+  siteTotals: Record<string, { citations: number; topics: number }>;
 }
 
 const byCount =
@@ -60,15 +70,66 @@ const byCount =
  * The map's data from the reads behind it: the topics' period figures, the
  * brand's active prompts with their mentions, and each topic's top sites.
  * Keeps the MAP_MAX_TOPICS most mentioned topics and, for them, their
- * most mentioned prompts and their most cited sites.
+ * most mentioned prompts and their most cited sites. The brand's subdomains
+ * count as its site, and a topic whose top sites leave it out still gets its
+ * line: a topic's `citations` are the brand's own.
  */
 export function topicMapFromParts(parts: {
   topics: TopicMapTopic[];
   prompts: { id: string; text: string; topicId: string | null }[];
   promptMentions: Record<string, number>;
   links: TopicMapLink[];
+  /** Every cited site's citations over the period, whatever its topic. */
+  totals: { domain: string; citations: number }[];
   kindOf: (domain: string) => TopicMapSiteKind;
+  /** The brand's own sites. */
+  ownDomains: string[];
 }): TopicMapData {
+  const kinds = new Map<string, TopicMapSiteKind>();
+  const kindOf = (domain: string) => {
+    if (!kinds.has(domain)) kinds.set(domain, parts.kindOf(domain));
+    return kinds.get(domain)!;
+  };
+  // blog.acme.com under acme.com; the longest match when the brand has both.
+  const siteOf = (domain: string) =>
+    parts.ownDomains
+      .filter((own) => domain === own || domain.endsWith(`.${own}`))
+      .sort((a, b) => b.length - a.length)[0] ?? domain;
+  const totals = new Map<string, number>();
+  for (const { domain, citations } of parts.totals) {
+    const site = siteOf(domain);
+    totals.set(site, (totals.get(site) ?? 0) + citations);
+  }
+  const merged = new Map<string, TopicMapLink>();
+  for (const link of parts.links) {
+    if (link.citations <= 0) continue;
+    const domain = siteOf(link.domain);
+    const key = `${link.topicId} ${domain}`;
+    const seen = merged.get(key);
+    if (seen) seen.citations += link.citations;
+    else merged.set(key, { ...link, domain });
+  }
+  // The own site cited most stands for the brand where a topic's list lacks it.
+  const mainOwn = parts.ownDomains
+    .filter((own) => totals.has(own))
+    .sort((a, b) => totals.get(b)! - totals.get(a)!)[0];
+  if (mainOwn) {
+    const withOwn = new Set(
+      [...merged.values()].filter((l) => kindOf(l.domain) === 'you').map((l) => l.topicId),
+    );
+    for (const t of parts.topics) {
+      if (t.citations > 0 && !withOwn.has(t.id)) {
+        merged.set(`${t.id} ${mainOwn}`, {
+          topicId: t.id,
+          domain: mainOwn,
+          citations: t.citations,
+        });
+      }
+    }
+  }
+  const topicsOf = new Map<string, number>();
+  for (const { domain } of merged.values()) topicsOf.set(domain, (topicsOf.get(domain) ?? 0) + 1);
+
   const topics = [...parts.topics]
     .sort(
       (a, b) =>
@@ -101,8 +162,8 @@ export function topicMapFromParts(parts: {
   );
 
   const linksByTopic = new Map<string, TopicMapLink[]>();
-  for (const link of parts.links) {
-    if (!shown.has(link.topicId) || link.citations <= 0) continue;
+  for (const link of merged.values()) {
+    if (!shown.has(link.topicId)) continue;
     const list = linksByTopic.get(link.topicId) ?? [];
     list.push(link);
     linksByTopic.set(link.topicId, list);
@@ -115,12 +176,19 @@ export function topicMapFromParts(parts: {
           (l) => l.domain,
         ),
       )
-      .slice(0, MAP_SITES_PER_TOPIC),
+      .filter((l, i) => i < MAP_SITES_PER_TOPIC || kindOf(l.domain) === 'you'),
   );
   const siteKinds: Record<string, TopicMapSiteKind> = {};
-  for (const link of links) siteKinds[link.domain] ??= parts.kindOf(link.domain);
+  const siteTotals: TopicMapData['siteTotals'] = {};
+  for (const { domain, citations } of links) {
+    siteKinds[domain] ??= kindOf(domain);
+    siteTotals[domain] ??= {
+      citations: totals.get(domain) ?? citations,
+      topics: topicsOf.get(domain) ?? 1,
+    };
+  }
 
-  return { topics, totalTopics: parts.topics.length, prompts, links, siteKinds };
+  return { topics, totalTopics: parts.topics.length, prompts, links, siteKinds, siteTotals };
 }
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
@@ -140,8 +208,11 @@ export interface PlacedPrompt extends TopicMapPrompt {
 export interface PlacedSite {
   domain: string;
   kind: TopicMapSiteKind;
+  /** Over the whole period, the topics not drawn included. */
   citations: number;
-  /** The shown topics citing it. */
+  /** The topics citing it, drawn or not. */
+  topicCount: number;
+  /** The drawn topics joined to it. */
   topicIds: string[];
   y: number;
   r: number;
@@ -199,7 +270,7 @@ export function edgePath(x1: number, y1: number, x2: number, y2: number): string
 
 /**
  * Places the map in `width`. Topics keep their order down the middle. Sites
- * are the shown topics' merged, MAP_MAX_SITES most cited, ordered by the
+ * are the shown topics' merged, MAP_MAX_SITES most cited and the brand's own, ordered by the
  * citation-weighted mean row of the topics citing them, so lines cross
  * little. On the left, each topic's most mentioned prompt beside it, or, with
  * a topic picked, that topic's prompts in a block centred on it.
@@ -222,12 +293,19 @@ export function layoutTopicMap(
   }
   const sites = [...siteMap.entries()]
     .sort(([da, a], [db, b]) => b.citations - a.citations || da.localeCompare(db))
-    .slice(0, MAP_MAX_SITES)
+    .filter(([domain], i) => i < MAP_MAX_SITES || data.siteKinds[domain] === 'you')
     .map(([domain, site]) => {
       const bary =
         site.links.reduce((n, l) => n + (topicIndex.get(l.topicId) ?? 0) * l.citations, 0) /
         site.citations;
-      return { domain, ...site, bary };
+      const total = data.siteTotals[domain];
+      return {
+        domain,
+        links: site.links,
+        citations: total?.citations ?? site.citations,
+        topicCount: total?.topics ?? site.links.length,
+        bary,
+      };
     })
     .sort(
       (a, b) => a.bary - b.bary || b.citations - a.citations || a.domain.localeCompare(b.domain),
@@ -274,6 +352,7 @@ export function layoutTopicMap(
     domain: s.domain,
     kind: data.siteKinds[s.domain] ?? 'other',
     citations: s.citations,
+    topicCount: s.topicCount,
     topicIds: s.links.map((l) => l.topicId),
     y: siteY(i),
     r: nodeRadius(s.citations, maxSiteCitations, 3.5, 9),

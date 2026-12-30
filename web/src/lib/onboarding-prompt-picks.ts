@@ -1,7 +1,8 @@
 import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
+import type { PromptOrigin } from '@/lib/prompt-origin';
 
 /** How many of the suggested prompts the onboarding prompts step ticks at first. */
-export const DEFAULT_PICKED_PROMPTS = 18;
+export const DEFAULT_PICKED_PROMPTS = 25;
 
 export interface PromptPick {
   text: string;
@@ -10,8 +11,21 @@ export interface PromptPick {
   stage?: FunnelStage | null;
   /** It came from another tool's file (#3841), with the file's tags and countries. */
   fromFile?: boolean;
+  /** The person typed it on the step. */
+  typed?: boolean;
+  /** It came from another brand's setup (#4239), and what it said before its name was replaced. */
+  copied?: boolean;
+  was?: string;
+  platforms?: string[];
+  models?: string[];
   tags?: string[];
   regions?: string[];
+}
+
+/** Where a prompt of the step comes from, kept with it when it is saved (00751). */
+export function pickOrigin(pick: PromptPick, topic: string): PromptOrigin {
+  if (pick.fromFile) return { source: 'import' };
+  return pick.typed ? { source: 'manual' } : { source: 'setup', ...(topic && { detail: topic }) };
 }
 
 export interface TopicPromptPicks {
@@ -95,8 +109,8 @@ export function promptRoom(
 }
 
 /**
- * How many prompts the step ticks at first: 18 (three for each of the six
- * suggested topics), or the plan's room when it has less, so nothing starts
+ * How many prompts the step ticks at first: 25 (four or five for each of the
+ * six suggested topics; owner, 2026-12-30), or the plan's room when it has less, so nothing starts
  * out waiting for a spot.
  */
 export function defaultPickCount(room: number | null): number {
@@ -106,6 +120,29 @@ export function defaultPickCount(room: number | null): number {
 /** The ticked prompts: the ones the step saves, and counts toward the plan. */
 export function pickedCount(groups: TopicPromptPicks[]): number {
   return groups.reduce((sum, group) => sum + group.prompts.filter((p) => p.picked).length, 0);
+}
+
+/** How many topics are ticked by hand in setup; another tool's file or brand may bring more. */
+export const SETUP_TOPICS_MAX = 10;
+
+/**
+ * A typed topic, ticked on the step's list. One already listed, in whatever
+ * case, is ticked instead of added twice. With no room left nothing changes.
+ */
+export function addTopicChoice(
+  listed: string[],
+  selected: ReadonlySet<string>,
+  typed: string,
+  max: number = SETUP_TOPICS_MAX,
+): { listed: string[]; selected: Set<string> } {
+  const name = typed.trim();
+  const same = listed.find((topic) => topic.toLowerCase() === name.toLowerCase());
+  const next = new Set(selected);
+  if (!name || (selected.size >= max && !(same && selected.has(same)))) {
+    return { listed, selected: next };
+  }
+  next.add(same ?? name);
+  return { listed: same ? listed : [...listed, name], selected: next };
 }
 
 /**

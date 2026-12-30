@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
+import { useTrashUndo } from '@/hooks/use-trash-undo';
 import { Check, Loader2, Lock, Pencil, Plus, Tag, Trash2, X } from 'lucide-react';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -50,6 +51,8 @@ export default function BrandTopicsPage({ params }: PageProps) {
   // open the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tDelete = useTranslations('topics.delete');
+  const saidDeleted = useTrashUndo();
 
   const load = useCallback(
     async (isCancelled?: () => boolean) => {
@@ -125,7 +128,7 @@ export default function BrandTopicsPage({ params }: PageProps) {
     try {
       await deleteTopic(id);
       setTopics((prev) => prev.filter((t) => t.id !== id));
-      toast.success('Topic removed');
+      saidDeleted(tDelete('deleted'), { kind: 'topic', itemId: id }, () => load());
     } catch {
       toast.error('Failed to remove topic');
     }

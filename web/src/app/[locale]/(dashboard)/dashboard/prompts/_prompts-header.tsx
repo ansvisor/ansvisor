@@ -25,6 +25,7 @@ import { PROMPTS_SECTIONS, type PromptsSection } from '@/lib/prompts-routes';
 import { formatRegionDisplay } from '@/lib/region';
 import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
+import { FilterText, filterTriggerClass } from './_filter-trigger';
 import type { LocationsWarning } from './_usage-cards';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 
@@ -323,9 +324,14 @@ export function LocationFilter({
       onValueChange={(v) => onChange(!v || v === '__all__' ? '' : String(v))}
       items={items}
     >
-      <SelectTrigger className="h-8 text-xs" aria-label={t('label')}>
-        <SelectValue placeholder={t('all')}>
-          {(v) => (v && v !== '__all__' ? formatRegionDisplay(String(v), locale) : t('all'))}
+      <SelectTrigger className={filterTriggerClass(value !== '')} aria-label={t('label')}>
+        <SelectValue placeholder={<FilterText name={t('label')} />}>
+          {(v) => (
+            <FilterText
+              name={t('label')}
+              value={v && v !== '__all__' ? formatRegionDisplay(String(v), locale) : undefined}
+            />
+          )}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CardImage } from '@/components/card-image';
 import { ReadError } from '@/components/brand-visibility/read-error';
+import { TodayRunStrip } from '@/components/first-run/today-run-strip';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +21,7 @@ import {
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { getDataHealth, getRepeatGaps } from '@/lib/visibility-reads';
+import { useRunProgress } from '@/hooks/use-run-progress';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 /** "Nov 10", read as the UTC day it is. */
@@ -117,7 +119,8 @@ function GapList({
  * It shows buyers the data is complete, and says a day with no answer is a
  * day not tracked, never a day the brand wasn't named. Its own read, so a
  * failed one shows Retry here and never hides the page. On the 24-hour view
- * it counts the page's last finished run (`run`), and waits for it.
+ * it counts the page's last finished run (`run`) and the prompts tracked
+ * after it, and waits for it.
  */
 export function DataHealthCard({
   brandId,
@@ -158,19 +161,26 @@ export function DataHealthCard({
     failed: boolean;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // The run that goes on, above the table: its answers count in it once it ends.
+  const { progress: running } = useRunProgress(brandId, {
+    enabled: !brandPaused,
+    onEnd: () => setAttempt((n) => n + 1),
+  });
   const { datePreset, dateFrom, dateTo, region, topic, stage } = filters;
   // The 24-hour view counts the last run: no read until the page knows it.
   const waiting = datePreset === '24h' && run === undefined;
   const runFrom = run?.runDays?.dayFrom;
   const runTo = run?.runDays?.dayTo;
   const lastRunAt = run?.lastRunAt ?? null;
+  const answersUntil = run?.answersUntil ?? null;
   const args = useMemo(
     () =>
       dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic, stage }, new Date(), {
         runDays: runFrom && runTo ? { dayFrom: runFrom, dayTo: runTo } : null,
         lastRunAt,
+        answersUntil,
       }),
-    [datePreset, dateFrom, dateTo, region, topic, stage, runFrom, runTo, lastRunAt],
+    [datePreset, dateFrom, dateTo, region, topic, stage, runFrom, runTo, lastRunAt, answersUntil],
   );
   const key = `${brandId}|${JSON.stringify(args)}|${attempt}`;
   const range =
@@ -266,6 +276,7 @@ export function DataHealthCard({
         )}
       </CardHeader>
       <CardContent className="space-y-3">
+        {running && <TodayRunStrip progress={running} />}
         {!data ? (
           <div className="space-y-2" aria-busy="true" aria-label={t('loading')}>
             <Skeleton className="h-4 w-full" />

@@ -23,6 +23,7 @@
  */
 
 import { ENGINE_THRESHOLDS } from '../config/action-engine.js';
+import { CLOSED_BY_PASS } from './action-center/closed-by-pass.js';
 
 /** Fewer actions than this for a kind, and nothing is said of it. */
 export const MIN_ACTIONS = 20;
@@ -227,6 +228,19 @@ export const KIND_DEFINITIONS = Object.freeze({
     config('library.dropRatio'),
   ),
 
+  // Judged in the database: named in under 70% of the last 7 days' answers.
+  topic_unsteady: define(
+    'share of the last 7 days’ answers naming the brand',
+    PERCENT,
+    'lower',
+    'share of answers (0–1)',
+    {
+      name: 'named_7 / answers_7',
+      file: 'supabase/migrations/00803_unsteady_prompts.sql',
+      value: 0.7,
+    },
+  ),
+
   // Platforms and regions.
   platform_slipping: define(
     'relative fall of the mention rate',
@@ -410,9 +424,10 @@ export function parseRows(text) {
       skipped += 1;
       continue;
     }
-    // Replaced after going stale (00563): nobody closed it, so it says
-    // nothing about the detector. An older export may still hold one.
-    if (row.dismissReason === 'replaced') continue;
+    // Closed by the nightly pass, replaced after going stale (00563) or its
+    // signals resolved (00754): nobody closed it, so it says nothing about
+    // the detector. An older export may still hold one.
+    if (CLOSED_BY_PASS.includes(row.dismissReason)) continue;
     const current = num(row.current);
     const change = num(row.change);
     const { strength, from } = strengthOf(row.kind, current, change);

@@ -12,13 +12,20 @@ interface SidebarStore {
   setCollapsed: (isCollapsed: boolean) => void;
 }
 
+/** Under this the page has no room beside an open menu: it starts as icons there. */
+const OPEN_FROM_WIDTH = 1280;
+
+/** How the menu starts for someone who hasn't chosen: open, where the window has the room. */
+export const startsCollapsed = (): boolean =>
+  typeof window !== 'undefined' && window.innerWidth < OPEN_FROM_WIDTH;
+
 export const useSidebarStore = create<SidebarStore>()(
   persist(
     (set) => ({
       isOpen: true,
-      // Collapsed by default: the sidebar opens over the page on hover, and
-      // its button keeps it open for those who want it pinned.
-      isCollapsed: true,
+      // Open by default (owner, 29 Dec 2026): the areas are read by name. Its
+      // button folds it to icons for those who want the room, and it stays so.
+      isCollapsed: startsCollapsed(),
       toggle: () => set((state) => ({ isOpen: !state.isOpen })),
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
@@ -27,11 +34,14 @@ export const useSidebarStore = create<SidebarStore>()(
     }),
     {
       name: 'sidebar-store',
-      // Version 1 made collapsed the default. A stored state from before it
-      // holds the old default rather than a choice, so it starts collapsed too.
-      version: 1,
+      // Version 2 made open the default, for everyone coming back too: a state
+      // stored before it may hold the old default rather than a choice, so it
+      // starts open once, and what is chosen after stays.
+      version: 2,
       migrate: (persisted, version) =>
-        version < 1 ? { ...(persisted as SidebarStore), isCollapsed: true } : persisted,
+        version < 2
+          ? { ...(persisted as SidebarStore), isCollapsed: startsCollapsed() }
+          : persisted,
     },
   ),
 );

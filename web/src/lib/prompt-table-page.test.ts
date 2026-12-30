@@ -108,6 +108,7 @@ describe('buildPromptTablePage', () => {
       missing: 0,
       lost: 0,
       won: 0,
+      unsteady: 0,
     });
     expect(page.statusCounts.all).toBe(250);
     expect(page.tagOptions).toEqual(['even']);
@@ -120,6 +121,22 @@ describe('buildPromptTablePage', () => {
     expect(page.rows.map((p) => p.id).sort()).toEqual(['p1', 'p2', 'p3']);
     expect(page.performanceCounts).toMatchObject({ lost: 3, won: 1 });
     expect(buildPromptTablePage(data, { ...query, performance: 'won' }, NOW).total).toBe(0);
+  });
+
+  it('filters the prompts named only sometimes, and sends their platforms with the page', () => {
+    const on = (platform: string) => ({ platform, answers: 30, named: 12, answers7: 7, named7: 2 });
+    const unsteady = { p1: [on('gemini')], p2: [on('chatgpt'), on('gemini')] };
+    const page = buildPromptTablePage(
+      { ...data, unsteady },
+      { ...query, performance: 'unsteady' },
+      NOW,
+    );
+    expect(page.rows.map((p) => p.id).sort()).toEqual(['p1', 'p2']);
+    expect(page.performanceCounts.unsteady).toBe(2);
+    expect(page.unsteady).toEqual(unsteady);
+    const unread = buildPromptTablePage({ ...data, unsteady: null }, query, NOW);
+    expect(unread.unsteady).toBeNull();
+    expect(unread.performanceCounts.unsteady).toBe(0);
   });
 
   it("keeps the platform's prompts, and counts each platform out of the search and Status", () => {
@@ -187,5 +204,42 @@ describe('buildPromptRosterSummary', () => {
     } as unknown as PromptsPageData['visibility'];
     const summary = buildPromptRosterSummary({ ...data, visibility: vis }, NOW);
     expect(summary.unseen).toEqual({ id: 'p1', text: 'prompt 1' });
+  });
+});
+
+describe('the Source column and filter (00751)', () => {
+  const origins = Object.fromEntries(
+    prompts.map((p, i) => [p.id, { source: i < 3 ? ('gsc' as const) : ('manual' as const) }]),
+  );
+
+  it('says nothing of the sources until they are asked for', () => {
+    const page = buildPromptTablePage(data, query, NOW, null, null, origins);
+    expect('origins' in page).toBe(false);
+    expect('sourceCounts' in page).toBe(false);
+  });
+
+  it("gives its rows' sources and every source's count, whichever is picked", () => {
+    const asked = { ...query, pageSize: 50, sources: true };
+    const all = buildPromptTablePage(data, asked, NOW, null, null, origins);
+    expect(Object.keys(all.origins!)).toHaveLength(50);
+    expect(all.sourceCounts).toEqual({ gsc: 3, manual: 247 });
+    const picked = buildPromptTablePage(
+      data,
+      { ...asked, source: 'gsc' },
+      NOW,
+      null,
+      null,
+      origins,
+    );
+    expect(picked.rows.map((p) => p.id).sort()).toEqual(['p0', 'p1', 'p2']);
+    expect(picked.total).toBe(3);
+    expect(picked.sourceCounts).toEqual({ gsc: 3, manual: 247 });
+  });
+
+  it('answers null for both when the sources could not be read', () => {
+    const page = buildPromptTablePage(data, { ...query, sources: true }, NOW);
+    expect(page.origins).toBeNull();
+    expect(page.sourceCounts).toBeNull();
+    expect(page.total).toBe(250);
   });
 });

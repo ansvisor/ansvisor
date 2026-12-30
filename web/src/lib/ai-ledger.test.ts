@@ -17,7 +17,9 @@ import {
   parseAiLedger,
   sumByCurrency,
   type AiLedger,
+  ledgerDays,
 } from './ai-ledger';
+import { ledgerEntry } from '@/lib/__fixtures__/ai-ledger';
 
 /**
  * AI Traffic › Revenue ledger (00612): the function's answer as the tab
@@ -240,6 +242,36 @@ describe('what the tab says', () => {
     expect(summary.won).toBeNull();
   });
 
+  it('says Analytics’ amounts in its property’s currency when it’s known (00755)', () => {
+    const raw = {
+      entries: [
+        {
+          id: 'ga4:2026-12-11:chatgpt.com',
+          kind: 'ga_day',
+          source: 'ga4',
+          occurred_at: '2026-12-11T00:00:00+00:00',
+          value: 120,
+          currency: null,
+          purchases: 2,
+        },
+      ],
+      totals: {
+        ga: { purchases: 2, revenue: 120, prev: null },
+        top_page: { page: '/gifts', currency: null, revenue: 120, orders: 2 },
+      },
+    };
+    const l = parseAiLedger(raw, 'TRY') as AiLedger;
+    expect(l.entries[0].currency).toBe('TRY');
+    expect(orderFigures(l).revenue).toEqual([{ currency: 'TRY', amount: 120, count: 2 }]);
+    expect(l.totals.topPage?.currency).toBe('TRY');
+    expect(ledgerSummary(l).orders).toMatchObject({
+      money: { currency: 'TRY' },
+      moreCurrencies: 0,
+    });
+    // Not known: none is guessed.
+    expect((parseAiLedger(raw) as AiLedger).entries[0].currency).toBeNull();
+  });
+
   it('says nothing of a part without records', () => {
     const l = parseAiLedger({ counts: { form: 2 }, totals: { forms: { count: 2 } } }) as AiLedger;
     expect(ledgerSummary(l)).toEqual({
@@ -440,5 +472,49 @@ describe('thank-you pages (00616)', () => {
     expect(isFixedValue({ source: 'page', value: 49 })).toBe(true);
     expect(isFixedValue({ source: 'page', value: null })).toBe(false);
     expect(isFixedValue({ source: 'snippet', value: 49 })).toBe(false);
+  });
+});
+
+describe('ledgerDays', () => {
+  const at = (id: string, day: string, over = {}) =>
+    ledgerEntry({
+      id,
+      occurredAt: `2026-12-${day}T09:00:00Z`,
+      value: 10,
+      currency: 'EUR',
+      ...over,
+    });
+  const all = [
+    at('a', '10'),
+    at('b', '10', { currency: 'USD' }),
+    at('c', '10', { kind: 'deal', status: 'won', value: 900 }),
+    at('d', '10', { value: 5 }),
+    at('e', '09', { kind: 'form', value: 50 }),
+  ];
+  const dayOf = (e: { occurredAt: string }) => e.occurredAt.slice(0, 10);
+
+  it('gives each day its orders per currency, without deals or forms', () => {
+    const days = ledgerDays(all, all, dayOf);
+    expect(days.map((d) => [d.day, d.entries.length])).toEqual([
+      ['2026-12-10', 4],
+      ['2026-12-09', 1],
+    ]);
+    expect(days[0].revenue).toEqual([
+      { currency: 'EUR', amount: 15 },
+      { currency: 'USD', amount: 10 },
+    ]);
+    expect(days[1].revenue).toEqual([]);
+  });
+
+  it('gives no total to a day the list holds only part of', () => {
+    const days = ledgerDays(all, all, dayOf, '2026-12-10');
+    expect(days[0].entries).toHaveLength(4);
+    expect(days[0].revenue).toEqual([]);
+  });
+
+  it('keeps a day’s whole total when the page holds part of it', () => {
+    const [day] = ledgerDays(all.slice(0, 1), all, dayOf);
+    expect(day.entries).toHaveLength(1);
+    expect(day.revenue[0].amount).toBe(15);
   });
 });

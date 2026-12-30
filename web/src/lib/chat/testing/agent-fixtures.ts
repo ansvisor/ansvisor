@@ -66,6 +66,7 @@ export function listResult(
     agents,
     keyFailure: null,
     counts: { mine: 2, workspace: 5, paused: 1, archived: 3 },
+    total: 6,
     active: 4,
     activeInWorkspace: 4,
     activeLimit: 25,

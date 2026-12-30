@@ -246,18 +246,72 @@
       "upNext": "À suivre : {items}.",
       "moreBrands": "Et {count, plural, one {# autre marque} many {# autres marques} other {# autres marques}} avec des nouveautés cette semaine, dans Ansvisor.",
       "button": "Ouvrir cette semaine →",
-      "why": "Chaque lundi : visibilité, trafic IA, actions, Centre d'actions et brouillons dans un seul résumé. Activez ou désactivez chaque section ici :"
+      "why": "Chaque lundi : visibilité, trafic IA, actions, Centre d'actions et brouillons dans un seul résumé. Activez ou désactivez chaque section ici :",
+      "revenueNoCurrency": "{amount} (devise pas encore connue)",
+      "goal": {
+        "line": "{goal} d’ici le {date} : actuellement {now}, {start} au départ. {status}.",
+        "open": "Voir l’objectif",
+        "rank": "#{rank}",
+        "percent": "{value} %",
+        "label": {
+          "ai_visibility": "Objectif : score de visibilité {target}",
+          "leaderboard_rank": "Objectif : {target} au classement",
+          "share_of_voice": "Objectif : {target} de part de voix"
+        },
+        "status": {
+          "on_track": "En bonne voie",
+          "behind": "En retard",
+          "reached": "Atteint",
+          "ended": "Délai écoulé"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand} : {count, plural, one {# changement marqué} many {# changements marqués} other {# changements marqués}} dans les réponses de l’IA",
+      "title": "{count, plural, one {Un changement marqué} many {# changements marqués} other {# changements marqués}} pour {brand}",
+      "line": "Vérifié après la dernière exécution de la marque, le {day}. Chaque changement s’est maintenu sur les 3 ou 7 derniers jours, par rapport aux 28 jours précédents.",
+      "counts": "{up} en hausse · {down} en baisse",
+      "you": "votre marque",
+      "rival": "{name}",
+      "aRival": "un concurrent",
+      "metrics": {
+        "visibility": "Visibilité",
+        "share_of_voice": "Part de voix",
+        "negative_sentiment": "Sentiment négatif",
+        "average_position": "Position moyenne",
+        "citation_share": "Part des citations"
+      },
+      "windows": {
+        "3d": "3 derniers jours",
+        "7d": "7 derniers jours"
+      },
+      "item": {
+        "rose": "{platform} : {subject}, {metric} {current}, en hausse depuis {baseline} ({window}, {answers} réponses).",
+        "fell": "{platform} : {subject}, {metric} {current}, en baisse depuis {baseline} ({window}, {answers} réponses).",
+        "worse": "{platform} : {subject}, {metric} en recul de {change} places, {baseline} → {current} ({window}, {answers} réponses).",
+        "better": "{platform} : {subject}, {metric} en progrès de {change} places, {baseline} → {current} ({window}, {answers} réponses)."
+      },
+      "more": "{count, plural, one {Et # autre changement} many {Et # autres changements} other {Et # autres changements}} dans Visibilité de la marque.",
+      "button": "Voir les changements",
+      "why": "Vous recevez cet e-mail car les alertes de changement sont activées pour {brand}. Un par jour au maximum.",
+      "summaryWeek": "Changements marqués de la semaine, chacun maintenu plusieurs jours :",
+      "summaryMonth": "Changements marqués"
     }
   },
   "autoAudit": {
-    "subject": "Audit du site : {summary}",
-    "title": "Audit automatique terminé",
-    "summary": "{pages, plural, one {# page auditée} many {# pages auditées} other {# pages auditées}} · {issues, plural, one {# problème critique} many {# problèmes critiques} other {# problèmes critiques}}",
-    "brandLine": "{brand} : {summary}",
-    "headline": "{summary} · prochaine exécution le {date}",
+    "subject": "Audit du site : {news}",
+    "newCritical": "{count, plural, one {Nouveau problème critique} many {Nouveaux problèmes critiques} other {Nouveaux problèmes critiques}} : {issues}",
+    "critical": {
+      "ai-bot-access": "robots d'exploration IA bloqués",
+      "json-ld-validity": "données structurées corrompues",
+      "canonical": "problème de balise canonique ou noindex"
+    },
+    "unreachable": "L'audit automatique n'a pu auditer aucune page",
+    "brandLine": "{brand} : {news}",
+    "headline": "{pages, plural, one {# page auditée} many {# pages auditées} other {# pages auditées}} · prochaine exécution le {date}",
     "failed": "{count, plural, one {# page n'a pas pu être auditée ; elle est reportée à la prochaine exécution.} many {# pages n'ont pas pu être auditées ; elles sont reportées à la prochaine exécution.} other {# pages n'ont pas pu être auditées ; elles sont reportées à la prochaine exécution.}}",
     "button": "Ouvrir l'Audit du site",
-    "footer": "Vous recevez cet e-mail parce que les e-mails d'audit automatique sont activés dans les paramètres de l'Audit du site.",
+    "footer": "Vous recevez cet e-mail parce que les e-mails d'audit automatique sont activés dans les paramètres de l'Audit du site. Il n'est envoyé que lorsqu'une exécution détecte un nouveau problème critique ou ne peut auditer aucune page.",
     "change": "Les modifier"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "Certains des {plan} travaillent encore : voici où en est chacun maintenant. Ils poursuivent leur travail."
   },
   "pulse": {
+    "samePrompts": "Calculé sur les prompts interrogés pendant les deux semaines.",
     "titleWeek": "Pulse hebdomadaire",
     "titleDay": "Pulse quotidien",
     "windowWeek": "7 derniers jours",

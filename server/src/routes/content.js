@@ -20,6 +20,12 @@ import { selectInChunks } from '../lib/chunked-in.js';
 import { isRedirect, postJson } from '../lib/safe-post.js';
 import { webhookTestLimiter } from '../middleware/rate-limiter.js';
 import { recordActivity } from '../lib/activity-log.js';
+import {
+  logContentWritten,
+  logOpportunities,
+  opportunityDecision,
+  viaOf,
+} from '../lib/activity-usage.js';
 import { deliverWebhook } from '../lib/webhook-deliveries.js';
 import {
   MANAGER_ROLES,
@@ -42,6 +48,11 @@ import {
   opportunityStageOf,
   withOpportunityStage,
 } from '../lib/opportunity-stage.js';
+import {
+  listUnsteady,
+  loadClusterSteadiness,
+  steadinessOf,
+} from '../lib/opportunity-steadiness.js';
 import { FUNNEL_STAGES } from '../lib/suggestion-funnel-stage.js';
 import {
   openOpportunityForPrompt,
@@ -100,7 +111,7 @@ async function competitorNames(brandId) {
  * The API's opportunity. Text is shown cleaned of leaked internal indexes and
  * misspelled competitor names; the stored row is left as it is.
  */
-function mapOpportunityRow(stored, competitors = []) {
+function mapOpportunityRow(stored, competitors = [], steadiness = null) {
   const row = cleanStoredOpportunity(stored, competitors);
   return {
     id: row.id,
@@ -121,7 +132,32 @@ function mapOpportunityRow(stored, competitors = []) {
     webhookResponse: row.webhook_response,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    // Named only sometimes, or steadily since the work began (opportunity-steadiness.js).
+    ...(steadiness ? steadinessOf(row, steadiness) : {}),
   };
+}
+
+/**
+ * Opportunities a person accepted or dismissed, in the activity log (#3891):
+ * not waited for. `before`: the rows as they were, checked to be theirs, so
+ * the workspace is the person's own.
+ */
+function noteOpportunities(req, before, status) {
+  void (async () => {
+    try {
+      if (!before.some((row) => opportunityDecision(row.status, status))) return;
+      const orgId = await getOrgIdForUser(req.user.id);
+      await logOpportunities({
+        orgId,
+        actorId: req.user.id,
+        from: before,
+        to: status,
+        via: viaOf(req),
+      });
+    } catch (err) {
+      req.log.error({ err }, 'opportunity decision not logged');
+    }
+  })();
 }
 
 /** Generating opportunities and briefs costs AI: admins and managers start it (2026-10-29). */
@@ -526,6 +562,8 @@ router.get('/brand/:brandId', async (req, res) => {
       hide_on_site: hideOnSite,
       stage,
       with_stages: withStages,
+      unsteady,
+      with_unsteady: withUnsteady,
       limit = 50,
       offset = 0,
       sort = 'score',
@@ -606,24 +644,66 @@ router.get('/brand/:brandId', async (req, res) => {
       return filteredQuery;
     };
 
-    let dataQuery = supabaseAdmin.from('content_opportunities').select('*', { count: 'exact' });
+    const ordered = (query) => {
+      let orderedQuery = query;
+      if (sort === 'score') {
+        orderedQuery = orderedQuery.order('opportunity_score', {
+          ascending: false,
+        });
+      } else if (sort === 'newest' || sort === 'oldest') {
+        orderedQuery = orderedQuery.order('created_at', {
+          ascending: sort === 'oldest',
+        });
+      }
+      // One generation writes many rows at the same moment and score; id keeps
+      // their order stable, so paging never repeats or skips a row.
+      return orderedQuery.order('id', { ascending: true });
+    };
+    const from = Number(offset);
 
-    dataQuery = applyFilters(dataQuery);
+    // How steadily AI names the brand for each one (opportunity-steadiness.js).
+    // An aside to the list, and what the "Sometimes named" filter rests on.
+    const unsteadyOnly = unsteady === '1';
+    const steadinessQuery =
+      unsteadyOnly || withUnsteady === '1' ? loadClusterSteadiness(brandId) : Promise.resolve(null);
+    // The ones named only sometimes under the other filters, every stage's.
+    const unsteadyQuery = steadinessQuery.then((read) =>
+      read
+        ? listUnsteady(
+            (columns) =>
+              ordered(
+                applyFilters(supabaseAdmin.from('content_opportunities').select(columns), {
+                  staged: false,
+                }),
+              ),
+            read,
+          )
+        : null,
+    );
+    const asideQuery = Promise.all([steadinessQuery, unsteadyQuery]).catch((err) => {
+      if (unsteadyOnly) throw err;
+      req.log.warn({ err }, 'opportunity steadiness unread');
+      return [null, null];
+    });
+    const atStage = (rows) => (stageFilter ? rows.filter((r) => r.stage === stageFilter) : rows);
 
-    if (sort === 'score') {
-      dataQuery = dataQuery.order('opportunity_score', {
-        ascending: false,
-      });
-    } else if (sort === 'newest' || sort === 'oldest') {
-      dataQuery = dataQuery.order('created_at', {
-        ascending: sort === 'oldest',
-      });
-    }
-    // One generation writes many rows at the same moment and score; id keeps
-    // their order stable, so paging never repeats or skips a row.
-    dataQuery = dataQuery.order('id', { ascending: true });
-
-    dataQuery = dataQuery.range(Number(offset), Number(offset) + Number(limit) - 1);
+    const dataQuery = unsteadyOnly
+      ? asideQuery.then(async ([, rows]) => {
+          const matched = atStage(rows);
+          const ids = matched.slice(from, from + Number(limit)).map((r) => r.id);
+          const read = await selectInChunks(ids, (chunk) =>
+            supabaseAdmin.from('content_opportunities').select('*').in('id', chunk),
+          );
+          const byId = new Map((read.data || []).map((row) => [row.id, row]));
+          return {
+            data: ids.map((id) => byId.get(id)).filter(Boolean),
+            error: read.error,
+            count: matched.length,
+          };
+        })
+      : ordered(
+          applyFilters(supabaseAdmin.from('content_opportunities').select('*', { count: 'exact' })),
+        ).range(from, from + Number(limit) - 1);
 
     // The aggregates leave the stage out: the page shows none of them.
     const aggregateQuery = supabaseAdmin.rpc('content_opportunity_aggregates', {
@@ -642,17 +722,20 @@ router.get('/brand/:brandId', async (req, res) => {
     // The ones still open (not done, dismissed or archived), for the list's
     // "Available" count: every status otherwise counts its own (Content test
     // 2026-11-19, item 10: "265 Available" held 205 done or dismissed).
-    const openQuery = status
-      ? Promise.resolve({ count: null, error: null })
-      : applyFilters(
-          supabaseAdmin.from('content_opportunities').select('id', { count: 'exact', head: true }),
-        ).in('status', OPEN_OPPORTUNITY_STATUSES);
+    const openQuery =
+      status || unsteadyOnly
+        ? Promise.resolve({ count: null, error: null })
+        : applyFilters(
+            supabaseAdmin
+              .from('content_opportunities')
+              .select('id', { count: 'exact', head: true }),
+          ).in('status', OPEN_OPPORTUNITY_STATUSES);
 
     // How many each stage holds under the other filters, for the page's
     // stage row: one count each, asked for by the page's own read only
     // (with_stages=1), not by the Board's columns or the export.
     const stagesQuery =
-      withStages === '1'
+      withStages === '1' && !unsteadyOnly
         ? Promise.all(
             OPPORTUNITY_STAGES.map((s) =>
               withOpportunityStage(
@@ -675,6 +758,7 @@ router.get('/brand/:brandId', async (req, res) => {
       { count: openCount, error: openError },
       maturity,
       stageCounts,
+      [steadiness, unsteadyRows],
     ] = await Promise.all([
       dataQuery,
       aggregateQuery,
@@ -687,6 +771,7 @@ router.get('/brand/:brandId', async (req, res) => {
         return null;
       }),
       stagesQuery,
+      asideQuery,
     ]);
 
     if (dataError) {
@@ -704,8 +789,11 @@ router.get('/brand/:brandId', async (req, res) => {
     // An aside, like the maturity: unread, the page leaves its stage row out.
     const stageError = stageCounts?.find((r) => r.error)?.error;
     if (stageError) req.log.warn({ err: stageError }, 'opportunity stage counts unread');
-    const stages =
-      stageCounts && !stageError
+    const stages = unsteadyOnly
+      ? Object.fromEntries(
+          OPPORTUNITY_STAGES.map((s) => [s, unsteadyRows.filter((r) => r.stage === s).length]),
+        )
+      : stageCounts && !stageError
         ? Object.fromEntries(OPPORTUNITY_STAGES.map((s, i) => [s, stageCounts[i].count || 0]))
         : null;
 
@@ -717,13 +805,18 @@ router.get('/brand/:brandId', async (req, res) => {
     };
 
     return res.json({
-      opportunities: (data || []).map((row) => mapOpportunityRow(row, competitors)),
+      opportunities: (data || []).map((row) => mapOpportunityRow(row, competitors, steadiness)),
 
       total: count || 0,
       // With a status picked, its own count is the list's.
-      open: status ? count || 0 : openCount || 0,
+      // Only open ones are named "sometimes", so that filter's count is too.
+      open: status || unsteadyOnly ? count || 0 : openCount || 0,
       maturity,
       ...(withStages === '1' ? { stages } : {}),
+      // How many are named only sometimes; null when unread.
+      ...(withUnsteady === '1'
+        ? { unsteadyCount: unsteadyRows ? atStage(unsteadyRows).length : null }
+        : {}),
 
       aggregates: {
         avgScore: Math.round(Number(aggregates.avg_score) || 0),
@@ -922,7 +1015,7 @@ router.post('/bulk/status', async (req, res) => {
         .json({ error: `Invalid status. Must be one of: ${validStatuses.join(', ')}` });
     }
 
-    await assertOpportunitiesAccess(ids, req.user.id);
+    const before = await assertOpportunitiesAccess(ids, req.user.id);
     await assertRole(
       req.user.id,
       MANAGER_ROLES,
@@ -938,6 +1031,12 @@ router.post('/bulk/status', async (req, res) => {
 
     if (error) throw new Error(error.message);
 
+    const updated = new Set((data ?? []).map((row) => row.id));
+    noteOpportunities(
+      req,
+      before.filter((row) => updated.has(row.id)),
+      status,
+    );
     return res.json({ updated: data?.length || 0 });
   } catch (error) {
     req.log.error({ err: error }, 'bulk status update error');
@@ -1058,6 +1157,7 @@ router.post('/bulk/send-webhook', async (req, res) => {
     const serverUrl =
       process.env.PUBLIC_SERVER_URL || `http://localhost:${process.env.PORT || 3001}`;
     let sent = 0;
+    const went = [];
     let failed = 0;
     // Failed because the address redirects: every row meets the same one.
     let redirected = 0;
@@ -1135,11 +1235,13 @@ router.post('/bulk/send-webhook', async (req, res) => {
           .eq('updated_at', stored.updated_at);
 
         sent++;
+        went.push(stored);
       } catch {
         failed++;
       }
     }
 
+    noteOpportunities(req, went, 'sent');
     return res.json({ sent, failed, redirected });
   } catch (error) {
     req.log.error({ err: error }, 'bulk send webhook error');
@@ -1210,6 +1312,7 @@ router.patch('/:id/status', async (req, res) => {
     if (error) throw new Error(error.message);
     if (!data) return res.status(404).json({ error: 'Opportunity not found' });
 
+    noteOpportunities(req, [current], status);
     return res.json(mapOpportunityRow(data, await competitorNames(data.brand_id)));
   } catch (error) {
     req.log.error({ err: error }, 'update opportunity status error');
@@ -1319,6 +1422,7 @@ router.post('/:id/send-webhook', async (req, res) => {
       });
     }
     const responseBody = webhookRes.answer;
+    noteOpportunities(req, [stored], 'sent');
 
     const { data: statusUpdate } = await supabaseAdmin
       .from('content_opportunities')
@@ -1890,6 +1994,11 @@ router.post('/:id/brief', async (req, res) => {
     // No model from the request: a brief isn't on the workspace's AI budget
     // (its count is), so the server's default runs, whatever a caller sends.
     const result = await generateBriefForOpportunity(id);
+    // One it had already isn't written again.
+    if (result.regenerated) {
+      const by = { orgId: userOrgId, brandId: opp.brand_id, actorId: req.user.id };
+      void logContentWritten({ ...by, kind: 'brief', via: viaOf(req) });
+    }
     const quota = await getBriefQuotaStatus(userOrgId);
     return res.json({ brief: result.brief, quota, regenerated: result.regenerated });
   } catch (error) {
@@ -1931,6 +2040,8 @@ router.post('/:id/action', async (req, res) => {
     // opportunity's own stored text is left as it is.
     const readable = cleanStoredOpportunity(opp, await competitorNames(opp.brand_id));
     const result = await sendToActionCenter(opp, { assetKey, userId: req.user.id, readable });
+    // Its status follows the action: taken up.
+    if (result.created) noteOpportunities(req, [opp], 'in_progress');
     return res.status(result.created ? 201 : 200).json(result);
   } catch (error) {
     req.log.error({ err: error }, 'send opportunity to action center error');
@@ -2030,7 +2141,15 @@ router.get('/:id', async (req, res) => {
 
     const opp = await assertOpportunityAccess(id, req.user.id);
 
-    return res.json(mapOpportunityRow(opp, await competitorNames(opp.brand_id)));
+    const [competitors, steadiness] = await Promise.all([
+      competitorNames(opp.brand_id),
+      // An aside: unread, the opportunity opens without it.
+      loadClusterSteadiness(opp.brand_id).catch((err) => {
+        req.log.warn({ err }, 'opportunity steadiness unread');
+        return null;
+      }),
+    ]);
+    return res.json(mapOpportunityRow(opp, competitors, steadiness));
   } catch (error) {
     req.log.error({ err: error }, 'get opportunity error');
     return res.status(error.status || 500).json({

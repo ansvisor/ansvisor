@@ -120,6 +120,15 @@ describe('brandUsageOf', () => {
     expect(rows.every((row) => row.stoppedAt === null)).toBe(true);
   });
 
+  it('says how many prompts each brand tracks, and when its last answer came', () => {
+    const [row, busy] = brandUsageOf(brands.slice(0, 2), undefined, 1, {
+      prompts: new Map([['b-quiet', 30]]),
+      lastAnswers: new Map([['b-quiet', '2026-12-20T00:00:00Z']]),
+    });
+    expect(row).toMatchObject({ prompts: 30, lastAnswerAt: '2026-12-20T00:00:00Z' });
+    expect(busy).toMatchObject({ prompts: 0, lastAnswerAt: null });
+  });
+
   it('says when staff stopped a brand (00624)', () => {
     const stopped = brandUsageOf(
       [

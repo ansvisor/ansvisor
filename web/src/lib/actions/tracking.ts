@@ -7,6 +7,14 @@ import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { expandDateToEndOfDay } from '@/lib/dates';
 import { runDayWindow, withOutOfRunAnswers } from '@/lib/citations/rollup-window';
 import {
+  comparedLine,
+  comparePeriods,
+  prevScale,
+  type ComparedPeriods,
+  type ComparedPoint,
+  type CompareTo,
+} from '@/lib/insights-compare';
+import {
   comparisonWindows,
   dailyWindow,
   deltaDayWindows,
@@ -42,7 +50,7 @@ import {
   normalizeDomain,
   type SourceCategory,
 } from '@/lib/citations/classify';
-import { normalizeCitationUrl } from '@/lib/citations/normalize';
+import { citedTitle, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { getTopicById } from '@/lib/actions/topic';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { getOrgLocationUsage } from '@/lib/prompt-locations';
@@ -59,6 +67,7 @@ import {
   parseTrendMarkers,
   type TrendMarkerData,
 } from '@/lib/insights-trend';
+import { NOTE_COLUMNS, NOTES_MAX, parseBrandNotes } from '@/lib/brand-notes';
 import { dailyTrendPoints, type DailyTrendPoint } from '@/lib/insights-trend-daily';
 import { parseTopicCompetitors, type TopicCompetitors } from '@/lib/insights-topics';
 import { parseFunnelShare, type FunnelIntent } from '@/lib/insights-funnel';
@@ -680,6 +689,8 @@ export interface InsightsFilterOptions {
   regions: string[];
   /** Distinct model_used slugs for the brand (shopping excluded), sorted. */
   models: string[];
+  /** The platforms its active prompts are asked on (00769); null when that read failed. */
+  platforms: string[] | null;
 }
 
 /**
@@ -695,12 +706,20 @@ export async function getBrandFilterOptions(brandId: string): Promise<InsightsFi
 
 async function getInsightsFilterOptions(brandId: string): Promise<InsightsFilterOptions> {
   const supabase = await dbClient();
-  const { data, error } = await supabase.rpc('insights_filter_options', { p_brand_id: brandId });
+  const [{ data, error }, tracked] = await Promise.all([
+    supabase.rpc('insights_filter_options', { p_brand_id: brandId }),
+    supabase.rpc('brand_tracked_platforms', { p_brand_id: brandId }),
+  ]);
   if (error) throw new Error(error.message);
+  // Without it the choices are the platforms that answered; the page still opens.
+  if (tracked.error) {
+    console.error('[tracking] tracked platforms read failed:', tracked.error.message);
+  }
   const row = (data as { regions: string[] | null; models: string[] | null }[] | null)?.[0];
   return {
     regions: row?.regions ?? [],
     models: row?.models ?? [],
+    platforms: tracked.error ? null : (tracked.data ?? []),
   };
 }
 
@@ -878,6 +897,8 @@ export interface InsightsData {
   samePromptComparison?: SamePromptComparison | null;
   /** The run ledger, when the 24h window was anchored to it (`anchor24h`). */
   trackingWindow: TrackingWindow | null;
+  /** The periods compared, when one was chosen to compare with (#4236) and can be. */
+  compared?: ComparedPeriods | null;
 }
 
 /** The fields each lenient section fills in InsightsData. */
@@ -1029,10 +1050,21 @@ export async function getTrackingWindow(brandId: string): Promise<TrackingWindow
   const active = activeResp.data?.[0];
   // Answers that came after the last full run, outside any run (Track now, a
   // single prompt), join its window: otherwise 24h shows none of them until
-  // the next daily run. Not while a full run is streaming in: the window
-  // stays frozen on the last completed one then.
-  const newest = (newestResp.data?.[0]?.created_at as string | undefined) ?? undefined;
-  const window = withOutOfRunAnswers({ anchored, runDays }, newest, Boolean(active));
+  // the next daily run. While a full run is streaming in, only those from
+  // before it started: its own wait for it to finish.
+  const runStartedAt = active ? (active.started_at as string) : null;
+  let newest = (newestResp.data?.[0]?.created_at as string | undefined) ?? undefined;
+  if (runStartedAt && anchored && newest) {
+    const { data } = await supabase
+      .from('prompt_results')
+      .select('created_at')
+      .eq('brand_id', brandId)
+      .lt('created_at', runStartedAt)
+      .order('created_at', { ascending: false })
+      .limit(1);
+    newest = (data?.[0]?.created_at as string | undefined) ?? undefined;
+  }
+  const window = withOutOfRunAnswers({ anchored, runDays }, newest, runStartedAt);
   return {
     anchored: window.anchored,
     runDays: window.runDays,
@@ -1090,6 +1122,8 @@ type InsightsFilterArgs = {
   previousDays?: DayWindow;
   /** "Compare: Same prompts" (VIS-002); on unless explicitly false. */
   samePrompts?: boolean;
+  /** `previousDays` is a period the person chose to compare with (#4236). */
+  compare?: boolean;
 };
 
 const EMPTY_COMPETITORS: CompetitorComparisonData = { brands: [], providerRows: [] };
@@ -1265,7 +1299,12 @@ async function loadWindowedInsights(
     samePromptComparison: same,
     failedSections,
   };
-  return withPromptComparison(windowed, same, samePrompts);
+  // A chosen period can be of another length: its counts compare by daily averages.
+  const scale =
+    filterOpts.compare && filterOpts.days
+      ? prevScale(deltaDayWindows(filterOpts.days, filterOpts.previousDays))
+      : 1;
+  return withPromptComparison(windowed, same, samePrompts, scale);
 }
 
 /**
@@ -1500,7 +1539,8 @@ async function getTopicCompetitors(
 /**
  * The trend's markers and goal (VIS-007): per UTC day in the charted range,
  * the prompts added and the actions people sent, and the target of the
- * brand's active AI visibility KPI. Null on the 24h view, charted by run
+ * brand's active AI visibility KPI, with the notes its Admins and Managers
+ * wrote on the range's days (#4234). Null on the 24h view, charted by run
  * rather than by day.
  */
 async function getTrendMarkers(
@@ -1522,7 +1562,11 @@ async function getTrendMarkers(
     .not('completed_at', 'is', null);
   if (from) completed = completed.gte('completed_at', from);
   if (to) completed = completed.lte('completed_at', to);
-  const [markers, kpi, actions] = await Promise.all([
+  // Notes are the whole brand's too, whatever the filters.
+  let written = supabase.from('brand_notes').select(NOTE_COLUMNS).eq('brand_id', brandId);
+  if (dayFrom) written = written.gte('day', dayFrom);
+  if (dayTo) written = written.lte('day', dayTo);
+  const [markers, kpi, actions, notes] = await Promise.all([
     supabase.rpc('insights_trend_markers', {
       p_brand_id: brandId,
       p_from: from,
@@ -1538,12 +1582,19 @@ async function getTrendMarkers(
       .eq('is_active', true)
       .maybeSingle(),
     completed.order('completed_at', { ascending: false }).limit(MAX_COMPLETED_ACTIONS),
+    written
+      .order('day', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(NOTES_MAX),
   ]);
   if (markers.error) throw new Error(markers.error.message);
   return {
     ...parseTrendMarkers(markers.data),
     // A failed read of the actions only means no action markers.
     actionsCompleted: actions.error ? [] : parseCompletedActions(actions.data),
+    // A failed read of the notes, or a database without them yet, only means no notes.
+    notes: notes.error ? [] : parseBrandNotes(notes.data),
+    range: { from: dayFrom ?? null, to: dayTo ?? null },
     // A missing or unreadable KPI only means no goal line.
     goal: kpi.data ? Number(kpi.data.target) : null,
   };
@@ -1663,7 +1714,7 @@ async function getPlatformData(
  * are not yet backfilled (00130) — the page then compares all prompts, as it
  * always did. A failed read throws, so strict mode keeps it out of the cache.
  */
-async function getSamePromptComparison(
+export async function getSamePromptComparison(
   brandId: string,
   opts?: InsightsFilterArgs,
   windows: ComparisonWindows = comparisonWindows(opts),
@@ -1765,6 +1816,8 @@ interface InsightsReadOpts {
   days?: DayWindow;
   /** "Compare: Same prompts" (VIS-002); on unless explicitly false. */
   samePrompts?: boolean;
+  /** "Compare with" (#4236); the previous period without it. */
+  compareTo?: CompareTo | null;
   /** When the current view is filtered, check unfiltered data existence too. */
   checkUnfiltered?: boolean;
   /**
@@ -1783,6 +1836,9 @@ async function resolveInsightsWindow(brandId: string, opts: InsightsReadOpts) {
   const anchored = trackingWindow?.anchored ?? null;
   const rollup24h = Boolean(opts.anchor24h && trackingWindow?.runDays);
 
+  const days = rollup24h ? (trackingWindow?.runDays ?? undefined) : opts.days;
+  const compared = comparePeriods(days, opts.compareTo);
+
   const filterOpts: InsightsFilterArgs = {
     model: opts.model,
     region: opts.region,
@@ -1790,18 +1846,20 @@ async function resolveInsightsWindow(brandId: string, opts: InsightsReadOpts) {
     stage: opts.stage,
     dateFrom: rollup24h ? undefined : (anchored?.dateFrom ?? opts.dateFrom),
     dateTo: rollup24h ? undefined : (anchored?.dateTo ?? opts.dateTo),
-    days: rollup24h ? (trackingWindow?.runDays ?? undefined) : opts.days,
-    previousDays: rollup24h ? (trackingWindow?.previousRunDays ?? undefined) : undefined,
+    days,
+    previousDays:
+      compared?.prev ?? (rollup24h ? (trackingWindow?.previousRunDays ?? undefined) : undefined),
     samePrompts: opts.samePrompts,
+    ...(compared ? { compare: true } : {}),
   };
-  return { trackingWindow, anchored, rollup24h, filterOpts };
+  return { trackingWindow, anchored, rollup24h, filterOpts, compared };
 }
 
 export async function getInsightsData(
   brandId: string,
   opts: InsightsReadOpts,
 ): Promise<InsightsData> {
-  const { trackingWindow, anchored, rollup24h, filterOpts } = await resolveInsightsWindow(
+  const { trackingWindow, anchored, rollup24h, filterOpts, compared } = await resolveInsightsWindow(
     brandId,
     opts,
   );
@@ -1860,6 +1918,7 @@ export async function getInsightsData(
     trackedPrompts,
     hasAnyData,
     trackingWindow,
+    compared,
   };
 }
 
@@ -2299,7 +2358,7 @@ export async function getPromptDetail(
         url: normalizedUrl,
         domain: host,
         category,
-        title: cite.title || '',
+        title: citedTitle(cite.url, cite.title),
         totalCitations: 0,
         resultsCiting: new Set<string>(),
         models: new Set<string>(),
@@ -2307,7 +2366,7 @@ export async function getPromptDetail(
       urlAgg.totalCitations += 1;
       urlAgg.resultsCiting.add(result.id);
       if (modelKey) urlAgg.models.add(modelKey);
-      if (!urlAgg.title && cite.title) urlAgg.title = cite.title;
+      urlAgg.title ||= citedTitle(cite.url, cite.title);
       urlMap.set(normalizedUrl, urlAgg);
     }
   }
@@ -3833,6 +3892,8 @@ export interface VisibilityRateTrendData {
    * without answers left empty).
    */
   daily: DailyTrendPoint[];
+  /** The period compared with (#4236): its own score, on this range's days. */
+  compared?: ComparedPoint[];
 }
 
 interface VisibilityRateTrendRow {
@@ -3872,6 +3933,8 @@ export async function getVisibilityRateTrend(
     stage?: FunnelStage;
     days?: DayWindow;
     previousDays?: DayWindow;
+    /** `previousDays` was chosen (#4236): its own line comes too, as `compared`. */
+    compare?: boolean;
   },
 ): Promise<VisibilityRateTrendData> {
   const supabase = await dbClient();
@@ -3919,8 +3982,13 @@ export async function getVisibilityRateTrend(
     p_intents: stageIntents(opts?.stage),
   });
   // The chart's warm-up range on the rollup path starts at the previous
-  // window's first day.
-  const deltaDays = daily?.dayFrom ? deltaDayWindows(daily, opts?.previousDays) : null;
+  // window's first day; a period chosen to compare with can be a year back,
+  // and warms nothing up.
+  const deltaDays = daily?.dayFrom
+    ? deltaDayWindows(daily, opts?.compare ? undefined : opts?.previousDays)
+    : null;
+  const periods =
+    opts?.compare && daily?.dayFrom ? deltaDayWindows(daily, opts.previousDays) : null;
 
   const [
     { data: brand },
@@ -3930,6 +3998,7 @@ export async function getVisibilityRateTrend(
     rpcRes,
     visCurRes,
     visPrevRes,
+    other,
   ] = await Promise.all([
     supabase.from('brands').select('name, logo_url').eq('id', brandId).single(),
     supabase.from('brand_domains').select('domain, is_primary').eq('brand_id', brandId),
@@ -3947,6 +4016,21 @@ export async function getVisibilityRateTrend(
     windows.prev
       ? aiVisibilityWindow(supabase, brandId, opts, windows.prev)
       : Promise.resolve({ data: null, error: new Error('no previous window') }),
+    // The other period's line, read as its own range. Without it the rest still shows.
+    periods
+      ? getVisibilityRateTrend(brandId, {
+          model: opts?.model,
+          region: opts?.region,
+          topicId: opts?.topicId,
+          stage: opts?.stage,
+          dateFrom: `${periods.prev.dayFrom}T00:00:00.000Z`,
+          dateTo: periods.prev.dayTo,
+          days: periods.prev,
+        }).catch((err) => {
+          console.error('[insights] the compared period’s trend failed', err);
+          return null;
+        })
+      : null,
   ]);
   if (rpcRes.error) throw new Error(rpcRes.error.message);
   if (visCurRes.error) throw new Error(visCurRes.error.message);
@@ -4098,6 +4182,15 @@ export async function getVisibilityRateTrend(
     pinned,
     windowDays,
     daily: dailyTrendPoints(rows, entityKeys, boundedFrom),
+    ...(periods && other
+      ? {
+          compared: comparedLine(
+            periods,
+            points.map((p) => p.day),
+            other,
+          ),
+        }
+      : {}),
   };
 }
 
@@ -4354,6 +4447,8 @@ export async function getInsightsBreakdown(
   const topPlatform = pickDriver(byPlatform, totalDelta);
 
   let rootCause: string;
+  // The window compared with, in words: the one before, or the one the page compares with (#4236).
+  const before = opts?.previousDays ? 'the other period' : `the previous ${windowDays}-day window`;
   if (!windows.prev) {
     rootCause = `${metricLabel} over all time; there is no earlier period of the same length to compare.`;
   } else if (useSame && same?.samePrompts === 0) {
@@ -4361,15 +4456,15 @@ export async function getInsightsBreakdown(
   } else if (totalDelta === null && useSame) {
     // Shared prompts were answered in both windows, so the change is missing
     // only because the previous count was 0 (no percentage from 0).
-    rootCause = `No ${metricLabel.toLowerCase()} on the shared prompts in the previous ${windowDays}-day window, so there is no percentage change.`;
+    rootCause = `No ${metricLabel.toLowerCase()} on the shared prompts in ${before}, so there is no percentage change.`;
   } else if (totalDelta === null) {
     rootCause = `No answers in one of the two ${windowDays}-day windows, so there is no change to explain yet.`;
   } else if (totalDelta === 0) {
-    rootCause = `${metricLabel} held steady vs the previous ${windowDays}-day window.`;
+    rootCause = `${metricLabel} held steady vs ${before}.`;
   } else if (!topPrompt) {
     const dir = totalDelta > 0 ? 'rose' : 'fell';
     const magnitude = formatTotalMagnitude(totalDelta, totalDeltaPct, metric, f);
-    rootCause = `${metricLabel} ${dir} ${magnitude} vs the previous ${windowDays}d — the change is spread evenly across prompts, no single driver.`;
+    rootCause = `${metricLabel} ${dir} ${magnitude} vs ${opts?.previousDays ? before : `the previous ${windowDays}d`} — the change is spread evenly across prompts, no single driver.`;
   } else {
     const headline = totalDelta < 0 ? 'Biggest drop' : 'Biggest gain';
     const promptClause = `"${truncate(topPrompt.label, 60)}" ${formatContribution(topPrompt, metric, f)}`;

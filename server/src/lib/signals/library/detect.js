@@ -34,6 +34,7 @@ import { chooseProductPages } from '../../action-center/product-page-groups.js';
 import { pageKey } from '../../audit/history.js';
 import { siteTypeOf } from '../../content-page-types.js';
 import { ownDomainMatcher } from '../../response-parser.js';
+import { citedPageKey } from '../../citations/page-url.js';
 import { decayRule, fillDays as fillDecayDays, pageDecay } from '../../citations/decay.js';
 import { mergedCompetitorDomains } from '../../competitor-aliases.js';
 import { readSourceRules, sourceAllowed } from '../../content-rules.js';
@@ -154,9 +155,20 @@ async function stoppedOwnedPages(ctx) {
   for (const row of read?.urls ?? []) {
     if (!isOwn(row.url)) continue;
     const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
-    const decay = pageDecay(days, cited, rule);
+    // At the platforms' own level (00784): one that cites less is no loss.
+    const levels = row.levels
+      ? new Map(row.days.map((day, i) => [day, Number(row.levels[i] ?? 0)]))
+      : cited;
+    const decay = pageDecay(days, cited, rule, levels);
     if (decay?.status === 'stopped') {
-      stopped.push({ url: row.url, ...decay, citedInstead: [], prompts: [], platforms: [] });
+      stopped.push({
+        url: row.url,
+        urlIds: row.url_ids ?? [],
+        ...decay,
+        citedInstead: [],
+        prompts: [],
+        platforms: [],
+      });
     }
   }
   stopped.sort((a, b) => b.peakCitations - a.peakCitations || a.url.localeCompare(b.url));
@@ -168,6 +180,7 @@ async function stoppedOwnedPages(ctx) {
       p_day_from: dayFrom,
       p_day_to: dayTo,
       p_recent_days: t.decayWindowDays,
+      ...(page.urlIds.length > 0 ? { p_url_ids: page.urlIds } : {}),
     });
     const counts = new Map();
     for (const rep of detail?.replacements ?? []) {
@@ -326,6 +339,9 @@ function context(brandId, now, sources) {
     week,
     prompts: () => once('prompts', () => rpc('ae_prompt_stats', week)),
     dimensions: () => once('dimensions', () => rpc('ae_dimension_stats', week)),
+    // This week against last over the prompts both asked (00753): what a fall
+    // or a rise is judged by. The levels stay over everything asked.
+    samePrompts: () => once('samePrompts', () => rpc('ae_same_prompt_weeks', week)),
     organizationId: () =>
       once('organizationId', async () => {
         const { data, error } = await supabaseAdmin
@@ -471,6 +487,9 @@ function context(brandId, now, sources) {
   };
 }
 
+/** On a signal judged by the prompts asked in both weeks (00753): its text says so. */
+const SAME_PROMPTS = Object.freeze({ samePrompts: true });
+
 /** A rate to three places: what the drawer shows. */
 const rounded = (value) => Math.round(value * 1000) / 1000;
 
@@ -505,6 +524,65 @@ export const promptTarget = (texts) => (p) => ({
   volume: p.volume ?? 0,
 });
 
+/**
+ * The topics AI names the brand in only sometimes: the prompts
+ * unsteady_prompts (00803) gives, one signal per topic with enough of them,
+ * near-alike questions together. A topic that already has a signal of its
+ * own tonight (uncovered, partial, slipping, dropped) is left to it.
+ */
+export function unsteadyTopics({ cells, stats, names, texts, t }) {
+  const byPrompt = new Map();
+  for (const cell of cells ?? []) {
+    byPrompt.set(cell.prompt_id, [...(byPrompt.get(cell.prompt_id) ?? []), cell]);
+  }
+  const taken = new Set(
+    c
+      .topicCoverage(stats, t)
+      .filter((topic) => c.classifyTopic(topic, t))
+      .map((topic) => topic.topicId),
+  );
+  const byTopic = new Map();
+  for (const p of stats) {
+    if (!p.topic_id || taken.has(p.topic_id) || !byPrompt.has(p.prompt_id)) continue;
+    byTopic.set(p.topic_id, [...(byTopic.get(p.topic_id) ?? []), p]);
+  }
+  const found = [];
+  for (const [topicId, prompts] of byTopic) {
+    if (prompts.length < t.promptGroupMin) continue;
+    const on = prompts.flatMap((p) => byPrompt.get(p.prompt_id));
+    const share = (named, answers) => {
+      const sum = (key) => on.reduce((n, cell) => n + (Number(cell[key]) || 0), 0);
+      return Math.round((sum(named) / Math.max(sum(answers), 1)) * 100);
+    };
+    const ordered = [...prompts].sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0));
+    const target = promptTarget(texts);
+    found.push({
+      ...group(
+        'topic_unsteady',
+        'prompts',
+        ordered,
+        // A page is mapped to it, or one of the brand's has been cited for it.
+        (p) => ({
+          ...target(p),
+          mapped: Boolean(p.has_target_url || p.cur_citation_days || p.prev_citation_days),
+        }),
+        AI,
+        {
+          topicId,
+          topicName: names.get(topicId) ?? '',
+          prompts: prompts.length,
+          platforms: [...new Set(on.map((cell) => cell.platform))],
+        },
+      ),
+      dedupKey: `topic_unsteady:${topicId}`,
+      // The 30 days' share, then the last 7 days': two windows, so no change.
+      previousValue: share('named', 'answers'),
+      currentValue: share('named_7', 'answers_7'),
+    });
+  }
+  return found;
+}
+
 // ─── The families ───────────────────────────────────────────────────────────
 
 const FAMILIES = [
@@ -538,13 +616,17 @@ const FAMILIES = [
     requires: ['tracking', 'topics'],
     kinds: ['topic_gap', 'topic_uncovered', 'topic_slipping', 'topic_drop'],
     async run(ctx) {
-      const [prompts, names] = await Promise.all([ctx.prompts(), ctx.topicNames()]);
+      const [rows, names] = await Promise.all([ctx.prompts(), ctx.topicNames()]);
       const found = [];
-      for (const topic of c.topicCoverage(prompts, t)) {
+      for (const topic of c.topicCoverage(rows, t)) {
         const kind = c.classifyTopic(topic, t);
         if (!kind) continue;
-        const coverage = Math.round((topic.visible / Math.max(topic.tracked, 1)) * 100);
-        const previous = Math.round((topic.prevVisible / Math.max(topic.prevTracked, 1)) * 100);
+        // A decline tells the prompts asked in both weeks; a level, every prompt.
+        const declined = kind === 'topic_slipping' || kind === 'topic_drop';
+        const prompts = declined ? topic.both : topic.tracked;
+        const visible = declined ? topic.bothVisible : topic.visible;
+        const coverage = Math.round((visible / Math.max(prompts, 1)) * 100);
+        const previous = Math.round((topic.bothPrevVisible / Math.max(topic.both, 1)) * 100);
         found.push(
           single(
             kind,
@@ -553,7 +635,7 @@ const FAMILIES = [
             { id: topic.topicId, label: names.get(topic.topicId) ?? '' },
             AI,
             { previous, current: coverage, change: coverage - previous },
-            { topicName: names.get(topic.topicId) ?? '', prompts: topic.tracked },
+            { topicName: names.get(topic.topicId) ?? '', prompts, ...(declined && SAME_PROMPTS) },
           ),
         );
       }
@@ -562,13 +644,29 @@ const FAMILIES = [
   },
 
   {
+    // Apart from the topics': its read failing leaves theirs standing.
+    name: 'unsteady',
+    requires: ['tracking', 'topics'],
+    kinds: ['topic_unsteady'],
+    async run(ctx) {
+      const [cells, stats, names, texts] = await Promise.all([
+        rpc('unsteady_prompts', { p_brand_id: ctx.brandId }),
+        ctx.prompts(),
+        ctx.topicNames(),
+        ctx.promptTexts(),
+      ]);
+      return cap(unsteadyTopics({ cells, stats, names, texts, t }), (x) => x.payload.prompts);
+    },
+  },
+
+  {
     name: 'dimensions',
     requires: ['tracking'],
     kinds: ['platform_slipping', 'platform_drop', 'country_gap'],
     async run(ctx) {
-      const dims = await ctx.dimensions();
+      const [dims, same] = await Promise.all([ctx.dimensions(), ctx.samePrompts()]);
       const found = [];
-      for (const row of dims.platforms ?? []) {
+      for (const row of same.platforms ?? []) {
         const kind = c.classifyRateFall(row, t, {
           slip: 'platform_slipping',
           drop: 'platform_drop',
@@ -588,7 +686,7 @@ const FAMILIES = [
               current: cur,
               change: Math.round((cur - prev) * 10) / 10,
             },
-            { platform: row.key },
+            { platform: row.key, ...SAME_PROMPTS },
           ),
         );
       }
@@ -619,11 +717,21 @@ const FAMILIES = [
     requires: ['tracking', 'competitors'],
     kinds: ['competitor_leads', 'competitor_momentum'],
     async run(ctx) {
-      const [dims, live] = await Promise.all([ctx.dimensions(), trackedCompetitors(ctx)]);
+      const [dims, same, live] = await Promise.all([
+        ctx.dimensions(),
+        ctx.samePrompts(),
+        trackedCompetitors(ctx),
+      ]);
       const brandMentions = (dims.platforms ?? []).reduce((s, p) => s + (p.cur_mentions ?? 0), 0);
+      const weeks = new Map((same.competitors ?? []).map((x) => [x.key, x]));
       const found = [];
       for (const competitor of (dims.competitors ?? []).filter((x) => live(x.key))) {
-        for (const kind of c.classifyCompetitor(competitor, brandMentions, t)) {
+        const { cur_mentions: cur = 0, prev_mentions: prev = 0 } = weeks.get(competitor.key) ?? {};
+        const week = { cur: Math.round(cur ?? 0), prev: Math.round(prev ?? 0) };
+        for (const kind of c.classifyCompetitor({ ...competitor, week }, brandMentions, t)) {
+          const leads = kind === 'competitor_leads';
+          const previous = leads ? brandMentions : week.prev;
+          const current = leads ? competitor.cur_mentions : week.cur;
           found.push(
             single(
               kind,
@@ -631,14 +739,12 @@ const FAMILIES = [
               'competitors',
               { id: competitor.key, label: competitor.name ?? '' },
               AI,
+              { previous, current, change: current - previous },
               {
-                previous: kind === 'competitor_leads' ? brandMentions : competitor.prev_mentions,
-                current: competitor.cur_mentions,
-                change:
-                  competitor.cur_mentions -
-                  (kind === 'competitor_leads' ? brandMentions : competitor.prev_mentions),
+                competitorName: competitor.name ?? '',
+                competitorId: competitor.key,
+                ...(!leads && SAME_PROMPTS),
               },
-              { competitorName: competitor.name ?? '', competitorId: competitor.key },
             ),
           );
         }
@@ -862,9 +968,10 @@ const FAMILIES = [
       // "Lost" is Citations › Decay's Stopped (#3648): a page cited 5 times on
       // 3 days in a week, then not once in the last 7 tracking days. The
       // week-on-week read keeps only "slipping", for pages not already lost.
-      const lost = new Set(stopped.map((p) => p.url));
+      const lost = new Set(stopped.map((p) => citedPageKey(p.url)));
       const slipping = urls.filter(
-        (u) => !lost.has(u.url) && c.classifyOwnedPage(u, t) === 'page_citation_slipping',
+        (u) =>
+          !lost.has(citedPageKey(u.url)) && c.classifyOwnedPage(u, t) === 'page_citation_slipping',
       );
       const found = [];
       if (slipping.length > 0) {
@@ -1139,6 +1246,44 @@ const FAMILIES = [
               .map((id) => String(texts.get(id) ?? '').slice(0, 160))
               .filter(Boolean)
               .slice(0, PRODUCT_ASKED_IN),
+          }),
+          AI,
+        ),
+      ];
+    },
+  },
+
+  // Products AI answers show at another price than the catalog's (#4232), on
+  // cards to the brand's own site: the rule Product Visibility lists them by
+  // (shopping_price_differences, 00798), seen on several days. A brand with
+  // no catalog has none.
+  {
+    name: 'answerPrices',
+    requires: ['tracking'],
+    kinds: ['answer_price_mismatch'],
+    async run(ctx) {
+      const read = await rpc('shopping_price_differences', {
+        p_brand_id: ctx.brandId,
+        p_days: t.answerPriceWindowDays,
+      });
+      const rows = (read?.products ?? []).filter(
+        (row) => row.url && Number(row.days) >= t.answerPriceMinDays,
+      );
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'answer_price_mismatch',
+          'pages',
+          rows,
+          (row) => ({
+            id: row.url,
+            label: String(row.title ?? '').slice(0, 300),
+            productId: row.product_id,
+            answerPrice: Number(row.answer_price),
+            catalogPrice: Number(row.catalog_price),
+            currency: row.currency,
+            platform: row.platform,
+            days: Number(row.days),
           }),
           AI,
         ),
@@ -1442,6 +1587,49 @@ const FAMILIES = [
         );
       }
       return found;
+    },
+  },
+
+  // Sold-out products AI answers recommend (#4233): the rule Product
+  // Visibility lists them by (shopping_sold_out_products, 00799), on cards
+  // on several days, with stock read lately. A brand with no catalog has none.
+  {
+    name: 'soldOutProducts',
+    requires: ['tracking'],
+    kinds: ['sold_out_recommended'],
+    async run(ctx) {
+      const now = ctx.now.getTime();
+      const read = await rpc('shopping_sold_out_products', {
+        p_brand_id: ctx.brandId,
+        p_days: t.soldOutWindowDays,
+      });
+      const stockSince = now - t.soldOutStockMaxAgeDays * DAY_MS;
+      const rows = (read?.products ?? []).filter(
+        (row) =>
+          row.url &&
+          Number(row.days) >= t.soldOutMinDays &&
+          Date.parse(row.stock_as_of) >= stockSince,
+      );
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'sold_out_recommended',
+          'pages',
+          rows,
+          (row) => ({
+            id: row.url,
+            label: String(row.title ?? '').slice(0, 300),
+            productId: row.product_id,
+            answers: Number(row.answers),
+            days: Number(row.days),
+            alternatives: (row.alternatives ?? []).slice(0, 3).map((a) => ({
+              title: String(a.title ?? '').slice(0, 300),
+              url: a.url,
+            })),
+          }),
+          AI,
+        ),
+      ];
     },
   },
   // Ads Phase 1 P4: Google spend rising on prompts AI already picks the brand

@@ -246,18 +246,72 @@
       "upNext": "接下来：{items}。",
       "moreBrands": "本周还有 {count, plural, other {# 个品牌}}有新动态，请在 Ansvisor 中查看。",
       "button": "打开本周概览 →",
-      "why": "每周一：可见度、AI 流量、行动、行动中心和草稿，汇总在一封摘要中。可在此开启或关闭各部分："
+      "why": "每周一：可见度、AI 流量、行动、行动中心和草稿，汇总在一封摘要中。可在此开启或关闭各部分：",
+      "revenueNoCurrency": "{amount}（币种尚不清楚）",
+      "goal": {
+        "line": "{goal}（截至 {date}）：当前 {now}，起点 {start}。{status}。",
+        "open": "查看目标",
+        "rank": "#{rank}",
+        "percent": "{value}%",
+        "label": {
+          "ai_visibility": "目标：可见度得分 {target}",
+          "leaderboard_rank": "目标：排行榜 {target}",
+          "share_of_voice": "目标：声量份额 {target}"
+        },
+        "status": {
+          "on_track": "进展顺利",
+          "behind": "落后",
+          "reached": "已达成",
+          "ended": "已到期"
+        }
+      }
+    },
+    "changeAlerts": {
+      "subject": "{brand}：AI 回答中有 {count, plural, other {# 项}}显著变化",
+      "title": "{brand} 有 {count, plural, other {# 项}}显著变化",
+      "line": "在品牌 {day} 的最近一次运行后检查。每项变化都在最近 3 天或 7 天持续，并与之前 28 天相比。",
+      "counts": "上升 {up} · 下降 {down}",
+      "you": "你的品牌",
+      "rival": "{name}",
+      "aRival": "某个竞争对手",
+      "metrics": {
+        "visibility": "可见度",
+        "share_of_voice": "声量份额",
+        "negative_sentiment": "负面情感",
+        "average_position": "平均排名",
+        "citation_share": "引用份额"
+      },
+      "windows": {
+        "3d": "最近 3 天",
+        "7d": "最近 7 天"
+      },
+      "item": {
+        "rose": "{platform}：{subject}，{metric} {current}，较 {baseline} 上升 ({window}，{answers} 个回答)。",
+        "fell": "{platform}：{subject}，{metric} {current}，较 {baseline} 下降 ({window}，{answers} 个回答)。",
+        "worse": "{platform}：{subject}，{metric}下滑了 {change} 位，{baseline} → {current} ({window}，{answers} 个回答)。",
+        "better": "{platform}：{subject}，{metric}提升了 {change} 位，{baseline} → {current} ({window}，{answers} 个回答)。"
+      },
+      "more": "品牌可见度中还有 {count, plural, other {# 项}}变化。",
+      "button": "查看变化",
+      "why": "你收到此邮件是因为 {brand} 已开启变化提醒。每天最多一封。",
+      "summaryWeek": "本周的显著变化，每项都持续了数天：",
+      "summaryMonth": "显著变化"
     }
   },
   "autoAudit": {
-    "subject": "网站审计：{summary}",
-    "title": "自动审核已完成",
-    "summary": "已审核 {pages, plural, other {# 个页面}} · {issues, plural, other {# 个严重问题}}",
-    "brandLine": "{brand}：{summary}",
-    "headline": "{summary} · 下次运行：{date}",
+    "subject": "网站审计：{news}",
+    "newCritical": "{count, plural, other {新的严重问题}}：{issues}",
+    "critical": {
+      "ai-bot-access": "AI 抓取工具被拦截",
+      "json-ld-validity": "结构化数据无效",
+      "canonical": "canonical 或 noindex 问题"
+    },
+    "unreachable": "自动审核未能审核任何页面",
+    "brandLine": "{brand}：{news}",
+    "headline": "已审核 {pages, plural, other {# 个页面}} · 下次运行：{date}",
     "failed": "{count, plural, other {# 个页面}}无法审核，将留待下次运行。",
     "button": "打开网站审计",
-    "footer": "您收到此邮件，是因为“网站审核设置”中已开启自动审核邮件。",
+    "footer": "您收到此邮件，是因为“网站审核设置”中已开启自动审核邮件。仅当某次运行发现新的严重问题或无法审核任何页面时才会发送。",
     "change": "更改设置"
   },
   "goLive": {
@@ -329,6 +383,7 @@
     "deadline": "{plan}中有部分仍在运行：以下是它们当前的状态。它们会继续运行。"
   },
   "pulse": {
+    "samePrompts": "仅按两周都询问过的提示词计算。",
     "titleWeek": "每周 Pulse",
     "titleDay": "每日 Pulse",
     "windowWeek": "过去 7 天",

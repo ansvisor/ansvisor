@@ -51,8 +51,12 @@ import { demoWriter } from './write.js';
  * 13: Answers every day, not every third (the days between the runs), and Lost's story:
  *     prompts lost to a rival this week, one dropped, two won back.
  * 14: The countries the feed says its products are sold in (Readiness, #3856).
+ * 15: The currency Google Analytics' revenue is in (00755).
+ * 16: Where in each answer the brand and its rivals first appear (00792).
+ * 17: Whether it names them in a list, a sentence or a table (00793).
+ * 18: Whether it came in its prompt's language (00794).
  */
-export const DEMO_VERSION = 14;
+export const DEMO_VERSION = 18;
 
 /**
  * Data older than this is rebuilt, so the demo's latest run stays recent. A

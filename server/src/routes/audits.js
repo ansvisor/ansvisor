@@ -14,6 +14,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
+import { logAuditsStarted } from '../lib/activity-usage.js';
 import logger from '../lib/logger.js';
 import { MANAGER_ROLES, assertAllBrands, assertBrandAccess, assertRole } from '../lib/access.js';
 import {
@@ -23,6 +24,12 @@ import {
   getOrgIdForUser,
   PlanLimitError,
 } from '../lib/plan-guard.js';
+import {
+  FAILS_CHUNK,
+  LATEST_RUNS_READ,
+  newCriticalSignals,
+  readByAuditIds,
+} from '../lib/audit/run-news.js';
 import { buildAuditContext, normalizeUrl } from '../lib/audit/context.js';
 import { createSiteFiles } from '../lib/audit/site-files.js';
 import { evaluateGoogleEligibility } from '../lib/audit/google-eligibility.js';
@@ -208,19 +215,6 @@ async function readPageWork(brandId) {
   );
   if (error) throw error;
   return new Map((data ?? []).map((row) => [row.page_key, row.work_status]));
-}
-
-/** Rows for the given audit ids, read a chunk of ids at a time by `query`. */
-async function readByAuditIds(ids, chunkSize, query) {
-  const chunks = [];
-  for (let i = 0; i < ids.length; i += chunkSize) chunks.push(ids.slice(i, i + chunkSize));
-  const results = await Promise.all(chunks.map(query));
-  const rows = [];
-  for (const { data, error } of results) {
-    if (error) throw error;
-    rows.push(...(data ?? []));
-  }
-  return rows;
 }
 
 /** Failed and warning signals per audit id. */
@@ -734,8 +728,9 @@ function uniquePages(urls) {
  * Start audits of several pages of a brand, as startPages does. The quota is
  * checked for the pages started, so either every one is queued or none is
  * (PlanLimitError). Repeat spellings of one page are audited once. Returns
- * the running rows (started now or already running) and the pages audited
- * in the last minutes, left out unless `force`.
+ * the running rows (started now or already running), the pages audited
+ * in the last minutes, left out unless `force`, and the ids of the audits
+ * started now.
  */
 export async function createAndQueueAudits(brandId, urls, orgId, { force = false } = {}) {
   const { created, running, recent } = await startPages(brandId, uniquePages(urls), orgId, {
@@ -746,7 +741,11 @@ export async function createAndQueueAudits(brandId, urls, orgId, { force = false
   for (const row of created) {
     runInBulkPool(() => runAuditJob(row.id, brandId, row.url, orgId, 'user', siteFiles));
   }
-  return { audits: [...created, ...running].map((row) => assembleAudit(row, [])), recent };
+  return {
+    audits: [...created, ...running].map((row) => assembleAudit(row, [])),
+    recent,
+    startedIds: created.map((row) => row.id),
+  };
 }
 
 /**
@@ -817,6 +816,10 @@ router.post('/', requireFeature('content_optimization'), async (req, res) => {
     const { orgId } = await assertBrandAccess(brandId, userId);
     const started = await createAndRunAudit(brandId, url, orgId, { force: force === true });
     if (started.recent) return res.status(409).json(recentAuditBody(started.recent));
+    // One already running was logged when it started.
+    if (!started.alreadyRunning) {
+      void logAuditsStarted({ orgId, brandId, actorId: userId, auditIds: [started.audit.id] });
+    }
     return res.status(202).json({
       success: true,
       audit: started.audit,
@@ -854,7 +857,10 @@ router.post('/bulk', requireFeature('content_optimization'), async (req, res) =>
 
   try {
     const { orgId } = await assertBrandAccess(brandId, userId);
-    const { audits, recent } = await createAndQueueAudits(brandId, urls, orgId, { force });
+    const { audits, recent, startedIds } = await createAndQueueAudits(brandId, urls, orgId, {
+      force,
+    });
+    void logAuditsStarted({ orgId, brandId, actorId: userId, auditIds: startedIds });
     return res.status(202).json({ success: true, audits, recent });
   } catch (err) {
     if (err instanceof PlanLimitError) {
@@ -1670,19 +1676,6 @@ router.put('/settings', async (req, res) => {
   }
 });
 
-/** Runs the latest-run summary looks back over, newest first. */
-const LATEST_RUNS_READ = 5;
-
-/**
- * The checks whose new failure lights the Audit page's red dot: AI crawlers
- * blocked in robots.txt, structured data that doesn't parse, and a canonical
- * pointing at a page that is noindex, missing or elsewhere.
- */
-const CRITICAL_SIGNALS = Object.freeze(['ai-bot-access', 'json-ld-validity', 'canonical']);
-
-/** Audits whose failed checks one read asks for: about 15 each, under the 1,000 a read returns. */
-const FAILS_CHUNK = 50;
-
 const averageScore = (audits) => {
   const scores = audits.map((a) => Number(a.total_score)).filter((n) => Number.isFinite(n));
   return scores.length ? Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length) : null;
@@ -1719,14 +1712,10 @@ async function compareRuns(own, prevOwn, auditById) {
       .map((f) => `${urlOf(f.audit_id)}|${f.signal_key}`)
       .filter((key) => auditedNow.has(key.slice(0, key.lastIndexOf('|'))) && !nowFailing.has(key)),
   ).size;
-  const criticalBefore = new Set(failsOf(before).map((f) => f.signal_key));
-  const newCritical = [
-    ...new Set(
-      failsOf(latest)
-        .map((f) => f.signal_key)
-        .filter((key) => CRITICAL_SIGNALS.includes(key) && !criticalBefore.has(key)),
-    ),
-  ];
+  const newCritical = newCriticalSignals(
+    failsOf(latest).map((f) => f.signal_key),
+    failsOf(before).map((f) => f.signal_key),
+  );
   return {
     previous: prevOwn !== null,
     scoreBefore: prevOwn ? averageScore(before.map((id) => auditById.get(id))) : null,

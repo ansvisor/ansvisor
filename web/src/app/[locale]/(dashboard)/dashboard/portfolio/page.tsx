@@ -26,7 +26,7 @@ import {
   type PortfolioFilter,
   type PortfolioSort,
 } from '@/lib/portfolio';
-import { formatAmount } from '@/lib/traffic-ai-value';
+import { formatMoneyIn } from '@/lib/traffic-ai-value';
 import { PORTFOLIO_TABS, portfolioTabOf, type PortfolioTab } from '@/lib/portfolio-work';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
@@ -602,12 +602,14 @@ function Change({ value, suffix }: { value: number; suffix?: string }) {
 }
 
 /**
- * AI revenue over the last weeks, in the brand's own Analytics currency (no
- * code is kept, so none is shown), with the change against the weeks before.
+ * AI revenue over the last weeks, in the brand's own Analytics currency (said
+ * to be unknown until the sync has read it), with the change against the
+ * weeks before.
  */
 function Revenue({ brand, locale }: { brand: PortfolioBrand; locale: string }) {
   const format = useFormatter();
   const t = useTranslations('brands.portfolio');
+  const tCurrency = useTranslations('traffic.currency');
   if (!brand.aiRevenue) return <span className="text-muted-foreground">—</span>;
   const change = revenueChange(brand.aiRevenue);
   const changeText =
@@ -616,7 +618,12 @@ function Revenue({ brand, locale }: { brand: PortfolioBrand; locale: string }) {
       : format.number(change / 100, { style: 'percent', signDisplay: 'exceptZero' });
   return (
     <div className="flex flex-col items-end tabular-nums">
-      <span className="font-semibold">{formatAmount(brand.aiRevenue.current, 0, locale)}</span>
+      <span className="font-semibold">
+        {formatMoneyIn(brand.aiRevenue.current, brand.aiRevenue.currency, 0, locale)}
+      </span>
+      {!brand.aiRevenue.currency && (
+        <span className="text-xs text-muted-foreground">{tCurrency('short')}</span>
+      )}
       {changeText && change !== null && (
         <span
           data-change={change}

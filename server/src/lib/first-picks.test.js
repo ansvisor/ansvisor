@@ -2,8 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../config/supabase.js', () => ({ default: { from: vi.fn() } }));
 
-const { FIRST_PICKS_DELAY_MS, FIRST_PICKS_RUNS, queueFirstPicks, runFirstPicks } =
-  await import('./first-picks.js');
+const {
+  FIRST_PICKS_DELAY_MS,
+  FIRST_PICKS_GOAL,
+  FIRST_PICKS_GOAL_RUNS,
+  FIRST_PICKS_RUNS,
+  queueFirstPicks,
+  runFirstPicks,
+} = await import('./first-picks.js');
 
 const CREATED = '2026-12-27T09:00:00.000Z';
 let deps;
@@ -59,6 +65,31 @@ describe('runFirstPicks', () => {
   });
 });
 
+describe('runFirstPicks after the first day, toward the first 50', () => {
+  const day = (n) => ({ untilGoal: true, now: Date.parse(CREATED) + n * 24 * 60 * 60 * 1000 });
+  beforeEach(() => {
+    deps.isFirstDay.mockResolvedValue(false);
+    deps.startFirstRun.mockResolvedValue({ job: { id: 'first' }, created: false });
+  });
+
+  it('asks the new ones for two weeks', async () => {
+    expect(await runFirstPicks('b1', deps, day(3))).toEqual({ jobId: 'later', priority: false });
+    expect(deps.createJob.mock.calls[0][0].data.promptIds).toEqual(['p2']);
+    expect(await runFirstPicks('b1', deps, day(14))).toEqual({ skipped: 'not_new' });
+  });
+
+  it('leaves them to the night past 50 prompts, or once its runs are used', async () => {
+    const ids = (n) => Array.from({ length: n }, (_, i) => `p${i}`);
+    deps.activePromptIds.mockResolvedValue(ids(FIRST_PICKS_GOAL + 1));
+    expect(await runFirstPicks('b1', deps, day(1))).toEqual({ skipped: 'past_goal' });
+    deps.activePromptIds.mockResolvedValue(ids(FIRST_PICKS_GOAL));
+    deps.laterRuns.mockResolvedValue(FIRST_PICKS_RUNS);
+    expect(await runFirstPicks('b1', deps, day(1))).toEqual({ jobId: 'later', priority: false });
+    deps.laterRuns.mockResolvedValue(FIRST_PICKS_GOAL_RUNS);
+    expect(await runFirstPicks('b1', deps, day(1))).toEqual({ skipped: 'enough_runs' });
+  });
+});
+
 describe('queueFirstPicks', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
@@ -73,6 +104,20 @@ describe('queueFirstPicks', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(run).toHaveBeenCalledTimes(1);
     expect(run).toHaveBeenCalledWith('first', { priority: true });
+  });
+
+  it('keeps a pick toward the first 50 when another add follows it', async () => {
+    deps.isFirstDay.mockResolvedValue(false);
+    deps.brandCreatedAt.mockResolvedValue(new Date().toISOString());
+    const run = vi.fn();
+    queueFirstPicks('b1', { run, deps, untilGoal: true });
+    queueFirstPicks('b1', { run, deps });
+    await vi.advanceTimersByTimeAsync(FIRST_PICKS_DELAY_MS);
+    expect(run).toHaveBeenCalledTimes(1);
+    // The next ask starts over.
+    queueFirstPicks('b1', { run, deps });
+    await vi.advanceTimersByTimeAsync(FIRST_PICKS_DELAY_MS);
+    expect(run).toHaveBeenCalledTimes(1);
   });
 
   it('runs nothing when there is nothing to ask, or a read fails', async () => {

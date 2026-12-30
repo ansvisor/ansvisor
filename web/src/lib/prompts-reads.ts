@@ -1,8 +1,11 @@
 import type * as prompt from '@/lib/actions/prompt';
+import type * as fanout from '@/lib/actions/fanout';
 import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as volumes from '@/lib/actions/volumes';
 import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
+import type { PromptOrigins } from '@/lib/prompt-origin';
 import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page';
+import { unpackFanout, type PackedFanout } from '@/lib/fanout-windows';
 import type { Prompt } from '@/types';
 
 /**
@@ -28,8 +31,11 @@ type PromptsRead =
   | 'tablePage'
   | 'matching'
   | 'moves'
+  | 'rivalLeads'
   | 'platformFigures'
-  | 'citationPositions';
+  | 'citationPositions'
+  | 'origins'
+  | 'fanout';
 
 async function read<T>(name: PromptsRead, args: unknown[]): Promise<T> {
   const res = await fetch('/api/prompts/read', {
@@ -105,6 +111,11 @@ export const readPromptMoves = (
   ...args: Parameters<typeof lostPrompts.getPromptMoves>
 ): ReturnType<typeof lostPrompts.getPromptMoves> => read('moves', args);
 
+/** The Competitor filter: the prompts each competitor is ahead on over the table's days. */
+export const readRivalLeads = (
+  ...args: Parameters<typeof lostPrompts.getRivalLeads>
+): ReturnType<typeof lostPrompts.getRivalLeads> => read('rivalLeads', args);
+
 /** The platform filter: each prompt and platform's sums over the table's window. */
 export const readPromptPlatformFigures = (
   ...args: Parameters<typeof prompt.getPromptPlatformFigures>
@@ -114,6 +125,17 @@ export const readPromptPlatformFigures = (
 export const readPromptCitationPositions = (
   ...args: Parameters<typeof prompt.getPromptCitationPositions>
 ): ReturnType<typeof prompt.getPromptCitationPositions> => read('citationPositions', args);
+
+/** The Source column and its filter: where each prompt was added from; null when it isn't kept yet. */
+export const readPromptOrigins = (brandId: string): Promise<PromptOrigins | null> =>
+  read('origins', [brandId]);
+
+/** The Fan-outs tab: the range's observed searches. `fresh` after one is tracked. */
+export const readQueryFanout = (
+  brandId: string,
+  options: { days?: number; from?: string; to?: string; fresh?: boolean },
+): Promise<fanout.QueryFanoutData> =>
+  read<PackedFanout>('fanout', [brandId, options]).then(unpackFanout);
 
 /**
  * How many times a failed volumes read is tried again, at once, before the

@@ -1,3 +1,5 @@
+import { WRITING_LIMIT, WRITING_OFF, type WritingRefusal } from '@/lib/prompts/writing-limits';
+
 /**
  * A keyword list's own refusals (#3645, 00731), as the API's codes name
  * them. A plain module, so the `'use server'` actions file
@@ -13,14 +15,13 @@ export const GROUPS_CHANGED = 'groups_changed';
 export type KeywordRefusal =
   | typeof ROUNDS_PER_DAY_USED
   | typeof IMPORTS_PER_DAY_USED
-  | typeof GROUPS_CHANGED;
+  | typeof GROUPS_CHANGED
+  | WritingRefusal;
 
 /** Rounds of writing a brand starts a day, as the API holds it (keyword-groups.js). */
-export const ROUNDS_PER_DAY = 3;
+export const ROUNDS_PER_DAY = 10;
 /** Lists a brand has grouped a day, as the API holds it (keyword-groups.js). */
 export const IMPORTS_PER_DAY = 10;
-/** Groups one model call writes for (keyword-groups.js GROUPS_PER_CALL). */
-const GROUPS_PER_CALL = 5;
 
 const REFUSALS: Record<string, KeywordRefusal> = {
   rounds_per_day: ROUNDS_PER_DAY_USED,
@@ -29,19 +30,11 @@ const REFUSALS: Record<string, KeywordRefusal> = {
   no_groups: GROUPS_CHANGED,
   not_ready: GROUPS_CHANGED,
   running: GROUPS_CHANGED,
+  writing_limit: WRITING_LIMIT,
+  writing_off: WRITING_OFF,
 };
 
 /** The refusal an answer's code names; null for any other failure. */
 export function keywordRefusal(code: unknown): KeywordRefusal | null {
   return typeof code === 'string' && Object.hasOwn(REFUSALS, code) ? REFUSALS[code] : null;
-}
-
-/**
- * What writing `groups` groups takes of the month's AI usage, in percent:
- * the estimate is a full round's, `max` groups, and a round's cost follows
- * its calls.
- */
-export function roundEstimate(full: number, groups: number, max: number): number {
-  const calls = (n: number) => Math.ceil(n / GROUPS_PER_CALL);
-  return max > 0 ? (full * calls(groups)) / calls(max) : full;
 }

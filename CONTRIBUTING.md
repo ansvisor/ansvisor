@@ -16,7 +16,7 @@ Thank you for your interest in contributing to Ansvisor! This guide will help yo
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)
 
-The fastest way to start: the repo has a Dev Container (`.devcontainer/`). A Codespace (or VS Code with the Dev Containers extension) gets Node 20, Yarn, npm and Docker, then runs `bash scripts/quickstart.sh --detach`: a local Supabase with the demo data, the web app on port 3000 and the API on port 8080. Sign in with **`demo@ansvisor.local` / `demo123`**. No API keys needed.
+The fastest way to start: the repo has a Dev Container (`.devcontainer/`). A Codespace (or VS Code with the Dev Containers extension) gets Node 24, Yarn, npm and Docker, then runs `bash scripts/quickstart.sh --detach`: a local Supabase with the demo data, the web app on port 3000 and the API on port 8080. Sign in with **`demo@ansvisor.local` / `demo123`**. No API keys needed.
 
 Choose a 4-core / 16 GB machine. Signing in calls the local Supabase on port 54321 from your browser, so use VS Code (desktop) connected to the Codespace, or run `gh codespace ports forward 3000:3000 54321:54321 8080:8080` on your computer and open http://localhost:3000. After a stopped Codespace restarts, run `bash scripts/quickstart.sh --detach` again. Details: [.devcontainer/README.md](.devcontainer/README.md).
 
@@ -24,7 +24,7 @@ For a setup on your own computer, follow the steps below.
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) >= 20
+- [Node.js](https://nodejs.org/) >= 24
 - A [Supabase](https://supabase.com/) project (URL + anon key)
 - At least one AI provider API key (OpenAI, Google Gemini, Anthropic, Perplexity, or Grok)
 - [Docker](https://www.docker.com/) + Docker Compose (optional, for containerized setup)
@@ -204,6 +204,8 @@ We follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/gith
 
 Dependabot opens one grouped pull request a month for GitHub Actions updates (see `.github/dependabot.yml`); review it like any other PR and check CI before merging.
 
+For the packages in `server/` and `web/` it opens pull requests for security fixes only, never for routine version bumps: one per package for minor and patch versions, one for major versions. The alerts behind them are visible to maintainers only, in the repository's Security tab. A known hole in a package we already use doesn't fail your pull request.
+
 ### Checking links
 
 CI checks the links in this file, the README, `docs/` and `help/`:
@@ -291,6 +293,7 @@ fix(web): correct chart rendering on mobile
 - TypeScript with strict mode enabled
 - ESLint with `eslint-config-next` (core-web-vitals + typescript)
 - Run `yarn lint` before submitting
+- `web/eslint-suppressions.json` lists older `react-hooks` errors, counted per file, so new ones still fail. Don't add to it; after fixing some, run `yarn lint --prune-suppressions`
 - **Prettier owns formatting.** Run `yarn format` before submitting (or enable format-on-save with the repo's Prettier config). CI runs `yarn format:check`, so unformatted code will fail the check — don't hand-format or reformat unrelated lines.
 
 ### Server (`server/`)

@@ -36,27 +36,19 @@ function writeDismissed(brandId: string, dismissed: Record<string, number>) {
   }
 }
 
-/**
- * Rival alerts on Visibility › Overview (Plan v3 item 6), under the summary
- * strip: the competitor that passed the brand's 7-day visibility, by name,
- * with the one thing to do (Recover opens the action the pass raised; Why?
- * opens the signal until it has one), and a competitor the brand overtook
- * this week, with See for the head-to-head. Only a pass that lasted several
- * nightly runs shows, never one day's swing (lib/rival-alerts.ts). Each line
- * closes for a week in this browser. The page reads the signals beside its
- * figures (`result`); nothing shows while it reads, on a failed read, or with
- * nothing to say.
- */
-export function RivalAlerts({
-  brandId,
-  result,
-}: {
-  brandId: string;
-  result: RivalSignalsResult | undefined;
-}) {
-  const t = useTranslations('insights.rivalAlerts');
-  const [dismissed, setDismissed] = useState<Record<string, number>>(() => readDismissed(brandId));
+export interface ShownRivalAlerts {
+  passed: RivalAlert | null;
+  overtook: RivalAlert | null;
+  morePassed: number;
+  close: (alert: RivalAlert) => void;
+}
 
+/** The alerts to show from the page's read, less those the person closed; none while it reads. */
+export function useRivalAlerts(
+  brandId: string,
+  result: RivalSignalsResult | undefined,
+): ShownRivalAlerts {
+  const [dismissed, setDismissed] = useState<Record<string, number>>(() => readDismissed(brandId));
   const alerts = useMemo(() => {
     if (!result?.ok) return null;
     const now = new Date(result.now);
@@ -67,19 +59,37 @@ export function RivalAlerts({
     );
     return pickRivalAlerts(result.signals, result.runs, now, closed);
   }, [result, dismissed]);
-
-  if (!alerts || (!alerts.passed && !alerts.overtook)) return null;
-
   const close = (alert: RivalAlert) => {
     const next = { ...readDismissed(brandId), [alert.signalId]: Date.now() };
     writeDismissed(brandId, next);
     setDismissed(next);
   };
+  return {
+    passed: alerts?.passed ?? null,
+    overtook: alerts?.overtook ?? null,
+    morePassed: alerts?.morePassed ?? 0,
+    close,
+  };
+}
+
+/**
+ * Rival alerts in Visibility › Overview's Highlights (Plan v3 item 6), under
+ * the summary line: the competitor that passed the brand's 7-day visibility, by name,
+ * with the one thing to do (Recover opens the action the pass raised; Why?
+ * opens the signal until it has one), and a competitor the brand overtook
+ * this week, with See for the head-to-head. Only a pass that lasted several
+ * nightly runs shows, never one day's swing (lib/rival-alerts.ts). Each line
+ * closes for a week in this browser. Nothing shows while the page reads the
+ * signals, on a failed read, or with nothing to say.
+ */
+export function RivalAlerts({ alerts }: { alerts: ShownRivalAlerts }) {
+  const t = useTranslations('insights.rivalAlerts');
+  if (!alerts.passed && !alerts.overtook) return null;
 
   return (
-    <section aria-label={t('label')} className="space-y-2" data-rival-alerts="">
+    <section aria-label={t('label')} className="divide-y" data-rival-alerts="">
       {alerts.passed && (
-        <AlertLine tone="down" alert={alerts.passed} onClose={close}>
+        <AlertLine tone="down" alert={alerts.passed} onClose={alerts.close}>
           <AlertText
             title={t('passed', { name: alerts.passed.name })}
             detail={alerts.passed}
@@ -114,7 +124,7 @@ export function RivalAlerts({
         </AlertLine>
       )}
       {alerts.overtook && (
-        <AlertLine tone="up" alert={alerts.overtook} onClose={close}>
+        <AlertLine tone="up" alert={alerts.overtook} onClose={alerts.close}>
           <AlertText
             title={t('overtook', { name: alerts.overtook.name })}
             detail={alerts.overtook}
@@ -152,7 +162,7 @@ function AlertLine({
   return (
     <div
       data-rival-alert={tone === 'down' ? 'passed' : 'overtook'}
-      className="flex items-center gap-3 rounded-lg border bg-card px-4 py-2.5 text-sm"
+      className="flex items-center gap-3 px-4 py-2 text-sm"
     >
       <span
         aria-hidden="true"

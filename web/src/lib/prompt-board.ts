@@ -8,7 +8,7 @@ import type { PromptWorkStatus } from '@/lib/actions/prompt-workflow';
  */
 
 /** Tracked Prompts' views: the table, the Locations view (PROMPT-015b) or the Board. */
-export const PROMPT_LAYOUTS = ['table', 'locations', 'board'] as const;
+export const PROMPT_LAYOUTS = ['table', 'board', 'locations'] as const;
 export type PromptLayout = (typeof PROMPT_LAYOUTS)[number];
 
 /** The Board's columns, left to right; `none` holds the prompts with no work status. */

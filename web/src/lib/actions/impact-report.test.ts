@@ -252,6 +252,7 @@ describe('readImpactReport', () => {
       pages: 2,
       // What those AI sessions bought (growth plan item 11), the other page left out.
       revenue: { current: 199.75, previous: 80 },
+      currency: null,
       purchases: { current: 3, previous: 1 },
     });
     const read = calls.find((c) => c.table === 'ga_ai_traffic_stats' && c.columns !== 'id')!;

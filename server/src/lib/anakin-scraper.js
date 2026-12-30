@@ -18,7 +18,8 @@
  * again: a refused request created no job, so it is never billed twice.
  */
 import { googleLocationFor, parseLocation } from './locations.js';
-import { entityTags, stripEntityMarkup } from './entity-markup.js';
+import { cleanAnswerText } from './answer-text.js';
+import { entityTags } from './entity-markup.js';
 import { logger } from './logger.js';
 import { noteProviderCredits } from './provider-usage.js';
 
@@ -636,9 +637,10 @@ export function parseScraperResponse(job, scraperId, { region } = {}) {
     payload.overview_text ??
     payload.text ??
     '';
+  const citations = toCitations(payload);
   const answer = {
-    text: stripEntityMarkup(typeof markdown === 'string' ? markdown : ''),
-    citations: toCitations(payload),
+    text: cleanAnswerText(typeof markdown === 'string' ? markdown : '', citations),
+    citations,
     model: FIXED_MODELS[scraperId] ?? (payload.model || scraperId),
     // What the answer names, kept to tell when it means another entity (#3533).
     entities: answerEntities(payload, markdown),

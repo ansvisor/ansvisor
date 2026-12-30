@@ -1,11 +1,11 @@
 ---
 title: Signals in the Action Center
 route: /dashboard/action-center/signals
-keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings]
+keywords: [signals, sometimes named, named only sometimes, strengthen your page, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings, added prompts, same prompts]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-27
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.5.0
 approved: true
@@ -24,6 +24,20 @@ The list's white card holds its filters: the categories (Visibility, Citation, M
 ## Findings being watched
 
 Above the cards, a bar lists the findings Ansvisor is still watching, and for a new brand how far its data has come, such as **Collecting data · 3/7 runs**. A finding becomes an action only once its evidence is strong enough: a change in AI answers must last about 3 runs, so a one-night drop is never a task. The bar goes away once nothing is waiting.
+
+## Week against week
+
+A fall or a rise from one week to the next is counted on the prompts asked in both weeks, on the same platform and location: visibility drops, coverage of a topic, a platform's mention rate, a competitor gaining or passing you. Adding, pausing or removing prompts raises no signal on its own. A prompt needs answers on 3 days of the earlier week to be compared, so new prompts join in after about a week.
+
+Because of this, a signal's numbers can differ from Visibility › Overview, which counts every prompt. The signal says **Counted on the prompts asked in both weeks**. Older signals without that line were counted on every prompt.
+
+## Topics you're named in only sometimes
+
+**Sometimes named: …** covers a topic where AI names your brand on some days and leaves it out on others, for at least three of its prompts. Each platform is judged by itself: named in 20 to 80% of the last 30 days' answers, and in under 70% of the last 7 days'. The signal shows both shares and lists the prompts.
+
+You are already close here, so a stronger page is usually a quicker win than a new subject. It feeds **Strengthen your page**, which optimizes the page you have, or creates one when no page of yours is linked or cited.
+
+Prompts named steadily in the last 7 days are never counted. Once fewer than three are left, the signal resolves by itself. A topic that already has a coverage signal, such as **Coverage dropped**, gets only that one.
 
 ## Signal status
 
@@ -52,7 +66,7 @@ The nightly pass also watches AI Traffic & Revenue and raises these signals:
 
 ## Your pages' citations
 
-- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status of Citations › Decay. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.
+- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status under Citations › Change › Falling. A page's addresses count together, with or without the tags AI platforms add. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.
 - **Citations slipping on …**: your page is cited less than the week before, by 30% or more.
 
 ## Source signals

@@ -160,7 +160,7 @@ describe('formatEstimateRange in full numbers', () => {
     expect(formatEstimateRange({ low: 1600, high: 6200 })).toBe('1,600–6,200');
     expect(formatEstimateRange({ low: 800_000, high: 1_200_000 })).toBe('800k–1.2M');
     setFormatLocale('tr');
-    expect(formatEstimateRange({ low: 1_200_000, high: 2_500_000 })).toMatch(/Mn|Mio|milyon/i);
+    expect(formatEstimateRange({ low: 1_200_000, high: 2_500_000 })).toBe('1,2m–2,5m');
   });
 });
 
@@ -179,10 +179,10 @@ describe('formatEstimateRange, compact (Prompts › Volumes)', () => {
     );
   });
 
-  it('uses the language’s own short form: "B" for bin in Turkish', () => {
+  it('uses the language’s own short form: "bin" in Turkish', () => {
     setFormatLocale('tr');
     expect(formatEstimateRange({ low: 78_967, high: 212_346 }, { compact: true })).toMatch(
-      /^79\sB–212,3\sB$/,
+      /^79\sbin–212,3\sbin$/,
     );
   });
 

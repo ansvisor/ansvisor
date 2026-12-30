@@ -23,6 +23,8 @@ export function compareNullsLast(av: number | null, bv: number | null, dir: Sort
  * name so saved sorts and links still sort by it.
  */
 export type AllPromptsSortKey =
+  | 'topic'
+  | 'stage'
   | 'visibility'
   | 'mentions'
   | 'citations'
@@ -33,6 +35,8 @@ export type AllPromptsSortKey =
   | 'lastRun';
 
 export const ALL_PROMPTS_SORT_KEYS: AllPromptsSortKey[] = [
+  'topic',
+  'stage',
   'visibility',
   'mentions',
   'citations',
@@ -45,6 +49,34 @@ export const ALL_PROMPTS_SORT_KEYS: AllPromptsSortKey[] = [
 
 export function isAllPromptsSortKey(value: string | null): value is AllPromptsSortKey {
   return value !== null && (ALL_PROMPTS_SORT_KEYS as string[]).includes(value);
+}
+
+/** The columns whose click gathers equal rows (compareGroups) instead of ranking a figure. */
+export type GroupSortKey = 'topic' | 'stage';
+
+export const isGroupSortKey = (key: AllPromptsSortKey): key is GroupSortKey =>
+  key === 'topic' || key === 'stage';
+
+/** The way a column sorts on its first click: names from A, the funnel from its top, #1 first. */
+export const firstSortDir = (key: AllPromptsSortKey): SortDir =>
+  isGroupSortKey(key) || key === 'position' ? 'asc' : 'desc';
+
+/**
+ * Two rows by their topic's name or their stage (its place in the funnel),
+ * so equal ones sit together: every prompt of the first, then the next's.
+ * Rows with none come last both ways, as compareNullsLast keeps figures.
+ */
+export function compareGroups(
+  av: string | number | null,
+  bv: string | number | null,
+  dir: SortDir,
+): number {
+  if (av === null || bv === null) return av === bv ? 0 : av === null ? 1 : -1;
+  const order =
+    typeof av === 'number' && typeof bv === 'number'
+      ? av - bv
+      : String(av).localeCompare(String(bv), undefined, { sensitivity: 'base', numeric: true });
+  return dir === 'asc' ? order : -order;
 }
 
 /** What a row's sort reads: when the prompt was added, and the figures loaded beside it. */
@@ -69,6 +101,10 @@ export interface PromptSortRow {
 export function promptSortValue(key: AllPromptsSortKey, row: PromptSortRow): number | null {
   const vis = row.visibility;
   switch (key) {
+    // Gathered by compareGroups: no figure of their own.
+    case 'topic':
+    case 'stage':
+      return null;
     case 'visibility':
       return vis ? (vis.score ?? 0) : null;
     case 'mentions':

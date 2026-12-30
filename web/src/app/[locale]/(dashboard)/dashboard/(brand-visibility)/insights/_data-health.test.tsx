@@ -10,6 +10,8 @@ import type {
   RepeatGap,
   RepeatGaps,
 } from '@/lib/data-health';
+import type { RunProgress } from '@/lib/run-progress';
+import { getRunProgress } from '@/lib/visibility-reads';
 import { DataHealthCard } from './_data-health';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -22,6 +24,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 vi.mock('@/lib/visibility-reads', () => ({
   getDataHealth: vi.fn(),
   getRepeatGaps: vi.fn(async () => ({ gaps: [], noOverview: [] })),
+  getRunProgress: vi.fn(async (): Promise<RunProgress | null> => null),
 }));
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
@@ -171,6 +174,24 @@ describe('DataHealthCard', () => {
     );
     expect(container.textContent).toContain('counts the last finished run');
     expect(container.textContent).not.toContain('paused for a while');
+  });
+
+  it('counts the prompts tracked after the run as soon as their answers are in', async () => {
+    const read = vi.fn(async () => health);
+    const run = {
+      runDays: { dayFrom: '2026-11-30', dayTo: '2026-11-30' },
+      lastRunAt: '2026-11-30T03:19:38Z',
+    };
+    const day = { ...filters, datePreset: '24h' as const };
+    await render(read, { filters: day, run });
+    await render(read, { filters: day, run: { ...run, answersUntil: '2026-11-30T13:54:00Z' } });
+    expect(read).toHaveBeenLastCalledWith(
+      BRAND,
+      expect.objectContaining({
+        completeTo: '2026-11-30',
+        askedBefore: '2026-11-30T13:54:00Z',
+      }),
+    );
   });
 
   it('reads 24h before the first run as before', async () => {
@@ -327,5 +348,22 @@ describe('DataHealthCard', () => {
       expect(container.textContent).toContain('98% of expected answers received');
       expect(container.querySelector('[data-testid="repeat-gaps"]')).toBeNull();
     });
+  });
+});
+
+describe('while a run goes on', () => {
+  it('shows how far it is above the table', async () => {
+    vi.mocked(getRunProgress).mockResolvedValueOnce({
+      platforms: [{ id: 'chatgpt-web', label: 'ChatGPT', total: 1250, done: 982 }],
+      prompts: 1250,
+      answered: 982,
+      rows: {},
+    });
+    await render(async () => health);
+    const strip = container.querySelector(
+      '[data-testid="data-health-card"] [data-slot="today-run"]',
+    );
+    expect(strip?.textContent).toContain("Today's answers are arriving · 982 of 1,250.");
+    expect(strip?.textContent).toContain('982/1,250');
   });
 });

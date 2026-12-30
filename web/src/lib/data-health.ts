@@ -47,6 +47,11 @@ export interface DataHealthRun {
   runDays?: { dayFrom?: string; dayTo?: string } | null;
   /** When it finished; null before the first. */
   lastRunAt: string | null;
+  /**
+   * The newest answer in that window: later than the run when prompts were
+   * tracked after it (Track now, a new prompt's first answers).
+   */
+  answersUntil?: string | null;
 }
 
 export interface DataHealthRow {
@@ -92,12 +97,24 @@ export interface DataHealthRpcRow {
   caught_up?: number | string | null;
 }
 
+/** The later of a run's end and the newest answer, as given. */
+function latest(lastRunAt: string, answersUntil?: string | null): string {
+  if (!answersUntil) return lastRunAt;
+  return new Date(answersUntil).getTime() > new Date(lastRunAt).getTime()
+    ? answersUntil
+    : lastRunAt;
+}
+
 /**
  * The page's filters as the read's arguments. Whole-day presets keep their
  * days; all time is open on both ends. 24h counts the last finished run
  * alone (`run`), as every other number on the 24-hour view does: its day(s),
  * all due, from the prompts there were when it ended (owner, 30 Nov 2026:
- * 233 prompts read as 474 expected answers, two days' worth). Before the
+ * 233 prompts read as 474 expected answers, two days' worth). Prompts tracked
+ * after the run join it as their answers land, up to the newest one: a brand
+ * that tracked 200 more in the afternoon still read as its first 51 until the
+ * next morning, and while the next run went on. When that reaches a later day, only the run's own days are
+ * due; the later day's cells count once answered. Before the
  * brand's first run, the two UTC days a rolling 24 hours touches, today's
  * cells counting once answered.
  */
@@ -111,11 +128,12 @@ export function dataHealthArgs(
   const runFrom = run?.runDays?.dayFrom;
   const runTo = run?.runDays?.dayTo;
   if (f.datePreset === '24h' && runFrom && runTo && run?.lastRunAt) {
+    const runDay = new Date(run.lastRunAt).toISOString().slice(0, 10);
     return {
       dayFrom: runFrom,
       dayTo: runTo,
-      completeTo: runTo,
-      askedBefore: run.lastRunAt,
+      completeTo: runDay < runTo ? runDay : runTo,
+      askedBefore: latest(run.lastRunAt, run.answersUntil),
       region: f.region || undefined,
       topicId: f.topic || undefined,
       ...(f.stage ? { stage: f.stage } : {}),

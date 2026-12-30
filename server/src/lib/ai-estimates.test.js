@@ -43,14 +43,14 @@ describe('aiEstimateCosts', () => {
       inputTokens: 5_000,
       outputTokens: 3_000,
     });
-    // Growth: 250 prompts, 50 groups of 5 in 10 calls; 83 groups of 3 in 17.
+    // Growth: 100 prompts, 20 groups of 5 in 4 calls; 33 groups of 3 in 7.
     const growth = aiEstimateCosts({ plan: { limits: { maxPrompts: 250 } } });
-    expect(growth.keywordImport5).toBeCloseTo(10 * call, 6);
-    expect(growth.keywordImport3).toBeCloseTo(17 * call, 6);
-    // A trial without a card: 25 prompts, one call.
+    expect(growth.keywordImport5).toBeCloseTo(4 * call, 6);
+    expect(growth.keywordImport3).toBeCloseTo(7 * call, 6);
+    // A trial without a card: 50 prompts, two calls.
     const noCard = aiEstimateCosts({ plan: { noCardTrial: true, trial: true, limits: {} } });
-    expect(noCard.keywordImport5).toBeCloseTo(call, 6);
-    // About half a percent of Growth's budget, as the window rounds to "under 1%".
+    expect(noCard.keywordImport5).toBeCloseTo(2 * call, 6);
+    // Well under a percent of Growth's budget, as the window rounds to "under 1%".
     expect((growth.keywordImport5 * 100) / 25).toBeLessThan(1);
     // Without a plan, no keyword import estimate.
     expect(aiEstimateCosts()).not.toHaveProperty('keywordImport5');

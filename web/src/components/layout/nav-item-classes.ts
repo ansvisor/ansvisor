@@ -32,15 +32,13 @@ export const NAV_ACTIVE_PARENT =
 export const NAV_HOVER = 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
 
 /**
- * A menu group's title (ANALYTICS, EXECUTION): near-black and semibold in
- * light mode, so the sections read at a glance on the menu (owner,
- * 7 Dec 2026, option D); its hint line stays grey. Dark mode keeps it grey.
+ * A menu group's title (Analytics & Data, Execution), written as it is, not in
+ * capitals (owner, 30 Dec 2026): near-black and semibold in light mode, so
+ * the sections read at a glance on the menu (owner, 7 Dec 2026, option D). Dark mode has it in the gold
+ * of Guide's edge (owner, 28 Dec 2026): in grey it was lost among the items.
  */
 export const NAV_GROUP_TITLE =
-  'text-xs font-semibold uppercase tracking-wider text-foreground dark:font-medium dark:text-muted-foreground';
-
-/** The quieter line under a menu group's title: what the group helps a team do. */
-export const NAV_GROUP_HINT = 'text-[11px] leading-4 text-muted-foreground';
+  'text-[12.5px] font-semibold text-foreground dark:font-medium dark:text-gold';
 
 /**
  * A menu item's row: its icon and label and the room around them. The
@@ -49,6 +47,14 @@ export const NAV_GROUP_HINT = 'text-[11px] leading-4 text-muted-foreground';
  */
 export const NAV_ITEM =
   'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors';
+
+/**
+ * A row at the menu's foot (Guide, Chat, Integrations, MCP) is as tall as
+ * icons alone as it is with its name: a menu that opens under the pointer
+ * must not move another row there (28 Dec 2026: a click on Integrations'
+ * icon opened Chat). Everything under these rows keeps its height too.
+ */
+export const FOOT_ROW = 'min-h-8';
 
 /** The menu's bottom row of buttons (collapse, theme, pin): the items' gray, not the button's black. */
 export const MENU_BOTTOM_BUTTON =

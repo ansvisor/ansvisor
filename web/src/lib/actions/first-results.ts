@@ -5,10 +5,13 @@ import { FIRST_PROMPTS, firstAnswersOf, type FirstAnswers } from '@/lib/onboardi
 import {
   FIRST_DAYS_MS,
   FIRST_RESULTS_MAX_ANSWERS,
+  FIRST_RESULTS_PAGE,
+  NOT_AN_ANSWER,
   firstAnswerOf,
+  latestAnswers,
   summarizeFirstResults,
-  type FirstAnswer,
   type FirstAnswerRow,
+  type FirstPrompt,
   type FirstResults,
 } from '@/lib/first-results';
 
@@ -16,24 +19,64 @@ import {
  * A brand's first results for Tracked Prompts (summarizeFirstResults), from
  * its answers of the last FIRST_DAYS_MS. Read as the caller, under row-level
  * security: a brand they can't see has no answers. Only asked for while the
- * brand is in its first days, when its answers are few; at most
- * FIRST_RESULTS_MAX_ANSWERS of them.
+ * brand is in its first days. A brand that starts with over a thousand
+ * prompts has thousands of answers by then: they are counted by the database
+ * and read a page at a time, so the line never stops at the read's row cap.
+ * Its active prompts are read too, for how many answers they are due.
  */
 export async function getFirstResults(brandId: string): Promise<FirstResults> {
   const supabase = await dbClient();
   const since = new Date(Date.now() - FIRST_DAYS_MS).toISOString();
-  const { data, error } = await supabase
-    .from('prompt_results')
-    .select('prompt_id, mention_count, mention_position, competitor_mentions')
-    .eq('brand_id', brandId)
-    .neq('platform', 'chatgpt-shopping')
-    .gte('created_at', since)
-    .not('prompt_id', 'is', null)
-    .order('created_at', { ascending: false })
-    .limit(FIRST_RESULTS_MAX_ANSWERS);
-  if (error) throw new Error(error.message);
-  const answers: FirstAnswer[] = ((data ?? []) as FirstAnswerRow[]).map(firstAnswerOf);
-  return summarizeFirstResults(answers);
+  // Answers that arrive meanwhile wait for the next read, so the pages don't shift.
+  const until = new Date().toISOString();
+  const promptPage = async (from: number, counted: boolean) => {
+    const { data, error, count } = await supabase
+      .from('prompts')
+      .select(
+        'id, platforms, regions, prompt_sets!inner(brand_id)',
+        counted ? { count: 'exact' } : undefined,
+      )
+      .eq('prompt_sets.brand_id', brandId)
+      .eq('is_active', true)
+      .order('id')
+      .range(from, from + FIRST_RESULTS_PAGE - 1);
+    if (error) throw new Error(error.message);
+    return { rows: (data ?? []) as FirstPrompt[], count: count ?? 0 };
+  };
+  const answerPage = async (from: number, counted: boolean) => {
+    const { data, error, count } = await supabase
+      .from('prompt_results')
+      .select(
+        'prompt_id, platform, region, mention_count, mention_position, competitor_mentions',
+        counted ? { count: 'exact' } : undefined,
+      )
+      .eq('brand_id', brandId)
+      .neq('platform', NOT_AN_ANSWER)
+      .gte('created_at', since)
+      .lte('created_at', until)
+      .not('prompt_id', 'is', null)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, from + FIRST_RESULTS_PAGE - 1);
+    if (error) throw new Error(error.message);
+    return { rows: (data ?? []) as Row[], count: count ?? 0 };
+  };
+  const [prompts, answers] = await Promise.all([readPages(promptPage), readPages(answerPage)]);
+  return summarizeFirstResults(latestAnswers(answers, prompts).map(firstAnswerOf), prompts);
+}
+
+type Row = FirstAnswerRow & { platform: string; region: string | null };
+
+/** Every page of a read: the first with the count, then the rest together. */
+async function readPages<R>(
+  page: (from: number, counted: boolean) => Promise<{ rows: R[]; count: number }>,
+): Promise<R[]> {
+  const first = await page(0, true);
+  const total = Math.min(first.count, FIRST_RESULTS_MAX_ANSWERS);
+  const starts: number[] = [];
+  for (let from = FIRST_RESULTS_PAGE; from < total; from += FIRST_RESULTS_PAGE) starts.push(from);
+  const rest = await Promise.all(starts.map((from) => page(from, false)));
+  return [first, ...rest].flatMap((read) => read.rows);
 }
 
 /**
@@ -60,7 +103,7 @@ export async function getFirstAnswers(brandId: string): Promise<FirstAnswers> {
     .eq('brand_id', brandId)
     .in('prompt_id', ids)
     .order('created_at', { ascending: false })
-    .limit(FIRST_RESULTS_MAX_ANSWERS);
+    .limit(FIRST_RESULTS_PAGE);
   if (answers.error) throw new Error(answers.error.message);
   return firstAnswersOf(ids, answers.data ?? [], Date.now());
 }

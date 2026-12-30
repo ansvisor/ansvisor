@@ -1,4 +1,4 @@
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { cleanAnswerText } from '@/lib/answer-text';
 
 /**
  * An AI answer's Markdown as one line of plain text, for a short passage
@@ -10,7 +10,7 @@ import { stripEntityMarkup } from '@/lib/entity-markup';
  */
 export function markdownToPlainText(markdown: string): string {
   return (
-    stripEntityMarkup(markdown)
+    cleanAnswerText(markdown)
       // Images and links keep their words.
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/\[([^\]]*)\]\([^)]+\)/g, '$1')
@@ -21,8 +21,12 @@ export function markdownToPlainText(markdown: string): string {
       .replace(/^[ \t]*[-*+][ \t]+/gm, '')
       .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, '')
       .replace(/\|/g, ' ')
-      // An escaped character reads as itself; a bare emphasis mark goes.
-      .replace(/\\([\\`*_{}[\]()#+\-.!>~])|[*_`]+/g, (_, escaped?: string) => escaped ?? '')
+      // An escaped character reads as itself; a bare emphasis mark goes, but
+      // not an underscore inside a word ("utm_source").
+      .replace(
+        /\\([\\`*_{}[\]()#+\-.!>~])|[*`]+|(?<![\p{L}\p{N}_])_+|_+(?![\p{L}\p{N}_])/gu,
+        (_, escaped?: string) => escaped ?? '',
+      )
       .replace(/\s+/g, ' ')
       .trim()
   );

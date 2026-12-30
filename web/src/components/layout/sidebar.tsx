@@ -8,12 +8,11 @@ import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
-import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
+import { childRowId, FOOT_GROUP, groupKey, SECTIONS } from '@/lib/menu-layout';
 import { saveChatMenuOpen } from '@/lib/actions/chat-prefs';
 import {
   activeChildHref,
   CHAT_AGENTIC_HREF,
-  CHAT_FOOT_ITEM,
   CHAT_HREF,
   childLinkHref,
   dashboardNavBadge,
@@ -47,8 +46,10 @@ import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { NavIcon } from '@/components/layout/nav-icon';
-import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
-import { FootNavLink } from '@/components/layout/foot-nav-link';
+import { FootRow } from '@/components/layout/foot-row';
+import { HiddenRows } from '@/components/layout/hidden-rows';
+import { MenuRow } from '@/components/layout/menu-row';
+import { areaHref, useArrangedMenu } from '@/components/layout/use-arranged-menu';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
@@ -57,17 +58,25 @@ import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout
 import { TabSignal } from '@/components/layout/tab-signal';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { KeyboardShortcutsDialog } from '@/components/layout/keyboard-shortcuts-dialog';
-import { ChevronDown, ChevronsLeft, ChevronsRight, Crown, Lock, Pin } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
+  Crown,
+  Lock,
+  Pin,
+  Settings2,
+} from 'lucide-react';
 import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
+import { NavGroupHeading } from './nav-group-heading';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
 import {
   MENU_BOTTOM_BUTTON as BOTTOM_BUTTON,
   NAV_ACTIVE,
   NAV_ACTIVE_PARENT,
-  NAV_GROUP_HINT,
-  NAV_GROUP_TITLE,
   NAV_HOVER,
   NAV_ITEM,
 } from './nav-item-classes';
@@ -167,7 +176,7 @@ function handleNavKeys(e: React.KeyboardEvent<HTMLElement>) {
 const noSubscription = () => () => {};
 
 export function Sidebar({
-  initialCollapsed = true,
+  initialCollapsed = false,
 }: {
   /** The pinned state the browser keeps, as its cookie told the server (sidebar-cookie). */
   initialCollapsed?: boolean;
@@ -248,6 +257,11 @@ export function Sidebar({
   // A menu of its own opens a narrow sidebar over the page, except on Chat: its
   // place there holds Chat's menu, shown or not by Chat's own switch.
   const compact = isCollapsed && !(peeking && canPeek) && !(menuOpen && !onChat);
+  // The person arranges their menu: its rows show the grip and the eye. Only
+  // from the button at the foot, so they aren't in the way every day.
+  const [arranging, setArranging] = useState(false);
+  const canArrange = !compact && !onChat && !onSettings;
+  const editing = arranging && canArrange;
   const t = useTranslations('nav');
   const { canUse, requiredPlanFor, isCloud } = useFeatureGate();
   // Probe once per session whether the org has a provider key for Chat.
@@ -283,12 +297,25 @@ export function Sidebar({
     isCloud,
   });
   const setChatSlot = useChatRailStore((s) => s.setSlot);
-  const visibleNav = visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)
+  const allowedNav = visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => !(showModes && item.href === CHAT_HREF)),
     }))
     .filter((group) => group.items.length > 0);
+  // As the person arranged it: their order, and without what they hid.
+  const menu = useArrangedMenu({
+    groups: allowedNav,
+    childrenOf: (item) => visibleNavChildren(item, hiddenSections, childGates),
+    chat: showModes,
+    mcp: showsConnectAiApps(hiddenSections),
+    chatAgentic,
+  });
+  const visibleNav = menu.groups;
+  // Every row of a group in the menu's own order, hidden ones too: what a move is counted in.
+  const rowsOf = (key: string) =>
+    allowedNav.find((group) => groupKey(group) === key)?.items.map((item) => item.href) ?? [];
+  const sections = allowedNav.filter((group) => group.title).map(groupKey);
   // The menu's dots and the Action Center's count.
   const dots = useMenuDots(nav, compact);
   // Each area's pages show under it while it is open (owner, 2026-12-16): the
@@ -561,283 +588,317 @@ export function Sidebar({
               {onSettings ? (
                 <SidebarSettingsMenu compact={compact} prefetchOnIntent={prefetchOnIntent} />
               ) : (
-                visibleNav.map((group, i) => (
-                  <div
-                    key={i}
-                    // The guided start points at it (lib/onboarding/guide).
-                    data-guide={group.title === 'Execution' ? 'execution' : undefined}
-                    className="mb-4"
-                  >
-                    {/* A titled group's label. Groups don't fold: the menu is short,
-                every area one line. Icons alone (compact) have no titles. */}
-                    {group.title && !compact && (
-                      <div
-                        data-nav-group={group.title}
-                        className={cn(
-                          'px-2',
-                          NAV_GROUP_TITLE,
-                          !getDashboardNavGroupHint(group.title, t) && 'mb-1',
-                        )}
-                      >
-                        {getDashboardNavGroupLabel(group.title, t)}
-                      </div>
-                    )}
-                    {/* What the group helps a team do, on a quieter line under the title. */}
-                    {group.title && !compact && getDashboardNavGroupHint(group.title, t) && (
-                      <div
-                        data-nav-group-hint={group.title}
-                        className={cn('mb-1.5 px-2', NAV_GROUP_HINT)}
-                      >
-                        {getDashboardNavGroupHint(group.title, t)}
-                      </div>
-                    )}
-                    {/* A group with no title has no header to set it apart, so it
+                visibleNav.map((shown, i) => {
+                  const body = (
+                    <>
+                      {/* A group with no title has no header to set it apart, so it
                 carries a rule instead — without one its items read as the tail
                 of the group above. The first group needs neither: nothing
                 precedes it. */}
-                    {!group.title && i > 0 && <Separator className="mb-2" />}
-                    {group.title && compact && i > 0 && <Separator className="my-2" />}
-                    <nav id={`nav-group-${i}`} className="space-y-0.5">
-                      {group.items.map((item) => {
-                        const href = navItemHref(item, chatAgentic);
-                        const isActive = isNavItemActive(item, pathname, href);
-                        const label = getDashboardNavLabel(item.title, t);
-                        // The entries this person's menu shows (menu access).
-                        const children = visibleNavChildren(item, hiddenSections, childGates);
+                      {!shown.title && i > 0 && <Separator className="mb-2" />}
+                      {shown.title && compact && i > 0 && <Separator className="my-2" />}
+                      <nav id={`nav-group-${i}`} className="space-y-0.5">
+                        {shown.items.map((item) => {
+                          const href = navItemHref(item, chatAgentic);
+                          const isActive = isNavItemActive(item, pathname, href);
+                          const label = getDashboardNavLabel(item.title, t);
+                          // The entries this person's menu shows (menu access).
+                          const allChildren = visibleNavChildren(item, hiddenSections, childGates);
+                          const children = menu.pagesOf(item);
+                          const group = groupKey(shown);
+                          const row = {
+                            id: item.href,
+                            group,
+                            rows: rowsOf(group),
+                            label,
+                            editing,
+                          };
 
-                        // Chat's own badge: "Set up" when the org has no provider key for
-                        // it (cloud only, never with the new Chat on).
-                        const effectiveBadge = dashboardNavBadge(item, { chatAgentic, chatSetUp });
+                          // Chat's own badge: "Set up" when the org has no provider key for
+                          // it (cloud only, never with the new Chat on).
+                          const effectiveBadge = dashboardNavBadge(item, {
+                            chatAgentic,
+                            chatSetUp,
+                          });
 
-                        const isLocked =
-                          isCloud && item.requiredFeature != null && !canUse(item.requiredFeature);
-                        // Its dot (a locked item has none): its own, or its pages' strongest.
-                        const dot = dots.itemDot(item);
+                          const isLocked =
+                            isCloud &&
+                            item.requiredFeature != null &&
+                            !canUse(item.requiredFeature);
+                          // Its dot (a locked item has none): its own, or its pages' strongest.
+                          const dot = dots.itemDot(item);
 
-                        if (isLocked) {
-                          return (
+                          if (isLocked) {
+                            return (
+                              <MenuRow key={item.href} {...row}>
+                                <span
+                                  className={cn(
+                                    'flex cursor-not-allowed items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground/50',
+                                    compact && 'justify-center',
+                                  )}
+                                  title={
+                                    compact
+                                      ? `${label} (${requiredPlanFor(item.requiredFeature!)})`
+                                      : undefined
+                                  }
+                                >
+                                  <item.icon className="h-4 w-4 shrink-0" />
+                                  {!compact && (
+                                    <>
+                                      <span className="flex-1 truncate">{label}</span>
+                                      <Badge
+                                        variant="outline"
+                                        className="ms-auto h-5 shrink-0 gap-0.5 px-1.5 text-[10px] font-normal"
+                                      >
+                                        <Crown className="h-2.5 w-2.5" />
+                                        {requiredPlanFor(item.requiredFeature!)}
+                                      </Badge>
+                                    </>
+                                  )}
+                                  {compact && (
+                                    <Lock className="absolute end-1 top-1 h-2.5 w-2.5 text-muted-foreground/40" />
+                                  )}
+                                </span>
+                              </MenuRow>
+                            );
+                          }
+
+                          const ownSection = menuSectionOf(item.href);
+                          const linkHref =
+                            allChildren.length > 0 && ownSection && hiddenSections.has(ownSection)
+                              ? (children[0] ?? allChildren[0]).href
+                              : areaHref(href, allChildren, children);
+                          // Its pages, shown under it while it is open (not as icons alone).
+                          const hasPages = !compact && children.length > 0;
+                          const pagesOpen = hasPages && isAreaOpen(item.href);
+                          const currentChild = pagesOpen
+                            ? activeChildHref(children, pathname, searchParams.toString())
+                            : null;
+                          // Open, its pages carry their own dots; closed, it carries theirs.
+                          const rowDot = pagesOpen ? null : dot;
+                          // Icons only, the item's name says its dot ("Visibility, New results").
+                          const iconName = compact && dot ? dotLabel(dot, label) : undefined;
+                          const name =
+                            iconName ??
+                            (compact
+                              ? effectiveBadge
+                                ? `${label} (${effectiveBadge})`
+                                : label
+                              : undefined);
+                          const linkProps = {
+                            'data-nav-item': 'link',
+                            // The page shown is its entry when one is open under it.
+                            'aria-current':
+                              isActive && !currentChild ? ('page' as const) : undefined,
+                            // Icons alone: the link's name, as its tooltip says it.
+                            'aria-label': name,
+                            onClick: rowDot ? () => dots.clicked(rowDot, compact) : undefined,
+                          };
+                          const content = (
                             <span
-                              key={item.href}
                               className={cn(
-                                'flex cursor-not-allowed items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground/50',
+                                NAV_ITEM,
+                                isActive
+                                  ? currentChild
+                                    ? NAV_ACTIVE_PARENT
+                                    : NAV_ACTIVE
+                                  : cn('text-muted-foreground', NAV_HOVER),
                                 compact && 'justify-center',
+                                iconName && 'relative',
+                                // Room for its chevron.
+                                hasPages && 'pe-8',
                               )}
-                              title={
-                                compact
-                                  ? `${label} (${requiredPlanFor(item.requiredFeature!)})`
-                                  : undefined
-                              }
+                              title={name}
                             >
-                              <item.icon className="h-4 w-4 shrink-0" />
+                              <NavIcon icon={item.icon} />
+                              {iconName && dot && (
+                                <MenuDot dot={dot} className={cn(ICON_DOT, 'start-7')} />
+                              )}
                               {!compact && (
                                 <>
-                                  <span className="flex-1 truncate">{label}</span>
-                                  <Badge
-                                    variant="outline"
-                                    className="ms-auto h-5 shrink-0 gap-0.5 px-1.5 text-[10px] font-normal"
-                                  >
-                                    <Crown className="h-2.5 w-2.5" />
-                                    {requiredPlanFor(item.requiredFeature!)}
-                                  </Badge>
+                                  <span className={rowDot ? 'truncate' : 'flex-1 truncate'}>
+                                    {label}
+                                  </span>
+                                  {rowDot && <MenuDot dot={rowDot} className="me-auto" />}
+                                  {effectiveBadge && (
+                                    <Badge
+                                      variant="secondary"
+                                      className="ms-auto h-5 shrink-0 px-1.5 text-[10px] font-normal"
+                                    >
+                                      {effectiveBadge}
+                                    </Badge>
+                                  )}
+                                  {item.newPill && (
+                                    <NewPill
+                                      className="ms-auto"
+                                      label={
+                                        adsEarlyAccess && item.requiresAds
+                                          ? t('adsEarlyAccess')
+                                          : undefined
+                                      }
+                                    />
+                                  )}
                                 </>
-                              )}
-                              {compact && (
-                                <Lock className="absolute end-1 top-1 h-2.5 w-2.5 text-muted-foreground/40" />
                               )}
                             </span>
                           );
-                        }
-
-                        const ownSection = menuSectionOf(item.href);
-                        const linkHref =
-                          children.length > 0 && ownSection && hiddenSections.has(ownSection)
-                            ? children[0].href
-                            : href;
-                        // Its pages, shown under it while it is open (not as icons alone).
-                        const hasPages = !compact && children.length > 0;
-                        const pagesOpen = hasPages && isAreaOpen(item.href);
-                        const currentChild = pagesOpen
-                          ? activeChildHref(children, pathname, searchParams.toString())
-                          : null;
-                        // Open, its pages carry their own dots; closed, it carries theirs.
-                        const rowDot = pagesOpen ? null : dot;
-                        // Icons only, the item's name says its dot ("Visibility, New results").
-                        const iconName = compact && dot ? dotLabel(dot, label) : undefined;
-                        const name =
-                          iconName ??
-                          (compact
-                            ? effectiveBadge
-                              ? `${label} (${effectiveBadge})`
-                              : label
-                            : undefined);
-                        const linkProps = {
-                          'data-nav-item': 'link',
-                          // The page shown is its entry when one is open under it.
-                          'aria-current': isActive && !currentChild ? ('page' as const) : undefined,
-                          // Icons alone: the link's name, as its tooltip says it.
-                          'aria-label': name,
-                          onClick: rowDot ? () => dots.clicked(rowDot, compact) : undefined,
-                        };
-                        const content = (
-                          <span
-                            className={cn(
-                              NAV_ITEM,
-                              isActive
-                                ? currentChild
-                                  ? NAV_ACTIVE_PARENT
-                                  : NAV_ACTIVE
-                                : cn('text-muted-foreground', NAV_HOVER),
-                              compact && 'justify-center',
-                              iconName && 'relative',
-                              // Room for its chevron.
-                              hasPages && 'pe-8',
-                            )}
-                            title={name}
-                          >
-                            <NavIcon icon={item.icon} />
-                            {iconName && dot && (
-                              <MenuDot dot={dot} className={cn(ICON_DOT, 'start-7')} />
-                            )}
-                            {!compact && (
-                              <>
-                                <span className={rowDot ? 'truncate' : 'flex-1 truncate'}>
-                                  {label}
-                                </span>
-                                {rowDot && <MenuDot dot={rowDot} className="me-auto" />}
-                                {effectiveBadge && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="ms-auto h-5 shrink-0 px-1.5 text-[10px] font-normal"
-                                  >
-                                    {effectiveBadge}
-                                  </Badge>
-                                )}
-                                {item.newPill && (
-                                  <NewPill
-                                    className="ms-auto"
-                                    label={
-                                      adsEarlyAccess && item.requiresAds
-                                        ? t('adsEarlyAccess')
-                                        : undefined
-                                    }
+                          // Visibility keeps the date range, engine, country and topic
+                          // from one of its tabs to another, as its tabs do; Prompts
+                          // carries its own across its sections.
+                          const carry =
+                            item.href === PROMPTS_BASE && pathname.startsWith(PROMPTS_BASE)
+                              ? carriedParams(searchParams.toString())
+                              : '';
+                          const visibilityTab = brandVisibilityTabOf(linkHref);
+                          const link = visibilityTab ? (
+                            <BrandVisibilityTabLink
+                              tab={visibilityTab}
+                              {...prefetchOnIntent(linkHref)}
+                              {...linkProps}
+                            >
+                              {content}
+                            </BrandVisibilityTabLink>
+                          ) : (
+                            <Link
+                              href={`${linkHref}${carry}`}
+                              {...prefetchOnIntent(`${linkHref}${carry}`)}
+                              {...linkProps}
+                            >
+                              {content}
+                            </Link>
+                          );
+                          if (!hasPages) {
+                            return (
+                              <MenuRow key={item.href} {...row}>
+                                {link}
+                              </MenuRow>
+                            );
+                          }
+                          const pagesId = `nav-pages-${item.href.replace(/\W+/g, '-')}`;
+                          return (
+                            <div key={item.href}>
+                              <MenuRow {...row} chevron>
+                                {link}
+                                <button
+                                  type="button"
+                                  aria-expanded={pagesOpen}
+                                  aria-controls={pagesOpen ? pagesId : undefined}
+                                  aria-label={t('toggleSubmenu', { label })}
+                                  onClick={() => setAreaOpen(item.href, !pagesOpen)}
+                                  className="absolute end-1 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                                >
+                                  <ChevronDown
+                                    aria-hidden
+                                    className={cn(
+                                      'size-3.5 transition-transform',
+                                      !pagesOpen && '-rotate-90 rtl:rotate-90',
+                                    )}
                                   />
-                                )}
-                              </>
-                            )}
-                          </span>
-                        );
-                        // Visibility keeps the date range, engine, country and topic
-                        // from one of its tabs to another, as its tabs do; Prompts
-                        // carries its own across its sections.
-                        const carry =
-                          item.href === PROMPTS_BASE && pathname.startsWith(PROMPTS_BASE)
-                            ? carriedParams(searchParams.toString())
-                            : '';
-                        const visibilityTab = brandVisibilityTabOf(linkHref);
-                        const link = visibilityTab ? (
-                          <BrandVisibilityTabLink
-                            key={item.href}
-                            tab={visibilityTab}
-                            {...prefetchOnIntent(linkHref)}
-                            {...linkProps}
-                          >
-                            {content}
-                          </BrandVisibilityTabLink>
-                        ) : (
-                          <Link
-                            key={item.href}
-                            href={`${linkHref}${carry}`}
-                            {...prefetchOnIntent(`${linkHref}${carry}`)}
-                            {...linkProps}
-                          >
-                            {content}
-                          </Link>
-                        );
-                        if (!hasPages) return link;
-                        const pagesId = `nav-pages-${item.href.replace(/\W+/g, '-')}`;
-                        return (
-                          <div key={item.href}>
-                            <div className="relative">
-                              {link}
-                              <button
-                                type="button"
-                                aria-expanded={pagesOpen}
-                                aria-controls={pagesOpen ? pagesId : undefined}
-                                aria-label={t('toggleSubmenu', { label })}
-                                onClick={() => setAreaOpen(item.href, !pagesOpen)}
-                                className="absolute end-1 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                              >
-                                <ChevronDown
-                                  aria-hidden
-                                  className={cn(
-                                    'size-3.5 transition-transform',
-                                    !pagesOpen && '-rotate-90 rtl:rotate-90',
-                                  )}
-                                />
-                              </button>
+                                </button>
+                              </MenuRow>
+                              {pagesOpen && (
+                                <ul
+                                  id={pagesId}
+                                  data-nav-pages={item.href}
+                                  className="mt-0.5 mb-1 ms-[15px] space-y-0.5 border-s ps-3"
+                                >
+                                  {children.map((child) => {
+                                    const childActive = child.href === currentChild;
+                                    const childDot = dots.dotOf(child.href);
+                                    const childBody = (
+                                      <>
+                                        <span className={childDot ? 'truncate' : 'flex-1 truncate'}>
+                                          {getDashboardNavLabel(child.title, t)}
+                                        </span>
+                                        {childDot && <MenuDot dot={childDot} className="me-auto" />}
+                                      </>
+                                    );
+                                    const childProps = {
+                                      'data-nav-item': 'child',
+                                      'aria-current': childActive ? ('page' as const) : undefined,
+                                      className: cn(
+                                        NAV_CHILD,
+                                        childActive
+                                          ? NAV_ACTIVE
+                                          : cn('text-muted-foreground', NAV_HOVER),
+                                      ),
+                                      onClick: childDot
+                                        ? () => dots.clicked(childDot, false)
+                                        : undefined,
+                                    };
+                                    const tab = brandVisibilityTabOf(child.href);
+                                    const childHref = `${childLinkHref(child, pathname)}${carry}`;
+                                    return (
+                                      <li key={child.href}>
+                                        <MenuRow
+                                          editing={editing}
+                                          id={childRowId(item, child)}
+                                          group={item.href}
+                                          rows={allChildren.map((each) => childRowId(item, each))}
+                                          label={getDashboardNavLabel(child.title, t)}
+                                        >
+                                          {tab ? (
+                                            <BrandVisibilityTabLink
+                                              tab={tab}
+                                              {...prefetchOnIntent(child.href)}
+                                              {...childProps}
+                                            >
+                                              {childBody}
+                                            </BrandVisibilityTabLink>
+                                          ) : (
+                                            <Link
+                                              href={childHref}
+                                              {...prefetchOnIntent(childHref)}
+                                              {...childProps}
+                                            >
+                                              {childBody}
+                                            </Link>
+                                          )}
+                                        </MenuRow>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              )}
                             </div>
-                            {pagesOpen && (
-                              <ul
-                                id={pagesId}
-                                data-nav-pages={item.href}
-                                className="mt-0.5 mb-1 ms-[15px] space-y-0.5 border-s ps-3"
-                              >
-                                {children.map((child) => {
-                                  const childActive = child.href === currentChild;
-                                  const childDot = dots.dotOf(child.href);
-                                  const childBody = (
-                                    <>
-                                      <span className={childDot ? 'truncate' : 'flex-1 truncate'}>
-                                        {getDashboardNavLabel(child.title, t)}
-                                      </span>
-                                      {childDot && <MenuDot dot={childDot} className="me-auto" />}
-                                    </>
-                                  );
-                                  const childProps = {
-                                    'data-nav-item': 'child',
-                                    'aria-current': childActive ? ('page' as const) : undefined,
-                                    className: cn(
-                                      NAV_CHILD,
-                                      childActive
-                                        ? NAV_ACTIVE
-                                        : cn('text-muted-foreground', NAV_HOVER),
-                                    ),
-                                    onClick: childDot
-                                      ? () => dots.clicked(childDot, false)
-                                      : undefined,
-                                  };
-                                  const tab = brandVisibilityTabOf(child.href);
-                                  const childHref = `${childLinkHref(child, pathname)}${carry}`;
-                                  return (
-                                    <li key={child.href}>
-                                      {tab ? (
-                                        <BrandVisibilityTabLink
-                                          tab={tab}
-                                          {...prefetchOnIntent(child.href)}
-                                          {...childProps}
-                                        >
-                                          {childBody}
-                                        </BrandVisibilityTabLink>
-                                      ) : (
-                                        <Link
-                                          href={childHref}
-                                          {...prefetchOnIntent(childHref)}
-                                          {...childProps}
-                                        >
-                                          {childBody}
-                                        </Link>
-                                      )}
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </nav>
-                  </div>
-                ))
+                          );
+                        })}
+                      </nav>
+                    </>
+                  );
+                  return (
+                    <div
+                      key={groupKey(shown)}
+                      // The guided start points at it (lib/onboarding/guide).
+                      data-guide={shown.title === 'Execution' ? 'execution' : undefined}
+                      className="mb-4"
+                    >
+                      {/* A titled group's label. Groups don't fold: the menu is short,
+                          every area one line. Icons alone (compact) have no titles. */}
+                      {shown.title && !compact ? (
+                        <MenuRow
+                          id={groupKey(shown)}
+                          group={SECTIONS}
+                          rows={sections}
+                          editing={editing}
+                          label={getDashboardNavGroupLabel(shown.title, t)}
+                          heading={
+                            <NavGroupHeading
+                              group={shown.title}
+                              label={getDashboardNavGroupLabel(shown.title, t)}
+                              hint={getDashboardNavGroupHint(shown.title, t)}
+                              className="px-2"
+                            />
+                          }
+                        >
+                          {body}
+                        </MenuRow>
+                      ) : (
+                        body
+                      )}
+                    </div>
+                  );
+                })
               )}
             </ScrollArea>
           </>
@@ -856,14 +917,40 @@ export function Sidebar({
               </Link>
             </p>
           )}
-          <FootNavLink item={GUIDE_NAV_ITEM} compact={compact} highlight />
-          {showModes && <FootNavLink item={CHAT_FOOT_ITEM} compact={compact} />}
-          {/* Off the viewer's menu (menu access), only the button goes: MCP still works. */}
-          {showsConnectAiApps(hiddenSections) && <ConnectAiAppsItem compact={compact} />}
-          {/* Collapse, theme and pin, side by side (one under another as icons
-              alone). Named for screen readers only: the owner asked for no
+          {/* What the person hid, one press away. */}
+          {!compact && !onChat && !onSettings && <HiddenRows rows={menu.hidden} />}
+          {/* Off the viewer's menu (menu access), only MCP's button goes: it still works. */}
+          {menu.foot.map((row) => (
+            <MenuRow
+              key={row.id}
+              id={row.id}
+              group={FOOT_GROUP}
+              rows={menu.footIds}
+              label={row.label}
+              editing={editing}
+            >
+              <FootRow id={row.id} compact={compact} />
+            </MenuRow>
+          ))}
+          {/* Collapse, theme and pin, side by side: as icons alone too, where the
+              first two are narrower, so the rows above stay where they are as
+              the menu opens (FOOT_ROW). Named for screen readers only: the owner asked for no
               hover labels on these. */}
-          <div className={cn('flex items-center gap-1', compact ? 'flex-col' : 'justify-between')}>
+          {editing && (
+            <div
+              data-slot="menu-editing"
+              className="flex items-center gap-2 rounded-lg border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] leading-4"
+            >
+              <p className="min-w-0 flex-1">{t('arrange.editing')}</p>
+              <Button size="xs" className="shrink-0" onClick={() => setArranging(false)}>
+                {t('arrange.done')}
+              </Button>
+            </div>
+          )}
+          <div
+            data-slot="sidebar-foot-buttons"
+            className={cn('flex items-center justify-between', !compact && 'gap-1')}
+          >
             {/* Always open on Settings: nothing to collapse or pin there. */}
             {onSettings ? null : compact ? (
               <Button
@@ -871,7 +958,7 @@ export function Sidebar({
                 size="icon"
                 onClick={handleToggleCollapse}
                 aria-label={t('keepSidebarOpen')}
-                className={BOTTOM_BUTTON}
+                className={cn(BOTTOM_BUTTON, 'w-6')}
               >
                 <ChevronsRight className="h-4 w-4" />
               </Button>
@@ -887,8 +974,21 @@ export function Sidebar({
                 <ChevronsLeft className="h-4 w-4" />
               </Button>
             )}
-            <div className={cn('flex items-center gap-1', compact && 'flex-col')}>
-              <ThemeToggle className={BOTTOM_BUTTON} tooltip={false} />
+            <div className="flex items-center gap-1">
+              <ThemeToggle className={cn(BOTTOM_BUTTON, compact && 'w-6')} tooltip={false} />
+              {canArrange && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  data-action="menu.edit"
+                  onClick={() => setArranging(!arranging)}
+                  aria-pressed={arranging}
+                  aria-label={t('arrange.edit')}
+                  className={cn(BOTTOM_BUTTON, arranging && 'bg-sidebar-accent text-foreground')}
+                >
+                  {arranging ? <Check className="h-4 w-4" /> : <Settings2 className="h-4 w-4" />}
+                </Button>
+              )}
               {/* No pin on Chat: it never opens over the page there. */}
               {!compact && !onChat && !onSettings && (
                 <Button

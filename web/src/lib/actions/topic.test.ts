@@ -14,8 +14,8 @@ let calls: { fn: string; args: Record<string, unknown> }[] = [];
 let windowRows: Record<string, unknown>[] | 'missing' = [];
 let fixedRows: Record<string, unknown>[] = [];
 
-// The signed-in member's role, for deleteTopic.
-let role: string | null = 'admin';
+// What trash_put answers: the trash row, or null when the member may not delete.
+let trashId: string | null = 'trash-1';
 const tables: Record<string, unknown[]> = {
   topics: [{ id: 't1', name: 'Espresso', brand_id: 'b1', created_at: '2026-01-01T00:00:00Z' }],
   prompt_sets: [{ id: 's1' }],
@@ -32,7 +32,7 @@ let writes: { table: string; op: string }[] = [];
  * (single and maybeSingle to the first one).
  */
 function query(table: string): unknown {
-  const rows = table === 'profiles' ? [{ role }] : (tables[table] ?? []);
+  const rows = tables[table] ?? [];
   const resolveTo = (data: unknown) => ({
     then: (resolve: (value: unknown) => void) => resolve({ data, error: null }),
   });
@@ -64,6 +64,7 @@ vi.mock('@/lib/supabase/server', () => ({
     from: (table: string) => query(table),
     rpc: async (fn: string, args: Record<string, unknown>) => {
       calls.push({ fn, args });
+      if (fn === 'trash_put') return { data: trashId, error: null };
       if (fn === 'topics_overview_window') {
         return windowRows === 'missing'
           ? { data: null, error: { code: 'PGRST202', message: 'not found' } }
@@ -102,7 +103,6 @@ const shared = {
 beforeEach(() => {
   calls = [];
   writes = [];
-  role = 'admin';
   const today = new Date().toISOString().slice(0, 10);
   windowRows = [
     {
@@ -186,26 +186,22 @@ describe('topic names', () => {
 });
 
 describe('deleteTopic', () => {
-  it('lets an admin or a manager delete a topic, and never deletes its prompts', async () => {
+  it('moves the topic to the trash, and writes to no table itself', async () => {
     const { deleteTopic } = await import('./topic');
-    for (const r of ['admin', 'manager']) {
-      role = r;
-      writes = [];
-      await expect(deleteTopic('t1')).resolves.toBeUndefined();
-      expect(writes).toContainEqual({ table: 'topics', op: 'delete' });
-      expect(writes).not.toContainEqual({ table: 'prompts', op: 'delete' });
-    }
+    writes = [];
+    calls.length = 0;
+    trashId = 'trash-1';
+    await expect(deleteTopic('t1')).resolves.toBeUndefined();
+    expect(calls).toEqual([{ fn: 'trash_put', args: { p_kind: 'topic', p_item: 't1' } }]);
+    expect(writes).toEqual([]);
   });
 
-  it('refuses an analyst or an agency partner before anything is written', async () => {
+  it('says so when the database refuses: not an admin or a manager', async () => {
     const { deleteTopic } = await import('./topic');
-    for (const r of ['analyst', 'agency_partner', null]) {
-      role = r;
-      await expect(deleteTopic('t1')).rejects.toThrow(
-        'Only an admin or a manager can delete topics.',
-      );
-    }
-    expect(writes).toEqual([]);
+    trashId = null;
+    await expect(deleteTopic('t1')).rejects.toThrow(
+      'Only an admin or a manager can delete topics.',
+    );
   });
 
   it("keeps the topic's prompts in the database: their topic is set to none", () => {

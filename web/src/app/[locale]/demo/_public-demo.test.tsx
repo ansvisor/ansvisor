@@ -142,14 +142,14 @@ describe('PublicDemo', () => {
       b.textContent!.replace(/0\/\d+$/, ''),
     );
     expect(areas).toEqual([
-      'Visibility',
-      'Prompts',
-      'Competitors',
-      'AI Traffic & Revenue',
-      'Reports',
       'Action Center',
       'Content',
       'Audit',
+      'Prompts',
+      'Visibility',
+      'Competitors',
+      'AI Traffic & Revenue',
+      'Reports',
       'Chat',
     ]);
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -163,7 +163,9 @@ describe('PublicDemo', () => {
       for (let i = 0; i < count; i++) {
         const b = buttons()[i];
         const isTheme = /mode/i.test(b.getAttribute('aria-label') ?? '');
-        if (isTheme || b.hasAttribute('aria-pressed')) continue;
+        // An (i) opens its own small box.
+        const isTip = b.dataset.action === 'menu.aboutGroup';
+        if (isTheme || isTip || b.hasAttribute('aria-pressed')) continue;
         act(() => b.click());
         expect(dialog(), `${section}: ${b.textContent}`).not.toBeNull();
         act(() => button('Keep looking', dialog()!).click());

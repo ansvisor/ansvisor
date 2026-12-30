@@ -63,7 +63,7 @@ Both tables show 100 rows a page.
 
 - **Domains** — `domain`, `category`, `total_citations`, `results_citing`, `usage_pct`, `models`
 - **URLs** — `url`, `domain`, `category`, `title`, `total_citations`, `results_citing`, `usage_pct`
-- **Competitor Gaps** — the gap list: `domain`, `category`, `competitor_answers`, `competitors`, `strength`
+- **Competitor Gaps** — the list on screen: `domain`, `category`, `competitor_answers`, `answers_with_you`, `competitors`; with **Pages** open, `url`, `title`, `domain`, `category`, `you_in_answers`, `competitor_answers`, `answers_with_you`, `prompts`
 
 ## Source classification
 
@@ -95,10 +95,12 @@ Choose **Third-Party**. The top of the Domains and URLs lists are the sites AI l
 ### Find outreach targets in Competitor Gaps
 **Competitor Gaps** lists third-party domains that AI cites when it names a competitor and not you. It has two views:
 
-- **Gap list** — domains cited in at least two answers that name a competitor while your brand isn't named and none of your domains is cited, and never cited in an answer where you appear. Columns: **Domain**, **Source type**, **Competitor answers**, **Which competitors** and **Strength**. Up to 100 domains, strongest first.
-- **By competitor** — pick a competitor to see the third-party domains cited in answers that name it, with **Answers feeding**, **Also cites us?** (whether the domain also appears in an answer where you appear) and **Strength**.
+- **By competitor** — pick a competitor to see the third-party sites cited in at least two answers that name it and not you. Up to 100 sites, most answers first.
+- **All competitors** — the same for every competitor together, with the competitors those answers name. **Never with you** keeps only the sites that no answer with you cites.
 
-**Strength** weighs each answer by how many sources it had, so a source in a two-source answer counts more than one in a twenty-source answer (**How this works**). When your brand appears in fewer than one answer in ten in the window, a note says the list may be broad: work on your baseline visibility first.
+Click a site to open the exact pages AI cites on it (each YouTube video is one row), marked **You're missing**, **Sometimes there** or **You're there** by the answers that cite them. **Pages** lists the pages of every site shown together.
+
+Each site shows **Rival named, you're not** (the answers without you), **You're there too** (the answers that cite it with you in them) and **What you can do**, which opens Chat with a question about the site ready to send. When your brand appears in fewer than one answer in ten in the window, a note says the list may be broad: work on your baseline visibility first.
 
 Competitor Gaps follows the date, topic, prompt, platform and region filters, not the **Brand** / **Competitors** / **Third-Party** / **All** choice.
 

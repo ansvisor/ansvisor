@@ -82,14 +82,18 @@ async function render(startHidden = false) {
 }
 
 const button = (text: string) =>
-  [...container.querySelectorAll('button')].find((b) => b.textContent === text)!;
+  [...container.querySelectorAll('button')].find(
+    (b) => b.textContent === text || b.getAttribute('aria-label') === text,
+  )!;
+
+const heading = () => container.querySelector('[data-slot="section-heading"]');
 
 describe('ValueCards', () => {
   it('shows both cards when none is hidden', async () => {
     await render();
     expect(container.textContent).toContain('HIDE THIS MONTH');
     expect(container.textContent).toContain('HIDE EARNED');
-    expect(container.textContent).not.toContain('Hidden:');
+    expect(heading()).toBeNull();
   });
 
   it('hides a card for the person on the brand, and Show brings it back', async () => {
@@ -98,12 +102,12 @@ describe('ValueCards', () => {
     expect(state.hideCard).toHaveBeenCalledWith(BRAND, 'earned-card', null);
     expect(container.textContent).not.toContain('HIDE EARNED');
     expect(container.textContent).toContain('HIDE THIS MONTH');
-    expect(container.textContent).toContain('Hidden: What we earned you');
+    expect(container.textContent).toContain('What we earned you');
 
     await act(async () => button('Show').click());
     expect(state.showCard).toHaveBeenCalledWith(BRAND, 'earned-card');
     expect(container.textContent).toContain('HIDE EARNED');
-    expect(container.textContent).not.toContain('Hidden:');
+    expect(heading()).toBeNull();
   });
 
   it('keeps what the server says is hidden, both cards in one line', async () => {
@@ -115,11 +119,9 @@ describe('ValueCards', () => {
     await render();
     expect(container.textContent).not.toContain('HIDE THIS MONTH');
     expect(container.textContent).not.toContain('HIDE EARNED');
-    expect(container.textContent).toContain(
-      'Hidden: Ansvisor this month for you · What we earned you',
-    );
+    expect(container.textContent).toContain('Ansvisor this month for you · What we earned you');
     // Wrapped between words on a narrow page, never cut (owner, 24 Dec 2026).
-    const line = container.querySelector('[data-slot="value-cards-hidden"]')!;
+    const line = heading()!.querySelector('p')!;
     expect(line.className).toContain('break-words');
     expect(line.className).not.toContain('truncate');
   });
@@ -129,17 +131,15 @@ describe('ValueCards', () => {
     await render();
     await act(async () => button('HIDE THIS MONTH').click());
     expect(container.textContent).toContain('HIDE THIS MONTH');
-    expect(container.textContent).not.toContain('Hidden:');
+    expect(heading()).toBeNull();
   });
 });
 
 describe("ValueCards at the top, past a brand's first days", () => {
-  it('starts as one hidden line, and Show keeps both open', async () => {
+  it('starts as one heading, and Show keeps both open', async () => {
     await render(true);
     expect(container.textContent).not.toContain('HIDE THIS MONTH');
-    expect(container.textContent).toContain(
-      'Hidden: Ansvisor this month for you · What we earned you',
-    );
+    expect(container.textContent).toContain('Ansvisor this month for you · What we earned you');
 
     await act(async () => button('Show').click());
     expect(state.hideCard).toHaveBeenCalledWith(BRAND, 'this-month-card-open', null);

@@ -10,6 +10,7 @@ import {
   Play,
   Radar,
   Layers,
+  FolderInput,
   Tags,
   Trash2,
   X,
@@ -54,6 +55,7 @@ export function BulkActionBar({
   onFrequency,
   onAddLocations,
   onRemoveLocations,
+  onTopic,
   onAddTags,
   onRemoveTags,
   onAddPlatforms,
@@ -90,6 +92,8 @@ export function BulkActionBar({
   onFrequency?: () => void;
   onAddLocations: () => void;
   onRemoveLocations: () => void;
+  /** Open the topic dialog on the selection. */
+  onTopic?: () => void;
   /** Open the tags dialog on the selection, to add or to remove some. */
   onAddTags: () => void;
   onRemoveTags: () => void;
@@ -102,6 +106,7 @@ export function BulkActionBar({
 }) {
   const t = useTranslations('prompts.bulkDelete');
   const tLocations = useTranslations('prompts.addLocations');
+  const tTopic = useTranslations('prompts.bulkTopic');
   const tTags = useTranslations('prompts.bulkTags');
   const tPlatforms = useTranslations('prompts.bulkPlatforms');
   const tTrack = useTranslations('prompts.trackNow');
@@ -217,6 +222,18 @@ export function BulkActionBar({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        {onTopic && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1.5 text-xs"
+            onClick={onTopic}
+            disabled={busy}
+          >
+            <FolderInput className="h-3 w-3" />
+            {tTopic('bulkButton')}
+          </Button>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" />}

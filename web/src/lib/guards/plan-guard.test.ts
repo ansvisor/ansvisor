@@ -67,6 +67,22 @@ describe('add-ons in the plan’s limits', () => {
     ).toEqual([3000, 3]);
   });
 
+  it('keep an account to the platforms staff picked for it, with any it bought', () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    const plan = planFromOrgRow({
+      plan: 'enterprise',
+      subscription_status: 'active',
+      plan_overrides: { maxPrompts: 250, allowedScrapers: ['chatgpt-web', 'google-aimode'] },
+      add_on_slots: { 'perplexity-web': 100 },
+    });
+    expect(plan.limits.allowedScrapers).toEqual(['chatgpt-web', 'google-aimode', 'perplexity-web']);
+    expect(plan.slots).toEqual({
+      'chatgpt-web': 250,
+      'google-aimode': 250,
+      'perplexity-web': 100,
+    });
+  });
+
   it('end with the plan: an ended Growth shows its own limits', () => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
     const org = {

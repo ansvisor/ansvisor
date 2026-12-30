@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { pageWordCount } from './word-count.js';
 
 /**
  * The context of a page already read: its HTML parsed once, its text
@@ -26,7 +27,7 @@ export function auditContextOf({
   const $text = cheerio.load(html);
   $text('script, style, noscript, template, svg').remove();
   const text = $text('body').text().replace(/\s+/g, ' ').trim();
-  const wordCount = text ? text.split(/\s+/).length : 0;
+  const wordCount = pageWordCount(text);
 
   return {
     url,

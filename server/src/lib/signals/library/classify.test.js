@@ -151,11 +151,13 @@ describe('isCitationAtRisk', () => {
 });
 
 describe('classifyTopic', () => {
-  const topic = (tracked, visible, prevTracked, prevVisible) => ({
+  /** A topic whose prompts are the same in both weeks. */
+  const topic = (tracked, visible, both, bothPrevVisible) => ({
     tracked,
     visible,
-    prevTracked,
-    prevVisible,
+    both,
+    bothVisible: visible,
+    bothPrevVisible,
   });
 
   it('calls a strong topic losing a little of its coverage slipping', () => {
@@ -183,6 +185,34 @@ describe('classifyTopic', () => {
   });
 });
 
+describe('topicCoverage', () => {
+  const asked = (id, now, before) =>
+    prompt({
+      prompt_id: id,
+      topic_id: 'geo',
+      cur_days: 7,
+      cur_mention_days: now ? 5 : 0,
+      prev_days: before === null ? 0 : 7,
+      prev_mention_days: before ? 5 : 0,
+    });
+  const list = (n, prefix, now, before) =>
+    Array.from({ length: n }, (_, i) => asked(`${prefix}${i}`, now, before));
+
+  /** 30 steady prompts and 50 new ones: coverage fell, no answer changed. */
+  it('finds no fall when only prompts were added', () => {
+    const rows = [...list(24, 'on', true, true), ...list(6, 'off', false, false)];
+    const [topic] = c.topicCoverage([...rows, ...list(50, 'new', false, null)], t);
+    expect(topic).toMatchObject({ tracked: 80, visible: 24, both: 30, bothVisible: 24 });
+    expect(['topic_drop', 'topic_slipping']).not.toContain(c.classifyTopic(topic, t));
+  });
+
+  it('still finds a fall on the same prompts, however many were added', () => {
+    const rows = [...list(6, 'on', true, true), ...list(18, 'lost', false, true)];
+    const [topic] = c.topicCoverage([...rows, ...list(50, 'new', true, null)], t);
+    expect(c.classifyTopic(topic, t)).toBe('topic_drop');
+  });
+});
+
 describe('classifyRateFall', () => {
   const row = (prevMentions, curMentions) => ({
     prev_answers: 100,
@@ -204,19 +234,24 @@ describe('classifyRateFall', () => {
 
 describe('classifyCompetitor', () => {
   it('names a competitor mentioned a multiple of the brand', () => {
-    expect(c.classifyCompetitor({ cur_mentions: 60, prev_mentions: 55 }, 20, t)).toEqual([
+    expect(c.classifyCompetitor({ cur_mentions: 60, week: { cur: 60, prev: 55 } }, 20, t)).toEqual([
       'competitor_leads',
     ]);
   });
 
   it('names one growing fast, separately', () => {
-    expect(c.classifyCompetitor({ cur_mentions: 30, prev_mentions: 10 }, 40, t)).toEqual([
+    expect(c.classifyCompetitor({ cur_mentions: 30, week: { cur: 30, prev: 10 } }, 40, t)).toEqual([
       'competitor_momentum',
     ]);
   });
 
+  it('sees no growth when only the prompt list grew', () => {
+    const grown = { cur_mentions: 21803, prev_mentions: 4529, week: { cur: 4600, prev: 4529 } };
+    expect(c.classifyCompetitor(grown, 21000, t)).toEqual([]);
+  });
+
   it('can be both', () => {
-    expect(c.classifyCompetitor({ cur_mentions: 90, prev_mentions: 30 }, 20, t)).toEqual([
+    expect(c.classifyCompetitor({ cur_mentions: 90, week: { cur: 90, prev: 30 } }, 20, t)).toEqual([
       'competitor_leads',
       'competitor_momentum',
     ]);

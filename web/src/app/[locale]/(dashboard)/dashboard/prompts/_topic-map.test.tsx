@@ -44,6 +44,7 @@ const data = (over: Partial<TopicMapData> = {}): TopicMapData => ({
     { topicId: 't2', domain: 'forum.example', citations: 3 },
   ],
   siteKinds: { 'acme.example': 'you', 'rival.example': 'competitor', 'forum.example': 'other' },
+  siteTotals: {},
   ...over,
 });
 

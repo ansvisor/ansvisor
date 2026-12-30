@@ -612,7 +612,7 @@ export function AuditReport({
 
       {/* AI fix recommendations */}
       {recommendations.length > 0 && (
-        <Card>
+        <Card data-guide="audit-fixes">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Sparkles className="h-4 w-4 text-primary" />
@@ -630,7 +630,7 @@ export function AuditReport({
       )}
 
       {/* Category breakdown */}
-      <Card>
+      <Card data-guide="audit-categories">
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">{t('categoryBreakdown')}</CardTitle>
           <div className="flex items-center gap-1">

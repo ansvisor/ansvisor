@@ -31,6 +31,18 @@ describe('pageDecay (server copy)', () => {
     });
   });
 
+  it('is no loss when the platform only cites fewer pages', () => {
+    const { days, cited } = period([...Array(21).fill(6), ...Array(7).fill(2)]);
+    const at = (share) =>
+      new Map([...cited].map(([day, n]) => [day, day >= dayAt(21) ? n : n * share]));
+    expect(pageDecay(days, cited, RULE)?.status).toBe('fading');
+    expect(pageDecay(days, cited, RULE, at(1 / 3))).toBeNull();
+    expect(pageDecay(days, cited, RULE, at(0.8))).toMatchObject({
+      peakCitations: 42,
+      nowCitations: 14,
+    });
+  });
+
   it('finds a page that stopped being cited', () => {
     const { days, cited } = period([
       1, 1, 1, 1, 1, 1, 1, 2, 3, 2, 4, 3, 2, 3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -60,6 +72,16 @@ describe('pageDecay (server copy)', () => {
     const cited = new Map(base.cited);
     for (let i = 14; i < 21; i += 1) cited.set(dayAt(i), 1);
     expect(pageDecay(days, cited, RULE)).toBeNull();
+  });
+
+  it('does not take added prompts for a fall', () => {
+    // 3 a day all along; the answers go from 20 to 160 a day in the last week.
+    const { days, cited } = period(Array(28).fill(3), 20);
+    const grown = days.map((d, i) => (i >= 21 ? { ...d, answers: 160 } : d));
+    expect(pageDecay(grown, cited, RULE)).toBeNull();
+    // A page that did stop is still found.
+    const gone = new Map([...cited].filter(([day]) => day < dayAt(21)));
+    expect(pageDecay(grown, gone, RULE)?.status).toBe('stopped');
   });
 
   it('needs 5 citations on 3 days, and leaves new pages and short periods alone', () => {

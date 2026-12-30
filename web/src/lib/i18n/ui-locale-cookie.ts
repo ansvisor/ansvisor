@@ -31,3 +31,33 @@ export function parseUiLocaleCookie(value: string | null | undefined): UiLocaleC
 export function formatUiLocaleCookie(locale: AnyUiLocale | null, userId: string | null): string {
   return `${locale ?? 'auto'}${userId ? `:${userId}` : ''}`;
 }
+
+/**
+ * Whether a request arrived over HTTPS, honouring `x-forwarded-proto` when
+ * behind a reverse proxy or load balancer. Self-hosted installs running in
+ * production over plain HTTP keep `secure: false` so browsers retain the
+ * chosen language cookie.
+ */
+export function isSecureRequest(
+  headers: { get(name: string): string | null },
+  url?: string | null,
+): boolean {
+  const forwardedProto = headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  if (forwardedProto) return forwardedProto === 'https';
+  if (!url) return false;
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** Shared cookie options for `UI_LOCALE_COOKIE`. */
+export function uiLocaleCookieOptions(secure: boolean) {
+  return {
+    path: '/',
+    maxAge: UI_LOCALE_COOKIE_MAX_AGE,
+    sameSite: 'lax' as const,
+    secure,
+  };
+}

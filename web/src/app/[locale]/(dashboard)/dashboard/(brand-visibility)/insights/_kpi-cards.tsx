@@ -77,6 +77,7 @@ import {
   type RateSample,
 } from './kpi-format';
 import { FormulaDialog, type FormulaSection } from './_formula-dialog';
+import { comparedCard, type Compared } from './compare-format';
 import { isFirstMeasurement } from './summary-format';
 
 // ─── Info tooltip ─────────────────────────────────────────────────────────────
@@ -84,7 +85,13 @@ import { isFirstMeasurement } from './summary-format';
 /** Half the tooltip's width (w-56, 224px) and an 8px margin from the window's edge. */
 const INFO_TIP_HALF_WIDTH = 120;
 
-export function InfoTip({ content }: { content: string }) {
+/** How a card's number was worked out, from its own figures: a heading, then a sum a line. */
+export interface TipMath {
+  title: string;
+  lines: string[];
+}
+
+export function InfoTip({ content, math }: { content: string; math?: TipMath | null }) {
   const t = useTranslations('insights.page');
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
@@ -135,6 +142,16 @@ export function InfoTip({ content }: { content: string }) {
             className="pointer-events-none fixed z-[9999] w-56 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
           >
             {content}
+            {math && (
+              <div data-slot="tip-math" className="mt-2 border-t pt-2">
+                <p className="font-medium">{math.title}</p>
+                {math.lines.map((line) => (
+                  <p key={line} className="mt-0.5 tabular-nums text-muted-foreground">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>,
           document.body,
         )}
@@ -308,6 +325,8 @@ function QuotaBar({ used, limit, label }: { used: number; limit: number; label: 
 interface MetricCardProps {
   label: string;
   tooltip: string;
+  /** Under the tooltip's words: the sum behind the number. */
+  math?: TipMath | null;
   icon: LucideIcon;
   value: React.ReactNode;
   delta?: Change | null;
@@ -358,6 +377,7 @@ interface MetricCardProps {
 export function MetricCard({
   label,
   tooltip,
+  math,
   icon: Icon,
   value,
   delta,
@@ -428,7 +448,7 @@ export function MetricCard({
         <span data-slot="kpi-label" className="line-clamp-2 min-w-0" title={label}>
           {label}
         </span>
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} math={math} />
         {onFormula && (
           <button
             type="button"
@@ -609,7 +629,14 @@ export const KPI_RAIL_ITEM =
  * neither shows when every card fits. Each card goes in a KPI_RAIL_ITEM;
  * the AI Traffic page's cards use it too.
  */
-export function KpiRail({ children }: { children: React.ReactNode }) {
+export function KpiRail({
+  children,
+  onMore,
+}: {
+  children: React.ReactNode;
+  /** Whether cards wait past the end, as the rail is measured and scrolled. */
+  onMore?: (more: boolean) => void;
+}) {
   const t = useTranslations('insights.kpi');
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -633,6 +660,8 @@ export function KpiRail({ children }: { children: React.ReactNode }) {
       observer?.disconnect();
     };
   }, []);
+
+  useEffect(() => onMore?.(!edges.end), [onMore, edges.end]);
 
   const slide = (dir: 1 | -1) => {
     const el = ref.current;
@@ -722,6 +751,8 @@ interface KpiRowsProps {
    */
   platform?: string | null;
   onAllPlatforms?: () => void;
+  /** The period chosen to compare with (#4236): each card then shows both periods' figures. */
+  compared?: Compared | null;
   /**
    * One card alone, without the rail, pins or the platform note: a custom
    * dashboard's KPI widget (#3643) shows the same card the Overview does.
@@ -754,11 +785,13 @@ export function KpiRows({
   firstDays = false,
   platform = null,
   onAllPlatforms,
+  compared = null,
   only = null,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const tChange = useTranslations('metrics.change');
   const words = changeWords(tChange);
+  const tCompare = useTranslations('insights.compareWith');
   const locale = useLocale();
   const f = numberFormat(locale);
   const none = t('noData');
@@ -824,6 +857,8 @@ export function KpiRows({
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
   const [formula, setFormula] = useState<FormulaSection | null>(null);
+  // Cards wait past the rail's end: the title says how to see them.
+  const [more, setMore] = useState(false);
   const formulaFor = (section: FormulaSection, metric: string) => ({
     onFormula: () => setFormula(section),
     formulaLabel: t('howCalculated', { metric }),
@@ -978,10 +1013,37 @@ export function KpiRows({
     onToggle: () => togglePin(key),
   });
 
+  // A period chosen to compare with (#4236): the change and the line under it
+  // are both periods' figures. Tracked prompts and answers aren't compared.
+  const comparedFor = (
+    key: KpiKey,
+  ): Partial<Pick<MetricCardProps, 'sub' | 'delta' | 'tooltip'>> => {
+    if (!compared || stale || firstDays) return {};
+    if (key === 'trackedPrompts') return { delta: null };
+    if (key === 'trackedAnswers') return { delta: null, sub: t('trackedAnswersSub') };
+    // Counts have no sample to be low, and Coverage counts prompts.
+    const sample =
+      key === 'mentions' || key === 'citations' || key === 'coverage' ? null : samples[key];
+    return {
+      ...comparedCard(compared, key, {
+        t: tCompare,
+        words,
+        locale,
+        low: sample !== null && low(sample),
+      }),
+      // Its own words, not the previous period's counts.
+      ...(key === 'mentions' ? { tooltip: tCompare('mentionsTip') } : {}),
+      ...(key === 'citations' ? { tooltip: tCompare('citationsTip') } : {}),
+    };
+  };
+
   // The twelve cards, by key; the row and "Show all" place them.
   const CARDS: Record<
     KpiKey,
-    (extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions' | 'tint'>) => React.ReactElement
+    (
+      extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions' | 'tint'> &
+        Partial<Pick<MetricCardProps, 'sub' | 'delta' | 'tooltip'>>,
+    ) => React.ReactElement
   > = {
     visibility: (extra) => (
       <MetricCard
@@ -1296,7 +1358,11 @@ export function KpiRows({
 
   return (
     <section aria-label={t('sectionLabel')}>
-      <CardImageRow card="overview-figures" className="flex flex-col gap-3">
+      <CardImageRow
+        card="overview-figures"
+        className="flex flex-col gap-3"
+        hint={more ? t('railHint') : undefined}
+      >
         {platform && (
           <div
             data-slot="kpi-platform-note"
@@ -1320,7 +1386,7 @@ export function KpiRows({
             )}
           </div>
         )}
-        <KpiRail>
+        <KpiRail onMore={setMore}>
           {rail.map((key) => (
             <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
               {CARDS[key]({
@@ -1329,6 +1395,7 @@ export function KpiRows({
                 openActions: actionsFor(key),
                 // Its group's tone; only the change pill is green or red.
                 tint: tintOf(key),
+                ...comparedFor(key),
               })}
             </div>
           ))}

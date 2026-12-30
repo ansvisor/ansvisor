@@ -27,6 +27,7 @@ import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { TabRows, useWorkAreas, WorkRows } from './guide-rows';
 import { GuideFinish } from './guide-windows';
+import { useFirstWeekOn } from './use-first-week-on';
 import { GuideCard, isCovered, useTargetBox } from './spotlight';
 
 /** How long a page has to show what a step points at, before its card shows alone. */
@@ -83,6 +84,8 @@ export function OnboardingGuide() {
   const brandName = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.name ?? '');
   const panel = useChatPanel();
   const walking = useWalk() !== null;
+  // A new brand has its first week's bar instead (first-week.tsx).
+  const inWeek = useFirstWeekOn();
   const [firstArea] = useWorkAreas();
   const onPage = active !== null && onStepPage(active, pathname);
 
@@ -150,7 +153,7 @@ export function OnboardingGuide() {
   }, [pressTarget]);
 
   // The Guide is doing one thing together with the person: this waits.
-  if (!brandId || !step || walking) return null;
+  if (!brandId || !step || walking || inWeek) return null;
 
   const progress = t('progress', { n: GUIDE_STEPS.indexOf(step) + 1, total: GUIDE_COUNT });
   const before = stepBefore(step);

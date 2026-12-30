@@ -161,6 +161,7 @@ describe('the sidebar on Settings', () => {
       ['/dashboard/settings/ai-providers', 'AI Providers'],
       ['/dashboard/settings/content', 'Content'],
       ['/dashboard/settings/white-label', 'White label'],
+      ['/dashboard/settings/trash', 'Trash'],
       ['/dashboard/settings/chat', 'Chat'],
       ['/dashboard/settings/api-keys', 'MCP & API Keys'],
     ]);
@@ -219,6 +220,23 @@ describe('the sidebar on Settings', () => {
     await act(async () => useSettingsNavStore.setState({ active: 'menu-access' }));
     expect(link('menu-access')?.getAttribute('aria-current')).toBe('page');
     expect(link('billing')?.getAttribute('aria-current')).toBeNull();
+  });
+
+  it("marks Integrations at the menu's foot while Settings shows it, from the address, then as the page says", async () => {
+    const foot = () =>
+      container.querySelector('a[data-nav-foot][href="/dashboard/settings/integrations"]');
+    await render({ role: 'analyst' });
+    expect(foot()?.getAttribute('aria-current')).toBeNull();
+    nav.pathname = '/dashboard/settings/integrations';
+    await render({ role: 'analyst' });
+    expect(foot()?.getAttribute('aria-current')).toBe('page');
+    expect(link('integrations')?.getAttribute('aria-current')).toBe('page');
+    // The sign-in windows return to /dashboard/settings?tab=integrations.
+    nav.pathname = '/dashboard/settings';
+    await render({ role: 'analyst' });
+    expect(foot()?.getAttribute('aria-current')).toBeNull();
+    await act(async () => useSettingsNavStore.setState({ active: 'integrations' }));
+    expect(foot()?.getAttribute('aria-current')).toBe('page');
   });
 
   it('names each of the Account group’s pages with its own icon and the menu’s motion', async () => {

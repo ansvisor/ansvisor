@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONTRACT_PLAN_IDS, contractPlanOverrides } from '@/lib/agency-plans';
-import { USAGE_AREAS } from './actions';
+import { ACTIVITY_AREAS, USAGE_AREAS } from './actions';
 
 /**
  * Agent runs and skills used, in the activity log (#3891): names and
  * titles alone, on the plans with the log, and never in the SIEM stream
- * until it has an option for them (00715).
+ * until it has an option for them (00747).
  */
 
 const inserted: Record<string, unknown>[] = [];
@@ -40,7 +40,16 @@ vi.mock('@/lib/guards/plan-guard', () => ({
   getOrgPlan: async () => ({ limits: { features } }),
 }));
 
-const { logAgentRun, logSkillUsed } = await import('./usage');
+const {
+  logAgentRun,
+  logContentWritten,
+  logExport,
+  logImport,
+  logMcpAudit,
+  logSkillUsed,
+  logSuggestions,
+  opportunityDecision,
+} = await import('./usage');
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 const BRAND = '22222222-2222-4222-8222-222222222222';
@@ -125,6 +134,94 @@ describe('logSkillUsed', () => {
   });
 });
 
+describe('logExport, logImport and logMcpAudit', () => {
+  const who = { organizationId: ORG, brandId: BRAND, userId: USER };
+
+  it('write the kind, the format and the rows, nothing more', async () => {
+    await logExport({ ...who, kind: 'prompts', format: 'csv', rows: 120 });
+    await logExport({ ...who, brandId: null, kind: 'chat', format: 'pdf' });
+    await logImport({ ...who, kind: 'competitors', rows: 0 });
+    await logMcpAudit({ ...who, auditId: AGENT });
+    const row = { organization_id: ORG, brand_id: BRAND, actor_id: USER };
+    const none = { target_type: null, target_id: null };
+    expect(inserted).toEqual([
+      {
+        ...row,
+        ...none,
+        action: 'export.downloaded',
+        details: { kind: 'prompts', format: 'csv', rows: 120 },
+      },
+      {
+        ...row,
+        ...none,
+        brand_id: null,
+        action: 'export.downloaded',
+        details: { kind: 'chat', format: 'pdf' },
+      },
+      { ...row, ...none, action: 'import.added', details: { kind: 'competitors', rows: 0 } },
+      {
+        ...row,
+        action: 'site_audit.started',
+        target_type: 'site_audit',
+        target_id: AGENT,
+        details: { count: 1, via: 'mcp' },
+      },
+    ]);
+  });
+
+  it('write nothing on a plan without the log', async () => {
+    features = [];
+    await logExport({ ...who, kind: 'prompts', format: 'csv', rows: 1 });
+    await logImport({ ...who, kind: 'competitors', rows: 1 });
+    await logMcpAudit({ ...who, auditId: AGENT });
+    expect(inserted).toEqual([]);
+  });
+});
+
+describe('logContentWritten and logSuggestions', () => {
+  const who = { organizationId: ORG, brandId: BRAND, userId: USER };
+
+  it('write the kind, how many and through what, nothing more', async () => {
+    await logContentWritten({ ...who, kind: 'page', draftId: AGENT, via: 'mcp' });
+    await logSuggestions({ ...who, kind: 'prompt', decision: 'accepted', count: 40 });
+    await logSuggestions({ ...who, kind: 'topic', decision: 'dismissed', count: 1, via: 'chat' });
+    await logSuggestions({ ...who, kind: 'topic', decision: 'dismissed', count: 0 });
+    const row = { organization_id: ORG, brand_id: BRAND, actor_id: USER };
+    const none = { target_type: null, target_id: null };
+    expect(inserted).toEqual([
+      {
+        ...row,
+        action: 'content.written',
+        target_type: 'draft',
+        target_id: AGENT,
+        details: { kind: 'page', count: 1, via: 'mcp' },
+      },
+      { ...row, ...none, action: 'suggestion.accepted', details: { kind: 'prompt', count: 40 } },
+      {
+        ...row,
+        ...none,
+        action: 'suggestion.dismissed',
+        details: { kind: 'topic', count: 1, via: 'chat' },
+      },
+    ]);
+  });
+
+  it('write nothing on a plan without the log', async () => {
+    features = [];
+    await logContentWritten({ ...who, kind: 'page' });
+    await logSuggestions({ ...who, kind: 'prompt', decision: 'accepted', count: 1 });
+    expect(inserted).toEqual([]);
+  });
+
+  it('take up or dismiss an opportunity once', () => {
+    expect(opportunityDecision('new', 'dismissed')).toBe('dismissed');
+    expect(opportunityDecision('dismissed', 'dismissed')).toBeNull();
+    expect(opportunityDecision('reviewed', 'in_progress')).toBe('accepted');
+    expect(opportunityDecision('in_progress', 'done')).toBeNull();
+    expect(opportunityDecision('new', 'reviewed')).toBeNull();
+  });
+});
+
 describe('both', () => {
   it('write nothing on a plan without the log', async () => {
     features = [];
@@ -149,15 +246,19 @@ describe('both', () => {
     error.mockRestore();
   });
 
-  it('stay out of the SIEM stream: both of its functions leave the usage areas out', () => {
+  it('stay out of the SIEM stream: both of its functions leave every usage area out', () => {
     const sql = readFileSync(
-      join(__dirname, '../../../../supabase/migrations/00715_log_stream_without_usage.sql'),
+      join(__dirname, '../../../../supabase/migrations/00747_log_stream_without_transfers.sql'),
       'utf8',
     );
     const left = [...sql.matchAll(/split_part\((?:a\.)?action, '\.', 1\) not in \(([^)]*)\)/g)];
-    expect(left.map((m) => m[1].replace(/'/g, '').split(/,\s*/))).toEqual([
-      [...USAGE_AREAS],
-      [...USAGE_AREAS],
-    ]);
+    expect(left).toHaveLength(2);
+    for (const [, list] of left) {
+      const areas = list.replace(/'/g, '').split(/,\s*/);
+      expect(areas).toEqual(expect.arrayContaining([...USAGE_AREAS]));
+      // Any more are held for a usage area to come: never one of today's changes.
+      const more = areas.filter((area) => !(USAGE_AREAS as readonly string[]).includes(area));
+      expect(more.filter((area) => Object.hasOwn(ACTIVITY_AREAS, area))).toEqual([]);
+    }
   });
 });

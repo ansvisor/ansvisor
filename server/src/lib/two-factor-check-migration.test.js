@@ -40,8 +40,8 @@ describe('00744: the two-factor check', () => {
   });
 });
 
-describe('00745: turning it on', () => {
-  const sql = read('00745_two_factor_request_check_on.sql');
+describe('00805: turning it on', () => {
+  const sql = read('00805_two_factor_request_check_on.sql');
   const set = "alter role authenticator set pgrst.db_pre_request = 'public.require_two_factor'";
 
   it('tries the check and looks for another one before it sets the role', () => {

@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger, hide the revenue ledger setup, other ways, ai revenue on changed pages, revenue before and after a change]
 synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger, bring back the ways to track revenue, did my change bring revenue, orders after a change]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-28
 last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
@@ -46,7 +46,7 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 
 With conversions on, **Thank-you pages** under **Conversions from AI visits** counts the page that opens after a form or an order, with no code. Type a part of its address, such as /thank-you, pick its goal and an optional fixed value with its currency, then choose **Add page**.
 
-An AI visitor who opens a page whose address contains it counts as a conversion of that goal, once a day for each page. When your site counts the same goal itself within about 30 minutes (a call, a form, a Shopify order or the events below), that counts instead.
+An AI visitor who opens a page whose address contains it counts as a conversion of that goal, once a day for each page. When your site itself counts a form or order of theirs within about 30 minutes, that counts instead, whatever the page's goal: one lead, once.
 
 A page you add or change also counts the last 30 days, except a part after ?, which counts from then on. Orders get no amount unless you set a fixed value; the ledger shows them as **Thank-you page**. A brand has up to 20; admins and managers change them.
 
@@ -83,20 +83,34 @@ Every order, form and deal is listed on the **Revenue ledger** tab. From it, **T
 The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:
 
 - A sentence that sums it up, with **Ask why in Chat**.
-- **AI orders**, each currency on its own; **Forms**, by type, or Google Analytics key events; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.
-- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.
-- The ledger: every record, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.
+- **AI orders**, each currency on its own, and **Leads** by type, with their top page; a store sees **Forms** instead. **Sales deals** need HubSpot connected.
+- A strip from your AI visibility score to AI visits, leads, orders and order revenue.
+- The ledger: every record under its day, newest first, with the day's order total. **Change** shows the last change shipped on that page before it, with its action and proof: **Proven**, **Measuring** or **No meaningful change**. It isn't necessarily the cause.
 
-Filter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.
+Filter it by kind, lead type or AI source. Its Excel and CSV buttons export every record, and so does the page's **Export**.
 
 **Where AI visitors convert** and the AI-sourced pipeline stay below it.
+
+## Leads without a CRM
+
+You don't need HubSpot or another tool to count leads. A lead is a form sent, a meeting booked or a thank-you page reached by an AI visitor, each counted once. It isn't a deal: whether it was won, and for how much, only a CRM knows.
+
+While the card is empty, it shows the next step:
+
+1. **Show code**: put the tracking snippet on your site.
+2. **Turn on**: turn conversions on, then put the new tag on your site.
+3. **Add a page**: list the page that opens after a form, such as /thank-you.
+
+**Other ways** lists the rest: Google Analytics, forms, Shopify and HubSpot. Google Analytics' key events show as **Key events**, not leads, as Ansvisor gets their number but not what they were.
 
 ## How the ledger counts
 
 - Currencies are never added together, and orders are never added to deals.
-- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.
+- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day, AI platform and landing page, only when the tracking snippet and the Shopify pixel counted no order with a value in the range. Orders without an amount are then left out.
 - A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.
+- **Not measured** isn't a zero: conversions are off.
 - Open deals' amounts are gray: they aren't revenue yet.
+- A column no record fills is left out, and a line under the table says what would fill it.
 - The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.
 
 ## AI revenue on changed pages
@@ -124,7 +138,7 @@ To hide the card, click **×**. It stays hidden for you on that brand, on every 
 
 ## Google Analytics key events in the ledger
 
-With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. Google Analytics gives them by day, not by page, so the row has no landing page: the pages are in **Where AI visitors convert**, below the ledger. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
+With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day, AI platform and landing page, such as **GA4 · 2 key events**, without an amount. **Page not named** means Google Analytics recorded no landing page. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
 
 They're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them.
 

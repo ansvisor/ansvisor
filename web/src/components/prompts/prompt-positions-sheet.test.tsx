@@ -21,7 +21,9 @@ vi.mock('./prompt-improve-tab', () => ({
   ImproveTab: () => null,
   useImprove: () => ({ count: null, dirty: false }),
 }));
-vi.mock('@/components/filters/date-range-filter', () => ({ DateRangeFilter: () => null }));
+vi.mock('@/components/filters/date-range-filter', () => ({
+  DateRangeFilter: () => <div data-testid="range" />,
+}));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
     <a href={href}>{children}</a>
@@ -202,6 +204,8 @@ describe('PromptPositionsSheet', () => {
       (a) => a.textContent === 'See AI answers',
     );
     expect(link?.getAttribute('href')).toBe('/dashboard/prompts/p1#ai-answers');
+    // Beside the period, not squeezed between the badges and the dates.
+    expect(link?.parentElement?.querySelector('[data-testid="range"]')).not.toBeNull();
   });
 
   it('offers content first in the Improve tab when no answer names the brand', async () => {

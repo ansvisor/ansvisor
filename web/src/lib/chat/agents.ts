@@ -27,6 +27,7 @@ import {
   DEFAULT_AGENT_SETTINGS,
   agentActDenial,
   agentKindOf,
+  agentOnBrand,
   agentScopeSchema,
   agentPlanLimits,
   agentTriggerSchema,
@@ -674,7 +675,7 @@ export interface AgentListItem {
   /**
    * The brands a Run now by the person queues one run each on: its scope's
    * that they may use, never the demo (runnableBrands). Run now's question
-   * says it (UX-03).
+   * says it (UX-03). In one brand's list, that brand's run only.
    */
   runBrands?: number;
   /**
@@ -709,6 +710,8 @@ export interface AgentListResult {
   keyFailure: FailingKey | null;
   /** The tabs' counts (§B item 5). */
   counts: Record<AgentListView, number>;
+  /** The agents the person sees that aren't archived: the count beside Your agents. */
+  total: number;
   /** Active agents the person sees ("Agents 6", §A item 1). */
   active: number;
   /** Active agents in the workspace, against the plan's cap (null: none) (§M item 57). */
@@ -922,6 +925,36 @@ function listItem(
     version: row.version,
     updatedAt: row.updated_at,
     can: { run: can.run, pause: can.pause, resume: can.resume },
+  };
+}
+
+/**
+ * An agent's AI use on one brand: its use over the last 30 days, split by
+ * what its runs then used (usage_share) on that brand and on its others.
+ */
+function usageOnBrand(
+  usage: AgentUsageView | null,
+  runs: readonly RunRow[],
+  brandId: string,
+  now: Date,
+): AgentUsageView | null {
+  if (!usage) return null;
+  const since = now.getTime() - 30 * 86_400_000;
+  const spent = runs.filter(
+    (run) =>
+      Number(run.usage_share) > 0 && (!run.finished_at || Date.parse(run.finished_at) >= since),
+  );
+  const here = spent.filter((run) => run.brand_id === brandId);
+  if (here.length === spent.length) return usage;
+  const sum = (list: readonly RunRow[]) =>
+    list.reduce((total, run) => total + Number(run.usage_share), 0);
+  const part = sum(here) / sum(spent);
+  // To 0.01%, as the server's shares are.
+  const share = (whole: number) => Math.round(whole * part * 10_000) / 10_000;
+  return {
+    share: share(usage.share),
+    ownKeyShare: share(usage.ownKeyShare),
+    runs: here.length,
   };
 }
 
@@ -1220,19 +1253,27 @@ export async function runsOf(agentId: string, limit: number): Promise<RunRow[]> 
  * Mine (theirs, not archived), Workspace (shared, not archived; for an
  * Admin, others' private ones too), Paused, Archived — and by a search on
  * its name or skills, newest change first, with each tab's count.
+ *
+ * With `brandId`, one brand's agents only (agentOnBrand), in the tabs, the
+ * counts and the search alike, and of each only its runs, outcomes and AI
+ * use on that brand. A brand the person can't use has none, said no other
+ * way than an empty list.
  */
 export async function listAgents(
   ctx: AgentContext,
-  query: { view: AgentListView; q?: string },
+  query: { view: AgentListView; q?: string; brandId?: string },
   now = new Date(),
 ): Promise<AgentListResult> {
   const org = ctx.actor.organizationId;
-  const { data, error } = await supabaseAdmin
-    .from('chat_agents')
-    .select(AGENT_COLUMNS)
-    .eq('organization_id', org)
-    .order('updated_at', { ascending: false })
-    .limit(AGENT_LIST_MAX);
+  const [{ data, error }, brands] = await Promise.all([
+    supabaseAdmin
+      .from('chat_agents')
+      .select(AGENT_COLUMNS)
+      .eq('organization_id', org)
+      .order('updated_at', { ascending: false })
+      .limit(AGENT_LIST_MAX),
+    brandsOf(org),
+  ]);
   if (error) throw new Error(`Could not read the agents: ${error.message}`);
   const rows = ((data ?? []) as Record<string, unknown>[]).map(toAgentRow);
 
@@ -1253,9 +1294,18 @@ export async function listAgents(
       if (current.get(v.agent_id) === v.version) versions.set(v.agent_id, versionFromRow(v));
     }
   }
+  const { brandId } = query;
+  const brand = allowedBrands(ctx.viewer.brandAccess, brands).find((b) => b.id === brandId);
+  const known = new Set(brands.map((b) => b.id));
   const visible = rows
     .map((row): LoadedAgent => ({ row, version: versions.get(row.id) ?? null }))
-    .filter((agent) => canSeeAgent(factsOf(agent), ctx.viewer));
+    .filter((agent) => canSeeAgent(factsOf(agent), ctx.viewer))
+    .filter(
+      (agent) =>
+        !brandId ||
+        (!!brand &&
+          agentOnBrand(factsOf(agent).scope, { id: brand.id, isDemo: brand.is_demo }, known)),
+    );
 
   const inView = (agent: LoadedAgent, view: AgentListView) => {
     const { status, owner_id, visibility } = agent.row;
@@ -1291,7 +1341,7 @@ export async function listAgents(
   );
   const ids = shown.map((a) => a.row.id);
 
-  const [triggers, runs, brands, owners, shares, key, keys] = await Promise.all([
+  const [triggers, runs, owners, shares, key, keys] = await Promise.all([
     triggersOf(ids),
     ids.length
       ? supabaseAdmin
@@ -1301,7 +1351,6 @@ export async function listAgents(
           .order('queued_at', { ascending: false })
           .limit(LIST_RUNS_MAX)
       : Promise.resolve({ data: [], error: null }),
-    brandsOf(org),
     namesOf(
       org,
       shown.map((a) => a.row.owner_id).filter((id): id is string => !!id),
@@ -1311,7 +1360,8 @@ export async function listAgents(
     ids.length ? readRunKeys(ctx) : Promise.resolve(null),
   ]);
   if (runs.error) throw new Error(`Could not read the agents' runs: ${runs.error.message}`);
-  const runRows = (runs.data ?? []) as RunRow[];
+  const allRuns = (runs.data ?? []) as RunRow[];
+  const runRows = brandId ? allRuns.filter((r) => r.brand_id === brandId) : allRuns;
   // Each card's last run the person may see, as listItem picks it: its chat opens it.
   const lastRunIds = shown.flatMap((agent) => {
     const last = runRows.find(
@@ -1342,12 +1392,20 @@ export async function listAgents(
 
   return {
     agents: shown.map((agent) => {
+      const usage = usageOf(shares, agent.row.id);
       const item = listItem(ctx, agent, {
         triggers: triggers.filter((t) => t.agent_id === agent.row.id),
         runs: runRows.filter((r) => r.agent_id === agent.row.id),
         brands,
         owners,
-        usage: usageOf(shares, agent.row.id),
+        usage: brandId
+          ? usageOnBrand(
+              usage,
+              allRuns.filter((r) => r.agent_id === agent.row.id),
+              brandId,
+              now,
+            )
+          : usage,
         now,
         chats,
         keys,
@@ -1356,12 +1414,15 @@ export async function listAgents(
       const operator = operators.get(agent.row.id);
       return {
         ...item,
+        // Run now from one brand's list runs on that brand only.
+        ...(brandId ? { runBrands: Math.min(item.runBrands ?? 0, 1) } : {}),
         ...(limit === undefined ? {} : { goLiveLimit: limit }),
         ...(operator ? { operator } : {}),
       };
     }),
     counts,
     keyFailure: key ? { class: key.class, provider: key.provider } : null,
+    total: visible.filter((a) => a.row.status !== 'archived').length,
     // The demo brand's sample agents never count toward the plan (00475).
     active: visible.filter((a) => a.row.status === 'active' && !a.row.demo_brand_id).length,
     activeInWorkspace: rows.filter((r) => r.status === 'active' && !r.demo_brand_id).length,

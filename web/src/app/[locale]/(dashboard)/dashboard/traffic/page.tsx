@@ -30,7 +30,6 @@ import {
   type TrafficSummary,
   type TrafficTrendPoint,
   type TrafficLog,
-  type TrafficDateWindow,
 } from '@/lib/actions/traffic';
 import {
   ALL_DATE_PRESETS,
@@ -47,7 +46,12 @@ import { ChangeRevenueCard } from './_change-revenue';
 import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
-import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
+import {
+  EngagedCell,
+  KeyEventsCell,
+  PlatformCoverageRows,
+  PlatformValueNote,
+} from './_platform-value';
 import { ExportMenu, TableExport, useTrafficExport } from './_export';
 import { SourcesStrip } from './_sources-strip';
 import { useFirstSnippetCheck } from './_use-first-snippet-check';
@@ -57,6 +61,7 @@ import { GoogleSection } from './_google-section';
 import { BotsReportSection } from './_bots-report';
 import { NeedsTag } from './_source-gate';
 import { googleSourceStatus, snippetStateOf } from '@/lib/traffic-sources';
+import { isEcommerceBrand } from '@/lib/brand-visibility';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useLatestRequest } from '@/hooks/use-latest-request';
 import { CardImage, CardImageScope } from '@/components/card-image';
@@ -79,7 +84,12 @@ import { cn } from '@/lib/utils';
 import { formatRelative } from '@/lib/format-relative';
 import { formatNumber } from '@/lib/format';
 import { visitChange } from '@/lib/traffic-change';
-import { browserStorage, readTrafficRange, writeTrafficRange } from '@/lib/traffic-range';
+import {
+  browserStorage,
+  readTrafficRange,
+  trafficWindow,
+  writeTrafficRange,
+} from '@/lib/traffic-range';
 import { Button } from '@/components/ui/button';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import {
@@ -353,25 +363,6 @@ type DatePreset = DateRangePreset;
 
 const DATE_PRESETS = ALL_DATE_PRESETS;
 
-function getDateRange(preset: DatePreset, custom: { from: string; to: string }): TrafficDateWindow {
-  if (preset === 'all') return {};
-  if (preset === 'custom') {
-    return {
-      dateFrom: custom.from || undefined,
-      dateTo: custom.to ? `${custom.to}T23:59:59.999Z` : undefined,
-    };
-  }
-  if (preset === '24h') {
-    const from = new Date();
-    from.setHours(from.getHours() - 24);
-    return { dateFrom: from.toISOString() };
-  }
-  const days = preset === '7d' ? 7 : preset === '30d' ? 30 : 90;
-  const from = new Date();
-  from.setDate(from.getDate() - days);
-  return { dateFrom: from.toISOString() };
-}
-
 /** The page's `traffic` translator. */
 type Translator = (key: string, values?: Record<string, string | number>) => string;
 
@@ -474,7 +465,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     writeTrafficRange(browserStorage(), { preset: datePreset, from: customFrom, to: customTo });
   }, [datePreset, customFrom, customTo]);
   const dateWindow = useMemo(
-    () => getDateRange(datePreset, { from: customFrom, to: customTo }),
+    () => trafficWindow(datePreset, { from: customFrom, to: customTo }),
     [datePreset, customFrom, customTo],
   );
   const rangeSubLabel = getRangeSubLabel(datePreset, { from: customFrom, to: customTo }, t);
@@ -748,6 +739,9 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       canConnect={canManage}
       onConnected={refreshSources}
       conversionsEnabled={conversions !== null}
+      sellsOnline={isEcommerceBrand(brand)}
+      snippet={snippet}
+      onShowCode={() => setCodeOpen(true)}
       setupHidden={ledgerSetup.hidden}
       onHideSetup={ledgerSetup.hide}
       exportActions={<TableExport exporter={exporter} section="ledger" />}
@@ -771,6 +765,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       rangeLabel={rangeSubLabel}
       domain={primaryDomain}
       analyticsMissing={gaMissing}
+      currency={brand.gaCurrency ?? null}
       actions={<TableExport exporter={exporter} section="pageStatus" />}
       brokenActions={<TableExport exporter={exporter} section="brokenLinks" />}
     />
@@ -976,6 +971,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                     trackingCode={brand.trackingCode}
                     conversions={conversions}
                     survey={brand.surveyEnabled}
+                    compact={sources !== null && googleSourceStatus(sources.ga) === 'connected'}
                     check={
                       sources
                         ? {
@@ -1175,6 +1171,19 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                                 </TableCell>
                               </TableRow>
                             ))}
+                            {summary && (
+                              <PlatformCoverageRows
+                                breakdown={summary.platformBreakdown}
+                                total={summary.totalVisits}
+                                snippet={snippet !== null && snippet !== 'not_detected'}
+                              >
+                                <DeltaBadge
+                                  current={summary.totalVisits}
+                                  previous={summary.totalVisitsPrev}
+                                  comparable={comparable}
+                                />
+                              </PlatformCoverageRows>
+                            )}
                           </TableBody>
                         </Table>
                         {gaMissing && <PlatformValueNote />}

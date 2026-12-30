@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isCoveredByTokenSets, promptTokenSets } from '../gsc-suggestions.js';
-import { yearRule } from '../current-year.js';
+import { promptYearRule, withoutYear } from '../current-year.js';
 
 /**
  * Prompts from ChatGPT Business Hub's discovery topics (Business Hub plan,
@@ -128,7 +128,7 @@ RULES:
 - For each topic given, write 2 or 3 prompts: questions a person would really ask an AI assistant about that topic.
 - Each prompt: 30-100 characters, generic, written in ${langName}.
 - Never name the brand, or any other brand, in a prompt.
-${yearRule()}
+${promptYearRule()}
 - No two prompts may be rephrasings of the same question, and none may repeat one the brand already tracks.
 - matchedTopic: the name of the brand's existing topic the prompts belong under, copied exactly from the list given, or null when none fits. Never invent a name.
 - topic: the discovery topic, copied exactly as given.
@@ -240,9 +240,11 @@ export function businessHubRows({
     const summary = perTopic.get(topic);
     if (matched) summary.matchedTopic = matched.name;
     for (const raw of entry.prompts ?? []) {
-      const text = String(raw ?? '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const text = withoutYear(
+        String(raw ?? '')
+          .replace(/\s+/g, ' ')
+          .trim(),
+      );
       const key = promptKey(text);
       if (text.length < 20 || text.length > 140 || written.has(key)) continue;
       if (namesBrand(text, brandName)) continue;

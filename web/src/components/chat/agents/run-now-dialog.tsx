@@ -21,7 +21,10 @@ import { cn } from '@/lib/utils';
 export type RunAsk = Pick<AgentListItem, 'id' | 'name'> &
   Partial<
     Pick<AgentListItem, 'runBrands' | 'keyProvider' | 'maxRunShare' | 'usage30d' | 'operator'>
-  >;
+  > & {
+    /** Run on this brand only, of the ones in its scope: the brand on screen, from its list. */
+    onBrand?: { id: string; name: string };
+  };
 
 /**
  * Run now asks first (UX-03): it queues one run a brand and spends AI usage.
@@ -91,7 +94,11 @@ export function RunNowDialog({
         </DialogHeader>
         <ul className="space-y-1 text-sm text-muted-foreground">
           {(ask?.runBrands ?? 0) > 0 && (
-            <li data-slot="agent-run-brands">{t('brands', { count: ask?.runBrands ?? 0 })}</li>
+            <li data-slot="agent-run-brands">
+              {ask?.onBrand
+                ? t('onBrand', { brand: ask.onBrand.name })
+                : t('brands', { count: ask?.runBrands ?? 0 })}
+            </li>
           )}
           {estimate?.kind === 'share' && (
             <li data-slot="agent-run-estimate" className="flex items-center gap-1.5">

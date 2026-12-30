@@ -18,6 +18,7 @@
  */
 
 import supabaseAdmin from '../config/supabase.js';
+import { languageColumns, trackedNames } from './answer-language.js';
 import { parseResponse, countBrandMentions } from './response-parser.js';
 import { answerSentiment } from './answer-sentiment.js';
 import {
@@ -55,7 +56,7 @@ export async function handleScraperResult({
   brandInfo,
   competitors,
 }) {
-  const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+  const mentionCount = countBrandMentions(aiResponse.text, brandInfo, competitors);
   // Our brand's sentiment and each named competitor's, in one model call;
   // neutral with no model asked when the answer names none of them or staff
   // turned the brand's sentiment off. A failed analysis is saved neutral, and
@@ -76,9 +77,23 @@ export async function handleScraperResult({
     rivalSentiments,
   );
 
+  const { data: prompt } = await supabaseAdmin
+    .from('prompts')
+    .select('text')
+    .eq('id', promptId)
+    .maybeSingle();
+  // Whether it came in the prompt's language (#4237); a prompt not read leaves it for the backfill.
+  const language = prompt?.text
+    ? languageColumns({
+        response: aiResponse.text,
+        prompt: prompt.text,
+        names: trackedNames(brandInfo, competitors),
+      })
+    : null;
+
   const { data: inserted, error } = await supabaseAdmin
     .from('prompt_results')
-    .insert(resultRow({ aiResponse, scraperId, promptId, brandId, region, metrics }))
+    .insert(resultRow({ aiResponse, scraperId, promptId, brandId, region, metrics, language }))
     .select('id, created_at')
     .single();
 
@@ -141,8 +156,17 @@ export async function handleScraperResult({
  * @param {string} args.brandId
  * @param {string|null} args.region
  * @param {ReturnType<typeof parseResponse>} args.metrics
+ * @param {ReturnType<typeof languageColumns> | null} [args.language] null when it wasn't read
  */
-export function resultRow({ aiResponse, scraperId, promptId, brandId, region, metrics }) {
+export function resultRow({
+  aiResponse,
+  scraperId,
+  promptId,
+  brandId,
+  region,
+  metrics,
+  language = null,
+}) {
   return {
     prompt_id: promptId,
     brand_id: brandId,
@@ -164,6 +188,13 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     competitor_mentions: metrics.competitorMentions,
     mention_position: metrics.mentionPosition,
     mentioned_entity_count: metrics.mentionedEntityCount,
+    // Beginning, middle or end of the answer (#4241); null when it doesn't name the brand.
+    mention_place: metrics.mentionPlace ?? null,
+    // In a list, a sentence or a table (#4242), or unknown without formatting.
+    mention_forms: metrics.mentionForms ?? null,
+    // Its language, and whether that is another than the prompt's (#4237).
+    answer_language: language?.answer_language ?? null,
+    language_mismatch: language?.language_mismatch ?? null,
     shopping_cards: aiResponse.shopping_cards ?? [],
     inline_products: aiResponse.inline_products ?? [],
     search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],

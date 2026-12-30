@@ -307,10 +307,11 @@ export const FIRST_MONTH_PERCENT_OFF = 50;
  * The free trial without a card (00582; the web's config/plans.ts
  * NO_CARD_TRIAL holds the same numbers): until a card is added it tracks
  * these prompt locations and brands at most, without the features that act
- * outside the app (agents, the API and MCP). Owner, 2026-12-04.
+ * outside the app (agents, the API and MCP). Owner, 2026-12-04; 50 prompts
+ * instead of 25 since 2026-12-29.
  */
 export const NO_CARD_TRIAL_LIMITS = {
-  maxPrompts: 25,
+  maxPrompts: 50,
   maxBrands: 1,
   withheldFeatures: ['ai_agent', 'api_access'],
   /** A trial started from Growth also tracks Google AI Overviews. */

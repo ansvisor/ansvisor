@@ -4,6 +4,7 @@ import messages from '../../../messages/en.json';
 import type { Signal } from '@/lib/signals/map';
 import { actionStory, goalDatePassed, storyFamily, type StoryFamily } from './story';
 import { affectedOf } from './affected';
+import { goalStart, goalTarget } from './goal';
 
 // Days are read where the reader is; pin it so the fixtures' days hold anywhere.
 process.env.TZ = 'UTC';
@@ -105,7 +106,7 @@ describe('actionStory', () => {
     });
     const told = tell([grouped])!;
     expect(told.why).toBe('Your brand is missing from AI answers to 60 prompts on Oct 9.');
-    expect(told.goal).toBe('In AI answers to ≥42 of 60 prompts by Nov 8.');
+    expect(told.goal).toBe('In AI answers to ≥10 of 60 prompts by Nov 8.');
   });
 
   it('quotes a single prompt and agrees with it', () => {
@@ -143,7 +144,7 @@ describe('actionStory', () => {
       }),
     ])!;
     expect(told.why).toBe('Profound is ahead of you on 2 prompts on ChatGPT on Oct 9.');
-    expect(told.goal).toBe('Ahead of Profound on both prompts by Nov 8.');
+    expect(told.goal).toBe('Ahead of Profound on ≥1 of 2 prompts by Nov 8.');
   });
 
   it("quotes the pages' AI visits before and after, and asks them back", () => {
@@ -327,7 +328,7 @@ describe('what the review found', () => {
     expect(tell([lostSeven[0], other])!.why).toMatch(/^2 prompts lost their citations/);
   });
 
-  it("counts a topic's prompts it names none of", () => {
+  it('tells a topic by its rate, not by the prompts it had when found', () => {
     const told = tell([
       signal({
         category: 'visibility',
@@ -336,10 +337,9 @@ describe('what the review found', () => {
         payload: { entity: 'topics', prompts: 12, targets: [{ id: 't1', label: 'Office coffee' }] },
       }),
     ])!;
-    expect(told.why).toBe(
-      'Your brand is missing from AI answers to 12 prompts in Office coffee on Oct 9.',
-    );
-    expect(told.goal).toBe('In AI answers to ≥9 of 12 prompts by Nov 8.');
+    expect(told.why).toBe('Your AI visibility on prompts in Office coffee is 30%.');
+    // The next step from 30%.
+    expect(told.goal).toBe('AI visibility on prompts in Office coffee at 40% by Nov 8.');
   });
 
   it('formats every sentence, for each kind of subject', () => {
@@ -353,7 +353,7 @@ describe('what the review found', () => {
     const copy = messages.actionCenter.actionsPage.drawer.story;
     for (const group of ['why', 'goal'] as const) {
       for (const key of Object.keys(copy[group])) {
-        for (const entity of ['prompts', 'pages', 'topics']) {
+        for (const entity of ['prompts', 'pages', 'topics', 'sources']) {
           for (const count of [1, 2]) {
             const text = strict(`${group}.${key}` as Parameters<typeof strict>[0], {
               subject: 'S',
@@ -374,6 +374,9 @@ describe('what the review found', () => {
               hasVisits: count === 1 ? 'yes' : 'no',
               before: 1,
               now: 2,
+              hasRate: count === 1 ? 'yes' : 'no',
+              target: 40,
+              points: 10,
             });
             expect(text).not.toContain(`${group}.${key}`);
           }
@@ -387,7 +390,11 @@ describe('what the review found', () => {
 describe('storyFamily', () => {
   it.each<[Signal['category'], string, StoryFamily]>([
     ['citation', 'owned_page_citation_lost', 'citationLoss'],
-    ['citation', 'third_party_citation_gap', 'citationGap'],
+    ['citation', 'competitor_citation_gap', 'citationGap'],
+    ['citation', 'third_party_citation_gap', 'sourceLinks'],
+    ['citation', 'authority_citation_gap', 'sourcePresence'],
+    ['citation', 'competitor_cited_source', 'sourcePresence'],
+    ['traffic', 'page_opportunity', 'trafficGap'],
     ['citation', 'first_citation', 'citationGain'],
     ['visibility', 'lost_mentions', 'visibilityLoss'],
     ['visibility', 'topic_gap', 'visibilityGap'],
@@ -472,5 +479,211 @@ describe('a passed goal date (UX audit AC-21, decision D9)', () => {
     expect(goalDatePassed(due('2026-11-01'), 'completed', now)).toBe(false);
     expect(goalDatePassed(due('2026-11-01'), 'dismissed', now)).toBe(false);
     expect(goalDatePassed(null, 'new', now)).toBe(false);
+  });
+});
+
+describe('the day a goal without a due date is counted from', () => {
+  const raised = '2026-10-09T12:00:00Z';
+  const now = new Date('2026-12-28T12:00:00Z');
+  const moved = (to: string, createdAt: string) => ({
+    event: 'status_changed',
+    data: { to },
+    createdAt,
+  });
+  const start = (status: string, events: ReturnType<typeof moved>[] = []) =>
+    goalStart({ status, createdAt: raised }, events, now).toISOString().slice(0, 10);
+
+  it('is today while nobody has started, so an old New action is never late', () => {
+    expect(start('new')).toBe('2026-12-28');
+    // Started once and set back to New: not started again.
+    expect(start('new', [moved('in_progress', '2026-10-20T09:00:00Z')])).toBe('2026-12-28');
+    const told = actionStory(
+      { signals: lostSeven, createdAt: raised, status: 'new', dueDate: null },
+      t,
+      format,
+    )!;
+    expect(goalDatePassed(told, 'new')).toBe(false);
+  });
+
+  it('is the day work started, and stays it', () => {
+    const events = [
+      moved('in_progress', '2026-11-20T09:00:00Z'),
+      moved('on_hold', '2026-12-01T09:00:00Z'),
+      moved('in_progress', '2026-12-10T09:00:00Z'),
+    ];
+    expect(start('in_progress', events)).toBe('2026-11-20');
+    const again = [
+      ...events,
+      moved('new', '2026-12-12T09:00:00Z'),
+      moved('in_progress', '2026-12-15T09:00:00Z'),
+    ];
+    expect(start('in_progress', again)).toBe('2026-12-15');
+  });
+
+  it('is the day it was raised when its History doesn’t say', () => {
+    expect(start('in_progress')).toBe('2026-10-09');
+    expect(start('completed', [moved('completed', '2026-11-20T09:00:00Z')])).toBe('2026-10-09');
+  });
+
+  it('never replaces a due date', () => {
+    const told = actionStory(
+      { signals: lostSeven, createdAt: raised, status: 'new', dueDate: '2026-11-01' },
+      t,
+      format,
+    )!;
+    expect(told.goal).toContain('by Nov 1.');
+    expect(goalDatePassed(told, 'new', now)).toBe(true);
+  });
+});
+
+describe('goals that are real and reachable', () => {
+  /** A site AI answers cite: `prompts` counts its own, five of them named. */
+  const site = (kind: string, i: number, prompts: number) =>
+    signal({
+      id: `site${i}`,
+      kind: kind as Signal['kind'],
+      previousValue: 1,
+      currentValue: 900,
+      changeValue: 40,
+      payload: {
+        entity: 'sources',
+        domain: `site${i}.example`,
+        prompts,
+        targets: [{ id: `site${i}.example`, label: `site${i}.example` }],
+        // The same prompts on every site: one prompt's answers cite them all.
+        examplePrompts: ['p1', 'p2'].map((id) => ({ id, text: id, answers: 9 })),
+      },
+    });
+  const sites = (kind: string, count: number, prompts: number) =>
+    Array.from({ length: count }, (_, i) => site(kind, i, prompts));
+
+  it('tells widely cited sites by the sites, never by prompts summed over them', () => {
+    // 12 sites of about 466 prompts each read "5,596 prompts" on a brand with 500.
+    const signals = sites('authority_citation_gap', 12, 466);
+    const affected = affectedOf(signals);
+    expect(affected.promptTotal).toBe(0);
+    expect(affected.prompts).toHaveLength(2);
+    expect(affected.sourceTotal).toBe(12);
+
+    const told = tell(signals, { dueDate: '2027-01-05' })!;
+    expect(told.why).toBe('AI answers often cite 12 sites and rarely name you.');
+    expect(told.goal).toBe('Named on ≥3 of 12 sites by Jan 5.');
+  });
+
+  it('asks to be named on some of the sites that never name the brand', () => {
+    const told = tell([
+      ...sites('third_party_presence_gap', 5, 30),
+      site('competitor_cited_source', 5, 30),
+      site('competitor_winning_source', 6, 30),
+      site('competitor_winning_source', 7, 30),
+    ])!;
+    expect(told.why).toBe("AI answers cite 8 sites and don't name you.");
+    expect(told.goal).toBe('Named on ≥2 of 8 sites by Nov 8.');
+  });
+
+  it('asks for links from the sites that name the brand, and names a single one', () => {
+    expect(tell(sites('third_party_citation_gap', 8, 33))!.goal).toBe(
+      'Links to your pages from ≥2 of 8 sites by Nov 8.',
+    );
+    expect(tell(sites('third_party_citation_gap', 1, 33))!.goal).toBe(
+      'Links to your pages from site0.example by Nov 8.',
+    );
+  });
+
+  it('counts the sites the title counts, once some are no longer open', () => {
+    const signals = sites('third_party_presence_gap', 2, 30);
+    const payload = { targetEntity: 'sources', targetCount: 5 };
+    expect(affectedOf(signals, payload).sourceTotal).toBe(5);
+    const kept = Array.from({ length: 5 }, (_, i) => ({
+      type: 'sources',
+      key: `site${i}.example`,
+      label: null,
+      removed: false,
+    }));
+    expect(affectedOf(signals, payload, kept).sources).toHaveLength(5);
+  });
+
+  const topic = (kind: string, name: string, previousValue: number, currentValue: number) =>
+    signal({
+      category: 'visibility',
+      kind: kind as Signal['kind'],
+      previousValue,
+      currentValue,
+      // Tracked when found: 41 of them were removed or paused since.
+      payload: { entity: 'topics', prompts: 62, targets: [{ id: name, label: name }] },
+    });
+
+  it('wins a topic back to the rate it had, whatever its prompts are now', () => {
+    const told = tell([topic('topic_drop', 'Office coffee', 40, 19)], { dueDate: '2027-01-05' })!;
+    expect(told.why).toBe(
+      'Your AI visibility on prompts in Office coffee fell from 40% to 19% on Oct 9.',
+    );
+    expect(told.goal).toBe('AI visibility on prompts in Office coffee back to 40% by Jan 5.');
+    expect(told.why + told.goal).not.toContain('62');
+  });
+
+  it('gives several topics no single rate', () => {
+    const drops = tell([topic('topic_drop', 'A', 40, 19), topic('topic_drop', 'B', 60, 20)])!;
+    expect(drops.why).toBe('Your AI visibility on prompts in 2 topics fell on Oct 9.');
+    expect(drops.goal).toBe('AI visibility on prompts in 2 topics back to where it was by Nov 8.');
+    const gaps = tell([topic('topic_gap', 'A', 30, 30), topic('topic_uncovered', 'B', 0, 0)])!;
+    expect(gaps.goal).toBe('AI visibility on prompts in 2 topics up 10 points by Nov 8.');
+  });
+
+  it('asks pages with no AI visits for their first ones', () => {
+    const page = (path: string) =>
+      signal({
+        id: path,
+        category: 'traffic',
+        kind: 'page_opportunity',
+        currentValue: 300,
+        payload: {
+          landingPage: path,
+          referrals: [{ page: path, source: null, sessions: 0, before: 0, platforms: [] }],
+        },
+      });
+    const told = tell([page('/pricing'), page('/gifts')])!;
+    expect(told.family).toBe('trafficGap');
+    expect(told.why).toBe('2 pages get no AI visits.');
+    expect(told.goal).toBe('First AI visits to ≥1 of 2 pages by Nov 8.');
+    expect(tell([page('/pricing')])!.goal).toBe('First AI visits to /pricing by Nov 8.');
+  });
+
+  it('never counts more unnamed prompts than the action has left', () => {
+    const told = actionStory(
+      {
+        signals: [
+          signal({
+            category: 'mention',
+            kind: 'uncited_mentions',
+            currentValue: 60,
+            payload: { promptIds: ['p1', 'p2'] },
+          }),
+        ],
+        createdAt: '2026-10-09T12:00:00Z',
+        dueDate: null,
+        payload: { targetEntity: 'prompts', targetCount: 20 },
+      },
+      t,
+      format,
+    )!;
+    expect(told.goal).toBe('Cited, not just named, on ≥4 of 20 prompts by Nov 8.');
+  });
+});
+
+describe('goalTarget', () => {
+  it.each([
+    ['visibilityGap', 1, 1],
+    ['visibilityGap', 12, 3],
+    ['visibilityGap', 500, 10],
+    ['citationLoss', 7, 5],
+    ['citationLoss', 60, 42],
+    ['mentionLoss', 1, 1],
+    ['trafficLoss', 10, 7],
+    ['visibilityGain', 7, 7],
+    ['technicalIssue', 4, 4],
+    ['visibilityGap', 0, 0],
+  ] as [StoryFamily, number, number][])('%s of %i asks for %i', (family, count, target) => {
+    expect(goalTarget(family, count)).toBe(target);
   });
 });

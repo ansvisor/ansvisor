@@ -132,7 +132,7 @@ describe('SourceUnavailable', () => {
     expect(text()).toContain('Choose a property for this brand');
     expect(text()).toContain('Google Analytics is connected');
     expect(container.querySelector('a')!.getAttribute('href')).toBe(
-      '/dashboard/settings?tab=integrations',
+      '/dashboard/settings/integrations?integration=google-analytics',
     );
   });
 
@@ -225,7 +225,7 @@ describe('SourceKpiCard', () => {
     renderCard(source({ connected: true }));
     expect(text()).toContain('Choose a property for this brand');
     expect(container.querySelector('a')!.getAttribute('href')).toBe(
-      '/dashboard/settings?tab=integrations',
+      '/dashboard/settings/integrations?integration=google-analytics',
     );
 
     renderCard(source({ configured: false }));

@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { trackPromptsNow } from '@/lib/track-now';
+import { FIRST_PROMPTS, isNewBrand } from '@/lib/onboarding/first-prompts';
 import { loadTrackingJob, saveTrackingJob } from '@/lib/tracking-job-store';
 
 /**
@@ -43,6 +44,24 @@ interface Asked {
 
 const NONE: ReadonlySet<string> = new Set();
 
+/**
+ * A new brand's prompts just added: the server asks AI its first ones within
+ * a minute (server/src/lib/first-picks.js), so until TRACK_NOW_ARRIVING_MS
+ * their answers are on the way, not waiting for the daily run. None once the
+ * brand is no longer new or tracks more than its first prompts.
+ */
+export function askedAtOnce(
+  prompts: readonly { id: string; createdAt: string; isActive: boolean }[],
+  brandCreatedAt: string | undefined,
+  now: number,
+): ReadonlySet<string> {
+  const active = prompts.filter((p) => p.isActive);
+  if (!isNewBrand(brandCreatedAt, now) || active.length > FIRST_PROMPTS) return NONE;
+  return new Set(
+    active.filter((p) => now - Date.parse(p.createdAt) < TRACK_NOW_ARRIVING_MS).map((p) => p.id),
+  );
+}
+
 /** A Track now run saved in this browser within the last half hour, as Asked. */
 function restoredAsk(): Asked | null {
   const job = typeof window === 'undefined' ? null : loadTrackingJob();
@@ -64,11 +83,14 @@ export function useTrackNow({
   brandId,
   ids: withoutAnswers,
   activeIds,
+  atOnce = NONE,
   now,
 }: {
   brandId: string | null;
   ids: readonly string[] | null;
   activeIds: ReadonlySet<string>;
+  /** Added just now and asked by the server itself (askedAtOnce). */
+  atOnce?: ReadonlySet<string>;
   now: number;
 }) {
   const t = useTranslations('prompts.trackNow');
@@ -87,16 +109,19 @@ export function useTrackNow({
     // Unread, the line says nothing: a failed read isn't "no answers".
     if (!brandId || !withoutAnswers) return [];
     const done = asked?.brandId === brandId ? asked.ids : null;
-    return withoutAnswers.filter((id) => activeIds.has(id) && !done?.has(id));
-  }, [brandId, withoutAnswers, asked, activeIds]);
+    return withoutAnswers.filter((id) => activeIds.has(id) && !done?.has(id) && !atOnce.has(id));
+  }, [brandId, withoutAnswers, asked, activeIds, atOnce]);
   const noAnswers = useMemo(() => new Set(ids), [ids]);
   // Asked for and still without answers, for a while: their rows say
   // "Arriving now", and the table is read again until they're in.
   const arriving = useMemo(() => {
-    if (!brandId || !withoutAnswers || asked?.brandId !== brandId) return NONE;
-    if (now - asked.at > TRACK_NOW_ARRIVING_MS) return NONE;
-    return new Set(withoutAnswers.filter((id) => asked.ids.has(id) && activeIds.has(id)));
-  }, [brandId, withoutAnswers, asked, activeIds, now]);
+    if (!brandId || !withoutAnswers) return NONE;
+    const here =
+      asked?.brandId === brandId && now - asked.at <= TRACK_NOW_ARRIVING_MS ? asked.ids : NONE;
+    return new Set(
+      withoutAnswers.filter((id) => activeIds.has(id) && (here.has(id) || atOnce.has(id))),
+    );
+  }, [brandId, withoutAnswers, asked, activeIds, atOnce, now]);
   const settling = asked?.brandId === brandId && now - asked.at < TRACK_NOW_SETTLE_MS;
   // Every prompt asked for here, answered or not, for as long as they are
   // said to be arriving: the platforms' bar counts their answers in.
@@ -160,6 +185,9 @@ export function useTrackNow({
   return {
     /** The active prompts with no answers yet, those asked for here aside. */
     noAnswers,
+    /** The active prompts, and those with an answer. */
+    activeCount: activeIds.size,
+    answeredCount: activeIds.size - (withoutAnswers ?? []).filter((id) => activeIds.has(id)).length,
     /** Asked for here and still without answers, for TRACK_NOW_ARRIVING_MS. */
     arriving,
     /** Asked for here in the last TRACK_NOW_SETTLE_MS: its later answers still land. */
@@ -175,24 +203,30 @@ export function useTrackNow({
 }
 
 /**
- * "● 3 prompts have no answers yet · Track now" in the table's status line,
+ * "● 7 of 10 prompts answered · Track now" in the table's status line,
  * then "● Tracking 3 prompts now · See answers" once a run starts. Track now
  * is left out for those who can't track (the line isn't shown to them).
  */
 export function TrackNowLine({
   count,
+  answered,
+  active,
   starting,
   startedCount,
   onTrack,
 }: {
   /** Active prompts with no answers yet. */
   count: number;
+  /** Active prompts with an answer, of `active`. */
+  answered: number;
+  active: number;
   starting: boolean;
   /** The run started from here, if any. */
   startedCount: number | null;
   onTrack: () => void;
 }) {
   const t = useTranslations('prompts.trackNow');
+  const format = useFormatter();
   if (count === 0 && startedCount === null && !starting) return null;
   const linkClass =
     'rounded-sm font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
@@ -216,7 +250,7 @@ export function TrackNowLine({
         <p
           data-track-now="waiting"
           className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
-          title={t('hint')}
+          title={t('hint', { count })}
         >
           <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
           {starting ? (
@@ -226,7 +260,7 @@ export function TrackNowLine({
             </span>
           ) : (
             <>
-              <span>{t('count', { count })}</span>
+              <span>{t('answered', { answered: format.number(answered), active })}</span>
               <span aria-hidden>·</span>
               <button
                 type="button"
@@ -241,5 +275,23 @@ export function TrackNowLine({
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * In the same place while the day's run goes on: "Daily tracking is running
+ * · 982 of 1,250 prompts answered". No Track now: the run asks them all.
+ */
+export function DailyRunLine({ answered, prompts }: { answered: number; prompts: number }) {
+  const t = useTranslations('prompts.today');
+  const format = useFormatter();
+  return (
+    <p
+      data-track-now="daily"
+      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
+    >
+      <Loader2 aria-hidden className="h-3 w-3 shrink-0 animate-spin" />
+      {t('line', { answered: format.number(answered), total: format.number(prompts) })}
+    </p>
   );
 }

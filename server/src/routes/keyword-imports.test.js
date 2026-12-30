@@ -5,7 +5,7 @@ import express from 'express';
  * /api/keyword-imports (#3645): an import started, its keywords sent in
  * chunks, grouped, its rounds started in the background and stopped. Every
  * import id is read within the caller's brand and organization; admins and
- * managers start, write and stop; a brand starts three rounds a day. The
+ * managers start, write and stop; a brand starts ten rounds a day. The
  * whole way, on tables kept in memory: keyword-imports-flow.test.js.
  */
 
@@ -131,7 +131,9 @@ beforeEach(async () => {
   job.writeRound.mockReset().mockResolvedValue(undefined);
   job.dropUnwritten.mockReset().mockResolvedValue(undefined);
   job.countWaiting.mockReset().mockResolvedValue(0);
-  job.readOffer.mockReset().mockResolvedValue({ max: 10, groups: [offered(G1), offered(G2)] });
+  job.readOffer
+    .mockReset()
+    .mockResolvedValue({ max: 10, prompts: 50, groups: [offered(G1), offered(G2)] });
   const app = express();
   app.use(express.json({ limit: '5mb' }));
   app.use((req, _res, next) => {
@@ -257,6 +259,7 @@ describe('rounds', () => {
     expect(job.writeRound).toHaveBeenCalledWith(expect.objectContaining({ id: MINE }), {
       groups: [expect.objectContaining({ id: G2, stage: 'compare' })],
       skipped: [expect.objectContaining({ id: G1 })],
+      most: expect.any(Number),
     });
   });
 
@@ -280,8 +283,11 @@ describe('rounds', () => {
     expect(job.writeRound).not.toHaveBeenCalled();
   });
 
-  it('holds a brand to three rounds a day', async () => {
-    db.roundsToday = 3;
+  it('holds a brand to ten rounds a day', async () => {
+    db.roundsToday = 9;
+    expect((await call('POST', `/${MINE}/next`)).status).toBe(202);
+    job.writeRound.mockClear();
+    db.roundsToday = 10;
     const res = await call('POST', `/${MINE}/next`);
     expect(res.status).toBe(429);
     expect((await res.json()).code).toBe('rounds_per_day');
@@ -300,5 +306,24 @@ describe('rounds', () => {
     db.imports[0] = imp({ status: 'writing', work_started_at: new Date().toISOString() });
     expect((await call('POST', `/${MINE}/stop`)).status).toBe(200);
     expect(db.writes.at(-1).payload).toEqual(expect.objectContaining({ stop_reason: 'stopped' }));
+  });
+});
+
+describe("the brand's list", () => {
+  it("is not found for another organization's brand, read or changed", async () => {
+    db.brands[THEIRS] = { org: 'o2' };
+    expect((await call('GET', `/list?brandId=${THEIRS}`)).status).toBe(404);
+    const body = { brandId: THEIRS, keywords: ['tents'] };
+    expect((await call('POST', '/remove', body)).status).toBe(404);
+    expect(db.writes).toEqual([]);
+  });
+
+  it('loses keywords by a manager only, a hundred at a time', async () => {
+    const body = (n) => ({ brandId: BRAND, keywords: Array(n).fill('tents') });
+    expect((await call('POST', '/remove', body(101))).status).toBe(400);
+    expect((await call('POST', '/remove', body(0))).status).toBe(400);
+    db.role = 'analyst';
+    expect((await call('POST', '/remove', body(1))).status).toBe(403);
+    expect(db.writes).toEqual([]);
   });
 });

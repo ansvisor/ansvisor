@@ -260,13 +260,10 @@ function Ready({
           })}{' '}
           {prompt.locations > 1 && <>{t('needs', { count: n(prompt.locations) })} </>}
           {noCardTrial
-            ? trialExtended
-              ? tNoCard('limitHow', { prompts: NO_CARD_TRIAL.extension.maxPrompts })
-              : tNoCard('limitHowExtend', {
-                  prompts: NO_CARD_TRIAL.maxPrompts,
-                  extended: NO_CARD_TRIAL.extension.maxPrompts,
-                  days: NO_CARD_TRIAL.extension.days,
-                })
+            ? // The extension with a card adds days, not prompts.
+              tNoCard('limitHow', {
+                prompts: (trialExtended ? NO_CARD_TRIAL.extension : NO_CARD_TRIAL).maxPrompts,
+              })
             : plan.id === 'starter'
               ? t('howStarter')
               : plan.id === 'growth'

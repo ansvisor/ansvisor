@@ -11,8 +11,15 @@
  * with the service role are in loadAutomationJobs (lib/staff-accounts.ts).
  */
 
-/** The jobs staff set, in the card's order. */
+/**
+ * The jobs staff set, in the card's order. Sentiment's switch also turns it
+ * off or on for each of the workspace's brands (brands.sentiment_enabled),
+ * and has no cap. Site Audit's cap counts every audit of the month, the
+ * customer's own too; its switch stops the automatic ones
+ * (applyAuditSetting, server/src/lib/plan-guard.js).
+ */
 export const AUTOMATION_JOBS = [
+  'sentiment',
   'content_opportunities',
   'prompt_suggestions',
   'demand_analysis',
@@ -20,9 +27,13 @@ export const AUTOMATION_JOBS = [
   'competitor_timeline',
   'brand_facts',
   'page_opportunities',
+  'site_audit',
 ] as const;
 
 export type AutomationJob = (typeof AUTOMATION_JOBS)[number];
+
+/** Whether a job takes a monthly cap: sentiment follows the answers tracked. */
+export const hasCap = (job: AutomationJob) => job !== 'sentiment';
 
 /** How many prompts a night the demand analysis takes at most (NIGHTLY_PROMPT_LIMIT, server/src/lib/volume-sweep.js), for its row. */
 export const NIGHTLY_DEMAND_PROMPTS = 2000;
@@ -58,7 +69,7 @@ export function settingsFromStored(raw: unknown): AutomationSettings {
     const entry = stored[job] as { enabled?: unknown; monthly_cap?: unknown } | undefined;
     settings[job] = {
       enabled: entry?.enabled !== false,
-      monthlyCap: isCap(entry?.monthly_cap) ? entry.monthly_cap : null,
+      monthlyCap: hasCap(job) && isCap(entry?.monthly_cap) ? entry.monthly_cap : null,
     };
   }
   return settings;
@@ -96,7 +107,7 @@ export function parseAutomationSettings(input: unknown): AutomationSettings | nu
     if (!value || typeof value !== 'object') return null;
     const { enabled, monthlyCap } = value as { enabled?: unknown; monthlyCap?: unknown };
     if (typeof enabled !== 'boolean') return null;
-    if (monthlyCap !== null && !isCap(monthlyCap)) return null;
+    if (monthlyCap !== null && !(hasCap(job) && isCap(monthlyCap))) return null;
     settings[job] = { enabled, monthlyCap };
   }
   return settings;
@@ -131,8 +142,19 @@ export interface JobUsage {
   costUsd: number;
 }
 
+/** How many of the workspace's brands have sentiment off. */
+export interface SentimentBrands {
+  total: number;
+  off: number;
+}
+
+/** Whether a workspace's sentiment is on: not turned off for it, nor on its every brand. */
+export const sentimentOn = (settings: AutomationSettings, brands: SentimentBrands) =>
+  settings.sentiment.enabled && !(brands.total > 0 && brands.off === brands.total);
+
 /** What the card reads for one workspace. */
 export interface AutomationJobs {
   settings: AutomationSettings;
   usage: Record<AutomationJob, JobUsage | null>;
+  sentimentBrands: SentimentBrands;
 }

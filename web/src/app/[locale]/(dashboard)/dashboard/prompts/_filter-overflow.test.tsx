@@ -20,8 +20,11 @@ describe('fitCount', () => {
     expect(fitCount([100, 100, 100, 100], 300, 70, 1)).toBe(2);
   });
 
-  it('never moves the pinned filters, even when they overflow', () => {
-    expect(fitCount([200, 200, 200], 150, 70, 2)).toBe(2);
+  it('keeps the pinned filters while they fit beside More, and only the first on a phone', () => {
+    // 100 + 6 + 100 + 6 + 70 = 282.
+    expect(fitCount([100, 100, 100], 282, 70, 2)).toBe(2);
+    expect(fitCount([100, 100, 100], 281, 70, 2)).toBe(1);
+    expect(fitCount([200, 200, 200], 150, 70, 2)).toBe(1);
     expect(fitCount([200], 50, 70, 2)).toBe(1);
   });
 
@@ -124,10 +127,19 @@ describe('FilterOverflow', () => {
     expect(moved?.textContent).toBe('All work');
   });
 
-  it('keeps the pinned filters on a very narrow line', async () => {
-    layout(120);
+  it('keeps only the first filter beside More on a very narrow line', async () => {
+    layout(200);
     await render(filters());
-    expect(inLine()).toEqual(['status', 'performance']);
+    expect(inLine()).toEqual(['status']);
+  });
+
+  it('keeps the filters marked for it in More, however much room there is', async () => {
+    layout(2000);
+    await render(filters(true).map((f) => (f.key === 'work' ? { ...f, inMore: true } : f)));
+    expect(inLine()).toEqual(['status', 'performance', 'stage']);
+    // It follows the last filter, and is gold with the choice inside it.
+    expect(more()!.previousElementSibling?.getAttribute('data-filter-key')).toBe('stage');
+    expect(more()!.className).toContain('border-gold');
   });
 
   it('marks More when a filter inside it is on, with no count', async () => {

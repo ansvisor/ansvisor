@@ -358,6 +358,8 @@ describe('run_subtasks', () => {
     host.drive.mockImplementation(
       (runId: string) =>
         new Promise<void>((resolve) => {
+          // Stop once both work, however long they took to start.
+          if (host.drive.mock.calls.length === 2) controller.abort();
           const check = setInterval(() => {
             if (!stopped.has(runId)) return;
             clearInterval(check);
@@ -369,7 +371,6 @@ describe('run_subtasks', () => {
     host.stop.mockImplementation(async (runId: string) => {
       stopped.add(runId);
     });
-    setTimeout(() => controller.abort(), 30);
     const done = await runSubtasks(host, { parts: [part('B'), part('C')] });
 
     expect(done).toEqual({ kind: 'stopped' });

@@ -9,7 +9,12 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getPlan, isCloud } from '@/config/plans';
 import { assertWritable, SubscriptionInactiveError } from '@/lib/subscription-guard';
 import { getOrgLocationUsage, getOrgSlotUsage } from '@/lib/prompt-locations';
-import { SLOT_PLATFORMS, slotPlatform, type SlotGroup } from '@/config/tracking-slots';
+import {
+  SELF_SERVE_MAX_SLOTS,
+  SLOT_PLATFORMS,
+  slotPlatform,
+  type SlotGroup,
+} from '@/config/tracking-slots';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, boughtSlots } from '@/lib/guards/plan-row';
 import { slotDiscount } from '@/lib/billing/slot-discount';
 import { ensureSlotCoupon } from '@/lib/billing/slot-coupon';
@@ -17,6 +22,7 @@ import { movedDiscount, type MovedDiscount } from '@/lib/billing/plan-coupon-mov
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import {
   ADD_ON_PURCHASE_KEY,
+  ADD_ON_PURCHASES_KEY,
   addOnForPlan,
   addOnInterval,
   loadStripe,
@@ -28,6 +34,8 @@ import {
   type RecurringAddOnRow,
 } from '@/lib/billing/add-on-sync';
 import { resolveAddOnPrice } from '@/lib/billing/add-on-prices';
+import { quotaWindowEnd } from '@/lib/billing/quota-window';
+import { MAX_PACKS_PER_SIZE, type PackCounts } from '@/lib/billing/content-estimate';
 import {
   currentAddOns,
   currentSlotItems,
@@ -56,12 +64,15 @@ import {
  * left, when it runs for some months), so it keeps discounting the plan
  * alone.
  *
- * An AI usage top-up (+5x, +10x, +20x) can be in the same cart: one
- * payment, added to this period's AI usage, briefs and opportunities until
- * the plan renews (00546 usage_top_ups), and bought again any time. With a
- * tier or brands it rides on the same update (add_invoice_items), so the
- * cart is one charge; alone, it is a one-line invoice paid at once. Either
- * way a purchase waits as pending and only the webhook grants it once paid.
+ * Content packs (AI usage top-ups: +5x, +10x, +20x) can be in the same cart,
+ * up to MAX_PACKS_PER_SIZE of each size (00749): one payment, added to this
+ * billing month's AI usage, briefs, opportunities and Site Audits, on a yearly
+ * plan too (00546 usage_top_ups), and bought again any time. With a tier or
+ * brands they ride on the same update (add_invoice_items), so the cart is
+ * one charge; alone, they are an invoice of a line per size, paid at once.
+ * Either way each size is a purchase with its quantity, which waits as
+ * pending until the webhook grants it once paid. Counts come from the
+ * browser and are checked here; prices only ever from the catalog and Stripe.
  *
  * Tracking slots per platform (00564) are items on the same subscription, on
  * Growth and on Enterprise (whose other add-ons are its contract's): units
@@ -80,7 +91,8 @@ import {
  *   - trial: the free trial can't buy them ("Start my plan now" first).
  *   - no_plan: the plan isn't active (ended, past due, no subscription).
  *   - ending: the plan is set to end; "Keep my plan" first.
- *   - contact_sales: the tier is sold by sales (+5,000, +10,000).
+ *   - contact_sales: the tier is sold by sales (+5,000, +10,000), and so are
+ *     more slots on Enterprise, and past 2,000 a platform on Growth.
  *   - unavailable: the tier or the brand isn't on sale here (no Stripe
  *     price that fits it, switched off, no Stripe key, or the plan's brands
  *     are unlimited: an Enterprise contract's, 00548).
@@ -94,7 +106,7 @@ import {
  *   - unconfirmed: Pay reached Stripe, but its answer wasn't a decline and
  *     wasn't a success either (a timeout, a connection error or a 5xx from
  *     subscriptions.update or invoices.pay). Stripe may have charged: a
- *     top-up's purchase stays pending for the webhook. The page says to check
+ *     pack's purchase stays pending for the webhook. The page says to check
  *     Billing before trying again, since a retry is a new purchase.
  *   - failed: anything else, before anything was sent to be charged.
  */
@@ -148,17 +160,17 @@ export interface AddOnChangeInput {
   trackingUnits: number;
   /** Extra brands on top of the plan's; 0 for none. */
   extraBrands: number;
-  /** The AI usage top-up's multiplier (5, 10 or 20); 0 or none for no top-up. */
-  topUp?: number;
+  /** Content packs: how many of each size, by its multiplier ({"5": 2, "20": 1}). */
+  packs?: PackCounts;
   /** The preview's proration date (Unix seconds), so the charge is the amount shown. */
   prorationDate?: number;
   /**
-   * Only the top-up: the subscription keeps the tracking and brands it has
+   * Only the content packs: the subscription keeps the tracking and brands it has
    * in Stripe now, whatever trackingUnits / extraBrands say. The Get more
    * window sends it, so a snapshot read before a change in another tab (or
    * before the webhook) never reverts or adds an add-on.
    */
-  topUpOnly?: boolean;
+  packsOnly?: boolean;
   /**
    * Tracking slots: units of 100 per platform ({"claude-web": 2}); a
    * platform at 0 or left out has none. Leave it out to keep the slots the
@@ -196,9 +208,11 @@ export type AddOnChangeResult =
 const inputSchema = z.object({
   trackingUnits: z.number().int().min(0).max(1_000_000),
   extraBrands: z.number().int().min(0).max(1_000),
-  topUp: z.number().int().min(0).max(100).optional(),
+  packs: z
+    .record(z.string().regex(/^[1-9]\d{0,2}$/), z.number().int().min(0).max(MAX_PACKS_PER_SIZE))
+    .optional(),
   prorationDate: z.number().int().positive().optional(),
-  topUpOnly: z.boolean().optional(),
+  packsOnly: z.boolean().optional(),
   slots: z.record(z.string(), z.number().int().min(0).max(100_000)).optional(),
 });
 
@@ -231,13 +245,15 @@ export async function previewAddOnChange(input: AddOnChangeInput): Promise<AddOn
       : null;
     return {
       ok: true,
-      changed: cart.changes.length > 0 || !!cart.topUp,
+      changed: cart.changes.length > 0 || cart.packs.length > 0,
       limits: cart.limits,
       slots: cart.slots,
       slotsPrice: cart.slotsPrice,
       slotsWaiting: cart.slotsWaiting,
-      // The rest of this period, and the top-up in full.
-      dueTodayCents: (preview?.amount_due ?? 0) + (cart.topUp?.row.price_cents ?? 0),
+      // The rest of this period, and the content packs in full.
+      dueTodayCents:
+        (preview?.amount_due ?? 0) +
+        cart.packs.reduce((sum, pack) => sum + pack.row.price_cents * pack.quantity, 0),
       totalCents: cart.totalCents,
       currency: cart.currency,
       interval: cart.interval,
@@ -269,23 +285,21 @@ export async function applyAddOnChange(input: AddOnChangeInput): Promise<AddOnCh
 async function apply(input: AddOnChangeInput): Promise<AddOnChangeResult> {
   const cart = await prepare(input);
   if (!cart.ok) return cart;
-  if (!cart.changes.length && !cart.topUp) {
+  if (!cart.changes.length && !cart.packs.length) {
     return { ok: true, changed: false, limits: cart.limits };
   }
 
-  // The top-up's purchase, pending until the webhook hears it was paid.
-  const purchaseId = cart.topUp ? await newTopUpPurchase(cart) : null;
-  const metadata = purchaseId
-    ? { [ADD_ON_PURCHASE_KEY]: purchaseId, organization_id: cart.organizationId }
-    : undefined;
+  // The packs' purchases, pending until the webhook hears they were paid.
+  const bought = cart.packs.length ? await newPackPurchases(cart) : [];
+  const purchaseIds = bought.map((pack) => pack.purchaseId);
 
   if (!cart.changes.length) {
-    const charged = await chargeTopUp(cart, purchaseId as string, metadata ?? {});
+    const charged = await chargePacks(cart, bought);
     return charged.ok ? { ok: true, changed: true, limits: cart.limits } : charged;
   }
 
   const key = createHash('sha256')
-    .update(JSON.stringify([cart.subscription.id, cart.items, cart.prorationDate, purchaseId]))
+    .update(JSON.stringify([cart.subscription.id, cart.items, cart.prorationDate, purchaseIds]))
     .digest('hex')
     .slice(0, 32);
   let updated: Stripe.Subscription;
@@ -295,7 +309,15 @@ async function apply(input: AddOnChangeInput): Promise<AddOnChangeResult> {
       {
         items: cart.items as Stripe.SubscriptionUpdateParams.Item[],
         ...(cart.discountsMove ? { discounts: '' as const } : {}),
-        ...(cart.topUp ? { add_invoice_items: [{ price: cart.topUp.priceId, metadata }] } : {}),
+        ...(bought.length
+          ? {
+              add_invoice_items: bought.map((pack) => ({
+                price: pack.priceId,
+                quantity: pack.quantity,
+                metadata: purchaseMetadata(cart, [pack.purchaseId]),
+              })),
+            }
+          : {}),
         proration_behavior: 'always_invoice',
         proration_date: cart.prorationDate,
         payment_behavior: 'error_if_incomplete',
@@ -305,7 +327,7 @@ async function apply(input: AddOnChangeInput): Promise<AddOnChangeResult> {
   } catch (err) {
     // Declined or needing the customer: nothing changed, nothing was bought.
     if (declined(err)) {
-      if (purchaseId) await markPurchaseFailed(purchaseId);
+      await markPurchasesFailed(purchaseIds);
       return refuse('payment_failed', { message: err.message });
     }
     // Anything else may have gone through (the idempotency key makes a
@@ -342,82 +364,111 @@ async function apply(input: AddOnChangeInput): Promise<AddOnChangeResult> {
   return { ok: true, changed: true, limits: cart.limits };
 }
 
-/** The top-up's purchase row: pending until paid. */
-async function newTopUpPurchase(cart: Cart): Promise<string> {
+interface CartPack {
+  row: CatalogRow;
+  priceId: string;
+  quantity: number;
+}
+type BoughtPack = CartPack & { purchaseId: string };
+
+/** The packs' purchase rows, one per size with its quantity, written together: pending until paid. */
+async function newPackPurchases(cart: Cart): Promise<BoughtPack[]> {
   const { data, error } = await supabaseAdmin
     .from('add_on_purchases')
-    .insert({
-      organization_id: cart.organizationId,
-      product_id: cart.topUp!.row.id,
-      bought_by: cart.userId,
-      status: 'pending',
-      currency: cart.topUp!.row.currency,
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw new Error(error?.message ?? 'No purchase row');
-  return (data as { id: string }).id;
+    .insert(
+      cart.packs.map(({ row, quantity }) => ({
+        organization_id: cart.organizationId,
+        product_id: row.id,
+        quantity,
+        bought_by: cart.userId,
+        status: 'pending',
+        currency: row.currency,
+      })),
+    )
+    .select('id, product_id');
+  if (error || !data) throw new Error(error?.message ?? 'No purchase rows');
+  const ids = new Map(
+    (data as { id: string; product_id: string }[]).map((row) => [row.product_id, row.id]),
+  );
+  return cart.packs.map((pack) => {
+    const purchaseId = ids.get(pack.row.id);
+    if (!purchaseId) throw new Error('Purchase row missing');
+    return { ...pack, purchaseId };
+  });
 }
 
-async function markPurchaseFailed(purchaseId: string) {
+/** What names the purchases on a Stripe object, for the webhook to find them by. */
+function purchaseMetadata(cart: Cart, ids: string[]): Record<string, string> {
+  return {
+    [ADD_ON_PURCHASE_KEY]: ids[0],
+    ...(ids.length > 1 ? { [ADD_ON_PURCHASES_KEY]: ids.join(',') } : {}),
+    organization_id: cart.organizationId,
+  };
+}
+
+async function markPurchasesFailed(purchaseIds: string[]) {
+  if (!purchaseIds.length) return;
   const { error } = await supabaseAdmin
     .from('add_on_purchases')
     .update({ status: 'failed' })
-    .eq('id', purchaseId)
+    .in('id', purchaseIds)
     .eq('status', 'pending');
-  if (error) console.error('[plan-add-ons] Purchase not marked failed:', error.message);
+  if (error) console.error('[plan-add-ons] Purchases not marked failed:', error.message);
 }
 
 /**
- * A top-up alone: a one-line invoice on the plan's customer, paid at once
- * from the card on file. Declined, the invoice is voided and nothing is
- * bought; any other failure of Pay leaves the purchase pending for the
- * webhook and answers unconfirmed: Stripe may have charged. A failure before
- * Pay (creating or finalizing the invoice) throws: nothing was charged.
+ * Content packs alone: an invoice of a line per size on the plan's customer,
+ * paid at once from the card on file. Declined, the invoice is voided and
+ * nothing is bought; any other failure of Pay leaves the purchases pending
+ * for the webhook and answers unconfirmed: Stripe may have charged. A failure
+ * before Pay (creating or finalizing the invoice) throws: nothing was charged.
  */
-async function chargeTopUp(
+async function chargePacks(
   cart: Cart,
-  purchaseId: string,
-  metadata: Record<string, string>,
+  bought: BoughtPack[],
 ): Promise<{ ok: true } | AddOnChangeRefusal> {
   const { stripe } = cart;
+  const purchaseIds = bought.map((pack) => pack.purchaseId);
   const invoice = await stripe.invoices.create(
     {
       customer: cart.customerId,
       collection_method: 'charge_automatically',
       auto_advance: false,
       pending_invoice_items_behavior: 'exclude',
-      metadata,
+      metadata: purchaseMetadata(cart, purchaseIds),
     },
-    { idempotencyKey: `add-on-invoice-${purchaseId}` },
+    { idempotencyKey: `add-on-invoice-${purchaseIds[0]}` },
   );
   const invoiceId = invoice.id as string;
-  await stripe.invoiceItems.create(
-    {
-      customer: cart.customerId,
-      invoice: invoiceId,
-      pricing: { price: cart.topUp!.priceId },
-      metadata,
-    },
-    { idempotencyKey: `add-on-item-${purchaseId}` },
-  );
+  for (const pack of bought) {
+    await stripe.invoiceItems.create(
+      {
+        customer: cart.customerId,
+        invoice: invoiceId,
+        pricing: { price: pack.priceId },
+        quantity: pack.quantity,
+        metadata: purchaseMetadata(cart, [pack.purchaseId]),
+      },
+      { idempotencyKey: `add-on-item-${pack.purchaseId}` },
+    );
+  }
   await supabaseAdmin
     .from('add_on_purchases')
     .update({ stripe_invoice_id: invoiceId })
-    .eq('id', purchaseId)
+    .in('id', purchaseIds)
     .is('stripe_invoice_id', null);
   await stripe.invoices.finalizeInvoice(invoiceId, { auto_advance: false });
   try {
     await stripe.invoices.pay(invoiceId);
   } catch (err) {
     if (!declined(err)) {
-      console.error('[plan-add-ons] Top-up payment not confirmed:', err);
+      console.error('[plan-add-ons] Content pack payment not confirmed:', err);
       return refuse('unconfirmed');
     }
     await stripe.invoices.voidInvoice(invoiceId).catch((voidErr: unknown) => {
       console.error('[plan-add-ons] Declined invoice not voided:', voidErr);
     });
-    await markPurchaseFailed(purchaseId);
+    await markPurchasesFailed(purchaseIds);
     return refuse('payment_failed', { message: err.message });
   }
   return { ok: true };
@@ -456,8 +507,8 @@ interface Cart {
   /** The items Stripe is sent: the changes, and the plan's item when a discount moves onto it. */
   items: Record<string, unknown>[];
   discountsMove: boolean;
-  /** The AI usage top-up in the cart, with its resolved price. */
-  topUp: { row: CatalogRow; priceId: string } | null;
+  /** The content packs in the cart, one per size, each with its resolved price. */
+  packs: CartPack[];
   limits: AddOnLimits;
   slots: Record<string, number>;
   slotsPrice: SlotsPrice;
@@ -487,7 +538,9 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
   if (!parsed.success) return refuse('unavailable');
   let input = parsed.data;
   if (!isCloud()) return refuse('not_cloud');
-  if (input.topUpOnly && !input.topUp) return refuse('unavailable');
+  if (input.packsOnly && !Object.values(input.packs ?? {}).some((n) => n > 0)) {
+    return refuse('unavailable');
+  }
 
   const supabase = await createClient();
   const {
@@ -512,8 +565,8 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
     .maybeSingle();
   if (!org) return refuse('failed');
   const planId = (org.plan as string | null) ?? 'starter';
-  // Enterprise buys tracking slots, extra brands and AI top-ups here (00564,
-  // 00566); the retired tracking tiers are Growth's.
+  // Enterprise buys extra brands and AI top-ups here, and can lower the slots
+  // it holds (00564, 00566); the retired tracking tiers are Growth's.
   const enterprise = planId === 'enterprise';
   if (planId !== 'growth' && !enterprise) return refuse('not_growth', { plan: planId });
   if (enterprise && input.trackingUnits > 0) {
@@ -562,7 +615,7 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
   const current = currentAddOns(items, recurring);
   const currentSlots = currentSlotItems(items, recurring);
   const keptSlots = Object.fromEntries([...currentSlots].map(([id, s]) => [id, s.units]));
-  if (input.topUpOnly) {
+  if (input.packsOnly) {
     input = {
       ...input,
       trackingUnits: current.tracking?.units ?? 0,
@@ -630,6 +683,14 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
       slotListCents += (heldPrice.unit_amount ?? 0) * units;
       slotProduct ??= idOf(heldPrice.product as string | { id: string });
       continue;
+    }
+    // More slots than the subscription holds: Enterprise's come with its
+    // contract, and Growth's stop at the self-serve limit. Lowering stays open.
+    if (
+      units > (held?.units ?? 0) &&
+      (enterprise || units * (row?.grant_slots ?? 100) > SELF_SERVE_MAX_SLOTS)
+    ) {
+      return refuse('contact_sales');
     }
     if (!row || row.sale === 'contact_sales') return refuse('unavailable');
     const priceId =
@@ -745,20 +806,21 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
     });
   }
 
-  // The top-up: one payment, bought again any time (no monthly cap).
-  let topUp: Cart['topUp'] = null;
-  if (input.topUp) {
+  // Content packs: one payment, bought again any time (no monthly cap).
+  const packs: CartPack[] = [];
+  for (const [multiplier, quantity] of Object.entries(input.packs ?? {})) {
+    if (!quantity) continue;
     const row = catalog.find(
       (r) =>
         r.kind === 'ai_topup' &&
-        r.multiplier === input.topUp &&
+        r.multiplier === Number(multiplier) &&
         r.active &&
         addOnForPlan(r, planId),
     );
     if (!row || row.sale === 'contact_sales') return refuse('unavailable');
     const priceId = await resolveAddOnPrice(stripe, row);
     if (!priceId) return refuse('unavailable');
-    topUp = { row, priceId };
+    packs.push({ row, priceId, quantity });
   }
 
   const planCents = (planItem.price?.unit_amount ?? 0) * (planItem.quantity ?? 1);
@@ -780,7 +842,7 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
     changes,
     items: sent,
     discountsMove,
-    topUp,
+    packs,
     limits,
     slots,
     slotsPrice,
@@ -820,9 +882,18 @@ export interface PlanAddOnsView {
   /** One extra brand on the plan's period; null when not on sale. */
   brandPriceCents: number | null;
   /** The AI usage top-ups. */
-  topUps: { multiplier: number; priceCents: number; briefs: number; opportunities: number }[];
-  /** When the plan renews: a top-up lasts until then. */
+  topUps: {
+    multiplier: number;
+    priceCents: number;
+    briefs: number;
+    opportunities: number;
+    /** The Site Audits it adds; 0 on a plan without a monthly limit, which has them all. */
+    siteAudits: number;
+  }[];
+  /** When the plan renews. */
   renewsOn: string | null;
+  /** When a content pack bought now ends: with the billing month, on a yearly plan too. */
+  packsUntil: string;
   /** How far an active plan lets this person buy, whatever the plan (Enterprise's state is 'enterprise'). */
   buyState: PlanSlotsView['state'];
   /** The organization's plan, for the cart's first line. */
@@ -837,11 +908,13 @@ export interface PlanAddOnsView {
 export interface PlanSlotsView {
   /** Why the workspace can't change its slots now, or `open` when it can. */
   state: Exclude<PlanAddOnsState, 'starter' | 'enterprise'>;
+  /** More slots come with the contract (Enterprise): no price, no buying; the ones held can be lowered. */
+  contactSales: boolean;
   /** Each platform on sale on the plan's period, in the config's order. */
   platforms: {
     id: string;
     group: SlotGroup;
-    /** One unit's price on the plan's period, in cents. */
+    /** One unit's price on the plan's period, in cents; 0 where it comes with the contract. */
     unitCents: number;
     /** The slots one unit adds (100). */
     unitSlots: number;
@@ -849,6 +922,8 @@ export interface PlanSlotsView {
     included: number;
     /** The units bought now. */
     units: number;
+    /** The most units it can be set to here. */
+    maxUnits: number;
     /** Slots its prompts use now. */
     inUse: number;
   }[];
@@ -868,6 +943,7 @@ interface ViewRow {
   grant_prompts: number | null;
   grant_briefs: number | null;
   grant_opportunities: number | null;
+  grant_site_audits: number | null;
   multiplier: number | null;
   sale: 'self_serve' | 'contact_sales';
   plans: string[] | null;
@@ -902,7 +978,7 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
       supabaseAdmin
         .from('add_on_products')
         .select(
-          'kind, price_cents, currency, billing, grant_prompts, grant_briefs, grant_opportunities, multiplier, platform, grant_slots, sale, plans, active',
+          'kind, price_cents, currency, billing, grant_prompts, grant_briefs, grant_opportunities, grant_site_audits, multiplier, platform, grant_slots, sale, plans, active',
         )
         .in('kind', ['tracking', 'brand', 'ai_topup', 'slots']),
     ]);
@@ -979,6 +1055,7 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
         contactSales: r.sale === 'contact_sales',
       }));
     const brand = catalog.find((r) => r.kind === 'brand' && onPeriod(r) && r.sale === 'self_serve');
+    const base = ownLimits(planId === 'enterprise' ? 'enterprise' : 'growth', org.plan_overrides);
     const topUps = catalog
       .filter((r) => r.kind === 'ai_topup' && r.multiplier && r.sale === 'self_serve')
       .sort((a, b) => (a.multiplier ?? 0) - (b.multiplier ?? 0))
@@ -987,8 +1064,8 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
         priceCents: r.price_cents,
         briefs: r.grant_briefs ?? 0,
         opportunities: r.grant_opportunities ?? 0,
+        siteAudits: base.maxSiteAudits < 0 ? 0 : (r.grant_site_audits ?? 0),
       }));
-    const base = ownLimits(planId === 'enterprise' ? 'enterprise' : 'growth', org.plan_overrides);
     const count = (v: unknown) => (typeof v === 'number' && v > 0 ? v : 0);
 
     return {
@@ -1007,6 +1084,7 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
         brandPriceCents: base.maxBrands < 0 ? null : (brand?.price_cents ?? null),
         topUps,
         renewsOn: (org.subscription_ends_at as string | null) ?? null,
+        packsUntil: quotaWindowEnd(org.subscription_ends_at as string | null).toISOString(),
         buyState: running,
         planId,
         planPriceCents,
@@ -1027,6 +1105,7 @@ async function slotsView(
   usage: () => Promise<Map<string, number>>,
 ): Promise<PlanSlotsView | null> {
   if (!rows.length) return null;
+  const contactSales = org.plan === 'enterprise';
   const plan = planFromOrgRow(org);
   const bought = boughtSlots(org.add_on_slots);
   let used = new Map<string, number>();
@@ -1041,15 +1120,20 @@ async function slotsView(
     if (!row) continue;
     const unitSlots = row.grant_slots ?? 100;
     const total = plan.slots?.[config.id] ?? 0;
+    const units = Math.floor((bought[config.id] ?? 0) / unitSlots);
     platforms.push({
       id: config.id,
       group: config.group,
-      unitCents: row.price_cents,
+      // Enterprise's price comes with its contract: only what it holds shows one.
+      unitCents: contactSales && !units ? 0 : row.price_cents,
       unitSlots,
       included: total < 0 ? -1 : Math.max(0, total - (bought[config.id] ?? 0)),
-      units: Math.floor((bought[config.id] ?? 0) / unitSlots),
+      units,
+      maxUnits: contactSales
+        ? units
+        : Math.max(units, Math.floor(SELF_SERVE_MAX_SLOTS / unitSlots)),
       inUse: used.get(config.id) ?? 0,
     });
   }
-  return platforms.length ? { state, platforms } : null;
+  return platforms.length ? { state, contactSales, platforms } : null;
 }

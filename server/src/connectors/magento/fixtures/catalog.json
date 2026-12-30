@@ -415,5 +415,182 @@
       },
       "total_count": 150
     }
-  ]
+  ],
+  "kits": {
+    "products": [
+      {
+        "id": 40,
+        "sku": "TS-6",
+        "name": "Trail Strap 6 ft",
+        "attribute_set_id": 11,
+        "price": 14,
+        "status": 1,
+        "visibility": 4,
+        "type_id": "simple",
+        "extension_attributes": { "website_ids": [1] },
+        "product_links": [],
+        "custom_attributes": [{ "attribute_code": "url_key", "value": "trail-strap-6-ft" }]
+      },
+      {
+        "id": 41,
+        "sku": "TS-8",
+        "name": "Trail Strap 8 ft",
+        "attribute_set_id": 11,
+        "price": 17,
+        "status": 1,
+        "visibility": 4,
+        "type_id": "simple",
+        "extension_attributes": { "website_ids": [1] },
+        "product_links": [],
+        "custom_attributes": [{ "attribute_code": "url_key", "value": "trail-strap-8-ft" }]
+      },
+      {
+        "id": 42,
+        "sku": "BALL-55",
+        "name": "Balance Ball 55 cm",
+        "attribute_set_id": 11,
+        "price": 23,
+        "status": 1,
+        "visibility": 1,
+        "type_id": "simple",
+        "extension_attributes": { "website_ids": [1] },
+        "product_links": [],
+        "custom_attributes": [{ "attribute_code": "url_key", "value": "balance-ball-55-cm" }]
+      },
+      {
+        "id": 43,
+        "sku": "KIT-1",
+        "name": "Trail Stretch Kit",
+        "attribute_set_id": 11,
+        "price": 0,
+        "status": 1,
+        "visibility": 4,
+        "type_id": "bundle",
+        "weight": 0,
+        "extension_attributes": {
+          "website_ids": [1],
+          "category_links": [{ "position": 0, "category_id": "3" }],
+          "bundle_product_options": [
+            {
+              "option_id": 1,
+              "title": "Balance Ball",
+              "required": true,
+              "type": "radio",
+              "position": 1,
+              "sku": "KIT-1",
+              "product_links": [
+                {
+                  "id": "1",
+                  "sku": "BALL-55",
+                  "option_id": 1,
+                  "qty": 1,
+                  "position": 1,
+                  "is_default": true,
+                  "price": 23,
+                  "price_type": null,
+                  "can_change_quantity": 1
+                }
+              ]
+            },
+            {
+              "option_id": 2,
+              "title": "Trail Strap",
+              "required": true,
+              "type": "radio",
+              "position": 2,
+              "sku": "KIT-1",
+              "product_links": [
+                {
+                  "id": "2",
+                  "sku": "TS-8",
+                  "option_id": 2,
+                  "qty": 1,
+                  "position": 1,
+                  "is_default": true,
+                  "price": 17,
+                  "price_type": null,
+                  "can_change_quantity": 1
+                },
+                {
+                  "id": "3",
+                  "sku": "TS-6",
+                  "option_id": 2,
+                  "qty": 1,
+                  "position": 2,
+                  "is_default": false,
+                  "price": 14,
+                  "price_type": null,
+                  "can_change_quantity": 1
+                }
+              ]
+            }
+          ]
+        },
+        "product_links": [],
+        "options": [],
+        "media_gallery_entries": [
+          {
+            "id": 43,
+            "media_type": "image",
+            "label": "Image",
+            "position": 1,
+            "disabled": false,
+            "types": ["image", "small_image", "thumbnail"],
+            "file": "/k/i/kit-1.jpg"
+          }
+        ],
+        "tier_prices": [],
+        "custom_attributes": [
+          { "attribute_code": "url_key", "value": "trail-stretch-kit" },
+          { "attribute_code": "price_view", "value": "0" },
+          { "attribute_code": "sku_type", "value": "0" },
+          { "attribute_code": "price_type", "value": "0" },
+          { "attribute_code": "weight_type", "value": "0" },
+          { "attribute_code": "shipment_type", "value": "0" }
+        ]
+      },
+      {
+        "id": 44,
+        "sku": "TS-SET",
+        "name": "Set of Trail Straps",
+        "attribute_set_id": 11,
+        "status": 1,
+        "visibility": 4,
+        "type_id": "grouped",
+        "extension_attributes": {
+          "website_ids": [1],
+          "category_links": [{ "position": 0, "category_id": "3" }]
+        },
+        "product_links": [
+          {
+            "sku": "TS-SET",
+            "link_type": "associated",
+            "linked_product_sku": "TS-6",
+            "linked_product_type": "simple",
+            "position": 0,
+            "extension_attributes": { "qty": 0 }
+          },
+          {
+            "sku": "TS-SET",
+            "link_type": "associated",
+            "linked_product_sku": "TS-8",
+            "linked_product_type": "simple",
+            "position": 1,
+            "extension_attributes": { "qty": 0 }
+          }
+        ],
+        "options": [],
+        "media_gallery_entries": [],
+        "tier_prices": [],
+        "custom_attributes": [{ "attribute_code": "url_key", "value": "set-of-trail-straps" }]
+      }
+    ],
+    "websiteStock": [
+      { "sku": "TS-6", "qty": 100, "is_salable": true },
+      { "sku": "TS-8", "qty": 100, "is_salable": true },
+      { "sku": "BALL-55", "qty": 100, "is_salable": true },
+      { "sku": "KIT-1", "qty": 0, "is_salable": true },
+      { "sku": "TS-SET", "qty": 0, "is_salable": true }
+    ]
+  }
 }

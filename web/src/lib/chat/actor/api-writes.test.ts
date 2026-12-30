@@ -15,7 +15,13 @@ const SUGGESTION = '77777777-7777-4777-8777-777777777777';
 const actor = { userId: PERSON, organizationId: 'org-1' };
 
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
+/** The activity log's row, tried in its own test. */
+const noteRunDismissed = vi.fn();
+vi.mock('@/lib/activity-log/suggestions', () => ({
+  noteRunDismissed: (...args: unknown[]) => noteRunDismissed(...args),
+}));
 
+const { withVia } = await import('@/lib/activity-log/via');
 const { dismissSuggestionFor, updateOpportunityStatusFor } = await import('./api-writes');
 
 const fetchMock = vi.fn();
@@ -74,6 +80,12 @@ describe('updateOpportunityStatusFor', () => {
 });
 
 describe('dismissSuggestionFor', () => {
+  it('says an agent did it, for the API’s activity log (#3891)', async () => {
+    answer(200, { id: OPPORTUNITY, status: 'dismissed' });
+    await withVia('agent', () => updateOpportunityStatusFor(actor, OPPORTUNITY, 'dismissed'));
+    expect(lastCall().headers).toMatchObject({ ...actingHeaders, 'X-Activity-Via': 'agent' });
+  });
+
   it('dismisses as the run’s person, and says a 401 in their words', async () => {
     answer(200, { success: true });
     expect(await dismissSuggestionFor(actor, SUGGESTION)).toEqual({ success: true });
@@ -83,12 +95,15 @@ describe('dismissSuggestionFor', () => {
       headers: actingHeaders,
       body: undefined,
     });
+    expect(noteRunDismissed).toHaveBeenCalledWith(actor, SUGGESTION);
+    noteRunDismissed.mockClear();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     answer(401, { message: 'Unauthorized API Request' });
     expect(await dismissSuggestionFor(actor, SUGGESTION)).toMatchObject({
       ok: false,
       reason: 'acting_refused',
     });
+    expect(noteRunDismissed).not.toHaveBeenCalled();
     vi.mocked(console.warn).mockRestore();
   });
 

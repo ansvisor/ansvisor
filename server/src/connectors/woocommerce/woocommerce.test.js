@@ -575,6 +575,295 @@ describe('readCatalog through the connector harness', () => {
   });
 });
 
+describe("the prices the store's pages show", () => {
+  const source = () => ({ url: api.origin, account: new URL(api.origin).host });
+  const sync = () =>
+    runSync(wooCommerce, source(), {
+      credentials: { consumerKey: CONSUMER_KEY, consumerSecret: CONSUMER_SECRET },
+      request: api.request,
+    });
+  /** What the catalog keeps as each variant's price, by its WooCommerce id. */
+  const pricesOf = ({ variants }) =>
+    Object.fromEntries(
+      variants.map((v) => [v.external_id, [v.price, v.sale_price, v.currency].filter(Boolean)]),
+    );
+  const priceCalls = () =>
+    api.calls.filter((c) => c.path === '/wp-json/wc/store/v1/products' && c.query.include);
+
+  /**
+   * A store with these products (`variable`'s variations are `sizes`). Its
+   * Store API answers as WooCommerce's does: `shown` has what the pages show,
+   * by id, in the currency's smallest unit, and `hidesSoldOut` keeps sold-out
+   * products out of its lists unless they're asked for. `answer` can answer a
+   * call instead.
+   */
+  async function openStore({
+    products,
+    sizes = [],
+    shown = {},
+    currency = 'EUR',
+    decimals = 2,
+    hidesSoldOut = false,
+    answer = () => null,
+  }) {
+    await api.close();
+    const page = (json) => ({ headers: { 'x-wp-totalpages': '1' }, json });
+    const everything = [
+      ...products.map((p) => ({ ...p, isSize: false })),
+      ...sizes.map((v) => ({ ...v, isSize: true })),
+    ];
+    const visitorList = ({ query }) =>
+      everything
+        .filter((p) => p.isSize === (query.type === 'variation'))
+        .filter((p) => !query.include || query.include.split(',').includes(String(p.id)))
+        .filter((p) =>
+          query.stock_status
+            ? p.stock_status === query.stock_status
+            : !(hidesSoldOut && p.stock_status === 'outofstock'),
+        )
+        .slice(0, Number(query.per_page))
+        .map(({ id }) => {
+          const { price = 0, regular = price, onSale = false, from = null } = shown[id] ?? {};
+          return {
+            id,
+            on_sale: onSale,
+            prices: {
+              price: String(price),
+              regular_price: String(regular),
+              sale_price: String(price),
+              price_range: from && { min_amount: String(from), max_amount: String(price) },
+              currency_code: currency,
+              currency_minor_unit: decimals,
+            },
+          };
+        });
+    api = await startFakeApi({
+      'GET /wp-json/wc/store/v1/products': (req) => answer(req) ?? { json: visitorList(req) },
+      'GET /wp-json/wc/v3/products/categories': () => page([]),
+      'GET /wp-json/wc/v3/products': () => page(products),
+      'GET /wp-json/wc/v3/products/202/variations': () => page(sizes),
+      'GET /wp-json/wc/v3/orders': () => page([]),
+    });
+  }
+
+  const typed = (regular, sale = '', onSale = sale !== '') => ({
+    price: onSale ? sale : regular,
+    regular_price: regular,
+    sale_price: sale,
+    on_sale: onSale,
+  });
+  // Typed without tax, shown with 19%. The typed sale is there before it starts, too.
+  const plain = simple(101, typed('10.00'));
+  const onSale = simple(102, typed('30.00', '19.99'));
+  const salePlanned = simple(103, typed('10.00', '6.00', false));
+
+  it('saves them with tax, and a sale price only while the sale runs', async () => {
+    await openStore({
+      products: [plain, onSale, salePlanned, variable],
+      sizes: [
+        variation(2011, 'Red', '42', typed('20.00', '15.00')),
+        variation(2012, 'Blue', '43', typed('20.00', '15.00', false)),
+      ],
+      shown: {
+        101: { price: 1190 },
+        102: { price: 2379, regular: 3570, onSale: true },
+        103: { price: 1190 },
+        2011: { price: 1785, regular: 2380, onSale: true },
+        2012: { price: 2380 },
+      },
+    });
+
+    const synced = await sync();
+
+    expect(synced.outcome).toMatchObject({ status: 'ok', counts: { items: 5, skipped: 0 } });
+    expect(pricesOf(synced)).toEqual({
+      101: [11.9, 'EUR'],
+      102: [35.7, 23.79, 'EUR'],
+      103: [11.9, 'EUR'],
+      2011: [23.8, 17.85, 'EUR'],
+      2012: [23.8, 'EUR'],
+    });
+    // As a visitor asks: the key stays with REST v3.
+    expect(priceCalls().map((c) => [c.query.type, c.query.include])).toEqual([
+      [undefined, '101,102,103'],
+      ['variation', '2011,2012'],
+    ]);
+    expect(priceCalls().every((c) => c.headers.authorization === undefined)).toBe(true);
+  });
+
+  it("follows the page where a plugin's prices don't add up to a sale", async () => {
+    await openStore({
+      products: [simple(107, typed('10.00')), simple(108, typed('10.00'))],
+      shown: {
+        // Lowered without a sale: the page shows only the lower price.
+        107: { price: 900, regular: 1190 },
+        // On sale through its parts, with no regular price of its own.
+        108: { price: 1190, regular: 0, onSale: true },
+      },
+    });
+
+    expect(pricesOf(await sync())).toEqual({ 107: [9, 'EUR'], 108: [11.9, 'EUR'] });
+  });
+
+  it("saves a group at its cheapest product's price", async () => {
+    await openStore({
+      products: [simple(110, { type: 'grouped', ...typed(''), price: '8.00' })],
+      shown: { 110: { from: 952, price: 1190, onSale: true } },
+    });
+
+    expect(pricesOf(await sync())).toEqual({ 110: [9.52, 'EUR'] });
+  });
+
+  it('reads a currency without cents', async () => {
+    await openStore({
+      products: [plain],
+      shown: { 101: { price: 1100 } },
+      currency: 'JPY',
+      decimals: 0,
+    });
+
+    expect(pricesOf(await sync())).toEqual({ 101: [1100, 'JPY'] });
+  });
+
+  it('asks again for the sold-out products a store keeps out of its lists', async () => {
+    const soldOut = { stock_status: 'outofstock' };
+    await openStore({
+      hidesSoldOut: true,
+      products: [plain, simple(104, { ...typed('12.00'), ...soldOut }), variable],
+      sizes: [
+        variation(2011, 'Red', '42', typed('20.00')),
+        variation(2012, 'Blue', '43', { ...typed('22.00'), ...soldOut }),
+      ],
+      shown: {
+        101: { price: 1190 },
+        104: { price: 1428 },
+        2011: { price: 2380 },
+        2012: { price: 2618 },
+      },
+    });
+
+    expect(pricesOf(await sync())).toEqual({
+      101: [11.9, 'EUR'],
+      104: [14.28, 'EUR'],
+      2011: [23.8, 'EUR'],
+      2012: [26.18, 'EUR'],
+    });
+    expect(priceCalls().map((c) => [c.query.stock_status, c.query.include])).toEqual([
+      [undefined, '101,104'],
+      [undefined, '2011,2012'],
+      ['outofstock', '104'],
+      ['outofstock', '2012'],
+    ]);
+  });
+
+  it('reads the prices and the currency of a store with everything sold out', async () => {
+    await openStore({
+      hidesSoldOut: true,
+      products: [simple(104, { ...typed('12.00'), stock_status: 'outofstock' })],
+      shown: { 104: { price: 1428 } },
+    });
+
+    expect(pricesOf(await sync())).toEqual({ 104: [14.28, 'EUR'] });
+  });
+
+  it('asks for a hundred products at a time', async () => {
+    const ids = Array.from({ length: 120 }, (_, i) => 1000 + i);
+    await openStore({
+      products: ids.map((id) => simple(id, typed('10.00'))),
+      shown: Object.fromEntries(ids.map((id) => [id, { price: 1190 }])),
+    });
+
+    const { variants } = await sync();
+
+    expect(priceCalls().map((c) => c.query.include.split(',').length)).toEqual([100, 20]);
+    expect(variants).toHaveLength(120);
+    expect(variants.every((v) => v.price === 11.9)).toBe(true);
+  });
+
+  it('keeps a price the pages hide from visitors as typed, and never makes one up', async () => {
+    await openStore({
+      // WooCommerce gives a variable product its cheapest variation's price.
+      products: [plain, simple(105, typed('')), { ...variable, price: '20.00' }],
+      sizes: [
+        variation(2011, 'Red', '42', typed('20.00')),
+        variation(2012, 'Blue', '43', typed('')),
+      ],
+      shown: { 101: { price: 0 }, 105: { price: 0 }, 2011: { price: 2380 }, 2012: { price: 0 } },
+    });
+
+    const synced = await sync();
+
+    expect(pricesOf(synced)).toEqual({ 101: [10, 'EUR'], 2011: [23.8, 'EUR'] });
+    expect(synced.outcome.counts.errors).toEqual([
+      'Item 2: price is missing.',
+      'Item 4: price is missing.',
+    ]);
+  });
+
+  it('lists what it skipped in the order the store has it', async () => {
+    await openStore({ products: [simple(105, typed('')), variable] });
+
+    expect((await sync()).outcome.counts.errors).toEqual([
+      'Item 1: price is missing.',
+      'Item 2: variable product has no variations to sync.',
+    ]);
+  });
+
+  it('uses the typed prices when the store closes its Store API, without sales that are off', async () => {
+    await openStore({
+      products: [plain, onSale, salePlanned, simple(106, typed('9.999'))],
+      answer: () => ({ status: 401, json: { code: 'rest_forbidden' } }),
+    });
+
+    const synced = await sync();
+
+    expect(synced.outcome.status).toBe('ok');
+    expect(pricesOf(synced)).toEqual({ 101: [10], 102: [30, 19.99], 103: [10], 106: [10] });
+    expect(priceCalls()).toHaveLength(1);
+  });
+
+  it('reads the prices and their currency when the first call fails', async () => {
+    await openStore({
+      products: [plain],
+      shown: { 101: { price: 1190 } },
+      answer: ({ query }) => (query.include ? null : { status: 500, json: {} }),
+    });
+
+    expect(pricesOf(await sync())).toEqual({ 101: [11.9, 'EUR'] });
+  });
+
+  it("keeps the typed prices of products the store can't show", async () => {
+    await openStore({
+      products: [plain, variable],
+      sizes: [variation(2011, 'Red', '42', typed('20.00'))],
+      shown: { 101: { price: 1190 }, 2011: { price: 2380 } },
+      answer: ({ query }) => (query.include === '101' ? { status: 500, json: {} } : null),
+    });
+
+    const synced = await sync();
+
+    expect(synced.outcome.status).toBe('ok');
+    expect(pricesOf(synced)).toEqual({ 101: [10, 'EUR'], 2011: [23.8, 'EUR'] });
+  });
+
+  it.each([403, 503])('stops asking a store that answers %i, and still syncs', async (status) => {
+    const ids = Array.from({ length: 220 }, (_, i) => 1000 + i);
+    await openStore({
+      products: ids.map((id) => simple(id, typed('10.00'))),
+      shown: Object.fromEntries(ids.map((id) => [id, { price: 1190 }])),
+      answer: ({ query }) => (query.include?.startsWith('1100,') ? { status, json: {} } : null),
+    });
+
+    const { outcome, variants } = await sync();
+
+    expect(outcome.status).toBe('ok');
+    // The first hundred were read; the rest keep their typed prices.
+    expect(variants.filter((v) => v.price === 11.9)).toHaveLength(100);
+    expect(variants.filter((v) => v.price === 10)).toHaveLength(120);
+    expect(priceCalls().some((c) => c.query.include.startsWith('1200,'))).toBe(false);
+  });
+});
+
 describe('optional webhook verification', () => {
   it('accepts a valid order or product HMAC and returns only resource routing metadata', () => {
     const secret = 'test-webhook-secret';

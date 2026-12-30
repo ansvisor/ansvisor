@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { formatMoney } from '@/lib/format';
+import { useGaAmount } from '@/lib/use-ga-amount';
 import type { Money } from '@/lib/ai-ledger';
 import {
   windowFacts,
@@ -25,10 +25,10 @@ import { cn } from '@/lib/utils';
 export const CHANGE_REVENUE_ANCHOR = 'change-revenue-title';
 export const CHANGE_REVENUE_HREF = `/dashboard/traffic?tab=conversions#${CHANGE_REVENUE_ANCHOR}`;
 
-const money = (m: Money) => formatMoney(m.amount, m.currency);
-
 function useFactWords() {
   const t = useTranslations('traffic.ledger.changes');
+  const gaAmount = useGaAmount();
+  const money = (m: Money) => gaAmount(m.amount, m.currency);
   return (fact: WindowFact): { what: string; amounts: string[] } => ({
     what: t(fact.kind, { count: fact.count }),
     amounts: 'money' in fact ? fact.money.map(money) : [],

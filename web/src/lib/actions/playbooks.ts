@@ -16,12 +16,14 @@ import { capturePostHog } from '@/lib/posthog-server';
 import { kpisSet } from '@/lib/getting-started/steps';
 import type { PlaybookPage } from '@/lib/playbooks/definitions';
 import { parseFunnelShare } from '@/lib/insights-funnel';
+import { fillNote } from '@/lib/prompts/fill';
 import { goalTarget, targetWindow, type GoalTarget } from '@/lib/playbooks/target';
 import {
   assignPlaybookStepWith,
   setPlaybookTargetWith,
   eventUuid,
   readBrand,
+  readPromptFill,
   readPrompts,
   startPlaybookWith,
   writePlaybookStep,
@@ -133,7 +135,7 @@ async function readFacts(
   brand: BrandRow,
   record: PlaybookRecord | null,
 ): Promise<PlaybookFacts | null> {
-  const [started, prompts, firstAnswer, hubspot, since] = await Promise.all([
+  const [started, prompts, firstAnswer, hubspot, since, fill] = await Promise.all([
     getGettingStartedFacts(brandId),
     readPrompts(supabase, brandId, brand.organizationId),
     supabase
@@ -150,6 +152,11 @@ async function readFacts(
       .eq('provider', 'hubspot')
       .eq('status', 'connected'),
     readSince(supabase, brandId, record?.startedAt ?? null),
+    // Its line only: the playbook shows without it.
+    readPromptFill(supabase, brandId).catch((error: unknown) => {
+      console.error('[playbooks] could not read the prompt fill:', error);
+      return null;
+    }),
   ]);
   if (!started) return null;
   const opened: PlaybookFacts['opened'] = {};
@@ -166,6 +173,7 @@ async function readFacts(
     ga: started.ga,
     hubspot: !hubspot.error && (hubspot.count ?? 0) > 0,
     ...prompts,
+    promptFill: fillNote(fill),
     competitors: started.competitors,
     kpis: kpisSet(started),
     topics: started.topicPrompts.length,

@@ -123,6 +123,9 @@ describe('readScheduleList', () => {
     // An Admin limited to Brand A doesn't see Brand B's job.
     const limited = await views.readScheduleList(as('admin', [BRAND]), NOW);
     expect(limited.jobs.map((j) => j.id).sort()).toEqual(['a', 'c']);
+    // One brand's, for Action Center › Agents: its jobs and the ones about no brand.
+    const onBrand = await views.readScheduleList(as('admin'), NOW, OTHER_BRAND);
+    expect(onBrand.jobs.map((j) => j.id).sort()).toEqual(['b', 'c']);
   });
 
   it('shows its last run, and the agents’ Schedule triggers with their next run', async () => {

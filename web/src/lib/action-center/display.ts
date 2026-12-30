@@ -349,6 +349,13 @@ export function actionTexts(
       description: t(`${action.kind}.checksDescription`, { count: p.checks.length }),
     };
   }
+  // Prompts named only sometimes, all of one topic: it names the topic.
+  if (action.kind === 'steady_topic_visibility' && typeof p.topicName === 'string' && p.topicName) {
+    return {
+      title: t(`${action.kind}.topicTitle`, { topic: p.topicName }),
+      description: t(`${action.kind}.description`),
+    };
+  }
   const targets = targetLabel(p, t);
   // A store's topic whose category page is live optimizes that page (AC plan P-7).
   if (optimizesCategoryPage(action.kind, p)) {
@@ -549,12 +556,15 @@ export function actionContextTags(action: ActionItem, t: Translator): string[] {
   // gap or opportunity) have no detection signals by design; "0 signals" would read as
   // missing evidence.
   // An open action whose signals all resolved says so, for a person to
-  // review, rather than "0 signals" (AC-12); it isn't closed for them.
+  // review, rather than "0 signals" (AC-12); one they started isn't closed
+  // for them. One nobody had touched is (00754), and says why it closed.
   const tags = PERSON_SENT_KINDS.includes(action.kind)
     ? []
-    : action.signalCount === 0 && OPEN_ACTION_STATUSES.includes(action.status)
-      ? [t('tags.signalResolved')]
-      : [t('tags.signals', { count: action.signalCount })];
+    : action.signalsResolved
+      ? [t('tags.closedSignalsResolved')]
+      : action.signalCount === 0 && OPEN_ACTION_STATUSES.includes(action.status)
+        ? [t('tags.signalResolved')]
+        : [t('tags.signals', { count: action.signalCount })];
   // Added from the Actions list's New action, in the person's own words.
   if (isManualAction(action)) tags.push(t('tags.manual'));
   const count = num(action.payload ?? {}, 'targetCount');

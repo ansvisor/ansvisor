@@ -67,6 +67,7 @@ function rpc(name: string) {
     data = { total_brand_mentions: 0, total_competitor_mentions: 0, by_platform: [] };
   } else if (name === 'visibility_rate_trend') data = [];
   else if (name === 'insights_filter_options') data = [{ regions: [], models: [] }];
+  else if (name === 'brand_tracked_platforms') data = ['chatgpt-web'];
   else if (name === 'tracked_prompt_count') data = 2;
   return Promise.resolve({ data, error: null });
 }

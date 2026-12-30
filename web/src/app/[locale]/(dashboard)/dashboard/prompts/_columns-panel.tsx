@@ -41,15 +41,30 @@ interface ColumnsViewProps {
   onViewsChange: (views: PromptTableViews) => void;
   /** A brand's first days: with no saved view, the four-column one. */
   simple?: boolean;
+  /** The open named view's own columns (#4238): changed here, kept with Update. */
+  named?: NamedColumns;
+}
+
+export interface NamedColumns {
+  name: string;
+  view: PromptColumnsView;
+  onChange: (view: PromptColumnsView) => void;
 }
 
 /**
  * The view on screen and its changes: shown at once, saved for the person
  * (and for the brand while theirs is shared) SAVE_AFTER_MS after the last.
  */
-function useColumnsView({ brandId, canManage, views, onViewsChange, simple }: ColumnsViewProps) {
+function useColumnsView({
+  brandId,
+  canManage,
+  views,
+  onViewsChange,
+  simple,
+  named,
+}: ColumnsViewProps) {
   const t = useTranslations('prompts.columns.picker');
-  const view = effectiveView(views.mine, views.brand, simple);
+  const view = named?.view ?? effectiveView(views.mine, views.brand, simple);
   // Linked to the brand's view only once an admin or manager shared their
   // own: someone just looking at the brand's view changes theirs alone.
   const shared =
@@ -61,6 +76,7 @@ function useColumnsView({ brandId, canManage, views, onViewsChange, simple }: Co
   };
 
   const change = (next: PromptColumnsView) => {
+    if (named) return named.onChange(next);
     onViewsChange({ mine: next, brand: shared ? next : views.brand });
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -142,6 +158,7 @@ export function ColumnsPanel({
   locations,
   runsShown = false,
   simple = false,
+  named,
 }: {
   brandId: string;
   brandName: string;
@@ -154,6 +171,8 @@ export function ColumnsPanel({
   locations: string[];
   /** Whether the workspace has runs a day (00638): its column is listed only then. */
   runsShown?: boolean;
+  /** The open named view's own columns (#4238). */
+  named?: NamedColumns;
 }) {
   const t = useTranslations('prompts.columns.picker');
   const locale = useLocale();
@@ -165,6 +184,7 @@ export function ColumnsPanel({
     views,
     onViewsChange,
     simple,
+    named,
   });
   const [dragging, setDragging] = useState<TableColumnId | null>(null);
   const [newMetric, setNewMetric] = useState<LocationMetric>('visibility');
@@ -197,20 +217,31 @@ export function ColumnsPanel({
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" />}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 text-xs"
+            title={t('title')}
+            aria-label={t('button', { count: shown })}
+          />
+        }
       >
         <Columns3 className="h-3.5 w-3.5" aria-hidden />
-        {t('button', { count: shown })}
+        {/* On a narrow toolbar only the icon stays, so an open search still fits. */}
+        <span className="@max-[880px]/toolbar:hidden">{t('button', { count: shown })}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[320px] space-y-3">
         <div className="space-y-1">
           <PopoverTitle className="text-sm font-semibold">{t('title')}</PopoverTitle>
           <p className="text-xs text-muted-foreground">
-            {shared
-              ? t('sharedMine', { brand: brandName })
-              : views.mine === null && views.brand !== null
-                ? t('fromBrand', { brand: brandName })
-                : t('mine')}
+            {named
+              ? t('ofView', { name: named.name })
+              : shared
+                ? t('sharedMine', { brand: brandName })
+                : views.mine === null && views.brand !== null
+                  ? t('fromBrand', { brand: brandName })
+                  : t('mine')}
           </p>
         </div>
         <ul className="space-y-0.5" aria-label={t('title')}>
@@ -342,7 +373,7 @@ export function ColumnsPanel({
             )}
           </div>
         )}
-        {canManage ? (
+        {named ? null : canManage ? (
           <div
             data-guide="columns-share"
             className="flex items-start gap-2.5 rounded-lg border bg-muted/30 p-3"
@@ -363,16 +394,18 @@ export function ColumnsPanel({
             {t('managersShare')}
           </p>
         )}
-        <div className="flex items-center justify-between border-t pt-3">
-          <button
-            type="button"
-            onClick={() => void reset()}
-            disabled={views.mine === null}
-            className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:no-underline disabled:opacity-50"
-          >
-            {views.brand ? t('resetToBrand') : t('reset')}
-          </button>
-        </div>
+        {!named && (
+          <div className="flex items-center justify-between border-t pt-3">
+            <button
+              type="button"
+              onClick={() => void reset()}
+              disabled={views.mine === null}
+              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:no-underline disabled:opacity-50"
+            >
+              {views.brand ? t('resetToBrand') : t('reset')}
+            </button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );
