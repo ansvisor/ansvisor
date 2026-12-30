@@ -340,7 +340,7 @@
         },
         {
           "heading": "Set a new goal",
-          "text": "When a KPI passes its goal, **Goal passed · Set a new goal** shows under its status. Click it to see the next goal, 20% above where the KPI is now; change it if you like and click **Save goal**. Nothing changes until you save. Point at a goal to see its exact number, such as 21,356 behind \"21.4K\"."
+          "text": "When a KPI passes its goal, **Goal passed · Set a new goal** shows under its status. Click it to see the next goal, 20% above where the KPI is now; change it if you like and click **Save goal**. Nothing changes until you save. Point at a goal to see its exact number, such as 21,356 behind \"21.4K\".\n\nTo give AI Visibility or Share of Voice an end date, set a goal under the trend in **Visibility › Overview**. It is the same number: changing it there changes it here. Removing the KPI removes its goal too."
         },
         {
           "heading": "Change your KPIs",
@@ -7333,7 +7333,7 @@
         "revenue from AI"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -7369,11 +7369,19 @@
         },
         {
           "heading": "Templates",
-          "text": "- **Weekly Visibility Summary**: KPIs, Trend and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.\n\nA report covers whole days in UTC, today included, the same days Overview shows for that range."
+          "text": "- **Weekly Visibility Summary**: KPIs, Goal, Trend, Notes and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.\n\nA report covers whole days in UTC, today included, the same days Overview shows for that range."
         },
         {
           "heading": "Sections",
-          "text": "The full picker offers KPIs, Trend, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out."
+          "text": "The full picker offers KPIs, Goal, Trend, Notes, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out."
+        },
+        {
+          "heading": "Your goal in a report",
+          "text": "**Goal** prints the brand's goal with a date from **Visibility › Overview** as it stood on the report's last day: the start, the figure then, the target and its status. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the brand has no goal or it started later. **On track** and **Behind** describe the pace so far, not a forecast, and the **Executive Summary** isn't written from them."
+        },
+        {
+          "heading": "Notes in a report",
+          "text": "**Notes** prints what your team wrote on the period's days in **Visibility › Overview**, each with its day. It is on by default in **Weekly Visibility Summary** and **Monthly Executive Report**, and left out when the period has none. Whoever gets the report can read them, so switch **Notes** off under **Sections** before generating if they are for your team only. The names of the people who wrote them aren't printed, and the **Executive Summary** isn't written from them."
         },
         {
           "heading": "Read a report",
@@ -8234,7 +8242,7 @@
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nParts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change, your goal and its pace, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nParts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "Reports for paying workspaces",
@@ -9354,6 +9362,11 @@
         "topics vs competitors",
         "completed actions on the trend",
         "action markers",
+        "own notes",
+        "notes on the trend",
+        "add note",
+        "campaign note",
+        "what happened that day",
         "share of funnel",
         "funnel share change",
         "funnel stages",
@@ -9385,7 +9398,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -9464,6 +9477,18 @@
           "text": "The trend also marks the latest three days on which actions were completed, each with a ✓. The list under the chart names them. Click a day with one action to open that action, or a day with several to see the completed actions. Clicking a ✓ on the chart does the same. Actions belong to the whole brand, so the topic, region and model filters don't change these marks."
         },
         {
+          "heading": "Your own notes on the trend",
+          "text": "Write down what happened outside Ansvisor, such as a new site, a campaign, a price change or press coverage. Admins and Managers click **Add note** under the trend, pick the **Day** and give it a **Title**; **Details** are optional. The day gets a small paper icon on the chart, one icon even with several notes, and the list under the chart names the latest five days. Click either to read; there you can also edit or delete.\n\nEveryone who can see the brand can read its notes. Only days inside the date range are drawn, and the filters don't change them. When you ask Chat why a number moved, it sees the notes of the compared days as context, never as a proven cause. **Reports** can print the period's notes too: switch the **Notes** section off to leave them out."
+        },
+        {
+          "heading": "A goal with a date",
+          "text": "Admins and Managers click **Set a goal** under the trend, pick a measure (**Visibility score**, **Leaderboard rank** or **Share of voice**), a target and an end date at least two weeks away. With a score target already in the Action Center, the button reads **Date the goal**. A brand has one goal, and it is the same number as that KPI's target.\n\nThe line under the chart shows the start, now, the target, the days left and a status. Start and now are 7-day averages over the same prompts, so adding or pausing prompts doesn't move them, nor do the page's filters."
+        },
+        {
+          "heading": "What the goal's status means",
+          "text": "- **On track** or **Behind**: the change so far against an even pace to the target. It is not a forecast.\n- **Reached**: the last 7 days meet the target.\n- **Too early**: the goal's first two weeks.\n- **Too few answers**: too few of the same prompts were answered in both weeks.\n- **On hold**: the brand is paused.\n- **Time’s up**: the end date passed. The result stays until you set a **New goal**.\n\nThe goal also shows in the Monday summary and in reports."
+        },
+        {
           "heading": "Rolling and Daily trend",
           "text": "**Rolling**, the default, plots each day as your score over the window of the selected length ending that day, so the last point equals the headline; its tooltip names the window and its answer count. **Daily** scores each day on that day's answers alone, with the count in the tooltip; a hollow dot marks a day with fewer than 20 answers (**Low sample**). Daily moves can come from a different mix of prompts or platforms, or from runs that didn't finish, so they aren't a like-for-like change. The headline stays the score for the whole period, shown as a dotted line in Daily. Your choice is remembered in this browser."
         },
@@ -9538,6 +9563,10 @@
         {
           "heading": "Filters and date range",
           "text": "The date range sits at the right of the tabs: **24h** (default: latest run + **Track now**), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.\n\nUnder the tabs, each filter is a button showing its choice, such as **Region: All**:\n\n- **Topic**: one topic, shown when the brand has topics.\n- **Region**: one region your prompts run in.\n- **AI Model**: one AI platform; versions of the same engine count as one.\n\nThe filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs."
+        },
+        {
+          "heading": "Compare with another period",
+          "text": "**Compare with**, first in the filter row, picks what the date range is measured against:\n\n- **Previous period**: the days just before it, as usual.\n- **Same period last year**: the same dates a year earlier.\n- **Custom dates**: any period that ends before the range starts.\n\nA line under the filters names both periods and how many prompts were answered in both; changes use only those prompts. Each key metric card shows both figures, the trend adds the other period as a dashed line, and **What changed** lists the prompts, topics and platforms that moved most.\n\nIf the periods differ in length, counts are compared as daily averages. A period without data says so instead of showing 0. **All** has nothing to compare with.\n\nWhile you compare, **Highlights** are hidden: they're about recent changes. The choice stays in the page's address."
         },
         {
           "heading": "Funnel stage",

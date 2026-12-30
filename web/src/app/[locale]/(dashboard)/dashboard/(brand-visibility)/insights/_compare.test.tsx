@@ -80,10 +80,10 @@ describe('the Compare with filter', () => {
     const onChange = vi.fn();
     render(<CompareFilter value="year" from="" to="" onChange={onChange} />);
     expect(container.textContent).toContain('Same period last year');
-    expect(container.querySelector('[aria-label="Compare from"]')).toBeNull();
+    expect(container.querySelector('[aria-label^="Compare from"]')).toBeNull();
     render(<CompareFilter value="custom" from="2026-11-01" to="" onChange={onChange} />);
-    expect(container.querySelector('[aria-label="Compare from"]')).not.toBeNull();
-    expect(container.querySelector('[aria-label="Compare to"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label^="Compare from"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label^="Compare to"]')).not.toBeNull();
   });
 });
 

@@ -464,7 +464,7 @@ describe('the Overview’s filters', () => {
   const trigger = (name: string) =>
     container.querySelector<HTMLElement>(`[role="combobox"][aria-label="${name}"]`);
 
-  it('are compact buttons named Topic, Region and AI model, showing All', async () => {
+  it('are compact buttons named Compare with, Topic, Region and AI model, showing All', async () => {
     actions.getTopics.mockResolvedValueOnce([{ id: 't1', name: 'Espresso' }] as never);
     actions.getInsightsData.mockResolvedValue(insights());
     await render();
@@ -479,7 +479,7 @@ describe('the Overview’s filters', () => {
     // In that order, and with no label above them.
     expect(
       [...container.querySelectorAll('[role="combobox"]')].map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Topic', 'Region', 'AI Model']);
+    ).toEqual(['Compare with', 'Topic', 'Region', 'AI Model']);
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Region',
     );

@@ -134,8 +134,8 @@ describe('what the comparison can say', () => {
     expect(figures.mentions).toEqual({ as: 'count', cur: 10, prev: 10, change: 0 });
     expect(figures.citationRate).toMatchObject({ cur: 20, prev: 20 });
     expect(samePromptChanges(twice, prevScale(periods))).toMatchObject({
-      mentions: 0,
-      citations: 0,
+      mentionsChange: 0,
+      citationsChange: 0,
     });
   });
 });
