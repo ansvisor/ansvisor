@@ -17860,6 +17860,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Citada com regularidade ultimamente",
+      "steadyHint": "A IA citou você em 70% ou mais das respostas dos últimos 7 dias. Terminar este trabalho ou deixá-lo: a decisão é sua.",
+      "settled": "Fechada automaticamente: a IA agora cita você com regularidade neste tema. Ela volta se isso mudar.",
+      "quickWin": "Ganho rápido",
+      "quickWinHint": "A IA cita você aqui em pelo menos 40% das respostas, e você já tem uma página para fortalecer.",
+      "figures": "Últimos 7 dias {week} · 30 dias {month}",
+      "daysLabel": "Citada em {month} das respostas dos últimos 30 dias, {week} dos últimos 7 dias",
+      "week": "Últimos 7 dias",
+      "month": "Últimos 30 dias",
+      "whyTitle": "Por que agora?",
+      "whyPage": "A IA já cita você neste tema em alguns dias. Fortaleça a página que você tem:",
+      "whyNew": "A IA já cita você neste tema em alguns dias, sem que você tenha uma página dedicada."
+    },
     "imageUpload": {
       "button": "Fazer upload do seu computador",
       "uploading": "Enviando…",

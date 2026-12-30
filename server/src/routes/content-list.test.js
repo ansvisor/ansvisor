@@ -15,6 +15,8 @@ let orders;
 let ins;
 let ors;
 let maturity;
+let listed;
+let steadiness;
 let server;
 let baseUrl;
 
@@ -43,7 +45,7 @@ async function startApp() {
       {},
       {
         get: (_t, op) => {
-          if (op === 'then') return (resolve) => resolve({ data: [], error: null, count: 7 });
+          if (op === 'then') return (resolve) => resolve({ data: listed, error: null, count: 7 });
           if (op === 'in') {
             return (column, values) => {
               ins.push([column, values]);
@@ -66,7 +68,12 @@ async function startApp() {
         },
       },
     );
-    return { default: { from: () => chain, rpc: async () => ({ data: [], error: null }) } };
+    return {
+      default: {
+        from: () => chain,
+        rpc: async (fn) => (fn === 'cluster_steadiness' ? steadiness : { data: [], error: null }),
+      },
+    };
   });
   vi.doMock('../lib/prompt-clusters.js', () => ({ loadClusters: vi.fn() }));
   vi.doMock('../lib/opportunity-preview.js', () => ({
@@ -104,6 +111,8 @@ beforeEach(async () => {
   ins = [];
   ors = [];
   maturity = null;
+  listed = [];
+  steadiness = { data: [], error: null };
   await startApp();
 });
 
@@ -250,5 +259,64 @@ describe('GET /brand/:brandId/maturity', () => {
     await expect(res.json()).resolves.toMatchObject({
       notice: { state: 'firm', moves: [], brandId: 'b1' },
     });
+  });
+});
+
+describe('GET /brand/:brandId by how steadily AI names the brand', () => {
+  const opp = (id, over = {}) => ({
+    id,
+    status: 'new',
+    cluster_id: 'c1',
+    opportunity_score: 50,
+    title: id,
+    intent: 'best-top',
+    ...over,
+  });
+  const unsteady = {
+    data: [
+      { cluster_id: 'c1', prompts: 2, answers: Array(30).fill(2), named: Array(30).fill(1) },
+      { cluster_id: 'c2', steady: true },
+    ],
+    error: null,
+  };
+
+  it('labels and counts them beside the whole list', async () => {
+    listed = [
+      opp('a'),
+      opp('b', { cluster_id: 'c2', status: 'in_progress' }),
+      opp('c', { cluster_id: 'c9' }),
+    ];
+    steadiness = unsteady;
+    const body = await (await list('?with_unsteady=1')).json();
+
+    expect(body.total).toBe(7);
+    expect(body.unsteadyCount).toBe(1);
+    expect(body.opportunities[0].unsteady).toMatchObject({ prompts: 2, week: 0.5, month: 0.5 });
+    expect(body.opportunities[1]).toMatchObject({ steady: true });
+    expect(body.opportunities[2]).not.toHaveProperty('unsteady');
+  });
+
+  it('shows only them, paged, with every count theirs', async () => {
+    listed = [
+      opp('a'),
+      opp('done', { status: 'done' }),
+      opp('b', { intent: null }),
+      opp('c', { cluster_id: 'c9' }),
+    ];
+    steadiness = unsteady;
+    const body = await (await list('?unsteady=1&with_stages=1&limit=1&offset=1')).json();
+
+    expect(body.opportunities.map((o) => o.id)).toEqual(['b']);
+    expect(body).toMatchObject({ total: 2, open: 2, stages: { choose: 1, none: 1, learn: 0 } });
+  });
+
+  it('keeps the list when they are unread, but not the filter', async () => {
+    listed = [opp('a')];
+    steadiness = { data: null, error: { message: 'down' } };
+
+    const plain = await list('?with_unsteady=1');
+    expect(plain.status).toBe(200);
+    expect(await plain.json()).toMatchObject({ unsteadyCount: null, total: 7 });
+    expect((await list('?unsteady=1')).status).toBe(500);
   });
 });

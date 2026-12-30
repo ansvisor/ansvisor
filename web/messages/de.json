@@ -17862,6 +17862,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Zuletzt regelmäßig genannt",
+      "steadyHint": "KI nannte Sie in mindestens 70 % der Antworten der letzten 7 Tage. Ob Sie diese Arbeit abschließen oder beenden, entscheiden Sie.",
+      "settled": "Von selbst geschlossen: KI nennt Sie dazu jetzt regelmäßig. Ändert sich das, kommt die Empfehlung zurück.",
+      "quickWin": "Schneller Erfolg",
+      "quickWinHint": "KI nennt Sie hier in mindestens 40 % der Antworten, und Sie haben bereits eine Seite, die Sie stärken können.",
+      "figures": "Letzte 7 Tage {week} · 30 Tage {month}",
+      "daysLabel": "Genannt in {month} der Antworten der letzten 30 Tage, {week} der letzten 7 Tage",
+      "week": "Letzte 7 Tage",
+      "month": "Letzte 30 Tage",
+      "whyTitle": "Warum jetzt?",
+      "whyPage": "KI nennt Sie dazu bereits an manchen Tagen. Stärken Sie die vorhandene Seite:",
+      "whyNew": "KI nennt Sie dazu bereits an manchen Tagen, ohne dass Sie eine eigene Seite dafür haben."
+    },
     "imageUpload": {
       "button": "Vom Computer hochladen",
       "uploading": "Wird hochgeladen…",

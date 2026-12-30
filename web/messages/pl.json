@@ -17852,6 +17852,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Ostatnio wymieniana regularnie",
+      "steadyHint": "AI wymieniła Cię w co najmniej 70% odpowiedzi z ostatnich 7 dni. Dokończysz tę pracę czy ją zostawisz: decyzja należy do Ciebie.",
+      "settled": "Zamknięta automatycznie: AI wymienia Cię teraz w tym temacie regularnie. Wróci, jeśli to się zmieni.",
+      "quickWin": "Szybki efekt",
+      "quickWinHint": "AI wymienia Cię tu w co najmniej 40% odpowiedzi i masz już stronę, którą możesz wzmocnić.",
+      "figures": "Ostatnie 7 dni {week} · 30 dni {month}",
+      "daysLabel": "Wymieniona w {month} odpowiedzi z ostatnich 30 dni, {week} z ostatnich 7 dni",
+      "week": "Ostatnie 7 dni",
+      "month": "Ostatnie 30 dni",
+      "whyTitle": "Dlaczego teraz?",
+      "whyPage": "AI już w niektóre dni wymienia Cię w tym temacie. Wzmocnij stronę, którą masz:",
+      "whyNew": "AI już w niektóre dni wymienia Cię w tym temacie, choć nie masz poświęconej mu strony."
+    },
     "imageUpload": {
       "button": "Prześlij z komputera",
       "uploading": "Przesyłanie…",

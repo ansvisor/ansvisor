@@ -220,6 +220,11 @@ describe('cluster selection', () => {
       cand('b1', 50, 'b'),
     ];
     expect(pickClusters(candidates, new Set(), 3).map((c) => c.id)).toEqual(['a1', 'b1']);
+    // The one named to lead comes first, and takes its topic's place.
+    expect(pickClusters(candidates, new Set(), 3, { leadId: 'b1' }).map((c) => c.id)).toEqual([
+      'b1',
+      'a1',
+    ]);
     expect(pickClusters(candidates, new Set(), 3, { fill: true }).map((c) => c.id)).toEqual([
       'a1',
       'b1',

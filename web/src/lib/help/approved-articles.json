@@ -4473,7 +4473,9 @@
         "funnel stage",
         "tofu",
         "mofu",
-        "bofu"
+        "bofu",
+        "sometimes named",
+        "quick win"
       ],
       "synonyms": [
         "content optimization",
@@ -4483,7 +4485,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -4504,6 +4506,14 @@
         {
           "heading": "Funnel stage",
           "text": "Each opportunity carries the funnel stage of its question, as tracked prompts do: **Learn · TOFU** for how-to, what-is and problem-solving questions, **Compare · MOFU** for comparisons and X vs Y, and **Choose · BOFU** for best-of and recommendations, the closest to a purchase. The stage comes from the intent Ansvisor read for the question. One without an intent, such as an opportunity sent from a task, has no stage.\n\nAbove the list, a row counts the opportunities at each stage under your other filters, such as **Learn · 14**, with **No stage** only when some have none. Click a stage to show only its opportunities, and click it again to show them all. The **All stages** filter does the same, on the list and the Board. Board cards and an opportunity's panel show the stage too."
+        },
+        {
+          "heading": "Sometimes named",
+          "text": "**Sometimes named** marks an open opportunity whose prompts AI names you for on some days and not on others, by the same rule as in **Prompts › Tracked**. You're already close, so these are often the easiest to win. Under the title, a bar for each of the last 30 days shows how often you were named, with the last 7 underlined, and both shares beside them. **Quick win** joins it when you're named in at least 40% of the answers and already have a page to strengthen.\n\nEach night's automatic suggestions start with the group of these you're named for most. Click **Sometimes named · 2** above the list to show only these, and again to show them all."
+        },
+        {
+          "heading": "When AI names you steadily",
+          "text": "Once AI names you in 70% or more of the last 7 days' answers, for every prompt of an opportunity and on every platform, there's nothing left to do. A new one that Ansvisor suggested then closes by itself, and comes back if you're named only sometimes again. Find closed ones with the **Archived** status; **Restore** keeps one open. One you started stays, marked **Named steadily lately**: finish it or leave it. Ansvisor suggests nothing new there, unless you ask for that prompt."
         },
         {
           "heading": "In your language",
@@ -4794,7 +4804,7 @@
         "follow an opportunity"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -4803,6 +4813,10 @@
         {
           "heading": "What it rests on",
           "text": "**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** (the strongest competitor's Visibility score minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.\n\nAn opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.\n\n**Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.\n\nAn opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it."
+        },
+        {
+          "heading": "When you're named only sometimes",
+          "text": "When AI names you for its prompts only sometimes, a **Sometimes named** card shows how often in the last 7 and 30 days, day by day, and under **Why now?** the page of yours to strengthen, or that you have none for it yet."
         },
         {
           "heading": "For a group of prompts",

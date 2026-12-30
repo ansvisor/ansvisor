@@ -17837,6 +17837,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Named steadily lately",
+      "steadyHint": "AI named you in 70% or more of the last 7 days’ answers. Finish this work or leave it: it’s your call.",
+      "settled": "Closed by itself: AI names you steadily for this now. It comes back if that changes.",
+      "quickWin": "Quick win",
+      "quickWinHint": "AI names you here in at least 40% of answers, and you already have a page to strengthen.",
+      "figures": "Last 7 days {week} · 30 days {month}",
+      "daysLabel": "Named in {month} of the last 30 days’ answers, {week} of the last 7 days’",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "whyTitle": "Why now?",
+      "whyPage": "AI already names you for this on some days. Strengthen the page you have:",
+      "whyNew": "AI already names you for this on some days, without a page of yours made for it."
+    },
     "faqs": {
       "description": "Answer your buyers' questions on your pages",
       "rail": "Pages",

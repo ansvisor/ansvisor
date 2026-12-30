@@ -17856,6 +17856,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Nombrada con regularidad últimamente",
+      "steadyHint": "La IA le mencionó en el 70 % o más de las respuestas de los últimos 7 días. Terminar este trabajo o dejarlo es decisión suya.",
+      "settled": "Se cerró sola: la IA ya le menciona con regularidad en este tema. Volverá si eso cambia.",
+      "quickWin": "Logro rápido",
+      "quickWinHint": "La IA le menciona aquí en al menos el 40 % de las respuestas y ya tiene una página que reforzar.",
+      "figures": "Últimos 7 días {week} · 30 días {month}",
+      "daysLabel": "Nombrada en {month} de las respuestas de los últimos 30 días, {week} de los últimos 7 días",
+      "week": "Últimos 7 días",
+      "month": "Últimos 30 días",
+      "whyTitle": "¿Por qué ahora?",
+      "whyPage": "La IA ya le menciona en este tema algunos días. Refuerce la página que tiene:",
+      "whyNew": "La IA ya le menciona en este tema algunos días, sin que tenga una página dedicada."
+    },
     "imageUpload": {
       "button": "Subir desde el ordenador",
       "uploading": "Subiendo…",

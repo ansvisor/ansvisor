@@ -17862,6 +17862,20 @@
     }
   },
   "content": {
+    "unsteady": {
+      "steady": "Citée régulièrement ces derniers jours",
+      "steadyHint": "L’IA vous a cité dans au moins 70 % des réponses des 7 derniers jours. Terminer ce travail ou l’arrêter : à vous de décider.",
+      "settled": "Fermée d’elle-même : l’IA vous cite désormais régulièrement sur ce sujet. Elle reviendra si cela change.",
+      "quickWin": "Gain rapide",
+      "quickWinHint": "L’IA vous cite ici dans au moins 40 % des réponses, et vous avez déjà une page à renforcer.",
+      "figures": "7 derniers jours {week} · 30 jours {month}",
+      "daysLabel": "Citée dans {month} des réponses des 30 derniers jours, {week} des 7 derniers jours",
+      "week": "7 derniers jours",
+      "month": "30 derniers jours",
+      "whyTitle": "Pourquoi maintenant ?",
+      "whyPage": "L’IA vous cite déjà certains jours sur ce sujet. Renforcez la page que vous avez :",
+      "whyNew": "L’IA vous cite déjà certains jours sur ce sujet, sans que vous ayez de page dédiée."
+    },
     "imageUpload": {
       "button": "Importer depuis votre ordinateur",
       "uploading": "Importation en cours…",

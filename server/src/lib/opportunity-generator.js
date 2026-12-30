@@ -87,6 +87,13 @@ import { readBrandRules } from './brand-rules-read.js';
 import { loadBrandAnswerDays } from './brand-answer-days.js';
 import { opportunityStageInstruction, stageOfIntent } from './opportunity-stage.js';
 import {
+  allSteady,
+  loadClusterSteadiness,
+  settleOpportunities,
+  unsteadyFigures,
+  unsteadyLine,
+} from './opportunity-steadiness.js';
+import {
   firmUpPreviews,
   isPreview,
   opportunityMaturity,
@@ -646,6 +653,20 @@ export async function generateContentOpportunities(
   const sourceOf = (scored, args) =>
     scored.preview ? previewSource(sourceData(args), scored.preview) : sourceData(args);
 
+  // Which groups AI names the brand for steadily, and which only sometimes.
+  // Unread, the run goes on without either.
+  const steadiness = await loadClusterSteadiness(brandId).catch((err) => {
+    logger.error({ err, brandId }, '[opportunities] steadiness unread');
+    return new Map();
+  });
+  if (!targeted && steadiness.size) {
+    try {
+      await settleOpportunities(brandId, existing, steadiness);
+    } catch (err) {
+      logger.error({ err, brandId }, '[opportunities] settling by steadiness failed');
+    }
+  }
+
   // Finished opportunities whose signals moved go back to New before any new
   // ones are written; they keep their clusters, so nothing is duplicated. A
   // run asked for one cluster leaves that to the next regular run: reopening
@@ -655,6 +676,8 @@ export async function generateContentOpportunities(
     try {
       // Not while another open opportunity answers its question.
       const answeredElsewhere = (opp) =>
+        // Nor where AI names the brand steadily now.
+        allSteady(clustersOf(opp), steadiness) ||
         !!findSameQuestion(
           candidateOf(opp),
           existing.filter((o) => o.id !== opp.id),
@@ -674,7 +697,10 @@ export async function generateContentOpportunities(
   // The fan-out baskets of every cluster still open for an opportunity: the
   // duplicate check compares them, and the prompt shows the picked ones'.
   // A focused request only considers its topic's clusters or its prompt's.
+  // Nothing is suggested where AI already names the brand steadily, unless
+  // it was asked for by name.
   const inFocus = (c) =>
+    (targeted || !allSteady([c.id], steadiness)) &&
     (!topicId || c.topicId === topicId) &&
     (!promptId || clusterById.get(c.id).prompt_ids.includes(promptId)) &&
     (!focusIds || focusIds.includes(c.id)) &&
@@ -734,11 +760,20 @@ export async function generateContentOpportunities(
         covered,
       });
 
+  // The nightly run writes first for the need the brand is closest to winning:
+  // of those AI names it for only sometimes, the one it is named for most.
+  const closest =
+    count === undefined && !targeted
+      ? open
+          .map((c) => ({ id: c.id, month: unsteadyFigures([c.id], steadiness)?.month ?? 0 }))
+          .sort((a, b) => b.month - a.month)[0]
+      : null;
   const fresh = targeted
     ? open.slice(0, count ?? 1)
     : pickClusters(open, covered, count ?? OPPORTUNITIES_PER_RUN, {
         fill: count !== undefined,
         preview,
+        leadId: closest?.month > 0 ? closest.id : null,
       });
   // A New request that runs out of needs without an opportunity writes the
   // rest as another angle on needs the brand is still barely seen for
@@ -874,7 +909,7 @@ Searches AI engines ran for these prompts: ${basket.top.map((q) => q.query).join
 ${
   cand.preview
     ? `Brand visibility: not measured yet | Competitors cited in the first answers: ${m.competitorsCited.join(', ') || 'none yet'} | Suggested prompts about this need: ${cand.preview.suggestions}`
-    : `Brand visibility: ${m.visibility}% | Strongest competitor: ${m.topCompetitorVisibility}% | Competitors visible: ${m.competitorsCited.join(', ') || 'none'}`
+    : `Brand visibility: ${m.visibility}% | Strongest competitor: ${m.topCompetitorVisibility}% | Competitors visible: ${m.competitorsCited.join(', ') || 'none'}${unsteadyLine(unsteadyFigures([c.id], steadiness))}`
 }
 Brand pages that may cover this need:
 ${pages.map(pageLine).join('\n') || 'none found'}${cand.angleOf ? `\n${angleLine(cand.angleOf)}` : ''}`;
