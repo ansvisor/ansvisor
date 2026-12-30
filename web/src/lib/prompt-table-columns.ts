@@ -18,14 +18,14 @@ export const PROMPT_COLUMNS = [
   'mentions',
   'citations',
   'positions',
-  // Citation position (#3646): optional, hidden until someone shows it.
+  // Citation position (#3646).
   'citationPosition',
   'volume',
   'competition',
   'runs',
   // Frequency (00638, 00659): shown only where the workspace may run prompts more than once a day or weekly.
   'perDay',
-  // Source (00751): where the prompt was added from. Optional, hidden until someone shows it.
+  // Source (00751): where the prompt was added from.
   'source',
   'added',
   'lastRun',
@@ -63,34 +63,21 @@ export function isLocationColumn(id: string): id is LocationColumnId {
 }
 
 /**
- * Work starts hidden (owner, 2026-12-11): few teams track content work in the
- * table, so Platforms takes its place; the row menu and the positions panel
- * set the work status, and Columns shows Work again. Demand and Competition
- * (Google Ads competition for the prompt's keywords) show from the start, so
- * no one has to look for them in Columns (owner, 2026-12-14).
+ * Every column shows from the start, a new brand's first days included, so
+ * no one has to look for one in Columns (owner, 2026-12-30). Before that Work,
+ * Citation position and Source started hidden, and a brand's first days showed
+ * four columns.
  */
 export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
   order: [...PROMPT_COLUMNS],
-  hidden: ['work', 'citationPosition', 'source'],
+  hidden: [],
 };
 
 /**
- * Optional columns: hidden by default, and hidden too in a view saved before
- * they were added, so nobody's table grows a column they didn't pick.
+ * Columns added later: hidden in a view saved before they were, so nobody's
+ * own table grows a column they didn't pick.
  */
 const OPTIONAL_COLUMNS: readonly PromptColumnId[] = ['citationPosition', 'source'];
-
-/**
- * A brand's first days (owner, 2026-12-17): four columns, so someone new reads
- * the table at a glance: Prompt, Platforms, Visibility and Positions. + Add
- * column and Columns bring the others back, and a view the person or the
- * brand saved wins.
- */
-const SIMPLE_SHOWN: readonly PromptColumnId[] = ['platforms', 'visibility', 'positions'];
-export const SIMPLE_COLUMNS_VIEW: PromptColumnsView = {
-  order: [...PROMPT_COLUMNS],
-  hidden: PROMPT_COLUMNS.filter((id) => !SIMPLE_SHOWN.includes(id)),
-};
 
 const KNOWN = new Set<string>(PROMPT_COLUMNS);
 const isColumn = (id: unknown): id is TableColumnId =>
@@ -238,16 +225,12 @@ export function firstAnswerColumn(columns: readonly TableColumnId[]): PromptColu
   );
 }
 
-/**
- * The view a person sees: theirs, else the brand's, else the default; the
- * four-column one in a brand's first days (`simple`).
- */
+/** The view a person sees: theirs, else the brand's, else the default. */
 export function effectiveView(
   mine: PromptColumnsView | null,
   brand: PromptColumnsView | null,
-  simple = false,
 ): PromptColumnsView {
-  return mine ?? brand ?? (simple ? SIMPLE_COLUMNS_VIEW : DEFAULT_COLUMNS_VIEW);
+  return mine ?? brand ?? DEFAULT_COLUMNS_VIEW;
 }
 
 /** The table's own columns a view hides, in order: what + Add column offers. */
