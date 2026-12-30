@@ -105,6 +105,14 @@ import { FirstMeasurementCard } from './_first-measurement';
 import { isFirstDays } from '@/lib/insights-first-days';
 import { trendLines, type TrendMarkerData } from '@/lib/insights-trend';
 import { TopicHeatmap } from './_topic-heatmap';
+import {
+  COMPARE_KINDS,
+  type ComparedPeriods,
+  type CompareKind,
+  type CompareTo,
+} from '@/lib/insights-compare';
+import type { SamePromptComparison } from '@/lib/insights-same-prompts';
+import { CompareFilter, ComparedLine, useCompared } from './_compare';
 import { FunnelShareCard } from './_funnel-share';
 import { useKeepInPlace } from './_keep-in-place';
 import { funnelShare, hasStagedPrompts, type FunnelIntent } from '@/lib/insights-funnel';
@@ -138,6 +146,10 @@ interface InsightsFilters {
   topic: string;
   /** The funnel stage; empty for all. */
   stage: FunnelStage | '';
+  /** What the range is compared with (#4236), and a custom period's days. */
+  compare: CompareKind;
+  compareFrom: string;
+  compareTo: string;
 }
 
 const DEFAULT_FILTERS: InsightsFilters = {
@@ -150,12 +162,17 @@ const DEFAULT_FILTERS: InsightsFilters = {
   model: '',
   topic: '',
   stage: '',
+  compare: 'previous',
+  compareFrom: '',
+  compareTo: '',
 };
 
 /**
  * The filters as kept in the URL (#917): ?range=, plus ?from=/&to= for a
  * custom range, ?region=, ?model=, ?topic= and ?stage=. Defaults are left
  * out, and an unknown range falls back to the default, an unknown stage to all.
+ * ?compare=year, or ?compare=custom with ?cfrom= and ?cto=, is the period
+ * compared with (#4236).
  */
 function filtersFromUrl(): InsightsFilters {
   const datePreset = readUrlChoice<DatePreset>(
@@ -163,6 +180,8 @@ function filtersFromUrl(): InsightsFilters {
     ALL_DATE_PRESETS as readonly DatePreset[],
     DEFAULT_FILTERS.datePreset,
   );
+  // Old links' ?compare= ("Same prompts" off) is none of these: the previous period.
+  const compare = readUrlChoice<CompareKind>('compare', COMPARE_KINDS, 'previous');
   return {
     datePreset,
     dateFrom: datePreset === 'custom' ? readUrlParam('from') : '',
@@ -171,7 +190,17 @@ function filtersFromUrl(): InsightsFilters {
     model: readUrlParam('model'),
     topic: readUrlParam('topic'),
     stage: parseFunnelStage(readUrlParam('stage')) ?? '',
+    compare,
+    compareFrom: compare === 'custom' ? readUrlParam('cfrom') : '',
+    compareTo: compare === 'custom' ? readUrlParam('cto') : '',
   };
+}
+
+/** What the read compares with; null for the previous period, or while a custom one lacks a day. */
+function compareToOf(f: InsightsFilters): CompareTo | null {
+  if (f.compare === 'year') return { kind: 'year' };
+  if (f.compare !== 'custom' || !f.compareFrom || !f.compareTo) return null;
+  return { kind: 'custom', dayFrom: f.compareFrom, dayTo: f.compareTo };
 }
 
 function writeFiltersToUrl(f: InsightsFilters) {
@@ -185,10 +214,11 @@ function writeFiltersToUrl(f: InsightsFilters) {
       model: f.model,
       topic: f.topic,
       stage: f.stage,
-      // Dropped from links made while "Same prompts" could be turned off.
-      compare: null,
+      compare: f.compare,
+      cfrom: f.compare === 'custom' ? f.compareFrom : null,
+      cto: f.compare === 'custom' ? f.compareTo : null,
     },
-    { range: DEFAULT_FILTERS.datePreset },
+    { range: DEFAULT_FILTERS.datePreset, compare: DEFAULT_FILTERS.compare },
   );
 }
 
@@ -284,6 +314,13 @@ function FilterBar({
         to={filters.dateTo}
         onFromChange={(dateFrom) => set({ dateFrom })}
         onToChange={(dateTo) => set({ dateTo })}
+      />
+
+      <CompareFilter
+        value={filters.compare}
+        from={filters.compareFrom}
+        to={filters.compareTo}
+        onChange={(next) => set(next)}
       />
 
       <StageFilter value={filters.stage} onChange={(stage) => set({ stage })} />
@@ -433,6 +470,7 @@ export default function InsightsPage() {
   const tPlatforms = useTranslations('insights.platforms');
   const tLeaderboard = useTranslations('insights.leaderboard');
   const tFunnel = useTranslations('insights.funnel');
+  const tCompareWith = useTranslations('insights.compareWith');
   const tAnswerExport = useTranslations('insights.answerExport');
   const caughtError = useCaughtErrorText();
   const serverError = useServerErrorText();
@@ -516,6 +554,10 @@ export default function InsightsPage() {
   const [topicCompetitors, setTopicCompetitors] = useState<TopicCompetitors[] | null>(null);
   const [funnelIntents, setFunnelIntents] = useState<FunnelIntent[] | null>(null);
   const [funnelPrevious, setFunnelPrevious] = useState<FunnelIntent[] | null>(null);
+  // The periods compared, when one was chosen (#4236), and their totals on the prompts both share.
+  const [periods, setPeriods] = useState<ComparedPeriods | null>(null);
+  const [samePrompts, setSamePrompts] = useState<SamePromptComparison | null>(null);
+  const compared = useCompared(filters.compare, periods, samePrompts);
   const [breakdownMetric, setBreakdownMetric] = useState<BreakdownMetric | null>(null);
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab | undefined>(undefined);
   // The window and filters the cards were last loaded with (the 24h view
@@ -617,6 +659,8 @@ export default function InsightsPage() {
       setFunnelIntents(insights.funnelShare ?? null);
       setFunnelPrevious(insights.funnelSharePrevious ?? null);
       setHasAnyData(insights.hasAnyData);
+      setPeriods(insights.compared ?? null);
+      setSamePrompts(insights.samePromptComparison ?? null);
       shown();
     },
     [reportRunWindow, reportData, shown],
@@ -680,6 +724,7 @@ export default function InsightsPage() {
           // (VIS-002), so adding prompts doesn't inflate them.
           samePrompts: true,
         };
+        const compareTo = compareToOf(f);
 
         const hasFilters = Boolean(
           f.datePreset !== 'all' || f.model || f.region || f.topic || f.stage,
@@ -693,6 +738,7 @@ export default function InsightsPage() {
           ...filterOpts,
           checkUnfiltered: hasFilters,
           anchor24h: f.datePreset === '24h',
+          ...(compareTo ? { compareTo } : {}),
         };
         if (kept) {
           shownRead.current = { key, filters: f, opts, read: kept };
@@ -721,6 +767,7 @@ export default function InsightsPage() {
             ...filterOpts,
             dateFrom: anchored?.dateFrom ?? filterOpts.dateFrom,
             dateTo: anchored?.dateTo ?? filterOpts.dateTo,
+            ...(insights.compared ? { previousDays: insights.compared.prev } : {}),
           },
         };
         cache.set(key, read);
@@ -1254,6 +1301,7 @@ export default function InsightsPage() {
           onNotesChange={handleNotesChange}
           goal={brandGoal ?? null}
           onGoalChange={() => setGoalVersion((n) => n + 1)}
+          comparedName={compared?.name ?? null}
         />
       )}
 
@@ -1301,7 +1349,16 @@ export default function InsightsPage() {
       <div className="space-y-6">
         {headerActions}
 
-        {filterBar}
+        <div className="space-y-2">
+          {filterBar}
+          {filters.compare !== 'previous' && (
+            <ComparedLine
+              compared={compared}
+              allTime={filters.datePreset === 'all'}
+              pending={isRefetching}
+            />
+          )}
+        </div>
 
         {/* Refetch overlay: on a filter/date change the previous window's data
           stays mounted (no skeleton — that's first-load only), so without a
@@ -1351,39 +1408,45 @@ export default function InsightsPage() {
 
                 {/* What to do first (the owner's mockup, 1 Dec 2026): the next goal, the
                   summary line (VIS-006) as "Since yesterday", and up to three moves, from
-                  what the page already read. Folded, as it starts, the summary line alone. */}
-                <Highlights
-                  key={`highlights-${brand.id}`}
-                  brandId={brand.id}
-                  rivals={rivalSignals}
-                  changes={brandChanges}
-                  platforms={platformRows}
-                  rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
-                >
-                  <FirstMovesBand
+                  what the page already read. Folded, as it starts, the summary line alone.
+                  Left out while the page compares with a period the person chose (#4236): they
+                  are about what just changed. */}
+                {filters.compare === 'previous' && (
+                  <Highlights
+                    key={`highlights-${brand.id}`}
                     brandId={brand.id}
-                    period={sincePeriod(filters.datePreset)}
+                    rivals={rivalSignals}
+                    changes={brandChanges}
+                    platforms={platformRows}
                     rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
-                    filtered={Boolean(
-                      filters.topic || filters.region || filters.model || filters.stage,
-                    )}
-                    trend={rateTrend}
-                    competitors={competitorData}
-                    comparison={comparison}
-                    platformChanges={platformChanges}
-                    answers={summary?.totalResults}
-                    platforms={platforms}
-                    topics={topicCompetitors}
-                    opportunities={opportunities ?? null}
-                    handled={handledSuggestions}
-                    onReview={(key) => setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))}
-                    hidden={firstMoves.hidden}
-                    onHide={firstMoves.hide}
-                    onShow={firstMoves.show}
-                    stale={stale}
-                    firstDays={firstDays}
-                  />
-                </Highlights>
+                  >
+                    <FirstMovesBand
+                      brandId={brand.id}
+                      period={sincePeriod(filters.datePreset)}
+                      rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
+                      filtered={Boolean(
+                        filters.topic || filters.region || filters.model || filters.stage,
+                      )}
+                      trend={rateTrend}
+                      competitors={competitorData}
+                      comparison={comparison}
+                      platformChanges={platformChanges}
+                      answers={summary?.totalResults}
+                      platforms={platforms}
+                      topics={topicCompetitors}
+                      opportunities={opportunities ?? null}
+                      handled={handledSuggestions}
+                      onReview={(key) =>
+                        setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))
+                      }
+                      hidden={firstMoves.hidden}
+                      onHide={firstMoves.hide}
+                      onShow={firstMoves.show}
+                      stale={stale}
+                      firstDays={firstDays}
+                    />
+                  </Highlights>
+                )}
 
                 {/* In a brand's first days, the comparison comes first (item 8). */}
                 {firstDays && comparisonRow}
@@ -1416,6 +1479,7 @@ export default function InsightsPage() {
                     stale={stale}
                     firstDays={firstDays}
                     platform={filters.model ? modelName(filters.model) : null}
+                    compared={compared}
                     onAllPlatforms={() => handleFilterChange({ ...filters, model: '' })}
                   />
                 </div>
@@ -1456,6 +1520,7 @@ export default function InsightsPage() {
                     brands={competitorData.brands}
                     sov={sovData}
                     entities={rateTrend?.entities ?? []}
+                    comparedName={compared?.name ?? null}
                   />
                 )}
 
@@ -1471,6 +1536,9 @@ export default function InsightsPage() {
                       <WhyChanged
                         className="min-w-0 flex-[1_1_420px]"
                         data={shownWhyChanged}
+                        comparedNote={
+                          compared && tCompareWith('cardNoData', { period: compared.name })
+                        }
                         onOpenBreakdown={(tab) => {
                           setBreakdownTab(tab);
                           setBreakdownMetric('visibility');
@@ -1516,6 +1584,7 @@ export default function InsightsPage() {
                         share={funnel}
                         names={competitorNames}
                         filter={cardModelFilter}
+                        compared={compared !== null}
                       />
                     )}
                     {heatmapColumns && topicCompetitors && (
@@ -1567,7 +1636,12 @@ export default function InsightsPage() {
           onOpenChange={(open) => {
             if (!open) setBreakdownMetric(null);
           }}
-          filters={loadedFilters}
+          // Mentions are counts: only the previous period, of the same length, compares them there.
+          filters={
+            breakdownMetric === 'visibility'
+              ? loadedFilters
+              : loadedFilters && { ...loadedFilters, previousDays: undefined }
+          }
           initialTab={breakdownTab}
         />
       </div>

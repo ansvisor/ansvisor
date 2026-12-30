@@ -281,6 +281,20 @@ Under the tabs, each filter is a button showing its choice, such as **Region: Al
 
 The filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs.
 
+## Compare with another period
+
+**Compare with**, first in the filter row, picks what the date range is measured against:
+
+- **Previous period**: the days just before it, as usual.
+- **Same period last year**: the same dates a year earlier.
+- **Custom dates**: any period that ends before the range starts.
+
+A line under the filters names both periods and how many prompts were answered in both; changes use only those prompts. Each key metric card shows both figures, the trend adds the other period as a dashed line, and **What changed** lists the prompts, topics and platforms that moved most.
+
+If the periods differ in length, counts are compared as daily averages. A period without data says so instead of showing 0. **All** has nothing to compare with.
+
+While you compare, **Highlights** are hidden: they're about recent changes. The choice stays in the page's address.
+
 ## Funnel stage
 
 **Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them. **Chosen first** always counts Choose.

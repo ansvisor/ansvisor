@@ -77,6 +77,7 @@ import {
   type RateSample,
 } from './kpi-format';
 import { FormulaDialog, type FormulaSection } from './_formula-dialog';
+import { comparedCard, type Compared } from './compare-format';
 import { isFirstMeasurement } from './summary-format';
 
 // ─── Info tooltip ─────────────────────────────────────────────────────────────
@@ -750,6 +751,8 @@ interface KpiRowsProps {
    */
   platform?: string | null;
   onAllPlatforms?: () => void;
+  /** The period chosen to compare with (#4236): each card then shows both periods' figures. */
+  compared?: Compared | null;
   /**
    * One card alone, without the rail, pins or the platform note: a custom
    * dashboard's KPI widget (#3643) shows the same card the Overview does.
@@ -782,11 +785,13 @@ export function KpiRows({
   firstDays = false,
   platform = null,
   onAllPlatforms,
+  compared = null,
   only = null,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const tChange = useTranslations('metrics.change');
   const words = changeWords(tChange);
+  const tCompare = useTranslations('insights.compareWith');
   const locale = useLocale();
   const f = numberFormat(locale);
   const none = t('noData');
@@ -1008,10 +1013,37 @@ export function KpiRows({
     onToggle: () => togglePin(key),
   });
 
+  // A period chosen to compare with (#4236): the change and the line under it
+  // are both periods' figures. Tracked prompts and answers aren't compared.
+  const comparedFor = (
+    key: KpiKey,
+  ): Partial<Pick<MetricCardProps, 'sub' | 'delta' | 'tooltip'>> => {
+    if (!compared || stale || firstDays) return {};
+    if (key === 'trackedPrompts') return { delta: null };
+    if (key === 'trackedAnswers') return { delta: null, sub: t('trackedAnswersSub') };
+    // Counts have no sample to be low, and Coverage counts prompts.
+    const sample =
+      key === 'mentions' || key === 'citations' || key === 'coverage' ? null : samples[key];
+    return {
+      ...comparedCard(compared, key, {
+        t: tCompare,
+        words,
+        locale,
+        low: sample !== null && low(sample),
+      }),
+      // Its own words, not the previous period's counts.
+      ...(key === 'mentions' ? { tooltip: tCompare('mentionsTip') } : {}),
+      ...(key === 'citations' ? { tooltip: tCompare('citationsTip') } : {}),
+    };
+  };
+
   // The twelve cards, by key; the row and "Show all" place them.
   const CARDS: Record<
     KpiKey,
-    (extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions' | 'tint'>) => React.ReactElement
+    (
+      extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions' | 'tint'> &
+        Partial<Pick<MetricCardProps, 'sub' | 'delta' | 'tooltip'>>,
+    ) => React.ReactElement
   > = {
     visibility: (extra) => (
       <MetricCard
@@ -1363,6 +1395,7 @@ export function KpiRows({
                 openActions: actionsFor(key),
                 // Its group's tone; only the change pill is green or red.
                 tint: tintOf(key),
+                ...comparedFor(key),
               })}
             </div>
           ))}

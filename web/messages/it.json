@@ -14270,6 +14270,37 @@
       "removed": "Obiettivo rimosso.",
       "saveFailed": "Impossibile salvare l’obiettivo. Riprova.",
       "removeFailed": "Impossibile rimuovere l’obiettivo. Riprova."
+    },
+    "compareWith": {
+      "label": "Confronta con",
+      "kind": {
+        "previous": "Periodo precedente",
+        "year": "Stesso periodo dell’anno scorso",
+        "custom": "Date personalizzate"
+      },
+      "from": "Confronta dal",
+      "to": "Confronta fino al",
+      "name": {
+        "year": "Anno scorso",
+        "custom": "Altro periodo"
+      },
+      "line": "{cur} a confronto con {prev}, {count, plural, one {sul # prompt con risposte} other {sui # prompt con risposte}} in entrambi.",
+      "perDay": "I periodi hanno durate diverse, quindi i conteggi sono medie giornaliere.",
+      "tip": "Ogni variazione in questa pagina confronta questi due periodi. Le cifre grandi comprendono comunque tutti i prompt dell’intervallo.",
+      "noData": "Nessun dato per {prev}, quindi non c’è nulla da confrontare.",
+      "noShared": "Nessun prompt ha risposte sia in questo intervallo sia in {prev}, quindi non c’è nulla da confrontare.",
+      "unready": "Impossibile leggere il confronto con {prev}. Riprova tra poco.",
+      "allTime": "Tutto il periodo non ha un altro periodo con cui confrontarsi. Scegli un intervallo più breve.",
+      "pickDates": "Scegli entrambi i giorni di un periodo che finisce prima di questo intervallo. Fino ad allora le variazioni sono rispetto al periodo precedente.",
+      "card": "{period}: {prev} · ora {cur}, stessi prompt",
+      "cardPerDay": "{period}: {prev} al giorno · ora {cur} al giorno, stessi prompt",
+      "cardNoData": "{period}: nessun dato da confrontare",
+      "mentionsTip": "Quante volte le risposte hanno nominato il tuo brand. La variazione è rispetto al periodo di confronto.",
+      "citationsTip": "Quante volte le risposte hanno citato le tue pagine. La variazione è rispetto al periodo di confronto.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Il tuo punteggio nell’altro periodo, tracciato in modo che entrambi finiscano lo stesso giorno. Come la linea continua, comprende tutti i prompt con risposte in quel periodo, non solo quelli comuni.",
+      "funnelNote": "Accanto alla tua quota: quella del periodo di confronto.",
+      "sheet": "L’intervallo mostrato rispetto al periodo di confronto."
     }
   },
   "topics": {

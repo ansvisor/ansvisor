@@ -412,6 +412,9 @@ function GoalLabel({ viewBox, text }: { viewBox?: { x?: number; y?: number }; te
   );
 }
 
+/** The other period's line among a point's values; no competitor's id reads so. */
+const COMPARED_KEY = 'compared';
+
 /**
  * The visibility trend (VIS-007): the given lines (yours and the pinned or
  * strongest competitors, colored by the caller), the Action Center goal as a
@@ -427,6 +430,7 @@ export function VisibilityRateTrendChart({
   onHover,
   view = 'rolling',
   period = null,
+  comparedName = null,
 }: {
   data: VisibilityRateTrendData;
   /**
@@ -439,6 +443,8 @@ export function VisibilityRateTrendChart({
    * muted dotted line so it reads apart from the day points.
    */
   period?: number | null;
+  /** Draws the trend's `compared` (#4236) as a dashed line, under this name; none without it. */
+  comparedName?: string | null;
   lines: TrendLine<VisibilityRateTrendEntity>[];
   /** Markers placed on a point (`date` set); one with `onOpen` opens what it marks. */
   markers: (TrendMarker & { date: string; glyph: string; title: string; onOpen?: () => void })[];
@@ -458,7 +464,14 @@ export function VisibilityRateTrendChart({
     logoUrl: line.logoUrl ?? (line.domain ? getFaviconUrl(line.domain, 64) : ''),
   }));
 
+  const others = new Map(
+    comparedName === null
+      ? []
+      : (data.compared ?? []).map((p) => [p.day, daily ? p.daily : p.rolling] as const),
+  );
+  const own = shown.find((line) => line.isOwnBrand);
   const chartData = points.map((p) => ({
+    [COMPARED_KEY]: others.get(p.day) ?? null,
     date: p.date,
     answers: p.answers,
     lowSample: 'lowSample' in p ? p.lowSample : false,
@@ -473,7 +486,11 @@ export function VisibilityRateTrendChart({
   // so the lines use the full canvas instead of being squashed under an
   // always-100 scale.
   const yTop = trendAxisTop(
-    [...shown.flatMap((e) => points.map((p) => p.values[e.key] ?? 0)), periodLine ?? 0],
+    [
+      ...shown.flatMap((e) => points.map((p) => p.values[e.key] ?? 0)),
+      periodLine ?? 0,
+      ...[...others.values()].map((v) => v ?? 0),
+    ],
     goal?.value ?? null,
   );
   const yTicks: number[] = [];
@@ -538,7 +555,10 @@ export function VisibilityRateTrendChart({
                     />
                   )}
                   {ordered.map((entry) => {
-                    const entity = shown.find((e) => e.key === entry.dataKey);
+                    const entity =
+                      entry.dataKey === COMPARED_KEY
+                        ? { key: COMPARED_KEY, name: comparedName, color: own?.color }
+                        : shown.find((e) => e.key === entry.dataKey);
                     if (!entity) return null;
                     return (
                       <div key={entity.key} className="flex items-center gap-2">
@@ -589,6 +609,19 @@ export function VisibilityRateTrendChart({
               }
             />
           ))}
+          {others.size > 0 && (
+            <Line
+              type="monotone"
+              dataKey={COMPARED_KEY}
+              stroke={own?.color}
+              strokeOpacity={hoveredKey !== null ? 0.15 : 0.5}
+              strokeWidth={2}
+              strokeDasharray="6 4"
+              dot={false}
+              activeDot={{ r: 3 }}
+              isAnimationActive={false}
+            />
+          )}
           {/* Render order = z-order: lines are drawn lowest-rate first so
               when end-of-line logos overlap, the higher rate sits on top.
               A hovered line always wins. */}

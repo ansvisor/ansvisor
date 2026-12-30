@@ -14218,6 +14218,37 @@
       "removed": "目标已移除。",
       "saveFailed": "无法保存目标，请重试。",
       "removeFailed": "无法移除目标，请重试。"
+    },
+    "compareWith": {
+      "label": "对比",
+      "kind": {
+        "previous": "上一周期",
+        "year": "去年同期",
+        "custom": "自定义日期"
+      },
+      "from": "对比开始日期",
+      "to": "对比结束日期",
+      "name": {
+        "year": "去年",
+        "custom": "对比周期"
+      },
+      "line": "{cur} 与 {prev} 对比，基于两个周期都有回答的 {count, plural, other {# 个提示词}}。",
+      "perDay": "两个周期长度不同，因此数量按日均值计算。",
+      "tip": "本页的所有变化都比较这两个周期。大号数字仍涵盖该范围内的所有提示词。",
+      "noData": "{prev} 没有数据，无法对比。",
+      "noShared": "没有提示词在此范围和 {prev} 都有回答，无法对比。",
+      "unready": "无法读取与 {prev} 的对比。请稍后重试。",
+      "allTime": "“全部时间”没有可对比的其他周期。请选择更短的范围。",
+      "pickDates": "请选择一个在此范围开始之前结束的周期的起止日期。在此之前，变化仍与上一周期相比。",
+      "card": "{period}：{prev} · 现在 {cur}，相同提示词",
+      "cardPerDay": "{period}：每天 {prev} · 现在每天 {cur}，相同提示词",
+      "cardNoData": "{period}：无可对比数据",
+      "mentionsTip": "回答提及您品牌的次数。变化是相对于对比周期。",
+      "citationsTip": "回答引用您页面的次数。变化是相对于对比周期。",
+      "trendLine": "{brand}，{period}",
+      "trendTip": "您在对比周期的得分，绘制时两个周期的最后一天对齐。与实线一样，它涵盖当时有回答的所有提示词，而不仅是共同的。",
+      "funnelNote": "份额旁边：对比周期的数值。",
+      "sheet": "当前范围与对比周期的比较。"
     }
   },
   "topics": {

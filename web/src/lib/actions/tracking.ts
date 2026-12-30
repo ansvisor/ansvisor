@@ -7,6 +7,14 @@ import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { expandDateToEndOfDay } from '@/lib/dates';
 import { runDayWindow, withOutOfRunAnswers } from '@/lib/citations/rollup-window';
 import {
+  comparedLine,
+  comparePeriods,
+  prevScale,
+  type ComparedPeriods,
+  type ComparedPoint,
+  type CompareTo,
+} from '@/lib/insights-compare';
+import {
   comparisonWindows,
   dailyWindow,
   deltaDayWindows,
@@ -889,6 +897,8 @@ export interface InsightsData {
   samePromptComparison?: SamePromptComparison | null;
   /** The run ledger, when the 24h window was anchored to it (`anchor24h`). */
   trackingWindow: TrackingWindow | null;
+  /** The periods compared, when one was chosen to compare with (#4236) and can be. */
+  compared?: ComparedPeriods | null;
 }
 
 /** The fields each lenient section fills in InsightsData. */
@@ -1112,6 +1122,8 @@ type InsightsFilterArgs = {
   previousDays?: DayWindow;
   /** "Compare: Same prompts" (VIS-002); on unless explicitly false. */
   samePrompts?: boolean;
+  /** `previousDays` is a period the person chose to compare with (#4236). */
+  compare?: boolean;
 };
 
 const EMPTY_COMPETITORS: CompetitorComparisonData = { brands: [], providerRows: [] };
@@ -1287,7 +1299,12 @@ async function loadWindowedInsights(
     samePromptComparison: same,
     failedSections,
   };
-  return withPromptComparison(windowed, same, samePrompts);
+  // A chosen period can be of another length: its counts compare by daily averages.
+  const scale =
+    filterOpts.compare && filterOpts.days
+      ? prevScale(deltaDayWindows(filterOpts.days, filterOpts.previousDays))
+      : 1;
+  return withPromptComparison(windowed, same, samePrompts, scale);
 }
 
 /**
@@ -1799,6 +1816,8 @@ interface InsightsReadOpts {
   days?: DayWindow;
   /** "Compare: Same prompts" (VIS-002); on unless explicitly false. */
   samePrompts?: boolean;
+  /** "Compare with" (#4236); the previous period without it. */
+  compareTo?: CompareTo | null;
   /** When the current view is filtered, check unfiltered data existence too. */
   checkUnfiltered?: boolean;
   /**
@@ -1817,6 +1836,9 @@ async function resolveInsightsWindow(brandId: string, opts: InsightsReadOpts) {
   const anchored = trackingWindow?.anchored ?? null;
   const rollup24h = Boolean(opts.anchor24h && trackingWindow?.runDays);
 
+  const days = rollup24h ? (trackingWindow?.runDays ?? undefined) : opts.days;
+  const compared = comparePeriods(days, opts.compareTo);
+
   const filterOpts: InsightsFilterArgs = {
     model: opts.model,
     region: opts.region,
@@ -1824,18 +1846,20 @@ async function resolveInsightsWindow(brandId: string, opts: InsightsReadOpts) {
     stage: opts.stage,
     dateFrom: rollup24h ? undefined : (anchored?.dateFrom ?? opts.dateFrom),
     dateTo: rollup24h ? undefined : (anchored?.dateTo ?? opts.dateTo),
-    days: rollup24h ? (trackingWindow?.runDays ?? undefined) : opts.days,
-    previousDays: rollup24h ? (trackingWindow?.previousRunDays ?? undefined) : undefined,
+    days,
+    previousDays:
+      compared?.prev ?? (rollup24h ? (trackingWindow?.previousRunDays ?? undefined) : undefined),
     samePrompts: opts.samePrompts,
+    ...(compared ? { compare: true } : {}),
   };
-  return { trackingWindow, anchored, rollup24h, filterOpts };
+  return { trackingWindow, anchored, rollup24h, filterOpts, compared };
 }
 
 export async function getInsightsData(
   brandId: string,
   opts: InsightsReadOpts,
 ): Promise<InsightsData> {
-  const { trackingWindow, anchored, rollup24h, filterOpts } = await resolveInsightsWindow(
+  const { trackingWindow, anchored, rollup24h, filterOpts, compared } = await resolveInsightsWindow(
     brandId,
     opts,
   );
@@ -1894,6 +1918,7 @@ export async function getInsightsData(
     trackedPrompts,
     hasAnyData,
     trackingWindow,
+    compared,
   };
 }
 
@@ -3867,6 +3892,8 @@ export interface VisibilityRateTrendData {
    * without answers left empty).
    */
   daily: DailyTrendPoint[];
+  /** The period compared with (#4236): its own score, on this range's days. */
+  compared?: ComparedPoint[];
 }
 
 interface VisibilityRateTrendRow {
@@ -3906,6 +3933,8 @@ export async function getVisibilityRateTrend(
     stage?: FunnelStage;
     days?: DayWindow;
     previousDays?: DayWindow;
+    /** `previousDays` was chosen (#4236): its own line comes too, as `compared`. */
+    compare?: boolean;
   },
 ): Promise<VisibilityRateTrendData> {
   const supabase = await dbClient();
@@ -3953,8 +3982,13 @@ export async function getVisibilityRateTrend(
     p_intents: stageIntents(opts?.stage),
   });
   // The chart's warm-up range on the rollup path starts at the previous
-  // window's first day.
-  const deltaDays = daily?.dayFrom ? deltaDayWindows(daily, opts?.previousDays) : null;
+  // window's first day; a period chosen to compare with can be a year back,
+  // and warms nothing up.
+  const deltaDays = daily?.dayFrom
+    ? deltaDayWindows(daily, opts?.compare ? undefined : opts?.previousDays)
+    : null;
+  const periods =
+    opts?.compare && daily?.dayFrom ? deltaDayWindows(daily, opts.previousDays) : null;
 
   const [
     { data: brand },
@@ -3964,6 +3998,7 @@ export async function getVisibilityRateTrend(
     rpcRes,
     visCurRes,
     visPrevRes,
+    other,
   ] = await Promise.all([
     supabase.from('brands').select('name, logo_url').eq('id', brandId).single(),
     supabase.from('brand_domains').select('domain, is_primary').eq('brand_id', brandId),
@@ -3981,6 +4016,21 @@ export async function getVisibilityRateTrend(
     windows.prev
       ? aiVisibilityWindow(supabase, brandId, opts, windows.prev)
       : Promise.resolve({ data: null, error: new Error('no previous window') }),
+    // The other period's line, read as its own range. Without it the rest still shows.
+    periods
+      ? getVisibilityRateTrend(brandId, {
+          model: opts?.model,
+          region: opts?.region,
+          topicId: opts?.topicId,
+          stage: opts?.stage,
+          dateFrom: `${periods.prev.dayFrom}T00:00:00.000Z`,
+          dateTo: periods.prev.dayTo,
+          days: periods.prev,
+        }).catch((err) => {
+          console.error('[insights] the compared period’s trend failed', err);
+          return null;
+        })
+      : null,
   ]);
   if (rpcRes.error) throw new Error(rpcRes.error.message);
   if (visCurRes.error) throw new Error(visCurRes.error.message);
@@ -4132,6 +4182,15 @@ export async function getVisibilityRateTrend(
     pinned,
     windowDays,
     daily: dailyTrendPoints(rows, entityKeys, boundedFrom),
+    ...(periods && other
+      ? {
+          compared: comparedLine(
+            periods,
+            points.map((p) => p.day),
+            other,
+          ),
+        }
+      : {}),
   };
 }
 
@@ -4388,6 +4447,8 @@ export async function getInsightsBreakdown(
   const topPlatform = pickDriver(byPlatform, totalDelta);
 
   let rootCause: string;
+  // The window compared with, in words: the one before, or the one the page compares with (#4236).
+  const before = opts?.previousDays ? 'the other period' : `the previous ${windowDays}-day window`;
   if (!windows.prev) {
     rootCause = `${metricLabel} over all time; there is no earlier period of the same length to compare.`;
   } else if (useSame && same?.samePrompts === 0) {
@@ -4395,15 +4456,15 @@ export async function getInsightsBreakdown(
   } else if (totalDelta === null && useSame) {
     // Shared prompts were answered in both windows, so the change is missing
     // only because the previous count was 0 (no percentage from 0).
-    rootCause = `No ${metricLabel.toLowerCase()} on the shared prompts in the previous ${windowDays}-day window, so there is no percentage change.`;
+    rootCause = `No ${metricLabel.toLowerCase()} on the shared prompts in ${before}, so there is no percentage change.`;
   } else if (totalDelta === null) {
     rootCause = `No answers in one of the two ${windowDays}-day windows, so there is no change to explain yet.`;
   } else if (totalDelta === 0) {
-    rootCause = `${metricLabel} held steady vs the previous ${windowDays}-day window.`;
+    rootCause = `${metricLabel} held steady vs ${before}.`;
   } else if (!topPrompt) {
     const dir = totalDelta > 0 ? 'rose' : 'fell';
     const magnitude = formatTotalMagnitude(totalDelta, totalDeltaPct, metric, f);
-    rootCause = `${metricLabel} ${dir} ${magnitude} vs the previous ${windowDays}d — the change is spread evenly across prompts, no single driver.`;
+    rootCause = `${metricLabel} ${dir} ${magnitude} vs ${opts?.previousDays ? before : `the previous ${windowDays}d`} — the change is spread evenly across prompts, no single driver.`;
   } else {
     const headline = totalDelta < 0 ? 'Biggest drop' : 'Biggest gain';
     const promptClause = `"${truncate(topPrompt.label, 60)}" ${formatContribution(topPrompt, metric, f)}`;

@@ -14249,6 +14249,37 @@
       "removed": "Goal removed.",
       "saveFailed": "The goal couldn’t be saved. Try again.",
       "removeFailed": "The goal couldn’t be removed. Try again."
+    },
+    "compareWith": {
+      "label": "Compare with",
+      "kind": {
+        "previous": "Previous period",
+        "year": "Same period last year",
+        "custom": "Custom dates"
+      },
+      "from": "Compare from",
+      "to": "Compare to",
+      "name": {
+        "year": "Last year",
+        "custom": "Other period"
+      },
+      "line": "{cur} compared with {prev}, on the {count, plural, one {# prompt} other {# prompts}} answered in both.",
+      "perDay": "The periods differ in length, so counts are daily averages.",
+      "tip": "Every change on this page compares these two periods. The large figures still cover every prompt in the range.",
+      "noData": "No data for {prev}, so there is nothing to compare.",
+      "noShared": "No prompt was answered both in this range and in {prev}, so there is nothing to compare.",
+      "unready": "The comparison with {prev} couldn’t be read. Try again in a moment.",
+      "allTime": "All time has no other period to compare with. Pick a shorter range.",
+      "pickDates": "Pick both days of a period that ends before this range starts. Until then, changes are against the previous period.",
+      "card": "{period}: {prev} · now {cur}, same prompts",
+      "cardPerDay": "{period}: {prev} a day · now {cur} a day, same prompts",
+      "cardNoData": "{period}: no data to compare",
+      "mentionsTip": "Times answers named your brand. The change is against the period you compare with.",
+      "citationsTip": "Times answers cited your pages. The change is against the period you compare with.",
+      "trendLine": "{brand}, {period}",
+      "trendTip": "Your score in the other period, drawn so both periods end on the same day. Like the solid line, it covers every prompt answered then, not only the shared ones.",
+      "funnelNote": "Beside your share: what it was in the period you compare with.",
+      "sheet": "The range on screen against the period you compare with."
     }
   },
   "topics": {

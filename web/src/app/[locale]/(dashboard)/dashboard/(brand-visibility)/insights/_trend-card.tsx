@@ -42,6 +42,7 @@ import {
   type TrendView,
 } from '@/lib/insights-trend-daily';
 import { dayInRange, withNote, type BrandNote } from '@/lib/brand-notes';
+import { InfoTip } from './_kpi-cards';
 import type { BrandGoal } from '@/lib/visibility-goal-read';
 import { TrendGoal, TrendGoalDialog } from './_trend-goal';
 import { TrendNotesDialog, type NotesView } from './_trend-notes';
@@ -113,6 +114,7 @@ export function TrendCard({
   onNotesChange,
   goal: brandGoal = null,
   onGoalChange,
+  comparedName = null,
   savePins = true,
   className,
 }: {
@@ -131,6 +133,8 @@ export function TrendCard({
   goal?: BrandGoal | null;
   /** The goal can be set here; called once it changed. Without it the goal is read only. */
   onGoalChange?: () => void;
+  /** The period chosen to compare with (#4236): names the dashed line of the trend's `compared`. */
+  comparedName?: string | null;
   /**
    * Whether a pin is saved as the brand's (the Overview's pins). A custom
    * dashboard's trend (#3643) keeps its own pins: only onPinnedChange.
@@ -156,6 +160,7 @@ export function TrendCard({
   const tNotes = useTranslations('insights.notes');
   const [goalOpen, setGoalOpen] = useState(false);
   const tGoal = useTranslations('insights.goal');
+  const tCompare = useTranslations('insights.compareWith');
   const [view, setView] = useState<TrendView>(() => readTrendView());
   const changeView = (next: TrendView) => {
     setView(next);
@@ -235,6 +240,17 @@ export function TrendCard({
       })
     : [];
   const notes = markers?.notes ?? [];
+  // The other period's line, once it has an answer to draw in this view.
+  const compared =
+    comparedName !== null &&
+    (data.compared ?? []).some((p) => (daily ? p.daily : p.rolling) !== null)
+      ? {
+          name: tCompare('trendLine', {
+            brand: lines.find((l) => l.isOwnBrand)?.name ?? '',
+            period: comparedName,
+          }),
+        }
+      : null;
   // The latest days with notes are marked; the rest open from "+N notes".
   const unmarkedNotes =
     notes.length - placed.reduce((sum, m) => sum + (m.kind === 'notes' ? m.notes.length : 0), 0);
@@ -350,6 +366,7 @@ export function TrendCard({
             onHover={setHoveredKey}
             view={view}
             period={data.summary.rate}
+            comparedName={compared?.name ?? null}
           />
         </div>
         {daily && (
@@ -372,8 +389,18 @@ export function TrendCard({
             <p>{t('dailyCaveat')}</p>
           </div>
         )}
-        {(placed.length > 0 || (goal && !lineNamed) || canWriteNotes || canSetGoal) && (
+        {(compared || placed.length > 0 || (goal && !lineNamed) || canWriteNotes || canSetGoal) && (
           <ul className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11.5px] text-muted-foreground">
+            {compared && (
+              <li data-slot="trend-compared" className="flex items-center gap-1.5">
+                <span
+                  className="w-4 shrink-0 border-t-2 border-dashed border-foreground/50"
+                  aria-hidden
+                />
+                {compared.name}
+                <InfoTip content={tCompare('trendTip')} />
+              </li>
+            )}
             {placed.map((m) => (
               <li
                 key={`${m.kind}-${m.day}`}
