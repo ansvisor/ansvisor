@@ -161,7 +161,7 @@ export function WhatIfCard({
   const priced = detail.needs.find((n) => n.kind === 'price' && n.currency);
   if (shown && !options.length && !priced) return null;
 
-  // Isolated, so the sign stays before the number in a right-to-left language.
+  // Isolated, so the sign stays before the number in an RTL language.
   const effect = (count: number) =>
     count === 0
       ? t('noEffect')
