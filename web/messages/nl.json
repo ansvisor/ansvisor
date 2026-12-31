@@ -24522,8 +24522,8 @@
       "rival": "Meest genoemde concurrent: {name}",
       "questions": {
         "title": "1. Wat vragen mensen daarna?",
-        "help": "De vragen die ChatGPT de afgelopen 30 dagen onder zijn antwoorden voorstelde. Andere platforms delen die van hen niet. U staat erin als een antwoord u noemt of uw site citeert.",
-        "none": "ChatGPT stelde hier de afgelopen 30 dagen geen vragen voor.",
+        "help": "De vragen die ChatGPT de afgelopen 30 dagen onder zijn antwoorden voorstelde, en die uit ‘Mensen vragen ook’ van Google waar we ze lezen. Andere platforms delen die van hen niet. U staat erin als een antwoord u noemt of uw site citeert.",
+        "none": "We kennen hier nog geen volgende vragen.",
         "answers": "{count, plural, one {# antwoord} other {# antwoorden}} in de afgelopen 7 dagen",
         "untracked": "U volgt deze vraag niet, dus we hebben de antwoorden nog niet bekeken.",
         "first": "De eerste antwoorden komen vannacht.",
@@ -24545,10 +24545,9 @@
         "checked": "Gezocht op {count, plural, one {de # pagina} other {de # pagina’s}} die de Site-audit heeft gecontroleerd. Controleer meer pagina’s om meer te weten.",
         "unchecked": "De Site-audit heeft uw pagina’s nog niet gecontroleerd, dus we kunnen niet zeggen wat er op uw site staat.",
         "place": {
-          "here": "Op deze pagina",
-          "elsewhere": "Op een andere pagina",
-          "absent": "Niet op uw site",
-          "unfound": "Niet op de gecontroleerde pagina’s",
+          "here": "Komt voor op deze pagina",
+          "elsewhere": "Komt voor op een andere pagina",
+          "absent": "Niet op de gecontroleerde pagina’s",
           "unchecked": "Niet gecontroleerd"
         }
       },

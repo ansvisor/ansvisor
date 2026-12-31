@@ -10,15 +10,19 @@ import { brandSiteType } from '@/lib/content/draft-page-type';
 import { outlineTerms } from '@/lib/fanout-words';
 import {
   PATH_DAYS,
-  STANDING_DAYS,
+  QUESTIONS,
   answerPath,
-  nextQuestions,
-  questionKey,
   unplacedSites,
   type AnswerPath,
-  type PathAnswer,
   type SitePage,
 } from '@/lib/simulation/answer-path';
+import type { StoredAnswer } from '@/lib/simulation/next-questions';
+import {
+  daysAgo,
+  must,
+  readNextQuestions,
+  readStandings,
+} from '@/lib/simulation/read-next-questions';
 import { simulationEnabled } from '@/lib/simulation/flag';
 
 /** Answers read: a month of every platform, several times a day. */
@@ -33,19 +37,6 @@ const ask = z.object({
   platforms: z.array(z.string().max(40)).max(30),
   gone: z.array(z.string().max(2048)).max(100),
 });
-
-const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
-
-const must = <T>({ data, error }: { data: T; error: { message: string } | null }) => {
-  if (error) throw new Error(`answer path: ${error.message}`);
-  return data;
-};
-
-/** How a question may be written as a tracked prompt. */
-const spellings = (question: string) => {
-  const bare = question.replace(/[\s?？.!]+$/u, '');
-  return [question, bare, `${bare}?`];
-};
 
 /**
  * What a brand can do about a prompt whose answers don't name it
@@ -107,16 +98,15 @@ export async function getAnswerPath(
   ]);
   const prompt = must(found);
   if (!prompt) return null;
-  const answers = must(answersRead) as unknown as PathAnswer[];
+  const answers = must(answersRead) as unknown as StoredAnswer[];
   const topicId = prompt.topic_id as string | null;
   const topicName = (prompt.topics as unknown as { name: string } | null)?.name;
-  const questions = nextQuestions(answers, prompt.text);
   const own = {
     brandDomains: (must(domains) ?? []).map((d) => normalizeDomain(d.domain)).filter(Boolean),
     competitorDomains: (must(rivals) ?? []).map((d) => normalizeDomain(d.domain)).filter(Boolean),
   };
 
-  const [inTopic, trackedRead, roles] = await Promise.all([
+  const [inTopic, { questions, tracked }, roles] = await Promise.all([
     topicId
       ? supabase
           .from('prompts')
@@ -125,37 +115,15 @@ export async function getAnswerPath(
           .eq('topic_id', topicId)
           .eq('is_active', true)
       : null,
-    questions.length
-      ? supabase
-          .from('prompts')
-          .select('id, text, prompt_sets!inner(brand_id)')
-          .eq('prompt_sets.brand_id', brandId)
-          .in('text', questions.flatMap(spellings))
-      : null,
+    readNextQuestions(supabase, brandId, prompt, answers, QUESTIONS),
     readSiteRoles(unplacedSites(answers, own)),
   ]);
   if (inTopic?.error) throw new Error(`answer path: ${inTopic.error.message}`);
-  const asked = new Set(questions.map(questionKey));
-  const tracked = ((trackedRead && must(trackedRead)) ?? []).filter((p) =>
-    asked.has(questionKey(p.text)),
+  const standings = await readStandings(
+    supabase,
+    brandId,
+    [...tracked.values()].map((p) => p.id),
   );
-  const standings = tracked.length
-    ? must(
-        await supabase
-          .from('prompt_results')
-          .select('prompt_id, platform, mention_count, citation_count, competitor_mentions')
-          .eq('brand_id', brandId)
-          .in(
-            'prompt_id',
-            tracked.map((p) => p.id),
-          )
-          .neq('platform', 'chatgpt-shopping')
-          .gte('created_at', daysAgo(STANDING_DAYS))
-          .order('created_at', { ascending: false })
-          .order('id')
-          .limit(ANSWERS),
-      )
-    : [];
 
   // The newest audit of each page.
   const audited = new Map<string, { url: string; terms: Set<string> }>();
@@ -171,8 +139,9 @@ export async function getAnswerPath(
       topicId && topicName ? { id: topicId, name: topicName, prompts: inTopic?.count ?? 0 } : null,
     answers,
     platforms,
+    questions,
     tracked,
-    standings: standings as unknown as PathAnswer[],
+    standings,
     sitePages: (must(pagesRead) ?? []) as SitePage[],
     audited: [...audited.values()].filter((p) => p.terms.size > 0),
     gone,

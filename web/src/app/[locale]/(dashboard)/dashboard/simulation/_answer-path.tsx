@@ -30,9 +30,14 @@ import {
   type PathMove,
   type PathQuestion,
   type PathSearch,
-  type Standing,
 } from '@/lib/simulation/answer-path';
-import { pathWorkbook, placeText, standingText } from '@/lib/simulation/answer-path-file';
+import { standingLevel, type Standing, type StandingLevel } from '@/lib/simulation/next-questions';
+import {
+  pathWorkbook,
+  placeText,
+  sourcesText,
+  standingText,
+} from '@/lib/simulation/answer-path-file';
 import { promptsOf, shortUrl, triedIn, type ResultRow } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { isNoTopics } from '@/lib/topics-required';
@@ -359,8 +364,12 @@ function Row({
   );
 }
 
-const standingTone = ({ answers, present }: Standing) =>
-  !answers ? 'none' : !present ? 'bad' : present * 2 > answers ? 'good' : 'some';
+const LEVEL_TONES: Record<StandingLevel, keyof typeof TONES> = {
+  strong: 'good',
+  few: 'some',
+  absent: 'bad',
+  unknown: 'none',
+};
 
 function Questions({
   brandId,
@@ -379,13 +388,13 @@ function Questions({
   const showWaiting = useWaitingForSpotToast();
   const [adding, setAdding] = useState<string | null>(null);
 
-  const track = async (text: string) => {
+  const track = async ({ text, sources }: PathQuestion) => {
     const engines = await once.pick(1);
     if (!engines) return;
     setAdding(text);
     try {
       const added = await trackFanoutQuery(brandId, text, engines, {
-        source: 'chatgpt',
+        source: sources[0] === 'google' ? 'paa' : 'chatgpt',
         topic: path.topic?.name,
       });
       if ('error' in added) {
@@ -402,9 +411,11 @@ function Questions({
       setAdding(null);
     }
   };
-  const onTrack = guard((text: string) => void track(text), { action: tActions('trackPrompts') });
+  const onTrack = guard((question: PathQuestion) => void track(question), {
+    action: tActions('trackPrompts'),
+  });
 
-  const detail = ({ tracked }: PathQuestion) => {
+  const stands = ({ tracked }: PathQuestion) => {
     if (!tracked) return t('questions.untracked');
     if (tracked.fresh === 'tracked') return t('questions.first');
     if (tracked.fresh === 'waiting') return t('questions.waiting');
@@ -423,9 +434,13 @@ function Questions({
       {path.questions.length ? (
         <ul className="divide-y">
           {path.questions.map((question) => (
-            <Row key={question.text} title={question.text} detail={detail(question)}>
+            <Row
+              key={question.text}
+              title={question.text}
+              detail={`${sourcesText(question.sources)} · ${stands(question)}`}
+            >
               {question.tracked ? (
-                <Chip tone={standingTone(question.tracked)}>
+                <Chip tone={LEVEL_TONES[standingLevel(question.tracked)]}>
                   {standingText(t, question.tracked)}
                 </Chip>
               ) : (
@@ -435,7 +450,7 @@ function Questions({
                   data-card-image="skip"
                   disabled={adding !== null}
                   aria-label={t('questions.trackOne', { question: question.text })}
-                  onClick={() => onTrack(question.text)}
+                  onClick={() => onTrack(question)}
                 >
                   {adding === question.text && <Loader2 className="animate-spin" aria-hidden />}
                   {t('questions.track')}
@@ -456,7 +471,6 @@ const PLACE_TONES: Record<PathSearch['place'], keyof typeof TONES> = {
   here: 'good',
   elsewhere: 'some',
   absent: 'bad',
-  unfound: 'none',
   unchecked: 'none',
 };
 
@@ -466,7 +480,10 @@ function Searches({ path }: { path: AnswerPath }) {
     <ResultCard
       image="simulation-path-searches"
       title={t('searches.title')}
-      hint={t('searches.help')}
+      hint={[
+        t('searches.help'),
+        ...(path.checked ? [t('searches.checked', { count: path.checked })] : []),
+      ].join(' ')}
     >
       {path.searches.length ? (
         <>
@@ -493,11 +510,9 @@ function Searches({ path }: { path: AnswerPath }) {
               </Row>
             ))}
           </ul>
-          <p className="mt-3 text-[13px] text-muted-foreground">
-            {path.checked
-              ? t('searches.checked', { count: path.checked })
-              : t('searches.unchecked')}
-          </p>
+          {!path.checked && (
+            <p className="mt-3 text-[13px] text-muted-foreground">{t('searches.unchecked')}</p>
+          )}
         </>
       ) : (
         <p className="text-muted-foreground">{t('searches.none')}</p>

@@ -1339,8 +1339,12 @@ describe('the way into the answers', () => {
     prompt: { id: KEY, text: 'Best trail shoes?' },
     topic: { id: 't1', name: 'Shoes', prompts: 4 },
     questions: [
-      { text: 'Are they waterproof?', tracked: { answers: 4, present: 0, rival: 'Rival Inc' } },
-      { text: 'Which last longest?', tracked: null },
+      {
+        text: 'Are they waterproof?',
+        sources: ['chatgpt', 'google'],
+        tracked: { answers: 4, present: 0, rival: 'Rival Inc' },
+      },
+      { text: 'Which last longest?', sources: ['google'], tracked: null },
     ],
     searches: [
       { query: 'trail shoes waterproof', answers: 6, place: 'here' },
@@ -1377,7 +1381,8 @@ describe('the way into the answers', () => {
     expect(text()).toMatch(/ChatGPT.* doesn't name you here\. .*Gemini.* only mentions you/);
     expect(text()).toContain("You're not there");
     expect(text()).toContain("You don't track this question, so we haven't looked");
-    expect(text()).toContain('Not on your site');
+    expect(text()).toContain('Not on the pages checked');
+    expect(text()).toContain('ChatGPT + Google');
     // The page is suggested, with only what it lacks.
     const chosen = container.querySelector('[role="group"] [aria-pressed="true"]')!;
     expect(chosen.textContent).toBe('Complete your pageSuggested');
@@ -1395,7 +1400,7 @@ describe('the way into the answers', () => {
       'b1',
       'Which last longest?',
       { platforms: ['chatgpt-web'], models: [] },
-      { source: 'chatgpt', topic: 'Shoes' },
+      { source: 'paa', topic: 'Shoes' },
     );
     expect(text()).toContain('The first answers come overnight.');
     expect(path.getAnswerPath).toHaveBeenCalledTimes(1);

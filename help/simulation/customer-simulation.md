@@ -101,10 +101,10 @@ The agent is invented, and how much it reads is an assumption. A result of an ol
 ## When the answers don't name you
 **Prompts that leave you out** on the results lists every prompt where at least one AI platform doesn't name you. Press **See how**, there or in an opened result. You see:
 
-- what people ask next, and whether you're in those answers. A question you don't track shows **Track**: we haven't looked at its answers yet;
-- what AI searched for, and whether the words are on your pages. That shows a page mentions it, not that it answers it. **Not on your site** appears only when Site Audit has checked at least half of your known pages.
+- what people ask next, where each question comes from, and whether you're in those answers. A question you don't track shows **Track**: we haven't looked at its answers yet;
+- what AI searched for, and whether the words are on your pages. **Mentioned on this page** says the words are there, not that the page answers it. **Not on the pages checked** speaks only of pages Site Audit has checked: (i) says how many.
 
-Both come from ChatGPT; other platforms don't share theirs.
+Both come from ChatGPT; other platforms don't share theirs. Where Google's "People also ask" is read for a prompt, its questions are listed too.
 
 ## Choosing your next step
 Under it are three steps: complete a page you have, write one article for the whole topic, or be on the forums, blogs and publications AI cites. **Suggested** marks the one your data points to. With too little data, none is marked.

@@ -1,21 +1,13 @@
 import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
-import {
-  answerPath,
-  hasPath,
-  missedOn,
-  missingOn,
-  nextQuestions,
-  siteGaps,
-  type PathAnswer,
-  type PathInput,
-} from './answer-path';
+import { answerPath, hasPath, missedOn, missingOn, siteGaps, type PathInput } from './answer-path';
 import { pathWorkbook } from './answer-path-file';
+import type { NextQuestion, StoredAnswer } from './next-questions';
 import type { ResultRow } from './results';
 
 const cite = (...urls: string[]) => urls.map((url) => ({ url, title: null }));
-const answer = (over: Partial<PathAnswer> = {}): PathAnswer => ({
+const answer = (over: Partial<StoredAnswer> = {}): StoredAnswer => ({
   platform: 'chatgpt-web',
   mention_count: 0,
   citation_count: 0,
@@ -25,7 +17,7 @@ const answer = (over: Partial<PathAnswer> = {}): PathAnswer => ({
   follow_up_questions: [],
   ...over,
 });
-const times = (n: number, over: Partial<PathAnswer>) =>
+const times = (n: number, over: Partial<StoredAnswer>) =>
   Array.from({ length: n }, () => answer(over));
 const page = (url: string, title: string, fetch_status: number | null = 200) => ({
   url,
@@ -33,6 +25,7 @@ const page = (url: string, title: string, fetch_status: number | null = 200) => 
   h1: null,
   fetch_status,
 });
+const next = (text: string): NextQuestion => ({ text, sources: ['chatgpt'], spellings: [text] });
 const audit = (url: string, ...terms: string[]) => ({ url, terms: new Set(terms) });
 const blank = (n: number) =>
   Array.from({ length: n }, (_, i) => audit(`https://shop.example/x${i}`, 'other'));
@@ -42,7 +35,8 @@ const input = (over: Partial<PathInput> = {}): PathInput => ({
   topic: { id: 't1', name: 'Trail shoes', prompts: 4 },
   answers: times(3, {}),
   platforms: ['chatgpt-web', 'gemini-web'],
-  tracked: [],
+  questions: [],
+  tracked: new Map(),
   standings: [],
   sitePages: [],
   audited: [],
@@ -55,30 +49,15 @@ const input = (over: Partial<PathInput> = {}): PathInput => ({
 });
 
 describe('the questions asked next', () => {
-  it('are ChatGPT’s, the same one counted once however it is written', () => {
-    const asked = (platform: string, ...follow_up_questions: string[]) =>
-      answer({ platform, follow_up_questions });
-    expect(
-      nextQuestions(
-        [
-          asked('chatgpt-web', 'Which last longest?', 'which  last longest', 'Best trail shoes?'),
-          asked('chatgpt-web', 'Are they warm?'),
-          asked('chatgpt-web', 'Are they warm'),
-          asked('gemini-web', 'Not shared by Gemini?'),
-        ],
-        'best trail shoes',
-      ),
-    ).toEqual(['Are they warm?', 'Which last longest?']);
-  });
-
   it('say nothing of one that is not tracked or has no answers yet', () => {
+    const [one, two] = [next('One?'), next('Two?')];
     const { questions } = answerPath(
       input({
-        answers: times(3, { follow_up_questions: ['One?', 'Two?', 'Three?'] }),
-        tracked: [
-          { id: 'q1', text: 'one' },
-          { id: 'q2', text: 'Two?' },
-        ],
+        questions: [one, two, next('Three?')],
+        tracked: new Map([
+          [one, { id: 'q1' }],
+          [two, { id: 'q2' }],
+        ]),
         standings: [
           answer({ prompt_id: 'q1', citation_count: 1 }),
           answer({ prompt_id: 'q1' }),
@@ -87,9 +66,13 @@ describe('the questions asked next', () => {
       }),
     );
     expect(questions).toEqual([
-      { text: 'One?', tracked: { answers: 2, present: 1, rival: 'Rival Inc' } },
-      { text: 'Two?', tracked: { answers: 0, present: 0, rival: null } },
-      { text: 'Three?', tracked: null },
+      {
+        text: 'One?',
+        sources: ['chatgpt'],
+        tracked: { answers: 2, present: 1, rival: 'Rival Inc' },
+      },
+      { text: 'Two?', sources: ['chatgpt'], tracked: { answers: 0, present: 0, rival: null } },
+      { text: 'Three?', sources: ['chatgpt'], tracked: null },
     ]);
   });
 });
@@ -121,15 +104,10 @@ describe('the searches', () => {
     ]);
   });
 
-  it('are "not on your site" only when enough of it was checked', () => {
+  it('are absent from the pages checked, and nothing is said without one', () => {
     const answers = searched('vegan boots');
-    const sitePages = (n: number) =>
-      Array.from({ length: n }, (_, i) => page(`https://shop.example/x${i}`, `Page ${i}`));
     expect(places({ answers })).toEqual([['unchecked', undefined]]);
-    expect(places({ answers, audited: blank(4), sitePages: sitePages(4) })[0][0]).toBe('unfound');
-    expect(places({ answers, audited: blank(5), sitePages: sitePages(11) })[0][0]).toBe('unfound');
-    expect(places({ answers, audited: blank(5), sitePages: [] })[0][0]).toBe('unfound');
-    expect(places({ answers, audited: blank(5), sitePages: sitePages(10) })[0][0]).toBe('absent');
+    expect(places({ answers, audited: blank(1) })).toEqual([['absent', undefined]]);
   });
 
   it('are not checked in a language written without spaces', () => {
@@ -274,8 +252,8 @@ it('saves every row it shows as a table', () => {
   const t = createTranslator({ locale: 'en', messages, namespace: 'simulation.answerPath' });
   const path = answerPath(
     input({
+      questions: [next('Which last longest?')],
       answers: times(3, {
-        follow_up_questions: ['Which last longest?'],
         search_queries: [{ query: 'vegan boots' }],
         citations: cite('https://shop.example/trail', 'https://www.reddit.com/r/a'),
       }),
@@ -290,7 +268,7 @@ it('saves every row it shows as a table', () => {
     'Next question',
     'Which last longest?',
     'Not tracked',
-    null,
+    'ChatGPT',
   ]);
   expect(data[4].slice(1, 4)).toEqual([
     'Site AI cites',

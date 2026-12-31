@@ -24522,8 +24522,8 @@
       "rival": "Competitor più nominato: {name}",
       "questions": {
         "title": "1. Che cosa chiedono poi le persone?",
-        "help": "Le domande che ChatGPT ha suggerito sotto le sue risposte negli ultimi 30 giorni. Le altre piattaforme non condividono le loro. Ci sei quando una risposta ti nomina o cita il tuo sito.",
-        "none": "ChatGPT non ha suggerito domande qui negli ultimi 30 giorni.",
+        "help": "Le domande che ChatGPT ha suggerito sotto le sue risposte negli ultimi 30 giorni e quelle di “Le persone hanno chiesto anche” di Google, dove le leggiamo. Le altre piattaforme non condividono le loro. Ci sei quando una risposta ti nomina o cita il tuo sito.",
+        "none": "Qui non conosciamo ancora domande successive.",
         "answers": "{count, plural, one {# risposta} other {# risposte}} negli ultimi 7 giorni",
         "untracked": "Non monitori questa domanda, quindi non abbiamo ancora guardato le risposte.",
         "first": "Le prime risposte arrivano durante la notte.",
@@ -24545,10 +24545,9 @@
         "checked": "Cercato {count, plural, one {nella # pagina controllata} other {nelle # pagine controllate}} dall’Audit del sito. Controlla più pagine per saperne di più.",
         "unchecked": "L’Audit del sito non ha ancora controllato le tue pagine, quindi non possiamo dire che cosa c’è nel tuo sito.",
         "place": {
-          "here": "In questa pagina",
-          "elsewhere": "In un’altra pagina",
-          "absent": "Non è nel tuo sito",
-          "unfound": "Non è nelle pagine controllate",
+          "here": "Compare in questa pagina",
+          "elsewhere": "Compare in un’altra pagina",
+          "absent": "Non è nelle pagine controllate",
           "unchecked": "Non controllato"
         }
       },

@@ -24526,8 +24526,8 @@
       "rival": "Meistgenannter Mitbewerber: {name}",
       "questions": {
         "title": "1. Was fragen Menschen als Nächstes?",
-        "help": "Fragen, die ChatGPT in den letzten 30 Tagen unter seinen Antworten vorgeschlagen hat. Andere Plattformen geben ihre nicht weiter. Sie gelten als dabei, wenn eine Antwort Sie nennt oder Ihre Website zitiert.",
-        "none": "ChatGPT hat hier in den letzten 30 Tagen keine Fragen vorgeschlagen.",
+        "help": "Fragen, die ChatGPT in den letzten 30 Tagen unter seinen Antworten vorgeschlagen hat, und die aus Googles „Ähnliche Fragen“, wo wir sie lesen. Andere Plattformen geben ihre nicht weiter. Sie gelten als dabei, wenn eine Antwort Sie nennt oder Ihre Website zitiert.",
+        "none": "Hier kennen wir noch keine nächsten Fragen.",
         "answers": "{count, plural, one {# Antwort} other {# Antworten}} in den letzten 7 Tagen",
         "untracked": "Sie tracken diese Frage nicht, deshalb haben wir ihre Antworten noch nicht angesehen.",
         "first": "Die ersten Antworten kommen über Nacht.",
@@ -24549,10 +24549,9 @@
         "checked": "Gesucht auf {count, plural, one {der # Seite} other {den # Seiten}}, die das Website-Audit geprüft hat. Prüfen Sie mehr Seiten, um mehr zu wissen.",
         "unchecked": "Das Website-Audit hat Ihre Seiten noch nicht geprüft. Deshalb können wir nicht sagen, was Ihre Website enthält.",
         "place": {
-          "here": "Auf dieser Seite",
-          "elsewhere": "Auf einer anderen Seite",
-          "absent": "Nicht auf Ihrer Website",
-          "unfound": "Nicht auf den geprüften Seiten",
+          "here": "Kommt auf dieser Seite vor",
+          "elsewhere": "Kommt auf einer anderen Seite vor",
+          "absent": "Nicht auf den geprüften Seiten",
           "unchecked": "Nicht geprüft"
         }
       },

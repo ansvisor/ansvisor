@@ -1,6 +1,7 @@
 import type { useTranslations } from 'next-intl';
 import type { Sheet } from 'write-excel-file/browser';
-import type { AnswerPath, SearchPlace, SourceKind, Standing } from './answer-path';
+import type { AnswerPath, SearchPlace, SourceKind } from './answer-path';
+import { SOURCE_NAMES, type QuestionSource, type Standing } from './next-questions';
 import { shortUrl } from './results';
 
 /** The way into the answers as a table, in the screen's words. */
@@ -14,6 +15,10 @@ export const standingText = (t: PathText, { answers, present, fresh }: Standing)
   return present ? t('questions.present', { present, total: answers }) : t('questions.absent');
 };
 
+/** Where a question was read. */
+export const sourcesText = (sources: QuestionSource[]) =>
+  sources.map((source) => SOURCE_NAMES[source]).join(' + ');
+
 export const placeText = (t: PathText, place: SearchPlace) => t(`searches.place.${place}`);
 
 export function pathWorkbook(
@@ -24,11 +29,11 @@ export function pathWorkbook(
 ): { sheets: Sheet<Blob>[]; rows: number } {
   const rival = (name: string | null) => (name ? t('rival', { name }) : null);
   const lines: (string | null)[][] = [
-    ...path.questions.map(({ text, tracked }) => [
+    ...path.questions.map(({ text, sources, tracked }) => [
       t('file.types.question'),
       text,
       tracked ? standingText(t, tracked) : t('file.untracked'),
-      tracked && rival(tracked.rival),
+      [sourcesText(sources), rival(tracked?.rival ?? null)].filter(Boolean).join(' · '),
     ]),
     ...path.searches.map(({ query, place, answers, url }) => [
       t('file.types.search'),

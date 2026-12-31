@@ -24516,8 +24516,8 @@
       "rival": "Najczęściej wymieniany konkurent: {name}",
       "questions": {
         "title": "1. O co ludzie pytają dalej?",
-        "help": "Pytania, które ChatGPT podsuwał pod odpowiedziami w ostatnich 30 dniach. Inne platformy swoich nie udostępniają. Jesteś w odpowiedzi, gdy wymienia ona Twoją markę lub cytuje Twoją witrynę.",
-        "none": "W ostatnich 30 dniach ChatGPT nie podsunął tu żadnych pytań.",
+        "help": "Pytania, które ChatGPT podsuwał pod odpowiedziami w ostatnich 30 dniach, oraz te z sekcji Google „Podobne pytania”, tam gdzie je odczytujemy. Inne platformy swoich nie udostępniają. Jesteś w odpowiedzi, gdy wymienia ona Twoją markę lub cytuje Twoją witrynę.",
+        "none": "Nie znamy tu jeszcze kolejnych pytań.",
         "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} z ostatnich 7 dni",
         "untracked": "Nie śledzisz tego pytania, więc nie sprawdziliśmy jeszcze odpowiedzi.",
         "first": "Pierwsze odpowiedzi pojawią się w nocy.",
@@ -24539,10 +24539,9 @@
         "checked": "Szukaliśmy na {count, plural, one {# stronie sprawdzonej} few {# stronach sprawdzonych} many {# stronach sprawdzonych} other {# strony sprawdzonej}} przez Audyt witryny. Sprawdź więcej stron, aby wiedzieć więcej.",
         "unchecked": "Audyt witryny nie sprawdził jeszcze Twoich stron, więc nie możemy powiedzieć, co jest w Twojej witrynie.",
         "place": {
-          "here": "Na tej stronie",
-          "elsewhere": "Na innej stronie",
-          "absent": "Brak w Twojej witrynie",
-          "unfound": "Brak na sprawdzonych stronach",
+          "here": "Pojawia się na tej stronie",
+          "elsewhere": "Pojawia się na innej stronie",
+          "absent": "Brak na sprawdzonych stronach",
           "unchecked": "Nie sprawdzono"
         }
       },

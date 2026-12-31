@@ -24526,8 +24526,8 @@
       "rival": "Concurrent le plus nommé : {name}",
       "questions": {
         "title": "1. Que demandent les gens ensuite ?",
-        "help": "Les questions suggérées par ChatGPT sous ses réponses ces 30 derniers jours. Les autres plateformes ne partagent pas les leurs. Vous êtes présent quand une réponse vous nomme ou cite votre site.",
-        "none": "ChatGPT n’a suggéré aucune question ici ces 30 derniers jours.",
+        "help": "Les questions suggérées par ChatGPT sous ses réponses ces 30 derniers jours, et celles de « Autres questions posées » de Google là où nous les lisons. Les autres plateformes ne partagent pas les leurs. Vous êtes présent quand une réponse vous nomme ou cite votre site.",
+        "none": "Nous ne connaissons pas encore de questions suivantes ici.",
         "answers": "{count, plural, one {# réponse} other {# réponses}} ces 7 derniers jours",
         "untracked": "Vous ne suivez pas cette question : nous n’avons pas encore regardé ses réponses.",
         "first": "Les premières réponses arrivent dans la nuit.",
@@ -24549,10 +24549,9 @@
         "checked": "Cherché sur {count, plural, one {la # page vérifiée} other {les # pages vérifiées}} par l’Audit du site. Vérifiez plus de pages pour en savoir plus.",
         "unchecked": "L’Audit du site n’a pas encore vérifié vos pages : nous ne pouvons pas dire ce que contient votre site.",
         "place": {
-          "here": "Sur cette page",
-          "elsewhere": "Sur une autre page",
-          "absent": "Absent de votre site",
-          "unfound": "Absent des pages vérifiées",
+          "here": "Mentionné sur cette page",
+          "elsewhere": "Mentionné sur une autre page",
+          "absent": "Absent des pages vérifiées",
           "unchecked": "Non vérifié"
         }
       },

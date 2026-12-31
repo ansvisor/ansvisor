@@ -3,6 +3,18 @@ import { isStoreSite } from '@/lib/citations/stores';
 import type { PageType } from '@/lib/content/drafts';
 import { detectPageType, type SiteType } from '@/lib/content/page-types';
 import { checkableOnSite, wordStems } from '@/lib/fanout-words';
+import {
+  counted,
+  isChatGpt,
+  listOf,
+  namesBrand,
+  rivalsIn,
+  standingOf,
+  type NextQuestion,
+  type QuestionSource,
+  type Standing,
+  type StoredAnswer,
+} from './next-questions';
 import type { ResultRow } from './results';
 
 /**
@@ -14,25 +26,21 @@ import type { ResultRow } from './results';
 
 /** Days of answers the questions, searches and sources are read from. */
 export const PATH_DAYS = 30;
-/** Days a tracked question's answers are counted over. */
-export const STANDING_DAYS = 7;
-const QUESTIONS = 5;
+/** Questions shown. */
+export const QUESTIONS = 6;
 const SEARCHES = 6;
 const SOURCES = 5;
 /** Fewer answers than this suggest nothing. */
 const LEAST_ANSWERS = 3;
 /** Fewer citations than this say nothing of where AI looks. */
 const LEAST_CITED = 5;
-/** Audited pages, and their part of the site's known ones, from which "not on your site" holds. */
-const LEAST_CHECKED = 5;
-const CHECKED_SHARE = 0.5;
 /** The part of a text's words a page has to carry. */
 const CARRIED = 0.75;
 
 export type PathMove = 'page' | 'article' | 'sources';
 export const PATH_MOVES: PathMove[] = ['page', 'article', 'sources'];
-/** Where a search's words are: `unfound` on none of the few pages checked. */
-export type SearchPlace = 'here' | 'elsewhere' | 'absent' | 'unfound' | 'unchecked';
+/** Where a search's words are; `absent` on none of the pages checked, which may not be all. */
+export type SearchPlace = 'here' | 'elsewhere' | 'absent' | 'unchecked';
 export type PathReader = 'learning' | 'comparing' | 'ready';
 export type SourceKind = Extract<
   SourceCategory,
@@ -41,15 +49,9 @@ export type SourceKind = Extract<
 
 export interface PathQuestion {
   text: string;
+  sources: QuestionSource[];
   /** Null: not tracked, so nothing is known of its answers. */
   tracked: Standing | null;
-}
-export interface Standing {
-  answers: number;
-  present: number;
-  rival: string | null;
-  /** Just tracked from here, or saved until the plan has room. */
-  fresh?: 'tracked' | 'waiting';
 }
 export interface PathSearch {
   query: string;
@@ -83,18 +85,6 @@ export interface AnswerPath {
   move: PathMove | null;
 }
 
-/** A stored answer, as prompt_results has it. */
-export interface PathAnswer {
-  prompt_id?: string | null;
-  platform: string | null;
-  mention_count: number | null;
-  citation_count: number | null;
-  competitor_mentions: unknown;
-  citations?: unknown;
-  search_queries?: unknown;
-  follow_up_questions?: unknown;
-}
-
 export interface SitePage {
   url: string;
   title: string | null;
@@ -110,12 +100,13 @@ export interface PathInput {
   prompt: { id: string; text: string };
   topic: AnswerPath['topic'];
   /** Of the prompt, over PATH_DAYS. */
-  answers: PathAnswer[];
+  answers: StoredAnswer[];
   /** The platforms simulated. */
   platforms: string[];
-  /** Tracked prompts among the questions, and their answers over STANDING_DAYS. */
-  tracked: { id: string; text: string }[];
-  standings: PathAnswer[];
+  questions: NextQuestion[];
+  /** The tracked prompt that asks a question, and those prompts' answers of the last days. */
+  tracked: ReadonlyMap<NextQuestion, { id: string }>;
+  standings: StoredAnswer[];
   sitePages: SitePage[];
   audited: AuditedPage[];
   /** Addresses the last simulation didn't find. */
@@ -127,68 +118,10 @@ export interface PathInput {
   roles: ReadonlyMap<string, string>;
 }
 
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
-/** A question as compared: no case, no closing punctuation. */
-export const questionKey = (text: string) =>
-  clean(text)
-    .toLowerCase()
-    .replace(/[\s?？.!]+$/u, '');
-
-const isChatGpt = ({ platform }: PathAnswer) => Boolean(platform?.startsWith('chatgpt'));
-const namesBrand = (a: PathAnswer) => Number(a.mention_count) > 0;
-/** Named, or its site cited: as the rest of the app counts being in an answer. */
-const hasBrand = (a: PathAnswer) => namesBrand(a) || Number(a.citation_count) > 0;
-
-/** Texts by how many answers hold them, each once an answer, the most first. */
-function counted(answers: PathAnswer[], textsOf: (a: PathAnswer) => unknown[]) {
-  const found = new Map<string, { text: string; answers: number }>();
-  for (const answer of answers) {
-    const seen = new Set<string>();
-    for (const one of textsOf(answer)) {
-      if (typeof one !== 'string') continue;
-      const key = questionKey(one);
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      const had = found.get(key);
-      if (had) had.answers += 1;
-      else found.set(key, { text: clean(one), answers: 1 });
-    }
-  }
-  return [...found.values()].sort((a, b) => b.answers - a.answers);
-}
-
-/** What ChatGPT suggested asking next, the most often suggested first. */
-export const nextQuestions = (answers: PathAnswer[], promptText: string) =>
-  counted(answers.filter(isChatGpt), (a) => list(a.follow_up_questions))
-    .filter((q) => questionKey(q.text) !== questionKey(promptText))
-    .slice(0, QUESTIONS)
-    .map((q) => q.text);
-
-const searchesOf = (answers: PathAnswer[]) =>
+const searchesOf = (answers: StoredAnswer[]) =>
   counted(answers.filter(isChatGpt), (a) =>
-    list(a.search_queries).map((s) => (s as { query?: unknown } | null)?.query),
+    listOf(a.search_queries).map((s) => (s as { query?: unknown } | null)?.query),
   ).slice(0, SEARCHES);
-
-/** The competitor most of these answers name. */
-function topRival(answers: PathAnswer[]): string | null {
-  const count = new Map<string, number>();
-  for (const { competitor_mentions } of answers) {
-    const names = new Set(
-      (list(competitor_mentions) as { name?: unknown; mention_count?: unknown }[])
-        .filter((c) => typeof c?.name === 'string' && Number(c.mention_count) > 0)
-        .map((c) => clean(c.name as string)),
-    );
-    for (const name of names) count.set(name, (count.get(name) ?? 0) + 1);
-  }
-  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
-}
-
-const standingOf = (answers: PathAnswer[]): Standing => ({
-  answers: answers.length,
-  present: answers.filter(hasBrand).length,
-  rival: topRival(answers),
-});
 
 /** Written without spaces, so its words can't be told apart. */
 const UNSPACED =
@@ -220,8 +153,8 @@ interface Cited {
   title: string | null;
   site: string;
 }
-const citedIn = (answer: PathAnswer): Cited[] =>
-  (list(answer.citations) as { url?: unknown; title?: unknown }[]).flatMap((c) => {
+const citedIn = (answer: StoredAnswer): Cited[] =>
+  (listOf(answer.citations) as { url?: unknown; title?: unknown }[]).flatMap((c) => {
     const at = typeof c?.url === 'string' ? addressOf(c.url) : null;
     return at
       ? [
@@ -236,7 +169,7 @@ const citedIn = (answer: PathAnswer): Cited[] =>
 
 /** The sites these answers cite that no address list places: their kept roles are read. */
 export function unplacedSites(
-  answers: PathAnswer[],
+  answers: StoredAnswer[],
   domains: { brandDomains: string[]; competitorDomains: string[] },
 ): string[] {
   const sites = new Set(answers.flatMap(citedIn).map((c) => c.site));
@@ -255,8 +188,8 @@ const KINDS = new Set<SourceCategory>(['forum', 'social', 'editorial', 'news', '
  * Where a person can speak up or be written about, among the sites cited. A
  * site whose kind isn't known is left out: it may be a store.
  */
-function sourcesOf(answers: PathAnswer[], input: PathInput) {
-  const sites = new Map<string, { answers: Set<PathAnswer>; pages: Cited[] }>();
+function sourcesOf(answers: StoredAnswer[], input: PathInput) {
+  const sites = new Map<string, { answers: Set<StoredAnswer>; pages: Cited[] }>();
   for (const answer of answers) {
     for (const cited of citedIn(answer)) {
       const site = sites.get(cited.site) ?? { answers: new Set(), pages: [] };
@@ -287,7 +220,7 @@ function sourcesOf(answers: PathAnswer[], input: PathInput) {
       kind,
       answers: of.length,
       named: of.filter(namesBrand).length,
-      rival: topRival(of),
+      rival: rivalsIn(of)[0]?.name ?? null,
     });
   }
   return {
@@ -321,7 +254,7 @@ const READERS: Partial<Record<PageType, PathReader>> = {
 };
 
 /** The brand's own pages for the prompt, the best first: those cited, then those whose title fits. */
-function ownPagesOf(answers: PathAnswer[], input: PathInput) {
+function ownPagesOf(answers: StoredAnswer[], input: PathInput) {
   const gone = new Set([
     ...input.gone.map(pageKey),
     ...input.sitePages
@@ -378,12 +311,6 @@ export function answerPath(input: PathInput): AnswerPath {
   );
   const outline = best && audited.find((p) => pageKey(p.url) === best.key);
 
-  // Enough of the site has been checked, and the page itself.
-  const enough =
-    input.sitePages.length > 0 &&
-    audited.length >= LEAST_CHECKED &&
-    audited.length >= known * CHECKED_SHARE &&
-    (!best || Boolean(outline));
   const searches = searchesOf(answers).map(({ text: query, answers: count }): PathSearch => {
     const stems = stemsOf(query);
     const at = (place: SearchPlace, url?: string) => ({
@@ -396,15 +323,15 @@ export function answerPath(input: PathInput): AnswerPath {
     if (outline && carries(outline.terms, stems)) return at('here');
     const other = audited.find((p) => p !== outline && carries(p.terms, stems));
     if (other) return at('elsewhere', other.url);
-    return at(enough ? 'absent' : 'unfound');
+    return at('absent');
   });
 
-  const trackedBy = new Map(input.tracked.map((p) => [questionKey(p.text), p.id]));
-  const questions = nextQuestions(answers, prompt.text).map((text): PathQuestion => {
-    const id = trackedBy.get(questionKey(text));
+  const questions = input.questions.map((question): PathQuestion => {
+    const own = input.tracked.get(question);
     return {
-      text,
-      tracked: id ? standingOf(input.standings.filter((a) => a.prompt_id === id)) : null,
+      text: question.text,
+      sources: question.sources,
+      tracked: own ? standingOf(input.standings.filter((a) => a.prompt_id === own.id)) : null,
     };
   });
 
@@ -469,7 +396,7 @@ export const missingOn = ({ page, searches }: Pick<AnswerPath, 'page' | 'searche
 export function siteGaps(searches: PathSearch[]) {
   const looked = searches.filter((s) => s.place !== 'unchecked');
   return {
-    missing: looked.filter((s) => s.place === 'absent' || s.place === 'unfound').length,
+    missing: looked.filter((s) => s.place === 'absent').length,
     of: looked.length,
   };
 }

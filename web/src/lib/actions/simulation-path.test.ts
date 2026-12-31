@@ -54,8 +54,9 @@ beforeEach(() => {
     prompts: [
       { id: PROMPT, text: 'Best shoes?', topic_id: 't1', topics: { name: 'Shoes' } },
       [],
-      [{ id: 'q1', text: 'which last longest' }],
+      [{ id: 'q1', text: 'which last longest', is_active: true }],
     ],
+    prompt_demand: [{ paa: { questions: [{ question: 'Are they vegan?' }] } }],
     brands: [{ site_type: 'ecommerce' }],
     brand_domains: [[{ domain: 'shop.example' }]],
     prompt_results: [[answer, answer], [{ ...answer, prompt_id: 'q1' }]],
@@ -77,7 +78,10 @@ it('reads the brand’s stored answers and pages, each limited to the brand', as
   const path = await getAnswerPath(BRAND, PROMPT, ASK);
   expect(path).toMatchObject({
     topic: { id: 't1', name: 'Shoes', prompts: 4 },
-    questions: [{ text: 'Which last longest?', tracked: { answers: 1, present: 0 } }],
+    questions: [
+      { text: 'Which last longest?', sources: ['chatgpt'], tracked: { answers: 1, present: 0 } },
+      { text: 'Are they vegan?', sources: ['google'], tracked: null },
+    ],
     searches: [{ query: 'vegan boots', place: 'elsewhere', url: 'https://shop.example/a' }],
     checked: 1,
   });
@@ -101,4 +105,10 @@ it('finds no path for another brand’s prompt, and tells a failed read', async 
   db.tables.prompts = [{ id: PROMPT, text: 'Best shoes?', topic_id: null }];
   db.tables.prompt_results = [new Error('timeout') as never];
   await expect(getAnswerPath(BRAND, PROMPT, ASK)).rejects.toThrow('timeout');
+});
+
+it('shows ChatGPT’s questions when Google’s can’t be read', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  db.tables.prompt_demand = [new Error('no table') as never];
+  expect((await getAnswerPath(BRAND, PROMPT, ASK))?.questions).toHaveLength(1);
 });

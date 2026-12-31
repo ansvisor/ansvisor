@@ -694,7 +694,7 @@ export async function trackFanoutQuery(
   query: string,
   engines?: PickedPromptEngines,
   /** Where it comes from, and the name of the topic it goes under; the Fan-outs tab's own unless given. */
-  from: { source?: 'fan_outs' | 'chatgpt'; topic?: string } = {},
+  from: { source?: 'fan_outs' | 'chatgpt' | 'paa'; topic?: string } = {},
 ): Promise<TrackFanoutResult> {
   const supabase = await createClient();
   const text = normalizeQuery(query);

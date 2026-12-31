@@ -24514,8 +24514,8 @@
       "rival": "En çok anılan rakip: {name}",
       "questions": {
         "title": "1. Kullanıcı sonra ne soruyor?",
-        "help": "ChatGPT'nin son 30 günde cevaplarının sonunda önerdiği sorular. Diğer platformlar bunları paylaşmıyor. Bir cevap adınızı anıyor ya da sitenizi kaynak gösteriyorsa varsınız sayılır.",
-        "none": "ChatGPT son 30 günde burada soru önermedi.",
+        "help": "ChatGPT'nin son 30 günde cevaplarının sonunda önerdiği sorular ve okuduğumuz promptlarda Google'ın “Kullanıcılar şunları da sordu” listesi. Diğer platformlar bunları paylaşmıyor. Bir cevap adınızı anıyor ya da sitenizi kaynak gösteriyorsa varsınız sayılır.",
+        "none": "Burada henüz bildiğimiz bir sonraki soru yok.",
         "answers": "Son 7 gündeki {count, plural, one {# cevap} other {# cevap}}",
         "untracked": "Bu soruyu takip etmiyorsunuz, cevabına henüz bakmadık.",
         "first": "İlk cevaplar gece gelir.",
@@ -24537,10 +24537,9 @@
         "checked": "Site Denetimi'nin baktığı {count, plural, one {# sayfada} other {# sayfada}} aradık. Daha çok sayfa denetlerseniz daha çok şey biliriz.",
         "unchecked": "Site Denetimi sayfalarınıza henüz bakmadı, bu yüzden sitenizde ne olduğunu söyleyemiyoruz.",
         "place": {
-          "here": "Bu sayfada var",
-          "elsewhere": "Başka sayfanızda",
-          "absent": "Sitenizde yok",
-          "unfound": "Bakılan sayfalarda yok",
+          "here": "Bu sayfada geçiyor",
+          "elsewhere": "Başka sayfanızda geçiyor",
+          "absent": "Baktığımız sayfalarda yok",
           "unchecked": "Bakılmadı"
         }
       },

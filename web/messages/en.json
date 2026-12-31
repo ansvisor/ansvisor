@@ -24501,8 +24501,8 @@
       "rival": "Most named competitor: {name}",
       "questions": {
         "title": "1. What do people ask next?",
-        "help": "The questions ChatGPT suggested under its answers in the last 30 days. The other platforms don't share theirs. You count as there when an answer names you or cites your site.",
-        "none": "ChatGPT suggested no questions here in the last 30 days.",
+        "help": "The questions ChatGPT suggested under its answers in the last 30 days, and the ones Google lists as “People also ask” where we read them. The other platforms don't share theirs. You count as there when an answer names you or cites your site.",
+        "none": "We know no next questions here yet.",
         "answers": "{count, plural, one {# answer} other {# answers}} in the last 7 days",
         "untracked": "You don't track this question, so we haven't looked at its answers yet.",
         "first": "The first answers come overnight.",
@@ -24524,10 +24524,9 @@
         "checked": "Looked for on {count, plural, one {the # page} other {the # pages}} Site Audit has checked. Check more pages to know more.",
         "unchecked": "Site Audit hasn't checked your pages yet, so we can't say what your site has.",
         "place": {
-          "here": "On this page",
-          "elsewhere": "On another page",
-          "absent": "Not on your site",
-          "unfound": "Not on the checked pages",
+          "here": "Mentioned on this page",
+          "elsewhere": "Mentioned on another page",
+          "absent": "Not on the pages checked",
           "unchecked": "Not checked"
         }
       },
