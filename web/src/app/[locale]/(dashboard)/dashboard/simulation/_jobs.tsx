@@ -37,8 +37,8 @@ export function JobsCard({ rows, onOpen }: { rows: ResultRow[]; onOpen: (id: str
               <div className="min-w-0 space-y-0.5">
                 <p className="font-medium break-words">{jobText(t, job)}</p>
                 {job.url && (
-                  <p dir="ltr" className="break-all rtl:text-right">
-                    {shortUrl(job.url)}
+                  <p className="break-all">
+                    <bdi dir="ltr">{shortUrl(job.url)}</bdi>
                   </p>
                 )}
                 <p className="break-words text-muted-foreground">
