@@ -102,7 +102,11 @@ const SERVER_ONLY = [
   // prompt_summaries_30d_read and prompt_summaries_live.
   'prompt_summaries_30d',
   'prompt_summaries_30d_brands',
+  // Requests to buy more (00816), with who asked: Staff and the API read them.
+  'purchase_requests',
   'signal_runs',
+  // The "what if" tries saved for a simulation's result (00817): the API's alone.
+  'simulation_tries',
   // Whether a brand's sitemap lists more than is kept (00733): the FAQs page's note.
   'site_sitemap_reads',
   // Every page address a brand's sitemap lists (00581): the page inventory's, matched on.
