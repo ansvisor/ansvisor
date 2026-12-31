@@ -303,6 +303,7 @@
   },
   "serverErrors": {
     "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
+    "trial_closed": "Dit gaat open zodra uw abonnement begint. Neem contact met ons op om het te starten.",
     "invalid": "Dat is niet gelukt: er is iets ongeldig. Controleer het en probeer het opnieuw.",
     "too_large": "Dat is te groot. Probeer iets kleiners.",
     "too_long": "Dat is te lang. Kort het in en probeer het opnieuw.",

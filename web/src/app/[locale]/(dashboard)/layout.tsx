@@ -69,6 +69,8 @@ import { PausedBrandBanner } from '@/components/layout/paused-brand-banner';
 import { PitchBrandBanner } from '@/components/layout/pitch-brand-banner';
 import { PickEmailsCard } from '@/components/layout/pick-emails-card';
 import { TrackingStoppedGate } from '@/components/billing/tracking-stopped';
+import { TrialFiles } from '@/components/providers/trial-files';
+import { accountTrialOf } from '@/lib/account-trial';
 import { BrandFreshnessProvider } from '@/components/providers/brand-freshness-provider';
 import { planEndOf } from '@/lib/billing/tracking-stopped';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
@@ -525,6 +527,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         // Once the plan isn't active: a trial that ended unpaid, or the plan, and when.
         planEnd={subscriptionActive ? null : planEndOf(org)}
       >
+        {planId === 'enterprise' && accountTrialOf(org?.plan_overrides)?.filesClosed && (
+          <TrialFiles />
+        )}
         <RoleProvider role={role}>
           {/* Which platforms, before any new prompt is tracked (owner, 2026-12-23). */}
           <PlatformConfirmProvider>

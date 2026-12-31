@@ -15,10 +15,7 @@ const cardToPng = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/card-image', () => ({ CARD_SELECTOR: '[data-card]', cardToPng }));
 const pictureBranding = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/white-label/export-name', () => ({ pictureBranding }));
-vi.mock('@/lib/chart-export', async (original) => ({
-  ...(await original<typeof import('@/lib/chart-export')>()),
-  downloadBlob: vi.fn(),
-}));
+vi.mock('@/lib/download', () => ({ saveBlob: vi.fn() }));
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

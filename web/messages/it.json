@@ -303,6 +303,7 @@
   },
   "serverErrors": {
     "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
+    "trial_closed": "Si apre quando inizia il tuo piano. Scrivici per avviarlo.",
     "invalid": "Operazione non riuscita: un elemento non è valido. Controlli e riprovi.",
     "too_large": "Il file è troppo grande. Provi con uno più piccolo.",
     "too_long": "Il testo è troppo lungo. Lo accorci e riprovi.",

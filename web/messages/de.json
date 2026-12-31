@@ -303,6 +303,7 @@
   },
   "serverErrors": {
     "trial_right": "Sie haben dieses Recht in Ihrer Testphase aufgebraucht. Kontaktieren Sie uns für mehr.",
+    "trial_closed": "Das wird freigeschaltet, sobald Ihr Plan beginnt. Schreiben Sie uns, um ihn zu starten.",
     "invalid": "Das hat nicht geklappt: Eine Angabe ist ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
     "too_large": "Das ist zu groß. Versuchen Sie es mit einer kleineren Datei.",
     "too_long": "Das ist zu lang. Kürzen Sie den Text und versuchen Sie es erneut.",

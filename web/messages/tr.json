@@ -303,6 +303,7 @@
   },
   "serverErrors": {
     "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
+    "trial_closed": "Bu, planınız başlayınca açılır. Başlatmak için bize yazın.",
     "invalid": "İşlem tamamlanamadı: girdiğiniz bilgilerden biri geçerli değil. Kontrol edip tekrar deneyin.",
     "too_large": "Bu çok büyük. Daha küçük bir şey deneyin.",
     "too_long": "Bu çok uzun. Kısaltıp tekrar deneyin.",

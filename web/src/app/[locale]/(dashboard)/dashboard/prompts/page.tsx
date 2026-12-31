@@ -433,6 +433,7 @@ import {
 } from '@/lib/positions-range';
 import { viewerTimeZone } from '@/lib/time-zone';
 import { exportFileName } from '@/lib/white-label/export-name';
+import { saveBlob } from '@/lib/download';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { PromptsInfo } from './_prompts-guide';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
@@ -2583,18 +2584,12 @@ export default function PromptsPage() {
     }
     const csv = toCsv(table.rows, table.headers);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
     const date = new Date().toISOString().slice(0, 10);
     const slug = activeBrand?.slug ?? 'brand';
-
-    link.href = url;
-    link.download = await exportFileName(
-      `${slug}_${exportSuggestions ? 'suggestions' : 'prompts'}_${date}.csv`,
+    saveBlob(
+      blob,
+      await exportFileName(`${slug}_${exportSuggestions ? 'suggestions' : 'prompts'}_${date}.csv`),
     );
-    link.click();
-
-    URL.revokeObjectURL(url);
     noteExport(
       activeBrand?.id,
       exportSuggestions ? 'suggestions' : 'prompts',

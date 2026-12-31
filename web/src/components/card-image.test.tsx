@@ -15,10 +15,11 @@ const cardToPng = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/card-image', () => ({ CARD_SELECTOR: '[data-card]', cardToPng }));
 const pictureBranding = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/white-label/export-name', () => ({ pictureBranding }));
-const files = vi.hoisted(() => ({ downloadBlob: vi.fn(), downloadChart: vi.fn() }));
+const files = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadChart: vi.fn() }));
+vi.mock('@/lib/download', () => ({ saveBlob: files.saveBlob }));
 vi.mock('@/lib/chart-export', async (original) => ({
   ...(await original<typeof import('@/lib/chart-export')>()),
-  ...files,
+  downloadChart: files.downloadChart,
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
@@ -114,7 +115,7 @@ describe('CardImage', () => {
     );
     expect(button()?.getAttribute('aria-label')).toBe(messages.cardImage.label);
     await pick(messages.cardImage.png);
-    await vi.waitFor(() => expect(files.downloadBlob).toHaveBeenCalled());
+    await vi.waitFor(() => expect(files.saveBlob).toHaveBeenCalled());
     const [card, picture] = cardToPng.mock.calls[0];
     expect(card).toBe(container.querySelector('#card'));
     expect(picture).toMatchObject({ footer: true, logo: null });
@@ -122,7 +123,7 @@ describe('CardImage', () => {
     expect(picture.rows(1, 20, '5,000+')).toBe('Rows 1–20 of 5,000+');
     expect(picture.meta).toMatch(/^Acme · Last 30 days · \w+ \d+, \d{4}$/);
     expect(pictureBranding).toHaveBeenCalledWith('b1');
-    expect(files.downloadBlob).toHaveBeenCalledWith(
+    expect(files.saveBlob).toHaveBeenCalledWith(
       png,
       expect.stringMatching(/^you-vs-rivals-acme-\d{4}-\d{2}-\d{2}\.png$/),
     );
@@ -135,10 +136,10 @@ describe('CardImage', () => {
       </CardImageScope>,
     );
     await pick(messages.cardImage.png);
-    await vi.waitFor(() => expect(files.downloadBlob).toHaveBeenCalled());
+    await vi.waitFor(() => expect(files.saveBlob).toHaveBeenCalled());
     expect(cardToPng.mock.calls[0][1].meta).toMatch(/^Client A · \w+ \d+, \d{4}$/);
     expect(pictureBranding).toHaveBeenCalledWith('b1');
-    expect(files.downloadBlob.mock.calls[0][1]).toMatch(/^you-vs-rivals-\d{4}-\d{2}-\d{2}\.png$/);
+    expect(files.saveBlob.mock.calls[0][1]).toMatch(/^you-vs-rivals-\d{4}-\d{2}-\d{2}\.png$/);
   });
 
   it('writes a card’s own dates in place of the page’s, or none', async () => {
@@ -190,7 +191,7 @@ describe('CardImage', () => {
     );
     await pick(messages.cardImage.png);
     await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(messages.cardImage.failed));
-    expect(files.downloadBlob).not.toHaveBeenCalled();
+    expect(files.saveBlob).not.toHaveBeenCalled();
   });
 
   it('waits while the last filters’ figures are still on screen', async () => {

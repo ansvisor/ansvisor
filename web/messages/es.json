@@ -303,6 +303,7 @@
   },
   "serverErrors": {
     "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
+    "trial_closed": "Esto se abre cuando empiece su plan. Escríbanos para iniciarlo.",
     "invalid": "No se pudo completar: algo no es válido. Revíselo e inténtelo de nuevo.",
     "too_large": "Es demasiado grande. Pruebe con algo más pequeño.",
     "too_long": "Es demasiado largo. Acórtelo e inténtelo de nuevo.",
