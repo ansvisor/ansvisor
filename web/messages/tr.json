@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "Bu çalışmayı Ansvisor ekibi sizin için hazırladı. Her şeyi okuyabilirsiniz; ekleme ve çalıştırma bir planla açılır.",
       "contact": "Bize yazın"
+    },
+    "offer": {
+      "title": "Planınızı başlatın",
+      "body": "Verileriniz duruyor. Planınız başlayınca takip kaldığı yerden devam eder.",
+      "ended": "Deneme süreniz bitti, takip durdu",
+      "none": "Planınızı birlikte belirleyelim. Başlamak için bize yazın.",
+      "period": "Ödeme dönemi",
+      "paidYearly": "Yıllık tutar peşin ödenir. Vergiler hariç.",
+      "renewsMonthly": "Her ay yenilenir. Vergiler hariç.",
+      "saved": "{amount} tasarruf edersiniz.",
+      "start": "Planı başlat",
+      "opening": "Ödeme sayfası açılıyor…",
+      "exists": "Planınızın ödemesi alınmış ya da onaylanıyor. Sayfayı birazdan yenileyin.",
+      "more": "Daha fazlasına mı ihtiyacınız var?",
+      "see": "Planı görün",
+      "trial": "Deneme",
+      "change": "Planınızı değiştirmek için bize yazın.",
+      "pending": "Ödemeniz onaylanıyor. Stripe onaylar onaylamaz planınız açılır."
     }
   },
   "readOnly": {
@@ -31906,7 +31924,29 @@
       "pitchExtended": "{brand} pitch projesi {date} tarihine kadar uzatıldı",
       "pitchEnded": "{brand} pitch projesi bitirildi",
       "pitchDeleted": "{brand} pitch projesi silindi",
-      "planDefault": "plan varsayılanı"
+      "planDefault": "plan varsayılanı",
+      "offerChanged": "Sunulan planlar değişti: {plans}",
+      "offerNone": "Sunulan planlar kaldırıldı"
+    },
+    "offer": {
+      "title": "Satın alabileceği planlar",
+      "description": "Müşteri ödemeden önce de sonra da yalnız burada işaretlediğiniz planları görür. Başka plan ya da fiyat hiçbir yerde görünmez.",
+      "deal": "Özel anlaşma",
+      "none": "Hiçbiri seçili değil: müşteri fiyat görmez, yalnız “Bize yazın” görür.",
+      "notSold": "Satılmıyor",
+      "platforms": "AI platformları",
+      "startTracking": "Ödeme alınınca takip başlasın",
+      "preview": "Ödeme ekranını gör",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "invalidDeal": "Özel anlaşma için ad, aylık ya da yıllık fiyat, prompt, marka ve en az bir platform gerekir.",
+      "fields": {
+        "name": "Planın adı",
+        "monthlyUsd": "Aylık ücret ($)",
+        "yearlyUsd": "Yıllık peşin ücret ($)",
+        "prompts": "Prompt",
+        "brands": "Marka"
+      }
     }
   },
   "staffTrackingHealth": {

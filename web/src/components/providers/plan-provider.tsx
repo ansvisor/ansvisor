@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react';
 import { PLANS, type PlanId } from '@/config/plans';
 import { clientSendingOffered, type ContractPlanId } from '@/lib/agency-plans';
 import type { HandOverAccess } from '@/lib/hand-over';
+import type { PlanOffer } from '@/lib/plan-offer';
 import type { PlanEnd } from '@/lib/billing/tracking-stopped';
 import { effectivePlanIdForBrand, isDemoSelected } from '@/lib/demo/demo-brand';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -82,6 +83,13 @@ interface PlanContextValue {
    * trial is open (lib/hand-over.ts); null for any other.
    */
   handOver: { access: HandOverAccess; until: string | null } | null;
+  /**
+   * The only plans the workspace may see and buy, where staff set them
+   * (lib/plan-offer.ts); null where it buys as everyone does.
+   */
+  offer: PlanOffer | null;
+  /** What it bought from that offer; a deal's name is its plan's. Null for nothing yet. */
+  boughtOffer: { name: string | null } | null;
 }
 
 const PlanContext = createContext<PlanContextValue>({
@@ -102,6 +110,8 @@ const PlanContext = createContext<PlanContextValue>({
   trialPlan: null,
   planEnd: null,
   handOver: null,
+  offer: null,
+  boughtOffer: null,
 });
 
 export function PlanProvider({
@@ -120,6 +130,8 @@ export function PlanProvider({
   trialPlan = null,
   planEnd = null,
   handOver = null,
+  offer = null,
+  boughtOffer = null,
   children,
 }: {
   planId: PlanId;
@@ -137,6 +149,8 @@ export function PlanProvider({
   trialPlan?: 'starter' | 'growth' | null;
   planEnd?: PlanEnd | null;
   handOver?: PlanContextValue['handOver'];
+  offer?: PlanOffer | null;
+  boughtOffer?: PlanContextValue['boughtOffer'];
   children: React.ReactNode;
 }) {
   const isCloud = process.env.NEXT_PUBLIC_IS_CLOUD === 'true';
@@ -170,6 +184,8 @@ export function PlanProvider({
         trialPlan: isCloud && noCardTrial ? trialPlan : null,
         planEnd: isCloud && !subscriptionActive ? planEnd : null,
         handOver: isCloud ? handOver : null,
+        offer: isCloud ? offer : null,
+        boughtOffer: isCloud ? boughtOffer : null,
       }}
     >
       {children}

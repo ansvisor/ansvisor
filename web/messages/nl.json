@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "Het Ansvisor-team heeft dit werk voor u voorbereid. U kunt alles lezen; toevoegen en uitvoeren gaan open met een abonnement.",
       "contact": "Contact opnemen"
+    },
+    "offer": {
+      "title": "Start uw abonnement",
+      "body": "Uw gegevens blijven bewaard. Het volgen gaat verder waar het stopte zodra uw abonnement start.",
+      "ended": "Uw proefperiode is voorbij, het volgen is gestopt",
+      "none": "We stellen uw abonnement samen vast. Neem contact op om te starten.",
+      "period": "Factureringsperiode",
+      "paidYearly": "Het jaar wordt vooraf betaald. Exclusief belastingen.",
+      "renewsMonthly": "Wordt elke maand verlengd. Exclusief belastingen.",
+      "saved": "U bespaart {amount}.",
+      "start": "Abonnement starten",
+      "opening": "Betaalpagina wordt geopend…",
+      "exists": "Uw abonnement is al betaald of de betaling wordt bevestigd. Laad de pagina zo opnieuw.",
+      "more": "Meer nodig?",
+      "see": "Uw abonnement bekijken",
+      "trial": "Proefperiode",
+      "change": "Neem contact op om uw abonnement te wijzigen.",
+      "pending": "Uw betaling wordt bevestigd. Uw abonnement gaat open zodra Stripe de betaling bevestigt."
     }
   },
   "readOnly": {
@@ -31914,7 +31932,29 @@
       "pitchExtended": "Pitchproject {brand} verlengd tot {date}",
       "pitchEnded": "Pitchproject {brand} beëindigd",
       "pitchDeleted": "Pitchproject {brand} verwijderd",
-      "planDefault": "de standaard van het abonnement"
+      "planDefault": "de standaard van het abonnement",
+      "offerChanged": "Aangeboden abonnementen: {plans}",
+      "offerNone": "Aangeboden abonnementen verwijderd"
+    },
+    "offer": {
+      "title": "Abonnementen die de klant kan kopen",
+      "description": "De klant ziet voor en na het betalen alleen de hier aangevinkte abonnementen. Nergens staat een ander abonnement of een andere prijs.",
+      "deal": "Maatwerkafspraak",
+      "none": "Niets aangevinkt: de klant ziet geen prijs, alleen de contactlink.",
+      "notSold": "Niet verkocht",
+      "platforms": "AI-platforms",
+      "startTracking": "Start het volgen na betaling",
+      "preview": "Betaalscherm bekijken",
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "invalidDeal": "De afspraak heeft een naam, een maand- of jaarprijs, prompts, merken en minstens één platform nodig.",
+      "fields": {
+        "name": "Naam van het abonnement",
+        "monthlyUsd": "Maandprijs ($)",
+        "yearlyUsd": "Jaarprijs vooraf ($)",
+        "prompts": "Prompts",
+        "brands": "Merken"
+      }
     }
   },
   "staffTrackingHealth": {

@@ -5,3 +5,6 @@
  * and the plan cards read it.
  */
 export const AGENCY_PENDING_PARAM = 'agency_pending';
+
+/** The same mark for a plan staff offered a handed-over account (lib/billing/offer-purchase.ts). */
+export const OFFER_PENDING_PARAM = 'offer_pending';

@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "Zespół Ansvisor przygotował tę pracę dla ciebie. Możesz wszystko przeczytać; dodawanie i uruchamianie otwiera plan.",
       "contact": "Skontaktuj się z nami"
+    },
+    "offer": {
+      "title": "Uruchom swój plan",
+      "body": "Twoje dane zostają. Śledzenie ruszy od miejsca, w którym stanęło, gdy tylko plan się zacznie.",
+      "ended": "Okres próbny się skończył, śledzenie zostało zatrzymane",
+      "none": "Ustalmy plan razem. Skontaktuj się z nami, aby zacząć.",
+      "period": "Okres rozliczeniowy",
+      "paidYearly": "Rok płatny z góry. Bez podatków.",
+      "renewsMonthly": "Odnawia się co miesiąc. Bez podatków.",
+      "saved": "Oszczędzasz {amount}.",
+      "start": "Uruchom plan",
+      "opening": "Otwieranie płatności…",
+      "exists": "Plan jest już opłacony albo płatność jest potwierdzana. Odśwież stronę za chwilę.",
+      "more": "Potrzebujesz więcej?",
+      "see": "Zobacz swój plan",
+      "trial": "Okres próbny",
+      "change": "Aby zmienić plan, skontaktuj się z nami.",
+      "pending": "Płatność jest potwierdzana. Plan otworzy się, gdy tylko Stripe ją potwierdzi."
     }
   },
   "readOnly": {
@@ -31908,7 +31926,29 @@
       "pitchExtended": "Projekt pitch {brand} przedłużony do {date}",
       "pitchEnded": "Projekt pitch {brand} zakończony",
       "pitchDeleted": "Projekt pitch {brand} usunięty",
-      "planDefault": "wartość domyślna planu"
+      "planDefault": "wartość domyślna planu",
+      "offerChanged": "Oferowane plany: {plans}",
+      "offerNone": "Usunięto oferowane plany"
+    },
+    "offer": {
+      "title": "Plany, które może kupić",
+      "description": "Klient widzi tylko plany zaznaczone tutaj, przed płatnością i po niej. Żaden inny plan ani cena nigdzie się nie pojawia.",
+      "deal": "Umowa indywidualna",
+      "none": "Nic nie zaznaczono: klient nie widzi ceny, tylko link do kontaktu.",
+      "notSold": "Nie sprzedajemy",
+      "platforms": "Platformy AI",
+      "startTracking": "Rozpocznij śledzenie po płatności",
+      "preview": "Zobacz ekran płatności",
+      "save": "Zapisz",
+      "saved": "Zapisano.",
+      "invalidDeal": "Umowa wymaga nazwy, ceny miesięcznej lub rocznej, promptów, marek i co najmniej jednej platformy.",
+      "fields": {
+        "name": "Nazwa planu",
+        "monthlyUsd": "Cena miesięczna ($)",
+        "yearlyUsd": "Cena roczna płatna z góry ($)",
+        "prompts": "Prompty",
+        "brands": "Marki"
+      }
     }
   },
   "staffTrackingHealth": {

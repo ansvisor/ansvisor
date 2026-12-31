@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "Il team di Ansvisor ha preparato questo lavoro per te. Puoi leggere tutto; aggiungere ed eseguire si aprono con un piano.",
       "contact": "Contattaci"
+    },
+    "offer": {
+      "title": "Avvia il tuo piano",
+      "body": "I tuoi dati restano. Il monitoraggio riprende da dove si era fermato appena parte il piano.",
+      "ended": "La prova è finita e il monitoraggio si è fermato",
+      "none": "Definiamo insieme il tuo piano. Contattaci per iniziare.",
+      "period": "Periodo di fatturazione",
+      "paidYearly": "L’anno si paga in anticipo. Tasse escluse.",
+      "renewsMonthly": "Si rinnova ogni mese. Tasse escluse.",
+      "saved": "Risparmi {amount}.",
+      "start": "Avvia il piano",
+      "opening": "Apertura del pagamento…",
+      "exists": "Il piano è già pagato o il pagamento è in fase di conferma. Ricarica la pagina tra poco.",
+      "more": "Ti serve di più?",
+      "see": "Vedi il tuo piano",
+      "trial": "Prova",
+      "change": "Per cambiare piano, contattaci.",
+      "pending": "Il pagamento è in fase di conferma. Il piano si apre appena Stripe lo conferma."
     }
   },
   "readOnly": {
@@ -31914,7 +31932,29 @@
       "pitchExtended": "Progetto pitch {brand} prorogato fino al {date}",
       "pitchEnded": "Progetto pitch {brand} terminato",
       "pitchDeleted": "Progetto pitch {brand} eliminato",
-      "planDefault": "il predefinito del piano"
+      "planDefault": "il predefinito del piano",
+      "offerChanged": "Piani offerti: {plans}",
+      "offerNone": "Piani offerti rimossi"
+    },
+    "offer": {
+      "title": "Piani che può acquistare",
+      "description": "Il cliente vede solo i piani selezionati qui, prima e dopo il pagamento. Nessun altro piano o prezzo compare.",
+      "deal": "Accordo su misura",
+      "none": "Nessuno selezionato: il cliente non vede prezzi, solo il link per contattarci.",
+      "notSold": "Non in vendita",
+      "platforms": "Piattaforme AI",
+      "startTracking": "Avvia il monitoraggio al pagamento",
+      "preview": "Vedi la schermata di pagamento",
+      "save": "Salva",
+      "saved": "Salvato.",
+      "invalidDeal": "L’accordo richiede un nome, un prezzo mensile o annuale, prompt, brand e almeno una piattaforma.",
+      "fields": {
+        "name": "Nome del piano",
+        "monthlyUsd": "Prezzo mensile ($)",
+        "yearlyUsd": "Prezzo annuale anticipato ($)",
+        "prompts": "Prompt",
+        "brands": "Brand"
+      }
     }
   },
   "staffTrackingHealth": {

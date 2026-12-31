@@ -81,6 +81,13 @@ const PRESET = Object.fromEntries(TRIAL_RIGHTS.map((r) => [r.key, r.preset])) as
   number
 >;
 
+/** An access with every setting as it starts, for a caller that only sets the level. */
+export const DEFAULT_ACCESS: Omit<AccountAccess, 'level'> = {
+  rights: PRESET,
+  closed: [...TRIAL_CLOSED],
+  days: null,
+};
+
 /** The access as the card sends it; null when anything isn't right. */
 export function parseAccess(input: unknown): AccountAccess | null {
   const { level, rights, closed, days } = (input ?? {}) as Partial<

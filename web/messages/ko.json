@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "Ansvisor 팀이 준비한 작업입니다. 모든 내용을 볼 수 있으며, 추가와 실행은 플랜이 시작되면 열립니다.",
       "contact": "문의하기"
+    },
+    "offer": {
+      "title": "플랜을 시작하세요",
+      "body": "데이터는 그대로 유지됩니다. 플랜이 시작되면 멈춘 지점부터 추적이 이어집니다.",
+      "ended": "체험이 끝나 추적이 중지되었습니다",
+      "none": "플랜을 함께 정해 보세요. 시작하려면 문의해 주세요.",
+      "period": "결제 주기",
+      "paidYearly": "1년 요금을 선불로 결제합니다. 세금 별도.",
+      "renewsMonthly": "매월 갱신됩니다. 세금 별도.",
+      "saved": "{amount} 절약됩니다.",
+      "start": "플랜 시작",
+      "opening": "결제 페이지를 여는 중…",
+      "exists": "플랜이 이미 결제되었거나 결제를 확인하는 중입니다. 잠시 후 페이지를 새로고침하세요.",
+      "more": "더 필요하신가요?",
+      "see": "플랜 보기",
+      "trial": "체험",
+      "change": "플랜을 변경하려면 문의해 주세요.",
+      "pending": "결제를 확인하는 중입니다. Stripe에서 확인되는 대로 플랜이 열립니다."
     }
   },
   "readOnly": {
@@ -31889,7 +31907,29 @@
       "pitchExtended": "피치 프로젝트 {brand}을(를) {date}까지 연장",
       "pitchEnded": "피치 프로젝트 {brand} 종료",
       "pitchDeleted": "피치 프로젝트 {brand} 삭제",
-      "planDefault": "요금제 기본값"
+      "planDefault": "요금제 기본값",
+      "offerChanged": "제공 플랜 변경: {plans}",
+      "offerNone": "제공 플랜 삭제"
+    },
+    "offer": {
+      "title": "구매할 수 있는 플랜",
+      "description": "고객에게는 결제 전후 모두 여기에서 선택한 플랜만 표시됩니다. 다른 플랜이나 가격은 어디에도 표시되지 않습니다.",
+      "deal": "맞춤 계약",
+      "none": "선택 없음: 고객에게 가격이 보이지 않고 문의 링크만 표시됩니다.",
+      "notSold": "판매 안 함",
+      "platforms": "AI 플랫폼",
+      "startTracking": "결제되면 추적 시작",
+      "preview": "결제 화면 보기",
+      "save": "저장",
+      "saved": "저장되었습니다.",
+      "invalidDeal": "맞춤 계약에는 이름, 월 또는 연 요금, 프롬프트, 브랜드, 하나 이상의 플랫폼이 필요합니다.",
+      "fields": {
+        "name": "플랜 이름",
+        "monthlyUsd": "월 요금($)",
+        "yearlyUsd": "연 요금, 선불($)",
+        "prompts": "프롬프트",
+        "brands": "브랜드"
+      }
     }
   },
   "staffTrackingHealth": {

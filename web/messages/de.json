@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "Das Ansvisor-Team hat diese Arbeit für Sie vorbereitet. Sie können alles lesen; Hinzufügen und Ausführen sind mit einem Plan möglich.",
       "contact": "Kontakt aufnehmen"
+    },
+    "offer": {
+      "title": "Starten Sie Ihren Plan",
+      "body": "Ihre Daten bleiben erhalten. Sobald Ihr Plan startet, läuft das Tracking dort weiter, wo es angehalten wurde.",
+      "ended": "Ihre Testphase ist vorbei, das Tracking wurde angehalten",
+      "none": "Wir legen Ihren Plan gemeinsam fest. Kontaktieren Sie uns, um zu starten.",
+      "period": "Abrechnungszeitraum",
+      "paidYearly": "Für das Jahr im Voraus bezahlt. Zzgl. Steuern.",
+      "renewsMonthly": "Verlängert sich jeden Monat. Zzgl. Steuern.",
+      "saved": "Sie sparen {amount}.",
+      "start": "Plan starten",
+      "opening": "Checkout wird geöffnet…",
+      "exists": "Ihr Plan ist bereits bezahlt oder die Zahlung wird gerade bestätigt. Laden Sie die Seite gleich neu.",
+      "more": "Brauchen Sie mehr?",
+      "see": "Plan ansehen",
+      "trial": "Testphase",
+      "change": "Um Ihren Plan zu ändern, kontaktieren Sie uns.",
+      "pending": "Ihre Zahlung wird bestätigt. Ihr Plan wird freigeschaltet, sobald Stripe sie bestätigt."
     }
   },
   "readOnly": {
@@ -31918,7 +31936,29 @@
       "pitchExtended": "Pitch-Projekt {brand} bis {date} verlängert",
       "pitchEnded": "Pitch-Projekt {brand} beendet",
       "pitchDeleted": "Pitch-Projekt {brand} gelöscht",
-      "planDefault": "Plan-Standard"
+      "planDefault": "Plan-Standard",
+      "offerChanged": "Angebotene Pläne geändert: {plans}",
+      "offerNone": "Angebotene Pläne entfernt"
+    },
+    "offer": {
+      "title": "Pläne, die der Kunde kaufen kann",
+      "description": "Der Kunde sieht vor und nach der Zahlung nur die hier ausgewählten Pläne. Kein anderer Plan oder Preis erscheint irgendwo.",
+      "deal": "Individuelle Vereinbarung",
+      "none": "Nichts ausgewählt: Der Kunde sieht keinen Preis, nur „Kontakt aufnehmen“.",
+      "notSold": "Nicht angeboten",
+      "platforms": "KI-Plattformen",
+      "startTracking": "Tracking nach der Zahlung starten",
+      "preview": "Zahlungsseite ansehen",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "invalidDeal": "Die Vereinbarung braucht einen Namen, einen Monats- oder Jahrespreis, Prompts, Marken und mindestens eine Plattform.",
+      "fields": {
+        "name": "Planname",
+        "monthlyUsd": "Monatspreis ($)",
+        "yearlyUsd": "Jahrespreis, im Voraus ($)",
+        "prompts": "Prompts",
+        "brands": "Marken"
+      }
     }
   },
   "staffTrackingHealth": {

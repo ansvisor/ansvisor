@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "这项工作由 Ansvisor 团队为您准备。您可以查看全部内容；开通套餐后即可添加和运行。",
       "contact": "联系我们"
+    },
+    "offer": {
+      "title": "开始您的套餐",
+      "body": "您的数据会保留。套餐开始后，跟踪会从停止处继续。",
+      "ended": "试用已结束，跟踪已停止",
+      "none": "我们一起确定您的套餐。请联系我们开始使用。",
+      "period": "计费周期",
+      "paidYearly": "按年预付。不含税。",
+      "renewsMonthly": "每月续订。不含税。",
+      "saved": "可节省 {amount}。",
+      "start": "开始套餐",
+      "opening": "正在打开付款页面…",
+      "exists": "您的套餐已付款，或付款正在确认中。请稍后刷新页面。",
+      "more": "需要更多？",
+      "see": "查看套餐",
+      "trial": "试用",
+      "change": "如需更改套餐，请联系我们。",
+      "pending": "正在确认您的付款。Stripe 确认后，套餐会立即开通。"
     }
   },
   "readOnly": {
@@ -31862,7 +31880,29 @@
       "pitchExtended": "提案项目 {brand} 已延期至 {date}",
       "pitchEnded": "提案项目 {brand} 已结束",
       "pitchDeleted": "提案项目 {brand} 已删除",
-      "planDefault": "方案默认值"
+      "planDefault": "方案默认值",
+      "offerChanged": "提供的套餐改为 {plans}",
+      "offerNone": "已移除提供的套餐"
+    },
+    "offer": {
+      "title": "可购买的套餐",
+      "description": "客户在付款前后都只能看到此处勾选的套餐。其他套餐和价格不会出现在任何地方。",
+      "deal": "定制协议",
+      "none": "未勾选：客户看不到价格，只能看到联系方式。",
+      "notSold": "不出售",
+      "platforms": "AI 平台",
+      "startTracking": "付款后开始跟踪",
+      "preview": "查看付款页面",
+      "save": "保存",
+      "saved": "已保存。",
+      "invalidDeal": "定制协议需要名称、月费或年费、Prompt、品牌以及至少一个平台。",
+      "fields": {
+        "name": "套餐名称",
+        "monthlyUsd": "月费（$）",
+        "yearlyUsd": "年费，预付（$）",
+        "prompts": "Prompt",
+        "brands": "品牌"
+      }
     }
   },
   "staffTrackingHealth": {

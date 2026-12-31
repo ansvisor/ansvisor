@@ -79,7 +79,9 @@ import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
 import type { AccountAccess } from '@/lib/staff-account-access';
 import { ACCESS_LEVELS, type AccessLevel } from '@/lib/staff-account-access';
+import { parseOffer, planOfferOf } from '@/lib/plan-offer';
 import { AccountAccessCard } from './_account-access';
+import { PlanOfferCard } from './_plan-offer';
 import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
 import { BrandMoveDialog, InviteAdminCard } from './_brand-move';
@@ -148,6 +150,8 @@ export function AccountDetailView({
   access?: AccountAccess | null;
   changes: StaffChange[];
 }) {
+  // Handed-over accounts only: the plans they may buy.
+  const offer = planOfferOf(account.planOverrides);
   const t = useTranslations('staffAccounts');
   const tContract = useTranslations('contractPlans');
   const planName = usePlanName();
@@ -374,6 +378,7 @@ export function AccountDetailView({
       <UsageCard account={account} />
       {account.memberCount === 0 && <InviteAdminCard accountId={account.id} />}
       {access && <AccountAccessCard accountId={account.id} access={access} />}
+      {offer && <PlanOfferCard key={JSON.stringify(offer)} accountId={account.id} offer={offer} />}
       <BrandsCard account={account} />
       <PitchProjectsCard accountId={account.id} pitches={pitches} />
       <AutomationCard accountId={account.id} jobs={automation} />
@@ -1149,6 +1154,14 @@ function ChangeLine({ change }: { change: StaffChange }) {
         ? tAccounts(`access.levels.${value as AccessLevel}`)
         : '—';
     return t('accessChanged', { from: level(before.access), to: level(after.access) });
+  }
+  if (change.action === 'plan_offer_changed') {
+    const offer = parseOffer(after.offer);
+    const names = [
+      ...(offer?.deal ? [offer.deal.name] : []),
+      ...(offer?.plans ?? []).map((id) => PLANS[id].name),
+    ];
+    return names.length ? t('offerChanged', { plans: names.join(', ') }) : t('offerNone');
   }
   if (change.action === 'automation_settings_changed') return t('automationChanged');
   if (change.action === 'weekly_tracking_changed') {

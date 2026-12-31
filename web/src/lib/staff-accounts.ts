@@ -238,6 +238,8 @@ export interface StaffChange {
     // Prompts AI writes (00765): before and after give the settings.
     | 'prompt_writing_changed'
     | 'account_access_changed'
+    // The plans a handed-over account may buy (00832): before and after give the offer.
+    | 'plan_offer_changed'
     // Company sign-in (00639): before and after give its domains, role and brands.
     | 'sso_connected'
     | 'sso_changed'
