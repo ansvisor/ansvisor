@@ -78,6 +78,7 @@ import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
 import type { AccountAccess } from '@/lib/staff-account-access';
+import { ACCESS_LEVELS, type AccessLevel } from '@/lib/staff-account-access';
 import { AccountAccessCard } from './_account-access';
 import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
@@ -1144,8 +1145,8 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'account_access_changed') {
     const level = (value: unknown) =>
-      value === 'read_only' || value === 'trial' || value === 'full'
-        ? tAccounts(`access.levels.${value}`)
+      (ACCESS_LEVELS as readonly unknown[]).includes(value)
+        ? tAccounts(`access.levels.${value as AccessLevel}`)
         : '—';
     return t('accessChanged', { from: level(before.access), to: level(after.access) });
   }
