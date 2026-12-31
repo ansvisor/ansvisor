@@ -24220,7 +24220,7 @@
     },
     "download": {
       "button": "모두 다운로드",
-      "report": "보고서(PDF)",
+      "report": "짧은 보고서(PDF)",
       "reportHint": "짧고 읽기 쉬워 공유하기 좋습니다.",
       "noPdf": "PDF는 아직 이 언어의 글자를 표시할 수 없습니다. Excel 파일에 모두 들어 있습니다.",
       "table": "모든 수치(Excel)",
@@ -24232,7 +24232,6 @@
       "average": "{count, plural, other {결과 #개}}의 평균: 각 AI 플랫폼의 각 프롬프트.",
       "reasons": "가장 흔한 이유",
       "questions": "내 프롬프트(약한 순)",
-      "you": "우리",
       "notHere": "(Excel 파일 참조)",
       "sheets": {
         "about": "정보",
@@ -24275,8 +24274,23 @@
         "country": "국가",
         "last": "마지막 시뮬레이션",
         "times": "횟수",
-        "dates": "날짜"
-      }
+        "dates": "날짜",
+        "tag": "태그",
+        "demand": "수요"
+      },
+      "detailed": "자세한 보고서(PDF)",
+      "detailedHint": "주제, 페르소나, 그리고 페이지가 함께 있는 모든 프롬프트.",
+      "countries": "국가",
+      "stages": "단계",
+      "agents": "에이전트",
+      "agentsOf": "에이전트 {agents}명, 페르소나 {personas}개",
+      "allPrompts": "모든 프롬프트",
+      "allPromptsNote": "단계별로, 답변이 사용한 내 페이지와 함께 보여 줍니다.",
+      "stopped": "무엇이 걸림돌이었나요?",
+      "howTitle": "어떻게 계산했나요?",
+      "how": "각 AI 플랫폼의 실제 답변을 읽었습니다. 페르소나 {personas}개로 에이전트 {agents}명을 만들었고, 각 에이전트는 자신의 우선순위로 브랜드에 점수를 매겼습니다. 결정은 AI가 아니라 항상 똑같이 작동하는 정해진 규칙이 내렸습니다.",
+      "demandIs": "수요: {level}",
+      "tagIs": "태그: {tags}"
     },
     "path": {
       "title": "에이전트 한 명씩 보기",

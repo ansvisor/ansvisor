@@ -1,21 +1,43 @@
 import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
 import {
-  average,
+  cellsOf,
+  platformNames,
+  scopeText,
+  type DemandById,
+  type FileWords,
+  type PromptTable,
+  type TableLine,
+} from './prompt-table';
+import {
   groupResults,
+  platformAverage,
+  promptsOf,
   RESULT_STAGES,
+  shortUrl,
+  sortPrompts,
   type Outcome,
+  type PersonaSummary,
   type PredictionDetail,
+  type QuestionResult,
   type ResultBrand,
   type ResultRow,
   type ResultStage,
   type SavedTry,
   type SimulationReason,
   type SimulationResults,
+  type StageSummary,
 } from './results';
 import { orderPlatforms } from './setup';
 import { verdictOf } from './what-if';
-import { changeText, reasonText, type SimulationText } from './words';
+import {
+  changeText,
+  headlineDetail,
+  headlineText,
+  readByText,
+  reasonText,
+  wordedReason,
+} from './words';
 
 /**
  * A whole simulation as files: every number as an Excel workbook, and the
@@ -63,6 +85,9 @@ export interface DownloadSource {
   run: NonNullable<SimulationResults['run']>;
   rows: ResultRow[];
   details: DownloadRow[];
+  stages: StageSummary[];
+  personas: PersonaSummary[];
+  demands: DemandById;
 }
 
 type Entry = { row: ResultRow; detail: DownloadRow };
@@ -91,11 +116,11 @@ type Cell = string | number | null;
 /** The workbook: what it is, then a sheet for each thing to look up. */
 export function simulationWorkbook(
   source: DownloadSource,
-  t: SimulationText,
+  { t, country, demand }: FileWords,
   { rightToLeft = false } = {},
 ): Sheet<Blob>[] {
   const entries = inOrder(source);
-  const { run } = source;
+  const { run, demands } = source;
   const col = (key: Parameters<typeof columnKey>[0]) => t(columnKey(key));
   const place = ({ row }: Entry): Cell[] => [
     row.text,
@@ -157,6 +182,10 @@ export function simulationWorkbook(
       [
         col('topic'),
         ...PLACE,
+        col('country'),
+        col('tag'),
+        col('demand'),
+        t('results.ownPage'),
         col('share'),
         col('measure'),
         col('low'),
@@ -167,13 +196,17 @@ export function simulationWorkbook(
         ...outcomes.map((id) => `${t(`results.outcomes.${id}`)} (%)`),
         col('answers'),
       ],
-      [24, ...PLACE_WIDTHS, 14, 28, 14, 14, 26, 16, 48, 18, 22, 32, 18, 18, 14],
+      [24, ...PLACE_WIDTHS, 20, 20, 14, 44, 14, 28, 14, 14, 26, 16, 48, 18, 22, 32, 18, 18, 14],
       entries.map((entry) => {
         const { row, detail } = entry;
         const reason = detail.why?.reasons[0];
         return [
           row.topic?.name ?? null,
           ...place(entry),
+          row.regions.map(country).join('; '),
+          row.tags.join('; '),
+          demands[row.promptKey] ? demand(demands[row.promptKey]) : null,
+          row.page.pages[0]?.url ?? null,
           round(row.share),
           t(`results.${row.stage}.you`),
           round(row.low),
@@ -290,6 +323,9 @@ export function simulationWorkbook(
 const columnKey = <
   K extends
     | 'topic'
+    | 'country'
+    | 'tag'
+    | 'demand'
     | 'stage'
     | 'platform'
     | 'brand'
@@ -333,21 +369,33 @@ export interface ReportBar {
   own: boolean;
 }
 
+export interface ReportSection {
+  /** The stage. */
+  heading: string;
+  /** What it asks. */
+  note: string;
+  /** In how many decisions the brand came out. */
+  headline: string;
+  /** Who decided, and who came out most. */
+  detail: string;
+  brandsNote: string;
+  brands: ReportBar[];
+  reasons: ReportBar[];
+  tables: PromptTable[];
+}
+
 export interface SimulationReport {
   title: string;
   brand: string;
   days: string;
   notes: string[];
-  sections: {
-    heading: string;
-    share: string;
-    shareLabel: string;
-    note: string;
-    brands: ReportBar[];
-    reasons: ReportBar[];
-    questions: { text: string; share: string; rival: string }[];
-  }[];
+  /** What was simulated: how many prompts, where, on what. */
+  scope: { label: string; value: string }[];
+  sections: ReportSection[];
+  /** Every prompt of the run by stage, with its page; the detailed report's. */
+  all: PromptTable | null;
   tries: { question: string; changes: string; result: string; verdict: string }[];
+  how: string | null;
 }
 
 /** The mean share of each brand over the results; one with none there has 0. */
@@ -367,14 +415,114 @@ function meanShares(entries: Entry[]): { name: string; own: boolean; share: numb
   }));
 }
 
-/** The report in words, ready to draw: one part for each stage, weakest questions first. */
+/** Each value with how many prompts have it, the most common first. */
+function counted(values: string[]): string {
+  const times = new Map<string, number>();
+  for (const value of values) times.set(value, (times.get(value) ?? 0) + 1);
+  return [...times]
+    .sort((a, b) => b[1] - a[1])
+    .map(([value, count]) => `${value} (${count})`)
+    .join(', ');
+}
+
+/**
+ * The report in words, ready to draw: a part for each stage. The short one has
+ * its prompts, the weakest first; the detailed one its topics and personas,
+ * then every prompt with its page, and how it was worked out.
+ */
 export function simulationReport(
   source: DownloadSource,
-  t: SimulationText,
-  { percent, days }: { percent: (share: number) => string; days: string },
+  words: FileWords,
+  { days, detailed = false }: { days: string; detailed?: boolean },
 ): SimulationReport {
+  const { t, percent, country } = words;
   const entries = inOrder(source);
-  const sectionOf = (stage: ResultStage) => {
+  const prompts = promptsOf(source.rows);
+  const platforms = orderPlatforms([...new Set(source.rows.map((r) => r.platform))]);
+  const names = platformNames(platforms);
+
+  const lineOf = (q: QuestionResult, last: string): TableLine => ({
+    text: q.text,
+    scope: scopeText({ ...q, promptKey: q.key }, words, source.demands),
+    cells: cellsOf(platforms, (id) => q.byPlatform.get(id)?.share, percent),
+    last,
+  });
+  const pageOf = (q: QuestionResult) => {
+    const url = [...q.byPlatform.values()].flatMap((r) => r.page.pages[0]?.url ?? [])[0];
+    return url ? shortUrl(url) : t('results.pageNotUsed');
+  };
+
+  const weakest = (stage: ResultStage): PromptTable => ({
+    heading: t('download.questions'),
+    note: t(`results.${stage}.question`),
+    first: t('results.questionColumn'),
+    platforms: names,
+    last: t('results.rivalColumn'),
+    groups: [
+      {
+        band: null,
+        lines: sortPrompts(
+          prompts.filter((q) => q.stage === stage),
+          'weakest',
+        ).map((q) =>
+          lineOf(
+            q,
+            q.rival
+              ? t('results.rivalCell', {
+                  name: q.rival.name,
+                  share: percent(q.rival.share),
+                  platform: platformLabel(q.rival.platform),
+                })
+              : t('results.noRival'),
+          ),
+        ),
+      },
+    ],
+  });
+  const topics = (stage: ResultStage): PromptTable => ({
+    heading: t('results.views.topics'),
+    note: t('results.views.topicsHint'),
+    first: t('results.topicColumn'),
+    platforms: names,
+    last: null,
+    groups: [
+      {
+        band: null,
+        lines: groupResults(source.rows.filter((r) => r.stage === stage)).map((g) => ({
+          text: g.topic?.name ?? t('results.noTopic'),
+          scope: '',
+          cells: cellsOf(platforms, (id) => platformAverage(g.questions, id), percent),
+          last: '',
+        })),
+      },
+    ],
+  });
+  const personas = (stage: ResultStage): PromptTable[] => {
+    const list = source.personas.filter((p) => p.stage === stage);
+    if (!list.length) return [];
+    return [
+      {
+        heading: t('results.views.personas'),
+        note: t('results.views.personasHint'),
+        first: t('results.personaColumn'),
+        platforms: names,
+        last: t('download.stopped'),
+        groups: [
+          {
+            band: null,
+            lines: list.map((p) => ({
+              text: p.name,
+              scope: '',
+              cells: cellsOf(platforms, (id) => p.platforms[id], percent),
+              last: p.reason ? wordedReason(t, p.reason) : '',
+            })),
+          },
+        ],
+      },
+    ];
+  };
+
+  const sectionOf = (stage: ResultStage): ReportSection[] => {
     const list = entries.filter((e) => e.row.stage === stage);
     if (!list.length) return [];
     const shares = meanShares(list);
@@ -396,18 +544,17 @@ export function simulationReport(
       }
     }
     const top = [...reasons].sort((a, b) => b[1] - a[1]).slice(0, REPORT_REASONS);
-
-    const questions = groupResults(list.map((e) => e.row))
-      .flatMap((g) => g.questions)
-      .map((q) => ({ q, share: average([...q.byPlatform.values()].map((r) => r.share)) ?? 0 }))
-      .sort((a, b) => a.share - b.share);
+    const summary = source.stages.find((s) => s.stage === stage);
 
     return [
       {
-        heading: t(`results.${stage}.question`),
-        share: percent(own),
-        shareLabel: t(`results.${stage}.you`),
-        note: t('download.average', { count: list.length }),
+        heading: t(`results.stages.${stage}`),
+        note: t(`results.${stage}.question`),
+        headline: summary ? headlineText(t, summary, words.number) : percent(own),
+        detail: summary
+          ? `${readByText(t, summary)} ${headlineDetail(t, summary, words.number)}`
+          : t(`results.${stage}.you`),
+        brandsNote: t('download.average', { count: list.length }),
         brands: brands.map((b) => ({
           label: b.name,
           value: percent(b.share),
@@ -420,19 +567,26 @@ export function simulationReport(
           length: (100 * count) / top[0][1],
           own: false,
         })),
-        questions: questions.map(({ q, share }) => ({
-          text: q.text,
-          share: percent(share),
-          rival: q.rival
-            ? t('results.rivalCell', {
-                name: q.rival.name,
-                share: percent(q.rival.share),
-                platform: platformLabel(q.rival.platform),
-              })
-            : t('results.noRival'),
-        })),
+        tables: detailed ? [topics(stage), ...personas(stage)] : [weakest(stage)],
       },
     ];
+  };
+
+  const stages = RESULT_STAGES.filter((stage) => prompts.some((q) => q.stage === stage));
+  const all: PromptTable = {
+    heading: t('download.allPrompts'),
+    note: t('download.allPromptsNote'),
+    first: t('results.questionColumn'),
+    platforms: names,
+    last: t('results.ownPage'),
+    groups: stages.map((stage) => ({
+      band: `${t(`results.stages.${stage}`)} · ${t(`results.${stage}.you`)}`,
+      lines: prompts.filter((q) => q.stage === stage).map((q) => lineOf(q, pageOf(q))),
+    })),
+  };
+  const agents = {
+    agents: source.run.customers,
+    personas: new Set(source.personas.map((p) => p.id)).size,
   };
 
   const tryLine = ({ row, detail }: Entry, made: SavedTry) => ({
@@ -450,8 +604,27 @@ export function simulationReport(
     brand: source.brand,
     days,
     notes: [t('results.notForecast'), t('download.invented'), t('download.untested')],
+    scope: [
+      { label: t('results.views.prompts'), value: String(prompts.length) },
+      {
+        label: t('download.countries'),
+        value: counted(prompts.flatMap((q) => q.regions.map(country))),
+      },
+      {
+        label: t('results.views.topics'),
+        value: counted(prompts.map((q) => q.topic?.name ?? t('results.noTopic'))),
+      },
+      {
+        label: t('download.stages'),
+        value: counted(prompts.map((q) => t(`results.stages.${q.stage}`))),
+      },
+      { label: t('results.platforms'), value: names.join(', ') },
+      { label: t('download.agents'), value: t('download.agentsOf', agents) },
+    ].filter((line) => line.value !== ''),
     sections: RESULT_STAGES.flatMap(sectionOf),
+    all: detailed ? all : null,
     tries: entries.flatMap((e) => e.detail.tries.map((made) => tryLine(e, made))),
+    how: detailed ? t('download.how', agents) : null,
   };
 }
 

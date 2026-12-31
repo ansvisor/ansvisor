@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { InfoTip } from '@/components/settings/info-tip';
@@ -16,8 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getSimulationHistory } from '@/lib/actions/simulation';
-import { regionLabel } from '@/lib/region';
+import { getSimulationDemand, getSimulationHistory } from '@/lib/actions/simulation';
 import {
   historyKey,
   historyShare,
@@ -29,7 +28,7 @@ import {
   type HistoryRow,
 } from '@/lib/simulation/history';
 import { cn } from '@/lib/utils';
-import { FileMenu, useSimulationFiles } from './_files';
+import { FileMenu, useFileWords, useSimulationFiles } from './_files';
 import { PlatformRows } from './_platform-rows';
 import { PromptScope, usePercent } from './_result-parts';
 import { PickedBar } from './_setup-parts';
@@ -64,11 +63,11 @@ export function HistoryView({
 }) {
   const t = useTranslations('simulation');
   const tReadOnly = useTranslations('readOnly.actions');
-  const locale = useLocale();
   const format = useFormatter();
   const percent = usePercent();
   const { guard } = useUpgradeGate();
   const files = useSimulationFiles(brandId);
+  const fileWords = useFileWords();
   const list = useRef<HTMLUListElement>(null);
 
   const [typed, setTyped] = useState('');
@@ -138,9 +137,9 @@ export function HistoryView({
       rows.push(...part.rows);
       from = part.next;
     }
-    return rows;
+    const demands = await getSimulationDemand(brandId, rows.map(historyKey));
+    return { rows, demands };
   };
-  const words = { t, day, country: (region: string) => regionLabel(region, locale) };
   const rest = `simulated-prompts_${new Date().toISOString().slice(0, 10)}`;
 
   const again = (ids: string[]) =>
@@ -202,7 +201,7 @@ export function HistoryView({
               hint: t(files.hasPdf ? 'history.listHint' : 'download.noPdf'),
               off: !files.hasPdf || !page.total,
               make: async () => {
-                const rows = await readAll();
+                const { rows, demands } = await readAll();
                 await files.savePdf(rest, async (branding) => {
                   const { tablesPdf } = await import('./_report-pdf');
                   return tablesPdf(
@@ -211,12 +210,9 @@ export function HistoryView({
                       brand: files.brandName,
                       days: t('history.count', { count: rows.length }),
                       notes: [t('results.notForecast'), t('download.invented')],
-                      tables: historyTables(rows, words, percent),
+                      tables: historyTables(rows, demands, { ...fileWords, day }),
                     },
-                    {
-                      question: t('results.questionColumn'),
-                      notHere: t('download.notHere'),
-                    },
+                    t('download.notHere'),
                     branding,
                   );
                 });
@@ -228,10 +224,15 @@ export function HistoryView({
               hint: t('history.tableHint'),
               off: !page.total,
               make: async () => {
-                const rows = await readAll();
+                const { rows, demands } = await readAll();
                 await files.saveExcel(
                   rest,
-                  historyWorkbook(rows, words, { rightToLeft: files.rightToLeft }),
+                  historyWorkbook(
+                    rows,
+                    demands,
+                    { ...fileWords, day },
+                    { rightToLeft: files.rightToLeft },
+                  ),
                   rows.length,
                 );
               },

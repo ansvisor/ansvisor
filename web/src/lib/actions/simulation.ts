@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
+import type { DemandLevel } from '@/lib/prompt-demand';
 import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
@@ -141,6 +142,19 @@ export async function getSimulationResults(brandId: string): Promise<SimulationR
   const read = await callApi<SimulationResults>(brandId, 'results', 'GET');
   if (!read.ok) throw new Error(`simulation results: ${read.failure}`);
   return read.data;
+}
+
+/** These prompts' Demand, for a file; one without is left out. Files are made without it too. */
+export async function getSimulationDemand(
+  brandId: string,
+  promptIds: string[],
+): Promise<Record<string, DemandLevel>> {
+  try {
+    const supabase = await createClient();
+    return Object.fromEntries(await readPromptDemandLevels(supabase, brandId, promptIds));
+  } catch {
+    return {};
+  }
 }
 
 /** The simulated prompts from `from` on. Throws when they can't be read. */

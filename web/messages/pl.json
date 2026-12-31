@@ -24239,7 +24239,7 @@
     },
     "download": {
       "button": "Pobierz wszystko",
-      "report": "Raport (PDF)",
+      "report": "Krótki raport (PDF)",
       "reportHint": "Krótki i łatwy w czytaniu, do udostępnienia.",
       "noPdf": "PDF nie może jeszcze pokazać liter tego języka. Plik Excel zawiera wszystko.",
       "table": "Wszystkie liczby (Excel)",
@@ -24251,7 +24251,6 @@
       "average": "Średnia z {count, plural, one {# wyniku} few {# wyników} many {# wyników} other {# wyniku}}: każdy prompt na każdej platformie AI.",
       "reasons": "Najczęstsze powody",
       "questions": "Twoje prompty, od najsłabszego",
-      "you": "Ty",
       "notHere": "(zobacz plik Excel)",
       "sheets": {
         "about": "Informacje",
@@ -24294,8 +24293,23 @@
         "country": "Kraj",
         "last": "Ostatnia symulacja",
         "times": "Ile razy",
-        "dates": "Daty"
-      }
+        "dates": "Daty",
+        "tag": "Tag",
+        "demand": "Popyt"
+      },
+      "detailed": "Szczegółowy raport (PDF)",
+      "detailedHint": "Tematy, persony i każdy prompt ze swoją stroną.",
+      "countries": "Kraje",
+      "stages": "Etapy",
+      "agents": "Agenci",
+      "agentsOf": "Agenci: {agents}, persony: {personas}",
+      "allPrompts": "Wszystkie prompty",
+      "allPromptsNote": "Według etapu, z Twoją stroną użytą w odpowiedziach.",
+      "stopped": "Co ich zatrzymało?",
+      "howTitle": "Jak to obliczono?",
+      "how": "Przeczytaliśmy prawdziwe odpowiedzi każdej platformy AI. Liczba agentów: {agents}, liczba person, z których powstali: {personas}. Każdy agent ocenił marki według własnych priorytetów. Decyzji nie podjęła AI, lecz stałe reguły, za każdym razem te same.",
+      "demandIs": "Popyt: {level}",
+      "tagIs": "Tag: {tags}"
     },
     "path": {
       "title": "Agenci po kolei",

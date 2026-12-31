@@ -19,6 +19,7 @@ const actions = vi.hoisted(() => ({
   getSimulationRun: vi.fn(),
   getSimulationResults: vi.fn(),
   getSimulationHistory: vi.fn(),
+  getSimulationDemand: vi.fn(),
   getSimulationPrediction: vi.fn(),
   getSimulationWhatIf: vi.fn(),
   saveSimulationTry: vi.fn(),
@@ -106,6 +107,7 @@ const row = (id: string, over: Partial<ResultRow> = {}): ResultRow => ({
   text: 'Best trail shoes?',
   topic: { id: 't1', name: 'Shoes' },
   regions: ['US'],
+  tags: [],
   platform: 'chatgpt-web',
   stage: 'bofu',
   share: 20,
@@ -174,6 +176,7 @@ const text = () => container.textContent;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  actions.getSimulationDemand.mockResolvedValue({});
   actions.getSimulationWhatIf.mockResolvedValue(null);
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
@@ -1078,7 +1081,7 @@ it('downloads the whole simulation as one report, and says when it can’t', asy
   files.getReportBranding.mockResolvedValue({ ok: true, branding: null });
   files.simulationPdf.mockResolvedValue(new Blob(['pdf']));
   await show({ role: 'analyst', outcome: results([row('x1')]) });
-  await download('Report (PDF)');
+  await download('Short report (PDF)');
   expect(actions.getSimulationDownload.mock.calls).toEqual([
     ['b1', 'r1', 0],
     ['b1', 'r1', 25],
@@ -1094,7 +1097,7 @@ it('downloads the whole simulation as one report, and says when it can’t', asy
   files.saveBlob.mockClear();
   actions.getSimulationDownload.mockResolvedValue({ rows: [], next: null });
   files.getReportBranding.mockResolvedValue({ ok: false, failure: 'failed' });
-  await download('Report (PDF)');
+  await download('Short report (PDF)');
   expect(files.toastError).toHaveBeenCalledWith("The file couldn't be made. Try again.");
   expect(files.saveBlob).not.toHaveBeenCalled();
 });

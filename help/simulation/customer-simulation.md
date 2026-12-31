@@ -99,7 +99,10 @@ Press **Save this try** to keep one. **Saved tries** lists what you changed and 
 ## Downloading everything
 On **Results**, press **Download all**:
 
-- **Report (PDF)** is short and made to share: how many agents ended up with you and each competitor, the most common reasons, your prompts with the weakest first, and your saved tries. It can't show Arabic, Chinese, Japanese or Korean letters yet.
-- **All the numbers (Excel)** has a sheet each for results, brands, reasons, agents, what each agent did, and saved tries.
+- **Short report (PDF)** is made to share: what was simulated, then for each stage how many decisions went to you and each competitor, the most common reasons and your prompts with the weakest first. Your saved tries follow.
+- **Detailed report (PDF)** has topics and personas instead of the weakest prompts, then every prompt by stage with your page, and how it was all worked out.
+- **All the numbers (Excel)** has a sheet each for results, brands, reasons, agents, what each agent did, and saved tries. Each prompt has its topic, country, tag and demand.
 
-Both cover the latest finished simulation, every stage and every AI platform, and say that it isn't a sales forecast. To take one card alone, use the picture button on it.
+The PDFs can't show Arabic, Chinese, Japanese or Korean letters yet.
+
+All cover the latest finished simulation, every stage and every AI platform, and say that it isn't a sales forecast. To take one card alone, use the picture button on it.

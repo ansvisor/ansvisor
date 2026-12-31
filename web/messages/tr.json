@@ -24237,7 +24237,7 @@
     },
     "download": {
       "button": "Hepsini indir",
-      "report": "Rapor (PDF)",
+      "report": "Kısa rapor (PDF)",
       "reportHint": "Kısa ve kolay okunur, başkalarıyla paylaşmak için.",
       "noPdf": "PDF bu dilin harflerini henüz gösteremiyor. Excel dosyasında her şey var.",
       "table": "Bütün sayılar (Excel)",
@@ -24249,7 +24249,6 @@
       "average": "{count, plural, one {# sonucun} other {# sonucun}} ortalaması: her prompt, her AI platformunda.",
       "reasons": "En sık nedenler",
       "questions": "Promptlarınız, en zayıftan başlayarak",
-      "you": "Siz",
       "notHere": "(Excel dosyasında)",
       "sheets": {
         "about": "Hakkında",
@@ -24292,8 +24291,23 @@
         "country": "Ülke",
         "last": "Son simülasyon",
         "times": "Kaç kez",
-        "dates": "Tarihler"
-      }
+        "dates": "Tarihler",
+        "tag": "Etiket",
+        "demand": "Talep"
+      },
+      "detailed": "Ayrıntılı rapor (PDF)",
+      "detailedHint": "Konular, personalar ve sayfasıyla birlikte her prompt.",
+      "countries": "Ülkeler",
+      "stages": "Aşamalar",
+      "agents": "Agentlar",
+      "agentsOf": "{agents} agent, {personas} persona",
+      "allPrompts": "Bütün promptlar",
+      "allPromptsNote": "Aşamalara göre, yanıtların kullandığı sayfanızla birlikte.",
+      "stopped": "Neye takıldılar?",
+      "howTitle": "Nasıl hesapladık?",
+      "how": "Her AI platformunun gerçek yanıtlarını okuduk. {agents} agent, {personas} personadan üretildi. Her agent kendi önceliklerine göre markalara puan verdi. Kararı AI değil, hep aynı çalışan kurallar verdi.",
+      "demandIs": "Talep: {level}",
+      "tagIs": "Etiket: {tags}"
     },
     "path": {
       "title": "Agentlar tek tek",

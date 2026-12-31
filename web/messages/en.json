@@ -24224,7 +24224,7 @@
     },
     "download": {
       "button": "Download all",
-      "report": "Report (PDF)",
+      "report": "Short report (PDF)",
       "reportHint": "Short and easy to read, to share with others.",
       "noPdf": "The PDF can't show this language's letters yet. The Excel file has everything.",
       "table": "All the numbers (Excel)",
@@ -24236,7 +24236,6 @@
       "average": "Average of {count, plural, one {# result} other {# results}}: each prompt on each AI platform.",
       "reasons": "The most common reasons",
       "questions": "Your prompts, weakest first",
-      "you": "You",
       "notHere": "(see the Excel file)",
       "sheets": {
         "about": "About",
@@ -24279,8 +24278,23 @@
         "country": "Country",
         "last": "Last simulated",
         "times": "Times",
-        "dates": "Dates"
-      }
+        "dates": "Dates",
+        "tag": "Tag",
+        "demand": "Demand"
+      },
+      "detailed": "Detailed report (PDF)",
+      "detailedHint": "Topics, personas, and every prompt with its page.",
+      "countries": "Countries",
+      "stages": "Stages",
+      "agents": "Agents",
+      "agentsOf": "{agents, plural, one {# agent} other {# agents}}, {personas, plural, one {# persona} other {# personas}}",
+      "allPrompts": "All prompts",
+      "allPromptsNote": "By stage, with your page the answers used.",
+      "stopped": "What stopped them?",
+      "howTitle": "How was this worked out?",
+      "how": "We read the real answers of each AI platform. {agents, plural, one {# agent was} other {# agents were}} made from {personas, plural, one {# persona} other {# personas}}. Each agent scored the brands by its own priorities. AI didn’t make the decision: fixed rules did, the same ones every time.",
+      "demandIs": "Demand: {level}",
+      "tagIs": "Tag: {tags}"
     },
     "path": {
       "title": "Agents one by one",

@@ -24245,7 +24245,7 @@
     },
     "download": {
       "button": "Alles downloaden",
-      "report": "Rapport (PDF)",
+      "report": "Kort rapport (PDF)",
       "reportHint": "Kort en makkelijk te lezen, om te delen.",
       "noPdf": "De PDF kan de letters van deze taal nog niet tonen. In het Excel-bestand staat alles.",
       "table": "Alle cijfers (Excel)",
@@ -24257,7 +24257,6 @@
       "average": "Gemiddelde van {count, plural, one {# resultaat} other {# resultaten}}: elke prompt op elk AI-platform.",
       "reasons": "De meest voorkomende redenen",
       "questions": "Uw prompts, de zwakste eerst",
-      "you": "U",
       "notHere": "(zie het Excel-bestand)",
       "sheets": {
         "about": "Over",
@@ -24300,8 +24299,23 @@
         "country": "Land",
         "last": "Laatst gesimuleerd",
         "times": "Aantal keer",
-        "dates": "Datums"
-      }
+        "dates": "Datums",
+        "tag": "Tag",
+        "demand": "Vraag"
+      },
+      "detailed": "Uitgebreid rapport (PDF)",
+      "detailedHint": "Onderwerpen, persona’s en elke prompt met zijn pagina.",
+      "countries": "Landen",
+      "stages": "Fasen",
+      "agents": "Agents",
+      "agentsOf": "{agents, plural, one {# agent} other {# agents}}, {personas, plural, one {# persona} other {# persona’s}}",
+      "allPrompts": "Alle prompts",
+      "allPromptsNote": "Per fase, met uw pagina die de antwoorden gebruikten.",
+      "stopped": "Wat hield hen tegen?",
+      "howTitle": "Hoe is dit berekend?",
+      "how": "We hebben de echte antwoorden van elk AI-platform gelezen. Agents: {agents}, gemaakt uit {personas, plural, one {# persona} other {# persona’s}}. Elke agent gaf de merken punten volgens zijn eigen prioriteiten. Niet AI besliste, maar vaste regels, elke keer dezelfde.",
+      "demandIs": "Vraag: {level}",
+      "tagIs": "Tag: {tags}"
     },
     "path": {
       "title": "Agents één voor één",

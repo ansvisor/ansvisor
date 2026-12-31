@@ -45,7 +45,7 @@ const rivalsOf = (shares, ownId) =>
 
 /** What resultRow needs of a prediction. */
 export const RESULT_COLUMNS =
-  'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name), prompts(regions, is_active)';
+  'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name), prompts(regions, tags, is_active)';
 
 /** Competitors' names by id, those of these predictions' answers among them. */
 export async function namesFor(rows, brand, db) {
@@ -68,6 +68,7 @@ export function resultRow(r, brand, names) {
     text: r.prompt_text,
     topic: r.topics ? { id: r.topic_id, name: r.topics.name } : null,
     regions: r.prompts?.regions ?? [],
+    tags: r.prompts?.tags ?? [],
     platform: r.platform,
     stage: r.stage,
     share: r.shares[brand.id] ?? 0,

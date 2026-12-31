@@ -17,6 +17,7 @@ export interface ResultRow {
   topic: { id: string; name: string } | null;
   /** The countries the prompt is tracked in. */
   regions: string[];
+  tags: string[];
   platform: string;
   stage: ResultStage;
   /** Percent of the customers. */
@@ -241,6 +242,7 @@ export interface QuestionResult {
   text: string;
   topic: ResultRow['topic'];
   regions: string[];
+  tags: string[];
   byPlatform: Map<string, ResultRow>;
   /** The competitor with the highest share on any one platform. */
   rival: { name: string; share: number; platform: string } | null;
@@ -270,6 +272,7 @@ export function groupResults(rows: ResultRow[]): TopicResult[] {
         text: row.text,
         topic: row.topic,
         regions: row.regions,
+        tags: row.tags,
         byPlatform: new Map(),
         rival: null,
       };

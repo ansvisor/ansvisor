@@ -24249,7 +24249,7 @@
     },
     "download": {
       "button": "Alles herunterladen",
-      "report": "Bericht (PDF)",
+      "report": "Kurzbericht (PDF)",
       "reportHint": "Kurz und leicht zu lesen, zum Weitergeben.",
       "noPdf": "Das PDF kann die Schrift dieser Sprache noch nicht darstellen. Die Excel-Datei enthält alles.",
       "table": "Alle Zahlen (Excel)",
@@ -24261,7 +24261,6 @@
       "average": "Durchschnitt aus {count, plural, one {# Ergebnis} other {# Ergebnissen}}: jeder Prompt auf jeder KI-Plattform.",
       "reasons": "Die häufigsten Gründe",
       "questions": "Ihre Prompts, die schwächsten zuerst",
-      "you": "Sie",
       "notHere": "(siehe Excel-Datei)",
       "sheets": {
         "about": "Info",
@@ -24304,8 +24303,23 @@
         "country": "Land",
         "last": "Zuletzt simuliert",
         "times": "Anzahl",
-        "dates": "Daten"
-      }
+        "dates": "Daten",
+        "tag": "Tag",
+        "demand": "Nachfrage"
+      },
+      "detailed": "Ausführlicher Bericht (PDF)",
+      "detailedHint": "Themen, Personas und jeder Prompt mit seiner Seite.",
+      "countries": "Länder",
+      "stages": "Phasen",
+      "agents": "Agenten",
+      "agentsOf": "{agents, plural, one {# Agent} other {# Agenten}}, {personas, plural, one {# Persona} other {# Personas}}",
+      "allPrompts": "Alle Prompts",
+      "allPromptsNote": "Nach Phase, mit Ihrer Seite, die die Antworten nutzten.",
+      "stopped": "Was hielt sie ab?",
+      "howTitle": "Wie wurde das berechnet?",
+      "how": "Wir haben die echten Antworten jeder KI-Plattform gelesen. Agenten: {agents}, erzeugt aus Personas: {personas}. Jeder Agent bewertete die Marken nach seinen eigenen Prioritäten. Nicht die KI entschied, sondern feste Regeln, jedes Mal dieselben.",
+      "demandIs": "Nachfrage: {level}",
+      "tagIs": "Tag: {tags}"
     },
     "path": {
       "title": "Agenten einzeln ansehen",

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { getSimulationDownload } from '@/lib/actions/simulation';
+import { getSimulationDemand, getSimulationDownload } from '@/lib/actions/simulation';
 import {
   readAllParts,
   simulationReport,
@@ -9,8 +9,7 @@ import {
   type DownloadSource,
 } from '@/lib/simulation/download';
 import type { SimulationResults } from '@/lib/simulation/results';
-import { FileMenu, useSimulationFiles } from './_files';
-import { usePercent } from './_result-parts';
+import { FileMenu, useFileWords, useSimulationFiles } from './_files';
 
 /**
  * "Download all": the whole simulation as one file, a short report to share
@@ -18,7 +17,7 @@ import { usePercent } from './_result-parts';
  */
 export function DownloadAll({
   brandId,
-  results: { run, rows },
+  results: { run, rows, stages, personas },
   days,
 }: {
   brandId: string;
@@ -27,30 +26,28 @@ export function DownloadAll({
   days: string;
 }) {
   const t = useTranslations('simulation');
-  const percent = usePercent();
+  const words = useFileWords();
   const files = useSimulationFiles(brandId);
   if (!run) return null;
 
   const rest = `customer-simulation_${run.toDay.slice(0, 10)}`;
-  const read = async (): Promise<DownloadSource> => ({
-    brand: files.brandName,
-    run,
-    rows,
-    details: await readAllParts((from) => getSimulationDownload(brandId, run.id, from)),
-  });
-  const savePdf = async () => {
+  const read = async (): Promise<DownloadSource> => {
+    const [details, demands] = await Promise.all([
+      readAllParts((from) => getSimulationDownload(brandId, run.id, from)),
+      getSimulationDemand(brandId, [...new Set(rows.map((r) => r.promptKey))]),
+    ]);
+    return { brand: files.brandName, run, rows, stages, personas, demands, details };
+  };
+  const savePdf = async (detailed: boolean) => {
     const source = await read();
-    await files.savePdf(rest, async (branding) => {
+    await files.savePdf(detailed ? `${rest}_detailed` : rest, async (branding) => {
       const { simulationPdf } = await import('./_report-pdf');
       return simulationPdf(
-        simulationReport(source, t, { percent, days }),
+        simulationReport(source, words, { days, detailed }),
         {
           reasons: t('download.reasons'),
-          questions: t('download.questions'),
-          question: t('results.questionColumn'),
-          share: t('download.you'),
-          rival: t('results.rivalColumn'),
           tries: t('whatIf.savedTitle'),
+          how: t('download.howTitle'),
           notHere: t('download.notHere'),
         },
         branding,
@@ -60,7 +57,7 @@ export function DownloadAll({
   const saveExcel = async () =>
     files.saveExcel(
       rest,
-      simulationWorkbook(await read(), t, { rightToLeft: files.rightToLeft }),
+      simulationWorkbook(await read(), words, { rightToLeft: files.rightToLeft }),
       rows.length,
     );
 
@@ -73,7 +70,14 @@ export function DownloadAll({
           title: t('download.report'),
           hint: t(files.hasPdf ? 'download.reportHint' : 'download.noPdf'),
           off: !files.hasPdf,
-          make: savePdf,
+          make: () => savePdf(false),
+        },
+        {
+          kind: 'pdf',
+          title: t('download.detailed'),
+          hint: t(files.hasPdf ? 'download.detailedHint' : 'download.noPdf'),
+          off: !files.hasPdf,
+          make: () => savePdf(true),
         },
         {
           kind: 'xlsx',

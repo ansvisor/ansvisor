@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Sheet } from 'write-excel-file/browser';
@@ -15,11 +15,30 @@ import {
 import { noteExport } from '@/lib/activity-log/note-transfer';
 import { getReportBranding } from '@/lib/actions/white-label';
 import { saveBlob } from '@/lib/download';
+import { regionLabel } from '@/lib/region';
 import { pdfCanPrint } from '@/lib/reports/comment';
+import type { FileWords } from '@/lib/simulation/prompt-table';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { fileWord, withFileWord, type ReportBranding } from '@/lib/white-label/kit';
 import { pdfImage } from '@/lib/white-label/pdf-image';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { usePercent } from './_result-parts';
+
+/** What a file says, in the reader's words. */
+export function useFileWords(): FileWords {
+  const t = useTranslations('simulation');
+  const tDemand = useTranslations('promptDemand.level');
+  const locale = useLocale();
+  const percent = usePercent();
+  const format = useFormatter();
+  return {
+    t,
+    percent,
+    number: (n) => format.number(n),
+    country: (region) => regionLabel(region, locale),
+    demand: (l) => tDemand(l),
+  };
+}
 
 /** How the simulation's files are saved: made in the browser, on demand. */
 export function useSimulationFiles(brandId: string) {

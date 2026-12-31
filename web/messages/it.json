@@ -24245,7 +24245,7 @@
     },
     "download": {
       "button": "Scarica tutto",
-      "report": "Report (PDF)",
+      "report": "Report breve (PDF)",
       "reportHint": "Breve e facile da leggere, da condividere.",
       "noPdf": "Il PDF non può ancora mostrare le lettere di questa lingua. Il file Excel contiene tutto.",
       "table": "Tutti i numeri (Excel)",
@@ -24257,7 +24257,6 @@
       "average": "Media di {count, plural, one {# risultato} many {# risultati} other {# risultati}}: ogni prompt su ogni piattaforma IA.",
       "reasons": "I motivi più frequenti",
       "questions": "I tuoi prompt, dal più debole",
-      "you": "Tu",
       "notHere": "(vedi il file Excel)",
       "sheets": {
         "about": "Informazioni",
@@ -24300,8 +24299,23 @@
         "country": "Paese",
         "last": "Ultima simulazione",
         "times": "Volte",
-        "dates": "Date"
-      }
+        "dates": "Date",
+        "tag": "Tag",
+        "demand": "Domanda"
+      },
+      "detailed": "Report dettagliato (PDF)",
+      "detailedHint": "Argomenti, personas e ogni prompt con la sua pagina.",
+      "countries": "Paesi",
+      "stages": "Fasi",
+      "agents": "Agenti",
+      "agentsOf": "{agents, plural, one {# agente} other {# agenti}}, {personas, plural, one {# persona} other {# personas}}",
+      "allPrompts": "Tutti i prompt",
+      "allPromptsNote": "Per fase, con la tua pagina usata dalle risposte.",
+      "stopped": "Che cosa li ha fermati?",
+      "howTitle": "Come è stato calcolato?",
+      "how": "Abbiamo letto le risposte reali di ogni piattaforma IA. Agenti: {agents}, creati da {personas, plural, one {# persona} other {# personas}}. Ogni agente ha dato un punteggio ai brand secondo le proprie priorità. Non ha deciso l’IA, ma regole fisse, sempre le stesse.",
+      "demandIs": "Domanda: {level}",
+      "tagIs": "Tag: {tags}"
     },
     "path": {
       "title": "Gli agenti uno per uno",

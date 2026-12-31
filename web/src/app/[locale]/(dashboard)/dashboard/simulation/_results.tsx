@@ -15,6 +15,7 @@ import {
   type StageSummary,
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
+import { headlineDetail, headlineText, readByText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { Choice } from './_choice';
 import { DownloadAll } from './_download';
@@ -197,29 +198,18 @@ export function ResultsView({
 }
 
 /** What the stage comes to, in counts: percentages stay in the tables. */
-function Headline({
-  summary: { stage, agents, prompts, platforms, decisions, own, ownAgents, rival },
-}: {
-  summary: StageSummary;
-}) {
-  const t = useTranslations('simulation.results');
+function Headline({ summary }: { summary: StageSummary }) {
+  const t = useTranslations('simulation');
   const format = useFormatter();
-  const all = format.number(decisions);
+  const number = (n: number) => format.number(n);
   return (
     <div className="space-y-0.5 text-sm">
-      <p className="text-muted-foreground">{t('readBy', { agents, prompts, platforms })}</p>
+      <p className="text-muted-foreground">{readByText(t, summary)}</p>
       <p className="flex items-center gap-1.5 text-base font-medium">
-        <span>
-          {own
-            ? t(`${stage}.headline`, { own: format.number(own), all })
-            : t(`${stage}.none`, { all })}
-        </span>
-        <InfoTip label={t(`${stage}.question`)} text={t('headlineHelp')} />
+        <span>{headlineText(t, summary, number)}</span>
+        <InfoTip label={t(`results.${summary.stage}.question`)} text={t('results.headlineHelp')} />
       </p>
-      <p className="break-words text-muted-foreground">
-        {own > 0 && `${t('byAgents', { count: ownAgents })} `}
-        {rival && t('rivalTimes', { name: rival.name, times: format.number(rival.times) })}
-      </p>
+      <p className="break-words text-muted-foreground">{headlineDetail(t, summary, number)}</p>
     </div>
   );
 }

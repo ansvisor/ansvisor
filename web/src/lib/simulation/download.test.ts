@@ -9,10 +9,18 @@ import {
   type DownloadRow,
   type DownloadSource,
 } from './download';
+import type { FileWords } from './prompt-table';
 import type { ResultRow, ResultStage } from './results';
 import type { SimulationText } from './words';
 
 const t = createTranslator({ locale: 'en', messages, namespace: 'simulation' }) as SimulationText;
+const words: FileWords = {
+  t,
+  percent: (n) => `${Math.round(n)}%`,
+  number: String,
+  country: (region) => (region === 'US' ? 'United States' : region),
+  demand: (level) => level,
+};
 const outcomes = { own: 20, rival: 60, asked: 0, kept_looking: 0, nobody: 20 };
 
 const pair = (
@@ -26,6 +34,7 @@ const pair = (
       promptKey: id,
       topic: { id: 't1', name: 'Shoes' },
       regions: ['US'],
+      tags: ['winter'],
       rival: { name: 'Rival Inc', share: 60 },
       reason: null,
       page: {
@@ -91,11 +100,33 @@ const source = (...pairs: [ResultRow, DownloadRow][]): DownloadSource => ({
   run: { id: 'r1', fromDay: '2026-12-24', toDay: '2026-12-30', finishedAt: 'x', customers: 2 },
   rows: pairs.map((p) => p[0]),
   details: pairs.map((p) => p[1]).reverse(),
+  stages: [
+    {
+      stage: 'bofu',
+      agents: 100,
+      prompts: 2,
+      platforms: 1,
+      decisions: 200,
+      own: 50,
+      ownAgents: 38,
+      rival: { name: 'Rival Inc', times: 120 },
+    },
+  ],
+  personas: [
+    {
+      id: 'p1',
+      name: 'Careful Carla',
+      stage: 'bofu',
+      platforms: { 'chatgpt-web': 25 },
+      reason: { key: 'unsaid', needId: 'n1', need: 'Waterproof' },
+    },
+  ],
+  demands: { a: 'low' },
 });
 
 const cells = (from: DownloadSource): Record<string, unknown[][]> =>
   Object.fromEntries(
-    simulationWorkbook(from, t).map((s) => [
+    simulationWorkbook(from, words).map((s) => [
       s.sheet,
       (s.data as unknown[][]).map((row) =>
         row.map((c) => (c && typeof c === 'object' ? (c as { value: unknown }).value : c)),
@@ -127,11 +158,15 @@ describe('the workbook', () => {
     for (const [name, [head, ...rows]] of Object.entries(all).slice(1))
       for (const row of rows) expect(row, name).toHaveLength(head.length);
     expect(all.About.flat()).toContain('This is a simulation, not a sales forecast.');
-    expect(all.Results[1].slice(0, 11)).toEqual([
+    expect(all.Results[1].slice(0, 15)).toEqual([
       'Shoes',
       'Question a',
       'Choose (BOFU)',
       'ChatGPT',
+      'United States',
+      'winter',
+      'low',
+      null,
       20,
       'chose you',
       10,
@@ -181,7 +216,7 @@ describe('the workbook', () => {
   it("says no purchase of a stage that has none, and copes with older rules' runs", () => {
     const [row, detail] = pair('a', { stage: 'tofu' });
     const all = cells(source([row, { ...detail, why: null }]));
-    expect(all.Results[1].slice(10, 16)).toEqual([null, null, null, null, null, null]);
+    expect(all.Results[1].slice(14, 20)).toEqual([null, null, null, null, null, null]);
     expect(all.Decisions[1][5]).toBeNull();
     expect(cells(source([row, { ...detail, why: null, decisions: null }]))).not.toHaveProperty(
       'Decisions',
@@ -190,24 +225,34 @@ describe('the workbook', () => {
 });
 
 describe('the report', () => {
-  const report = (from: DownloadSource) =>
-    simulationReport(from, t, { percent: (n) => `${Math.round(n)}%`, days: 'Answers of a – b.' });
+  const report = (from: DownloadSource, detailed = false) =>
+    simulationReport(from, words, { days: 'Answers of a – b.', detailed });
+  const three = source(
+    pair('a', { share: 40 }),
+    pair('b', { share: 10, tries: 1 }),
+    pair('c', { stage: 'tofu' }),
+  );
 
-  it('averages a stage, with its weakest question first', () => {
-    const { sections, tries } = report(
-      source(
-        pair('a', { share: 40 }),
-        pair('b', { share: 10, tries: 1 }),
-        pair('c', { stage: 'tofu' }),
-      ),
-    );
-    expect(sections.map((s) => s.heading)).toEqual([
-      'How many agents chose you?',
-      'How many agents remember you?',
+  it('says first what was simulated', () => {
+    expect(report(three).scope).toEqual([
+      { label: 'Prompts', value: '3' },
+      { label: 'Countries', value: 'United States (3)' },
+      { label: 'Topics', value: 'Shoes (3)' },
+      { label: 'Stages', value: 'Choose (BOFU) (2), Learn (TOFU) (1)' },
+      { label: 'AI platforms', value: 'ChatGPT' },
+      { label: 'Agents', value: '2 agents, 1 persona' },
     ]);
+  });
+
+  it('opens a stage with counts, its weakest prompt first', () => {
+    const { sections, tries, all, how } = report(three);
+    expect(sections.map((s) => s.heading)).toEqual(['Choose (BOFU)', 'Learn (TOFU)']);
     const [choose] = sections;
-    expect([choose.share, choose.shareLabel]).toEqual(['25%', 'chose you']);
-    expect(choose.note).toContain('2 results');
+    expect(choose.headline).toBe('You were chosen in 50 of 200 decisions.');
+    expect(choose.detail).toBe(
+      '100 agents read 2 prompts on 1 AI platform. Those decisions came from 38 different agents. Strongest competitor: Rival Inc, 120 times.',
+    );
+    expect(choose.brandsNote).toContain('2 results');
     expect(choose.brands.map((b) => [b.label, b.value, b.own])).toEqual([
       ['Rival Inc', '60%', false],
       ['Our Shop', '25%', true],
@@ -216,10 +261,23 @@ describe('the report', () => {
       ['75%', 100],
       ['25%', 100 / 3],
     ]);
-    expect(choose.questions.map((q) => [q.text, q.share, q.rival])).toEqual([
-      ['Question b', '10%', 'Rival Inc, 60% on ChatGPT'],
-      ['Question a', '40%', 'Rival Inc, 60% on ChatGPT'],
+    const [weakest] = choose.tables;
+    expect(weakest.heading).toBe('Your prompts, weakest first');
+    expect(weakest.groups[0].lines).toEqual([
+      {
+        text: 'Question b',
+        scope: 'Shoes · United States · Tag: winter',
+        cells: [{ value: '10%', share: 10 }],
+        last: 'Rival Inc, 60% on ChatGPT',
+      },
+      {
+        text: 'Question a',
+        scope: 'Shoes · United States · Demand: low · Tag: winter',
+        cells: [{ value: '40%', share: 40 }],
+        last: 'Rival Inc, 60% on ChatGPT',
+      },
     ]);
+    expect([all, how]).toEqual([null, null]);
     expect(tries).toEqual([
       {
         question: 'Question b · ChatGPT',
@@ -228,5 +286,20 @@ describe('the report', () => {
         verdict: 'The difference is clear.',
       },
     ]);
+  });
+
+  it('has topics, personas and every prompt by stage when it is the detailed one', () => {
+    const { sections, all, how } = report(three, true);
+    expect(sections[0].tables.map((table) => table.heading)).toEqual(['Topics', 'Personas']);
+    expect(sections[0].tables[0].groups[0].lines[0].cells).toEqual([{ value: '25%', share: 25 }]);
+    expect(sections[0].tables[1].groups[0].lines[0].last).toContain('Waterproof');
+    // No persona was read at that stage.
+    expect(sections[1].tables.map((table) => table.heading)).toEqual(['Topics']);
+    expect(all!.groups.map((g) => [g.band, g.lines.map((l) => l.text)])).toEqual([
+      ['Choose (BOFU) · chose you', ['Question a', 'Question b']],
+      ['Learn (TOFU) · remember you', ['Question c']],
+    ]);
+    expect(all!.groups[0].lines[0].last).toBe("Your page wasn't used");
+    expect(how).toContain('fixed rules');
   });
 });

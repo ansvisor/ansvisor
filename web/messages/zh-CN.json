@@ -24193,7 +24193,7 @@
     },
     "download": {
       "button": "全部下载",
-      "report": "报告（PDF）",
+      "report": "简短报告（PDF）",
       "reportHint": "简短易读，便于分享。",
       "noPdf": "PDF 暂时无法显示此语言的文字。Excel 文件包含全部内容。",
       "table": "全部数据（Excel）",
@@ -24205,7 +24205,6 @@
       "average": "{count, plural, other {# 个结果}}的平均值：每个 Prompt 在每个 AI 平台上。",
       "reasons": "最常见的原因",
       "questions": "您的 Prompt（由弱到强）",
-      "you": "您",
       "notHere": "（见 Excel 文件）",
       "sheets": {
         "about": "说明",
@@ -24248,8 +24247,23 @@
         "country": "国家/地区",
         "last": "最近模拟",
         "times": "次数",
-        "dates": "日期"
-      }
+        "dates": "日期",
+        "tag": "标签",
+        "demand": "需求"
+      },
+      "detailed": "详细报告（PDF）",
+      "detailedHint": "主题、画像，以及每个 Prompt 和对应页面。",
+      "countries": "国家/地区",
+      "stages": "阶段",
+      "agents": "智能体",
+      "agentsOf": "{agents} 个智能体，{personas} 个画像",
+      "allPrompts": "所有 Prompt",
+      "allPromptsNote": "按阶段分组，并列出回答使用的您的页面。",
+      "stopped": "是什么阻止了他们？",
+      "howTitle": "这是如何计算的？",
+      "how": "我们阅读了每个 AI 平台的真实回答。{agents} 个智能体由 {personas} 个画像生成，每个智能体按自己的优先级给品牌打分。做决定的不是 AI，而是始终一致的固定规则。",
+      "demandIs": "需求：{level}",
+      "tagIs": "标签：{tags}"
     },
     "path": {
       "title": "逐个查看智能体",

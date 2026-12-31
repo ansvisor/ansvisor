@@ -1,8 +1,16 @@
 import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
-import { average, RESULT_STAGES, type ResultRow, type ResultStage } from './results';
+import {
+  cellsOf,
+  platformNames,
+  scopeText,
+  type DemandById,
+  type FileWords,
+  type PromptTable,
+} from './prompt-table';
+import { average, RESULT_STAGES, type ResultRow } from './results';
 import { orderPlatforms } from './setup';
-import { wordedReason, type SimulationText } from './words';
+import { wordedReason } from './words';
 
 /** A prompt that was simulated: its latest results, and every run's day. */
 export interface HistoryRow {
@@ -38,16 +46,13 @@ export const inPlatformOrder = (results: readonly ResultRow[]) =>
     (id) => results.find((r) => r.platform === id)!,
   );
 
-interface Words {
-  t: SimulationText;
-  country: (region: string) => string;
-  day: (at: string) => string;
-}
+export type HistoryWords = FileWords & { day: (at: string) => string };
 
 /** The list as a sheet: a row for each prompt on each platform. */
 export function historyWorkbook(
   rows: HistoryRow[],
-  { t, country, day }: Words,
+  demands: DemandById,
+  { t, country, demand, day }: HistoryWords,
   { rightToLeft = false } = {},
 ): Sheet<Blob>[] {
   const columns: [string, number][] = [
@@ -55,6 +60,8 @@ export function historyWorkbook(
     [t('download.columns.topic'), 24],
     [t('download.columns.country'), 20],
     [t('download.columns.stage'), 20],
+    [t('download.columns.tag'), 20],
+    [t('download.columns.demand'), 14],
     [t('results.ownPage'), 44],
     [t('download.columns.platform'), 22],
     [t('download.columns.measure'), 28],
@@ -78,6 +85,8 @@ export function historyWorkbook(
             r.topic?.name ?? null,
             r.regions.map(country).join('; '),
             t(`results.stages.${r.stage}`),
+            r.tags.join('; '),
+            demands[r.promptKey] ? demand(demands[r.promptKey]) : null,
             r.page.pages[0]?.url ?? null,
             platformLabel(r.platform),
             t(`results.${r.stage}.you`),
@@ -93,53 +102,34 @@ export function historyWorkbook(
   ] as Sheet<Blob>[];
 }
 
-/** A table of prompts with a column for each platform, as the PDF draws it. */
-export interface PromptTable {
-  heading: string;
-  note: string;
-  platforms: string[];
-  /** The heading of the last column. */
-  last: string;
-  rows: {
-    text: string;
-    /** Topic and countries. */
-    scope: string;
-    cells: ({ value: string; share: number } | null)[];
-    last: string;
-  }[];
-}
-
 /** The list as tables, one for each stage: each stage measures something else. */
 export function historyTables(
   rows: HistoryRow[],
-  { t, country, day }: Words,
-  percent: (share: number) => string,
+  demands: DemandById,
+  words: HistoryWords,
 ): PromptTable[] {
+  const { t, percent, day } = words;
   const platforms = orderPlatforms([
     ...new Set(rows.flatMap((r) => r.results.map((one) => one.platform))),
   ]);
-  const tableOf = (stage: ResultStage): PromptTable[] => {
+  return RESULT_STAGES.flatMap((stage) => {
     const list = rows.filter((r) => r.results[0].stage === stage);
     if (!list.length) return [];
+    const lines = list.map(({ results, dates }) => ({
+      text: results[0].text,
+      scope: scopeText(results[0], words, demands),
+      cells: cellsOf(platforms, (id) => results.find((r) => r.platform === id)?.share, percent),
+      last: day(dates[0]),
+    }));
     return [
       {
         heading: t(`results.stages.${stage}`),
         note: t(`results.${stage}.question`),
-        platforms: platforms.map((id) => platformLabel(id)),
+        first: t('results.questionColumn'),
+        platforms: platformNames(platforms),
         last: t('download.columns.last'),
-        rows: list.map(({ results, dates }) => ({
-          text: results[0].text,
-          scope: [results[0].topic?.name, ...results[0].regions.map(country)]
-            .filter(Boolean)
-            .join(' · '),
-          cells: platforms.map((id) => {
-            const row = results.find((r) => r.platform === id);
-            return row ? { value: percent(row.share), share: row.share } : null;
-          }),
-          last: day(dates[0]),
-        })),
+        groups: [{ band: null, lines }],
       },
     ];
-  };
-  return RESULT_STAGES.flatMap(tableOf);
+  });
 }

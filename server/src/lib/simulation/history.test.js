@@ -46,7 +46,7 @@ const row = (id, over = {}) => ({
   id,
   needs: NEEDS,
   topics: null,
-  prompts: { regions: ['TR'], is_active: true },
+  prompts: { regions: ['TR'], tags: ['x'], is_active: true },
   ...over,
 });
 const dbOf = (page, predictions) => {
@@ -67,7 +67,11 @@ it('has each prompt once, with its latest results and every date', async () => {
     ['chatgpt-web', 0, 'ACME'],
     ['gemini-web', 0, 'ACME'],
   ]);
-  expect(rows[0].results[0]).toMatchObject({ regions: ['TR'], reason: { key: 'absent' } });
+  expect(rows[0].results[0]).toMatchObject({
+    regions: ['TR'],
+    tags: ['x'],
+    reason: { key: 'absent' },
+  });
   expect(next).toBe(1);
   expect(db.rpc.mock.calls[0][1]).toMatchObject({ p_brand_id: 'b1', p_search: 'boots' });
 });

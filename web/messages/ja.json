@@ -24238,7 +24238,7 @@
     },
     "download": {
       "button": "すべてダウンロード",
-      "report": "レポート（PDF）",
+      "report": "短いレポート（PDF）",
       "reportHint": "短く読みやすく、共有に向いています。",
       "noPdf": "PDFではこの言語の文字をまだ表示できません。Excelファイルにすべて入っています。",
       "table": "すべての数値（Excel）",
@@ -24250,7 +24250,6 @@
       "average": "{count, plural, other {#件の結果}}の平均：各Prompt、各AIプラットフォーム。",
       "reasons": "よくある理由",
       "questions": "Prompt（弱い順）",
-      "you": "自社",
       "notHere": "（Excelファイルを参照）",
       "sheets": {
         "about": "概要",
@@ -24293,8 +24292,23 @@
         "country": "国",
         "last": "最終シミュレーション",
         "times": "回数",
-        "dates": "日付"
-      }
+        "dates": "日付",
+        "tag": "タグ",
+        "demand": "需要"
+      },
+      "detailed": "詳しいレポート（PDF）",
+      "detailedHint": "トピック、ペルソナ、各Promptとそのページ。",
+      "countries": "国",
+      "stages": "ステージ",
+      "agents": "エージェント",
+      "agentsOf": "エージェント{agents}人、ペルソナ{personas}種類",
+      "allPrompts": "すべてのPrompt",
+      "allPromptsNote": "ステージごとに、回答が使った自社ページと一緒に表示します。",
+      "stopped": "何が妨げになりましたか？",
+      "howTitle": "どのように計算しましたか？",
+      "how": "各AIプラットフォームの実際の回答を読みました。{personas}種類のペルソナから{agents}人のエージェントを作り、それぞれが自分の優先順位でブランドに点数を付けました。決めたのはAIではなく、いつも同じように動く決まったルールです。",
+      "demandIs": "需要: {level}",
+      "tagIs": "タグ: {tags}"
     },
     "path": {
       "title": "エージェントを一人ずつ見る",

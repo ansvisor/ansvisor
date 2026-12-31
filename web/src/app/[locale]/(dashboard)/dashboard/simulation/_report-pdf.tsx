@@ -1,9 +1,9 @@
-import { type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Document, Font, Image, Page, pdf, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { withInter } from '@/lib/pdf-font';
 import { pdfCanPrint } from '@/lib/reports/comment';
 import type { ReportBar, SimulationReport } from '@/lib/simulation/download';
-import type { PromptTable } from '@/lib/simulation/history';
+import type { PromptTable, TableLine } from '@/lib/simulation/prompt-table';
 import { reportLook, type ReportBranding } from '@/lib/white-label/kit';
 
 /**
@@ -29,12 +29,9 @@ const styles = StyleSheet.create({
   subtitle: { color: MUTED, marginTop: 4 },
   rule: { height: 2, marginTop: 10, marginBottom: 12 },
   note: { fontSize: 9, color: MUTED, lineHeight: 1.45 },
-  section: { marginTop: 18 },
-  heading: { fontSize: 13, fontWeight: 700, marginBottom: 6 },
-  small: { fontSize: 11, fontWeight: 700, marginTop: 12, marginBottom: 6 },
-  share: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginBottom: 2 },
-  number: { fontSize: 26, fontWeight: 700 },
-  numberLabel: { fontSize: 11, marginBottom: 4 },
+  heading: { fontSize: 15, fontWeight: 700, marginBottom: 4 },
+  small: { fontSize: 11, fontWeight: 700, marginBottom: 3 },
+  headline: { fontSize: 13, fontWeight: 700, marginTop: 4, marginBottom: 3 },
   bar: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   barLabel: { width: 190, paddingRight: 8 },
   track: { flex: 1, height: 6, backgroundColor: '#f3f4f6', borderRadius: 3 },
@@ -46,8 +43,12 @@ const styles = StyleSheet.create({
     borderBottomColor: BORDER,
     paddingVertical: 5,
   },
-  block: { marginTop: 22, borderTopWidth: 1.5, borderTopColor: TEXT, paddingTop: 10 },
-  band: {
+  block: { marginTop: 26, borderTopWidth: 1.5, borderTopColor: TEXT, paddingTop: 12 },
+  inside: { marginTop: 18 },
+  scope: { marginTop: 14, backgroundColor: '#f9fafb', borderRadius: 6, padding: 10 },
+  scopeLine: { flexDirection: 'row', marginVertical: 2 },
+  scopeLabel: { width: 90, color: MUTED },
+  columns: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#f3f4f6',
@@ -55,10 +56,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   column: { fontSize: 8, color: MUTED },
+  band: {
+    fontSize: 9,
+    fontWeight: 700,
+    backgroundColor: '#e5e7eb',
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+  },
   cell: { alignItems: 'center', textAlign: 'center' },
-  last: { width: 64, textAlign: 'right' },
+  last: { width: 110, paddingLeft: 8, textAlign: 'left' },
   pill: { borderRadius: 8, paddingVertical: 2, paddingHorizontal: 7, fontSize: 9 },
-  head: { fontSize: 8, fontWeight: 700, color: MUTED },
   footer: {
     position: 'absolute',
     bottom: 24,
@@ -77,11 +84,8 @@ const styles = StyleSheet.create({
 /** The report's own headings. */
 export interface ReportPdfLabels {
   reasons: string;
-  questions: string;
-  question: string;
-  share: string;
-  rival: string;
   tries: string;
+  how: string;
   /** Stands for a text whose letters the font has no shapes for. */
   notHere: string;
 }
@@ -102,13 +106,6 @@ function Bars({ bars, accent }: { bars: ReportBar[]; accent: string }) {
     </View>
   ));
 }
-
-/** A heading that never stays alone at the bottom of a page. */
-const Small = ({ children }: { children: ReactNode }) => (
-  <Text style={styles.small} minPresenceAhead={40}>
-    {children}
-  </Text>
-);
 
 /** Every text of the report the font can draw; `instead` for the others. */
 function printable<T>(value: T, instead: string): T {
@@ -185,6 +182,113 @@ function Frame({
   );
 }
 
+/** A stronger tint: chosen more often. */
+const tint = (share: number) =>
+  share >= 40 ? '#fcd34d' : share >= 20 ? '#fde68a' : share >= 5 ? '#fef3c7' : '#f3f4f6';
+
+/** Platforms an upright page has room for. */
+const UPRIGHT = 4;
+const isWide = (tables: PromptTable[]) => tables.some((t) => t.platforms.length > UPRIGHT);
+/** A platform's column: all the same, however many there are. */
+const cellWidth = (count: number) => (count > UPRIGHT ? Math.min(58, 480 / count) : 58);
+
+/** Letters of the last column's width: an address is one long word, cut after a slash or a dash. */
+const ADDRESS = 22;
+function cutAddress(text: string): string {
+  if (text.includes(' ') || text.length <= ADDRESS) return text;
+  const lines = [''];
+  for (const piece of text.match(/[^/-]+[/-]*|[/-]+/g) ?? []) {
+    if (lines.at(-1)!.length + piece.length > ADDRESS && lines.at(-1)) lines.push('');
+    let rest = lines.pop()! + piece;
+    for (; rest.length > ADDRESS; rest = rest.slice(ADDRESS)) lines.push(rest.slice(0, ADDRESS));
+    lines.push(rest);
+  }
+  return lines.join('\n');
+}
+
+/** The big heading of a part: a strong line over it, and what it tells under it. */
+const PartHeading = ({ heading, note }: { heading: string; note?: string }) => (
+  <>
+    <Text style={styles.heading}>{heading}</Text>
+    {note && <Text style={[styles.note, { marginBottom: 6 }]}>{note}</Text>}
+  </>
+);
+
+function Line({ line, width, last }: { line: TableLine; width: number; last: boolean }) {
+  return (
+    <View style={[styles.row, { paddingHorizontal: 6 }]} wrap={false}>
+      <View style={{ flex: 1, paddingRight: 8 }}>
+        <Text>{line.text}</Text>
+        {line.scope !== '' && (
+          <Text style={[styles.note, { fontSize: 8, marginTop: 1 }]}>{line.scope}</Text>
+        )}
+      </View>
+      {line.cells.map((cell, at) => (
+        <View key={at} style={[styles.cell, { width }]}>
+          {cell ? (
+            <Text style={[styles.pill, { backgroundColor: tint(cell.share) }]}>{cell.value}</Text>
+          ) : (
+            <Text style={styles.note}>–</Text>
+          )}
+        </View>
+      ))}
+      {last && (
+        <Text style={[styles.last, styles.note, { fontSize: 8 }]}>{cutAddress(line.last)}</Text>
+      )}
+    </View>
+  );
+}
+
+/** A table with a column for each platform: a part of its own, or inside one. */
+function TableView({ table, inside = false }: { table: PromptTable; inside?: boolean }) {
+  const width = cellWidth(table.platforms.length);
+  const last = table.last !== null;
+  const band = (text: string | null) => text !== null && <Text style={styles.band}>{text}</Text>;
+  const line = (one: TableLine | undefined) => one && <Line line={one} width={width} last={last} />;
+  return (
+    <View style={inside ? styles.inside : styles.block}>
+      {/* The heading and its columns stay with the first line, and so does a band. */}
+      <View wrap={false}>
+        {inside ? (
+          <>
+            <Text style={styles.small}>{table.heading}</Text>
+            <Text style={[styles.note, { marginBottom: 6 }]}>{table.note}</Text>
+          </>
+        ) : (
+          <PartHeading heading={table.heading} note={table.note} />
+        )}
+        <View style={styles.columns}>
+          <Text style={[styles.column, { flex: 1 }]}>{table.first}</Text>
+          {table.platforms.map((name) => (
+            <Text
+              key={name}
+              style={[styles.column, styles.cell, { width, fontSize: width < 50 ? 6.5 : 8 }]}
+            >
+              {name}
+            </Text>
+          ))}
+          {last && <Text style={[styles.column, styles.last]}>{table.last}</Text>}
+        </View>
+        {band(table.groups[0].band)}
+        {line(table.groups[0].lines[0])}
+      </View>
+      {table.groups.map((group, i) => (
+        <View key={i}>
+          {i > 0 && (
+            <View wrap={false}>
+              {band(group.band)}
+              {line(group.lines[0])}
+            </View>
+          )}
+          {group.lines.slice(1).map((one, at) => (
+            <Fragment key={at}>{line(one)}</Fragment>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function ReportPdf({
   report: given,
   labels,
@@ -196,49 +300,53 @@ function ReportPdf({
   branding: ReportBranding | null;
   fontFamily: string;
 }) {
-  const report = printable(given, labels.notHere);
+  const { scope, sections, all, tries, how, ...frame } = printable(given, labels.notHere);
   const look = reportLook(branding);
   return (
-    <Frame {...report} branding={branding} fontFamily={fontFamily}>
-      {report.sections.map((section) => (
-        <View key={section.heading} style={styles.section}>
+    <Frame
+      {...frame}
+      branding={branding}
+      fontFamily={fontFamily}
+      wide={isWide(sections.flatMap((s) => s.tables))}
+    >
+      <View style={styles.scope} wrap={false}>
+        {scope.map(({ label, value }) => (
+          <View key={label} style={styles.scopeLine}>
+            <Text style={styles.scopeLabel}>{label}</Text>
+            <Text style={{ flex: 1 }}>{value}</Text>
+          </View>
+        ))}
+      </View>
+
+      {sections.map((section) => (
+        <View key={section.heading} style={styles.block}>
           <View wrap={false}>
-            <Text style={styles.heading}>{section.heading}</Text>
-            <View style={styles.share}>
-              <Text style={[styles.number, { color: look.textAccent }]}>{section.share}</Text>
-              <Text style={styles.numberLabel}>{section.shareLabel}</Text>
-            </View>
-            <Text style={[styles.note, { marginBottom: 8 }]}>{section.note}</Text>
+            <PartHeading heading={section.heading} note={section.note} />
+            <Text style={[styles.headline, { color: look.textAccent }]}>{section.headline}</Text>
+            <Text style={[styles.note, { marginBottom: 10 }]}>{section.detail}</Text>
             <Bars bars={section.brands} accent={look.accent} />
+            <Text style={styles.note}>{section.brandsNote}</Text>
           </View>
           {section.reasons.length > 0 && (
-            <View wrap={false}>
-              <Small>{labels.reasons}</Small>
+            <View style={styles.inside} wrap={false}>
+              <Text style={[styles.small, { marginBottom: 6 }]}>{labels.reasons}</Text>
               <Bars bars={section.reasons} accent={look.accent} />
             </View>
           )}
-          <Small>{labels.questions}</Small>
-          <View style={styles.row} minPresenceAhead={30}>
-            <Text style={[styles.head, { flex: 1 }]}>{labels.question}</Text>
-            <Text style={[styles.head, { width: 60, textAlign: 'right' }]}>{labels.share}</Text>
-            <Text style={[styles.head, { width: 170, paddingLeft: 16 }]}>{labels.rival}</Text>
-          </View>
-          {section.questions.map((q, i) => (
-            <View key={i} style={styles.row} wrap={false}>
-              <Text style={{ flex: 1 }}>{q.text}</Text>
-              <Text style={{ width: 60, textAlign: 'right', fontWeight: 700 }}>{q.share}</Text>
-              <Text style={{ width: 170, paddingLeft: 16, color: MUTED }}>{q.rival}</Text>
-            </View>
+          {section.tables.map((table) => (
+            <TableView key={table.heading} table={table} inside />
           ))}
         </View>
       ))}
 
-      {report.tries.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.heading} minPresenceAhead={60}>
-            {labels.tries}
-          </Text>
-          {report.tries.map((made, i) => (
+      {all && <TableView table={all} />}
+
+      {tries.length > 0 && (
+        <View style={styles.block}>
+          <View minPresenceAhead={60}>
+            <PartHeading heading={labels.tries} />
+          </View>
+          {tries.map((made, i) => (
             <View key={i} style={styles.row} wrap={false}>
               <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text>{made.question}</Text>
@@ -252,60 +360,14 @@ function ReportPdf({
           ))}
         </View>
       )}
+
+      {how && (
+        <View style={styles.block} wrap={false}>
+          <PartHeading heading={labels.how} />
+          <Text style={[styles.note, { color: TEXT }]}>{how}</Text>
+        </View>
+      )}
     </Frame>
-  );
-}
-
-/** A stronger tint: chosen more often. */
-const tint = (share: number) =>
-  share >= 40 ? '#fcd34d' : share >= 20 ? '#fde68a' : share >= 5 ? '#fef3c7' : '#f3f4f6';
-
-/** Platforms an upright page has room for. */
-const UPRIGHT = 5;
-/** A platform's column: all the same, however many there are. */
-const cellWidth = (count: number) => (count > UPRIGHT ? Math.min(58, 480 / count) : 58);
-
-/** Prompts with a column for each platform. */
-function PromptTableView({ table, question }: { table: PromptTable; question: string }) {
-  const width = cellWidth(table.platforms.length);
-  return (
-    <View style={styles.block}>
-      <View wrap={false} minPresenceAhead={60}>
-        <Text style={styles.heading}>{table.heading}</Text>
-        <Text style={[styles.note, { marginBottom: 6 }]}>{table.note}</Text>
-        <View style={styles.band}>
-          <Text style={[styles.column, { flex: 1 }]}>{question}</Text>
-          {table.platforms.map((name) => (
-            <Text key={name} style={[styles.column, styles.cell, { width }]}>
-              {name}
-            </Text>
-          ))}
-          <Text style={[styles.column, styles.last]}>{table.last}</Text>
-        </View>
-      </View>
-      {table.rows.map((row, i) => (
-        <View key={i} style={[styles.row, { paddingHorizontal: 6 }]} wrap={false}>
-          <View style={{ flex: 1, paddingRight: 8 }}>
-            <Text>{row.text}</Text>
-            {row.scope !== '' && (
-              <Text style={[styles.note, { fontSize: 8, marginTop: 1 }]}>{row.scope}</Text>
-            )}
-          </View>
-          {row.cells.map((cell, at) => (
-            <View key={at} style={[styles.cell, { width }]}>
-              {cell ? (
-                <Text style={[styles.pill, { backgroundColor: tint(cell.share) }]}>
-                  {cell.value}
-                </Text>
-              ) : (
-                <Text style={styles.note}>–</Text>
-              )}
-            </View>
-          ))}
-          <Text style={[styles.last, styles.note]}>{row.last}</Text>
-        </View>
-      ))}
-    </View>
   );
 }
 
@@ -320,21 +382,17 @@ export interface TablesReport {
 /** A list of prompts as a PDF. */
 export const tablesPdf = (
   given: TablesReport,
-  labels: { question: string; notHere: string },
+  /** Stands for a text whose letters the font has no shapes for. */
+  notHere: string,
   branding: ReportBranding | null,
   fontDir = '/fonts',
 ): Promise<Blob> =>
   withInter('SimulationInter', fontDir, (fontFamily) => {
-    const { tables, ...report } = printable(given, labels.notHere);
+    const { tables, ...report } = printable(given, notHere);
     return pdf(
-      <Frame
-        {...report}
-        branding={branding}
-        fontFamily={fontFamily}
-        wide={tables.some((table) => table.platforms.length > UPRIGHT)}
-      >
+      <Frame {...report} branding={branding} fontFamily={fontFamily} wide={isWide(tables)}>
         {tables.map((table) => (
-          <PromptTableView key={table.heading} table={table} question={labels.question} />
+          <TableView key={table.heading} table={table} />
         ))}
       </Frame>,
     ).toBlob();
