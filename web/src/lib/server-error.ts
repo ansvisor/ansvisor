@@ -40,6 +40,8 @@ export const SERVER_ERROR_CODES = [
   'weekly_not_allowed',
   // A trial's right that is used up (lib/account-trial.ts).
   'trial_right',
+  // What a trial keeps closed until the plan starts.
+  'trial_closed',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number];
 

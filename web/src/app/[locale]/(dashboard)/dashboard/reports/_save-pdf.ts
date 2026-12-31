@@ -2,6 +2,7 @@ import { noteExport } from '@/lib/activity-log/note-transfer';
 import type { Report } from '@/lib/actions/reports';
 import { reportFileName, type ReportBranding } from '@/lib/white-label/kit';
 import { pdfImage } from '@/lib/white-label/pdf-image';
+import { saveBlob } from '@/lib/download';
 
 /**
  * Draws a saved report as a vector PDF (@react-pdf/renderer) and saves it, in
@@ -20,11 +21,6 @@ export async function saveReportPdf(report: Report, kit: ReportBranding | null):
   ]);
   const blob = await reportPdf(report, kit && { ...kit, logo, clientLogo });
 
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = reportFileName(kit, report.payload.brandName, report.dateTo);
-  a.click();
-  URL.revokeObjectURL(url);
+  saveBlob(blob, reportFileName(kit, report.payload.brandName, report.dateTo));
   noteExport(report.brandId, 'reports', 'pdf');
 }

@@ -303,6 +303,7 @@
   },
   "serverErrors": {
     "trial_right": "Ten limit w okresie próbnym został wykorzystany. Skontaktuj się z nami po więcej.",
+    "trial_closed": "To otworzy się, gdy rozpocznie się twój plan. Napisz do nas, aby go uruchomić.",
     "invalid": "Nie udało się: coś w danych jest nieprawidłowe. Sprawdź je i spróbuj ponownie.",
     "too_large": "Plik jest zbyt duży. Spróbuj użyć mniejszego.",
     "too_long": "Tekst jest zbyt długi. Skróć go i spróbuj ponownie.",

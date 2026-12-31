@@ -184,6 +184,8 @@ function accessValues(
     addedPrompts: rights.addedPrompts,
     contents: rights.contents,
     chatQuestions: rights.chatQuestions,
+    // Files and reports made in the app; the plan features below are its big exports.
+    ...(closed.includes('exports') && { filesClosed: true as const }),
   };
   const withheld = new Set(closed.flatMap((c) => CLOSED_FEATURES[c] ?? []));
   if (closed.includes('daily')) for (const job of DAILY_JOBS) jobs[job] = { enabled: false };

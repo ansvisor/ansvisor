@@ -152,6 +152,7 @@ import {
   channelName,
   socialChannelSummaries,
 } from '@/lib/citations/social-channels';
+import { saveBlob } from '@/lib/download';
 import { ChangeTab, type ChangeView } from './_change-tab';
 import { GoogleVsAiTab } from './_google-vs-ai-tab';
 
@@ -389,15 +390,7 @@ function triggerDownload(csv: string, filename: string) {
     type: 'text/csv;charset=utf-8;',
   });
 
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement('a');
-
-  link.href = url;
-  link.download = filename;
-  link.click();
-
-  URL.revokeObjectURL(url);
+  saveBlob(blob, filename);
 }
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;

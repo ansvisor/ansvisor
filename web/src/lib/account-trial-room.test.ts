@@ -7,6 +7,7 @@ import { PLANS } from '@/config/plans';
 const db = vi.hoisted(() => ({
   count: 0 as number | null,
   error: null as unknown,
+  org: null as unknown,
   calls: [] as unknown[][],
 }));
 vi.mock('@/lib/supabase/admin', () => ({
@@ -15,6 +16,7 @@ vi.mock('@/lib/supabase/admin', () => ({
       const query = {
         select: () => query,
         eq: (...args: unknown[]) => (db.calls.push([table, ...args]), query),
+        maybeSingle: async () => ({ data: db.org, error: db.error }),
         gte: async (...args: unknown[]) => (
           db.calls.push([table, ...args]),
           { count: db.count, error: db.error }
@@ -25,7 +27,8 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 
-const { trialPromptRoom, trialQuestionRoom } = await import('./account-trial-room');
+const { trialFilesClosed, trialPromptRoom, trialQuestionRoom } =
+  await import('./account-trial-room');
 
 const since = '2027-01-05T09:00:00.000Z';
 const limits = {
@@ -65,5 +68,17 @@ describe('a trial’s own rights', () => {
   it('never reads a failure as room', async () => {
     db.error = { message: 'down' };
     await expect(trialPromptRoom(limits, 'org-1')).rejects.toThrow('down');
+  });
+
+  it('saves no files only where staff closed them, on Enterprise', async () => {
+    const trial = { ...limits.trial, filesClosed: true };
+    db.org = { plan: 'enterprise', plan_overrides: { trial } };
+    expect(await trialFilesClosed('org-1')).toBe(true);
+    db.org = { plan: 'enterprise', plan_overrides: { trial: limits.trial } };
+    expect(await trialFilesClosed('org-1')).toBe(false);
+    db.org = { plan: 'growth', plan_overrides: { trial } };
+    expect(await trialFilesClosed('org-1')).toBe(false);
+    db.error = { message: 'down' };
+    await expect(trialFilesClosed('org-1')).rejects.toThrow('down');
   });
 });

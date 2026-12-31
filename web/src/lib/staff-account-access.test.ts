@@ -68,12 +68,22 @@ describe('a trial', () => {
       addedPrompts: 50,
       contents: 3,
       chatQuestions: 20,
+      filesClosed: true,
     });
     for (const closed of ['ai_agent', 'api_access', 'answer_export', 'warehouse_export'] as const) {
       expect(PLANS.enterprise.limits.features).toContain(closed);
       expect(limits.features).not.toContain(closed);
     }
     expect(limits.features).toContain('prompt_suggestions');
+  });
+
+  it('saves files once staff open data exports', () => {
+    const open = accessColumns(
+      row(),
+      { ...trial, closed: trial.closed.filter((c) => c !== 'exports') },
+      START,
+    );
+    expect(accountTrialOf(open.plan_overrides)).not.toHaveProperty('filesClosed');
   });
 
   it('turns the daily jobs off, but not sentiment', () => {
