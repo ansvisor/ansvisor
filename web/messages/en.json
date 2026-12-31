@@ -15372,7 +15372,8 @@
           "optimizeGiven": {
             "title": "Optimize {page}",
             "reason": "The page your Content plan picked",
-            "reasonCited": "The page AI engines cite for this prompt"
+            "reasonCited": "The page AI engines cite for this prompt",
+            "reasonFits": "A page of yours that fits this prompt"
           },
           "optimizeInstead": {
             "title": "Optimize {page} instead",
@@ -24472,6 +24473,155 @@
       "left": "Not compared: {count}. They weren't in that simulation, or their personas or our rules have changed since.",
       "unclear": "Unclear",
       "help": "The same personas read the AI answers of both dates. A difference counts from 5 points, and only where the two likely ranges are apart."
+    },
+    "answerPath": {
+      "title": "The way into the answers",
+      "open": "See how",
+      "openOne": "See how: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {doesn't} other {don't}} name you here.",
+        "passing": "{platforms} only {count, plural, one {mentions} other {mention}} you in passing.",
+        "next": "Below you see what people ask next, what AI searched for, and what you can do about it."
+      },
+      "nothing": "Every AI platform you picked says more than your name here.",
+      "nothingNext": "There is nothing to do on this screen. Pick another prompt.",
+      "list": {
+        "title": "Prompts that leave you out",
+        "help": "At least one of the AI platforms you picked doesn't name you in its answers.",
+        "all": "Show all {count}"
+      },
+      "card": {
+        "questions": "What people ask next",
+        "questionsCount": "{count, plural, one {# question} other {# questions}}",
+        "questionsPresent": "{count, plural, one {# question} other {# questions}}. You track {tracked} and are in the answers to {present}.",
+        "searches": "AI's searches not found on your pages",
+        "searchesOf": "{count} of {total}",
+        "move": "Suggested step"
+      },
+      "rival": "Most named competitor: {name}",
+      "questions": {
+        "title": "1. What do people ask next?",
+        "help": "The questions ChatGPT suggested under its answers in the last 30 days. The other platforms don't share theirs. You count as there when an answer names you or cites your site.",
+        "none": "ChatGPT suggested no questions here in the last 30 days.",
+        "answers": "{count, plural, one {# answer} other {# answers}} in the last 7 days",
+        "untracked": "You don't track this question, so we haven't looked at its answers yet.",
+        "first": "The first answers come overnight.",
+        "waiting": "Your plan is full. It starts once you make room for it.",
+        "noAnswers": "No answers in the last 7 days.",
+        "present": "You're there: {present} of {total}",
+        "absent": "You're not there",
+        "tracked": "Tracked",
+        "waitingChip": "Waiting",
+        "track": "Track",
+        "trackOne": "Track: {question}",
+        "failed": "This question couldn't be tracked. Try again."
+      },
+      "searches": {
+        "title": "2. What did AI search for?",
+        "help": "ChatGPT's own searches while it wrote its answers in the last 30 days (fan-outs). The other platforms don't share theirs. We look for the words of each search on the pages Site Audit has checked.",
+        "none": "ChatGPT shared no searches here in the last 30 days.",
+        "count": "Searched for {count, plural, one {in # answer} other {in # answers}}",
+        "checked": "Looked for on {count, plural, one {the # page} other {the # pages}} Site Audit has checked. Check more pages to know more.",
+        "unchecked": "Site Audit hasn't checked your pages yet, so we can't say what your site has.",
+        "place": {
+          "here": "On this page",
+          "elsewhere": "On another page",
+          "absent": "Not on your site",
+          "unfound": "Not on the checked pages",
+          "unchecked": "Not checked"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Complete your page",
+          "hint": "Add to a page you have"
+        },
+        "article": {
+          "title": "Write one article",
+          "hint": "One text for the whole topic"
+        },
+        "sources": {
+          "title": "Be on the sites AI reads",
+          "hint": "Forums, blogs and publications"
+        }
+      },
+      "move": {
+        "title": "3. Your next step",
+        "suggested": "Suggested",
+        "unknown": "What we know doesn't clearly point to one of these. You can look at all three."
+      },
+      "reason": {
+        "pageCited": "AI already uses a page of yours here. {count, plural, one {# of its searches isn't} other {# of its searches aren't}} known to be on it.",
+        "pageFits": "You have a page that fits this prompt. {count, plural, one {# of AI's searches isn't} other {# of AI's searches aren't}} known to be on it.",
+        "article": "Of the {count, plural, one {# page} other {# pages}} we know on your site, none fits this prompt.",
+        "sources": "{share} of the sites these answers cite are forums, blogs, publications and the like."
+      },
+      "page": {
+        "add": "Add these to this page:",
+        "unchecked": "Site Audit hasn't checked this page. See first which of these it already has.",
+        "none": "We found no page of yours that fits this prompt."
+      },
+      "article": {
+        "topic": "One article can answer the {count} prompts you track in this topic. Don't write one for each question.",
+        "one": "One article can answer all of these. Don't write one for each question.",
+        "links": "Where should the article lead?",
+        "reader": {
+          "learning": "Still learning",
+          "comparing": "Comparing",
+          "ready": "Ready to buy"
+        }
+      },
+      "contents": {
+        "sections": "Sections",
+        "sectionsHelp": "These are AI's searches as they were. Turn each into a heading a person would read.",
+        "faq": "Questions and answers",
+        "faqHelp": "What people ask next. Answer each in a few sentences.",
+        "none": "There is nothing to add that we know of."
+      },
+      "draft": {
+        "page": "Prepare the draft",
+        "article": "Prepare the article",
+        "note": "It opens in the Editor. Nothing is published until you read and approve it."
+      },
+      "sources": {
+        "lead": "The sites of this kind these answers cite the most:",
+        "count": "cited in {count, plural, one {# answer} other {# answers}}",
+        "named": "You're named in {count} of {total}",
+        "unnamed": "These answers don't name you",
+        "none": "These answers cite no forum, blog or publication that we know of.",
+        "what": "What can you do?",
+        "blogs": "Ask blogs and publications to try what you offer, or to add you to their guides.",
+        "forums": "On forums, write under your own name, and only where your answer really helps.",
+        "note": "The outreach list has the pages these sites were cited for. You write to them yourself.",
+        "open": "Open the list"
+      },
+      "after": {
+        "title": "4. After you publish",
+        "measured": "The prompts you track are asked as before. You see here whether the answers start to name you.",
+        "again": "Run the simulation again if you like: the same agents read the new answers.",
+        "note": "AI writes the answers. Closing these gaps is not a promise that you'll be in them."
+      },
+      "file": {
+        "button": "Download",
+        "table": "Table (Excel)",
+        "tableHint": "Questions, searches, pages and sites in one list.",
+        "sheet": "Way into the answers",
+        "untracked": "Not tracked",
+        "types": {
+          "question": "Next question",
+          "search": "AI search",
+          "page": "Page to complete",
+          "link": "Link from the article",
+          "source": "Site AI cites"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Type",
+          "text": "Text",
+          "standing": "Where you stand",
+          "detail": "Detail"
+        }
+      }
     }
   },
   "citations": {

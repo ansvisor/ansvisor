@@ -15387,7 +15387,8 @@
           "optimizeGiven": {
             "title": "Optymalizuj stronę {page}",
             "reason": "Strona wybrana w Twoim planie treści",
-            "reasonCited": "Strona cytowana przez silniki AI dla tego Promptu"
+            "reasonCited": "Strona cytowana przez silniki AI dla tego Promptu",
+            "reasonFits": "Twoja strona pasująca do tego Promptu"
           },
           "optimizeInstead": {
             "title": "Optymalizuj zamiast tego stronę {page}",
@@ -24487,6 +24488,155 @@
       "left": "Nieporównane: {count}. Nie było ich w tamtej symulacji albo od tego czasu zmieniły się ich persony lub nasze zasady.",
       "unclear": "Niejasne",
       "help": "Te same persony czytają odpowiedzi AI z obu dat. Różnica liczy się od 5 punktów i tylko wtedy, gdy oba prawdopodobne zakresy są rozłączne."
+    },
+    "answerPath": {
+      "title": "Droga do odpowiedzi",
+      "open": "Zobacz drogę",
+      "openOne": "Zobacz drogę: {prompt}",
+      "lead": {
+        "absent": "{platforms} nie {count, plural, one {wymienia} few {wymieniają} many {wymienia} other {wymienia}} tu Twojej marki.",
+        "passing": "{platforms} tylko mimochodem {count, plural, one {wspomina} few {wspominają} many {wspomina} other {wspomina}} o Tobie.",
+        "next": "Poniżej zobaczysz, o co ludzie pytają dalej, czego szukała AI i co możesz z tym zrobić."
+      },
+      "nothing": "Każda wybrana platforma AI mówi tu więcej niż samą nazwę Twojej marki.",
+      "nothingNext": "Na tym ekranie nie ma nic do zrobienia. Wybierz inny Prompt.",
+      "list": {
+        "title": "Prompty, w których Cię brakuje",
+        "help": "Co najmniej jedna z wybranych platform AI nie wymienia Cię w odpowiedziach.",
+        "all": "Pokaż wszystkie ({count})"
+      },
+      "card": {
+        "questions": "O co ludzie pytają dalej",
+        "questionsCount": "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}",
+        "questionsPresent": "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}. Śledzone: {tracked}. Z Tobą w odpowiedziach: {present}.",
+        "searches": "Wyszukiwania AI, których nie ma na Twoich stronach",
+        "searchesOf": "{count} z {total}",
+        "move": "Sugerowany krok"
+      },
+      "rival": "Najczęściej wymieniany konkurent: {name}",
+      "questions": {
+        "title": "1. O co ludzie pytają dalej?",
+        "help": "Pytania, które ChatGPT podsuwał pod odpowiedziami w ostatnich 30 dniach. Inne platformy swoich nie udostępniają. Jesteś w odpowiedzi, gdy wymienia ona Twoją markę lub cytuje Twoją witrynę.",
+        "none": "W ostatnich 30 dniach ChatGPT nie podsunął tu żadnych pytań.",
+        "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} z ostatnich 7 dni",
+        "untracked": "Nie śledzisz tego pytania, więc nie sprawdziliśmy jeszcze odpowiedzi.",
+        "first": "Pierwsze odpowiedzi pojawią się w nocy.",
+        "waiting": "Twój plan jest pełny. Śledzenie ruszy, gdy zrobisz miejsce.",
+        "noAnswers": "Brak odpowiedzi z ostatnich 7 dni.",
+        "present": "Jesteś: {present} z {total}",
+        "absent": "Nie ma Cię",
+        "tracked": "Śledzone",
+        "waitingChip": "Czeka",
+        "track": "Śledź",
+        "trackOne": "Śledź: {question}",
+        "failed": "Nie udało się dodać tego pytania. Spróbuj ponownie."
+      },
+      "searches": {
+        "title": "2. Czego szukała AI?",
+        "help": "Wyszukiwania, które ChatGPT wykonał, pisząc odpowiedzi w ostatnich 30 dniach (fan-out). Inne platformy swoich nie udostępniają. Słów z każdego szukamy na stronach sprawdzonych przez Audyt witryny.",
+        "none": "W ostatnich 30 dniach ChatGPT nie udostępnił tu żadnych wyszukiwań.",
+        "count": "Szukane w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}}",
+        "checked": "Szukaliśmy na {count, plural, one {# stronie sprawdzonej} few {# stronach sprawdzonych} many {# stronach sprawdzonych} other {# strony sprawdzonej}} przez Audyt witryny. Sprawdź więcej stron, aby wiedzieć więcej.",
+        "unchecked": "Audyt witryny nie sprawdził jeszcze Twoich stron, więc nie możemy powiedzieć, co jest w Twojej witrynie.",
+        "place": {
+          "here": "Na tej stronie",
+          "elsewhere": "Na innej stronie",
+          "absent": "Brak w Twojej witrynie",
+          "unfound": "Brak na sprawdzonych stronach",
+          "unchecked": "Nie sprawdzono"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Uzupełnij swoją stronę",
+          "hint": "Dodaj do istniejącej strony"
+        },
+        "article": {
+          "title": "Napisz jeden artykuł",
+          "hint": "Jeden tekst na cały temat"
+        },
+        "sources": {
+          "title": "Bądź w witrynach, które czyta AI",
+          "hint": "Fora, blogi i wydawcy"
+        }
+      },
+      "move": {
+        "title": "3. Twój następny krok",
+        "suggested": "Sugerowane",
+        "unknown": "To, co wiemy, nie wskazuje jasno na żaden z tych kroków. Możesz obejrzeć wszystkie trzy."
+      },
+      "reason": {
+        "pageCited": "AI korzysta tu już z Twojej strony. Nie wiemy, czy {count, plural, one {jest na niej # jej wyszukiwanie} few {są na niej # jej wyszukiwania} many {jest na niej # jej wyszukiwań} other {jest na niej # jej wyszukiwania}}.",
+        "pageFits": "Masz stronę pasującą do tego Promptu. Nie wiemy, czy {count, plural, one {jest na niej # wyszukiwanie AI} few {są na niej # wyszukiwania AI} many {jest na niej # wyszukiwań AI} other {jest na niej # wyszukiwania AI}}.",
+        "article": "Znamy {count, plural, one {# stronę} few {# strony} many {# stron} other {# strony}} Twojej witryny i żadna nie pasuje do tego Promptu.",
+        "sources": "{share} witryn cytowanych w tych odpowiedziach to fora, blogi, wydawcy i podobne."
+      },
+      "page": {
+        "add": "Dodaj to do tej strony:",
+        "unchecked": "Audyt witryny nie sprawdził tej strony. Najpierw zobacz, co już na niej jest.",
+        "none": "Nie znaleźliśmy Twojej strony pasującej do tego Promptu."
+      },
+      "article": {
+        "topic": "Jeden artykuł może odpowiedzieć na wszystkie śledzone Prompty z tego tematu ({count}). Nie pisz osobnego do każdego pytania.",
+        "one": "Jeden artykuł może odpowiedzieć na to wszystko. Nie pisz osobnego do każdego pytania.",
+        "links": "Dokąd ma prowadzić artykuł?",
+        "reader": {
+          "learning": "Jeszcze się uczy",
+          "comparing": "Porównuje",
+          "ready": "Gotowy do zakupu"
+        }
+      },
+      "contents": {
+        "sections": "Sekcje",
+        "sectionsHelp": "To wyszukiwania AI w oryginalnym brzmieniu. Zamień każde w nagłówek, który przeczytałby człowiek.",
+        "faq": "Pytania i odpowiedzi",
+        "faqHelp": "O co ludzie pytają dalej. Odpowiedz na każde w kilku zdaniach.",
+        "none": "Nie wiemy o niczym, co trzeba dodać."
+      },
+      "draft": {
+        "page": "Przygotuj szkic",
+        "article": "Przygotuj artykuł",
+        "note": "Otworzy się w Edytorze. Nic nie zostanie opublikowane, dopóki tego nie przeczytasz i nie zatwierdzisz."
+      },
+      "sources": {
+        "lead": "Witryny tego typu najczęściej cytowane w tych odpowiedziach:",
+        "count": "cytowana w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}}",
+        "named": "Wymieniają Cię w {count} z {total}",
+        "unnamed": "Te odpowiedzi Cię nie wymieniają",
+        "none": "Te odpowiedzi nie cytują żadnego znanego nam forum, bloga ani wydawcy.",
+        "what": "Co możesz zrobić?",
+        "blogs": "Poproś blogi i wydawców, by wypróbowali Twoją ofertę lub dodali Cię do swoich poradników.",
+        "forums": "Na forach pisz pod własnym nazwiskiem i tylko tam, gdzie Twoja odpowiedź naprawdę pomaga.",
+        "note": "Lista outreach zawiera cytowane strony tych witryn. Piszesz do nich samodzielnie.",
+        "open": "Otwórz listę"
+      },
+      "after": {
+        "title": "4. Po publikacji",
+        "measured": "Śledzone Prompty są zadawane jak dotąd. Tu zobaczysz, czy odpowiedzi zaczynają Cię wymieniać.",
+        "again": "Jeśli chcesz, uruchom symulację ponownie: ci sami agenci przeczytają nowe odpowiedzi.",
+        "note": "Odpowiedzi pisze AI. Uzupełnienie tych braków nie jest obietnicą, że się w nich znajdziesz."
+      },
+      "file": {
+        "button": "Pobierz",
+        "table": "Tabela (Excel)",
+        "tableHint": "Pytania, wyszukiwania, strony i witryny na jednej liście.",
+        "sheet": "Droga do odpowiedzi",
+        "untracked": "Nieśledzone",
+        "types": {
+          "question": "Następne pytanie",
+          "search": "Wyszukiwanie AI",
+          "page": "Strona do uzupełnienia",
+          "link": "Link z artykułu",
+          "source": "Witryna cytowana przez AI"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Typ",
+          "text": "Tekst",
+          "standing": "Twoja pozycja",
+          "detail": "Szczegóły"
+        }
+      }
     }
   },
   "citations": {

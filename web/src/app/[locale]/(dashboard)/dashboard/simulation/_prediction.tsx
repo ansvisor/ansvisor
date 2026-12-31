@@ -27,6 +27,7 @@ import {
 } from '@/lib/simulation/results';
 import { reasonText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
+import { PathCard, type PathRead } from './_answer-path';
 import { PeopleCard } from './_people';
 import { OwnPageFacts } from './_own-page';
 import { PromptPicker } from './_prompt-picker';
@@ -99,10 +100,15 @@ export function PredictionView({
   onOpen,
   onBack,
   onTry,
+  path,
+  onPath,
 }: {
   brandId: string;
   row: ResultRow;
   rows: ResultRow[];
+  path: PathRead;
+  /** Goes on to the prompt's way into the answers. */
+  onPath: () => void;
   onOpen: (id: string) => void;
   onBack: () => void;
   /** Goes on to what the answers could say. */
@@ -119,6 +125,11 @@ export function PredictionView({
       </Button>
       <PromptPicker prompts={prompts} id={row.id} onPick={onOpen} />
       <Untested />
+      <PathCard
+        rows={rows.filter((r) => r.promptKey === row.promptKey)}
+        read={path}
+        onOpen={onPath}
+      />
       <WithPrediction brandId={brandId} id={row.id}>
         {(prediction) => (
           <CardImageScope

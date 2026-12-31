@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, history, topics, weakest prompts]
+keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, history, topics, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -97,6 +97,21 @@ Press a number to open it. You see whom the agents chose, the likely range, your
 In an opened result, **Agents one by one** shows every agent as a number, under what they did. Press a number to follow that agent: which brands the answer named, how it compared them on what matters to it, what it decided and what it does next. **See the whole answer** opens the real AI answer it read. **Previous** and **Next** move to another agent.
 
 The agent is invented, and how much it reads is an assumption. A result of an older version of the simulation doesn't have this card.
+
+## When the answers don't name you
+**Prompts that leave you out** on the results lists every prompt where at least one AI platform doesn't name you. Press **See how**, there or in an opened result. You see:
+
+- what people ask next, and whether you're in those answers. A question you don't track shows **Track**: we haven't looked at its answers yet;
+- what AI searched for, and whether the words are on your pages. That shows a page mentions it, not that it answers it. **Not on your site** appears only when Site Audit has checked at least half of your known pages.
+
+Both come from ChatGPT; other platforms don't share theirs.
+
+## Choosing your next step
+Under it are three steps: complete a page you have, write one article for the whole topic, or be on the forums, blogs and publications AI cites. **Suggested** marks the one your data points to. With too little data, none is marked.
+
+**Prepare the draft** and **Prepare the article** open the Editor, and use its AI allowance if you let AI write. Nothing is published until you approve it. **Open the list** shows the outreach list; you write to the sites yourself. **Download** saves it all as a table (Excel).
+
+Opening this screen uses no AI. Closing the gaps is not a promise that you'll be in the answers.
 
 ## What if the answers said something else?
 Open the **What if?** tab and pick any prompt you simulated and an AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.

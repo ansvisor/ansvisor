@@ -76,6 +76,19 @@ export function checkableOnSite(stem: string): boolean {
   return !OUTLINE_YEARS.has(stem);
 }
 
+/**
+ * The stems of an audited page's main content (site_audits.page_outline,
+ * 00604), its menus and footer left out: those are on every page.
+ */
+export function outlineTerms(outline: unknown): Set<string> {
+  const { sections } = (outline ?? {}) as { sections?: unknown };
+  return new Set(
+    (Array.isArray(sections) ? sections : [])
+      .flatMap((s: { terms?: unknown } | null) => (Array.isArray(s?.terms) ? s.terms : []))
+      .filter((term): term is string => typeof term === 'string'),
+  );
+}
+
 export const WORD_KINDS = ['added', 'kept', 'dropped'] as const;
 export type WordKind = (typeof WORD_KINDS)[number];
 

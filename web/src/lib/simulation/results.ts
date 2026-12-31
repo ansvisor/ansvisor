@@ -123,8 +123,16 @@ export interface ResultPlace {
   topic: string | null;
   /** The result opened, over the topic it was opened from. */
   open: string | null;
+  /** The prompt whose way into the answers is shown, over what it was opened from. */
+  path: string | null;
 }
-export const FIRST_PLACE: ResultPlace = { view: 'prompts', stage: null, topic: null, open: null };
+export const FIRST_PLACE: ResultPlace = {
+  view: 'prompts',
+  stage: null,
+  topic: null,
+  open: null,
+  path: null,
+};
 
 export interface ResultNeed {
   id: string;

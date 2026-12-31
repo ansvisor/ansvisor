@@ -21,6 +21,7 @@ import {
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { headlineDetail, headlineText, readByText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
+import { AnswerPathView, UnnamedPrompts, useAnswerPath } from './_answer-path';
 import { Choice } from './_choice';
 import { DownloadAll } from './_download';
 import { CompareSummary } from './_compare';
@@ -59,6 +60,11 @@ export function ResultsView({
   const tCompare = useTranslations('simulation.compare');
   const [compared, setCompared] = useState<Comparison | 'reading' | 'failed' | null>(null);
   const { run, rows } = results;
+  const opened = rows.find((r) => r.id === place.open);
+  // Read once for the prompt's result and for its way into the answers.
+  const pathKey = place.path ?? opened?.promptKey;
+  const pathRows = rows.filter((r) => r.promptKey === pathKey);
+  const path = useAnswerPath(brandId, pathRows);
   // A run finished since is not what was compared.
   const comparison =
     compared && typeof compared === 'object' && compared.runId === run?.id ? compared : null;
@@ -88,7 +94,21 @@ export function ResultsView({
     });
   const days = t('days', { from: day(run.fromDay), to: day(run.toDay) });
 
-  const opened = rows.find((r) => r.id === place.open);
+  if (place.path && pathRows.length) {
+    return (
+      <AnswerPathView
+        brandId={brandId}
+        rows={pathRows}
+        all={rows}
+        read={path}
+        onPick={(id) => {
+          const next = rows.find((r) => r.id === id)!;
+          go({ path: next.promptKey, stage: next.stage, open: place.open && id });
+        }}
+        onBack={() => go({ path: null })}
+      />
+    );
+  }
   if (opened) {
     return (
       <PredictionView
@@ -98,6 +118,8 @@ export function ResultsView({
         onOpen={(open) => go({ open, stage: rows.find((r) => r.id === open)!.stage })}
         onBack={() => go({ open: null })}
         onTry={() => onTry(opened.id)}
+        path={path}
+        onPath={() => go({ path: opened.promptKey })}
       />
     );
   }
@@ -197,6 +219,11 @@ export function ResultsView({
             </div>
             {headline && <Headline summary={headline} />}
             <JobsCard rows={shown} onOpen={open} />
+            <UnnamedPrompts
+              key={`unnamed-${stage}`}
+              rows={shown}
+              onOpen={(key) => go({ path: key })}
+            />
             {place.view === 'prompts' && comparison && (
               <CompareSummary comparison={comparison} rows={shown} />
             )}

@@ -15341,7 +15341,8 @@
           "optimizeGiven": {
             "title": "优化 {page}",
             "reason": "您的内容计划选定的页面",
-            "reasonCited": "AI 引擎针对此 Prompt 引用的页面"
+            "reasonCited": "AI 引擎针对此 Prompt 引用的页面",
+            "reasonFits": "适合此 Prompt 的您的页面"
           },
           "optimizeInstead": {
             "title": "改为优化 {page}",
@@ -24441,6 +24442,155 @@
       "left": "未比较：{count}。它们不在那次模拟中，或者其画像或我们的规则此后有变化。",
       "unclear": "不明确",
       "help": "相同的画像阅读两个日期的 AI 回答。差异至少 5 个百分点，且两个可能范围不重叠时才算数。"
+    },
+    "answerPath": {
+      "title": "进入回答的路径",
+      "open": "查看路径",
+      "openOne": "查看路径：{prompt}",
+      "lead": {
+        "absent": "{platforms} 的{count, plural, other {回答}}没有提到您。",
+        "passing": "{platforms} 的{count, plural, other {回答}}只是顺带提到您。",
+        "next": "下面可以看到用户接下来问什么、AI 搜索了什么，以及您可以怎么做。"
+      },
+      "nothing": "您选择的每个 AI 平台在这里都不只是提到您的名字。",
+      "nothingNext": "此页面没有需要处理的事项。请选择其他 Prompt。",
+      "list": {
+        "title": "没有提到您的 Prompt",
+        "help": "您选择的 AI 平台中，至少有一个的回答没有提到您。",
+        "all": "显示全部 {count} 个"
+      },
+      "card": {
+        "questions": "用户接下来问什么",
+        "questionsCount": "{count, plural, other {# 个问题}}",
+        "questionsPresent": "{count, plural, other {# 个问题}}。您追踪其中 {tracked} 个，在 {present} 个的回答中出现。",
+        "searches": "在您的页面上未找到的 AI 搜索",
+        "searchesOf": "{total} 个中的 {count} 个",
+        "move": "建议的步骤"
+      },
+      "rival": "提到最多的竞品：{name}",
+      "questions": {
+        "title": "1. 用户接下来问什么？",
+        "help": "过去 30 天 ChatGPT 在回答下方建议的问题。其他平台不公开这些问题。回答提到您或引用您的网站，即算作出现。",
+        "none": "过去 30 天 ChatGPT 在这里没有建议问题。",
+        "answers": "过去 7 天的 {count, plural, other {# 个回答}}",
+        "untracked": "您没有追踪这个问题，因此我们还没有查看它的回答。",
+        "first": "首批回答将在夜间到达。",
+        "waiting": "您的套餐已满。腾出名额后即会开始。",
+        "noAnswers": "过去 7 天没有回答。",
+        "present": "有您：{present} / {total}",
+        "absent": "没有您",
+        "tracked": "已追踪",
+        "waitingChip": "等待中",
+        "track": "追踪",
+        "trackOne": "追踪：{question}",
+        "failed": "无法追踪此问题。请重试。"
+      },
+      "searches": {
+        "title": "2. AI 搜索了什么？",
+        "help": "过去 30 天 ChatGPT 撰写回答时自己进行的搜索（fan-out）。其他平台不公开这些搜索。我们在网站审计检查过的页面上查找每个搜索的词语。",
+        "none": "过去 30 天 ChatGPT 在这里没有公开搜索。",
+        "count": "在 {count, plural, other {# 个回答}}中搜索过",
+        "checked": "已在网站审计检查过的 {count, plural, other {# 个页面}}上查找。检查更多页面，就能了解更多。",
+        "unchecked": "网站审计尚未检查您的页面，因此我们无法说明您的网站上有什么。",
+        "place": {
+          "here": "在此页面上",
+          "elsewhere": "在其他页面上",
+          "absent": "您的网站上没有",
+          "unfound": "已检查的页面上没有",
+          "unchecked": "未检查"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "补全您的页面",
+          "hint": "在现有页面上补充"
+        },
+        "article": {
+          "title": "写一篇文章",
+          "hint": "一篇讲清整个主题"
+        },
+        "sources": {
+          "title": "出现在 AI 阅读的网站上",
+          "hint": "论坛、博客和媒体"
+        }
+      },
+      "move": {
+        "title": "3. 您的下一步",
+        "suggested": "建议",
+        "unknown": "就目前所知，无法明确指向其中一项。三项您都可以查看。"
+      },
+      "reason": {
+        "pageCited": "AI 在这里已经使用了您的一个页面。其中 {count, plural, other {# 个搜索}}，我们不确定该页面是否涵盖。",
+        "pageFits": "您有一个适合此 Prompt 的页面。AI 的 {count, plural, other {# 个搜索}}，我们不确定该页面是否涵盖。",
+        "article": "在我们已知的您网站的 {count, plural, other {# 个页面}}中，没有适合此 Prompt 的。",
+        "sources": "这些回答引用的网站中，{share} 是论坛、博客、媒体等。"
+      },
+      "page": {
+        "add": "请在此页面上补充：",
+        "unchecked": "网站审计尚未检查此页面。请先看看其中哪些已经有了。",
+        "none": "我们没有找到适合此 Prompt 的您的页面。"
+      },
+      "article": {
+        "topic": "一篇文章就能回答您在此主题下追踪的 {count} 个 Prompt。不要为每个问题各写一篇。",
+        "one": "一篇文章就能回答所有这些问题。不要为每个问题各写一篇。",
+        "links": "文章应引导读者去哪里？",
+        "reader": {
+          "learning": "仍在了解",
+          "comparing": "正在比较",
+          "ready": "准备购买"
+        }
+      },
+      "contents": {
+        "sections": "章节",
+        "sectionsHelp": "这些是 AI 搜索的原文。请把每个改写成人会阅读的标题。",
+        "faq": "问答",
+        "faqHelp": "用户接下来问的问题。每个用几句话回答。",
+        "none": "据我们所知，没有需要补充的内容。"
+      },
+      "draft": {
+        "page": "准备草稿",
+        "article": "准备文章",
+        "note": "将在编辑器中打开。在您阅读并批准之前，不会发布任何内容。"
+      },
+      "sources": {
+        "lead": "这些回答引用最多的此类网站：",
+        "count": "被 {count, plural, other {# 个回答}}引用",
+        "named": "{total} 个中有 {count} 个提到您",
+        "unnamed": "这些回答没有提到您",
+        "none": "这些回答没有引用我们已知的论坛、博客或媒体。",
+        "what": "您可以做什么？",
+        "blogs": "请博客和媒体试用您提供的产品或服务，或把您加入他们的指南。",
+        "forums": "在论坛上请用自己的名字发言，并且只在您的回答真正有帮助时才发。",
+        "note": "外联列表中有这些网站被引用的页面。由您自己联系他们。",
+        "open": "打开列表"
+      },
+      "after": {
+        "title": "4. 发布之后",
+        "measured": "您追踪的 Prompt 会照常提问。您可以在这里看到回答是否开始提到您。",
+        "again": "如有需要，可再次运行模拟：同一批智能体会阅读新的回答。",
+        "note": "回答由 AI 撰写。补上这些空缺并不保证您会出现在回答中。"
+      },
+      "file": {
+        "button": "下载",
+        "table": "表格 (Excel)",
+        "tableHint": "问题、搜索、页面和网站汇成一个列表。",
+        "sheet": "进入回答的路径",
+        "untracked": "未追踪",
+        "types": {
+          "question": "下一个问题",
+          "search": "AI 搜索",
+          "page": "待补全的页面",
+          "link": "文章中的链接",
+          "source": "AI 引用的网站"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "类型",
+          "text": "文本",
+          "standing": "您的情况",
+          "detail": "详情"
+        }
+      }
     }
   },
   "citations": {

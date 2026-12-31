@@ -15385,7 +15385,8 @@
           "optimizeGiven": {
             "title": "{page} sayfasını optimize edin",
             "reason": "İçerik planınızın seçtiği sayfa",
-            "reasonCited": "Yapay zeka motorlarının bu prompt için atıfta bulunduğu sayfa"
+            "reasonCited": "Yapay zeka motorlarının bu prompt için atıfta bulunduğu sayfa",
+            "reasonFits": "Bu prompta uyan bir sayfanız"
           },
           "optimizeInstead": {
             "title": "Bunun yerine {page} sayfasını optimize edin",
@@ -24485,6 +24486,155 @@
       "left": "Karşılaştırılmayan: {count}. O simülasyonda yoktular ya da personaları veya kurallarımız o günden beri değişti.",
       "unclear": "Belirsiz",
       "help": "Aynı personalar iki tarihteki AI yanıtlarını okur. Fark, en az 5 puansa ve iki olası aralık birbirinden ayrıysa sayılır."
+    },
+    "answerPath": {
+      "title": "Cevaplara girme yolu",
+      "open": "Yolu aç",
+      "openOne": "Yolu aç: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {cevabında} other {cevaplarında}} adınız geçmiyor.",
+        "passing": "{platforms} {count, plural, one {cevabında} other {cevaplarında}} adınız yalnızca laf arasında geçiyor.",
+        "next": "Aşağıda, kullanıcının sonra ne sorduğunu, AI'ın ne aradığını ve buna göre ne yapabileceğinizi görürsünüz."
+      },
+      "nothing": "Bu promptta seçtiğiniz bütün AI platformları adınızı laf arasında geçirmekten fazlasını yapıyor.",
+      "nothingNext": "Bu ekranda yapmanız gereken bir şey yok. Başka bir prompt seçin.",
+      "list": {
+        "title": "Adınızın geçmediği promptlar",
+        "help": "Seçtiğiniz AI platformlarının en az birinde adınız cevapta yok.",
+        "all": "Hepsini göster ({count})"
+      },
+      "card": {
+        "questions": "Kullanıcının sonraki soruları",
+        "questionsCount": "{count, plural, one {# soru} other {# soru}}",
+        "questionsPresent": "{count, plural, one {# soru} other {# soru}}. {tracked} tanesini takip ediyorsunuz, {present} tanesinin cevabında varsınız.",
+        "searches": "AI'ın arayıp sayfalarınızda bulamadığımız",
+        "searchesOf": "{total} aramadan {count} tanesi",
+        "move": "Önerilen hamle"
+      },
+      "rival": "En çok anılan rakip: {name}",
+      "questions": {
+        "title": "1. Kullanıcı sonra ne soruyor?",
+        "help": "ChatGPT'nin son 30 günde cevaplarının sonunda önerdiği sorular. Diğer platformlar bunları paylaşmıyor. Bir cevap adınızı anıyor ya da sitenizi kaynak gösteriyorsa varsınız sayılır.",
+        "none": "ChatGPT son 30 günde burada soru önermedi.",
+        "answers": "Son 7 gündeki {count, plural, one {# cevap} other {# cevap}}",
+        "untracked": "Bu soruyu takip etmiyorsunuz, cevabına henüz bakmadık.",
+        "first": "İlk cevaplar gece gelir.",
+        "waiting": "Planınız dolu. Yer açtığınızda başlar.",
+        "noAnswers": "Son 7 günde cevap yok.",
+        "present": "Varsınız: {present} / {total}",
+        "absent": "Yoksunuz",
+        "tracked": "Takipte",
+        "waitingChip": "Bekliyor",
+        "track": "Takip et",
+        "trackOne": "Takip et: {question}",
+        "failed": "Bu soru takibe alınamadı. Tekrar deneyin."
+      },
+      "searches": {
+        "title": "2. AI cevabı yazarken ne aradı?",
+        "help": "ChatGPT'nin son 30 günde cevaplarını yazarken yaptığı aramalar (fan-out). Diğer platformlar bunları paylaşmıyor. Her aramanın kelimelerini, Site Denetimi'nin baktığı sayfalarınızda arıyoruz.",
+        "none": "ChatGPT son 30 günde burada arama paylaşmadı.",
+        "count": "{count, plural, one {# cevapta arandı} other {# cevapta arandı}}",
+        "checked": "Site Denetimi'nin baktığı {count, plural, one {# sayfada} other {# sayfada}} aradık. Daha çok sayfa denetlerseniz daha çok şey biliriz.",
+        "unchecked": "Site Denetimi sayfalarınıza henüz bakmadı, bu yüzden sitenizde ne olduğunu söyleyemiyoruz.",
+        "place": {
+          "here": "Bu sayfada var",
+          "elsewhere": "Başka sayfanızda",
+          "absent": "Sitenizde yok",
+          "unfound": "Bakılan sayfalarda yok",
+          "unchecked": "Bakılmadı"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Sayfanızı tamamlayın",
+          "hint": "Var olan sayfaya ekleme"
+        },
+        "article": {
+          "title": "Konu yazısı hazırlayın",
+          "hint": "Konuyu bütün anlatan tek yazı"
+        },
+        "sources": {
+          "title": "AI'ın okuduğu sitelerde yer alın",
+          "hint": "Forumlar, bloglar ve yayınlar"
+        }
+      },
+      "move": {
+        "title": "3. Hamleniz",
+        "suggested": "Önerilen",
+        "unknown": "Bildiklerimiz bunlardan birini açıkça göstermiyor. Üçüne de bakabilirsiniz."
+      },
+      "reason": {
+        "pageCited": "AI burada zaten bir sayfanızı kullanıyor, ama {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
+        "pageFits": "Bu prompta uyan bir sayfanız var, ama AI'ın {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
+        "article": "Sitenizde bildiğimiz {count, plural, one {# sayfadan} other {# sayfadan}} hiçbiri bu prompta uymuyor.",
+        "sources": "Bu cevapların kaynak gösterdiği sitelerin {share} kadarı forum, blog, yayın ve benzeri."
+      },
+      "page": {
+        "add": "Bu sayfaya şunları ekleyin:",
+        "unchecked": "Site Denetimi bu sayfaya bakmadı. Önce hangilerinin zaten olduğuna bakın.",
+        "none": "Bu prompta uyan bir sayfanızı bulamadık."
+      },
+      "article": {
+        "topic": "Bu konuda takip ettiğiniz {count} promptu tek yazı karşılayabilir. Her soru için ayrı yazı açmayın.",
+        "one": "Bunların hepsini tek yazı karşılayabilir. Her soru için ayrı yazı açmayın.",
+        "links": "Yazıdan nereye yönlendirin?",
+        "reader": {
+          "learning": "Henüz öğreniyor",
+          "comparing": "Karşılaştırıyor",
+          "ready": "Almaya hazır"
+        }
+      },
+      "contents": {
+        "sections": "Bölümler",
+        "sectionsHelp": "Bunlar AI'ın aramaları, olduğu gibi. Her birini insanın okuyacağı bir başlığa çevirin.",
+        "faq": "Soru-cevap",
+        "faqHelp": "Kullanıcının sonra sorduğu sorular. Her birini birkaç cümleyle yanıtlayın.",
+        "none": "Eklenecek bildiğimiz bir şey yok."
+      },
+      "draft": {
+        "page": "Taslağı hazırla",
+        "article": "Yazıyı hazırla",
+        "note": "Düzenleyici'de açılır. Siz okuyup onaylamadan hiçbir şey yayınlanmaz."
+      },
+      "sources": {
+        "lead": "Bu cevapların en çok kaynak gösterdiği bu türden siteler:",
+        "count": "{count, plural, one {# cevapta kaynak} other {# cevapta kaynak}}",
+        "named": "{total} cevaptan {count} tanesinde varsınız",
+        "unnamed": "Bu cevaplarda adınız yok",
+        "none": "Bu cevaplar, bildiğimiz bir forumu, blogu ya da yayını kaynak göstermiyor.",
+        "what": "Ne yapabilirsiniz?",
+        "blogs": "Bloglardan ve yayınlardan sunduğunuzu denemelerini ya da rehberlerine sizi eklemelerini isteyin.",
+        "forums": "Forumlarda kendi adınızla ve yalnızca cevabınız gerçekten işe yarayacaksa yazın.",
+        "note": "Listede bu sitelerin kaynak gösterilen sayfaları var. Mesajı siz gönderirsiniz.",
+        "open": "Listeyi aç"
+      },
+      "after": {
+        "title": "4. Yayından sonra",
+        "measured": "Takip ettiğiniz promptlar eskisi gibi sorulur. Cevaplarda adınız geçmeye başladı mı, burada görürsünüz.",
+        "again": "İsterseniz simülasyonu yeniden çalıştırın: aynı agentlar yeni cevapları okur.",
+        "note": "Cevabı AI yazar. Bu eksikleri kapatmak cevaba gireceğinizin sözü değildir."
+      },
+      "file": {
+        "button": "İndir",
+        "table": "Tablo (Excel)",
+        "tableHint": "Sorular, aramalar, sayfalar ve siteler tek listede.",
+        "sheet": "Cevaplara girme yolu",
+        "untracked": "Takipte değil",
+        "types": {
+          "question": "Sonraki soru",
+          "search": "AI araması",
+          "page": "Tamamlanacak sayfa",
+          "link": "Yazıdan bağlantı",
+          "source": "AI'ın kaynağı"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Tür",
+          "text": "Metin",
+          "standing": "Durumunuz",
+          "detail": "Ayrıntı"
+        }
+      }
     }
   },
   "citations": {

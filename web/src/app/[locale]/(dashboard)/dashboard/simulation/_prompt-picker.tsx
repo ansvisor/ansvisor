@@ -30,11 +30,14 @@ export function PromptPicker({
   prompts,
   id,
   onPick,
+  platforms = true,
 }: {
   prompts: TriedPrompt[];
   /** The result picked: one prompt on one platform. */
   id: string;
   onPick: (id: string) => void;
+  /** Off where the platforms are read together. */
+  platforms?: boolean;
 }) {
   const t = useTranslations('simulation.results');
   const tAll = useTranslations('simulation');
@@ -46,8 +49,8 @@ export function PromptPicker({
   const prompt = prompts[at];
   const platform = Object.keys(prompt.platforms).find((key) => prompt.platforms[key] === id)!;
   // The platform stays where the next prompt has it too.
-  const go = ({ platforms }: TriedPrompt) =>
-    onPick(platforms[platform] ?? platforms[orderPlatforms(Object.keys(platforms))[0]]);
+  const go = ({ platforms: on }: TriedPrompt) =>
+    onPick(on[platform] ?? on[orderPlatforms(Object.keys(on))[0]]);
 
   const groups = useMemo(() => {
     const byTopic = new Map<string, { value: string; items: TriedPrompt[] }>();
@@ -148,13 +151,15 @@ export function PromptPicker({
         regions={prompt.regions}
         more={[t(`stages.${prompt.stage}`)]}
       />
-      <div className="flex flex-wrap gap-2">
-        {orderPlatforms(Object.keys(prompt.platforms)).map((key) => (
-          <Choice key={key} on={key === platform} onClick={() => onPick(prompt.platforms[key])}>
-            {platformLabel(key)}
-          </Choice>
-        ))}
-      </div>
+      {platforms && (
+        <div className="flex flex-wrap gap-2">
+          {orderPlatforms(Object.keys(prompt.platforms)).map((key) => (
+            <Choice key={key} on={key === platform} onClick={() => onPick(prompt.platforms[key])}>
+              {platformLabel(key)}
+            </Choice>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

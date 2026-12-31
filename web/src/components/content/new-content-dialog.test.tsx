@@ -546,6 +546,24 @@ describe('New content', () => {
       });
     });
 
+    it('says a page only fits when AI does not cite it', async () => {
+      const page = { url: 'https://northwind.example/blog/crm-guide', title: 'CRM guide' };
+      await render('b2b', { ...prompt, method: 'optimize', page: { ...page, cited: false } });
+      await act(async () => {});
+      expect(document.body.textContent).toContain('A page of yours that fits this prompt');
+      expect(document.body.textContent).not.toContain('The page AI engines cite');
+    });
+
+    it('starts one page for a whole topic', async () => {
+      await render('b2b', { kind: 'topic', id: 't1', text: 'CRM' });
+      await click(button('Open editor'));
+      expect(createContentDraft.mock.calls[0][1]).toMatchObject({
+        method: 'create',
+        title: 'CRM',
+        source: { kind: 'topic', id: 't1' },
+      });
+    });
+
     // A page covering part of the prompts: a new linked page is recommended.
     const partial = {
       totalPrompts: 4,

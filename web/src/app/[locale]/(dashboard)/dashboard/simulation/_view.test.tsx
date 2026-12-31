@@ -38,6 +38,15 @@ const actions = vi.hoisted(() => ({
   forgetSimulationCustomers: vi.fn(),
 }));
 vi.mock('@/lib/actions/simulation', () => actions);
+const path = vi.hoisted(() => ({ getAnswerPath: vi.fn(), trackFanoutQuery: vi.fn() }));
+vi.mock('@/lib/actions/simulation-path', () => ({ getAnswerPath: path.getAnswerPath }));
+vi.mock('@/lib/actions/fanout', () => ({ trackFanoutQuery: path.trackFanoutQuery }));
+vi.mock('@/components/prompts/platform-confirm', () => ({
+  usePlatformsOnce: () => ({ pick: async () => ({ platforms: ['chatgpt-web'], models: [] }) }),
+}));
+vi.mock('@/components/content/new-content-dialog', () => ({
+  NewContentDialog: ({ preset }: { preset: object }) => <pre>{JSON.stringify(preset)}</pre>,
+}));
 const files = vi.hoisted(() => ({
   getReportBranding: vi.fn(),
   simulationPdf: vi.fn(),
@@ -186,6 +195,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   actions.getSimulationDemand.mockResolvedValue({});
   actions.getSimulationWhatIf.mockResolvedValue(null);
+  path.getAnswerPath.mockResolvedValue(null);
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
 });
@@ -1319,4 +1329,116 @@ it.each([
   await press('Your pages');
   const card = [...container.querySelectorAll('[data-card]')][1].textContent!;
   expect(card).toContain(words.split('. ')[0]);
+});
+
+describe('the way into the answers', () => {
+  const KEY = '11111111-1111-4111-8111-111111111111';
+  const missed = (id: string, platform: string, named: number, tell: 'mentioned' | 'absent') =>
+    row(id, { promptKey: KEY, platform, page: { ...row('x').page, named, tell } as never });
+  const PATH = {
+    prompt: { id: KEY, text: 'Best trail shoes?' },
+    topic: { id: 't1', name: 'Shoes', prompts: 4 },
+    questions: [
+      { text: 'Are they waterproof?', tracked: { answers: 4, present: 0, rival: 'Rival Inc' } },
+      { text: 'Which last longest?', tracked: null },
+    ],
+    searches: [
+      { query: 'trail shoes waterproof', answers: 6, place: 'here' },
+      { query: 'trail shoes weight', answers: 3, place: 'absent' },
+    ],
+    checked: 12,
+    known: 15,
+    page: { url: 'https://shop.example/trail', title: 'Trail', cited: true, checked: true },
+    links: [{ reader: 'ready', url: 'https://shop.example/p/1', title: 'Trail One' }],
+    sources: [{ site: 'forum.example', kind: 'forum', answers: 5, named: 0, rival: 'Rival Inc' }],
+    sourceShare: 30,
+    move: 'page',
+  };
+  const open = async (over: object = {}) => {
+    path.getAnswerPath.mockResolvedValue({ ...PATH, ...over });
+    await show({
+      latest: run({ status: 'done' }),
+      outcome: results([
+        missed('x1', 'chatgpt-web', 0, 'absent'),
+        missed('x2', 'gemini-web', 2, 'mentioned'),
+      ]),
+    });
+    expect(text()).toContain('Prompts that leave you out');
+    await press('See how');
+  };
+
+  it('opens from the prompts that leave the brand out, and says what is known', async () => {
+    await open();
+    expect(path.getAnswerPath).toHaveBeenCalledTimes(1);
+    expect(path.getAnswerPath).toHaveBeenCalledWith('b1', KEY, {
+      platforms: ['chatgpt-web', 'gemini-web'],
+      gone: [],
+    });
+    expect(text()).toMatch(/ChatGPT.* doesn't name you here\. .*Gemini.* only mentions you/);
+    expect(text()).toContain("You're not there");
+    expect(text()).toContain("You don't track this question, so we haven't looked");
+    expect(text()).toContain('Not on your site');
+    // The page is suggested, with only what it lacks.
+    const chosen = container.querySelector('[role="group"] [aria-pressed="true"]')!;
+    expect(chosen.textContent).toBe('Complete your pageSuggested');
+    await press('Prepare the draft');
+    await act(async () => vi.dynamicImportSettled());
+    expect(text()).toContain('"method":"optimize"');
+    expect(text()).toContain('"cited":true');
+  });
+
+  it('tracks a question with the topic, and does not call it absent', async () => {
+    path.trackFanoutQuery.mockResolvedValue({ promptId: 'p9' });
+    await open();
+    await press('Track');
+    expect(path.trackFanoutQuery).toHaveBeenCalledWith(
+      'b1',
+      'Which last longest?',
+      { platforms: ['chatgpt-web'], models: [] },
+      { source: 'chatgpt', topic: 'Shoes' },
+    );
+    expect(text()).toContain('The first answers come overnight.');
+    expect(path.getAnswerPath).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes one article for the topic, and links to the outreach list', async () => {
+    await open({ move: null, page: null });
+    expect(text()).toContain("What we know doesn't clearly point to one of these");
+    expect(text()).not.toContain('Suggested');
+    expect(text()).toContain('We found no page of yours');
+    await press('Write one article');
+    expect(text()).toContain('One article can answer the 4 prompts');
+    await press('Prepare the article');
+    await act(async () => vi.dynamicImportSettled());
+    expect(text()).toContain('{"kind":"topic","id":"t1","text":"Shoes"}');
+    await press('Be on the sites AI reads');
+    expect(text()).toContain('forum.example');
+    expect(container.querySelector('a[href="/dashboard/citations?list=outreach"]')).toBeTruthy();
+  });
+
+  it('says when it could not be read, and reads again', async () => {
+    await open();
+    await press('Back');
+    path.getAnswerPath.mockRejectedValue(new Error('down'));
+    await press('See how');
+    expect(container.querySelector('[role="alert"]')).toBeTruthy();
+    path.getAnswerPath.mockResolvedValue(PATH);
+    await press('Try again');
+    expect(text()).toContain('Are they waterproof?');
+  });
+
+  it('is offered on an opened result, and not where every answer recommends', async () => {
+    path.getAnswerPath.mockResolvedValue(PATH);
+    actions.getSimulationPrediction.mockResolvedValue({ ok: false });
+    await show({
+      latest: run({ status: 'done' }),
+      outcome: results([missed('x1', 'chatgpt-web', 5, 'mentioned')]),
+    });
+    expect(text()).not.toContain('Prompts that leave you out');
+    await show({
+      latest: run({ status: 'done' }),
+      outcome: results([row('x1', { page: { ...row('x').page, tell: 'recommended' } as never })]),
+    });
+    expect(text()).not.toContain('See how');
+  });
 });

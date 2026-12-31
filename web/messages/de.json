@@ -15397,7 +15397,8 @@
           "optimizeGiven": {
             "title": "{page} optimieren",
             "reason": "Die von Ihrem Inhalte-Plan ausgewählte Seite",
-            "reasonCited": "Die Seite, die KI-Engines für diesen Prompt zitieren"
+            "reasonCited": "Die Seite, die KI-Engines für diesen Prompt zitieren",
+            "reasonFits": "Eine Ihrer Seiten, die zu diesem Prompt passt"
           },
           "optimizeInstead": {
             "title": "Stattdessen {page} optimieren",
@@ -24497,6 +24498,155 @@
       "left": "Nicht verglichen: {count}. Sie waren in jener Simulation nicht dabei, oder ihre Personas oder unsere Regeln haben sich seitdem geändert.",
       "unclear": "Unklar",
       "help": "Dieselben Personas lesen die KI-Antworten beider Tage. Ein Unterschied zählt ab 5 Punkten und nur, wenn die beiden wahrscheinlichen Bereiche getrennt liegen."
+    },
+    "answerPath": {
+      "title": "Der Weg in die Antworten",
+      "open": "Weg ansehen",
+      "openOne": "Weg ansehen: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {nennt} other {nennen}} Sie hier nicht.",
+        "passing": "{platforms} {count, plural, one {erwähnt} other {erwähnen}} Sie nur nebenbei.",
+        "next": "Unten sehen Sie, was Menschen als Nächstes fragen, wonach die KI gesucht hat und was Sie tun können."
+      },
+      "nothing": "Jede gewählte KI-Plattform sagt hier mehr als nur Ihren Namen.",
+      "nothingNext": "Auf dieser Seite gibt es nichts zu tun. Wählen Sie einen anderen Prompt.",
+      "list": {
+        "title": "Prompts, in denen Sie fehlen",
+        "help": "Mindestens eine der gewählten KI-Plattformen nennt Sie in ihren Antworten nicht.",
+        "all": "Alle {count} anzeigen"
+      },
+      "card": {
+        "questions": "Was Menschen als Nächstes fragen",
+        "questionsCount": "{count, plural, one {# Frage} other {# Fragen}}",
+        "questionsPresent": "{count, plural, one {# Frage} other {# Fragen}}. Sie tracken {tracked} und kommen bei {present} in den Antworten vor.",
+        "searches": "Suchen der KI, die wir auf Ihren Seiten nicht fanden",
+        "searchesOf": "{count} von {total}",
+        "move": "Empfohlener Schritt"
+      },
+      "rival": "Meistgenannter Mitbewerber: {name}",
+      "questions": {
+        "title": "1. Was fragen Menschen als Nächstes?",
+        "help": "Fragen, die ChatGPT in den letzten 30 Tagen unter seinen Antworten vorgeschlagen hat. Andere Plattformen geben ihre nicht weiter. Sie gelten als dabei, wenn eine Antwort Sie nennt oder Ihre Website zitiert.",
+        "none": "ChatGPT hat hier in den letzten 30 Tagen keine Fragen vorgeschlagen.",
+        "answers": "{count, plural, one {# Antwort} other {# Antworten}} in den letzten 7 Tagen",
+        "untracked": "Sie tracken diese Frage nicht, deshalb haben wir ihre Antworten noch nicht angesehen.",
+        "first": "Die ersten Antworten kommen über Nacht.",
+        "waiting": "Ihr Tarif ist voll. Es startet, sobald Sie Platz schaffen.",
+        "noAnswers": "Keine Antworten in den letzten 7 Tagen.",
+        "present": "Sie sind dabei: {present} von {total}",
+        "absent": "Sie fehlen",
+        "tracked": "Wird getrackt",
+        "waitingChip": "Wartet",
+        "track": "Tracken",
+        "trackOne": "Tracken: {question}",
+        "failed": "Diese Frage konnte nicht getrackt werden. Versuchen Sie es erneut."
+      },
+      "searches": {
+        "title": "2. Wonach hat die KI gesucht?",
+        "help": "Eigene Suchen von ChatGPT beim Schreiben der Antworten in den letzten 30 Tagen (Fan-outs). Andere Plattformen geben ihre nicht weiter. Wir suchen die Wörter jeder Suche auf den Seiten, die das Website-Audit geprüft hat.",
+        "none": "ChatGPT hat hier in den letzten 30 Tagen keine Suchen weitergegeben.",
+        "count": "Gesucht in {count, plural, one {# Antwort} other {# Antworten}}",
+        "checked": "Gesucht auf {count, plural, one {der # Seite} other {den # Seiten}}, die das Website-Audit geprüft hat. Prüfen Sie mehr Seiten, um mehr zu wissen.",
+        "unchecked": "Das Website-Audit hat Ihre Seiten noch nicht geprüft. Deshalb können wir nicht sagen, was Ihre Website enthält.",
+        "place": {
+          "here": "Auf dieser Seite",
+          "elsewhere": "Auf einer anderen Seite",
+          "absent": "Nicht auf Ihrer Website",
+          "unfound": "Nicht auf den geprüften Seiten",
+          "unchecked": "Nicht geprüft"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Ihre Seite ergänzen",
+          "hint": "Eine vorhandene Seite erweitern"
+        },
+        "article": {
+          "title": "Einen Artikel schreiben",
+          "hint": "Ein Text für das ganze Thema"
+        },
+        "sources": {
+          "title": "Auf Seiten sein, die die KI liest",
+          "hint": "Foren, Blogs und Magazine"
+        }
+      },
+      "move": {
+        "title": "3. Ihr nächster Schritt",
+        "suggested": "Empfohlen",
+        "unknown": "Was wir wissen, spricht für keinen dieser Schritte eindeutig. Sie können sich alle drei ansehen."
+      },
+      "reason": {
+        "pageCited": "Die KI nutzt hier bereits eine Ihrer Seiten. Bei {count, plural, one {# ihrer Suchen} other {# ihrer Suchen}} wissen wir nicht, ob die Seite sie abdeckt.",
+        "pageFits": "Sie haben eine Seite, die zu diesem Prompt passt. Bei {count, plural, one {# Suche} other {# Suchen}} der KI wissen wir nicht, ob die Seite sie abdeckt.",
+        "article": "Von {count, plural, one {der # Seite} other {den # Seiten}}, die wir von Ihrer Website kennen, passt keine zu diesem Prompt.",
+        "sources": "{share} der Websites, die diese Antworten zitieren, sind Foren, Blogs, Magazine und Ähnliches."
+      },
+      "page": {
+        "add": "Ergänzen Sie dies auf dieser Seite:",
+        "unchecked": "Das Website-Audit hat diese Seite nicht geprüft. Sehen Sie zuerst nach, was davon schon da ist.",
+        "none": "Wir haben keine Seite von Ihnen gefunden, die zu diesem Prompt passt."
+      },
+      "article": {
+        "topic": "Ein Artikel kann die {count} Prompts beantworten, die Sie zu diesem Thema tracken. Schreiben Sie nicht für jede Frage einen eigenen.",
+        "one": "Ein Artikel kann all das beantworten. Schreiben Sie nicht für jede Frage einen eigenen.",
+        "links": "Wohin soll der Artikel führen?",
+        "reader": {
+          "learning": "Informiert sich noch",
+          "comparing": "Vergleicht",
+          "ready": "Kaufbereit"
+        }
+      },
+      "contents": {
+        "sections": "Abschnitte",
+        "sectionsHelp": "Das sind die Suchen der KI im Wortlaut. Machen Sie aus jeder eine Überschrift, die Menschen lesen würden.",
+        "faq": "Fragen und Antworten",
+        "faqHelp": "Was Menschen als Nächstes fragen. Beantworten Sie jede Frage in wenigen Sätzen.",
+        "none": "Uns ist nichts bekannt, was zu ergänzen wäre."
+      },
+      "draft": {
+        "page": "Entwurf vorbereiten",
+        "article": "Artikel vorbereiten",
+        "note": "Er öffnet sich im Editor. Nichts wird veröffentlicht, bevor Sie es gelesen und freigegeben haben."
+      },
+      "sources": {
+        "lead": "Die Websites dieser Art, die diese Antworten am häufigsten zitieren:",
+        "count": "in {count, plural, one {# Antwort} other {# Antworten}} zitiert",
+        "named": "In {count} von {total} werden Sie genannt",
+        "unnamed": "Diese Antworten nennen Sie nicht",
+        "none": "Diese Antworten zitieren kein uns bekanntes Forum, Blog oder Magazin.",
+        "what": "Was können Sie tun?",
+        "blogs": "Bitten Sie Blogs und Magazine, Ihr Angebot zu testen oder Sie in ihre Ratgeber aufzunehmen.",
+        "forums": "Schreiben Sie in Foren unter Ihrem eigenen Namen und nur dort, wo Ihre Antwort wirklich hilft.",
+        "note": "Die Outreach-Liste enthält die zitierten Seiten dieser Websites. Sie schreiben ihnen selbst.",
+        "open": "Liste öffnen"
+      },
+      "after": {
+        "title": "4. Nach der Veröffentlichung",
+        "measured": "Die getrackten Prompts werden weiter gestellt. Hier sehen Sie, ob die Antworten Sie nach und nach nennen.",
+        "again": "Starten Sie die Simulation gern erneut: Dieselben Agenten lesen die neuen Antworten.",
+        "note": "Die KI schreibt die Antworten. Diese Lücken zu schließen ist kein Versprechen, dass Sie darin vorkommen."
+      },
+      "file": {
+        "button": "Herunterladen",
+        "table": "Tabelle (Excel)",
+        "tableHint": "Fragen, Suchen, Seiten und Websites in einer Liste.",
+        "sheet": "Weg in die Antworten",
+        "untracked": "Nicht getrackt",
+        "types": {
+          "question": "Nächste Frage",
+          "search": "KI-Suche",
+          "page": "Zu ergänzende Seite",
+          "link": "Link aus dem Artikel",
+          "source": "Von der KI zitierte Website"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Art",
+          "text": "Text",
+          "standing": "Ihr Stand",
+          "detail": "Details"
+        }
+      }
     }
   },
   "citations": {

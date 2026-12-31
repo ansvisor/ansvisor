@@ -15393,7 +15393,8 @@
           "optimizeGiven": {
             "title": "{page} optimaliseren",
             "reason": "De pagina gekozen door uw contentplan",
-            "reasonCited": "De pagina die AI-engines citeren voor deze Prompt"
+            "reasonCited": "De pagina die AI-engines citeren voor deze Prompt",
+            "reasonFits": "Een pagina van u die bij deze Prompt past"
           },
           "optimizeInstead": {
             "title": "In plaats daarvan {page} optimaliseren",
@@ -24493,6 +24494,155 @@
       "left": "Niet vergeleken: {count}. Ze zaten niet in die simulatie, of hun persona’s of onze regels zijn sindsdien veranderd.",
       "unclear": "Onduidelijk",
       "help": "Dezelfde persona’s lezen de AI-antwoorden van beide datums. Een verschil telt vanaf 5 punten, en alleen als de twee waarschijnlijke bereiken los van elkaar liggen."
+    },
+    "answerPath": {
+      "title": "De weg naar de antwoorden",
+      "open": "Bekijk de weg",
+      "openOne": "Bekijk de weg: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {noemt} other {noemen}} u hier niet.",
+        "passing": "{platforms} {count, plural, one {noemt} other {noemen}} u alleen terloops.",
+        "next": "Hieronder ziet u wat mensen daarna vragen, waar AI naar zocht en wat u kunt doen."
+      },
+      "nothing": "Elk gekozen AI-platform zegt hier meer dan alleen uw naam.",
+      "nothingNext": "Op dit scherm hoeft u niets te doen. Kies een andere Prompt.",
+      "list": {
+        "title": "Prompts waarin u ontbreekt",
+        "help": "Minstens één van de gekozen AI-platforms noemt u niet in zijn antwoorden.",
+        "all": "Alle {count} tonen"
+      },
+      "card": {
+        "questions": "Wat mensen daarna vragen",
+        "questionsCount": "{count, plural, one {# vraag} other {# vragen}}",
+        "questionsPresent": "{count, plural, one {# vraag} other {# vragen}}. U volgt er {tracked} en staat bij {present} in de antwoorden.",
+        "searches": "Zoekopdrachten van AI die niet op uw pagina’s staan",
+        "searchesOf": "{count} van {total}",
+        "move": "Aanbevolen stap"
+      },
+      "rival": "Meest genoemde concurrent: {name}",
+      "questions": {
+        "title": "1. Wat vragen mensen daarna?",
+        "help": "De vragen die ChatGPT de afgelopen 30 dagen onder zijn antwoorden voorstelde. Andere platforms delen die van hen niet. U staat erin als een antwoord u noemt of uw site citeert.",
+        "none": "ChatGPT stelde hier de afgelopen 30 dagen geen vragen voor.",
+        "answers": "{count, plural, one {# antwoord} other {# antwoorden}} in de afgelopen 7 dagen",
+        "untracked": "U volgt deze vraag niet, dus we hebben de antwoorden nog niet bekeken.",
+        "first": "De eerste antwoorden komen vannacht.",
+        "waiting": "Uw abonnement is vol. Het begint zodra u ruimte maakt.",
+        "noAnswers": "Geen antwoorden in de afgelopen 7 dagen.",
+        "present": "U staat erin: {present} van {total}",
+        "absent": "U staat er niet in",
+        "tracked": "Gevolgd",
+        "waitingChip": "Wacht",
+        "track": "Volgen",
+        "trackOne": "Volgen: {question}",
+        "failed": "Deze vraag kon niet worden gevolgd. Probeer het opnieuw."
+      },
+      "searches": {
+        "title": "2. Waar zocht AI naar?",
+        "help": "De zoekopdrachten van ChatGPT zelf tijdens het schrijven van de antwoorden in de afgelopen 30 dagen (fan-outs). Andere platforms delen die van hen niet. We zoeken de woorden ervan op de pagina’s die de Site-audit heeft gecontroleerd.",
+        "none": "ChatGPT deelde hier de afgelopen 30 dagen geen zoekopdrachten.",
+        "count": "Gezocht in {count, plural, one {# antwoord} other {# antwoorden}}",
+        "checked": "Gezocht op {count, plural, one {de # pagina} other {de # pagina’s}} die de Site-audit heeft gecontroleerd. Controleer meer pagina’s om meer te weten.",
+        "unchecked": "De Site-audit heeft uw pagina’s nog niet gecontroleerd, dus we kunnen niet zeggen wat er op uw site staat.",
+        "place": {
+          "here": "Op deze pagina",
+          "elsewhere": "Op een andere pagina",
+          "absent": "Niet op uw site",
+          "unfound": "Niet op de gecontroleerde pagina’s",
+          "unchecked": "Niet gecontroleerd"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Vul uw pagina aan",
+          "hint": "Toevoegen aan een bestaande pagina"
+        },
+        "article": {
+          "title": "Schrijf één artikel",
+          "hint": "Eén tekst voor het hele onderwerp"
+        },
+        "sources": {
+          "title": "Sta op de sites die AI leest",
+          "hint": "Forums, blogs en media"
+        }
+      },
+      "move": {
+        "title": "3. Uw volgende stap",
+        "suggested": "Aanbevolen",
+        "unknown": "Wat we weten wijst niet duidelijk naar een van deze stappen. U kunt ze alle drie bekijken."
+      },
+      "reason": {
+        "pageCited": "AI gebruikt hier al een pagina van u. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} weten we niet of die erop staat.",
+        "pageFits": "U hebt een pagina die bij deze Prompt past. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} van AI weten we niet of die erop staat.",
+        "article": "Van {count, plural, one {de # pagina} other {de # pagina’s}} die we van uw site kennen, past er geen bij deze Prompt.",
+        "sources": "{share} van de sites die deze antwoorden citeren zijn forums, blogs, media en dergelijke."
+      },
+      "page": {
+        "add": "Voeg dit toe aan deze pagina:",
+        "unchecked": "De Site-audit heeft deze pagina niet gecontroleerd. Kijk eerst wat er al op staat.",
+        "none": "We vonden geen pagina van u die bij deze Prompt past."
+      },
+      "article": {
+        "topic": "Eén artikel kan de {count} Prompts beantwoorden die u in dit onderwerp volgt. Schrijf er niet één per vraag.",
+        "one": "Eén artikel kan dit allemaal beantwoorden. Schrijf er niet één per vraag.",
+        "links": "Waar moet het artikel naartoe leiden?",
+        "reader": {
+          "learning": "Oriënteert zich nog",
+          "comparing": "Vergelijkt",
+          "ready": "Klaar om te kopen"
+        }
+      },
+      "contents": {
+        "sections": "Secties",
+        "sectionsHelp": "Dit zijn de letterlijke zoekopdrachten van AI. Maak van elk een kop die een mens zou lezen.",
+        "faq": "Vragen en antwoorden",
+        "faqHelp": "Wat mensen daarna vragen. Beantwoord elke vraag in een paar zinnen.",
+        "none": "Voor zover we weten hoeft er niets bij."
+      },
+      "draft": {
+        "page": "Concept voorbereiden",
+        "article": "Artikel voorbereiden",
+        "note": "Het opent in de Editor. Er wordt niets gepubliceerd voordat u het leest en goedkeurt."
+      },
+      "sources": {
+        "lead": "De sites van dit type die deze antwoorden het vaakst citeren:",
+        "count": "geciteerd in {count, plural, one {# antwoord} other {# antwoorden}}",
+        "named": "U wordt genoemd in {count} van {total}",
+        "unnamed": "Deze antwoorden noemen u niet",
+        "none": "Deze antwoorden citeren geen forum, blog of medium dat wij kennen.",
+        "what": "Wat kunt u doen?",
+        "blogs": "Vraag blogs en media om uw aanbod te proberen of u in hun gidsen op te nemen.",
+        "forums": "Schrijf op forums onder uw eigen naam, en alleen waar uw antwoord echt helpt.",
+        "note": "De outreachlijst bevat de geciteerde pagina’s van deze sites. U schrijft ze zelf aan.",
+        "open": "Lijst openen"
+      },
+      "after": {
+        "title": "4. Na publicatie",
+        "measured": "De Prompts die u volgt worden gewoon gesteld als voorheen. Hier ziet u of de antwoorden u gaan noemen.",
+        "again": "Voer de simulatie desgewenst opnieuw uit: dezelfde agents lezen de nieuwe antwoorden.",
+        "note": "AI schrijft de antwoorden. Deze hiaten dichten is geen belofte dat u erin komt."
+      },
+      "file": {
+        "button": "Downloaden",
+        "table": "Tabel (Excel)",
+        "tableHint": "Vragen, zoekopdrachten, pagina’s en sites in één lijst.",
+        "sheet": "Weg naar de antwoorden",
+        "untracked": "Niet gevolgd",
+        "types": {
+          "question": "Volgende vraag",
+          "search": "Zoekopdracht van AI",
+          "page": "Aan te vullen pagina",
+          "link": "Link vanuit het artikel",
+          "source": "Door AI geciteerde site"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Type",
+          "text": "Tekst",
+          "standing": "Uw positie",
+          "detail": "Details"
+        }
+      }
     }
   },
   "citations": {

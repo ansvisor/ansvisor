@@ -15395,7 +15395,8 @@
           "optimizeGiven": {
             "title": "Otimizar {page}",
             "reason": "A página escolhida pelo seu plano de Conteúdo",
-            "reasonCited": "A página que os motores de IA citam para este prompt"
+            "reasonCited": "A página que os motores de IA citam para este prompt",
+            "reasonFits": "Uma página sua que combina com este prompt"
           },
           "optimizeInstead": {
             "title": "Otimizar {page} em vez disso",
@@ -24495,6 +24496,155 @@
       "left": "Não comparados: {count}. Não estavam naquela simulação, ou as personas ou nossas regras mudaram desde então.",
       "unclear": "Incerto",
       "help": "As mesmas personas leem as respostas de IA das duas datas. Uma diferença conta a partir de 5 pontos e só quando as duas faixas prováveis estão separadas."
+    },
+    "answerPath": {
+      "title": "O caminho até as respostas",
+      "open": "Ver caminho",
+      "openOne": "Ver caminho: {prompt}",
+      "lead": {
+        "absent": "{platforms} não {count, plural, one {cita} other {citam}} você aqui.",
+        "passing": "{platforms} só {count, plural, one {menciona} other {mencionam}} você de passagem.",
+        "next": "Abaixo você vê o que as pessoas perguntam depois, o que a IA pesquisou e o que você pode fazer."
+      },
+      "nothing": "Todas as plataformas de IA que você escolheu dizem aqui mais do que o seu nome.",
+      "nothingNext": "Não há nada a fazer nesta tela. Escolha outro prompt.",
+      "list": {
+        "title": "Prompts em que você não aparece",
+        "help": "Pelo menos uma das plataformas de IA que você escolheu não cita você nas respostas.",
+        "all": "Mostrar todos ({count})"
+      },
+      "card": {
+        "questions": "O que as pessoas perguntam depois",
+        "questionsCount": "{count, plural, one {# pergunta} other {# perguntas}}",
+        "questionsPresent": "{count, plural, one {# pergunta} other {# perguntas}}. Você monitora {tracked} e aparece nas respostas de {present}.",
+        "searches": "Pesquisas da IA que não achamos nas suas páginas",
+        "searchesOf": "{count} de {total}",
+        "move": "Passo sugerido"
+      },
+      "rival": "Concorrente mais citado: {name}",
+      "questions": {
+        "title": "1. O que as pessoas perguntam depois?",
+        "help": "As perguntas que o ChatGPT sugeriu abaixo das respostas nos últimos 30 dias. As outras plataformas não compartilham as delas. Você está presente quando uma resposta cita seu nome ou seu site.",
+        "none": "O ChatGPT não sugeriu perguntas aqui nos últimos 30 dias.",
+        "answers": "{count, plural, one {# resposta} other {# respostas}} nos últimos 7 dias",
+        "untracked": "Você não monitora esta pergunta, então ainda não olhamos as respostas.",
+        "first": "As primeiras respostas chegam durante a noite.",
+        "waiting": "Seu plano está cheio. Começa quando você abrir espaço.",
+        "noAnswers": "Sem respostas nos últimos 7 dias.",
+        "present": "Você aparece: {present} de {total}",
+        "absent": "Você não aparece",
+        "tracked": "Monitorada",
+        "waitingChip": "Aguardando",
+        "track": "Monitorar",
+        "trackOne": "Monitorar: {question}",
+        "failed": "Não foi possível monitorar esta pergunta. Tente de novo."
+      },
+      "searches": {
+        "title": "2. O que a IA pesquisou?",
+        "help": "As pesquisas que o ChatGPT fez ao escrever as respostas nos últimos 30 dias (fan-outs). As outras plataformas não compartilham as delas. Procuramos as palavras de cada uma nas páginas que a Auditoria do site verificou.",
+        "none": "O ChatGPT não compartilhou pesquisas aqui nos últimos 30 dias.",
+        "count": "Pesquisado em {count, plural, one {# resposta} other {# respostas}}",
+        "checked": "Procuramos {count, plural, one {na # página verificada} other {nas # páginas verificadas}} pela Auditoria do site. Verifique mais páginas para saber mais.",
+        "unchecked": "A Auditoria do site ainda não verificou suas páginas, então não podemos dizer o que há no seu site.",
+        "place": {
+          "here": "Nesta página",
+          "elsewhere": "Em outra página",
+          "absent": "Não está no seu site",
+          "unfound": "Não está nas páginas verificadas",
+          "unchecked": "Não verificado"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Complete sua página",
+          "hint": "Acrescentar a uma página que você tem"
+        },
+        "article": {
+          "title": "Escreva um artigo",
+          "hint": "Um só texto para o tópico inteiro"
+        },
+        "sources": {
+          "title": "Esteja nos sites que a IA lê",
+          "hint": "Fóruns, blogs e publicações"
+        }
+      },
+      "move": {
+        "title": "3. Seu próximo passo",
+        "suggested": "Sugerido",
+        "unknown": "O que sabemos não aponta claramente para nenhum destes. Você pode ver os três."
+      },
+      "reason": {
+        "pageCited": "A IA já usa uma página sua aqui. Não sabemos se {count, plural, one {# das pesquisas dela está} other {# das pesquisas dela estão}} nessa página.",
+        "pageFits": "Você tem uma página que combina com este prompt. Não sabemos se {count, plural, one {# pesquisa da IA está} other {# pesquisas da IA estão}} nessa página.",
+        "article": "{count, plural, one {A # página que conhecemos do seu site não combina} other {Nenhuma das # páginas que conhecemos do seu site combina}} com este prompt.",
+        "sources": "{share} dos sites que estas respostas citam são fóruns, blogs, publicações e similares."
+      },
+      "page": {
+        "add": "Acrescente isto a esta página:",
+        "unchecked": "A Auditoria do site não verificou esta página. Veja antes o que ela já tem.",
+        "none": "Não encontramos uma página sua que combine com este prompt."
+      },
+      "article": {
+        "topic": "Um só artigo pode responder aos {count} prompts que você monitora neste tópico. Não escreva um por pergunta.",
+        "one": "Um só artigo pode responder a tudo isto. Não escreva um por pergunta.",
+        "links": "Para onde o artigo deve levar?",
+        "reader": {
+          "learning": "Ainda aprendendo",
+          "comparing": "Comparando",
+          "ready": "Pronto para comprar"
+        }
+      },
+      "contents": {
+        "sections": "Seções",
+        "sectionsHelp": "São as pesquisas da IA como foram feitas. Transforme cada uma em um título que uma pessoa leria.",
+        "faq": "Perguntas e respostas",
+        "faqHelp": "O que as pessoas perguntam depois. Responda a cada uma em poucas frases.",
+        "none": "Não sabemos de nada a acrescentar."
+      },
+      "draft": {
+        "page": "Preparar rascunho",
+        "article": "Preparar artigo",
+        "note": "Abre no Editor. Nada é publicado até você ler e aprovar."
+      },
+      "sources": {
+        "lead": "Os sites desse tipo que estas respostas mais citam:",
+        "count": "citado em {count, plural, one {# resposta} other {# respostas}}",
+        "named": "Você é citado em {count} de {total}",
+        "unnamed": "Estas respostas não citam você",
+        "none": "Estas respostas não citam nenhum fórum, blog ou publicação que conheçamos.",
+        "what": "O que você pode fazer?",
+        "blogs": "Peça a blogs e publicações que testem o que você oferece ou incluam você nos guias deles.",
+        "forums": "Nos fóruns, escreva com seu próprio nome e só onde sua resposta realmente ajude.",
+        "note": "A lista de outreach tem as páginas citadas desses sites. É você quem escreve para eles.",
+        "open": "Abrir a lista"
+      },
+      "after": {
+        "title": "4. Depois de publicar",
+        "measured": "Os prompts que você monitora continuam sendo perguntados. Aqui você vê se as respostas começam a citar você.",
+        "again": "Se quiser, rode a simulação de novo: os mesmos agentes leem as novas respostas.",
+        "note": "A IA escreve as respostas. Preencher essas lacunas não é uma promessa de que você estará nelas."
+      },
+      "file": {
+        "button": "Baixar",
+        "table": "Tabela (Excel)",
+        "tableHint": "Perguntas, pesquisas, páginas e sites em uma lista.",
+        "sheet": "Caminho até as respostas",
+        "untracked": "Não monitorada",
+        "types": {
+          "question": "Próxima pergunta",
+          "search": "Pesquisa da IA",
+          "page": "Página a completar",
+          "link": "Link do artigo",
+          "source": "Site que a IA cita"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Tipo",
+          "text": "Texto",
+          "standing": "Sua situação",
+          "detail": "Detalhe"
+        }
+      }
     }
   },
   "citations": {
