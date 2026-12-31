@@ -83,6 +83,8 @@ export function factsOf(answers, brandId, needs) {
     tell: TELLS.reduce((best, tell) => (times(tell) > times(best) ? tell : best)),
     place: Math.round(mean(seen.map((r) => r.place))),
     price: prices.length ? mean(prices) : null,
+    // It has a price there, but none clearly in the country's currency.
+    otherMoney: !prices.length && seen.some((r) => r.otherMoney),
     link: seen.some((r) => r.link),
     needs: Object.fromEntries(
       needs.map(({ id }) => {

@@ -6,6 +6,7 @@ const { forgetCustomers, personaBody, readCustomers, saveCustomers } =
   await import('./personas.js');
 const { LEVELS } = await import('./write-audience.js');
 
+const BRAND = { id: 'b1', region: 'DE' };
 const NOW = Date.parse('2026-12-30T12:00:00Z');
 const needs = [
   { id: 'quiet', label: 'Quiet' },
@@ -18,7 +19,7 @@ const stored = {
   share: 60,
   priorities: { quiet: 2, price: 9 },
   spends: 'little',
-  budget: null,
+  budgets: {},
   mustHave: null,
   readDepth: LEVELS.readDepth.studies,
   aiTrust: LEVELS.aiTrust.low,
@@ -31,7 +32,7 @@ const screen = {
   share: 60,
   priorities: { quiet: 2, price: 9 },
   spends: 'little',
-  budget: null,
+  budgets: {},
   mustHave: null,
   reads: 'studies',
   trusts: 'low',
@@ -61,11 +62,11 @@ beforeEach(() => {
   });
 });
 const save = (over = {}, id = 'a1') =>
-  saveCustomers('b1', id, { personas: [screen], version: 'v1', ...over }, { db, now: NOW });
+  saveCustomers(BRAND, id, { personas: [screen], version: 'v1', ...over }, { db, now: NOW });
 const kept = (id) => db.tables.simulation_audiences.find((r) => r.id === id);
 
 it("reads the brand's own first, in words instead of the engine's numbers", async () => {
-  const all = await readCustomers('b1', { db });
+  const all = await readCustomers(BRAND, { db });
   expect(all.map((a) => a.topic?.name ?? null)).toEqual([null, 'Hats', 'Shoes']);
   expect(all[0]).toMatchObject({ personas: [screen], edited: false, version: 'v1' });
   expect(JSON.stringify(all)).not.toMatch(/readDepth|aiTrust|threshold/);
@@ -91,11 +92,37 @@ it('saves them as the engine takes them, and marks them as changed by a person',
 
 it('drops what the needs have no place for', async () => {
   kept('a1').needs = [{ id: 'quiet', label: 'Quiet' }];
-  await save({ personas: [{ ...screen, budget: 50 }] });
+  await save({ personas: [{ ...screen, budgets: { EUR: 50 } }] });
   expect(kept('a1').personas[0]).toMatchObject({
     priorities: { quiet: 2 },
     spends: null,
-    budget: null,
+    budgets: {},
+  });
+});
+
+it('offers the currencies of the countries its prompts are tracked in, the main one first', async () => {
+  const prompt = (id, topic_id, regions, brand_id = 'b1') => ({
+    id,
+    topic_id,
+    regions,
+    is_active: true,
+    prompt_sets: { brand_id },
+  });
+  db.tables.prompts = [
+    prompt('p1', 't1', ['TR', 'US-CA', 'DE', 'FR']),
+    prompt('p2', 't2', null),
+    prompt('p3', 't1', ['JP'], 'other'),
+  ];
+  kept('a3').personas = [{ ...stored, budgets: { CHF: 80 } }];
+  const [own, hats, shoes] = await readCustomers(BRAND, { db });
+  expect(own.currencies).toEqual(['EUR', 'TRY', 'USD']);
+  expect(hats.currencies).toEqual(own.currencies);
+  // Tracked in no country: the currency it was written with. An amount already given stays in sight.
+  expect(shoes.currencies).toEqual(['EUR', 'CHF']);
+  const saved = await save({ personas: [{ ...screen, budgets: { EUR: 50, TRY: 2000 } }] });
+  expect(saved).toMatchObject({
+    currencies: own.currencies,
+    personas: [{ budgets: { EUR: 50, TRY: 2000 } }],
   });
 });
 
@@ -126,6 +153,12 @@ it('forgets one audience and leaves the others', async () => {
 
 it('takes only a named customer with a share', () => {
   expect(personaBody.safeParse(screen).success).toBe(true);
-  for (const wrong of [{ name: '  ' }, { share: 0 }, { reads: 'all' }, { budget: -1 }])
+  for (const wrong of [
+    { name: '  ' },
+    { share: 0 },
+    { reads: 'all' },
+    { budgets: { EUR: -1 } },
+    { budgets: { euro: 5 } },
+  ])
     expect(personaBody.safeParse({ ...screen, ...wrong }).success).toBe(false);
 });

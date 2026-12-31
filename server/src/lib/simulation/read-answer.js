@@ -80,6 +80,12 @@ export function comparablePrice(priceText, need) {
   return null;
 }
 
+/** A price that isn't clearly in the need's currency: "$49" where dollars aren't US ones, too. */
+const inOtherMoney = (priceText, need) => {
+  const currency = need?.currency && parsePrice(priceText)?.currency;
+  return Boolean(currency) && currency !== need.currency;
+};
+
 /** An untracked company's id: its name, so it is the same one in every answer. */
 const nameId = (name) => `name:${flat(withoutBracketNote(name) || name).slice(0, 80)}`;
 
@@ -117,6 +123,7 @@ export function toReadings(object, prepared, needs) {
       tell: STRENGTHS[row.strength],
       ...placeOf(prepared, entity),
       price: priced ? comparablePrice(row.price_text, priceNeed) : null,
+      ...(priced && inOtherMoney(row.price_text, priceNeed) && { otherMoney: true }),
       facts: Object.fromEntries(needs.map((n, i) => [n.id, MET[row.needs[`n${i + 1}`]]])),
       quote: said ? unmask(quote, prepared).slice(0, 300) : null,
     });

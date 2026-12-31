@@ -180,7 +180,8 @@ export function toAudience(object, names = []) {
       share: between(p.share, 1, 10),
       priorities,
       spends: price && p.spends !== 'any' ? p.spends : null,
-      budget: price?.currency && p.budget > 0 ? p.budget : null,
+      // By currency: each country's customers count in their own (money.js).
+      budgets: price?.currency && p.budget > 0 ? { [price.currency]: p.budget } : {},
       mustHave: idOf.get(p.must_have) ?? null,
       readDepth: LEVELS.readDepth[p.reads],
       aiTrust: LEVELS.aiTrust[p.trusts_ai],

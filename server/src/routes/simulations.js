@@ -212,7 +212,7 @@ router.post('/:brandId/runs', async (req, res) => {
 router.get('/:brandId/customers', async (req, res) => {
   try {
     const brand = await openBrand(req);
-    return res.json({ limit: MAX_PERSONAS, groups: await readCustomers(brand.id) });
+    return res.json({ limit: MAX_PERSONAS, groups: await readCustomers(brand) });
   } catch (error) {
     return fail(req, res, error, 'simulation customers read error');
   }
@@ -223,7 +223,7 @@ router.put('/:brandId/customers/:id', async (req, res) => {
     const parsed = customersBody.safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
     const brand = await openBrand(req);
-    return res.json(await saveCustomers(brand.id, rowId(req), parsed.data));
+    return res.json(await saveCustomers(brand, rowId(req), parsed.data));
   } catch (error) {
     return fail(req, res, error, 'simulation customers save error');
   }

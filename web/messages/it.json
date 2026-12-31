@@ -24080,7 +24080,8 @@
         "per": {
           "month": "{price} al mese",
           "year": "{price} all’anno"
-        }
+        },
+        "otherMoney": "Altra valuta o valuta non chiara"
       },
       "views": {
         "label": "Come vedere i risultati",
@@ -24149,7 +24150,8 @@
       "noCountry": "Nessun paese",
       "countryLabel": "Paese",
       "countryHelp": "Ogni paese ha le proprie risposte dell’IA. Per questo i suoi risultati restano a parte e non si fa mai la media con quelli di un altro paese.",
-      "empty": "Senza risultato: {count}. Non c’erano risposte dell’IA utilizzabili, quindi non sono stati contati."
+      "empty": "Senza risultato: {count}. Non c’erano risposte dell’IA utilizzabili, quindi non sono stati contati.",
+      "otherMoney": "Alcuni prezzi nelle risposte dell’IA non sono chiaramente nella valuta del Paese. Non convertiamo e non tiriamo a indovinare, quindi questi prezzi risultano non noti."
     },
     "people": {
       "general": "Generale",
@@ -24217,7 +24219,9 @@
         "once": "Il massimo che pagherebbe ({currency})",
         "month": "Il massimo che pagherebbe al mese ({currency})",
         "year": "Il massimo che pagherebbe all’anno ({currency})",
-        "hint": "Lascia vuoto e lo calcoliamo dai prezzi nelle risposte."
+        "hint": "Lascia vuoto e lo calcoliamo dai prezzi nelle risposte.",
+        "each": "Ogni importo vale solo nei Paesi con quella valuta. Non lo convertiamo mai.",
+        "add": "Aggiungi {currency}"
       },
       "failed": {
         "changed": "Nel frattempo qualcuno ha modificato queste personas. Ricarica la pagina e riprova.",

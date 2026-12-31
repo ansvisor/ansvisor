@@ -138,6 +138,7 @@ const row = (id: string, over: Partial<ResultRow> = {}): ResultRow => ({
   high: 30,
   rival: { name: 'Rival Inc', share: 45 },
   reason: { key: 'unsaid', needId: 'n1', need: 'Waterproof' },
+  otherMoney: null,
   page: {
     pages: [{ url: 'https://www.shop.example/trail', answers: 3 }],
     answers: 7,
@@ -869,6 +870,7 @@ const detail: PredictionDetail = {
         tell: 'best',
         place: 1,
         price: 90,
+        otherMoney: false,
         link: true,
         needs: { n1: true, n2: null },
       },
@@ -901,6 +903,21 @@ it('opens one result: whom they chose, why not the brand, and what the answers s
   expect(actions.getSimulationPrediction).toHaveBeenLastCalledWith('b1', 'x2');
   await press('Back');
   expect(text()).toContain('Strongest competitor');
+});
+
+it('says so where a price is not in the money of the country', async () => {
+  const brands = detail.brands.map((b) => ({
+    ...b,
+    facts: b.facts && { ...b.facts, price: null, otherMoney: true },
+  }));
+  actions.getSimulationPrediction.mockResolvedValue({
+    ok: true,
+    prediction: { ...detail, brands },
+  });
+  await show({ outcome: results([row('x1', { otherMoney: 'EUR' })]) });
+  await press('20%');
+  expect(text()).toContain('Other or unclear currency');
+  expect(text()).toContain("We don't convert or guess");
 });
 
 it('tries what the answers could say, and reads the result anew', async () => {
@@ -979,7 +996,7 @@ const customer = (name: string, over: Partial<Customer> = {}): Customer => ({
   priorities: { quiet: 5, price: 9 },
   mustHave: null,
   spends: 'little',
-  budget: null,
+  budgets: {},
   reads: 'reads',
   trusts: 'medium',
   convinced: 'normally',
@@ -989,9 +1006,10 @@ const group = (over: Partial<CustomerGroup> = {}): CustomerGroup => ({
   id: 'g1',
   topic: null,
   needs: [
-    { id: 'quiet', label: 'Quiet', kind: null, currency: null, period: null },
-    { id: 'price', label: 'Price', kind: 'price', currency: 'EUR', period: 'month' },
+    { id: 'quiet', label: 'Quiet', kind: null, period: null },
+    { id: 'price', label: 'Price', kind: 'price', period: 'month' },
   ],
+  currencies: ['EUR'],
   personas: [customer('Careful'), customer('Hasty')],
   edited: false,
   version: 'v1',
@@ -1067,13 +1085,28 @@ it('changes one customer in words, and saves the whole group', async () => {
         reads: 'studies',
         mustHave: 'quiet',
         spends: null,
-        budget: 40,
+        budgets: { EUR: 40 },
       }),
       customer('Hasty', { share: 20 }),
     ],
   });
   expect(text()).toContain('Edited');
   expect(button('Save')).toBeUndefined();
+});
+
+it('takes an amount for each currency its countries use, and keeps those given', async () => {
+  actions.saveSimulationCustomers.mockResolvedValue({ ok: true, group: group() });
+  const personas = [customer('Careful', { budgets: { TRY: 900 } }), customer('Hasty')];
+  await openCustomers({}, [group({ personas, currencies: ['EUR', 'TRY', 'USD'] })]);
+  await press('Edit');
+  expect(text()).toContain('We never convert one.');
+  expect(byLabel("The most they'd pay a month (TRY)").value).toBe('900');
+  expect(button('Add TRY')).toBeUndefined();
+  await press('Add USD');
+  expect(button('Add USD')).toBeUndefined();
+  await type("The most they'd pay a month (USD)", '30');
+  await press('Save');
+  expect(sent().personas[0].budgets).toEqual({ TRY: 900, USD: 30 });
 });
 
 it('leaves what was not touched as it was', async () => {

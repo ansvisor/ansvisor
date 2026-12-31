@@ -169,7 +169,7 @@ export function simulationWorkbook(
     b.facts
       ? detail.needs
           // A price that is said has a column of its own.
-          .filter((n) => !(n.kind === 'price' && b.facts!.price !== null))
+          .filter((n) => !(n.kind === 'price' && (b.facts!.price !== null || b.facts!.otherMoney)))
           .filter((n) => (b.facts!.needs[n.id] ?? null) === value)
           .map((n) => n.label)
           .join('; ')
@@ -270,7 +270,7 @@ export function simulationWorkbook(
           b.facts?.answers ?? 0,
           b.facts && t(`results.facts.tell.${b.facts.tell}`),
           b.facts?.place ?? null,
-          b.facts?.price ?? null,
+          b.facts?.price ?? (b.facts?.otherMoney ? t('results.facts.otherMoney') : null),
           b.facts?.price != null
             ? (entry.detail.needs.find((n) => n.kind === 'price')?.currency ?? null)
             : null,
@@ -648,7 +648,12 @@ export function simulationReport(
     title: t('title'),
     brand: source.brand,
     days,
-    notes: [t('results.notForecast'), t('download.invented'), t('download.untested')],
+    notes: [
+      t('results.notForecast'),
+      t('download.invented'),
+      t('download.untested'),
+      ...(source.rows.some((r) => r.otherMoney) ? [t('results.otherMoney')] : []),
+    ],
     scope: [
       {
         label: t('results.views.prompts'),

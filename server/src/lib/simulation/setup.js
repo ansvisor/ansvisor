@@ -31,7 +31,8 @@ const must = ({ data, error }, what) => {
 const refusal = (code) =>
   Object.assign(new Error('This set-up can’t be saved.'), { code, status: 400 });
 
-async function readPages(query, what) {
+/** Every row of a query, page by page. */
+export async function readPages(query, what) {
   const all = [];
   for (let from = 0; ; from += PAGE) {
     const rows = must(await query().range(from, from + PAGE - 1), what);

@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import supabaseAdmin from '../../config/supabase.js';
+import { currenciesOf } from './money.js';
+import { readPages } from './setup.js';
+import { regionsOf } from './unit.js';
 import { LEVELS, SPENDS } from './write-audience.js';
 
 /**
@@ -48,7 +51,8 @@ export const personaBody = z.object({
   priorities: z.record(z.string().max(80), z.number().min(0).max(10)),
   mustHave: z.string().max(80).nullable(),
   spends: z.enum(Object.keys(SPENDS)).nullable(),
-  budget: z.number().positive().max(1e9).nullable(),
+  /** The most it pays, by currency. */
+  budgets: z.partialRecord(z.string().regex(/^[A-Z]{3}$/), z.number().positive().max(1e9)),
   reads: word('readDepth'),
   trusts: word('aiTrust'),
   convinced: word('threshold'),
@@ -62,16 +66,38 @@ const must = ({ data, error }, what) => {
   return data;
 };
 
-const toScreen = (row) => ({
+/** The countries an audience's prompts are tracked in; the brand's own reads any topic's. */
+async function placesOf(db, brandId) {
+  const prompts = await readPages(
+    () =>
+      db
+        .from('prompts')
+        .select('id, topic_id, regions, prompt_sets!inner(brand_id)')
+        .eq('prompt_sets.brand_id', brandId)
+        .eq('is_active', true)
+        .order('id'),
+    'prompts',
+  );
+  return (topicId) =>
+    new Set(prompts.filter((p) => !topicId || p.topic_id === topicId).flatMap(regionsOf));
+}
+
+/** The currencies its budgets can be in, with those that have an amount already. */
+function currenciesFor(row, places, brand) {
+  const given = row.personas.flatMap((p) => Object.keys(p.budgets ?? {}));
+  return [...new Set([...currenciesOf(row.needs, places(row.topic_id), brand.region), ...given])];
+}
+
+const toScreen = (row, places, brand) => ({
   id: row.id,
   topic: row.topics ? { id: row.topics.id, name: row.topics.name } : null,
-  needs: row.needs.map(({ id, label, kind = null, currency = null, period = null }) => ({
+  needs: row.needs.map(({ id, label, kind = null, period = null }) => ({
     id,
     label,
     kind,
-    currency,
     period,
   })),
+  currencies: currenciesFor(row, places, brand),
   personas: row.personas.map((p) => ({
     id: p.id,
     name: p.name,
@@ -80,21 +106,26 @@ const toScreen = (row) => ({
     priorities: p.priorities,
     mustHave: p.mustHave ?? null,
     spends: p.spends ?? null,
-    budget: p.budget ?? null,
+    budgets: p.budgets ?? {},
     ...levelsOf(p),
   })),
   edited: Boolean(row.edited_at),
   version: row.updated_at,
 });
 
-/** The brand's customers: its own first, then its topics' by name. */
-export async function readCustomers(brandId, { db = supabaseAdmin } = {}) {
-  const rows = must(
-    await db.from('simulation_audiences').select(COLUMNS).eq('brand_id', brandId),
-    'customers read',
-  );
+/**
+ * The brand's customers: its own first, then its topics' by name.
+ *
+ * @param {{ id: string, region?: string | null }} brand
+ */
+export async function readCustomers(brand, { db = supabaseAdmin } = {}) {
+  const [read, places] = await Promise.all([
+    db.from('simulation_audiences').select(COLUMNS).eq('brand_id', brand.id),
+    placesOf(db, brand.id),
+  ]);
+  const rows = must(read, 'customers read');
   return rows
-    .map(toScreen)
+    .map((row) => toScreen(row, places, brand))
     .sort((a, b) =>
       a.topic && b.topic ? a.topic.name.localeCompare(b.topic.name) : a.topic ? 1 : -1,
     );
@@ -119,8 +150,7 @@ function toStored(personas, needs) {
       share: p.share,
       priorities,
       spends: price ? p.spends : null,
-      // An amount means nothing without the currency it is in.
-      budget: price?.currency ? p.budget : null,
+      budgets: price ? p.budgets : {},
       mustHave: p.mustHave,
       ...Object.fromEntries(
         Object.entries(LEVEL_FIELDS).map(([key, field]) => [field, LEVELS[field][p[key]]]),
@@ -138,13 +168,13 @@ const ofBrand = (query, brandId, id) => query.eq('brand_id', brandId).eq('id', i
  * was looking at any more, 400 `invalid` for customers that don't fit it.
  */
 export async function saveCustomers(
-  brandId,
+  brand,
   id,
   { personas, version },
   { db = supabaseAdmin, now = Date.now() } = {},
 ) {
   const row = must(
-    await ofBrand(db.from('simulation_audiences').select('id, needs'), brandId, id).maybeSingle(),
+    await ofBrand(db.from('simulation_audiences').select('id, needs'), brand.id, id).maybeSingle(),
     'customers read',
   );
   if (!row) throw refusal('not_found', 404);
@@ -155,7 +185,7 @@ export async function saveCustomers(
       db
         .from('simulation_audiences')
         .update({ personas: stored, edited_at: new Date(now).toISOString() }),
-      brandId,
+      brand.id,
       id,
     )
       .eq('updated_at', version)
@@ -163,7 +193,7 @@ export async function saveCustomers(
     'customers saved',
   );
   if (!saved.length) throw refusal('changed', 409);
-  return toScreen(saved[0]);
+  return toScreen(saved[0], await placesOf(db, brand.id), brand);
 }
 
 /** Forgets one audience: the next run invents it anew. */

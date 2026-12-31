@@ -97,6 +97,19 @@ describe('toReadings', () => {
     expect(readings[0].from).toBeLessThan(readings[1].from);
   });
 
+  it('keeps a price in other money as not known, and marks it', () => {
+    const job = jobOf({ response: 'Dorukan costs $49. Kuzeyli costs 2.790 TL.' });
+    const [a, b] = [codeOf(job, 'r1'), codeOf(job, 'own')];
+    const readings = toReadings(
+      { brands: [row(a, { price_text: '$49' }), row(b, { price_text: '2.790 TL' })] },
+      job.prepared,
+      shopNeeds,
+    );
+    expect(readings[0]).toMatchObject({ id: 'r1', price: null, otherMoney: true });
+    expect(readings[1]).toMatchObject({ id: 'own', price: 2790 });
+    expect(readings[1]).not.toHaveProperty('otherMoney');
+  });
+
   it('drops a brand, a quote and a price the answer does not have', () => {
     const job = jobOf(shop);
     const a = codeOf(job, 'r1');

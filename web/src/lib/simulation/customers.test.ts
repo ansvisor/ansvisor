@@ -10,8 +10,8 @@ import {
 } from './customers';
 
 const needs = [
-  { id: 'quiet', label: 'Quiet', kind: null, currency: null, period: null },
-  { id: 'price', label: 'Price', kind: 'price' as const, currency: 'EUR', period: null },
+  { id: 'quiet', label: 'Quiet', kind: null, period: null },
+  { id: 'price', label: 'Price', kind: 'price' as const, period: null },
 ];
 const of = (...shares: number[]) => shares.map((share) => ({ ...newCustomer(needs), share }));
 

@@ -12,6 +12,7 @@ import { audienceFor, ensureAudiences } from './audiences.js';
 import { COEFFICIENTS, ENGINE_VERSION } from './engine.js';
 import { keepPageFacts } from './page-facts.js';
 import { openPages } from './pages.js';
+import { needsIn, personasIn } from './money.js';
 import { STAGES, brandPrices, predictionRow } from './predictions.js';
 import { readAnswer } from './read-answer.js';
 import { keepReadings } from './readings.js';
@@ -196,7 +197,10 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, keep, 
       answers: rows.map((result) => ({
         result,
         question: prompts.get(result.prompt_id).text,
-        needs: audienceFor(audiences, prompts.get(result.prompt_id).topic_id).needs,
+        needs: needsIn(
+          audienceFor(audiences, prompts.get(result.prompt_id).topic_id).needs,
+          result.region,
+        ),
       })),
     });
     if (left) throw new RunStop('provider');
@@ -223,8 +227,9 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, keep, 
 }
 
 /**
- * Each group's audience with a budget for each persona, from the prices in the
- * audience's own answers: one country's only, another's are of another market.
+ * Each group's audience in its country's money (money.js), with a budget for
+ * each persona: the amount given in that currency, else one from the prices in
+ * the audience's own answers there. Another country's are of another market.
  */
 function priced(audiences, groups, prompts) {
   const of = (group) => audienceFor(audiences, prompts.get(group.promptId).topic_id);
@@ -237,7 +242,9 @@ function priced(audiences, groups, prompts) {
       const answers = groups
         .filter((g) => g.region === group.region && of(g) === audience)
         .flatMap((g) => g.answers);
-      const { needs, personas, choice } = audience;
+      const { choice } = audience;
+      const needs = needsIn(audience.needs, group.region);
+      const personas = personasIn(audience.personas, audience.needs, group.region);
       const prices = brandPrices(answers.map((a) => a.brands));
       byRegion.set(group.region, { needs, choice, personas: withBudgets(personas, prices) });
     }

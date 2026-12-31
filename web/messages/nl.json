@@ -24080,7 +24080,8 @@
         "per": {
           "month": "{price} per maand",
           "year": "{price} per jaar"
-        }
+        },
+        "otherMoney": "Andere of onduidelijke valuta"
       },
       "views": {
         "label": "Hoe u de resultaten bekijkt",
@@ -24149,7 +24150,8 @@
       "noCountry": "Geen land",
       "countryLabel": "Land",
       "countryHelp": "Elk land heeft eigen AI-antwoorden. Daarom staan de resultaten apart en worden ze nooit gemiddeld met die van een ander land.",
-      "empty": "Zonder resultaat: {count}. Hiervoor waren er geen AI-antwoorden die we konden gebruiken, dus ze telden niet mee."
+      "empty": "Zonder resultaat: {count}. Hiervoor waren er geen AI-antwoorden die we konden gebruiken, dus ze telden niet mee.",
+      "otherMoney": "Sommige prijzen in de AI-antwoorden staan niet duidelijk in de valuta van het land. We rekenen niet om en gokken niet, dus die prijzen tellen als onbekend."
     },
     "people": {
       "general": "Algemeen",
@@ -24217,7 +24219,9 @@
         "once": "Het meeste dat ze betalen ({currency})",
         "month": "Het meeste dat ze per maand betalen ({currency})",
         "year": "Het meeste dat ze per jaar betalen ({currency})",
-        "hint": "Laat het leeg, dan berekenen wij het uit de prijzen in de antwoorden."
+        "hint": "Laat het leeg, dan berekenen wij het uit de prijzen in de antwoorden.",
+        "each": "Elk bedrag telt alleen in landen met die valuta. We rekenen nooit om.",
+        "add": "{currency} toevoegen"
       },
       "failed": {
         "changed": "Iemand heeft deze persona’s intussen gewijzigd. Laad de pagina opnieuw en probeer het nog eens.",

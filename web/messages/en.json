@@ -24059,7 +24059,8 @@
         "per": {
           "month": "{price} a month",
           "year": "{price} a year"
-        }
+        },
+        "otherMoney": "Other or unclear currency"
       },
       "views": {
         "label": "How to look at the results",
@@ -24128,7 +24129,8 @@
       "noCountry": "No country",
       "countryLabel": "Country",
       "countryHelp": "Each country has its own AI answers. That's why its results stand alone and are never averaged with another country's.",
-      "empty": "No result: {count}. We had no AI answers we could use for these, so they weren't counted."
+      "empty": "No result: {count}. We had no AI answers we could use for these, so they weren't counted.",
+      "otherMoney": "Some prices in the AI answers aren't clearly in the country's own currency. We don't convert or guess, so those prices count as not known."
     },
     "people": {
       "general": "General",
@@ -24196,7 +24198,9 @@
         "once": "The most they'd pay ({currency})",
         "month": "The most they'd pay a month ({currency})",
         "year": "The most they'd pay a year ({currency})",
-        "hint": "Leave it empty and we work it out from the prices in the answers."
+        "hint": "Leave it empty and we work it out from the prices in the answers.",
+        "each": "Each amount counts only in countries with that currency. We never convert one.",
+        "add": "Add {currency}"
       },
       "failed": {
         "changed": "Someone changed these personas in the meantime. Reload the page and try again.",

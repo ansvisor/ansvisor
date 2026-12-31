@@ -83,6 +83,7 @@ it('sums up what the answers say of a brand', () => {
     tell: 'best',
     place: 2,
     price: 80,
+    otherMoney: false,
     link: false,
     needs: { fit: true, price: null },
   });

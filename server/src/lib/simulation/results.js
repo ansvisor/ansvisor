@@ -81,6 +81,9 @@ export function resultRow(r, brand, names, shown) {
     rival: rival ? { name: names.get(rival[0]) ?? rival[0], share: rival[1] } : null,
     reason: reason ? worded(reason, r.needs) : null,
     page: pageOf(r.summary, r.needs),
+    otherMoney: r.summary.otherMoney
+      ? (r.needs.find((n) => n.kind === 'price')?.currency ?? null)
+      : null,
   };
 }
 

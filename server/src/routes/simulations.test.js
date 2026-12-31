@@ -248,7 +248,7 @@ it("reads, saves and forgets a brand's customers", async () => {
   saveCustomers.mockResolvedValue({ id: PROMPT });
   expect(await customers('GET')).toEqual([200, { limit: 10, groups: [] }]);
   expect(await customers('PUT', `/${PROMPT}`, change)).toEqual([200, { id: PROMPT }]);
-  expect(saveCustomers).toHaveBeenCalledWith('b1', PROMPT, change);
+  expect(saveCustomers).toHaveBeenCalledWith(expect.objectContaining({ id: 'b1' }), PROMPT, change);
   expect(await customers('DELETE', `/${PROMPT}`)).toEqual([200, { ok: true }]);
   expect(forgetCustomers).toHaveBeenCalledWith('b1', PROMPT);
 });

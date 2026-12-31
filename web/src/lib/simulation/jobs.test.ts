@@ -31,6 +31,7 @@ const row = (
   high: null,
   rival: null,
   reason: null,
+  otherMoney: null,
   page: {
     pages: [{ url: `https://shop.example/${promptKey}`, answers: 2 }],
     answers: 7,

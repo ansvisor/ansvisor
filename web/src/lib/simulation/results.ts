@@ -33,6 +33,8 @@ export interface ResultRow {
   /** The most common one. */
   reason: WordedReason | null;
   page: OwnPage;
+  /** The country's currency, where some prices in the answers aren't clearly in it; else null. */
+  otherMoney: string | null;
 }
 
 /** A reason with its need already in words. */
@@ -189,6 +191,8 @@ export interface ResultBrand {
     tell: Tell;
     place: number;
     price: number | null;
+    /** It has a price, but none clearly in the country's currency. */
+    otherMoney: boolean;
     link: boolean;
     needs: Record<string, boolean | null>;
   } | null;

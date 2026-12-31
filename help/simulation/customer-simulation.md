@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, weakest prompts]
+keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -60,6 +60,13 @@ Below the steps, press **Contact us**. Write how many prompts you need, choose *
 Open the **Personas** tab. Admins and managers can change each one: its name, what it looks for, how many of 100 agents are like it, how much each thing matters, what it won't do without, and how it decides. Press **Add persona** for another kind, up to 10 in a group. A topic can have personas of its own; the others use the **General** ones.
 
 What matters to them is a fixed list, worked out from your prompts. Changes count from the next simulation, and results you already have stay as they are. **Make again** deletes a group: new personas are made the next time a simulation needs them. Don't enter real people.
+
+## Prices and currencies
+Where price matters to your customers, each country counts in its own currency: Türkiye in TRY, Germany in EUR. We never convert an amount.
+
+You can give a persona the most it would pay. Open the **Personas** tab, press **Edit** and write the amount. If your prompts are tracked in countries with other currencies, press **Add** beside the currency and give an amount for it too. An amount counts only in countries with that currency. Where you leave it empty, we work one out from the prices in that country's answers, if there are enough of them.
+
+Some answers give a price in another currency, or with a sign that doesn't say which one, like $ in Canada. We don't guess: that price counts as not known. The prompt's page and the report say so.
 
 ## While it runs
 The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why, and none of your prompts are used. Start it again and it goes on from where it was.

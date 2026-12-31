@@ -106,6 +106,7 @@ function Group({
       <CustomerForm
         customer={all[at]}
         needs={needs}
+        currencies={group.currencies}
         share={all.length < 2 ? null : sharesOf(all)[at]}
         saving={saving}
         onCancel={() => {

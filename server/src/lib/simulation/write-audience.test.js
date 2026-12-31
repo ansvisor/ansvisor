@@ -62,7 +62,7 @@ describe('toAudience', () => {
     ]);
     expect(personas[0]).toMatchObject({
       id: 'butcesine-sadik',
-      budget: 3000,
+      budgets: { TRY: 3000 },
       mustHave: 'butceye-uygun',
       threshold: LEVELS.threshold.hardly,
       priorities: { 'hizli-kargo': 8, 'su-gecirmez': 2, 'butceye-uygun': 0 },
@@ -75,7 +75,7 @@ describe('toAudience', () => {
     const { needs, personas, choice } = toAudience(clinic());
     expect(choice).toBe('book');
     expect(needs.some((n) => n.kind)).toBe(false);
-    expect(personas.every((p) => p.budget === null && p.spends === null)).toBe(true);
+    expect(personas.every((p) => !Object.keys(p.budgets).length && p.spends === null)).toBe(true);
   });
 
   it('drops what names the brand or a rival, as whole words only', () => {
@@ -116,7 +116,7 @@ describe('toAudience', () => {
   it('keeps no budget when the currency is not one', () => {
     const { needs, personas } = toAudience(shop({ currency: 'lira' }));
     expect(needs[2]).not.toHaveProperty('currency');
-    expect(personas[0].budget).toBeNull();
+    expect(personas[0].budgets).toEqual({});
   });
 });
 

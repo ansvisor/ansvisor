@@ -20,7 +20,7 @@ const persona = (id, spends) => ({
   share: 50,
   priorities: { quiet: 5, near: 2, price: 5 },
   spends,
-  budget: null,
+  budgets: {},
   mustHave: null,
   readDepth: 0.65,
   aiTrust: 0.2,
@@ -360,6 +360,38 @@ describe('a prompt in two countries', () => {
     }));
     await go();
     expect(predictions().map((p) => p.audience.personas[0].budget)).toEqual([150, 6000]);
+  });
+
+  it("counts in each country's own money, and uses an amount only where it was given for", async () => {
+    const [a, b] = audience.personas;
+    deps.write.mockResolvedValue({
+      audience: { ...audience, personas: [{ ...a, budgets: { EUR: 500 } }, b] },
+      usage: null,
+      modelId: 'm',
+    });
+    await go();
+    const asked = deps.read.mock.calls.map(([job]) => job.needs.find((n) => n.kind).currency);
+    expect(new Set(asked)).toEqual(new Set(['EUR', 'TRY']));
+    const [de, tr] = predictions().map((p) => p.audience);
+    expect(de.needs[2].currency).toBe('EUR');
+    expect(tr.needs[2].currency).toBe('TRY');
+    expect(de.personas.map((p) => p.budget)).toEqual([500, null]);
+    // The euros given aren't turned into liras: the place among that country's prices counts.
+    expect(tr.personas.map((p) => p.budget)).toEqual([150, null]);
+    expect(tr.personas[0]).not.toHaveProperty('budgets');
+  });
+
+  it('knows no price written in other money, and says so', async () => {
+    deps.read.mockImplementation(async (job) => ({
+      brands: notes.map((b) =>
+        JSON.stringify(job).includes('Answer tr') ? { ...b, price: null, otherMoney: true } : b,
+      ),
+      usage: null,
+      modelId: 'm',
+    }));
+    await go();
+    expect(predictions().map((p) => p.summary.otherMoney)).toEqual([false, true]);
+    expect(predictions()[1].audience.personas[0].budget).toBe(null);
   });
 
   it('counts none for a country without answers', async () => {

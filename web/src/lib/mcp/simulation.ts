@@ -143,6 +143,7 @@ const promptResult = (rows: ResultRow[], promptId: string | null) => ({
   // Only where there is another country to tell it from.
   ...(rows[0].regions.length && { country: rows[0].region }),
   topic: rows[0].topic?.name ?? null,
+  ...(rows.some((r) => r.otherMoney) && { price_note: t('results.otherMoney') }),
   stage: t(`results.stages.${rows[0].stage}`),
   measures: MEASURES[rows[0].stage],
   platforms: rows.map(platformResult),

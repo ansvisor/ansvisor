@@ -24072,7 +24072,8 @@
         "per": {
           "month": "Aylık {price}",
           "year": "Yıllık {price}"
-        }
+        },
+        "otherMoney": "Başka ya da belirsiz para birimi"
       },
       "views": {
         "label": "Sonuçlara nasıl bakılsın?",
@@ -24141,7 +24142,8 @@
       "noCountry": "Ülke yok",
       "countryLabel": "Ülke",
       "countryHelp": "Her ülkenin yapay zeka yanıtları farklıdır. Bu yüzden sonuçları ayrı durur, başka ülkeninkiyle ortalaması alınmaz.",
-      "empty": "Sonuç çıkmadı: {count}. Bunlar için kullanabileceğimiz yapay zeka yanıtı yoktu, bu yüzden sayılmadılar."
+      "empty": "Sonuç çıkmadı: {count}. Bunlar için kullanabileceğimiz yapay zeka yanıtı yoktu, bu yüzden sayılmadılar.",
+      "otherMoney": "Yapay zeka yanıtlarındaki bazı fiyatlar açıkça ülkenin kendi para biriminde değil. Çevirmiyor ve tahmin etmiyoruz; bu fiyatlar bilinmiyor sayılır."
     },
     "people": {
       "general": "Genel",
@@ -24209,7 +24211,9 @@
         "once": "En fazla ödeyeceği tutar ({currency})",
         "month": "Ayda en fazla ödeyeceği tutar ({currency})",
         "year": "Yılda en fazla ödeyeceği tutar ({currency})",
-        "hint": "Boş bırakırsanız yanıtlardaki fiyatlardan biz hesaplarız."
+        "hint": "Boş bırakırsanız yanıtlardaki fiyatlardan biz hesaplarız.",
+        "each": "Her tutar yalnızca o para biriminin kullanıldığı ülkelerde geçerlidir. Tutarları çevirmeyiz.",
+        "add": "{currency} ekle"
       },
       "failed": {
         "changed": "Bu personaları bu arada başka biri değiştirdi. Sayfayı yenileyip yeniden deneyin.",

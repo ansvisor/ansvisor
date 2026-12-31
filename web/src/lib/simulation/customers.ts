@@ -9,7 +9,6 @@ export interface CustomerNeed {
   id: string;
   label: string;
   kind: 'price' | null;
-  currency: string | null;
   period: 'month' | 'year' | 'once' | null;
 }
 
@@ -24,7 +23,8 @@ export interface Customer {
   priorities: Record<string, number>;
   mustHave: string | null;
   spends: (typeof SPENDS)[number] | null;
-  budget: number | null;
+  /** The most it pays, by currency (ISO code): each country's customers count in their own. */
+  budgets: Record<string, number>;
   reads: (typeof READS)[number];
   trusts: (typeof TRUSTS)[number];
   convinced: (typeof CONVINCED)[number];
@@ -35,6 +35,8 @@ export interface CustomerGroup {
   /** Null: the brand's own, for every topic without customers of its own. */
   topic: { id: string; name: string } | null;
   needs: CustomerNeed[];
+  /** What an amount can be given in: the tracked countries' own, the main one's first. */
+  currencies: string[];
   personas: Customer[];
   /** A person changed it. */
   edited: boolean;
@@ -95,7 +97,7 @@ export function newCustomer(needs: readonly CustomerNeed[]): Customer {
     priorities: Object.fromEntries(needs.map((n) => [n.id, MATTERS_VALUE.some])),
     mustHave: null,
     spends: needs.some((n) => n.kind === 'price') ? 'average' : null,
-    budget: null,
+    budgets: {},
     reads: 'reads',
     trusts: 'medium',
     convinced: 'normally',

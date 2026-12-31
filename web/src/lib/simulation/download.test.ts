@@ -45,6 +45,7 @@ const pair = (
       tags: ['winter'],
       rival: { name: 'Rival Inc', share: 60 },
       reason: null,
+      otherMoney: null,
       page: {
         pages: [],
         answers: 7,
@@ -77,6 +78,7 @@ const pair = (
             tell: 'best',
             place: 1,
             price: 90,
+            otherMoney: false,
             link: true,
             needs: { n1: true, n2: null },
           },
@@ -334,4 +336,22 @@ describe('the report', () => {
     expect(all!.groups[0].lines[0].last).toBe("Your page wasn't used");
     expect(how).toContain('fixed rules');
   });
+});
+
+it('names a price in other money, and never as one left unsaid', () => {
+  const [row, detail] = pair('a');
+  const [own, rival] = detail.brands;
+  const other = {
+    ...detail,
+    brands: [own, { ...rival, facts: { ...rival.facts!, price: null, otherMoney: true } }],
+  };
+  const from = source([{ ...row, otherMoney: 'EUR' }, other]);
+  const line = Object.values(cells(from))
+    .flat()
+    .find((c) => c.includes('Other or unclear currency'))!;
+  expect(line).not.toContain('Price');
+  expect(line).not.toContain('EUR');
+  const note = expect.stringContaining("We don't convert or guess");
+  expect(simulationReport(from, words, { days: '' }).notes).toContainEqual(note);
+  expect(simulationReport(source(pair('a')), words, { days: '' }).notes).not.toContainEqual(note);
 });

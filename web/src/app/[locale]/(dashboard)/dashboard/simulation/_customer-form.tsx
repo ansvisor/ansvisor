@@ -72,6 +72,14 @@ const numberOf = (text: string) => {
   return text.trim() && Number.isFinite(n) && n > 0 ? n : null;
 };
 
+const amountsOf = (texts: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(texts).flatMap(([currency, text]) => {
+      const amount = numberOf(text);
+      return amount ? [[currency, amount]] : [];
+    }),
+  );
+
 /**
  * One invented customer, changed in plain words. Everything is picked from a
  * few answers but the name, what they look for, how many they are and the
@@ -80,6 +88,7 @@ const numberOf = (text: string) => {
 export function CustomerForm({
   customer,
   needs,
+  currencies,
   share,
   saving,
   onSave,
@@ -87,6 +96,7 @@ export function CustomerForm({
 }: {
   customer: Customer;
   needs: CustomerNeed[];
+  currencies: string[];
   /** Its percent of all; null when it is the only one. */
   share: number | null;
   saving: boolean;
@@ -96,7 +106,13 @@ export function CustomerForm({
   const t = useTranslations('simulation.people');
   const [draft, setDraft] = useState(customer);
   const [percent, setPercent] = useState(share === null ? '' : String(Math.round(share)));
-  const [budget, setBudget] = useState(customer.budget ? String(customer.budget) : '');
+  const [budgets, setBudgets] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      currencies
+        .filter((c, i) => i === 0 || customer.budgets[c])
+        .map((c) => [c, customer.budgets[c] ? String(customer.budgets[c]) : '']),
+    ),
+  );
   const set = (over: Partial<Customer>) => setDraft((was) => ({ ...was, ...over }));
   const price = needs.find((n) => n.kind === 'price');
   const matters = MATTERS.map((value) => ({ value, label: t(`matters.${value}`) }));
@@ -111,7 +127,7 @@ export function CustomerForm({
         // One left as it was keeps its exact share, not the rounded one shown.
         const same = share !== null && percent === String(Math.round(share)) && customer.id;
         onSave(
-          { ...draft, name: draft.name.trim(), budget: numberOf(budget) },
+          { ...draft, name: draft.name.trim(), budgets: amountsOf(budgets) },
           share === null || same ? null : numberOf(percent),
         );
       }}
@@ -208,21 +224,52 @@ export function CustomerForm({
             onPick={(value) => set({ spends: value === 'any' ? null : value })}
           />
         )}
-        {price?.currency && (
-          <label className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-            <span className="min-w-0 flex-[1_1_11rem]">
-              {t(`budget.${price.period ?? 'once'}`, { currency: price.currency })}
-              <span className="block text-[13px] text-muted-foreground">{t('budget.hint')}</span>
-            </span>
-            <Input
-              type="number"
-              min={0}
-              step="any"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              className="block w-32"
-            />
-          </label>
+        {price && currencies.length > 0 && (
+          <div className="space-y-2">
+            {currencies
+              .filter((currency) => currency in budgets)
+              .map((currency) => (
+                <label
+                  key={currency}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5"
+                >
+                  <span className="min-w-0 flex-[1_1_11rem]">
+                    {t(`budget.${price.period ?? 'once'}`, { currency })}
+                  </span>
+                  <Input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={budgets[currency]}
+                    onChange={(e) => {
+                      const text = e.target.value;
+                      setBudgets((was) => ({ ...was, [currency]: text }));
+                    }}
+                    className="block w-32"
+                  />
+                </label>
+              ))}
+            <p className="text-[13px] text-muted-foreground">
+              {t('budget.hint')} {currencies.length > 1 && t('budget.each')}
+            </p>
+            {currencies.some((currency) => !(currency in budgets)) && (
+              <div className="flex flex-wrap gap-1.5">
+                {currencies
+                  .filter((currency) => !(currency in budgets))
+                  .map((currency) => (
+                    <Button
+                      key={currency}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setBudgets((was) => ({ ...was, [currency]: '' }))}
+                    >
+                      {t('budget.add', { currency })}
+                    </Button>
+                  ))}
+              </div>
+            )}
+          </div>
         )}
       </Part>
 

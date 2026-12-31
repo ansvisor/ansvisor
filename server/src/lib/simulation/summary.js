@@ -109,6 +109,8 @@ export function summaryOf({ input, answers, decisions, stage, ownId, opened }, k
       };
     }),
     answers: answers.length,
+    // Some prices aren't clearly in the country's currency: they count as not known.
+    otherMoney: input.answers.flat().some((b) => b.otherMoney),
     pages: pagesOf(answers, opened, input.needs),
     own: own && {
       answers: own.answers,

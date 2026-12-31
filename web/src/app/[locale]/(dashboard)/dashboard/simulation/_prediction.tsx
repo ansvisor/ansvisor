@@ -230,19 +230,21 @@ function Detail({
       {detail.people && (
         <PeopleCard key={`people-${detail.id}`} detail={detail} people={detail.people} />
       )}
-      <Facts detail={detail} />
+      <Facts detail={detail} note={row.otherMoney ? t('otherMoney') : null} />
     </>
   );
 }
 
 /** What the answers say of each brand, side by side. */
-function Facts({ detail }: { detail: PredictionDetail }) {
+function Facts({ detail, note }: { detail: PredictionDetail; note: string | null }) {
   const t = useTranslations('simulation.results.facts');
   const format = useFormatter();
   const { brands, needs } = detail;
   const price = usePrice();
   const needCell = (need: ResultNeed, facts: NonNullable<ResultBrand['facts']>) => {
     if (need.kind === 'price' && facts.price !== null) return price(need, facts.price);
+    if (need.kind === 'price' && facts.otherMoney)
+      return <span className="text-muted-foreground">{t('otherMoney')}</span>;
     const met = facts.needs[need.id];
     if (met == null) return <span className="text-muted-foreground">{t('unsaid')}</span>;
     return met ? (
@@ -325,6 +327,7 @@ function Facts({ detail }: { detail: PredictionDetail }) {
   return (
     <ResultCard image="simulation-answers" title={t('title')} hint={t('help')}>
       <TableOrList table={table} list={list} />
+      {note && <p className="mt-3 text-[13px] text-muted-foreground">{note}</p>}
     </ResultCard>
   );
 }
