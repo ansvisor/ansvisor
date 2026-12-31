@@ -341,7 +341,8 @@ import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
 import type { SlotMeter } from '@/lib/prompt-usage-summary';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
-import { SavedViewLine } from '@/components/saved-views/saved-view-line';
+import { useReadyViews, type ReadyViewsState } from '@/components/saved-views/use-ready-views';
+import { SavedViewLine, type SaveProps } from '@/components/saved-views/saved-view-line';
 import { SavedViewsMenu } from '@/components/saved-views/saved-views-menu';
 import { useSavedViews } from '@/components/saved-views/use-saved-views';
 import {
@@ -350,6 +351,10 @@ import {
   promptViewState,
   withoutGone,
   type PromptViewState,
+  READY_PROMPT_VIEWS,
+  READY_VIEW_IDS,
+  readyViewState,
+  type ReadyPromptView,
 } from '@/lib/prompt-saved-views';
 import { sameFilters, type SavedView } from '@/lib/saved-views';
 import type { ImprovingAction } from '@/lib/improve-outcome';
@@ -3937,6 +3942,7 @@ function AllPromptsTab({
   // open, in place of the person's own, which stay as they are.
   const savedViews = useSavedViews(activeBrandId, 'prompts');
   const openedView = savedViews.active;
+  const readyMenu = useReadyViews(activeBrandId, READY_VIEW_IDS);
   const [viewColumns, setViewColumns] = useState<PromptColumnsView | null>(null);
   const columnsView =
     (openedView?.config.columns && viewColumns) || effectiveView(tableViews.mine, tableViews.brand);
@@ -5606,6 +5612,43 @@ function AllPromptsTab({
     putOnTable(view ? openable(view).state : EMPTY_PROMPT_VIEW);
     setViewColumns(view?.config.columns ? readColumnsView(view.config.columns) : null);
   };
+  // The ready views (READY_PROMPT_VIEWS): one is open while the picks are the
+  // same as its own, however they were made. It opens with nothing else picked,
+  // so its count holds only while nothing else narrows the table.
+  const readyOpen = openedView
+    ? null
+    : (READY_PROMPT_VIEWS.find(
+        (view) =>
+          readyMenu.shown?.includes(view.id) &&
+          sameFilters(promptViewFilters(readyViewState(view)), pickedFilters),
+      ) ?? null);
+  const openReadyView = (id: string) => {
+    const view = READY_PROMPT_VIEWS.find((v) => v.id === id);
+    if (!view) return;
+    savedViews.open(null);
+    putOnTable(readyViewState(view));
+    setViewColumns(null);
+  };
+  const nothingElsePicked =
+    Object.keys(promptViewFilters({ ...pickedState, performance: 'all', stage: 'all', sort: null }))
+      .length === 0;
+  const readyCount = (view: ReadyPromptView | null): string | null => {
+    if (!nothingElsePicked || (server && !serverPage)) return null;
+    const { performance = 'all', stage = 'all' } = view?.picks ?? {};
+    if (!performanceCountShown(performance) || (stage !== 'all' && volumesPending)) return null;
+    // Performance is counted out of the stage picked; a large brand's rows
+    // aren't all here to count another stage's.
+    if (stage === stageFilter) return format.number(performanceCounts[performance]);
+    if (server) return null;
+    return format.number(
+      countPerformance(
+        stagePrompts(platformed, stage, stageOf),
+        positions,
+        movedPrompts,
+        unsteadyRows,
+      )[performance],
+    );
+  };
   const describeState = (state: PromptViewState): string[] => {
     const chip = (name: string, value: string) => tChips('chip', { name, value });
     return [
@@ -5662,6 +5705,27 @@ function AllPromptsTab({
       ]
     : [];
   const pickedRivalName = rival ? { [rival.id]: rival.name } : {};
+
+  const saveView: SaveProps = {
+    brandName,
+    canManage,
+    holds: describeState(pickedState),
+    onSave: async ({ name, shared, columns: withColumns }) => {
+      const saved = await savedViews.create(
+        {
+          name,
+          shared,
+          config: {
+            filters: pickedFilters,
+            ...(withColumns && { columns: columnsView }),
+          },
+        },
+        pickedRivalName,
+      );
+      if (saved) setViewColumns(withColumns ? columnsView : null);
+      return saved;
+    },
+  };
 
   const clearFilters = () => {
     // Everything off is no view: the open one stays as it was saved.
@@ -5730,12 +5794,21 @@ function AllPromptsTab({
                 // Named views (#4238), before the filters they set.
                 {
                   key: 'views',
-                  active: openedView !== null,
+                  active: openedView !== null || readyOpen !== null,
                   node: (
                     <SavedViewsMenu
                       saved={savedViews}
-                      brandName={brandName}
-                      canManage={canManage}
+                      ready={READY_PROMPT_VIEWS.map((view) => ({
+                        id: view.id,
+                        name: tViews(`readyPrompts.${view.id}`),
+                        holds: describeState(readyViewState(view)).join(' · '),
+                        count: readyCount(view),
+                      }))}
+                      readyMenu={readyMenu as ReadyViewsState}
+                      readyOpen={readyOpen?.id ?? null}
+                      onOpenReady={openReadyView}
+                      allCount={readyCount(null)}
+                      save={saveView}
                       allLabel={tViews('allPrompts')}
                       plain={nothingPicked}
                       changed={viewChanged}
@@ -6130,24 +6203,7 @@ function AllPromptsTab({
                 )
               }
               onUndo={() => openView(openedView)}
-              brandName={brandName}
-              canManage={canManage}
-              holds={describeState(pickedState)}
-              onSave={async ({ name, shared, columns: withColumns }) => {
-                const saved = await savedViews.create(
-                  {
-                    name,
-                    shared,
-                    config: {
-                      filters: pickedFilters,
-                      ...(withColumns && { columns: columnsView }),
-                    },
-                  },
-                  pickedRivalName,
-                );
-                if (saved) setViewColumns(withColumns ? columnsView : null);
-                return saved;
-              }}
+              {...saveView}
             />
           </div>
           <div className="ms-auto flex items-center gap-1.5">
