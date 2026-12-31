@@ -31500,6 +31500,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Overdragen",
       "title": "Merken",
       "subtitle": "Gebruik in de laatste {days} dagen",
       "empty": "Nog geen merken.",
@@ -31767,7 +31768,61 @@
       "notFound": "Deze pitch staat niet meer in dit account.",
       "notAllowed": "Dit kan niet meer met deze pitch. Vernieuw de pagina."
     },
+    "move": {
+      "title": "{brand} overdragen aan een ander account",
+      "intro": "Het merk verhuist met zijn gegevens naar het eigen account van de klant. Die komt nooit in uw account.",
+      "target": "Waar het heen gaat",
+      "newAccount": "Nieuw account",
+      "existingAccount": "Bestaand account",
+      "accountName": "Accountnaam",
+      "newHint": "Begint gestopt: er draait niets tot u het op de accountpagina start.",
+      "findAccount": "Accountnaam, e-mail of ID",
+      "find": "Zoeken",
+      "noneFound": "Er is niet precies één account gevonden. Probeer het e-mailadres of ID.",
+      "movesTitle": "Gaat mee met het merk",
+      "staysTitle": "Blijft bij u",
+      "moves": {
+        "prompts": "Prompts, onderwerpen en concurrenten",
+        "content": "Content, rapporten en dashboards",
+        "history": "Alle AI-antwoorden en eerdere scores"
+      },
+      "stays": {
+        "chats": "Chatgesprekken en bestanden",
+        "notes": "Notities en toegang van uw team",
+        "connections": "Integraties, webhooks en hun sleutels",
+        "links": "Gedeelde links openen niet meer"
+      },
+      "pausedNote": "Tracking en alle prompts komen gepauzeerd aan. Haalt u het merk terug, dan zijn uw notities en toegang er weer; integraties koppelt u opnieuw.",
+      "typeName": "Typ {brand} om te bevestigen",
+      "confirm": "Overdragen",
+      "done": "{brand} is overgedragen.",
+      "doneBack": "{brand} staat weer in dit account.",
+      "inviteTitle": "Klant uitnodigen",
+      "inviteBody": "Er zit nog niemand in dit account. Wie u uitnodigt wordt beheerder en kan het team uitnodigen.",
+      "inviteEmail": "E-mailadres",
+      "inviteSend": "Uitnodiging sturen",
+      "inviteAgain": "Opnieuw sturen",
+      "inviteSent": "Uitnodiging verstuurd. U kunt ook deze link delen:",
+      "inviteNotSent": "De e-mail is niet verstuurd. Deel deze link:",
+      "inviteLink": "Uitnodigingslink",
+      "refused": {
+        "invalid": "Controleer de velden en probeer het opnieuw.",
+        "not_found": "Dit merk zit niet meer in dit account.",
+        "name_mismatch": "De naam komt niet overeen.",
+        "account_not_found": "Dat account bestaat niet meer.",
+        "same_account": "Het merk zit al in dat account.",
+        "demo_brand": "Een voorbeeldmerk kan niet worden overgedragen.",
+        "pitch_project": "Zet het pitchproject eerst om in een merk.",
+        "busy_tracking": "De tracking van dit merk loopt nu. Probeer het daarna opnieuw.",
+        "busy_jobs": "Er worden prompts of content voor dit merk geschreven. Probeer het daarna opnieuw.",
+        "invalid_email": "Voer een geldig e-mailadres in.",
+        "already_invited": "Er staat al een uitnodiging open voor dit adres.",
+        "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit."
+      }
+    },
     "log": {
+      "brandMovedOut": "{brand} overgedragen aan een ander account",
+      "brandMovedIn": "{brand} ontvangen van een ander account",
       "title": "Wijzigingen door medewerkers",
       "empty": "Nog geen wijzigingen.",
       "assigned": "{plan} toegewezen (contract), Stripe-klant {customer}",

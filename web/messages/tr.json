@@ -31492,6 +31492,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Devret",
       "title": "Markalar",
       "subtitle": "Son {days} gündeki kullanım",
       "empty": "Henüz marka yok.",
@@ -31759,7 +31760,61 @@
       "notFound": "Bu pitch artık bu hesapta değil.",
       "notAllowed": "Bu işlem artık bu pitch'e yapılamaz. Sayfayı yenileyin."
     },
+    "move": {
+      "title": "{brand} markasını başka bir hesaba devret",
+      "intro": "Marka, verileriyle birlikte müşterinin kendi hesabına geçer. Müşteri sizin hesabınıza hiç girmez.",
+      "target": "Nereye gidecek",
+      "newAccount": "Yeni hesap",
+      "existingAccount": "Var olan hesap",
+      "accountName": "Hesap adı",
+      "newHint": "Durdurulmuş olarak açılır: siz sayfasından başlatana kadar hiçbir şey çalışmaz.",
+      "findAccount": "Hesap adı, e-posta veya kimlik",
+      "find": "Bul",
+      "noneFound": "Tek bir hesap eşleşmedi. E-postasını veya kimliğini deneyin.",
+      "movesTitle": "Markayla gider",
+      "staysTitle": "Sizde kalır",
+      "moves": {
+        "prompts": "Promptlar, konular ve rakipler",
+        "content": "İçerikler, raporlar ve dashboard’lar",
+        "history": "Bütün AI yanıtları ve geçmiş puanlar"
+      },
+      "stays": {
+        "chats": "Sohbet konuşmaları ve dosyaları",
+        "notes": "Ekibinizin notları ve erişimleri",
+        "connections": "Entegrasyonlar, webhook’lar ve anahtarları",
+        "links": "Paylaşılan bağlantılar artık açılmaz"
+      },
+      "pausedNote": "Takip ve bütün promptlar duraklatılmış olarak gider. Markayı geri alırsanız notlarınız ve erişimleriniz geri gelir, entegrasyonları yeniden bağlarsınız.",
+      "typeName": "Onaylamak için {brand} yazın",
+      "confirm": "Devret",
+      "done": "{brand} devredildi.",
+      "doneBack": "{brand} bu hesaba geri döndü.",
+      "inviteTitle": "Müşteriyi davet et",
+      "inviteBody": "Bu hesapta henüz kimse yok. Davet ettiğiniz kişi hesabın yöneticisi olur ve ekibini kendisi davet eder.",
+      "inviteEmail": "E-posta adresi",
+      "inviteSend": "Davet gönder",
+      "inviteAgain": "Yeniden gönder",
+      "inviteSent": "Davet gönderildi. Bu bağlantıyı da paylaşabilirsiniz:",
+      "inviteNotSent": "E-posta gönderilemedi. Bu bağlantıyı kendisiyle paylaşın:",
+      "inviteLink": "Davet bağlantısı",
+      "refused": {
+        "invalid": "Alanları kontrol edip yeniden deneyin.",
+        "not_found": "Bu marka artık bu hesapta değil.",
+        "name_mismatch": "Ad eşleşmiyor.",
+        "account_not_found": "O hesap artık yok.",
+        "same_account": "Marka zaten o hesapta.",
+        "demo_brand": "Örnek marka devredilemez.",
+        "pitch_project": "Önce sunum projesini markaya dönüştürün.",
+        "busy_tracking": "Bu markanın takibi şu an çalışıyor. Bitince yeniden deneyin.",
+        "busy_jobs": "Bu marka için prompt veya içerik yazılıyor. Bitince yeniden deneyin.",
+        "invalid_email": "Geçerli bir e-posta adresi girin.",
+        "already_invited": "Bu adrese gönderilmiş bekleyen bir davet var.",
+        "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder."
+      }
+    },
     "log": {
+      "brandMovedOut": "{brand} başka bir hesaba devredildi",
+      "brandMovedIn": "{brand} başka bir hesaptan geldi",
       "title": "Personel değişiklikleri",
       "empty": "Henüz değişiklik yok.",
       "assigned": "{plan} atandı (sözleşme), Stripe müşterisi {customer}",

@@ -31477,6 +31477,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Hand over",
       "title": "Brands",
       "subtitle": "Usage in the last {days} days",
       "empty": "No brands yet.",
@@ -31744,7 +31745,61 @@
       "notFound": "This pitch isn’t in this account any more.",
       "notAllowed": "This can’t be done to this pitch any more. Refresh the page."
     },
+    "move": {
+      "title": "Hand {brand} over to another account",
+      "intro": "The brand moves with its data to the customer’s own account. They never enter yours.",
+      "target": "Where it goes",
+      "newAccount": "New account",
+      "existingAccount": "Existing account",
+      "accountName": "Account name",
+      "newHint": "Starts stopped: nothing runs until you start it from its page.",
+      "findAccount": "Account name, email or ID",
+      "find": "Find",
+      "noneFound": "No single account matches. Try its email or ID.",
+      "movesTitle": "Goes with the brand",
+      "staysTitle": "Stays with you",
+      "moves": {
+        "prompts": "Prompts, topics and competitors",
+        "content": "Content, reports and dashboards",
+        "history": "Every AI answer and past score"
+      },
+      "stays": {
+        "chats": "Chat conversations and files",
+        "notes": "Your team’s notes and access",
+        "connections": "Integrations, webhooks and their keys",
+        "links": "Shared links stop opening"
+      },
+      "pausedNote": "Tracking and every prompt arrive paused. Moving the brand back restores your notes and access; integrations are connected again.",
+      "typeName": "Type {brand} to confirm",
+      "confirm": "Hand over",
+      "done": "{brand} was handed over.",
+      "doneBack": "{brand} is back in this account.",
+      "inviteTitle": "Invite the customer",
+      "inviteBody": "Nobody is in this account yet. The person you invite becomes its admin and can invite their team.",
+      "inviteEmail": "Email address",
+      "inviteSend": "Send invitation",
+      "inviteAgain": "Send again",
+      "inviteSent": "Invitation sent. You can also share this link:",
+      "inviteNotSent": "The email didn’t go out. Share this link with them:",
+      "inviteLink": "Invitation link",
+      "refused": {
+        "invalid": "Check the fields and try again.",
+        "not_found": "This brand isn’t in this account any more.",
+        "name_mismatch": "The name doesn’t match.",
+        "account_not_found": "That account doesn’t exist any more.",
+        "same_account": "The brand is in that account already.",
+        "demo_brand": "A sample brand can’t be handed over.",
+        "pitch_project": "Convert the pitch project to a brand first.",
+        "busy_tracking": "Tracking is running for this brand. Try again when it finishes.",
+        "busy_jobs": "Prompts or content are being written for this brand. Try again when it finishes.",
+        "invalid_email": "Enter a valid email address.",
+        "already_invited": "An invitation is waiting for this address.",
+        "has_members": "Someone is in this account already. They invite others themselves."
+      }
+    },
     "log": {
+      "brandMovedOut": "Handed {brand} over to another account",
+      "brandMovedIn": "Received {brand} from another account",
       "title": "Staff changes",
       "empty": "No changes yet.",
       "assigned": "Assigned {plan} (contract), Stripe customer {customer}",

@@ -31475,6 +31475,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "넘기기",
       "title": "브랜드",
       "subtitle": "최근 {days}일 사용량",
       "empty": "아직 브랜드가 없습니다.",
@@ -31742,7 +31743,61 @@
       "notFound": "이 피치는 더 이상 이 계정에 없습니다.",
       "notAllowed": "이 피치에는 더 이상 이 작업을 할 수 없습니다. 페이지를 새로 고치세요."
     },
+    "move": {
+      "title": "{brand}을(를) 다른 계정으로 넘기기",
+      "intro": "브랜드가 데이터와 함께 고객의 자체 계정으로 이동합니다. 고객은 내 계정에 들어오지 않습니다.",
+      "target": "이동할 곳",
+      "newAccount": "새 계정",
+      "existingAccount": "기존 계정",
+      "accountName": "계정 이름",
+      "newHint": "중지된 상태로 만들어집니다. 계정 페이지에서 시작할 때까지 아무것도 실행되지 않습니다.",
+      "findAccount": "계정 이름, 이메일 또는 ID",
+      "find": "찾기",
+      "noneFound": "일치하는 계정이 하나로 정해지지 않습니다. 이메일이나 ID로 찾아보세요.",
+      "movesTitle": "브랜드와 함께 이동",
+      "staysTitle": "내 계정에 남음",
+      "moves": {
+        "prompts": "프롬프트, 주제, 경쟁사",
+        "content": "콘텐츠, 보고서, 대시보드",
+        "history": "모든 AI 답변과 지난 점수"
+      },
+      "stays": {
+        "chats": "채팅 대화와 파일",
+        "notes": "팀의 메모와 접근 권한",
+        "connections": "통합, 웹훅과 해당 키",
+        "links": "공유 링크는 더 이상 열리지 않음"
+      },
+      "pausedNote": "추적과 모든 프롬프트는 일시중지된 상태로 이동합니다. 브랜드를 되돌리면 메모와 접근 권한이 복원되고, 통합은 다시 연결해야 합니다.",
+      "typeName": "확인하려면 {brand}을(를) 입력하세요",
+      "confirm": "넘기기",
+      "done": "{brand}을(를) 넘겼습니다.",
+      "doneBack": "{brand}이(가) 이 계정으로 돌아왔습니다.",
+      "inviteTitle": "고객 초대",
+      "inviteBody": "아직 이 계정에 아무도 없습니다. 초대한 사람이 관리자가 되며 팀을 초대할 수 있습니다.",
+      "inviteEmail": "이메일 주소",
+      "inviteSend": "초대 보내기",
+      "inviteAgain": "다시 보내기",
+      "inviteSent": "초대를 보냈습니다. 이 링크를 공유해도 됩니다.",
+      "inviteNotSent": "이메일을 보내지 못했습니다. 이 링크를 공유하세요.",
+      "inviteLink": "초대 링크",
+      "refused": {
+        "invalid": "입력 내용을 확인하고 다시 시도하세요.",
+        "not_found": "이 브랜드는 더 이상 이 계정에 없습니다.",
+        "name_mismatch": "이름이 일치하지 않습니다.",
+        "account_not_found": "해당 계정이 더 이상 없습니다.",
+        "same_account": "브랜드가 이미 그 계정에 있습니다.",
+        "demo_brand": "샘플 브랜드는 넘길 수 없습니다.",
+        "pitch_project": "먼저 피치 프로젝트를 브랜드로 전환하세요.",
+        "busy_tracking": "이 브랜드의 추적이 실행 중입니다. 끝난 뒤 다시 시도하세요.",
+        "busy_jobs": "이 브랜드의 프롬프트나 콘텐츠를 작성 중입니다. 끝난 뒤 다시 시도하세요.",
+        "invalid_email": "올바른 이메일 주소를 입력하세요.",
+        "already_invited": "이 주소로 보낸 초대가 대기 중입니다.",
+        "has_members": "이 계정에 이미 구성원이 있습니다. 다른 사람은 그 구성원이 초대합니다."
+      }
+    },
     "log": {
+      "brandMovedOut": "{brand}을(를) 다른 계정으로 넘김",
+      "brandMovedIn": "{brand}을(를) 다른 계정에서 받음",
       "title": "스태프 변경 내역",
       "empty": "아직 변경 내역이 없습니다.",
       "assigned": "{plan}(계약) 지정, Stripe 고객 {customer}",

@@ -97,6 +97,8 @@ export const SKIPPED = {
     "Sites an Admin or a Manager starred on the Outreach list (00772): a star is a person's click, refused on a demo brand.",
   brand_notes:
     "Notes an Admin or a Manager writes on the visibility trend (00800): a person's own words, refused on a demo brand, so it has none.",
+  brand_moves:
+    'Brands staff handed over to another account (00830): the demo brand is refused, so it is never one.',
   trash_items:
     'Trash (00797): prompts, topics and content deleted in the last 30 days; the demo brand’s own can’t be deleted, so it holds none.',
   prompt_table_views:

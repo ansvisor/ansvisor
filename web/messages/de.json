@@ -31504,6 +31504,7 @@
       "lessThanOneDollar": "<1 $"
     },
     "brands": {
+      "move": "Übergeben",
       "title": "Marken",
       "subtitle": "Nutzung in den letzten {days} Tagen",
       "empty": "Noch keine Marken.",
@@ -31771,7 +31772,61 @@
       "notFound": "Dieser Pitch gehört nicht mehr zu diesem Konto.",
       "notAllowed": "Das ist für diesen Pitch nicht mehr möglich. Aktualisieren Sie die Seite."
     },
+    "move": {
+      "title": "{brand} an ein anderes Konto übergeben",
+      "intro": "Die Marke zieht mit ihren Daten in das eigene Konto des Kunden um. Ihr Konto betritt er nie.",
+      "target": "Wohin sie geht",
+      "newAccount": "Neues Konto",
+      "existingAccount": "Bestehendes Konto",
+      "accountName": "Kontoname",
+      "newHint": "Startet angehalten: Nichts läuft, bis Sie es auf seiner Seite starten.",
+      "findAccount": "Kontoname, E-Mail oder ID",
+      "find": "Suchen",
+      "noneFound": "Kein eindeutiges Konto gefunden. Versuchen Sie es mit E-Mail oder ID.",
+      "movesTitle": "Geht mit der Marke",
+      "staysTitle": "Bleibt bei Ihnen",
+      "moves": {
+        "prompts": "Prompts, Themen und Wettbewerber",
+        "content": "Inhalte, Berichte und Dashboards",
+        "history": "Alle KI-Antworten und früheren Werte"
+      },
+      "stays": {
+        "chats": "Chat-Unterhaltungen und Dateien",
+        "notes": "Notizen und Zugriffe Ihres Teams",
+        "connections": "Integrationen, Webhooks und ihre Schlüssel",
+        "links": "Geteilte Links öffnen sich nicht mehr"
+      },
+      "pausedNote": "Tracking und alle Prompts kommen pausiert an. Holen Sie die Marke zurück, sind Ihre Notizen und Zugriffe wieder da; Integrationen verbinden Sie neu.",
+      "typeName": "Zum Bestätigen {brand} eingeben",
+      "confirm": "Übergeben",
+      "done": "{brand} wurde übergeben.",
+      "doneBack": "{brand} ist wieder in diesem Konto.",
+      "inviteTitle": "Kunden einladen",
+      "inviteBody": "In diesem Konto ist noch niemand. Die eingeladene Person wird Admin und kann ihr Team einladen.",
+      "inviteEmail": "E-Mail-Adresse",
+      "inviteSend": "Einladung senden",
+      "inviteAgain": "Erneut senden",
+      "inviteSent": "Einladung gesendet. Sie können auch diesen Link teilen:",
+      "inviteNotSent": "Die E-Mail wurde nicht gesendet. Teilen Sie diesen Link:",
+      "inviteLink": "Einladungslink",
+      "refused": {
+        "invalid": "Prüfen Sie die Felder und versuchen Sie es erneut.",
+        "not_found": "Diese Marke ist nicht mehr in diesem Konto.",
+        "name_mismatch": "Der Name stimmt nicht überein.",
+        "account_not_found": "Dieses Konto gibt es nicht mehr.",
+        "same_account": "Die Marke ist bereits in diesem Konto.",
+        "demo_brand": "Eine Beispielmarke kann nicht übergeben werden.",
+        "pitch_project": "Wandeln Sie das Pitch-Projekt zuerst in eine Marke um.",
+        "busy_tracking": "Das Tracking dieser Marke läuft gerade. Versuchen Sie es danach erneut.",
+        "busy_jobs": "Für diese Marke werden gerade Prompts oder Inhalte geschrieben. Versuchen Sie es danach erneut.",
+        "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",
+        "already_invited": "Für diese Adresse steht noch eine Einladung aus.",
+        "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein."
+      }
+    },
     "log": {
+      "brandMovedOut": "{brand} an ein anderes Konto übergeben",
+      "brandMovedIn": "{brand} von einem anderen Konto erhalten",
       "title": "Interne Änderungen",
       "empty": "Noch keine Änderungen.",
       "assigned": "{plan} (Vertrag) zugewiesen, Stripe-Kunde {customer}",
