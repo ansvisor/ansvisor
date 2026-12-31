@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
     borderBottomColor: BORDER,
     paddingVertical: 5,
   },
+  /** On what can't be broken: on more, its line could end a page alone. */
   block: { marginTop: 26, borderTopWidth: 1.5, borderTopColor: TEXT, paddingTop: 12 },
   inside: { marginTop: 18 },
   scope: { marginTop: 14, backgroundColor: '#f9fafb', borderRadius: 6, padding: 10 },
@@ -84,6 +85,8 @@ const styles = StyleSheet.create({
 /** The report's own headings. */
 export interface ReportPdfLabels {
   reasons: string;
+  jobs: string;
+  jobsHelp: string;
   tries: string;
   how: string;
   /** Stands for a text whose letters the font has no shapes for. */
@@ -246,9 +249,9 @@ function TableView({ table, inside = false }: { table: PromptTable; inside?: boo
   const band = (text: string | null) => text !== null && <Text style={styles.band}>{text}</Text>;
   const line = (one: TableLine | undefined) => one && <Line line={one} width={width} last={last} />;
   return (
-    <View style={inside ? styles.inside : styles.block}>
+    <View>
       {/* The heading and its columns stay with the first line, and so does a band. */}
-      <View wrap={false}>
+      <View style={inside ? styles.inside : styles.block} wrap={false}>
         {inside ? (
           <>
             <Text style={styles.small}>{table.heading}</Text>
@@ -319,8 +322,8 @@ function ReportPdf({
       </View>
 
       {sections.map((section) => (
-        <View key={section.heading} style={styles.block}>
-          <View wrap={false}>
+        <View key={section.heading}>
+          <View style={styles.block} wrap={false}>
             <PartHeading heading={section.heading} note={section.note} />
             <Text style={[styles.headline, { color: look.textAccent }]}>{section.headline}</Text>
             <Text style={[styles.note, { marginBottom: 10 }]}>{section.detail}</Text>
@@ -333,6 +336,21 @@ function ReportPdf({
               <Bars bars={section.reasons} accent={look.accent} />
             </View>
           )}
+          {section.jobs.length > 0 && (
+            <View style={styles.inside} wrap={false}>
+              <Text style={styles.small}>{labels.jobs}</Text>
+              {section.jobs.map((job, i) => (
+                <View key={i} style={styles.row}>
+                  <View style={{ flex: 1, paddingRight: 12 }}>
+                    <Text>{`${i + 1}. ${job.text}`}</Text>
+                    <Text style={[styles.note, { marginTop: 2 }]}>{job.where}</Text>
+                  </View>
+                  <Text style={{ width: 90, textAlign: 'right' }}>{job.effect}</Text>
+                </View>
+              ))}
+              <Text style={[styles.note, { marginTop: 4 }]}>{labels.jobsHelp}</Text>
+            </View>
+          )}
           {section.tables.map((table) => (
             <TableView key={table.heading} table={table} inside />
           ))}
@@ -342,19 +360,19 @@ function ReportPdf({
       {all && <TableView table={all} />}
 
       {tries.length > 0 && (
-        <View style={styles.block}>
-          <View minPresenceAhead={60}>
-            <PartHeading heading={labels.tries} />
-          </View>
+        <View>
           {tries.map((made, i) => (
-            <View key={i} style={styles.row} wrap={false}>
-              <View style={{ flex: 1, paddingRight: 12 }}>
-                <Text>{made.question}</Text>
-                <Text style={[styles.note, { marginTop: 2 }]}>{made.changes}</Text>
-              </View>
-              <View style={{ width: 170 }}>
-                <Text style={{ fontWeight: 700 }}>{made.result}</Text>
-                <Text style={[styles.note, { marginTop: 2 }]}>{made.verdict}</Text>
+            <View key={i} style={i === 0 ? styles.block : {}} wrap={false}>
+              {i === 0 && <PartHeading heading={labels.tries} />}
+              <View style={styles.row}>
+                <View style={{ flex: 1, paddingRight: 12 }}>
+                  <Text>{made.question}</Text>
+                  <Text style={[styles.note, { marginTop: 2 }]}>{made.changes}</Text>
+                </View>
+                <View style={{ width: 170 }}>
+                  <Text style={{ fontWeight: 700 }}>{made.result}</Text>
+                  <Text style={[styles.note, { marginTop: 2 }]}>{made.verdict}</Text>
+                </View>
               </View>
             </View>
           ))}

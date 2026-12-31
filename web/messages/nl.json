@@ -24468,6 +24468,29 @@
       "tableHint": "Een rij per prompt en AI-platform.",
       "countBoth": "{count, plural, one {# prompt gesimuleerd} other {# prompts gesimuleerd}}, {rest} nog niet",
       "rest": "Overige bekijken"
+    },
+    "jobs": {
+      "title": "Doe dit eerst",
+      "help": "Op volgorde van het waarschijnlijke effect in de simulatie. Het effect geldt alleen als de antwoorden dit overnemen en de AI u aanbeveelt. Dat kunnen we niet beloven.",
+      "unsaid": "Dit zeggen de antwoorden niet over u: {needs}",
+      "unmet": "Volgens de antwoorden schiet u tekort op: {needs}",
+      "check": "Controleer of deze pagina het duidelijk zegt.",
+      "noPage": "De antwoorden gebruiken hier geen pagina van u. Controleer de pagina die het best bij deze prompt past.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Effect: groot",
+        "medium": "Effect: gemiddeld",
+        "low": "Effect: klein"
+      }
+    },
+    "compare": {
+      "start": "Vergelijk met de vorige",
+      "stop": "Stop met vergelijken",
+      "with": "Vergeleken met {day}.",
+      "counts": "Gestegen: {up}. Gedaald: {down}. Onduidelijk: {unclear}.",
+      "left": "Niet vergeleken: {count}. Ze zaten niet in die simulatie, of hun persona’s of onze regels zijn sindsdien veranderd.",
+      "unclear": "Onduidelijk",
+      "help": "Dezelfde persona’s lezen de AI-antwoorden van beide datums. Een verschil telt vanaf 5 punten, en alleen als de twee waarschijnlijke bereiken los van elkaar liggen."
     }
   },
   "citations": {

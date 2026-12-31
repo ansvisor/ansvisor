@@ -17,6 +17,7 @@ vi.mock('../lib/simulation/setup.js', () => ({
   saveSetup: save,
 }));
 const [download, saveTry, deleteTry] = Array.from({ length: 3 }, () => vi.fn());
+vi.mock('../lib/simulation/compare.js', () => ({ readComparison: comparison }));
 vi.mock('../lib/simulation/results.js', () => ({
   readResults: results,
   readPrediction: detail,
@@ -25,6 +26,7 @@ vi.mock('../lib/simulation/results.js', () => ({
 vi.mock('../lib/simulation/tries.js', () => ({ saveTry, deleteTry }));
 const history = vi.fn();
 const tried = vi.fn();
+const comparison = vi.fn();
 vi.mock('../lib/simulation/history.js', () => ({
   HISTORY_PAGE: 25,
   HISTORY_MOST: 100,
@@ -158,6 +160,8 @@ it('shows the results to everyone who may see the brand, whatever their role', a
   results.mockResolvedValue({ run: null, rows: [] });
   detail.mockResolvedValue({ id: PROMPT });
   expect(await get('results')).toEqual([200, { run: null, rows: [] }]);
+  comparison.mockResolvedValue(null);
+  expect(await get('results/before')).toEqual([200, null]);
   expect(await get(`predictions/${PROMPT}`)).toEqual([200, { id: PROMPT }]);
   expect(detail).toHaveBeenCalledWith({ id: 'b1' }, PROMPT);
 });
@@ -169,8 +173,10 @@ it("shows neither another organization's results nor a prediction that isn't the
   expect(detail).toHaveBeenCalledTimes(1);
   assertBrandAccess.mockRejectedValue(refused({ status: 403 }));
   expect((await get('results'))[0]).toBe(403);
+  expect((await get('results/before'))[0]).toBe(403);
   expect((await get(`predictions/${PROMPT}`))[0]).toBe(403);
   expect(results).not.toHaveBeenCalled();
+  expect(comparison).not.toHaveBeenCalled();
 });
 
 const customers = async (method, id = '', body) => {

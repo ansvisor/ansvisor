@@ -1,3 +1,4 @@
+import type { Job } from './jobs';
 import type { useTranslations } from 'next-intl';
 import type { ResultNeed, SimulationReason, StageSummary, WordedReason } from './results';
 import type { WhatIfId } from './what-if';
@@ -54,3 +55,13 @@ export const headlineDetail = (
   ]
     .filter(Boolean)
     .join(' ');
+
+/** What a job is about: what the answers leave out, or where they say the brand falls short. */
+export const jobText = (t: SimulationText, { unsaid, unmet }: Job) =>
+  unsaid.length
+    ? t('jobs.unsaid', { needs: unsaid.join(', ') })
+    : t('jobs.unmet', { needs: unmet.join(', ') });
+
+/** The prompts a job is for: the first in words, the others as a number. */
+export const jobPrompts = (t: SimulationText, { prompts: [first, ...more] }: Job) =>
+  more.length ? t('jobs.prompts', { prompt: first, count: more.length }) : first;

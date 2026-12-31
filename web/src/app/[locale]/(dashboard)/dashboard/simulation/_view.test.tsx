@@ -26,6 +26,7 @@ const actions = vi.hoisted(() => ({
   getSimulationHistory: vi.fn(),
   getSimulationDemand: vi.fn(),
   getSimulatedPrompts: vi.fn(),
+  getSimulationComparison: vi.fn(),
   getSimulationPrediction: vi.fn(),
   getSimulationWhatIf: vi.fn(),
   saveSimulationTry: vi.fn(),
@@ -553,7 +554,7 @@ it('opens a topic to its prompts, and comes back to it', async () => {
   });
   await press('TopicsA topic');
   expect(cells()).toEqual([['Shoes (2)', '10%', '40%', 'Rival Inc, 47%', 'Open']]);
-  await press('Open');
+  await act(async () => container.querySelector<HTMLButtonElement>('td button')!.click());
   expect(text()).toContain('Who was chosen?');
   expect(text()).toContain("The answer didn't name you25%");
   expect(cells()[0]).toEqual([
@@ -595,7 +596,7 @@ it('shows each persona, and where another tab left the results', async () => {
 it('shows the own page in the answers, first where there is most to gain', async () => {
   await show({ outcome: results([ROWS[0], ROWS[1]]) });
   await press('Your pages');
-  const card = () => container.querySelector('[data-card]')!.textContent!;
+  const card = () => [...container.querySelectorAll('[data-card]')][1].textContent!;
   expect(card()).toContain('Gemini cited none of your pages');
   expect(card()).toContain('40% → 90%');
   await act(async () => button('ChatGPT')!.click());
@@ -676,6 +677,39 @@ describe('the simulated prompts', () => {
     expect(rowButton('Best trail')).toBeDefined();
     expect(text()).not.toContain('Run again');
   });
+});
+
+it('says which pages to look at first, and never to add what is left out', async () => {
+  await show({ outcome: results(ROWS) });
+  expect(text()).toContain('Do these first');
+  expect(text()).toContain("The answers don't say this of you: Waterproof");
+  expect(text()).toContain('Check whether this page says it clearly.');
+  expect(text()).toContain('Effect: high');
+});
+
+it('compares with the simulation before, and tells chance from change', async () => {
+  const outcome = results(ROWS);
+  outcome.run!.before = '2026-12-02T10:00:00Z';
+  actions.getSimulationComparison.mockRejectedValueOnce(new Error('down'));
+  await show({ outcome });
+  await press('Compare with the one before');
+  expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  actions.getSimulationComparison.mockResolvedValue({
+    runId: 'r1',
+    finishedAt: '2026-12-02T10:00:00Z',
+    results: { x1: { was: 5, change: 15 }, x2: { was: 38, change: 0 }, x3: null },
+  });
+  await press('Compare with the one before');
+  expect(text()).toContain('Compared with December 2, 2026.');
+  expect(text()).toMatch(/Rose: 1\. Fell: 0\. Unclear: 1\./);
+  expect(text()).toContain('+15');
+  await press('Stop comparing');
+  expect(text()).not.toContain('+15');
+});
+
+it('offers no comparison after the first simulation', async () => {
+  await show({ outcome: results(ROWS) });
+  expect(text()).not.toContain('Compare with the one before');
 });
 
 it('keeps the ticks from one prompt to the next, and offers the strongest pair first', async () => {

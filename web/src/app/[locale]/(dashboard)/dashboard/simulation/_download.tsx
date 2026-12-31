@@ -46,6 +46,8 @@ export function DownloadAll({
         simulationReport(source, words, { days, detailed }),
         {
           reasons: t('download.reasons'),
+          jobs: t('jobs.title'),
+          jobsHelp: t('jobs.help'),
           tries: t('whatIf.savedTitle'),
           how: t('download.howTitle'),
           notHere: t('download.notHere'),

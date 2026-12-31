@@ -84,7 +84,15 @@ export interface PersonaSummary {
 }
 
 export interface SimulationResults {
-  run: { id: string; fromDay: string; toDay: string; finishedAt: string; customers: number } | null;
+  run: {
+    id: string;
+    fromDay: string;
+    toDay: string;
+    finishedAt: string;
+    customers: number;
+    /** When the run before it finished; null for the first. */
+    before?: string | null;
+  } | null;
   rows: ResultRow[];
   stages: StageSummary[];
   topics: TopicSummary[];
@@ -96,6 +104,14 @@ export const RESULT_VIEWS = ['prompts', 'topics', 'personas', 'pages'] as const;
 export type ResultView = (typeof RESULT_VIEWS)[number];
 
 /** Where the results stand: kept while another tab is open. */
+/** The latest run against the one before it (server lib/simulation/compare.js). */
+export interface Comparison {
+  runId: string;
+  finishedAt: string;
+  /** By the latest run's results; null for one that can't be compared. A change of 0 could be chance. */
+  results: Record<string, { was: number; change: number } | null>;
+}
+
 export interface ResultPlace {
   view: ResultView;
   /** Null: the stage closest to a purchase that has results. */

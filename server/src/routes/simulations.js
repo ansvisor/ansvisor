@@ -25,6 +25,7 @@ import {
   saveSetup,
 } from '../lib/simulation/setup.js';
 import { deleteTry, saveTry } from '../lib/simulation/tries.js';
+import { readComparison } from '../lib/simulation/compare.js';
 import { readWhatIf } from '../lib/simulation/what-if.js';
 
 /**
@@ -45,6 +46,8 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *   - DELETE /api/simulations/:brandId/customers/:id: the next run invents them anew;
  *   - GET /api/simulations/:brandId/results: the latest finished run, a row
  *     for each prompt on each platform; `run` is null before the first;
+ *   - GET /api/simulations/:brandId/results/before: the latest run against the one
+ *     before it; null when there is none;
  *   - GET /api/simulations/:brandId/history?search=…&topic=…&from=…&limit=…: every
  *     simulated prompt once, with its latest results, a page at a time;
  *   - GET /api/simulations/:brandId/history/prompts: the same prompts in short,
@@ -201,6 +204,15 @@ router.get('/:brandId/results', async (req, res) => {
     return res.json(await readResults(brand));
   } catch (error) {
     return fail(req, res, error, 'simulation results read error');
+  }
+});
+
+router.get('/:brandId/results/before', async (req, res) => {
+  try {
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+    return res.json(await readComparison(brand));
+  } catch (error) {
+    return fail(req, res, error, 'simulation comparison read error');
   }
 });
 

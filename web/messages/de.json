@@ -24472,6 +24472,29 @@
       "tableHint": "Eine Zeile je Prompt und KI-Plattform.",
       "countBoth": "{count, plural, one {# Prompt simuliert} other {# Prompts simuliert}}, {rest} noch nicht",
       "rest": "Offene ansehen"
+    },
+    "jobs": {
+      "title": "Zuerst erledigen",
+      "help": "Nach der wahrscheinlichen Wirkung in der Simulation geordnet. Die Wirkung gilt nur, wenn die Antworten es aufgreifen und die KI Sie empfiehlt. Das können wir nicht versprechen.",
+      "unsaid": "Das sagen die Antworten nicht über Sie: {needs}",
+      "unmet": "Hier fehlt Ihnen laut den Antworten etwas: {needs}",
+      "check": "Prüfen Sie, ob diese Seite das klar sagt.",
+      "noPage": "Die Antworten nutzen hier keine Ihrer Seiten. Prüfen Sie die Seite, die am besten passt.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Wirkung: hoch",
+        "medium": "Wirkung: mittel",
+        "low": "Wirkung: gering"
+      }
+    },
+    "compare": {
+      "start": "Mit der vorigen vergleichen",
+      "stop": "Vergleich beenden",
+      "with": "Verglichen mit dem {day}.",
+      "counts": "Gestiegen: {up}. Gefallen: {down}. Unklar: {unclear}.",
+      "left": "Nicht verglichen: {count}. Sie waren in jener Simulation nicht dabei, oder ihre Personas oder unsere Regeln haben sich seitdem geändert.",
+      "unclear": "Unklar",
+      "help": "Dieselben Personas lesen die KI-Antworten beider Tage. Ein Unterschied zählt ab 5 Punkten und nur, wenn die beiden wahrscheinlichen Bereiche getrennt liegen."
     }
   },
   "citations": {

@@ -24470,6 +24470,29 @@
       "tableHint": "Uma linha por prompt e plataforma de IA.",
       "countBoth": "{count, plural, one {# prompt simulado} other {# prompts simulados}}, {rest} ainda não",
       "rest": "Ver os que faltam"
+    },
+    "jobs": {
+      "title": "Faça isto primeiro",
+      "help": "Na ordem do efeito provável na simulação. O efeito só vale se as respostas trouxerem isso e a IA recomendar você. Não podemos prometer.",
+      "unsaid": "As respostas não dizem isto sobre você: {needs}",
+      "unmet": "Segundo as respostas, você deixa a desejar em: {needs}",
+      "check": "Verifique se esta página diz isso com clareza.",
+      "noPage": "As respostas não usam nenhuma página sua aqui. Verifique a que melhor combina com este prompt.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Efeito: alto",
+        "medium": "Efeito: médio",
+        "low": "Efeito: baixo"
+      }
+    },
+    "compare": {
+      "start": "Comparar com a anterior",
+      "stop": "Parar de comparar",
+      "with": "Comparado com {day}.",
+      "counts": "Subiram: {up}. Caíram: {down}. Incertos: {unclear}.",
+      "left": "Não comparados: {count}. Não estavam naquela simulação, ou as personas ou nossas regras mudaram desde então.",
+      "unclear": "Incerto",
+      "help": "As mesmas personas leem as respostas de IA das duas datas. Uma diferença conta a partir de 5 pontos e só quando as duas faixas prováveis estão separadas."
     }
   },
   "citations": {

@@ -24416,6 +24416,29 @@
       "tableHint": "每个 Prompt 和 AI 平台一行。",
       "countBoth": "已模拟 {count} 个 Prompt，{rest} 个尚未模拟",
       "rest": "查看未模拟的"
+    },
+    "jobs": {
+      "title": "先做这些",
+      "help": "按模拟中可能的效果排序。只有当回答采用了这些信息并且 AI 推荐您时，效果才成立。我们无法保证。",
+      "unsaid": "回答没有提到您的：{needs}",
+      "unmet": "回答认为您不足的方面：{needs}",
+      "check": "请检查此页面是否写清楚了。",
+      "noPage": "回答在这里没有使用您的任何页面。请检查最适合此 Prompt 的页面。",
+      "prompts": "{prompt}（+{count}）",
+      "effect": {
+        "high": "效果：高",
+        "medium": "效果：中",
+        "low": "效果：低"
+      }
+    },
+    "compare": {
+      "start": "与上一次比较",
+      "stop": "结束比较",
+      "with": "与 {day} 相比。",
+      "counts": "上升：{up}。下降：{down}。不明确：{unclear}。",
+      "left": "未比较：{count}。它们不在那次模拟中，或者其画像或我们的规则此后有变化。",
+      "unclear": "不明确",
+      "help": "相同的画像阅读两个日期的 AI 回答。差异至少 5 个百分点，且两个可能范围不重叠时才算数。"
     }
   },
   "citations": {

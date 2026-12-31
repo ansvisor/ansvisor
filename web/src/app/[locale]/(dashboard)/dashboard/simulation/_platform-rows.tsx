@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { ChevronRight } from 'lucide-react';
 import { platformLabel } from '@/config/platform-labels';
-import { shortUrl, type ResultRow } from '@/lib/simulation/results';
+import { shortUrl, type Comparison, type ResultRow } from '@/lib/simulation/results';
 import { wordedReason } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
+import { Change } from './_compare';
 import { usePercent } from './_result-parts';
 
 const GRID =
@@ -15,10 +16,12 @@ const GRID =
 export function PlatformRows({
   rows,
   onOpen,
+  changes = {},
 }: {
   rows: ResultRow[];
   /** Without it the rows only tell. */
   onOpen?: (id: string) => void;
+  changes?: Comparison['results'];
 }) {
   const t = useTranslations('simulation.results');
   const tAll = useTranslations('simulation');
@@ -30,7 +33,10 @@ export function PlatformRows({
         const line = (
           <>
             <span className="min-w-0 break-words">{platformLabel(row.platform)}</span>
-            <span className="text-end font-medium tabular-nums">{percent(row.share)}</span>
+            <span className="text-end font-medium tabular-nums">
+              {percent(row.share)}
+              <Change of={changes[row.id]} />
+            </span>
             <span className="col-span-2 row-start-2 min-w-0 text-[13px] @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
               {page ? (
                 <span dir="ltr" className="block text-start break-all rtl:text-right">

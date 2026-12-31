@@ -62,6 +62,16 @@ Look at them in four ways:
 
 **Not tested yet** means the results have not been compared with real visits.
 
+## Do these first
+On top of the results are up to three of your pages to look at first, in the order of their likely effect. Each line says what the AI answers don't say of you, which prompts it is for and whether the effect is high, medium or low. We don't read your page, so check whether it says this clearly. Press **Open** for the result with the most to win.
+
+The effect counts only if the answers pick it up and the AI recommends you. It is not a promise.
+
+## Comparing with the simulation before
+Press **Compare with the one before** to see what rose and fell since your previous simulation. Only the same prompts on the same AI platforms, read by the same personas, are compared; the line on top says how many were left out. A change counts from 5 points, and only when the two likely ranges are apart. Everything else is **Unclear**.
+
+The button appears after your second simulation.
+
 ## The prompts you simulated
 **Simulated** lists every prompt you ran, once each: its latest result, when it was last run and how many times. Search it, or pick a topic. Press a row to see each AI platform, your page, the main reason and all the dates. The up and down arrow keys move between rows.
 

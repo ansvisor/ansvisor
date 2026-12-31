@@ -22,6 +22,7 @@ import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/c
 import type { HistoryAsk, HistoryPage } from '@/lib/simulation/history';
 import type { DownloadPart } from '@/lib/simulation/download';
 import type {
+  Comparison,
   PredictionDetail,
   SavedTry,
   SimulationResults,
@@ -60,6 +61,7 @@ async function callApi<T, R extends Refusal | CustomersRefusal | TryRefusal = Re
     | 'customers'
     | `history?${string}`
     | 'history/prompts'
+    | 'results/before'
     | `predictions/${string}`
     | `customers/${string}`
     | `tries/${string}`
@@ -147,6 +149,13 @@ export async function getSimulationRun(brandId: string): Promise<SimulationRun |
 export async function getSimulationResults(brandId: string): Promise<SimulationResults> {
   const read = await callApi<SimulationResults>(brandId, 'results', 'GET');
   if (!read.ok) throw new Error(`simulation results: ${read.failure}`);
+  return read.data;
+}
+
+/** The latest run against the one before it; null without one. Throws when it can't be read. */
+export async function getSimulationComparison(brandId: string): Promise<Comparison | null> {
+  const read = await callApi<Comparison | null>(brandId, 'results/before', 'GET');
+  if (!read.ok) throw new Error(`simulation comparison: ${read.failure}`);
   return read.data;
 }
 

@@ -24472,6 +24472,29 @@
       "tableHint": "Une ligne par prompt et par plateforme d’IA.",
       "countBoth": "{count, plural, one {# prompt simulé} other {# prompts simulés}}, {rest} pas encore",
       "rest": "Voir les autres"
+    },
+    "jobs": {
+      "title": "À faire en premier",
+      "help": "Classé selon l’effet probable dans la simulation. L’effet ne vaut que si les réponses le reprennent et que l’IA vous recommande. Nous ne pouvons pas le promettre.",
+      "unsaid": "Les réponses ne disent pas ceci de vous : {needs}",
+      "unmet": "Selon les réponses, il vous manque : {needs}",
+      "check": "Vérifiez si cette page le dit clairement.",
+      "noPage": "Les réponses n’utilisent ici aucune de vos pages. Vérifiez celle qui convient le mieux à ce prompt.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Effet : fort",
+        "medium": "Effet : moyen",
+        "low": "Effet : faible"
+      }
+    },
+    "compare": {
+      "start": "Comparer avec la précédente",
+      "stop": "Arrêter la comparaison",
+      "with": "Comparé au {day}.",
+      "counts": "En hausse : {up}. En baisse : {down}. Incertain : {unclear}.",
+      "left": "Non comparés : {count}. Ils n’étaient pas dans cette simulation, ou leurs personas ou nos règles ont changé depuis.",
+      "unclear": "Incertain",
+      "help": "Les mêmes personas lisent les réponses IA des deux dates. Un écart compte à partir de 5 points, et seulement si les deux plages probables sont séparées."
     }
   },
   "citations": {

@@ -1,3 +1,4 @@
+import { jobsOf } from './jobs';
 import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
 import {
@@ -34,6 +35,8 @@ import {
   changeText,
   headlineDetail,
   headlineText,
+  jobPrompts,
+  jobText,
   readByText,
   reasonText,
   wordedReason,
@@ -381,6 +384,8 @@ export interface ReportSection {
   brandsNote: string;
   brands: ReportBar[];
   reasons: ReportBar[];
+  /** What to do first: each with its page, its prompts and its likely effect. */
+  jobs: { text: string; where: string; effect: string }[];
   tables: PromptTable[];
 }
 
@@ -566,6 +571,11 @@ export function simulationReport(
           value: percent((100 * count) / missed),
           length: (100 * count) / top[0][1],
           own: false,
+        })),
+        jobs: jobsOf(source.rows.filter((r) => r.stage === stage)).map((job) => ({
+          text: jobText(t, job),
+          where: [job.url && shortUrl(job.url), jobPrompts(t, job)].filter(Boolean).join(' · '),
+          effect: t(`jobs.effect.${job.effect}`),
         })),
         tables: detailed ? [topics(stage), ...personas(stage)] : [weakest(stage)],
       },

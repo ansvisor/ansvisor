@@ -20,11 +20,13 @@ import {
 import { platformLabel } from '@/config/platform-labels';
 import {
   sortPrompts,
+  type Comparison,
   type PromptSort,
   type QuestionResult,
   type ResultRow,
   type ResultStage,
 } from '@/lib/simulation/results';
+import { Change } from './_compare';
 import { Choice } from './_choice';
 import { PlatformRows } from './_platform-rows';
 import {
@@ -45,11 +47,14 @@ export function PromptsView({
   questions,
   platforms,
   onOpen,
+  changes = {},
 }: {
   stage: ResultStage;
   questions: QuestionResult[];
   platforms: string[];
   onOpen: (id: string) => void;
+  /** Against the run before, while the two are compared. */
+  changes?: Comparison['results'];
 }) {
   const t = useTranslations('simulation.results');
   const percent = usePercent();
@@ -67,15 +72,18 @@ export function PromptsView({
         })
       : t('noRival');
   const share = (q: QuestionResult, row: ResultRow) => (
-    <ShareButton
-      share={row.share}
-      label={t('openCell', {
-        question: q.text,
-        platform: platformLabel(row.platform),
-        share: percent(row.share),
-      })}
-      onClick={() => onOpen(row.id)}
-    />
+    <>
+      <ShareButton
+        share={row.share}
+        label={t('openCell', {
+          question: q.text,
+          platform: platformLabel(row.platform),
+          share: percent(row.share),
+        })}
+        onClick={() => onOpen(row.id)}
+      />
+      <Change of={changes[row.id]} />
+    </>
   );
 
   const table = (
@@ -148,6 +156,7 @@ export function PromptsView({
           <PlatformRows
             rows={platforms.flatMap((id) => q.byPlatform.get(id) ?? [])}
             onOpen={onOpen}
+            changes={changes}
           />
         </li>
       ))}

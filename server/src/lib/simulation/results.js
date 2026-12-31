@@ -80,43 +80,50 @@ export function resultRow(r, brand, names) {
   };
 }
 
-/**
- * The latest finished run: a row for each prompt on each platform, with the
- * brand's share of the customers, its range, the strongest rival, the main
- * reason and the brand's own page; then the same by topic and by persona.
- *
- * @param {{ id: string }} brand
- */
-export async function readResults(brand, { db = supabaseAdmin } = {}) {
-  const run = must(
+/** The brand's last finished runs, the latest first. */
+export const lastRuns = async (brand, count, db) =>
+  must(
     await db
       .from('simulation_runs')
       .select('id, from_day, to_day, finished_at')
       .eq('brand_id', brand.id)
       .eq('status', 'done')
       .order('finished_at', { ascending: false })
-      .range(0, 0)
-      .maybeSingle(),
-    'run',
+      .range(0, count - 1),
+    'runs',
   );
-  if (!run) return { run: null, rows: [], stages: [], topics: [], personas: [] };
 
+/** Every prediction of a run of the brand's. */
+export async function runRows(brand, runId, columns, db) {
   const rows = [];
   for (let from = 0; ; from += PAGE) {
     const page = must(
       await db
         .from('simulation_predictions')
-        .select(RESULT_COLUMNS)
+        .select(columns)
         .eq('brand_id', brand.id)
-        .eq('run_id', run.id)
+        .eq('run_id', runId)
         .order('id')
         .range(from, from + PAGE - 1),
       'predictions',
     );
     rows.push(...page);
-    if (page.length < PAGE) break;
+    if (page.length < PAGE) return rows;
   }
+}
 
+/**
+ * The latest finished run: a row for each prompt on each platform, with the
+ * brand's share of the customers, its range, the strongest rival, the main
+ * reason and the brand's own page; then the same by topic and by persona.
+ * `run.before` is when the run before it finished, null for the first.
+ *
+ * @param {{ id: string }} brand
+ */
+export async function readResults(brand, { db = supabaseAdmin } = {}) {
+  const [run, before] = await lastRuns(brand, 2, db);
+  if (!run) return { run: null, rows: [], stages: [], topics: [], personas: [] };
+  const rows = await runRows(brand, run.id, RESULT_COLUMNS, db);
   const names = await namesFor(rows, brand, db);
 
   return {
@@ -126,6 +133,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
       toDay: run.to_day,
       finishedAt: run.finished_at,
       customers: rows[0]?.customers ?? 0,
+      before: before?.finished_at ?? null,
     },
     rows: rows.map((r) => resultRow(r, brand, names)),
     stages: stagesOf(rows, brand, names),

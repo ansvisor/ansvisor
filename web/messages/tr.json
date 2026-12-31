@@ -24460,6 +24460,29 @@
       "tableHint": "Her prompt ve AI platformu bir satır.",
       "countBoth": "{count} promptta simülasyon yapıldı, {rest} promptta yapılmadı",
       "rest": "Yapılmayanları gör"
+    },
+    "jobs": {
+      "title": "Önce bunları yapın",
+      "help": "Sıra, simülasyondaki olası etkiye göre. Etki, bilgiler yanıtlara girer ve AI sizi önerirse geçerlidir. Bunun sözünü veremeyiz.",
+      "unsaid": "Yanıtlarda sizin için yazmıyor: {needs}",
+      "unmet": "Yanıtlara göre eksik kaldığınız yer: {needs}",
+      "check": "Bu sayfada açıkça yazıyor mu, kontrol edin.",
+      "noPage": "Yanıtlar burada hiçbir sayfanızı kullanmıyor. Bu prompta en uygun sayfanızı kontrol edin.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Etki: yüksek",
+        "medium": "Etki: orta",
+        "low": "Etki: düşük"
+      }
+    },
+    "compare": {
+      "start": "Öncekiyle karşılaştır",
+      "stop": "Karşılaştırmayı kapat",
+      "with": "{day} tarihli simülasyona göre.",
+      "counts": "Yükselen: {up}. Düşen: {down}. Belirsiz: {unclear}.",
+      "left": "Karşılaştırılmayan: {count}. O simülasyonda yoktular ya da personaları veya kurallarımız o günden beri değişti.",
+      "unclear": "Belirsiz",
+      "help": "Aynı personalar iki tarihteki AI yanıtlarını okur. Fark, en az 5 puansa ve iki olası aralık birbirinden ayrıysa sayılır."
     }
   },
   "citations": {

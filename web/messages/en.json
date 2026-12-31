@@ -24447,6 +24447,29 @@
       "tableHint": "A row for every prompt and AI platform.",
       "countBoth": "{count, plural, one {# prompt simulated} other {# prompts simulated}}, {rest} not yet",
       "rest": "See the rest"
+    },
+    "jobs": {
+      "title": "Do these first",
+      "help": "In the order of their likely effect in the simulation. The effect counts only if the answers pick this up and the AI recommends you. We can't promise that.",
+      "unsaid": "The answers don't say this of you: {needs}",
+      "unmet": "The answers say you fall short on: {needs}",
+      "check": "Check whether this page says it clearly.",
+      "noPage": "The answers use no page of yours here. Check the page that fits this prompt best.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Effect: high",
+        "medium": "Effect: medium",
+        "low": "Effect: low"
+      }
+    },
+    "compare": {
+      "start": "Compare with the one before",
+      "stop": "Stop comparing",
+      "with": "Compared with {day}.",
+      "counts": "Rose: {up}. Fell: {down}. Unclear: {unclear}.",
+      "left": "Not compared: {count}. They weren't in that simulation, or their personas or our rules have changed since.",
+      "unclear": "Unclear",
+      "help": "The same personas read the AI answers of both dates. A difference counts from 5 points, and only where the two likely ranges are apart."
     }
   },
   "citations": {

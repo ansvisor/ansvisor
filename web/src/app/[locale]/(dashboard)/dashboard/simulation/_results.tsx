@@ -1,14 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { FileText, ListChecks, Tags, UsersRound } from 'lucide-react';
 import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
+import { Button } from '@/components/ui/button';
 import { GOLD_SELECTED } from '@/components/ui/selected';
+import { getSimulationComparison } from '@/lib/actions/simulation';
 import {
   groupResults,
   RESULT_STAGES,
   RESULT_VIEWS,
+  type Comparison,
   type ResultPlace,
   type ResultView,
   type SimulationResults,
@@ -19,6 +23,8 @@ import { headlineDetail, headlineText, readByText } from '@/lib/simulation/words
 import { cn } from '@/lib/utils';
 import { Choice } from './_choice';
 import { DownloadAll } from './_download';
+import { CompareSummary } from './_compare';
+import { JobsCard } from './_jobs';
 import { PredictionView } from './_prediction';
 import { Untested } from './_result-parts';
 import { PagesView } from './_results-pages';
@@ -50,7 +56,22 @@ export function ResultsView({
 }) {
   const t = useTranslations('simulation.results');
   const format = useFormatter();
+  const tCompare = useTranslations('simulation.compare');
+  const [compared, setCompared] = useState<Comparison | 'reading' | 'failed' | null>(null);
   const { run, rows } = results;
+  // A run finished since is not what was compared.
+  const comparison =
+    compared && typeof compared === 'object' && compared.runId === run?.id ? compared : null;
+  const compare = async () => {
+    if (comparison) return setCompared(null);
+    setCompared('reading');
+    onPlace({ ...place, view: 'prompts' });
+    try {
+      setCompared((await getSimulationComparison(brandId)) ?? 'failed');
+    } catch {
+      setCompared('failed');
+    }
+  };
   const stages = RESULT_STAGES.filter((stage) => rows.some((r) => r.stage === stage));
   // A newer run may have no row of the stage picked before.
   const stage = place.stage && stages.includes(place.stage) ? place.stage : stages[0];
@@ -110,8 +131,25 @@ export function ResultsView({
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Untested text={days} />
-              <DownloadAll brandId={brandId} results={results} days={days} />
+              <div className="flex flex-wrap gap-2">
+                {run.before && (
+                  <Button
+                    variant="outline"
+                    disabled={compared === 'reading'}
+                    aria-pressed={Boolean(comparison)}
+                    onClick={compare}
+                  >
+                    {tCompare(comparison ? 'stop' : 'start')}
+                  </Button>
+                )}
+                <DownloadAll brandId={brandId} results={results} days={days} />
+              </div>
             </div>
+            {compared === 'failed' && (
+              <p role="alert" className="text-sm">
+                {t('loadFailed')}
+              </p>
+            )}
             <div
               role="group"
               aria-label={t('views.label')}
@@ -158,12 +196,17 @@ export function ResultsView({
               <InfoTip label={t('stageHelpLabel')} text={t('stageHelp')} />
             </div>
             {headline && <Headline summary={headline} />}
+            <JobsCard rows={shown} onOpen={open} />
+            {place.view === 'prompts' && comparison && (
+              <CompareSummary comparison={comparison} rows={shown} />
+            )}
             {place.view === 'prompts' && (
               <PromptsView
                 stage={stage}
                 questions={topics.flatMap((g) => g.questions)}
                 platforms={platforms}
                 onOpen={open}
+                changes={comparison?.results}
               />
             )}
             {place.view === 'topics' && (
