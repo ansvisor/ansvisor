@@ -652,6 +652,25 @@
       "trial": "Deneme",
       "change": "Planınızı değiştirmek için bize yazın.",
       "pending": "Ödemeniz onaylanıyor. Stripe onaylar onaylamaz planınız açılır."
+    },
+    "trial": {
+      "text": "Bu çalışmayı Ansvisor ekibi sizin için hazırladı.",
+      "daysLeft": "{count, plural, =0 {Denemeniz bugün bitiyor.} other {# gün kaldı.}}",
+      "daily": "Yeni aksiyonlar ve sinyaller planınız başlayınca her gün gelir.",
+      "mine": "Haklarım",
+      "about": "Bu haklar bütün deneme içindir, yenilenmez.",
+      "left": "{limit, number} haktan {left, number} kaldı",
+      "used": "{right}: {count, number} hakkınız kaldı",
+      "started": "Planınız başladı. Veri indirme ve günlük aksiyonlar açıldı.",
+      "rights": {
+        "tracked": "Aynı anda takip edilen prompt",
+        "addedPrompts": "Prompt ekleme",
+        "promptSuggestions": "Prompt önerisi",
+        "contentSuggestions": "İçerik önerisi",
+        "contents": "İçerik yazma",
+        "audits": "Sayfa denetimi",
+        "chatQuestions": "Chat sorusu"
+      }
     }
   },
   "readOnly": {

@@ -652,6 +652,25 @@
       "trial": "Okres próbny",
       "change": "Aby zmienić plan, skontaktuj się z nami.",
       "pending": "Płatność jest potwierdzana. Plan otworzy się, gdy tylko Stripe ją potwierdzi."
+    },
+    "trial": {
+      "text": "Zespół Ansvisor przygotował tę pracę dla Ciebie.",
+      "daysLeft": "{count, plural, =0 {Okres próbny kończy się dziś.} one {Został # dzień.} few {Zostały # dni.} many {Zostało # dni.} other {Zostało # dnia.}}",
+      "daily": "Nowe działania i sygnały będą pojawiać się codziennie, gdy zacznie się Twój plan.",
+      "mine": "Co mi zostało",
+      "about": "Dotyczy całego okresu próbnego i się nie odnawia.",
+      "left": "Zostało {left, number} z {limit, number}",
+      "used": "{right}: zostało {count, number}",
+      "started": "Twój plan się zaczął. Pobieranie i codzienne działania są już otwarte.",
+      "rights": {
+        "tracked": "Prompty śledzone jednocześnie",
+        "addedPrompts": "Dodane prompty",
+        "promptSuggestions": "Sugestie promptów",
+        "contentSuggestions": "Sugestie treści",
+        "contents": "Napisane treści",
+        "audits": "Audyty stron",
+        "chatQuestions": "Pytania w Chacie"
+      }
     }
   },
   "readOnly": {

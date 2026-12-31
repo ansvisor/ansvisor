@@ -652,6 +652,25 @@
       "trial": "Proefperiode",
       "change": "Neem contact op om uw abonnement te wijzigen.",
       "pending": "Uw betaling wordt bevestigd. Uw abonnement gaat open zodra Stripe de betaling bevestigt."
+    },
+    "trial": {
+      "text": "Het Ansvisor-team heeft dit werk voor u voorbereid.",
+      "daysLeft": "{count, plural, =0 {Uw proefperiode eindigt vandaag.} one {Nog # dag.} other {Nog # dagen.}}",
+      "daily": "Nieuwe acties en signalen komen elke dag zodra uw abonnement start.",
+      "mine": "Wat ik nog heb",
+      "about": "Dit geldt voor de hele proefperiode en wordt niet vernieuwd.",
+      "left": "{left, number} van {limit, number} over",
+      "used": "{right}: nog {count, number}",
+      "started": "Uw abonnement is gestart. Downloads en dagelijkse acties zijn nu open.",
+      "rights": {
+        "tracked": "Prompts tegelijk gevolgd",
+        "addedPrompts": "Toegevoegde prompts",
+        "promptSuggestions": "Promptsuggesties",
+        "contentSuggestions": "Contentsuggesties",
+        "contents": "Geschreven content",
+        "audits": "Pagina-audits",
+        "chatQuestions": "Chatvragen"
+      }
     }
   },
   "readOnly": {

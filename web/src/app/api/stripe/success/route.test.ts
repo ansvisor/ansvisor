@@ -418,6 +418,7 @@ describe('GET /api/stripe/success, a plan staff offered', () => {
     offerOpen.mockResolvedValue({ state: 'opened', orgId: 'org1', trackingJobId: null });
     const res = await back();
     expect(offerOpen).toHaveBeenCalledWith('sub1', 'stripe/success');
+    expect(res.headers.get('location')).toMatch(/[?&]plan_started=1/);
     expect(res.headers.get('location')).not.toContain('offer_pending');
     expect(db.update).not.toHaveBeenCalled();
   });

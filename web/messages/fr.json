@@ -652,6 +652,25 @@
       "trial": "Essai",
       "change": "Pour changer de forfait, contactez-nous.",
       "pending": "Votre paiement est en cours de confirmation. Votre forfait s’ouvrira dès que Stripe le confirmera."
+    },
+    "trial": {
+      "text": "L’équipe Ansvisor a préparé ce travail pour vous.",
+      "daysLeft": "{count, plural, =0 {Votre essai se termine aujourd’hui.} one {Il reste # jour.} other {Il reste # jours.}}",
+      "daily": "De nouvelles actions et de nouveaux signaux arrivent chaque jour dès que votre forfait démarre.",
+      "mine": "Ce qu’il me reste",
+      "about": "Valable pour tout l’essai, sans renouvellement.",
+      "left": "{left, number} sur {limit, number} restants",
+      "used": "{right} : {count, number} restants",
+      "started": "Votre forfait a démarré. Les téléchargements et les actions quotidiennes sont ouverts.",
+      "rights": {
+        "tracked": "Prompts suivis en même temps",
+        "addedPrompts": "Prompts ajoutés",
+        "promptSuggestions": "Suggestions de prompts",
+        "contentSuggestions": "Suggestions de contenu",
+        "contents": "Contenus rédigés",
+        "audits": "Audits de page",
+        "chatQuestions": "Questions dans Chat"
+      }
     }
   },
   "readOnly": {

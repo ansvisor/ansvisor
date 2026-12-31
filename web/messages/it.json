@@ -652,6 +652,25 @@
       "trial": "Prova",
       "change": "Per cambiare piano, contattaci.",
       "pending": "Il pagamento è in fase di conferma. Il piano si apre appena Stripe lo conferma."
+    },
+    "trial": {
+      "text": "Il team di Ansvisor ha preparato questo lavoro per te.",
+      "daysLeft": "{count, plural, =0 {La prova finisce oggi.} one {Manca # giorno.} other {Mancano # giorni.}}",
+      "daily": "Nuove azioni e nuovi segnali arrivano ogni giorno quando parte il piano.",
+      "mine": "Cosa mi resta",
+      "about": "Vale per tutta la prova e non si rinnova.",
+      "left": "{left, number} di {limit, number} rimasti",
+      "used": "{right}: {count, number} rimasti",
+      "started": "Il tuo piano è partito. Download e azioni giornaliere sono aperti.",
+      "rights": {
+        "tracked": "Prompt monitorati insieme",
+        "addedPrompts": "Prompt aggiunti",
+        "promptSuggestions": "Suggerimenti di prompt",
+        "contentSuggestions": "Suggerimenti di contenuto",
+        "contents": "Contenuti scritti",
+        "audits": "Audit di pagina",
+        "chatQuestions": "Domande in Chat"
+      }
     }
   },
   "readOnly": {

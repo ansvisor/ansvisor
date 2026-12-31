@@ -652,6 +652,25 @@
       "trial": "Testphase",
       "change": "Um Ihren Plan zu ändern, kontaktieren Sie uns.",
       "pending": "Ihre Zahlung wird bestätigt. Ihr Plan wird freigeschaltet, sobald Stripe sie bestätigt."
+    },
+    "trial": {
+      "text": "Das Ansvisor-Team hat diese Arbeit für Sie vorbereitet.",
+      "daysLeft": "{count, plural, =0 {Ihre Testphase endet heute.} one {Noch # Tag.} other {Noch # Tage.}}",
+      "daily": "Neue Aktionen und Signale kommen täglich, sobald Ihr Plan startet.",
+      "mine": "Mein Restguthaben",
+      "about": "Das gilt für die gesamte Testphase und wird nicht erneuert.",
+      "left": "{left, number} von {limit, number} übrig",
+      "used": "{right}: noch {count, number}",
+      "started": "Ihr Plan ist gestartet. Downloads und tägliche Aktionen sind jetzt offen.",
+      "rights": {
+        "tracked": "Gleichzeitig verfolgte Prompts",
+        "addedPrompts": "Hinzugefügte Prompts",
+        "promptSuggestions": "Prompt-Vorschläge",
+        "contentSuggestions": "Inhaltsvorschläge",
+        "contents": "Geschriebene Inhalte",
+        "audits": "Seitenprüfungen",
+        "chatQuestions": "Chat-Fragen"
+      }
     }
   },
   "readOnly": {

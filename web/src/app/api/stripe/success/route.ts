@@ -8,7 +8,11 @@ import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { readMyHome } from '@/lib/my-home';
 import { contractPlanOfMetadata } from '@/lib/agency-plans';
 import { openOrLinkAgencyCheckout } from '@/lib/billing/agency-open';
-import { AGENCY_PENDING_PARAM, OFFER_PENDING_PARAM } from '@/lib/billing/agency-pending';
+import {
+  AGENCY_PENDING_PARAM,
+  OFFER_PENDING_PARAM,
+  OFFER_STARTED_PARAM,
+} from '@/lib/billing/agency-pending';
 import { boughtFromOffer, openPaidOffer } from '@/lib/billing/offer-purchase';
 
 export async function GET(req: NextRequest) {
@@ -61,7 +65,8 @@ export async function GET(req: NextRequest) {
         // invoice is paid. Not paid yet, Billing says it opens when it is.
         const result = await openPaidOffer(subscriptionId, 'stripe/success');
         if (result.state === 'opened' || result.state === 'open') {
-          landing = await readMyHome();
+          const home = await readMyHome();
+          landing = `${home}${home.includes('?') ? '&' : '?'}${OFFER_STARTED_PARAM}=1`;
           trackingJobId = result.trackingJobId;
         } else {
           landing = `/dashboard/settings/billing?${OFFER_PENDING_PARAM}=1`;

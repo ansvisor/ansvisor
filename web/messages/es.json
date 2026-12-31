@@ -652,6 +652,25 @@
       "trial": "Prueba",
       "change": "Para cambiar su plan, contáctenos.",
       "pending": "Su pago se está confirmando. Su plan se abrirá en cuanto Stripe lo confirme."
+    },
+    "trial": {
+      "text": "El equipo de Ansvisor ha preparado este trabajo para usted.",
+      "daysLeft": "{count, plural, =0 {Su prueba termina hoy.} one {Queda # día.} other {Quedan # días.}}",
+      "daily": "Las nuevas acciones y señales llegan cada día en cuanto empiece su plan.",
+      "mine": "Lo que me queda",
+      "about": "Vale para toda la prueba y no se renueva.",
+      "left": "Quedan {left, number} de {limit, number}",
+      "used": "{right}: quedan {count, number}",
+      "started": "Su plan ha empezado. Las descargas y las acciones diarias ya están abiertas.",
+      "rights": {
+        "tracked": "Prompts seguidos a la vez",
+        "addedPrompts": "Prompts añadidos",
+        "promptSuggestions": "Sugerencias de prompts",
+        "contentSuggestions": "Sugerencias de contenido",
+        "contents": "Contenidos escritos",
+        "audits": "Auditorías de página",
+        "chatQuestions": "Preguntas en Chat"
+      }
     }
   },
   "readOnly": {
