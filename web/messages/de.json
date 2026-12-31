@@ -24059,6 +24059,7 @@
       },
       "whyHelp": "Jeder Agent zählt einmal, mit dem größten Abstand zwischen Ihnen und der bevorzugten Marke.",
       "otherReasons": "Andere Gründe",
+      "mainWhy": "Hauptgrund der anderen: {reason}",
       "reasons": {
         "absent": "Die Antwort nannte Sie nicht",
         "unseen": "Sie hörten vor Ihrer Stelle auf zu lesen",

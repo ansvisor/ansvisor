@@ -24003,6 +24003,7 @@
       },
       "whyHelp": "每个智能体只计一次，原因取您与其偏好品牌之间最大的差距。",
       "otherReasons": "其他原因",
+      "mainWhy": "其他人的主要原因：{reason}",
       "reasons": {
         "absent": "回答没有提到您",
         "unseen": "在读到您之前就停下了",

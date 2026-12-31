@@ -24055,6 +24055,7 @@
       },
       "whyHelp": "Elke agent telt één keer, bij het grootste verschil tussen u en het merk dat de voorkeur kreeg.",
       "otherReasons": "Andere redenen",
+      "mainWhy": "Belangrijkste reden van de anderen: {reason}",
       "reasons": {
         "absent": "Het antwoord noemde u niet",
         "unseen": "Ze stopten met lezen vóór u",

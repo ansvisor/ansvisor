@@ -24034,6 +24034,7 @@
       },
       "whyHelp": "Each agent counts once, under the biggest gap between you and the brand they preferred.",
       "otherReasons": "Other reasons",
+      "mainWhy": "Main reason the others didn't: {reason}",
       "reasons": {
         "absent": "The answer didn't name you",
         "unseen": "They stopped reading before you",

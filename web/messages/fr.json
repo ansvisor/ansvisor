@@ -24059,6 +24059,7 @@
       },
       "whyHelp": "Chaque agent compte une fois, selon le plus grand écart entre vous et la marque qu’il a préférée.",
       "otherReasons": "Autres raisons",
+      "mainWhy": "Raison principale des autres : {reason}",
       "reasons": {
         "absent": "La réponse ne vous citait pas",
         "unseen": "Ils ont arrêté de lire avant vous",

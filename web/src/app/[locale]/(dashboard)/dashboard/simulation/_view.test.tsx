@@ -605,7 +605,7 @@ it('shows each platform’s page and main reason in detail', async () => {
   actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
   await show({ outcome: results(ROWS) });
   expect(button('ChatGPT20%')!.textContent).toBe(
-    "ChatGPT20%shop.example/trailWaterproof: the answer doesn't say it about you",
+    "ChatGPT20%shop.example/trailMain reason the others didn't: Waterproof: the answer doesn't say it about you",
   );
   expect(button('Gemini40%')!.textContent).toContain("Your page wasn't used");
   await press('Gemini40%');
@@ -934,6 +934,11 @@ it('says which AI platforms keep a result from being compared', async () => {
   await show({ outcome });
   await press('Compare with the one before');
   expect(text()).toContain('Not compared: 1. Read in only one of the two simulations: Gemini.');
+  // Nothing was compared: how it works is said after the first sentence there is.
+  const [first, ...rest] = container.querySelectorAll('[role="status"] p');
+  expect(first!.textContent).toContain('Not compared: 1. Read in only one');
+  expect(first!.querySelector('button')).not.toBeNull();
+  expect(rest.some((p) => p.querySelector('button'))).toBe(false);
   // The other one for the usual reasons.
   expect(text()).toContain("Not compared: 1. You hadn't simulated them before");
 });

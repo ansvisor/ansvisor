@@ -24057,6 +24057,7 @@
       },
       "whyHelp": "Cada agente conta uma vez, pela maior diferença entre você e a marca que ele preferiu.",
       "otherReasons": "Outros motivos",
+      "mainWhy": "Principal motivo dos demais: {reason}",
       "reasons": {
         "absent": "A resposta não citou você",
         "unseen": "Pararam de ler antes de chegar a você",

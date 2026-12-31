@@ -24055,6 +24055,7 @@
       },
       "whyHelp": "Ogni agente conta una volta, in base al divario più grande tra te e il brand che ha preferito.",
       "otherReasons": "Altri motivi",
+      "mainWhy": "Motivo principale degli altri: {reason}",
       "reasons": {
         "absent": "La risposta non ti nominava",
         "unseen": "Hanno smesso di leggere prima di te",

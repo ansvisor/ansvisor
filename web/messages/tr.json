@@ -24047,6 +24047,7 @@
       },
       "whyHelp": "Her agent bir kez sayılır: tercih ettiği markayla aranızdaki en büyük fark neden olarak yazılır.",
       "otherReasons": "Diğer nedenler",
+      "mainWhy": "Diğerlerinin ana nedeni: {reason}",
       "reasons": {
         "absent": "Yanıtta adınız yoktu",
         "unseen": "Sizin olduğunuz yere kadar okumadı",
