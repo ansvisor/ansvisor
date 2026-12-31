@@ -671,11 +671,13 @@ export function hasFeature(plan: Plan, feature: Feature): boolean {
   return plan.limits.features.includes(feature);
 }
 
-export function isWithinLimit(
-  plan: Plan,
-  key: keyof Omit<PlanLimits, 'features' | 'allowedScrapers' | 'allowedModels'>,
-  currentCount: number,
-): boolean {
+/** The limits that are a number. */
+export type CountLimit = keyof Omit<
+  PlanLimits,
+  'features' | 'allowedScrapers' | 'allowedModels' | 'trial'
+>;
+
+export function isWithinLimit(plan: Plan, key: CountLimit, currentCount: number): boolean {
   const limit = plan.limits[key];
   if (limit === -1) return true;
   return currentCount < limit;
