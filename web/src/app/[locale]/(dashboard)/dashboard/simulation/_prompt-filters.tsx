@@ -81,7 +81,7 @@ export function PromptFilterBar({
     return {
       topics: [...names].map(([value, label]) => ({ value, label })).sort(byLabel),
       demands: DEMANDS.filter((level) => prompts.some((p) => p.demand === level)),
-      regions: plain(prompts.flatMap((p) => p.regions))
+      regions: plain(prompts.flatMap((p) => p.region || []))
         .map((value) => ({ value, label: regionLabel(value, locale) }))
         .sort(byLabel),
       tags: plain(prompts.flatMap((p) => p.tags))

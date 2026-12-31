@@ -13,10 +13,11 @@ import { isNoTopics } from '@/lib/topics-required';
 
 type Question = { text: string; sources: QuestionSource[] };
 
-/** Tracks next questions through the app's own add path, its platforms and its plan limits. */
+/** Tracks next questions, in the country they were found in, through the app's own add path, its platforms and its plan limits. */
 export function useTrackQuestions(
   brandId: string,
   topic: string | undefined,
+  region: string,
   onTracked: (text: string, how: 'tracked' | 'waiting') => void,
 ) {
   const t = useTranslations('simulation.answerPath');
@@ -39,6 +40,7 @@ export function useTrackQuestions(
         const added = await trackFanoutQuery(brandId, text, engines, {
           source: sources[0] === 'google' ? 'paa' : 'chatgpt',
           topic,
+          region: region || undefined,
         });
         if ('error' in added) {
           if (isNoTopics(added)) topicFirst.show();

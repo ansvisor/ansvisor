@@ -25,8 +25,13 @@ export function memoryDb(tables, { replaced = [], standing = [], done = {} } = {
       }
       if (op === 'upsert') {
         const rows = [payload].flat();
-        const ids = rows.map((r) => r[key]);
-        tables[name] = [...tables[name].filter((r) => !ids.includes(r[key])), ...rows];
+        const keyOf = (r) =>
+          key
+            .split(',')
+            .map((k) => r[k])
+            .join(' ');
+        const ids = rows.map(keyOf);
+        tables[name] = [...tables[name].filter((r) => !ids.includes(keyOf(r))), ...rows];
         return {};
       }
       let rows = tables[name].filter((r) => filters.every((f) => f(r)));

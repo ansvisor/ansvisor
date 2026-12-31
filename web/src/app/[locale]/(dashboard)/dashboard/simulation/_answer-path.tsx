@@ -37,6 +37,7 @@ import {
 import { readPages, type ReadPage } from '@/lib/simulation/page-facts';
 import { promptsOf, shortUrl, type ResultRow } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
+import { unitId } from '@/lib/simulation/unit';
 import { pageSteps } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -76,6 +77,8 @@ export interface PathRead {
 
 export interface PathAsk {
   promptId: string;
+  /** The country of the answers it is about. */
+  region: string;
   platforms: string[];
   /** Addresses that didn't open. */
   gone: string[];
@@ -87,7 +90,8 @@ export interface PathAsk {
 export const pathAsk = (rows: ResultRow[]): PathAsk | null =>
   hasPath(rows)
     ? {
-        promptId: rows[0].promptKey,
+        promptId: rows[0].promptId!,
+        region: rows[0].region,
         platforms: rows.map((r) => r.platform),
         gone: [
           ...new Set(
@@ -100,15 +104,21 @@ export const pathAsk = (rows: ResultRow[]): PathAsk | null =>
 
 /** One prompt's way into the answers, read once for its result and its own screen. */
 export function useAnswerPath(brandId: string, ask: PathAsk | null): PathRead {
-  const promptKey = ask?.promptId ?? null;
+  const promptId = ask?.promptId;
+  const promptKey = ask && unitId(ask.promptId, ask.region);
   const [read, setRead] = useState<{ promptKey: string; path: AnswerPath | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
   // As one text: the lists themselves are new at every draw.
-  const asked = JSON.stringify({ platforms: ask?.platforms, gone: ask?.gone, read: ask?.read });
+  const asked = JSON.stringify({
+    region: ask?.region,
+    platforms: ask?.platforms,
+    gone: ask?.gone,
+    read: ask?.read,
+  });
   useEffect(() => {
-    if (!promptKey) return;
+    if (!promptKey || !promptId) return;
     let current = true;
-    getAnswerPath(brandId, promptKey, JSON.parse(asked))
+    getAnswerPath(brandId, promptId, JSON.parse(asked))
       .catch(() => null)
       .then((path) => {
         if (current) setRead({ promptKey, path });
@@ -116,7 +126,7 @@ export function useAnswerPath(brandId: string, ask: PathAsk | null): PathRead {
     return () => {
       current = false;
     };
-  }, [brandId, promptKey, asked, attempt]);
+  }, [brandId, promptKey, promptId, asked, attempt]);
 
   return {
     path: read?.promptKey === promptKey ? read?.path : undefined,
@@ -401,7 +411,12 @@ function Questions({
   onTracked: PathRead['onTracked'];
 }) {
   const t = useTranslations('simulation.answerPath');
-  const { track, adding, dialog } = useTrackQuestions(brandId, path.topic?.name, onTracked);
+  const { track, adding, dialog } = useTrackQuestions(
+    brandId,
+    path.topic?.name,
+    path.region,
+    onTracked,
+  );
 
   const stands = ({ tracked }: PathQuestion) => {
     if (!tracked) return t('questions.untracked');

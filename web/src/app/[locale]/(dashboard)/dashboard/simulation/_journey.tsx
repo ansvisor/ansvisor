@@ -37,6 +37,7 @@ import {
   type SimulationChoice,
   type SimulationSetup,
 } from '@/lib/simulation/setup';
+import { unitId } from '@/lib/simulation/unit';
 import { cn } from '@/lib/utils';
 import {
   AnswerPathView,
@@ -56,8 +57,9 @@ import { ResultCard } from './_result-parts';
 import { useTrackQuestions } from './_track-questions';
 
 /** The part of the map's question the path screen asks about. */
-const askOf = ({ prompt, platforms }: JourneyQuestion): PathAsk => ({
+const askOf = ({ prompt, platforms }: JourneyQuestion, region: string): PathAsk => ({
   promptId: prompt!.id,
+  region,
   platforms: platforms.map((p) => p.id),
   gone: [],
   read: [],
@@ -76,7 +78,7 @@ export function JourneyView({
   onStarted,
 }: {
   brandId: string;
-  /** The prompt it starts from; null for the first. */
+  /** The prompt, in a country, it starts from; null for the first. */
   picked: string | null;
   onPick: (promptId: string) => void;
   /** Null for whoever can't start a run. */
@@ -126,6 +128,8 @@ export function JourneyView({
     <PromptPicker
       prompts={list.map((p) => ({
         key: p.id,
+        promptId: p.promptId,
+        region: p.region,
         text: p.text,
         topic: p.topic,
         regions: p.regions,
@@ -170,7 +174,7 @@ export function JourneyView({
   }
   return (
     <JourneyMap
-      key={journey.prompt.id}
+      key={id}
       brandId={brandId}
       journey={journey}
       picker={picker}
@@ -230,14 +234,21 @@ function JourneyMap({
   const [planned, setPlanned] = useState<JourneyQuestion | null>(null);
   const [failure, setFailure] = useState<StartFailure | null>(null);
   const [starting, start] = useTransition();
-  const path = useAnswerPath(brandId, planned && askOf(planned));
-  const { track, adding, dialog } = useTrackQuestions(brandId, journey.topic?.name, onTracked);
+  const path = useAnswerPath(brandId, planned && askOf(planned, journey.region));
+  const { track, adding, dialog } = useTrackQuestions(
+    brandId,
+    journey.topic?.name,
+    journey.region,
+    onTracked,
+  );
 
   const kept = setup?.chosen?.platforms.filter((p) => setup.platforms.includes(p)) ?? [];
   const platforms = kept.length ? kept : defaultPlatforms(setup?.platforms ?? []);
-  /** Tracked, with answers on the platforms a run reads. */
+  /** The question in the map's own country. */
+  const unitOf = (promptId = '') => unitId(promptId, journey.region);
+  /** Tracked there, with answers on the platforms a run reads. */
   const canRun = ({ prompt }: JourneyQuestion) => {
-    const tracked = setup?.prompts.find((p) => p.id === prompt?.id);
+    const tracked = setup?.prompts.find((p) => p.id === unitOf(prompt?.id));
     return Boolean(tracked && hasAnswers(tracked, platforms));
   };
   const canTrack = (q: JourneyQuestion) => canManage && stateOf(q) === 'untracked';
@@ -250,7 +261,7 @@ function JourneyMap({
   const run = guard(
     (list: JourneyQuestion[]) => {
       const choice: SimulationChoice = {
-        prompts: list.map((q) => q.prompt!.id),
+        prompts: list.map((q) => unitOf(q.prompt!.id)),
         platforms,
         customers: CUSTOMERS,
         personasOff: setup?.chosen?.personasOff ?? [],

@@ -22,7 +22,7 @@ const dbOf = (tried, rows) => {
 it('puts each question in a step by its words, and one that tells nothing under compare', async () => {
   const db = dbOf([], []);
   const texts = ['How to waterproof boots?', 'Best winter boots?', 'Acme vs Other', 'Winter boots'];
-  expect(await readJourney(BRAND, { texts, prompts: [] }, { db })).toEqual({
+  expect(await readJourney(BRAND, { texts, prompts: [], region: '' }, { db })).toEqual({
     steps: ['learn', 'choose', 'compare', 'compare'],
     results: {},
     averages: [],
@@ -33,20 +33,23 @@ it('puts each question in a step by its words, and one that tells nothing under 
 it('averages the latest results by question and by stage, the brand’s own prompts only', async () => {
   const db = dbOf(
     [
-      { key: 'q1', platforms: { 'chatgpt-web': 'x1', 'gemini-web': 'x2' } },
-      { key: 'q2', platforms: { 'chatgpt-web': 'x3' } },
-      { key: 'other', platforms: { 'chatgpt-web': 'x4' } },
+      { promptId: 'q1', region: 'TR', platforms: { 'chatgpt-web': 'x1', 'gemini-web': 'x2' } },
+      { promptId: 'q2', region: 'TR', platforms: { 'chatgpt-web': 'x3' } },
+      // The same question's result in another country.
+      { promptId: 'q2', region: 'DE', platforms: { 'chatgpt-web': 'x5' } },
+      { promptId: 'other', region: 'TR', platforms: { 'chatgpt-web': 'x4' } },
     ],
     [
       row('x1', 'q1', 'bofu', { b1: 10, 'name:acme': 60 }),
       row('x2', 'q1', 'bofu', { b1: 30, 'name:acme': 20 }),
       row('x3', 'q2', 'bofu', { b1: 80 }),
+      row('x5', 'q2', 'bofu', { b1: 0 }),
       row('x4', 'other', 'bofu', { b1: 100 }),
     ],
   );
   const { results, averages } = await readJourney(
     BRAND,
-    { texts: [], prompts: ['q1', 'q2', 'gone'] },
+    { texts: [], prompts: ['q1', 'q2', 'gone'], region: 'TR' },
     { db },
   );
   expect(results).toEqual({

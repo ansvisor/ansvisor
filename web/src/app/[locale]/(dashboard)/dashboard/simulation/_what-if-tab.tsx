@@ -181,7 +181,7 @@ function Files({
       return { base, result: whatIfPlatform(platform, base, chosen, detail.customers) };
     };
     const [demands, all] = await Promise.all([
-      getSimulationDemand(brandId, [prompt.key]),
+      getSimulationDemand(brandId, [prompt.promptId]),
       Promise.all(orderPlatforms(Object.keys(prompt.platforms)).map(ask)),
     ]);
     const priced = detail.needs.find((n) => n.kind === 'price' && n.currency);

@@ -17,6 +17,7 @@ const row = (id, run_id, prompt_id, share, over = {}) => ({
   brand_id: 'b1',
   prompt_id,
   prompt_text: 'Which?',
+  region: 'TR',
   platform: 'chatgpt-web',
   stage: 'bofu',
   shares: { b1: share, c1: 50 },
@@ -66,6 +67,7 @@ it('says what rose and fell since the run before, and no more than the ranges al
 
 it.each([
   ['prompt', { prompt_id: 'other' }],
+  ['country', { region: 'DE' }],
   ['platform', { platform: 'gemini-web' }],
   ['personas', { readers: 'others' }],
   ['number of customers', { customers: 1000 }],

@@ -12,6 +12,7 @@ const needs = z.array(z.string().max(300)).max(60);
 const ask = z.object({
   brandId: z.guid(),
   promptId: z.guid(),
+  region: z.string().max(20),
   platforms: z.array(z.string().max(40)).max(30),
   gone: z.array(z.string().max(2048)).max(100),
   read: z
@@ -33,7 +34,7 @@ const ask = z.object({
 export async function getAnswerPath(
   brandId: string,
   promptId: string,
-  asked: { platforms: string[]; gone: string[]; read: ReadPage[] },
+  asked: { region: string; platforms: string[]; gone: string[]; read: ReadPage[] },
 ): Promise<AnswerPath | null> {
   const parsed = ask.safeParse({ ...asked, brandId, promptId });
   if (!parsed.success || !simulationEnabled()) return null;

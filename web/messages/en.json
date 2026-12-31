@@ -24124,7 +24124,11 @@
       },
       "readBy": "{agents, plural, one {# agent} other {# agents}} read {prompts, plural, one {# prompt} other {# prompts}} on {platforms, plural, one {# AI platform} other {# AI platforms}}.",
       "byAgents": "{count, plural, one {One agent made all of those decisions.} other {Those decisions came from # different agents.}}",
-      "rivalTimes": "Strongest competitor: {name}, {times} times."
+      "rivalTimes": "Strongest competitor: {name}, {times} times.",
+      "noCountry": "No country",
+      "countryLabel": "Country",
+      "countryHelp": "Each country has its own AI answers. That's why its results stand alone and are never averaged with another country's.",
+      "empty": "No result: {count}. We had no AI answers we could use for these, so they weren't counted."
     },
     "people": {
       "general": "General",
@@ -24439,7 +24443,15 @@
         "notDone": "Not done",
         "done": "Done"
       },
-      "doneOn": "Done, {date}"
+      "doneOn": "Done, {date}",
+      "countries": {
+        "home": "Some prompts are tracked in several countries. We tick only {country}, your main country.",
+        "first": "Some prompts are tracked in several countries. We tick one of them: your main country, or else the first.",
+        "counts": "Tick the others yourself. Each country counts as 1.",
+        "label": "Countries for: {prompt}",
+        "main": "Main country",
+        "uses": "Prompts: {prompts}. Counted once for each country: {count}."
+      }
     },
     "personas": {
       "title": "Which personas should read the answers?",
@@ -24466,7 +24478,8 @@
       "agentsHelp": "An agent is one customer made from your persona. The same persona becomes many agents, each with a slightly different budget and patience.",
       "agentCount": "{count, number} agents",
       "usual": "Enough for a clear result",
-      "locked": "Not open yet. It shows small groups in more detail."
+      "locked": "Not open yet. It shows small groups in more detail.",
+      "countryCount": "{country} ({count})"
     },
     "history": {
       "title": "Simulated prompts",
@@ -24486,7 +24499,8 @@
       "table": "Table (Excel)",
       "tableHint": "A row for every prompt and AI platform.",
       "countBoth": "{count, plural, one {# prompt simulated} other {# prompts simulated}}, {rest} not yet",
-      "rest": "See the rest"
+      "rest": "See the rest",
+      "goneHere": "You no longer track this prompt in this country, so it can’t be run again there."
     },
     "jobs": {
       "title": "Do these first",
@@ -24783,7 +24797,7 @@
     "allowance": {
       "line": "{used, number} of {limit, number} prompts used this month, {left, number} left.",
       "label": "How prompts are counted",
-      "help": "One prompt simulated once counts as one, on however many AI platforms. A prompt without a result isn't counted. All your brands share the number. The count starts again on {date}.",
+      "help": "One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. A prompt without a result isn't counted. All your brands share the number. The count starts again on {date}.",
       "over": "You picked {count, number} prompts and have {left, number} left this month. Pick fewer, or ask us for more.",
       "used": "You've used all {limit, number} prompts for this month. The count starts again on {date}. If you need more now, contact us.",
       "none": "Your workspace has no prompts to simulate yet. Contact us to get some."

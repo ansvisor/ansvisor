@@ -11,16 +11,29 @@ import type { McpAuthContext } from '@/lib/mcp-auth';
 const BRAND = '22222222-2222-4222-8222-222222222222';
 const P1 = '11111111-1111-4111-8111-111111111111';
 const P2 = '33333333-3333-4333-8333-333333333333';
-const latest = vi.hoisted(() => ({ run: null as Record<string, unknown> | null, asked: [''] }));
+const latest = vi.hoisted(() => ({
+  run: null as Record<string, unknown> | null,
+  regions: ['TR'] as string[] | null,
+  asked: [''],
+}));
 vi.mock('@/lib/supabase/admin', () => {
-  const query = {
-    select: () => query,
-    eq: (_column: string, id: string) => (latest.asked.push(id), query),
-    order: () => query,
-    limit: () => query,
-    maybeSingle: async () => ({ data: latest.run, error: null }),
+  const from = (table: string) => {
+    const data = () =>
+      table === 'prompts'
+        ? latest.regions && { regions: latest.regions }
+        : table === 'brands'
+          ? { region: 'TR' }
+          : latest.run;
+    const query = {
+      select: () => query,
+      eq: (_column: string, id: string) => (latest.asked.push(id), query),
+      order: () => query,
+      limit: () => query,
+      maybeSingle: async () => ({ data: data(), error: null }),
+    };
+    return query;
   };
-  return { supabaseAdmin: { from: () => query } };
+  return { supabaseAdmin: { from } };
 });
 const allowed = vi.hoisted(() => vi.fn());
 vi.mock('./data', async (original) => ({
@@ -54,7 +67,9 @@ const auth: McpAuthContext = {
 };
 const row = (over: object = {}) => ({
   id: 'r1',
-  promptKey: P1,
+  promptKey: `${P1}@TR`,
+  promptId: P1,
+  region: 'TR',
   text: 'Best shoes?',
   topic: { id: 't1', name: 'Shoes' },
   regions: [],
@@ -70,11 +85,13 @@ const row = (over: object = {}) => ({
   ...over,
 });
 const prompt = (id: string, over: object = {}) => ({
-  id,
+  id: `${id}@TR`,
+  promptId: id,
+  region: 'TR',
+  main: true,
   text: `Prompt ${id[0]}`,
   topic: null,
   stage: 'choose',
-  regions: [],
   tags: [],
   standing: { 'chatgpt-web': 'missed' },
   done: null,
@@ -99,6 +116,7 @@ beforeEach(() => {
   allowed.mockResolvedValue(true);
   latest.run = null;
   latest.asked = [];
+  latest.regions = ['TR'];
   answers = { setup: [200, setup()], runs: [202, { runId: 'new' }] };
   api.mockImplementation(async (url: string) => {
     const [status, body] = answers[new URL(url).pathname.split('/').at(-1)!];
@@ -174,19 +192,25 @@ describe('the reads', () => {
   });
 
   it('take the path’s platforms and lost pages from the prompt’s own results', async () => {
-    const rows = [row(), row({ promptKey: P2, platform: 'gemini-web' })];
+    const rows = [row(), row({ promptKey: `${P2}@TR`, platform: 'gemini-web' })];
     answers.results = [200, { run: null, rows }];
     answerPath.mockResolvedValue({ move: 'page' });
     const ids = { brandId: BRAND, promptId: P1 };
     expect(await sim.getAnswerPathFor(auth, ids)).toMatchObject({ move: 'page' });
     expect(answerPath).toHaveBeenLastCalledWith(expect.anything(), BRAND, P1, {
+      region: 'TR',
       platforms: ['chatgpt-web'],
       gone: ['https://shop.example/a'],
       read: [],
     });
     answers.results = [200, { run: null, rows: [] }];
     await sim.getAnswerPathFor(auth, ids);
-    expect(answerPath.mock.lastCall![3]).toEqual({ platforms: null, gone: [], read: [] });
+    expect(answerPath.mock.lastCall![3]).toEqual({
+      region: 'TR',
+      platforms: null,
+      gone: [],
+      read: [],
+    });
   });
 
   it('find nothing of a brand the member may not use, and ask nothing', async () => {
@@ -209,6 +233,91 @@ describe('the reads', () => {
     const ids = { brandId: BRAND, promptId: P2 };
     expect(await sim.getAnswerPathFor(auth, ids)).toBeNull();
     expect(await sim.getJourneyMapFor(auth, ids)).toBeNull();
+  });
+});
+
+describe('a prompt in two countries', () => {
+  const ids = { brandId: BRAND, promptId: P1 };
+  beforeEach(() => {
+    latest.regions = ['DE', 'TR'];
+    answers.results = [200, { run: null, rows: [] }];
+    answers.setup = [
+      200,
+      setup({
+        prompts: [
+          { ...prompt(P1), id: `${P1}@DE`, region: 'DE', main: false },
+          prompt(P1),
+          prompt(P2),
+        ],
+      }),
+    ];
+  });
+
+  it('is read in its main one unless another is asked for, and never in one it isn’t in', async () => {
+    answerPath.mockResolvedValue({ move: 'page', region: 'x' });
+    expect(await sim.getAnswerPathFor(auth, ids)).toMatchObject({ country: 'TR', also_in: ['DE'] });
+    await sim.getAnswerPathFor(auth, { ...ids, country: 'de' });
+    expect(answerPath.mock.lastCall![3]).toMatchObject({ region: 'DE' });
+    journey.mockResolvedValue({ questions: [], averages: [] });
+    expect(await sim.getJourneyMapFor(auth, { ...ids, country: 'DE' })).toMatchObject({
+      country: 'DE',
+    });
+    expect(journey.mock.lastCall![2]).toEqual({ promptId: P1, region: 'DE' });
+    await expect(sim.getJourneyMapFor(auth, { ...ids, country: 'FR' })).rejects.toThrow(
+      "isn't tracked in FR. It is tracked in: DE, TR",
+    );
+  });
+
+  it('is named with its country in the results, and with what gave none', async () => {
+    const rows = [row({ regions: ['TR'] })];
+    const empty = [{ text: 'Best shoes?', regions: ['DE'] }];
+    answers.results = [200, { run: { customers: 100, empty }, rows }];
+    expect(await sim.getSimulationResultsFor(auth, { brandId: BRAND })).toMatchObject({
+      prompts: [{ prompt_id: P1, country: 'TR' }],
+      without_a_result: { prompts: [{ prompt: 'Best shoes?', country: 'DE' }] },
+    });
+  });
+
+  it('starts in the main one alone, and says where else it is tracked', async () => {
+    const ask = { brandId: BRAND, promptIds: [P1] };
+    expect(await sim.runSimulationFor(auth, ask)).toMatchObject({
+      uses_prompts: 1,
+      prompts: [{ id: P1, country: 'TR', also_tracked_in: ['DE'] }],
+    });
+    expect(await sim.runSimulationFor(auth, { ...ask, countries: ['DE', 'TR'] })).toMatchObject({
+      uses_prompts: 2,
+      prompts: [{ country: 'DE' }, { country: 'TR' }],
+    });
+  });
+
+  it('has a code for its countries alone', async () => {
+    const ask = { brandId: BRAND, promptIds: [P1] };
+    const { confirmation_code: code } = (await sim.runSimulationFor(auth, ask)) as {
+      confirmation_code: string;
+    };
+    for (const countries of [['DE'], ['DE', 'TR']])
+      expect(await sim.runSimulationFor(auth, { ...ask, countries, code })).toMatchObject({
+        started: false,
+        code_refused: expect.any(String),
+      });
+    expect(starts()).toEqual([]);
+    expect(await sim.runSimulationFor(auth, { ...ask, countries: ['TR'], code })).toMatchObject({
+      started: true,
+      uses_prompts: 1,
+    });
+    expect(JSON.parse(starts()[0][1].body).prompts).toEqual([`${P1}@TR`]);
+  });
+
+  it('starts nothing where a prompt or a country would be left out', async () => {
+    const ask = { brandId: BRAND, promptIds: [P1, P2] };
+    expect(await sim.runSimulationFor(auth, { ...ask, countries: ['DE'] })).toEqual({
+      started: false,
+      message: expect.stringContaining(`${P2} (it is in TR)`),
+    });
+    expect(await sim.runSimulationFor(auth, { ...ask, countries: ['TR', 'FR'] })).toEqual({
+      started: false,
+      message: expect.stringContaining('tracked in FR'),
+    });
   });
 });
 
@@ -241,7 +350,7 @@ describe('a start', () => {
     expect(await sim.runSimulationFor(auth, again)).toMatchObject({ started: true, run_id: 'new' });
     expect(starts()).toHaveLength(1);
     expect(JSON.parse(starts()[0][1].body)).toEqual({
-      prompts: [P2, P1],
+      prompts: [`${P2}@TR`, `${P1}@TR`],
       platforms: ['chatgpt-web', 'gemini-web'],
       customers: 100,
       personasOff: [],

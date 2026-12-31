@@ -1131,6 +1131,8 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
 interface AddPromptInput {
   promptSetId: string;
   text: string;
+  /** The one location it is asked from (lib/region.ts); the brand's own unless given. */
+  region?: string;
   category?: string;
   platforms: string[];
   models?: string[];
@@ -1237,7 +1239,7 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     category: input.category || null,
     topic_id: topicId,
     platforms,
-    regions: [brandRegion],
+    regions: [input.region && isValidLocation(input.region) ? input.region : brandRegion],
     models: filtered.models,
     // Waiting: inactive, so neither tracked nor counted (00535).
     ...(waiting ? waitingPromptColumns() : { is_active: true }),

@@ -121,11 +121,19 @@ it('changes no customers of a read-only workspace', async () => {
 });
 
 it('adds each prompt’s Demand to the set-up, and shows it without when that fails', async () => {
-  const body = { limit: 50, prompts: [{ id: 'p1' }, { id: 'p2' }] };
+  const body = {
+    limit: 50,
+    prompts: [
+      { id: 'p1@TR', promptId: 'p1' },
+      { id: 'p1@DE', promptId: 'p1' },
+      { id: 'p2@', promptId: 'p2' },
+    ],
+  };
   answers([200, body], [200, body]);
   readLevels.mockResolvedValueOnce(new Map([['p1', 'high']]));
   const read = await getSimulationSetup('b1');
-  expect(read.ok && read.setup.prompts.map((p) => p.demand)).toEqual(['high', undefined]);
+  expect(read.ok && read.setup.prompts.map((p) => p.demand)).toEqual(['high', 'high', undefined]);
+  expect(readLevels.mock.lastCall!.at(-1)).toEqual(['p1', 'p2']);
   readLevels.mockRejectedValueOnce(new Error('down'));
   expect(await getSimulationSetup('b1')).toMatchObject({ ok: true, setup: { limit: 50 } });
 });

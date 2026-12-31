@@ -1,13 +1,15 @@
 /**
  * The answers a simulation run reads: the brand's own, to its chosen prompts
- * on its chosen platforms, over the last days. First only which ones, then
+ * in their chosen countries (unit.js) on its chosen platforms, over the last days. First only which ones, then
  * their text a batch at a time, so a large brand's never sit in memory whole.
  */
+
+import { readUnit, unitId } from './unit.js';
 
 const PAGE = 1000;
 /** Ids in one read: they travel in the address. */
 const CHUNK = 50;
-/** Answers a prompt gives a run on one platform, at most: the latest. */
+/** Answers a prompt gives a run in one country on one platform, at most: the latest. */
 export const ANSWERS_PER_PROMPT = 7;
 
 const chunks = (list, size) =>
@@ -21,12 +23,13 @@ const must = ({ data, error }, what) => {
 };
 
 /**
- * Which answers: the latest of each prompt on each platform, without the ones
- * a later answer replaced on its day.
+ * Which answers: the latest of each prompt and country on each platform,
+ * without the ones a later answer replaced on its day.
  *
- * @returns {Promise<Array<{ id: string, prompt_id: string, platform: string, created_at: string }>>}
+ * @param {{ units: string[] }} input - unitId()s
+ * @returns {Promise<Array<{ id: string, prompt_id: string, region: string | null, platform: string, created_at: string }>>}
  */
-export async function listAnswers(db, { brandId, promptIds, platforms, fromDay, toDay }) {
+export async function listAnswers(db, { brandId, units, platforms, fromDay, toDay }) {
   const replaced = new Set(
     must(
       await db.rpc('prompt_results_superseded', {
@@ -37,13 +40,15 @@ export async function listAnswers(db, { brandId, promptIds, platforms, fromDay, 
       'replaced answers',
     ),
   );
+  const wanted = new Set(units);
+  const promptIds = [...new Set(units.map((id) => readUnit(id).promptId))];
   const count = new Map();
   const list = [];
   for (const ids of chunks(promptIds, CHUNK)) {
     for (let from = 0; ; from += PAGE) {
       let query = db
         .from('prompt_results')
-        .select('id, prompt_id, platform, created_at')
+        .select('id, prompt_id, region, platform, created_at')
         .eq('brand_id', brandId)
         .in('prompt_id', ids)
         .gte('created_at', `${fromDay}T00:00:00Z`)
@@ -57,9 +62,10 @@ export async function listAnswers(db, { brandId, promptIds, platforms, fromDay, 
         'answers',
       );
       for (const row of rows) {
-        const key = `${row.prompt_id} ${row.platform}`;
+        const unit = unitId(row.prompt_id, row.region);
+        const key = `${unit} ${row.platform}`;
         const had = count.get(key) ?? 0;
-        if (replaced.has(row.id) || had >= ANSWERS_PER_PROMPT) continue;
+        if (!wanted.has(unit) || replaced.has(row.id) || had >= ANSWERS_PER_PROMPT) continue;
         count.set(key, had + 1);
         list.push(row);
       }
@@ -75,7 +81,7 @@ export async function* answerBatches(db, { brandId, list }) {
     const rows = must(
       await db
         .from('prompt_results')
-        .select('id, prompt_id, platform, created_at, response, citations')
+        .select('id, prompt_id, region, platform, created_at, response, citations')
         .eq('brand_id', brandId)
         .in(
           'id',

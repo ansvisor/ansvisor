@@ -13,6 +13,7 @@ import { standingOf, type StoredAnswer } from './next-questions';
 import {
   daysAgo,
   must,
+  ofRegion,
   readNextQuestions,
   readStandings,
   type TrackedQuestion,
@@ -22,7 +23,7 @@ import {
 const ANSWERS = 200;
 
 /**
- * A tracked prompt's journey map (journey.ts), from what is stored. `client`
+ * A tracked prompt's journey map (journey.ts) in one country, from what is stored. `client`
  * is the person's, or one whose caller checked the brand: every read is limited
  * to it as well. `readSide` asks the API for the steps of these texts and the
  * results of these prompts. Null for a prompt that isn't the brand's; throws
@@ -31,7 +32,7 @@ const ANSWERS = 200;
 export async function readJourney(
   supabase: SupabaseClient,
   brandId: string,
-  promptId: string,
+  { promptId, region }: { promptId: string; region: string },
   readSide: (texts: string[], promptIds: string[]) => Promise<JourneySide>,
 ): Promise<Journey | null> {
   const [found, suggested] = await Promise.all([
@@ -47,6 +48,7 @@ export async function readJourney(
       .eq('brand_id', brandId)
       .eq('prompt_id', promptId)
       .eq('platform', 'chatgpt-web')
+      .or(ofRegion(region))
       .gte('created_at', daysAgo(PATH_DAYS))
       .order('created_at', { ascending: false })
       .order('id')
@@ -67,7 +69,7 @@ export async function readJourney(
   const ids = [...tracked.values()].map((p) => p.id);
   const nothing: JourneySide = { steps: [], results: {}, averages: [] };
   const [answers, side] = await Promise.all([
-    readStandings(supabase, brandId, [promptId, ...ids], ', citations'),
+    readStandings(supabase, brandId, [promptId, ...ids], region, ', citations'),
     questions.length
       ? readSide(
           unplaced.map((q) => q.text),
@@ -96,6 +98,7 @@ export async function readJourney(
   });
   return {
     prompt: { id: prompt.id, text: prompt.text },
+    region,
     topic: prompt.topics as unknown as Journey['topic'],
     standing: standingOf(answersOf(promptId)),
     questions: STEPS.flatMap((step) => placed.filter((q) => q.step === step)),

@@ -2,6 +2,7 @@ import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
 import {
   cellsOf,
+  demandOf,
   platformNames,
   scopeText,
   type DemandById,
@@ -12,10 +13,12 @@ import { average, RESULT_STAGES, type ResultRow } from './results';
 import { orderPlatforms } from './setup';
 import { wordedReason } from './words';
 
-/** A prompt that was simulated: its latest results, and every run's day. */
+/** A prompt that was simulated in one country: its latest results, and every run's day. */
 export interface HistoryRow {
   /** Null when it is no longer tracked. */
   promptId: string | null;
+  /** What to run again (unit.ts); null when it is no longer tracked in that country. */
+  again: string | null;
   times: number;
   /** The latest first. */
   dates: string[];
@@ -55,10 +58,12 @@ export function historyWorkbook(
   { t, country, demand, day }: HistoryWords,
   { rightToLeft = false } = {},
 ): Sheet<Blob>[] {
+  // A column only where there is a country to tell from another.
+  const countries = rows.some(({ results: [first] }) => first.regions.length);
   const columns: [string, number][] = [
     [t('results.questionColumn'), 56],
     [t('download.columns.topic'), 24],
-    [t('download.columns.country'), 20],
+    ...(countries ? [[t('download.columns.country'), 20] as [string, number]] : []),
     [t('download.columns.stage'), 20],
     [t('download.columns.tag'), 20],
     [t('download.columns.demand'), 14],
@@ -71,6 +76,7 @@ export function historyWorkbook(
     [t('download.columns.times'), 12],
     [t('download.columns.dates'), 44],
   ];
+  const said = (level?: Parameters<typeof demand>[0]) => (level ? demand(level) : null);
   return [
     {
       sheet: t('tabs.history'),
@@ -83,10 +89,10 @@ export function historyWorkbook(
           inPlatformOrder(results).map((r) => [
             r.text,
             r.topic?.name ?? null,
-            r.regions.map(country).join('; '),
+            ...(countries ? [r.regions.map(country).join('; ')] : []),
             t(`results.stages.${r.stage}`),
             r.tags.join('; '),
-            demands[r.promptKey] ? demand(demands[r.promptKey]) : null,
+            said(demandOf(r, demands)),
             r.page.pages[0]?.url ?? null,
             platformLabel(r.platform),
             t(`results.${r.stage}.you`),

@@ -17,12 +17,16 @@ export interface FileWords {
 /** Each prompt's Demand by its id; one without has none. */
 export type DemandById = Record<string, DemandLevel>;
 
+/** A prompt deleted since has none. */
+export const demandOf = ({ promptId }: { promptId: string | null }, demands: DemandById) =>
+  promptId ? demands[promptId] : undefined;
+
 /** A value and how strong it is; without a share it is only words. */
 export type TableCell = { value: string; share: number | null } | null;
 
 export interface TableLine {
   text: string;
-  /** Where the prompt belongs: its topic, countries, demand and tags. */
+  /** Where the prompt belongs: its topic, country, demand and tags. */
   scope: string;
   cells: TableCell[];
   last: string;
@@ -57,11 +61,11 @@ export const cellsOf = (
 
 /** What a prompt belongs to, in one line. */
 export function scopeText(
-  row: Pick<ResultRow, 'promptKey' | 'topic' | 'regions' | 'tags'>,
+  row: Pick<ResultRow, 'promptId' | 'topic' | 'regions' | 'tags'>,
   { t, country, demand }: FileWords,
   demands: DemandById,
 ): string {
-  const level = demands[row.promptKey];
+  const level = demandOf(row, demands);
   return [
     row.topic?.name,
     ...row.regions.map(country),

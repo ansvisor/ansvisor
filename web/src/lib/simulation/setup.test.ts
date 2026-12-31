@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   NO_FILTERS,
+  byPrompt,
   defaultPlatforms,
   byDone,
   fillWith,
@@ -17,10 +18,12 @@ import {
 const ALL = ['chatgpt-web', 'gemini-web'];
 const prompt = (id: string, over: Partial<SimulationPrompt> = {}): SimulationPrompt => ({
   id,
+  promptId: id,
+  region: '',
+  main: true,
   text: `Question ${id}`,
   topic: null,
   stage: 'choose',
-  regions: [],
   tags: [],
   standing: { 'chatgpt-web': 'named', 'gemini-web': 'named' },
   done: null,
@@ -152,7 +155,7 @@ it('finds prompts by their words and by every filter', () => {
     text: 'Warm Boots',
     topic: { id: 't1', name: 'Boots' },
     stage: 'compare',
-    regions: ['DE'],
+    region: 'DE',
     demand: 'high',
     tags: ['winter'],
     standing: missed,
@@ -170,4 +173,38 @@ it('finds prompts by their words and by every filter', () => {
     { opportunity: 'missed' as const },
   ])
     expect(found(over), JSON.stringify(over)).toEqual(['a']);
+});
+
+describe('a prompt in several countries', () => {
+  const at = (region: string, main: boolean, over: Partial<SimulationPrompt> = {}) =>
+    prompt(`a@${region}`, { promptId: 'a', text: 'Boots', region, main, ...over });
+  const de = at('DE', false, { standing: missed });
+  const tr = at('TR', true);
+  const other = prompt('b@FR', { promptId: 'b', region: 'FR' });
+  const all = [de, tr, other];
+
+  it('is ticked in its main one alone, and a ready list holds the others to tick', () => {
+    const listed = sourcePrompts('suggested', all, ALL);
+    expect(ids(listed)).toEqual(['a@DE', 'a@TR', 'b@FR']);
+    expect(pickFrom(listed, ALL, 50)).toEqual(['a@TR', 'b@FR']);
+    expect(pickFrom(sourcePrompts('missed', all, ALL), ALL, 50)).toEqual([]);
+  });
+
+  it('counts once in a ready list, however many it has', () => {
+    const many = Array.from({ length: 12 }, (_, i) => [
+      prompt(`p${i}@TR`, { promptId: `p${i}`, region: 'TR' }),
+      prompt(`p${i}@DE`, { promptId: `p${i}`, region: 'DE', main: false }),
+    ]).flat();
+    expect(sourcePrompts('suggested', many, ALL)).toHaveLength(20);
+  });
+
+  it('is picked once by “all”: the country the list is narrowed to, else the main one', () => {
+    expect([...fillWith(new Set(), all, 50)]).toEqual(['a@TR', 'b@FR']);
+    const germany = filterPrompts(all, { ...NO_FILTERS, region: 'DE' }, ALL);
+    expect([...fillWith(new Set(), germany, 50)]).toEqual(['a@DE']);
+  });
+
+  it('is one line of the list, the main country first', () => {
+    expect(byPrompt(all).map(ids)).toEqual([['a@TR', 'a@DE'], ['b@FR']]);
+  });
 });

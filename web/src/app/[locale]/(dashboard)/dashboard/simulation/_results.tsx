@@ -1,15 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { FileText, ListChecks, Tags, UsersRound } from 'lucide-react';
 import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { GOLD_SELECTED } from '@/components/ui/selected';
 import { getSimulationComparison } from '@/lib/actions/simulation';
+import { regionLabel } from '@/lib/region';
 import {
   groupResults,
+  inCountry,
   RESULT_STAGES,
   RESULT_VIEWS,
   type Comparison,
@@ -20,6 +22,7 @@ import {
   triedIn,
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
+import { countriesOf } from '@/lib/simulation/unit';
 import { headlineDetail, headlineText, readByText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import {
@@ -52,7 +55,7 @@ const ICONS: Record<ResultView, typeof FileText> = {
 /** The latest run's results, in four views: one stage at a time, then one topic or prompt in detail. */
 export function ResultsView({
   brandId,
-  results,
+  results: all,
   place,
   onPlace,
   onTry,
@@ -69,13 +72,21 @@ export function ResultsView({
 }) {
   const t = useTranslations('simulation.results');
   const format = useFormatter();
+  const locale = useLocale();
   const tCompare = useTranslations('simulation.compare');
   const [compared, setCompared] = useState<Comparison | 'reading' | 'failed' | null>(null);
-  const { run, rows } = results;
-  const opened = rows.find((r) => r.id === place.open);
+  const { run } = all;
+  // One country at a time: their answers are never averaged together.
+  const countries = countriesOf(all.rows);
+  const region =
+    place.region !== null && countries.includes(place.region) ? place.region : countries[0];
+  const results = inCountry(all, region);
+  const { rows } = results;
+  const nameOf = (id: string) => (id ? regionLabel(id, locale) : t('noCountry'));
+  const opened = all.rows.find((r) => r.id === place.open);
   // Read once for the prompt's result and for its way into the answers.
   const pathKey = place.path ?? opened?.promptKey;
-  const pathRows = rows.filter((r) => r.promptKey === pathKey);
+  const pathRows = all.rows.filter((r) => r.promptKey === pathKey);
   const path = useAnswerPath(brandId, pathAsk(pathRows));
   const missedText = useMissedText();
   // A run finished since is not what was compared.
@@ -113,11 +124,16 @@ export function ResultsView({
         brandId={brandId}
         picker={
           <PromptPicker
-            prompts={triedIn(rows)}
+            prompts={triedIn(all.rows)}
             id={pathRows[0].id}
             onPick={(id) => {
-              const next = rows.find((r) => r.id === id)!;
-              go({ path: next.promptKey, stage: next.stage, open: place.open && id });
+              const next = all.rows.find((r) => r.id === id)!;
+              go({
+                path: next.promptKey,
+                region: next.region,
+                stage: next.stage,
+                open: place.open && id,
+              });
             }}
             platforms={false}
           />
@@ -134,8 +150,11 @@ export function ResultsView({
       <PredictionView
         brandId={brandId}
         row={opened}
-        rows={rows}
-        onOpen={(open) => go({ open, stage: rows.find((r) => r.id === open)!.stage })}
+        rows={all.rows}
+        onOpen={(open) => {
+          const { stage, region } = all.rows.find((r) => r.id === open)!;
+          go({ open, stage, region });
+        }}
         onBack={() => go({ open: null })}
         onTry={() => onTry(opened.id)}
         path={path}
@@ -158,7 +177,11 @@ export function ResultsView({
 
   return (
     // A picture leaves the page, so it says what it is too.
-    <CardImageScope range={`${days} ${t('notForecast')}`}>
+    <CardImageScope
+      range={[countries.length > 1 && nameOf(region), `${days} ${t('notForecast')}`]
+        .filter(Boolean)
+        .join(' · ')}
+    >
       <div className="space-y-4">
         {topic && summary ? (
           <TopicView
@@ -184,9 +207,47 @@ export function ResultsView({
                     {tCompare(comparison ? 'stop' : 'start')}
                   </Button>
                 )}
-                <DownloadAll brandId={brandId} results={results} days={days} />
+                <DownloadAll brandId={brandId} results={all} days={days} />
               </div>
             </div>
+            {Boolean(run.empty?.length) && (
+              <div className="rounded-xl bg-card px-4 py-3 text-sm ring-1 ring-foreground/10">
+                <p className="font-medium">{t('empty', { count: run.empty!.length })}</p>
+                <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                  {run.empty!.map(({ text, regions }) => (
+                    <li key={`${text}@${regions}`} className="break-words">
+                      <bdi>{text}</bdi>
+                      {regions.map((id) => ` · ${nameOf(id)}`)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {countries.length > 1 && (
+              <div
+                role="group"
+                aria-label={t('countryLabel')}
+                className="flex flex-wrap items-center gap-2"
+              >
+                {countries.map((id) => (
+                  <Choice
+                    key={id}
+                    on={id === region}
+                    onClick={() => go({ region: id, topic: null })}
+                    className={cn('py-1.5', id !== region && 'bg-card')}
+                  >
+                    {nameOf(id)}
+                    <span className="tabular-nums opacity-70">
+                      {format.number(
+                        new Set(all.rows.flatMap((r) => (r.region === id ? [r.promptKey] : [])))
+                          .size,
+                      )}
+                    </span>
+                  </Choice>
+                ))}
+                <InfoTip label={t('countryLabel')} text={t('countryHelp')} />
+              </div>
+            )}
             {compared === 'failed' && (
               <p role="alert" className="text-sm">
                 {t('loadFailed')}
@@ -240,7 +301,7 @@ export function ResultsView({
             {headline && <Headline summary={headline} />}
             <JobsCard rows={shown} onOpen={open} />
             <UnnamedPrompts
-              key={`unnamed-${stage}`}
+              key={`unnamed-${region}-${stage}`}
               rows={shown}
               onOpen={(key) => go({ path: key })}
             />
@@ -274,7 +335,7 @@ export function ResultsView({
             )}
             {place.view === 'pages' && (
               <PagesView
-                key={stage}
+                key={`${region}-${stage}`}
                 questions={topics.flatMap((g) => g.questions)}
                 platforms={platforms}
                 onOpen={open}

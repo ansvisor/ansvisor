@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import { Check, Lock } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { InfoTip } from '@/components/settings/info-tip';
@@ -10,6 +10,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { GOLD_SELECTED } from '@/components/ui/selected';
 import { platformLabel } from '@/config/platform-labels';
 import { isCloud } from '@/config/plans';
+import { regionLabel } from '@/lib/region';
 import { Link } from '@/i18n/navigation';
 import { startSimulation, type StartFailure } from '@/lib/actions/simulation';
 import {
@@ -25,6 +26,7 @@ import {
   type SimulationChoice,
   type SimulationSetup,
 } from '@/lib/simulation/setup';
+import { countPrompts, countriesOf } from '@/lib/simulation/unit';
 import { cn } from '@/lib/utils';
 import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
@@ -64,6 +66,8 @@ export function SetupForm({
   const t = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
   const tReadOnly = useTranslations('readOnly.actions');
+  const format = useFormatter();
+  const locale = useLocale();
   const { guard } = useUpgradeGate();
   const { prompts, chosen, personas, allowance } = setup;
   const limit = roomOf(setup);
@@ -155,8 +159,20 @@ export function SetupForm({
     failure === 'limit'
       ? t(`startFailed.${failure}`)
       : failure && tFailure(failure);
+  // In one country, as most are, none is named.
+  const tried = prompts.filter((p) => picked.has(p.id));
+  const several = new Set(prompts.map((p) => p.region)).size > 1;
+  const distinct = countPrompts(picked);
+  const countries = several
+    ? countriesOf(tried).map((region) =>
+        t('check.countryCount', {
+          country: region ? regionLabel(region, locale) : t('results.noCountry'),
+          count: format.number(tried.filter((p) => p.region === region).length),
+        }),
+      )
+    : [];
   const counts: Record<StepId, string> = {
-    prompts: t('steps.promptCount', { count: picked.size }),
+    prompts: t('steps.promptCount', { count: distinct }),
     platforms: t('steps.platformCount', { count: platforms.length }),
     personas: personas.length
       ? t('steps.personaCount', { count: reading.length })
@@ -174,7 +190,7 @@ export function SetupForm({
         })
       : names.join(', ');
   const details: [Exclude<StepId, 'start'>, string][] = [
-    ['prompts', short(topics)],
+    ['prompts', [short(topics), countries.join(', ')].filter(Boolean).join(' · ')],
     ['platforms', short(orderPlatforms(platforms).map((id) => platformLabel(id)))],
     ['personas', personas.length ? short(reading.map((p) => p.name)) : ''],
   ];
@@ -239,6 +255,7 @@ export function SetupForm({
           {step === 'prompts' && (
             <PromptStep
               prompts={prompts}
+              country={setup.country ?? null}
               platforms={platforms}
               limit={limit}
               picked={picked}
@@ -325,7 +342,12 @@ export function SetupForm({
               </div>
               {!blocked && (
                 <p className="text-base">
-                  {t.rich('summary', { customers: CUSTOMERS, prompts: picked.size, b: strong })}
+                  {t.rich('summary', { customers: CUSTOMERS, prompts: distinct, b: strong })}
+                  {distinct < picked.size && (
+                    <span className="block text-sm text-muted-foreground">
+                      {t('prompts.countries.uses', { prompts: distinct, count: picked.size })}
+                    </span>
+                  )}
                 </p>
               )}
             </>

@@ -50,11 +50,12 @@ export function brandPrices(answers) {
 }
 
 /**
- * The row of one prompt on one platform.
+ * The row of one prompt in one country on one platform.
  *
  * @param {object} input
  * @param {{ id: string, brand_id: string }} input.run
  * @param {{ id: string, text: string, topic_id: string | null }} input.prompt
+ * @param {string} [input.region] - '' for a prompt tracked in no country
  * @param {string} input.platform
  * @param {'tofu' | 'mofu' | 'bofu'} input.stage
  * @param {Array<{ resultId: string, answeredAt: string, brands: object[], pages?: string[] }>} input.answers
@@ -63,7 +64,7 @@ export function brandPrices(answers) {
  * @param {Map<string, object>} [input.opened] - the own pages, as keepPageFacts() found them
  */
 export function predictionRow(
-  { run, prompt, platform, stage, answers, audience, customers, opened },
+  { run, prompt, region = '', platform, stage, answers, audience, customers, opened },
   coefficients = COEFFICIENTS,
 ) {
   const read = answers.map((a) => a.brands);
@@ -82,6 +83,7 @@ export function predictionRow(
     prompt_id: prompt.id,
     prompt_text: prompt.text,
     topic_id: prompt.topic_id,
+    region,
     platform,
     stage,
     shares: rounded(brandShares(decisions, stage, coefficients)),

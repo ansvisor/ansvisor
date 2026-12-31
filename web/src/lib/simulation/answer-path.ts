@@ -71,6 +71,8 @@ export interface PathSource {
 }
 export interface AnswerPath {
   prompt: { id: string; text: string };
+  /** The country all its answers are from; '' for none. */
+  region: string;
   topic: { id: string; name: string; prompts: number } | null;
   questions: PathQuestion[];
   searches: PathSearch[];
@@ -106,6 +108,7 @@ export interface AuditedPage {
 
 export interface PathInput {
   prompt: { id: string; text: string };
+  region: string;
   topic: AnswerPath['topic'];
   /** Of the prompt, over PATH_DAYS. */
   answers: StoredAnswer[];
@@ -378,6 +381,7 @@ export function answerPath(input: PathInput): AnswerPath {
     : null;
   return {
     prompt,
+    region: input.region,
     topic,
     questions,
     searches,
@@ -433,8 +437,6 @@ export function siteGaps(searches: PathSearch[]) {
   };
 }
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
 /** Where a prompt's simulated answers leave the brand out, or only mention it. */
 export function missedOn(rows: ResultRow[]) {
   return {
@@ -448,5 +450,5 @@ export function missedOn(rows: ResultRow[]) {
 /** Whether there is a way in to look for; a deleted prompt has no answers to read. */
 export const hasPath = (rows: ResultRow[]) => {
   const { absent, passing } = missedOn(rows);
-  return absent.length + passing.length > 0 && UUID.test(rows[0].promptKey);
+  return absent.length + passing.length > 0 && rows[0].promptId !== null;
 };

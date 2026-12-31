@@ -46,6 +46,7 @@ let db;
 let deps;
 const prompt = (id, over = {}) => ({
   prompt_id: id,
+  region: '',
   brand_id: 'b1',
   prompts: {
     id,
@@ -154,7 +155,7 @@ describe('a run of its own choices', () => {
       JSON.stringify([db.tables.simulation_settings, db.tables.simulation_prompts]);
     const saved = kept();
     const choice = {
-      prompts: ['p3', 'px'],
+      prompts: ['p3@', 'px@'],
       platforms: ['chatgpt'],
       customers: 100,
       personasOff: [],
@@ -318,5 +319,53 @@ describe('runSimulation', () => {
       throw new Error('secret words');
     };
     expect((await go()).row.error).toBe('failed');
+  });
+});
+
+describe('a prompt in two countries', () => {
+  const inBoth = (region) => ({ ...prompt('p1'), region });
+  beforeEach(() => {
+    db.tables.simulation_prompts = [inBoth('DE'), inBoth('TR')];
+    db.tables.prompt_results = [
+      answer('de', 'p1', { region: 'DE' }),
+      answer('tr1', 'p1', { region: 'TR' }),
+      answer('tr2', 'p1', { region: 'TR', created_at: '2026-12-28T03:00:00Z' }),
+      // Tracked there too, and not picked.
+      answer('us', 'p1', { region: 'US' }),
+      answer('none', 'p1', { region: null }),
+    ];
+  });
+
+  it('gives two results, never of each other’s answers, and uses two', async () => {
+    const { row } = await go();
+    expect(row).toMatchObject({ status: 'done', answers_total: 3 });
+    expect(hold.mock.lastCall[0].prompts).toBe(2);
+    expect(deps.settle.mock.lastCall[0].prompts).toBe(2);
+    expect(
+      predictions().map((p) => [p.prompt_id, p.region, p.answers.map((a) => a.resultId).sort()]),
+    ).toEqual([
+      ['p1', 'DE', ['de']],
+      ['p1', 'TR', ['tr1', 'tr2']],
+    ]);
+  });
+
+  it('takes a budget from the prices of its own country alone', async () => {
+    deps.read.mockImplementation(async (job) => ({
+      brands: notes.map((b) => ({
+        ...b,
+        price: b.price * (JSON.stringify(job).includes('Answer tr') ? 40 : 1),
+      })),
+      usage: null,
+      modelId: 'm',
+    }));
+    await go();
+    expect(predictions().map((p) => p.audience.personas[0].budget)).toEqual([150, 6000]);
+  });
+
+  it('counts none for a country without answers', async () => {
+    db.tables.prompt_results = [answer('tr1', 'p1', { region: 'TR' })];
+    await go();
+    expect(predictions().map((p) => p.region)).toEqual(['TR']);
+    expect(deps.settle.mock.lastCall[0].prompts).toBe(1);
   });
 });

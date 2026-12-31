@@ -193,7 +193,7 @@ vi.mock('@/lib/actions/simulation', () => ({
     ok: true,
     setup: {
       platforms: ['chatgpt-web'],
-      prompts: [{ id: FIXTURE_IDS.item }],
+      prompts: [{ id: `${FIXTURE_IDS.item}@`, promptId: FIXTURE_IDS.item, region: '', main: true }],
       chosen: null,
       personas: [],
     },

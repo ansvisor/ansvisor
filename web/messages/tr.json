@@ -24137,7 +24137,11 @@
       },
       "readBy": "{agents} agent, {prompts} promptu {platforms} AI platformunda inceledi.",
       "byAgents": "Bu kararları {count} farklı agent verdi.",
-      "rivalTimes": "En güçlü rakip: {name}, {times} kez."
+      "rivalTimes": "En güçlü rakip: {name}, {times} kez.",
+      "noCountry": "Ülke yok",
+      "countryLabel": "Ülke",
+      "countryHelp": "Her ülkenin yapay zeka yanıtları farklıdır. Bu yüzden sonuçları ayrı durur, başka ülkeninkiyle ortalaması alınmaz.",
+      "empty": "Sonuç çıkmadı: {count}. Bunlar için kullanabileceğimiz yapay zeka yanıtı yoktu, bu yüzden sayılmadılar."
     },
     "people": {
       "general": "Genel",
@@ -24452,7 +24456,15 @@
         "notDone": "Yapılmadı",
         "done": "Yapıldı"
       },
-      "doneOn": "Yapıldı, {date}"
+      "doneOn": "Yapıldı, {date}",
+      "countries": {
+        "home": "Bazı promptlar birden fazla ülkede takip ediliyor. Yalnızca ana ülkenizi ({country}) seçtik.",
+        "first": "Bazı promptlar birden fazla ülkede takip ediliyor. Yalnızca birini seçtik: ana ülkenizi, o yoksa ilk ülkeyi.",
+        "counts": "Diğerlerini isterseniz siz seçin. Her ülke 1 sayılır.",
+        "label": "Ülkeler: {prompt}",
+        "main": "Ana ülke",
+        "uses": "Prompt: {prompts}. Her ülke ayrı sayılınca: {count}."
+      }
     },
     "personas": {
       "title": "Yanıtları hangi personalar okusun?",
@@ -24479,7 +24491,8 @@
       "agentsHelp": "Agent, personanızdan üretilen tek bir müşteridir. Aynı persona, bütçesi ve sabrı biraz farklı birçok agent olur.",
       "agentCount": "{count, number} agent",
       "usual": "Net bir sonuç için yeterli",
-      "locked": "Henüz açık değil. Küçük grupları daha ayrıntılı gösterir."
+      "locked": "Henüz açık değil. Küçük grupları daha ayrıntılı gösterir.",
+      "countryCount": "{country} ({count})"
     },
     "history": {
       "title": "Yapılan simülasyonlar",
@@ -24499,7 +24512,8 @@
       "table": "Tablo (Excel)",
       "tableHint": "Her prompt ve AI platformu bir satır.",
       "countBoth": "{count} promptta simülasyon yapıldı, {rest} promptta yapılmadı",
-      "rest": "Yapılmayanları gör"
+      "rest": "Yapılmayanları gör",
+      "goneHere": "Bu promptu bu ülkede artık takip etmiyorsunuz, orada tekrar yapılamaz."
     },
     "jobs": {
       "title": "Önce bunları yapın",
@@ -24796,7 +24810,7 @@
     "allowance": {
       "line": "Bu ay {used, number} / {limit, number} prompt kullanıldı, {left, number} kaldı.",
       "label": "Promptlar nasıl sayılır",
-      "help": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. Sonuç çıkmayan prompt sayılmaz. Bu sayı bütün markalarınız için ortaktır. Sayım {date} tarihinde yeniden başlar.",
+      "help": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. İki ülkede yapılırsa 2 sayılır. Sonuç çıkmayan prompt sayılmaz. Bu sayı bütün markalarınız için ortaktır. Sayım {date} tarihinde yeniden başlar.",
       "over": "{count, number} prompt seçtiniz, bu ay {left, number} hakkınız kaldı. Daha az seçin ya da bizden daha fazlasını isteyin.",
       "used": "Bu ayki {limit, number} promptun hepsini kullandınız. Sayım {date} tarihinde yeniden başlar. Hemen gerekiyorsa bize yazın.",
       "none": "Çalışma alanınızda henüz simüle edilecek prompt hakkı yok. Almak için bize yazın."

@@ -24139,7 +24139,11 @@
       },
       "readBy": "Liczba agentów: {agents}, promptów: {prompts}, platform AI: {platforms}.",
       "byAgents": "Liczba różnych agentów, którzy podjęli te decyzje: {count}.",
-      "rivalTimes": "Najsilniejszy konkurent: {name} (decyzje: {times})."
+      "rivalTimes": "Najsilniejszy konkurent: {name} (decyzje: {times}).",
+      "noCountry": "Bez kraju",
+      "countryLabel": "Kraj",
+      "countryHelp": "Każdy kraj ma własne odpowiedzi AI. Dlatego jego wyniki są osobno i nigdy nie uśredniamy ich z wynikami innego kraju.",
+      "empty": "Bez wyniku: {count}. Nie było dla nich odpowiedzi AI, których moglibyśmy użyć, więc się nie liczą."
     },
     "people": {
       "general": "Ogólni",
@@ -24454,7 +24458,15 @@
         "notDone": "Niezrobione",
         "done": "Zrobione"
       },
-      "doneOn": "Zrobione, {date}"
+      "doneOn": "Zrobione, {date}",
+      "countries": {
+        "home": "Niektóre prompty są śledzone w kilku krajach. Zaznaczamy tylko Twój główny kraj: {country}.",
+        "first": "Niektóre prompty są śledzone w kilku krajach. Zaznaczamy jeden: Twój główny kraj, a jeśli go nie ma, pierwszy.",
+        "counts": "Pozostałe zaznacz samodzielnie. Każdy kraj liczy się jako 1.",
+        "label": "Kraje dla: {prompt}",
+        "main": "Główny kraj",
+        "uses": "Prompty: {prompts}. Liczone raz na kraj: {count}."
+      }
     },
     "personas": {
       "title": "Które persony mają czytać odpowiedzi?",
@@ -24481,7 +24493,8 @@
       "agentsHelp": "Agent to jeden klient utworzony z Twojej persony. Z tej samej persony powstaje wielu agentów, każdy z nieco innym budżetem i cierpliwością.",
       "agentCount": "Agenci: {count, number}",
       "usual": "Wystarczy do jasnego wyniku",
-      "locked": "Jeszcze niedostępne. Pokazuje małe grupy bardziej szczegółowo."
+      "locked": "Jeszcze niedostępne. Pokazuje małe grupy bardziej szczegółowo.",
+      "countryCount": "{country} ({count})"
     },
     "history": {
       "title": "Symulowane prompty",
@@ -24501,7 +24514,8 @@
       "table": "Tabela (Excel)",
       "tableHint": "Wiersz dla każdego promptu i platformy AI.",
       "countBoth": "Symulowane prompty: {count}, bez symulacji: {rest}",
-      "rest": "Zobacz pozostałe"
+      "rest": "Zobacz pozostałe",
+      "goneHere": "Nie śledzisz już tego promptu w tym kraju, więc nie można go tam powtórzyć."
     },
     "jobs": {
       "title": "Zrób to najpierw",
@@ -24798,7 +24812,7 @@
     "allowance": {
       "line": "Prompty zużyte w tym miesiącu: {used, number} z {limit, number}. Zostało: {left, number}.",
       "label": "Jak liczone są prompty",
-      "help": "Prompt zasymulowany raz liczy się jako jeden, niezależnie od liczby platform AI. Prompt bez wyniku się nie liczy. Wszystkie Twoje marki korzystają ze wspólnej liczby. Licznik zacznie od nowa {date}.",
+      "help": "Prompt zasymulowany raz liczy się jako jeden, niezależnie od liczby platform AI. W dwóch krajach liczy się jako dwa. Prompt bez wyniku się nie liczy. Wszystkie Twoje marki korzystają ze wspólnej liczby. Licznik zacznie od nowa {date}.",
       "over": "Wybrane prompty: {count, number}, a w tym miesiącu zostało: {left, number}. Wybierz mniej albo poproś nas o więcej.",
       "used": "Wszystkie prompty na ten miesiąc są zużyte ({limit, number}). Licznik zacznie od nowa {date}. Jeśli potrzebujesz więcej już teraz, napisz do nas.",
       "none": "Twój obszar roboczy nie ma jeszcze promptów do symulacji. Napisz do nas, aby je otrzymać."

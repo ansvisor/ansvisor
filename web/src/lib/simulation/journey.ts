@@ -61,6 +61,8 @@ export interface JourneyQuestion {
 
 export interface Journey {
   prompt: { id: string; text: string };
+  /** The country all its answers are from; '' for none. */
+  region: string;
   topic: { id: string; name: string } | null;
   /** How the brand stands on the prompt itself. */
   standing: Standing;
@@ -83,8 +85,9 @@ export interface JourneySide {
 }
 
 /** The ask for it. */
-export const journeyQuery = (texts: string[], promptIds: string[]) =>
+export const journeyQuery = (texts: string[], promptIds: string[], region: string) =>
   new URLSearchParams([
+    ['region', region],
     // They travel in the address: the start of a question tells its step.
     ...texts.map((text) => ['text', text.slice(0, 150)]),
     ...promptIds.map((id) => ['prompt', id]),

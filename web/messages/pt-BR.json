@@ -24147,7 +24147,11 @@
       },
       "readBy": "{agents, plural, one {# agente} other {# agentes}} leram {prompts, plural, one {# prompt} other {# prompts}} em {platforms, plural, one {# plataforma de IA} other {# plataformas de IA}}.",
       "byAgents": "{count, plural, one {Todas essas decisões são de um único agente.} other {Essas decisões são de # agentes diferentes.}}",
-      "rivalTimes": "Concorrente mais forte: {name}, {times} vezes."
+      "rivalTimes": "Concorrente mais forte: {name}, {times} vezes.",
+      "noCountry": "Sem país",
+      "countryLabel": "País",
+      "countryHelp": "Cada país tem suas próprias respostas de IA. Por isso, os resultados ficam separados e nunca entram na média com os de outro país.",
+      "empty": "Sem resultado: {count}. Não havia respostas de IA que pudéssemos usar para eles, então não foram contados."
     },
     "people": {
       "general": "Geral",
@@ -24462,7 +24466,15 @@
         "notDone": "Não feitos",
         "done": "Feitos"
       },
-      "doneOn": "Feito, {date}"
+      "doneOn": "Feito, {date}",
+      "countries": {
+        "home": "Alguns prompts são acompanhados em vários países. Marcamos só o seu país principal: {country}.",
+        "first": "Alguns prompts são acompanhados em vários países. Marcamos um deles: o seu país principal ou, se não houver, o primeiro.",
+        "counts": "Marque os outros você mesmo. Cada país conta como 1.",
+        "label": "Países para: {prompt}",
+        "main": "País principal",
+        "uses": "Prompts: {prompts}. Contados uma vez por país: {count}."
+      }
     },
     "personas": {
       "title": "Quais personas devem ler as respostas?",
@@ -24489,7 +24501,8 @@
       "agentsHelp": "Um agente é um único cliente criado a partir da sua persona. A mesma persona vira muitos agentes, cada um com orçamento e paciência um pouco diferentes.",
       "agentCount": "{count, number} agentes",
       "usual": "Suficiente para um resultado claro",
-      "locked": "Ainda não disponível. Mostra grupos pequenos com mais detalhes."
+      "locked": "Ainda não disponível. Mostra grupos pequenos com mais detalhes.",
+      "countryCount": "{country} ({count})"
     },
     "history": {
       "title": "Prompts simulados",
@@ -24509,7 +24522,8 @@
       "table": "Tabela (Excel)",
       "tableHint": "Uma linha por prompt e plataforma de IA.",
       "countBoth": "{count, plural, one {# prompt simulado} other {# prompts simulados}}, {rest} ainda não",
-      "rest": "Ver os que faltam"
+      "rest": "Ver os que faltam",
+      "goneHere": "Você não acompanha mais este prompt neste país, então ele não pode ser repetido lá."
     },
     "jobs": {
       "title": "Faça isto primeiro",
@@ -24806,7 +24820,7 @@
     "allowance": {
       "line": "{used, number} de {limit, number} prompts usados neste mês; restam {left, number}.",
       "label": "Como os prompts são contados",
-      "help": "Um prompt simulado uma vez conta como um, em quantas plataformas de IA for. Um prompt sem resultado não conta. Todas as suas marcas dividem o número. A contagem recomeça em {date}.",
+      "help": "Um prompt simulado uma vez conta como um, em quantas plataformas de IA for. Em dois países, conta como dois. Um prompt sem resultado não conta. Todas as suas marcas dividem o número. A contagem recomeça em {date}.",
       "over": "Você escolheu {count, number} prompts e restam {left, number} neste mês. Escolha menos ou peça mais para nós.",
       "used": "Você usou todos os {limit, number} prompts deste mês. A contagem recomeça em {date}. Se precisar de mais agora, fale conosco.",
       "none": "Seu espaço de trabalho ainda não tem prompts para simular. Fale conosco para conseguir."

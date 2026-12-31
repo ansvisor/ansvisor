@@ -1,9 +1,10 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { lastRuns, runRows } from './results.js';
+import { unitId } from './unit.js';
 
 /**
- * The latest finished run against the one before it: only the same prompt on
- * the same platform, read by the same personas under the same rules, so that
+ * The latest finished run against the one before it: only the same prompt in
+ * the same country on the same platform, read by the same personas under the same rules, so that
  * a difference comes from the AI answers. Stored results only.
  *
  * The caller has checked that the person may see the brand.
@@ -13,9 +14,9 @@ import { lastRuns, runRows } from './results.js';
 const LEAST = 5;
 
 const COLUMNS =
-  'id, prompt_id, prompt_text, platform, stage, shares, range_low, range_high, customers, engine_version, coefficients, readers:summary->audience';
+  'id, prompt_id, prompt_text, region, platform, stage, shares, range_low, range_high, customers, engine_version, coefficients, readers:summary->audience';
 
-const keyOf = (r) => `${r.platform} ${r.prompt_id ?? r.prompt_text}`;
+const keyOf = (r) => `${r.platform} ${unitId(r.prompt_id ?? r.prompt_text, r.region)}`;
 const rulesOf = (r) =>
   JSON.stringify([r.stage, r.readers, r.customers, r.engine_version, r.coefficients]);
 

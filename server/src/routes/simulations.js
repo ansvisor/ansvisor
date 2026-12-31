@@ -29,6 +29,7 @@ import {
 } from '../lib/simulation/setup.js';
 import { deleteTry, saveTry } from '../lib/simulation/tries.js';
 import { readComparison } from '../lib/simulation/compare.js';
+import { readUnit } from '../lib/simulation/unit.js';
 import { readWhatIf } from '../lib/simulation/what-if.js';
 
 /**
@@ -49,14 +50,14 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *     group's. 409 `changed` when someone changed it since `version`;
  *   - DELETE /api/simulations/:brandId/customers/:id: the next run invents them anew;
  *   - GET /api/simulations/:brandId/results: the latest finished run, a row
- *     for each prompt on each platform; `run` is null before the first;
+ *     for each prompt in each country on each platform; `run` is null before the first;
  *   - GET /api/simulations/:brandId/results/before: the latest run against the one
  *     before it; null when there is none;
  *   - GET /api/simulations/:brandId/history?search=…&topic=…&from=…&limit=…: every
  *     simulated prompt once, with its latest results, a page at a time;
  *   - GET /api/simulations/:brandId/history/prompts: the same prompts in short,
  *     to switch between, each with its latest prediction on every platform;
- *   - GET /api/simulations/:brandId/journey?text=…&prompt=…: the step of each next
+ *   - GET /api/simulations/:brandId/journey?text=…&prompt=…&region=…: the step of each next
  *     question, and the latest simulation of the tracked ones;
  *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
  *     for one that isn't the brand's;
@@ -75,8 +76,14 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
 
 const router = Router();
 
+/** A prompt in one of its countries (unit.js); checkChoice says whether it is the brand's. */
+const unit = z
+  .string()
+  .max(60)
+  .refine((id) => id.includes('@') && z.uuid().safeParse(readUnit(id).promptId).success);
+
 const setupBody = z.object({
-  prompts: z.array(z.uuid()).min(1).max(PROMPT_LIMIT),
+  prompts: z.array(unit).min(1).max(PROMPT_LIMIT),
   platforms: z.array(z.string().min(1).max(40)).min(1).max(30),
   customers: z.literal(CUSTOMER_COUNTS),
   personasOff: z.array(z.string().min(1).max(160)).max(1000).default([]),
@@ -116,7 +123,11 @@ const many = (item) =>
     .union([item, z.array(item).max(JOURNEY_MOST)])
     .optional()
     .transform((value) => [value ?? []].flat());
-const journeyQuery = z.object({ text: many(z.string().max(500)), prompt: many(z.uuid()) });
+const journeyQuery = z.object({
+  text: many(z.string().max(500)),
+  prompt: many(z.uuid()),
+  region: z.string().max(20).default(''),
+});
 
 /** A row's id from the path; one that is no uuid is no row. */
 function rowId(req) {
@@ -128,7 +139,7 @@ function rowId(req) {
 /** The person may work on the brand, as whoever may change its prompts; its workspace in req.orgId. */
 async function openBrand(req) {
   const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id, {
-    columns: 'language',
+    columns: 'language, region',
   });
   await assertRole(
     req.user.id,
@@ -274,8 +285,8 @@ router.get('/:brandId/journey', async (req, res) => {
     const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, {
       columns: 'name, language',
     });
-    const { text, prompt } = parsed.data;
-    return res.json(await readJourney(brand, { texts: text, prompts: prompt }));
+    const { text, prompt, region } = parsed.data;
+    return res.json(await readJourney(brand, { texts: text, prompts: prompt, region }));
   } catch (error) {
     return fail(req, res, error, 'simulation journey read error');
   }

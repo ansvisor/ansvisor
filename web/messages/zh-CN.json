@@ -24093,7 +24093,11 @@
       },
       "readBy": "{agents} 个智能体在 {platforms} 个 AI 平台上阅读了 {prompts} 个 Prompt。",
       "byAgents": "这些决定来自 {count} 个不同的智能体。",
-      "rivalTimes": "最强竞争对手：{name}，{times} 次。"
+      "rivalTimes": "最强竞争对手：{name}，{times} 次。",
+      "noCountry": "无国家/地区",
+      "countryLabel": "国家/地区",
+      "countryHelp": "每个国家/地区的 AI 回答都不同，因此结果分开显示，绝不与其他国家/地区取平均。",
+      "empty": "没有结果：{count} 个。没有可用的 AI 回答，因此未计数。"
     },
     "people": {
       "general": "通用",
@@ -24408,7 +24412,15 @@
         "notDone": "未做",
         "done": "已完成"
       },
-      "doneOn": "已完成，{date}"
+      "doneOn": "已完成，{date}",
+      "countries": {
+        "home": "有些 Prompt 在多个国家/地区跟踪。我们只勾选了您的主要国家/地区：{country}。",
+        "first": "有些 Prompt 在多个国家/地区跟踪。我们只勾选了一个：您的主要国家/地区，如果没有，则为第一个。",
+        "counts": "其他的请自行勾选。每个国家/地区计为 1 个。",
+        "label": "国家/地区：{prompt}",
+        "main": "主要国家/地区",
+        "uses": "Prompt：{prompts} 个。按每个国家/地区各计一次：{count} 个。"
+      }
     },
     "personas": {
       "title": "由哪些画像来阅读回答？",
@@ -24435,7 +24447,8 @@
       "agentsHelp": "智能体是由您的画像生成的一位客户。同一画像会生成许多智能体，每个的预算和耐心略有不同。",
       "agentCount": "{count, number} 个智能体",
       "usual": "足以得出清晰的结果",
-      "locked": "尚未开放。可更详细地展示小群体。"
+      "locked": "尚未开放。可更详细地展示小群体。",
+      "countryCount": "{country}（{count}）"
     },
     "history": {
       "title": "已模拟的 Prompt",
@@ -24455,7 +24468,8 @@
       "table": "表格（Excel）",
       "tableHint": "每个 Prompt 和 AI 平台一行。",
       "countBoth": "已模拟 {count} 个 Prompt，{rest} 个尚未模拟",
-      "rest": "查看未模拟的"
+      "rest": "查看未模拟的",
+      "goneHere": "您已不再在该国家/地区跟踪此 Prompt，因此无法在那里再次运行。"
     },
     "jobs": {
       "title": "先做这些",
@@ -24752,7 +24766,7 @@
     "allowance": {
       "line": "本月已使用 {used, number} / {limit, number} 个提示词，剩余 {left, number} 个。",
       "label": "提示词如何计数",
-      "help": "一个提示词模拟一次计为 1 个，与 AI 平台数量无关。没有得出结果的提示词不计数。所有品牌共用这个数量。{date} 重新开始计数。",
+      "help": "一个提示词模拟一次计为 1 个，与 AI 平台数量无关。在两个国家/地区运行则计为 2 个。没有得出结果的提示词不计数。所有品牌共用这个数量。{date} 重新开始计数。",
       "over": "您选择了 {count, number} 个提示词，本月还剩 {left, number} 个。请减少选择，或向我们申请更多。",
       "used": "您已用完本月的 {limit, number} 个提示词。{date} 重新开始计数。如果现在就需要更多，请联系我们。",
       "none": "您的工作区还没有可模拟的提示词。请联系我们获取。"

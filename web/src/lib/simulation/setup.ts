@@ -6,12 +6,17 @@ import type { DemandLevel } from '@/lib/prompt-demand';
 
 export type Standing = 'missed' | 'named' | 'nobody';
 
+/** A tracked prompt in one of its countries (unit.ts): each is picked, and counted, on its own. */
 export interface SimulationPrompt {
   id: string;
+  promptId: string;
+  /** '' for a prompt tracked in no country. */
+  region: string;
+  /** The one of its countries that is picked without asking. */
+  main: boolean;
   text: string;
   topic: { id: string; name: string } | null;
   stage: FunnelStage;
-  regions: string[];
   tags: string[];
   /** By platform with answers in the last days. */
   standing: Record<string, Standing>;
@@ -34,6 +39,7 @@ export interface SimulationPersona {
 export interface SimulationChoice {
   platforms: string[];
   customers: number;
+  /** Their ids: a prompt in a country. */
   prompts: string[];
   /** Keys of the personas left out: one added later reads. */
   personasOff: string[];
@@ -42,6 +48,8 @@ export interface SimulationChoice {
 export interface SimulationSetup {
   /** Prompts one brand can choose. */
   limit: number;
+  /** The brand's own country; null when it isn't known. */
+  country?: string | null;
   platforms: string[];
   prompts: SimulationPrompt[];
   /** What was chosen before; null before the first time. */
@@ -147,10 +155,11 @@ export function sourcePrompts(
   const demand = (a: SimulationPrompt, b: SimulationPrompt) =>
     Number(b.demand === 'high') - Number(a.demand === 'high');
   if (source === 'suggested') {
-    return prompts
+    const found = prompts
       .filter((p) => p.stage !== 'learn' && hasAnswers(p, platforms))
-      .sort((a, b) => stage(a, b) || missed(a, b) || a.text.localeCompare(b.text))
-      .slice(0, PICK_SIZE);
+      .sort((a, b) => stage(a, b) || missed(a, b) || a.text.localeCompare(b.text));
+    const first = new Set([...new Set(found.map((p) => p.promptId))].slice(0, PICK_SIZE));
+    return found.filter((p) => first.has(p.promptId));
   }
   return prompts
     .filter((p) =>
@@ -169,14 +178,18 @@ export function sourcePrompts(
     );
 }
 
-/** What a source ticks: its first prompts with answers and no result yet, up to the limit. */
+/**
+ * What a source ticks: its first prompts with answers and no result yet, up to
+ * the limit. Each in its main country alone: another one costs as much again,
+ * so the person ticks it.
+ */
 export function pickFrom(
   listed: readonly SimulationPrompt[],
   platforms: readonly string[],
   limit: number,
 ): string[] {
   return listed
-    .filter((p) => !p.done && hasAnswers(p, platforms))
+    .filter((p) => p.main && !p.done && hasAnswers(p, platforms))
     .slice(0, limit)
     .map((p) => p.id);
 }
@@ -197,14 +210,28 @@ export function firstPick(
   return again ? chosen.prompts : chosen.prompts.filter((id) => !done.has(id));
 }
 
-/** Picks all of these, up to the limit: those without a result yet first. */
+/** Each prompt of a list once: in its main country, else the first one listed. */
+export function oncePerPrompt(listed: readonly SimulationPrompt[]): SimulationPrompt[] {
+  const one = new Map<string, SimulationPrompt>();
+  for (const p of listed) if (p.main || !one.has(p.promptId)) one.set(p.promptId, p);
+  return [...one.values()];
+}
+
+/** The list with a prompt's countries together, the main one first. */
+export function byPrompt(listed: readonly SimulationPrompt[]): SimulationPrompt[][] {
+  const groups = new Map<string, SimulationPrompt[]>();
+  for (const p of listed) groups.set(p.promptId, [...(groups.get(p.promptId) ?? []), p]);
+  return [...groups.values()].map((of) => of.sort((a, b) => Number(b.main) - Number(a.main)));
+}
+
+/** Picks all of these, each prompt once, up to the limit: those without a result yet first. */
 export function fillWith(
   picked: ReadonlySet<string>,
   listed: readonly SimulationPrompt[],
   limit: number,
 ): Set<string> {
   const next = new Set(picked);
-  for (const { id } of [...listed].sort((a, b) => Number(!!a.done) - Number(!!b.done)))
+  for (const { id } of oncePerPrompt(listed).sort((a, b) => Number(!!a.done) - Number(!!b.done)))
     if (next.size < limit) next.add(id);
   return next;
 }
@@ -274,7 +301,7 @@ export function filterPrompts(
       (!filters.topic || p.topic?.id === filters.topic) &&
       (!filters.stage || p.stage === filters.stage) &&
       (!filters.demand || p.demand === filters.demand) &&
-      (!filters.region || p.regions.includes(filters.region)) &&
+      (!filters.region || p.region === filters.region) &&
       (!filters.tag || p.tags.includes(filters.tag)),
   );
 }

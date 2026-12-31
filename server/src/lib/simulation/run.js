@@ -17,12 +17,13 @@ import { readAnswer } from './read-answer.js';
 import { keepReadings } from './readings.js';
 import { withoutPersonas } from './setup.js';
 import { ownPages, pagesOf } from './summary.js';
+import { readUnit, unitId } from './unit.js';
 import { withBudgets, writeAudience } from './write-audience.js';
 
 /**
  * A simulation run, from Start to its predictions (00813, 00814): the missing
  * audiences are proposed, the last week's answers to the chosen prompts read,
- * and each prompt's customers choose on each platform. The rules decide, the
+ * and each prompt's customers choose in each of its countries on each platform. The rules decide, the
  * model only reads. The brand's own pages the answers cite are looked through
  * too, to explain a result, never to change it.
  *
@@ -75,13 +76,14 @@ async function readSetup(db, brandId) {
       .maybeSingle(),
     db
       .from('simulation_prompts')
-      .select('prompt_id, prompts!inner(prompt_sets!inner(brand_id))')
+      .select('prompt_id, region, prompts!inner(prompt_sets!inner(brand_id))')
       .eq('brand_id', brandId)
       .eq('prompts.prompt_sets.brand_id', brandId)
-      .order('prompt_id'),
+      .order('prompt_id')
+      .order('region'),
   ]);
   const row = must(settings, 'settings read');
-  const prompts = must(chosen, 'chosen read').map((r) => r.prompt_id);
+  const prompts = must(chosen, 'chosen read').map((r) => unitId(r.prompt_id, r.region));
   return row && prompts.length
     ? {
         prompts,
@@ -107,7 +109,7 @@ const readPrompts = async (db, brandId, ids) =>
 /**
  * Makes the brand's run, for runSimulation. Refuses with `not_set_up`,
  * with `running` while another one is under way, and with `limit` when it has
- * more prompts than the workspace has left this month. `choice` (checkChoice's)
+ * more prompts, each counted once a country, than the workspace has left this month. `choice` (checkChoice's)
  * is a run of its own: what the set-up keeps stays as it is.
  *
  * The caller has checked that the person may work on the brand.
@@ -173,11 +175,11 @@ async function readBrand(db, brandId) {
   };
 }
 
-/** Reads every answer; the readings by prompt and platform. */
+/** Reads every answer; the readings by prompt, country and platform. */
 async function readAll({ db, run, brand, competitors, prompts, audiences, keep, save }) {
   const list = await listAnswers(db, {
     brandId: brand.id,
-    promptIds: [...prompts.keys()],
+    units: run.setup.prompts.filter((id) => prompts.has(readUnit(id).promptId)),
     platforms: run.setup.platforms,
     fromDay: run.from_day,
     toDay: run.to_day,
@@ -204,9 +206,9 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, keep, 
     await save({ answers_read: count.done - count.unread, answers_reused: count.reused });
     for (const row of rows) {
       if (!brands.has(row.id)) continue;
-      const key = `${row.prompt_id} ${row.platform}`;
-      if (!read.has(key))
-        read.set(key, { promptId: row.prompt_id, platform: row.platform, answers: [] });
+      const [promptId, region, platform] = [row.prompt_id, row.region ?? '', row.platform];
+      const key = `${unitId(promptId, region)} ${platform}`;
+      if (!read.has(key)) read.set(key, { promptId, region, platform, answers: [] });
       read.get(key).answers.push({
         resultId: row.id,
         answeredAt: row.created_at,
@@ -220,17 +222,27 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, keep, 
   return [...read.values()];
 }
 
-/** The audiences with a budget for each persona, from their own answers' prices. */
+/**
+ * Each group's audience with a budget for each persona, from the prices in the
+ * audience's own answers: one country's only, another's are of another market.
+ */
 function priced(audiences, groups, prompts) {
   const of = (group) => audienceFor(audiences, prompts.get(group.promptId).topic_id);
-  return new Map(
-    audiences.map((audience) => {
-      const answers = groups.filter((g) => of(g) === audience).flatMap((g) => g.answers);
+  const made = new Map();
+  return (group) => {
+    const audience = of(group);
+    if (!made.has(audience)) made.set(audience, new Map());
+    const byRegion = made.get(audience);
+    if (!byRegion.has(group.region)) {
+      const answers = groups
+        .filter((g) => g.region === group.region && of(g) === audience)
+        .flatMap((g) => g.answers);
       const { needs, personas, choice } = audience;
       const prices = brandPrices(answers.map((a) => a.brands));
-      return [audience, { needs, choice, personas: withBudgets(personas, prices) }];
-    }),
-  );
+      byRegion.set(group.region, { needs, choice, personas: withBudgets(personas, prices) });
+    }
+    return byRegion.get(group.region);
+  };
 }
 
 /**
@@ -277,7 +289,9 @@ export async function runSimulation(
   try {
     await save({ status: 'running', started_at: new Date().toISOString() });
     const { brand, competitors } = await brandOf(db, run.brand_id);
-    const all = await readPrompts(db, run.brand_id, run.setup.prompts);
+    const all = await readPrompts(db, run.brand_id, [
+      ...new Set(run.setup.prompts.map((id) => readUnit(id).promptId)),
+    ]);
 
     const { audiences: everyone } = await ensureAudiences(
       {
@@ -326,7 +340,8 @@ export async function runSimulation(
       predictions += rows.length;
       rows = [];
     };
-    for (const { promptId, platform, answers } of groups) {
+    for (const group of groups) {
+      const { promptId, region, platform, answers } = group;
       const prompt = prompts.get(promptId);
       const stage = prompt.funnel_stage ?? keywordStage(prompt.text, brand.language) ?? 'compare';
       rows.push(
@@ -334,10 +349,11 @@ export async function runSimulation(
           {
             run,
             prompt,
+            region,
             platform,
             stage: STAGES[stage],
             answers,
-            audience: audienceOf.get(audienceFor(audiences, prompt.topic_id)),
+            audience: audienceOf(group),
             customers: run.setup.customers,
             opened,
           },
@@ -349,7 +365,7 @@ export async function runSimulation(
       await pause(BREATH_MS);
     }
     if (rows.length) await insert();
-    const answered = new Set(groups.map((g) => g.promptId));
+    const answered = new Set(groups.map((g) => unitId(g.promptId, g.region)));
     await settle({ runId: run.id, prompts: answered.size, costUsd });
     await save({ status: 'done', finished_at: new Date().toISOString() });
     return { status: 'done', predictions };

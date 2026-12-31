@@ -17,18 +17,26 @@ const { SIMULATION_READS, SIMULATION_WRITES } = await import('./simulation-tools
 const [run] = SIMULATION_WRITES;
 const { brand_id, prompt_ids } = run.fixture.input as { brand_id: string; prompt_ids: string[] };
 const input = { brand_id, prompt_ids };
-const read = (left: number | null) => ({
+const read = (left: number | null, countries = ['TR']) => ({
   ok: true,
   setup: {
     limit: 50,
     platforms: ['chatgpt-web'],
-    prompts: [{ id: prompt_ids[0], text: 'Best shoes?', standing: {} }],
+    prompts: countries.map((region, i) => ({
+      id: `${prompt_ids[0]}@${region}`,
+      promptId: prompt_ids[0],
+      region,
+      main: i === 0,
+      text: 'Best shoes?',
+      standing: {},
+    })),
     chosen: null,
     personas: [],
     allowance: left === null ? null : { limit: 20, used: 20 - left, left, resetsAt: '' },
   },
 });
-const card = () => run.target!(input as never, { organizationId: 'o1' } as never);
+const card = (over = {}) =>
+  run.target!({ ...input, ...over } as never, { organizationId: 'o1', locale: 'en' } as never);
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -60,7 +68,7 @@ it('starts exactly what the card named, or nothing', async () => {
   start.mockResolvedValue({ ok: true, runId: 'r1' });
   expect(await run.run({} as never, input as never)).toEqual({ ok: true, runId: 'r1' });
   expect(start).toHaveBeenCalledWith(brand_id, {
-    prompts: prompt_ids,
+    prompts: prompt_ids.map((id) => `${id}@TR`),
     platforms: ['chatgpt-web'],
     customers: 100,
     personasOff: [],
@@ -73,4 +81,19 @@ it('starts exactly what the card named, or nothing', async () => {
     notTracked: ['other'],
   });
   expect(start).not.toHaveBeenCalled();
+});
+
+it('names the countries on the card, counts each, and starts those alone', async () => {
+  setup.mockResolvedValue(read(5, ['TR', 'DE']));
+  start.mockResolvedValue({ ok: true, runId: 'r1' });
+  expect(await card()).toBe('“Best shoes?” · Türkiye · Uses 1 prompt of 5 left this month');
+  expect(await card({ countries: ['TR', 'DE'] })).toBe(
+    '“Best shoes?” · Germany, Türkiye · Uses 2 prompts of 5 left this month',
+  );
+  await run.run({} as never, { ...input, countries: ['DE'] } as never);
+  expect(start.mock.lastCall![1].prompts).toEqual([`${prompt_ids[0]}@DE`]);
+  expect(await run.run({} as never, { ...input, countries: ['FR'] } as never)).toMatchObject({
+    ok: false,
+    notTracked: [prompt_ids[0], 'FR'],
+  });
 });

@@ -8,7 +8,7 @@ import { shiftMonthClamped } from '../quota-period.js';
 /**
  * The prompts a workspace may simulate a month (00823), counted on their own:
  * a simulation's model calls draw nothing from the plan's AI budget. A prompt
- * simulated once is one, on however many platforms, and the workspace's
+ * simulated once is one in each country, on however many platforms, and the workspace's
  * brands share the number. One that gave no result isn't counted, so a run
  * that failed uses none.
  *

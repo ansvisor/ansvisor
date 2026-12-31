@@ -37,7 +37,7 @@ const { getAnswerPath } = await import('./simulation-path');
 
 const BRAND = '22222222-2222-4222-8222-222222222222';
 const PROMPT = '11111111-1111-4111-8111-111111111111';
-const ASK = { platforms: ['chatgpt-web'], gone: [], read: [] };
+const ASK = { region: 'TR', platforms: ['chatgpt-web'], gone: [], read: [] };
 const answer = {
   platform: 'chatgpt-web',
   mention_count: 0,
@@ -88,7 +88,10 @@ it('reads the brand’s stored answers and pages, each limited to the brand', as
   for (const { table, calls } of db.reads) {
     const key = { prompts: 'prompt_sets.brand_id', brands: 'id' }[table] ?? 'brand_id';
     expect(calls, table).toContainEqual(['eq', key, BRAND]);
+    // One country's answers alone, the asked questions' too.
+    if (table === 'prompt_results') expect(calls).toContainEqual(['or', 'region.eq."TR"']);
   }
+  expect(db.reads.filter((r) => r.table === 'prompt_results')).toHaveLength(2);
 });
 
 it('takes what the simulation read of a page', async () => {

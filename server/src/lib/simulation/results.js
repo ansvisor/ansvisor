@@ -4,6 +4,7 @@ import { explain, factsOf, reasonOf } from './explain.js';
 import { peopleOf } from './people.js';
 import { pageOf, personasOf, stagesOf, topicsOf, worded } from './summary.js';
 import { readTries } from './tries.js';
+import { readUnit, shownRegions, unitId } from './unit.js';
 
 /**
  * A finished run's results as the screens show them (simulation_predictions,
@@ -45,7 +46,7 @@ const rivalsOf = (shares, ownId) =>
 
 /** What resultRow needs of a prediction. */
 export const RESULT_COLUMNS =
-  'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name), prompts(regions, tags, is_active)';
+  'id, prompt_id, prompt_text, topic_id, region, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name), prompts(regions, tags, is_active)';
 
 /** Competitors' names by id, those of these predictions' answers among them. */
 export async function namesFor(rows, brand, db) {
@@ -57,17 +58,20 @@ export async function namesFor(rows, brand, db) {
   return names;
 }
 
-/** A prediction as the result lists have it. */
-export function resultRow(r, brand, names) {
+/** A prediction as the result lists have it. `shown` is its list's (shownRegions). */
+export function resultRow(r, brand, names, shown) {
   const [rival] = rivalsOf(r.shares, brand.id);
   const [reason] = r.summary.why.reasons;
   return {
     id: r.id,
-    // Two rows of a deleted prompt still belong together by its words.
-    promptKey: r.prompt_id ?? r.prompt_text,
+    // One prompt in one country. Two rows of a deleted prompt still belong together by its words.
+    promptKey: unitId(r.prompt_id ?? r.prompt_text, r.region),
+    promptId: r.prompt_id,
     text: r.prompt_text,
     topic: r.topics ? { id: r.topic_id, name: r.topics.name } : null,
-    regions: r.prompts?.regions ?? [],
+    region: r.region ?? '',
+    // The country's name, where there is another to tell it from.
+    regions: shown(r.region, r.prompts?.regions),
     tags: r.prompts?.tags ?? [],
     platform: r.platform,
     stage: r.stage,
@@ -85,7 +89,7 @@ export const lastRuns = async (brand, count, db) =>
   must(
     await db
       .from('simulation_runs')
-      .select('id, from_day, to_day, finished_at')
+      .select('id, from_day, to_day, finished_at, setup')
       .eq('brand_id', brand.id)
       .eq('status', 'done')
       .order('finished_at', { ascending: false })
@@ -112,11 +116,33 @@ export async function runRows(brand, runId, columns, db) {
   }
 }
 
+/** What the run was asked for and has no result of: nothing was counted for it. */
+async function withoutResult(brand, run, rows, db) {
+  const had = new Set(rows.map((r) => unitId(r.prompt_id, r.region)));
+  const asked = (run.setup?.prompts ?? []).filter((id) => !had.has(id)).map(readUnit);
+  if (!asked.length) return [];
+  const prompts = must(
+    await db
+      .from('prompts')
+      .select('id, text, regions, prompt_sets!inner(brand_id)')
+      .eq('prompt_sets.brand_id', brand.id)
+      .in('id', [...new Set(asked.map((a) => a.promptId))]),
+    'prompts without a result',
+  );
+  const byId = new Map(prompts.map((p) => [p.id, p]));
+  const shown = shownRegions([...rows, ...asked].map((r) => r.region ?? ''));
+  return asked.flatMap(({ promptId, region }) => {
+    const prompt = byId.get(promptId);
+    return prompt ? [{ text: prompt.text, regions: shown(region, prompt.regions) }] : [];
+  });
+}
+
 /**
- * The latest finished run: a row for each prompt on each platform, with the
+ * The latest finished run: a row for each prompt in each country on each platform, with the
  * brand's share of the customers, its range, the strongest rival, the main
  * reason and the brand's own page; then the same by topic and by persona.
- * `run.before` is when the run before it finished, null for the first.
+ * `run.before` is when the run before it finished, null for the first;
+ * `run.empty` what it was asked for and found nothing to read of.
  *
  * @param {{ id: string }} brand
  */
@@ -124,7 +150,11 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
   const [run, before] = await lastRuns(brand, 2, db);
   if (!run) return { run: null, rows: [], stages: [], topics: [], personas: [] };
   const rows = await runRows(brand, run.id, RESULT_COLUMNS, db);
-  const names = await namesFor(rows, brand, db);
+  const [names, empty] = await Promise.all([
+    namesFor(rows, brand, db),
+    withoutResult(brand, run, rows, db),
+  ]);
+  const shown = shownRegions(rows.map((r) => r.region ?? ''));
 
   return {
     run: {
@@ -134,8 +164,9 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
       finishedAt: run.finished_at,
       customers: rows[0]?.customers ?? 0,
       before: before?.finished_at ?? null,
+      empty,
     },
-    rows: rows.map((r) => resultRow(r, brand, names)),
+    rows: rows.map((r) => resultRow(r, brand, names, shown)),
     stages: stagesOf(rows, brand, names),
     topics: topicsOf(rows, brand, names),
     personas: personasOf(rows),

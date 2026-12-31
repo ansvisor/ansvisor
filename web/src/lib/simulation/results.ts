@@ -12,10 +12,15 @@ export const RESULT_STAGES: ResultStage[] = ['bofu', 'mofu', 'tofu'];
 
 export interface ResultRow {
   id: string;
+  /** One prompt in one country (unit.ts). */
   promptKey: string;
+  /** Null for a prompt deleted since. */
+  promptId: string | null;
+  /** The country its answers are from; '' for none. */
+  region: string;
   text: string;
   topic: { id: string; name: string } | null;
-  /** The countries the prompt is tracked in. */
+  /** The same to show: none where there is no other country to tell it from. */
   regions: string[];
   tags: string[];
   platform: string;
@@ -60,9 +65,10 @@ export interface OwnPage {
   best: number;
 }
 
-/** A stage in counts, over all its prompts and platforms. */
+/** A stage in one country in counts, over all its prompts and platforms. */
 export interface StageSummary {
   stage: ResultStage;
+  region: string;
   agents: number;
   prompts: number;
   platforms: number;
@@ -77,6 +83,7 @@ export interface StageSummary {
 /** A topic's average at one stage; `topicId` is null for the prompts without one. */
 export interface TopicSummary {
   stage: ResultStage;
+  region: string;
   topicId: string | null;
   /** The own brand first, then the strongest. */
   brands: { id: string; name: string; own: boolean; share: number }[];
@@ -89,6 +96,7 @@ export interface PersonaSummary {
   id: string;
   name: string;
   stage: ResultStage;
+  region: string;
   /** The brand's share by platform. */
   platforms: Record<string, number | null>;
   /** What stopped them where an answer named the brand. */
@@ -104,11 +112,25 @@ export interface SimulationResults {
     customers: number;
     /** When the run before it finished; null for the first. */
     before?: string | null;
+    /** Asked for and without a result, so not counted: usually there were no answers. */
+    empty?: { text: string; regions: string[] }[];
   } | null;
   rows: ResultRow[];
   stages: StageSummary[];
   topics: TopicSummary[];
   personas: PersonaSummary[];
+}
+
+/** One country's part of the results: another's answers are never averaged with them. */
+export function inCountry(results: SimulationResults, region: string): SimulationResults {
+  const here = <T extends { region: string }>(list: T[]) => list.filter((r) => r.region === region);
+  return {
+    run: results.run,
+    rows: here(results.rows),
+    stages: here(results.stages),
+    topics: here(results.topics),
+    personas: here(results.personas),
+  };
 }
 
 /** The four ways to look at the results. */
@@ -126,6 +148,8 @@ export interface Comparison {
 
 export interface ResultPlace {
   view: ResultView;
+  /** The country; null for the one with the most results. */
+  region: string | null;
   /** Null: the stage closest to a purchase that has results. */
   stage: ResultStage | null;
   /** The topic opened, '' for the prompts without one. */
@@ -137,6 +161,7 @@ export interface ResultPlace {
 }
 export const FIRST_PLACE: ResultPlace = {
   view: 'prompts',
+  region: null,
   stage: null,
   topic: null,
   open: null,
@@ -276,6 +301,8 @@ export function groupPeople(customers: readonly CustomerPath[], stage: ResultSta
 
 export interface QuestionResult {
   key: string;
+  promptId: string | null;
+  region: string;
   text: string;
   topic: ResultRow['topic'];
   regions: string[];
@@ -306,6 +333,8 @@ export function groupResults(rows: ResultRow[]): TopicResult[] {
     if (!question) {
       question = {
         key: row.promptKey,
+        promptId: row.promptId,
+        region: row.region,
         text: row.text,
         topic: row.topic,
         regions: row.regions,
@@ -351,6 +380,8 @@ export function promptsOf(rows: ResultRow[]): (QuestionResult & { stage: ResultS
 /** A prompt to switch to: its result on each platform by the prediction's id. */
 export interface TriedPrompt {
   key: string;
+  promptId: string | null;
+  region: string;
   text: string;
   topic: ResultRow['topic'];
   regions: string[];
@@ -361,15 +392,19 @@ export interface TriedPrompt {
 
 /** A run's prompts to switch between, by topic. */
 export const triedIn = (rows: ResultRow[]): TriedPrompt[] =>
-  promptsOf(rows).map(({ key, text, topic, regions, tags, stage, byPlatform }) => ({
-    key,
-    text,
-    topic,
-    regions,
-    tags,
-    stage,
-    platforms: Object.fromEntries([...byPlatform].map(([platform, { id }]) => [platform, id])),
-  }));
+  promptsOf(rows).map(
+    ({ key, promptId, region, text, topic, regions, tags, stage, byPlatform }) => ({
+      key,
+      promptId,
+      region,
+      text,
+      topic,
+      regions,
+      tags,
+      stage,
+      platforms: Object.fromEntries([...byPlatform].map(([platform, { id }]) => [platform, id])),
+    }),
+  );
 
 /** The result of the platform where being recommended would change the most. */
 export const mostToGain = (rows: readonly ResultRow[]) =>

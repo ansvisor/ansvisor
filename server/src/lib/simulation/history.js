@@ -1,9 +1,10 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { RESULT_COLUMNS, namesFor, resultRow } from './results.js';
+import { regionsOf, shownRegions, unitId } from './unit.js';
 
 /**
- * Every prompt the brand simulated, once each: its latest finished run's
- * results and when each of its runs finished (simulation_history, 00821).
+ * Every prompt the brand simulated, once for each country: its latest finished run's
+ * results and when each of its runs finished (simulation_history, 00825).
  *
  * The caller has checked that the person may see the brand.
  */
@@ -21,12 +22,18 @@ const must = ({ data, error }, what) => {
 
 /**
  * The simulated prompts to switch between, by topic: each with its latest
- * finished run's prediction on every platform (simulation_tried_prompts, 00822).
+ * finished run's prediction on every platform (simulation_tried_prompts, 00825).
  *
  * @param {{ id: string }} brand
  */
-export const readTriedPrompts = async (brand, { db = supabaseAdmin } = {}) =>
-  must(await db.rpc('simulation_tried_prompts', { p_brand_id: brand.id }), 'tried prompts');
+export async function readTriedPrompts(brand, { db = supabaseAdmin } = {}) {
+  const prompts = must(
+    await db.rpc('simulation_tried_prompts', { p_brand_id: brand.id }),
+    'tried prompts',
+  );
+  const shown = shownRegions(prompts.map((p) => p.region));
+  return prompts.map((p) => ({ ...p, regions: shown(p.region, p.regions) }));
+}
 
 /**
  * @param {{ id: string, name: string }} brand
@@ -37,7 +44,7 @@ export async function readHistory(
   { search = '', topicId = null, from = 0, limit = HISTORY_PAGE } = {},
   { db = supabaseAdmin } = {},
 ) {
-  const { total, topics, rows } = must(
+  const { total, topics, regions, rows } = must(
     await db.rpc('simulation_history', {
       p_brand_id: brand.id,
       p_search: search.trim(),
@@ -63,6 +70,7 @@ export async function readHistory(
   }
   const names = await namesFor(read, brand, db);
   const byId = new Map(read.map((r) => [r.id, r]));
+  const shown = shownRegions(regions);
   return {
     total,
     topics,
@@ -70,14 +78,16 @@ export async function readHistory(
       const results = own.flatMap((id) => byId.get(id) ?? []);
       // Deleted between the two reads.
       if (!results.length) return [];
-      const [{ prompt_id: promptId, prompts }] = results;
+      const [{ prompt_id: promptId, region, prompts }] = results;
+      const tracked = Boolean(prompts?.is_active);
       return [
         {
-          // Null for one that is no longer tracked: it can't be run again.
-          promptId: prompts?.is_active ? promptId : null,
+          promptId: tracked ? promptId : null,
+          // Null for one no longer tracked there: it can't be run again.
+          again: tracked && regionsOf(prompts).includes(region) ? unitId(promptId, region) : null,
           times,
           dates,
-          results: results.map((r) => resultRow(r, brand, names)),
+          results: results.map((r) => resultRow(r, brand, names, shown)),
         },
       ];
     }),

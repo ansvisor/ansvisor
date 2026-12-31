@@ -38,14 +38,17 @@ const groupBy = (rows, keyOf) => {
 
 /**
  * @param {{ id: string, name: string, language?: string | null }} brand
- * @param {{ texts: string[], prompts: string[] }} ask `prompts`: tracked ones' ids
+ * @param {{ texts: string[], prompts: string[], region: string }} ask `prompts`: tracked
+ *   ones' ids; `region`: the country the map is of, '' for none
  */
-export async function readJourney(brand, { texts, prompts }, { db = supabaseAdmin } = {}) {
+export async function readJourney(brand, { texts, prompts, region }, { db = supabaseAdmin } = {}) {
   // As a run does: what its words don't tell is taken for a comparison.
   const steps = texts.map((text) => keywordStage(text, brand.language) ?? 'compare');
   const wanted = new Set(prompts);
   const tried = wanted.size ? await readTriedPrompts(brand, { db }) : [];
-  const ids = tried.flatMap((p) => (wanted.has(p.key) ? Object.values(p.platforms) : []));
+  const ids = tried.flatMap((p) =>
+    wanted.has(p.promptId) && p.region === region ? Object.values(p.platforms) : [],
+  );
   if (!ids.length) return { steps, results: {}, averages: [] };
   const { data: rows, error } = await db
     .from('simulation_predictions')

@@ -1,6 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { keywordStage } from '../keyword-stages.js';
 import { audienceFor } from './audiences.js';
+import { mainRegion, readUnit, regionsOf, unitId } from './unit.js';
 
 /**
  * A brand's set-up of the customer simulation (simulation_settings and
@@ -10,7 +11,7 @@ import { audienceFor } from './audiences.js';
  * The caller has checked that the person may work on the brand.
  */
 
-/** Prompts one brand can choose. */
+/** Prompts one brand can choose, each counted once a country (unit.js). */
 export const PROMPT_LIMIT = 50;
 /** How many customers can read. 1,000 is shown but not open to anyone yet. */
 export const CUSTOMER_COUNTS = [100];
@@ -72,10 +73,11 @@ const readPrompts = (db, brandId) =>
 const standingOf = ({ named, rival }) => (named > 0 ? 'named' : rival ? 'missed' : 'nobody');
 
 /**
- * What the set-up screen shows: the brand's active prompts, how each stands
+ * What the set-up screen shows: the brand's active prompts, a row for each
+ * country a prompt is tracked in, how each stands
  * on each platform it has answers from, when it was last simulated, and what was chosen before.
  *
- * @param {{ id: string, language?: string | null }} brand
+ * @param {{ id: string, language?: string | null, region?: string | null }} brand
  */
 export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.now() } = {}) {
   const day = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -95,22 +97,28 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
     ofBrand('simulation_settings', 'platforms, customers, personas_off')
       .maybeSingle()
       .then((res) => must(res, 'settings')),
-    readPages(() => ofBrand('simulation_prompts', 'prompt_id').order('prompt_id'), 'chosen'),
+    readPages(
+      () => ofBrand('simulation_prompts', 'prompt_id, region').order('prompt_id').order('region'),
+      'chosen',
+    ),
     ofBrand('simulation_audiences', 'id, topic_id, personas, topics(id, name)').then((res) =>
       must(res, 'audiences'),
     ),
   ]);
 
-  const byPrompt = new Map();
+  const byUnit = new Map();
   for (const row of standing) {
     if (NOT_READ.has(row.platform)) continue;
-    if (!byPrompt.has(row.prompt_id)) byPrompt.set(row.prompt_id, {});
-    byPrompt.get(row.prompt_id)[row.platform] = standingOf(row);
+    const unit = unitId(row.prompt_id, row.region);
+    if (!byUnit.has(unit)) byUnit.set(unit, {});
+    byUnit.get(unit)[row.platform] = standingOf(row);
   }
   const platforms = new Set(
     prompts.flatMap((p) => p.platforms ?? []).filter((id) => !NOT_READ.has(id)),
   );
-  const active = new Set(prompts.map((p) => p.id));
+  const active = new Set(
+    prompts.flatMap((p) => regionsOf(p).map((region) => unitId(p.id, region))),
+  );
   // The brand's own first: they read for every topic without its own.
   const personas = audiences
     .sort((a, b) => (a.topics?.name ?? '').localeCompare(b.topics?.name ?? ''))
@@ -126,21 +134,33 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
   return {
     limit: PROMPT_LIMIT,
     platforms: [...platforms].sort(),
-    prompts: prompts.map((p) => ({
-      id: p.id,
-      text: p.text,
-      topic: p.topics ? { id: p.topics.id, name: p.topics.name } : null,
-      stage: p.funnel_stage ?? keywordStage(p.text, brand.language) ?? 'compare',
-      regions: p.regions ?? [],
-      tags: p.tags ?? [],
-      standing: byPrompt.get(p.id) ?? {},
-      done: done[p.id] ?? null,
-    })),
+    country: brand.region ?? null,
+    prompts: prompts.flatMap((p) => {
+      const regions = regionsOf(p);
+      const main = mainRegion(regions, brand.region);
+      const stage = p.funnel_stage ?? keywordStage(p.text, brand.language) ?? 'compare';
+      return regions.map((region) => {
+        const id = unitId(p.id, region);
+        return {
+          id,
+          promptId: p.id,
+          region,
+          // The one picked without asking.
+          main: region === main,
+          text: p.text,
+          topic: p.topics ? { id: p.topics.id, name: p.topics.name } : null,
+          stage,
+          tags: p.tags ?? [],
+          standing: byUnit.get(id) ?? {},
+          done: done[id] ?? null,
+        };
+      });
+    }),
     chosen: settings
       ? {
           platforms: settings.platforms,
           customers: settings.customers,
-          prompts: chosen.map((c) => c.prompt_id).filter((id) => active.has(id)),
+          prompts: chosen.map((c) => unitId(c.prompt_id, c.region)).filter((id) => active.has(id)),
           personasOff: (settings.personas_off ?? []).filter((key) => keys.has(key)),
         }
       : null,
@@ -149,7 +169,7 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
 }
 
 /**
- * The choices as they are kept. A prompt or platform that isn't the brand's
+ * The choices as they are kept. A prompt, a country it isn't tracked in or a platform that isn't the brand's
  * own is refused (`invalid`), as is more than the limit, or leaving out every
  * persona of a topic that is asked about.
  *
@@ -164,7 +184,7 @@ export async function checkChoice(
 ) {
   const wanted = [...new Set(prompts)];
   const own = await readPrompts(db, brand.id);
-  const ownIds = new Set(own.map((p) => p.id));
+  const ownIds = new Set(own.flatMap((p) => regionsOf(p).map((region) => unitId(p.id, region))));
   const ownPlatforms = new Set(own.flatMap((p) => p.platforms ?? []));
   if (
     !wanted.length ||
@@ -182,8 +202,9 @@ export async function checkChoice(
   );
   const off = new Set(personasOff);
   const isOff = (a) => (p) => off.has(personaKey(a.id, p.id));
+  const wantedPrompts = new Set(wanted.map((id) => readUnit(id).promptId));
   const readers = own
-    .filter((p) => wanted.includes(p.id))
+    .filter((p) => wantedPrompts.has(p.id))
     .map((p) => audienceFor(audiences, p.topics?.id ?? null));
   if (readers.some((a) => a?.personas.length && a.personas.every(isOff(a)))) {
     throw refusal('invalid');
@@ -213,27 +234,40 @@ export async function saveSetup(brand, choice, { db = supabaseAdmin } = {}) {
   );
   must(
     await db.from('simulation_prompts').upsert(
-      prompts.map((prompt_id) => ({ prompt_id, brand_id: brand.id })),
-      { onConflict: 'prompt_id' },
+      prompts.map(readUnit).map(({ promptId, region }) => ({
+        prompt_id: promptId,
+        region,
+        brand_id: brand.id,
+      })),
+      { onConflict: 'prompt_id,region' },
     ),
     'chosen',
   );
   // The new ones are in before the old ones go: a failure between leaves more, never none.
   const before = await readPages(
     () =>
-      db.from('simulation_prompts').select('prompt_id').eq('brand_id', brand.id).order('prompt_id'),
+      db
+        .from('simulation_prompts')
+        .select('prompt_id, region')
+        .eq('brand_id', brand.id)
+        .order('prompt_id')
+        .order('region'),
     'chosen',
   );
   const keep = new Set(prompts);
-  const gone = before.map((r) => r.prompt_id).filter((id) => !keep.has(id));
-  for (let i = 0; i < gone.length; i += 50) {
-    must(
-      await db
-        .from('simulation_prompts')
-        .delete()
-        .eq('brand_id', brand.id)
-        .in('prompt_id', gone.slice(i, i + 50)),
-      'chosen',
-    );
+  const gone = before.filter((r) => !keep.has(unitId(r.prompt_id, r.region)));
+  for (const region of new Set(gone.map((r) => r.region))) {
+    const ids = gone.filter((r) => r.region === region).map((r) => r.prompt_id);
+    for (let i = 0; i < ids.length; i += 50) {
+      must(
+        await db
+          .from('simulation_prompts')
+          .delete()
+          .eq('brand_id', brand.id)
+          .eq('region', region)
+          .in('prompt_id', ids.slice(i, i + 50)),
+        'chosen',
+      );
+    }
   }
 }

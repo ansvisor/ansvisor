@@ -87,11 +87,13 @@ const { SimulationView } = await import('./_view');
   true;
 
 const prompt = (id: string, over: Partial<SimulationPrompt> = {}): SimulationPrompt => ({
-  id,
+  id: `${id}@`,
+  promptId: id,
+  region: '',
+  main: true,
   text: `Question ${id}`,
   topic: null,
   stage: 'choose',
-  regions: [],
   tags: [],
   standing: { 'chatgpt-web': 'named' },
   done: null,
@@ -122,7 +124,9 @@ const run = (over: Partial<SimulationRun> = {}): SimulationRun => ({
 const NO_RESULTS: SimulationResults = { run: null, rows: [], stages: [], topics: [], personas: [] };
 const row = (id: string, over: Partial<ResultRow> = {}): ResultRow => ({
   id,
-  promptKey: 'q1',
+  promptKey: `${over.promptId ?? 'q1'}@US`,
+  promptId: 'q1',
+  region: 'US',
   text: 'Best trail shoes?',
   topic: { id: 't1', name: 'Shoes' },
   regions: ['US'],
@@ -238,7 +242,7 @@ it('opens ready to start, on the prompts closest to a purchase', async () => {
   expect(text()).toContain('100 agents will read the answers to 2 prompts.');
   await press('Start');
   expect(actions.startSimulation).toHaveBeenCalledWith('b1', {
-    prompts: ['p2', 'p1'],
+    prompts: ['p2@', 'p1@'],
     platforms: ['chatgpt-web', 'gemini-web'],
     customers: 100,
     personasOff: [],
@@ -353,7 +357,7 @@ it('shows which prompts were simulated, and opens without them', async () => {
   await show({
     data: setup({
       prompts: [prompt('p1', { done: at }), prompt('p2'), prompt('p3')],
-      chosen: { platforms: ['chatgpt-web'], customers: 100, prompts: ['p1'], personasOff: [] },
+      chosen: { platforms: ['chatgpt-web'], customers: 100, prompts: ['p1@'], personasOff: [] },
     }),
   });
   expect(text()).toContain('0 of 50 prompts picked');
@@ -369,7 +373,7 @@ it('shows which prompts were simulated, and opens without them', async () => {
 it('comes back to what was chosen before', async () => {
   await show({
     data: setup({
-      chosen: { platforms: ['gemini-web'], customers: 100, prompts: ['p3'], personasOff: [] },
+      chosen: { platforms: ['gemini-web'], customers: 100, prompts: ['p3@'], personasOff: [] },
     }),
   });
   expect(button('All my prompts')!.getAttribute('aria-pressed')).toBe('true');
@@ -416,7 +420,7 @@ it.each([
   ['no_answers', 'no AI answers'],
   ['something_new', 'Something went wrong'],
 ])('says why the last run failed: %s', async (error, words) => {
-  const chosen = { platforms: ['chatgpt-web'], customers: 100, prompts: ['p1'], personasOff: [] };
+  const chosen = { platforms: ['chatgpt-web'], customers: 100, prompts: ['p1@'], personasOff: [] };
   await show({ data: setup({ chosen }), latest: run({ status: 'failed', error }) });
   expect(container.querySelector('[role="alert"]')?.textContent).toContain(words);
   // Only the start is left to press again.
@@ -470,8 +474,8 @@ const ROWS = [
     rival: { name: 'Other', share: 50 },
     page: { ...row('').page, pages: [], best: 90 },
   }),
-  row('x3', { promptKey: 'q2', text: 'Cheap shoes?', share: 0, rival: null }),
-  row('x4', { promptKey: 'q3', text: 'What is drop?', stage: 'tofu' }),
+  row('x3', { promptId: 'q2', text: 'Cheap shoes?', share: 0, rival: null }),
+  row('x4', { promptId: 'q3', text: 'What is drop?', stage: 'tofu' }),
 ];
 const cells = () =>
   [...container.querySelectorAll('tbody tr')].map((tr) =>
@@ -485,6 +489,7 @@ it('shows each prompt on each platform, a stage at a time, the weakest first', a
       stages: [
         {
           stage: 'bofu',
+          region: 'US',
           agents: 100,
           prompts: 2,
           platforms: 2,
@@ -495,6 +500,7 @@ it('shows each prompt on each platform, a stage at a time, the weakest first', a
         },
         {
           stage: 'tofu',
+          region: 'US',
           agents: 100,
           prompts: 1,
           platforms: 1,
@@ -553,6 +559,7 @@ it('opens a topic to its prompts, and comes back to it', async () => {
       topics: [
         {
           stage: 'bofu',
+          region: 'US',
           topicId: 't1',
           brands: [
             { id: 'b1', name: 'Our Shop', own: true, share: 20 },
@@ -591,10 +598,11 @@ it('shows each persona, and where another tab left the results', async () => {
           id: 'p1',
           name: 'Runner',
           stage: 'bofu',
+          region: 'US',
           platforms: { 'chatgpt-web': 12, 'gemini-web': null },
           reason: { key: 'opinion' },
         },
-        { id: 'p1', name: 'Reader', stage: 'tofu', platforms: {}, reason: null },
+        { id: 'p1', name: 'Reader', stage: 'tofu', region: 'US', platforms: {}, reason: null },
       ],
     }),
   });
@@ -675,11 +683,18 @@ describe('the simulated prompts', () => {
     rows: [
       {
         promptId: 'p3',
+        again: 'p3@',
         times: 2,
         dates: ['2026-12-30T10:00:00Z', '2026-12-20T10:00:00Z'],
         results: [ROWS[1], ROWS[0]],
       },
-      { promptId: null, times: 1, dates: ['2026-12-20T10:00:00Z'], results: [ROWS[2]] },
+      {
+        promptId: null,
+        again: null,
+        times: 1,
+        dates: ['2026-12-20T10:00:00Z'],
+        results: [ROWS[2]],
+      },
     ],
     next: null,
   };
@@ -729,7 +744,7 @@ describe('the simulated prompts', () => {
     expect(text()).toContain('100 agents will read the answers to 1 prompt.');
     expect(actions.startSimulation).not.toHaveBeenCalled();
     await press('Start');
-    expect(actions.startSimulation.mock.calls[0][1].prompts).toEqual(['p3']);
+    expect(actions.startSimulation.mock.calls[0][1].prompts).toEqual(['p3@']);
   });
 
   it('can be read by everyone, but run again by none of them', async () => {
@@ -1405,9 +1420,10 @@ it('tells what the page itself says of what the answers leave out', async () => 
 describe('the way into the answers', () => {
   const KEY = '11111111-1111-4111-8111-111111111111';
   const missed = (id: string, platform: string, named: number, tell: 'mentioned' | 'absent') =>
-    row(id, { promptKey: KEY, platform, page: { ...row('x').page, named, tell } as never });
+    row(id, { promptId: KEY, platform, page: { ...row('x').page, named, tell } as never });
   const PATH = {
     prompt: { id: KEY, text: 'Best trail shoes?' },
+    region: 'US',
     topic: { id: 't1', name: 'Shoes', prompts: 4 },
     questions: [
       {
@@ -1456,6 +1472,7 @@ describe('the way into the answers', () => {
     await open();
     expect(path.getAnswerPath).toHaveBeenCalledTimes(1);
     expect(path.getAnswerPath).toHaveBeenCalledWith('b1', KEY, {
+      region: 'US',
       platforms: ['chatgpt-web', 'gemini-web'],
       gone: [],
       read: [],
@@ -1482,7 +1499,7 @@ describe('the way into the answers', () => {
       'b1',
       'Which last longest?',
       { platforms: ['chatgpt-web'], models: [] },
-      { source: 'paa', topic: 'Shoes' },
+      { source: 'paa', topic: 'Shoes', region: 'US' },
     );
     expect(text()).toContain('The first answers come overnight.');
     expect(path.getAnswerPath).toHaveBeenCalledTimes(1);
@@ -1547,6 +1564,7 @@ describe('the journey map', () => {
   });
   const JOURNEY = {
     prompt: { id: KEY, text: 'Best trail shoes?' },
+    region: '',
     topic: { id: 't1', name: 'Shoes' },
     standing: { answers: 14, present: 3, rival: null },
     questions: [
@@ -1582,8 +1600,22 @@ describe('the journey map', () => {
     );
   const open = async (over: object = {}, props: object = {}) => {
     map.getJourneyPrompts.mockResolvedValue([
-      { id: OTHER, text: 'Best tents?', topic: null, regions: [] },
-      { id: KEY, text: 'Best trail shoes?', topic: { id: 't1', name: 'Shoes' }, regions: [] },
+      {
+        id: `${OTHER}@`,
+        promptId: OTHER,
+        region: '',
+        text: 'Best tents?',
+        topic: null,
+        regions: [],
+      },
+      {
+        id: `${KEY}@`,
+        promptId: KEY,
+        region: '',
+        text: 'Best trail shoes?',
+        topic: { id: 't1', name: 'Shoes' },
+        regions: [],
+      },
     ]);
     map.getJourney.mockResolvedValue({ ...JOURNEY, ...over });
     await show({ latest: run({ status: 'done' }), outcome: results([row('x1')]), ...props });
@@ -1592,7 +1624,7 @@ describe('the journey map', () => {
 
   it('shows each question in its step, and never calls an untracked one absent', async () => {
     await open();
-    expect(map.getJourney).toHaveBeenCalledWith('b1', OTHER);
+    expect(map.getJourney).toHaveBeenCalledWith('b1', `${OTHER}@`);
     expect(text()).toContain("You're not strong in the one question we've seen answers for.");
     expect(text()).toContain('Rival Inc is named most there.');
     expect(text()).toContain("You don't track 1 question.");
@@ -1621,7 +1653,7 @@ describe('the journey map', () => {
     await press('Start');
     expect(actions.startQuickSimulation).toHaveBeenCalledTimes(1);
     expect(actions.startQuickSimulation).toHaveBeenCalledWith('b1', {
-      prompts: ['p1'],
+      prompts: ['p1@'],
       platforms: ['chatgpt-web', 'gemini-web'],
       customers: 100,
       personasOff: [],
@@ -1679,6 +1711,7 @@ describe('the journey map', () => {
     await pressIn('Next question');
     await pressIn('See how');
     expect(path.getAnswerPath).toHaveBeenCalledWith('b1', 'p1', {
+      region: '',
       platforms: ['chatgpt-web'],
       gone: [],
       read: [],
@@ -1707,5 +1740,95 @@ describe('the journey map', () => {
     const labels = [...container.querySelectorAll('button')].map((b) => b.textContent);
     expect(labels).not.toContain('Simulate');
     expect(labels).not.toContain('Select all');
+  });
+});
+
+describe('a prompt in several countries', () => {
+  const at = (id: string, region: string, over: Partial<SimulationPrompt> = {}) =>
+    prompt(id, { id: `${id}@${region}`, promptId: id, region, ...over });
+  const data = () =>
+    setup({
+      country: 'TR',
+      prompts: [
+        at('p1', 'TR'),
+        at('p1', 'DE', { main: false, standing: { 'chatgpt-web': 'missed' } }),
+        at('p2', 'TR'),
+      ],
+      allowance: { limit: 20, used: 0, left: 20, resetsAt: '2027-01-12T00:00:00Z' },
+    });
+
+  it('ticks the main one alone, says which, and counts every other one ticked', async () => {
+    actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r1' });
+    await show({ data: data() });
+    expect(listed()).toEqual([
+      "TürkiyeMain countryYou're named in the answersNot done",
+      "GermanyA competitor is named and you aren'tNot done",
+      "Question p2TürkiyeYou're named in the answersNot done",
+    ]);
+    expect(text()).toContain('We tick only Türkiye, your main country.');
+    expect(text()).toContain('2 of 20 prompts picked');
+    const boxes = [...container.querySelectorAll<HTMLElement>('li [role="checkbox"]')];
+    expect(boxes.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true']);
+    await act(async () => boxes[1].click());
+    expect(text()).toContain('3 of 20 prompts picked');
+    expect(text()).toContain('Prompts: 2. Counted once for each country: 3.');
+    await step('Check it');
+    expect(text()).toContain('Türkiye (2), Germany (1)');
+    expect(text()).toContain('100 agents will read the answers to 2 prompts.');
+    await press('Start');
+    expect(actions.startSimulation.mock.calls[0][1].prompts).toEqual(['p1@TR', 'p2@TR', 'p1@DE']);
+  });
+
+  it('names no country where every prompt is in the same one', async () => {
+    await show({ data: setup({ country: 'TR', prompts: [at('p1', 'TR'), at('p2', 'TR')] }) });
+    expect(text()).not.toContain('Türkiye');
+    await step('Check it');
+    expect(text()).not.toContain('Türkiye');
+  });
+
+  const here = (id: string, region: string, share: number, over: Partial<ResultRow> = {}) =>
+    row(id, { promptKey: `q1@${region}`, region, regions: [region], share, ...over });
+  const stageOf = (region: string, own: number) => ({
+    stage: 'bofu' as const,
+    region,
+    agents: 100,
+    prompts: 1,
+    platforms: 1,
+    decisions: 100,
+    own,
+    ownAgents: own,
+    rival: null,
+  });
+
+  it('has its results one country at a time', async () => {
+    await show({
+      outcome: results(
+        [
+          here('x1', 'TR', 20),
+          here('x2', 'TR', 30, { platform: 'gemini-web' }),
+          here('x3', 'DE', 70),
+        ],
+        { stages: [stageOf('TR', 21), stageOf('DE', 71)] },
+      ),
+    });
+    expect(cells()).toEqual([
+      ['Best trail shoes?Shoes · Türkiye', '20%', '30%', expect.anything()],
+    ]);
+    expect(text()).toContain('You were chosen in 21 of 100 decisions.');
+    await press('Germany');
+    expect(cells()).toEqual([['Best trail shoes?Shoes · Germany', '70%', expect.anything()]]);
+    expect(text()).toContain('You were chosen in 71 of 100 decisions.');
+    expect(text()).not.toContain('21 of 100');
+  });
+
+  it('says which country gave no result, and that it wasn’t counted', async () => {
+    const outcome = results([here('x1', 'TR', 20)]);
+    outcome.run!.empty = [{ text: 'Best trail shoes?', regions: ['DE'] }];
+    await show({ outcome });
+    expect(text()).toContain('No result: 1.');
+    expect(text()).toContain("so they weren't counted.");
+    expect(text()).toContain('Best trail shoes? · Germany');
+    // With one country's results there is nothing to switch.
+    expect(button('Germany')).toBeUndefined();
   });
 });

@@ -112,3 +112,23 @@ it('keeps saved tries for the servers only, each once, gone with its prediction 
   );
   expect(tries).not.toMatch(/\b(insert into|update public|delete from)\b/i);
 });
+
+it('keeps each country’s choice and prediction apart, and changes no row (00825)', () => {
+  const countries = readFileSync(
+    join(process.cwd(), '../supabase/migrations/00825_simulation_countries.sql'),
+    'utf8',
+  )
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ');
+  expect(countries).toContain('primary key (prompt_id, region)');
+  expect(countries).toContain('(run_id, prompt_id, region, platform, stage)');
+  // Every column a signed-in person sees is granted by name.
+  expect(countries).toContain(
+    'grant select (region) on table public.simulation_predictions to authenticated;',
+  );
+  for (const name of ['prompt_standing', 'prompts_done', 'history', 'tried_prompts'])
+    expect(countries).toMatch(
+      new RegExp(`revoke all on function public\\.simulation_${name}\\([^)]*\\) from public, anon`),
+    );
+  expect(countries).not.toMatch(/\b(insert into|update public|delete from)\b/i);
+});

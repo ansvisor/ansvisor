@@ -60,10 +60,7 @@ const points = (from: number, to: number) => Math.round(to) - Math.round(from);
 
 /** Where the prompt belongs: under the report's title. */
 export const whatIfScope = ({ prompt, demands }: WhatIfSource, words: FileWords) =>
-  [
-    scopeText({ ...prompt, promptKey: prompt.key }, words, demands),
-    words.t(`results.stages.${prompt.stage}`),
-  ]
+  [scopeText(prompt, words, demands), words.t(`results.stages.${prompt.stage}`)]
     .filter(Boolean)
     .join(' · ');
 
@@ -138,10 +135,11 @@ export function whatIfWorkbook(
   { rightToLeft = false } = {},
 ): Sheet<Blob>[] {
   const { prompt, needs, platforms, choice } = source;
+  const countries = prompt.regions.length > 0;
   const columns: [string, number][] = [
     [t('results.questionColumn'), 56],
     [t('download.columns.topic'), 24],
-    [t('download.columns.country'), 20],
+    ...(countries ? [[t('download.columns.country'), 20] as [string, number]] : []),
     [t('download.columns.stage'), 20],
     [t('download.columns.platform'), 22],
     [t('download.columns.measure'), 28],
@@ -153,7 +151,7 @@ export function whatIfWorkbook(
   const line = ({ platform, now }: WhatIfPlatform, change: string, then?: number | null) => [
     prompt.text,
     prompt.topic?.name ?? null,
-    prompt.regions.map(country).join('; '),
+    ...(countries ? [prompt.regions.map(country).join('; ')] : []),
     t(`results.stages.${prompt.stage}`),
     platformLabel(platform),
     t(`results.${prompt.stage}.you`),

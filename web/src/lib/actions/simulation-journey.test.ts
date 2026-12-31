@@ -69,8 +69,8 @@ beforeEach(() => {
 });
 
 it('puts tracked questions in their own stage and asks for the step of the others', async () => {
-  const journey = await getJourney(BRAND, PROMPT);
-  expect(side).toHaveBeenCalledWith(BRAND, ['Are they vegan?'], ['q1']);
+  const journey = await getJourney(BRAND, `${PROMPT}@TR`);
+  expect(side).toHaveBeenCalledWith(BRAND, ['Are they vegan?'], ['q1'], 'TR');
   expect(journey).toMatchObject({
     topic: { id: 't1', name: 'Shoes' },
     standing: { answers: 1, present: 1 },
@@ -90,26 +90,27 @@ it('puts tracked questions in their own stage and asks for the step of the other
   for (const { table, calls } of db.reads) {
     const key = table === 'prompts' ? 'prompt_sets.brand_id' : 'brand_id';
     expect(calls, table).toContainEqual(['eq', key, BRAND]);
+    if (table === 'prompt_results') expect(calls).toContainEqual(['or', 'region.eq."TR"']);
   }
 });
 
 it('has no questions where neither source has one, and asks nothing more', async () => {
   db.tables.prompt_demand = [null as never];
   db.tables.prompt_results = [[], []];
-  expect((await getJourney(BRAND, PROMPT))?.questions).toEqual([]);
+  expect((await getJourney(BRAND, `${PROMPT}@TR`))?.questions).toEqual([]);
   expect(side).not.toHaveBeenCalled();
 });
 
 it('reads nothing when it is off, and tells a failed read', async () => {
   enabled.mockReturnValue(false);
-  expect(await getJourney(BRAND, PROMPT)).toBeNull();
+  expect(await getJourney(BRAND, `${PROMPT}@TR`)).toBeNull();
   expect(await getJourneyPrompts(BRAND)).toEqual([]);
   expect(db.reads).toEqual([]);
   enabled.mockReturnValue(true);
   side.mockRejectedValue(new Error('down'));
-  await expect(getJourney(BRAND, PROMPT)).rejects.toThrow('down');
+  await expect(getJourney(BRAND, `${PROMPT}@TR`)).rejects.toThrow('down');
   db.tables.prompts = [null as never];
-  expect(await getJourney(BRAND, PROMPT)).toBeNull();
+  expect(await getJourney(BRAND, `${PROMPT}@TR`)).toBeNull();
 });
 
 it('lists the tracked prompts by topic, those without one last', async () => {
@@ -120,6 +121,22 @@ it('lists the tracked prompts by topic, those without one last', async () => {
       { id: 'b', text: 'B', regions: [], topics: { id: 't1', name: 'Shoes' } },
     ],
   ];
-  expect((await getJourneyPrompts(BRAND)).map((p) => p.id)).toEqual(['b', 'c', 'a']);
-  expect(db.reads[0].calls).toContainEqual(['eq', 'prompt_sets.brand_id', BRAND]);
+  expect((await getJourneyPrompts(BRAND)).map((p) => p.id)).toEqual(['b@', 'c@US', 'a@']);
+  const read = db.reads.find((r) => r.table === 'prompts')!;
+  expect(read.calls).toContainEqual(['eq', 'prompt_sets.brand_id', BRAND]);
+});
+
+it('has a prompt once for each country, the brand’s own first', async () => {
+  db.tables.brands = [{ region: 'TR' }];
+  db.tables.prompts = [
+    [
+      { id: 'a', text: 'A', regions: ['DE', 'TR'], topics: null },
+      { id: 'b', text: 'B', regions: null, topics: null },
+    ],
+  ];
+  expect((await getJourneyPrompts(BRAND)).map((p) => [p.id, p.regions])).toEqual([
+    ['a@TR', ['TR']],
+    ['a@DE', ['DE']],
+    ['b@', []],
+  ]);
 });

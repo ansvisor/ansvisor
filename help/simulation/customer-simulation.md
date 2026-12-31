@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, weakest prompts]
+keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -23,6 +23,13 @@ Pick where the prompts come from:
 
 You can pick up to 50 prompts. A prompt without a recent answer has nothing to read, so it isn't ticked for you.
 
+## Prompts tracked in several countries
+AI answers differ by country, so a prompt tracked in two countries is simulated in each one on its own. The list shows such a prompt with a line for each country. Only one is ticked for you: your brand's main country, or the first one if the prompt isn't tracked there. Tick the others if you want them. Each country counts as one prompt of the month, and the total shows before you start.
+
+Results never mix two countries. If a run has several, switch between them with the buttons above the results; the report has a part for each. **Run again** and **Compare with the one before** stay in the same country. A country without recent answers gives no result and isn't counted; the results say which.
+
+The country's name shows only where a prompt or a list has more than one.
+
 ## Have we tried this prompt before?
 Each prompt says **Done**, with the date, or **Not done**. Use the buttons above the list to see only one kind. A simulation that stopped halfway doesn't count as done.
 
@@ -42,7 +49,7 @@ The last step shows what you picked, with **Change** beside each line. 100 agent
 ## How many prompts can we simulate?
 Your plan has a number of prompts to simulate each month, shared by all your brands. The set-up and the journey map show how many are used and how many are left before you start.
 
-One prompt simulated once counts as one, on however many AI platforms. Running it again counts again. A prompt that gives no result isn't counted, so a simulation that stops halfway uses none. The number is apart from your AI usage.
+One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. Running it again counts again. A prompt that gives no result isn't counted, so a simulation that stops halfway uses none. The number is apart from your AI usage.
 
 You can't start more than is left. Pick fewer, wait for the day the count starts again, or ask for more. The ready lists tick no more than you have left.
 
@@ -123,7 +130,7 @@ Under it are three steps: complete a page you have, write one article for the wh
 Opening this screen uses no AI. Closing the gaps is not a promise that you'll be in the answers.
 
 ## Seeing the whole journey
-The **Journey map** tab shows a tracked prompt and what people ask after it, in three steps: Learn, Compare and Choose. Pick the prompt on top.
+The **Journey map** tab shows a tracked prompt and what people ask after it, in three steps: Learn, Compare and Choose. Pick the prompt on top; one map is of one country.
 
 - **Strong** means you're in half of the last 7 days' answers or more, **Few** in fewer. **Not tracked** means we haven't looked.
 - The step in red is where a competitor is named most ahead of you. With too few answers, none is red.
@@ -153,7 +160,7 @@ Ask **Chat**, or an AI app you connected with MCP, about your simulations: the r
 
 You can also ask it to simulate prompts:
 
-- **Chat** shows a card with the prompts, how many it uses and how many are left. Nothing starts until you approve it.
+- **Chat** shows a card with the prompts, their countries, how many it uses and how many are left. Nothing starts until you approve it.
 - **Your AI app** first gets the same numbers and a code for exactly that list, and starts nothing. It should show you the numbers and ask you. A changed list needs a new code. Your app may be set to go on without asking, so check its settings.
 
 Admins and managers can start one. From an AI app this needs the Growth plan or higher.

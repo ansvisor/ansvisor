@@ -158,6 +158,38 @@ describe('readResults', () => {
       personas: [],
     });
   });
+
+  it('keeps two countries apart, in the rows and in every sum', async () => {
+    const at = (id, region, answers) =>
+      row(id, { region, prompt_id: 'q1', prompts: { regions: ['DE', 'TR'] } }, answers);
+    const db = memoryDb(tables([at('x1', 'DE', [[rival()]]), at('x2', 'TR', [[own()]])]));
+    const { rows, stages, topics, personas } = await readResults(BRAND, { db });
+    expect(rows.map((r) => [r.promptKey, r.promptId, r.regions])).toEqual([
+      ['q1@DE', 'q1', ['DE']],
+      ['q1@TR', 'q1', ['TR']],
+    ]);
+    for (const sums of [stages, topics, personas])
+      expect(sums.map((s) => s.region)).toEqual(['DE', 'TR']);
+    expect(stages.map((s) => [s.prompts, s.own])).toEqual([
+      [1, 0],
+      [1, rows[1].share],
+    ]);
+    expect(topics[0].brands[0].share).toBe(0);
+  });
+
+  it('says which it was asked for and had nothing to read of', async () => {
+    const all = tables([row('x1', { region: 'TR', prompt_id: 'q1' })]);
+    all.simulation_runs[1].setup = { prompts: ['q1@TR', 'q1@DE', 'theirs@TR'] };
+    const prompt = (id, brand_id) => ({
+      id,
+      text: `Question ${id}`,
+      regions: ['DE', 'TR'],
+      prompt_sets: { brand_id },
+    });
+    const db = memoryDb({ ...all, prompts: [prompt('q1', 'b1'), prompt('theirs', 'b2')] });
+    const { run } = await readResults(BRAND, { db });
+    expect(run.empty).toEqual([{ text: 'Question q1', regions: ['DE'] }]);
+  });
 });
 
 describe('readPrediction', () => {

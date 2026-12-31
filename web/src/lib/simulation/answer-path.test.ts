@@ -32,6 +32,7 @@ const blank = (n: number) =>
 
 const input = (over: Partial<PathInput> = {}): PathInput => ({
   prompt: { id: 'p1', text: 'Best waterproof trail shoes?' },
+  region: 'TR',
   topic: { id: 't1', name: 'Trail shoes', prompts: 4 },
   answers: times(3, {}),
   platforms: ['chatgpt-web', 'gemini-web'],
@@ -251,8 +252,8 @@ describe('the suggested step', () => {
 });
 
 describe('where answers leave the brand out', () => {
-  const row = (platform: string, named: number, tell: string, promptKey: string) =>
-    ({ platform, promptKey, page: { named, tell } }) as unknown as ResultRow;
+  const row = (platform: string, named: number, tell: string, promptId: string | null) =>
+    ({ platform, promptId, page: { named, tell } }) as unknown as ResultRow;
   const ID = '11111111-1111-4111-8111-111111111111';
   it('tells no mention from one in passing', () => {
     const rows = [
@@ -264,7 +265,7 @@ describe('where answers leave the brand out', () => {
     expect(hasPath(rows)).toBe(true);
     expect(hasPath(rows.slice(2))).toBe(false);
     // Deleted since: its answers can't be found.
-    expect(hasPath([row('chatgpt-web', 0, 'absent', 'Best shoes?')])).toBe(false);
+    expect(hasPath([row('chatgpt-web', 0, 'absent', null)])).toBe(false);
     expect(hasPath([])).toBe(false);
   });
 });

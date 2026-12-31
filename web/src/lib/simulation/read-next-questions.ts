@@ -71,11 +71,16 @@ export async function readNextQuestions(
   return { questions, tracked };
 }
 
-/** These prompts' answers of the last days, without shopping cards. */
+/** One country's answers, for `.or()`; '' for those of a prompt tracked in none. */
+export const ofRegion = (region: string) =>
+  region ? `region.eq."${region.replace(/["\\]/g, '')}"` : 'region.is.null,region.eq.';
+
+/** These prompts' answers of the last days in one country, without shopping cards. */
 export async function readStandings(
   client: SupabaseClient,
   brandId: string,
   promptIds: string[],
+  region: string,
   columns = '',
 ): Promise<StoredAnswer[]> {
   if (!promptIds.length) return [];
@@ -88,6 +93,7 @@ export async function readStandings(
         .eq('brand_id', brandId)
         .in('prompt_id', promptIds)
         .neq('platform', 'chatgpt-shopping')
+        .or(ofRegion(region))
         .gte('created_at', daysAgo(STANDING_DAYS))
         .order('created_at', { ascending: false })
         .order('id')

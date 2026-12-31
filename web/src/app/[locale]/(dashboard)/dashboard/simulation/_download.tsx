@@ -34,7 +34,10 @@ export function DownloadAll({
   const read = async (): Promise<DownloadSource> => {
     const [details, demands] = await Promise.all([
       readAllParts((from) => getSimulationDownload(brandId, run.id, from)),
-      getSimulationDemand(brandId, [...new Set(rows.map((r) => r.promptKey))]),
+      getSimulationDemand(
+        brandId,
+        rows.map((r) => r.promptId),
+      ),
     ]);
     return { brand: files.brandName, run, rows, stages, personas, demands, details };
   };

@@ -38,7 +38,9 @@ const answer = (
 });
 const source = (chosen: boolean): WhatIfSource => ({
   prompt: {
-    key: 'q',
+    key: 'q@US',
+    promptId: 'q',
+    region: 'US',
     text: 'Dry boots?',
     topic: { id: 't', name: 'Boots' },
     regions: ['US'],

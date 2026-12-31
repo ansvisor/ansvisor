@@ -24149,7 +24149,11 @@
       },
       "readBy": "{agents, plural, one {# Agent} other {# Agenten}} haben {prompts, plural, one {# Prompt} other {# Prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}} gelesen.",
       "byAgents": "{count, plural, one {Alle diese Entscheidungen traf ein Agent.} other {Diese Entscheidungen trafen # verschiedene Agenten.}}",
-      "rivalTimes": "Stärkster Mitbewerber: {name}, {times}-mal."
+      "rivalTimes": "Stärkster Mitbewerber: {name}, {times}-mal.",
+      "noCountry": "Kein Land",
+      "countryLabel": "Land",
+      "countryHelp": "Jedes Land hat eigene KI-Antworten. Deshalb stehen seine Ergebnisse für sich und werden nie mit denen eines anderen Landes gemittelt.",
+      "empty": "Ohne Ergebnis: {count}. Dafür gab es keine KI-Antworten, die wir nutzen konnten, daher wurden sie nicht gezählt."
     },
     "people": {
       "general": "Allgemein",
@@ -24464,7 +24468,15 @@
         "notDone": "Offen",
         "done": "Erledigt"
       },
-      "doneOn": "Erledigt, {date}"
+      "doneOn": "Erledigt, {date}",
+      "countries": {
+        "home": "Einige Prompts werden in mehreren Ländern verfolgt. Wir wählen nur Ihr Hauptland aus: {country}.",
+        "first": "Einige Prompts werden in mehreren Ländern verfolgt. Wir wählen eines aus: Ihr Hauptland, sonst das erste.",
+        "counts": "Die anderen wählen Sie selbst. Jedes Land zählt als 1.",
+        "label": "Länder für: {prompt}",
+        "main": "Hauptland",
+        "uses": "Prompts: {prompts}. Einmal je Land gezählt: {count}."
+      }
     },
     "personas": {
       "title": "Welche Personas sollen die Antworten lesen?",
@@ -24491,7 +24503,8 @@
       "agentsHelp": "Ein Agent ist ein einzelner Kunde, der aus Ihrer Persona entsteht. Aus derselben Persona werden viele Agenten, jeder mit etwas anderem Budget und anderer Geduld.",
       "agentCount": "{count, number} Agenten",
       "usual": "Genug für ein klares Ergebnis",
-      "locked": "Noch nicht verfügbar. Zeigt kleine Gruppen genauer."
+      "locked": "Noch nicht verfügbar. Zeigt kleine Gruppen genauer.",
+      "countryCount": "{country} ({count})"
     },
     "history": {
       "title": "Simulierte Prompts",
@@ -24511,7 +24524,8 @@
       "table": "Tabelle (Excel)",
       "tableHint": "Eine Zeile je Prompt und KI-Plattform.",
       "countBoth": "{count, plural, one {# Prompt simuliert} other {# Prompts simuliert}}, {rest} noch nicht",
-      "rest": "Offene ansehen"
+      "rest": "Offene ansehen",
+      "goneHere": "Sie verfolgen diesen Prompt in diesem Land nicht mehr, daher lässt er sich dort nicht wiederholen."
     },
     "jobs": {
       "title": "Zuerst erledigen",
@@ -24808,7 +24822,7 @@
     "allowance": {
       "line": "{used, number} von {limit, number} Prompts diesen Monat verbraucht, {left, number} übrig.",
       "label": "So werden Prompts gezählt",
-      "help": "Ein einmal simulierter Prompt zählt als einer, egal auf wie vielen KI-Plattformen. Ein Prompt ohne Ergebnis zählt nicht. Alle Ihre Marken teilen sich die Zahl. Die Zählung beginnt am {date} neu.",
+      "help": "Ein einmal simulierter Prompt zählt als einer, egal auf wie vielen KI-Plattformen. In zwei Ländern zählt er als zwei. Ein Prompt ohne Ergebnis zählt nicht. Alle Ihre Marken teilen sich die Zahl. Die Zählung beginnt am {date} neu.",
       "over": "Sie haben {count, number} Prompts ausgewählt, diesen Monat sind noch {left, number} übrig. Wählen Sie weniger oder fragen Sie uns nach mehr.",
       "used": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Die Zählung beginnt am {date} neu. Wenn Sie jetzt mehr brauchen, schreiben Sie uns.",
       "none": "Ihr Workspace hat noch keine Prompts zum Simulieren. Schreiben Sie uns, um welche zu bekommen."

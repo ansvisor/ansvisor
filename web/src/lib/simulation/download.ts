@@ -4,6 +4,7 @@ import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
 import {
   cellsOf,
+  demandOf,
   platformNames,
   scopeText,
   type DemandById,
@@ -31,6 +32,7 @@ import {
   type StageSummary,
 } from './results';
 import { orderPlatforms } from './setup';
+import { countriesOf } from './unit';
 import { verdictOf } from './what-if';
 import {
   changeText,
@@ -137,13 +139,21 @@ export function simulationWorkbook(
   const entries = inOrder(source);
   const { run, demands } = source;
   const col = (key: Parameters<typeof columnKey>[0]) => t(columnKey(key));
+  // A column only where there is a country to tell from another.
+  const countries = source.rows.some((r) => r.regions.length);
   const place = ({ row }: Entry): Cell[] => [
     row.text,
+    ...(countries ? [row.regions.map(country).join('; ')] : []),
     t(`results.stages.${row.stage}`),
     platformLabel(row.platform),
   ];
-  const PLACE = [t('results.questionColumn'), col('stage'), col('platform')];
-  const PLACE_WIDTHS = [56, 20, 22];
+  const PLACE = [
+    t('results.questionColumn'),
+    ...(countries ? [col('country')] : []),
+    col('stage'),
+    col('platform'),
+  ];
+  const PLACE_WIDTHS = [56, ...(countries ? [20] : []), 20, 22];
 
   const sheet = (name: string, head: string[], widths: number[], data: Cell[][]) => ({
     sheet: name,
@@ -153,6 +163,7 @@ export function simulationWorkbook(
     data: [head.map((value) => ({ value, fontWeight: 'bold' as const })), ...data],
   });
 
+  const said = (level?: Parameters<typeof demand>[0]) => (level ? demand(level) : null);
   const outcomes = ['own', 'rival', 'asked', 'kept_looking', 'nobody'] as const;
   const met = (b: ResultBrand, detail: DownloadRow, value: boolean | null) =>
     b.facts
@@ -197,7 +208,6 @@ export function simulationWorkbook(
       [
         col('topic'),
         ...PLACE,
-        col('country'),
         col('tag'),
         col('demand'),
         t('results.ownPage'),
@@ -212,16 +222,15 @@ export function simulationWorkbook(
         ...outcomes.map((id) => `${t(`results.outcomes.${id}`)} (%)`),
         col('answers'),
       ],
-      [24, ...PLACE_WIDTHS, 20, 20, 14, 44, 48, 14, 28, 14, 14, 26, 16, 48, 18, 22, 32, 18, 18, 14],
+      [24, ...PLACE_WIDTHS, 20, 14, 44, 48, 14, 28, 14, 14, 26, 16, 48, 18, 22, 32, 18, 18, 14],
       entries.map((entry) => {
         const { row, detail } = entry;
         const reason = detail.why?.reasons[0];
         return [
           row.topic?.name ?? null,
           ...place(entry),
-          row.regions.map(country).join('; '),
           row.tags.join('; '),
-          demands[row.promptKey] ? demand(demands[row.promptKey]) : null,
+          said(demandOf(row, demands)),
           row.page.pages[0]?.url ?? null,
           pageSays(t, row),
           round(row.share),
@@ -387,7 +396,7 @@ export interface ReportBar {
 }
 
 export interface ReportSection {
-  /** The stage. */
+  /** The stage, and the country where the run has several. */
   heading: string;
   /** What it asks. */
   note: string;
@@ -462,7 +471,7 @@ export function simulationReport(
 
   const lineOf = (q: QuestionResult, last: string): TableLine => ({
     text: q.text,
-    scope: scopeText({ ...q, promptKey: q.key }, words, source.demands),
+    scope: scopeText(q, words, source.demands),
     cells: cellsOf(platforms, (id) => q.byPlatform.get(id)?.share, percent),
     last,
   });
@@ -471,19 +480,24 @@ export function simulationReport(
     return url ? shortUrl(url) : t('results.pageNotUsed');
   };
 
-  const weakest = (stage: ResultStage): PromptTable => ({
+  // Each country has a part of its own: its answers are never averaged with another's.
+  const regions = countriesOf(source.rows);
+  type Place = { stage: ResultStage; region: string };
+  const isAt =
+    ({ stage, region }: Place) =>
+    (r: Place) =>
+      r.stage === stage && r.region === region;
+
+  const weakest = (at: Place): PromptTable => ({
     heading: t('download.questions'),
-    note: t(`results.${stage}.question`),
+    note: t(`results.${at.stage}.question`),
     first: t('results.questionColumn'),
     platforms: names,
     last: t('results.rivalColumn'),
     groups: [
       {
         band: null,
-        lines: sortPrompts(
-          prompts.filter((q) => q.stage === stage),
-          'weakest',
-        ).map((q) =>
+        lines: sortPrompts(prompts.filter(isAt(at)), 'weakest').map((q) =>
           lineOf(
             q,
             q.rival
@@ -498,7 +512,7 @@ export function simulationReport(
       },
     ],
   });
-  const topics = (stage: ResultStage): PromptTable => ({
+  const topics = (at: Place): PromptTable => ({
     heading: t('results.views.topics'),
     note: t('results.views.topicsHint'),
     first: t('results.topicColumn'),
@@ -507,7 +521,7 @@ export function simulationReport(
     groups: [
       {
         band: null,
-        lines: groupResults(source.rows.filter((r) => r.stage === stage)).map((g) => ({
+        lines: groupResults(source.rows.filter(isAt(at))).map((g) => ({
           text: g.topic?.name ?? t('results.noTopic'),
           scope: '',
           cells: cellsOf(platforms, (id) => platformAverage(g.questions, id), percent),
@@ -516,8 +530,8 @@ export function simulationReport(
       },
     ],
   });
-  const personas = (stage: ResultStage): PromptTable[] => {
-    const list = source.personas.filter((p) => p.stage === stage);
+  const personas = (at: Place): PromptTable[] => {
+    const list = source.personas.filter(isAt(at));
     if (!list.length) return [];
     return [
       {
@@ -541,8 +555,9 @@ export function simulationReport(
     ];
   };
 
-  const sectionOf = (stage: ResultStage): ReportSection[] => {
-    const list = entries.filter((e) => e.row.stage === stage);
+  const sectionOf = (at: Place): ReportSection[] => {
+    const { stage, region } = at;
+    const list = entries.filter((e) => isAt(at)(e.row));
     if (!list.length) return [];
     const shares = meanShares(list);
     const own = shares.find((b) => b.own)?.share ?? 0;
@@ -563,11 +578,16 @@ export function simulationReport(
       }
     }
     const top = [...reasons].sort((a, b) => b[1] - a[1]).slice(0, REPORT_REASONS);
-    const summary = source.stages.find((s) => s.stage === stage);
+    const summary = source.stages.find(isAt(at));
 
     return [
       {
-        heading: t(`results.stages.${stage}`),
+        heading: [
+          regions.length > 1 && (country(region) || t('results.noCountry')),
+          t(`results.stages.${stage}`),
+        ]
+          .filter(Boolean)
+          .join(' · '),
         note: t(`results.${stage}.question`),
         headline: summary ? headlineText(t, summary, words.number) : percent(own),
         detail: summary
@@ -586,13 +606,13 @@ export function simulationReport(
           length: (100 * count) / top[0][1],
           own: false,
         })),
-        jobs: jobsOf(source.rows.filter((r) => r.stage === stage)).map((job) => ({
+        jobs: jobsOf(source.rows.filter(isAt(at))).map((job) => ({
           text: jobText(t, job),
           where: [job.url && shortUrl(job.url), jobPrompts(t, job)].filter(Boolean).join(' · '),
           steps: jobSteps(t, job),
           effect: t(`jobs.effect.${job.effect}`),
         })),
-        tables: detailed ? [topics(stage), ...personas(stage)] : [weakest(stage)],
+        tables: detailed ? [topics(at), ...personas(at)] : [weakest(at)],
       },
     ];
   };
@@ -615,7 +635,7 @@ export function simulationReport(
   };
 
   const tryLine = ({ row, detail }: Entry, made: SavedTry) => ({
-    question: `${row.text} · ${platformLabel(row.platform)}`,
+    question: [row.text, ...row.regions.map(country), platformLabel(row.platform)].join(' · '),
     changes: [
       ...made.on.map((id) => changeText(t, id, detail.needs)),
       ...(made.price === null ? [] : [`${t('download.columns.price')}: ${priceOf(made, detail)}`]),
@@ -630,7 +650,11 @@ export function simulationReport(
     days,
     notes: [t('results.notForecast'), t('download.invented'), t('download.untested')],
     scope: [
-      { label: t('results.views.prompts'), value: String(prompts.length) },
+      {
+        label: t('results.views.prompts'),
+        // One in two countries is one prompt.
+        value: String(new Set(prompts.map((q) => q.promptId ?? q.text)).size),
+      },
       {
         label: t('download.countries'),
         value: counted(prompts.flatMap((q) => q.regions.map(country))),
@@ -646,7 +670,9 @@ export function simulationReport(
       { label: t('results.platforms'), value: names.join(', ') },
       { label: t('download.agents'), value: t('download.agentsOf', agents) },
     ].filter((line) => line.value !== ''),
-    sections: RESULT_STAGES.flatMap(sectionOf),
+    sections: regions.flatMap((region) =>
+      RESULT_STAGES.flatMap((stage) => sectionOf({ stage, region })),
+    ),
     all: detailed ? all : null,
     tries: entries.flatMap((e) => e.detail.tries.map((made) => tryLine(e, made))),
     how: detailed ? t('download.how', agents) : null,

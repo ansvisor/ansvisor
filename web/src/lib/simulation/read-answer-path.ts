@@ -14,7 +14,7 @@ import {
 } from './answer-path';
 import type { StoredAnswer } from './next-questions';
 import type { ReadPage } from './page-facts';
-import { daysAgo, must, readNextQuestions, readStandings } from './read-next-questions';
+import { daysAgo, must, ofRegion, readNextQuestions, readStandings } from './read-next-questions';
 
 /** Answers read: a month of every platform, several times a day. */
 const ANSWERS = 1000;
@@ -26,14 +26,20 @@ const SITE_PAGES = 500;
  * What a brand can do about a prompt whose answers don't name it
  * (answer-path.ts), from what is stored; no model and no provider is called.
  * `client` is the person's, or one whose caller checked the brand: every read
- * is limited to it as well. `platforms` null: every platform with answers.
+ * is limited to it as well, and every answer to the one country. `platforms`
+ * null: every platform with answers.
  * Null for a prompt that isn't the brand's.
  */
 export async function readAnswerPath(
   supabase: SupabaseClient,
   brandId: string,
   promptId: string,
-  { platforms, gone, read }: { platforms: string[] | null; gone: string[]; read: ReadPage[] },
+  {
+    region,
+    platforms,
+    gone,
+    read,
+  }: { region: string; platforms: string[] | null; gone: string[]; read: ReadPage[] },
 ): Promise<AnswerPath | null> {
   const [found, brand, domains, rivals, answersRead, pagesRead, auditsRead] = await Promise.all([
     supabase
@@ -57,6 +63,7 @@ export async function readAnswerPath(
       .eq('brand_id', brandId)
       .eq('prompt_id', promptId)
       .neq('platform', 'chatgpt-shopping')
+      .or(ofRegion(region))
       .gte('created_at', daysAgo(PATH_DAYS))
       .order('created_at', { ascending: false })
       .order('id')
@@ -105,6 +112,7 @@ export async function readAnswerPath(
     supabase,
     brandId,
     [...tracked.values()].map((p) => p.id),
+    region,
   );
 
   // The newest audit of each page.
@@ -117,6 +125,7 @@ export async function readAnswerPath(
 
   return answerPath({
     prompt: { id: prompt.id, text: prompt.text },
+    region,
     topic:
       topicId && topicName ? { id: topicId, name: topicName, prompts: inTopic?.count ?? 0 } : null,
     answers,

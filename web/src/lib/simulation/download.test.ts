@@ -25,15 +25,23 @@ const outcomes = { own: 20, rival: 60, asked: 0, kept_looking: 0, nobody: 20 };
 
 const pair = (
   id: string,
-  { stage = 'bofu' as ResultStage, share = 20, text = `Question ${id}`, tries = 0 } = {},
+  {
+    stage = 'bofu' as ResultStage,
+    share = 20,
+    text = `Question ${id}`,
+    tries = 0,
+    region = 'US',
+  } = {},
 ): [ResultRow, DownloadRow] => {
   const common = { id, text, platform: 'chatgpt-web', stage, share, low: 10, high: 30.04 };
   return [
     {
       ...common,
-      promptKey: id,
+      promptKey: `${id}@${region}`,
+      promptId: id,
+      region,
       topic: { id: 't1', name: 'Shoes' },
-      regions: ['US'],
+      regions: [region],
       tags: ['winter'],
       rival: { name: 'Rival Inc', share: 60 },
       reason: null,
@@ -103,6 +111,7 @@ const source = (...pairs: [ResultRow, DownloadRow][]): DownloadSource => ({
   stages: [
     {
       stage: 'bofu',
+      region: 'US',
       agents: 100,
       prompts: 2,
       platforms: 1,
@@ -117,6 +126,7 @@ const source = (...pairs: [ResultRow, DownloadRow][]): DownloadSource => ({
       id: 'p1',
       name: 'Careful Carla',
       stage: 'bofu',
+      region: 'US',
       platforms: { 'chatgpt-web': 25 },
       reason: { key: 'unsaid', needId: 'n1', need: 'Waterproof' },
     },
@@ -161,9 +171,9 @@ describe('the workbook', () => {
     expect(all.Results[1].slice(0, 16)).toEqual([
       'Shoes',
       'Question a',
+      'United States',
       'Choose (BOFU)',
       'ChatGPT',
-      'United States',
       'winter',
       'low',
       null,
@@ -176,7 +186,7 @@ describe('the workbook', () => {
       60,
       "Waterproof: the answer doesn't say it about you",
     ]);
-    expect(all.Brands[2].slice(3)).toEqual([
+    expect(all.Brands[2].slice(4)).toEqual([
       'Rival Inc',
       60,
       6,
@@ -188,7 +198,7 @@ describe('the workbook', () => {
       '',
       '',
     ]);
-    expect(all.Decisions.slice(1).map((r) => r.slice(3))).toEqual([
+    expect(all.Decisions.slice(1).map((r) => r.slice(4))).toEqual([
       [1, 'Careful Carla', 'Chose you', 'Our Shop', null],
       [
         2,
@@ -198,7 +208,7 @@ describe('the workbook', () => {
         "Waterproof: the answer doesn't say it about you",
       ],
     ]);
-    expect(all['Saved tries'][1].slice(3)).toEqual([
+    expect(all['Saved tries'][1].slice(4)).toEqual([
       'The AI recommends you; The answers say this of you: Waterproof',
       80,
       20,
@@ -218,11 +228,32 @@ describe('the workbook', () => {
     const [row, detail] = pair('a', { stage: 'tofu' });
     const all = cells(source([row, { ...detail, why: null }]));
     expect(all.Results[1].slice(15, 21)).toEqual([null, null, null, null, null, null]);
-    expect(all.Decisions[1][5]).toBeNull();
+    expect(all.Decisions[1][6]).toBeNull();
     expect(cells(source([row, { ...detail, why: null, decisions: null }]))).not.toHaveProperty(
       'Decisions',
     );
   });
+});
+
+it('has no country column where there is one country alone', () => {
+  const [row, detail] = pair('a');
+  const all = cells(source([{ ...row, regions: [] }, detail]));
+  for (const [name, [head]] of Object.entries(all).slice(1))
+    expect(head, name).not.toContain('Country');
+});
+
+it('gives each country a part of its own in the report, never one average', () => {
+  const both = source(pair('a', { share: 40 }), pair('b', { share: 10, region: 'DE' }));
+  const { sections } = simulationReport(both, words, { days: '', detailed: false });
+  expect(sections.map((s) => s.heading)).toEqual([
+    'DE · Choose (BOFU)',
+    'United States · Choose (BOFU)',
+  ]);
+  expect(sections.map((s) => s.brands.find((b) => b.own)?.value)).toEqual(['10%', '40%']);
+  expect(sections.map((s) => s.headline)).toEqual([
+    expect.anything(),
+    'You were chosen in 50 of 200 decisions.',
+  ]);
 });
 
 describe('the report', () => {
@@ -281,7 +312,7 @@ describe('the report', () => {
     expect([all, how]).toEqual([null, null]);
     expect(tries).toEqual([
       {
-        question: 'Question b · ChatGPT',
+        question: 'Question b · United States · ChatGPT',
         changes: 'The AI recommends you · The answers say this of you: Waterproof · Price: 80 EUR',
         result: '10% → 55%',
         verdict: 'The difference is clear.',

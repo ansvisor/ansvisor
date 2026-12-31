@@ -7,9 +7,11 @@ import {
   getSimulationResultsFor,
   listSimulationsFor,
 } from '@/lib/mcp/simulation';
-import { SIMULATION_ABOUT } from '@/lib/mcp/simulation-tools';
+import { COUNTRIES, COUNTRY, countryCode, SIMULATION_ABOUT } from '@/lib/mcp/simulation-tools';
+import { regionLabel } from '@/lib/region';
 import { simulationEnabled } from '@/lib/simulation/flag';
 import { askedStart } from '@/lib/simulation/start';
+import { countriesOf } from '@/lib/simulation/unit';
 import { costLinesFor } from '../card-locale';
 import { FIXTURE_IDS, defineTool } from './define-tool';
 import { PAGED, pageInput } from './list-paging';
@@ -24,6 +26,7 @@ import { listWords, promptTexts } from './targets';
 
 const brandId = contentUuid.describe('Brand id, from list_brands.');
 const promptId = contentUuid.describe('The tracked prompt, from list_prompts.');
+const country = countryCode.optional().describe(COUNTRY);
 const BRAND = FIXTURE_IDS.brand;
 const ITEM = FIXTURE_IDS.item;
 const read = {
@@ -72,9 +75,13 @@ export const SIMULATION_READS = [
     description: SIMULATION_ABOUT.path,
     labelKey: 'wayIntoAnswers',
     mcpTool: 'get_answer_path',
-    inputSchema: z.object({ brand_id: brandId, prompt_id: promptId }),
+    inputSchema: z.object({ brand_id: brandId, prompt_id: promptId, country }),
     run: (ctx, input) =>
-      getAnswerPathFor(ctx, { brandId: input.brand_id, promptId: input.prompt_id }),
+      getAnswerPathFor(ctx, {
+        brandId: input.brand_id,
+        promptId: input.prompt_id,
+        country: input.country,
+      }),
     fixture: { input: { brand_id: BRAND, prompt_id: ITEM } },
   }),
   defineTool({
@@ -83,9 +90,13 @@ export const SIMULATION_READS = [
     description: SIMULATION_ABOUT.map,
     labelKey: 'journeyMap',
     mcpTool: 'get_journey_map',
-    inputSchema: z.object({ brand_id: brandId, prompt_id: promptId }),
+    inputSchema: z.object({ brand_id: brandId, prompt_id: promptId, country }),
     run: (ctx, input) =>
-      getJourneyMapFor(ctx, { brandId: input.brand_id, promptId: input.prompt_id }),
+      getJourneyMapFor(ctx, {
+        brandId: input.brand_id,
+        promptId: input.prompt_id,
+        country: input.country,
+      }),
     fixture: { input: { brand_id: BRAND, prompt_id: ITEM } },
   }),
 ];
@@ -96,7 +107,7 @@ export const SIMULATION_WRITES = [
     class: 'write',
     area: 'simulation',
     description:
-      "Simulate customers for tracked prompts of the brand: 100 invented customers read their AI answers. Each prompt uses one of the workspace's prompts to simulate this month, however many AI platforms; one that gives no result isn't counted. It runs in the background: follow it with get_simulation_results. Only prompts the person asked for.",
+      "Simulate customers for tracked prompts of the brand: 100 invented customers read their AI answers. Each prompt uses one of the workspace's prompts to simulate this month in each country, however many AI platforms; one that gives no result isn't counted. It runs in the background: follow it with get_simulation_results. Only prompts the person asked for.",
     defaultPolicy: 'ask',
     maxPolicy: 'ask',
     flags: { costCard: true },
@@ -118,19 +129,21 @@ export const SIMULATION_WRITES = [
         .max(30)
         .optional()
         .describe('AI platforms whose answers are read. The last ones picked by default.'),
+      countries: z.array(countryCode).min(1).max(20).optional().describe(COUNTRIES),
     }),
     offerIn: async () => simulationEnabled(),
     run: async (_ctx, input) => {
       const read = await getSimulationSetup(input.brand_id);
       if (!read.ok) return read;
-      const asked = askedStart(read.setup, input.prompt_ids, input.platforms);
+      const asked = askedStart(read.setup, input.prompt_ids, input.platforms, input.countries);
       // Nothing the card named is left out in silence.
-      if (asked.unknown.length || asked.untracked.length)
-        return {
-          ok: false,
-          failure: 'invalid',
-          notTracked: [...asked.unknown, ...asked.untracked],
-        };
+      const notTracked = [
+        ...asked.unknown,
+        ...asked.untracked,
+        ...asked.elsewhere,
+        ...asked.noCountry,
+      ];
+      if (notTracked.length) return { ok: false, failure: 'invalid', notTracked };
       return startQuickSimulation(input.brand_id, asked.choice);
     },
     target: async (input, run) => {
@@ -139,7 +152,15 @@ export const SIMULATION_WRITES = [
         getSimulationSetup(input.brand_id).catch(() => null),
         costLinesFor(run.locale),
       ]);
-      const count = new Set(input.prompt_ids).size;
+      const asked = setup?.ok
+        ? askedStart(setup.setup, input.prompt_ids, input.platforms, input.countries).prompts
+        : null;
+      const count = asked?.length ?? new Set(input.prompt_ids).size;
+      // Named once the brand has more than one, so the yes is to the right ones.
+      const several = setup?.ok && new Set(setup.setup.prompts.map((p) => p.region)).size > 1;
+      const places = several
+        ? countriesOf(asked!).flatMap((region) => (region ? [regionLabel(region, run.locale)] : []))
+        : (input.countries ?? []).map((code) => regionLabel(code, run.locale));
       const allowance = setup?.ok ? setup.setup.allowance : undefined;
       const uses =
         // Unread, the card still says it uses some: the API checks when it starts.
@@ -150,7 +171,11 @@ export const SIMULATION_WRITES = [
               count,
               left: allowance.left,
             });
-      return [listWords(texts), uses].filter(Boolean).join(' · ') || null;
+      return (
+        [listWords(texts), !setup?.ok || several ? places.join(', ') : '', uses]
+          .filter(Boolean)
+          .join(' · ') || null
+      );
     },
     fixture: { input: { brand_id: BRAND, prompt_ids: [ITEM] } },
   }),

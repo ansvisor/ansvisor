@@ -170,10 +170,11 @@ const reasonsOf = (list, needs) => list.map((r) => ({ ...worded(r, needs), count
  * Each stage in counts: how many customers read, how many decisions they made,
  * how many of those went to the brand and how many different customers made
  * them. Only the decisions made count: a prompt a platform didn't answer has
- * none.
+ * none. Each country on its own, as in the two below: its answers are another
+ * market's.
  */
 export function stagesOf(rows, brand, names) {
-  return grouped(rows, (r) => r.stage).map((of) => {
+  return grouped(rows, (r) => `${r.stage} ${r.region ?? ''}`).map((of) => {
     const readers = new Map();
     const rivals = {};
     for (const { customers, shares, summary } of of) {
@@ -192,6 +193,7 @@ export function stagesOf(rows, brand, names) {
       .sort((a, b) => b.times - a.times || (a.id < b.id ? -1 : 1));
     return {
       stage: of[0].stage,
+      region: of[0].region ?? '',
       agents: sum(groups.map((g) => g.count)),
       prompts: new Set(of.map((r) => r.prompt_id ?? r.prompt_text)).size,
       platforms: new Set(of.map((r) => r.platform)).size,
@@ -205,31 +207,34 @@ export function stagesOf(rows, brand, names) {
 
 /** Each topic at each stage: whom the customers ended up with on average, and why not the brand. */
 export function topicsOf(rows, brand, names) {
-  return grouped(rows, (r) => `${r.stage} ${r.topics ? r.topic_id : ''}`).map((of) => {
-    const sums = {};
-    for (const { shares } of of) {
-      for (const [id, share] of Object.entries(shares)) sums[id] = (sums[id] ?? 0) + share;
-    }
-    const line = (id) => ({
-      id,
-      name: id === brand.id ? brand.name : (names.get(id) ?? id),
-      own: id === brand.id,
-      share: (sums[id] ?? 0) / of.length,
-    });
-    const rivals = Object.keys(sums)
-      .filter((id) => id !== brand.id && sums[id] > 0)
-      .sort((a, b) => sums[b] - sums[a] || (a < b ? -1 : 1));
-    return {
-      stage: of[0].stage,
-      topicId: of[0].topics ? of[0].topic_id : null,
-      brands: [brand.id, ...rivals.slice(0, RIVALS)].map(line),
-      missed: of.reduce((sum, r) => sum + r.summary.why.missed, 0),
-      reasons: addedUp(of.flatMap((r) => reasonsOf(r.summary.why.reasons, r.needs))).slice(
-        0,
-        REASONS,
-      ),
-    };
-  });
+  return grouped(rows, (r) => `${r.stage} ${r.region ?? ''} ${r.topics ? r.topic_id : ''}`).map(
+    (of) => {
+      const sums = {};
+      for (const { shares } of of) {
+        for (const [id, share] of Object.entries(shares)) sums[id] = (sums[id] ?? 0) + share;
+      }
+      const line = (id) => ({
+        id,
+        name: id === brand.id ? brand.name : (names.get(id) ?? id),
+        own: id === brand.id,
+        share: (sums[id] ?? 0) / of.length,
+      });
+      const rivals = Object.keys(sums)
+        .filter((id) => id !== brand.id && sums[id] > 0)
+        .sort((a, b) => sums[b] - sums[a] || (a < b ? -1 : 1));
+      return {
+        stage: of[0].stage,
+        region: of[0].region ?? '',
+        topicId: of[0].topics ? of[0].topic_id : null,
+        brands: [brand.id, ...rivals.slice(0, RIVALS)].map(line),
+        missed: of.reduce((sum, r) => sum + r.summary.why.missed, 0),
+        reasons: addedUp(of.flatMap((r) => reasonsOf(r.summary.why.reasons, r.needs))).slice(
+          0,
+          REASONS,
+        ),
+      };
+    },
+  );
 }
 
 /**
@@ -237,11 +242,11 @@ export function topicsOf(rows, brand, names) {
  * brand on each platform, and what stopped the others where an answer named it.
  */
 export function personasOf(rows) {
-  const all = rows.flatMap(({ stage, platform, needs, summary }) =>
-    summary.personas.map((p) => ({ ...p, stage, platform, needs })),
+  const all = rows.flatMap(({ stage, region = '', platform, needs, summary }) =>
+    summary.personas.map((p) => ({ ...p, stage, region, platform, needs })),
   );
   // Two topics' personas may share an id, never an id and a name.
-  return grouped(all, (p) => `${p.stage} ${p.id} ${p.name}`).map((of) => {
+  return grouped(all, (p) => `${p.stage} ${p.region} ${p.id} ${p.name}`).map((of) => {
     const percent = (list) => {
       const count = list.reduce((sum, p) => sum + p.count, 0);
       return count ? (100 * list.reduce((sum, p) => sum + p.own, 0)) / count : null;
@@ -254,6 +259,7 @@ export function personasOf(rows) {
       id: of[0].id,
       name: of[0].name,
       stage: of[0].stage,
+      region: of[0].region,
       platforms: Object.fromEntries(
         grouped(of, (p) => p.platform).map((list) => [list[0].platform, percent(list)]),
       ),

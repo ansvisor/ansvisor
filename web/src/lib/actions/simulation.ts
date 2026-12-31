@@ -112,16 +112,15 @@ export async function getSimulationSetup(brandId: string): Promise<SetupRead> {
   // Demand only helps to choose: without it the set-up still works.
   const levels = await createClient()
     .then((supabase) =>
-      readPromptDemandLevels(
-        supabase,
-        brandId,
-        prompts.map((p) => p.id),
-      ),
+      readPromptDemandLevels(supabase, brandId, [...new Set(prompts.map((p) => p.promptId))]),
     )
     .catch(() => null);
   return {
     ok: true,
-    setup: { ...read.data, prompts: prompts.map((p) => ({ ...p, demand: levels?.get(p.id) })) },
+    setup: {
+      ...read.data,
+      prompts: prompts.map((p) => ({ ...p, demand: levels?.get(p.promptId) })),
+    },
   };
 }
 
@@ -165,25 +164,28 @@ export async function getSimulationComparison(brandId: string): Promise<Comparis
 /** These prompts' Demand, for a file; one without is left out. Files are made without it too. */
 export async function getSimulationDemand(
   brandId: string,
-  promptIds: string[],
+  /** Null for a prompt deleted since. */
+  promptIds: (string | null)[],
 ): Promise<Record<string, DemandLevel>> {
   try {
     const supabase = await createClient();
-    return Object.fromEntries(await readPromptDemandLevels(supabase, brandId, promptIds));
+    const ids = [...new Set(promptIds.filter((id) => id !== null))];
+    return Object.fromEntries(await readPromptDemandLevels(supabase, brandId, ids));
   } catch {
     return {};
   }
 }
 
-/** The steps of these questions and the tracked ones' latest results. Throws when they can't be read. */
+/** The steps of these questions and the tracked ones' latest results in one country. Throws when they can't be read. */
 export async function getSimulationJourney(
   brandId: string,
   texts: string[],
   promptIds: string[],
+  region: string,
 ): Promise<JourneySide> {
   const read = await callApi<JourneySide>(
     brandId,
-    `journey?${journeyQuery(texts, promptIds)}`,
+    `journey?${journeyQuery(texts, promptIds, region)}`,
     'GET',
   );
   if (!read.ok) throw new Error(`simulation journey: ${read.failure}`);

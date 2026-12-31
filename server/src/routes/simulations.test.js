@@ -90,7 +90,12 @@ it('is not there while the feature is off', async () => {
 });
 
 it('starts a run on choices of its own once they are checked, and saves none', async () => {
-  const choice = { prompts: [P1], platforms: ['chatgpt-web'], customers: 100, personasOff: [] };
+  const choice = {
+    prompts: [`${P1}@TR`],
+    platforms: ['chatgpt-web'],
+    customers: 100,
+    personasOff: [],
+  };
   const url = `http://127.0.0.1:${server.address().port}/b1/runs`;
   const send = (body) =>
     fetch(url, {
@@ -129,10 +134,13 @@ it('reads the journey of the questions asked about, for whoever may see the bran
   journey.mockResolvedValue({ steps: ['learn'] });
   const get = async (query) =>
     (await fetch(`http://127.0.0.1:${server.address().port}/b1/journey?${query}`)).status;
-  expect(await get(`text=a&prompt=${PROMPT}`)).toBe(200);
-  expect(journey).toHaveBeenLastCalledWith({ id: 'b1' }, { texts: ['a'], prompts: [PROMPT] });
+  expect(await get(`text=a&prompt=${PROMPT}&region=TR`)).toBe(200);
+  expect(journey).toHaveBeenLastCalledWith(
+    { id: 'b1' },
+    { texts: ['a'], prompts: [PROMPT], region: 'TR' },
+  );
   expect(await get('')).toBe(200);
-  expect(journey).toHaveBeenLastCalledWith({ id: 'b1' }, { texts: [], prompts: [] });
+  expect(journey).toHaveBeenLastCalledWith({ id: 'b1' }, { texts: [], prompts: [], region: '' });
   expect(assertRole).not.toHaveBeenCalled();
   expect(await get('prompt=x')).toBe(400);
   expect(await get(Array.from({ length: 13 }, () => 'text=a').join('&'))).toBe(400);
@@ -149,7 +157,7 @@ const setup = async (body) => {
   });
   return [res.status, await res.json()];
 };
-const choice = { prompts: [PROMPT], platforms: ['chatgpt-web'], customers: 100 };
+const choice = { prompts: [`${PROMPT}@TR`], platforms: ['chatgpt-web'], customers: 100 };
 
 it('reads and saves the set-up of a brand the person may work on', async () => {
   readScreen.mockResolvedValue({ limit: 50 });
@@ -165,7 +173,7 @@ it('reads and saves the set-up of a brand the person may work on', async () => {
 
 it.each([
   ['no prompt', { ...choice, prompts: [] }],
-  ['more prompts than the limit', { ...choice, prompts: Array(51).fill(PROMPT) }],
+  ['more prompts than the limit', { ...choice, prompts: Array(51).fill(`${PROMPT}@TR`) }],
   ['no platform', { ...choice, platforms: [] }],
   ['another number of customers', { ...choice, customers: 1000 }],
 ])('saves nothing with %s', async (_, body) => {

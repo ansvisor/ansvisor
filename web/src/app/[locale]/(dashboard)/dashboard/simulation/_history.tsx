@@ -56,7 +56,7 @@ export function HistoryView({
   limit: number;
   /** Tracked prompts no simulation was run for; null when it isn't known. */
   notDone: number | null;
-  /** Goes to the set-up's last step with these prompts; null for whoever can't run one now. */
+  /** Goes to the set-up's last step with these prompts, each in its country; null for whoever can't run one now. */
   onAgain: ((promptIds: string[]) => void) | null;
   /** Goes to the set-up, where the ones not simulated are picked from. */
   onRest: () => void;
@@ -137,7 +137,10 @@ export function HistoryView({
       rows.push(...part.rows);
       from = part.next;
     }
-    const demands = await getSimulationDemand(brandId, rows.map(historyKey));
+    const demands = await getSimulationDemand(
+      brandId,
+      rows.map((r) => r.promptId),
+    );
     return { rows, demands };
   };
   const rest = `simulated-prompts_${new Date().toISOString().slice(0, 10)}`;
@@ -298,8 +301,8 @@ export function HistoryView({
           {page.rows.map((row) => {
             const key = historyKey(row);
             const [first] = row.results;
-            const { promptId } = row;
-            const on = promptId !== null && picked.has(promptId);
+            const { again: unit } = row;
+            const on = unit !== null && picked.has(unit);
             const isOpen = open === key;
             return (
               <li key={key} className="@container py-3">
@@ -309,10 +312,10 @@ export function HistoryView({
                       className="mt-1"
                       aria-label={t('history.pick', { name: first.text })}
                       checked={on}
-                      disabled={!promptId || (full && !on)}
+                      disabled={!unit || (full && !on)}
                       onCheckedChange={() => {
                         const next = new Set(picked);
-                        if (!next.delete(promptId!)) next.add(promptId!);
+                        if (!next.delete(unit!)) next.add(unit!);
                         setPicked(next);
                       }}
                     />
@@ -362,9 +365,9 @@ export function HistoryView({
                       variant="outline"
                       size="sm"
                       className="ms-7 @2xl:ms-0"
-                      disabled={!promptId}
+                      disabled={!unit}
                       aria-label={t('history.againOne', { name: first.text })}
-                      onClick={() => again([promptId!])}
+                      onClick={() => again([unit!])}
                     >
                       {t('history.again')}
                     </Button>
@@ -376,8 +379,10 @@ export function HistoryView({
                     <p className="text-[13px] text-muted-foreground">
                       {t('history.dates', { dates: row.dates.map(day).join(' · ') })}
                     </p>
-                    {!promptId && (
-                      <p className="text-[13px] text-muted-foreground">{t('history.gone')}</p>
+                    {!unit && (
+                      <p className="text-[13px] text-muted-foreground">
+                        {t(row.promptId ? 'history.goneHere' : 'history.gone')}
+                      </p>
                     )}
                   </div>
                 )}

@@ -18,6 +18,8 @@ const row = (
 ): ResultRow => ({
   id: `${promptKey} ${platform}`,
   promptKey,
+  promptId: promptKey,
+  region: '',
   text: `${promptKey}?`,
   topic: null,
   regions: [],

@@ -500,10 +500,10 @@ It is a simulation, not a sales forecast.
 | Tool | What it returns | Writes? |
 | --- | --- | --- |
 | `get_simulation_results` | The latest run (`latest_run`) and the latest finished run's results, by prompt and AI platform: percent of the agents, the likely range, the strongest competitor and the main reason. Also the way to follow a run. | |
-| `list_simulations` | Every prompt ever simulated, once, with its latest results. Optional `search` and `topic_id`. | |
-| `get_answer_path` | What to do about a prompt whose AI answers don't name the brand: next questions, what AI searched, the sites it cites and the next step. | |
-| `get_journey_map` | The questions people ask after a prompt, in three steps, and how the brand stands in each. | |
-| `run_simulation` | Simulate tracked prompts, in two calls. The first starts nothing: it returns what it uses, what is left this month and a `confirmation_code` for exactly that list, good for 15 minutes. The second, with the same `prompt_ids` and `platforms` and that code, starts it. | **yes** (admin, manager) |
+| `list_simulations` | Every prompt ever simulated, once for each country, with its latest results. Optional `search` and `topic_id`. | |
+| `get_answer_path` | What to do about a prompt whose AI answers don't name the brand: next questions, what AI searched, the sites it cites and the next step. Of one country: the prompt's main one, or `country`. | |
+| `get_journey_map` | The questions people ask after a prompt, in three steps, and how the brand stands in each. Of one country: the prompt's main one, or `country`. | |
+| `run_simulation` | Simulate tracked prompts, in two calls. Each prompt runs in its main country, or in the `countries` given, and counts once for each. The first starts nothing: it returns what it uses, what is left this month and a `confirmation_code` for exactly that list, good for 15 minutes. The second, with the same `prompt_ids`, `countries` and `platforms` and that code, starts it. | **yes** (admin, manager) |
 
 ### Shopping
 
