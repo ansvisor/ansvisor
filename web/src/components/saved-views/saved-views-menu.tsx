@@ -328,7 +328,7 @@ export function SavedViewsMenu({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="max-h-[min(26rem,var(--available-height))] w-88 max-w-[calc(100vw-2rem)] overflow-y-auto p-1"
+        className="max-h-[min(30rem,var(--available-height))] w-88 max-w-[calc(100vw-2rem)] overflow-y-auto p-1"
       >
         <PopoverTitle className="sr-only">{t('label')}</PopoverTitle>
         {saving ? (
@@ -401,7 +401,10 @@ export function SavedViewsMenu({
               </section>
             )}
             {!openName && (
-              <div data-save-row className="mt-1 flex items-center gap-2 border-t px-2 pt-2 pb-1.5">
+              <div
+                data-save-row
+                className="sticky -bottom-1 mt-1 flex items-center gap-2 border-t bg-popover px-2 pt-2 pb-1.5"
+              >
                 {plain ? (
                   <p className="flex items-center gap-2 text-xs text-muted-foreground">
                     <BookmarkPlus className="size-4 shrink-0" aria-hidden />
