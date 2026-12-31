@@ -1,20 +1,22 @@
+import { randomUUID } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
 import supabaseAdmin from '../../config/supabase.js';
 import { readBrandAliases } from '../brand-aliases-read.js';
 import { loadTrackedCompetitors } from '../competitor-aliases.js';
+import { generationCostUsd } from '../improve-cost.js';
 import { keywordStage } from '../keyword-stages.js';
 import { logger } from '../logger.js';
-import { PlanLimitError, reserveAiBudget } from '../plan-guard.js';
+import { holdPrompts, settlePrompts } from './allowance.js';
 import { answerBatches, listAnswers } from './answers.js';
 import { audienceFor, ensureAudiences } from './audiences.js';
 import { COEFFICIENTS, ENGINE_VERSION } from './engine.js';
 import { openPages } from './pages.js';
 import { STAGES, brandPrices, predictionRow } from './predictions.js';
-import { readAnswer, readModelId } from './read-answer.js';
+import { readAnswer } from './read-answer.js';
 import { keepReadings } from './readings.js';
 import { withoutPersonas } from './setup.js';
 import { ownPages, pagesOf } from './summary.js';
-import { audienceModelId, withBudgets, writeAudience } from './write-audience.js';
+import { withBudgets, writeAudience } from './write-audience.js';
 
 /**
  * A simulation run, from Start to its predictions (00813, 00814): the missing
@@ -22,18 +24,16 @@ import { audienceModelId, withBudgets, writeAudience } from './write-audience.js
  * and each prompt's customers choose on each platform. The rules decide, the
  * model only reads.
  *
- * Every model call is held on the workspace's AI budget. A run that can't
- * read enough fails with a code and gives no result, rather than one from
- * half of the answers; what it read stays, so the next run goes on from there
- * and pays for nothing twice.
+ * Its prompts are held on the workspace's monthly allowance (allowance.js), and
+ * only those with a result stay counted. A run that can't read enough fails
+ * with a code and gives no result, rather than one from half of the answers;
+ * what it read stays, so the next run goes on from there and pays for nothing
+ * twice.
  */
 
-export const SIMULATION_FEATURE = 'simulation';
 /** Days of answers a run reads, today included. */
 const DAYS = 7;
 const DAY_MS = 86_400_000;
-/** The hold of one model call; a call is charged what it really used. */
-const CALL_HOLD_USD = 0.002;
 const BEAT_MS = 60_000;
 /** A run silent for longer is over: its server stopped. */
 const SILENT_MS = 10 * 60_000;
@@ -103,15 +103,16 @@ const readPrompts = async (db, brandId, ids) =>
   );
 
 /**
- * Makes the brand's run, for runSimulation. Refuses (409) with `not_set_up`
- * or, while another one is under way, `running`. `choice` (checkChoice's) is a
- * run of its own: what the set-up keeps stays as it is.
+ * Makes the brand's run, for runSimulation. Refuses with `not_set_up`,
+ * with `running` while another one is under way, and with `limit` when it has
+ * more prompts than the workspace has left this month. `choice` (checkChoice's)
+ * is a run of its own: what the set-up keeps stays as it is.
  *
  * The caller has checked that the person may work on the brand.
  */
 export async function startSimulation(
-  { brandId, userId = null, choice = null },
-  { db = supabaseAdmin, now = Date.now() } = {},
+  { orgId, brandId, userId = null, choice = null },
+  { db = supabaseAdmin, now = Date.now(), hold = holdPrompts, settle = settlePrompts } = {},
 ) {
   const setup = choice ?? (await readSetup(db, brandId));
   if (!setup) throw refusal('not_set_up');
@@ -124,9 +125,13 @@ export async function startSimulation(
       .lt('beat_at', new Date(now - SILENT_MS).toISOString()),
     'old run closed',
   );
+  const id = randomUUID();
+  if (!(await hold({ orgId, brandId, runId: id, prompts: setup.prompts.length })))
+    throw refusal('limit', 403);
   const { data, error } = await db
     .from('simulation_runs')
     .insert({
+      id,
       brand_id: brandId,
       from_day: dayOf(now - (DAYS - 1) * DAY_MS),
       to_day: dayOf(now),
@@ -137,39 +142,9 @@ export async function startSimulation(
     })
     .select('id, brand_id, from_day, to_day, setup, requested_by')
     .single();
+  if (error) await settle({ runId: id, prompts: 0 });
   if (error?.code === '23505') throw refusal('running');
   return must({ data, error }, 'run made');
-}
-
-/** Holds each call on the AI budget; once that is spent, no more are made. */
-function onBudget(orgId, userId, reserve) {
-  const budget = { spent: false };
-  budget.hold =
-    (call, modelId) =>
-    async (...input) => {
-      if (budget.spent) throw new RunStop('ai_budget');
-      let meter;
-      try {
-        meter = await reserve(orgId, {
-          feature: SIMULATION_FEATURE,
-          modelId: modelId(),
-          holdUsd: CALL_HOLD_USD,
-          userId: userId ?? undefined,
-        });
-      } catch (err) {
-        if (!(err instanceof PlanLimitError)) throw err;
-        budget.spent = true;
-        throw new RunStop('ai_budget');
-      }
-      try {
-        const result = await call(...input);
-        if (result.usage) await meter.charge(result.usage);
-        return result;
-      } finally {
-        await meter.release();
-      }
-    };
-  return budget;
 }
 
 /** The brand as the reader and the audience writer take it. */
@@ -197,7 +172,7 @@ async function readBrand(db, brandId) {
 }
 
 /** Reads every answer; the readings by prompt and platform. */
-async function readAll({ db, run, brand, competitors, prompts, audiences, budget, keep, save }) {
+async function readAll({ db, run, brand, competitors, prompts, audiences, keep, save }) {
   const list = await listAnswers(db, {
     brandId: brand.id,
     promptIds: [...prompts.keys()],
@@ -220,7 +195,6 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, budget
         needs: audienceFor(audiences, prompts.get(result.prompt_id).topic_id).needs,
       })),
     });
-    if (budget.spent) throw new RunStop('ai_budget');
     if (left) throw new RunStop('provider');
     count.done += size;
     count.reused += reused;
@@ -266,7 +240,7 @@ export async function runSimulation(
   run,
   {
     db = supabaseAdmin,
-    reserve = reserveAiBudget,
+    settle = settlePrompts,
     read = readAnswer,
     write = writeAudience,
     coefficients = COEFFICIENTS,
@@ -290,12 +264,17 @@ export async function runSimulation(
   const beat = setInterval(() => save({}).catch(() => {}), BEAT_MS);
   beat.unref?.();
 
+  /** What the model calls cost us so far. */
+  let costUsd = 0;
+  const onUsage = (usage, modelId) => {
+    costUsd += generationCostUsd(modelId, usage) || 0;
+  };
+
   let predictions = 0;
   try {
     await save({ status: 'running', started_at: new Date().toISOString() });
     const { brand, competitors } = await brandOf(db, run.brand_id);
     const all = await readPrompts(db, run.brand_id, run.setup.prompts);
-    const budget = onBudget(brand.organization_id, run.requested_by, reserve);
 
     const { audiences: everyone } = await ensureAudiences(
       {
@@ -303,9 +282,8 @@ export async function runSimulation(
         prompts: all.map((p) => ({ text: p.text, topic: p.topics ?? null })),
         rivals: competitors.map((c) => c.name),
       },
-      { db, write: budget.hold(write, audienceModelId) },
+      { db, write, onUsage },
     ).catch((err) => {
-      if (err instanceof RunStop) throw err;
       logger.warn({ err, runId: run.id }, 'simulation audience not written');
       throw new RunStop('provider');
     });
@@ -322,9 +300,8 @@ export async function runSimulation(
       competitors,
       prompts,
       audiences,
-      budget,
       save,
-      keep: (input) => keepReadings(input, { db, read: budget.hold(read, readModelId) }),
+      keep: (input) => keepReadings(input, { db, read, onUsage }),
     });
 
     const opened = await open(
@@ -363,11 +340,14 @@ export async function runSimulation(
       await pause(BREATH_MS);
     }
     if (rows.length) await insert();
+    const answered = new Set(groups.map((g) => g.promptId));
+    await settle({ runId: run.id, prompts: answered.size, costUsd });
     await save({ status: 'done', finished_at: new Date().toISOString() });
     return { status: 'done', predictions };
   } catch (err) {
     const code = err instanceof RunStop ? err.code : 'failed';
     if (code === 'failed') logger.error({ err, runId: run.id }, 'simulation run failed');
+    await settle({ runId: run.id, prompts: 0, costUsd });
     await save({ status: 'failed', error: code, finished_at: new Date().toISOString() }).catch(
       (e) => {
         if (!(e instanceof RunStop)) logger.error({ err: e, runId: run.id }, 'run end not saved');

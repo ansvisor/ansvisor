@@ -46,6 +46,8 @@ import {
   useMissedText,
   type PathAsk,
 } from './_answer-path';
+import { AllowanceLine, useShortText } from './_allowance';
+import { AskForMoreButton } from './_ask-for-more';
 import { Choice } from './_choice';
 import { FileMenu, useSimulationFiles } from './_files';
 import { JourneyPanel } from './_journey-panel';
@@ -216,6 +218,7 @@ function JourneyMap({
   const { canManage } = useUserRole();
   const files = useSimulationFiles(brandId);
   const missedText = useMissedText();
+  const shortText = useShortText(setup?.allowance);
   const { questions, standing, behind } = journey;
 
   const [filter, setFilter] = useState<JourneyFilter>('all');
@@ -291,6 +294,8 @@ function JourneyMap({
     );
   }
 
+  /** Why what is to be confirmed can't start; null when it can. */
+  const short = asking && shortText(asking.length);
   const count = countOf(questions);
   const known = count.strong + count.few + count.absent;
   const untracked = questions.filter((q) => stateOf(q) === 'untracked').length;
@@ -299,7 +304,10 @@ function JourneyMap({
       .flatMap((key) => (of[key] ? [t(`counts.${key}`, { count: of[key] })] : []))
       .join(' · ');
   const failureText =
-    failure === 'running' || failure === 'invalid' || failure === 'not_set_up'
+    failure === 'running' ||
+    failure === 'invalid' ||
+    failure === 'not_set_up' ||
+    failure === 'limit'
       ? tPage(`startFailed.${failure}`)
       : failure && tFailure(failure);
 
@@ -489,12 +497,13 @@ function JourneyMap({
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                       <div className="min-w-0 flex-[1_1_16rem]">
                         <p className="font-medium">{t('confirm', { count: asking.length })}</p>
-                        <p className="text-muted-foreground">
-                          {t('confirmHelp', {
-                            agents: CUSTOMERS,
-                            platforms: format.list(orderPlatforms(platforms).map(platformLabel)),
-                            count: asking.length,
-                          })}
+                        <p className={short ? undefined : 'text-muted-foreground'}>
+                          {short ??
+                            t('confirmHelp', {
+                              agents: CUSTOMERS,
+                              platforms: format.list(orderPlatforms(platforms).map(platformLabel)),
+                              count: asking.length,
+                            })}
                         </p>
                         {failureText && (
                           <p role="alert" className="text-destructive">
@@ -510,9 +519,13 @@ function JourneyMap({
                         >
                           {t('cancel')}
                         </Button>
-                        <Button autoFocus disabled={starting} onClick={() => run(asking)}>
-                          {tPage(starting ? 'starting' : 'start')}
-                        </Button>
+                        {short ? (
+                          <AskForMoreButton brandId={brandId} />
+                        ) : (
+                          <Button autoFocus disabled={starting} onClick={() => run(asking)}>
+                            {tPage(starting ? 'starting' : 'start')}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -544,6 +557,7 @@ function JourneyMap({
                       </div>
                     </div>
                   )}
+                  {(asking || toRun.length > 0) && <AllowanceLine allowance={setup?.allowance} />}
                 </div>
               )}
             </div>

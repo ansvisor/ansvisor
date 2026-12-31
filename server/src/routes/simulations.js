@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
+import { readAllowance } from '../lib/simulation/allowance.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
 import {
   HISTORY_MOST,
@@ -34,14 +35,14 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  * Customer simulation, in development: not found unless the server's
  * SIMULATION_ENABLED is on.
  *
- *   - GET /api/simulations/:brandId/setup: what the set-up screen shows.
- *     Stored data only, no model;
+ *   - GET /api/simulations/:brandId/setup: what the set-up screen shows,
+ *     with the prompts the workspace has left this month. Stored data only, no model;
  *   - PUT /api/simulations/:brandId/setup { prompts, platforms, customers }:
  *     saves the choices. 400 `invalid` for one that isn't the brand's own;
  *   - POST /api/simulations/:brandId/runs: starts a run in the background
  *     (202 { runId }) on the saved choices, or on those of its body, the set-up's
  *     shape, which are not saved. 409 `not_set_up` before prompts are chosen, `running`
- *     while one is under way.
+ *     while one is under way. 403 `limit` for more prompts than are left this month.
  *   - GET /api/simulations/:brandId/customers: the invented customers, the brand's
  *     own and its topics';
  *   - PUT /api/simulations/:brandId/customers/:id { personas, version }: saves one
@@ -124,7 +125,7 @@ function rowId(req) {
   return id.data;
 }
 
-/** The person may work on the brand, as whoever may change its prompts. */
+/** The person may work on the brand, as whoever may change its prompts; its workspace in req.orgId. */
 async function openBrand(req) {
   const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id, {
     columns: 'language',
@@ -136,6 +137,7 @@ async function openBrand(req) {
     'prompts',
   );
   await getOrgPlan(orgId);
+  req.orgId = orgId;
   return brand;
 }
 
@@ -153,7 +155,12 @@ router.use((req, res, next) =>
 
 router.get('/:brandId/setup', async (req, res) => {
   try {
-    return res.json(await readSetupScreen(await openBrand(req)));
+    const brand = await openBrand(req);
+    const [screen, allowance] = await Promise.all([
+      readSetupScreen(brand),
+      readAllowance(req.orgId),
+    ]);
+    return res.json({ ...screen, allowance });
   } catch (error) {
     return fail(req, res, error, 'simulation setup read error');
   }
@@ -178,7 +185,12 @@ router.post('/:brandId/runs', async (req, res) => {
       return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
     const brand = await openBrand(req);
     const choice = parsed ? await checkChoice(brand, parsed.data) : null;
-    const run = await startSimulation({ brandId: brand.id, userId: req.user.id, choice });
+    const run = await startSimulation({
+      orgId: req.orgId,
+      brandId: brand.id,
+      userId: req.user.id,
+      choice,
+    });
     runSimulation(run).catch((err) => req.log.error({ err }, 'simulation run error'));
     return res.status(202).json({ runId: run.id });
   } catch (error) {

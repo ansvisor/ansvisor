@@ -413,7 +413,6 @@ it('follows a run under way until it ends', async () => {
 });
 
 it.each([
-  ['ai_budget', 'used up'],
   ['no_answers', 'no AI answers'],
   ['something_new', 'Something went wrong'],
 ])('says why the last run failed: %s', async (error, words) => {
@@ -619,6 +618,54 @@ it('shows the own page in the answers, first where there is most to gain', async
   expect(card()).toContain('What the answers leave out about youWaterproof');
   expect(card()).toContain('Where the answers say you fall shortNone');
   expect(card()).toContain('20% → 54%');
+});
+
+describe('the month’s prompts', () => {
+  const month = (left: number, limit = 20) => ({
+    limit,
+    left,
+    used: limit - left,
+    resetsAt: '2027-01-12T00:00:00Z',
+  });
+
+  it('are shown before a start, and the ready pick keeps to what is left', async () => {
+    await show({ data: setup({ allowance: month(1) }) });
+    expect(text()).toContain('19 of 20 prompts used this month, 1 left.');
+    expect(text()).toContain('1 of 1');
+    expect(button('Next: AI platforms')!.disabled).toBe(false);
+  });
+
+  it('keep a start back when fewer are left than picked, or none', async () => {
+    const chosen = {
+      prompts: ['p1', 'p2'],
+      platforms: ['chatgpt-web'],
+      customers: 100,
+      personasOff: [],
+    };
+    await show({ data: setup({ chosen, allowance: month(1) }), latest: run({ status: 'failed' }) });
+    expect(text()).toContain('You picked 2 prompts and have 1 left this month.');
+    expect(button('Start')!.disabled).toBe(true);
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await show({ data: setup({ allowance: month(0) }) });
+    expect(text()).toContain('The count starts again on January 12.');
+    expect(button('Next: AI platforms')!.disabled).toBe(true);
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await show({ data: setup({ allowance: month(0, 0) }) });
+    expect(text()).toContain('Your workspace has no prompts to simulate yet.');
+    expect(text()).not.toContain('used this month');
+  });
+
+  it('are said to be short when another brand took them meanwhile', async () => {
+    actions.startSimulation.mockResolvedValue({ ok: false, failure: 'limit' });
+    const chosen = { prompts: ['p1'], platforms: ['chatgpt-web'], customers: 100, personasOff: [] };
+    await show({ data: setup({ chosen, allowance: month(9) }), latest: run({ status: 'failed' }) });
+    await press('Start');
+    expect(text()).toContain("doesn't have enough prompts left this month");
+  });
 });
 
 describe('the simulated prompts', () => {
@@ -1549,6 +1596,24 @@ describe('the journey map', () => {
     });
     expect(actions.startSimulation).not.toHaveBeenCalled();
     expect(text()).toContain('A simulation is running.');
+  });
+
+  it('says what is left before a start, and leads to more when it is too little', async () => {
+    const allowance = { limit: 20, used: 15, left: 5, resetsAt: '2027-01-12T00:00:00Z' };
+    await open({}, { data: setup({ allowance }) });
+    await tick('Which last longest?');
+    expect(text()).toContain('15 of 20 prompts used this month, 5 left.');
+    await pressIn('Simulate');
+    expect(button('Start')).toBeDefined();
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await open({}, { data: setup({ allowance: { ...allowance, used: 20, left: 0 } }) });
+    await tick('Which last longest?');
+    await pressIn('Simulate');
+    expect(text()).toContain("You've used all 20 prompts for this month.");
+    expect(button('Start')).toBeUndefined();
+    expect(button('Contact us')).toBeDefined();
   });
 
   it('tracks an untracked question first, and can’t simulate it yet', async () => {

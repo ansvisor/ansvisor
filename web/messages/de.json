@@ -23945,7 +23945,8 @@
     "startFailed": {
       "running": "Für diese Marke läuft bereits eine Simulation. Laden Sie die Seite neu, um sie zu sehen.",
       "invalid": "Ein ausgewählter Prompt, eine Plattform oder eine Persona ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus.",
-      "not_set_up": "Wählen Sie mindestens einen Prompt aus, um zu starten."
+      "not_set_up": "Wählen Sie mindestens einen Prompt aus, um zu starten.",
+      "limit": "Ihr Workspace hat diesen Monat nicht mehr genug Prompts. Laden Sie die Seite neu, um zu sehen, wie viele übrig sind."
     },
     "run": {
       "preparing": "Ihre Agenten werden vorbereitet…",
@@ -23955,13 +23956,13 @@
       "leave": "Sie können diese Seite verlassen. Es geht ohne Sie weiter.",
       "failedTitle": "Die letzte Simulation wurde nicht abgeschlossen.",
       "failed": {
-        "ai_budget": "Die KI-Nutzung Ihres Plans für diesen Monat ist aufgebraucht. Das Gelesene bleibt erhalten, und nach der Erneuerung geht es dort weiter.",
         "provider": "Zu viele Antworten konnten nicht gelesen werden. Versuchen Sie es in ein paar Minuten erneut: Es geht an derselben Stelle weiter.",
         "no_answers": "Zu diesen Prompts gibt es keine KI-Antworten aus den letzten 7 Tagen. Wählen Sie andere oder warten Sie auf den nächsten täglichen Lauf.",
         "no_audience": "Wir konnten für diese Prompts keine Personas erstellen. Wählen Sie andere Prompts und versuchen Sie es erneut.",
         "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
         "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter."
-      }
+      },
+      "notCounted": "Dafür wurde keiner der Prompts dieses Monats verbraucht."
     },
     "tabs": {
       "results": "Ergebnisse",
@@ -24758,6 +24759,14 @@
         "agents": "Sie, von 100 Agenten",
         "agentsRival": "Stärkster Mitbewerber, von 100 Agenten"
       }
+    },
+    "allowance": {
+      "line": "{used, number} von {limit, number} Prompts diesen Monat verbraucht, {left, number} übrig.",
+      "label": "So werden Prompts gezählt",
+      "help": "Ein einmal simulierter Prompt zählt als einer, egal auf wie vielen KI-Plattformen. Ein Prompt ohne Ergebnis zählt nicht. Alle Ihre Marken teilen sich die Zahl. Die Zählung beginnt am {date} neu.",
+      "over": "Sie haben {count, number} Prompts ausgewählt, diesen Monat sind noch {left, number} übrig. Wählen Sie weniger oder fragen Sie uns nach mehr.",
+      "used": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Die Zählung beginnt am {date} neu. Wenn Sie jetzt mehr brauchen, schreiben Sie uns.",
+      "none": "Ihr Workspace hat noch keine Prompts zum Simulieren. Schreiben Sie uns, um welche zu bekommen."
     }
   },
   "citations": {
@@ -32663,10 +32672,22 @@
       "pitchExtended": "Pitch-Projekt {brand} bis {date} verlängert",
       "pitchEnded": "Pitch-Projekt {brand} beendet",
       "pitchDeleted": "Pitch-Projekt {brand} gelöscht",
-      "planDefault": "Plan-Standard"
+      "planDefault": "Plan-Standard",
+      "simulationChanged": "Zu simulierende Prompts pro Monat von {from, plural, =-1 {Plan-Standard} other {{from, number}}} auf {to, plural, =-1 {Plan-Standard} other {{to, number}}} geändert"
     },
     "requestsLink": "Anfragen",
-    "requestsOpen": "Anfragen ({count})"
+    "requestsOpen": "Anfragen ({count})",
+    "simulation": {
+      "title": "Simulierte Prompts",
+      "description": "Prompts, die dieses Konto pro Monat simulieren darf, von seinen Marken geteilt. Zählt nicht zur KI-Nutzung.",
+      "used": "{used, number} von {limit, number} diesen Monat verbraucht · beginnt am {date} neu · unsere Kosten {cost}",
+      "monthly": "Pro Monat",
+      "planDefault": "Plan: {count, number}",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "invalid": "Geben Sie eine ganze Zahl bis {max, number} ein.",
+      "note": "Gilt in jedem Plan, mehr oder weniger als im Plan. Für die Zahl des Plans leer lassen."
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "Konten",

@@ -20,11 +20,13 @@ import {
   LOCKED_CUSTOMERS,
   orderPlatforms,
   readersOf,
+  roomOf,
   type PromptSource,
   type SimulationChoice,
   type SimulationSetup,
 } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
+import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
 import { Choice } from './_choice';
 import { PersonaStep } from './_setup-personas';
@@ -63,7 +65,9 @@ export function SetupForm({
   const tFailure = useTranslations('apiFailure');
   const tReadOnly = useTranslations('readOnly.actions');
   const { guard } = useUpgradeGate();
-  const { prompts, limit, chosen, personas } = setup;
+  const { prompts, chosen, personas, allowance } = setup;
+  const limit = roomOf(setup);
+  const shortText = useShortText(allowance);
 
   const [step, setStep] = useState<StepId>(redo || (again && chosen) ? 'start' : 'prompts');
   const [platforms, setPlatforms] = useState(() => {
@@ -74,7 +78,7 @@ export function SetupForm({
     redo || chosen?.prompts.length ? 'own' : 'suggested',
   );
   const [picked, setPicked] = useState<ReadonlySet<string>>(
-    () => new Set(redo ?? firstPick(setup, platforms, again)),
+    () => new Set(redo ?? firstPick({ ...setup, limit }, platforms, again)),
   );
   const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(chosen?.personasOff));
   const [failure, setFailure] = useState<StartFailure | null>(null);
@@ -93,7 +97,7 @@ export function SetupForm({
   const empty = emptyGroup(readers, off);
   /** What a step still needs; null when it is done. */
   const missing: Record<StepId, string | null> = {
-    prompts: picked.size ? null : t('pickPrompt'),
+    prompts: picked.size ? shortText(picked.size) : t('pickPrompt'),
     platforms: platforms.length ? null : t('pickPlatform'),
     personas: !empty
       ? null
@@ -145,7 +149,10 @@ export function SetupForm({
   }
 
   const failureText =
-    failure === 'running' || failure === 'invalid' || failure === 'not_set_up'
+    failure === 'running' ||
+    failure === 'invalid' ||
+    failure === 'not_set_up' ||
+    failure === 'limit'
       ? t(`startFailed.${failure}`)
       : failure && tFailure(failure);
   const counts: Record<StepId, string> = {
@@ -333,6 +340,9 @@ export function SetupForm({
             >
               {failureText || blocking}
             </p>
+          )}
+          {(step === 'prompts' || step === 'start') && (
+            <AllowanceLine allowance={allowance} className="w-full" />
           )}
           {at > 0 && (
             <Button variant="outline" onClick={() => open(STEPS[at - 1])}>

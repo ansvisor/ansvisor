@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, history, topics, weakest prompts]
+keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, history, topics, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -39,6 +39,13 @@ The first time, your personas are made from the prompts you picked when you pres
 ## Check and start
 The last step shows what you picked, with **Change** beside each line. 100 agents read the answers. 1,000 isn't open yet: it would add detail about small groups, while the overall result stays about the same. Nothing runs until you press **Start**.
 
+## How many prompts can we simulate?
+Your plan has a number of prompts to simulate each month, shared by all your brands. The set-up and the journey map show how many are used and how many are left before you start.
+
+One prompt simulated once counts as one, on however many AI platforms. Running it again counts again. A prompt that gives no result isn't counted, so a simulation that stops halfway uses none. The number is apart from your AI usage.
+
+You can't start more than is left. Pick fewer, wait for the day the count starts again, or ask for more. The ready lists tick no more than you have left.
+
 ## Do you need more prompts?
 Below the steps, press **Contact us**. Write how many prompts you need, choose **A month** or **A year**, add a note if you like, and press **Send**. Our team writes back to the e-mail address you sign in with. Sending a request buys nothing and changes nothing in your plan. Admins and managers can send up to 5 requests a day for the workspace.
 
@@ -48,7 +55,7 @@ Open the **Personas** tab. Admins and managers can change each one: its name, wh
 What matters to them is a fixed list, worked out from your prompts. Changes count from the next simulation, and results you already have stay as they are. **Make again** deletes a group: new personas are made the next time a simulation needs them. Don't enter real people.
 
 ## While it runs
-The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why. Start it again and it goes on from where it was.
+The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why, and none of your prompts are used. Start it again and it goes on from where it was.
 
 ## Reading the results
 **Results** opens on the latest finished simulation. The lines on top count decisions: each agent decides once for every prompt on every AI platform. The tables show the percent of agents. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two an agent can keep several brands.

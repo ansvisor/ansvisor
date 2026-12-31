@@ -23933,7 +23933,8 @@
     "startFailed": {
       "running": "Bu marka için zaten bir simülasyon sürüyor. Görmek için sayfayı yenileyin.",
       "invalid": "Seçtiğiniz bir prompt, platform veya persona artık yok. Sayfayı yenileyip yeniden seçin.",
-      "not_set_up": "Başlamak için en az bir prompt seçin."
+      "not_set_up": "Başlamak için en az bir prompt seçin.",
+      "limit": "Çalışma alanınızda bu ay için yeterli prompt hakkı kalmadı. Ne kadar kaldığını görmek için sayfayı yenileyin."
     },
     "run": {
       "preparing": "Agentlarınız hazırlanıyor…",
@@ -23943,13 +23944,13 @@
       "leave": "Bu sayfadan çıkabilirsiniz. Simülasyon sizsiz de devam eder.",
       "failedTitle": "Son simülasyon tamamlanamadı.",
       "failed": {
-        "ai_budget": "Planınızın bu ayki AI kullanımı doldu. Okunanlar saklandı; kullanım yenilenince kaldığı yerden devam eder.",
         "provider": "Çok sayıda yanıt okunamadı. Birkaç dakika sonra tekrar deneyin: Kaldığı yerden devam eder.",
         "no_answers": "Bu promptların son 7 günde AI yanıtı yok. Başka promptlar seçin veya bir sonraki günlük taramayı bekleyin.",
         "no_audience": "Bu promptlar için persona oluşturamadık. Başka promptlar seçip tekrar deneyin.",
         "stopped": "Yarıda durdu. Yeniden başlatın: Kaldığı yerden devam eder.",
         "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder."
-      }
+      },
+      "notCounted": "Bu ayki prompt hakkınızdan düşülmedi."
     },
     "tabs": {
       "results": "Sonuçlar",
@@ -24746,6 +24747,14 @@
         "agents": "100 agent'ta siz",
         "agentsRival": "100 agent'ta en güçlü rakip"
       }
+    },
+    "allowance": {
+      "line": "Bu ay {used, number} / {limit, number} prompt kullanıldı, {left, number} kaldı.",
+      "label": "Promptlar nasıl sayılır",
+      "help": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. Sonuç çıkmayan prompt sayılmaz. Bu sayı bütün markalarınız için ortaktır. Sayım {date} tarihinde yeniden başlar.",
+      "over": "{count, number} prompt seçtiniz, bu ay {left, number} hakkınız kaldı. Daha az seçin ya da bizden daha fazlasını isteyin.",
+      "used": "Bu ayki {limit, number} promptun hepsini kullandınız. Sayım {date} tarihinde yeniden başlar. Hemen gerekiyorsa bize yazın.",
+      "none": "Çalışma alanınızda henüz simüle edilecek prompt hakkı yok. Almak için bize yazın."
     }
   },
   "citations": {
@@ -32651,10 +32660,22 @@
       "pitchExtended": "{brand} pitch projesi {date} tarihine kadar uzatıldı",
       "pitchEnded": "{brand} pitch projesi bitirildi",
       "pitchDeleted": "{brand} pitch projesi silindi",
-      "planDefault": "plan varsayılanı"
+      "planDefault": "plan varsayılanı",
+      "simulationChanged": "Aylık simüle edilecek prompt sayısı değişti: {from, plural, =-1 {planınki} other {{from, number}}} → {to, plural, =-1 {planınki} other {{to, number}}}"
     },
     "requestsLink": "İstekler",
-    "requestsOpen": "İstekler ({count})"
+    "requestsOpen": "İstekler ({count})",
+    "simulation": {
+      "title": "Simüle edilen promptlar",
+      "description": "Bu hesabın ayda simüle edebileceği prompt sayısı; markaları ortak kullanır. AI kullanımından düşülmez.",
+      "used": "Bu ay {used, number} / {limit, number} kullanıldı · {date} tarihinde sıfırlanır · bize maliyeti {cost}",
+      "monthly": "Aylık",
+      "planDefault": "Plan: {count, number}",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "invalid": "En fazla {max, number} olan bir tam sayı girin.",
+      "note": "Her planda geçerlidir; planın sayısından fazla ya da az olabilir. Planın sayısı için boş bırakın."
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "Hesaplar",

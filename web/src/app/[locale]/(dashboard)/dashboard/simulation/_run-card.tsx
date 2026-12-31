@@ -2,10 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { TriangleAlert } from 'lucide-react';
+import { isCloud } from '@/config/plans';
 import type { SimulationRun } from '@/lib/simulation/setup';
 
 /** The failures with words of their own; the rest read as `failed`. */
-const FAILURES = ['ai_budget', 'provider', 'no_answers', 'no_audience', 'stopped'] as const;
+const FAILURES = ['provider', 'no_answers', 'no_audience', 'stopped'] as const;
 type Failure = (typeof FAILURES)[number] | 'failed';
 
 const failureOf = (code: string | null): Failure =>
@@ -24,6 +25,7 @@ export function RunCard({ run }: { run: SimulationRun }) {
         <div className="space-y-1">
           <p className="font-medium">{t('failedTitle')}</p>
           <p>{t(`failed.${failureOf(run.error)}`)}</p>
+          {isCloud() && <p>{t('notCounted')}</p>}
         </div>
       </div>
     );

@@ -234,6 +234,8 @@ export interface StaffChange {
     | 'weekly_tracking_changed'
     // Prompts AI writes (00765): before and after give the settings.
     | 'prompt_writing_changed'
+    // Prompts it may simulate a month (00823): before and after give monthly_prompts, null for the plan's.
+    | 'simulation_allowance_changed'
     // Company sign-in (00639): before and after give its domains, role and brands.
     | 'sso_connected'
     | 'sso_changed'

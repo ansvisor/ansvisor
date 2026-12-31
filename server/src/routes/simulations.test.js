@@ -4,6 +4,8 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 const [assertBrandAccess, assertRole, getOrgPlan, start, run, readScreen, save, results, detail] =
   Array.from({ length: 9 }, () => vi.fn());
 const check = vi.fn();
+const allowance = vi.fn();
+vi.mock('../lib/simulation/allowance.js', () => ({ readAllowance: allowance }));
 const P1 = '11111111-1111-4111-8111-111111111111';
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
@@ -99,7 +101,7 @@ it('starts a run on choices of its own once they are checked, and saves none', a
   check.mockResolvedValue(choice);
   expect((await send(choice)).status).toBe(202);
   expect(check).toHaveBeenCalledWith({ id: 'b1' }, choice);
-  expect(start).toHaveBeenCalledWith({ brandId: 'b1', userId: 'u1', choice });
+  expect(start).toHaveBeenCalledWith({ orgId: 'o1', brandId: 'b1', userId: 'u1', choice });
   expect(save).not.toHaveBeenCalled();
   expect((await send({ ...choice, customers: 1000 })).status).toBe(400);
   expect(start).toHaveBeenCalledTimes(1);
@@ -108,7 +110,7 @@ it('starts a run on choices of its own once they are checked, and saves none', a
 it('starts a run and answers at once', async () => {
   run.mockReturnValue(new Promise(() => {}));
   expect(await post()).toEqual([202, { runId: 'r1' }]);
-  expect(start).toHaveBeenCalledWith({ brandId: 'b1', userId: 'u1', choice: null });
+  expect(start).toHaveBeenCalledWith({ orgId: 'o1', brandId: 'b1', userId: 'u1', choice: null });
 });
 
 it.each([
@@ -116,6 +118,7 @@ it.each([
   ['a person who may not', assertRole, { status: 403 }, 403],
   ['a plan that ended', getOrgPlan, { statusCode: 402 }, 402],
   ['a brand with a run under way', start, { status: 409, code: 'running' }, 409],
+  ['more prompts than are left this month', start, { status: 403, code: 'limit' }, 403],
 ])('refuses %s', async (_, guard, error, status) => {
   guard.mockRejectedValue(refused(error));
   expect((await post())[0]).toBe(status);
@@ -150,7 +153,12 @@ const choice = { prompts: [PROMPT], platforms: ['chatgpt-web'], customers: 100 }
 
 it('reads and saves the set-up of a brand the person may work on', async () => {
   readScreen.mockResolvedValue({ limit: 50 });
-  expect(await setup()).toEqual([200, { limit: 50 }]);
+  allowance.mockResolvedValue({ limit: 100, used: 12, left: 88 });
+  expect(await setup()).toEqual([
+    200,
+    { limit: 50, allowance: { limit: 100, used: 12, left: 88 } },
+  ]);
+  expect(allowance).toHaveBeenCalledWith('o1');
   expect(await setup(choice)).toEqual([200, { ok: true }]);
   expect(save).toHaveBeenCalledWith({ id: 'b1' }, { ...choice, personasOff: [] });
 });

@@ -1,4 +1,5 @@
 import type { FunnelStage } from '@/lib/funnel-stages';
+import type { SimulationAllowance } from '@/lib/simulation/allowance';
 import type { DemandLevel } from '@/lib/prompt-demand';
 
 /** The set-up screen's data and choices: what it offers, and what is picked. */
@@ -47,7 +48,13 @@ export interface SimulationSetup {
   chosen: SimulationChoice | null;
   /** Every topic's; none before the first run. */
   personas: SimulationPersona[];
+  /** This month's prompts; null on a server without an allowance. */
+  allowance?: SimulationAllowance | null;
 }
+
+/** The most prompts to pick: a simulation's, or what is left of the month. */
+export const roomOf = ({ limit, allowance }: SimulationSetup) =>
+  allowance?.left ? Math.min(limit, allowance.left) : limit;
 
 /** Whether customers were invented already: there are some to change. */
 export const hasCustomers = (setup: SimulationSetup) => setup.personas.length > 0;

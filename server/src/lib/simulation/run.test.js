@@ -6,11 +6,7 @@ vi.mock('../logger.js', () => {
   const logger = { warn: vi.fn(), error: vi.fn(), info: vi.fn() };
   return { logger, default: logger };
 });
-vi.mock('../plan-guard.js', () => ({
-  PlanLimitError: class PlanLimitError extends Error {},
-  reserveAiBudget: vi.fn(),
-}));
-const { PlanLimitError } = await import('../plan-guard.js');
+vi.mock('./allowance.js', () => ({ holdPrompts: vi.fn(), settlePrompts: vi.fn() }));
 const { runSimulation, startSimulation } = await import('./run.js');
 
 const NOW = Date.parse('2026-12-30T12:00:00Z');
@@ -47,7 +43,6 @@ const notes = [
 }));
 
 let db;
-let meters;
 let deps;
 const prompt = (id, over = {}) => ({
   prompt_id: id,
@@ -88,14 +83,9 @@ beforeEach(() => {
       answer('3', 'p2'),
     ],
   });
-  meters = [];
   deps = {
     db,
-    reserve: vi.fn(async () => {
-      const meter = { charge: vi.fn(), release: vi.fn() };
-      meters.push(meter);
-      return meter;
-    }),
+    settle: vi.fn(),
     read: vi.fn(async () => ({ brands: notes, usage: { inputTokens: 1 }, modelId: 'm' })),
     write: vi.fn(async () => ({ audience, usage: { inputTokens: 1 }, modelId: 'm' })),
     open: vi.fn(async () => new Map()),
@@ -105,10 +95,14 @@ beforeEach(() => {
     }),
   };
 });
+const hold = vi.fn(async () => true);
 const startWith = (input) =>
-  startSimulation({ brandId: 'b1', userId: 'u1', ...input }, { db, now: NOW });
+  startSimulation({ orgId: 'o1', brandId: 'b1', userId: 'u1', ...input }, { db, now: NOW, hold });
 const start = (over = {}) =>
-  startSimulation({ brandId: 'b1', userId: 'u1' }, { db, now: NOW, ...over });
+  startSimulation(
+    { orgId: 'o1', brandId: 'b1', userId: 'u1' },
+    { db, now: NOW, hold, settle: deps.settle, ...over },
+  );
 const go = async () => {
   const run = await start();
   const result = await runSimulation(run, deps);
@@ -126,6 +120,15 @@ describe('startSimulation', () => {
     await expect(start()).rejects.toMatchObject({ code: 'running', status: 409 });
     db.tables.simulation_prompts = [];
     await expect(start()).rejects.toMatchObject({ code: 'not_set_up' });
+  });
+
+  it('makes no run beyond what is left, and gives back what it held for one it could not make', async () => {
+    hold.mockResolvedValueOnce(false);
+    await expect(start()).rejects.toMatchObject({ code: 'limit', status: 403 });
+    expect(db.tables.simulation_runs).toEqual([]);
+    await start();
+    await expect(start()).rejects.toMatchObject({ code: 'running' });
+    expect(deps.settle).toHaveBeenCalledWith({ runId: hold.mock.lastCall[0].runId, prompts: 0 });
   });
 
   it('closes a run whose server stopped, and starts anew', async () => {
@@ -207,42 +210,34 @@ describe('runSimulation', () => {
     expect(predictions()[0].audience.personas.map((p) => p.budget)).toEqual([150, null]);
   });
 
-  it('holds and charges every model call, and pays for nothing twice', async () => {
-    await go();
-    // One audience and three answers.
-    expect(deps.reserve).toHaveBeenCalledTimes(4);
-    expect(deps.reserve.mock.calls[0]).toEqual([
-      'o1',
-      expect.objectContaining({ feature: 'simulation', userId: 'u1' }),
-    ]);
-    for (const m of meters) {
-      expect(m.charge).toHaveBeenCalledTimes(1);
-      expect(m.release).toHaveBeenCalledTimes(1);
-    }
-    expect((await go()).status).toBe('done');
-    expect(deps.reserve).toHaveBeenCalledTimes(4);
-    expect(predictions()).toHaveLength(6);
-  });
-
-  it('gives no half result when the AI budget is spent, and goes on from there', async () => {
-    deps.reserve.mockImplementation(async () => {
-      if (meters.length === 2) throw new PlanLimitError('spent');
-      meters.push({ charge: vi.fn(), release: vi.fn() });
-      return meters.at(-1);
+  it('counts the prompts with a result once, and pays for no reading twice', async () => {
+    // p1 on two platforms, p2 on one; p3 has no answer.
+    db.tables.simulation_prompts.push(prompt('p3'));
+    deps.read.mockResolvedValue({
+      brands: notes,
+      usage: { inputTokens: 1_000_000 },
+      modelId: 'claude-haiku-4-5',
     });
-    expect((await go()).row).toMatchObject({ status: 'failed', error: 'ai_budget' });
-    expect(predictions()).toEqual([]);
-    expect(deps.read).toHaveBeenCalledTimes(1);
-
-    deps.reserve.mockResolvedValue({ charge: vi.fn(), release: vi.fn() });
+    const { row } = await go();
+    expect(hold).toHaveBeenLastCalledWith({
+      orgId: 'o1',
+      brandId: 'b1',
+      runId: row.id,
+      prompts: 3,
+    });
+    const [{ costUsd, ...settled }] = deps.settle.mock.lastCall;
+    expect(settled).toEqual({ runId: row.id, prompts: 2 });
+    expect(costUsd).toBeGreaterThan(1);
     expect((await go()).status).toBe('done');
     expect(deps.read).toHaveBeenCalledTimes(3);
+    expect(deps.settle.mock.lastCall[0]).toMatchObject({ prompts: 2, costUsd: 0 });
   });
 
   it('gives no result when too many answers could not be read', async () => {
     deps.read.mockRejectedValueOnce(new Error('timeout'));
     expect((await go()).row).toMatchObject({ status: 'failed', error: 'provider' });
     expect(predictions()).toEqual([]);
+    expect(deps.settle.mock.lastCall[0]).toMatchObject({ prompts: 0 });
   });
 
   it('says so when there is no answer, or no usable audience', async () => {

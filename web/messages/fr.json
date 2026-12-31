@@ -23945,7 +23945,8 @@
     "startFailed": {
       "running": "Une simulation est déjà en cours pour cette marque. Rechargez la page pour la voir.",
       "invalid": "Un prompt, une plateforme ou un persona choisi n’existe plus. Rechargez la page et choisissez à nouveau.",
-      "not_set_up": "Choisissez au moins un prompt pour commencer."
+      "not_set_up": "Choisissez au moins un prompt pour commencer.",
+      "limit": "Votre espace de travail n’a plus assez de prompts ce mois-ci. Rechargez la page pour voir combien il en reste."
     },
     "run": {
       "preparing": "Préparation de vos agents…",
@@ -23955,13 +23956,13 @@
       "leave": "Vous pouvez quitter cette page. Elle continue sans vous.",
       "failedTitle": "La dernière simulation n’est pas allée au bout.",
       "failed": {
-        "ai_budget": "L’utilisation d’IA de votre forfait pour ce mois est épuisée. Ce qui a été lu est conservé : elle reprendra là après le renouvellement.",
         "provider": "Trop de réponses n’ont pas pu être lues. Réessayez dans quelques minutes : elle reprend là où elle s’est arrêtée.",
         "no_answers": "Ces prompts n’ont aucune réponse d’IA des 7 derniers jours. Choisissez-en d’autres ou attendez la prochaine exécution quotidienne.",
         "no_audience": "Nous n’avons pas pu créer de personas pour ces prompts. Choisissez-en d’autres et réessayez.",
         "stopped": "Elle s’est arrêtée en cours de route. Relancez-la : elle reprend là où elle en était.",
         "failed": "Une erreur est survenue. Relancez-la : elle reprend là où elle en était."
-      }
+      },
+      "notCounted": "Elle n’a utilisé aucun des prompts de ce mois-ci."
     },
     "tabs": {
       "results": "Résultats",
@@ -24758,6 +24759,14 @@
         "agents": "Vous, sur 100 agents",
         "agentsRival": "Concurrent le plus fort, sur 100 agents"
       }
+    },
+    "allowance": {
+      "line": "{used, number} prompts utilisés sur {limit, number} ce mois-ci, il en reste {left, number}.",
+      "label": "Comment les prompts sont comptés",
+      "help": "Un prompt simulé une fois compte pour un, quel que soit le nombre de plateformes d’IA. Un prompt sans résultat n’est pas compté. Toutes vos marques partagent ce nombre. Le compte repart le {date}.",
+      "over": "Vous avez choisi {count, number} prompts et il vous en reste {left, number} ce mois-ci. Choisissez-en moins ou demandez-nous-en plus.",
+      "used": "Vous avez utilisé les {limit, number} prompts de ce mois-ci. Le compte repart le {date}. S’il vous en faut plus maintenant, écrivez-nous.",
+      "none": "Votre espace de travail n’a pas encore de prompts à simuler. Écrivez-nous pour en obtenir."
     }
   },
   "citations": {
@@ -32663,10 +32672,22 @@
       "pitchExtended": "Projet de pitch {brand} prolongé jusqu'au {date}",
       "pitchEnded": "Projet de pitch {brand} terminé",
       "pitchDeleted": "Projet de pitch {brand} supprimé",
-      "planDefault": "la valeur du forfait"
+      "planDefault": "la valeur du forfait",
+      "simulationChanged": "Prompts à simuler par mois changés de {from, plural, =-1 {la valeur du forfait} other {{from, number}}} à {to, plural, =-1 {la valeur du forfait} other {{to, number}}}"
     },
     "requestsLink": "Demandes",
-    "requestsOpen": "Demandes ({count})"
+    "requestsOpen": "Demandes ({count})",
+    "simulation": {
+      "title": "Prompts simulés",
+      "description": "Prompts que ce compte peut simuler par mois, partagés par ses marques. Hors de son utilisation de l’IA.",
+      "used": "{used, number} sur {limit, number} utilisés ce mois-ci · repart le {date} · coût pour nous {cost}",
+      "monthly": "Par mois",
+      "planDefault": "Forfait : {count, number}",
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "invalid": "Saisissez un nombre entier jusqu’à {max, number}.",
+      "note": "Valable sur tous les forfaits, plus ou moins que le forfait. Laissez vide pour le nombre du forfait."
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "Comptes",

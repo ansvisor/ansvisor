@@ -23939,7 +23939,8 @@
     "startFailed": {
       "running": "Ya hay una simulación en curso para esta marca. Recargue la página para verla.",
       "invalid": "Un prompt, una plataforma o una persona que eligió ya no existe. Recargue la página y vuelva a elegir.",
-      "not_set_up": "Elija al menos un prompt para empezar."
+      "not_set_up": "Elija al menos un prompt para empezar.",
+      "limit": "A su espacio de trabajo no le quedan suficientes prompts este mes. Recargue la página para ver cuántos quedan."
     },
     "run": {
       "preparing": "Preparando a sus agentes…",
@@ -23949,13 +23950,13 @@
       "leave": "Puede salir de esta página. Sigue sin usted.",
       "failedTitle": "La última simulación no terminó.",
       "failed": {
-        "ai_budget": "Se ha agotado el uso de IA de su plan de este mes. Lo leído se conserva y continuará desde ahí cuando se renueve.",
         "provider": "No se pudieron leer demasiadas respuestas. Inténtelo de nuevo en unos minutos: continúa donde se detuvo.",
         "no_answers": "Estos prompts no tienen respuestas de la IA de los últimos 7 días. Elija otros o espere a la próxima ejecución diaria.",
         "no_audience": "No pudimos crear personas para estos prompts. Elija otros e inténtelo de nuevo.",
         "stopped": "Se detuvo a medias. Iníciela de nuevo: continúa donde estaba.",
         "failed": "Algo salió mal. Iníciela de nuevo: continúa donde estaba."
-      }
+      },
+      "notCounted": "No ha gastado ninguno de los prompts de este mes."
     },
     "tabs": {
       "results": "Resultados",
@@ -24752,6 +24753,14 @@
         "agents": "Usted, de 100 agentes",
         "agentsRival": "Competidor más fuerte, de 100 agentes"
       }
+    },
+    "allowance": {
+      "line": "{used, number} de {limit, number} prompts usados este mes; quedan {left, number}.",
+      "label": "Cómo se cuentan los prompts",
+      "help": "Un prompt simulado una vez cuenta como uno, en cuantas plataformas de IA sea. Un prompt sin resultado no cuenta. Todas sus marcas comparten el número. La cuenta empieza de nuevo el {date}.",
+      "over": "Ha elegido {count, number} prompts y este mes le quedan {left, number}. Elija menos o pídanos más.",
+      "used": "Ha usado los {limit, number} prompts de este mes. La cuenta empieza de nuevo el {date}. Si necesita más ahora, escríbanos.",
+      "none": "Su espacio de trabajo aún no tiene prompts para simular. Escríbanos para conseguirlos."
     }
   },
   "citations": {
@@ -32657,10 +32666,22 @@
       "pitchExtended": "Proyecto de pitch {brand} ampliado hasta el {date}",
       "pitchEnded": "Proyecto de pitch {brand} terminado",
       "pitchDeleted": "Proyecto de pitch {brand} eliminado",
-      "planDefault": "el predeterminado del plan"
+      "planDefault": "el predeterminado del plan",
+      "simulationChanged": "Cambió los prompts por simular al mes de {from, plural, =-1 {el del plan} other {{from, number}}} a {to, plural, =-1 {el del plan} other {{to, number}}}"
     },
     "requestsLink": "Solicitudes",
-    "requestsOpen": "Solicitudes ({count})"
+    "requestsOpen": "Solicitudes ({count})",
+    "simulation": {
+      "title": "Prompts simulados",
+      "description": "Prompts que esta cuenta puede simular al mes, compartidos por sus marcas. No forman parte de su uso de IA.",
+      "used": "{used, number} de {limit, number} usados este mes · empieza de nuevo el {date} · coste para nosotros {cost}",
+      "monthly": "Al mes",
+      "planDefault": "Plan: {count, number}",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "invalid": "Introduce un número entero hasta {max, number}.",
+      "note": "Vale en todos los planes, más o menos que el plan. Déjalo vacío para usar el número del plan."
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "Cuentas",

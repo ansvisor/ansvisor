@@ -22,6 +22,7 @@ import {
 import {
   hasCustomers,
   isLive,
+  roomOf,
   type SimulationChoice,
   type SimulationRun,
 } from '@/lib/simulation/setup';
@@ -243,7 +244,7 @@ export function SimulationView() {
               <HistoryView
                 key={`${shown.brandId}:${shown.results?.run?.id}`}
                 brandId={shown.brandId}
-                limit={shown.setup?.ok ? shown.setup.setup.limit : 0}
+                limit={shown.setup?.ok ? roomOf(shown.setup.setup) : 0}
                 notDone={notDone}
                 onRest={() => {
                   setRedo(null);

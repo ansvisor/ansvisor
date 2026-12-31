@@ -23941,7 +23941,8 @@
     "startFailed": {
       "running": "Voor dit merk loopt al een simulatie. Laad de pagina opnieuw om die te zien.",
       "invalid": "Een gekozen prompt, platform of persona is er niet meer. Laad de pagina opnieuw en kies nog eens.",
-      "not_set_up": "Kies minstens één prompt om te starten."
+      "not_set_up": "Kies minstens één prompt om te starten.",
+      "limit": "Uw werkruimte heeft deze maand niet genoeg prompts over. Laad de pagina opnieuw om te zien hoeveel."
     },
     "run": {
       "preparing": "Uw agents worden klaargemaakt…",
@@ -23951,13 +23952,13 @@
       "leave": "U kunt deze pagina verlaten. Het gaat zonder u verder.",
       "failedTitle": "De laatste simulatie is niet voltooid.",
       "failed": {
-        "ai_budget": "Het AI-gebruik van uw abonnement voor deze maand is op. Wat gelezen is, blijft bewaard: na de verlenging gaat het daar verder.",
         "provider": "Te veel antwoorden konden niet worden gelezen. Probeer het over een paar minuten opnieuw: het gaat verder waar het stopte.",
         "no_answers": "Deze prompts hebben geen AI-antwoorden van de afgelopen 7 dagen. Kies andere of wacht op de volgende dagelijkse run.",
         "no_audience": "We konden voor deze prompts geen persona’s maken. Kies andere prompts en probeer het opnieuw.",
         "stopped": "De simulatie stopte halverwege. Start opnieuw: het gaat verder waar het was.",
         "failed": "Er ging iets mis. Start opnieuw: het gaat verder waar het was."
-      }
+      },
+      "notCounted": "Er zijn geen prompts van deze maand voor gebruikt."
     },
     "tabs": {
       "results": "Resultaten",
@@ -24754,6 +24755,14 @@
         "agents": "U, van 100 agents",
         "agentsRival": "Sterkste concurrent, van 100 agents"
       }
+    },
+    "allowance": {
+      "line": "{used, number} van {limit, number} prompts gebruikt deze maand, nog {left, number} over.",
+      "label": "Hoe prompts worden geteld",
+      "help": "Een prompt die één keer wordt gesimuleerd telt als één, op hoeveel AI-platforms ook. Een prompt zonder resultaat telt niet. Al uw merken delen het aantal. De telling begint opnieuw op {date}.",
+      "over": "U hebt {count, number} prompts gekozen en deze maand nog {left, number} over. Kies er minder of vraag ons om meer.",
+      "used": "U hebt alle {limit, number} prompts van deze maand gebruikt. De telling begint opnieuw op {date}. Hebt u er nu meer nodig, schrijf ons dan.",
+      "none": "Uw werkruimte heeft nog geen prompts om te simuleren. Schrijf ons om ze te krijgen."
     }
   },
   "citations": {
@@ -32659,10 +32668,22 @@
       "pitchExtended": "Pitchproject {brand} verlengd tot {date}",
       "pitchEnded": "Pitchproject {brand} beëindigd",
       "pitchDeleted": "Pitchproject {brand} verwijderd",
-      "planDefault": "de standaard van het abonnement"
+      "planDefault": "de standaard van het abonnement",
+      "simulationChanged": "Te simuleren prompts per maand gewijzigd van {from, plural, =-1 {die van het abonnement} other {{from, number}}} naar {to, plural, =-1 {die van het abonnement} other {{to, number}}}"
     },
     "requestsLink": "Aanvragen",
-    "requestsOpen": "Aanvragen ({count})"
+    "requestsOpen": "Aanvragen ({count})",
+    "simulation": {
+      "title": "Gesimuleerde prompts",
+      "description": "Prompts die dit account per maand mag simuleren, gedeeld door zijn merken. Geen deel van het AI-gebruik.",
+      "used": "{used, number} van {limit, number} gebruikt deze maand · begint opnieuw op {date} · kosten voor ons {cost}",
+      "monthly": "Per maand",
+      "planDefault": "Abonnement: {count, number}",
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "invalid": "Voer een geheel getal in tot {max, number}.",
+      "note": "Werkt op elk abonnement, meer of minder dan het abonnement. Laat leeg voor het aantal van het abonnement."
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "Accounts",

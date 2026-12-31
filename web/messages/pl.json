@@ -23935,7 +23935,8 @@
     "startFailed": {
       "running": "Dla tej marki trwa już symulacja. Odśwież stronę, aby ją zobaczyć.",
       "invalid": "Wybranego promptu, platformy lub persony już nie ma. Odśwież stronę i wybierz ponownie.",
-      "not_set_up": "Wybierz co najmniej jeden prompt, aby zacząć."
+      "not_set_up": "Wybierz co najmniej jeden prompt, aby zacząć.",
+      "limit": "W Twoim obszarze roboczym zostało za mało promptów na ten miesiąc. Odśwież stronę, aby zobaczyć ile."
     },
     "run": {
       "preparing": "Przygotowujemy Twoich agentów…",
@@ -23945,13 +23946,13 @@
       "leave": "Możesz opuścić tę stronę. Symulacja będzie trwać dalej.",
       "failedTitle": "Ostatnia symulacja nie została ukończona.",
       "failed": {
-        "ai_budget": "Limit użycia AI w Twoim planie na ten miesiąc został wyczerpany. To, co przeczytano, zostaje zachowane: po odnowieniu symulacja ruszy od tego miejsca.",
         "provider": "Nie udało się przeczytać zbyt wielu odpowiedzi. Spróbuj ponownie za kilka minut: symulacja ruszy od miejsca, w którym stanęła.",
         "no_answers": "Te prompty nie mają odpowiedzi AI z ostatnich 7 dni. Wybierz inne lub poczekaj na następne codzienne sprawdzenie.",
         "no_audience": "Nie udało się utworzyć person dla tych promptów. Wybierz inne i spróbuj ponownie.",
         "stopped": "Symulacja zatrzymała się w połowie. Uruchom ją ponownie: ruszy od tego samego miejsca.",
         "failed": "Coś poszło nie tak. Uruchom ją ponownie: ruszy od tego samego miejsca."
-      }
+      },
+      "notCounted": "Nie zużyła żadnego promptu z tego miesiąca."
     },
     "tabs": {
       "results": "Wyniki",
@@ -24748,6 +24749,14 @@
         "agents": "Ty, na 100 agentów",
         "agentsRival": "Najsilniejszy konkurent, na 100 agentów"
       }
+    },
+    "allowance": {
+      "line": "Prompty zużyte w tym miesiącu: {used, number} z {limit, number}. Zostało: {left, number}.",
+      "label": "Jak liczone są prompty",
+      "help": "Prompt zasymulowany raz liczy się jako jeden, niezależnie od liczby platform AI. Prompt bez wyniku się nie liczy. Wszystkie Twoje marki korzystają ze wspólnej liczby. Licznik zacznie od nowa {date}.",
+      "over": "Wybrane prompty: {count, number}, a w tym miesiącu zostało: {left, number}. Wybierz mniej albo poproś nas o więcej.",
+      "used": "Wszystkie prompty na ten miesiąc są zużyte ({limit, number}). Licznik zacznie od nowa {date}. Jeśli potrzebujesz więcej już teraz, napisz do nas.",
+      "none": "Twój obszar roboczy nie ma jeszcze promptów do symulacji. Napisz do nas, aby je otrzymać."
     }
   },
   "citations": {
@@ -32653,10 +32662,22 @@
       "pitchExtended": "Projekt pitch {brand} przedłużony do {date}",
       "pitchEnded": "Projekt pitch {brand} zakończony",
       "pitchDeleted": "Projekt pitch {brand} usunięty",
-      "planDefault": "wartość domyślna planu"
+      "planDefault": "wartość domyślna planu",
+      "simulationChanged": "Zmieniono liczbę promptów do symulacji miesięcznie z {from, plural, =-1 {domyślnej w planie} other {{from, number}}} na {to, plural, =-1 {domyślną w planie} other {{to, number}}}"
     },
     "requestsLink": "Prośby",
-    "requestsOpen": "Prośby ({count})"
+    "requestsOpen": "Prośby ({count})",
+    "simulation": {
+      "title": "Symulowane prompty",
+      "description": "Prompty, które to konto może zasymulować w miesiącu, wspólne dla jego marek. Nie wliczają się do użycia AI.",
+      "used": "Zużyte w tym miesiącu: {used, number} z {limit, number} · licznik zacznie od nowa {date} · nasz koszt {cost}",
+      "monthly": "Miesięcznie",
+      "planDefault": "Plan: {count, number}",
+      "save": "Zapisz",
+      "saved": "Zapisano.",
+      "invalid": "Wpisz liczbę całkowitą do {max, number}.",
+      "note": "Działa w każdym planie, więcej lub mniej niż w planie. Zostaw puste, aby użyć liczby z planu."
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "Konta",

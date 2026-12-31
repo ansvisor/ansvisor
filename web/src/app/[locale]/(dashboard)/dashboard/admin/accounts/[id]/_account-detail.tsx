@@ -77,7 +77,9 @@ import { SsoCard } from './_sso';
 import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
+import type { StaffSimulationState } from '@/lib/staff-simulation';
 import { PromptWritingCard } from './_prompt-writing';
+import { SimulationCard } from './_simulation';
 import { PitchProjectsCard } from './_pitch-projects';
 
 /** The limits the Now / After table compares, in the mockup's order. */
@@ -128,6 +130,7 @@ export function AccountDetailView({
   sso,
   pitches = [],
   promptWriting = null,
+  simulation = null,
   changes,
 }: {
   account: AccountDetail;
@@ -139,6 +142,8 @@ export function AccountDetailView({
   pitches?: StaffPitch[];
   /** The prompts AI writes for it, and staff's settings for them (00765). */
   promptWriting?: PromptWritingState | null;
+  /** Null while customer simulation is off. */
+  simulation?: StaffSimulationState | null;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -371,6 +376,7 @@ export function AccountDetailView({
       <DailyRunsCard accountId={account.id} planId={account.planId} state={dailyRuns} />
       <WeeklyTrackingCard accountId={account.id} planId={account.planId} state={weeklyTracking} />
       {promptWriting && <PromptWritingCard accountId={account.id} state={promptWriting} />}
+      {simulation && <SimulationCard accountId={account.id} state={simulation} />}
 
       <Card data-slot="staff-contract-plan">
         <CardHeader>
@@ -1118,6 +1124,13 @@ function ChangeLine({ change }: { change: StaffChange }) {
     return t('weeklyTrackingChanged', {
       from: side(before.weekly_tracking),
       to: side(after.weekly_tracking),
+    });
+  }
+  if (change.action === 'simulation_allowance_changed') {
+    const side = (value: unknown) => (typeof value === 'number' ? value : -1);
+    return t('simulationChanged', {
+      from: side(before.monthly_prompts),
+      to: side(after.monthly_prompts),
     });
   }
   if (change.action === 'prompt_writing_changed') {

@@ -22,8 +22,19 @@ import {
 import { MAX_NOTE, REQUEST_PERIODS, amountOf, type RequestPeriod } from '@/lib/purchase-requests';
 import { Choice } from './_choice';
 
-/** For someone who needs more questions than the plan holds: how many, and the team writes back. */
+/** For someone who needs more questions than the plan holds. */
 export function AskForMore({ brandId }: { brandId: string }) {
+  const t = useTranslations('simulation.more');
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-5 py-4 text-sm ring-1 ring-foreground/10">
+      <p className="min-w-0 flex-[1_1_12rem]">{t('ask')}</p>
+      <AskForMoreButton brandId={brandId} />
+    </div>
+  );
+}
+
+/** Asks how many are needed; the team writes back. */
+export function AskForMoreButton({ brandId }: { brandId: string }) {
   const t = useTranslations('simulation.more');
   const tFailure = useTranslations('apiFailure');
   const tReadOnly = useTranslations('readOnly.actions');
@@ -60,8 +71,7 @@ export function AskForMore({ brandId }: { brandId: string }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-5 py-4 text-sm ring-1 ring-foreground/10">
-      <p className="min-w-0 flex-[1_1_12rem]">{t('ask')}</p>
+    <>
       <Button variant="outline" onClick={() => show()}>
         {t('contact')}
       </Button>
@@ -144,6 +154,6 @@ export function AskForMore({ brandId }: { brandId: string }) {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

@@ -37,7 +37,7 @@ import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/wh
  * writes it, and its latest run read as the person, under row-level security.
  */
 
-type Refusal = 'running' | 'invalid' | 'not_set_up';
+type Refusal = 'running' | 'invalid' | 'not_set_up' | 'limit';
 /** Why customers aren't saved: someone else changed them, or they are gone. */
 type CustomersRefusal = 'invalid' | 'changed' | 'not_found';
 /** Why a try isn't kept: the result has as many as it can. */
@@ -46,6 +46,7 @@ const REFUSALS = new Set<unknown>([
   'running',
   'invalid',
   'not_set_up',
+  'limit',
   'changed',
   'not_found',
   'full',

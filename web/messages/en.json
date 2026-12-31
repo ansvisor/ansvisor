@@ -23920,7 +23920,8 @@
     "startFailed": {
       "running": "A simulation is already running for this brand. Reload the page to see it.",
       "invalid": "A prompt, platform or persona you picked is no longer there. Reload the page and pick again.",
-      "not_set_up": "Pick at least one prompt to start."
+      "not_set_up": "Pick at least one prompt to start.",
+      "limit": "Your workspace doesn't have enough prompts left this month. Reload the page to see how many."
     },
     "run": {
       "preparing": "Getting your agents ready…",
@@ -23930,13 +23931,13 @@
       "leave": "You can leave this page. It goes on without you.",
       "failedTitle": "The last simulation didn't finish.",
       "failed": {
-        "ai_budget": "Your plan's AI usage for this month is used up. What was read is kept, so it goes on from there once it renews.",
         "provider": "Too many answers couldn't be read. Try again in a few minutes: it goes on from where it stopped.",
         "no_answers": "These prompts have no AI answers from the last 7 days. Pick others, or wait for the next daily run.",
         "no_audience": "We couldn't make personas for these prompts. Pick other prompts and try again.",
         "stopped": "It stopped halfway. Start it again: it goes on from where it was.",
         "failed": "Something went wrong. Start it again: it goes on from where it was."
-      }
+      },
+      "notCounted": "It used none of this month's prompts."
     },
     "tabs": {
       "results": "Results",
@@ -24733,6 +24734,14 @@
         "agents": "You, of 100 agents",
         "agentsRival": "Strongest competitor, of 100 agents"
       }
+    },
+    "allowance": {
+      "line": "{used, number} of {limit, number} prompts used this month, {left, number} left.",
+      "label": "How prompts are counted",
+      "help": "One prompt simulated once counts as one, on however many AI platforms. A prompt without a result isn't counted. All your brands share the number. The count starts again on {date}.",
+      "over": "You picked {count, number} prompts and have {left, number} left this month. Pick fewer, or ask us for more.",
+      "used": "You've used all {limit, number} prompts for this month. The count starts again on {date}. If you need more now, contact us.",
+      "none": "Your workspace has no prompts to simulate yet. Contact us to get some."
     }
   },
   "citations": {
@@ -32636,10 +32645,22 @@
       "pitchExtended": "Pitch project {brand} extended until {date}",
       "pitchEnded": "Pitch project {brand} ended",
       "pitchDeleted": "Pitch project {brand} deleted",
-      "planDefault": "the plan default"
+      "planDefault": "the plan default",
+      "simulationChanged": "Changed prompts to simulate a month from {from, plural, =-1 {the plan’s} other {{from, number}}} to {to, plural, =-1 {the plan’s} other {{to, number}}}"
     },
     "requestsLink": "Requests",
-    "requestsOpen": "Requests ({count})"
+    "requestsOpen": "Requests ({count})",
+    "simulation": {
+      "title": "Simulated prompts",
+      "description": "Prompts this account may simulate a month, shared by its brands. Not part of its AI usage.",
+      "used": "{used, number} of {limit, number} used this month · starts again on {date} · cost to us {cost}",
+      "monthly": "A month",
+      "planDefault": "Plan: {count, number}",
+      "save": "Save",
+      "saved": "Saved.",
+      "invalid": "Enter a whole number up to {max, number}.",
+      "note": "Works on every plan, more or less than the plan’s. Leave it empty for the plan’s number."
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "Accounts",

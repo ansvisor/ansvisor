@@ -23934,7 +23934,8 @@
     "startFailed": {
       "running": "このブランドではすでにシミュレーションが進行中です。ページを再読み込みすると表示されます。",
       "invalid": "選んだPrompt、プラットフォーム、またはペルソナがなくなっています。ページを再読み込みして選び直してください。",
-      "not_set_up": "開始するには、Promptを1つ以上選んでください。"
+      "not_set_up": "開始するには、Promptを1つ以上選んでください。",
+      "limit": "このワークスペースの今月の残りプロンプトが足りません。ページを再読み込みすると残りの件数が表示されます。"
     },
     "run": {
       "preparing": "エージェントを準備しています…",
@@ -23944,13 +23945,13 @@
       "leave": "このページを離れても、シミュレーションは続きます。",
       "failedTitle": "前回のシミュレーションは完了しませんでした。",
       "failed": {
-        "ai_budget": "今月のプランのAI使用量を使い切りました。読み終えた分は保存されており、更新後に続きから再開します。",
         "provider": "読み取れない回答が多すぎました。数分後にもう一度お試しください。止まったところから再開します。",
         "no_answers": "これらのPromptには、過去7日間のAI回答がありません。別のPromptを選ぶか、次の毎日の実行をお待ちください。",
         "no_audience": "これらのPromptではペルソナを作れませんでした。別のPromptを選んで、もう一度お試しください。",
         "stopped": "途中で止まりました。もう一度開始すると、続きから再開します。",
         "failed": "問題が発生しました。もう一度開始すると、続きから再開します。"
-      }
+      },
+      "notCounted": "今月のプロンプトは使われていません。"
     },
     "tabs": {
       "results": "結果",
@@ -24747,6 +24748,14 @@
         "agents": "あなた（エージェント100人中）",
         "agentsRival": "最も強い競合（エージェント100人中）"
       }
+    },
+    "allowance": {
+      "line": "今月は{limit, number}件中{used, number}件のプロンプトを使用、残り{left, number}件です。",
+      "label": "プロンプトの数え方",
+      "help": "1つのプロンプトを1回シミュレーションすると、AIプラットフォームの数にかかわらず1件と数えます。結果が出なかったプロンプトは数えません。件数はすべてのブランドで共有します。{date}に数え直します。",
+      "over": "{count, number}件のプロンプトを選びましたが、今月の残りは{left, number}件です。数を減らすか、追加をご依頼ください。",
+      "used": "今月の{limit, number}件のプロンプトをすべて使いました。{date}に数え直します。今すぐ必要な場合はお問い合わせください。",
+      "none": "このワークスペースには、シミュレーションできるプロンプトがまだありません。ご希望の場合はお問い合わせください。"
     }
   },
   "citations": {
@@ -32652,10 +32661,22 @@
       "pitchExtended": "ピッチプロジェクト{brand}を{date}まで延長",
       "pitchEnded": "ピッチプロジェクト{brand}を終了",
       "pitchDeleted": "ピッチプロジェクト{brand}を削除",
-      "planDefault": "プランのデフォルト"
+      "planDefault": "プランのデフォルト",
+      "simulationChanged": "月あたりのシミュレーション可能Prompt数を{from, plural, =-1 {プランのデフォルト} other {{from, number}}}から{to, plural, =-1 {プランのデフォルト} other {{to, number}}}に変更"
     },
     "requestsLink": "リクエスト",
-    "requestsOpen": "リクエスト（{count}）"
+    "requestsOpen": "リクエスト（{count}）",
+    "simulation": {
+      "title": "シミュレーションしたPrompt",
+      "description": "このアカウントが1か月にシミュレーションできるPrompt数です。ブランド間で共有し、AI使用量には含まれません。",
+      "used": "今月{used, number} / {limit, number}件使用 · {date}にリセット · 当社のコスト {cost}",
+      "monthly": "月あたり",
+      "planDefault": "プラン：{count, number}",
+      "save": "保存",
+      "saved": "保存しました。",
+      "invalid": "{max, number}以下の整数を入力してください。",
+      "note": "どのプランでも、プランより多くも少なくも設定できます。空欄にするとプランの数になります。"
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "アカウント",

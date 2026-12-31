@@ -133,6 +133,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff account page (00765): staff set how many prompts AI writes for a workspace.
   'staff-prompt-writing.ts:savePromptWriting':
     'Ansvisor staff only (STAFF_EMAILS): the monthly allowance of prompts AI writes for a workspace, extra for the month, or writing off; a column the client may not write',
+  'staff-simulation.ts:saveSimulationAllowance':
+    'sets how many prompts a workspace may simulate a month, also a read-only one (00823)',
   // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
   'staff-brand-stop.ts:setBrandStopped':
     'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',

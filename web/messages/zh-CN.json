@@ -23889,7 +23889,8 @@
     "startFailed": {
       "running": "该品牌已有模拟正在进行。重新加载页面即可查看。",
       "invalid": "您选择的某个 Prompt、平台或画像已不存在。请重新加载页面后重新选择。",
-      "not_set_up": "请至少选择一个 Prompt 再开始。"
+      "not_set_up": "请至少选择一个 Prompt 再开始。",
+      "limit": "您的工作区本月剩余的提示词不足。重新加载页面即可查看剩余数量。"
     },
     "run": {
       "preparing": "正在准备您的智能体…",
@@ -23899,13 +23900,13 @@
       "leave": "您可以离开此页面，模拟会继续进行。",
       "failedTitle": "最近一次模拟未能完成。",
       "failed": {
-        "ai_budget": "您的方案本月 AI 用量已用完。已阅读的内容会保留，续期后将从中断处继续。",
         "provider": "有太多回答无法读取。请几分钟后重试：会从中断处继续。",
         "no_answers": "这些 Prompt 在过去 7 天内没有 AI 回答。请选择其他 Prompt，或等待下一次每日运行。",
         "no_audience": "我们无法为这些 Prompt 创建画像。请选择其他 Prompt 后重试。",
         "stopped": "模拟中途停止。请重新启动：会从中断处继续。",
         "failed": "出了点问题。请重新启动：会从中断处继续。"
-      }
+      },
+      "notCounted": "没有使用本月的任何提示词。"
     },
     "tabs": {
       "results": "结果",
@@ -24702,6 +24703,14 @@
         "agents": "您（100 个智能体中）",
         "agentsRival": "最强竞品（100 个智能体中）"
       }
+    },
+    "allowance": {
+      "line": "本月已使用 {used, number} / {limit, number} 个提示词，剩余 {left, number} 个。",
+      "label": "提示词如何计数",
+      "help": "一个提示词模拟一次计为 1 个，与 AI 平台数量无关。没有得出结果的提示词不计数。所有品牌共用这个数量。{date} 重新开始计数。",
+      "over": "您选择了 {count, number} 个提示词，本月还剩 {left, number} 个。请减少选择，或向我们申请更多。",
+      "used": "您已用完本月的 {limit, number} 个提示词。{date} 重新开始计数。如果现在就需要更多，请联系我们。",
+      "none": "您的工作区还没有可模拟的提示词。请联系我们获取。"
     }
   },
   "citations": {
@@ -32607,10 +32616,22 @@
       "pitchExtended": "提案项目 {brand} 已延期至 {date}",
       "pitchEnded": "提案项目 {brand} 已结束",
       "pitchDeleted": "提案项目 {brand} 已删除",
-      "planDefault": "方案默认值"
+      "planDefault": "方案默认值",
+      "simulationChanged": "已将每月可模拟的 Prompt 从{from, plural, =-1 {方案默认} other {{from, number}}}更改为{to, plural, =-1 {方案默认} other {{to, number}}}"
     },
     "requestsLink": "请求",
-    "requestsOpen": "请求（{count}）"
+    "requestsOpen": "请求（{count}）",
+    "simulation": {
+      "title": "模拟的 Prompt",
+      "description": "此账户每月可模拟的 Prompt 数量，由其品牌共用，不计入 AI 用量。",
+      "used": "本月已使用 {used, number} / {limit, number} 个 · {date} 重新计数 · 我们的成本 {cost}",
+      "monthly": "每月",
+      "planDefault": "方案：{count, number}",
+      "save": "保存",
+      "saved": "已保存。",
+      "invalid": "请输入不超过 {max, number} 的整数。",
+      "note": "适用于所有方案，可多于或少于方案的数量。留空则使用方案的数量。"
+    }
   },
   "staffTrackingHealth": {
     "accountsLink": "账户",
