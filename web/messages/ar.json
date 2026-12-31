@@ -652,6 +652,25 @@
       "trial": "فترة تجريبية",
       "change": "لتغيير خطتك، تواصل معنا.",
       "pending": "يجري تأكيد الدفع. تُفتح خطتك فور تأكيد Stripe."
+    },
+    "trial": {
+      "text": "أعدّ فريق Ansvisor هذا العمل من أجلك.",
+      "daysLeft": "{count, plural, =0 {تنتهي الفترة التجريبية اليوم.} one {بقي يوم واحد.} two {بقي يومان.} few {بقيت # أيام.} many {بقي # يومًا.} other {بقي # يوم.}}",
+      "daily": "تصل إجراءات وإشارات جديدة كل يوم عند بدء خطتك.",
+      "mine": "ما تبقى لي",
+      "about": "هذه الأعداد للفترة التجريبية كلها ولا تتجدد.",
+      "left": "بقي {left, number} من {limit, number}",
+      "used": "{right}: بقي {count, number}",
+      "started": "بدأت خطتك. التنزيلات والإجراءات اليومية متاحة الآن.",
+      "rights": {
+        "tracked": "الـ Prompts المتتبَّعة في آن واحد",
+        "addedPrompts": "الـ Prompts المضافة",
+        "promptSuggestions": "اقتراحات الـ Prompts",
+        "contentSuggestions": "اقتراحات المحتوى",
+        "contents": "المحتوى المكتوب",
+        "audits": "عمليات تدقيق الصفحات",
+        "chatQuestions": "أسئلة Chat"
+      }
     }
   },
   "readOnly": {

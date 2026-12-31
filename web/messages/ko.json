@@ -652,6 +652,25 @@
       "trial": "체험",
       "change": "플랜을 변경하려면 문의해 주세요.",
       "pending": "결제를 확인하는 중입니다. Stripe에서 확인되는 대로 플랜이 열립니다."
+    },
+    "trial": {
+      "text": "Ansvisor 팀이 고객님을 위해 준비한 작업입니다.",
+      "daysLeft": "{count, plural, =0 {체험이 오늘 끝납니다.} other {#일 남았습니다.}}",
+      "daily": "플랜이 시작되면 새로운 액션과 시그널이 매일 제공됩니다.",
+      "mine": "남은 사용량",
+      "about": "체험 전체에 해당하며 갱신되지 않습니다.",
+      "left": "{limit, number}개 중 {left, number}개 남음",
+      "used": "{right}: {count, number}개 남음",
+      "started": "플랜이 시작되었습니다. 다운로드와 매일의 액션을 이용할 수 있습니다.",
+      "rights": {
+        "tracked": "동시에 추적하는 프롬프트",
+        "addedPrompts": "추가한 프롬프트",
+        "promptSuggestions": "프롬프트 제안",
+        "contentSuggestions": "콘텐츠 제안",
+        "contents": "작성한 콘텐츠",
+        "audits": "페이지 감사",
+        "chatQuestions": "Chat 질문"
+      }
     }
   },
   "readOnly": {

@@ -63,6 +63,7 @@ import { UpgradeDialogProvider } from '@/components/providers/upgrade-dialog-pro
 import { DemoBrandProvider } from '@/components/providers/demo-brand-provider';
 import { ReadOnlyBanner } from '@/components/billing/read-only-banner';
 import { DemoBanner } from '@/components/billing/demo-banner';
+import { HandedOverTrialBanner } from '@/components/billing/handed-over-trial-banner';
 import { NoCardTrialBanner } from '@/components/billing/no-card-trial-banner';
 import { PlanEndsBanner } from '@/components/billing/plan-ends-banner';
 import { PausedBrandBanner } from '@/components/layout/paused-brand-banner';
@@ -626,6 +627,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                     <ReadOnlyBanner />
                                     <PlanEndsBanner />
                                     <NoCardTrialBanner />
+                                    <HandedOverTrialBanner />
                                     <DemoBanner />
                                     <PausedBrandBanner />
                                     <PitchBrandBanner />

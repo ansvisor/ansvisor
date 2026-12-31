@@ -652,6 +652,25 @@
       "trial": "Trial",
       "change": "To change your plan, contact us.",
       "pending": "Your payment is being confirmed. Your plan opens as soon as Stripe confirms it."
+    },
+    "trial": {
+      "text": "The Ansvisor team prepared this work for you.",
+      "daysLeft": "{count, plural, =0 {Your trial ends today.} one {# day left.} other {# days left.}}",
+      "daily": "New actions and signals come every day once your plan starts.",
+      "mine": "What I have left",
+      "about": "These are for the whole trial. They don’t renew.",
+      "left": "{left, number} of {limit, number} left",
+      "used": "{right}: {count, number} left",
+      "started": "Your plan started. Downloads and daily actions are open now.",
+      "rights": {
+        "tracked": "Prompts tracked at once",
+        "addedPrompts": "Prompts added",
+        "promptSuggestions": "Prompt suggestions",
+        "contentSuggestions": "Content suggestions",
+        "contents": "Contents written",
+        "audits": "Page audits",
+        "chatQuestions": "Chat questions"
+      }
     }
   },
   "readOnly": {

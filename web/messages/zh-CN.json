@@ -652,6 +652,25 @@
       "trial": "试用",
       "change": "如需更改套餐，请联系我们。",
       "pending": "正在确认您的付款。Stripe 确认后，套餐会立即开通。"
+    },
+    "trial": {
+      "text": "这项工作由 Ansvisor 团队为您准备。",
+      "daysLeft": "{count, plural, =0 {试用今天结束。} other {还剩 # 天。}}",
+      "daily": "套餐开始后，每天都会有新的行动和信号。",
+      "mine": "我的剩余额度",
+      "about": "适用于整个试用期，不会续期。",
+      "left": "{limit, number} 个中剩余 {left, number} 个",
+      "used": "{right}：剩余 {count, number}",
+      "started": "您的套餐已开始。下载和每日行动现已开放。",
+      "rights": {
+        "tracked": "同时跟踪的 Prompt",
+        "addedPrompts": "添加的 Prompt",
+        "promptSuggestions": "Prompt 建议",
+        "contentSuggestions": "内容建议",
+        "contents": "撰写的内容",
+        "audits": "页面审核",
+        "chatQuestions": "Chat 提问"
+      }
     }
   },
   "readOnly": {

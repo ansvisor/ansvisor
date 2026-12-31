@@ -652,6 +652,25 @@
       "trial": "トライアル",
       "change": "プランの変更はお問い合わせください。",
       "pending": "お支払いを確認中です。Stripeで確認され次第、プランが開きます。"
+    },
+    "trial": {
+      "text": "この内容は、Ansvisorチームがお客様のために準備しました。",
+      "daysLeft": "{count, plural, =0 {トライアルは本日終了します。} other {残り#日です。}}",
+      "daily": "プランが始まると、新しいアクションとシグナルが毎日届きます。",
+      "mine": "残りの利用枠",
+      "about": "トライアル全体の枠で、更新されません。",
+      "left": "{limit, number}のうち残り{left, number}",
+      "used": "{right}：残り{count, number}",
+      "started": "プランが始まりました。ダウンロードと毎日のアクションが使えます。",
+      "rights": {
+        "tracked": "同時に追跡するPrompt",
+        "addedPrompts": "追加したPrompt",
+        "promptSuggestions": "Promptの提案",
+        "contentSuggestions": "コンテンツの提案",
+        "contents": "作成したコンテンツ",
+        "audits": "ページ監査",
+        "chatQuestions": "Chatの質問"
+      }
     }
   },
   "readOnly": {
