@@ -86,6 +86,8 @@ export type Feature = (typeof FEATURES)[number];
 export type PlanId = 'self_hosted' | 'starter' | 'growth' | 'enterprise';
 
 export interface PlanLimits {
+  /** A trial Ansvisor gave the account by hand (lib/account-trial.ts); absent on every plan. */
+  trial?: AccountTrial;
   maxBrands: number;
   maxPrompts: number;
   maxPlatforms: number;

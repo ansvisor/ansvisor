@@ -302,6 +302,7 @@
     "firstIn": "C'est la première réponse à ce prompt sur {platform} à {location}, il n'y a donc encore rien à comparer."
   },
   "serverErrors": {
+    "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
     "invalid": "La demande n'a pas abouti : un élément n'est pas valide. Vérifiez-le et réessayez.",
     "too_large": "C'est trop volumineux. Essayez avec quelque chose de plus petit.",
     "too_long": "C'est trop long. Raccourcissez le texte et réessayez.",
@@ -6934,6 +6935,7 @@
         "unreadable": "Votre clé {provider} enregistrée ne peut plus être lue."
       },
       "rateHour": "Vous envoyez beaucoup de messages. Attendez quelques minutes, puis réessayez.",
+      "trialQuestions": "Vous avez posé toutes les questions de votre essai. Contactez-nous pour en obtenir plus.",
       "rateDay": "Vous avez envoyé tous vos messages du jour. Le chat sera de nouveau disponible demain.",
       "notWaiting": "Cette exécution n'attend plus de réponse.",
       "answered": "Cette question a déjà reçu une réponse.",
@@ -14808,6 +14810,7 @@
         },
         "reasons": {
           "ai_budget": "La consommation IA de ce mois est épuisée.",
+          "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
           "team_ai_share": "La part de consommation IA de votre équipe est épuisée.",
           "no_subscription": "Le forfait n'est pas actif.",
           "no_access": "La personne qui l'a demandé n'a plus accès."
@@ -15346,6 +15349,7 @@
         "startAgent": "Démarrer l'agent",
         "agentErrors": {
           "ai_budget": "L'utilisation de l'IA pour ce mois-ci est épuisée, l'agent n'a donc pas démarré. Le brouillon se trouve dans la Bibliothèque pour que vous puissiez l'écrire.",
+          "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
           "no_subscription": "L'agent nécessite un abonnement actif et n'a donc pas démarré. Le brouillon se trouve dans la Bibliothèque pour que vous puissiez l'écrire.",
           "writing": "L'agent travaille déjà sur ce brouillon.",
           "org_writing": "L'agent est en train de rédiger un autre brouillon de votre équipe et n'a donc pas démarré. Le brouillon se trouve dans la Bibliothèque pour que vous puissiez l'écrire.",
@@ -15589,6 +15593,7 @@
         "dismiss": "Fermer",
         "errors": {
           "ai_budget": "Le quota d'utilisation IA de ce mois-ci est épuisé, l'agent n'a donc pas démarré.",
+          "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
           "no_subscription": "L'agent nécessite un abonnement actif. Choisissez un forfait dans Paramètres › Facturation.",
           "writing": "L'agent travaille déjà sur ce brouillon.",
           "org_writing": "L'agent rédige un autre brouillon de votre équipe. Réessayez dans une minute ou deux.",
@@ -31824,7 +31829,42 @@
         "has_members": "Quelqu’un est déjà dans ce compte. Cette personne invite les autres elle-même."
       }
     },
+    "access": {
+      "title": "Ce que ce compte peut faire",
+      "levels": {
+        "read_only": "Lecture seule",
+        "trial": "Droits d’essai",
+        "full": "Tout"
+      },
+      "about": {
+        "read_only": "Ses membres peuvent ouvrir toutes les pages, mais rien ne s’exécute ni ne change.",
+        "trial": "Tout le produit, avec les nombres ci-dessous pour l’essai entier. Ils ne se renouvellent pas.",
+        "full": "Rien n’est restreint : les limites propres au compte s’appliquent."
+      },
+      "rights": {
+        "tracked": "Prompts suivis à la fois",
+        "addedPrompts": "Prompts ajoutés",
+        "promptSuggestions": "Suggestions de prompts",
+        "contentSuggestions": "Suggestions de contenu",
+        "contents": "Contenus rédigés",
+        "audits": "Audits de pages",
+        "chatQuestions": "Questions dans le chat",
+        "aiUsd": "Limite de coût IA ($)"
+      },
+      "open": {
+        "exports": "Téléchargements et exports de données",
+        "api": "API, MCP et intégrations",
+        "agents": "Agents qui s’exécutent seuls",
+        "daily": "Nouvelles actions et nouveaux signaux chaque jour",
+        "weeklyAudit": "Audit hebdomadaire automatique"
+      },
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "invalidRight": "{right} : saisissez un nombre entier jusqu’à {max, number}.",
+      "notByHand": "Seuls les comptes Enterprise créés à la main ont ce réglage."
+    },
     "log": {
+      "accessChanged": "Droits du compte passés de {from} à {to}",
       "brandMovedOut": "{brand} transférée vers un autre compte",
       "brandMovedIn": "{brand} reçue d’un autre compte",
       "title": "Modifications de l'équipe interne",

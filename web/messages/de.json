@@ -302,6 +302,7 @@
     "firstIn": "Dies ist die erste Antwort auf diesen Prompt bei {platform} in {location}, daher gibt es noch nichts zu vergleichen."
   },
   "serverErrors": {
+    "trial_right": "Sie haben dieses Recht in Ihrer Testphase aufgebraucht. Kontaktieren Sie uns für mehr.",
     "invalid": "Das hat nicht geklappt: Eine Angabe ist ungültig. Prüfen Sie sie und versuchen Sie es erneut.",
     "too_large": "Das ist zu groß. Versuchen Sie es mit einer kleineren Datei.",
     "too_long": "Das ist zu lang. Kürzen Sie den Text und versuchen Sie es erneut.",
@@ -6934,6 +6935,7 @@
         "unreadable": "Ihr gespeicherter {provider}-Schlüssel kann nicht mehr gelesen werden."
       },
       "rateHour": "Sie senden sehr viele Anfragen. Bitte warten Sie einige Minuten und versuchen Sie es dann erneut.",
+      "trialQuestions": "Sie haben alle Fragen Ihrer Testphase gestellt. Kontaktieren Sie uns für mehr.",
       "rateDay": "Sie haben Ihr heutiges Nachrichtenlimit erreicht. Morgen können Sie weitere Nachrichten senden.",
       "notWaiting": "Dieser Durchlauf wartet nicht mehr auf eine Antwort.",
       "answered": "Diese Frage wurde bereits beantwortet.",
@@ -14808,6 +14810,7 @@
         },
         "reasons": {
           "ai_budget": "Das KI-Guthaben dieses Monats ist aufgebraucht.",
+          "trial_right": "Sie haben dieses Recht in Ihrer Testphase aufgebraucht. Kontaktieren Sie uns für mehr.",
           "team_ai_share": "Der KI-Anteil Ihres Teams ist aufgebraucht.",
           "no_subscription": "Der Tarif ist nicht aktiv.",
           "no_access": "Die anfragende Person hat keinen Zugriff mehr."
@@ -15346,6 +15349,7 @@
         "startAgent": "Agenten starten",
         "agentErrors": {
           "ai_budget": "Das KI-Nutzungskontingent für diesen Monat ist aufgebraucht, daher wurde der Agent nicht gestartet. Der Entwurf liegt in der Bibliothek für Sie bereit.",
+          "trial_right": "Sie haben dieses Recht in Ihrer Testphase aufgebraucht. Kontaktieren Sie uns für mehr.",
           "no_subscription": "Der Agent erfordert ein aktives Abonnement, daher wurde er nicht gestartet. Der Entwurf liegt in der Bibliothek für Sie bereit.",
           "writing": "Der Agent arbeitet bereits an diesem Entwurf.",
           "org_writing": "Der Agent verfasst derzeit einen anderen Entwurf Ihres Teams, daher wurde er nicht gestartet. Der Entwurf liegt in der Bibliothek für Sie bereit.",
@@ -15589,6 +15593,7 @@
         "dismiss": "Schließen",
         "errors": {
           "ai_budget": "Das KI-Guthaben für diesen Monat ist aufgebraucht, daher wurde der Agent nicht gestartet.",
+          "trial_right": "Sie haben dieses Recht in Ihrer Testphase aufgebraucht. Kontaktieren Sie uns für mehr.",
           "no_subscription": "Der Agent erfordert ein aktives Abonnement. Wählen Sie einen Tarif unter Einstellungen › Abrechnung.",
           "writing": "Der Agent arbeitet bereits an diesem Entwurf.",
           "org_writing": "Der Agent verfasst gerade einen anderen Entwurf Ihres Teams. Versuchen Sie es in ein oder zwei Minuten erneut.",
@@ -31824,7 +31829,42 @@
         "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein."
       }
     },
+    "access": {
+      "title": "Was dieses Konto darf",
+      "levels": {
+        "read_only": "Nur lesen",
+        "trial": "Testrechte",
+        "full": "Alles"
+      },
+      "about": {
+        "read_only": "Alle Seiten lassen sich öffnen, aber nichts läuft oder ändert sich.",
+        "trial": "Das ganze Produkt, mit den Zahlen unten für die gesamte Testphase. Sie erneuern sich nicht.",
+        "full": "Nichts ist gesperrt: Es gelten die eigenen Limits des Kontos."
+      },
+      "rights": {
+        "tracked": "Gleichzeitig getrackte Prompts",
+        "addedPrompts": "Hinzugefügte Prompts",
+        "promptSuggestions": "Prompt-Vorschläge",
+        "contentSuggestions": "Content-Vorschläge",
+        "contents": "Geschriebene Inhalte",
+        "audits": "Seiten-Audits",
+        "chatQuestions": "Chat-Fragen",
+        "aiUsd": "KI-Kostenlimit ($)"
+      },
+      "open": {
+        "exports": "Daten-Downloads und Exporte",
+        "api": "API, MCP und Integrationen",
+        "agents": "Selbstständig laufende Agenten",
+        "daily": "Täglich neue Aktionen und Signale",
+        "weeklyAudit": "Automatisches wöchentliches Audit"
+      },
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "invalidRight": "{right}: Geben Sie eine ganze Zahl bis {max, number} ein.",
+      "notByHand": "Diese Einstellung gibt es nur für manuell eingerichtete Enterprise-Konten."
+    },
     "log": {
+      "accessChanged": "Kontorechte von {from} auf {to} geändert",
       "brandMovedOut": "{brand} an ein anderes Konto übergeben",
       "brandMovedIn": "{brand} von einem anderen Konto erhalten",
       "title": "Interne Änderungen",

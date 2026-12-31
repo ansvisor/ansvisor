@@ -302,6 +302,7 @@
     "firstIn": "Dit is het eerste antwoord op deze prompt op {platform} in {location}, dus er is nog niets om te vergelijken."
   },
   "serverErrors": {
+    "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
     "invalid": "Dat is niet gelukt: er is iets ongeldig. Controleer het en probeer het opnieuw.",
     "too_large": "Dat is te groot. Probeer iets kleiners.",
     "too_long": "Dat is te lang. Kort het in en probeer het opnieuw.",
@@ -6930,6 +6931,7 @@
         "unreadable": "Uw opgeslagen {provider}-sleutel kan niet meer worden gelezen."
       },
       "rateHour": "U verstuurt erg veel. Wacht een paar minuten en probeer het opnieuw.",
+      "trialQuestions": "U hebt alle vragen van uw proefperiode gesteld. Neem contact met ons op voor meer.",
       "rateDay": "U heeft het maximale aantal berichten voor vandaag bereikt. Morgen kunt u weer chatten.",
       "notWaiting": "Deze run wacht niet meer op een antwoord.",
       "answered": "Deze vraag is al beantwoord.",
@@ -14804,6 +14806,7 @@
         },
         "reasons": {
           "ai_budget": "Het AI-verbruik van deze maand is op.",
+          "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
           "team_ai_share": "Het aandeel van uw team in het AI-verbruik is op.",
           "no_subscription": "Het abonnement is niet actief.",
           "no_access": "De aanvrager heeft geen toegang meer."
@@ -15342,6 +15345,7 @@
         "startAgent": "Start de agent",
         "agentErrors": {
           "ai_budget": "Het AI-verbruik voor deze maand is op, dus de agent is niet gestart. Het concept staat in de Bibliotheek zodat u het zelf kunt schrijven.",
+          "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
           "no_subscription": "De agent heeft een actief abonnement nodig en is daarom niet gestart. Het concept staat in de Bibliotheek zodat u het zelf kunt schrijven.",
           "writing": "De agent werkt al aan dit concept.",
           "org_writing": "De agent schrijft al een ander concept van uw team en is daarom niet gestart. Het concept staat in de Bibliotheek zodat u het zelf kunt schrijven.",
@@ -15585,6 +15589,7 @@
         "dismiss": "Sluiten",
         "errors": {
           "ai_budget": "Het AI-tegoed voor deze maand is op, waardoor de agent niet kon starten.",
+          "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
           "no_subscription": "De agent vereist een actief abonnement. Kies een abonnement via Instellingen › Facturatie.",
           "writing": "De agent werkt al aan dit concept.",
           "org_writing": "De agent schrijft momenteel aan een ander concept van uw team. Probeer het over een minuut of twee opnieuw.",
@@ -31820,7 +31825,42 @@
         "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit."
       }
     },
+    "access": {
+      "title": "Wat dit account kan",
+      "levels": {
+        "read_only": "Alleen lezen",
+        "trial": "Proefrechten",
+        "full": "Alles"
+      },
+      "about": {
+        "read_only": "Iedereen kan alle pagina’s openen, maar er draait of verandert niets.",
+        "trial": "Het hele product, met de aantallen hieronder voor de hele proefperiode. Ze worden niet vernieuwd.",
+        "full": "Niets is beperkt: de eigen limieten van het account gelden."
+      },
+      "rights": {
+        "tracked": "Prompts tegelijk gevolgd",
+        "addedPrompts": "Toegevoegde prompts",
+        "promptSuggestions": "Promptsuggesties",
+        "contentSuggestions": "Contentsuggesties",
+        "contents": "Geschreven content",
+        "audits": "Pagina-audits",
+        "chatQuestions": "Chatvragen",
+        "aiUsd": "Limiet AI-kosten ($)"
+      },
+      "open": {
+        "exports": "Gegevens downloaden en exporteren",
+        "api": "API, MCP en integraties",
+        "agents": "Agents die vanzelf draaien",
+        "daily": "Elke dag nieuwe acties en signalen",
+        "weeklyAudit": "Automatische wekelijkse audit"
+      },
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "invalidRight": "{right}: voer een geheel getal tot {max, number} in.",
+      "notByHand": "Alleen handmatig ingestelde Enterprise-accounts hebben deze instelling."
+    },
     "log": {
+      "accessChanged": "Accountrechten gewijzigd van {from} naar {to}",
       "brandMovedOut": "{brand} overgedragen aan een ander account",
       "brandMovedIn": "{brand} ontvangen van een ander account",
       "title": "Wijzigingen door medewerkers",

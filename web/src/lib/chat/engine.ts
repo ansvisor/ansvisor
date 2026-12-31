@@ -15,6 +15,7 @@ import { PLANS } from '@/config/plans';
 import type { UiLocale } from '@/i18n/locales';
 import { personTimeZone } from '@/lib/account-time-zone';
 import type { AiProvider } from '@/lib/agent/providers';
+import { TRIAL_RIGHT, trialQuestionRoom } from '@/lib/account-trial-room';
 import { hasBrandAccess } from '@/lib/brand-access';
 import { searchHelp } from '@/lib/help/search';
 import { platformName } from '@/lib/signals/names';
@@ -963,6 +964,11 @@ async function startChatRunIn(
       'rate_limited',
       t(decision.reason === 'day' ? 'error.rateDay' : 'error.rateHour'),
     );
+  }
+
+  // A trial given by hand answers so many questions in all (lib/account-trial.ts).
+  if ((await trialQuestionRoom(ctx.plan.limits, actor.organizationId)) === 0) {
+    return failure(403, TRIAL_RIGHT, t('error.trialQuestions'));
   }
 
   // The files go with the message only when each is the person's own, up,

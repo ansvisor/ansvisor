@@ -302,6 +302,7 @@
     "firstIn": "Esta es la primera respuesta a este prompt en {platform} en {location}, así que aún no hay nada que comparar."
   },
   "serverErrors": {
+    "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
     "invalid": "No se pudo completar: algo no es válido. Revíselo e inténtelo de nuevo.",
     "too_large": "Es demasiado grande. Pruebe con algo más pequeño.",
     "too_long": "Es demasiado largo. Acórtelo e inténtelo de nuevo.",
@@ -6928,6 +6929,7 @@
         "unreadable": "Ya no se puede leer su clave de {provider} guardada."
       },
       "rateHour": "Está enviando demasiados mensajes. Espere unos minutos y vuelva a intentarlo.",
+      "trialQuestions": "Ya ha hecho todas las preguntas de su prueba. Contáctenos para obtener más.",
       "rateDay": "Ha enviado todos los mensajes de hoy. Podrá enviar más mañana.",
       "notWaiting": "Esta ejecución ya no está esperando una respuesta.",
       "answered": "Esta pregunta ya se ha respondido.",
@@ -14802,6 +14804,7 @@
         },
         "reasons": {
           "ai_budget": "Se agotó el uso de IA de este mes.",
+          "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
           "team_ai_share": "Se agotó la parte del uso de IA de su equipo.",
           "no_subscription": "El plan no está activo.",
           "no_access": "La persona que lo pidió ya no tiene acceso."
@@ -15340,6 +15343,7 @@
         "startAgent": "Iniciar el agente",
         "agentErrors": {
           "ai_budget": "Se ha agotado el uso de IA de este mes, por lo que el agente no se inició. El borrador está en la Biblioteca para que lo redacte.",
+          "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
           "no_subscription": "El agente necesita una suscripción activa, por lo que no se inició. El borrador está en la Biblioteca para que lo redacte.",
           "writing": "El agente ya está trabajando en este borrador.",
           "org_writing": "El agente está redactando otro borrador de su equipo, por lo que no se inició. El borrador está en la Biblioteca para que lo redacte.",
@@ -15583,6 +15587,7 @@
         "dismiss": "Cerrar",
         "errors": {
           "ai_budget": "Se ha agotado el uso de IA de este mes, por lo que el agente no se inició.",
+          "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
           "no_subscription": "El agente necesita una suscripción activa. Elija un plan en Configuración › Facturación.",
           "writing": "El agente ya está trabajando en este borrador.",
           "org_writing": "El agente está redactando otro borrador de su equipo. Inténtelo de nuevo en un minuto o dos.",
@@ -31818,7 +31823,42 @@
         "has_members": "Ya hay alguien en esta cuenta. Esa persona invita a los demás."
       }
     },
+    "access": {
+      "title": "Qué puede hacer esta cuenta",
+      "levels": {
+        "read_only": "Solo lectura",
+        "trial": "Derechos de prueba",
+        "full": "Todo"
+      },
+      "about": {
+        "read_only": "Su equipo puede abrir todas las páginas, pero nada se ejecuta ni cambia.",
+        "trial": "El producto completo, con los números de abajo para toda la prueba. No se renuevan.",
+        "full": "Nada está restringido: se aplican los límites propios de la cuenta."
+      },
+      "rights": {
+        "tracked": "Prompts seguidos a la vez",
+        "addedPrompts": "Prompts añadidos",
+        "promptSuggestions": "Sugerencias de prompts",
+        "contentSuggestions": "Sugerencias de contenido",
+        "contents": "Contenidos escritos",
+        "audits": "Auditorías de páginas",
+        "chatQuestions": "Preguntas en el chat",
+        "aiUsd": "Límite de coste de IA ($)"
+      },
+      "open": {
+        "exports": "Descargas y exportaciones de datos",
+        "api": "API, MCP e integraciones",
+        "agents": "Agentes que se ejecutan solos",
+        "daily": "Acciones y señales nuevas cada día",
+        "weeklyAudit": "Auditoría semanal automática"
+      },
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "invalidRight": "{right}: introduzca un número entero de hasta {max, number}.",
+      "notByHand": "Solo las cuentas Enterprise creadas a mano tienen este ajuste."
+    },
     "log": {
+      "accessChanged": "Se cambió lo que puede hacer la cuenta de {from} a {to}",
       "brandMovedOut": "{brand} se traspasó a otra cuenta",
       "brandMovedIn": "{brand} llegó de otra cuenta",
       "title": "Cambios del equipo interno",

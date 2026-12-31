@@ -302,6 +302,7 @@
     "firstIn": "这是 {platform}（{location}）上此 Prompt 的第一条回答，暂时没有可比较的内容。"
   },
   "serverErrors": {
+    "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
     "invalid": "提交未成功：其中有内容无效。请检查后重试。",
     "too_large": "内容过大,请尝试缩小后重试。",
     "too_long": "内容过长,请缩短后重试。",
@@ -6878,6 +6879,7 @@
         "unreadable": "已保存的 {provider} Key 无法再读取。"
       },
       "rateHour": "您发送的消息过于频繁。请等待几分钟后再发送。",
+      "trialQuestions": "您已用完试用中的全部提问。如需更多，请联系我们。",
       "rateDay": "您已达今日消息发送上限。Chat 明天可以继续接收消息。",
       "notWaiting": "此运行已不再等待回复。",
       "answered": "该问题已回答。",
@@ -14752,6 +14754,7 @@
         },
         "reasons": {
           "ai_budget": "本月的 AI 用量已用完。",
+          "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
           "team_ai_share": "您团队的 AI 用量份额已用完。",
           "no_subscription": "套餐未生效。",
           "no_access": "发起人已无访问权限。"
@@ -15290,6 +15293,7 @@
         "startAgent": "启动 Agent",
         "agentErrors": {
           "ai_budget": "本月的 AI 用量已耗尽，因此 Agent 未能启动。草稿已存入素材库，您可以自行撰写。",
+          "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
           "no_subscription": "Agent 需要有效订阅才能运行，因此未能启动。草稿已存入素材库，您可以自行撰写。",
           "writing": "Agent 已在处理此草稿。",
           "org_writing": "Agent 正在撰写您团队的另一份草稿，因此未能启动。草稿已存入素材库，您可以自行撰写。",
@@ -15533,6 +15537,7 @@
         "dismiss": "关闭",
         "errors": {
           "ai_budget": "本月的 AI 用量已耗尽，Agent 未启动。",
+          "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
           "no_subscription": "使用 Agent 需要有效的订阅。请在“设置 › 账单”中选择方案。",
           "writing": "Agent 已在处理此草稿。",
           "org_writing": "Agent 正在撰写您团队的另一篇草稿。请在一两分钟后重试。",
@@ -31768,7 +31773,42 @@
         "has_members": "此账户中已有成员，其他人由该成员邀请。"
       }
     },
+    "access": {
+      "title": "此账户可以做什么",
+      "levels": {
+        "read_only": "只读",
+        "trial": "试用额度",
+        "full": "全部"
+      },
+      "about": {
+        "read_only": "成员可以打开所有页面，但不会运行或更改任何内容。",
+        "trial": "可使用完整产品，下面的数量为整个试用期的总数，不会重置。",
+        "full": "没有限制，仅适用账户自身的上限。"
+      },
+      "rights": {
+        "tracked": "同时跟踪的 Prompt",
+        "addedPrompts": "添加的 Prompt",
+        "promptSuggestions": "Prompt 建议",
+        "contentSuggestions": "内容建议",
+        "contents": "撰写的内容",
+        "audits": "页面审计",
+        "chatQuestions": "聊天提问",
+        "aiUsd": "AI 费用上限（$）"
+      },
+      "open": {
+        "exports": "数据下载和导出",
+        "api": "API、MCP 和集成",
+        "agents": "自动运行的智能体",
+        "daily": "每天生成新的行动和信号",
+        "weeklyAudit": "每周自动审计"
+      },
+      "save": "保存",
+      "saved": "已保存。",
+      "invalidRight": "{right}：请输入不超过 {max, number} 的整数。",
+      "notByHand": "只有手动创建的 Enterprise 账户才有此设置。"
+    },
     "log": {
+      "accessChanged": "账户权限已从{from}改为{to}",
       "brandMovedOut": "已将 {brand} 移交到其他账户",
       "brandMovedIn": "已从其他账户接收 {brand}",
       "title": "员工操作记录",

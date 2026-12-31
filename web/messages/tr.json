@@ -302,6 +302,7 @@
     "firstIn": "Bu, bu Prompt'a {platform} üzerinde {location} konumunda verilen ilk yanıt; henüz karşılaştıracak bir şey yok."
   },
   "serverErrors": {
+    "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
     "invalid": "İşlem tamamlanamadı: girdiğiniz bilgilerden biri geçerli değil. Kontrol edip tekrar deneyin.",
     "too_large": "Bu çok büyük. Daha küçük bir şey deneyin.",
     "too_long": "Bu çok uzun. Kısaltıp tekrar deneyin.",
@@ -6922,6 +6923,7 @@
         "unreadable": "Kayıtlı {provider} anahtarınız artık okunamıyor."
       },
       "rateHour": "Çok sık gönderim yapıyorsunuz. Birkaç dakika bekleyip tekrar gönderin.",
+      "trialQuestions": "Denemenizdeki bütün soruları sordunuz. Daha fazlası için bize yazın.",
       "rateDay": "Bugünün mesaj limitine ulaştınız. Sohbet yarın daha fazlasını kabul edecek.",
       "notWaiting": "Bu işlem artık bir yanıt beklemiyor.",
       "answered": "Bu soru zaten yanıtlandı.",
@@ -14796,6 +14798,7 @@
         },
         "reasons": {
           "ai_budget": "Bu ayın AI kullanımı bitti.",
+          "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
           "team_ai_share": "Ekibinizin AI kullanım payı bitti.",
           "no_subscription": "Plan etkin değil.",
           "no_access": "İsteyen kişinin artık erişimi yok."
@@ -15334,6 +15337,7 @@
         "startAgent": "Ajanı başlat",
         "agentErrors": {
           "ai_budget": "Bu ayın AI kullanım kotası dolduğu için ajan başlatılamadı. Taslak, yazmanız için Kütüphane'de.",
+          "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
           "no_subscription": "Ajan için aktif bir abonelik gerekiyor, bu nedenle başlatılamadı. Taslak, yazmanız için Kütüphane'de.",
           "writing": "Ajan zaten bu taslak üzerinde çalışıyor.",
           "org_writing": "Ajan ekibinizin başka bir taslağını yazdığı için başlatılamadı. Taslak, yazmanız için Kütüphane'de.",
@@ -15577,6 +15581,7 @@
         "dismiss": "Kapat",
         "errors": {
           "ai_budget": "Bu ayın AI kullanım kotası dolduğu için ajan başlatılamadı.",
+          "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
           "no_subscription": "Ajan için aktif bir abonelik gerekiyor. Ayarlar › Faturalandırma bölümünden bir plan seçin.",
           "writing": "Ajan zaten bu taslak üzerinde çalışıyor.",
           "org_writing": "Ajan ekibinizin başka bir taslağını yazıyor. Bir iki dakika içinde tekrar deneyin.",
@@ -31812,7 +31817,42 @@
         "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder."
       }
     },
+    "access": {
+      "title": "Bu hesap neler yapabilir?",
+      "levels": {
+        "read_only": "Salt okunur",
+        "trial": "Deneme hakları",
+        "full": "Tam kullanım"
+      },
+      "about": {
+        "read_only": "Hesaptakiler bütün sayfaları açabilir, ama hiçbir şey çalışmaz ve değişmez.",
+        "trial": "Ürünün tamamı açıktır. Aşağıdaki sayılar bütün deneme içindir, yenilenmez.",
+        "full": "Hiçbir şey kısıtlı değil, yalnız hesabın kendi sınırları geçerli."
+      },
+      "rights": {
+        "tracked": "Aynı anda takip edilen prompt",
+        "addedPrompts": "Eklenen prompt",
+        "promptSuggestions": "Prompt önerisi",
+        "contentSuggestions": "İçerik önerisi",
+        "contents": "Yazılan içerik",
+        "audits": "Sayfa denetimi",
+        "chatQuestions": "Chat sorusu",
+        "aiUsd": "Yapay zekâ maliyet sınırı ($)"
+      },
+      "open": {
+        "exports": "Veri indirme ve dışa aktarma",
+        "api": "API, MCP ve entegrasyonlar",
+        "agents": "Kendiliğinden çalışan ajanlar",
+        "daily": "Her gün yeni aksiyon ve sinyal",
+        "weeklyAudit": "Kendiliğinden haftalık denetim"
+      },
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "invalidRight": "{right}: en fazla {max, number} olan bir tam sayı girin.",
+      "notByHand": "Bu ayar yalnız elle açılmış Enterprise hesaplarda var."
+    },
     "log": {
+      "accessChanged": "Hesabın yapabilecekleri {from} seçeneğinden {to} seçeneğine alındı",
       "brandMovedOut": "{brand} başka bir hesaba devredildi",
       "brandMovedIn": "{brand} başka bir hesaptan geldi",
       "title": "Personel değişiklikleri",
