@@ -2,12 +2,14 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { InfoTip } from '@/components/settings/info-tip';
+import { platformLabel } from '@/config/platform-labels';
 import type { Comparison, ResultRow } from '@/lib/simulation/results';
+import { orderPlatforms } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 
 /** How the results shown stand against the run before, in counts. */
 export function CompareSummary({
-  comparison: { finishedAt, results },
+  comparison: { finishedAt, results, platforms },
   rows,
 }: {
   comparison: Comparison;
@@ -17,7 +19,8 @@ export function CompareSummary({
   const format = useFormatter();
   const changes = rows.flatMap((r) => (results[r.id] ? [results[r.id]!.change] : []));
   const count = (is: (change: number) => boolean) => format.number(changes.filter(is).length);
-  const left = rows.length - changes.length;
+  const other = rows.flatMap((r) => (platforms[r.id] ? [platforms[r.id]] : []));
+  const left = rows.length - changes.length - other.length;
   const day = format.dateTime(new Date(finishedAt), {
     day: 'numeric',
     month: 'long',
@@ -43,6 +46,16 @@ export function CompareSummary({
         </span>
         <InfoTip label={t('start')} text={t('help')} />
       </p>
+      {other.length > 0 && (
+        <p className="text-muted-foreground">
+          {t('platforms', {
+            count: format.number(other.length),
+            platforms: orderPlatforms([...new Set(other.flat())])
+              .map((id) => platformLabel(id))
+              .join(', '),
+          })}
+        </p>
+      )}
       {left > 0 && (
         <p className="text-muted-foreground">{t('left', { count: format.number(left) })}</p>
       )}

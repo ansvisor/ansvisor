@@ -63,6 +63,21 @@ describe('readWhatIf', () => {
     expect(JSON.stringify(found)).not.toContain('7.123');
   });
 
+  it('judges a price against the budget of the real answers, never one moved by the try', async () => {
+    const answers = [[rival, brand('c2', { price: 90 }), brand('b1', { price: 100 })]];
+    const askWith = (budget, more = {}) =>
+      ask(
+        answers,
+        { price: 400 },
+        { audience: { needs: NEEDS, personas: [{ ...PERSONA, budget, ...more }], choice: 'buy' } },
+      );
+    const worked = await askWith(95, { workedOut: true });
+    expect(worked.after).toEqual((await askWith(95)).after);
+    expect(worked.priceEffect).toBeLessThan(0);
+    // What the prices with 400 among them would have given.
+    expect(worked.after).not.toEqual((await askWith(400)).after);
+  });
+
   it('adds up: ticking a change moves the result by what it said', async () => {
     const first = await ask([[rival, weak]]);
     const one = first.options.find((o) => o.id === 'need:fit');

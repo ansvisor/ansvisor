@@ -24535,6 +24535,7 @@
       "with": "Compared with {day}.",
       "counts": "Rose: {up}. Fell: {down}. Unclear: {unclear}.",
       "left": "Not compared: {count}. They weren't in that simulation, or their personas or our rules have changed since.",
+      "platforms": "Not compared: {count}. Read in only one of the two simulations: {platforms}. Other AI answers bring other prices, and your personas' budgets come from those.",
       "unclear": "Unclear",
       "help": "The same personas read the AI answers of both dates. A difference counts from 5 points, and only where the two likely ranges are apart."
     },

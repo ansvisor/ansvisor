@@ -24556,6 +24556,7 @@
       "with": "Vergeleken met {day}.",
       "counts": "Gestegen: {up}. Gedaald: {down}. Onduidelijk: {unclear}.",
       "left": "Niet vergeleken: {count}. Ze zaten niet in die simulatie, of hun persona’s of onze regels zijn sindsdien veranderd.",
+      "platforms": "Niet vergeleken: {count}. Gelezen in maar een van de twee simulaties: {platforms}. Andere AI-antwoorden geven andere prijzen, en daaruit komen de budgetten van je persona’s.",
       "unclear": "Onduidelijk",
       "help": "Dezelfde persona’s lezen de AI-antwoorden van beide datums. Een verschil telt vanaf 5 punten, en alleen als de twee waarschijnlijke bereiken los van elkaar liggen."
     },

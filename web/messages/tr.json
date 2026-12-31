@@ -24548,6 +24548,7 @@
       "with": "{day} tarihli simülasyona göre.",
       "counts": "Yükselen: {up}. Düşen: {down}. Belirsiz: {unclear}.",
       "left": "Karşılaştırılmayan: {count}. O simülasyonda yoktular ya da personaları veya kurallarımız o günden beri değişti.",
+      "platforms": "Karşılaştırılmayan: {count}. İki simülasyondan yalnızca birinde okunan: {platforms}. Farklı yanıtlarda farklı fiyatlar olur, personalarınızın bütçesi de o fiyatlardan çıkar.",
       "unclear": "Belirsiz",
       "help": "Aynı personalar iki tarihteki AI yanıtlarını okur. Fark, en az 5 puansa ve iki olası aralık birbirinden ayrıysa sayılır."
     },

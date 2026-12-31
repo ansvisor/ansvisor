@@ -106,6 +106,8 @@ export function summaryOf({ input, answers, decisions, stage, ownId, opened }, k
     ),
     why: explain(decisions, stage, ownId, k),
     audience: audienceKey(input),
+    // Some budgets come from the prices of the platforms read (compare.js).
+    workedOut: input.personas.some((p) => p.workedOut),
     // Those who ended up with the brand, by their number.
     chose: decisions
       .filter((d) => keptBrands(d, stage, k).includes(ownId))

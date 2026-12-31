@@ -229,26 +229,28 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, keep, 
 /**
  * Each group's audience in its country's money (money.js), with a budget for
  * each persona: the amount given in that currency, else one from the prices in
- * the audience's own answers there. Another country's are of another market.
+ * that prompt's own answers there, on every platform read. Never another
+ * prompt's: its result would move with what else the run has.
  */
 function priced(audiences, groups, prompts) {
-  const of = (group) => audienceFor(audiences, prompts.get(group.promptId).topic_id);
   const made = new Map();
-  return (group) => {
-    const audience = of(group);
-    if (!made.has(audience)) made.set(audience, new Map());
-    const byRegion = made.get(audience);
-    if (!byRegion.has(group.region)) {
+  return ({ promptId, region }) => {
+    const unit = unitId(promptId, region);
+    if (!made.has(unit)) {
+      const { needs, personas, choice } = audienceFor(audiences, prompts.get(promptId).topic_id);
       const answers = groups
-        .filter((g) => g.region === group.region && of(g) === audience)
+        .filter((g) => g.promptId === promptId && g.region === region)
         .flatMap((g) => g.answers);
-      const { choice } = audience;
-      const needs = needsIn(audience.needs, group.region);
-      const personas = personasIn(audience.personas, audience.needs, group.region);
-      const prices = brandPrices(answers.map((a) => a.brands));
-      byRegion.set(group.region, { needs, choice, personas: withBudgets(personas, prices) });
+      made.set(unit, {
+        needs: needsIn(needs, region),
+        choice,
+        personas: withBudgets(
+          personasIn(personas, needs, region),
+          brandPrices(answers.map((a) => a.brands)),
+        ),
+      });
     }
-    return byRegion.get(group.region);
+    return made.get(unit);
   };
 }
 

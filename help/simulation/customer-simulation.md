@@ -64,7 +64,7 @@ What matters to them is a fixed list, worked out from your prompts. Changes coun
 ## Prices and currencies
 Where price matters to your customers, each country counts in its own currency: Türkiye in TRY, Germany in EUR. We never convert an amount.
 
-You can give a persona the most it would pay. Open the **Personas** tab, press **Edit** and write the amount. If your prompts are tracked in countries with other currencies, press **Add** beside the currency and give an amount for it too. An amount counts only in countries with that currency. Where you leave it empty, we work one out from the prices in that country's answers, if there are enough of them.
+You can give a persona the most it would pay. Open the **Personas** tab, press **Edit** and write the amount. If your prompts are tracked in countries with other currencies, press **Add** beside the currency and give an amount for it too. An amount counts only in countries with that currency. Where you leave it empty, we work one out from the prices in that prompt's own answers in that country. If fewer than three brands have a price there, that persona has no budget for the prompt.
 
 Some answers give a price in another currency, or with a sign that doesn't say which one, like $ in Canada. We don't guess: that price counts as not known. The prompt's page and the report say so.
 
@@ -91,7 +91,7 @@ Under it is what your page says, where we could read it: what isn't on it, what 
 The effect counts only if the answers pick it up and the AI recommends you. It is not a promise.
 
 ## Comparing with the simulation before
-Press **Compare with the one before** to see what rose and fell since your previous simulation. Only the same prompts on the same AI platforms, read by the same personas, are compared; the line on top says how many were left out. A change counts from 5 points, and only when the two likely ranges are apart. Everything else is **Unclear**.
+Press **Compare with the one before** to see what rose and fell since your previous simulation. Only the same prompts on the same AI platforms, read by the same personas, are compared; the lines on top say how many were left out. If we worked out a persona's budget and you read other AI platforms this time, that prompt is left out too, and you see which platforms. A change counts from 5 points, and only when the two likely ranges are apart. Everything else is **Unclear**.
 
 The button appears after your second simulation.
 

@@ -24560,6 +24560,7 @@
       "with": "Verglichen mit dem {day}.",
       "counts": "Gestiegen: {up}. Gefallen: {down}. Unklar: {unclear}.",
       "left": "Nicht verglichen: {count}. Sie waren in jener Simulation nicht dabei, oder ihre Personas oder unsere Regeln haben sich seitdem geändert.",
+      "platforms": "Nicht verglichen: {count}. Nur in einer der beiden Simulationen gelesen: {platforms}. Andere KI-Antworten nennen andere Preise, und daraus ergeben sich die Budgets Ihrer Personas.",
       "unclear": "Unklar",
       "help": "Dieselben Personas lesen die KI-Antworten beider Tage. Ein Unterschied zählt ab 5 Punkten und nur, wenn die beiden wahrscheinlichen Bereiche getrennt liegen."
     },

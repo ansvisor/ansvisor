@@ -24556,6 +24556,7 @@
       "with": "Confronto con il {day}.",
       "counts": "In aumento: {up}. In calo: {down}. Incerti: {unclear}.",
       "left": "Non confrontati: {count}. Non erano in quella simulazione, oppure le personas o le nostre regole sono cambiate da allora.",
+      "platforms": "Non confrontati: {count}. Letto in una sola delle due simulazioni: {platforms}. Altre risposte dell'AI portano altri prezzi, e da quelli vengono i budget delle tue personas.",
       "unclear": "Incerto",
       "help": "Le stesse personas leggono le risposte dell’IA di entrambe le date. Una differenza conta da 5 punti e solo se i due intervalli probabili sono separati."
     },

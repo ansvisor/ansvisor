@@ -139,15 +139,20 @@ export function inCountry(results: SimulationResults, region: string): Simulatio
 export const RESULT_VIEWS = ['prompts', 'topics', 'personas', 'pages'] as const;
 export type ResultView = (typeof RESULT_VIEWS)[number];
 
-/** Where the results stand: kept while another tab is open. */
 /** The latest run against the one before it (server lib/simulation/compare.js). */
 export interface Comparison {
   runId: string;
   finishedAt: string;
   /** By the latest run's results; null for one that can't be compared. A change of 0 could be chance. */
   results: Record<string, { was: number; change: number } | null>;
+  /**
+   * Those not compared because of it: the AI platforms read in one run alone,
+   * where a persona's budget comes from the prices of the platforms read.
+   */
+  platforms: Record<string, string[]>;
 }
 
+/** Where the results stand: kept while another tab is open. */
 export interface ResultPlace {
   view: ResultView;
   /** The country; null for the one with the most results. */

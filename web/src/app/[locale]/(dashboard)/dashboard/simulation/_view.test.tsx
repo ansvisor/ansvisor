@@ -798,6 +798,7 @@ it('compares with the simulation before, and tells chance from change', async ()
     runId: 'r1',
     finishedAt: '2026-12-02T10:00:00Z',
     results: { x1: { was: 5, change: 15 }, x2: { was: 38, change: 0 }, x3: null },
+    platforms: {},
   });
   await press('Compare with the one before');
   expect(text()).toContain('Compared with December 2, 2026.');
@@ -805,6 +806,22 @@ it('compares with the simulation before, and tells chance from change', async ()
   expect(text()).toContain('+15');
   await press('Stop comparing');
   expect(text()).not.toContain('+15');
+});
+
+it('says which AI platforms keep a result from being compared', async () => {
+  const outcome = results([row('x1'), row('x2', { platform: 'gemini-web' })]);
+  outcome.run!.before = '2026-12-02T10:00:00Z';
+  actions.getSimulationComparison.mockResolvedValue({
+    runId: 'r1',
+    finishedAt: '2026-12-02T10:00:00Z',
+    results: { x1: null, x2: null },
+    platforms: { x1: ['gemini-web'] },
+  });
+  await show({ outcome });
+  await press('Compare with the one before');
+  expect(text()).toContain('Not compared: 1. Read in only one of the two simulations: Gemini.');
+  // The other one for the usual reasons.
+  expect(text()).toContain("Not compared: 1. They weren't in that simulation");
 });
 
 it('offers no comparison after the first simulation', async () => {

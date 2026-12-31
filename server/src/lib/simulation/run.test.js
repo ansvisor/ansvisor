@@ -249,6 +249,83 @@ describe('runSimulation', () => {
     expect(predictions()[0].audience.personas.map((p) => p.budget)).toEqual([150, null]);
   });
 
+  describe("a budget from the prompt's own answers", () => {
+    /** Each prompt's answers have prices of their own. */
+    const pricesOf = (times) =>
+      deps.read.mockImplementation(async (job) => {
+        const by = times[/Answer (\w+)/.exec(JSON.stringify(job))[1]] ?? 1;
+        const brands = notes.map((b) => ({ ...b, price: b.price * by }));
+        return { brands, usage: null, modelId: 'm' };
+      });
+    const fresh = () => {
+      db.tables.simulation_readings = [];
+      db.tables.simulation_predictions = [];
+    };
+
+    it('gives a prompt the same result alone and with others', async () => {
+      pricesOf({ 3: 40 });
+      await go();
+      const together = predictions().filter((p) => p.prompt_id === 'p1');
+      const other = predictions().find((p) => p.prompt_id === 'p2');
+      expect(together[0].audience.personas[0].budget).toBe(150);
+      expect(other.audience.personas[0].budget).toBe(6000);
+      fresh();
+      db.tables.simulation_prompts = [prompt('p1')];
+      await go();
+      const of = ({ platform, shares, outcomes, range_low, range_high, audience, summary }) => ({
+        platform,
+        shares,
+        outcomes,
+        range_low,
+        range_high,
+        audience,
+        summary,
+      });
+      expect(together).toHaveLength(2);
+      expect(predictions().map(of)).toEqual(together.map(of));
+    });
+
+    it('stays comparable when new answers have other prices', async () => {
+      const { readComparison } = await import('./compare.js');
+      await go();
+      const [first] = db.tables.simulation_runs;
+      first.finished_at = '2026-12-01T00:00:00Z';
+      db.tables.simulation_readings = [];
+      pricesOf({ 1: 2, 2: 2, 3: 2 });
+      await go();
+      expect(new Set(predictions().map((p) => p.audience.personas[0].budget))).toEqual(
+        new Set([150, 300]),
+      );
+      // As the columns of the comparison are read.
+      predictions().forEach((p, i) =>
+        Object.assign(p, {
+          id: `x${i}`,
+          readers: p.summary.audience,
+          workedOut: p.summary.workedOut,
+        }),
+      );
+      expect(predictions().every((p) => p.workedOut)).toBe(true);
+      const { results, platforms } = await readComparison({ id: 'b1' }, { db });
+      expect(Object.keys(results)).toHaveLength(3);
+      expect(Object.values(results)).not.toContain(null);
+      expect(platforms).toEqual({});
+    });
+
+    it('is none with prices for fewer than three brands, and no price is over it', async () => {
+      deps.read.mockResolvedValue({
+        brands: notes.map((b, i) => ({ ...b, price: i < 2 ? b.price : null })),
+        usage: null,
+        modelId: 'm',
+      });
+      await go();
+      for (const { audience: used, summary } of predictions()) {
+        expect(used.personas.map((p) => p.budget)).toEqual([null, null]);
+        expect(summary.workedOut).toBe(false);
+        expect(summary.why.reasons.map((r) => r.key)).not.toContain('over');
+      }
+    });
+  });
+
   it('takes the same personas for the same, whatever budget the prices give them', async () => {
     const readers = async (times, budgets = {}) => {
       deps.read.mockResolvedValue({

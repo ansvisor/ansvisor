@@ -24554,6 +24554,7 @@
       "with": "Comparado con el {day}.",
       "counts": "Suben: {up}. Bajan: {down}. Sin claridad: {unclear}.",
       "left": "Sin comparar: {count}. No estaban en esa simulación, o sus personas o nuestras reglas han cambiado desde entonces.",
+      "platforms": "Sin comparar: {count}. Leído en solo una de las dos simulaciones: {platforms}. Otras respuestas de la IA traen otros precios, y de ahí salen los presupuestos de sus personas.",
       "unclear": "No está claro",
       "help": "Las mismas personas leen las respuestas de IA de ambas fechas. Una diferencia cuenta a partir de 5 puntos y solo si los dos rangos probables están separados."
     },

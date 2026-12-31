@@ -61,6 +61,7 @@ it('says what rose and fell since the run before, and no more than the ranges al
       d2: { was: 20, change: 0 },
       e2: { was: 20, change: 0 },
     },
+    platforms: {},
   });
   expect(JSON.stringify(found)).not.toContain('7.123');
 });
@@ -84,4 +85,29 @@ it('needs a finished run before the latest, of the same brand', async () => {
   expect(await read([], [latest])).toBeNull();
   expect(await read([], [latest, run('r0', '2026-12-01', { status: 'failed' })])).toBeNull();
   expect(await read([], [latest, run('r9', '2026-12-01', { brand_id: 'b2' })])).toBeNull();
+});
+
+it('names the platforms read in one run alone, where a budget came from their prices', async () => {
+  const both = (runId, share, platforms, over) =>
+    platforms.map((platform) =>
+      row(`${runId}-${platform}`, runId, 'q1', share, { platform, ...over }),
+    );
+  const between = async (over) => {
+    const found = await read([
+      ...both('r1', 20, ['chatgpt-web', 'gemini-web'], over),
+      ...both('r2', 60, ['chatgpt-web', 'grok-web'], over),
+      // Another country's platforms say nothing of this one.
+      row('de1', 'r1', 'q1', 20, { region: 'DE', ...over }),
+      row('de2', 'r2', 'q1', 60, { region: 'DE', ...over }),
+    ]);
+    expect(found.results.de2).toEqual({ was: 20, change: 40 });
+    expect(found.results['r2-grok-web']).toBeNull();
+    return [found.results['r2-chatgpt-web'], found.platforms];
+  };
+  expect(await between({ workedOut: true })).toEqual([
+    null,
+    { 'r2-chatgpt-web': ['gemini-web', 'grok-web'] },
+  ]);
+  // With amounts given by a person, or no budget at all, the platforms don't matter.
+  expect(await between({ workedOut: false })).toEqual([{ was: 20, change: 40 }, {}]);
 });
