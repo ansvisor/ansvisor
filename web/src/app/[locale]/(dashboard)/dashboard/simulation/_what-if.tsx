@@ -125,7 +125,7 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
     const need = detail.needs.find((n) => `need:${n.id}` === id);
     return t('options.need', { need: need?.label ?? '' });
   };
-  // Isolated, so the sign stays before the number in a right-to-left language.
+  // Isolated, so the sign stays before the number in an RTL language.
   const effect = (count: number) =>
     count === 0
       ? t('noEffect')
