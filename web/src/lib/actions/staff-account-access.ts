@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { isSubscriptionActive } from '@/config/plans';
 import { isChatStaff } from '@/lib/chat/staff';
+import { handOverEnded, handOverOf } from '@/lib/hand-over';
 import { isUuid } from '@/lib/staff-accounts';
 import { accessColumns, accessOf, parseAccess } from '@/lib/staff-account-access';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -11,10 +12,10 @@ import { createClient } from '@/lib/supabase/server';
 /** Why it was refused, as the page words it. */
 export type AccountAccessResult =
   | { ok: true }
-  | { ok: false; reason: 'invalid' | 'not_found' | 'not_by_hand' };
+  | { ok: false; reason: 'invalid' | 'not_found' | 'not_by_hand' | 'days_over' };
 
 /**
- * Sets what an account set up by hand may do: read only, a trial's rights or
+ * Sets what an account set up by hand may do: closed, read only, a trial's rights or
  * everything (lib/staff-account-access.ts). Only an Enterprise account
  * without a contract plan or a Stripe subscription: any other plan's limits
  * and state are Stripe's.
@@ -50,11 +51,16 @@ export async function saveAccountAccess(
   const now = new Date();
   const active = isSubscriptionActive(org.subscription_status);
   const before = accessOf(org, active);
-  const opens = access.level !== 'read_only';
+  const opens = access.level === 'trial' || access.level === 'full';
+  const columns = accessColumns(org, access, now);
+  // Counted from the first sign-in: so few days would end it at once.
+  if (handOverEnded(handOverOf(columns.plan_overrides), now.getTime())) {
+    return { ok: false, reason: 'days_over' };
+  }
   const { error: writeError } = await supabaseAdmin
     .from('organizations')
     .update({
-      ...accessColumns(org, access, now),
+      ...columns,
       ...(opens
         ? { subscription_status: 'active', staff_stopped_at: null, staff_stopped_status: null }
         : active

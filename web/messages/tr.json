@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} henüz açık değil",
+      "title": "Bu hesap henüz açık değil",
+      "body": "Sizin için hazırlıyoruz. Bir sorunuz varsa bize yazın.",
+      "contact": "Bize yazın",
+      "signOut": "Çıkış yap"
+    },
+    "readOnly": {
+      "text": "Bu çalışmayı Ansvisor ekibi sizin için hazırladı. Her şeyi okuyabilirsiniz; ekleme ve çalıştırma bir planla açılır.",
+      "contact": "Bize yazın"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Deneme süreniz bitti; çalışma alanınızda takip durdu.",
@@ -31821,11 +31834,13 @@
     "access": {
       "title": "Bu hesap neler yapabilir?",
       "levels": {
+        "closed": "Kapalı",
         "read_only": "Salt okunur",
         "trial": "Deneme hakları",
         "full": "Tam kullanım"
       },
       "about": {
+        "closed": "Hesaptakiler giremez; henüz açılmadığını yazan bir not görürler.",
         "read_only": "Hesaptakiler bütün sayfaları açabilir, ama hiçbir şey çalışmaz ve değişmez.",
         "trial": "Ürünün tamamı açıktır. Aşağıdaki sayılar bütün deneme içindir, yenilenmez.",
         "full": "Hiçbir şey kısıtlı değil, yalnız hesabın kendi sınırları geçerli."
@@ -31850,7 +31865,15 @@
       "save": "Kaydet",
       "saved": "Kaydedildi.",
       "invalidRight": "{right}: en fazla {max, number} olan bir tam sayı girin.",
-      "notByHand": "Bu ayar yalnız elle açılmış Enterprise hesaplarda var."
+      "notByHand": "Bu ayar yalnız elle açılmış Enterprise hesaplarda var.",
+      "days": "Deneme kaç gün açık kalsın",
+      "noEnd": "Süresiz",
+      "endsOn": "{date} günü biter.",
+      "endedOn": "{date} günü bitti. Yeniden açmak için daha çok gün verin.",
+      "openedOn": "Müşteri {date} günü açtı.",
+      "notOpened": "Müşterinin ilk girişinden sayılır.",
+      "invalidDays": "En fazla {max, number} olan bir gün sayısı girin; süresiz olsun isterseniz boş bırakın.",
+      "daysOver": "Bu günler çoktan doldu. Daha çok gün verin ya da süresiz olması için boş bırakın."
     },
     "log": {
       "accessChanged": "Hesabın yapabilecekleri {from} seçeneğinden {to} seçeneğine alındı",

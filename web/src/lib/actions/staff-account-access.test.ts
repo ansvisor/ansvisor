@@ -38,6 +38,7 @@ const access = (level: string) => ({
   level,
   rights: Object.fromEntries(TRIAL_RIGHTS.map((r) => [r.key, r.preset])),
   closed: [...TRIAL_CLOSED],
+  days: 14,
 });
 
 beforeEach(() => {
@@ -75,6 +76,18 @@ describe('saveAccountAccess', () => {
       action: 'account_access_changed',
       details: { before: { access: 'read_only' }, after: { access: 'trial' } },
     });
+  });
+
+  it('says so when the days given are already over, and changes nothing', async () => {
+    const handOver = { access: 'trial', days: 14, opened: '2026-01-01T00:00:00Z', until: null };
+    state.org = { ...state.org, plan_overrides: { handOver } };
+    expect(await saveAccountAccess(ORG, access('trial'))).toEqual({
+      ok: false,
+      reason: 'days_over',
+    });
+    expect(state.updates).toEqual([]);
+    expect(await saveAccountAccess(ORG, access('closed'))).toEqual({ ok: true });
+    expect(state.updates[0]).toMatchObject({ plan_overrides: { handOver: { access: 'closed' } } });
   });
 
   it('makes a running account read only, as staff’s stop does', async () => {

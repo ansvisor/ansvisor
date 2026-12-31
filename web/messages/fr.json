@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} n’est pas encore ouvert",
+      "title": "Ce compte n’est pas encore ouvert",
+      "body": "Nous le préparons pour vous. Contactez-nous si vous avez une question.",
+      "contact": "Nous contacter",
+      "signOut": "Se déconnecter"
+    },
+    "readOnly": {
+      "text": "L’équipe Ansvisor a préparé ce travail pour vous. Vous pouvez tout lire ; l’ajout et l’exécution s’ouvrent avec un forfait.",
+      "contact": "Nous contacter"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Votre essai gratuit est terminé : le suivi est arrêté dans votre espace de travail.",
@@ -31833,11 +31846,13 @@
     "access": {
       "title": "Ce que ce compte peut faire",
       "levels": {
+        "closed": "Fermé",
         "read_only": "Lecture seule",
         "trial": "Droits d’essai",
         "full": "Tout"
       },
       "about": {
+        "closed": "Personne ne peut ouvrir le compte. Ses membres voient qu’il n’est pas encore ouvert.",
         "read_only": "Ses membres peuvent ouvrir toutes les pages, mais rien ne s’exécute ni ne change.",
         "trial": "Tout le produit, avec les nombres ci-dessous pour l’essai entier. Ils ne se renouvellent pas.",
         "full": "Rien n’est restreint : les limites propres au compte s’appliquent."
@@ -31862,7 +31877,15 @@
       "save": "Enregistrer",
       "saved": "Enregistré.",
       "invalidRight": "{right} : saisissez un nombre entier jusqu’à {max, number}.",
-      "notByHand": "Seuls les comptes Enterprise créés à la main ont ce réglage."
+      "notByHand": "Seuls les comptes Enterprise créés à la main ont ce réglage.",
+      "days": "Jours d’ouverture de l’essai",
+      "noEnd": "Sans fin",
+      "endsOn": "Se termine le {date}.",
+      "endedOn": "Terminé le {date}. Donnez plus de jours pour le rouvrir.",
+      "openedOn": "Le client l’a ouvert le {date}.",
+      "notOpened": "Compté à partir de la première connexion du client.",
+      "invalidDays": "Saisissez un nombre entier de jours jusqu’à {max, number}, ou laissez vide pour ne pas fixer de fin.",
+      "daysOver": "Ces jours sont déjà passés. Donnez-en plus, ou laissez vide pour ne pas fixer de fin."
     },
     "log": {
       "accessChanged": "Droits du compte passés de {from} à {to}",

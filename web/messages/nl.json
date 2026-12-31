@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} is nog niet open",
+      "title": "Dit account is nog niet open",
+      "body": "We maken het voor u klaar. Neem contact met ons op als u een vraag hebt.",
+      "contact": "Contact opnemen",
+      "signOut": "Uitloggen"
+    },
+    "readOnly": {
+      "text": "Het Ansvisor-team heeft dit werk voor u voorbereid. U kunt alles lezen; toevoegen en uitvoeren gaan open met een abonnement.",
+      "contact": "Contact opnemen"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Uw gratis proefperiode is afgelopen, dus de tracking in uw werkruimte is gestopt.",
@@ -31829,11 +31842,13 @@
     "access": {
       "title": "Wat dit account kan",
       "levels": {
+        "closed": "Gesloten",
         "read_only": "Alleen lezen",
         "trial": "Proefrechten",
         "full": "Alles"
       },
       "about": {
+        "closed": "Niemand in het account kan het openen. Ze zien dat het nog niet open is.",
         "read_only": "Iedereen kan alle pagina’s openen, maar er draait of verandert niets.",
         "trial": "Het hele product, met de aantallen hieronder voor de hele proefperiode. Ze worden niet vernieuwd.",
         "full": "Niets is beperkt: de eigen limieten van het account gelden."
@@ -31858,7 +31873,15 @@
       "save": "Opslaan",
       "saved": "Opgeslagen.",
       "invalidRight": "{right}: voer een geheel getal tot {max, number} in.",
-      "notByHand": "Alleen handmatig ingestelde Enterprise-accounts hebben deze instelling."
+      "notByHand": "Alleen handmatig ingestelde Enterprise-accounts hebben deze instelling.",
+      "days": "Dagen dat de proef open is",
+      "noEnd": "Zonder einde",
+      "endsOn": "Eindigt op {date}.",
+      "endedOn": "Eindigde op {date}. Geef meer dagen om de proef weer te openen.",
+      "openedOn": "De klant opende de proef op {date}.",
+      "notOpened": "Geteld vanaf de eerste aanmelding van de klant.",
+      "invalidDays": "Voer een geheel aantal dagen tot {max, number} in, of laat het leeg voor geen einde.",
+      "daysOver": "Die dagen zijn al voorbij. Geef er meer, of laat het leeg voor geen einde."
     },
     "log": {
       "accessChanged": "Accountrechten gewijzigd van {from} naar {to}",

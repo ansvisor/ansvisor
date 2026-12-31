@@ -17,10 +17,13 @@ import { useBrandStore } from '@/stores/use-brand-store';
  * not the demo brand on screen): nothing is tracked any more. Its data pages
  * show TrackingStoppedCard instead of their figures, and one red band says
  * so across the top (ReadOnlyBanner); the paused brand's band stays away.
+ * Not for a handed-over account staff left read only (lib/hand-over.ts): its
+ * people read everything there is.
  */
 export function useTrackingStopped(): boolean {
   const state = useUpgradeDialog();
-  return Boolean(state?.isLocked && state.reason === 'ended' && !state.isDemo);
+  const readable = usePlanContext().handOver?.access === 'read_only';
+  return Boolean(state?.isLocked && state.reason === 'ended' && !state.isDemo && !readable);
 }
 
 /**

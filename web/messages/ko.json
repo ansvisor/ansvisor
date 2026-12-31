@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} 계정은 아직 열리지 않았습니다",
+      "title": "이 계정은 아직 열리지 않았습니다",
+      "body": "준비하고 있습니다. 궁금한 점이 있으면 문의해 주세요.",
+      "contact": "문의하기",
+      "signOut": "로그아웃"
+    },
+    "readOnly": {
+      "text": "Ansvisor 팀이 준비한 작업입니다. 모든 내용을 볼 수 있으며, 추가와 실행은 플랜이 시작되면 열립니다.",
+      "contact": "문의하기"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "무료 체험이 종료되어 워크스페이스의 트래킹이 중단되었습니다.",
@@ -31804,11 +31817,13 @@
     "access": {
       "title": "이 계정이 할 수 있는 일",
       "levels": {
+        "closed": "닫힘",
         "read_only": "읽기 전용",
         "trial": "체험 한도",
         "full": "전체"
       },
       "about": {
+        "closed": "계정의 누구도 열 수 없습니다. 아직 열리지 않았다는 안내가 표시됩니다.",
         "read_only": "모든 페이지를 열 수 있지만 아무것도 실행되거나 변경되지 않습니다.",
         "trial": "제품 전체를 사용할 수 있습니다. 아래 숫자는 체험 기간 전체의 합계이며 갱신되지 않습니다.",
         "full": "제한이 없습니다. 계정 자체의 한도가 적용됩니다."
@@ -31833,7 +31848,15 @@
       "save": "저장",
       "saved": "저장했습니다.",
       "invalidRight": "{right}: {max, number} 이하의 정수를 입력하세요.",
-      "notByHand": "이 설정은 직접 만든 Enterprise 계정에만 있습니다."
+      "notByHand": "이 설정은 직접 만든 Enterprise 계정에만 있습니다.",
+      "days": "체험 기간(일)",
+      "noEnd": "종료 없음",
+      "endsOn": "{date}에 종료됩니다.",
+      "endedOn": "{date}에 종료되었습니다. 다시 열려면 일수를 늘리세요.",
+      "openedOn": "고객이 {date}에 열었습니다.",
+      "notOpened": "고객의 첫 로그인부터 계산합니다.",
+      "invalidDays": "{max, number} 이하의 일수를 정수로 입력하거나, 종료를 두지 않으려면 비워 두세요.",
+      "daysOver": "그 기간은 이미 지났습니다. 일수를 늘리거나 비워 두어 종료를 없애세요."
     },
     "log": {
       "accessChanged": "계정 권한을 {from}에서 {to}(으)로 변경",

@@ -1,5 +1,5 @@
 import { isSubscriptionActive } from '@/config/plans';
-import { accessOf, type AccountAccess } from '@/lib/staff-account-access';
+import { accessOf, type AccountAccessState } from '@/lib/staff-account-access';
 import { isUuid } from '@/lib/staff-accounts';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
@@ -8,7 +8,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
  * Enterprise account set up by hand without a Stripe subscription: its
  * access follows its plan (saveAccountAccess refuses it too).
  */
-export async function loadAccountAccess(id: string): Promise<AccountAccess | null> {
+export async function loadAccountAccess(id: string): Promise<AccountAccessState | null> {
   if (!isUuid(id)) return null;
   const { data: org, error } = await supabaseAdmin
     .from('organizations')

@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} non è ancora aperto",
+      "title": "Questo account non è ancora aperto",
+      "body": "Lo stiamo preparando per te. Contattaci se hai una domanda.",
+      "contact": "Contattaci",
+      "signOut": "Esci"
+    },
+    "readOnly": {
+      "text": "Il team di Ansvisor ha preparato questo lavoro per te. Puoi leggere tutto; aggiungere ed eseguire si aprono con un piano.",
+      "contact": "Contattaci"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "La tua prova gratuita è terminata, quindi il monitoraggio si è interrotto nel tuo spazio di lavoro.",
@@ -31829,11 +31842,13 @@
     "access": {
       "title": "Cosa può fare questo account",
       "levels": {
+        "closed": "Chiuso",
         "read_only": "Sola lettura",
         "trial": "Diritti di prova",
         "full": "Tutto"
       },
       "about": {
+        "closed": "Nessuno può aprire l’account. Chi ci prova legge che non è ancora aperto.",
         "read_only": "Il team può aprire tutte le pagine, ma nulla viene eseguito o modificato.",
         "trial": "Il prodotto completo, con i numeri qui sotto per l’intera prova. Non si rinnovano.",
         "full": "Nessuna restrizione: valgono i limiti propri dell’account."
@@ -31858,7 +31873,15 @@
       "save": "Salva",
       "saved": "Salvato.",
       "invalidRight": "{right}: inserisci un numero intero fino a {max, number}.",
-      "notByHand": "Solo gli account Enterprise creati a mano hanno questa impostazione."
+      "notByHand": "Solo gli account Enterprise creati a mano hanno questa impostazione.",
+      "days": "Giorni di apertura della prova",
+      "noEnd": "Senza fine",
+      "endsOn": "Finisce il {date}.",
+      "endedOn": "È finita il {date}. Dai più giorni per riaprirla.",
+      "openedOn": "Il cliente l’ha aperta il {date}.",
+      "notOpened": "Si conta dal primo accesso del cliente.",
+      "invalidDays": "Inserisci un numero intero di giorni fino a {max, number}, oppure lascia vuoto per non avere una fine.",
+      "daysOver": "Quei giorni sono già passati. Danne di più, oppure lascia vuoto per non avere una fine."
     },
     "log": {
       "accessChanged": "Permessi dell’account cambiati da {from} a {to}",

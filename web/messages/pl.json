@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} nie jest jeszcze otwarte",
+      "title": "To konto nie jest jeszcze otwarte",
+      "body": "Przygotowujemy je dla ciebie. Napisz do nas, jeśli masz pytanie.",
+      "contact": "Skontaktuj się z nami",
+      "signOut": "Wyloguj się"
+    },
+    "readOnly": {
+      "text": "Zespół Ansvisor przygotował tę pracę dla ciebie. Możesz wszystko przeczytać; dodawanie i uruchamianie otwiera plan.",
+      "contact": "Skontaktuj się z nami"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Twój bezpłatny okres próbny zakończył się, więc śledzenie w obszarze roboczym zostało zatrzymane.",
@@ -31823,11 +31836,13 @@
     "access": {
       "title": "Co może robić to konto",
       "levels": {
+        "closed": "Zamknięte",
         "read_only": "Tylko odczyt",
         "trial": "Limity próbne",
         "full": "Wszystko"
       },
       "about": {
+        "closed": "Nikt z konta nie może go otworzyć. Widzi informację, że nie jest jeszcze otwarte.",
         "read_only": "Zespół może otwierać wszystkie strony, ale nic się nie uruchamia ani nie zmienia.",
         "trial": "Cały produkt, z poniższymi liczbami na cały okres próbny. Nie odnawiają się.",
         "full": "Bez ograniczeń: obowiązują własne limity konta."
@@ -31852,7 +31867,15 @@
       "save": "Zapisz",
       "saved": "Zapisano.",
       "invalidRight": "{right}: wpisz liczbę całkowitą do {max, number}.",
-      "notByHand": "To ustawienie mają tylko konta Enterprise założone ręcznie."
+      "notByHand": "To ustawienie mają tylko konta Enterprise założone ręcznie.",
+      "days": "Ile dni trwa okres próbny",
+      "noEnd": "Bez końca",
+      "endsOn": "Kończy się {date}.",
+      "endedOn": "Zakończył się {date}. Daj więcej dni, aby otworzyć go ponownie.",
+      "openedOn": "Klient otworzył go {date}.",
+      "notOpened": "Liczone od pierwszego logowania klienta.",
+      "invalidDays": "Wpisz całkowitą liczbę dni do {max, number} albo zostaw puste, aby nie było końca.",
+      "daysOver": "Te dni już minęły. Daj więcej albo zostaw puste, aby nie było końca."
     },
     "log": {
       "accessChanged": "Zmieniono uprawnienia konta z {from} na {to}",
