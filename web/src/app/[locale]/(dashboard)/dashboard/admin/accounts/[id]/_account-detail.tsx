@@ -77,7 +77,7 @@ import { SsoCard } from './_sso';
 import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
-import type { AccountAccess } from '@/lib/staff-account-access';
+import type { AccountAccessState } from '@/lib/staff-account-access';
 import { ACCESS_LEVELS, type AccessLevel } from '@/lib/staff-account-access';
 import { parseOffer, planOfferOf } from '@/lib/plan-offer';
 import { AccountAccessCard } from './_account-access';
@@ -147,7 +147,7 @@ export function AccountDetailView({
   /** The prompts AI writes for it, and staff's settings for them (00765). */
   promptWriting?: PromptWritingState | null;
   /** What it may do; null where its plan decides. */
-  access?: AccountAccess | null;
+  access?: AccountAccessState | null;
   changes: StaffChange[];
 }) {
   // Handed-over accounts only: the plans they may buy.
