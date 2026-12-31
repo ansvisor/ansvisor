@@ -319,7 +319,10 @@ function JourneyMap({
     failure === 'running' ||
     failure === 'invalid' ||
     failure === 'not_set_up' ||
-    failure === 'limit'
+    failure === 'limit' ||
+    failure === 'own_key' ||
+    failure === 'spending_limit' ||
+    failure === 'try_first'
       ? tPage(`startFailed.${failure}`)
       : failure && tFailure(failure);
 

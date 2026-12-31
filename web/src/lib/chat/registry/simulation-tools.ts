@@ -107,7 +107,7 @@ export const SIMULATION_WRITES = [
     class: 'write',
     area: 'simulation',
     description:
-      "Simulate customers for tracked prompts of the brand: 100 invented customers read their AI answers. Each prompt uses one of the workspace's prompts to simulate this month in each country, however many AI platforms; one that gives no result isn't counted. It runs in the background: follow it with get_simulation_results. Only prompts the person asked for.",
+      "Simulate customers for tracked prompts of the brand: 100 invented customers read their AI answers. Each prompt uses one of the workspace's prompts to simulate this month in each country, however many AI platforms; one that gives no result isn't counted. It runs in the background: follow it with get_simulation_results. try_first means the workspace reads on its own AI key: one prompt has to run alone before more. Only prompts the person asked for.",
     defaultPolicy: 'ask',
     maxPolicy: 'ask',
     flags: { costCard: true },

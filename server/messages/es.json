@@ -733,5 +733,12 @@
         "year": "{amount} preguntas de simulación al año"
       }
     }
+  },
+  "simulationStopped": {
+    "title": "Se detuvo una simulación de clientes con su clave de IA",
+    "limit": "Llegó a su límite de gasto mensual.",
+    "body": "La simulación de {workspace} se detuvo ahí. No usó ningún prompt de este mes y no pasamos al modelo de Ansvisor.",
+    "fix": "Lo leído se conserva: cuando esté corregido, iníciela de nuevo y seguirá desde ahí.",
+    "button": "Abrir la simulación"
   }
 }

@@ -8206,7 +8206,9 @@
         "planWorking": "{count} arbeiten noch",
         "planNotStarted": "{count} nicht gestartet",
         "planNone": "Es wurde kein Agent gestartet",
-        "openSummary": "Zusammenfassung öffnen"
+        "openSummary": "Zusammenfassung öffnen",
+        "simulationStopped": "Eine Kundensimulation mit Ihrem KI-Schlüssel wurde gestoppt",
+        "simulationLimit": "Ihr monatliches Ausgabenlimit wurde erreicht."
       },
       "outside": {
         "title": "An {to} senden",
@@ -23971,7 +23973,10 @@
       "running": "Für diese Marke läuft bereits eine Simulation. Laden Sie die Seite neu, um sie zu sehen.",
       "invalid": "Ein ausgewählter Prompt, eine Plattform oder eine Persona ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus.",
       "not_set_up": "Wählen Sie mindestens einen Prompt aus, um zu starten.",
-      "limit": "Ihr Workspace hat diesen Monat nicht mehr genug Prompts. Laden Sie die Seite neu, um zu sehen, wie viele übrig sind."
+      "limit": "Ihr Workspace hat diesen Monat nicht mehr genug Prompts. Laden Sie die Seite neu, um zu sehen, wie viele übrig sind.",
+      "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht. Prüfen Sie ihn unter Einrichtung › Lesemodell.",
+      "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen.",
+      "try_first": "Testen Sie zuerst 1 Prompt mit Ihrem Modell. Danach können Sie den Rest zusammen starten."
     },
     "run": {
       "preparing": "Ihre Agenten werden vorbereitet…",
@@ -23985,7 +23990,9 @@
         "no_answers": "Zu diesen Prompts gibt es keine KI-Antworten aus den letzten 7 Tagen. Wählen Sie andere oder warten Sie auf den nächsten täglichen Lauf.",
         "no_audience": "Wir konnten für diese Prompts keine Personas erstellen. Wählen Sie andere Prompts und versuchen Sie es erneut.",
         "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
-        "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter."
+        "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
+        "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht mehr oder kann das gewählte Modell nicht nutzen. Prüfen Sie ihn unter Einrichtung › Lesemodell. Wir sind nicht zum Modell von Ansvisor gewechselt.",
+        "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen; Gelesenes bleibt erhalten."
       },
       "notCounted": "Dafür wurde keiner der Prompts dieses Monats verbraucht."
     },
@@ -23998,7 +24005,8 @@
       "map": "Reisekarte",
       "new": "Neue Simulation",
       "summary": "Übersicht",
-      "suggestions": "Vorschläge"
+      "suggestions": "Vorschläge",
+      "reader": "Lesemodell"
     },
     "results": {
       "none": "Noch keine Ergebnisse.",
@@ -24586,7 +24594,8 @@
       "left": "Nicht verglichen: {count}. Sie wurden vorher nicht simuliert, oder ihre Personas oder unsere Regeln haben sich seitdem geändert.",
       "platforms": "Nicht verglichen: {count}. Nur in einer der beiden Simulationen gelesen: {platforms}. Andere KI-Antworten nennen andere Preise, und daraus ergeben sich die Budgets Ihrer Personas.",
       "unclear": "Unklar",
-      "help": "Dieselben Personas lesen die KI-Antworten beider Tage. Ein Unterschied zählt ab 5 Punkten und nur, wenn die beiden wahrscheinlichen Bereiche getrennt liegen."
+      "help": "Dieselben Personas lesen die KI-Antworten beider Tage. Ein Unterschied zählt ab 5 Punkten und nur, wenn die beiden wahrscheinlichen Bereiche getrennt liegen.",
+      "models": "Nicht verglichen: {count}. Beim letzten Mal hat ein anderes KI-Modell die Antworten gelesen."
     },
     "answerPath": {
       "title": "Der Weg in die Antworten",
@@ -24853,6 +24862,66 @@
       "over": "Sie haben {count, number} Prompts ausgewählt, diesen Monat sind noch {left, number} übrig. Wählen Sie weniger oder fragen Sie uns nach mehr.",
       "used": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Die Zählung beginnt am {date} neu. Wenn Sie jetzt mehr brauchen, schreiben Sie uns.",
       "none": "Ihr Workspace hat noch keine Prompts zum Simulieren. Schreiben Sie uns, um welche zu bekommen."
+    },
+    "reader": {
+      "title": "Welches Modell soll die Antworten lesen?",
+      "help": "Das Modell liest die KI-Antworten und Ihre Seiten und erstellt neue Personas. Wen die Agenten wählen, entscheiden bei jedem Modell dieselben Regeln.",
+      "ours": "Modell von Ansvisor",
+      "oursHelp": "Sofort bereit, nichts einzurichten.",
+      "own": "Ihr eigener Schlüssel",
+      "ownHelp": "Sie wählen das Modell, abgerechnet wird über Ihr eigenes Konto.",
+      "provider": "Wählen Sie Ihren Anbieter",
+      "key": "Schlüssel",
+      "keyEnds": "Endet auf {last4}",
+      "works": "Funktioniert",
+      "broken": "Funktioniert nicht",
+      "unchecked": "Noch nicht geprüft",
+      "recheck": "Prüfen",
+      "replace": "Ersetzen",
+      "keyLabel": "Ihr API-Schlüssel von {provider}",
+      "keyHelp": "Wird verschlüsselt gespeichert. Danach kann ihn niemand mehr lesen.",
+      "keyShared": "Auch der Chat nutzt diesen Schlüssel; der neue gilt dort ebenfalls.",
+      "model": "Modell",
+      "cheaper": "Günstiger",
+      "careful": "Liest am sorgfältigsten",
+      "apart": "Ergebnisse, die verschiedene Modelle gelesen haben, werden nicht miteinander verglichen.",
+      "limit": "Monatliches Ausgabenlimit",
+      "limitHelp": "Am Limit stoppt eine Simulation, und Ihre Admins werden informiert.",
+      "spent": "Diesen Monat: etwa {amount}.",
+      "same": "Ihre Anzahl an Prompts bleibt gleich",
+      "sameText": "Auch Ihr eigener Schlüssel nutzt die monatlichen Prompts Ihres Tarifs.",
+      "back": "Zurück zur Simulation",
+      "adminOnly": "Nur Admins können das ändern.",
+      "connect": "Verbinden und prüfen",
+      "connecting": "Wird geprüft…",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert.",
+      "saveFailed": "Speichern nicht möglich. Versuchen Sie es erneut.",
+      "checkFields": "Etwas fehlt oder ist falsch geschrieben. Prüfen Sie den Schlüssel und die Felder.",
+      "underCent": "weniger als {amount}",
+      "try": {
+        "with": "Gelesen von {model}, mit Ihrem eigenen Schlüssel.",
+        "change": "Ändern",
+        "title": "Zuerst 1 Prompt testen",
+        "text": "Das nutzt 1 Prompt dieses Monats. Sehen Sie, was auf Ihrem Konto verbraucht wurde, und starten Sie dann den Rest zusammen.",
+        "done": "1 Prompt getestet",
+        "see": "Ergebnis ansehen",
+        "spent": "Von Ihrem Konto",
+        "answers": "Gelesene Antworten",
+        "tokens": "Verbrauchte Tokens",
+        "rest": "Die übrigen Prompts ({count, number}) kosten voraussichtlich {from} bis {to}.",
+        "all": "Diese Prompts ({count, number}) kosten auf Ihrem Konto voraussichtlich {from} bis {to}.",
+        "estimate": "Geschätzt nach dem Verbrauch der letzten Simulation. Der genaue Betrag steht auf der Rechnung Ihres KI-Anbieters.",
+        "over": "Ihr Limit von {limit} könnte überschritten werden. Am Limit stoppt die Simulation.",
+        "broken": "Ihr Schlüssel funktioniert nicht",
+        "brokenText": "Wir wechseln nie von selbst zum Modell von Ansvisor.",
+        "fix": "Schlüssel korrigieren",
+        "uses": "Der Test nutzt 1 Prompt dieses Monats, alle zusammen nutzen {count, number}.",
+        "usesRest": "Der Rest nutzt {count, number} der Prompts dieses Monats.",
+        "start": "1 Prompt testen",
+        "startRest": "Übrige {count, number} starten"
+      }
     }
   },
   "citations": {

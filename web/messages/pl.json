@@ -8196,7 +8196,9 @@
         "planWorking": "{count} nadal pracuje",
         "planNotStarted": "{count} nie rozpoczęto",
         "planNone": "Nie uruchomiono żadnego agenta",
-        "openSummary": "Otwórz podsumowanie"
+        "openSummary": "Otwórz podsumowanie",
+        "simulationStopped": "Symulacja klientów na Twoim kluczu AI się zatrzymała",
+        "simulationLimit": "Osiągnęła miesięczny limit wydatków."
       },
       "outside": {
         "title": "Wyślij do {to}",
@@ -23961,7 +23963,10 @@
       "running": "Dla tej marki trwa już symulacja. Odśwież stronę, aby ją zobaczyć.",
       "invalid": "Wybranego promptu, platformy lub persony już nie ma. Odśwież stronę i wybierz ponownie.",
       "not_set_up": "Wybierz co najmniej jeden prompt, aby zacząć.",
-      "limit": "W Twoim obszarze roboczym zostało za mało promptów na ten miesiąc. Odśwież stronę, aby zobaczyć ile."
+      "limit": "W Twoim obszarze roboczym zostało za mało promptów na ten miesiąc. Odśwież stronę, aby zobaczyć ile.",
+      "own_key": "Twój klucz AI nie działa. Sprawdź go w Konfiguracja › Model czytający.",
+      "spending_limit": "Osiągnięto miesięczny limit wydatków. Administrator może go podnieść w Konfiguracja › Model czytający.",
+      "try_first": "Najpierw wypróbuj 1 prompt ze swoim modelem. Potem możesz uruchomić resztę razem."
     },
     "run": {
       "preparing": "Przygotowujemy Twoich agentów…",
@@ -23975,7 +23980,9 @@
         "no_answers": "Te prompty nie mają odpowiedzi AI z ostatnich 7 dni. Wybierz inne lub poczekaj na następne codzienne sprawdzenie.",
         "no_audience": "Nie udało się utworzyć person dla tych promptów. Wybierz inne i spróbuj ponownie.",
         "stopped": "Symulacja zatrzymała się w połowie. Uruchom ją ponownie: ruszy od tego samego miejsca.",
-        "failed": "Coś poszło nie tak. Uruchom ją ponownie: ruszy od tego samego miejsca."
+        "failed": "Coś poszło nie tak. Uruchom ją ponownie: ruszy od tego samego miejsca.",
+        "own_key": "Twój klucz AI przestał działać albo nie może użyć wybranego modelu. Sprawdź go w Konfiguracja › Model czytający. Nie przełączyliśmy się na model Ansvisor.",
+        "spending_limit": "Osiągnięto miesięczny limit wydatków. Administrator może go podnieść w Konfiguracja › Model czytający; to, co przeczytano, zostało zachowane."
       },
       "notCounted": "Nie zużyła żadnego promptu z tego miesiąca."
     },
@@ -23988,7 +23995,8 @@
       "map": "Mapa ścieżki",
       "new": "Nowa symulacja",
       "summary": "Podsumowanie",
-      "suggestions": "Sugestie"
+      "suggestions": "Sugestie",
+      "reader": "Model czytający"
     },
     "results": {
       "none": "Brak wyników.",
@@ -24576,7 +24584,8 @@
       "left": "Nieporównane: {count}. Nie były wcześniej symulowane albo od tego czasu zmieniły się ich persony lub nasze zasady.",
       "platforms": "Nieporównane: {count}. Odczytane tylko w jednej z dwóch symulacji: {platforms}. Inne odpowiedzi AI podają inne ceny, a z nich wynikają budżety person.",
       "unclear": "Niejasne",
-      "help": "Te same persony czytają odpowiedzi AI z obu dat. Różnica liczy się od 5 punktów i tylko wtedy, gdy oba prawdopodobne zakresy są rozłączne."
+      "help": "Te same persony czytają odpowiedzi AI z obu dat. Różnica liczy się od 5 punktów i tylko wtedy, gdy oba prawdopodobne zakresy są rozłączne.",
+      "models": "Nieporównane: {count}. Poprzednio ich odpowiedzi czytał inny model AI."
     },
     "answerPath": {
       "title": "Droga do odpowiedzi",
@@ -24843,6 +24852,66 @@
       "over": "Wybrane prompty: {count, number}, a w tym miesiącu zostało: {left, number}. Wybierz mniej albo poproś nas o więcej.",
       "used": "Wszystkie prompty na ten miesiąc są zużyte ({limit, number}). Licznik zacznie od nowa {date}. Jeśli potrzebujesz więcej już teraz, napisz do nas.",
       "none": "Twój obszar roboczy nie ma jeszcze promptów do symulacji. Napisz do nas, aby je otrzymać."
+    },
+    "reader": {
+      "title": "Który model ma czytać odpowiedzi?",
+      "help": "Model czyta odpowiedzi AI i Twoje strony oraz tworzy nowe persony. Przy każdym modelu te same zasady decydują, kogo wybierają agenci.",
+      "ours": "Model Ansvisor",
+      "oursHelp": "Gotowy do użycia, bez ustawień.",
+      "own": "Własny klucz",
+      "ownHelp": "Sam wybierasz model, a opłata obciąża Twoje własne konto.",
+      "provider": "Wybierz dostawcę",
+      "key": "Klucz",
+      "keyEnds": "Kończy się na {last4}",
+      "works": "Działa",
+      "broken": "Nie działa",
+      "unchecked": "Jeszcze niesprawdzony",
+      "recheck": "Sprawdź",
+      "replace": "Zmień",
+      "keyLabel": "Twój klucz API {provider}",
+      "keyHelp": "Przechowywany w postaci zaszyfrowanej. Po zapisaniu nikt go nie odczyta.",
+      "keyShared": "Chat też używa tego klucza, więc nowy zastąpi go również tam.",
+      "model": "Model",
+      "cheaper": "Tańszy",
+      "careful": "Czyta najuważniej",
+      "apart": "Wyniki czytane przez różne modele nie są ze sobą porównywane.",
+      "limit": "Miesięczny limit wydatków",
+      "limitHelp": "Po osiągnięciu limitu symulacja się zatrzymuje, a administratorzy dostają powiadomienie.",
+      "spent": "W tym miesiącu: około {amount}.",
+      "same": "Liczba promptów się nie zmienia",
+      "sameText": "Własny klucz korzysta z tych samych miesięcznych promptów Twojego planu.",
+      "back": "Wróć do symulacji",
+      "adminOnly": "Mogą to zmienić tylko administratorzy.",
+      "connect": "Połącz i sprawdź",
+      "connecting": "Sprawdzanie…",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano.",
+      "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "checkFields": "Czegoś brakuje lub jest literówka. Sprawdź klucz i pola.",
+      "underCent": "mniej niż {amount}",
+      "try": {
+        "with": "Czyta {model}, na Twoim własnym kluczu.",
+        "change": "Zmień",
+        "title": "Najpierw wypróbuj 1 prompt",
+        "text": "Zużywa 1 prompt z tego miesiąca. Zobacz, ile zużyto na Twoim koncie, a potem uruchom resztę razem.",
+        "done": "Wypróbowano 1 prompt",
+        "see": "Zobacz wynik",
+        "spent": "Wydano z Twojego konta",
+        "answers": "Przeczytane odpowiedzi",
+        "tokens": "Użyte tokeny",
+        "rest": "Pozostałe prompty ({count, number}) mogą kosztować od {from} do {to}.",
+        "all": "Te prompty ({count, number}) mogą kosztować na Twoim koncie od {from} do {to}.",
+        "estimate": "Szacunek na podstawie zużycia ostatniej symulacji. Dokładną kwotę znajdziesz na fakturze dostawcy AI.",
+        "over": "Może to przekroczyć Twój limit {limit}. Po osiągnięciu limitu symulacja się zatrzyma.",
+        "broken": "Twój klucz nie działa",
+        "brokenText": "Nigdy sami nie przełączamy się na model Ansvisor.",
+        "fix": "Popraw klucz",
+        "uses": "Próba zużywa 1 prompt z tego miesiąca, wszystkie razem zużywają {count, number}.",
+        "usesRest": "Reszta zużywa promptów z tego miesiąca: {count, number}.",
+        "start": "Wypróbuj 1 prompt",
+        "startRest": "Uruchom pozostałe {count, number}"
+      }
     }
   },
   "citations": {

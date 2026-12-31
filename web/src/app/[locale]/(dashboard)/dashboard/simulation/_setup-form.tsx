@@ -28,11 +28,13 @@ import {
   type SimulationChoice,
   type SimulationSetup,
 } from '@/lib/simulation/setup';
+import { estimateOf, isBroken, promptToTry, startOf } from '@/lib/simulation/reader';
 import { countPrompts, countriesOf } from '@/lib/simulation/unit';
 import { cn } from '@/lib/utils';
 import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
 import { Choice } from './_choice';
+import { ReaderTry } from './_reader-try';
 import { PersonaStep } from './_setup-personas';
 import { PromptStep } from './_setup-prompts';
 
@@ -53,6 +55,8 @@ export function SetupForm({
   redo,
   onStarted,
   onNewPersona,
+  onSee,
+  onReader,
 }: {
   brandId: string;
   setup: SimulationSetup;
@@ -60,10 +64,18 @@ export function SetupForm({
   again: boolean;
   /** Prompts to run again: only the start is left to press. */
   redo: string[] | null;
-  /** `byTopic`: its prompts were last picked by topic. */
-  onStarted: (runId: string, choice: SimulationChoice, byTopic: boolean) => void;
+  /** `byTopic`: its prompts were last picked by topic; `trial`: one of them alone runs. */
+  onStarted: (
+    runId: string,
+    choice: SimulationChoice,
+    how: { byTopic: boolean; trial: boolean },
+  ) => void;
   /** Opens the personas on a new one. */
   onNewPersona: () => void;
+  /** Opens the results. */
+  onSee: () => void;
+  /** Opens the choice of the AI model that reads. */
+  onReader: () => void;
 }) {
   const t = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
@@ -71,7 +83,7 @@ export function SetupForm({
   const format = useFormatter();
   const locale = useLocale();
   const { guard } = useUpgradeGate();
-  const { prompts, chosen, personas, allowance } = setup;
+  const { prompts, chosen, personas, allowance, reader } = setup;
   const limit = roomOf(setup);
   const shortText = useShortText(allowance);
 
@@ -101,6 +113,8 @@ export function SetupForm({
   const asked = platforms.filter((id) => readable.includes(id));
   const reading = readers.filter((p) => !off.has(p.key));
   const empty = emptyGroup(readers, off);
+  const { kind, count } = startOf(reader, picked);
+  const estimate = reader?.own ? estimateOf(reader, tried, asked, personas) : null;
   /** What a step still needs; null when it is done. */
   const missing: Record<StepId, string | null> = {
     prompts: picked.size ? shortText(picked.size) : t('pickPrompt'),
@@ -112,6 +126,8 @@ export function SetupForm({
         : t('personas.needOne'),
     start: null,
   };
+  // The rest of a try holds one prompt less than was picked.
+  if (kind === 'rest') missing.prompts = shortText(count);
   const blocked = STEPS.map((id) => missing[id]).find(Boolean) ?? null;
   /** What keeps this step from going on. */
   const blocking = step === 'start' ? blocked : missing[step];
@@ -133,10 +149,12 @@ export function SetupForm({
       };
       setFailure(null);
       start(async () => {
-        const result = await startSimulation(brandId, choice).catch(
+        const only = kind === 'try' ? promptToTry(tried, asked)?.id : undefined;
+        const result = await startSimulation(brandId, choice, ...(only ? [only] : [])).catch(
           () => ({ ok: false, failure: 'failed' }) as const,
         );
-        if (result.ok) onStarted(result.runId, choice, source === 'topic');
+        if (result.ok)
+          onStarted(result.runId, choice, { byTopic: source === 'topic', trial: Boolean(only) });
         else setFailure(result.failure);
       });
     },
@@ -158,7 +176,10 @@ export function SetupForm({
     failure === 'running' ||
     failure === 'invalid' ||
     failure === 'not_set_up' ||
-    failure === 'limit'
+    failure === 'limit' ||
+    failure === 'own_key' ||
+    failure === 'spending_limit' ||
+    failure === 'try_first'
       ? t(`startFailed.${failure}`)
       : failure && tFailure(failure);
   // In one country, as most are, none is named.
@@ -368,6 +389,16 @@ export function SetupForm({
                   )}
                 </p>
               )}
+              {reader?.own && (
+                <ReaderTry
+                  reader={reader}
+                  kind={kind}
+                  count={count}
+                  estimate={estimate}
+                  onSee={onSee}
+                  onReader={onReader}
+                />
+              )}
             </>
           )}
         </div>
@@ -384,6 +415,13 @@ export function SetupForm({
           {(step === 'prompts' || step === 'start') && (
             <AllowanceLine allowance={allowance} className="w-full" />
           )}
+          {step === 'start' && kind !== 'all' && !blocked && (
+            <p className="w-full text-[13px]">
+              {t(kind === 'try' ? 'reader.try.uses' : 'reader.try.usesRest', {
+                count: kind === 'try' ? picked.size : count,
+              })}
+            </p>
+          )}
           {at > 0 && (
             <Button variant="outline" onClick={() => open(STEPS[at - 1])}>
               {t('steps.back')}
@@ -392,10 +430,16 @@ export function SetupForm({
           {step === 'start' ? (
             <Button
               className="ms-auto"
-              disabled={Boolean(blocked) || starting}
+              disabled={Boolean(blocked) || starting || Boolean(reader && isBroken(reader))}
               onClick={() => go()}
             >
-              {starting ? t('starting') : t('start')}
+              {starting
+                ? t('starting')
+                : kind === 'try'
+                  ? t('reader.try.start')
+                  : kind === 'rest'
+                    ? t('reader.try.startRest', { count })
+                    : t('start')}
             </Button>
           ) : (
             <Button

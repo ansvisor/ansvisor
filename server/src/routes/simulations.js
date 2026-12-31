@@ -19,6 +19,7 @@ import {
   saveCustomers,
 } from '../lib/simulation/personas.js';
 import { readDownload, readPrediction, readResults } from '../lib/simulation/results.js';
+import { PROVIDERS, readReader, saveReader } from '../lib/simulation/reader.js';
 import { runSimulation, startSimulation } from '../lib/simulation/run.js';
 import {
   CUSTOMER_COUNTS,
@@ -44,6 +45,10 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *     (202 { runId }) on the saved choices, or on those of its body, the set-up's
  *     shape, which are not saved. 409 `not_set_up` before prompts are chosen, `running`
  *     while one is under way. 403 `limit` for more prompts than are left this month.
+ *     On the workspace's own AI key 409 `try_first` for more than one prompt before its
+ *     model has read any, 409 `own_key` when the key doesn't work, 403 `spending_limit`;
+ *   - PUT /api/simulations/:brandId/reader { own, provider, model, deployment, monthlyUsd }:
+ *     whose key and which model read the workspace's simulations. Admins, Enterprise only.
  *   - GET /api/simulations/:brandId/customers: the invented customers, the brand's
  *     own and its topics';
  *   - PUT /api/simulations/:brandId/customers/:id { personas, version }: saves one
@@ -87,6 +92,18 @@ const setupBody = z.object({
   platforms: z.array(z.string().min(1).max(40)).min(1).max(30),
   customers: z.literal(CUSTOMER_COUNTS),
   personasOff: z.array(z.string().min(1).max(160)).max(1000).default([]),
+});
+
+const readerBody = z.object({
+  own: z.boolean(),
+  provider: z.enum(PROVIDERS),
+  model: z.string().min(1).max(128),
+  deployment: z
+    .string()
+    .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/)
+    .nullable()
+    .default(null),
+  monthlyUsd: z.number().min(1).max(10_000),
 });
 
 const customersBody = z.object({
@@ -141,7 +158,7 @@ async function openBrand(req) {
   const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id, {
     columns: 'language, region',
   });
-  await assertRole(
+  req.role = await assertRole(
     req.user.id,
     MANAGER_ROLES,
     'Only admins and managers can run a simulation.',
@@ -167,11 +184,12 @@ router.use((req, res, next) =>
 router.get('/:brandId/setup', async (req, res) => {
   try {
     const brand = await openBrand(req);
-    const [screen, allowance] = await Promise.all([
+    const [screen, allowance, reader] = await Promise.all([
       readSetupScreen(brand),
       readAllowance(req.orgId),
+      readReader({ orgId: req.orgId, brandId: brand.id, role: req.role }),
     ]);
-    return res.json({ ...screen, allowance });
+    return res.json({ ...screen, allowance, reader });
   } catch (error) {
     return fail(req, res, error, 'simulation setup read error');
   }
@@ -185,6 +203,22 @@ router.put('/:brandId/setup', async (req, res) => {
     return res.json({ ok: true });
   } catch (error) {
     return fail(req, res, error, 'simulation setup save error');
+  }
+});
+
+router.put('/:brandId/reader', async (req, res) => {
+  try {
+    const parsed = readerBody.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    await openBrand(req);
+    if (req.role !== 'admin')
+      return res
+        .status(403)
+        .json({ error: 'Only admins can choose the reading model.', code: 'forbidden' });
+    await saveReader({ orgId: req.orgId, userId: req.user.id }, parsed.data);
+    return res.json({ ok: true });
+  } catch (error) {
+    return fail(req, res, error, 'simulation reader save error');
   }
 });
 

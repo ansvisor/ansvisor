@@ -733,5 +733,12 @@
         "year": "{amount} questions de simulation par an"
       }
     }
+  },
+  "simulationStopped": {
+    "title": "Une simulation de clients sur votre clé d'IA s'est arrêtée",
+    "limit": "Elle a atteint votre limite de dépenses mensuelle.",
+    "body": "La simulation de {workspace} s'est arrêtée là. Elle n'a utilisé aucun prompt de ce mois-ci, et nous ne sommes pas passés au modèle d'Ansvisor.",
+    "fix": "Ce qui a été lu est conservé : une fois le problème corrigé, relancez-la et elle reprendra à cet endroit.",
+    "button": "Ouvrir la simulation"
   }
 }

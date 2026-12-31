@@ -57,6 +57,12 @@ export type ChatNotice =
       agent: string;
       agentId: string;
     })
+  | (NoticeBase & {
+      kind: 'simulation_stopped';
+      provider: AiProvider;
+      /** The month's spending limit was reached, or why the key failed. */
+      reason: 'limit' | KeyFailureClass;
+    })
   | PlanSummaryNotice
   | ScheduleNotice;
 
@@ -133,6 +139,11 @@ export function noticeOf(row: NoticeRow): ChatNotice | null {
       capUsd,
       renewsAt: typeof payload.renewsAt === 'string' ? payload.renewsAt : null,
     };
+  }
+  if (row.kind === 'simulation_stopped') {
+    const { provider, reason } = payload;
+    if (!isAiProvider(provider) || (reason !== 'limit' && !isKeyFailureClass(reason))) return null;
+    return { ...base, kind: 'simulation_stopped', provider, reason };
   }
   if (row.kind === 'agent_went_live') {
     const { agent, title, target, draftId, chatId, kind, url } = payload;
@@ -211,9 +222,10 @@ export function noticeOf(row: NoticeRow): ChatNotice | null {
   return null;
 }
 
-/** The kinds a person closes by opening them (AUTONOMOUS-GO-LIVE §6.4): about an agent, not a key. */
+/** The kinds a person closes by opening them (AUTONOMOUS-GO-LIVE §6.4): about an agent or a simulation, not a key. */
 export const OPENED_CLOSES: readonly ChatNotice['kind'][] = [
   'agent_went_live',
   'agent_go_live_off',
   'agent_plan_summary',
+  'simulation_stopped',
 ];

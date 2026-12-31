@@ -8204,7 +8204,9 @@
         "planWorking": "{count} ainda em execução",
         "planNotStarted": "{count} não iniciados",
         "planNone": "Nenhum agente foi iniciado",
-        "openSummary": "Abrir resumo"
+        "openSummary": "Abrir resumo",
+        "simulationStopped": "Uma simulação de clientes na sua chave de IA parou",
+        "simulationLimit": "Ela atingiu seu limite de gasto mensal."
       },
       "outside": {
         "title": "Enviar para {to}",
@@ -23969,7 +23971,10 @@
       "running": "Já há uma simulação em andamento para esta marca. Recarregue a página para vê-la.",
       "invalid": "Um prompt, uma plataforma ou uma persona que você escolheu não existe mais. Recarregue a página e escolha de novo.",
       "not_set_up": "Escolha pelo menos um prompt para começar.",
-      "limit": "Seu espaço de trabalho não tem prompts suficientes neste mês. Recarregue a página para ver quantos restam."
+      "limit": "Seu espaço de trabalho não tem prompts suficientes neste mês. Recarregue a página para ver quantos restam.",
+      "own_key": "Sua chave de IA não funciona. Confira em Configuração › Modelo de leitura.",
+      "spending_limit": "Seu limite de gasto mensal foi atingido. Um administrador pode aumentá-lo em Configuração › Modelo de leitura.",
+      "try_first": "Teste primeiro 1 prompt com seu modelo. Depois você pode rodar o restante de uma vez."
     },
     "run": {
       "preparing": "Preparando seus agentes…",
@@ -23983,7 +23988,9 @@
         "no_answers": "Estes prompts não têm respostas da IA dos últimos 7 dias. Escolha outros ou aguarde a próxima execução diária.",
         "no_audience": "Não conseguimos criar personas para estes prompts. Escolha outros e tente de novo.",
         "stopped": "Ela parou no meio. Inicie de novo: ela continua de onde estava.",
-        "failed": "Algo deu errado. Inicie de novo: ela continua de onde estava."
+        "failed": "Algo deu errado. Inicie de novo: ela continua de onde estava.",
+        "own_key": "Sua chave de IA parou de funcionar ou não consegue usar o modelo escolhido. Confira em Configuração › Modelo de leitura. Não mudamos para o modelo do Ansvisor.",
+        "spending_limit": "Seu limite de gasto mensal foi atingido. Um administrador pode aumentá-lo em Configuração › Modelo de leitura; o que foi lido continua guardado."
       },
       "notCounted": "Ela não usou nenhum dos prompts deste mês."
     },
@@ -23996,7 +24003,8 @@
       "map": "Mapa da jornada",
       "new": "Nova simulação",
       "summary": "Resumo",
-      "suggestions": "Sugestões"
+      "suggestions": "Sugestões",
+      "reader": "Modelo de leitura"
     },
     "results": {
       "none": "Ainda sem resultados.",
@@ -24584,7 +24592,8 @@
       "left": "Não comparados: {count}. Não tinham sido simulados antes, ou as personas ou nossas regras mudaram desde então.",
       "platforms": "Não comparados: {count}. Lido em só uma das duas simulações: {platforms}. Outras respostas da IA trazem outros preços, e deles saem os orçamentos das suas personas.",
       "unclear": "Incerto",
-      "help": "As mesmas personas leem as respostas de IA das duas datas. Uma diferença conta a partir de 5 pontos e só quando as duas faixas prováveis estão separadas."
+      "help": "As mesmas personas leem as respostas de IA das duas datas. Uma diferença conta a partir de 5 pontos e só quando as duas faixas prováveis estão separadas.",
+      "models": "Não comparados: {count}. Da última vez, outro modelo de IA leu as respostas."
     },
     "answerPath": {
       "title": "O caminho até as respostas",
@@ -24851,6 +24860,66 @@
       "over": "Você escolheu {count, number} prompts e restam {left, number} neste mês. Escolha menos ou peça mais para nós.",
       "used": "Você usou todos os {limit, number} prompts deste mês. A contagem recomeça em {date}. Se precisar de mais agora, fale conosco.",
       "none": "Seu espaço de trabalho ainda não tem prompts para simular. Fale conosco para conseguir."
+    },
+    "reader": {
+      "title": "Qual modelo deve ler as respostas?",
+      "help": "O modelo lê as respostas de IA e suas páginas e cria novas personas. Com qualquer modelo, as mesmas regras decidem quem os agentes escolhem.",
+      "ours": "O modelo do Ansvisor",
+      "oursHelp": "Pronto para usar, sem configurar nada.",
+      "own": "Sua própria chave",
+      "ownHelp": "Você escolhe o modelo, cobrado na sua própria conta.",
+      "provider": "Escolha seu provedor",
+      "key": "Chave",
+      "keyEnds": "Termina em {last4}",
+      "works": "Funciona",
+      "broken": "Não funciona",
+      "unchecked": "Ainda não verificada",
+      "recheck": "Verificar",
+      "replace": "Substituir",
+      "keyLabel": "Sua chave de API da {provider}",
+      "keyHelp": "Guardada com criptografia. Ninguém consegue lê-la depois de salva.",
+      "keyShared": "O Chat também usa esta chave, então a nova a substitui lá também.",
+      "model": "Modelo",
+      "cheaper": "Mais barato",
+      "careful": "Lê com mais cuidado",
+      "apart": "Resultados lidos por modelos diferentes não são comparados entre si.",
+      "limit": "Limite de gasto mensal",
+      "limitHelp": "No limite, a simulação para e seus administradores são avisados.",
+      "spent": "Neste mês: cerca de {amount}.",
+      "same": "Seu número de prompts não muda",
+      "sameText": "Sua própria chave usa os mesmos prompts mensais do seu plano.",
+      "back": "Voltar à simulação",
+      "adminOnly": "Só administradores podem mudar isto.",
+      "connect": "Conectar e verificar",
+      "connecting": "Verificando…",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Salvo.",
+      "saveFailed": "Não foi possível salvar. Tente de novo.",
+      "checkFields": "Falta algo ou há um erro de digitação. Confira a chave e os campos.",
+      "underCent": "menos de {amount}",
+      "try": {
+        "with": "Lido por {model}, com sua própria chave.",
+        "change": "Mudar",
+        "title": "Teste 1 prompt primeiro",
+        "text": "Usa 1 dos prompts deste mês. Veja quanto consumiu na sua conta e depois rode o restante de uma vez.",
+        "done": "1 prompt testado",
+        "see": "Ver o resultado",
+        "spent": "Gasto na sua conta",
+        "answers": "Respostas lidas",
+        "tokens": "Tokens usados",
+        "rest": "Os prompts restantes ({count, number}) podem custar de {from} a {to}.",
+        "all": "Estes prompts ({count, number}) podem custar de {from} a {to} na sua conta.",
+        "estimate": "Estimativa pelo consumo da última simulação. O valor exato está na fatura do seu provedor de IA.",
+        "over": "Pode passar do seu limite de {limit}. No limite, a simulação para.",
+        "broken": "Sua chave não funciona",
+        "brokenText": "Nunca mudamos para o modelo do Ansvisor por conta própria.",
+        "fix": "Corrigir a chave",
+        "uses": "O teste usa 1 dos prompts deste mês; todos juntos usam {count, number}.",
+        "usesRest": "O restante usa {count, number} dos prompts deste mês.",
+        "start": "Testar 1 prompt",
+        "startRest": "Rodar os {count, number} restantes"
+      }
     }
   },
   "citations": {

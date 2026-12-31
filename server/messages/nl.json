@@ -733,5 +733,12 @@
         "year": "{amount} simulatievragen per jaar"
       }
     }
+  },
+  "simulationStopped": {
+    "title": "Een klantsimulatie met je AI-sleutel is gestopt",
+    "limit": "Je maandelijkse bestedingslimiet is bereikt.",
+    "body": "De simulatie in {workspace} is daar gestopt. Ze heeft geen prompts van deze maand gebruikt en we zijn niet overgestapt op het model van Ansvisor.",
+    "fix": "Wat gelezen is, blijft bewaard: start opnieuw zodra het is opgelost, dan gaat de simulatie daar verder.",
+    "button": "Simulatie openen"
   }
 }

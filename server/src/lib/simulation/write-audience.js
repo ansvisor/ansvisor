@@ -232,11 +232,11 @@ const promptOf = ({ brand, topic, questions }) =>
     .filter((l) => l !== null)
     .join('\n');
 
-async function ask(modelId, prompt) {
+async function ask({ modelId, system, schema, prompt }) {
   const { object, usage } = await generateObject({
     model: resolveModel(modelId),
-    ...objectOptions(modelId, answerSchema, { maxOutputTokens: MAX_TOKENS }),
-    system: SYSTEM,
+    ...objectOptions(modelId, schema, { maxOutputTokens: MAX_TOKENS }),
+    system,
     prompt,
     abortSignal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -260,7 +260,12 @@ export async function writeAudience(
   { modelId = audienceModelId(), call = ask } = {},
 ) {
   if (!questions.length) return { audience: null, usage: null, modelId };
-  const { object, usage } = await call(modelId, promptOf({ brand, topic, questions }));
+  const { object, usage } = await call({
+    modelId,
+    system: SYSTEM,
+    schema: answerSchema,
+    prompt: promptOf({ brand, topic, questions }),
+  });
   const names = [brand.name, ...(brand.aliases ?? []), ...rivals];
-  return { audience: toAudience(object, names), usage, modelId };
+  return { audience: object && toAudience(object, names), usage, modelId };
 }

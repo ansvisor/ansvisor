@@ -53,6 +53,8 @@ function NoticeRow({ notice }: { notice: ChatNotice }) {
       return <WentLiveRow notice={notice} />;
     case 'agent_go_live_off':
       return <GoLiveOffRow notice={notice} />;
+    case 'simulation_stopped':
+      return <SimulationStoppedRow notice={notice} />;
     case 'agent_plan_summary':
       return <PlanSummaryRow notice={notice} />;
     case 'schedule_failed':
@@ -209,6 +211,45 @@ function KeyFailedRow({ notice }: { notice: Extract<ChatNotice, { kind: 'own_key
       <Link
         href="/dashboard/settings/ai-providers"
         data-action="inbox.fixKey"
+        className={cn(buttonVariants({ variant: 'default', size: 'sm' }), 'w-full')}
+      >
+        {t('fix')}
+      </Link>
+    </div>
+  );
+}
+
+/** A customer simulation on the workspace's own AI key stopped (00826). */
+function SimulationStoppedRow({
+  notice,
+}: {
+  notice: Extract<ChatNotice, { kind: 'simulation_stopped' }>;
+}) {
+  const t = useTranslations('chatShell.inbox.notice');
+  const locale = useLocale();
+  const tOwnKey = useTranslations('chatAgents.ownKey');
+  const tProviders = useTranslations('settings.agent_providers');
+  const provider = tProviders(`${notice.provider}.name`);
+  const detail =
+    notice.reason === 'limit'
+      ? t('simulationLimit')
+      : tOwnKey(`why.${notice.reason}`, { provider });
+  return (
+    <div data-slot="inbox-notice" data-kind={notice.kind} className={NOTICE_ROW}>
+      <span aria-hidden className="size-2 rounded-full bg-amber-600 dark:bg-amber-400" />
+      <span className="min-w-0 text-[13.5px]">
+        <span className={cn('block truncate', !notice.read && 'font-semibold')}>
+          {t('simulationStopped')}
+        </span>
+        <span className="block truncate text-xs text-amber-700 dark:text-amber-400">{detail}</span>
+      </span>
+      <span className="text-[11px] whitespace-nowrap text-muted-foreground">
+        {dayOf(notice.createdAt, locale)}
+      </span>
+      <Link
+        href="/dashboard/simulation"
+        data-action="inbox.openSimulation"
+        onClick={closeOnOpen(notice.id)}
         className={cn(buttonVariants({ variant: 'default', size: 'sm' }), 'w-full')}
       >
         {t('fix')}

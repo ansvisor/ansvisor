@@ -8181,7 +8181,9 @@
         "planWorking": "{count} still working",
         "planNotStarted": "{count} not started",
         "planNone": "No agent was started",
-        "openSummary": "Open summary"
+        "openSummary": "Open summary",
+        "simulationStopped": "A customer simulation on your AI key stopped",
+        "simulationLimit": "It reached your monthly spending limit."
       },
       "outside": {
         "title": "Send to {to}",
@@ -23946,7 +23948,10 @@
       "running": "A simulation is already running for this brand. Reload the page to see it.",
       "invalid": "A prompt, platform or persona you picked is no longer there. Reload the page and pick again.",
       "not_set_up": "Pick at least one prompt to start.",
-      "limit": "Your workspace doesn't have enough prompts left this month. Reload the page to see how many."
+      "limit": "Your workspace doesn't have enough prompts left this month. Reload the page to see how many.",
+      "own_key": "Your own AI key doesn't work. Check it under Set-up › Reading model.",
+      "spending_limit": "Your monthly spending limit is reached. An admin can raise it under Set-up › Reading model.",
+      "try_first": "Try 1 prompt with your model first. Then you can run the rest together."
     },
     "run": {
       "preparing": "Getting your agents ready…",
@@ -23960,7 +23965,9 @@
         "no_answers": "These prompts have no AI answers from the last 7 days. Pick others, or wait for the next daily run.",
         "no_audience": "We couldn't make personas for these prompts. Pick other prompts and try again.",
         "stopped": "It stopped halfway. Start it again: it goes on from where it was.",
-        "failed": "Something went wrong. Start it again: it goes on from where it was."
+        "failed": "Something went wrong. Start it again: it goes on from where it was.",
+        "own_key": "Your own AI key stopped working, or it can't use the model you chose. Check it under Set-up › Reading model. We didn't switch to Ansvisor's model.",
+        "spending_limit": "Your monthly spending limit was reached. An admin can raise it under Set-up › Reading model; what was read is kept."
       },
       "notCounted": "It used none of this month's prompts."
     },
@@ -23973,7 +23980,8 @@
       "map": "Journey map",
       "new": "New simulation",
       "summary": "Summary",
-      "suggestions": "Suggestions"
+      "suggestions": "Suggestions",
+      "reader": "Reading model"
     },
     "results": {
       "none": "No results yet.",
@@ -24561,7 +24569,8 @@
       "left": "Not compared: {count}. You hadn't simulated them before, or their personas or our rules have changed since.",
       "platforms": "Not compared: {count}. Read in only one of the two simulations: {platforms}. Other AI answers bring other prices, and your personas' budgets come from those.",
       "unclear": "Unclear",
-      "help": "The same personas read the AI answers of both dates. A difference counts from 5 points, and only where the two likely ranges are apart."
+      "help": "The same personas read the AI answers of both dates. A difference counts from 5 points, and only where the two likely ranges are apart.",
+      "models": "Not compared: {count}. Another AI model read their answers last time."
     },
     "answerPath": {
       "title": "The way into the answers",
@@ -24828,6 +24837,66 @@
       "over": "You picked {count, number} prompts and have {left, number} left this month. Pick fewer, or ask us for more.",
       "used": "You've used all {limit, number} prompts for this month. The count starts again on {date}. If you need more now, contact us.",
       "none": "Your workspace has no prompts to simulate yet. Contact us to get some."
+    },
+    "reader": {
+      "title": "Which model should read the answers?",
+      "help": "The model reads the AI answers and your pages, and makes new personas. The same rules decide whom the agents pick, whichever model you choose.",
+      "ours": "Ansvisor's model",
+      "oursHelp": "Ready to use, nothing to set up.",
+      "own": "Your own key",
+      "ownHelp": "You choose the model, and it is billed to your own account.",
+      "provider": "Choose your provider",
+      "key": "Key",
+      "keyEnds": "Ends in {last4}",
+      "works": "Works",
+      "broken": "Doesn't work",
+      "unchecked": "Not checked yet",
+      "recheck": "Check",
+      "replace": "Replace",
+      "keyLabel": "Your {provider} API key",
+      "keyHelp": "Stored encrypted. Nobody can read it once you save it.",
+      "keyShared": "Chat uses this key too, so the new one replaces it there as well.",
+      "model": "Model",
+      "cheaper": "Costs less",
+      "careful": "Reads most carefully",
+      "apart": "Results read by different models are not compared with each other.",
+      "limit": "Monthly spending limit",
+      "limitHelp": "At the limit a simulation stops and your admins are told.",
+      "spent": "This month: about {amount}.",
+      "same": "Your number of prompts stays the same",
+      "sameText": "Your own key uses the same monthly prompts of your plan.",
+      "back": "Back to the simulation",
+      "adminOnly": "Only admins can change this.",
+      "connect": "Connect and check",
+      "connecting": "Checking…",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveFailed": "Couldn't save. Try again.",
+      "checkFields": "Something is missing or mistyped. Check the key and the fields.",
+      "underCent": "less than {amount}",
+      "try": {
+        "with": "Read by {model}, on your own key.",
+        "change": "Change",
+        "title": "Try 1 prompt first",
+        "text": "It uses 1 of this month's prompts. See what it used on your account, then run the rest together.",
+        "done": "1 prompt tried",
+        "see": "See its result",
+        "spent": "Spent on your account",
+        "answers": "Answers read",
+        "tokens": "Tokens used",
+        "rest": "The remaining prompts ({count, number}) may cost {from} to {to}.",
+        "all": "These prompts ({count, number}) may cost {from} to {to} on your account.",
+        "estimate": "An estimate from what the last simulation used. The exact amount is on your AI provider's bill.",
+        "over": "It may go past your {limit} limit. At the limit the simulation stops.",
+        "broken": "Your key doesn't work",
+        "brokenText": "We never switch to Ansvisor's model on our own.",
+        "fix": "Fix the key",
+        "uses": "The try uses 1 of this month's prompts, all of them use {count, number}.",
+        "usesRest": "The rest uses {count, number} of this month's prompts.",
+        "start": "Try 1 prompt",
+        "startRest": "Run the remaining {count, number}"
+      }
     }
   },
   "citations": {

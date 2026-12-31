@@ -13,6 +13,12 @@ vi.mock('../lib/access.js', () => ({
   assertRole,
 }));
 vi.mock('../lib/plan-guard.js', () => ({ getOrgPlan }));
+const [readReader, saveReader] = Array.from({ length: 2 }, () => vi.fn());
+vi.mock('../lib/simulation/reader.js', () => ({
+  PROVIDERS: ['anthropic', 'openai', 'google', 'azure', 'openrouter'],
+  readReader,
+  saveReader,
+}));
 vi.mock('../lib/simulation/run.js', () => ({ startSimulation: start, runSimulation: run }));
 vi.mock('../lib/simulation/setup.js', () => ({
   CUSTOMER_COUNTS: [100],
@@ -339,4 +345,29 @@ it('gives a download in parts to everyone who may see the brand', async () => {
   assertBrandAccess.mockRejectedValue(refused({ status: 403 }));
   expect((await get(`runs/${PROMPT}/download`))[0]).toBe(403);
   expect(download).toHaveBeenCalledTimes(2);
+});
+
+it('lets Admins alone choose the reading model', async () => {
+  const choice = { own: true, provider: 'openai', model: 'openai/gpt-6.1-sol', monthlyUsd: 50 };
+  const put = async (body) => {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/b1/reader`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return [res.status, await res.json()];
+  };
+  assertRole.mockResolvedValue('manager');
+  expect((await put(choice))[0]).toBe(403);
+  expect(saveReader).not.toHaveBeenCalled();
+  assertRole.mockResolvedValue('admin');
+  expect((await put(choice))[0]).toBe(200);
+  expect(saveReader).toHaveBeenCalledWith(
+    { orgId: 'o1', userId: 'u1' },
+    { ...choice, deployment: null },
+  );
+  expect((await put({ ...choice, monthlyUsd: 0 }))[0]).toBe(400);
+  expect((await put({ ...choice, provider: 'other' }))[0]).toBe(400);
+  saveReader.mockRejectedValue(refused({ code: 'own_key', status: 409 }));
+  expect(await put(choice)).toEqual([409, expect.objectContaining({ code: 'own_key' })]);
 });

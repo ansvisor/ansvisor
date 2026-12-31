@@ -733,5 +733,12 @@
         "year": "{amount} simulation questions a year"
       }
     }
+  },
+  "simulationStopped": {
+    "title": "A customer simulation on your AI key stopped",
+    "limit": "It reached your monthly spending limit.",
+    "body": "The simulation in {workspace} stopped there. It used none of this month's prompts, and we didn't switch to Ansvisor's model.",
+    "fix": "What was read is kept: once this is fixed, start it again and it goes on from there.",
+    "button": "Open the simulation"
   }
 }

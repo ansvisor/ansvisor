@@ -20,6 +20,7 @@ import type {
 } from '@/lib/simulation/setup';
 import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/customers';
 import type { HistoryAsk, HistoryPage } from '@/lib/simulation/history';
+import type { ReaderChoice } from '@/lib/simulation/reader';
 import { journeyQuery, type JourneySide } from '@/lib/simulation/journey';
 import type { DownloadPart } from '@/lib/simulation/download';
 import type {
@@ -36,7 +37,15 @@ import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/wh
  * writes it, and its latest run read as the person, under row-level security.
  */
 
-type Refusal = 'running' | 'invalid' | 'not_set_up' | 'limit';
+type Refusal =
+  | 'running'
+  | 'invalid'
+  | 'not_set_up'
+  | 'limit'
+  // On the workspace's own AI key.
+  | 'own_key'
+  | 'spending_limit'
+  | 'try_first';
 /** Why customers aren't saved: someone else changed them, or they are gone. */
 type CustomersRefusal = 'invalid' | 'changed' | 'not_found';
 /** Why a try isn't kept: the result has as many as it can. */
@@ -46,6 +55,9 @@ const REFUSALS = new Set<unknown>([
   'invalid',
   'not_set_up',
   'limit',
+  'own_key',
+  'spending_limit',
+  'try_first',
   'changed',
   'not_found',
   'full',
@@ -58,6 +70,7 @@ async function callApi<T, R extends Refusal | CustomersRefusal | TryRefusal = Re
   brandId: string,
   path:
     | 'setup'
+    | 'reader'
     | 'runs'
     | 'results'
     | 'customers'
@@ -328,15 +341,34 @@ export async function startQuickSimulation(
     : { ok: false, failure: started.failure };
 }
 
-/** Saves the choices and starts a run on them, in the background. */
+/** Chooses whose AI model reads the workspace's simulations. The API takes it from Admins only. */
+export async function saveSimulationReader(
+  brandId: string,
+  choice: ReaderChoice,
+): Promise<{ ok: true } | { ok: false; failure: StartFailure }> {
+  await assertWritable({ brandId });
+  const saved = await callApi(brandId, 'reader', 'PUT', choice);
+  return saved.ok ? { ok: true } : { ok: false, failure: saved.failure };
+}
+
+/**
+ * Saves the choices and starts a run on them, in the background; with `only`,
+ * on that one of the prompts: a try on the workspace's own AI key.
+ */
 export async function startSimulation(
   brandId: string,
   choice: SimulationChoice,
+  only?: string,
 ): Promise<StartSimulationResult> {
   await assertWritable({ brandId });
   const saved = await callApi(brandId, 'setup', 'PUT', choice);
   if (!saved.ok) return { ok: false, failure: saved.failure };
-  const started = await callApi<{ runId: string }>(brandId, 'runs', 'POST');
+  const started = await callApi<{ runId: string }>(
+    brandId,
+    'runs',
+    'POST',
+    only ? { ...choice, prompts: [only] } : undefined,
+  );
   return started.ok
     ? { ok: true, runId: started.data.runId }
     : { ok: false, failure: started.failure };

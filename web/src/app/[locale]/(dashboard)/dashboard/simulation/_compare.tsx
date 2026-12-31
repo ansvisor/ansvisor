@@ -33,7 +33,7 @@ export interface Changes {
 
 /** How the results shown stand against the ones before, in counts. */
 export function CompareSummary({
-  comparison: { results, platforms },
+  comparison: { results, platforms, models = [] },
   rows,
 }: {
   comparison: Comparison;
@@ -45,7 +45,8 @@ export function CompareSummary({
   const count = (is: (c: (typeof changes)[number]) => boolean) =>
     format.number(changes.filter(is).length);
   const other = rows.flatMap((r) => (platforms[r.id] ? [platforms[r.id]] : []));
-  const left = rows.length - changes.length - other.length;
+  const model = rows.filter((r) => models.includes(r.id)).length;
+  const left = rows.length - changes.length - other.length - model;
   const days = useDays(results, rows);
   return (
     <div
@@ -79,6 +80,9 @@ export function CompareSummary({
               .join(', '),
           })}
         </p>
+      )}
+      {model > 0 && (
+        <p className="text-muted-foreground">{t('models', { count: format.number(model) })}</p>
       )}
       {left > 0 && (
         <p className="text-muted-foreground">{t('left', { count: format.number(left) })}</p>

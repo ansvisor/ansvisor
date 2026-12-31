@@ -6,7 +6,14 @@ import { isCloud } from '@/config/plans';
 import type { SimulationRun } from '@/lib/simulation/setup';
 
 /** The failures with words of their own; the rest read as `failed`. */
-const FAILURES = ['provider', 'no_answers', 'no_audience', 'stopped'] as const;
+const FAILURES = [
+  'provider',
+  'no_answers',
+  'no_audience',
+  'stopped',
+  'own_key',
+  'spending_limit',
+] as const;
 type Failure = (typeof FAILURES)[number] | 'failed';
 
 const failureOf = (code: string | null): Failure =>

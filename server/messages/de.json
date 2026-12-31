@@ -733,5 +733,12 @@
         "year": "{amount} Simulationsfragen pro Jahr"
       }
     }
+  },
+  "simulationStopped": {
+    "title": "Eine Kundensimulation mit Ihrem KI-Schlüssel wurde gestoppt",
+    "limit": "Ihr monatliches Ausgabenlimit wurde erreicht.",
+    "body": "Die Simulation in {workspace} hat dort angehalten. Sie hat keinen Prompt dieses Monats verbraucht, und wir sind nicht zum Modell von Ansvisor gewechselt.",
+    "fix": "Gelesenes bleibt erhalten: Starten Sie nach der Korrektur erneut, dann geht es dort weiter.",
+    "button": "Simulation öffnen"
   }
 }

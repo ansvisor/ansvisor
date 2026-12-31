@@ -151,7 +151,7 @@ describe('writeAudience', () => {
       { brand, topic, questions: ['Kışlık bot önerir misin?'] },
       { modelId: 'm', call },
     );
-    const [, prompt] = call.mock.calls[0];
+    const [{ prompt }] = call.mock.calls[0];
     expect(prompt).toContain('description in Turkish.');
     expect(prompt).toContain('Topic: Botlar');
     expect(prompt).toContain('- Kışlık bot önerir misin?');

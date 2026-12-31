@@ -1,6 +1,7 @@
 import type { FunnelStage } from '@/lib/funnel-stages';
 import type { SimulationAllowance } from '@/lib/simulation/allowance';
 import type { DemandLevel } from '@/lib/prompt-demand';
+import type { SimulationReader } from '@/lib/simulation/reader';
 
 /** The set-up screen's data and choices: what it offers, and what is picked. */
 
@@ -58,6 +59,8 @@ export interface SimulationSetup {
   personas: SimulationPersona[];
   /** This month's prompts; null on a server without an allowance. */
   allowance?: SimulationAllowance | null;
+  /** Whose AI model reads; null where there is only Ansvisor's. */
+  reader?: SimulationReader | null;
 }
 
 /** The most prompts to pick: a simulation's, or what is left of the month. */
@@ -209,18 +212,20 @@ export function pickFrom(
 
 /**
  * What the set-up opens with: what was chosen and has no result yet, all of it
- * after a run that failed, and before the first choice the ones closest to
+ * after a run that failed or the one prompt tried on an own AI key, and before the first choice the ones closest to
  * buying. Never one without answers: it would give nothing again.
  */
 export function firstPick(
-  { chosen, prompts, limit }: SimulationSetup,
+  { chosen, prompts, limit, reader }: SimulationSetup,
   platforms: readonly string[],
   again: boolean,
 ): string[] {
   if (!chosen?.prompts.length)
     return pickFrom(sourcePrompts('suggested', prompts, platforms), platforms, limit);
   const open = new Set(
-    prompts.flatMap((p) => ((again || !p.done) && hasAnswers(p, platforms) ? [p.id] : [])),
+    prompts.flatMap((p) =>
+      (again || !p.done || p.id === reader?.last?.unit) && hasAnswers(p, platforms) ? [p.id] : [],
+    ),
   );
   return chosen.prompts.filter((id) => open.has(id));
 }

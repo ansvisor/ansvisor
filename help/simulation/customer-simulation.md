@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
+keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -45,6 +45,16 @@ The first time, your personas are made from the prompts you picked when you pres
 
 ## Check and start
 The last step shows what you picked, with **Change** beside each line. 100 agents read the answers. 1,000 isn't open yet: it would add detail about small groups, while the overall result stays about the same. Nothing runs until you press **Start**.
+
+## Reading with your own AI key
+On the Enterprise plan, **Set-up** › **Reading model** lets an admin choose who reads: Ansvisor's model, or a model of yours on your own AI key. Pick the provider and the model, paste the key, and set a monthly spending limit. It is the same key as in **Settings** › **AI Providers**; which key Chat uses doesn't change.
+
+- **Try 1 prompt** comes first with a new model. Then you see what it used and what the rest may cost. Your provider's bill has the exact amount.
+- Your own key uses the same number of prompts of your plan.
+- At the spending limit, or if the key stops working, the simulation stops and admins are told. It uses none of your prompts, and we never switch to Ansvisor's model.
+- Results read by different models are not compared.
+
+Only admins see the amounts.
 
 ## How many prompts can we simulate?
 Your plan has a number of prompts to simulate each month, shared by all your brands. The set-up and the journey map show how many are used and how many are left before you start.

@@ -32,6 +32,7 @@ import { CustomersView } from './_customers';
 import { HistoryView } from './_history';
 import { JourneyView } from './_journey';
 import { ResultsView } from './_results';
+import { ReaderView } from './_reader';
 import { RunCard } from './_run-card';
 import { SetupForm } from './_setup-form';
 import { WhatIfTab } from './_what-if-tab';
@@ -42,7 +43,7 @@ const POLL_MS = 4000;
 type Tab = 'setup' | 'results' | 'map';
 /** What a tab holds, in order; the first is what it opens on. */
 const PAGES = {
-  setup: ['new', 'customers'],
+  setup: ['new', 'customers', 'reader'],
   results: ['summary', 'suggestions', 'whatIf', 'history'],
   map: ['map'],
 } as const satisfies Record<Tab, readonly string[]>;
@@ -77,6 +78,8 @@ export function SimulationView() {
   /** Prompts to run again: the set-up opens on its last step with them. */
   const [redo, setRedo] = useState<string[] | null>(null);
   const [trying, setTrying] = useState<string | null>(null);
+  /** What was picked when one of it went first, on an own AI key: its end leads back there. */
+  const [trial, setTrial] = useState<string[] | null>(null);
   /** The prompt whose journey is on the map. */
   const [mapped, setMapped] = useState<string | null>(null);
 
@@ -122,7 +125,9 @@ export function SimulationView() {
         if (run && !isLive(run)) {
           // It ended: everything is read again, its results among them.
           // A run started from the map shows there what came out of it.
-          setPage((was) => (was === 'map' ? was : 'summary'));
+          setPage((was) => (was === 'map' ? was : trial ? 'new' : 'summary'));
+          if (trial) setRedo(trial);
+          setTrial(null);
           setPlace((was) => ({ ...FIRST_PLACE, view: was.view }));
           setAttempt((n) => n + 1);
           return;
@@ -136,7 +141,7 @@ export function SimulationView() {
       current = false;
       clearTimeout(timer);
     };
-  }, [live, brandId, setRun]);
+  }, [live, brandId, setRun, trial]);
 
   const hasPersonas = Boolean(shown?.setup?.ok && hasCustomers(shown.setup.setup));
   const hasResults = Boolean(shown?.results?.run);
@@ -145,6 +150,8 @@ export function SimulationView() {
   const tabs = canManage ? TABS : TABS.filter((id) => id !== 'setup');
   const open = page ?? (hasResults || !canManage ? 'summary' : 'new');
   const tab = tabOf(open);
+  const reader = shown?.setup?.ok ? shown.setup.setup.reader : null;
+  const pages: readonly Page[] = PAGES[tab].filter((id) => id !== 'reader' || reader);
   const goTo = (id: Page) => {
     setPage(id);
     setRedo(null);
@@ -157,8 +164,10 @@ export function SimulationView() {
     runId: string,
     choice: SimulationChoice | null,
     view: ResultView,
+    all: string[] | null = null,
   ) => {
     setRedo(null);
+    setTrial(all);
     setPlace({ ...FIRST_PLACE, view });
     setLoaded(
       (was) =>
@@ -201,12 +210,12 @@ export function SimulationView() {
           ))}
         </nav>
       )}
-      {shown && (canManage || hasResults) && PAGES[tab].length > 1 && (
+      {shown && (canManage || hasResults) && pages.length > 1 && (
         <nav
           aria-label={t(`tabs.${tab}`)}
           className="flex flex-wrap gap-x-5 gap-y-1 border-b text-sm"
         >
-          {PAGES[tab].map((id) => (
+          {pages.map((id) => (
             <button
               key={id}
               type="button"
@@ -324,6 +333,15 @@ export function SimulationView() {
                 onChange={() => setAttempt((n) => n + 1)}
               />
             )}
+            {open === 'reader' && reader && (
+              <ReaderView
+                key={shown.brandId}
+                brandId={shown.brandId}
+                reader={reader}
+                onChange={() => setAttempt((n) => n + 1)}
+                onBack={() => setPage('new')}
+              />
+            )}
             {/* It keeps what was picked while the personas are open. */}
             {tab === 'setup' && shown.setup?.ok && !live && (
               <div hidden={open !== 'new'} className="space-y-4">
@@ -337,9 +355,17 @@ export function SimulationView() {
                     setCreating(true);
                     setPage('customers');
                   }}
-                  onStarted={(runId, choice, byTopic) =>
+                  onSee={() => goTo('summary')}
+                  onReader={() => setPage('reader')}
+                  onStarted={(runId, choice, { byTopic, trial: first }) =>
                     // Picked by topic, read by topic.
-                    started(shown.brandId, runId, choice, byTopic ? 'topics' : 'prompts')
+                    started(
+                      shown.brandId,
+                      runId,
+                      choice,
+                      byTopic ? 'topics' : 'prompts',
+                      first ? choice.prompts : null,
+                    )
                   }
                 />
               </div>

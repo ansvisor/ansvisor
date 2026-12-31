@@ -62,6 +62,7 @@ it('says what rose and fell since the run before, and no more than the ranges al
       e2: { ...then, was: 20, change: 0 },
     },
     platforms: {},
+    models: [],
   });
   expect(JSON.stringify(found)).not.toContain('7.123');
 });
@@ -78,6 +79,15 @@ it.each([
 ])('compares nothing with another %s', async (_what, over) => {
   const { results } = await read([row('a1', 'r1', 'q1', 20, over), row('a2', 'r2', 'q1', 60)]);
   expect(results).toEqual({ a2: null });
+});
+
+it('compares nothing another AI model read, and says so', async () => {
+  const rows = [row('a1', 'r1', 'q1', 20), row('a2', 'r2', 'q1', 60)];
+  const found = await read(rows, [
+    run('r1', '2026-12-02'),
+    run('r2', '2026-12-30', { reader: 'openai:m' }),
+  ]);
+  expect(found).toMatchObject({ results: { a2: null }, models: ['a2'] });
 });
 
 it('needs a finished run before the latest, of the same brand', async () => {

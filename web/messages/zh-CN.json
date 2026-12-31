@@ -8150,7 +8150,9 @@
         "planWorking": "{count} 个仍在运行",
         "planNotStarted": "{count} 个未启动",
         "planNone": "未启动任何智能体",
-        "openSummary": "打开摘要"
+        "openSummary": "打开摘要",
+        "simulationStopped": "使用您 AI 密钥的客户模拟已停止",
+        "simulationLimit": "已达到每月支出上限。"
       },
       "outside": {
         "title": "发送至 {to}",
@@ -23915,7 +23917,10 @@
       "running": "该品牌已有模拟正在进行。重新加载页面即可查看。",
       "invalid": "您选择的某个 Prompt、平台或画像已不存在。请重新加载页面后重新选择。",
       "not_set_up": "请至少选择一个 Prompt 再开始。",
-      "limit": "您的工作区本月剩余的提示词不足。重新加载页面即可查看剩余数量。"
+      "limit": "您的工作区本月剩余的提示词不足。重新加载页面即可查看剩余数量。",
+      "own_key": "您的 AI 密钥不可用。请在“设置 › 阅读模型”中检查。",
+      "spending_limit": "已达到每月支出上限。管理员可以在“设置 › 阅读模型”中提高上限。",
+      "try_first": "请先用您的模型试 1 个提示词，然后即可一起运行其余的。"
     },
     "run": {
       "preparing": "正在准备您的智能体…",
@@ -23929,7 +23934,9 @@
         "no_answers": "这些 Prompt 在过去 7 天内没有 AI 回答。请选择其他 Prompt，或等待下一次每日运行。",
         "no_audience": "我们无法为这些 Prompt 创建画像。请选择其他 Prompt 后重试。",
         "stopped": "模拟中途停止。请重新启动：会从中断处继续。",
-        "failed": "出了点问题。请重新启动：会从中断处继续。"
+        "failed": "出了点问题。请重新启动：会从中断处继续。",
+        "own_key": "您的 AI 密钥已失效，或无法使用所选模型。请在“设置 › 阅读模型”中检查。我们没有切换到 Ansvisor 的模型。",
+        "spending_limit": "已达到每月支出上限。管理员可以在“设置 › 阅读模型”中提高上限；已读内容会保留。"
       },
       "notCounted": "没有使用本月的任何提示词。"
     },
@@ -23942,7 +23949,8 @@
       "map": "旅程地图",
       "new": "新建模拟",
       "summary": "摘要",
-      "suggestions": "建议"
+      "suggestions": "建议",
+      "reader": "阅读模型"
     },
     "results": {
       "none": "暂无结果。",
@@ -24530,7 +24538,8 @@
       "left": "未比较：{count}。它们以前没有模拟过，或者其画像或我们的规则此后有变化。",
       "platforms": "未比较：{count}。只在两次模拟中的一次读取：{platforms}。不同的 AI 回答给出不同的价格，而画像的预算由这些价格得出。",
       "unclear": "不明确",
-      "help": "相同的画像阅读两个日期的 AI 回答。差异至少 5 个百分点，且两个可能范围不重叠时才算数。"
+      "help": "相同的画像阅读两个日期的 AI 回答。差异至少 5 个百分点，且两个可能范围不重叠时才算数。",
+      "models": "未比较：{count}。上次由另一个 AI 模型阅读了它们的回答。"
     },
     "answerPath": {
       "title": "进入回答的路径",
@@ -24797,6 +24806,66 @@
       "over": "您选择了 {count, number} 个提示词，本月还剩 {left, number} 个。请减少选择，或向我们申请更多。",
       "used": "您已用完本月的 {limit, number} 个提示词。{date} 重新开始计数。如果现在就需要更多，请联系我们。",
       "none": "您的工作区还没有可模拟的提示词。请联系我们获取。"
+    },
+    "reader": {
+      "title": "由哪个模型阅读回答？",
+      "help": "模型会阅读 AI 回答和您的页面，并生成新的用户画像。无论选择哪个模型，智能体选谁都由同一套规则决定。",
+      "ours": "Ansvisor 的模型",
+      "oursHelp": "开箱即用，无需设置。",
+      "own": "您自己的密钥",
+      "ownHelp": "由您选择模型，费用计入您自己的账户。",
+      "provider": "选择服务商",
+      "key": "密钥",
+      "keyEnds": "尾号 {last4}",
+      "works": "可用",
+      "broken": "不可用",
+      "unchecked": "尚未检查",
+      "recheck": "检查",
+      "replace": "更换",
+      "keyLabel": "您的 {provider} API 密钥",
+      "keyHelp": "加密保存，保存后任何人都无法读取。",
+      "keyShared": "Chat 也在使用此密钥，更换后那里也会使用新密钥。",
+      "model": "模型",
+      "cheaper": "费用更低",
+      "careful": "阅读最仔细",
+      "apart": "由不同模型阅读的结果不会相互比较。",
+      "limit": "每月支出上限",
+      "limitHelp": "达到上限时模拟会停止，并通知您的管理员。",
+      "spent": "本月：约 {amount}。",
+      "same": "您的提示词数量不变",
+      "sameText": "使用自己的密钥时，同样使用套餐内的每月提示词数量。",
+      "back": "返回模拟",
+      "adminOnly": "只有管理员可以更改。",
+      "connect": "连接并检查",
+      "connecting": "正在检查…",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saved": "已保存。",
+      "saveFailed": "无法保存，请重试。",
+      "checkFields": "有内容缺失或输入有误。请检查密钥和各字段。",
+      "underCent": "不到 {amount}",
+      "try": {
+        "with": "由 {model} 阅读，使用您自己的密钥。",
+        "change": "更改",
+        "title": "先试 1 个提示词",
+        "text": "会使用本月的 1 个提示词。先看看账户用了多少，再一起运行其余的。",
+        "done": "已试 1 个提示词",
+        "see": "查看结果",
+        "spent": "您账户的支出",
+        "answers": "已读回答",
+        "tokens": "已用 token",
+        "rest": "其余提示词（{count, number} 个）预计花费 {from} 至 {to}。",
+        "all": "这些提示词（{count, number} 个）预计在您的账户花费 {from} 至 {to}。",
+        "estimate": "根据上次模拟的用量估算。准确金额以 AI 服务商的账单为准。",
+        "over": "可能会超过您 {limit} 的上限。达到上限时模拟会停止。",
+        "broken": "您的密钥不可用",
+        "brokenText": "我们绝不会自行切换到 Ansvisor 的模型。",
+        "fix": "修复密钥",
+        "uses": "试用会使用本月的 1 个提示词，全部运行会使用 {count, number} 个。",
+        "usesRest": "其余的会使用本月的 {count, number} 个提示词。",
+        "start": "试 1 个提示词",
+        "startRest": "运行其余 {count, number} 个"
+      }
     }
   },
   "citations": {

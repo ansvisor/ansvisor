@@ -2,12 +2,13 @@ import supabaseAdmin from '../../config/supabase.js';
 import { settlePool } from '../concurrency.js';
 import { logger } from '../logger.js';
 import { readAnswer, readingJob } from './read-answer.js';
+import { ReaderStop } from './reader-stop.js';
 
 /**
  * Keeps what the AI answers say (simulation_readings, 00813). An answer is
  * read by the model once: one already read is left alone, and one that says
  * the same as an earlier answer takes over its reading. An answer whose needs
- * changed is read again.
+ * changed is read again, and so is one that another model read.
  */
 
 /** Model calls at once, well inside the key's output tokens a minute. */
@@ -38,6 +39,7 @@ async function readBy(db, brandId, column, values) {
  * @param {Array<{ result: { id: string, prompt_id: string, platform: string, created_at: string,
  *   response: string, citations?: object[] }, question: string, needs: object[] }>} input.answers
  *   the brand's own answers, each with its prompt and its audience's needs
+ * @param {string} [input.reader] - the workspace's own model (reader.js); none for ours
  * @param {number} [input.limit] - model calls at most
  * @param {object} [deps]
  * @param {(usage: object, modelId: string) => void} [deps.onUsage] - each model call's tokens
@@ -46,14 +48,14 @@ async function readBy(db, brandId, column, values) {
  *   `kept`: read before; `left`: not read, over the limit or after giving up
  */
 export async function keepReadings(
-  { brand, competitors, answers, limit = Infinity },
+  { brand, competitors, answers, reader, limit = Infinity },
   { db = supabaseAdmin, read = readAnswer, onUsage } = {},
 ) {
   const readings = new Map();
   const count = { kept: 0, reused: 0, read: 0, failed: 0, left: 0 };
   const jobs = answers.map((a) => ({
     result: a.result,
-    job: readingJob({ ...a, brand, competitors }),
+    job: readingJob({ ...a, brand, competitors, reader }),
   }));
 
   const had = await readBy(
@@ -108,8 +110,10 @@ export async function keepReadings(
   for (const items of groups.slice(now.length)) count.left += items.length;
 
   let failures = 0;
+  /** Why no more may be asked at all (reader.js). */
+  let halt = null;
   await settlePool(now, AT_ONCE, async (items) => {
-    if (failures >= GIVE_UP_AFTER) {
+    if (halt || failures >= GIVE_UP_AFTER) {
       count.left += items.length;
       return;
     }
@@ -122,10 +126,15 @@ export async function keepReadings(
       count.reused += items.length - 1;
       failures = 0;
     } catch (err) {
+      if (err instanceof ReaderStop) {
+        halt = err;
+        return;
+      }
       failures += 1;
       count.failed += items.length;
       logger.warn({ err, brandId: brand.id, resultId: items[0].result.id }, 'answer not read');
     }
   });
+  if (halt) throw halt;
   return { ...count, brands: readings };
 }

@@ -733,5 +733,12 @@
         "year": "yılda {amount} simülasyon sorusu"
       }
     }
+  },
+  "simulationStopped": {
+    "title": "AI anahtarınızla çalışan bir müşteri simülasyonu durdu",
+    "limit": "Aylık harcama sınırınıza geldi.",
+    "body": "{workspace} çalışma alanındaki simülasyon orada durdu. Bu ayki promptlarınızdan hiçbirini kullanmadı, Ansvisor'ın modeline de geçmedik.",
+    "fix": "Okunanlar saklandı: sorunu giderince yeniden başlatın, kaldığı yerden devam eder.",
+    "button": "Simülasyonu aç"
   }
 }

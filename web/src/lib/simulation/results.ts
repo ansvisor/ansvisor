@@ -164,6 +164,8 @@ export interface Comparison {
    * where a persona's budget comes from the prices of the platforms read.
    */
   platforms: Record<string, string[]>;
+  /** Those not compared because another AI model read the answers then. */
+  models?: string[];
 }
 
 /** Where the results stand: kept while another tab is open. */

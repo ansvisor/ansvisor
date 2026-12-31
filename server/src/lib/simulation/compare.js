@@ -11,6 +11,8 @@ import { unitId } from './unit.js';
  * A budget worked out from the answers' prices depends on the platforms that
  * were read, so a prompt with one is compared only where those are the same.
  *
+ * Nor are results two models read compared: they may read the same answer otherwise.
+ *
  * The caller has checked that the person may see the brand.
  */
 
@@ -84,6 +86,7 @@ const apart = (a, b) =>
  * difference could be chance; `same` where there is no difference at all. One
  * that can't be compared is null. `platforms` has those left out only because
  * other platforms were read for the prompt: the ones read in one run alone.
+ * `models` has those left out because another AI model read the answers.
  * Null when there is no run before the latest.
  *
  * @param {{ id: string }} brand
@@ -93,7 +96,7 @@ export async function readComparison(brand, { db = supabaseAdmin } = {}) {
     () =>
       db
         .from('simulation_runs')
-        .select('id, finished_at')
+        .select('id, finished_at, reader:setup->reader')
         .eq('brand_id', brand.id)
         .eq('status', 'done')
         .order('finished_at', { ascending: false }),
@@ -128,10 +131,16 @@ export async function readComparison(brand, { db = supabaseAdmin } = {}) {
   const had = new Map(earlier.map((r) => [keyOf(r), r]));
   const [readNow, readThen] = [platformsOf(rows), platformsOf(places)];
   const platforms = {};
+  const models = [];
+  const readerOf = new Map(runs.map((run) => [run.id, run.reader ?? null]));
   const shareOf = (r) => r.shares[brand.id] ?? 0;
   const results = Object.fromEntries(
     rows.map((row) => {
       const old = had.get(keyOf(row));
+      if (old && readerOf.get(old.run_id) !== readerOf.get(latest.id)) {
+        models.push(row.id);
+        return [row.id, null];
+      }
       if (!old || rulesOf(old) !== rulesOf(row)) return [row.id, null];
       const other = apartIn(readNow(row), readThen(old));
       if (other.length && (row.workedOut || old.workedOut)) {
@@ -151,5 +160,5 @@ export async function readComparison(brand, { db = supabaseAdmin } = {}) {
       ];
     }),
   );
-  return { runId: latest.id, results, platforms };
+  return { runId: latest.id, results, platforms, models };
 }

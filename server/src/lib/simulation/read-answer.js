@@ -146,9 +146,15 @@ export function toReadings(object, prepared, needs) {
 }
 
 /** An answer ready to read, and the fingerprint its reading is kept under. */
-export function readingJob({ result, question, needs, brand, competitors }) {
+export function readingJob({ result, question, needs, brand, competitors, reader }) {
   const prepared = prepareAnswer(result, brand, competitors);
-  const fingerprint = fingerprintOf({ version: READ_VERSION, question, prepared, needs });
+  const fingerprint = fingerprintOf({
+    // Another model may read otherwise: its notes are kept apart.
+    version: reader ? `${READ_VERSION} ${reader}` : READ_VERSION,
+    question,
+    prepared,
+    needs,
+  });
   return { question, needs, prepared, fingerprint };
 }
 

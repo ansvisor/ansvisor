@@ -4,6 +4,7 @@ import supabaseAdmin from '../../config/supabase.js';
 import { settlePool } from '../concurrency.js';
 import { logger } from '../logger.js';
 import { askModel, flat, readModelId } from './ask-model.js';
+import { ReaderStop } from './reader-stop.js';
 
 /**
  * Which of the things customers look for the brand's own page says it has
@@ -134,21 +135,23 @@ async function readKept(db, brandId, keys) {
 }
 
 /**
- * The opened pages with what each says of its needs. Never rejects: what
- * can't be looked up is `unsure`, and the run goes on.
+ * The opened pages with what each says of its needs. What can't be looked up is
+ * `unsure`, and the run goes on: it rejects only when the workspace's own key
+ * may not be used any more (ReaderStop).
  *
  * @param {object} input
  * @param {string} input.brandId
  * @param {Map<string, import('./pages.js').OpenedPage>} input.pages - openPages()'s
  * @param {Map<string, Array<{ label: string, kind?: string }>>} input.needs - by address: those of
  *   every prompt whose answers cite it
+ * @param {string} [input.reader] - the workspace's own model (reader.js); none for ours
  * @param {object} [deps]
  * @param {(usage: object, modelId: string) => void} [deps.onUsage] - each model call's tokens
  * @returns {Promise<Map<string, { state: 'read' | 'gone' | 'unread',
  *   facts?: Record<string, PageFact> }>>} `facts` by the need's words
  */
 export async function keepPageFacts(
-  { brandId, pages, needs },
+  { brandId, pages, needs, reader },
   {
     db = supabaseAdmin,
     read = readPage,
@@ -175,7 +178,9 @@ export async function keepPageFacts(
   for (const [url, page] of readable) {
     const facts = {};
     const open = [];
-    const fingerprint = sha(JSON.stringify([PAGE_VERSION, page.cut, page.text]));
+    const fingerprint = sha(
+      JSON.stringify([PAGE_VERSION, page.cut, page.text, ...(reader ? [reader] : [])]),
+    );
     const before = kept.get(keyOf(brandId, url));
     const had = before?.fingerprint === fingerprint ? before : null;
     if (had && !had.content) {
@@ -198,8 +203,9 @@ export async function keepPageFacts(
   }
 
   let failures = 0;
+  let halt = null;
   await settlePool(jobs.slice(0, most), AT_ONCE, async (job) => {
-    if (failures >= GIVE_UP_AFTER || signal.aborted) return;
+    if (halt || failures >= GIVE_UP_AFTER || signal.aborted) return;
     try {
       const { text, cut } = job.page;
       const { content, facts, usage, modelId } = await read({ text, cut, needs: job.open });
@@ -222,10 +228,15 @@ export async function keepPageFacts(
       );
       if (error) logger.warn({ err: error, brandId }, 'simulation: page facts not saved');
     } catch (err) {
+      if (err instanceof ReaderStop) {
+        halt = err;
+        return;
+      }
       failures += 1;
       logger.warn({ err, brandId }, 'simulation: page not looked through');
     }
   });
+  if (halt) throw halt;
   for (const [url, { facts }] of found) {
     if (!facts) continue;
     for (const { label, kind } of needs.get(url)) {

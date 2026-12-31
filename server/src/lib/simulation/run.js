@@ -16,6 +16,8 @@ import { needsIn, personasIn } from './money.js';
 import { STAGES, brandPrices, predictionRow } from './predictions.js';
 import { readAnswer } from './read-answer.js';
 import { keepReadings } from './readings.js';
+import { ReaderStop } from './reader-stop.js';
+import { chooseReader, openReader } from './reader.js';
 import { withoutPersonas } from './setup.js';
 import { ownPages, pagesOf } from './summary.js';
 import { readUnit, unitId } from './unit.js';
@@ -33,6 +35,9 @@ import { withBudgets, writeAudience } from './write-audience.js';
  * with a code and gives no result, rather than one from half of the answers;
  * what it read stays, so the next run goes on from there and pays for nothing
  * twice.
+ *
+ * On the workspace's own AI key (reader.js) every model call goes on it, and
+ * a key that fails or a spending limit that is reached stops the run.
  */
 
 /** Days of answers a run reads, today included. */
@@ -109,15 +114,22 @@ const readPrompts = async (db, brandId, ids) =>
 
 /**
  * Makes the brand's run, for runSimulation. Refuses with `not_set_up`,
- * with `running` while another one is under way, and with `limit` when it has
- * more prompts, each counted once a country, than the workspace has left this month. `choice` (checkChoice's)
- * is a run of its own: what the set-up keeps stays as it is.
+ * with `running` while another one is under way, with `limit` when it has more
+ * prompts, each counted once a country, than the workspace has left this month,
+ * and as chooseReader does for an own AI key. `choice` (checkChoice's) is a run
+ * of its own: what the set-up keeps stays as it is.
  *
  * The caller has checked that the person may work on the brand.
  */
 export async function startSimulation(
   { orgId, brandId, userId = null, choice = null },
-  { db = supabaseAdmin, now = Date.now(), hold = holdPrompts, settle = settlePrompts } = {},
+  {
+    db = supabaseAdmin,
+    now = Date.now(),
+    hold = holdPrompts,
+    settle = settlePrompts,
+    choose = chooseReader,
+  } = {},
 ) {
   const setup = choice ?? (await readSetup(db, brandId));
   if (!setup) throw refusal('not_set_up');
@@ -130,9 +142,11 @@ export async function startSimulation(
       .lt('beat_at', new Date(now - SILENT_MS).toISOString()),
     'old run closed',
   );
+  const own = await choose({ orgId, brandId, prompts: setup.prompts }, { db, now });
+  const counted = own?.counted ?? null;
   const id = randomUUID();
-  if (!(await hold({ orgId, brandId, runId: id, prompts: setup.prompts.length })))
-    throw refusal('limit', 403);
+  const prompts = setup.prompts.length - (counted ? 1 : 0);
+  if (!(await hold({ orgId, brandId, runId: id, prompts }))) throw refusal('limit', 403);
   const { data, error } = await db
     .from('simulation_runs')
     .insert({
@@ -140,7 +154,7 @@ export async function startSimulation(
       brand_id: brandId,
       from_day: dayOf(now - (DAYS - 1) * DAY_MS),
       to_day: dayOf(now),
-      setup,
+      setup: { ...setup, ...own?.keep, ...(counted && { counted }) },
       engine_version: ENGINE_VERSION,
       requested_by: userId,
       beat_at: new Date(now).toISOString(),
@@ -177,7 +191,7 @@ async function readBrand(db, brandId) {
 }
 
 /** Reads every answer; the readings by prompt, country and platform. */
-async function readAll({ db, run, brand, competitors, prompts, audiences, keep, save }) {
+async function readAll({ db, run, brand, competitors, prompts, audiences, reader, keep, save }) {
   const list = await listAnswers(db, {
     brandId: brand.id,
     units: run.setup.prompts.filter((id) => prompts.has(readUnit(id).promptId)),
@@ -194,6 +208,7 @@ async function readAll({ db, run, brand, competitors, prompts, audiences, keep, 
     const { brands, reused, failed, left } = await keep({
       brand,
       competitors,
+      reader,
       answers: rows.map((result) => ({
         result,
         question: prompts.get(result.prompt_id).text,
@@ -266,6 +281,7 @@ export async function runSimulation(
     settle = settlePrompts,
     read = readAnswer,
     write = writeAudience,
+    readerOf = openReader,
     coefficients = COEFFICIENTS,
     brandOf = readBrand,
     open = openPages,
@@ -295,9 +311,11 @@ export async function runSimulation(
   };
 
   let predictions = 0;
+  let own = null;
   try {
     await save({ status: 'running', started_at: new Date().toISOString() });
     const { brand, competitors } = await brandOf(db, run.brand_id);
+    own = await readerOf(run, brand.organization_id, { db });
     const all = await readPrompts(db, run.brand_id, [
       ...new Set(run.setup.prompts.map((id) => readUnit(id).promptId)),
     ]);
@@ -308,8 +326,9 @@ export async function runSimulation(
         prompts: all.map((p) => ({ text: p.text, topic: p.topics ?? null })),
         rivals: competitors.map((c) => c.name),
       },
-      { db, write, onUsage },
+      own.reader ? { db, write: own.write } : { db, write, onUsage },
     ).catch((err) => {
+      if (err instanceof ReaderStop) throw err;
       logger.warn({ err, runId: run.id }, 'simulation audience not written');
       throw new RunStop('provider');
     });
@@ -326,8 +345,13 @@ export async function runSimulation(
       competitors,
       prompts,
       audiences,
-      save,
-      keep: (input) => keepReadings(input, { db, read, onUsage }),
+      reader: own.reader,
+      save: async (fields) => {
+        await save(fields);
+        await own.save();
+      },
+      keep: (input) =>
+        keepReadings(input, own.reader ? { db, read: own.read } : { db, read, onUsage }),
     });
 
     const cited = groups.flatMap((g) => {
@@ -337,8 +361,13 @@ export async function runSimulation(
     const needs = new Map();
     for (const page of cited) needs.set(page.url, [...(needs.get(page.url) ?? []), ...page.needs]);
     const opened = await look(
-      { brandId: run.brand_id, pages: await open(cited, brand.domains), needs },
-      { db, onUsage },
+      {
+        brandId: run.brand_id,
+        pages: await open(cited, brand.domains),
+        needs,
+        reader: own.reader,
+      },
+      own.reader ? { db, read: own.page } : { db, onUsage },
     );
     const audienceOf = priced(audiences, groups, prompts);
     let rows = [];
@@ -375,18 +404,22 @@ export async function runSimulation(
     }
     if (rows.length) await insert();
     const answered = new Set(groups.map((g) => unitId(g.promptId, g.region)));
-    await settle({ runId: run.id, prompts: answered.size, costUsd });
+    // A try's own prompt was counted with the try.
+    if (run.setup.counted) answered.delete(run.setup.counted);
+    const came = { results: groups.length, answers: groups.flatMap((g) => g.answers).length };
+    await settle({ runId: run.id, prompts: answered.size, costUsd, own: own.used(came) });
     await save({ status: 'done', finished_at: new Date().toISOString() });
     return { status: 'done', predictions };
   } catch (err) {
-    const code = err instanceof RunStop ? err.code : 'failed';
+    const code = err instanceof RunStop || err instanceof ReaderStop ? err.code : 'failed';
     if (code === 'failed') logger.error({ err, runId: run.id }, 'simulation run failed');
-    await settle({ runId: run.id, prompts: 0, costUsd });
+    await settle({ runId: run.id, prompts: 0, costUsd, own: own?.used() ?? null });
     await save({ status: 'failed', error: code, finished_at: new Date().toISOString() }).catch(
       (e) => {
         if (!(e instanceof RunStop)) logger.error({ err: e, runId: run.id }, 'run end not saved');
       },
     );
+    if (err instanceof ReaderStop) await own?.told(err);
     return { status: 'failed', error: code, predictions };
   } finally {
     clearInterval(beat);

@@ -733,5 +733,12 @@
         "year": "pytania w symulacji: {amount} rocznie"
       }
     }
+  },
+  "simulationStopped": {
+    "title": "Symulacja klientów na Twoim kluczu AI się zatrzymała",
+    "limit": "Osiągnęła miesięczny limit wydatków.",
+    "body": "Symulacja w {workspace} zatrzymała się w tym miejscu. Nie zużyła żadnego promptu z tego miesiąca, a my nie przełączyliśmy się na model Ansvisor.",
+    "fix": "To, co przeczytano, zostało zachowane: po naprawie uruchom ją ponownie, a ruszy od tego miejsca.",
+    "button": "Otwórz symulację"
   }
 }

@@ -6,8 +6,18 @@ vi.mock('../logger.js', () => {
   const logger = { warn: vi.fn(), error: vi.fn(), info: vi.fn() };
   return { logger, default: logger };
 });
+vi.mock('./reader.js', () => ({
+  chooseReader: async () => null,
+  openReader: async () => ({
+    reader: undefined,
+    used: () => null,
+    save: async () => {},
+    told: async () => {},
+  }),
+}));
 vi.mock('./allowance.js', () => ({ holdPrompts: vi.fn(), settlePrompts: vi.fn() }));
 const { runSimulation, startSimulation } = await import('./run.js');
+const { ReaderStop } = await import('./reader-stop.js');
 
 const NOW = Date.parse('2026-12-30T12:00:00Z');
 const needs = [
@@ -165,6 +175,65 @@ describe('a run of its own choices', () => {
     expect((await runSimulation(run, deps)).status).toBe('done');
     expect(predictions().map((p) => p.prompt_id)).toEqual(['p3']);
     expect(kept()).toBe(saved);
+  });
+});
+
+describe('a run on the own AI key', () => {
+  const own = (over = {}) => ({
+    reader: 'openai:m',
+    read: deps.read,
+    write: deps.write,
+    page: vi.fn(),
+    used: vi.fn((more) => ({ own_usd: 1, own_use: more ?? {} })),
+    save: vi.fn(),
+    told: vi.fn(),
+    ...over,
+  });
+  const counted = async () => ({ keep: { reader: 'openai:m' }, counted: 'p1@' });
+
+  it('holds and counts one prompt less after a try, with the tried one in the results', async () => {
+    const run = await start({ choose: counted });
+    expect(hold.mock.lastCall[0].prompts).toBe(1);
+    expect(run.setup).toMatchObject({ reader: 'openai:m', counted: 'p1@' });
+    const reader = own();
+    expect((await runSimulation(run, { ...deps, readerOf: async () => reader })).status).toBe(
+      'done',
+    );
+    expect(new Set(predictions().map((p) => p.prompt_id))).toEqual(new Set(['p1', 'p2']));
+    expect(deps.settle.mock.lastCall[0]).toMatchObject({
+      prompts: 1,
+      costUsd: 0,
+      own: { own_usd: 1, own_use: { results: 3, answers: 3 } },
+    });
+    expect(reader.save).toHaveBeenCalled();
+  });
+
+  it.each(['read', 'write'])(
+    'stops, counts nothing and tells when its %s may not go on',
+    async (at) => {
+      const stop = new ReaderStop('spending_limit');
+      const reader = own({
+        [at]: vi.fn(async () => {
+          throw stop;
+        }),
+      });
+      const run = await start({ choose: counted });
+      const { error } = await runSimulation(run, { ...deps, readerOf: async () => reader });
+      expect(error).toBe('spending_limit');
+      expect(predictions()).toEqual([]);
+      expect(deps.settle.mock.lastCall[0]).toMatchObject({ prompts: 0, own: { own_usd: 1 } });
+      expect(reader.told).toHaveBeenCalledWith(stop);
+    },
+  );
+
+  it('makes no run the key can’t have', async () => {
+    const choose = async () => {
+      throw Object.assign(new Error('No'), { code: 'try_first' });
+    };
+    const before = hold.mock.calls.length;
+    await expect(start({ choose })).rejects.toMatchObject({ code: 'try_first' });
+    expect(hold.mock.calls.length).toBe(before);
+    expect(db.tables.simulation_runs ?? []).toEqual([]);
   });
 });
 
@@ -372,7 +441,7 @@ describe('runSimulation', () => {
       prompts: 3,
     });
     const [{ costUsd, ...settled }] = deps.settle.mock.lastCall;
-    expect(settled).toEqual({ runId: row.id, prompts: 2 });
+    expect(settled).toEqual({ runId: row.id, prompts: 2, own: null });
     expect(costUsd).toBeGreaterThan(1);
     expect((await go()).status).toBe('done');
     expect(deps.read).toHaveBeenCalledTimes(3);

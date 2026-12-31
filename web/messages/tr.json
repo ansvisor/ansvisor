@@ -8194,7 +8194,9 @@
         "planWorking": "{count} hâlâ çalışıyor",
         "planNotStarted": "{count} başlatılmadı",
         "planNone": "Hiçbir ajan başlatılmadı",
-        "openSummary": "Özeti aç"
+        "openSummary": "Özeti aç",
+        "simulationStopped": "AI anahtarınızla çalışan bir müşteri simülasyonu durdu",
+        "simulationLimit": "Aylık harcama sınırınıza geldi."
       },
       "outside": {
         "title": "Şuraya gönder: {to}",
@@ -23959,7 +23961,10 @@
       "running": "Bu marka için zaten bir simülasyon sürüyor. Görmek için sayfayı yenileyin.",
       "invalid": "Seçtiğiniz bir prompt, platform veya persona artık yok. Sayfayı yenileyip yeniden seçin.",
       "not_set_up": "Başlamak için en az bir prompt seçin.",
-      "limit": "Çalışma alanınızda bu ay için yeterli prompt hakkı kalmadı. Ne kadar kaldığını görmek için sayfayı yenileyin."
+      "limit": "Çalışma alanınızda bu ay için yeterli prompt hakkı kalmadı. Ne kadar kaldığını görmek için sayfayı yenileyin.",
+      "own_key": "Kendi AI anahtarınız çalışmıyor. Kurulum › Okuyan model altında kontrol edin.",
+      "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir.",
+      "try_first": "Önce seçtiğiniz modelle 1 prompt deneyin. Sonra kalanını birlikte çalıştırabilirsiniz."
     },
     "run": {
       "preparing": "Agentlarınız hazırlanıyor…",
@@ -23973,7 +23978,9 @@
         "no_answers": "Bu promptların son 7 günde AI yanıtı yok. Başka promptlar seçin veya bir sonraki günlük taramayı bekleyin.",
         "no_audience": "Bu promptlar için persona oluşturamadık. Başka promptlar seçip tekrar deneyin.",
         "stopped": "Yarıda durdu. Yeniden başlatın: Kaldığı yerden devam eder.",
-        "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder."
+        "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder.",
+        "own_key": "Kendi AI anahtarınız çalışmıyor ya da seçtiğiniz modeli kullanamıyor. Kurulum › Okuyan model altında kontrol edin. Ansvisor'ın modeline geçmedik.",
+        "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir; okunanlar saklandı."
       },
       "notCounted": "Bu ayki prompt hakkınızdan düşülmedi."
     },
@@ -23986,7 +23993,8 @@
       "map": "Yolculuk haritası",
       "new": "Yeni simülasyon",
       "summary": "Özet",
-      "suggestions": "Öneriler"
+      "suggestions": "Öneriler",
+      "reader": "Okuyan model"
     },
     "results": {
       "none": "Henüz sonuç yok.",
@@ -24574,7 +24582,8 @@
       "left": "Karşılaştırılmayan: {count}. Daha önce simüle edilmediler ya da personaları veya kurallarımız o günden beri değişti.",
       "platforms": "Karşılaştırılmayan: {count}. İki simülasyondan yalnızca birinde okunan: {platforms}. Farklı yanıtlarda farklı fiyatlar olur, personalarınızın bütçesi de o fiyatlardan çıkar.",
       "unclear": "Belirsiz",
-      "help": "Aynı personalar iki tarihteki AI yanıtlarını okur. Fark, en az 5 puansa ve iki olası aralık birbirinden ayrıysa sayılır."
+      "help": "Aynı personalar iki tarihteki AI yanıtlarını okur. Fark, en az 5 puansa ve iki olası aralık birbirinden ayrıysa sayılır.",
+      "models": "Karşılaştırılmayan: {count}. Yanıtlarını geçen sefer başka bir AI modeli okumuştu."
     },
     "answerPath": {
       "title": "Cevaplara girme yolu",
@@ -24841,6 +24850,66 @@
       "over": "{count, number} prompt seçtiniz, bu ay {left, number} hakkınız kaldı. Daha az seçin ya da bizden daha fazlasını isteyin.",
       "used": "Bu ayki {limit, number} promptun hepsini kullandınız. Sayım {date} tarihinde yeniden başlar. Hemen gerekiyorsa bize yazın.",
       "none": "Çalışma alanınızda henüz simüle edilecek prompt hakkı yok. Almak için bize yazın."
+    },
+    "reader": {
+      "title": "Yanıtları hangi model okusun?",
+      "help": "Model AI yanıtlarını ve sayfalarınızı okur, yeni personaları hazırlar. Hangi modeli seçerseniz seçin, agentların kimi seçtiğine aynı kurallar karar verir.",
+      "ours": "Ansvisor'ın modeli",
+      "oursHelp": "Hazır gelir, ayar gerekmez.",
+      "own": "Kendi anahtarınız",
+      "ownHelp": "Modeli siz seçersiniz, ücreti kendi hesabınızdan kesilir.",
+      "provider": "Sağlayıcınızı seçin",
+      "key": "Anahtar",
+      "keyEnds": "Sonu {last4}",
+      "works": "Çalışıyor",
+      "broken": "Çalışmıyor",
+      "unchecked": "Henüz kontrol edilmedi",
+      "recheck": "Kontrol et",
+      "replace": "Değiştir",
+      "keyLabel": "{provider} API anahtarınız",
+      "keyHelp": "Şifreli saklanır. Kaydettikten sonra kimse okuyamaz.",
+      "keyShared": "Bu anahtarı Chat de kullanıyor; yenisi orada da geçerli olur.",
+      "model": "Model",
+      "cheaper": "Daha ucuz",
+      "careful": "En dikkatli okuyan",
+      "apart": "Farklı modellerin okuduğu sonuçlar birbiriyle karşılaştırılmaz.",
+      "limit": "Aylık harcama sınırı",
+      "limitHelp": "Sınıra gelince simülasyon durur ve yöneticilerinize haber verilir.",
+      "spent": "Bu ay: yaklaşık {amount}.",
+      "same": "Prompt hakkınız değişmez",
+      "sameText": "Kendi anahtarınız da planınızdaki aynı aylık promptları kullanır.",
+      "back": "Simülasyona dön",
+      "adminOnly": "Bunu yalnızca yöneticiler değiştirebilir.",
+      "connect": "Bağla ve kontrol et",
+      "connecting": "Kontrol ediliyor…",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi.",
+      "saveFailed": "Kaydedilemedi. Yeniden deneyin.",
+      "checkFields": "Eksik ya da hatalı bir şey var. Anahtarı ve alanları kontrol edin.",
+      "underCent": "{amount} altında",
+      "try": {
+        "with": "{model} okuyor, kendi anahtarınızla.",
+        "change": "Değiştir",
+        "title": "Önce 1 promptla deneyin",
+        "text": "Bu ayki promptlarınızdan 1'ini kullanır. Hesabınızda ne harcadığını görün, sonra kalanını birlikte çalıştırın.",
+        "done": "1 prompt denendi",
+        "see": "Sonucunu gör",
+        "spent": "Hesabınızdan giden",
+        "answers": "Okunan yanıt",
+        "tokens": "Kullanılan token",
+        "rest": "Kalan promptlar ({count, number}) {from} ile {to} arasında tutabilir.",
+        "all": "Bu promptlar ({count, number}) hesabınızdan {from} ile {to} arasında tutabilir.",
+        "estimate": "Son simülasyonun kullandığına göre tahmindir. Kesin tutar yapay zekâ sağlayıcınızın faturasındadır.",
+        "over": "{limit} sınırınızı aşabilir. Sınıra gelince simülasyon durur.",
+        "broken": "Anahtarınız çalışmıyor",
+        "brokenText": "Kendiliğimizden Ansvisor'ın modeline asla geçmeyiz.",
+        "fix": "Anahtarı düzelt",
+        "uses": "Deneme bu ayki promptlarınızdan 1'ini, hepsi {count, number} tanesini kullanır.",
+        "usesRest": "Kalanı bu ayki promptlarınızdan {count, number} tanesini kullanır.",
+        "start": "1 promptu dene",
+        "startRest": "Kalan {count, number} promptu çalıştır"
+      }
     }
   },
   "citations": {

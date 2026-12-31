@@ -12,6 +12,7 @@ import {
   type ResultRow,
   type SimulationResults,
 } from '@/lib/simulation/results';
+import type { SimulationReader } from '@/lib/simulation/reader';
 import type {
   SimulationPersona,
   SimulationPrompt,
@@ -33,6 +34,7 @@ const actions = vi.hoisted(() => ({
   deleteSimulationTry: vi.fn(),
   getSimulationDownload: vi.fn(),
   startSimulation: vi.fn(),
+  saveSimulationReader: vi.fn(),
   startQuickSimulation: vi.fn(),
   getSimulationCustomers: vi.fn(),
   saveSimulationCustomers: vi.fn(),
@@ -2101,5 +2103,148 @@ describe('a prompt in several countries', () => {
     expect(text()).toContain('Best trail shoes? · Germany');
     // With one country's results there is nothing to switch.
     expect(button('Germany')).toBeUndefined();
+  });
+});
+
+describe('an own AI key', () => {
+  const models = [
+    { id: 'openai/gpt-6.1-sol', label: 'GPT-6.1 Sol', strength: 'careful' as const },
+    { id: 'openai/gpt-6.1-terra', label: 'GPT-6.1 Terra', strength: 'cheaper' as const },
+  ];
+  const key = {
+    provider: 'openai' as const,
+    last4: 'abcd',
+    chat: false,
+    checkedAt: '2026-12-30T10:00:00Z',
+    failure: null,
+  };
+  const reader = (over: Partial<SimulationReader> = {}): SimulationReader => ({
+    own: true,
+    provider: 'openai',
+    model: 'openai/gpt-6.1-terra',
+    deployment: null,
+    monthlyUsd: 10,
+    spentUsd: 9,
+    canChange: true,
+    keys: [key],
+    models: {
+      anthropic: models,
+      openai: models,
+      google: models,
+      azure: models,
+      openrouter: models,
+    },
+    last: null,
+    measured: null,
+    ...over,
+  });
+  const tried = {
+    last: { runId: 'r1', unit: 'p1@', answers: 6, tokens: 12_000, usd: 0.42 },
+    measured: { perResultUsd: 1, perTopicUsd: 0 },
+  };
+
+  it('shows no Reading model where only ours reads', async () => {
+    await show({ data: setup({ reader: null }) });
+    expect(button('Reading model')).toBeUndefined();
+  });
+
+  it('tries one prompt first and comes back to the last step to run the rest', async () => {
+    vi.useFakeTimers();
+    actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r1' });
+    await show({ data: setup({ reader: reader() }) });
+    await step('Check');
+    expect(text()).toContain('all of them use 2.');
+    await press('Try 1 prompt');
+    expect(actions.startSimulation).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ prompts: ['p2@', 'p1@'] }),
+      'p1@',
+    );
+    actions.getSimulationRun.mockResolvedValue(run({ status: 'done' }));
+    actions.getSimulationSetup.mockResolvedValue({
+      ok: true,
+      setup: setup({ reader: reader(tried) }),
+    });
+    await act(async () => vi.advanceTimersByTimeAsync(4100));
+    expect(text()).toContain('1 prompt tried');
+    expect(text()).toContain('$0.42');
+    expect(text()).toContain('The remaining prompts (1) may cost $0.80 to $1.20.');
+    // $1 is left of the month.
+    expect(text()).toContain('It may go past your $10 limit.');
+    await press('Run the remaining 1');
+    expect(actions.startSimulation).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ prompts: ['p2@', 'p1@'] }),
+    );
+  });
+
+  it('starts nothing on a key that fails, and leads to it', async () => {
+    const broken = reader({ keys: [{ ...key, failure: 'invalid' }] });
+    await show({
+      data: setup({ reader: broken }),
+      latest: run({ status: 'failed', error: 'own_key' }),
+    });
+    await press('New simulation');
+    await step('Check');
+    expect(text()).toContain("We didn't switch to Ansvisor's model.");
+    expect(button('Try 1 prompt')!.disabled).toBe(true);
+    await press('Fix the key');
+    expect(text()).toContain('OpenAI turned down this key.');
+  });
+
+  it('saves the model and the limit', async () => {
+    actions.saveSimulationReader.mockResolvedValue({ ok: true });
+    await show({ data: setup({ reader: reader() }) });
+    await press('Reading model');
+    expect(button('Save')!.disabled).toBe(true);
+    await press('GPT-6.1 Sol');
+    await press('$100');
+    await press('Save');
+    expect(actions.saveSimulationReader).toHaveBeenCalledWith('b1', {
+      own: true,
+      provider: 'openai',
+      model: 'openai/gpt-6.1-sol',
+      deployment: null,
+      monthlyUsd: 100,
+    });
+  });
+
+  it('shows a manager no amounts and nothing to press', async () => {
+    const looks = reader({ canChange: false, monthlyUsd: null, spentUsd: null });
+    await show({ data: setup({ reader: looks }) });
+    await press('Reading model');
+    expect(text()).toContain('Only admins can change this.');
+    expect(text()).not.toContain('$');
+    expect(button('GPT-6.1 Sol')!.disabled).toBe(true);
+  });
+
+  it('connects a key: tested and saved, then chosen', async () => {
+    const fetched = vi.fn(async () => new Response(JSON.stringify({ ok: true })));
+    vi.stubGlobal('fetch', fetched);
+    actions.saveSimulationReader.mockResolvedValue({ ok: true });
+    await show({
+      data: setup({ reader: reader({ own: false, provider: null, model: null, keys: [] }) }),
+    });
+    await press('Reading model');
+    await press('Your own key');
+    expect(button('Connect and check')!.disabled).toBe(true);
+    const input = container.querySelector<HTMLInputElement>('input[type="password"]')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        input,
+        'sk-test-0123456789abcdef',
+      );
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await press('Connect and check');
+    expect(fetched).toHaveBeenCalledWith(
+      '/api/settings/ai-providers/simulation',
+      expect.objectContaining({ method: 'PUT' }),
+    );
+    expect(actions.saveSimulationReader).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ own: true, provider: 'anthropic' }),
+    );
+    vi.unstubAllGlobals();
   });
 });
