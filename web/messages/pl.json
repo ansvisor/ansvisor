@@ -6334,6 +6334,26 @@
     "agentPlan": {
       "name": "Odczytaj dzisiejszy plan agenta",
       "step": "Odczytano dzisiejszy plan agenta"
+    },
+    "simulationResults": {
+      "name": "Odczytaj wyniki symulacji",
+      "step": "Odczytano wyniki symulacji"
+    },
+    "simulatedPrompts": {
+      "name": "Odczytaj symulowane prompty",
+      "step": "Odczytano symulowane prompty"
+    },
+    "wayIntoAnswers": {
+      "name": "Odczytaj drogę do odpowiedzi",
+      "step": "Odczytano drogę do odpowiedzi"
+    },
+    "journeyMap": {
+      "name": "Odczytaj mapy ścieżki",
+      "step": "Odczytano mapę ścieżki"
+    },
+    "startSimulation": {
+      "name": "Uruchamiaj symulacje klientów",
+      "step": "Uruchomiono symulację klientów"
     }
   },
   "agentic": {
@@ -6881,7 +6901,10 @@
       "siteAuditUnknown": "{count, plural, one {Zużywa # z audytów w tym miesiącu} few {Zużywa # z audytów w tym miesiącu} many {Zużywa # z audytów w tym miesiącu} other {Zużywa # z audytów w tym miesiącu}}",
       "images": "{count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}} · {model}",
       "imagesShare": "{count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}} · {model} · około {percent}% miesięcznego limitu AI",
-      "imagesOwnKey": "{count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}} · {model} · z użyciem własnego klucza"
+      "imagesOwnKey": "{count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}} · {model} · z użyciem własnego klucza",
+      "simulation": "Zużyje prompty: {count}, w tym miesiącu zostało: {left}",
+      "simulationOver": "Potrzebne prompty: {count}, w tym miesiącu zostało: {left}. Nie zostanie uruchomiona",
+      "simulationUnknown": "Zużyje prompty z tego miesiąca: {count}"
     },
     "images": {
       "question": "Którego modelu obrazów użyć?",
@@ -9031,7 +9054,8 @@
         "skills": "Umiejętności",
         "memory": "Pamięć",
         "agents": "Agenci",
-        "ads": "Reklamy"
+        "ads": "Reklamy",
+        "simulation": "Symulacja klientów"
       }
     }
   },
@@ -9115,7 +9139,8 @@
       "outsideEmailSent": "Wysłano „{title}” do {to}, poza obszar roboczy",
       "outsideEmailCancelled": "Anulowano wiadomość e-mail „{title}” do {to}",
       "adDrafts": "Zapisano wersje robocze reklam",
-      "operatorPlan": "Uruchomiono dzisiejszych agentów: {started} uruchomiono, {skipped} pominięto"
+      "operatorPlan": "Uruchomiono dzisiejszych agentów: {started} uruchomiono, {skipped} pominięto",
+      "startSimulation": "Uruchomiono symulację klientów"
     },
     "undo": {
       "ok": "Cofnięto.",

@@ -6325,6 +6325,26 @@
     "agentPlan": {
       "name": "قراءة خطة وكيل اليوم",
       "step": "تمت قراءة خطة وكيل اليوم"
+    },
+    "simulationResults": {
+      "name": "قراءة نتائج المحاكاة",
+      "step": "تمت قراءة نتائج المحاكاة"
+    },
+    "simulatedPrompts": {
+      "name": "قراءة الـ Prompts المُحاكاة",
+      "step": "تمت قراءة الـ Prompts المُحاكاة"
+    },
+    "wayIntoAnswers": {
+      "name": "قراءة الطريق إلى الإجابات",
+      "step": "تمت قراءة الطريق إلى الإجابات"
+    },
+    "journeyMap": {
+      "name": "قراءة خرائط الرحلة",
+      "step": "تمت قراءة خريطة الرحلة"
+    },
+    "startSimulation": {
+      "name": "بدء محاكاة العملاء",
+      "step": "بدأت محاكاة العملاء"
     }
   },
   "agentic": {
@@ -6872,7 +6892,10 @@
       "siteAuditUnknown": "{count, plural, zero {يستهلك # من تدقيقات هذا الشهر} one {يستهلك تدقيقًا واحدًا من تدقيقات هذا الشهر} two {يستهلك تدقيقين من تدقيقات هذا الشهر} few {يستهلك # تدقيقات من تدقيقات هذا الشهر} many {يستهلك # تدقيقًا من تدقيقات هذا الشهر} other {يستهلك # من تدقيقات هذا الشهر}}",
       "images": "{count, plural, zero {# صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} · {model}",
       "imagesShare": "{count, plural, zero {# صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} · {model} · نحو {percent}% من حد الذكاء الاصطناعي الشهري لديك",
-      "imagesOwnKey": "{count, plural, zero {# صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} · {model} · باستخدام مفتاحك الخاص"
+      "imagesOwnKey": "{count, plural, zero {# صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} · {model} · باستخدام مفتاحك الخاص",
+      "simulation": "الـ Prompts المستخدمة: {count}، والمتبقي هذا الشهر: {left}",
+      "simulationOver": "الـ Prompts المطلوبة: {count}، والمتبقي هذا الشهر: {left}. لن تبدأ",
+      "simulationUnknown": "يستخدم من Prompts هذا الشهر: {count}"
     },
     "images": {
       "question": "أي نموذج صور ينبغي عليّ استخدامه؟",
@@ -9022,7 +9045,8 @@
         "skills": "المهارات",
         "memory": "الذاكرة",
         "agents": "الوكلاء",
-        "ads": "الإعلانات"
+        "ads": "الإعلانات",
+        "simulation": "محاكاة العملاء"
       }
     }
   },
@@ -9106,7 +9130,8 @@
       "outsideEmailSent": "تم إرسال «{title}» إلى {to}، خارج مساحة العمل",
       "outsideEmailCancelled": "تم إلغاء إرسال البريد الإلكتروني الخاص بـ «{title}» إلى {to}",
       "adDrafts": "تم حفظ مسودات الإعلانات",
-      "operatorPlan": "بدأ تشغيل وكلاء اليوم: تم تشغيل {started}، وتم تخطي {skipped}"
+      "operatorPlan": "بدأ تشغيل وكلاء اليوم: تم تشغيل {started}، وتم تخطي {skipped}",
+      "startSimulation": "بدأت محاكاة العملاء"
     },
     "undo": {
       "ok": "تم التراجع.",

@@ -6332,6 +6332,26 @@
     "agentPlan": {
       "name": "Günün ajan planını oku",
       "step": "Günün ajan planı okundu"
+    },
+    "simulationResults": {
+      "name": "Simülasyon sonuçlarını oku",
+      "step": "Simülasyon sonuçları okundu"
+    },
+    "simulatedPrompts": {
+      "name": "Simüle edilen promptları oku",
+      "step": "Simüle edilen promptlar okundu"
+    },
+    "wayIntoAnswers": {
+      "name": "Yanıtlara girme yolunu oku",
+      "step": "Yanıtlara girme yolu okundu"
+    },
+    "journeyMap": {
+      "name": "Yolculuk haritalarını oku",
+      "step": "Yolculuk haritası okundu"
+    },
+    "startSimulation": {
+      "name": "Müşteri simülasyonu başlat",
+      "step": "Müşteri simülasyonu başlatıldı"
     }
   },
   "agentic": {
@@ -6879,7 +6899,10 @@
       "siteAuditUnknown": "{count, plural, one {Bu ayın denetimlerinden # tanesini kullanır} other {Bu ayın denetimlerinden # tanesini kullanır}}",
       "images": "{count, plural, one {# görsel} other {# görsel}} · {model}",
       "imagesShare": "{count, plural, one {# görsel} other {# görsel}} · {model} · aylık AI limitinizin yaklaşık %{percent}'i",
-      "imagesOwnKey": "{count, plural, one {# görsel} other {# görsel}} · {model} · kendi anahtarınızla"
+      "imagesOwnKey": "{count, plural, one {# görsel} other {# görsel}} · {model} · kendi anahtarınızla",
+      "simulation": "{count} prompt hakkı kullanır, bu ay {left} kaldı",
+      "simulationOver": "{count} prompt hakkı gerekiyor, bu ay {left} kaldı: başlatılamıyor",
+      "simulationUnknown": "Bu ayki prompt hakkından {count} tane kullanır"
     },
     "images": {
       "question": "Hangi görsel modelini kullanmalıyım?",
@@ -9029,7 +9052,8 @@
         "skills": "Yetenekler",
         "memory": "Hafıza",
         "agents": "Temsilciler",
-        "ads": "Reklamlar"
+        "ads": "Reklamlar",
+        "simulation": "Müşteri Simülasyonu"
       }
     }
   },
@@ -9113,7 +9137,8 @@
       "outsideEmailSent": "Çalışma alanı dışındaki {to} adresine “{title}” gönderildi",
       "outsideEmailCancelled": "{to} adresine gönderilecek “{title}” e-postası iptal edildi",
       "adDrafts": "Reklam taslakları kaydedildi",
-      "operatorPlan": "Bugünün yapay zeka ajanlarını başlatıldı: {started} başlatıldı, {skipped} atlandı"
+      "operatorPlan": "Bugünün yapay zeka ajanlarını başlatıldı: {started} başlatıldı, {skipped} atlandı",
+      "startSimulation": "Müşteri simülasyonu başlatıldı"
     },
     "undo": {
       "ok": "Geri alındı.",

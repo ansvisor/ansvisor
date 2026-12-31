@@ -6315,6 +6315,26 @@
     "agentPlan": {
       "name": "오늘의 에이전트 계획 읽기",
       "step": "오늘의 에이전트 계획을 읽었습니다"
+    },
+    "simulationResults": {
+      "name": "시뮬레이션 결과 읽기",
+      "step": "시뮬레이션 결과 읽기 완료"
+    },
+    "simulatedPrompts": {
+      "name": "시뮬레이션한 프롬프트 읽기",
+      "step": "시뮬레이션한 프롬프트 읽기 완료"
+    },
+    "wayIntoAnswers": {
+      "name": "답변에 들어가는 길 읽기",
+      "step": "답변에 들어가는 길 읽기 완료"
+    },
+    "journeyMap": {
+      "name": "여정 지도 읽기",
+      "step": "여정 지도 읽기 완료"
+    },
+    "startSimulation": {
+      "name": "고객 시뮬레이션 시작",
+      "step": "고객 시뮬레이션 시작됨"
     }
   },
   "agentic": {
@@ -6862,7 +6882,10 @@
       "siteAuditUnknown": "{count, plural, other {이번 달 감사 #개 사용}}",
       "images": "{count, plural, other {이미지 #개}} · {model}",
       "imagesShare": "{count, plural, other {이미지 #개}} · {model} · 월간 AI 한도의 약 {percent}%",
-      "imagesOwnKey": "{count, plural, other {이미지 #개}} · {model} · 자체 키 사용"
+      "imagesOwnKey": "{count, plural, other {이미지 #개}} · {model} · 자체 키 사용",
+      "simulation": "프롬프트 {count}개 사용, 이번 달 {left}개 남음",
+      "simulationOver": "프롬프트 {count}개 필요, 이번 달 {left}개 남음: 시작할 수 없습니다",
+      "simulationUnknown": "이번 달 프롬프트 {count}개 사용"
     },
     "images": {
       "question": "어떤 이미지 모델을 사용할까요?",
@@ -9012,7 +9035,8 @@
         "skills": "스킬",
         "memory": "메모리",
         "agents": "에이전트",
-        "ads": "광고"
+        "ads": "광고",
+        "simulation": "고객 시뮬레이션"
       }
     }
   },
@@ -9096,7 +9120,8 @@
       "outsideEmailSent": "워크스페이스 외부의 {to} 님에게 “{title}”을(를) 전송했습니다",
       "outsideEmailCancelled": "{to} 님에게 보내는 “{title}” 이메일 전송을 취소했습니다",
       "adDrafts": "광고 초안을 저장했습니다",
-      "operatorPlan": "오늘의 에이전트를 시작했습니다: {started}개 시작됨, {skipped}개 건너뜀"
+      "operatorPlan": "오늘의 에이전트를 시작했습니다: {started}개 시작됨, {skipped}개 건너뜀",
+      "startSimulation": "고객 시뮬레이션을 시작했습니다"
     },
     "undo": {
       "ok": "실행 취소되었습니다.",

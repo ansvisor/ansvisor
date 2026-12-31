@@ -146,6 +146,7 @@ import { getTrackingSetupFor, hubspotStep } from './tracking-setup';
 import { getPlaybookFor } from './playbook-reads';
 import { assignPlaybookStepFor, setPlaybookGoalFor, skipPlaybookStepFor } from './playbook-writes';
 import { registerMcpPrompts } from './prompts';
+import { registerSimulationTools } from './simulation-tools';
 
 /**
  * Build a fresh MCP server bound to a single authenticated request.
@@ -3188,6 +3189,8 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
       return 'error' in result ? refused(result.message) : json(result);
     },
   );
+
+  registerSimulationTools(server, auth);
 
   return server;
 }

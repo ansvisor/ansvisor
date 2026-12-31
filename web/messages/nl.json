@@ -6340,6 +6340,26 @@
     "agentPlan": {
       "name": "Agentplan van vandaag bekijken",
       "step": "Agentplan van vandaag bekeken"
+    },
+    "simulationResults": {
+      "name": "Simulatieresultaten lezen",
+      "step": "Simulatieresultaten gelezen"
+    },
+    "simulatedPrompts": {
+      "name": "Gesimuleerde prompts lezen",
+      "step": "Gesimuleerde prompts gelezen"
+    },
+    "wayIntoAnswers": {
+      "name": "De weg naar de antwoorden lezen",
+      "step": "Weg naar de antwoorden gelezen"
+    },
+    "journeyMap": {
+      "name": "Reiskaarten lezen",
+      "step": "Reiskaart gelezen"
+    },
+    "startSimulation": {
+      "name": "Klantsimulaties starten",
+      "step": "Klantsimulatie gestart"
     }
   },
   "agentic": {
@@ -6887,7 +6907,10 @@
       "siteAuditUnknown": "{count, plural, one {Gebruikt # van de audits van deze maand} other {Gebruikt # van de audits van deze maand}}",
       "images": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model}",
       "imagesShare": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · ongeveer {percent}% van uw maandelijkse AI-limiet",
-      "imagesOwnKey": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · via uw eigen sleutel"
+      "imagesOwnKey": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · via uw eigen sleutel",
+      "simulation": "{count, plural, one {Gebruikt # prompt} other {Gebruikt # prompts}}, nog {left} over deze maand",
+      "simulationOver": "{count, plural, one {Heeft # prompt nodig} other {Heeft # prompts nodig}}, nog {left} over deze maand: start niet",
+      "simulationUnknown": "Gebruikt {count} van de prompts van deze maand"
     },
     "images": {
       "question": "Welk afbeeldingsmodel moet ik gebruiken?",
@@ -9037,7 +9060,8 @@
         "skills": "Vaardigheden",
         "memory": "Geheugen",
         "agents": "Agents",
-        "ads": "Advertenties"
+        "ads": "Advertenties",
+        "simulation": "Klantsimulatie"
       }
     }
   },
@@ -9121,7 +9145,8 @@
       "outsideEmailSent": "‘{title}’ verzonden naar {to}, buiten de werkruimte",
       "outsideEmailCancelled": "De e-mail van ‘{title}’ naar {to} geannuleerd",
       "adDrafts": "Advertentieconcepten opgeslagen",
-      "operatorPlan": "De agents van vandaag gestart: {started} gestart, {skipped} overgeslagen"
+      "operatorPlan": "De agents van vandaag gestart: {started} gestart, {skipped} overgeslagen",
+      "startSimulation": "Klantsimulatie gestart"
     },
     "undo": {
       "ok": "Ongedaan gemaakt.",

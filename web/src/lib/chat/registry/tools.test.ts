@@ -184,6 +184,22 @@ vi.mock('@/lib/mcp/ads-reads', () => ({
   getAdsOpportunitiesFor: tracked.track('mcp/ads-reads.getAdsOpportunitiesFor'),
   getAdsPaidOverlapFor: tracked.track('mcp/ads-reads.getAdsPaidOverlapFor'),
 }));
+// The customer simulation: MCP's reads, and the page's own start.
+vi.mock('@/lib/mcp/simulation', async (importOriginal) =>
+  tracked.all('mcp/simulation', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/actions/simulation', () => ({
+  getSimulationSetup: async () => ({
+    ok: true,
+    setup: {
+      platforms: ['chatgpt-web'],
+      prompts: [{ id: FIXTURE_IDS.item }],
+      chosen: null,
+      personas: [],
+    },
+  }),
+  startQuickSimulation: tracked.track('actions/simulation.startQuickSimulation'),
+}));
 vi.mock('@/lib/actions/ads-drafts', () => ({
   saveAdDrafts: tracked.track('actions/ads-drafts.saveAdDrafts'),
 }));
@@ -1255,6 +1271,8 @@ describe('approval policies', () => {
       run_agent_plan: ['admin', 'manager'],
       // Ad drafts (Ads Phase 0 PR 15): Admins and Managers, as the Pay card's route.
       save_ad_drafts: ['admin', 'manager'],
+      // A customer simulation: Admins and Managers, as the page's start.
+      run_simulation: ['admin', 'manager'],
     });
     // Every read is every role's but tasks waiting for review: Admins' and Managers', as MCP's.
     for (const tool of CHAT_TOOLS.filter((t) => t.class === 'read')) {
@@ -1541,9 +1559,19 @@ describe('registryCatalog', () => {
     expect(clientEventProblems(asEvent)).toEqual([]);
   });
 
+  it("lists the customer simulation's rows only while it is on", () => {
+    const area = () => listedTools().filter((tool) => tool.area === 'simulation').length;
+    vi.stubEnv('SIMULATION_ENABLED', '');
+    expect(area()).toBe(0);
+    vi.stubEnv('SIMULATION_ENABLED', 'true');
+    expect(area()).toBe(5);
+    vi.unstubAllEnvs();
+  });
+
   it("lists Ads' rows on no page until ADS_ENABLED is on (Ads Phase 0 PR 15)", () => {
     const ads = ['adsOpportunities', 'adsPaidOverlap', 'adDrafts'];
     const keys = () => registryCatalog().map((entry) => entry.key);
+    vi.stubEnv('SIMULATION_ENABLED', 'true');
     vi.stubEnv('ADS_ENABLED', '');
     expect(keys().filter((key) => ads.includes(key))).toEqual([]);
     expect(listedTools().length).toBe(CHAT_TOOLS.length - 3);

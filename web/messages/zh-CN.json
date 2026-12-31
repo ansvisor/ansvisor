@@ -6288,6 +6288,26 @@
     "agentPlan": {
       "name": "读取今日 Agent 计划",
       "step": "已读取今日 Agent 计划"
+    },
+    "simulationResults": {
+      "name": "读取模拟结果",
+      "step": "已读取模拟结果"
+    },
+    "simulatedPrompts": {
+      "name": "读取已模拟的提示词",
+      "step": "已读取已模拟的提示词"
+    },
+    "wayIntoAnswers": {
+      "name": "读取进入回答的路径",
+      "step": "已读取进入回答的路径"
+    },
+    "journeyMap": {
+      "name": "读取旅程地图",
+      "step": "已读取旅程地图"
+    },
+    "startSimulation": {
+      "name": "启动客户模拟",
+      "step": "已启动客户模拟"
     }
   },
   "agentic": {
@@ -6835,7 +6855,10 @@
       "siteAuditUnknown": "{count, plural, other {使用本月的 # 次审核}}",
       "images": "{count, plural, other {# 张图片}} · {model}",
       "imagesShare": "{count, plural, other {# 张图片}} · {model} · 约占每月 AI 额度的 {percent}%",
-      "imagesOwnKey": "{count, plural, other {# 张图片}} · {model} · 使用您自己的 Key"
+      "imagesOwnKey": "{count, plural, other {# 张图片}} · {model} · 使用您自己的 Key",
+      "simulation": "使用 {count} 个提示词，本月剩余 {left} 个",
+      "simulationOver": "需要 {count} 个提示词，本月剩余 {left} 个：无法开始",
+      "simulationUnknown": "使用本月的 {count} 个提示词"
     },
     "images": {
       "question": "应使用哪个图像模型？",
@@ -8985,7 +9008,8 @@
         "skills": "技能",
         "memory": "记忆",
         "agents": "智能体",
-        "ads": "广告"
+        "ads": "广告",
+        "simulation": "客户模拟"
       }
     }
   },
@@ -9069,7 +9093,8 @@
       "outsideEmailSent": "已将“{title}”发送至工作区外的 {to}",
       "outsideEmailCancelled": "已取消向 {to} 发送电子邮件“{title}”",
       "adDrafts": "已保存广告草稿",
-      "operatorPlan": "已启动今日智能体：已启动 {started} 个，已跳过 {skipped} 个"
+      "operatorPlan": "已启动今日智能体：已启动 {started} 个，已跳过 {skipped} 个",
+      "startSimulation": "已启动客户模拟"
     },
     "undo": {
       "ok": "已撤销。",

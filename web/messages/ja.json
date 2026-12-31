@@ -6333,6 +6333,26 @@
     "agentPlan": {
       "name": "本日のエージェント計画を閲覧",
       "step": "本日のエージェント計画を閲覧しました"
+    },
+    "simulationResults": {
+      "name": "シミュレーション結果を読み取る",
+      "step": "シミュレーション結果を読み取りました"
+    },
+    "simulatedPrompts": {
+      "name": "シミュレーション済みプロンプトを読み取る",
+      "step": "シミュレーション済みプロンプトを読み取りました"
+    },
+    "wayIntoAnswers": {
+      "name": "回答に入る道筋を読み取る",
+      "step": "回答に入る道筋を読み取りました"
+    },
+    "journeyMap": {
+      "name": "ジャーニーマップを読み取る",
+      "step": "ジャーニーマップを読み取りました"
+    },
+    "startSimulation": {
+      "name": "顧客シミュレーションを開始",
+      "step": "顧客シミュレーションを開始しました"
     }
   },
   "agentic": {
@@ -6880,7 +6900,10 @@
       "siteAuditUnknown": "今月の監査を {count, plural, other {# 件}}消費します",
       "images": "{count, plural, other {# 枚の画像}} · {model}",
       "imagesShare": "{count, plural, other {# 枚の画像}} · {model} · 月間AI制限の約 {percent}%",
-      "imagesOwnKey": "{count, plural, other {# 枚の画像}} · {model} · 独自のAPIキーを使用"
+      "imagesOwnKey": "{count, plural, other {# 枚の画像}} · {model} · 独自のAPIキーを使用",
+      "simulation": "プロンプトを{count}件使用します（今月の残り{left}件）",
+      "simulationOver": "プロンプトが{count}件必要ですが、今月の残りは{left}件です。開始できません",
+      "simulationUnknown": "今月のプロンプトを{count}件使用します"
     },
     "images": {
       "question": "どの画像モデルを使用しますか？",
@@ -9030,7 +9053,8 @@
         "skills": "スキル",
         "memory": "メモリ",
         "agents": "エージェント",
-        "ads": "広告"
+        "ads": "広告",
+        "simulation": "顧客シミュレーション"
       }
     }
   },
@@ -9114,7 +9138,8 @@
       "outsideEmailSent": "ワークスペース外の{to}に「{title}」を送信しました",
       "outsideEmailCancelled": "{to}への「{title}」のメール送信をキャンセルしました",
       "adDrafts": "広告の下書きを保存しました",
-      "operatorPlan": "今日のエージェントを開始しました: {started}件開始、{skipped}件スキップ"
+      "operatorPlan": "今日のエージェントを開始しました: {started}件開始、{skipped}件スキップ",
+      "startSimulation": "顧客シミュレーションを開始しました"
     },
     "undo": {
       "ok": "元に戻しました。",

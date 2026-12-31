@@ -4765,6 +4765,8 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     'run_agent_plan',
     // Ads Phase 0 PR 15: Admins and Managers, only with Ads on (off here).
     'save_ad_drafts',
+    // Admins and Managers, only with the customer simulation on (off here).
+    'run_simulation',
   ];
   const dismiss = toolCall('w1', 'update_opportunity', {
     opportunity_id: OPPORTUNITY,
@@ -4836,9 +4838,9 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     // The explainer comes with something left out, to say why: nothing is, for Admins and Managers.
     expect(explains).toEqual({ admin: false, manager: false, analyst: true, agency_partner: true });
     // Suggestions in the editor come only with the page open there beside the chat (W4-14);
-    // ad drafts only with Ads on (ADS_ENABLED, off here).
+    // ad drafts only with Ads on (ADS_ENABLED, off here), and a simulation with its flag.
     const anyPage = CHANGES.filter(
-      (name) => name !== 'suggest_draft_changes' && name !== 'save_ad_drafts',
+      (name) => !['suggest_draft_changes', 'save_ad_drafts', 'run_simulation'].includes(name),
     );
     expect(offered).toEqual({
       // Admins have no one to ask: no request to the Admins, and nothing to explain about it.

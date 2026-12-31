@@ -6344,6 +6344,26 @@
     "agentPlan": {
       "name": "Heutigen Agentenplan lesen",
       "step": "Heutigen Agentenplan gelesen"
+    },
+    "simulationResults": {
+      "name": "Simulationsergebnisse lesen",
+      "step": "Simulationsergebnisse gelesen"
+    },
+    "simulatedPrompts": {
+      "name": "Simulierte Prompts lesen",
+      "step": "Simulierte Prompts gelesen"
+    },
+    "wayIntoAnswers": {
+      "name": "Weg in die Antworten lesen",
+      "step": "Weg in die Antworten gelesen"
+    },
+    "journeyMap": {
+      "name": "Reisekarten lesen",
+      "step": "Reisekarte gelesen"
+    },
+    "startSimulation": {
+      "name": "Kundensimulationen starten",
+      "step": "Kundensimulation gestartet"
     }
   },
   "agentic": {
@@ -6891,7 +6911,10 @@
       "siteAuditUnknown": "{count, plural, one {Verbraucht # der Audits dieses Monats} other {Verbraucht # der Audits dieses Monats}}",
       "images": "{count, plural, one {# Bild} other {# Bilder}} · {model}",
       "imagesShare": "{count, plural, one {# Bild} other {# Bilder}} · {model} · ca. {percent} % Ihres monatlichen KI-Limits",
-      "imagesOwnKey": "{count, plural, one {# Bild} other {# Bilder}} · {model} · über Ihren eigenen Schlüssel"
+      "imagesOwnKey": "{count, plural, one {# Bild} other {# Bilder}} · {model} · über Ihren eigenen Schlüssel",
+      "simulation": "{count, plural, one {Verbraucht # Prompt} other {Verbraucht # Prompts}}, diesen Monat noch {left} übrig",
+      "simulationOver": "{count, plural, one {Benötigt # Prompt} other {Benötigt # Prompts}}, diesen Monat noch {left} übrig: Start nicht möglich",
+      "simulationUnknown": "Verbraucht {count} der Prompts dieses Monats"
     },
     "images": {
       "question": "Welches Bildmodell soll verwendet werden?",
@@ -9041,7 +9064,8 @@
         "skills": "Skills",
         "memory": "Gedächtnis",
         "agents": "Agenten",
-        "ads": "Anzeigen"
+        "ads": "Anzeigen",
+        "simulation": "Kundensimulation"
       }
     }
   },
@@ -9125,7 +9149,8 @@
       "outsideEmailSent": "„{title}“ an {to} außerhalb des Arbeitsbereichs gesendet",
       "outsideEmailCancelled": "E-Mail von „{title}“ an {to} abgebrochen",
       "adDrafts": "Anzeigenentwürfe gespeichert",
-      "operatorPlan": "Heutige Agenten gestartet: {started} gestartet, {skipped} übersprungen"
+      "operatorPlan": "Heutige Agenten gestartet: {started} gestartet, {skipped} übersprungen",
+      "startSimulation": "Kundensimulation gestartet"
     },
     "undo": {
       "ok": "Rückgängig gemacht.",

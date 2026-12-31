@@ -6319,6 +6319,26 @@
     "agentPlan": {
       "name": "Read today’s agent plan",
       "step": "Read today’s agent plan"
+    },
+    "simulationResults": {
+      "name": "Read simulation results",
+      "step": "Read simulation results"
+    },
+    "simulatedPrompts": {
+      "name": "Read simulated prompts",
+      "step": "Read simulated prompts"
+    },
+    "wayIntoAnswers": {
+      "name": "Read the way into the answers",
+      "step": "Read the way into the answers"
+    },
+    "journeyMap": {
+      "name": "Read journey maps",
+      "step": "Read the journey map"
+    },
+    "startSimulation": {
+      "name": "Start customer simulations",
+      "step": "Started the customer simulation"
     }
   },
   "agentic": {
@@ -6866,7 +6886,10 @@
       "siteAuditUnknown": "{count, plural, one {Uses # of this month's audits} other {Uses # of this month's audits}}",
       "images": "{count, plural, one {# image} other {# images}} · {model}",
       "imagesShare": "{count, plural, one {# image} other {# images}} · {model} · about {percent}% of your monthly AI limit",
-      "imagesOwnKey": "{count, plural, one {# image} other {# images}} · {model} · on your own key"
+      "imagesOwnKey": "{count, plural, one {# image} other {# images}} · {model} · on your own key",
+      "simulation": "{count, plural, one {Uses # prompt} other {Uses # prompts}} of {left} left this month",
+      "simulationOver": "{count, plural, one {Needs # prompt} other {Needs # prompts}}, {left} left this month: it won't start",
+      "simulationUnknown": "Uses {count} of this month's prompts"
     },
     "images": {
       "question": "Which image model should I use?",
@@ -9016,7 +9039,8 @@
         "skills": "Skills",
         "memory": "Memory",
         "agents": "Agents",
-        "ads": "Ads"
+        "ads": "Ads",
+        "simulation": "Customer Simulation"
       }
     }
   },
@@ -9100,7 +9124,8 @@
       "outsideEmailSent": "Sent “{title}” to {to}, outside the workspace",
       "outsideEmailCancelled": "Cancelled the e-mail of “{title}” to {to}",
       "adDrafts": "Saved ad drafts",
-      "operatorPlan": "Started today’s agents: {started} started, {skipped} skipped"
+      "operatorPlan": "Started today’s agents: {started} started, {skipped} skipped",
+      "startSimulation": "Started a customer simulation"
     },
     "undo": {
       "ok": "Undone.",

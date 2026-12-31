@@ -6340,6 +6340,26 @@
     "agentPlan": {
       "name": "Leggi il piano dell'agente di oggi",
       "step": "Piano dell'agente di oggi letto"
+    },
+    "simulationResults": {
+      "name": "Leggi i risultati della simulazione",
+      "step": "Risultati della simulazione letti"
+    },
+    "simulatedPrompts": {
+      "name": "Leggi i prompt simulati",
+      "step": "Prompt simulati letti"
+    },
+    "wayIntoAnswers": {
+      "name": "Leggi la strada verso le risposte",
+      "step": "Strada verso le risposte letta"
+    },
+    "journeyMap": {
+      "name": "Leggi le mappe del percorso",
+      "step": "Mappa del percorso letta"
+    },
+    "startSimulation": {
+      "name": "Avvia simulazioni clienti",
+      "step": "Simulazione clienti avviata"
     }
   },
   "agentic": {
@@ -6887,7 +6907,10 @@
       "siteAuditUnknown": "{count, plural, one {Usa # degli Audit di questo mese} other {Usa # degli Audit di questo mese}}",
       "images": "{count, plural, one {# immagine} other {# immagini}} · {model}",
       "imagesShare": "{count, plural, one {# immagine} other {# immagini}} · {model} · circa il {percent}% del limite mensile IA",
-      "imagesOwnKey": "{count, plural, one {# immagine} other {# immagini}} · {model} · con la tua chiave"
+      "imagesOwnKey": "{count, plural, one {# immagine} other {# immagini}} · {model} · con la tua chiave",
+      "simulation": "Usa {count} prompt, questo mese ne restano {left}",
+      "simulationOver": "Richiede {count} prompt, questo mese ne restano {left}: non verrà avviata",
+      "simulationUnknown": "Usa {count} dei prompt di questo mese"
     },
     "images": {
       "question": "Quale modello di immagini dovrei usare?",
@@ -9037,7 +9060,8 @@
         "skills": "Competenze",
         "memory": "Memoria",
         "agents": "Agenti",
-        "ads": "Annunci"
+        "ads": "Annunci",
+        "simulation": "Simulazione clienti"
       }
     }
   },
@@ -9121,7 +9145,8 @@
       "outsideEmailSent": "Inviato \"{title}\" a {to}, all'esterno dello spazio di lavoro",
       "outsideEmailCancelled": "Annullato l'invio dell'e-mail di \"{title}\" a {to}",
       "adDrafts": "Bozze di annunci salvate",
-      "operatorPlan": "Avviati gli agenti di oggi: {started} avviati, {skipped} ignorati"
+      "operatorPlan": "Avviati gli agenti di oggi: {started} avviati, {skipped} ignorati",
+      "startSimulation": "Simulazione clienti avviata"
     },
     "undo": {
       "ok": "Operazione annullata.",

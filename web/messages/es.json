@@ -6338,6 +6338,26 @@
     "agentPlan": {
       "name": "Leer el plan de agentes de hoy",
       "step": "Plan de agentes de hoy leído"
+    },
+    "simulationResults": {
+      "name": "Leer resultados de simulación",
+      "step": "Resultados de simulación leídos"
+    },
+    "simulatedPrompts": {
+      "name": "Leer prompts simulados",
+      "step": "Prompts simulados leídos"
+    },
+    "wayIntoAnswers": {
+      "name": "Leer el camino a las respuestas",
+      "step": "Camino a las respuestas leído"
+    },
+    "journeyMap": {
+      "name": "Leer mapas del recorrido",
+      "step": "Mapa del recorrido leído"
+    },
+    "startSimulation": {
+      "name": "Iniciar simulaciones de clientes",
+      "step": "Simulación de clientes iniciada"
     }
   },
   "agentic": {
@@ -6885,7 +6905,10 @@
       "siteAuditUnknown": "{count, plural, one {Usa # de las auditorías de este mes} other {Usa # de las auditorías de este mes}}",
       "images": "{count, plural, one {# imagen} other {# imágenes}} · {model}",
       "imagesShare": "{count, plural, one {# imagen} other {# imágenes}} · {model} · aprox. el {percent}% de su límite mensual de IA",
-      "imagesOwnKey": "{count, plural, one {# imagen} other {# imágenes}} · {model} · con su propia clave"
+      "imagesOwnKey": "{count, plural, one {# imagen} other {# imágenes}} · {model} · con su propia clave",
+      "simulation": "{count, plural, one {Usa # prompt} other {Usa # prompts}}; quedan {left} este mes",
+      "simulationOver": "{count, plural, one {Necesita # prompt} other {Necesita # prompts}}, quedan {left} este mes: no se iniciará",
+      "simulationUnknown": "Usa {count} de los prompts de este mes"
     },
     "images": {
       "question": "¿Qué modelo de imagen debería utilizar?",
@@ -9035,7 +9058,8 @@
         "skills": "Habilidades",
         "memory": "Memoria",
         "agents": "Agentes",
-        "ads": "Anuncios"
+        "ads": "Anuncios",
+        "simulation": "Simulación de clientes"
       }
     }
   },
@@ -9119,7 +9143,8 @@
       "outsideEmailSent": "Se envió «{title}» a {to}, fuera del espacio de trabajo",
       "outsideEmailCancelled": "Se canceló el correo electrónico de «{title}» a {to}",
       "adDrafts": "Se guardaron los borradores de anuncios",
-      "operatorPlan": "Se iniciaron los agentes de hoy: {started} iniciados, {skipped} omitidos"
+      "operatorPlan": "Se iniciaron los agentes de hoy: {started} iniciados, {skipped} omitidos",
+      "startSimulation": "Simulación de clientes iniciada"
     },
     "undo": {
       "ok": "Deshecho.",

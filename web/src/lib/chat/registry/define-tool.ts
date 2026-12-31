@@ -102,7 +102,9 @@ export type ToolArea =
   /** Agents: the ready-to-use ones (AGENTS plan §8), one running another (CHAT-27 phase 2). */
   | 'agents'
   /** Ads (ADS-01 §6): listed and offered only while Ads is on (lib/ads/flag.ts). */
-  | 'ads';
+  | 'ads'
+  /** Customer simulation: listed and offered only while it is on (lib/simulation/flag.ts). */
+  | 'simulation';
 
 /**
  * What the plan decides about a call (CHAT-20 §7), null when nothing. The

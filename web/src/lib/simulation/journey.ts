@@ -73,6 +73,23 @@ export interface Journey {
   averages: (JourneyResult & { questions: number })[];
 }
 
+/** What only the API knows of a map (server lib/simulation/journey.js). */
+export interface JourneySide {
+  /** One for each text. */
+  steps: FunnelStage[];
+  /** By the tracked prompt's id. */
+  results: Record<string, JourneyResult>;
+  averages: Journey['averages'];
+}
+
+/** The ask for it. */
+export const journeyQuery = (texts: string[], promptIds: string[]) =>
+  new URLSearchParams([
+    // They travel in the address: the start of a question tells its step.
+    ...texts.map((text) => ['text', text.slice(0, 150)]),
+    ...promptIds.map((id) => ['prompt', id]),
+  ]);
+
 export type QuestionState = StandingLevel | 'untracked' | 'tracked' | 'waiting' | 'paused';
 
 export function stateOf({ prompt, standing }: JourneyQuestion): QuestionState {

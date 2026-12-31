@@ -1,0 +1,363 @@
+// @vitest-environment node
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { McpAuthContext } from '@/lib/mcp-auth';
+
+/** The customer simulation over MCP: whose data it reads, and that nothing starts unasked. */
+
+const BRAND = '22222222-2222-4222-8222-222222222222';
+const P1 = '11111111-1111-4111-8111-111111111111';
+const P2 = '33333333-3333-4333-8333-333333333333';
+const latest = vi.hoisted(() => ({ run: null as Record<string, unknown> | null, asked: [''] }));
+vi.mock('@/lib/supabase/admin', () => {
+  const query = {
+    select: () => query,
+    eq: (_column: string, id: string) => (latest.asked.push(id), query),
+    order: () => query,
+    limit: () => query,
+    maybeSingle: async () => ({ data: latest.run, error: null }),
+  };
+  return { supabaseAdmin: { from: () => query } };
+});
+const allowed = vi.hoisted(() => vi.fn());
+vi.mock('./data', async (original) => ({
+  ...(await original<typeof import('./data')>()),
+  brandAllowed: allowed,
+}));
+const [writable, active] = vi.hoisted(() => [vi.fn(), vi.fn()]);
+vi.mock('./demo-gate', async (original) => ({
+  ...(await original<typeof import('./demo-gate')>()),
+  assertBrandWritable: writable,
+  blockedBrandCall: async () => null,
+}));
+vi.mock('./subscription-gate', async (original) => ({
+  ...(await original<typeof import('./subscription-gate')>()),
+  assertSubscriptionActive: active,
+}));
+const [answerPath, journey] = vi.hoisted(() => [vi.fn(), vi.fn()]);
+vi.mock('@/lib/simulation/read-answer-path', () => ({ readAnswerPath: answerPath }));
+vi.mock('@/lib/simulation/read-journey', () => ({ readJourney: journey }));
+
+const sim = await import('./simulation');
+const { createMcpServer } = await import('./server');
+
+const auth: McpAuthContext = {
+  userId: 'user-1',
+  email: null,
+  organizationId: 'org-1',
+  apiKeyId: 'key-1',
+  brandAccess: 'all',
+  role: 'manager',
+};
+const row = (over: object = {}) => ({
+  id: 'r1',
+  promptKey: P1,
+  text: 'Best shoes?',
+  topic: { id: 't1', name: 'Shoes' },
+  regions: [],
+  tags: [],
+  platform: 'chatgpt-web',
+  stage: 'bofu',
+  share: 12.345,
+  low: 8,
+  high: 17.04,
+  rival: { name: 'Rival', share: 40 },
+  reason: { key: 'absent' },
+  page: { pages: [{ url: 'https://shop.example/a', answers: 2, state: 'gone' }] },
+  ...over,
+});
+const prompt = (id: string, over: object = {}) => ({
+  id,
+  text: `Prompt ${id[0]}`,
+  topic: null,
+  stage: 'choose',
+  regions: [],
+  tags: [],
+  standing: { 'chatgpt-web': 'missed' },
+  done: null,
+  ...over,
+});
+const setup = (over: object = {}) => ({
+  limit: 50,
+  platforms: ['chatgpt-web', 'gemini-web'],
+  prompts: [prompt(P1), prompt(P2, { standing: {} })],
+  chosen: null,
+  personas: [],
+  allowance: { limit: 20, used: 15, left: 5, resetsAt: '2027-01-12T00:00:00Z' },
+  ...over,
+});
+
+const api = vi.fn();
+let answers: Record<string, [number, unknown]>;
+beforeEach(() => {
+  vi.stubEnv('CRON_SECRET', 'secret');
+  vi.stubEnv('SIMULATION_ENABLED', 'true');
+  vi.resetAllMocks();
+  allowed.mockResolvedValue(true);
+  latest.run = null;
+  latest.asked = [];
+  answers = { setup: [200, setup()], runs: [202, { runId: 'new' }] };
+  api.mockImplementation(async (url: string) => {
+    const [status, body] = answers[new URL(url).pathname.split('/').at(-1)!];
+    return new Response(JSON.stringify(body), { status });
+  });
+  vi.stubGlobal('fetch', api);
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+const starts = () => api.mock.calls.filter(([, init]) => init.method === 'POST');
+
+describe('the reads', () => {
+  it('ask as the key’s member, and say what each percent counts', async () => {
+    const rows = [row(), row({ id: 'r2', platform: 'gemini-web', low: null, reason: null })];
+    answers.results = [200, { run: null, rows, stages: [], topics: [], personas: [] }];
+    latest.run = {
+      id: 'x',
+      status: 'failed',
+      error: 'provider',
+      answers_total: 9,
+      answers_read: 4,
+    };
+    const read = await sim.getSimulationResultsFor(auth, { brandId: BRAND });
+    expect(read).toMatchObject({
+      about: expect.stringContaining('Not a sales forecast'),
+      latest_run: { status: 'failed', failed_because: 'provider' },
+      total: 1,
+      prompts: [
+        {
+          prompt_id: P1,
+          measures: 'percent of agents who chose the brand',
+          platforms: [
+            { percent: 12.3, likely_between: [8, 17], strongest_competitor: { percent: 40 } },
+            { platform: 'gemini-web', likely_between: null, main_reason: null },
+          ],
+        },
+      ],
+    });
+    const [url, init] = api.mock.calls[0];
+    expect(url).toContain(`/api/internal/simulations/${BRAND}/results`);
+    expect(init.headers).toMatchObject({ 'X-Member-Id': 'user-1', Authorization: 'Bearer secret' });
+    expect(latest.asked).toContain(BRAND);
+  });
+
+  it('list the simulated prompts a page at a time', async () => {
+    const rows = [
+      { promptId: null, times: 2, dates: ['2026-12-30', '2026-12-01'], results: [row()] },
+    ];
+    answers.history = [200, { total: 60, topics: [], rows, next: null }];
+    const read = await sim.listSimulationsFor(auth, { brandId: BRAND, search: 'a&b', offset: 50 });
+    expect(read).toMatchObject({
+      total: 60,
+      offset: 50,
+      prompts: [{ prompt_id: null, times_simulated: 2, last_simulated: '2026-12-30' }],
+    });
+    const query = new URL(api.mock.calls[0][0]).searchParams;
+    expect(Object.fromEntries(query)).toEqual({ from: '50', limit: '50', search: 'a&b' });
+  });
+
+  it('take the path’s platforms and lost pages from the prompt’s own results', async () => {
+    const rows = [row(), row({ promptKey: P2, platform: 'gemini-web' })];
+    answers.results = [200, { run: null, rows }];
+    answerPath.mockResolvedValue({ move: 'page' });
+    const ids = { brandId: BRAND, promptId: P1 };
+    expect(await sim.getAnswerPathFor(auth, ids)).toMatchObject({ move: 'page' });
+    expect(answerPath).toHaveBeenLastCalledWith(expect.anything(), BRAND, P1, {
+      platforms: ['chatgpt-web'],
+      gone: ['https://shop.example/a'],
+    });
+    answers.results = [200, { run: null, rows: [] }];
+    await sim.getAnswerPathFor(auth, ids);
+    expect(answerPath.mock.lastCall![3]).toEqual({ platforms: null, gone: [] });
+  });
+
+  it('find nothing of a brand the member may not use, and ask nothing', async () => {
+    allowed.mockResolvedValue(false);
+    const ids = { brandId: BRAND, promptId: P1 };
+    expect(await sim.getSimulationResultsFor(auth, ids)).toBeNull();
+    expect(await sim.listSimulationsFor(auth, ids)).toBeNull();
+    expect(await sim.getAnswerPathFor(auth, ids)).toBeNull();
+    expect(await sim.getJourneyMapFor(auth, ids)).toBeNull();
+    expect(await sim.runSimulationFor(auth, { brandId: BRAND, promptIds: [P1] })).toBeNull();
+    expect(api).not.toHaveBeenCalled();
+    expect(answerPath).not.toHaveBeenCalled();
+    expect(journey).not.toHaveBeenCalled();
+  });
+
+  it('find no path or map for another brand’s prompt', async () => {
+    answers.results = [200, { run: null, rows: [] }];
+    answerPath.mockResolvedValue(null);
+    journey.mockResolvedValue(null);
+    const ids = { brandId: BRAND, promptId: P2 };
+    expect(await sim.getAnswerPathFor(auth, ids)).toBeNull();
+    expect(await sim.getJourneyMapFor(auth, ids)).toBeNull();
+  });
+});
+
+describe('a start', () => {
+  const ask = { brandId: BRAND, promptIds: [P1, P2] };
+  const code = async (over: object = {}, now?: number) => {
+    const first = await sim.runSimulationFor(auth, { ...ask, ...over }, now);
+    return (first as { confirmation_code?: string }).confirmation_code;
+  };
+
+  it('starts nothing at first: it says what it uses and what is left', async () => {
+    expect(await sim.runSimulationFor(auth, ask)).toMatchObject({
+      started: false,
+      uses_prompts: 2,
+      this_month: { limit: 20, used: 15, left: 5 },
+      agents: 100,
+      platforms: ['chatgpt-web', 'gemini-web'],
+      prompts: [
+        { id: P1, has_answers_to_read: true },
+        { id: P2, has_answers_to_read: false },
+      ],
+      confirmation_code: expect.any(String),
+    });
+    expect(starts()).toEqual([]);
+  });
+
+  it('starts with the code of the same list, whatever its order', async () => {
+    const given = await code();
+    const again = { ...ask, promptIds: [P2, P1, P1], code: given };
+    expect(await sim.runSimulationFor(auth, again)).toMatchObject({ started: true, run_id: 'new' });
+    expect(starts()).toHaveLength(1);
+    expect(JSON.parse(starts()[0][1].body)).toEqual({
+      prompts: [P2, P1],
+      platforms: ['chatgpt-web', 'gemini-web'],
+      customers: 100,
+      personasOff: [],
+    });
+  });
+
+  it('takes no code that is made up, old, used, or another list’s, person’s or brand’s', async () => {
+    const now = Date.now();
+    const given = await code({}, now);
+    const tries: [McpAuthContext, object, number][] = [
+      [auth, { code: 'yes' }, now],
+      [auth, { code: `${given!.split('-')[0]}-${'0'.repeat(32)}` }, now],
+      [auth, { code: `zzzzzzzzz-${given!.split('-')[1]}` }, now],
+      [auth, { code: given }, now + 16 * 60_000],
+      [auth, { code: given, promptIds: [P1] }, now],
+      [auth, { code: given, platforms: ['chatgpt-web'] }, now],
+      [auth, { code: given, brandId: P1 }, now],
+      [{ ...auth, userId: 'user-2' }, { code: given }, now],
+    ];
+    for (const [who, over, at] of tries)
+      expect(await sim.runSimulationFor(who, { ...ask, ...over }, at)).toMatchObject({
+        started: false,
+        code_refused: expect.any(String),
+      });
+    // A run started since: the code was used.
+    latest.run = { id: 'new', status: 'done' };
+    expect(await sim.runSimulationFor(auth, { ...ask, code: given }, now)).toMatchObject({
+      started: false,
+    });
+    expect(starts()).toEqual([]);
+  });
+
+  it('gives no code when it doesn’t fit, there is nothing to read, or one is running', async () => {
+    const allowance = { limit: 20, used: 19, left: 1, resetsAt: '' };
+    answers.setup = [200, setup({ allowance })];
+    expect(await code()).toBeUndefined();
+    answers.setup = [200, setup()];
+    expect(await code({ promptIds: [P2] })).toBeUndefined();
+    answers.setup = [200, setup({ allowance: null })];
+    expect(await code()).toBeDefined();
+    latest.run = { id: 'x', status: 'running' };
+    expect(await code()).toBeUndefined();
+  });
+
+  it('names what isn’t the brand’s own, and never runs the rest', async () => {
+    const stranger = '99999999-9999-4999-8999-999999999999';
+    const wrong = await sim.runSimulationFor(auth, { ...ask, promptIds: [P1, stranger] });
+    expect(wrong).toEqual({ started: false, message: expect.stringContaining(stranger) });
+    expect(await sim.runSimulationFor(auth, { ...ask, platforms: ['x'] })).toEqual({
+      started: false,
+      message: expect.stringContaining('chatgpt-web'),
+    });
+  });
+
+  it('says why the server refused', async () => {
+    const given = await code();
+    answers.runs = [403, { code: 'limit' }];
+    expect(await sim.runSimulationFor(auth, { ...ask, code: given })).toEqual({
+      started: false,
+      message: expect.stringContaining('fewer prompts left'),
+    });
+  });
+
+  it('is refused for an analyst, a brand that can’t be written and an ended plan', async () => {
+    const analyst = { ...auth, role: 'analyst' as const };
+    await expect(sim.runSimulationFor(analyst, ask)).rejects.toThrow('Only an admin or a manager');
+    writable.mockRejectedValueOnce(new Error('demo'));
+    await expect(sim.runSimulationFor(auth, ask)).rejects.toThrow('demo');
+    active.mockRejectedValueOnce(new Error('ended'));
+    await expect(sim.runSimulationFor(auth, ask)).rejects.toThrow('ended');
+    expect(api).not.toHaveBeenCalled();
+  });
+});
+
+describe('the tools', () => {
+  const NAMES = [
+    'get_simulation_results',
+    'list_simulations',
+    'get_answer_path',
+    'get_journey_map',
+    'run_simulation',
+  ];
+  async function connect() {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await createMcpServer(auth).connect(serverTransport);
+    const client = new Client({ name: 'test', version: '1.0.0' });
+    await client.connect(clientTransport);
+    return client;
+  }
+  const ours = async () =>
+    (await (await connect()).listTools()).tools.filter((tool) => NAMES.includes(tool.name));
+
+  it('are on no list while the simulation is off', async () => {
+    expect((await ours()).map((tool) => tool.name)).toEqual(NAMES);
+    vi.stubEnv('SIMULATION_ENABLED', '');
+    expect(await ours()).toEqual([]);
+  });
+
+  it('say what they do as every tool does, the start in the guide’s table too', async () => {
+    for (const { name, title, annotations } of await ours()) {
+      expect(title, name).toBeTruthy();
+      expect(annotations, name).toMatchObject({
+        readOnlyHint: name !== 'run_simulation',
+        destructiveHint: false,
+        openWorldHint: name === 'run_simulation',
+      });
+    }
+    const guide = readFileSync(
+      fileURLToPath(new URL('../../../../docs/guides/mcp-server.mdx', import.meta.url)),
+      'utf8',
+    );
+    expect(guide).toContain('| `run_simulation` | no | no | yes |');
+    for (const name of NAMES) expect(guide).toContain(`| \`${name}\` |`);
+  });
+
+  it('refuse a start on a plan without MCP writes, and keep the reads', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    latest.run = { plan: 'starter', subscription_status: 'active' };
+    const client = await connect();
+    const call = await client.callTool({
+      name: 'run_simulation',
+      arguments: { brand_id: BRAND, prompt_ids: [P1] },
+    });
+    expect(call.isError).toBe(true);
+    expect(api).not.toHaveBeenCalled();
+    answers.results = [200, { run: null, rows: [] }];
+    const read = await client.callTool({
+      name: 'get_simulation_results',
+      arguments: { brand_id: BRAND },
+    });
+    expect(read.isError).toBeFalsy();
+  });
+});

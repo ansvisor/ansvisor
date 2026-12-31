@@ -20,8 +20,7 @@ import type {
 } from '@/lib/simulation/setup';
 import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/customers';
 import type { HistoryAsk, HistoryPage } from '@/lib/simulation/history';
-import type { FunnelStage } from '@/lib/funnel-stages';
-import type { Journey, JourneyResult } from '@/lib/simulation/journey';
+import { journeyQuery, type JourneySide } from '@/lib/simulation/journey';
 import type { DownloadPart } from '@/lib/simulation/download';
 import type {
   Comparison,
@@ -176,26 +175,17 @@ export async function getSimulationDemand(
   }
 }
 
-export interface JourneySide {
-  /** One for each text. */
-  steps: FunnelStage[];
-  /** By the tracked prompt's id. */
-  results: Record<string, JourneyResult>;
-  averages: Journey['averages'];
-}
-
 /** The steps of these questions and the tracked ones' latest results. Throws when they can't be read. */
 export async function getSimulationJourney(
   brandId: string,
   texts: string[],
   promptIds: string[],
 ): Promise<JourneySide> {
-  const query = new URLSearchParams([
-    // They travel in the address: the start of a question tells its step.
-    ...texts.map((text) => ['text', text.slice(0, 150)]),
-    ...promptIds.map((id) => ['prompt', id]),
-  ]);
-  const read = await callApi<JourneySide>(brandId, `journey?${query}`, 'GET');
+  const read = await callApi<JourneySide>(
+    brandId,
+    `journey?${journeyQuery(texts, promptIds)}`,
+    'GET',
+  );
   if (!read.ok) throw new Error(`simulation journey: ${read.failure}`);
   return read.data;
 }

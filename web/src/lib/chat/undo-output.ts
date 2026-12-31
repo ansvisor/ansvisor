@@ -129,6 +129,21 @@ const runSiteAudit: UndoRule = {
   href: () => '/dashboard/audit',
 };
 
+// ─── run_simulation: recorded, no Undo (results stay, the month's prompts are used) ─
+
+const runSimulation: UndoRule = {
+  ...NO_UNDO,
+  targetType: 'simulation_run',
+  async record(_input, output): Promise<WriteRecord> {
+    return {
+      target: { type: 'simulation_run', id: textOf(asObject(output).runId) },
+      summaryParams: {},
+      undo: null,
+    };
+  },
+  href: () => '/dashboard/simulation',
+};
+
 // ─── run_agent: recorded, no Undo (the agent it ran keeps its own run) ──────
 
 const runAgent: UndoRule = {
@@ -231,4 +246,5 @@ export const OUTPUT_UNDO_RULES: Readonly<Record<string, UndoRule>> = {
   make_presentation: makePresentation,
   // Ad drafts saved through the claims gate (Ads Phase 0 PR 15).
   save_ad_drafts: saveAdDrafts,
+  run_simulation: runSimulation,
 };

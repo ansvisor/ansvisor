@@ -6344,6 +6344,26 @@
     "agentPlan": {
       "name": "Lire le plan d'action des agents du jour",
       "step": "Plan d'action des agents du jour lu"
+    },
+    "simulationResults": {
+      "name": "Lire les résultats de simulation",
+      "step": "Résultats de simulation lus"
+    },
+    "simulatedPrompts": {
+      "name": "Lire les prompts simulés",
+      "step": "Prompts simulés lus"
+    },
+    "wayIntoAnswers": {
+      "name": "Lire le chemin vers les réponses",
+      "step": "Chemin vers les réponses lu"
+    },
+    "journeyMap": {
+      "name": "Lire les cartes du parcours",
+      "step": "Carte du parcours lue"
+    },
+    "startSimulation": {
+      "name": "Lancer des simulations de clients",
+      "step": "Simulation de clients lancée"
     }
   },
   "agentic": {
@@ -6891,7 +6911,10 @@
       "siteAuditUnknown": "{count, plural, one {Utilise # audit de ce mois-ci} other {Utilise # audits de ce mois-ci}}",
       "images": "{count, plural, one {# image} other {# images}} · {model}",
       "imagesShare": "{count, plural, one {# image} other {# images}} · {model} · environ {percent} % de votre limite IA mensuelle",
-      "imagesOwnKey": "{count, plural, one {# image} other {# images}} · {model} · sur votre propre clé"
+      "imagesOwnKey": "{count, plural, one {# image} other {# images}} · {model} · sur votre propre clé",
+      "simulation": "{count, plural, one {Utilise # prompt} other {Utilise # prompts}}, il en reste {left} ce mois-ci",
+      "simulationOver": "{count, plural, one {Nécessite # prompt} other {Nécessite # prompts}}, il en reste {left} ce mois-ci : lancement impossible",
+      "simulationUnknown": "Utilise {count} des prompts de ce mois-ci"
     },
     "images": {
       "question": "Quel modèle d'image dois-je utiliser ?",
@@ -9041,7 +9064,8 @@
         "skills": "Compétences",
         "memory": "Mémoire",
         "agents": "Agents",
-        "ads": "Publicités"
+        "ads": "Publicités",
+        "simulation": "Simulation de clients"
       }
     }
   },
@@ -9125,7 +9149,8 @@
       "outsideEmailSent": "« {title} » envoyé à {to}, en dehors de l'espace de travail",
       "outsideEmailCancelled": "E-mail de « {title} » à {to} annulé",
       "adDrafts": "Brouillons d'annonces enregistrés",
-      "operatorPlan": "Agents du jour démarrés : {started} démarrés, {skipped} ignorés"
+      "operatorPlan": "Agents du jour démarrés : {started} démarrés, {skipped} ignorés",
+      "startSimulation": "Simulation de clients lancée"
     },
     "undo": {
       "ok": "Annulé.",

@@ -68,6 +68,7 @@ import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js
 import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
 import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.js';
 import internalLogStreamsRoutes from './routes/internal-log-streams.js';
+import internalSimulationsRoutes from './routes/internal-simulations.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { purgeTrash } from './lib/trash.js';
@@ -926,6 +927,9 @@ app.use('/api/internal/warehouse-exports', internalWarehouseExportsRoutes);
 // Settings › Activity log › Stream to your SIEM: save, test event and a pass
 // now (routes/internal-log-streams.js).
 app.use('/api/internal/log-streams', internalLogStreamsRoutes);
+// Customer simulation over MCP: its reads and its start, as the key's member
+// (routes/internal-simulations.js).
+app.use('/api/internal/simulations', internalSimulationsRoutes);
 
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt

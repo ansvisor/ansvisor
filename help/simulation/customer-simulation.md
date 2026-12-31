@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, history, topics, weakest prompts]
+keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -145,6 +145,16 @@ On top is **The two changes that win the most together**, with **Try** to tick t
 
 ## Saving a try
 Press **Save this try** to keep one. **Saved tries** lists what you changed and the result, with **Show** to tick the same again and **Remove**. Admins and managers can save up to 20 tries for one result.
+
+## Asking in Chat or your AI app
+Ask **Chat**, or an AI app you connected with MCP, about your simulations: the results, the prompts you simulated, the way into answers that don't name you, and the journey map. Reading uses none of your prompts.
+
+You can also ask it to simulate prompts:
+
+- **Chat** shows a card with the prompts, how many it uses and how many are left. Nothing starts until you approve it.
+- **Your AI app** first gets the same numbers and a code for exactly that list, and starts nothing. It should show you the numbers and ask you. A changed list needs a new code. Your app may be set to go on without asking, so check its settings.
+
+Admins and managers can start one. From an AI app this needs the Growth plan or higher.
 
 ## Downloading everything
 On **Results**, press **Download all**:
