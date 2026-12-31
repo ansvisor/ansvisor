@@ -492,7 +492,7 @@ export type EngineFailureCode =
 /** A refusal as a value, never thrown (#1777): the route answers with its status. */
 export interface EngineFailure {
   ok: false;
-  status: 400 | 402 | 404 | 409 | 429 | 500;
+  status: 400 | 402 | 403 | 404 | 409 | 429 | 500;
   code: EngineFailureCode;
   /** Plain words for the person. */
   message: string;
