@@ -6826,6 +6826,9 @@
         "trash",
         "restore a prompt",
         "saved views",
+        "ready views",
+        "remove a view",
+        "bring back views",
         "save filters",
         "named view",
         "views menu",
@@ -7007,7 +7010,7 @@
         "bulk topic"
       ],
       "plan": "all",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "sections": [
         {
           "heading": null,
@@ -7034,8 +7037,12 @@
           "text": "The toolbar has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Views**, then the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.\n\nA filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Competitor** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on."
         },
         {
+          "heading": "Ready views",
+          "text": "**Views**, first in the filters' line, comes with four views that work at once, each with how many prompts it lists:\n\n- **Prompts that don't name you**\n- **Close to buying, but you're not named**: the same, for prompts at the Choose stage only.\n- **Named after your competitors**: your brand comes late in the answer.\n- **Named only sometimes**\n\nPick one and the table shows only its prompts; **All prompts** goes back. A count is left out while other filters are on.\n\nTo take one off your menu, open the **…** beside it and choose **Remove from my list**. Only your own menu changes. **Bring back removed views** returns them all."
+        },
+        {
           "heading": "Save your filters as a view",
-          "text": "Pick your filters, search, sort and columns, then choose **Save view** beside **Clear filters** and give it a name. **Views**, first in the filters' line, opens it again in one click; the date range stays the one you picked. **Keep my columns** saves the table's columns with it, and your own columns stay as they are.\n\nA view is yours alone. Admins and managers can tick **Share with everyone** on the brand; only they can change or delete a shared view. The **…** beside a view renames, shares or deletes it.\n\nIf you change a filter, the line above the table says **View changed**. Nothing is saved until you choose **Update**; **Save as new** keeps both, and **Undo** goes back. If a tag, location or competitor in a view no longer exists, the view opens without it and says so."
+          "text": "Pick your filters, search, sort and columns, then choose **Save view** beside **Clear filters**, or **Save** in the **Views** menu, and give it a name. It opens again from **Views** in one click; the date range stays the one you picked. **Keep my columns** saves the table's columns with it, and your own columns stay as they are.\n\nA view is yours alone. Admins and managers can tick **Share with everyone** on the brand; only they can change or delete a shared view. The **…** beside a view renames, shares or deletes it.\n\nIf you change a filter, the line above the table says **View changed**. Nothing is saved until you choose **Update**; **Save as new** keeps both, and **Undo** goes back. If a tag, location or competitor in a view no longer exists, the view opens without it and says so."
         },
         {
           "heading": "Prompt statuses",
