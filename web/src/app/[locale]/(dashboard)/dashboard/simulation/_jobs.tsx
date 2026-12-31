@@ -45,7 +45,9 @@ export function JobsCard({ rows, onOpen }: { rows: ResultRow[]; onOpen: (id: str
                   <bdi>{jobPrompts(t, job)}</bdi>
                 </p>
                 <p className="break-words text-muted-foreground">
-                  {t(job.url ? 'jobs.check' : 'jobs.noPage')}
+                  {(job.state === 'gone' || job.state === 'unread') &&
+                    `${t(`results.page.${job.state}`)} `}
+                  {job.state !== 'gone' && t(job.url ? 'jobs.check' : 'jobs.noPage')}
                 </p>
               </div>
             </div>

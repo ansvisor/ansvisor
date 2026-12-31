@@ -24083,7 +24083,9 @@
       "promptAt": "Prompt {number} / {total}",
       "page": {
         "title": "Yanıtlardaki sayfanız",
-        "help": "Yalnızca AI yanıtlarından okunur. Sayfanızın kendisini okumuyoruz, bu yüzden üzerinde ne yazdığını söyleyemeyiz.",
+        "help": "Yanıtlarda ne yazdığı ve neyin eksik olduğu AI yanıtlarından okunur, sayfanızdan değil.",
+        "unread": "Simülasyon sırasında bu sayfayı okuyamadık.",
+        "gone": "Simülasyon sırasında bu sayfa bulunamadı. Adresini kontrol edin.",
         "cited": "{platform} bu sayfayı {total} yanıtın {count} tanesinde kaynak gösterdi",
         "notCited": "{platform} hiçbir sayfanızı kaynak göstermedi",
         "said": "Yanıtlarda sizin için yazanlar",

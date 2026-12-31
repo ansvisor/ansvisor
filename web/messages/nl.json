@@ -24091,7 +24091,9 @@
       "promptAt": "Prompt {number} van {total}",
       "page": {
         "title": "Uw pagina in de antwoorden",
-        "help": "Alleen gelezen uit de AI-antwoorden. We lezen de pagina zelf niet en kunnen dus niet zeggen wat erop staat.",
+        "help": "Wat de antwoorden zeggen en weglaten is gelezen uit de AI-antwoorden, niet van uw pagina.",
+        "unread": "We konden deze pagina tijdens de simulatie niet lezen.",
+        "gone": "Deze pagina werd tijdens de simulatie niet gevonden. Controleer het adres.",
         "cited": "{platform} noemde deze pagina als bron in {count} van {total} antwoorden",
         "notCited": "{platform} noemde geen van uw pagina’s als bron",
         "said": "Wat de antwoorden over u zeggen",

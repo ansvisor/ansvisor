@@ -1,4 +1,4 @@
-import type { ResultRow } from './results';
+import type { PageState, ResultRow } from './results';
 
 /** What to do first: the pages whose answers leave out the most. */
 
@@ -12,6 +12,7 @@ export type JobEffect = 'high' | 'medium' | 'low';
 export interface Job {
   /** The own page the answers cite; null where they cite none. */
   url: string | null;
+  state?: PageState;
   prompts: string[];
   /** What the answers leave out about the brand, the most often left out first. */
   unsaid: string[];
@@ -50,7 +51,7 @@ function grouped<T>(list: T[], keyOf: (one: T) => string): T[][] {
 export function jobsOf(rows: ResultRow[]): Job[] {
   const prompts = grouped(rows, (r) => r.promptKey).map((of) => {
     const cited = of.flatMap((r) => r.page.pages).sort((a, b) => b.answers - a.answers);
-    return { url: cited[0]?.url ?? null, rows: of };
+    return { url: cited[0]?.url ?? null, state: cited[0]?.state, rows: of };
   });
   const gain = (r: ResultRow) => Math.max(0, r.page.best - r.share);
   return grouped(prompts, (p) => p.url ?? `prompt ${p.rows[0].promptKey}`)
@@ -61,6 +62,7 @@ export function jobsOf(rows: ResultRow[]): Job[] {
         points: all.reduce((sum, r) => sum + gain(r), 0) / all.length,
         job: {
           url: of[0].url,
+          state: of[0].state,
           prompts: of.map((p) => p.rows[0].text),
           unsaid,
           unmet: unsaid.length ? [] : often(all.map((r) => r.page.unmet)),

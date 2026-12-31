@@ -24095,7 +24095,9 @@
       "promptAt": "Prompt {number} von {total}",
       "page": {
         "title": "Ihre Seite in den Antworten",
-        "help": "Nur aus den KI-Antworten gelesen. Ihre Seite selbst lesen wir nicht und können daher nicht sagen, was darauf steht.",
+        "help": "Was die Antworten sagen und auslassen, ist aus den KI-Antworten gelesen, nicht von Ihrer Seite.",
+        "unread": "Wir konnten diese Seite während der Simulation nicht lesen.",
+        "gone": "Diese Seite wurde während der Simulation nicht gefunden. Prüfen Sie ihre Adresse.",
         "cited": "{platform} nannte diese Seite in {count} von {total} Antworten als Quelle",
         "notCited": "{platform} nannte keine Ihrer Seiten als Quelle",
         "said": "Was die Antworten über Sie sagen",

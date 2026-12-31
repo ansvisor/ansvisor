@@ -60,9 +60,10 @@ export function brandPrices(answers) {
  * @param {Array<{ resultId: string, answeredAt: string, brands: object[], pages?: string[] }>} input.answers
  * @param {{ needs: object[], personas: object[], choice: string }} input.audience
  * @param {number} input.customers
+ * @param {Map<string, string>} [input.opened] - how reading each own page went
  */
 export function predictionRow(
-  { run, prompt, platform, stage, answers, audience, customers },
+  { run, prompt, platform, stage, answers, audience, customers, opened },
   coefficients = COEFFICIENTS,
 ) {
   const read = answers.map((a) => a.brands);
@@ -94,6 +95,9 @@ export function predictionRow(
     engine_version: ENGINE_VERSION,
     coefficients,
     seed: SEED,
-    summary: summaryOf({ input, answers, decisions, stage, ownId: run.brand_id }, coefficients),
+    summary: summaryOf(
+      { input, answers, decisions, stage, ownId: run.brand_id, opened },
+      coefficients,
+    ),
   };
 }

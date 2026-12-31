@@ -24093,7 +24093,9 @@
       "promptAt": "Prompt {number} de {total}",
       "page": {
         "title": "Sua página nas respostas",
-        "help": "Lido apenas das respostas da IA. Não lemos a página em si, então não podemos dizer o que há nela.",
+        "help": "O que as respostas dizem e deixam de fora é lido das respostas da IA, não da sua página.",
+        "unread": "Não conseguimos ler esta página durante a simulação.",
+        "gone": "Esta página não foi encontrada durante a simulação. Verifique o endereço.",
         "cited": "{platform} citou esta página em {count} de {total} respostas",
         "notCited": "{platform} não citou nenhuma das suas páginas",
         "said": "O que as respostas dizem de você",

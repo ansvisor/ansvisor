@@ -63,7 +63,7 @@ Look at them in four ways:
 **Not tested yet** means the results have not been compared with real visits.
 
 ## Do these first
-On top of the results are up to three of your pages to look at first, in the order of their likely effect. Each line says what the AI answers don't say of you, which prompts it is for and whether the effect is high, medium or low. We don't read your page, so check whether it says this clearly. Press **Open** for the result with the most to win.
+On top of the results are up to three of your pages to look at first, in the order of their likely effect. Each line says what the AI answers don't say of you, which prompts it is for and whether the effect is high, medium or low. This comes from the answers, not from your page, so check whether it says this clearly. Press **Open** for the result with the most to win.
 
 The effect counts only if the answers pick it up and the AI recommends you. It is not a promise.
 
@@ -86,7 +86,7 @@ The button appears after your second simulation.
 - how the answers describe you;
 - what they say in your favour, where they say you fall short, and what they leave out about you.
 
-All of it is read from the AI answers, not from your page. When something is left out, check whether your page says it, and add it if it is true.
+All of it is read from the AI answers, not from your page. When a simulation runs, we also open these pages on your own site. If one can't be read or isn't found, its card says so. When something is left out, check whether your page says it, and add it if it is true.
 
 The last line shows how many agents would end up with you if the answers said all of it and the AI recommended you. It leaves out your price, and it is not a promise.
 

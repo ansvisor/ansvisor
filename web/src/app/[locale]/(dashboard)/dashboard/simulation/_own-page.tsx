@@ -16,7 +16,7 @@ const TONES = {
 /**
  * The brand's own page in the answers to one prompt on one platform: whether
  * it was cited, and what the answers say of the brand and leave out. All of it
- * is read from the answers: what the page itself says is not known here.
+ * is read from the answers: the page is only opened, to say when it can't be.
  */
 export function OwnPageFacts({
   row: { page, platform, share },
@@ -33,7 +33,7 @@ export function OwnPageFacts({
     <div className="space-y-4">
       {page.pages.length ? (
         <ul className="space-y-1.5">
-          {page.pages.map(({ url, answers }) => (
+          {page.pages.map(({ url, answers, state }) => (
             <li key={url}>
               <a
                 href={url}
@@ -47,6 +47,7 @@ export function OwnPageFacts({
               <p className="text-muted-foreground">
                 {t('cited', { platform: name, count: answers, total: page.answers })}
               </p>
+              {(state === 'gone' || state === 'unread') && <p>{t(state)}</p>}
             </li>
           ))}
         </ul>

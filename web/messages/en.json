@@ -24070,7 +24070,9 @@
       "promptAt": "Prompt {number} of {total}",
       "page": {
         "title": "Your page in the answers",
-        "help": "Read from the AI answers alone. We don't read your page itself, so we can't say what is on it.",
+        "help": "What the answers say and leave out is read from the AI answers, not from your page.",
+        "unread": "We couldn't read this page when the simulation ran.",
+        "gone": "This page wasn't found when the simulation ran. Check its address.",
         "cited": "{platform} cited this page in {count} of {total} answers",
         "notCited": "{platform} cited none of your pages",
         "said": "What the answers say of you",

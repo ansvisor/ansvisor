@@ -92,6 +92,7 @@ beforeEach(() => {
     }),
     read: vi.fn(async () => ({ brands: notes, usage: { inputTokens: 1 }, modelId: 'm' })),
     write: vi.fn(async () => ({ audience, usage: { inputTokens: 1 }, modelId: 'm' })),
+    open: vi.fn(async () => new Map()),
     brandOf: async () => ({
       brand: { id: 'b1', name: 'Acme', brandName: 'Acme', organization_id: 'o1', language: 'en' },
       competitors: [],
@@ -155,7 +156,7 @@ describe('runSimulation', () => {
     expect(first.coefficients).toHaveProperty('tell');
   });
 
-  it("keeps the brand's own pages among the sources", async () => {
+  it("keeps the brand's own pages among the sources, and how opening them went", async () => {
     deps.brandOf = async () => ({
       brand: { id: 'b1', name: 'Acme', organization_id: 'o1', domains: ['acme.example'] },
       competitors: [],
@@ -164,10 +165,13 @@ describe('runSimulation', () => {
       { url: 'https://acme.example/boots?utm_source=chatgpt.com' },
       { url: 'https://blog.example/best' },
     ];
+    const url = 'https://acme.example/boots';
+    deps.open.mockResolvedValue(new Map([[url, 'gone']]));
     await go();
+    expect(deps.open).toHaveBeenCalledWith([{ url, answers: 1 }], ['acme.example']);
     const [first] = predictions();
     expect(first.answers[0].pages).toEqual(['https://acme.example/boots']);
-    expect(first.summary.pages).toEqual([{ url: 'https://acme.example/boots', answers: 1 }]);
+    expect(first.summary.pages).toEqual([{ url, answers: 1, state: 'gone' }]);
   });
 
   it("takes a persona's budget from the answers' prices", async () => {

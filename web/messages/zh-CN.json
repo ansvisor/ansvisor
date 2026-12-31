@@ -24039,7 +24039,9 @@
       "promptAt": "第 {number} 个 Prompt，共 {total} 个",
       "page": {
         "title": "回答中的您的页面",
-        "help": "仅从 AI 回答中读取。我们不读取页面本身，因此无法说明页面上写了什么。",
+        "help": "回答提到和遗漏的内容均读取自 AI 回答，而非您的页面。",
+        "unread": "模拟运行时，我们无法读取此页面。",
+        "gone": "模拟运行时未找到此页面。请检查其地址。",
         "cited": "{platform} 在 {total} 条回答中有 {count} 条引用了此页面",
         "notCited": "{platform} 没有引用您的任何页面",
         "said": "回答对您的描述",

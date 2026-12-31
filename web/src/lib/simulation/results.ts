@@ -33,10 +33,13 @@ export interface ResultRow {
 /** A reason with its need already in words. */
 export type WordedReason = SimulationReason & { need?: string };
 
+/** How opening an own page went when the simulation ran; none where it wasn't tried. */
+export type PageState = 'read' | 'gone' | 'unread';
+
 /** The brand's own page in a prompt's answers on one platform, and what they say of the brand. */
 export interface OwnPage {
   /** Those the answers cite, the most cited first. */
-  pages: { url: string; answers: number }[];
+  pages: { url: string; answers: number; state?: PageState }[];
   answers: number;
   /** Answers naming the brand, and how they speak of it. */
   named: number;

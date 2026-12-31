@@ -1306,3 +1306,17 @@ describe('one customer', () => {
     expect(text()).not.toContain('Agents one by one');
   });
 });
+
+it.each([
+  ['unread', "We couldn't read this page when the simulation ran. Check whether", true],
+  ['gone', "This page wasn't found when the simulation ran. Check its address.", false],
+] as const)('says when an own page was %s', async (state, words, check) => {
+  const pages = [{ url: 'https://www.shop.example/trail', answers: 3, state }];
+  await show({ outcome: results([{ ...ROWS[0], page: { ...ROWS[0].page, pages } }]) });
+  const jobs = () => container.querySelector('[data-card]')!.textContent!;
+  expect(jobs()).toContain(words);
+  expect(jobs().includes('Check whether this page says it clearly.')).toBe(check);
+  await press('Your pages');
+  const card = [...container.querySelectorAll('[data-card]')][1].textContent!;
+  expect(card).toContain(words.split('. ')[0]);
+});

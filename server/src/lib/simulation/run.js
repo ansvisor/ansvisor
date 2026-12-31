@@ -8,11 +8,12 @@ import { PlanLimitError, reserveAiBudget } from '../plan-guard.js';
 import { answerBatches, listAnswers } from './answers.js';
 import { audienceFor, ensureAudiences } from './audiences.js';
 import { COEFFICIENTS, ENGINE_VERSION } from './engine.js';
+import { openPages } from './pages.js';
 import { STAGES, brandPrices, predictionRow } from './predictions.js';
 import { readAnswer, readModelId } from './read-answer.js';
 import { keepReadings } from './readings.js';
 import { withoutPersonas } from './setup.js';
-import { ownPages } from './summary.js';
+import { ownPages, pagesOf } from './summary.js';
 import { audienceModelId, withBudgets, writeAudience } from './write-audience.js';
 
 /**
@@ -270,6 +271,7 @@ export async function runSimulation(
     write = writeAudience,
     coefficients = COEFFICIENTS,
     brandOf = readBrand,
+    open = openPages,
   } = {},
 ) {
   /** Saves how it stands; stops the run when it was taken for dead meanwhile. */
@@ -326,6 +328,10 @@ export async function runSimulation(
       keep: (input) => keepReadings(input, { db, read: budget.hold(read, readModelId) }),
     });
 
+    const opened = await open(
+      groups.flatMap((g) => pagesOf(g.answers)),
+      brand.domains,
+    );
     const audienceOf = priced(audiences, groups, prompts);
     let rows = [];
     const insert = async () => {
@@ -348,6 +354,7 @@ export async function runSimulation(
             answers,
             audience: audienceOf.get(audienceFor(audiences, prompt.topic_id)),
             customers: run.setup.customers,
+            opened,
           },
           coefficients,
         ),

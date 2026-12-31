@@ -42,12 +42,17 @@ export function ownPages(citations, domains = []) {
   return [...pages];
 }
 
-function pagesOf(answers) {
+/** The own pages one prediction's answers cite most, with how reading each went (pages.js). */
+export function pagesOf(answers, opened = new Map()) {
   const count = new Map();
   for (const url of answers.flatMap((a) => a.pages ?? []))
     count.set(url, (count.get(url) ?? 0) + 1);
   return [...count]
-    .map(([url, times]) => ({ url, answers: times }))
+    .map(([url, times]) => ({
+      url,
+      answers: times,
+      ...(opened.has(url) && { state: opened.get(url) }),
+    }))
     .sort((a, b) => b.answers - a.answers || (a.url < b.url ? -1 : 1))
     .slice(0, PAGES);
 }
@@ -71,8 +76,9 @@ const audienceKey = ({ needs, personas }) =>
  * @param {object} prediction.input - simulate()'s
  * @param {Array<{ brands: object[], pages?: string[] }>} prediction.answers
  * @param {object[]} prediction.decisions
+ * @param {Map<string, string>} [prediction.opened] - openPages()'s
  */
-export function summaryOf({ input, answers, decisions, stage, ownId }, k) {
+export function summaryOf({ input, answers, decisions, stage, ownId, opened }, k) {
   const own = factsOf(input.answers, ownId, input.needs);
   return {
     names: Object.fromEntries(
@@ -95,7 +101,7 @@ export function summaryOf({ input, answers, decisions, stage, ownId }, k) {
       };
     }),
     answers: answers.length,
-    pages: pagesOf(answers),
+    pages: pagesOf(answers, opened),
     own: own && {
       answers: own.answers,
       tell: own.tell,

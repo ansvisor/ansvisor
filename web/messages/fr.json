@@ -24095,7 +24095,9 @@
       "promptAt": "Prompt {number} sur {total}",
       "page": {
         "title": "Votre page dans les réponses",
-        "help": "Lu uniquement dans les réponses de l’IA. Nous ne lisons pas la page elle-même et ne pouvons donc pas dire ce qu’elle contient.",
+        "help": "Ce que les réponses disent et omettent est lu dans les réponses de l’IA, pas sur votre page.",
+        "unread": "Nous n’avons pas pu lire cette page pendant la simulation.",
+        "gone": "Cette page était introuvable pendant la simulation. Vérifiez son adresse.",
         "cited": "{platform} a cité cette page dans {count} réponses sur {total}",
         "notCited": "{platform} n’a cité aucune de vos pages",
         "said": "Ce que les réponses disent de vous",

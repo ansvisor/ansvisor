@@ -24085,7 +24085,9 @@
       "promptAt": "Prompt {number} z {total}",
       "page": {
         "title": "Twoja strona w odpowiedziach",
-        "help": "Odczytane wyłącznie z odpowiedzi AI. Samej strony nie czytamy, więc nie możemy powiedzieć, co na niej jest.",
+        "help": "To, co odpowiedzi mówią i pomijają, odczytano z odpowiedzi AI, a nie z Twojej strony.",
+        "unread": "Nie udało się odczytać tej strony podczas symulacji.",
+        "gone": "Nie znaleziono tej strony podczas symulacji. Sprawdź jej adres.",
         "cited": "{platform}: tę stronę podano jako źródło w {count} z {total} odpowiedzi",
         "notCited": "{platform}: żadnej z Twoich stron nie podano jako źródła",
         "said": "Co odpowiedzi mówią o Tobie",
