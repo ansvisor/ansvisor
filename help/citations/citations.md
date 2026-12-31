@@ -104,7 +104,7 @@ On a domain that isn't yours or a tracked competitor's, the **+** button (**Add 
 
 ## The URLs tab
 
-The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the page's address under it, or the small icon beside the title, opens the page itself. A long address is cut to fit: hover it to read it whole. **Export CSV** has it in full.
+The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. A page counts once: tags AI platforms add to a link, such as utm_source, don't make another row. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the page's address under it, or the small icon beside the title, opens the page itself. A long address is cut to fit: hover it to read it whole. **Export CSV** has it in full.
 
 The tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page.
 
