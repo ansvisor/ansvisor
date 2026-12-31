@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getSimulationJourney } from '@/lib/actions/simulation';
 import { simulationEnabled } from '@/lib/simulation/flag';
 import type { Journey } from '@/lib/simulation/journey';
+import { simulationOpen } from '@/lib/simulation/read-access';
 import { readJourney } from '@/lib/simulation/read-journey';
 import { must } from '@/lib/simulation/read-next-questions';
 import { mainRegion, readUnit, regionsOf, unitId } from '@/lib/simulation/unit';
@@ -26,6 +27,7 @@ export interface JourneyPrompt {
 /** The prompts a journey can start from: the tracked ones, by topic, each in its main country first. Throws when they can't be read. */
 export async function getJourneyPrompts(brandId: string): Promise<JourneyPrompt[]> {
   if (!simulationEnabled() || !z.guid().safeParse(brandId).success) return [];
+  if (!(await simulationOpen())) return [];
   const supabase = await createClient();
   const found: {
     id: string;
@@ -78,7 +80,7 @@ export async function getJourneyPrompts(brandId: string): Promise<JourneyPrompt[
  * fails.
  */
 export async function getJourney(brandId: string, unit: string): Promise<Journey | null> {
-  if (!simulationEnabled()) return null;
+  if (!simulationEnabled() || !(await simulationOpen())) return null;
   const { promptId, region } = readUnit(unit);
   if (![brandId, promptId].every((id) => z.guid().safeParse(id).success)) return null;
   if (region.length > 20) return null;

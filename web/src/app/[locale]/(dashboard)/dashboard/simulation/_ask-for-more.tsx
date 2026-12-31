@@ -34,7 +34,14 @@ export function AskForMore({ brandId }: { brandId: string }) {
 }
 
 /** Asks how many are needed; the team writes back. */
-export function AskForMoreButton({ brandId }: { brandId: string }) {
+export function AskForMoreButton({
+  brandId,
+  words,
+}: {
+  brandId: string;
+  /** Said instead of "more prompts", where there are none yet. */
+  words?: { title: string; text: string };
+}) {
   const t = useTranslations('simulation.more');
   const tFailure = useTranslations('apiFailure');
   const tReadOnly = useTranslations('readOnly.actions');
@@ -72,7 +79,7 @@ export function AskForMoreButton({ brandId }: { brandId: string }) {
 
   return (
     <>
-      <Button variant="outline" onClick={() => show()}>
+      <Button variant={words ? 'default' : 'outline'} onClick={() => show()}>
         {t('contact')}
       </Button>
 
@@ -100,8 +107,8 @@ export function AskForMoreButton({ brandId }: { brandId: string }) {
               }}
             >
               <DialogHeader>
-                <DialogTitle>{t('title')}</DialogTitle>
-                <DialogDescription>{t('text')}</DialogDescription>
+                <DialogTitle>{words?.title ?? t('title')}</DialogTitle>
+                <DialogDescription>{words?.text ?? t('text')}</DialogDescription>
               </DialogHeader>
               <div className="space-y-2">
                 <Label htmlFor={amountId}>{t('amount')}</Label>

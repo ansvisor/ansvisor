@@ -6900,9 +6900,10 @@
       "images": "{count, plural, one {# görsel} other {# görsel}} · {model}",
       "imagesShare": "{count, plural, one {# görsel} other {# görsel}} · {model} · aylık AI limitinizin yaklaşık %{percent}'i",
       "imagesOwnKey": "{count, plural, one {# görsel} other {# görsel}} · {model} · kendi anahtarınızla",
-      "simulation": "{count} prompt hakkı kullanır, bu ay {left} kaldı",
-      "simulationOver": "{count} prompt hakkı gerekiyor, bu ay {left} kaldı: başlatılamıyor",
-      "simulationUnknown": "Bu ayki prompt hakkından {count} tane kullanır"
+      "simulation": "{count} prompt hakkı kullanır, {left} kaldı",
+      "simulationOver": "{count} prompt hakkı gerekiyor, {left} kaldı: başlatılamıyor",
+      "simulationUnknown": "Simülasyon hakkınızdan {count} prompt kullanır",
+      "simulationClosed": "Müşteri Simülasyonu bu hesapta açık değil: başlatılamıyor"
     },
     "images": {
       "question": "Hangi görsel modelini kullanmalıyım?",
@@ -23961,10 +23962,11 @@
       "running": "Bu marka için zaten bir simülasyon sürüyor. Görmek için sayfayı yenileyin.",
       "invalid": "Seçtiğiniz bir prompt, platform veya persona artık yok. Sayfayı yenileyip yeniden seçin.",
       "not_set_up": "Başlamak için en az bir prompt seçin.",
-      "limit": "Çalışma alanınızda bu ay için yeterli prompt hakkı kalmadı. Ne kadar kaldığını görmek için sayfayı yenileyin.",
+      "limit": "Çalışma alanınızda yeterli prompt hakkı kalmadı. Ne kadar kaldığını görmek için sayfayı yenileyin.",
       "own_key": "Kendi AI anahtarınız çalışmıyor. Kurulum › Okuyan model altında kontrol edin.",
       "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir.",
-      "try_first": "Önce seçtiğiniz modelle 1 prompt deneyin. Sonra kalanını birlikte çalıştırabilirsiniz."
+      "try_first": "Önce seçtiğiniz modelle 1 prompt deneyin. Sonra kalanını birlikte çalıştırabilirsiniz.",
+      "not_open": "Müşteri Simülasyonu hesabınızda açık değil. Kullanmak için bize yazın."
     },
     "run": {
       "preparing": "Agentlarınız hazırlanıyor…",
@@ -23982,7 +23984,7 @@
         "own_key": "Kendi AI anahtarınız çalışmıyor ya da seçtiğiniz modeli kullanamıyor. Kurulum › Okuyan model altında kontrol edin. Ansvisor'ın modeline geçmedik.",
         "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir; okunanlar saklandı."
       },
-      "notCounted": "Bu ayki prompt hakkınızdan düşülmedi."
+      "notCounted": "Prompt hakkınızdan düşülmedi."
     },
     "tabs": {
       "results": "Sonuçlar",
@@ -24465,7 +24467,7 @@
       "suggested": "Sizin için seçtik",
       "suggestedHint": "Satın almaya en yakın olanlar",
       "picked": "{count} seçili, bir simülasyonda en fazla {limit}",
-      "pickedMonth": "{count} seçili, bu ay {limit} hakkınız kaldı",
+      "pickedMonth": "{count} seçili, {limit} hakkınız kaldı",
       "first": "{total} prompttan en önemli {count} tanesini işaretledik.",
       "all": "Hepsini seç",
       "clear": "Seçimi temizle",
@@ -24847,10 +24849,15 @@
     "allowance": {
       "line": "Bu ay {used, number} / {limit, number} prompt kullanıldı, {left, number} kaldı.",
       "label": "Promptlar nasıl sayılır",
-      "help": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. İki ülkede yapılırsa 2 sayılır. Sonuç çıkmayan prompt sayılmaz. Bu sayı bütün markalarınız için ortaktır. Sayım {date} tarihinde yeniden başlar.",
-      "over": "{count, number} prompt seçtiniz, bu ay {left, number} hakkınız kaldı. Daha az seçin ya da bizden daha fazlasını isteyin.",
+      "help": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. İki ülkede yapılırsa 2 sayılır. Sonuç çıkmayan prompt sayılmaz. Bu sayı bütün markalarınız için ortaktır.",
+      "over": "{count, number} prompt seçtiniz, {left, number} hakkınız kaldı. Daha az seçin ya da bizden daha fazlasını isteyin.",
       "used": "Bu ayki {limit, number} promptun hepsini kullandınız. Sayım {date} tarihinde yeniden başlar. Hemen gerekiyorsa bize yazın.",
-      "none": "Çalışma alanınızda henüz simüle edilecek prompt hakkı yok. Almak için bize yazın."
+      "none": "Çalışma alanınızda henüz simüle edilecek prompt hakkı yok. Almak için bize yazın.",
+      "lineOnce": "{used, number} / {limit, number} prompt kullanıldı, {left, number} kaldı.",
+      "until": "{date} tarihine kadar açık.",
+      "once": "Bu sayı bir kez verilir, yeniden başlamaz.",
+      "usedOnce": "{limit, number} promptun hepsini kullandınız. Daha fazlası gerekiyorsa bize yazın.",
+      "again": "Sayım {date} tarihinde yeniden başlar."
     },
     "reader": {
       "title": "Yanıtları hangi model okusun?",
@@ -24878,7 +24885,7 @@
       "limitHelp": "Sınıra gelince simülasyon durur ve yöneticilerinize haber verilir.",
       "spent": "Bu ay: yaklaşık {amount}.",
       "same": "Prompt hakkınız değişmez",
-      "sameText": "Kendi anahtarınız da planınızdaki aynı aylık promptları kullanır.",
+      "sameText": "Kendi anahtarınız da aynı prompt hakkını kullanır, ek hak vermez.",
       "back": "Simülasyona dön",
       "adminOnly": "Bunu yalnızca yöneticiler değiştirebilir.",
       "connect": "Bağla ve kontrol et",
@@ -24893,7 +24900,7 @@
         "with": "{model} okuyor, kendi anahtarınızla.",
         "change": "Değiştir",
         "title": "Önce 1 promptla deneyin",
-        "text": "Bu ayki promptlarınızdan 1'ini kullanır. Hesabınızda ne harcadığını görün, sonra kalanını birlikte çalıştırın.",
+        "text": "Prompt hakkınızdan 1 tane kullanır. Hesabınızda ne harcadığını görün, sonra kalanını birlikte çalıştırın.",
         "done": "1 prompt denendi",
         "see": "Sonucunu gör",
         "spent": "Hesabınızdan giden",
@@ -24906,11 +24913,17 @@
         "broken": "Anahtarınız çalışmıyor",
         "brokenText": "Kendiliğimizden Ansvisor'ın modeline asla geçmeyiz.",
         "fix": "Anahtarı düzelt",
-        "uses": "Deneme bu ayki promptlarınızdan 1'ini, hepsi {count, number} tanesini kullanır.",
-        "usesRest": "Kalanı bu ayki promptlarınızdan {count, number} tanesini kullanır.",
+        "uses": "Deneme prompt hakkınızdan 1'ini, hepsi {count, number} tanesini kullanır.",
+        "usesRest": "Kalanı prompt hakkınızdan {count, number} tanesini kullanır.",
         "start": "1 promptu dene",
         "startRest": "Kalan {count, number} promptu çalıştır"
       }
+    },
+    "closed": {
+      "closed": "Hesabınızda henüz açık değil. Bize yazın, açalım.",
+      "askAdmin": "Hesabınızda henüz açık değil. Bir admin veya yönetici bize yazabilir.",
+      "askTitle": "Müşteri Simülasyonu’nu açtırın",
+      "askText": "Kaç prompt simüle etmek istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız."
     }
   },
   "citations": {
@@ -32817,20 +32830,39 @@
       "pitchEnded": "{brand} pitch projesi bitirildi",
       "pitchDeleted": "{brand} pitch projesi silindi",
       "planDefault": "plan varsayılanı",
-      "simulationChanged": "Aylık simüle edilecek prompt sayısı değişti: {from, plural, =-1 {planınki} other {{from, number}}} → {to, plural, =-1 {planınki} other {{to, number}}}"
+      "simulationChanged": "Aylık simüle edilecek prompt sayısı değişti: {from, plural, =-1 {planınki} other {{from, number}}} → {to, plural, =-1 {planınki} other {{to, number}}}",
+      "simulationClosed": "Müşteri Simülasyonu’nu kapattı",
+      "simulationPaying": "Müşteri Simülasyonu’nu açtı, ödeme yapıyor: ayda {count, number} prompt",
+      "simulationFree": "Müşteri Simülasyonu’nu {date} tarihine kadar ücretsiz açtı: toplam {count, number} prompt"
     },
     "requestsLink": "İstekler",
     "requestsOpen": "İstekler ({count})",
     "simulation": {
       "title": "Simüle edilen promptlar",
-      "description": "Bu hesabın ayda simüle edebileceği prompt sayısı; markaları ortak kullanır. AI kullanımından düşülmez.",
+      "description": "Bu hesabın simüle edebileceği prompt sayısı; markaları ortak kullanır. AI kullanımından düşülmez.",
       "used": "Bu ay {used, number} / {limit, number} kullanıldı · {date} tarihinde sıfırlanır · bize maliyeti {cost}",
       "monthly": "Aylık",
       "planDefault": "Plan: {count, number}",
       "save": "Kaydet",
       "saved": "Kaydedildi.",
       "invalid": "En fazla {max, number} olan bir tam sayı girin.",
-      "note": "Her planda geçerlidir; planın sayısından fazla ya da az olabilir. Planın sayısı için boş bırakın."
+      "note": "Her planda geçerlidir; planın sayısından fazla ya da az olabilir. Planın sayısı için boş bırakın.",
+      "usedOnce": "{used, number} / {limit, number} kullanıldı · yenilenmez · bize maliyeti {cost}",
+      "isClosed": "Kapalı: bu hesap Müşteri Simülasyonu’nu kullanamıyor.",
+      "freeUntil": "Ücretsiz, {date} tarihine kadar açık",
+      "freeEnded": "Ücretsiz günler {date} tarihinde bitti. Kapalı.",
+      "terms": "Bu hesap Ansvisor’ı nasıl kullanıyor",
+      "term": {
+        "closed": "Kapalı",
+        "paying": "Ödeme yapıyor",
+        "free": "Ücretsiz: 14 gün"
+      },
+      "inAll": "Toplam",
+      "noteTrial": "Deneme hesabı: sayı ay için değil, bütün deneme içindir. {count, number} için boş bırakın.",
+      "noteClosed": "Sonuçlar saklanır, açılınca geri gelir.",
+      "notePaying": "Fatura ya da sözleşmeyle ödeyen müşteriler için. Sayı her ay yeniden başlar.",
+      "noteFree": "14 gün kaydettiğinizde başlar. Sayı bu günlerin tamamı içindir. Sonra kendiliğinden kapanır.",
+      "noteFreeOn": "Sayı 14 günün tamamı içindir. Değiştirmek bitiş tarihini değiştirmez."
     }
   },
   "staffTrackingHealth": {

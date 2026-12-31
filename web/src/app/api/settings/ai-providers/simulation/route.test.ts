@@ -19,6 +19,11 @@ vi.mock('../_admin', async () => {
         : NextResponse.json({}, { status: 403 }),
   };
 });
+const open = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/simulation/read-access', () => ({
+  NOT_OPEN: { code: 'not_open', message: 'not open' },
+  simulationOpenFor: open,
+}));
 vi.mock('@/lib/subscription-guard', () => ({ writeRefusal: async () => state.refused }));
 vi.mock('@/lib/agent/key-encryption', () => ({
   encryptApiKey: () => 'sealed',
@@ -63,6 +68,7 @@ const put = (body: object) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  open.mockResolvedValue(true);
   Object.assign(state, { role: 'admin', key: null, refused: null });
   state.org = { plan: 'enterprise', contract_plan: null };
   state.test.mockResolvedValue({ outcome: 'working' });
@@ -98,5 +104,14 @@ it('saves none that is turned down, malformed, or not the plan’s or the person
   state.role = 'admin';
   state.refused = new Response(null, { status: 402 });
   expect((await put({ provider: 'openai', apiKey: KEY })).status).toBe(402);
+  expect(state.upsert).not.toHaveBeenCalled();
+});
+
+it('saves none where the simulation is not open, and tests none', async () => {
+  open.mockResolvedValue(false);
+  const res = await put({ provider: 'openai', apiKey: KEY });
+  expect([res.status, (await res.json()).code]).toEqual([403, 'not_open']);
+  expect(open).toHaveBeenCalledWith('o1');
+  expect(state.test).not.toHaveBeenCalled();
   expect(state.upsert).not.toHaveBeenCalled();
 });

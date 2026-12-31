@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { isChatStaff } from '@/lib/chat/staff';
+import { madeByHand, simulationAccess, type AccessRow } from '@/lib/simulation/access';
 import { isUuid } from '@/lib/staff-accounts';
 import { MAX_WRITING } from '@/lib/staff-prompt-writing';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -22,40 +23,62 @@ async function staffEmail(): Promise<string> {
 }
 
 /**
- * Sets the prompts a workspace may simulate a month (00823), on any plan,
- * more or less than its plan's; null gives the plan's back. The server reads
- * it at the next start. Logged with the workspace's other staff changes.
+ * Sets the prompts a workspace may simulate (00823), on any plan, more or
+ * less than its plan's; null gives the plan's back. An Enterprise account
+ * made by hand is closed without a number. With `free` such an account is
+ * open for 14 days from now, and the number is for all of them (00827);
+ * while they run, another number leaves their end as it is, and once they
+ * ended they start anew. The server reads it at each use. Logged with the
+ * workspace's other staff changes.
  *
  * Staff only (STAFF_EMAILS, lib/chat/staff.ts). Written with the admin
  * client, keyed by the workspace's id from the page.
  */
 export async function saveSimulationAllowance(
   organizationId: string,
-  monthly: number | null,
+  prompts: number | null,
+  free = false,
 ): Promise<SimulationAllowanceResult> {
   const email = await staffEmail();
   const valid =
-    monthly === null || (Number.isInteger(monthly) && monthly >= 0 && monthly <= MAX_WRITING);
+    prompts === null
+      ? !free
+      : Number.isInteger(prompts) && prompts >= (free ? 1 : 0) && prompts <= MAX_WRITING;
   if (!isUuid(organizationId) || !valid) return { ok: false, reason: 'invalid' };
 
   const { data: org, error } = await supabaseAdmin
     .from('organizations')
-    .select('id, simulation_allowances(monthly_prompts)')
+    .select(
+      'id, plan, contract_plan, subscription_status, trial_without_card, simulation_allowances(monthly_prompts, free_from)',
+    )
     .eq('id', organizationId)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!org) return { ok: false, reason: 'not_found' };
+  const byHand = madeByHand(org);
+  // Free days are for those: any other account has a plan or a trial.
+  if (free && !byHand) return { ok: false, reason: 'invalid' };
 
-  const own = org.simulation_allowances as unknown as { monthly_prompts: number } | null;
-  const before = own?.monthly_prompts ?? null;
-  if (before === monthly) return { ok: true };
+  const own = org.simulation_allowances as unknown as AccessRow | null;
+  const before = {
+    monthly_prompts: own?.monthly_prompts ?? null,
+    free_from: own?.free_from ?? null,
+  };
+  const running = before.free_from !== null && simulationAccess(org, own).open;
+  const after = {
+    monthly_prompts: prompts,
+    free_from: !free ? null : running ? before.free_from : new Date().toISOString(),
+  };
+  if (before.monthly_prompts === after.monthly_prompts && before.free_from === after.free_from)
+    return { ok: true };
 
   const table = supabaseAdmin.from('simulation_allowances');
-  const { error: saveError } = await (monthly === null
+  const { error: saveError } = await (prompts === null
     ? table.delete().eq('organization_id', org.id)
     : table.upsert({
         organization_id: org.id,
-        monthly_prompts: monthly,
+        monthly_prompts: prompts,
+        free_from: after.free_from,
         updated_at: new Date().toISOString(),
       }));
   if (saveError) throw new Error(saveError.message);
@@ -64,7 +87,7 @@ export async function saveSimulationAllowance(
     organization_id: org.id,
     staff_email: email,
     action: 'simulation_allowance_changed',
-    details: { before: { monthly_prompts: before }, after: { monthly_prompts: monthly } },
+    details: { before, after: { ...after, by_hand: byHand } },
   });
   // The change stays; a failed log line is said in the server's log.
   if (logError) {

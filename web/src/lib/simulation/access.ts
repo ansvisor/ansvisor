@@ -1,0 +1,80 @@
+import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from './allowance';
+
+/**
+ * Whether a workspace may use Customer Simulation, and how many prompts it may
+ * simulate: a copy of the server's config/simulation-access.js, which says
+ * why, for what the web app reads itself and for the staff's page.
+ */
+
+export const FREE_DAYS = 14;
+/** What a free account or a trial may simulate in all; staff can change it. */
+export const ONCE_PROMPTS = 10;
+const DAY_MS = 86_400_000;
+const EVER = '1970-01-01T00:00:00.000Z';
+
+export interface AccessOrg {
+  plan: string | null;
+  contract_plan: string | null;
+  subscription_status: string | null;
+  trial_without_card: boolean | null;
+}
+/** Staff's row (simulation_allowances); null until they set one. */
+export interface AccessRow {
+  monthly_prompts: number;
+  /** When they opened it for free; null for a number a month. */
+  free_from: string | null;
+}
+export interface SimulationAccess {
+  kind: 'closed' | 'free' | 'trial' | 'plan';
+  open: boolean;
+  limit: number;
+  /** Since when a number for once counts; null for the plan's month. */
+  since: string | null;
+  endsAt: string | null;
+}
+
+const monthly = (key: string | null) =>
+  key && key in MONTHLY ? MONTHLY[key as keyof typeof MONTHLY] : null;
+
+/** What the plan gives, before staff's own number. */
+export function planPrompts({ plan, contract_plan }: Pick<AccessOrg, 'plan' | 'contract_plan'>) {
+  if (plan === 'enterprise') return monthly(contract_plan) ?? MONTHLY.enterprise;
+  return monthly(plan) ?? MONTHLY.starter;
+}
+
+/** An Enterprise account without a contract plan: staff say whether it pays. */
+export const madeByHand = ({ plan, contract_plan }: Pick<AccessOrg, 'plan' | 'contract_plan'>) =>
+  plan === 'enterprise' && !contract_plan;
+
+export function simulationAccess(
+  org: AccessOrg,
+  own: AccessRow | null,
+  now = Date.now(),
+): SimulationAccess {
+  if (madeByHand(org)) {
+    if (!own) return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
+    if (own.free_from) {
+      const from = Date.parse(own.free_from);
+      const end = from + FREE_DAYS * DAY_MS;
+      return {
+        kind: 'free',
+        open: now < end,
+        limit: own.monthly_prompts,
+        since: new Date(from).toISOString(),
+        endsAt: new Date(end).toISOString(),
+      };
+    }
+    return { kind: 'plan', open: true, limit: own.monthly_prompts, since: null, endsAt: null };
+  }
+  const set = own && !own.free_from ? own.monthly_prompts : null;
+  const trial =
+    org.plan !== 'enterprise' &&
+    (org.subscription_status === 'trialing' || org.trial_without_card === true);
+  return {
+    kind: trial ? 'trial' : 'plan',
+    open: true,
+    limit: set ?? (trial ? ONCE_PROMPTS : planPrompts(org)),
+    since: trial ? EVER : null,
+    endsAt: null,
+  };
+}

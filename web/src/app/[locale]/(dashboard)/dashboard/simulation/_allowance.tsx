@@ -10,7 +10,7 @@ const useDay = () => {
   return (at: string) => format.dateTime(new Date(at), { day: 'numeric', month: 'long' });
 };
 
-/** This month's prompts, used and left; how they are counted behind the (i). */
+/** The prompts used and left, this month's or those given once; how they are counted behind the (i). */
 export function AllowanceLine({
   allowance,
   className,
@@ -22,11 +22,15 @@ export function AllowanceLine({
   const t = useTranslations('simulation.allowance');
   const day = useDay();
   if (!allowance?.limit) return null;
-  const { used, limit, left, resetsAt } = allowance;
+  const { used, limit, left, resetsAt, endsAt } = allowance;
   return (
     <p data-slot="allowance" className={cn('text-[13px] text-muted-foreground', className)}>
-      {t('line', { used, limit, left })}{' '}
-      <InfoTip label={t('label')} text={t('help', { date: day(resetsAt) })} />
+      {t(resetsAt ? 'line' : 'lineOnce', { used, limit, left })}{' '}
+      {endsAt && <>{t('until', { date: day(endsAt) })} </>}
+      <InfoTip
+        label={t('label')}
+        text={`${t('help')} ${resetsAt ? t('again', { date: day(resetsAt) }) : t('once')}`}
+      />
     </p>
   );
 }
@@ -39,6 +43,7 @@ export function useShortText(allowance: SimulationAllowance | null | undefined) 
     const short = shortOf(allowance, count);
     if (!short || !allowance) return null;
     const { limit, left, resetsAt } = allowance;
-    return t(short, { count, left, limit, date: day(resetsAt) });
+    if (short === 'used' && !resetsAt) return t('usedOnce', { limit });
+    return t(short, { count, left, limit, date: resetsAt ? day(resetsAt) : '' });
   };
 }

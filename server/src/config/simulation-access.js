@@ -1,0 +1,71 @@
+import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from './simulation-allowance.js';
+
+/**
+ * Whether a workspace may use Customer Simulation, and how many prompts it may
+ * simulate (owner, 2026-12-31):
+ *
+ *  - An Enterprise row made by hand (no contract plan) is `closed` until staff
+ *    say which it is. A customer who pays by invoice and an account used for
+ *    free look the same there, so nothing is worked out from what is missing:
+ *    neither may have a Stripe customer.
+ *    Paying: staff's number a month. Free: 14 days from when staff turned it
+ *    on, with a number for all of them, which doesn't start again.
+ *  - A sign-up trial: a number for the whole trial, not the plan's a month.
+ *  - Any other plan: its number a month, or staff's own.
+ *
+ * Pure, and nothing here is read: web/src/lib/simulation/access.ts is its
+ * copy, held to it by a test.
+ */
+
+export const FREE_DAYS = 14;
+/** What a free account or a trial may simulate in all; staff can change it. */
+export const ONCE_PROMPTS = 10;
+const DAY_MS = 86_400_000;
+/** Since ever: a trial's prompts are all it ever simulated. */
+const EVER = '1970-01-01T00:00:00.000Z';
+
+/** What the plan gives. An agency contract is an Enterprise row that names its plan. */
+export function planPrompts(org) {
+  if (org?.plan === 'enterprise') return MONTHLY[org.contract_plan] ?? MONTHLY.enterprise;
+  return MONTHLY[org?.plan] ?? MONTHLY.starter;
+}
+
+export const madeByHand = (org) => org?.plan === 'enterprise' && !org.contract_plan;
+
+/**
+ * @param {{ plan?: string | null, contract_plan?: string | null,
+ *   subscription_status?: string | null, trial_without_card?: boolean | null } | null} org
+ * @param {{ monthly_prompts: number, free_from?: string | null } | null} own staff's row
+ * @returns {{ kind: 'closed' | 'free' | 'trial' | 'plan', open: boolean, limit: number,
+ *   since: string | null, endsAt: string | null }} `since` null counts the plan's month
+ */
+export function simulationAccess(org, own, now = Date.now()) {
+  if (madeByHand(org)) {
+    if (!own) return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
+    if (own.free_from) {
+      const from = Date.parse(own.free_from);
+      const end = from + FREE_DAYS * DAY_MS;
+      return {
+        kind: 'free',
+        open: now < end,
+        limit: own.monthly_prompts,
+        since: new Date(from).toISOString(),
+        endsAt: new Date(end).toISOString(),
+      };
+    }
+    return { kind: 'plan', open: true, limit: own.monthly_prompts, since: null, endsAt: null };
+  }
+  // Free days given while it was made by hand say nothing on a plan.
+  const set = own && !own.free_from ? own.monthly_prompts : null;
+  // As the plan guard tells one (applyTrialAiBudget); an agency contract's is a deal's.
+  const trial =
+    org?.plan !== 'enterprise' &&
+    (org?.subscription_status === 'trialing' || org?.trial_without_card === true);
+  return {
+    kind: trial ? 'trial' : 'plan',
+    open: true,
+    limit: set ?? (trial ? ONCE_PROMPTS : planPrompts(org)),
+    since: trial ? EVER : null,
+    endsAt: null,
+  };
+}

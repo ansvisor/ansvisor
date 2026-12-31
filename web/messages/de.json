@@ -6912,9 +6912,10 @@
       "images": "{count, plural, one {# Bild} other {# Bilder}} · {model}",
       "imagesShare": "{count, plural, one {# Bild} other {# Bilder}} · {model} · ca. {percent} % Ihres monatlichen KI-Limits",
       "imagesOwnKey": "{count, plural, one {# Bild} other {# Bilder}} · {model} · über Ihren eigenen Schlüssel",
-      "simulation": "{count, plural, one {Verbraucht # Prompt} other {Verbraucht # Prompts}}, diesen Monat noch {left} übrig",
-      "simulationOver": "{count, plural, one {Benötigt # Prompt} other {Benötigt # Prompts}}, diesen Monat noch {left} übrig: Start nicht möglich",
-      "simulationUnknown": "Verbraucht {count} der Prompts dieses Monats"
+      "simulation": "{count, plural, one {Verbraucht # Prompt} other {Verbraucht # Prompts}}, noch {left} übrig",
+      "simulationOver": "{count, plural, one {Benötigt # Prompt} other {Benötigt # Prompts}}, noch {left} übrig: Start nicht möglich",
+      "simulationUnknown": "Verbraucht {count} Ihrer Prompts zum Simulieren",
+      "simulationClosed": "Kundensimulation ist für dieses Konto nicht freigeschaltet: Start nicht möglich"
     },
     "images": {
       "question": "Welches Bildmodell soll verwendet werden?",
@@ -23973,10 +23974,11 @@
       "running": "Für diese Marke läuft bereits eine Simulation. Laden Sie die Seite neu, um sie zu sehen.",
       "invalid": "Ein ausgewählter Prompt, eine Plattform oder eine Persona ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus.",
       "not_set_up": "Wählen Sie mindestens einen Prompt aus, um zu starten.",
-      "limit": "Ihr Workspace hat diesen Monat nicht mehr genug Prompts. Laden Sie die Seite neu, um zu sehen, wie viele übrig sind.",
+      "limit": "Ihr Workspace hat nicht mehr genug Prompts. Laden Sie die Seite neu, um zu sehen, wie viele übrig sind.",
       "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht. Prüfen Sie ihn unter Einrichtung › Lesemodell.",
       "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen.",
-      "try_first": "Testen Sie zuerst 1 Prompt mit Ihrem Modell. Danach können Sie den Rest zusammen starten."
+      "try_first": "Testen Sie zuerst 1 Prompt mit Ihrem Modell. Danach können Sie den Rest zusammen starten.",
+      "not_open": "Die Kundensimulation ist für Ihr Konto nicht freigeschaltet. Schreiben Sie uns, um sie zu nutzen."
     },
     "run": {
       "preparing": "Ihre Agenten werden vorbereitet…",
@@ -23994,7 +23996,7 @@
         "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht mehr oder kann das gewählte Modell nicht nutzen. Prüfen Sie ihn unter Einrichtung › Lesemodell. Wir sind nicht zum Modell von Ansvisor gewechselt.",
         "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen; Gelesenes bleibt erhalten."
       },
-      "notCounted": "Dafür wurde keiner der Prompts dieses Monats verbraucht."
+      "notCounted": "Dafür wurde keiner Ihrer Prompts verbraucht."
     },
     "tabs": {
       "results": "Ergebnisse",
@@ -24477,7 +24479,7 @@
       "suggested": "Für Sie ausgewählt",
       "suggestedHint": "Am nächsten am Kauf",
       "picked": "{count} ausgewählt, höchstens {limit} pro Simulation",
-      "pickedMonth": "{count} ausgewählt, {limit} diesen Monat übrig",
+      "pickedMonth": "{count} ausgewählt, {limit} übrig",
       "first": "Wir haben die {count} wichtigsten von {total} markiert.",
       "all": "Alle auswählen",
       "clear": "Auswahl aufheben",
@@ -24859,10 +24861,15 @@
     "allowance": {
       "line": "{used, number} von {limit, number} Prompts diesen Monat verbraucht, {left, number} übrig.",
       "label": "So werden Prompts gezählt",
-      "help": "Ein einmal simulierter Prompt zählt als einer, egal auf wie vielen KI-Plattformen. In zwei Ländern zählt er als zwei. Ein Prompt ohne Ergebnis zählt nicht. Alle Ihre Marken teilen sich die Zahl. Die Zählung beginnt am {date} neu.",
-      "over": "Sie haben {count, number} Prompts ausgewählt, diesen Monat sind noch {left, number} übrig. Wählen Sie weniger oder fragen Sie uns nach mehr.",
+      "help": "Ein einmal simulierter Prompt zählt als einer, egal auf wie vielen KI-Plattformen. In zwei Ländern zählt er als zwei. Ein Prompt ohne Ergebnis zählt nicht. Alle Ihre Marken teilen sich die Zahl.",
+      "over": "Sie haben {count, number} Prompts ausgewählt, es sind noch {left, number} übrig. Wählen Sie weniger oder fragen Sie uns nach mehr.",
       "used": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Die Zählung beginnt am {date} neu. Wenn Sie jetzt mehr brauchen, schreiben Sie uns.",
-      "none": "Ihr Workspace hat noch keine Prompts zum Simulieren. Schreiben Sie uns, um welche zu bekommen."
+      "none": "Ihr Workspace hat noch keine Prompts zum Simulieren. Schreiben Sie uns, um welche zu bekommen.",
+      "lineOnce": "{used, number} von {limit, number} Prompts verbraucht, {left, number} übrig.",
+      "until": "Offen bis {date}.",
+      "once": "Die Zahl gilt einmalig und beginnt nicht neu.",
+      "usedOnce": "Sie haben alle {limit, number} Prompts verbraucht. Wenn Sie mehr brauchen, schreiben Sie uns.",
+      "again": "Die Zählung beginnt am {date} neu."
     },
     "reader": {
       "title": "Welches Modell soll die Antworten lesen?",
@@ -24890,7 +24897,7 @@
       "limitHelp": "Am Limit stoppt eine Simulation, und Ihre Admins werden informiert.",
       "spent": "Diesen Monat: etwa {amount}.",
       "same": "Ihre Anzahl an Prompts bleibt gleich",
-      "sameText": "Auch Ihr eigener Schlüssel nutzt die monatlichen Prompts Ihres Tarifs.",
+      "sameText": "Auch Ihr eigener Schlüssel nutzt dieselben Prompts, keine zusätzlichen.",
       "back": "Zurück zur Simulation",
       "adminOnly": "Nur Admins können das ändern.",
       "connect": "Verbinden und prüfen",
@@ -24905,7 +24912,7 @@
         "with": "Gelesen von {model}, mit Ihrem eigenen Schlüssel.",
         "change": "Ändern",
         "title": "Zuerst 1 Prompt testen",
-        "text": "Das nutzt 1 Prompt dieses Monats. Sehen Sie, was auf Ihrem Konto verbraucht wurde, und starten Sie dann den Rest zusammen.",
+        "text": "Das nutzt 1 Ihrer Prompts. Sehen Sie, was auf Ihrem Konto verbraucht wurde, und starten Sie dann den Rest zusammen.",
         "done": "1 Prompt getestet",
         "see": "Ergebnis ansehen",
         "spent": "Von Ihrem Konto",
@@ -24918,11 +24925,17 @@
         "broken": "Ihr Schlüssel funktioniert nicht",
         "brokenText": "Wir wechseln nie von selbst zum Modell von Ansvisor.",
         "fix": "Schlüssel korrigieren",
-        "uses": "Der Test nutzt 1 Prompt dieses Monats, alle zusammen nutzen {count, number}.",
-        "usesRest": "Der Rest nutzt {count, number} der Prompts dieses Monats.",
+        "uses": "Der Test nutzt 1 Ihrer Prompts, alle zusammen nutzen {count, number}.",
+        "usesRest": "Der Rest nutzt {count, number} Ihrer Prompts.",
         "start": "1 Prompt testen",
         "startRest": "Übrige {count, number} starten"
       }
+    },
+    "closed": {
+      "closed": "Für Ihr Konto ist sie noch nicht freigeschaltet. Schreiben Sie uns, dann schalten wir sie frei.",
+      "askAdmin": "Für Ihr Konto ist sie noch nicht freigeschaltet. Bitten Sie einen Admin oder Manager, uns zu schreiben.",
+      "askTitle": "Kundensimulation freischalten",
+      "askText": "Sagen Sie uns, wie viele Prompts Sie simulieren möchten. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden."
     }
   },
   "citations": {
@@ -32829,20 +32842,39 @@
       "pitchEnded": "Pitch-Projekt {brand} beendet",
       "pitchDeleted": "Pitch-Projekt {brand} gelöscht",
       "planDefault": "Plan-Standard",
-      "simulationChanged": "Zu simulierende Prompts pro Monat von {from, plural, =-1 {Plan-Standard} other {{from, number}}} auf {to, plural, =-1 {Plan-Standard} other {{to, number}}} geändert"
+      "simulationChanged": "Zu simulierende Prompts pro Monat von {from, plural, =-1 {Plan-Standard} other {{from, number}}} auf {to, plural, =-1 {Plan-Standard} other {{to, number}}} geändert",
+      "simulationClosed": "Kundensimulation gesperrt",
+      "simulationPaying": "Kundensimulation freigeschaltet, zahlend: {count, number} Prompts pro Monat",
+      "simulationFree": "Kundensimulation kostenlos bis {date} freigeschaltet: insgesamt {count, number} Prompts"
     },
     "requestsLink": "Anfragen",
     "requestsOpen": "Anfragen ({count})",
     "simulation": {
       "title": "Simulierte Prompts",
-      "description": "Prompts, die dieses Konto pro Monat simulieren darf, von seinen Marken geteilt. Zählt nicht zur KI-Nutzung.",
+      "description": "Prompts, die dieses Konto simulieren darf, von seinen Marken geteilt. Zählt nicht zur KI-Nutzung.",
       "used": "{used, number} von {limit, number} diesen Monat verbraucht · beginnt am {date} neu · unsere Kosten {cost}",
       "monthly": "Pro Monat",
       "planDefault": "Plan: {count, number}",
       "save": "Speichern",
       "saved": "Gespeichert.",
       "invalid": "Geben Sie eine ganze Zahl bis {max, number} ein.",
-      "note": "Gilt in jedem Plan, mehr oder weniger als im Plan. Für die Zahl des Plans leer lassen."
+      "note": "Gilt in jedem Plan, mehr oder weniger als im Plan. Für die Zahl des Plans leer lassen.",
+      "usedOnce": "{used, number} von {limit, number} verbraucht · beginnt nicht neu · unsere Kosten {cost}",
+      "isClosed": "Gesperrt: Kundensimulation ist für dieses Konto nicht nutzbar.",
+      "freeUntil": "Kostenlos, offen bis {date}",
+      "freeEnded": "Die kostenlosen Tage endeten am {date}. Gesperrt.",
+      "terms": "Wie dieses Konto Ansvisor nutzt",
+      "term": {
+        "closed": "Gesperrt",
+        "paying": "Zahlend",
+        "free": "Kostenlos: 14 Tage"
+      },
+      "inAll": "Insgesamt",
+      "noteTrial": "Im Test: Die Zahl gilt für die ganze Testphase, nicht pro Monat. Für {count, number} leer lassen.",
+      "noteClosed": "Ergebnisse bleiben gespeichert und sind nach dem Freischalten wieder da.",
+      "notePaying": "Für Kunden, die per Rechnung oder Vertrag zahlen. Die Zahl beginnt jeden Monat neu.",
+      "noteFree": "Die 14 Tage beginnen beim Speichern. Die Zahl gilt für alle zusammen. Danach wird es von selbst gesperrt.",
+      "noteFreeOn": "Die Zahl gilt für alle 14 Tage. Eine Änderung verschiebt das Enddatum nicht."
     }
   },
   "staffTrackingHealth": {

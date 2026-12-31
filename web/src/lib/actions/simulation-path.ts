@@ -7,6 +7,7 @@ import type { AnswerPath } from '@/lib/simulation/answer-path';
 import { simulationEnabled } from '@/lib/simulation/flag';
 import type { ReadPage } from '@/lib/simulation/page-facts';
 import { readAnswerPath, readPathSuggestions } from '@/lib/simulation/read-answer-path';
+import { NOT_OPEN, simulationOpen } from '@/lib/simulation/read-access';
 import { MOST_ASKED, type PathSuggestions, type SuggestionAsk } from '@/lib/simulation/suggestions';
 
 const needs = z.array(z.string().max(300)).max(60);
@@ -49,7 +50,7 @@ export async function getAnswerPath(
   asked: { region: string; platforms: string[]; gone: string[]; read: ReadPage[] },
 ): Promise<AnswerPath | null> {
   const parsed = ask.safeParse({ ...asked, brandId, promptId });
-  if (!parsed.success || !simulationEnabled()) return null;
+  if (!parsed.success || !simulationEnabled() || !(await simulationOpen())) return null;
   // site_pages and an audit's outline aren't in the generated types.
   const supabase = (await createClient()) as unknown as SupabaseClient;
   return readAnswerPath(supabase, brandId, promptId, parsed.data);
@@ -62,6 +63,7 @@ export async function getPathSuggestions(
 ): Promise<PathSuggestions> {
   const parsed = suggestionAsk.safeParse({ brandId, asks });
   if (!parsed.success || !simulationEnabled()) throw new Error('simulation suggestions: not asked');
+  if (!(await simulationOpen())) throw new Error(NOT_OPEN.message);
   const supabase = (await createClient()) as unknown as SupabaseClient;
   return readPathSuggestions(supabase, brandId, parsed.data.asks);
 }

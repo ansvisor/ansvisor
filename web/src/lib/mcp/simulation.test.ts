@@ -54,6 +54,12 @@ const [answerPath, journey] = vi.hoisted(() => [vi.fn(), vi.fn()]);
 vi.mock('@/lib/simulation/read-answer-path', () => ({ readAnswerPath: answerPath }));
 vi.mock('@/lib/simulation/read-journey', () => ({ readJourney: journey }));
 
+const open = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/simulation/read-access', async (original) => ({
+  ...(await original<typeof import('@/lib/simulation/read-access')>()),
+  simulationOpenFor: open,
+}));
+
 const sim = await import('./simulation');
 const { createMcpServer } = await import('./server');
 
@@ -114,6 +120,7 @@ beforeEach(() => {
   vi.stubEnv('SIMULATION_ENABLED', 'true');
   vi.resetAllMocks();
   allowed.mockResolvedValue(true);
+  open.mockResolvedValue(true);
   latest.run = null;
   latest.asked = [];
   latest.regions = ['TR'];
@@ -483,4 +490,29 @@ describe('the tools', () => {
     });
     expect(read.isError).toBeFalsy();
   });
+});
+
+it('refuses every read and the start where the simulation is not open', async () => {
+  open.mockResolvedValue(false);
+  const at = { brandId: BRAND, promptId: P1 };
+  for (const call of [
+    () => sim.getSimulationResultsFor(auth, at),
+    () => sim.listSimulationsFor(auth, at),
+    () => sim.getAnswerPathFor(auth, at),
+    () => sim.getJourneyMapFor(auth, at),
+    () => sim.runSimulationFor(auth, { brandId: BRAND, promptIds: [P1] }),
+  ])
+    await expect(call()).rejects.toThrow("isn't open on this account");
+  expect(open).toHaveBeenCalledWith('org-1');
+  expect(api).not.toHaveBeenCalled();
+  expect(latest.asked).toEqual([]);
+});
+
+it('says a number given once is for once, and until when', async () => {
+  const endsAt = '2027-01-24T09:00:00Z';
+  const allowance = { limit: 10, used: 4, left: 6, resetsAt: null, once: true, endsAt };
+  answers.setup = [200, setup({ allowance })];
+  const asked = await sim.runSimulationFor(auth, { brandId: BRAND, promptIds: [P1] });
+  expect(asked).toMatchObject({ in_all: { limit: 10, left: 6, open_until: endsAt } });
+  expect(asked).not.toHaveProperty('this_month');
 });

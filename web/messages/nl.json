@@ -6908,9 +6908,10 @@
       "images": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model}",
       "imagesShare": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · ongeveer {percent}% van uw maandelijkse AI-limiet",
       "imagesOwnKey": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · via uw eigen sleutel",
-      "simulation": "{count, plural, one {Gebruikt # prompt} other {Gebruikt # prompts}}, nog {left} over deze maand",
-      "simulationOver": "{count, plural, one {Heeft # prompt nodig} other {Heeft # prompts nodig}}, nog {left} over deze maand: start niet",
-      "simulationUnknown": "Gebruikt {count} van de prompts van deze maand"
+      "simulation": "{count, plural, one {Gebruikt # prompt} other {Gebruikt # prompts}}, nog {left} over",
+      "simulationOver": "{count, plural, one {Heeft # prompt nodig} other {Heeft # prompts nodig}}, nog {left} over: start niet",
+      "simulationUnknown": "Gebruikt {count} van uw prompts om te simuleren",
+      "simulationClosed": "Klantsimulatie staat niet open voor dit account: start niet"
     },
     "images": {
       "question": "Welk afbeeldingsmodel moet ik gebruiken?",
@@ -23969,10 +23970,11 @@
       "running": "Voor dit merk loopt al een simulatie. Laad de pagina opnieuw om die te zien.",
       "invalid": "Een gekozen prompt, platform of persona is er niet meer. Laad de pagina opnieuw en kies nog eens.",
       "not_set_up": "Kies minstens één prompt om te starten.",
-      "limit": "Uw werkruimte heeft deze maand niet genoeg prompts over. Laad de pagina opnieuw om te zien hoeveel.",
+      "limit": "Uw werkruimte heeft niet genoeg prompts over. Laad de pagina opnieuw om te zien hoeveel.",
       "own_key": "Je eigen AI-sleutel werkt niet. Controleer hem bij Instellen › Leesmodel.",
       "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel.",
-      "try_first": "Probeer eerst 1 prompt met je model. Daarna kun je de rest samen starten."
+      "try_first": "Probeer eerst 1 prompt met je model. Daarna kun je de rest samen starten.",
+      "not_open": "Klantsimulatie staat niet open voor uw account. Schrijf ons om het te gebruiken."
     },
     "run": {
       "preparing": "Uw agents worden klaargemaakt…",
@@ -23990,7 +23992,7 @@
         "own_key": "Je eigen AI-sleutel werkt niet meer of kan het gekozen model niet gebruiken. Controleer hem bij Instellen › Leesmodel. We zijn niet overgestapt op het model van Ansvisor.",
         "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel; wat gelezen is, blijft bewaard."
       },
-      "notCounted": "Er zijn geen prompts van deze maand voor gebruikt."
+      "notCounted": "Er zijn geen prompts voor gebruikt."
     },
     "tabs": {
       "results": "Resultaten",
@@ -24473,7 +24475,7 @@
       "suggested": "Voor u gekozen",
       "suggestedHint": "Het dichtst bij een aankoop",
       "picked": "{count} gekozen, maximaal {limit} per simulatie",
-      "pickedMonth": "{count} gekozen, nog {limit} over deze maand",
+      "pickedMonth": "{count} gekozen, nog {limit} over",
       "first": "We hebben de {count} belangrijkste van {total} aangevinkt.",
       "all": "Alles selecteren",
       "clear": "Wissen",
@@ -24855,10 +24857,15 @@
     "allowance": {
       "line": "{used, number} van {limit, number} prompts gebruikt deze maand, nog {left, number} over.",
       "label": "Hoe prompts worden geteld",
-      "help": "Een prompt die één keer wordt gesimuleerd telt als één, op hoeveel AI-platforms ook. In twee landen telt hij als twee. Een prompt zonder resultaat telt niet. Al uw merken delen het aantal. De telling begint opnieuw op {date}.",
-      "over": "U hebt {count, number} prompts gekozen en deze maand nog {left, number} over. Kies er minder of vraag ons om meer.",
+      "help": "Een prompt die één keer wordt gesimuleerd telt als één, op hoeveel AI-platforms ook. In twee landen telt hij als twee. Een prompt zonder resultaat telt niet. Al uw merken delen het aantal.",
+      "over": "U hebt {count, number} prompts gekozen en nog {left, number} over. Kies er minder of vraag ons om meer.",
       "used": "U hebt alle {limit, number} prompts van deze maand gebruikt. De telling begint opnieuw op {date}. Hebt u er nu meer nodig, schrijf ons dan.",
-      "none": "Uw werkruimte heeft nog geen prompts om te simuleren. Schrijf ons om ze te krijgen."
+      "none": "Uw werkruimte heeft nog geen prompts om te simuleren. Schrijf ons om ze te krijgen.",
+      "lineOnce": "{used, number} van {limit, number} prompts gebruikt, nog {left, number} over.",
+      "until": "Open tot {date}.",
+      "once": "Het aantal krijgt u één keer; de telling begint niet opnieuw.",
+      "usedOnce": "U hebt alle {limit, number} prompts gebruikt. Hebt u er meer nodig, schrijf ons dan.",
+      "again": "De telling begint opnieuw op {date}."
     },
     "reader": {
       "title": "Welk model moet de antwoorden lezen?",
@@ -24886,7 +24893,7 @@
       "limitHelp": "Bij de limiet stopt een simulatie en krijgen je beheerders bericht.",
       "spent": "Deze maand: ongeveer {amount}.",
       "same": "Je aantal prompts blijft gelijk",
-      "sameText": "Ook je eigen sleutel gebruikt de maandelijkse prompts van je abonnement.",
+      "sameText": "Ook je eigen sleutel gebruikt dezelfde prompts, geen extra.",
       "back": "Terug naar de simulatie",
       "adminOnly": "Alleen beheerders kunnen dit wijzigen.",
       "connect": "Verbinden en controleren",
@@ -24901,7 +24908,7 @@
         "with": "Gelezen door {model}, met je eigen sleutel.",
         "change": "Wijzigen",
         "title": "Probeer eerst 1 prompt",
-        "text": "Dit gebruikt 1 prompt van deze maand. Bekijk wat het op je account heeft verbruikt en start daarna de rest samen.",
+        "text": "Dit gebruikt 1 van je prompts. Bekijk wat het op je account heeft verbruikt en start daarna de rest samen.",
         "done": "1 prompt geprobeerd",
         "see": "Resultaat bekijken",
         "spent": "Van je account",
@@ -24914,11 +24921,17 @@
         "broken": "Je sleutel werkt niet",
         "brokenText": "We stappen nooit uit onszelf over op het model van Ansvisor.",
         "fix": "Sleutel herstellen",
-        "uses": "De proef gebruikt 1 prompt van deze maand, allemaal samen {count, number}.",
-        "usesRest": "De rest gebruikt {count, number} van de prompts van deze maand.",
+        "uses": "De proef gebruikt 1 van je prompts, allemaal samen {count, number}.",
+        "usesRest": "De rest gebruikt {count, number} van je prompts.",
         "start": "1 prompt proberen",
         "startRest": "Overige {count, number} starten"
       }
+    },
+    "closed": {
+      "closed": "Het staat nog niet open voor uw account. Schrijf ons, dan zetten we het open.",
+      "askAdmin": "Het staat nog niet open voor uw account. Vraag een beheerder of manager om ons te schrijven.",
+      "askTitle": "Klantsimulatie openzetten",
+      "askText": "Laat weten hoeveel prompts u wilt simuleren. We antwoorden op het e-mailadres waarmee u inlogt."
     }
   },
   "citations": {
@@ -32825,20 +32838,39 @@
       "pitchEnded": "Pitchproject {brand} beëindigd",
       "pitchDeleted": "Pitchproject {brand} verwijderd",
       "planDefault": "de standaard van het abonnement",
-      "simulationChanged": "Te simuleren prompts per maand gewijzigd van {from, plural, =-1 {die van het abonnement} other {{from, number}}} naar {to, plural, =-1 {die van het abonnement} other {{to, number}}}"
+      "simulationChanged": "Te simuleren prompts per maand gewijzigd van {from, plural, =-1 {die van het abonnement} other {{from, number}}} naar {to, plural, =-1 {die van het abonnement} other {{to, number}}}",
+      "simulationClosed": "Klantsimulatie gesloten",
+      "simulationPaying": "Klantsimulatie geopend, betalend: {count, number} prompts per maand",
+      "simulationFree": "Klantsimulatie gratis geopend tot {date}: {count, number} prompts in totaal"
     },
     "requestsLink": "Aanvragen",
     "requestsOpen": "Aanvragen ({count})",
     "simulation": {
       "title": "Gesimuleerde prompts",
-      "description": "Prompts die dit account per maand mag simuleren, gedeeld door zijn merken. Geen deel van het AI-gebruik.",
+      "description": "Prompts die dit account mag simuleren, gedeeld door zijn merken. Geen deel van het AI-gebruik.",
       "used": "{used, number} van {limit, number} gebruikt deze maand · begint opnieuw op {date} · kosten voor ons {cost}",
       "monthly": "Per maand",
       "planDefault": "Abonnement: {count, number}",
       "save": "Opslaan",
       "saved": "Opgeslagen.",
       "invalid": "Voer een geheel getal in tot {max, number}.",
-      "note": "Werkt op elk abonnement, meer of minder dan het abonnement. Laat leeg voor het aantal van het abonnement."
+      "note": "Werkt op elk abonnement, meer of minder dan het abonnement. Laat leeg voor het aantal van het abonnement.",
+      "usedOnce": "{used, number} van {limit, number} gebruikt · begint niet opnieuw · kosten voor ons {cost}",
+      "isClosed": "Gesloten: dit account kan Klantsimulatie niet gebruiken.",
+      "freeUntil": "Gratis, open tot {date}",
+      "freeEnded": "De gratis dagen eindigden op {date}. Het is gesloten.",
+      "terms": "Hoe dit account Ansvisor gebruikt",
+      "term": {
+        "closed": "Gesloten",
+        "paying": "Betalend",
+        "free": "Gratis: 14 dagen"
+      },
+      "inAll": "In totaal",
+      "noteTrial": "Op proef: het aantal geldt voor de hele proef, niet per maand. Laat leeg voor {count, number}.",
+      "noteClosed": "Resultaten blijven bewaard en zijn er weer zodra het opengaat.",
+      "notePaying": "Voor klanten die per factuur of contract betalen. Het aantal begint elke maand opnieuw.",
+      "noteFree": "De 14 dagen beginnen zodra u opslaat. Het aantal geldt voor de hele periode. Daarna sluit het vanzelf.",
+      "noteFreeOn": "Het aantal geldt voor alle 14 dagen. Wijzigen verandert de einddatum niet."
     }
   },
   "staffTrackingHealth": {

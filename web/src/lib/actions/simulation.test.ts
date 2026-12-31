@@ -12,12 +12,15 @@ vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable }));
 const readLevels = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/action-center/prompt-demand', () => ({ readPromptDemandLevels: readLevels }));
+const open = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/simulation/read-access', () => ({ simulationOpen: open }));
 const {
   forgetSimulationCustomers,
   getSimulationCustomers,
   saveSimulationCustomers,
   getSimulationPrediction,
   getSimulationResults,
+  getSimulationRun,
   getSimulationSetup,
   startQuickSimulation,
   startSimulation,
@@ -136,4 +139,17 @@ it('adds each prompt’s Demand to the set-up, and shows it without when that fa
   expect(readLevels.mock.lastCall!.at(-1)).toEqual(['p1', 'p2']);
   readLevels.mockRejectedValueOnce(new Error('down'));
   expect(await getSimulationSetup('b1')).toMatchObject({ ok: true, setup: { limit: 50 } });
+});
+
+it('says the simulation is not open, whatever is asked, and reads no run', async () => {
+  const closed = [403, { code: 'not_open', error: 'no' }] as [number, object];
+  answers(closed, closed, closed, closed);
+  const failure = { ok: false, failure: 'not_open' };
+  expect(await getSimulationSetup('b1')).toEqual(failure);
+  expect(await startSimulation('b1', CHOICE)).toEqual(failure);
+  expect(await startQuickSimulation('b1', CHOICE)).toEqual(failure);
+  await expect(getSimulationResults('b1')).rejects.toThrow('not_open');
+  // createClient here has no `from`: a read would throw.
+  open.mockResolvedValue(false);
+  expect(await getSimulationRun('b1')).toBeNull();
 });

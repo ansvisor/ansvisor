@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
+import { assertOpen } from '../lib/simulation/access.js';
 import { readAllowance } from '../lib/simulation/allowance.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
 import {
@@ -74,6 +75,7 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *   - GET /api/simulations/:brandId/runs/:id/download?from=…: a finished run in
  *     parts, each customer's decision with it, for the file the browser makes.
  *
+ * Where the workspace may not use it (access.js) each answers 403 `not_open`.
  * Everyone who may see the brand reads the results, without the coefficients
  * they were worked out with. A demo or stopped brand is refused before it gets here (demo-brand.js).
  * The web reads how a run stands itself, by row-level security.
@@ -153,9 +155,16 @@ function rowId(req) {
   return id.data;
 }
 
+/** The person may see the brand, and its workspace may use the simulation: every route starts here. */
+async function seeBrand(req, options) {
+  const found = await assertBrandAccess(req.params.brandId, req.user.id, options);
+  await assertOpen(found.orgId);
+  return found;
+}
+
 /** The person may work on the brand, as whoever may change its prompts; its workspace in req.orgId. */
 async function openBrand(req) {
-  const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id, {
+  const { brand, orgId } = await seeBrand(req, {
     columns: 'language, region',
   });
   req.role = await assertRole(
@@ -275,7 +284,7 @@ router.delete('/:brandId/customers/:id', async (req, res) => {
 
 router.get('/:brandId/results', async (req, res) => {
   try {
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    const { brand } = await seeBrand(req, { columns: 'name' });
     return res.json(await readResults(brand));
   } catch (error) {
     return fail(req, res, error, 'simulation results read error');
@@ -284,7 +293,7 @@ router.get('/:brandId/results', async (req, res) => {
 
 router.get('/:brandId/results/before', async (req, res) => {
   try {
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+    const { brand } = await seeBrand(req);
     return res.json(await readComparison(brand));
   } catch (error) {
     return fail(req, res, error, 'simulation comparison read error');
@@ -295,7 +304,7 @@ router.get('/:brandId/history', async (req, res) => {
   try {
     const parsed = historyQuery.safeParse(req.query);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    const { brand } = await seeBrand(req, { columns: 'name' });
     const { topic, ...ask } = parsed.data;
     return res.json(await readHistory(brand, { ...ask, topicId: topic ?? null }));
   } catch (error) {
@@ -305,7 +314,7 @@ router.get('/:brandId/history', async (req, res) => {
 
 router.get('/:brandId/history/prompts', async (req, res) => {
   try {
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, {
+    const { brand } = await seeBrand(req, {
       columns: 'region',
     });
     return res.json(await readTriedPrompts(brand));
@@ -318,7 +327,7 @@ router.get('/:brandId/journey', async (req, res) => {
   try {
     const parsed = journeyQuery.safeParse(req.query);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, {
+    const { brand } = await seeBrand(req, {
       columns: 'name, language',
     });
     const { text, prompt, region } = parsed.data;
@@ -330,7 +339,7 @@ router.get('/:brandId/journey', async (req, res) => {
 
 router.get('/:brandId/predictions/:id', async (req, res) => {
   try {
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    const { brand } = await seeBrand(req, { columns: 'name' });
     const found = z.guid().safeParse(req.params.id).success
       ? await readPrediction(brand, req.params.id)
       : null;
@@ -346,7 +355,7 @@ router.get('/:brandId/predictions/:id/what-if', async (req, res) => {
   try {
     const parsed = whatIfQuery.safeParse(req.query);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+    const { brand } = await seeBrand(req);
     const found = await readWhatIf(brand, rowId(req), parsed.data);
     return found
       ? res.json(found)
@@ -382,7 +391,7 @@ router.get('/:brandId/runs/:id/download', async (req, res) => {
   try {
     const parsed = downloadQuery.safeParse(req.query);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
+    const { brand } = await seeBrand(req, { columns: 'name' });
     return res.json(await readDownload(brand, rowId(req), parsed.data.from));
   } catch (error) {
     return fail(req, res, error, 'simulation download error');

@@ -10,6 +10,7 @@ import {
 import { COUNTRIES, COUNTRY, countryCode, SIMULATION_ABOUT } from '@/lib/mcp/simulation-tools';
 import { regionLabel } from '@/lib/region';
 import { simulationEnabled } from '@/lib/simulation/flag';
+import { NOT_OPEN } from '@/lib/simulation/read-access';
 import { askedStart } from '@/lib/simulation/start';
 import { countriesOf } from '@/lib/simulation/unit';
 import { costLinesFor } from '../card-locale';
@@ -19,7 +20,7 @@ import { listWords, promptTexts } from './targets';
 
 /**
  * Chat's rows of the customer simulation: MCP's four reads, and a start that
- * always asks, with what it uses of the month's prompts on the card. The card
+ * always asks, with what it uses of the workspace's prompts on the card. The card
  * is the person's yes, so it needs no confirmation code. Offered, and listed
  * (tools.ts listedTools), only while the simulation is on.
  */
@@ -107,12 +108,12 @@ export const SIMULATION_WRITES = [
     class: 'write',
     area: 'simulation',
     description:
-      "Simulate customers for tracked prompts of the brand: 100 invented customers read their AI answers. Each prompt uses one of the workspace's prompts to simulate this month in each country, however many AI platforms; one that gives no result isn't counted. It runs in the background: follow it with get_simulation_results. try_first means the workspace reads on its own AI key: one prompt has to run alone before more. Only prompts the person asked for.",
+      "Simulate customers for tracked prompts of the brand: 100 invented customers read their AI answers. Each prompt uses one of the workspace's prompts to simulate in each country, however many AI platforms; one that gives no result isn't counted. It runs in the background: follow it with get_simulation_results. try_first means the workspace reads on its own AI key: one prompt has to run alone before more. Only prompts the person asked for.",
     defaultPolicy: 'ask',
     maxPolicy: 'ask',
     flags: { costCard: true },
     minRole: 'manager',
-    // The month's prompts are the API's check (limit).
+    // The prompts left are the API's check (limit).
     planGate: null,
     brandOf: { input: 'brand_id' },
     costClass: 'C3',
@@ -134,7 +135,8 @@ export const SIMULATION_WRITES = [
     offerIn: async () => simulationEnabled(),
     run: async (_ctx, input) => {
       const read = await getSimulationSetup(input.brand_id);
-      if (!read.ok) return read;
+      if (!read.ok)
+        return read.failure === NOT_OPEN.code ? { ...read, message: NOT_OPEN.message } : read;
       const asked = askedStart(read.setup, input.prompt_ids, input.platforms, input.countries);
       // Nothing the card named is left out in silence.
       const notTracked = [
@@ -163,14 +165,16 @@ export const SIMULATION_WRITES = [
         : (input.countries ?? []).map((code) => regionLabel(code, run.locale));
       const allowance = setup?.ok ? setup.setup.allowance : undefined;
       const uses =
-        // Unread, the card still says it uses some: the API checks when it starts.
-        allowance === undefined
-          ? cost('simulationUnknown', { count })
-          : allowance &&
-            cost(count > allowance.left ? 'simulationOver' : 'simulation', {
-              count,
-              left: allowance.left,
-            });
+        setup?.ok === false && setup.failure === NOT_OPEN.code
+          ? cost('simulationClosed', {})
+          : // Unread, the card still says it uses some: the API checks when it starts.
+            allowance === undefined
+            ? cost('simulationUnknown', { count })
+            : allowance &&
+              cost(count > allowance.left ? 'simulationOver' : 'simulation', {
+                count,
+                left: allowance.left,
+              });
       return (
         [listWords(texts), !setup?.ok || several ? places.join(', ') : '', uses]
           .filter(Boolean)

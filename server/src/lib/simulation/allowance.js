@@ -1,9 +1,9 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { isCloud } from '../../config/plans.js';
-import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from '../../config/simulation-allowance.js';
 import { logger } from '../logger.js';
 import { quotaPeriodStart } from '../plan-guard.js';
 import { shiftMonthClamped } from '../quota-period.js';
+import { readAccess } from './access.js';
 
 /**
  * The prompts a workspace may simulate a month (00823), counted on their own:
@@ -12,7 +12,8 @@ import { shiftMonthClamped } from '../quota-period.js';
  * brands share the number. One that gave no result isn't counted, so a run
  * that failed uses none.
  *
- * A month is the plan's billing month (quotaPeriodStart). Self-hosted has no
+ * A month is the plan's billing month (quotaPeriodStart). A free account's and
+ * a trial's number is for once instead (access.js). Self-hosted has no
  * allowance and counts nothing.
  */
 
@@ -21,33 +22,20 @@ const must = ({ data, error }, what) => {
   return data;
 };
 
-/** What the plan gives. An agency contract is an Enterprise row that names its plan. */
-export function planPrompts(org) {
-  if (org?.plan === 'enterprise') return MONTHLY[org.contract_plan] ?? MONTHLY.enterprise;
-  return MONTHLY[org?.plan] ?? MONTHLY.starter;
+/** The number, and since when it counts: this month's, or for once (`endsAt` where that has an end). */
+async function countOf(db, orgId) {
+  const [access, month] = await Promise.all([readAccess(orgId, { db }), quotaPeriodStart(orgId)]);
+  const once = access.since !== null;
+  return { ...access, once, since: once ? new Date(access.since) : month };
 }
 
-/** The month's number, staff's own before the plan's, and since when it counts. */
-async function monthOf(db, orgId) {
-  const [org, own, since] = await Promise.all([
-    db.from('organizations').select('plan, contract_plan').eq('id', orgId).maybeSingle(),
-    db
-      .from('simulation_allowances')
-      .select('monthly_prompts')
-      .eq('organization_id', orgId)
-      .maybeSingle(),
-    quotaPeriodStart(orgId),
-  ]);
-  return {
-    limit: must(own, 'allowance read')?.monthly_prompts ?? planPrompts(must(org, 'plan read')),
-    since,
-  };
-}
-
-/** What the screens show: null without an allowance, else the month's count. */
+/**
+ * What the screens show: null without an allowance, else the count. `once` for
+ * a number that doesn't start again: then `resetsAt` is null.
+ */
 export async function readAllowance(orgId, { db = supabaseAdmin } = {}) {
   if (!isCloud()) return null;
-  const { limit, since } = await monthOf(db, orgId);
+  const { limit, since, once, endsAt } = await countOf(db, orgId);
   const [row] = must(
     await db.rpc('simulation_prompts_used', {
       p_organization_id: orgId,
@@ -60,14 +48,16 @@ export async function readAllowance(orgId, { db = supabaseAdmin } = {}) {
     limit,
     used,
     left: Math.max(0, limit - used),
-    resetsAt: shiftMonthClamped(since, 1).toISOString(),
+    resetsAt: once ? null : shiftMonthClamped(since, 1).toISOString(),
+    ...(once && { once, endsAt }),
   };
 }
 
 /** Holds a run's prompts before it is made; false when fewer are left. */
 export async function holdPrompts({ orgId, brandId, runId, prompts }, { db = supabaseAdmin } = {}) {
   if (!isCloud()) return true;
-  const { limit, since } = await monthOf(db, orgId);
+  const { open, limit, since } = await countOf(db, orgId);
+  if (!open) return false;
   return must(
     await db.rpc('hold_simulation_prompts', {
       p_organization_id: orgId,

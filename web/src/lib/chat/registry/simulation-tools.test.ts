@@ -55,13 +55,13 @@ it('are offered only while the simulation is on, and a start always asks', async
 });
 
 it('says on the card what it uses and what is left', async () => {
-  expect(await card()).toBe('“Best shoes?” · Uses 1 prompt of 5 left this month');
+  expect(await card()).toBe('“Best shoes?” · Uses 1 prompt of 5 left');
   setup.mockResolvedValue(read(0));
-  expect(await card()).toContain("0 left this month: it won't start");
+  expect(await card()).toContain("0 left: it won't start");
   setup.mockResolvedValue(read(null));
   expect(await card()).toBe('“Best shoes?”');
   setup.mockRejectedValue(new Error('down'));
-  expect(await card()).toContain("Uses 1 of this month's prompts");
+  expect(await card()).toContain('Uses 1 of your prompts to simulate');
 });
 
 it('starts exactly what the card named, or nothing', async () => {
@@ -86,9 +86,9 @@ it('starts exactly what the card named, or nothing', async () => {
 it('names the countries on the card, counts each, and starts those alone', async () => {
   setup.mockResolvedValue(read(5, ['TR', 'DE']));
   start.mockResolvedValue({ ok: true, runId: 'r1' });
-  expect(await card()).toBe('“Best shoes?” · Türkiye · Uses 1 prompt of 5 left this month');
+  expect(await card()).toBe('“Best shoes?” · Türkiye · Uses 1 prompt of 5 left');
   expect(await card({ countries: ['TR', 'DE'] })).toBe(
-    '“Best shoes?” · Germany, Türkiye · Uses 2 prompts of 5 left this month',
+    '“Best shoes?” · Germany, Türkiye · Uses 2 prompts of 5 left',
   );
   await run.run({} as never, { ...input, countries: ['DE'] } as never);
   expect(start.mock.lastCall![1].prompts).toEqual([`${prompt_ids[0]}@DE`]);
@@ -96,4 +96,15 @@ it('names the countries on the card, counts each, and starts those alone', async
     ok: false,
     notTracked: [prompt_ids[0], 'FR'],
   });
+});
+
+it('says the simulation is not open on this account, and starts nothing', async () => {
+  setup.mockResolvedValue({ ok: false, failure: 'not_open' });
+  expect(await card()).toContain("isn't open on this account: it won't start");
+  expect(await run.run({} as never, input as never)).toEqual({
+    ok: false,
+    failure: 'not_open',
+    message: "Customer Simulation isn't open on this account. Write to us to use it.",
+  });
+  expect(start).not.toHaveBeenCalled();
 });

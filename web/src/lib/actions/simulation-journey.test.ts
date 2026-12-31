@@ -34,6 +34,11 @@ const enabled = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/simulation/flag', () => ({ simulationEnabled: enabled }));
 const side = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/simulation', () => ({ getSimulationJourney: side }));
+const open = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@/lib/simulation/read-access', () => ({
+  NOT_OPEN: { code: 'not_open', message: 'not open' },
+  simulationOpen: open,
+}));
 const { getJourney, getJourneyPrompts } = await import('./simulation-journey');
 
 const BRAND = '22222222-2222-4222-8222-222222222222';
@@ -49,6 +54,7 @@ const answer = (prompt_id: string, mention_count: number) => ({
 beforeEach(() => {
   vi.resetAllMocks();
   enabled.mockReturnValue(true);
+  open.mockResolvedValue(true);
   side.mockResolvedValue({
     steps: ['learn'],
     results: { q1: { stage: 'bofu', share: 40, rival: null } },
@@ -107,6 +113,7 @@ it('reads nothing when it is off, and tells a failed read', async () => {
   expect(await getJourneyPrompts(BRAND)).toEqual([]);
   expect(db.reads).toEqual([]);
   enabled.mockReturnValue(true);
+  open.mockResolvedValue(true);
   side.mockRejectedValue(new Error('down'));
   await expect(getJourney(BRAND, `${PROMPT}@TR`)).rejects.toThrow('down');
   db.tables.prompts = [null as never];
@@ -147,4 +154,12 @@ it('reads a brand and a prompt whose ids were written by hand', async () => {
   expect(journey?.topic).toEqual({ id: 't1', name: 'Shoes' });
   db.tables.prompts = [[{ id: 'a', text: 'A', regions: null, topics: null }]];
   expect(await getJourneyPrompts(seeded('3'))).toHaveLength(1);
+});
+
+it('reads nothing where the simulation is not open', async () => {
+  open.mockResolvedValue(false);
+  expect(await getJourneyPrompts(BRAND)).toEqual([]);
+  expect(await getJourney(BRAND, `${PROMPT}@TR`)).toBeNull();
+  expect(db.reads).toEqual([]);
+  expect(side).not.toHaveBeenCalled();
 });

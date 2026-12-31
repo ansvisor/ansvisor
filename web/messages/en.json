@@ -6887,9 +6887,10 @@
       "images": "{count, plural, one {# image} other {# images}} · {model}",
       "imagesShare": "{count, plural, one {# image} other {# images}} · {model} · about {percent}% of your monthly AI limit",
       "imagesOwnKey": "{count, plural, one {# image} other {# images}} · {model} · on your own key",
-      "simulation": "{count, plural, one {Uses # prompt} other {Uses # prompts}} of {left} left this month",
-      "simulationOver": "{count, plural, one {Needs # prompt} other {Needs # prompts}}, {left} left this month: it won't start",
-      "simulationUnknown": "Uses {count} of this month's prompts"
+      "simulation": "{count, plural, one {Uses # prompt} other {Uses # prompts}} of {left} left",
+      "simulationOver": "{count, plural, one {Needs # prompt} other {Needs # prompts}}, {left} left: it won't start",
+      "simulationUnknown": "Uses {count} of your prompts to simulate",
+      "simulationClosed": "Customer Simulation isn't open on this account: it won't start"
     },
     "images": {
       "question": "Which image model should I use?",
@@ -23948,10 +23949,11 @@
       "running": "A simulation is already running for this brand. Reload the page to see it.",
       "invalid": "A prompt, platform or persona you picked is no longer there. Reload the page and pick again.",
       "not_set_up": "Pick at least one prompt to start.",
-      "limit": "Your workspace doesn't have enough prompts left this month. Reload the page to see how many.",
+      "limit": "Your workspace doesn't have enough prompts left. Reload the page to see how many.",
       "own_key": "Your own AI key doesn't work. Check it under Set-up › Reading model.",
       "spending_limit": "Your monthly spending limit is reached. An admin can raise it under Set-up › Reading model.",
-      "try_first": "Try 1 prompt with your model first. Then you can run the rest together."
+      "try_first": "Try 1 prompt with your model first. Then you can run the rest together.",
+      "not_open": "Customer Simulation isn't open on your account. Write to us to use it."
     },
     "run": {
       "preparing": "Getting your agents ready…",
@@ -23969,7 +23971,7 @@
         "own_key": "Your own AI key stopped working, or it can't use the model you chose. Check it under Set-up › Reading model. We didn't switch to Ansvisor's model.",
         "spending_limit": "Your monthly spending limit was reached. An admin can raise it under Set-up › Reading model; what was read is kept."
       },
-      "notCounted": "It used none of this month's prompts."
+      "notCounted": "It used none of your prompts."
     },
     "tabs": {
       "results": "Results",
@@ -24452,7 +24454,7 @@
       "suggested": "Picked for you",
       "suggestedHint": "Closest to a purchase",
       "picked": "{count} selected, up to {limit} in one simulation",
-      "pickedMonth": "{count} selected, {limit} left this month",
+      "pickedMonth": "{count} selected, {limit} left",
       "first": "We ticked the {count} most important of {total}.",
       "all": "Select all",
       "clear": "Clear",
@@ -24834,10 +24836,15 @@
     "allowance": {
       "line": "{used, number} of {limit, number} prompts used this month, {left, number} left.",
       "label": "How prompts are counted",
-      "help": "One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. A prompt without a result isn't counted. All your brands share the number. The count starts again on {date}.",
-      "over": "You picked {count, number} prompts and have {left, number} left this month. Pick fewer, or ask us for more.",
+      "help": "One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. A prompt without a result isn't counted. All your brands share the number.",
+      "over": "You picked {count, number} prompts and have {left, number} left. Pick fewer, or ask us for more.",
       "used": "You've used all {limit, number} prompts for this month. The count starts again on {date}. If you need more now, contact us.",
-      "none": "Your workspace has no prompts to simulate yet. Contact us to get some."
+      "none": "Your workspace has no prompts to simulate yet. Contact us to get some.",
+      "lineOnce": "{used, number} of {limit, number} prompts used, {left, number} left.",
+      "until": "Open until {date}.",
+      "once": "The number is given once and doesn't start again.",
+      "usedOnce": "You've used all {limit, number} prompts. If you need more, contact us.",
+      "again": "The count starts again on {date}."
     },
     "reader": {
       "title": "Which model should read the answers?",
@@ -24865,7 +24872,7 @@
       "limitHelp": "At the limit a simulation stops and your admins are told.",
       "spent": "This month: about {amount}.",
       "same": "Your number of prompts stays the same",
-      "sameText": "Your own key uses the same monthly prompts of your plan.",
+      "sameText": "Your own key uses the same prompts, not extra ones.",
       "back": "Back to the simulation",
       "adminOnly": "Only admins can change this.",
       "connect": "Connect and check",
@@ -24880,7 +24887,7 @@
         "with": "Read by {model}, on your own key.",
         "change": "Change",
         "title": "Try 1 prompt first",
-        "text": "It uses 1 of this month's prompts. See what it used on your account, then run the rest together.",
+        "text": "It uses 1 of your prompts. See what it used on your account, then run the rest together.",
         "done": "1 prompt tried",
         "see": "See its result",
         "spent": "Spent on your account",
@@ -24893,11 +24900,17 @@
         "broken": "Your key doesn't work",
         "brokenText": "We never switch to Ansvisor's model on our own.",
         "fix": "Fix the key",
-        "uses": "The try uses 1 of this month's prompts, all of them use {count, number}.",
-        "usesRest": "The rest uses {count, number} of this month's prompts.",
+        "uses": "The try uses 1 of your prompts, all of them use {count, number}.",
+        "usesRest": "The rest uses {count, number} of your prompts.",
         "start": "Try 1 prompt",
         "startRest": "Run the remaining {count, number}"
       }
+    },
+    "closed": {
+      "closed": "It isn't open on your account yet. Write to us and we'll open it.",
+      "askAdmin": "It isn't open on your account yet. Ask an admin or a manager to write to us.",
+      "askTitle": "Open Customer Simulation",
+      "askText": "Tell us how many prompts you'd like to simulate. We'll reply to the e-mail address you sign in with."
     }
   },
   "citations": {
@@ -32802,20 +32815,39 @@
       "pitchEnded": "Pitch project {brand} ended",
       "pitchDeleted": "Pitch project {brand} deleted",
       "planDefault": "the plan default",
-      "simulationChanged": "Changed prompts to simulate a month from {from, plural, =-1 {the plan’s} other {{from, number}}} to {to, plural, =-1 {the plan’s} other {{to, number}}}"
+      "simulationChanged": "Changed prompts to simulate a month from {from, plural, =-1 {the plan’s} other {{from, number}}} to {to, plural, =-1 {the plan’s} other {{to, number}}}",
+      "simulationClosed": "Closed Customer Simulation",
+      "simulationPaying": "Opened Customer Simulation, paying: {count, number} prompts a month",
+      "simulationFree": "Opened Customer Simulation for free until {date}: {count, number} prompts in all"
     },
     "requestsLink": "Requests",
     "requestsOpen": "Requests ({count})",
     "simulation": {
       "title": "Simulated prompts",
-      "description": "Prompts this account may simulate a month, shared by its brands. Not part of its AI usage.",
+      "description": "Prompts this account may simulate, shared by its brands. Not part of its AI usage.",
       "used": "{used, number} of {limit, number} used this month · starts again on {date} · cost to us {cost}",
       "monthly": "A month",
       "planDefault": "Plan: {count, number}",
       "save": "Save",
       "saved": "Saved.",
       "invalid": "Enter a whole number up to {max, number}.",
-      "note": "Works on every plan, more or less than the plan’s. Leave it empty for the plan’s number."
+      "note": "Works on every plan, more or less than the plan’s. Leave it empty for the plan’s number.",
+      "usedOnce": "{used, number} of {limit, number} used · doesn’t start again · cost to us {cost}",
+      "isClosed": "Closed: Customer Simulation can’t be used on this account.",
+      "freeUntil": "Free, open until {date}",
+      "freeEnded": "Free days ended on {date}. It is closed.",
+      "terms": "How this account uses Ansvisor",
+      "term": {
+        "closed": "Closed",
+        "paying": "Paying",
+        "free": "Free: 14 days"
+      },
+      "inAll": "In all",
+      "noteTrial": "On a trial: the number is for the whole trial, not a month. Leave it empty for {count, number}.",
+      "noteClosed": "Results are kept, and are there again once it opens.",
+      "notePaying": "For customers who pay by invoice or contract. The number starts again each month.",
+      "noteFree": "The 14 days start when you save. The number is for all of them. Then it closes by itself.",
+      "noteFreeOn": "The number is for all 14 days. Changing it leaves the end date as it is."
     }
   },
   "staffTrackingHealth": {

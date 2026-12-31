@@ -6908,9 +6908,10 @@
       "images": "{count, plural, one {# immagine} other {# immagini}} · {model}",
       "imagesShare": "{count, plural, one {# immagine} other {# immagini}} · {model} · circa il {percent}% del limite mensile IA",
       "imagesOwnKey": "{count, plural, one {# immagine} other {# immagini}} · {model} · con la tua chiave",
-      "simulation": "Usa {count} prompt, questo mese ne restano {left}",
-      "simulationOver": "Richiede {count} prompt, questo mese ne restano {left}: non verrà avviata",
-      "simulationUnknown": "Usa {count} dei prompt di questo mese"
+      "simulation": "Usa {count} prompt, ne restano {left}",
+      "simulationOver": "Richiede {count} prompt, ne restano {left}: non verrà avviata",
+      "simulationUnknown": "Usa {count} dei tuoi prompt da simulare",
+      "simulationClosed": "La Simulazione clienti non è attiva su questo account: non verrà avviata"
     },
     "images": {
       "question": "Quale modello di immagini dovrei usare?",
@@ -23969,10 +23970,11 @@
       "running": "Per questo brand è già in corso una simulazione. Ricarica la pagina per vederla.",
       "invalid": "Un prompt, una piattaforma o una persona che hai scelto non c’è più. Ricarica la pagina e scegli di nuovo.",
       "not_set_up": "Scegli almeno un prompt per iniziare.",
-      "limit": "Al tuo spazio di lavoro non restano abbastanza prompt questo mese. Ricarica la pagina per vedere quanti ne restano.",
+      "limit": "Al tuo spazio di lavoro non restano abbastanza prompt. Ricarica la pagina per vedere quanti ne restano.",
       "own_key": "La tua chiave di IA non funziona. Controllala in Configurazione › Modello di lettura.",
       "spending_limit": "Hai raggiunto il limite di spesa mensile. Un amministratore può alzarlo in Configurazione › Modello di lettura.",
-      "try_first": "Prova prima 1 prompt con il tuo modello. Poi potrai avviare il resto insieme."
+      "try_first": "Prova prima 1 prompt con il tuo modello. Poi potrai avviare il resto insieme.",
+      "not_open": "La Simulazione clienti non è attiva sul tuo account. Scrivici per usarla."
     },
     "run": {
       "preparing": "Stiamo preparando i tuoi agenti…",
@@ -23990,7 +23992,7 @@
         "own_key": "La tua chiave di IA non funziona più o non può usare il modello scelto. Controllala in Configurazione › Modello di lettura. Non siamo passati al modello di Ansvisor.",
         "spending_limit": "Hai raggiunto il limite di spesa mensile. Un amministratore può alzarlo in Configurazione › Modello di lettura; quanto letto resta salvato."
       },
-      "notCounted": "Non ha usato nessuno dei prompt di questo mese."
+      "notCounted": "Non ha usato nessuno dei tuoi prompt."
     },
     "tabs": {
       "results": "Risultati",
@@ -24473,7 +24475,7 @@
       "suggested": "Scelti per te",
       "suggestedHint": "I più vicini all’acquisto",
       "picked": "{count} scelti, al massimo {limit} per simulazione",
-      "pickedMonth": "{count} scelti, ne restano {limit} questo mese",
+      "pickedMonth": "{count} scelti, ne restano {limit}",
       "first": "Abbiamo selezionato i {count} più importanti su {total}.",
       "all": "Seleziona tutto",
       "clear": "Cancella",
@@ -24855,10 +24857,15 @@
     "allowance": {
       "line": "{used, number} prompt usati su {limit, number} questo mese, ne restano {left, number}.",
       "label": "Come si contano i prompt",
-      "help": "Un prompt simulato una volta conta come uno, su quante piattaforme di IA si voglia. In due paesi conta come due. Un prompt senza risultato non viene contato. Tutti i tuoi brand condividono il numero. Il conteggio riparte il {date}.",
-      "over": "Hai scelto {count, number} prompt e questo mese te ne restano {left, number}. Scegline meno o chiedicene altri.",
+      "help": "Un prompt simulato una volta conta come uno, su quante piattaforme di IA si voglia. In due paesi conta come due. Un prompt senza risultato non viene contato. Tutti i tuoi brand condividono il numero.",
+      "over": "Hai scelto {count, number} prompt e te ne restano {left, number}. Scegline meno o chiedicene altri.",
       "used": "Hai usato tutti i {limit, number} prompt di questo mese. Il conteggio riparte il {date}. Se te ne servono altri adesso, scrivici.",
-      "none": "Il tuo spazio di lavoro non ha ancora prompt da simulare. Scrivici per averne."
+      "none": "Il tuo spazio di lavoro non ha ancora prompt da simulare. Scrivici per averne.",
+      "lineOnce": "{used, number} prompt usati su {limit, number}, ne restano {left, number}.",
+      "until": "Attiva fino al {date}.",
+      "once": "Il numero viene dato una sola volta e non riparte.",
+      "usedOnce": "Hai usato tutti i {limit, number} prompt. Se te ne servono altri, scrivici.",
+      "again": "Il conteggio riparte il {date}."
     },
     "reader": {
       "title": "Quale modello deve leggere le risposte?",
@@ -24886,7 +24893,7 @@
       "limitHelp": "Al limite la simulazione si ferma e gli amministratori vengono avvisati.",
       "spent": "Questo mese: circa {amount}.",
       "same": "Il numero di prompt non cambia",
-      "sameText": "Anche la tua chiave usa gli stessi prompt mensili del tuo piano.",
+      "sameText": "Anche la tua chiave usa gli stessi prompt, non altri in più.",
       "back": "Torna alla simulazione",
       "adminOnly": "Solo gli amministratori possono cambiarlo.",
       "connect": "Collega e verifica",
@@ -24901,7 +24908,7 @@
         "with": "Letto da {model}, con la tua chiave.",
         "change": "Cambia",
         "title": "Prova prima 1 prompt",
-        "text": "Usa 1 dei prompt di questo mese. Guarda quanto ha consumato sul tuo account, poi avvia il resto insieme.",
+        "text": "Usa 1 dei tuoi prompt. Guarda quanto ha consumato sul tuo account, poi avvia il resto insieme.",
         "done": "1 prompt provato",
         "see": "Vedi il risultato",
         "spent": "Speso sul tuo account",
@@ -24914,11 +24921,17 @@
         "broken": "La tua chiave non funziona",
         "brokenText": "Non passiamo mai da soli al modello di Ansvisor.",
         "fix": "Correggi la chiave",
-        "uses": "La prova usa 1 dei prompt di questo mese, tutti insieme ne usano {count, number}.",
-        "usesRest": "Il resto usa {count, number} dei prompt di questo mese.",
+        "uses": "La prova usa 1 dei tuoi prompt, tutti insieme ne usano {count, number}.",
+        "usesRest": "Il resto usa {count, number} dei tuoi prompt.",
         "start": "Prova 1 prompt",
         "startRest": "Avvia i {count, number} restanti"
       }
+    },
+    "closed": {
+      "closed": "Non è ancora attiva sul tuo account. Scrivici e la attiveremo.",
+      "askAdmin": "Non è ancora attiva sul tuo account. Chiedi a un amministratore o a un gestore di scriverci.",
+      "askTitle": "Attivare la Simulazione clienti",
+      "askText": "Dicci quanti prompt vuoi simulare. Risponderemo all’indirizzo e-mail con cui accedi."
     }
   },
   "citations": {
@@ -32825,20 +32838,39 @@
       "pitchEnded": "Progetto pitch {brand} terminato",
       "pitchDeleted": "Progetto pitch {brand} eliminato",
       "planDefault": "il predefinito del piano",
-      "simulationChanged": "Prompt da simulare al mese cambiati da {from, plural, =-1 {quelli del piano} other {{from, number}}} a {to, plural, =-1 {quelli del piano} other {{to, number}}}"
+      "simulationChanged": "Prompt da simulare al mese cambiati da {from, plural, =-1 {quelli del piano} other {{from, number}}} a {to, plural, =-1 {quelli del piano} other {{to, number}}}",
+      "simulationClosed": "Ha chiuso la Simulazione clienti",
+      "simulationPaying": "Ha attivato la Simulazione clienti, a pagamento: {count, number} prompt al mese",
+      "simulationFree": "Ha attivato gratis la Simulazione clienti fino al {date}: {count, number} prompt in tutto"
     },
     "requestsLink": "Richieste",
     "requestsOpen": "Richieste ({count})",
     "simulation": {
       "title": "Prompt simulati",
-      "description": "Prompt che questo account può simulare al mese, condivisi dai suoi brand. Non fanno parte del suo uso dell’IA.",
+      "description": "Prompt che questo account può simulare, condivisi dai suoi brand. Non fanno parte del suo uso dell’IA.",
       "used": "{used, number} su {limit, number} usati questo mese · riparte il {date} · costo per noi {cost}",
       "monthly": "Al mese",
       "planDefault": "Piano: {count, number}",
       "save": "Salva",
       "saved": "Salvato.",
       "invalid": "Inserisci un numero intero fino a {max, number}.",
-      "note": "Vale su ogni piano, più o meno del piano. Lascia vuoto per il numero del piano."
+      "note": "Vale su ogni piano, più o meno del piano. Lascia vuoto per il numero del piano.",
+      "usedOnce": "{used, number} su {limit, number} usati · non riparte · costo per noi {cost}",
+      "isClosed": "Chiusa: questo account non può usare la Simulazione clienti.",
+      "freeUntil": "Gratuita, attiva fino al {date}",
+      "freeEnded": "I giorni gratuiti sono finiti il {date}. È chiusa.",
+      "terms": "Come questo account usa Ansvisor",
+      "term": {
+        "closed": "Chiusa",
+        "paying": "A pagamento",
+        "free": "Gratis: 14 giorni"
+      },
+      "inAll": "In tutto",
+      "noteTrial": "In prova: il numero vale per tutta la prova, non al mese. Lascia vuoto per {count, number}.",
+      "noteClosed": "I risultati restano salvati e tornano quando si riapre.",
+      "notePaying": "Per i clienti che pagano con fattura o contratto. Il numero riparte ogni mese.",
+      "noteFree": "I 14 giorni iniziano quando salvi. Il numero vale per tutto il periodo. Poi si chiude da sola.",
+      "noteFreeOn": "Il numero vale per tutti i 14 giorni. Cambiarlo non sposta la data di fine."
     }
   },
   "staffTrackingHealth": {

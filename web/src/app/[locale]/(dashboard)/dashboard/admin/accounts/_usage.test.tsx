@@ -911,11 +911,16 @@ describe('simulated prompts (00823)', () => {
         automation={AUTOMATION}
         account={DETAIL}
         simulation={{
+          byHand: false,
+          kind: 'plan',
+          open: true,
+          limit: 300,
           own: 300,
-          planMonthly: 100,
+          planNumber: 100,
           used: 40,
           costUsd: 0.5,
           resetsAt: '2027-01-12T12:00:00Z',
+          endsAt: null,
         }}
         changes={[
           {
@@ -925,9 +930,26 @@ describe('simulated prompts (00823)', () => {
             details: { before: { monthly_prompts: null }, after: { monthly_prompts: 300 } },
             createdAt: '2026-12-31T10:00:00Z',
           },
+          ...[
+            { monthly_prompts: 10, free_from: '2026-12-31T10:00:00Z' },
+            { monthly_prompts: 200, free_from: null },
+            { monthly_prompts: null, free_from: null },
+          ].map((after, i) => ({
+            id: `by-hand-${i}`,
+            staffEmail: 'staff@ansvisor.example',
+            action: 'simulation_allowance_changed' as const,
+            details: { before: {}, after: { ...after, by_hand: true } },
+            createdAt: '2026-12-31T10:00:00Z',
+          })),
         ]}
       />,
     );
+    for (const line of [
+      /for free until .*14.*: 10 prompts in all/,
+      /paying: 200 prompts a month/,
+      /Closed Customer Simulation/,
+    ])
+      expect(container.textContent).toMatch(line);
     const card = $('[data-slot="staff-simulation"]')!;
     expect(card.textContent).toContain('40 of 300 used this month');
     expect(container.textContent).toContain(
@@ -943,9 +965,9 @@ describe('simulated prompts (00823)', () => {
       await act(async () => card.querySelector('button')!.click());
     };
     await save('');
-    expect(saveSimulation).toHaveBeenLastCalledWith(DETAIL.id, null);
+    expect(saveSimulation).toHaveBeenLastCalledWith(DETAIL.id, null, false);
     await save('0');
-    expect(saveSimulation).toHaveBeenLastCalledWith(DETAIL.id, 0);
+    expect(saveSimulation).toHaveBeenLastCalledWith(DETAIL.id, 0, false);
     await save('ten');
     expect(saveSimulation).toHaveBeenCalledTimes(2);
   });

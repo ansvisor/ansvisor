@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { MONTHLY_SIMULATED_PROMPTS, planPrompts, shortOf } from './allowance';
+import { planPrompts } from './access';
+import { MONTHLY_SIMULATED_PROMPTS, shortOf } from './allowance';
 
 it('gives the numbers the server holds a workspace to', () => {
   const server = readFileSync(
@@ -13,9 +14,11 @@ it('gives the numbers the server holds a workspace to', () => {
 });
 
 it('reads an agency contract before its Enterprise plan', () => {
-  expect(planPrompts('enterprise', 'agency_10')).toBe(250);
-  expect(planPrompts('enterprise', null)).toBe(0);
-  expect(planPrompts('starter', null)).toBe(MONTHLY_SIMULATED_PROMPTS.starter);
+  expect(planPrompts({ plan: 'enterprise', contract_plan: 'agency_10' })).toBe(250);
+  expect(planPrompts({ plan: 'enterprise', contract_plan: null })).toBe(0);
+  expect(planPrompts({ plan: 'starter', contract_plan: null })).toBe(
+    MONTHLY_SIMULATED_PROMPTS.starter,
+  );
 });
 
 it('says why a start does not fit', () => {

@@ -6856,9 +6856,10 @@
       "images": "{count, plural, other {# 张图片}} · {model}",
       "imagesShare": "{count, plural, other {# 张图片}} · {model} · 约占每月 AI 额度的 {percent}%",
       "imagesOwnKey": "{count, plural, other {# 张图片}} · {model} · 使用您自己的 Key",
-      "simulation": "使用 {count} 个提示词，本月剩余 {left} 个",
-      "simulationOver": "需要 {count} 个提示词，本月剩余 {left} 个：无法开始",
-      "simulationUnknown": "使用本月的 {count} 个提示词"
+      "simulation": "使用 {count} 个提示词，剩余 {left} 个",
+      "simulationOver": "需要 {count} 个提示词，剩余 {left} 个：无法开始",
+      "simulationUnknown": "使用 {count} 个可模拟的提示词",
+      "simulationClosed": "此账户未开通客户模拟：无法开始"
     },
     "images": {
       "question": "应使用哪个图像模型？",
@@ -23917,10 +23918,11 @@
       "running": "该品牌已有模拟正在进行。重新加载页面即可查看。",
       "invalid": "您选择的某个 Prompt、平台或画像已不存在。请重新加载页面后重新选择。",
       "not_set_up": "请至少选择一个 Prompt 再开始。",
-      "limit": "您的工作区本月剩余的提示词不足。重新加载页面即可查看剩余数量。",
+      "limit": "您的工作区剩余的提示词不足。重新加载页面即可查看剩余数量。",
       "own_key": "您的 AI 密钥不可用。请在“设置 › 阅读模型”中检查。",
       "spending_limit": "已达到每月支出上限。管理员可以在“设置 › 阅读模型”中提高上限。",
-      "try_first": "请先用您的模型试 1 个提示词，然后即可一起运行其余的。"
+      "try_first": "请先用您的模型试 1 个提示词，然后即可一起运行其余的。",
+      "not_open": "您的账户未开通客户模拟。如需使用，请联系我们。"
     },
     "run": {
       "preparing": "正在准备您的智能体…",
@@ -23938,7 +23940,7 @@
         "own_key": "您的 AI 密钥已失效，或无法使用所选模型。请在“设置 › 阅读模型”中检查。我们没有切换到 Ansvisor 的模型。",
         "spending_limit": "已达到每月支出上限。管理员可以在“设置 › 阅读模型”中提高上限；已读内容会保留。"
       },
-      "notCounted": "没有使用本月的任何提示词。"
+      "notCounted": "没有使用您的任何提示词。"
     },
     "tabs": {
       "results": "结果",
@@ -24421,7 +24423,7 @@
       "suggested": "为您挑选",
       "suggestedHint": "最接近购买的 Prompt",
       "picked": "已选择 {count} 个，每次模拟最多 {limit} 个",
-      "pickedMonth": "已选择 {count} 个，本月还剩 {limit} 个",
+      "pickedMonth": "已选择 {count} 个，还剩 {limit} 个",
       "first": "我们从 {total} 个中勾选了最重要的 {count} 个。",
       "all": "全选",
       "clear": "清除",
@@ -24803,10 +24805,15 @@
     "allowance": {
       "line": "本月已使用 {used, number} / {limit, number} 个提示词，剩余 {left, number} 个。",
       "label": "提示词如何计数",
-      "help": "一个提示词模拟一次计为 1 个，与 AI 平台数量无关。在两个国家/地区运行则计为 2 个。没有得出结果的提示词不计数。所有品牌共用这个数量。{date} 重新开始计数。",
-      "over": "您选择了 {count, number} 个提示词，本月还剩 {left, number} 个。请减少选择，或向我们申请更多。",
+      "help": "一个提示词模拟一次计为 1 个，与 AI 平台数量无关。在两个国家/地区运行则计为 2 个。没有得出结果的提示词不计数。所有品牌共用这个数量。",
+      "over": "您选择了 {count, number} 个提示词，还剩 {left, number} 个。请减少选择，或向我们申请更多。",
       "used": "您已用完本月的 {limit, number} 个提示词。{date} 重新开始计数。如果现在就需要更多，请联系我们。",
-      "none": "您的工作区还没有可模拟的提示词。请联系我们获取。"
+      "none": "您的工作区还没有可模拟的提示词。请联系我们获取。",
+      "lineOnce": "已使用 {used, number} / {limit, number} 个提示词，剩余 {left, number} 个。",
+      "until": "开放至 {date}。",
+      "once": "该数量仅提供一次，不会重新计数。",
+      "usedOnce": "您已用完全部 {limit, number} 个提示词。如需更多，请联系我们。",
+      "again": "{date} 重新开始计数。"
     },
     "reader": {
       "title": "由哪个模型阅读回答？",
@@ -24834,7 +24841,7 @@
       "limitHelp": "达到上限时模拟会停止，并通知您的管理员。",
       "spent": "本月：约 {amount}。",
       "same": "您的提示词数量不变",
-      "sameText": "使用自己的密钥时，同样使用套餐内的每月提示词数量。",
+      "sameText": "使用自己的密钥时，使用的是同样的提示词数量，不会额外增加。",
       "back": "返回模拟",
       "adminOnly": "只有管理员可以更改。",
       "connect": "连接并检查",
@@ -24849,7 +24856,7 @@
         "with": "由 {model} 阅读，使用您自己的密钥。",
         "change": "更改",
         "title": "先试 1 个提示词",
-        "text": "会使用本月的 1 个提示词。先看看账户用了多少，再一起运行其余的。",
+        "text": "会使用 1 个提示词。先看看账户用了多少，再一起运行其余的。",
         "done": "已试 1 个提示词",
         "see": "查看结果",
         "spent": "您账户的支出",
@@ -24862,11 +24869,17 @@
         "broken": "您的密钥不可用",
         "brokenText": "我们绝不会自行切换到 Ansvisor 的模型。",
         "fix": "修复密钥",
-        "uses": "试用会使用本月的 1 个提示词，全部运行会使用 {count, number} 个。",
-        "usesRest": "其余的会使用本月的 {count, number} 个提示词。",
+        "uses": "试用会使用 1 个提示词，全部运行会使用 {count, number} 个。",
+        "usesRest": "其余的会使用 {count, number} 个提示词。",
         "start": "试 1 个提示词",
         "startRest": "运行其余 {count, number} 个"
       }
+    },
+    "closed": {
+      "closed": "您的账户尚未开通。请联系我们，我们会为您开通。",
+      "askAdmin": "您的账户尚未开通。请让管理员或经理联系我们。",
+      "askTitle": "开通客户模拟",
+      "askText": "请告诉我们您想模拟多少个 Prompt。我们会回复到您登录所用的邮箱。"
     }
   },
   "citations": {
@@ -32773,20 +32786,39 @@
       "pitchEnded": "提案项目 {brand} 已结束",
       "pitchDeleted": "提案项目 {brand} 已删除",
       "planDefault": "方案默认值",
-      "simulationChanged": "已将每月可模拟的 Prompt 从{from, plural, =-1 {方案默认} other {{from, number}}}更改为{to, plural, =-1 {方案默认} other {{to, number}}}"
+      "simulationChanged": "已将每月可模拟的 Prompt 从{from, plural, =-1 {方案默认} other {{from, number}}}更改为{to, plural, =-1 {方案默认} other {{to, number}}}",
+      "simulationClosed": "已关闭客户模拟",
+      "simulationPaying": "已开通客户模拟（付费）：每月 {count, number} 个 Prompt",
+      "simulationFree": "已免费开通客户模拟至 {date}：共 {count, number} 个 Prompt"
     },
     "requestsLink": "请求",
     "requestsOpen": "请求（{count}）",
     "simulation": {
       "title": "模拟的 Prompt",
-      "description": "此账户每月可模拟的 Prompt 数量，由其品牌共用，不计入 AI 用量。",
+      "description": "此账户可模拟的 Prompt 数量，由其品牌共用，不计入 AI 用量。",
       "used": "本月已使用 {used, number} / {limit, number} 个 · {date} 重新计数 · 我们的成本 {cost}",
       "monthly": "每月",
       "planDefault": "方案：{count, number}",
       "save": "保存",
       "saved": "已保存。",
       "invalid": "请输入不超过 {max, number} 的整数。",
-      "note": "适用于所有方案，可多于或少于方案的数量。留空则使用方案的数量。"
+      "note": "适用于所有方案，可多于或少于方案的数量。留空则使用方案的数量。",
+      "usedOnce": "已使用 {used, number} / {limit, number} 个 · 不重新计数 · 我们的成本 {cost}",
+      "isClosed": "已关闭：此账户无法使用客户模拟。",
+      "freeUntil": "免费，开放至 {date}",
+      "freeEnded": "免费天数已于 {date} 结束，现已关闭。",
+      "terms": "此账户使用 Ansvisor 的方式",
+      "term": {
+        "closed": "关闭",
+        "paying": "付费",
+        "free": "免费：14 天"
+      },
+      "inAll": "总计",
+      "noteTrial": "试用中：该数量适用于整个试用期，而非每月。留空则为 {count, number}。",
+      "noteClosed": "结果会保留，重新开通后即可查看。",
+      "notePaying": "适用于按发票或合同付款的客户。数量每月重新计算。",
+      "noteFree": "14 天从保存时开始，数量适用于整个期间，之后会自动关闭。",
+      "noteFreeOn": "该数量适用于全部 14 天，修改不会改变结束日期。"
     }
   },
   "staffTrackingHealth": {

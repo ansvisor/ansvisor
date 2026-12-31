@@ -127,7 +127,7 @@ export function registerSimulationTools(server: McpServer, auth: McpAuthContext)
     {
       title: 'Run a customer simulation',
       description:
-        "Simulate customers for tracked prompts, in two calls. WARNING: it uses the workspace's prompts to simulate of this month, one for each prompt in each country, however many AI platforms. The first call, without confirmation_code, starts nothing: it returns what it would use, what is left and a confirmation_code for exactly this list. Show the person both numbers, the prompts and their countries, and ask. Only after they say yes, call it again with the same prompt_ids, countries and platforms and that code; a changed list needs a new code. Never send a code the person hasn't said yes to. Then follow it with get_simulation_results. Only when the user asked for a simulation, never as part of exploring. Admins and managers only.",
+        "Simulate customers for tracked prompts, in two calls. WARNING: it uses the workspace's prompts to simulate, one for each prompt in each country, however many AI platforms. The first call, without confirmation_code, starts nothing: it returns what it would use, what is left and a confirmation_code for exactly this list. Show the person both numbers, the prompts and their countries, and ask. Only after they say yes, call it again with the same prompt_ids, countries and platforms and that code; a changed list needs a new code. Never send a code the person hasn't said yes to. Then follow it with get_simulation_results. Only when the user asked for a simulation, never as part of exploring. Admins and managers only.",
       inputSchema: {
         brand_id,
         prompt_ids: z

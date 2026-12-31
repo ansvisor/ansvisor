@@ -33,6 +33,11 @@ vi.mock('@/lib/supabase/server', () => ({
 const enabled = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/simulation/flag', () => ({ simulationEnabled: enabled }));
 vi.mock('@/lib/citations/site-roles', () => ({ readSiteRoles: async () => new Map() }));
+const open = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@/lib/simulation/read-access', () => ({
+  NOT_OPEN: { code: 'not_open', message: 'not open' },
+  simulationOpen: open,
+}));
 const { getAnswerPath, getPathSuggestions } = await import('./simulation-path');
 
 const BRAND = '22222222-2222-4222-8222-222222222222';
@@ -49,6 +54,7 @@ const answer = {
 };
 beforeEach(() => {
   enabled.mockReturnValue(true);
+  open.mockResolvedValue(true);
   db.reads = [];
   db.tables = {
     prompts: [
@@ -187,4 +193,11 @@ describe('getPathSuggestions', () => {
     await expect(getPathSuggestions(BRAND, asks)).rejects.toThrow();
     expect(db.reads).toEqual([]);
   });
+});
+
+it('reads nothing where the simulation is not open', async () => {
+  open.mockResolvedValue(false);
+  expect(await getAnswerPath(BRAND, PROMPT, ASK)).toBeNull();
+  await expect(getPathSuggestions(BRAND, [])).rejects.toThrow('not open');
+  expect(db.reads).toEqual([]);
 });

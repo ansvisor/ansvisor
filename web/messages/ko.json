@@ -6883,9 +6883,10 @@
       "images": "{count, plural, other {이미지 #개}} · {model}",
       "imagesShare": "{count, plural, other {이미지 #개}} · {model} · 월간 AI 한도의 약 {percent}%",
       "imagesOwnKey": "{count, plural, other {이미지 #개}} · {model} · 자체 키 사용",
-      "simulation": "프롬프트 {count}개 사용, 이번 달 {left}개 남음",
-      "simulationOver": "프롬프트 {count}개 필요, 이번 달 {left}개 남음: 시작할 수 없습니다",
-      "simulationUnknown": "이번 달 프롬프트 {count}개 사용"
+      "simulation": "프롬프트 {count}개 사용, {left}개 남음",
+      "simulationOver": "프롬프트 {count}개 필요, {left}개 남음: 시작할 수 없습니다",
+      "simulationUnknown": "시뮬레이션용 프롬프트 {count}개 사용",
+      "simulationClosed": "이 계정에서는 고객 시뮬레이션을 사용할 수 없습니다: 시작할 수 없습니다"
     },
     "images": {
       "question": "어떤 이미지 모델을 사용할까요?",
@@ -23944,10 +23945,11 @@
       "running": "이 브랜드의 시뮬레이션이 이미 진행 중입니다. 페이지를 새로고침하면 볼 수 있습니다.",
       "invalid": "선택한 프롬프트, 플랫폼 또는 페르소나가 더 이상 없습니다. 페이지를 새로고침하고 다시 선택하세요.",
       "not_set_up": "시작하려면 프롬프트를 하나 이상 선택하세요.",
-      "limit": "이 워크스페이스에 이번 달 남은 프롬프트가 부족합니다. 페이지를 새로고침하면 남은 수를 볼 수 있습니다.",
+      "limit": "이 워크스페이스에 남은 프롬프트가 부족합니다. 페이지를 새로고침하면 남은 수를 볼 수 있습니다.",
       "own_key": "자체 AI 키가 작동하지 않습니다. 설정 › 읽기 모델에서 확인하세요.",
       "spending_limit": "월 지출 한도에 도달했습니다. 관리자가 설정 › 읽기 모델에서 올릴 수 있습니다.",
-      "try_first": "먼저 선택한 모델로 프롬프트 1개를 시험하세요. 그다음 나머지를 한꺼번에 실행할 수 있습니다."
+      "try_first": "먼저 선택한 모델로 프롬프트 1개를 시험하세요. 그다음 나머지를 한꺼번에 실행할 수 있습니다.",
+      "not_open": "이 계정에서는 고객 시뮬레이션을 사용할 수 없습니다. 사용하려면 문의하세요."
     },
     "run": {
       "preparing": "에이전트를 준비하는 중…",
@@ -23965,7 +23967,7 @@
         "own_key": "자체 AI 키가 작동을 멈췄거나 선택한 모델을 사용할 수 없습니다. 설정 › 읽기 모델에서 확인하세요. Ansvisor 모델로 바꾸지 않았습니다.",
         "spending_limit": "월 지출 한도에 도달했습니다. 관리자가 설정 › 읽기 모델에서 올릴 수 있으며, 읽은 내용은 보관됩니다."
       },
-      "notCounted": "이번 달 프롬프트는 하나도 사용하지 않았습니다."
+      "notCounted": "프롬프트는 하나도 사용하지 않았습니다."
     },
     "tabs": {
       "results": "결과",
@@ -24448,7 +24450,7 @@
       "suggested": "추천",
       "suggestedHint": "구매에 가장 가까운 프롬프트",
       "picked": "{count}개 선택됨, 시뮬레이션당 최대 {limit}개",
-      "pickedMonth": "{count}개 선택됨, 이번 달 {limit}개 남음",
+      "pickedMonth": "{count}개 선택됨, {limit}개 남음",
       "first": "{total}개 중 가장 중요한 {count}개를 선택했습니다.",
       "all": "모두 선택",
       "clear": "선택 해제",
@@ -24830,10 +24832,15 @@
     "allowance": {
       "line": "이번 달 프롬프트 {limit, number}개 중 {used, number}개 사용, {left, number}개 남음.",
       "label": "프롬프트를 세는 방법",
-      "help": "프롬프트 하나를 한 번 시뮬레이션하면 AI 플랫폼 수와 상관없이 1개로 셉니다. 두 국가에서 실행하면 2개로 셉니다. 결과가 나오지 않은 프롬프트는 세지 않습니다. 모든 브랜드가 이 수를 함께 씁니다. {date}에 다시 시작합니다.",
-      "over": "프롬프트 {count, number}개를 골랐지만 이번 달에는 {left, number}개 남았습니다. 더 적게 고르거나 추가를 요청하세요.",
+      "help": "프롬프트 하나를 한 번 시뮬레이션하면 AI 플랫폼 수와 상관없이 1개로 셉니다. 두 국가에서 실행하면 2개로 셉니다. 결과가 나오지 않은 프롬프트는 세지 않습니다. 모든 브랜드가 이 수를 함께 씁니다.",
+      "over": "프롬프트 {count, number}개를 골랐지만 {left, number}개 남았습니다. 더 적게 고르거나 추가를 요청하세요.",
       "used": "이번 달 프롬프트 {limit, number}개를 모두 사용했습니다. {date}에 다시 시작합니다. 지금 더 필요하면 문의하세요.",
-      "none": "이 워크스페이스에는 아직 시뮬레이션할 프롬프트가 없습니다. 필요하면 문의하세요."
+      "none": "이 워크스페이스에는 아직 시뮬레이션할 프롬프트가 없습니다. 필요하면 문의하세요.",
+      "lineOnce": "프롬프트 {limit, number}개 중 {used, number}개 사용, {left, number}개 남음.",
+      "until": "{date}까지 사용할 수 있습니다.",
+      "once": "이 수는 한 번만 제공되며 다시 시작하지 않습니다.",
+      "usedOnce": "프롬프트 {limit, number}개를 모두 사용했습니다. 더 필요하면 문의하세요.",
+      "again": "{date}에 다시 시작합니다."
     },
     "reader": {
       "title": "어떤 모델이 답변을 읽을까요?",
@@ -24861,7 +24868,7 @@
       "limitHelp": "한도에 도달하면 시뮬레이션이 멈추고 관리자에게 알립니다.",
       "spent": "이번 달: 약 {amount}.",
       "same": "프롬프트 수는 그대로입니다",
-      "sameText": "자체 키도 요금제의 같은 월간 프롬프트를 사용합니다.",
+      "sameText": "자체 키도 같은 프롬프트를 사용하며 추가로 늘어나지 않습니다.",
       "back": "시뮬레이션으로 돌아가기",
       "adminOnly": "관리자만 변경할 수 있습니다.",
       "connect": "연결하고 확인",
@@ -24876,7 +24883,7 @@
         "with": "자체 키로 {model} 모델이 읽습니다.",
         "change": "변경",
         "title": "먼저 프롬프트 1개로 시험해 보세요",
-        "text": "이번 달 프롬프트 1개를 사용합니다. 계정에서 얼마나 썼는지 확인한 뒤 나머지를 한꺼번에 실행하세요.",
+        "text": "프롬프트 1개를 사용합니다. 계정에서 얼마나 썼는지 확인한 뒤 나머지를 한꺼번에 실행하세요.",
         "done": "프롬프트 1개를 시험했습니다",
         "see": "결과 보기",
         "spent": "계정 지출",
@@ -24889,11 +24896,17 @@
         "broken": "키가 작동하지 않습니다",
         "brokenText": "저희가 임의로 Ansvisor 모델로 바꾸는 일은 없습니다.",
         "fix": "키 수정",
-        "uses": "시험은 이번 달 프롬프트 1개, 전체는 {count, number}개를 사용합니다.",
-        "usesRest": "나머지는 이번 달 프롬프트 {count, number}개를 사용합니다.",
+        "uses": "시험은 프롬프트 1개, 전체는 {count, number}개를 사용합니다.",
+        "usesRest": "나머지는 프롬프트 {count, number}개를 사용합니다.",
         "start": "프롬프트 1개 시험",
         "startRest": "남은 {count, number}개 실행"
       }
+    },
+    "closed": {
+      "closed": "아직 이 계정에서는 사용할 수 없습니다. 문의해 주시면 열어 드리겠습니다.",
+      "askAdmin": "아직 이 계정에서는 사용할 수 없습니다. 관리자 또는 매니저에게 문의를 요청하세요.",
+      "askTitle": "고객 시뮬레이션 열기",
+      "askText": "시뮬레이션하려는 프롬프트 수를 알려 주세요. 로그인에 사용하는 이메일로 답변드리겠습니다."
     }
   },
   "citations": {
@@ -32800,20 +32813,39 @@
       "pitchEnded": "피치 프로젝트 {brand} 종료",
       "pitchDeleted": "피치 프로젝트 {brand} 삭제",
       "planDefault": "요금제 기본값",
-      "simulationChanged": "월간 시뮬레이션 Prompt 수를 {from, plural, =-1 {요금제 기본값} other {{from, number}}}에서 {to, plural, =-1 {요금제 기본값} other {{to, number}}}(으)로 변경"
+      "simulationChanged": "월간 시뮬레이션 Prompt 수를 {from, plural, =-1 {요금제 기본값} other {{from, number}}}에서 {to, plural, =-1 {요금제 기본값} other {{to, number}}}(으)로 변경",
+      "simulationClosed": "고객 시뮬레이션을 닫음",
+      "simulationPaying": "고객 시뮬레이션을 열음(유료): 월 Prompt {count, number}개",
+      "simulationFree": "고객 시뮬레이션을 {date}까지 무료로 열음: 총 Prompt {count, number}개"
     },
     "requestsLink": "요청",
     "requestsOpen": "요청({count})",
     "simulation": {
       "title": "시뮬레이션한 Prompt",
-      "description": "이 계정이 한 달에 시뮬레이션할 수 있는 Prompt 수로, 브랜드가 함께 씁니다. AI 사용량에는 포함되지 않습니다.",
+      "description": "이 계정이 시뮬레이션할 수 있는 Prompt 수로, 브랜드가 함께 씁니다. AI 사용량에는 포함되지 않습니다.",
       "used": "이번 달 {limit, number}개 중 {used, number}개 사용 · {date}에 다시 시작 · 당사 비용 {cost}",
       "monthly": "월간",
       "planDefault": "요금제: {count, number}",
       "save": "저장",
       "saved": "저장되었습니다.",
       "invalid": "{max, number} 이하의 정수를 입력하세요.",
-      "note": "모든 요금제에서 요금제보다 많거나 적게 설정할 수 있습니다. 비워 두면 요금제의 수를 씁니다."
+      "note": "모든 요금제에서 요금제보다 많거나 적게 설정할 수 있습니다. 비워 두면 요금제의 수를 씁니다.",
+      "usedOnce": "{limit, number}개 중 {used, number}개 사용 · 다시 시작하지 않음 · 당사 비용 {cost}",
+      "isClosed": "닫힘: 이 계정은 고객 시뮬레이션을 사용할 수 없습니다.",
+      "freeUntil": "무료, {date}까지 사용 가능",
+      "freeEnded": "무료 기간이 {date}에 끝났습니다. 닫혀 있습니다.",
+      "terms": "이 계정의 Ansvisor 이용 방식",
+      "term": {
+        "closed": "닫힘",
+        "paying": "유료",
+        "free": "무료: 14일"
+      },
+      "inAll": "총",
+      "noteTrial": "체험 중: 월별이 아니라 체험 전체의 수입니다. 비워 두면 {count, number}개입니다.",
+      "noteClosed": "결과는 보관되며 다시 열면 나타납니다.",
+      "notePaying": "청구서나 계약으로 결제하는 고객용입니다. 수는 매달 다시 시작합니다.",
+      "noteFree": "14일은 저장할 때 시작됩니다. 수는 전체 기간에 대한 것입니다. 이후 자동으로 닫힙니다.",
+      "noteFreeOn": "수는 14일 전체에 대한 것입니다. 바꿔도 종료일은 그대로입니다."
     }
   },
   "staffTrackingHealth": {

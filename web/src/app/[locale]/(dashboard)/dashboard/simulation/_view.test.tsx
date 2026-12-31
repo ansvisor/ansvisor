@@ -91,6 +91,7 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 const { SimulationView } = await import('./_view');
+const { ClosedView } = await import('./_closed');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -746,7 +747,7 @@ describe('the month’s prompts', () => {
     await show({ data: setup({ allowance: month(1) }) });
     expect(text()).toContain('19 of 20 prompts used this month, 1 left.');
     // What is left of the month, not how many prompts there are.
-    expect(text()).toContain('1 selected, 1 left this month');
+    expect(text()).toContain('1 selected, 1 left');
     expect(button('Next')!.disabled).toBe(false);
   });
 
@@ -758,7 +759,7 @@ describe('the month’s prompts', () => {
       personasOff: [],
     };
     await show({ data: setup({ chosen, allowance: month(1) }), latest: run({ status: 'failed' }) });
-    expect(text()).toContain('You picked 2 prompts and have 1 left this month.');
+    expect(text()).toContain('You picked 2 prompts and have 1 left.');
     expect(
       [...container.querySelectorAll('button')].find((b) => b.textContent === 'Start')!.disabled,
     ).toBe(true);
@@ -786,7 +787,7 @@ describe('the month’s prompts', () => {
     };
     await show({ data: setup({ chosen, allowance: month(9) }), latest: run({ status: 'failed' }) });
     await begin();
-    expect(text()).toContain("doesn't have enough prompts left this month");
+    expect(text()).toContain("doesn't have enough prompts left.");
   });
 });
 
@@ -2035,11 +2036,11 @@ describe('a prompt in several countries', () => {
       "Question p2TürkiyeYou're named in the answersNot done",
     ]);
     expect(text()).toContain('We tick only Türkiye, your main country.');
-    expect(text()).toContain('2 selected, 20 left this month');
+    expect(text()).toContain('2 selected, 20 left');
     const boxes = [...container.querySelectorAll<HTMLElement>('li [role="checkbox"]')];
     expect(boxes.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true']);
     await act(async () => boxes[1].click());
-    expect(text()).toContain('3 selected, 20 left this month');
+    expect(text()).toContain('3 selected, 20 left');
     expect(text()).toContain('Prompts: 2. Counted once for each country: 3.');
     expect(text()).toContain('2 prompts, counts as 3');
     await step('Check it');
@@ -2252,4 +2253,57 @@ describe('an own AI key', () => {
     );
     vi.unstubAllGlobals();
   });
+});
+
+describe('where the workspace may not use it', () => {
+  const draw = (role: TeamRole, view: React.ReactNode) =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <RoleProvider role={role}>
+            <UpgradeDialogContext.Provider value={{ isLocked: false, openUpgrade } as never}>
+              {view}
+            </UpgradeDialogContext.Provider>
+          </RoleProvider>
+        </NextIntlClientProvider>,
+      ),
+    );
+
+  it('shows what it does and one button to write to us', async () => {
+    await draw('manager', <ClosedView />);
+    expect(text()).toContain("It isn't open on your account yet.");
+    expect([...container.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'Contact us',
+    ]);
+    await press('Contact us');
+    expect(document.body.textContent).toContain('Open Customer Simulation');
+  });
+
+  it('sends who may not ask to an admin', async () => {
+    await draw('analyst', <ClosedView />);
+    expect(text()).toContain('Ask an admin or a manager to write to us.');
+    expect(container.querySelector('button')).toBeNull();
+  });
+
+  it('closes when its free days end while the page is open', async () => {
+    actions.getSimulationSetup.mockResolvedValue({ ok: false, failure: 'not_open' });
+    actions.getSimulationRun.mockResolvedValue(null);
+    actions.getSimulationResults.mockResolvedValue(NO_RESULTS);
+    await draw('manager', <SimulationView />);
+    expect(text()).toContain("It isn't open on your account yet.");
+  });
+});
+
+it('says a number given once is not the month’s, and until when it is open', async () => {
+  const allowance = {
+    limit: 10,
+    used: 4,
+    left: 6,
+    resetsAt: null,
+    once: true,
+    endsAt: '2027-01-24T09:00:00Z',
+  };
+  await show({ data: setup({ allowance }) });
+  expect(text()).toContain('4 of 10 prompts used, 6 left. Open until January 24.');
+  expect(text()).not.toContain('this month');
 });

@@ -30,6 +30,7 @@ import type {
   SimulationResults,
   TriedPrompt,
 } from '@/lib/simulation/results';
+import { simulationOpen } from '@/lib/simulation/read-access';
 import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
 
 /**
@@ -42,6 +43,8 @@ type Refusal =
   | 'invalid'
   | 'not_set_up'
   | 'limit'
+  // The workspace may not use the simulation (lib/simulation/access.ts).
+  | 'not_open'
   // On the workspace's own AI key.
   | 'own_key'
   | 'spending_limit'
@@ -55,6 +58,7 @@ const REFUSALS = new Set<unknown>([
   'invalid',
   'not_set_up',
   'limit',
+  'not_open',
   'own_key',
   'spending_limit',
   'try_first',
@@ -137,8 +141,9 @@ export async function getSimulationSetup(brandId: string): Promise<SetupRead> {
   };
 }
 
-/** The brand's latest run; null before the first. Throws when it can't be read. */
+/** The brand's latest run; null before the first, or where the simulation isn't open. Throws when it can't be read. */
 export async function getSimulationRun(brandId: string): Promise<SimulationRun | null> {
+  if (!(await simulationOpen())) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('simulation_runs')

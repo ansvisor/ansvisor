@@ -10,6 +10,7 @@ import { journeyQuery, type JourneyResult, type JourneySide } from '@/lib/simula
 import { readPages } from '@/lib/simulation/page-facts';
 import { readAnswerPath } from '@/lib/simulation/read-answer-path';
 import { readJourney } from '@/lib/simulation/read-journey';
+import { NOT_OPEN, simulationOpenFor } from '@/lib/simulation/read-access';
 import type { ResultRow, ResultStage, SimulationResults } from '@/lib/simulation/results';
 import { CUSTOMERS, hasAnswers, type SimulationSetup } from '@/lib/simulation/setup';
 import { askedStart, trackedIn } from '@/lib/simulation/start';
@@ -87,6 +88,16 @@ async function read<T>(auth: McpAuthContext, brandId: string, path: string): Pro
   throw new Error(message ?? error ?? `The simulation couldn't be read (${answer.status})`);
 }
 
+/**
+ * Whether the person may use the brand; refused where their workspace may not
+ * use the simulation. The API asks it again: this is for what is read here.
+ */
+async function mayUse(auth: McpAuthContext, brandId: string): Promise<boolean> {
+  if (!(await brandAllowed(auth, brandId))) return false;
+  if (!(await simulationOpenFor(auth.organizationId))) throw new Error(NOT_OPEN.message);
+  return true;
+}
+
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** The latest run, whatever became of it. The caller checked the brand. */
@@ -160,7 +171,7 @@ export async function getSimulationResultsFor(
   auth: McpAuthContext,
   { brandId, ...page }: { brandId: string } & Page,
 ) {
-  if (!(await brandAllowed(auth, brandId))) return null;
+  if (!(await mayUse(auth, brandId))) return null;
   const [latest, results] = await Promise.all([
     latestRun(brandId),
     read<SimulationResults>(auth, brandId, 'results'),
@@ -209,7 +220,7 @@ export async function listSimulationsFor(
     ...page
   }: { brandId: string; search?: string; topicId?: string } & Page,
 ) {
-  if (!(await brandAllowed(auth, brandId))) return null;
+  if (!(await mayUse(auth, brandId))) return null;
   const { limit, offset } = pageWindow(page);
   const query = new URLSearchParams({
     from: String(offset),
@@ -271,7 +282,7 @@ export async function getAnswerPathFor(
     })
   | null
 > {
-  if (!(await brandAllowed(auth, brandId))) return null;
+  if (!(await mayUse(auth, brandId))) return null;
   const at = await countryFor(brandId, promptId, country);
   if (!at) return null;
   // As the page asks: the platforms simulated, without the pages that didn't open.
@@ -305,7 +316,7 @@ export async function getJourneyMapFor(
   auth: McpAuthContext,
   { brandId, promptId, country }: { brandId: string; promptId: string; country?: string },
 ) {
-  if (!(await brandAllowed(auth, brandId))) return null;
+  if (!(await mayUse(auth, brandId))) return null;
   const at = await countryFor(brandId, promptId, country);
   if (!at) return null;
   const stored = await readJourney(
@@ -358,7 +369,7 @@ function isCode(code: string, parts: unknown[], now: number): boolean {
 
 const START_REFUSALS: Record<string, string> = {
   running: 'A simulation is already running for this brand. Read it with get_simulation_results.',
-  limit: 'The workspace has fewer prompts left this month than this uses. Nothing started.',
+  limit: 'The workspace has fewer prompts left than this uses. Nothing started.',
   invalid:
     'A prompt, its countries, a platform or persona has changed since. Ask for a new confirmation code.',
 };
@@ -386,7 +397,7 @@ export async function runSimulationFor(
   now = Date.now(),
 ) {
   requireManager(auth, 'prompts');
-  if (!(await brandAllowed(auth, brandId))) return null;
+  if (!(await mayUse(auth, brandId))) return null;
   await assertBrandWritable(auth.organizationId, brandId);
   await assertSubscriptionActive(auth.organizationId);
 
@@ -456,11 +467,13 @@ export async function runSimulationFor(
     started: false as const,
     ...(code && { code_refused: 'It is too old, was used, or is for another list.' }),
     uses_prompts: prompts.length,
-    this_month: allowance && {
+    // A free account's or a trial's number is given once.
+    [allowance?.once ? 'in_all' : 'this_month']: allowance && {
       limit: allowance.limit,
       used: allowance.used,
       left: allowance.left,
       starts_again: allowance.resetsAt,
+      ...(allowance.endsAt && { open_until: allowance.endsAt }),
     },
     agents: CUSTOMERS,
     platforms: choice.platforms,
@@ -477,7 +490,7 @@ export async function runSimulationFor(
       : !fits
         ? {
             message:
-              "It doesn't fit in what is left this month. Pick fewer, or an admin or a manager can ask for more on the Customer simulation page (Contact us).",
+              "It doesn't fit in what is left. Pick fewer, or an admin or a manager can ask for more on the Customer simulation page (Contact us).",
           }
         : !readable.length
           ? {
