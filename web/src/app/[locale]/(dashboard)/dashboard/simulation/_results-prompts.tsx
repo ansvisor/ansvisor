@@ -165,8 +165,8 @@ export function PromptsView({
                     <span className="text-end font-medium tabular-nums">{percent(row.share)}</span>
                     <span className="col-span-2 row-start-2 min-w-0 text-[13px] @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
                       {page ? (
-                        <span dir="ltr" className="block text-start break-all rtl:text-right">
-                          {shortUrl(page.url)}
+                        <span className="block break-all">
+                          <bdi dir="ltr">{shortUrl(page.url)}</bdi>
                         </span>
                       ) : (
                         <span className="block text-muted-foreground">{t('pageNotUsed')}</span>
