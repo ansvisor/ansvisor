@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "A equipe da Ansvisor preparou este trabalho para você. Você pode ler tudo; adicionar e executar abrem com um plano.",
       "contact": "Fale com a gente"
+    },
+    "offer": {
+      "title": "Inicie seu plano",
+      "body": "Seus dados continuam guardados. O monitoramento volta de onde parou assim que o plano começar.",
+      "ended": "Seu teste acabou e o monitoramento parou",
+      "none": "Vamos definir seu plano juntos. Fale com a gente para começar.",
+      "period": "Período de cobrança",
+      "paidYearly": "O ano é pago adiantado. Impostos não incluídos.",
+      "renewsMonthly": "Renova todo mês. Impostos não incluídos.",
+      "saved": "Você economiza {amount}.",
+      "start": "Iniciar plano",
+      "opening": "Abrindo o pagamento…",
+      "exists": "Seu plano já foi pago ou o pagamento está sendo confirmado. Recarregue a página em instantes.",
+      "more": "Precisa de mais?",
+      "see": "Ver seu plano",
+      "trial": "Teste",
+      "change": "Para mudar de plano, fale com a gente.",
+      "pending": "Seu pagamento está sendo confirmado. O plano abre assim que o Stripe confirmar."
     }
   },
   "readOnly": {
@@ -31916,7 +31934,29 @@
       "pitchExtended": "Projeto de pitch {brand} prorrogado até {date}",
       "pitchEnded": "Projeto de pitch {brand} encerrado",
       "pitchDeleted": "Projeto de pitch {brand} excluído",
-      "planDefault": "o padrão do plano"
+      "planDefault": "o padrão do plano",
+      "offerChanged": "Planos oferecidos: {plans}",
+      "offerNone": "Planos oferecidos removidos"
+    },
+    "offer": {
+      "title": "Planos que pode comprar",
+      "description": "O cliente vê só os planos marcados aqui, antes e depois de pagar. Nenhum outro plano ou preço aparece.",
+      "deal": "Acordo sob medida",
+      "none": "Nenhum marcado: o cliente não vê preço, só o link de contato.",
+      "notSold": "Não vendido",
+      "platforms": "Plataformas de IA",
+      "startTracking": "Iniciar o monitoramento após o pagamento",
+      "preview": "Ver a tela de pagamento",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "invalidDeal": "O acordo precisa de nome, preço mensal ou anual, prompts, marcas e pelo menos uma plataforma.",
+      "fields": {
+        "name": "Nome do plano",
+        "monthlyUsd": "Preço mensal ($)",
+        "yearlyUsd": "Preço anual adiantado ($)",
+        "prompts": "Prompts",
+        "brands": "Marcas"
+      }
     }
   },
   "staffTrackingHealth": {

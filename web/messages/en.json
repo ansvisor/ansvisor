@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "The Ansvisor team prepared this work for you. You can read everything; adding and running open with a plan.",
       "contact": "Contact us"
+    },
+    "offer": {
+      "title": "Start your plan",
+      "body": "Your data stays as it is. Tracking picks up where it stopped once your plan starts.",
+      "ended": "Your trial is over, so tracking stopped",
+      "none": "We’ll work out your plan together. Contact us to start.",
+      "period": "Billing period",
+      "paidYearly": "Paid for the year up front. Taxes not included.",
+      "renewsMonthly": "Renews every month. Taxes not included.",
+      "saved": "You save {amount}.",
+      "start": "Start plan",
+      "opening": "Opening checkout…",
+      "exists": "Your plan is paid already, or its payment is being confirmed. Reload the page in a moment.",
+      "more": "Need more?",
+      "see": "See your plan",
+      "trial": "Trial",
+      "change": "To change your plan, contact us.",
+      "pending": "Your payment is being confirmed. Your plan opens as soon as Stripe confirms it."
     }
   },
   "readOnly": {
@@ -31891,7 +31909,29 @@
       "pitchExtended": "Pitch project {brand} extended until {date}",
       "pitchEnded": "Pitch project {brand} ended",
       "pitchDeleted": "Pitch project {brand} deleted",
-      "planDefault": "the plan default"
+      "planDefault": "the plan default",
+      "offerChanged": "Offered plans set to {plans}",
+      "offerNone": "Offered plans removed"
+    },
+    "offer": {
+      "title": "Plans it can buy",
+      "description": "The customer sees only the plans ticked here, before and after paying. No other plan or price shows anywhere.",
+      "deal": "Custom deal",
+      "none": "None ticked: the customer sees no price, only “Contact us”.",
+      "notSold": "Not sold",
+      "platforms": "AI platforms",
+      "startTracking": "Start tracking when it’s paid",
+      "preview": "See the payment screen",
+      "save": "Save",
+      "saved": "Saved.",
+      "invalidDeal": "The deal needs a name, a monthly or yearly price, prompts, brands and at least one platform.",
+      "fields": {
+        "name": "Plan name",
+        "monthlyUsd": "Monthly price ($)",
+        "yearlyUsd": "Yearly price, paid up front ($)",
+        "prompts": "Prompts",
+        "brands": "Brands"
+      }
     }
   },
   "staffTrackingHealth": {

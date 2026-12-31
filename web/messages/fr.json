@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "L’équipe Ansvisor a préparé ce travail pour vous. Vous pouvez tout lire ; l’ajout et l’exécution s’ouvrent avec un forfait.",
       "contact": "Nous contacter"
+    },
+    "offer": {
+      "title": "Démarrez votre forfait",
+      "body": "Vos données sont conservées. Le suivi reprend là où il s’est arrêté dès que votre forfait démarre.",
+      "ended": "Votre essai est terminé, le suivi s’est arrêté",
+      "none": "Définissons votre forfait ensemble. Contactez-nous pour commencer.",
+      "period": "Période de facturation",
+      "paidYearly": "L’année est payée d’avance. Hors taxes.",
+      "renewsMonthly": "Renouvelé chaque mois. Hors taxes.",
+      "saved": "Vous économisez {amount}.",
+      "start": "Démarrer le forfait",
+      "opening": "Ouverture du paiement…",
+      "exists": "Votre forfait est déjà payé ou le paiement est en cours de confirmation. Rechargez la page dans un instant.",
+      "more": "Besoin de plus ?",
+      "see": "Voir votre forfait",
+      "trial": "Essai",
+      "change": "Pour changer de forfait, contactez-nous.",
+      "pending": "Votre paiement est en cours de confirmation. Votre forfait s’ouvrira dès que Stripe le confirmera."
     }
   },
   "readOnly": {
@@ -31918,7 +31936,29 @@
       "pitchExtended": "Projet de pitch {brand} prolongé jusqu'au {date}",
       "pitchEnded": "Projet de pitch {brand} terminé",
       "pitchDeleted": "Projet de pitch {brand} supprimé",
-      "planDefault": "la valeur du forfait"
+      "planDefault": "la valeur du forfait",
+      "offerChanged": "Forfaits proposés : {plans}",
+      "offerNone": "Forfaits proposés retirés"
+    },
+    "offer": {
+      "title": "Forfaits qu’il peut acheter",
+      "description": "Le client ne voit que les forfaits cochés ici, avant et après le paiement. Aucun autre forfait ni prix n’apparaît.",
+      "deal": "Accord sur mesure",
+      "none": "Aucun coché : le client ne voit aucun prix, seulement le lien pour nous contacter.",
+      "notSold": "Non vendu",
+      "platforms": "Plateformes d’IA",
+      "startTracking": "Démarrer le suivi dès le paiement",
+      "preview": "Voir l’écran de paiement",
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "invalidDeal": "L’accord doit avoir un nom, un prix mensuel ou annuel, des prompts, des marques et au moins une plateforme.",
+      "fields": {
+        "name": "Nom du forfait",
+        "monthlyUsd": "Prix mensuel ($)",
+        "yearlyUsd": "Prix annuel payé d’avance ($)",
+        "prompts": "Prompts",
+        "brands": "Marques"
+      }
     }
   },
   "staffTrackingHealth": {

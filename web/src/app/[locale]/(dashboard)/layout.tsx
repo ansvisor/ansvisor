@@ -70,6 +70,7 @@ import { PitchBrandBanner } from '@/components/layout/pitch-brand-banner';
 import { PickEmailsCard } from '@/components/layout/pick-emails-card';
 import { AccountClosed } from '@/components/billing/account-closed';
 import { handOverOf } from '@/lib/hand-over';
+import { boughtOfferOf, planOfferOf } from '@/lib/plan-offer';
 import { settleHandOver } from '@/lib/hand-over-settle';
 import { TrackingStoppedGate } from '@/components/billing/tracking-stopped';
 import { TrialFiles } from '@/components/providers/trial-files';
@@ -540,6 +541,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         // Once the plan isn't active: a trial that ended unpaid, or the plan, and when.
         planEnd={subscriptionActive ? null : planEndOf(org)}
         handOver={handOver && { access: handOver.access, until: handOver.until }}
+        // The plans staff offer it, the only ones it sees, and the one it bought.
+        offer={planOfferOf(org?.plan_overrides)}
+        boughtOffer={boughtOfferOf(org?.plan_overrides)}
       >
         {planId === 'enterprise' && accountTrialOf(org?.plan_overrides)?.filesClosed && (
           <TrialFiles />

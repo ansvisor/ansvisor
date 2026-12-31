@@ -634,6 +634,24 @@
     "readOnly": {
       "text": "El equipo de Ansvisor preparó este trabajo para usted. Puede leerlo todo; añadir y ejecutar se abren con un plan.",
       "contact": "Contáctenos"
+    },
+    "offer": {
+      "title": "Inicie su plan",
+      "body": "Sus datos se conservan. El seguimiento continúa donde se detuvo en cuanto empiece su plan.",
+      "ended": "Su prueba ha terminado y el seguimiento se ha detenido",
+      "none": "Definamos su plan juntos. Contáctenos para empezar.",
+      "period": "Periodo de facturación",
+      "paidYearly": "Se paga el año por adelantado. Impuestos no incluidos.",
+      "renewsMonthly": "Se renueva cada mes. Impuestos no incluidos.",
+      "saved": "Ahorra {amount}.",
+      "start": "Iniciar plan",
+      "opening": "Abriendo el pago…",
+      "exists": "Su plan ya está pagado o el pago se está confirmando. Recargue la página en un momento.",
+      "more": "¿Necesita más?",
+      "see": "Ver su plan",
+      "trial": "Prueba",
+      "change": "Para cambiar su plan, contáctenos.",
+      "pending": "Su pago se está confirmando. Su plan se abrirá en cuanto Stripe lo confirme."
     }
   },
   "readOnly": {
@@ -31912,7 +31930,29 @@
       "pitchExtended": "Proyecto de pitch {brand} ampliado hasta el {date}",
       "pitchEnded": "Proyecto de pitch {brand} terminado",
       "pitchDeleted": "Proyecto de pitch {brand} eliminado",
-      "planDefault": "el predeterminado del plan"
+      "planDefault": "el predeterminado del plan",
+      "offerChanged": "Planes ofrecidos: {plans}",
+      "offerNone": "Planes ofrecidos eliminados"
+    },
+    "offer": {
+      "title": "Planes que puede comprar",
+      "description": "El cliente solo ve los planes marcados aquí, antes y después de pagar. No aparece ningún otro plan ni precio.",
+      "deal": "Acuerdo a medida",
+      "none": "Ninguno marcado: el cliente no ve ningún precio, solo el enlace para contactarnos.",
+      "notSold": "No se vende",
+      "platforms": "Plataformas de IA",
+      "startTracking": "Iniciar el seguimiento al recibir el pago",
+      "preview": "Ver la pantalla de pago",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "invalidDeal": "El acuerdo necesita un nombre, un precio mensual o anual, prompts, marcas y al menos una plataforma.",
+      "fields": {
+        "name": "Nombre del plan",
+        "monthlyUsd": "Precio mensual ($)",
+        "yearlyUsd": "Precio anual por adelantado ($)",
+        "prompts": "Prompts",
+        "brands": "Marcas"
+      }
     }
   },
   "staffTrackingHealth": {
