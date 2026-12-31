@@ -8754,6 +8754,7 @@ export type Database = {
           anthropic_api_key_last4: string | null
           anthropic_api_key_set_at: string | null
           anthropic_api_key_set_by: string | null
+          automation_settings: Json
           cancel_at_period_end: boolean
           contract_plan: string | null
           created_at: string
@@ -8770,7 +8771,10 @@ export type Database = {
           name: string
           plan: string
           plan_overrides: Json | null
+          prompt_writing: Json
           slug: string
+          staff_stopped_at: string | null
+          staff_stopped_status: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           subscription_ends_at: string | null
@@ -8788,6 +8792,7 @@ export type Database = {
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
+          automation_settings?: Json
           cancel_at_period_end?: boolean
           contract_plan?: string | null
           created_at?: string
@@ -8804,7 +8809,10 @@ export type Database = {
           name: string
           plan?: string
           plan_overrides?: Json | null
+          prompt_writing?: Json
           slug: string
+          staff_stopped_at?: string | null
+          staff_stopped_status?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
@@ -8822,6 +8830,7 @@ export type Database = {
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
+          automation_settings?: Json
           cancel_at_period_end?: boolean
           contract_plan?: string | null
           created_at?: string
@@ -8838,7 +8847,10 @@ export type Database = {
           name?: string
           plan?: string
           plan_overrides?: Json | null
+          prompt_writing?: Json
           slug?: string
+          staff_stopped_at?: string | null
+          staff_stopped_status?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
