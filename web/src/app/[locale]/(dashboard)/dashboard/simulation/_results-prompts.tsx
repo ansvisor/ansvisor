@@ -20,13 +20,12 @@ import {
 import { platformLabel } from '@/config/platform-labels';
 import {
   sortPrompts,
-  type Comparison,
   type PromptSort,
   type QuestionResult,
   type ResultRow,
   type ResultStage,
 } from '@/lib/simulation/results';
-import { Change } from './_compare';
+import { Change, type Changes } from './_compare';
 import { Choice } from './_choice';
 import { PlatformRows } from './_platform-rows';
 import {
@@ -47,14 +46,14 @@ export function PromptsView({
   questions,
   platforms,
   onOpen,
-  changes = {},
+  changes,
 }: {
   stage: ResultStage;
   questions: QuestionResult[];
   platforms: string[];
   onOpen: (id: string) => void;
-  /** Against the run before, while the two are compared. */
-  changes?: Comparison['results'];
+  /** Against each prompt's result before, while they are compared. */
+  changes?: Changes;
 }) {
   const t = useTranslations('simulation.results');
   const percent = usePercent();
@@ -82,7 +81,7 @@ export function PromptsView({
         })}
         onClick={() => onOpen(row.id)}
       />
-      <Change of={changes[row.id]} />
+      <Change changes={changes} id={row.id} />
     </>
   );
 

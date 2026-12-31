@@ -22,6 +22,7 @@ import {
   orderPlatforms,
   readablePlatforms,
   readersOf,
+  isMonthly,
   roomOf,
   type PromptSource,
   type SimulationChoice,
@@ -261,6 +262,7 @@ export function SetupForm({
               country={setup.country ?? null}
               platforms={platforms}
               limit={limit}
+              monthly={isMonthly(setup)}
               picked={picked}
               onPick={(ids) => setPicked(new Set(ids))}
               source={source}

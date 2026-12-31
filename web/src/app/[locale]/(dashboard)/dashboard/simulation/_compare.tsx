@@ -7,9 +7,33 @@ import type { Comparison, ResultRow } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 
-/** How the results shown stand against the run before, in counts. */
+/** The days the results shown are compared with, the first one first. */
+function useDays(results: Comparison['results'], rows: ResultRow[]) {
+  const format = useFormatter();
+  const times = rows.flatMap((r) => results[r.id]?.finishedAt ?? []).sort();
+  return [
+    ...new Set(
+      times.map((time) =>
+        format.dateTime(new Date(time), { day: 'numeric', month: 'long', year: 'numeric' }),
+      ),
+    ),
+  ];
+}
+
+/** The results' changes for the rows; each with its day where the days differ. */
+export function useChanges(comparison: Comparison | null, rows: ResultRow[]): Changes | undefined {
+  const several = useDays(comparison?.results ?? {}, rows).length > 1;
+  return comparison ? { results: comparison.results, dated: several } : undefined;
+}
+
+export interface Changes {
+  results: Comparison['results'];
+  dated: boolean;
+}
+
+/** How the results shown stand against the ones before, in counts. */
 export function CompareSummary({
-  comparison: { finishedAt, results, platforms },
+  comparison: { results, platforms },
   rows,
 }: {
   comparison: Comparison;
@@ -17,15 +41,12 @@ export function CompareSummary({
 }) {
   const t = useTranslations('simulation.compare');
   const format = useFormatter();
-  const changes = rows.flatMap((r) => (results[r.id] ? [results[r.id]!.change] : []));
-  const count = (is: (change: number) => boolean) => format.number(changes.filter(is).length);
+  const changes = rows.flatMap((r) => results[r.id] ?? []);
+  const count = (is: (c: (typeof changes)[number]) => boolean) =>
+    format.number(changes.filter(is).length);
   const other = rows.flatMap((r) => (platforms[r.id] ? [platforms[r.id]] : []));
   const left = rows.length - changes.length - other.length;
-  const day = format.dateTime(new Date(finishedAt), {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const days = useDays(results, rows);
   return (
     <div
       role="status"
@@ -33,13 +54,16 @@ export function CompareSummary({
     >
       <p className="flex items-center gap-1.5">
         <span className="min-w-0">
-          {t('with', { day })}{' '}
+          {days.length > 1
+            ? t('withSeveral', { from: days[0]!, to: days.at(-1)! })
+            : days.length === 1 && t('with', { day: days[0]! })}{' '}
           {changes.length > 0 && (
             <span className="font-medium">
               {t('counts', {
-                up: count((n) => n > 0),
-                down: count((n) => n < 0),
-                unclear: count((n) => n === 0),
+                up: count((c) => c.change > 0),
+                down: count((c) => c.change < 0),
+                same: count((c) => c.same),
+                unclear: count((c) => c.change === 0 && !c.same),
               })}
             </span>
           )}
@@ -64,9 +88,10 @@ export function CompareSummary({
 }
 
 /** One result's change in points; nothing where it can't be compared. */
-export function Change({ of }: { of: Comparison['results'][string] | undefined }) {
+export function Change({ changes, id }: { changes: Changes | undefined; id: string }) {
   const t = useTranslations('simulation.compare');
   const format = useFormatter();
+  const of = changes?.results[id];
   if (!of) return null;
   return (
     <span
@@ -77,7 +102,16 @@ export function Change({ of }: { of: Comparison['results'][string] | undefined }
         of.change === 0 && 'text-muted-foreground',
       )}
     >
-      {of.change === 0 ? t('unclear') : format.number(of.change, { signDisplay: 'exceptZero' })}
+      {of.change !== 0
+        ? format.number(of.change, { signDisplay: 'exceptZero' })
+        : t(of.same ? 'same' : 'unclear')}
+      {changes.dated && (
+        <span className="block text-xs font-normal text-muted-foreground">
+          {t('since', {
+            day: format.dateTime(new Date(of.finishedAt), { day: 'numeric', month: 'short' }),
+          })}
+        </span>
+      )}
     </span>
   );
 }

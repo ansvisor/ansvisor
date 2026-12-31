@@ -259,10 +259,10 @@ it('keeps a ready list where it is when a prompt is cleared', async () => {
   await act(async () => container.querySelector<HTMLElement>('li [role="checkbox"]')!.click());
   expect(button('Picked for you')!.getAttribute('aria-pressed')).toBe('true');
   expect(listed()).toHaveLength(2);
-  expect(text()).toContain('1 of 50 prompts picked');
+  expect(text()).toContain('1 selected, up to 50 in one simulation');
   await press('All my prompts');
   expect(listed()).toHaveLength(3);
-  expect(text()).toContain('1 of 50 prompts picked');
+  expect(text()).toContain('1 selected, up to 50 in one simulation');
 });
 
 it('brings a topic’s prompts, the most important ones up to the limit', async () => {
@@ -335,7 +335,7 @@ it('picks no more than the limit', async () => {
   await press('All my prompts');
   const boxes = [...container.querySelectorAll<HTMLButtonElement>('li [role="checkbox"]')];
   expect(boxes.filter((b) => !b.disabled)).toHaveLength(1);
-  expect(text()).toContain('1 of 1 prompts picked');
+  expect(text()).toContain('1 selected, up to 1 in one simulation');
 });
 
 it('leaves out personas, but never all of those who read a topic', async () => {
@@ -380,7 +380,7 @@ it('shows which prompts were simulated, and opens without them', async () => {
       chosen: { platforms: ['chatgpt-web'], customers: 100, prompts: ['p1@'], personasOff: [] },
     }),
   });
-  expect(text()).toContain('0 of 50 prompts picked');
+  expect(text()).toContain('0 selected, up to 50 in one simulation');
   expect(text()).toContain('Done, Dec 20, 2026');
   await press('Done1');
   expect(listed()).toHaveLength(1);
@@ -659,7 +659,8 @@ describe('the month’s prompts', () => {
   it('are shown before a start, and the ready pick keeps to what is left', async () => {
     await show({ data: setup({ allowance: month(1) }) });
     expect(text()).toContain('19 of 20 prompts used this month, 1 left.');
-    expect(text()).toContain('1 of 1');
+    // What is left of the month, not how many prompts there are.
+    expect(text()).toContain('1 selected, 1 left this month');
     expect(button('Next: AI platforms')!.disabled).toBe(false);
   });
 
@@ -788,6 +789,7 @@ it('says which pages to look at first, and never to add what is left out', async
 });
 
 it('compares with the simulation before, and tells chance from change', async () => {
+  const finishedAt = '2026-12-02T10:00:00Z';
   const outcome = results(ROWS);
   outcome.run!.before = '2026-12-02T10:00:00Z';
   actions.getSimulationComparison.mockRejectedValueOnce(new Error('down'));
@@ -796,16 +798,40 @@ it('compares with the simulation before, and tells chance from change', async ()
   expect(container.querySelector('[role="alert"]')).not.toBeNull();
   actions.getSimulationComparison.mockResolvedValue({
     runId: 'r1',
-    finishedAt: '2026-12-02T10:00:00Z',
-    results: { x1: { was: 5, change: 15 }, x2: { was: 38, change: 0 }, x3: null },
+    results: {
+      x1: { was: 5, change: 15, same: false, finishedAt },
+      x2: { was: 38, change: 0, same: false, finishedAt },
+      x3: null,
+    },
     platforms: {},
   });
   await press('Compare with the one before');
   expect(text()).toContain('Compared with December 2, 2026.');
-  expect(text()).toMatch(/Rose: 1\. Fell: 0\. Unclear: 1\./);
+  expect(text()).toMatch(/Rose: 1\. Fell: 0\. Unchanged: 0\. Unclear: 1\./);
   expect(text()).toContain('+15');
   await press('Stop comparing');
   expect(text()).not.toContain('+15');
+});
+
+it("gives each prompt's own day where they differ, and says what did not move", async () => {
+  const outcome = results([row('x1'), row('x2', { platform: 'gemini-web' })]);
+  outcome.run!.before = '2026-12-10T10:00:00Z';
+  actions.getSimulationComparison.mockResolvedValue({
+    runId: 'r1',
+    results: {
+      x1: { was: 5, change: 0, same: true, finishedAt: '2026-12-10T10:00:00Z' },
+      x2: { was: 38, change: 6, same: false, finishedAt: '2026-12-02T10:00:00Z' },
+    },
+    platforms: {},
+  });
+  await show({ outcome });
+  await press('Compare with the one before');
+  expect(text()).toContain(
+    'Each prompt is compared with its own last result, from December 2, 2026 to December 10, 2026.',
+  );
+  expect(text()).toContain('Rose: 1. Fell: 0. Unchanged: 1. Unclear: 0.');
+  expect(text()).toContain('Unchangedsince Dec 10');
+  expect(text()).toContain('+6since Dec 2');
 });
 
 it('says which AI platforms keep a result from being compared', async () => {
@@ -813,7 +839,6 @@ it('says which AI platforms keep a result from being compared', async () => {
   outcome.run!.before = '2026-12-02T10:00:00Z';
   actions.getSimulationComparison.mockResolvedValue({
     runId: 'r1',
-    finishedAt: '2026-12-02T10:00:00Z',
     results: { x1: null, x2: null },
     platforms: { x1: ['gemini-web'] },
   });
@@ -821,7 +846,7 @@ it('says which AI platforms keep a result from being compared', async () => {
   await press('Compare with the one before');
   expect(text()).toContain('Not compared: 1. Read in only one of the two simulations: Gemini.');
   // The other one for the usual reasons.
-  expect(text()).toContain("Not compared: 1. They weren't in that simulation");
+  expect(text()).toContain("Not compared: 1. You hadn't simulated them before");
 });
 
 it('offers no comparison after the first simulation', async () => {
@@ -1865,11 +1890,11 @@ describe('a prompt in several countries', () => {
       "Question p2TürkiyeYou're named in the answersNot done",
     ]);
     expect(text()).toContain('We tick only Türkiye, your main country.');
-    expect(text()).toContain('2 of 20 prompts picked');
+    expect(text()).toContain('2 selected, 20 left this month');
     const boxes = [...container.querySelectorAll<HTMLElement>('li [role="checkbox"]')];
     expect(boxes.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true']);
     await act(async () => boxes[1].click());
-    expect(text()).toContain('3 of 20 prompts picked');
+    expect(text()).toContain('3 selected, 20 left this month');
     expect(text()).toContain('Prompts: 2. Counted once for each country: 3.');
     expect(text()).toContain('2 prompts, counts as 3');
     await step('Check it');

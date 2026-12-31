@@ -39,6 +39,7 @@ export function PromptStep({
   country,
   platforms,
   limit,
+  monthly,
   picked,
   onPick,
   source,
@@ -49,6 +50,8 @@ export function PromptStep({
   country: string | null;
   platforms: string[];
   limit: number;
+  /** The limit is what is left of the month, not a simulation's. */
+  monthly: boolean;
   picked: ReadonlySet<string>;
   onPick: (ids: Iterable<string>) => void;
   source: PromptSource;
@@ -184,7 +187,7 @@ export function PromptStep({
         ))}
       </div>
       <PickedBar
-        text={t('prompts.picked', { count: picked.size, limit })}
+        text={t(monthly ? 'prompts.pickedMonth' : 'prompts.picked', { count: picked.size, limit })}
         note={
           [
             source !== 'own' &&

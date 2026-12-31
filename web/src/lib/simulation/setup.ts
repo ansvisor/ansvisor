@@ -64,6 +64,10 @@ export interface SimulationSetup {
 export const roomOf = ({ limit, allowance }: SimulationSetup) =>
   allowance?.left ? Math.min(limit, allowance.left) : limit;
 
+/** Whether that number is what is left of the month. */
+export const isMonthly = ({ limit, allowance }: SimulationSetup) =>
+  Boolean(allowance?.left && allowance.left <= limit);
+
 /** Whether customers were invented already: there are some to change. */
 export const hasCustomers = (setup: SimulationSetup) => setup.personas.length > 0;
 

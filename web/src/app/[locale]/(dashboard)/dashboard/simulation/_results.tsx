@@ -36,7 +36,7 @@ import { hasPath, missedOn } from '@/lib/simulation/answer-path';
 import { PromptPicker } from './_prompt-picker';
 import { Choice } from './_choice';
 import { DownloadAll } from './_download';
-import { CompareSummary } from './_compare';
+import { CompareSummary, useChanges } from './_compare';
 import { JobsCard } from './_jobs';
 import { PredictionView } from './_prediction';
 import { Untested } from './_result-parts';
@@ -105,6 +105,8 @@ export function ResultsView({
   const stages = RESULT_STAGES.filter((stage) => rows.some((r) => r.stage === stage));
   // A newer run may have no row of the stage picked before.
   const stage = place.stage && stages.includes(place.stage) ? place.stage : stages[0];
+  const shown = rows.filter((r) => r.stage === stage);
+  const changes = useChanges(comparison, shown);
   const go = (next: Partial<ResultPlace>) => onPlace({ ...place, ...next });
 
   if (!run || !stage) return <p className="text-sm text-muted-foreground">{t('none')}</p>;
@@ -163,7 +165,6 @@ export function ResultsView({
     );
   }
 
-  const shown = rows.filter((r) => r.stage === stage);
   const platforms = orderPlatforms([...new Set(shown.map((r) => r.platform))]);
   const topics = groupResults(shown);
   const topicOf = (id: string) =>
@@ -314,7 +315,7 @@ export function ResultsView({
                 questions={topics.flatMap((g) => g.questions)}
                 platforms={platforms}
                 onOpen={open}
-                changes={comparison?.results}
+                changes={changes}
               />
             )}
             {place.view === 'topics' && (

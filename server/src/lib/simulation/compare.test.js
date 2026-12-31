@@ -51,15 +51,15 @@ it('says what rose and fell since the run before, and no more than the ranges al
     row('e1', 'r1', 'q5', 20, { range_low: null, range_high: null }),
     row('e2', 'r2', 'q5', 90),
   ]);
+  const then = { finishedAt: '2026-12-02', same: false };
   expect(found).toEqual({
     runId: 'r2',
-    finishedAt: '2026-12-02',
     results: {
-      a2: { was: 20, change: 20 },
-      b2: { was: 40, change: -20 },
-      c2: { was: 20, change: 0 },
-      d2: { was: 20, change: 0 },
-      e2: { was: 20, change: 0 },
+      a2: { ...then, was: 20, change: 20 },
+      b2: { ...then, was: 40, change: -20 },
+      c2: { ...then, was: 20, change: 0 },
+      d2: { ...then, was: 20, change: 0 },
+      e2: { ...then, was: 20, change: 0 },
     },
     platforms: {},
   });
@@ -100,7 +100,7 @@ it('names the platforms read in one run alone, where a budget came from their pr
       row('de1', 'r1', 'q1', 20, { region: 'DE', ...over }),
       row('de2', 'r2', 'q1', 60, { region: 'DE', ...over }),
     ]);
-    expect(found.results.de2).toEqual({ was: 20, change: 40 });
+    expect(found.results.de2).toMatchObject({ was: 20, change: 40 });
     expect(found.results['r2-grok-web']).toBeNull();
     return [found.results['r2-chatgpt-web'], found.platforms];
   };
@@ -109,5 +109,69 @@ it('names the platforms read in one run alone, where a budget came from their pr
     { 'r2-chatgpt-web': ['gemini-web', 'grok-web'] },
   ]);
   // With amounts given by a person, or no budget at all, the platforms don't matter.
-  expect(await between({ workedOut: false })).toEqual([{ was: 20, change: 40 }, {}]);
+  expect(await between({ workedOut: false })).toEqual([
+    { was: 20, change: 40, finishedAt: '2026-12-02', same: false },
+    {},
+  ]);
+});
+
+it('calls a result the same only where nothing moved at all', async () => {
+  const { results } = await read([
+    row('a1', 'r1', 'q1', 20),
+    row('a2', 'r2', 'q1', 20),
+    row('b1', 'r1', 'q2', 20),
+    row('b2', 'r2', 'q2', 20.4),
+  ]);
+  expect(results.a2).toMatchObject({ change: 0, same: true });
+  expect(results.b2).toMatchObject({ change: 0, same: false });
+});
+
+it("takes each prompt's own last result, whichever run it was in", async () => {
+  const runs = [
+    run('r0', '2026-11-20'),
+    run('r1', '2026-12-02'),
+    run('r2', '2026-12-10'),
+    run('r3', '2026-12-30'),
+    run('failed', '2026-12-20', { status: 'failed' }),
+  ];
+  const { results } = await read(
+    [
+      row('b0', 'r0', 'B', 10),
+      row('a1', 'r1', 'A', 20),
+      row('b1', 'r1', 'B', 30),
+      row('gone1', 'r1', null, 40, { prompt_text: 'Deleted?' }),
+      row('other1', 'r1', null, 90, { prompt_text: 'Another?' }),
+      // A alone was simulated again; the next one stopped half way.
+      row('a2', 'r2', 'A', 50),
+      row('bf', 'failed', 'B', 80),
+      row('a3', 'r3', 'A', 50),
+      row('b3', 'r3', 'B', 60),
+      row('gone3', 'r3', null, 40, { prompt_text: 'Deleted?' }),
+      row('new3', 'r3', 'C', 60),
+    ],
+    runs,
+  );
+  expect(results).toEqual({
+    a3: { was: 50, finishedAt: '2026-12-10', change: 0, same: true },
+    b3: { was: 30, finishedAt: '2026-12-02', change: 30, same: false },
+    gone3: { was: 40, finishedAt: '2026-12-02', change: 0, same: true },
+    new3: null,
+  });
+});
+
+it('weighs the platforms of the run a prompt was last in, not of the one before', async () => {
+  const worked = (id, runId, promptId, platform) =>
+    row(id, runId, promptId, 20, { platform, workedOut: true });
+  const { results, platforms } = await read(
+    [
+      worked('b1', 'r1', 'B', 'chatgpt-web'),
+      worked('b1g', 'r1', 'B', 'gemini-web'),
+      worked('a2', 'r2', 'A', 'chatgpt-web'),
+      worked('b3', 'r3', 'B', 'chatgpt-web'),
+      worked('b3g', 'r3', 'B', 'gemini-web'),
+    ],
+    [run('r1', '2026-12-02'), run('r2', '2026-12-10'), run('r3', '2026-12-30')],
+  );
+  expect(results.b3).toMatchObject({ same: true });
+  expect(platforms).toEqual({});
 });

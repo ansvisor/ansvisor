@@ -1,10 +1,11 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { lastRuns, runRows } from './results.js';
+import { runRows } from './results.js';
 import { unitId } from './unit.js';
 
 /**
- * The latest finished run against the one before it: only the same prompt in
- * the same country on the same platform, read by the same personas under the same rules, so that
+ * The latest finished run's results, each against the last one before it of the
+ * same prompt in the same country on the same platform, whichever run that was
+ * in. Compared only where the same personas read under the same rules, so that
  * a difference comes from the AI answers. Stored results only.
  *
  * A budget worked out from the answers' prices depends on the platforms that
@@ -13,22 +14,61 @@ import { unitId } from './unit.js';
  * The caller has checked that the person may see the brand.
  */
 
+/** Rows in one read. */
+const PAGE = 1000;
+/** Ids in one read: they travel in its address. */
+const IDS = 100;
 /** Fewer points than this are never called a change. */
 const LEAST = 5;
 
 const COLUMNS =
-  'id, prompt_id, prompt_text, region, platform, stage, shares, range_low, range_high, customers, engine_version, coefficients, readers:summary->audience, workedOut:summary->workedOut';
+  'id, run_id, prompt_id, prompt_text, region, platform, stage, shares, range_low, range_high, customers, engine_version, coefficients, readers:summary->audience, workedOut:summary->workedOut';
 
 const unitOf = (r) => unitId(r.prompt_id ?? r.prompt_text, r.region);
 const keyOf = (r) => `${r.platform} ${unitOf(r)}`;
 const rulesOf = (r) =>
   JSON.stringify([r.stage, r.readers, r.customers, r.engine_version, r.coefficients]);
 
-/** The platforms each prompt was read on in a run, by country. */
+/** The platforms each prompt was read on, by run and country. */
 function platformsOf(rows) {
   const read = new Map();
-  for (const r of rows) read.set(unitOf(r), (read.get(unitOf(r)) ?? new Set()).add(r.platform));
-  return (row) => read.get(unitOf(row));
+  const at = (r) => `${r.run_id} ${unitOf(r)}`;
+  for (const r of rows) read.set(at(r), (read.get(at(r)) ?? new Set()).add(r.platform));
+  return (row) => read.get(at(row));
+}
+
+/** Every row of a query made anew for each page. */
+async function all(query, what) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await query().range(from, from + PAGE - 1);
+    if (error) throw new Error(`simulation: ${what} not read: ${error.message}`);
+    rows.push(...data);
+    if (data.length < PAGE) return rows;
+  }
+}
+
+/** Where the prompts of these results were read before: ids alone, of every earlier finished run. */
+async function placesBefore(brand, rows, finished, db) {
+  const read = (narrow) =>
+    all(
+      () =>
+        narrow(
+          db
+            .from('simulation_predictions')
+            .select('id, run_id, prompt_id, prompt_text, region, platform')
+            .eq('brand_id', brand.id),
+        ).order('id'),
+      'earlier results',
+    );
+  const ids = [...new Set(rows.flatMap((r) => r.prompt_id ?? []))];
+  const found = [];
+  for (let at = 0; at < ids.length; at += IDS)
+    found.push(...(await read((q) => q.in('prompt_id', ids.slice(at, at + IDS)))));
+  // A deleted prompt is known by its words.
+  if (rows.some((r) => r.prompt_id === null))
+    found.push(...(await read((q) => q.is('prompt_id', null))));
+  return found.filter((r) => finished.has(r.run_id));
 }
 
 const apartIn = (a, b) => [...new Set([...a, ...b])].filter((id) => !a.has(id) || !b.has(id));
@@ -40,21 +80,53 @@ const apart = (a, b) =>
 
 /**
  * `results` has the latest run's predictions by id: `was`, the share before;
- * `change`, in whole points, 0 where the difference could be chance. One that
- * can't be compared is null. `platforms` has those left out only because other
- * platforms were read for the prompt: the ones read in one run alone. Null when
- * there is no run before the latest.
+ * `finishedAt`, when that run finished; `change`, in whole points, 0 where the
+ * difference could be chance; `same` where there is no difference at all. One
+ * that can't be compared is null. `platforms` has those left out only because
+ * other platforms were read for the prompt: the ones read in one run alone.
+ * Null when there is no run before the latest.
  *
  * @param {{ id: string }} brand
  */
 export async function readComparison(brand, { db = supabaseAdmin } = {}) {
-  const [latest, before] = await lastRuns(brand, 2, db);
-  if (!before) return null;
-  const [rows, earlier] = await Promise.all(
-    [latest, before].map((run) => runRows(brand, run.id, COLUMNS, db)),
+  const runs = await all(
+    () =>
+      db
+        .from('simulation_runs')
+        .select('id, finished_at')
+        .eq('brand_id', brand.id)
+        .eq('status', 'done')
+        .order('finished_at', { ascending: false }),
+    'runs',
   );
+  const [latest, ...before] = runs;
+  if (!before.length) return null;
+  // The latest first.
+  const turn = new Map(before.map((run, i) => [run.id, i]));
+  const rows = await runRows(brand, latest.id, COLUMNS, db);
+  const places = await placesBefore(brand, rows, turn, db);
+  const last = new Map();
+  for (const place of places) {
+    const had = last.get(keyOf(place));
+    if (!had || turn.get(place.run_id) < turn.get(had.run_id)) last.set(keyOf(place), place);
+  }
+  const ids = [...new Set(rows.flatMap((r) => last.get(keyOf(r))?.id ?? []))];
+  const earlier = [];
+  for (let at = 0; at < ids.length; at += IDS)
+    earlier.push(
+      ...(await all(
+        () =>
+          db
+            .from('simulation_predictions')
+            .select(COLUMNS)
+            .eq('brand_id', brand.id)
+            .in('id', ids.slice(at, at + IDS))
+            .order('id'),
+        'earlier results',
+      )),
+    );
   const had = new Map(earlier.map((r) => [keyOf(r), r]));
-  const [readNow, readThen] = [platformsOf(rows), platformsOf(earlier)];
+  const [readNow, readThen] = [platformsOf(rows), platformsOf(places)];
   const platforms = {};
   const shareOf = (r) => r.shares[brand.id] ?? 0;
   const results = Object.fromEntries(
@@ -68,8 +140,16 @@ export async function readComparison(brand, { db = supabaseAdmin } = {}) {
       }
       const points = Math.round(shareOf(row)) - Math.round(shareOf(old));
       const clear = Math.abs(points) >= LEAST && apart(row, old);
-      return [row.id, { was: shareOf(old), change: clear ? points : 0 }];
+      return [
+        row.id,
+        {
+          was: shareOf(old),
+          finishedAt: before[turn.get(old.run_id)].finished_at,
+          change: clear ? points : 0,
+          same: shareOf(row) === shareOf(old),
+        },
+      ];
     }),
   );
-  return { runId: latest.id, finishedAt: before.finished_at, results, platforms };
+  return { runId: latest.id, results, platforms };
 }

@@ -51,8 +51,8 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *   - DELETE /api/simulations/:brandId/customers/:id: the next run invents them anew;
  *   - GET /api/simulations/:brandId/results: the latest finished run, a row
  *     for each prompt in each country on each platform; `run` is null before the first;
- *   - GET /api/simulations/:brandId/results/before: the latest run against the one
- *     before it; null when there is none;
+ *   - GET /api/simulations/:brandId/results/before: the latest run's results, each
+ *     against the prompt's own last one before; null when there is no earlier run;
  *   - GET /api/simulations/:brandId/history?search=…&topic=…&from=…&limit=…: every
  *     simulated prompt once, with its latest results, a page at a time;
  *   - GET /api/simulations/:brandId/history/prompts: the same prompts in short,

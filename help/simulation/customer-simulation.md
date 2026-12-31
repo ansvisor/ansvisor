@@ -91,7 +91,7 @@ Under it is what your page says, where we could read it: what isn't on it, what 
 The effect counts only if the answers pick it up and the AI recommends you. It is not a promise.
 
 ## Comparing with the simulation before
-Press **Compare with the one before** to see what rose and fell since your previous simulation. Only the same prompts on the same AI platforms, read by the same personas, are compared; the lines on top say how many were left out. If we worked out a persona's budget and you read other AI platforms this time, that prompt is left out too, and you see which platforms. A change counts from 5 points, and only when the two likely ranges are apart. Everything else is **Unclear**.
+Press **Compare with the one before** to see what rose and fell. Each prompt is compared with its own last result in the same country on the same AI platform, even if that was several simulations ago; you see the dates. Its personas must be the same; the lines on top say how many were left out. If we worked out a persona's budget and you read other AI platforms this time, that prompt is left out too, and you see which platforms. A change counts from 5 points, and only when the two likely ranges are apart. A smaller difference is **Unclear**; no difference at all is **Unchanged**.
 
 The button appears after your second simulation.
 
