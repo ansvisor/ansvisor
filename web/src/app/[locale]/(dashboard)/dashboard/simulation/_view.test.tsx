@@ -2141,11 +2141,13 @@ describe('an own AI key', () => {
     },
     last: null,
     measured: null,
+    toRead: null,
     ...over,
   });
   const tried = {
     last: { runId: 'r1', unit: 'p1@', answers: 6, tokens: 12_000, usd: 0.42 },
-    measured: { perResultUsd: 1, perTopicUsd: 0 },
+    measured: { perAnswerUsd: 0.5, perResultUsd: 1, perTopicUsd: 0 },
+    toRead: { 'p1@': { 'chatgpt-web': 0, 'gemini-web': 0 } },
   };
 
   it('shows no Reading model where only ours reads', async () => {
@@ -2181,6 +2183,15 @@ describe('an own AI key', () => {
       'b1',
       expect.objectContaining({ prompts: ['p2@', 'p1@'] }),
     );
+  });
+
+  it('says so when the model has read every answer already', async () => {
+    const none = { 'chatgpt-web': 0, 'gemini-web': 0 };
+    const all = reader({ ...tried, toRead: { 'p1@': none, 'p2@': none } });
+    await show({ data: setup({ reader: all }) });
+    await step('Check');
+    expect(text()).toContain('This should cost next to nothing on your account.');
+    expect(text()).not.toContain('may cost');
   });
 
   it('starts nothing on a key that fails, and leads to it', async () => {

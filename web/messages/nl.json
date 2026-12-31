@@ -24910,6 +24910,8 @@
         "rest": "De overige prompts ({count, number}) kosten naar schatting {from} tot {to}.",
         "all": "Deze prompts ({count, number}) kosten op je account naar schatting {from} tot {to}.",
         "estimate": "Geschat op basis van het verbruik van de laatste simulatie. Het exacte bedrag staat op de factuur van je AI-aanbieder.",
+        "free": "Dit kost op je account naar verwachting bijna niets.",
+        "freeText": "Dit model heeft deze antwoorden al gelezen en niets wordt twee keer gelezen.",
         "over": "Je limiet van {limit} kan worden overschreden. Bij de limiet stopt de simulatie.",
         "broken": "Je sleutel werkt niet",
         "brokenText": "We stappen nooit uit onszelf over op het model van Ansvisor.",

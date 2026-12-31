@@ -134,15 +134,33 @@ describe('readReader', () => {
     const admin = await read('admin');
     expect(admin).toMatchObject({ own: true, spentUsd: 2, monthlyUsd: 10, canChange: true });
     expect(admin.last).toEqual({ runId: 'r0', unit: 'p1@TR', answers: 4, tokens: 1000, usd: 0.05 });
-    expect(admin.measured).toEqual({ perResultUsd: 0.02, perTopicUsd: 0.005 });
+    expect(admin.measured).toEqual({
+      perAnswerUsd: 0.01,
+      perResultUsd: 0.02,
+      perTopicUsd: 0.005,
+    });
+    expect(admin.toRead).toEqual({});
     const manager = await read('manager');
     expect(manager).toMatchObject({
       spentUsd: null,
       monthlyUsd: null,
       measured: null,
+      toRead: null,
       canChange: false,
     });
     expect(manager.last.usd).toBeNull();
+  });
+
+  it('knows what an answer costs from the last run that read one', async () => {
+    const reads = (id, hour, reads) => {
+      db.tables.simulation_runs.push(run({ id, finished_at: `2026-12-30T${hour}:00:00Z` }));
+      db.tables.simulation_usage.push({ run_id: id, own_usd: 0, own_use: { ...reads } });
+    };
+    reads('r1', '10', { readUsd: 0.5, reads: 2, answers: 6, results: 2 });
+    reads('r2', '11', { readUsd: 0, reads: 0, answers: 6, results: 2 });
+    expect((await read('admin')).measured).toMatchObject({ perAnswerUsd: 0.25 });
+    db.tables.simulation_runs.shift();
+    expect((await read('admin')).measured).toBeNull();
   });
 
   it('is not there on other plans, or where the server can’t read keys and none is chosen', async () => {

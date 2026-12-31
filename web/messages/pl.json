@@ -24904,6 +24904,8 @@
         "rest": "Pozostałe prompty ({count, number}) mogą kosztować od {from} do {to}.",
         "all": "Te prompty ({count, number}) mogą kosztować na Twoim koncie od {from} do {to}.",
         "estimate": "Szacunek na podstawie zużycia ostatniej symulacji. Dokładną kwotę znajdziesz na fakturze dostawcy AI.",
+        "free": "To powinno kosztować na Twoim koncie prawie nic.",
+        "freeText": "Ten model przeczytał już te odpowiedzi, a nic nie jest czytane dwa razy.",
         "over": "Może to przekroczyć Twój limit {limit}. Po osiągnięciu limitu symulacja się zatrzyma.",
         "broken": "Twój klucz nie działa",
         "brokenText": "Nigdy sami nie przełączamy się na model Ansvisor.",

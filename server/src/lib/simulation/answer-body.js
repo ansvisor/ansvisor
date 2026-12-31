@@ -139,6 +139,13 @@ export function unmask(passage, { codes, word }) {
   );
 }
 
+const needsKey = (needs) =>
+  needs.map((n) => [n.id, n.label, n.kind ?? null, n.currency ?? null, n.period ?? null]);
+
+/** What an answer is read for and by whom, without the answer: how its reading's key starts. */
+export const basisOf = ({ version, question, needs }) =>
+  sha(JSON.stringify([version, question.trim(), needsKey(needs)])).slice(0, 16);
+
 /**
  * What makes a reading: the question, what the answer says, whose brands are
  * looked for and which needs. The same fingerprint means the same reading, so
@@ -146,14 +153,15 @@ export function unmask(passage, { codes, word }) {
  */
 export function fingerprintOf({ version, question, prepared, needs }) {
   const { text, codes, links } = prepared;
-  return sha(
+  const answer = sha(
     JSON.stringify([
       version,
       question.trim(),
       wordsOf(text),
       [...codes].map(([code, e]) => [code, e.id, placeOf(prepared, e).link]),
       links.length,
-      needs.map((n) => [n.id, n.label, n.kind ?? null, n.currency ?? null, n.period ?? null]),
+      needsKey(needs),
     ]),
   ).slice(0, 32);
+  return `${basisOf({ version, question, needs })}.${answer}`;
 }

@@ -24889,6 +24889,8 @@
         "rest": "The remaining prompts ({count, number}) may cost {from} to {to}.",
         "all": "These prompts ({count, number}) may cost {from} to {to} on your account.",
         "estimate": "An estimate from what the last simulation used. The exact amount is on your AI provider's bill.",
+        "free": "This should cost next to nothing on your account.",
+        "freeText": "This model has already read these answers, and nothing is read twice.",
         "over": "It may go past your {limit} limit. At the limit the simulation stops.",
         "broken": "Your key doesn't work",
         "brokenText": "We never switch to Ansvisor's model on our own.",

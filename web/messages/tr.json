@@ -24902,6 +24902,8 @@
         "rest": "Kalan promptlar ({count, number}) {from} ile {to} arasında tutabilir.",
         "all": "Bu promptlar ({count, number}) hesabınızdan {from} ile {to} arasında tutabilir.",
         "estimate": "Son simülasyonun kullandığına göre tahmindir. Kesin tutar yapay zekâ sağlayıcınızın faturasındadır.",
+        "free": "Hesabınıza maliyeti neredeyse sıfır olmalı.",
+        "freeText": "Bu model bu yanıtları zaten okudu; hiçbir yanıt iki kez okunmaz.",
         "over": "{limit} sınırınızı aşabilir. Sınıra gelince simülasyon durur.",
         "broken": "Anahtarınız çalışmıyor",
         "brokenText": "Kendiliğimizden Ansvisor'ın modeline asla geçmeyiz.",

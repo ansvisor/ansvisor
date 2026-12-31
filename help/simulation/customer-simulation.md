@@ -47,12 +47,12 @@ The first time, your personas are made from the prompts you picked when you pres
 The last step shows what you picked, with **Change** beside each line. 100 agents read the answers. 1,000 isn't open yet: it would add detail about small groups, while the overall result stays about the same. Nothing runs until you press **Start**.
 
 ## Reading with your own AI key
-On the Enterprise plan, **Set-up** › **Reading model** lets an admin choose who reads: Ansvisor's model, or a model of yours on your own AI key. Pick the provider and the model, paste the key, and set a monthly spending limit. It is the same key as in **Settings** › **AI Providers**; which key Chat uses doesn't change.
+On the Enterprise plan, **Set-up** › **Reading model** lets an admin choose who reads: Ansvisor's model, or a model of yours on your own AI key. Pick a provider and model, paste the key, and set a monthly limit. It is the same key as in **Settings** › **AI Providers**; which key Chat uses doesn't change.
 
-- **Try 1 prompt** comes first with a new model. Then you see what it used and what the rest may cost. Your provider's bill has the exact amount.
+- **Try 1 prompt** comes first with a new model. Then you see what it used and what the rest may cost. An answer already read costs nothing again. Your provider's bill has the exact amount.
 - Your own key uses the same number of prompts of your plan.
 - At the spending limit, or if the key stops working, the simulation stops and admins are told. It uses none of your prompts, and we never switch to Ansvisor's model.
-- Results read by different models are not compared.
+- Results of different models, or a try and its rest, are not compared.
 
 Only admins see the amounts.
 

@@ -46,8 +46,13 @@ export interface SimulationReader {
     tokens: number;
     usd: number | null;
   } | null;
-  /** What that run says one result and one topic's new personas cost. */
-  measured: { perResultUsd: number; perTopicUsd: number } | null;
+  /** What its runs say one answer, one result and one topic's new personas cost. */
+  measured: { perAnswerUsd: number; perResultUsd: number; perTopicUsd: number } | null;
+  /**
+   * The answers it has yet to read, by prompt and platform, of the prompts it
+   * has read any of: one read before costs nothing again. Null for a manager.
+   */
+  toRead: Record<string, Record<string, number>> | null;
 }
 
 export interface ReaderChoice {
@@ -93,24 +98,38 @@ export function promptToTry(picked: readonly SimulationPrompt[], platforms: read
 }
 
 /**
- * What the prompts picked would cost on the key, from what the last run used:
- * a result for each prompt on each platform with answers, and new personas for
- * each topic without any. The prompt just tried is paid for. Null before a try.
+ * What the prompts picked would cost on the key, from what its runs used: the
+ * answers it hasn't read of each prompt on each platform, and new personas for
+ * each topic without any. Nothing (0 to 0) when it has read them all. Null
+ * before a try.
  */
 export function estimateOf(
-  { measured, last }: SimulationReader,
+  { measured, toRead }: SimulationReader,
   picked: readonly SimulationPrompt[],
   platforms: readonly string[],
   personas: readonly SimulationPersona[],
 ): { from: number; to: number } | null {
-  if (!measured) return null;
-  const open = picked.filter((p) => p.id !== last?.unit);
-  const results = open.flatMap((p) => platforms.filter((id) => p.standing[id])).length;
+  if (!toRead) return null;
+  let [results, answers, asked] = [0, 0, 0];
+  for (const { id, standing } of picked)
+    for (const platform of platforms) {
+      if (!standing[platform]) continue;
+      asked += 1;
+      const left = toRead[id]?.[platform];
+      if (left === undefined) results += 1;
+      else answers += left;
+    }
+  if (!asked) return null;
   const had = new Set(personas.map((p) => p.topic?.id ?? null));
-  const topics = new Set<string | null>([null, ...open.map((p) => p.topic?.id ?? null)]);
+  const topics = new Set<string | null>([null, ...picked.map((p) => p.topic?.id ?? null)]);
   const missing = [...topics].filter((id) => !had.has(id)).length;
-  const usd = results * measured.perResultUsd + missing * measured.perTopicUsd;
-  return usd > 0 ? { from: usd * (1 - OFF_BY), to: usd * (1 + OFF_BY) } : null;
+  if (!results && !answers && !missing) return { from: 0, to: 0 };
+  if (!measured) return null;
+  const usd =
+    results * measured.perResultUsd +
+    answers * measured.perAnswerUsd +
+    missing * measured.perTopicUsd;
+  return { from: usd * (1 - OFF_BY), to: usd * (1 + OFF_BY) };
 }
 
 /** Whether that may go past what is left of the month's limit. */

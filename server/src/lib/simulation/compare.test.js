@@ -90,6 +90,38 @@ it('compares nothing another AI model read, and says so', async () => {
   expect(found).toMatchObject({ results: { a2: null }, models: ['a2'] });
 });
 
+it('compares the prompt an own model tried first with the run before the try', async () => {
+  const at = (hour) => `2026-12-30T${hour}:00:00Z`;
+  const reader = 'openai:m';
+  const tried = { reader, trial: true, first: 'q1@TR' };
+  const main = (over = {}) =>
+    run('r3', at('12'), { created_at: at('11'), reader, counted: 'q1@TR', ...over });
+  const rows = [
+    row('a1', 'r1', 'q1', 20),
+    row('b1', 'r1', 'q2', 20),
+    row('a2', 'r2', 'q1', 60),
+    row('a3', 'r3', 'q1', 60),
+    row('b3', 'r3', 'q2', 60),
+  ];
+  const before = run('r1', '2026-12-02', { reader });
+  const was = async (...runs) =>
+    Object.values((await read(rows, runs))?.results ?? {}).map((r) => r?.was ?? null);
+  expect(await was(before, run('r2', at('10'), tried), main())).toEqual([20, 20]);
+  // Tried twice before the rest.
+  const again = [...rows, row('a4', 'r4', 'q1', 60)];
+  const twice = [before, run('r4', at('09'), tried), run('r2', at('10'), tried), main()];
+  expect((await read(again, twice)).results.a3.was).toBe(20);
+  // A simulation of its own: over a day before, not taken over, or by another model.
+  expect(await was(before, run('r2', '2026-12-29T10:00:00Z', tried), main())).toEqual([60, 20]);
+  expect(await was(before, run('r2', at('10'), tried), main({ counted: null }))).toEqual([60, 20]);
+  expect(await was(before, run('r2', at('10'), { ...tried, reader: 'openai:n' }), main())).toEqual([
+    null,
+    20,
+  ]);
+  // Nothing but the try before it.
+  expect(await read(rows, [run('r2', at('10'), tried), main()])).toBeNull();
+});
+
 it('needs a finished run before the latest, of the same brand', async () => {
   const latest = run('r2', '2026-12-30');
   expect(await read([], [latest])).toBeNull();

@@ -12,6 +12,17 @@ const CHUNK = 50;
 /** Answers a prompt gives a run in one country on one platform, at most: the latest. */
 export const ANSWERS_PER_PROMPT = 7;
 
+/** Days of answers a run reads, today included. */
+const DAYS = 7;
+const DAY_MS = 86_400_000;
+const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/** The first and the last day a run started now reads. */
+export const daysRead = (now = Date.now()) => ({
+  fromDay: dayOf(now - (DAYS - 1) * DAY_MS),
+  toDay: dayOf(now),
+});
+
 const chunks = (list, size) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
     list.slice(i * size, (i + 1) * size),
