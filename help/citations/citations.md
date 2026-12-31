@@ -4,8 +4,8 @@ route: /dashboard/citations
 keywords: [citations, favorite sites, starred sites, citation position, rank among sources, source classes, who ai cites over time, source class trend, your pages, own cited pages, pages that take turns, overlapping pages, one page dependence, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, change tab, rising pages, pages cited more, new cited pages, recovering pages, falling pages, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, citations rising, page cited more often, which pages gained citations, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
-updated: 2026-12-30
-last_checked: 2026-12-30
+updated: 2026-12-31
+last_checked: 2026-12-31
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -104,7 +104,7 @@ On a domain that isn't yours or a tracked competitor's, the **+** button (**Add 
 
 ## The URLs tab
 
-The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the small icon beside the title opens the page itself.
+The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the page's address under it, or the small icon beside the title, opens the page itself. A long address is cut to fit: hover it to read it whole. **Export CSV** has it in full.
 
 The tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page.
 
@@ -136,7 +136,7 @@ The Outreach list leaves out stores, marketplaces and companies' own sites. They
 
 The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:
 
-- **Video**: its title as the answers gave it, its video id, **Short** when it was cited as a Short, and a link that opens it on YouTube.
+- **Video**: its title as the answers gave it, its address, which opens it on YouTube, and **Short** when it was cited as a Short.
 - **Platforms**: the AI platforms whose answers cited it.
 - **Citations** and **Answers**: how often it was cited, and in how many answers.
 - **Prompts**: **Show** lists the prompts citing it most.

@@ -16,6 +16,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { SourceAddress } from '@/components/citations/source-address';
 import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -328,9 +329,14 @@ const UrlsTable = memo(function UrlsTable({
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 pt-0.5">
-                      <span className="truncate text-[11px] text-muted-foreground">
-                        {row.domain}
-                      </span>
+                      {/* Without a title, the row's name is the address already. */}
+                      {row.title ? (
+                        <SourceAddress url={row.url} />
+                      ) : (
+                        <span className="truncate text-[11px] text-muted-foreground">
+                          {row.domain}
+                        </span>
+                      )}
                       <CategoryBadge category={row.category} />
                     </div>
                   </div>

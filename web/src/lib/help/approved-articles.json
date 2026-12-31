@@ -3610,7 +3610,7 @@
         "which subreddits AI cites"
       ],
       "plan": "all",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "sections": [
         {
           "heading": null,
@@ -3662,7 +3662,7 @@
         },
         {
           "heading": "The URLs tab",
-          "text": "The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the small icon beside the title opens the page itself.\n\nThe tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page."
+          "text": "The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the page's address under it, or the small icon beside the title, opens the page itself. A long address is cut to fit: hover it to read it whole. **Export CSV** has it in full.\n\nThe tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page."
         },
         {
           "heading": "The Outreach list tab",
@@ -3678,7 +3678,7 @@
         },
         {
           "heading": "The YouTube tab",
-          "text": "The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:\n\n- **Video**: its title as the answers gave it, its video id, **Short** when it was cited as a Short, and a link that opens it on YouTube.\n- **Platforms**: the AI platforms whose answers cited it.\n- **Citations** and **Answers**: how often it was cited, and in how many answers.\n- **Prompts**: **Show** lists the prompts citing it most.\n\n**Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.\n\nIt follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube."
+          "text": "The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:\n\n- **Video**: its title as the answers gave it, its address, which opens it on YouTube, and **Short** when it was cited as a Short.\n- **Platforms**: the AI platforms whose answers cited it.\n- **Citations** and **Answers**: how often it was cited, and in how many answers.\n- **Prompts**: **Show** lists the prompts citing it most.\n\n**Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.\n\nIt follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube."
         },
         {
           "heading": "Your own YouTube videos",
