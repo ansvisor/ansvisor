@@ -63,7 +63,7 @@ const must = ({ data, error }, what) => {
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-/** The brand's choices: null until it has some prompts. */
+/** The brand's saved choices: null until it has some prompts. */
 async function readSetup(db, brandId) {
   const [settings, chosen] = await Promise.all([
     db
@@ -71,44 +71,49 @@ async function readSetup(db, brandId) {
       .select('platforms, customers, personas_off')
       .eq('brand_id', brandId)
       .maybeSingle(),
-    readChosen(db, brandId),
+    db
+      .from('simulation_prompts')
+      .select('prompt_id, prompts!inner(prompt_sets!inner(brand_id))')
+      .eq('brand_id', brandId)
+      .eq('prompts.prompt_sets.brand_id', brandId)
+      .order('prompt_id'),
   ]);
   const row = must(settings, 'settings read');
-  return row && chosen.length ? { ...row, prompts: chosen } : null;
+  const prompts = must(chosen, 'chosen read').map((r) => r.prompt_id);
+  return row && prompts.length
+    ? {
+        prompts,
+        platforms: row.platforms,
+        customers: row.customers,
+        personasOff: row.personas_off ?? [],
+      }
+    : null;
 }
 
-/** The chosen prompts, only those that are the brand's own. */
-async function readChosen(db, brandId) {
-  const prompts = [];
-  for (let from = 0; ; from += 1000) {
-    const rows = must(
-      await db
-        .from('simulation_prompts')
-        .select(
-          'prompt_id, prompts!inner(id, text, topic_id, funnel_stage, topics(id, name), prompt_sets!inner(brand_id))',
-        )
-        .eq('brand_id', brandId)
-        .eq('prompts.prompt_sets.brand_id', brandId)
-        .order('prompt_id')
-        .range(from, from + 999),
-      'prompts read',
-    );
-    prompts.push(...rows.map((r) => r.prompts));
-    if (rows.length < 1000) return prompts;
-  }
-}
+/** A run's prompts, only those that are the brand's own. */
+const readPrompts = async (db, brandId, ids) =>
+  must(
+    await db
+      .from('prompts')
+      .select('id, text, topic_id, funnel_stage, topics(id, name), prompt_sets!inner(brand_id)')
+      .eq('prompt_sets.brand_id', brandId)
+      .in('id', ids)
+      .order('id'),
+    'prompts read',
+  );
 
 /**
  * Makes the brand's run, for runSimulation. Refuses (409) with `not_set_up`
- * or, while another one is under way, `running`.
+ * or, while another one is under way, `running`. `choice` (checkChoice's) is a
+ * run of its own: what the set-up keeps stays as it is.
  *
  * The caller has checked that the person may work on the brand.
  */
 export async function startSimulation(
-  { brandId, userId = null },
+  { brandId, userId = null, choice = null },
   { db = supabaseAdmin, now = Date.now() } = {},
 ) {
-  const setup = await readSetup(db, brandId);
+  const setup = choice ?? (await readSetup(db, brandId));
   if (!setup) throw refusal('not_set_up');
   must(
     await db
@@ -125,12 +130,7 @@ export async function startSimulation(
       brand_id: brandId,
       from_day: dayOf(now - (DAYS - 1) * DAY_MS),
       to_day: dayOf(now),
-      setup: {
-        platforms: setup.platforms,
-        customers: setup.customers,
-        prompts: setup.prompts.map((p) => p.id),
-        personasOff: setup.personas_off ?? [],
-      },
+      setup,
       engine_version: ENGINE_VERSION,
       requested_by: userId,
       beat_at: new Date(now).toISOString(),
@@ -294,8 +294,7 @@ export async function runSimulation(
   try {
     await save({ status: 'running', started_at: new Date().toISOString() });
     const { brand, competitors } = await brandOf(db, run.brand_id);
-    const chosen = new Set(run.setup.prompts);
-    const all = (await readChosen(db, run.brand_id)).filter((p) => chosen.has(p.id));
+    const all = await readPrompts(db, run.brand_id, run.setup.prompts);
     const budget = onBudget(brand.organization_id, run.requested_by, reserve);
 
     const { audiences: everyone } = await ensureAudiences(

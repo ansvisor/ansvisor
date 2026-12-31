@@ -19,6 +19,7 @@ const {
   getSimulationPrediction,
   getSimulationResults,
   getSimulationSetup,
+  startQuickSimulation,
   startSimulation,
 } = await import('./simulation');
 
@@ -43,6 +44,19 @@ it('saves the choices first, then starts the run', async () => {
     ['POST', 'http://api.test/api/simulations/b1/runs'],
   ]);
   expect(JSON.parse(api.mock.calls[0][1].body)).toEqual(CHOICE);
+});
+
+it('starts a quick run on its own choices and saves none', async () => {
+  answers([202, { runId: 'r2' }], [409, { code: 'running' }]);
+  expect(await startQuickSimulation('b1', CHOICE)).toEqual({ ok: true, runId: 'r2' });
+  expect(api.mock.calls.map(([url, init]) => [init.method, url])).toEqual([
+    ['POST', 'http://api.test/api/simulations/b1/runs'],
+  ]);
+  expect(JSON.parse(api.mock.calls[0][1].body)).toEqual(CHOICE);
+  expect(await startQuickSimulation('b1', CHOICE)).toEqual({ ok: false, failure: 'running' });
+  assertWritable.mockRejectedValue(new Error('read-only'));
+  await expect(startQuickSimulation('b1', CHOICE)).rejects.toThrow('read-only');
+  expect(api).toHaveBeenCalledTimes(2);
 });
 
 it('starts nothing when the choices are refused, or the workspace is read-only', async () => {

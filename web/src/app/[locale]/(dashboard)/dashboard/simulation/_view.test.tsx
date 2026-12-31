@@ -33,6 +33,7 @@ const actions = vi.hoisted(() => ({
   deleteSimulationTry: vi.fn(),
   getSimulationDownload: vi.fn(),
   startSimulation: vi.fn(),
+  startQuickSimulation: vi.fn(),
   getSimulationCustomers: vi.fn(),
   saveSimulationCustomers: vi.fn(),
   forgetSimulationCustomers: vi.fn(),
@@ -1528,24 +1529,25 @@ describe('the journey map', () => {
   });
 
   it('starts a run only after it says what it uses and is confirmed', async () => {
-    actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r9' });
+    actions.startQuickSimulation.mockResolvedValue({ ok: true, runId: 'r9' });
     await open();
     await tick('Which last longest?');
     expect(text()).toContain('The simulation uses 1 prompt.');
     await pressIn('Simulate');
-    expect(actions.startSimulation).not.toHaveBeenCalled();
+    expect(actions.startQuickSimulation).not.toHaveBeenCalled();
     expect(text()).toContain('Simulate 1 question?');
     await press('Cancel');
     expect(text()).not.toContain('Simulate 1 question?');
     await pressIn('Simulate');
     await press('Start');
-    expect(actions.startSimulation).toHaveBeenCalledTimes(1);
-    expect(actions.startSimulation).toHaveBeenCalledWith('b1', {
+    expect(actions.startQuickSimulation).toHaveBeenCalledTimes(1);
+    expect(actions.startQuickSimulation).toHaveBeenCalledWith('b1', {
       prompts: ['p1'],
       platforms: ['chatgpt-web', 'gemini-web'],
       customers: 100,
       personasOff: [],
     });
+    expect(actions.startSimulation).not.toHaveBeenCalled();
     expect(text()).toContain('A simulation is running.');
   });
 
@@ -1560,7 +1562,7 @@ describe('the journey map', () => {
       topic: 'Shoes',
     });
     expect(text()).toContain('Waiting for answers');
-    expect(actions.startSimulation).not.toHaveBeenCalled();
+    expect(actions.startQuickSimulation).not.toHaveBeenCalled();
     expect(container.querySelector('[aria-label="Select: What is a drop?"]')).toBeNull();
   });
 

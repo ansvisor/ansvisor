@@ -75,7 +75,13 @@ const answer = (id, promptId, over = {}) => ({
 beforeEach(() => {
   db = memoryDb({
     simulation_settings: [{ brand_id: 'b1', platforms: ['chatgpt', 'gemini'], customers: 100 }],
-    simulation_prompts: [prompt('p1'), prompt('p2', { funnel_stage: 'compare' })],
+    simulation_prompts: [prompt('p1'), prompt('p2')],
+    prompts: [
+      prompt('p1').prompts,
+      prompt('p2', { funnel_stage: 'compare' }).prompts,
+      prompt('p3').prompts,
+      prompt('px', { prompt_sets: { brand_id: 'other' } }).prompts,
+    ],
     prompt_results: [
       answer('1', 'p1'),
       answer('2', 'p1', { platform: 'gemini' }),
@@ -99,6 +105,8 @@ beforeEach(() => {
     }),
   };
 });
+const startWith = (input) =>
+  startSimulation({ brandId: 'b1', userId: 'u1', ...input }, { db, now: NOW });
 const start = (over = {}) =>
   startSimulation({ brandId: 'b1', userId: 'u1' }, { db, now: NOW, ...over });
 const go = async () => {
@@ -133,6 +141,26 @@ describe('startSimulation', () => {
   it("takes no prompt that isn't the brand's own", async () => {
     db.tables.simulation_prompts = [prompt('px', { prompt_sets: { brand_id: 'other' } })];
     await expect(start()).rejects.toMatchObject({ code: 'not_set_up' });
+  });
+});
+
+describe('a run of its own choices', () => {
+  it('reads those and leaves the saved ones as they are', async () => {
+    db.tables.prompt_results.push(answer('4', 'p3'));
+    const kept = () =>
+      JSON.stringify([db.tables.simulation_settings, db.tables.simulation_prompts]);
+    const saved = kept();
+    const choice = {
+      prompts: ['p3', 'px'],
+      platforms: ['chatgpt'],
+      customers: 100,
+      personasOff: [],
+    };
+    const run = await startWith({ choice });
+    expect(run.setup).toEqual(choice);
+    expect((await runSimulation(run, deps)).status).toBe('done');
+    expect(predictions().map((p) => p.prompt_id)).toEqual(['p3']);
+    expect(kept()).toBe(saved);
   });
 });
 

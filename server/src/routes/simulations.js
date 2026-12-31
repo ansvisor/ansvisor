@@ -22,6 +22,7 @@ import { runSimulation, startSimulation } from '../lib/simulation/run.js';
 import {
   CUSTOMER_COUNTS,
   PROMPT_LIMIT,
+  checkChoice,
   readSetupScreen,
   saveSetup,
 } from '../lib/simulation/setup.js';
@@ -38,7 +39,8 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *   - PUT /api/simulations/:brandId/setup { prompts, platforms, customers }:
  *     saves the choices. 400 `invalid` for one that isn't the brand's own;
  *   - POST /api/simulations/:brandId/runs: starts a run in the background
- *     (202 { runId }). 409 `not_set_up` before prompts are chosen, `running`
+ *     (202 { runId }) on the saved choices, or on those of its body, the set-up's
+ *     shape, which are not saved. 409 `not_set_up` before prompts are chosen, `running`
  *     while one is under way.
  *   - GET /api/simulations/:brandId/customers: the invented customers, the brand's
  *     own and its topics';
@@ -170,8 +172,13 @@ router.put('/:brandId/setup', async (req, res) => {
 
 router.post('/:brandId/runs', async (req, res) => {
   try {
+    const own = Object.keys(req.body ?? {}).length > 0;
+    const parsed = own ? setupBody.safeParse(req.body) : null;
+    if (parsed && !parsed.success)
+      return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
     const brand = await openBrand(req);
-    const run = await startSimulation({ brandId: brand.id, userId: req.user.id });
+    const choice = parsed ? await checkChoice(brand, parsed.data) : null;
+    const run = await startSimulation({ brandId: brand.id, userId: req.user.id, choice });
     runSimulation(run).catch((err) => req.log.error({ err }, 'simulation run error'));
     return res.status(202).json({ runId: run.id });
   } catch (error) {

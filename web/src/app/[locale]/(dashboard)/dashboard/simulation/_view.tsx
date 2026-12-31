@@ -135,17 +135,23 @@ export function SimulationView() {
     : ['results', 'map', 'history', 'whatIf'];
   const open = tab ?? (hasResults || !canManage ? 'results' : 'setup');
 
-  /** A run just started, with what it was started with. */
-  const started = (forBrand: string, runId: string, choice: SimulationChoice, view: ResultView) => {
+  /** A run just started; `choice` is what the set-up now keeps, null when that stayed as it was. */
+  const started = (
+    forBrand: string,
+    runId: string,
+    choice: SimulationChoice | null,
+    view: ResultView,
+  ) => {
     setRedo(null);
     setPlace({ ...FIRST_PLACE, view });
     setLoaded(
       (was) =>
         was && {
           ...was,
-          setup: was.setup?.ok
-            ? { ok: true, setup: { ...was.setup.setup, chosen: choice } }
-            : was.setup,
+          setup:
+            choice && was.setup?.ok
+              ? { ok: true, setup: { ...was.setup.setup, chosen: choice } }
+              : was.setup,
         },
     );
     setRun(forBrand, {
@@ -230,7 +236,7 @@ export function SimulationView() {
                 onPick={setMapped}
                 setup={shown.setup?.ok ? shown.setup.setup : null}
                 live={live}
-                onStarted={(runId, choice) => started(shown.brandId, runId, choice, 'prompts')}
+                onStarted={(runId) => started(shown.brandId, runId, null, 'prompts')}
               />
             )}
             {open === 'history' && (canManage || hasResults) && (

@@ -149,15 +149,15 @@ export async function readSetupScreen(brand, { db = supabaseAdmin, now = Date.no
 }
 
 /**
- * Saves the choices, in place of the ones before. A prompt or platform that
- * isn't the brand's own is refused (`invalid`), as is more than the limit, or
- * leaving out every persona of a topic that is asked about.
+ * The choices as they are kept. A prompt or platform that isn't the brand's
+ * own is refused (`invalid`), as is more than the limit, or leaving out every
+ * persona of a topic that is asked about.
  *
  * @param {{ id: string }} brand
  * @param {{ prompts: string[], platforms: string[], customers: number,
  *   personasOff?: string[] }} choice
  */
-export async function saveSetup(
+export async function checkChoice(
   brand,
   { prompts, platforms, customers, personasOff = [] },
   { db = supabaseAdmin } = {},
@@ -188,25 +188,32 @@ export async function saveSetup(
   if (readers.some((a) => a?.personas.length && a.personas.every(isOff(a)))) {
     throw refusal('invalid');
   }
-
-  must(
-    await db.from('simulation_settings').upsert(
-      {
-        brand_id: brand.id,
-        platforms: [...new Set(platforms)],
-        customers,
-        // Only what is there: another brand's, or one deleted since, says nothing.
-        personas_off: audiences.flatMap((a) =>
-          a.personas.filter(isOff(a)).map((p) => personaKey(a.id, p.id)),
-        ),
-      },
-      { onConflict: 'brand_id' },
+  return {
+    prompts: wanted,
+    platforms: [...new Set(platforms)],
+    customers,
+    // Only what is there: another brand's, or one deleted since, says nothing.
+    personasOff: audiences.flatMap((a) =>
+      a.personas.filter(isOff(a)).map((p) => personaKey(a.id, p.id)),
     ),
+  };
+}
+
+/** Saves the choices, in place of the ones before, once checkChoice lets them through. */
+export async function saveSetup(brand, choice, { db = supabaseAdmin } = {}) {
+  const { prompts, platforms, customers, personasOff } = await checkChoice(brand, choice, { db });
+  must(
+    await db
+      .from('simulation_settings')
+      .upsert(
+        { brand_id: brand.id, platforms, customers, personas_off: personasOff },
+        { onConflict: 'brand_id' },
+      ),
     'settings',
   );
   must(
     await db.from('simulation_prompts').upsert(
-      wanted.map((prompt_id) => ({ prompt_id, brand_id: brand.id })),
+      prompts.map((prompt_id) => ({ prompt_id, brand_id: brand.id })),
       { onConflict: 'prompt_id' },
     ),
     'chosen',
@@ -217,7 +224,7 @@ export async function saveSetup(
       db.from('simulation_prompts').select('prompt_id').eq('brand_id', brand.id).order('prompt_id'),
     'chosen',
   );
-  const keep = new Set(wanted);
+  const keep = new Set(prompts);
   const gone = before.map((r) => r.prompt_id).filter((id) => !keep.has(id));
   for (let i = 0; i < gone.length; i += 50) {
     must(

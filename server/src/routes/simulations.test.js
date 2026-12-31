@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 const [assertBrandAccess, assertRole, getOrgPlan, start, run, readScreen, save, results, detail] =
   Array.from({ length: 9 }, () => vi.fn());
+const check = vi.fn();
+const P1 = '11111111-1111-4111-8111-111111111111';
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
   assertBrandAccess,
@@ -13,6 +15,7 @@ vi.mock('../lib/simulation/run.js', () => ({ startSimulation: start, runSimulati
 vi.mock('../lib/simulation/setup.js', () => ({
   CUSTOMER_COUNTS: [100],
   PROMPT_LIMIT: 50,
+  checkChoice: check,
   readSetupScreen: readScreen,
   saveSetup: save,
 }));
@@ -84,10 +87,28 @@ it('is not there while the feature is off', async () => {
   expect(assertBrandAccess).not.toHaveBeenCalled();
 });
 
+it('starts a run on choices of its own once they are checked, and saves none', async () => {
+  const choice = { prompts: [P1], platforms: ['chatgpt-web'], customers: 100, personasOff: [] };
+  const url = `http://127.0.0.1:${server.address().port}/b1/runs`;
+  const send = (body) =>
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  check.mockResolvedValue(choice);
+  expect((await send(choice)).status).toBe(202);
+  expect(check).toHaveBeenCalledWith({ id: 'b1' }, choice);
+  expect(start).toHaveBeenCalledWith({ brandId: 'b1', userId: 'u1', choice });
+  expect(save).not.toHaveBeenCalled();
+  expect((await send({ ...choice, customers: 1000 })).status).toBe(400);
+  expect(start).toHaveBeenCalledTimes(1);
+});
+
 it('starts a run and answers at once', async () => {
   run.mockReturnValue(new Promise(() => {}));
   expect(await post()).toEqual([202, { runId: 'r1' }]);
-  expect(start).toHaveBeenCalledWith({ brandId: 'b1', userId: 'u1' });
+  expect(start).toHaveBeenCalledWith({ brandId: 'b1', userId: 'u1', choice: null });
 });
 
 it.each([

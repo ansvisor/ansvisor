@@ -323,6 +323,18 @@ export type StartSimulationResult =
   | { ok: true; runId: string }
   | { ok: false; failure: StartFailure };
 
+/** Starts a run on these choices alone: what the set-up keeps stays as it is. */
+export async function startQuickSimulation(
+  brandId: string,
+  choice: SimulationChoice,
+): Promise<StartSimulationResult> {
+  await assertWritable({ brandId });
+  const started = await callApi<{ runId: string }>(brandId, 'runs', 'POST', choice);
+  return started.ok
+    ? { ok: true, runId: started.data.runId }
+    : { ok: false, failure: started.failure };
+}
+
 /** Saves the choices and starts a run on them, in the background. */
 export async function startSimulation(
   brandId: string,

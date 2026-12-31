@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { platformLabel } from '@/config/platform-labels';
 import { useUserRole } from '@/hooks/use-user-role';
-import { startSimulation, type StartFailure } from '@/lib/actions/simulation';
+import { startQuickSimulation, type StartFailure } from '@/lib/actions/simulation';
 import {
   getJourney,
   getJourneyPrompts,
@@ -80,7 +80,7 @@ export function JourneyView({
   setup: SimulationSetup | null;
   /** A run is under way. */
   live: boolean;
-  onStarted: (runId: string, choice: SimulationChoice) => void;
+  onStarted: (runId: string) => void;
 }) {
   const t = useTranslations('simulation.journey');
   const tPage = useTranslations('simulation');
@@ -203,7 +203,7 @@ function JourneyMap({
   picker: ReactNode;
   setup: SimulationSetup | null;
   live: boolean;
-  onStarted: (runId: string, choice: SimulationChoice) => void;
+  onStarted: (runId: string) => void;
   onTracked: (text: string, how: 'tracked' | 'waiting') => void;
 }) {
   const t = useTranslations('simulation.journey');
@@ -253,13 +253,13 @@ function JourneyMap({
       };
       setFailure(null);
       start(async () => {
-        const result = await startSimulation(brandId, choice).catch(
+        const result = await startQuickSimulation(brandId, choice).catch(
           () => ({ ok: false, failure: 'failed' }) as const,
         );
         if (!result.ok) return setFailure(result.failure);
         setAsking(null);
         setTicked(new Set());
-        onStarted(result.runId, choice);
+        onStarted(result.runId);
       });
     },
     { action: tActions('startSimulation') },
