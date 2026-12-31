@@ -1,7 +1,7 @@
 import { isCloud } from '@/config/plans';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { simulationAccess, type AccessOrg, type AccessRow } from './access';
+import { simulationAccess, type AccessOrg, type AccessRow, type ClosedCode } from './access';
 
 /**
  * Whether a workspace may use the simulation (access.ts), for what the web
@@ -9,15 +9,19 @@ import { simulationAccess, type AccessOrg, type AccessRow } from './access';
  * time, as free days end by themselves. Self-hosted is always open.
  */
 
-export const NOT_OPEN = {
-  code: 'not_open',
-  message: "Customer Simulation isn't open on this account. Write to us to use it.",
-} as const;
+/** What MCP, Chat and the routes answer; the screens have texts of their own. */
+export const CLOSED_MESSAGE: Record<ClosedCode, string> = {
+  not_open: "Customer Simulation isn't open on this account. Write to us to use it.",
+  free_ended:
+    "This account's free days of Customer Simulation have ended. Its results are kept. Write to us to go on.",
+};
 
-/** The caller found the organization by the signed-in person or the key. */
-export async function simulationOpenFor(organizationId: string | null): Promise<boolean> {
-  if (!isCloud()) return true;
-  if (!organizationId) return false;
+/** Null where it is open. The caller found the organization by the signed-in person or the key. */
+export async function simulationClosedFor(
+  organizationId: string | null,
+): Promise<ClosedCode | null> {
+  if (!isCloud()) return null;
+  if (!organizationId) return 'not_open';
   const [org, own] = await Promise.all([
     supabaseAdmin
       .from('organizations')
@@ -32,23 +36,27 @@ export async function simulationOpenFor(organizationId: string | null): Promise<
   ]);
   const failed = org.error ?? own.error;
   if (failed) throw new Error(failed.message);
-  if (!org.data) return false;
-  return simulationAccess(org.data as AccessOrg, own.data as AccessRow | null).open;
+  if (!org.data) return 'not_open';
+  const access = simulationAccess(org.data as AccessOrg, own.data as AccessRow | null);
+  if (access.open) return null;
+  return access.kind === 'free' ? 'free_ended' : 'not_open';
 }
 
 /** The same for the signed-in person's workspace. */
-export async function simulationOpen(): Promise<boolean> {
-  if (!isCloud()) return true;
+export async function simulationClosed(): Promise<ClosedCode | null> {
+  if (!isCloud()) return null;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return false;
+  if (!user) return 'not_open';
   const { data, error } = await supabase
     .from('profiles')
     .select('organization_id')
     .eq('id', user.id)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return simulationOpenFor(data?.organization_id ?? null);
+  return simulationClosedFor(data?.organization_id ?? null);
 }
+
+export const simulationOpen = async (): Promise<boolean> => !(await simulationClosed());

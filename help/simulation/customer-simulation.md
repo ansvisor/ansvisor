@@ -68,7 +68,7 @@ You can't start more than is left. Pick fewer, wait for the day the count starts
 ## The page says it isn't open on your account
 On some accounts Customer Simulation is closed until our team opens it. The page then says what it does and has one button. Admins and managers press **Contact us**, write how many prompts they'd like to simulate and press **Send**. We write back to the e-mail address they sign in with.
 
-We may open it for some days only. Then the line about your prompts also says until when, and the number is for all of those days. When they end, the page closes by itself; a simulation that is still running finishes. Your results are kept, and you see them again once it is open. The rest of Ansvisor stays as it is.
+We may open it for some days only. Then the line about your prompts also says until when, and the number is for all of those days. When they end, the page closes by itself and says so; a simulation that is still running finishes. Your results are kept: write to us, and you see them again once it is open. The rest of Ansvisor stays as it is.
 
 ## Do you need more prompts?
 Below the steps, press **Contact us**. Write how many prompts you need, choose **A month** or **A year**, add a note if you like, and press **Send**. Our team writes back to the e-mail address you sign in with. Sending a request buys nothing and changes nothing in your plan. Admins and managers can send up to 5 requests a day for the workspace.

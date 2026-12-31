@@ -28,6 +28,7 @@ import {
 } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { isClosed } from '@/lib/simulation/access';
 import { ClosedView } from './_closed';
 import { CustomersView } from './_customers';
 import { HistoryView } from './_history';
@@ -191,7 +192,8 @@ export function SimulationView() {
   };
 
   // Its free days ended while the page was open.
-  if (shown?.setup?.ok === false && shown.setup.failure === 'not_open') return <ClosedView />;
+  if (shown?.setup?.ok === false && isClosed(shown.setup.failure))
+    return <ClosedView why={shown.setup.failure} />;
 
   return (
     <div className="space-y-6">

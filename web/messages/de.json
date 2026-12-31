@@ -6915,7 +6915,8 @@
       "simulation": "{count, plural, one {Verbraucht # Prompt} other {Verbraucht # Prompts}}, noch {left} übrig",
       "simulationOver": "{count, plural, one {Benötigt # Prompt} other {Benötigt # Prompts}}, noch {left} übrig: Start nicht möglich",
       "simulationUnknown": "Verbraucht {count} Ihrer Prompts zum Simulieren",
-      "simulationClosed": "Kundensimulation ist für dieses Konto nicht freigeschaltet: Start nicht möglich"
+      "simulationClosed": "Kundensimulation ist für dieses Konto nicht freigeschaltet: Start nicht möglich",
+      "simulationEnded": "Die kostenlosen Tage dieses Kontos sind abgelaufen: Start nicht möglich"
     },
     "images": {
       "question": "Welches Bildmodell soll verwendet werden?",
@@ -23978,7 +23979,8 @@
       "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht. Prüfen Sie ihn unter Einrichtung › Lesemodell.",
       "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen.",
       "try_first": "Testen Sie zuerst 1 Prompt mit Ihrem Modell. Danach können Sie den Rest zusammen starten.",
-      "not_open": "Die Kundensimulation ist für Ihr Konto nicht freigeschaltet. Schreiben Sie uns, um sie zu nutzen."
+      "not_open": "Die Kundensimulation ist für Ihr Konto nicht freigeschaltet. Schreiben Sie uns, um sie zu nutzen.",
+      "free_ended": "Ihre kostenlosen Tage der Kundensimulation sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Schreiben Sie uns, um weiterzumachen."
     },
     "run": {
       "preparing": "Ihre Agenten werden vorbereitet…",
@@ -24934,8 +24936,14 @@
       }
     },
     "closed": {
-      "closed": "Für Ihr Konto ist sie noch nicht freigeschaltet. Schreiben Sie uns, dann schalten wir sie frei.",
-      "askAdmin": "Für Ihr Konto ist sie noch nicht freigeschaltet. Bitten Sie einen Admin oder Manager, uns zu schreiben.",
+      "not_open": {
+        "text": "Für Ihr Konto ist sie noch nicht freigeschaltet. Schreiben Sie uns, dann schalten wir sie frei.",
+        "askAdmin": "Für Ihr Konto ist sie noch nicht freigeschaltet. Bitten Sie einen Admin oder Manager, uns zu schreiben."
+      },
+      "free_ended": {
+        "text": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Schreiben Sie uns, um weiterzumachen.",
+        "askAdmin": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Bitten Sie einen Admin oder Manager, uns zu schreiben."
+      },
       "askTitle": "Kundensimulation freischalten",
       "askText": "Sagen Sie uns, wie viele Prompts Sie simulieren möchten. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden."
     }

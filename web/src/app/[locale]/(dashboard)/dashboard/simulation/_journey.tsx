@@ -39,6 +39,7 @@ import {
 } from '@/lib/simulation/setup';
 import { unitId } from '@/lib/simulation/unit';
 import { cn } from '@/lib/utils';
+import { isClosed } from '@/lib/simulation/access';
 import {
   AnswerPathView,
   Chip,
@@ -322,7 +323,8 @@ function JourneyMap({
     failure === 'limit' ||
     failure === 'own_key' ||
     failure === 'spending_limit' ||
-    failure === 'try_first'
+    failure === 'try_first' ||
+    isClosed(failure)
       ? tPage(`startFailed.${failure}`)
       : failure && tFailure(failure);
 

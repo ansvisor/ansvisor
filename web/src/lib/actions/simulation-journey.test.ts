@@ -36,7 +36,6 @@ const side = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/simulation', () => ({ getSimulationJourney: side }));
 const open = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@/lib/simulation/read-access', () => ({
-  NOT_OPEN: { code: 'not_open', message: 'not open' },
   simulationOpen: open,
 }));
 const { getJourney, getJourneyPrompts } = await import('./simulation-journey');

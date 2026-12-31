@@ -32,13 +32,18 @@ export async function readAccess(orgId, { db = supabaseAdmin } = {}) {
   return simulationAccess(must(org, 'plan read'), must(own, 'allowance read'));
 }
 
-/** Refuses with 403 `not_open` where the workspace may not use it. */
+/** Why a workspace may not use it, as lib/simulation/read-access.ts has them. */
+const CLOSED = {
+  not_open: "Customer Simulation isn't open on this account. Write to us to use it.",
+  free_ended:
+    "This account's free days of Customer Simulation have ended. Its results are kept. Write to us to go on.",
+};
+
+/** Refuses with 403 where the workspace may not use it: `not_open`, or `free_ended` once its free days are over. */
 export async function assertOpen(orgId, deps) {
   const access = await readAccess(orgId, deps);
   if (access && !access.open) {
-    throw Object.assign(
-      new Error("Customer Simulation isn't open on this account. Write to us to use it."),
-      { code: 'not_open', status: 403 },
-    );
+    const code = access.kind === 'free' ? 'free_ended' : 'not_open';
+    throw Object.assign(new Error(CLOSED[code]), { code, status: 403 });
   }
 }

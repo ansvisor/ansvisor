@@ -8,7 +8,7 @@ import {
 import { ownKeyInPlan } from '@/lib/chat/key';
 import { resolveOwnKeyNotices } from '@/lib/chat/key-health';
 import { keepKeyCheck, keyCheckOf, testOwnKey } from '@/lib/chat/key-test';
-import { NOT_OPEN, simulationOpenFor } from '@/lib/simulation/read-access';
+import { CLOSED_MESSAGE, simulationClosedFor } from '@/lib/simulation/read-access';
 import { writeRefusal } from '@/lib/subscription-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getAdmin } from '../_admin';
@@ -64,8 +64,9 @@ export async function PUT(req: Request) {
     );
   }
 
-  if (!(await simulationOpenFor(organizationId))) {
-    return NextResponse.json({ error: NOT_OPEN.message, code: NOT_OPEN.code }, { status: 403 });
+  const closed = await simulationClosedFor(organizationId);
+  if (closed) {
+    return NextResponse.json({ error: CLOSED_MESSAGE[closed], code: closed }, { status: 403 });
   }
 
   let settings = (saved.data?.settings ?? null) as AiProviderSettings | null;

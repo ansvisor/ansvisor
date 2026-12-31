@@ -78,3 +78,8 @@ export function simulationAccess(
     endsAt: null,
   };
 }
+
+/** Why a workspace may not use it: never opened, or its free days ended. */
+export type ClosedCode = 'not_open' | 'free_ended';
+export const isClosed = (code: unknown): code is ClosedCode =>
+  code === 'not_open' || code === 'free_ended';

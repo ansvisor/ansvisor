@@ -6890,7 +6890,8 @@
       "simulation": "{count, plural, one {Uses # prompt} other {Uses # prompts}} of {left} left",
       "simulationOver": "{count, plural, one {Needs # prompt} other {Needs # prompts}}, {left} left: it won't start",
       "simulationUnknown": "Uses {count} of your prompts to simulate",
-      "simulationClosed": "Customer Simulation isn't open on this account: it won't start"
+      "simulationClosed": "Customer Simulation isn't open on this account: it won't start",
+      "simulationEnded": "This account's free days have ended: it won't start"
     },
     "images": {
       "question": "Which image model should I use?",
@@ -23953,7 +23954,8 @@
       "own_key": "Your own AI key doesn't work. Check it under Set-up › Reading model.",
       "spending_limit": "Your monthly spending limit is reached. An admin can raise it under Set-up › Reading model.",
       "try_first": "Try 1 prompt with your model first. Then you can run the rest together.",
-      "not_open": "Customer Simulation isn't open on your account. Write to us to use it."
+      "not_open": "Customer Simulation isn't open on your account. Write to us to use it.",
+      "free_ended": "Your free days of Customer Simulation have ended. Your results are kept. Write to us to go on."
     },
     "run": {
       "preparing": "Getting your agents ready…",
@@ -24909,8 +24911,14 @@
       }
     },
     "closed": {
-      "closed": "It isn't open on your account yet. Write to us and we'll open it.",
-      "askAdmin": "It isn't open on your account yet. Ask an admin or a manager to write to us.",
+      "not_open": {
+        "text": "It isn't open on your account yet. Write to us and we'll open it.",
+        "askAdmin": "It isn't open on your account yet. Ask an admin or a manager to write to us."
+      },
+      "free_ended": {
+        "text": "Your free days have ended. Your results are kept. Write to us to go on.",
+        "askAdmin": "Your free days have ended. Your results are kept. Ask an admin or a manager to write to us."
+      },
       "askTitle": "Open Customer Simulation",
       "askText": "Tell us how many prompts you'd like to simulate. We'll reply to the e-mail address you sign in with."
     }

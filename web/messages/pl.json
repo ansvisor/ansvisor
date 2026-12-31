@@ -6905,7 +6905,8 @@
       "simulation": "Zużyje prompty: {count}, zostało: {left}",
       "simulationOver": "Potrzebne prompty: {count}, zostało: {left}. Nie zostanie uruchomiona",
       "simulationUnknown": "Zużyje prompty do symulacji: {count}",
-      "simulationClosed": "Symulacja klientów nie jest dostępna na tym koncie. Nie zostanie uruchomiona"
+      "simulationClosed": "Symulacja klientów nie jest dostępna na tym koncie. Nie zostanie uruchomiona",
+      "simulationEnded": "Bezpłatne dni na tym koncie się skończyły. Nie zostanie uruchomiona"
     },
     "images": {
       "question": "Którego modelu obrazów użyć?",
@@ -23968,7 +23969,8 @@
       "own_key": "Twój klucz AI nie działa. Sprawdź go w Konfiguracja › Model czytający.",
       "spending_limit": "Osiągnięto miesięczny limit wydatków. Administrator może go podnieść w Konfiguracja › Model czytający.",
       "try_first": "Najpierw wypróbuj 1 prompt ze swoim modelem. Potem możesz uruchomić resztę razem.",
-      "not_open": "Symulacja klientów nie jest dostępna na Twoim koncie. Napisz do nas, aby z niej korzystać."
+      "not_open": "Symulacja klientów nie jest dostępna na Twoim koncie. Napisz do nas, aby z niej korzystać.",
+      "free_ended": "Twoje bezpłatne dni Symulacji klientów się skończyły. Twoje wyniki są zachowane. Napisz do nas, aby kontynuować."
     },
     "run": {
       "preparing": "Przygotowujemy Twoich agentów…",
@@ -24924,8 +24926,14 @@
       }
     },
     "closed": {
-      "closed": "Na Twoim koncie nie jest jeszcze dostępna. Napisz do nas, a ją włączymy.",
-      "askAdmin": "Na Twoim koncie nie jest jeszcze dostępna. Poproś administratora lub menedżera, aby do nas napisał.",
+      "not_open": {
+        "text": "Na Twoim koncie nie jest jeszcze dostępna. Napisz do nas, a ją włączymy.",
+        "askAdmin": "Na Twoim koncie nie jest jeszcze dostępna. Poproś administratora lub menedżera, aby do nas napisał."
+      },
+      "free_ended": {
+        "text": "Twoje bezpłatne dni się skończyły. Twoje wyniki są zachowane. Napisz do nas, aby kontynuować.",
+        "askAdmin": "Twoje bezpłatne dni się skończyły. Twoje wyniki są zachowane. Poproś administratora lub menedżera, aby do nas napisał."
+      },
       "askTitle": "Włącz Symulację klientów",
       "askText": "Powiedz nam, ile promptów chcesz zasymulować. Odpiszemy na adres e-mail, którym się logujesz."
     }

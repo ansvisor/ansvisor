@@ -75,7 +75,7 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *   - GET /api/simulations/:brandId/runs/:id/download?from=…: a finished run in
  *     parts, each customer's decision with it, for the file the browser makes.
  *
- * Where the workspace may not use it (access.js) each answers 403 `not_open`.
+ * Where the workspace may not use it (access.js) each answers 403 `not_open` or `free_ended`.
  * Everyone who may see the brand reads the results, without the coefficients
  * they were worked out with. A demo or stopped brand is refused before it gets here (demo-brand.js).
  * The web reads how a run stands itself, by row-level security.

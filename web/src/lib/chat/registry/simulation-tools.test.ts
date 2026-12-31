@@ -106,5 +106,11 @@ it('says the simulation is not open on this account, and starts nothing', async 
     failure: 'not_open',
     message: "Customer Simulation isn't open on this account. Write to us to use it.",
   });
+  setup.mockResolvedValue({ ok: false, failure: 'free_ended' });
+  expect(await card()).toContain("free days have ended: it won't start");
+  expect(await run.run({} as never, input as never)).toMatchObject({
+    failure: 'free_ended',
+    message: expect.stringContaining('results are kept'),
+  });
   expect(start).not.toHaveBeenCalled();
 });

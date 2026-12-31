@@ -2281,7 +2281,7 @@ describe('where the workspace may not use it', () => {
     );
 
   it('shows what it does and one button to write to us', async () => {
-    await draw('manager', <ClosedView />);
+    await draw('manager', <ClosedView why="not_open" />);
     expect(text()).toContain("It isn't open on your account yet.");
     expect([...container.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
       'Contact us',
@@ -2291,17 +2291,34 @@ describe('where the workspace may not use it', () => {
   });
 
   it('sends who may not ask to an admin', async () => {
-    await draw('analyst', <ClosedView />);
+    await draw('analyst', <ClosedView why="not_open" />);
     expect(text()).toContain('Ask an admin or a manager to write to us.');
     expect(container.querySelector('button')).toBeNull();
   });
 
+  it('says that the free days ended and the results are kept', async () => {
+    await draw('manager', <ClosedView why="free_ended" />);
+    expect(text()).toContain('Your free days have ended. Your results are kept.');
+    expect(text()).not.toContain('yet');
+    expect(button('Contact us')).toBeDefined();
+    await draw('analyst', <ClosedView why="free_ended" />);
+    expect(text()).toContain('Ask an admin or a manager to write to us.');
+  });
+
+  it('says so when they end between opening the page and Start', async () => {
+    actions.startSimulation.mockResolvedValue({ ok: false, failure: 'free_ended' });
+    await show({ data: setup() });
+    await step('Check');
+    await begin();
+    expect(text()).toContain('Your free days of Customer Simulation have ended.');
+  });
+
   it('closes when its free days end while the page is open', async () => {
-    actions.getSimulationSetup.mockResolvedValue({ ok: false, failure: 'not_open' });
+    actions.getSimulationSetup.mockResolvedValue({ ok: false, failure: 'free_ended' });
     actions.getSimulationRun.mockResolvedValue(null);
     actions.getSimulationResults.mockResolvedValue(NO_RESULTS);
     await draw('manager', <SimulationView />);
-    expect(text()).toContain("It isn't open on your account yet.");
+    expect(text()).toContain('Your free days have ended.');
   });
 });
 

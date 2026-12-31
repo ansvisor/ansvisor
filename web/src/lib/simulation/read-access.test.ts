@@ -28,7 +28,7 @@ vi.mock('@/lib/supabase/server', () => ({
     from,
   }),
 }));
-const { simulationOpen } = await import('./read-access');
+const { simulationClosed, simulationOpen } = await import('./read-access');
 
 const byHand = {
   plan: 'enterprise',
@@ -61,6 +61,10 @@ it('is open for 14 free days and closes by itself', async () => {
   expect(await simulationOpen()).toBe(true);
   state.rows.simulation_allowances = free(14.01);
   expect(await simulationOpen()).toBe(false);
+  // It says that they ended, unlike an account never opened.
+  expect(await simulationClosed()).toBe('free_ended');
+  state.rows.simulation_allowances = null;
+  expect(await simulationClosed()).toBe('not_open');
 });
 
 it('stays open on plans, trials and self-hosted servers', async () => {

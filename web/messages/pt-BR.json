@@ -6913,7 +6913,8 @@
       "simulation": "{count, plural, one {Usa # prompt} other {Usa # prompts}}, restam {left}",
       "simulationOver": "{count, plural, one {Precisa de # prompt} other {Precisa de # prompts}}, restam {left}: não será iniciada",
       "simulationUnknown": "Usa {count} dos seus prompts para simular",
-      "simulationClosed": "A Simulação de clientes não está aberta nesta conta: não será iniciada"
+      "simulationClosed": "A Simulação de clientes não está aberta nesta conta: não será iniciada",
+      "simulationEnded": "Os dias gratuitos desta conta terminaram: não será iniciada"
     },
     "images": {
       "question": "Qual modelo de imagem devo usar?",
@@ -23976,7 +23977,8 @@
       "own_key": "Sua chave de IA não funciona. Confira em Configuração › Modelo de leitura.",
       "spending_limit": "Seu limite de gasto mensal foi atingido. Um administrador pode aumentá-lo em Configuração › Modelo de leitura.",
       "try_first": "Teste primeiro 1 prompt com seu modelo. Depois você pode rodar o restante de uma vez.",
-      "not_open": "A Simulação de clientes não está aberta na sua conta. Fale conosco para usá-la."
+      "not_open": "A Simulação de clientes não está aberta na sua conta. Fale conosco para usá-la.",
+      "free_ended": "Seus dias gratuitos da Simulação de clientes terminaram. Seus resultados estão guardados. Fale conosco para continuar."
     },
     "run": {
       "preparing": "Preparando seus agentes…",
@@ -24932,8 +24934,14 @@
       }
     },
     "closed": {
-      "closed": "Ela ainda não está aberta na sua conta. Fale conosco e nós a abriremos.",
-      "askAdmin": "Ela ainda não está aberta na sua conta. Peça a um administrador ou gerente para falar conosco.",
+      "not_open": {
+        "text": "Ela ainda não está aberta na sua conta. Fale conosco e nós a abriremos.",
+        "askAdmin": "Ela ainda não está aberta na sua conta. Peça a um administrador ou gerente para falar conosco."
+      },
+      "free_ended": {
+        "text": "Seus dias gratuitos terminaram. Seus resultados estão guardados. Fale conosco para continuar.",
+        "askAdmin": "Seus dias gratuitos terminaram. Seus resultados estão guardados. Peça a um administrador ou gerente para falar conosco."
+      },
       "askTitle": "Abrir a Simulação de clientes",
       "askText": "Diga quantos prompts você quer simular. Responderemos ao e-mail com que você entra na conta."
     }

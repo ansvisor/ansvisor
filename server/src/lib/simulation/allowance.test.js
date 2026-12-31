@@ -152,6 +152,15 @@ it('refuses a closed account, and holds nothing for it', async () => {
   const run = { orgId: 'o1', brandId: 'b1', runId: 'r3', prompts: 1 };
   expect(await holdPrompts(run, { db })).toBe(false);
   expect(db.rpc).not.toHaveBeenCalled();
+  const from = new Date(Date.now() - FREE_DAYS * DAY).toISOString();
+  db.tables.simulation_allowances = [
+    { organization_id: 'o1', monthly_prompts: 10, free_from: from },
+  ];
+  await expect(assertOpen('o1', { db })).rejects.toMatchObject({
+    code: 'free_ended',
+    status: 403,
+    message: expect.stringContaining('results are kept'),
+  });
   cloud.on = false;
   await expect(assertOpen('o1', { db })).resolves.toBeUndefined();
 });

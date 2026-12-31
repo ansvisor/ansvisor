@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { simulationEnabled } from '@/lib/simulation/flag';
-import { simulationOpen } from '@/lib/simulation/read-access';
+import { simulationClosed } from '@/lib/simulation/read-access';
 import { ClosedView } from './_closed';
 import { SimulationView } from './_view';
 
@@ -13,5 +13,6 @@ export const dynamic = 'force-dynamic';
  */
 export default async function SimulationPage() {
   if (!simulationEnabled()) notFound();
-  return (await simulationOpen()) ? <SimulationView /> : <ClosedView />;
+  const closed = await simulationClosed();
+  return closed ? <ClosedView why={closed} /> : <SimulationView />;
 }

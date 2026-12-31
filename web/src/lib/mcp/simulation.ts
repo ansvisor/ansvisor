@@ -10,7 +10,7 @@ import { journeyQuery, type JourneyResult, type JourneySide } from '@/lib/simula
 import { readPages } from '@/lib/simulation/page-facts';
 import { readAnswerPath } from '@/lib/simulation/read-answer-path';
 import { readJourney } from '@/lib/simulation/read-journey';
-import { NOT_OPEN, simulationOpenFor } from '@/lib/simulation/read-access';
+import { CLOSED_MESSAGE, simulationClosedFor } from '@/lib/simulation/read-access';
 import type { ResultRow, ResultStage, SimulationResults } from '@/lib/simulation/results';
 import { CUSTOMERS, hasAnswers, type SimulationSetup } from '@/lib/simulation/setup';
 import { askedStart, trackedIn } from '@/lib/simulation/start';
@@ -94,7 +94,8 @@ async function read<T>(auth: McpAuthContext, brandId: string, path: string): Pro
  */
 async function mayUse(auth: McpAuthContext, brandId: string): Promise<boolean> {
   if (!(await brandAllowed(auth, brandId))) return false;
-  if (!(await simulationOpenFor(auth.organizationId))) throw new Error(NOT_OPEN.message);
+  const closed = await simulationClosedFor(auth.organizationId);
+  if (closed) throw new Error(CLOSED_MESSAGE[closed]);
   return true;
 }
 

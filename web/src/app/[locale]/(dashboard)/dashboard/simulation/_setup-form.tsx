@@ -31,6 +31,7 @@ import {
 import { estimateOf, isBroken, promptToTry, startOf } from '@/lib/simulation/reader';
 import { countPrompts, countriesOf } from '@/lib/simulation/unit';
 import { cn } from '@/lib/utils';
+import { isClosed } from '@/lib/simulation/access';
 import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
 import { Choice } from './_choice';
@@ -179,7 +180,8 @@ export function SetupForm({
     failure === 'limit' ||
     failure === 'own_key' ||
     failure === 'spending_limit' ||
-    failure === 'try_first'
+    failure === 'try_first' ||
+    isClosed(failure)
       ? t(`startFailed.${failure}`)
       : failure && tFailure(failure);
   // In one country, as most are, none is named.

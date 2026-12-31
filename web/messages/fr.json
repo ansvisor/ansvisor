@@ -6915,7 +6915,8 @@
       "simulation": "{count, plural, one {Utilise # prompt} other {Utilise # prompts}}, il en reste {left}",
       "simulationOver": "{count, plural, one {Nécessite # prompt} other {Nécessite # prompts}}, il en reste {left} : lancement impossible",
       "simulationUnknown": "Utilise {count} de vos prompts à simuler",
-      "simulationClosed": "La Simulation de clients n’est pas ouverte sur ce compte : lancement impossible"
+      "simulationClosed": "La Simulation de clients n’est pas ouverte sur ce compte : lancement impossible",
+      "simulationEnded": "Les jours gratuits de ce compte sont terminés : lancement impossible"
     },
     "images": {
       "question": "Quel modèle d'image dois-je utiliser ?",
@@ -23978,7 +23979,8 @@
       "own_key": "Votre clé d'IA ne fonctionne pas. Vérifiez-la dans Configuration › Modèle de lecture.",
       "spending_limit": "Votre limite de dépenses mensuelle est atteinte. Un administrateur peut l'augmenter dans Configuration › Modèle de lecture.",
       "try_first": "Essayez d'abord 1 prompt avec votre modèle. Vous pourrez ensuite lancer le reste ensemble.",
-      "not_open": "La Simulation de clients n’est pas ouverte sur votre compte. Écrivez-nous pour l’utiliser."
+      "not_open": "La Simulation de clients n’est pas ouverte sur votre compte. Écrivez-nous pour l’utiliser.",
+      "free_ended": "Vos jours gratuits de Simulation de clients sont terminés. Vos résultats sont conservés. Écrivez-nous pour continuer."
     },
     "run": {
       "preparing": "Préparation de vos agents…",
@@ -24934,8 +24936,14 @@
       }
     },
     "closed": {
-      "closed": "Elle n’est pas encore ouverte sur votre compte. Écrivez-nous et nous l’ouvrirons.",
-      "askAdmin": "Elle n’est pas encore ouverte sur votre compte. Demandez à un administrateur ou à un gestionnaire de nous écrire.",
+      "not_open": {
+        "text": "Elle n’est pas encore ouverte sur votre compte. Écrivez-nous et nous l’ouvrirons.",
+        "askAdmin": "Elle n’est pas encore ouverte sur votre compte. Demandez à un administrateur ou à un gestionnaire de nous écrire."
+      },
+      "free_ended": {
+        "text": "Vos jours gratuits sont terminés. Vos résultats sont conservés. Écrivez-nous pour continuer.",
+        "askAdmin": "Vos jours gratuits sont terminés. Vos résultats sont conservés. Demandez à un administrateur ou à un gestionnaire de nous écrire."
+      },
       "askTitle": "Ouvrir la Simulation de clients",
       "askText": "Dites-nous combien de prompts vous voulez simuler. Nous répondrons à l’adresse e-mail avec laquelle vous vous connectez."
     }

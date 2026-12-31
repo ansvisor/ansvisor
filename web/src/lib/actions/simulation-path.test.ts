@@ -35,7 +35,6 @@ vi.mock('@/lib/simulation/flag', () => ({ simulationEnabled: enabled }));
 vi.mock('@/lib/citations/site-roles', () => ({ readSiteRoles: async () => new Map() }));
 const open = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@/lib/simulation/read-access', () => ({
-  NOT_OPEN: { code: 'not_open', message: 'not open' },
   simulationOpen: open,
 }));
 const { getAnswerPath, getPathSuggestions } = await import('./simulation-path');

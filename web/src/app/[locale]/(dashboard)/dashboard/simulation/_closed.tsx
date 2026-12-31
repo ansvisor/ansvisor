@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useUserRole } from '@/hooks/use-user-role';
+import type { ClosedCode } from '@/lib/simulation/access';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AskForMoreButton } from './_ask-for-more';
 
-/** What it does, and whom to write to: for a workspace that may not use it yet. */
-export function ClosedCard() {
+/** What it does, and whom to write to: for a workspace that may not use it yet, or whose free days ended. */
+export function ClosedCard({ why }: { why: ClosedCode }) {
   const t = useTranslations('simulation.closed');
   const tPage = useTranslations('simulation');
   const brandId = useBrandStore((s) => s.activeBrandId);
@@ -15,7 +16,7 @@ export function ClosedCard() {
   return (
     <div className="max-w-xl space-y-4 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
       <p>{tPage('subtitle')}</p>
-      <p className="text-muted-foreground">{t(canManage ? 'closed' : 'askAdmin')}</p>
+      <p className="text-muted-foreground">{t(`${why}.${canManage ? 'text' : 'askAdmin'}`)}</p>
       {canManage && brandId && (
         <AskForMoreButton brandId={brandId} words={{ title: t('askTitle'), text: t('askText') }} />
       )}
@@ -23,14 +24,14 @@ export function ClosedCard() {
   );
 }
 
-export function ClosedView() {
+export function ClosedView({ why }: { why: ClosedCode }) {
   const t = useTranslations('simulation');
   return (
     <div className="space-y-6">
       <HeaderWithAiUsage>
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
       </HeaderWithAiUsage>
-      <ClosedCard />
+      <ClosedCard why={why} />
     </div>
   );
 }

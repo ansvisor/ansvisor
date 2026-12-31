@@ -6911,7 +6911,8 @@
       "simulation": "{count, plural, one {Gebruikt # prompt} other {Gebruikt # prompts}}, nog {left} over",
       "simulationOver": "{count, plural, one {Heeft # prompt nodig} other {Heeft # prompts nodig}}, nog {left} over: start niet",
       "simulationUnknown": "Gebruikt {count} van uw prompts om te simuleren",
-      "simulationClosed": "Klantsimulatie staat niet open voor dit account: start niet"
+      "simulationClosed": "Klantsimulatie staat niet open voor dit account: start niet",
+      "simulationEnded": "De gratis dagen van dit account zijn voorbij: start niet"
     },
     "images": {
       "question": "Welk afbeeldingsmodel moet ik gebruiken?",
@@ -23974,7 +23975,8 @@
       "own_key": "Je eigen AI-sleutel werkt niet. Controleer hem bij Instellen › Leesmodel.",
       "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel.",
       "try_first": "Probeer eerst 1 prompt met je model. Daarna kun je de rest samen starten.",
-      "not_open": "Klantsimulatie staat niet open voor uw account. Schrijf ons om het te gebruiken."
+      "not_open": "Klantsimulatie staat niet open voor uw account. Schrijf ons om het te gebruiken.",
+      "free_ended": "Uw gratis dagen van Klantsimulatie zijn voorbij. Uw resultaten blijven bewaard. Schrijf ons om verder te gaan."
     },
     "run": {
       "preparing": "Uw agents worden klaargemaakt…",
@@ -24930,8 +24932,14 @@
       }
     },
     "closed": {
-      "closed": "Het staat nog niet open voor uw account. Schrijf ons, dan zetten we het open.",
-      "askAdmin": "Het staat nog niet open voor uw account. Vraag een beheerder of manager om ons te schrijven.",
+      "not_open": {
+        "text": "Het staat nog niet open voor uw account. Schrijf ons, dan zetten we het open.",
+        "askAdmin": "Het staat nog niet open voor uw account. Vraag een beheerder of manager om ons te schrijven."
+      },
+      "free_ended": {
+        "text": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Schrijf ons om verder te gaan.",
+        "askAdmin": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Vraag een beheerder of manager om ons te schrijven."
+      },
       "askTitle": "Klantsimulatie openzetten",
       "askText": "Laat weten hoeveel prompts u wilt simuleren. We antwoorden op het e-mailadres waarmee u inlogt."
     }

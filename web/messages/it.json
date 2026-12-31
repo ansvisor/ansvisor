@@ -6911,7 +6911,8 @@
       "simulation": "Usa {count} prompt, ne restano {left}",
       "simulationOver": "Richiede {count} prompt, ne restano {left}: non verrà avviata",
       "simulationUnknown": "Usa {count} dei tuoi prompt da simulare",
-      "simulationClosed": "La Simulazione clienti non è attiva su questo account: non verrà avviata"
+      "simulationClosed": "La Simulazione clienti non è attiva su questo account: non verrà avviata",
+      "simulationEnded": "I giorni gratuiti di questo account sono finiti: non verrà avviata"
     },
     "images": {
       "question": "Quale modello di immagini dovrei usare?",
@@ -23974,7 +23975,8 @@
       "own_key": "La tua chiave di IA non funziona. Controllala in Configurazione › Modello di lettura.",
       "spending_limit": "Hai raggiunto il limite di spesa mensile. Un amministratore può alzarlo in Configurazione › Modello di lettura.",
       "try_first": "Prova prima 1 prompt con il tuo modello. Poi potrai avviare il resto insieme.",
-      "not_open": "La Simulazione clienti non è attiva sul tuo account. Scrivici per usarla."
+      "not_open": "La Simulazione clienti non è attiva sul tuo account. Scrivici per usarla.",
+      "free_ended": "I tuoi giorni gratuiti della Simulazione clienti sono finiti. I tuoi risultati restano salvati. Scrivici per continuare."
     },
     "run": {
       "preparing": "Stiamo preparando i tuoi agenti…",
@@ -24930,8 +24932,14 @@
       }
     },
     "closed": {
-      "closed": "Non è ancora attiva sul tuo account. Scrivici e la attiveremo.",
-      "askAdmin": "Non è ancora attiva sul tuo account. Chiedi a un amministratore o a un gestore di scriverci.",
+      "not_open": {
+        "text": "Non è ancora attiva sul tuo account. Scrivici e la attiveremo.",
+        "askAdmin": "Non è ancora attiva sul tuo account. Chiedi a un amministratore o a un gestore di scriverci."
+      },
+      "free_ended": {
+        "text": "I tuoi giorni gratuiti sono finiti. I tuoi risultati restano salvati. Scrivici per continuare.",
+        "askAdmin": "I tuoi giorni gratuiti sono finiti. I tuoi risultati restano salvati. Chiedi a un amministratore o a un gestore di scriverci."
+      },
       "askTitle": "Attivare la Simulazione clienti",
       "askText": "Dicci quanti prompt vuoi simulare. Risponderemo all’indirizzo e-mail con cui accedi."
     }

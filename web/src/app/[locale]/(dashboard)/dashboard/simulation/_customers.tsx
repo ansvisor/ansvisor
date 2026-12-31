@@ -29,6 +29,7 @@ import {
   type CustomerGroup,
   type CustomerGroups,
 } from '@/lib/simulation/customers';
+import { isClosed } from '@/lib/simulation/access';
 import { Choice } from './_choice';
 import { CustomerForm } from './_customer-form';
 
@@ -53,6 +54,7 @@ function Group({
   onForgotten: () => void;
 }) {
   const t = useTranslations('simulation.people');
+  const tPage = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
   const tReadOnly = useTranslations('readOnly.actions');
   const format = useFormatter();
@@ -181,7 +183,9 @@ function Group({
         <p role="alert" className="text-destructive">
           {failure === 'changed' || failure === 'invalid' || failure === 'not_found'
             ? t(`failed.${failure}`)
-            : tFailure(failure)}
+            : isClosed(failure)
+              ? tPage(`startFailed.${failure}`)
+              : tFailure(failure)}
         </p>
       )}
       {editing === null && (

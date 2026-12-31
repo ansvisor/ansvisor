@@ -54,10 +54,10 @@ const [answerPath, journey] = vi.hoisted(() => [vi.fn(), vi.fn()]);
 vi.mock('@/lib/simulation/read-answer-path', () => ({ readAnswerPath: answerPath }));
 vi.mock('@/lib/simulation/read-journey', () => ({ readJourney: journey }));
 
-const open = vi.hoisted(() => vi.fn());
+const closed = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/simulation/read-access', async (original) => ({
   ...(await original<typeof import('@/lib/simulation/read-access')>()),
-  simulationOpenFor: open,
+  simulationClosedFor: closed,
 }));
 
 const sim = await import('./simulation');
@@ -120,7 +120,7 @@ beforeEach(() => {
   vi.stubEnv('SIMULATION_ENABLED', 'true');
   vi.resetAllMocks();
   allowed.mockResolvedValue(true);
-  open.mockResolvedValue(true);
+  closed.mockResolvedValue(null);
   latest.run = null;
   latest.asked = [];
   latest.regions = ['TR'];
@@ -493,7 +493,7 @@ describe('the tools', () => {
 });
 
 it('refuses every read and the start where the simulation is not open', async () => {
-  open.mockResolvedValue(false);
+  closed.mockResolvedValue('not_open');
   const at = { brandId: BRAND, promptId: P1 };
   for (const call of [
     () => sim.getSimulationResultsFor(auth, at),
@@ -503,7 +503,9 @@ it('refuses every read and the start where the simulation is not open', async ()
     () => sim.runSimulationFor(auth, { brandId: BRAND, promptIds: [P1] }),
   ])
     await expect(call()).rejects.toThrow("isn't open on this account");
-  expect(open).toHaveBeenCalledWith('org-1');
+  expect(closed).toHaveBeenCalledWith('org-1');
+  closed.mockResolvedValue('free_ended');
+  await expect(sim.listSimulationsFor(auth, at)).rejects.toThrow('results are kept');
   expect(api).not.toHaveBeenCalled();
   expect(latest.asked).toEqual([]);
 });

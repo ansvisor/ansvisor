@@ -6903,7 +6903,8 @@
       "simulation": "{count} prompt hakkı kullanır, {left} kaldı",
       "simulationOver": "{count} prompt hakkı gerekiyor, {left} kaldı: başlatılamıyor",
       "simulationUnknown": "Simülasyon hakkınızdan {count} prompt kullanır",
-      "simulationClosed": "Müşteri Simülasyonu bu hesapta açık değil: başlatılamıyor"
+      "simulationClosed": "Müşteri Simülasyonu bu hesapta açık değil: başlatılamıyor",
+      "simulationEnded": "Bu hesabın ücretsiz günleri bitti: başlatılamıyor"
     },
     "images": {
       "question": "Hangi görsel modelini kullanmalıyım?",
@@ -23966,7 +23967,8 @@
       "own_key": "Kendi AI anahtarınız çalışmıyor. Kurulum › Okuyan model altında kontrol edin.",
       "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir.",
       "try_first": "Önce seçtiğiniz modelle 1 prompt deneyin. Sonra kalanını birlikte çalıştırabilirsiniz.",
-      "not_open": "Müşteri Simülasyonu hesabınızda açık değil. Kullanmak için bize yazın."
+      "not_open": "Müşteri Simülasyonu hesabınızda açık değil. Kullanmak için bize yazın.",
+      "free_ended": "Müşteri Simülasyonu için ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Devam etmek için bize yazın."
     },
     "run": {
       "preparing": "Agentlarınız hazırlanıyor…",
@@ -24922,8 +24924,14 @@
       }
     },
     "closed": {
-      "closed": "Hesabınızda henüz açık değil. Bize yazın, açalım.",
-      "askAdmin": "Hesabınızda henüz açık değil. Bir admin veya yönetici bize yazabilir.",
+      "not_open": {
+        "text": "Hesabınızda henüz açık değil. Bize yazın, açalım.",
+        "askAdmin": "Hesabınızda henüz açık değil. Bir admin veya yönetici bize yazabilir."
+      },
+      "free_ended": {
+        "text": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Devam etmek için bize yazın.",
+        "askAdmin": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bir admin veya yönetici bize yazabilir."
+      },
       "askTitle": "Müşteri Simülasyonu’nu açtırın",
       "askText": "Kaç prompt simüle etmek istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız."
     }
