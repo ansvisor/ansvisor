@@ -23904,7 +23904,7 @@
   },
   "simulation": {
     "title": "Customer Simulation",
-    "subtitle": "Your customer personas (agents) read real AI answers. See whom they pick and why.",
+    "subtitle": "Pick prompts and let agents read the AI answers. See whom they pick, then fill in what's missing.",
     "loadFailed": "The simulation can't be read right now.",
     "retry": "Try again",
     "managersOnly": "Ask an admin or a manager to start a simulation.",
@@ -23970,7 +23970,10 @@
       "customers": "Personas",
       "whatIf": "What if?",
       "history": "Simulated",
-      "map": "Journey map"
+      "map": "Journey map",
+      "new": "New simulation",
+      "summary": "Summary",
+      "suggestions": "Suggestions"
     },
     "results": {
       "none": "No results yet.",
@@ -24065,15 +24068,13 @@
         "otherMoney": "Other or unclear currency"
       },
       "views": {
-        "label": "How to look at the results",
+        "label": "Show",
         "prompts": "Prompts",
-        "promptsHint": "Each prompt on its own",
         "topics": "Topics",
-        "topicsHint": "A topic's average",
         "personas": "Personas",
-        "personasHint": "Who picks you?",
         "pages": "Your pages",
-        "pagesHint": "Which page did AI use?"
+        "topicsHint": "A topic's average",
+        "personasHint": "Who picks you?"
       },
       "headlineHelp": "Each agent decides once for every prompt on every AI platform.",
       "sort": {
@@ -24132,7 +24133,15 @@
       "countryLabel": "Country",
       "countryHelp": "Each country has its own AI answers. That's why its results stand alone and are never averaged with another country's.",
       "empty": "No result: {count}. We had no AI answers we could use for these, so they weren't counted.",
-      "otherMoney": "Some prices in the AI answers aren't clearly in the country's own currency. We don't convert or guess, so those prices count as not known."
+      "otherMoney": "Some prices in the AI answers aren't clearly in the country's own currency. We don't convert or guess, so those prices count as not known.",
+      "you": "You",
+      "others": "Other competitors",
+      "learnWhy": "Learn why",
+      "searchTopics": "Search topics",
+      "noMatch": "Nothing found.",
+      "showing": "Showing {count, number} of {total, number}.",
+      "seeAll": "See all",
+      "allOf": "Results › All"
     },
     "people": {
       "general": "General",
@@ -24147,7 +24156,7 @@
       "editOne": "Edit {name}",
       "remove": "Delete",
       "removeOne": "Delete {name}",
-      "add": "Add persona",
+      "add": "Create new persona",
       "again": "Make again",
       "againAsk": "Delete these personas and make new ones?",
       "againText": "Your changes to them are lost. New personas are made the next time you start a simulation that needs them.",
@@ -24409,9 +24418,9 @@
     "pickPrompt": "Pick at least one prompt.",
     "steps": {
       "label": "Steps of the set-up",
-      "prompts": "Prompts",
-      "platforms": "AI platforms",
-      "personas": "Personas",
+      "prompts": "Pick prompts",
+      "platforms": "Pick AI platforms",
+      "personas": "Pick personas",
       "start": "Start",
       "check": "Check it",
       "made": "Made when you start",
@@ -24419,7 +24428,7 @@
       "promptsCounted": "{prompts, plural, one {# prompt} other {# prompts}}, counts as {count, number}",
       "platformCount": "{count, plural, one {# platform} other {# platforms}}",
       "personaCount": "{count, plural, one {# persona} other {# personas}}",
-      "next": "Next: {step}",
+      "next": "Next",
       "back": "Back"
     },
     "prompts": {
@@ -24467,7 +24476,6 @@
       "first": "We make your personas from these prompts when you start. None is a real person. Then you can change them and pick who reads.",
       "search": "Search personas",
       "picked": "{count} of {total} personas picked",
-      "change": "Add or change",
       "only": "Only {topic}",
       "others": "Topics without their own",
       "every": "Every topic",
@@ -24528,7 +24536,19 @@
         "no": "This page says you don't have this: {needs}.",
         "unsure": "We couldn't tell whether this page says it: {needs}. Check it yourself.",
         "yes": "Already on this page: {needs}. Make it easier to find."
-      }
+      },
+      "verbs": {
+        "add": "Add",
+        "clear": "Clarify",
+        "check": "Check",
+        "write": "Write",
+        "list": "Get listed"
+      },
+      "failed": "The article and site suggestions can't be read right now.",
+      "empty": "No suggestions came out of this simulation.",
+      "articleHelp": "For prompts that leave you out and that no page of yours fits. One article for each topic.",
+      "siteHelp": "Sites the AI answers use as a source for prompts that leave you out, from the last 30 days.",
+      "looked": "For articles and sites we looked at {count, plural, one {the # prompt} other {the # prompts}} missing you on the most AI platforms. {left, plural, one {# more prompt leaves} other {# more prompts leave}} you out."
     },
     "compare": {
       "start": "Compare with the one before",
@@ -24554,11 +24574,6 @@
       },
       "nothing": "Every AI platform you picked says more than your name here.",
       "nothingNext": "There is nothing to do on this screen. Pick another prompt.",
-      "list": {
-        "title": "Prompts that leave you out",
-        "help": "At least one of the AI platforms you picked doesn't name you in its answers.",
-        "all": "Show all {count}"
-      },
       "card": {
         "questions": "What people ask next",
         "questionsCount": "{count, plural, one {# question} other {# questions}}",

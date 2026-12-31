@@ -1,14 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -19,37 +12,25 @@ import {
 } from '@/components/ui/table';
 import { platformLabel } from '@/config/platform-labels';
 import {
-  sortPrompts,
-  type PromptSort,
+  mostToGain,
+  type PromptLayout,
   type QuestionResult,
   type ResultRow,
-  type ResultStage,
 } from '@/lib/simulation/results';
 import { Change, type Changes } from './_compare';
-import { Choice } from './_choice';
 import { PlatformRows } from './_platform-rows';
-import {
-  Line,
-  PromptScope,
-  ResultCard,
-  ShareButton,
-  TableOrList,
-  usePercent,
-} from './_result-parts';
-
-const SORTS: PromptSort[] = ['weakest', 'strongest', 'name'];
-const LAYOUTS = ['table', 'detailed'] as const;
+import { Line, PromptScope, ShareButton, TableOrList, usePercent } from './_result-parts';
 
 /** Each prompt on its own: a table of numbers, or each platform's page and main reason. */
 export function PromptsView({
-  stage,
   questions,
+  layout,
   platforms,
   onOpen,
   changes,
 }: {
-  stage: ResultStage;
   questions: QuestionResult[];
+  layout: PromptLayout;
   platforms: string[];
   onOpen: (id: string) => void;
   /** Against each prompt's result before, while they are compared. */
@@ -57,10 +38,6 @@ export function PromptsView({
 }) {
   const t = useTranslations('simulation.results');
   const percent = usePercent();
-  const [sort, setSort] = useState<PromptSort>('weakest');
-  const [layout, setLayout] = useState<(typeof LAYOUTS)[number]>('table');
-  const sorted = sortPrompts(questions, sort);
-  const sorts = SORTS.map((value) => ({ value, label: t(`sort.${value}`) }));
 
   const rivalOf = (q: QuestionResult) =>
     q.rival
@@ -85,6 +62,19 @@ export function PromptsView({
     </>
   );
 
+  /** To the platform with the most to win. */
+  const open = (q: QuestionResult) => (
+    <Button
+      variant="outline"
+      size="sm"
+      data-card-image="skip"
+      aria-label={t('openOne', { name: q.text })}
+      onClick={() => onOpen(mostToGain([...q.byPlatform.values()]).id)}
+    >
+      {t('open')}
+    </Button>
+  );
+
   const table = (
     <Table scrollHint>
       <TableHeader>
@@ -96,10 +86,13 @@ export function PromptsView({
             </TableHead>
           ))}
           <TableHead className="min-w-40">{t('rivalColumn')}</TableHead>
+          <TableHead>
+            <span className="sr-only">{t('open')}</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {sorted.map((q) => (
+        {questions.map((q) => (
           <TableRow key={q.key}>
             <TableCell className="break-words whitespace-normal">
               <bdi>{q.text}</bdi>
@@ -114,6 +107,7 @@ export function PromptsView({
               );
             })}
             <TableCell className="whitespace-normal">{rivalOf(q)}</TableCell>
+            <TableCell className="text-end">{open(q)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -121,7 +115,7 @@ export function PromptsView({
   );
   const list = (
     <ul className="divide-y">
-      {sorted.map((q) => (
+      {questions.map((q) => (
         <li key={q.key} className="space-y-2 py-3 first:pt-0 last:pb-0">
           <p className="font-medium break-words">
             <bdi>{q.text}</bdi>
@@ -146,7 +140,7 @@ export function PromptsView({
   );
   const detailed = (
     <ul className="@container space-y-5">
-      {sorted.map((q) => (
+      {questions.map((q) => (
         <li key={q.key} className="space-y-2">
           <p className="font-medium break-words">
             <bdi>{q.text}</bdi>
@@ -162,38 +156,5 @@ export function PromptsView({
     </ul>
   );
 
-  return (
-    <ResultCard image="simulation-results" title={t(`${stage}.question`)} hint={t('tableHelp')}>
-      <div
-        className="mb-4 flex flex-wrap items-center justify-between gap-2"
-        data-card-image="skip"
-      >
-        <Select items={sorts} value={sort} onValueChange={(next) => next && setSort(next)}>
-          <SelectTrigger className="pe-3" aria-label={t('sort.label')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {sorts.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div role="group" aria-label={t('layout.label')} className="flex gap-1.5">
-          {LAYOUTS.map((id) => (
-            <Choice
-              key={id}
-              on={id === layout}
-              onClick={() => setLayout(id)}
-              className="px-2.5 py-1"
-            >
-              {t(`layout.${id}`)}
-            </Choice>
-          ))}
-        </div>
-      </div>
-      {layout === 'table' ? <TableOrList table={table} list={list} /> : detailed}
-    </ResultCard>
-  );
+  return layout === 'table' ? <TableOrList table={table} list={list} /> : detailed;
 }

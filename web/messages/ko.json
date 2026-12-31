@@ -23900,7 +23900,7 @@
   },
   "simulation": {
     "title": "고객 시뮬레이션",
-    "subtitle": "고객 페르소나(에이전트)가 실제 AI 답변을 읽습니다. 누구를 왜 선택하는지 확인하세요.",
+    "subtitle": "프롬프트를 고르면 에이전트가 AI 답변을 읽습니다. 누구를 선택하는지 보고 부족한 점을 채우세요.",
     "loadFailed": "지금은 시뮬레이션을 불러올 수 없습니다.",
     "retry": "다시 시도",
     "managersOnly": "관리자 또는 매니저에게 시뮬레이션 시작을 요청하세요.",
@@ -23966,7 +23966,10 @@
       "customers": "페르소나",
       "whatIf": "만약 달라진다면?",
       "history": "완료됨",
-      "map": "여정 지도"
+      "map": "여정 지도",
+      "new": "새 시뮬레이션",
+      "summary": "요약",
+      "suggestions": "제안"
     },
     "results": {
       "none": "아직 결과가 없습니다.",
@@ -24061,15 +24064,13 @@
         "otherMoney": "다른 통화 또는 불분명한 통화"
       },
       "views": {
-        "label": "결과 보는 방법",
+        "label": "보기",
         "prompts": "프롬프트",
-        "promptsHint": "프롬프트 하나씩",
         "topics": "토픽",
-        "topicsHint": "토픽의 평균",
         "personas": "페르소나",
-        "personasHint": "누가 우리를 선택하나요?",
         "pages": "내 페이지",
-        "pagesHint": "AI가 어떤 페이지를 썼나요?"
+        "topicsHint": "토픽의 평균",
+        "personasHint": "누가 우리를 선택하나요?"
       },
       "headlineHelp": "에이전트는 AI 플랫폼마다, 프롬프트마다 한 번씩 결정합니다.",
       "sort": {
@@ -24128,7 +24129,15 @@
       "countryLabel": "국가",
       "countryHelp": "국가마다 AI 답변이 다릅니다. 그래서 결과를 따로 보여 주며 다른 국가와 평균을 내지 않습니다.",
       "empty": "결과 없음: {count}개. 사용할 수 있는 AI 답변이 없어서 세지 않았습니다.",
-      "otherMoney": "AI 답변의 일부 가격은 해당 국가의 통화인지 분명하지 않습니다. 환산하거나 추측하지 않으므로 이런 가격은 알 수 없는 것으로 처리합니다."
+      "otherMoney": "AI 답변의 일부 가격은 해당 국가의 통화인지 분명하지 않습니다. 환산하거나 추측하지 않으므로 이런 가격은 알 수 없는 것으로 처리합니다.",
+      "you": "우리 브랜드",
+      "others": "기타 경쟁사",
+      "learnWhy": "이유 알아보기",
+      "searchTopics": "토픽 검색",
+      "noMatch": "찾은 결과가 없습니다.",
+      "showing": "{total, number}개 중 {count, number}개 표시 중입니다.",
+      "seeAll": "모두 보기",
+      "allOf": "결과 › 전체"
     },
     "people": {
       "general": "일반",
@@ -24143,7 +24152,7 @@
       "editOne": "{name} 수정",
       "remove": "삭제",
       "removeOne": "{name} 삭제",
-      "add": "페르소나 추가",
+      "add": "새 페르소나 만들기",
       "again": "다시 만들기",
       "againAsk": "이 페르소나들을 삭제하고 새로 만들까요?",
       "againText": "변경한 내용은 사라집니다. 새 페르소나는 필요한 시뮬레이션을 다음에 시작할 때 만들어집니다.",
@@ -24405,17 +24414,17 @@
     "pickPrompt": "프롬프트를 하나 이상 선택하세요.",
     "steps": {
       "label": "설정 단계",
-      "prompts": "프롬프트",
-      "platforms": "AI 플랫폼",
-      "personas": "페르소나",
-      "start": "시작",
+      "prompts": "프롬프트 고르기",
+      "platforms": "AI 플랫폼 고르기",
+      "personas": "페르소나 고르기",
+      "start": "시작하기",
       "check": "확인하세요",
       "made": "시작할 때 만들어짐",
       "promptCount": "{count, plural, other {프롬프트 #개}}",
       "promptsCounted": "{prompts, plural, other {프롬프트 #개}}, {count, number}개로 계산",
       "platformCount": "{count, plural, other {플랫폼 #개}}",
       "personaCount": "{count, plural, other {페르소나 #개}}",
-      "next": "다음: {step}",
+      "next": "다음",
       "back": "뒤로"
     },
     "prompts": {
@@ -24463,7 +24472,6 @@
       "first": "시작하면 이 프롬프트들을 바탕으로 페르소나를 만듭니다. 실존 인물은 없습니다. 이후 수정하거나 누가 읽을지 고를 수 있습니다.",
       "search": "페르소나 검색",
       "picked": "페르소나 {total}개 중 {count}개 선택됨",
-      "change": "추가 또는 변경",
       "only": "{topic}만",
       "others": "전용 페르소나가 없는 토픽",
       "every": "모든 토픽",
@@ -24524,7 +24532,19 @@
         "no": "이 페이지에서 없다고 하는 내용: {needs}.",
         "unsure": "이 페이지에 있는지 확실하지 않은 내용: {needs}. 직접 확인하세요.",
         "yes": "이미 이 페이지에 있는 내용: {needs}. 더 쉽게 찾을 수 있게 하세요."
-      }
+      },
+      "verbs": {
+        "add": "추가",
+        "clear": "명확히",
+        "check": "확인",
+        "write": "작성",
+        "list": "등재"
+      },
+      "failed": "지금은 글과 사이트 제안을 읽을 수 없습니다.",
+      "empty": "이 시뮬레이션에서 나온 제안이 없습니다.",
+      "articleHelp": "브랜드가 언급되지 않고 맞는 페이지도 없는 프롬프트를 위한 글입니다. 토픽마다 글 하나입니다.",
+      "siteHelp": "브랜드가 언급되지 않는 프롬프트에서 최근 30일 동안 AI 답변이 출처로 쓴 사이트입니다.",
+      "looked": "글과 사이트 제안을 위해 가장 많은 AI 플랫폼에서 브랜드가 빠진 프롬프트 {count, number}개를 살펴봤습니다. 브랜드가 언급되지 않는 프롬프트가 {left, number}개 더 있습니다."
     },
     "compare": {
       "start": "이전 결과와 비교",
@@ -24550,11 +24570,6 @@
       },
       "nothing": "선택한 모든 AI 플랫폼이 여기서 내 이름 이상의 내용을 말합니다.",
       "nothingNext": "이 화면에서 할 일은 없습니다. 다른 Prompt를 선택하세요.",
-      "list": {
-        "title": "내 이름이 나오지 않는 Prompt",
-        "help": "선택한 AI 플랫폼 중 하나 이상이 답변에서 나를 언급하지 않습니다.",
-        "all": "{count}개 모두 보기"
-      },
       "card": {
         "questions": "사람들이 다음에 묻는 것",
         "questionsCount": "{count, plural, other {질문 #개}}",

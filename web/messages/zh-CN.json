@@ -23873,7 +23873,7 @@
   },
   "simulation": {
     "title": "客户模拟",
-    "subtitle": "您的客户画像（智能体）阅读真实的 AI 回答。看看他们选择谁以及原因。",
+    "subtitle": "选择 Prompt，让智能体阅读 AI 回答。看看他们选择谁，再补上缺少的内容。",
     "loadFailed": "目前无法读取模拟。",
     "retry": "重试",
     "managersOnly": "请管理员或经理启动模拟。",
@@ -23939,7 +23939,10 @@
       "customers": "画像",
       "whatIf": "如果改变呢？",
       "history": "已完成",
-      "map": "旅程地图"
+      "map": "旅程地图",
+      "new": "新建模拟",
+      "summary": "摘要",
+      "suggestions": "建议"
     },
     "results": {
       "none": "暂无结果。",
@@ -24034,15 +24037,13 @@
         "otherMoney": "其他货币或货币不明"
       },
       "views": {
-        "label": "查看结果的方式",
+        "label": "显示",
         "prompts": "Prompt",
-        "promptsHint": "逐个查看 Prompt",
         "topics": "主题",
-        "topicsHint": "主题的平均值",
         "personas": "画像",
-        "personasHint": "谁选择了您？",
         "pages": "您的页面",
-        "pagesHint": "AI 使用了哪个页面？"
+        "topicsHint": "主题的平均值",
+        "personasHint": "谁选择了您？"
       },
       "headlineHelp": "每个智能体针对每个 AI 平台上的每个 Prompt 各决定一次。",
       "sort": {
@@ -24101,7 +24102,15 @@
       "countryLabel": "国家/地区",
       "countryHelp": "每个国家/地区的 AI 回答都不同，因此结果分开显示，绝不与其他国家/地区取平均。",
       "empty": "没有结果：{count} 个。没有可用的 AI 回答，因此未计数。",
-      "otherMoney": "AI 回答中的部分价格不能确定是该国家/地区的货币。我们不换算也不猜测，因此这些价格按未知处理。"
+      "otherMoney": "AI 回答中的部分价格不能确定是该国家/地区的货币。我们不换算也不猜测，因此这些价格按未知处理。",
+      "you": "您",
+      "others": "其他竞争对手",
+      "learnWhy": "了解原因",
+      "searchTopics": "搜索主题",
+      "noMatch": "未找到结果。",
+      "showing": "显示 {total, number} 个中的 {count, number} 个。",
+      "seeAll": "查看全部",
+      "allOf": "结果 › 全部"
     },
     "people": {
       "general": "通用",
@@ -24116,7 +24125,7 @@
       "editOne": "编辑{name}",
       "remove": "删除",
       "removeOne": "删除{name}",
-      "add": "添加画像",
+      "add": "创建新画像",
       "again": "重新创建",
       "againAsk": "删除这些画像并创建新的？",
       "againText": "您所做的更改将丢失。下次启动需要他们的模拟时，会创建新的画像。",
@@ -24378,9 +24387,9 @@
     "pickPrompt": "请至少选择一个 Prompt。",
     "steps": {
       "label": "设置步骤",
-      "prompts": "Prompt",
-      "platforms": "AI 平台",
-      "personas": "画像",
+      "prompts": "选择 Prompt",
+      "platforms": "选择 AI 平台",
+      "personas": "选择画像",
       "start": "启动",
       "check": "请检查",
       "made": "启动时创建",
@@ -24388,7 +24397,7 @@
       "promptsCounted": "{prompts, plural, other {# 个 Prompt}}，按 {count, number} 个计算",
       "platformCount": "{count, plural, other {# 个平台}}",
       "personaCount": "{count, plural, other {# 个画像}}",
-      "next": "下一步：{step}",
+      "next": "下一步",
       "back": "返回"
     },
     "prompts": {
@@ -24436,7 +24445,6 @@
       "first": "启动后，我们会根据这些 Prompt 创建您的画像。他们都不是真实人物。之后您可以修改画像，并选择由谁阅读。",
       "search": "搜索画像",
       "picked": "已选择 {count} 个画像，共 {total} 个",
-      "change": "添加或更改",
       "only": "仅限 {topic}",
       "others": "没有专属画像的主题",
       "every": "所有主题",
@@ -24497,7 +24505,19 @@
         "no": "此页面表示您不具备：{needs}。",
         "unsure": "我们不确定此页面是否提到：{needs}。请自行查看。",
         "yes": "此页面上已有：{needs}。让它更容易被找到。"
-      }
+      },
+      "verbs": {
+        "add": "添加",
+        "clear": "说清楚",
+        "check": "检查",
+        "write": "撰写",
+        "list": "争取收录"
+      },
+      "failed": "目前无法读取文章和网站建议。",
+      "empty": "本次模拟没有产生建议。",
+      "articleHelp": "针对没有提到您、且您没有合适页面的 Prompt。每个主题一篇文章。",
+      "siteHelp": "在没有提到您的 Prompt 中，AI 回答过去 30 天用作来源的网站。",
+      "looked": "对于文章和网站，我们查看了在最多 AI 平台上缺少您的 {count, number} 个 Prompt。另有 {left, number} 个 Prompt 没有提到您。"
     },
     "compare": {
       "start": "与上一次比较",
@@ -24523,11 +24543,6 @@
       },
       "nothing": "您选择的每个 AI 平台在这里都不只是提到您的名字。",
       "nothingNext": "此页面没有需要处理的事项。请选择其他 Prompt。",
-      "list": {
-        "title": "没有提到您的 Prompt",
-        "help": "您选择的 AI 平台中，至少有一个的回答没有提到您。",
-        "all": "显示全部 {count} 个"
-      },
       "card": {
         "questions": "用户接下来问什么",
         "questionsCount": "{count, plural, other {# 个问题}}",

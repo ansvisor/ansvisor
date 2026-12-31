@@ -59,6 +59,7 @@ const PART_OF: Record<string, string> = {
   'simulation/_prediction.tsx': 'simulation/_result-parts.tsx',
   'simulation/_results-personas.tsx': 'simulation/_result-parts.tsx',
   'simulation/_results-prompts.tsx': 'simulation/_result-parts.tsx',
+  'simulation/_results-summary.tsx': 'simulation/_result-parts.tsx',
   'simulation/_results-topics.tsx': 'simulation/_result-parts.tsx',
   'components/action-center/action-table.tsx': 'action-center/actions/page.tsx',
   'components/action-center/kpi-sparkline.tsx': 'action-center/kpis/page.tsx',

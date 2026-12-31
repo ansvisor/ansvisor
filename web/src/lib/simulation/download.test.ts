@@ -121,6 +121,11 @@ const source = (...pairs: [ResultRow, DownloadRow][]): DownloadSource => ({
       own: 50,
       ownAgents: 38,
       rival: { name: 'Rival Inc', times: 120 },
+      rivals: [{ name: 'Rival Inc', times: 120 }],
+      others: 0,
+      nobody: 30,
+      missed: 150,
+      reasons: [],
     },
   ],
   personas: [

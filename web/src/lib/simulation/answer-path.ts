@@ -447,6 +447,11 @@ export function missedOn(rows: ResultRow[]) {
   };
 }
 
+/** Addresses the simulation didn't find. */
+export const goneOf = (rows: ResultRow[]) => [
+  ...new Set(rows.flatMap((r) => r.page.pages.flatMap((p) => (p.state === 'gone' ? [p.url] : [])))),
+];
+
 /** Whether there is a way in to look for; a deleted prompt has no answers to read. */
 export const hasPath = (rows: ResultRow[]) => {
   const { absent, passing } = missedOn(rows);

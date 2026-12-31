@@ -16,6 +16,9 @@ const PAGES = 3;
 /** Brands and reasons shown for a topic, the own brand on top of them. */
 const RIVALS = 6;
 const REASONS = 5;
+/** The same for a whole stage. */
+const STAGE_RIVALS = 4;
+const STAGE_REASONS = 3;
 
 /** An address as itself: without what the AI platform or a campaign added to it. */
 function cleanUrl(address) {
@@ -186,8 +189,10 @@ const reasonsOf = (list, needs) => list.map((r) => ({ ...worded(r, needs), count
  * Each stage in counts: how many customers read, how many decisions they made,
  * how many of those went to the brand and how many different customers made
  * them. Only the decisions made count: a prompt a platform didn't answer has
- * none. Each country on its own, as in the two below: its answers are another
- * market's.
+ * none. Then the competitors that came out most, `others` for the rest of them
+ * and `nobody` for the decisions that went to no brand (BOFU only: past it one
+ * customer can keep several), and why not the brand. Each country on its own,
+ * as in the two below: its answers are another market's.
  */
 export function stagesOf(rows, brand, names) {
   return grouped(rows, (r) => `${r.stage} ${r.region ?? ''}`).map((of) => {
@@ -203,20 +208,37 @@ export function stagesOf(rows, brand, names) {
     }
     const sum = (list) => list.reduce((total, n) => total + n, 0);
     const groups = [...readers.values()];
-    const [rival] = Object.entries(rivals)
+    const list = Object.entries(rivals)
       .map(([id, times]) => ({ id, times: Math.round(times) }))
       .filter((r) => r.times > 0)
       .sort((a, b) => b.times - a.times || (a.id < b.id ? -1 : 1));
+    const [rival] = list;
+    const decisions = sum(of.map((r) => r.customers));
+    const own = sum(of.map((r) => r.summary.chose.length));
+    const others = sum(list.slice(STAGE_RIVALS).map((r) => r.times));
     return {
       stage: of[0].stage,
       region: of[0].region ?? '',
       agents: sum(groups.map((g) => g.count)),
       prompts: new Set(of.map((r) => r.prompt_id ?? r.prompt_text)).size,
       platforms: new Set(of.map((r) => r.platform)).size,
-      decisions: sum(of.map((r) => r.customers)),
-      own: sum(of.map((r) => r.summary.chose.length)),
+      decisions,
+      own,
       ownAgents: sum(groups.map((g) => g.chose.size)),
       rival: rival ? { name: names.get(rival.id) ?? rival.id, times: rival.times } : null,
+      rivals: list
+        .slice(0, STAGE_RIVALS)
+        .map(({ id, times }) => ({ name: names.get(id) ?? id, times })),
+      others,
+      nobody:
+        of[0].stage === 'bofu'
+          ? Math.max(0, decisions - own - sum(list.map((r) => r.times)))
+          : null,
+      missed: sum(of.map((r) => r.summary.why.missed)),
+      reasons: addedUp(of.flatMap((r) => reasonsOf(r.summary.why.reasons, r.needs))).slice(
+        0,
+        STAGE_REASONS,
+      ),
     };
   });
 }

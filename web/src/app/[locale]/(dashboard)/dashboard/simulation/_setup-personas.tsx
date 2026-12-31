@@ -22,7 +22,7 @@ export function PersonaStep({
   /** Keys of those left out. */
   off: ReadonlySet<string>;
   onOff: (off: Set<string>) => void;
-  /** Opens the personas, to add or change one. */
+  /** Opens the personas on a new one. */
   onNew: () => void;
 }) {
   const t = useTranslations('simulation');
@@ -81,8 +81,8 @@ export function PersonaStep({
         >
           {t('prompts.all')}
         </Button>
-        <Button variant="outline" size="sm" onClick={onNew}>
-          {t('personas.change')}
+        <Button size="sm" onClick={onNew}>
+          {t('people.add')}
         </Button>
       </PickedBar>
       {listed.length ? (

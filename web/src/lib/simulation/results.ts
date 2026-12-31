@@ -80,6 +80,14 @@ export interface StageSummary {
   own: number;
   ownAgents: number;
   rival: { name: string; times: number } | null;
+  /** The competitors that came out most, and how often the rest of them did. */
+  rivals: { name: string; times: number }[];
+  others: number;
+  /** Decisions that went to no brand; null past BOFU, where one agent can keep several. */
+  nobody: number | null;
+  /** Decisions without the brand, and the most common reasons for them. */
+  missed: number;
+  reasons: (WordedReason & { count: number })[];
 }
 
 /** A topic's average at one stage; `topicId` is null for the prompts without one. */
@@ -171,7 +179,13 @@ export interface ResultPlace {
   open: string | null;
   /** The prompt whose way into the answers is shown, over what it was opened from. */
   path: string | null;
+  /** The whole list of the view, on a page of its own. */
+  all: boolean;
+  sort: PromptSort;
+  /** Null: in detail while the prompts are few. */
+  layout: PromptLayout | null;
 }
+export type PromptLayout = 'table' | 'detailed';
 export const FIRST_PLACE: ResultPlace = {
   view: 'prompts',
   region: null,
@@ -179,6 +193,9 @@ export const FIRST_PLACE: ResultPlace = {
   topic: null,
   open: null,
   path: null,
+  all: false,
+  sort: 'weakest',
+  layout: null,
 };
 
 export interface ResultNeed {
@@ -383,13 +400,43 @@ export function groupResults(rows: ResultRow[]): TopicResult[] {
 
 export type PromptSort = 'weakest' | 'strongest' | 'name';
 
-/** The prompts in order, by their average over the platforms. */
-export function sortPrompts(questions: QuestionResult[], by: PromptSort): QuestionResult[] {
-  if (by === 'name') return [...questions].sort((a, b) => a.text.localeCompare(b.text));
-  const mean = (q: QuestionResult) => average([...q.byPlatform.values()].map((r) => r.share)) ?? 0;
-  const way = by === 'weakest' ? 1 : -1;
-  return [...questions].sort((a, b) => way * (mean(a) - mean(b)) || a.text.localeCompare(b.text));
+/** Anything with a name and shares in order, by the average of its shares. */
+export function sortByShare<T>(
+  list: readonly T[],
+  by: PromptSort,
+  nameOf: (one: T) => string,
+  sharesOf: (one: T) => number[],
+): T[] {
+  const way = by === 'name' ? 0 : by === 'weakest' ? 1 : -1;
+  return list
+    .map((one) => ({ one, name: nameOf(one), mean: average(sharesOf(one)) ?? 0 }))
+    .sort((a, b) => way * (a.mean - b.mean) || a.name.localeCompare(b.name))
+    .map(({ one }) => one);
 }
+
+const promptShares = (q: QuestionResult) => [...q.byPlatform.values()].map((r) => r.share);
+
+/** The prompts in order, by their average over the platforms. */
+export const sortPrompts = (questions: QuestionResult[], by: PromptSort) =>
+  sortByShare(questions, by, (q) => q.text, promptShares);
+
+/** The topics in order, by their average over their prompts' platforms. */
+export const sortTopics = (topics: TopicResult[], by: PromptSort) =>
+  sortByShare(
+    topics,
+    by,
+    (g) => g.topic?.name ?? '',
+    (g) => g.questions.flatMap(promptShares),
+  );
+
+/** The personas in order, by their average over the platforms. */
+export const sortPersonas = (personas: PersonaSummary[], by: PromptSort) =>
+  sortByShare(
+    personas,
+    by,
+    (p) => p.name,
+    (p) => Object.values(p.platforms).filter((share) => share !== null),
+  );
 
 /** Each prompt once at its stage, in the order the results list them. */
 export function promptsOf(rows: ResultRow[]): (QuestionResult & { stage: ResultStage })[] {

@@ -91,5 +91,7 @@ export function jobSteps(t: SimulationText, { url, state, says }: Job): string[]
 }
 
 /** The prompts a job is for: the first in words, the others as a number. */
-export const jobPrompts = (t: SimulationText, { prompts: [first, ...more] }: Job) =>
-  more.length ? t('jobs.prompts', { prompt: first, count: more.length }) : first;
+export const jobPrompts = (
+  t: SimulationText,
+  { prompts: [first, ...more] }: Pick<Job, 'prompts'>,
+) => (more.length ? t('jobs.prompts', { prompt: first, count: more.length }) : first);

@@ -39,7 +39,16 @@ import { WhatIfTab } from './_what-if-tab';
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
 
-type Tab = 'results' | 'map' | 'setup' | 'history' | 'customers' | 'whatIf';
+type Tab = 'setup' | 'results' | 'map';
+/** What a tab holds, in order; the first is what it opens on. */
+const PAGES = {
+  setup: ['new', 'customers'],
+  results: ['summary', 'suggestions', 'whatIf', 'history'],
+  map: ['map'],
+} as const satisfies Record<Tab, readonly string[]>;
+type Page = (typeof PAGES)[Tab][number];
+const TABS: Tab[] = ['setup', 'results', 'map'];
+const tabOf = (page: Page) => TABS.find((tab) => (PAGES[tab] as readonly string[]).includes(page))!;
 
 interface Loaded {
   brandId: string;
@@ -50,8 +59,8 @@ interface Loaded {
 }
 
 /**
- * Customer simulation's page: the set-up in four steps, the latest
- * results, the personas, and the run under way. Admins and managers set it up;
+ * Customer simulation's page: the set-up with its personas, the latest results
+ * with what to do about them, the journey map, and the run under way. Admins and managers set it up;
  * everyone sees how the run stands and what came out of it.
  */
 export function SimulationView() {
@@ -60,7 +69,9 @@ export function SimulationView() {
   const { canManage } = useUserRole();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState<Tab | null>(null);
+  const [page, setPage] = useState<Page | null>(null);
+  /** The personas open on a new one. */
+  const [creating, setCreating] = useState(false);
   // Kept here, so another tab and back finds the results as they were left.
   const [place, setPlace] = useState<ResultPlace>(FIRST_PLACE);
   /** Prompts to run again: the set-up opens on its last step with them. */
@@ -111,7 +122,7 @@ export function SimulationView() {
         if (run && !isLive(run)) {
           // It ended: everything is read again, its results among them.
           // A run started from the map shows there what came out of it.
-          setTab((was) => (was === 'map' ? was : 'results'));
+          setPage((was) => (was === 'map' ? was : 'summary'));
           setPlace((was) => ({ ...FIRST_PLACE, view: was.view }));
           setAttempt((n) => n + 1);
           return;
@@ -131,10 +142,14 @@ export function SimulationView() {
   const hasResults = Boolean(shown?.results?.run);
   const notDone = shown?.setup?.ok ? shown.setup.setup.prompts.filter((p) => !p.done).length : null;
   // Always the same tabs in the same place, whatever there is to show yet.
-  const tabs: Tab[] = canManage
-    ? ['setup', 'results', 'map', 'history', 'customers', 'whatIf']
-    : ['results', 'map', 'history', 'whatIf'];
-  const open = tab ?? (hasResults || !canManage ? 'results' : 'setup');
+  const tabs = canManage ? TABS : TABS.filter((id) => id !== 'setup');
+  const open = page ?? (hasResults || !canManage ? 'summary' : 'new');
+  const tab = tabOf(open);
+  const goTo = (id: Page) => {
+    setPage(id);
+    setRedo(null);
+    setCreating(false);
+  };
 
   /** A run just started; `choice` is what the set-up now keeps, null when that stayed as it was. */
   const started = (
@@ -177,19 +192,43 @@ export function SimulationView() {
             <button
               key={id}
               type="button"
-              aria-current={shown && open === id ? 'page' : undefined}
-              onClick={() => {
-                setTab(id);
-                setRedo(null);
-              }}
-              className={areaTabClass(Boolean(shown) && open === id, 'cursor-pointer')}
+              aria-current={shown && tab === id ? 'page' : undefined}
+              onClick={() => goTo(PAGES[id][0])}
+              className={areaTabClass(Boolean(shown) && tab === id, 'cursor-pointer')}
             >
               {t(`tabs.${id}`)}
             </button>
           ))}
         </nav>
       )}
-      <div className={cn('space-y-4', (open === 'setup' || open === 'customers') && 'max-w-3xl')}>
+      {shown && (canManage || hasResults) && PAGES[tab].length > 1 && (
+        <nav
+          aria-label={t(`tabs.${tab}`)}
+          className="flex flex-wrap gap-x-5 gap-y-1 border-b text-sm"
+        >
+          {PAGES[tab].map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={open === id ? 'page' : undefined}
+              onClick={() => {
+                goTo(id);
+                // Its own page, not what was opened over it.
+                setPlace((was) => ({ ...was, topic: null, open: null, path: null, all: false }));
+              }}
+              className={cn(
+                '-mb-px cursor-pointer border-b-2 pb-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                open === id
+                  ? 'border-gold font-medium text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {t(`tabs.${id}`)}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className={cn('space-y-4', tab === 'setup' && 'max-w-3xl')}>
         {!shown ? (
           <Skeleton className="h-96 w-full rounded-xl" />
         ) : shown.failed ? (
@@ -212,23 +251,27 @@ export function SimulationView() {
           <>
             {/* A finished run speaks through its results. */}
             {shown.run && shown.run.status !== 'done' && <RunCard run={shown.run} />}
-            {open === 'results' && shown.results && (canManage || hasResults) && (
-              <ResultsView
-                key={shown.brandId}
-                brandId={shown.brandId}
-                results={shown.results}
-                place={place}
-                onPlace={setPlace}
-                onTry={(id) => {
-                  setTrying(id);
-                  setTab('whatIf');
-                }}
-                onMap={(id) => {
-                  setMapped(id);
-                  setTab('map');
-                }}
-              />
-            )}
+            {(open === 'summary' || open === 'suggestions') &&
+              shown.results &&
+              (canManage || hasResults) && (
+                <ResultsView
+                  key={shown.brandId}
+                  brandId={shown.brandId}
+                  results={shown.results}
+                  part={open}
+                  place={place}
+                  onPlace={setPlace}
+                  onTry={(id) => {
+                    setTrying(id);
+                    setPage('whatIf');
+                  }}
+                  onMap={(id) => {
+                    setMapped(id);
+                    setPage('map');
+                  }}
+                  onSuggestions={() => goTo('suggestions')}
+                />
+              )}
             {open === 'map' && (canManage || hasResults) && (
               <JourneyView
                 key={`${shown.brandId}:${shown.results?.run?.id}`}
@@ -246,15 +289,12 @@ export function SimulationView() {
                 brandId={shown.brandId}
                 limit={shown.setup?.ok ? roomOf(shown.setup.setup) : 0}
                 notDone={notDone}
-                onRest={() => {
-                  setRedo(null);
-                  setTab('setup');
-                }}
+                onRest={() => goTo('new')}
                 onAgain={
                   shown.setup?.ok && !live
                     ? (ids) => {
                         setRedo(ids);
-                        setTab('setup');
+                        setPage('new');
                       }
                     : null
                 }
@@ -267,14 +307,7 @@ export function SimulationView() {
                 picked={trying}
                 onPick={setTrying}
                 notDone={notDone}
-                onRest={
-                  canManage
-                    ? () => {
-                        setRedo(null);
-                        setTab('setup');
-                      }
-                    : null
-                }
+                onRest={canManage ? () => goTo('new') : null}
               />
             )}
             {!canManage && !live && !hasResults && (
@@ -287,22 +320,29 @@ export function SimulationView() {
               <CustomersView
                 key={shown.brandId}
                 brandId={shown.brandId}
+                create={creating}
                 onChange={() => setAttempt((n) => n + 1)}
               />
             )}
-            {open === 'setup' && shown.setup?.ok && !live && (
-              <SetupForm
-                key={shown.brandId}
-                brandId={shown.brandId}
-                setup={shown.setup.setup}
-                again={shown.run?.status === 'failed'}
-                redo={redo}
-                onCustomers={() => setTab('customers')}
-                onStarted={(runId, choice, byTopic) =>
-                  // Picked by topic, read by topic.
-                  started(shown.brandId, runId, choice, byTopic ? 'topics' : 'prompts')
-                }
-              />
+            {/* It keeps what was picked while the personas are open. */}
+            {tab === 'setup' && shown.setup?.ok && !live && (
+              <div hidden={open !== 'new'} className="space-y-4">
+                <SetupForm
+                  key={shown.brandId}
+                  brandId={shown.brandId}
+                  setup={shown.setup.setup}
+                  again={shown.run?.status === 'failed'}
+                  redo={redo}
+                  onNewPersona={() => {
+                    setCreating(true);
+                    setPage('customers');
+                  }}
+                  onStarted={(runId, choice, byTopic) =>
+                    // Picked by topic, read by topic.
+                    started(shown.brandId, runId, choice, byTopic ? 'topics' : 'prompts')
+                  }
+                />
+              </div>
             )}
           </>
         )}

@@ -40,12 +40,15 @@ function Group({
   brandId,
   group,
   limit,
+  create,
   onSaved,
   onForgotten,
 }: {
   brandId: string;
   group: CustomerGroup;
   limit: number;
+  /** Opens on a new one. */
+  create: boolean;
   onSaved: (group: CustomerGroup) => void;
   onForgotten: () => void;
 }) {
@@ -55,7 +58,9 @@ function Group({
   const format = useFormatter();
   const { guard } = useUpgradeGate();
   /** The place of the one being changed; the list's length for a new one. */
-  const [editing, setEditing] = useState<number | null>(null);
+  const [editing, setEditing] = useState<number | null>(
+    create && group.personas.length < limit ? group.personas.length : null,
+  );
   const [asked, setAsked] = useState<Asked | null>(null);
   const [failure, setFailure] = useState<CustomersFailure | null>(null);
   const [saving, start] = useTransition();
@@ -182,7 +187,7 @@ function Group({
       {editing === null && (
         <div className="flex flex-wrap gap-2">
           {personas.length < limit && (
-            <Button variant="outline" disabled={saving} onClick={() => setEditing(personas.length)}>
+            <Button disabled={saving} onClick={() => setEditing(personas.length)}>
               {t('add')}
             </Button>
           )}
@@ -221,7 +226,16 @@ function Group({
  * each topic that has its own. What is changed counts from the next
  * simulation; `onChange` lets the set-up show it.
  */
-export function CustomersView({ brandId, onChange }: { brandId: string; onChange: () => void }) {
+export function CustomersView({
+  brandId,
+  create = false,
+  onChange,
+}: {
+  brandId: string;
+  /** Opens on a new persona. */
+  create?: boolean;
+  onChange: () => void;
+}) {
   const t = useTranslations('simulation');
   const [read, setRead] = useState<CustomerGroups | 'failed' | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -279,6 +293,7 @@ export function CustomersView({ brandId, onChange }: { brandId: string; onChange
         brandId={brandId}
         group={group}
         limit={limit}
+        create={create && openId === null}
         onSaved={(saved) => {
           setRead({ limit, groups: groups.map((g) => (g.id === saved.id ? saved : g)) });
           onChange();

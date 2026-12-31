@@ -2,73 +2,61 @@
 
 import { useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { FileText, ListChecks, Tags, UsersRound } from 'lucide-react';
 import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
-import { GOLD_SELECTED } from '@/components/ui/selected';
 import { getSimulationComparison } from '@/lib/actions/simulation';
 import { regionLabel } from '@/lib/region';
 import {
   groupResults,
   inCountry,
   RESULT_STAGES,
-  RESULT_VIEWS,
   type Comparison,
   type ResultPlace,
-  type ResultView,
   type SimulationResults,
-  type StageSummary,
   triedIn,
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { countriesOf } from '@/lib/simulation/unit';
-import { headlineDetail, headlineText, readByText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
-import {
-  AnswerPathView,
-  pathAsk,
-  UnnamedPrompts,
-  useAnswerPath,
-  useMissedText,
-} from './_answer-path';
+import { AnswerPathView, pathAsk, useAnswerPath, useMissedText } from './_answer-path';
 import { hasPath, missedOn } from '@/lib/simulation/answer-path';
 import { PromptPicker } from './_prompt-picker';
 import { Choice } from './_choice';
 import { DownloadAll } from './_download';
 import { CompareSummary, useChanges } from './_compare';
-import { JobsCard } from './_jobs';
 import { PredictionView } from './_prediction';
 import { Untested } from './_result-parts';
-import { PagesView } from './_results-pages';
-import { PersonasView } from './_results-personas';
-import { PromptsView } from './_results-prompts';
-import { TopicsView, TopicView } from './_results-topics';
+import { AllHeading, ResultList } from './_results-list';
+import { WhoCard, WhyCard } from './_results-summary';
+import { TopicView } from './_results-topics';
+import { FirstSuggestions, SuggestionsView, usePathSuggestions } from './_suggestions';
 
-const ICONS: Record<ResultView, typeof FileText> = {
-  prompts: ListChecks,
-  topics: Tags,
-  personas: UsersRound,
-  pages: FileText,
-};
-
-/** The latest run's results, in four views: one stage at a time, then one topic or prompt in detail. */
+/**
+ * The latest run's results: a summary of one stage, or everything to do in
+ * one country; over them one topic, prompt or the whole list.
+ */
 export function ResultsView({
   brandId,
   results: all,
+  part,
   place,
   onPlace,
   onTry,
   onMap,
+  onSuggestions,
 }: {
   brandId: string;
   results: SimulationResults;
+  part: 'summary' | 'suggestions';
   place: ResultPlace;
   onPlace: (place: ResultPlace) => void;
   /** Goes on to "what if" for one result. */
   onTry: (id: string) => void;
   /** Opens a prompt's journey map. */
   onMap: (promptId: string) => void;
+  /** Goes on to everything there is to do. */
+  onSuggestions: () => void;
 }) {
   const t = useTranslations('simulation.results');
   const format = useFormatter();
@@ -89,6 +77,7 @@ export function ResultsView({
   const pathRows = all.rows.filter((r) => r.promptKey === pathKey);
   const path = useAnswerPath(brandId, pathAsk(pathRows));
   const missedText = useMissedText();
+  const suggestions = usePathSuggestions(brandId, rows);
   // A run finished since is not what was compared.
   const comparison =
     compared && typeof compared === 'object' && compared.runId === run?.id ? compared : null;
@@ -176,6 +165,60 @@ export function ResultsView({
   const count = (id: (typeof stages)[number]) =>
     new Set(rows.filter((r) => r.stage === id).map((r) => r.promptKey)).size;
 
+  const openPath = (path: string) => go({ path });
+
+  const stageChoices = (
+    <div className="flex flex-wrap items-center gap-2">
+      {stages.map((id) => (
+        <Choice
+          key={id}
+          on={id === stage}
+          onClick={() => go({ stage: id })}
+          className={cn('py-1.5', id !== stage && 'bg-card')}
+        >
+          {t(`stages.${id}`)}
+          <span className="tabular-nums opacity-70">{format.number(count(id))}</span>
+        </Choice>
+      ))}
+      <InfoTip label={t('stageHelpLabel')} text={t('stageHelp')} />
+    </div>
+  );
+  const list = (
+    <ResultList
+      // Another country's, stage's or list's search is not this one's.
+      key={`${region} ${stage} ${place.all}`}
+      stage={stage}
+      place={place}
+      onGo={go}
+      topics={topics}
+      summaryOf={topicOf}
+      personas={results.personas.filter((p) => p.stage === stage)}
+      platforms={platforms}
+      changes={changes}
+    />
+  );
+  /** Above everything it changes. */
+  const countryChoices = countries.length > 1 && (
+    <div role="group" aria-label={t('countryLabel')} className="flex flex-wrap items-center gap-2">
+      {countries.map((id) => (
+        <Choice
+          key={id}
+          on={id === region}
+          onClick={() => go({ region: id, topic: null })}
+          className={cn('py-1.5', id !== region && 'bg-card')}
+        >
+          {nameOf(id)}
+          <span className="tabular-nums opacity-70">
+            {format.number(
+              new Set(all.rows.flatMap((r) => (r.region === id ? [r.promptKey] : []))).size,
+            )}
+          </span>
+        </Choice>
+      ))}
+      <InfoTip label={t('countryLabel')} text={t('countryHelp')} />
+    </div>
+  );
+
   return (
     // A picture leaves the page, so it says what it is too.
     <CardImageScope
@@ -193,10 +236,41 @@ export function ResultsView({
             onOpen={open}
             onBack={() => go({ topic: null })}
           />
+        ) : part === 'suggestions' ? (
+          <>
+            {countryChoices}
+            <SuggestionsView
+              rows={rows}
+              suggestions={suggestions}
+              onOpen={open}
+              onPath={openPath}
+            />
+          </>
+        ) : place.all ? (
+          <>
+            <AllHeading onBack={() => go({ all: false })} />
+            {countryChoices}
+            {stageChoices}
+            {list}
+          </>
         ) : (
           <>
+            {countryChoices}
+            {Boolean(run.empty?.length) && (
+              <div className="rounded-xl bg-card px-4 py-3 text-sm ring-1 ring-foreground/10">
+                <p className="font-medium">{t('empty', { count: run.empty!.length })}</p>
+                <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                  {run.empty!.map(({ text, regions }) => (
+                    <li key={`${text}@${regions}`} className="break-words">
+                      <bdi>{text}</bdi>
+                      {regions.map((id) => ` · ${nameOf(id)}`)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Untested text={days} />
+              {stageChoices}
               <div className="flex flex-wrap gap-2">
                 {run.before && (
                   <Button
@@ -211,157 +285,32 @@ export function ResultsView({
                 <DownloadAll brandId={brandId} results={all} days={days} />
               </div>
             </div>
-            {Boolean(run.empty?.length) && (
-              <div className="rounded-xl bg-card px-4 py-3 text-sm ring-1 ring-foreground/10">
-                <p className="font-medium">{t('empty', { count: run.empty!.length })}</p>
-                <ul className="mt-1 space-y-0.5 text-muted-foreground">
-                  {run.empty!.map(({ text, regions }) => (
-                    <li key={`${text}@${regions}`} className="break-words">
-                      <bdi>{text}</bdi>
-                      {regions.map((id) => ` · ${nameOf(id)}`)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {countries.length > 1 && (
-              <div
-                role="group"
-                aria-label={t('countryLabel')}
-                className="flex flex-wrap items-center gap-2"
-              >
-                {countries.map((id) => (
-                  <Choice
-                    key={id}
-                    on={id === region}
-                    onClick={() => go({ region: id, topic: null })}
-                    className={cn('py-1.5', id !== region && 'bg-card')}
-                  >
-                    {nameOf(id)}
-                    <span className="tabular-nums opacity-70">
-                      {format.number(
-                        new Set(all.rows.flatMap((r) => (r.region === id ? [r.promptKey] : [])))
-                          .size,
-                      )}
-                    </span>
-                  </Choice>
-                ))}
-                <InfoTip label={t('countryLabel')} text={t('countryHelp')} />
-              </div>
-            )}
             {compared === 'failed' && (
               <p role="alert" className="text-sm">
                 {t('loadFailed')}
               </p>
             )}
-            <div
-              role="group"
-              aria-label={t('views.label')}
-              className="grid grid-cols-2 gap-2 lg:grid-cols-4"
-            >
-              {RESULT_VIEWS.map((id) => {
-                const Icon = ICONS[id];
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={id === place.view}
-                    onClick={() => go({ view: id })}
-                    className={cn(
-                      'flex min-w-0 cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                      id === place.view
-                        ? cn('border-transparent', GOLD_SELECTED)
-                        : 'bg-card hover:bg-muted',
-                    )}
-                  >
-                    <Icon className="mt-0.5 hidden size-4 shrink-0 sm:block" aria-hidden />
-                    <span className="min-w-0">
-                      <span className="block font-medium break-words">{t(`views.${id}`)}</span>
-                      <span className="block text-[13px] break-words opacity-75">
-                        {t(`views.${id}Hint`)}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {stages.map((id) => (
-                <Choice
-                  key={id}
-                  on={id === stage}
-                  onClick={() => go({ stage: id })}
-                  className={cn('py-1.5', id !== stage && 'bg-card')}
-                >
-                  {t(`stages.${id}`)}
-                  <span className="tabular-nums opacity-70">{format.number(count(id))}</span>
-                </Choice>
-              ))}
-              <InfoTip label={t('stageHelpLabel')} text={t('stageHelp')} />
-            </div>
-            {headline && <Headline summary={headline} />}
-            <JobsCard rows={shown} onOpen={open} />
-            <UnnamedPrompts
-              key={`unnamed-${region}-${stage}`}
-              rows={shown}
-              onOpen={(key) => go({ path: key })}
-            />
+            {headline && <WhoCard summary={headline} />}
             {place.view === 'prompts' && comparison && (
               <CompareSummary comparison={comparison} rows={shown} />
             )}
-            {place.view === 'prompts' && (
-              <PromptsView
-                stage={stage}
-                questions={topics.flatMap((g) => g.questions)}
-                platforms={platforms}
-                onOpen={open}
-                changes={changes}
-              />
-            )}
-            {place.view === 'topics' && (
-              <TopicsView
-                stage={stage}
-                topics={topics}
-                summaryOf={topicOf}
-                platforms={platforms}
-                onOpen={(id) => go({ topic: id })}
-              />
-            )}
-            {place.view === 'personas' && (
-              <PersonasView
-                stage={stage}
-                personas={results.personas.filter((p) => p.stage === stage)}
-                platforms={platforms}
-              />
-            )}
-            {place.view === 'pages' && (
-              <PagesView
-                key={`${region}-${stage}`}
-                questions={topics.flatMap((g) => g.questions)}
-                platforms={platforms}
-                onOpen={open}
-              />
-            )}
+            {list}
+            <div className="@container">
+              <div className="grid items-start gap-4 @4xl:grid-cols-2">
+                {headline && <WhyCard summary={headline} />}
+                <FirstSuggestions
+                  rows={shown}
+                  suggestions={suggestions}
+                  onOpen={open}
+                  onPath={openPath}
+                  onAll={onSuggestions}
+                />
+              </div>
+            </div>
+            <Untested text={days} />
           </>
         )}
       </div>
     </CardImageScope>
-  );
-}
-
-/** What the stage comes to, in counts: percentages stay in the tables. */
-function Headline({ summary }: { summary: StageSummary }) {
-  const t = useTranslations('simulation');
-  const format = useFormatter();
-  const number = (n: number) => format.number(n);
-  return (
-    <div className="space-y-0.5 text-sm">
-      <p className="text-muted-foreground">{readByText(t, summary)}</p>
-      <p className="flex items-center gap-1.5 text-base font-medium">
-        <span>{headlineText(t, summary, number)}</span>
-        <InfoTip label={t(`results.${summary.stage}.question`)} text={t('results.headlineHelp')} />
-      </p>
-      <p className="break-words text-muted-foreground">{headlineDetail(t, summary, number)}</p>
-    </div>
   );
 }

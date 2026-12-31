@@ -197,6 +197,33 @@ describe('readResults', () => {
     expect(topics[0].brands[0].share).toBe(0);
   });
 
+  it('adds a stage up to every decision: the brand, its competitors and nobody', async () => {
+    const other = (n) => rival({ id: `c${n}`, name: `Rival ${n}` });
+    const db = memoryDb(
+      tables([
+        row('x1', { prompt_id: 'q1' }, [
+          [own()],
+          [rival()],
+          [other(2)],
+          [other(3)],
+          [other(4)],
+          [other(5)],
+        ]),
+        row('x2', { prompt_id: 'q2' }, [[rival()]]),
+      ]),
+    );
+    const [stage] = (await readResults(BRAND, { db })).stages;
+    expect(stage.stage).toBe('bofu');
+    expect(stage.rivals).toHaveLength(4);
+    expect(stage.rivals[0]).toEqual(stage.rival);
+    expect(stage.others).toBeGreaterThan(0);
+    const named = stage.rivals.reduce((sum, r) => sum + r.times, 0);
+    expect(stage.own + named + stage.others + stage.nobody).toBe(stage.decisions);
+    expect(stage.missed).toBe(stage.decisions - stage.own);
+    expect(stage.reasons[0]).toMatchObject({ key: 'absent' });
+    expect(stage.reasons.length).toBeLessThanOrEqual(3);
+  });
+
   it('says which it was asked for and had nothing to read of', async () => {
     const all = tables([row('x1', { region: 'TR', prompt_id: 'q1' })]);
     all.simulation_runs[1].setup = { prompts: ['q1@TR', 'q1@DE', 'theirs@TR'] };

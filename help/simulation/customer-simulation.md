@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
+keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -11,7 +11,7 @@ app_version: 0.5.0
 approved: false
 sources: [web/messages/en.json]
 ---
-**Customer Simulation** lets your customer personas read the real AI answers to the prompts you track, and shows whom they pick. None of them is a real person. It is a simulation, not a sales forecast. Admins and managers start it under **Set-up**, in four steps that open ready to start. Everyone who can see the brand reads the **Results**.
+**Customer Simulation** lets your customer personas read the real AI answers to the prompts you track, and shows whom they pick. None of them is a real person. It is a simulation, not a sales forecast. It has three tabs: **Set-up**, **Results** and **Journey map**. Admins and managers start it under **Set-up** › **New simulation**, in four steps that open ready to start. Everyone who can see the brand reads the other two.
 
 ## Which prompts should we try?
 Pick where the prompts come from:
@@ -26,7 +26,7 @@ You can pick up to 50 prompts. A prompt that says **No answers yet** has nothing
 ## Prompts tracked in several countries
 AI answers differ by country, so a prompt tracked in two countries is simulated in each one on its own. The list shows such a prompt with a line for each country. Only one is ticked for you: your brand's main country, or the first one if the prompt isn't tracked there. Tick the others if you want them. Each country counts as one prompt of the month, and the total shows before you start.
 
-Results never mix two countries. If a run has several, switch between them with the buttons above the results; the report has a part for each. **Run again** and **Compare with the one before** stay in the same country. A country without recent answers gives no result and isn't counted; the results say which.
+Results never mix two countries. If a run has several, switch between them with the buttons on top of **Summary** and **Suggestions**; the report has a part for each. **Run again** and **Compare with the one before** stay in the same country. A country without recent answers gives no result and isn't counted; the results say which.
 
 The country's name shows only where a prompt or a list has more than one.
 
@@ -41,7 +41,7 @@ Only the AI platforms you track are listed. The simulation reads their answers f
 ## Which personas should read the answers?
 A persona is a kind of customer you have. An agent is one customer made from it: the same persona becomes many agents, each with a slightly different budget and patience.
 
-The first time, your personas are made from the prompts you picked when you press **Start**. After that, this step lists them. Search them, and leave out those who shouldn't read. At least one has to stay for each topic you picked. A persona you add later reads unless you leave it out.
+The first time, your personas are made from the prompts you picked when you press **Start**. After that, this step lists them. Search them, and leave out those who shouldn't read. At least one has to stay for each topic you picked. **Create new persona** opens the form for one more, and your picks stay. A persona you add later reads unless you leave it out.
 
 ## Check and start
 The last step shows what you picked, with **Change** beside each line. 100 agents read the answers. 1,000 isn't open yet: it would add detail about small groups, while the overall result stays about the same. Nothing runs until you press **Start**.
@@ -57,14 +57,14 @@ You can't start more than is left. Pick fewer, wait for the day the count starts
 Below the steps, press **Contact us**. Write how many prompts you need, choose **A month** or **A year**, add a note if you like, and press **Send**. Our team writes back to the e-mail address you sign in with. Sending a request buys nothing and changes nothing in your plan. Admins and managers can send up to 5 requests a day for the workspace.
 
 ## Changing your personas
-Open the **Personas** tab. Admins and managers can change each one: its name, what it looks for, how many of 100 agents are like it, how much each thing matters, what it won't do without, and how it decides. Press **Add persona** for another kind, up to 10 in a group. A topic can have personas of its own; the others use the **General** ones.
+Open **Set-up** › **Personas**. Admins and managers can change each one: its name, what it looks for, how many of 100 agents are like it, how much each thing matters, what it won't do without, and how it decides. Press **Create new persona** for another kind, up to 10 in a group. A topic can have personas of its own; the others use the **General** ones.
 
 What matters to them is a fixed list, worked out from your prompts. Changes count from the next simulation, and results you already have stay as they are. **Make again** deletes a group: new personas are made the next time a simulation needs them. Don't enter real people.
 
 ## Prices and currencies
 Where price matters to your customers, each country counts in its own currency: Türkiye in TRY, Germany in EUR. We never convert an amount.
 
-You can give a persona the most it would pay. Open the **Personas** tab, press **Edit** and write the amount. If your prompts are tracked in countries with other currencies, press **Add** beside the currency and give an amount for it too. An amount counts only in countries with that currency. Where you leave it empty, we work one out from the prices in that prompt's own answers in that country. If fewer than three brands have a price there, that persona has no budget for the prompt.
+You can give a persona the most it would pay. Open **Set-up** › **Personas**, press **Edit** and write the amount. If your prompts are tracked in countries with other currencies, press **Add** beside the currency and give an amount for it too. An amount counts only in countries with that currency. Where you leave it empty, we work one out from the prices in that prompt's own answers in that country. If fewer than three brands have a price there, that persona has no budget for the prompt.
 
 Some answers give a price in another currency, or with a sign that doesn't say which one, like $ in Canada. We don't guess: that price counts as not known. The prompt's page and the report say so.
 
@@ -72,23 +72,35 @@ Some answers give a price in another currency, or with a sign that doesn't say w
 The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why, and none of your prompts are used. Start it again and it goes on from where it was.
 
 ## Reading the results
-**Results** opens on the latest finished simulation. The lines on top count decisions: each agent decides once for every prompt on every AI platform. The tables show the percent of agents. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two an agent can keep several brands.
+**Results** opens on the **Summary** of the latest finished simulation, one stage at a time. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two an agent can keep several brands.
 
-Look at them in four ways:
-
-- **Prompts** lists each prompt on its own. Sort it, or press **Detailed** for your page and the main reason on each platform.
-- **Topics** shows a topic's average. Press **Open** for its prompts and why agents didn't choose you.
-- **Personas** shows which kind of customer picks you, and what stopped the others.
-- **Your pages** shows what the answers did with your site.
+- The first card says whom the agents ended up with. It counts decisions: each agent decides once for every prompt on every AI platform.
+- The second says how many of 100 agents came out with you.
+- **Learn why** has the most common reasons why not.
+- **Do these first** has up to three things to do.
 
 **Not tested yet** means the results have not been compared with real visits.
 
-## Do these first
-On top of the results are up to three of your pages to look at first, in the order of their likely effect. Each line says what the AI answers don't say of you, which prompts it is for and whether the effect is high, medium or low. Press **Open** for the result with the most to win.
+## Prompts, topics, personas and pages
+Choose what the second card shows with the first list on it:
 
-Under it is what your page says, where we could read it: what isn't on it, what is there already, what it says no to, and what we aren't sure of. Add only what is true.
+- **Prompts**: each on its own. **Detailed** adds your page and the main reason on each platform.
+- **Topics**: a topic's average. **Open** shows its prompts and why agents didn't choose you.
+- **Personas**: which kind of customer picks you, and what stopped the others.
+- **Your pages**: what the answers did with your site.
 
-The effect counts only if the answers pick it up and the AI recommends you. It is not a promise.
+The second list sorts them. A long list is cut short: press **See all** for the whole of it, with a search.
+
+## What should we do now?
+**Results** › **Suggestions** lists all there is to do in a country:
+
+- **Complete your page**: your pages, in the order of their likely effect. **Add** means we read the page and it doesn't say this. **Clarify** means it does, but the answers don't pick it up. **Check** means we don't know, so look yourself. Add only what is true.
+- **Write one article**: topics no page of yours fits.
+- **Be on the sites AI reads**: sites the answers used as a source in the last 30 days, for prompts that leave you out.
+
+Press **Open** for the result, or for the way into the answers. Articles and sites come from the 20 prompts that miss you on the most AI platforms; the page says how many more there are.
+
+An effect counts only if the answers pick it up and the AI recommends you. It is not a promise.
 
 ## Comparing with the simulation before
 Press **Compare with the one before** to see what rose and fell. Each prompt is compared with its own last result in the same country on the same AI platform, even if that was several simulations ago; you see the dates. Its personas must be the same; the lines on top say how many were left out. If we worked out a persona's budget and you read other AI platforms this time, that prompt is left out too, and you see which platforms. A change counts from 5 points, and only when the two likely ranges are apart. A smaller difference is **Unclear**; no difference at all is **Unchanged**.
@@ -96,14 +108,14 @@ Press **Compare with the one before** to see what rose and fell. Each prompt is 
 The button appears after your second simulation.
 
 ## The prompts you simulated
-**Simulated** lists every prompt you ran, once each: its latest result, when it was last run and how many times. Search it, or pick a topic. Press a row to see each AI platform, your page, the main reason and all the dates. The up and down arrow keys move between rows.
+**Results** › **Simulated** lists every prompt you ran, once each: its latest result, when it was last run and how many times. Search it, or pick a topic. Press a row to see each AI platform, your page, the main reason and all the dates. The up and down arrow keys move between rows.
 
 **Run again** opens the last step of the set-up with that prompt. Nothing runs until you press **Start**. Tick several to run them together. A prompt you no longer track stays in the list, but can't be run again. Admins and managers can run prompts again.
 
 **Download** saves what the search and the topic find, as a list (PDF) or a table (Excel).
 
 ## Your pages in the answers
-**Your pages** has a card for each prompt. Pick an AI platform to see:
+**Your pages** has a part for each prompt. Pick an AI platform to see:
 
 - which of your pages it cited, and in how many answers;
 - how the answers describe you;
@@ -122,7 +134,7 @@ In an opened result, **Agents one by one** shows every agent as a number, under 
 The agent is invented, and how much it reads is an assumption. A result of an older version of the simulation doesn't have this card.
 
 ## When the answers don't name you
-**Prompts that leave you out** on the results lists every prompt where at least one AI platform doesn't name you. Press **See how**, there or in an opened result. You see:
+Press **See how** in an opened result, or **Open** beside an article or a site under **Suggestions**. You see:
 
 - what people ask next, where each question comes from, and whether you're in those answers. A question you don't track shows **Track**: we haven't looked at its answers yet;
 - what AI searched for, and whether the words are on your pages. **Mentioned on this page** says the words are there, not that the page answers it. **Not on the pages checked** speaks only of pages Site Audit has checked: (i) says how many.
@@ -148,7 +160,7 @@ Tick questions to simulate them. You see how many prompts it uses, and nothing s
 **Would they choose you?** averages your simulated questions in each step. It says nothing about moving from one step to the next. **Download** saves the map as a table (Excel).
 
 ## What if the answers said something else?
-Open the **What if?** tab and pick any prompt you simulated and an AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.
+Open **Results** › **What if?** and pick any prompt you simulated and an AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.
 
 The number beside each line is how many agents it adds together with what is already ticked. **The difference is clear** appears only when the two likely ranges are apart. Tick only what is true of your brand. This shows what would change if the answers said it, not that they will.
 
@@ -173,7 +185,7 @@ You can also ask it to simulate prompts:
 Admins and managers can start one. From an AI app this needs the Growth plan or higher.
 
 ## Downloading everything
-On **Results**, press **Download all**:
+On **Results** › **Summary**, press **Download all**:
 
 - **Short report (PDF)** is made to share: what was simulated, then for each stage how many decisions went to you and each competitor, the most common reasons and your prompts with the weakest first. Your saved tries follow.
 - **Detailed report (PDF)** has topics and personas instead of the weakest prompts, then every prompt by stage with your page, and how it was all worked out.

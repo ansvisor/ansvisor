@@ -39,8 +39,15 @@ const actions = vi.hoisted(() => ({
   forgetSimulationCustomers: vi.fn(),
 }));
 vi.mock('@/lib/actions/simulation', () => actions);
-const path = vi.hoisted(() => ({ getAnswerPath: vi.fn(), trackFanoutQuery: vi.fn() }));
-vi.mock('@/lib/actions/simulation-path', () => ({ getAnswerPath: path.getAnswerPath }));
+const path = vi.hoisted(() => ({
+  getAnswerPath: vi.fn(),
+  getPathSuggestions: vi.fn(),
+  trackFanoutQuery: vi.fn(),
+}));
+vi.mock('@/lib/actions/simulation-path', () => ({
+  getAnswerPath: path.getAnswerPath,
+  getPathSuggestions: path.getPathSuggestions,
+}));
 const map = vi.hoisted(() => ({ getJourney: vi.fn(), getJourneyPrompts: vi.fn() }));
 vi.mock('@/lib/actions/simulation-journey', () => map);
 vi.mock('@/lib/actions/fanout', () => ({ trackFanoutQuery: path.trackFanoutQuery }));
@@ -196,6 +203,24 @@ async function show({
 const button = (name: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent?.startsWith(name));
 const press = (name: string) => act(async () => button(name)!.click());
+/** Its last step has the same name. */
+const begin = () =>
+  act(async () =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'Start')!.click(),
+  );
+/** Looks at the results by prompt, topic, persona or page. */
+const look = async (name: string) => {
+  await act(async () =>
+    container.querySelector<HTMLElement>('[role="combobox"][aria-label="Show"]')!.click(),
+  );
+  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+    (o) => o.textContent === name,
+  )!;
+  await act(async () => {
+    option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+  });
+  await act(async () => option.click());
+};
 const listed = () => [...container.querySelectorAll('li label')].map((l) => l.textContent);
 const text = () => container.textContent;
 
@@ -204,6 +229,7 @@ beforeEach(() => {
   actions.getSimulationDemand.mockResolvedValue({});
   actions.getSimulationWhatIf.mockResolvedValue(null);
   path.getAnswerPath.mockResolvedValue(null);
+  path.getPathSuggestions.mockResolvedValue({ articles: [], sites: [] });
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
 });
@@ -235,13 +261,13 @@ it('opens ready to start, on the prompts closest to a purchase', async () => {
     "Question p1You're named in the answersNot done",
   ]);
   // Step by step to the start.
-  await press('Next: AI platforms');
+  await press('Next');
   expect(text()).toContain('Whose answers should be read?');
-  await press('Next: Personas');
+  await press('Next');
   expect(text()).toContain('We make your personas from these prompts when you start.');
-  await press('Next: Start');
+  await press('Next');
   expect(text()).toContain('100 agents will read the answers to 2 prompts.');
-  await press('Start');
+  await begin();
   expect(actions.startSimulation).toHaveBeenCalledWith('b1', {
     prompts: ['p2@', 'p1@'],
     // Gemini has no answers to them.
@@ -305,11 +331,13 @@ it('starts nothing without a prompt or a platform', async () => {
   await press('ChatGPT');
   expect(text()).toContain('Pick at least one AI platform to start.');
   expect(button('Next')!.disabled).toBe(true);
-  await step('Prompts');
+  await step('Pick prompts');
   await press('Clear');
   expect(text()).toContain('Pick at least one prompt.');
   await step('Check it');
-  expect(button('Start')!.disabled).toBe(true);
+  expect(
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'Start')!.disabled,
+  ).toBe(true);
 });
 
 it('lets nobody pick a prompt or a platform without answers', async () => {
@@ -350,16 +378,16 @@ it('leaves out personas, but never all of those who read a topic', async () => {
       ],
     }),
   });
-  await step('Personas');
+  await step('Pick personas');
   expect(text()).toContain('3 of 3 personas picked');
   await press('Hiker');
   expect(text()).toContain('Pick at least one persona for Boots.');
   expect(button('Next')!.disabled).toBe(true);
   await press('Hiker');
   await press('Hurried');
-  await press('Next: Start');
+  await press('Next');
   expect(text()).toContain('Careful, Hiker');
-  await press('Start');
+  await begin();
   expect(actions.startSimulation.mock.calls[0][1].personasOff).toEqual(['a:2']);
 });
 
@@ -367,7 +395,7 @@ it('shows only the personas who read the prompts picked', async () => {
   await show({
     data: setup({ personas: [persona('a:1', 'Careful'), persona('b:1', 'Hiker', BOOTS)] }),
   });
-  await step('Personas');
+  await step('Pick personas');
   expect(button('Careful')).toBeDefined();
   expect(button('Hiker')).toBeUndefined();
 });
@@ -406,14 +434,14 @@ it('says why a start was refused', async () => {
   actions.startSimulation.mockResolvedValue({ ok: false, failure: 'running' });
   await show();
   await step('Check it');
-  await press('Start');
+  await begin();
   expect(container.querySelector('[role="alert"]')?.textContent).toContain('already running');
 });
 
 it('opens the upgrade dialog on a read-only workspace', async () => {
   await show({ isLocked: true });
   await step('Check it');
-  await press('Start');
+  await begin();
   expect(openUpgrade).toHaveBeenCalled();
   expect(actions.startSimulation).not.toHaveBeenCalled();
 });
@@ -517,6 +545,11 @@ it('shows each prompt on each platform, a stage at a time, the weakest first', a
           own: 60,
           ownAgents: 41,
           rival: { name: 'Rival Inc', times: 95 },
+          rivals: [{ name: 'Rival Inc', times: 95 }],
+          others: 45,
+          nobody: 100,
+          missed: 240,
+          reasons: [{ key: 'absent', count: 120 }],
         },
         {
           stage: 'tofu',
@@ -528,6 +561,11 @@ it('shows each prompt on each platform, a stage at a time, the weakest first', a
           own: 0,
           ownAgents: 0,
           rival: null,
+          rivals: [],
+          others: 0,
+          nobody: null,
+          missed: 100,
+          reasons: [],
         },
       ],
     }),
@@ -536,17 +574,21 @@ it('shows each prompt on each platform, a stage at a time, the weakest first', a
   expect(text()).toContain('not a sales forecast');
   expect(text()).toContain('100 agents read 2 prompts on 2 AI platforms.');
   expect(text()).toContain('You were chosen in 60 of 300 decisions.');
-  expect(text()).toContain(
-    'Those decisions came from 41 different agents. Strongest competitor: Rival Inc, 95 times.',
-  );
+  expect(text()).toContain('You60Rival Inc95Other competitors45Chose nobody100');
+  expect(text()).toContain('Learn why');
+  expect(text()).toContain("The answer didn't name you50%");
+  // Few prompts open in detail.
+  await press('Table');
   expect(cells()).toEqual([
-    ['Cheap shoes?Shoes · United States', '0%', '–', 'None'],
-    ['Best trail shoes?Shoes · United States', '20%', '40%', 'Other, 50% on Gemini'],
+    ['Cheap shoes?Shoes · United States', '0%', '–', 'None', 'Open'],
+    ['Best trail shoes?Shoes · United States', '20%', '40%', 'Other, 50% on Gemini', 'Open'],
   ]);
   // The same where the card is too narrow for a table, its numbers in its picture too.
   expect(container.querySelectorAll('ul button[data-card-image="keep"]')).toHaveLength(3);
   expect(
-    [...container.querySelectorAll('section ul > li')].slice(0, 2).map((li) => li.textContent),
+    [...container.querySelectorAll('section ul.divide-y > li')]
+      .slice(0, 2)
+      .map((li) => li.textContent),
   ).toEqual([
     'Cheap shoes?Shoes · United StatesChatGPT0%Strongest competitor: None',
     'Best trail shoes?Shoes · United StatesChatGPT20%Gemini40%Strongest competitor: Other, 50% on Gemini',
@@ -555,7 +597,6 @@ it('shows each prompt on each platform, a stage at a time, the weakest first', a
   expect(text()).toContain('How many agents remember you?');
   expect(text()).toContain('What is drop?');
   expect(text()).toContain('No agent remembered you in 100 decisions.');
-  expect(text()).not.toContain('different agents');
   // Everyone reads them; only who sets it up gets that tab.
   expect(button('Set-up')).toBeUndefined();
 });
@@ -563,13 +604,56 @@ it('shows each prompt on each platform, a stage at a time, the weakest first', a
 it('shows each platform’s page and main reason in detail', async () => {
   actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
   await show({ outcome: results(ROWS) });
-  await press('Detailed');
   expect(button('ChatGPT20%')!.textContent).toBe(
     "ChatGPT20%shop.example/trailWaterproof: the answer doesn't say it about you",
   );
   expect(button('Gemini40%')!.textContent).toContain("Your page wasn't used");
   await press('Gemini40%');
   expect(actions.getSimulationPrediction).toHaveBeenCalledWith('b1', 'x2');
+});
+
+it('cuts a long list short, and opens the whole of it with a search', async () => {
+  const many = Array.from({ length: 12 }, (_, i) =>
+    row(`m${i}`, { promptId: `m${i}`, text: `Prompt number ${i}`, share: i }),
+  );
+  await show({ outcome: results(many) });
+  // Many prompts open as a table.
+  expect(cells().map(([name]) => name)).toEqual(
+    [0, 1, 2, 3, 4].map((i) => `Prompt number ${i}Shoes · United States`),
+  );
+  expect(text()).toContain('Showing 5 of 12.');
+  await press('See all');
+  expect(text()).toContain('Results › All');
+  expect(text()).not.toContain('Learn why');
+  expect(cells()).toHaveLength(12);
+  const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const type = (value: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        search,
+        value,
+      );
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  await type('number 11');
+  expect(cells()).toHaveLength(1);
+  await type('nothing like it');
+  expect(text()).toContain('Nothing found.');
+  await press('Back');
+  expect(cells()).toHaveLength(5);
+});
+
+it('keeps what was picked in the set-up while a new persona is made', async () => {
+  actions.getSimulationCustomers.mockResolvedValue({ limit: 10, groups: [group()] });
+  await show({ data: withCustomers });
+  await act(async () => container.querySelector<HTMLElement>('li [role="checkbox"]')!.click());
+  const picked = text()!.match(/\d+ selected/)![0];
+  await step('Pick personas');
+  await press('Create new persona');
+  expect(byLabel('Name').value).toBe('');
+  await press('New simulation');
+  await step('Pick prompts');
+  expect(text()).toContain(picked);
 });
 
 it('opens a topic to its prompts, and comes back to it', async () => {
@@ -591,7 +675,7 @@ it('opens a topic to its prompts, and comes back to it', async () => {
       ],
     }),
   });
-  await press('TopicsA topic');
+  await look('Topics');
   expect(cells()).toEqual([['Shoes (2)', '10%', '40%', 'Rival Inc, 47%', 'Open']]);
   await act(async () => container.querySelector<HTMLButtonElement>('td button')!.click());
   expect(text()).toContain('Who was chosen?');
@@ -626,7 +710,7 @@ it('shows each persona, and where another tab left the results', async () => {
       ],
     }),
   });
-  await press('PersonasWho');
+  await look('Personas');
   expect(cells()).toEqual([['Runner', '12%', '–', 'The AI spoke more strongly of a competitor']]);
   await press('Set-up');
   await press('Results');
@@ -635,8 +719,8 @@ it('shows each persona, and where another tab left the results', async () => {
 
 it('shows the own page in the answers, first where there is most to gain', async () => {
   await show({ outcome: results([ROWS[0], ROWS[1]]) });
-  await press('Your pages');
-  const card = () => [...container.querySelectorAll('[data-card]')][1].textContent!;
+  await look('Your pages');
+  const card = () => container.querySelector('[data-card]')!.textContent!;
   expect(card()).toContain('Gemini cited none of your pages');
   expect(card()).toContain('40% → 90%');
   await act(async () => button('ChatGPT')!.click());
@@ -661,7 +745,7 @@ describe('the month’s prompts', () => {
     expect(text()).toContain('19 of 20 prompts used this month, 1 left.');
     // What is left of the month, not how many prompts there are.
     expect(text()).toContain('1 selected, 1 left this month');
-    expect(button('Next: AI platforms')!.disabled).toBe(false);
+    expect(button('Next')!.disabled).toBe(false);
   });
 
   it('keep a start back when fewer are left than picked, or none', async () => {
@@ -673,13 +757,15 @@ describe('the month’s prompts', () => {
     };
     await show({ data: setup({ chosen, allowance: month(1) }), latest: run({ status: 'failed' }) });
     expect(text()).toContain('You picked 2 prompts and have 1 left this month.');
-    expect(button('Start')!.disabled).toBe(true);
+    expect(
+      [...container.querySelectorAll('button')].find((b) => b.textContent === 'Start')!.disabled,
+    ).toBe(true);
 
     await act(async () => root.unmount());
     root = createRoot(container);
     await show({ data: setup({ allowance: month(0) }) });
     expect(text()).toContain('The count starts again on January 12.');
-    expect(button('Next: AI platforms')!.disabled).toBe(true);
+    expect(button('Next')!.disabled).toBe(true);
 
     await act(async () => root.unmount());
     root = createRoot(container);
@@ -697,7 +783,7 @@ describe('the month’s prompts', () => {
       personasOff: [],
     };
     await show({ data: setup({ chosen, allowance: month(9) }), latest: run({ status: 'failed' }) });
-    await press('Start');
+    await begin();
     expect(text()).toContain("doesn't have enough prompts left this month");
   });
 });
@@ -731,6 +817,7 @@ describe('the simulated prompts', () => {
   const open = async (over = {}) => {
     actions.getSimulationHistory.mockResolvedValue(HISTORY);
     await show({ outcome: results(ROWS), ...over });
+    await press('Results');
     await press('Simulated');
   };
 
@@ -769,7 +856,7 @@ describe('the simulated prompts', () => {
     await act(async () => again[0].click());
     expect(text()).toContain('100 agents will read the answers to 1 prompt.');
     expect(actions.startSimulation).not.toHaveBeenCalled();
-    await press('Start');
+    await begin();
     expect(actions.startSimulation.mock.calls[0][1].prompts).toEqual(['p3@']);
   });
 
@@ -783,6 +870,8 @@ describe('the simulated prompts', () => {
 it('says which pages to look at first, and never to add what is left out', async () => {
   await show({ outcome: results(ROWS) });
   expect(text()).toContain('Do these first');
+  // How to do it is on the page with all of them.
+  await press('See all');
   expect(text()).toContain("The answers don't say this of you: Waterproof");
   expect(text()).toContain('Check whether this page says it clearly.');
   expect(text()).toContain('Effect: high');
@@ -871,6 +960,7 @@ it('keeps the ticks from one prompt to the next, and offers the strongest pair f
     pair: { on: ['recommend', 'first'], share: 61 },
   });
   await show({ outcome: results(ROWS) });
+  await press('Results');
   await press('What if?');
   expect(text()).toContain('The AI recommends you + You are named first');
   expect(text()).toContain('20% → 61%');
@@ -895,6 +985,7 @@ it('tries a change on any prompt, from its result or from the tab', async () => 
     prediction: { ...detail, id },
   }));
   await show({ role: 'analyst', outcome: results(ROWS) });
+  await press('Results');
   await press('What if?');
   expect(text()).toContain('Prompt 1 of 3');
   expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x1', expect.anything());
@@ -903,7 +994,7 @@ it('tries a change on any prompt, from its result or from the tab', async () => 
   );
   expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x3', expect.anything());
   await press('Results');
-  await press('40%');
+  await press('Gemini40%');
   await press('Try');
   expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x2', expect.anything());
 });
@@ -956,7 +1047,7 @@ const detail: PredictionDetail = {
 it('opens one result: whom they chose, why not the brand, and what the answers say', async () => {
   actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
   await show({ outcome: results([row('x1'), row('x2', { platform: 'gemini-web' })]) });
-  await press('20%');
+  await press('ChatGPT20%');
   expect(actions.getSimulationPrediction).toHaveBeenCalledWith('b1', 'x1');
   expect(text()).toContain('Likely between 10% and 30%');
   expect(text()).toContain("Why 80 agents didn't choose you");
@@ -968,7 +1059,7 @@ it('opens one result: whom they chose, why not the brand, and what the answers s
   await press('Gemini');
   expect(actions.getSimulationPrediction).toHaveBeenLastCalledWith('b1', 'x2');
   await press('Back');
-  expect(text()).toContain('Strongest competitor');
+  expect(text()).toContain('How many agents chose you?');
 });
 
 it('adds the rarest reasons up, so that the list comes to everyone', async () => {
@@ -982,7 +1073,7 @@ it('adds the rarest reasons up, so that the list comes to everyone', async () =>
       prediction: { ...detail, why },
     });
     await show({ outcome: results([row('x1')]) });
-    await press('20%');
+    await press('ChatGPT20%');
   };
   await open(8);
   expect(text()).toContain('Waterproof: more than they would pay');
@@ -1006,7 +1097,7 @@ it('says so where a price is not in the money of the country', async () => {
     prediction: { ...detail, brands },
   });
   await show({ outcome: results([row('x1', { otherMoney: 'EUR' })]) });
-  await press('20%');
+  await press('ChatGPT20%');
   expect(text()).toContain('Other or unclear currency');
   expect(text()).toContain("We don't convert or guess");
 });
@@ -1027,6 +1118,7 @@ it('tries what the answers could say, and reads the result anew', async () => {
     priceEffect: null,
   });
   await show({ outcome: results([row('x1')]) });
+  await press('Results');
   await press('What if?');
   expect(actions.getSimulationWhatIf).toHaveBeenCalledWith('b1', 'x1', { on: [], price: null });
   expect(listed()).toEqual([
@@ -1060,7 +1152,7 @@ it('tries what the answers could say, and reads the result anew', async () => {
 it('says a result can’t be read, and tries again', async () => {
   actions.getSimulationPrediction.mockResolvedValue({ ok: false });
   await show({ outcome: results([row('x1')]) });
-  await press('20%');
+  await press('ChatGPT20%');
   expect(text()).toContain("This result can't be read right now.");
   actions.getSimulationPrediction.mockResolvedValue({ ok: true, prediction: detail });
   await press('Try again');
@@ -1073,7 +1165,7 @@ it('leaves the reasons out where a run has none', async () => {
     prediction: { ...detail, stage: 'mofu', why: null },
   });
   await show({ outcome: results([row('x1', { stage: 'mofu' })]) });
-  await press('20%');
+  await press('ChatGPT20%');
   expect(text()).toContain('Who made the shortlist?');
   expect(text()).not.toContain('Why');
   expect(text()).not.toContain('What did the agents do?');
@@ -1112,6 +1204,7 @@ const withCustomers = setup({
 const openCustomers = async (over: Parameters<typeof show>[0] = {}, groups = [group()]) => {
   actions.getSimulationCustomers.mockResolvedValue({ limit: 10, groups });
   await show({ data: withCustomers, ...over });
+  await press('Set-up');
   await press('Personas');
 };
 const byLabel = (label: string) =>
@@ -1141,6 +1234,7 @@ const sent = () => actions.saveSimulationCustomers.mock.calls[0][2];
 
 it('has no personas to change before there are some, or for who may not', async () => {
   await show();
+  await press('Set-up');
   await press('Personas');
   expect(text()).toContain('We make your personas from these prompts when you start.');
   expect(button('Edit')).toBeUndefined();
@@ -1148,7 +1242,7 @@ it('has no personas to change before there are some, or for who may not', async 
   await press('Results');
   expect(text()).toContain('No results yet.');
   await show({ role: 'analyst', data: withCustomers, outcome: results([row('x1')]) });
-  expect(button('Your pages')).toBeDefined();
+  expect(button('What if?')).toBeDefined();
   expect(button('Set-up')).toBeUndefined();
 });
 
@@ -1215,7 +1309,7 @@ it('leaves what was not touched as it was', async () => {
 it('adds one once it has a name, and takes one away after asking', async () => {
   actions.saveSimulationCustomers.mockResolvedValue({ ok: true, group: group() });
   await openCustomers();
-  await press('Add persona');
+  await press('Create new persona');
   expect(button('Save')!.disabled).toBe(true);
   await type('Name', 'New one');
   await press('Save');
@@ -1299,6 +1393,7 @@ it('saves a try, shows it again and removes it', async () => {
     priceEffect: null,
   }));
   await show({ outcome: results([row('x1')]) });
+  await press('Results');
   await press('What if?');
   expect(button('Save this try')).toBeUndefined();
   await act(async () => container.querySelector<HTMLElement>('li [role="checkbox"]')!.click());
@@ -1331,6 +1426,7 @@ it('shows saved tries to everyone, to change only for who may', async () => {
     prediction: { ...detail, tries: [tried('t1', 48)] },
   });
   await show({ role: 'analyst', outcome: results([row('x1')]) });
+  await press('Results');
   await press('What if?');
   expect(text()).toContain('20% → 48%');
   expect(button('Show')).toBeDefined();
@@ -1449,7 +1545,7 @@ describe('one customer', () => {
       prediction: { ...detail, people, ...over },
     });
     await show({ role: 'analyst', outcome: results([row('x1')]) });
-    await press('20%');
+    await press('ChatGPT20%');
   };
   const customerButton = (n: number) =>
     container.querySelector<HTMLElement>(`button[aria-label="Agent ${n}: Careful Carla"]`)!;
@@ -1512,11 +1608,13 @@ it.each([
 ] as const)('says when an own page was %s', async (state, words, check) => {
   const pages = [{ url: 'https://www.shop.example/trail', answers: 3, state }];
   await show({ outcome: results([{ ...ROWS[0], page: { ...ROWS[0].page, pages } }]) });
+  await press('Suggestions');
   const jobs = () => container.querySelector('[data-card]')!.textContent!;
   expect(jobs()).toContain(words);
   expect(jobs().includes('Check whether this page says it clearly.')).toBe(check);
-  await press('Your pages');
-  const card = [...container.querySelectorAll('[data-card]')][1].textContent!;
+  await press('Summary');
+  await look('Your pages');
+  const card = container.querySelector('[data-card]')!.textContent!;
   expect(card).toContain(words.split('. ')[0]);
 });
 
@@ -1529,13 +1627,16 @@ it('tells what the page itself says of what the answers leave out', async () => 
   const pages = [{ url: 'https://www.shop.example/trail', answers: 3, state: 'read', facts }];
   const page = { ...ROWS[0].page, unmet: [], unsaid: ['Waterproof', 'Light', 'Warm'], pages };
   await show({ outcome: results([{ ...ROWS[0], page } as never]) });
+  await press('Suggestions');
   const jobs = container.querySelector('[data-card]')!.textContent!;
+  expect(jobs).toContain('AddLight');
   expect(jobs).toContain("Not on this page: Light. Add it, as long as it's true.");
   expect(jobs).toContain('Already on this page: Waterproof.');
   expect(jobs).toContain("We couldn't tell whether this page says it: Warm.");
   expect(jobs).not.toContain('Check whether this page says it clearly.');
-  await press('Your pages');
-  const card = [...container.querySelectorAll('[data-card]')][1].textContent!;
+  await press('Summary');
+  await look('Your pages');
+  const card = container.querySelector('[data-card]')!.textContent!;
   expect(card).toMatch(/LightNot on the page.*WarmNot sure.*WaterproofKeeps water outOn the page/);
   expect(card).toContain("Add what isn't on the page");
   expect(card).not.toContain("Is what's left out on your page?");
@@ -1569,7 +1670,18 @@ describe('the way into the answers', () => {
     sourceShare: 30,
     move: 'page',
   };
+  const FOUND = {
+    articles: [{ key: `${KEY}@US`, title: 'Shoes', prompts: ['Best trail shoes?', 'Which?'] }],
+    sites: [
+      { key: `${KEY}@US`, site: 'forum.example', kind: 'forum', answers: 5, rival: 'Rival Inc' },
+    ],
+  };
+  const openSite = () =>
+    act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Open: forum.example"]')!.click(),
+    );
   const open = async (over: object = {}) => {
+    path.getPathSuggestions.mockResolvedValue(FOUND);
     path.getAnswerPath.mockResolvedValue({ ...PATH, ...over });
     await show({
       latest: run({ status: 'done' }),
@@ -1578,8 +1690,7 @@ describe('the way into the answers', () => {
         missed('x2', 'gemini-web', 2, 'mentioned'),
       ]),
     });
-    expect(text()).toContain('Prompts that leave you out');
-    await press('See how');
+    await openSite();
   };
 
   it('adds to a page the simulation read what it was read to lack', async () => {
@@ -1644,11 +1755,34 @@ describe('the way into the answers', () => {
     expect(container.querySelector('a[href="/dashboard/citations?list=outreach"]')).toBeTruthy();
   });
 
+  it('leads in from the articles and sites suggested, asked for once', async () => {
+    path.getPathSuggestions.mockRejectedValueOnce(new Error('down')).mockResolvedValue(FOUND);
+    path.getAnswerPath.mockResolvedValue(PATH);
+    await show({ outcome: results([missed('x1', 'chatgpt-web', 0, 'absent')]) });
+    expect(path.getPathSuggestions).toHaveBeenCalledWith('b1', [
+      { key: `${KEY}@US`, promptId: KEY, region: 'US', platforms: ['chatgpt-web'], gone: [] },
+    ]);
+    // The summary does without them; the page with all says so.
+    await press('Suggestions');
+    expect(container.querySelector('[role="alert"]')).toBeTruthy();
+    await press('Try again');
+    expect(text()).toContain('WriteShoesBest trail shoes? (+1)');
+    expect(text()).toContain('Get listedforum.example');
+    expect(text()).toContain('cited in 5 answers · Most named competitor: Rival Inc');
+    await press('Summary');
+    expect(text()).toContain('Get listedforum.example');
+    expect(path.getPathSuggestions).toHaveBeenCalledTimes(2);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Open: Shoes"]')!.click(),
+    );
+    expect(text()).toContain('Are they waterproof?');
+  });
+
   it('says when it could not be read, and reads again', async () => {
     await open();
     await press('Back');
     path.getAnswerPath.mockRejectedValue(new Error('down'));
-    await press('See how');
+    await openSite();
     expect(container.querySelector('[role="alert"]')).toBeTruthy();
     path.getAnswerPath.mockResolvedValue(PATH);
     await press('Try again');
@@ -1662,12 +1796,16 @@ describe('the way into the answers', () => {
       latest: run({ status: 'done' }),
       outcome: results([missed('x1', 'chatgpt-web', 5, 'mentioned')]),
     });
-    expect(text()).not.toContain('Prompts that leave you out');
+    expect(path.getPathSuggestions).toHaveBeenCalled();
+    path.getPathSuggestions.mockClear();
+    await act(async () => root.unmount());
+    root = createRoot(container);
     await show({
       latest: run({ status: 'done' }),
       outcome: results([row('x1', { page: { ...row('x').page, tell: 'recommended' } as never })]),
     });
     expect(text()).not.toContain('See how');
+    expect(path.getPathSuggestions).not.toHaveBeenCalled();
   });
 });
 
@@ -1774,7 +1912,7 @@ describe('the journey map', () => {
     await press('Cancel');
     expect(text()).not.toContain('Simulate 1 question?');
     await pressIn('Simulate');
-    await press('Start');
+    await begin();
     expect(actions.startQuickSimulation).toHaveBeenCalledTimes(1);
     expect(actions.startQuickSimulation).toHaveBeenCalledWith('b1', {
       prompts: ['p1@'],
@@ -1900,7 +2038,7 @@ describe('a prompt in several countries', () => {
     await step('Check it');
     expect(text()).toContain('Türkiye (2), Germany (1)');
     expect(text()).toContain('100 agents will read the answers to 2 prompts.');
-    await press('Start');
+    await begin();
     expect(actions.startSimulation.mock.calls[0][1].prompts).toEqual(['p1@TR', 'p2@TR', 'p1@DE']);
   });
 
@@ -1923,6 +2061,11 @@ describe('a prompt in several countries', () => {
     own,
     ownAgents: own,
     rival: null,
+    rivals: [],
+    others: 0,
+    nobody: 100 - own,
+    missed: 100 - own,
+    reasons: [],
   });
 
   it('has its results one country at a time', async () => {
@@ -1936,12 +2079,15 @@ describe('a prompt in several countries', () => {
         { stages: [stageOf('TR', 21), stageOf('DE', 71)] },
       ),
     });
+    await press('Table');
     expect(cells()).toEqual([
-      ['Best trail shoes?Shoes · Türkiye', '20%', '30%', expect.anything()],
+      ['Best trail shoes?Shoes · Türkiye', '20%', '30%', expect.anything(), 'Open'],
     ]);
     expect(text()).toContain('You were chosen in 21 of 100 decisions.');
     await press('Germany');
-    expect(cells()).toEqual([['Best trail shoes?Shoes · Germany', '70%', expect.anything()]]);
+    expect(cells()).toEqual([
+      ['Best trail shoes?Shoes · Germany', '70%', expect.anything(), 'Open'],
+    ]);
     expect(text()).toContain('You were chosen in 71 of 100 decisions.');
     expect(text()).not.toContain('21 of 100');
   });

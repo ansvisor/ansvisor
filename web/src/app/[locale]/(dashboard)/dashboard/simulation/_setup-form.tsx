@@ -52,7 +52,7 @@ export function SetupForm({
   again,
   redo,
   onStarted,
-  onCustomers,
+  onNewPersona,
 }: {
   brandId: string;
   setup: SimulationSetup;
@@ -62,8 +62,8 @@ export function SetupForm({
   redo: string[] | null;
   /** `byTopic`: its prompts were last picked by topic. */
   onStarted: (runId: string, choice: SimulationChoice, byTopic: boolean) => void;
-  /** Opens the personas, to change them. */
-  onCustomers: () => void;
+  /** Opens the personas on a new one. */
+  onNewPersona: () => void;
 }) {
   const t = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
@@ -198,6 +198,11 @@ export function SetupForm({
     ['platforms', short(orderPlatforms(asked).map((id) => platformLabel(id)))],
     ['personas', personas.length ? short(reading.map((p) => p.name)) : ''],
   ];
+  const names = {
+    prompts: t('results.views.prompts'),
+    platforms: t('results.platforms'),
+    personas: t('tabs.customers'),
+  };
   const strong = (chunks: ReactNode) => <b className="font-semibold">{chunks}</b>;
 
   return (
@@ -214,19 +219,21 @@ export function SetupForm({
                   aria-current={on ? 'step' : undefined}
                   onClick={() => open(id)}
                   className={cn(
-                    'flex w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    'flex w-full min-w-0 cursor-pointer items-start gap-2 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                     on ? cn('border-transparent', GOLD_SELECTED) : 'hover:bg-muted',
                   )}
                 >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums',
-                      on && 'bg-primary text-primary-foreground',
-                      done && 'text-emerald-700 dark:text-emerald-400',
+                  <span aria-hidden className="flex h-5 w-4 shrink-0 items-center justify-center">
+                    {done && !on ? (
+                      <Check className="size-4 text-emerald-700 dark:text-emerald-400" />
+                    ) : (
+                      <span
+                        className={cn(
+                          'size-2.5 rounded-full',
+                          on ? 'bg-gold' : 'bg-muted-foreground/30',
+                        )}
+                      />
                     )}
-                  >
-                    {done ? <Check className="size-3.5" /> : i + 1}
                   </span>
                   <span className="min-w-0">
                     <span className="block font-medium break-words">{t(`steps.${id}`)}</span>
@@ -300,29 +307,29 @@ export function SetupForm({
             </div>
           )}
           {step === 'personas' && (
-            <PersonaStep personas={readers} off={off} onOff={setOff} onNew={onCustomers} />
+            <PersonaStep personas={readers} off={off} onOff={setOff} onNew={onNewPersona} />
           )}
           {step === 'start' && (
             <>
               <dl className="divide-y">
-                {details.map(([id, names]) => (
+                {details.map(([id, picked]) => (
                   <div
                     key={id}
                     className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0"
                   >
-                    <dt className="w-32 shrink-0 text-muted-foreground">{t(`steps.${id}`)}</dt>
+                    <dt className="w-32 shrink-0 text-muted-foreground">{names[id]}</dt>
                     <dd className="min-w-0 flex-[1_1_10rem]">
                       <span className="block font-medium">{counts[id]}</span>
-                      {names && (
+                      {picked && (
                         <span className="block text-[13px] break-words text-muted-foreground">
-                          <bdi>{names}</bdi>
+                          <bdi>{picked}</bdi>
                         </span>
                       )}
                     </dd>
                     <Button
                       variant="outline"
                       size="sm"
-                      aria-label={t('check.changeOne', { name: t(`steps.${id}`) })}
+                      aria-label={t('check.changeOne', { name: names[id] })}
                       onClick={() => open(id)}
                     >
                       {t('check.change')}
@@ -396,7 +403,7 @@ export function SetupForm({
               disabled={Boolean(blocking)}
               onClick={() => open(STEPS[at + 1])}
             >
-              {t('steps.next', { step: t(`steps.${STEPS[at + 1]}`) })}
+              {t('steps.next')}
             </Button>
           )}
         </footer>

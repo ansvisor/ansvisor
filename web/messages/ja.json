@@ -23918,7 +23918,7 @@
   },
   "simulation": {
     "title": "顧客シミュレーション",
-    "subtitle": "顧客ペルソナ（エージェント）が実際のAI回答を読みます。誰をなぜ選ぶのかを確認できます。",
+    "subtitle": "Promptを選ぶと、エージェントがAIの回答を読みます。誰が選ばれたかを確認し、足りない点を補いましょう。",
     "loadFailed": "現在、シミュレーションを読み込めません。",
     "retry": "再試行",
     "managersOnly": "シミュレーションの開始は、管理者またはマネージャーに依頼してください。",
@@ -23984,7 +23984,10 @@
       "customers": "ペルソナ",
       "whatIf": "もし変わったら？",
       "history": "実施済み",
-      "map": "ジャーニーマップ"
+      "map": "ジャーニーマップ",
+      "new": "新しいシミュレーション",
+      "summary": "概要",
+      "suggestions": "提案"
     },
     "results": {
       "none": "まだ結果がありません。",
@@ -24079,15 +24082,13 @@
         "otherMoney": "別の通貨または通貨不明"
       },
       "views": {
-        "label": "結果の見方",
+        "label": "表示",
         "prompts": "Prompt",
-        "promptsHint": "Promptを1つずつ",
         "topics": "トピック",
-        "topicsHint": "トピックの平均",
         "personas": "ペルソナ",
-        "personasHint": "誰に選ばれている？",
         "pages": "あなたのページ",
-        "pagesHint": "AIはどのページを使った？"
+        "topicsHint": "トピックの平均",
+        "personasHint": "誰に選ばれている？"
       },
       "headlineHelp": "各エージェントは、AIプラットフォームごと、Promptごとに1回ずつ判断します。",
       "sort": {
@@ -24146,7 +24147,15 @@
       "countryLabel": "国",
       "countryHelp": "AIの回答は国ごとに異なります。そのため結果は国ごとに分け、ほかの国と平均することはありません。",
       "empty": "結果なし：{count}件。使えるAIの回答がなかったため、件数には数えていません。",
-      "otherMoney": "AIの回答にある価格の一部は、その国の通貨であることがはっきりしません。換算も推測もしないため、これらの価格は不明として扱います。"
+      "otherMoney": "AIの回答にある価格の一部は、その国の通貨であることがはっきりしません。換算も推測もしないため、これらの価格は不明として扱います。",
+      "you": "あなた",
+      "others": "その他の競合",
+      "learnWhy": "理由を知る",
+      "searchTopics": "トピックを検索",
+      "noMatch": "見つかりませんでした。",
+      "showing": "{total, number}件中{count, number}件を表示しています。",
+      "seeAll": "すべて見る",
+      "allOf": "結果 › すべて"
     },
     "people": {
       "general": "全般",
@@ -24161,7 +24170,7 @@
       "editOne": "{name}を編集",
       "remove": "削除",
       "removeOne": "{name}を削除",
-      "add": "ペルソナを追加",
+      "add": "新しいペルソナを作成",
       "again": "作り直す",
       "againAsk": "これらのペルソナを削除して、新しく作りますか？",
       "againText": "加えた変更は失われます。新しいペルソナは、必要とするシミュレーションを次に開始したときに作られます。",
@@ -24423,17 +24432,17 @@
     "pickPrompt": "Promptを1つ以上選んでください。",
     "steps": {
       "label": "設定の手順",
-      "prompts": "Prompt",
-      "platforms": "AIプラットフォーム",
-      "personas": "ペルソナ",
-      "start": "開始",
+      "prompts": "Promptを選ぶ",
+      "platforms": "AIプラットフォームを選ぶ",
+      "personas": "ペルソナを選ぶ",
+      "start": "開始する",
       "check": "確認する",
       "made": "開始時に作成",
       "promptCount": "{count, plural, other {#件のPrompt}}",
       "promptsCounted": "{prompts, plural, other {#件のPrompt}}、{count, number}件として数えます",
       "platformCount": "{count, plural, other {#件のプラットフォーム}}",
       "personaCount": "{count, plural, other {#件のペルソナ}}",
-      "next": "次へ：{step}",
+      "next": "次へ",
       "back": "戻る"
     },
     "prompts": {
@@ -24481,7 +24490,6 @@
       "first": "開始すると、これらのPromptをもとにペルソナを作ります。実在の人物はいません。その後、変更したり、誰が読むかを選んだりできます。",
       "search": "ペルソナを検索",
       "picked": "{total}件中{count}件のペルソナを選択中",
-      "change": "追加・変更",
       "only": "{topic}のみ",
       "others": "専用ペルソナのないトピック",
       "every": "すべてのトピック",
@@ -24542,7 +24550,19 @@
         "no": "このページでは、ないとされていること：{needs}。",
         "unsure": "このページにあるか判断できなかったこと：{needs}。ご自身で確認してください。",
         "yes": "すでにこのページにあること：{needs}。もっと見つけやすくしてください。"
-      }
+      },
+      "verbs": {
+        "add": "追加",
+        "clear": "明確に",
+        "check": "確認",
+        "write": "執筆",
+        "list": "掲載"
+      },
+      "failed": "記事とサイトの提案を現在読み込めません。",
+      "empty": "このシミュレーションからの提案はありません。",
+      "articleHelp": "あなたに触れておらず、合うページもないPromptが対象です。トピックごとに記事は1本です。",
+      "siteHelp": "あなたに触れていないPromptで、過去30日間にAIの回答が情報源にしたサイトです。",
+      "looked": "記事とサイトについては、あなたが出てこないAIプラットフォームが多い順に{count, number}件のPromptを調べました。あなたに触れていないPromptはほかに{left, number}件あります。"
     },
     "compare": {
       "start": "前回と比較",
@@ -24568,11 +24588,6 @@
       },
       "nothing": "選んだAIプラットフォームはどれも、あなたの名前に触れる以上のことを伝えています。",
       "nothingNext": "この画面ですることはありません。別のPromptを選んでください。",
-      "list": {
-        "title": "あなたの名前が出ないPrompt",
-        "help": "選んだAIプラットフォームの少なくとも1つで、回答にあなたの名前がありません。",
-        "all": "{count}件すべて表示"
-      },
       "card": {
         "questions": "次に質問されること",
         "questionsCount": "{count, plural, other {#件の質問}}",

@@ -23929,7 +23929,7 @@
   },
   "simulation": {
     "title": "Simulation de clients",
-    "subtitle": "Vos personas clients (agents) lisent de vraies réponses d’IA. Voyez qui ils choisissent et pourquoi.",
+    "subtitle": "Choisissez des prompts et laissez les agents lire les réponses de l’IA. Voyez qui ils choisissent, puis complétez ce qui manque.",
     "loadFailed": "La simulation ne peut pas être lue pour le moment.",
     "retry": "Réessayer",
     "managersOnly": "Demandez à un administrateur ou à un gestionnaire de lancer une simulation.",
@@ -23995,7 +23995,10 @@
       "customers": "Personas",
       "whatIf": "Et si… ?",
       "history": "Déjà faits",
-      "map": "Carte du parcours"
+      "map": "Carte du parcours",
+      "new": "Nouvelle simulation",
+      "summary": "Résumé",
+      "suggestions": "Suggestions"
     },
     "results": {
       "none": "Pas encore de résultats.",
@@ -24090,15 +24093,13 @@
         "otherMoney": "Autre devise ou devise incertaine"
       },
       "views": {
-        "label": "Comment voir les résultats",
+        "label": "Afficher",
         "prompts": "Prompts",
-        "promptsHint": "Chaque prompt séparément",
         "topics": "Sujets",
-        "topicsHint": "La moyenne d’un sujet",
         "personas": "Personas",
-        "personasHint": "Qui vous choisit ?",
         "pages": "Vos pages",
-        "pagesHint": "Quelle page l’IA a-t-elle utilisée ?"
+        "topicsHint": "La moyenne d’un sujet",
+        "personasHint": "Qui vous choisit ?"
       },
       "headlineHelp": "Chaque agent décide une fois pour chaque prompt sur chaque plateforme d’IA.",
       "sort": {
@@ -24157,7 +24158,15 @@
       "countryLabel": "Pays",
       "countryHelp": "Chaque pays a ses propres réponses d’IA. Ses résultats restent donc à part, sans moyenne avec ceux d’un autre pays.",
       "empty": "Sans résultat : {count}. Nous n’avions pas de réponses d’IA utilisables pour eux, ils n’ont donc pas été comptés.",
-      "otherMoney": "Certains prix des réponses de l’IA ne sont pas clairement dans la devise du pays. Nous ne convertissons pas et ne devinons pas : ces prix sont considérés comme inconnus."
+      "otherMoney": "Certains prix des réponses de l’IA ne sont pas clairement dans la devise du pays. Nous ne convertissons pas et ne devinons pas : ces prix sont considérés comme inconnus.",
+      "you": "Vous",
+      "others": "Autres concurrents",
+      "learnWhy": "Comprendre pourquoi",
+      "searchTopics": "Rechercher un sujet",
+      "noMatch": "Aucun résultat.",
+      "showing": "{count, number} sur {total, number} affichés.",
+      "seeAll": "Tout voir",
+      "allOf": "Résultats › Tout"
     },
     "people": {
       "general": "Général",
@@ -24172,7 +24181,7 @@
       "editOne": "Modifier {name}",
       "remove": "Supprimer",
       "removeOne": "Supprimer {name}",
-      "add": "Ajouter un persona",
+      "add": "Créer un persona",
       "again": "Recréer",
       "againAsk": "Supprimer ces personas et en créer d’autres ?",
       "againText": "Vos changements seront perdus. De nouveaux personas seront créés au prochain lancement d’une simulation qui en a besoin.",
@@ -24434,17 +24443,17 @@
     "pickPrompt": "Choisissez au moins un prompt.",
     "steps": {
       "label": "Étapes de la configuration",
-      "prompts": "Prompts",
-      "platforms": "Plateformes d’IA",
-      "personas": "Personas",
-      "start": "Lancement",
+      "prompts": "Choisir les prompts",
+      "platforms": "Choisir les plateformes d’IA",
+      "personas": "Choisir les personas",
+      "start": "Lancer",
       "check": "À vérifier",
       "made": "Créés au lancement",
       "promptCount": "{count, plural, one {# prompt} many {# de prompts} other {# prompts}}",
       "promptsCounted": "{prompts, plural, one {# prompt} many {# de prompts} other {# prompts}}, compte pour {count, number}",
       "platformCount": "{count, plural, one {# plateforme} many {# de plateformes} other {# plateformes}}",
       "personaCount": "{count, plural, one {# persona} many {# de personas} other {# personas}}",
-      "next": "Suivant : {step}",
+      "next": "Suivant",
       "back": "Retour"
     },
     "prompts": {
@@ -24492,7 +24501,6 @@
       "first": "Au lancement, nous créons vos personas à partir de ces prompts. Aucun n’est une vraie personne. Vous pourrez ensuite les modifier et choisir qui lit.",
       "search": "Rechercher un persona",
       "picked": "{count} personas choisis sur {total}",
-      "change": "Ajouter ou modifier",
       "only": "Seulement {topic}",
       "others": "Sujets sans personas propres",
       "every": "Tous les sujets",
@@ -24553,7 +24561,19 @@
         "no": "Selon cette page, vous n’avez pas ceci : {needs}.",
         "unsure": "Nous ne savons pas si cette page le dit : {needs}. Vérifiez vous-même.",
         "yes": "Déjà sur cette page : {needs}. Rendez-le plus facile à trouver."
-      }
+      },
+      "verbs": {
+        "add": "Ajouter",
+        "clear": "Clarifier",
+        "check": "Vérifier",
+        "write": "Écrire",
+        "list": "Être présent"
+      },
+      "failed": "Les suggestions d’articles et de sites ne peuvent pas être lues pour le moment.",
+      "empty": "Cette simulation n’a donné aucune suggestion.",
+      "articleHelp": "Pour les prompts qui ne vous citent pas et auxquels aucune de vos pages ne correspond. Un article par sujet.",
+      "siteHelp": "Sites que les réponses de l’IA ont utilisés comme source ces 30 derniers jours, pour les prompts qui ne vous citent pas.",
+      "looked": "Pour les articles et les sites, nous avons examiné {count, plural, one {le # prompt} other {les # prompts}} où vous manquez sur le plus de plateformes d’IA. {left, plural, one {# autre prompt ne vous cite pas} other {# autres prompts ne vous citent pas}}."
     },
     "compare": {
       "start": "Comparer avec la précédente",
@@ -24579,11 +24599,6 @@
       },
       "nothing": "Toutes les plateformes d’IA choisies disent ici plus que votre nom.",
       "nothingNext": "Il n’y a rien à faire sur cet écran. Choisissez un autre prompt.",
-      "list": {
-        "title": "Prompts où vous n’apparaissez pas",
-        "help": "Au moins une des plateformes d’IA choisies ne vous nomme pas dans ses réponses.",
-        "all": "Tout afficher ({count})"
-      },
       "card": {
         "questions": "Ce que les gens demandent ensuite",
         "questionsCount": "{count, plural, one {# question} other {# questions}}",

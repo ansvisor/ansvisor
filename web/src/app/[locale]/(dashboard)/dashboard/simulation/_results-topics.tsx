@@ -33,13 +33,11 @@ import {
 
 /** Each topic's average on each platform. A topic opens to its prompts. */
 export function TopicsView({
-  stage,
   topics,
   summaryOf,
   platforms,
   onOpen,
 }: {
-  stage: ResultStage;
   topics: TopicResult[];
   summaryOf: (id: string) => TopicSummary | undefined;
   platforms: string[];
@@ -79,64 +77,62 @@ export function TopicsView({
     </>
   );
   return (
-    <ResultCard image="simulation-topics" title={t(`${stage}.question`)}>
-      <TableOrList
-        table={
-          <Table scrollHint>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="min-w-40">{t('topicColumn')}</TableHead>
-                {platforms.map((id) => (
-                  <TableHead key={id} className="text-end">
-                    {platformLabel(id)}
-                  </TableHead>
-                ))}
-                <TableHead className="min-w-36">{t('rivalColumn')}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{t('open')}</span>
+    <TableOrList
+      table={
+        <Table scrollHint>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="min-w-40">{t('topicColumn')}</TableHead>
+              {platforms.map((id) => (
+                <TableHead key={id} className="text-end">
+                  {platformLabel(id)}
                 </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lines.map((line) => (
-                <TableRow key={line.id}>
-                  <TableCell className="break-words whitespace-normal">{title(line)}</TableCell>
-                  {platforms.map((id) => (
-                    <TableCell key={id} className="text-end tabular-nums">
-                      {line.cell(id)}
-                    </TableCell>
-                  ))}
-                  <TableCell className="whitespace-normal">
-                    <bdi>{line.rival}</bdi>
-                  </TableCell>
-                  <TableCell className="text-end">{line.open}</TableCell>
-                </TableRow>
               ))}
-            </TableBody>
-          </Table>
-        }
-        list={
-          <ul className="divide-y">
+              <TableHead className="min-w-36">{t('rivalColumn')}</TableHead>
+              <TableHead>
+                <span className="sr-only">{t('open')}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {lines.map((line) => (
-              <li key={line.id} className="space-y-1.5 py-3 first:pt-0 last:pb-0">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="min-w-0 break-words">{title(line)}</p>
-                  {line.open}
-                </div>
+              <TableRow key={line.id}>
+                <TableCell className="break-words whitespace-normal">{title(line)}</TableCell>
                 {platforms.map((id) => (
-                  <Line key={id} label={platformLabel(id)}>
+                  <TableCell key={id} className="text-end tabular-nums">
                     {line.cell(id)}
-                  </Line>
+                  </TableCell>
                 ))}
-                <p className="break-words text-muted-foreground">
-                  {t('rivalColumn')}: <bdi className="text-foreground">{line.rival}</bdi>
-                </p>
-              </li>
+                <TableCell className="whitespace-normal">
+                  <bdi>{line.rival}</bdi>
+                </TableCell>
+                <TableCell className="text-end">{line.open}</TableCell>
+              </TableRow>
             ))}
-          </ul>
-        }
-      />
-    </ResultCard>
+          </TableBody>
+        </Table>
+      }
+      list={
+        <ul className="divide-y">
+          {lines.map((line) => (
+            <li key={line.id} className="space-y-1.5 py-3 first:pt-0 last:pb-0">
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 break-words">{title(line)}</p>
+                {line.open}
+              </div>
+              {platforms.map((id) => (
+                <Line key={id} label={platformLabel(id)}>
+                  {line.cell(id)}
+                </Line>
+              ))}
+              <p className="break-words text-muted-foreground">
+                {t('rivalColumn')}: <bdi className="text-foreground">{line.rival}</bdi>
+              </p>
+            </li>
+          ))}
+        </ul>
+      }
+    />
   );
 }
 

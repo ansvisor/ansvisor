@@ -48,10 +48,10 @@ function grouped<T>(list: T[], keyOf: (one: T) => string): T[][] {
 }
 
 /**
- * Up to three jobs for one stage's results, one for each page, by what the
+ * Up to `most` jobs for these results, one for each page, by what the
  * brand would win on average if the answers said it all and recommended it.
  */
-export function jobsOf(rows: ResultRow[]): Job[] {
+export function jobsOf(rows: ResultRow[], most = MOST): Job[] {
   const prompts = grouped(rows, (r) => r.promptKey).map((of) => {
     const cited = of.flatMap((r) => r.page.pages).sort((a, b) => b.answers - a.answers);
     return { url: cited[0]?.url ?? null, state: cited[0]?.state, rows: of };
@@ -86,6 +86,6 @@ export function jobsOf(rows: ResultRow[]): Job[] {
     })
     .filter(({ points, job }) => points >= LEAST && (job.unsaid.length || job.unmet.length))
     .sort((a, b) => b.points - a.points)
-    .slice(0, MOST)
+    .slice(0, most)
     .map(({ points, job }) => ({ ...job, effect: effectOf(points) }));
 }

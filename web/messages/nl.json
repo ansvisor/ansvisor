@@ -23925,7 +23925,7 @@
   },
   "simulation": {
     "title": "Klantsimulatie",
-    "subtitle": "Uw klantpersona’s (agents) lezen echte AI-antwoorden. Zie wie ze kiezen en waarom.",
+    "subtitle": "Kies prompts en laat agents de AI-antwoorden lezen. Zie wie ze kiezen en vul aan wat ontbreekt.",
     "loadFailed": "De simulatie kan nu niet worden gelezen.",
     "retry": "Opnieuw proberen",
     "managersOnly": "Vraag een beheerder of manager om een simulatie te starten.",
@@ -23991,7 +23991,10 @@
       "customers": "Persona’s",
       "whatIf": "Wat als?",
       "history": "Gedaan",
-      "map": "Reiskaart"
+      "map": "Reiskaart",
+      "new": "Nieuwe simulatie",
+      "summary": "Overzicht",
+      "suggestions": "Suggesties"
     },
     "results": {
       "none": "Nog geen resultaten.",
@@ -24086,15 +24089,13 @@
         "otherMoney": "Andere of onduidelijke valuta"
       },
       "views": {
-        "label": "Hoe u de resultaten bekijkt",
+        "label": "Tonen",
         "prompts": "Prompts",
-        "promptsHint": "Elke prompt apart",
         "topics": "Onderwerpen",
-        "topicsHint": "Gemiddelde van een onderwerp",
         "personas": "Persona’s",
-        "personasHint": "Wie kiest u?",
         "pages": "Uw pagina’s",
-        "pagesHint": "Welke pagina gebruikte de AI?"
+        "topicsHint": "Gemiddelde van een onderwerp",
+        "personasHint": "Wie kiest u?"
       },
       "headlineHelp": "Elke agent beslist één keer voor elke prompt op elk AI-platform.",
       "sort": {
@@ -24153,7 +24154,15 @@
       "countryLabel": "Land",
       "countryHelp": "Elk land heeft eigen AI-antwoorden. Daarom staan de resultaten apart en worden ze nooit gemiddeld met die van een ander land.",
       "empty": "Zonder resultaat: {count}. Hiervoor waren er geen AI-antwoorden die we konden gebruiken, dus ze telden niet mee.",
-      "otherMoney": "Sommige prijzen in de AI-antwoorden staan niet duidelijk in de valuta van het land. We rekenen niet om en gokken niet, dus die prijzen tellen als onbekend."
+      "otherMoney": "Sommige prijzen in de AI-antwoorden staan niet duidelijk in de valuta van het land. We rekenen niet om en gokken niet, dus die prijzen tellen als onbekend.",
+      "you": "U",
+      "others": "Andere concurrenten",
+      "learnWhy": "Ontdek waarom",
+      "searchTopics": "Onderwerpen zoeken",
+      "noMatch": "Niets gevonden.",
+      "showing": "{count, number} van {total, number} getoond.",
+      "seeAll": "Alles bekijken",
+      "allOf": "Resultaten › Alles"
     },
     "people": {
       "general": "Algemeen",
@@ -24168,7 +24177,7 @@
       "editOne": "{name} bewerken",
       "remove": "Verwijderen",
       "removeOne": "{name} verwijderen",
-      "add": "Persona toevoegen",
+      "add": "Nieuwe persona maken",
       "again": "Opnieuw maken",
       "againAsk": "Deze persona’s verwijderen en nieuwe maken?",
       "againText": "Uw wijzigingen gaan verloren. Nieuwe persona’s worden gemaakt zodra u een simulatie start die ze nodig heeft.",
@@ -24430,9 +24439,9 @@
     "pickPrompt": "Kies minstens één prompt.",
     "steps": {
       "label": "Stappen van de instelling",
-      "prompts": "Prompts",
-      "platforms": "AI-platforms",
-      "personas": "Persona’s",
+      "prompts": "Kies prompts",
+      "platforms": "Kies AI-platforms",
+      "personas": "Kies persona’s",
       "start": "Start",
       "check": "Controleer",
       "made": "Gemaakt bij de start",
@@ -24440,7 +24449,7 @@
       "promptsCounted": "{prompts, plural, one {# prompt} other {# prompts}}, telt als {count, number}",
       "platformCount": "{count, plural, one {# platform} other {# platforms}}",
       "personaCount": "{count, plural, one {# persona} other {# persona’s}}",
-      "next": "Volgende: {step}",
+      "next": "Volgende",
       "back": "Terug"
     },
     "prompts": {
@@ -24488,7 +24497,6 @@
       "first": "Bij de start maken we uw persona’s op basis van deze prompts. Niemand is een echte persoon. Daarna kunt u ze wijzigen en kiezen wie leest.",
       "search": "Persona’s zoeken",
       "picked": "{count} van {total} persona’s gekozen",
-      "change": "Toevoegen of wijzigen",
       "only": "Alleen {topic}",
       "others": "Onderwerpen zonder eigen persona’s",
       "every": "Alle onderwerpen",
@@ -24549,7 +24557,19 @@
         "no": "Volgens deze pagina hebt u dit niet: {needs}.",
         "unsure": "We weten niet zeker of deze pagina het zegt: {needs}. Kijk zelf.",
         "yes": "Staat al op deze pagina: {needs}. Maak het makkelijker te vinden."
-      }
+      },
+      "verbs": {
+        "add": "Toevoegen",
+        "clear": "Verduidelijken",
+        "check": "Controleren",
+        "write": "Schrijven",
+        "list": "Zorg voor vermelding"
+      },
+      "failed": "De suggesties voor artikelen en sites kunnen nu niet worden gelezen.",
+      "empty": "Uit deze simulatie kwamen geen suggesties.",
+      "articleHelp": "Voor prompts die u niet noemen en waar geen pagina van u bij past. Eén artikel per onderwerp.",
+      "siteHelp": "Sites die AI-antwoorden de laatste 30 dagen als bron gebruikten, bij prompts die u niet noemen.",
+      "looked": "Voor artikelen en sites bekeken we {count, plural, one {de # prompt} other {de # prompts}} waarin u op de meeste AI-platforms ontbreekt. Nog {left, plural, one {# prompt noemt} other {# prompts noemen}} u niet."
     },
     "compare": {
       "start": "Vergelijk met de vorige",
@@ -24575,11 +24595,6 @@
       },
       "nothing": "Elk gekozen AI-platform zegt hier meer dan alleen uw naam.",
       "nothingNext": "Op dit scherm hoeft u niets te doen. Kies een andere Prompt.",
-      "list": {
-        "title": "Prompts waarin u ontbreekt",
-        "help": "Minstens één van de gekozen AI-platforms noemt u niet in zijn antwoorden.",
-        "all": "Alle {count} tonen"
-      },
       "card": {
         "questions": "Wat mensen daarna vragen",
         "questionsCount": "{count, plural, one {# vraag} other {# vragen}}",

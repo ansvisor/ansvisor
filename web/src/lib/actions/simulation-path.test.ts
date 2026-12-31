@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Call = [string, ...unknown[]];
 const db = vi.hoisted(() => ({
@@ -33,7 +33,7 @@ vi.mock('@/lib/supabase/server', () => ({
 const enabled = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/simulation/flag', () => ({ simulationEnabled: enabled }));
 vi.mock('@/lib/citations/site-roles', () => ({ readSiteRoles: async () => new Map() }));
-const { getAnswerPath } = await import('./simulation-path');
+const { getAnswerPath, getPathSuggestions } = await import('./simulation-path');
 
 const BRAND = '22222222-2222-4222-8222-222222222222';
 const PROMPT = '11111111-1111-4111-8111-111111111111';
@@ -129,4 +129,62 @@ it('shows ChatGPT’s questions when Google’s can’t be read', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   db.tables.prompt_demand = [new Error('no table') as never];
   expect((await getAnswerPath(BRAND, PROMPT, ASK))?.questions).toHaveLength(1);
+});
+
+describe('getPathSuggestions', () => {
+  const OTHER = '33333333-3333-4333-8333-333333333333';
+  const asked = (key: string, promptId: string) => ({
+    key,
+    promptId,
+    region: 'TR',
+    platforms: ['chatgpt-web'],
+    gone: [],
+  });
+  const asks = [asked('a@TR', PROMPT), asked('b@TR', OTHER)];
+  const cites = (url: string) => ({ ...answer, citations: [{ url }] });
+  beforeEach(() => {
+    const topic = { topic_id: 't1', topics: { name: 'Shoes' } };
+    db.tables.prompts = [
+      [
+        { id: PROMPT, text: 'Best shoes?', ...topic },
+        { id: OTHER, text: 'Cheap shoes?', ...topic },
+      ] as never,
+    ];
+    db.tables.site_pages = [[{ url: 'https://shop.example/x', title: 'Contact', h1: null }]];
+    const reddit = () => cites('https://www.reddit.com/r/shoes');
+    db.tables.prompt_results = [
+      [reddit(), answer, answer],
+      [reddit(), reddit(), answer],
+    ];
+  });
+
+  it('comes to one article for a topic and each site once, limited to the brand', async () => {
+    const found = await getPathSuggestions(BRAND, asks);
+    expect(found.articles).toEqual([
+      { key: 'a@TR', title: 'Shoes', prompts: ['Best shoes?', 'Cheap shoes?'] },
+    ]);
+    expect(found.sites).toEqual([
+      { key: 'b@TR', site: 'reddit.com', kind: 'forum', answers: 2, rival: null },
+    ]);
+    // The site itself is read once for all of them.
+    expect(db.reads.filter((r) => r.table === 'site_pages')).toHaveLength(1);
+    for (const { table, calls } of db.reads) {
+      const key = { prompts: 'prompt_sets.brand_id', brands: 'id' }[table] ?? 'brand_id';
+      expect(calls, table).toContainEqual(['eq', key, BRAND]);
+    }
+  });
+
+  it('leaves out another brand’s prompt', async () => {
+    db.tables.prompts = [[]];
+    expect(await getPathSuggestions(BRAND, asks)).toEqual({ articles: [], sites: [] });
+    expect(db.reads.some((r) => r.table === 'prompt_results')).toBe(false);
+  });
+
+  it('refuses what it can’t check, and when it is off', async () => {
+    await expect(getPathSuggestions('b1', asks)).rejects.toThrow();
+    await expect(getPathSuggestions(BRAND, Array(21).fill(asks[0]))).rejects.toThrow();
+    enabled.mockReturnValue(false);
+    await expect(getPathSuggestions(BRAND, asks)).rejects.toThrow();
+    expect(db.reads).toEqual([]);
+  });
 });

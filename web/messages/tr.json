@@ -23917,7 +23917,7 @@
   },
   "simulation": {
     "title": "Müşteri Simülasyonu",
-    "subtitle": "Müşteri personalarınız (agentlar) gerçek AI yanıtlarını okur. Kimi neden seçtiklerini görürsünüz.",
+    "subtitle": "Promptları seçin, agentlar AI yanıtlarını okusun. Kimi seçtiklerini görün, eksiği tamamlayın.",
     "loadFailed": "Simülasyon şu anda okunamıyor.",
     "retry": "Tekrar dene",
     "managersOnly": "Simülasyonu bir admin veya yönetici başlatabilir.",
@@ -23983,7 +23983,10 @@
       "customers": "Personalar",
       "whatIf": "Ya şöyle olsaydı?",
       "history": "Yapılanlar",
-      "map": "Yolculuk haritası"
+      "map": "Yolculuk haritası",
+      "new": "Yeni simülasyon",
+      "summary": "Özet",
+      "suggestions": "Öneriler"
     },
     "results": {
       "none": "Henüz sonuç yok.",
@@ -24078,15 +24081,13 @@
         "otherMoney": "Başka ya da belirsiz para birimi"
       },
       "views": {
-        "label": "Sonuçlara nasıl bakılsın?",
+        "label": "Göster",
         "prompts": "Promptlar",
-        "promptsHint": "Her prompt tek tek",
         "topics": "Konular",
-        "topicsHint": "Konunun ortalaması",
         "personas": "Personalar",
-        "personasHint": "Kim sizi seçiyor?",
         "pages": "Sayfalarınız",
-        "pagesHint": "AI hangi sayfayı kullandı?"
+        "topicsHint": "Konunun ortalaması",
+        "personasHint": "Kim sizi seçiyor?"
       },
       "headlineHelp": "Her agent, her AI platformundaki her prompt için bir kez karar verir.",
       "sort": {
@@ -24145,7 +24146,15 @@
       "countryLabel": "Ülke",
       "countryHelp": "Her ülkenin yapay zeka yanıtları farklıdır. Bu yüzden sonuçları ayrı durur, başka ülkeninkiyle ortalaması alınmaz.",
       "empty": "Sonuç çıkmadı: {count}. Bunlar için kullanabileceğimiz yapay zeka yanıtı yoktu, bu yüzden sayılmadılar.",
-      "otherMoney": "Yapay zeka yanıtlarındaki bazı fiyatlar açıkça ülkenin kendi para biriminde değil. Çevirmiyor ve tahmin etmiyoruz; bu fiyatlar bilinmiyor sayılır."
+      "otherMoney": "Yapay zeka yanıtlarındaki bazı fiyatlar açıkça ülkenin kendi para biriminde değil. Çevirmiyor ve tahmin etmiyoruz; bu fiyatlar bilinmiyor sayılır.",
+      "you": "Siz",
+      "others": "Diğer rakipler",
+      "learnWhy": "Nedenini öğrenin",
+      "searchTopics": "Konularda ara",
+      "noMatch": "Sonuç bulunamadı.",
+      "showing": "{total, number} sonuçtan {count, number} tanesi görünüyor.",
+      "seeAll": "Tümünü gör",
+      "allOf": "Sonuçlar › Tümü"
     },
     "people": {
       "general": "Genel",
@@ -24160,7 +24169,7 @@
       "editOne": "{name}: düzenle",
       "remove": "Sil",
       "removeOne": "{name}: sil",
-      "add": "Persona ekle",
+      "add": "Yeni persona oluştur",
       "again": "Yeniden oluştur",
       "againAsk": "Bu personalar silinip yenileri oluşturulsun mu?",
       "againText": "Yaptığınız değişiklikler kaybolur. Bu personalara ihtiyaç duyan bir sonraki simülasyonu başlattığınızda yenileri oluşturulur.",
@@ -24422,17 +24431,17 @@
     "pickPrompt": "En az bir prompt seçin.",
     "steps": {
       "label": "Kurulum adımları",
-      "prompts": "Promptlar",
-      "platforms": "Yapay zekâlar",
-      "personas": "Personalar",
-      "start": "Başlat",
+      "prompts": "Promptları seçin",
+      "platforms": "Yapay zekâları seçin",
+      "personas": "Personaları seçin",
+      "start": "Başlatın",
       "check": "Kontrol edin",
       "made": "Başlatınca oluşur",
       "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
       "promptsCounted": "{prompts, plural, one {# prompt} other {# prompt}}, {count, number} sayılır",
       "platformCount": "{count, plural, one {# platform} other {# platform}}",
       "personaCount": "{count, plural, one {# persona} other {# persona}}",
-      "next": "İleri: {step}",
+      "next": "İleri",
       "back": "Geri"
     },
     "prompts": {
@@ -24480,7 +24489,6 @@
       "first": "Başlattığınızda personalarınızı bu promptlardan biz oluştururuz. Hiçbiri gerçek kişi değildir. Sonra onları değiştirebilir, kimin okuyacağını seçebilirsiniz.",
       "search": "Persona ara",
       "picked": "{total} personadan {count} tanesi seçili",
-      "change": "Ekle veya değiştir",
       "only": "Yalnızca {topic}",
       "others": "Kendi personası olmayan konular",
       "every": "Bütün konular",
@@ -24541,7 +24549,19 @@
         "no": "Bu sayfa bunun sizde olmadığını söylüyor: {needs}.",
         "unsure": "Bu sayfada yazıp yazmadığından emin değiliz: {needs}. Kendiniz bakın.",
         "yes": "Bu sayfada zaten var: {needs}. Daha kolay bulunur hale getirin."
-      }
+      },
+      "verbs": {
+        "add": "Ekleyin",
+        "clear": "Netleştirin",
+        "check": "Kontrol edin",
+        "write": "Yazın",
+        "list": "Yer alın"
+      },
+      "failed": "Yazı ve site önerileri şu anda okunamıyor.",
+      "empty": "Bu simülasyondan bir öneri çıkmadı.",
+      "articleHelp": "Sizi anmayan ve hiçbir sayfanızın uymadığı promptlar için. Her konuya bir yazı.",
+      "siteHelp": "Sizi anmayan promptlarda AI yanıtlarının son 30 günde kaynak gösterdiği siteler.",
+      "looked": "Yazı ve site önerileri için, en çok yapay zekâda anılmadığınız {count, number} prompta baktık. Sizi anmayan {left, number} prompt daha var."
     },
     "compare": {
       "start": "Öncekiyle karşılaştır",
@@ -24567,11 +24587,6 @@
       },
       "nothing": "Bu promptta seçtiğiniz bütün AI platformları adınızı laf arasında geçirmekten fazlasını yapıyor.",
       "nothingNext": "Bu ekranda yapmanız gereken bir şey yok. Başka bir prompt seçin.",
-      "list": {
-        "title": "Adınızın geçmediği promptlar",
-        "help": "Seçtiğiniz AI platformlarının en az birinde adınız cevapta yok.",
-        "all": "Hepsini göster ({count})"
-      },
       "card": {
         "questions": "Kullanıcının sonraki soruları",
         "questionsCount": "{count, plural, one {# soru} other {# soru}}",

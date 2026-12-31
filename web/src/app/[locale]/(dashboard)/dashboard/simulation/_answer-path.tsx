@@ -16,6 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { getAnswerPath } from '@/lib/actions/simulation-path';
 import { siteTypeOf } from '@/lib/content/page-types';
 import {
+  goneOf,
   hasPath,
   missedOn,
   PATH_MOVES,
@@ -35,7 +36,7 @@ import {
   standingText,
 } from '@/lib/simulation/answer-path-file';
 import { readPages, type ReadPage } from '@/lib/simulation/page-facts';
-import { promptsOf, shortUrl, type ResultRow } from '@/lib/simulation/results';
+import { shortUrl, type ResultRow } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { unitId } from '@/lib/simulation/unit';
 import { pageSteps } from '@/lib/simulation/words';
@@ -93,11 +94,7 @@ export const pathAsk = (rows: ResultRow[]): PathAsk | null =>
         promptId: rows[0].promptId!,
         region: rows[0].region,
         platforms: rows.map((r) => r.platform),
-        gone: [
-          ...new Set(
-            rows.flatMap((r) => r.page.pages.flatMap((p) => (p.state === 'gone' ? [p.url] : []))),
-          ),
-        ],
+        gone: goneOf(rows),
         read: readPages(rows),
       }
     : null;
@@ -219,71 +216,6 @@ export function PathCard({
           {t('open')}
         </Button>
       </div>
-    </ResultCard>
-  );
-}
-
-/** Prompts listed before "show all". */
-const LISTED = 5;
-
-/** On the results: the prompts at least one platform's answers leave the brand out of. */
-export function UnnamedPrompts({
-  rows,
-  onOpen,
-}: {
-  /** One stage's. */
-  rows: ResultRow[];
-  onOpen: (promptKey: string) => void;
-}) {
-  const t = useTranslations('simulation.answerPath');
-  const format = useFormatter();
-  const [all, setAll] = useState(false);
-  const prompts = promptsOf(rows).flatMap(({ key, text, byPlatform }) => {
-    const of = [...byPlatform.values()];
-    const { absent } = missedOn(of);
-    return absent.length && hasPath(of) ? [{ key, text, absent }] : [];
-  });
-  if (!prompts.length) return null;
-  prompts.sort((a, b) => b.absent.length - a.absent.length);
-  return (
-    <ResultCard image="simulation-unnamed" title={t('list.title')} hint={t('list.help')}>
-      <ul className="divide-y">
-        {prompts.slice(0, all ? undefined : LISTED).map(({ key, text, absent }) => (
-          <li
-            key={key}
-            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
-          >
-            <div className="min-w-0 flex-[1_1_14rem]">
-              <p className="font-medium break-words">
-                <bdi>{text}</bdi>
-              </p>
-              <p className="text-[13px] text-muted-foreground">
-                {format.list(orderPlatforms(absent).map(platformLabel))}
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              data-card-image="skip"
-              aria-label={t('openOne', { prompt: text })}
-              onClick={() => onOpen(key)}
-            >
-              {t('open')}
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {!all && prompts.length > LISTED && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-4"
-          data-card-image="skip"
-          onClick={() => setAll(true)}
-        >
-          {t('list.all', { count: prompts.length })}
-        </Button>
-      )}
     </ResultCard>
   );
 }

@@ -23919,7 +23919,7 @@
   },
   "simulation": {
     "title": "Symulacja klientów",
-    "subtitle": "Twoje persony klientów (agenci) czytają prawdziwe odpowiedzi AI. Zobacz, kogo wybierają i dlaczego.",
+    "subtitle": "Wybierz prompty, a agenci przeczytają odpowiedzi AI. Zobacz, kogo wybierają, i uzupełnij braki.",
     "loadFailed": "Nie można teraz odczytać symulacji.",
     "retry": "Spróbuj ponownie",
     "managersOnly": "Poproś administratora lub menedżera o uruchomienie symulacji.",
@@ -23985,7 +23985,10 @@
       "customers": "Persony",
       "whatIf": "A gdyby?",
       "history": "Zrobione",
-      "map": "Mapa ścieżki"
+      "map": "Mapa ścieżki",
+      "new": "Nowa symulacja",
+      "summary": "Podsumowanie",
+      "suggestions": "Sugestie"
     },
     "results": {
       "none": "Brak wyników.",
@@ -24080,15 +24083,13 @@
         "otherMoney": "Inna lub niejasna waluta"
       },
       "views": {
-        "label": "Jak oglądać wyniki",
+        "label": "Pokaż",
         "prompts": "Prompty",
-        "promptsHint": "Każdy prompt osobno",
         "topics": "Tematy",
-        "topicsHint": "Średnia tematu",
         "personas": "Persony",
-        "personasHint": "Kto Cię wybiera?",
         "pages": "Twoje strony",
-        "pagesHint": "Której strony użyła AI?"
+        "topicsHint": "Średnia tematu",
+        "personasHint": "Kto Cię wybiera?"
       },
       "headlineHelp": "Każdy agent decyduje raz dla każdego promptu na każdej platformie AI.",
       "sort": {
@@ -24147,7 +24148,15 @@
       "countryLabel": "Kraj",
       "countryHelp": "Każdy kraj ma własne odpowiedzi AI. Dlatego jego wyniki są osobno i nigdy nie uśredniamy ich z wynikami innego kraju.",
       "empty": "Bez wyniku: {count}. Nie było dla nich odpowiedzi AI, których moglibyśmy użyć, więc się nie liczą.",
-      "otherMoney": "Niektóre ceny w odpowiedziach AI nie są jednoznacznie w walucie kraju. Nie przeliczamy ani nie zgadujemy, więc te ceny liczą się jako nieznane."
+      "otherMoney": "Niektóre ceny w odpowiedziach AI nie są jednoznacznie w walucie kraju. Nie przeliczamy ani nie zgadujemy, więc te ceny liczą się jako nieznane.",
+      "you": "Ty",
+      "others": "Inni konkurenci",
+      "learnWhy": "Poznaj powody",
+      "searchTopics": "Szukaj tematów",
+      "noMatch": "Nic nie znaleziono.",
+      "showing": "Widoczne: {count, number} z {total, number}.",
+      "seeAll": "Zobacz wszystkie",
+      "allOf": "Wyniki › Wszystkie"
     },
     "people": {
       "general": "Ogólni",
@@ -24162,7 +24171,7 @@
       "editOne": "Edytuj: {name}",
       "remove": "Usuń",
       "removeOne": "Usuń: {name}",
-      "add": "Dodaj personę",
+      "add": "Utwórz nową personę",
       "again": "Utwórz od nowa",
       "againAsk": "Usunąć te persony i utworzyć nowe?",
       "againText": "Twoje zmiany przepadną. Nowe persony powstaną, gdy następnym razem uruchomisz symulację, która ich potrzebuje.",
@@ -24424,17 +24433,17 @@
     "pickPrompt": "Wybierz co najmniej jeden prompt.",
     "steps": {
       "label": "Kroki konfiguracji",
-      "prompts": "Prompty",
-      "platforms": "Platformy AI",
-      "personas": "Persony",
-      "start": "Start",
+      "prompts": "Wybierz prompty",
+      "platforms": "Wybierz platformy AI",
+      "personas": "Wybierz persony",
+      "start": "Rozpocznij",
       "check": "Sprawdź",
       "made": "Powstaną po uruchomieniu",
       "promptCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
       "promptsCounted": "{prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}, liczy się jako {count, number}",
       "platformCount": "{count, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}}",
       "personaCount": "{count, plural, one {# persona} few {# persony} many {# person} other {# persony}}",
-      "next": "Dalej: {step}",
+      "next": "Dalej",
       "back": "Wstecz"
     },
     "prompts": {
@@ -24482,7 +24491,6 @@
       "first": "Po uruchomieniu utworzymy Twoje persony na podstawie tych promptów. Żadna nie jest prawdziwą osobą. Potem możesz je zmienić i wybrać, kto czyta.",
       "search": "Szukaj person",
       "picked": "Wybrane persony: {count} z {total}",
-      "change": "Dodaj lub zmień",
       "only": "Tylko {topic}",
       "others": "Tematy bez własnych person",
       "every": "Wszystkie tematy",
@@ -24543,7 +24551,19 @@
         "no": "Według tej strony tego nie masz: {needs}.",
         "unsure": "Nie wiemy na pewno, czy ta strona to mówi: {needs}. Sprawdź to samodzielnie.",
         "yes": "Już jest na tej stronie: {needs}. Spraw, by było łatwiejsze do znalezienia."
-      }
+      },
+      "verbs": {
+        "add": "Dodaj",
+        "clear": "Doprecyzuj",
+        "check": "Sprawdź",
+        "write": "Napisz",
+        "list": "Bądź obecny"
+      },
+      "failed": "Sugestii artykułów i witryn nie można teraz odczytać.",
+      "empty": "Z tej symulacji nie wynikły żadne sugestie.",
+      "articleHelp": "Dla promptów, które Cię pomijają i do których nie pasuje żadna Twoja strona. Jeden artykuł na temat.",
+      "siteHelp": "Witryny, z których odpowiedzi AI korzystały w ostatnich 30 dniach przy promptach, które Cię pomijają.",
+      "looked": "Dla artykułów i witryn sprawdziliśmy prompty pomijające Cię na największej liczbie platform AI ({count, number}). Pozostałe prompty, które Cię pomijają: {left, number}."
     },
     "compare": {
       "start": "Porównaj z poprzednią",
@@ -24569,11 +24589,6 @@
       },
       "nothing": "Każda wybrana platforma AI mówi tu więcej niż samą nazwę Twojej marki.",
       "nothingNext": "Na tym ekranie nie ma nic do zrobienia. Wybierz inny Prompt.",
-      "list": {
-        "title": "Prompty, w których Cię brakuje",
-        "help": "Co najmniej jedna z wybranych platform AI nie wymienia Cię w odpowiedziach.",
-        "all": "Pokaż wszystkie ({count})"
-      },
       "card": {
         "questions": "O co ludzie pytają dalej",
         "questionsCount": "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}",

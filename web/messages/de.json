@@ -23929,7 +23929,7 @@
   },
   "simulation": {
     "title": "Kundensimulation",
-    "subtitle": "Ihre Kundenpersonas (Agenten) lesen echte KI-Antworten. Sehen Sie, für wen sie sich entscheiden und warum.",
+    "subtitle": "Wählen Sie Prompts und lassen Sie Agenten die KI-Antworten lesen. Sehen Sie, wen sie wählen, und ergänzen Sie, was fehlt.",
     "loadFailed": "Die Simulation kann gerade nicht gelesen werden.",
     "retry": "Erneut versuchen",
     "managersOnly": "Bitten Sie einen Admin oder Manager, eine Simulation zu starten.",
@@ -23995,7 +23995,10 @@
       "customers": "Personas",
       "whatIf": "Was wäre, wenn?",
       "history": "Erledigt",
-      "map": "Reisekarte"
+      "map": "Reisekarte",
+      "new": "Neue Simulation",
+      "summary": "Übersicht",
+      "suggestions": "Vorschläge"
     },
     "results": {
       "none": "Noch keine Ergebnisse.",
@@ -24090,15 +24093,13 @@
         "otherMoney": "Andere oder unklare Währung"
       },
       "views": {
-        "label": "Ansicht der Ergebnisse",
+        "label": "Anzeigen",
         "prompts": "Prompts",
-        "promptsHint": "Jeder Prompt einzeln",
         "topics": "Themen",
-        "topicsHint": "Durchschnitt eines Themas",
         "personas": "Personas",
-        "personasHint": "Wer wählt Sie?",
         "pages": "Ihre Seiten",
-        "pagesHint": "Welche Seite nutzte die KI?"
+        "topicsHint": "Durchschnitt eines Themas",
+        "personasHint": "Wer wählt Sie?"
       },
       "headlineHelp": "Jeder Agent entscheidet einmal für jeden Prompt auf jeder KI-Plattform.",
       "sort": {
@@ -24157,7 +24158,15 @@
       "countryLabel": "Land",
       "countryHelp": "Jedes Land hat eigene KI-Antworten. Deshalb stehen seine Ergebnisse für sich und werden nie mit denen eines anderen Landes gemittelt.",
       "empty": "Ohne Ergebnis: {count}. Dafür gab es keine KI-Antworten, die wir nutzen konnten, daher wurden sie nicht gezählt.",
-      "otherMoney": "Einige Preise in den KI-Antworten sind nicht eindeutig in der Landeswährung angegeben. Wir rechnen nicht um und raten nicht, daher gelten diese Preise als nicht bekannt."
+      "otherMoney": "Einige Preise in den KI-Antworten sind nicht eindeutig in der Landeswährung angegeben. Wir rechnen nicht um und raten nicht, daher gelten diese Preise als nicht bekannt.",
+      "you": "Sie",
+      "others": "Andere Wettbewerber",
+      "learnWhy": "Gründe ansehen",
+      "searchTopics": "Themen durchsuchen",
+      "noMatch": "Nichts gefunden.",
+      "showing": "{count, number} von {total, number} werden angezeigt.",
+      "seeAll": "Alle ansehen",
+      "allOf": "Ergebnisse › Alle"
     },
     "people": {
       "general": "Allgemein",
@@ -24172,7 +24181,7 @@
       "editOne": "{name} bearbeiten",
       "remove": "Löschen",
       "removeOne": "{name} löschen",
-      "add": "Persona hinzufügen",
+      "add": "Neue Persona erstellen",
       "again": "Neu erstellen",
       "againAsk": "Diese Personas löschen und neue erstellen?",
       "againText": "Ihre Änderungen gehen verloren. Neue Personas werden erstellt, sobald Sie eine Simulation starten, die sie braucht.",
@@ -24434,17 +24443,17 @@
     "pickPrompt": "Wählen Sie mindestens einen Prompt aus.",
     "steps": {
       "label": "Schritte der Einrichtung",
-      "prompts": "Prompts",
-      "platforms": "KI-Plattformen",
-      "personas": "Personas",
-      "start": "Start",
+      "prompts": "Prompts wählen",
+      "platforms": "KI-Plattformen wählen",
+      "personas": "Personas wählen",
+      "start": "Starten",
       "check": "Prüfen",
       "made": "Entstehen beim Start",
       "promptCount": "{count, plural, one {# Prompt} other {# Prompts}}",
       "promptsCounted": "{prompts, plural, one {# Prompt} other {# Prompts}}, zählt als {count, number}",
       "platformCount": "{count, plural, one {# Plattform} other {# Plattformen}}",
       "personaCount": "{count, plural, one {# Persona} other {# Personas}}",
-      "next": "Weiter: {step}",
+      "next": "Weiter",
       "back": "Zurück"
     },
     "prompts": {
@@ -24492,7 +24501,6 @@
       "first": "Beim Start erstellen wir Ihre Personas aus diesen Prompts. Niemand davon ist eine echte Person. Danach können Sie sie ändern und auswählen, wer liest.",
       "search": "Personas durchsuchen",
       "picked": "{count} von {total} Personas ausgewählt",
-      "change": "Hinzufügen oder ändern",
       "only": "Nur {topic}",
       "others": "Themen ohne eigene",
       "every": "Alle Themen",
@@ -24553,7 +24561,19 @@
         "no": "Laut dieser Seite haben Sie das nicht: {needs}.",
         "unsure": "Wir sind nicht sicher, ob es auf dieser Seite steht: {needs}. Sehen Sie selbst nach.",
         "yes": "Steht schon auf dieser Seite: {needs}. Machen Sie es leichter auffindbar."
-      }
+      },
+      "verbs": {
+        "add": "Ergänzen",
+        "clear": "Verdeutlichen",
+        "check": "Prüfen",
+        "write": "Schreiben",
+        "list": "Präsent sein"
+      },
+      "failed": "Die Vorschläge zu Artikeln und Websites können gerade nicht gelesen werden.",
+      "empty": "Aus dieser Simulation ergaben sich keine Vorschläge.",
+      "articleHelp": "Für Prompts, die Sie nicht nennen und zu denen keine Ihrer Seiten passt. Ein Artikel pro Thema.",
+      "siteHelp": "Websites, die KI-Antworten in den letzten 30 Tagen als Quelle nutzten, bei Prompts, die Sie nicht nennen.",
+      "looked": "Für Artikel und Websites haben wir {count, plural, one {den # Prompt} other {die # Prompts}} geprüft, in denen Sie auf den meisten KI-Plattformen fehlen. {left, plural, one {# weiterer Prompt nennt} other {# weitere Prompts nennen}} Sie nicht."
     },
     "compare": {
       "start": "Mit der vorigen vergleichen",
@@ -24579,11 +24599,6 @@
       },
       "nothing": "Jede gewählte KI-Plattform sagt hier mehr als nur Ihren Namen.",
       "nothingNext": "Auf dieser Seite gibt es nichts zu tun. Wählen Sie einen anderen Prompt.",
-      "list": {
-        "title": "Prompts, in denen Sie fehlen",
-        "help": "Mindestens eine der gewählten KI-Plattformen nennt Sie in ihren Antworten nicht.",
-        "all": "Alle {count} anzeigen"
-      },
       "card": {
         "questions": "Was Menschen als Nächstes fragen",
         "questionsCount": "{count, plural, one {# Frage} other {# Fragen}}",

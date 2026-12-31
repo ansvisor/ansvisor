@@ -6,7 +6,8 @@ import { createClient } from '@/lib/supabase/server';
 import type { AnswerPath } from '@/lib/simulation/answer-path';
 import { simulationEnabled } from '@/lib/simulation/flag';
 import type { ReadPage } from '@/lib/simulation/page-facts';
-import { readAnswerPath } from '@/lib/simulation/read-answer-path';
+import { readAnswerPath, readPathSuggestions } from '@/lib/simulation/read-answer-path';
+import { MOST_ASKED, type PathSuggestions, type SuggestionAsk } from '@/lib/simulation/suggestions';
 
 const needs = z.array(z.string().max(300)).max(60);
 const ask = z.object({
@@ -25,6 +26,17 @@ const ask = z.object({
     .max(100),
 });
 
+const suggestionAsk = z.object({
+  brandId: z.guid(),
+  asks: z
+    .array(
+      ask
+        .pick({ promptId: true, region: true, platforms: true, gone: true })
+        .extend({ key: z.string().max(500) }),
+    )
+    .max(MOST_ASKED),
+});
+
 /**
  * What a brand can do about a prompt whose answers don't name it
  * (lib/simulation/answer-path.ts). Reads what is stored, as the person under
@@ -41,4 +53,15 @@ export async function getAnswerPath(
   // site_pages and an audit's outline aren't in the generated types.
   const supabase = (await createClient()) as unknown as SupabaseClient;
   return readAnswerPath(supabase, brandId, promptId, parsed.data);
+}
+
+/** Articles to write and sites to be on, from the prompts that leave the brand out; read as above. */
+export async function getPathSuggestions(
+  brandId: string,
+  asks: SuggestionAsk[],
+): Promise<PathSuggestions> {
+  const parsed = suggestionAsk.safeParse({ brandId, asks });
+  if (!parsed.success || !simulationEnabled()) throw new Error('simulation suggestions: not asked');
+  const supabase = (await createClient()) as unknown as SupabaseClient;
+  return readPathSuggestions(supabase, brandId, parsed.data.asks);
 }
