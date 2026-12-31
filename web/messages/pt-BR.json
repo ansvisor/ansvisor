@@ -24223,7 +24223,15 @@
       "remove": "Remover",
       "full": "Você pode salvar 20 testes por resultado. Remova um primeiro.",
       "saveFailed": "Não deu certo. Tente de novo.",
-      "try": "Testar"
+      "try": "Testar",
+      "pair": "As duas mudanças que mais ganham juntas",
+      "together": "Tudo o que você marcou junto",
+      "alone": "Cada mudança sozinha",
+      "change": "Mudança",
+      "difference": "Diferença (pontos)",
+      "already": "Já consta",
+      "report": "Relatório (PDF)",
+      "tableHint": "Uma linha por mudança e plataforma de IA."
     },
     "more": {
       "ask": "Precisa de mais prompts?",

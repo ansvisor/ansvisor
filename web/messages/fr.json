@@ -24225,7 +24225,15 @@
       "remove": "Retirer",
       "full": "Vous pouvez enregistrer 20 essais par résultat. Retirez-en un d’abord.",
       "saveFailed": "Cela n’a pas fonctionné. Réessayez.",
-      "try": "Essayer"
+      "try": "Essayer",
+      "pair": "Les deux changements les plus forts ensemble",
+      "together": "Tous vos choix ensemble",
+      "alone": "Chaque changement seul",
+      "change": "Changement",
+      "difference": "Écart (points)",
+      "already": "Déjà là",
+      "report": "Rapport (PDF)",
+      "tableHint": "Une ligne par changement et par plateforme d’IA."
     },
     "more": {
       "ask": "Il vous faut plus de prompts ?",

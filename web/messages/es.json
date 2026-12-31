@@ -24219,7 +24219,15 @@
       "remove": "Quitar",
       "full": "Puede guardar 20 pruebas por resultado. Quite una primero.",
       "saveFailed": "No funcionó. Inténtelo de nuevo.",
-      "try": "Probar"
+      "try": "Probar",
+      "pair": "Los dos cambios que más ganan juntos",
+      "together": "Todo lo marcado junto",
+      "alone": "Cada cambio por separado",
+      "change": "Cambio",
+      "difference": "Diferencia (puntos)",
+      "already": "Ya está",
+      "report": "Informe (PDF)",
+      "tableHint": "Una fila por cambio y plataforma de IA."
     },
     "more": {
       "ask": "¿Necesita más prompts?",

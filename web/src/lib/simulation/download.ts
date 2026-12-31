@@ -46,7 +46,7 @@ import {
  */
 
 /** A prediction as a download has it: every brand, and the customers one by one. */
-export interface DownloadRow extends Omit<PredictionDetail, 'people'> {
+export interface DownloadRow extends Omit<PredictionDetail, 'people' | 'page'> {
   personas: { name: string; description: string; share: number }[];
   /** Null for a run of older rules. */
   decisions:

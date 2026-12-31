@@ -20,6 +20,15 @@ const must = ({ data, error }, what) => {
 };
 
 /**
+ * The simulated prompts to switch between, by topic: each with its latest
+ * finished run's prediction on every platform (simulation_tried_prompts, 00822).
+ *
+ * @param {{ id: string }} brand
+ */
+export const readTriedPrompts = async (brand, { db = supabaseAdmin } = {}) =>
+  must(await db.rpc('simulation_tried_prompts', { p_brand_id: brand.id }), 'tried prompts');
+
+/**
  * @param {{ id: string, name: string }} brand
  * @param {{ search?: string, topicId?: string | null, from?: number, limit?: number }} [ask]
  */

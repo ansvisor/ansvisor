@@ -21,7 +21,12 @@ import type {
 import type { Customer, CustomerGroup, CustomerGroups } from '@/lib/simulation/customers';
 import type { HistoryAsk, HistoryPage } from '@/lib/simulation/history';
 import type { DownloadPart } from '@/lib/simulation/download';
-import type { PredictionDetail, SavedTry, SimulationResults } from '@/lib/simulation/results';
+import type {
+  PredictionDetail,
+  SavedTry,
+  SimulationResults,
+  TriedPrompt,
+} from '@/lib/simulation/results';
 import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
 
 /**
@@ -54,6 +59,7 @@ async function callApi<T, R extends Refusal | CustomersRefusal | TryRefusal = Re
     | 'results'
     | 'customers'
     | `history?${string}`
+    | 'history/prompts'
     | `predictions/${string}`
     | `customers/${string}`
     | `tries/${string}`
@@ -172,6 +178,13 @@ export async function getSimulationHistory(
   });
   const read = await callApi<HistoryPage>(brandId, `history?${query}`, 'GET');
   if (!read.ok) throw new Error(`simulation history: ${read.failure}`);
+  return read.data;
+}
+
+/** Every simulated prompt to switch between, by topic. Throws when they can't be read. */
+export async function getSimulatedPrompts(brandId: string): Promise<TriedPrompt[]> {
+  const read = await callApi<TriedPrompt[]>(brandId, 'history/prompts', 'GET');
+  if (!read.ok) throw new Error(`simulated prompts: ${read.failure}`);
   return read.data;
 }
 

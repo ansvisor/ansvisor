@@ -225,10 +225,10 @@ function Line({ line, width, last }: { line: TableLine; width: number; last: boo
       </View>
       {line.cells.map((cell, at) => (
         <View key={at} style={[styles.cell, { width }]}>
-          {cell ? (
+          {cell && cell.share !== null ? (
             <Text style={[styles.pill, { backgroundColor: tint(cell.share) }]}>{cell.value}</Text>
           ) : (
-            <Text style={styles.note}>–</Text>
+            <Text style={[styles.note, { fontSize: 8 }]}>{cell?.value ?? '–'}</Text>
           )}
         </View>
       ))}

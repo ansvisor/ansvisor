@@ -24225,7 +24225,15 @@
       "remove": "Entfernen",
       "full": "Pro Ergebnis lassen sich 20 Versuche speichern. Entfernen Sie zuerst einen.",
       "saveFailed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
-      "try": "Testen"
+      "try": "Testen",
+      "pair": "Die zwei Änderungen, die zusammen am meisten bringen",
+      "together": "Alle Häkchen zusammen",
+      "alone": "Jede Änderung für sich",
+      "change": "Änderung",
+      "difference": "Unterschied (Punkte)",
+      "already": "Schon da",
+      "report": "Bericht (PDF)",
+      "tableHint": "Eine Zeile je Änderung und KI-Plattform."
     },
     "more": {
       "ask": "Brauchen Sie mehr Prompts?",

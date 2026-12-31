@@ -18,7 +18,11 @@ const TONES = {
  * it was cited, and what the answers say of the brand and leave out. All of it
  * is read from the answers: what the page itself says is not known here.
  */
-export function OwnPageFacts({ row: { page, platform, share } }: { row: ResultRow }) {
+export function OwnPageFacts({
+  row: { page, platform, share },
+}: {
+  row: Pick<ResultRow, 'page' | 'platform' | 'share'>;
+}) {
   const t = useTranslations('simulation.results.page');
   const tFacts = useTranslations('simulation.results.facts');
   const tWhatIf = useTranslations('simulation.whatIf');

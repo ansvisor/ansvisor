@@ -135,7 +135,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
 }
 
 const DETAIL_COLUMNS =
-  'id, prompt_text, platform, stage, shares, outcomes, range_low, range_high, answers, audience, customers, engine_version, coefficients, seed';
+  'id, prompt_text, platform, stage, shares, outcomes, range_low, range_high, answers, audience, customers, engine_version, coefficients, seed, summary';
 
 /**
  * The customers of a prediction as they decided, played again from what the
@@ -214,6 +214,7 @@ export async function readPrediction(brand, id, { db = supabaseAdmin } = {}) {
   const names = new Map([...namesIn(row.answers), ...tracked, [brand.id, brand.name]]);
   return {
     ...detailOf(row, brand, tracked, RIVALS, decisions),
+    page: pageOf(row.summary, row.audience.needs),
     tries: tries.get(id),
     people:
       decisions && peopleOf(row, brand.id, decisions, (brandId) => names.get(brandId) ?? brandId),

@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
-import { HISTORY_MOST, HISTORY_PAGE, readHistory } from '../lib/simulation/history.js';
+import {
+  HISTORY_MOST,
+  HISTORY_PAGE,
+  readHistory,
+  readTriedPrompts,
+} from '../lib/simulation/history.js';
 import {
   MAX_PERSONAS,
   forgetCustomers,
@@ -42,6 +47,8 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *     for each prompt on each platform; `run` is null before the first;
  *   - GET /api/simulations/:brandId/history?search=…&topic=…&from=…&limit=…: every
  *     simulated prompt once, with its latest results, a page at a time;
+ *   - GET /api/simulations/:brandId/history/prompts: the same prompts in short,
+ *     to switch between, each with its latest prediction on every platform;
  *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
  *     for one that isn't the brand's;
  *   - GET /api/simulations/:brandId/predictions/:id/what-if?on=…&price=…: the
@@ -206,6 +213,15 @@ router.get('/:brandId/history', async (req, res) => {
     return res.json(await readHistory(brand, { ...ask, topicId: topic ?? null }));
   } catch (error) {
     return fail(req, res, error, 'simulation history read error');
+  }
+});
+
+router.get('/:brandId/history/prompts', async (req, res) => {
+  try {
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+    return res.json(await readTriedPrompts(brand));
+  } catch (error) {
+    return fail(req, res, error, 'simulation prompts read error');
   }
 });
 

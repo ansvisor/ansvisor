@@ -19,7 +19,8 @@ import { ENGINE_VERSION, brandShares, outcomeShares, shareRange, simulate } from
  *   made, by id, and the price the answers would give. One that isn't on offer is left out.
  * @returns {Promise<object | null>} null when the brand has no such prediction
  *   or it is of older rules. An option's `effect` is how many more customers
- *   end up with the brand by it, next to the others chosen.
+ *   end up with the brand by it, next to the others chosen. `pair` is the two
+ *   options with the highest share together; null where no two win anyone.
  */
 export async function readWhatIf(
   brand,
@@ -70,6 +71,16 @@ export async function readWhatIf(
       outcomes: outcomeShares(now.decisions),
     };
   }
+  // The two changes that win the most together, whatever is chosen now.
+  let pair = null;
+  options.forEach((one, i) =>
+    options.slice(i + 1).forEach((other) => {
+      const { share } = play([one, other], null);
+      if (share > (pair?.share ?? 0)) pair = { on: [one.id, other.id], share };
+    }),
+  );
+  if (pair && people(pair.share) <= people(row.shares[brand.id] ?? 0)) pair = null;
+
   return {
     before: {
       share: row.shares[brand.id] ?? 0,
@@ -83,6 +94,7 @@ export async function readWhatIf(
       const other = play(isOn ? chosen.filter((o) => o !== option) : [...chosen, option], amount);
       return { id: option.id, on: isOn, effect: isOn ? effect(now, other) : effect(other, now) };
     }),
+    pair,
     priceEffect: amount ? effect(now, play(chosen, null)) : null,
   };
 }

@@ -17,7 +17,8 @@ export interface FileWords {
 /** Each prompt's Demand by its id; one without has none. */
 export type DemandById = Record<string, DemandLevel>;
 
-export type TableCell = { value: string; share: number } | null;
+/** A value and how strong it is; without a share it is only words. */
+export type TableCell = { value: string; share: number | null } | null;
 
 export interface TableLine {
   text: string;

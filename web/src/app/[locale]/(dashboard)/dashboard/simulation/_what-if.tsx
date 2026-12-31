@@ -32,10 +32,17 @@ import { ResultCard, usePercent } from './_result-parts';
 /** Typing a price asks once, not at every digit. */
 const TYPING_MS = 500;
 
-const priceOf = (text: string) => {
+export const priceOf = (text: string) => {
   const n = Number(text);
   return text.trim() && Number.isFinite(n) && n > 0 ? n : null;
 };
+
+/** What is ticked and typed: it stays while the prompt or the platform changes. */
+export interface WhatIfDraft {
+  on: WhatIfId[];
+  text: string;
+}
+export const NO_DRAFT: WhatIfDraft = { on: [], text: '' };
 
 /** One side of the comparison: how many customers, and the likely range. */
 function Side({ title, side, stage }: { title: string; side: WhatIfSide; stage: ResultStage }) {
@@ -99,7 +106,17 @@ function Compared({
  * "What if the answers said this?": tick what they would say of the brand,
  * and the same customers decide again.
  */
-export function WhatIfCard({ brandId, detail }: { brandId: string; detail: PredictionDetail }) {
+export function WhatIfCard({
+  brandId,
+  detail,
+  draft: { on, text },
+  onDraft,
+}: {
+  brandId: string;
+  detail: PredictionDetail;
+  draft: WhatIfDraft;
+  onDraft: (draft: WhatIfDraft) => void;
+}) {
   const t = useTranslations('simulation.whatIf');
   const tAll = useTranslations('simulation');
   const tReadOnly = useTranslations('readOnly.actions');
@@ -109,9 +126,7 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
   const [tries, setTries] = useState(detail.tries);
   const [problem, setProblem] = useState<'full' | 'saveFailed' | null>(null);
   const [saving, startSaving] = useTransition();
-  const [on, setOn] = useState<WhatIfId[]>([]);
-  const [text, setText] = useState('');
-  const [price, setPrice] = useState<number | null>(null);
+  const [price, setPrice] = useState(() => priceOf(text));
   const [read, setRead] = useState<{ key: string; data: WhatIf | null } | null>(null);
   // The last numbers stay while the new ones are worked out.
   const [shown, setShown] = useState<WhatIf | null>(null);
@@ -154,19 +169,21 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
           count,
           number: `\u2066${format.number(count, { signDisplay: 'always' })}\u2069`,
         });
+  // Ticks of another prompt that these answers have no room for are only kept.
+  const made = on.filter((id) => options.some((o) => o.id === id));
+  const setOn = (ids: WhatIfId[]) => onDraft({ on: ids, text });
   const toggle = (id: WhatIfId) =>
-    setOn((was) => (was.includes(id) ? was.filter((x) => x !== id) : [...was, id]));
-  const show = (made: SavedTry) => {
-    setOn(made.on);
-    setText(made.price === null ? '' : String(made.price));
-    setPrice(made.price);
+    setOn(on.includes(id) ? on.filter((x) => x !== id) : [...on, id]);
+  const show = (saved: SavedTry) => {
+    onDraft({ on: saved.on, text: saved.price === null ? '' : String(saved.price) });
+    setPrice(saved.price);
   };
-  const kept = tries.some((made) => sameChoice(made, { on, price }));
+  const kept = tries.some((saved) => sameChoice(saved, { on: made, price }));
   const save = guard(
     () => {
       setProblem(null);
       startSaving(async () => {
-        const result = await saveSimulationTry(brandId, detail.id, { on, price }).catch(
+        const result = await saveSimulationTry(brandId, detail.id, { on: made, price }).catch(
           () => ({ ok: false, failure: 'failed' }) as const,
         );
         if (result.ok)
@@ -190,12 +207,34 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
       },
       { action: tReadOnly('saveTry') },
     )();
-  const some = on.length > 0 || text !== '';
+  const some = made.length > 0 || text !== '';
+  const pair = shown?.pair;
   const alone = Math.max(0, ...options.map((o) => o.effect));
 
   return (
     <ResultCard image="simulation-what-if" title={t('title')} hint={t('help')}>
-      <div className="@container">
+      <div className="@container space-y-5">
+        {pair && !pair.on.every((id) => on.includes(id)) && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-muted px-3 py-2">
+            <p className="min-w-0 flex-[1_1_16rem]">
+              <span className="block text-[13px] text-muted-foreground">{t('pair')}</span>
+              <span className="block font-medium break-words">
+                <bdi>{pair.on.map((id) => changeText(tAll, id, detail.needs)).join(' + ')}</bdi>
+              </span>
+            </p>
+            <p className="font-semibold tabular-nums">
+              {t('fromTo', { from: percent(detail.share), to: percent(pair.share) })}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              data-card-image="skip"
+              onClick={() => onDraft({ on: pair.on, text })}
+            >
+              {t('try')}
+            </Button>
+          </div>
+        )}
         <div className="grid gap-5 @2xl:grid-cols-2">
           <div className="space-y-3">
             <p className="text-muted-foreground">{t('intro')}</p>
@@ -234,7 +273,7 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
                     min={0}
                     step="any"
                     value={text}
-                    onChange={(e) => setText(e.target.value)}
+                    onChange={(e) => onDraft({ on, text: e.target.value })}
                     className="w-28"
                   />
                   {price !== null && shown?.priceEffect != null && (
@@ -254,8 +293,7 @@ export function WhatIfCard({ brandId, detail }: { brandId: string; detail: Predi
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setOn([]);
-                    setText('');
+                    onDraft(NO_DRAFT);
                     setPrice(null);
                   }}
                 >

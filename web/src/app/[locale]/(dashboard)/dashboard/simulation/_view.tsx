@@ -114,6 +114,7 @@ export function SimulationView() {
 
   const hasPersonas = Boolean(shown?.setup?.ok && hasCustomers(shown.setup.setup));
   const hasResults = Boolean(shown?.results?.run);
+  const notDone = shown?.setup?.ok ? shown.setup.setup.prompts.filter((p) => !p.done).length : null;
   // Always the same tabs in the same place, whatever there is to show yet.
   const tabs: Tab[] = canManage
     ? ['setup', 'results', 'history', 'customers', 'whatIf']
@@ -185,9 +186,7 @@ export function SimulationView() {
                 key={`${shown.brandId}:${shown.results?.run?.id}`}
                 brandId={shown.brandId}
                 limit={shown.setup?.ok ? shown.setup.setup.limit : 0}
-                notDone={
-                  shown.setup?.ok ? shown.setup.setup.prompts.filter((p) => !p.done).length : null
-                }
+                notDone={notDone}
                 onRest={() => {
                   setRedo(null);
                   setTab('setup');
@@ -204,10 +203,19 @@ export function SimulationView() {
             )}
             {open === 'whatIf' && shown.results && (
               <WhatIfTab
+                key={`${shown.brandId}:${shown.results.run?.id}`}
                 brandId={shown.brandId}
-                rows={shown.results.rows}
                 picked={trying}
                 onPick={setTrying}
+                notDone={notDone}
+                onRest={
+                  canManage
+                    ? () => {
+                        setRedo(null);
+                        setTab('setup');
+                      }
+                    : null
+                }
               />
             )}
             {!canManage && !live && !hasResults && (

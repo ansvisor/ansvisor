@@ -24213,7 +24213,15 @@
       "remove": "Kaldır",
       "full": "Bir sonuç için 20 deneme kaydedebilirsiniz. Önce birini kaldırın.",
       "saveFailed": "Olmadı. Yeniden deneyin.",
-      "try": "Dene"
+      "try": "Dene",
+      "pair": "Birlikte en çok kazandıran iki değişiklik",
+      "together": "Seçtikleriniz birlikte",
+      "alone": "Her değişiklik tek başına",
+      "change": "Değişiklik",
+      "difference": "Fark (puan)",
+      "already": "Zaten var",
+      "report": "Rapor (PDF)",
+      "tableHint": "Her değişiklik ve AI platformu bir satır."
     },
     "more": {
       "ask": "Daha fazla prompta mı ihtiyacınız var?",

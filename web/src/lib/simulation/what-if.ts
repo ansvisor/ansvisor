@@ -23,6 +23,8 @@ export interface WhatIf {
     effect: number;
   }[];
   priceEffect: number | null;
+  /** The two changes that win the most together; null where no two win anyone. */
+  pair: { on: [WhatIfId, WhatIfId]; share: number } | null;
 }
 
 export interface WhatIfChoice {

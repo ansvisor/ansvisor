@@ -24221,7 +24221,15 @@
       "remove": "Verwijderen",
       "full": "U kunt 20 pogingen per resultaat bewaren. Verwijder er eerst een.",
       "saveFailed": "Dat is niet gelukt. Probeer het opnieuw.",
-      "try": "Proberen"
+      "try": "Proberen",
+      "pair": "De twee wijzigingen die samen het meest opleveren",
+      "together": "Al uw vinkjes samen",
+      "alone": "Elke wijziging apart",
+      "change": "Wijziging",
+      "difference": "Verschil (punten)",
+      "already": "Staat er al",
+      "report": "Rapport (PDF)",
+      "tableHint": "Een rij per wijziging en AI-platform."
     },
     "more": {
       "ask": "Hebt u meer prompts nodig?",

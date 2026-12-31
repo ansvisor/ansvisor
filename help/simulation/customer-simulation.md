@@ -89,9 +89,16 @@ In an opened result, **Agents one by one** shows every agent as a number, under 
 The agent is invented, and how much it reads is an assumption. A result of an older version of the simulation doesn't have this card.
 
 ## What if the answers said something else?
-Open the **What if?** tab and pick any prompt and AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.
+Open the **What if?** tab and pick any prompt you simulated and an AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.
 
 The number beside each line is how many agents it adds together with what is already ticked. **The difference is clear** appears only when the two likely ranges are apart. Tick only what is true of your brand. This shows what would change if the answers said it, not that they will.
+
+## Moving between prompts and saving the result
+The prompt list on **What if?** has every simulated prompt by topic, not only those of the last run. Type to search it. Your ticks and the AI platform stay when you change the prompt; a typed price doesn't.
+
+On top is **The two changes that win the most together**, with **Try** to tick them. Under the result is your page in those answers.
+
+**Download** saves the prompt's result on all its AI platforms, as a report (PDF) or a table (Excel): your ticks together, then each change alone. **Already there** means that platform's answers say it already.
 
 ## Saving a try
 Press **Save this try** to keep one. **Saved tries** lists what you changed and the result, with **Show** to tick the same again and **Remove**. Admins and managers can save up to 20 tries for one result.

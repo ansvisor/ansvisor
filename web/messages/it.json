@@ -24221,7 +24221,15 @@
       "remove": "Rimuovi",
       "full": "Puoi salvare 20 prove per risultato. Prima rimuovine una.",
       "saveFailed": "Non ha funzionato. Riprova.",
-      "try": "Prova"
+      "try": "Prova",
+      "pair": "Le due modifiche che insieme rendono di più",
+      "together": "Tutte le tue scelte insieme",
+      "alone": "Ogni modifica da sola",
+      "change": "Modifica",
+      "difference": "Differenza (punti)",
+      "already": "C’è già",
+      "report": "Report (PDF)",
+      "tableHint": "Una riga per ogni modifica e piattaforma IA."
     },
     "more": {
       "ask": "Ti servono più prompt?",

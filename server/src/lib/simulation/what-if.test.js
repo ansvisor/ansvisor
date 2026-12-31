@@ -71,6 +71,20 @@ describe('readWhatIf', () => {
     expect(then.options.find((o) => o.id === 'need:fit')).toEqual({ ...one, on: true });
   });
 
+  it('names the two changes that win the most together, whatever is chosen', async () => {
+    const { pair, before, options } = await ask([[rival, weak]]);
+    expect(pair.share).toBeGreaterThan(before.share);
+    for (const { id } of options)
+      for (const { id: other } of options.filter((o) => o.id > id)) {
+        const { after } = await ask([[rival, weak]], { on: [id, other] });
+        expect(after.share).toBeLessThanOrEqual(pair.share);
+      }
+    expect((await ask([[rival, weak]], { on: pair.on })).after.share).toBe(pair.share);
+    expect((await ask([[rival, weak]], { on: ['first'] })).pair).toEqual(pair);
+    // The answer says it all already: nothing is left to change.
+    expect((await ask([[brand('b1')]])).pair).toBeNull();
+  });
+
   it('wins customers when the answers say it all, at a price they pay', async () => {
     const on = ['recommend', 'first', 'need:fit'];
     const cheap = await ask([[rival, weak]], { on, price: 60 });

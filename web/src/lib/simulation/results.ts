@@ -166,6 +166,7 @@ export interface PredictionDetail {
   brands: ResultBrand[];
   /** Null for a run of older rules. */
   why: { missed: number; reasons: (SimulationReason & { count: number })[] } | null;
+  page: OwnPage;
   /** The "what if" tries saved for it, the oldest first. */
   tries: SavedTry[];
   /** Each customer's path; null for a run of older rules. */
@@ -310,6 +311,29 @@ export function promptsOf(rows: ResultRow[]): (QuestionResult & { stage: ResultS
     ),
   );
 }
+
+/** A prompt to switch to: its result on each platform by the prediction's id. */
+export interface TriedPrompt {
+  key: string;
+  text: string;
+  topic: ResultRow['topic'];
+  regions: string[];
+  tags: string[];
+  stage: ResultStage;
+  platforms: Record<string, string>;
+}
+
+/** A run's prompts to switch between, by topic. */
+export const triedIn = (rows: ResultRow[]): TriedPrompt[] =>
+  promptsOf(rows).map(({ key, text, topic, regions, tags, stage, byPlatform }) => ({
+    key,
+    text,
+    topic,
+    regions,
+    tags,
+    stage,
+    platforms: Object.fromEntries([...byPlatform].map(([platform, { id }]) => [platform, id])),
+  }));
 
 /** The result of the platform where being recommended would change the most. */
 export const mostToGain = (rows: readonly ResultRow[]) =>

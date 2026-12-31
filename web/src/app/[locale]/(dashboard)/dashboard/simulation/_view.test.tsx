@@ -6,7 +6,12 @@ import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import type { Customer, CustomerGroup } from '@/lib/simulation/customers';
-import type { PredictionDetail, ResultRow, SimulationResults } from '@/lib/simulation/results';
+import {
+  triedIn,
+  type PredictionDetail,
+  type ResultRow,
+  type SimulationResults,
+} from '@/lib/simulation/results';
 import type {
   SimulationPersona,
   SimulationPrompt,
@@ -20,6 +25,7 @@ const actions = vi.hoisted(() => ({
   getSimulationResults: vi.fn(),
   getSimulationHistory: vi.fn(),
   getSimulationDemand: vi.fn(),
+  getSimulatedPrompts: vi.fn(),
   getSimulationPrediction: vi.fn(),
   getSimulationWhatIf: vi.fn(),
   saveSimulationTry: vi.fn(),
@@ -156,6 +162,7 @@ async function show({
   actions.getSimulationSetup.mockResolvedValue({ ok: true, setup: data });
   actions.getSimulationRun.mockResolvedValue(latest);
   actions.getSimulationResults.mockResolvedValue(outcome);
+  actions.getSimulatedPrompts.mockResolvedValue(triedIn(outcome.rows));
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -671,6 +678,41 @@ describe('the simulated prompts', () => {
   });
 });
 
+it('keeps the ticks from one prompt to the next, and offers the strongest pair first', async () => {
+  actions.getSimulationPrediction.mockImplementation(async (_b, id) => ({
+    ok: true,
+    prediction: { ...detail, id },
+  }));
+  const side = { share: 20, low: 10, high: 30, outcomes: detail.outcomes };
+  actions.getSimulationWhatIf.mockResolvedValue({
+    before: side,
+    after: null,
+    options: [
+      { id: 'recommend', on: false, effect: 5 },
+      { id: 'first', on: false, effect: 2 },
+    ],
+    priceEffect: null,
+    pair: { on: ['recommend', 'first'], share: 61 },
+  });
+  await show({ outcome: results(ROWS) });
+  await press('What if?');
+  expect(text()).toContain('The AI recommends you + You are named first');
+  expect(text()).toContain('20% → 61%');
+  // The page the answers used is beside the ticks.
+  expect(text()).toContain('shop.example/trail');
+  await press('Try');
+  const choice = { on: ['recommend', 'first'], price: null };
+  expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x1', choice);
+  expect(text()).not.toContain('win the most together');
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Next"]')!.click(),
+  );
+  expect(actions.getSimulationWhatIf).toHaveBeenLastCalledWith('b1', 'x3', choice);
+  // Prompts nobody simulated yet are a press away.
+  await press('See the rest');
+  expect(text()).toContain('Which prompts should we try?');
+});
+
 it('tries a change on any prompt, from its result or from the tab', async () => {
   actions.getSimulationPrediction.mockImplementation(async (_b, id) => ({
     ok: true,
@@ -691,6 +733,7 @@ it('tries a change on any prompt, from its result or from the tab', async () => 
 });
 
 const detail: PredictionDetail = {
+  page: row('page').page,
   id: 'x1',
   text: 'Best trail shoes?',
   platform: 'chatgpt-web',

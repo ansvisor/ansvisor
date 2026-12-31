@@ -24215,7 +24215,15 @@
       "remove": "Usuń",
       "full": "Dla jednego wyniku można zapisać 20 prób. Najpierw usuń jedną.",
       "saveFailed": "Nie udało się. Spróbuj ponownie.",
-      "try": "Wypróbuj"
+      "try": "Wypróbuj",
+      "pair": "Dwie zmiany, które razem dają najwięcej",
+      "together": "Wszystkie zaznaczone razem",
+      "alone": "Każda zmiana osobno",
+      "change": "Zmiana",
+      "difference": "Różnica (punkty)",
+      "already": "Już jest",
+      "report": "Raport (PDF)",
+      "tableHint": "Wiersz dla każdej zmiany i platformy AI."
     },
     "more": {
       "ask": "Potrzebujesz więcej promptów?",

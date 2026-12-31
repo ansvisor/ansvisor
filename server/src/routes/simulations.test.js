@@ -24,10 +24,12 @@ vi.mock('../lib/simulation/results.js', () => ({
 }));
 vi.mock('../lib/simulation/tries.js', () => ({ saveTry, deleteTry }));
 const history = vi.fn();
+const tried = vi.fn();
 vi.mock('../lib/simulation/history.js', () => ({
   HISTORY_PAGE: 25,
   HISTORY_MOST: 100,
   readHistory: history,
+  readTriedPrompts: tried,
 }));
 const whatIf = vi.fn();
 vi.mock('../lib/simulation/what-if.js', () => ({ readWhatIf: whatIf }));
@@ -144,6 +146,9 @@ it('gives everyone who sees the brand its simulated prompts, a page at a time', 
     { search: 'boots', from: 25, limit: 25, topicId: null },
   );
   expect(assertRole).not.toHaveBeenCalled();
+  tried.mockResolvedValue([]);
+  expect(await get('history/prompts')).toEqual([200, []]);
+  expect(tried).toHaveBeenCalledWith({ id: 'b1' });
   expect((await get('history?limit=5000'))[0]).toBe(400);
   expect((await get('history?topic=other'))[0]).toBe(400);
 });

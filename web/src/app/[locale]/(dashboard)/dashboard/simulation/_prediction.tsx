@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import { CardImageScope } from '@/components/card-image';
@@ -19,6 +19,7 @@ import { platformLabel } from '@/config/platform-labels';
 import { getSimulationPrediction, type PredictionRead } from '@/lib/actions/simulation';
 import {
   OUTCOMES,
+  triedIn,
   type PredictionDetail,
   type ResultBrand,
   type ResultNeed,
@@ -109,13 +110,14 @@ export function PredictionView({
 }) {
   const t = useTranslations('simulation.results');
   const tPage = useTranslations('simulation');
+  const prompts = useMemo(() => triedIn(rows), [rows]);
   return (
     <div className="space-y-4">
       <Button variant="outline" size="sm" onClick={onBack}>
         <ArrowLeft className="rtl:rotate-180" aria-hidden />
         {tPage('steps.back')}
       </Button>
-      <PromptPicker rows={rows} row={row} onPick={onOpen} />
+      <PromptPicker prompts={prompts} id={row.id} onPick={onOpen} />
       <Untested />
       <WithPrediction brandId={brandId} id={row.id}>
         {(prediction) => (

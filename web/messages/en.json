@@ -24200,7 +24200,15 @@
       "remove": "Remove",
       "full": "You can save 20 tries for one result. Remove one first.",
       "saveFailed": "That didn't work. Try again.",
-      "try": "Try"
+      "try": "Try",
+      "pair": "The two changes that win the most together",
+      "together": "All your ticks together",
+      "alone": "Each change alone",
+      "change": "Change",
+      "difference": "Difference (points)",
+      "already": "Already there",
+      "report": "Report (PDF)",
+      "tableHint": "A row for every change and AI platform."
     },
     "more": {
       "ask": "Do you need more prompts?",

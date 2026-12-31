@@ -24169,7 +24169,15 @@
       "remove": "移除",
       "full": "每个结果最多保存 20 次尝试。请先移除一个。",
       "saveFailed": "操作失败，请重试。",
-      "try": "尝试"
+      "try": "尝试",
+      "pair": "组合起来效果最好的两项更改",
+      "together": "您勾选的全部更改",
+      "alone": "每项更改单独的效果",
+      "change": "更改",
+      "difference": "差异（百分点）",
+      "already": "已有",
+      "report": "报告（PDF）",
+      "tableHint": "每项更改和 AI 平台一行。"
     },
     "more": {
       "ask": "需要更多 Prompt 吗？",
