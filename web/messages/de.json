@@ -6916,7 +6916,8 @@
       "simulationOver": "{count, plural, one {Benötigt # Prompt} other {Benötigt # Prompts}}, noch {left} übrig: Start nicht möglich",
       "simulationUnknown": "Verbraucht {count} Ihrer Prompts zum Simulieren",
       "simulationClosed": "Kundensimulation ist für dieses Konto nicht freigeschaltet: Start nicht möglich",
-      "simulationEnded": "Die kostenlosen Tage dieses Kontos sind abgelaufen: Start nicht möglich"
+      "simulationEnded": "Die kostenlosen Tage dieses Kontos sind abgelaufen: Start nicht möglich",
+      "simulationUsedUp": "Die kostenlosen Prompts sind verbraucht. Weiter geht es nur mit einem kostenpflichtigen Plan: Start nicht möglich"
     },
     "images": {
       "question": "Welches Bildmodell soll verwendet werden?",
@@ -23980,7 +23981,8 @@
       "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen.",
       "try_first": "Testen Sie zuerst 1 Prompt mit Ihrem Modell. Danach können Sie den Rest zusammen starten.",
       "not_open": "Die Kundensimulation ist für Ihr Konto nicht freigeschaltet. Schreiben Sie uns, um sie zu nutzen.",
-      "free_ended": "Ihre kostenlosen Tage der Kundensimulation sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Schreiben Sie uns, um weiterzumachen."
+      "free_ended": "Ihre kostenlosen Tage der Kundensimulation sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln.",
+      "used_up": "Ihre kostenlosen Prompts sind verbraucht. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln."
     },
     "run": {
       "preparing": "Ihre Agenten werden vorbereitet…",
@@ -24941,8 +24943,12 @@
         "askAdmin": "Für Ihr Konto ist sie noch nicht freigeschaltet. Bitten Sie einen Admin oder Manager, uns zu schreiben."
       },
       "free_ended": {
-        "text": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Schreiben Sie uns, um weiterzumachen.",
-        "askAdmin": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Bitten Sie einen Admin oder Manager, uns zu schreiben."
+        "text": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln.",
+        "askAdmin": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln. Bitten Sie einen Admin oder Manager, uns zu schreiben."
+      },
+      "used_up": {
+        "title": "Sie haben Ihre {limit, number} kostenlosen Prompts verbraucht.",
+        "text": "Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln."
       },
       "askTitle": "Kundensimulation freischalten",
       "askText": "Sagen Sie uns, wie viele Prompts Sie simulieren möchten. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden."
@@ -32855,7 +32861,8 @@
       "simulationChanged": "Zu simulierende Prompts pro Monat von {from, plural, =-1 {Plan-Standard} other {{from, number}}} auf {to, plural, =-1 {Plan-Standard} other {{to, number}}} geändert",
       "simulationClosed": "Kundensimulation gesperrt",
       "simulationPaying": "Kundensimulation freigeschaltet, zahlend: {count, number} Prompts pro Monat",
-      "simulationFree": "Kundensimulation kostenlos bis {date} freigeschaltet: insgesamt {count, number} Prompts"
+      "simulationFree": "Kundensimulation kostenlos bis {date} freigeschaltet: insgesamt {count, number} Prompts",
+      "simulationTry": "Kundensimulation: einmalig {count, number} Prompts zum Testen gegeben"
     },
     "requestsLink": "Anfragen",
     "requestsOpen": "Anfragen ({count})",
@@ -32875,16 +32882,18 @@
       "freeEnded": "Die kostenlosen Tage endeten am {date}. Gesperrt.",
       "terms": "Wie dieses Konto Ansvisor nutzt",
       "term": {
-        "closed": "Gesperrt",
+        "try": "{count, number} zum Testen",
         "paying": "Zahlend",
-        "free": "Kostenlos: 14 Tage"
+        "free": "Kostenlos: 14 Tage",
+        "closed": "Gesperrt"
       },
       "inAll": "Insgesamt",
       "noteTrial": "Im Test: Die Zahl gilt für die ganze Testphase, nicht pro Monat. Für {count, number} leer lassen.",
       "noteClosed": "Ergebnisse bleiben gespeichert und sind nach dem Freischalten wieder da.",
       "notePaying": "Für Kunden, die per Rechnung oder Vertrag zahlen. Die Zahl beginnt jeden Monat neu.",
       "noteFree": "Die 14 Tage beginnen beim Speichern. Die Zahl gilt für alle zusammen. Danach wird es von selbst gesperrt.",
-      "noteFreeOn": "Die Zahl gilt für alle 14 Tage. Eine Änderung verschiebt das Enddatum nicht."
+      "noteFreeOn": "Die Zahl gilt für alle 14 Tage. Eine Änderung verschiebt das Enddatum nicht.",
+      "noteTry": "Insgesamt {count, number} Prompts, einmalig, nicht jeden Monat. Danach ist ein kostenpflichtiger Plan nötig. Zahlt dieser Kunde per Rechnung, wählen Sie „Zahlend“."
     }
   },
   "staffTrackingHealth": {

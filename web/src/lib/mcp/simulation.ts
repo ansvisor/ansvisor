@@ -10,6 +10,7 @@ import { journeyQuery, type JourneyResult, type JourneySide } from '@/lib/simula
 import { readPages } from '@/lib/simulation/page-facts';
 import { readAnswerPath } from '@/lib/simulation/read-answer-path';
 import { readJourney } from '@/lib/simulation/read-journey';
+import { isUsedUp } from '@/lib/simulation/allowance';
 import { CLOSED_MESSAGE, simulationClosedFor } from '@/lib/simulation/read-access';
 import type { ResultRow, ResultStage, SimulationResults } from '@/lib/simulation/results';
 import { CUSTOMERS, hasAnswers, type SimulationSetup } from '@/lib/simulation/setup';
@@ -413,6 +414,7 @@ export async function runSimulationFor(
     countries,
   );
   const refuse = (message: string) => ({ started: false as const, message });
+  if (isUsedUp(setup.allowance)) return refuse(CLOSED_MESSAGE.used_up);
   if (unknown.length)
     return refuse(`Not active tracked prompts of this brand: ${unknown.join(', ')}.`);
   if (untracked.length || !choice.platforms.length)
@@ -468,7 +470,7 @@ export async function runSimulationFor(
     started: false as const,
     ...(code && { code_refused: 'It is too old, was used, or is for another list.' }),
     uses_prompts: prompts.length,
-    // A free account's or a trial's number is given once.
+    // A free account's, a trial's, or the prompts to try it: a number given once.
     [allowance?.once ? 'in_all' : 'this_month']: allowance && {
       limit: allowance.limit,
       used: allowance.used,

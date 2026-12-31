@@ -6904,7 +6904,8 @@
       "simulationOver": "{count} prompt hakkı gerekiyor, {left} kaldı: başlatılamıyor",
       "simulationUnknown": "Simülasyon hakkınızdan {count} prompt kullanır",
       "simulationClosed": "Müşteri Simülasyonu bu hesapta açık değil: başlatılamıyor",
-      "simulationEnded": "Bu hesabın ücretsiz günleri bitti: başlatılamıyor"
+      "simulationEnded": "Bu hesabın ücretsiz günleri bitti: başlatılamıyor",
+      "simulationUsedUp": "Ücretsiz promptlar kullanıldı. Devam etmek için ücretli bir plan gerekiyor: başlatılamıyor"
     },
     "images": {
       "question": "Hangi görsel modelini kullanmalıyım?",
@@ -23968,7 +23969,8 @@
       "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir.",
       "try_first": "Önce seçtiğiniz modelle 1 prompt deneyin. Sonra kalanını birlikte çalıştırabilirsiniz.",
       "not_open": "Müşteri Simülasyonu hesabınızda açık değil. Kullanmak için bize yazın.",
-      "free_ended": "Müşteri Simülasyonu için ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Devam etmek için bize yazın."
+      "free_ended": "Müşteri Simülasyonu için ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor.",
+      "used_up": "Ücretsiz promptlarınızı kullandınız. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor."
     },
     "run": {
       "preparing": "Agentlarınız hazırlanıyor…",
@@ -24929,8 +24931,12 @@
         "askAdmin": "Hesabınızda henüz açık değil. Bir admin veya yönetici bize yazabilir."
       },
       "free_ended": {
-        "text": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Devam etmek için bize yazın.",
-        "askAdmin": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bir admin veya yönetici bize yazabilir."
+        "text": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor.",
+        "askAdmin": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor. Bir admin veya yönetici bize yazabilir."
+      },
+      "used_up": {
+        "title": "{limit, number} ücretsiz promptunuzu kullandınız.",
+        "text": "Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor."
       },
       "askTitle": "Müşteri Simülasyonu’nu açtırın",
       "askText": "Kaç prompt simüle etmek istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız."
@@ -32843,7 +32849,8 @@
       "simulationChanged": "Aylık simüle edilecek prompt sayısı değişti: {from, plural, =-1 {planınki} other {{from, number}}} → {to, plural, =-1 {planınki} other {{to, number}}}",
       "simulationClosed": "Müşteri Simülasyonu’nu kapattı",
       "simulationPaying": "Müşteri Simülasyonu’nu açtı, ödeme yapıyor: ayda {count, number} prompt",
-      "simulationFree": "Müşteri Simülasyonu’nu {date} tarihine kadar ücretsiz açtı: toplam {count, number} prompt"
+      "simulationFree": "Müşteri Simülasyonu’nu {date} tarihine kadar ücretsiz açtı: toplam {count, number} prompt",
+      "simulationTry": "Müşteri Simülasyonu için bir kerelik {count, number} deneme promptu verildi"
     },
     "requestsLink": "İstekler",
     "requestsOpen": "İstekler ({count})",
@@ -32863,16 +32870,18 @@
       "freeEnded": "Ücretsiz günler {date} tarihinde bitti. Kapalı.",
       "terms": "Bu hesap Ansvisor’ı nasıl kullanıyor",
       "term": {
-        "closed": "Kapalı",
+        "try": "{count, number} deneme",
         "paying": "Ödeme yapıyor",
-        "free": "Ücretsiz: 14 gün"
+        "free": "Ücretsiz: 14 gün",
+        "closed": "Kapalı"
       },
       "inAll": "Toplam",
       "noteTrial": "Deneme hesabı: sayı ay için değil, bütün deneme içindir. {count, number} için boş bırakın.",
       "noteClosed": "Sonuçlar saklanır, açılınca geri gelir.",
       "notePaying": "Fatura ya da sözleşmeyle ödeyen müşteriler için. Sayı her ay yeniden başlar.",
       "noteFree": "14 gün kaydettiğinizde başlar. Sayı bu günlerin tamamı içindir. Sonra kendiliğinden kapanır.",
-      "noteFreeOn": "Sayı 14 günün tamamı içindir. Değiştirmek bitiş tarihini değiştirmez."
+      "noteFreeOn": "Sayı 14 günün tamamı içindir. Değiştirmek bitiş tarihini değiştirmez.",
+      "noteTry": "Toplam {count, number} prompt, bir kez verilir, her ay yenilenmez. Sonrası için ücretli plan gerekir. Bu müşteri faturayla ödüyorsa “Ödeme yapıyor”u seçin."
     }
   },
   "staffTrackingHealth": {

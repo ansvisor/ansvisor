@@ -11,6 +11,7 @@ import { COUNTRIES, COUNTRY, countryCode, SIMULATION_ABOUT } from '@/lib/mcp/sim
 import { regionLabel } from '@/lib/region';
 import { simulationEnabled } from '@/lib/simulation/flag';
 import { isClosed } from '@/lib/simulation/access';
+import { isUsedUp } from '@/lib/simulation/allowance';
 import { CLOSED_MESSAGE } from '@/lib/simulation/read-access';
 import { askedStart } from '@/lib/simulation/start';
 import { countriesOf } from '@/lib/simulation/unit';
@@ -138,6 +139,8 @@ export const SIMULATION_WRITES = [
       const read = await getSimulationSetup(input.brand_id);
       if (!read.ok)
         return isClosed(read.failure) ? { ...read, message: CLOSED_MESSAGE[read.failure] } : read;
+      if (isUsedUp(read.setup.allowance))
+        return { ok: false, failure: 'used_up', message: CLOSED_MESSAGE.used_up };
       const asked = askedStart(read.setup, input.prompt_ids, input.platforms, input.countries);
       // Nothing the card named is left out in silence.
       const notTracked = [
@@ -168,14 +171,16 @@ export const SIMULATION_WRITES = [
       const uses =
         setup?.ok === false && isClosed(setup.failure)
           ? cost(setup.failure === 'free_ended' ? 'simulationEnded' : 'simulationClosed', {})
-          : // Unread, the card still says it uses some: the API checks when it starts.
-            allowance === undefined
-            ? cost('simulationUnknown', { count })
-            : allowance &&
-              cost(count > allowance.left ? 'simulationOver' : 'simulation', {
-                count,
-                left: allowance.left,
-              });
+          : isUsedUp(allowance)
+            ? cost('simulationUsedUp', {})
+            : // Unread, the card still says it uses some: the API checks when it starts.
+              allowance === undefined
+              ? cost('simulationUnknown', { count })
+              : allowance &&
+                cost(count > allowance.left ? 'simulationOver' : 'simulation', {
+                  count,
+                  left: allowance.left,
+                });
       return (
         [listWords(texts), !setup?.ok || several ? places.join(', ') : '', uses]
           .filter(Boolean)

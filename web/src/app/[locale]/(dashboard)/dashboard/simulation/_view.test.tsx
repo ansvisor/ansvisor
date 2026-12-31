@@ -2305,6 +2305,33 @@ describe('where the workspace may not use it', () => {
     expect(text()).toContain('Ask an admin or a manager to write to us.');
   });
 
+  it('stops at the prompts to try it, and leaves the results open', async () => {
+    const allowance = { limit: 5, used: 5, left: 0, resetsAt: null, once: true, trying: true };
+    actions.getSimulationHistory.mockResolvedValue({ total: 0, topics: [], rows: [] });
+    await show({ data: setup({ allowance }), outcome: results([row('x1')]) });
+    const says = "You've used your 5 free prompts.";
+    expect(text()).toContain(says);
+    expect(text()).toContain('To keep using this area, you need to move to a paid plan.');
+    expect(button('Contact us')).toBeDefined();
+    // Every tab is there; only what starts or saves is not.
+    await press('Set-up');
+    expect(text()).toContain(says);
+    for (const gone of ['Next', 'Start', 'Personas', 'Reading model'])
+      expect(button(gone), gone).toBeUndefined();
+    await press('Results');
+    expect(text()).toContain('ChatGPT20%');
+    expect(button('What if')).toBeDefined();
+    await press('Simulated');
+    expect(button('See the rest')).toBeUndefined();
+  });
+
+  it('shows how many of them are used while some are left', async () => {
+    const allowance = { limit: 5, used: 2, left: 3, resetsAt: null, once: true, trying: true };
+    await show({ data: setup({ allowance }) });
+    expect(text()).toContain('2 of 5 prompts used, 3 left.');
+    expect(text()).not.toContain('paid plan');
+  });
+
   it('says so when they end between opening the page and Start', async () => {
     actions.startSimulation.mockResolvedValue({ ok: false, failure: 'free_ended' });
     await show({ data: setup() });

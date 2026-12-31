@@ -1,7 +1,14 @@
 import { isCloud } from '@/config/plans';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { simulationAccess, type AccessOrg, type AccessRow, type ClosedCode } from './access';
+import {
+  simulationAccess,
+  type AccessOrg,
+  type AccessRow,
+  type SimulationAccess,
+  type StoppedCode,
+  type ClosedCode,
+} from './access';
 
 /**
  * Whether a workspace may use the simulation (access.ts), for what the web
@@ -10,18 +17,16 @@ import { simulationAccess, type AccessOrg, type AccessRow, type ClosedCode } fro
  */
 
 /** What MCP, Chat and the routes answer; the screens have texts of their own. */
-export const CLOSED_MESSAGE: Record<ClosedCode, string> = {
+export const CLOSED_MESSAGE: Record<StoppedCode, string> = {
   not_open: "Customer Simulation isn't open on this account. Write to us to use it.",
   free_ended:
-    "This account's free days of Customer Simulation have ended. Its results are kept. Write to us to go on.",
+    "This account's free days of Customer Simulation have ended. Its results are kept. To go on, move to a paid plan: write to us.",
+  used_up:
+    'The free prompts of Customer Simulation are used. To go on, move to a paid plan: write to us. The results can still be read.',
 };
 
-/** Null where it is open. The caller found the organization by the signed-in person or the key. */
-export async function simulationClosedFor(
-  organizationId: string | null,
-): Promise<ClosedCode | null> {
-  if (!isCloud()) return null;
-  if (!organizationId) return 'not_open';
+/** Null for no such workspace. */
+async function accessOf(organizationId: string): Promise<SimulationAccess | null> {
   const [org, own] = await Promise.all([
     supabaseAdmin
       .from('organizations')
@@ -36,13 +41,37 @@ export async function simulationClosedFor(
   ]);
   const failed = org.error ?? own.error;
   if (failed) throw new Error(failed.message);
-  if (!org.data) return 'not_open';
-  const access = simulationAccess(org.data as AccessOrg, own.data as AccessRow | null);
-  if (access.open) return null;
-  return access.kind === 'free' ? 'free_ended' : 'not_open';
+  return org.data && simulationAccess(org.data as AccessOrg, own.data as AccessRow | null);
 }
 
-/** The same for the signed-in person's workspace. */
+const closedBy = (access: SimulationAccess | null): ClosedCode | null => {
+  if (access?.open) return null;
+  return access?.kind === 'free' ? 'free_ended' : 'not_open';
+};
+
+/** Null where it is open. The caller found the organization by the signed-in person or the key. */
+export async function simulationClosedFor(
+  organizationId: string | null,
+): Promise<ClosedCode | null> {
+  if (!isCloud()) return null;
+  return closedBy(organizationId ? await accessOf(organizationId) : null);
+}
+
+/** The same for what starts or saves something: also `used_up`, once the prompts to try it are. */
+export async function simulationStoppedFor(organizationId: string): Promise<StoppedCode | null> {
+  if (!isCloud()) return null;
+  const access = await accessOf(organizationId);
+  if (access?.kind !== 'try') return closedBy(access);
+  const { data, error } = await supabaseAdmin.rpc('simulation_prompts_used', {
+    p_organization_id: organizationId,
+    p_since: access.since!,
+  });
+  if (error) throw new Error(error.message);
+  const [used] = (data ?? []) as { prompts: number }[];
+  return Number(used?.prompts ?? 0) < access.limit ? null : 'used_up';
+}
+
+/** Whether it is closed for the signed-in person's workspace. */
 export async function simulationClosed(): Promise<ClosedCode | null> {
   if (!isCloud()) return null;
   const supabase = await createClient();

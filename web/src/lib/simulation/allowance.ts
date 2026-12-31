@@ -23,7 +23,13 @@ export interface SimulationAllowance {
   once?: boolean;
   /** When a free account's days end. */
   endsAt?: string | null;
+  /** A few prompts to try it, before a paid plan. */
+  trying?: boolean;
 }
+
+/** The prompts to try it are used: nothing starts or is saved any more, the results stay. */
+export const isUsedUp = (allowance: SimulationAllowance | null | undefined): boolean =>
+  Boolean(allowance?.trying && !allowance.left);
 
 /**
  * What keeps a start of `count` prompts back: the workspace has none,

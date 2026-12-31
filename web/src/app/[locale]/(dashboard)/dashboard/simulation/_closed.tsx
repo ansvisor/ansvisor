@@ -24,6 +24,23 @@ export function ClosedCard({ why }: { why: ClosedCode }) {
   );
 }
 
+/** The prompts to try it are used: a paid plan to go on. Above the results, which stay. */
+export function UsedUpCard({ brandId, limit }: { brandId: string; limit: number }) {
+  const t = useTranslations('simulation.closed');
+  return (
+    <div
+      data-slot="used-up"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
+    >
+      <div className="min-w-0 flex-[1_1_16rem] space-y-1">
+        <p className="font-medium">{t('used_up.title', { limit })}</p>
+        <p className="text-muted-foreground">{t('used_up.text')}</p>
+      </div>
+      <AskForMoreButton brandId={brandId} words={{ title: t('askTitle'), text: t('askText') }} />
+    </div>
+  );
+}
+
 export function ClosedView({ why }: { why: ClosedCode }) {
   const t = useTranslations('simulation');
   return (

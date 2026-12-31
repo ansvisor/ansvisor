@@ -22,7 +22,7 @@ vi.mock('../_admin', async () => {
 const closed = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/simulation/read-access', () => ({
   CLOSED_MESSAGE: { not_open: 'not open' },
-  simulationClosedFor: closed,
+  simulationStoppedFor: closed,
 }));
 vi.mock('@/lib/subscription-guard', () => ({ writeRefusal: async () => state.refused }));
 vi.mock('@/lib/agent/key-encryption', () => ({

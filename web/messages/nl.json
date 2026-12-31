@@ -6912,7 +6912,8 @@
       "simulationOver": "{count, plural, one {Heeft # prompt nodig} other {Heeft # prompts nodig}}, nog {left} over: start niet",
       "simulationUnknown": "Gebruikt {count} van uw prompts om te simuleren",
       "simulationClosed": "Klantsimulatie staat niet open voor dit account: start niet",
-      "simulationEnded": "De gratis dagen van dit account zijn voorbij: start niet"
+      "simulationEnded": "De gratis dagen van dit account zijn voorbij: start niet",
+      "simulationUsedUp": "De gratis prompts zijn gebruikt. Verdergaan kan met een betaald abonnement: start niet"
     },
     "images": {
       "question": "Welk afbeeldingsmodel moet ik gebruiken?",
@@ -23976,7 +23977,8 @@
       "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel.",
       "try_first": "Probeer eerst 1 prompt met je model. Daarna kun je de rest samen starten.",
       "not_open": "Klantsimulatie staat niet open voor uw account. Schrijf ons om het te gebruiken.",
-      "free_ended": "Uw gratis dagen van Klantsimulatie zijn voorbij. Uw resultaten blijven bewaard. Schrijf ons om verder te gaan."
+      "free_ended": "Uw gratis dagen van Klantsimulatie zijn voorbij. Uw resultaten blijven bewaard. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement.",
+      "used_up": "U hebt uw gratis prompts gebruikt. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement."
     },
     "run": {
       "preparing": "Uw agents worden klaargemaakt…",
@@ -24937,8 +24939,12 @@
         "askAdmin": "Het staat nog niet open voor uw account. Vraag een beheerder of manager om ons te schrijven."
       },
       "free_ended": {
-        "text": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Schrijf ons om verder te gaan.",
-        "askAdmin": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Vraag een beheerder of manager om ons te schrijven."
+        "text": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement.",
+        "askAdmin": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement. Vraag een beheerder of manager om ons te schrijven."
+      },
+      "used_up": {
+        "title": "U hebt uw {limit, number} gratis prompts gebruikt.",
+        "text": "Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement."
       },
       "askTitle": "Klantsimulatie openzetten",
       "askText": "Laat weten hoeveel prompts u wilt simuleren. We antwoorden op het e-mailadres waarmee u inlogt."
@@ -32851,7 +32857,8 @@
       "simulationChanged": "Te simuleren prompts per maand gewijzigd van {from, plural, =-1 {die van het abonnement} other {{from, number}}} naar {to, plural, =-1 {die van het abonnement} other {{to, number}}}",
       "simulationClosed": "Klantsimulatie gesloten",
       "simulationPaying": "Klantsimulatie geopend, betalend: {count, number} prompts per maand",
-      "simulationFree": "Klantsimulatie gratis geopend tot {date}: {count, number} prompts in totaal"
+      "simulationFree": "Klantsimulatie gratis geopend tot {date}: {count, number} prompts in totaal",
+      "simulationTry": "Klantsimulatie: eenmalig {count, number} prompts gegeven om te proberen"
     },
     "requestsLink": "Aanvragen",
     "requestsOpen": "Aanvragen ({count})",
@@ -32871,16 +32878,18 @@
       "freeEnded": "De gratis dagen eindigden op {date}. Het is gesloten.",
       "terms": "Hoe dit account Ansvisor gebruikt",
       "term": {
-        "closed": "Gesloten",
+        "try": "{count, number} om te proberen",
         "paying": "Betalend",
-        "free": "Gratis: 14 dagen"
+        "free": "Gratis: 14 dagen",
+        "closed": "Gesloten"
       },
       "inAll": "In totaal",
       "noteTrial": "Op proef: het aantal geldt voor de hele proef, niet per maand. Laat leeg voor {count, number}.",
       "noteClosed": "Resultaten blijven bewaard en zijn er weer zodra het opengaat.",
       "notePaying": "Voor klanten die per factuur of contract betalen. Het aantal begint elke maand opnieuw.",
       "noteFree": "De 14 dagen beginnen zodra u opslaat. Het aantal geldt voor de hele periode. Daarna sluit het vanzelf.",
-      "noteFreeOn": "Het aantal geldt voor alle 14 dagen. Wijzigen verandert de einddatum niet."
+      "noteFreeOn": "Het aantal geldt voor alle 14 dagen. Wijzigen verandert de einddatum niet.",
+      "noteTry": "In totaal {count, number} prompts, eenmalig, niet elke maand. Daarna is een betaald abonnement nodig. Betaalt deze klant per factuur, kies dan ‘Betalend’."
     }
   },
   "staffTrackingHealth": {

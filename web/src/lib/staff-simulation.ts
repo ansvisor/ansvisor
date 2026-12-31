@@ -5,6 +5,7 @@ import {
   planPrompts,
   simulationAccess,
   type AccessRow,
+  type SimulationAccess,
 } from '@/lib/simulation/access';
 import { simulationEnabled } from '@/lib/simulation/flag';
 import { isUuid } from '@/lib/staff-accounts';
@@ -13,9 +14,9 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 
 /** What the account's page shows of its simulated prompts (00823, 00827). */
 export interface StaffSimulationState {
-  /** Made by hand on Enterprise: closed until staff say whether it pays. */
+  /** Made by hand on Enterprise: a few prompts to try it until staff say whether it pays. */
   byHand: boolean;
-  kind: 'closed' | 'free' | 'trial' | 'plan';
+  kind: SimulationAccess['kind'];
   open: boolean;
   limit: number;
   /** Staff's own number, for a month or for once; null for the plan's. */

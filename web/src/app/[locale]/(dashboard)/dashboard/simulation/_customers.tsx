@@ -29,7 +29,7 @@ import {
   type CustomerGroup,
   type CustomerGroups,
 } from '@/lib/simulation/customers';
-import { isClosed } from '@/lib/simulation/access';
+import { isStopped } from '@/lib/simulation/access';
 import { Choice } from './_choice';
 import { CustomerForm } from './_customer-form';
 
@@ -183,7 +183,7 @@ function Group({
         <p role="alert" className="text-destructive">
           {failure === 'changed' || failure === 'invalid' || failure === 'not_found'
             ? t(`failed.${failure}`)
-            : isClosed(failure)
+            : isStopped(failure)
               ? tPage(`startFailed.${failure}`)
               : tFailure(failure)}
         </p>

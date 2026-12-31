@@ -6891,7 +6891,8 @@
       "simulationOver": "{count, plural, one {Needs # prompt} other {Needs # prompts}}, {left} left: it won't start",
       "simulationUnknown": "Uses {count} of your prompts to simulate",
       "simulationClosed": "Customer Simulation isn't open on this account: it won't start",
-      "simulationEnded": "This account's free days have ended: it won't start"
+      "simulationEnded": "This account's free days have ended: it won't start",
+      "simulationUsedUp": "The free prompts are used. It takes a paid plan to go on: it won't start"
     },
     "images": {
       "question": "Which image model should I use?",
@@ -23955,7 +23956,8 @@
       "spending_limit": "Your monthly spending limit is reached. An admin can raise it under Set-up › Reading model.",
       "try_first": "Try 1 prompt with your model first. Then you can run the rest together.",
       "not_open": "Customer Simulation isn't open on your account. Write to us to use it.",
-      "free_ended": "Your free days of Customer Simulation have ended. Your results are kept. Write to us to go on."
+      "free_ended": "Your free days of Customer Simulation have ended. Your results are kept. To keep using this area, you need to move to a paid plan.",
+      "used_up": "Your free prompts are used. To keep using this area, you need to move to a paid plan."
     },
     "run": {
       "preparing": "Getting your agents ready…",
@@ -24916,8 +24918,12 @@
         "askAdmin": "It isn't open on your account yet. Ask an admin or a manager to write to us."
       },
       "free_ended": {
-        "text": "Your free days have ended. Your results are kept. Write to us to go on.",
-        "askAdmin": "Your free days have ended. Your results are kept. Ask an admin or a manager to write to us."
+        "text": "Your free days have ended. Your results are kept. To keep using this area, you need to move to a paid plan.",
+        "askAdmin": "Your free days have ended. Your results are kept. To keep using this area, you need to move to a paid plan. Ask an admin or a manager to write to us."
+      },
+      "used_up": {
+        "title": "You've used your {limit, number} free prompts.",
+        "text": "To keep using this area, you need to move to a paid plan."
       },
       "askTitle": "Open Customer Simulation",
       "askText": "Tell us how many prompts you'd like to simulate. We'll reply to the e-mail address you sign in with."
@@ -32828,7 +32834,8 @@
       "simulationChanged": "Changed prompts to simulate a month from {from, plural, =-1 {the plan’s} other {{from, number}}} to {to, plural, =-1 {the plan’s} other {{to, number}}}",
       "simulationClosed": "Closed Customer Simulation",
       "simulationPaying": "Opened Customer Simulation, paying: {count, number} prompts a month",
-      "simulationFree": "Opened Customer Simulation for free until {date}: {count, number} prompts in all"
+      "simulationFree": "Opened Customer Simulation for free until {date}: {count, number} prompts in all",
+      "simulationTry": "Gave Customer Simulation {count, number} prompts to try, once"
     },
     "requestsLink": "Requests",
     "requestsOpen": "Requests ({count})",
@@ -32848,16 +32855,18 @@
       "freeEnded": "Free days ended on {date}. It is closed.",
       "terms": "How this account uses Ansvisor",
       "term": {
-        "closed": "Closed",
+        "try": "{count, number} to try",
         "paying": "Paying",
-        "free": "Free: 14 days"
+        "free": "Free: 14 days",
+        "closed": "Closed"
       },
       "inAll": "In all",
       "noteTrial": "On a trial: the number is for the whole trial, not a month. Leave it empty for {count, number}.",
       "noteClosed": "Results are kept, and are there again once it opens.",
       "notePaying": "For customers who pay by invoice or contract. The number starts again each month.",
       "noteFree": "The 14 days start when you save. The number is for all of them. Then it closes by itself.",
-      "noteFreeOn": "The number is for all 14 days. Changing it leaves the end date as it is."
+      "noteFreeOn": "The number is for all 14 days. Changing it leaves the end date as it is.",
+      "noteTry": "{count, number} prompts in all, once, not each month. After that it takes a paid plan. If this customer pays by invoice, choose Paying."
     }
   },
   "staffTrackingHealth": {

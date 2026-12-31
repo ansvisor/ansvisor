@@ -9,6 +9,8 @@ import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from './allowance';
 export const FREE_DAYS = 14;
 /** What a free account or a trial may simulate in all; staff can change it. */
 export const ONCE_PROMPTS = 10;
+/** What an account made by hand may simulate in all while staff said nothing of it. */
+export const TRY_PROMPTS = 5;
 const DAY_MS = 86_400_000;
 const EVER = '1970-01-01T00:00:00.000Z';
 
@@ -25,7 +27,7 @@ export interface AccessRow {
   free_from: string | null;
 }
 export interface SimulationAccess {
-  kind: 'closed' | 'free' | 'trial' | 'plan';
+  kind: 'closed' | 'try' | 'free' | 'trial' | 'plan';
   open: boolean;
   limit: number;
   /** Since when a number for once counts; null for the plan's month. */
@@ -52,7 +54,7 @@ export function simulationAccess(
   now = Date.now(),
 ): SimulationAccess {
   if (madeByHand(org)) {
-    if (!own) return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
+    if (!own) return { kind: 'try', open: true, limit: TRY_PROMPTS, since: EVER, endsAt: null };
     if (own.free_from) {
       const from = Date.parse(own.free_from);
       const end = from + FREE_DAYS * DAY_MS;
@@ -64,6 +66,8 @@ export function simulationAccess(
         endsAt: new Date(end).toISOString(),
       };
     }
+    if (!own.monthly_prompts)
+      return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
     return { kind: 'plan', open: true, limit: own.monthly_prompts, since: null, endsAt: null };
   }
   const set = own && !own.free_from ? own.monthly_prompts : null;
@@ -79,7 +83,12 @@ export function simulationAccess(
   };
 }
 
-/** Why a workspace may not use it: never opened, or its free days ended. */
+/** Why a workspace may not use it: closed by staff, or its free days ended. */
 export type ClosedCode = 'not_open' | 'free_ended';
 export const isClosed = (code: unknown): code is ClosedCode =>
   code === 'not_open' || code === 'free_ended';
+
+/** Why it starts and saves nothing: closed, or its prompts to try it are used, which leaves its results open. */
+export type StoppedCode = ClosedCode | 'used_up';
+export const isStopped = (code: unknown): code is StoppedCode =>
+  code === 'used_up' || isClosed(code);

@@ -6860,7 +6860,8 @@
       "simulationOver": "需要 {count} 个提示词，剩余 {left} 个：无法开始",
       "simulationUnknown": "使用 {count} 个可模拟的提示词",
       "simulationClosed": "此账户未开通客户模拟：无法开始",
-      "simulationEnded": "此账户的免费天数已结束：无法开始"
+      "simulationEnded": "此账户的免费天数已结束：无法开始",
+      "simulationUsedUp": "免费提示词已用完。需要付费方案才能继续：无法开始"
     },
     "images": {
       "question": "应使用哪个图像模型？",
@@ -23924,7 +23925,8 @@
       "spending_limit": "已达到每月支出上限。管理员可以在“设置 › 阅读模型”中提高上限。",
       "try_first": "请先用您的模型试 1 个提示词，然后即可一起运行其余的。",
       "not_open": "您的账户未开通客户模拟。如需使用，请联系我们。",
-      "free_ended": "您的客户模拟免费天数已结束。您的结果会保留。如需继续使用，请联系我们。"
+      "free_ended": "您的客户模拟免费天数已结束。您的结果会保留。如需继续使用此功能，您需要升级到付费方案。",
+      "used_up": "您的免费提示词已用完。如需继续使用此功能，您需要升级到付费方案。"
     },
     "run": {
       "preparing": "正在准备您的智能体…",
@@ -24885,8 +24887,12 @@
         "askAdmin": "您的账户尚未开通。请让管理员或经理联系我们。"
       },
       "free_ended": {
-        "text": "您的免费天数已结束。您的结果会保留。如需继续使用，请联系我们。",
-        "askAdmin": "您的免费天数已结束。您的结果会保留。请让管理员或经理联系我们。"
+        "text": "您的免费天数已结束。您的结果会保留。如需继续使用此功能，您需要升级到付费方案。",
+        "askAdmin": "您的免费天数已结束。您的结果会保留。如需继续使用此功能，您需要升级到付费方案。请让管理员或经理联系我们。"
+      },
+      "used_up": {
+        "title": "您已用完 {limit, number} 个免费提示词。",
+        "text": "如需继续使用此功能，您需要升级到付费方案。"
       },
       "askTitle": "开通客户模拟",
       "askText": "请告诉我们您想模拟多少个 Prompt。我们会回复到您登录所用的邮箱。"
@@ -32799,7 +32805,8 @@
       "simulationChanged": "已将每月可模拟的 Prompt 从{from, plural, =-1 {方案默认} other {{from, number}}}更改为{to, plural, =-1 {方案默认} other {{to, number}}}",
       "simulationClosed": "已关闭客户模拟",
       "simulationPaying": "已开通客户模拟（付费）：每月 {count, number} 个 Prompt",
-      "simulationFree": "已免费开通客户模拟至 {date}：共 {count, number} 个 Prompt"
+      "simulationFree": "已免费开通客户模拟至 {date}：共 {count, number} 个 Prompt",
+      "simulationTry": "客户模拟：一次性提供 {count, number} 个试用提示词"
     },
     "requestsLink": "请求",
     "requestsOpen": "请求（{count}）",
@@ -32819,16 +32826,18 @@
       "freeEnded": "免费天数已于 {date} 结束，现已关闭。",
       "terms": "此账户使用 Ansvisor 的方式",
       "term": {
-        "closed": "关闭",
+        "try": "试用 {count, number} 个",
         "paying": "付费",
-        "free": "免费：14 天"
+        "free": "免费：14 天",
+        "closed": "关闭"
       },
       "inAll": "总计",
       "noteTrial": "试用中：该数量适用于整个试用期，而非每月。留空则为 {count, number}。",
       "noteClosed": "结果会保留，重新开通后即可查看。",
       "notePaying": "适用于按发票或合同付款的客户。数量每月重新计算。",
       "noteFree": "14 天从保存时开始，数量适用于整个期间，之后会自动关闭。",
-      "noteFreeOn": "该数量适用于全部 14 天，修改不会改变结束日期。"
+      "noteFreeOn": "该数量适用于全部 14 天，修改不会改变结束日期。",
+      "noteTry": "共 {count, number} 个提示词，仅一次，不按月重新计算。之后需要付费方案。如果此客户按发票付款，请选择“付费”。"
     }
   },
   "staffTrackingHealth": {

@@ -29,7 +29,8 @@ import {
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { isClosed } from '@/lib/simulation/access';
-import { ClosedView } from './_closed';
+import { isUsedUp } from '@/lib/simulation/allowance';
+import { ClosedView, UsedUpCard } from './_closed';
 import { CustomersView } from './_customers';
 import { HistoryView } from './_history';
 import { JourneyView } from './_journey';
@@ -147,13 +148,19 @@ export function SimulationView() {
 
   const hasPersonas = Boolean(shown?.setup?.ok && hasCustomers(shown.setup.setup));
   const hasResults = Boolean(shown?.results?.run);
-  const notDone = shown?.setup?.ok ? shown.setup.setup.prompts.filter((p) => !p.done).length : null;
+  const read = shown?.setup?.ok ? shown.setup.setup : null;
+  // A run under way holds its prompts: whether they are used shows once it ends.
+  const usedUp = !live && isUsedUp(read?.allowance);
+  /** What a start works with: none once nothing can start. */
+  const startable = usedUp ? null : read;
+  const notDone = startable ? startable.prompts.filter((p) => !p.done).length : null;
   // Always the same tabs in the same place, whatever there is to show yet.
   const tabs = canManage ? TABS : TABS.filter((id) => id !== 'setup');
   const open = page ?? (hasResults || !canManage ? 'summary' : 'new');
   const tab = tabOf(open);
-  const reader = shown?.setup?.ok ? shown.setup.setup.reader : null;
-  const pages: readonly Page[] = PAGES[tab].filter((id) => id !== 'reader' || reader);
+  const reader = startable?.reader ?? null;
+  const pages: readonly Page[] =
+    usedUp && tab === 'setup' ? ['new'] : PAGES[tab].filter((id) => id !== 'reader' || reader);
   const goTo = (id: Page) => {
     setPage(id);
     setRedo(null);
@@ -266,6 +273,7 @@ export function SimulationView() {
           <>
             {/* A finished run speaks through its results. */}
             {shown.run && shown.run.status !== 'done' && <RunCard run={shown.run} />}
+            {usedUp && <UsedUpCard brandId={shown.brandId} limit={read!.allowance!.limit} />}
             {(open === 'summary' || open === 'suggestions') &&
               shown.results &&
               (canManage || hasResults) && (
@@ -293,7 +301,7 @@ export function SimulationView() {
                 brandId={shown.brandId}
                 picked={mapped}
                 onPick={setMapped}
-                setup={shown.setup?.ok ? shown.setup.setup : null}
+                setup={startable}
                 live={live}
                 onStarted={(runId) => started(shown.brandId, runId, null, 'prompts')}
               />
@@ -302,11 +310,11 @@ export function SimulationView() {
               <HistoryView
                 key={`${shown.brandId}:${shown.results?.run?.id}`}
                 brandId={shown.brandId}
-                limit={shown.setup?.ok ? roomOf(shown.setup.setup) : 0}
+                limit={startable ? roomOf(startable) : 0}
                 notDone={notDone}
                 onRest={() => goTo('new')}
                 onAgain={
-                  shown.setup?.ok && !live
+                  startable && !live
                     ? (ids) => {
                         setRedo(ids);
                         setPage('new');
@@ -322,16 +330,16 @@ export function SimulationView() {
                 picked={trying}
                 onPick={setTrying}
                 notDone={notDone}
-                onRest={canManage ? () => goTo('new') : null}
+                onRest={canManage && !usedUp ? () => goTo('new') : null}
               />
             )}
             {!canManage && !live && !hasResults && (
               <p className="text-sm text-muted-foreground">{t('managersOnly')}</p>
             )}
-            {open === 'customers' && !hasPersonas && (
+            {open === 'customers' && !usedUp && !hasPersonas && (
               <p className="text-sm text-muted-foreground">{t('personas.first')}</p>
             )}
-            {open === 'customers' && hasPersonas && (
+            {open === 'customers' && !usedUp && hasPersonas && (
               <CustomersView
                 key={shown.brandId}
                 brandId={shown.brandId}
@@ -349,12 +357,12 @@ export function SimulationView() {
               />
             )}
             {/* It keeps what was picked while the personas are open. */}
-            {tab === 'setup' && shown.setup?.ok && !live && (
+            {tab === 'setup' && startable && !live && (
               <div hidden={open !== 'new'} className="space-y-4">
                 <SetupForm
                   key={shown.brandId}
                   brandId={shown.brandId}
-                  setup={shown.setup.setup}
+                  setup={startable}
                   again={shown.run?.status === 'failed'}
                   redo={redo}
                   onNewPersona={() => {

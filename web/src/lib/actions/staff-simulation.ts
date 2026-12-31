@@ -25,7 +25,8 @@ async function staffEmail(): Promise<string> {
 /**
  * Sets the prompts a workspace may simulate (00823), on any plan, more or
  * less than its plan's; null gives the plan's back. An Enterprise account
- * made by hand is closed without a number. With `free` such an account is
+ * made by hand has its few prompts to try it without a number, and is closed
+ * with 0. With `free` such an account is
  * open for 14 days from now, and the number is for all of them (00827);
  * while they run, another number leaves their end as it is, and once they
  * ended they start anew. The server reads it at each use. Logged with the

@@ -6916,7 +6916,8 @@
       "simulationOver": "{count, plural, one {Nécessite # prompt} other {Nécessite # prompts}}, il en reste {left} : lancement impossible",
       "simulationUnknown": "Utilise {count} de vos prompts à simuler",
       "simulationClosed": "La Simulation de clients n’est pas ouverte sur ce compte : lancement impossible",
-      "simulationEnded": "Les jours gratuits de ce compte sont terminés : lancement impossible"
+      "simulationEnded": "Les jours gratuits de ce compte sont terminés : lancement impossible",
+      "simulationUsedUp": "Les prompts gratuits sont utilisés. Il faut un plan payant pour continuer : lancement impossible"
     },
     "images": {
       "question": "Quel modèle d'image dois-je utiliser ?",
@@ -23980,7 +23981,8 @@
       "spending_limit": "Votre limite de dépenses mensuelle est atteinte. Un administrateur peut l'augmenter dans Configuration › Modèle de lecture.",
       "try_first": "Essayez d'abord 1 prompt avec votre modèle. Vous pourrez ensuite lancer le reste ensemble.",
       "not_open": "La Simulation de clients n’est pas ouverte sur votre compte. Écrivez-nous pour l’utiliser.",
-      "free_ended": "Vos jours gratuits de Simulation de clients sont terminés. Vos résultats sont conservés. Écrivez-nous pour continuer."
+      "free_ended": "Vos jours gratuits de Simulation de clients sont terminés. Vos résultats sont conservés. Pour continuer à utiliser cet espace, vous devez passer à un plan payant.",
+      "used_up": "Vous avez utilisé vos prompts gratuits. Pour continuer à utiliser cet espace, vous devez passer à un plan payant."
     },
     "run": {
       "preparing": "Préparation de vos agents…",
@@ -24941,8 +24943,12 @@
         "askAdmin": "Elle n’est pas encore ouverte sur votre compte. Demandez à un administrateur ou à un gestionnaire de nous écrire."
       },
       "free_ended": {
-        "text": "Vos jours gratuits sont terminés. Vos résultats sont conservés. Écrivez-nous pour continuer.",
-        "askAdmin": "Vos jours gratuits sont terminés. Vos résultats sont conservés. Demandez à un administrateur ou à un gestionnaire de nous écrire."
+        "text": "Vos jours gratuits sont terminés. Vos résultats sont conservés. Pour continuer à utiliser cet espace, vous devez passer à un plan payant.",
+        "askAdmin": "Vos jours gratuits sont terminés. Vos résultats sont conservés. Pour continuer à utiliser cet espace, vous devez passer à un plan payant. Demandez à un administrateur ou à un gestionnaire de nous écrire."
+      },
+      "used_up": {
+        "title": "Vous avez utilisé vos {limit, number} prompts gratuits.",
+        "text": "Pour continuer à utiliser cet espace, vous devez passer à un plan payant."
       },
       "askTitle": "Ouvrir la Simulation de clients",
       "askText": "Dites-nous combien de prompts vous voulez simuler. Nous répondrons à l’adresse e-mail avec laquelle vous vous connectez."
@@ -32855,7 +32861,8 @@
       "simulationChanged": "Prompts à simuler par mois changés de {from, plural, =-1 {la valeur du forfait} other {{from, number}}} à {to, plural, =-1 {la valeur du forfait} other {{to, number}}}",
       "simulationClosed": "A fermé la Simulation de clients",
       "simulationPaying": "A ouvert la Simulation de clients, payant : {count, number} prompts par mois",
-      "simulationFree": "A ouvert gratuitement la Simulation de clients jusqu’au {date} : {count, number} prompts au total"
+      "simulationFree": "A ouvert gratuitement la Simulation de clients jusqu’au {date} : {count, number} prompts au total",
+      "simulationTry": "Simulation de clients : {count, number} prompts d’essai donnés, une seule fois"
     },
     "requestsLink": "Demandes",
     "requestsOpen": "Demandes ({count})",
@@ -32875,16 +32882,18 @@
       "freeEnded": "Les jours gratuits ont pris fin le {date}. Elle est fermée.",
       "terms": "Comment ce compte utilise Ansvisor",
       "term": {
-        "closed": "Fermée",
+        "try": "{count, number} à l’essai",
         "paying": "Payant",
-        "free": "Gratuit : 14 jours"
+        "free": "Gratuit : 14 jours",
+        "closed": "Fermée"
       },
       "inAll": "Au total",
       "noteTrial": "En essai : le nombre vaut pour tout l’essai, pas par mois. Laissez vide pour {count, number}.",
       "noteClosed": "Les résultats sont conservés et reviennent à l’ouverture.",
       "notePaying": "Pour les clients qui paient sur facture ou contrat. Le nombre repart chaque mois.",
       "noteFree": "Les 14 jours commencent à l’enregistrement. Le nombre vaut pour toute la période. Ensuite, elle se ferme d’elle-même.",
-      "noteFreeOn": "Le nombre vaut pour les 14 jours. Le modifier ne change pas la date de fin."
+      "noteFreeOn": "Le nombre vaut pour les 14 jours. Le modifier ne change pas la date de fin.",
+      "noteTry": "{count, number} prompts au total, une seule fois, pas chaque mois. Ensuite, il faut un plan payant. Si ce client paie sur facture, choisissez « Payant »."
     }
   },
   "staffTrackingHealth": {

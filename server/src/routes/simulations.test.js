@@ -5,9 +5,13 @@ const [assertBrandAccess, assertRole, getOrgPlan, start, run, readScreen, save, 
   Array.from({ length: 9 }, () => vi.fn());
 const check = vi.fn();
 const allowance = vi.fn();
+const assertNotUsedUp = vi.fn();
 const assertOpen = vi.fn();
 vi.mock('../lib/simulation/access.js', () => ({ assertOpen }));
-vi.mock('../lib/simulation/allowance.js', () => ({ readAllowance: allowance }));
+vi.mock('../lib/simulation/allowance.js', () => ({
+  readAllowance: allowance,
+  assertNotUsedUp,
+}));
 const P1 = '11111111-1111-4111-8111-111111111111';
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
@@ -374,40 +378,42 @@ it('lets Admins alone choose the reading model', async () => {
   expect(await put(choice)).toEqual([409, expect.objectContaining({ code: 'own_key' })]);
 });
 
-it('refuses every route where the workspace may not use the simulation', async () => {
-  assertOpen.mockRejectedValue(refused({ code: 'not_open', status: 403 }));
-  const id = P1;
-  const valid = {
-    'PUT /:brandId/setup': { prompts: [`${P1}@TR`], platforms: ['x'], customers: 100 },
-    'PUT /:brandId/reader': {
-      own: true,
-      provider: 'openai',
-      model: 'openai/gpt-6.1-sol',
-      monthlyUsd: 50,
-    },
-    'PUT /:brandId/customers/:id': { personas: [{ name: 'A' }], version: '1' },
-    'POST /:brandId/predictions/:id/tries': { on: [], price: null },
-  };
-  // Read off the router, so that a route added later is held to it too.
+/** What each route takes to get as far as its workspace. */
+const VALID = {
+  'PUT /:brandId/setup': { prompts: [`${P1}@TR`], platforms: ['x'], customers: 100 },
+  'PUT /:brandId/reader': {
+    own: true,
+    provider: 'openai',
+    model: 'openai/gpt-6.1-sol',
+    monthlyUsd: 50,
+  },
+  'PUT /:brandId/customers/:id': { personas: [{ name: 'A' }], version: '1' },
+  'POST /:brandId/predictions/:id/tries': { on: [], price: null },
+};
+/** Every route with what it answers; read off the router, so that one added later is held to it too. */
+async function askAll() {
   const routes = router.stack.flatMap(({ route }) =>
     route ? Object.keys(route.methods).map((m) => [m.toUpperCase(), route.path]) : [],
   );
   expect(routes.length).toBeGreaterThan(15);
+  const answers = [];
   for (const [method, path] of routes) {
-    const url = path.replace(':brandId', 'b1').replace(':id', id);
-    const body = valid[`${method} ${path}`];
+    const url = path.replace(':brandId', 'b1').replace(':id', P1);
+    const body = VALID[`${method} ${path}`];
     const res = await fetch(`http://127.0.0.1:${server.address().port}${url}`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       ...(body && { body: JSON.stringify(body) }),
     });
-    expect([method, path, res.status, (await res.json()).code]).toEqual([
-      method,
-      path,
-      403,
-      'not_open',
-    ]);
+    answers.push([`${method} ${path}`, res.status, (await res.json().catch(() => ({}))).code]);
   }
+  return answers;
+}
+
+it('refuses every route where the workspace may not use the simulation', async () => {
+  assertOpen.mockRejectedValue(refused({ code: 'not_open', status: 403 }));
+  for (const [route, ...answer] of await askAll())
+    expect([route, ...answer]).toEqual([route, 403, 'not_open']);
   expect(assertOpen).toHaveBeenCalledWith('o1');
   for (const done of [
     start,
@@ -422,4 +428,20 @@ it('refuses every route where the workspace may not use the simulation', async (
     saveTry,
   ])
     expect(done).not.toHaveBeenCalled();
+});
+
+it('starts and saves nothing once the prompts to try it are used, and keeps the results open', async () => {
+  assertNotUsedUp.mockRejectedValue(refused({ code: 'used_up', status: 403 }));
+  const stopped = (await askAll()).filter(([, , code]) => code === 'used_up');
+  expect(stopped.map(([route]) => route).sort()).toEqual([
+    'DELETE /:brandId/customers/:id',
+    'POST /:brandId/runs',
+    'PUT /:brandId/customers/:id',
+    'PUT /:brandId/reader',
+    'PUT /:brandId/setup',
+  ]);
+  expect(assertNotUsedUp).toHaveBeenCalledWith('o1');
+  for (const done of [start, run, save]) expect(done).not.toHaveBeenCalled();
+  for (const done of [results, detail, download, history, journey, whatIf, saveTry])
+    expect(done).toHaveBeenCalled();
 });

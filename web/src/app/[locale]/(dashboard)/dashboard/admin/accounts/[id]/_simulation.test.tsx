@@ -57,8 +57,22 @@ afterEach(() => {
   container.remove();
 });
 
-it('is closed until staff say it is free or paying', async () => {
-  await render();
+it('has 5 to try until staff say it is free or paying, or close it', async () => {
+  const trying = { kind: 'try', open: true, limit: 5, used: 2, resetsAt: null } as const;
+  await render(trying);
+  expect(text()).toContain('2 of 5 used · doesn’t start again');
+  expect(text()).toContain('5 prompts in all, once');
+  expect(field()).toBeNull();
+  await press('Closed');
+  await press('Save');
+  expect(save).toHaveBeenLastCalledWith('o1', 0, false);
+  await press('5 to try');
+  await press('Save');
+  expect(save).toHaveBeenLastCalledWith('o1', null, false);
+});
+
+it('is opened from closed as free or paying', async () => {
+  await render({ own: 0 });
   expect(text()).toContain('Closed: Customer Simulation');
   expect(field()).toBeNull();
   await press('Free: 14 days');
@@ -87,7 +101,7 @@ it('shows when the free days end, or ended, and can close it', async () => {
   expect(text()).toContain('4 of 10 used · doesn’t start again');
   await press('Closed');
   await press('Save');
-  expect(save).toHaveBeenLastCalledWith('o1', null, false);
+  expect(save).toHaveBeenLastCalledWith('o1', 0, false);
   await render({ ...free, open: false });
   expect(text()).toContain('Free days ended on');
 });

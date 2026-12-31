@@ -114,3 +114,16 @@ it('says the simulation is not open on this account, and starts nothing', async 
   });
   expect(start).not.toHaveBeenCalled();
 });
+
+it('says that the prompts to try it are used, and starts nothing', async () => {
+  const used = read(0);
+  Object.assign(used.setup.allowance!, { resetsAt: null, once: true, trying: true });
+  setup.mockResolvedValue(used);
+  expect(await card()).toContain("It takes a paid plan to go on: it won't start");
+  expect(await run.run({} as never, input as never)).toMatchObject({
+    ok: false,
+    failure: 'used_up',
+    message: expect.stringContaining('move to a paid plan'),
+  });
+  expect(start).not.toHaveBeenCalled();
+});

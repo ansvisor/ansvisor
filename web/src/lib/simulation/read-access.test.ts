@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   rows: {} as Record<string, object | null>,
   error: null as { message: string } | null,
   asked: [] as string[][],
+  used: vi.fn(),
 }));
 vi.mock('@/config/plans', () => ({ isCloud: () => state.cloud }));
 const from = (table: string) => ({
@@ -21,14 +22,14 @@ const from = (table: string) => ({
     }),
   }),
 });
-vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from } }));
+vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from, rpc: state.used } }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: state.user } }) },
     from,
   }),
 }));
-const { simulationClosed, simulationOpen } = await import('./read-access');
+const { simulationClosed, simulationOpen, simulationStoppedFor } = await import('./read-access');
 
 const byHand = {
   plan: 'enterprise',
@@ -46,14 +47,35 @@ beforeEach(() => {
 });
 
 it("asks about the signed-in person's own workspace", async () => {
-  expect(await simulationOpen()).toBe(false);
+  expect(await simulationOpen()).toBe(true);
   expect(state.asked).toEqual([
     ['profiles', 'id', 'u1'],
     ['organizations', 'id', 'o1'],
     ['simulation_allowances', 'organization_id', 'o1'],
   ]);
+  state.rows.simulation_allowances = { monthly_prompts: 0, free_from: null };
+  expect(await simulationOpen()).toBe(false);
   state.rows.simulation_allowances = { monthly_prompts: 300, free_from: null };
   expect(await simulationOpen()).toBe(true);
+});
+
+it('stops what starts or is saved once the 5 to try it are used, and stays open', async () => {
+  state.used.mockResolvedValue({ data: [{ prompts: '4' }], error: null });
+  expect(await simulationStoppedFor('o1')).toBeNull();
+  state.used.mockResolvedValue({ data: [{ prompts: '5' }], error: null });
+  expect(await simulationStoppedFor('o1')).toBe('used_up');
+  expect(state.used).toHaveBeenLastCalledWith('simulation_prompts_used', {
+    p_organization_id: 'o1',
+    p_since: '1970-01-01T00:00:00.000Z',
+  });
+  expect(await simulationClosed()).toBeNull();
+  state.used.mockResolvedValue({ data: null, error: { message: 'down' } });
+  await expect(simulationStoppedFor('o1')).rejects.toThrow('down');
+  // Any other number keeps back a start alone.
+  state.rows.simulation_allowances = { monthly_prompts: 1, free_from: null };
+  expect(await simulationStoppedFor('o1')).toBeNull();
+  state.rows.simulation_allowances = { monthly_prompts: 0, free_from: null };
+  expect(await simulationStoppedFor('o1')).toBe('not_open');
 });
 
 it('is open for 14 free days and closes by itself', async () => {
@@ -63,7 +85,7 @@ it('is open for 14 free days and closes by itself', async () => {
   expect(await simulationOpen()).toBe(false);
   // It says that they ended, unlike an account never opened.
   expect(await simulationClosed()).toBe('free_ended');
-  state.rows.simulation_allowances = null;
+  state.rows.simulation_allowances = { monthly_prompts: 0, free_from: null };
   expect(await simulationClosed()).toBe('not_open');
 });
 

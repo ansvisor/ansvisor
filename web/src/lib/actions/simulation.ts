@@ -30,7 +30,7 @@ import type {
   SimulationResults,
   TriedPrompt,
 } from '@/lib/simulation/results';
-import type { ClosedCode } from '@/lib/simulation/access';
+import type { StoppedCode } from '@/lib/simulation/access';
 import { simulationOpen } from '@/lib/simulation/read-access';
 import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
 
@@ -44,14 +44,14 @@ type Refusal =
   | 'invalid'
   | 'not_set_up'
   | 'limit'
-  // The workspace may not use the simulation (lib/simulation/access.ts).
-  | ClosedCode
+  // The workspace may not use the simulation, or not start one (lib/simulation/access.ts).
+  | StoppedCode
   // On the workspace's own AI key.
   | 'own_key'
   | 'spending_limit'
   | 'try_first';
 /** Why customers aren't saved: someone else changed them, or they are gone. */
-type CustomersRefusal = 'invalid' | 'changed' | 'not_found' | ClosedCode;
+type CustomersRefusal = 'invalid' | 'changed' | 'not_found' | StoppedCode;
 /** Why a try isn't kept: the result has as many as it can. */
 type TryRefusal = 'invalid' | 'not_found' | 'full';
 const REFUSALS = new Set<unknown>([
@@ -61,6 +61,7 @@ const REFUSALS = new Set<unknown>([
   'limit',
   'not_open',
   'free_ended',
+  'used_up',
   'own_key',
   'spending_limit',
   'try_first',

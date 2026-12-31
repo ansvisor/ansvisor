@@ -510,6 +510,15 @@ it('refuses every read and the start where the simulation is not open', async ()
   expect(latest.asked).toEqual([]);
 });
 
+it('starts nothing once the prompts to try it are used', async () => {
+  const allowance = { limit: 5, used: 5, left: 0, resetsAt: null, once: true, trying: true };
+  answers.setup = [200, setup({ allowance })];
+  expect(await sim.runSimulationFor(auth, { brandId: BRAND, promptIds: [P1] })).toEqual({
+    started: false,
+    message: expect.stringContaining('move to a paid plan'),
+  });
+});
+
 it('says a number given once is for once, and until when', async () => {
   const endsAt = '2027-01-24T09:00:00Z';
   const allowance = { limit: 10, used: 4, left: 6, resetsAt: null, once: true, endsAt };

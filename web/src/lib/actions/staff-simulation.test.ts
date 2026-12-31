@@ -112,10 +112,12 @@ it('opens an account made by hand for free from now, and keeps its end while it 
   await saveSimulationAllowance(ORG, 10, true);
   expect(Date.parse(saved().free_from!)).toBeGreaterThan(Date.parse(ended));
 
-  // It pays now, or is closed again.
-  state.writes = [];
-  await saveSimulationAllowance(ORG, 10);
-  expect(saved()).toMatchObject({ monthly_prompts: 10, free_from: null });
+  // It pays now, is closed, or has its few to try again.
+  for (const number of [10, 0]) {
+    state.writes = [];
+    await saveSimulationAllowance(ORG, number);
+    expect(saved()).toMatchObject({ monthly_prompts: number, free_from: null });
+  }
   state.writes = [];
   await saveSimulationAllowance(ORG, null);
   expect(state.writes[0]).toEqual(['delete', 'simulation_allowances', 'organization_id', ORG]);

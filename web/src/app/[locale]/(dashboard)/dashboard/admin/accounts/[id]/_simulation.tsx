@@ -10,17 +10,20 @@ import { Label } from '@/components/ui/label';
 import { useRouter } from '@/i18n/navigation';
 import { saveSimulationAllowance } from '@/lib/actions/staff-simulation';
 import { formatDate } from '@/lib/format';
-import { ONCE_PROMPTS } from '@/lib/simulation/access';
+import { ONCE_PROMPTS, TRY_PROMPTS } from '@/lib/simulation/access';
 import { MAX_WRITING, writingFromInput } from '@/lib/staff-prompt-writing';
 import type { StaffSimulationState } from '@/lib/staff-simulation';
 import { useUsd } from '../_usage';
 
-type Terms = 'closed' | 'paying' | 'free';
+const TERMS = ['try', 'paying', 'free', 'closed'] as const;
+type Terms = (typeof TERMS)[number];
+/** Without a number to enter. */
+const isSet = (terms: Terms) => terms === 'try' || terms === 'closed';
 
 /**
  * The prompts the workspace may simulate (00823), whatever its plan. An
- * Enterprise account made by hand is closed until it is said here whether it
- * pays or uses Ansvisor for free (00827).
+ * Enterprise account made by hand has a few to try it until it is said here
+ * whether it pays or uses Ansvisor for free (00827).
  */
 export function SimulationCard({
   accountId,
@@ -34,7 +37,7 @@ export function SimulationCard({
   const router = useRouter();
   const usd = useUsd();
   const { byHand, kind, open, limit, own, planNumber, used, costUsd, resetsAt, endsAt } = state;
-  const set: Terms = kind === 'closed' ? 'closed' : kind === 'free' ? 'free' : 'paying';
+  const set: Terms = kind === 'plan' || kind === 'trial' ? 'paying' : kind;
   const [terms, setTerms] = useState<Terms>(set);
   const [number, setNumber] = useState(own?.toString() ?? '');
   const [saving, setSaving] = useState(false);
@@ -46,12 +49,11 @@ export function SimulationCard({
   }
 
   async function save() {
-    const closing = byHand && terms === 'closed';
     const free = byHand && terms === 'free';
-    const next = closing ? null : writingFromInput(number, null);
-    // By hand there is no plan's number to leave it to.
-    const missing = byHand && !closing && next === null;
-    if (next === undefined || missing || (free && next === 0)) {
+    const typed = writingFromInput(number, null);
+    const next = byHand && isSet(terms) ? (terms === 'try' ? null : 0) : typed;
+    // By hand there is no plan's number to leave it to, and 0 is Closed.
+    if (next === undefined || (byHand && !isSet(terms) && !next)) {
       toast.error(t('invalid', { max: MAX_WRITING }));
       return;
     }
@@ -96,7 +98,7 @@ export function SimulationCard({
         </div>
         {byHand && (
           <div role="group" aria-label={t('terms')} className="flex flex-wrap gap-2">
-            {(['closed', 'paying', 'free'] as const).map((id) => (
+            {TERMS.map((id) => (
               <Button
                 key={id}
                 type="button"
@@ -105,13 +107,13 @@ export function SimulationCard({
                 aria-pressed={terms === id}
                 onClick={() => pick(id)}
               >
-                {t(`term.${id}`)}
+                {t(`term.${id}`, { count: TRY_PROMPTS })}
               </Button>
             ))}
           </div>
         )}
         <div className="flex flex-wrap items-end gap-3">
-          {!(byHand && terms === 'closed') && (
+          {!(byHand && isSet(terms)) && (
             <div className="space-y-1.5">
               <Label htmlFor="staff-simulation-monthly">
                 {t((byHand ? terms === 'free' : once) ? 'inAll' : 'monthly')}
@@ -143,7 +145,9 @@ export function SimulationCard({
               : t('note')
             : terms === 'free'
               ? t(set === 'free' && open ? 'noteFreeOn' : 'noteFree')
-              : t(terms === 'closed' ? 'noteClosed' : 'notePaying')}
+              : terms === 'try'
+                ? t('noteTry', { count: TRY_PROMPTS })
+                : t(terms === 'closed' ? 'noteClosed' : 'notePaying')}
         </p>
       </CardContent>
     </Card>

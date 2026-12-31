@@ -12,13 +12,14 @@ const server = async () => {
     .replace(/^import .*$/m, `const MONTHLY = ${JSON.stringify(MONTHLY_SIMULATED_PROMPTS)};`)
     .replace(/^export /gm, '');
   return new Function(
-    `${source}; return { FREE_DAYS, ONCE_PROMPTS, planPrompts, madeByHand, simulationAccess };`,
+    `${source}; return { FREE_DAYS, ONCE_PROMPTS, TRY_PROMPTS, planPrompts, madeByHand, simulationAccess };`,
   )() as typeof copy;
 };
 
 it('is what the API decides', async () => {
   const theirs = await server();
-  expect([copy.FREE_DAYS, copy.ONCE_PROMPTS]).toEqual([theirs.FREE_DAYS, theirs.ONCE_PROMPTS]);
+  for (const key of ['FREE_DAYS', 'ONCE_PROMPTS', 'TRY_PROMPTS'] as const)
+    expect(copy[key]).toBe(theirs[key]);
   const from = Date.parse('2027-01-10T09:30:00Z');
   const days = (n: number) => from + n * 86_400_000;
   let compared = 0;
@@ -28,6 +29,7 @@ it('is what the API decides', async () => {
         for (const trial_without_card of [true, false, null])
           for (const own of [
             null,
+            { monthly_prompts: 0, free_from: null },
             { monthly_prompts: 30, free_from: null },
             { monthly_prompts: 10, free_from: new Date(from).toISOString() },
           ])
@@ -38,5 +40,5 @@ it('is what the API decides', async () => {
               );
               compared++;
             }
-  expect(compared).toBe(2304);
+  expect(compared).toBe(3072);
 });

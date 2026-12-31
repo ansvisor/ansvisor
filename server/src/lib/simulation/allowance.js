@@ -12,8 +12,8 @@ import { readAccess } from './access.js';
  * brands share the number. One that gave no result isn't counted, so a run
  * that failed uses none.
  *
- * A month is the plan's billing month (quotaPeriodStart). A free account's and
- * a trial's number is for once instead (access.js). Self-hosted has no
+ * A month is the plan's billing month (quotaPeriodStart). A free account's, a
+ * trial's and an account made by hand's number is for once instead (access.js). Self-hosted has no
  * allowance and counts nothing.
  */
 
@@ -31,11 +31,12 @@ async function countOf(db, orgId) {
 
 /**
  * What the screens show: null without an allowance, else the count. `once` for
- * a number that doesn't start again: then `resetsAt` is null.
+ * a number that doesn't start again: then `resetsAt` is null. `trying` for the
+ * few prompts to try it: once they are used it takes a paid plan to go on.
  */
 export async function readAllowance(orgId, { db = supabaseAdmin } = {}) {
   if (!isCloud()) return null;
-  const { limit, since, once, endsAt } = await countOf(db, orgId);
+  const { kind, limit, since, once, endsAt } = await countOf(db, orgId);
   const [row] = must(
     await db.rpc('simulation_prompts_used', {
       p_organization_id: orgId,
@@ -50,7 +51,26 @@ export async function readAllowance(orgId, { db = supabaseAdmin } = {}) {
     left: Math.max(0, limit - used),
     resetsAt: once ? null : shiftMonthClamped(since, 1).toISOString(),
     ...(once && { once, endsAt }),
+    ...(kind === 'try' && { trying: true }),
   };
+}
+
+/**
+ * Refuses with 403 `used_up` where the prompts to try it are used: nothing
+ * starts or is saved then, while the results stay open. Any other number that
+ * is used keeps back a start alone (holdPrompts).
+ */
+export async function assertNotUsedUp(orgId, { db = supabaseAdmin } = {}) {
+  const access = await readAccess(orgId, { db });
+  if (access?.kind !== 'try') return;
+  const { left, limit } = await readAllowance(orgId, { db });
+  if (left) return;
+  throw Object.assign(
+    new Error(
+      `The ${limit} free prompts of Customer Simulation are used. To go on, move to a paid plan: write to us. The results can still be read.`,
+    ),
+    { code: 'used_up', status: 403 },
+  );
 }
 
 /** Holds a run's prompts before it is made; false when fewer are left. */

@@ -36,7 +36,7 @@ export async function readAccess(orgId, { db = supabaseAdmin } = {}) {
 const CLOSED = {
   not_open: "Customer Simulation isn't open on this account. Write to us to use it.",
   free_ended:
-    "This account's free days of Customer Simulation have ended. Its results are kept. Write to us to go on.",
+    "This account's free days of Customer Simulation have ended. Its results are kept. To go on, move to a paid plan: write to us.",
 };
 
 /** Refuses with 403 where the workspace may not use it: `not_open`, or `free_ended` once its free days are over. */

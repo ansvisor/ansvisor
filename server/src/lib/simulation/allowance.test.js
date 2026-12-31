@@ -7,7 +7,8 @@ vi.mock('../plan-guard.js', () => ({
   quotaPeriodStart: async () => new Date('2026-12-12T00:00:00Z'),
 }));
 const { memoryDb } = await import('./memory-db.test-util.js');
-const { holdPrompts, readAllowance, settlePrompts } = await import('./allowance.js');
+const { assertNotUsedUp, holdPrompts, readAllowance, settlePrompts } =
+  await import('./allowance.js');
 const { FREE_DAYS, planPrompts, simulationAccess } =
   await import('../../config/simulation-access.js');
 const { assertOpen } = await import('./access.js');
@@ -83,8 +84,19 @@ const FROM = Date.parse('2027-01-10T09:30:00Z');
 const byHand = { plan: 'enterprise', contract_plan: null, subscription_status: 'active' };
 const free = { monthly_prompts: 10, free_from: '2027-01-10T09:30:00+00:00' };
 
-it('keeps an Enterprise account made by hand closed until staff say what it is', () => {
-  expect(simulationAccess(byHand, null)).toMatchObject({ kind: 'closed', open: false });
+it('gives an Enterprise account made by hand 5 prompts to try it until staff say what it is', () => {
+  expect(simulationAccess(byHand, null)).toEqual({
+    kind: 'try',
+    open: true,
+    limit: 5,
+    since: '1970-01-01T00:00:00.000Z',
+    endsAt: null,
+  });
+  // Closed is staff's own choice: 0.
+  expect(simulationAccess(byHand, { monthly_prompts: 0, free_from: null })).toMatchObject({
+    kind: 'closed',
+    open: false,
+  });
   expect(simulationAccess(byHand, { monthly_prompts: 300, free_from: null })).toEqual({
     kind: 'plan',
     open: true,
@@ -146,8 +158,60 @@ it("doesn't start a free account's number again with the month", async () => {
   expect(db.rpc.mock.lastCall[1]).toMatchObject({ p_since: from, p_limit: 10 });
 });
 
+it('gives the 5 once: used, they stop what starts or is saved, in any month', async () => {
+  db.tables.organizations = [{ id: 'o1', ...byHand }];
+  const used = (prompts) => db.rpc.mockResolvedValue({ data: [{ prompts }], error: null });
+  used('4');
+  expect(await readAllowance('o1', { db })).toEqual({
+    limit: 5,
+    used: 4,
+    left: 1,
+    resetsAt: null,
+    once: true,
+    endsAt: null,
+    trying: true,
+  });
+  await expect(assertNotUsedUp('o1', { db })).resolves.toBeUndefined();
+  used('5');
+  await expect(assertNotUsedUp('o1', { db })).rejects.toMatchObject({
+    code: 'used_up',
+    status: 403,
+    message: expect.stringContaining('paid plan'),
+  });
+  // All it ever simulated counts, not this month's.
+  expect(db.rpc.mock.lastCall[1].p_since).toMatch(/^1970/);
+  // Its results stay open, and a start can hold no more.
+  await expect(assertOpen('o1', { db })).resolves.toBeUndefined();
+  db.rpc.mockResolvedValue({ data: false, error: null });
+  const run = { orgId: 'o1', brandId: 'b1', runId: 'r3', prompts: 1 };
+  expect(await holdPrompts(run, { db })).toBe(false);
+  expect(db.rpc.mock.lastCall[1]).toMatchObject({ p_limit: 5 });
+  expect(db.rpc.mock.lastCall[1].p_since).toMatch(/^1970/);
+
+  // What staff say comes before the 5.
+  used('5');
+  for (const row of [
+    { monthly_prompts: 30, free_from: null },
+    { monthly_prompts: 10, free_from: new Date().toISOString() },
+  ]) {
+    db.tables.simulation_allowances = [{ organization_id: 'o1', ...row }];
+    await expect(assertNotUsedUp('o1', { db })).resolves.toBeUndefined();
+    expect(await readAllowance('o1', { db })).toMatchObject({ limit: row.monthly_prompts });
+  }
+  // A plan's month that is used keeps back a start alone.
+  db.tables.organizations = [{ id: 'o1', plan: 'starter', contract_plan: null }];
+  db.tables.simulation_allowances = [];
+  used('10');
+  await expect(assertNotUsedUp('o1', { db })).resolves.toBeUndefined();
+  cloud.on = false;
+  await expect(assertNotUsedUp('o1', { db })).resolves.toBeUndefined();
+});
+
 it('refuses a closed account, and holds nothing for it', async () => {
   db.tables.organizations = [{ id: 'o1', ...byHand }];
+  db.tables.simulation_allowances = [
+    { organization_id: 'o1', monthly_prompts: 0, free_from: null },
+  ];
   await expect(assertOpen('o1', { db })).rejects.toMatchObject({ code: 'not_open', status: 403 });
   const run = { orgId: 'o1', brandId: 'b1', runId: 'r3', prompts: 1 };
   expect(await holdPrompts(run, { db })).toBe(false);

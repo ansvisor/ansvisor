@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { getOrgPlan } from '../lib/plan-guard.js';
 import { assertOpen } from '../lib/simulation/access.js';
-import { readAllowance } from '../lib/simulation/allowance.js';
+import { assertNotUsedUp, readAllowance } from '../lib/simulation/allowance.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
 import {
   HISTORY_MOST,
@@ -178,6 +178,13 @@ async function openBrand(req) {
   return brand;
 }
 
+/** The same for what starts a simulation or changes one's set-up: not once the prompts to try it are used. */
+async function changeBrand(req) {
+  const brand = await openBrand(req);
+  await assertNotUsedUp(req.orgId);
+  return brand;
+}
+
 function fail(req, res, error, label) {
   const status = error.statusCode || error.status || 500;
   if (status >= 500) req.log.error({ err: error }, label);
@@ -208,7 +215,7 @@ router.put('/:brandId/setup', async (req, res) => {
   try {
     const parsed = setupBody.safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    await saveSetup(await openBrand(req), parsed.data);
+    await saveSetup(await changeBrand(req), parsed.data);
     return res.json({ ok: true });
   } catch (error) {
     return fail(req, res, error, 'simulation setup save error');
@@ -219,7 +226,7 @@ router.put('/:brandId/reader', async (req, res) => {
   try {
     const parsed = readerBody.safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    await openBrand(req);
+    await changeBrand(req);
     if (req.role !== 'admin')
       return res
         .status(403)
@@ -237,7 +244,7 @@ router.post('/:brandId/runs', async (req, res) => {
     const parsed = own ? setupBody.safeParse(req.body) : null;
     if (parsed && !parsed.success)
       return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    const brand = await openBrand(req);
+    const brand = await changeBrand(req);
     const choice = parsed ? await checkChoice(brand, parsed.data) : null;
     const run = await startSimulation({
       orgId: req.orgId,
@@ -265,7 +272,7 @@ router.put('/:brandId/customers/:id', async (req, res) => {
   try {
     const parsed = customersBody.safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    const brand = await openBrand(req);
+    const brand = await changeBrand(req);
     return res.json(await saveCustomers(brand, rowId(req), parsed.data));
   } catch (error) {
     return fail(req, res, error, 'simulation customers save error');
@@ -274,7 +281,7 @@ router.put('/:brandId/customers/:id', async (req, res) => {
 
 router.delete('/:brandId/customers/:id', async (req, res) => {
   try {
-    const brand = await openBrand(req);
+    const brand = await changeBrand(req);
     await forgetCustomers(brand.id, rowId(req));
     return res.json({ ok: true });
   } catch (error) {

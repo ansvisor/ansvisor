@@ -79,7 +79,7 @@ import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
 import type { StaffSimulationState } from '@/lib/staff-simulation';
 import { PromptWritingCard } from './_prompt-writing';
-import { FREE_DAYS } from '@/lib/simulation/access';
+import { FREE_DAYS, TRY_PROMPTS } from '@/lib/simulation/access';
 import { SimulationCard } from './_simulation';
 import { PitchProjectsCard } from './_pitch-projects';
 
@@ -1134,7 +1134,10 @@ function ChangeLine({ change }: { change: StaffChange }) {
       const until = new Date(Date.parse(after.free_from) + FREE_DAYS * 86_400_000).toISOString();
       return t('simulationFree', { count, date: formatDate(until) });
     }
-    if (after.by_hand) return count < 0 ? t('simulationClosed') : t('simulationPaying', { count });
+    if (after.by_hand) {
+      if (count < 0) return t('simulationTry', { count: TRY_PROMPTS });
+      return count ? t('simulationPaying', { count }) : t('simulationClosed');
+    }
     return t('simulationChanged', {
       from: side(before.monthly_prompts),
       to: side(after.monthly_prompts),

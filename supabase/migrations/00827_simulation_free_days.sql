@@ -1,9 +1,10 @@
 -- ============================================================================
 -- 00827: free days of customer simulation
 -- ============================================================================
--- An Enterprise account made by hand is closed for customer simulation until
--- Ansvisor staff say what it is (server/src/config/simulation-access.js): no
--- row in `simulation_allowances` keeps it closed, so none is written here.
+-- An Enterprise account made by hand has a few prompts to try customer
+-- simulation, once, until Ansvisor staff say what it is
+-- (server/src/config/simulation-access.js): no row in `simulation_allowances`
+-- means just that, so none is written here. A row with 0 keeps it closed.
 --
 -- `free_from`: when staff opened it for free. Then `monthly_prompts` is a
 -- number for all of its 14 days, not for a month. Null: a number a month.

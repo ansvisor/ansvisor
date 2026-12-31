@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
+keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, free prompts, used up, paid plan, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -61,14 +61,19 @@ Your plan has a number of prompts to simulate each month, shared by all your bra
 
 One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. Running it again counts again. A prompt that gives no result isn't counted, so a simulation that stops halfway uses none. The number is apart from your AI usage.
 
-In a free trial you get 10 prompts for the whole trial, not each month.
+In a free trial you get 10 prompts for the whole trial, not each month. Some accounts get 5 to try it, once.
 
 You can't start more than is left. Pick fewer, wait for the day the count starts again, or ask for more. The ready lists tick no more than you have left.
 
-## The page says it isn't open on your account
-On some accounts Customer Simulation is closed until our team opens it. The page then says what it does and has one button. Admins and managers press **Contact us**, write how many prompts they'd like to simulate and press **Send**. We write back to the e-mail address they sign in with.
+## You've used your free prompts
+Some accounts can try Customer Simulation with 5 prompts. They are given once, not each month, and an own AI key doesn't add to them. The page shows how many are used. A prompt without a result isn't counted.
 
-We may open it for some days only. Then the line about your prompts also says until when, and the number is for all of those days. When they end, the page closes by itself and says so; a simulation that is still running finishes. Your results are kept: write to us, and you see them again once it is open. The rest of Ansvisor stays as it is.
+Once they are used, no new simulation starts and the set-up can't be changed, here, in Chat or over MCP. To go on, you need to move to a paid plan: press **Contact us**, write how many prompts you'd like to simulate and press **Send**. We write back to the e-mail address you sign in with. Your results stay: you can still read and download them, and try changes in **What if**.
+
+## The page says it isn't open on your account
+On some accounts Customer Simulation is closed. The page then says what it does and has one button. Admins and managers press **Contact us**, write how many prompts they'd like to simulate and press **Send**. We write back to the e-mail address they sign in with.
+
+We may open it for some days only. Then the line about your prompts also says until when, and the number is for all of those days. When they end, the page closes by itself and says so; a simulation that is still running finishes. Your results are kept. To keep using it, you need to move to a paid plan: write to us, and you see them again once it is open. The rest of Ansvisor stays as it is.
 
 ## Do you need more prompts?
 Below the steps, press **Contact us**. Write how many prompts you need, choose **A month** or **A year**, add a note if you like, and press **Send**. Our team writes back to the e-mail address you sign in with. Sending a request buys nothing and changes nothing in your plan. Admins and managers can send up to 5 requests a day for the workspace.
