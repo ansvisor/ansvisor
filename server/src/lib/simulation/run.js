@@ -7,7 +7,7 @@ import { generationCostUsd } from '../improve-cost.js';
 import { keywordStage } from '../keyword-stages.js';
 import { logger } from '../logger.js';
 import { holdPrompts, settlePrompts } from './allowance.js';
-import { answerBatches, listAnswers } from './answers.js';
+import { answerBatches, daysRead, listAnswers } from './answers.js';
 import { audienceFor, ensureAudiences } from './audiences.js';
 import { COEFFICIENTS, ENGINE_VERSION } from './engine.js';
 import { keepPageFacts } from './page-facts.js';
@@ -40,9 +40,6 @@ import { withBudgets, writeAudience } from './write-audience.js';
  * a key that fails or a spending limit that is reached stops the run.
  */
 
-/** Days of answers a run reads, today included. */
-const DAYS = 7;
-const DAY_MS = 86_400_000;
 const BEAT_MS = 60_000;
 /** A run silent for longer is over: its server stopped. */
 const SILENT_MS = 10 * 60_000;
@@ -69,8 +66,6 @@ const must = ({ data, error }, what) => {
   if (error) throw new Error(`simulation: ${what} failed: ${error.message}`);
   return data;
 };
-
-const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /** The brand's saved choices: null until it has some prompts. */
 async function readSetup(db, brandId) {
@@ -145,6 +140,7 @@ export async function startSimulation(
   const own = await choose({ orgId, brandId, prompts: setup.prompts }, { db, now });
   const counted = own?.counted ?? null;
   const id = randomUUID();
+  const { fromDay, toDay } = daysRead(now);
   const prompts = setup.prompts.length - (counted ? 1 : 0);
   if (!(await hold({ orgId, brandId, runId: id, prompts }))) throw refusal('limit', 403);
   const { data, error } = await db
@@ -152,8 +148,8 @@ export async function startSimulation(
     .insert({
       id,
       brand_id: brandId,
-      from_day: dayOf(now - (DAYS - 1) * DAY_MS),
-      to_day: dayOf(now),
+      from_day: fromDay,
+      to_day: toDay,
       setup: { ...setup, ...own?.keep, ...(counted && { counted }) },
       engine_version: ENGINE_VERSION,
       requested_by: userId,

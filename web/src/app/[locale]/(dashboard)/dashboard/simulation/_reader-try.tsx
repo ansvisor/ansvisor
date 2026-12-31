@@ -111,7 +111,13 @@ export function ReaderTry({
           </dl>
         </>
       )}
-      {estimate && (
+      {estimate?.to === 0 && (
+        <div>
+          <p className="font-medium">{t('free')}</p>
+          <p className="text-muted-foreground">{t('freeText')}</p>
+        </div>
+      )}
+      {estimate && estimate.to > 0 && (
         <div>
           <p className="font-medium">
             {t(kind === 'rest' ? 'rest' : 'all', {

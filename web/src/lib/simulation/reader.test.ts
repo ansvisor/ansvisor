@@ -22,6 +22,7 @@ const reader = (over: Partial<SimulationReader> = {}) =>
     keys: [],
     last: null,
     measured: null,
+    toRead: null,
     ...over,
   }) as SimulationReader;
 const last = { runId: 'r', unit: 'a', answers: 1, tokens: 1, usd: 1 };
@@ -44,12 +45,24 @@ it('tries the prompt with answers from the most platforms picked', () => {
 
 it('estimates from what was measured, with the topics that need personas', () => {
   const list = [prompt('a', ['x', 'y']), prompt('b', ['x', 'y'], 't'), prompt('c', ['x'])];
-  const measured = { perResultUsd: 1, perTopicUsd: 2 };
+  const measured = { perAnswerUsd: 0.5, perResultUsd: 1, perTopicUsd: 2 };
+  const toRead = { a: { x: 0, y: 0 } };
   const general = [{ key: 'k', name: 'k', description: '', topic: null }];
   expect(estimateOf(reader(), list, ['x', 'y'], general)).toBeNull();
-  // b on two platforms, c on one, and t's personas; a is paid for.
-  const { from, to } = estimateOf(reader({ measured, last }), list, ['x', 'y'], general)!;
-  expect([from, to].map((n) => n.toFixed(2))).toEqual(['4.00', '6.00']);
+  const of = (over: Partial<SimulationReader>, picked = list) => {
+    const found = estimateOf(reader({ last, ...over }), picked, ['x', 'y'], general);
+    return found && [found.from, found.to].map((n) => n.toFixed(2));
+  };
+  // b on two platforms, c on one, and t's personas; a is read.
+  expect(of({ measured, toRead })).toEqual(['4.00', '6.00']);
+  // One new answer to a, and c read too.
+  expect(of({ measured, toRead: { a: { x: 1, y: 0 }, c: { x: 0 } } })).toEqual(['3.60', '5.40']);
+  // Everything read: nothing, even where no run says what an answer costs.
+  expect(of({ measured: null, toRead }, [list[0]])).toEqual(['0.00', '0.00']);
+  expect(of({ measured: null, toRead })).toBeNull();
+  expect(of({ measured, toRead }, [prompt('d', [])])).toBeNull();
+  // A manager sees no amounts.
+  expect(of({ measured: null, toRead: null })).toBeNull();
 });
 
 it('knows a key it can’t run on', () => {

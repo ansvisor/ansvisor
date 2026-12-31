@@ -1,4 +1,5 @@
 import supabaseAdmin from '../../config/supabase.js';
+import { TRY_MS } from './reader.js';
 import { runRows } from './results.js';
 import { unitId } from './unit.js';
 
@@ -12,6 +13,10 @@ import { unitId } from './unit.js';
  * were read, so a prompt with one is compared only where those are the same.
  *
  * Nor are results two models read compared: they may read the same answer otherwise.
+ *
+ * On an own AI key one prompt goes first and the rest right after. The run that
+ * takes the try's prompt over, and counts it once with it, is the same
+ * simulation: the try is no result before it.
  *
  * The caller has checked that the person may see the brand.
  */
@@ -73,6 +78,19 @@ async function placesBefore(brand, rows, finished, db) {
   return found.filter((r) => finished.has(r.run_id));
 }
 
+/** The runs before the latest one, without the tries it took over. */
+const runsBefore = ([latest, ...before]) =>
+  before.filter(
+    ({ trial, reader, first, finished_at }) =>
+      !(
+        trial &&
+        latest.counted &&
+        first === latest.counted &&
+        reader === latest.reader &&
+        Date.parse(latest.created_at) - Date.parse(finished_at) < TRY_MS
+      ),
+  );
+
 const apartIn = (a, b) => [...new Set([...a, ...b])].filter((id) => !a.has(id) || !b.has(id));
 
 /** Whether the two likely ranges are apart; a result without one can't tell. */
@@ -96,13 +114,16 @@ export async function readComparison(brand, { db = supabaseAdmin } = {}) {
     () =>
       db
         .from('simulation_runs')
-        .select('id, finished_at, reader:setup->reader')
+        .select(
+          'id, created_at, finished_at, reader:setup->reader, trial:setup->trial, counted:setup->counted, first:setup->prompts->0',
+        )
         .eq('brand_id', brand.id)
         .eq('status', 'done')
         .order('finished_at', { ascending: false }),
     'runs',
   );
-  const [latest, ...before] = runs;
+  const [latest] = runs;
+  const before = runsBefore(runs);
   if (!before.length) return null;
   // The latest first.
   const turn = new Map(before.map((run, i) => [run.id, i]));

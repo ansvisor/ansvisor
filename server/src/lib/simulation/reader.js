@@ -10,10 +10,12 @@ import {
   readOwnKey,
 } from '../own-ai-key.js';
 import { quotaPeriodStart } from '../plan-guard.js';
+import { daysRead } from './answers.js';
 import { askOwnModel, modelsOf, ownCostUsd, ownModel } from './own-models.js';
 import { readPage } from './page-facts.js';
 import { readAnswer } from './read-answer.js';
 import { ReaderStop } from './reader-stop.js';
+import { answersToRead } from './to-read.js';
 import { writeAudience } from './write-audience.js';
 
 /**
@@ -32,7 +34,10 @@ import { writeAudience } from './write-audience.js';
 export const PROVIDERS = ['anthropic', 'openai', 'google', 'azure', 'openrouter'];
 export const DEFAULT_MONTHLY_USD = 50;
 /** A try's prompt is part of the run after it for this long. */
-const TRY_MS = 24 * 60 * 60_000;
+export const TRY_MS = 24 * 60 * 60_000;
+
+/** Runs looked through for one that says what an answer costs. */
+const LOOK_BACK = 20;
 
 const must = ({ data, error }, what) => {
   if (error) throw new Error(`simulation: ${what} failed: ${error.message}`);
@@ -109,12 +114,46 @@ async function lastOwnRun(db, brandId, reader) {
   };
 }
 
-/** What a result costs with this model, from what the last run used; null when that says nothing. */
+/** What an answer and a result cost with this model, from what a run used; null when that says nothing. */
 function measuredOf(use) {
-  const perResultUsd =
-    use?.reads && use.results ? (use.readUsd / use.reads) * (use.answers / use.results) : 0;
-  if (!(perResultUsd > 0)) return null;
-  return { perResultUsd, perTopicUsd: use.written ? use.writeUsd / use.written : 0 };
+  const perAnswerUsd = use?.reads && use.results ? use.readUsd / use.reads : 0;
+  if (!(perAnswerUsd > 0)) return null;
+  return {
+    perAnswerUsd,
+    perResultUsd: perAnswerUsd * (use.answers / use.results),
+    perTopicUsd: use.written ? use.writeUsd / use.written : 0,
+  };
+}
+
+/** The same from the latest run that read anything anew: one may have found every answer read. */
+async function measuredBefore(db, brandId, reader) {
+  const runs = must(
+    await db
+      .from('simulation_runs')
+      .select('id')
+      .eq('brand_id', brandId)
+      .eq('status', 'done')
+      .eq('setup->>reader', reader)
+      .order('finished_at', { ascending: false })
+      .range(0, LOOK_BACK - 1),
+    'own runs read',
+  );
+  const usage = must(
+    await db
+      .from('simulation_usage')
+      .select('run_id, own_use')
+      .in(
+        'run_id',
+        runs.map((r) => r.id),
+      ),
+    'own use read',
+  );
+  const useOf = new Map(usage.map((u) => [u.run_id, u.own_use]));
+  for (const { id } of runs) {
+    const measured = measuredOf(useOf.get(id));
+    if (measured) return measured;
+  }
+  return null;
 }
 
 /**
@@ -132,6 +171,14 @@ export async function readReader({ orgId, brandId, role }, { db = supabaseAdmin 
     choice.model ? lastOwnRun(db, brandId, readerId(choice)) : null,
     admin ? spentUsd(db, orgId) : null,
   ]);
+  const reader = readerId(choice);
+  const [measured, toRead] =
+    admin && last
+      ? await Promise.all([
+          measuredOf(last.use) ?? measuredBefore(db, brandId, reader),
+          answersToRead(db, { brandId, reader, ...daysRead() }),
+        ])
+      : [null, null];
   return {
     ...choice,
     monthlyUsd: admin ? choice.monthlyUsd : null,
@@ -161,7 +208,8 @@ export async function readReader({ orgId, brandId, role }, { db = supabaseAdmin 
       tokens: (last.use?.inputTokens ?? 0) + (last.use?.outputTokens ?? 0),
       usd: admin ? last.usd : null,
     },
-    measured: admin && last ? measuredOf(last.use) : null,
+    measured,
+    toRead,
   };
 }
 

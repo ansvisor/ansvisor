@@ -24917,6 +24917,8 @@
         "rest": "I prompt restanti ({count, number}) possono costare da {from} a {to}.",
         "all": "Questi prompt ({count, number}) possono costare da {from} a {to} sul tuo account.",
         "estimate": "Stima in base a quanto ha usato l'ultima simulazione. L'importo esatto è nella fattura del tuo provider di IA.",
+        "free": "Non dovrebbe costare quasi nulla sul tuo account.",
+        "freeText": "Questo modello ha già letto queste risposte e nulla viene letto due volte.",
         "over": "Potrebbe superare il tuo limite di {limit}. Al limite la simulazione si ferma.",
         "broken": "La tua chiave non funziona",
         "brokenText": "Non passiamo mai da soli al modello di Ansvisor.",

@@ -24921,6 +24921,8 @@
         "rest": "Die übrigen Prompts ({count, number}) kosten voraussichtlich {from} bis {to}.",
         "all": "Diese Prompts ({count, number}) kosten auf Ihrem Konto voraussichtlich {from} bis {to}.",
         "estimate": "Geschätzt nach dem Verbrauch der letzten Simulation. Der genaue Betrag steht auf der Rechnung Ihres KI-Anbieters.",
+        "free": "Das sollte auf Ihrem Konto so gut wie nichts kosten.",
+        "freeText": "Dieses Modell hat diese Antworten schon gelesen, und nichts wird zweimal gelesen.",
         "over": "Ihr Limit von {limit} könnte überschritten werden. Am Limit stoppt die Simulation.",
         "broken": "Ihr Schlüssel funktioniert nicht",
         "brokenText": "Wir wechseln nie von selbst zum Modell von Ansvisor.",
