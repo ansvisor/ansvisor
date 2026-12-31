@@ -47,7 +47,7 @@ export function PlatformRows({
               )}
               {row.reason && (
                 <span className="block break-words text-muted-foreground">
-                  {wordedReason(tAll, row.reason)}
+                  {t('mainWhy', { reason: wordedReason(tAll, row.reason) })}
                 </span>
               )}
             </span>

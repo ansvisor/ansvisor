@@ -24057,6 +24057,7 @@
       },
       "whyHelp": "Każdy agent liczy się raz, według największej różnicy między Tobą a marką, którą wolał.",
       "otherReasons": "Inne powody",
+      "mainWhy": "Główny powód pozostałych: {reason}",
       "reasons": {
         "absent": "Odpowiedź Cię nie wymieniła",
         "unseen": "Przestali czytać, zanim do Ciebie dotarli",

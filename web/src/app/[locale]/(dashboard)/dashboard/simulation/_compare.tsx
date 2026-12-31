@@ -48,45 +48,46 @@ export function CompareSummary({
   const model = rows.filter((r) => models.includes(r.id)).length;
   const left = rows.length - changes.length - other.length - model;
   const days = useDays(results, rows);
+  const lines: { text: React.ReactNode; muted?: boolean }[] = [
+    changes.length > 0 && {
+      text: (
+        <>
+          {days.length > 1
+            ? t('withSeveral', { from: days[0]!, to: days.at(-1)! })
+            : t('with', { day: days[0]! })}{' '}
+          <span className="font-medium">
+            {t('counts', {
+              up: count((c) => c.change > 0),
+              down: count((c) => c.change < 0),
+              same: count((c) => c.same),
+              unclear: count((c) => c.change === 0 && !c.same),
+            })}
+          </span>
+        </>
+      ),
+    },
+    other.length > 0 && {
+      muted: true,
+      text: t('platforms', {
+        count: format.number(other.length),
+        platforms: orderPlatforms([...new Set(other.flat())])
+          .map((id) => platformLabel(id))
+          .join(', '),
+      }),
+    },
+    model > 0 && { muted: true, text: t('models', { count: format.number(model) }) },
+    left > 0 && { muted: true, text: t('left', { count: format.number(left) }) },
+  ].filter((line) => line !== false);
   return (
     <div
       role="status"
       className="space-y-1 rounded-xl bg-card px-4 py-3 text-sm ring-1 ring-foreground/10"
     >
-      <p className="flex items-center gap-1.5">
-        <span className="min-w-0">
-          {days.length > 1
-            ? t('withSeveral', { from: days[0]!, to: days.at(-1)! })
-            : days.length === 1 && t('with', { day: days[0]! })}{' '}
-          {changes.length > 0 && (
-            <span className="font-medium">
-              {t('counts', {
-                up: count((c) => c.change > 0),
-                down: count((c) => c.change < 0),
-                same: count((c) => c.same),
-                unclear: count((c) => c.change === 0 && !c.same),
-              })}
-            </span>
-          )}
-        </span>
-        <InfoTip label={t('start')} text={t('help')} />
-      </p>
-      {other.length > 0 && (
-        <p className="text-muted-foreground">
-          {t('platforms', {
-            count: format.number(other.length),
-            platforms: orderPlatforms([...new Set(other.flat())])
-              .map((id) => platformLabel(id))
-              .join(', '),
-          })}
+      {lines.map(({ text, muted }, i) => (
+        <p key={i} className={cn(muted && 'text-muted-foreground')}>
+          {text} {i === 0 && <InfoTip label={t('start')} text={t('help')} />}
         </p>
-      )}
-      {model > 0 && (
-        <p className="text-muted-foreground">{t('models', { count: format.number(model) })}</p>
-      )}
-      {left > 0 && (
-        <p className="text-muted-foreground">{t('left', { count: format.number(left) })}</p>
-      )}
+      ))}
     </div>
   );
 }
