@@ -302,6 +302,7 @@
     "firstIn": "Questa è la prima risposta a questo prompt su {platform} in {location}, quindi non c'è ancora nulla da confrontare."
   },
   "serverErrors": {
+    "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
     "invalid": "Operazione non riuscita: un elemento non è valido. Controlli e riprovi.",
     "too_large": "Il file è troppo grande. Provi con uno più piccolo.",
     "too_long": "Il testo è troppo lungo. Lo accorci e riprovi.",
@@ -6930,6 +6931,7 @@
         "unreadable": "La chiave salvata per {provider} non può più essere letta."
       },
       "rateHour": "Stai inviando troppi messaggi. Attendi qualche minuto, poi riprova.",
+      "trialQuestions": "Hai già fatto tutte le domande della prova. Contattaci per averne di più.",
       "rateDay": "Hai inviato tutti i messaggi per oggi. La chat sarà di nuovo disponibile domani.",
       "notWaiting": "Questa esecuzione non è più in attesa di una risposta.",
       "answered": "Questa domanda ha già ricevuto una risposta.",
@@ -14804,6 +14806,7 @@
         },
         "reasons": {
           "ai_budget": "L'utilizzo IA di questo mese è esaurito.",
+          "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
           "team_ai_share": "La quota di utilizzo IA del tuo team è esaurita.",
           "no_subscription": "Il piano non è attivo.",
           "no_access": "Chi lo ha richiesto non ha più accesso."
@@ -15342,6 +15345,7 @@
         "startAgent": "Avvia l'agente",
         "agentErrors": {
           "ai_budget": "L'utilizzo dell'IA per questo mese è esaurito, quindi l'agente non è stato avviato. La bozza è nella Libreria pronta per essere scritta.",
+          "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
           "no_subscription": "L'agente richiede un abbonamento attivo, quindi non è stato avviato. La bozza è nella Libreria pronta per essere scritta.",
           "writing": "L'agente sta già lavorando a questa bozza.",
           "org_writing": "L'agente sta scrivendo un'altra bozza del tuo team, quindi non è stato avviato. La bozza è nella Libreria pronta per essere scritta.",
@@ -15585,6 +15589,7 @@
         "dismiss": "Chiudi",
         "errors": {
           "ai_budget": "L'utilizzo dell'IA di questo mese è esaurito, quindi l'agente non è stato avviato.",
+          "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
           "no_subscription": "L'agente richiede un abbonamento attivo. Scegli un piano in Impostazioni › Fatturazione.",
           "writing": "L'agente sta già lavorando a questa bozza.",
           "org_writing": "L'agente sta scrivendo un'altra bozza del tuo team. Riprova tra un minuto o due.",
@@ -31820,7 +31825,42 @@
         "has_members": "In questo account c’è già qualcuno. Sarà questa persona a invitare gli altri."
       }
     },
+    "access": {
+      "title": "Cosa può fare questo account",
+      "levels": {
+        "read_only": "Sola lettura",
+        "trial": "Diritti di prova",
+        "full": "Tutto"
+      },
+      "about": {
+        "read_only": "Il team può aprire tutte le pagine, ma nulla viene eseguito o modificato.",
+        "trial": "Il prodotto completo, con i numeri qui sotto per l’intera prova. Non si rinnovano.",
+        "full": "Nessuna restrizione: valgono i limiti propri dell’account."
+      },
+      "rights": {
+        "tracked": "Prompt monitorati insieme",
+        "addedPrompts": "Prompt aggiunti",
+        "promptSuggestions": "Suggerimenti di prompt",
+        "contentSuggestions": "Suggerimenti di contenuti",
+        "contents": "Contenuti scritti",
+        "audits": "Audit di pagine",
+        "chatQuestions": "Domande in chat",
+        "aiUsd": "Limite di costo IA ($)"
+      },
+      "open": {
+        "exports": "Download ed esportazioni di dati",
+        "api": "API, MCP e integrazioni",
+        "agents": "Agenti che lavorano da soli",
+        "daily": "Nuove azioni e nuovi segnali ogni giorno",
+        "weeklyAudit": "Audit settimanale automatico"
+      },
+      "save": "Salva",
+      "saved": "Salvato.",
+      "invalidRight": "{right}: inserisci un numero intero fino a {max, number}.",
+      "notByHand": "Solo gli account Enterprise creati a mano hanno questa impostazione."
+    },
     "log": {
+      "accessChanged": "Permessi dell’account cambiati da {from} a {to}",
       "brandMovedOut": "{brand} trasferito a un altro account",
       "brandMovedIn": "{brand} ricevuto da un altro account",
       "title": "Modifiche dello staff",

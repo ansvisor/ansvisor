@@ -302,6 +302,7 @@
     "firstIn": "Esta é a primeira resposta a este prompt no {platform} em {location}, então ainda não há nada para comparar."
   },
   "serverErrors": {
+    "trial_right": "Você já usou este direito do seu teste. Fale com a gente para ter mais.",
     "invalid": "Não foi possível concluir: algo no envio não é válido. Verifique e tente novamente.",
     "too_large": "Isso é grande demais. Tente algo menor.",
     "too_long": "Isso é longo demais. Reduza o texto e tente novamente.",
@@ -6932,6 +6933,7 @@
         "unreadable": "Não é mais possível ler sua chave salva do provedor {provider}."
       },
       "rateHour": "Você está enviando muitas mensagens. Aguarde alguns minutos e tente novamente.",
+      "trialQuestions": "Você já fez todas as perguntas do seu teste. Fale com a gente para ter mais.",
       "rateDay": "Você atingiu o limite de mensagens de hoje. O chat estará disponível novamente amanhã.",
       "notWaiting": "Esta execução não está mais aguardando uma resposta.",
       "answered": "Esta pergunta já foi respondida.",
@@ -14806,6 +14808,7 @@
         },
         "reasons": {
           "ai_budget": "O uso de IA deste mês acabou.",
+          "trial_right": "Você já usou este direito do seu teste. Fale com a gente para ter mais.",
           "team_ai_share": "A parte do uso de IA da sua equipe acabou.",
           "no_subscription": "O plano não está ativo.",
           "no_access": "A pessoa que pediu não tem mais acesso."
@@ -15344,6 +15347,7 @@
         "startAgent": "Iniciar o agente",
         "agentErrors": {
           "ai_budget": "O uso de IA deste mês esgotou, portanto o agente não foi iniciado. O rascunho está na Biblioteca para você escrever.",
+          "trial_right": "Você já usou este direito do seu teste. Fale com a gente para ter mais.",
           "no_subscription": "O agente precisa de uma assinatura ativa, portanto não foi iniciado. O rascunho está na Biblioteca para você escrever.",
           "writing": "O agente já está trabalhando neste rascunho.",
           "org_writing": "O agente está escrevendo outro rascunho da sua equipe, portanto não foi iniciado. O rascunho está na Biblioteca para você escrever.",
@@ -15587,6 +15591,7 @@
         "dismiss": "Fechar",
         "errors": {
           "ai_budget": "O limite de uso de IA deste mês foi atingido, por isso o agente não foi iniciado.",
+          "trial_right": "Você já usou este direito do seu teste. Fale com a gente para ter mais.",
           "no_subscription": "O agente precisa de uma assinatura ativa. Escolha um plano em Configurações › Faturamento.",
           "writing": "O agente já está trabalhando neste rascunho.",
           "org_writing": "O agente está escrevendo outro rascunho da sua equipe. Tente novamente em um ou dois minutos.",
@@ -31822,7 +31827,42 @@
         "has_members": "Já há alguém nesta conta. Essa pessoa convida os outros."
       }
     },
+    "access": {
+      "title": "O que esta conta pode fazer",
+      "levels": {
+        "read_only": "Somente leitura",
+        "trial": "Direitos de teste",
+        "full": "Tudo"
+      },
+      "about": {
+        "read_only": "A equipe pode abrir todas as páginas, mas nada é executado nem alterado.",
+        "trial": "O produto completo, com os números abaixo para todo o teste. Eles não se renovam.",
+        "full": "Nada é restrito: valem os limites próprios da conta."
+      },
+      "rights": {
+        "tracked": "Prompts monitorados ao mesmo tempo",
+        "addedPrompts": "Prompts adicionados",
+        "promptSuggestions": "Sugestões de prompts",
+        "contentSuggestions": "Sugestões de conteúdo",
+        "contents": "Conteúdos escritos",
+        "audits": "Auditorias de páginas",
+        "chatQuestions": "Perguntas no chat",
+        "aiUsd": "Limite de custo de IA ($)"
+      },
+      "open": {
+        "exports": "Downloads e exportações de dados",
+        "api": "API, MCP e integrações",
+        "agents": "Agentes que rodam sozinhos",
+        "daily": "Novas ações e sinais todos os dias",
+        "weeklyAudit": "Auditoria semanal automática"
+      },
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "invalidRight": "{right}: digite um número inteiro de até {max, number}.",
+      "notByHand": "Somente contas Enterprise criadas manualmente têm esta configuração."
+    },
     "log": {
+      "accessChanged": "Permissões da conta alteradas de {from} para {to}",
       "brandMovedOut": "{brand} transferida para outra conta",
       "brandMovedIn": "{brand} recebida de outra conta",
       "title": "Alterações da equipe interna",

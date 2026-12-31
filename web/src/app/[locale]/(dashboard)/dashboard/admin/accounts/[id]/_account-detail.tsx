@@ -77,6 +77,8 @@ import { SsoCard } from './_sso';
 import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
+import type { AccountAccess } from '@/lib/staff-account-access';
+import { AccountAccessCard } from './_account-access';
 import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
 import { BrandMoveDialog, InviteAdminCard } from './_brand-move';
@@ -129,6 +131,7 @@ export function AccountDetailView({
   sso,
   pitches = [],
   promptWriting = null,
+  access = null,
   changes,
 }: {
   account: AccountDetail;
@@ -140,6 +143,8 @@ export function AccountDetailView({
   pitches?: StaffPitch[];
   /** The prompts AI writes for it, and staff's settings for them (00765). */
   promptWriting?: PromptWritingState | null;
+  /** What it may do; null where its plan decides. */
+  access?: AccountAccess | null;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -367,6 +372,7 @@ export function AccountDetailView({
 
       <UsageCard account={account} />
       {account.memberCount === 0 && <InviteAdminCard accountId={account.id} />}
+      {access && <AccountAccessCard accountId={account.id} access={access} />}
       <BrandsCard account={account} />
       <PitchProjectsCard accountId={account.id} pitches={pitches} />
       <AutomationCard accountId={account.id} jobs={automation} />
@@ -1135,6 +1141,13 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'account_stopped') {
     return t('accountStopped', { status: String(before.subscription_status ?? '—') });
+  }
+  if (change.action === 'account_access_changed') {
+    const level = (value: unknown) =>
+      value === 'read_only' || value === 'trial' || value === 'full'
+        ? tAccounts(`access.levels.${value}`)
+        : '—';
+    return t('accessChanged', { from: level(before.access), to: level(after.access) });
   }
   if (change.action === 'automation_settings_changed') return t('automationChanged');
   if (change.action === 'weekly_tracking_changed') {

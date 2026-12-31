@@ -302,6 +302,7 @@
     "firstIn": "To pierwsza odpowiedź na ten prompt na {platform} w lokalizacji {location}, więc nie ma jeszcze czego porównać."
   },
   "serverErrors": {
+    "trial_right": "Ten limit w okresie próbnym został wykorzystany. Skontaktuj się z nami po więcej.",
     "invalid": "Nie udało się: coś w danych jest nieprawidłowe. Sprawdź je i spróbuj ponownie.",
     "too_large": "Plik jest zbyt duży. Spróbuj użyć mniejszego.",
     "too_long": "Tekst jest zbyt długi. Skróć go i spróbuj ponownie.",
@@ -6924,6 +6925,7 @@
         "unreadable": "Nie można już odczytać Twojego zapisanego klucza dostawcy {provider}."
       },
       "rateHour": "Wysyłasz za dużo wiadomości. Odczekaj kilka minut i spróbuj ponownie.",
+      "trialQuestions": "Wszystkie pytania z okresu próbnego zostały wykorzystane. Skontaktuj się z nami po więcej.",
       "rateDay": "Wykorzystano dzisiejszy limit wiadomości. Czat będzie dostępny jutro.",
       "notWaiting": "Ten przebieg nie czeka już na odpowiedź.",
       "answered": "Na to pytanie już odpowiedziano.",
@@ -14798,6 +14800,7 @@
         },
         "reasons": {
           "ai_budget": "Limit AI na ten miesiąc został wykorzystany.",
+          "trial_right": "Ten limit w okresie próbnym został wykorzystany. Skontaktuj się z nami po więcej.",
           "team_ai_share": "Udział Twojego zespołu w limicie AI został wykorzystany.",
           "no_subscription": "Plan nie jest aktywny.",
           "no_access": "Osoba, która o to poprosiła, nie ma już dostępu."
@@ -15336,6 +15339,7 @@
         "startAgent": "Uruchom agenta",
         "agentErrors": {
           "ai_budget": "Miesięczny limit użycia AI został wyczerpany, więc agent nie został uruchomiony. Wersja robocza znajduje się w Bibliotece i możesz ją napisać samodzielnie.",
+          "trial_right": "Ten limit w okresie próbnym został wykorzystany. Skontaktuj się z nami po więcej.",
           "no_subscription": "Agent wymaga aktywnej subskrypcji, więc nie został uruchomiony. Wersja robocza znajduje się w Bibliotece i możesz ją napisać samodzielnie.",
           "writing": "Agent pracuje już nad tą wersją roboczą.",
           "org_writing": "Agent pisze obecnie inną wersję roboczą Twojego zespołu, więc nie został uruchomiony. Wersja robocza znajduje się w Bibliotece i możesz ją napisać samodzielnie.",
@@ -15579,6 +15583,7 @@
         "dismiss": "Zamknij",
         "errors": {
           "ai_budget": "Limit użycia AI na ten miesiąc został wyczerpany, więc agent nie został uruchomiony.",
+          "trial_right": "Ten limit w okresie próbnym został wykorzystany. Skontaktuj się z nami po więcej.",
           "no_subscription": "Agent wymaga aktywnej subskrypcji. Wybierz plan w Ustawienia › Rozliczenia.",
           "writing": "Agent pracuje już nad tym szkicem.",
           "org_writing": "Agent pisze inny szkic Twojego zespołu. Spróbuj ponownie za minutę lub dwie.",
@@ -31814,7 +31819,42 @@
         "has_members": "Na tym koncie już ktoś jest. Ta osoba sama zaprasza innych."
       }
     },
+    "access": {
+      "title": "Co może robić to konto",
+      "levels": {
+        "read_only": "Tylko odczyt",
+        "trial": "Limity próbne",
+        "full": "Wszystko"
+      },
+      "about": {
+        "read_only": "Zespół może otwierać wszystkie strony, ale nic się nie uruchamia ani nie zmienia.",
+        "trial": "Cały produkt, z poniższymi liczbami na cały okres próbny. Nie odnawiają się.",
+        "full": "Bez ograniczeń: obowiązują własne limity konta."
+      },
+      "rights": {
+        "tracked": "Prompty śledzone jednocześnie",
+        "addedPrompts": "Dodane prompty",
+        "promptSuggestions": "Sugestie promptów",
+        "contentSuggestions": "Sugestie treści",
+        "contents": "Napisane treści",
+        "audits": "Audyty stron",
+        "chatQuestions": "Pytania w czacie",
+        "aiUsd": "Limit kosztów AI ($)"
+      },
+      "open": {
+        "exports": "Pobieranie i eksport danych",
+        "api": "API, MCP i integracje",
+        "agents": "Agenci działający samodzielnie",
+        "daily": "Nowe działania i sygnały każdego dnia",
+        "weeklyAudit": "Automatyczny cotygodniowy audyt"
+      },
+      "save": "Zapisz",
+      "saved": "Zapisano.",
+      "invalidRight": "{right}: wpisz liczbę całkowitą do {max, number}.",
+      "notByHand": "To ustawienie mają tylko konta Enterprise założone ręcznie."
+    },
     "log": {
+      "accessChanged": "Zmieniono uprawnienia konta z {from} na {to}",
       "brandMovedOut": "Przekazano {brand} na inne konto",
       "brandMovedIn": "Otrzymano {brand} z innego konta",
       "title": "Zmiany personelu",

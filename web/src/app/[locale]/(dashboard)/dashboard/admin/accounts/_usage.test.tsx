@@ -45,6 +45,7 @@ vi.mock('@/lib/actions/staff-brand-move', () => ({
   inviteAccountAdmin: vi.fn(),
   moveBrand: vi.fn(),
 }));
+vi.mock('@/lib/actions/staff-account-access', () => ({ saveAccountAccess: vi.fn() }));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
 const saveAutomation = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-automation', () => ({ saveAutomationSettings: saveAutomation }));

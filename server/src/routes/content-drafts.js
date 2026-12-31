@@ -42,7 +42,7 @@ import { LLM_SIGNAL_KEYS, auditLlmModel, evaluateLlmSignals } from '../lib/audit
 import { stopDraftRun } from '../lib/content-runs.js';
 import { startDraftWriting, writeDraftInput } from '../lib/content-writer.js';
 import supabaseAdmin from '../config/supabase.js';
-import { PlanLimitError, reserveAiBudget } from '../lib/plan-guard.js';
+import { limitCode, PlanLimitError, reserveAiBudget } from '../lib/plan-guard.js';
 
 /**
  * Content Editor drafts: Rebuild outline in the editor's Brief tab writes
@@ -939,7 +939,7 @@ router.post('/:draftId/write', async (req, res) => {
   } catch (err) {
     if (err instanceof PlanLimitError) {
       // 402: no active subscription, not a spent budget.
-      const code = err.statusCode === 402 ? 'no_subscription' : 'ai_budget';
+      const code = limitCode(err);
       return res.status(err.statusCode).json({ error: err.message, code });
     }
     if (ERROR_CODES[err?.status]) {
@@ -981,7 +981,7 @@ router.post('/:draftId/rewrite', async (req, res) => {
   } catch (err) {
     if (err instanceof PlanLimitError) {
       // 402: no active subscription, not a spent budget.
-      const code = err.statusCode === 402 ? 'no_subscription' : 'ai_budget';
+      const code = limitCode(err);
       return res.status(err.statusCode).json({ error: err.message, code });
     }
     if (ERROR_CODES[err?.status]) {
