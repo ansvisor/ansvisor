@@ -113,6 +113,17 @@ Under it are three steps: complete a page you have, write one article for the wh
 
 Opening this screen uses no AI. Closing the gaps is not a promise that you'll be in the answers.
 
+## Seeing the whole journey
+The **Journey map** tab shows a tracked prompt and what people ask after it, in three steps: Learn, Compare and Choose. Pick the prompt on top.
+
+- **Strong** means you're in half of the last 7 days' answers or more, **Few** in fewer. **Not tracked** means we haven't looked.
+- The step in red is where a competitor is named most ahead of you. With too few answers, none is red.
+- Press a question for its numbers and the way into its answers.
+
+Tick questions to simulate them. You see how many prompts it uses, and nothing starts before you press **Start**. A question you don't track has to be tracked first and get its answers.
+
+**Would they choose you?** averages your simulated questions in each step. It says nothing about moving from one step to the next. **Download** saves the map as a table (Excel).
+
 ## What if the answers said something else?
 Open the **What if?** tab and pick any prompt you simulated and an AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.
 

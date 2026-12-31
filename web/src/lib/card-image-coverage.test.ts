@@ -79,6 +79,7 @@ const NO_PICTURE: Record<string, string> = {
   'prompts/_first-prompts.tsx': 'a progress bar over the list to pick from',
   'reports/_scheduled-reports.tsx': 'a list of schedules to open',
   'reports/page.tsx': 'a list of reports to open',
+  'simulation/_journey-panel.tsx': 'one question of the journey map, which has a picture itself',
   'simulation/_run-card.tsx': "a simulation's progress",
   'components/action-center/action-board.tsx': 'tasks to open',
   'components/action-center/playbook/playbook-board.tsx': 'tasks to open',

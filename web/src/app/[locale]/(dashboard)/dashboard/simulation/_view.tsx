@@ -13,12 +13,23 @@ import {
   getSimulationSetup,
   type SetupRead,
 } from '@/lib/actions/simulation';
-import { FIRST_PLACE, type ResultPlace, type SimulationResults } from '@/lib/simulation/results';
-import { hasCustomers, isLive, type SimulationRun } from '@/lib/simulation/setup';
+import {
+  FIRST_PLACE,
+  type ResultPlace,
+  type ResultView,
+  type SimulationResults,
+} from '@/lib/simulation/results';
+import {
+  hasCustomers,
+  isLive,
+  type SimulationChoice,
+  type SimulationRun,
+} from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { CustomersView } from './_customers';
 import { HistoryView } from './_history';
+import { JourneyView } from './_journey';
 import { ResultsView } from './_results';
 import { RunCard } from './_run-card';
 import { SetupForm } from './_setup-form';
@@ -27,7 +38,7 @@ import { WhatIfTab } from './_what-if-tab';
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
 
-type Tab = 'results' | 'setup' | 'history' | 'customers' | 'whatIf';
+type Tab = 'results' | 'map' | 'setup' | 'history' | 'customers' | 'whatIf';
 
 interface Loaded {
   brandId: string;
@@ -54,6 +65,8 @@ export function SimulationView() {
   /** Prompts to run again: the set-up opens on its last step with them. */
   const [redo, setRedo] = useState<string[] | null>(null);
   const [trying, setTrying] = useState<string | null>(null);
+  /** The prompt whose journey is on the map. */
+  const [mapped, setMapped] = useState<string | null>(null);
 
   useEffect(() => {
     if (!brandId) return;
@@ -96,7 +109,8 @@ export function SimulationView() {
         // A look that failed changes nothing: the next one may answer.
         if (run && !isLive(run)) {
           // It ended: everything is read again, its results among them.
-          setTab('results');
+          // A run started from the map shows there what came out of it.
+          setTab((was) => (was === 'map' ? was : 'results'));
           setPlace((was) => ({ ...FIRST_PLACE, view: was.view }));
           setAttempt((n) => n + 1);
           return;
@@ -117,9 +131,32 @@ export function SimulationView() {
   const notDone = shown?.setup?.ok ? shown.setup.setup.prompts.filter((p) => !p.done).length : null;
   // Always the same tabs in the same place, whatever there is to show yet.
   const tabs: Tab[] = canManage
-    ? ['setup', 'results', 'history', 'customers', 'whatIf']
-    : ['results', 'history', 'whatIf'];
+    ? ['setup', 'results', 'map', 'history', 'customers', 'whatIf']
+    : ['results', 'map', 'history', 'whatIf'];
   const open = tab ?? (hasResults || !canManage ? 'results' : 'setup');
+
+  /** A run just started, with what it was started with. */
+  const started = (forBrand: string, runId: string, choice: SimulationChoice, view: ResultView) => {
+    setRedo(null);
+    setPlace({ ...FIRST_PLACE, view });
+    setLoaded(
+      (was) =>
+        was && {
+          ...was,
+          setup: was.setup?.ok
+            ? { ok: true, setup: { ...was.setup.setup, chosen: choice } }
+            : was.setup,
+        },
+    );
+    setRun(forBrand, {
+      id: runId,
+      status: 'waiting',
+      error: null,
+      answersTotal: 0,
+      answersRead: 0,
+      finishedAt: null,
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -179,6 +216,21 @@ export function SimulationView() {
                   setTrying(id);
                   setTab('whatIf');
                 }}
+                onMap={(id) => {
+                  setMapped(id);
+                  setTab('map');
+                }}
+              />
+            )}
+            {open === 'map' && (canManage || hasResults) && (
+              <JourneyView
+                key={`${shown.brandId}:${shown.results?.run?.id}`}
+                brandId={shown.brandId}
+                picked={mapped}
+                onPick={setMapped}
+                setup={shown.setup?.ok ? shown.setup.setup : null}
+                live={live}
+                onStarted={(runId, choice) => started(shown.brandId, runId, choice, 'prompts')}
               />
             )}
             {open === 'history' && (canManage || hasResults) && (
@@ -239,28 +291,10 @@ export function SimulationView() {
                 again={shown.run?.status === 'failed'}
                 redo={redo}
                 onCustomers={() => setTab('customers')}
-                onStarted={(runId, choice, byTopic) => {
-                  setRedo(null);
+                onStarted={(runId, choice, byTopic) =>
                   // Picked by topic, read by topic.
-                  setPlace({ ...FIRST_PLACE, view: byTopic ? 'topics' : 'prompts' });
-                  setLoaded(
-                    (was) =>
-                      was && {
-                        ...was,
-                        setup: was.setup?.ok
-                          ? { ok: true, setup: { ...was.setup.setup, chosen: choice } }
-                          : was.setup,
-                      },
-                  );
-                  setRun(shown.brandId, {
-                    id: runId,
-                    status: 'waiting',
-                    error: null,
-                    answersTotal: 0,
-                    answersRead: 0,
-                    finishedAt: null,
-                  });
-                }}
+                  started(shown.brandId, runId, choice, byTopic ? 'topics' : 'prompts')
+                }
               />
             )}
           </>

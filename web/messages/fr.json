@@ -23968,7 +23968,8 @@
       "setup": "Configuration",
       "customers": "Personas",
       "whatIf": "Et si… ?",
-      "history": "Déjà faits"
+      "history": "Déjà faits",
+      "map": "Carte du parcours"
     },
     "results": {
       "none": "Pas encore de résultats.",
@@ -24645,6 +24646,117 @@
           "standing": "Votre situation",
           "detail": "Détail"
         }
+      },
+      "map": "Voir sur la carte"
+    },
+    "journey": {
+      "title": "Le parcours de recherche",
+      "help": "Les questions viennent de deux sources : celles que ChatGPT suggère sous ses réponses et celles de « Autres questions posées » de Google, là où nous les lisons. Nous les classons par étape, selon celle du prompt ou les mots de la question ; si rien ne l’indique, elle est sous Comparer. Tout le monde ne les pose pas dans cet ordre.",
+      "none": "Nous ne connaissons pas encore de questions suivantes pour ce prompt. Elles apparaîtront dès que ChatGPT en suggérera sous ses réponses.",
+      "failed": "La carte n’a pas pu être chargée.",
+      "main": "Prompt principal",
+      "present": "Vous êtes dans {count} réponses sur {total} ces 7 derniers jours",
+      "of": "{count} / {total}",
+      "planFew": "Vous êtes ici dans {present} réponses sur {total}.",
+      "all": "Tout sélectionner",
+      "clear": "Effacer la sélection",
+      "pick": "Sélectionner : {question}",
+      "simulate": "Simuler",
+      "cancel": "Annuler",
+      "behindHere": "C’est ici que vous êtes le plus en retard",
+      "stepEmpty": "Aucune question connue.",
+      "stepUnknown": "Nous n’avons pas encore vu de réponses pour cette étape.",
+      "filteredOut": "Aucune question avec ce filtre.",
+      "filters": {
+        "all": "Toutes",
+        "behind": "Où je suis en retard",
+        "untracked": "Non suivies"
+      },
+      "steps": {
+        "learn": "Découvrir",
+        "compare": "Comparer",
+        "choose": "Choisir"
+      },
+      "stepHints": {
+        "learn": "Cherche à comprendre le sujet",
+        "compare": "Réduit les options",
+        "choose": "Prend sa décision"
+      },
+      "state": {
+        "strong": "Fort : {present} / {total}",
+        "few": "Peu : {present} / {total}",
+        "absent": "Vous n’y êtes pas",
+        "unknown": "Pas encore de réponses",
+        "untracked": "Non suivie",
+        "tracked": "En attente de réponses",
+        "waiting": "En attente de place",
+        "paused": "En pause"
+      },
+      "counts": {
+        "strong": "{count} fort",
+        "few": "{count} peu",
+        "absent": "{count} absent",
+        "unknown": "{count} inconnu"
+      },
+      "lead": {
+        "label": "Comment nous comptons",
+        "help": "Les réponses des 7 derniers jours sur les plateformes que vous suivez. Vous êtes présent quand une réponse vous nomme ou cite votre site. Fort : dans au moins la moitié des réponses. Peu : dans moins. L’étape la plus en retard est celle où un concurrent vous devance le plus en mentions.",
+        "strong": "Questions dont nous avons vu les réponses : {count}. Vous êtes fort dans {strong}.",
+        "noneStrong": "Questions dont nous avons vu les réponses : {count}. Vous n’êtes fort dans aucune.",
+        "unknown": "Nous n’avons pas encore vu de réponses à ces questions.",
+        "few": "Questions où vous apparaissez peu : {count}.",
+        "absent": "Questions où vous êtes absent : {count}.",
+        "behind": "Vous êtes le plus en retard à l’étape « {step} ». {rival} y est le plus nommé.",
+        "notBehind": "Vous n’êtes en retard à aucune étape ayant assez de réponses.",
+        "tooFew": "Il y a trop peu de réponses pour dire à quelle étape vous êtes en retard.",
+        "untracked": "Questions non suivies : {count}."
+      },
+      "agents": {
+        "tofu": "{count} agents sur 100 se souviennent de vous",
+        "mofu": "{count} agents sur 100 vous ont gardé dans leur sélection",
+        "bofu": "{count} agents sur 100 vous ont choisi"
+      },
+      "confirm": "Simuler {count, plural, one {# question} many {# de questions} other {# questions}} ?",
+      "confirmHelp": "{agents} agents lisent les réponses de {platforms}. Cela utilise {count, plural, one {# prompt} many {# de prompts} other {# prompts}}.",
+      "bar": {
+        "live": "Une simulation est en cours. Vous pourrez lancer la suivante quand elle sera finie.",
+        "empty": "Cochez des questions, puis suivez-les ou simulez-les.",
+        "picked": "Questions sélectionnées : {count}.",
+        "uses": "La simulation utilise {count, plural, one {# prompt} many {# de prompts} other {# prompts}}.",
+        "track": "Questions à suivre d’abord : {count}."
+      },
+      "averages": {
+        "title": "Vous choisiraient-ils ?",
+        "help": "La moyenne des questions simulées à chaque étape, sur toutes leurs plateformes. Une étape ne dit rien de la suivante. Ce n’est pas une prévision de ventes.",
+        "rival": "Concurrent le plus fort : {name}, {count}",
+        "questions": "{count, plural, one {# question} many {# de questions} other {# questions}}",
+        "none": "Non simulé"
+      },
+      "panel": {
+        "source": "Source : {source}",
+        "previous": "Question précédente",
+        "next": "Question suivante",
+        "visibility": "Votre visibilité",
+        "rival": "Concurrent le plus nommé",
+        "site": "Site le plus cité",
+        "how": "Comment y figurer ?",
+        "howHelp": "Voyez ce que l’IA a cherché, ce qui manque à vos pages et votre prochaine étape.",
+        "strong": "Vous êtes fort ici. Gardez à jour ce que dit votre page.",
+        "notSimulated": "Cette question n’a pas été simulée."
+      },
+      "file": {
+        "hint": "Chaque question avec son étape, sa source et ses chiffres.",
+        "sheet": "Carte du parcours",
+        "prompt": "Prompt principal",
+        "step": "Étape",
+        "question": "Question",
+        "source": "Source",
+        "state": "Votre position",
+        "rival": "Concurrent le plus nommé",
+        "rivalAnswers": "Réponses du concurrent",
+        "site": "Site le plus cité",
+        "agents": "Vous, sur 100 agents",
+        "agentsRival": "Concurrent le plus fort, sur 100 agents"
       }
     }
   },

@@ -23968,7 +23968,8 @@
       "setup": "Einrichtung",
       "customers": "Personas",
       "whatIf": "Was wäre, wenn?",
-      "history": "Erledigt"
+      "history": "Erledigt",
+      "map": "Reisekarte"
     },
     "results": {
       "none": "Noch keine Ergebnisse.",
@@ -24645,6 +24646,117 @@
           "standing": "Ihr Stand",
           "detail": "Details"
         }
+      },
+      "map": "Auf der Karte ansehen"
+    },
+    "journey": {
+      "title": "Der Weg der Recherche",
+      "help": "Die Fragen kommen aus zwei Quellen: denen, die ChatGPT unter seinen Antworten vorschlägt, und denen aus Googles „Ähnliche Fragen“, wo wir sie lesen. Die Schritte ordnen wir zu: nach der Phase des Prompts oder den Wörtern der Frage. Sagen die nichts, steht sie unter Vergleichen. Nicht jeder fragt in dieser Reihenfolge.",
+      "none": "Zu diesem Prompt kennen wir noch keine nächsten Fragen. Sie erscheinen, sobald ChatGPT unter seinen Antworten welche vorschlägt.",
+      "failed": "Die Karte konnte nicht geladen werden.",
+      "main": "Haupt-Prompt",
+      "present": "Sie sind in {count} von {total} Antworten der letzten 7 Tage dabei",
+      "of": "{count} / {total}",
+      "planFew": "Sie sind hier in {present} von {total} Antworten dabei.",
+      "all": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "pick": "Auswählen: {question}",
+      "simulate": "Simulieren",
+      "cancel": "Abbrechen",
+      "behindHere": "Hier liegen Sie am weitesten zurück",
+      "stepEmpty": "Keine Fragen bekannt.",
+      "stepUnknown": "Zu diesem Schritt haben wir noch keine Antworten gesehen.",
+      "filteredOut": "Keine Frage in diesem Filter.",
+      "filters": {
+        "all": "Alle",
+        "behind": "Wo ich zurückliege",
+        "untracked": "Nicht verfolgt"
+      },
+      "steps": {
+        "learn": "Informieren",
+        "compare": "Vergleichen",
+        "choose": "Entscheiden"
+      },
+      "stepHints": {
+        "learn": "Möchte das Thema verstehen",
+        "compare": "Grenzt die Auswahl ein",
+        "choose": "Trifft eine Entscheidung"
+      },
+      "state": {
+        "strong": "Stark: {present} / {total}",
+        "few": "Wenig: {present} / {total}",
+        "absent": "Sie fehlen",
+        "unknown": "Noch keine Antworten",
+        "untracked": "Nicht verfolgt",
+        "tracked": "Wartet auf Antworten",
+        "waiting": "Wartet auf Platz",
+        "paused": "Pausiert"
+      },
+      "counts": {
+        "strong": "{count} stark",
+        "few": "{count} wenig",
+        "absent": "{count} fehlend",
+        "unknown": "{count} unbekannt"
+      },
+      "lead": {
+        "label": "So zählen wir",
+        "help": "Antworten der letzten 7 Tage auf den Plattformen, die Sie verfolgen. Sie gelten als dabei, wenn eine Antwort Sie nennt oder Ihre Website zitiert. Stark: in mindestens der Hälfte der Antworten. Wenig: in weniger. Am weitesten zurück liegen Sie dort, wo ein Mitbewerber den größten Vorsprung an Nennungen hat.",
+        "strong": "Fragen mit Antworten: {count}. In {strong} davon sind Sie stark.",
+        "noneStrong": "Fragen mit Antworten: {count}. In keiner davon sind Sie stark.",
+        "unknown": "Zu diesen Fragen haben wir noch keine Antworten gesehen.",
+        "few": "Fragen, in denen Sie wenig vorkommen: {count}.",
+        "absent": "Fragen, in denen Sie fehlen: {count}.",
+        "behind": "Am weitesten zurück liegen Sie im Schritt „{step}“. Dort wird {rival} am häufigsten genannt.",
+        "notBehind": "In keinem Schritt mit genug Antworten liegen Sie zurück.",
+        "tooFew": "Es gibt zu wenige Antworten, um zu sagen, in welchem Schritt Sie zurückliegen.",
+        "untracked": "Nicht verfolgte Fragen: {count}."
+      },
+      "agents": {
+        "tofu": "{count} von 100 Agenten erinnern sich an Sie",
+        "mofu": "{count} von 100 Agenten haben Sie in der engeren Wahl",
+        "bofu": "{count} von 100 Agenten haben Sie gewählt"
+      },
+      "confirm": "{count, plural, one {# Frage} other {# Fragen}} simulieren?",
+      "confirmHelp": "{agents} Agenten lesen die Antworten dieser Plattformen: {platforms}. Verbraucht {count, plural, one {wird # Prompt} other {werden # Prompts}}.",
+      "bar": {
+        "live": "Gerade läuft eine Simulation. Danach können Sie die nächste starten.",
+        "empty": "Markieren Sie Fragen, dann verfolgen oder simulieren Sie sie.",
+        "picked": "{count, plural, one {# Frage} other {# Fragen}} ausgewählt.",
+        "uses": "Die Simulation verbraucht {count, plural, one {# Prompt} other {# Prompts}}.",
+        "track": "{count, plural, one {# Frage muss} other {# Fragen müssen}} zuerst verfolgt werden."
+      },
+      "averages": {
+        "title": "Würden sie Sie wählen?",
+        "help": "Der Durchschnitt der simulierten Fragen je Schritt über ihre Plattformen. Ein Schritt sagt nichts über den nächsten. Das ist keine Umsatzprognose.",
+        "rival": "Stärkster Mitbewerber: {name}, {count}",
+        "questions": "{count, plural, one {# Frage} other {# Fragen}}",
+        "none": "Nicht simuliert"
+      },
+      "panel": {
+        "source": "Quelle: {source}",
+        "previous": "Vorherige Frage",
+        "next": "Nächste Frage",
+        "visibility": "Ihre Sichtbarkeit",
+        "rival": "Meistgenannter Mitbewerber",
+        "site": "Meistzitierte Website",
+        "how": "Wie kommen Sie hinein?",
+        "howHelp": "Sehen Sie, wonach die KI gesucht hat, was Ihren Seiten fehlt und was Ihr nächster Schritt ist.",
+        "strong": "Hier sind Sie stark. Halten Sie die Angaben auf Ihrer Seite aktuell.",
+        "notSimulated": "Diese Frage wurde nicht simuliert."
+      },
+      "file": {
+        "hint": "Jede Frage mit Schritt, Quelle und Zahlen.",
+        "sheet": "Reisekarte",
+        "prompt": "Haupt-Prompt",
+        "step": "Schritt",
+        "question": "Frage",
+        "source": "Quelle",
+        "state": "Ihr Stand",
+        "rival": "Meistgenannter Mitbewerber",
+        "rivalAnswers": "Antworten des Mitbewerbers",
+        "site": "Meistzitierte Website",
+        "agents": "Sie, von 100 Agenten",
+        "agentsRival": "Stärkster Mitbewerber, von 100 Agenten"
       }
     }
   },

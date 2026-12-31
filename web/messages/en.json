@@ -23943,7 +23943,8 @@
       "setup": "Set-up",
       "customers": "Personas",
       "whatIf": "What if?",
-      "history": "Simulated"
+      "history": "Simulated",
+      "map": "Journey map"
     },
     "results": {
       "none": "No results yet.",
@@ -24620,6 +24621,117 @@
           "standing": "Where you stand",
           "detail": "Detail"
         }
+      },
+      "map": "See on the map"
+    },
+    "journey": {
+      "title": "The research journey",
+      "help": "The questions come from two places: those ChatGPT suggests under its answers, and those Google lists as “People also ask” where we read them. We put them in steps, by the prompt's stage or the question's words; one that doesn't tell is under Compare. Not everyone asks in this order.",
+      "none": "We know no next questions for this prompt yet. They show up once ChatGPT suggests some under its answers.",
+      "failed": "The map couldn't be loaded.",
+      "main": "Main prompt",
+      "present": "You're in {count} of {total} answers of the last 7 days",
+      "of": "{count} / {total}",
+      "planFew": "You're in {present} of {total} answers here.",
+      "all": "Select all",
+      "clear": "Clear",
+      "pick": "Select: {question}",
+      "simulate": "Simulate",
+      "cancel": "Cancel",
+      "behindHere": "You're furthest behind here",
+      "stepEmpty": "No questions we know of.",
+      "stepUnknown": "We haven't seen answers for this step yet.",
+      "filteredOut": "None in this filter.",
+      "filters": {
+        "all": "All",
+        "behind": "Where I'm behind",
+        "untracked": "Not tracked"
+      },
+      "steps": {
+        "learn": "Learn",
+        "compare": "Compare",
+        "choose": "Choose"
+      },
+      "stepHints": {
+        "learn": "Trying to understand the topic",
+        "compare": "Narrowing the options",
+        "choose": "Making up their mind"
+      },
+      "state": {
+        "strong": "Strong: {present} / {total}",
+        "few": "Few: {present} / {total}",
+        "absent": "You're not there",
+        "unknown": "No answers yet",
+        "untracked": "Not tracked",
+        "tracked": "Waiting for answers",
+        "waiting": "Waiting for room",
+        "paused": "Paused"
+      },
+      "counts": {
+        "strong": "{count} strong",
+        "few": "{count} few",
+        "absent": "{count} absent",
+        "unknown": "{count} not known"
+      },
+      "lead": {
+        "label": "How this is counted",
+        "help": "Answers of the last 7 days on the platforms you track. You count as there when an answer names you or cites your site. Strong: in half of the answers or more. Few: in fewer. The step furthest behind is the one where a competitor is named most ahead of you.",
+        "strong": "You're strong in {strong} of the {count, plural, one {# question} other {# questions}} we've seen answers for.",
+        "noneStrong": "{count, plural, one {You're not strong in the one question} other {You're strong in none of the # questions}} we've seen answers for.",
+        "unknown": "We haven't seen answers to these questions yet.",
+        "few": "You show up little in {count, plural, one {# question} other {# questions}}.",
+        "absent": "You're absent in {count, plural, one {# question} other {# questions}}.",
+        "behind": "You're furthest behind in “{step}”. {rival} is named most there.",
+        "notBehind": "You're behind in no step we have enough answers for.",
+        "tooFew": "There are too few answers to say which step you're behind in.",
+        "untracked": "You don't track {count, plural, one {# question} other {# questions}}."
+      },
+      "agents": {
+        "tofu": "{count} of 100 agents remembered you",
+        "mofu": "{count} of 100 agents shortlisted you",
+        "bofu": "{count} of 100 agents chose you"
+      },
+      "confirm": "Simulate {count, plural, one {# question} other {# questions}}?",
+      "confirmHelp": "{agents} agents read the answers of {platforms}. It uses {count, plural, one {# prompt} other {# prompts}}.",
+      "bar": {
+        "live": "A simulation is running. You can start the next one when it ends.",
+        "empty": "Tick questions, then track or simulate them.",
+        "picked": "{count, plural, one {# question} other {# questions}} selected.",
+        "uses": "The simulation uses {count, plural, one {# prompt} other {# prompts}}.",
+        "track": "{count, plural, one {# has} other {# have}} to be tracked first."
+      },
+      "averages": {
+        "title": "Would they choose you?",
+        "help": "The average of the questions you simulated in each step, over their platforms. A step says nothing about the next one. This isn't a sales forecast.",
+        "rival": "Strongest competitor: {name}, {count}",
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "none": "Not simulated"
+      },
+      "panel": {
+        "source": "Source: {source}",
+        "previous": "Previous question",
+        "next": "Next question",
+        "visibility": "Your visibility",
+        "rival": "Most named competitor",
+        "site": "Most cited site",
+        "how": "How do you get in?",
+        "howHelp": "See what AI searched for, what your pages lack and your next step.",
+        "strong": "You're strong here. Keep what your page says up to date.",
+        "notSimulated": "This question hasn't been simulated."
+      },
+      "file": {
+        "hint": "Every question with its step, source and numbers.",
+        "sheet": "Journey map",
+        "prompt": "Main prompt",
+        "step": "Step",
+        "question": "Question",
+        "source": "Source",
+        "state": "Where you stand",
+        "rival": "Most named competitor",
+        "rivalAnswers": "Competitor's answers",
+        "site": "Most cited site",
+        "agents": "You, of 100 agents",
+        "agentsRival": "Strongest competitor, of 100 agents"
       }
     }
   },

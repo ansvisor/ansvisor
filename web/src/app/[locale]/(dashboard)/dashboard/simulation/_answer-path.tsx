@@ -1,14 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
 import type { DialogPreset } from '@/components/content/new-content-dialog';
-import { usePlatformsOnce } from '@/components/prompts/platform-confirm';
-import { useTopicFirstDialog } from '@/components/prompts/topic-first';
-import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
@@ -17,7 +13,6 @@ import { GOLD_SELECTED } from '@/components/ui/selected';
 import { Skeleton } from '@/components/ui/skeleton';
 import { platformLabel } from '@/config/platform-labels';
 import { Link } from '@/i18n/navigation';
-import { trackFanoutQuery } from '@/lib/actions/fanout';
 import { getAnswerPath } from '@/lib/actions/simulation-path';
 import { siteTypeOf } from '@/lib/content/page-types';
 import {
@@ -31,21 +26,21 @@ import {
   type PathQuestion,
   type PathSearch,
 } from '@/lib/simulation/answer-path';
-import { standingLevel, type Standing, type StandingLevel } from '@/lib/simulation/next-questions';
+import type { QuestionState } from '@/lib/simulation/journey';
+import { standingLevel, type Standing } from '@/lib/simulation/next-questions';
 import {
   pathWorkbook,
   placeText,
   sourcesText,
   standingText,
 } from '@/lib/simulation/answer-path-file';
-import { promptsOf, shortUrl, triedIn, type ResultRow } from '@/lib/simulation/results';
+import { promptsOf, shortUrl, type ResultRow } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
-import { isNoTopics } from '@/lib/topics-required';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FileMenu, useSimulationFiles } from './_files';
-import { PromptPicker } from './_prompt-picker';
 import { ResultCard, usePercent } from './_result-parts';
+import { useTrackQuestions } from './_track-questions';
 
 // Loads only when a draft is started.
 const NewContentDialog = dynamic(
@@ -61,7 +56,7 @@ const TONES = {
   bad: 'bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-200',
   none: 'bg-muted text-muted-foreground',
 };
-function Chip({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
+export function Chip({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
   return (
     <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[13px]', TONES[tone])}>
       {children}
@@ -77,20 +72,34 @@ export interface PathRead {
   onTracked: (text: string, how: 'tracked' | 'waiting') => void;
 }
 
+export interface PathAsk {
+  promptId: string;
+  platforms: string[];
+  /** Addresses that didn't open. */
+  gone: string[];
+}
+
+/** What to read for a prompt's results; null where nothing is missing. */
+export const pathAsk = (rows: ResultRow[]): PathAsk | null =>
+  hasPath(rows)
+    ? {
+        promptId: rows[0].promptKey,
+        platforms: rows.map((r) => r.platform),
+        gone: [
+          ...new Set(
+            rows.flatMap((r) => r.page.pages.flatMap((p) => (p.state === 'gone' ? [p.url] : []))),
+          ),
+        ],
+      }
+    : null;
+
 /** One prompt's way into the answers, read once for its result and its own screen. */
-export function useAnswerPath(brandId: string, rows: ResultRow[]): PathRead {
-  const promptKey = rows.length && hasPath(rows) ? rows[0].promptKey : null;
+export function useAnswerPath(brandId: string, ask: PathAsk | null): PathRead {
+  const promptKey = ask?.promptId ?? null;
   const [read, setRead] = useState<{ promptKey: string; path: AnswerPath | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
-  // As one text: the rows themselves are new at every draw.
-  const asked = JSON.stringify({
-    platforms: rows.map((r) => r.platform),
-    gone: [
-      ...new Set(
-        rows.flatMap((r) => r.page.pages.flatMap((p) => (p.state === 'gone' ? [p.url] : []))),
-      ),
-    ],
-  });
+  // As one text: the lists themselves are new at every draw.
+  const asked = JSON.stringify({ platforms: ask?.platforms, gone: ask?.gone });
   useEffect(() => {
     if (!promptKey) return;
     let current = true;
@@ -121,12 +130,11 @@ export function useAnswerPath(brandId: string, rows: ResultRow[]): PathRead {
 }
 
 /** Where the answers leave the brand out, in one or two sentences. */
-function useMissedText() {
+export function useMissedText() {
   const t = useTranslations('simulation.answerPath');
   const format = useFormatter();
-  return (rows: ResultRow[]) => {
-    const missed = missedOn(rows);
-    return (['absent', 'passing'] as const)
+  return (missed: ReturnType<typeof missedOn>) =>
+    (['absent', 'passing'] as const)
       .flatMap((key) =>
         missed[key].length
           ? t(`lead.${key}`, {
@@ -136,7 +144,6 @@ function useMissedText() {
           : [],
       )
       .join(' ');
-  };
 }
 
 /** On one prompt's result: what is known of the way in, and the button to it. */
@@ -181,7 +188,7 @@ export function PathCard({
   return (
     <ResultCard image="simulation-answer-path" title={t('title')}>
       <div className="space-y-4">
-        <p className="font-medium">{missedText(rows)}</p>
+        <p className="font-medium">{missedText(missedOn(rows))}</p>
         {path === undefined && <Skeleton className="h-10 w-full" />}
         {facts.length > 0 && (
           <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-4">
@@ -269,28 +276,26 @@ export function UnnamedPrompts({
 /** What to do about a prompt whose answers don't name the brand. */
 export function AnswerPathView({
   brandId,
-  rows,
-  all,
+  picker,
+  lead,
   read,
-  onPick,
   onBack,
+  onMap,
 }: {
   brandId: string;
-  /** The prompt's, on every platform. */
-  rows: ResultRow[];
-  /** The run's, to switch between. */
-  all: ResultRow[];
+  /** Which prompt it is, and the others to switch to. */
+  picker: ReactNode;
+  /** How the brand stands; null where the answers leave nothing to do. */
+  lead: string | null;
   read: PathRead;
-  /** Another prompt, by one of its results. */
-  onPick: (id: string) => void;
   onBack: () => void;
+  /** To the journey map; none when it was opened from there. */
+  onMap?: () => void;
 }) {
   const t = useTranslations('simulation.answerPath');
   const tPage = useTranslations('simulation');
-  const missedText = useMissedText();
-  const prompts = useMemo(() => triedIn(all), [all]);
   const { path } = read;
-  const missed = hasPath(rows);
+  const missed = lead !== null;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -299,10 +304,15 @@ export function AnswerPathView({
           {tPage('steps.back')}
         </Button>
         <h2 className="text-base font-medium">{t('title')}</h2>
+        {onMap && (
+          <Button size="sm" className="ms-auto" onClick={onMap}>
+            {t('map')}
+          </Button>
+        )}
       </div>
-      <PromptPicker prompts={prompts} id={rows[0].id} onPick={onPick} platforms={false} />
+      {picker}
       <div className="space-y-1 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10">
-        <p className="text-base font-medium">{missed ? missedText(rows) : t('nothing')}</p>
+        <p className="text-base font-medium">{lead ?? t('nothing')}</p>
         <p className="text-muted-foreground">{t(missed ? 'lead.next' : 'nothingNext')}</p>
       </div>
       {missed && path === undefined && <Skeleton className="h-96 w-full rounded-xl" />}
@@ -364,11 +374,16 @@ function Row({
   );
 }
 
-const LEVEL_TONES: Record<StandingLevel, keyof typeof TONES> = {
+/** A question's state in color; anything not known yet has none. */
+export const STATE_TONES: Record<QuestionState, keyof typeof TONES> = {
   strong: 'good',
   few: 'some',
   absent: 'bad',
   unknown: 'none',
+  untracked: 'none',
+  tracked: 'none',
+  waiting: 'none',
+  paused: 'none',
 };
 
 function Questions({
@@ -381,39 +396,7 @@ function Questions({
   onTracked: PathRead['onTracked'];
 }) {
   const t = useTranslations('simulation.answerPath');
-  const tActions = useTranslations('readOnly.actions');
-  const { guard } = useUpgradeGate();
-  const once = usePlatformsOnce(brandId);
-  const topicFirst = useTopicFirstDialog();
-  const showWaiting = useWaitingForSpotToast();
-  const [adding, setAdding] = useState<string | null>(null);
-
-  const track = async ({ text, sources }: PathQuestion) => {
-    const engines = await once.pick(1);
-    if (!engines) return;
-    setAdding(text);
-    try {
-      const added = await trackFanoutQuery(brandId, text, engines, {
-        source: sources[0] === 'google' ? 'paa' : 'chatgpt',
-        topic: path.topic?.name,
-      });
-      if ('error' in added) {
-        if (isNoTopics(added)) topicFirst.show();
-        else toast.error(t('questions.failed'));
-        return;
-      }
-      showWaiting('fanout', 0, added.waiting ? 1 : 0);
-      onTracked(text, added.waiting ? 'waiting' : 'tracked');
-    } catch (err) {
-      console.error('Tracking a next question failed:', err);
-      toast.error(t('questions.failed'));
-    } finally {
-      setAdding(null);
-    }
-  };
-  const onTrack = guard((question: PathQuestion) => void track(question), {
-    action: tActions('trackPrompts'),
-  });
+  const { track, adding, dialog } = useTrackQuestions(brandId, path.topic?.name, onTracked);
 
   const stands = ({ tracked }: PathQuestion) => {
     if (!tracked) return t('questions.untracked');
@@ -440,7 +423,7 @@ function Questions({
               detail={`${sourcesText(question.sources)} · ${stands(question)}`}
             >
               {question.tracked ? (
-                <Chip tone={LEVEL_TONES[standingLevel(question.tracked)]}>
+                <Chip tone={STATE_TONES[standingLevel(question.tracked)]}>
                   {standingText(t, question.tracked)}
                 </Chip>
               ) : (
@@ -448,11 +431,13 @@ function Questions({
                   variant="outline"
                   size="sm"
                   data-card-image="skip"
-                  disabled={adding !== null}
+                  disabled={adding.length > 0}
                   aria-label={t('questions.trackOne', { question: question.text })}
-                  onClick={() => onTrack(question)}
+                  onClick={() => track([question])}
                 >
-                  {adding === question.text && <Loader2 className="animate-spin" aria-hidden />}
+                  {adding.includes(question.text) && (
+                    <Loader2 className="animate-spin" aria-hidden />
+                  )}
                   {t('questions.track')}
                 </Button>
               )}
@@ -462,7 +447,7 @@ function Questions({
       ) : (
         <p className="text-muted-foreground">{t('questions.none')}</p>
       )}
-      {topicFirst.dialog}
+      {dialog}
     </ResultCard>
   );
 }

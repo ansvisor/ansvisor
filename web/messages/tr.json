@@ -23956,7 +23956,8 @@
       "setup": "Kurulum",
       "customers": "Personalar",
       "whatIf": "Ya şöyle olsaydı?",
-      "history": "Yapılanlar"
+      "history": "Yapılanlar",
+      "map": "Yolculuk haritası"
     },
     "results": {
       "none": "Henüz sonuç yok.",
@@ -24633,6 +24634,117 @@
           "standing": "Durumunuz",
           "detail": "Ayrıntı"
         }
+      },
+      "map": "Haritada gör"
+    },
+    "journey": {
+      "title": "Araştırma yolculuğu",
+      "help": "Sorular iki yerden gelir: ChatGPT'nin cevap sonunda önerdikleri ve okuduğumuz promptlarda Google'ın “Kullanıcılar şunları da sordu” listesi. Adımları biz sıralıyoruz: promptun aşamasına, yoksa sorunun kelimelerine bakarız. Kelimeleri bir şey söylemeyen soru Karşılaştırma'da durur. Herkes aynı sırayla sormaz.",
+      "none": "Bu prompt için henüz bildiğimiz bir sonraki soru yok. ChatGPT cevaplarının sonunda soru önerdikçe burada görünür.",
+      "failed": "Harita yüklenemedi.",
+      "main": "Ana prompt",
+      "present": "Son 7 günün {total} cevabından {count} tanesinde varsınız",
+      "of": "{count} / {total}",
+      "planFew": "Buradaki {total} cevaptan {present} tanesinde varsınız.",
+      "all": "Hepsini seç",
+      "clear": "Seçimi kaldır",
+      "pick": "Seç: {question}",
+      "simulate": "Simüle et",
+      "cancel": "Vazgeç",
+      "behindHere": "En çok burada geridesiniz",
+      "stepEmpty": "Bildiğimiz bir soru yok.",
+      "stepUnknown": "Bu adımda henüz cevap görmedik.",
+      "filteredOut": "Bu filtrede soru yok.",
+      "filters": {
+        "all": "Tümü",
+        "behind": "Geride olduklarım",
+        "untracked": "Takip etmediklerim"
+      },
+      "steps": {
+        "learn": "Öğrenme",
+        "compare": "Karşılaştırma",
+        "choose": "Seçme"
+      },
+      "stepHints": {
+        "learn": "Konuyu anlamaya çalışıyor",
+        "compare": "Seçenekleri eliyor",
+        "choose": "Karar veriyor"
+      },
+      "state": {
+        "strong": "Güçlü: {present} / {total}",
+        "few": "Az: {present} / {total}",
+        "absent": "Yoksunuz",
+        "unknown": "Henüz cevap yok",
+        "untracked": "Bakılmadı",
+        "tracked": "Cevap bekleniyor",
+        "waiting": "Yer bekliyor",
+        "paused": "Duraklatıldı"
+      },
+      "counts": {
+        "strong": "{count} güçlü",
+        "few": "{count} az",
+        "absent": "{count} yok",
+        "unknown": "{count} bilinmiyor"
+      },
+      "lead": {
+        "label": "Nasıl sayıyoruz?",
+        "help": "Takip ettiğiniz platformların son 7 gündeki cevapları. Bir cevap adınızı anıyor ya da sitenizi kaynak gösteriyorsa varsınız sayılır. Güçlü: cevapların en az yarısında varsınız. Az: yarısından azında. En geride olduğunuz adım, bir rakibin sizden en çok fazla anıldığı adımdır.",
+        "strong": "Bu yolculukta cevabını gördüğümüz {count} sorunun {strong} tanesinde güçlüsünüz.",
+        "noneStrong": "{count, plural, one {Bu yolculukta cevabını gördüğümüz tek soruda güçlü değilsiniz.} other {Bu yolculukta cevabını gördüğümüz # sorunun hiçbirinde güçlü değilsiniz.}}",
+        "unknown": "Bu yolculuktaki soruların cevabını henüz görmedik.",
+        "few": "{count} soruda az geçiyorsunuz.",
+        "absent": "{count} soruda hiç yoksunuz.",
+        "behind": "En çok “{step}” adımında geride kalıyorsunuz. Orada en çok {rival} anılıyor.",
+        "notBehind": "Yeterince cevap gördüğümüz hiçbir adımda geride değilsiniz.",
+        "tooFew": "Hangi adımda geride olduğunuzu söylemek için cevap sayısı az.",
+        "untracked": "{count} soruyu takip etmiyorsunuz."
+      },
+      "agents": {
+        "tofu": "100 agent'ın {count} tanesinde akılda kaldınız",
+        "mofu": "100 agent'ın {count} tanesinde kısa listeye girdiniz",
+        "bofu": "100 agent'ın {count} tanesinde seçildiniz"
+      },
+      "confirm": "{count} soru simüle edilsin mi?",
+      "confirmHelp": "{agents} agent bu platformların cevaplarını okur: {platforms}. {count} prompt kullanılır.",
+      "bar": {
+        "live": "Şu an bir simülasyon sürüyor. Bitince yenisini başlatabilirsiniz.",
+        "empty": "Soruları işaretleyin, sonra takip edin ya da simüle edin.",
+        "picked": "{count} soru seçili.",
+        "uses": "Simülasyon {count} prompt kullanır.",
+        "track": "{count} soru önce takip edilmeli."
+      },
+      "averages": {
+        "title": "Sizi seçerler mi?",
+        "help": "Her adımda simüle ettiğiniz soruların, bütün platformlardaki ortalaması. Bir adımın sonucu sonraki adım için bir şey söylemez. Satış tahmini değildir.",
+        "rival": "En güçlü rakip: {name}, {count}",
+        "questions": "{count} soru",
+        "none": "Simüle edilmedi"
+      },
+      "panel": {
+        "source": "Kaynak: {source}",
+        "previous": "Önceki soru",
+        "next": "Sonraki soru",
+        "visibility": "Görünürlüğünüz",
+        "rival": "En çok anılan rakip",
+        "site": "En çok kaynak gösterilen site",
+        "how": "Nasıl yer alırsınız?",
+        "howHelp": "AI'ın ne aradığını, sayfalarınızda neyin eksik olduğunu ve sıradaki hamlenizi görün.",
+        "strong": "Burada güçlüsünüz. Sayfanızdaki bilgiyi güncel tutun.",
+        "notSimulated": "Bu soru simüle edilmedi."
+      },
+      "file": {
+        "hint": "Her soru; adımı, kaynağı ve sayılarıyla.",
+        "sheet": "Yolculuk haritası",
+        "prompt": "Ana prompt",
+        "step": "Adım",
+        "question": "Soru",
+        "source": "Nereden",
+        "state": "Durumunuz",
+        "rival": "En çok anılan rakip",
+        "rivalAnswers": "Rakibin cevapları",
+        "site": "En çok kaynak gösterilen site",
+        "agents": "100 agent'ta siz",
+        "agentsRival": "100 agent'ta en güçlü rakip"
       }
     }
   },

@@ -25,6 +25,9 @@ import { PromptScope } from './_result-parts';
 /** Prompts shown at once: typing finds the rest. */
 const SHOWN = 100;
 
+/** A prompt to pick; its stage where it is known. */
+export type PickedPrompt = Omit<TriedPrompt, 'stage'> & { stage?: TriedPrompt['stage'] };
+
 /** Any of the prompts, by topic and searchable, on any platform it has a result on. */
 export function PromptPicker({
   prompts,
@@ -32,7 +35,7 @@ export function PromptPicker({
   onPick,
   platforms = true,
 }: {
-  prompts: TriedPrompt[];
+  prompts: PickedPrompt[];
   /** The result picked: one prompt on one platform. */
   id: string;
   onPick: (id: string) => void;
@@ -49,11 +52,11 @@ export function PromptPicker({
   const prompt = prompts[at];
   const platform = Object.keys(prompt.platforms).find((key) => prompt.platforms[key] === id)!;
   // The platform stays where the next prompt has it too.
-  const go = ({ platforms: on }: TriedPrompt) =>
+  const go = ({ platforms: on }: PickedPrompt) =>
     onPick(on[platform] ?? on[orderPlatforms(Object.keys(on))[0]]);
 
   const groups = useMemo(() => {
-    const byTopic = new Map<string, { value: string; items: TriedPrompt[] }>();
+    const byTopic = new Map<string, { value: string; items: PickedPrompt[] }>();
     for (const one of prompts) {
       const key = one.topic?.id ?? '';
       const group = byTopic.get(key) ?? { value: one.topic?.name ?? t('noTopic'), items: [] };
@@ -100,12 +103,12 @@ export function PromptPicker({
         open={open}
         onOpenChange={setOpen}
         limit={SHOWN}
-        itemToStringLabel={(one: TriedPrompt) => one.text}
-        isItemEqualToValue={(a: TriedPrompt, b: TriedPrompt) => a === b}
-        filter={(one: TriedPrompt, query: string) =>
+        itemToStringLabel={(one: PickedPrompt) => one.text}
+        isItemEqualToValue={(a: PickedPrompt, b: PickedPrompt) => a === b}
+        filter={(one: PickedPrompt, query: string) =>
           fold(`${one.text} ${one.topic?.name ?? ''}`).includes(fold(query))
         }
-        onValueChange={(one: TriedPrompt | null) => one && one !== prompt && go(one)}
+        onValueChange={(one: PickedPrompt | null) => one && one !== prompt && go(one)}
       >
         <ComboboxTrigger
           aria-label={`${position}: ${prompt.text}`}
@@ -118,13 +121,13 @@ export function PromptPicker({
         <ComboboxContent className="w-(--anchor-width)">
           <ComboboxInput placeholder={tAll('filters.search')} aria-label={tAll('filters.search')} />
           <ComboboxList>
-            {(group: { value: string; items: TriedPrompt[] }) => (
+            {(group: { value: string; items: PickedPrompt[] }) => (
               <ComboboxPrimitive.Group key={group.value} items={group.items}>
                 <ComboboxPrimitive.GroupLabel className="px-2 pt-2 pb-1 text-[13px] text-muted-foreground">
                   {group.value}
                 </ComboboxPrimitive.GroupLabel>
                 <ComboboxCollection>
-                  {(one: TriedPrompt) => (
+                  {(one: PickedPrompt) => (
                     <ComboboxItem key={`${one.key}:${one.stage}`} value={one}>
                       <span className="min-w-0 flex-1">
                         <span className="block break-words whitespace-normal">
@@ -133,7 +136,7 @@ export function PromptPicker({
                         <span className="block text-[13px] text-muted-foreground">
                           {[
                             ...one.regions.map((region) => regionLabel(region, locale)),
-                            t(`stages.${one.stage}`),
+                            ...(one.stage ? [t(`stages.${one.stage}`)] : []),
                           ].join(' · ')}
                         </span>
                       </span>
@@ -149,7 +152,7 @@ export function PromptPicker({
       <PromptScope
         topic={prompt.topic}
         regions={prompt.regions}
-        more={[t(`stages.${prompt.stage}`)]}
+        more={prompt.stage ? [t(`stages.${prompt.stage}`)] : []}
       />
       {platforms && (
         <div className="flex flex-wrap gap-2">

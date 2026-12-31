@@ -34,6 +34,8 @@ vi.mock('../lib/simulation/history.js', () => ({
   readTriedPrompts: tried,
 }));
 const whatIf = vi.fn();
+const journey = vi.fn();
+vi.mock('../lib/simulation/journey.js', () => ({ JOURNEY_MOST: 12, readJourney: journey }));
 vi.mock('../lib/simulation/what-if.js', () => ({ readWhatIf: whatIf }));
 const [readCustomers, saveCustomers, forgetCustomers] = Array.from({ length: 3 }, () => vi.fn());
 vi.mock('../lib/simulation/personas.js', async () => {
@@ -97,6 +99,21 @@ it.each([
   guard.mockRejectedValue(refused(error));
   expect((await post())[0]).toBe(status);
   expect(run).not.toHaveBeenCalled();
+});
+
+it('reads the journey of the questions asked about, for whoever may see the brand', async () => {
+  journey.mockResolvedValue({ steps: ['learn'] });
+  const get = async (query) =>
+    (await fetch(`http://127.0.0.1:${server.address().port}/b1/journey?${query}`)).status;
+  expect(await get(`text=a&prompt=${PROMPT}`)).toBe(200);
+  expect(journey).toHaveBeenLastCalledWith({ id: 'b1' }, { texts: ['a'], prompts: [PROMPT] });
+  expect(await get('')).toBe(200);
+  expect(journey).toHaveBeenLastCalledWith({ id: 'b1' }, { texts: [], prompts: [] });
+  expect(assertRole).not.toHaveBeenCalled();
+  expect(await get('prompt=x')).toBe(400);
+  expect(await get(Array.from({ length: 13 }, () => 'text=a').join('&'))).toBe(400);
+  assertBrandAccess.mockRejectedValue(refused({ status: 403 }));
+  expect(await get('text=a')).toBe(403);
 });
 
 const PROMPT = '11111111-1111-4111-8111-111111111111';

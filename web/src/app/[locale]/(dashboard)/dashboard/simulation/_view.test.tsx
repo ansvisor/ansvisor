@@ -40,6 +40,8 @@ const actions = vi.hoisted(() => ({
 vi.mock('@/lib/actions/simulation', () => actions);
 const path = vi.hoisted(() => ({ getAnswerPath: vi.fn(), trackFanoutQuery: vi.fn() }));
 vi.mock('@/lib/actions/simulation-path', () => ({ getAnswerPath: path.getAnswerPath }));
+const map = vi.hoisted(() => ({ getJourney: vi.fn(), getJourneyPrompts: vi.fn() }));
+vi.mock('@/lib/actions/simulation-journey', () => map);
 vi.mock('@/lib/actions/fanout', () => ({ trackFanoutQuery: path.trackFanoutQuery }));
 vi.mock('@/components/prompts/platform-confirm', () => ({
   usePlatformsOnce: () => ({ pick: async () => ({ platforms: ['chatgpt-web'], models: [] }) }),
@@ -1445,5 +1447,165 @@ describe('the way into the answers', () => {
       outcome: results([row('x1', { page: { ...row('x').page, tell: 'recommended' } as never })]),
     });
     expect(text()).not.toContain('See how');
+  });
+});
+
+describe('the journey map', () => {
+  const KEY = '11111111-1111-4111-8111-111111111111';
+  const OTHER = '33333333-3333-4333-8333-333333333333';
+  const question = (text: string, over: object = {}) => ({
+    text,
+    sources: ['chatgpt'],
+    step: 'learn',
+    prompt: null,
+    standing: null,
+    platforms: [],
+    rivalAnswers: 0,
+    site: null,
+    result: null,
+    ...over,
+  });
+  const JOURNEY = {
+    prompt: { id: KEY, text: 'Best trail shoes?' },
+    topic: { id: 't1', name: 'Shoes' },
+    standing: { answers: 14, present: 3, rival: null },
+    questions: [
+      question('What is a drop?', { sources: ['google'] }),
+      question('Which last longest?', {
+        step: 'compare',
+        prompt: { id: 'p1', active: true },
+        standing: { answers: 14, present: 0, rival: 'Rival Inc' },
+        platforms: [{ id: 'chatgpt-web', answers: 14, present: 0, named: 0 }],
+        rivalAnswers: 9,
+        site: 'forum.example',
+        result: { stage: 'mofu', share: 12.4, rival: { name: 'Rival Inc', share: 50 } },
+      }),
+    ],
+    behind: { step: 'compare', rival: 'Rival Inc' },
+    tooFew: false,
+    averages: [
+      { stage: 'mofu', share: 12.4, rival: { name: 'Rival Inc', share: 50 }, questions: 1 },
+    ],
+  };
+  const body = () => document.body.textContent ?? '';
+  const pressIn = async (label: string) => {
+    const button = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent === label || b.getAttribute('aria-label') === label,
+    )!;
+    await act(async () => button.click());
+  };
+  const tick = async (text: string) =>
+    act(async () =>
+      container
+        .querySelector<HTMLElement>(`[role="checkbox"][aria-label="Select: ${text}"]`)!
+        .click(),
+    );
+  const open = async (over: object = {}, props: object = {}) => {
+    map.getJourneyPrompts.mockResolvedValue([
+      { id: OTHER, text: 'Best tents?', topic: null, regions: [] },
+      { id: KEY, text: 'Best trail shoes?', topic: { id: 't1', name: 'Shoes' }, regions: [] },
+    ]);
+    map.getJourney.mockResolvedValue({ ...JOURNEY, ...over });
+    await show({ latest: run({ status: 'done' }), outcome: results([row('x1')]), ...props });
+    await press('Journey map');
+  };
+
+  it('shows each question in its step, and never calls an untracked one absent', async () => {
+    await open();
+    expect(map.getJourney).toHaveBeenCalledWith('b1', OTHER);
+    expect(text()).toContain("You're not strong in the one question we've seen answers for.");
+    expect(text()).toContain('Rival Inc is named most there.');
+    expect(text()).toContain("You don't track 1 question.");
+    const [learn, compare, choose] = container.querySelectorAll('section[aria-label]');
+    expect(learn.textContent).toContain('Not tracked');
+    expect(learn.textContent).not.toContain('not there');
+    expect(learn.textContent).toContain('Google');
+    expect(compare.textContent).toContain("You're furthest behind here");
+    expect(compare.textContent).toContain('12 of 100 agents shortlisted you');
+    expect(choose.textContent).toContain('No questions we know of.');
+    await press("Where I'm behind");
+    expect(text()).not.toContain('What is a drop?');
+  });
+
+  it('starts a run only after it says what it uses and is confirmed', async () => {
+    actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r9' });
+    await open();
+    await tick('Which last longest?');
+    expect(text()).toContain('The simulation uses 1 prompt.');
+    await pressIn('Simulate');
+    expect(actions.startSimulation).not.toHaveBeenCalled();
+    expect(text()).toContain('Simulate 1 question?');
+    await press('Cancel');
+    expect(text()).not.toContain('Simulate 1 question?');
+    await pressIn('Simulate');
+    await press('Start');
+    expect(actions.startSimulation).toHaveBeenCalledTimes(1);
+    expect(actions.startSimulation).toHaveBeenCalledWith('b1', {
+      prompts: ['p1'],
+      platforms: ['chatgpt-web', 'gemini-web'],
+      customers: 100,
+      personasOff: [],
+    });
+    expect(text()).toContain('A simulation is running.');
+  });
+
+  it('tracks an untracked question first, and can’t simulate it yet', async () => {
+    path.trackFanoutQuery.mockResolvedValue({ promptId: 'p9' });
+    await open();
+    await tick('What is a drop?');
+    expect(text()).toContain('1 has to be tracked first.');
+    await press('Track');
+    expect(path.trackFanoutQuery).toHaveBeenCalledWith('b1', 'What is a drop?', expect.anything(), {
+      source: 'paa',
+      topic: 'Shoes',
+    });
+    expect(text()).toContain('Waiting for answers');
+    expect(actions.startSimulation).not.toHaveBeenCalled();
+    expect(container.querySelector('[aria-label="Select: What is a drop?"]')).toBeNull();
+  });
+
+  it('opens a question beside the map, and its way into the answers', async () => {
+    path.getAnswerPath.mockResolvedValue(null);
+    await open();
+    await act(async () =>
+      [...container.querySelectorAll('button')]
+        .find((b) => b.textContent?.startsWith('Which last longest?'))!
+        .click(),
+    );
+    const panel = () => document.querySelector('[role="dialog"]');
+    expect(panel()?.textContent).toContain('forum.example');
+    expect(panel()?.textContent).toContain('Rival Inc · 9 / 14');
+    await pressIn('Previous question');
+    expect(panel()?.textContent).toContain("You don't track this question");
+    await pressIn('Next question');
+    await pressIn('See how');
+    expect(path.getAnswerPath).toHaveBeenCalledWith('b1', 'p1', {
+      platforms: ['chatgpt-web'],
+      gone: [],
+    });
+    expect(text()).toContain("ChatGPT doesn't name you here.");
+    await press('Back');
+    expect(text()).toContain('The research journey');
+    expect(body()).not.toContain('undefined');
+  });
+
+  it('says so without questions, and when it can’t be read', async () => {
+    await open({ questions: [], averages: [], behind: null });
+    expect(text()).toContain('We know no next questions for this prompt yet.');
+    map.getJourney.mockRejectedValue(new Error('down'));
+    await pressIn('Next');
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("couldn't be loaded");
+    map.getJourney.mockResolvedValue(JOURNEY);
+    await press('Try again');
+    expect(text()).toContain('Which last longest?');
+  });
+
+  it('lets a member look, not start', async () => {
+    await open({}, { role: 'member' });
+    expect(text()).toContain('Which last longest?');
+    expect(container.querySelector('[role="checkbox"]')).toBeNull();
+    const labels = [...container.querySelectorAll('button')].map((b) => b.textContent);
+    expect(labels).not.toContain('Simulate');
+    expect(labels).not.toContain('Select all');
   });
 });

@@ -23964,7 +23964,8 @@
       "setup": "Instellen",
       "customers": "Persona’s",
       "whatIf": "Wat als?",
-      "history": "Gedaan"
+      "history": "Gedaan",
+      "map": "Reiskaart"
     },
     "results": {
       "none": "Nog geen resultaten.",
@@ -24641,6 +24642,117 @@
           "standing": "Uw positie",
           "detail": "Details"
         }
+      },
+      "map": "Bekijk op de kaart"
+    },
+    "journey": {
+      "title": "De zoektocht",
+      "help": "De vragen komen van twee plekken: de vragen die ChatGPT onder zijn antwoorden voorstelt en die uit ‘Mensen vragen ook’ van Google waar we ze lezen. Wij delen ze in stappen in, naar de fase van de prompt of de woorden van de vraag; zegt dat niets, dan staat de vraag onder Vergelijken. Niet iedereen vraagt in deze volgorde.",
+      "none": "We kennen nog geen volgende vragen voor deze prompt. Ze verschijnen zodra ChatGPT er onder zijn antwoorden voorstelt.",
+      "failed": "De kaart kon niet worden geladen.",
+      "main": "Hoofdprompt",
+      "present": "U staat in {count} van {total} antwoorden van de afgelopen 7 dagen",
+      "of": "{count} / {total}",
+      "planFew": "U staat hier in {present} van {total} antwoorden.",
+      "all": "Alles selecteren",
+      "clear": "Selectie wissen",
+      "pick": "Selecteren: {question}",
+      "simulate": "Simuleren",
+      "cancel": "Annuleren",
+      "behindHere": "Hier loopt u het meest achter",
+      "stepEmpty": "Geen vragen bekend.",
+      "stepUnknown": "We hebben voor deze stap nog geen antwoorden gezien.",
+      "filteredOut": "Geen vragen in dit filter.",
+      "filters": {
+        "all": "Alle",
+        "behind": "Waar ik achterloop",
+        "untracked": "Niet gevolgd"
+      },
+      "steps": {
+        "learn": "Leren",
+        "compare": "Vergelijken",
+        "choose": "Kiezen"
+      },
+      "stepHints": {
+        "learn": "Probeert het onderwerp te begrijpen",
+        "compare": "Laat opties afvallen",
+        "choose": "Neemt een besluit"
+      },
+      "state": {
+        "strong": "Sterk: {present} / {total}",
+        "few": "Weinig: {present} / {total}",
+        "absent": "U staat er niet in",
+        "unknown": "Nog geen antwoorden",
+        "untracked": "Niet gevolgd",
+        "tracked": "Wacht op antwoorden",
+        "waiting": "Wacht op ruimte",
+        "paused": "Gepauzeerd"
+      },
+      "counts": {
+        "strong": "{count} sterk",
+        "few": "{count} weinig",
+        "absent": "{count} afwezig",
+        "unknown": "{count} onbekend"
+      },
+      "lead": {
+        "label": "Zo tellen we",
+        "help": "Antwoorden van de afgelopen 7 dagen op de platforms die u volgt. U staat erin als een antwoord u noemt of uw site citeert. Sterk: in minstens de helft van de antwoorden. Weinig: in minder. U loopt het meest achter in de stap waar een concurrent de grootste voorsprong in vermeldingen heeft.",
+        "strong": "Vragen waarvan we antwoorden zagen: {count}. In {strong} daarvan staat u sterk.",
+        "noneStrong": "Vragen waarvan we antwoorden zagen: {count}. In geen daarvan staat u sterk.",
+        "unknown": "We hebben nog geen antwoorden op deze vragen gezien.",
+        "few": "Vragen waarin u weinig voorkomt: {count}.",
+        "absent": "Vragen waarin u ontbreekt: {count}.",
+        "behind": "U loopt het meest achter bij ‘{step}’. Daar wordt {rival} het vaakst genoemd.",
+        "notBehind": "U loopt in geen enkele stap met genoeg antwoorden achter.",
+        "tooFew": "Er zijn te weinig antwoorden om te zeggen in welke stap u achterloopt.",
+        "untracked": "Niet gevolgde vragen: {count}."
+      },
+      "agents": {
+        "tofu": "{count} van de 100 agents onthielden u",
+        "mofu": "{count} van de 100 agents zetten u op hun shortlist",
+        "bofu": "{count} van de 100 agents kozen u"
+      },
+      "confirm": "{count, plural, one {# vraag} other {# vragen}} simuleren?",
+      "confirmHelp": "{agents} agents lezen de antwoorden van {platforms}. Dit gebruikt {count, plural, one {# prompt} other {# prompts}}.",
+      "bar": {
+        "live": "Er loopt een simulatie. Als die klaar is, kunt u de volgende starten.",
+        "empty": "Vink vragen aan en volg of simuleer ze dan.",
+        "picked": "{count, plural, one {# vraag} other {# vragen}} geselecteerd.",
+        "uses": "De simulatie gebruikt {count, plural, one {# prompt} other {# prompts}}.",
+        "track": "Vragen die eerst gevolgd moeten worden: {count}."
+      },
+      "averages": {
+        "title": "Zouden ze u kiezen?",
+        "help": "Het gemiddelde van de gesimuleerde vragen per stap, over al hun platforms. Een stap zegt niets over de volgende. Dit is geen verkoopprognose.",
+        "rival": "Sterkste concurrent: {name}, {count}",
+        "questions": "{count, plural, one {# vraag} other {# vragen}}",
+        "none": "Niet gesimuleerd"
+      },
+      "panel": {
+        "source": "Bron: {source}",
+        "previous": "Vorige vraag",
+        "next": "Volgende vraag",
+        "visibility": "Uw zichtbaarheid",
+        "rival": "Meest genoemde concurrent",
+        "site": "Meest geciteerde site",
+        "how": "Hoe komt u erin?",
+        "howHelp": "Zie waar AI naar zocht, wat uw pagina’s missen en wat uw volgende stap is.",
+        "strong": "U staat hier sterk. Houd de informatie op uw pagina actueel.",
+        "notSimulated": "Deze vraag is niet gesimuleerd."
+      },
+      "file": {
+        "hint": "Elke vraag met stap, bron en cijfers.",
+        "sheet": "Reiskaart",
+        "prompt": "Hoofdprompt",
+        "step": "Stap",
+        "question": "Vraag",
+        "source": "Bron",
+        "state": "Uw positie",
+        "rival": "Meest genoemde concurrent",
+        "rivalAnswers": "Antwoorden van de concurrent",
+        "site": "Meest geciteerde site",
+        "agents": "U, van 100 agents",
+        "agentsRival": "Sterkste concurrent, van 100 agents"
       }
     }
   },

@@ -23958,7 +23958,8 @@
       "setup": "Konfiguracja",
       "customers": "Persony",
       "whatIf": "A gdyby?",
-      "history": "Zrobione"
+      "history": "Zrobione",
+      "map": "Mapa ścieżki"
     },
     "results": {
       "none": "Brak wyników.",
@@ -24635,6 +24636,117 @@
           "standing": "Twoja pozycja",
           "detail": "Szczegóły"
         }
+      },
+      "map": "Zobacz na mapie"
+    },
+    "journey": {
+      "title": "Ścieżka szukania",
+      "help": "Pytania pochodzą z dwóch miejsc: z tych, które ChatGPT podsuwa pod odpowiedziami, i z sekcji Google „Podobne pytania”, tam gdzie je odczytujemy. Kroki przypisujemy my: według etapu promptu albo słów pytania. Jeśli nic nie mówią, pytanie trafia do Porównywania. Nie każdy pyta w tej kolejności.",
+      "none": "Nie znamy jeszcze kolejnych pytań dla tego promptu. Pojawią się, gdy ChatGPT podsunie jakieś pod odpowiedziami.",
+      "failed": "Nie udało się wczytać mapy.",
+      "main": "Główny prompt",
+      "present": "Jesteś w {count} z {total} odpowiedzi z ostatnich 7 dni",
+      "of": "{count} / {total}",
+      "planFew": "Jesteś tu w {present} z {total} odpowiedzi.",
+      "all": "Zaznacz wszystkie",
+      "clear": "Wyczyść",
+      "pick": "Zaznacz: {question}",
+      "simulate": "Symuluj",
+      "cancel": "Anuluj",
+      "behindHere": "Tu najbardziej odstajesz",
+      "stepEmpty": "Nie znamy żadnych pytań.",
+      "stepUnknown": "Nie widzieliśmy jeszcze odpowiedzi dla tego kroku.",
+      "filteredOut": "Brak pytań w tym filtrze.",
+      "filters": {
+        "all": "Wszystkie",
+        "behind": "Gdzie odstaję",
+        "untracked": "Nieśledzone"
+      },
+      "steps": {
+        "learn": "Poznawanie",
+        "compare": "Porównywanie",
+        "choose": "Wybór"
+      },
+      "stepHints": {
+        "learn": "Próbuje zrozumieć temat",
+        "compare": "Zawęża wybór",
+        "choose": "Podejmuje decyzję"
+      },
+      "state": {
+        "strong": "Mocno: {present} / {total}",
+        "few": "Mało: {present} / {total}",
+        "absent": "Nie ma Cię",
+        "unknown": "Brak odpowiedzi",
+        "untracked": "Nieśledzone",
+        "tracked": "Czeka na odpowiedzi",
+        "waiting": "Czeka na miejsce",
+        "paused": "Wstrzymane"
+      },
+      "counts": {
+        "strong": "mocno: {count}",
+        "few": "mało: {count}",
+        "absent": "brak: {count}",
+        "unknown": "nieznane: {count}"
+      },
+      "lead": {
+        "label": "Jak liczymy",
+        "help": "Odpowiedzi z ostatnich 7 dni na platformach, które śledzisz. Jesteś w odpowiedzi, gdy wymienia ona Twoją markę lub cytuje Twoją witrynę. Mocno: w co najmniej połowie odpowiedzi. Mało: w mniejszej części. Najbardziej odstajesz w kroku, w którym konkurent ma nad Tobą największą przewagę we wzmiankach.",
+        "strong": "Pytania, na które widzieliśmy odpowiedzi: {count}. Mocna pozycja w: {strong}.",
+        "noneStrong": "Pytania, na które widzieliśmy odpowiedzi: {count}. W żadnym nie masz mocnej pozycji.",
+        "unknown": "Nie widzieliśmy jeszcze odpowiedzi na te pytania.",
+        "few": "Pytania, w których jest Cię mało: {count}.",
+        "absent": "Pytania, w których Cię nie ma: {count}.",
+        "behind": "Najbardziej odstajesz w kroku „{step}”. Najczęściej wymieniana jest tam marka {rival}.",
+        "notBehind": "Nie odstajesz w żadnym kroku z wystarczającą liczbą odpowiedzi.",
+        "tooFew": "Jest za mało odpowiedzi, by powiedzieć, w którym kroku odstajesz.",
+        "untracked": "Nieśledzone pytania: {count}."
+      },
+      "agents": {
+        "tofu": "Zapamiętało Cię {count} na 100 agentów",
+        "mofu": "Na krótką listę wpisało Cię {count} na 100 agentów",
+        "bofu": "Wybrało Cię {count} na 100 agentów"
+      },
+      "confirm": "Uruchomić symulację? Pytania: {count}",
+      "confirmHelp": "Agenci ({agents}) czytają odpowiedzi platform: {platforms}. Zużyte prompty: {count}.",
+      "bar": {
+        "live": "Trwa symulacja. Następną uruchomisz, gdy ta się skończy.",
+        "empty": "Zaznacz pytania, a potem je śledź lub symuluj.",
+        "picked": "Zaznaczone pytania: {count}.",
+        "uses": "Symulacja zużyje prompty: {count}.",
+        "track": "Najpierw trzeba śledzić pytania: {count}."
+      },
+      "averages": {
+        "title": "Czy wybraliby Ciebie?",
+        "help": "Średnia z symulowanych pytań w każdym kroku, na wszystkich ich platformach. Krok nie mówi nic o następnym. To nie jest prognoza sprzedaży.",
+        "rival": "Najsilniejszy konkurent: {name}, {count}",
+        "questions": "Pytania: {count}",
+        "none": "Bez symulacji"
+      },
+      "panel": {
+        "source": "Źródło: {source}",
+        "previous": "Poprzednie pytanie",
+        "next": "Następne pytanie",
+        "visibility": "Twoja widoczność",
+        "rival": "Najczęściej wymieniany konkurent",
+        "site": "Najczęściej cytowana witryna",
+        "how": "Jak się tam znaleźć?",
+        "howHelp": "Zobacz, czego szukała AI, czego brakuje na Twoich stronach i jaki jest następny krok.",
+        "strong": "Masz tu mocną pozycję. Dbaj o aktualność informacji na stronie.",
+        "notSimulated": "To pytanie nie było symulowane."
+      },
+      "file": {
+        "hint": "Każde pytanie z krokiem, źródłem i liczbami.",
+        "sheet": "Mapa ścieżki",
+        "prompt": "Główny prompt",
+        "step": "Krok",
+        "question": "Pytanie",
+        "source": "Źródło",
+        "state": "Twoja pozycja",
+        "rival": "Najczęściej wymieniany konkurent",
+        "rivalAnswers": "Odpowiedzi z konkurentem",
+        "site": "Najczęściej cytowana witryna",
+        "agents": "Ty, na 100 agentów",
+        "agentsRival": "Najsilniejszy konkurent, na 100 agentów"
       }
     }
   },

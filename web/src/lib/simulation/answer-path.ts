@@ -167,6 +167,17 @@ const citedIn = (answer: StoredAnswer): Cited[] =>
       : [];
   });
 
+/** The site most of these answers cite. */
+export function topSite(answers: StoredAnswer[]): string | null {
+  const count = new Map<string, number>();
+  for (const answer of answers) {
+    for (const site of new Set(citedIn(answer).map((c) => c.site))) {
+      count.set(site, (count.get(site) ?? 0) + 1);
+    }
+  }
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+}
+
 /** The sites these answers cite that no address list places: their kept roles are read. */
 export function unplacedSites(
   answers: StoredAnswer[],

@@ -9,6 +9,7 @@ import {
   readHistory,
   readTriedPrompts,
 } from '../lib/simulation/history.js';
+import { JOURNEY_MOST, readJourney } from '../lib/simulation/journey.js';
 import {
   MAX_PERSONAS,
   forgetCustomers,
@@ -52,6 +53,8 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *     simulated prompt once, with its latest results, a page at a time;
  *   - GET /api/simulations/:brandId/history/prompts: the same prompts in short,
  *     to switch between, each with its latest prediction on every platform;
+ *   - GET /api/simulations/:brandId/journey?text=…&prompt=…: the step of each next
+ *     question, and the latest simulation of the tracked ones;
  *   - GET /api/simulations/:brandId/predictions/:id: one row in detail. 404
  *     for one that isn't the brand's;
  *   - GET /api/simulations/:brandId/predictions/:id/what-if?on=…&price=…: the
@@ -103,6 +106,14 @@ const historyQuery = z.object({
   from: z.coerce.number().int().min(0).max(1e6).default(0),
   limit: z.coerce.number().int().min(1).max(HISTORY_MOST).default(HISTORY_PAGE),
 });
+
+/** A key given once, several times or not at all. */
+const many = (item) =>
+  z
+    .union([item, z.array(item).max(JOURNEY_MOST)])
+    .optional()
+    .transform((value) => [value ?? []].flat());
+const journeyQuery = z.object({ text: many(z.string().max(500)), prompt: many(z.uuid()) });
 
 /** A row's id from the path; one that is no uuid is no row. */
 function rowId(req) {
@@ -234,6 +245,20 @@ router.get('/:brandId/history/prompts', async (req, res) => {
     return res.json(await readTriedPrompts(brand));
   } catch (error) {
     return fail(req, res, error, 'simulation prompts read error');
+  }
+});
+
+router.get('/:brandId/journey', async (req, res) => {
+  try {
+    const parsed = journeyQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, {
+      columns: 'name, language',
+    });
+    const { text, prompt } = parsed.data;
+    return res.json(await readJourney(brand, { texts: text, prompts: prompt }));
+  } catch (error) {
+    return fail(req, res, error, 'simulation journey read error');
   }
 });
 

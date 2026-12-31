@@ -23964,7 +23964,8 @@
       "setup": "Configurazione",
       "customers": "Personas",
       "whatIf": "E se…?",
-      "history": "Fatti"
+      "history": "Fatti",
+      "map": "Mappa del percorso"
     },
     "results": {
       "none": "Ancora nessun risultato.",
@@ -24641,6 +24642,117 @@
           "standing": "La tua situazione",
           "detail": "Dettaglio"
         }
+      },
+      "map": "Vedi sulla mappa"
+    },
+    "journey": {
+      "title": "Il percorso di ricerca",
+      "help": "Le domande arrivano da due fonti: quelle che ChatGPT suggerisce sotto le sue risposte e quelle di “Le persone hanno chiesto anche” di Google, dove le leggiamo. I passi li assegniamo noi, in base alla fase del prompt o alle parole della domanda; se non dicono nulla, resta in Confrontare. Non tutti chiedono in quest’ordine.",
+      "none": "Per questo prompt non conosciamo ancora domande successive. Compariranno quando ChatGPT ne suggerirà sotto le sue risposte.",
+      "failed": "Impossibile caricare la mappa.",
+      "main": "Prompt principale",
+      "present": "Ci sei in {count} risposte su {total} degli ultimi 7 giorni",
+      "of": "{count} / {total}",
+      "planFew": "Qui ci sei in {present} risposte su {total}.",
+      "all": "Seleziona tutto",
+      "clear": "Deseleziona",
+      "pick": "Seleziona: {question}",
+      "simulate": "Simula",
+      "cancel": "Annulla",
+      "behindHere": "Qui sei più indietro",
+      "stepEmpty": "Nessuna domanda nota.",
+      "stepUnknown": "Non abbiamo ancora visto risposte per questo passo.",
+      "filteredOut": "Nessuna domanda con questo filtro.",
+      "filters": {
+        "all": "Tutte",
+        "behind": "Dove sono indietro",
+        "untracked": "Non monitorate"
+      },
+      "steps": {
+        "learn": "Scoprire",
+        "compare": "Confrontare",
+        "choose": "Scegliere"
+      },
+      "stepHints": {
+        "learn": "Cerca di capire l’argomento",
+        "compare": "Restringe le opzioni",
+        "choose": "Prende la decisione"
+      },
+      "state": {
+        "strong": "Forte: {present} / {total}",
+        "few": "Poco: {present} / {total}",
+        "absent": "Non ci sei",
+        "unknown": "Ancora nessuna risposta",
+        "untracked": "Non monitorata",
+        "tracked": "In attesa di risposte",
+        "waiting": "In attesa di posto",
+        "paused": "In pausa"
+      },
+      "counts": {
+        "strong": "{count} forte",
+        "few": "{count} poco",
+        "absent": "{count} assente",
+        "unknown": "{count} non noto"
+      },
+      "lead": {
+        "label": "Come contiamo",
+        "help": "Le risposte degli ultimi 7 giorni sulle piattaforme che monitori. Ci sei quando una risposta ti nomina o cita il tuo sito. Forte: in almeno metà delle risposte. Poco: in meno. Il passo in cui sei più indietro è quello in cui un competitor ti stacca di più nelle menzioni.",
+        "strong": "Domande di cui abbiamo visto le risposte: {count}. Sei forte in {strong}.",
+        "noneStrong": "Domande di cui abbiamo visto le risposte: {count}. Non sei forte in nessuna.",
+        "unknown": "Non abbiamo ancora visto risposte a queste domande.",
+        "few": "Domande in cui compari poco: {count}.",
+        "absent": "Domande in cui non ci sei: {count}.",
+        "behind": "Sei più indietro in “{step}”. Lì il più nominato è {rival}.",
+        "notBehind": "Non sei indietro in nessun passo con abbastanza risposte.",
+        "tooFew": "Ci sono troppo poche risposte per dire in quale passo sei indietro.",
+        "untracked": "Domande non monitorate: {count}."
+      },
+      "agents": {
+        "tofu": "{count} agenti su 100 si ricordano di te",
+        "mofu": "{count} agenti su 100 ti hanno messo tra i preferiti",
+        "bofu": "{count} agenti su 100 ti hanno scelto"
+      },
+      "confirm": "Simulare {count, plural, one {# domanda} many {# di domande} other {# domande}}?",
+      "confirmHelp": "{agents} agenti leggono le risposte di {platforms}. Usa {count, plural, one {# prompt} many {# di prompt} other {# prompt}}.",
+      "bar": {
+        "live": "È in corso una simulazione. Potrai avviare la prossima quando finisce.",
+        "empty": "Seleziona le domande, poi monitorale o simulale.",
+        "picked": "Domande selezionate: {count}.",
+        "uses": "La simulazione usa {count, plural, one {# prompt} many {# di prompt} other {# prompt}}.",
+        "track": "Domande da monitorare prima: {count}."
+      },
+      "averages": {
+        "title": "Ti sceglierebbero?",
+        "help": "La media delle domande simulate in ogni passo, su tutte le loro piattaforme. Un passo non dice nulla del successivo. Non è una previsione di vendita.",
+        "rival": "Competitor più forte: {name}, {count}",
+        "questions": "{count, plural, one {# domanda} many {# di domande} other {# domande}}",
+        "none": "Non simulato"
+      },
+      "panel": {
+        "source": "Fonte: {source}",
+        "previous": "Domanda precedente",
+        "next": "Domanda successiva",
+        "visibility": "La tua visibilità",
+        "rival": "Competitor più nominato",
+        "site": "Sito più citato",
+        "how": "Come ci arrivi?",
+        "howHelp": "Guarda che cosa ha cercato l’IA, che cosa manca alle tue pagine e il tuo prossimo passo.",
+        "strong": "Qui sei forte. Tieni aggiornato ciò che dice la tua pagina.",
+        "notSimulated": "Questa domanda non è stata simulata."
+      },
+      "file": {
+        "hint": "Ogni domanda con passo, fonte e numeri.",
+        "sheet": "Mappa del percorso",
+        "prompt": "Prompt principale",
+        "step": "Passo",
+        "question": "Domanda",
+        "source": "Fonte",
+        "state": "La tua posizione",
+        "rival": "Competitor più nominato",
+        "rivalAnswers": "Risposte del competitor",
+        "site": "Sito più citato",
+        "agents": "Tu, su 100 agenti",
+        "agentsRival": "Competitor più forte, su 100 agenti"
       }
     }
   },

@@ -23912,7 +23912,8 @@
       "setup": "设置",
       "customers": "画像",
       "whatIf": "如果改变呢？",
-      "history": "已完成"
+      "history": "已完成",
+      "map": "旅程地图"
     },
     "results": {
       "none": "暂无结果。",
@@ -24589,6 +24590,117 @@
           "standing": "您的情况",
           "detail": "详情"
         }
+      },
+      "map": "在地图上查看"
+    },
+    "journey": {
+      "title": "调研旅程",
+      "help": "问题来自两处：ChatGPT 在回答下方建议的问题，以及我们读取到的 Google“用户还问了”。步骤由我们划分：依据提示词的阶段或问题的用词；用词看不出的放在“比较”。并非每个人都按这个顺序提问。",
+      "none": "我们还不知道这个提示词的后续问题。ChatGPT 在回答下方提出建议后，会显示在这里。",
+      "failed": "无法加载地图。",
+      "main": "主提示词",
+      "present": "过去 7 天的 {total} 个回答中，您出现在 {count} 个里",
+      "of": "{count} / {total}",
+      "planFew": "在这里的 {total} 个回答中，您出现在 {present} 个里。",
+      "all": "全选",
+      "clear": "取消选择",
+      "pick": "选择：{question}",
+      "simulate": "模拟",
+      "cancel": "取消",
+      "behindHere": "您在这里落后最多",
+      "stepEmpty": "没有已知的问题。",
+      "stepUnknown": "我们还没有看到这一步的回答。",
+      "filteredOut": "此筛选下没有问题。",
+      "filters": {
+        "all": "全部",
+        "behind": "我落后的",
+        "untracked": "未跟踪"
+      },
+      "steps": {
+        "learn": "了解",
+        "compare": "比较",
+        "choose": "选择"
+      },
+      "stepHints": {
+        "learn": "想弄懂这个主题",
+        "compare": "正在排除选项",
+        "choose": "正在做决定"
+      },
+      "state": {
+        "strong": "强：{present} / {total}",
+        "few": "少：{present} / {total}",
+        "absent": "您未出现",
+        "unknown": "还没有回答",
+        "untracked": "未跟踪",
+        "tracked": "等待回答",
+        "waiting": "等待名额",
+        "paused": "已暂停"
+      },
+      "counts": {
+        "strong": "强 {count}",
+        "few": "少 {count}",
+        "absent": "无 {count}",
+        "unknown": "未知 {count}"
+      },
+      "lead": {
+        "label": "我们如何计算",
+        "help": "您跟踪的平台过去 7 天的回答。回答提到您或引用您的网站，即算作出现。强：出现在一半或以上的回答中。少：不到一半。落后最多的一步，是竞品被提到的次数领先您最多的一步。",
+        "strong": "在已看到回答的 {count} 个问题中，您在 {strong} 个里表现强。",
+        "noneStrong": "在已看到回答的 {count} 个问题中，您没有一个表现强。",
+        "unknown": "我们还没有看到这些问题的回答。",
+        "few": "您在 {count} 个问题中出现较少。",
+        "absent": "您在 {count} 个问题中完全没有出现。",
+        "behind": "您在“{step}”这一步落后最多。那里被提到最多的是 {rival}。",
+        "notBehind": "在回答足够的步骤中，您都没有落后。",
+        "tooFew": "回答太少，无法判断您在哪一步落后。",
+        "untracked": "您没有跟踪 {count} 个问题。"
+      },
+      "agents": {
+        "tofu": "100 个智能体中有 {count} 个记住了您",
+        "mofu": "100 个智能体中有 {count} 个把您列入候选",
+        "bofu": "100 个智能体中有 {count} 个选择了您"
+      },
+      "confirm": "要模拟 {count} 个问题吗？",
+      "confirmHelp": "{agents} 个智能体将阅读 {platforms} 的回答。会使用 {count} 个提示词。",
+      "bar": {
+        "live": "模拟正在进行。结束后即可开始下一次。",
+        "empty": "勾选问题，然后跟踪或模拟。",
+        "picked": "已选择 {count} 个问题。",
+        "uses": "模拟会使用 {count} 个提示词。",
+        "track": "{count} 个问题需要先跟踪。"
+      },
+      "averages": {
+        "title": "他们会选择您吗？",
+        "help": "每一步中已模拟问题在其所有平台上的平均值。一步的结果不能说明下一步。这不是销售预测。",
+        "rival": "最强竞品：{name}，{count}",
+        "questions": "{count} 个问题",
+        "none": "未模拟"
+      },
+      "panel": {
+        "source": "来源：{source}",
+        "previous": "上一个问题",
+        "next": "下一个问题",
+        "visibility": "您的可见度",
+        "rival": "提到最多的竞品",
+        "site": "引用最多的网站",
+        "how": "如何出现在回答中？",
+        "howHelp": "看看 AI 搜索了什么、您的页面缺少什么，以及您的下一步。",
+        "strong": "您在这里表现强。请保持页面信息为最新。",
+        "notSimulated": "这个问题还没有模拟。"
+      },
+      "file": {
+        "hint": "每个问题及其步骤、来源和数字。",
+        "sheet": "旅程地图",
+        "prompt": "主提示词",
+        "step": "步骤",
+        "question": "问题",
+        "source": "来源",
+        "state": "您的状况",
+        "rival": "提到最多的竞品",
+        "rivalAnswers": "提到竞品的回答",
+        "site": "引用最多的网站",
+        "agents": "您（100 个智能体中）",
+        "agentsRival": "最强竞品（100 个智能体中）"
       }
     }
   },

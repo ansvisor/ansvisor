@@ -24,6 +24,7 @@ export interface TrackedQuestion {
   id: string;
   text: string;
   is_active: boolean;
+  funnel_stage: string | null;
 }
 
 /**
@@ -56,7 +57,7 @@ export async function readNextQuestions(
     const prompts = (must(
       await client
         .from('prompts')
-        .select('id, text, is_active, prompt_sets!inner(brand_id)')
+        .select('id, text, is_active, funnel_stage, prompt_sets!inner(brand_id)')
         .eq('prompt_sets.brand_id', brandId)
         .in('text', trackedSpellings(questions)),
     ) ?? []) as unknown as TrackedQuestion[];

@@ -17,11 +17,20 @@ import {
   type ResultView,
   type SimulationResults,
   type StageSummary,
+  triedIn,
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { headlineDetail, headlineText, readByText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
-import { AnswerPathView, UnnamedPrompts, useAnswerPath } from './_answer-path';
+import {
+  AnswerPathView,
+  pathAsk,
+  UnnamedPrompts,
+  useAnswerPath,
+  useMissedText,
+} from './_answer-path';
+import { hasPath, missedOn } from '@/lib/simulation/answer-path';
+import { PromptPicker } from './_prompt-picker';
 import { Choice } from './_choice';
 import { DownloadAll } from './_download';
 import { CompareSummary } from './_compare';
@@ -47,6 +56,7 @@ export function ResultsView({
   place,
   onPlace,
   onTry,
+  onMap,
 }: {
   brandId: string;
   results: SimulationResults;
@@ -54,6 +64,8 @@ export function ResultsView({
   onPlace: (place: ResultPlace) => void;
   /** Goes on to "what if" for one result. */
   onTry: (id: string) => void;
+  /** Opens a prompt's journey map. */
+  onMap: (promptId: string) => void;
 }) {
   const t = useTranslations('simulation.results');
   const format = useFormatter();
@@ -64,7 +76,8 @@ export function ResultsView({
   // Read once for the prompt's result and for its way into the answers.
   const pathKey = place.path ?? opened?.promptKey;
   const pathRows = rows.filter((r) => r.promptKey === pathKey);
-  const path = useAnswerPath(brandId, pathRows);
+  const path = useAnswerPath(brandId, pathAsk(pathRows));
+  const missedText = useMissedText();
   // A run finished since is not what was compared.
   const comparison =
     compared && typeof compared === 'object' && compared.runId === run?.id ? compared : null;
@@ -98,13 +111,20 @@ export function ResultsView({
     return (
       <AnswerPathView
         brandId={brandId}
-        rows={pathRows}
-        all={rows}
+        picker={
+          <PromptPicker
+            prompts={triedIn(rows)}
+            id={pathRows[0].id}
+            onPick={(id) => {
+              const next = rows.find((r) => r.id === id)!;
+              go({ path: next.promptKey, stage: next.stage, open: place.open && id });
+            }}
+            platforms={false}
+          />
+        }
+        lead={hasPath(pathRows) ? missedText(missedOn(pathRows)) : null}
         read={path}
-        onPick={(id) => {
-          const next = rows.find((r) => r.id === id)!;
-          go({ path: next.promptKey, stage: next.stage, open: place.open && id });
-        }}
+        onMap={() => onMap(place.path!)}
         onBack={() => go({ path: null })}
       />
     );
