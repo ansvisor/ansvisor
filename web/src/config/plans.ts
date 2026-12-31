@@ -1,3 +1,4 @@
+import type { AccountTrial } from '@/lib/account-trial';
 import type { ContractPlanId } from '@/lib/agency-plans';
 
 export const FEATURES = [
