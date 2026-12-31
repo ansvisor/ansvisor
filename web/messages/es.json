@@ -24117,7 +24117,7 @@
       "promptAt": "Prompt {number} de {total}",
       "page": {
         "title": "Su página en las respuestas",
-        "help": "Lo que las respuestas dicen y omiten se lee de las respuestas de la IA, no de su página.",
+        "help": "Lo que las respuestas dicen y omiten se lee de las respuestas de la IA. Lo que dice su página se lee de su página.",
         "unread": "No pudimos leer esta página durante la simulación.",
         "gone": "No se encontró esta página durante la simulación. Compruebe su dirección.",
         "cited": "{platform} citó esta página en {count} de {total} respuestas",
@@ -24129,7 +24129,17 @@
         "notNamed": "Las respuestas no le nombran.",
         "best": "Si las respuestas dijeran que tiene todo esto y la IA le recomendara",
         "bestHelp": "Es una prueba, no una promesa: las respuestas las escribe la IA. El precio no cuenta, porque su efecto depende del importe.",
-        "check": "¿Está en su página lo que falta? Si no, añádalo, siempre que sea cierto."
+        "check": "¿Está en su página lo que falta? Si no, añádalo, siempre que sea cierto.",
+        "read": "Qué dice su página sobre esto",
+        "readHelp": "Leímos las páginas de arriba al ejecutar la simulación. «No está en la página» significa que la leímos entera y no lo encontramos. «No es seguro» significa que no pudimos saberlo: compruébelo usted.",
+        "says": {
+          "yes": "Está en la página",
+          "no": "La página dice que no",
+          "missing": "No está en la página",
+          "unsure": "No es seguro"
+        },
+        "add": "Añada lo que no está en la página, siempre que sea cierto.",
+        "clearer": "Lo que está en la página pero no en las respuestas: haga que sea más fácil de encontrar."
       },
       "readBy": "{agents, plural, one {# agente} other {# agentes}} leyeron {prompts, plural, one {# prompt} other {# prompts}} en {platforms, plural, one {# plataforma de IA} other {# plataformas de IA}}.",
       "byAgents": "{count, plural, one {Todas esas decisiones son de un solo agente.} other {Esas decisiones son de # agentes distintos.}}",
@@ -24509,6 +24519,12 @@
         "high": "Efecto: alto",
         "medium": "Efecto: medio",
         "low": "Efecto: bajo"
+      },
+      "page": {
+        "missing": "No está en esta página: {needs}. Añádalo, siempre que sea cierto.",
+        "no": "Según esta página, usted no ofrece esto: {needs}.",
+        "unsure": "No sabemos con certeza si está en esta página: {needs}. Compruébelo usted.",
+        "yes": "Ya está en esta página: {needs}. Haga que sea más fácil de encontrar."
       }
     },
     "compare": {
@@ -24599,12 +24615,14 @@
         "pageCited": "La IA ya usa aquí una página suya. No nos consta que {count, plural, one {# de sus búsquedas esté} other {# de sus búsquedas estén}} en ella.",
         "pageFits": "Tiene una página que encaja con este prompt. No nos consta que {count, plural, one {# de las búsquedas de la IA esté} other {# de las búsquedas de la IA estén}} en ella.",
         "article": "De {count, plural, one {la # página} other {las # páginas}} que conocemos de su sitio, ninguna encaja con este prompt.",
-        "sources": "El {share} de los sitios que citan estas respuestas son foros, blogs, publicaciones y similares."
+        "sources": "El {share} de los sitios que citan estas respuestas son foros, blogs, publicaciones y similares.",
+        "pageRead": "Leímos esta página. {count, plural, one {Falta # cosa que los clientes buscan} other {Faltan # cosas que los clientes buscan}}."
       },
       "page": {
         "add": "Añada esto a esta página:",
         "unchecked": "La Auditoría del sitio no ha revisado esta página. Mire primero cuáles de estos puntos ya tiene.",
-        "none": "No encontramos ninguna página suya que encaje con este prompt."
+        "none": "No encontramos ninguna página suya que encaje con este prompt.",
+        "read": "Leímos esta página:"
       },
       "article": {
         "topic": "Un solo artículo puede responder a los {count} prompts que monitoriza en este tema. No escriba uno por pregunta.",
@@ -24621,7 +24639,9 @@
         "sectionsHelp": "Son las búsquedas de la IA tal cual. Convierta cada una en un título que leería una persona.",
         "faq": "Preguntas y respuestas",
         "faqHelp": "Lo que la gente pregunta después. Responda a cada una en unas frases.",
-        "none": "No sabemos de nada que añadir."
+        "none": "No sabemos de nada que añadir.",
+        "missing": "No está en esta página",
+        "missingHelp": "Lo que los clientes buscan y la página no dice. Añada solo lo que sea cierto."
       },
       "draft": {
         "page": "Preparar borrador",

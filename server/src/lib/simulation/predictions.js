@@ -60,7 +60,7 @@ export function brandPrices(answers) {
  * @param {Array<{ resultId: string, answeredAt: string, brands: object[], pages?: string[] }>} input.answers
  * @param {{ needs: object[], personas: object[], choice: string }} input.audience
  * @param {number} input.customers
- * @param {Map<string, string>} [input.opened] - how reading each own page went
+ * @param {Map<string, object>} [input.opened] - the own pages, as keepPageFacts() found them
  */
 export function predictionRow(
   { run, prompt, platform, stage, answers, audience, customers, opened },

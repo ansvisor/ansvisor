@@ -78,6 +78,22 @@ describe('the customer simulation tables', () => {
   });
 });
 
+it('keeps what a page says for the servers only, without its text (00824)', () => {
+  const pages = readFileSync(
+    join(process.cwd(), '../supabase/migrations/00824_simulation_pages.sql'),
+    'utf8',
+  )
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ');
+  expect(pages).toContain('alter table public.simulation_pages enable row level security');
+  expect(pages).toContain(
+    'revoke all on table public.simulation_pages from public, anon, authenticated',
+  );
+  expect(pages).not.toMatch(/create policy|to authenticated;/);
+  expect(pages).toContain('references public.brands(id) on delete cascade');
+  expect(pages).not.toMatch(/\b(insert into|update public|delete from)\b/i);
+});
+
 it('keeps saved tries for the servers only, each once, gone with its prediction (00817)', () => {
   const tries = readFileSync(
     join(process.cwd(), '../supabase/migrations/00817_simulation_tries.sql'),

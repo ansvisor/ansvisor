@@ -4,7 +4,7 @@ vi.mock('../logger.js', () => {
   const logger = { warn: vi.fn(), error: vi.fn(), info: vi.fn() };
   return { logger, default: logger };
 });
-const { openPages } = await import('./pages.js');
+const { MAX_TEXT, openPages } = await import('./pages.js');
 const { PageFetchError } = await import('../safe-fetch.js');
 
 const SITE = ['https://www.acme.example'];
@@ -20,7 +20,7 @@ describe('openPages', () => {
       fetcher,
     });
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([at('a'), at('b')]);
-    expect([...found]).toEqual([
+    expect([...found].map(([url, { state }]) => [url, state])).toEqual([
       [at('a'), 'read'],
       [at('b'), 'read'],
     ]);
@@ -39,7 +39,7 @@ describe('openPages', () => {
 
   it('refuses an address off the site before any request, with the real fetch', async () => {
     const found = await openPages([cited('https://other.example/')], SITE);
-    expect(found.get('https://other.example/')).toBe('unread');
+    expect(found.get('https://other.example/')).toEqual({ state: 'unread' });
   });
 
   it.each([
@@ -50,7 +50,7 @@ describe('openPages', () => {
     ['unread', { html: '<div id="root"></div>' }],
   ])('says %s for %o', async (state, over) => {
     const found = await openPages([cited(at('a'))], SITE, { fetcher: async () => page(over) });
-    expect(found.get(at('a'))).toBe(state);
+    expect(found.get(at('a'))).toEqual({ state });
   });
 
   it('goes on after a page that fails', async () => {
@@ -59,7 +59,7 @@ describe('openPages', () => {
       return page();
     };
     const found = await openPages([cited(at('a'), 2), cited(at('b'))], SITE, { fetcher });
-    expect(Object.fromEntries(found)).toEqual({ [at('a')]: 'unread', [at('b')]: 'read' });
+    expect([...found.values()].map((p) => p.state)).toEqual(['unread', 'read']);
   });
 
   it('says nothing of the pages it had no time for', async () => {
@@ -80,5 +80,25 @@ describe('openPages', () => {
       { fetcher },
     );
     expect(fetcher).toHaveBeenCalledTimes(150);
+  });
+
+  it('takes all the page says, its frame and scripts aside, and the price in its data', async () => {
+    const html = `<header>Menu</header>${LONG}<div>Free returns<b> for 30 days</b></div>
+      <script>secret()</script><footer>Imprint</footer>
+      <script type="application/ld+json">{broken</script>
+      <script type="application/ld+json">{"@graph":[{"@type":"Product",
+        "offers":[{"price":"499.90","priceCurrency":"TRY"}]}]}</script>`;
+    const found = await openPages([cited(at('a'))], SITE, { fetcher: async () => page({ html }) });
+    const { text, cut, price } = found.get(at('a'));
+    expect(text).toContain('Free returns for 30 days');
+    expect(text).not.toMatch(/Menu|secret|Imprint|offers/);
+    expect({ cut, price }).toEqual({ cut: false, price: '499.9 TRY' });
+  });
+
+  it('reads a very long page as far as it goes, and says so', async () => {
+    const html = `<main><p>${'Warm boots. '.repeat(6000)}</p></main>`;
+    const found = await openPages([cited(at('a'))], SITE, { fetcher: async () => page({ html }) });
+    expect(found.get(at('a'))).toMatchObject({ cut: true, price: null });
+    expect(found.get(at('a')).text).toHaveLength(MAX_TEXT);
   });
 });

@@ -105,6 +105,8 @@ const SERVER_ONLY = [
   // Requests to buy more (00816), with who asked: Staff and the API read them.
   'purchase_requests',
   'signal_runs',
+  // What a brand's own pages say, kept so that none is read twice (00824): the API's alone.
+  'simulation_pages',
   // The "what if" tries saved for a simulation's result (00817): the API's alone.
   'simulation_tries',
   // Prompts simulated per run (00823): the API counts them against the month's allowance.

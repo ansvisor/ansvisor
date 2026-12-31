@@ -36,10 +36,19 @@ export type WordedReason = SimulationReason & { need?: string };
 /** How opening an own page went when the simulation ran; none where it wasn't tried. */
 export type PageState = 'read' | 'gone' | 'unread';
 
+/** It says it has it, says it doesn't, doesn't speak of it, or it can't be told. */
+export type PageSays = 'yes' | 'no' | 'missing' | 'unsure';
+export interface PageFact {
+  need: string;
+  says: PageSays;
+  /** The page's own words. */
+  quote?: string;
+}
+
 /** The brand's own page in a prompt's answers on one platform, and what they say of the brand. */
 export interface OwnPage {
   /** Those the answers cite, the most cited first. */
-  pages: { url: string; answers: number; state?: PageState }[];
+  pages: { url: string; answers: number; state?: PageState; facts?: PageFact[] }[];
   answers: number;
   /** Answers naming the brand, and how they speak of it. */
   named: number;

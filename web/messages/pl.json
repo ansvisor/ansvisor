@@ -24113,7 +24113,7 @@
       "promptAt": "Prompt {number} z {total}",
       "page": {
         "title": "Twoja strona w odpowiedziach",
-        "help": "To, co odpowiedzi mówią i pomijają, odczytano z odpowiedzi AI, a nie z Twojej strony.",
+        "help": "To, co odpowiedzi mówią i pomijają, odczytano z odpowiedzi AI. To, co mówi Twoja strona, odczytano z Twojej strony.",
         "unread": "Nie udało się odczytać tej strony podczas symulacji.",
         "gone": "Nie znaleziono tej strony podczas symulacji. Sprawdź jej adres.",
         "cited": "{platform}: tę stronę podano jako źródło w {count} z {total} odpowiedzi",
@@ -24125,7 +24125,17 @@
         "notNamed": "Odpowiedzi nie wymieniają Twojej marki.",
         "best": "Gdyby odpowiedzi mówiły, że masz to wszystko, a AI Cię polecała",
         "bestHelp": "To próba, a nie obietnica: odpowiedzi pisze AI. Cena się nie liczy, bo jej wpływ zależy od kwoty.",
-        "check": "Czy to, czego brakuje, jest na Twojej stronie? Jeśli nie, dodaj to, o ile to prawda."
+        "check": "Czy to, czego brakuje, jest na Twojej stronie? Jeśli nie, dodaj to, o ile to prawda.",
+        "read": "Co mówi o tym Twoja strona",
+        "readHelp": "Przeczytaliśmy powyższe strony podczas symulacji. „Nie ma na stronie” oznacza, że przeczytaliśmy ją całą i tego nie znaleźliśmy. „Nie wiadomo” oznacza, że nie udało się tego ustalić: sprawdź to samodzielnie.",
+        "says": {
+          "yes": "Jest na stronie",
+          "no": "Strona mówi, że nie",
+          "missing": "Nie ma na stronie",
+          "unsure": "Nie wiadomo"
+        },
+        "add": "Dodaj to, czego nie ma na stronie, o ile to prawda.",
+        "clearer": "To, co jest na stronie, ale nie w odpowiedziach: spraw, by było łatwiejsze do znalezienia."
       },
       "readBy": "Liczba agentów: {agents}, promptów: {prompts}, platform AI: {platforms}.",
       "byAgents": "Liczba różnych agentów, którzy podjęli te decyzje: {count}.",
@@ -24505,6 +24515,12 @@
         "high": "Efekt: duży",
         "medium": "Efekt: średni",
         "low": "Efekt: mały"
+      },
+      "page": {
+        "missing": "Nie ma na tej stronie: {needs}. Dodaj to, o ile to prawda.",
+        "no": "Według tej strony tego nie masz: {needs}.",
+        "unsure": "Nie wiemy na pewno, czy ta strona to mówi: {needs}. Sprawdź to samodzielnie.",
+        "yes": "Już jest na tej stronie: {needs}. Spraw, by było łatwiejsze do znalezienia."
       }
     },
     "compare": {
@@ -24595,12 +24611,14 @@
         "pageCited": "AI korzysta tu już z Twojej strony. Nie wiemy, czy {count, plural, one {jest na niej # jej wyszukiwanie} few {są na niej # jej wyszukiwania} many {jest na niej # jej wyszukiwań} other {jest na niej # jej wyszukiwania}}.",
         "pageFits": "Masz stronę pasującą do tego Promptu. Nie wiemy, czy {count, plural, one {jest na niej # wyszukiwanie AI} few {są na niej # wyszukiwania AI} many {jest na niej # wyszukiwań AI} other {jest na niej # wyszukiwania AI}}.",
         "article": "Znamy {count, plural, one {# stronę} few {# strony} many {# stron} other {# strony}} Twojej witryny i żadna nie pasuje do tego Promptu.",
-        "sources": "{share} witryn cytowanych w tych odpowiedziach to fora, blogi, wydawcy i podobne."
+        "sources": "{share} witryn cytowanych w tych odpowiedziach to fora, blogi, wydawcy i podobne.",
+        "pageRead": "Przeczytaliśmy tę stronę. {count, plural, one {Brakuje na niej # rzeczy, której szukają klienci} few {Brakuje na niej # rzeczy, których szukają klienci} many {Brakuje na niej # rzeczy, których szukają klienci} other {Brakuje na niej # rzeczy, których szukają klienci}}."
       },
       "page": {
         "add": "Dodaj to do tej strony:",
         "unchecked": "Audyt witryny nie sprawdził tej strony. Najpierw zobacz, co już na niej jest.",
-        "none": "Nie znaleźliśmy Twojej strony pasującej do tego Promptu."
+        "none": "Nie znaleźliśmy Twojej strony pasującej do tego Promptu.",
+        "read": "Przeczytaliśmy tę stronę:"
       },
       "article": {
         "topic": "Jeden artykuł może odpowiedzieć na wszystkie śledzone Prompty z tego tematu ({count}). Nie pisz osobnego do każdego pytania.",
@@ -24617,7 +24635,9 @@
         "sectionsHelp": "To wyszukiwania AI w oryginalnym brzmieniu. Zamień każde w nagłówek, który przeczytałby człowiek.",
         "faq": "Pytania i odpowiedzi",
         "faqHelp": "O co ludzie pytają dalej. Odpowiedz na każde w kilku zdaniach.",
-        "none": "Nie wiemy o niczym, co trzeba dodać."
+        "none": "Nie wiemy o niczym, co trzeba dodać.",
+        "missing": "Nie ma na tej stronie",
+        "missingHelp": "To, czego szukają klienci, a czego strona nie mówi. Dodaj tylko to, co jest prawdą."
       },
       "draft": {
         "page": "Przygotuj szkic",

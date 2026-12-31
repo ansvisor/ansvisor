@@ -42,8 +42,15 @@ export function ownPages(citations, domains = []) {
   return [...pages];
 }
 
-/** The own pages one prediction's answers cite most, with how reading each went (pages.js). */
-export function pagesOf(answers, opened = new Map()) {
+/** What a page says of these needs, by their id: two topics word them each their own way. */
+const factsFor = (facts, needs) =>
+  Object.fromEntries(needs.flatMap((n) => (facts[n.label] ? [[n.id, facts[n.label]]] : [])));
+
+/**
+ * The own pages one prediction's answers cite most, with how reading each
+ * went and what it says of the needs (page-facts.js).
+ */
+export function pagesOf(answers, opened = new Map(), needs = []) {
   const count = new Map();
   for (const url of answers.flatMap((a) => a.pages ?? []))
     count.set(url, (count.get(url) ?? 0) + 1);
@@ -51,7 +58,8 @@ export function pagesOf(answers, opened = new Map()) {
     .map(([url, times]) => ({
       url,
       answers: times,
-      ...(opened.has(url) && { state: opened.get(url) }),
+      ...(opened.has(url) && { state: opened.get(url).state }),
+      ...(opened.get(url)?.facts && { facts: factsFor(opened.get(url).facts, needs) }),
     }))
     .sort((a, b) => b.answers - a.answers || (a.url < b.url ? -1 : 1))
     .slice(0, PAGES);
@@ -76,7 +84,7 @@ const audienceKey = ({ needs, personas }) =>
  * @param {object} prediction.input - simulate()'s
  * @param {Array<{ brands: object[], pages?: string[] }>} prediction.answers
  * @param {object[]} prediction.decisions
- * @param {Map<string, string>} [prediction.opened] - openPages()'s
+ * @param {Map<string, object>} [prediction.opened] - keepPageFacts()'s
  */
 export function summaryOf({ input, answers, decisions, stage, ownId, opened }, k) {
   const own = factsOf(input.answers, ownId, input.needs);
@@ -101,7 +109,7 @@ export function summaryOf({ input, answers, decisions, stage, ownId, opened }, k
       };
     }),
     answers: answers.length,
-    pages: pagesOf(answers, opened),
+    pages: pagesOf(answers, opened, input.needs),
     own: own && {
       answers: own.answers,
       tell: own.tell,
@@ -123,7 +131,12 @@ export const worded = ({ key, needId }, needs) => ({
 export function pageOf({ answers, pages, own, best }, needs) {
   const labels = (is) => needs.filter((n) => is(own?.needs[n.id] ?? null)).map((n) => n.label);
   return {
-    pages,
+    pages: pages.map(({ facts, ...page }) => ({
+      ...page,
+      ...(facts && {
+        facts: needs.flatMap((n) => (facts[n.id] ? [{ need: n.label, ...facts[n.id] }] : [])),
+      }),
+    })),
     answers,
     named: own?.answers ?? 0,
     tell: own?.tell ?? null,

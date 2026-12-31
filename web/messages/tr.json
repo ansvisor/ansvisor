@@ -24111,7 +24111,7 @@
       "promptAt": "Prompt {number} / {total}",
       "page": {
         "title": "Yanıtlardaki sayfanız",
-        "help": "Yanıtlarda ne yazdığı ve neyin eksik olduğu AI yanıtlarından okunur, sayfanızdan değil.",
+        "help": "Yanıtlarda ne yazdığı ve neyin eksik olduğu AI yanıtlarından, sayfanızda ne yazdığı ise sayfanızdan okunur.",
         "unread": "Simülasyon sırasında bu sayfayı okuyamadık.",
         "gone": "Simülasyon sırasında bu sayfa bulunamadı. Adresini kontrol edin.",
         "cited": "{platform} bu sayfayı {total} yanıtın {count} tanesinde kaynak gösterdi",
@@ -24123,7 +24123,17 @@
         "notNamed": "Yanıtlarda adınız geçmiyor.",
         "best": "Yanıtlarda bunların hepsi sizde var yazsaydı ve AI sizi önerseydi",
         "bestHelp": "Bu bir denemedir, söz değildir: yanıtı AI yazar. Fiyat hesaba katılmaz, çünkü etkisi tutara bağlıdır.",
-        "check": "Yanıtlarda yazmayanlar sayfanızda var mı? Yoksa ve doğruysa ekleyin."
+        "check": "Yanıtlarda yazmayanlar sayfanızda var mı? Yoksa ve doğruysa ekleyin.",
+        "read": "Sayfanızda bunlar yazıyor mu?",
+        "readHelp": "Yukarıdaki sayfaları simülasyon çalışırken okuduk. “Sayfada yok”, sayfanın tamamını okuduk ve bulamadık demektir. “Emin değiliz” ise anlayamadık demektir; kendiniz bakın.",
+        "says": {
+          "yes": "Sayfada var",
+          "no": "Sayfada “yok” diyor",
+          "missing": "Sayfada yok",
+          "unsure": "Emin değiliz"
+        },
+        "add": "Sayfada olmayanları, doğruysa ekleyin.",
+        "clearer": "Sayfada olup yanıtlarda yazmayanları daha kolay bulunur hale getirin."
       },
       "readBy": "{agents} agent, {prompts} promptu {platforms} AI platformunda inceledi.",
       "byAgents": "Bu kararları {count} farklı agent verdi.",
@@ -24503,6 +24513,12 @@
         "high": "Etki: yüksek",
         "medium": "Etki: orta",
         "low": "Etki: düşük"
+      },
+      "page": {
+        "missing": "Bu sayfada yok: {needs}. Doğruysa ekleyin.",
+        "no": "Bu sayfa bunun sizde olmadığını söylüyor: {needs}.",
+        "unsure": "Bu sayfada yazıp yazmadığından emin değiliz: {needs}. Kendiniz bakın.",
+        "yes": "Bu sayfada zaten var: {needs}. Daha kolay bulunur hale getirin."
       }
     },
     "compare": {
@@ -24593,12 +24609,14 @@
         "pageCited": "AI burada zaten bir sayfanızı kullanıyor, ama {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
         "pageFits": "Bu prompta uyan bir sayfanız var, ama AI'ın {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
         "article": "Sitenizde bildiğimiz {count, plural, one {# sayfadan} other {# sayfadan}} hiçbiri bu prompta uymuyor.",
-        "sources": "Bu cevapların kaynak gösterdiği sitelerin {share} kadarı forum, blog, yayın ve benzeri."
+        "sources": "Bu cevapların kaynak gösterdiği sitelerin {share} kadarı forum, blog, yayın ve benzeri.",
+        "pageRead": "Bu sayfayı okuduk. Müşterilerin aradığı {count, plural, one {# şey} other {# şey}} sayfada yok."
       },
       "page": {
         "add": "Bu sayfaya şunları ekleyin:",
         "unchecked": "Site Denetimi bu sayfaya bakmadı. Önce hangilerinin zaten olduğuna bakın.",
-        "none": "Bu prompta uyan bir sayfanızı bulamadık."
+        "none": "Bu prompta uyan bir sayfanızı bulamadık.",
+        "read": "Bu sayfayı okuduk:"
       },
       "article": {
         "topic": "Bu konuda takip ettiğiniz {count} promptu tek yazı karşılayabilir. Her soru için ayrı yazı açmayın.",
@@ -24615,7 +24633,9 @@
         "sectionsHelp": "Bunlar AI'ın aramaları, olduğu gibi. Her birini insanın okuyacağı bir başlığa çevirin.",
         "faq": "Soru-cevap",
         "faqHelp": "Kullanıcının sonra sorduğu sorular. Her birini birkaç cümleyle yanıtlayın.",
-        "none": "Eklenecek bildiğimiz bir şey yok."
+        "none": "Eklenecek bildiğimiz bir şey yok.",
+        "missing": "Bu sayfada olmayanlar",
+        "missingHelp": "Müşterilerin aradığı ama sayfada yazmayan şeyler. Yalnızca doğru olanları ekleyin."
       },
       "draft": {
         "page": "Taslağı hazırla",

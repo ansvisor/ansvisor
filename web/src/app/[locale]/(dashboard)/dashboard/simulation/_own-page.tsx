@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { InfoTip } from '@/components/settings/info-tip';
 import { platformLabel } from '@/config/platform-labels';
-import { shortUrl, type ResultRow } from '@/lib/simulation/results';
+import { factsOn } from '@/lib/simulation/page-facts';
+import { shortUrl, type PageSays, type ResultRow } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
 import { usePercent } from './_result-parts';
 
@@ -13,10 +14,18 @@ const TONES = {
   unsaid: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
 };
 
+const CHIP = 'max-w-full rounded-full px-2.5 py-0.5 text-[13px] break-words';
+const SAYS_TONES: Record<PageSays, string> = {
+  yes: TONES.said,
+  no: TONES.unmet,
+  missing: TONES.unsaid,
+  unsure: 'bg-muted text-muted-foreground',
+};
+
 /**
  * The brand's own page in the answers to one prompt on one platform: whether
- * it was cited, and what the answers say of the brand and leave out. All of it
- * is read from the answers: the page is only opened, to say when it can't be.
+ * it was cited, what the answers say of the brand and leave out, and whether
+ * the page itself says what they leave out.
  */
 export function OwnPageFacts({
   row: { page, platform, share },
@@ -28,6 +37,8 @@ export function OwnPageFacts({
   const tWhatIf = useTranslations('simulation.whatIf');
   const percent = usePercent();
   const name = platformLabel(platform);
+  const facts = factsOn(page.pages, [...page.unmet, ...page.unsaid]) ?? [];
+  const has = (says: PageSays) => facts.some((f) => f.says === says);
 
   return (
     <div className="space-y-4">
@@ -71,13 +82,7 @@ export function OwnPageFacts({
             <dd className="flex flex-wrap gap-1.5">
               {page[key].length ? (
                 page[key].map((need) => (
-                  <span
-                    key={need}
-                    className={cn(
-                      'max-w-full rounded-full px-2.5 py-0.5 text-[13px] break-words',
-                      TONES[key],
-                    )}
-                  >
+                  <span key={need} className={cn(CHIP, TONES[key])}>
                     <bdi>{need}</bdi>
                   </span>
                 ))
@@ -88,7 +93,40 @@ export function OwnPageFacts({
           </div>
         ))}
       </dl>
-      {page.unsaid.length > 0 && <p className="text-muted-foreground">{t('check')}</p>}
+      {facts.length > 0 ? (
+        <div className="space-y-1.5">
+          <h4 className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            {t('read')}
+            <InfoTip label={t('read')} text={t('readHelp')} />
+          </h4>
+          <ul className="divide-y">
+            {facts.map(({ need, says, quote }) => (
+              <li
+                key={need}
+                className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2 first:pt-0"
+              >
+                <div className="min-w-0 flex-[1_1_12rem]">
+                  <p className="font-medium break-words">
+                    <bdi>{need}</bdi>
+                  </p>
+                  {quote && (
+                    <p className="text-[13px] break-words text-muted-foreground">
+                      <q>
+                        <bdi>{quote}</bdi>
+                      </q>
+                    </p>
+                  )}
+                </div>
+                <span className={cn(CHIP, SAYS_TONES[says])}>{t(`says.${says}`)}</span>
+              </li>
+            ))}
+          </ul>
+          {has('missing') && <p>{t('add')}</p>}
+          {has('yes') && <p>{t('clearer')}</p>}
+        </div>
+      ) : (
+        page.unsaid.length > 0 && <p className="text-muted-foreground">{t('check')}</p>
+      )}
       {page.best - share >= 1 && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg bg-muted px-3 py-2">
           <p className="flex min-w-0 flex-[1_1_14rem] items-center gap-1.5">

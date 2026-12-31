@@ -1,7 +1,7 @@
 import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
-import { answerPath, hasPath, missedOn, missingOn, siteGaps, type PathInput } from './answer-path';
+import { answerPath, hasPath, missedOn, siteGaps, toAdd, type PathInput } from './answer-path';
 import { pathWorkbook } from './answer-path-file';
 import type { NextQuestion, StoredAnswer } from './next-questions';
 import type { ResultRow } from './results';
@@ -41,6 +41,7 @@ const input = (over: Partial<PathInput> = {}): PathInput => ({
   sitePages: [],
   audited: [],
   gone: [],
+  read: [],
   siteType: 'ecommerce',
   brandDomains: ['shop.example'],
   competitorDomains: ['rival.example'],
@@ -216,10 +217,30 @@ describe('the suggested step', () => {
     const answers = times(3, { ...searching, citations: own });
     const path = answerPath(input({ answers }));
     expect(path.move).toBe('page');
-    expect(missingOn(path)).toHaveLength(1);
+    expect(toAdd(path)).toEqual(['vegan boots']);
     expect(answerPath(input({ answers: times(3, searching), sitePages: known })).move).toBe(
       'article',
     );
+  });
+  it('takes what the page was read to lack over the words of the searches', () => {
+    const answers = times(3, { ...searching, citations: own });
+    const says = { yes: ['Dry'], no: [], missing: ['Light'], unsure: [] };
+    const read = [{ url: 'https://www.shop.example/trail/', says }];
+    const path = answerPath(input({ answers, read }));
+    expect(path.page).toMatchObject({ checked: true, says });
+    expect([path.move, toAdd(path)]).toEqual(['page', ['Light']]);
+    const t = createTranslator({ locale: 'en', messages, namespace: 'simulation.answerPath' });
+    const { sheets } = pathWorkbook(path, t as never, (kind) => kind);
+    expect(JSON.stringify(sheets)).toContain('Not on this page: Light');
+    // It lacks nothing: no reason to send anyone there, whatever words it doesn't carry.
+    const full = [{ url: read[0].url, says: { ...says, missing: [], unsure: ['Light'] } }];
+    expect(answerPath(input({ answers, read: full })).move).toBeNull();
+    // Another page's says nothing of this one.
+    const other = answerPath(
+      input({ answers, read: [{ url: 'https://shop.example/tents', says }] }),
+    );
+    expect(other.page).not.toHaveProperty('says');
+    expect(toAdd(other)).toEqual(['vegan boots']);
   });
   it('is none with few answers, or a site we do not know', () => {
     expect(answerPath(input({ answers: times(2, { citations: own, ...searching }) })).move).toBe(

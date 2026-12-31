@@ -24119,7 +24119,7 @@
       "promptAt": "Prompt {number} di {total}",
       "page": {
         "title": "La tua pagina nelle risposte",
-        "help": "Ciò che le risposte dicono e tralasciano è letto dalle risposte dell’IA, non dalla tua pagina.",
+        "help": "Ciò che le risposte dicono e tralasciano è letto dalle risposte dell’IA. Ciò che dice la tua pagina è letto dalla tua pagina.",
         "unread": "Non siamo riusciti a leggere questa pagina durante la simulazione.",
         "gone": "Questa pagina non è stata trovata durante la simulazione. Controlla il suo indirizzo.",
         "cited": "{platform} ha citato questa pagina in {count} risposte su {total}",
@@ -24131,7 +24131,17 @@
         "notNamed": "Le risposte non ti nominano.",
         "best": "Se le risposte dicessero che hai tutto questo e l’IA ti consigliasse",
         "bestHelp": "È una prova, non una promessa: le risposte le scrive l’IA. Il prezzo non è contato, perché il suo effetto dipende dall’importo.",
-        "check": "Ciò che manca è sulla tua pagina? Se no, aggiungilo, purché sia vero."
+        "check": "Ciò che manca è sulla tua pagina? Se no, aggiungilo, purché sia vero.",
+        "read": "Che cosa ne dice la tua pagina",
+        "readHelp": "Abbiamo letto le pagine qui sopra durante la simulazione. “Non sulla pagina” significa che l’abbiamo letta tutta e non l’abbiamo trovato. “Non sicuro” significa che non siamo riusciti a capirlo: controlla tu.",
+        "says": {
+          "yes": "Sulla pagina",
+          "no": "La pagina dice di no",
+          "missing": "Non sulla pagina",
+          "unsure": "Non sicuro"
+        },
+        "add": "Aggiungi ciò che non è sulla pagina, purché sia vero.",
+        "clearer": "Ciò che è sulla pagina ma non nelle risposte: rendilo più facile da trovare."
       },
       "readBy": "{agents, plural, one {# agente} other {# agenti}} hanno letto {prompts, plural, one {# prompt} other {# prompt}} su {platforms, plural, one {# piattaforma IA} other {# piattaforme IA}}.",
       "byAgents": "{count, plural, one {Tutte queste decisioni sono di un solo agente.} other {Queste decisioni sono di # agenti diversi.}}",
@@ -24511,6 +24521,12 @@
         "high": "Effetto: alto",
         "medium": "Effetto: medio",
         "low": "Effetto: basso"
+      },
+      "page": {
+        "missing": "Non è su questa pagina: {needs}. Aggiungilo, purché sia vero.",
+        "no": "Secondo questa pagina non hai questo: {needs}.",
+        "unsure": "Non siamo sicuri che questa pagina lo dica: {needs}. Controlla tu.",
+        "yes": "Già su questa pagina: {needs}. Rendilo più facile da trovare."
       }
     },
     "compare": {
@@ -24601,12 +24617,14 @@
         "pageCited": "L’IA usa già qui una tua pagina. Non ci risulta che {count, plural, one {# delle sue ricerche vi compaia} other {# delle sue ricerche vi compaiano}}.",
         "pageFits": "Hai una pagina adatta a questo prompt. Non ci risulta che {count, plural, one {# ricerca dell’IA vi compaia} other {# ricerche dell’IA vi compaiano}}.",
         "article": "{count, plural, one {La # pagina che conosciamo del tuo sito non è adatta} other {Nessuna delle # pagine che conosciamo del tuo sito è adatta}} a questo prompt.",
-        "sources": "{share} dei siti citati da queste risposte sono forum, blog, testate e simili."
+        "sources": "{share} dei siti citati da queste risposte sono forum, blog, testate e simili.",
+        "pageRead": "Abbiamo letto questa pagina. {count, plural, one {Manca # cosa che i clienti cercano} other {Mancano # cose che i clienti cercano}}."
       },
       "page": {
         "add": "Aggiungi questi punti a questa pagina:",
         "unchecked": "L’Audit del sito non ha controllato questa pagina. Guarda prima quali di questi punti ha già.",
-        "none": "Non abbiamo trovato una tua pagina adatta a questo prompt."
+        "none": "Non abbiamo trovato una tua pagina adatta a questo prompt.",
+        "read": "Abbiamo letto questa pagina:"
       },
       "article": {
         "topic": "Un solo articolo può rispondere ai {count} prompt che monitori in questo argomento. Non scriverne uno per ogni domanda.",
@@ -24623,7 +24641,9 @@
         "sectionsHelp": "Sono le ricerche dell’IA così come sono. Trasforma ognuna in un titolo che una persona leggerebbe.",
         "faq": "Domande e risposte",
         "faqHelp": "Che cosa chiedono poi le persone. Rispondi a ognuna in poche frasi.",
-        "none": "Non ci risulta nulla da aggiungere."
+        "none": "Non ci risulta nulla da aggiungere.",
+        "missing": "Non su questa pagina",
+        "missingHelp": "Ciò che i clienti cercano e la pagina non dice. Aggiungi solo ciò che è vero."
       },
       "draft": {
         "page": "Prepara la bozza",

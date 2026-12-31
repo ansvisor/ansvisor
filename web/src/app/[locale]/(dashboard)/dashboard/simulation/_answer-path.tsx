@@ -18,9 +18,9 @@ import { siteTypeOf } from '@/lib/content/page-types';
 import {
   hasPath,
   missedOn,
-  missingOn,
   PATH_MOVES,
   siteGaps,
+  toAdd,
   type AnswerPath,
   type PathMove,
   type PathQuestion,
@@ -34,8 +34,10 @@ import {
   sourcesText,
   standingText,
 } from '@/lib/simulation/answer-path-file';
+import { readPages, type ReadPage } from '@/lib/simulation/page-facts';
 import { promptsOf, shortUrl, type ResultRow } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
+import { pageSteps } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FileMenu, useSimulationFiles } from './_files';
@@ -77,6 +79,8 @@ export interface PathAsk {
   platforms: string[];
   /** Addresses that didn't open. */
   gone: string[];
+  /** Pages the simulation read, with what they say. */
+  read: ReadPage[];
 }
 
 /** What to read for a prompt's results; null where nothing is missing. */
@@ -90,6 +94,7 @@ export const pathAsk = (rows: ResultRow[]): PathAsk | null =>
             rows.flatMap((r) => r.page.pages.flatMap((p) => (p.state === 'gone' ? [p.url] : []))),
           ),
         ],
+        read: readPages(rows),
       }
     : null;
 
@@ -99,7 +104,7 @@ export function useAnswerPath(brandId: string, ask: PathAsk | null): PathRead {
   const [read, setRead] = useState<{ promptKey: string; path: AnswerPath | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
   // As one text: the lists themselves are new at every draw.
-  const asked = JSON.stringify({ platforms: ask?.platforms, gone: ask?.gone });
+  const asked = JSON.stringify({ platforms: ask?.platforms, gone: ask?.gone, read: ask?.read });
   useEffect(() => {
     if (!promptKey) return;
     let current = true;
@@ -510,6 +515,7 @@ function Move({ brandId, path }: { brandId: string; path: AnswerPath }) {
   const t = useTranslations('simulation.answerPath');
   const tKind = useTranslations('citations.categories');
   const tActions = useTranslations('readOnly.actions');
+  const tPage = useTranslations('simulation');
   const percent = usePercent();
   const { guard } = useUpgradeGate();
   const files = useSimulationFiles(brandId);
@@ -523,7 +529,9 @@ function Move({ brandId, path }: { brandId: string; path: AnswerPath }) {
   const { page, topic, prompt } = path;
   const reason: Record<PathMove, () => string> = {
     page: () =>
-      t(page?.cited ? 'reason.pageCited' : 'reason.pageFits', { count: missingOn(path).length }),
+      t(page?.says ? 'reason.pageRead' : page?.cited ? 'reason.pageCited' : 'reason.pageFits', {
+        count: toAdd(path).length,
+      }),
     article: () => t('reason.article', { count: path.known }),
     sources: () => t('reason.sources', { share: percent(path.sourceShare ?? 0) }),
   };
@@ -564,7 +572,7 @@ function Move({ brandId, path }: { brandId: string; path: AnswerPath }) {
           (page ? (
             <>
               <div>
-                <p>{t('page.add')}</p>
+                <p>{t(page.says ? 'page.read' : 'page.add')}</p>
                 <p className="font-medium break-all">
                   <a
                     href={page.url}
@@ -577,8 +585,18 @@ function Move({ brandId, path }: { brandId: string; path: AnswerPath }) {
                   </a>
                 </p>
                 {!page.checked && <p className="text-muted-foreground">{t('page.unchecked')}</p>}
+                {page.says &&
+                  pageSteps(tPage, page.says, ['missing']).map((step) => (
+                    <p key={step} className="break-words text-muted-foreground">
+                      {step}
+                    </p>
+                  ))}
               </div>
-              <Contents path={path} searches={missingOn(path)} />
+              <Contents
+                path={path}
+                add={toAdd(path)}
+                heading={page.says ? 'missing' : 'sections'}
+              />
               <End note={t('draft.note')}>
                 <Button
                   data-card-image="skip"
@@ -611,7 +629,7 @@ function Move({ brandId, path }: { brandId: string; path: AnswerPath }) {
                   : t('article.one')}
               </p>
             </div>
-            <Contents path={path} searches={path.searches} />
+            <Contents path={path} add={path.searches.map((s) => s.query)} />
             {path.links.length > 0 && (
               <div className="space-y-1.5">
                 <h3 className="font-medium">{t('article.links')}</h3>
@@ -681,11 +699,19 @@ function Move({ brandId, path }: { brandId: string; path: AnswerPath }) {
   );
 }
 
-/** What the text should cover: AI's searches as its sections, people's questions as its FAQ. */
-function Contents({ path, searches }: { path: AnswerPath; searches: PathSearch[] }) {
+/** What the text should cover: what the page lacks or AI's searches, and people's questions as its FAQ. */
+function Contents({
+  path,
+  add,
+  heading = 'sections',
+}: {
+  path: AnswerPath;
+  add: string[];
+  heading?: 'sections' | 'missing';
+}) {
   const t = useTranslations('simulation.answerPath');
   const lists = [
-    { id: 'sections', texts: searches.map((s) => s.query) },
+    { id: heading, texts: add },
     { id: 'faq', texts: path.questions.map((q) => q.text) },
   ] as const;
   if (lists.every((l) => !l.texts.length)) {

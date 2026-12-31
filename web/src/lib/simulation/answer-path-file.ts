@@ -41,7 +41,18 @@ export function pathWorkbook(
       placeText(t, place),
       [t('searches.count', { count: answers }), ...(url ? [shortUrl(url)] : [])].join(' · '),
     ]),
-    ...(path.page ? [[t('file.types.page'), shortUrl(path.page.url), null, path.page.title]] : []),
+    ...(path.page
+      ? [
+          [
+            t('file.types.page'),
+            shortUrl(path.page.url),
+            path.page.says?.missing.length
+              ? `${t('contents.missing')}: ${path.page.says.missing.join(', ')}`
+              : null,
+            path.page.title,
+          ],
+        ]
+      : []),
     ...path.links.map(({ reader, url, title }) => [
       t('file.types.link'),
       shortUrl(url),

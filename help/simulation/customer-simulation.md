@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, weakest prompts]
+keywords: [customer simulation, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, prompts left, allowance, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, weakest prompts]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -70,7 +70,9 @@ Look at them in four ways:
 **Not tested yet** means the results have not been compared with real visits.
 
 ## Do these first
-On top of the results are up to three of your pages to look at first, in the order of their likely effect. Each line says what the AI answers don't say of you, which prompts it is for and whether the effect is high, medium or low. This comes from the answers, not from your page, so check whether it says this clearly. Press **Open** for the result with the most to win.
+On top of the results are up to three of your pages to look at first, in the order of their likely effect. Each line says what the AI answers don't say of you, which prompts it is for and whether the effect is high, medium or low. Press **Open** for the result with the most to win.
+
+Under it is what your page says, where we could read it: what isn't on it, what is there already, what it says no to, and what we aren't sure of. Add only what is true.
 
 The effect counts only if the answers pick it up and the AI recommends you. It is not a promise.
 
@@ -93,7 +95,7 @@ The button appears after your second simulation.
 - how the answers describe you;
 - what they say in your favour, where they say you fall short, and what they leave out about you.
 
-All of it is read from the AI answers, not from your page. When a simulation runs, we also open these pages on your own site. If one can't be read or isn't found, its card says so. When something is left out, check whether your page says it, and add it if it is true.
+When a simulation runs, AI also reads these pages on your own site. **What your page says about these** then marks what the answers leave out or fault as **On the page**, with the page's own words, **Not on the page**, **The page says no** or **Not sure**. **Not on the page** means we read all of it. Check **Not sure** yourself.
 
 The last line shows how many agents would end up with you if the answers said all of it and the AI recommended you. It leaves out your price, and it is not a promise.
 
@@ -114,7 +116,7 @@ The agent is invented, and how much it reads is an assumption. A result of an ol
 Both come from ChatGPT; other platforms don't share theirs. Where Google's "People also ask" is read for a prompt, its questions are listed too.
 
 ## Choosing your next step
-Under it are three steps: complete a page you have, write one article for the whole topic, or be on the forums, blogs and publications AI cites. **Suggested** marks the one your data points to. With too little data, none is marked.
+Under it are three steps: complete a page you have, write one article for the whole topic, or be on the forums, blogs and publications AI cites. **Suggested** marks the one your data points to. With too little data, none is marked. If the simulation read your page, you see what customers look for and it doesn't say; otherwise, AI's searches we didn't find on it.
 
 **Prepare the draft** and **Prepare the article** open the Editor, and use its AI allowance if you let AI write. Nothing is published until you approve it. **Open the list** shows the outreach list; you write to the sites yourself. **Download** saves it all as a table (Excel).
 
@@ -161,7 +163,7 @@ On **Results**, press **Download all**:
 
 - **Short report (PDF)** is made to share: what was simulated, then for each stage how many decisions went to you and each competitor, the most common reasons and your prompts with the weakest first. Your saved tries follow.
 - **Detailed report (PDF)** has topics and personas instead of the weakest prompts, then every prompt by stage with your page, and how it was all worked out.
-- **All the numbers (Excel)** has a sheet each for results, brands, reasons, agents, what each agent did, and saved tries. Each prompt has its topic, country, tag and demand.
+- **All the numbers (Excel)** has a sheet each for results, brands, reasons, agents, what each agent did, and saved tries. Each prompt has its topic, country, tag, demand and what your page says.
 
 The PDFs can't show Arabic, Chinese, Japanese or Korean letters yet.
 

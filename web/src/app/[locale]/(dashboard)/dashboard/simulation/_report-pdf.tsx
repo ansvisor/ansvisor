@@ -344,6 +344,11 @@ function ReportPdf({
                   <View style={{ flex: 1, paddingRight: 12 }}>
                     <Text>{`${i + 1}. ${job.text}`}</Text>
                     <Text style={[styles.note, { marginTop: 2 }]}>{job.where}</Text>
+                    {job.steps.map((step) => (
+                      <Text key={step} style={[styles.note, { marginTop: 2 }]}>
+                        {step}
+                      </Text>
+                    ))}
                   </View>
                   <Text style={{ width: 90, textAlign: 'right' }}>{job.effect}</Text>
                 </View>

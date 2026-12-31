@@ -1,4 +1,5 @@
 import { jobsOf } from './jobs';
+import { factsOn } from './page-facts';
 import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
 import {
@@ -36,10 +37,12 @@ import {
   headlineDetail,
   headlineText,
   jobPrompts,
+  jobSteps,
   jobText,
   readByText,
   reasonText,
   wordedReason,
+  type SimulationText,
 } from './words';
 
 /**
@@ -94,6 +97,15 @@ export interface DownloadSource {
 }
 
 type Entry = { row: ResultRow; detail: DownloadRow };
+
+/** What the cited pages say of each thing customers look for, in one cell. */
+const pageSays = (t: SimulationText, { page }: ResultRow) =>
+  factsOn(
+    page.pages,
+    page.pages.flatMap((p) => p.facts?.map((f) => f.need) ?? []),
+  )
+    ?.map(({ need, says }) => `${need}: ${t(`results.page.says.${says}`)}`)
+    .join('; ') ?? null;
 
 /** The results in the order the page has them: stage, topic, question, platform. */
 function inOrder({ rows, details }: DownloadSource): Entry[] {
@@ -189,6 +201,7 @@ export function simulationWorkbook(
         col('tag'),
         col('demand'),
         t('results.ownPage'),
+        t('results.page.read'),
         col('share'),
         col('measure'),
         col('low'),
@@ -199,7 +212,7 @@ export function simulationWorkbook(
         ...outcomes.map((id) => `${t(`results.outcomes.${id}`)} (%)`),
         col('answers'),
       ],
-      [24, ...PLACE_WIDTHS, 20, 20, 14, 44, 14, 28, 14, 14, 26, 16, 48, 18, 22, 32, 18, 18, 14],
+      [24, ...PLACE_WIDTHS, 20, 20, 14, 44, 48, 14, 28, 14, 14, 26, 16, 48, 18, 22, 32, 18, 18, 14],
       entries.map((entry) => {
         const { row, detail } = entry;
         const reason = detail.why?.reasons[0];
@@ -210,6 +223,7 @@ export function simulationWorkbook(
           row.tags.join('; '),
           demands[row.promptKey] ? demand(demands[row.promptKey]) : null,
           row.page.pages[0]?.url ?? null,
+          pageSays(t, row),
           round(row.share),
           t(`results.${row.stage}.you`),
           round(row.low),
@@ -385,7 +399,7 @@ export interface ReportSection {
   brands: ReportBar[];
   reasons: ReportBar[];
   /** What to do first: each with its page, its prompts and its likely effect. */
-  jobs: { text: string; where: string; effect: string }[];
+  jobs: { text: string; where: string; steps: string[]; effect: string }[];
   tables: PromptTable[];
 }
 
@@ -575,6 +589,7 @@ export function simulationReport(
         jobs: jobsOf(source.rows.filter((r) => r.stage === stage)).map((job) => ({
           text: jobText(t, job),
           where: [job.url && shortUrl(job.url), jobPrompts(t, job)].filter(Boolean).join(' · '),
+          steps: jobSteps(t, job),
           effect: t(`jobs.effect.${job.effect}`),
         })),
         tables: detailed ? [topics(stage), ...personas(stage)] : [weakest(stage)],

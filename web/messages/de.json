@@ -24123,7 +24123,7 @@
       "promptAt": "Prompt {number} von {total}",
       "page": {
         "title": "Ihre Seite in den Antworten",
-        "help": "Was die Antworten sagen und auslassen, ist aus den KI-Antworten gelesen, nicht von Ihrer Seite.",
+        "help": "Was die Antworten sagen und auslassen, ist aus den KI-Antworten gelesen. Was Ihre Seite sagt, ist von Ihrer Seite gelesen.",
         "unread": "Wir konnten diese Seite während der Simulation nicht lesen.",
         "gone": "Diese Seite wurde während der Simulation nicht gefunden. Prüfen Sie ihre Adresse.",
         "cited": "{platform} nannte diese Seite in {count} von {total} Antworten als Quelle",
@@ -24135,7 +24135,17 @@
         "notNamed": "Die Antworten nennen Sie nicht.",
         "best": "Wenn die Antworten sagten, dass Sie all das haben, und die KI Sie empfähle",
         "bestHelp": "Das ist ein Versuch, kein Versprechen: Die Antworten schreibt die KI. Ein Preis zählt nicht mit, weil seine Wirkung vom Betrag abhängt.",
-        "check": "Steht das Ausgelassene auf Ihrer Seite? Wenn nicht, ergänzen Sie es, sofern es stimmt."
+        "check": "Steht das Ausgelassene auf Ihrer Seite? Wenn nicht, ergänzen Sie es, sofern es stimmt.",
+        "read": "Was Ihre Seite dazu sagt",
+        "readHelp": "Wir haben die Seiten oben bei der Simulation gelesen. „Nicht auf der Seite“ heißt: Wir haben sie ganz gelesen und es nicht gefunden. „Nicht sicher“ heißt: Wir konnten es nicht erkennen, sehen Sie selbst nach.",
+        "says": {
+          "yes": "Auf der Seite",
+          "no": "Die Seite sagt nein",
+          "missing": "Nicht auf der Seite",
+          "unsure": "Nicht sicher"
+        },
+        "add": "Ergänzen Sie, was nicht auf der Seite steht, sofern es stimmt.",
+        "clearer": "Was auf der Seite steht, aber nicht in den Antworten: Machen Sie es leichter auffindbar."
       },
       "readBy": "{agents, plural, one {# Agent} other {# Agenten}} haben {prompts, plural, one {# Prompt} other {# Prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}} gelesen.",
       "byAgents": "{count, plural, one {Alle diese Entscheidungen traf ein Agent.} other {Diese Entscheidungen trafen # verschiedene Agenten.}}",
@@ -24515,6 +24525,12 @@
         "high": "Wirkung: hoch",
         "medium": "Wirkung: mittel",
         "low": "Wirkung: gering"
+      },
+      "page": {
+        "missing": "Nicht auf dieser Seite: {needs}. Ergänzen Sie es, sofern es stimmt.",
+        "no": "Laut dieser Seite haben Sie das nicht: {needs}.",
+        "unsure": "Wir sind nicht sicher, ob es auf dieser Seite steht: {needs}. Sehen Sie selbst nach.",
+        "yes": "Steht schon auf dieser Seite: {needs}. Machen Sie es leichter auffindbar."
       }
     },
     "compare": {
@@ -24605,12 +24621,14 @@
         "pageCited": "Die KI nutzt hier bereits eine Ihrer Seiten. Bei {count, plural, one {# ihrer Suchen} other {# ihrer Suchen}} wissen wir nicht, ob die Seite sie abdeckt.",
         "pageFits": "Sie haben eine Seite, die zu diesem Prompt passt. Bei {count, plural, one {# Suche} other {# Suchen}} der KI wissen wir nicht, ob die Seite sie abdeckt.",
         "article": "Von {count, plural, one {der # Seite} other {den # Seiten}}, die wir von Ihrer Website kennen, passt keine zu diesem Prompt.",
-        "sources": "{share} der Websites, die diese Antworten zitieren, sind Foren, Blogs, Magazine und Ähnliches."
+        "sources": "{share} der Websites, die diese Antworten zitieren, sind Foren, Blogs, Magazine und Ähnliches.",
+        "pageRead": "Wir haben diese Seite gelesen. {count, plural, one {# Punkt, auf den Kunden achten, fehlt} other {# Punkte, auf die Kunden achten, fehlen}} darauf."
       },
       "page": {
         "add": "Ergänzen Sie dies auf dieser Seite:",
         "unchecked": "Das Website-Audit hat diese Seite nicht geprüft. Sehen Sie zuerst nach, was davon schon da ist.",
-        "none": "Wir haben keine Seite von Ihnen gefunden, die zu diesem Prompt passt."
+        "none": "Wir haben keine Seite von Ihnen gefunden, die zu diesem Prompt passt.",
+        "read": "Wir haben diese Seite gelesen:"
       },
       "article": {
         "topic": "Ein Artikel kann die {count} Prompts beantworten, die Sie zu diesem Thema tracken. Schreiben Sie nicht für jede Frage einen eigenen.",
@@ -24627,7 +24645,9 @@
         "sectionsHelp": "Das sind die Suchen der KI im Wortlaut. Machen Sie aus jeder eine Überschrift, die Menschen lesen würden.",
         "faq": "Fragen und Antworten",
         "faqHelp": "Was Menschen als Nächstes fragen. Beantworten Sie jede Frage in wenigen Sätzen.",
-        "none": "Uns ist nichts bekannt, was zu ergänzen wäre."
+        "none": "Uns ist nichts bekannt, was zu ergänzen wäre.",
+        "missing": "Nicht auf dieser Seite",
+        "missingHelp": "Worauf Kunden achten und was die Seite nicht sagt. Ergänzen Sie nur, was stimmt."
       },
       "draft": {
         "page": "Entwurf vorbereiten",

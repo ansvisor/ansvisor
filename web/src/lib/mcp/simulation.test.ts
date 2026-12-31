@@ -160,6 +160,19 @@ describe('the reads', () => {
     expect(Object.fromEntries(query)).toEqual({ from: '50', limit: '50', search: 'a&b' });
   });
 
+  it('say what an own page says of each thing, without its words', async () => {
+    const facts = [
+      { need: 'Dry', says: 'missing' },
+      { need: 'Light', says: 'yes', quote: 'Do as I say' },
+    ];
+    const page = { pages: [{ url: 'https://shop.example/a', answers: 2, state: 'read', facts }] };
+    answers.results = [200, { run: null, rows: [row({ page })] }];
+    const read = JSON.stringify(await sim.getSimulationResultsFor(auth, { brandId: BRAND }));
+    expect(read).toContain('{"need":"Dry","page":"Not on the page"}');
+    expect(read).toContain('{"need":"Light","page":"On the page"}');
+    expect(read).not.toContain('Do as I say');
+  });
+
   it('take the path’s platforms and lost pages from the prompt’s own results', async () => {
     const rows = [row(), row({ promptKey: P2, platform: 'gemini-web' })];
     answers.results = [200, { run: null, rows }];
@@ -169,10 +182,11 @@ describe('the reads', () => {
     expect(answerPath).toHaveBeenLastCalledWith(expect.anything(), BRAND, P1, {
       platforms: ['chatgpt-web'],
       gone: ['https://shop.example/a'],
+      read: [],
     });
     answers.results = [200, { run: null, rows: [] }];
     await sim.getAnswerPathFor(auth, ids);
-    expect(answerPath.mock.lastCall![3]).toEqual({ platforms: null, gone: [] });
+    expect(answerPath.mock.lastCall![3]).toEqual({ platforms: null, gone: [], read: [] });
   });
 
   it('find nothing of a brand the member may not use, and ask nothing', async () => {

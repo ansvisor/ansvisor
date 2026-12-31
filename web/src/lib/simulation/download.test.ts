@@ -158,7 +158,7 @@ describe('the workbook', () => {
     for (const [name, [head, ...rows]] of Object.entries(all).slice(1))
       for (const row of rows) expect(row, name).toHaveLength(head.length);
     expect(all.About.flat()).toContain('This is a simulation, not a sales forecast.');
-    expect(all.Results[1].slice(0, 15)).toEqual([
+    expect(all.Results[1].slice(0, 16)).toEqual([
       'Shoes',
       'Question a',
       'Choose (BOFU)',
@@ -166,6 +166,7 @@ describe('the workbook', () => {
       'United States',
       'winter',
       'low',
+      null,
       null,
       20,
       'chose you',
@@ -216,7 +217,7 @@ describe('the workbook', () => {
   it("says no purchase of a stage that has none, and copes with older rules' runs", () => {
     const [row, detail] = pair('a', { stage: 'tofu' });
     const all = cells(source([row, { ...detail, why: null }]));
-    expect(all.Results[1].slice(14, 20)).toEqual([null, null, null, null, null, null]);
+    expect(all.Results[1].slice(15, 21)).toEqual([null, null, null, null, null, null]);
     expect(all.Decisions[1][5]).toBeNull();
     expect(cells(source([row, { ...detail, why: null, decisions: null }]))).not.toHaveProperty(
       'Decisions',

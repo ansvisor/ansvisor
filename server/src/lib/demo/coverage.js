@@ -111,6 +111,8 @@ export const SKIPPED = {
     'What a customer simulation predicted (00813), in development: none runs for the demo brand yet.',
   simulation_tries:
     "A customer simulation's saved what-if tries (00817), in development: saved by a person; the demo brand's writes are refused.",
+  simulation_pages:
+    'What the brand’s own pages say of the things customers look for (00824), looked up as a customer simulation runs: none runs for the demo brand yet.',
   simulation_usage:
     'How many prompts a workspace simulated (00823), counted per run: none runs for the demo brand yet.',
   purchase_requests:

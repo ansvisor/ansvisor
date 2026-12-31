@@ -1,3 +1,4 @@
+import { readPages, type NeedsBySays } from './page-facts';
 import type { PageState, ResultRow } from './results';
 
 /** What to do first: the pages whose answers leave out the most. */
@@ -18,6 +19,8 @@ export interface Job {
   unsaid: string[];
   /** Where they say it falls short, when nothing is left out. */
   unmet: string[];
+  /** What the page itself says of those; none where it wasn't read. */
+  says?: NeedsBySays;
   effect: JobEffect;
   /** The result with the most to win. */
   open: string;
@@ -58,6 +61,9 @@ export function jobsOf(rows: ResultRow[]): Job[] {
     .map((of) => {
       const all = of.flatMap((p) => p.rows);
       const unsaid = often(all.map((r) => r.page.unsaid));
+      const unmet = unsaid.length ? [] : often(all.map((r) => r.page.unmet));
+      const read = readPages(all).find((p) => p.url === of[0].url);
+      const about = (needs: string[]) => [...unsaid, ...unmet].filter((n) => needs.includes(n));
       return {
         points: all.reduce((sum, r) => sum + gain(r), 0) / all.length,
         job: {
@@ -65,7 +71,15 @@ export function jobsOf(rows: ResultRow[]): Job[] {
           state: of[0].state,
           prompts: of.map((p) => p.rows[0].text),
           unsaid,
-          unmet: unsaid.length ? [] : often(all.map((r) => r.page.unmet)),
+          unmet,
+          ...(read && {
+            says: {
+              yes: about(read.says.yes),
+              no: about(read.says.no),
+              missing: about(read.says.missing),
+              unsure: about(read.says.unsure),
+            },
+          }),
           open: all.reduce((best, r) => (gain(r) > gain(best) ? r : best)).id,
         },
       };

@@ -197,12 +197,50 @@ describe('runSimulation', () => {
       { url: 'https://blog.example/best' },
     ];
     const url = 'https://acme.example/boots';
-    deps.open.mockResolvedValue(new Map([[url, 'gone']]));
+    deps.open.mockResolvedValue(new Map([[url, { state: 'gone' }]]));
     await go();
-    expect(deps.open).toHaveBeenCalledWith([{ url, answers: 1 }], ['acme.example']);
+    expect(deps.open).toHaveBeenCalledWith(
+      [expect.objectContaining({ url, answers: 1 })],
+      ['acme.example'],
+    );
     const [first] = predictions();
     expect(first.answers[0].pages).toEqual(['https://acme.example/boots']);
     expect(first.summary.pages).toEqual([{ url, answers: 1, state: 'gone' }]);
+  });
+
+  it('keeps what an own page says of the needs with the result, and pays for it as for a reading', async () => {
+    deps.brandOf = async () => ({
+      brand: { id: 'b1', name: 'Acme', organization_id: 'o1', domains: ['acme.example'] },
+      competitors: [],
+    });
+    db.tables.prompt_results = [
+      answer('1', 'p1', { citations: [{ url: 'https://acme.example/boots' }] }),
+    ];
+    const plain = (await go()) && predictions().at(-1);
+    db.tables.simulation_runs = [];
+    const url = 'https://acme.example/boots';
+    deps.open.mockResolvedValue(new Map([[url, { state: 'read', text: 'Quiet rooms.' }]]));
+    deps.look = vi.fn(async ({ pages, needs: asked }, { onUsage }) => {
+      onUsage({ inputTokens: 1_000_000, outputTokens: 0 }, 'anthropic/claude-haiku-5-5');
+      expect(asked.get(url).map((n) => n.id)).toEqual(['quiet', 'near', 'price']);
+      const facts = { Quiet: { says: 'yes', quote: 'Quiet rooms' }, Near: { says: 'missing' } };
+      return new Map([...pages].map(([at, { state }]) => [at, { state, facts }]));
+    });
+    await go();
+    const { summary, ...told } = predictions().at(-1);
+    expect(summary.pages).toEqual([
+      {
+        url,
+        answers: 1,
+        state: 'read',
+        facts: { quiet: { says: 'yes', quote: 'Quiet rooms' }, near: { says: 'missing' } },
+      },
+    ]);
+    // It explains the result and changes none of it.
+    for (const key of ['shares', 'outcomes', 'range_low', 'range_high'])
+      expect(told[key]).toEqual(plain[key]);
+    expect(summary.why).toEqual(plain.summary.why);
+    expect(deps.settle.mock.lastCall[0].costUsd).toBeGreaterThan(0.09);
   });
 
   it("takes a persona's budget from the answers' prices", async () => {

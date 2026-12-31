@@ -1,19 +1,13 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { generateObject } from 'ai';
 import { z } from 'zod';
-import { getAvailableProviders, resolveModel } from '../ai-provider.js';
 import { withoutBracketNote } from '../brand-aliases.js';
 import { parsePrice } from '../brand-facts.js';
-import { effectiveModelId } from '../local-model.js';
 import { competitorMentionRanges } from '../response-parser.js';
-import { DEFAULT_SENTIMENT_MODEL } from '../sentiment.js';
-import { claudeJsonSchema, isClaude } from '../structured-output.js';
 import { fingerprintOf, placeOf, plainText, prepareAnswer, unmask } from './answer-body.js';
+import { askModel, flat, readModelId } from './ask-model.js';
 
 /**
- * The customer simulation's only model call: it reads one real AI answer and
- * notes what the answer says of each brand (a BrandReading, engine.js). It
- * decides nothing. What rules can tell is never asked of it: where a brand is
+ * Reads one real AI answer for the customer simulation and notes what it says
+ * of each brand (a BrandReading, engine.js). It decides nothing. What rules can tell is never asked of it: where a brand is
  * named, its link and its price come from the text itself, and a brand or a
  * quote that isn't in the text is dropped.
  */
@@ -21,20 +15,8 @@ import { fingerprintOf, placeOf, plainText, prepareAnswer, unmask } from './answ
 /** Raise it when the reader changes what it finds: answers are then read again. */
 export const READ_VERSION = 1;
 
-/** Reads as well as a person on our test answers, at the lowest price. */
-export const READ_CLAUDE = 'anthropic/claude-haiku-5-5';
-
-/** SIMULATION_READ_MODEL, else Claude Haiku with an Anthropic key, else the sentiment model. */
-export function readModelId(env = process.env, providers = getAvailableProviders()) {
-  const chosen = env.SIMULATION_READ_MODEL?.trim();
-  const own = providers.includes('anthropic') ? READ_CLAUDE : DEFAULT_SENTIMENT_MODEL;
-  return effectiveModelId(chosen || own);
-}
-
 /** Untracked companies noted in one answer, at most; tracked ones all are. */
 const MAX_OTHERS = 10;
-const MAX_TOKENS = 4_000;
-const TIMEOUT_MS = 60_000;
 
 const STRENGTHS = {
   best: 'best',
@@ -87,57 +69,6 @@ const promptOf = (question, needs, { masked, codes }) =>
     `<answer>\n${inside(masked)}\n</answer>`,
   ].join('\n');
 
-let client;
-
-/**
- * Asks Claude through its own SDK: the AI SDK drops `thinking: disabled`, and
- * thinking doubles what a reading costs without reading better.
- */
-async function askClaude(modelId, schema, prompt) {
-  client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 3 });
-  const message = await client.messages.create(
-    {
-      model: modelId.slice('anthropic/'.length),
-      max_tokens: MAX_TOKENS,
-      thinking: { type: 'disabled' },
-      system: SYSTEM,
-      messages: [{ role: 'user', content: prompt }],
-      output_config: {
-        format: { type: 'json_schema', schema: claudeJsonSchema(z.toJSONSchema(schema)) },
-      },
-    },
-    { timeout: TIMEOUT_MS },
-  );
-  const usage = {
-    inputTokens: message.usage.input_tokens,
-    outputTokens: message.usage.output_tokens,
-  };
-  let object = null;
-  if (message.stop_reason === 'end_turn') {
-    try {
-      const text = message.content.find((block) => block.type === 'text')?.text ?? '';
-      object = schema.parse(JSON.parse(text));
-    } catch {
-      object = null;
-    }
-  }
-  return { object, usage };
-}
-
-async function askOther(modelId, schema, prompt) {
-  const { object, usage } = await generateObject({
-    model: resolveModel(modelId),
-    schema,
-    system: SYSTEM,
-    prompt,
-    abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  return { object, usage };
-}
-
-const ask = (modelId, schema, prompt) =>
-  (isClaude(modelId) ? askClaude : askOther)(modelId, schema, prompt);
-
 /** A price in the need's own currency and period, or null when it can't be compared. */
 export function comparablePrice(priceText, need) {
   if (!need?.currency || !priceText) return null;
@@ -148,14 +79,6 @@ export function comparablePrice(priceText, need) {
   if (price.period === 'month' && need.period === 'year') return price.amount * 12;
   return null;
 }
-
-/** Its letters and numbers alone: a model copies words well, dashes and quotation marks less so. */
-const flat = (text) =>
-  text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}$€£₺]+/gu, ' ')
-    .trim();
 
 /** An untracked company's id: its name, so it is the same one in every answer. */
 const nameId = (name) => `name:${flat(withoutBracketNote(name) || name).slice(0, 80)}`;
@@ -228,12 +151,13 @@ export function readingJob({ result, question, needs, brand, competitors }) {
  * @returns {Promise<{ brands: object[] | null, usage: object | null, modelId: string }>}
  *   `brands` is null when the model's notes can't be used (cut short, declined).
  */
-export async function readAnswer(job, { modelId = readModelId(), call = ask } = {}) {
+export async function readAnswer(job, { modelId = readModelId(), call = askModel } = {}) {
   if (!job.prepared.masked.trim()) return { brands: [], usage: null, modelId };
-  const { object, usage } = await call(
+  const { object, usage } = await call({
     modelId,
-    answerSchema(job.needs),
-    promptOf(job.question, job.needs, job.prepared),
-  );
+    system: SYSTEM,
+    schema: answerSchema(job.needs),
+    prompt: promptOf(job.question, job.needs, job.prepared),
+  });
   return { brands: object ? toReadings(object, job.prepared, job.needs) : null, usage, modelId };
 }

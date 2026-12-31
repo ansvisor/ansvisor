@@ -10,6 +10,7 @@ import { holdPrompts, settlePrompts } from './allowance.js';
 import { answerBatches, listAnswers } from './answers.js';
 import { audienceFor, ensureAudiences } from './audiences.js';
 import { COEFFICIENTS, ENGINE_VERSION } from './engine.js';
+import { keepPageFacts } from './page-facts.js';
 import { openPages } from './pages.js';
 import { STAGES, brandPrices, predictionRow } from './predictions.js';
 import { readAnswer } from './read-answer.js';
@@ -22,7 +23,8 @@ import { withBudgets, writeAudience } from './write-audience.js';
  * A simulation run, from Start to its predictions (00813, 00814): the missing
  * audiences are proposed, the last week's answers to the chosen prompts read,
  * and each prompt's customers choose on each platform. The rules decide, the
- * model only reads.
+ * model only reads. The brand's own pages the answers cite are looked through
+ * too, to explain a result, never to change it.
  *
  * Its prompts are held on the workspace's monthly allowance (allowance.js), and
  * only those with a result stay counted. A run that can't read enough fails
@@ -246,6 +248,7 @@ export async function runSimulation(
     coefficients = COEFFICIENTS,
     brandOf = readBrand,
     open = openPages,
+    look = keepPageFacts,
   } = {},
 ) {
   /** Saves how it stands; stops the run when it was taken for dead meanwhile. */
@@ -304,9 +307,15 @@ export async function runSimulation(
       keep: (input) => keepReadings(input, { db, read, onUsage }),
     });
 
-    const opened = await open(
-      groups.flatMap((g) => pagesOf(g.answers)),
-      brand.domains,
+    const cited = groups.flatMap((g) => {
+      const { needs } = audienceFor(audiences, prompts.get(g.promptId).topic_id);
+      return pagesOf(g.answers).map((page) => ({ ...page, needs }));
+    });
+    const needs = new Map();
+    for (const page of cited) needs.set(page.url, [...(needs.get(page.url) ?? []), ...page.needs]);
+    const opened = await look(
+      { brandId: run.brand_id, pages: await open(cited, brand.domains), needs },
+      { db, onUsage },
     );
     const audienceOf = priced(audiences, groups, prompts);
     let rows = [];

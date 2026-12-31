@@ -1,6 +1,15 @@
+import { createTranslator } from 'next-intl';
 import { expect, it } from 'vitest';
+import messages from '../../../messages/en.json';
 import { jobsOf } from './jobs';
 import type { OwnPage, ResultRow } from './results';
+import { jobSteps, type SimulationText } from './words';
+
+const t = createTranslator({
+  locale: 'en',
+  messages,
+  namespace: 'simulation',
+}) as unknown as SimulationText;
 
 const row = (
   promptKey: string,
@@ -69,4 +78,24 @@ it('keeps the three with the most to win, and none without', () => {
   ]);
   expect(jobs[0].url).toBeNull();
   expect(jobs[1]).toMatchObject({ unsaid: [], unmet: ['Price'] });
+});
+
+it('says what the page itself has of what a job is about', () => {
+  const url = 'https://shop.example/a';
+  const facts = [
+    { need: 'Dry', says: 'missing' as const },
+    { need: 'Light', says: 'yes' as const, quote: 'Only 200 g' },
+    { need: 'Warm', says: 'no' as const },
+  ];
+  const pages = [{ url, answers: 3, state: 'read' as const, facts }];
+  const [job] = jobsOf([row('a', { pages, unsaid: ['Light', 'Dry'] })]);
+  expect(job.says).toEqual({ yes: ['Light'], no: [], missing: ['Dry'], unsure: [] });
+  expect(jobSteps(t, job)).toEqual([
+    "Not on this page: Dry. Add it, as long as it's true.",
+    'Already on this page: Light. Make it easier to find.',
+  ]);
+  // Not read: only the answers are known.
+  expect(jobSteps(t, jobsOf([row('b', {})])[0])).toEqual([
+    'Check whether this page says it clearly.',
+  ]);
 });

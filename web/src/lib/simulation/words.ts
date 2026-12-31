@@ -1,6 +1,7 @@
 import type { Job } from './jobs';
 import type { useTranslations } from 'next-intl';
-import type { ResultNeed, SimulationReason, StageSummary, WordedReason } from './results';
+import { PAGE_SAYS, type NeedsBySays } from './page-facts';
+import type { PageSays, ResultNeed, SimulationReason, StageSummary, WordedReason } from './results';
 import type { WhatIfId } from './what-if';
 
 /** Texts of a result that its screen and its downloads both say. */
@@ -61,6 +62,20 @@ export const jobText = (t: SimulationText, { unsaid, unmet }: Job) =>
   unsaid.length
     ? t('jobs.unsaid', { needs: unsaid.join(', ') })
     : t('jobs.unmet', { needs: unmet.join(', ') });
+
+/** What to do on a page that was read, a sentence for each thing it says; `leave` those said elsewhere. */
+export const pageSteps = (t: SimulationText, says: NeedsBySays, leave: PageSays[] = []) =>
+  PAGE_SAYS.filter((key) => says[key].length && !leave.includes(key)).map((key) =>
+    t(`jobs.page.${key}`, { needs: says[key].join(', ') }),
+  );
+
+/** What to do about a job's page, as far as it is known. */
+export function jobSteps(t: SimulationText, { url, state, says }: Job): string[] {
+  if (state === 'gone') return [t('results.page.gone')];
+  if (state === 'unread') return [`${t('results.page.unread')} ${t('jobs.check')}`];
+  const steps = says ? pageSteps(t, says) : [];
+  return steps.length ? steps : [t(url ? 'jobs.check' : 'jobs.noPage')];
+}
 
 /** The prompts a job is for: the first in words, the others as a number. */
 export const jobPrompts = (t: SimulationText, { prompts: [first, ...more] }: Job) =>

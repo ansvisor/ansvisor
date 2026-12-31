@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { jobsOf, type JobEffect } from '@/lib/simulation/jobs';
 import { shortUrl, type ResultRow } from '@/lib/simulation/results';
-import { jobPrompts, jobText } from '@/lib/simulation/words';
+import { jobPrompts, jobSteps, jobText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { ResultCard } from './_result-parts';
 
@@ -44,11 +44,11 @@ export function JobsCard({ rows, onOpen }: { rows: ResultRow[]; onOpen: (id: str
                 <p className="break-words text-muted-foreground">
                   <bdi>{jobPrompts(t, job)}</bdi>
                 </p>
-                <p className="break-words text-muted-foreground">
-                  {(job.state === 'gone' || job.state === 'unread') &&
-                    `${t(`results.page.${job.state}`)} `}
-                  {job.state !== 'gone' && t(job.url ? 'jobs.check' : 'jobs.noPage')}
-                </p>
+                {jobSteps(t, job).map((step) => (
+                  <p key={step} className="break-words text-muted-foreground">
+                    {step}
+                  </p>
+                ))}
               </div>
             </div>
             <div className="flex items-center gap-2 ps-9 sm:ps-0">

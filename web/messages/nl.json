@@ -24119,7 +24119,7 @@
       "promptAt": "Prompt {number} van {total}",
       "page": {
         "title": "Uw pagina in de antwoorden",
-        "help": "Wat de antwoorden zeggen en weglaten is gelezen uit de AI-antwoorden, niet van uw pagina.",
+        "help": "Wat de antwoorden zeggen en weglaten is gelezen uit de AI-antwoorden. Wat uw pagina zegt is gelezen van uw pagina.",
         "unread": "We konden deze pagina tijdens de simulatie niet lezen.",
         "gone": "Deze pagina werd tijdens de simulatie niet gevonden. Controleer het adres.",
         "cited": "{platform} noemde deze pagina als bron in {count} van {total} antwoorden",
@@ -24131,7 +24131,17 @@
         "notNamed": "De antwoorden noemen u niet.",
         "best": "Als de antwoorden zeiden dat u dit allemaal hebt en de AI u aanraadde",
         "bestHelp": "Dit is een proef, geen belofte: de AI schrijft de antwoorden. Een prijs telt niet mee, omdat het effect van het bedrag afhangt.",
-        "check": "Staat wat ontbreekt op uw pagina? Zo niet, voeg het toe, mits het klopt."
+        "check": "Staat wat ontbreekt op uw pagina? Zo niet, voeg het toe, mits het klopt.",
+        "read": "Wat uw pagina hierover zegt",
+        "readHelp": "We hebben de pagina’s hierboven gelezen toen de simulatie liep. ‘Niet op de pagina’ betekent dat we alles hebben gelezen en het niet vonden. ‘Niet zeker’ betekent dat we het niet konden zien: kijk zelf.",
+        "says": {
+          "yes": "Op de pagina",
+          "no": "De pagina zegt nee",
+          "missing": "Niet op de pagina",
+          "unsure": "Niet zeker"
+        },
+        "add": "Voeg toe wat niet op de pagina staat, mits het klopt.",
+        "clearer": "Wat wel op de pagina staat maar niet in de antwoorden: maak het makkelijker te vinden."
       },
       "readBy": "{agents, plural, one {# agent} other {# agents}} lazen {prompts, plural, one {# prompt} other {# prompts}} op {platforms, plural, one {# AI-platform} other {# AI-platforms}}.",
       "byAgents": "{count, plural, one {Eén agent nam al die beslissingen.} other {Die beslissingen kwamen van # verschillende agents.}}",
@@ -24511,6 +24521,12 @@
         "high": "Effect: groot",
         "medium": "Effect: gemiddeld",
         "low": "Effect: klein"
+      },
+      "page": {
+        "missing": "Niet op deze pagina: {needs}. Voeg het toe, mits het klopt.",
+        "no": "Volgens deze pagina hebt u dit niet: {needs}.",
+        "unsure": "We weten niet zeker of deze pagina het zegt: {needs}. Kijk zelf.",
+        "yes": "Staat al op deze pagina: {needs}. Maak het makkelijker te vinden."
       }
     },
     "compare": {
@@ -24601,12 +24617,14 @@
         "pageCited": "AI gebruikt hier al een pagina van u. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} weten we niet of die erop staat.",
         "pageFits": "U hebt een pagina die bij deze Prompt past. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} van AI weten we niet of die erop staat.",
         "article": "Van {count, plural, one {de # pagina} other {de # pagina’s}} die we van uw site kennen, past er geen bij deze Prompt.",
-        "sources": "{share} van de sites die deze antwoorden citeren zijn forums, blogs, media en dergelijke."
+        "sources": "{share} van de sites die deze antwoorden citeren zijn forums, blogs, media en dergelijke.",
+        "pageRead": "We hebben deze pagina gelezen. {count, plural, one {# ding waar klanten naar zoeken staat} other {# dingen waar klanten naar zoeken staan}} er niet op."
       },
       "page": {
         "add": "Voeg dit toe aan deze pagina:",
         "unchecked": "De Site-audit heeft deze pagina niet gecontroleerd. Kijk eerst wat er al op staat.",
-        "none": "We vonden geen pagina van u die bij deze Prompt past."
+        "none": "We vonden geen pagina van u die bij deze Prompt past.",
+        "read": "We hebben deze pagina gelezen:"
       },
       "article": {
         "topic": "Eén artikel kan de {count} Prompts beantwoorden die u in dit onderwerp volgt. Schrijf er niet één per vraag.",
@@ -24623,7 +24641,9 @@
         "sectionsHelp": "Dit zijn de letterlijke zoekopdrachten van AI. Maak van elk een kop die een mens zou lezen.",
         "faq": "Vragen en antwoorden",
         "faqHelp": "Wat mensen daarna vragen. Beantwoord elke vraag in een paar zinnen.",
-        "none": "Voor zover we weten hoeft er niets bij."
+        "none": "Voor zover we weten hoeft er niets bij.",
+        "missing": "Niet op deze pagina",
+        "missingHelp": "Waar klanten naar zoeken en wat de pagina niet zegt. Voeg alleen toe wat klopt."
       },
       "draft": {
         "page": "Concept voorbereiden",

@@ -37,7 +37,7 @@ const { getAnswerPath } = await import('./simulation-path');
 
 const BRAND = '22222222-2222-4222-8222-222222222222';
 const PROMPT = '11111111-1111-4111-8111-111111111111';
-const ASK = { platforms: ['chatgpt-web'], gone: [] };
+const ASK = { platforms: ['chatgpt-web'], gone: [], read: [] };
 const answer = {
   platform: 'chatgpt-web',
   mention_count: 0,
@@ -89,6 +89,21 @@ it('reads the brand’s stored answers and pages, each limited to the brand', as
     const key = { prompts: 'prompt_sets.brand_id', brands: 'id' }[table] ?? 'brand_id';
     expect(calls, table).toContainEqual(['eq', key, BRAND]);
   }
+});
+
+it('takes what the simulation read of a page', async () => {
+  const says = { yes: [], no: [], missing: ['Vegan'], unsure: [] };
+  db.tables.prompt_results[0] = [
+    {
+      ...(db.tables.prompt_results[0] as object[])[0],
+      citations: [{ url: 'https://shop.example/a' }],
+    },
+  ] as never;
+  const path = await getAnswerPath(BRAND, PROMPT, {
+    ...ASK,
+    read: [{ url: 'https://shop.example/a', says }],
+  });
+  expect(path?.page).toMatchObject({ url: 'https://shop.example/a', says });
 });
 
 it('reads nothing when it is off or an id is not one', async () => {

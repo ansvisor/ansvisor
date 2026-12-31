@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 
 const { prepareAnswer, withoutLinks } = await import('./answer-body.js');
-const { comparablePrice, readAnswer, readingJob, readModelId, toReadings } =
-  await import('./read-answer.js');
+const { readModelId } = await import('./ask-model.js');
+const { comparablePrice, readAnswer, readingJob, toReadings } = await import('./read-answer.js');
 
 const own = { id: 'own', brandName: 'Kuzeyli', aliases: [], domains: ['kuzeyli.example'] };
 const rivals = [{ id: 'r1', name: 'Dorukan', domain: 'dorukan.example' }];
@@ -202,7 +202,7 @@ describe('readAnswer', () => {
   it('sends the needs, the question and the masked answer, and no name of ours', async () => {
     const call = vi.fn().mockResolvedValue({ object: { brands: [] }, usage: { inputTokens: 1 } });
     const { brands } = await readAnswer(jobOf(shop), { modelId: 'anthropic/x', call });
-    const [, schema, prompt] = call.mock.calls[0];
+    const [{ schema, prompt }] = call.mock.calls[0];
     expect(prompt).toContain('n1: Kara ve suya uygun');
     expect(prompt).toContain('<always>Brand A, Brand B</always>');
     expect(prompt).not.toMatch(/Kuzeyli|Dorukan/);

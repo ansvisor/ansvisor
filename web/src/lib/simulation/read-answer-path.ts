@@ -13,6 +13,7 @@ import {
   type SitePage,
 } from './answer-path';
 import type { StoredAnswer } from './next-questions';
+import type { ReadPage } from './page-facts';
 import { daysAgo, must, readNextQuestions, readStandings } from './read-next-questions';
 
 /** Answers read: a month of every platform, several times a day. */
@@ -32,7 +33,7 @@ export async function readAnswerPath(
   supabase: SupabaseClient,
   brandId: string,
   promptId: string,
-  { platforms, gone }: { platforms: string[] | null; gone: string[] },
+  { platforms, gone, read }: { platforms: string[] | null; gone: string[]; read: ReadPage[] },
 ): Promise<AnswerPath | null> {
   const [found, brand, domains, rivals, answersRead, pagesRead, auditsRead] = await Promise.all([
     supabase
@@ -126,6 +127,7 @@ export async function readAnswerPath(
     sitePages: (must(pagesRead) ?? []) as SitePage[],
     audited: [...audited.values()].filter((p) => p.terms.size > 0),
     gone,
+    read,
     siteType: brandSiteType(must(brand)),
     ...own,
     roles,

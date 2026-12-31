@@ -1381,6 +1381,27 @@ it.each([
   expect(card).toContain(words.split('. ')[0]);
 });
 
+it('tells what the page itself says of what the answers leave out', async () => {
+  const facts = [
+    { need: 'Waterproof', says: 'yes', quote: 'Keeps water out' },
+    { need: 'Light', says: 'missing' },
+    { need: 'Warm', says: 'unsure' },
+  ];
+  const pages = [{ url: 'https://www.shop.example/trail', answers: 3, state: 'read', facts }];
+  const page = { ...ROWS[0].page, unmet: [], unsaid: ['Waterproof', 'Light', 'Warm'], pages };
+  await show({ outcome: results([{ ...ROWS[0], page } as never]) });
+  const jobs = container.querySelector('[data-card]')!.textContent!;
+  expect(jobs).toContain("Not on this page: Light. Add it, as long as it's true.");
+  expect(jobs).toContain('Already on this page: Waterproof.');
+  expect(jobs).toContain("We couldn't tell whether this page says it: Warm.");
+  expect(jobs).not.toContain('Check whether this page says it clearly.');
+  await press('Your pages');
+  const card = [...container.querySelectorAll('[data-card]')][1].textContent!;
+  expect(card).toMatch(/LightNot on the page.*WarmNot sure.*WaterproofKeeps water outOn the page/);
+  expect(card).toContain("Add what isn't on the page");
+  expect(card).not.toContain("Is what's left out on your page?");
+});
+
 describe('the way into the answers', () => {
   const KEY = '11111111-1111-4111-8111-111111111111';
   const missed = (id: string, platform: string, named: number, tell: 'mentioned' | 'absent') =>
@@ -1421,12 +1442,23 @@ describe('the way into the answers', () => {
     await press('See how');
   };
 
+  it('adds to a page the simulation read what it was read to lack', async () => {
+    const says = { yes: ['Dry'], no: [], missing: ['Lightweight'], unsure: ['Repairs'] };
+    await open({ page: { ...PATH.page, says } });
+    expect(text()).toContain("We read this page. 1 thing customers look for isn't on it.");
+    expect(text()).toContain('Lightweight');
+    expect(text()).toContain("We couldn't tell whether this page says it: Repairs.");
+    expect(text()).toContain('Already on this page: Dry.');
+    expect(text()).toContain('Not on this page');
+  });
+
   it('opens from the prompts that leave the brand out, and says what is known', async () => {
     await open();
     expect(path.getAnswerPath).toHaveBeenCalledTimes(1);
     expect(path.getAnswerPath).toHaveBeenCalledWith('b1', KEY, {
       platforms: ['chatgpt-web', 'gemini-web'],
       gone: [],
+      read: [],
     });
     expect(text()).toMatch(/ChatGPT.* doesn't name you here\. .*Gemini.* only mentions you/);
     expect(text()).toContain("You're not there");
@@ -1649,6 +1681,7 @@ describe('the journey map', () => {
     expect(path.getAnswerPath).toHaveBeenCalledWith('b1', 'p1', {
       platforms: ['chatgpt-web'],
       gone: [],
+      read: [],
     });
     expect(text()).toContain("ChatGPT doesn't name you here.");
     await press('Back');

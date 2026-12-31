@@ -15,6 +15,7 @@ import {
   type Standing,
   type StoredAnswer,
 } from './next-questions';
+import type { NeedsBySays, ReadPage } from './page-facts';
 import type { ResultRow } from './results';
 
 /**
@@ -76,7 +77,14 @@ export interface AnswerPath {
   /** Pages Site Audit has checked, and those known of the site. */
   checked: number;
   known: number;
-  page: { url: string; title: string | null; cited: boolean; checked: boolean } | null;
+  page: {
+    url: string;
+    title: string | null;
+    cited: boolean;
+    checked: boolean;
+    /** What it says of the things customers look for, where the simulation read it. */
+    says?: NeedsBySays;
+  } | null;
   links: { reader: PathReader; url: string; title: string }[];
   sources: PathSource[];
   /** Percent of the citations that went to the kinds of site listed; null with too few. */
@@ -111,6 +119,8 @@ export interface PathInput {
   audited: AuditedPage[];
   /** Addresses the last simulation didn't find. */
   gone: string[];
+  /** Those it read. */
+  read: ReadPage[];
   siteType: SiteType;
   brandDomains: string[];
   competitorDomains: string[];
@@ -321,6 +331,7 @@ export function answerPath(input: PathInput): AnswerPath {
       p.cited > 0 || carries(new Set(wordStems(p.title ?? '').map((w) => w.stem)), promptStems),
   );
   const outline = best && audited.find((p) => pageKey(p.url) === best.key);
+  const says = best && input.read.find((p) => pageKey(p.url) === best.key)?.says;
 
   const searches = searchesOf(answers).map(({ text: query, answers: count }): PathSearch => {
     const stems = stemsOf(query);
@@ -357,7 +368,13 @@ export function answerPath(input: PathInput): AnswerPath {
   }
 
   const page = best
-    ? { url: best.url, title: best.title, cited: best.cited > 0, checked: Boolean(outline) }
+    ? {
+        url: best.url,
+        title: best.title,
+        cited: best.cited > 0,
+        checked: Boolean(outline ?? says),
+        ...(says && { says }),
+      }
     : null;
   return {
     prompt,
@@ -395,13 +412,17 @@ function moveOf({
 }): PathMove | null {
   if (answers < LEAST_ANSWERS) return null;
   if (sourceShare !== null && sourceShare >= 50 && sources.length > 1) return 'sources';
-  if (page) return missingOn({ page, searches }).length ? 'page' : null;
+  if (page) return toAdd({ page, searches }).length ? 'page' : null;
   return siteKnown ? 'article' : null;
 }
 
-/** The searches the page doesn't carry, or may not. */
-export const missingOn = ({ page, searches }: Pick<AnswerPath, 'page' | 'searches'>) =>
-  page ? searches.filter((s) => s.place !== 'here') : searches;
+/**
+ * What the page should get. One the simulation read is known by what it says;
+ * any other by the words of AI's searches it doesn't carry, or may not.
+ */
+export const toAdd = ({ page, searches }: Pick<AnswerPath, 'page' | 'searches'>): string[] =>
+  page?.says?.missing ??
+  (page ? searches.filter((s) => s.place !== 'here') : searches).map((s) => s.query);
 
 /** The searches not found on any page, of those that could be looked for. */
 export function siteGaps(searches: PathSearch[]) {

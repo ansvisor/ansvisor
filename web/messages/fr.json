@@ -24123,7 +24123,7 @@
       "promptAt": "Prompt {number} sur {total}",
       "page": {
         "title": "Votre page dans les réponses",
-        "help": "Ce que les réponses disent et omettent est lu dans les réponses de l’IA, pas sur votre page.",
+        "help": "Ce que les réponses disent et omettent est lu dans les réponses de l’IA. Ce que dit votre page est lu sur votre page.",
         "unread": "Nous n’avons pas pu lire cette page pendant la simulation.",
         "gone": "Cette page était introuvable pendant la simulation. Vérifiez son adresse.",
         "cited": "{platform} a cité cette page dans {count} réponses sur {total}",
@@ -24135,7 +24135,17 @@
         "notNamed": "Les réponses ne vous citent pas.",
         "best": "Si les réponses disaient que vous avez tout cela et que l’IA vous recommandait",
         "bestHelp": "C’est un essai, pas une promesse : c’est l’IA qui écrit les réponses. Le prix n’est pas compté, car son effet dépend du montant.",
-        "check": "Ce qui manque figure-t-il sur votre page ? Sinon, ajoutez-le, à condition que ce soit vrai."
+        "check": "Ce qui manque figure-t-il sur votre page ? Sinon, ajoutez-le, à condition que ce soit vrai.",
+        "read": "Ce que votre page en dit",
+        "readHelp": "Nous avons lu les pages ci-dessus lors de la simulation. « Pas sur la page » signifie que nous l’avons lue en entier sans le trouver. « Pas sûr » signifie que nous n’avons pas pu trancher : vérifiez vous-même.",
+        "says": {
+          "yes": "Sur la page",
+          "no": "La page dit non",
+          "missing": "Pas sur la page",
+          "unsure": "Pas sûr"
+        },
+        "add": "Ajoutez ce qui n’est pas sur la page, à condition que ce soit vrai.",
+        "clearer": "Ce qui est sur la page mais pas dans les réponses : rendez-le plus facile à trouver."
       },
       "readBy": "{agents, plural, one {# agent} other {# agents}} ont lu {prompts, plural, one {# prompt} other {# prompts}} sur {platforms, plural, one {# plateforme d’IA} other {# plateformes d’IA}}.",
       "byAgents": "{count, plural, one {Toutes ces décisions viennent d’un seul agent.} other {Ces décisions viennent de # agents différents.}}",
@@ -24515,6 +24525,12 @@
         "high": "Effet : fort",
         "medium": "Effet : moyen",
         "low": "Effet : faible"
+      },
+      "page": {
+        "missing": "Pas sur cette page : {needs}. Ajoutez-le, à condition que ce soit vrai.",
+        "no": "Selon cette page, vous n’avez pas ceci : {needs}.",
+        "unsure": "Nous ne savons pas si cette page le dit : {needs}. Vérifiez vous-même.",
+        "yes": "Déjà sur cette page : {needs}. Rendez-le plus facile à trouver."
       }
     },
     "compare": {
@@ -24605,12 +24621,14 @@
         "pageCited": "L’IA utilise déjà une de vos pages ici. Nous ne savons pas si {count, plural, one {# de ses recherches y figure} other {# de ses recherches y figurent}}.",
         "pageFits": "Vous avez une page qui convient à ce prompt. Nous ne savons pas si {count, plural, one {# recherche de l’IA y figure} other {# recherches de l’IA y figurent}}.",
         "article": "Parmi {count, plural, one {la # page connue} other {les # pages connues}} de votre site, aucune ne convient à ce prompt.",
-        "sources": "{share} des sites cités par ces réponses sont des forums, des blogs, des publications et autres sites du même genre."
+        "sources": "{share} des sites cités par ces réponses sont des forums, des blogs, des publications et autres sites du même genre.",
+        "pageRead": "Nous avons lu cette page. Il y manque {count, plural, one {# élément que les clients recherchent} other {# éléments que les clients recherchent}}."
       },
       "page": {
         "add": "Ajoutez ceci à cette page :",
         "unchecked": "L’Audit du site n’a pas vérifié cette page. Regardez d’abord ce qu’elle contient déjà.",
-        "none": "Nous n’avons trouvé aucune de vos pages qui convienne à ce prompt."
+        "none": "Nous n’avons trouvé aucune de vos pages qui convienne à ce prompt.",
+        "read": "Nous avons lu cette page :"
       },
       "article": {
         "topic": "Un seul article peut répondre aux {count} prompts que vous suivez sur ce sujet. N’en écrivez pas un par question.",
@@ -24627,7 +24645,9 @@
         "sectionsHelp": "Ce sont les recherches de l’IA telles quelles. Faites de chacune un titre qu’une personne lirait.",
         "faq": "Questions et réponses",
         "faqHelp": "Ce que les gens demandent ensuite. Répondez à chacune en quelques phrases.",
-        "none": "Nous ne voyons rien à ajouter."
+        "none": "Nous ne voyons rien à ajouter.",
+        "missing": "Pas sur cette page",
+        "missingHelp": "Ce que les clients recherchent et que la page ne dit pas. N’ajoutez que ce qui est vrai."
       },
       "draft": {
         "page": "Préparer le brouillon",

@@ -60,6 +60,7 @@ const askOf = ({ prompt, platforms }: JourneyQuestion): PathAsk => ({
   promptId: prompt!.id,
   platforms: platforms.map((p) => p.id),
   gone: [],
+  read: [],
 });
 
 /**

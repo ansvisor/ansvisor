@@ -24098,7 +24098,7 @@
       "promptAt": "Prompt {number} of {total}",
       "page": {
         "title": "Your page in the answers",
-        "help": "What the answers say and leave out is read from the AI answers, not from your page.",
+        "help": "What the answers say and leave out is read from the AI answers. What your page says is read from your page.",
         "unread": "We couldn't read this page when the simulation ran.",
         "gone": "This page wasn't found when the simulation ran. Check its address.",
         "cited": "{platform} cited this page in {count} of {total} answers",
@@ -24110,7 +24110,17 @@
         "notNamed": "The answers don't name you.",
         "best": "If the answers said you have all of this and AI recommended you",
         "bestHelp": "This is a try, not a promise: AI writes the answers. A price isn't counted, as its effect depends on the amount.",
-        "check": "Is what's left out on your page? If not, add it, as long as it's true."
+        "check": "Is what's left out on your page? If not, add it, as long as it's true.",
+        "read": "What your page says about these",
+        "readHelp": "We read the pages above when the simulation ran. “Not on the page” means we read all of it and didn't find it. “Not sure” means we couldn't tell, so check it yourself.",
+        "says": {
+          "yes": "On the page",
+          "no": "The page says no",
+          "missing": "Not on the page",
+          "unsure": "Not sure"
+        },
+        "add": "Add what isn't on the page, as long as it's true.",
+        "clearer": "What is on the page but not in the answers: make it easier to find."
       },
       "readBy": "{agents, plural, one {# agent} other {# agents}} read {prompts, plural, one {# prompt} other {# prompts}} on {platforms, plural, one {# AI platform} other {# AI platforms}}.",
       "byAgents": "{count, plural, one {One agent made all of those decisions.} other {Those decisions came from # different agents.}}",
@@ -24490,6 +24500,12 @@
         "high": "Effect: high",
         "medium": "Effect: medium",
         "low": "Effect: low"
+      },
+      "page": {
+        "missing": "Not on this page: {needs}. Add it, as long as it's true.",
+        "no": "This page says you don't have this: {needs}.",
+        "unsure": "We couldn't tell whether this page says it: {needs}. Check it yourself.",
+        "yes": "Already on this page: {needs}. Make it easier to find."
       }
     },
     "compare": {
@@ -24580,12 +24596,14 @@
         "pageCited": "AI already uses a page of yours here. {count, plural, one {# of its searches isn't} other {# of its searches aren't}} known to be on it.",
         "pageFits": "You have a page that fits this prompt. {count, plural, one {# of AI's searches isn't} other {# of AI's searches aren't}} known to be on it.",
         "article": "Of the {count, plural, one {# page} other {# pages}} we know on your site, none fits this prompt.",
-        "sources": "{share} of the sites these answers cite are forums, blogs, publications and the like."
+        "sources": "{share} of the sites these answers cite are forums, blogs, publications and the like.",
+        "pageRead": "We read this page. {count, plural, one {# thing customers look for isn't} other {# things customers look for aren't}} on it."
       },
       "page": {
         "add": "Add these to this page:",
         "unchecked": "Site Audit hasn't checked this page. See first which of these it already has.",
-        "none": "We found no page of yours that fits this prompt."
+        "none": "We found no page of yours that fits this prompt.",
+        "read": "We read this page:"
       },
       "article": {
         "topic": "One article can answer the {count} prompts you track in this topic. Don't write one for each question.",
@@ -24602,7 +24620,9 @@
         "sectionsHelp": "These are AI's searches as they were. Turn each into a heading a person would read.",
         "faq": "Questions and answers",
         "faqHelp": "What people ask next. Answer each in a few sentences.",
-        "none": "There is nothing to add that we know of."
+        "none": "There is nothing to add that we know of.",
+        "missing": "Not on this page",
+        "missingHelp": "What customers look for and the page doesn't say. Add only what is true."
       },
       "draft": {
         "page": "Prepare the draft",

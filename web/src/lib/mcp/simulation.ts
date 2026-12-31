@@ -7,6 +7,7 @@ import type { McpAuthContext } from '@/lib/mcp-auth';
 import type { AnswerPath } from '@/lib/simulation/answer-path';
 import type { HistoryPage } from '@/lib/simulation/history';
 import { journeyQuery, type JourneyResult, type JourneySide } from '@/lib/simulation/journey';
+import { readPages } from '@/lib/simulation/page-facts';
 import { readAnswerPath } from '@/lib/simulation/read-answer-path';
 import { readJourney } from '@/lib/simulation/read-journey';
 import type { ResultRow, ResultStage, SimulationResults } from '@/lib/simulation/results';
@@ -120,7 +121,17 @@ function platformResult(row: ResultRow) {
       : null,
     main_reason: row.reason ? wordedReason(t, row.reason) : null,
     own_page: page
-      ? { url: page.url, ...(page.state === 'gone' ? { note: "It didn't open." } : {}) }
+      ? {
+          url: page.url,
+          ...(page.state === 'gone' ? { note: "It didn't open." } : {}),
+          // Its own words aren't passed on: they are a website's.
+          ...(page.facts && {
+            says: page.facts.map(({ need, says }) => ({
+              need,
+              page: t(`results.page.says.${says}`),
+            })),
+          }),
+        }
       : null,
   };
 }
@@ -221,6 +232,7 @@ export async function getAnswerPathFor(
   const path = await readAnswerPath(client(), brandId, promptId, {
     platforms: rows.length ? rows.map((r) => r.platform) : null,
     gone: rows.flatMap((r) => r.page.pages.flatMap((p) => (p.state === 'gone' ? [p.url] : []))),
+    read: readPages(rows),
   });
   return (
     path && {
