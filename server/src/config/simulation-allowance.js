@@ -4,9 +4,8 @@
  * for the staff's page, held to this by its test.
  */
 export const MONTHLY_SIMULATED_PROMPTS = {
-  // Proposed, not decided yet.
-  starter: 20,
-  growth: 100,
+  starter: 10,
+  growth: 50,
   // Set for each customer by Ansvisor staff.
   enterprise: 0,
   agency_10: 250,
