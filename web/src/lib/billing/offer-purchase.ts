@@ -161,7 +161,7 @@ export async function openPaidOffer(
 
   const { data: org, error: readError } = await supabaseAdmin
     .from('organizations')
-    .select('id, plan_overrides, automation_settings, prompt_writing')
+    .select('id, subscription_status, plan_overrides, automation_settings, prompt_writing')
     .eq('id', orgId)
     .eq('stripe_customer_id', customerId)
     .maybeSingle();
