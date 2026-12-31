@@ -320,7 +320,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ]);
   // A handed-over account's trial: its days start with the customer's first
   // visit, and end here once they are over (lib/hand-over-settle.ts).
-  const settled = isCloud() && !staff ? await settleHandOver(profile.organization_id, orgRow) : null;
+  const settled =
+    isCloud() && !staff ? await settleHandOver(profile.organization_id, orgRow) : null;
   const org = orgRow && settled ? { ...orgRow, ...settled } : orgRow;
   const handOver = isCloud() && org?.plan === 'enterprise' ? handOverOf(org.plan_overrides) : null;
   // Kept closed by staff: nothing of it opens, whoever comes.

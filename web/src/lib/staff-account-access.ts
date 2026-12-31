@@ -83,7 +83,9 @@ const PRESET = Object.fromEntries(TRIAL_RIGHTS.map((r) => [r.key, r.preset])) as
 
 /** The access as the card sends it; null when anything isn't right. */
 export function parseAccess(input: unknown): AccountAccess | null {
-  const { level, rights, closed, days } = (input ?? {}) as Partial<Record<keyof AccountAccess, unknown>>;
+  const { level, rights, closed, days } = (input ?? {}) as Partial<
+    Record<keyof AccountAccess, unknown>
+  >;
   if (!(ACCESS_LEVELS as readonly unknown[]).includes(level)) return null;
   if (!Array.isArray(closed) || !closed.every((c) => TRIAL_CLOSED.includes(c))) return null;
   if (!rights || typeof rights !== 'object') return null;
@@ -211,7 +213,8 @@ function accessValues(
     };
   }
   if (level === 'full' && !was) {
-    const { handOver: _left, ...own } = before;
+    const own = { ...before };
+    delete own.handOver;
     return {
       plan_overrides: Object.keys(own).length > 0 ? own : null,
       automation_settings: row.automation_settings,
