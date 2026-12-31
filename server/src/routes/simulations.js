@@ -80,7 +80,7 @@ const router = Router();
 const unit = z
   .string()
   .max(60)
-  .refine((id) => id.includes('@') && z.uuid().safeParse(readUnit(id).promptId).success);
+  .refine((id) => id.includes('@') && z.guid().safeParse(readUnit(id).promptId).success);
 
 const setupBody = z.object({
   prompts: z.array(unit).min(1).max(PROMPT_LIMIT),
@@ -112,7 +112,7 @@ const downloadQuery = z.object({ from: z.coerce.number().int().min(0).max(1e6).d
 
 const historyQuery = z.object({
   search: z.string().max(200).default(''),
-  topic: z.uuid().optional(),
+  topic: z.guid().optional(),
   from: z.coerce.number().int().min(0).max(1e6).default(0),
   limit: z.coerce.number().int().min(1).max(HISTORY_MOST).default(HISTORY_PAGE),
 });
@@ -125,13 +125,13 @@ const many = (item) =>
     .transform((value) => [value ?? []].flat());
 const journeyQuery = z.object({
   text: many(z.string().max(500)),
-  prompt: many(z.uuid()),
+  prompt: many(z.guid()),
   region: z.string().max(20).default(''),
 });
 
 /** A row's id from the path; one that is no uuid is no row. */
 function rowId(req) {
-  const id = z.uuid().safeParse(req.params.id);
+  const id = z.guid().safeParse(req.params.id);
   if (!id.success) throw Object.assign(new Error('Not found'), { code: 'not_found', status: 404 });
   return id.data;
 }
@@ -271,7 +271,9 @@ router.get('/:brandId/history', async (req, res) => {
 
 router.get('/:brandId/history/prompts', async (req, res) => {
   try {
-    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+    const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, {
+      columns: 'region',
+    });
     return res.json(await readTriedPrompts(brand));
   } catch (error) {
     return fail(req, res, error, 'simulation prompts read error');
@@ -295,7 +297,7 @@ router.get('/:brandId/journey', async (req, res) => {
 router.get('/:brandId/predictions/:id', async (req, res) => {
   try {
     const { brand } = await assertBrandAccess(req.params.brandId, req.user.id, { columns: 'name' });
-    const found = z.uuid().safeParse(req.params.id).success
+    const found = z.guid().safeParse(req.params.id).success
       ? await readPrediction(brand, req.params.id)
       : null;
     return found

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   NO_FILTERS,
   byPrompt,
+  canPick,
   defaultPlatforms,
   byDone,
   fillWith,
@@ -9,6 +10,7 @@ import {
   firstPick,
   emptyGroup,
   pickFrom,
+  readablePlatforms,
   readersOf,
   sourcePrompts,
   standingLine,
@@ -99,8 +101,24 @@ describe('prompts with a result', () => {
   });
 
   it('come last when all are picked', () => {
-    expect([...fillWith(new Set(), prompts, 2)]).toEqual(['new', 'newer']);
-    expect(fillWith(new Set(['old']), prompts, 5).size).toBe(3);
+    expect([...fillWith(new Set(), prompts, ALL, 2)]).toEqual(['new', 'newer']);
+    expect(fillWith(new Set(['old']), prompts, ALL, 5).size).toBe(3);
+  });
+
+  it('are never ticked without an answer to read, not even again after a run', () => {
+    const silent = prompt('silent', { standing: {} });
+    const elsewhere = prompt('elsewhere', { standing: { 'grok-web': 'named' } });
+    const all = [...prompts, silent, elsewhere];
+    const before = { ...chosen, prompts: ids(all) };
+    const open = (again: boolean) => firstPick(setup({ prompts: all, chosen: before }), ALL, again);
+    expect(open(false)).toEqual(['new', 'newer']);
+    expect(open(true)).toEqual(['old', 'new', 'newer']);
+    expect([...fillWith(new Set(), all, ALL, 50)]).toEqual(['new', 'newer', 'old']);
+    expect([silent, elsewhere].map(canPick)).toEqual([false, true]);
+    expect(readablePlatforms(['chatgpt-web', 'google-aio', 'grok-web'], all)).toEqual([
+      'chatgpt-web',
+      'grok-web',
+    ]);
   });
 
   it('can be listed alone', () => {
@@ -199,9 +217,9 @@ describe('a prompt in several countries', () => {
   });
 
   it('is picked once by “all”: the country the list is narrowed to, else the main one', () => {
-    expect([...fillWith(new Set(), all, 50)]).toEqual(['a@TR', 'b@FR']);
+    expect([...fillWith(new Set(), all, ALL, 50)]).toEqual(['a@TR', 'b@FR']);
     const germany = filterPrompts(all, { ...NO_FILTERS, region: 'DE' }, ALL);
-    expect([...fillWith(new Set(), germany, 50)]).toEqual(['a@DE']);
+    expect([...fillWith(new Set(), germany, ALL, 50)]).toEqual(['a@DE']);
   });
 
   it('is one line of the list, the main country first', () => {

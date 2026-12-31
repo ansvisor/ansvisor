@@ -244,7 +244,8 @@ it('opens ready to start, on the prompts closest to a purchase', async () => {
   await press('Start');
   expect(actions.startSimulation).toHaveBeenCalledWith('b1', {
     prompts: ['p2@', 'p1@'],
-    platforms: ['chatgpt-web', 'gemini-web'],
+    // Gemini has no answers to them.
+    platforms: ['chatgpt-web'],
     customers: 100,
     personasOff: [],
   });
@@ -309,6 +310,24 @@ it('starts nothing without a prompt or a platform', async () => {
   expect(text()).toContain('Pick at least one prompt.');
   await step('Check it');
   expect(button('Start')!.disabled).toBe(true);
+});
+
+it('lets nobody pick a prompt or a platform without answers', async () => {
+  const chosen = {
+    prompts: ['p1@', 'silent@'],
+    platforms: ['chatgpt-web', 'gemini-web'],
+    customers: 100,
+    personasOff: [],
+  };
+  const prompts = [prompt('p1'), prompt('silent', { standing: {} })];
+  await show({ data: setup({ prompts, chosen }) });
+  const boxes = [...container.querySelectorAll<HTMLElement>('li [role="checkbox"]')];
+  expect(boxes.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+  expect(boxes.map((b) => b.hasAttribute('data-disabled'))).toEqual([false, true]);
+  await step('AI platforms');
+  expect(text()).toContain('1 platform');
+  expect(button('Gemini')!.disabled).toBe(true);
+  expect(button('Gemini')!.textContent).toContain('No answers yet');
 });
 
 it('picks no more than the limit', async () => {
@@ -646,7 +665,7 @@ describe('the month’s prompts', () => {
 
   it('keep a start back when fewer are left than picked, or none', async () => {
     const chosen = {
-      prompts: ['p1', 'p2'],
+      prompts: ['p1@', 'p2@'],
       platforms: ['chatgpt-web'],
       customers: 100,
       personasOff: [],
@@ -670,7 +689,12 @@ describe('the month’s prompts', () => {
 
   it('are said to be short when another brand took them meanwhile', async () => {
     actions.startSimulation.mockResolvedValue({ ok: false, failure: 'limit' });
-    const chosen = { prompts: ['p1'], platforms: ['chatgpt-web'], customers: 100, personasOff: [] };
+    const chosen = {
+      prompts: ['p1@'],
+      platforms: ['chatgpt-web'],
+      customers: 100,
+      personasOff: [],
+    };
     await show({ data: setup({ chosen, allowance: month(9) }), latest: run({ status: 'failed' }) });
     await press('Start');
     expect(text()).toContain("doesn't have enough prompts left this month");
@@ -903,6 +927,31 @@ it('opens one result: whom they chose, why not the brand, and what the answers s
   expect(actions.getSimulationPrediction).toHaveBeenLastCalledWith('b1', 'x2');
   await press('Back');
   expect(text()).toContain('Strongest competitor');
+});
+
+it('adds the rarest reasons up, so that the list comes to everyone', async () => {
+  const keys = ['absent', 'unseen', 'opinion', 'unsaid', 'unmet', 'over', 'taste', 'must'] as const;
+  const reasons = keys.map((key, i) => ({ key, needId: 'n1', count: 10 - i }));
+  const open = async (count: number) => {
+    const some = reasons.slice(0, count);
+    const why = { missed: some.reduce((sum, r) => sum + r.count, 0), reasons: some };
+    actions.getSimulationPrediction.mockResolvedValue({
+      ok: true,
+      prediction: { ...detail, why },
+    });
+    await show({ outcome: results([row('x1')]) });
+    await press('20%');
+  };
+  await open(8);
+  expect(text()).toContain('Waterproof: more than they would pay');
+  expect(text()).not.toContain('Personal taste');
+  expect(text()).toContain('Other reasons7');
+  await act(async () => root.unmount());
+  root = createRoot(container);
+  // A single one left keeps its own words.
+  await open(7);
+  expect(text()).toContain('Personal taste4');
+  expect(text()).not.toContain('Other reasons');
 });
 
 it('says so where a price is not in the money of the country', async () => {
@@ -1805,6 +1854,7 @@ describe('a prompt in several countries', () => {
     await act(async () => boxes[1].click());
     expect(text()).toContain('3 of 20 prompts picked');
     expect(text()).toContain('Prompts: 2. Counted once for each country: 3.');
+    expect(text()).toContain('2 prompts, counts as 3');
     await step('Check it');
     expect(text()).toContain('Türkiye (2), Germany (1)');
     expect(text()).toContain('100 agents will read the answers to 2 prompts.');

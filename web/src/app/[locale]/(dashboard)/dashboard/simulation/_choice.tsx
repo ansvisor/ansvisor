@@ -6,11 +6,13 @@ import { cn } from '@/lib/utils';
 export function Choice({
   on,
   onClick,
+  disabled,
   className,
   children,
 }: {
   on: boolean;
   onClick: () => void;
+  disabled?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -19,9 +21,10 @@ export function Choice({
       type="button"
       aria-pressed={on}
       onClick={onClick}
+      disabled={disabled}
       className={cn(
-        'inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        on ? cn('border-transparent', GOLD_SELECTED) : 'hover:bg-muted',
+        'inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default disabled:opacity-60',
+        on ? cn('border-transparent', GOLD_SELECTED) : !disabled && 'hover:bg-muted',
         className,
       )}
     >

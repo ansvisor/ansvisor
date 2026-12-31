@@ -117,6 +117,15 @@ const answered = (prompt: SimulationPrompt, platforms: readonly string[]) =>
 export const hasAnswers = (prompt: SimulationPrompt, platforms: readonly string[]) =>
   answered(prompt, platforms).length > 0;
 
+/** The platforms with answers to any of these prompts: the others have nothing to read. */
+export const readablePlatforms = (
+  platforms: readonly string[],
+  prompts: readonly SimulationPrompt[],
+) => platforms.filter((id) => prompts.some((p) => p.standing[id]));
+
+/** Whether a prompt can be picked: it has answers from some platform. */
+export const canPick = (prompt: SimulationPrompt) => Object.keys(prompt.standing).length > 0;
+
 export const missedOn = (prompt: SimulationPrompt, platforms: readonly string[]) =>
   answered(prompt, platforms).filter((s) => s === 'missed').length;
 
@@ -197,7 +206,7 @@ export function pickFrom(
 /**
  * What the set-up opens with: what was chosen and has no result yet, all of it
  * after a run that failed, and before the first choice the ones closest to
- * buying.
+ * buying. Never one without answers: it would give nothing again.
  */
 export function firstPick(
   { chosen, prompts, limit }: SimulationSetup,
@@ -206,8 +215,10 @@ export function firstPick(
 ): string[] {
   if (!chosen?.prompts.length)
     return pickFrom(sourcePrompts('suggested', prompts, platforms), platforms, limit);
-  const done = new Set(prompts.flatMap((p) => (p.done ? [p.id] : [])));
-  return again ? chosen.prompts : chosen.prompts.filter((id) => !done.has(id));
+  const open = new Set(
+    prompts.flatMap((p) => ((again || !p.done) && hasAnswers(p, platforms) ? [p.id] : [])),
+  );
+  return chosen.prompts.filter((id) => open.has(id));
 }
 
 /** Each prompt of a list once: in its main country, else the first one listed. */
@@ -224,14 +235,16 @@ export function byPrompt(listed: readonly SimulationPrompt[]): SimulationPrompt[
   return [...groups.values()].map((of) => of.sort((a, b) => Number(b.main) - Number(a.main)));
 }
 
-/** Picks all of these, each prompt once, up to the limit: those without a result yet first. */
+/** Picks all of these with answers, each prompt once, up to the limit: those without a result yet first. */
 export function fillWith(
   picked: ReadonlySet<string>,
   listed: readonly SimulationPrompt[],
+  platforms: readonly string[],
   limit: number,
 ): Set<string> {
   const next = new Set(picked);
-  for (const { id } of oncePerPrompt(listed).sort((a, b) => Number(!!a.done) - Number(!!b.done)))
+  const readable = oncePerPrompt(listed).filter((p) => hasAnswers(p, platforms));
+  for (const { id } of readable.sort((a, b) => Number(!!a.done) - Number(!!b.done)))
     if (next.size < limit) next.add(id);
   return next;
 }

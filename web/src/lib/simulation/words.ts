@@ -28,6 +28,19 @@ export const changeText = (t: SimulationText, id: WhatIfId, needs: readonly Resu
     ? t(`whatIf.options.${id}`)
     : t('whatIf.options.need', { need: labelOf(needs, id.slice('need:'.length)) });
 
+/**
+ * The most common reasons, the others added up in one line of their own, so
+ * that the list always comes to everyone. A single one left keeps its words.
+ */
+export function topReasons<T extends { count: number }>(
+  reasons: readonly T[],
+  most: number,
+  missed: number,
+): { top: T[]; rest: number } {
+  const top = reasons.length === most + 1 ? [...reasons] : reasons.slice(0, most);
+  return { top, rest: missed - top.reduce((sum, r) => sum + r.count, 0) };
+}
+
 type Count = (n: number) => string;
 
 /** Who read what. */

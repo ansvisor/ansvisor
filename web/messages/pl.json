@@ -24045,6 +24045,7 @@
         "nobody": "Nie wybrali nikogo"
       },
       "whyHelp": "Każdy agent liczy się raz, według największej różnicy między Tobą a marką, którą wolał.",
+      "otherReasons": "Inne powody",
       "reasons": {
         "absent": "Odpowiedź Cię nie wymieniła",
         "unseen": "Przestali czytać, zanim do Ciebie dotarli",
@@ -24052,6 +24053,7 @@
         "opinion": "AI mocniej poleciła konkurenta",
         "unsaid": "{need}: odpowiedź nie mówi tego o Tobie",
         "unmet": "{need}: według odpowiedzi tego nie spełniasz",
+        "over": "{need}: więcej, niż chcą zapłacić",
         "taste": "Osobisty gust"
       },
       "facts": {
@@ -24429,6 +24431,7 @@
       "check": "Sprawdź",
       "made": "Powstaną po uruchomieniu",
       "promptCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}, liczy się jako {count, number}",
       "platformCount": "{count, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}}",
       "personaCount": "{count, plural, one {# persona} few {# persony} many {# person} other {# persony}}",
       "next": "Dalej: {step}",

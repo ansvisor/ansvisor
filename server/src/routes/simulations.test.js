@@ -112,6 +112,21 @@ it('starts a run on choices of its own once they are checked, and saves none', a
   expect(start).toHaveBeenCalledTimes(1);
 });
 
+it('takes ids written by hand, as the seed has them, and nothing that is no id', async () => {
+  const seeded = '88888888-8888-8888-8888-888888888801';
+  const get = async (path) =>
+    (await fetch(`http://127.0.0.1:${server.address().port}/b1/${path}`)).status;
+  history.mockResolvedValue({ rows: [] });
+  journey.mockResolvedValue({});
+  tried.mockResolvedValue([]);
+  expect(await get(`history?topic=${seeded}`)).toBe(200);
+  expect(await get(`journey?text=Which&prompt=${seeded}`)).toBe(200);
+  expect(await get('history?topic=no-id')).toBe(400);
+  // The list of prompts opens on the brand's own country.
+  expect(await get('history/prompts')).toBe(200);
+  expect(assertBrandAccess).toHaveBeenLastCalledWith('b1', 'u1', { columns: 'region' });
+});
+
 it('starts a run and answers at once', async () => {
   run.mockReturnValue(new Promise(() => {}));
   expect(await post()).toEqual([202, { runId: 'r1' }]);

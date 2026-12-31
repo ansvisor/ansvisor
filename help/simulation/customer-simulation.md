@@ -21,7 +21,7 @@ Pick where the prompts come from:
 - **What you miss** lists the prompts where a competitor is named and you aren't.
 - **Picked for you** lists up to 10, the ones closest to a purchase first.
 
-You can pick up to 50 prompts. A prompt without a recent answer has nothing to read, so it isn't ticked for you.
+You can pick up to 50 prompts. A prompt that says **No answers yet** has nothing to read, so it can't be ticked.
 
 ## Prompts tracked in several countries
 AI answers differ by country, so a prompt tracked in two countries is simulated in each one on its own. The list shows such a prompt with a line for each country. Only one is ticked for you: your brand's main country, or the first one if the prompt isn't tracked there. Tick the others if you want them. Each country counts as one prompt of the month, and the total shows before you start.
@@ -36,7 +36,7 @@ Each prompt says **Done**, with the date, or **Not done**. Use the buttons above
 The ready lists tick only prompts not done yet, so you don't try the same one twice by accident. You can still tick a done one by hand, for example after you changed a page. The line above the list then says how many were simulated before. **Select all** takes the ones not done first.
 
 ## Whose answers should be read?
-Only the AI platforms you track are listed. The simulation reads their answers from the last 7 days.
+Only the AI platforms you track are listed. The simulation reads their answers from the last 7 days. A platform with **No answers yet** to the prompts you picked can't be chosen.
 
 ## Which personas should read the answers?
 A persona is a kind of customer you have. An agent is one customer made from it: the same persona becomes many agents, each with a slightly different budget and patience.
@@ -114,7 +114,7 @@ When a simulation runs, AI also reads these pages on your own site. **What your 
 The last line shows how many agents would end up with you if the answers said all of it and the AI recommended you. It leaves out your price, and it is not a promise.
 
 ## Why agents didn't choose you
-Press a number to open it. You see whom the agents chose, the likely range, your page, and one main reason for each agent who didn't choose you, such as a need the answer doesn't mention about you. **What do the answers say of each brand?** puts you and your competitors side by side: how each is described, its place in the answer, its price, and each need as **Yes**, **No** or **Not said**. The card at the top moves to another prompt or AI platform.
+Press a number to open it. You see whom the agents chose, the likely range, your page, and one main reason for each agent who didn't choose you, such as a need the answer doesn't mention about you, or a price above what that agent would pay. **Other reasons** adds up the rarest ones. **What do the answers say of each brand?** puts you and your competitors side by side: how each is described, its place in the answer, its price, and each need as **Yes**, **No** or **Not said**. The card at the top moves to another prompt or AI platform.
 
 ## One agent's path
 In an opened result, **Agents one by one** shows every agent as a number, under what they did. Press a number to follow that agent: which brands the answer named, how it compared them on what matters to it, what it decided and what it does next. **See the whole answer** opens the real AI answer it read. **Previous** and **Next** move to another agent.

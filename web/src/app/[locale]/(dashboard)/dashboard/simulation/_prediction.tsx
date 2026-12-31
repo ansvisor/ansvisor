@@ -25,7 +25,7 @@ import {
   type ResultNeed,
   type ResultRow,
 } from '@/lib/simulation/results';
-import { reasonText } from '@/lib/simulation/words';
+import { reasonText, topReasons } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { PathCard, type PathRead } from './_answer-path';
 import { PeopleCard } from './_people';
@@ -42,7 +42,7 @@ import {
   usePrice,
 } from './_result-parts';
 
-/** Reasons shown: the rest are a handful of customers. */
+/** Reasons shown with their words: the rest are added up. */
 const REASONS = 6;
 
 /** One prediction in detail, read when it is opened. */
@@ -156,7 +156,16 @@ function Detail({
   const tAll = useTranslations('simulation');
   const percent = usePercent();
   const { stage, why, needs, brands } = detail;
-  const most = why?.reasons[0]?.count ?? 1;
+  const { top, rest } = topReasons(why?.reasons ?? [], REASONS, why?.missed ?? 0);
+  const lines = [
+    ...top.map((r) => ({
+      id: `${r.key}:${r.needId ?? ''}`,
+      text: reasonText(tAll, r, needs),
+      count: r.count,
+    })),
+    ...(rest > 0 ? [{ id: 'rest', text: t('otherReasons'), count: rest }] : []),
+  ];
+  const most = Math.max(1, ...lines.map((l) => l.count));
 
   return (
     <>
@@ -203,16 +212,16 @@ function Detail({
           hint={t('whyHelp')}
         >
           <ul className="@container space-y-2.5">
-            {why.reasons.slice(0, REASONS).map((reason) => (
-              <li key={`${reason.key}:${reason.needId ?? ''}`} className={BAR_ROW}>
-                <span className={BAR_LABEL}>{reasonText(tAll, reason, needs)}</span>
+            {lines.map((line) => (
+              <li key={line.id} className={BAR_ROW}>
+                <span className={BAR_LABEL}>{line.text}</span>
                 <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
                   <span
                     className="block h-full rounded-full bg-muted-foreground/40"
-                    style={{ width: `${(100 * reason.count) / most}%` }}
+                    style={{ width: `${(100 * line.count) / most}%` }}
                   />
                 </span>
-                <span className="text-end font-medium tabular-nums">{reason.count}</span>
+                <span className="text-end font-medium tabular-nums">{line.count}</span>
               </li>
             ))}
           </ul>

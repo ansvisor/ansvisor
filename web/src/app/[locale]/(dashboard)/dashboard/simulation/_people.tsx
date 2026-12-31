@@ -309,7 +309,11 @@ function Path({
                         {out && (
                           <span className="text-red-700 dark:text-red-400">
                             {' '}
-                            {t('ruledOut', { need: needOf(persona.must)?.label ?? '' })}
+                            {persona.must === priced?.id &&
+                            brand.price !== null &&
+                            customer.budget !== null
+                              ? tAll('results.reasons.over', { need: priced!.label })
+                              : t('ruledOut', { need: needOf(persona.must)?.label ?? '' })}
                           </span>
                         )}
                       </p>

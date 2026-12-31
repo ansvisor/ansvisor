@@ -25,7 +25,7 @@ export interface JourneyPrompt {
 
 /** The prompts a journey can start from: the tracked ones, by topic, each in its main country first. Throws when they can't be read. */
 export async function getJourneyPrompts(brandId: string): Promise<JourneyPrompt[]> {
-  if (!simulationEnabled() || !z.uuid().safeParse(brandId).success) return [];
+  if (!simulationEnabled() || !z.guid().safeParse(brandId).success) return [];
   const supabase = await createClient();
   const found: {
     id: string;
@@ -80,7 +80,7 @@ export async function getJourneyPrompts(brandId: string): Promise<JourneyPrompt[
 export async function getJourney(brandId: string, unit: string): Promise<Journey | null> {
   if (!simulationEnabled()) return null;
   const { promptId, region } = readUnit(unit);
-  if (![brandId, promptId].every((id) => z.uuid().safeParse(id).success)) return null;
+  if (![brandId, promptId].every((id) => z.guid().safeParse(id).success)) return null;
   if (region.length > 20) return null;
   // follow_up_questions isn't in the generated types.
   const supabase = (await createClient()) as unknown as SupabaseClient;

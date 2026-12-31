@@ -24030,6 +24030,7 @@
         "nobody": "Chose nobody"
       },
       "whyHelp": "Each agent counts once, under the biggest gap between you and the brand they preferred.",
+      "otherReasons": "Other reasons",
       "reasons": {
         "absent": "The answer didn't name you",
         "unseen": "They stopped reading before you",
@@ -24037,6 +24038,7 @@
         "opinion": "The AI spoke more strongly of a competitor",
         "unsaid": "{need}: the answer doesn't say it about you",
         "unmet": "{need}: the answer says you fall short",
+        "over": "{need}: more than they would pay",
         "taste": "Personal taste"
       },
       "facts": {
@@ -24414,6 +24416,7 @@
       "check": "Check it",
       "made": "Made when you start",
       "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} other {# prompts}}, counts as {count, number}",
       "platformCount": "{count, plural, one {# platform} other {# platforms}}",
       "personaCount": "{count, plural, one {# persona} other {# personas}}",
       "next": "Next: {step}",

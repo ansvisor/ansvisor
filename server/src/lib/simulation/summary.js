@@ -72,10 +72,22 @@ function bestShare(input, stage, ownId, k) {
   return brandShares(simulate({ ...input, answers }, k), stage, k)[ownId] ?? 0;
 }
 
-/** Who read: the same customers read every prompt of their audience, so it tells them apart. */
+/**
+ * Who read: the same customers read every prompt of their audience, so it tells
+ * them apart. A budget worked out from the answers' prices is no part of it:
+ * other answers move it, and the customers are still the same.
+ */
 const audienceKey = ({ needs, personas }) =>
   createHash('sha256')
-    .update(JSON.stringify([needs, personas]))
+    .update(
+      JSON.stringify([
+        needs,
+        personas.map(({ workedOut, budget, ...p }) => ({
+          ...p,
+          budget: workedOut ? null : (budget ?? null),
+        })),
+      ]),
+    )
     .digest('hex')
     .slice(0, 12);
 

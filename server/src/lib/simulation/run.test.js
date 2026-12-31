@@ -249,6 +249,36 @@ describe('runSimulation', () => {
     expect(predictions()[0].audience.personas.map((p) => p.budget)).toEqual([150, null]);
   });
 
+  it('takes the same personas for the same, whatever budget the prices give them', async () => {
+    const readers = async (times, budgets = {}) => {
+      deps.read.mockResolvedValue({
+        brands: notes.map((b) => ({ ...b, price: times && b.price * times })),
+        usage: null,
+        modelId: 'm',
+      });
+      db.tables.simulation_audiences = [];
+      db.tables.simulation_readings = [];
+      db.tables.simulation_predictions = [];
+      const [a, b] = audience.personas;
+      deps.write.mockResolvedValue({
+        audience: { ...audience, personas: [{ ...a, budgets }, b] },
+        usage: null,
+        modelId: 'm',
+      });
+      await go();
+      const [{ summary, audience: used }] = predictions();
+      return [summary.audience, used.personas[0].budget];
+    };
+    const [key, budget] = await readers(1);
+    const [dearer, more] = await readers(2);
+    const [unpriced, none] = await readers(null);
+    expect([budget, more, none]).toEqual([150, 300, null]);
+    expect([dearer, unpriced]).toEqual([key, key]);
+    // An amount a person gave makes another customer.
+    const [given] = await readers(1, { EUR: 150 });
+    expect(given).not.toBe(key);
+  });
+
   it('counts the prompts with a result once, and pays for no reading twice', async () => {
     // p1 on two platforms, p2 on one; p3 has no answer.
     db.tables.simulation_prompts.push(prompt('p3'));

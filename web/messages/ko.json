@@ -24026,6 +24026,7 @@
         "nobody": "아무도 선택하지 않음"
       },
       "whyHelp": "에이전트는 한 번씩만 세며, 선호한 브랜드와의 가장 큰 차이를 이유로 봅니다.",
+      "otherReasons": "기타 이유",
       "reasons": {
         "absent": "답변에 우리가 언급되지 않음",
         "unseen": "우리가 나오기 전에 읽기를 멈춤",
@@ -24033,6 +24034,7 @@
         "opinion": "AI가 경쟁사를 더 강하게 추천함",
         "unsaid": "{need}: 답변에 우리에 대한 언급이 없음",
         "unmet": "{need}: 답변에서 충족하지 못한다고 함",
+        "over": "{need}: 낼 수 있는 금액보다 비쌉니다",
         "taste": "개인 취향"
       },
       "facts": {
@@ -24410,6 +24412,7 @@
       "check": "확인하세요",
       "made": "시작할 때 만들어짐",
       "promptCount": "{count, plural, other {프롬프트 #개}}",
+      "promptsCounted": "{prompts, plural, other {프롬프트 #개}}, {count, number}개로 계산",
       "platformCount": "{count, plural, other {플랫폼 #개}}",
       "personaCount": "{count, plural, other {페르소나 #개}}",
       "next": "다음: {step}",

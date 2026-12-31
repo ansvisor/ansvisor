@@ -24053,6 +24053,7 @@
         "nobody": "Não escolheram ninguém"
       },
       "whyHelp": "Cada agente conta uma vez, pela maior diferença entre você e a marca que ele preferiu.",
+      "otherReasons": "Outros motivos",
       "reasons": {
         "absent": "A resposta não citou você",
         "unseen": "Pararam de ler antes de chegar a você",
@@ -24060,6 +24061,7 @@
         "opinion": "A IA falou melhor de um concorrente",
         "unsaid": "{need}: a resposta não diz isso sobre você",
         "unmet": "{need}: a resposta diz que você não atende",
+        "over": "{need}: mais do que pagariam",
         "taste": "Gosto pessoal"
       },
       "facts": {
@@ -24437,6 +24439,7 @@
       "check": "Confira",
       "made": "Criadas ao iniciar",
       "promptCount": "{count, plural, one {# prompt} many {# de prompts} other {# prompts}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} many {# de prompts} other {# prompts}}, conta como {count, number}",
       "platformCount": "{count, plural, one {# plataforma} many {# de plataformas} other {# plataformas}}",
       "personaCount": "{count, plural, one {# persona} many {# de personas} other {# personas}}",
       "next": "Próximo: {step}",

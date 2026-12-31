@@ -204,7 +204,15 @@ export interface SimulationReason {
   needId?: string;
 }
 
-export type ReasonKey = 'absent' | 'unseen' | 'must' | 'opinion' | 'unsaid' | 'unmet' | 'taste';
+export type ReasonKey =
+  | 'absent'
+  | 'unseen'
+  | 'must'
+  | 'opinion'
+  | 'unsaid'
+  | 'unmet'
+  | 'over'
+  | 'taste';
 
 export type Outcome = 'own' | 'rival' | 'asked' | 'kept_looking' | 'nobody';
 export const OUTCOMES: Outcome[] = ['own', 'rival', 'asked', 'kept_looking', 'nobody'];

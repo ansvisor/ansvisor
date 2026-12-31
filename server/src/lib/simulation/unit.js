@@ -21,11 +21,13 @@ export const regionsOf = ({ regions }) => (regions?.length ? [...new Set(regions
 
 const countryOf = (region) => region.split(/[-~]/)[0];
 
+/** Whether it is the brand's own country, or a part of it. */
+export const isHome = (region, own) =>
+  Boolean(own) && Boolean(region) && countryOf(region) === countryOf(own);
+
 /** The one picked without asking: the brand's own country, else the first. */
 export const mainRegion = (regions, own) =>
-  regions.find((r) => r === own) ??
-  regions.find((r) => own && countryOf(r) === countryOf(own)) ??
-  regions[0];
+  regions.find((r) => r === own) ?? regions.find((r) => isHome(r, own)) ?? regions[0];
 
 /**
  * The country to show beside a result: only where its prompt is tracked in

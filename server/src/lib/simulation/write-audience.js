@@ -197,6 +197,7 @@ export function toAudience(object, names = []) {
  * The personas with a budget each, for the engine: the amount a person or a
  * question gave, else the price at its place among the answers' prices. With
  * too few prices there is none, and only what the answers say of price counts.
+ * `workedOut` marks one from the prices: it isn't the persona's own.
  *
  * @param {object[]} personas
  * @param {number[]} prices - one for each brand, in the need's currency and period
@@ -210,7 +211,7 @@ export function withBudgets(personas, prices) {
   };
   return personas.map((p) => {
     if (p.budget || !SPENDS[p.spends] || sorted.length < MIN_PRICES) return p;
-    return { ...p, budget: priceAt(SPENDS[p.spends]) };
+    return { ...p, budget: priceAt(SPENDS[p.spends]), workedOut: true };
   });
 }
 

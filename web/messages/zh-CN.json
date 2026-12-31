@@ -23999,6 +23999,7 @@
         "nobody": "谁也没选"
       },
       "whyHelp": "每个智能体只计一次，原因取您与其偏好品牌之间最大的差距。",
+      "otherReasons": "其他原因",
       "reasons": {
         "absent": "回答没有提到您",
         "unseen": "在读到您之前就停下了",
@@ -24006,6 +24007,7 @@
         "opinion": "AI 对竞争对手的评价更强",
         "unsaid": "{need}：回答没有提及您的情况",
         "unmet": "{need}：回答称您不符合",
+        "over": "{need}：超出他们愿意支付的价格",
         "taste": "个人偏好"
       },
       "facts": {
@@ -24383,6 +24385,7 @@
       "check": "请检查",
       "made": "启动时创建",
       "promptCount": "{count, plural, other {# 个 Prompt}}",
+      "promptsCounted": "{prompts, plural, other {# 个 Prompt}}，按 {count, number} 个计算",
       "platformCount": "{count, plural, other {# 个平台}}",
       "personaCount": "{count, plural, other {# 个画像}}",
       "next": "下一步：{step}",

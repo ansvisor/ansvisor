@@ -140,3 +140,11 @@ it('has a prompt once for each country, the brand’s own first', async () => {
     ['b@', []],
   ]);
 });
+
+it('reads a brand and a prompt whose ids were written by hand', async () => {
+  const seeded = (digit: string) => `${digit.repeat(8)}-3333-3333-3333-333333333333`;
+  const journey = await getJourney(seeded('3'), `${seeded('8')}@TR`);
+  expect(journey?.topic).toEqual({ id: 't1', name: 'Shoes' });
+  db.tables.prompts = [[{ id: 'a', text: 'A', regions: null, topics: null }]];
+  expect(await getJourneyPrompts(seeded('3'))).toHaveLength(1);
+});

@@ -45,6 +45,7 @@ import {
   reasonText,
   wordedReason,
   type SimulationText,
+  topReasons,
 } from './words';
 
 /**
@@ -383,7 +384,7 @@ const columnKey = <
   key: K,
 ) => `download.columns.${key}` as const;
 
-/** Bars and reasons the report shows: the rest are a handful of customers. */
+/** Bars and reasons the report shows; the other reasons are added up in one. */
 const REPORT_RIVALS = 6;
 const REPORT_REASONS = 5;
 
@@ -577,7 +578,13 @@ export function simulationReport(
         reasons.set(text, (reasons.get(text) ?? 0) + reason.count);
       }
     }
-    const top = [...reasons].sort((a, b) => b[1] - a[1]).slice(0, REPORT_REASONS);
+    const { top, rest } = topReasons(
+      [...reasons].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count),
+      REPORT_REASONS,
+      missed,
+    );
+    const why = rest > 0 ? [...top, { label: t('results.otherReasons'), count: rest }] : top;
+    const most = Math.max(...why.map((r) => r.count));
     const summary = source.stages.find(isAt(at));
 
     return [
@@ -600,10 +607,10 @@ export function simulationReport(
           length: b.share,
           own: b.own,
         })),
-        reasons: top.map(([label, count]) => ({
+        reasons: why.map(({ label, count }) => ({
           label,
           value: percent((100 * count) / missed),
-          length: (100 * count) / top[0][1],
+          length: (100 * count) / most,
           own: false,
         })),
         jobs: jobsOf(source.rows.filter(isAt(at))).map((job) => ({

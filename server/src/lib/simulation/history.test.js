@@ -137,3 +137,11 @@ it('names the countries of the prompts to switch between by the same rule', asyn
   expect((await read(tried(['TR', 'TR']))).map((p) => p.regions)).toEqual([[], []]);
   expect((await read(tried(['TR', '']))).map((p) => p.regions)).toEqual([['TR'], []]);
 });
+
+it("opens on the brand's own country, each country in its order", async () => {
+  const list = ['DE', 'US-CA', 'TR', 'US'].map((region) => ({ key: region, region, regions: [] }));
+  const read = async (region) =>
+    (await readTriedPrompts({ ...BRAND, region }, { db: dbOf(list, []) })).map((p) => p.region);
+  expect(await read('US')).toEqual(['US-CA', 'US', 'DE', 'TR']);
+  expect(await read(null)).toEqual(['DE', 'US-CA', 'TR', 'US']);
+});

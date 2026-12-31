@@ -24051,6 +24051,7 @@
         "nobody": "Kozen niemand"
       },
       "whyHelp": "Elke agent telt één keer, bij het grootste verschil tussen u en het merk dat de voorkeur kreeg.",
+      "otherReasons": "Andere redenen",
       "reasons": {
         "absent": "Het antwoord noemde u niet",
         "unseen": "Ze stopten met lezen vóór u",
@@ -24058,6 +24059,7 @@
         "opinion": "De AI sprak sterker over een concurrent",
         "unsaid": "{need}: het antwoord zegt dit niet over u",
         "unmet": "{need}: volgens het antwoord voldoet u niet",
+        "over": "{need}: meer dan ze zouden betalen",
         "taste": "Persoonlijke smaak"
       },
       "facts": {
@@ -24435,6 +24437,7 @@
       "check": "Controleer",
       "made": "Gemaakt bij de start",
       "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} other {# prompts}}, telt als {count, number}",
       "platformCount": "{count, plural, one {# platform} other {# platforms}}",
       "personaCount": "{count, plural, one {# persona} other {# persona’s}}",
       "next": "Volgende: {step}",

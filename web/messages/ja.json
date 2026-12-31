@@ -24044,6 +24044,7 @@
         "nobody": "誰も選ばなかった"
       },
       "whyHelp": "エージェントは1人1回だけ数え、好んだブランドとの最も大きな差を理由とします。",
+      "otherReasons": "その他の理由",
       "reasons": {
         "absent": "回答に名前がなかった",
         "unseen": "名前が出る前に読むのをやめた",
@@ -24051,6 +24052,7 @@
         "opinion": "AIが競合他社をより強く勧めた",
         "unsaid": "{need}：回答に記載がない",
         "unmet": "{need}：回答では満たしていないとされている",
+        "over": "{need}: 払える金額を超えています",
         "taste": "個人の好み"
       },
       "facts": {
@@ -24428,6 +24430,7 @@
       "check": "確認する",
       "made": "開始時に作成",
       "promptCount": "{count, plural, other {#件のPrompt}}",
+      "promptsCounted": "{prompts, plural, other {#件のPrompt}}、{count, number}件として数えます",
       "platformCount": "{count, plural, other {#件のプラットフォーム}}",
       "personaCount": "{count, plural, other {#件のペルソナ}}",
       "next": "次へ：{step}",

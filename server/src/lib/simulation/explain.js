@@ -12,6 +12,7 @@ import { COEFFICIENTS, inPlay, keptBrands } from './engine.js';
  *   - must: the answer says it lacks what they won't do without;
  *   - opinion: the answer speaks more strongly of the other brand;
  *   - unsaid / unmet: a need the answer is silent on, or says isn't met;
+ *   - over: its price is more than this customer pays, a must-have or not;
  *   - taste: nothing in the answer, only personal taste.
  *
  * It is the widest gap in points to the brand they chose, or to the strongest
@@ -23,7 +24,10 @@ export function reasonOf(decision, ownId, k) {
   const own = scores.find((s) => s.brandId === ownId);
   if (!own) return { key: 'absent' };
   if (!own.seen) return { key: 'unseen' };
-  if (own.ruledOut) return { key: 'must', needId: customer.mustHave };
+  if (own.ruledOut) {
+    const needId = customer.mustHave;
+    return { key: own.needs[needId].over ? 'over' : 'must', needId };
+  }
 
   const rivals = inPlay(scores).filter((s) => s.brandId !== ownId);
   const rival = rivals.find((s) => s.brandId === brandId) ?? rivals[0];
@@ -35,7 +39,8 @@ export function reasonOf(decision, ownId, k) {
   for (const [needId, met] of Object.entries(own.needs)) {
     const wanted = against ? against.needs[needId].value : 1;
     const points = (1 - customer.aiTrust) * customer.priorities[needId] * (wanted - met.value);
-    if (points > gap) [widest, gap] = [{ key: met.unknown ? 'unsaid' : 'unmet', needId }, points];
+    const key = met.over ? 'over' : met.unknown ? 'unsaid' : 'unmet';
+    if (points > gap) [widest, gap] = [{ key, needId }, points];
   }
   return widest;
 }

@@ -10,6 +10,7 @@ import { regionLabel } from '@/lib/region';
 import {
   byDone,
   byPrompt,
+  canPick,
   DONE_FILTERS,
   fillWith,
   filterPrompts,
@@ -92,7 +93,7 @@ export function PromptStep({
   );
 
   const listed = byDone(found, doneFilter);
-  const once = oncePerPrompt(listed);
+  const once = oncePerPrompt(listed).filter((p) => hasAnswers(p, platforms));
   const groups = byPrompt(listed);
   const twice = found.filter((p) => p.main && several.has(p.promptId));
   const full = picked.size >= limit;
@@ -202,7 +203,7 @@ export function PromptStep({
           variant="outline"
           size="sm"
           disabled={full || once.every((p) => picked.has(p.id))}
-          onClick={() => onPick(fillWith(picked, listed, limit))}
+          onClick={() => onPick(fillWith(picked, listed, platforms, limit))}
         >
           {once.length > limit ? t('prompts.fill', { limit }) : t('prompts.all')}
         </Button>
@@ -232,7 +233,7 @@ export function PromptStep({
               <Checkbox
                 className="mt-0.5"
                 checked={picked.has(one.id)}
-                disabled={full && !picked.has(one.id)}
+                disabled={!picked.has(one.id) && (full || !canPick(one))}
                 onCheckedChange={() => toggle(one.id)}
               />
             );

@@ -149,9 +149,12 @@ export function makeCustomers(personas, needs, count, seed = 1) {
   return customers;
 }
 
+const onBudget = (need, brand, customer) =>
+  need.kind === 'price' && brand.price != null && customer.budget != null;
+
 /** Met (1), not met (0), half met, or null: the answer doesn't say. */
 function needMet(need, brand, customer) {
-  if (need.kind === 'price' && brand.price != null && customer.budget != null) {
+  if (onBudget(need, brand, customer)) {
     if (brand.price <= customer.budget) return 1;
     return brand.price <= customer.budget * BUDGET_STRETCH ? 0.5 : 0;
   }
@@ -173,7 +176,12 @@ function scoreBrand(customer, brand, needs, k, round) {
   let fit = 0;
   for (const need of needs) {
     const met = needMet(need, brand, customer);
-    byNeed[need.id] = { value: met ?? silent, unknown: met == null };
+    byNeed[need.id] = {
+      value: met ?? silent,
+      unknown: met == null,
+      // Too dear for this customer: the answer itself says nothing bad of the price.
+      over: met < 1 && onBudget(need, brand, customer),
+    };
     fit += customer.priorities[need.id] * byNeed[need.id].value;
   }
   const must = customer.mustHave ? byNeed[customer.mustHave] : undefined;

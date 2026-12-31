@@ -20,7 +20,7 @@ import {
   type TopicResult,
   type TopicSummary,
 } from '@/lib/simulation/results';
-import { wordedReason } from '@/lib/simulation/words';
+import { topReasons, wordedReason } from '@/lib/simulation/words';
 import {
   Line,
   PromptScope,
@@ -159,6 +159,8 @@ export function TopicView({
   const t = useTranslations('simulation.results');
   const tAll = useTranslations('simulation');
   const percent = usePercent();
+  // The server sends the most common ones only.
+  const { top, rest } = topReasons(summary.reasons, summary.reasons.length, summary.missed);
   const share = (q: QuestionResult, platform: string) => {
     const row = q.byPlatform.get(platform);
     return row ? (
@@ -212,11 +214,16 @@ export function TopicView({
             hint={t('topicWhyHelp')}
           >
             <ShareBars
-              bars={summary.reasons.map((r) => ({
-                id: `${r.key}:${r.need ?? ''}`,
-                label: wordedReason(tAll, r),
-                share: (100 * r.count) / summary.missed,
-              }))}
+              bars={[
+                ...top.map((r) => ({
+                  id: `${r.key}:${r.need ?? ''}`,
+                  label: wordedReason(tAll, r),
+                  share: (100 * r.count) / summary.missed,
+                })),
+                ...(rest > 0
+                  ? [{ id: 'rest', label: t('otherReasons'), share: (100 * rest) / summary.missed }]
+                  : []),
+              ]}
             />
           </ResultCard>
         )}

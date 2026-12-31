@@ -56,6 +56,25 @@ describe('explain', () => {
     expect(reasons.reduce((sum, r) => sum + r.count, 0)).toBe(missed);
   });
 
+  it.each([[null], ['price']])(
+    "tells a price over the customer's budget from one the answer calls bad (must-have: %s)",
+    (mustHave) => {
+      const persona = { budget: 50, mustHave };
+      const keys = (over) =>
+        reasonsFor([rival({ price: 40 }), own(over)], persona).reasons.map(
+          (r) => `${r.key}:${r.needId}`,
+        );
+      const found = keys({ price: 200, facts: { fit: true, price: true } });
+      expect(found).toContain('over:price');
+      expect(found).not.toContain('unmet:price');
+      expect(found).not.toContain('must:price');
+      // Without a price, what the answer says of it counts.
+      const said = keys({ price: null, facts: { fit: true, price: false } });
+      expect(said).toContain(mustHave ? 'must:price' : 'unmet:price');
+      expect(said).not.toContain('over:price');
+    },
+  );
+
   it('says a brand far down an answer was never reached', () => {
     const { reasons } = reasonsFor([rival(), own({ from: 1 })], { readDepth: 0.15 });
     expect(reasons.map((r) => r.key)).toContain('unseen');

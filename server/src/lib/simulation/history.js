@@ -1,6 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { RESULT_COLUMNS, namesFor, resultRow } from './results.js';
-import { regionsOf, shownRegions, unitId } from './unit.js';
+import { isHome, regionsOf, shownRegions, unitId } from './unit.js';
 
 /**
  * Every prompt the brand simulated, once for each country: its latest finished run's
@@ -21,10 +21,10 @@ const must = ({ data, error }, what) => {
 };
 
 /**
- * The simulated prompts to switch between, by topic: each with its latest
+ * The simulated prompts to switch between, the brand's own country's first and by topic: each with its latest
  * finished run's prediction on every platform (simulation_tried_prompts, 00825).
  *
- * @param {{ id: string }} brand
+ * @param {{ id: string, region?: string | null }} brand
  */
 export async function readTriedPrompts(brand, { db = supabaseAdmin } = {}) {
   const prompts = must(
@@ -32,7 +32,10 @@ export async function readTriedPrompts(brand, { db = supabaseAdmin } = {}) {
     'tried prompts',
   );
   const shown = shownRegions(prompts.map((p) => p.region));
-  return prompts.map((p) => ({ ...p, regions: shown(p.region, p.regions) }));
+  const away = (p) => Number(!isHome(p.region, brand.region));
+  return prompts
+    .map((p) => ({ ...p, regions: shown(p.region, p.regions) }))
+    .sort((a, b) => away(a) - away(b));
 }
 
 /**

@@ -20,6 +20,7 @@ import {
   firstPick,
   LOCKED_CUSTOMERS,
   orderPlatforms,
+  readablePlatforms,
   readersOf,
   roomOf,
   type PromptSource,
@@ -73,10 +74,10 @@ export function SetupForm({
   const limit = roomOf(setup);
   const shortText = useShortText(allowance);
 
-  const [step, setStep] = useState<StepId>(redo || (again && chosen) ? 'start' : 'prompts');
   const [platforms, setPlatforms] = useState(() => {
-    const kept = chosen?.platforms.filter((id) => setup.platforms.includes(id)) ?? [];
-    return kept.length ? kept : defaultPlatforms(setup.platforms);
+    const readable = readablePlatforms(setup.platforms, prompts);
+    const kept = chosen?.platforms.filter((id) => readable.includes(id)) ?? [];
+    return kept.length ? kept : defaultPlatforms(readable);
   });
   const [source, setSource] = useState<PromptSource>(
     redo || chosen?.prompts.length ? 'own' : 'suggested',
@@ -84,25 +85,25 @@ export function SetupForm({
   const [picked, setPicked] = useState<ReadonlySet<string>>(
     () => new Set(redo ?? firstPick({ ...setup, limit }, platforms, again)),
   );
+  const [step, setStep] = useState<StepId>(
+    redo || (again && chosen && picked.size) ? 'start' : 'prompts',
+  );
   const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(chosen?.personasOff));
   const [failure, setFailure] = useState<StartFailure | null>(null);
   const [starting, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const readers = useMemo(
-    () =>
-      readersOf(
-        personas,
-        prompts.filter((p) => picked.has(p.id)),
-      ),
-    [personas, prompts, picked],
-  );
+  const tried = useMemo(() => prompts.filter((p) => picked.has(p.id)), [prompts, picked]);
+  const readers = useMemo(() => readersOf(personas, tried), [personas, tried]);
+  /** Those with answers to the prompts picked: another one has nothing to read. */
+  const readable = readablePlatforms(setup.platforms, tried);
+  const asked = platforms.filter((id) => readable.includes(id));
   const reading = readers.filter((p) => !off.has(p.key));
   const empty = emptyGroup(readers, off);
   /** What a step still needs; null when it is done. */
   const missing: Record<StepId, string | null> = {
     prompts: picked.size ? shortText(picked.size) : t('pickPrompt'),
-    platforms: platforms.length ? null : t('pickPlatform'),
+    platforms: asked.length ? null : t('pickPlatform'),
     personas: !empty
       ? null
       : empty.topic
@@ -125,7 +126,7 @@ export function SetupForm({
     () => {
       const choice: SimulationChoice = {
         prompts: [...picked],
-        platforms,
+        platforms: asked,
         customers: CUSTOMERS,
         personasOff: [...off],
       };
@@ -160,7 +161,6 @@ export function SetupForm({
       ? t(`startFailed.${failure}`)
       : failure && tFailure(failure);
   // In one country, as most are, none is named.
-  const tried = prompts.filter((p) => picked.has(p.id));
   const several = new Set(prompts.map((p) => p.region)).size > 1;
   const distinct = countPrompts(picked);
   const countries = several
@@ -172,8 +172,11 @@ export function SetupForm({
       )
     : [];
   const counts: Record<StepId, string> = {
-    prompts: t('steps.promptCount', { count: distinct }),
-    platforms: t('steps.platformCount', { count: platforms.length }),
+    prompts:
+      distinct < picked.size
+        ? t('steps.promptsCounted', { prompts: distinct, count: picked.size })
+        : t('steps.promptCount', { count: distinct }),
+    platforms: t('steps.platformCount', { count: asked.length }),
     personas: personas.length
       ? t('steps.personaCount', { count: reading.length })
       : t('steps.made'),
@@ -191,7 +194,7 @@ export function SetupForm({
       : names.join(', ');
   const details: [Exclude<StepId, 'start'>, string][] = [
     ['prompts', [short(topics), countries.join(', ')].filter(Boolean).join(' · ')],
-    ['platforms', short(orderPlatforms(platforms).map((id) => platformLabel(id)))],
+    ['platforms', short(orderPlatforms(asked).map((id) => platformLabel(id)))],
     ['personas', personas.length ? short(reading.map((p) => p.name)) : ''],
   ];
   const strong = (chunks: ReactNode) => <b className="font-semibold">{chunks}</b>;
@@ -269,7 +272,8 @@ export function SetupForm({
               {orderPlatforms(setup.platforms).map((id) => (
                 <Choice
                   key={id}
-                  on={platforms.includes(id)}
+                  on={asked.includes(id)}
+                  disabled={!readable.includes(id)}
                   onClick={() =>
                     setPlatforms((was) =>
                       was.includes(id) ? was.filter((p) => p !== id) : [...was, id],
@@ -283,7 +287,12 @@ export function SetupForm({
                       className="size-4"
                     />
                   </span>
-                  {platformLabel(id)}
+                  <span>
+                    {platformLabel(id)}
+                    {!readable.includes(id) && (
+                      <span className="block text-xs">{t('standing.none')}</span>
+                    )}
+                  </span>
                 </Choice>
               ))}
             </div>
@@ -354,7 +363,7 @@ export function SetupForm({
           )}
         </div>
 
-        <footer className="sticky bottom-0 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-xl border-t bg-card px-5 py-3">
+        <footer className="sticky -bottom-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-xl border-t bg-card px-5 py-3">
           {(failureText || blocking) && (
             <p
               role={failureText ? 'alert' : undefined}

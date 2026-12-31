@@ -24043,6 +24043,7 @@
         "nobody": "Kimseyi seçmedi"
       },
       "whyHelp": "Her agent bir kez sayılır: tercih ettiği markayla aranızdaki en büyük fark neden olarak yazılır.",
+      "otherReasons": "Diğer nedenler",
       "reasons": {
         "absent": "Yanıtta adınız yoktu",
         "unseen": "Sizin olduğunuz yere kadar okumadı",
@@ -24050,6 +24051,7 @@
         "opinion": "AI rakibi daha güçlü anlattı",
         "unsaid": "{need}: yanıtta sizin için yazmıyor",
         "unmet": "{need}: yanıt sizi yetersiz gösteriyor",
+        "over": "{need}: ödeyeceğinden fazla",
         "taste": "Kişisel tercih"
       },
       "facts": {
@@ -24427,6 +24429,7 @@
       "check": "Kontrol edin",
       "made": "Başlatınca oluşur",
       "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} other {# prompt}}, {count, number} sayılır",
       "platformCount": "{count, plural, one {# platform} other {# platform}}",
       "personaCount": "{count, plural, one {# persona} other {# persona}}",
       "next": "İleri: {step}",
