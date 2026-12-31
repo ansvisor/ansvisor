@@ -9,8 +9,8 @@ import type { ContractPlanId } from '@/lib/agency-plans';
 
 /** A copy of the server's config/simulation-allowance.js, for the staff's page. */
 export const MONTHLY_SIMULATED_PROMPTS = {
-  starter: 20,
-  growth: 100,
+  starter: 10,
+  growth: 50,
   enterprise: 0,
   agency_10: 250,
   agency_25: 500,
