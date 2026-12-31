@@ -79,6 +79,7 @@ import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
 import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
+import { BrandMoveDialog, InviteAdminCard } from './_brand-move';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -365,6 +366,7 @@ export function AccountDetailView({
       </div>
 
       <UsageCard account={account} />
+      {account.memberCount === 0 && <InviteAdminCard accountId={account.id} />}
       <BrandsCard account={account} />
       <PitchProjectsCard accountId={account.id} pitches={pitches} />
       <AutomationCard accountId={account.id} jobs={automation} />
@@ -902,6 +904,7 @@ function BrandsCard({ account }: { account: AccountDetail }) {
   const tErrors = useTranslations('staffAccounts.errors');
   const router = useRouter();
   const [pending, setPending] = useState<{ brand: BrandUsage; stop: boolean } | null>(null);
+  const [moving, setMoving] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function confirmStop() {
@@ -1007,15 +1010,28 @@ function BrandsCard({ account }: { account: AccountDetail }) {
                   </TableCell>
                   <TableCell className="text-end">
                     {brand.id !== null && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-action={brand.stoppedAt ? 'staff-brand.start' : 'staff-brand.stop'}
-                        onClick={() => setPending({ brand, stop: !brand.stoppedAt })}
-                      >
-                        {brand.stoppedAt ? t('start') : t('stop')}
-                      </Button>
+                      <div className="flex flex-col items-end gap-2 xl:flex-row xl:justify-end">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-action="staff-brand.move"
+                          onClick={() =>
+                            setMoving({ id: brand.id as string, name: brand.name ?? '' })
+                          }
+                        >
+                          {t('move')}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-action={brand.stoppedAt ? 'staff-brand.start' : 'staff-brand.stop'}
+                          onClick={() => setPending({ brand, stop: !brand.stoppedAt })}
+                        >
+                          {brand.stoppedAt ? t('start') : t('stop')}
+                        </Button>
+                      </div>
                     )}
                   </TableCell>
                 </TableRow>
@@ -1029,6 +1045,9 @@ function BrandsCard({ account }: { account: AccountDetail }) {
           </p>
         )}
       </CardContent>
+      {moving && (
+        <BrandMoveDialog accountId={account.id} brand={moving} onClose={() => setMoving(null)} />
+      )}
       <Dialog open={pending !== null} onOpenChange={(open) => !open && !busy && setPending(null)}>
         <DialogContent data-slot="staff-brand-stop-dialog">
           <DialogHeader>
@@ -1087,6 +1106,12 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'brand_sentiment_turned_on') {
     return t('brandSentimentOn', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'brand_moved_out') {
+    return t('brandMovedOut', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'brand_moved_in') {
+    return t('brandMovedIn', { brand: String(after.brand_name ?? '—') });
   }
   if (change.action === 'brand_stopped') {
     return t('brandStopped', { brand: String(after.brand_name ?? '—') });

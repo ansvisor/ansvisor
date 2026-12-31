@@ -31448,6 +31448,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "移交",
       "title": "品牌",
       "subtitle": "最近 {days} 天的用量",
       "empty": "暂无品牌。",
@@ -31715,7 +31716,61 @@
       "notFound": "此提案已不在该账户中。",
       "notAllowed": "此提案已无法执行该操作。请刷新页面。"
     },
+    "move": {
+      "title": "将 {brand} 移交到其他账户",
+      "intro": "品牌及其数据会转到客户自己的账户，客户不会进入您的账户。",
+      "target": "移交到",
+      "newAccount": "新账户",
+      "existingAccount": "现有账户",
+      "accountName": "账户名称",
+      "newHint": "新账户初始为停止状态：在其页面启动之前不会运行任何内容。",
+      "findAccount": "账户名称、邮箱或 ID",
+      "find": "查找",
+      "noneFound": "没有唯一匹配的账户，请尝试邮箱或 ID。",
+      "movesTitle": "随品牌一起移交",
+      "staysTitle": "留在您这里",
+      "moves": {
+        "prompts": "Prompt、主题和竞争对手",
+        "content": "内容、报告和仪表板",
+        "history": "所有 AI 回答和历史得分"
+      },
+      "stays": {
+        "chats": "聊天对话和文件",
+        "notes": "您团队的备注和访问权限",
+        "connections": "集成、Webhook 及其密钥",
+        "links": "已分享的链接将无法打开"
+      },
+      "pausedNote": "跟踪和所有 Prompt 移交后均为暂停状态。移回品牌时，您的备注和访问权限会恢复，集成需要重新连接。",
+      "typeName": "输入 {brand} 以确认",
+      "confirm": "移交",
+      "done": "{brand} 已移交。",
+      "doneBack": "{brand} 已回到此账户。",
+      "inviteTitle": "邀请客户",
+      "inviteBody": "此账户还没有成员。您邀请的人将成为管理员，并可邀请其团队。",
+      "inviteEmail": "邮箱地址",
+      "inviteSend": "发送邀请",
+      "inviteAgain": "重新发送",
+      "inviteSent": "邀请已发送。您也可以分享此链接：",
+      "inviteNotSent": "邮件未能发出，请将此链接分享给对方：",
+      "inviteLink": "邀请链接",
+      "refused": {
+        "invalid": "请检查填写内容后重试。",
+        "not_found": "此品牌已不在此账户中。",
+        "name_mismatch": "名称不匹配。",
+        "account_not_found": "该账户已不存在。",
+        "same_account": "品牌已在该账户中。",
+        "demo_brand": "示例品牌无法移交。",
+        "pitch_project": "请先将提案项目转换为品牌。",
+        "busy_tracking": "此品牌的跟踪正在运行，请在完成后重试。",
+        "busy_jobs": "正在为此品牌撰写 Prompt 或内容，请在完成后重试。",
+        "invalid_email": "请输入有效的邮箱地址。",
+        "already_invited": "此地址已有待接受的邀请。",
+        "has_members": "此账户中已有成员，其他人由该成员邀请。"
+      }
+    },
     "log": {
+      "brandMovedOut": "已将 {brand} 移交到其他账户",
+      "brandMovedIn": "已从其他账户接收 {brand}",
       "title": "员工操作记录",
       "empty": "暂无更改。",
       "assigned": "已分配 {plan}（合同），Stripe 客户 {customer}",

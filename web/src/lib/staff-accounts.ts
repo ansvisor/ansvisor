@@ -221,6 +221,9 @@ export interface StaffChange {
     // A brand stopped or started again from its account's page (00624): before and after name it.
     | 'brand_stopped'
     | 'brand_started'
+    // A brand handed over to another account (00830), on both accounts: before and after name them.
+    | 'brand_moved_out'
+    | 'brand_moved_in'
     // The whole account stopped or started again (00625): before and after give its status.
     | 'account_stopped'
     | 'account_started'

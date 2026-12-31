@@ -31494,6 +31494,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Przekaż",
       "title": "Marki",
       "subtitle": "Wykorzystanie w ostatnich {days} dniach",
       "empty": "Brak marek.",
@@ -31761,7 +31762,61 @@
       "notFound": "Tego pitcha nie ma już na tym koncie.",
       "notAllowed": "Nie można już tego zrobić z tym pitchem. Odśwież stronę."
     },
+    "move": {
+      "title": "Przekaż {brand} na inne konto",
+      "intro": "Marka przechodzi z danymi na własne konto klienta. Klient nigdy nie wchodzi na Twoje.",
+      "target": "Dokąd trafi",
+      "newAccount": "Nowe konto",
+      "existingAccount": "Istniejące konto",
+      "accountName": "Nazwa konta",
+      "newHint": "Startuje zatrzymane: nic nie działa, dopóki nie uruchomisz go na jego stronie.",
+      "findAccount": "Nazwa konta, e-mail lub ID",
+      "find": "Szukaj",
+      "noneFound": "Nie pasuje dokładnie jedno konto. Spróbuj e-maila lub ID.",
+      "movesTitle": "Przechodzi z marką",
+      "staysTitle": "Zostaje u Ciebie",
+      "moves": {
+        "prompts": "Prompty, tematy i konkurenci",
+        "content": "Treści, raporty i dashboardy",
+        "history": "Wszystkie odpowiedzi AI i dawne wyniki"
+      },
+      "stays": {
+        "chats": "Rozmowy i pliki z Czatu",
+        "notes": "Notatki i dostępy Twojego zespołu",
+        "connections": "Integracje, webhooki i ich klucze",
+        "links": "Udostępnione linki przestają działać"
+      },
+      "pausedNote": "Śledzenie i wszystkie prompty trafiają tam wstrzymane. Po odzyskaniu marki wracają Twoje notatki i dostępy, a integracje łączysz ponownie.",
+      "typeName": "Wpisz {brand}, aby potwierdzić",
+      "confirm": "Przekaż",
+      "done": "Przekazano markę {brand}.",
+      "doneBack": "Marka {brand} wróciła na to konto.",
+      "inviteTitle": "Zaproś klienta",
+      "inviteBody": "Na tym koncie nie ma jeszcze nikogo. Zaproszona osoba zostanie administratorem i może zaprosić swój zespół.",
+      "inviteEmail": "Adres e-mail",
+      "inviteSend": "Wyślij zaproszenie",
+      "inviteAgain": "Wyślij ponownie",
+      "inviteSent": "Zaproszenie wysłane. Możesz też udostępnić ten link:",
+      "inviteNotSent": "E-mail nie został wysłany. Udostępnij ten link:",
+      "inviteLink": "Link z zaproszeniem",
+      "refused": {
+        "invalid": "Sprawdź pola i spróbuj ponownie.",
+        "not_found": "Tej marki nie ma już na tym koncie.",
+        "name_mismatch": "Nazwa się nie zgadza.",
+        "account_not_found": "To konto już nie istnieje.",
+        "same_account": "Marka jest już na tym koncie.",
+        "demo_brand": "Przykładowej marki nie można przekazać.",
+        "pitch_project": "Najpierw zamień projekt pitch w markę.",
+        "busy_tracking": "Trwa śledzenie tej marki. Spróbuj ponownie, gdy się skończy.",
+        "busy_jobs": "Dla tej marki powstają prompty lub treści. Spróbuj ponownie, gdy się skończy.",
+        "invalid_email": "Podaj prawidłowy adres e-mail.",
+        "already_invited": "Na ten adres czeka już zaproszenie.",
+        "has_members": "Na tym koncie już ktoś jest. Ta osoba sama zaprasza innych."
+      }
+    },
     "log": {
+      "brandMovedOut": "Przekazano {brand} na inne konto",
+      "brandMovedIn": "Otrzymano {brand} z innego konta",
       "title": "Zmiany personelu",
       "empty": "Brak zmian.",
       "assigned": "Przypisano {plan} (umowa), klient Stripe {customer}",

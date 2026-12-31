@@ -31498,6 +31498,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Traspasar",
       "title": "Marcas",
       "subtitle": "Uso en los últimos {days} días",
       "empty": "Aún no hay marcas.",
@@ -31765,7 +31766,61 @@
       "notFound": "Este pitch ya no está en esta cuenta.",
       "notAllowed": "Ya no se puede hacer esto con este pitch. Actualice la página."
     },
+    "move": {
+      "title": "Traspasar {brand} a otra cuenta",
+      "intro": "La marca pasa con sus datos a la cuenta propia del cliente. Nunca entra en la suya.",
+      "target": "A dónde va",
+      "newAccount": "Cuenta nueva",
+      "existingAccount": "Cuenta existente",
+      "accountName": "Nombre de la cuenta",
+      "newHint": "Empieza detenida: nada se ejecuta hasta que la inicie desde su página.",
+      "findAccount": "Nombre, correo o ID de la cuenta",
+      "find": "Buscar",
+      "noneFound": "Ninguna cuenta única coincide. Pruebe con su correo o ID.",
+      "movesTitle": "Se va con la marca",
+      "staysTitle": "Se queda con usted",
+      "moves": {
+        "prompts": "Prompts, temas y competidores",
+        "content": "Contenido, informes y paneles",
+        "history": "Todas las respuestas de IA y puntuaciones pasadas"
+      },
+      "stays": {
+        "chats": "Conversaciones y archivos del Chat",
+        "notes": "Notas y accesos de su equipo",
+        "connections": "Integraciones, webhooks y sus claves",
+        "links": "Los enlaces compartidos dejan de abrirse"
+      },
+      "pausedNote": "El seguimiento y todos los prompts llegan en pausa. Si recupera la marca, vuelven sus notas y accesos; las integraciones se conectan de nuevo.",
+      "typeName": "Escriba {brand} para confirmar",
+      "confirm": "Traspasar",
+      "done": "{brand} se ha traspasado.",
+      "doneBack": "{brand} vuelve a estar en esta cuenta.",
+      "inviteTitle": "Invitar al cliente",
+      "inviteBody": "Aún no hay nadie en esta cuenta. La persona invitada será su administradora y podrá invitar a su equipo.",
+      "inviteEmail": "Correo electrónico",
+      "inviteSend": "Enviar invitación",
+      "inviteAgain": "Enviar de nuevo",
+      "inviteSent": "Invitación enviada. También puede compartir este enlace:",
+      "inviteNotSent": "El correo no se envió. Comparta este enlace:",
+      "inviteLink": "Enlace de invitación",
+      "refused": {
+        "invalid": "Revise los campos e inténtelo de nuevo.",
+        "not_found": "Esta marca ya no está en esta cuenta.",
+        "name_mismatch": "El nombre no coincide.",
+        "account_not_found": "Esa cuenta ya no existe.",
+        "same_account": "La marca ya está en esa cuenta.",
+        "demo_brand": "Una marca de ejemplo no se puede traspasar.",
+        "pitch_project": "Convierta antes el proyecto pitch en una marca.",
+        "busy_tracking": "El seguimiento de esta marca está en curso. Inténtelo cuando termine.",
+        "busy_jobs": "Se están escribiendo prompts o contenido para esta marca. Inténtelo cuando termine.",
+        "invalid_email": "Introduzca un correo electrónico válido.",
+        "already_invited": "Ya hay una invitación pendiente para esta dirección.",
+        "has_members": "Ya hay alguien en esta cuenta. Esa persona invita a los demás."
+      }
+    },
     "log": {
+      "brandMovedOut": "{brand} se traspasó a otra cuenta",
+      "brandMovedIn": "{brand} llegó de otra cuenta",
       "title": "Cambios del equipo interno",
       "empty": "Aún no hay cambios.",
       "assigned": "Asignó {plan} (contrato), cliente de Stripe {customer}",

@@ -31504,6 +31504,7 @@
       "lessThanOneDollar": "<1 $"
     },
     "brands": {
+      "move": "Transférer",
       "title": "Marques",
       "subtitle": "Utilisation sur les {days} derniers jours",
       "empty": "Aucune marque pour l'instant.",
@@ -31771,7 +31772,61 @@
       "notFound": "Ce pitch ne fait plus partie de ce compte.",
       "notAllowed": "Cette action n’est plus possible pour ce pitch. Actualisez la page."
     },
+    "move": {
+      "title": "Transférer {brand} vers un autre compte",
+      "intro": "La marque passe avec ses données dans le propre compte du client. Il n’entre jamais dans le vôtre.",
+      "target": "Destination",
+      "newAccount": "Nouveau compte",
+      "existingAccount": "Compte existant",
+      "accountName": "Nom du compte",
+      "newHint": "Créé à l’arrêt : rien ne tourne tant que vous ne le démarrez pas depuis sa page.",
+      "findAccount": "Nom du compte, e-mail ou identifiant",
+      "find": "Rechercher",
+      "noneFound": "Aucun compte unique ne correspond. Essayez son e-mail ou son identifiant.",
+      "movesTitle": "Part avec la marque",
+      "staysTitle": "Reste chez vous",
+      "moves": {
+        "prompts": "Prompts, sujets et concurrents",
+        "content": "Contenus, rapports et tableaux de bord",
+        "history": "Toutes les réponses IA et les scores passés"
+      },
+      "stays": {
+        "chats": "Conversations et fichiers du Chat",
+        "notes": "Notes et accès de votre équipe",
+        "connections": "Intégrations, webhooks et leurs clés",
+        "links": "Les liens partagés ne s’ouvrent plus"
+      },
+      "pausedNote": "Le suivi et tous les prompts arrivent en pause. Si vous reprenez la marque, vos notes et accès reviennent ; les intégrations sont à reconnecter.",
+      "typeName": "Saisissez {brand} pour confirmer",
+      "confirm": "Transférer",
+      "done": "{brand} a été transférée.",
+      "doneBack": "{brand} est de retour dans ce compte.",
+      "inviteTitle": "Inviter le client",
+      "inviteBody": "Personne n’est encore dans ce compte. La personne invitée en devient admin et peut inviter son équipe.",
+      "inviteEmail": "Adresse e-mail",
+      "inviteSend": "Envoyer l’invitation",
+      "inviteAgain": "Renvoyer",
+      "inviteSent": "Invitation envoyée. Vous pouvez aussi partager ce lien :",
+      "inviteNotSent": "L’e-mail n’est pas parti. Partagez ce lien :",
+      "inviteLink": "Lien d’invitation",
+      "refused": {
+        "invalid": "Vérifiez les champs et réessayez.",
+        "not_found": "Cette marque n’est plus dans ce compte.",
+        "name_mismatch": "Le nom ne correspond pas.",
+        "account_not_found": "Ce compte n’existe plus.",
+        "same_account": "La marque est déjà dans ce compte.",
+        "demo_brand": "Une marque d’exemple ne peut pas être transférée.",
+        "pitch_project": "Convertissez d’abord le projet pitch en marque.",
+        "busy_tracking": "Le suivi de cette marque est en cours. Réessayez une fois terminé.",
+        "busy_jobs": "Des prompts ou des contenus sont en cours de rédaction pour cette marque. Réessayez ensuite.",
+        "invalid_email": "Saisissez une adresse e-mail valide.",
+        "already_invited": "Une invitation est déjà en attente pour cette adresse.",
+        "has_members": "Quelqu’un est déjà dans ce compte. Cette personne invite les autres elle-même."
+      }
+    },
     "log": {
+      "brandMovedOut": "{brand} transférée vers un autre compte",
+      "brandMovedIn": "{brand} reçue d’un autre compte",
       "title": "Modifications de l'équipe interne",
       "empty": "Aucune modification pour l'instant.",
       "assigned": "{plan} attribué (contrat), client Stripe {customer}",

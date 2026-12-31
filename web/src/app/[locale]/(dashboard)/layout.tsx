@@ -50,7 +50,7 @@ import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
 import { getPlan, hasFeature, isCloud, toPlanId } from '@/config/plans';
 import { logSignInOnce, sessionToken } from '@/lib/activity-log/sign-in';
-import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
+import { evaluateSubscriptionAccess, hadPlan } from '@/lib/billing/subscription-access';
 import {
   isSetupDeferred,
   isSetupDeferredValue,
@@ -161,14 +161,14 @@ async function lapsedPlan(
 ): Promise<boolean> {
   const { data, error } = await supabase
     .from('organizations')
-    .select('subscription_status, stripe_subscription_id')
+    .select('subscription_status, stripe_subscription_id, staff_stopped_at')
     .eq('id', organizationId)
     .single();
   if (error || !data) return false;
   return planLapsed({
     cloud: true,
     subscriptionStatus: data.subscription_status as string | null,
-    everSubscribed: Boolean(data.stripe_subscription_id),
+    everSubscribed: hadPlan(data),
   });
 }
 
@@ -276,7 +276,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supabase
       .from('organizations')
       .select(
-        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan, no_card_trial_extended_at, contract_plan',
+        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, staff_stopped_at, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan, no_card_trial_extended_at, contract_plan',
       )
       .eq('id', profile.organization_id)
       .single(),
@@ -325,7 +325,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       orgError ||
       !(
         isSetupDeferred({ ...orgFacts, role, deferred }) ||
-        planLapsed({ ...orgFacts, everSubscribed: Boolean(org?.stripe_subscription_id) })
+        planLapsed({ ...orgFacts, everSubscribed: hadPlan(org) })
       )
     ) {
       redirect('/dashboard/onboarding');
@@ -369,7 +369,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       profile.organization_id,
       role,
       subscriptionStatus,
-      Boolean(org?.stripe_subscription_id),
+      hadPlan(org),
       { hasDemoBrand: demoBrand !== null },
     );
     if (access.state === 'choose_plan') {
@@ -541,7 +541,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                         ? { id: demoBrand.id, hidden: Boolean(demoBrand.demoHiddenAt) }
                         : null
                     }
-                    everSubscribed={Boolean(org?.stripe_subscription_id)}
+                    everSubscribed={hadPlan(org)}
                   >
                     <UpgradeDialogProvider
                       adminName={adminName}
