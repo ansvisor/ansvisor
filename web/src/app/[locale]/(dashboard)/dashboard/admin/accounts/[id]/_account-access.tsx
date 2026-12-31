@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,9 +14,10 @@ import {
   ACCESS_LEVELS,
   TRIAL_CLOSED,
   TRIAL_RIGHTS,
-  type AccountAccess,
+  type AccountAccessState,
   type TrialRight,
 } from '@/lib/staff-account-access';
+import { HAND_OVER_MAX_DAYS } from '@/lib/hand-over';
 import { writingFromInput } from '@/lib/staff-prompt-writing';
 import { cn } from '@/lib/utils';
 
@@ -31,10 +32,13 @@ export function AccountAccessCard({
   access,
 }: {
   accountId: string;
-  access: AccountAccess;
+  access: AccountAccessState;
 }) {
   const t = useTranslations('staffAccounts.access');
   const tErrors = useTranslations('staffAccounts.errors');
+  const format = useFormatter();
+  const day = (at: string) =>
+    format.dateTime(new Date(at), { day: 'numeric', month: 'long', year: 'numeric' });
   const router = useRouter();
   const [level, setLevel] = useState(access.level);
   const [rights, setRights] = useState<Record<TrialRight, string>>(
@@ -44,6 +48,7 @@ export function AccountAccessCard({
       ) as Record<TrialRight, string>,
   );
   const [closed, setClosed] = useState(access.closed);
+  const [days, setDays] = useState(access.days?.toString() ?? '');
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -56,11 +61,28 @@ export function AccountAccessCard({
       }
       typed[key] = value;
     }
+    // Empty is a trial without an end.
+    const open = writingFromInput(days, null);
+    if (open === undefined || (open !== null && (open < 1 || open > HAND_OVER_MAX_DAYS))) {
+      toast.error(t('invalidDays', { max: HAND_OVER_MAX_DAYS }));
+      return;
+    }
     setSaving(true);
     try {
-      const result = await saveAccountAccess(accountId, { level, rights: typed, closed });
+      const result = await saveAccountAccess(accountId, {
+        level,
+        rights: typed,
+        closed,
+        days: open,
+      });
       if (!result.ok) {
-        toast.error(result.reason === 'not_by_hand' ? t('notByHand') : tErrors(result.reason));
+        toast.error(
+          result.reason === 'not_by_hand'
+            ? t('notByHand')
+            : result.reason === 'days_over'
+              ? t('daysOver')
+              : tErrors(result.reason),
+        );
         return;
       }
       toast.success(t('saved'));
@@ -104,6 +126,28 @@ export function AccountAccessCard({
 
         {level === 'trial' && (
           <>
+            <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="staff-trial-days">{t('days')}</Label>
+                <Input
+                  id="staff-trial-days"
+                  inputMode="numeric"
+                  value={days}
+                  placeholder={t('noEnd')}
+                  onChange={(event) => setDays(event.target.value)}
+                  className="h-8 w-28 tabular-nums"
+                />
+              </div>
+              <p data-slot="staff-trial-clock" className="pb-1.5 text-sm text-muted-foreground">
+                {access.ended && access.until
+                  ? t('endedOn', { date: day(access.until) })
+                  : access.until
+                    ? t('endsOn', { date: day(access.until) })
+                    : access.opened
+                      ? t('openedOn', { date: day(access.opened) })
+                      : t('notOpened')}
+              </p>
+            </div>
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
               {TRIAL_RIGHTS.map(({ key }) => (
                 <div key={key} className="flex flex-col justify-between gap-1.5">

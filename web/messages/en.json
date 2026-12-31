@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} isn’t open yet",
+      "title": "This account isn’t open yet",
+      "body": "We’re getting it ready for you. Contact us if you have a question.",
+      "contact": "Contact us",
+      "signOut": "Sign out"
+    },
+    "readOnly": {
+      "text": "The Ansvisor team prepared this work for you. You can read everything; adding and running open with a plan.",
+      "contact": "Contact us"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Your free trial ended, so tracking stopped in your workspace.",
@@ -31806,11 +31819,13 @@
     "access": {
       "title": "What this account can do",
       "levels": {
+        "closed": "Closed",
         "read_only": "Read only",
         "trial": "Trial rights",
         "full": "Everything"
       },
       "about": {
+        "closed": "No one in the account can open it. They see a note that it isn’t open yet.",
         "read_only": "Its people can open every page, and nothing runs or changes.",
         "trial": "The whole product, with the numbers below for the whole trial. They never renew.",
         "full": "Nothing is held back: the account’s own limits apply."
@@ -31835,7 +31850,15 @@
       "save": "Save",
       "saved": "Saved.",
       "invalidRight": "{right}: enter a whole number up to {max, number}.",
-      "notByHand": "Only an Enterprise account set up by hand has this setting."
+      "notByHand": "Only an Enterprise account set up by hand has this setting.",
+      "days": "Days the trial is open",
+      "noEnd": "No end",
+      "endsOn": "Ends on {date}.",
+      "endedOn": "Ended on {date}. Give it more days to open it again.",
+      "openedOn": "The customer opened it on {date}.",
+      "notOpened": "Counted from the customer’s first sign-in.",
+      "invalidDays": "Enter a whole number of days up to {max, number}, or leave it empty for no end.",
+      "daysOver": "Those days are already over. Give it more, or leave it empty for no end."
     },
     "log": {
       "accessChanged": "Changed what the account can do from {from} to {to}",

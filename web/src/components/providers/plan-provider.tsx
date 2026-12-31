@@ -3,6 +3,7 @@
 import { createContext, useContext } from 'react';
 import { PLANS, type PlanId } from '@/config/plans';
 import { clientSendingOffered, type ContractPlanId } from '@/lib/agency-plans';
+import type { HandOverAccess } from '@/lib/hand-over';
 import type { PlanEnd } from '@/lib/billing/tracking-stopped';
 import { effectivePlanIdForBrand, isDemoSelected } from '@/lib/demo/demo-brand';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -76,6 +77,11 @@ interface PlanContextValue {
    * while the plan is active, and self-hosted.
    */
   planEnd: PlanEnd | null;
+  /**
+   * How staff left an account a brand was handed over to, and until when its
+   * trial is open (lib/hand-over.ts); null for any other.
+   */
+  handOver: { access: HandOverAccess; until: string | null } | null;
 }
 
 const PlanContext = createContext<PlanContextValue>({
@@ -95,6 +101,7 @@ const PlanContext = createContext<PlanContextValue>({
   trialExtended: false,
   trialPlan: null,
   planEnd: null,
+  handOver: null,
 });
 
 export function PlanProvider({
@@ -112,6 +119,7 @@ export function PlanProvider({
   trialExtended = false,
   trialPlan = null,
   planEnd = null,
+  handOver = null,
   children,
 }: {
   planId: PlanId;
@@ -128,6 +136,7 @@ export function PlanProvider({
   trialExtended?: boolean;
   trialPlan?: 'starter' | 'growth' | null;
   planEnd?: PlanEnd | null;
+  handOver?: PlanContextValue['handOver'];
   children: React.ReactNode;
 }) {
   const isCloud = process.env.NEXT_PUBLIC_IS_CLOUD === 'true';
@@ -160,6 +169,7 @@ export function PlanProvider({
         trialExtended: isCloud && noCardTrial && trialExtended,
         trialPlan: isCloud && noCardTrial ? trialPlan : null,
         planEnd: isCloud && !subscriptionActive ? planEnd : null,
+        handOver: isCloud ? handOver : null,
       }}
     >
       {children}

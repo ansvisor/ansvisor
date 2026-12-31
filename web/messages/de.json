@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} ist noch nicht offen",
+      "title": "Dieses Konto ist noch nicht offen",
+      "body": "Wir bereiten es für Sie vor. Kontaktieren Sie uns, wenn Sie eine Frage haben.",
+      "contact": "Kontakt aufnehmen",
+      "signOut": "Abmelden"
+    },
+    "readOnly": {
+      "text": "Das Ansvisor-Team hat diese Arbeit für Sie vorbereitet. Sie können alles lesen; Hinzufügen und Ausführen sind mit einem Plan möglich.",
+      "contact": "Kontakt aufnehmen"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "Ihre kostenlose Testphase ist beendet, daher wurde das Tracking in Ihrem Workspace gestoppt.",
@@ -31833,11 +31846,13 @@
     "access": {
       "title": "Was dieses Konto darf",
       "levels": {
+        "closed": "Geschlossen",
         "read_only": "Nur lesen",
         "trial": "Testrechte",
         "full": "Alles"
       },
       "about": {
+        "closed": "Niemand im Konto kann es öffnen. Alle sehen den Hinweis, dass es noch nicht offen ist.",
         "read_only": "Alle Seiten lassen sich öffnen, aber nichts läuft oder ändert sich.",
         "trial": "Das ganze Produkt, mit den Zahlen unten für die gesamte Testphase. Sie erneuern sich nicht.",
         "full": "Nichts ist gesperrt: Es gelten die eigenen Limits des Kontos."
@@ -31862,7 +31877,15 @@
       "save": "Speichern",
       "saved": "Gespeichert.",
       "invalidRight": "{right}: Geben Sie eine ganze Zahl bis {max, number} ein.",
-      "notByHand": "Diese Einstellung gibt es nur für manuell eingerichtete Enterprise-Konten."
+      "notByHand": "Diese Einstellung gibt es nur für manuell eingerichtete Enterprise-Konten.",
+      "days": "Tage, die der Test offen ist",
+      "noEnd": "Ohne Ende",
+      "endsOn": "Endet am {date}.",
+      "endedOn": "Endete am {date}. Geben Sie mehr Tage, um den Test wieder zu öffnen.",
+      "openedOn": "Der Kunde hat ihn am {date} geöffnet.",
+      "notOpened": "Gezählt ab der ersten Anmeldung des Kunden.",
+      "invalidDays": "Geben Sie eine ganze Zahl von Tagen bis {max, number} ein oder lassen Sie das Feld leer für kein Ende.",
+      "daysOver": "Diese Tage sind bereits vorbei. Geben Sie mehr ein oder lassen Sie das Feld leer für kein Ende."
     },
     "log": {
       "accessChanged": "Kontorechte von {from} auf {to} geändert",

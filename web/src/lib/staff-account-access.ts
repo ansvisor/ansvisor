@@ -1,15 +1,22 @@
 import type { Json } from '@/types/supabase';
 import { PLANS, type Feature } from '@/config/plans';
 import { accountTrialOf, type AccountTrial } from '@/lib/account-trial';
+import {
+  HAND_OVER_DAYS,
+  HAND_OVER_MAX_DAYS,
+  handOverEnd,
+  handOverEnded,
+  handOverOf,
+} from '@/lib/hand-over';
 import { AUTOMATION_JOBS } from '@/lib/staff-automation';
 import { overridesOf } from '@/lib/staff-plan-overrides';
 
 /**
  * What an account set up by hand may do (owner, 2026-12-31), as the staff's
- * Accounts page sets it: read only, a trial's rights, or everything. Plain
+ * Accounts page sets it: closed, read only, a trial's rights, or everything. Plain
  * module: the card and its action both read it.
  */
-export const ACCESS_LEVELS = ['read_only', 'trial', 'full'] as const;
+export const ACCESS_LEVELS = ['closed', 'read_only', 'trial', 'full'] as const;
 export type AccessLevel = (typeof ACCESS_LEVELS)[number];
 
 /** The rights in the card's order, each counted over the whole trial but `tracked`. */
@@ -34,6 +41,16 @@ export interface AccountAccess {
   rights: Record<TrialRight, number>;
   /** The switches that are closed. */
   closed: TrialClosed[];
+  /** Days a trial is open from the customer's first sign-in; null for no end. */
+  days: number | null;
+}
+
+/** The access as stored, with where a trial's days stand. */
+export interface AccountAccessState extends AccountAccess {
+  /** The customer opened the trial then; null before, or without one. */
+  opened: string | null;
+  until: string | null;
+  ended: boolean;
 }
 
 /** The plan features each switch takes away. */
@@ -46,6 +63,7 @@ const CLOSED_FEATURES: Partial<Record<TrialClosed, readonly Feature[]>> = {
 /** Keys of plan_overrides a trial writes, taken out again when it ends. */
 const TRIAL_KEYS = [
   'trial',
+  'handOver',
   'maxPrompts',
   'maxOpportunitiesPerMonth',
   'maxBriefGenerations',
@@ -65,10 +83,18 @@ const PRESET = Object.fromEntries(TRIAL_RIGHTS.map((r) => [r.key, r.preset])) as
 
 /** The access as the card sends it; null when anything isn't right. */
 export function parseAccess(input: unknown): AccountAccess | null {
-  const { level, rights, closed } = (input ?? {}) as Partial<Record<keyof AccountAccess, unknown>>;
+  const { level, rights, closed, days } = (input ?? {}) as Partial<
+    Record<keyof AccountAccess, unknown>
+  >;
   if (!(ACCESS_LEVELS as readonly unknown[]).includes(level)) return null;
   if (!Array.isArray(closed) || !closed.every((c) => TRIAL_CLOSED.includes(c))) return null;
   if (!rights || typeof rights !== 'object') return null;
+  if (
+    days !== null &&
+    (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > HAND_OVER_MAX_DAYS)
+  ) {
+    return null;
+  }
   const checked = {} as Record<TrialRight, number>;
   for (const { key, max } of TRIAL_RIGHTS) {
     const value = (rights as Record<string, unknown>)[key];
@@ -81,6 +107,7 @@ export function parseAccess(input: unknown): AccountAccess | null {
     level: level as AccessLevel,
     rights: checked,
     closed: TRIAL_CLOSED.filter((c) => closed.includes(c)),
+    days,
   };
 }
 
@@ -98,11 +125,28 @@ const record = (value: unknown): Record<string, unknown> =>
     : {};
 
 /** The access as stored; the presets where no trial was set yet. */
-export function accessOf(row: AccessRow, active: boolean): AccountAccess {
+export function accessOf(row: AccessRow, active: boolean): AccountAccessState {
   const overrides = overridesOf(row.plan_overrides);
   const trial = accountTrialOf(overrides);
-  const level: AccessLevel = !active ? 'read_only' : trial ? 'trial' : 'full';
-  if (!trial) return { level, rights: { ...PRESET }, closed: [...TRIAL_CLOSED] };
+  const handOver = handOverOf(overrides);
+  // A trial whose days are over stopped by itself: still a trial, to give more days.
+  const ended = !active && handOverEnded(handOver);
+  const level: AccessLevel = active
+    ? trial
+      ? 'trial'
+      : 'full'
+    : handOver?.access === 'closed'
+      ? 'closed'
+      : ended
+        ? 'trial'
+        : 'read_only';
+  const clock = {
+    days: handOver ? handOver.days : trial ? null : HAND_OVER_DAYS,
+    opened: handOver?.opened ?? null,
+    until: handOver?.until ?? null,
+    ended,
+  };
+  if (!trial) return { level, rights: { ...PRESET }, closed: [...TRIAL_CLOSED], ...clock };
   const limit = (key: string, preset: number) =>
     typeof overrides[key] === 'number' ? (overrides[key] as number) : preset;
   const features = Array.isArray(overrides.features) ? overrides.features : [];
@@ -110,6 +154,7 @@ export function accessOf(row: AccessRow, active: boolean): AccountAccess {
   const off = (job: string) => record(jobs[job]).enabled === false;
   return {
     level,
+    ...clock,
     rights: {
       tracked: limit('maxPrompts', PRESET.tracked),
       addedPrompts: trial.addedPrompts,
@@ -141,24 +186,37 @@ const DAILY_JOBS = AUTOMATION_JOBS.filter((job) => job !== 'sentiment' && job !=
  */
 export function accessColumns(
   row: AccessRow,
-  { level, rights, closed }: AccountAccess,
+  access: AccountAccess,
   now: Date,
 ): { plan_overrides: Json; automation_settings: Json; prompt_writing: Json } {
-  const columns = accessValues(row, { level, rights, closed }, now);
+  const columns = accessValues(row, access, now);
   return columns as { plan_overrides: Json; automation_settings: Json; prompt_writing: Json };
 }
 
 function accessValues(
   row: AccessRow,
-  { level, rights, closed }: AccountAccess,
+  { level, rights, closed, days }: AccountAccess,
   now: Date,
 ): Record<keyof Omit<AccessRow, 'subscription_status'>, unknown> {
   const before = overridesOf(row.plan_overrides);
   const was = accountTrialOf(before);
-  // Read only over a trial keeps the trial's settings for when it opens again.
-  if (level === 'read_only' || (level === 'full' && !was)) {
+  const handOver = handOverOf(before);
+  // Closed or read only over a trial keeps its settings, and its days, for when it opens again.
+  if (level === 'closed' || level === 'read_only') {
     return {
-      plan_overrides: Object.keys(before).length > 0 ? before : null,
+      plan_overrides: {
+        ...before,
+        handOver: { days, opened: null, until: null, ...handOver, access: level },
+      },
+      automation_settings: row.automation_settings,
+      prompt_writing: row.prompt_writing,
+    };
+  }
+  if (level === 'full' && !was) {
+    const own = { ...before };
+    delete own.handOver;
+    return {
+      plan_overrides: Object.keys(own).length > 0 ? own : null,
       automation_settings: row.automation_settings,
       prompt_writing: row.prompt_writing,
     };
@@ -194,6 +252,12 @@ function accessValues(
     plan_overrides: {
       ...kept,
       trial,
+      handOver: {
+        access: 'trial',
+        days,
+        opened: handOver?.opened ?? null,
+        until: handOverEnd(handOver?.opened ?? null, days),
+      },
       maxBrands: 1,
       maxPrompts: rights.tracked,
       maxOpportunitiesPerMonth: rights.contentSuggestions,

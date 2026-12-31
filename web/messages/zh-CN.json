@@ -623,6 +623,19 @@
       }
     }
   },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} 尚未开放",
+      "title": "此账户尚未开放",
+      "body": "我们正在为您准备。如有疑问，请联系我们。",
+      "contact": "联系我们",
+      "signOut": "退出登录"
+    },
+    "readOnly": {
+      "text": "这项工作由 Ansvisor 团队为您准备。您可以查看全部内容；开通套餐后即可添加和运行。",
+      "contact": "联系我们"
+    }
+  },
   "readOnly": {
     "banner": {
       "stoppedTrial": "您的免费试用已结束，工作区中的追踪已停止。",
@@ -31777,11 +31790,13 @@
     "access": {
       "title": "此账户可以做什么",
       "levels": {
+        "closed": "已关闭",
         "read_only": "只读",
         "trial": "试用额度",
         "full": "全部"
       },
       "about": {
+        "closed": "账户中的任何人都无法打开，只会看到尚未开放的提示。",
         "read_only": "成员可以打开所有页面，但不会运行或更改任何内容。",
         "trial": "可使用完整产品，下面的数量为整个试用期的总数，不会重置。",
         "full": "没有限制，仅适用账户自身的上限。"
@@ -31806,7 +31821,15 @@
       "save": "保存",
       "saved": "已保存。",
       "invalidRight": "{right}：请输入不超过 {max, number} 的整数。",
-      "notByHand": "只有手动创建的 Enterprise 账户才有此设置。"
+      "notByHand": "只有手动创建的 Enterprise 账户才有此设置。",
+      "days": "试用开放天数",
+      "noEnd": "不限期",
+      "endsOn": "{date}结束。",
+      "endedOn": "已于{date}结束。增加天数即可重新开放。",
+      "openedOn": "客户于{date}打开。",
+      "notOpened": "从客户首次登录开始计算。",
+      "invalidDays": "请输入不超过 {max, number} 的整数天数；留空表示不限期。",
+      "daysOver": "这些天数已经过去。请增加天数，或留空表示不限期。"
     },
     "log": {
       "accessChanged": "账户权限已从{from}改为{to}",

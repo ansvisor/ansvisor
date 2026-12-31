@@ -77,7 +77,8 @@ import { SsoCard } from './_sso';
 import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
-import type { AccountAccess } from '@/lib/staff-account-access';
+import type { AccountAccessState } from '@/lib/staff-account-access';
+import { ACCESS_LEVELS, type AccessLevel } from '@/lib/staff-account-access';
 import { AccountAccessCard } from './_account-access';
 import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
@@ -144,7 +145,7 @@ export function AccountDetailView({
   /** The prompts AI writes for it, and staff's settings for them (00765). */
   promptWriting?: PromptWritingState | null;
   /** What it may do; null where its plan decides. */
-  access?: AccountAccess | null;
+  access?: AccountAccessState | null;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -1144,8 +1145,8 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'account_access_changed') {
     const level = (value: unknown) =>
-      value === 'read_only' || value === 'trial' || value === 'full'
-        ? tAccounts(`access.levels.${value}`)
+      (ACCESS_LEVELS as readonly unknown[]).includes(value)
+        ? tAccounts(`access.levels.${value as AccessLevel}`)
         : '—';
     return t('accessChanged', { from: level(before.access), to: level(after.access) });
   }

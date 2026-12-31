@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLANS } from '@/config/plans';
 import { accountTrialOf } from './account-trial';
+import { handOverOf } from './hand-over';
 import { planFromOrgRow } from './guards/plan-row';
 import {
   accessColumns,
@@ -23,7 +24,12 @@ const row = (over: Partial<AccessRow> = {}): AccessRow => ({
 const presets = Object.fromEntries(
   TRIAL_RIGHTS.map((r) => [r.key, r.preset]),
 ) as AccountAccess['rights'];
-const trial: AccountAccess = { level: 'trial', rights: presets, closed: [...TRIAL_CLOSED] };
+const trial: AccountAccess = {
+  level: 'trial',
+  rights: presets,
+  closed: [...TRIAL_CLOSED],
+  days: 14,
+};
 
 describe('parseAccess', () => {
   it('takes a whole access, and nothing less or out of range', () => {
@@ -33,6 +39,9 @@ describe('parseAccess', () => {
     expect(parseAccess({ ...trial, rights: { ...presets, audits: -1 } })).toBeNull();
     expect(parseAccess({ ...trial, rights: { ...presets, audits: 1.5 } })).toBeNull();
     expect(parseAccess({ ...trial, rights: { ...presets, aiUsd: 501 } })).toBeNull();
+    expect(parseAccess({ ...trial, days: null })).toEqual({ ...trial, days: null });
+    expect(parseAccess({ ...trial, days: 0 })).toBeNull();
+    expect(parseAccess({ ...trial, days: 366 })).toBeNull();
     expect(parseAccess({ level: 'trial', closed: [] })).toBeNull();
     expect(parseAccess(null)).toBeNull();
   });
@@ -44,7 +53,7 @@ describe('a trial', () => {
   const stored = { ...row(), ...columns };
 
   it('reads back as it was set, and keeps the account’s own platforms', () => {
-    expect(accessOf(stored, true)).toEqual(trial);
+    expect(accessOf(stored, true)).toEqual({ ...trial, opened: null, until: null, ended: false });
     expect(columns.plan_overrides).toMatchObject(own);
   });
 
@@ -108,9 +117,47 @@ describe('a trial', () => {
   });
 
   it('keeps its settings while read only', () => {
-    const paused = accessColumns(stored, { ...trial, level: 'read_only' }, START);
-    expect(paused).toEqual(columns);
-    expect(accessOf(stored, false).level).toBe('read_only');
+    for (const level of ['read_only', 'closed'] as const) {
+      const paused = accessColumns(stored, { ...trial, level }, START);
+      expect(paused.automation_settings).toEqual(columns.automation_settings);
+      expect(paused.prompt_writing).toEqual(columns.prompt_writing);
+      expect(paused.plan_overrides).toEqual({
+        ...(columns.plan_overrides as object),
+        handOver: { access: level, days: 14, opened: null, until: null },
+      });
+      expect(accessOf({ ...row(), ...paused }, false)).toMatchObject({ level, rights: presets });
+    }
+  });
+
+  it('counts its days from the first sign-in, whatever staff change after it', () => {
+    const opened = {
+      ...stored,
+      plan_overrides: {
+        ...(columns.plan_overrides as object),
+        handOver: {
+          access: 'trial',
+          days: 14,
+          opened: '2027-01-08T10:00:00.000Z',
+          until: '2027-01-22T10:00:00.000Z',
+        },
+      },
+    };
+    expect(accessOf(opened, true)).toMatchObject({ until: '2027-01-22T10:00:00.000Z' });
+    const longer = accessColumns(opened, { ...trial, days: 30 }, START);
+    expect(handOverOf(longer.plan_overrides)?.until).toBe('2027-02-07T10:00:00.000Z');
+    const endless = accessColumns(opened, { ...trial, days: null }, START);
+    expect(handOverOf(endless.plan_overrides)).toMatchObject({ days: null, until: null });
+  });
+
+  it('is still a trial once its days are over', () => {
+    const over = {
+      ...stored,
+      plan_overrides: {
+        ...(columns.plan_overrides as object),
+        handOver: { access: 'trial', days: 1, opened: '2026-01-01', until: '2026-01-02' },
+      },
+    };
+    expect(accessOf(over, false)).toMatchObject({ level: 'trial', ended: true });
   });
 
   it('leaves only the account’s own settings once it is open in full', () => {

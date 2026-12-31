@@ -2,6 +2,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
+import { HAND_OVER_DAYS } from '@/lib/hand-over';
 import { isChatStaff } from '@/lib/chat/staff';
 import { emailInvitation, inviteEmailRedirect } from '@/lib/invite-send';
 import { insertOrganization } from '@/lib/organization-insert';
@@ -100,6 +101,10 @@ export async function moveBrand(
         subscription_status: 'canceled',
         staff_stopped_at: new Date().toISOString(),
         staff_stopped_status: 'active',
+        // Its people read everything until staff open more (lib/staff-account-access.ts).
+        plan_overrides: {
+          handOver: { access: 'read_only', days: HAND_OVER_DAYS, opened: null, until: null },
+        },
       })
       .eq('id', toId);
     if (openError) {

@@ -48,7 +48,7 @@ import { AppModeRecorder } from '@/components/layout/app-mode-recorder';
 import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-apps-dialog';
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
-import { getPlan, hasFeature, isCloud, toPlanId } from '@/config/plans';
+import { getPlan, hasFeature, isCloud, toPlanId, isSubscriptionActive } from '@/config/plans';
 import { logSignInOnce, sessionToken } from '@/lib/activity-log/sign-in';
 import { evaluateSubscriptionAccess, hadPlan } from '@/lib/billing/subscription-access';
 import {
@@ -68,6 +68,9 @@ import { PlanEndsBanner } from '@/components/billing/plan-ends-banner';
 import { PausedBrandBanner } from '@/components/layout/paused-brand-banner';
 import { PitchBrandBanner } from '@/components/layout/pitch-brand-banner';
 import { PickEmailsCard } from '@/components/layout/pick-emails-card';
+import { AccountClosed } from '@/components/billing/account-closed';
+import { handOverOf } from '@/lib/hand-over';
+import { settleHandOver } from '@/lib/hand-over-settle';
 import { TrackingStoppedGate } from '@/components/billing/tracking-stopped';
 import { TrialFiles } from '@/components/providers/trial-files';
 import { accountTrialOf } from '@/lib/account-trial';
@@ -265,7 +268,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const menuLayoutRead = readMenuLayout(supabase, user.id);
 
   const [
-    { data: org, error: orgError },
+    { data: orgRow, error: orgError },
     brands,
     roleHidden,
     chatPrefsRead,
@@ -315,6 +318,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
     // The composer's / menu; a failed read gives the built-in skills.
     skillMenuFor(profile.organization_id, user.id),
   ]);
+  // A handed-over account's trial: its days start with the customer's first
+  // visit, and end here once they are over (lib/hand-over-settle.ts).
+  const settled =
+    isCloud() && !staff ? await settleHandOver(profile.organization_id, orgRow) : null;
+  const org = orgRow && settled ? { ...orgRow, ...settled } : orgRow;
+  const handOver = isCloud() && org?.plan === 'enterprise' ? handOverOf(org.plan_overrides) : null;
+  // Kept closed by staff: nothing of it opens, whoever comes.
+  if (handOver?.access === 'closed' && !isSubscriptionActive(org?.subscription_status as string)) {
+    return <AccountClosed name={(org?.name as string | null) ?? null} />;
+  }
   // Onboarding not finished opens the dashboard only while its admin has put
   // setup off with a plan active, or read-only once the plan lapsed after a
   // subscription; an organization that couldn't be read, never.
@@ -526,6 +539,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         }
         // Once the plan isn't active: a trial that ended unpaid, or the plan, and when.
         planEnd={subscriptionActive ? null : planEndOf(org)}
+        handOver={handOver && { access: handOver.access, until: handOver.until }}
       >
         {planId === 'enterprise' && accountTrialOf(org?.plan_overrides)?.filesClosed && (
           <TrialFiles />
