@@ -15,6 +15,7 @@ import {
   agencySwitchParams,
 } from '@/lib/billing/agency-purchase';
 import { addCardSessionParams, startNoCardPlanNow } from '@/lib/billing/no-card-add-card';
+import { buysFromOffer, offerOnly } from '@/lib/billing/offer-purchase';
 import { subscriptionEnded } from '@/lib/billing/plan-purchase';
 import { stripe } from '@/lib/stripe';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -96,6 +97,8 @@ export async function POST(req: NextRequest) {
       .single();
     if (orgError || !orgData) return refuse('forbidden', 'Forbidden', 403);
     const org = orgData as OrgRow;
+    // An account staff offer its own plans buys those only (api/stripe/offer).
+    if (await buysFromOffer(org.id)) return offerOnly();
     const offered = org.agency_plans === true;
 
     const priceId = agencyPriceId(preset, interval);

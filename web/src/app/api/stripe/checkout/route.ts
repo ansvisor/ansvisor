@@ -15,6 +15,7 @@ import {
 import { findPromotionCode } from '@/lib/billing/promo-code';
 import { TRIAL_OFFER_METADATA_KEY } from '@/lib/billing/trial-offer';
 import { CHECKOUT_USER_METADATA_KEY } from '@/lib/billing/trial-events';
+import { buysFromOffer, offerOnly } from '@/lib/billing/offer-purchase';
 import { firstMonthOfferOn } from '@/config/plans';
 
 /** POST /api/stripe/checkout's body. */
@@ -89,6 +90,9 @@ export async function POST(req: NextRequest) {
         { status: 403 },
       );
     }
+
+    // An account staff offer its own plans buys those only (api/stripe/offer).
+    if (await buysFromOffer(organizationId)) return offerOnly();
 
     const priceId = priceIdFor(planId, interval === 'year' ? 'year' : 'month');
     if (!priceId) {

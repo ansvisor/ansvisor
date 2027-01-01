@@ -768,7 +768,35 @@ describe('setPlanPlatforms', () => {
     expect(state.orgs[0].plan_overrides).toEqual({ allowedModels: [], maxPrompts: 250 });
   });
 
-  it('refuses none, an unknown platform, and any but a hand-made Enterprise', async () => {
+  it('sets them on an agency contract plan, and gives the preset’s back', async () => {
+    const preset = contractPlanOverrides('agency_10');
+    state.orgs = [handMade({ contract_plan: 'agency_10', plan_overrides: preset })];
+    // Nothing picked: giving the plan's back changes nothing.
+    expect(await setPlanPlatforms(ORG, null)).toEqual({ ok: true });
+    expect(state.updates).toEqual([]);
+
+    expect(await setPlanPlatforms(ORG, ['chatgpt-web', 'gemini-web', 'google-aimode'])).toEqual({
+      ok: true,
+    });
+    const picked = {
+      allowedScrapers: ['chatgpt-web', 'gemini-web', 'google-aimode', 'chatgpt-shopping'],
+      maxPlatforms: 3,
+    };
+    expect(state.orgs[0].plan_overrides).toEqual({ ...preset, ...picked });
+
+    // Moving to the other agency plan keeps them.
+    state.orgs[0].stripe_customer_id = CUSTOMER;
+    expect(await changeContractPlan(ORG, 'agency_25', 'Example Agency')).toEqual({ ok: true });
+    expect(state.orgs[0].plan_overrides).toEqual({
+      ...contractPlanOverrides('agency_25'),
+      ...picked,
+    });
+
+    expect(await setPlanPlatforms(ORG, null)).toEqual({ ok: true });
+    expect(state.orgs[0].plan_overrides).toEqual(contractPlanOverrides('agency_25'));
+  });
+
+  it('refuses none, an unknown platform, and any but an Enterprise contract', async () => {
     for (const input of [[], ['chatgpt-web', 'nope'], 'chatgpt-web'] as unknown as string[][]) {
       expect(await setPlanPlatforms(ORG, input)).toEqual({ ok: false, reason: 'invalid' });
     }
