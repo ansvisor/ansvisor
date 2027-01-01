@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, useInsertionEffect, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -82,7 +82,11 @@ let root: Root;
 /** Stripe's subscription, when a test has one; else the organization's row stands. */
 let stripe: Record<string, unknown> | null = null;
 
-async function render(everSubscribed: boolean, locale: 'en' | 'tr' = 'en') {
+async function render(
+  everSubscribed: boolean,
+  locale: 'en' | 'tr' = 'en',
+  beside: ReactNode = null,
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider
@@ -93,6 +97,7 @@ async function render(everSubscribed: boolean, locale: 'en' | 'tr' = 'en') {
       >
         <PlanProvider planId="starter" subscriptionActive={false}>
           <DemoBrandProvider everSubscribed={everSubscribed}>
+            {beside}
             <BillingSection />
           </DemoBrandProvider>
         </PlanProvider>
@@ -297,6 +302,18 @@ describe('BillingSection', () => {
         await render(true);
         expect(selected(), address).toEqual([view]);
       }
+    });
+
+    it('opens the view of a link within the app, which changes the address after the first render', async () => {
+      active();
+      function Address() {
+        useInsertionEffect(() => {
+          window.history.replaceState(null, '', '/dashboard/settings/billing?view=addons');
+        }, []);
+        return null;
+      }
+      await render(true, 'en', <Address />);
+      expect(selected()).toEqual(['Add-ons']);
     });
 
     it('opens on Plans while no plan runs, its title on the button and over the cards', async () => {

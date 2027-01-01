@@ -33,8 +33,13 @@ export function priceMismatch(row: ResolvableRow, price: Stripe.Price): string |
 /** A lookup key of a price raised in 00771 (slots) or 00773 (content packs), and the key before it. */
 const NEW_KEY = /^(addon_(?:slots_.+_(?:month|year)|ai_topup_\d+x))_v2$/;
 
-const activePrice = async (stripe: Stripe, key: string): Promise<Stripe.Price | null> =>
-  (await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 })).data[0] ?? null;
+const activePrice = async (
+  stripe: Stripe,
+  key: string,
+  ...options: [Stripe.RequestOptions?]
+): Promise<Stripe.Price | null> =>
+  (await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 }, ...options)).data[0] ??
+  null;
 
 /**
  * Opens a row's new price in Stripe (00771, 00773) beside the one it follows:
@@ -77,11 +82,14 @@ async function openNewPrice(stripe: Stripe, row: ResolvableRow): Promise<Stripe.
 export async function resolveAddOnPrice(
   stripe: Stripe,
   row: ResolvableRow,
+  /** How long to wait for Stripe, where a page waits with it. */
+  options?: Stripe.RequestOptions,
 ): Promise<string | null> {
   if (row.stripe_price_id) return row.stripe_price_id;
   if (!row.stripe_lookup_key) return null;
   const price =
-    (await activePrice(stripe, row.stripe_lookup_key)) ?? (await openNewPrice(stripe, row));
+    (await activePrice(stripe, row.stripe_lookup_key, ...(options ? [options] : []))) ??
+    (await openNewPrice(stripe, row));
   if (!price) {
     console.error(`[add-ons] No active Stripe price for ${row.stripe_lookup_key}`);
     return null;

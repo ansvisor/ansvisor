@@ -149,7 +149,13 @@ export function AgentResultsView({
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Untested />
-        <AgentsDownload brandId={brandId} run={run} tasks={tasks} bases={bases} />
+        <AgentsDownload
+          brandId={brandId}
+          run={run}
+          tasks={tasks}
+          bases={bases}
+          page={onPage ? pageUrl : undefined}
+        />
       </div>
       {onPage && pages.length > 1 && (
         <label className="block max-w-sm space-y-1 text-[13px] text-muted-foreground">

@@ -26,7 +26,10 @@ vi.mock('@/lib/actions/team', () => ({ listBrandMembers: async () => [] }));
 vi.mock('@/lib/actions/simulation-agents', () => actions);
 const traffic = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/simulation-page-traffic', () => ({ getPageTraffic: traffic }));
-vi.mock('@/lib/actions/white-label', () => ({ getReportBranding: async () => null }));
+vi.mock('@/lib/actions/white-label', () => ({
+  getReportBranding: async () => null,
+  getExportBranding: async () => ({ ok: true, branding: null }),
+}));
 vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: () => {} }));
 vi.mock('@/lib/actions/purchase-requests', () => ({}));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
@@ -41,6 +44,8 @@ vi.mock('@/i18n/navigation', () => ({
     <a href={href}>{children}</a>
   ),
 }));
+const workbook = vi.hoisted(() => vi.fn());
+vi.mock('write-excel-file/browser', () => ({ default: workbook }));
 const { AgentsView } = await import('./_agents-view');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -510,6 +515,24 @@ const ofPage = (over: object = {}) => ({
 const forPage = () => ({
   ...results([row('a'), row('b'), row('c')], RUNS),
   pages: [{ url: PAGE, tasks: 2 }],
+});
+
+it('downloads what the page shows: its prompts of every run', async () => {
+  const page = ofPage();
+  actions.getAgentPage.mockResolvedValue(page);
+  actions.getAgentResult.mockResolvedValue(null);
+  traffic.mockResolvedValue(null);
+  const toFile = vi.fn();
+  workbook.mockReturnValue({ toFile });
+  await show(forPage());
+  await press('Results');
+  await press('Download all');
+  const choice = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')][0];
+  await act(async () => choice.click());
+  await vi.waitFor(() => expect(toFile).toHaveBeenCalled());
+  const [tasks] = workbook.mock.lastCall![0] as { data: unknown[][] }[];
+  expect(tasks.data.slice(1).map(([task]) => task)).toEqual(page.tasks.map((task) => task.text));
+  expect(toFile.mock.lastCall![0]).toMatch(/ai-agents_page_\d{4}-\d\d-\d\d\.xlsx$/);
 });
 
 it('opens a run made for a page with the page, and one of its prompts in its own run', async () => {

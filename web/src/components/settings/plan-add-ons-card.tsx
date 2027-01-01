@@ -58,6 +58,9 @@ import {
 /** How long the cart waits after a change before asking Stripe what is due today. */
 const DUE_TODAY_DELAY_MS = 600;
 
+/** Waits between looks for packs just paid for: Stripe tells us of them a moment after Pay. */
+const PACKS_LOOK_MS = [1500, 2000, 3000, 5000, 10_000, 20_000];
+
 /** The tier a deep link asks for: `?add=tracking` preselects the next one up. */
 function askedForMoreTracking(): boolean {
   return (
@@ -95,6 +98,8 @@ export function PlanAddOnsCard({
   // What the last Pay did, kept here so it stays after the reload that
   // shows the new add-ons (the body remounts on it).
   const [notice, setNotice] = useState<AddOnsNotice | null>(null);
+  /** Simulation packs were paid for with this many left: looked for until there are more. */
+  const [bought, setBought] = useState<{ over: number } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,6 +113,27 @@ export function PlanAddOnsCard({
     };
   }, [version, onRead]);
 
+  useEffect(() => {
+    if (!bought) return;
+    let cancelled = false;
+    void (async () => {
+      for (const ms of PACKS_LOOK_MS) {
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        if (cancelled) return;
+        const next = await readPlanAddOns().catch(() => null);
+        if (cancelled) return;
+        if (next?.ok && (next.addOns.simulations?.packs?.left ?? 0) > bought.over) {
+          // The cart stays as it is: only what the cards say is new.
+          setRead(next);
+          return;
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [bought]);
+
   // Nothing until it's read, and nothing off the cloud.
   if (!read || (!read.ok && read.failure === 'not_cloud')) return null;
 
@@ -120,6 +146,7 @@ export function PlanAddOnsCard({
           onPlans={onPlans}
           addOns={read.addOns}
           onChange={reload}
+          onBought={(over) => setBought({ over })}
           notice={notice}
           onNotice={setNotice}
         />
@@ -151,6 +178,7 @@ function PlanAddOnsBody({
   onPlans,
   addOns,
   onChange,
+  onBought,
   notice,
   onNotice,
 }: {
@@ -158,6 +186,8 @@ function PlanAddOnsBody({
   onPlans?: () => void;
   addOns: PlanAddOnsView;
   onChange: () => void;
+  /** Simulation packs were paid for, with `left` of earlier ones. */
+  onBought: (left: number) => void;
   notice: AddOnsNotice | null;
   onNotice: (notice: AddOnsNotice | null) => void;
 }) {
@@ -401,6 +431,7 @@ function PlanAddOnsBody({
     toast.success(done.title, { description: done.lines.join(' ') });
     setPackCounts({});
     setSimulationCounts({});
+    if (simulations.units > 0) onBought(simulationsView?.packs?.left ?? 0);
     router.refresh();
     onChange();
   }
@@ -843,8 +874,9 @@ function PlanAddOnsBody({
               {lowered && <DialogDescription>{t('dialog.credit')}</DialogDescription>}
             </DialogHeader>
             <ul className="divide-y rounded-lg border text-sm">
+              {/* One-time packs alone change nothing of the plan. */}
               {slotsView?.platforms
-                .filter((p) => (slotUnits[p.id] ?? 0) !== p.units || p.units > 0)
+                .filter((p) => !packsAlone && ((slotUnits[p.id] ?? 0) !== p.units || p.units > 0))
                 .map((p) => (
                   <li key={p.id} className="flex justify-between gap-2 px-3 py-2">
                     <span>{t('dialog.slots', { platform: platformLabel(p.id) })}</span>
@@ -869,7 +901,7 @@ function PlanAddOnsBody({
                   </span>
                 </li>
               )}
-              {showTiers && (
+              {showTiers && !packsAlone && (
                 <li className="flex justify-between gap-2 px-3 py-2">
                   <span>{t('dialog.tracking')}</span>
                   <span className="tabular-nums text-muted-foreground">
@@ -879,7 +911,7 @@ function PlanAddOnsBody({
                   </span>
                 </li>
               )}
-              {(addOns.brandPriceCents != null || !enterprise) && (
+              {(addOns.brandPriceCents != null || !enterprise) && !packsAlone && (
                 <li className="flex justify-between gap-2 px-3 py-2">
                   <span>{t('brands.title')}</span>
                   <span className="text-muted-foreground">
@@ -910,7 +942,7 @@ function PlanAddOnsBody({
                   </span>
                 </li>
               ))}
-              {!enterprise && (
+              {!enterprise && !packsAlone && (
                 <li className="flex justify-between gap-2 px-3 py-2">
                   <span>{t('dialog.newLimits')}</span>
                   <span className="text-muted-foreground">

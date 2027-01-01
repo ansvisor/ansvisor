@@ -300,8 +300,9 @@ describe('the report', () => {
       ['Our Shop', '25%', true],
     ]);
     expect(choose.reasons.map((r) => [r.value, r.length])).toEqual([
-      ['75%', 100],
-      ['25%', 100 / 3],
+      // On the brands' scale: of all, not of the most common one.
+      ['75%', 75],
+      ['25%', 25],
     ]);
     const [weakest] = choose.tables;
     expect(weakest.heading).toBe('Your prompts, weakest first');
@@ -362,4 +363,12 @@ it('names a price in other money, and never as one left unsaid', () => {
   const note = expect.stringContaining("We don't convert or guess");
   expect(simulationReport(from, words, { days: '' }).notes).toContainEqual(note);
   expect(simulationReport(source(pair('a')), words, { days: '' }).notes).not.toContainEqual(note);
+});
+
+it('writes an average price to the cent', () => {
+  const [row, detail] = pair('a');
+  const [own, rival] = detail.brands;
+  const brands = [own, { ...rival, facts: { ...rival.facts!, price: 64 / 3 } }];
+  const written = Object.values(cells(source([row, { ...detail, brands }]))).flat(2);
+  expect(written).toContain(21.33);
 });
