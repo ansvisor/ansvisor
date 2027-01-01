@@ -160,6 +160,24 @@ it('makes the tries again with what the brand would change, and with nothing els
   expect(tried.after.chosen).toBeGreaterThan(tried.before.chosen);
 });
 
+it('tries a price over the budget at it, and never suggests that', async () => {
+  const dear = { ...OWN, facts: { ...OWN.facts, price: 60, speed: 2 } };
+  db.tables.simulation_agent_results = [
+    result('a', { candidates: [dear, RIVAL] }),
+    result('fits', { row: { position: 1 } }),
+  ];
+  const shown = await readAgentResult('b1', 'a', { db });
+  expect(shown.overBudget).toEqual({ price: 60, budget: 50 });
+  expect(shown.changes.map((c) => c.change)).not.toContain('budget');
+  const tried = await whatIfAgents('b1', 'a', ['budget'], { db });
+  expect(tried.on).toEqual(['budget']);
+  expect(tried.before.chosen).toBe(0);
+  expect(tried.after.chosen).toBeGreaterThan(0);
+  // A price within it has nothing to try.
+  expect((await readAgentResult('b1', 'fits', { db })).overBudget).toBeNull();
+  expect((await whatIfAgents('b1', 'fits', ['budget'], { db })).on).toEqual([]);
+});
+
 it('keeps the sums of older rules, without tries of today’s', async () => {
   const shown = await readAgentResult('b1', 'old', { db });
   expect(shown.outcome.tries).toBe(100);

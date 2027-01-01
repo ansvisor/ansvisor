@@ -14,6 +14,7 @@ import {
   exampleTry,
   makeTries,
   openChanges,
+  overBudget,
   sumUp,
 } from './rules.js';
 
@@ -205,10 +206,33 @@ describe('what-if', () => {
   it('puts the one that brings the most first, none making it worse', () => {
     const effects = effectsOf(research);
     expect(effects.map((e) => e.change).sort()).toEqual(['found', 'returns', 'speed']);
-    const more = effects.map((e) => e.more);
-    expect(more).toEqual([...more].sort((a, b) => b - a));
-    expect(Math.min(...more)).toBeGreaterThanOrEqual(0);
+    const most = effects.map((e) => Math.max(e.more, e.together));
+    expect(most).toEqual([...most].sort((a, b) => b - a));
+    expect(Math.min(...effects.map((e) => e.more))).toBeGreaterThanOrEqual(0);
     expect(effects[0]).toMatchObject({ change: 'speed', effect: 'high' });
+  });
+
+  it('counts what only helps together with the others, and nothing under a price over the budget', () => {
+    const strict = { behaviours: pick('strict'), conditions: { budget: 3000, days: 3 } };
+    const effects = effectsOf(task([own({ speed: null, price: null }), company('a')], strict));
+    const of = (change) => effects.find((e) => e.change === change);
+    expect(of('speed')).toMatchObject({ more: 0 });
+    expect(of('speed').together).toBeGreaterThan(0);
+    const dear = effectsOf(task([own({ speed: null, price: 9000 }), company('a')], strict));
+    expect(dear.every((e) => !e.more && !e.together)).toBe(true);
+  });
+
+  it('tries a price over the budget at the budget, for those that look at it too', () => {
+    const dear = task([own({ price: 9000 }), company('a')]);
+    expect(overBudget(dear)).toEqual({ price: 9000, budget: 3000 });
+    expect(result(dear).chosen.us).toBe(0);
+    expect(makeTries(dear, { changes: ['budget'] })).toEqual(
+      makeTries(task([own({ price: 3000 }), company('a')])),
+    );
+    for (const facts of [{ price: null }, { price: 3000 }])
+      expect(overBudget(task([own(facts)]))).toBeNull();
+    expect(overBudget(task([own({ price: 9000 })], { conditions: {} }))).toBeNull();
+    expect(overBudget(task([company('a')]))).toBeNull();
   });
 
   it('changes the own brand alone', () => {

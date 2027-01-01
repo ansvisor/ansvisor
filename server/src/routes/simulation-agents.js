@@ -49,7 +49,8 @@ import { changeBrand, fail, openBrand, rowId, seeBrand } from '../lib/simulation
  *     finished run, or of the one asked for, and the runs there are; null before the first;
  *   - GET /api/simulation-agents/:brandId/results/:id: one task's result;
  *   - GET /api/simulation-agents/:brandId/results/:id/what-if?on=: its tries again with
- *     these changes (comma-separated) made on the brand's side. Writes and uses nothing.
+ *     these changes (comma-separated) made on the brand's side, 'budget' for
+ *     a price over the budget. Writes and uses nothing.
  *     409 `older` for a result made by older rules.
  *
  * The gates are the customers' (simulations.js, lib/simulation/gate.js).
