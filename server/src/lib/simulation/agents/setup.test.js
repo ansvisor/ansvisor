@@ -30,7 +30,7 @@ it('shows the brand’s prompts with their kind and when agents last did them', 
   const db = memoryDb({
     prompts: [
       prompt('p1', 'choose'),
-      prompt('p2', 'learn'),
+      prompt('p2', 'learn', { regions: ['DE', 'US-NY'] }),
       prompt('p3', 'choose', { is_active: false }),
     ],
     simulation_agent_results: [
@@ -45,5 +45,9 @@ it('shows the brand’s prompts with their kind and when agents last did them', 
     ['p1', 'choose', '2027-01-02'],
     ['p2', 'inform', null],
   ]);
-  expect(screen).toMatchObject({ country: 'US', run: null, limit: 20 });
+  expect(screen.countries).toEqual([
+    { code: 'US', currency: 'USD' },
+    { code: 'DE', currency: 'EUR' },
+  ]);
+  expect(screen).toMatchObject({ run: null, limit: 20 });
 });

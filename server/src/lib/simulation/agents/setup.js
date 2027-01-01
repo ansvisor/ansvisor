@@ -1,4 +1,5 @@
 import supabaseAdmin from '../../../config/supabase.js';
+import { currencyOfRegion } from '../../country-currencies.js';
 import { readPages } from '../setup.js';
 import { readBehaviours } from './behaviour-store.js';
 import { readAgentRun } from './run.js';
@@ -7,7 +8,7 @@ import { MOST_TASKS, guessKind } from './tasks.js';
 /**
  * What the AI agents' set-up screen shows: the brand's tracked prompts, each
  * with the kind of task it looks like and when agents last did it, the
- * behaviours, and how the latest run stands. Stored data only, no model.
+ * behaviours, the countries to choose from, and how the latest run stands. Stored data only, no model.
  *
  * The caller has checked that the person may work on the brand.
  *
@@ -19,7 +20,7 @@ export async function readAgentSetup(brand, { db = supabaseAdmin } = {}) {
       () =>
         db
           .from('prompts')
-          .select('id, text, funnel_stage, topics(id, name), prompt_sets!inner(brand_id)')
+          .select('id, text, regions, funnel_stage, topics(id, name), prompt_sets!inner(brand_id)')
           .eq('prompt_sets.brand_id', brand.id)
           .eq('is_active', true)
           .order('id'),
@@ -43,9 +44,15 @@ export async function readAgentSetup(brand, { db = supabaseAdmin } = {}) {
   const done = new Map(
     results.filter((r) => r.prompt_id && r.found).map((r) => [r.prompt_id, r.created_at]),
   );
+  // The brand's own first, then those its prompts are tracked in.
+  const countries = new Set(
+    [brand.region, ...prompts.flatMap((p) => p.regions ?? [])]
+      .filter(Boolean)
+      .map((region) => region.split(/[-~]/)[0]),
+  );
   return {
     limit: MOST_TASKS,
-    country: (brand.region ?? '').split(/[-~]/)[0],
+    countries: [...countries].map((code) => ({ code, currency: currencyOfRegion(code) ?? null })),
     prompts: prompts.map((p) => ({
       id: p.id,
       text: p.text,
