@@ -213,7 +213,7 @@ export const dashboardNav: NavGroup[] = [
         ],
       },
       // The people and communities AI answers cite (00838).
-      { title: 'Influencers', href: '/dashboard/influencers', icon: UserStar },
+      { title: 'Influencers', href: '/dashboard/influencers', icon: UserStar, newPill: true },
       {
         title: 'Site Audit',
         href: '/dashboard/audit',
