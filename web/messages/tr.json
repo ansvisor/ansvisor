@@ -1323,7 +1323,7 @@
     "chatSetUp": "Kurulum",
     "actionCenter": "Aksiyon Merkezi",
     "insights": "Görünürlük",
-    "simulation": "Müşteri Simülasyonu",
+    "simulation": "Simülasyon",
     "traffic": "AI Trafik ve Gelir",
     "ads": "Reklamlar",
     "dashboards": "Dashboard'lar",
@@ -9126,7 +9126,7 @@
         "memory": "Hafıza",
         "agents": "Temsilciler",
         "ads": "Reklamlar",
-        "simulation": "Müşteri Simülasyonu"
+        "simulation": "Simülasyon"
       }
     }
   },

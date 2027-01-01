@@ -121,8 +121,8 @@ export interface NavGroup {
  * EXECUTION: the Action Center first, as a group of its own tabs (Actions,
  * which holds Today, Playbook and All, owner 2026-12-27; Signals; Agents, at
  * its own address so its menu section, links and Chat's routes stay, only
- * with the new Chat on and a plan with agents), then Content, Site Audit and
- * Customer Simulation (only with SIMULATION_ENABLED).
+ * with the new Chat on and a plan with agents), then Simulation (only with
+ * SIMULATION_ENABLED), Content, Influencers and Site Audit.
  * ANALYTICS: Prompts (the way in, where a brand with no answers lands:
  * config/home.ts), Visibility, Competitors, AI Referral Traffic, Ads (only
  * with ADS_ENABLED), Reports and Dashboards.
@@ -179,6 +179,16 @@ export const dashboardNav: NavGroup[] = [
           },
         ],
       },
+      // Customer simulation, new: a test to act on, so in Execution, right after
+      // the Action Center (owner, 2027-01-01). The menu says "Simulation"; its
+      // page's title keeps the full name. Only with SIMULATION_ENABLED on.
+      {
+        title: 'Simulation',
+        href: '/dashboard/simulation',
+        icon: UserSearch,
+        requiresSimulation: true,
+        newPill: true,
+      },
       // Content Editor (CE-001): a group, like Prompts, and new as a whole.
       // Its pages in the order the work goes: Opportunities (today's page,
       // keeping /dashboard/content) finds what to write, the Plan says what
@@ -221,15 +231,6 @@ export const dashboardNav: NavGroup[] = [
             currentOn: ['/dashboard/audit?tab=opportunities'],
           },
         ],
-      },
-      // Customer simulation, new: a test to act on, so in Execution (owner,
-      // 2026-12-31). Only with SIMULATION_ENABLED on, while it is built.
-      {
-        title: 'Customer Simulation',
-        href: '/dashboard/simulation',
-        icon: UserSearch,
-        requiresSimulation: true,
-        newPill: true,
       },
     ],
   },

@@ -1323,7 +1323,7 @@
     "chatSetUp": "设置",
     "actionCenter": "行动中心",
     "insights": "可见度",
-    "simulation": "客户模拟",
+    "simulation": "模拟",
     "traffic": "AI 流量与收入",
     "ads": "广告",
     "dashboards": "仪表板",
@@ -9082,7 +9082,7 @@
         "memory": "记忆",
         "agents": "智能体",
         "ads": "广告",
-        "simulation": "客户模拟"
+        "simulation": "模拟"
       }
     }
   },

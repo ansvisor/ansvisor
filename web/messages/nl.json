@@ -1323,7 +1323,7 @@
     "chatSetUp": "Instellen",
     "actionCenter": "Actiecentrum",
     "insights": "Zichtbaarheid",
-    "simulation": "Klantsimulatie",
+    "simulation": "Simulatie",
     "traffic": "AI-verkeer & omzet",
     "ads": "Advertenties",
     "dashboards": "Dashboards",
@@ -9134,7 +9134,7 @@
         "memory": "Geheugen",
         "agents": "Agents",
         "ads": "Advertenties",
-        "simulation": "Klantsimulatie"
+        "simulation": "Simulatie"
       }
     }
   },

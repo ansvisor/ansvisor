@@ -107,6 +107,14 @@ describe('routeRegistry', () => {
     expect(withAds.filter((r) => r.id !== 'ads')).toEqual(routes);
   });
 
+  it('opens Simulation by its menu name and its page’s title, only while it is on', () => {
+    expect(routeById('simulation', routes)).toBeUndefined();
+    const withSimulation = routeRegistry({ cloud: true, simulation: true });
+    expect(routeById('simulation', withSimulation)?.name).toBe('Simulation');
+    for (const words of ['open simulation', 'open customer simulation'])
+      expect(routeRequest(words, withSimulation)?.route.href, words).toBe('/dashboard/simulation');
+  });
+
   it('opens Action Center › Today, first of the Action Center’s pages', () => {
     expect(routeById('action-center/today', routes)).toMatchObject({
       href: '/dashboard/action-center/today',

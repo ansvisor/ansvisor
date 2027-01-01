@@ -69,10 +69,10 @@ const css = readFileSync(join(__dirname, '../../app/globals.css'), 'utf8');
 const MAIN_ITEMS = [
   ['Chat', 'twinkle'],
   ['Action Center', 'pulse'],
+  ['Simulation', 'search'],
   ['Content', 'write'],
   ['Influencers', 'nudge'],
   ['Site Audit', 'swing'],
-  ['Customer Simulation', 'nudge'],
   ['Prompts', 'turn'],
   ['Visibility', 'bars'],
   ['Competitors', 'nudge'],

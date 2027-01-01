@@ -1323,7 +1323,7 @@
     "chatSetUp": "설정",
     "actionCenter": "Action Center",
     "insights": "가시성",
-    "simulation": "고객 시뮬레이션",
+    "simulation": "시뮬레이션",
     "traffic": "AI 트래픽 및 매출",
     "ads": "광고",
     "dashboards": "대시보드",
@@ -9109,7 +9109,7 @@
         "memory": "메모리",
         "agents": "에이전트",
         "ads": "광고",
-        "simulation": "고객 시뮬레이션"
+        "simulation": "시뮬레이션"
       }
     }
   },

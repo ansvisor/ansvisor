@@ -11,7 +11,7 @@ app_version: 0.5.0
 approved: false
 sources: [web/messages/en.json]
 ---
-**Customer Simulation** lets your customer personas read the real AI answers to the prompts you track, and shows whom they pick. None of them is a real person. It is a simulation, not a sales forecast. It has three tabs: **Set-up**, **Results** and **Journey map**. Admins and managers start it under **Set-up** › **New simulation**, in four steps that open ready to start. Everyone who can see the brand reads the other two.
+**Customer Simulation** lets your customer personas read the real AI answers to the prompts you track, and shows whom they pick. None of them is a real person. It is a simulation, not a sales forecast. Open it from **Simulation** in the left menu, right under **Action Center**. It has three tabs: **Set-up**, **Results** and **Journey map**. Admins and managers start it under **Set-up** › **New simulation**, in four steps that open ready to start. Everyone who can see the brand reads the other two.
 
 ## Which prompts should we try?
 Pick where the prompts come from:
