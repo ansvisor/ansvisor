@@ -74,7 +74,7 @@ const promptOf = (text, needs) =>
   ].join('\n');
 
 /** Whether the page has a quote, its parts too where the model left some words out. */
-function onPage(quote, page) {
+export function onPage(quote, page) {
   const parts = quote
     .split(/\.{3}|…/)
     .map(flat)

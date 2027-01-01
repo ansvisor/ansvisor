@@ -67,20 +67,32 @@ export function structuredPrice($) {
 }
 
 /**
- * @param {string} address
- * @returns {Promise<OpenedPage>}
+ * What a page that answered says; `unread` when there is next to nothing on it.
+ *
+ * @param {{ html: string, url: string }} answer - safe-fetch's
+ * @returns {OpenedPage & { $?: import('cheerio').CheerioAPI }} `$` is a read page's, its frame gone
  */
-async function openPage(address, { domains, signal, fetcher }) {
-  const { html, url } = await fetcher(address, {
-    timeoutMs: PAGE_MS,
-    signal,
-    allowUrl: (next) => onSite(next.hostname.replace(/^www\./, ''), domains),
-  });
+export function pageOf({ html, url }) {
   if (textLength(extractPageContent(html, url).html) < MIN_TEXT) return { state: 'unread' };
   const $ = cheerio.load(html);
   const price = structuredPrice($);
   const text = wholeText($);
-  return { state: 'read', text: text.slice(0, MAX_TEXT), cut: text.length > MAX_TEXT, price };
+  return { state: 'read', text: text.slice(0, MAX_TEXT), cut: text.length > MAX_TEXT, price, $ };
+}
+
+/**
+ * @param {string} address
+ * @returns {Promise<OpenedPage>}
+ */
+async function openPage(address, { domains, signal, fetcher }) {
+  const { $: _page, ...opened } = pageOf(
+    await fetcher(address, {
+      timeoutMs: PAGE_MS,
+      signal,
+      allowUrl: (next) => onSite(next.hostname.replace(/^www\./, ''), domains),
+    }),
+  );
+  return opened;
 }
 
 /**
