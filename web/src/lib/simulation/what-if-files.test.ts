@@ -18,6 +18,7 @@ const words = {
   number: (n: number) => (n > 0 ? `+${n}` : String(n)),
   country: () => 'United States',
   demand: (level: string) => level,
+  source: (source: string) => source,
 };
 const side = (share: number) => ({
   share,
@@ -68,7 +69,9 @@ const source = (chosen: boolean): WhatIfSource => ({
     ),
   ],
   choice: chosen ? ['The AI recommends you'] : [],
-  demands: { q: 'high' },
+  bases: {
+    q: { asked: false, source: 'agents' as const, demand: { level: 'high' as const, bars: 5 } },
+  },
 });
 
 it('has the choice together, then each change alone, for every platform', () => {

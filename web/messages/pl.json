@@ -24435,7 +24435,8 @@
         "times": "Ile razy",
         "dates": "Daty",
         "tag": "Tag",
-        "demand": "Popyt"
+        "demand": "Popyt",
+        "source": "Źródło"
       },
       "detailed": "Szczegółowy raport (PDF)",
       "detailedHint": "Tematy, persony i każdy prompt ze swoją stroną.",
@@ -24529,7 +24530,7 @@
       "missed": "Co Cię omija",
       "missedHint": "Jest konkurent, a Ciebie nie ma",
       "suggested": "Wybrane dla Ciebie",
-      "suggestedHint": "Najbliżej zakupu",
+      "suggestedHint": "Z podstawą, blisko zakupu",
       "picked": "Wybrano: {count}, najwyżej {limit} w jednej symulacji",
       "pickedMonth": "Wybrano: {count}, zostało: {limit}",
       "first": "Zaznaczyliśmy najważniejsze: {count} z {total}.",
@@ -25000,6 +25001,57 @@
       },
       "askTitle": "Włącz Symulację klientów",
       "askText": "Powiedz nam, ile promptów chcesz zasymulować. Odpiszemy na adres e-mail, którym się logujesz."
+    },
+    "basis": {
+      "asked": "Ma podstawę",
+      "guess": "Przypuszczenie",
+      "filter": "Podstawa",
+      "notRecorded": "Źródło niezapisane",
+      "demand": "Popyt w Google: {level}",
+      "noSearches": "Brak widocznych wyszukiwań w Google",
+      "unmeasured": "Popyt w Google jeszcze niezmierzony",
+      "first": "Prompty z podstawą są na górze.",
+      "about": "Żadna platforma AI nie podaje, jak często pada dane pytanie. Dlatego patrzymy, skąd pochodzi prompt i ile się go szuka w Google.",
+      "cardTitle": "Który wynik najpierw?",
+      "askedPrompts": "{count, plural, one {# prompt z podstawą} few {# prompty z podstawą} many {# promptów z podstawą} other {# promptu z podstawą}}",
+      "guessPrompts": "{count, plural, one {# prompt z przypuszczenia} few {# prompty z przypuszczenia} many {# promptów z przypuszczenia} other {# promptu z przypuszczenia}}",
+      "askedNote": "Coś wskazuje, że ludzie o to pytają. Zacznij od nich.",
+      "guessNote": "Na razie nic nie wskazuje, że ludzie o to pytają. Podsuwają pomysły.",
+      "average": {
+        "bofu": "Procent to średnia agentów, którzy Cię wybrali.",
+        "mofu": "Procent to średnia agentów, którzy wzięli Cię na krótką listę.",
+        "tofu": "Procent to średnia agentów, którzy Cię pamiętają."
+      }
+    },
+    "questions": {
+      "title": "Wiesz, o co pytają Twoi klienci?",
+      "help": "Najwięcej dają pytania, które ludzie naprawdę zadają.",
+      "open": "Dodaj moje pytania",
+      "cancel": "Anuluj",
+      "hints": {
+        "site": {
+          "title": "Wyszukiwarka w serwisie",
+          "ask": "Co wpisują odwiedzający?"
+        },
+        "support": {
+          "title": "Wiadomości do wsparcia i sprzedaży",
+          "ask": "O co pytają najczęściej?"
+        },
+        "google": {
+          "title": "Wyszukiwania w Google",
+          "ask": "Jakie słowa ich przyprowadzają?"
+        }
+      },
+      "placeholder": "Wpisz jedno pytanie w każdym wierszu",
+      "count": "Pytania do dodania: {count}.",
+      "fits": "Twój plan ma miejsce na {fits}. Pozostałe ({rest}) zapiszemy, ale poczekają na wolne miejsce.",
+      "known": "Już śledzone lub powtórzone: {count}.",
+      "tooLong": "Za długie, pominięte: {count}.",
+      "over": "Na następny raz: {count}. Naraz można dodać do 500.",
+      "noteAnswers": "Pytania będą śledzone. Gdy przyjdą odpowiedzi AI, możesz je zasymulować.",
+      "personal": "Nie wpisuj danych osobowych, np. nazwiska czy telefonu klienta.",
+      "added": "Śledzone pytania: +{count}. Wybierzesz je, gdy przyjdą odpowiedzi.",
+      "waiting": "Czeka na odpowiedzi"
     }
   },
   "citations": {

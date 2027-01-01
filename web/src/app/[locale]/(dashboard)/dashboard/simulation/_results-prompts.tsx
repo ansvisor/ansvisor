@@ -17,6 +17,8 @@ import {
   type QuestionResult,
   type ResultRow,
 } from '@/lib/simulation/results';
+import { basisOf, type BasisById } from '@/lib/simulation/basis';
+import { BasisMark } from './_basis';
 import { Change, type Changes } from './_compare';
 import { PlatformRows } from './_platform-rows';
 import { Line, PromptScope, ShareButton, TableOrList, usePercent } from './_result-parts';
@@ -28,6 +30,7 @@ export function PromptsView({
   platforms,
   onOpen,
   changes,
+  bases = {},
 }: {
   questions: QuestionResult[];
   layout: PromptLayout;
@@ -35,6 +38,7 @@ export function PromptsView({
   onOpen: (id: string) => void;
   /** Against each prompt's result before, while they are compared. */
   changes?: Changes;
+  bases?: BasisById;
 }) {
   const t = useTranslations('simulation.results');
   const percent = usePercent();
@@ -97,6 +101,7 @@ export function PromptsView({
             <TableCell className="break-words whitespace-normal">
               <bdi>{q.text}</bdi>
               <PromptScope topic={q.topic} regions={q.regions} />
+              <BasisMark basis={basisOf(q, bases)} />
             </TableCell>
             {platforms.map((id) => {
               const row = q.byPlatform.get(id);
@@ -120,6 +125,7 @@ export function PromptsView({
           <p className="font-medium break-words">
             <bdi>{q.text}</bdi>
             <PromptScope topic={q.topic} regions={q.regions} />
+            <BasisMark basis={basisOf(q, bases)} />
           </p>
           {platforms.map((id) => {
             const row = q.byPlatform.get(id);
@@ -145,6 +151,7 @@ export function PromptsView({
           <p className="font-medium break-words">
             <bdi>{q.text}</bdi>
             <PromptScope topic={q.topic} regions={q.regions} />
+            <BasisMark basis={basisOf(q, bases)} />
           </p>
           <PlatformRows
             rows={platforms.flatMap((id) => q.byPlatform.get(id) ?? [])}

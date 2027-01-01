@@ -24420,7 +24420,8 @@
         "times": "Times",
         "dates": "Dates",
         "tag": "Tag",
-        "demand": "Demand"
+        "demand": "Demand",
+        "source": "Source"
       },
       "detailed": "Detailed report (PDF)",
       "detailedHint": "Topics, personas, and every prompt with its page.",
@@ -24514,7 +24515,7 @@
       "missed": "What you miss",
       "missedHint": "A competitor is there, you aren't",
       "suggested": "Picked for you",
-      "suggestedHint": "Closest to a purchase",
+      "suggestedHint": "Has a basis, close to a purchase",
       "picked": "{count} selected, up to {limit} in one simulation",
       "pickedMonth": "{count} selected, {limit} left",
       "first": "We ticked the {count} most important of {total}.",
@@ -24985,6 +24986,57 @@
       },
       "askTitle": "Open Customer Simulation",
       "askText": "Tell us how many prompts you'd like to simulate. We'll reply to the e-mail address you sign in with."
+    },
+    "basis": {
+      "asked": "Has a basis",
+      "guess": "Guess",
+      "filter": "Basis",
+      "notRecorded": "Source not recorded",
+      "demand": "Google demand: {level}",
+      "noSearches": "No Google searches seen",
+      "unmeasured": "Google demand not measured yet",
+      "first": "Prompts with a basis come first.",
+      "about": "No AI platform shares how often a question is asked. So we look at where the prompt came from and how much it is searched on Google.",
+      "cardTitle": "Which result comes first?",
+      "askedPrompts": "{count, plural, one {# prompt with a basis} other {# prompts with a basis}}",
+      "guessPrompts": "{count, plural, one {# prompt that is a guess} other {# prompts that are guesses}}",
+      "askedNote": "Something shows people ask these. Look at them first.",
+      "guessNote": "Nothing shows yet that people ask these. They give you ideas.",
+      "average": {
+        "bofu": "The percent is the average of agents who chose you.",
+        "mofu": "The percent is the average of agents who put you on their shortlist.",
+        "tofu": "The percent is the average of agents who remember you."
+      }
+    },
+    "questions": {
+      "title": "Do you know what your customers ask?",
+      "help": "Questions people really ask give the most useful result.",
+      "open": "Add my questions",
+      "cancel": "Cancel",
+      "hints": {
+        "site": {
+          "title": "Search on your site",
+          "ask": "What do visitors type?"
+        },
+        "support": {
+          "title": "Support and sales messages",
+          "ask": "What is asked most?"
+        },
+        "google": {
+          "title": "Google searches",
+          "ask": "Which words bring them?"
+        }
+      },
+      "placeholder": "Write one question on each line",
+      "count": "{count, plural, one {# question to add.} other {# questions to add.}}",
+      "fits": "Your plan has room for {fits}. The other {rest} are saved, but wait for a free spot.",
+      "known": "Already tracked or written twice: {count}.",
+      "tooLong": "Too long, left out: {count}.",
+      "over": "Left for next time: {count}. You can add up to 500 at once.",
+      "noteAnswers": "The questions are tracked. Once the AI answers are in, you can simulate them.",
+      "personal": "Don’t write personal data, such as a customer’s name or phone number.",
+      "added": "{count, plural, one {# question is tracked now.} other {# questions are tracked now.}} You can pick them once their answers are in.",
+      "waiting": "Waiting for answers"
     }
   },
   "citations": {

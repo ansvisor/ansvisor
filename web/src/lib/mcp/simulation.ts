@@ -5,10 +5,12 @@ import messages from '../../../messages/en.json';
 import { API_BASE_URL } from '@/config/api';
 import type { McpAuthContext } from '@/lib/mcp-auth';
 import type { AnswerPath } from '@/lib/simulation/answer-path';
+import { basisOf, plainBasis, type BasisById } from '@/lib/simulation/basis';
 import type { HistoryPage } from '@/lib/simulation/history';
 import { journeyQuery, type JourneyResult, type JourneySide } from '@/lib/simulation/journey';
 import { readPages } from '@/lib/simulation/page-facts';
 import { readAnswerPath } from '@/lib/simulation/read-answer-path';
+import { readPromptBasis } from '@/lib/simulation/read-basis';
 import { readJourney } from '@/lib/simulation/read-journey';
 import { isUsedUp } from '@/lib/simulation/allowance';
 import { CLOSED_MESSAGE, simulationClosedFor } from '@/lib/simulation/read-access';
@@ -150,9 +152,10 @@ function platformResult(row: ResultRow) {
   };
 }
 
-const promptResult = (rows: ResultRow[], promptId: string | null) => ({
+const promptResult = (rows: ResultRow[], promptId: string | null, bases: BasisById) => ({
   prompt_id: promptId,
   prompt: rows[0].text,
+  basis: plainBasis(basisOf({ promptId }, bases)) ?? null,
   // Only where there is another country to tell it from.
   ...(rows[0].regions.length && { country: rows[0].region }),
   topic: rows[0].topic?.name ?? null,
@@ -168,6 +171,13 @@ function byPrompt(rows: readonly ResultRow[]): ResultRow[][] {
   return [...groups.values()];
 }
 
+/** What says these prompts are really asked; none when it can't be read. The caller checked the brand. */
+const basesOf = (brandId: string, promptIds: (string | null)[]): Promise<BasisById> =>
+  readPromptBasis(client(), brandId, promptIds).catch((error) => {
+    console.error('Reading what the prompts are based on failed:', error);
+    return {};
+  });
+
 /** The latest run and the latest finished run's results, a page of prompts at a time. */
 export async function getSimulationResultsFor(
   auth: McpAuthContext,
@@ -181,6 +191,10 @@ export async function getSimulationResultsFor(
   const { rows, ...meta } = pageOfList(byPrompt(results.rows), page, {
     what: 'simulated prompts',
   });
+  const bases = await basesOf(
+    brandId,
+    rows.map((of) => of[0].promptId),
+  );
   return {
     about: NOT_A_FORECAST,
     latest_run: latest && {
@@ -208,7 +222,7 @@ export async function getSimulationResultsFor(
       },
     }),
     ...meta,
-    prompts: rows.map((of) => promptResult(of, of[0].promptId)),
+    prompts: rows.map((of) => promptResult(of, of[0].promptId, bases)),
   };
 }
 
@@ -231,12 +245,16 @@ export async function listSimulationsFor(
     ...(topicId && { topic: topicId }),
   });
   const { total, topics, rows } = await read<HistoryPage>(auth, brandId, `history?${query}`);
+  const bases = await basesOf(
+    brandId,
+    rows.map((row) => row.promptId),
+  );
   return {
     about: NOT_A_FORECAST,
     ...pageMeta({ what: 'simulated prompts' }, total, offset, rows.length),
     topics,
     prompts: rows.map((row) => ({
-      ...promptResult(row.results, row.promptId),
+      ...promptResult(row.results, row.promptId, bases),
       times_simulated: row.times,
       last_simulated: row.dates[0],
     })),

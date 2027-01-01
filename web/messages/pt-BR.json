@@ -24443,7 +24443,8 @@
         "times": "Vezes",
         "dates": "Datas",
         "tag": "Tag",
-        "demand": "Demanda"
+        "demand": "Demanda",
+        "source": "Origem"
       },
       "detailed": "Relatório detalhado (PDF)",
       "detailedHint": "Tópicos, personas e cada prompt com sua página.",
@@ -24537,7 +24538,7 @@
       "missed": "O que você perde",
       "missedHint": "Um concorrente está lá, você não",
       "suggested": "Escolhidos para você",
-      "suggestedHint": "Os mais próximos da compra",
+      "suggestedHint": "Com base, perto da compra",
       "picked": "{count} escolhidos, até {limit} por simulação",
       "pickedMonth": "{count} escolhidos, restam {limit}",
       "first": "Marcamos os {count} mais importantes de {total}.",
@@ -25008,6 +25009,57 @@
       },
       "askTitle": "Abrir a Simulação de clientes",
       "askText": "Diga quantos prompts você quer simular. Responderemos ao e-mail com que você entra na conta."
+    },
+    "basis": {
+      "asked": "Com base",
+      "guess": "Suposição",
+      "filter": "Base",
+      "notRecorded": "Origem não registrada",
+      "demand": "Demanda no Google: {level}",
+      "noSearches": "Nenhuma pesquisa no Google encontrada",
+      "unmeasured": "Demanda no Google ainda não medida",
+      "first": "Os prompts com base vêm primeiro.",
+      "about": "Nenhuma plataforma de IA informa quantas vezes uma pergunta é feita. Por isso olhamos de onde veio o prompt e quanto ele é pesquisado no Google.",
+      "cardTitle": "Qual resultado olhar primeiro?",
+      "askedPrompts": "{count, plural, one {# prompt com base} other {# prompts com base}}",
+      "guessPrompts": "{count, plural, one {# prompt suposto} other {# prompts supostos}}",
+      "askedNote": "Há um sinal de que são perguntados. Veja estes primeiro.",
+      "guessNote": "Nada mostra ainda que sejam perguntados. Eles dão ideias.",
+      "average": {
+        "bofu": "A porcentagem é a média dos agentes que escolheram você.",
+        "mofu": "A porcentagem é a média dos agentes que colocaram você na lista curta.",
+        "tofu": "A porcentagem é a média dos agentes que lembram de você."
+      }
+    },
+    "questions": {
+      "title": "Você sabe o que seus clientes perguntam?",
+      "help": "Perguntas feitas de verdade dão o resultado mais útil.",
+      "open": "Adicionar minhas perguntas",
+      "cancel": "Cancelar",
+      "hints": {
+        "site": {
+          "title": "Busca no seu site",
+          "ask": "O que os visitantes digitam?"
+        },
+        "support": {
+          "title": "Mensagens ao suporte e a vendas",
+          "ask": "O que mais perguntam?"
+        },
+        "google": {
+          "title": "Pesquisas no Google",
+          "ask": "Com quais palavras chegam?"
+        }
+      },
+      "placeholder": "Escreva uma pergunta por linha",
+      "count": "{count, plural, one {# pergunta a adicionar.} other {# perguntas a adicionar.}}",
+      "fits": "Seu plano tem espaço para {fits}. As outras {rest} são salvas e esperam uma vaga.",
+      "known": "Já acompanhadas ou repetidas: {count}.",
+      "tooLong": "Longas demais, deixadas de fora: {count}.",
+      "over": "Para a próxima vez: {count}. Você pode adicionar até 500 de uma vez.",
+      "noteAnswers": "As perguntas passam a ser acompanhadas. Quando as respostas da IA chegarem, você pode simulá-las.",
+      "personal": "Não escreva dados pessoais, como nome ou telefone de um cliente.",
+      "added": "{count, plural, one {# pergunta em acompanhamento.} other {# perguntas em acompanhamento.}} Você poderá escolhê-las quando as respostas chegarem.",
+      "waiting": "Aguardando respostas"
     }
   },
   "citations": {

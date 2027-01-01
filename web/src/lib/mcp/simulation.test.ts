@@ -53,6 +53,8 @@ vi.mock('./subscription-gate', async (original) => ({
 const [answerPath, journey] = vi.hoisted(() => [vi.fn(), vi.fn()]);
 vi.mock('@/lib/simulation/read-answer-path', () => ({ readAnswerPath: answerPath }));
 vi.mock('@/lib/simulation/read-journey', () => ({ readJourney: journey }));
+const bases = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/simulation/read-basis', () => ({ readPromptBasis: bases }));
 
 const closed = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/simulation/read-access', async (original) => ({
@@ -121,6 +123,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   allowed.mockResolvedValue(true);
   closed.mockResolvedValue(null);
+  bases.mockResolvedValue({});
   latest.run = null;
   latest.asked = [];
   latest.regions = ['TR'];
@@ -148,7 +151,9 @@ describe('the reads', () => {
       answers_total: 9,
       answers_read: 4,
     };
+    bases.mockResolvedValue({ [P1]: { asked: true, source: 'gsc', demand: 'unmeasured' } });
     const read = await sim.getSimulationResultsFor(auth, { brandId: BRAND });
+    expect(bases).toHaveBeenCalledWith(expect.anything(), BRAND, [P1]);
     expect(read).toMatchObject({
       about: expect.stringContaining('Not a sales forecast'),
       latest_run: { status: 'failed', failed_because: 'provider' },
@@ -156,6 +161,11 @@ describe('the reads', () => {
       prompts: [
         {
           prompt_id: P1,
+          basis: {
+            asked_for: 'has a basis',
+            source: 'gsc',
+            google_demand: 'not measured yet',
+          },
           measures: 'percent of agents who chose the brand',
           platforms: [
             { percent: 12.3, likely_between: [8, 17], strongest_competitor: { percent: 40 } },

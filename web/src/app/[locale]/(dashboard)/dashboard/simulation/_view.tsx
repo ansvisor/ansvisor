@@ -371,6 +371,7 @@ export function SimulationView() {
                   }}
                   onSee={() => goTo('summary')}
                   onReader={() => setPage('reader')}
+                  onAdded={() => setAttempt((n) => n + 1)}
                   onStarted={(runId, choice, { byTopic, trial: first }) =>
                     // Picked by topic, read by topic.
                     started(

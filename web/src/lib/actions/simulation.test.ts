@@ -10,8 +10,8 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable }));
-const readLevels = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/action-center/prompt-demand', () => ({ readPromptDemandLevels: readLevels }));
+const readBasis = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/simulation/read-basis', () => ({ readPromptBasis: readBasis }));
 const open = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/simulation/read-access', () => ({ simulationOpen: open }));
 const {
@@ -36,6 +36,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.stubGlobal('fetch', api);
   session.value = { access_token: 'jwt' };
+  readBasis.mockResolvedValue({});
 });
 
 it('saves the choices first, then starts the run', async () => {
@@ -82,7 +83,7 @@ it('says a run is under way, or that the API did not answer', async () => {
 
 it('reads the results and one of them from the API', async () => {
   answers([200, { run: null, rows: [] }], [200, { id: 'x1' }], [404, {}], [500, {}]);
-  expect(await getSimulationResults('b1')).toEqual({ run: null, rows: [] });
+  expect(await getSimulationResults('b1')).toEqual({ run: null, rows: [], bases: {} });
   expect(await getSimulationPrediction('b1', 'x1')).toEqual({ ok: true, prediction: { id: 'x1' } });
   expect(api.mock.calls[1][0]).toBe('http://api.test/api/simulations/b1/predictions/x1');
   expect(await getSimulationPrediction('b1', 'x2')).toEqual({ ok: false });
@@ -123,7 +124,7 @@ it('changes no customers of a read-only workspace', async () => {
   expect(api).not.toHaveBeenCalled();
 });
 
-it('adds each prompt’s Demand to the set-up, and shows it without when that fails', async () => {
+it('adds what each prompt is based on to the set-up, and shows it without when that fails', async () => {
   const body = {
     limit: 50,
     prompts: [
@@ -133,11 +134,12 @@ it('adds each prompt’s Demand to the set-up, and shows it without when that fa
     ],
   };
   answers([200, body], [200, body]);
-  readLevels.mockResolvedValueOnce(new Map([['p1', 'high']]));
+  const basis = { asked: true, source: 'gsc', demand: { level: 'high', bars: 5 } };
+  readBasis.mockResolvedValueOnce({ p1: basis });
   const read = await getSimulationSetup('b1');
   expect(read.ok && read.setup.prompts.map((p) => p.demand)).toEqual(['high', 'high', undefined]);
-  expect(readLevels.mock.lastCall!.at(-1)).toEqual(['p1', 'p2']);
-  readLevels.mockRejectedValueOnce(new Error('down'));
+  expect(read.ok && read.setup.prompts.map((p) => p.basis)).toEqual([basis, basis, undefined]);
+  readBasis.mockRejectedValueOnce(new Error('down'));
   expect(await getSimulationSetup('b1')).toMatchObject({ ok: true, setup: { limit: 50 } });
 });
 

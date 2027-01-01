@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { platformLabel } from '@/config/platform-labels';
 import {
   getSimulatedPrompts,
-  getSimulationDemand,
+  getSimulationBasis,
   getSimulationWhatIf,
 } from '@/lib/actions/simulation';
 import type { PredictionDetail, TriedPrompt } from '@/lib/simulation/results';
@@ -180,15 +180,15 @@ function Files({
       if (!base || (some && !chosen)) throw new Error('what-if not worked out');
       return { base, result: whatIfPlatform(platform, base, chosen, detail.customers) };
     };
-    const [demands, all] = await Promise.all([
-      getSimulationDemand(brandId, [prompt.promptId]),
+    const [bases, all] = await Promise.all([
+      getSimulationBasis(brandId, [prompt.promptId]),
       Promise.all(orderPlatforms(Object.keys(prompt.platforms)).map(ask)),
     ]);
     const priced = detail.needs.find((n) => n.kind === 'price' && n.currency);
     return {
       prompt,
       needs: detail.needs,
-      demands,
+      bases,
       platforms: all.map((one) => one.result),
       choice: [
         // A tick of another prompt changes nothing here.

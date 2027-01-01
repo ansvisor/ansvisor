@@ -24445,7 +24445,8 @@
         "times": "Anzahl",
         "dates": "Daten",
         "tag": "Tag",
-        "demand": "Nachfrage"
+        "demand": "Nachfrage",
+        "source": "Quelle"
       },
       "detailed": "Ausführlicher Bericht (PDF)",
       "detailedHint": "Themen, Personas und jeder Prompt mit seiner Seite.",
@@ -24539,7 +24540,7 @@
       "missed": "Was Sie verpassen",
       "missedHint": "Ein Mitbewerber ist da, Sie nicht",
       "suggested": "Für Sie ausgewählt",
-      "suggestedHint": "Am nächsten am Kauf",
+      "suggestedHint": "Mit Grundlage, nah am Kauf",
       "picked": "{count} ausgewählt, höchstens {limit} pro Simulation",
       "pickedMonth": "{count} ausgewählt, {limit} übrig",
       "first": "Wir haben die {count} wichtigsten von {total} markiert.",
@@ -25010,6 +25011,57 @@
       },
       "askTitle": "Kundensimulation freischalten",
       "askText": "Sagen Sie uns, wie viele Prompts Sie simulieren möchten. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden."
+    },
+    "basis": {
+      "asked": "Mit Grundlage",
+      "guess": "Vermutung",
+      "filter": "Grundlage",
+      "notRecorded": "Quelle nicht gespeichert",
+      "demand": "Google-Nachfrage: {level}",
+      "noSearches": "Keine Google-Suchen gefunden",
+      "unmeasured": "Google-Nachfrage noch nicht gemessen",
+      "first": "Prompts mit Grundlage stehen oben.",
+      "about": "Keine KI-Plattform verrät, wie oft eine Frage gestellt wird. Deshalb schauen wir, woher der Prompt kommt und wie viel danach auf Google gesucht wird.",
+      "cardTitle": "Welches Ergebnis zuerst?",
+      "askedPrompts": "{count, plural, one {# Prompt mit Grundlage} other {# Prompts mit Grundlage}}",
+      "guessPrompts": "{count, plural, one {# vermuteter Prompt} other {# vermutete Prompts}}",
+      "askedNote": "Es gibt ein Zeichen, dass danach gefragt wird. Sehen Sie sich diese zuerst an.",
+      "guessNote": "Noch zeigt nichts, dass danach gefragt wird. Sie geben Ihnen Ideen.",
+      "average": {
+        "bofu": "Der Prozentwert ist der Durchschnitt der Agenten, die Sie gewählt haben.",
+        "mofu": "Der Prozentwert ist der Durchschnitt der Agenten, die Sie in die engere Wahl genommen haben.",
+        "tofu": "Der Prozentwert ist der Durchschnitt der Agenten, die sich an Sie erinnern."
+      }
+    },
+    "questions": {
+      "title": "Wissen Sie, was Ihre Kunden fragen?",
+      "help": "Wirklich gestellte Fragen liefern das nützlichste Ergebnis.",
+      "open": "Meine Fragen hinzufügen",
+      "cancel": "Abbrechen",
+      "hints": {
+        "site": {
+          "title": "Suche auf Ihrer Website",
+          "ask": "Was geben Besucher ein?"
+        },
+        "support": {
+          "title": "Nachrichten an Support und Vertrieb",
+          "ask": "Was wird am häufigsten gefragt?"
+        },
+        "google": {
+          "title": "Google-Suchen",
+          "ask": "Mit welchen Wörtern kommen sie?"
+        }
+      },
+      "placeholder": "Schreiben Sie eine Frage pro Zeile",
+      "count": "{count, plural, one {# Frage zum Hinzufügen.} other {# Fragen zum Hinzufügen.}}",
+      "fits": "Ihr Tarif hat Platz für {fits}. Die übrigen {rest} werden gespeichert und warten auf einen freien Platz.",
+      "known": "Bereits verfolgt oder doppelt: {count}.",
+      "tooLong": "Zu lang, ausgelassen: {count}.",
+      "over": "Für das nächste Mal: {count}. Auf einmal gehen bis zu 500.",
+      "noteAnswers": "Die Fragen werden verfolgt. Sobald die KI-Antworten da sind, können Sie sie simulieren.",
+      "personal": "Schreiben Sie keine personenbezogenen Daten wie Kundennamen oder Telefonnummern.",
+      "added": "{count, plural, one {# Frage wird jetzt verfolgt.} other {# Fragen werden jetzt verfolgt.}} Auswählbar, sobald die Antworten da sind.",
+      "waiting": "Wartet auf Antworten"
     }
   },
   "citations": {

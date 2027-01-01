@@ -21,6 +21,7 @@ import { countriesOf } from '@/lib/simulation/unit';
 import { cn } from '@/lib/utils';
 import { AnswerPathView, pathAsk, useAnswerPath, useMissedText } from './_answer-path';
 import { hasPath, missedOn } from '@/lib/simulation/answer-path';
+import { BasisCard } from './_basis';
 import { PromptPicker } from './_prompt-picker';
 import { Choice } from './_choice';
 import { DownloadAll } from './_download';
@@ -195,6 +196,7 @@ export function ResultsView({
       personas={results.personas.filter((p) => p.stage === stage)}
       platforms={platforms}
       changes={changes}
+      bases={all.bases}
     />
   );
   /** Above everything it changes. */
@@ -291,6 +293,7 @@ export function ResultsView({
               </p>
             )}
             {headline && <WhoCard summary={headline} />}
+            {all.bases && <BasisCard stage={stage} rows={shown} bases={all.bases} />}
             {place.view === 'prompts' && comparison && (
               <CompareSummary comparison={comparison} rows={shown} />
             )}

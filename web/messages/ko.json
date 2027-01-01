@@ -24416,7 +24416,8 @@
         "times": "횟수",
         "dates": "날짜",
         "tag": "태그",
-        "demand": "수요"
+        "demand": "수요",
+        "source": "출처"
       },
       "detailed": "자세한 보고서(PDF)",
       "detailedHint": "주제, 페르소나, 그리고 페이지가 함께 있는 모든 프롬프트.",
@@ -24510,7 +24511,7 @@
       "missed": "놓치고 있는 것",
       "missedHint": "경쟁사는 있는데 나는 없습니다",
       "suggested": "추천",
-      "suggestedHint": "구매에 가장 가까운 프롬프트",
+      "suggestedHint": "근거가 있고 구매에 가까운 것",
       "picked": "{count}개 선택됨, 시뮬레이션당 최대 {limit}개",
       "pickedMonth": "{count}개 선택됨, {limit}개 남음",
       "first": "{total}개 중 가장 중요한 {count}개를 선택했습니다.",
@@ -24981,6 +24982,57 @@
       },
       "askTitle": "고객 시뮬레이션 열기",
       "askText": "시뮬레이션하려는 프롬프트 수를 알려 주세요. 로그인에 사용하는 이메일로 답변드리겠습니다."
+    },
+    "basis": {
+      "asked": "근거 있음",
+      "guess": "추측",
+      "filter": "근거",
+      "notRecorded": "출처 기록 없음",
+      "demand": "Google 수요: {level}",
+      "noSearches": "Google 검색이 보이지 않음",
+      "unmeasured": "Google 수요 아직 측정 전",
+      "first": "근거가 있는 프롬프트가 먼저 나옵니다.",
+      "about": "질문이 얼마나 자주 나오는지 공개하는 AI 플랫폼은 없습니다. 그래서 프롬프트가 어디서 왔는지, Google에서 얼마나 검색되는지를 봅니다.",
+      "cardTitle": "어떤 결과를 먼저 볼까요?",
+      "askedPrompts": "근거가 있는 프롬프트 {count}개",
+      "guessPrompts": "추측한 프롬프트 {count}개",
+      "askedNote": "실제로 묻는다는 단서가 있습니다. 먼저 살펴보세요.",
+      "guessNote": "실제로 묻는다는 단서는 아직 없습니다. 아이디어로 참고하세요.",
+      "average": {
+        "bofu": "퍼센트는 귀사를 선택한 에이전트의 평균입니다.",
+        "mofu": "퍼센트는 귀사를 후보 목록에 넣은 에이전트의 평균입니다.",
+        "tofu": "퍼센트는 귀사를 기억하는 에이전트의 평균입니다."
+      }
+    },
+    "questions": {
+      "title": "고객이 무엇을 묻는지 알고 계신가요?",
+      "help": "실제로 묻는 질문이 가장 유용한 결과를 줍니다.",
+      "open": "내 질문 추가",
+      "cancel": "취소",
+      "hints": {
+        "site": {
+          "title": "사이트 내 검색",
+          "ask": "방문자가 무엇을 입력하나요?"
+        },
+        "support": {
+          "title": "지원 및 영업 메시지",
+          "ask": "무엇을 가장 많이 묻나요?"
+        },
+        "google": {
+          "title": "Google 검색",
+          "ask": "어떤 단어로 들어오나요?"
+        }
+      },
+      "placeholder": "한 줄에 질문 하나씩 적어 주세요",
+      "count": "추가할 질문: {count}개.",
+      "fits": "요금제에 {fits}개까지 들어갑니다. 나머지 {rest}개는 저장되어 자리가 날 때까지 기다립니다.",
+      "known": "이미 추적 중이거나 중복: {count}개.",
+      "tooLong": "너무 길어 제외: {count}개.",
+      "over": "다음으로 남긴 질문: {count}개. 한 번에 최대 500개까지 추가할 수 있습니다.",
+      "noteAnswers": "질문을 추적합니다. AI 답변이 들어오면 시뮬레이션할 수 있습니다.",
+      "personal": "고객 이름이나 전화번호 같은 개인정보는 적지 마세요.",
+      "added": "질문 {count}개를 추적합니다. 답변이 들어오면 선택할 수 있습니다.",
+      "waiting": "답변 대기 중"
     }
   },
   "citations": {

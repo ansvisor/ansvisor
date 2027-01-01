@@ -20,6 +20,7 @@ const words: FileWords = {
   number: String,
   country: (region) => (region === 'US' ? 'United States' : region),
   demand: (level) => level,
+  source: (source) => source,
 };
 const outcomes = { own: 20, rival: 60, asked: 0, kept_looking: 0, nobody: 20 };
 
@@ -138,7 +139,7 @@ const source = (...pairs: [ResultRow, DownloadRow][]): DownloadSource => ({
       reason: { key: 'unsaid', needId: 'n1', need: 'Waterproof' },
     },
   ],
-  demands: { a: 'low' },
+  bases: { a: { asked: true, source: 'gsc', demand: { level: 'low', bars: 1 } } },
 });
 
 const cells = (from: DownloadSource): Record<string, unknown[][]> =>
@@ -175,7 +176,7 @@ describe('the workbook', () => {
     for (const [name, [head, ...rows]] of Object.entries(all).slice(1))
       for (const row of rows) expect(row, name).toHaveLength(head.length);
     expect(all.About.flat()).toContain('This is a simulation, not a sales forecast.');
-    expect(all.Results[1].slice(0, 16)).toEqual([
+    expect(all.Results[1].slice(0, 18)).toEqual([
       'Shoes',
       'Question a',
       'United States',
@@ -183,6 +184,8 @@ describe('the workbook', () => {
       'ChatGPT',
       'winter',
       'low',
+      'gsc',
+      'Has a basis',
       null,
       null,
       20,
@@ -234,7 +237,7 @@ describe('the workbook', () => {
   it("says no purchase of a stage that has none, and copes with older rules' runs", () => {
     const [row, detail] = pair('a', { stage: 'tofu' });
     const all = cells(source([row, { ...detail, why: null }]));
-    expect(all.Results[1].slice(15, 21)).toEqual([null, null, null, null, null, null]);
+    expect(all.Results[1].slice(17, 23)).toEqual([null, null, null, null, null, null]);
     expect(all.Decisions[1][6]).toBeNull();
     expect(cells(source([row, { ...detail, why: null, decisions: null }]))).not.toHaveProperty(
       'Decisions',
@@ -311,7 +314,7 @@ describe('the report', () => {
       },
       {
         text: 'Question a',
-        scope: 'Shoes · United States · Demand: low · Tag: winter',
+        scope: 'Shoes · United States · Has a basis · Demand: low · Tag: winter',
         cells: [{ value: '40%', share: 40 }],
         last: 'Rival Inc, 60% on ChatGPT',
       },

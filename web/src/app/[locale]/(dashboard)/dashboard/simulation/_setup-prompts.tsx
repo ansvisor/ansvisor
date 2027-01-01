@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
+import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
@@ -24,8 +25,11 @@ import {
   type PromptSource,
   type SimulationPrompt,
 } from '@/lib/simulation/setup';
+import { askedFirst } from '@/lib/simulation/basis';
 import { countPrompts, isHome } from '@/lib/simulation/unit';
+import { BasisLine } from './_basis';
 import { Choice } from './_choice';
+import { OwnQuestions } from './_own-questions';
 import { PromptFilterBar } from './_prompt-filters';
 import { PickedBar } from './_setup-parts';
 
@@ -35,6 +39,7 @@ const ROWS = 50;
 
 /** The first step: where the prompts come from, and which of them are tried. */
 export function PromptStep({
+  brandId,
   prompts,
   country,
   platforms,
@@ -44,7 +49,9 @@ export function PromptStep({
   onPick,
   source,
   onSource,
+  onAdded,
 }: {
+  brandId: string;
   prompts: SimulationPrompt[];
   /** The brand's own country; null when it isn't known. */
   country: string | null;
@@ -56,6 +63,8 @@ export function PromptStep({
   onPick: (ids: Iterable<string>) => void;
   source: PromptSource;
   onSource: (source: PromptSource) => void;
+  /** Prompts were added: the set-up is read again. */
+  onAdded: () => void;
 }) {
   const t = useTranslations('simulation');
   const format = useFormatter();
@@ -66,6 +75,8 @@ export function PromptStep({
   const [rows, setRows] = useState(ROWS);
   // What is ticked on opening the whole list comes first, so it isn't lost in it.
   const [first, setFirst] = useState(picked);
+  /** The prompts just added, first of all. */
+  const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
 
   const choices = useMemo(() => {
     const byId = new Map<string, { id: string; name: string; count: number }>();
@@ -85,14 +96,18 @@ export function PromptStep({
   const mixed = useMemo(() => new Set(prompts.map((p) => p.region)).size > 1, [prompts]);
   const nameOf = (region: string) =>
     region ? regionLabel(region, locale) : t('results.noCountry');
+  const texts = useMemo(() => prompts.map((p) => p.text), [prompts]);
   const found = useMemo(
     () =>
       source === 'own'
         ? filterPrompts(prompts, filters, platforms).sort(
-            (a, b) => Number(first.has(b.id)) - Number(first.has(a.id)),
+            (a, b) =>
+              Number(added.has(b.promptId)) - Number(added.has(a.promptId)) ||
+              Number(first.has(b.id)) - Number(first.has(a.id)) ||
+              askedFirst(a, b),
           )
         : sourcePrompts(source, prompts, platforms, topics),
-    [source, prompts, filters, platforms, topics, first],
+    [source, prompts, filters, platforms, topics, first, added],
   );
 
   const listed = byDone(found, doneFilter);
@@ -128,6 +143,23 @@ export function PromptStep({
 
   return (
     <>
+      <OwnQuestions
+        brandId={brandId}
+        tracked={texts}
+        note={t('questions.noteAnswers')}
+        onAdded={({ ids }) => {
+          if (ids.length) {
+            setAdded((was) => new Set([...was, ...ids]));
+            // What is picked stays; the whole list shows them.
+            setFirst(picked);
+            setFilters(NO_FILTERS);
+            setDoneFilter('all');
+            setRows(ROWS);
+            onSource('own');
+          }
+          onAdded();
+        }}
+      />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-2">
         {SOURCES.map((id) => (
           <Choice
@@ -222,6 +254,12 @@ export function PromptStep({
           {t('prompts.countries.counts')}
         </p>
       )}
+      {prompts.some((p) => p.basis) && (
+        <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+          {t('basis.first')}
+          <InfoTip label={t('basis.filter')} text={t('basis.about')} />
+        </p>
+      )}
       {listed.length ? (
         <ul className="divide-y">
           {groups.slice(0, rows).map((of) => {
@@ -253,6 +291,7 @@ export function PromptStep({
                       </p>
                       {topic}
                     </div>
+                    <BasisLine basis={p.basis} />
                     {of.map((one) => (
                       <label key={one.id} className="flex cursor-pointer items-start gap-3 pt-2">
                         {box(one)}
@@ -282,6 +321,7 @@ export function PromptStep({
                       <span className="block break-words">
                         <bdi>{p.text}</bdi>
                       </span>
+                      <BasisLine basis={p.basis} />
                       {mixed && (
                         <span className="block text-[13px] text-muted-foreground">
                           {nameOf(p.region)}
@@ -321,6 +361,12 @@ function State({ prompt, platforms }: { prompt: SimulationPrompt; platforms: str
   const t = useTranslations('simulation');
   const format = useFormatter();
   const line = standingLine(prompt, platforms);
+  if (!canPick(prompt))
+    return (
+      <span className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+        {t('questions.waiting')}
+      </span>
+    );
   return (
     <>
       <span className="block text-[13px] text-muted-foreground">

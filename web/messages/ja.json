@@ -24434,7 +24434,8 @@
         "times": "回数",
         "dates": "日付",
         "tag": "タグ",
-        "demand": "需要"
+        "demand": "需要",
+        "source": "追加元"
       },
       "detailed": "詳しいレポート（PDF）",
       "detailedHint": "トピック、ペルソナ、各Promptとそのページ。",
@@ -24528,7 +24529,7 @@
       "missed": "逃しているもの",
       "missedHint": "競合他社はいるのに、あなたがいない",
       "suggested": "おすすめ",
-      "suggestedHint": "購入に最も近いPrompt",
+      "suggestedHint": "根拠があり、購入に近いもの",
       "picked": "{count}件を選択中、1回のシミュレーションで最大{limit}件",
       "pickedMonth": "{count}件を選択中、残りは{limit}件",
       "first": "{total}件のうち、特に重要な{count}件を選びました。",
@@ -24999,6 +25000,57 @@
       },
       "askTitle": "顧客シミュレーションを利用する",
       "askText": "シミュレーションしたいPromptの数をお知らせください。ログイン用のメールアドレスにご返信します。"
+    },
+    "basis": {
+      "asked": "根拠あり",
+      "guess": "推測",
+      "filter": "根拠",
+      "notRecorded": "追加元の記録なし",
+      "demand": "Google での需要: {level}",
+      "noSearches": "Google 検索は見られません",
+      "unmeasured": "Google での需要は未測定",
+      "first": "根拠のあるPromptが先に並びます。",
+      "about": "質問された回数を公開している AI プラットフォームはありません。そのため、Promptの追加元と Google での検索の多さを見ます。",
+      "cardTitle": "どの結果を先に見ますか?",
+      "askedPrompts": "根拠のあるPrompt {count} 件",
+      "guessPrompts": "推測のPrompt {count} 件",
+      "askedNote": "実際に聞かれている手がかりがあります。まずこちらをご覧ください。",
+      "guessNote": "実際に聞かれている手がかりはまだありません。参考としてご覧ください。",
+      "average": {
+        "bofu": "パーセントは、貴社を選んだエージェントの平均です。",
+        "mofu": "パーセントは、貴社を候補に残したエージェントの平均です。",
+        "tofu": "パーセントは、貴社を覚えているエージェントの平均です。"
+      }
+    },
+    "questions": {
+      "title": "お客様が何を聞いているかご存じですか?",
+      "help": "実際に聞かれている質問から、最も役立つ結果が得られます。",
+      "open": "自分の質問を追加",
+      "cancel": "キャンセル",
+      "hints": {
+        "site": {
+          "title": "サイト内検索",
+          "ask": "訪問者は何と入力していますか?"
+        },
+        "support": {
+          "title": "サポートと営業への問い合わせ",
+          "ask": "何が一番多く聞かれますか?"
+        },
+        "google": {
+          "title": "Google 検索",
+          "ask": "どんな言葉で来ていますか?"
+        }
+      },
+      "placeholder": "1 行に 1 つずつ質問を書いてください",
+      "count": "追加する質問: {count} 件。",
+      "fits": "プランの空きは {fits} 件分です。残りの {rest} 件は保存され、空きを待ちます。",
+      "known": "追跡済みまたは重複: {count} 件。",
+      "tooLong": "長すぎるため除外: {count} 件。",
+      "over": "次回に回す質問: {count} 件。一度に追加できるのは 500 件までです。",
+      "noteAnswers": "質問は追跡されます。AI の回答が届くと、シミュレーションできます。",
+      "personal": "お客様の名前や電話番号などの個人情報は書かないでください。",
+      "added": "{count} 件の質問を追跡に追加しました。回答が届くと選べます。",
+      "waiting": "回答待ち"
     }
   },
   "citations": {

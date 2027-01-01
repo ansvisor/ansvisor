@@ -1,7 +1,7 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, free prompts, used up, paid plan, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts]
+keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, free prompts, used up, paid plan, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts, basis, guess, source, add my questions, customer questions, google demand, waiting for answers]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
 updated: 2026-12-31
@@ -17,11 +17,31 @@ sources: [web/messages/en.json]
 Pick where the prompts come from:
 
 - **By topic** brings a topic's prompts. Those where a competitor is named and you aren't come first.
-- **All my prompts** shows all your tracked prompts. Search them, or narrow them by where you stand, topic, stage, demand, country or tag.
+- **All my prompts** shows all your tracked prompts. Search them, or narrow them by where you stand, topic, stage, basis, demand, country or tag.
 - **What you miss** lists the prompts where a competitor is named and you aren't.
-- **Picked for you** lists up to 10, the ones closest to a purchase first.
+- **Picked for you** lists up to 10: those with a basis first, then the ones closest to a purchase.
 
-You can pick up to 50 prompts. A prompt that says **No answers yet** has nothing to read, so it can't be ticked. While none of them has answers, the page says so, and you can start once the first ones are in.
+You can pick up to 50 prompts. A prompt that says **Waiting for answers** has nothing to read, so it can't be ticked. While none of them has answers, the page says so, and you can start once the first ones are in.
+
+## Has a basis or a guess?
+No AI platform shares how often a question is asked. So each prompt shows where it came from and how much it is searched on Google.
+
+**Has a basis** (a filled dot) means something shows that people ask it:
+
+- it comes from Search Console, Google Analytics, your own keywords or Google's "People also ask";
+- you typed or imported it yourself;
+- or its Google demand is **High**, with at least 100 searches a month.
+
+**Guess** (an empty dot) is every other prompt, such as a suggestion nobody seems to search for. It can still give you ideas. **Google demand not measured yet** means its keywords haven't been looked at, and **Source not recorded** means we don't know where it came from.
+
+Prompts with a basis come first in every list. Under **All my prompts** you can show one kind only.
+
+## Adding the questions your customers ask
+Press **Add my questions** on the first step and write one question on each line. Good places to look are the search box on your site, your support and sales messages, and the Google searches that bring people to you. Don't write personal data, such as a customer's name.
+
+Before you save, you see how many are new and how many your plan has room for. The others are saved and wait for a free spot in **Tracked Prompts**. **Track now** asks the AI engines right away; **Just add** leaves it to the next daily run.
+
+The new questions stay at the top as **Waiting for answers**. You can pick them once their answers are in; open the page again to see them.
 
 ## Prompts tracked in several countries
 AI answers differ by country, so a prompt tracked in two countries is simulated in each one on its own. The list shows such a prompt with a line for each country. Only one is ticked for you: your brand's main country, or the first one if the prompt isn't tracked there. Tick the others if you want them. Each country counts as one prompt of the month, and the total shows before you start.
@@ -101,6 +121,7 @@ The page shows how many answers have been read, and you can leave it: the simula
 
 - The first card says whom the agents ended up with. It counts decisions: each agent decides once for every prompt on every AI platform.
 - The second says how many of 100 agents came out with you.
+- **Which result comes first?** shows the average of prompts with a basis and of guesses apart. It appears when the stage has both.
 - **Learn why** has the most common reasons why not.
 - **Do these first** has up to three things to do.
 
@@ -214,7 +235,7 @@ On **Results** › **Summary**, press **Download all**:
 
 - **Short report (PDF)** is made to share: what was simulated, then for each stage how many decisions went to you and each competitor, the most common reasons and your prompts with the weakest first. Your saved tries follow.
 - **Detailed report (PDF)** has topics and personas instead of the weakest prompts, then every prompt by stage with your page, and how it was all worked out.
-- **All the numbers (Excel)** has a sheet each for results, brands, reasons, agents, what each agent did, and saved tries. Each prompt has its topic, country, tag, demand and what your page says.
+- **All the numbers (Excel)** has a sheet each for results, brands, reasons, agents, what each agent did, and saved tries. Each prompt has its topic, country, tag, demand, source, basis and what your page says.
 
 The PDFs can't show Arabic, Chinese, Japanese or Korean letters yet.
 

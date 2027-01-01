@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { getSimulationDemand, getSimulationDownload } from '@/lib/actions/simulation';
+import { getSimulationBasis, getSimulationDownload } from '@/lib/actions/simulation';
 import {
   readAllParts,
   simulationReport,
@@ -32,14 +32,14 @@ export function DownloadAll({
 
   const rest = `customer-simulation_${run.toDay.slice(0, 10)}`;
   const read = async (): Promise<DownloadSource> => {
-    const [details, demands] = await Promise.all([
+    const [details, bases] = await Promise.all([
       readAllParts((from) => getSimulationDownload(brandId, run.id, from)),
-      getSimulationDemand(
+      getSimulationBasis(
         brandId,
         rows.map((r) => r.promptId),
       ),
     ]);
-    return { brand: files.brandName, run, rows, stages, personas, demands, details };
+    return { brand: files.brandName, run, rows, stages, personas, bases, details };
   };
   const savePdf = async (detailed: boolean) => {
     const source = await read();

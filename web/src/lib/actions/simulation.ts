@@ -2,8 +2,6 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
-import type { DemandLevel } from '@/lib/prompt-demand';
-import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
   NO_ANSWER,
@@ -31,6 +29,8 @@ import type {
   TriedPrompt,
 } from '@/lib/simulation/results';
 import type { StoppedCode } from '@/lib/simulation/access';
+import { levelOf, type BasisById } from '@/lib/simulation/basis';
+import { readPromptBasis } from '@/lib/simulation/read-basis';
 import { simulationOpen } from '@/lib/simulation/read-access';
 import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
 
@@ -129,17 +129,18 @@ export async function getSimulationSetup(brandId: string): Promise<SetupRead> {
   const read = await callApi<SimulationSetup>(brandId, 'setup', 'GET');
   if (!read.ok) return { ok: false, failure: read.failure };
   const { prompts } = read.data;
-  // Demand only helps to choose: without it the set-up still works.
-  const levels = await createClient()
-    .then((supabase) =>
-      readPromptDemandLevels(supabase, brandId, [...new Set(prompts.map((p) => p.promptId))]),
-    )
-    .catch(() => null);
+  const bases = await getSimulationBasis(
+    brandId,
+    prompts.map((p) => p.promptId),
+  );
   return {
     ok: true,
     setup: {
       ...read.data,
-      prompts: prompts.map((p) => ({ ...p, demand: levels?.get(p.promptId) })),
+      prompts: prompts.map((p) => {
+        const basis = bases[p.promptId];
+        return { ...p, basis, demand: levelOf(basis) };
+      }),
     },
   };
 }
@@ -172,7 +173,11 @@ export async function getSimulationRun(brandId: string): Promise<SimulationRun |
 export async function getSimulationResults(brandId: string): Promise<SimulationResults> {
   const read = await callApi<SimulationResults>(brandId, 'results', 'GET');
   if (!read.ok) throw new Error(`simulation results: ${read.failure}`);
-  return read.data;
+  const bases = await getSimulationBasis(
+    brandId,
+    read.data.rows.map((r) => r.promptId),
+  );
+  return { ...read.data, bases };
 }
 
 /** The latest run against the one before it; null without one. Throws when it can't be read. */
@@ -182,17 +187,19 @@ export async function getSimulationComparison(brandId: string): Promise<Comparis
   return read.data;
 }
 
-/** These prompts' Demand, for a file; one without is left out. Files are made without it too. */
-export async function getSimulationDemand(
+/**
+ * What says these prompts are really asked: their source and Demand. It only
+ * helps to choose and to weigh, so the page and its files work without it.
+ */
+export async function getSimulationBasis(
   brandId: string,
   /** Null for a prompt deleted since. */
   promptIds: (string | null)[],
-): Promise<Record<string, DemandLevel>> {
+): Promise<BasisById> {
   try {
-    const supabase = await createClient();
-    const ids = [...new Set(promptIds.filter((id) => id !== null))];
-    return Object.fromEntries(await readPromptDemandLevels(supabase, brandId, ids));
-  } catch {
+    return await readPromptBasis(await createClient(), brandId, promptIds);
+  } catch (error) {
+    console.error('Reading what the prompts are based on failed:', error);
     return {};
   }
 }

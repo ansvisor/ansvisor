@@ -24441,7 +24441,8 @@
         "times": "Volte",
         "dates": "Date",
         "tag": "Tag",
-        "demand": "Domanda"
+        "demand": "Domanda",
+        "source": "Origine"
       },
       "detailed": "Report dettagliato (PDF)",
       "detailedHint": "Argomenti, personas e ogni prompt con la sua pagina.",
@@ -24535,7 +24536,7 @@
       "missed": "Cosa ti perdi",
       "missedHint": "C’è un concorrente, tu no",
       "suggested": "Scelti per te",
-      "suggestedHint": "I più vicini all’acquisto",
+      "suggestedHint": "Con fondamento, vicini all’acquisto",
       "picked": "{count} scelti, al massimo {limit} per simulazione",
       "pickedMonth": "{count} scelti, ne restano {limit}",
       "first": "Abbiamo selezionato i {count} più importanti su {total}.",
@@ -25006,6 +25007,57 @@
       },
       "askTitle": "Attivare la Simulazione clienti",
       "askText": "Dicci quanti prompt vuoi simulare. Risponderemo all’indirizzo e-mail con cui accedi."
+    },
+    "basis": {
+      "asked": "Con fondamento",
+      "guess": "Ipotesi",
+      "filter": "Fondamento",
+      "notRecorded": "Origine non registrata",
+      "demand": "Domanda su Google: {level}",
+      "noSearches": "Nessuna ricerca su Google rilevata",
+      "unmeasured": "Domanda su Google non ancora misurata",
+      "first": "I prompt con fondamento vengono prima.",
+      "about": "Nessuna piattaforma di IA dice quante volte viene posta una domanda. Guardiamo quindi da dove viene il prompt e quanto viene cercato su Google.",
+      "cardTitle": "Quale risultato guardare prima?",
+      "askedPrompts": "{count, plural, one {# prompt con fondamento} other {# prompt con fondamento}}",
+      "guessPrompts": "{count, plural, one {# prompt ipotetico} other {# prompt ipotetici}}",
+      "askedNote": "C’è un segno che vengono chiesti. Guarda prima questi.",
+      "guessNote": "Nulla mostra ancora che vengano chiesti. Ti danno delle idee.",
+      "average": {
+        "bofu": "La percentuale è la media degli agenti che ti hanno scelto.",
+        "mofu": "La percentuale è la media degli agenti che ti hanno messo nella loro rosa.",
+        "tofu": "La percentuale è la media degli agenti che si ricordano di te."
+      }
+    },
+    "questions": {
+      "title": "Sai cosa chiedono i tuoi clienti?",
+      "help": "Le domande davvero poste danno il risultato più utile.",
+      "open": "Aggiungi le mie domande",
+      "cancel": "Annulla",
+      "hints": {
+        "site": {
+          "title": "Ricerca sul tuo sito",
+          "ask": "Cosa scrivono i visitatori?"
+        },
+        "support": {
+          "title": "Messaggi ad assistenza e vendite",
+          "ask": "Cosa si chiede di più?"
+        },
+        "google": {
+          "title": "Ricerche su Google",
+          "ask": "Con quali parole arrivano?"
+        }
+      },
+      "placeholder": "Scrivi una domanda per riga",
+      "count": "{count, plural, one {# domanda da aggiungere.} other {# domande da aggiungere.}}",
+      "fits": "Il tuo piano ha posto per {fits}. Le altre {rest} vengono salvate e aspettano un posto libero.",
+      "known": "Già monitorate o scritte due volte: {count}.",
+      "tooLong": "Troppo lunghe, escluse: {count}.",
+      "over": "Per la prossima volta: {count}. Puoi aggiungerne fino a 500 alla volta.",
+      "noteAnswers": "Le domande vengono monitorate. Quando arrivano le risposte dell’IA, puoi simularle.",
+      "personal": "Non scrivere dati personali, come il nome o il telefono di un cliente.",
+      "added": "{count, plural, one {# domanda ora monitorata.} other {# domande ora monitorate.}} Potrai sceglierle quando arrivano le risposte.",
+      "waiting": "In attesa di risposte"
     }
   },
   "citations": {

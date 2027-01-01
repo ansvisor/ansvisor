@@ -22,6 +22,7 @@ import { exportFileName } from '@/lib/white-label/export-name';
 import { fileWord, withFileWord, type ReportBranding } from '@/lib/white-label/kit';
 import { pdfImage } from '@/lib/white-label/pdf-image';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useSourceName } from './_basis';
 import { usePercent } from './_result-parts';
 
 /** What a file says, in the reader's words. */
@@ -37,6 +38,7 @@ export function useFileWords(): FileWords {
     number: (n) => format.number(n),
     country: (region) => regionLabel(region, locale),
     demand: (l) => tDemand(l),
+    source: useSourceName(),
   };
 }
 
