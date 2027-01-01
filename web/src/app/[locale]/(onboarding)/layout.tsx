@@ -30,14 +30,15 @@ export default async function OnboardingLayout({ children }: { children: React.R
 
   // Someone invited to a workspace who signed in without the invite link:
   // the invitation, not a brand of their own (owner, 2026-12-18). Only while
-  // their own onboarding isn't finished; accepting moves them into the
-  // inviting workspace.
+  // their own onboarding isn't finished, or they have no workspace (removed
+  // from one they had finished it in), or theirs never had a plan (below);
+  // accepting moves them into the inviting workspace.
   const { data: own } = await supabase
     .from('profiles')
-    .select('onboarding_completed')
+    .select('organization_id, onboarding_completed')
     .eq('id', user.id)
     .maybeSingle();
-  if (!own?.onboarding_completed) {
+  if (!own?.onboarding_completed || !own.organization_id) {
     const token = await pendingInvitationToken(user.email);
     if (token) redirect(`/invite/${token}`);
   }
@@ -77,6 +78,12 @@ export default async function OnboardingLayout({ children }: { children: React.R
         );
         if (access.state === 'read_only') {
           redirect('/dashboard');
+        }
+        // Someone removed from a workspace keeps onboarding as finished: their
+        // own new one has no plan to lose, so the invitation comes first.
+        if (access.state === 'choose_plan') {
+          const token = await pendingInvitationToken(user.email);
+          if (token) redirect(`/invite/${token}`);
         }
       } else if (org && planLapsed({ cloud: true, subscriptionStatus, everSubscribed })) {
         redirect('/dashboard');
