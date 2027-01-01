@@ -48,7 +48,27 @@ shopify app config link
 ```
 
 Pick the Ansvisor app; this writes `shopify.app.toml` (keep it out of the
-repository: it names the app's client id). Then:
+repository: it names the app's client id). Two parts of it must match the
+server (`https://api.example.com` is its `PUBLIC_SERVER_URL`):
+
+```toml
+[access_scopes]
+scopes = "read_products"
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled", "products/create", "products/update", "products/delete"]
+  uri = "https://api.example.com/shopify/webhooks"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "https://api.example.com/shopify/webhooks"
+```
+
+Remove `use_legacy_install_flow` from `[access_scopes]` if the file has it: it
+doesn't work with the app's webhooks above. Then:
 
 ```bash
 shopify app deploy

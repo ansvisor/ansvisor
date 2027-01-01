@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { TRIAL_CLOSED_CODE, trialFilesClosed } from '@/lib/account-trial-room';
 import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { chatAppOrigin } from '@/lib/chat/app-origin';
 import { exportChatFile, type ChatFileFormat } from '@/lib/chat/file-export';
@@ -43,6 +44,9 @@ export async function GET(req: Request, { params }: Params) {
     const format = url.searchParams.get('format') as ChatFileFormat | null;
     if (!format || !FORMATS.includes(format)) {
       return runFailure(400, 'failed', 'invalid', 'Invalid format');
+    }
+    if (url.searchParams.get('copy') !== '1' && (await trialFilesClosed(actor.organizationId))) {
+      return runFailure(403, 'failed', TRIAL_CLOSED_CODE, 'Closed in this trial');
     }
     const file = await readRunFile(actor, runId, position, chatAppOrigin(req));
     if (!file) return runFailure(404, 'not_found', 'not_found', 'Not found');

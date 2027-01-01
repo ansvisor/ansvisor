@@ -75,7 +75,7 @@ vi.mock('@/lib/guards/plan-guard', () => ({
     plan.current.startsWith('agency_')
       ? planFromOrgRow({
           subscription_status: 'active',
-          ...contractPlanColumns(plan.current as ContractPlanId),
+          ...contractPlanColumns(plan.current as ContractPlanId, null),
         })
       : PLANS[plan.current as keyof typeof PLANS],
 }));

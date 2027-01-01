@@ -1,11 +1,12 @@
 'use client';
 
-import { AlertTriangle, Ban, Loader2, PlayCircle } from 'lucide-react';
+import { AlertTriangle, Ban, Eye, Loader2, PlayCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { DemoSetupDialog } from '@/components/demo/demo-setup-dialog';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import {
   CHOOSE_PLAN_HREF,
   ReadOnlyAction,
@@ -18,7 +19,7 @@ import { useExploreDemo, usePreloadDemo } from '@/hooks/use-explore-demo';
 import type { ReadOnlyReason } from '@/lib/billing/subscription-access';
 import { offerChoice } from '@/lib/billing/plan-purchase';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
-import { firstMonthOfferOn } from '@/config/plans';
+import { CONTACT_SALES_URL, firstMonthOfferOn } from '@/config/plans';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -41,8 +42,34 @@ export function ReadOnlyBanner() {
   // The demo brand has its own band: one band at a time. Which brand is on
   // screen is known once the brands are loaded; nothing until then.
   const brandsLoaded = useBrandStore((s) => s.loaded);
+  const { handOver } = usePlanContext();
   if (!brandsLoaded || !state?.isLocked || state.isDemo || state.reason === 'demo') return null;
+  if (handOver?.access === 'read_only') return <HandedOverBand />;
   return <Band reason={state.reason} adminName={state.adminName} openUpgrade={state.openUpgrade} />;
+}
+
+/** On a handed-over account staff left read only: what that means, and a way to write to us. */
+function HandedOverBand() {
+  const t = useTranslations('handOver.readOnly');
+  return (
+    <div
+      role="status"
+      data-slot="read-only-band"
+      data-tone="handed-over"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-muted/50 px-4 py-2 text-sm"
+    >
+      <Eye className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      <p className="min-w-0 flex-1">{t('text')}</p>
+      <a
+        href={CONTACT_SALES_URL}
+        target="_blank"
+        rel="noopener"
+        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+      >
+        {t('contact')}
+      </a>
+    </div>
+  );
 }
 
 function Band({

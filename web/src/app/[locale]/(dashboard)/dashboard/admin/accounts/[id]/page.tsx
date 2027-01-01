@@ -8,6 +8,7 @@ import {
   loadStaffChanges,
 } from '@/lib/staff-accounts';
 import { loadSsoConnection } from '@/lib/staff-sso';
+import { loadAccountAccess } from '@/lib/staff-account-access-load';
 import { loadPromptWriting } from '@/lib/staff-prompt-writing-load';
 import { loadSimulationAllowance } from '@/lib/staff-simulation';
 import { loadPitchProjects } from '@/lib/staff-pitches-load';
@@ -35,17 +36,27 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const account = await loadAccount(id);
   if (!account) notFound();
-  const [changes, automation, dailyRuns, weeklyTracking, sso, pitches, promptWriting, simulation] =
-    await Promise.all([
-      loadStaffChanges(account.id),
-      loadAutomationJobs(account.id),
-      loadDailyRuns(account.id),
-      loadWeeklyTracking(account.id),
-      loadSsoConnection(account.id),
-      loadPitchProjects(account.id),
-      loadPromptWriting(account.id),
-      loadSimulationAllowance(account.id),
-    ]);
+  const [
+    changes,
+    automation,
+    dailyRuns,
+    weeklyTracking,
+    sso,
+    pitches,
+    promptWriting,
+    simulation,
+    access,
+  ] = await Promise.all([
+    loadStaffChanges(account.id),
+    loadAutomationJobs(account.id),
+    loadDailyRuns(account.id),
+    loadWeeklyTracking(account.id),
+    loadSsoConnection(account.id),
+    loadPitchProjects(account.id),
+    loadPromptWriting(account.id),
+    loadSimulationAllowance(account.id),
+    loadAccountAccess(account.id),
+  ]);
   if (!automation || !dailyRuns || !weeklyTracking) notFound();
   return (
     <AccountDetailView
@@ -57,6 +68,7 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
       pitches={pitches}
       promptWriting={promptWriting}
       simulation={simulation}
+      access={access}
       changes={changes}
     />
   );

@@ -8,7 +8,12 @@ import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { readMyHome } from '@/lib/my-home';
 import { contractPlanOfMetadata } from '@/lib/agency-plans';
 import { openOrLinkAgencyCheckout } from '@/lib/billing/agency-open';
-import { AGENCY_PENDING_PARAM } from '@/lib/billing/agency-pending';
+import {
+  AGENCY_PENDING_PARAM,
+  OFFER_PENDING_PARAM,
+  OFFER_STARTED_PARAM,
+} from '@/lib/billing/agency-pending';
+import { boughtFromOffer, openPaidOffer } from '@/lib/billing/offer-purchase';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -55,7 +60,18 @@ export async function GET(req: NextRequest) {
               (subscription as { metadata?: Record<string, string> } | null)?.metadata,
             )
           : null;
-      if (agency && orgId && subscriptionId) {
+      if (subscriptionId && boughtFromOffer(subscription?.metadata)) {
+        // A plan staff offered a handed-over account: opened once its first
+        // invoice is paid. Not paid yet, Billing says it opens when it is.
+        const result = await openPaidOffer(subscriptionId, 'stripe/success');
+        if (result.state === 'opened' || result.state === 'open') {
+          const home = await readMyHome();
+          landing = `${home}${home.includes('?') ? '&' : '?'}${OFFER_STARTED_PARAM}=1`;
+          trackingJobId = result.trackingJobId;
+        } else {
+          landing = `/dashboard/settings/billing?${OFFER_PENDING_PARAM}=1`;
+        }
+      } else if (agency && orgId && subscriptionId) {
         const opened = await openOrLinkAgencyCheckout(subscriptionId, 'stripe/success');
         if (opened.opened) {
           landing = await readMyHome();

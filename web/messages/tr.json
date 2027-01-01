@@ -302,6 +302,8 @@
     "firstIn": "Bu, bu Prompt'a {platform} üzerinde {location} konumunda verilen ilk yanıt; henüz karşılaştıracak bir şey yok."
   },
   "serverErrors": {
+    "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
+    "trial_closed": "Bu, planınız başlayınca açılır. Başlatmak için bize yazın.",
     "invalid": "İşlem tamamlanamadı: girdiğiniz bilgilerden biri geçerli değil. Kontrol edip tekrar deneyin.",
     "too_large": "Bu çok büyük. Daha küçük bir şey deneyin.",
     "too_long": "Bu çok uzun. Kısaltıp tekrar deneyin.",
@@ -618,6 +620,56 @@
           "export": "Verileriniz kendi veri ambarınızda",
           "agencies": "Ajanslar için: tüm müşteriler tek yerde"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} henüz açık değil",
+      "title": "Bu hesap henüz açık değil",
+      "body": "Sizin için hazırlıyoruz. Bir sorunuz varsa bize yazın.",
+      "contact": "Bize yazın",
+      "signOut": "Çıkış yap"
+    },
+    "readOnly": {
+      "text": "Bu çalışmayı Ansvisor ekibi sizin için hazırladı. Her şeyi okuyabilirsiniz; ekleme ve çalıştırma bir planla açılır.",
+      "contact": "Bize yazın"
+    },
+    "offer": {
+      "title": "Planınızı başlatın",
+      "body": "Verileriniz duruyor. Planınız başlayınca takip kaldığı yerden devam eder.",
+      "ended": "Deneme süreniz bitti, takip durdu",
+      "none": "Planınızı birlikte belirleyelim. Başlamak için bize yazın.",
+      "period": "Ödeme dönemi",
+      "paidYearly": "Yıllık tutar peşin ödenir. Vergiler hariç.",
+      "renewsMonthly": "Her ay yenilenir. Vergiler hariç.",
+      "saved": "{amount} tasarruf edersiniz.",
+      "start": "Planı başlat",
+      "opening": "Ödeme sayfası açılıyor…",
+      "exists": "Planınızın ödemesi alınmış ya da onaylanıyor. Sayfayı birazdan yenileyin.",
+      "more": "Daha fazlasına mı ihtiyacınız var?",
+      "see": "Planı görün",
+      "trial": "Deneme",
+      "change": "Planınızı değiştirmek için bize yazın.",
+      "pending": "Ödemeniz onaylanıyor. Stripe onaylar onaylamaz planınız açılır."
+    },
+    "trial": {
+      "text": "Bu çalışmayı Ansvisor ekibi sizin için hazırladı.",
+      "daysLeft": "{count, plural, =0 {Denemeniz bugün bitiyor.} other {# gün kaldı.}}",
+      "daily": "Yeni aksiyonlar ve sinyaller planınız başlayınca her gün gelir.",
+      "mine": "Haklarım",
+      "about": "Bu haklar bütün deneme içindir, yenilenmez.",
+      "left": "{limit, number} haktan {left, number} kaldı",
+      "used": "{right}: {count, number} hakkınız kaldı",
+      "started": "Planınız başladı. Veri indirme ve günlük aksiyonlar açıldı.",
+      "rights": {
+        "tracked": "Aynı anda takip edilen prompt",
+        "addedPrompts": "Prompt ekleme",
+        "promptSuggestions": "Prompt önerisi",
+        "contentSuggestions": "İçerik önerisi",
+        "contents": "İçerik yazma",
+        "audits": "Sayfa denetimi",
+        "chatQuestions": "Chat sorusu"
       }
     }
   },
@@ -6950,6 +7002,7 @@
         "unreadable": "Kayıtlı {provider} anahtarınız artık okunamıyor."
       },
       "rateHour": "Çok sık gönderim yapıyorsunuz. Birkaç dakika bekleyip tekrar gönderin.",
+      "trialQuestions": "Denemenizdeki bütün soruları sordunuz. Daha fazlası için bize yazın.",
       "rateDay": "Bugünün mesaj limitine ulaştınız. Sohbet yarın daha fazlasını kabul edecek.",
       "notWaiting": "Bu işlem artık bir yanıt beklemiyor.",
       "answered": "Bu soru zaten yanıtlandı.",
@@ -14828,6 +14881,7 @@
         },
         "reasons": {
           "ai_budget": "Bu ayın AI kullanımı bitti.",
+          "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
           "team_ai_share": "Ekibinizin AI kullanım payı bitti.",
           "no_subscription": "Plan etkin değil.",
           "no_access": "İsteyen kişinin artık erişimi yok."
@@ -15366,6 +15420,7 @@
         "startAgent": "Ajanı başlat",
         "agentErrors": {
           "ai_budget": "Bu ayın AI kullanım kotası dolduğu için ajan başlatılamadı. Taslak, yazmanız için Kütüphane'de.",
+          "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
           "no_subscription": "Ajan için aktif bir abonelik gerekiyor, bu nedenle başlatılamadı. Taslak, yazmanız için Kütüphane'de.",
           "writing": "Ajan zaten bu taslak üzerinde çalışıyor.",
           "org_writing": "Ajan ekibinizin başka bir taslağını yazdığı için başlatılamadı. Taslak, yazmanız için Kütüphane'de.",
@@ -15610,6 +15665,7 @@
         "dismiss": "Kapat",
         "errors": {
           "ai_budget": "Bu ayın AI kullanım kotası dolduğu için ajan başlatılamadı.",
+          "trial_right": "Denemenizdeki bu hakkı kullandınız. Daha fazlası için bize yazın.",
           "no_subscription": "Ajan için aktif bir abonelik gerekiyor. Ayarlar › Faturalandırma bölümünden bir plan seçin.",
           "writing": "Ajan zaten bu taslak üzerinde çalışıyor.",
           "org_writing": "Ajan ekibinizin başka bir taslağını yazıyor. Bir iki dakika içinde tekrar deneyin.",
@@ -32524,6 +32580,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Devret",
       "title": "Markalar",
       "subtitle": "Son {days} gündeki kullanım",
       "empty": "Henüz marka yok.",
@@ -32668,6 +32725,7 @@
     "planLimits": {
       "title": "Özel limitler",
       "description": "Bu Enterprise sözleşmesinin kendi limitleri. Burada ayarlanmayan limit, Enterprise planının varsayılanıdır.",
+      "agencyDescription": "Bu ajans hesabının takip edebileceği AI platformları. Diğer limitleri planın kendi limitleridir.",
       "limit": "Limit",
       "planDefault": "Plan varsayılanı",
       "thisAccount": "Bu hesap",
@@ -32790,7 +32848,106 @@
       "notFound": "Bu pitch artık bu hesapta değil.",
       "notAllowed": "Bu işlem artık bu pitch'e yapılamaz. Sayfayı yenileyin."
     },
+    "move": {
+      "title": "{brand} markasını başka bir hesaba devret",
+      "intro": "Marka, verileriyle birlikte müşterinin kendi hesabına geçer. Müşteri sizin hesabınıza hiç girmez.",
+      "target": "Nereye gidecek",
+      "newAccount": "Yeni hesap",
+      "existingAccount": "Var olan hesap",
+      "accountName": "Hesap adı",
+      "newHint": "Durdurulmuş olarak açılır: siz sayfasından başlatana kadar hiçbir şey çalışmaz.",
+      "findAccount": "Hesap adı, e-posta veya kimlik",
+      "find": "Bul",
+      "noneFound": "Tek bir hesap eşleşmedi. E-postasını veya kimliğini deneyin.",
+      "movesTitle": "Markayla gider",
+      "staysTitle": "Sizde kalır",
+      "moves": {
+        "prompts": "Promptlar, konular ve rakipler",
+        "content": "İçerikler, raporlar ve dashboard’lar",
+        "history": "Bütün AI yanıtları ve geçmiş puanlar"
+      },
+      "stays": {
+        "chats": "Sohbet konuşmaları ve dosyaları",
+        "notes": "Ekibinizin notları ve erişimleri",
+        "connections": "Entegrasyonlar, webhook’lar ve anahtarları",
+        "links": "Paylaşılan bağlantılar artık açılmaz"
+      },
+      "pausedNote": "Takip ve bütün promptlar duraklatılmış olarak gider. Markayı geri alırsanız notlarınız ve erişimleriniz geri gelir, entegrasyonları yeniden bağlarsınız.",
+      "typeName": "Onaylamak için {brand} yazın",
+      "confirm": "Devret",
+      "done": "{brand} devredildi.",
+      "doneBack": "{brand} bu hesaba geri döndü.",
+      "inviteTitle": "Müşteriyi davet et",
+      "inviteBody": "Bu hesapta henüz kimse yok. Davet ettiğiniz kişi hesabın yöneticisi olur ve ekibini kendisi davet eder.",
+      "inviteEmail": "E-posta adresi",
+      "inviteSend": "Davet gönder",
+      "inviteAgain": "Yeniden gönder",
+      "inviteSent": "Davet gönderildi. Bu bağlantıyı da paylaşabilirsiniz:",
+      "inviteNotSent": "E-posta gönderilemedi. Bu bağlantıyı kendisiyle paylaşın:",
+      "inviteLink": "Davet bağlantısı",
+      "refused": {
+        "invalid": "Alanları kontrol edip yeniden deneyin.",
+        "not_found": "Bu marka artık bu hesapta değil.",
+        "name_mismatch": "Ad eşleşmiyor.",
+        "account_not_found": "O hesap artık yok.",
+        "same_account": "Marka zaten o hesapta.",
+        "demo_brand": "Örnek marka devredilemez.",
+        "pitch_project": "Önce sunum projesini markaya dönüştürün.",
+        "busy_tracking": "Bu markanın takibi şu an çalışıyor. Bitince yeniden deneyin.",
+        "busy_jobs": "Bu marka için prompt veya içerik yazılıyor. Bitince yeniden deneyin.",
+        "invalid_email": "Geçerli bir e-posta adresi girin.",
+        "already_invited": "Bu adrese gönderilmiş bekleyen bir davet var.",
+        "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder."
+      }
+    },
+    "access": {
+      "title": "Bu hesap neler yapabilir?",
+      "levels": {
+        "closed": "Kapalı",
+        "read_only": "Salt okunur",
+        "trial": "Deneme hakları",
+        "full": "Tam kullanım"
+      },
+      "about": {
+        "closed": "Hesaptakiler giremez; henüz açılmadığını yazan bir not görürler.",
+        "read_only": "Hesaptakiler bütün sayfaları açabilir, ama hiçbir şey çalışmaz ve değişmez.",
+        "trial": "Ürünün tamamı açıktır. Aşağıdaki sayılar bütün deneme içindir, yenilenmez.",
+        "full": "Hiçbir şey kısıtlı değil, yalnız hesabın kendi sınırları geçerli."
+      },
+      "rights": {
+        "tracked": "Aynı anda takip edilen prompt",
+        "addedPrompts": "Eklenen prompt",
+        "promptSuggestions": "Prompt önerisi",
+        "contentSuggestions": "İçerik önerisi",
+        "contents": "Yazılan içerik",
+        "audits": "Sayfa denetimi",
+        "chatQuestions": "Chat sorusu",
+        "aiUsd": "Yapay zekâ maliyet sınırı ($)"
+      },
+      "open": {
+        "exports": "Veri indirme ve dışa aktarma",
+        "api": "API, MCP ve entegrasyonlar",
+        "agents": "Kendiliğinden çalışan ajanlar",
+        "daily": "Her gün yeni aksiyon ve sinyal",
+        "weeklyAudit": "Kendiliğinden haftalık denetim"
+      },
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "invalidRight": "{right}: en fazla {max, number} olan bir tam sayı girin.",
+      "notByHand": "Bu ayar yalnız elle açılmış Enterprise hesaplarda var.",
+      "days": "Deneme kaç gün açık kalsın",
+      "noEnd": "Süresiz",
+      "endsOn": "{date} günü biter.",
+      "endedOn": "{date} günü bitti. Yeniden açmak için daha çok gün verin.",
+      "openedOn": "Müşteri {date} günü açtı.",
+      "notOpened": "Müşterinin ilk girişinden sayılır.",
+      "invalidDays": "En fazla {max, number} olan bir gün sayısı girin; süresiz olsun isterseniz boş bırakın.",
+      "daysOver": "Bu günler çoktan doldu. Daha çok gün verin ya da süresiz olması için boş bırakın."
+    },
     "log": {
+      "accessChanged": "Hesabın yapabilecekleri {from} seçeneğinden {to} seçeneğine alındı",
+      "brandMovedOut": "{brand} başka bir hesaba devredildi",
+      "brandMovedIn": "{brand} başka bir hesaptan geldi",
       "title": "Personel değişiklikleri",
       "empty": "Henüz değişiklik yok.",
       "assigned": "{plan} atandı (sözleşme), Stripe müşterisi {customer}",
@@ -32819,7 +32976,29 @@
       "pitchEnded": "{brand} pitch projesi bitirildi",
       "pitchDeleted": "{brand} pitch projesi silindi",
       "planDefault": "plan varsayılanı",
+      "offerChanged": "Sunulan planlar değişti: {plans}",
+      "offerNone": "Sunulan planlar kaldırıldı",
       "simulationChanged": "Aylık simüle edilecek prompt sayısı değişti: {from, plural, =-1 {planınki} other {{from, number}}} → {to, plural, =-1 {planınki} other {{to, number}}}"
+    },
+    "offer": {
+      "title": "Satın alabileceği planlar",
+      "description": "Müşteri ödemeden önce de sonra da yalnız burada işaretlediğiniz planları görür. Başka plan ya da fiyat hiçbir yerde görünmez.",
+      "deal": "Özel anlaşma",
+      "none": "Hiçbiri seçili değil: müşteri fiyat görmez, yalnız “Bize yazın” görür.",
+      "notSold": "Satılmıyor",
+      "platforms": "AI platformları",
+      "startTracking": "Ödeme alınınca takip başlasın",
+      "preview": "Ödeme ekranını gör",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "invalidDeal": "Özel anlaşma için ad, aylık ya da yıllık fiyat, prompt, marka ve en az bir platform gerekir.",
+      "fields": {
+        "name": "Planın adı",
+        "monthlyUsd": "Aylık ücret ($)",
+        "yearlyUsd": "Yıllık peşin ücret ($)",
+        "prompts": "Prompt",
+        "brands": "Marka"
+      }
     },
     "requestsLink": "İstekler",
     "requestsOpen": "İstekler ({count})",
@@ -38024,13 +38203,21 @@
   },
   "savedViews": {
     "label": "Görünümler",
-    "hint": "Kaydettiğiniz filtreleri açın",
     "opened": "Görünüm: {name}",
     "more": "{name} için seçenekler",
     "loading": "Görünümleriniz okunuyor…",
     "unavailable": "Görünümleriniz şu anda okunamıyor. Kapatıp yeniden deneyin.",
-    "empty": "Henüz görünüm yok",
-    "emptyHint": "Filtrelerinizi seçin, sonra Görünümü kaydet ile bir ad verin. Bir daha tek tıkla açılır.",
+    "ready": "Hazır görünümler",
+    "removeReady": "Listemden kaldır",
+    "restoreReady": "Kaldırılanları geri getir",
+    "readyPrompts": {
+      "missing": "Adınızın geçmediği sorular",
+      "buying": "Satın almaya yakın, ama adınız yok",
+      "late": "Rakiplerden sonra anıldığınız sorular",
+      "sometimes": "Bazen anıldığınız sorular"
+    },
+    "pickFirst": "Kendi görünümünüzü kaydetmek için önce filtre seçin.",
+    "current": "Şu anki seçiminiz",
     "allPrompts": "Tüm prompt'lar",
     "mine": "Sizin",
     "shared": "{brand} markasındaki herkesin",

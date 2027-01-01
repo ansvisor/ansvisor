@@ -18,6 +18,7 @@ import {
   getTrafficVisitsForExport,
   getUntrackedGoogleQueries,
 } from '@/lib/actions/traffic';
+import { TRIAL_CLOSED_CODE, trialFilesClosed } from '@/lib/account-trial-room';
 import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { getExportBranding } from '@/lib/actions/white-label';
 import { LEDGER_EXPORT_LIMIT } from '@/lib/ai-ledger';
@@ -94,6 +95,9 @@ export async function GET(req: Request) {
     .eq('id', q.brandId)
     .maybeSingle();
   if (!brand) return Response.json({ error: 'not_found' }, { status: 404 });
+  if (await trialFilesClosed(brand.organization_id as string)) {
+    return Response.json({ error: TRIAL_CLOSED_CODE }, { status: 403 });
+  }
 
   const sections: readonly TrafficExportSection[] = q.section
     ? [q.section]
