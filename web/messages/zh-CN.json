@@ -1163,7 +1163,6 @@
   "demo": {
     "band": {
       "title": "这是示例数据。在您自己的品牌上试试吧。",
-      "titleFor": "这是示例数据。在 <b>{ownBrand}</b> 上试试吧。",
       "offer": "{offer, select, both {{days} 天免费 · 之后首月 5 折} trial {{days} 天免费} discount {首月 5 折} other {选择方案以用于您自己的品牌。}}",
       "titlePlanActive": "这是示例数据。这里不会运行任何内容，也不会使用 AI。",
       "startTrial": "开始免费试用",
