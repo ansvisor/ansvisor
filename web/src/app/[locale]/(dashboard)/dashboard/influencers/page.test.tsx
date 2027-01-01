@@ -295,6 +295,58 @@ describe('Contact and Results', () => {
     expect($('[data-creator-column=live]')!.textContent).toContain('Coffee Daily');
   });
 
+  const drag = async (type: string, target: Element) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.assign(event, { dataTransfer: { setData: () => {}, types: [] } });
+    await act(async () => void target.dispatchEvent(event));
+    return event;
+  };
+  const board = async (...creators: CreatorRow[]) => {
+    reads.getCreators.mockResolvedValue(pageOf(creators));
+    window.history.replaceState(null, '', '/dashboard/influencers?tab=contact');
+    await render();
+  };
+
+  it('moves a dragged card to the column it is dropped on, backwards too', async () => {
+    await board(followed);
+    await drag('dragstart', $('[data-creator-card="youtube:@daily"]')!);
+    const column = $('[data-creator-column=contacted]')!;
+    expect((await drag('dragover', column)).defaultPrevented).toBe(true);
+    await drag('drop', column);
+    expect(writes.updateCreator).toHaveBeenCalledWith({
+      brandId: 'b1',
+      key: 'youtube:@daily',
+      change: { stage: 'contacted' },
+    });
+    expect($('[data-creator-column=contacted]')!.textContent).toContain('Coffee Daily');
+  });
+
+  it('keeps the publish day of a card dragged back to Live', async () => {
+    await board(row({ follow: { stage: 'agreed', note: '', liveOn: '2026-12-01' } }));
+    await drag('dragstart', $('[data-creator-card="youtube:@daily"]')!);
+    await drag('drop', $('[data-creator-column=live]')!);
+    expect(writes.updateCreator).toHaveBeenCalledWith(
+      expect.objectContaining({ change: { stage: 'live', liveOn: '2026-12-01' } }),
+    );
+  });
+
+  it('takes no community past its two stages, and saves nothing on its own column', async () => {
+    await board(
+      row({
+        key: 'reddit:r/coffee',
+        kind: 'community',
+        label: 'r/coffee',
+        follow: { stage: 'contacted', note: '', liveOn: null },
+      }),
+    );
+    await drag('dragstart', $('[data-creator-card="reddit:r/coffee"]')!);
+    const agreed = $('[data-creator-column=agreed]')!;
+    expect((await drag('dragover', agreed)).defaultPrevented).toBe(false);
+    await drag('drop', agreed);
+    await drag('drop', $('[data-creator-column=contacted]')!);
+    expect(writes.updateCreator).not.toHaveBeenCalled();
+  });
+
   it('compares only with enough answers on both sides', async () => {
     reads.getCreators.mockResolvedValue(
       pageOf([row({ follow: { stage: 'live', note: '', liveOn: '2026-12-01' } })]),
