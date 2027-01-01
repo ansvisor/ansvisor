@@ -26,7 +26,7 @@ export interface SimulationAllowance {
   endsAt?: string | null;
   /** A few prompts to try it, before a paid plan. */
   trying?: boolean;
-  /** What bought packs hold (00837), and when the first of them ends; absent without one. */
+  /** What bought packs hold (00840), and when the first of them ends; absent without one. */
   packs?: { left: number; until: string };
 }
 

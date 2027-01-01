@@ -118046,10 +118046,10 @@ reset lock_timeout;
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00837_simulation_packs.sql
+-- migrations/00840_simulation_packs.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00837: simulation packs
+-- 00840: simulation packs
 -- ============================================================================
 -- More prompts to simulate, bought once: 100, 250 or 500, valid 12 months and
 -- never renewed (owner, 2027-01-01). Growth's and the agency plans' (an
@@ -118095,7 +118095,7 @@ alter table public.add_on_products
     check (kind <> 'simulations' or (billing = 'one_time' and valid_months is not null));
 
 comment on column public.add_on_products.grant_simulations is
-  'kind = simulations: the prompts one pack lets a workspace simulate (00837).';
+  'kind = simulations: the prompts one pack lets a workspace simulate (00840).';
 
 -- Run again, it leaves them as staff may have changed them.
 insert into public.add_on_products
@@ -118124,7 +118124,7 @@ create table if not exists public.simulation_packs (
 );
 
 comment on table public.simulation_packs is
-  'Simulation packs a workspace paid for (00837): one row per purchase, written by the Stripe webhook only.';
+  'Simulation packs a workspace paid for (00840): one row per purchase, written by the Stripe webhook only.';
 
 create index if not exists simulation_packs_org_expires_idx
   on public.simulation_packs (organization_id, expires_at);
@@ -118143,7 +118143,7 @@ create table if not exists public.simulation_pack_draws (
 );
 
 comment on table public.simulation_pack_draws is
-  'Prompts a run held on a pack (00837); those that gave no result are back in it, the last taken first. Written by hold_simulation_prompts only.';
+  'Prompts a run held on a pack (00840); those that gave no result are back in it, the last taken first. Written by hold_simulation_prompts only.';
 
 create index if not exists simulation_pack_draws_pack_idx
   on public.simulation_pack_draws (pack_id);
@@ -118177,7 +118177,7 @@ as $$
 $$;
 
 comment on function public.simulation_live_usage(uuid) is
-  'The runs of both sides whose prompts count: settled, done, under way or about to be made (00837).';
+  'The runs of both sides whose prompts count: settled, done, under way or about to be made (00840).';
 
 create or replace function public.simulation_prompts_used(
   p_organization_id uuid,
@@ -118202,7 +118202,7 @@ as $$
 $$;
 
 comment on function public.simulation_prompts_used(uuid, timestamptz) is
-  'Prompts and AI agent tasks a workspace simulated since p_since on its plan''s own number, without what packs gave, those of runs under way included, and what all of them cost us (00823, 00836, 00837).';
+  'Prompts and AI agent tasks a workspace simulated since p_since on its plan''s own number, without what packs gave, those of runs under way included, and what all of them cost us (00823, 00836, 00840).';
 
 create or replace function public.simulation_packs_left(p_organization_id uuid)
 returns table (pack_id uuid, prompts integer, prompts_left integer, expires_at timestamptz)
@@ -118226,7 +118226,7 @@ as $$
 $$;
 
 comment on function public.simulation_packs_left(uuid) is
-  'A workspace''s packs that still hold, the one ending soonest first, with the prompts left in each (00837).';
+  'A workspace''s packs that still hold, the one ending soonest first, with the prompts left in each (00840).';
 
 -- ── 5. Count and hold ───────────────────────────────────────────────────────
 create or replace function public.hold_simulation_prompts(
@@ -118282,7 +118282,7 @@ end;
 $$;
 
 comment on function public.hold_simulation_prompts(uuid, uuid, uuid, integer, integer, timestamptz) is
-  'Holds a run''s prompts on its workspace''s monthly number, then on its packs, the one ending soonest first; false, and nothing held, when both leave too few (00823, 00837).';
+  'Holds a run''s prompts on its workspace''s monthly number, then on its packs, the one ending soonest first; false, and nothing held, when both leave too few (00823, 00840).';
 
 revoke all on function public.simulation_live_usage(uuid) from public, anon, authenticated;
 revoke all on function public.simulation_packs_left(uuid) from public, anon, authenticated;

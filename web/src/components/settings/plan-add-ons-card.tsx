@@ -71,7 +71,7 @@ function askedForMoreTracking(): boolean {
 
 /**
  * Settings › Billing › add-ons (00546, 00564; mockup E): tracking slots per
- * platform, simulation packs (00837), extra brands and content packs (AI usage top-ups), each in its own card, and one
+ * platform, simulation packs (00840), extra brands and content packs (AI usage top-ups), each in its own card, and one
  * cart below them (Your add-ons) that lists what the plan will have and
  * charges it once. Review and pay asks Stripe what is due today
  * (previewAddOnChange); Pay applies it (applyAddOnChange). Admins of an

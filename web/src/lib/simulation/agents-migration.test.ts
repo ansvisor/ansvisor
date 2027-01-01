@@ -32,7 +32,7 @@ describe('the AI agents’ tables', () => {
   });
 });
 
-describe('the count both sides share (00837)', () => {
+describe('the count both sides share (00840)', () => {
   const last = readdirSync(dir)
     .sort()
     .map(plain)

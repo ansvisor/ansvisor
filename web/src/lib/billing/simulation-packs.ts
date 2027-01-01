@@ -12,7 +12,7 @@ import { addMonthsUtc, loadStripe } from './add-ons';
 import { quotaWindowEnd } from './quota-window';
 
 /**
- * Who may buy simulation packs (00837) and what is on sale: Growth and the
+ * Who may buy simulation packs (00840) and what is on sale: Growth and the
  * agency plans, in Settings › Billing's cart. Starter is shown Growth. An
  * Enterprise account made by hand has its number in its contract; a trial and
  * a free account can't buy. Nothing while the simulation is off, off the
