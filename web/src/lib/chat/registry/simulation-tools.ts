@@ -181,8 +181,9 @@ export const SIMULATION_WRITES = [
                   count,
                   left: allowance.left,
                 });
+      // What it uses comes first: that is what the yes is to.
       return (
-        [listWords(texts), !setup?.ok || several ? places.join(', ') : '', uses]
+        [uses, listWords(texts), !setup?.ok || several ? places.join(', ') : '']
           .filter(Boolean)
           .join(' · ') || null
       );

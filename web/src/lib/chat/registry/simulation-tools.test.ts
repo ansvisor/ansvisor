@@ -55,7 +55,7 @@ it('are offered only while the simulation is on, and a start always asks', async
 });
 
 it('says on the card what it uses and what is left', async () => {
-  expect(await card()).toBe('“Best shoes?” · Uses 1 prompt of 5 left');
+  expect(await card()).toBe('Uses 1 prompt of 5 left · “Best shoes?”');
   setup.mockResolvedValue(read(0));
   expect(await card()).toContain("0 left: it won't start");
   setup.mockResolvedValue(read(null));
@@ -86,9 +86,9 @@ it('starts exactly what the card named, or nothing', async () => {
 it('names the countries on the card, counts each, and starts those alone', async () => {
   setup.mockResolvedValue(read(5, ['TR', 'DE']));
   start.mockResolvedValue({ ok: true, runId: 'r1' });
-  expect(await card()).toBe('“Best shoes?” · Türkiye · Uses 1 prompt of 5 left');
+  expect(await card()).toBe('Uses 1 prompt of 5 left · “Best shoes?” · Türkiye');
   expect(await card({ countries: ['TR', 'DE'] })).toBe(
-    '“Best shoes?” · Germany, Türkiye · Uses 2 prompts of 5 left',
+    'Uses 2 prompts of 5 left · “Best shoes?” · Germany, Türkiye',
   );
   await run.run({} as never, { ...input, countries: ['DE'] } as never);
   expect(start.mock.lastCall![1].prompts).toEqual([`${prompt_ids[0]}@DE`]);
