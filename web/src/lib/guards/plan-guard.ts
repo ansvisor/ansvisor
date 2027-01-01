@@ -1,8 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import {
+  type CountLimit,
   type Feature,
   type Plan,
-  type PlanLimits,
   getPlan,
   hasFeature,
   isCloud,
@@ -56,7 +56,7 @@ export async function enforceFeature(organizationId: string, feature: Feature): 
 
 export async function enforceLimit(
   organizationId: string,
-  key: keyof Omit<PlanLimits, 'features' | 'allowedScrapers' | 'allowedModels'>,
+  key: CountLimit,
   currentCount: number,
 ): Promise<void> {
   const plan = await getOrgPlan(organizationId);

@@ -15,6 +15,7 @@ import { PLANS } from '@/config/plans';
 import type { UiLocale } from '@/i18n/locales';
 import { personTimeZone } from '@/lib/account-time-zone';
 import type { AiProvider } from '@/lib/agent/providers';
+import { trialQuestionRoom } from '@/lib/account-trial-room';
 import { hasBrandAccess } from '@/lib/brand-access';
 import { searchHelp } from '@/lib/help/search';
 import { platformName } from '@/lib/signals/names';
@@ -486,12 +487,14 @@ export type EngineFailureCode =
   | 'answered'
   /** A file attached isn't the person's, isn't up, or went with another message (W1-13). */
   | 'attachments'
+  /** A trial's questions are all asked (lib/account-trial.ts). */
+  | 'trial_right'
   | 'failed';
 
 /** A refusal as a value, never thrown (#1777): the route answers with its status. */
 export interface EngineFailure {
   ok: false;
-  status: 400 | 402 | 404 | 409 | 429 | 500;
+  status: 400 | 402 | 403 | 404 | 409 | 429 | 500;
   code: EngineFailureCode;
   /** Plain words for the person. */
   message: string;
@@ -963,6 +966,11 @@ async function startChatRunIn(
       'rate_limited',
       t(decision.reason === 'day' ? 'error.rateDay' : 'error.rateHour'),
     );
+  }
+
+  // A trial given by hand answers so many questions in all (lib/account-trial.ts).
+  if ((await trialQuestionRoom(ctx.plan.limits, actor.organizationId)) === 0) {
+    return failure(403, 'trial_right', t('error.trialQuestions'));
   }
 
   // The files go with the message only when each is the person's own, up,

@@ -28,7 +28,7 @@ vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
 }));
 const read = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/impact-report', () => ({ readImpactReport: read }));
-const download = vi.hoisted(() => ({ saveBlob: vi.fn() }));
+const download = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadsClosed: () => false }));
 vi.mock('@/lib/download', () => download);
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));

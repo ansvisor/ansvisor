@@ -17,6 +17,7 @@ import { formatNumber } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
 import type { TrafficDateWindow } from '@/lib/actions/traffic';
 import { TRAFFIC_EXPORT_MAX_ROWS, type TrafficExportSection } from '@/lib/traffic-export';
+import { saveBlob } from '@/lib/download';
 
 /**
  * Downloads from GET /api/traffic/export (AT-015): the whole page from the
@@ -76,14 +77,11 @@ export function useTrafficExport({
         );
         return;
       }
-      const url = URL.createObjectURL(await res.blob());
-      const link = document.createElement('a');
-      link.href = url;
-      link.download =
+      saveBlob(
+        await res.blob(),
         attachmentName(res.headers.get('Content-Disposition')) ??
-        (await exportFileName(`ai-traffic.${format}`, '-'));
-      link.click();
-      URL.revokeObjectURL(url);
+          (await exportFileName(`ai-traffic.${format}`, '-')),
+      );
     } catch (err) {
       toast.error(serverError(err, t('failed')));
     } finally {
