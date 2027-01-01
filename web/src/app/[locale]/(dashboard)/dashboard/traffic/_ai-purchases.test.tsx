@@ -23,11 +23,14 @@ let root: Root;
 const WINDOW = { dateFrom: '2026-12-01T00:00:00Z' };
 
 beforeEach(() => {
+  // Dates of another year carry their year: these are read within theirs.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T12:00:00Z') });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
 });
 afterEach(() => {
+  vi.useRealTimers();
   act(() => root.unmount());
   container.remove();
   vi.restoreAllMocks();
