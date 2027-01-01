@@ -37,12 +37,15 @@ export function OwnQuestions({
   brandId,
   tracked,
   note,
+  done,
   onAdded,
 }: {
   brandId: string;
   /** The texts the brand tracks. */
   tracked: readonly string[];
   note: string;
+  /** What is said once they are tracked. */
+  done: (ids: readonly string[]) => string;
   onAdded: (added: AddedQuestions) => void;
 }) {
   const t = useTranslations('simulation.questions');
@@ -114,7 +117,7 @@ export function OwnQuestions({
         return;
       }
       showWaiting('dialog', ids.length, waits.size);
-      if (!waits.size) toast.success(t('added', { count: ids.length }));
+      if (!waits.size) toast.success(done(ids));
       close();
       onAdded({ ids, waiting: waits.size });
     } catch {

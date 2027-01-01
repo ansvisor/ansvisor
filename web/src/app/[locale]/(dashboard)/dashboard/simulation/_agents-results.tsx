@@ -67,7 +67,7 @@ function useAgentResult(brandId: string, { id, found }: AgentTaskRow) {
 /** What the AI agents did with each task of one run. */
 export function AgentResultsView({
   brandId,
-  results: { runs, run, tasks },
+  results: { runs, run, tasks, bases = {} },
   map,
   onTab,
   onRun,
@@ -127,7 +127,7 @@ export function AgentResultsView({
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Untested />
-        <AgentsDownload brandId={brandId} run={run} tasks={tasks} />
+        <AgentsDownload brandId={brandId} run={run} tasks={tasks} bases={bases} />
       </div>
       {runs.length > 1 && (
         <label className="block max-w-sm space-y-1 text-[13px] text-muted-foreground">
@@ -217,7 +217,9 @@ export function AgentResultsView({
       )}
       {!map && part === 'summary' && (
         <>
-          {tasks.length > 1 && <TasksCard tasks={tasks} open={task.id} onOpen={open} />}
+          {tasks.length > 1 && (
+            <TasksCard tasks={tasks} bases={bases} open={task.id} onOpen={open} />
+          )}
           <NextCard
             kind={task.kind}
             onPeople={onPeople}

@@ -25520,7 +25520,10 @@
       "noteAnswers": "The questions are tracked. Once the AI answers are in, you can simulate them.",
       "personal": "Don’t write personal data, such as a customer’s name or phone number.",
       "added": "{count, plural, one {# question is tracked now.} other {# questions are tracked now.}} You can pick them once their answers are in.",
-      "waiting": "Waiting for answers"
+      "waiting": "Waiting for answers",
+      "noteTasks": "The questions are tracked too. You can pick them as tasks right away.",
+      "addedPicked": "{count, plural, one {# question is on the list and picked.} other {# questions are on the list and picked.}}",
+      "addedSome": "Questions added to the list: {count}. Picked: {picked}, as many as there is room for."
     }
   },
   "citations": {

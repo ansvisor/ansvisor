@@ -25541,7 +25541,10 @@
       "noteAnswers": "De vragen worden gevolgd. Zodra de AI-antwoorden er zijn, kunt u ze simuleren.",
       "personal": "Schrijf geen persoonsgegevens, zoals de naam of het telefoonnummer van een klant.",
       "added": "{count, plural, one {# vraag wordt nu gevolgd.} other {# vragen worden nu gevolgd.}} U kunt ze kiezen zodra de antwoorden er zijn.",
-      "waiting": "Wacht op antwoorden"
+      "waiting": "Wacht op antwoorden",
+      "noteTasks": "De vragen worden ook gevolgd. U kunt ze meteen als taken kiezen.",
+      "addedPicked": "{count, plural, one {# vraag staat op de lijst en is gekozen.} other {# vragen staan op de lijst en zijn gekozen.}}",
+      "addedSome": "Vragen op de lijst gezet: {count}. Gekozen: {picked}, zoveel als er plaats is."
     }
   },
   "citations": {

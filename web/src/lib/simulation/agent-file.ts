@@ -17,6 +17,8 @@ import {
   suggestionWords,
   type Numbers,
 } from './agent-words';
+import type { BasisById } from './basis';
+import { basisCells, type FileWords } from './prompt-table';
 import type { SimulationText } from './words';
 
 /** One run of the AI agents as an Excel workbook, in the screen's words. */
@@ -43,7 +45,16 @@ export function agentWorkbook(
   tasks: readonly TaskRead[],
   t: SimulationText,
   numbers: Numbers,
-  { country, rightToLeft = false }: { country: (code: string) => string; rightToLeft?: boolean },
+  {
+    country,
+    bases,
+    demand,
+    source,
+    rightToLeft = false,
+  }: Pick<FileWords, 'country' | 'demand' | 'source'> & {
+    bases: BasisById;
+    rightToLeft?: boolean;
+  },
 ): Sheet<Blob>[] {
   const col = (key: 'kind' | 'conditions' | 'rival' | 'rivalTries' | 'name' | 'type' | 'page') =>
     t(`aiAgents.results.file.${key}`);
@@ -61,6 +72,7 @@ export function agentWorkbook(
     const names = result?.own ? result.outcome?.names?.[result.own] : null;
     return [
       row.text,
+      ...basisCells(row, bases, { t, demand, source }),
       t(row.kind === 'inform' ? 'aiAgents.tasks.question' : 'aiAgents.pick.task'),
       result?.task.country ? country(result.task.country) : null,
       result ? conditionsText(t, numbers, result.task) || null : null,
@@ -120,6 +132,9 @@ export function agentWorkbook(
       t('aiAgents.check.tasks'),
       [
         TASK,
+        t('download.columns.demand'),
+        t('download.columns.source'),
+        t('basis.filter'),
         col('kind'),
         t('download.columns.country'),
         col('conditions'),
@@ -135,7 +150,7 @@ export function agentWorkbook(
         t('aiAgents.results.names.named'),
         t('aiAgents.results.names.link'),
       ],
-      [60, 14, 18, 34, 34, 16, 18, 24, 16, 18, 28, 18, 16, 16, 18],
+      [60, 14, 24, 16, 14, 18, 34, 34, 16, 18, 24, 16, 18, 28, 18, 16, 16, 18],
       summary,
     ),
     sheet(

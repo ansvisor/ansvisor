@@ -25545,7 +25545,10 @@
       "noteAnswers": "Die Fragen werden verfolgt. Sobald die KI-Antworten da sind, können Sie sie simulieren.",
       "personal": "Schreiben Sie keine personenbezogenen Daten wie Kundennamen oder Telefonnummern.",
       "added": "{count, plural, one {# Frage wird jetzt verfolgt.} other {# Fragen werden jetzt verfolgt.}} Auswählbar, sobald die Antworten da sind.",
-      "waiting": "Wartet auf Antworten"
+      "waiting": "Wartet auf Antworten",
+      "noteTasks": "Die Fragen werden auch verfolgt. Sie können sie sofort als Aufgaben auswählen.",
+      "addedPicked": "{count, plural, one {# Frage ist auf der Liste und ausgewählt.} other {# Fragen sind auf der Liste und ausgewählt.}}",
+      "addedSome": "Fragen auf der Liste: {count}. Ausgewählt: {picked}, so viele wie Platz ist."
     }
   },
   "citations": {

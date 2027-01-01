@@ -4,6 +4,7 @@ import messages from '../../../messages/en.json';
 import { agentWorkbook, readTasks } from './agent-file';
 import type { AgentResult, AgentTaskRow } from './agent-results';
 import { changeWords } from './agent-words';
+import { promptBasis } from './basis';
 import type { SimulationText } from './words';
 
 const t = createTranslator({
@@ -94,7 +95,7 @@ const cells = (sheet: { data: unknown[][] }) =>
 it('puts every task, page and suggestion in the file, and never guesses a fact', () => {
   const sheets = agentWorkbook(
     [
-      { row: row({}), result },
+      { row: row({ promptId: 'p' }), result },
       {
         row: row({ id: 'n', text: 'Other', found: false, reason: 'no_offer', rival: null }),
         result: null,
@@ -102,12 +103,20 @@ it('puts every task, page and suggestion in the file, and never guesses a fact',
     ],
     t,
     numbers,
-    { country: (code) => code },
+    {
+      country: (code) => code,
+      bases: { p: promptBasis('gsc', undefined) },
+      demand: (level) => level,
+      source: (source) => source,
+    },
   ) as unknown as { data: unknown[][] }[];
   const [tasks, pages, suggestions] = sheets.map(cells);
   for (const sheet of [tasks, pages, suggestions])
     expect(new Set(sheet.map((r) => r.length)).size).toBe(1);
   expect(tasks[1]).toEqual(expect.arrayContaining(['Buy boots', 90, 70, 30, 20, 'Rival', 60]));
+  expect(tasks[1].slice(1, 4)).toEqual([null, 'gsc', 'Has a basis']);
+  // One written by hand came from no prompt.
+  expect(tasks[2].slice(1, 4)).toEqual([null, null, null]);
   expect(tasks[2]).toContain('No page that sells or offers this was found.');
   expect(pages[1]).toContain('Not found');
   expect(pages[2]).toContain('2900 EUR');

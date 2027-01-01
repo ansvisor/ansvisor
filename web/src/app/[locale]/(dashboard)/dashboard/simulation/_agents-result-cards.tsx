@@ -20,6 +20,7 @@ import {
   type AgentTaskRow,
   type FactKey,
 } from '@/lib/simulation/agent-results';
+import { basisOf, type BasisById } from '@/lib/simulation/basis';
 import {
   behaviourWords,
   conditionsText,
@@ -30,6 +31,7 @@ import {
   type Numbers,
 } from '@/lib/simulation/agent-words';
 import { cn } from '@/lib/utils';
+import { BasisLine } from './_basis';
 import {
   Line,
   Name,
@@ -451,10 +453,12 @@ export function FactsCard({ result }: { result: AgentResult }) {
 /** Every task of the run, where the brand does worst first. */
 export function TasksCard({
   tasks,
+  bases,
   open,
   onOpen,
 }: {
   tasks: AgentTaskRow[];
+  bases: BasisById;
   /** The one the other cards are about. */
   open: string;
   onOpen: (id: string) => void;
@@ -474,6 +478,8 @@ export function TasksCard({
               <p className="font-medium break-words">
                 <bdi>{task.text}</bdi>
               </p>
+              {/* None for a task written by hand. */}
+              <BasisLine basis={basisOf(task, bases)} />
               <p className="text-[13px] break-words text-muted-foreground">
                 {task.found
                   ? [

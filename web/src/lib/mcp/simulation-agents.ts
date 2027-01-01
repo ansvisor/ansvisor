@@ -24,11 +24,12 @@ import {
   type Numbers,
 } from '@/lib/simulation/agent-words';
 import { TRIES, type AgentRun, type AgentSetup, type AgentTask } from '@/lib/simulation/agents';
+import { basisOf, plainBasis } from '@/lib/simulation/basis';
 import { isUsedUp } from '@/lib/simulation/allowance';
 import { CLOSED_MESSAGE } from '@/lib/simulation/read-access';
 import { assertBrandWritable } from './demo-gate';
 import { requireManager } from './role-gate';
-import { CODE_MINUTES, ask, codeFor, isCode, mayUse, read, t } from './simulation';
+import { CODE_MINUTES, ask, basesOf, codeFor, isCode, mayUse, read, t } from './simulation';
 import { assertSubscriptionActive } from './subscription-gate';
 
 /**
@@ -59,6 +60,10 @@ export async function getAgentResultsFor(
     read<{ run: AgentRun | null }>(auth, brandId, 'run', SIDE),
     read<{ results: AgentResults | null }>(auth, brandId, `results${query}`, SIDE),
   ]);
+  const bases = await basesOf(
+    brandId,
+    (results?.tasks ?? []).map((task) => task.promptId),
+  );
   return {
     about: AGENTS_ABOUT,
     latest_run: latest && {
@@ -78,6 +83,8 @@ export async function getAgentResultsFor(
       prompt_id: task.promptId,
       kind: task.kind,
       task: task.text,
+      // None for a task written by hand.
+      basis: plainBasis(basisOf(task, bases)) ?? null,
       ...(task.found
         ? {
             tries: task.tries,
@@ -121,12 +128,14 @@ export async function getAgentTaskFor(
     throw new Error(answer.refusal.message ?? answer.refusal.error ?? "It couldn't be read");
   }
   const result = answer.data;
+  const bases = await basesOf(brandId, [result.promptId]);
   const head = {
     about: AGENTS_ABOUT,
     task_id: result.id,
     prompt_id: result.promptId,
     kind: result.kind,
     task: result.task.text,
+    basis: plainBasis(basisOf(result, bases)) ?? null,
     conditions: conditionsText(t, numbers, result.task) || null,
     country: result.task.country,
     finished_at: result.finishedAt,

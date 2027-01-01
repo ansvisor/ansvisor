@@ -1,4 +1,5 @@
 import type { FunnelStage } from '@/lib/funnel-stages';
+import { askedFirst, type PromptBasis } from '@/lib/simulation/basis';
 import type { SimulationAllowance } from '@/lib/simulation/allowance';
 import type { RunStatus } from '@/lib/simulation/setup';
 
@@ -16,6 +17,8 @@ export interface AgentPrompt {
   kind: TaskKind;
   /** When agents last did it with a result; null before the first. */
   done: string | null;
+  /** What says people really ask it; none when that couldn't be read. */
+  basis?: PromptBasis;
 }
 
 export const PRIORITIES = ['price', 'speed', 'features', 'rating', 'returns'] as const;
@@ -110,20 +113,25 @@ export interface AgentFilters {
   search: string;
   topic: string;
   stage: string;
+  basis: '' | 'asked' | 'guess';
 }
-export const NO_AGENT_FILTERS: AgentFilters = { search: '', topic: '', stage: '' };
+export const NO_AGENT_FILTERS: AgentFilters = { search: '', topic: '', stage: '', basis: '' };
 
+/** The prompts that fit the filters, those with a basis first. */
 export function findPrompts(
   prompts: readonly AgentPrompt[],
-  { search, topic, stage }: AgentFilters,
+  { search, topic, stage, basis }: AgentFilters,
 ): AgentPrompt[] {
   const words = search.trim().toLocaleLowerCase();
-  return prompts.filter(
-    (p) =>
-      (!words || p.text.toLocaleLowerCase().includes(words)) &&
-      (!topic || p.topic?.id === topic) &&
-      (!stage || p.stage === stage),
-  );
+  return prompts
+    .filter(
+      (p) =>
+        (!words || p.text.toLocaleLowerCase().includes(words)) &&
+        (!topic || p.topic?.id === topic) &&
+        (!stage || p.stage === stage) &&
+        (!basis || p.basis?.asked === (basis === 'asked')),
+    )
+    .sort(askedFirst);
 }
 
 /** A number typed by a person; null for nothing, NaN for what is no number from above zero to a billion. */

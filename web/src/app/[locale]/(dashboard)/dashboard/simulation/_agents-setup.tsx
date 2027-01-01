@@ -44,10 +44,13 @@ export function AgentSetupForm({
   brandId,
   setup,
   onStarted,
+  onAdded,
 }: {
   brandId: string;
   setup: AgentSetup;
   onStarted: (runId: string, tasks: number) => void;
+  /** Prompts were added: the set-up is read again. */
+  onAdded: () => void;
 }) {
   const t = useTranslations('simulation.aiAgents');
   const tPeople = useTranslations('simulation');
@@ -110,7 +113,8 @@ export function AgentSetupForm({
   const { currency = null } = countries.find((c) => c.code === conditions.country) ?? {};
   const budget = currency ? typedNumber(conditions.budget) : null;
   const days = typedNumber(conditions.days, { whole: true });
-  const count = byHand ? Number(Boolean(written.trim())) : picked.size;
+  // One just added counts once the set-up has it.
+  const count = byHand ? Number(Boolean(written.trim())) : tasks.length;
 
   const { pausedUntil } = setup;
   const paused =
@@ -273,6 +277,7 @@ export function AgentSetupForm({
           {step === 'pick' && (
             <>
               <AgentPromptStep
+                brandId={brandId}
                 prompts={prompts}
                 limit={limit}
                 monthly={Boolean(allowance?.left && allowance.left <= setup.limit)}
@@ -282,6 +287,7 @@ export function AgentSetupForm({
                 onPick={(ids) => setPicked(new Set(ids))}
                 written={written}
                 onWrite={setWritten}
+                onAdded={onAdded}
               />
               {!prompts.length && source === 'own' && (
                 <Link

@@ -6,6 +6,7 @@ import messages from '../../../../../../messages/en.json';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { AgentResult, AgentResults, AgentTaskRow } from '@/lib/simulation/agent-results';
+import { promptBasis } from '@/lib/simulation/basis';
 
 const actions = vi.hoisted(() => ({
   getAgentSetup: vi.fn(),
@@ -210,6 +211,15 @@ it('shows everyone whom the agents chose, where the brand was lost and what was 
   expect(text()).not.toContain('All tasks');
   await press('See people');
   expect(onPeople).toHaveBeenCalled();
+});
+
+it('says what each task’s prompt is based on, and nothing of one written by hand', async () => {
+  const bases = { p: promptBasis('gsc', undefined) };
+  await show({ ...results([row('a', { promptId: 'p' }), row('b', { promptId: null })]), bases });
+  const lines = [...container.querySelectorAll('[data-basis]')];
+  expect(lines.map((line) => line.textContent)).toEqual([
+    'Has a basis · Google Search ConsoleGoogle demand not measured yet',
+  ]);
 });
 
 it('says why the page missed the conditions, with both numbers', async () => {

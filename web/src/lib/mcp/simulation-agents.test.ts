@@ -29,6 +29,8 @@ vi.mock('@/lib/simulation/read-access', async (original) => ({
   ...(await original<typeof import('@/lib/simulation/read-access')>()),
   simulationClosedFor: closed,
 }));
+const bases = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/simulation/read-basis', () => ({ readPromptBasis: bases }));
 const sim = await import('./simulation-agents');
 const { createMcpServer } = await import('./server');
 
@@ -116,6 +118,7 @@ beforeEach(() => {
   vi.stubEnv('SIMULATION_AGENTS_ENABLED', 'true');
   allowed.mockResolvedValue(true);
   closed.mockResolvedValue(null);
+  bases.mockResolvedValue({ [P1]: { asked: false, source: 'agents', demand: 'none' } });
   answers = {
     setup: [200, setup()],
     run: [200, { run: null }],
@@ -146,7 +149,15 @@ it('lists the tasks, asked through the agents’ own route as the person', async
         run,
         tasks: [
           { ...row, id: 'a', text: 'A', found: true, rival: null },
-          { ...row, id: 'b', text: 'B', found: false, reason: 'no_offer', rival: null },
+          {
+            ...row,
+            id: 'b',
+            text: 'B',
+            promptId: null,
+            found: false,
+            reason: 'no_offer',
+            rival: null,
+          },
         ],
       },
     },
@@ -156,8 +167,13 @@ it('lists the tasks, asked through the agents’ own route as the person', async
     results_of: { run_id: 'r' },
     other_runs: [{ run_id: 'old' }],
     tasks: [
-      { task_id: 'a', chose_you: 20 },
-      { task_id: 'b', no_result: expect.stringContaining("wasn't counted") },
+      {
+        task_id: 'a',
+        chose_you: 20,
+        basis: { asked_for: 'guess', source: 'agents', google_demand: 'no searches seen' },
+      },
+      // Written by hand: it came from no prompt.
+      { task_id: 'b', basis: null, no_result: expect.stringContaining("wasn't counted") },
     ],
   });
   const [url, init] = api.mock.calls[0];
@@ -168,6 +184,7 @@ it('lists the tasks, asked through the agents’ own route as the person', async
 it('tells one task in words, what isn’t found apart from what is', async () => {
   const read = await sim.getAgentTaskFor(auth, { brandId: BRAND, taskId: TASK });
   expect(read).toMatchObject({
+    basis: { asked_for: 'guess' },
     chosen: { you: 20, nobody: 20, others: [{ name: 'rival', tries: 60 }] },
     your_way: [{ lost_here: 10 }, { lost_here: 20 }, { lost_here: 40 }, { lost_here: 10 }],
     by_agent: [{ tries: 100, chose_you: 20 }],

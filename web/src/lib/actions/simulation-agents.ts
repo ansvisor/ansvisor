@@ -1,5 +1,6 @@
 'use server';
 
+import { getSimulationBasis } from '@/lib/actions/simulation';
 import type { ApiFailure } from '@/lib/api-failure';
 import type { StoppedCode } from '@/lib/simulation/access';
 import { MAX_TASK } from '@/lib/simulation/agents';
@@ -78,7 +79,16 @@ type Result<T> = ({ ok: true } & T) | { ok: false; failure: AgentFailure };
 /** What the set-up screen shows. For admins and managers. */
 export async function getAgentSetup(brandId: string): Promise<Result<{ setup: AgentSetup }>> {
   const read = await callApi<AgentSetup>(brandId, 'setup', 'GET');
-  return read.ok ? { ok: true, setup: read.data } : { ok: false, failure: read.failure };
+  if (!read.ok) return { ok: false, failure: read.failure };
+  const { prompts } = read.data;
+  const bases = await getSimulationBasis(
+    brandId,
+    prompts.map((p) => p.id),
+  );
+  return {
+    ok: true,
+    setup: { ...read.data, prompts: prompts.map((p) => ({ ...p, basis: bases[p.id] })) },
+  };
 }
 
 /** How the brand's latest run stands; null before the first. Throws when it can't be read. */
@@ -150,7 +160,13 @@ export async function getAgentResults(
   const query = runId ? `?run=${encodeURIComponent(runId)}` : '';
   const read = await callApi<{ results: AgentResults | null }>(brandId, `results${query}`, 'GET');
   if (!read.ok) throw new Error(read.failure);
-  return read.data.results;
+  const { results } = read.data;
+  if (!results) return null;
+  const bases = await getSimulationBasis(
+    brandId,
+    results.tasks.map((task) => task.promptId),
+  );
+  return { ...results, bases };
 }
 
 /** One task's result. Throws when it can't be read. */

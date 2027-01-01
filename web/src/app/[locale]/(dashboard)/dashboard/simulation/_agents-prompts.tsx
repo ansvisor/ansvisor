@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -18,7 +19,9 @@ import {
 } from '@/lib/simulation/agents';
 import { DONE_FILTERS, byDone, type DoneFilter } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
+import { BasisLine } from './_basis';
 import { Choice } from './_choice';
+import { OwnQuestions } from './_own-questions';
 import { FilterSelect } from './_prompt-filters';
 import { PickedBar } from './_setup-parts';
 
@@ -27,9 +30,11 @@ export const TASK_SOURCES = ['own', 'write'] as const;
 export type TaskSource = (typeof TASK_SOURCES)[number];
 /** Rows shown before Show more. */
 const ROWS = 50;
+const BASES = ['asked', 'guess'] as const;
 
 /** The first step: tracked prompts to make tasks of, or one task written by hand. */
 export function AgentPromptStep({
+  brandId,
   prompts,
   limit,
   monthly,
@@ -39,7 +44,9 @@ export function AgentPromptStep({
   onPick,
   written,
   onWrite,
+  onAdded,
 }: {
+  brandId: string;
   prompts: AgentPrompt[];
   limit: number;
   /** The limit is what is left of the month, not a simulation's. */
@@ -50,12 +57,16 @@ export function AgentPromptStep({
   onPick: (ids: Iterable<string>) => void;
   written: string;
   onWrite: (text: string) => void;
+  /** Prompts were added: the set-up is read again. */
+  onAdded: () => void;
 }) {
   const t = useTranslations('simulation');
   const format = useFormatter();
   const [filters, setFilters] = useState(NO_AGENT_FILTERS);
   const [doneFilter, setDoneFilter] = useState<DoneFilter>('all');
   const [rows, setRows] = useState(ROWS);
+  /** The prompts just added, first of all. */
+  const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
   const writeId = useId();
   const topics = useMemo(
     () =>
@@ -64,13 +75,18 @@ export function AgentPromptStep({
         .sort((a, b) => a.label.localeCompare(b.label)),
     [prompts],
   );
-  const found = findPrompts(prompts, filters);
+  const texts = useMemo(() => prompts.map((p) => p.text), [prompts]);
+  const found = findPrompts(prompts, filters).sort(
+    (a, b) => Number(added.has(b.id)) - Number(added.has(a.id)),
+  );
   const listed = byDone(found, doneFilter);
   const full = picked.size >= limit;
   const set = (key: keyof AgentFilters) => (value: string) => {
     setFilters({ ...filters, [key]: value });
     setRows(ROWS);
   };
+  /** Agents need no AI answers: what was added is picked at once, as far as there is room. */
+  const fitting = (ids: readonly string[]) => ids.slice(0, Math.max(0, limit - picked.size));
   const toggle = (id: string) => {
     const next = new Set(picked);
     if (!next.delete(id) && next.size < limit) next.add(id);
@@ -79,6 +95,28 @@ export function AgentPromptStep({
 
   return (
     <>
+      <OwnQuestions
+        brandId={brandId}
+        tracked={texts}
+        note={t('questions.noteTasks')}
+        done={(ids) => {
+          const fit = fitting(ids).length;
+          return fit === ids.length
+            ? t('questions.addedPicked', { count: fit })
+            : t('questions.addedSome', { count: ids.length, picked: fit });
+        }}
+        onAdded={({ ids }) => {
+          if (ids.length) {
+            setAdded((was) => new Set([...was, ...ids]));
+            onPick([...picked, ...fitting(ids)]);
+            setFilters(NO_AGENT_FILTERS);
+            setDoneFilter('all');
+            setRows(ROWS);
+            onSource('own');
+          }
+          onAdded();
+        }}
+      />
       <div className="grid gap-2 sm:grid-cols-2">
         {TASK_SOURCES.map((id) => (
           <Choice
@@ -129,6 +167,14 @@ export function AgentPromptStep({
               )}
               onChange={set('stage')}
             />
+            <FilterSelect
+              label={t('basis.filter')}
+              value={filters.basis}
+              items={BASES.filter((id) =>
+                prompts.some((p) => p.basis?.asked === (id === 'asked')),
+              ).map((value) => ({ value, label: t(`basis.${value}`) }))}
+              onChange={set('basis')}
+            />
           </div>
           <div role="group" aria-label={t('prompts.show.label')} className="flex flex-wrap gap-2">
             {DONE_FILTERS.map((id) => (
@@ -158,6 +204,12 @@ export function AgentPromptStep({
               {t('prompts.clear')}
             </Button>
           </PickedBar>
+          {prompts.some((p) => p.basis) && (
+            <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              {t('basis.first')}
+              <InfoTip label={t('basis.filter')} text={t('basis.about')} />
+            </p>
+          )}
           {listed.length ? (
             <ul className="divide-y">
               {listed.slice(0, rows).map((p) => (
@@ -174,6 +226,7 @@ export function AgentPromptStep({
                         <span className="block break-words">
                           <bdi>{p.text}</bdi>
                         </span>
+                        <BasisLine basis={p.basis} />
                         {p.kind === 'inform' && (
                           <span className="block text-[13px] text-muted-foreground">
                             {t('aiAgents.pick.inform')}

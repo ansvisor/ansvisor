@@ -147,6 +147,7 @@ export function PromptStep({
         brandId={brandId}
         tracked={texts}
         note={t('questions.noteAnswers')}
+        done={(ids) => t('questions.added', { count: ids.length })}
         onAdded={({ ids }) => {
           if (ids.length) {
             setAdded((was) => new Set([...was, ...ids]));

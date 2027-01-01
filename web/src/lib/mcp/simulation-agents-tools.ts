@@ -89,7 +89,7 @@ export const asTasks = (tasks: z.infer<typeof taskInput>[]): AgentTask[] =>
 
 export const AGENTS_TOOLS_ABOUT = {
   results:
-    "The AI agents' side of the customer simulation: how far the latest run is, and the tasks of the latest finished one (or of run_id). Test agents research each task on the real web and choose in 100 tries: in how many they chose the brand, and who else was chosen the most. Not a forecast. For one task in full use get_ai_agent_task.",
+    "The AI agents' side of the customer simulation: how far the latest run is, and the tasks of the latest finished one (or of run_id). Test agents research each task on the real web and choose in 100 tries: in how many they chose the brand, and who else was chosen the most. `basis` says whether anything shows people really ask the prompt behind a task (its source, its Google demand) or it is a guess: weigh those with a basis first, and never state how often a prompt is asked. Not a forecast. For one task in full use get_ai_agent_task.",
   task: 'One task of the AI agents in full: whom its 100 tries chose, at which step the brand was lost (search, page, conditions, choice), which agents chose it, what the pages say, and what to change, the most effect first. With `changes` also what those would do: an estimate, never a promise. Suggest adding only what is true of the brand.',
 };
 

@@ -1,3 +1,4 @@
+import type { BasisById } from './basis';
 import type { Decides, Goal, Priority, READY_INFORM, TaskKind } from './agents';
 
 /** What the AI agents' runs came to (server lib/simulation/agents/results.js). */
@@ -43,6 +44,8 @@ export interface AgentResults {
   /** The one `tasks` are of. */
   run: AgentRunRow;
   tasks: AgentTaskRow[];
+  /** What the tracked prompts behind the tasks are based on. */
+  bases?: BasisById;
 }
 
 /** What a page says; null or absent: not found there. */

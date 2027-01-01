@@ -25489,7 +25489,10 @@
       "noteAnswers": "这些问题会被跟踪。AI 回答到齐后即可模拟。",
       "personal": "请勿填写客户姓名、电话等个人信息。",
       "added": "已开始跟踪 {count} 个问题。回答到齐后即可选择。",
-      "waiting": "等待回答"
+      "waiting": "等待回答",
+      "noteTasks": "这些问题也会被跟踪。您可以马上把它们选为任务。",
+      "addedPicked": "已将 {count} 个问题加入列表并选中。",
+      "addedSome": "已将 {count} 个问题加入列表，并按剩余名额选中 {picked} 个。"
     }
   },
   "citations": {

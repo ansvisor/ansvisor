@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { agentRoom, findPrompts, typedNumber, type AgentPrompt } from './agents';
+import { NO_AGENT_FILTERS, agentRoom, findPrompts, typedNumber, type AgentPrompt } from './agents';
+import { promptBasis } from './basis';
 
 it('reads a typed number', () => {
   expect(typedNumber(' ')).toBeNull();
@@ -30,6 +31,16 @@ it('finds prompts by words, topic and stage together', () => {
     prompt('c', { topic: null }),
     prompt('d', { stage: 'learn' }),
   ];
-  const found = findPrompts(all, { search: ' BOOTS', topic: 't1', stage: 'choose' });
+  const found = findPrompts(all, { search: ' BOOTS', topic: 't1', stage: 'choose', basis: '' });
   expect(found.map((p) => p.id)).toEqual(['a']);
+  // Those with a basis come first, and can be had alone.
+  const weighed = [
+    prompt('guess', { basis: promptBasis('agents', undefined) }),
+    prompt('unread'),
+    prompt('asked', { basis: promptBasis('gsc', undefined) }),
+  ];
+  const ids = (basis: '' | 'asked' | 'guess') =>
+    findPrompts(weighed, { ...NO_AGENT_FILTERS, basis }).map((p) => p.id);
+  expect(ids('')).toEqual(['asked', 'guess', 'unread']);
+  expect([ids('asked'), ids('guess')]).toEqual([['asked'], ['guess']]);
 });

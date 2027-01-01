@@ -22,7 +22,7 @@ export interface FileWords {
 export function basisCells(
   row: { promptId: string | null },
   bases: BasisById,
-  { t, demand, source }: FileWords,
+  { t, demand, source }: Pick<FileWords, 't' | 'demand' | 'source'>,
 ): (string | null)[] {
   const basis = basisOf(row, bases);
   if (!basis) return [null, null, null];

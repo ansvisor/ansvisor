@@ -181,7 +181,7 @@ function byPrompt(rows: readonly ResultRow[]): ResultRow[][] {
 }
 
 /** What says these prompts are really asked; none when it can't be read. The caller checked the brand. */
-const basesOf = (brandId: string, promptIds: (string | null)[]): Promise<BasisById> =>
+export const basesOf = (brandId: string, promptIds: (string | null)[]): Promise<BasisById> =>
   readPromptBasis(client(), brandId, promptIds).catch((error) => {
     console.error('Reading what the prompts are based on failed:', error);
     return {};

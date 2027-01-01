@@ -25533,7 +25533,10 @@
       "noteAnswers": "Sorular takibe alınır. AI yanıtları gelince simülasyon yapabilirsiniz.",
       "personal": "Müşteri adı, telefon gibi kişisel bilgi yazmayın.",
       "added": "{count} soru takibe eklendi. Yanıtlar gelince seçebilirsiniz.",
-      "waiting": "Yanıt bekleniyor"
+      "waiting": "Yanıt bekleniyor",
+      "noteTasks": "Eklenen sorular takibe de alınır. Hemen görev olarak seçebilirsiniz.",
+      "addedPicked": "{count} soru listeye eklendi ve seçildi.",
+      "addedSome": "{count} soru listeye eklendi. Yer olduğu kadarı seçildi: {picked}."
     }
   },
   "citations": {

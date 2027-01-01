@@ -208,6 +208,7 @@ export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeop
                   key={`${shown.brandId}:${shown.run?.id}:${shown.run?.status}`}
                   brandId={shown.brandId}
                   setup={setup}
+                  onAdded={() => setAttempt((n) => n + 1)}
                   onStarted={(runId, tasks) =>
                     setRun(shown.brandId, {
                       id: runId,

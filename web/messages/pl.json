@@ -25535,7 +25535,10 @@
       "noteAnswers": "Pytania będą śledzone. Gdy przyjdą odpowiedzi AI, możesz je zasymulować.",
       "personal": "Nie wpisuj danych osobowych, np. nazwiska czy telefonu klienta.",
       "added": "Śledzone pytania: +{count}. Wybierzesz je, gdy przyjdą odpowiedzi.",
-      "waiting": "Czeka na odpowiedzi"
+      "waiting": "Czeka na odpowiedzi",
+      "noteTasks": "Pytania będą też śledzone. Możesz od razu wybrać je jako zadania.",
+      "addedPicked": "Dodane do listy i wybrane pytania: {count}.",
+      "addedSome": "Pytania dodane do listy: {count}. Wybrane: {picked}, tyle, ile się mieści."
     }
   },
   "citations": {

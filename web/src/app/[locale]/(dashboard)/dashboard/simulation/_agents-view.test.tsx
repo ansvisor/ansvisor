@@ -6,6 +6,7 @@ import messages from '../../../../../../messages/en.json';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { AgentPrompt, AgentRun, AgentSetup } from '@/lib/simulation/agents';
+import { promptBasis } from '@/lib/simulation/basis';
 
 const actions = vi.hoisted(() => ({
   getAgentSetup: vi.fn(),
@@ -20,6 +21,15 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/actions/simulation-agents', () => actions);
 vi.mock('@/components/action-center/new-action-sheet', () => ({ NewActionSheet: () => null }));
+const adding = vi.hoisted(() => ({ getLocationQuota: vi.fn(), importPrompts: vi.fn() }));
+vi.mock('@/lib/actions/prompt', () => adding);
+vi.mock('@/components/prompts/platform-confirm', () => ({
+  usePlatformConfirm: () => ({
+    askPlatforms: async () => ({ platforms: ['chatgpt-web'], models: [] }),
+  }),
+}));
+const said = vi.hoisted(() => vi.fn());
+vi.mock('sonner', () => ({ toast: { success: said, error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/lib/actions/team', () => ({ listBrandMembers: async () => [] }));
 vi.mock('@/lib/actions/white-label', () => ({ getReportBranding: async () => null }));
 vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: () => {} }));
@@ -185,6 +195,57 @@ it('turns the prompts picked into tasks and starts with their conditions', async
   );
   expect(text()).toContain('Agents are searching and reading pages…');
   expect(button('Next')).toBeUndefined();
+});
+
+it('lists prompts with a basis first, and says what each is based on', async () => {
+  await show({
+    data: setup({
+      prompts: [
+        prompt('p1', { basis: promptBasis('agents', undefined) }),
+        prompt('p2', { basis: promptBasis('manual', { bars: 2, level: 'low', total: 20 }) }),
+      ],
+    }),
+  });
+  const rows = [...container.querySelectorAll('li:has([role="checkbox"])')].map(
+    (li) => li.textContent,
+  );
+  expect(rows[0]).toContain('Question p2Has a basis');
+  expect(rows[0]).toContain('Google demand: Low');
+  expect(rows[1]).toContain('Question p1Guess');
+  expect(text()).toContain('Prompts with a basis come first.');
+});
+
+it('picks the questions just added at once, as many as there is room for', async () => {
+  adding.getLocationQuota.mockResolvedValue({ maxPrompts: -1, used: 0, region: 'DE' });
+  adding.importPrompts.mockResolvedValue({
+    importedIdx: [0, 1],
+    promptIds: ['n1', 'n2'],
+    waitingIdx: [],
+    analysisStarted: false,
+  });
+  await show({ data: setup({ limit: 2 }) });
+  await tick(0);
+  await press('Add my questions');
+  expect(text()).toContain('You can pick them as tasks right away.');
+  await type(container.querySelector('textarea')!, 'Do you ship?\nIs it warm?');
+  actions.getAgentSetup.mockResolvedValue({
+    ok: true,
+    setup: setup({ limit: 2, prompts: [prompt('p1'), prompt('n1'), prompt('n2')] }),
+  });
+  await press('Just add');
+  expect(said).toHaveBeenCalledWith(
+    'Questions added to the list: 2. Picked: 1, as many as there is room for.',
+  );
+  const rows = [...container.querySelectorAll('li:has([role="checkbox"])')];
+  expect(rows.map((li) => li.textContent!.slice(0, 11))).toEqual([
+    'Question n1',
+    'Question n2',
+    'Question p1',
+  ]);
+  const on = (li: Element) => li.querySelector('[role="checkbox"]')!.getAttribute('aria-checked');
+  expect(rows.map(on)).toEqual(['true', 'false', 'true']);
+  await press('Next');
+  expect(actions.wordAgentTasks).toHaveBeenCalledWith('b1', ['p1', 'n1']);
 });
 
 it('words a prompt once, and only those picked since', async () => {

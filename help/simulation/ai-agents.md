@@ -1,7 +1,7 @@
 ---
 title: See whether AI agents would choose you
 route: /dashboard/simulation
-keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel, journey map, steps, chat, mcp]
+keywords: [ai agents, basis, guess, source, google demand, add my questions, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel, journey map, steps, chat, mcp]
 synonyms: [would an ai agent pick us, agents that shop, agentic shopping, autonomous agents, agent mode]
 plan: all
 updated: 2027-01-01
@@ -14,11 +14,18 @@ sources: [web/messages/en.json]
 More and more people give an AI agent a task, such as "find this and order it". **Customer Simulation** can try that for you. Under its title, switch from **People** to **AI agents**. You pick tasks, test agents search the web and read the pages they find, and choose by fixed rules. Admins and managers set it up in four steps, and nothing runs until you press **Start**. It is a simulation, not a sales forecast.
 
 ## What should the agent do?
-**From my prompts** lists the prompts you track. Search them, or narrow them by topic, stage, and done or not done. Pick up to 20, or as many as you have left this month.
+**From my prompts** lists the prompts you track. Search them, or narrow them by topic, stage, basis, and done or not done. Pick up to 20, or as many as you have left this month.
 
 **I'll write it** is for one task in your own words, the way a customer would tell their agent.
 
 When you press **Next**, your prompts are turned into tasks. Read them and change the words if you like. If that doesn't work for a prompt, it is used as it is. Each prompt is worded once.
+
+## Which prompts come first?
+Those that people really ask. Under each prompt you see where it came from and how much it is searched on Google. **Has a basis** means something shows people ask it: it comes from Search Console, for example, or you typed it yourself. **Guess** means nothing shows that yet. The full rule is in the article about **People**.
+
+With **Add my questions** you can write what your customers ask, one question on each line. Don't write personal data. The questions join the prompts you track, within your plan's limit. Agents don't need AI answers first, so the new ones are picked at once, as many as you have room for.
+
+In the results, **All tasks** shows the same under each task. A task you wrote yourself has no such line.
 
 ## How far does an agent go?
 Under **Check the tasks**, choose one: **Find options**, **Buy**, **Book an appointment** or **Ask for an offer**. A task you wrote yourself can also be **Just find out**.
@@ -94,7 +101,7 @@ If your price is over the task's budget, you can also see what would happen at t
 Nothing new is searched and your allowance stays the same. It is an estimate, not a promise: other sites change too, and AI agents don't always decide alike.
 
 ## Can I download it?
-Yes. **Download all** makes an Excel file of the simulation you have open: every task, what was found on each page, and the suggestions.
+Yes. **Download all** makes an Excel file of the simulation you have open: every task with its source and basis, what was found on each page, and the suggestions.
 
 ## Can I ask in Chat or my AI app?
 Yes. Ask **Chat**, or an AI app you connected with MCP, whom the agents chose, where you dropped out and what to change. You can also ask what would happen if you changed something. Reading uses nothing.
