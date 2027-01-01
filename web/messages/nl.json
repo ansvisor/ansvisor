@@ -668,7 +668,7 @@
         "addedPrompts": "Toegevoegde prompts",
         "promptSuggestions": "Promptsuggesties",
         "contentSuggestions": "Contentsuggesties",
-        "contents": "Geschreven content",
+        "contents": "Geschreven of geoptimaliseerde content",
         "audits": "Pagina-audits",
         "chatQuestions": "Chatvragen",
         "simulatedPrompts": "Gesimuleerde prompts"
@@ -916,7 +916,8 @@
       "startSimulation": "Voor het starten van een simulatie is een abonnement nodig",
       "changeCustomers": "Voor het wijzigen van de klanten is een abonnement nodig",
       "askForMore": "Om meer te vragen is een abonnement nodig",
-      "saveTry": "Om een poging te bewaren is een abonnement nodig"
+      "saveTry": "Om een poging te bewaren is een abonnement nodig",
+      "followCreators": "Influencers volgen vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -1168,7 +1169,6 @@
   "demo": {
     "band": {
       "title": "Dit zijn voorbeeldgegevens. Probeer het met uw eigen merk.",
-      "titleFor": "Dit zijn voorbeeldgegevens. Probeer het met <b>{ownBrand}</b>.",
       "offer": "{offer, select, both {{days} dagen gratis · daarna 50% korting op uw eerste maand} trial {{days} dagen gratis} discount {50% korting op uw eerste maand} other {Kies een abonnement om dit voor uw eigen merk te gebruiken.}}",
       "titlePlanActive": "Dit zijn voorbeeldgegevens. Hier draait niets en wordt geen AI gebruikt.",
       "startTrial": "Gratis proefperiode starten",
@@ -1400,7 +1400,8 @@
     "expandRail": "Het Ansvisor-menu uitvouwen",
     "collapseRail": "Het Ansvisor-menu inklappen",
     "railTip": "Ansvisor · beweeg de muis hierover of klik om uit te vouwen",
-    "contentFaqs": "FAQ's"
+    "contentFaqs": "FAQ's",
+    "influencers": "Influencers"
   },
   "commandPalette": {
     "title": "Ga naar",
@@ -4374,7 +4375,11 @@
             "Laat zien welke AI-bezoeken voor betrokkenheid en conversies zorgen.",
             "Nodig voor verkeers- en conversierapporten."
           ],
-          "how": ["Klik op Koppelen", "Kies uw GA4-property", "Geef alleen-lezen toegang"]
+          "how": [
+            "Klik op Koppelen",
+            "Kies uw GA4-property",
+            "Geef alleen-lezen toegang"
+          ]
         },
         "snippet": {
           "title": "Voeg het AI Traffic-codefragment toe",
@@ -4441,7 +4446,9 @@
           "summary": "Antwoorden en vervolgzoekopdrachten, per prompt.",
           "open": "Prompts openen",
           "doneWhen": "Pagina geopend",
-          "why": ["Zie precies wat AI uw kopers vertelt."],
+          "why": [
+            "Zie precies wat AI uw kopers vertelt."
+          ],
           "how": [
             "Open Prompts",
             "Open één prompt",
@@ -4468,31 +4475,48 @@
           "summary": "Vermeldingen en toon.",
           "open": "Vermeldingen openen",
           "doneWhen": "Pagina geopend",
-          "why": ["Hoe vaak AI u noemt en op welke toon."],
-          "how": ["Vermeldingen openen", "Bekijk uw aandeel en sentiment"]
+          "why": [
+            "Hoe vaak AI u noemt en op welke toon."
+          ],
+          "how": [
+            "Vermeldingen openen",
+            "Bekijk uw aandeel en sentiment"
+          ]
         },
         "citations": {
           "title": "Bekijk wie AI citeert",
           "summary": "De pagina's en websites die AI als bronnen gebruikt.",
           "open": "Citaties openen",
           "doneWhen": "Pagina geopend",
-          "why": ["De bronnen die AI vertrouwt. Waar u vermeld zou moeten staan."],
-          "how": ["Citaties openen", "Bekijk welke websites AI het meest citeert"]
+          "why": [
+            "De bronnen die AI vertrouwt. Waar u vermeld zou moeten staan."
+          ],
+          "how": [
+            "Citaties openen",
+            "Bekijk welke websites AI het meest citeert"
+          ]
         },
         "traffic": {
           "title": "Bekijk bezoeken vanuit AI",
           "summary": "Welke platforms bezoekers sturen, naar welke pagina's.",
           "open": "Open AI-verkeer",
           "doneWhen": "Pagina geopend",
-          "why": ["Welke AI-platformen bezoekers sturen en naar welke pagina's."],
-          "how": ["Open AI-verkeer", "Bekijk uw toppagina's"]
+          "why": [
+            "Welke AI-platformen bezoekers sturen en naar welke pagina's."
+          ],
+          "how": [
+            "Open AI-verkeer",
+            "Bekijk uw toppagina's"
+          ]
         },
         "pick_content": {
           "title": "Kies content uit suggesties",
           "summary": "Kies 1–3 suggesties.",
           "open": "Open Content",
           "doneWhen": "1 suggestie gekozen",
-          "why": ["Suggesties worden samengesteld op basis van uw prompts en zoekopdrachten."],
+          "why": [
+            "Suggesties worden samengesteld op basis van uw prompts en zoekopdrachten."
+          ],
           "how": [
             "Open Content",
             "Kies 1–3 suggesties: beoordeel ze, maak een briefing of stuur ze naar het Action Center"
@@ -4503,7 +4527,9 @@
           "summary": "Start de nieuwe pagina die als eerste staat in uw Content Plan.",
           "open": "Open het Plan",
           "doneWhen": "Een nieuwe pagina gemarkeerd als gereed of gepubliceerd, of verzonden naar uw CMS",
-          "why": ["Content is de belangrijkste manier om in meer antwoorden te verschijnen."],
+          "why": [
+            "Content is de belangrijkste manier om in meer antwoorden te verschijnen."
+          ],
           "how": [
             "Open het Plan: de beste nieuwe pagina opent in Start",
             "Kies wie het schrijft: u, de Content Agent of uw team",
@@ -4529,8 +4555,12 @@
           "summary": "AI-acties verschijnen vanaf nu hier.",
           "open": "Bekijk wat de volgende stap is",
           "doneWhen": "Automatisch",
-          "why": ["Vanaf nu zet AI uw signalen hier om in acties."],
-          "how": ["Controleer wekelijks het Actiecentrum"]
+          "why": [
+            "Vanaf nu zet AI uw signalen hier om in acties."
+          ],
+          "how": [
+            "Controleer wekelijks het Actiecentrum"
+          ]
         }
       },
       "panel": {
@@ -28862,6 +28892,10 @@
         "trial_tips": {
           "name": "Tips voor de proefperiode",
           "description": "Een paar e-mails tijdens uw gratis proefperiode met ideeën uit uw eigen gegevens, zoals uw 100 promptideeën."
+        },
+        "creators_week": {
+          "name": "Nieuw van influencers die u volgt",
+          "description": "De mensen en community's die u volgt van wie AI-antwoorden iets nieuws citeerden. Op maandag."
         }
       },
       "links": {
@@ -33673,8 +33707,10 @@
         "busy_simulation": "Er loopt nu een klantsimulatie voor dit merk. Probeer het daarna opnieuw.",
         "invalid_email": "Voer een geldig e-mailadres in.",
         "already_invited": "Er staat al een uitnodiging open voor dit adres.",
-        "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit."
-      }
+        "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit.",
+        "already_member": "Deze persoon zit al in het account."
+      },
+      "inviteMoreBody": "Wie u uitnodigt wordt beheerder van dit account, naast de personen die erin zitten."
     },
     "access": {
       "title": "Wat dit account kan",
@@ -33695,7 +33731,7 @@
         "addedPrompts": "Toegevoegde prompts",
         "promptSuggestions": "Promptsuggesties",
         "contentSuggestions": "Contentsuggesties",
-        "contents": "Geschreven content",
+        "contents": "Geschreven of geoptimaliseerde content",
         "audits": "Pagina-audits",
         "chatQuestions": "Chatvragen",
         "aiUsd": "Limiet AI-kosten ($)",
@@ -33761,7 +33797,9 @@
       "simulationPaying": "Klantsimulatie geopend, betalend: {count, number} prompts per maand",
       "simulationFree": "Klantsimulatie gratis geopend tot {date}: {count, number} prompts in totaal",
       "simulationTry": "Klantsimulatie: eenmalig {count, number} prompts gegeven om te proberen",
-      "simulationDeal": "Voor de klantsimulatie geldt weer het aantal van de betaalde afspraak: {count, plural, =0 {niet inbegrepen} other {{count, number} prompts per maand}}"
+      "simulationDeal": "Voor de klantsimulatie geldt weer het aantal van de betaalde afspraak: {count, plural, =0 {niet inbegrepen} other {{count, number} prompts per maand}}",
+      "memberInvited": "Beheerder uitgenodigd",
+      "memberRemoved": "{person} uit het account verwijderd"
     },
     "offer": {
       "title": "Abonnementen die de klant kan kopen",
@@ -33823,6 +33861,29 @@
       "dealWithout": "De betaalde afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Kies ‘Betalend’ en vul een aantal in.",
       "noteDeal": "Het aantal uit de betaalde afspraak. Een andere keuze hier vervangt het tot u deze weer kiest.",
       "noteRights": "Uit de proefrechten hierboven: eenmalig voor de hele proef. Een andere keuze hier vervangt het tot u deze weer kiest."
+    },
+    "members": {
+      "title": "Personen",
+      "remove": "Verwijderen",
+      "removeLabel": "{person} verwijderen",
+      "removeTitle": "{person} uit {account} verwijderen?",
+      "removeBody": "De toegang stopt meteen. API-sleutels, gekoppelde apps en verstuurde uitnodigingen van deze persoon werken niet meer. De eigen login wordt niet verwijderd.",
+      "takenOver": "Is iemand anders in deze login gekomen, vraag het team dan ook de sleutels van webhooks en integraties te vernieuwen en gedeelde links uit te zetten.",
+      "lastAdmin": "Dit is de enige beheerder van het account. Nodig daarna op deze pagina een nieuwe uit.",
+      "companySignIn": "Dit account gebruikt bedrijfslogin. Verwijder de persoon daar ook, anders kan die weer naar binnen.",
+      "typePerson": "Typ {person} om te bevestigen",
+      "done": "{person} is verwijderd.",
+      "waiting": "Uitnodiging staat open",
+      "cancelInvite": "Intrekken",
+      "cancelInviteLabel": "Uitnodiging aan {person} intrekken",
+      "inviteCanceled": "De uitnodiging aan {person} is ingetrokken.",
+      "inviteGone": "Deze uitnodiging staat niet meer open.",
+      "refused": {
+        "invalid": "Controleer de velden en probeer het opnieuw.",
+        "not_found": "Deze persoon zit niet meer in dit account.",
+        "self": "U kunt uzelf hier niet verwijderen.",
+        "mismatch": "De tekst komt niet overeen."
+      }
     }
   },
   "staffTrackingHealth": {
@@ -35822,7 +35883,8 @@
       "reports": "Wat stuurt u naar uw team of klant?",
       "mcp": "Hoe gebruikt u Ansvisor in ChatGPT of Claude?",
       "settings": "Wie ziet wat, en wat is gekoppeld?",
-      "setup": "Wat kunt u het beste koppelen en invullen om alles uit Ansvisor te halen?"
+      "setup": "Wat kunt u het beste koppelen en invullen om alles uit Ansvisor te halen?",
+      "influencers": "Met wie kunt u het best samenwerken?"
     },
     "rows": {
       "home": {
@@ -35974,6 +36036,9 @@
       },
       "sApi": {
         "see": "Sleutels voor de API en gekoppelde AI-apps."
+      },
+      "influencers": {
+        "see": "De mensen en community’s die AI citeert."
       }
     },
     "roles": {
@@ -38686,6 +38751,20 @@
         "s2": "Plak de sleutel uit ChatGPT Ads Manager. Wij lezen uw account alleen.",
         "s3": "Open <b>{adCampaigns}</b> voor uitgaven, klikken en conversies over 30 of 90 dagen.",
         "why": "Uw advertentie-uitgaven staan naast de antwoorden die u zonder betalen verdient."
+      },
+      "infFind": {
+        "title": "Vind mensen die AI al citeert",
+        "s1": "Klik op <b>{infGap}</b>: in de antwoorden die hen citeren, komt een concurrent vaker voor dan u.",
+        "s2": "Klik op <b>{infOpen}</b> om te lezen wat AI citeert.",
+        "s3": "Klik op <b>{infFollow}</b> om ze in de gaten te houden.",
+        "why": "U schrijft mensen die AI al leest."
+      },
+      "infWrite": {
+        "title": "Schrijf iemand die u volgt",
+        "s1": "Klik op <b>{infFollowing}</b> en daarna op <b>{infOpen}</b>.",
+        "s2": "Bewerk het concept, klik op <b>{infCopy}</b> en verstuur het via de pagina van die persoon.",
+        "s3": "Klik onder <b>{infContact}</b> op <b>{infWrote}</b>.",
+        "why": "Het hele team ziet wie er al een bericht kreeg."
       }
     },
     "walk": {
@@ -39099,6 +39178,169 @@
         "last": "Er moet minstens één adres blijven.",
         "failed": "Opslaan is mislukt. Probeer het opnieuw."
       }
+    }
+  },
+  "creators": {
+    "title": "Influencers",
+    "subtitle": "Vind de mensen die AI citeert, volg ze en neem contact op.",
+    "views": {
+      "discover": "Ontdekken",
+      "following": "Gevolgd",
+      "contact": "Contact",
+      "results": "Resultaten"
+    },
+    "loadFailed": "Kan de influencers niet laden.",
+    "retry": "Opnieuw proberen",
+    "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+    "figures": {
+      "all": "personen en community's geciteerd in AI-antwoorden",
+      "gap": "waar een concurrent op u voorligt",
+      "tells": "praten al over u"
+    },
+    "filters": {
+      "label": "Filter",
+      "all": "Alle",
+      "gap": "Concurrent wel, u niet",
+      "rising": "Stijgend",
+      "tells": "Praten al over u"
+    },
+    "search": "Zoek een persoon of onderwerp",
+    "channels": {
+      "label": "Platform",
+      "all": "Alle",
+      "more": "Overige",
+      "none": "Nog niet geciteerd: {names}."
+    },
+    "table": {
+      "who": "Persoon of community",
+      "answers": "Antwoorden",
+      "together": "In dezelfde antwoorden",
+      "change": "Laatste 30 dagen",
+      "changeHint": "Antwoorden die hen citeren, vergeleken met de 30 dagen ervoor.",
+      "inPrompts": "in {count, plural, one {# prompt} other {# prompts}}",
+      "you": "U {count}",
+      "new": "Nieuw",
+      "up": "{percent}% meer",
+      "down": "{percent}% minder",
+      "flat": "Geen verandering"
+    },
+    "kinds": {
+      "community": "Community",
+      "question": "Vraag",
+      "post": "Bericht"
+    },
+    "follow": "Volgen",
+    "followed": "Gevolgd",
+    "followName": "{name} volgen",
+    "unfollowName": "{name} niet meer volgen",
+    "open": "Openen",
+    "openName": "{name} openen",
+    "followedToast": "U volgt nu {name}.",
+    "showAll": "Alles tonen ({count})",
+    "showLess": "Minder tonen",
+    "footnote": "Afkomstig uit de antwoorden van de laatste 30 dagen op de prompts die u volgt. Er worden geen e-mailadressen of prijzen verzameld.",
+    "none": {
+      "title": "Nog niemand om te tonen",
+      "body": "Personen en community's verschijnen hier zodra AI-antwoorden op uw prompts hen citeren.",
+      "filter": "Niemand voldoet aan dit filter.",
+      "following": "U volgt nog niemand. Geef iemand een ster in Ontdekken.",
+      "results": "Nog geen gepubliceerd stuk. Zet iemands fase op Live en de vergelijking begint."
+    },
+    "person": {
+      "summary": "Geciteerd in {answers, plural, one {# antwoord} other {# antwoorden}} op {prompts, plural, one {# prompt} other {# prompts}}",
+      "quiet": "Niet geciteerd in deze 30 dagen",
+      "why": {
+        "person": "Waarom deze persoon?",
+        "community": "Waarom deze community?",
+        "question": "Waarom deze vraag?",
+        "post": "Waarom dit bericht?"
+      },
+      "tells": "Ze praten al over u. Bedank ze en stel iets nieuws voor.",
+      "absent": "U staat in geen van de {answers} antwoorden die hen citeren. {rival} staat in {count}.",
+      "present": "U staat in {named} van de {answers} antwoorden die hen citeren. {rival} staat in {count}.",
+      "noRival": "U staat in {named} van de {answers} antwoorden die hen citeren.",
+      "noAccount": "Het adres zegt niet van wie het account is. Open het bericht om het te zien.",
+      "join": "U schrijft hier niet naar één persoon, u doet mee aan het gesprek.",
+      "items": "Wat AI citeert ({count})",
+      "cited": "Geciteerd in {count, plural, one {# antwoord} other {# antwoorden}}",
+      "prompts": "Prompts waarin ze voorkomen ({count})",
+      "answers": "{count, plural, one {# antwoord} other {# antwoorden}}",
+      "detailFailed": "Kan niet laden waarvoor ze worden geciteerd.",
+      "other": "Ander account",
+      "otherHint": "Voeg een ander account van dezelfde persoon samen.",
+      "otherJoined": "Samengevoegd: {names}",
+      "joinAction": "Samenvoegen",
+      "splitAction": "{name} loskoppelen",
+      "joinSearch": "Zoek een account",
+      "joinNone": "Geen account gevonden.",
+      "joined": "Accounts samengevoegd.",
+      "separated": "Accounts losgekoppeld.",
+      "draft": "Conceptbericht",
+      "reply": "Conceptreactie",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd.",
+      "draftHint": "Ansvisor verstuurt niets; u schrijft via hun eigen pagina. Een betaald stuk moet als advertentie worden gemarkeerd.",
+      "replyHint": "Ansvisor plaatst niets. Lees eerst de regels van de community en zeg dat u van het merk bent.",
+      "stage": "Fase",
+      "liveOn": "Gepubliceerd op",
+      "note": "Voeg een notitie toe voor uw team",
+      "followFirst": "Volg ze om een fase en een notitie in te stellen."
+    },
+    "stages": {
+      "following": "Gevolgd",
+      "contacted": "Benaderd",
+      "replied": "Gereageerd",
+      "agreed": "Akkoord",
+      "live": "Live"
+    },
+    "next": {
+      "contacted": "Ik heb geschreven",
+      "replied": "Reactie ontvangen",
+      "agreed": "We zijn akkoord",
+      "live": "Het staat live"
+    },
+    "message": {
+      "hello": "Beste {name},",
+      "helloPlain": "Goedendag,",
+      "liked": "We vonden uw stuk “{title}” erg goed.",
+      "evidence": "We volgen wat AI antwoordt: op “{prompt}” {count, plural, one {citeerde # antwoord} other {citeerden # antwoorden}} u in de laatste 30 dagen.",
+      "who": "Wij zijn {brand}.",
+      "thanks": "Bedankt dat u over ons hebt geschreven. Wilt u samen iets nieuws doen?",
+      "ask": "Wilt u ons product proberen en schrijven wat u ervan vindt?",
+      "close": "Als dat u aanspreekt, delen we graag de details.",
+      "bye": "Met vriendelijke groet,",
+      "reply": "Hallo, om het meteen te zeggen: wij zijn van het team van {brand}.",
+      "replyBody": "Over “{title}”:",
+      "replyEnd": "We kunnen ook de plus- en minpunten van ons eigen product delen. Vraag ons hier gerust alles."
+    },
+    "news": {
+      "week": "{count, plural, one {# antwoord citeerde} other {# antwoorden citeerden}} hen in de laatste 7 dagen, {before} in de 7 dagen ervoor.",
+      "quiet": "Niet geciteerd in de laatste twee weken."
+    },
+    "board": {
+      "empty": "Niemand",
+      "answers": "{channel}, {count, plural, one {# antwoord} other {# antwoorden}}"
+    },
+    "results": {
+      "published": "{name} · gepubliceerd op {date}",
+      "noDay": "{name}: stel de publicatiedag in om de vergelijking te starten.",
+      "up": "In de antwoorden die hen citeren, ging uw naam van {before}% naar {after}%.",
+      "early": "Nog te weinig antwoorden om te vergelijken.",
+      "before": "De 3 weken ervoor",
+      "after": "{days, plural, one {De eerste dag erna} other {De # dagen erna}}",
+      "count": "{percent}% · {named} van {answers, plural, one {# antwoord} other {# antwoorden}}",
+      "note": "Dezelfde prompts worden vergeleken. Een stijging bewijst niet dat het stuk die veroorzaakte; ze laat zien wat er daarna veranderde."
+    },
+    "monday": {
+      "on": "Uw maandagmail meldt het wanneer AI iets nieuws citeert van iemand die u volgt.",
+      "off": "Ontvang op maandag een e-mail wanneer AI iets nieuws citeert van iemand die u volgt.",
+      "turnOn": "Inschakelen",
+      "settings": "Meldingsinstellingen",
+      "saved": "Ingeschakeld. Het komt in uw maandagoverzicht."
+    },
+    "naming": {
+      "text": "Van {count, plural, one {# YouTube-video} other {# YouTube-video's}} wordt het kanaal nog opgezocht. Tot die tijd telt elke video apart, dus de aantallen kunnen dalen.",
+      "refresh": "Vernieuwen"
     }
   }
 }

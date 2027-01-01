@@ -484,6 +484,7 @@ describe('the simplified menu', () => {
       [
         '/dashboard/action-center',
         '/dashboard/content',
+        '/dashboard/influencers',
         '/dashboard/audit',
         '/dashboard/simulation',
       ],
@@ -611,7 +612,7 @@ describe('visibleNavGroups', () => {
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
     expect(items(['content'])[1]).toEqual([
       'Execution',
-      ['Action Center', 'Site Audit', 'Customer Simulation'],
+      ['Action Center', 'Influencers', 'Site Audit', 'Customer Simulation'],
     ]);
   });
 

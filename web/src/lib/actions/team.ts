@@ -18,6 +18,8 @@ import { enforceLimit, getOrgPlan } from '@/lib/guards/plan-guard';
 import { hasFeature } from '@/config/plans';
 import { assertWritable } from '@/lib/subscription-guard';
 import { recordActivity } from '@/lib/activity-log/record';
+import { handOverOf } from '@/lib/hand-over';
+import { PROMPTS_TRACKED } from '@/lib/prompts-routes';
 import { emailInvitation, inviteEmailRedirect } from '@/lib/invite-send';
 
 export type TeamRole = 'admin' | 'manager' | 'analyst' | 'agency_partner';
@@ -836,7 +838,14 @@ export async function removeMember(userId: string) {
   revalidatePath('/dashboard/settings');
 }
 
-export type AcceptInvitationResult = { organizationId: string; role: TeamRole } | { error: string };
+export type AcceptInvitationResult =
+  | {
+      organizationId: string;
+      role: TeamRole;
+      /** Where they start, when it isn't their home: a handed-over brand opens on its prompts. */
+      start?: string;
+    }
+  | { error: string };
 
 /** Postgres' code for a function that isn't there, and PostgREST's for one not in its cache. */
 const MISSING_FUNCTION = new Set(['42883', 'PGRST202']);
@@ -915,9 +924,18 @@ export async function acceptInvitation(token: string): Promise<AcceptInvitationR
 
   revalidatePath('/dashboard');
 
+  // An account a brand was handed over to: what was prepared is its prompts,
+  // and none is tracked until they choose. A failed read only loses that.
+  const { data: org } = await supabaseAdmin
+    .from('organizations')
+    .select('plan_overrides')
+    .eq('id', invitation.organization_id)
+    .maybeSingle();
+
   return {
     organizationId: invitation.organization_id as string,
     role: invitation.role as TeamRole,
+    ...(handOverOf(org?.plan_overrides) && { start: PROMPTS_TRACKED }),
   };
 }
 

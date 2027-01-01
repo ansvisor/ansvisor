@@ -264,7 +264,10 @@
           "reached": "달성",
           "ended": "기한 종료"
         }
-      }
+      },
+      "creators": "팔로우하는 사람 중 AI 답변에 새로 등장: {names}.",
+      "creatorsTitle": "팔로우하는 사람 중 AI 답변에 새로 등장: {name}, “{title}”.",
+      "creatorsOpen": "보기"
     },
     "changeAlerts": {
       "subject": "{brand}: AI 답변에서 급격한 변화 {count, plural, other {#건}}",

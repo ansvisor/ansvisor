@@ -54,7 +54,7 @@ describe('rows and choices', () => {
       { kind: 'daily_pulse', brand_id: 'b1', frequency: 'off', delivery: 'per_brand' },
       { kind: 'traffic_digest', brand_id: 'b1', frequency: 'weekly', delivery: 'per_brand' },
     ]);
-    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(14);
+    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(15);
     expect(choicesFromRows(rows)).toEqual({
       ...choices,
       brands: { b1: { daily_pulse: 'off', traffic_digest: 'weekly' } },

@@ -264,7 +264,10 @@
           "reached": "Osiągnięty",
           "ended": "Czas minął"
         }
-      }
+      },
+      "creators": "Nowe w odpowiedziach AI od obserwowanych: {names}.",
+      "creatorsTitle": "Nowe w odpowiedziach AI od obserwowanych: {name}, „{title}”.",
+      "creatorsOpen": "Zobacz je"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# gwałtowna zmiana} few {# gwałtowne zmiany} many {# gwałtownych zmian} other {# gwałtownej zmiany}} w odpowiedziach AI",

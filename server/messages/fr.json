@@ -264,7 +264,10 @@
           "reached": "Atteint",
           "ended": "Délai écoulé"
         }
-      }
+      },
+      "creators": "Nouveau dans les réponses de l'IA, chez ceux que vous suivez : {names}.",
+      "creatorsTitle": "Nouveau dans les réponses de l'IA, chez ceux que vous suivez : {name}, « {title} ».",
+      "creatorsOpen": "Les voir"
     },
     "changeAlerts": {
       "subject": "{brand} : {count, plural, one {# changement marqué} many {# changements marqués} other {# changements marqués}} dans les réponses de l’IA",

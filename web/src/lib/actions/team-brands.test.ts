@@ -30,6 +30,7 @@ const db = vi.hoisted(() => ({
   viewerRole: 'admin',
   targetRole: 'analyst',
   invitation: null as Record<string, unknown> | null,
+  overrides: null as unknown,
 }));
 
 function from(table: string) {
@@ -58,6 +59,7 @@ function from(table: string) {
         count: 2,
       };
     }
+    if (table === 'organizations') return { data: { plan_overrides: db.overrides }, error: null };
     if (table === 'invitations') return { data: db.invitation, error: null, count: 0 };
     return { data: [], error: null, count: 0 };
   };
@@ -330,6 +332,20 @@ describe('acceptInvitation', () => {
     expect(db.rpcs).toEqual([['accept_invitation', { p_invitation_id: 'inv-1', p_user_id: ME }]]);
     // Nothing written outside it.
     expect(db.calls.filter((c) => c.op === 'update')).toEqual([]);
+  });
+
+  it('starts on the prompts in an account a brand was handed over to', async () => {
+    db.invitation = invitation({ role: 'admin', brand_scope: 'all', brand_ids: [] });
+    db.overrides = { handOver: { access: 'trial', days: 14, opened: null, until: null } };
+    try {
+      expect(await acceptInvitation('tok')).toEqual({
+        organizationId: ORG,
+        role: 'admin',
+        start: '/dashboard/prompts/tracked',
+      });
+    } finally {
+      db.overrides = null;
+    }
   });
 
   it('says so when the transaction refuses', async () => {

@@ -264,7 +264,10 @@
           "reached": "Raggiunto",
           "ended": "Tempo scaduto"
         }
-      }
+      },
+      "creators": "Novità nelle risposte IA da chi segui: {names}.",
+      "creatorsTitle": "Novità nelle risposte IA da chi segui: {name}, “{title}”.",
+      "creatorsOpen": "Vedili"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# variazione netta} many {# variazioni nette} other {# variazioni nette}} nelle risposte dell’IA",

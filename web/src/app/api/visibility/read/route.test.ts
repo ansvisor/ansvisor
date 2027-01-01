@@ -45,6 +45,11 @@ vi.mock('@/lib/actions/tracking', () => ({
   getInsightsSections: reads.getInsightsSections,
   getTrackingWindow: vi.fn(),
 }));
+vi.mock('@/lib/actions/creators', () => ({
+  getCreators: vi.fn(),
+  getCreatorDetail: vi.fn(),
+  getCreatorResults: vi.fn(),
+}));
 vi.mock('@/lib/actions/mentions', () => ({
   getMentionsOverview: reads.getMentionsOverview,
   getMentionsAnswerForms: vi.fn(),

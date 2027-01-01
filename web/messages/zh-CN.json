@@ -668,7 +668,7 @@
         "addedPrompts": "添加的 Prompt",
         "promptSuggestions": "Prompt 建议",
         "contentSuggestions": "内容建议",
-        "contents": "撰写的内容",
+        "contents": "撰写或优化的内容",
         "audits": "页面审核",
         "chatQuestions": "Chat 提问",
         "simulatedPrompts": "模拟的 Prompt"
@@ -916,7 +916,8 @@
       "startSimulation": "启动模拟需要方案",
       "changeCustomers": "更改客户需要方案",
       "askForMore": "申请更多需要方案",
-      "saveTry": "保存尝试需要方案"
+      "saveTry": "保存尝试需要方案",
+      "followCreators": "关注达人需要有效方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -1168,7 +1169,6 @@
   "demo": {
     "band": {
       "title": "这是示例数据。在您自己的品牌上试试吧。",
-      "titleFor": "这是示例数据。在 <b>{ownBrand}</b> 上试试吧。",
       "offer": "{offer, select, both {{days} 天免费 · 之后首月 5 折} trial {{days} 天免费} discount {首月 5 折} other {选择方案以用于您自己的品牌。}}",
       "titlePlanActive": "这是示例数据。这里不会运行任何内容，也不会使用 AI。",
       "startTrial": "开始免费试用",
@@ -1400,7 +1400,8 @@
     "expandRail": "展开 Ansvisor 菜单",
     "collapseRail": "收起 Ansvisor 菜单",
     "railTip": "Ansvisor · 悬停或点击以展开",
-    "contentFaqs": "FAQ"
+    "contentFaqs": "FAQ",
+    "influencers": "达人"
   },
   "commandPalette": {
     "title": "前往",
@@ -4296,7 +4297,11 @@
             "KPI 可将您的数据转化为可追踪的目标。",
             "Action Center 每周向您展示 KPI 的达成进度。"
           ],
-          "how": ["打开 KPI", "挑选 3–5 个指标，例如 AI 可见度或引用量", "为每项设定目标并保存"]
+          "how": [
+            "打开 KPI",
+            "挑选 3–5 个指标，例如 AI 可见度或引用量",
+            "为每项设定目标并保存"
+          ]
         },
         "competitors": {
           "title": "添加至少 3 个竞争对手",
@@ -4307,7 +4312,11 @@
             "每个 AI 回答都会与您的竞争对手进行对比。",
             "5–20 个竞争对手能提供最清晰的全貌。"
           ],
-          "how": ["打开竞争对手", "添加买家常拿来与您对比的品牌", "建议添加 5–20 个"]
+          "how": [
+            "打开竞争对手",
+            "添加买家常拿来与您对比的品牌",
+            "建议添加 5–20 个"
+          ]
         },
         "topics": {
           "title": "添加至少 3 个主题",
@@ -4318,14 +4327,21 @@
             "主题可将您的 Prompt 进行归类，并展示您的领先或落后领域。",
             "推荐内容基于您的网站和市场生成。"
           ],
-          "how": ["打开主题", "挑选 3 个与您的业务相符的主题", "添加它们"]
+          "how": [
+            "打开主题",
+            "挑选 3 个与您的业务相符的主题",
+            "添加它们"
+          ]
         },
         "prompts": {
           "title": "为每个主题添加 3 个 Prompt",
           "summary": "从推荐 Prompt 中选择。",
           "open": "打开推荐 Prompt",
           "doneWhen": "每个主题包含 3 个 Prompt",
-          "why": ["Prompt 即买家向 AI 提出的问题。", "每个主题 3 个即可观察到趋势。"],
+          "why": [
+            "Prompt 即买家向 AI 提出的问题。",
+            "每个主题 3 个即可观察到趋势。"
+          ],
           "how": [
             "打开推荐 Prompt",
             "为每个主题挑选 3 个 Prompt",
@@ -4343,7 +4359,11 @@
             "Prompt 和内容建议均来源于真实搜索。",
             "展示您的优化是否带来了点击。"
           ],
-          "how": ["点击“关联”", "使用 Google 登录并选择您的媒体资源", "授予只读访问权限"]
+          "how": [
+            "点击“关联”",
+            "使用 Google 登录并选择您的媒体资源",
+            "授予只读访问权限"
+          ]
         },
         "ga": {
           "title": "关联 Google Analytics",
@@ -4351,8 +4371,15 @@
           "name": "Google Analytics",
           "open": "关联",
           "doneWhen": "已关联",
-          "why": ["展示哪些 AI 访问带来了互动与转化。", "生成流量与转化报告所需。"],
-          "how": ["点击“关联”", "选择您的 GA4 媒体资源", "授予只读访问权限"]
+          "why": [
+            "展示哪些 AI 访问带来了互动与转化。",
+            "生成流量与转化报告所需。"
+          ],
+          "how": [
+            "点击“关联”",
+            "选择您的 GA4 媒体资源",
+            "授予只读访问权限"
+          ]
         },
         "snippet": {
           "title": "添加 AI 流量代码片段",
@@ -4363,7 +4390,11 @@
             "统计来自 ChatGPT、Gemini、Perplexity 等平台的访问量。",
             "无需 Google Analytics 即可使用。"
           ],
-          "how": ["复制代码", "粘贴到网站的 head 中", "发布。我们将检测首次访问"]
+          "how": [
+            "复制代码",
+            "粘贴到网站的 head 中",
+            "发布。我们将检测首次访问"
+          ]
         },
         "conversions": {
           "title": "开启转化跟踪",
@@ -4385,7 +4416,10 @@
           "summary": "数据源 URL、文件或您的店铺。",
           "open": "添加商品数据源",
           "doneWhen": "目录已同步",
-          "why": ["AI 回答会推荐商品，我们会跟踪您的商品。", "购物提示词来自您的类目和热门商品。"],
+          "why": [
+            "AI 回答会推荐商品，我们会跟踪您的商品。",
+            "购物提示词来自您的类目和热门商品。"
+          ],
           "how": [
             "打开商品目录",
             "添加数据源 URL、上传文件或连接您的店铺",
@@ -4397,63 +4431,105 @@
           "summary": "您与竞争对手在 AI 回答中的占比份额。",
           "open": "打开 Visibility",
           "doneWhen": "页面已打开",
-          "why": ["您与竞争对手在 AI 回答中的占比份额。", "实现所有目标的起点。"],
-          "how": ["打开 Visibility", "查看您的排名与领先者", "记下您表现最弱的平台"]
+          "why": [
+            "您与竞争对手在 AI 回答中的占比份额。",
+            "实现所有目标的起点。"
+          ],
+          "how": [
+            "打开 Visibility",
+            "查看您的排名与领先者",
+            "记下您表现最弱的平台"
+          ]
         },
         "answers": {
           "title": "阅读您的第一条 AI 回答",
           "summary": "按 Prompt 查看回答及后续搜索。",
           "open": "打开 Prompts",
           "doneWhen": "页面已打开",
-          "why": ["准确了解 AI 对潜在买家传达的内容。"],
-          "how": ["打开 Prompts", "打开一个 Prompt", "阅读回答及其后续搜索"]
+          "why": [
+            "准确了解 AI 对潜在买家传达的内容。"
+          ],
+          "how": [
+            "打开 Prompts",
+            "打开一个 Prompt",
+            "阅读回答及其后续搜索"
+          ]
         },
         "data_prompts": {
           "title": "追踪高价值 Prompt 建议",
           "summary": "基于您的 Search Console 和分析数据构建。",
           "open": "打开 Prompt 建议",
           "doneWhen": "已追踪 5 个建议的 Prompt",
-          "why": ["基于为您带来访客的搜索和页面构建。", "以便您追踪对营收至关重要的内容。"],
-          "how": ["打开 Prompt 建议", "筛选：来自您的数据", "追踪符合需求的项，5 个或更多"]
+          "why": [
+            "基于为您带来访客的搜索和页面构建。",
+            "以便您追踪对营收至关重要的内容。"
+          ],
+          "how": [
+            "打开 Prompt 建议",
+            "筛选：来自您的数据",
+            "追踪符合需求的项，5 个或更多"
+          ]
         },
         "mentions": {
           "title": "查看 AI 对您的评价",
           "summary": "提及与基调。",
           "open": "打开 Mentions",
           "doneWhen": "页面已打开",
-          "why": ["AI 提及您的频率以及采用的基调。"],
-          "how": ["打开 Mentions", "查看您的占比与情感倾向"]
+          "why": [
+            "AI 提及您的频率以及采用的基调。"
+          ],
+          "how": [
+            "打开 Mentions",
+            "查看您的占比与情感倾向"
+          ]
         },
         "citations": {
           "title": "查看 AI 引用的对象",
           "summary": "AI 用作来源的页面和网站。",
           "open": "打开引用来源",
           "doneWhen": "页面已打开",
-          "why": ["AI 信任的来源。也是您应当被列入的地方。"],
-          "how": ["打开引用来源", "查看 AI 引用最多的网站"]
+          "why": [
+            "AI 信任的来源。也是您应当被列入的地方。"
+          ],
+          "how": [
+            "打开引用来源",
+            "查看 AI 引用最多的网站"
+          ]
         },
         "traffic": {
           "title": "查看来自 AI 的访问",
           "summary": "哪些平台向哪些页面输送了访客。",
           "open": "打开 AI 流量",
           "doneWhen": "页面已打开",
-          "why": ["哪些 AI 平台向哪些页面输送了访客。"],
-          "how": ["打开 AI 流量", "查看您的热门页面"]
+          "why": [
+            "哪些 AI 平台向哪些页面输送了访客。"
+          ],
+          "how": [
+            "打开 AI 流量",
+            "查看您的热门页面"
+          ]
         },
         "pick_content": {
           "title": "从建议中选取内容",
           "summary": "选择 1–3 条建议。",
           "open": "打开内容",
           "doneWhen": "已选取 1 条建议",
-          "why": ["建议基于您的 Prompt 和搜索生成。"],
-          "how": ["打开内容", "选取 1–3 条建议：查看它们、创建概要或发送至行动中心"]
+          "why": [
+            "建议基于您的 Prompt 和搜索生成。"
+          ],
+          "how": [
+            "打开内容",
+            "选取 1–3 条建议：查看它们、创建概要或发送至行动中心"
+          ]
         },
         "create_content": {
           "title": "创建您的首篇内容",
           "summary": "开始创建您的内容计划中排名第一的新页面。",
           "open": "打开计划",
           "doneWhen": "新页面已标记为就绪或已发布，或已发送至您的 CMS",
-          "why": ["内容是出现在更多回答中的主要方式。"],
+          "why": [
+            "内容是出现在更多回答中的主要方式。"
+          ],
           "how": [
             "打开计划：其排名第一的新页面将在“开始”中打开",
             "选择由谁撰写：您自己、内容代理或您的团队",
@@ -4465,7 +4541,9 @@
           "summary": "改善您的内容计划中排名第一待优化的页面。",
           "open": "打开计划",
           "doneWhen": "已优化的页面已标记为就绪或已发布，或页面已完成审计",
-          "why": ["对 AI 已经阅读的页面进行微调，可以快速见效。"],
+          "why": [
+            "对 AI 已经阅读的页面进行微调，可以快速见效。"
+          ],
           "how": [
             "打开计划：其排名第一待优化的页面将在“开始”中打开",
             "在编辑器中根据其规则和来源进行优化",
@@ -4477,8 +4555,12 @@
           "summary": "AI 行动将开始显示在此处。",
           "open": "查看后续步骤",
           "doneWhen": "自动完成",
-          "why": ["从现在开始，AI 会在此将您的信号转化为行动。"],
-          "how": ["每周定期查看行动中心"]
+          "why": [
+            "从现在开始，AI 会在此将您的信号转化为行动。"
+          ],
+          "how": [
+            "每周定期查看行动中心"
+          ]
         }
       },
       "panel": {
@@ -28810,6 +28892,10 @@
         "trial_tips": {
           "name": "试用提示",
           "description": "免费试用期间的几封电子邮件，包含基于您自己数据的建议，例如您的 100 个 Prompt 创意。"
+        },
+        "creators_week": {
+          "name": "您关注的网红的新内容",
+          "description": "您关注的人和社区中，有新内容被 AI 回答引用的。每周一发送。"
         }
       },
       "links": {
@@ -33621,8 +33707,10 @@
         "busy_simulation": "正在为此品牌运行客户模拟，请在完成后重试。",
         "invalid_email": "请输入有效的邮箱地址。",
         "already_invited": "此地址已有待接受的邀请。",
-        "has_members": "此账户中已有成员，其他人由该成员邀请。"
-      }
+        "has_members": "此账户中已有成员，其他人由该成员邀请。",
+        "already_member": "此人已在该账户中。"
+      },
+      "inviteMoreBody": "您邀请的人将与现有成员一起，成为此账户的管理员。"
     },
     "access": {
       "title": "此账户可以做什么",
@@ -33643,7 +33731,7 @@
         "addedPrompts": "添加的 Prompt",
         "promptSuggestions": "Prompt 建议",
         "contentSuggestions": "内容建议",
-        "contents": "撰写的内容",
+        "contents": "撰写或优化的内容",
         "audits": "页面审计",
         "chatQuestions": "聊天提问",
         "aiUsd": "AI 费用上限（$）",
@@ -33709,7 +33797,9 @@
       "simulationPaying": "已开通客户模拟（付费）：每月 {count, number} 个 Prompt",
       "simulationFree": "已免费开通客户模拟至 {date}：共 {count, number} 个 Prompt",
       "simulationTry": "客户模拟：一次性提供 {count, number} 个试用提示词",
-      "simulationDeal": "客户模拟已恢复为已付款协议中的数量：{count, plural, =0 {不包含} other {每月 {count, number} 个 Prompt}}"
+      "simulationDeal": "客户模拟已恢复为已付款协议中的数量：{count, plural, =0 {不包含} other {每月 {count, number} 个 Prompt}}",
+      "memberInvited": "已邀请管理员",
+      "memberRemoved": "已将 {person} 从账户中移除"
     },
     "offer": {
       "title": "可购买的套餐",
@@ -33771,6 +33861,29 @@
       "dealWithout": "已付款的协议未说明可模拟多少个 Prompt。请选择“付费”并输入数量。",
       "noteDeal": "已付款协议中的数量。在此选择其他选项会取代它，直到您再次选择此项。",
       "noteRights": "来自上方的试用额度：整个试用期仅一次。在此选择其他选项会取代它，直到您再次选择此项。"
+    },
+    "members": {
+      "title": "成员",
+      "remove": "移除",
+      "removeLabel": "移除 {person}",
+      "removeTitle": "将 {person} 从 {account} 中移除？",
+      "removeBody": "对方会立即失去访问权限。其 API 密钥、已连接的应用和发出的邀请都会失效。对方自己的登录账号不会被删除。",
+      "takenOver": "如果有他人进入了该登录账号，请让团队同时更新 Webhook 和集成的密钥，并关闭共享链接。",
+      "lastAdmin": "这是该账户唯一的管理员。之后请在此页面邀请新的管理员。",
+      "companySignIn": "此账户使用公司登录。请在那里也移除此人，否则对方可以再次进入。",
+      "typePerson": "输入 {person} 以确认",
+      "done": "已移除 {person}。",
+      "waiting": "邀请待接受",
+      "cancelInvite": "取消",
+      "cancelInviteLabel": "取消发给 {person} 的邀请",
+      "inviteCanceled": "已取消发给 {person} 的邀请。",
+      "inviteGone": "此邀请已不在等待中。",
+      "refused": {
+        "invalid": "请检查各字段后重试。",
+        "not_found": "此人已不在该账户中。",
+        "self": "您不能在此移除自己。",
+        "mismatch": "输入的内容不匹配。"
+      }
     }
   },
   "staffTrackingHealth": {
@@ -35770,7 +35883,8 @@
       "reports": "您向团队或客户发送什么？",
       "mcp": "如何在 ChatGPT 或 Claude 中使用 Ansvisor？",
       "settings": "谁能看到什么，连接了什么？",
-      "setup": "应该连接和填写哪些内容，才能充分发挥 Ansvisor 的作用？"
+      "setup": "应该连接和填写哪些内容，才能充分发挥 Ansvisor 的作用？",
+      "influencers": "您应该和谁合作？"
     },
     "rows": {
       "home": {
@@ -35922,6 +36036,9 @@
       },
       "sApi": {
         "see": "用于 API 和已连接 AI 应用的密钥。"
+      },
+      "influencers": {
+        "see": "AI 引用的人和社区。"
       }
     },
     "roles": {
@@ -38634,6 +38751,20 @@
         "s2": "粘贴 ChatGPT Ads Manager 中的密钥。我们只读取您的账户。",
         "s3": "打开<b>{adCampaigns}</b>，查看 30 天或 90 天内的花费、点击和转化。",
         "why": "广告花费会与您免费获得的回答并列显示。"
+      },
+      "infFind": {
+        "title": "找到 AI 已经在引用的人",
+        "s1": "点击 <b>{infGap}</b>：在引用他们的回答中，竞争对手出现得比您多。",
+        "s2": "点击 <b>{infOpen}</b>，查看 AI 引用了什么。",
+        "s3": "点击 <b>{infFollow}</b>，持续关注他们。",
+        "why": "您联系的是 AI 已经在读的人。"
+      },
+      "infWrite": {
+        "title": "联系您关注的人",
+        "s1": "点击 <b>{infFollowing}</b>，再点击 <b>{infOpen}</b>。",
+        "s2": "修改草稿，点击 <b>{infCopy}</b>，然后从对方的页面发送。",
+        "s3": "在 <b>{infContact}</b> 中点击 <b>{infWrote}</b>。",
+        "why": "整个团队都能看到已经联系过谁。"
       }
     },
     "walk": {
@@ -39047,6 +39178,169 @@
         "last": "至少要保留一个地址。",
         "failed": "无法保存，请重试。"
       }
+    }
+  },
+  "creators": {
+    "title": "达人",
+    "subtitle": "找到 AI 引用的人，关注他们并取得联系。",
+    "views": {
+      "discover": "发现",
+      "following": "已关注",
+      "contact": "联系",
+      "results": "结果"
+    },
+    "loadFailed": "无法加载达人。",
+    "retry": "重试",
+    "saveFailed": "无法保存。请重试。",
+    "figures": {
+      "all": "AI 回答中引用的人和社区",
+      "gap": "竞争对手领先于您",
+      "tells": "已经在谈论您"
+    },
+    "filters": {
+      "label": "筛选",
+      "all": "全部",
+      "gap": "有竞争对手，没有您",
+      "rising": "上升中",
+      "tells": "已经在谈论您"
+    },
+    "search": "搜索人或主题",
+    "channels": {
+      "label": "平台",
+      "all": "全部",
+      "more": "其他",
+      "none": "尚未被引用：{names}。"
+    },
+    "table": {
+      "who": "人或社区",
+      "answers": "回答",
+      "together": "同一回答中出现",
+      "change": "过去 30 天",
+      "changeHint": "引用他们的回答数，与之前 30 天相比。",
+      "inPrompts": "在 {count, plural, other {# 个 Prompt}}中",
+      "you": "您 {count}",
+      "new": "新增",
+      "up": "上升 {percent}%",
+      "down": "下降 {percent}%",
+      "flat": "无变化"
+    },
+    "kinds": {
+      "community": "社区",
+      "question": "问题",
+      "post": "帖子"
+    },
+    "follow": "关注",
+    "followed": "已关注",
+    "followName": "关注 {name}",
+    "unfollowName": "取消关注 {name}",
+    "open": "打开",
+    "openName": "打开 {name}",
+    "followedToast": "已关注 {name}。",
+    "showAll": "显示全部（{count}）",
+    "showLess": "收起",
+    "footnote": "数据来自您跟踪的 Prompt 过去 30 天的回答。不收集邮箱地址或报价。",
+    "none": {
+      "title": "暂无可显示的人",
+      "body": "当 AI 对您 Prompt 的回答引用了某些人和社区后，他们会显示在这里。",
+      "filter": "没有人符合此筛选条件。",
+      "following": "您还没有关注任何人。请在“发现”中为某人加星标。",
+      "results": "还没有已发布的内容。将某人的阶段设为“已发布”后即开始对比。"
+    },
+    "person": {
+      "summary": "在 {prompts, plural, other {# 个 Prompt}}的 {answers, plural, other {# 个回答}}中被引用",
+      "quiet": "这 30 天内未被引用",
+      "why": {
+        "person": "为什么是这个人？",
+        "community": "为什么是这个社区？",
+        "question": "为什么是这个问题？",
+        "post": "为什么是这篇帖子？"
+      },
+      "tells": "他们已经在谈论您。向他们致谢，并提议一些新的合作。",
+      "absent": "在引用他们的 {answers} 个回答中，您均未出现。{rival} 出现在 {count} 个中。",
+      "present": "在引用他们的 {answers} 个回答中，您出现在 {named} 个中，{rival} 出现在 {count} 个中。",
+      "noRival": "在引用他们的 {answers} 个回答中，您出现在 {named} 个中。",
+      "noAccount": "从网址看不出是谁的账号。请打开帖子查看。",
+      "join": "在这里不是写给某一个人，而是参与讨论。",
+      "items": "AI 引用的内容（{count}）",
+      "cited": "在 {count, plural, other {# 个回答}}中被引用",
+      "prompts": "出现的 Prompt（{count}）",
+      "answers": "{count, plural, other {# 个回答}}",
+      "detailFailed": "无法加载他们被引用的内容。",
+      "other": "其他账号",
+      "otherHint": "合并同一个人的其他账号。",
+      "otherJoined": "已合并：{names}",
+      "joinAction": "合并",
+      "splitAction": "拆分 {name}",
+      "joinSearch": "搜索账号",
+      "joinNone": "没有匹配的账号。",
+      "joined": "账号已合并。",
+      "separated": "账号已拆分。",
+      "draft": "消息草稿",
+      "reply": "回复草稿",
+      "copy": "复制",
+      "copied": "已复制。",
+      "draftHint": "Ansvisor 不会发送任何内容；请您在对方的主页上自行联系。付费内容必须标明为广告。",
+      "replyHint": "Ansvisor 不会发布任何内容。请先阅读社区规则，并说明您来自该品牌。",
+      "stage": "阶段",
+      "liveOn": "发布日期",
+      "note": "为团队添加备注",
+      "followFirst": "请先关注，再设置阶段和备注。"
+    },
+    "stages": {
+      "following": "已关注",
+      "contacted": "已联系",
+      "replied": "已回复",
+      "agreed": "已达成一致",
+      "live": "已发布"
+    },
+    "next": {
+      "contacted": "我已联系",
+      "replied": "对方已回复",
+      "agreed": "已谈妥",
+      "live": "已上线"
+    },
+    "message": {
+      "hello": "{name}，您好：",
+      "helloPlain": "您好：",
+      "liked": "我们很喜欢您的作品《{title}》。",
+      "evidence": "我们一直在关注 AI 的回答：对于“{prompt}”，过去 30 天有 {count, plural, other {# 个回答}}引用了您。",
+      "who": "我们是 {brand}。",
+      "thanks": "感谢您写到我们。愿意一起做点新的内容吗？",
+      "ask": "您愿意试用我们的产品，并写下您的看法吗？",
+      "close": "如果您觉得合适，我们可以提供详细信息。",
+      "bye": "祝好，",
+      "reply": "大家好，先说明一下，我们是 {brand} 团队的。",
+      "replyBody": "关于“{title}”：",
+      "replyEnd": "我们也可以说说自家产品的优点和缺点。有任何问题都可以在这里问我们。"
+    },
+    "news": {
+      "week": "过去 7 天有 {count, plural, other {# 个回答}}引用了他们，之前 7 天为 {before} 个。",
+      "quiet": "过去两周没有回答引用他们。"
+    },
+    "board": {
+      "empty": "暂无",
+      "answers": "{channel}，{count, plural, other {# 个回答}}"
+    },
+    "results": {
+      "published": "{name} · 发布于 {date}",
+      "noDay": "{name}：设置发布日期即可开始对比。",
+      "up": "在引用他们的回答中，您的名称出现率从 {before}% 升至 {after}%。",
+      "early": "回答太少，暂时无法对比。",
+      "before": "发布前 3 周",
+      "after": "{days, plural, other {发布后 # 天}}",
+      "count": "{percent}% · {answers, plural, other {# 个回答}}中的 {named} 个",
+      "note": "对比的是相同的 Prompt。上升并不能证明是该内容带来的，只说明发布之后发生了什么变化。"
+    },
+    "monday": {
+      "on": "当 AI 引用您关注的人的新内容时，周一邮件会告诉您。",
+      "off": "当 AI 引用您关注的人的新内容时，在周一通过邮件告诉您。",
+      "turnOn": "开启",
+      "settings": "通知设置",
+      "saved": "已开启，将随周一摘要一起发送。"
+    },
+    "naming": {
+      "text": "仍在确认 {count, plural, other {# 个 YouTube 视频}}属于哪个频道。在此之前每个视频单独计数，因此数字可能会减少。",
+      "refresh": "刷新"
     }
   }
 }

@@ -77,6 +77,7 @@ describe('MENU_SECTIONS', () => {
       ALWAYS_ON_SECTION,
       'agents',
       'content',
+      'influencers',
       'audit',
       'simulation',
       'prompts',

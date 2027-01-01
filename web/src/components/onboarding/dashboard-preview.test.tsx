@@ -67,6 +67,7 @@ describe('DashboardPreview', () => {
     expect(menu()).toEqual([
       'Action Center',
       'Content',
+      'Influencers',
       'Audit',
       'Prompts',
       'Visibility',

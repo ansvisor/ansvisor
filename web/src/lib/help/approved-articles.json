@@ -6919,6 +6919,10 @@
         "how to find the best prompts",
         "prompts guide",
         "prompt status",
+        "tracking paused",
+        "paused brand",
+        "empty table",
+        "no figures",
         "columns",
         "performance filter",
         "lost prompts",
@@ -7010,7 +7014,7 @@
         "bulk topic"
       ],
       "plan": "all",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "sections": [
         {
           "heading": null,
@@ -7047,6 +7051,10 @@
         {
           "heading": "Prompt statuses",
           "text": "Each row has a status:\n\n- **New** (amber): added in the last 24 hours. New prompts lead the table until you sort by a column; after a day they read as Active.\n- **Active**: tracked on its schedule.\n- **Paused**: kept, but not tracked.\n- **Waiting · plan full**: saved past your plan's limit, not tracked and not counted. If your plan shrinks, the newest prompts past it wait. It never starts by itself.\n\nWhile prompts wait, a yellow banner says how many, and why; admins and managers get **Make room**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**. The table opens on **Active + New**. The **Status** filter, or the usage cards (**…** › **Show usage**), show one status or all of them."
+        },
+        {
+          "heading": "When tracking is paused",
+          "text": "While tracking is paused for the whole brand, nothing new comes in, so the table opens on what you already have: **Status** shows every prompt, and the dates reach back to your last answers, 7, 30 or 90 days. Topics and Query Fan-out open on the same dates. Once tracking is on again, the table opens on **Active + New** and **24h** as usual. What you pick yourself stays."
         },
         {
           "heading": "The count above the table",
@@ -8361,7 +8369,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "sections": [
         {
           "heading": null,
@@ -8385,7 +8393,7 @@
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change and your goal's pace, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nEmpty parts and brands are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change and your goal's pace, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **New from influencers you follow**: whose new piece AI cited.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nEmpty parts and brands are left out. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "Reports for paying workspaces",

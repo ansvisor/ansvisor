@@ -348,6 +348,7 @@ describe('MenuAccessSection and the menu’s groups', () => {
       'action-center',
       'agents',
       'content',
+      'influencers',
       'audit',
       '# Analytics & Data',
       'prompts',

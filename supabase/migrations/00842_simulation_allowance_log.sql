@@ -1,9 +1,9 @@
 -- ============================================================================
--- 00833: staff set how many prompts an account may simulate
+-- 00842: staff set how many prompts an account may simulate
 -- ============================================================================
 -- 00823 keeps the number; this lets staff_account_changes log its change. It
--- is a file of its own, after 00832, as each of these checks replaces the one
--- before it: this one holds all of 00832's actions and the new one.
+-- is a file of its own, after 00837, as each of these checks replaces the one
+-- before it: this one holds all of 00837's actions and the new one.
 -- Schema only: applies in seconds.
 -- ============================================================================
 
@@ -41,6 +41,8 @@ alter table public.staff_account_changes
     'brand_moved_in',
     'account_access_changed',
     'plan_offer_changed',
+    'member_invited',
+    'member_removed',
     'simulation_allowance_changed'
   )) not valid;
 

@@ -668,7 +668,7 @@
         "addedPrompts": "Prompts added",
         "promptSuggestions": "Prompt suggestions",
         "contentSuggestions": "Content suggestions",
-        "contents": "Contents written",
+        "contents": "Contents written or optimized",
         "audits": "Page audits",
         "chatQuestions": "Chat questions",
         "simulatedPrompts": "Simulated prompts"
@@ -916,7 +916,8 @@
       "startSimulation": "Starting a simulation needs a plan",
       "changeCustomers": "Changing the customers needs a plan",
       "askForMore": "Asking for more needs a plan",
-      "saveTry": "Saving a try needs a plan"
+      "saveTry": "Saving a try needs a plan",
+      "followCreators": "Following influencers needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -1168,7 +1169,6 @@
   "demo": {
     "band": {
       "title": "This is sample data. Try it on your own brand.",
-      "titleFor": "This is sample data. Try it on <b>{ownBrand}</b>.",
       "offer": "{offer, select, both {{days} days free · then 50% off your first month} trial {{days} days free} discount {50% off your first month} other {Pick a plan to use it for your own brand.}}",
       "titlePlanActive": "This is sample data. Nothing here runs or uses AI.",
       "startTrial": "Start free trial",
@@ -1400,7 +1400,8 @@
     "menuOffChange": "Change",
     "expandRail": "Expand the Ansvisor menu",
     "collapseRail": "Collapse the Ansvisor menu",
-    "railTip": "Ansvisor · hover or click to expand"
+    "railTip": "Ansvisor · hover or click to expand",
+    "influencers": "Influencers"
   },
   "commandPalette": {
     "title": "Go to",
@@ -4311,7 +4312,11 @@
             "Every AI answer is compared with your competitors.",
             "5–20 competitors give the clearest picture."
           ],
-          "how": ["Open Competitors", "Add the brands buyers compare you with", "Aim for 5–20"]
+          "how": [
+            "Open Competitors",
+            "Add the brands buyers compare you with",
+            "Aim for 5–20"
+          ]
         },
         "topics": {
           "title": "Add at least 3 topics",
@@ -4322,7 +4327,11 @@
             "Topics group your prompts and show where you lead or lag.",
             "Suggestions come from your site and market."
           ],
-          "how": ["Open Topics", "Pick 3 topics that match what you sell", "Add them"]
+          "how": [
+            "Open Topics",
+            "Pick 3 topics that match what you sell",
+            "Add them"
+          ]
         },
         "prompts": {
           "title": "Add 3 prompts per topic",
@@ -4366,7 +4375,11 @@
             "Shows which AI visits engage and convert.",
             "Needed for traffic and conversion reports."
           ],
-          "how": ["Click Connect", "Pick your GA4 property", "Allow read-only access"]
+          "how": [
+            "Click Connect",
+            "Pick your GA4 property",
+            "Allow read-only access"
+          ]
         },
         "snippet": {
           "title": "Add the AI Traffic snippet",
@@ -4418,16 +4431,29 @@
           "summary": "Your share of AI answers vs competitors.",
           "open": "Open Visibility",
           "doneWhen": "Page opened",
-          "why": ["Your share of AI answers vs competitors.", "The starting point for every goal."],
-          "how": ["Open Visibility", "Check your rank and the leader", "Note your weakest platform"]
+          "why": [
+            "Your share of AI answers vs competitors.",
+            "The starting point for every goal."
+          ],
+          "how": [
+            "Open Visibility",
+            "Check your rank and the leader",
+            "Note your weakest platform"
+          ]
         },
         "answers": {
           "title": "Read your first AI answers",
           "summary": "Answers and follow-up searches, per prompt.",
           "open": "Open Prompts",
           "doneWhen": "Page opened",
-          "why": ["See exactly what AI tells your buyers."],
-          "how": ["Open Prompts", "Open one prompt", "Read the answer and its follow-up searches"]
+          "why": [
+            "See exactly what AI tells your buyers."
+          ],
+          "how": [
+            "Open Prompts",
+            "Open one prompt",
+            "Read the answer and its follow-up searches"
+          ]
         },
         "data_prompts": {
           "title": "Track high-value prompt suggestions",
@@ -4449,31 +4475,48 @@
           "summary": "Mentions and tone.",
           "open": "Open Mentions",
           "doneWhen": "Page opened",
-          "why": ["How often AI names you, and in what tone."],
-          "how": ["Open Mentions", "Check your share and sentiment"]
+          "why": [
+            "How often AI names you, and in what tone."
+          ],
+          "how": [
+            "Open Mentions",
+            "Check your share and sentiment"
+          ]
         },
         "citations": {
           "title": "See who AI quotes",
           "summary": "The pages and sites AI uses as sources.",
           "open": "Open Citations",
           "doneWhen": "Page opened",
-          "why": ["The sources AI trusts. Where you should be listed."],
-          "how": ["Open Citations", "See which sites AI quotes most"]
+          "why": [
+            "The sources AI trusts. Where you should be listed."
+          ],
+          "how": [
+            "Open Citations",
+            "See which sites AI quotes most"
+          ]
         },
         "traffic": {
           "title": "See visits from AI",
           "summary": "Which platforms send visitors, to which pages.",
           "open": "Open AI Traffic",
           "doneWhen": "Page opened",
-          "why": ["Which AI platforms send visitors, and to which pages."],
-          "how": ["Open AI Traffic", "Check your top pages"]
+          "why": [
+            "Which AI platforms send visitors, and to which pages."
+          ],
+          "how": [
+            "Open AI Traffic",
+            "Check your top pages"
+          ]
         },
         "pick_content": {
           "title": "Pick content from suggestions",
           "summary": "Choose 1–3 suggestions.",
           "open": "Open Content",
           "doneWhen": "1 suggestion picked",
-          "why": ["Suggestions are built from your prompts and searches."],
+          "why": [
+            "Suggestions are built from your prompts and searches."
+          ],
           "how": [
             "Open Content",
             "Pick 1–3 suggestions: review them, create a brief or send them to Action Center"
@@ -4484,7 +4527,9 @@
           "summary": "Start the new page your Content Plan ranks first.",
           "open": "Open the Plan",
           "doneWhen": "A new page marked ready or published, or sent to your CMS",
-          "why": ["Content is the main way to appear in more answers."],
+          "why": [
+            "Content is the main way to appear in more answers."
+          ],
           "how": [
             "Open the Plan: its top new page opens in Start",
             "Pick who writes it: you, the Content Agent or your team",
@@ -4496,7 +4541,9 @@
           "summary": "Improve the page your Content Plan ranks first to optimize.",
           "open": "Open the Plan",
           "doneWhen": "An optimized page marked ready or published, or a page audited",
-          "why": ["Small fixes on pages AI already reads can win fast."],
+          "why": [
+            "Small fixes on pages AI already reads can win fast."
+          ],
           "how": [
             "Open the Plan: its top page to optimize opens in Start",
             "Improve it in the editor, with its rules and sources",
@@ -4508,8 +4555,12 @@
           "summary": "AI actions start appearing here.",
           "open": "See what’s next",
           "doneWhen": "Automatic",
-          "why": ["From now on, AI turns your signals into actions here."],
-          "how": ["Keep checking Action Center each week"]
+          "why": [
+            "From now on, AI turns your signals into actions here."
+          ],
+          "how": [
+            "Keep checking Action Center each week"
+          ]
         }
       },
       "panel": {
@@ -28841,6 +28892,10 @@
         "trial_tips": {
           "name": "Trial tips",
           "description": "A few e-mails during your free trial with ideas from your own data, like your 100 prompt ideas."
+        },
+        "creators_week": {
+          "name": "New from influencers you follow",
+          "description": "The people and communities you follow whose new piece AI answers cited. Mondays."
         }
       },
       "links": {
@@ -33650,8 +33705,10 @@
         "busy_simulation": "A customer simulation is running for this brand. Try again when it finishes.",
         "invalid_email": "Enter a valid email address.",
         "already_invited": "An invitation is waiting for this address.",
-        "has_members": "Someone is in this account already. They invite others themselves."
-      }
+        "has_members": "Someone is in this account already. They invite others themselves.",
+        "already_member": "This person is in the account already."
+      },
+      "inviteMoreBody": "The person you invite becomes an admin of this account, next to the people in it."
     },
     "access": {
       "title": "What this account can do",
@@ -33672,7 +33729,7 @@
         "addedPrompts": "Prompts added",
         "promptSuggestions": "Prompt suggestions",
         "contentSuggestions": "Content suggestions",
-        "contents": "Contents written",
+        "contents": "Contents written or optimized",
         "audits": "Page audits",
         "chatQuestions": "Chat questions",
         "aiUsd": "AI cost limit ($)",
@@ -33738,7 +33795,9 @@
       "simulationPaying": "Opened Customer Simulation, paying: {count, number} prompts a month",
       "simulationFree": "Opened Customer Simulation for free until {date}: {count, number} prompts in all",
       "simulationTry": "Gave Customer Simulation {count, number} prompts to try, once",
-      "simulationDeal": "Gave Customer Simulation the paid deal’s number again: {count, plural, =0 {not included} other {{count, number} prompts a month}}"
+      "simulationDeal": "Gave Customer Simulation the paid deal’s number again: {count, plural, =0 {not included} other {{count, number} prompts a month}}",
+      "memberInvited": "Invited an admin",
+      "memberRemoved": "Removed {person} from the account"
     },
     "offer": {
       "title": "Plans it can buy",
@@ -33800,6 +33859,29 @@
       "dealWithout": "The paid deal doesn’t say how many prompts it may simulate. Choose Paying and enter a number.",
       "noteDeal": "The number of the paid deal. Another choice here takes its place until you choose this again.",
       "noteRights": "From the trial rights above: for the whole trial, once. Another choice here takes its place until you choose this again."
+    },
+    "members": {
+      "title": "People",
+      "remove": "Remove",
+      "removeLabel": "Remove {person}",
+      "removeTitle": "Remove {person} from {account}?",
+      "removeBody": "They lose access at once. Their API keys, connected apps and the invitations they sent stop working. Their own sign-in isn’t deleted.",
+      "takenOver": "If someone else got into their login, ask the team to renew webhook and integration keys and turn off shared links too.",
+      "lastAdmin": "This is the account’s only admin. Invite a new one from this page afterwards.",
+      "companySignIn": "This account uses company sign-in. Remove them there too, or they can come back in.",
+      "typePerson": "Type {person} to confirm",
+      "done": "{person} was removed.",
+      "waiting": "Invitation waiting",
+      "cancelInvite": "Cancel",
+      "cancelInviteLabel": "Cancel the invitation to {person}",
+      "inviteCanceled": "The invitation to {person} was canceled.",
+      "inviteGone": "This invitation isn’t waiting any more.",
+      "refused": {
+        "invalid": "Check the fields and try again.",
+        "not_found": "This person isn’t in this account any more.",
+        "self": "You can’t remove yourself here.",
+        "mismatch": "The text doesn’t match."
+      }
     }
   },
   "staffTrackingHealth": {
@@ -35799,7 +35881,8 @@
       "reports": "What do you send to your team or client?",
       "mcp": "How do you use Ansvisor in ChatGPT or Claude?",
       "settings": "Who sees what, and what is connected?",
-      "setup": "What should you connect and fill in to get the most out of Ansvisor?"
+      "setup": "What should you connect and fill in to get the most out of Ansvisor?",
+      "influencers": "Who should you work with?"
     },
     "rows": {
       "home": {
@@ -35951,6 +36034,9 @@
       },
       "sApi": {
         "see": "Keys for the API and connected AI apps."
+      },
+      "influencers": {
+        "see": "The people and communities AI cites."
       }
     },
     "roles": {
@@ -38663,6 +38749,20 @@
         "s2": "Paste the key from ChatGPT Ads Manager. We only read your account.",
         "s3": "Open <b>{adCampaigns}</b> for spend, clicks and conversions over 30 or 90 days.",
         "why": "Ad spend sits beside the answers you earn without paying."
+      },
+      "infFind": {
+        "title": "Find people AI already cites",
+        "s1": "Click <b>{infGap}</b>: the answers citing them name a competitor more than you.",
+        "s2": "Click <b>{infOpen}</b> to read what AI cites.",
+        "s3": "Click <b>{infFollow}</b> to keep an eye on them.",
+        "why": "You write to people AI already reads."
+      },
+      "infWrite": {
+        "title": "Write to someone you follow",
+        "s1": "Click <b>{infFollowing}</b>, then <b>{infOpen}</b>.",
+        "s2": "Edit the draft, click <b>{infCopy}</b> and send it from their own page.",
+        "s3": "In <b>{infContact}</b>, click <b>{infWrote}</b>.",
+        "why": "The whole team sees who was written to."
       }
     },
     "walk": {
@@ -39076,6 +39176,169 @@
         "last": "At least one address must stay.",
         "failed": "Couldn't save. Try again."
       }
+    }
+  },
+  "creators": {
+    "title": "Influencers",
+    "subtitle": "Find the people AI cites, follow them and get in touch.",
+    "views": {
+      "discover": "Discover",
+      "following": "Following",
+      "contact": "Contact",
+      "results": "Results"
+    },
+    "loadFailed": "Couldn't load influencers.",
+    "retry": "Try again",
+    "saveFailed": "Couldn't save. Try again.",
+    "figures": {
+      "all": "people and communities cited in AI answers",
+      "gap": "where a competitor is ahead of you",
+      "tells": "already talk about you"
+    },
+    "filters": {
+      "label": "Filter",
+      "all": "All",
+      "gap": "Competitor in, you out",
+      "rising": "Rising",
+      "tells": "Already talk about you"
+    },
+    "search": "Search a person or topic",
+    "channels": {
+      "label": "Platform",
+      "all": "All",
+      "more": "Other",
+      "none": "Not cited yet: {names}."
+    },
+    "table": {
+      "who": "Person or community",
+      "answers": "Answers",
+      "together": "In the same answers",
+      "change": "Last 30 days",
+      "changeHint": "Answers citing them, against the 30 days before.",
+      "inPrompts": "in {count, plural, one {# prompt} other {# prompts}}",
+      "you": "You {count}",
+      "new": "New",
+      "up": "Up {percent}%",
+      "down": "Down {percent}%",
+      "flat": "No change"
+    },
+    "kinds": {
+      "community": "Community",
+      "question": "Question",
+      "post": "Post"
+    },
+    "follow": "Follow",
+    "followed": "Following",
+    "followName": "Follow {name}",
+    "unfollowName": "Stop following {name}",
+    "open": "Open",
+    "openName": "Open {name}",
+    "followedToast": "Following {name}.",
+    "showAll": "Show all ({count})",
+    "showLess": "Show fewer",
+    "footnote": "Read from the last 30 days of answers to the prompts you track. No e-mail addresses or prices are collected.",
+    "none": {
+      "title": "Nobody to show yet",
+      "body": "People and communities appear here once AI answers to your prompts cite them.",
+      "filter": "Nobody matches this filter.",
+      "following": "You don't follow anyone yet. Star someone in Discover.",
+      "results": "No published piece yet. Set someone's stage to Live and the comparison starts."
+    },
+    "person": {
+      "summary": "Cited in {answers, plural, one {# answer} other {# answers}} to {prompts, plural, one {# prompt} other {# prompts}}",
+      "quiet": "Not cited in these 30 days",
+      "why": {
+        "person": "Why this person?",
+        "community": "Why this community?",
+        "question": "Why this question?",
+        "post": "Why this post?"
+      },
+      "tells": "They already talk about you. Thank them and suggest something new.",
+      "absent": "You are in none of the {answers} answers that cite them. {rival} is in {count}.",
+      "present": "You are in {named} of the {answers} answers that cite them. {rival} is in {count}.",
+      "noRival": "You are in {named} of the {answers} answers that cite them.",
+      "noAccount": "The address doesn't say whose account it is. Open the post to see it.",
+      "join": "You don't write to one person here, you join the conversation.",
+      "items": "What AI cites ({count})",
+      "cited": "Cited in {count, plural, one {# answer} other {# answers}}",
+      "prompts": "Prompts they appear in ({count})",
+      "answers": "{count, plural, one {# answer} other {# answers}}",
+      "detailFailed": "Couldn't load what they are cited for.",
+      "other": "Other account",
+      "otherHint": "Join another account of the same person.",
+      "otherJoined": "Joined: {names}",
+      "joinAction": "Join",
+      "splitAction": "Separate {name}",
+      "joinSearch": "Search an account",
+      "joinNone": "No account matches.",
+      "joined": "Accounts joined.",
+      "separated": "Accounts separated.",
+      "draft": "Message draft",
+      "reply": "Reply draft",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "draftHint": "Ansvisor sends nothing; you write from their own page. A paid piece has to be marked as an ad.",
+      "replyHint": "Ansvisor posts nothing. Read the community's rules first and say you are from the brand.",
+      "stage": "Stage",
+      "liveOn": "Published on",
+      "note": "Add a note for your team",
+      "followFirst": "Follow them to set a stage and a note."
+    },
+    "stages": {
+      "following": "Following",
+      "contacted": "Contacted",
+      "replied": "Replied",
+      "agreed": "Agreed",
+      "live": "Live"
+    },
+    "next": {
+      "contacted": "I wrote",
+      "replied": "They replied",
+      "agreed": "We agreed",
+      "live": "It's live"
+    },
+    "message": {
+      "hello": "Hello {name},",
+      "helloPlain": "Hello,",
+      "liked": "We liked your piece \"{title}\".",
+      "evidence": "We follow what AI answers: to \"{prompt}\", {count, plural, one {# answer} other {# answers}} cited you in the last 30 days.",
+      "who": "We are {brand}.",
+      "thanks": "Thank you for writing about us. Would you like to do something new together?",
+      "ask": "Would you like to try our product and write what you think of it?",
+      "close": "If that suits you, we can share the details.",
+      "bye": "Best regards,",
+      "reply": "Hello, we are from the {brand} team, to say it first.",
+      "replyBody": "About \"{title}\":",
+      "replyEnd": "We can share the pluses and minuses of our own product too. Ask us anything here."
+    },
+    "news": {
+      "week": "{count, plural, one {# answer} other {# answers}} cited them in the last 7 days, {before} in the 7 before.",
+      "quiet": "Nothing cited them in the last two weeks."
+    },
+    "board": {
+      "empty": "Nobody",
+      "answers": "{channel}, {count, plural, one {# answer} other {# answers}}"
+    },
+    "results": {
+      "published": "{name} · published {date}",
+      "noDay": "{name}: set the publish day to start the comparison.",
+      "up": "In the answers citing them, your name went from {before}% to {after}%.",
+      "early": "Too few answers yet to compare.",
+      "before": "The 3 weeks before",
+      "after": "{days, plural, one {The first day after} other {The # days after}}",
+      "count": "{percent}% · {named} of {answers, plural, one {# answer} other {# answers}}",
+      "note": "The same prompts are compared. A rise doesn't prove the piece caused it; it shows what changed after it."
+    },
+    "monday": {
+      "on": "Your Monday e-mail tells you when AI cites something new by someone you follow.",
+      "off": "Get an e-mail on Mondays when AI cites something new by someone you follow.",
+      "turnOn": "Turn on",
+      "settings": "Notification settings",
+      "saved": "Turned on. It comes in your Monday summary."
+    },
+    "naming": {
+      "text": "We are still reading which channel {count, plural, one {# YouTube video belongs} other {# YouTube videos belong}} to. Until then each counts as one more, so the numbers can go down.",
+      "refresh": "Refresh"
     }
   }
 }

@@ -264,7 +264,10 @@
           "reached": "Erreicht",
           "ended": "Zeit abgelaufen"
         }
-      }
+      },
+      "creators": "Neu in KI-Antworten von denen, denen Sie folgen: {names}.",
+      "creatorsTitle": "Neu in KI-Antworten von denen, denen Sie folgen: {name}, „{title}“.",
+      "creatorsOpen": "Ansehen"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# starke Veränderung} other {# starke Veränderungen}} in KI-Antworten",

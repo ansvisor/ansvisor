@@ -6,13 +6,15 @@ import messages from '../../../messages/en.json';
 
 /** The invitation card, worded from the messages in the reader's language (LOC). */
 
+const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: router.push, refresh: vi.fn() }),
 }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('@/lib/actions/team', () => ({ acceptInvitation: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+const { acceptInvitation } = await import('@/lib/actions/team');
 const { AcceptInvitationCard } = await import('./accept-invitation-card');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -82,6 +84,21 @@ describe('AcceptInvitationCard', () => {
       "This invitation was sent to ada@acme.example, but you're signed in as bob@other.example.",
     );
     expect(text).toContain('Sign out and use correct account');
+  });
+
+  it.each([
+    ['their home', {}, '/dashboard'],
+    [
+      'a handed-over brand’s prompts',
+      { start: '/dashboard/prompts/tracked' },
+      '/dashboard/prompts/tracked',
+    ],
+  ])('opens %s once accepted', async (_, start, opened) => {
+    router.push.mockClear();
+    vi.mocked(acceptInvitation).mockResolvedValue({ organizationId: 'o', role: 'admin', ...start });
+    render(messages, true, false);
+    await act(async () => container.querySelector<HTMLElement>('button')!.click());
+    expect(router.push).toHaveBeenCalledWith(opened);
   });
 
   it('words the card from the messages', () => {

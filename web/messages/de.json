@@ -668,7 +668,7 @@
         "addedPrompts": "Hinzugefügte Prompts",
         "promptSuggestions": "Prompt-Vorschläge",
         "contentSuggestions": "Inhaltsvorschläge",
-        "contents": "Geschriebene Inhalte",
+        "contents": "Geschriebene oder optimierte Inhalte",
         "audits": "Seitenprüfungen",
         "chatQuestions": "Chat-Fragen",
         "simulatedPrompts": "Simulierte Prompts"
@@ -916,7 +916,8 @@
       "startSimulation": "Zum Starten einer Simulation ist ein Plan nötig",
       "changeCustomers": "Zum Ändern der Kunden ist ein Plan nötig",
       "askForMore": "Um mehr anzufragen, ist ein Plan nötig",
-      "saveTry": "Um einen Versuch zu speichern, ist ein Plan nötig"
+      "saveTry": "Um einen Versuch zu speichern, ist ein Plan nötig",
+      "followCreators": "Das Folgen von Influencern erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -1168,7 +1169,6 @@
   "demo": {
     "band": {
       "title": "Das sind Beispieldaten. Probieren Sie es mit Ihrer eigenen Marke aus.",
-      "titleFor": "Das sind Beispieldaten. Probieren Sie es mit <b>{ownBrand}</b> aus.",
       "offer": "{offer, select, both {{days} Tage kostenlos · dann 50 % Rabatt auf Ihren ersten Monat} trial {{days} Tage kostenlos} discount {50 % Rabatt auf Ihren ersten Monat} other {Wählen Sie einen Tarif, um es für Ihre eigene Marke zu nutzen.}}",
       "titlePlanActive": "Das sind Beispieldaten. Hier läuft nichts und es wird keine KI genutzt.",
       "startTrial": "Kostenlos testen",
@@ -1400,7 +1400,8 @@
     "expandRail": "Ansvisor-Menü ausklappen",
     "collapseRail": "Ansvisor-Menü einklappen",
     "railTip": "Ansvisor · Zum Ausklappen daraufzeigen oder klicken",
-    "contentFaqs": "FAQs"
+    "contentFaqs": "FAQs",
+    "influencers": "Influencer"
   },
   "commandPalette": {
     "title": "Gehe zu",
@@ -4445,7 +4446,9 @@
           "summary": "Antworten und Folge-Suchanfragen pro Prompt.",
           "open": "Prompts öffnen",
           "doneWhen": "Seite geöffnet",
-          "why": ["Sehen Sie genau, was die KI Ihrer Zielgruppe mitteilt."],
+          "why": [
+            "Sehen Sie genau, was die KI Ihrer Zielgruppe mitteilt."
+          ],
           "how": [
             "Öffnen Sie Prompts",
             "Öffnen Sie einen Prompt",
@@ -4472,31 +4475,48 @@
           "summary": "Erwähnungen und Tonalität.",
           "open": "Erwähnungen öffnen",
           "doneWhen": "Seite geöffnet",
-          "why": ["Wie oft die KI Sie nennt und in welchem Ton."],
-          "how": ["Erwähnungen öffnen", "Prüfen Sie Ihren Anteil und das Sentiment"]
+          "why": [
+            "Wie oft die KI Sie nennt und in welchem Ton."
+          ],
+          "how": [
+            "Erwähnungen öffnen",
+            "Prüfen Sie Ihren Anteil und das Sentiment"
+          ]
         },
         "citations": {
           "title": "Sehen, wen die KI zitiert",
           "summary": "Die Seiten und Websites, die von der KI als Quellen genutzt werden.",
           "open": "Zitierungen öffnen",
           "doneWhen": "Seite geöffnet",
-          "why": ["Die Quellen, denen die KI vertraut. Wo Sie gelistet sein sollten."],
-          "how": ["Zitierungen öffnen", "Sehen, welche Websites die KI am häufigsten zitiert"]
+          "why": [
+            "Die Quellen, denen die KI vertraut. Wo Sie gelistet sein sollten."
+          ],
+          "how": [
+            "Zitierungen öffnen",
+            "Sehen, welche Websites die KI am häufigsten zitiert"
+          ]
         },
         "traffic": {
           "title": "Besuche über KI ansehen",
           "summary": "Welche Plattformen Besucher senden und auf welche Seiten.",
           "open": "KI-Traffic öffnen",
           "doneWhen": "Seite geöffnet",
-          "why": ["Welche KI-Plattformen Besucher senden und auf welche Seiten."],
-          "how": ["KI-Traffic öffnen", "Ihre Top-Seiten prüfen"]
+          "why": [
+            "Welche KI-Plattformen Besucher senden und auf welche Seiten."
+          ],
+          "how": [
+            "KI-Traffic öffnen",
+            "Ihre Top-Seiten prüfen"
+          ]
         },
         "pick_content": {
           "title": "Inhalte aus Vorschlägen auswählen",
           "summary": "Wählen Sie 1–3 Vorschläge aus.",
           "open": "Inhalte öffnen",
           "doneWhen": "1 Vorschlag ausgewählt",
-          "why": ["Vorschläge basieren auf Ihren Prompts und Suchanfragen."],
+          "why": [
+            "Vorschläge basieren auf Ihren Prompts und Suchanfragen."
+          ],
           "how": [
             "Inhalte öffnen",
             "Wählen Sie 1–3 Vorschläge aus: prüfen Sie sie, erstellen Sie ein Briefing oder senden Sie sie an das Aktionszentrum"
@@ -4507,7 +4527,9 @@
           "summary": "Beginnen Sie mit der neuen Seite, die Ihr Content-Plan an erster Stelle führt.",
           "open": "Plan öffnen",
           "doneWhen": "Eine neue Seite als fertig oder veröffentlicht markiert oder an Ihr CMS gesendet",
-          "why": ["Inhalte sind der wichtigste Weg, um in mehr Antworten zu erscheinen."],
+          "why": [
+            "Inhalte sind der wichtigste Weg, um in mehr Antworten zu erscheinen."
+          ],
           "how": [
             "Plan öffnen: Die oberste neue Seite öffnet sich in Start",
             "Wählen Sie, wer sie verfasst: Sie, der Content Agent oder Ihr Team",
@@ -4533,8 +4555,12 @@
           "summary": "Hier werden nun KI-Aktionen angezeigt.",
           "open": "Nächste Schritte ansehen",
           "doneWhen": "Automatisch",
-          "why": ["Ab jetzt wandelt die KI Ihre Signale hier in Aktionen um."],
-          "how": ["Prüfen Sie das Aktionszentrum wöchentlich"]
+          "why": [
+            "Ab jetzt wandelt die KI Ihre Signale hier in Aktionen um."
+          ],
+          "how": [
+            "Prüfen Sie das Aktionszentrum wöchentlich"
+          ]
         }
       },
       "panel": {
@@ -28866,6 +28892,10 @@
         "trial_tips": {
           "name": "Tipps zur Testversion",
           "description": "Einige E-Mails während Ihrer kostenlosen Testversion mit Ideen aus Ihren eigenen Daten, etwa Ihren 100 Prompt-Ideen."
+        },
+        "creators_week": {
+          "name": "Neues von Influencern, denen Sie folgen",
+          "description": "Personen und Communitys, denen Sie folgen und deren neuer Beitrag in KI-Antworten zitiert wurde. Montags."
         }
       },
       "links": {
@@ -33677,8 +33707,10 @@
         "busy_simulation": "Für diese Marke läuft gerade eine Kundensimulation. Versuchen Sie es danach erneut.",
         "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",
         "already_invited": "Für diese Adresse steht noch eine Einladung aus.",
-        "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein."
-      }
+        "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein.",
+        "already_member": "Diese Person ist bereits in diesem Konto."
+      },
+      "inviteMoreBody": "Die eingeladene Person wird Admin dieses Kontos, zusätzlich zu den Personen darin."
     },
     "access": {
       "title": "Was dieses Konto darf",
@@ -33699,7 +33731,7 @@
         "addedPrompts": "Hinzugefügte Prompts",
         "promptSuggestions": "Prompt-Vorschläge",
         "contentSuggestions": "Content-Vorschläge",
-        "contents": "Geschriebene Inhalte",
+        "contents": "Geschriebene oder optimierte Inhalte",
         "audits": "Seiten-Audits",
         "chatQuestions": "Chat-Fragen",
         "aiUsd": "KI-Kostenlimit ($)",
@@ -33765,7 +33797,9 @@
       "simulationPaying": "Kundensimulation freigeschaltet, zahlend: {count, number} Prompts pro Monat",
       "simulationFree": "Kundensimulation kostenlos bis {date} freigeschaltet: insgesamt {count, number} Prompts",
       "simulationTry": "Kundensimulation: einmalig {count, number} Prompts zum Testen gegeben",
-      "simulationDeal": "Für die Kundensimulation gilt wieder die Zahl der bezahlten Vereinbarung: {count, plural, =0 {nicht enthalten} other {{count, number} Prompts pro Monat}}"
+      "simulationDeal": "Für die Kundensimulation gilt wieder die Zahl der bezahlten Vereinbarung: {count, plural, =0 {nicht enthalten} other {{count, number} Prompts pro Monat}}",
+      "memberInvited": "Admin eingeladen",
+      "memberRemoved": "{person} aus dem Konto entfernt"
     },
     "offer": {
       "title": "Pläne, die der Kunde kaufen kann",
@@ -33827,6 +33861,29 @@
       "dealWithout": "Die bezahlte Vereinbarung nennt keine Zahl simulierter Prompts. Wählen Sie „Zahlend“ und geben Sie eine Zahl ein.",
       "noteDeal": "Die Zahl aus der bezahlten Vereinbarung. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen.",
       "noteRights": "Aus den Testrechten oben: einmalig für den ganzen Test. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen."
+    },
+    "members": {
+      "title": "Personen",
+      "remove": "Entfernen",
+      "removeLabel": "{person} entfernen",
+      "removeTitle": "{person} aus {account} entfernen?",
+      "removeBody": "Der Zugriff endet sofort. API-Schlüssel, verbundene Apps und gesendete Einladungen dieser Person funktionieren nicht mehr. Ihre eigene Anmeldung wird nicht gelöscht.",
+      "takenOver": "Falls jemand anderes in diese Anmeldung gelangt ist, bitten Sie das Team, auch Webhook- und Integrationsschlüssel zu erneuern und geteilte Links abzuschalten.",
+      "lastAdmin": "Dies ist der einzige Admin des Kontos. Laden Sie danach auf dieser Seite einen neuen ein.",
+      "companySignIn": "Dieses Konto nutzt die Firmenanmeldung. Entfernen Sie die Person auch dort, sonst kann sie wieder hinein.",
+      "typePerson": "Zum Bestätigen {person} eingeben",
+      "done": "{person} wurde entfernt.",
+      "waiting": "Einladung ausstehend",
+      "cancelInvite": "Zurückziehen",
+      "cancelInviteLabel": "Einladung an {person} zurückziehen",
+      "inviteCanceled": "Die Einladung an {person} wurde zurückgezogen.",
+      "inviteGone": "Diese Einladung steht nicht mehr aus.",
+      "refused": {
+        "invalid": "Prüfen Sie die Felder und versuchen Sie es erneut.",
+        "not_found": "Diese Person ist nicht mehr in diesem Konto.",
+        "self": "Sie können sich hier nicht selbst entfernen.",
+        "mismatch": "Die Eingabe stimmt nicht überein."
+      }
     }
   },
   "staffTrackingHealth": {
@@ -35826,7 +35883,8 @@
       "reports": "Was schicken Sie Ihrem Team oder Kunden?",
       "mcp": "Wie nutzen Sie Ansvisor in ChatGPT oder Claude?",
       "settings": "Wer sieht was, und was ist verbunden?",
-      "setup": "Was sollten Sie verbinden und ausfüllen, um das Beste aus Ansvisor herauszuholen?"
+      "setup": "Was sollten Sie verbinden und ausfüllen, um das Beste aus Ansvisor herauszuholen?",
+      "influencers": "Mit wem sollten Sie zusammenarbeiten?"
     },
     "rows": {
       "home": {
@@ -35978,6 +36036,9 @@
       },
       "sApi": {
         "see": "Schlüssel für die API und verbundene KI-Apps."
+      },
+      "influencers": {
+        "see": "Personen und Communitys, die die KI zitiert."
       }
     },
     "roles": {
@@ -38690,6 +38751,20 @@
         "s2": "Fügen Sie den Schlüssel aus ChatGPT Ads Manager ein. Wir lesen Ihr Konto nur.",
         "s3": "Öffnen Sie <b>{adCampaigns}</b> für Ausgaben, Klicks und Conversions über 30 oder 90 Tage.",
         "why": "Die Anzeigenausgaben stehen neben den Antworten, die Sie ohne Bezahlung gewinnen."
+      },
+      "infFind": {
+        "title": "Finden Sie Personen, die die KI schon zitiert",
+        "s1": "Klicken Sie auf <b>{infGap}</b>: In den Antworten, die sie zitieren, kommt ein Wettbewerber öfter vor als Sie.",
+        "s2": "Klicken Sie auf <b>{infOpen}</b>, um zu lesen, was die KI zitiert.",
+        "s3": "Klicken Sie auf <b>{infFollow}</b>, um sie im Blick zu behalten.",
+        "why": "Sie schreiben Personen, die die KI bereits liest."
+      },
+      "infWrite": {
+        "title": "Schreiben Sie jemandem, dem Sie folgen",
+        "s1": "Klicken Sie auf <b>{infFollowing}</b>, dann auf <b>{infOpen}</b>.",
+        "s2": "Bearbeiten Sie den Entwurf, klicken Sie auf <b>{infCopy}</b> und senden Sie ihn über das Profil der Person.",
+        "s3": "Klicken Sie unter <b>{infContact}</b> auf <b>{infWrote}</b>.",
+        "why": "Das ganze Team sieht, wer schon angeschrieben wurde."
       }
     },
     "walk": {
@@ -39103,6 +39178,169 @@
         "last": "Mindestens eine Adresse muss bleiben.",
         "failed": "Speichern nicht möglich. Versuchen Sie es erneut."
       }
+    }
+  },
+  "creators": {
+    "title": "Influencer",
+    "subtitle": "Finden Sie die Menschen, die KI zitiert, folgen Sie ihnen und nehmen Sie Kontakt auf.",
+    "views": {
+      "discover": "Entdecken",
+      "following": "Gefolgt",
+      "contact": "Kontakt",
+      "results": "Ergebnisse"
+    },
+    "loadFailed": "Influencer konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+    "figures": {
+      "all": "Personen und Communities, die in KI-Antworten zitiert werden",
+      "gap": "bei denen ein Mitbewerber vor Ihnen liegt",
+      "tells": "sprechen bereits über Sie"
+    },
+    "filters": {
+      "label": "Filter",
+      "all": "Alle",
+      "gap": "Mitbewerber dabei, Sie nicht",
+      "rising": "Im Aufwind",
+      "tells": "Sprechen bereits über Sie"
+    },
+    "search": "Person oder Thema suchen",
+    "channels": {
+      "label": "Plattform",
+      "all": "Alle",
+      "more": "Andere",
+      "none": "Noch nicht zitiert: {names}."
+    },
+    "table": {
+      "who": "Person oder Community",
+      "answers": "Antworten",
+      "together": "In denselben Antworten",
+      "change": "Letzte 30 Tage",
+      "changeHint": "Antworten, die sie zitieren, im Vergleich zu den 30 Tagen davor.",
+      "inPrompts": "in {count, plural, one {# Prompt} other {# Prompts}}",
+      "you": "Sie {count}",
+      "new": "Neu",
+      "up": "{percent} % mehr",
+      "down": "{percent} % weniger",
+      "flat": "Keine Änderung"
+    },
+    "kinds": {
+      "community": "Community",
+      "question": "Frage",
+      "post": "Beitrag"
+    },
+    "follow": "Folgen",
+    "followed": "Gefolgt",
+    "followName": "{name} folgen",
+    "unfollowName": "{name} nicht mehr folgen",
+    "open": "Öffnen",
+    "openName": "{name} öffnen",
+    "followedToast": "Sie folgen jetzt {name}.",
+    "showAll": "Alle anzeigen ({count})",
+    "showLess": "Weniger anzeigen",
+    "footnote": "Aus den Antworten der letzten 30 Tage auf die Prompts, die Sie verfolgen. Es werden keine E-Mail-Adressen oder Preise erfasst.",
+    "none": {
+      "title": "Noch niemand zu sehen",
+      "body": "Personen und Communities erscheinen hier, sobald KI-Antworten auf Ihre Prompts sie zitieren.",
+      "filter": "Niemand passt zu diesem Filter.",
+      "following": "Sie folgen noch niemandem. Markieren Sie jemanden unter „Entdecken“ mit einem Stern.",
+      "results": "Noch kein veröffentlichter Beitrag. Setzen Sie die Phase einer Person auf „Live“, dann beginnt der Vergleich."
+    },
+    "person": {
+      "summary": "Zitiert in {answers, plural, one {# Antwort} other {# Antworten}} auf {prompts, plural, one {# Prompt} other {# Prompts}}",
+      "quiet": "In diesen 30 Tagen nicht zitiert",
+      "why": {
+        "person": "Warum diese Person?",
+        "community": "Warum diese Community?",
+        "question": "Warum diese Frage?",
+        "post": "Warum dieser Beitrag?"
+      },
+      "tells": "Hier wird bereits über Sie gesprochen. Bedanken Sie sich und schlagen Sie etwas Neues vor.",
+      "absent": "Sie kommen in keiner der {answers} Antworten vor, die sie zitieren. {rival} kommt in {count} vor.",
+      "present": "Sie kommen in {named} der {answers} Antworten vor, die sie zitieren. {rival} kommt in {count} vor.",
+      "noRival": "Sie kommen in {named} der {answers} Antworten vor, die sie zitieren.",
+      "noAccount": "Die Adresse verrät nicht, wem das Konto gehört. Öffnen Sie den Beitrag, um es zu sehen.",
+      "join": "Hier schreiben Sie nicht einer einzelnen Person, sondern beteiligen sich am Gespräch.",
+      "items": "Was KI zitiert ({count})",
+      "cited": "Zitiert in {count, plural, one {# Antwort} other {# Antworten}}",
+      "prompts": "Prompts, in denen sie vorkommen ({count})",
+      "answers": "{count, plural, one {# Antwort} other {# Antworten}}",
+      "detailFailed": "Die Zitate konnten nicht geladen werden.",
+      "other": "Weiteres Konto",
+      "otherHint": "Ein weiteres Konto derselben Person verbinden.",
+      "otherJoined": "Verbunden: {names}",
+      "joinAction": "Verbinden",
+      "splitAction": "{name} trennen",
+      "joinSearch": "Konto suchen",
+      "joinNone": "Kein passendes Konto.",
+      "joined": "Konten verbunden.",
+      "separated": "Konten getrennt.",
+      "draft": "Nachrichtenentwurf",
+      "reply": "Antwortentwurf",
+      "copy": "Kopieren",
+      "copied": "Kopiert.",
+      "draftHint": "Ansvisor sendet nichts; Sie schreiben selbst über die Seite der Person. Ein bezahlter Beitrag muss als Werbung gekennzeichnet sein.",
+      "replyHint": "Ansvisor postet nichts. Lesen Sie zuerst die Regeln der Community und sagen Sie, dass Sie von der Marke sind.",
+      "stage": "Phase",
+      "liveOn": "Veröffentlicht am",
+      "note": "Notiz für Ihr Team hinzufügen",
+      "followFirst": "Folgen Sie zuerst, um Phase und Notiz festzulegen."
+    },
+    "stages": {
+      "following": "Gefolgt",
+      "contacted": "Kontaktiert",
+      "replied": "Geantwortet",
+      "agreed": "Vereinbart",
+      "live": "Live"
+    },
+    "next": {
+      "contacted": "Ich habe geschrieben",
+      "replied": "Antwort erhalten",
+      "agreed": "Wir sind uns einig",
+      "live": "Es ist live"
+    },
+    "message": {
+      "hello": "Guten Tag {name},",
+      "helloPlain": "Guten Tag,",
+      "liked": "Ihr Beitrag „{title}“ hat uns gefallen.",
+      "evidence": "Wir verfolgen, was KI antwortet: Auf „{prompt}“ {count, plural, one {hat Sie in den letzten 30 Tagen # Antwort} other {haben Sie in den letzten 30 Tagen # Antworten}} zitiert.",
+      "who": "Wir sind {brand}.",
+      "thanks": "Vielen Dank, dass Sie über uns geschrieben haben. Hätten Sie Lust, gemeinsam etwas Neues zu machen?",
+      "ask": "Möchten Sie unser Produkt testen und schreiben, was Sie davon halten?",
+      "close": "Wenn das für Sie passt, schicken wir Ihnen gern die Details.",
+      "bye": "Mit freundlichen Grüßen",
+      "reply": "Hallo, vorweg: Wir sind vom Team von {brand}.",
+      "replyBody": "Zu „{title}“:",
+      "replyEnd": "Wir nennen auch gern die Vor- und Nachteile unseres eigenen Produkts. Fragen Sie uns hier alles, was Sie möchten."
+    },
+    "news": {
+      "week": "{count, plural, one {# Antwort hat} other {# Antworten haben}} sie in den letzten 7 Tagen zitiert, {before} in den 7 Tagen davor.",
+      "quiet": "In den letzten zwei Wochen nicht zitiert."
+    },
+    "board": {
+      "empty": "Niemand",
+      "answers": "{channel}, {count, plural, one {# Antwort} other {# Antworten}}"
+    },
+    "results": {
+      "published": "{name} · veröffentlicht am {date}",
+      "noDay": "{name}: Legen Sie den Tag der Veröffentlichung fest, um den Vergleich zu starten.",
+      "up": "In den Antworten, die sie zitieren, stieg Ihre Nennung von {before} % auf {after} %.",
+      "early": "Noch zu wenige Antworten für einen Vergleich.",
+      "before": "Die 3 Wochen davor",
+      "after": "{days, plural, one {Der erste Tag danach} other {Die # Tage danach}}",
+      "count": "{percent} % · {named} von {answers, plural, one {# Antwort} other {# Antworten}}",
+      "note": "Verglichen werden dieselben Prompts. Ein Anstieg beweist nicht, dass der Beitrag ihn verursacht hat; er zeigt, was sich danach geändert hat."
+    },
+    "monday": {
+      "on": "Ihre Montags-E-Mail sagt Ihnen, wenn KI etwas Neues von jemandem zitiert, dem Sie folgen.",
+      "off": "Erhalten Sie montags eine E-Mail, wenn KI etwas Neues von jemandem zitiert, dem Sie folgen.",
+      "turnOn": "Einschalten",
+      "settings": "Benachrichtigungseinstellungen",
+      "saved": "Eingeschaltet. Es kommt mit Ihrer Montagsübersicht."
+    },
+    "naming": {
+      "text": "Bei {count, plural, one {# YouTube-Video} other {# YouTube-Videos}} wird der Kanal noch ermittelt. Bis dahin zählt jedes einzeln, die Zahlen können also sinken.",
+      "refresh": "Aktualisieren"
     }
   }
 }

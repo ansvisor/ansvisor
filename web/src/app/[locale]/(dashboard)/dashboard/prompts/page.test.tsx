@@ -217,6 +217,17 @@ vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (select: (state: unknown) => unknown) =>
     select({ getActiveBrand: () => null, ...brandState.current }),
 }));
+// The brand's freshness: tracked and current unless a test pauses it.
+const CURRENT = vi.hoisted(() => ({
+  stale: false,
+  paused: false,
+  lastDataAt: null as string | null,
+}));
+const fresh = vi.hoisted(() => ({ current: CURRENT }));
+vi.mock('@/components/providers/brand-freshness-provider', async (original) => ({
+  ...(await original<object>()),
+  useBrandFreshness: () => fresh.current,
+}));
 // The page's query string: empty unless a test says otherwise.
 const query = vi.hoisted(() => ({ search: '' }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(query.search) }));
@@ -318,6 +329,7 @@ beforeEach(() => {
   actions.bulkUpdatePromptTags.mockResolvedValue({ updated: 1, unchanged: 0, blocked: 0 });
   swap.getSwapOptions.mockResolvedValue({ error: 'not read in these tests' });
   filterOptions.regions = [];
+  fresh.current = CURRENT;
   firstRun.run = null;
   contentUsage.value = null;
   getOpenSuggestionForPrompt.mockResolvedValue(null);
@@ -3687,6 +3699,48 @@ describe('the filters say their own choice', () => {
     expect(clear()).toBeNull();
     expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
       /^\d+ of \d+ prompts$/,
+    );
+  });
+
+  it('opens a paused brand on every status and the days of its last answers', async () => {
+    const last = new Date(Date.now() - 17 * 86_400_000).toISOString();
+    fresh.current = { stale: true, paused: true, lastDataAt: last };
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [{ ...prompt, isActive: false }] }],
+      visibility: {},
+      positions: {},
+    });
+    await render(false);
+    expect(container.textContent).toContain('Best coffee subscription?');
+    expect(filter('status').textContent).toContain('All');
+    expect(pageReads.readPromptsPageData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ days: 30 }),
+    );
+    // How it opens is no filter: nothing to clear or save.
+    expect(clear()).toBeNull();
+    expect(button('Save view')).toBeUndefined();
+
+    // Tracked again: as any brand opens.
+    fresh.current = CURRENT;
+    await render(false);
+    expect(filter('status').textContent).toContain('Status: Active + New');
+    expect(pageReads.readPromptsPageData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ days: 1 }),
+    );
+  });
+
+  it('keeps the range and status a link asks for on a paused brand', async () => {
+    fresh.current = { stale: true, paused: true, lastDataAt: null };
+    query.search = 'range=90d&status=waiting';
+    await render(false);
+    expect(filter('status').textContent).toContain('Waiting');
+    expect(pageReads.readPromptsPageData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ days: 90 }),
     );
   });
 

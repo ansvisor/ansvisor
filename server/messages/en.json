@@ -264,7 +264,10 @@
           "reached": "Reached",
           "ended": "Time’s up"
         }
-      }
+      },
+      "creators": "New in AI answers from those you follow: {names}.",
+      "creatorsTitle": "New in AI answers from those you follow: {name}, “{title}”.",
+      "creatorsOpen": "See them"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# sharp change} other {# sharp changes}} in AI answers",

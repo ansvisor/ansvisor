@@ -4,8 +4,8 @@ route: /dashboard/settings/billing
 keywords: [prepared for you, trial rights, what i have left, days left, start your plan, see your plan, contact us, downloads closed, this account isn't open yet, read everything, custom plan]
 synonyms: [handed over account, my study, analysis prepared by ansvisor, trial limits, agreed plan, pay for my plan]
 plan: enterprise
-updated: 2026-12-31
-last_checked: 2026-12-31
+updated: 2027-01-01
+last_checked: 2027-01-01
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -15,7 +15,7 @@ When the Ansvisor team prepares a brand's work and hands it to your company, you
 
 ## What you have left
 
-Click **What I have left** in the band. It lists what the trial includes and how much of each is left: prompts tracked at once, prompts added, prompt and content suggestions, contents written, page audits and Chat questions, and simulated prompts where your account has Customer Simulation. The numbers are for the whole trial and don't renew. After you use one, a notice says how many are left.
+Click **What I have left** in the band. It lists what the trial includes and how much of each is left: prompts tracked at once, prompts added, prompt and content suggestions, contents written or optimized, page audits and Chat questions, and simulated prompts where your account has Customer Simulation. The numbers are for the whole trial and don't renew. After you use one, a notice says how many are left.
 
 ## What opens with your plan
 

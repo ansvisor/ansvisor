@@ -37,6 +37,7 @@ describe('the menu’s sections', () => {
       'action-center',
       'agents',
       'content',
+      'influencers',
       'audit',
       'simulation',
       'prompts',

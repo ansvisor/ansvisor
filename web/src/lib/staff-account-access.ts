@@ -22,12 +22,12 @@ export type AccessLevel = (typeof ACCESS_LEVELS)[number];
 
 /** The rights in the card's order, each counted over the whole trial but `tracked`. */
 export const TRIAL_RIGHTS = [
-  { key: 'tracked', preset: 50, max: 5_000 },
-  { key: 'addedPrompts', preset: 50, max: 5_000 },
-  { key: 'promptSuggestions', preset: 50, max: 5_000 },
-  { key: 'contentSuggestions', preset: 5, max: 500 },
-  { key: 'contents', preset: 3, max: 500 },
-  { key: 'audits', preset: 5, max: 1_000 },
+  { key: 'tracked', preset: 100, max: 5_000 },
+  { key: 'addedPrompts', preset: 100, max: 5_000 },
+  { key: 'promptSuggestions', preset: 100, max: 5_000 },
+  { key: 'contentSuggestions', preset: 10, max: 500 },
+  { key: 'contents', preset: 10, max: 500 },
+  { key: 'audits', preset: 25, max: 1_000 },
   { key: 'chatQuestions', preset: 20, max: 5_000 },
   { key: 'aiUsd', preset: 5, max: 500 },
   // Shown and set only with the customer simulation on (SIMULATION_ENABLED).

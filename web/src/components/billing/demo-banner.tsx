@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import { ArrowRight, PlayCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
@@ -17,9 +17,9 @@ import { useBrandStore } from '@/stores/use-brand-store';
 /**
  * A colour band across the top of the dashboard while the demo brand is the
  * one on screen, where ReadOnlyBanner sits (one band at a time): that it is
- * sample data, and the way to the same thing for the workspace's own brand,
- * by name once it has one — the plan dialog with the demo's offer, or, with
- * a plan active, the own brand itself. Nothing on another brand. The band is
+ * sample data, and the way to the same thing for the workspace's own brand:
+ * the plan dialog with the demo's offer, or, with a plan active, the own
+ * brand itself. Nothing on another brand. The band is
  * the landing's announcement bar in both themes: warm ink with faint stars, a
  * gold-ringed icon, and the screen's one shining (cream) button.
  */
@@ -67,7 +67,6 @@ function Band() {
   }, [router]);
 
   const choice = offerChoice(offer === 'trial');
-  const bold = (chunks: ReactNode) => <strong className="font-semibold">{chunks}</strong>;
 
   return (
     <div
@@ -81,11 +80,7 @@ function Band() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[17px] leading-snug font-semibold tracking-[-0.2px]">
-          {subscriptionActive
-            ? t('titlePlanActive')
-            : ownBrandName
-              ? t.rich('titleFor', { ownBrand: ownBrandName, b: bold })
-              : t('title')}
+          {subscriptionActive ? t('titlePlanActive') : t('title')}
         </p>
         {!subscriptionActive && (
           <p className="flex items-center gap-2 text-[13px] text-[#cfcbc4]">

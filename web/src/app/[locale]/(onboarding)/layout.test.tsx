@@ -87,6 +87,17 @@ describe('the onboarding layout', () => {
     expect(pendingInvitationToken).toHaveBeenCalledWith('cal@acme.test');
   });
 
+  it('sends someone removed from a workspace, then invited to another, to the invitation', async () => {
+    invitationToken = 'tok123';
+    // Onboarding stays finished from the workspace they were in: with none now...
+    profile = { organization_id: null, onboarding_completed: true, role: 'admin' };
+    expect(await open()).toBe('/invite/tok123');
+    // ...or one of their own that never had a plan.
+    profile = { organization_id: 'own-org', onboarding_completed: true, role: 'admin' };
+    org = { subscription_status: null, stripe_subscription_id: null };
+    expect(await open()).toBe('/invite/tok123');
+  });
+
   it('leaves a member who finished onboarding alone, invited or not', async () => {
     org = { subscription_status: 'active', stripe_subscription_id: 'sub_1' };
     invitationToken = 'tok123';

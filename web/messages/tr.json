@@ -668,7 +668,7 @@
         "addedPrompts": "Prompt ekleme",
         "promptSuggestions": "Prompt önerisi",
         "contentSuggestions": "İçerik önerisi",
-        "contents": "İçerik yazma",
+        "contents": "İçerik yazma ve optimizasyon",
         "audits": "Sayfa denetimi",
         "chatQuestions": "Chat sorusu",
         "simulatedPrompts": "Prompt simülasyonu"
@@ -916,7 +916,8 @@
       "startSimulation": "Simülasyon başlatmak için plan gerekir",
       "changeCustomers": "Müşterileri değiştirmek için plan gerekir",
       "askForMore": "Daha fazlasını istemek için plan gerekir",
-      "saveTry": "Deneme kaydetmek için plan gerekir"
+      "saveTry": "Deneme kaydetmek için plan gerekir",
+      "followCreators": "Influencer takibi için plan gerekiyor"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -1167,8 +1168,7 @@
   },
   "demo": {
     "band": {
-      "title": "Bu örnek veri. Kendi markanızda deneyin.",
-      "titleFor": "Bu örnek veri. <b>{ownBrand}</b> markanızda deneyin.",
+      "title": "Bu örnek veri. Kendi markanızda denemeye başlayın.",
       "offer": "{offer, select, both {{days} gün ücretsiz · sonra ilk ay %50 indirim} trial {{days} gün ücretsiz} discount {İlk ay %50 indirim} other {Kendi markanızda kullanmak için bir plan seçin.}}",
       "titlePlanActive": "Bu örnek veri. Burada hiçbir şey çalışmaz ve AI kullanmaz.",
       "startTrial": "Ücretsiz denemeyi başlat",
@@ -1400,7 +1400,8 @@
     "expandRail": "Ansvisor menüsünü genişlet",
     "collapseRail": "Ansvisor menüsünü daralt",
     "railTip": "Ansvisor · genişletmek için üzerine gelin veya tıklayın",
-    "contentFaqs": "SSS"
+    "contentFaqs": "SSS",
+    "influencers": "Influencerlar"
   },
   "commandPalette": {
     "title": "Git",
@@ -4326,7 +4327,11 @@
             "Konular, Prompt'larınızı gruplandırır ve nerede önde veya geride olduğunuzu gösterir.",
             "Öneriler sitenizden ve pazarınızdan gelir."
           ],
-          "how": ["Konular'ı açın", "Sattıklarınızla eşleşen 3 konu seçin", "Bunları ekleyin"]
+          "how": [
+            "Konular'ı açın",
+            "Sattıklarınızla eşleşen 3 konu seçin",
+            "Bunları ekleyin"
+          ]
         },
         "prompts": {
           "title": "Konu başına 3 Prompt ekleyin",
@@ -4370,7 +4375,11 @@
             "Hangi AI ziyaretlerinin etkileşim ve dönüşüm sağladığını gösterir.",
             "Trafik ve dönüşüm raporları için gereklidir."
           ],
-          "how": ["Bağla'ya tıklayın", "GA4 mülkünüzü seçin", "Salt okunur erişime izin verin"]
+          "how": [
+            "Bağla'ya tıklayın",
+            "GA4 mülkünüzü seçin",
+            "Salt okunur erişime izin verin"
+          ]
         },
         "snippet": {
           "title": "AI Trafik kod parçacığını ekleyin",
@@ -4437,8 +4446,14 @@
           "summary": "Prompt başına yanıtlar ve devam aramaları.",
           "open": "Prompts'u açın",
           "doneWhen": "Sayfa açıldı",
-          "why": ["Yapay zekanın alıcılarınıza tam olarak ne söylediğini görün."],
-          "how": ["Prompts'u açın", "Bir prompt açın", "Yanıtı ve devam aramalarını okuyun"]
+          "why": [
+            "Yapay zekanın alıcılarınıza tam olarak ne söylediğini görün."
+          ],
+          "how": [
+            "Prompts'u açın",
+            "Bir prompt açın",
+            "Yanıtı ve devam aramalarını okuyun"
+          ]
         },
         "data_prompts": {
           "title": "Yüksek değerli prompt önerilerini takip edin",
@@ -4460,31 +4475,48 @@
           "summary": "Bahsedilmeler ve ton.",
           "open": "Bahsedilmeler'i açın",
           "doneWhen": "Sayfa açıldı",
-          "why": ["Yapay zekanın sizden ne sıklıkla ve hangi tonda bahsettiği."],
-          "how": ["Bahsedilmeler'i açın", "Payınızı ve duyarlılığınızı kontrol edin"]
+          "why": [
+            "Yapay zekanın sizden ne sıklıkla ve hangi tonda bahsettiği."
+          ],
+          "how": [
+            "Bahsedilmeler'i açın",
+            "Payınızı ve duyarlılığınızı kontrol edin"
+          ]
         },
         "citations": {
           "title": "Yapay zekanın kimden alıntı yaptığını görün",
           "summary": "Yapay zekanın kaynak olarak kullandığı sayfalar ve siteler.",
           "open": "Atıflar'ı Aç",
           "doneWhen": "Sayfa açıldı",
-          "why": ["Yapay zekanın güvendiği kaynaklar. Listelenmeniz gereken yerler."],
-          "how": ["Atıflar'ı Aç", "Yapay zekanın en çok hangi sitelerden alıntı yaptığını görün"]
+          "why": [
+            "Yapay zekanın güvendiği kaynaklar. Listelenmeniz gereken yerler."
+          ],
+          "how": [
+            "Atıflar'ı Aç",
+            "Yapay zekanın en çok hangi sitelerden alıntı yaptığını görün"
+          ]
         },
         "traffic": {
           "title": "Yapay zekadan gelen ziyaretleri görün",
           "summary": "Hangi platformlar hangi sayfalara ziyaretçi gönderiyor.",
           "open": "AI Trafik ve Gelir'i Aç",
           "doneWhen": "Sayfa açıldı",
-          "why": ["Hangi yapay zeka platformlarının hangi sayfalara ziyaretçi gönderdiği."],
-          "how": ["AI Trafik ve Gelir'i Aç", "En popüler sayfalarınızı kontrol edin"]
+          "why": [
+            "Hangi yapay zeka platformlarının hangi sayfalara ziyaretçi gönderdiği."
+          ],
+          "how": [
+            "AI Trafik ve Gelir'i Aç",
+            "En popüler sayfalarınızı kontrol edin"
+          ]
         },
         "pick_content": {
           "title": "Önerilerden içerik seçin",
           "summary": "1–3 öneri seçin.",
           "open": "İçerik'i Aç",
           "doneWhen": "1 öneri seçildi",
-          "why": ["Öneriler, prompt'larınızdan ve aramalarınızdan oluşturulur."],
+          "why": [
+            "Öneriler, prompt'larınızdan ve aramalarınızdan oluşturulur."
+          ],
           "how": [
             "İçerik'i Aç",
             "1–3 öneri seçin: bunları inceleyin, bir brief oluşturun veya Aksiyon Merkezi'ne gönderin"
@@ -4495,7 +4527,9 @@
           "summary": "İçerik Planınızın ilk sıraya koyduğu yeni sayfayı başlatın.",
           "open": "Planı Aç",
           "doneWhen": "Yeni bir sayfa hazır veya yayınlandı olarak işaretlendiğinde ya da CMS'inize gönderildiğinde",
-          "why": ["İçerik, daha fazla yanıtta görünmenin temel yoludur."],
+          "why": [
+            "İçerik, daha fazla yanıtta görünmenin temel yoludur."
+          ],
           "how": [
             "Planı açın: en üstteki yeni sayfa Başlangıç'ta açılır",
             "Kimin yazacağını seçin: siz, İçerik Ajanı veya ekibiniz",
@@ -4521,8 +4555,12 @@
           "summary": "Yapay zeka aksiyonları burada görünmeye başlar.",
           "open": "Sırada ne olduğunu görün",
           "doneWhen": "Otomatik",
-          "why": ["Bundan böyle AI, sinyallerinizi burada aksiyonlara dönüştürür."],
-          "how": ["Aksiyon Merkezi'ni her hafta kontrol etmeye devam edin"]
+          "why": [
+            "Bundan böyle AI, sinyallerinizi burada aksiyonlara dönüştürür."
+          ],
+          "how": [
+            "Aksiyon Merkezi'ni her hafta kontrol etmeye devam edin"
+          ]
         }
       },
       "panel": {
@@ -28854,6 +28892,10 @@
         "trial_tips": {
           "name": "Deneme ipuçları",
           "description": "Ücretsiz denemeniz sırasında kendi verilerinizden fikirler içeren birkaç e-posta; örneğin 100 Prompt fikriniz."
+        },
+        "creators_week": {
+          "name": "Takip ettiğiniz influencerlardan yeni",
+          "description": "Yeni içeriği AI cevaplarında kaynak gösterilen, takip ettiğiniz kişiler ve topluluklar. Pazartesi günleri."
         }
       },
       "links": {
@@ -33665,8 +33707,10 @@
         "busy_simulation": "Bu marka için müşteri simülasyonu çalışıyor. Bitince yeniden deneyin.",
         "invalid_email": "Geçerli bir e-posta adresi girin.",
         "already_invited": "Bu adrese gönderilmiş bekleyen bir davet var.",
-        "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder."
-      }
+        "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder.",
+        "already_member": "Bu kişi zaten bu hesapta."
+      },
+      "inviteMoreBody": "Davet ettiğiniz kişi, hesaptakilerin yanında bu hesabın bir yöneticisi olur."
     },
     "access": {
       "title": "Bu hesap neler yapabilir?",
@@ -33687,7 +33731,7 @@
         "addedPrompts": "Eklenen prompt",
         "promptSuggestions": "Prompt önerisi",
         "contentSuggestions": "İçerik önerisi",
-        "contents": "Yazılan içerik",
+        "contents": "Yazılan veya optimize edilen içerik",
         "audits": "Sayfa denetimi",
         "chatQuestions": "Chat sorusu",
         "aiUsd": "Yapay zekâ maliyet sınırı ($)",
@@ -33753,7 +33797,9 @@
       "simulationPaying": "Müşteri Simülasyonu’nu açtı, ödeme yapıyor: ayda {count, number} prompt",
       "simulationFree": "Müşteri Simülasyonu’nu {date} tarihine kadar ücretsiz açtı: toplam {count, number} prompt",
       "simulationTry": "Müşteri Simülasyonu için bir kerelik {count, number} deneme promptu verildi",
-      "simulationDeal": "Müşteri Simülasyonu’nda yeniden ödenen anlaşmadaki sayı geçerli: {count, plural, =0 {dahil değil} other {ayda {count, number} prompt}}"
+      "simulationDeal": "Müşteri Simülasyonu’nda yeniden ödenen anlaşmadaki sayı geçerli: {count, plural, =0 {dahil değil} other {ayda {count, number} prompt}}",
+      "memberInvited": "Yönetici davet edildi",
+      "memberRemoved": "{person} hesaptan çıkarıldı"
     },
     "offer": {
       "title": "Satın alabileceği planlar",
@@ -33815,6 +33861,29 @@
       "dealWithout": "Ödenen anlaşmada kaç prompt simüle edilebileceği yazmıyor. “Ödeme yapıyor”u seçip bir sayı girin.",
       "noteDeal": "Ödenen anlaşmadaki sayı. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur.",
       "noteRights": "Yukarıdaki deneme haklarından gelir: bütün deneme içindir, yenilenmez. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur."
+    },
+    "members": {
+      "title": "Kişiler",
+      "remove": "Çıkar",
+      "removeLabel": "{person} kişisini çıkar",
+      "removeTitle": "{person}, {account} hesabından çıkarılsın mı?",
+      "removeBody": "Erişimi hemen kapanır. API anahtarları, bağladığı uygulamalar ve gönderdiği davetler geçersiz olur. Kendi girişi silinmez.",
+      "takenOver": "Girişi başkasının eline geçtiyse ekipten webhook ve entegrasyon anahtarlarını yenilemesini, paylaşılan bağlantıları da kapatmasını isteyin.",
+      "lastAdmin": "Bu kişi hesabın tek yöneticisi. Ardından bu sayfadan yeni bir yönetici davet edin.",
+      "companySignIn": "Bu hesap şirket girişi kullanıyor. Kişiyi oradan da çıkarın, yoksa yeniden girebilir.",
+      "typePerson": "Onaylamak için {person} yazın",
+      "done": "{person} çıkarıldı.",
+      "waiting": "Davet bekliyor",
+      "cancelInvite": "İptal et",
+      "cancelInviteLabel": "{person} davetini iptal et",
+      "inviteCanceled": "{person} daveti iptal edildi.",
+      "inviteGone": "Bu davet artık beklemiyor.",
+      "refused": {
+        "invalid": "Alanları kontrol edip yeniden deneyin.",
+        "not_found": "Bu kişi artık bu hesapta değil.",
+        "self": "Kendinizi buradan çıkaramazsınız.",
+        "mismatch": "Yazdığınız eşleşmiyor."
+      }
     }
   },
   "staffTrackingHealth": {
@@ -35814,7 +35883,8 @@
       "reports": "Ekibinize ya da müşterinize ne gönderiyorsunuz?",
       "mcp": "Ansvisor'ı ChatGPT ya da Claude içinde nasıl kullanırsınız?",
       "settings": "Kim neyi görür, neler bağlı?",
-      "setup": "Ansvisor'dan en çok verimi almak için neleri bağlamalı ve doldurmalısınız?"
+      "setup": "Ansvisor'dan en çok verimi almak için neleri bağlamalı ve doldurmalısınız?",
+      "influencers": "Kiminle çalışmalısınız?"
     },
     "rows": {
       "home": {
@@ -35966,6 +36036,9 @@
       },
       "sApi": {
         "see": "API ve bağlı AI uygulamaları için anahtarlar."
+      },
+      "influencers": {
+        "see": "AI'ın kaynak gösterdiği kişiler ve topluluklar."
       }
     },
     "roles": {
@@ -38678,6 +38751,20 @@
         "s2": "ChatGPT Ads Manager’dan aldığınız anahtarı yapıştırın. Hesabınızı yalnızca okuruz.",
         "s3": "30 ya da 90 günlük harcama, tıklama ve dönüşümler için <b>{adCampaigns}</b> sekmesini açın.",
         "why": "Reklam harcamanız, para ödemeden kazandığınız yanıtların yanında durur."
+      },
+      "infFind": {
+        "title": "AI'ın zaten kaynak gösterdiği kişileri bulun",
+        "s1": "<b>{infGap}</b> düğmesine tıklayın: onları kaynak gösteren cevaplarda rakibiniz sizden çok geçiyor.",
+        "s2": "<b>{infOpen}</b> düğmesine tıklayıp AI'ın neyi kaynak gösterdiğini okuyun.",
+        "s3": "<b>{infFollow}</b> düğmesine tıklayıp takibe alın.",
+        "why": "AI'ın zaten okuduğu kişilere yazarsınız."
+      },
+      "infWrite": {
+        "title": "Takip ettiğiniz birine yazın",
+        "s1": "<b>{infFollowing}</b> sekmesine, sonra <b>{infOpen}</b> düğmesine tıklayın.",
+        "s2": "Taslağı düzenleyin, <b>{infCopy}</b> düğmesine tıklayın ve kişinin kendi sayfasından gönderin.",
+        "s3": "<b>{infContact}</b> sekmesinde <b>{infWrote}</b> düğmesine tıklayın.",
+        "why": "Kime yazıldığını bütün ekip görür."
       }
     },
     "walk": {
@@ -39091,6 +39178,169 @@
         "last": "En az bir adres kalmalı.",
         "failed": "Kaydedilemedi. Yeniden deneyin."
       }
+    }
+  },
+  "creators": {
+    "title": "Influencerlar",
+    "subtitle": "AI'ın kaynak gösterdiği kişileri bulun, takip edin, iletişime geçin.",
+    "views": {
+      "discover": "Keşfet",
+      "following": "Takip",
+      "contact": "İletişim",
+      "results": "Sonuç"
+    },
+    "loadFailed": "Influencerlar yüklenemedi.",
+    "retry": "Tekrar dene",
+    "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
+    "figures": {
+      "all": "kişi ve topluluk AI cevaplarında kaynak",
+      "gap": "tanesinde rakibiniz önde",
+      "tells": "kişi sizi zaten anlatıyor"
+    },
+    "filters": {
+      "label": "Filtre",
+      "all": "Tümü",
+      "gap": "Rakip var, siz yoksunuz",
+      "rising": "Yükselenler",
+      "tells": "Sizi zaten anlatanlar"
+    },
+    "search": "Kişi ya da konu ara",
+    "channels": {
+      "label": "Platform",
+      "all": "Tümü",
+      "more": "Diğer",
+      "none": "Henüz kaynak gösterilmeyenler: {names}."
+    },
+    "table": {
+      "who": "Kişi ya da topluluk",
+      "answers": "Cevap",
+      "together": "Aynı cevaplarda",
+      "change": "Son 30 gün",
+      "changeHint": "Onu kaynak gösteren cevaplar, önceki 30 günle karşılaştırılır.",
+      "inPrompts": "{count, plural, one {# promptta} other {# promptta}}",
+      "you": "Siz {count}",
+      "new": "Yeni",
+      "up": "Artış %{percent}",
+      "down": "Düşüş %{percent}",
+      "flat": "Değişmedi"
+    },
+    "kinds": {
+      "community": "Topluluk",
+      "question": "Soru",
+      "post": "Paylaşım"
+    },
+    "follow": "Takip et",
+    "followed": "Takipte",
+    "followName": "Takip et: {name}",
+    "unfollowName": "Takibi bırak: {name}",
+    "open": "Aç",
+    "openName": "Aç: {name}",
+    "followedToast": "{name} takibe alındı.",
+    "showAll": "Tümünü gör ({count})",
+    "showLess": "Daralt",
+    "footnote": "Takip ettiğiniz promptların son 30 günlük cevaplarından okunur. E-posta ve ücret bilgisi toplanmaz.",
+    "none": {
+      "title": "Henüz gösterilecek kimse yok",
+      "body": "AI cevapları promptlarınızda birini kaynak gösterince kişiler ve topluluklar burada görünür.",
+      "filter": "Bu filtrede kimse yok.",
+      "following": "Henüz kimseyi takip etmiyorsunuz. Keşfet'te birinin yıldızına basın.",
+      "results": "Henüz yayında olan yok. Birinin durumunu \"Yayında\" yapınca karşılaştırma başlar."
+    },
+    "person": {
+      "summary": "{prompts, plural, one {# promptta} other {# promptta}} {answers, plural, one {# cevapta} other {# cevapta}} kaynak",
+      "quiet": "Bu 30 günde kaynak gösterilmedi",
+      "why": {
+        "person": "Neden bu kişi?",
+        "community": "Neden bu topluluk?",
+        "question": "Neden bu soru?",
+        "post": "Neden bu paylaşım?"
+      },
+      "tells": "Sizi zaten anlatıyor. Teşekkür edip yeni bir içerik önerebilirsiniz.",
+      "absent": "Kaynak gösterildiği {answers} cevapta siz hiç yoksunuz. {rival} {count} cevapta var.",
+      "present": "Kaynak gösterildiği {answers} cevabın {named} tanesinde varsınız. {rival} {count} cevapta var.",
+      "noRival": "Kaynak gösterildiği {answers} cevabın {named} tanesinde varsınız.",
+      "noAccount": "Hesap adı elimizdeki veride yok; paylaşımı açınca görürsünüz.",
+      "join": "Burada tek bir kişiye yazılmaz, konuşmaya katılınır.",
+      "items": "AI'ın kaynak gösterdikleri ({count})",
+      "cited": "{count, plural, one {# cevapta} other {# cevapta}} kaynak",
+      "prompts": "Hangi promptlarda çıktı? ({count})",
+      "answers": "{count, plural, one {# cevap} other {# cevap}}",
+      "detailFailed": "Kaynak gösterilen içerikler yüklenemedi.",
+      "other": "Başka hesabı",
+      "otherHint": "Aynı kişinin başka bir hesabını birleştirin.",
+      "otherJoined": "Birleştirildi: {names}",
+      "joinAction": "Birleştir",
+      "splitAction": "Ayır: {name}",
+      "joinSearch": "Hesap ara",
+      "joinNone": "Eşleşen hesap yok.",
+      "joined": "Hesaplar birleştirildi.",
+      "separated": "Hesaplar ayrıldı.",
+      "draft": "Mesaj taslağı",
+      "reply": "Cevap taslağı",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "draftHint": "Ansvisor mesaj göndermez; kişinin kendi sayfasından siz yazarsınız. Ücretli iş birliğinde içerikte reklam ibaresi gerekir.",
+      "replyHint": "Ansvisor paylaşım yapmaz. Önce topluluğun kurallarını okuyun, markadan olduğunuzu açıkça yazın.",
+      "stage": "Durum",
+      "liveOn": "Yayın günü",
+      "note": "Ekibiniz için not ekleyin",
+      "followFirst": "Durum ve not için önce takip edin."
+    },
+    "stages": {
+      "following": "Takipte",
+      "contacted": "Yazıldı",
+      "replied": "Cevap verdi",
+      "agreed": "Anlaştık",
+      "live": "Yayında"
+    },
+    "next": {
+      "contacted": "Yazdım",
+      "replied": "Cevap geldi",
+      "agreed": "Anlaştık",
+      "live": "Yayında"
+    },
+    "message": {
+      "hello": "Merhaba {name},",
+      "helloPlain": "Merhaba,",
+      "liked": "\"{title}\" içeriğinizi beğendik.",
+      "evidence": "AI'ın verdiği cevapları takip ediyoruz: \"{prompt}\" sorusunda son 30 günde {count, plural, one {# cevap} other {# cevap}} sizi kaynak gösterdi.",
+      "who": "Biz {brand} ekibiyiz.",
+      "thanks": "Bizden bahsettiğiniz için teşekkür ederiz. Birlikte yeni bir şey yapmak ister misiniz?",
+      "ask": "Ürünümüzü deneyip düşüncelerinizi yazmak ister misiniz?",
+      "close": "Uygunsa ayrıntıları paylaşalım.",
+      "bye": "Sevgiler,",
+      "reply": "Merhaba, baştan söyleyelim: {brand} ekibindeniz.",
+      "replyBody": "\"{title}\" konusunda:",
+      "replyEnd": "Kendi ürünümüzün artılarını ve eksilerini de paylaşabiliriz. Sorularınızı buradan yanıtlarız."
+    },
+    "news": {
+      "week": "Son 7 günde {count, plural, one {# cevap} other {# cevap}} onu kaynak gösterdi, önceki 7 günde {before}.",
+      "quiet": "Son iki haftada kaynak gösterilmedi."
+    },
+    "board": {
+      "empty": "Kimse yok",
+      "answers": "{channel}, {count, plural, one {# cevap} other {# cevap}}"
+    },
+    "results": {
+      "published": "{name} · yayın günü {date}",
+      "noDay": "{name}: karşılaştırma için yayın gününü seçin.",
+      "up": "Onu kaynak gösteren cevaplarda adınızın geçme oranı %{before} iken %{after} oldu.",
+      "early": "Karşılaştırmak için henüz yeterli cevap yok.",
+      "before": "Önceki 3 hafta",
+      "after": "{days, plural, one {Sonraki ilk gün} other {Sonraki # gün}}",
+      "count": "%{percent} · {answers} cevabın {named} tanesi",
+      "note": "Aynı promptlar karşılaştırılır. Artış, içerikten geldiğinin kanıtı değildir; yayından sonra ne değiştiğini gösterir."
+    },
+    "monday": {
+      "on": "Takip ettiğiniz birinin yeni içeriği kaynak gösterilince pazartesi mailinizde görürsünüz.",
+      "off": "Takip ettiğiniz birinin yeni içeriği kaynak gösterilince pazartesi mailinizde haber verelim.",
+      "turnOn": "Haber ver",
+      "settings": "Bildirim ayarları",
+      "saved": "Açıldı. Pazartesi özetinizde gelecek."
+    },
+    "naming": {
+      "text": "{count, plural, one {# YouTube videosunun} other {# YouTube videosunun}} hangi kanala ait olduğu hâlâ okunuyor. O zamana kadar her biri ayrı sayılır; sayılar azalabilir.",
+      "refresh": "Yenile"
     }
   }
 }

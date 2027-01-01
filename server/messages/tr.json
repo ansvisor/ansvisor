@@ -264,7 +264,10 @@
           "reached": "Ulaşıldı",
           "ended": "Süre doldu"
         }
-      }
+      },
+      "creators": "Takip ettiklerinizden AI cevaplarında yeni: {names}.",
+      "creatorsTitle": "Takip ettiklerinizden AI cevaplarında yeni: {name}, “{title}”.",
+      "creatorsOpen": "Bunları görün"
     },
     "changeAlerts": {
       "subject": "{brand}: AI yanıtlarında {count, plural, one {# keskin değişim} other {# keskin değişim}}",

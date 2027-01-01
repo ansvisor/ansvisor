@@ -264,7 +264,10 @@
           "reached": "已达成",
           "ended": "已到期"
         }
-      }
+      },
+      "creators": "您关注的人在 AI 回答中有新内容：{names}。",
+      "creatorsTitle": "您关注的人在 AI 回答中有新内容：{name}，“{title}”。",
+      "creatorsOpen": "查看"
     },
     "changeAlerts": {
       "subject": "{brand}：AI 回答中有 {count, plural, other {# 项}}显著变化",

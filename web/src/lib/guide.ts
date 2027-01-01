@@ -32,6 +32,7 @@ export type GuideAreaId =
   | 'dashboards'
   | 'action-center'
   | 'content'
+  | 'influencers'
   | 'audit'
   | 'reports'
   | 'mcp'
@@ -113,6 +114,7 @@ const OWN_ROWS: Partial<Record<GuideAreaId, GuideRow[]>> = {
   ],
   simulation: [{ id: 'simulation', label: 'nav.simulation', href: '/dashboard/simulation' }],
   ads: [{ id: 'ads', label: 'nav.ads', href: '/dashboard/ads' }],
+  influencers: [{ id: 'influencers', label: 'nav.influencers', href: '/dashboard/influencers' }],
   dashboards: [{ id: 'dashboards', label: 'nav.dashboards', href: '/dashboard/dashboards' }],
   reports: [
     { id: 'generated', label: 'reports.tabs.generated', href: '/dashboard/reports' },
@@ -178,6 +180,7 @@ const AREAS: Record<string, { id: GuideAreaId; label: string; docs?: string }> =
     docs: 'action-center',
   },
   '/dashboard/content': { id: 'content', label: 'nav.content', docs: 'content-editor' },
+  '/dashboard/influencers': { id: 'influencers', label: 'nav.influencers' },
   '/dashboard/audit': { id: 'audit', label: 'nav.audit', docs: 'site-audit' },
   '/dashboard/reports': { id: 'reports', label: 'nav.reports', docs: 'reports' },
 };

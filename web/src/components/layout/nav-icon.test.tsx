@@ -70,6 +70,7 @@ const MAIN_ITEMS = [
   ['Chat', 'twinkle'],
   ['Action Center', 'pulse'],
   ['Content', 'write'],
+  ['Influencers', 'nudge'],
   ['Site Audit', 'swing'],
   ['Customer Simulation', 'nudge'],
   ['Prompts', 'turn'],

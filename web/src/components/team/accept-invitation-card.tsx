@@ -88,7 +88,7 @@ export function AcceptInvitationCard({
       }
 
       toast.success(t('welcome', { organization: organizationName }));
-      router.push('/dashboard');
+      router.push(result.start ?? '/dashboard');
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('failed'));

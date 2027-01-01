@@ -668,7 +668,7 @@
         "addedPrompts": "Prompts adicionados",
         "promptSuggestions": "Sugestões de prompts",
         "contentSuggestions": "Sugestões de conteúdo",
-        "contents": "Conteúdos escritos",
+        "contents": "Conteúdos escritos ou otimizados",
         "audits": "Auditorias de página",
         "chatQuestions": "Perguntas no Chat",
         "simulatedPrompts": "Prompts simulados"
@@ -916,7 +916,8 @@
       "startSimulation": "Iniciar uma simulação exige um plano",
       "changeCustomers": "Mudar os clientes exige um plano",
       "askForMore": "Pedir mais exige um plano",
-      "saveTry": "Salvar um teste exige um plano"
+      "saveTry": "Salvar um teste exige um plano",
+      "followCreators": "Seguir influenciadores requer um plano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} por mês, faturado anualmente",
@@ -1168,7 +1169,6 @@
   "demo": {
     "band": {
       "title": "Estes são dados de exemplo. Experimente na sua própria marca.",
-      "titleFor": "Estes são dados de exemplo. Experimente em <b>{ownBrand}</b>.",
       "offer": "{offer, select, both {{days} dias grátis · depois 50% de desconto no primeiro mês} trial {{days} dias grátis} discount {50% de desconto no primeiro mês} other {Escolha um plano para usar na sua própria marca.}}",
       "titlePlanActive": "Estes são dados de exemplo. Nada aqui é executado nem usa IA.",
       "startTrial": "Iniciar teste grátis",
@@ -1400,7 +1400,8 @@
     "expandRail": "Expandir o menu do Ansvisor",
     "collapseRail": "Recolher o menu do Ansvisor",
     "railTip": "Ansvisor · passe o cursor ou clique para expandir",
-    "contentFaqs": "FAQs"
+    "contentFaqs": "FAQs",
+    "influencers": "Influenciadores"
   },
   "commandPalette": {
     "title": "Ir para",
@@ -4445,7 +4446,9 @@
           "summary": "Respostas e buscas de acompanhamento, por prompt.",
           "open": "Abrir Prompts",
           "doneWhen": "Página aberta",
-          "why": ["Veja exatamente o que a IA diz aos seus compradores."],
+          "why": [
+            "Veja exatamente o que a IA diz aos seus compradores."
+          ],
           "how": [
             "Abra Prompts",
             "Abra um prompt",
@@ -4472,31 +4475,48 @@
           "summary": "Menções e tom.",
           "open": "Abrir Menções",
           "doneWhen": "Página aberta",
-          "why": ["Com que frequência a IA menciona você e em qual tom."],
-          "how": ["Abra Menções", "Verifique sua participação e sentimento"]
+          "why": [
+            "Com que frequência a IA menciona você e em qual tom."
+          ],
+          "how": [
+            "Abra Menções",
+            "Verifique sua participação e sentimento"
+          ]
         },
         "citations": {
           "title": "Veja quem a IA cita",
           "summary": "As páginas e sites que a IA usa como fontes.",
           "open": "Abrir Citações",
           "doneWhen": "Página aberta",
-          "why": ["As fontes em que a IA confia. Onde você deveria aparecer."],
-          "how": ["Abra Citações", "Veja quais sites a IA mais cita"]
+          "why": [
+            "As fontes em que a IA confia. Onde você deveria aparecer."
+          ],
+          "how": [
+            "Abra Citações",
+            "Veja quais sites a IA mais cita"
+          ]
         },
         "traffic": {
           "title": "Veja as visitas vindas de IA",
           "summary": "Quais plataformas enviam visitantes e para quais páginas.",
           "open": "Abrir Tráfego de IA",
           "doneWhen": "Página aberta",
-          "why": ["Quais plataformas de IA enviam visitantes e para quais páginas."],
-          "how": ["Abra o Tráfego de IA", "Verifique suas principais páginas"]
+          "why": [
+            "Quais plataformas de IA enviam visitantes e para quais páginas."
+          ],
+          "how": [
+            "Abra o Tráfego de IA",
+            "Verifique suas principais páginas"
+          ]
         },
         "pick_content": {
           "title": "Escolha conteúdos a partir das sugestões",
           "summary": "Escolha de 1 a 3 sugestões.",
           "open": "Abrir Conteúdo",
           "doneWhen": "1 sugestão escolhida",
-          "why": ["As sugestões são criadas a partir dos seus Prompts e pesquisas."],
+          "why": [
+            "As sugestões são criadas a partir dos seus Prompts e pesquisas."
+          ],
           "how": [
             "Abra Conteúdo",
             "Escolha de 1 a 3 sugestões: revise-as, crie um briefing ou envie-as para a Central de ações"
@@ -4507,7 +4527,9 @@
           "summary": "Inicie a nova página mais bem classificada no seu Plano de Conteúdo.",
           "open": "Abrir o Plano",
           "doneWhen": "Uma nova página marcada como pronta ou publicada, ou enviada para o seu CMS",
-          "why": ["O Conteúdo é a principal maneira de aparecer em mais respostas."],
+          "why": [
+            "O Conteúdo é a principal maneira de aparecer em mais respostas."
+          ],
           "how": [
             "Abra o Plano: sua principal nova página será aberta em Iniciar",
             "Escolha quem vai escrever: você, o Agente de Conteúdo ou sua equipe",
@@ -4519,7 +4541,9 @@
           "summary": "Melhore a página que seu Plano de Conteúdo classifica em primeiro lugar para otimizar.",
           "open": "Abrir o Plano",
           "doneWhen": "Uma página otimizada marcada como pronta ou publicada, ou uma página auditada",
-          "why": ["Pequenos ajustes em páginas que a IA já lê podem trazer resultados rápidos."],
+          "why": [
+            "Pequenos ajustes em páginas que a IA já lê podem trazer resultados rápidos."
+          ],
           "how": [
             "Abra o Plano: a principal página a otimizar abre em Início",
             "Melhore-a no editor, com suas regras e fontes",
@@ -4531,8 +4555,12 @@
           "summary": "As ações de IA começarão a aparecer aqui.",
           "open": "Veja o que vem a seguir",
           "doneWhen": "Automático",
-          "why": ["A partir de agora, a IA transforma seus sinais em ações aqui."],
-          "how": ["Continue verificando a Central de ações toda semana"]
+          "why": [
+            "A partir de agora, a IA transforma seus sinais em ações aqui."
+          ],
+          "how": [
+            "Continue verificando a Central de ações toda semana"
+          ]
         }
       },
       "panel": {
@@ -28864,6 +28892,10 @@
         "trial_tips": {
           "name": "Dicas do teste",
           "description": "Alguns e-mails durante o seu teste grátis com ideias tiradas dos seus próprios dados, como suas 100 ideias de prompts."
+        },
+        "creators_week": {
+          "name": "Novidades dos influenciadores que você segue",
+          "description": "As pessoas e comunidades que você segue cujo conteúdo novo foi citado nas respostas de IA. Às segundas-feiras."
         }
       },
       "links": {
@@ -33675,8 +33707,10 @@
         "busy_simulation": "Uma simulação de clientes está rodando para esta marca. Tente de novo quando terminar.",
         "invalid_email": "Informe um e-mail válido.",
         "already_invited": "Já há um convite pendente para este endereço.",
-        "has_members": "Já há alguém nesta conta. Essa pessoa convida os outros."
-      }
+        "has_members": "Já há alguém nesta conta. Essa pessoa convida os outros.",
+        "already_member": "Esta pessoa já está na conta."
+      },
+      "inviteMoreBody": "A pessoa convidada vira administradora desta conta, junto com quem já está nela."
     },
     "access": {
       "title": "O que esta conta pode fazer",
@@ -33697,7 +33731,7 @@
         "addedPrompts": "Prompts adicionados",
         "promptSuggestions": "Sugestões de prompts",
         "contentSuggestions": "Sugestões de conteúdo",
-        "contents": "Conteúdos escritos",
+        "contents": "Conteúdos escritos ou otimizados",
         "audits": "Auditorias de páginas",
         "chatQuestions": "Perguntas no chat",
         "aiUsd": "Limite de custo de IA ($)",
@@ -33763,7 +33797,9 @@
       "simulationPaying": "Abriu a Simulação de clientes, pagante: {count, number} prompts por mês",
       "simulationFree": "Abriu a Simulação de clientes grátis até {date}: {count, number} prompts no total",
       "simulationTry": "Simulação de clientes: {count, number} prompts para testar, uma única vez",
-      "simulationDeal": "A Simulação de clientes voltou ao número do acordo pago: {count, plural, =0 {não incluída} other {{count, number} prompts por mês}}"
+      "simulationDeal": "A Simulação de clientes voltou ao número do acordo pago: {count, plural, =0 {não incluída} other {{count, number} prompts por mês}}",
+      "memberInvited": "Administrador convidado",
+      "memberRemoved": "{person} removido(a) da conta"
     },
     "offer": {
       "title": "Planos que pode comprar",
@@ -33825,6 +33861,29 @@
       "dealWithout": "O acordo pago não diz quantos prompts pode simular. Escolha “Pagante” e informe um número.",
       "noteDeal": "O número do acordo pago. Outra escolha aqui o substitui até você escolher esta de novo.",
       "noteRights": "Vem dos direitos de teste acima: para o teste inteiro, uma única vez. Outra escolha aqui o substitui até você escolher esta de novo."
+    },
+    "members": {
+      "title": "Pessoas",
+      "remove": "Remover",
+      "removeLabel": "Remover {person}",
+      "removeTitle": "Remover {person} de {account}?",
+      "removeBody": "O acesso acaba na hora. As chaves de API, os apps conectados e os convites enviados por essa pessoa param de funcionar. O login dela não é excluído.",
+      "takenOver": "Se outra pessoa entrou com esse login, peça à equipe para renovar também as chaves de webhooks e integrações e desativar os links compartilhados.",
+      "lastAdmin": "Esta é a única pessoa administradora da conta. Depois, convide outra nesta página.",
+      "companySignIn": "Esta conta usa login corporativo. Remova a pessoa também por lá, ou ela pode voltar.",
+      "typePerson": "Digite {person} para confirmar",
+      "done": "{person} foi removido(a).",
+      "waiting": "Convite pendente",
+      "cancelInvite": "Cancelar",
+      "cancelInviteLabel": "Cancelar o convite para {person}",
+      "inviteCanceled": "O convite para {person} foi cancelado.",
+      "inviteGone": "Este convite não está mais pendente.",
+      "refused": {
+        "invalid": "Confira os campos e tente de novo.",
+        "not_found": "Esta pessoa não está mais nesta conta.",
+        "self": "Você não pode remover a si mesmo aqui.",
+        "mismatch": "O texto não confere."
+      }
     }
   },
   "staffTrackingHealth": {
@@ -35824,7 +35883,8 @@
       "reports": "O que você envia para sua equipe ou cliente?",
       "mcp": "Como usar o Ansvisor no ChatGPT ou no Claude?",
       "settings": "Quem vê o quê, e o que está conectado?",
-      "setup": "O que conectar e preencher para aproveitar o Ansvisor ao máximo?"
+      "setup": "O que conectar e preencher para aproveitar o Ansvisor ao máximo?",
+      "influencers": "Com quem você deve trabalhar?"
     },
     "rows": {
       "home": {
@@ -35976,6 +36036,9 @@
       },
       "sApi": {
         "see": "Chaves para a API e os apps de IA conectados."
+      },
+      "influencers": {
+        "see": "As pessoas e comunidades que a IA cita."
       }
     },
     "roles": {
@@ -38688,6 +38751,20 @@
         "s2": "Cole a chave do ChatGPT Ads Manager. Nós apenas lemos sua conta.",
         "s3": "Abra <b>{adCampaigns}</b> para ver gasto, cliques e conversões em 30 ou 90 dias.",
         "why": "O gasto com anúncios fica ao lado das respostas que você conquista sem pagar."
+      },
+      "infFind": {
+        "title": "Encontre pessoas que a IA já cita",
+        "s1": "Clique em <b>{infGap}</b>: nas respostas que as citam, um concorrente aparece mais do que você.",
+        "s2": "Clique em <b>{infOpen}</b> para ler o que a IA cita.",
+        "s3": "Clique em <b>{infFollow}</b> para ficar de olho nelas.",
+        "why": "Você escreve para pessoas que a IA já lê."
+      },
+      "infWrite": {
+        "title": "Escreva para alguém que você segue",
+        "s1": "Clique em <b>{infFollowing}</b> e depois em <b>{infOpen}</b>.",
+        "s2": "Edite o rascunho, clique em <b>{infCopy}</b> e envie pela página da pessoa.",
+        "s3": "Em <b>{infContact}</b>, clique em <b>{infWrote}</b>.",
+        "why": "A equipe toda vê para quem já se escreveu."
       }
     },
     "walk": {
@@ -39101,6 +39178,169 @@
         "last": "Pelo menos um endereço precisa ficar.",
         "failed": "Não foi possível salvar. Tente de novo."
       }
+    }
+  },
+  "creators": {
+    "title": "Influenciadores",
+    "subtitle": "Encontre as pessoas que a IA cita, siga e entre em contato.",
+    "views": {
+      "discover": "Descobrir",
+      "following": "Seguindo",
+      "contact": "Contato",
+      "results": "Resultados"
+    },
+    "loadFailed": "Não foi possível carregar os influenciadores.",
+    "retry": "Tentar novamente",
+    "saveFailed": "Não foi possível salvar. Tente novamente.",
+    "figures": {
+      "all": "pessoas e comunidades citadas em respostas de IA",
+      "gap": "em que um concorrente está à sua frente",
+      "tells": "já falam de você"
+    },
+    "filters": {
+      "label": "Filtro",
+      "all": "Todos",
+      "gap": "Concorrente sim, você não",
+      "rising": "Em alta",
+      "tells": "Já falam de você"
+    },
+    "search": "Buscar uma pessoa ou um tema",
+    "channels": {
+      "label": "Plataforma",
+      "all": "Todas",
+      "more": "Outras",
+      "none": "Ainda não citadas: {names}."
+    },
+    "table": {
+      "who": "Pessoa ou comunidade",
+      "answers": "Respostas",
+      "together": "Nas mesmas respostas",
+      "change": "Últimos 30 dias",
+      "changeHint": "Respostas que os citam, em comparação com os 30 dias anteriores.",
+      "inPrompts": "em {count, plural, one {# prompt} other {# prompts}}",
+      "you": "Você {count}",
+      "new": "Novo",
+      "up": "Alta de {percent}%",
+      "down": "Queda de {percent}%",
+      "flat": "Sem mudança"
+    },
+    "kinds": {
+      "community": "Comunidade",
+      "question": "Pergunta",
+      "post": "Post"
+    },
+    "follow": "Seguir",
+    "followed": "Seguindo",
+    "followName": "Seguir {name}",
+    "unfollowName": "Deixar de seguir {name}",
+    "open": "Abrir",
+    "openName": "Abrir {name}",
+    "followedToast": "Agora você segue {name}.",
+    "showAll": "Mostrar todos ({count})",
+    "showLess": "Mostrar menos",
+    "footnote": "Dados dos últimos 30 dias de respostas aos prompts que você monitora. Não coletamos endereços de e-mail nem preços.",
+    "none": {
+      "title": "Ninguém para mostrar ainda",
+      "body": "Pessoas e comunidades aparecem aqui quando as respostas de IA aos seus prompts as citam.",
+      "filter": "Ninguém corresponde a este filtro.",
+      "following": "Você ainda não segue ninguém. Marque alguém com a estrela em Descobrir.",
+      "results": "Nenhum conteúdo publicado ainda. Mude a etapa de alguém para Publicado e a comparação começa."
+    },
+    "person": {
+      "summary": "Citado em {answers, plural, one {# resposta} other {# respostas}} a {prompts, plural, one {# prompt} other {# prompts}}",
+      "quiet": "Não citado nestes 30 dias",
+      "why": {
+        "person": "Por que esta pessoa?",
+        "community": "Por que esta comunidade?",
+        "question": "Por que esta pergunta?",
+        "post": "Por que este post?"
+      },
+      "tells": "Já falam de você. Agradeça e sugira algo novo.",
+      "absent": "Você não está em nenhuma das {answers} respostas que citam esta fonte. {rival} está em {count}.",
+      "present": "Você está em {named} das {answers} respostas que citam esta fonte. {rival} está em {count}.",
+      "noRival": "Você está em {named} das {answers} respostas que citam esta fonte.",
+      "noAccount": "O endereço não diz de quem é a conta. Abra o post para ver.",
+      "join": "Aqui você não escreve para uma só pessoa: entra na conversa.",
+      "items": "O que a IA cita ({count})",
+      "cited": "Citado em {count, plural, one {# resposta} other {# respostas}}",
+      "prompts": "Prompts em que aparece ({count})",
+      "answers": "{count, plural, one {# resposta} other {# respostas}}",
+      "detailFailed": "Não foi possível carregar os detalhes das citações.",
+      "other": "Outra conta",
+      "otherHint": "Junte outra conta da mesma pessoa.",
+      "otherJoined": "Unidas: {names}",
+      "joinAction": "Juntar",
+      "splitAction": "Separar {name}",
+      "joinSearch": "Buscar uma conta",
+      "joinNone": "Nenhuma conta corresponde.",
+      "joined": "Contas unidas.",
+      "separated": "Contas separadas.",
+      "draft": "Rascunho da mensagem",
+      "reply": "Rascunho da resposta",
+      "copy": "Copiar",
+      "copied": "Copiado.",
+      "draftHint": "O Ansvisor não envia nada; você escreve pela página da própria pessoa. Conteúdo pago precisa ser marcado como publicidade.",
+      "replyHint": "O Ansvisor não publica nada. Leia antes as regras da comunidade e diga que você é da marca.",
+      "stage": "Etapa",
+      "liveOn": "Publicado em",
+      "note": "Adicione uma nota para sua equipe",
+      "followFirst": "Siga este perfil para definir uma etapa e uma nota."
+    },
+    "stages": {
+      "following": "Seguindo",
+      "contacted": "Contatado",
+      "replied": "Respondeu",
+      "agreed": "Combinado",
+      "live": "Publicado"
+    },
+    "next": {
+      "contacted": "Já escrevi",
+      "replied": "Respondeu",
+      "agreed": "Combinamos",
+      "live": "Já foi publicado"
+    },
+    "message": {
+      "hello": "Olá, {name},",
+      "helloPlain": "Olá,",
+      "liked": "Gostamos do seu conteúdo \"{title}\".",
+      "evidence": "Acompanhamos o que a IA responde: para \"{prompt}\", {count, plural, one {# resposta citou você} other {# respostas citaram você}} nos últimos 30 dias.",
+      "who": "Somos a {brand}.",
+      "thanks": "Obrigado por escrever sobre nós. Que tal fazermos algo novo juntos?",
+      "ask": "Você gostaria de testar nosso produto e escrever o que achou?",
+      "close": "Se fizer sentido para você, podemos enviar os detalhes.",
+      "bye": "Atenciosamente,",
+      "reply": "Olá, já avisando: somos da equipe da {brand}.",
+      "replyBody": "Sobre \"{title}\":",
+      "replyEnd": "Também podemos contar os prós e contras do nosso próprio produto. Perguntem o que quiserem aqui."
+    },
+    "news": {
+      "week": "{count, plural, one {# resposta com citação} other {# respostas com citação}} nos últimos 7 dias, {before} nos 7 anteriores.",
+      "quiet": "Nenhuma citação nas últimas duas semanas."
+    },
+    "board": {
+      "empty": "Ninguém",
+      "answers": "{channel}, {count, plural, one {# resposta} other {# respostas}}"
+    },
+    "results": {
+      "published": "{name} · publicado em {date}",
+      "noDay": "{name}: defina o dia da publicação para iniciar a comparação.",
+      "up": "Nas respostas que citam esta fonte, seu nome passou de {before}% para {after}%.",
+      "early": "Ainda há poucas respostas para comparar.",
+      "before": "As 3 semanas anteriores",
+      "after": "{days, plural, one {O primeiro dia depois} other {Os # dias depois}}",
+      "count": "{percent}% · {named} de {answers, plural, one {# resposta} other {# respostas}}",
+      "note": "Os mesmos prompts são comparados. Uma alta não prova que o conteúdo a causou; mostra o que mudou depois."
+    },
+    "monday": {
+      "on": "Seu e-mail de segunda avisa quando a IA cita algo novo de alguém que você segue.",
+      "off": "Receba um e-mail às segundas quando a IA citar algo novo de alguém que você segue.",
+      "turnOn": "Ativar",
+      "settings": "Configurações de notificação",
+      "saved": "Ativado. Chega no seu resumo de segunda-feira."
+    },
+    "naming": {
+      "text": "Ainda estamos lendo a que canal {count, plural, one {pertence # vídeo do YouTube} other {pertencem # vídeos do YouTube}}. Até lá, cada um conta à parte, então os números podem cair.",
+      "refresh": "Atualizar"
     }
   }
 }
