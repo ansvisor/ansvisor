@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-/** Simulation packs in the database (00837), read from the SQL. */
+/** Simulation packs in the database (00840), read from the SQL. */
 const sql = readFileSync(
   fileURLToPath(
-    new URL('../../../../supabase/migrations/00837_simulation_packs.sql', import.meta.url),
+    new URL('../../../../supabase/migrations/00840_simulation_packs.sql', import.meta.url),
   ),
   'utf8',
 )

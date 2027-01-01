@@ -27,7 +27,7 @@ import {
  *     item taken off the plan's subscription, so it isn't charged again). A
  *     part refund is left to staff.
  *   - Content packs (00546, 00749): the pack times the purchase's quantity,
- *     one purchase per size, all on one invoice. Simulation packs (00837) are
+ *     one purchase per size, all on one invoice. Simulation packs (00840) are
  *     paid the same way, in the same cart: a simulation_packs row of the
  *     pack's prompts times the quantity, valid its months from the payment. A full refund of that
  *     invoice's charge takes every one of them back.
@@ -73,7 +73,7 @@ interface PackGrant {
   grant_opportunities: number | null;
   grant_site_audits: number | null;
   multiplier: number | null;
-  /** Simulation pack (00837): the prompts it lets a workspace simulate. */
+  /** Simulation pack (00840): the prompts it lets a workspace simulate. */
   grant_simulations: number | null;
 }
 
@@ -227,7 +227,7 @@ async function grantTopUp(purchaseId: string, payment: Payment) {
   await markPaid(purchase.id, payment, null);
 }
 
-/** A paid simulation pack (00837): its prompts times the quantity, once, for its months from the payment. */
+/** A paid simulation pack (00840): its prompts times the quantity, once, for its months from the payment. */
 async function grantSimulations(purchaseId: string, payment: Payment) {
   const found = await readPurchase(purchaseId);
   if (found?.pack.kind !== 'simulations' || found.pack.grant_simulations == null) {

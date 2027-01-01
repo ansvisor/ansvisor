@@ -36,7 +36,7 @@ export function BackToSimulation({ from }: { from: PackReturn }) {
 }
 
 /**
- * Simulation packs (00837) among Billing's add-ons: what is left of the plan's
+ * Simulation packs (00840) among Billing's add-ons: what is left of the plan's
  * own number and of the packs, and the sizes to put in the cart. Starter sees
  * what Growth has instead of the sizes.
  */
