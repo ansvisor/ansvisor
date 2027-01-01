@@ -96,7 +96,15 @@ describe('the way to the model', () => {
   const failed = (status) => Object.assign(new Error('no'), { status });
   beforeEach(() => vi.stubEnv('OPENROUTER_API_KEY', 'routed'));
 
-  it('is OpenRouter with its key: the same request, nothing kept there', async () => {
+  it('is Anthropic itself with its key', async () => {
+    create.mockResolvedValue(reply());
+    await read();
+    expect(sent).toEqual(['anthropic']);
+    expect(create.mock.calls[0][0]).not.toHaveProperty('provider');
+  });
+
+  it('is OpenRouter with only its key: the same request, nothing kept there', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
     create.mockResolvedValue(reply());
     const read1 = await read();
     expect(sent).toEqual(['openrouter']);
@@ -118,22 +126,29 @@ describe('the way to the model', () => {
     });
   });
 
-  it.each([402, 401, 503])('is Anthropic itself when OpenRouter says %i', async (status) => {
-    create.mockRejectedValueOnce(failed(status)).mockResolvedValue(reply());
+  it.each([
+    [401],
+    [503],
+    // Out of credit, as Anthropic says it.
+    [400, 'Your credit balance is too low to access the API.'],
+  ])('is OpenRouter when Anthropic says %i', async (status, message) => {
+    create
+      .mockRejectedValueOnce(Object.assign(failed(status), message && { message }))
+      .mockResolvedValue(reply());
     expect((await read()).brands).toHaveLength(1);
     await read();
     // The second isn't tried the failing way first.
-    expect(sent).toEqual(['openrouter', 'anthropic', 'anthropic']);
-    expect(create.mock.calls[1][0]).not.toHaveProperty('provider');
+    expect(sent).toEqual(['anthropic', 'openrouter', 'openrouter']);
+    expect(create.mock.calls[1][0]).toHaveProperty('provider');
     vi.setSystemTime(Date.now() + 6 * 60_000);
     await read();
-    expect(sent.at(-1)).toBe('openrouter');
+    expect(sent.at(-1)).toBe('anthropic');
   });
 
   it('is the other one too for an answer that is only an error', async () => {
     create.mockResolvedValueOnce({ error: { code: 502 } }).mockResolvedValue(reply());
     await read();
-    expect(sent).toEqual(['openrouter', 'anthropic']);
+    expect(sent).toEqual(['anthropic', 'openrouter']);
   });
 
   it('stays the same for a request both would turn down, or that has to wait', async () => {
@@ -141,10 +156,10 @@ describe('the way to the model', () => {
       create.mockRejectedValueOnce(failed(status));
       await expect(read()).rejects.toMatchObject({ status });
     }
-    expect(sent).toEqual(['openrouter', 'openrouter']);
+    expect(sent).toEqual(['anthropic', 'anthropic']);
   });
 
-  it('has no other without the second key', async () => {
+  it('has no other without a second key', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', '');
     create.mockRejectedValue(failed(402));
     await expect(read()).rejects.toMatchObject({ status: 402 });
@@ -159,7 +174,7 @@ describe('the way to the model', () => {
       { modelId: 'anthropic/claude-haiku-5-5' },
     );
     expect(audience).toBeNull();
-    expect(sent).toEqual(['openrouter']);
+    expect(sent).toEqual(['anthropic']);
     expect(create.mock.calls[0][0]).toMatchObject({ max_tokens: 12_000 });
     expect(create.mock.calls[0][0]).not.toHaveProperty('thinking');
   });
