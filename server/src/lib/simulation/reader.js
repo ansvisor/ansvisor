@@ -249,6 +249,22 @@ export async function saveReader(
 }
 
 /**
+ * The own key's reader, where the workspace chose one and it can be used now;
+ * null on our model. Refused with `own_key` and `spending_limit` as below. It is
+ * all the AI agents ask before they start (agents/run.js): they have no try first.
+ *
+ * @returns {Promise<string | null>}
+ */
+export async function chooseAgentReader({ orgId }, { db = supabaseAdmin } = {}) {
+  const choice = await readChoice(db, orgId);
+  if (!choice?.own) return null;
+  const key = (await listOwnKeys(orgId, { db })).find((k) => k.provider === choice.provider);
+  if (!key || key.failure || !canReadOwnKeys()) throw refusal('own_key');
+  if ((await spentUsd(db, orgId)) >= choice.monthlyUsd) throw refusal('spending_limit', 403);
+  return readerId(choice);
+}
+
+/**
  * How a run about to start is read: null on our model, else what its set-up
  * keeps of the own one, and the prompt an open try already counted. One prompt
  * goes first with a model that has read nothing for the brand yet: refused with
@@ -262,12 +278,8 @@ export async function chooseReader(
   { orgId, brandId, prompts },
   { db = supabaseAdmin, now = Date.now() } = {},
 ) {
-  const choice = await readChoice(db, orgId);
-  if (!choice?.own) return null;
-  const key = (await listOwnKeys(orgId, { db })).find((k) => k.provider === choice.provider);
-  if (!key || key.failure || !canReadOwnKeys()) throw refusal('own_key');
-  if ((await spentUsd(db, orgId)) >= choice.monthlyUsd) throw refusal('spending_limit', 403);
-  const reader = readerId(choice);
+  const reader = await chooseAgentReader({ orgId }, { db });
+  if (!reader) return null;
   const last = await lastOwnRun(db, brandId, reader);
   if (!last && prompts.length > 1) throw refusal('try_first');
   // The rest of a try's prompts: its own is in the results too, and counted already.
@@ -354,6 +366,8 @@ export async function openReader(
     read: (job) => readAnswer(job, by('read')),
     write: (input) => writeAudience(input, by('write')),
     page: (job) => readPage(job, by('page')),
+    /** How the AI agents ask it: their searches, pages and the wording of a task. */
+    agent: by('agent'),
     /** What it spent so far, for the run's row; `more` is what came of it. */
     used: (more = {}) => ({ own_usd: spent(), own_use: { ...use, ...more } }),
     async save() {

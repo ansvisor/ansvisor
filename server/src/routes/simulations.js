@@ -1,10 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
-import { getOrgPlan } from '../lib/plan-guard.js';
-import { assertOpen } from '../lib/simulation/access.js';
-import { assertNotUsedUp, readAllowance } from '../lib/simulation/allowance.js';
+import { readAllowance } from '../lib/simulation/allowance.js';
 import { simulationEnabled } from '../lib/simulation/flag.js';
+import { changeBrand, fail, openBrand, rowId, seeBrand } from '../lib/simulation/gate.js';
 import {
   HISTORY_MOST,
   HISTORY_PAGE,
@@ -147,51 +145,6 @@ const journeyQuery = z.object({
   prompt: many(z.guid()),
   region: z.string().max(20).default(''),
 });
-
-/** A row's id from the path; one that is no uuid is no row. */
-function rowId(req) {
-  const id = z.guid().safeParse(req.params.id);
-  if (!id.success) throw Object.assign(new Error('Not found'), { code: 'not_found', status: 404 });
-  return id.data;
-}
-
-/** The person may see the brand, and its workspace may use the simulation: every route starts here. */
-async function seeBrand(req, options) {
-  const found = await assertBrandAccess(req.params.brandId, req.user.id, options);
-  await assertOpen(found.orgId);
-  return found;
-}
-
-/** The person may work on the brand, as whoever may change its prompts; its workspace in req.orgId. */
-async function openBrand(req) {
-  const { brand, orgId } = await seeBrand(req, {
-    columns: 'language, region',
-  });
-  req.role = await assertRole(
-    req.user.id,
-    MANAGER_ROLES,
-    'Only admins and managers can run a simulation.',
-    'prompts',
-  );
-  await getOrgPlan(orgId);
-  req.orgId = orgId;
-  return brand;
-}
-
-/** The same for what starts a simulation or changes one's set-up: not once the prompts to try it are used. */
-async function changeBrand(req) {
-  const brand = await openBrand(req);
-  await assertNotUsedUp(req.orgId);
-  return brand;
-}
-
-function fail(req, res, error, label) {
-  const status = error.statusCode || error.status || 500;
-  if (status >= 500) req.log.error({ err: error }, label);
-  return res
-    .status(status)
-    .json({ error: status === 500 ? 'Failed' : error.message, code: error.code });
-}
 
 router.use((req, res, next) =>
   simulationEnabled() ? next() : res.status(404).json({ error: 'Not available', code: 'off' }),

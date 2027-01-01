@@ -25,6 +25,7 @@ import shopifyFaqRoutes from './shopify-faq.js';
 import contentFaqRoutes from './content-faqs.js';
 import keywordImportRoutes from './keyword-imports.js';
 import simulationRoutes from './simulations.js';
+import simulationAgentRoutes from './simulation-agents.js';
 import purchaseRequestRoutes from './purchase-requests.js';
 import promptFillRoutes from './prompt-fills.js';
 import cmsRoutes from './cms.js';
@@ -79,6 +80,8 @@ router.use('/keyword-imports', keywordImportRoutes);
 router.use('/prompt-fills', promptFillRoutes);
 // Customer simulation, in development: not found unless SIMULATION_ENABLED is on.
 router.use('/simulations', simulationRoutes);
+// Its AI agents side: SIMULATION_AGENTS_ENABLED as well.
+router.use('/simulation-agents', simulationAgentRoutes);
 // A customer asks to buy more than the plan holds: Ansvisor's own cloud only.
 router.use('/purchase-requests', purchaseRequestRoutes);
 router.use('/cms', cmsRoutes);

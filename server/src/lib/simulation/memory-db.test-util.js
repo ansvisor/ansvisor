@@ -15,7 +15,7 @@ export function memoryDb(tables, { replaced = [], standing = [], done = {} } = {
           .flat()
           .map((row) => ({ id: `${name}-${tables[name].length}`, ...row }));
         const live = (r) => ['waiting', 'running', undefined].includes(r.status);
-        if (name === 'simulation_runs') {
+        if (['simulation_runs', 'simulation_agent_runs'].includes(name)) {
           if (tables[name].some((r) => r.brand_id === added[0].brand_id && live(r)))
             return { error: { code: '23505', message: 'duplicate' } };
           added[0].status = 'waiting';

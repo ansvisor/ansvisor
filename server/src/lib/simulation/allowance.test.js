@@ -72,6 +72,11 @@ it('settles one run’s hold only', async () => {
   ]);
 });
 
+it('keeps how many of an AI agent run’s tasks gave no result', async () => {
+  await settlePrompts({ runId: 'r1', prompts: 2, withoutResult: 1 }, { db });
+  expect(db.tables.simulation_usage[0]).toMatchObject({ prompts: 2, without_result: 1 });
+});
+
 it('counts nothing on a self-hosted server', async () => {
   cloud.on = false;
   expect(await readAllowance('o1', { db })).toBeNull();

@@ -93,17 +93,24 @@ export async function holdPrompts({ orgId, brandId, runId, prompts }, { db = sup
 
 /**
  * Sets a run's hold to the prompts that gave a result, and what its model
- * calls cost us, or spent on the workspace's own key (`own`, reader.js). Never
+ * calls cost us, or spent on the workspace's own key (`own`, reader.js). `withoutResult`: an AI agent
+ * run's tasks that gave none (00836). Never
  * throws: a hold left as it was counts by how its run ended (00823).
  */
 export async function settlePrompts(
-  { runId, prompts, costUsd = 0, own = null },
+  { runId, prompts, costUsd = 0, own = null, withoutResult },
   { db = supabaseAdmin } = {},
 ) {
   if (!isCloud()) return;
   const { error } = await db
     .from('simulation_usage')
-    .update({ prompts, cost_usd: costUsd, settled_at: new Date().toISOString(), ...own })
+    .update({
+      prompts,
+      cost_usd: costUsd,
+      settled_at: new Date().toISOString(),
+      ...own,
+      ...(withoutResult !== undefined && { without_result: withoutResult }),
+    })
     .eq('run_id', runId);
   if (error) logger.error({ err: error, runId }, 'simulation prompts not settled');
 }
