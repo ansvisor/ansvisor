@@ -1,11 +1,11 @@
 ---
 title: Influencers
 route: /dashboard/influencers
-keywords: [influencers, creators, youtubers, youtube channels, reddit communities, linkedin authors, medium writers, tiktok, instagram posts, facebook pages, follow influencers, contact influencers, message draft, reply draft, outreach, who ai cites, people ai cites, influencer results]
+keywords: [influencers, creators, youtubers, youtube channels, reddit communities, linkedin authors, medium writers, tiktok, instagram posts, facebook pages, follow influencers, contact influencers, outreach, who ai cites, people ai cites, influencer results]
 synonyms: [find influencers, which youtubers AI recommends, people to work with, creator outreach, influencer list, influencer marketing]
 plan: all
-updated: 2027-01-01
-last_checked: 2027-01-01
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -37,9 +37,8 @@ A YouTube link doesn't say whose channel it is, so Ansvisor reads the names over
 ## Follow and contact them
 
 1. Press **Follow**. They appear in **Following**, with what changed this week.
-2. Open them and edit the **Message draft**, then press **Copy**.
-3. Write to them from their own page. Ansvisor sends nothing.
-4. In **Contact**, move them on: **I wrote**, **They replied**, **We agreed**, **It's live**.
+2. Write to them from their own page, in your own words. Ansvisor sends nothing.
+3. In **Contact**, move them on: **I wrote**, **They replied**, **We agreed**, **It's live**.
 
 Admins and Managers can follow people, change stages and add a note for the team. In a community, read its rules first and say you are from the brand. A paid piece has to be marked as an ad.
 

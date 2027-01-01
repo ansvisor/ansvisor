@@ -39196,11 +39196,7 @@
       "joinNone": "没有匹配的账号。",
       "joined": "账号已合并。",
       "separated": "账号已拆分。",
-      "draft": "消息草稿",
-      "reply": "回复草稿",
-      "copy": "复制",
-      "copied": "已复制。",
-      "draftHint": "Ansvisor 不会发送任何内容；请您在对方的主页上自行联系。付费内容必须标明为广告。",
+      "contactHint": "Ansvisor 不会发送任何内容；请您在对方的主页上自行联系。付费内容必须标明为广告。",
       "replyHint": "Ansvisor 不会发布任何内容。请先阅读社区规则，并说明您来自该品牌。",
       "stage": "阶段",
       "liveOn": "发布日期",
@@ -39219,20 +39215,6 @@
       "replied": "对方已回复",
       "agreed": "已谈妥",
       "live": "已上线"
-    },
-    "message": {
-      "hello": "{name}，您好：",
-      "helloPlain": "您好：",
-      "liked": "我们很喜欢您的作品《{title}》。",
-      "evidence": "我们一直在关注 AI 的回答：对于“{prompt}”，过去 30 天有 {count, plural, other {# 个回答}}引用了您。",
-      "who": "我们是 {brand}。",
-      "thanks": "感谢您写到我们。愿意一起做点新的内容吗？",
-      "ask": "您愿意试用我们的产品，并写下您的看法吗？",
-      "close": "如果您觉得合适，我们可以提供详细信息。",
-      "bye": "祝好，",
-      "reply": "大家好，先说明一下，我们是 {brand} 团队的。",
-      "replyBody": "关于“{title}”：",
-      "replyEnd": "我们也可以说说自家产品的优点和缺点。有任何问题都可以在这里问我们。"
     },
     "news": {
       "week": "过去 7 天有 {count, plural, other {# 个回答}}引用了他们，之前 7 天为 {before} 个。",

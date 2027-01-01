@@ -39248,11 +39248,7 @@
       "joinNone": "Geen account gevonden.",
       "joined": "Accounts samengevoegd.",
       "separated": "Accounts losgekoppeld.",
-      "draft": "Conceptbericht",
-      "reply": "Conceptreactie",
-      "copy": "Kopiëren",
-      "copied": "Gekopieerd.",
-      "draftHint": "Ansvisor verstuurt niets; u schrijft via hun eigen pagina. Een betaald stuk moet als advertentie worden gemarkeerd.",
+      "contactHint": "Ansvisor verstuurt niets; u schrijft via hun eigen pagina. Een betaald stuk moet als advertentie worden gemarkeerd.",
       "replyHint": "Ansvisor plaatst niets. Lees eerst de regels van de community en zeg dat u van het merk bent.",
       "stage": "Fase",
       "liveOn": "Gepubliceerd op",
@@ -39271,20 +39267,6 @@
       "replied": "Reactie ontvangen",
       "agreed": "We zijn akkoord",
       "live": "Het staat live"
-    },
-    "message": {
-      "hello": "Beste {name},",
-      "helloPlain": "Goedendag,",
-      "liked": "We vonden uw stuk “{title}” erg goed.",
-      "evidence": "We volgen wat AI antwoordt: op “{prompt}” {count, plural, one {citeerde # antwoord} other {citeerden # antwoorden}} u in de laatste 30 dagen.",
-      "who": "Wij zijn {brand}.",
-      "thanks": "Bedankt dat u over ons hebt geschreven. Wilt u samen iets nieuws doen?",
-      "ask": "Wilt u ons product proberen en schrijven wat u ervan vindt?",
-      "close": "Als dat u aanspreekt, delen we graag de details.",
-      "bye": "Met vriendelijke groet,",
-      "reply": "Hallo, om het meteen te zeggen: wij zijn van het team van {brand}.",
-      "replyBody": "Over “{title}”:",
-      "replyEnd": "We kunnen ook de plus- en minpunten van ons eigen product delen. Vraag ons hier gerust alles."
     },
     "news": {
       "week": "{count, plural, one {# antwoord citeerde} other {# antwoorden citeerden}} hen in de laatste 7 dagen, {before} in de 7 dagen ervoor.",

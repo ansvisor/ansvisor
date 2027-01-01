@@ -253,7 +253,7 @@ describe('the Monday summary and the channel names', () => {
 });
 
 describe('a person', () => {
-  it('shows what is cited, every prompt on Show all, and a draft with the evidence', async () => {
+  it('shows what is cited, every prompt on Show all, and no message to send', async () => {
     await render();
     await click($('[data-creator-open="youtube:@daily"]'));
     const dialog = $('[data-slot=creator-dialog]')!;
@@ -264,16 +264,33 @@ describe('a person', () => {
     expect(dialog.querySelectorAll('[data-creator-prompt]')).toHaveLength(3);
     await click(dialog.querySelector('[data-creator-prompts-all]'));
     expect(dialog.querySelectorAll('[data-creator-prompt]')).toHaveLength(4);
-    const draft = dialog.querySelector('textarea')!.value;
-    expect(draft).toContain('Hello Coffee Daily,');
-    expect(draft).toContain('"Question 1", 8 answers cited you');
+    expect(dialog.querySelector('textarea')).toBeNull();
   });
 
-  it('is a reply to join the conversation with for a community', async () => {
+  it('reminds to mark a paid piece as an ad once followed', async () => {
+    reads.getCreators.mockResolvedValue(
+      pageOf([row({ follow: { stage: 'following', note: '', liveOn: null } })]),
+    );
+    await render();
+    await click($('[data-creator-open="youtube:@daily"]'));
+    expect($('[data-slot=creator-dialog]')!.textContent).toContain('marked as an ad');
+  });
+
+  it('points to the rules of a followed community, which has no account to join', async () => {
+    reads.getCreators.mockResolvedValue(
+      pageOf([
+        row({
+          key: 'reddit:r/coffee',
+          platform: 'reddit',
+          kind: 'community',
+          label: 'r/coffee',
+          follow: { stage: 'following', note: '', liveOn: null },
+        }),
+      ]),
+    );
     await render();
     await click($('[data-creator-open="reddit:r/coffee"]'));
     const dialog = $('[data-slot=creator-dialog]')!;
-    expect(dialog.textContent).toContain('Reply draft');
     expect(dialog.textContent).toContain("Read the community's rules first");
     expect(dialog.querySelector('[data-creator-join]')).toBeNull();
   });

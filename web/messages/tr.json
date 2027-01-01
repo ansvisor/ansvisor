@@ -39240,11 +39240,7 @@
       "joinNone": "Eşleşen hesap yok.",
       "joined": "Hesaplar birleştirildi.",
       "separated": "Hesaplar ayrıldı.",
-      "draft": "Mesaj taslağı",
-      "reply": "Cevap taslağı",
-      "copy": "Kopyala",
-      "copied": "Kopyalandı.",
-      "draftHint": "Ansvisor mesaj göndermez; kişinin kendi sayfasından siz yazarsınız. Ücretli iş birliğinde içerikte reklam ibaresi gerekir.",
+      "contactHint": "Ansvisor mesaj göndermez; kişinin kendi sayfasından siz yazarsınız. Ücretli iş birliğinde içerikte reklam ibaresi gerekir.",
       "replyHint": "Ansvisor paylaşım yapmaz. Önce topluluğun kurallarını okuyun, markadan olduğunuzu açıkça yazın.",
       "stage": "Durum",
       "liveOn": "Yayın günü",
@@ -39263,20 +39259,6 @@
       "replied": "Cevap geldi",
       "agreed": "Anlaştık",
       "live": "Yayında"
-    },
-    "message": {
-      "hello": "Merhaba {name},",
-      "helloPlain": "Merhaba,",
-      "liked": "\"{title}\" içeriğinizi beğendik.",
-      "evidence": "AI'ın verdiği cevapları takip ediyoruz: \"{prompt}\" sorusunda son 30 günde {count, plural, one {# cevap} other {# cevap}} sizi kaynak gösterdi.",
-      "who": "Biz {brand} ekibiyiz.",
-      "thanks": "Bizden bahsettiğiniz için teşekkür ederiz. Birlikte yeni bir şey yapmak ister misiniz?",
-      "ask": "Ürünümüzü deneyip düşüncelerinizi yazmak ister misiniz?",
-      "close": "Uygunsa ayrıntıları paylaşalım.",
-      "bye": "Sevgiler,",
-      "reply": "Merhaba, baştan söyleyelim: {brand} ekibindeniz.",
-      "replyBody": "\"{title}\" konusunda:",
-      "replyEnd": "Kendi ürünümüzün artılarını ve eksilerini de paylaşabiliriz. Sorularınızı buradan yanıtlarız."
     },
     "news": {
       "week": "Son 7 günde {count, plural, one {# cevap} other {# cevap}} onu kaynak gösterdi, önceki 7 günde {before}.",

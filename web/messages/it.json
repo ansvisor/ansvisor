@@ -39248,11 +39248,7 @@
       "joinNone": "Nessun account corrisponde.",
       "joined": "Account uniti.",
       "separated": "Account separati.",
-      "draft": "Bozza del messaggio",
-      "reply": "Bozza della risposta",
-      "copy": "Copia",
-      "copied": "Copiato.",
-      "draftHint": "Ansvisor non invia nulla: scrivi tu dalla pagina di quella persona. Un contenuto a pagamento va segnalato come pubblicità.",
+      "contactHint": "Ansvisor non invia nulla: scrivi tu dalla pagina di quella persona. Un contenuto a pagamento va segnalato come pubblicità.",
       "replyHint": "Ansvisor non pubblica nulla. Leggi prima le regole della community e di' che fai parte del brand.",
       "stage": "Fase",
       "liveOn": "Pubblicato il",
@@ -39271,20 +39267,6 @@
       "replied": "Ha risposto",
       "agreed": "C'è l'accordo",
       "live": "È pubblicato"
-    },
-    "message": {
-      "hello": "Ciao {name},",
-      "helloPlain": "Ciao,",
-      "liked": "Ci è piaciuto il tuo contenuto \"{title}\".",
-      "evidence": "Seguiamo le risposte dell'IA: per \"{prompt}\", {count, plural, one {# risposta ti ha citato} other {# risposte ti hanno citato}} negli ultimi 30 giorni.",
-      "who": "Siamo {brand}.",
-      "thanks": "Grazie per aver scritto di noi. Ti andrebbe di fare qualcosa di nuovo insieme?",
-      "ask": "Ti andrebbe di provare il nostro prodotto e scrivere cosa ne pensi?",
-      "close": "Se ti va, possiamo condividere i dettagli.",
-      "bye": "Un cordiale saluto,",
-      "reply": "Ciao, lo diciamo subito: siamo del team di {brand}.",
-      "replyBody": "A proposito di \"{title}\":",
-      "replyEnd": "Possiamo raccontare anche i pro e i contro del nostro prodotto. Chiedeteci pure qui quello che volete."
     },
     "news": {
       "week": "{count, plural, one {# risposta con citazione} other {# risposte con citazione}} negli ultimi 7 giorni, {before} nei 7 precedenti.",
