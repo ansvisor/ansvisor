@@ -15,7 +15,7 @@ vi.mock('sonner', () => ({ toast }));
 const getDraftHowMade = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/content-how-made', () => ({ getDraftHowMade }));
 const saveBlob = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/download', () => ({ saveBlob }));
+vi.mock('@/lib/download', () => ({ saveBlob, downloadsClosed: () => false }));
 const draftExportBlob = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/content/draft-export', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/content/draft-export')>()),

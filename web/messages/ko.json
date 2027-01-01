@@ -302,6 +302,8 @@
     "firstIn": "{platform}({location})에서 이 Prompt에 대한 첫 번째 답변이므로 아직 비교할 내용이 없습니다."
   },
   "serverErrors": {
+    "trial_right": "체험에서 이 한도를 모두 사용했습니다. 더 필요하면 문의해 주세요.",
+    "trial_closed": "플랜이 시작되면 열립니다. 시작하려면 문의해 주세요.",
     "invalid": "처리되지 않았습니다. 입력한 내용 중 올바르지 않은 항목이 있습니다. 확인 후 다시 시도해 주세요.",
     "too_large": "크기가 너무 큽니다. 더 작게 줄여 주세요.",
     "too_long": "내용이 너무 깁니다. 줄여서 다시 시도해 주세요.",
@@ -618,6 +620,56 @@
           "export": "자체 웨어하우스에 저장되는 데이터",
           "agencies": "에이전시용: 모든 고객을 한곳에서"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} 계정은 아직 열리지 않았습니다",
+      "title": "이 계정은 아직 열리지 않았습니다",
+      "body": "준비하고 있습니다. 궁금한 점이 있으면 문의해 주세요.",
+      "contact": "문의하기",
+      "signOut": "로그아웃"
+    },
+    "readOnly": {
+      "text": "Ansvisor 팀이 준비한 작업입니다. 모든 내용을 볼 수 있으며, 추가와 실행은 플랜이 시작되면 열립니다.",
+      "contact": "문의하기"
+    },
+    "offer": {
+      "title": "플랜을 시작하세요",
+      "body": "데이터는 그대로 유지됩니다. 플랜이 시작되면 멈춘 지점부터 추적이 이어집니다.",
+      "ended": "체험이 끝나 추적이 중지되었습니다",
+      "none": "플랜을 함께 정해 보세요. 시작하려면 문의해 주세요.",
+      "period": "결제 주기",
+      "paidYearly": "1년 요금을 선불로 결제합니다. 세금 별도.",
+      "renewsMonthly": "매월 갱신됩니다. 세금 별도.",
+      "saved": "{amount} 절약됩니다.",
+      "start": "플랜 시작",
+      "opening": "결제 페이지를 여는 중…",
+      "exists": "플랜이 이미 결제되었거나 결제를 확인하는 중입니다. 잠시 후 페이지를 새로고침하세요.",
+      "more": "더 필요하신가요?",
+      "see": "플랜 보기",
+      "trial": "체험",
+      "change": "플랜을 변경하려면 문의해 주세요.",
+      "pending": "결제를 확인하는 중입니다. Stripe에서 확인되는 대로 플랜이 열립니다."
+    },
+    "trial": {
+      "text": "Ansvisor 팀이 고객님을 위해 준비한 작업입니다.",
+      "daysLeft": "{count, plural, =0 {체험이 오늘 끝납니다.} other {#일 남았습니다.}}",
+      "daily": "플랜이 시작되면 새로운 액션과 시그널이 매일 제공됩니다.",
+      "mine": "남은 사용량",
+      "about": "체험 전체에 해당하며 갱신되지 않습니다.",
+      "left": "{limit, number}개 중 {left, number}개 남음",
+      "used": "{right}: {count, number}개 남음",
+      "started": "플랜이 시작되었습니다. 다운로드와 매일의 액션을 이용할 수 있습니다.",
+      "rights": {
+        "tracked": "동시에 추적하는 프롬프트",
+        "addedPrompts": "추가한 프롬프트",
+        "promptSuggestions": "프롬프트 제안",
+        "contentSuggestions": "콘텐츠 제안",
+        "contents": "작성한 콘텐츠",
+        "audits": "페이지 감사",
+        "chatQuestions": "Chat 질문"
       }
     }
   },
@@ -6910,6 +6962,7 @@
         "unreadable": "저장된 {provider} 키를 더 이상 읽을 수 없습니다."
       },
       "rateHour": "너무 많은 요청을 보내고 있습니다. 몇 분 후에 다시 전송해 주세요.",
+      "trialQuestions": "체험의 질문을 모두 사용했습니다. 더 필요하면 문의해 주세요.",
       "rateDay": "오늘 보낼 수 있는 메시지를 모두 사용했습니다. 내일 다시 대화할 수 있습니다.",
       "notWaiting": "이 실행은 더 이상 답변을 기다리지 않습니다.",
       "answered": "이미 답변된 질문입니다.",
@@ -14784,6 +14837,7 @@
         },
         "reasons": {
           "ai_budget": "이번 달 AI 사용량을 모두 썼습니다.",
+          "trial_right": "체험에서 이 한도를 모두 사용했습니다. 더 필요하면 문의해 주세요.",
           "team_ai_share": "팀의 AI 사용량 몫을 모두 썼습니다.",
           "no_subscription": "플랜이 활성 상태가 아닙니다.",
           "no_access": "요청한 사람에게 더 이상 접근 권한이 없습니다."
@@ -15322,6 +15376,7 @@
         "startAgent": "에이전트 시작",
         "agentErrors": {
           "ai_budget": "이번 달 AI 사용량을 모두 소진하여 에이전트를 시작하지 못했습니다. 초안은 직접 작성할 수 있도록 라이브러리에 보관되어 있습니다.",
+          "trial_right": "체험에서 이 한도를 모두 사용했습니다. 더 필요하면 문의해 주세요.",
           "no_subscription": "에이전트를 사용하려면 활성 구독이 필요하여 시작하지 못했습니다. 초안은 직접 작성할 수 있도록 라이브러리에 보관되어 있습니다.",
           "writing": "에이전트가 이미 이 초안을 작업하고 있습니다.",
           "org_writing": "에이전트가 팀의 다른 초안을 작성 중이어서 시작하지 못했습니다. 초안은 직접 작성할 수 있도록 라이브러리에 보관되어 있습니다.",
@@ -15565,6 +15620,7 @@
         "dismiss": "닫기",
         "errors": {
           "ai_budget": "이번 달 AI 사용량을 모두 소진하여 에이전트를 시작하지 못했습니다.",
+          "trial_right": "체험에서 이 한도를 모두 사용했습니다. 더 필요하면 문의해 주세요.",
           "no_subscription": "에이전트를 사용하려면 활성 구독이 필요합니다. 설정 › 결제에서 플랜을 선택해 주세요.",
           "writing": "에이전트가 이미 이 초안을 작업하고 있습니다.",
           "org_writing": "에이전트가 팀의 다른 초안을 작성하는 중입니다. 1~2분 후에 다시 시도해 주세요.",
@@ -31854,6 +31910,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "넘기기",
       "title": "브랜드",
       "subtitle": "최근 {days}일 사용량",
       "empty": "아직 브랜드가 없습니다.",
@@ -31998,6 +32055,7 @@
     "planLimits": {
       "title": "사용자 지정 한도",
       "description": "이 Enterprise 계약의 자체 한도입니다. 여기서 설정하지 않은 한도는 Enterprise 요금제 기본값을 따릅니다.",
+      "agencyDescription": "이 에이전시 계정이 추적할 수 있는 AI 플랫폼입니다. 나머지 한도는 요금제의 한도를 따릅니다.",
       "limit": "한도",
       "planDefault": "요금제 기본값",
       "thisAccount": "이 계정",
@@ -32120,7 +32178,106 @@
       "notFound": "이 피치는 더 이상 이 계정에 없습니다.",
       "notAllowed": "이 피치에는 더 이상 이 작업을 할 수 없습니다. 페이지를 새로 고치세요."
     },
+    "move": {
+      "title": "{brand}을(를) 다른 계정으로 넘기기",
+      "intro": "브랜드가 데이터와 함께 고객의 자체 계정으로 이동합니다. 고객은 내 계정에 들어오지 않습니다.",
+      "target": "이동할 곳",
+      "newAccount": "새 계정",
+      "existingAccount": "기존 계정",
+      "accountName": "계정 이름",
+      "newHint": "중지된 상태로 만들어집니다. 계정 페이지에서 시작할 때까지 아무것도 실행되지 않습니다.",
+      "findAccount": "계정 이름, 이메일 또는 ID",
+      "find": "찾기",
+      "noneFound": "일치하는 계정이 하나로 정해지지 않습니다. 이메일이나 ID로 찾아보세요.",
+      "movesTitle": "브랜드와 함께 이동",
+      "staysTitle": "내 계정에 남음",
+      "moves": {
+        "prompts": "프롬프트, 주제, 경쟁사",
+        "content": "콘텐츠, 보고서, 대시보드",
+        "history": "모든 AI 답변과 지난 점수"
+      },
+      "stays": {
+        "chats": "채팅 대화와 파일",
+        "notes": "팀의 메모와 접근 권한",
+        "connections": "통합, 웹훅과 해당 키",
+        "links": "공유 링크는 더 이상 열리지 않음"
+      },
+      "pausedNote": "추적과 모든 프롬프트는 일시중지된 상태로 이동합니다. 브랜드를 되돌리면 메모와 접근 권한이 복원되고, 통합은 다시 연결해야 합니다.",
+      "typeName": "확인하려면 {brand}을(를) 입력하세요",
+      "confirm": "넘기기",
+      "done": "{brand}을(를) 넘겼습니다.",
+      "doneBack": "{brand}이(가) 이 계정으로 돌아왔습니다.",
+      "inviteTitle": "고객 초대",
+      "inviteBody": "아직 이 계정에 아무도 없습니다. 초대한 사람이 관리자가 되며 팀을 초대할 수 있습니다.",
+      "inviteEmail": "이메일 주소",
+      "inviteSend": "초대 보내기",
+      "inviteAgain": "다시 보내기",
+      "inviteSent": "초대를 보냈습니다. 이 링크를 공유해도 됩니다.",
+      "inviteNotSent": "이메일을 보내지 못했습니다. 이 링크를 공유하세요.",
+      "inviteLink": "초대 링크",
+      "refused": {
+        "invalid": "입력 내용을 확인하고 다시 시도하세요.",
+        "not_found": "이 브랜드는 더 이상 이 계정에 없습니다.",
+        "name_mismatch": "이름이 일치하지 않습니다.",
+        "account_not_found": "해당 계정이 더 이상 없습니다.",
+        "same_account": "브랜드가 이미 그 계정에 있습니다.",
+        "demo_brand": "샘플 브랜드는 넘길 수 없습니다.",
+        "pitch_project": "먼저 피치 프로젝트를 브랜드로 전환하세요.",
+        "busy_tracking": "이 브랜드의 추적이 실행 중입니다. 끝난 뒤 다시 시도하세요.",
+        "busy_jobs": "이 브랜드의 프롬프트나 콘텐츠를 작성 중입니다. 끝난 뒤 다시 시도하세요.",
+        "invalid_email": "올바른 이메일 주소를 입력하세요.",
+        "already_invited": "이 주소로 보낸 초대가 대기 중입니다.",
+        "has_members": "이 계정에 이미 구성원이 있습니다. 다른 사람은 그 구성원이 초대합니다."
+      }
+    },
+    "access": {
+      "title": "이 계정이 할 수 있는 일",
+      "levels": {
+        "closed": "닫힘",
+        "read_only": "읽기 전용",
+        "trial": "체험 한도",
+        "full": "전체"
+      },
+      "about": {
+        "closed": "계정의 누구도 열 수 없습니다. 아직 열리지 않았다는 안내가 표시됩니다.",
+        "read_only": "모든 페이지를 열 수 있지만 아무것도 실행되거나 변경되지 않습니다.",
+        "trial": "제품 전체를 사용할 수 있습니다. 아래 숫자는 체험 기간 전체의 합계이며 갱신되지 않습니다.",
+        "full": "제한이 없습니다. 계정 자체의 한도가 적용됩니다."
+      },
+      "rights": {
+        "tracked": "동시에 추적하는 프롬프트",
+        "addedPrompts": "추가하는 프롬프트",
+        "promptSuggestions": "프롬프트 제안",
+        "contentSuggestions": "콘텐츠 제안",
+        "contents": "작성하는 콘텐츠",
+        "audits": "페이지 감사",
+        "chatQuestions": "채팅 질문",
+        "aiUsd": "AI 비용 한도($)"
+      },
+      "open": {
+        "exports": "데이터 다운로드 및 내보내기",
+        "api": "API, MCP 및 통합",
+        "agents": "자동으로 실행되는 에이전트",
+        "daily": "매일 새로운 액션과 신호",
+        "weeklyAudit": "매주 자동 감사"
+      },
+      "save": "저장",
+      "saved": "저장했습니다.",
+      "invalidRight": "{right}: {max, number} 이하의 정수를 입력하세요.",
+      "notByHand": "이 설정은 직접 만든 Enterprise 계정에만 있습니다.",
+      "days": "체험 기간(일)",
+      "noEnd": "종료 없음",
+      "endsOn": "{date}에 종료됩니다.",
+      "endedOn": "{date}에 종료되었습니다. 다시 열려면 일수를 늘리세요.",
+      "openedOn": "고객이 {date}에 열었습니다.",
+      "notOpened": "고객의 첫 로그인부터 계산합니다.",
+      "invalidDays": "{max, number} 이하의 일수를 정수로 입력하거나, 종료를 두지 않으려면 비워 두세요.",
+      "daysOver": "그 기간은 이미 지났습니다. 일수를 늘리거나 비워 두어 종료를 없애세요."
+    },
     "log": {
+      "accessChanged": "계정 권한을 {from}에서 {to}(으)로 변경",
+      "brandMovedOut": "{brand}을(를) 다른 계정으로 넘김",
+      "brandMovedIn": "{brand}을(를) 다른 계정에서 받음",
       "title": "스태프 변경 내역",
       "empty": "아직 변경 내역이 없습니다.",
       "assigned": "{plan}(계약) 지정, Stripe 고객 {customer}",
@@ -32148,7 +32305,29 @@
       "pitchExtended": "피치 프로젝트 {brand}을(를) {date}까지 연장",
       "pitchEnded": "피치 프로젝트 {brand} 종료",
       "pitchDeleted": "피치 프로젝트 {brand} 삭제",
-      "planDefault": "요금제 기본값"
+      "planDefault": "요금제 기본값",
+      "offerChanged": "제공 플랜 변경: {plans}",
+      "offerNone": "제공 플랜 삭제"
+    },
+    "offer": {
+      "title": "구매할 수 있는 플랜",
+      "description": "고객에게는 결제 전후 모두 여기에서 선택한 플랜만 표시됩니다. 다른 플랜이나 가격은 어디에도 표시되지 않습니다.",
+      "deal": "맞춤 계약",
+      "none": "선택 없음: 고객에게 가격이 보이지 않고 문의 링크만 표시됩니다.",
+      "notSold": "판매 안 함",
+      "platforms": "AI 플랫폼",
+      "startTracking": "결제되면 추적 시작",
+      "preview": "결제 화면 보기",
+      "save": "저장",
+      "saved": "저장되었습니다.",
+      "invalidDeal": "맞춤 계약에는 이름, 월 또는 연 요금, 프롬프트, 브랜드, 하나 이상의 플랫폼이 필요합니다.",
+      "fields": {
+        "name": "플랜 이름",
+        "monthlyUsd": "월 요금($)",
+        "yearlyUsd": "연 요금, 선불($)",
+        "prompts": "프롬프트",
+        "brands": "브랜드"
+      }
     },
     "requestsLink": "요청",
     "requestsOpen": "요청({count})"
@@ -37342,13 +37521,21 @@
   },
   "savedViews": {
     "label": "보기",
-    "hint": "저장한 필터 열기",
     "opened": "보기: {name}",
     "more": "{name} 옵션",
     "loading": "보기를 불러오는 중…",
     "unavailable": "지금은 보기를 불러올 수 없습니다. 닫고 다시 시도해 주세요.",
-    "empty": "아직 보기가 없습니다",
-    "emptyHint": "필터를 고른 뒤 보기 저장으로 이름을 붙이세요. 다음부터 클릭 한 번으로 열립니다.",
+    "ready": "준비된 보기",
+    "removeReady": "내 목록에서 제거",
+    "restoreReady": "제거한 보기 되돌리기",
+    "readyPrompts": {
+      "missing": "이름이 나오지 않는 프롬프트",
+      "buying": "구매에 가깝지만 이름이 없음",
+      "late": "경쟁사보다 뒤에 언급됨",
+      "sometimes": "가끔만 언급됨"
+    },
+    "pickFirst": "내 보기를 저장하려면 먼저 필터를 선택하세요.",
+    "current": "현재 선택",
     "allPrompts": "전체 프롬프트",
     "mine": "내 보기",
     "shared": "{brand}의 모든 사용자",

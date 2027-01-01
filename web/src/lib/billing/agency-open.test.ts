@@ -93,6 +93,21 @@ beforeEach(() => {
 });
 
 describe('openAgencyPlan', () => {
+  it('keeps the platforms staff picked when a later invoice is paid', async () => {
+    const picked = { allowedScrapers: ['chatgpt-web', 'chatgpt-shopping'], maxPlatforms: 1 };
+    state.row = {
+      id: 'org1',
+      plan: 'enterprise',
+      contract_plan: 'agency_10',
+      plan_overrides: { ...contractPlanOverrides('agency_10'), ...picked },
+    };
+    await openAgencyPlan(subscription('active', 'paid'), 'test');
+    expect(state.updates[0].values.plan_overrides).toEqual({
+      ...contractPlanOverrides('agency_10'),
+      ...picked,
+    });
+  });
+
   it('opens the preset a paid invoice paid for, as a staff assignment writes it', async () => {
     const result = await openAgencyPlan(subscription('active', 'paid'), 'test');
     expect(result).toEqual({ opened: true, orgId: 'org1', preset: 'agency_10', changed: true });

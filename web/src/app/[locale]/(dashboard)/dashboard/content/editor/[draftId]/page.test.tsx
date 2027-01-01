@@ -221,7 +221,7 @@ vi.mock('mammoth', () => ({
 }));
 vi.mock('sonner', () => ({ toast }));
 const saveBlob = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/download', () => ({ saveBlob }));
+vi.mock('@/lib/download', () => ({ saveBlob, downloadsClosed: () => false }));
 // The header reads the page's last send as it opens: none, unless a test says.
 const readDraftCms = vi.hoisted(() => vi.fn(async () => null as unknown));
 const sendPagesToCms = vi.hoisted(() => vi.fn());

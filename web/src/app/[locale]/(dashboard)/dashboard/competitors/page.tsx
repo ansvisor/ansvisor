@@ -178,6 +178,7 @@ import {
   type CompetitorAlias,
   type MergedCompetitor,
 } from '@/lib/competitor-merge';
+import { saveBlob } from '@/lib/download';
 import {
   Select,
   SelectContent,
@@ -1865,12 +1866,7 @@ const HEAD_TO_HEAD_EXPORT_HEADERS = [
 
 function downloadCsv(csv: string, fileName: string) {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveBlob(blob, fileName);
 }
 
 /** The ranking a range read; the latest run's window with it on 24h. */
