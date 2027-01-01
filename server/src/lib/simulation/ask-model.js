@@ -32,12 +32,18 @@ const MAX_TOKENS = 4_000;
 const TIMEOUT_MS = 60_000;
 
 /**
- * The ways to the same Claude model, in turn: OpenRouter, then Anthropic
- * itself. OpenRouter takes Anthropic's own request (/v1/messages), so both get
+ * The ways to the same Claude model, in turn: Anthropic itself, then
+ * OpenRouter. OpenRouter takes Anthropic's own request (/v1/messages), so both get
  * the same one: no thinking, the same schema. What is kept and counted goes
  * by the model, never by the way.
  */
 const WAYS = [
+  {
+    name: 'anthropic',
+    key: () => process.env.ANTHROPIC_API_KEY,
+    open: (key) => new Anthropic({ apiKey: key, maxRetries: 3 }),
+    request: (modelId) => ({ model: modelId.slice('anthropic/'.length) }),
+  },
   {
     name: 'openrouter',
     key: () => process.env.OPENROUTER_API_KEY,
@@ -61,12 +67,6 @@ const WAYS = [
       provider: { ...OPENROUTER_ROUTING, require_parameters: true },
     }),
   },
-  {
-    name: 'anthropic',
-    key: () => process.env.ANTHROPIC_API_KEY,
-    open: (key) => new Anthropic({ apiKey: key, maxRetries: 3 }),
-    request: (modelId) => ({ model: modelId.slice('anthropic/'.length) }),
-  },
 ];
 const clients = new Map();
 /** Until when a way that failed is left alone, by its name. */
@@ -75,13 +75,16 @@ const resting = new Map();
 const KEY_REST_MS = 5 * 60_000;
 const DOWN_REST_MS = 60_000;
 
+/** Anthropic says it with a 400, as of a request it can't take. */
+const outOfCredit = (err) => err?.status === 400 && /credit balance/i.test(err.message);
+
 /**
  * How long to leave a way alone after this failure; null when the other way
  * would fail too, or only has to wait (429).
  */
 function restAfter(err) {
   if (err instanceof Anthropic.APIConnectionError) return DOWN_REST_MS;
-  if ([401, 402, 403].includes(err?.status)) return KEY_REST_MS;
+  if ([401, 402, 403].includes(err?.status) || outOfCredit(err)) return KEY_REST_MS;
   return err?.status === 404 || err?.status === 408 || err?.status >= 500 ? DOWN_REST_MS : null;
 }
 
