@@ -64,6 +64,7 @@ export function memoryDb(tables, { replaced = [], standing = [], done = {} } = {
       eq: filter((a, b) => a === b),
       is: filter((a, b) => a === b),
       in: filter((a, b) => b.includes(a)),
+      gt: filter((a, b) => a > b),
       gte: filter((a, b) => a >= b),
       lte: filter((a, b) => a <= b),
       lt: filter((a, b) => a < b),
