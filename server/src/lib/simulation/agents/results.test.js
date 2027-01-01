@@ -3,7 +3,8 @@ import { memoryDb } from '../memory-db.test-util.js';
 
 vi.mock('../../../config/supabase.js', () => ({ default: {} }));
 const { readAgentResult, readAgentResults, whatIfAgents } = await import('./results.js');
-const { RULES_VERSION, asResearch, makeTries, sumUp } = await import('./rules.js');
+const { RULES_VERSION } = await import('./assumptions.js');
+const { asResearch, makeTries, sumUp } = await import('./rules.js');
 const { CHOOSE_BEHAVIOURS, INFORM_BEHAVIOURS } = await import('./behaviours.js');
 
 const OWN = {

@@ -1,14 +1,7 @@
 import supabaseAdmin from '../../../config/supabase.js';
 import { currencyOfRegion } from '../../country-currencies.js';
-import {
-  RULES_VERSION,
-  asResearch,
-  effectsOf,
-  exampleTry,
-  makeTries,
-  openChanges,
-  sumUp,
-} from './rules.js';
+import { RULES_VERSION } from './assumptions.js';
+import { asResearch, effectsOf, exampleTry, makeTries, openChanges, sumUp } from './rules.js';
 
 /**
  * What the AI agents' finished runs came to, for the results screens (00836).
