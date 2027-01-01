@@ -25382,6 +25382,11 @@
           "what": "Was zu tun ist",
           "why": "Warum",
           "effect": "Erwartete Wirkung"
+        },
+        "unmet": {
+          "price": "Ihr Preis ist {price}, das Budget {budget}.",
+          "speed": "Auf Ihrer Seite steht: {days}. Die Aufgabe erlaubt höchstens: {most}.",
+          "place": "Laut Ihrer Seite bedienen Sie {place} nicht."
         }
       }
     }

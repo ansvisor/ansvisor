@@ -25378,6 +25378,11 @@
           "what": "Cosa fare",
           "why": "Perché",
           "effect": "Effetto probabile"
+        },
+        "unmet": {
+          "price": "Il tuo prezzo è {price}, il budget è {budget}.",
+          "speed": "La tua pagina indica {days}, il compito ne ammette al massimo {most}.",
+          "place": "Secondo la tua pagina non servi {place}."
         }
       }
     }

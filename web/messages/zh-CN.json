@@ -25326,6 +25326,11 @@
           "what": "要做什么",
           "why": "原因",
           "effect": "预计效果"
+        },
+        "unmet": {
+          "price": "您的价格是 {price}，预算是 {budget}。",
+          "speed": "您的页面写的是 {days}，任务最多允许 {most}。",
+          "place": "您的页面说明不服务 {place}。"
         }
       }
     }

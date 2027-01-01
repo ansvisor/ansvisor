@@ -200,6 +200,20 @@ it('shows everyone whom the agents chose, where the brand was lost and what was 
   expect(onPeople).toHaveBeenCalled();
 });
 
+it('says why the page missed the conditions, with both numbers', async () => {
+  const base = detail('a');
+  const [own, rival] = base.companies;
+  actions.getAgentResult.mockResolvedValue({
+    ...base,
+    task: { ...base.task, budget: 22, place: 'Bonn' },
+    companies: [{ ...own, facts: { fits: true, price: 24, speed: 5, place: false } }, rival],
+  });
+  await show(results([row('a')]));
+  expect(text()).toContain('Your price is €24.00, the budget is €22.00.');
+  expect(text()).toContain('Your page says 5 days, the task allows 3 days at most.');
+  expect(text()).toContain("Your page says you don't serve Bonn.");
+});
+
 it('opens on the weakest task, and another from the list', async () => {
   await show(
     results([

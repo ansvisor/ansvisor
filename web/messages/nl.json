@@ -25378,6 +25378,11 @@
           "what": "Wat te doen",
           "why": "Waarom",
           "effect": "Verwacht effect"
+        },
+        "unmet": {
+          "price": "Uw prijs is {price}, het budget is {budget}.",
+          "speed": "Op uw pagina staat {days}, de taak staat hoogstens {most} toe.",
+          "place": "Volgens uw pagina bedient u {place} niet."
         }
       }
     }

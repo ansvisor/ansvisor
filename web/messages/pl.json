@@ -25372,6 +25372,11 @@
           "what": "Co zrobić",
           "why": "Dlaczego",
           "effect": "Przewidywany efekt"
+        },
+        "unmet": {
+          "price": "Twoja cena to {price}, a budżet {budget}.",
+          "speed": "Na Twojej stronie: {days}. Zadanie dopuszcza najwyżej: {most}.",
+          "place": "Według Twojej strony nie obsługujesz miejsca: {place}."
         }
       }
     }

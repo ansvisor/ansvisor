@@ -25376,6 +25376,11 @@
           "what": "Qué hacer",
           "why": "Por qué",
           "effect": "Efecto probable"
+        },
+        "unmet": {
+          "price": "Su precio es {price} y el presupuesto, {budget}.",
+          "speed": "Su página indica {days} y la tarea admite como máximo {most}.",
+          "place": "Según su página, no da servicio en {place}."
         }
       }
     }

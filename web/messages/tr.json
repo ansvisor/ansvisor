@@ -25370,6 +25370,11 @@
           "what": "Ne yapmalı",
           "why": "Neden",
           "effect": "Beklenen etki"
+        },
+        "unmet": {
+          "price": "Fiyatınız {price}, bütçe {budget}.",
+          "speed": "Sayfanızda {days} yazıyor, görev en çok {most} istiyor.",
+          "place": "Sayfanıza göre {place} hizmet alanınızda değil."
         }
       }
     }

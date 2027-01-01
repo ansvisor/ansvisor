@@ -9,6 +9,7 @@ import {
   comparedOn,
   comparedWith,
   silentOn,
+  unmetOf,
   wayOf,
   weakestFirst,
   whoChosen,
@@ -219,6 +220,26 @@ export function LaterCard() {
   );
 }
 
+/** What kept the brand's page from the conditions, each with both numbers. */
+function useUnmet(result: AgentResult) {
+  const t = useT();
+  const format = useFormatter();
+  const { currency } = result.task;
+  const money = (n: number) =>
+    format.number(n, {
+      ...(currency && { style: 'currency', currency }),
+      maximumFractionDigits: 2,
+    });
+  const days = (count: number) => t('facts.days', { count });
+  return unmetOf(result).map((one) =>
+    one.fact === 'place'
+      ? t('unmet.place', { place: one.place })
+      : one.fact === 'price'
+        ? t('unmet.price', { price: money(one.has), budget: money(one.most) })
+        : t('unmet.speed', { days: days(one.has), most: days(one.most) }),
+  );
+}
+
 /** How many tries were left after each step, and why the others were lost. */
 export function WayCard({ result }: { result: AgentResult }) {
   const t = useT();
@@ -227,6 +248,7 @@ export function WayCard({ result }: { result: AgentResult }) {
   const { kind, outcome, own, queries } = result;
   const page = result.companies.find((c) => c.id === own);
   const silent = silentOn(result);
+  const unmet = useUnmet(result);
   const worded = (step: string) =>
     step === 'search' || step === 'page' ? (`both.${step}` as const) : `${kind}.${step}`;
   const row = (id: string, name: string, left: number, why?: ReactNode) => (
@@ -267,9 +289,12 @@ export function WayCard({ result }: { result: AgentResult }) {
               step,
               t(`way.steps.${worded(step)}` as 'way.steps.both.search'),
               left,
-              lost > 0 && (
+              (lost > 0 || (step === 'conditions' && unmet.length > 0)) && (
                 <>
-                  {t(`way.lost.${worded(step)}` as 'way.lost.both.search', { count: lost })}
+                  {lost > 0 &&
+                    t(`way.lost.${worded(step)}` as 'way.lost.both.search', { count: lost })}
+                  {step === 'conditions' &&
+                    unmet.map((why) => <Fragment key={why}> {why}</Fragment>)}
                   {step === 'conditions' && silent.length > 0 && (
                     <> {t('way.silent', { facts: silent.map(label).join(', ') })}</>
                   )}
