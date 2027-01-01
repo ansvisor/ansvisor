@@ -38729,7 +38729,7 @@
       "infWrite": {
         "title": "Napisz do obserwowanej osoby",
         "s1": "Kliknij <b>{infFollowing}</b>, a potem <b>{infOpen}</b>.",
-        "s2": "Popraw szkic, kliknij <b>{infCopy}</b> i wyślij go ze strony tej osoby.",
+        "s2": "Otwórz stronę tej osoby linkiem u góry i napisz do niej tam.",
         "s3": "W <b>{infContact}</b> kliknij <b>{infWrote}</b>.",
         "why": "Cały zespół widzi, do kogo już napisano."
       }

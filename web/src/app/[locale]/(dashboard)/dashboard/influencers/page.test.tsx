@@ -281,7 +281,6 @@ describe('a person', () => {
       pageOf([
         row({
           key: 'reddit:r/coffee',
-          platform: 'reddit',
           kind: 'community',
           label: 'r/coffee',
           follow: { stage: 'following', note: '', liveOn: null },

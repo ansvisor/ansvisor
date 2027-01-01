@@ -38735,7 +38735,7 @@
       "infWrite": {
         "title": "Schrijf iemand die u volgt",
         "s1": "Klik op <b>{infFollowing}</b> en daarna op <b>{infOpen}</b>.",
-        "s2": "Bewerk het concept, klik op <b>{infCopy}</b> en verstuur het via de pagina van die persoon.",
+        "s2": "Open de eigen pagina van die persoon via de link bovenaan en schrijf daar een bericht.",
         "s3": "Klik onder <b>{infContact}</b> op <b>{infWrote}</b>.",
         "why": "Het hele team ziet wie er al een bericht kreeg."
       }

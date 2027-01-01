@@ -159,7 +159,9 @@ export function CreatorDialog({
             </DialogDescription>
           </div>
           <div className="flex flex-wrap gap-2">
-            <OutLink href={creator.url}>{creator.channelName}</OutLink>
+            <span data-creator-page>
+              <OutLink href={creator.url}>{creator.channelName}</OutLink>
+            </span>
             {creator.joined.map((account) => (
               <OutLink key={account.key} href={account.url}>
                 {account.channelName}

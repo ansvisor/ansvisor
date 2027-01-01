@@ -38727,7 +38727,7 @@
       "infWrite": {
         "title": "Takip ettiğiniz birine yazın",
         "s1": "<b>{infFollowing}</b> sekmesine, sonra <b>{infOpen}</b> düğmesine tıklayın.",
-        "s2": "Taslağı düzenleyin, <b>{infCopy}</b> düğmesine tıklayın ve kişinin kendi sayfasından gönderin.",
+        "s2": "Üstteki bağlantıdan kişinin kendi sayfasını açın ve ona oradan yazın.",
         "s3": "<b>{infContact}</b> sekmesinde <b>{infWrote}</b> düğmesine tıklayın.",
         "why": "Kime yazıldığını bütün ekip görür."
       }

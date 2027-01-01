@@ -38712,7 +38712,7 @@
       "infWrite": {
         "title": "Write to someone you follow",
         "s1": "Click <b>{infFollowing}</b>, then <b>{infOpen}</b>.",
-        "s2": "Edit the draft, click <b>{infCopy}</b> and send it from their own page.",
+        "s2": "Open their own page from the link at the top and write to them there.",
         "s3": "In <b>{infContact}</b>, click <b>{infWrote}</b>.",
         "why": "The whole team sees who was written to."
       }

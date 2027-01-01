@@ -38739,7 +38739,7 @@
       "infWrite": {
         "title": "Écrivez à une personne que vous suivez",
         "s1": "Cliquez sur <b>{infFollowing}</b>, puis sur <b>{infOpen}</b>.",
-        "s2": "Modifiez le brouillon, cliquez sur <b>{infCopy}</b> et envoyez-le depuis la page de la personne.",
+        "s2": "Ouvrez la page de la personne avec le lien en haut et écrivez-lui là-bas.",
         "s3": "Dans <b>{infContact}</b>, cliquez sur <b>{infWrote}</b>.",
         "why": "Toute l’équipe voit à qui vous avez écrit."
       }

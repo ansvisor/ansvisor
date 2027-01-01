@@ -38733,7 +38733,7 @@
       "infWrite": {
         "title": "Escriba a alguien que sigue",
         "s1": "Haga clic en <b>{infFollowing}</b> y luego en <b>{infOpen}</b>.",
-        "s2": "Edite el borrador, haga clic en <b>{infCopy}</b> y envíelo desde la página de esa persona.",
+        "s2": "Abra la página de esa persona con el enlace de arriba y escríbale allí.",
         "s3": "En <b>{infContact}</b>, haga clic en <b>{infWrote}</b>.",
         "why": "Todo el equipo ve a quién se ha escrito."
       }
