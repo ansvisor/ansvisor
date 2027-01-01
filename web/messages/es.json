@@ -28298,8 +28298,10 @@
         "person": "Persona",
         "change": "Actividad",
         "brand": "Marca",
-        "whenZone": "Cuándo ({zone})"
+        "whenZone": "Cuándo ({zone})",
+        "ipAddress": "Dirección IP"
       },
+      "ipAddressInfo": "Desde dónde actuó la persona. Las ejecuciones de agentes y las apps de IA (MCP) no tienen. Las direcciones IP se eliminan a los 90 días; el resto de la fila se conserva.",
       "actions": {
         "data": {
           "export_started": "Inició una exportación de todo el espacio de trabajo",

@@ -28304,8 +28304,10 @@
         "person": "Personne",
         "change": "Activité",
         "brand": "Marque",
-        "whenZone": "Quand ({zone})"
+        "whenZone": "Quand ({zone})",
+        "ipAddress": "Adresse IP"
       },
+      "ipAddressInfo": "D’où la personne a agi. Les exécutions d’agents et les applications d’IA (MCP) n’en ont pas. Les adresses IP sont supprimées après 90 jours ; le reste de la ligne est conservé.",
       "actions": {
         "data": {
           "export_started": "A lancé un export de tout l'espace de travail",

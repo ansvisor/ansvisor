@@ -1,5 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { API_BASE_URL } from '@/config/api';
+import {
+  CLIENT_ADDRESS_HEADER,
+  personAddress,
+  signedAddress,
+} from '@/lib/activity-log/client-address';
 
 /**
  * Same-origin proxy to the AEO API server.
@@ -78,6 +83,12 @@ async function forward(request: NextRequest, params: Promise<{ path: string[] }>
   request.headers.forEach((value, key) => {
     if (!HOP_BY_HOP_REQUEST_HEADERS.has(key.toLowerCase())) headers.set(key, value);
   });
+
+  // Where the person is, for the activity log: this app's word, never the browser's.
+  headers.delete(CLIENT_ADDRESS_HEADER);
+  for (const [key, value] of Object.entries(signedAddress(personAddress(request.headers)))) {
+    headers.set(key, value);
+  }
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
 

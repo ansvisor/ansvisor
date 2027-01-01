@@ -28279,8 +28279,10 @@
         "person": "Person",
         "change": "Activity",
         "brand": "Brand",
-        "whenZone": "When ({zone})"
+        "whenZone": "When ({zone})",
+        "ipAddress": "IP address"
       },
+      "ipAddressInfo": "Where the person was when they did it. Agent runs and AI apps (MCP) have none. IP addresses are deleted after 90 days; the rest of the row stays.",
       "actions": {
         "data": {
           "export_started": "Started an export of the whole workspace",

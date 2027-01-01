@@ -28302,8 +28302,10 @@
         "person": "Pessoa",
         "change": "Atividade",
         "brand": "Marca",
-        "whenZone": "Quando ({zone})"
+        "whenZone": "Quando ({zone})",
+        "ipAddress": "Endereço IP"
       },
+      "ipAddressInfo": "De onde a pessoa fez isso. Execuções de agentes e apps de IA (MCP) não têm. Os endereços IP são excluídos após 90 dias; o restante da linha permanece.",
       "actions": {
         "data": {
           "export_started": "Iniciou uma exportação de todo o espaço de trabalho",

@@ -11832,6 +11832,7 @@ export type Database = {
           created_at: string
           details: Json
           id: string
+          ip_address: unknown
           organization_id: string
           target_id: string | null
           target_type: string | null
@@ -11843,6 +11844,7 @@ export type Database = {
           created_at?: string
           details?: Json
           id?: string
+          ip_address?: unknown
           organization_id: string
           target_id?: string | null
           target_type?: string | null
@@ -11854,6 +11856,7 @@ export type Database = {
           created_at?: string
           details?: Json
           id?: string
+          ip_address?: unknown
           organization_id?: string
           target_id?: string | null
           target_type?: string | null

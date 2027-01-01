@@ -117,7 +117,7 @@ describe('ipAccessForUser', () => {
 });
 
 describe('logIpRefusal', () => {
-  it('writes a refusal at most once an hour per person and way in, without the address', async () => {
+  it('writes a refusal at most once an hour per person and way in, with the address for the dashboard alone', async () => {
     const refusal = { allowed: false as const, organizationId: ORG, ip: '198.51.100.1' };
     await logIpRefusal(refusal, { userId: 'me', via: 'dashboard' });
     await logIpRefusal(refusal, { userId: 'me', via: 'dashboard' });
@@ -128,12 +128,14 @@ describe('logIpRefusal', () => {
         actorId: 'me',
         action: 'security.ip_refused',
         details: { via: 'dashboard' },
+        address: '198.51.100.1',
       },
       {
         organizationId: ORG,
         actorId: 'me',
         action: 'security.ip_refused',
         details: { via: 'api' },
+        address: null,
       },
     ]);
   });

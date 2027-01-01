@@ -1,5 +1,6 @@
 'use server';
 
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { API_BASE_URL } from '@/config/api';
 import { bulkCmsItems, type BulkProblem, type CmsFields } from '@/lib/content/cms-send';
 import { CHAT_CMS_TARGETS, type ChatCmsTarget } from '@/lib/content/cms-names';
@@ -322,6 +323,7 @@ async function sendOne(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...(await addressHeaders()),
       },
       body: JSON.stringify({
         ...(publish

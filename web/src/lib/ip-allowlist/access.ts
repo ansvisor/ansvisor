@@ -120,8 +120,9 @@ export async function ipAccessForUser(userId: string, ip: string | null): Promis
 /**
  * Writes a refused request to the workspace's activity log, at most once an
  * hour per person and way in (dashboard, API, MCP), so a page that keeps
- * retrying doesn't fill the log. The address itself isn't written: the log
- * keeps no person's network details (activity-log/record.ts). Never throws.
+ * retrying doesn't fill the log. The address goes in the row's own column for
+ * the dashboard, where it is the person's; an API call's or an AI app's may
+ * be a server's, so it is left out. Never throws.
  */
 export async function logIpRefusal(
   refusal: Extract<IpAccess, { allowed: false }>,
@@ -136,5 +137,6 @@ export async function logIpRefusal(
     actorId: entry.userId,
     action: 'security.ip_refused',
     details: { via: entry.via },
+    address: entry.via === 'dashboard' ? refusal.ip : null,
   });
 }

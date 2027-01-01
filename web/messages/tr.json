@@ -28292,8 +28292,10 @@
         "person": "Kişi",
         "change": "Etkinlik",
         "brand": "Marka",
-        "whenZone": "Ne zaman ({zone})"
+        "whenZone": "Ne zaman ({zone})",
+        "ipAddress": "IP adresi"
       },
+      "ipAddressInfo": "Kişinin işlemi yaptığı andaki adresi. Agent çalıştırmalarında ve AI uygulamalarında (MCP) bulunmaz. IP adresleri 90 gün sonra silinir, satırın geri kalanı durur.",
       "actions": {
         "data": {
           "export_started": "Tüm çalışma alanının dışa aktarmasını başlattı",

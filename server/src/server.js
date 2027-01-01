@@ -20,7 +20,7 @@ import { requireCronSecret } from './middleware/cron-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { registerGracefulShutdown } from './lib/graceful-shutdown.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
-import { pruneWorkspaceActivity } from './lib/activity-log.js';
+import { clearOldActivityAddresses, pruneWorkspaceActivity } from './lib/activity-log.js';
 import { clearOldAnswerText } from './lib/answer-retention.js';
 import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
@@ -197,6 +197,7 @@ import { startReportCardQueue } from './lib/report-card/queue.js';
 import { readinessStore } from './lib/public-readiness/store.js';
 import { startAdsSync } from './lib/ads/sync.js';
 import { refuseOutsideIpAllowlist } from './middleware/ip-allowlist.js';
+import { rememberClientAddress } from './lib/client-address.js';
 import { adsSyncers } from './lib/ads/syncers.js';
 
 // Before anything starts: a stray rejection is logged, not a crash.
@@ -534,6 +535,11 @@ async function runDailyTracking() {
   // The workspace activity log's rows past their 18 months (00602).
   pruneWorkspaceActivity().catch((err) => {
     logger.error({ err }, '[activity-log] daily prune failed');
+  });
+
+  // Its IP addresses past their 90 days (00842); the rows stay.
+  clearOldActivityAddresses().catch((err) => {
+    logger.error({ err }, '[activity-log] daily address clearing failed');
   });
 
   // AI answers' full text past its 13 months (00641), on Cloud only: the
@@ -1128,6 +1134,7 @@ app.use(
   requestScope,
   Middleware.decodeToken.bind(Middleware),
   refuseOutsideIpAllowlist,
+  rememberClientAddress,
   readLargeApiBody,
   refuseDemoBrandWrites,
   requireActiveSubscription,

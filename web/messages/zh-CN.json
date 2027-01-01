@@ -28248,8 +28248,10 @@
         "person": "人员",
         "change": "活动",
         "brand": "品牌",
-        "whenZone": "时间（{zone}）"
+        "whenZone": "时间（{zone}）",
+        "ipAddress": "IP 地址"
       },
+      "ipAddressInfo": "该成员操作时所用的地址。智能体运行和 AI 应用（MCP）没有此信息。IP 地址会在 90 天后删除，该行的其余内容保留。",
       "actions": {
         "data": {
           "export_started": "开始导出整个工作区",

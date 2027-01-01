@@ -118,8 +118,9 @@ describe('sessionToken', () => {
 });
 
 describe('logSignInOnce', () => {
+  let address: string | null = null;
   const log = (accessToken: string | null = session('sso/saml')) =>
-    logSignInOnce({ organizationId: ORG, userId: USER, accessToken });
+    logSignInOnce({ organizationId: ORG, userId: USER, accessToken, address });
 
   it('writes one row after the page, by the session', async () => {
     log();
@@ -137,6 +138,14 @@ describe('logSignInOnce', () => {
       },
     ]);
     expect(filters).toContainEqual(['organization_id', ORG]);
+  });
+
+  it('keeps where the page was opened from', async () => {
+    address = '203.0.113.9';
+    log();
+    await run();
+    address = null;
+    expect(inserted).toEqual([expect.objectContaining({ ip_address: '203.0.113.9' })]);
   });
 
   it('writes nothing for a session already in the log, or an old one', async () => {

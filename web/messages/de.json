@@ -28304,8 +28304,10 @@
         "person": "Person",
         "change": "Aktivität",
         "brand": "Marke",
-        "whenZone": "Wann ({zone})"
+        "whenZone": "Wann ({zone})",
+        "ipAddress": "IP-Adresse"
       },
+      "ipAddressInfo": "Von wo aus die Person gehandelt hat. Bei Agent-Ausführungen und KI-Apps (MCP) gibt es keine. IP-Adressen werden nach 90 Tagen gelöscht, der Rest der Zeile bleibt.",
       "actions": {
         "data": {
           "export_started": "Hat einen Export des gesamten Workspace gestartet",
