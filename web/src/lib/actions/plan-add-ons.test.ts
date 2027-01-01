@@ -754,6 +754,20 @@ describe('an AI usage top-up', () => {
       expect(stripeApi.listPrices).toHaveBeenCalledTimes(3);
     });
 
+    it('never keep a page waiting for Stripe', async () => {
+      for (const r of db.tables.add_on_products)
+        if (r.kind === 'simulations') r.stripe_price_id = null;
+      stripeApi.listPrices.mockRejectedValue(new Error('timed out'));
+      expect(await readPackOffer()).toBeNull();
+      expect(stripeApi.listPrices.mock.lastCall![1]).toEqual({
+        timeout: 2500,
+        maxNetworkRetries: 0,
+      });
+      const asked = stripeApi.listPrices.mock.calls.length;
+      expect(await readPackOffer()).toBeNull();
+      expect(stripeApi.listPrices).toHaveBeenCalledTimes(asked);
+    });
+
     it('are offered where the simulation counts only to who can pay for them', async () => {
       expect(await readPackOffer()).toBe('buy');
       auth.user = { id: 'u_manager' };

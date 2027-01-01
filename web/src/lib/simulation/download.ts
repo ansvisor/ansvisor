@@ -126,6 +126,8 @@ function inOrder({ rows, details }: DownloadSource): Entry[] {
   );
 }
 
+/** An average price: to the cent. */
+const cents = (n: number | null | undefined) => (n == null ? null : Math.round(n * 100) / 100);
 const round = (n: number | null | undefined) => (n == null ? null : Math.round(n * 10) / 10);
 const day = (value: string) => value.slice(0, 10);
 
@@ -295,7 +297,7 @@ export function simulationWorkbook(
           b.facts?.answers ?? 0,
           b.facts && t(`results.facts.tell.${b.facts.tell}`),
           b.facts?.place ?? null,
-          b.facts?.price ?? (b.facts?.otherMoney ? t('results.facts.otherMoney') : null),
+          cents(b.facts?.price) ?? (b.facts?.otherMoney ? t('results.facts.otherMoney') : null),
           b.facts?.price != null
             ? (entry.detail.needs.find((n) => n.kind === 'price')?.currency ?? null)
             : null,
@@ -609,7 +611,6 @@ export function simulationReport(
       missed,
     );
     const why = rest > 0 ? [...top, { label: t('results.otherReasons'), count: rest }] : top;
-    const most = Math.max(...why.map((r) => r.count));
     const summary = source.stages.find(isAt(at));
 
     return [
@@ -635,7 +636,8 @@ export function simulationReport(
         reasons: why.map(({ label, count }) => ({
           label,
           value: percent((100 * count) / missed),
-          length: (100 * count) / most,
+          // Of all, as the brands' bars above are.
+          length: (100 * count) / missed,
           own: false,
         })),
         jobs: jobsOf(source.rows.filter(isAt(at))).map((job) => ({
