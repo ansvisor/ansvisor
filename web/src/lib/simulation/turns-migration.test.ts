@@ -2,9 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-/** The line of the simulations' model calls (00838), read from the SQL. */
+/** The line of the simulations' model calls (00841), read from the SQL. */
 const sql = readFileSync(
-  new URL('../../../../supabase/migrations/00838_simulation_turns.sql', import.meta.url),
+  new URL('../../../../supabase/migrations/00841_simulation_turns.sql', import.meta.url),
   'utf8',
 )
   .replace(/--[^\n]*/g, '')

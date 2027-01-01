@@ -6,7 +6,7 @@ import { RUN_COLUMNS, runSimulation } from './run.js';
 
 /**
  * Takes up the runs whose server stopped, waiting for their turn or in the
- * middle (00838). A run under way beats every minute: one silent for three is
+ * middle (00841). A run under way beats every minute: one silent for three is
  * another server's to go on with. After ten its hold on the allowance counts
  * no more (00823), so it is over then, and the person starts it again.
  *

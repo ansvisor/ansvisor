@@ -7,7 +7,7 @@ import { ReaderStop } from './reader-stop.js';
 /**
  * Turns at the reading model. Every model call a simulation makes on our keys
  * waits for its turn here, whichever brand, side or API process it is of: so
- * many are under way at once (00838), and the brands take turns. A call the
+ * many are under way at once (00841), and the brands take turns. A call the
  * provider puts off (Busy) goes back in the line and is asked again after the
  * time the provider gave: it is no failure of the run's.
  *
@@ -199,7 +199,7 @@ export function makeLine(
 }
 
 /**
- * The turns among the brands of one process, as take_simulation_turns (00838)
+ * The turns among the brands of one process, as take_simulation_turns (00841)
  * gives them among all: a free place goes to the brand with the fewest calls
  * under way, and among equals to the one whose last turn is longest ago.
  */

@@ -118295,10 +118295,10 @@ reset lock_timeout;
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00838_simulation_turns.sql
+-- migrations/00841_simulation_turns.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00838: customer simulation's runs wait their turn, and outlive a restart
+-- 00841: customer simulation's runs wait their turn, and outlive a restart
 -- ============================================================================
 -- All simulations read with the same few keys, so only so many model calls may
 -- be under way at once, whichever brand or API process makes them.
@@ -118339,7 +118339,7 @@ create unlogged table if not exists public.simulation_turns (
 );
 
 comment on table public.simulation_turns is
-  'Model calls of simulations under way and waiting, by API process and brand (00838).';
+  'Model calls of simulations under way and waiting, by API process and brand (00841).';
 
 alter table public.simulation_turns enable row level security;
 revoke all on table public.simulation_turns from public, anon, authenticated;

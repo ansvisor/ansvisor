@@ -1283,7 +1283,7 @@ server.listen(PORT, async () => {
   // The Content plan's drafts asked for together (00763), one at a time per
   // workspace: every minute takes up what a stopped server left.
   cron.schedule('* * * * *', wakeDraftQueue);
-  // Customer simulations under way when a server stopped (00838): every minute
+  // Customer simulations under way when a server stopped (00841): every minute
   // takes them up where they were. Nothing while SIMULATION_ENABLED is off.
   cron.schedule('* * * * *', () => {
     resumeSimulations().catch((err) => logger.error({ err }, '[simulation] resume crashed'));
