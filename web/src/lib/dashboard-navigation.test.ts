@@ -162,10 +162,13 @@ describe('the Ads item', () => {
     });
     expect(getDashboardNavLabel('Ads', translateNav)).toBe('nav.ads');
     expect(messages.nav.ads).toBe('Ads');
-    // No other item is behind it, and only Simulation is new too.
+    // No other item is behind it, and only Simulation and Influencers are new too.
     const others = dashboardNav.flatMap((group) => group.items).filter((item) => item !== ads);
     expect(others.some((item) => item.requiresAds)).toBe(false);
-    expect(others.filter((item) => item.newPill).map((item) => item.title)).toEqual(['Simulation']);
+    expect(others.filter((item) => item.newPill).map((item) => item.title)).toEqual([
+      'Simulation',
+      'Influencers',
+    ]);
   });
 });
 
