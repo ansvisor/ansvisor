@@ -31984,6 +31984,11 @@
       "companySignIn": "To konto używa logowania firmowego. Usuń tę osobę także tam, inaczej może wrócić.",
       "typePerson": "Wpisz {person}, aby potwierdzić",
       "done": "Usunięto: {person}.",
+      "waiting": "Zaproszenie czeka",
+      "cancelInvite": "Anuluj",
+      "cancelInviteLabel": "Anuluj zaproszenie dla {person}",
+      "inviteCanceled": "Anulowano zaproszenie dla {person}.",
+      "inviteGone": "To zaproszenie już nie czeka.",
       "refused": {
         "invalid": "Sprawdź pola i spróbuj ponownie.",
         "not_found": "Tej osoby nie ma już na tym koncie.",

@@ -31990,6 +31990,11 @@
       "companySignIn": "Dit account gebruikt bedrijfslogin. Verwijder de persoon daar ook, anders kan die weer naar binnen.",
       "typePerson": "Typ {person} om te bevestigen",
       "done": "{person} is verwijderd.",
+      "waiting": "Uitnodiging staat open",
+      "cancelInvite": "Intrekken",
+      "cancelInviteLabel": "Uitnodiging aan {person} intrekken",
+      "inviteCanceled": "De uitnodiging aan {person} is ingetrokken.",
+      "inviteGone": "Deze uitnodiging staat niet meer open.",
       "refused": {
         "invalid": "Controleer de velden en probeer het opnieuw.",
         "not_found": "Deze persoon zit niet meer in dit account.",

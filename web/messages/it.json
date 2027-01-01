@@ -31990,6 +31990,11 @@
       "companySignIn": "Questo account usa l’accesso aziendale. Rimuovi la persona anche lì, altrimenti può rientrare.",
       "typePerson": "Scrivi {person} per confermare",
       "done": "{person} è stato rimosso.",
+      "waiting": "Invito in attesa",
+      "cancelInvite": "Annulla",
+      "cancelInviteLabel": "Annulla l’invito a {person}",
+      "inviteCanceled": "L’invito a {person} è stato annullato.",
+      "inviteGone": "Questo invito non è più in attesa.",
       "refused": {
         "invalid": "Controlla i campi e riprova.",
         "not_found": "Questa persona non è più in questo account.",

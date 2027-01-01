@@ -6,11 +6,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const ORG = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const PERSON = '33333333-3333-4333-8333-333333333333';
+const INVITE = '55555555-5555-4555-8555-555555555555';
 const STAFF = '44444444-4444-4444-8444-444444444444';
 
 const s = vi.hoisted(() => ({
   user: null as Record<string, unknown> | null,
   removed: true,
+  canceled: [] as Record<string, unknown>[],
   rpc: vi.fn(),
   activity: vi.fn(),
 }));
@@ -24,19 +26,25 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
-    from: () => {
+    from: (table: string) => {
       const eq: Record<string, unknown> = {};
+      let update: Record<string, unknown> | null = null;
       const b = {
         select: () => b,
+        update: (payload: Record<string, unknown>) => ((update = payload), b),
         eq: (column: string, value: unknown) => ((eq[column] = value), b),
-        maybeSingle: async () => ({
-          data:
-            eq.id === PERSON && eq.organization_id === ORG
-              ? { id: PERSON, full_name: 'Ada' }
-              : null,
-          error: null,
-        }),
+        maybeSingle: async () => {
+          if (!update) return person();
+          s.canceled.push({ table, ...update, where: { ...eq } });
+          const own = eq.id === INVITE && eq.organization_id === ORG && eq.status === 'pending';
+          return { data: own ? { id: INVITE } : null, error: null };
+        },
       };
+      const person = () => ({
+        data:
+          eq.id === PERSON && eq.organization_id === ORG ? { id: PERSON, full_name: 'Ada' } : null,
+        error: null,
+      });
       return b;
     },
     rpc: async (name: string, args: Record<string, unknown>) => {
@@ -46,12 +54,13 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 
-const { removeAccountMember } = await import('./staff-members');
+const { cancelAccountInvitation, removeAccountMember } = await import('./staff-members');
 
 beforeEach(() => {
   vi.stubEnv('STAFF_EMAILS', 'staff@ansvisor.example');
   s.user = { id: STAFF, email: 'Staff@Ansvisor.example', email_confirmed_at: '2026-01-01' };
   s.removed = true;
+  s.canceled = [];
   vi.clearAllMocks();
 });
 
@@ -93,5 +102,28 @@ describe('removeAccountMember', () => {
     expect(await reason(ORG, STAFF, 'staff@ansvisor.example')).toBe('self');
     expect(await reason(ORG, 'nope', '')).toBe('invalid');
     expect(s.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('cancelAccountInvitation', () => {
+  it('cancels a waiting invitation of that account only, and only for staff', async () => {
+    expect(await cancelAccountInvitation(ORG, INVITE)).toBe(true);
+    expect(s.canceled).toEqual([
+      {
+        table: 'invitations',
+        status: 'revoked',
+        where: { id: INVITE, organization_id: ORG, status: 'pending' },
+      },
+    ]);
+    expect(s.activity).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'team.invite_revoked', details: { byAnsvisor: true } }),
+    );
+    s.activity.mockClear();
+    expect(await cancelAccountInvitation(OTHER, INVITE)).toBe(false);
+    expect(await cancelAccountInvitation(ORG, 'nope')).toBe(false);
+    expect(s.activity).not.toHaveBeenCalled();
+
+    s.user = { id: PERSON, email: 'ada@customer.example', email_confirmed_at: '2026-01-01' };
+    await expect(cancelAccountInvitation(ORG, INVITE)).rejects.toThrow('Not found');
   });
 });

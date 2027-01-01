@@ -31994,6 +31994,11 @@
       "companySignIn": "Dieses Konto nutzt die Firmenanmeldung. Entfernen Sie die Person auch dort, sonst kann sie wieder hinein.",
       "typePerson": "Zum Bestätigen {person} eingeben",
       "done": "{person} wurde entfernt.",
+      "waiting": "Einladung ausstehend",
+      "cancelInvite": "Zurückziehen",
+      "cancelInviteLabel": "Einladung an {person} zurückziehen",
+      "inviteCanceled": "Die Einladung an {person} wurde zurückgezogen.",
+      "inviteGone": "Diese Einladung steht nicht mehr aus.",
       "refused": {
         "invalid": "Prüfen Sie die Felder und versuchen Sie es erneut.",
         "not_found": "Diese Person ist nicht mehr in diesem Konto.",

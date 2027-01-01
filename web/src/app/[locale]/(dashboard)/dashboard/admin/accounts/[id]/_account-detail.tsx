@@ -80,7 +80,7 @@ import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-w
 import type { AccountAccessState } from '@/lib/staff-account-access';
 import { ACCESS_LEVELS, type AccessLevel } from '@/lib/staff-account-access';
 import { handOverOf } from '@/lib/hand-over';
-import { mayInviteAdmin, type AccountMember } from '@/lib/staff-members';
+import { mayInviteAdmin, type AccountMember, type WaitingInvitation } from '@/lib/staff-members';
 import { parseOffer, planOfferOf } from '@/lib/plan-offer';
 import { AccountAccessCard } from './_account-access';
 import { PlanOfferCard } from './_plan-offer';
@@ -139,6 +139,7 @@ export function AccountDetailView({
   promptWriting = null,
   access = null,
   members = [],
+  invitations = [],
   changes,
 }: {
   account: AccountDetail;
@@ -154,6 +155,8 @@ export function AccountDetailView({
   access?: AccountAccessState | null;
   /** The people in it (00837), admins first. */
   members?: AccountMember[];
+  /** Its invitations nobody has accepted yet. */
+  invitations?: WaitingInvitation[];
   changes: StaffChange[];
 }) {
   // Handed-over accounts only: the plans they may buy.
@@ -382,11 +385,12 @@ export function AccountDetailView({
       </div>
 
       <UsageCard account={account} />
-      {members.length > 0 && (
+      {members.length + invitations.length > 0 && (
         <MembersCard
           accountId={account.id}
           accountName={account.name}
           members={members}
+          invitations={invitations}
           companySignIn={sso.connection !== null}
         />
       )}

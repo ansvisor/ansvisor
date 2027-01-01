@@ -31982,6 +31982,11 @@
       "companySignIn": "Bu hesap şirket girişi kullanıyor. Kişiyi oradan da çıkarın, yoksa yeniden girebilir.",
       "typePerson": "Onaylamak için {person} yazın",
       "done": "{person} çıkarıldı.",
+      "waiting": "Davet bekliyor",
+      "cancelInvite": "İptal et",
+      "cancelInviteLabel": "{person} davetini iptal et",
+      "inviteCanceled": "{person} daveti iptal edildi.",
+      "inviteGone": "Bu davet artık beklemiyor.",
       "refused": {
         "invalid": "Alanları kontrol edip yeniden deneyin.",
         "not_found": "Bu kişi artık bu hesapta değil.",
