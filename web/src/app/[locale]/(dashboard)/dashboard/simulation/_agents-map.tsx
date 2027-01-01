@@ -12,7 +12,7 @@ import {
   type AgentStep,
   type FactKey,
 } from '@/lib/simulation/agent-results';
-import { conditionsText, factText } from '@/lib/simulation/agent-words';
+import { conditionsText, factText, unmetText } from '@/lib/simulation/agent-words';
 import { cn } from '@/lib/utils';
 import { useBehaviourWords, useFactLabel, useName, useNumbers } from './_agents-result-cards';
 import { Choice } from './_choice';
@@ -240,6 +240,8 @@ function OneTry({
   /** Why a page it opened went no further. */
   const leftOut = (company: AgentCompany) => {
     if (kind === 'inform') return t('map.try.noAnswer');
+    const unmet = company.own ? unmetText(tAll, numbers, result) : [];
+    if (unmet.length) return [t('map.try.unfit'), ...unmet].join(' ');
     const silent = askedOf(result).filter((key) => (company.facts[key] ?? null) === null);
     return silent.length
       ? t('map.try.silent', { facts: silent.map(label).join(', ') })
