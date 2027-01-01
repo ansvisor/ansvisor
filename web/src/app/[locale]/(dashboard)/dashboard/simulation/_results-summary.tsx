@@ -5,7 +5,7 @@ import { InfoTip } from '@/components/settings/info-tip';
 import type { StageSummary } from '@/lib/simulation/results';
 import { headlineText, readByText, wordedReason } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
-import { ResultCard, ShareBars } from './_result-parts';
+import { Name, ResultCard, ShareBars } from './_result-parts';
 
 const OWN = 'bg-emerald-600 dark:bg-emerald-500';
 const NOBODY = 'bg-stone-300 dark:bg-stone-600';
@@ -68,12 +68,10 @@ export function WhoCard({ summary }: { summary: StageSummary }) {
             </div>
             <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
               {parts.map((part) => (
-                <li key={part.id} className="flex min-w-0 items-center gap-2">
+                <li key={part.id} className="flex max-w-full min-w-0 items-center gap-2">
                   <span aria-hidden className={cn('size-3 shrink-0 rounded-sm', part.color)} />
-                  <span className={cn('min-w-0 break-words', part.id === 'own' && 'font-medium')}>
-                    <bdi>{part.label}</bdi>
-                  </span>
-                  <span className="font-medium tabular-nums">{number(part.times)}</span>
+                  <Name className={cn(part.id === 'own' && 'font-medium')}>{part.label}</Name>
+                  <span className="shrink-0 font-medium tabular-nums">{number(part.times)}</span>
                 </li>
               ))}
             </ul>
@@ -88,14 +86,11 @@ export function WhoCard({ summary }: { summary: StageSummary }) {
                   key={part.id}
                   className="grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-3 gap-y-1 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4rem]"
                 >
-                  <span
-                    className={cn(
-                      'col-span-2 break-words @md:col-span-1',
-                      part.id === 'own' && 'font-medium',
-                    )}
+                  <Name
+                    className={cn('col-span-2 @md:col-span-1', part.id === 'own' && 'font-medium')}
                   >
-                    <bdi>{part.label}</bdi>
-                  </span>
+                    {part.label}
+                  </Name>
                   <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-muted">
                     <span
                       className={cn('block h-full rounded-full', part.color)}

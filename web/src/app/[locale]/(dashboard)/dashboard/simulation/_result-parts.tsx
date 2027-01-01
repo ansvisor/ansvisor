@@ -28,6 +28,25 @@ export function usePrice() {
   };
 }
 
+/**
+ * A brand's or a site's name on one line. A long one ends in "…" and is whole
+ * in its title, so the numbers beside it stay where they are.
+ */
+export function Name({ children, className }: { children: string; className?: string }) {
+  return (
+    <bdi title={children} className={cn('block min-w-0 truncate', className)}>
+      {children}
+    </bdi>
+  );
+}
+
+const SHORT = 32;
+/** The same for a name inside a sentence with a number. */
+export function shortName(name: string) {
+  const letters = [...name];
+  return letters.length > SHORT ? `${letters.slice(0, SHORT - 1).join('')}…` : name;
+}
+
 /** One card of the results. `image` names it in its picture's file name. */
 export function ResultCard({
   image,
@@ -80,14 +99,17 @@ export const BAR_LABEL = 'col-span-2 break-words @md:col-span-1';
 export function ShareBars({
   bars,
 }: {
-  bars: { id: string; label: string; share: number; own?: boolean }[];
+  /** `name`: the label is a brand's name. */
+  bars: { id: string; label: string; share: number; own?: boolean; name?: string }[];
 }) {
   const percent = usePercent();
   return (
     <ul className="@container space-y-2.5">
       {bars.map((bar) => (
         <li key={bar.id} className={BAR_ROW}>
-          <span className={cn(BAR_LABEL, bar.own && 'font-medium')}>{bar.label}</span>
+          <span className={cn(BAR_LABEL, bar.own && 'font-medium')}>
+            {bar.name ? <Name>{bar.name}</Name> : bar.label}
+          </span>
           <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
             <span
               className={cn(

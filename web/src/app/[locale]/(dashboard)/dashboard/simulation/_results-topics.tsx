@@ -28,6 +28,7 @@ import {
   ShareBars,
   ShareButton,
   TableOrList,
+  shortName,
   usePercent,
 } from './_result-parts';
 
@@ -57,7 +58,7 @@ export function TopicsView({
         const share = platformAverage(questions, platform);
         return share === null ? '–' : percent(share);
       },
-      rival: rival ? `${rival.name}, ${percent(rival.share)}` : t('noRival'),
+      rival: rival ? `${shortName(rival.name)}, ${percent(rival.share)}` : t('noRival'),
       open: (
         <Button
           variant="outline"
