@@ -55,7 +55,7 @@ No. They are test agents that research the way ChatGPT or Gemini do: they search
 If your workspace reads with its own AI key, the agents use that key and its spending limit too. The web search itself doesn't run on your key. If the key stops working or the limit is reached, the simulation stops, and we never switch to Ansvisor's model.
 
 ## While it runs
-The page shows how many tasks are done, and you can leave it: the simulation goes on without you. Only one runs at a time for a brand. If it stops, the page says why and you can start again. If the page says no web search is set up, the person who runs your server has to add one.
+The page shows how many tasks are done, and you can leave it: the simulation goes on without you. **You're in the queue** means many simulations are running at once: yours goes on by itself when its turn comes. Only one runs at a time for a brand. If it stops, the page says why and you can start again. If the page says no web search is set up, the person who runs your server has to add one.
 
 ## What came out of it?
 **Results** opens when a simulation ends. With several tasks it starts with the one where you are chosen least, and **All tasks** lists them in that order. You can also open an earlier simulation.

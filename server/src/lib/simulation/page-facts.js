@@ -31,8 +31,6 @@ export const MOST_NEEDS = 12;
 const AT_ONCE = 4;
 /** Failures in a row after which the provider is taken to be down. */
 const GIVE_UP_AFTER = 5;
-/** Pages not read by then are left as not sure. */
-const ALL_MS = 5 * 60_000;
 /** Keys in one read: they travel in the address. */
 const CHUNK = 50;
 const MAX_QUOTE = 300;
@@ -152,13 +150,7 @@ async function readKept(db, brandId, keys) {
  */
 export async function keepPageFacts(
   { brandId, pages, needs, reader },
-  {
-    db = supabaseAdmin,
-    read = readPage,
-    onUsage,
-    signal = AbortSignal.timeout(ALL_MS),
-    most = MOST_READ,
-  } = {},
+  { db = supabaseAdmin, read = readPage, onUsage, signal, most = MOST_READ } = {},
 ) {
   const found = new Map([...pages].map(([url, { state }]) => [url, { state }]));
   const readable = [...pages].filter(([url, p]) => p.state === 'read' && needs.get(url)?.length);
@@ -205,7 +197,7 @@ export async function keepPageFacts(
   let failures = 0;
   let halt = null;
   await settlePool(jobs.slice(0, most), AT_ONCE, async (job) => {
-    if (halt || failures >= GIVE_UP_AFTER || signal.aborted) return;
+    if (halt || failures >= GIVE_UP_AFTER || signal?.aborted) return;
     try {
       const { text, cut } = job.page;
       const { content, facts, usage, modelId } = await read({ text, cut, needs: job.open });

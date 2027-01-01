@@ -124,3 +124,26 @@ export async function settlePrompts(
     .eq('run_id', runId);
   if (error) logger.error({ err: error, runId }, 'simulation prompts not settled');
 }
+
+/**
+ * Keeps what a run under way has cost us so far, so that a run taken up again
+ * after a server stopped goes on from there. Never throws.
+ */
+export async function keepCost({ runId, costUsd }, { db = supabaseAdmin } = {}) {
+  if (!isCloud() || !costUsd) return;
+  const { error } = await db
+    .from('simulation_usage')
+    .update({ cost_usd: costUsd })
+    .eq('run_id', runId);
+  if (error) logger.warn({ err: error, runId }, 'simulation cost not kept');
+}
+
+/** What keepCost kept; 0 when there is none or it can't be read. */
+export async function costSoFar(runId, { db = supabaseAdmin } = {}) {
+  const { data } = await db
+    .from('simulation_usage')
+    .select('cost_usd')
+    .eq('run_id', runId)
+    .maybeSingle();
+  return Number(data?.cost_usd) || 0;
+}

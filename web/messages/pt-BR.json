@@ -24068,9 +24068,12 @@
         "stopped": "Ela parou no meio. Inicie de novo: ela continua de onde estava.",
         "failed": "Algo deu errado. Inicie de novo: ela continua de onde estava.",
         "own_key": "Sua chave de IA parou de funcionar ou não consegue usar o modelo escolhido. Confira em Configuração › Modelo de leitura. Não mudamos para o modelo do Ansvisor.",
-        "spending_limit": "Seu limite de gasto mensal foi atingido. Um administrador pode aumentá-lo em Configuração › Modelo de leitura; o que foi lido continua guardado."
+        "spending_limit": "Seu limite de gasto mensal foi atingido. Um administrador pode aumentá-lo em Configuração › Modelo de leitura; o que foi lido continua guardado.",
+        "busy": "Ela esperou demais pela vez, porque há muitas simulações em andamento agora. Tente de novo um pouco mais tarde: o que foi lido fica guardado."
       },
-      "notCounted": "Ela não usou nenhum dos seus prompts."
+      "notCounted": "Ela não usou nenhum dos seus prompts.",
+      "inLine": "Você está na fila",
+      "inLineHint": "Há muitas simulações em andamento agora. A sua continua sozinha quando chegar a vez dela."
     },
     "tabs": {
       "results": "Resultados",

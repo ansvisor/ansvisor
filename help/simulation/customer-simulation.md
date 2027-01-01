@@ -127,7 +127,11 @@ You can give a persona the most it would pay. Open **Set-up** › **Personas**, 
 Some answers give a price in another currency, or with a sign that doesn't say which one, like $ in Canada. We don't guess: that price counts as not known. The prompt's page and the report say so.
 
 ## While it runs
-The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why, and none of your prompts are used. Start it again and it goes on from where it was.
+The page shows how many answers have been read, and you can leave it: the simulation goes on without you.
+
+**You're in the queue** means many simulations are running at once. The brands take turns, so yours goes on by itself when its turn comes. We don't show a time, as nobody knows it. If its turn doesn't come for an hour, it stops and none of your prompts are used.
+
+If it stops halfway, the page says why, and none of your prompts are used. Start it again and it goes on from where it was.
 
 ## Reading the results
 **Results** opens on the **Summary** of the latest finished simulation, one stage at a time. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two an agent can keep several brands.

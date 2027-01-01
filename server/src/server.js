@@ -151,6 +151,7 @@ import { recountBrandCitations } from './lib/citation-recount.js';
 import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
 import { isCloud } from './config/plans.js';
 import { runGscFreshSync, runGscSync } from './lib/gsc-sync.js';
+import { resumeSimulations } from './lib/simulation/resume.js';
 import { scheduleDemandCollect, sweepPromptDemand } from './lib/prompt-demand.js';
 import { runGaSync } from './lib/ga-sync.js';
 import { runHubspotPipelineSync } from './lib/hubspot/pipeline-sync.js';
@@ -1282,6 +1283,11 @@ server.listen(PORT, async () => {
   // The Content plan's drafts asked for together (00763), one at a time per
   // workspace: every minute takes up what a stopped server left.
   cron.schedule('* * * * *', wakeDraftQueue);
+  // Customer simulations under way when a server stopped (00838): every minute
+  // takes them up where they were. Nothing while SIMULATION_ENABLED is off.
+  cron.schedule('* * * * *', () => {
+    resumeSimulations().catch((err) => logger.error({ err }, '[simulation] resume crashed'));
+  });
   // The live pages of FAQs sent or downloaded, each read once a day until
   // its FAQ is seen there: that day its results start (00711).
   cron.schedule('50 * * * *', () => {

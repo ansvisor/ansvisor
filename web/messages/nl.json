@@ -24066,9 +24066,12 @@
         "stopped": "De simulatie stopte halverwege. Start opnieuw: het gaat verder waar het was.",
         "failed": "Er ging iets mis. Start opnieuw: het gaat verder waar het was.",
         "own_key": "Je eigen AI-sleutel werkt niet meer of kan het gekozen model niet gebruiken. Controleer hem bij Instellen › Leesmodel. We zijn niet overgestapt op het model van Ansvisor.",
-        "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel; wat gelezen is, blijft bewaard."
+        "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel; wat gelezen is, blijft bewaard.",
+        "busy": "Ze heeft te lang op haar beurt gewacht, omdat er nu veel simulaties lopen. Probeer het wat later opnieuw: wat gelezen is, blijft bewaard."
       },
-      "notCounted": "Er zijn geen prompts voor gebruikt."
+      "notCounted": "Er zijn geen prompts voor gebruikt.",
+      "inLine": "U staat in de wachtrij",
+      "inLineHint": "Er lopen nu veel simulaties. Die van u gaat vanzelf verder zodra ze aan de beurt is."
     },
     "tabs": {
       "results": "Resultaten",

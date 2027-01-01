@@ -117,7 +117,7 @@ export async function getSimulationRun(brandId: string): Promise<SimulationRun |
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('simulation_runs')
-    .select('id, status, error, answers_total, answers_read, finished_at')
+    .select('id, status, error, in_line, answers_total, answers_read, finished_at')
     .eq('brand_id', brandId)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -130,6 +130,7 @@ export async function getSimulationRun(brandId: string): Promise<SimulationRun |
         error: data.error,
         answersTotal: data.answers_total,
         answersRead: data.answers_read,
+        inLine: data.in_line,
         finishedAt: data.finished_at,
       }
     : null;

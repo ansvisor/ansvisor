@@ -7,14 +7,14 @@ import type { AgentRun } from '@/lib/simulation/agents';
 
 /** The failures with words of their own; the rest read as `failed`. */
 const FAILURES = ['search', 'provider', 'stopped'] as const;
-/** Those worded as in the customers' runs: both sides use the same key. */
-const KEY_FAILURES = ['own_key', 'spending_limit'] as const;
+/** Those worded as in the customers' runs: both sides use the same key and queue. */
+const SHARED_FAILURES = ['own_key', 'spending_limit', 'busy'] as const;
 
 /** An AI agents' run under way, or how the latest one ended. */
 export function AgentRunCard({ run }: { run: AgentRun }) {
   const t = useTranslations('simulation.aiAgents.run');
   const tRun = useTranslations('simulation.run');
-  const { status, error, tasks_done: done, tasks_total: total } = run;
+  const { status, error, in_line: inLine, tasks_done: done, tasks_total: total } = run;
   if (status === 'done') {
     return (
       <p role="status" className="rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
@@ -23,7 +23,7 @@ export function AgentRunCard({ run }: { run: AgentRun }) {
     );
   }
   if (status === 'failed') {
-    const key = KEY_FAILURES.find((known) => known === error);
+    const shared = SHARED_FAILURES.find((known) => known === error);
     return (
       <div
         role="alert"
@@ -33,8 +33,8 @@ export function AgentRunCard({ run }: { run: AgentRun }) {
         <div className="space-y-1">
           <p className="font-medium">{tRun('failedTitle')}</p>
           <p>
-            {key
-              ? tRun(`failed.${key}`)
+            {shared
+              ? tRun(`failed.${shared}`)
               : t(`failed.${FAILURES.find((known) => known === error) ?? 'failed'}`)}
           </p>
           {isCloud() && <p>{tRun('notCounted')}</p>}
@@ -46,7 +46,7 @@ export function AgentRunCard({ run }: { run: AgentRun }) {
   return (
     <div className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
       <p role="status" className="text-base font-medium">
-        {done ? t('progress', { done, total }) : t('searching')}
+        {inLine ? tRun('inLine') : done ? t('progress', { done, total }) : t('searching')}
       </p>
       <div
         role="progressbar"
@@ -61,6 +61,7 @@ export function AgentRunCard({ run }: { run: AgentRun }) {
           style={{ width: `${Math.max(4, part)}%` }}
         />
       </div>
+      {inLine && <p>{tRun('inLineHint')}</p>}
       <p className="text-muted-foreground">{tRun('leave')}</p>
     </div>
   );

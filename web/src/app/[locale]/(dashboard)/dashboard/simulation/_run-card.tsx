@@ -13,6 +13,7 @@ const FAILURES = [
   'stopped',
   'own_key',
   'spending_limit',
+  'busy',
 ] as const;
 type Failure = (typeof FAILURES)[number] | 'failed';
 
@@ -38,11 +39,13 @@ export function RunCard({ run }: { run: SimulationRun }) {
     );
   }
   const { answersRead: read, answersTotal: total } = run;
-  const line = !total
-    ? t('preparing')
-    : read < total
-      ? t('reading', { read, total })
-      : t('choosing');
+  const line = run.inLine
+    ? t('inLine')
+    : !total
+      ? t('preparing')
+      : read < total
+        ? t('reading', { read, total })
+        : t('choosing');
   return (
     <div className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
       <p role="status" className="text-base font-medium">
@@ -61,6 +64,7 @@ export function RunCard({ run }: { run: SimulationRun }) {
           style={{ width: `${total ? Math.max(4, (100 * read) / total) : 4}%` }}
         />
       </div>
+      {run.inLine && <p>{t('inLineHint')}</p>}
       <p className="text-muted-foreground">{t('leave')}</p>
     </div>
   );

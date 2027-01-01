@@ -323,3 +323,23 @@ it('shows a run that fell silent as stopped', async () => {
     error: 'stopped',
   });
 });
+
+it('goes on after its server stopped with the tasks that have no result yet', async () => {
+  const made = await begin(many(6));
+  const stops = { ...run, settle: vi.fn() };
+  let calls = 0;
+  stops.research = vi.fn(({ tasks }) =>
+    (calls += 1) === 1 ? Promise.resolve(tasks.map(() => came())) : new Promise(() => {}),
+  );
+  void runAgents(made, stops);
+  await vi.waitFor(() => expect(calls).toBe(2));
+  kept().attempt = 1;
+  expect(await runAgents({ ...made, attempt: 1 }, run)).toMatchObject({
+    status: 'done',
+    results: 6,
+  });
+  expect(run.research.mock.calls[0][0].tasks.map((t) => t.text)).toEqual(['Task 4', 'Task 5']);
+  expect(db.tables.simulation_agent_results.map((r) => r.position)).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(run.settle).toHaveBeenCalledTimes(1);
+  expect(run.settle.mock.calls[0][0]).toMatchObject({ prompts: 6, withoutResult: 0 });
+});

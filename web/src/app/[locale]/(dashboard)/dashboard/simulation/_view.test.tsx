@@ -2658,3 +2658,17 @@ describe('simulation packs', () => {
     expect(text()).toContain("You've used all 10 prompts for this month. Move to Growth");
   });
 });
+
+it('says that a run waits for its turn, with no number made up, then how far it is', async () => {
+  vi.useFakeTimers();
+  await show({ latest: run({ inLine: true }) });
+  expect(text()).toContain('You’re in the queue');
+  expect(text()).toContain('goes on by itself when its turn comes');
+  expect(text()).toContain('You can leave this page');
+  expect(text()).not.toContain('10 of 40 answers read');
+  actions.getSimulationRun.mockResolvedValue(run({ inLine: false, answersRead: 12 }));
+  await act(async () => vi.advanceTimersByTimeAsync(4000));
+  expect(text()).not.toContain('You’re in the queue');
+  expect(text()).toContain('12 of 40 answers read');
+  vi.useRealTimers();
+});

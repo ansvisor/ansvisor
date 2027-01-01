@@ -181,6 +181,13 @@ it('lists the tasks, asked through the agents’ own route as the person', async
   expect(init.headers).toMatchObject({ 'X-Member-Id': 'user-1', Authorization: 'Bearer secret' });
 });
 
+it('says that a run waits for its turn', async () => {
+  const run = { id: 'n', status: 'running', error: null, tasks_total: 4, tasks_done: 1 };
+  answers.run = [200, { run: { ...run, in_line: true, finished_at: null } }];
+  const { latest_run } = (await sim.getAgentResultsFor(auth, { brandId: BRAND }))!;
+  expect(latest_run).toMatchObject({ status: 'running', in_queue: true, tasks_done: 1 });
+});
+
 it('tells one task in words, what isn’t found apart from what is', async () => {
   const read = await sim.getAgentTaskFor(auth, { brandId: BRAND, taskId: TASK });
   expect(read).toMatchObject({

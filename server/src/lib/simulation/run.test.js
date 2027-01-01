@@ -15,7 +15,12 @@ vi.mock('./reader.js', () => ({
     told: async () => {},
   }),
 }));
-vi.mock('./allowance.js', () => ({ holdPrompts: vi.fn(), settlePrompts: vi.fn() }));
+vi.mock('./allowance.js', () => ({
+  holdPrompts: vi.fn(),
+  settlePrompts: vi.fn(),
+  keepCost: vi.fn(),
+  costSoFar: async () => 2,
+}));
 const { runSimulation, startSimulation } = await import('./run.js');
 const { ReaderStop } = await import('./reader-stop.js');
 
@@ -589,4 +594,48 @@ describe('a prompt in two countries', () => {
     expect(predictions().map((p) => p.region)).toEqual(['TR']);
     expect(deps.settle.mock.lastCall[0].prompts).toBe(1);
   });
+});
+
+describe('a run taken up again after its server stopped', () => {
+  const again = (run) => {
+    const row = db.tables.simulation_runs.find((r) => r.id === run.id);
+    row.attempt += 1;
+    return { ...run, attempt: row.attempt };
+  };
+
+  it('goes on from what was read, keeps one result each and counts its prompts once', async () => {
+    const run = await start();
+    // The first server stops once its predictions are half made.
+    void runSimulation(run, { ...deps, settle: vi.fn(), look: () => new Promise(() => {}) });
+    await vi.waitFor(() => expect(db.tables.simulation_readings).toHaveLength(3));
+    db.tables.simulation_predictions = [{ id: 'old', run_id: run.id }];
+    deps.read.mockClear();
+    const result = await runSimulation(again(run), deps);
+    expect(result.status).toBe('done');
+    expect(deps.read).not.toHaveBeenCalled();
+    expect(predictions().filter((p) => p.id === 'old')).toEqual([]);
+    expect(predictions()).toHaveLength(3);
+    expect(deps.settle).toHaveBeenCalledTimes(1);
+    // What the first one cost is in it.
+    expect(deps.settle.mock.calls[0][0]).toMatchObject({ prompts: 2 });
+    expect(deps.settle.mock.calls[0][0].costUsd).toBeGreaterThanOrEqual(2);
+  });
+
+  it('is left alone by the server that lost it: its hold and its row are the other one’s', async () => {
+    const run = { ...(await start()) };
+    deps.write.mockImplementationOnce(async () => {
+      again(run);
+      return { audience, usage: null, modelId: 'm' };
+    });
+    expect(await runSimulation(run, deps)).toMatchObject({ status: 'failed', error: 'stopped' });
+    expect(deps.settle).not.toHaveBeenCalled();
+    expect(db.tables.simulation_runs[0].status).toBe('running');
+  });
+});
+
+it('ends as busy, with nothing counted, when its turn never came', async () => {
+  deps.read.mockRejectedValue(new ReaderStop('busy'));
+  const { status, error } = await go();
+  expect([status, error]).toEqual(['failed', 'busy']);
+  expect(deps.settle).toHaveBeenCalledWith(expect.objectContaining({ prompts: 0 }));
 });

@@ -31,7 +31,17 @@ import { isUsedUp } from '@/lib/simulation/allowance';
 import { CLOSED_MESSAGE } from '@/lib/simulation/read-access';
 import { assertBrandWritable } from './demo-gate';
 import { requireManager } from './role-gate';
-import { CODE_MINUTES, ask, basesOf, codeFor, isCode, mayUse, read, t } from './simulation';
+import {
+  CODE_MINUTES,
+  ask,
+  basesOf,
+  codeFor,
+  isCode,
+  mayUse,
+  read,
+  t,
+  waitingNote,
+} from './simulation';
 import { assertSubscriptionActive } from './subscription-gate';
 
 /**
@@ -74,6 +84,7 @@ export async function getAgentResultsFor(
       tasks_done: latest.tasks_done,
       tasks_total: latest.tasks_total,
       finished_at: latest.finished_at,
+      ...waitingNote(latest),
       ...(latest.status === 'failed' && { failed_because: latest.error }),
     },
     results_of: results && { run_id: results.run.id, finished_at: results.run.finished_at },

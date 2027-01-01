@@ -3,12 +3,14 @@ import supabaseAdmin from '../../../config/supabase.js';
 import { loadTrackedCompetitors } from '../../competitor-aliases.js';
 import { generationCostUsd } from '../../improve-cost.js';
 import { logger } from '../../logger.js';
-import { holdPrompts, settlePrompts } from '../allowance.js';
+import { costSoFar, holdPrompts, keepCost, settlePrompts } from '../allowance.js';
 import { hash } from '../engine.js';
 import { readAccess } from '../access.js';
 import { readModelId } from '../ask-model.js';
 import { ReaderStop } from '../reader-stop.js';
 import { chooseAgentReader, openReader } from '../reader.js';
+import { takenOver } from '../taken-over.js';
+import { forBrand } from '../turns.js';
 import { RULES_VERSION } from './assumptions.js';
 import { behavioursOn } from './behaviour-store.js';
 import { TOGETHER, researchTasks } from './research.js';
@@ -35,6 +37,8 @@ const BEAT_MS = 60_000;
 /** A run silent for longer is over: its server stopped. */
 const SILENT_MS = 10 * 60_000;
 const LIVE = ['waiting', 'running'];
+/** What runAgents takes of a run. */
+export const AGENT_RUN_COLUMNS = 'id, brand_id, setup, attempt';
 /** Tasks without a result a workspace may have in 24 hours. */
 export const MOST_WITHOUT_RESULT = 50;
 /** In 30 days it may have as many as its allowance, and at least these. */
@@ -207,9 +211,10 @@ export async function startAgents(
       rules_version: RULES_VERSION,
       tasks_total: kept.length,
       requested_by: userId,
+      attempt: 0,
       beat_at: new Date(now).toISOString(),
     })
-    .select('id, brand_id, setup')
+    .select(AGENT_RUN_COLUMNS)
     .single();
   if (error) await settle({ runId: id, prompts: 0 });
   if (error?.code === '23505') throw refusal('running');
@@ -261,11 +266,27 @@ function resultRow({ run, task, position, behaviours, found, reason, research })
 }
 
 /**
- * Runs what startAgents made. Never rejects: how it ended is in its row.
+ * Runs what startAgents made, its model calls in the brand's turn (turns.js).
+ * One whose server stopped is taken up again by another (resume.js), from the
+ * first task without a result. Never rejects: how it ended is in its row.
  *
  * @returns {Promise<{ status: 'done' | 'failed', error?: string, results: number }>}
  */
-export async function runAgents(
+export function runAgents(run, deps = {}) {
+  const { db = supabaseAdmin } = deps;
+  /** Only for the screens: nothing waits for it. */
+  const onLine = async (inLine) => {
+    const { error } = await db
+      .from('simulation_agent_runs')
+      .update({ in_line: inLine })
+      .eq('id', run.id)
+      .eq('attempt', run.attempt);
+    if (error) logger.warn({ err: error, runId: run.id }, 'agent run in line not saved');
+  };
+  return forBrand({ brandId: run.brand_id, onLine }, () => runAll(run, deps));
+}
+
+async function runAll(
   run,
   {
     db = supabaseAdmin,
@@ -283,6 +304,7 @@ export async function runAgents(
         .from('simulation_agent_runs')
         .update({ ...fields, beat_at: new Date(now()).toISOString() })
         .eq('id', run.id)
+        .eq('attempt', run.attempt)
         .in('status', LIVE)
         .select('id'),
       'run saved',
@@ -297,10 +319,32 @@ export async function runAgents(
   /** Tasks researched so far, and those of them with a result. */
   const count = { done: 0, found: 0 };
   try {
-    await save({ status: 'running', started_at: new Date(now()).toISOString() });
+    await save({
+      status: 'running',
+      in_line: false,
+      started_at: new Date(now()).toISOString(),
+    });
+    /** The places of the tasks that have their result from before a server stopped. */
+    const had = new Set();
+    if (run.attempt > 0) {
+      costUsd = await costSoFar(run.id, { db });
+      const before = must(
+        await db
+          .from('simulation_agent_results')
+          .select('position, found, created_at')
+          .eq('run_id', run.id),
+        'results so far read',
+      );
+      for (const { position } of before) had.add(position);
+      count.done = before.length;
+      count.found = before.filter((r) => r.found).length;
+    }
     const { orgId, brand, competitors } = await brandOf(db, run.brand_id);
     own = await readerOf(run, orgId, { db });
-    const { tasks, behaviours } = run.setup;
+    const { behaviours } = run.setup;
+    const tasks = run.setup.tasks
+      .map((task, position) => ({ task, position }))
+      .filter(({ position }) => !had.has(position));
     const wishes = wishesOf(behaviours.choose);
     for (let at = 0; at < tasks.length; at += TOGETHER) {
       const some = tasks.slice(at, at + TOGETHER);
@@ -308,7 +352,7 @@ export async function runAgents(
         {
           brand,
           competitors,
-          tasks: some.map((t) => (t.kind === 'choose' ? { ...t, wishes } : t)),
+          tasks: some.map(({ task: t }) => (t.kind === 'choose' ? { ...t, wishes } : t)),
         },
         {
           db,
@@ -328,9 +372,8 @@ export async function runAgents(
           found.map((f, i) =>
             resultRow({
               run,
-              task: some[i],
-              position: at + i,
-              behaviours: behaviours[some[i].kind],
+              ...some[i],
+              behaviours: behaviours[some[i].task.kind],
               ...f,
             }),
           ),
@@ -341,6 +384,7 @@ export async function runAgents(
       count.found += found.filter((f) => f.found).length;
       await save({ tasks_done: count.done });
       await own.save();
+      await keepCost({ runId: run.id, costUsd }, { db });
     }
     await settle({
       runId: run.id,
@@ -354,6 +398,8 @@ export async function runAgents(
   } catch (err) {
     const known = err instanceof AgentStop || err instanceof ReaderStop;
     const code = known ? err.code : 'failed';
+    if (code === 'stopped' && (await takenOver(db, 'simulation_agent_runs', run)))
+      return { status: 'failed', error: code, results: 0 };
     if (!known) logger.error({ err, runId: run.id }, 'simulation agents failed');
     // None of it is shown, so none of it counts; what was researched does for the day.
     await settle({
@@ -394,7 +440,9 @@ export async function readAgentRun(brandId, { db = supabaseAdmin, now = Date.now
   const [row] = must(
     await db
       .from('simulation_agent_runs')
-      .select('id, status, error, tasks_total, tasks_done, beat_at, created_at, finished_at')
+      .select(
+        'id, status, error, in_line, tasks_total, tasks_done, beat_at, created_at, finished_at',
+      )
       .eq('brand_id', brandId)
       .order('created_at', { ascending: false })
       .range(0, 0),

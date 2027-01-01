@@ -24058,9 +24058,12 @@
         "stopped": "Yarıda durdu. Yeniden başlatın: Kaldığı yerden devam eder.",
         "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder.",
         "own_key": "Kendi AI anahtarınız çalışmıyor ya da seçtiğiniz modeli kullanamıyor. Kurulum › Okuyan model altında kontrol edin. Ansvisor'ın modeline geçmedik.",
-        "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir; okunanlar saklandı."
+        "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir; okunanlar saklandı.",
+        "busy": "Şu anda çok sayıda simülasyon çalıştığı için sıra çok uzun sürdü. Biraz sonra yeniden deneyin: okunanlar saklandı."
       },
-      "notCounted": "Prompt hakkınızdan düşülmedi."
+      "notCounted": "Prompt hakkınızdan düşülmedi.",
+      "inLine": "Sıradasınız",
+      "inLineHint": "Şu anda çok sayıda simülasyon çalışıyor. Sıranız gelince sizinki kendiliğinden devam eder."
     },
     "tabs": {
       "results": "Sonuçlar",

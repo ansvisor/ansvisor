@@ -24045,9 +24045,12 @@
         "stopped": "It stopped halfway. Start it again: it goes on from where it was.",
         "failed": "Something went wrong. Start it again: it goes on from where it was.",
         "own_key": "Your own AI key stopped working, or it can't use the model you chose. Check it under Set-up › Reading model. We didn't switch to Ansvisor's model.",
-        "spending_limit": "Your monthly spending limit was reached. An admin can raise it under Set-up › Reading model; what was read is kept."
+        "spending_limit": "Your monthly spending limit was reached. An admin can raise it under Set-up › Reading model; what was read is kept.",
+        "busy": "It waited too long for its turn, as many simulations are running right now. Try again a little later: what was read is kept."
       },
-      "notCounted": "It used none of your prompts."
+      "notCounted": "It used none of your prompts.",
+      "inLine": "You’re in the queue",
+      "inLineHint": "Many simulations are running right now. Yours goes on by itself when its turn comes."
     },
     "tabs": {
       "results": "Results",

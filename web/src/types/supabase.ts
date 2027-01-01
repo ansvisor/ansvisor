@@ -10626,6 +10626,7 @@ export type Database = {
           answers_read: number
           answers_reused: number
           answers_total: number
+          attempt: number
           beat_at: string
           brand_id: string
           created_at: string
@@ -10634,6 +10635,7 @@ export type Database = {
           finished_at: string | null
           from_day: string
           id: string
+          in_line: boolean
           requested_by: string | null
           setup: Json
           started_at: string | null
@@ -10644,6 +10646,7 @@ export type Database = {
           answers_read?: number
           answers_reused?: number
           answers_total?: number
+          attempt?: number
           beat_at?: string
           brand_id: string
           created_at?: string
@@ -10652,6 +10655,7 @@ export type Database = {
           finished_at?: string | null
           from_day: string
           id?: string
+          in_line?: boolean
           requested_by?: string | null
           setup?: Json
           started_at?: string | null
@@ -10662,6 +10666,7 @@ export type Database = {
           answers_read?: number
           answers_reused?: number
           answers_total?: number
+          attempt?: number
           beat_at?: string
           brand_id?: string
           created_at?: string
@@ -10670,6 +10675,7 @@ export type Database = {
           finished_at?: string | null
           from_day?: string
           id?: string
+          in_line?: boolean
           requested_by?: string | null
           setup?: Json
           started_at?: string | null

@@ -6,7 +6,7 @@ import { loadTrackedCompetitors } from '../competitor-aliases.js';
 import { generationCostUsd } from '../improve-cost.js';
 import { keywordStage } from '../keyword-stages.js';
 import { logger } from '../logger.js';
-import { holdPrompts, settlePrompts } from './allowance.js';
+import { costSoFar, holdPrompts, keepCost, settlePrompts } from './allowance.js';
 import { answerBatches, daysRead, listAnswers } from './answers.js';
 import { audienceFor, ensureAudiences } from './audiences.js';
 import { readModelId } from './ask-model.js';
@@ -21,6 +21,8 @@ import { ReaderStop } from './reader-stop.js';
 import { chooseReader, openReader } from './reader.js';
 import { withoutPersonas } from './setup.js';
 import { ownPages, pagesOf } from './summary.js';
+import { forBrand } from './turns.js';
+import { takenOver } from './taken-over.js';
 import { readUnit, unitId } from './unit.js';
 import { withBudgets, writeAudience } from './write-audience.js';
 
@@ -39,12 +41,17 @@ import { withBudgets, writeAudience } from './write-audience.js';
  *
  * On the workspace's own AI key (reader.js) every model call goes on it, and
  * a key that fails or a spending limit that is reached stops the run.
+ *
+ * Its model calls wait for the brand's turn (turns.js), and a run whose server
+ * stopped is taken up again by another (resume.js): what it read is kept.
  */
 
 const BEAT_MS = 60_000;
 /** A run silent for longer is over: its server stopped. */
 const SILENT_MS = 10 * 60_000;
 const LIVE = ['waiting', 'running'];
+/** What runSimulation takes of a run. */
+export const RUN_COLUMNS = 'id, brand_id, from_day, to_day, setup, requested_by, attempt';
 /** The part of the answers a run may fail to read and still give a result. */
 const MAX_UNREAD = 0.2;
 /** The pause after each prediction. */
@@ -157,9 +164,10 @@ export async function startSimulation(
       setup: { ...setup, ...own?.keep, ...(counted && { counted }) },
       engine_version: ENGINE_VERSION,
       requested_by: userId,
+      attempt: 0,
       beat_at: new Date(now).toISOString(),
     })
-    .select('id, brand_id, from_day, to_day, setup, requested_by')
+    .select(RUN_COLUMNS)
     .single();
   if (error) await settle({ runId: id, prompts: 0 });
   if (error?.code === '23505') throw refusal('running');
@@ -270,11 +278,26 @@ function priced(audiences, groups, prompts) {
 }
 
 /**
- * Runs what startSimulation made. Never rejects: how it ended is in its row.
+ * Runs what startSimulation made, its model calls in the brand's turn. Never
+ * rejects: how it ended is in its row.
  *
  * @returns {Promise<{ status: 'done' | 'failed', error?: string, predictions: number }>}
  */
-export async function runSimulation(
+export function runSimulation(run, deps = {}) {
+  const { db = supabaseAdmin } = deps;
+  /** Only for the screens: nothing waits for it. */
+  const onLine = async (inLine) => {
+    const { error } = await db
+      .from('simulation_runs')
+      .update({ in_line: inLine })
+      .eq('id', run.id)
+      .eq('attempt', run.attempt);
+    if (error) logger.warn({ err: error, runId: run.id }, 'run in line not saved');
+  };
+  return forBrand({ brandId: run.brand_id, onLine }, () => runAll(run, deps));
+}
+
+async function runAll(
   run,
   {
     db = supabaseAdmin,
@@ -295,6 +318,7 @@ export async function runSimulation(
         .from('simulation_runs')
         .update({ ...fields, beat_at: new Date().toISOString() })
         .eq('id', run.id)
+        .eq('attempt', run.attempt)
         .in('status', LIVE)
         .select('id'),
       'run saved',
@@ -313,7 +337,15 @@ export async function runSimulation(
   let predictions = 0;
   let own = null;
   try {
-    await save({ status: 'running', started_at: new Date().toISOString() });
+    await save({ status: 'running', in_line: false, started_at: new Date().toISOString() });
+    if (run.attempt > 0) {
+      costUsd = await costSoFar(run.id, { db });
+      // Made anew from the same readings.
+      must(
+        await db.from('simulation_predictions').delete().eq('run_id', run.id),
+        'old predictions deleted',
+      );
+    }
     const { brand, competitors } = await brandOf(db, run.brand_id);
     own = await readerOf(run, brand.organization_id, { db });
     const all = await readPrompts(db, run.brand_id, [
@@ -349,6 +381,7 @@ export async function runSimulation(
       save: async (fields) => {
         await save(fields);
         await own.save();
+        await keepCost({ runId: run.id, costUsd }, { db });
       },
       keep: (input) =>
         keepReadings(input, own.reader ? { db, read: own.read } : { db, read, onUsage }),
@@ -412,6 +445,8 @@ export async function runSimulation(
     return { status: 'done', predictions };
   } catch (err) {
     const code = err instanceof RunStop || err instanceof ReaderStop ? err.code : 'failed';
+    if (code === 'stopped' && (await takenOver(db, 'simulation_runs', run)))
+      return { status: 'failed', error: code, predictions };
     if (code === 'failed') logger.error({ err, runId: run.id }, 'simulation run failed');
     await settle({ runId: run.id, prompts: 0, costUsd, own: own?.used() ?? null });
     await save({ status: 'failed', error: code, finished_at: new Date().toISOString() }).catch(

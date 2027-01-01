@@ -24070,9 +24070,12 @@
         "stopped": "Elle s’est arrêtée en cours de route. Relancez-la : elle reprend là où elle en était.",
         "failed": "Une erreur est survenue. Relancez-la : elle reprend là où elle en était.",
         "own_key": "Votre clé d'IA ne fonctionne plus ou ne peut pas utiliser le modèle choisi. Vérifiez-la dans Configuration › Modèle de lecture. Nous ne sommes pas passés au modèle d'Ansvisor.",
-        "spending_limit": "Votre limite de dépenses mensuelle est atteinte. Un administrateur peut l'augmenter dans Configuration › Modèle de lecture ; ce qui a été lu est conservé."
+        "spending_limit": "Votre limite de dépenses mensuelle est atteinte. Un administrateur peut l'augmenter dans Configuration › Modèle de lecture ; ce qui a été lu est conservé.",
+        "busy": "Elle a attendu son tour trop longtemps, car de nombreuses simulations sont en cours. Réessayez un peu plus tard : ce qui a été lu est conservé."
       },
-      "notCounted": "Elle n’a utilisé aucun de vos prompts."
+      "notCounted": "Elle n’a utilisé aucun de vos prompts.",
+      "inLine": "Vous êtes dans la file d’attente",
+      "inLineHint": "De nombreuses simulations sont en cours. La vôtre reprendra d’elle-même quand son tour viendra."
     },
     "tabs": {
       "results": "Résultats",

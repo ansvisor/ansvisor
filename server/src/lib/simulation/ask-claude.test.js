@@ -19,6 +19,7 @@ vi.mock('@anthropic-ai/sdk', () => ({
     }
   },
 }));
+vi.mock('./turns.js', async (original) => ({ ...(await original()), ourTurn: (ask) => ask() }));
 const { readAnswer, readingJob } = await import('./read-answer.js');
 const { writeAudience } = await import('./write-audience.js');
 

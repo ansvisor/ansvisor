@@ -7,6 +7,7 @@ import { logger } from '../../logger.js';
 import { holdPrompts, settlePrompts } from '../allowance.js';
 import { askModel, readModelId } from '../ask-model.js';
 import { chooseAgentReader, openReader } from '../reader.js';
+import { forBrand } from '../turns.js';
 
 /**
  * Tracked prompts worded as tasks for an AI agent: "Which boots are good in
@@ -21,6 +22,8 @@ import { chooseAgentReader, openReader } from '../reader.js';
 
 /** Prompts in one call, and tasks in one run: a category page's 25 go in one. */
 export const MOST_TASKS = 25;
+/** The longest the wording of tasks waits for its turn. */
+const WORDING_MS = 15_000;
 export const MAX_TASK = 500;
 
 const must = ({ data, error }, what) => {
@@ -130,12 +133,15 @@ export async function wordTasks(
       held = await hold({ orgId, brandId: brand.id, runId, prompts: 0 }, { db });
       if (held) {
         own = await readerOf({ id: runId, setup: { ...(reader && { reader }) } }, orgId, { db });
-        worded = await askFor(missing, {
-          ...(own.agent ?? how),
-          onUsage: (usage, modelId) => {
-            if (!own.agent) costUsd += generationCostUsd(modelId, usage) || 0;
-          },
-        });
+        // A person waits for it: without a turn soon, the prompts' own words do.
+        worded = await forBrand({ brandId: brand.id, longestMs: WORDING_MS }, () =>
+          askFor(missing, {
+            ...(own.agent ?? how),
+            onUsage: (usage, modelId) => {
+              if (!own.agent) costUsd += generationCostUsd(modelId, usage) || 0;
+            },
+          }),
+        );
       }
     } catch (err) {
       logger.warn({ err, brandId: brand.id }, 'simulation: agent tasks not worded');

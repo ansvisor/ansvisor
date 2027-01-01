@@ -15,6 +15,7 @@ import { askOwnModel, modelsOf, ownCostUsd, ownModel } from './own-models.js';
 import { readPage } from './page-facts.js';
 import { readAnswer } from './read-answer.js';
 import { ReaderStop } from './reader-stop.js';
+import { busyOf, ownTurn } from './turns.js';
 import { answersToRead } from './to-read.js';
 import { writeAudience } from './write-audience.js';
 
@@ -291,6 +292,15 @@ export async function chooseReader(
   };
 }
 
+/** What a run's calls used so far, as `save` kept it. */
+async function usedBefore(db, runId) {
+  const row = must(
+    await db.from('simulation_usage').select('own_use').eq('run_id', runId).maybeSingle(),
+    'own use read',
+  );
+  return row?.own_use ?? {};
+}
+
 /** Ansvisor's model: nothing to watch. */
 const OURS = {
   reader: undefined,
@@ -326,7 +336,11 @@ export async function openReader(
   const model = ownModel(provider, choice.model);
   const key = await readOwnKey(orgId, provider, { db });
 
-  const use = { readUsd: 0, writeUsd: 0, reads: 0, written: 0, inputTokens: 0, outputTokens: 0 };
+  const use = {
+    ...{ readUsd: 0, writeUsd: 0, reads: 0, written: 0, inputTokens: 0, outputTokens: 0 },
+    // Taken up again after a server stopped: what it spent before counts too.
+    ...(run.attempt > 0 && (await usedBefore(db, run.id))),
+  };
   let others = await spentUsd(db, orgId, run.id);
   let [asking, dearest, halt] = [0, 0, null];
   const spent = () => use.readUsd + use.writeUsd;
@@ -338,9 +352,23 @@ export async function openReader(
       throw (halt = new ReaderStop('spending_limit'));
     asking += 1;
     try {
-      const { object, usage } = await ask(
-        { provider, id: model.id, apiKey: key.apiKey, endpoint: key.settings.endpoint, deployment },
-        question,
+      const { object, usage } = await ownTurn(
+        orgId,
+        () => {
+          if (halt) throw halt;
+          return ask(
+            {
+              provider,
+              id: model.id,
+              apiKey: key.apiKey,
+              endpoint: key.settings.endpoint,
+              deployment,
+            },
+            question,
+          );
+        },
+        // A key out of credit has nothing to wait for.
+        (err) => (keyFailureOf(provider, err) ? null : busyOf(err)),
       );
       const usd = ownCostUsd(model, usage);
       dearest = Math.max(dearest, usd);
@@ -380,6 +408,8 @@ export async function openReader(
     },
     /** Tells the Admins why it stopped. Never throws. */
     async told(stop) {
+      // A wait that took too long says nothing of the key.
+      if (stop.code === 'busy') return;
       const failure = stop.failure;
       // A model the key can't reach says nothing of what else the key is for.
       const covered =

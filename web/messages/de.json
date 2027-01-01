@@ -24070,9 +24070,12 @@
         "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
         "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
         "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht mehr oder kann das gewählte Modell nicht nutzen. Prüfen Sie ihn unter Einrichtung › Lesemodell. Wir sind nicht zum Modell von Ansvisor gewechselt.",
-        "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen; Gelesenes bleibt erhalten."
+        "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen; Gelesenes bleibt erhalten.",
+        "busy": "Sie hat zu lange gewartet, weil gerade viele Simulationen laufen. Versuchen Sie es etwas später noch einmal: Was gelesen wurde, bleibt erhalten."
       },
-      "notCounted": "Dafür wurde keiner Ihrer Prompts verbraucht."
+      "notCounted": "Dafür wurde keiner Ihrer Prompts verbraucht.",
+      "inLine": "Sie sind in der Warteschlange",
+      "inLineHint": "Gerade laufen viele Simulationen. Ihre geht von selbst weiter, sobald sie an der Reihe ist."
     },
     "tabs": {
       "results": "Ergebnisse",

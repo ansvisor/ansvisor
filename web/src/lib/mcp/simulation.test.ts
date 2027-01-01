@@ -141,6 +141,15 @@ afterEach(() => {
 const starts = () => api.mock.calls.filter(([, init]) => init.method === 'POST');
 
 describe('the reads', () => {
+  it('say that a run waits for its turn, and nothing of it once it ended', () => {
+    expect(sim.waitingNote({ status: 'running', in_line: true })).toEqual({
+      in_queue: true,
+      queue_note: expect.stringContaining('when its turn comes'),
+    });
+    expect(sim.waitingNote({ status: 'running', in_line: false })).toEqual({});
+    expect(sim.waitingNote({ status: 'failed', in_line: true })).toEqual({});
+  });
+
   it('ask as the key’s member, and say what each percent counts', async () => {
     const rows = [row(), row({ id: 'r2', platform: 'gemini-web', low: null, reason: null })];
     answers.results = [200, { run: null, rows, stages: [], topics: [], personas: [] }];

@@ -62,6 +62,8 @@ export interface AgentRun {
   error: string | null;
   tasks_total: number;
   tasks_done: number;
+  /** It only waits for its turn. */
+  in_line?: boolean;
   finished_at: string | null;
 }
 

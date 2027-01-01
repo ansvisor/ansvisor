@@ -24066,9 +24066,12 @@
         "stopped": "Si è fermata a metà. Avviala di nuovo: riprende da dov’era.",
         "failed": "Qualcosa è andato storto. Avviala di nuovo: riprende da dov’era.",
         "own_key": "La tua chiave di IA non funziona più o non può usare il modello scelto. Controllala in Configurazione › Modello di lettura. Non siamo passati al modello di Ansvisor.",
-        "spending_limit": "Hai raggiunto il limite di spesa mensile. Un amministratore può alzarlo in Configurazione › Modello di lettura; quanto letto resta salvato."
+        "spending_limit": "Hai raggiunto il limite di spesa mensile. Un amministratore può alzarlo in Configurazione › Modello di lettura; quanto letto resta salvato.",
+        "busy": "Ha aspettato troppo il suo turno, perché in questo momento sono in corso molte simulazioni. Riprova tra un po’: quanto letto resta salvato."
       },
-      "notCounted": "Non ha usato nessuno dei tuoi prompt."
+      "notCounted": "Non ha usato nessuno dei tuoi prompt.",
+      "inLine": "Sei in coda",
+      "inLineHint": "In questo momento sono in corso molte simulazioni. La tua prosegue da sola quando arriva il suo turno."
     },
     "tabs": {
       "results": "Risultati",

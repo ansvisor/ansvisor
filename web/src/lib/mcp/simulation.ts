@@ -117,7 +117,7 @@ const round = (value: number) => Math.round(value * 10) / 10;
 async function latestRun(brandId: string) {
   const { data, error } = await supabaseAdmin
     .from('simulation_runs')
-    .select('id, status, error, answers_total, answers_read, finished_at')
+    .select('id, status, error, in_line, answers_total, answers_read, finished_at')
     .eq('brand_id', brandId)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -127,11 +127,18 @@ async function latestRun(brandId: string) {
     id: string;
     status: 'waiting' | 'running' | 'done' | 'failed';
     error: string | null;
+    in_line: boolean;
     answers_total: number;
     answers_read: number;
     finished_at: string | null;
   } | null;
 }
+
+/** Said of a run that only waits: nobody knows for how long. */
+export const waitingNote = (run: { status: string; in_line?: boolean }) =>
+  run.in_line && (run.status === 'waiting' || run.status === 'running')
+    ? { in_queue: true, queue_note: t('run.inLineHint') }
+    : {};
 
 /** One platform's result, in the words the page uses. */
 function platformResult(row: ResultRow) {
@@ -211,6 +218,7 @@ export async function getSimulationResultsFor(
       answers_read: latest.answers_read,
       answers_total: latest.answers_total,
       finished_at: latest.finished_at,
+      ...waitingNote(latest),
       ...(latest.status === 'failed'
         ? { failed_because: latest.error, note: 'A failed run uses none of the prompts.' }
         : {}),

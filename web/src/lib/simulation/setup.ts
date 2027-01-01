@@ -86,6 +86,8 @@ export interface SimulationRun {
   error: string | null;
   answersTotal: number;
   answersRead: number;
+  /** It only waits for its turn (server lib/simulation/turns.js). */
+  inLine?: boolean;
   finishedAt: string | null;
 }
 

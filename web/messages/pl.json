@@ -24060,9 +24060,12 @@
         "stopped": "Symulacja zatrzymała się w połowie. Uruchom ją ponownie: ruszy od tego samego miejsca.",
         "failed": "Coś poszło nie tak. Uruchom ją ponownie: ruszy od tego samego miejsca.",
         "own_key": "Twój klucz AI przestał działać albo nie może użyć wybranego modelu. Sprawdź go w Konfiguracja › Model czytający. Nie przełączyliśmy się na model Ansvisor.",
-        "spending_limit": "Osiągnięto miesięczny limit wydatków. Administrator może go podnieść w Konfiguracja › Model czytający; to, co przeczytano, zostało zachowane."
+        "spending_limit": "Osiągnięto miesięczny limit wydatków. Administrator może go podnieść w Konfiguracja › Model czytający; to, co przeczytano, zostało zachowane.",
+        "busy": "Zbyt długo czekała na swoją kolej, bo trwa teraz wiele symulacji. Spróbuj ponownie nieco później: to, co odczytano, zostało zapisane."
       },
-      "notCounted": "Nie zużyła żadnego z Twoich promptów."
+      "notCounted": "Nie zużyła żadnego z Twoich promptów.",
+      "inLine": "Czekasz w kolejce",
+      "inLineHint": "Trwa teraz wiele symulacji. Twoja ruszy dalej sama, gdy przyjdzie jej kolej."
     },
     "tabs": {
       "results": "Wyniki",

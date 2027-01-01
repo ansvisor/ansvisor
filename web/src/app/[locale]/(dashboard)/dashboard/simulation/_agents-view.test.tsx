@@ -494,3 +494,14 @@ it('goes back to the people', async () => {
   await press('People');
   expect(text()).toContain('People side');
 });
+
+it('says that a run waits for its turn, and when that took too long', async () => {
+  await show({ data: setup({ run: run({ in_line: true }) }) });
+  expect(text()).toContain('You’re in the queue');
+  expect(text()).not.toContain('1 of 4 tasks done');
+});
+
+it('says when the turn of a run took too long to come', async () => {
+  await show({ data: setup({ run: run({ status: 'failed', error: 'busy' }) }) });
+  expect(text()).toContain('It waited too long for its turn');
+});

@@ -1,3 +1,4 @@
+import { setTimeout as pause } from 'node:timers/promises';
 import Anthropic from '@anthropic-ai/sdk';
 import { generateObject } from 'ai';
 import { z } from 'zod';
@@ -6,6 +7,7 @@ import { effectiveModelId, isLocalModel } from '../local-model.js';
 import { logger } from '../logger.js';
 import { claudeJsonSchema, isClaude } from '../structured-output.js';
 import { openRouterId } from './own-models.js';
+import { busyOf, ourTurn } from './turns.js';
 
 /** The model the simulation reads with, answers and pages, and how it is asked. */
 
@@ -53,7 +55,7 @@ const WAYS = [
           'HTTP-Referer': process.env.OPENROUTER_SITE_URL || 'https://ansvisor.com',
           'X-Title': process.env.OPENROUTER_SITE_NAME || 'Ansvisor',
         },
-        maxRetries: 2,
+        maxRetries: 0,
       }),
     request: (modelId) => ({
       model: openRouterId(modelId),
@@ -64,7 +66,7 @@ const WAYS = [
   {
     name: 'anthropic',
     key: () => process.env.ANTHROPIC_API_KEY,
-    open: (key) => new Anthropic({ apiKey: key, maxRetries: 3 }),
+    open: (key) => new Anthropic({ apiKey: key, maxRetries: 0 }),
     request: (modelId) => ({ model: modelId.slice('anthropic/'.length) }),
   },
 ];
@@ -85,13 +87,20 @@ function restAfter(err) {
   return err?.status === 404 || err?.status === 408 || err?.status >= 500 ? DOWN_REST_MS : null;
 }
 
-/** One request by the first way open, by the next when that one is down. */
+/** Tries of one request, all ways together, and the pause before one on a way that just failed. */
+const TRIES = 3;
+const BREATH_MS = 1_000;
+
+/**
+ * One request by the first way open, by the next when that one is down. One
+ * that only has to wait is thrown as it is: it goes back in the line (turns.js).
+ */
 async function sendClaude(modelId, body, options) {
   const open = WAYS.filter((way) => way.key());
   if (!open.length) throw new Error('simulation: no key for the reading model');
-  const rested = open.filter((way) => !(resting.get(way.name) > Date.now()));
-  const ways = rested.length ? rested : open;
-  for (const [i, way] of ways.entries()) {
+  const rested = () => open.filter((way) => !(resting.get(way.name) > Date.now()));
+  for (let tries = 1; ; tries += 1) {
+    const way = rested()[0] ?? open[tries % open.length];
     try {
       if (!clients.has(way.name)) clients.set(way.name, way.open(way.key()));
       const message = await clients
@@ -100,13 +109,17 @@ async function sendClaude(modelId, body, options) {
       // OpenRouter can answer 200 with nothing but an error.
       if (!Array.isArray(message?.content))
         throw Object.assign(new Error('simulation: no answer from the model'), { status: 502 });
+      resting.delete(way.name);
       return message;
     } catch (err) {
       const rest = restAfter(err);
-      if (rest === null) throw err;
+      if (rest === null || (busyOf(err) && err.status !== 529)) throw err;
       resting.set(way.name, Date.now() + rest);
-      if (i === ways.length - 1) throw err;
-      logger.warn({ way: way.name, status: err.status }, 'simulation: model asked the other way');
+      const other = rested().length > 0;
+      // The same way again only where that can help: not for a key turned down.
+      if (tries >= TRIES || (!other && (rest === KEY_REST_MS || busyOf(err)))) throw err;
+      logger.warn({ way: way.name, status: err.status, other }, 'simulation: model asked again');
+      if (!other) await pause(BREATH_MS);
     }
   }
 }
@@ -166,13 +179,16 @@ async function askOther({ modelId, system, schema, prompt, timeoutMs = TIMEOUT_M
 }
 
 /**
+ * Asks the model when it is the brand's turn (turns.js).
+ *
  * @param {{ modelId: string, system: string, schema: z.ZodType, prompt: string, thinks?: boolean,
  *   maxTokens?: number, timeoutMs?: number }} question - `thinks`, and `maxTokens` with it, for
  *   what is written rather than read; for Claude alone
  * @returns {Promise<{ object: object | null, usage: object }>} `object` is null when the
  *   model's notes can't be used (cut short, declined)
  */
-export const askModel = (question) => (isClaude(question.modelId) ? askClaude : askOther)(question);
+export const askModel = (question) =>
+  ourTurn(() => (isClaude(question.modelId) ? askClaude : askOther)(question));
 
 /** Its letters and numbers alone: a model copies words well, dashes and quotation marks less so. */
 export const flat = (text) =>
