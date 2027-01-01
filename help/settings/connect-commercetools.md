@@ -22,7 +22,7 @@ In the Merchant Center, open **Settings › Developer settings** and create an A
 
 Select the brand, open **Settings › Integrations** and click the **commercetools** card, under **Stores**. Choose **Connect commercetools**, then enter the region (or paste the API URL), the project key, the client ID and the secret.
 
-In **Product page address**, type how your shop's product addresses look, with **{slug}**, **{key}**, **{id}** or **{sku}** where the product's own goes, such as `https://shop.example/p/{slug}`.
+In **Product page address**, type how your shop's product addresses look, with **{slug}**, **{key}**, **{id}** or **{sku}** where the product's own goes, such as **shop.example/p/{slug}**.
 
 Then choose the language, the currency and, if your prices differ by country, the country. Variants without a price for that choice are skipped. Projects on the Modular product catalog model can't be read yet.
 
