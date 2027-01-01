@@ -457,6 +457,7 @@ function PurchaseHistory({ purchases }: { purchases: AddOnPurchaseView[] }) {
                 <TableCell className="text-end">
                   {p.hasInvoice ? (
                     <a
+                      data-own-file
                       href={`/api/add-ons/invoice/${p.id}`}
                       target="_blank"
                       rel="noopener noreferrer"

@@ -5,6 +5,7 @@ import { PauseCircle } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
+import { OfferPlans } from './offer-plans';
 import { Button } from '@/components/ui/button';
 import { useUserRole } from '@/hooks/use-user-role';
 import { usePathname } from '@/i18n/navigation';
@@ -17,10 +18,13 @@ import { useBrandStore } from '@/stores/use-brand-store';
  * not the demo brand on screen): nothing is tracked any more. Its data pages
  * show TrackingStoppedCard instead of their figures, and one red band says
  * so across the top (ReadOnlyBanner); the paused brand's band stays away.
+ * Not for a handed-over account staff left read only (lib/hand-over.ts): its
+ * people read everything there is.
  */
 export function useTrackingStopped(): boolean {
   const state = useUpgradeDialog();
-  return Boolean(state?.isLocked && state.reason === 'ended' && !state.isDemo);
+  const readable = usePlanContext().handOver?.access === 'read_only';
+  return Boolean(state?.isLocked && state.reason === 'ended' && !state.isDemo && !readable);
 }
 
 /**
@@ -64,8 +68,9 @@ function TrackingStoppedView({ page }: { page: TrackingStoppedPage }) {
 export function TrackingStoppedCard() {
   const t = useTranslations('trackingStopped');
   const tBanner = useTranslations('readOnly.banner');
+  const tOffer = useTranslations('handOver.offer');
   const format = useFormatter();
-  const { planEnd } = usePlanContext();
+  const { planEnd, offer, boughtOffer } = usePlanContext();
   const state = useUpgradeDialog();
   const { canAdmin } = useUserRole();
   const kind = planEnd?.trial ? 'trial' : 'plan';
@@ -76,6 +81,21 @@ export function TrackingStoppedCard() {
       })
     : t(`title.${kind}Undated`, { days: TRIAL_DAYS });
   const adminName = state?.adminName ?? null;
+
+  // An account staff offer its own plans: those, here, in place of every plan.
+  if (offer && canAdmin) {
+    return (
+      <section data-slot="tracking-stopped" aria-labelledby="tracking-stopped-title">
+        <div className="mx-auto mb-6 max-w-xl text-center">
+          <h2 id="tracking-stopped-title" className="text-xl font-semibold tracking-tight">
+            {boughtOffer ? title : tOffer('ended')}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">{tOffer('body')}</p>
+        </div>
+        <OfferPlans offer={offer} />
+      </section>
+    );
+  }
 
   return (
     <section

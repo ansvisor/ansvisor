@@ -74,6 +74,7 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel, type ChatPageFilter } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
+import { saveBlob } from '@/lib/download';
 
 const SIGNAL_EXPORT_HEADERS = [
   'title',
@@ -336,16 +337,9 @@ function SignalsContent({ brand }: { brand: Brand }) {
 
     const csv = toCsv(rows, SIGNAL_EXPORT_HEADERS);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
     const date = new Date().toISOString().slice(0, 10);
     const slug = brand.slug ?? 'brand';
-
-    link.href = url;
-    link.download = await exportFileName(`${slug}_signals_${date}.csv`);
-    link.click();
-
-    URL.revokeObjectURL(url);
+    saveBlob(blob, await exportFileName(`${slug}_signals_${date}.csv`));
     noteExport(brand.id, 'signals', 'csv', rows.length);
   }, [brand.id, brand.slug, visible, tTexts, tCategories, t]);
 

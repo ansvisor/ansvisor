@@ -302,6 +302,8 @@
     "firstIn": "Questa è la prima risposta a questo prompt su {platform} in {location}, quindi non c'è ancora nulla da confrontare."
   },
   "serverErrors": {
+    "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
+    "trial_closed": "Si apre quando inizia il tuo piano. Scrivici per avviarlo.",
     "invalid": "Operazione non riuscita: un elemento non è valido. Controlli e riprovi.",
     "too_large": "Il file è troppo grande. Provi con uno più piccolo.",
     "too_long": "Il testo è troppo lungo. Lo accorci e riprovi.",
@@ -618,6 +620,56 @@
           "export": "I tuoi dati nel tuo data warehouse",
           "agencies": "Per le agenzie: tutti i clienti in un unico posto"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} non è ancora aperto",
+      "title": "Questo account non è ancora aperto",
+      "body": "Lo stiamo preparando per te. Contattaci se hai una domanda.",
+      "contact": "Contattaci",
+      "signOut": "Esci"
+    },
+    "readOnly": {
+      "text": "Il team di Ansvisor ha preparato questo lavoro per te. Puoi leggere tutto; aggiungere ed eseguire si aprono con un piano.",
+      "contact": "Contattaci"
+    },
+    "offer": {
+      "title": "Avvia il tuo piano",
+      "body": "I tuoi dati restano. Il monitoraggio riprende da dove si era fermato appena parte il piano.",
+      "ended": "La prova è finita e il monitoraggio si è fermato",
+      "none": "Definiamo insieme il tuo piano. Contattaci per iniziare.",
+      "period": "Periodo di fatturazione",
+      "paidYearly": "L’anno si paga in anticipo. Tasse escluse.",
+      "renewsMonthly": "Si rinnova ogni mese. Tasse escluse.",
+      "saved": "Risparmi {amount}.",
+      "start": "Avvia il piano",
+      "opening": "Apertura del pagamento…",
+      "exists": "Il piano è già pagato o il pagamento è in fase di conferma. Ricarica la pagina tra poco.",
+      "more": "Ti serve di più?",
+      "see": "Vedi il tuo piano",
+      "trial": "Prova",
+      "change": "Per cambiare piano, contattaci.",
+      "pending": "Il pagamento è in fase di conferma. Il piano si apre appena Stripe lo conferma."
+    },
+    "trial": {
+      "text": "Il team di Ansvisor ha preparato questo lavoro per te.",
+      "daysLeft": "{count, plural, =0 {La prova finisce oggi.} one {Manca # giorno.} other {Mancano # giorni.}}",
+      "daily": "Nuove azioni e nuovi segnali arrivano ogni giorno quando parte il piano.",
+      "mine": "Cosa mi resta",
+      "about": "Vale per tutta la prova e non si rinnova.",
+      "left": "{left, number} di {limit, number} rimasti",
+      "used": "{right}: {count, number} rimasti",
+      "started": "Il tuo piano è partito. Download e azioni giornaliere sono aperti.",
+      "rights": {
+        "tracked": "Prompt monitorati insieme",
+        "addedPrompts": "Prompt aggiunti",
+        "promptSuggestions": "Suggerimenti di prompt",
+        "contentSuggestions": "Suggerimenti di contenuto",
+        "contents": "Contenuti scritti",
+        "audits": "Audit di pagina",
+        "chatQuestions": "Domande in Chat"
       }
     }
   },
@@ -6935,6 +6987,7 @@
         "unreadable": "La chiave salvata per {provider} non può più essere letta."
       },
       "rateHour": "Stai inviando troppi messaggi. Attendi qualche minuto, poi riprova.",
+      "trialQuestions": "Hai già fatto tutte le domande della prova. Contattaci per averne di più.",
       "rateDay": "Hai inviato tutti i messaggi per oggi. La chat sarà di nuovo disponibile domani.",
       "notWaiting": "Questa esecuzione non è più in attesa di una risposta.",
       "answered": "Questa domanda ha già ricevuto una risposta.",
@@ -14809,6 +14862,7 @@
         },
         "reasons": {
           "ai_budget": "L'utilizzo IA di questo mese è esaurito.",
+          "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
           "team_ai_share": "La quota di utilizzo IA del tuo team è esaurita.",
           "no_subscription": "Il piano non è attivo.",
           "no_access": "Chi lo ha richiesto non ha più accesso."
@@ -15347,6 +15401,7 @@
         "startAgent": "Avvia l'agente",
         "agentErrors": {
           "ai_budget": "L'utilizzo dell'IA per questo mese è esaurito, quindi l'agente non è stato avviato. La bozza è nella Libreria pronta per essere scritta.",
+          "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
           "no_subscription": "L'agente richiede un abbonamento attivo, quindi non è stato avviato. La bozza è nella Libreria pronta per essere scritta.",
           "writing": "L'agente sta già lavorando a questa bozza.",
           "org_writing": "L'agente sta scrivendo un'altra bozza del tuo team, quindi non è stato avviato. La bozza è nella Libreria pronta per essere scritta.",
@@ -15590,6 +15645,7 @@
         "dismiss": "Chiudi",
         "errors": {
           "ai_budget": "L'utilizzo dell'IA di questo mese è esaurito, quindi l'agente non è stato avviato.",
+          "trial_right": "Hai già usato questo diritto della prova. Contattaci per averne di più.",
           "no_subscription": "L'agente richiede un abbonamento attivo. Scegli un piano in Impostazioni › Fatturazione.",
           "writing": "L'agente sta già lavorando a questa bozza.",
           "org_writing": "L'agente sta scrivendo un'altra bozza del tuo team. Riprova tra un minuto o due.",
@@ -32071,6 +32127,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Trasferisci",
       "title": "Brand",
       "subtitle": "Utilizzo negli ultimi {days} giorni",
       "empty": "Ancora nessun brand.",
@@ -32215,6 +32272,7 @@
     "planLimits": {
       "title": "Limiti personalizzati",
       "description": "I limiti propri di questo contratto Enterprise. Un limite non impostato qui è quello predefinito del piano Enterprise.",
+      "agencyDescription": "Le piattaforme IA che questo account di agenzia può monitorare. Gli altri limiti sono quelli del piano.",
       "limit": "Limite",
       "planDefault": "Predefinito del piano",
       "thisAccount": "Questo account",
@@ -32337,7 +32395,106 @@
       "notFound": "Questo pitch non è più in questo account.",
       "notAllowed": "Questa operazione non è più possibile su questo pitch. Aggiorna la pagina."
     },
+    "move": {
+      "title": "Trasferisci {brand} a un altro account",
+      "intro": "Il brand passa con i suoi dati all’account del cliente. Il cliente non entra mai nel tuo.",
+      "target": "Dove va",
+      "newAccount": "Nuovo account",
+      "existingAccount": "Account esistente",
+      "accountName": "Nome dell’account",
+      "newHint": "Parte fermo: non gira nulla finché non lo avvii dalla sua pagina.",
+      "findAccount": "Nome, email o ID dell’account",
+      "find": "Cerca",
+      "noneFound": "Nessun account unico corrisponde. Prova con email o ID.",
+      "movesTitle": "Va con il brand",
+      "staysTitle": "Resta a te",
+      "moves": {
+        "prompts": "Prompt, argomenti e concorrenti",
+        "content": "Contenuti, report e dashboard",
+        "history": "Tutte le risposte AI e i punteggi passati"
+      },
+      "stays": {
+        "chats": "Conversazioni e file della Chat",
+        "notes": "Note e accessi del tuo team",
+        "connections": "Integrazioni, webhook e relative chiavi",
+        "links": "I link condivisi non si aprono più"
+      },
+      "pausedNote": "Il monitoraggio e tutti i prompt arrivano in pausa. Se riprendi il brand, tornano note e accessi; le integrazioni vanno ricollegate.",
+      "typeName": "Scrivi {brand} per confermare",
+      "confirm": "Trasferisci",
+      "done": "{brand} è stato trasferito.",
+      "doneBack": "{brand} è di nuovo in questo account.",
+      "inviteTitle": "Invita il cliente",
+      "inviteBody": "In questo account non c’è ancora nessuno. Chi inviti ne diventa admin e può invitare il suo team.",
+      "inviteEmail": "Indirizzo email",
+      "inviteSend": "Invia invito",
+      "inviteAgain": "Invia di nuovo",
+      "inviteSent": "Invito inviato. Puoi anche condividere questo link:",
+      "inviteNotSent": "L’email non è partita. Condividi questo link:",
+      "inviteLink": "Link di invito",
+      "refused": {
+        "invalid": "Controlla i campi e riprova.",
+        "not_found": "Questo brand non è più in questo account.",
+        "name_mismatch": "Il nome non corrisponde.",
+        "account_not_found": "Quell’account non esiste più.",
+        "same_account": "Il brand è già in quell’account.",
+        "demo_brand": "Un brand di esempio non si può trasferire.",
+        "pitch_project": "Converti prima il progetto pitch in un brand.",
+        "busy_tracking": "Il monitoraggio di questo brand è in corso. Riprova quando finisce.",
+        "busy_jobs": "Si stanno scrivendo prompt o contenuti per questo brand. Riprova quando finisce.",
+        "invalid_email": "Inserisci un indirizzo email valido.",
+        "already_invited": "C’è già un invito in attesa per questo indirizzo.",
+        "has_members": "In questo account c’è già qualcuno. Sarà questa persona a invitare gli altri."
+      }
+    },
+    "access": {
+      "title": "Cosa può fare questo account",
+      "levels": {
+        "closed": "Chiuso",
+        "read_only": "Sola lettura",
+        "trial": "Diritti di prova",
+        "full": "Tutto"
+      },
+      "about": {
+        "closed": "Nessuno può aprire l’account. Chi ci prova legge che non è ancora aperto.",
+        "read_only": "Il team può aprire tutte le pagine, ma nulla viene eseguito o modificato.",
+        "trial": "Il prodotto completo, con i numeri qui sotto per l’intera prova. Non si rinnovano.",
+        "full": "Nessuna restrizione: valgono i limiti propri dell’account."
+      },
+      "rights": {
+        "tracked": "Prompt monitorati insieme",
+        "addedPrompts": "Prompt aggiunti",
+        "promptSuggestions": "Suggerimenti di prompt",
+        "contentSuggestions": "Suggerimenti di contenuti",
+        "contents": "Contenuti scritti",
+        "audits": "Audit di pagine",
+        "chatQuestions": "Domande in chat",
+        "aiUsd": "Limite di costo IA ($)"
+      },
+      "open": {
+        "exports": "Download ed esportazioni di dati",
+        "api": "API, MCP e integrazioni",
+        "agents": "Agenti che lavorano da soli",
+        "daily": "Nuove azioni e nuovi segnali ogni giorno",
+        "weeklyAudit": "Audit settimanale automatico"
+      },
+      "save": "Salva",
+      "saved": "Salvato.",
+      "invalidRight": "{right}: inserisci un numero intero fino a {max, number}.",
+      "notByHand": "Solo gli account Enterprise creati a mano hanno questa impostazione.",
+      "days": "Giorni di apertura della prova",
+      "noEnd": "Senza fine",
+      "endsOn": "Finisce il {date}.",
+      "endedOn": "È finita il {date}. Dai più giorni per riaprirla.",
+      "openedOn": "Il cliente l’ha aperta il {date}.",
+      "notOpened": "Si conta dal primo accesso del cliente.",
+      "invalidDays": "Inserisci un numero intero di giorni fino a {max, number}, oppure lascia vuoto per non avere una fine.",
+      "daysOver": "Quei giorni sono già passati. Danne di più, oppure lascia vuoto per non avere una fine."
+    },
     "log": {
+      "accessChanged": "Permessi dell’account cambiati da {from} a {to}",
+      "brandMovedOut": "{brand} trasferito a un altro account",
+      "brandMovedIn": "{brand} ricevuto da un altro account",
       "title": "Modifiche dello staff",
       "empty": "Ancora nessuna modifica.",
       "assigned": "Assegnato {plan} (contratto), cliente Stripe {customer}",
@@ -32365,7 +32522,29 @@
       "pitchExtended": "Progetto pitch {brand} prorogato fino al {date}",
       "pitchEnded": "Progetto pitch {brand} terminato",
       "pitchDeleted": "Progetto pitch {brand} eliminato",
-      "planDefault": "il predefinito del piano"
+      "planDefault": "il predefinito del piano",
+      "offerChanged": "Piani offerti: {plans}",
+      "offerNone": "Piani offerti rimossi"
+    },
+    "offer": {
+      "title": "Piani che può acquistare",
+      "description": "Il cliente vede solo i piani selezionati qui, prima e dopo il pagamento. Nessun altro piano o prezzo compare.",
+      "deal": "Accordo su misura",
+      "none": "Nessuno selezionato: il cliente non vede prezzi, solo il link per contattarci.",
+      "notSold": "Non in vendita",
+      "platforms": "Piattaforme AI",
+      "startTracking": "Avvia il monitoraggio al pagamento",
+      "preview": "Vedi la schermata di pagamento",
+      "save": "Salva",
+      "saved": "Salvato.",
+      "invalidDeal": "L’accordo richiede un nome, un prezzo mensile o annuale, prompt, brand e almeno una piattaforma.",
+      "fields": {
+        "name": "Nome del piano",
+        "monthlyUsd": "Prezzo mensile ($)",
+        "yearlyUsd": "Prezzo annuale anticipato ($)",
+        "prompts": "Prompt",
+        "brands": "Brand"
+      }
     },
     "requestsLink": "Richieste",
     "requestsOpen": "Richieste ({count})"
@@ -37559,13 +37738,21 @@
   },
   "savedViews": {
     "label": "Viste",
-    "hint": "Apri i filtri salvati",
     "opened": "Vista: {name}",
     "more": "Opzioni per {name}",
     "loading": "Lettura delle viste…",
     "unavailable": "Al momento le viste non si possono leggere. Chiuda e riprovi.",
-    "empty": "Ancora nessuna vista",
-    "emptyHint": "Scelga i filtri, poi Salva vista per dare loro un nome. Si riaprono con un clic.",
+    "ready": "Viste pronte",
+    "removeReady": "Rimuovi dal mio elenco",
+    "restoreReady": "Ripristina le viste rimosse",
+    "readyPrompts": {
+      "missing": "Prompt che non ti menzionano",
+      "buying": "Vicini all’acquisto, ma senza di te",
+      "late": "Menzionato dopo i concorrenti",
+      "sometimes": "Menzionato solo a volte"
+    },
+    "pickFirst": "Per salvare una tua vista, scegli prima un filtro.",
+    "current": "Selezione attuale",
     "allPrompts": "Tutti i prompt",
     "mine": "Sue",
     "shared": "Tutti su {brand}",

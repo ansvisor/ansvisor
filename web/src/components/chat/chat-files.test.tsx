@@ -24,7 +24,7 @@ const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 const getMore = vi.hoisted(() => ({ open: null as ((tab?: string) => void) | null }));
 vi.mock('@/components/ai-usage/get-more-context', () => ({ useGetMore: () => getMore.open }));
-const download = vi.hoisted(() => ({ saveBlob: vi.fn() }));
+const download = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadsClosed: () => false }));
 vi.mock('@/lib/download', () => download);
 // The output card's task clicks (W2-12), which the icons' module brings: the server's.
 vi.mock('@/lib/actions/chat-task-card', () => ({

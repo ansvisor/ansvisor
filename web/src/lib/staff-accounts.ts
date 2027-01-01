@@ -221,6 +221,9 @@ export interface StaffChange {
     // A brand stopped or started again from its account's page (00624): before and after name it.
     | 'brand_stopped'
     | 'brand_started'
+    // A brand handed over to another account (00830), on both accounts: before and after name them.
+    | 'brand_moved_out'
+    | 'brand_moved_in'
     // The whole account stopped or started again (00625): before and after give its status.
     | 'account_stopped'
     | 'account_started'
@@ -234,6 +237,9 @@ export interface StaffChange {
     | 'weekly_tracking_changed'
     // Prompts AI writes (00765): before and after give the settings.
     | 'prompt_writing_changed'
+    | 'account_access_changed'
+    // The plans a handed-over account may buy (00832): before and after give the offer.
+    | 'plan_offer_changed'
     // Company sign-in (00639): before and after give its domains, role and brands.
     | 'sso_connected'
     | 'sso_changed'
