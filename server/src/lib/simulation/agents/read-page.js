@@ -28,7 +28,7 @@ import { onPage } from '../page-facts.js';
  */
 
 /** Raise it when the reader changes what it finds: a page is then read again the same day. */
-export const AGENT_PAGE_VERSION = 2;
+export const AGENT_PAGE_VERSION = 3;
 /** Tasks in one call. */
 export const MOST_TASKS = 4;
 /** Product details kept: more say no more. */
@@ -38,10 +38,10 @@ const MAX_QUOTE = 300;
 const SYSTEM = `You read the text of one web page for one or more tasks and copy what the page itself says. Use only the page text, never outside knowledge.
 
 First set:
-- kind: offer = a company's own page that sells or offers something: a product, a list of its products, a service, a booking page. list = it compares or lists several companies or products of others. guide = it explains. video = mainly a video. forum = people's posts or questions and answers. other = anything else. none = only an error, a robot check, a sign-in form, a cookie notice or a country choice.
+- kind: offer = the reader can buy, book or order it on this same site: a product, a service, a booking page, and also a shop's category or search page, even when it lists only other makers' brands. list = it compares, ranks or reviews several companies or products and sends the reader to other sites for them. Ask where one would pay: here is offer, elsewhere is list. guide = it explains. video = mainly a video. forum = people's posts or questions and answers. other = anything else. none = only an error, a robot check, a sign-in form, a cookie notice or a country choice.
 - company: the name of the company or site the page belongs to, as written on the page. "" when it isn't there.
 
-Then answer each task (t1, t2 and so on). Every quote is the shortest passage that settles it, copied word for word, at most 20 words; "" when the page doesn't say. When the page shows several products or services, take the one that suits the task best, and take every answer for that same one.
+Then answer each task (t1, t2 and so on). Every quote is the shortest passage that settles it, copied word for word, at most 20 words; "" when the page doesn't say. When the page shows several products or services, take the first one, in the page's order, that has what the task asks for (the very first when none has), and take every answer for that same one.
 
 For a task to choose:
 - fits: does the page offer what the task asks for, with the features it must have? yes, no, or not_said when you would have to guess. Price, delivery time and place are asked apart: leave them out of this.

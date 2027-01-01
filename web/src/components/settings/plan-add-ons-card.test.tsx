@@ -885,6 +885,12 @@ describe('simulation packs (00837)', () => {
     });
     api.apply.mockResolvedValue({ ok: true, changed: true, limits: { prompts: 200, brands: 4 } });
     await click(byText('Review and pay'));
+    // What the plan holds stays as it is: nothing of it to review.
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain('$189');
+    expect(dialog.textContent).not.toContain('New limits');
+    expect(dialog.textContent).not.toContain('Extra brands');
+    vi.useFakeTimers();
     await click(byText('Pay $189'));
     expect(api.apply).toHaveBeenCalledWith(expect.objectContaining({ simulations: { 250: 1 } }));
     const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
@@ -894,6 +900,22 @@ describe('simulation packs (00837)', () => {
     );
     // Read again after Pay, the cart doesn't fill itself a second time.
     expect(text()).not.toContain('Due today: $189');
+    // Stripe tells us of the pack a moment later: it shows by itself, and the looking ends.
+    expect(text()).toContain('No pack yet');
+    await act(async () => vi.advanceTimersByTimeAsync(1500));
+    expect(text()).toContain('No pack yet');
+    const packs = { left: 250, until: '2027-11-29T10:00:00.000Z' };
+    api.read.mockResolvedValue({
+      ok: true,
+      addOns: { ...VIEW, simulations: { ...SIMULATIONS, packs } },
+    });
+    await act(async () => vi.advanceTimersByTimeAsync(2000));
+    expect(text()).not.toContain('No pack yet');
+    expect(container.querySelector('[data-slot="add-ons-notice"]')).not.toBeNull();
+    const reads = api.read.mock.calls.length;
+    await act(async () => vi.advanceTimersByTimeAsync(60_000));
+    expect(api.read).toHaveBeenCalledTimes(reads);
+    vi.useRealTimers();
   });
 
   it('puts them in the cart with what else is there, up to ten of a size', async () => {

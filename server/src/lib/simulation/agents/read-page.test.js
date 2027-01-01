@@ -45,6 +45,13 @@ describe('readAgentPage, to choose', () => {
     expect(reading.tasks[0].quotes.price).toBe('1.850 TL');
   });
 
+  it('asks where one would pay to tell a shop from a comparison, and for the first product that fits', async () => {
+    const { sent } = await ask([CHOOSE], [BOOT]);
+    expect(sent.system).toContain("a shop's category or search page");
+    expect(sent.system).toContain('sends the reader to other sites');
+    expect(sent.system).toContain("the first one, in the page's order");
+  });
+
   it('finds nothing in a quote that isn’t on the page', async () => {
     const facts = await boot({
       fits: { quote: 'The best boot there is', answer: 'yes' },
