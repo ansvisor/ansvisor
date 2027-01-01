@@ -105,6 +105,28 @@ export function promptViewState(filters: ViewFilters): PromptViewState {
   };
 }
 
+/** A view every brand has from the start: its own filters, nothing stored. */
+export interface ReadyPromptView {
+  id: 'missing' | 'buying' | 'late' | 'sometimes';
+  picks: Partial<PromptViewState>;
+}
+
+/** The ready views, the most useful first, so the Views menu never opens empty. */
+export const READY_PROMPT_VIEWS: readonly ReadyPromptView[] = [
+  { id: 'missing', picks: { performance: 'missing' } },
+  { id: 'buying', picks: { performance: 'missing', stage: 'choose' } },
+  { id: 'late', picks: { performance: 'late' } },
+  { id: 'sometimes', picks: { performance: 'unsteady' } },
+];
+
+export const READY_VIEW_IDS = READY_PROMPT_VIEWS.map((view) => view.id);
+
+/** A ready view as the table's choices: everything else as the table opens. */
+export const readyViewState = (view: ReadyPromptView): PromptViewState => ({
+  ...EMPTY_PROMPT_VIEW,
+  ...view.picks,
+});
+
 /** What a view names that the brand no longer has. */
 export interface GoneFromView {
   tags: string[];

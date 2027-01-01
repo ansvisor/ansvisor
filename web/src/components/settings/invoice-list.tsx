@@ -146,6 +146,7 @@ export function InvoiceList({ onCount }: { onCount?: (count: number) => void } =
             <TableCell className="text-end">
               {inv.pdfUrl ? (
                 <a
+                  data-own-file
                   href={inv.pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"

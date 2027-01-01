@@ -2781,6 +2781,8 @@ export async function handOffDraft(
 
 const AGENT_WRITE_ERRORS = [
   'ai_budget',
+  // A trial's contents are used (lib/account-trial.ts).
+  'trial_right',
   'no_subscription',
   'writing',
   'org_writing',
