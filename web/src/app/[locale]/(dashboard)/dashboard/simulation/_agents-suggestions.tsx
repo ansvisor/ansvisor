@@ -13,6 +13,8 @@ import { tryAgentChanges } from '@/lib/actions/simulation-agents';
 import {
   EFFECTS,
   sitesToBeOn,
+  actionKey,
+  missingOf,
   suggestedOf,
   type AgentResult,
   type AgentWhatIf,
@@ -115,7 +117,7 @@ export function AgentSuggestions({
   const [adding, setAdding] = useState(false);
   /** The suggestion the open form is for. */
   const [from, setFrom] = useState('');
-  const keyOf = (suggestion: string) => `${result.id}:${suggestion}`;
+  const keyOf = (suggestion: string) => actionKey(`${result.id}:${suggestion}`);
 
   useEffect(() => {
     if (!adding) return;
@@ -135,6 +137,7 @@ export function AgentSuggestions({
           () => {
             setDraft({
               ...next,
+              key,
               title: next.title?.slice(0, MAX_TITLE),
               why: next.why?.slice(0, MAX_WHY),
               category: 'growth',
@@ -149,6 +152,7 @@ export function AgentSuggestions({
   const numbers = useNumbers();
   const { kind, changes } = result;
   const suggested = suggestedOf(result);
+  const missing = missingOf(result);
   const sites = sitesToBeOn(result);
 
   return (
@@ -158,12 +162,13 @@ export function AgentSuggestions({
         title={t(`aiAgents.results.suggestions.title.${kind}`)}
         hint={t('aiAgents.results.suggestions.help')}
       >
-        {!suggested.length ? (
-          <p className="break-words text-muted-foreground">
+        {!suggested.length && (
+          <p className={cn('break-words text-muted-foreground', missing.length > 0 && 'mb-3')}>
             {t(`aiAgents.results.suggestions.${changes ? 'empty' : 'older'}`)}{' '}
             {changes && unmetText(t, numbers, result).join(' ')}
           </p>
-        ) : (
+        )}
+        {suggested.length + missing.length > 0 && (
           <ul className="divide-y">
             {suggested.map((one) => {
               const { change, effect } = one;
@@ -180,6 +185,26 @@ export function AgentSuggestions({
                     title: `${words.verb}: ${words.title}`,
                     why: `${words.why} ${result.task.text}`,
                     priority: EFFECTS[effect],
+                    pages: page ? [page] : [],
+                  })}
+                />
+              );
+            })}
+            {missing.map(({ change }) => {
+              const { verb, title } = changeWords(t, result, change);
+              const page = changePage(result, change);
+              return (
+                <Item
+                  key={change}
+                  verb={verb}
+                  title={title}
+                  why={t('aiAgents.results.suggestions.alone')}
+                  page={page}
+                  actionId={made[keyOf(change)]}
+                  onAdd={add(keyOf(change), {
+                    title: `${verb}: ${title}`,
+                    why: result.task.text,
+                    priority: 'low',
                     pages: page ? [page] : [],
                   })}
                 />

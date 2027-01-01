@@ -25056,11 +25056,11 @@
         "aims": {
           "find": "Seçenek bulsun",
           "findHint": "Karşılaştırır, en uygununu söyler",
-          "buy": "Satın alsın",
+          "buy": "Satın alacağı yeri seçsin",
           "buyHint": "Siparişten önce durur",
-          "book": "Randevu alsın",
+          "book": "Randevu alacağı yeri seçsin",
           "bookHint": "Randevudan önce durur",
-          "offer": "Teklif istesin",
+          "offer": "Teklif isteyeceği yeri seçsin",
           "offerHint": "Formu göndermeden durur",
           "answer": "Yalnızca öğrensin",
           "answerHint": "Araştırır ve cevap yazar"
@@ -25330,7 +25330,8 @@
           "see": "Önerileri gör",
           "together": "Tek başına bir şey değiştirmez. Buradaki diğerleriyle birlikte işe yarar.",
           "open": "Aksiyonu aç",
-          "openOne": "Aksiyonu aç: {name}"
+          "openOne": "Aksiyonu aç: {name}",
+          "alone": "Agentlar buna bakıyor ama sayfanızda bulamadı. Yalnızca bunu yazmak bu sonucu pek değiştirmez."
         },
         "changes": {
           "open": "Agentların sayfanızı açabilmesi",

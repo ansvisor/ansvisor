@@ -25043,11 +25043,11 @@
         "aims": {
           "find": "Find options",
           "findHint": "Compares and names the best one",
-          "buy": "Buy",
+          "buy": "Choose where to buy",
           "buyHint": "Stops before the order",
-          "book": "Book an appointment",
+          "book": "Choose where to book",
           "bookHint": "Stops before the booking",
-          "offer": "Ask for an offer",
+          "offer": "Choose whom to ask for an offer",
           "offerHint": "Stops before the form is sent",
           "answer": "Just find out",
           "answerHint": "Researches and writes an answer"
@@ -25317,7 +25317,8 @@
           "see": "See suggestions",
           "together": "On its own it changes nothing. It helps together with the others here.",
           "open": "Open action",
-          "openOne": "Open action: {name}"
+          "openOne": "Open action: {name}",
+          "alone": "The agents look at this and couldn't find it on your page. Writing it would hardly change this result by itself."
         },
         "changes": {
           "open": "Let agents open your page",

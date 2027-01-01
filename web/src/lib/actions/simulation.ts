@@ -198,7 +198,11 @@ export async function getSimulationHistory(
   });
   const read = await callApi<HistoryPage>(brandId, `history?${query}`, 'GET');
   if (!read.ok) throw new Error(`simulation history: ${read.failure}`);
-  return read.data;
+  const bases = await getSimulationBasis(
+    brandId,
+    read.data.rows.map((r) => r.promptId),
+  );
+  return { ...read.data, bases };
 }
 
 /** Every simulated prompt to switch between, by topic. Throws when they can't be read. */

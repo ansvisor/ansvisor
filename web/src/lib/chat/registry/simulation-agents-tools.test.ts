@@ -52,7 +52,7 @@ it('names the tasks, their countries and what they use on the card', async () =>
   // The conditions are the fields' own, whatever the text says.
   const strict = { ...input.tasks[0], goal: 'buy', budget: 3000, days: 6, place: 'Ankara' };
   expect(await card({ tasks: [strict] })).toBe(
-    'Uses 1 prompt of 5 left · “Find winter boots.” (Buy · At most 3,000 TRY · Within 6 days · Ankara)',
+    'Uses 1 prompt of 5 left · “Find winter boots.” (Choose where to buy · At most 3,000 TRY · Within 6 days · Ankara)',
   );
   expect(await card({ tasks: Array(7).fill(strict) })).toContain('Ankara) +2');
   setup.mockResolvedValue(read(0));

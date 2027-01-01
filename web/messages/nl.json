@@ -25064,11 +25064,11 @@
         "aims": {
           "find": "Opties zoeken",
           "findHint": "Vergelijkt en noemt de beste",
-          "buy": "Kopen",
+          "buy": "Kiezen waar te kopen",
           "buyHint": "Stopt vóór de bestelling",
-          "book": "Afspraak maken",
+          "book": "Kiezen waar te boeken",
           "bookHint": "Stopt vóór de boeking",
-          "offer": "Offerte vragen",
+          "offer": "Kiezen wie om een offerte te vragen",
           "offerHint": "Stopt voordat het formulier weggaat",
           "answer": "Alleen uitzoeken",
           "answerHint": "Zoekt en schrijft een antwoord"
@@ -25338,7 +25338,8 @@
           "see": "Bekijk suggesties",
           "together": "Op zichzelf verandert het niets. Het helpt samen met de andere punten hier.",
           "open": "Actie openen",
-          "openOne": "Actie openen: {name}"
+          "openOne": "Actie openen: {name}",
+          "alone": "Agents letten hierop en konden het niet op uw pagina vinden. Alleen dit toevoegen zou dit resultaat nauwelijks veranderen."
         },
         "changes": {
           "open": "Dat agents uw pagina kunnen openen",

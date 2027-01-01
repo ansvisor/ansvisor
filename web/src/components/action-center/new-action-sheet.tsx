@@ -116,6 +116,8 @@ export interface NewActionDraft {
   promptIds?: string[];
   /** Addresses of the pages it is about. */
   pages?: string[];
+  /** What it is made of: the same again finds the action made before. */
+  key?: string;
 }
 
 /**
@@ -183,7 +185,7 @@ export function NewActionSheet({
     setPageDraft('');
     setAssigneeId(UNASSIGNED);
     setDueDate('');
-    setKey(newKey());
+    setKey(start?.key ?? newKey());
     let live = true;
     getBrandPrompts(brandId)
       .then((rows) => live && setPrompts(rows.map((p) => ({ id: p.id, text: p.text }))))

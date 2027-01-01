@@ -163,7 +163,7 @@ it('turns the prompts picked into tasks and starts with their conditions', async
   const [first, second] = container.querySelectorAll('textarea');
   expect([first.value, second.value]).toEqual(['Do p1', 'Do p2']);
   await type(first, 'Find boots');
-  await press('Buy');
+  await press('Choose where to buy');
   await type(field('Budget, at most (EUR)'), '150');
   await type(field('Time'), '3');
   await type(field('Place'), ' Berlin ');
@@ -173,7 +173,9 @@ it('turns the prompts picked into tasks and starts with their conditions', async
   await press('Takes the first that fits');
   await press('Next');
   expect(text()).toContain('2 tasks, 100 tries each. It uses 2 prompts of your allowance.');
-  expect(text()).toContain('Buy · At most 150 EUR · Within 3 days · Berlin · Germany');
+  expect(text()).toContain(
+    'Choose where to buy · At most 150 EUR · Within 3 days · Berlin · Germany',
+  );
   await begin();
   expect(actions.startAgents).toHaveBeenCalledWith(
     'b1',
@@ -317,7 +319,7 @@ it('words speed and returns for an appointment', async () => {
   await show();
   await tick(0);
   await press('Next');
-  await press('Book an appointment');
+  await press('Choose where to book');
   await press('Next');
   expect(text()).toContain('Wants the earliest appointment');
   expect(text()).toContain('Checks the guarantee');
@@ -473,11 +475,11 @@ it('guesses a question written by hand, until the person says how far', async ()
   await press('Next');
   expect(actions.getTaskKind).toHaveBeenCalledWith('b1', 'How should I store boots?');
   expect(button('Just find out')!.getAttribute('aria-pressed')).toBe('true');
-  await press('Buy');
+  await press('Choose where to buy');
   await press('Back');
   await press('Next');
   expect(actions.getTaskKind).toHaveBeenCalledTimes(1);
-  expect(button('Buy')!.getAttribute('aria-pressed')).toBe('true');
+  expect(button('Choose where to buy')!.getAttribute('aria-pressed')).toBe('true');
 });
 
 it('says when it opens again after too many tasks without a result', async () => {

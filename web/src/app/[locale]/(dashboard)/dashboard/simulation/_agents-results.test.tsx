@@ -345,7 +345,12 @@ it('suggests what to change, the most effect first, and adds it to the Action Ce
   await press('Create action: The delivery time');
   expect(sheet.mock.lastCall![0]).toMatchObject({
     open: true,
-    initial: { title: 'Add: The delivery time', category: 'growth', promptIds: ['p1'] },
+    initial: {
+      title: 'Add: The delivery time',
+      category: 'growth',
+      promptIds: ['p1'],
+      key: 'simulation:a:speed',
+    },
   });
   // Once made, it opens instead: the same one isn't added twice, not even after another view.
   await act(async () => sheet.mock.lastCall![0].onCreated!({ actionId: 'made-1', actionNo: 7 }));
@@ -356,7 +361,16 @@ it('suggests what to change, the most effect first, and adds it to the Action Ce
   expect(link.getAttribute('href')).toContain('action=made-1');
 });
 
-it('suggests nothing that changes nothing, and says what stays in the way', async () => {
+it('opens an action made of a suggestion before, also after a reload', async () => {
+  const made = { 'simulation:a:speed': 'made-9' };
+  await show({ ...results([row('a')]), made }, { role: 'manager' });
+  await press('Suggestions');
+  expect(button('Create action: The delivery time')).toBeUndefined();
+  const link = [...container.querySelectorAll('a')].find((a) => a.textContent === 'Open action')!;
+  expect(link.getAttribute('href')).toContain('action=made-9');
+});
+
+it('promises nothing of what changes nothing, shows it as missing, and says what stays in the way', async () => {
   const base = detail('a');
   const [own, rival] = base.companies;
   const none = { more: 0, together: 0, effect: 'low' } as const;
@@ -371,7 +385,13 @@ it('suggests nothing that changes nothing, and says what stays in the way', asyn
   await press('Suggestions');
   expect(text()).toContain('Nothing you could write on your page would change this result.');
   expect(text()).toContain('Your price is €3,200.00, the budget is €3,000.00.');
-  expect(button('Create action: The delivery time')).toBeUndefined();
+  const missing = [...container.querySelectorAll('li')]
+    .map((li) => li.textContent!)
+    .filter((li) => li.includes('The delivery time'));
+  expect(missing).toHaveLength(1);
+  expect(missing[0]).toContain('Writing it would hardly change this result by itself.');
+  expect(missing[0]).not.toContain('Effect:');
+  expect(button('Create action: The delivery time')).toBeDefined();
   // The price at the budget is there to try, and is not ticked with the rest.
   await press('What if?');
   expect(text()).toContain('If your price fit the budget (€3,000.00)');
