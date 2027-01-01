@@ -42,9 +42,12 @@ const SCHEMA = z.object({
   ),
 });
 
+export const stageOf = ({ text, funnel_stage: stage }, language) =>
+  stage ?? keywordStage(text, language) ?? 'compare';
+
 /** A first guess at the kind, by the prompt's stage: a question that only asks to learn. */
-export const guessKind = ({ text, funnel_stage: stage }, language) =>
-  (stage ?? keywordStage(text, language)) === 'learn' ? 'inform' : 'choose';
+export const guessKind = (prompt, language) =>
+  stageOf(prompt, language) === 'learn' ? 'inform' : 'choose';
 
 /** The brand's own active prompts of these ids. */
 export const readOwnPrompts = async (db, brandId, ids) =>

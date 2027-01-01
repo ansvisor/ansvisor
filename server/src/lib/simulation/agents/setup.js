@@ -3,7 +3,7 @@ import { currencyOfRegion } from '../../country-currencies.js';
 import { readPages } from '../setup.js';
 import { readBehaviours } from './behaviour-store.js';
 import { readAgentRun } from './run.js';
-import { MOST_TASKS, guessKind } from './tasks.js';
+import { MOST_TASKS, guessKind, stageOf } from './tasks.js';
 
 /**
  * What the AI agents' set-up screen shows: the brand's tracked prompts, each
@@ -57,7 +57,7 @@ export async function readAgentSetup(brand, { db = supabaseAdmin } = {}) {
       id: p.id,
       text: p.text,
       topic: p.topics ? { id: p.topics.id, name: p.topics.name } : null,
-      stage: p.funnel_stage,
+      stage: stageOf(p, brand.language),
       kind: guessKind(p, brand.language),
       done: done.get(p.id) ?? null,
     })),
