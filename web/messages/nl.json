@@ -25064,11 +25064,11 @@
         "aims": {
           "find": "Opties zoeken",
           "findHint": "Vergelijkt en noemt de beste",
-          "buy": "Kopen",
+          "buy": "Kiezen waar te kopen",
           "buyHint": "Stopt vóór de bestelling",
-          "book": "Afspraak maken",
+          "book": "Kiezen waar te boeken",
           "bookHint": "Stopt vóór de boeking",
-          "offer": "Offerte vragen",
+          "offer": "Kiezen wie om een offerte te vragen",
           "offerHint": "Stopt voordat het formulier weggaat",
           "answer": "Alleen uitzoeken",
           "answerHint": "Zoekt en schrijft een antwoord"
@@ -25338,7 +25338,8 @@
           "see": "Bekijk suggesties",
           "together": "Op zichzelf verandert het niets. Het helpt samen met de andere punten hier.",
           "open": "Actie openen",
-          "openOne": "Actie openen: {name}"
+          "openOne": "Actie openen: {name}",
+          "alone": "Agents letten hierop en konden het niet op uw pagina vinden. Alleen dit toevoegen zou dit resultaat nauwelijks veranderen."
         },
         "changes": {
           "open": "Dat agents uw pagina kunnen openen",
@@ -25524,17 +25525,23 @@
             "notChosen": "Ze kiezen u nog niet, dus er is niets om een bandbreedte mee te berekenen. Begin met de suggesties.",
             "noRise": "We vonden niets om voor te stellen waardoor u vaker wordt gekozen.",
             "noSales": "AI-bezoeken leverden op deze pagina de afgelopen dagen niets op, dus we geven geen bandbreedte.",
-            "small": "De stijging is te klein om een bandbreedte te geven."
+            "small": "De stijging is te klein om een bandbreedte te geven.",
+            "noRiseLearn": "De suggesties hieronder helpen bij vragen die alleen informatie zoeken, niet om gekozen te worden."
           }
         },
         "lose": {
           "title": "Bij welke prompts verliest u?",
-          "help": "Waar u het zwakst bent, staat bovenaan."
+          "help": "Waar een ander vaker wordt gekozen dan u. De zwakste eerst."
         },
         "first": {
-          "title": "Doe dit eerst op deze pagina",
+          "title": "Doe dit eerst voor de prompts van deze pagina",
           "help": "Wat over al haar prompts het meest helpt.",
-          "helps": "Helpt bij {count, number} van de {total, number} prompts."
+          "helps": "Helpt bij {count, number} van de {total, number} prompts.",
+          "elsewhere": "Agents openden deze pagina van u, niet de pagina die u hier bekijkt."
+        },
+        "rest": {
+          "title": "Uw andere prompts",
+          "help": "Hier staat niemand voor u, of er is nog geen resultaat."
         }
       }
     },

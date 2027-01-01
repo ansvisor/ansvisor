@@ -4,6 +4,7 @@ import {
   comparedOn,
   comparedWith,
   sitesToBeOn,
+  missingOf,
   suggestedOf,
   wayOf,
   whoChosen,
@@ -15,6 +16,7 @@ import {
 import {
   behaviourWords,
   changePage,
+  changeWords,
   conditionsText,
   factLabel,
   factText,
@@ -209,6 +211,12 @@ export async function getAgentTaskFor(
           };
         })
       : 'Made by an older version: simulate the task again to see them.',
+    ...(missingOf(result).length > 0 && {
+      also_missing_on_the_page: {
+        note: t('aiAgents.results.suggestions.alone'),
+        what: missingOf(result).map(({ change }) => changeWords(t, result, change).title),
+      },
+    }),
     ...(result.changes &&
       !suggestedOf(result).length && {
         no_suggestions: t('aiAgents.results.suggestions.empty'),

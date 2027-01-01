@@ -25056,11 +25056,11 @@
         "aims": {
           "find": "Seçenek bulsun",
           "findHint": "Karşılaştırır, en uygununu söyler",
-          "buy": "Satın alsın",
+          "buy": "Satın alacağı yeri seçsin",
           "buyHint": "Siparişten önce durur",
-          "book": "Randevu alsın",
+          "book": "Randevu alacağı yeri seçsin",
           "bookHint": "Randevudan önce durur",
-          "offer": "Teklif istesin",
+          "offer": "Teklif isteyeceği yeri seçsin",
           "offerHint": "Formu göndermeden durur",
           "answer": "Yalnızca öğrensin",
           "answerHint": "Araştırır ve cevap yazar"
@@ -25330,7 +25330,8 @@
           "see": "Önerileri gör",
           "together": "Tek başına bir şey değiştirmez. Buradaki diğerleriyle birlikte işe yarar.",
           "open": "Aksiyonu aç",
-          "openOne": "Aksiyonu aç: {name}"
+          "openOne": "Aksiyonu aç: {name}",
+          "alone": "Agentlar buna bakıyor ama sayfanızda bulamadı. Yalnızca bunu yazmak bu sonucu pek değiştirmez."
         },
         "changes": {
           "open": "Agentların sayfanızı açabilmesi",
@@ -25516,17 +25517,23 @@
             "notChosen": "Henüz sizi seçmiyorlar, bu yüzden aralık hesaplayacak bir başlangıç yok. Önerilerle başlayın.",
             "noRise": "Seçilmenizi artıracak bir öneri bulamadık.",
             "noSales": "Bu günlerde AI ziyaretleri bu sayfada bir sonuç getirmedi, bu yüzden aralık vermiyoruz.",
-            "small": "Artış, aralık vermek için çok küçük."
+            "small": "Artış, aralık vermek için çok küçük.",
+            "noRiseLearn": "Aşağıdaki öneriler seçilmenizi değil, yalnız bilgi isteyen soruları etkiliyor."
           }
         },
         "lose": {
           "title": "Hangi promptlarda kaybediyorsunuz?",
-          "help": "En zayıf olduğunuz en üstte."
+          "help": "Başkasının sizden daha çok seçildiği promptlar. En zayıf olduğunuz en üstte."
         },
         "first": {
-          "title": "Bu sayfada önce bunları yapın",
+          "title": "Bu sayfanın promptları için önce bunları yapın",
           "help": "Bütün promptlarında en çok işe yarayanlar.",
-          "helps": "{total, number} promptun {count, number} tanesinde işe yarar."
+          "helps": "{total, number} promptun {count, number} tanesinde işe yarar.",
+          "elsewhere": "Agentlar burada baktığınız sayfayı değil, şu sayfanızı açtı."
+        },
+        "rest": {
+          "title": "Diğer promptlarınız",
+          "help": "Bunlarda kimse önünüzde değil ya da henüz sonuç yok."
         }
       }
     },

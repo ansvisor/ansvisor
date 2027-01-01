@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getSimulationBasis, getSimulationHistory } from '@/lib/actions/simulation';
+import { getSimulationHistory } from '@/lib/actions/simulation';
 import {
   historyKey,
   historyShare,
@@ -27,7 +27,9 @@ import {
   type HistoryPage,
   type HistoryRow,
 } from '@/lib/simulation/history';
+import { basisOf, type BasisById } from '@/lib/simulation/basis';
 import { cn } from '@/lib/utils';
+import { BasisMark } from './_basis';
 import { FileMenu, useFileWords, useSimulationFiles } from './_files';
 import { PlatformRows } from './_platform-rows';
 import { PromptScope, usePercent } from './_result-parts';
@@ -119,7 +121,14 @@ export function HistoryView({
       setRead((was) =>
         // Another search answered meanwhile.
         was?.ask === read.ask
-          ? { ask: was.ask, page: { ...next, rows: [...was.page.rows, ...next.rows] } }
+          ? {
+              ask: was.ask,
+              page: {
+                ...next,
+                rows: [...was.page.rows, ...next.rows],
+                bases: { ...was.page.bases, ...next.bases },
+              },
+            }
           : was,
       );
     } catch {
@@ -132,15 +141,13 @@ export function HistoryView({
   /** Everything the search and the topic find, not only what is on screen. */
   const readAll = async () => {
     const rows: HistoryRow[] = [];
+    const bases: BasisById = {};
     for (let from: number | null = 0; from !== null; ) {
       const part: HistoryPage = await getSimulationHistory(brandId, ask, from, FILE_PAGE);
       rows.push(...part.rows);
+      Object.assign(bases, part.bases);
       from = part.next;
     }
-    const bases = await getSimulationBasis(
-      brandId,
-      rows.map((r) => r.promptId),
-    );
     return { rows, bases };
   };
   const rest = `simulated-prompts_${new Date().toISOString().slice(0, 10)}`;
@@ -337,6 +344,7 @@ export function HistoryView({
                         regions={first.regions}
                         more={[t(`results.stages.${first.stage}`)]}
                       />
+                      <BasisMark basis={basisOf(row, page.bases ?? {})} />
                     </span>
                     <span className="w-32">
                       <span className="block font-semibold tabular-nums">

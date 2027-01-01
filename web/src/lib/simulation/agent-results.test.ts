@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import {
+  actionKey,
   askedOf,
   comparedWith,
   silentOn,
@@ -134,4 +135,12 @@ it('lists the weakest tasks first and those without a result last', () => {
   });
   const order = weakestFirst([row('none', 0, { found: false }), row('best', 40), row('worst', 2)]);
   expect(order.map((t) => t.id)).toEqual(['worst', 'best', 'none']);
+});
+
+it('tells two long addresses apart in the key of an action, within its length', () => {
+  const long = (end: string) => actionKey(`https://shop.example/${'a'.repeat(300)}${end}`);
+  expect(long('1')).not.toBe(long('2'));
+  expect(long('1')).toBe(long('1'));
+  expect(long('1').length).toBeLessThanOrEqual(190);
+  expect(actionKey('r1:speed')).toBe('simulation:r1:speed');
 });

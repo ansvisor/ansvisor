@@ -79,13 +79,20 @@ function topWinner(tasks) {
   return best ? { name: best[0], tasks: best[1] } : null;
 }
 
-/** The same change of several tasks as one, the most effect over all of them first. */
-function togetherOf(read) {
+/** Changes that aren't a fact a page could say. */
+const NO_FACT = ['found', 'open', 'name'];
+
+/**
+ * The same change of several tasks as one, the most effect over all of them
+ * first. `missing`: the facts a page doesn't say that bring no task anything.
+ */
+function togetherOf(read, page) {
   const groups = new Map();
+  const lacks = new Map();
   for (const { task, own, changes, queries } of read) {
     for (const { change, more, together } of changes) {
       const best = Math.max(more, together);
-      if (best <= 0) continue;
+      if (best <= 0 && NO_FACT.includes(change)) continue;
       const what = {
         change,
         // Only what its words depend on.
@@ -97,6 +104,11 @@ function togetherOf(read) {
         url: change === 'found' ? null : (own?.url ?? null),
       };
       const key = JSON.stringify(what);
+      if (best <= 0) {
+        if (!lacks.has(key)) lacks.set(key, { ...what, query: null, promptIds: [] });
+        lacks.get(key).promptIds.push(task.promptId);
+        continue;
+      }
       const group = groups.get(key) ?? { ...what, sum: 0, best: 0, query: null, promptIds: [] };
       group.sum += best;
       if (best > group.best) {
@@ -107,14 +119,25 @@ function togetherOf(read) {
       groups.set(key, group);
     }
   }
-  return [...groups.values()]
-    .sort((a, b) => b.sum - a.sum)
-    .slice(0, MOST_CHANGES)
-    .map(({ sum, best: _best, ...group }) => ({
-      ...group,
-      tasks: group.promptIds.length,
-      effect: effectName(sum / read.length),
-    }));
+  const told = (group) => ({
+    ...group,
+    tasks: group.promptIds.length,
+    elsewhere: group.url !== null && pageKey(group.url) !== pageKey(page),
+  });
+  return {
+    changes: [...groups.values()]
+      .sort((a, b) => b.sum - a.sum)
+      .slice(0, MOST_CHANGES)
+      .map(({ sum, best: _best, ...group }) => ({
+        ...told(group),
+        effect: effectName(sum / read.length),
+      })),
+    missing: [...lacks]
+      .filter(([key]) => !groups.has(key))
+      .map(([, group]) => told(group))
+      .sort((a, b) => b.tasks - a.tasks)
+      .slice(0, MOST_CHANGES),
+  };
 }
 
 /**
@@ -205,6 +228,6 @@ export async function readAgentPage(brandId, url, { db = supabaseAdmin } = {}) {
       buying.length && buying.every((r) => r.after !== null)
         ? { from: average, to: Math.max(average, mean(buying.map((r) => r.after))) }
         : null,
-    changes: togetherOf(found),
+    ...togetherOf(found, page.url),
   };
 }

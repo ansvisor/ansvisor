@@ -70,7 +70,7 @@ function useAgentResult(brandId: string, { id, found }: AgentTaskRow) {
 /** What the AI agents did with each task of one run. */
 export function AgentResultsView({
   brandId,
-  results: { runs, run, tasks, bases = {}, pages = [] },
+  results: { runs, run, tasks, bases = {}, pages = [], made: before },
   first = null,
   map,
   onTab,
@@ -100,8 +100,9 @@ export function AgentResultsView({
   const [behaviour, setBehaviour] = useState('*');
   const [picked, setPicked] = useState<string | null>(first);
   const task = tasks.find((one) => one.id === picked) ?? weakestFirst(tasks)[0];
-  /** The actions made of suggestions, by task and suggestion: kept while the page is open. */
-  const [made, setMade] = useState<Readonly<Record<string, string>>>({});
+  /** The actions made of suggestions: those read with the results, and the ones made since. */
+  const [since, setMade] = useState<Readonly<Record<string, string>>>({});
+  const made = { ...before, ...since };
   const { result, retry } = useAgentResult(brandId, task);
 
   /** The page's results are of every run: no run and no task is picked there. */

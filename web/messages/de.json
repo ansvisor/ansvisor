@@ -25068,11 +25068,11 @@
         "aims": {
           "find": "Optionen finden",
           "findHint": "Vergleicht und nennt die beste",
-          "buy": "Kaufen",
+          "buy": "Auswählen, wo gekauft wird",
           "buyHint": "Stoppt vor der Bestellung",
-          "book": "Termin buchen",
+          "book": "Auswählen, wo gebucht wird",
           "bookHint": "Stoppt vor der Buchung",
-          "offer": "Angebot anfragen",
+          "offer": "Auswählen, wo angefragt wird",
           "offerHint": "Stoppt vor dem Absenden des Formulars",
           "answer": "Nur herausfinden",
           "answerHint": "Recherchiert und schreibt eine Antwort"
@@ -25342,7 +25342,8 @@
           "see": "Vorschläge ansehen",
           "together": "Allein ändert es nichts. Zusammen mit den anderen hier hilft es.",
           "open": "Aktion öffnen",
-          "openOne": "Aktion öffnen: {name}"
+          "openOne": "Aktion öffnen: {name}",
+          "alone": "Agenten achten darauf und konnten es auf Ihrer Seite nicht finden. Es allein zu ergänzen würde dieses Ergebnis kaum ändern."
         },
         "changes": {
           "open": "Dass Agenten Ihre Seite öffnen können",
@@ -25528,17 +25529,23 @@
             "notChosen": "Sie werden noch nicht gewählt, daher lässt sich keine Spanne berechnen. Beginnen Sie mit den Vorschlägen.",
             "noRise": "Wir haben nichts gefunden, womit Sie öfter gewählt würden.",
             "noSales": "KI-Besuche haben auf dieser Seite in diesen Tagen nichts gebracht, daher nennen wir keine Spanne.",
-            "small": "Der Zuwachs ist zu klein für eine Spanne."
+            "small": "Der Zuwachs ist zu klein für eine Spanne.",
+            "noRiseLearn": "Die Vorschläge unten helfen bei den reinen Wissensfragen, nicht dabei, gewählt zu werden."
           }
         },
         "lose": {
           "title": "Bei welchen Prompts verlieren Sie?",
-          "help": "Wo Sie am schwächsten sind, steht oben."
+          "help": "Wo jemand öfter gewählt wird als Sie. Das Schwächste zuerst."
         },
         "first": {
-          "title": "Das zuerst auf dieser Seite",
+          "title": "Zuerst für die Prompts dieser Seite tun",
           "help": "Was über alle ihre Prompts am meisten hilft.",
-          "helps": "Hilft bei {count, number} von {total, number} Prompts."
+          "helps": "Hilft bei {count, number} von {total, number} Prompts.",
+          "elsewhere": "Agenten haben diese Ihrer Seiten geöffnet, nicht die hier gezeigte."
+        },
+        "rest": {
+          "title": "Ihre anderen Prompts",
+          "help": "Hier liegt niemand vor Ihnen, oder es gibt noch kein Ergebnis."
         }
       }
     },

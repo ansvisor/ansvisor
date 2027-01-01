@@ -125,3 +125,16 @@ it('finds a picked category’s and product’s page, the brand’s own alone', 
   categoryPages.mockResolvedValue([{ name: 'Shoes > Winter Boots', page: null }]);
   expect(await why({ categoryId: 'c1' })).toEqual(['no_page', 400]);
 });
+
+it('finds what is stored of an address, with "www." or without', async () => {
+  expect(await read({ url: 'www.acme.example/care' })).toMatchObject({
+    title: 'Boot care',
+    about: expect.stringContaining('How to clean boots.'),
+    read: true,
+  });
+  expect(await read({ url: 'acme.example/pine-boot/' })).toMatchObject({
+    kind: 'product',
+    title: 'Pine Winter Boot',
+  });
+  expect(readSite).toHaveBeenCalledOnce();
+});
