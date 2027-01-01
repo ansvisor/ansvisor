@@ -91,7 +91,7 @@ const BUDGET_STRETCH = 1.1;
 const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 
 /** Mulberry32: small, seeded, the same on every machine. */
-function random(seed) {
+export function random(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -103,7 +103,7 @@ function random(seed) {
 }
 
 /** FNV-1a: a brand's own number, so its draws don't move when others join. */
-function hash(text) {
+export function hash(text) {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
   return h >>> 0;
