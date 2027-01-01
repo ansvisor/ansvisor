@@ -13,9 +13,14 @@ export const dynamic = 'force-dynamic';
  * and one card where the workspace may not use it (lib/simulation/access.ts).
  * Its AI agents come with a switch of their own.
  */
-export default async function SimulationPage() {
+export default async function SimulationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ side?: string | string[] }>;
+}) {
   if (!simulationEnabled()) notFound();
   const closed = await simulationClosed();
   if (closed) return <ClosedView why={closed} />;
-  return simulationAgentsEnabled() ? <SimulationSides /> : <SimulationView />;
+  const { side } = await searchParams;
+  return simulationAgentsEnabled() ? <SimulationSides first={String(side)} /> : <SimulationView />;
 }

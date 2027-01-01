@@ -25026,7 +25026,7 @@
       },
       "tasks": {
         "title": "Agent bunu mu yapsın?",
-        "help": "Promptlarınızı göreve çevirdik. İsterseniz değiştirin.",
+        "help": "Her prompt bir göreve dönüşür. İsterseniz değiştirin.",
         "helpWritten": "Agentın nereye kadar gideceğini ve şartlarını belirleyin.",
         "count": "{count, number} görev",
         "writing": "Promptlarınız göreve çevriliyor…",
@@ -25143,14 +25143,16 @@
       "startFailed": {
         "search": "AI agentlar için web araması gerekir, bu sunucuda kurulu bir arama yok.",
         "daily_limit": "Son 24 saatte çok fazla görev sonuçsuz kaldı. Yarın tekrar deneyin.",
-        "invalid": "Seçtiğiniz bir prompt ya da agent artık yok. Sayfayı yenileyip yeniden seçin."
+        "invalid": "Seçtiğiniz bir prompt ya da agent artık yok. Sayfayı yenileyip yeniden seçin.",
+        "monthly_limit": "Son 30 günde çok fazla görev sonuçsuz kaldı. Eski olanlar 30 günü doldurunca yeniden başlatabilirsiniz.",
+        "paused": "Son 30 günde çok fazla görev sonuçsuz kaldı. Yeniden başlatabileceğiniz tarih: {date}."
       },
       "run": {
         "done": "Son simülasyon bitti: {count, number} görev.",
         "progress": "{total, number} görevin {done, number} tanesi bitti",
         "searching": "Agentlar arıyor ve sayfaları okuyor…",
         "failed": {
-          "search": "Arama yapılamadı. Birkaç dakika sonra tekrar deneyin.",
+          "search": "Hiçbir arama sonuç vermedi. Birkaç dakika sonra tekrar deneyin ya da görevi başka sözcüklerle yazın.",
           "provider": "Sayfalar okunamadı. Birkaç dakika sonra tekrar deneyin.",
           "stopped": "Yarıda durdu. Yeniden başlatın.",
           "failed": "Bir şeyler ters gitti. Yeniden başlatın."

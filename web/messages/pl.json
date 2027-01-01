@@ -25028,7 +25028,7 @@
       },
       "tasks": {
         "title": "Czy to ma zrobić agent?",
-        "help": "Zamieniliśmy Twoje prompty na zadania. Jeśli chcesz, zmień słowa.",
+        "help": "Każdy prompt staje się zadaniem. Jeśli chcesz, zmień słowa.",
         "helpWritten": "Określ, jak daleko ma pójść agent i jakie ma warunki.",
         "count": "{count, plural, one {# zadanie} few {# zadania} many {# zadań} other {# zadania}}",
         "writing": "Zamieniamy Twoje prompty na zadania…",
@@ -25145,14 +25145,16 @@
       "startFailed": {
         "search": "Agenci AI potrzebują wyszukiwarki internetowej, a na tym serwerze żadna nie jest skonfigurowana.",
         "daily_limit": "Zbyt wiele zadań nie dało wyniku w ostatnich 24 godzinach. Spróbuj ponownie jutro.",
-        "invalid": "Wybrany prompt lub agent już nie istnieje. Odśwież stronę i wybierz ponownie."
+        "invalid": "Wybrany prompt lub agent już nie istnieje. Odśwież stronę i wybierz ponownie.",
+        "monthly_limit": "Zbyt wiele zadań nie dało wyniku w ostatnich 30 dniach. Możesz zacząć ponownie, gdy starsze będą miały 30 dni.",
+        "paused": "Zbyt wiele zadań nie dało wyniku w ostatnich 30 dniach. Możesz zacząć ponownie: {date}."
       },
       "run": {
         "done": "{count, plural, one {Ostatnia symulacja zakończona: # zadanie.} few {Ostatnia symulacja zakończona: # zadania.} many {Ostatnia symulacja zakończona: # zadań.} other {Ostatnia symulacja zakończona: # zadania.}}",
         "progress": "Ukończone zadania: {done, number} z {total, number}",
         "searching": "Agenci szukają i czytają strony…",
         "failed": {
-          "search": "Nie udało się nic wyszukać. Spróbuj ponownie za kilka minut.",
+          "search": "Żadne wyszukiwanie nie dało wyniku. Spróbuj ponownie za kilka minut albo zapisz zadanie innymi słowami.",
           "provider": "Nie udało się odczytać stron. Spróbuj ponownie za kilka minut.",
           "stopped": "Zatrzymała się w połowie. Uruchom ją ponownie.",
           "failed": "Coś poszło nie tak. Uruchom ją ponownie."
