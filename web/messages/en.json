@@ -25355,6 +25355,95 @@
           "what": "What to do",
           "why": "Why",
           "effect": "Likely effect"
+        },
+        "map": {
+          "headline": "You drop out the most at “{step}”.",
+          "noLoss": "You didn't drop out in any try.",
+          "title": "The agents' journey",
+          "help": "In how many tries each company was left after each step. Pick an agent to see only its tries.",
+          "filter": "Agent",
+          "all": "All agents",
+          "most": "Biggest loss",
+          "none": "You lost no try here.",
+          "notHere": "You didn't get this far.",
+          "see": "See the way",
+          "seeOne": "See the way: {name}",
+          "steps": {
+            "both": {
+              "search": "Search",
+              "page": "Page"
+            },
+            "choose": {
+              "conditions": "Conditions",
+              "choice": "Choice"
+            },
+            "inform": {
+              "conditions": "Answer",
+              "choice": "Source"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Who was found?",
+              "page": "Whose page was opened?"
+            },
+            "choose": {
+              "conditions": "Who met the conditions?",
+              "choice": "Who was chosen?"
+            },
+            "inform": {
+              "conditions": "Who had the answer?",
+              "choice": "Who was used the most?"
+            }
+          },
+          "end": {
+            "choose": "The agents stopped here. They bought nothing and sent no form.",
+            "inform": "The agents stopped here, with an answer written from what they read."
+          },
+          "after": {
+            "title": "After the answer",
+            "help": "The journey may not end with the answer. Only the first step is from your simulation.",
+            "sees": "Sees your name in the answer",
+            "remembers": "Remembers your name",
+            "remembersText": "More often when the answer recommends you.",
+            "searches": "Searches for your name",
+            "searchesText": "You can see it in Search Console.",
+            "visits": "Comes to your site",
+            "visitsText": "You can see it in Google Analytics."
+          },
+          "try": {
+            "title": "Follow one try step by step",
+            "pick": "Pick an agent above to see which pages it opened and why it decided so.",
+            "help": "One of this agent's tries, the one that shows the most. Others can end differently.",
+            "searched": "It searched",
+            "openedOwn": "It opened your page",
+            "opened": "It opened this page: {name}",
+            "notOpened": "It didn't open your page",
+            "notFound": "The search didn't show you.",
+            "below": "You were in the search, but further down.",
+            "silent": "Left out. Not found on the page: {facts}.",
+            "unfit": "Left out. It didn't meet this agent's conditions.",
+            "noAnswer": "The answer wasn't found on this page.",
+            "choose": {
+              "own": "It chose you",
+              "other": "It chose: {name}",
+              "nobody": "It chose nobody",
+              "nobodyWhy": "No page met its conditions."
+            },
+            "inform": {
+              "own": "It used your page the most",
+              "other": "It used this page the most: {name}",
+              "nobody": "It used no page",
+              "nobodyWhy": "It found no page with the answer."
+            },
+            "first": "It was the first that fitted. It didn't look at the rest.",
+            "best": "Of those it compared, this one fitted best.",
+            "names": {
+              "recommended": "The answer recommends you.",
+              "named": "The answer names you.",
+              "link": "The answer links to you but doesn't write your name."
+            }
+          }
         }
       }
     }

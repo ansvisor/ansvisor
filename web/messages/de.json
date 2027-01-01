@@ -25380,6 +25380,95 @@
           "what": "Was zu tun ist",
           "why": "Warum",
           "effect": "Erwartete Wirkung"
+        },
+        "map": {
+          "headline": "Am meisten verlieren Sie bei „{step}“.",
+          "noLoss": "Sie sind in keinem Versuch ausgeschieden.",
+          "title": "Der Weg der Agenten",
+          "help": "In wie vielen Versuchen jedes Unternehmen nach jedem Schritt noch dabei war. Wählen Sie einen Agenten, um nur seine Versuche zu sehen.",
+          "filter": "Agent",
+          "all": "Alle Agenten",
+          "most": "Größter Verlust",
+          "none": "Hier haben Sie keinen Versuch verloren.",
+          "notHere": "So weit sind Sie nicht gekommen.",
+          "see": "Weg ansehen",
+          "seeOne": "Weg ansehen: {name}",
+          "steps": {
+            "both": {
+              "search": "Suche",
+              "page": "Seite"
+            },
+            "choose": {
+              "conditions": "Bedingungen",
+              "choice": "Wahl"
+            },
+            "inform": {
+              "conditions": "Antwort",
+              "choice": "Quelle"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Wer wurde gefunden?",
+              "page": "Wessen Seite wurde geöffnet?"
+            },
+            "choose": {
+              "conditions": "Wer erfüllte die Bedingungen?",
+              "choice": "Wer wurde gewählt?"
+            },
+            "inform": {
+              "conditions": "Wer hatte die Antwort?",
+              "choice": "Wer wurde am meisten genutzt?"
+            }
+          },
+          "end": {
+            "choose": "Die Agenten hörten hier auf. Sie kauften nichts und schickten kein Formular ab.",
+            "inform": "Die Agenten hörten hier auf, mit einer Antwort aus dem Gelesenen."
+          },
+          "after": {
+            "title": "Nach der Antwort",
+            "help": "Der Weg muss nicht mit der Antwort enden. Nur der erste Schritt stammt aus Ihrer Simulation.",
+            "sees": "Sieht Ihren Namen in der Antwort",
+            "remembers": "Erinnert sich an Ihren Namen",
+            "remembersText": "Häufiger, wenn die Antwort Sie empfiehlt.",
+            "searches": "Sucht nach Ihrem Namen",
+            "searchesText": "Sie sehen es in der Search Console.",
+            "visits": "Kommt auf Ihre Website",
+            "visitsText": "Sie sehen es in Google Analytics."
+          },
+          "try": {
+            "title": "Einen Versuch Schritt für Schritt verfolgen",
+            "pick": "Wählen Sie oben einen Agenten, um zu sehen, welche Seiten er öffnete und warum er so entschied.",
+            "help": "Einer der Versuche dieses Agenten, der am meisten zeigt. Andere können anders enden.",
+            "searched": "Er suchte",
+            "openedOwn": "Er öffnete Ihre Seite",
+            "opened": "Er öffnete diese Seite: {name}",
+            "notOpened": "Er öffnete Ihre Seite nicht",
+            "notFound": "Die Suche zeigte Sie nicht.",
+            "below": "Sie waren in der Suche, aber weiter unten.",
+            "silent": "Ausgeschieden. Auf der Seite nicht gefunden: {facts}.",
+            "unfit": "Ausgeschieden. Sie erfüllte die Bedingungen dieses Agenten nicht.",
+            "noAnswer": "Auf dieser Seite wurde die Antwort nicht gefunden.",
+            "choose": {
+              "own": "Er wählte Sie",
+              "other": "Er wählte: {name}",
+              "nobody": "Er wählte niemanden",
+              "nobodyWhy": "Keine Seite erfüllte seine Bedingungen."
+            },
+            "inform": {
+              "own": "Er nutzte Ihre Seite am meisten",
+              "other": "Er nutzte diese Seite am meisten: {name}",
+              "nobody": "Er nutzte keine Seite",
+              "nobodyWhy": "Er fand keine Seite mit der Antwort."
+            },
+            "first": "Es war die erste, die passte. Den Rest sah er nicht an.",
+            "best": "Von den verglichenen passte diese am besten.",
+            "names": {
+              "recommended": "Die Antwort empfiehlt Sie.",
+              "named": "Die Antwort nennt Sie.",
+              "link": "Die Antwort verlinkt Sie, schreibt aber Ihren Namen nicht."
+            }
+          }
         }
       }
     }

@@ -25370,6 +25370,95 @@
           "what": "Co zrobić",
           "why": "Dlaczego",
           "effect": "Przewidywany efekt"
+        },
+        "map": {
+          "headline": "Najczęściej odpadasz na etapie „{step}”.",
+          "noLoss": "Nie odpadasz w żadnej próbie.",
+          "title": "Droga agentów",
+          "help": "W ilu próbach każda firma została po każdym kroku. Wybierz agenta, aby zobaczyć tylko jego próby.",
+          "filter": "Agent",
+          "all": "Wszyscy agenci",
+          "most": "Największa strata",
+          "none": "Tu nie tracisz żadnej próby.",
+          "notHere": "Nie udało się dotrzeć do tego kroku.",
+          "see": "Zobacz drogę",
+          "seeOne": "Zobacz drogę: {name}",
+          "steps": {
+            "both": {
+              "search": "Wyszukiwanie",
+              "page": "Strona"
+            },
+            "choose": {
+              "conditions": "Warunki",
+              "choice": "Wybór"
+            },
+            "inform": {
+              "conditions": "Odpowiedź",
+              "choice": "Źródło"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Kto został znaleziony?",
+              "page": "Czyją stronę otwarto?"
+            },
+            "choose": {
+              "conditions": "Kto spełnił warunki?",
+              "choice": "Kto został wybrany?"
+            },
+            "inform": {
+              "conditions": "Kto miał odpowiedź?",
+              "choice": "Z kogo korzystano najwięcej?"
+            }
+          },
+          "end": {
+            "choose": "Agenci zatrzymali się tutaj. Nic nie kupili i nie wysłali żadnego formularza.",
+            "inform": "Agenci zatrzymali się tutaj, z odpowiedzią napisaną na podstawie przeczytanych stron."
+          },
+          "after": {
+            "title": "Po odpowiedzi",
+            "help": "Droga nie musi kończyć się na odpowiedzi. Tylko pierwszy krok pochodzi z Twojej symulacji.",
+            "sees": "Widzi Twoją nazwę w odpowiedzi",
+            "remembers": "Zapamiętuje Twoją nazwę",
+            "remembersText": "Częściej, gdy odpowiedź Cię poleca.",
+            "searches": "Szuka Twojej nazwy",
+            "searchesText": "Zobaczysz to w Search Console.",
+            "visits": "Wchodzi na Twoją witrynę",
+            "visitsText": "Zobaczysz to w Google Analytics."
+          },
+          "try": {
+            "title": "Prześledź jedną próbę krok po kroku",
+            "pick": "Wybierz agenta powyżej, aby zobaczyć, które strony otworzył i dlaczego tak zdecydował.",
+            "help": "Jedna z prób tego agenta, ta, która pokazuje najwięcej. Inne mogą skończyć się inaczej.",
+            "searched": "Wyszukał",
+            "openedOwn": "Otworzył Twoją stronę",
+            "opened": "Otworzył tę stronę: {name}",
+            "notOpened": "Nie otworzył Twojej strony",
+            "notFound": "Wyszukiwanie Cię nie pokazało.",
+            "below": "Twoja strona była w wynikach, ale niżej.",
+            "silent": "Odpada. Nie znaleziono na stronie: {facts}.",
+            "unfit": "Odpada. Nie spełniła warunków tego agenta.",
+            "noAnswer": "Na tej stronie nie znaleziono odpowiedzi.",
+            "choose": {
+              "own": "Wybrał Ciebie",
+              "other": "Wybrał: {name}",
+              "nobody": "Nie wybrał nikogo",
+              "nobodyWhy": "Żadna strona nie spełniła jego warunków."
+            },
+            "inform": {
+              "own": "Najwięcej korzystał z Twojej strony",
+              "other": "Najwięcej korzystał z tej strony: {name}",
+              "nobody": "Nie skorzystał z żadnej strony",
+              "nobodyWhy": "Nie znalazł strony z odpowiedzią."
+            },
+            "first": "To była pierwsza pasująca strona. Reszty nie sprawdził.",
+            "best": "Z porównanych ta pasowała najlepiej.",
+            "names": {
+              "recommended": "Odpowiedź Cię poleca.",
+              "named": "Odpowiedź Cię wymienia.",
+              "link": "Odpowiedź linkuje do Ciebie, ale nie podaje Twojej nazwy."
+            }
+          }
         }
       }
     }

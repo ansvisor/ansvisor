@@ -30,6 +30,7 @@ import {
   WayCard,
 } from './_agents-result-cards';
 import { AgentsDownload } from './_agents-download';
+import { AgentMap } from './_agents-map';
 import { AgentSuggestions, AgentWhatIfView } from './_agents-suggestions';
 import { PageTabs } from './_page-tabs';
 import { PromptPicker } from './_prompt-picker';
@@ -67,11 +68,16 @@ function useAgentResult(brandId: string, { id, found }: AgentTaskRow) {
 export function AgentResultsView({
   brandId,
   results: { runs, run, tasks },
+  map,
+  onTab,
   onRun,
   onPeople,
 }: {
   brandId: string;
   results: AgentResults;
+  /** The journey map instead of the results, for the same task. */
+  map: boolean;
+  onTab: (tab: 'results' | 'map') => void;
   /** Another finished run. */
   onRun: (id: string) => void;
   /** To the customers' side. */
@@ -81,6 +87,7 @@ export function AgentResultsView({
   const tAll = useTranslations('simulation');
   const format = useFormatter();
   const [part, setPart] = useState<Part>('summary');
+  const [behaviour, setBehaviour] = useState('*');
   const [picked, setPicked] = useState<string | null>(null);
   const task = tasks.find((one) => one.id === picked) ?? weakestFirst(tasks)[0];
   const { result, retry } = useAgentResult(brandId, task);
@@ -99,17 +106,25 @@ export function AgentResultsView({
   };
   const openPart = (id: Part) => {
     setPart(id);
+    onTab('results');
+    toTop();
+  };
+  const openWay = (id: string) => {
+    setBehaviour(id);
+    onTab('map');
     toTop();
   };
 
   return (
     <>
-      <PageTabs
-        label={tAll('tabs.results')}
-        pages={PARTS.map((id) => ({ id, name: tAll(`tabs.${id}`) }))}
-        open={part}
-        onOpen={setPart}
-      />
+      {!map && (
+        <PageTabs
+          label={tAll('tabs.results')}
+          pages={PARTS.map((id) => ({ id, name: tAll(`tabs.${id}`) }))}
+          open={part}
+          onOpen={setPart}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Untested />
         <AgentsDownload brandId={brandId} run={run} tasks={tasks} />
@@ -173,6 +188,13 @@ export function AgentResultsView({
             {tAll('retry')}
           </Button>
         </div>
+      ) : map ? (
+        <AgentMap
+          result={result}
+          behaviour={behaviour}
+          onBehaviour={setBehaviour}
+          onSuggestions={() => openPart('suggestions')}
+        />
       ) : part === 'suggestions' ? (
         <AgentSuggestions brandId={brandId} result={result} />
       ) : part === 'whatIf' ? (
@@ -188,12 +210,12 @@ export function AgentResultsView({
           )}
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <WayCard result={result} />
-            <BehavioursCard result={result} />
+            <BehavioursCard result={result} onWay={openWay} />
           </div>
           <FactsCard result={result} />
         </>
       )}
-      {part === 'summary' && (
+      {!map && part === 'summary' && (
         <>
           {tasks.length > 1 && <TasksCard tasks={tasks} open={task.id} onOpen={open} />}
           <NextCard

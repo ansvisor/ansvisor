@@ -25376,6 +25376,95 @@
           "what": "Wat te doen",
           "why": "Waarom",
           "effect": "Verwacht effect"
+        },
+        "map": {
+          "headline": "U valt het vaakst af bij ‘{step}’.",
+          "noLoss": "U viel in geen enkele poging af.",
+          "title": "De reis van de agents",
+          "help": "In hoeveel pogingen elk bedrijf na elke stap nog over was. Kies een agent om alleen zijn pogingen te zien.",
+          "filter": "Agent",
+          "all": "Alle agents",
+          "most": "Grootste verlies",
+          "none": "Hier verloor u geen enkele poging.",
+          "notHere": "Zo ver kwam u niet.",
+          "see": "Bekijk de weg",
+          "seeOne": "Bekijk de weg: {name}",
+          "steps": {
+            "both": {
+              "search": "Zoeken",
+              "page": "Pagina"
+            },
+            "choose": {
+              "conditions": "Voorwaarden",
+              "choice": "Keuze"
+            },
+            "inform": {
+              "conditions": "Antwoord",
+              "choice": "Bron"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Wie werd gevonden?",
+              "page": "Wiens pagina werd geopend?"
+            },
+            "choose": {
+              "conditions": "Wie voldeed aan de voorwaarden?",
+              "choice": "Wie werd gekozen?"
+            },
+            "inform": {
+              "conditions": "Wie had het antwoord?",
+              "choice": "Wie werd het meest gebruikt?"
+            }
+          },
+          "end": {
+            "choose": "De agents stopten hier. Ze kochten niets en stuurden geen formulier.",
+            "inform": "De agents stopten hier, met een antwoord op basis van wat ze lazen."
+          },
+          "after": {
+            "title": "Na het antwoord",
+            "help": "De reis eindigt niet altijd met het antwoord. Alleen de eerste stap komt uit uw simulatie.",
+            "sees": "Ziet uw naam in het antwoord",
+            "remembers": "Onthoudt uw naam",
+            "remembersText": "Vaker als het antwoord u aanraadt.",
+            "searches": "Zoekt op uw naam",
+            "searchesText": "U ziet het in Search Console.",
+            "visits": "Komt op uw site",
+            "visitsText": "U ziet het in Google Analytics."
+          },
+          "try": {
+            "title": "Volg één poging stap voor stap",
+            "pick": "Kies hierboven een agent om te zien welke pagina's hij opende en waarom hij zo besloot.",
+            "help": "Een van de pogingen van deze agent, die het meest laat zien. Andere kunnen anders eindigen.",
+            "searched": "Hij zocht",
+            "openedOwn": "Hij opende uw pagina",
+            "opened": "Hij opende deze pagina: {name}",
+            "notOpened": "Hij opende uw pagina niet",
+            "notFound": "De zoekopdracht toonde u niet.",
+            "below": "U stond in de zoekresultaten, maar lager.",
+            "silent": "Afgevallen. Niet gevonden op de pagina: {facts}.",
+            "unfit": "Afgevallen. De pagina voldeed niet aan de voorwaarden van deze agent.",
+            "noAnswer": "Het antwoord werd niet op deze pagina gevonden.",
+            "choose": {
+              "own": "Hij koos u",
+              "other": "Hij koos: {name}",
+              "nobody": "Hij koos niemand",
+              "nobodyWhy": "Geen pagina voldeed aan zijn voorwaarden."
+            },
+            "inform": {
+              "own": "Hij gebruikte uw pagina het meest",
+              "other": "Hij gebruikte deze pagina het meest: {name}",
+              "nobody": "Hij gebruikte geen pagina",
+              "nobodyWhy": "Hij vond geen pagina met het antwoord."
+            },
+            "first": "Het was de eerste die paste. De rest bekeek hij niet.",
+            "best": "Van wat hij vergeleek, paste deze het best.",
+            "names": {
+              "recommended": "Het antwoord raadt u aan.",
+              "named": "Het antwoord noemt u.",
+              "link": "Het antwoord linkt naar u, maar schrijft uw naam niet."
+            }
+          }
         }
       }
     }

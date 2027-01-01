@@ -78,6 +78,7 @@ const result: AgentResult = {
     steps: { '*': { tries: 100, reached: { b: [90, 70, 30, 20] }, loss: null } },
     names: null,
   },
+  examples: null,
   changes: [
     { change: 'price', more: 30, effect: 'high' },
     { change: 'found', more: 2, effect: 'low' },

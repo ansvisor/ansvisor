@@ -131,6 +131,8 @@ export interface AgentResult {
   behaviours: RunBehaviour[];
   /** Null without tries. */
   outcome: AgentOutcome | null;
+  /** By behaviour, the try that tells the most; null for a result of older rules. */
+  examples: Record<string, AgentTry | null> | null;
   /** What the brand could change, the most effect first; null for a result of older rules. */
   changes: AgentChange[] | null;
 }
@@ -275,3 +277,42 @@ export const sitesToBeOn = ({ kind, companies, outcome }: AgentResult) =>
         .filter((s) => s.times > 0)
         .sort((a, b) => b.times - a.times)
     : [];
+
+/** One of the tries, step by step. Companies by their ids, as it came across them. */
+export interface AgentTry {
+  behaviour: string;
+  found: string[];
+  opened: string[];
+  passed: string[];
+  chosen: string | null;
+  /** For a question: how each source of its answer shows in it. */
+  names?: Record<string, 'recommended' | 'named' | 'link'>;
+}
+
+/** The map: at each step who was left, most first, and what the brand lost there. */
+export function mapOf(result: AgentResult, behaviour = '*') {
+  const { companies, outcome } = result;
+  const sums = outcome?.steps[behaviour];
+  const at = (c: AgentCompany, i: number) => sums?.reached[c.id]?.[i] ?? 0;
+  // The same few at every step: those that got the furthest, a later step before an earlier.
+  const far = (c: AgentCompany) =>
+    AGENT_STEPS.reduce((sum, _, i) => sum + at(c, i) * 1000 ** (i - 3), 0);
+  const shown = ranked(companies, far).slice(0, SHOWN + 1);
+  const way = wayOf(result, behaviour);
+  const most = Math.max(...way.map((s) => s.lost));
+  const biggest = most > 0 ? way.find((s) => s.lost === most)!.step : null;
+  return {
+    tries: sums?.tries ?? 0,
+    biggest: way.find((s) => s.step === biggest) ?? null,
+    steps: way.map(({ step, left, lost }, i) => ({
+      step,
+      lost,
+      left,
+      /** The brand was still there when the step began. */
+      came: (i ? way[i - 1].left : (sums?.tries ?? 0)) > 0,
+      companies: shown
+        .map((company) => ({ company, times: at(company, i) }))
+        .sort((a, b) => b.times - a.times || Number(b.company.own) - Number(a.company.own)),
+    })),
+  };
+}

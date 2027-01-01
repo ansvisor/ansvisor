@@ -25374,6 +25374,95 @@
           "what": "Qué hacer",
           "why": "Por qué",
           "effect": "Efecto probable"
+        },
+        "map": {
+          "headline": "Donde más se queda fuera es en «{step}».",
+          "noLoss": "No se quedó fuera en ningún intento.",
+          "title": "El recorrido de los agentes",
+          "help": "En cuántos intentos seguía cada empresa después de cada paso. Elija un agente para ver solo sus intentos.",
+          "filter": "Agente",
+          "all": "Todos los agentes",
+          "most": "Mayor pérdida",
+          "none": "Aquí no perdió ningún intento.",
+          "notHere": "No llegó hasta aquí.",
+          "see": "Ver recorrido",
+          "seeOne": "Ver recorrido: {name}",
+          "steps": {
+            "both": {
+              "search": "Búsqueda",
+              "page": "Página"
+            },
+            "choose": {
+              "conditions": "Condiciones",
+              "choice": "Elección"
+            },
+            "inform": {
+              "conditions": "Respuesta",
+              "choice": "Fuente"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "¿A quién encontraron?",
+              "page": "¿Qué página abrieron?"
+            },
+            "choose": {
+              "conditions": "¿Quién cumplía las condiciones?",
+              "choice": "¿A quién eligieron?"
+            },
+            "inform": {
+              "conditions": "¿Quién tenía la respuesta?",
+              "choice": "¿A quién usaron más?"
+            }
+          },
+          "end": {
+            "choose": "Los agentes se detuvieron aquí. No compraron nada ni enviaron formularios.",
+            "inform": "Los agentes se detuvieron aquí, con una respuesta escrita a partir de lo leído."
+          },
+          "after": {
+            "title": "Después de la respuesta",
+            "help": "El recorrido puede no acabar con la respuesta. Solo el primer paso viene de su simulación.",
+            "sees": "Ve su nombre en la respuesta",
+            "remembers": "Recuerda su nombre",
+            "remembersText": "Más a menudo si la respuesta le recomienda.",
+            "searches": "Busca su nombre",
+            "searchesText": "Puede verlo en Search Console.",
+            "visits": "Llega a su sitio",
+            "visitsText": "Puede verlo en Google Analytics."
+          },
+          "try": {
+            "title": "Siga un intento paso a paso",
+            "pick": "Elija un agente arriba para ver qué páginas abrió y por qué decidió así.",
+            "help": "Uno de los intentos de este agente, el que más muestra. Otros pueden acabar de otra forma.",
+            "searched": "Buscó",
+            "openedOwn": "Abrió su página",
+            "opened": "Abrió esta página: {name}",
+            "notOpened": "No abrió su página",
+            "notFound": "La búsqueda no le mostró.",
+            "below": "Estaba en la búsqueda, pero más abajo.",
+            "silent": "Descartada. No se encontró en la página: {facts}.",
+            "unfit": "Descartada. No cumplía las condiciones de este agente.",
+            "noAnswer": "No se encontró la respuesta en esta página.",
+            "choose": {
+              "own": "Le eligió",
+              "other": "Eligió: {name}",
+              "nobody": "No eligió a nadie",
+              "nobodyWhy": "Ninguna página cumplía sus condiciones."
+            },
+            "inform": {
+              "own": "La que más usó fue su página",
+              "other": "La página que más usó: {name}",
+              "nobody": "No usó ninguna página",
+              "nobodyWhy": "No encontró ninguna página con la respuesta."
+            },
+            "first": "Fue la primera que encajaba. No miró el resto.",
+            "best": "De las que comparó, esta encajaba mejor.",
+            "names": {
+              "recommended": "La respuesta le recomienda.",
+              "named": "La respuesta le nombra.",
+              "link": "La respuesta le enlaza, pero no escribe su nombre."
+            }
+          }
         }
       }
     }

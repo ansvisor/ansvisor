@@ -36,7 +36,7 @@ const LATER = { recommended: [43, 24], named: [18, 11] } as const;
 const useT = () => useTranslations('simulation.aiAgents.results');
 
 /** A source's name, the brand's as "You". */
-function useName() {
+export function useName() {
   const t = useTranslations('simulation.results');
   return (company: AgentCompany) => (company.own ? t('you') : company.name);
 }
@@ -312,7 +312,14 @@ export function useBehaviourWords({ task }: AgentResult) {
 }
 
 /** How often each behaviour chose the brand. */
-export function BehavioursCard({ result }: { result: AgentResult }) {
+export function BehavioursCard({
+  result,
+  onWay,
+}: {
+  result: AgentResult;
+  /** To the map, for one behaviour. */
+  onWay: (behaviour: string) => void;
+}) {
   const t = useT();
   const words = useBehaviourWords(result);
   return (
@@ -324,14 +331,25 @@ export function BehavioursCard({ result }: { result: AgentResult }) {
           return (
             <li
               key={behaviour.id}
-              className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5 first:pt-0 last:pb-0"
             >
-              <span className="min-w-0 break-words">
+              <span className="min-w-0 flex-[1_1_11rem] break-words">
                 <bdi className="block font-medium">{name}</bdi>
                 <bdi className="block text-[13px] text-muted-foreground">{hint}</bdi>
               </span>
-              <span className="shrink-0 font-medium tabular-nums">
-                {t('by', { count: wayOf(result, behaviour.id)[3].left, tries })}
+              <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                <span className="font-medium tabular-nums">
+                  {t('by', { count: wayOf(result, behaviour.id)[3].left, tries })}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  data-card-image="skip"
+                  aria-label={t('map.seeOne', { name })}
+                  onClick={() => onWay(behaviour.id)}
+                >
+                  {t('map.see')}
+                </Button>
               </span>
             </li>
           );
@@ -341,7 +359,7 @@ export function BehavioursCard({ result }: { result: AgentResult }) {
   );
 }
 
-function useFactLabel(result: AgentResult) {
+export function useFactLabel(result: AgentResult) {
   const t = useTranslations('simulation');
   return (key: FactKey) => factLabel(t, result, key);
 }

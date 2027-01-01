@@ -25368,6 +25368,95 @@
           "what": "Ne yapmalı",
           "why": "Neden",
           "effect": "Beklenen etki"
+        },
+        "map": {
+          "headline": "En çok “{step}” adımında kayboluyorsunuz.",
+          "noLoss": "Hiçbir denemede kaybolmadınız.",
+          "title": "Agentların yolculuğu",
+          "help": "Her adımdan sonra hangi firma kaç denemede kaldı. Yalnızca bir agentın denemelerini görmek için onu seçin.",
+          "filter": "Agent",
+          "all": "Tüm agentlar",
+          "most": "En büyük kayıp",
+          "none": "Bu adımda kaybınız yok.",
+          "notHere": "Bu adıma gelemediniz.",
+          "see": "Yolunu gör",
+          "seeOne": "Yolunu gör: {name}",
+          "steps": {
+            "both": {
+              "search": "Arama",
+              "page": "Sayfa"
+            },
+            "choose": {
+              "conditions": "Şartlar",
+              "choice": "Seçim"
+            },
+            "inform": {
+              "conditions": "Yanıt",
+              "choice": "Kaynak"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Kim bulundu?",
+              "page": "Kimin sayfası açıldı?"
+            },
+            "choose": {
+              "conditions": "Kim şartlara uydu?",
+              "choice": "Kim seçildi?"
+            },
+            "inform": {
+              "conditions": "Kimde yanıt vardı?",
+              "choice": "En çok kimden yararlanıldı?"
+            }
+          },
+          "end": {
+            "choose": "Agentlar burada durdu. Hiçbir şey satın almadılar, form göndermediler.",
+            "inform": "Agentlar burada durdu. Okuduklarından bir yanıt yazdılar."
+          },
+          "after": {
+            "title": "Yanıttan sonra",
+            "help": "Yolculuk yanıtla bitmeyebilir. Yalnızca ilk adım sizin simülasyonunuzdan gelir.",
+            "sees": "Yanıtta adınızı görür",
+            "remembers": "Adınızı hatırlar",
+            "remembersText": "Yanıt sizi önerdiğinde daha sık.",
+            "searches": "Adınızı aratır",
+            "searchesText": "Search Console’da görebilirsiniz.",
+            "visits": "Sitenize gelir",
+            "visitsText": "Google Analytics’te görebilirsiniz."
+          },
+          "try": {
+            "title": "Bir denemeyi adım adım izleyin",
+            "pick": "Yukarıdan bir agent seçin. Hangi sayfaları açtığını ve neden öyle karar verdiğini görün.",
+            "help": "Bu agentın denemelerinden en çok şey anlatanı. Diğerleri farklı bitebilir.",
+            "searched": "Arama yaptı",
+            "openedOwn": "Sayfanızı açtı",
+            "opened": "Şu sayfayı açtı: {name}",
+            "notOpened": "Sayfanızı açmadı",
+            "notFound": "Aramada çıkmadınız.",
+            "below": "Aramada vardınız ama daha aşağıdaydınız.",
+            "silent": "Elendi. Sayfada bulunamadı: {facts}.",
+            "unfit": "Elendi. Bu agentın şartlarına uymadı.",
+            "noAnswer": "Bu sayfada yanıt bulunamadı.",
+            "choose": {
+              "own": "Sizi seçti",
+              "other": "Seçtiği: {name}",
+              "nobody": "Kimseyi seçmedi",
+              "nobodyWhy": "Hiçbir sayfa şartlarına uymadı."
+            },
+            "inform": {
+              "own": "En çok sizin sayfanızdan yararlandı",
+              "other": "En çok bu sayfadan yararlandı: {name}",
+              "nobody": "Hiçbir sayfadan yararlanmadı",
+              "nobodyWhy": "Yanıtı veren bir sayfa bulamadı."
+            },
+            "first": "Uygun olan ilk sayfaydı. Kalanlara bakmadı.",
+            "best": "Karşılaştırdıkları içinde en uygunu buydu.",
+            "names": {
+              "recommended": "Yanıt sizi öneriyor.",
+              "named": "Yanıtta adınız geçiyor.",
+              "link": "Yanıt size bağlantı veriyor ama adınızı yazmıyor."
+            }
+          }
         }
       }
     }

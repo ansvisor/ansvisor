@@ -25378,6 +25378,95 @@
           "what": "O que fazer",
           "why": "Por quê",
           "effect": "Efeito provável"
+        },
+        "map": {
+          "headline": "Onde você mais fica de fora é em “{step}”.",
+          "noLoss": "Você não ficou de fora em nenhuma tentativa.",
+          "title": "A jornada dos agentes",
+          "help": "Em quantas tentativas cada empresa restou depois de cada etapa. Escolha um agente para ver só as tentativas dele.",
+          "filter": "Agente",
+          "all": "Todos os agentes",
+          "most": "Maior perda",
+          "none": "Você não perdeu nenhuma tentativa aqui.",
+          "notHere": "Você não chegou até aqui.",
+          "see": "Ver o caminho",
+          "seeOne": "Ver o caminho: {name}",
+          "steps": {
+            "both": {
+              "search": "Busca",
+              "page": "Página"
+            },
+            "choose": {
+              "conditions": "Condições",
+              "choice": "Escolha"
+            },
+            "inform": {
+              "conditions": "Resposta",
+              "choice": "Fonte"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Quem foi encontrado?",
+              "page": "Qual página foi aberta?"
+            },
+            "choose": {
+              "conditions": "Quem atendeu às condições?",
+              "choice": "Quem foi escolhido?"
+            },
+            "inform": {
+              "conditions": "Quem tinha a resposta?",
+              "choice": "Quem foi mais usado?"
+            }
+          },
+          "end": {
+            "choose": "Os agentes pararam aqui. Não compraram nada nem enviaram formulários.",
+            "inform": "Os agentes pararam aqui, com uma resposta escrita a partir do que leram."
+          },
+          "after": {
+            "title": "Depois da resposta",
+            "help": "A jornada pode não terminar na resposta. Só a primeira etapa vem da sua simulação.",
+            "sees": "Vê seu nome na resposta",
+            "remembers": "Lembra do seu nome",
+            "remembersText": "Mais vezes quando a resposta recomenda você.",
+            "searches": "Busca seu nome",
+            "searchesText": "Você pode ver isso no Search Console.",
+            "visits": "Chega ao seu site",
+            "visitsText": "Você pode ver isso no Google Analytics."
+          },
+          "try": {
+            "title": "Siga uma tentativa passo a passo",
+            "pick": "Escolha um agente acima para ver quais páginas ele abriu e por que decidiu assim.",
+            "help": "Uma das tentativas deste agente, a que mostra mais. Outras podem terminar de outro jeito.",
+            "searched": "Ele buscou",
+            "openedOwn": "Ele abriu sua página",
+            "opened": "Ele abriu esta página: {name}",
+            "notOpened": "Ele não abriu sua página",
+            "notFound": "A busca não mostrou você.",
+            "below": "Você estava na busca, mas mais abaixo.",
+            "silent": "Descartada. Não encontrado na página: {facts}.",
+            "unfit": "Descartada. Não atendeu às condições deste agente.",
+            "noAnswer": "A resposta não foi encontrada nesta página.",
+            "choose": {
+              "own": "Ele escolheu você",
+              "other": "Ele escolheu: {name}",
+              "nobody": "Ele não escolheu ninguém",
+              "nobodyWhy": "Nenhuma página atendeu às condições dele."
+            },
+            "inform": {
+              "own": "Ele usou mais a sua página",
+              "other": "Ele usou mais esta página: {name}",
+              "nobody": "Ele não usou nenhuma página",
+              "nobodyWhy": "Ele não encontrou nenhuma página com a resposta."
+            },
+            "first": "Foi a primeira que servia. Ele não olhou o resto.",
+            "best": "Entre as que comparou, esta servia melhor.",
+            "names": {
+              "recommended": "A resposta recomenda você.",
+              "named": "A resposta cita você.",
+              "link": "A resposta tem link para você, mas não escreve seu nome."
+            }
+          }
         }
       }
     }

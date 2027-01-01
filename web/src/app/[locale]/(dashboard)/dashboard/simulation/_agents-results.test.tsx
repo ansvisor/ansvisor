@@ -119,6 +119,16 @@ const detail = (id: string, over: Partial<AgentResult> = {}): AgentResult => ({
     },
     names: null,
   },
+  examples: {
+    cheapest: {
+      behaviour: 'cheapest',
+      found: ['r', 'b1'],
+      opened: ['r', 'b1'],
+      passed: ['r'],
+      chosen: 'r',
+    },
+    o1: { behaviour: 'o1', found: ['r'], opened: ['r'], passed: [], chosen: null },
+  },
   changes: [
     { change: 'speed', more: 24, effect: 'high' },
     { change: 'found', more: 4, effect: 'some' },
@@ -321,4 +331,39 @@ it('tries changes on the same tries, and says so when it couldn’t', async () =
   expect(text()).toContain('44');
   await tick();
   expect(text()).not.toContain('44');
+});
+
+it('maps the way to the choice for everyone, with the biggest loss marked', async () => {
+  await show(results([row('a')]));
+  await press('Journey map');
+  expect(text()).toContain('You drop out the most at “Conditions”.');
+  const steps = [...container.querySelectorAll('ol > li')];
+  expect(steps.map((li) => li.textContent!.includes('Biggest loss'))).toEqual([
+    false,
+    false,
+    true,
+    false,
+  ]);
+  // Most first at each step.
+  expect([...steps[2].querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+    'Rival80',
+    'You30',
+  ]);
+  await press('See suggestions');
+  expect(text()).toContain('To be chosen by agents');
+});
+
+it('follows one agent’s try, and says where your page was left out', async () => {
+  await show(results([row('a')]));
+  await press('See the way: Gift buyer');
+  expect(button('Gift buyer')!.getAttribute('aria-pressed')).toBe('true');
+  expect(text()).toContain("It didn't open your page");
+  expect(text()).toContain("The search didn't show you.");
+  expect(text()).toContain('It chose nobody');
+  const cheapest = [...container.querySelectorAll('[role="group"] button')][1] as HTMLElement;
+  await act(async () => cheapest.click());
+  expect(text()).toContain('It opened your page');
+  expect(text()).toContain('Left out. Not found on the page: Delivery time.');
+  expect(text()).toContain('It chose: Rival');
+  expect(text()).toContain('They bought nothing');
 });

@@ -22,7 +22,7 @@ import { ClosedView, UsedUpCard } from './_closed';
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
 
-const TABS = ['setup', 'results'] as const;
+const TABS = ['setup', 'results', 'map'] as const;
 type Tab = (typeof TABS)[number];
 
 interface Loaded {
@@ -113,7 +113,10 @@ export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeop
   const setup = shown?.setup ?? null;
   const usedUp = !live && isUsedUp(setup?.allowance);
   const results = shown?.results ?? null;
-  const open = canManage ? (tab ?? (results ? 'results' : 'setup')) : 'results';
+  const first = canManage && !results ? 'setup' : 'results';
+  const open = tab && (canManage || tab !== 'setup') ? tab : first;
+  // Who can't set it up sees no tabs before there is a result.
+  const tabs = canManage ? TABS : results ? TABS.filter((id) => id !== 'setup') : [];
 
   const openRun = (forBrand: string, runId: string) => {
     setRunFailed(false);
@@ -130,9 +133,9 @@ export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeop
         <p className="text-sm text-muted-foreground">{t('aiAgents.subtitle')}</p>
       </HeaderWithAiUsage>
       {switcher}
-      {canManage && (
+      {tabs.length > 0 && (
         <nav className={AREA_TABS} aria-label={t('title')}>
-          {TABS.map((id) => (
+          {tabs.map((id) => (
             <button
               key={id}
               type="button"
@@ -170,7 +173,7 @@ export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeop
             {shown.run && (open === 'setup' || shown.run.status !== 'done') && (
               <AgentRunCard run={shown.run} />
             )}
-            {open === 'results' && results && (
+            {open !== 'setup' && results && (
               <>
                 {runFailed && (
                   <p role="alert" className="text-sm text-destructive">
@@ -181,12 +184,14 @@ export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeop
                   key={`${shown.brandId}:${results.run.id}`}
                   brandId={shown.brandId}
                   results={results}
+                  map={open === 'map'}
+                  onTab={setTab}
                   onRun={(id) => openRun(shown.brandId, id)}
                   onPeople={onPeople}
                 />
               </>
             )}
-            {open === 'results' && !results && canManage && (
+            {open !== 'setup' && !results && canManage && (
               <p className="text-sm text-muted-foreground">{t('aiAgents.results.empty')}</p>
             )}
             {open === 'setup' && usedUp && (

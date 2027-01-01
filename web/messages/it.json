@@ -25376,6 +25376,95 @@
           "what": "Cosa fare",
           "why": "Perché",
           "effect": "Effetto probabile"
+        },
+        "map": {
+          "headline": "Il punto in cui ti perdi di più è “{step}”.",
+          "noLoss": "Non ti sei perso in nessun tentativo.",
+          "title": "Il percorso degli agenti",
+          "help": "In quanti tentativi ogni azienda era ancora in gioco dopo ogni passo. Scegli un agente per vedere solo i suoi tentativi.",
+          "filter": "Agente",
+          "all": "Tutti gli agenti",
+          "most": "Perdita maggiore",
+          "none": "Qui non hai perso nessun tentativo.",
+          "notHere": "Non sei arrivato fin qui.",
+          "see": "Vedi il percorso",
+          "seeOne": "Vedi il percorso: {name}",
+          "steps": {
+            "both": {
+              "search": "Ricerca",
+              "page": "Pagina"
+            },
+            "choose": {
+              "conditions": "Condizioni",
+              "choice": "Scelta"
+            },
+            "inform": {
+              "conditions": "Risposta",
+              "choice": "Fonte"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Chi è stato trovato?",
+              "page": "Quale pagina è stata aperta?"
+            },
+            "choose": {
+              "conditions": "Chi rispettava le condizioni?",
+              "choice": "Chi è stato scelto?"
+            },
+            "inform": {
+              "conditions": "Chi aveva la risposta?",
+              "choice": "Chi è stato usato di più?"
+            }
+          },
+          "end": {
+            "choose": "Gli agenti si sono fermati qui. Non hanno comprato nulla né inviato moduli.",
+            "inform": "Gli agenti si sono fermati qui, con una risposta scritta da ciò che hanno letto."
+          },
+          "after": {
+            "title": "Dopo la risposta",
+            "help": "Il percorso può non finire con la risposta. Solo il primo passo viene dalla tua simulazione.",
+            "sees": "Vede il tuo nome nella risposta",
+            "remembers": "Ricorda il tuo nome",
+            "remembersText": "Più spesso se la risposta ti consiglia.",
+            "searches": "Cerca il tuo nome",
+            "searchesText": "Puoi vederlo in Search Console.",
+            "visits": "Arriva sul tuo sito",
+            "visitsText": "Puoi vederlo in Google Analytics."
+          },
+          "try": {
+            "title": "Segui un tentativo passo dopo passo",
+            "pick": "Scegli un agente qui sopra per vedere quali pagine ha aperto e perché ha deciso così.",
+            "help": "Uno dei tentativi di questo agente, quello che mostra di più. Altri possono finire diversamente.",
+            "searched": "Ha cercato",
+            "openedOwn": "Ha aperto la tua pagina",
+            "opened": "Ha aperto questa pagina: {name}",
+            "notOpened": "Non ha aperto la tua pagina",
+            "notFound": "La ricerca non ti ha mostrato.",
+            "below": "Eri nella ricerca, ma più in basso.",
+            "silent": "Esclusa. Non trovato sulla pagina: {facts}.",
+            "unfit": "Esclusa. Non rispettava le condizioni di questo agente.",
+            "noAnswer": "La risposta non è stata trovata su questa pagina.",
+            "choose": {
+              "own": "Ha scelto te",
+              "other": "Ha scelto: {name}",
+              "nobody": "Non ha scelto nessuno",
+              "nobodyWhy": "Nessuna pagina rispettava le sue condizioni."
+            },
+            "inform": {
+              "own": "Ha usato di più la tua pagina",
+              "other": "Ha usato di più questa pagina: {name}",
+              "nobody": "Non ha usato nessuna pagina",
+              "nobodyWhy": "Non ha trovato nessuna pagina con la risposta."
+            },
+            "first": "Era la prima adatta. Non ha guardato le altre.",
+            "best": "Tra quelle confrontate, questa era la più adatta.",
+            "names": {
+              "recommended": "La risposta ti consiglia.",
+              "named": "La risposta ti nomina.",
+              "link": "La risposta ti collega ma non scrive il tuo nome."
+            }
+          }
         }
       }
     }

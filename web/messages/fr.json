@@ -25380,6 +25380,95 @@
           "what": "Que faire",
           "why": "Pourquoi",
           "effect": "Effet probable"
+        },
+        "map": {
+          "headline": "C'est à l'étape « {step} » que vous perdez le plus.",
+          "noLoss": "Vous n'avez été écarté dans aucun essai.",
+          "title": "Le parcours des agents",
+          "help": "Dans combien d'essais chaque entreprise restait après chaque étape. Choisissez un agent pour ne voir que ses essais.",
+          "filter": "Agent",
+          "all": "Tous les agents",
+          "most": "Plus grande perte",
+          "none": "Vous n'avez perdu aucun essai ici.",
+          "notHere": "Vous n'êtes pas arrivé jusqu'ici.",
+          "see": "Voir le parcours",
+          "seeOne": "Voir le parcours : {name}",
+          "steps": {
+            "both": {
+              "search": "Recherche",
+              "page": "Page"
+            },
+            "choose": {
+              "conditions": "Conditions",
+              "choice": "Choix"
+            },
+            "inform": {
+              "conditions": "Réponse",
+              "choice": "Source"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Qui a été trouvé ?",
+              "page": "Quelle page a été ouverte ?"
+            },
+            "choose": {
+              "conditions": "Qui remplissait les conditions ?",
+              "choice": "Qui a été choisi ?"
+            },
+            "inform": {
+              "conditions": "Qui avait la réponse ?",
+              "choice": "Qui a été le plus utilisé ?"
+            }
+          },
+          "end": {
+            "choose": "Les agents se sont arrêtés ici. Ils n'ont rien acheté ni envoyé de formulaire.",
+            "inform": "Les agents se sont arrêtés ici, avec une réponse écrite à partir de leurs lectures."
+          },
+          "after": {
+            "title": "Après la réponse",
+            "help": "Le parcours ne s'arrête pas toujours à la réponse. Seule la première étape vient de votre simulation.",
+            "sees": "Voit votre nom dans la réponse",
+            "remembers": "Se souvient de votre nom",
+            "remembersText": "Plus souvent si la réponse vous recommande.",
+            "searches": "Recherche votre nom",
+            "searchesText": "Vous pouvez le voir dans la Search Console.",
+            "visits": "Vient sur votre site",
+            "visitsText": "Vous pouvez le voir dans Google Analytics."
+          },
+          "try": {
+            "title": "Suivez un essai étape par étape",
+            "pick": "Choisissez un agent ci-dessus pour voir quelles pages il a ouvertes et pourquoi il a décidé ainsi.",
+            "help": "L'un des essais de cet agent, celui qui en montre le plus. D'autres peuvent finir autrement.",
+            "searched": "Il a cherché",
+            "openedOwn": "Il a ouvert votre page",
+            "opened": "Il a ouvert cette page : {name}",
+            "notOpened": "Il n'a pas ouvert votre page",
+            "notFound": "La recherche ne vous a pas montré.",
+            "below": "Vous étiez dans la recherche, mais plus bas.",
+            "silent": "Écartée. Introuvable sur la page : {facts}.",
+            "unfit": "Écartée. Elle ne remplissait pas les conditions de cet agent.",
+            "noAnswer": "La réponse n'a pas été trouvée sur cette page.",
+            "choose": {
+              "own": "Il vous a choisi",
+              "other": "Il a choisi : {name}",
+              "nobody": "Il n'a choisi personne",
+              "nobodyWhy": "Aucune page ne remplissait ses conditions."
+            },
+            "inform": {
+              "own": "Il a surtout utilisé votre page",
+              "other": "Il a surtout utilisé cette page : {name}",
+              "nobody": "Il n'a utilisé aucune page",
+              "nobodyWhy": "Il n'a trouvé aucune page avec la réponse."
+            },
+            "first": "C'était la première qui convenait. Il n'a pas regardé les autres.",
+            "best": "De celles qu'il a comparées, c'est celle qui convenait le mieux.",
+            "names": {
+              "recommended": "La réponse vous recommande.",
+              "named": "La réponse vous nomme.",
+              "link": "La réponse renvoie vers vous sans écrire votre nom."
+            }
+          }
         }
       }
     }

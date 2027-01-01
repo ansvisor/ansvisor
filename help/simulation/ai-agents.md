@@ -1,7 +1,7 @@
 ---
 title: See whether AI agents would choose you
 route: /dashboard/simulation
-keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel]
+keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel, journey map, steps]
 synonyms: [would an ai agent pick us, agents that shop, agentic shopping, autonomous agents, agent mode]
 plan: all
 updated: 2027-01-01
@@ -66,6 +66,15 @@ A task without a result says why, and isn't counted.
 **Whose name stays in mind?** shows whose name the answers write. A page can be used without its name being written, so the two are counted apart.
 
 **Do they look you up later?** shows averages from a study, not your result. To see whether it happens to you, look at the searches for your name in Search Console, and at **AI Traffic** for the visits.
+
+## How do I read the journey map?
+**Journey map** shows the way from the task to the choice in four steps: the search, the page, the conditions and the choice. Each step lists how many tries every company was left in. The step where you lose the most is marked.
+
+Pick an agent to see only its tries. You then also see one of them step by step: what it searched for, which pages it opened, what it found there and why it decided so. **See the way** in the results opens the map for that agent.
+
+Agents stop at the choice. They buy nothing and send no form.
+
+For a question the map also shows what can follow the answer. Only the first of those steps comes from your simulation. The others you can look up in Search Console and Google Analytics.
 
 ## What should I change?
 Open **Suggestions** under **Results**. It lists what wasn't found on your page, or kept agents from it. What is likely to change the most comes first.

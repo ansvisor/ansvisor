@@ -25324,6 +25324,95 @@
           "what": "要做什么",
           "why": "原因",
           "effect": "预计效果"
+        },
+        "map": {
+          "headline": "您在“{step}”这一步被淘汰得最多。",
+          "noLoss": "您没有在任何一次尝试中被淘汰。",
+          "title": "智能体的旅程",
+          "help": "每一步之后，各公司还留在多少次尝试中。选择一个智能体，只看它的尝试。",
+          "filter": "智能体",
+          "all": "所有智能体",
+          "most": "最大损失",
+          "none": "您在这一步没有损失。",
+          "notHere": "您没有走到这一步。",
+          "see": "查看路径",
+          "seeOne": "查看路径：{name}",
+          "steps": {
+            "both": {
+              "search": "搜索",
+              "page": "页面"
+            },
+            "choose": {
+              "conditions": "条件",
+              "choice": "选择"
+            },
+            "inform": {
+              "conditions": "答案",
+              "choice": "来源"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "找到了谁？",
+              "page": "打开了谁的页面？"
+            },
+            "choose": {
+              "conditions": "谁符合条件？",
+              "choice": "选了谁？"
+            },
+            "inform": {
+              "conditions": "谁有答案？",
+              "choice": "用得最多的是谁？"
+            }
+          },
+          "end": {
+            "choose": "智能体到此为止。没有购买任何东西，也没有提交表单。",
+            "inform": "智能体到此为止，并根据读到的内容写出了回答。"
+          },
+          "after": {
+            "title": "回答之后",
+            "help": "旅程不一定以回答结束。只有第一步来自您的模拟。",
+            "sees": "在回答中看到您的名字",
+            "remembers": "记住您的名字",
+            "remembersText": "回答推荐您时更常见。",
+            "searches": "搜索您的名字",
+            "searchesText": "可在 Search Console 中查看。",
+            "visits": "访问您的网站",
+            "visitsText": "可在 Google Analytics 中查看。"
+          },
+          "try": {
+            "title": "逐步查看一次尝试",
+            "pick": "在上方选择一个智能体，查看它打开了哪些页面以及为什么这样决定。",
+            "help": "该智能体的尝试之一，也是最能说明问题的一次。其他尝试的结果可能不同。",
+            "searched": "进行了搜索",
+            "openedOwn": "打开了您的页面",
+            "opened": "打开了此页面：{name}",
+            "notOpened": "没有打开您的页面",
+            "notFound": "搜索结果中没有您。",
+            "below": "您在搜索结果中，但位置靠后。",
+            "silent": "被淘汰。页面上没有找到：{facts}。",
+            "unfit": "被淘汰。不符合该智能体的条件。",
+            "noAnswer": "此页面上没有找到答案。",
+            "choose": {
+              "own": "选择了您",
+              "other": "选择了：{name}",
+              "nobody": "谁也没选",
+              "nobodyWhy": "没有页面符合它的条件。"
+            },
+            "inform": {
+              "own": "用得最多的是您的页面",
+              "other": "用得最多的是此页面：{name}",
+              "nobody": "没有使用任何页面",
+              "nobodyWhy": "没有找到包含答案的页面。"
+            },
+            "first": "这是第一个合适的页面，其余的没有看。",
+            "best": "在比较过的页面中，这个最合适。",
+            "names": {
+              "recommended": "回答推荐了您。",
+              "named": "回答提到了您的名字。",
+              "link": "回答链接到您，但没有写出您的名字。"
+            }
+          }
         }
       }
     }
