@@ -1,0 +1,51 @@
+---
+title: See whether AI agents would choose you
+route: /dashboard/simulation
+keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source]
+synonyms: [would an ai agent pick us, agents that shop, agentic shopping, autonomous agents, agent mode]
+plan: all
+updated: 2027-01-01
+last_checked: 2027-01-01
+owner: Cihan
+app_version: 0.5.0
+approved: false
+sources: [web/messages/en.json]
+---
+More and more people give an AI agent a task, such as "find this and order it". **Customer Simulation** can try that for you. Under its title, switch from **People** to **AI agents**. You pick tasks, test agents search the web and read the pages they find, and choose by fixed rules. Admins and managers set it up in four steps, and nothing runs until you press **Start**. It is a simulation, not a sales forecast.
+
+## What should the agent do?
+**From my prompts** lists the prompts you track. Search them, or narrow them by topic, stage, and done or not done. Pick up to 20, or as many as you have left this month.
+
+**I'll write it** is for one task in your own words, the way a customer would tell their agent.
+
+When you press **Next**, your prompts are turned into tasks. Read them and change the words if you like. If that doesn't work for a prompt, it is used as it is. Each prompt is worded once.
+
+## How far does an agent go?
+Under **Check the tasks**, choose one: **Find options**, **Buy**, **Book an appointment** or **Ask for an offer**. A task you wrote yourself can also be **Just find out**.
+
+Conditions are optional: the most to spend, the most days and the place. They count for every task that isn't a question. The budget is in the currency of the country you picked. If we don't know that currency, no budget is asked for.
+
+The agents always stop before the last step. They buy nothing, send no form and open no account.
+
+## Questions that only ask to learn
+Some prompts only ask for information, like how to clean something. Nobody buys there, so the agent chooses no company. It researches, writes an answer and uses sites it read as the source. What counts is whose page becomes that source. Such a task is marked **Question** and has no conditions.
+
+## Which agents try?
+For a task, pick from eight ready agents, such as **Looks for the cheapest**, **Looks for trust** or **Takes the first that fits**. For a question there are four, such as **Wants a short answer**. At least one has to stay on.
+
+Each task is tried 100 times, shared out between the agents you picked. Companies come in a different order in every try, so the result doesn't hang on one order.
+
+**Create new agent** makes one of your own: its name, what it looks at (up to 3, the first matters most), how it decides, and anything else it wants. A brand can keep up to 10. **Delete** removes one; results you already have stay.
+
+## How many prompts does it use?
+One task counts as one prompt of the same monthly number that **People** uses. The last step says how many it will use before you start. A task without a result isn't counted, and a simulation that stops halfway uses none.
+
+If too many tasks give no result in a day, no new one starts until the next day.
+
+## Are these ChatGPT or Gemini?
+No. They are test agents that research the way ChatGPT or Gemini do: they search, open pages and compare. The real ones may search for other words, see other pages and choose differently.
+
+If your workspace reads with its own AI key, the agents use that key and its spending limit too. The web search itself doesn't run on your key. If the key stops working or the limit is reached, the simulation stops, and we never switch to Ansvisor's model.
+
+## While it runs
+The page shows how many tasks are done, and you can leave it: the simulation goes on without you. Only one runs at a time for a brand. If it stops, the page says why and you can start again. If the page says no web search is set up, the person who runs your server has to add one.

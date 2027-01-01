@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Button } from '@/components/ui/button';
@@ -65,9 +65,10 @@ interface Loaded {
 /**
  * Customer simulation's page: the set-up with its personas, the latest results
  * with what to do about them, the journey map, and the run under way. Admins and managers set it up;
- * everyone sees how the run stands and what came out of it.
+ * everyone sees how the run stands and what came out of it. `switcher`: to the
+ * AI agents' side, where that is on.
  */
-export function SimulationView() {
+export function SimulationView({ switcher }: { switcher?: ReactNode } = {}) {
   const t = useTranslations('simulation');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { canManage } = useUserRole();
@@ -208,6 +209,7 @@ export function SimulationView() {
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </HeaderWithAiUsage>
+      {switcher}
       {(canManage || hasResults) && (
         <nav className={AREA_TABS} aria-label={t('title')}>
           {tabs.map((id) => (

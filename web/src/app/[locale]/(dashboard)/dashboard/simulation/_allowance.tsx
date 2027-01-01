@@ -13,10 +13,13 @@ const useDay = () => {
 /** The prompts used and left, this month's or those given once; how they are counted behind the (i). */
 export function AllowanceLine({
   allowance,
+  more,
   className,
 }: {
   /** Null on a server without an allowance: nothing to say. */
   allowance: SimulationAllowance | null | undefined;
+  /** Said after how they are counted. */
+  more?: string;
   className?: string;
 }) {
   const t = useTranslations('simulation.allowance');
@@ -29,7 +32,9 @@ export function AllowanceLine({
       {endsAt && <>{t('until', { date: day(endsAt) })} </>}
       <InfoTip
         label={t('label')}
-        text={`${t('help')} ${resetsAt ? t('again', { date: day(resetsAt) }) : t('once')}`}
+        text={[t('help'), more, resetsAt ? t('again', { date: day(resetsAt) }) : t('once')]
+          .filter(Boolean)
+          .join(' ')}
       />
     </p>
   );

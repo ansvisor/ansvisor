@@ -1,17 +1,11 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { API_BASE_URL } from '@/config/api';
 import type { DemandLevel } from '@/lib/prompt-demand';
 import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
 import { assertWritable } from '@/lib/subscription-guard';
-import {
-  NO_ANSWER,
-  apiFailure,
-  isTransientStatus,
-  type ApiFailure,
-  type ReadFailure,
-} from '@/lib/api-failure';
+import type { ApiFailure } from '@/lib/api-failure';
+import { callSimulationApi, type ApiMethod } from '@/lib/simulation/call-api';
 import type {
   RunStatus,
   SimulationChoice,
@@ -70,10 +64,8 @@ const REFUSALS = new Set<unknown>([
   'full',
 ] satisfies (Refusal | CustomersRefusal | TryRefusal)[]);
 
-type ApiResult<T, R> = { ok: true; data: T } | ReadFailure | { ok: false; failure: R };
-
 /** Calls the API as the person; a failure comes back as a value. */
-async function callApi<T, R extends Refusal | CustomersRefusal | TryRefusal = Refusal>(
+const callApi = <T, R extends Refusal | CustomersRefusal | TryRefusal = Refusal>(
   brandId: string,
   path:
     | 'setup'
@@ -89,38 +81,9 @@ async function callApi<T, R extends Refusal | CustomersRefusal | TryRefusal = Re
     | `customers/${string}`
     | `tries/${string}`
     | `runs/${string}/download?from=${number}`,
-  method: 'GET' | 'PUT' | 'POST' | 'DELETE',
+  method: ApiMethod,
   body?: unknown,
-): Promise<ApiResult<T, R>> {
-  const supabase = await createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) return { ok: false, failure: 'session', retryable: false };
-  try {
-    const res = await fetch(
-      `${API_BASE_URL}/api/simulations/${encodeURIComponent(brandId)}/${path}`,
-      {
-        method,
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json',
-        },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      },
-    );
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) return { ok: true, data: data as T };
-    if (REFUSALS.has(data.code)) return { ok: false, failure: data.code as R };
-    return {
-      ok: false,
-      failure: apiFailure(res.status, data),
-      retryable: isTransientStatus(res.status),
-    };
-  } catch {
-    return NO_ANSWER;
-  }
-}
+) => callSimulationApi<T, R>('simulations', REFUSALS, brandId, path, method, body);
 
 export type SetupRead = { ok: true; setup: SimulationSetup } | { ok: false; failure: string };
 

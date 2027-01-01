@@ -261,7 +261,10 @@ export function fillWith(
 /** Which prompts to list by whether they have a result. */
 export const DONE_FILTERS = ['all', 'notDone', 'done'] as const;
 export type DoneFilter = (typeof DONE_FILTERS)[number];
-export const byDone = (prompts: readonly SimulationPrompt[], filter: DoneFilter) =>
+export const byDone = <P extends { done: string | null }>(
+  prompts: readonly P[],
+  filter: DoneFilter,
+): P[] =>
   filter === 'all' ? [...prompts] : prompts.filter((p) => !!p.done === (filter === 'done'));
 
 /**

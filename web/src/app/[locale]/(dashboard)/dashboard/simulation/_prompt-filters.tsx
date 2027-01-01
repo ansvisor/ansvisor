@@ -22,7 +22,8 @@ interface Item {
   label: string;
 }
 
-function FilterSelect({
+/** One filter; not there where it has nothing to choose between. */
+export function FilterSelect({
   label,
   value,
   items,

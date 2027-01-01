@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
-import { Check, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -37,6 +37,7 @@ import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
 import { Choice } from './_choice';
 import { ReaderTry } from './_reader-try';
+import { CheckRow, StepNav } from './_setup-parts';
 import { PersonaStep } from './_setup-personas';
 import { PromptStep } from './_setup-prompts';
 
@@ -237,46 +238,16 @@ export function SetupForm({
 
   return (
     <>
-      <nav aria-label={t('steps.label')}>
-        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {STEPS.map((id, i) => {
-            const on = id === step;
-            const done = i < at && !missing[id];
-            return (
-              <li key={id} className="flex">
-                <button
-                  type="button"
-                  aria-current={on ? 'step' : undefined}
-                  onClick={() => open(id)}
-                  className={cn(
-                    'flex w-full min-w-0 cursor-pointer items-start gap-2 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                    on ? cn('border-transparent', GOLD_SELECTED) : 'hover:bg-muted',
-                  )}
-                >
-                  <span aria-hidden className="flex h-5 w-4 shrink-0 items-center justify-center">
-                    {done && !on ? (
-                      <Check className="size-4 text-emerald-700 dark:text-emerald-400" />
-                    ) : (
-                      <span
-                        className={cn(
-                          'size-2.5 rounded-full',
-                          on ? 'bg-gold' : 'bg-muted-foreground/30',
-                        )}
-                      />
-                    )}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-medium break-words">{t(`steps.${id}`)}</span>
-                    <span className="block text-xs break-words text-muted-foreground">
-                      {counts[id]}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <StepNav
+        steps={STEPS.map((id, i) => ({
+          id,
+          name: t(`steps.${id}`),
+          note: counts[id],
+          done: i < at && !missing[id],
+        }))}
+        current={step}
+        onOpen={open}
+      />
 
       <section className="flex min-h-[26rem] flex-col rounded-xl bg-card text-sm text-card-foreground ring-1 ring-foreground/10">
         <div className="flex-1 space-y-4 p-5">
@@ -343,28 +314,13 @@ export function SetupForm({
             <>
               <dl className="divide-y">
                 {details.map(([id, picked]) => (
-                  <div
+                  <CheckRow
                     key={id}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0"
-                  >
-                    <dt className="w-32 shrink-0 text-muted-foreground">{names[id]}</dt>
-                    <dd className="min-w-0 flex-[1_1_10rem]">
-                      <span className="block font-medium">{counts[id]}</span>
-                      {picked && (
-                        <span className="block text-[13px] break-words text-muted-foreground">
-                          <bdi>{picked}</bdi>
-                        </span>
-                      )}
-                    </dd>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={t('check.changeOne', { name: names[id] })}
-                      onClick={() => open(id)}
-                    >
-                      {t('check.change')}
-                    </Button>
-                  </div>
+                    name={names[id]}
+                    value={counts[id]}
+                    details={picked}
+                    onChange={() => open(id)}
+                  />
                 ))}
               </dl>
               <div className="space-y-2">
