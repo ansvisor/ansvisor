@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandFreshness, FRESH, STALE_AFTER_MS } from './brand-freshness';
+import { brandFreshness, FRESH, pausedRangePreset, STALE_AFTER_MS } from './brand-freshness';
 
 const NOW = Date.parse('2026-12-12T12:00:00Z');
 const hoursAgo = (h: number) => new Date(NOW - h * 3600_000).toISOString();
@@ -60,5 +60,25 @@ describe('brandFreshness', () => {
       paused: false,
       lastDataAt: null,
     });
+  });
+});
+
+describe('pausedRangePreset', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const paused = (lastDataAt: string | null) => ({ stale: true, paused: true, lastDataAt });
+
+  it.each([
+    ['2026-12-30T03:00:00Z', '7d'],
+    ['2026-12-25T13:00:00Z', '30d'],
+    ['2026-12-15T03:00:00Z', '30d'],
+    ['2026-11-20T03:00:00Z', '90d'],
+    // Not read yet, or no answer ever.
+    [null, '7d'],
+  ])('reaches the last answers of %s with %s', (last, range) => {
+    expect(pausedRangePreset(paused(last), now)).toBe(range);
+  });
+
+  it('leaves a tracked brand on the page’s own window', () => {
+    expect(pausedRangePreset(FRESH, now)).toBeNull();
   });
 });

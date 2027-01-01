@@ -168,6 +168,8 @@ import { siteTypeOf } from '@/lib/content/page-types';
 import { GOLD_BUTTON } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 import { forgetReads, peekRead, readKey, rememberRead } from '@/lib/read-cache';
+import { pausedRangePreset } from '@/lib/brand-freshness';
+import { useBrandFreshness } from '@/components/providers/brand-freshness-provider';
 import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
   opensPositionsPanel,
@@ -493,10 +495,11 @@ const BOARD_SERVER_ROWS = 500;
 /**
  * The window a tab opens on. Query Fan-out opens on 7 days: one day of
  * answers holds few searches, and an engine that only some answers search
- * with looks absent in it.
+ * with looks absent in it. A paused brand opens on `pausedRange`, which
+ * reaches its last answers.
  */
-function defaultRangeFor(tab: string): PromptRangePreset {
-  return tab === 'fanout' ? '7d' : DEFAULT_PROMPT_RANGE_PRESET;
+function defaultRangeFor(tab: string, pausedRange: PromptRangePreset | null): PromptRangePreset {
+  return pausedRange ?? (tab === 'fanout' ? '7d' : DEFAULT_PROMPT_RANGE_PRESET);
 }
 type TabId = (typeof VALID_TABS)[number];
 
@@ -1527,9 +1530,16 @@ export default function PromptsPage() {
   // Prompts saved past the plan's limit wait for a spot (00535), with their
   // own Status, a banner, and the swap dialog. Today's "Free up a spot"
   // opens the waiting prompts, and the dialog for the oldest.
-  const [statusFilter, setStatusFilter] = useState<PromptStatusFilter>(() =>
-    searchParams.get('status') === 'waiting' ? 'waiting' : 'tracked',
+  // Null until one is picked. A paused brand tracks nothing: it opens on every
+  // status and on the days of its last answers, so it never looks empty
+  // (owner, 2027-01-01).
+  const freshness = useBrandFreshness();
+  const openStatus: PromptStatusFilter = freshness.paused ? 'all' : 'tracked';
+  const pausedRange = pausedRangePreset(freshness, now.getTime());
+  const [pickedStatus, setStatusFilter] = useState<PromptStatusFilter | null>(() =>
+    searchParams.get('status') === 'waiting' ? 'waiting' : null,
   );
+  const statusFilter = pickedStatus ?? openStatus;
   // `?add=bulk`, from the Guide: Add Prompt opens on Bulk import, once.
   const listAsked = useRef(searchParams.get('add') === 'bulk');
   useEffect(() => {
@@ -1578,15 +1588,17 @@ export default function PromptsPage() {
   // And the Topics table's (step 9).
   const [topicsView, setTopicsView] = useState<ChatPageView | null>(null);
 
-  const initialRange: PromptRangePreset = (() => {
+  const initialRange: PromptRangePreset | null = (() => {
     const raw = searchParams.get('range');
     // Older links carry a bare day count (`range=7`); keep them working rather
     // than silently dropping them back to the default.
     if (isPromptRangePreset(raw)) return raw;
     if (raw && isPromptRangePreset(`${raw}d`)) return `${raw}d` as PromptRangePreset;
-    return defaultRangeFor(initialTab);
+    return null;
   })();
-  const [rangePreset, setRangePreset] = useState<PromptRangePreset>(initialRange);
+  // Null while no window is picked: each tab then opens on its own.
+  const [pickedRange, setRangePreset] = useState<PromptRangePreset | null>(initialRange);
+  const rangePreset = pickedRange ?? defaultRangeFor(tab, pausedRange);
   // Which tracked location the health columns describe. Empty = every
   // location blended, which is what the table has always shown (#691).
   // In the URL like the range, so it survives moving between the Prompts
@@ -1649,7 +1661,8 @@ export default function PromptsPage() {
       // The default range stays out of the URL so shared links keep their
       // existing shape unless the user actually picked a different window.
       const want: Record<string, string | null> = {
-        range: next.rangePreset === defaultRangeFor(next.tab) ? null : next.rangePreset,
+        range:
+          next.rangePreset === defaultRangeFor(next.tab, pausedRange) ? null : next.rangePreset,
         from: next.rangePreset === 'custom' && next.customFrom ? next.customFrom : null,
         to: next.rangePreset === 'custom' && next.customTo ? next.customTo : null,
         region: next.regionFilter || null,
@@ -1671,7 +1684,7 @@ export default function PromptsPage() {
       // Keep the hash: deep links like #prompt-opportunities must keep their anchor.
       window.history.replaceState(null, '', `${wantPath}${query ? `?${query}` : ''}${hash}`);
     },
-    [],
+    [pausedRange],
   );
   useEffect(() => {
     writeUrl({ tab, view, rangePreset, customFrom, customTo, regionFilter });
@@ -1691,24 +1704,23 @@ export default function PromptsPage() {
     (nextTab: TabId, nextView: PromptsView) => {
       // A window still on this tab's default wasn't picked by the user, so it
       // follows the next tab's own (Query Fan-out opens on 7 days).
-      const nextRange =
-        rangePreset === defaultRangeFor(tab) ? defaultRangeFor(nextTab) : rangePreset;
+      const kept = rangePreset === defaultRangeFor(tab, pausedRange) ? null : rangePreset;
       writeUrl({
         tab: nextTab,
         view: nextView,
-        rangePreset: nextRange,
+        rangePreset: kept ?? defaultRangeFor(nextTab, pausedRange),
         customFrom,
         customTo,
         regionFilter,
       });
-      setRangePreset(nextRange);
+      setRangePreset(kept);
       setView(nextView);
       setTab(nextTab);
       if (nextTab !== 'topics' && !(nextTab === 'all' && nextView === 'suggestions')) {
         setPromptDataWanted(true);
       }
     },
-    [tab, rangePreset, customFrom, customTo, regionFilter, writeUrl],
+    [tab, rangePreset, pausedRange, customFrom, customTo, regionFilter, writeUrl],
   );
 
   /**
@@ -2928,6 +2940,7 @@ export default function PromptsPage() {
                     : undefined
                 }
                 statusFilter={statusFilter}
+                openStatus={openStatus}
                 onStatusFilterChange={setStatusFilter}
                 onSwap={canSwap ? (p: Prompt) => setSwapFor(p.id) : undefined}
                 onAddPrompt={canManage ? openAddPrompt : undefined}
@@ -3614,6 +3627,7 @@ function AllPromptsTab({
   runRows = null,
   onRowsInView,
   statusFilter,
+  openStatus,
   onStatusFilterChange,
   onSwap,
   onAddPrompt,
@@ -3730,6 +3744,8 @@ function AllPromptsTab({
   };
   /** Which rows show, set by the usage cards above (PROMPT-012) or the Status filter. */
   statusFilter: PromptStatusFilter;
+  /** The status the table opens on: every one for a paused brand, else Active + New. */
+  openStatus: PromptStatusFilter;
   onStatusFilterChange: (filter: PromptStatusFilter) => void;
   /**
    * Opens the swap dialog for a prompt that doesn't fit the plan:
@@ -5541,7 +5557,8 @@ function AllPromptsTab({
   const pickedState: PromptViewState = {
     platform: platformFilter,
     region: regionFilter,
-    status: statusFilter,
+    // How the table opens is no choice, in a view's words 'tracked'.
+    status: statusFilter === openStatus ? 'tracked' : statusFilter,
     performance: performanceFilter,
     source: sourceFilter,
     stage: stageFilter,
@@ -5572,7 +5589,7 @@ function AllPromptsTab({
       (namedColumns !== undefined &&
         !sameView(readColumnsView(openedView.config.columns) ?? columnsView, columnsView)));
   const putOnTable = (state: PromptViewState) => {
-    onStatusFilterChange(state.status);
+    onStatusFilterChange(state.status === 'tracked' ? openStatus : state.status);
     onRegionFilterChange(state.region);
     onRivalChange?.(
       state.rival ? { id: state.rival, name: savedViews.rivals?.[state.rival] ?? '' } : null,
@@ -5725,7 +5742,7 @@ function AllPromptsTab({
   const clearFilters = () => {
     // Everything off is no view: the open one stays as it was saved.
     savedViews.open(null);
-    if (statusOn) onStatusFilterChange('tracked');
+    if (statusOn) onStatusFilterChange(openStatus);
     changePerformance('all');
     changePlatform(null);
     setSourceFilter(null);

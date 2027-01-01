@@ -62,3 +62,20 @@ export function brandFreshness(
   const old = lastRun !== null && now - lastRun > STALE_AFTER_MS;
   return { stale: paused || old, paused, lastDataAt };
 }
+
+/**
+ * The window a paused brand's Prompts page opens on: the shortest that
+ * reaches its last answers, a week at least, where the last 24 hours would
+ * show none. Null while the brand is tracked.
+ */
+export function pausedRangePreset(
+  { paused, lastDataAt }: BrandFreshness,
+  now: number,
+): '7d' | '30d' | '90d' | null {
+  if (!paused) return null;
+  const last = timeOf(lastDataAt);
+  const days = last === null ? 0 : (now - last) / 86_400_000;
+  // Under the window's own length, so the last run's answers are all inside.
+  if (days < 6) return '7d';
+  return days < 29 ? '30d' : '90d';
+}
