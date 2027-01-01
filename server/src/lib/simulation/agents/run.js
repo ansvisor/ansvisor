@@ -10,11 +10,7 @@ import { chooseAgentReader, openReader } from '../reader.js';
 import { RULES_VERSION } from './assumptions.js';
 import { behavioursOn } from './behaviour-store.js';
 import { TOGETHER, researchTasks } from './research.js';
-<<<<<<< HEAD
-import { RULES_VERSION, asResearch, makeTries, sumUp } from './rules.js';
-=======
-import { makeTries, sumUp } from './rules.js';
->>>>>>> feature/agent-simulation-setup
+import { asResearch, makeTries, sumUp } from './rules.js';
 import { canSearch } from './searches.js';
 import { AgentStop } from './stop.js';
 import { MAX_TASK, MOST_TASKS, readOwnPrompts } from './tasks.js';
