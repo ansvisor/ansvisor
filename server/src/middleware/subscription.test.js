@@ -609,7 +609,7 @@ describe("server.js's mount", () => {
       .map((line) => line.trim())
       .filter((line) => /^app\.use\(.*\broutes\);$/.test(line));
     expect(mounts).toEqual([
-      "app.use('/api', requestScope, Middleware.decodeToken.bind(Middleware), refuseOutsideIpAllowlist, readLargeApiBody, refuseDemoBrandWrites, requireActiveSubscription, refuseCustomRoleWrites, routes);",
+      "app.use('/api', requestScope, Middleware.decodeToken.bind(Middleware), refuseOutsideIpAllowlist, rememberClientAddress, readLargeApiBody, refuseDemoBrandWrites, requireActiveSubscription, refuseCustomRoleWrites, routes);",
     ]);
     expect(source).toMatch(
       /import \{[^}]*\brefuseDemoBrandWrites\b[^}]*\} from '\.\/middleware\/demo-brand\.js';/,
