@@ -71,13 +71,11 @@ export function structuredPrice($) {
  * @returns {Promise<OpenedPage>}
  */
 async function openPage(address, { domains, signal, fetcher }) {
-  const { status, html, url } = await fetcher(address, {
+  const { html, url } = await fetcher(address, {
     timeoutMs: PAGE_MS,
     signal,
     allowUrl: (next) => onSite(next.hostname.replace(/^www\./, ''), domains),
   });
-  if (status === 404 || status === 410) return { state: 'gone' };
-  if (status < 200 || status >= 300) return { state: 'unread' };
   if (textLength(extractPageContent(html, url).html) < MIN_TEXT) return { state: 'unread' };
   const $ = cheerio.load(html);
   const price = structuredPrice($);
@@ -115,8 +113,10 @@ export async function openPages(
       } catch (err) {
         // Out of time for all of them: this one's own answer isn't known.
         if (signal.aborted) return;
-        logger.info({ code: err?.code }, 'simulation: own page not read');
-        found.set(url, { state: 'unread' });
+        // safe-fetch rejects every answer that isn't a page, these two included.
+        const gone = err?.status === 404 || err?.status === 410;
+        if (!gone) logger.info({ code: err?.code }, 'simulation: own page not read');
+        found.set(url, { state: gone ? 'gone' : 'unread' });
       }
     }
   };

@@ -43,14 +43,24 @@ describe('openPages', () => {
   });
 
   it.each([
-    ['gone', { status: 404 }],
-    ['gone', { status: 410 }],
-    ['unread', { status: 403 }],
-    ['unread', { status: 503 }],
-    ['unread', { html: '<div id="root"></div>' }],
-  ])('says %s for %o', async (state, over) => {
-    const found = await openPages([cited(at('a'))], SITE, { fetcher: async () => page(over) });
+    ['gone', 404],
+    ['gone', 410],
+    ['unread', 403],
+    ['unread', 503],
+  ])('says %s for a page that answers %i', async (state, status) => {
+    // As the real fetch does: it rejects every answer that isn't a page.
+    const fetcher = async () => {
+      throw new PageFetchError('http_error', `The page answered ${status}`, { status });
+    };
+    const found = await openPages([cited(at('a'))], SITE, { fetcher });
     expect(found.get(at('a'))).toEqual({ state });
+  });
+
+  it('says unread for a page with nothing to read', async () => {
+    const fetcher = async () => page({ html: '<div id="root"></div>' });
+    expect(await openPages([cited(at('a'))], SITE, { fetcher })).toEqual(
+      new Map([[at('a'), { state: 'unread' }]]),
+    );
   });
 
   it('goes on after a page that fails', async () => {
