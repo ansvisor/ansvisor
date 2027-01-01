@@ -118924,10 +118924,10 @@ alter table public.simulation_agent_runs
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00842_simulation_allowance_log.sql
+-- migrations/00843_simulation_allowance_log.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00842: staff set how many prompts an account may simulate
+-- 00843: staff set how many prompts an account may simulate
 -- ============================================================================
 -- 00823 keeps the number; this lets staff_account_changes log its change. It
 -- is a file of its own, after 00837, as each of these checks replaces the one
