@@ -42,10 +42,10 @@ describe('the Guide', () => {
     expect(ids()).toEqual([
       'portfolio',
       'action-center',
+      'simulation',
       'content',
       'influencers',
       'audit',
-      'simulation',
       'prompts',
       'insights',
       'competitors',

@@ -90,6 +90,8 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'action-center/today': ["today's focus", 'my day'],
   'action-center/signals': ['signals'],
   'action-center/kpis': ['kpis', 'kpi', 'goals'],
+  // Its page's own title; the menu has the one word.
+  simulation: ['customer simulation'],
   content: ['content opportunities', 'opportunities'],
   'content/plan': ['content plan'],
   'content/calendar': ['content calendar', 'editorial calendar'],
@@ -192,9 +194,9 @@ function route(
  * Every page Chat can open, from the live sidebar and Settings, in the
  * sidebar's order: Settings' sections this install shows (no Billing or AI
  * Providers on a self-hosted one). Chat itself (its own page) isn't one,
- * Ads is one only with Ads on (ADS_ENABLED), as its page is, and Customer
- * Simulation with it on (SIMULATION_ENABLED). The Action
- * Center's pages are under it, Today and Agents among them.
+ * Ads is one only with Ads on (ADS_ENABLED), as its page is, and Simulation
+ * with it on (SIMULATION_ENABLED). The Action Center's pages are under it,
+ * Today and Agents among them.
  */
 export function routeRegistry({
   cloud = isCloud(),

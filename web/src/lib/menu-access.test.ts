@@ -76,10 +76,10 @@ describe('MENU_SECTIONS', () => {
       'agent',
       ALWAYS_ON_SECTION,
       'agents',
+      'simulation',
       'content',
       'influencers',
       'audit',
-      'simulation',
       'prompts',
     ]);
     expect(MENU_SECTIONS.indexOf('ads')).toBe(MENU_SECTIONS.indexOf('traffic') + 1);

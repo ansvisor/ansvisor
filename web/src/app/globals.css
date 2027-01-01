@@ -801,6 +801,20 @@
   transform: translateX(calc(var(--nav-b) * -1px));
 }
 
+/*
+ * Simulation (UserSearch): the lens and its handle make one small round
+ * beside the person, who stays. It goes up and around, clear of the person.
+ */
+[data-nav-motion='search'] {
+  --nav-duration: 700ms;
+}
+[data-nav-motion='search'] > :nth-child(n + 3) {
+  transform: translate(
+    calc(var(--nav-k) * sin(var(--nav-e) * 360deg) * 1.5px),
+    calc(var(--nav-k) * (cos(var(--nav-e) * 360deg) - 1) * 1.5px)
+  );
+}
+
 /* Connect AI apps (Plug): the plug lifts into its socket, its cable stretching after it. */
 [data-nav-motion='plug'] {
   --nav-duration: 550ms;

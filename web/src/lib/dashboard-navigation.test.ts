@@ -162,12 +162,10 @@ describe('the Ads item', () => {
     });
     expect(getDashboardNavLabel('Ads', translateNav)).toBe('nav.ads');
     expect(messages.nav.ads).toBe('Ads');
-    // No other item is behind it, and only Customer Simulation is new too.
+    // No other item is behind it, and only Simulation is new too.
     const others = dashboardNav.flatMap((group) => group.items).filter((item) => item !== ads);
     expect(others.some((item) => item.requiresAds)).toBe(false);
-    expect(others.filter((item) => item.newPill).map((item) => item.title)).toEqual([
-      'Customer Simulation',
-    ]);
+    expect(others.filter((item) => item.newPill).map((item) => item.title)).toEqual(['Simulation']);
   });
 });
 
@@ -483,10 +481,10 @@ describe('the simplified menu', () => {
       ['/dashboard/agent'],
       [
         '/dashboard/action-center',
+        '/dashboard/simulation',
         '/dashboard/content',
         '/dashboard/influencers',
         '/dashboard/audit',
-        '/dashboard/simulation',
       ],
       [
         '/dashboard/prompts',
@@ -612,12 +610,29 @@ describe('visibleNavGroups', () => {
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
     expect(items(['content'])[1]).toEqual([
       'Execution',
-      ['Action Center', 'Influencers', 'Site Audit', 'Customer Simulation'],
+      ['Action Center', 'Simulation', 'Influencers', 'Site Audit'],
     ]);
   });
 
   it('drops a group whose items are all off, title and all', () => {
     expect(items(['agent']).map(([title]) => title)).toEqual(['Execution', 'Analytics']);
+  });
+});
+
+// The owner's request of 2027-01-01: one word on the menu, right after the Action Center.
+describe('the Simulation item', () => {
+  it('stands between the Action Center and Content, under its short name everywhere', () => {
+    const execution = dashboardNav.find((group) => group.title === 'Execution')!.items;
+    expect(execution.slice(0, 3).map((item) => item.title)).toEqual([
+      'Action Center',
+      'Simulation',
+      'Content',
+    ]);
+    expect(getDashboardNavLabel('Simulation', translateNav)).toBe('nav.simulation');
+    expect(messages.nav.simulation).toBe('Simulation');
+    expect(messages.chatAccess.capabilities.areaNames.simulation).toBe(messages.nav.simulation);
+    // Its page has room for the full name.
+    expect(messages.simulation.title).toBe('Customer Simulation');
   });
 });
 

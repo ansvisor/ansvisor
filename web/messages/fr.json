@@ -1323,7 +1323,7 @@
     "chatSetUp": "Configurer",
     "actionCenter": "Centre d'actions",
     "insights": "Visibilité",
-    "simulation": "Simulation de clients",
+    "simulation": "Simulation",
     "traffic": "Trafic et revenus IA",
     "ads": "Annonces",
     "dashboards": "Tableaux de bord",
@@ -9138,7 +9138,7 @@
         "memory": "Mémoire",
         "agents": "Agents",
         "ads": "Publicités",
-        "simulation": "Simulation de clients"
+        "simulation": "Simulation"
       }
     }
   },

@@ -161,7 +161,7 @@ export const SIMULATION_SECTIONS: string[] = dashboardNav
 
 /**
  * The left menu's sections a workspace has, in its order: Agents only with
- * the new Chat on, Ads only with Ads on, Customer Simulation only with it on;
+ * the new Chat on, Ads only with Ads on, Simulation only with it on;
  * all of them with the three.
  */
 export function menuSectionsFor(chatAgentic: boolean, ads = false, simulation = false): string[] {

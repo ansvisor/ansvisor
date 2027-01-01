@@ -37,6 +37,27 @@ describe('menu layout', () => {
     ]);
   });
 
+  it('puts Simulation after the Action Center in a menu arranged before it was there', () => {
+    const execution = dashboardNav.find((each) => each.title === 'Execution')!;
+    const [center, content, audit] = ['action-center', 'content', 'audit'].map(
+      (id) => `/dashboard/${id}`,
+    );
+    const rows = (order: string[]) =>
+      arrangeGroups([execution], { order: { Execution: order }, hidden: [] })[0]
+        .items.map((item) => item.href)
+        .filter((href) => href !== '/dashboard/influencers');
+    const simulation = '/dashboard/simulation';
+    expect(rows([audit, center, content])).toEqual([audit, center, simulation, content]);
+    expect(rows([content, audit, center])).toEqual([content, audit, center, simulation]);
+    // Where they put it themselves, it stays.
+    expect(rows([center, content, audit, simulation])).toEqual([
+      center,
+      content,
+      audit,
+      simulation,
+    ]);
+  });
+
   it('hides a row and puts it back where it was; a group with none left goes', () => {
     const [group] = dashboardNav.filter((each) => each.title === 'Execution');
     const [first, second] = group.items;

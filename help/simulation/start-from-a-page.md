@@ -11,7 +11,7 @@ app_version: 0.5.0
 approved: false
 sources: [web/messages/en.json]
 ---
-Have one page you want AI to recommend? Give **Customer Simulation** the page, and it finds the prompts people who want what's on it would ask. In the set-up's first step, press **Start from a page**. It is there for both **People** and **AI agents**. Admins and managers can use it.
+Have one page you want AI to recommend? Give **Customer Simulation** the page, and it finds the prompts people who want what's on it would ask. Open **Simulation** in the left menu. In the set-up's first step, press **Start from a page**. It is there for both **People** and **AI agents**. Admins and managers can use it.
 
 ## Give a page
 Paste the address of a page on your own site and press **Read the page**, or press **Pick a page** to choose one from your site. A store whose catalog is connected can also pick a category or a product.

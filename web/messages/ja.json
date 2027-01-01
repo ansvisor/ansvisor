@@ -1323,7 +1323,7 @@
     "chatSetUp": "設定",
     "actionCenter": "アクションセンター",
     "insights": "視認性",
-    "simulation": "顧客シミュレーション",
+    "simulation": "シミュレーション",
     "traffic": "AIトラフィックと収益",
     "ads": "広告",
     "dashboards": "ダッシュボード",
@@ -9127,7 +9127,7 @@
         "memory": "メモリ",
         "agents": "エージェント",
         "ads": "広告",
-        "simulation": "顧客シミュレーション"
+        "simulation": "シミュレーション"
       }
     }
   },
