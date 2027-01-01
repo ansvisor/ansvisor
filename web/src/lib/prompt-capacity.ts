@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { getOrgLocationUsage, promptLocationCount } from '@/lib/prompt-locations';
+import { getOrgLocationUsage, promptLocationCount, promptsThatFit } from '@/lib/prompt-locations';
 import {
   freeSlots,
   platformsToWait,
@@ -138,8 +138,12 @@ async function countedBrandIds(organizationId: string): Promise<string[]> {
   return brands.map((brand) => brand.id);
 }
 
-/** These brands' tracked prompts, newest first, as `columns` reads them. */
-async function trackedPrompts<T>(brandIds: readonly string[], columns: string): Promise<T[]> {
+/** These brands' tracked prompts, newest first, as `columns` reads them; or their paused ones. */
+async function trackedPrompts<T>(
+  brandIds: readonly string[],
+  columns: string,
+  paused = false,
+): Promise<T[]> {
   if (!brandIds.length) return [];
   const sets = unwrap(
     await supabaseAdmin.from('prompt_sets').select('id').in('brand_id', brandIds),
@@ -155,7 +159,7 @@ async function trackedPrompts<T>(brandIds: readonly string[], columns: string): 
           'prompt_set_id',
           sets.map((s) => s.id),
         )
-        .eq('is_active', true)
+        .eq('is_active', !paused)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
         .range(from, from + PAGE - 1),
@@ -289,6 +293,80 @@ export async function fitResumedBrand(
     for (const id of moves.keys()) changed.add(id);
   }
   return changed.size;
+}
+
+/**
+ * Tracks an account again once it has a plan (a handed-over account that
+ * paid, lib/billing/offer-purchase.ts): its paused brands start, oldest
+ * first, as many as the plan has; then their paused prompts, oldest first, as
+ * far as the plan's locations go. What is tracked already stays, prompts past
+ * the plan stay paused, and a brand staff stopped stays stopped. Returns how
+ * many prompts started. Server only (service role). Throws on a failed read
+ * or write.
+ */
+export async function resumeTracking(organizationId: string): Promise<number> {
+  const { data: org, error } = await supabaseAdmin
+    .from('organizations')
+    .select(ORG_PLAN_COLUMNS)
+    .eq('id', organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!org) throw new Error('Workspace not found');
+  if (isCloud() && !isSubscriptionActive((org as OrgPlanRow).subscription_status as string)) {
+    return 0;
+  }
+  const plan = planFromOrgRow(org as OrgPlanRow);
+  const { maxBrands } = plan.limits;
+  const counted = await countedBrandIds(organizationId);
+  const paused = unwrap(
+    await supabaseAdmin
+      .from('brands')
+      .select('id')
+      .eq('organization_id', organizationId)
+      .eq('is_demo', false)
+      .eq('is_active', false)
+      .is('pitch_expires_at', null)
+      .is('staff_stopped_at', null)
+      .order('created_at', { ascending: true }),
+  ) as { id: string }[];
+  const starting = paused
+    .slice(0, maxBrands < 0 ? undefined : Math.max(0, maxBrands - counted.length))
+    .map((brand) => brand.id);
+  if (starting.length) {
+    unwrap(
+      await supabaseAdmin
+        .from('brands')
+        .update({ is_active: true })
+        .eq('organization_id', organizationId)
+        .in('id', starting)
+        .select('id'),
+    );
+  }
+
+  const prompts = (
+    await asCounted(
+      organizationId,
+      await trackedPrompts<TrackedPrompt>([...counted, ...starting], TRACKED_COLUMNS, true),
+    )
+  ).reverse();
+  const usage = await getOrgLocationUsage(supabaseAdmin, organizationId);
+  const fits = promptsThatFit(
+    plan,
+    usage.total,
+    prompts.map((p) => promptLocationCount(p.regions, p.daily_runs, p.tracking_frequency)),
+  );
+  const ids = prompts.slice(0, fits).map((prompt) => prompt.id);
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    unwrap(
+      await supabaseAdmin
+        .from('prompts')
+        .update({ is_active: true, waiting_since: null })
+        .in('id', ids.slice(i, i + CHUNK))
+        .select('id'),
+    );
+  }
+  await settleSlots(organizationId, plan.slots);
+  return ids.length;
 }
 
 /**

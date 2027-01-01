@@ -49,6 +49,13 @@ const stripeApi = vi.hoisted(() => ({
   update: vi.fn(),
   createCustomer: vi.fn(),
 }));
+// The plans staff offer a handed-over account: their own module, tested on its own.
+const fromOffer = vi.hoisted(() => vi.fn(async () => false));
+vi.mock('@/lib/billing/offer-purchase', () => ({
+  buysFromOffer: fromOffer,
+  offerOnly: () => Response.json({ code: 'offer_only' }, { status: 403 }),
+}));
+
 vi.mock('@/lib/stripe', () => ({
   stripe: {
     checkout: { sessions: { create: stripeApi.createSession } },
@@ -330,4 +337,12 @@ describe('between agency plans', () => {
     expect((await res.json()).code).toBe('plan_managed');
     expect(stripeApi.update).not.toHaveBeenCalled();
   });
+});
+
+it('sells no agency plan to an account staff offer its own plans', async () => {
+  fromOffer.mockResolvedValueOnce(true);
+  const res = await post({ preset: 'agency_10', interval: 'month' });
+  expect(res.status).toBe(403);
+  expect(stripeApi.createSession).not.toHaveBeenCalled();
+  expect(stripeApi.update).not.toHaveBeenCalled();
 });

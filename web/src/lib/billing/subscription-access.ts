@@ -12,6 +12,18 @@ export type SubscriptionAccess =
 const ACTIVE_STATUSES = new Set(['active', 'trialing']);
 
 /**
+ * Whether the organization has had a plan: a Stripe subscription, or one
+ * Ansvisor staff opened and stopped by hand (00625), as an account a brand
+ * was handed over to starts (00830). Its admin reads its data, and never goes
+ * back to onboarding's plan step.
+ */
+export function hadPlan(
+  org: { stripe_subscription_id?: unknown; staff_stopped_at?: unknown } | null | undefined,
+): boolean {
+  return Boolean(org?.stripe_subscription_id || org?.staff_stopped_at);
+}
+
+/**
  * Decide what an authenticated, onboarded org member may do when their org's
  * subscription is not active.
  *
@@ -28,7 +40,7 @@ const ACTIVE_STATUSES = new Set(['active', 'trialing']);
  *                                                         action runs until a plan
  *                                                         is chosen in Billing)
  *
- * "Never subscribed" is an org without a Stripe subscription id: onboarding
+ * "Never subscribed" is an org that never had a plan (hadPlan): onboarding
  * marks itself complete before its plan step, so a new account that stops at
  * the plan cards is onboarded but has never had a subscription. Once Stripe
  * has given one, the id stays, even after the subscription is deleted.

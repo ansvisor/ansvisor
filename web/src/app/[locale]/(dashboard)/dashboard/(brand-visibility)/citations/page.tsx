@@ -16,6 +16,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { SourceAddress } from '@/components/citations/source-address';
 import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -151,6 +152,7 @@ import {
   channelName,
   socialChannelSummaries,
 } from '@/lib/citations/social-channels';
+import { saveBlob } from '@/lib/download';
 import { ChangeTab, type ChangeView } from './_change-tab';
 import { GoogleVsAiTab } from './_google-vs-ai-tab';
 
@@ -328,9 +330,14 @@ const UrlsTable = memo(function UrlsTable({
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 pt-0.5">
-                      <span className="truncate text-[11px] text-muted-foreground">
-                        {row.domain}
-                      </span>
+                      {/* Without a title, the row's name is the address already. */}
+                      {row.title ? (
+                        <SourceAddress url={row.url} />
+                      ) : (
+                        <span className="truncate text-[11px] text-muted-foreground">
+                          {row.domain}
+                        </span>
+                      )}
                       <CategoryBadge category={row.category} />
                     </div>
                   </div>
@@ -383,15 +390,7 @@ function triggerDownload(csv: string, filename: string) {
     type: 'text/csv;charset=utf-8;',
   });
 
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement('a');
-
-  link.href = url;
-  link.download = filename;
-  link.click();
-
-  URL.revokeObjectURL(url);
+  saveBlob(blob, filename);
 }
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;

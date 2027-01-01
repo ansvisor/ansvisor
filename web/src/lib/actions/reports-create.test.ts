@@ -6,6 +6,7 @@ const db = vi.hoisted(() => ({
   inserted: [] as Record<string, unknown>[],
   topics: [] as Record<string, unknown>[],
   notes: [] as Record<string, unknown>[],
+  org: undefined as string | undefined,
 }));
 const reads = vi.hoisted(() => ({
   getInsightsSummary: vi.fn(),
@@ -31,7 +32,10 @@ vi.mock('@/lib/supabase/server', () => ({
         order: () => chain,
         limit: async () => ({ data: table === 'brand_notes' ? db.notes : [], error: null }),
         insert: (row: Record<string, unknown>) => (db.inserted.push(row), chain),
-        single: async () => ({ data: { id: 'r1', name: 'Acme' }, error: null }),
+        single: async () => ({
+          data: { id: 'r1', name: 'Acme', organization_id: db.org },
+          error: null,
+        }),
       };
       return chain;
     },
@@ -49,6 +53,12 @@ vi.mock('./tracking', async (original) => ({ ...(await original<object>()), ...r
 
 const readBrandGoal = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/visibility-goal-read', () => ({ readBrandGoal }));
+
+const trialFilesClosed = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/account-trial-room', async (original) => ({
+  ...(await original<object>()),
+  trialFilesClosed,
+}));
 
 const { createReport } = await import('./reports');
 
@@ -248,4 +258,15 @@ describe('createReport', () => {
     await createReport('b1', { ...period, sections: ['kpis', 'goal'] });
     expect((db.inserted[1] as { payload: object }).payload).not.toHaveProperty('goal');
   });
+});
+
+it('makes no report in a trial without downloads', async () => {
+  db.org = 'org-1';
+  trialFilesClosed.mockResolvedValueOnce(true);
+  await expect(
+    createReport('b1', { dateFrom: '2026-12-01', dateTo: '2026-12-07' }),
+  ).rejects.toMatchObject({ digest: 'trial_closed' });
+  expect(trialFilesClosed).toHaveBeenCalledWith('org-1');
+  expect(db.inserted).toEqual([]);
+  db.org = undefined;
 });

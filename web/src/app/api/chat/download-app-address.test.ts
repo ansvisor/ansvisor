@@ -19,6 +19,10 @@ vi.mock('@/lib/chat/run-api', async (original) => ({
   ...(await original<typeof import('@/lib/chat/run-api')>()),
   chatActor: async () => ACTOR,
 }));
+vi.mock('@/lib/account-trial-room', () => ({
+  TRIAL_CLOSED_CODE: 'trial_closed',
+  trialFilesClosed: async () => false,
+}));
 const files = vi.hoisted(() => ({
   readRunAnswer: vi.fn(),
   readChatExport: vi.fn(),

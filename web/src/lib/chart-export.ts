@@ -5,6 +5,7 @@
  * Everything runs in the browser: nothing is sent anywhere.
  */
 
+import { saveBlob } from '@/lib/download';
 export type ChartImageFormat = 'png' | 'svg';
 
 /** PNG pixels per screen pixel: 2x keeps lines sharp in decks. */
@@ -204,18 +205,6 @@ export async function svgToPngBlob(
   });
 }
 
-/** Saves a file through a temporary link. */
-export function downloadBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
-
 /**
  * Downloads the chart drawn inside `root` as `format`. Throws when there is
  * no chart to draw or the browser can't draw it.
@@ -233,8 +222,8 @@ export async function downloadChart(
     forPng: format === 'png',
   });
   if (format === 'svg') {
-    downloadBlob(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }), fileName);
+    saveBlob(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }), fileName);
     return;
   }
-  downloadBlob(await svgToPngBlob(markup, width, height), fileName);
+  saveBlob(await svgToPngBlob(markup, width, height), fileName);
 }

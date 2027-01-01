@@ -144,6 +144,7 @@ import { useKeyedRead } from './use_keyed_read';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import type { ChatPageView } from '@/lib/chat/page-view';
+import { saveBlob } from '@/lib/download';
 import { useMerchantDestinations } from './use_merchant_destinations';
 import { useOpenAiIndex } from './use_openai_index';
 
@@ -774,13 +775,8 @@ export default function ShoppingPage() {
                               }));
                               const csv = toCsv(rows, headers);
                               const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                              const url = URL.createObjectURL(blob);
-                              const link = document.createElement('a');
-                              link.href = url;
                               const date = new Date().toISOString().slice(0, 10);
-                              link.download = `my_products_${date}.csv`;
-                              link.click();
-                              URL.revokeObjectURL(url);
+                              saveBlob(blob, `my_products_${date}.csv`);
                               noteExport(activeBrandId, 'products', 'csv', rows.length);
                             }}
                           >
@@ -936,13 +932,8 @@ export default function ShoppingPage() {
                               }));
                               const csv = toCsv(rows, headers);
                               const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                              const url = URL.createObjectURL(blob);
-                              const link = document.createElement('a');
-                              link.href = url;
                               const date = new Date().toISOString().slice(0, 10);
-                              link.download = `competitor_products_${date}.csv`;
-                              link.click();
-                              URL.revokeObjectURL(url);
+                              saveBlob(blob, `competitor_products_${date}.csv`);
                               noteExport(activeBrandId, 'products', 'csv', rows.length);
                             }}
                           >

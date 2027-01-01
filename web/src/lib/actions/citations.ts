@@ -17,6 +17,7 @@ import { readSiteRoles } from '@/lib/citations/site-roles';
 import { isStoreSite } from '@/lib/citations/stores';
 import { scopeDomainArgs, type CitationsSourceScope } from '@/lib/citations/scope';
 import { citationUrlMatchKey, citedTitle, normalizeCitationUrl } from '@/lib/citations/normalize';
+import { mergePageAddresses } from '@/lib/citations/page-addresses';
 import { rollupDayWindow, runDayWindow, type DayWindow } from '@/lib/citations/rollup-window';
 import { competitorDomainRows, mergedCompetitorDomains } from '@/lib/competitor-merge';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
@@ -472,7 +473,7 @@ export async function getCitationsOverview(
   };
 
   const usagePct = (resultsCiting: number) =>
-    totalResults > 0 ? Math.round((resultsCiting / totalResults) * 1000) / 10 : 0;
+    totalResults > 0 ? Math.min(100, Math.round((resultsCiting / totalResults) * 1000) / 10) : 0;
 
   const rows: CitationDomainRow[] = ((domainRes.data as DomainAggRow[] | null) ?? [])
     .map((row) => ({ row, category: categoryOf(row.domain) }))
@@ -499,7 +500,8 @@ export async function getCitationsOverview(
   if (urlRes.error) throw new Error(urlRes.error.message);
 
   const urlRowsRaw = (urlRes.data as UrlAggRow[] | null) ?? [];
-  const urlRows: CitationUrlRow[] = urlRowsRaw
+  const pages = mergePageAddresses(urlRowsRaw);
+  const urlRows: CitationUrlRow[] = pages
     .map((row) => ({ row, category: categoryOf(row.domain) }))
     .map(({ row, category }) => {
       const resultsCiting = Number(row.results_citing);
@@ -543,8 +545,10 @@ export async function getCitationsOverview(
       // The uncapped count *within the selected scope*, so the page never
       // implies it has every URL and never reports a slice of the global top
       // 2,000 as the whole scope (#745). Falls back to what arrived when the
-      // window produced nothing at all.
-      urls: Number(urlRowsRaw[0]?.total_urls ?? urlRows.length),
+      // window produced nothing at all. Less the addresses merged into another
+      // row of the same page.
+      urls:
+        Number(urlRowsRaw[0]?.total_urls ?? urlRowsRaw.length) - (urlRowsRaw.length - pages.length),
       citations,
       results: totalResults,
       avgCitationsPerResult:
