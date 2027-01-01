@@ -1,4 +1,11 @@
-import type { AgentCompany, AgentResult, ChangeKey, FactKey } from './agent-results';
+import {
+  unmetOf,
+  type AgentChange,
+  type AgentCompany,
+  type AgentResult,
+  type ChangeKey,
+  type FactKey,
+} from './agent-results';
 import type { SimulationText } from './words';
 
 /** How the AI agents' results are worded, on the screen and in files alike. */
@@ -44,6 +51,26 @@ export function factText(
   }
   const answer = value === true ? 'yes' : value === 'partly' ? 'partly' : 'no';
   return { text: t(`aiAgents.results.facts.${answer}`) };
+}
+
+/** What kept the brand's page from the conditions, each with both numbers. */
+export function unmetText(
+  t: SimulationText,
+  { money }: Pick<Numbers, 'money'>,
+  result: AgentResult,
+): string[] {
+  const { currency } = result.task;
+  const days = (count: number) => t('aiAgents.results.facts.days', { count });
+  return unmetOf(result).map((one) =>
+    one.fact === 'place'
+      ? t('aiAgents.results.unmet.place', { place: one.place })
+      : one.fact === 'price'
+        ? t('aiAgents.results.unmet.price', {
+            price: money(one.has, currency),
+            budget: money(one.most, currency),
+          })
+        : t('aiAgents.results.unmet.speed', { days: days(one.has), most: days(one.most) }),
+  );
 }
 
 /** The conditions of a task, in one line. */
@@ -105,6 +132,18 @@ export function changeWords(
       why,
     };
   return { verb, title: title(change), why };
+}
+
+/** A change as a suggestion: it says so where it only helps beside the others. */
+export function suggestionWords(
+  t: SimulationText,
+  result: AgentResult,
+  { change, more }: AgentChange,
+) {
+  const words = changeWords(t, result, change);
+  return more > 0
+    ? words
+    : { ...words, why: `${words.why} ${t('aiAgents.results.suggestions.together')}` };
 }
 
 /** The page a change is made on; null where a new one is written. */

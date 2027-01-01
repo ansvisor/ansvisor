@@ -135,6 +135,8 @@ export interface AgentResult {
   examples: Record<string, AgentTry | null> | null;
   /** What the brand could change, the most effect first; null for a result of older rules. */
   changes: AgentChange[] | null;
+  /** The brand's price where it is over the budget: to try, never to suggest. */
+  overBudget: { price: number; budget: number } | null;
 }
 
 /** Those with words of their own, in the order they are shown after the brand. */
@@ -207,6 +209,23 @@ export function silentOn(result: AgentResult): FactKey[] {
   return askedOf(result).filter((key) => (own.facts[key] ?? null) === null);
 }
 
+/** What the brand's page says that the task doesn't allow: its price, its days, its place. */
+export function unmetOf({ kind, task, companies }: AgentResult) {
+  const own = companies.find((c) => c.own);
+  if (!own || own.state || kind === 'inform') return [];
+  const { price, speed, place } = own.facts;
+  const { budget, days } = task;
+  return [
+    ...(budget && price != null && price > budget
+      ? [{ fact: 'price' as const, has: price, most: budget }]
+      : []),
+    ...(days && speed != null && speed > days
+      ? [{ fact: 'speed' as const, has: speed, most: days }]
+      : []),
+    ...(task.place && place === false ? [{ fact: 'place' as const, place: task.place }] : []),
+  ];
+}
+
 /** What the pages are compared on. */
 export const comparedOn = ({ kind, task }: AgentResult): FactKey[] =>
   kind === 'inform'
@@ -250,8 +269,17 @@ export interface AgentChange {
   change: ChangeKey;
   /** How many more of the 100 tries it alone would bring. An estimate. */
   more: number;
+  /** How many beside all the other changes: two may only help together. */
+  together: number;
   effect: ChangeEffect;
 }
+
+/** The changes to suggest: one that brings nothing is none. */
+export const suggestedOf = ({ changes }: Pick<AgentResult, 'changes'>) =>
+  (changes ?? []).filter((c) => c.more > 0 || c.together > 0);
+
+/** What a what-if can try: a change, or the price at the budget. */
+export type TryKey = ChangeKey | 'budget';
 
 interface WhatIfSums {
   chosen: number;
@@ -263,7 +291,7 @@ interface WhatIfSums {
 }
 export interface AgentWhatIf {
   /** The changes made; those not open are left out. */
-  on: ChangeKey[];
+  on: TryKey[];
   before: WhatIfSums;
   after: WhatIfSums;
 }

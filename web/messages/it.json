@@ -25319,9 +25319,10 @@
           "help": "Prima ciò che probabilmente cambia di più. Aggiungi solo ciò che è vero.",
           "add": "Crea azione",
           "addOne": "Crea azione: {name}",
-          "empty": "Non è stato trovato nulla da aggiungere per questo compito.",
+          "empty": "Niente di ciò che potresti scrivere sulla tua pagina cambierebbe questo risultato.",
           "older": "Questo risultato viene da una versione precedente. Simula di nuovo il compito per vedere cosa cambiare.",
-          "see": "Vedi i suggerimenti"
+          "see": "Vedi i suggerimenti",
+          "together": "Da solo non cambia nulla. Aiuta insieme agli altri punti qui."
         },
         "changes": {
           "open": "Che gli agenti possano aprire la tua pagina",
@@ -25362,7 +25363,9 @@
           "choose": "Ti hanno scelto, su {tries, number} tentativi",
           "inform": "Ti hanno usato come fonte, su {tries, number} tentativi",
           "named": "Risposte che ti nominano",
-          "estimate": "È una stima, non una promessa. Non si cerca nulla di nuovo e la tua quota resta uguale."
+          "estimate": "È una stima, non una promessa. Non si cerca nulla di nuovo e la tua quota resta uguale.",
+          "price": "Se il tuo prezzo rientrasse nel budget ({budget})",
+          "priceToday": "Il tuo prezzo oggi: {price}. Solo una prova, non un consiglio."
         },
         "file": {
           "hint": "Ogni compito, cosa è stato trovato su ogni pagina e i suggerimenti.",
@@ -25467,6 +25470,11 @@
               "link": "La risposta ti collega ma non scrive il tuo nome."
             }
           }
+        },
+        "unmet": {
+          "price": "Il tuo prezzo è {price}, il budget è {budget}.",
+          "speed": "La tua pagina indica {days}, il compito ne ammette al massimo {most}.",
+          "place": "Secondo la tua pagina non servi {place}."
         }
       }
     }

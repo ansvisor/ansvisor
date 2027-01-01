@@ -25298,9 +25298,10 @@
           "help": "What is likely to change the most comes first. Add only what is true.",
           "add": "Create action",
           "addOne": "Create action: {name}",
-          "empty": "Nothing to add was found for this task.",
+          "empty": "Nothing you could write on your page would change this result.",
           "older": "This result was made by an older version. Simulate the task again to see what to change.",
-          "see": "See suggestions"
+          "see": "See suggestions",
+          "together": "On its own it changes nothing. It helps together with the others here."
         },
         "changes": {
           "open": "Let agents open your page",
@@ -25341,7 +25342,9 @@
           "choose": "Chose you, in {tries, number} tries",
           "inform": "Used you as the source, in {tries, number} tries",
           "named": "Answers that name you",
-          "estimate": "This is an estimate, not a promise. Nothing new is searched and your allowance stays the same."
+          "estimate": "This is an estimate, not a promise. Nothing new is searched and your allowance stays the same.",
+          "price": "If your price fit the budget ({budget})",
+          "priceToday": "Your price today: {price}. Only a try, not advice."
         },
         "file": {
           "hint": "Every task, what was found on each page, and the suggestions.",
@@ -25446,6 +25449,11 @@
               "link": "The answer links to you but doesn't write your name."
             }
           }
+        },
+        "unmet": {
+          "price": "Your price is {price}, the budget is {budget}.",
+          "speed": "Your page says {days}, the task allows {most} at most.",
+          "place": "Your page says you don't serve {place}."
         }
       }
     }

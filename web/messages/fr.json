@@ -25323,9 +25323,10 @@
           "help": "Ce qui devrait changer le plus vient en premier. N'ajoutez que ce qui est vrai.",
           "add": "Créer une action",
           "addOne": "Créer une action : {name}",
-          "empty": "Rien à ajouter n'a été trouvé pour cette tâche.",
+          "empty": "Rien de ce que vous pourriez écrire sur votre page ne changerait ce résultat.",
           "older": "Ce résultat vient d'une ancienne version. Simulez à nouveau la tâche pour voir quoi changer.",
-          "see": "Voir les suggestions"
+          "see": "Voir les suggestions",
+          "together": "Seul, cela ne change rien. C’est utile avec les autres points de la liste."
         },
         "changes": {
           "open": "Que les agents puissent ouvrir votre page",
@@ -25366,7 +25367,9 @@
           "choose": "Vous ont choisi, sur {tries, number} essais",
           "inform": "Vous ont pris comme source, sur {tries, number} essais",
           "named": "Réponses qui vous nomment",
-          "estimate": "C'est une estimation, pas une promesse. Rien de nouveau n'est recherché et votre quota ne change pas."
+          "estimate": "C'est une estimation, pas une promesse. Rien de nouveau n'est recherché et votre quota ne change pas.",
+          "price": "Si votre prix entrait dans le budget ({budget})",
+          "priceToday": "Votre prix aujourd’hui : {price}. Un simple essai, pas un conseil."
         },
         "file": {
           "hint": "Chaque tâche, ce qui a été trouvé sur chaque page, et les suggestions.",
@@ -25471,6 +25474,11 @@
               "link": "La réponse renvoie vers vous sans écrire votre nom."
             }
           }
+        },
+        "unmet": {
+          "price": "Votre prix est de {price}, le budget de {budget}.",
+          "speed": "Votre page indique {days}, la tâche accepte {most} au maximum.",
+          "place": "D’après votre page, vous ne desservez pas {place}."
         }
       }
     }

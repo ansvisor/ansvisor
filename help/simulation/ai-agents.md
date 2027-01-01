@@ -54,7 +54,7 @@ The page shows how many tasks are done, and you can leave it: the simulation goe
 **Results** opens when a simulation ends. With several tasks it starts with the one where you are chosen least, and **All tasks** lists them in that order. You can also open an earlier simulation.
 
 - **Who did they choose?** In how many of the 100 tries you were chosen, and who else was.
-- **Where did you drop out?** How many tries were left after each step, and why the others were lost.
+- **Where did you drop out?** How many tries were left after each step, and why the others were lost. If your page didn't meet a condition, you see both numbers.
 - **Which agents chose you?** The same for each agent.
 - **What did agents find on the pages?** You beside those chosen most. **Not found** means the page doesn't say it; we never guess.
 
@@ -79,6 +79,7 @@ For a question the map also shows what can follow the answer. Only the first of 
 ## What should I change?
 Open **Suggestions** under **Results**. It lists what wasn't found on your page, or kept agents from it. What is likely to change the most comes first.
 
+- What changes nothing isn't suggested. If nothing you could write helps, the page says so, and why: your price and the budget, for example.
 - Add only what is true. We don't suggest a lower price or a faster delivery, only saying what you already have.
 - **Create action** puts a suggestion in the Action Center. Admins and managers can do this.
 - For a question you also see the sites agents used the most, so you can be on them.
@@ -87,6 +88,8 @@ If agents can't open your page, start there: **Site Audit** checks your pages.
 
 ## What if I fixed it?
 Open **What if?** and tick what you would change. The same tries are made again with only your ticks changed, and you see the numbers now and then.
+
+If your price is over the task's budget, you can also see what would happen at the budget. That is only a try, not advice to lower it, so it never becomes a suggestion.
 
 Nothing new is searched and your allowance stays the same. It is an estimate, not a promise: other sites change too, and AI agents don't always decide alike.
 
