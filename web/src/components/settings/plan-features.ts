@@ -3,8 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
+import { useSimulationOn } from '@/components/providers/menu-access-provider';
 import { PLANS, type PlanId } from '@/config/plans';
 import { contentEstimate } from '@/lib/billing/content-estimate';
+import { MONTHLY_SIMULATED_PROMPTS } from '@/lib/simulation/allowance';
 
 export interface PlanFeature {
   text: string;
@@ -76,6 +78,23 @@ export function usePlanLines(): (lines: readonly PlanLine[]) => PlanFeature[] {
 /** The plans whose card says about how many pages its AI usage writes or optimizes. */
 const ESTIMATED_PLANS: readonly PlanId[] = ['starter', 'growth'];
 
+/**
+ * How many prompts a plan simulates a month, as its card says it; nothing
+ * with the customer simulation off (SIMULATION_ENABLED) or for a plan
+ * without a number of its own.
+ */
+export function useSimulatedPromptsLine(): (
+  plan: PlanId | keyof typeof MONTHLY_SIMULATED_PROMPTS,
+) => string[] {
+  const t = useTranslations('handOver.offer');
+  const on = useSimulationOn();
+  return (plan) => {
+    const numbers: Partial<Record<string, number>> = MONTHLY_SIMULATED_PROMPTS;
+    const count = on ? numbers[plan] : undefined;
+    return count ? [t('simulatedPrompts', { count })] : [];
+  };
+}
+
 /** The plans whose brands, prompts and AI usage can be grown with add-ons. */
 const EXPANDABLE_PLANS: readonly PlanId[] = ['growth'];
 
@@ -105,12 +124,14 @@ export function usePlanCardsChatMetered(): boolean {
  * cards and the plan dialog show the same list. With the new Chat on
  * (chatMetered), AI usage's hint says Chat and agents draw on it, own keys
  * are Enterprise's (ownKeyAllowed), and the plan's Chat points (Full auto
- * from Growth up) come before what else it adds.
+ * from Growth up) come before what else it adds. With the customer
+ * simulation on, how many prompts it simulates a month.
  */
 export function usePlanFeatures(): (planId: PlanId) => PlanFeature[] {
   const tCards = useTranslations('settings.planCards');
   const chatMetered = usePlanCardsChatMetered();
   const planLines = usePlanLines();
+  const simulated = useSimulatedPromptsLine();
   return (planId) => {
     const { limits } = PLANS[planId];
     const aiUsage = aiUsageMultiple(planId);
@@ -134,6 +155,7 @@ export function usePlanFeatures(): (planId: PlanId) => PlanFeature[] {
       { text: tCards(`${planId}.engines`), hint: tCards(`${planId}.enginesHint`) },
       { text: tCards('briefs', { count: limits.maxBriefGenerations }) },
       { text: tCards('audits', { count: limits.maxSiteAudits }) },
+      ...simulated(planId).map((text) => ({ text })),
     ];
     return [
       ...items,

@@ -5,6 +5,8 @@ import { chatAgenticEnabled } from '@/lib/chat/flag';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import { adsEnabled } from '@/lib/ads/flag';
 import { AdsProvider } from '@/components/providers/ads-provider';
+import { simulationEnabled } from '@/lib/simulation/flag';
+import { MenuAccessProvider } from '@/components/providers/menu-access-provider';
 import { LanguageStep } from '@/components/onboarding/language-step';
 import { TRANSLATED_LOCALES } from '@/i18n/locales';
 import { automaticLocale } from '@/lib/i18n/resolve-locale';
@@ -15,7 +17,8 @@ import { automaticLocale } from '@/lib/i18n/resolve-locale';
  * only the new Chat has only where the menu will. Before the workspace exists it is on only
  * where the flag is on for every workspace (no CHAT_AGENTIC_ORGS). And
  * whether Ads is on (ADS_ENABLED, the same for every workspace), so the
- * preview shows Ads only where the menu will.
+ * preview shows Ads only where the menu will. And whether the customer
+ * simulation is on (SIMULATION_ENABLED), for the plan step's cards.
  *
  * Before any of it, someone new who didn't choose the language of their
  * screens on the sign-up page does (profiles.ui_language is empty): nothing
@@ -43,7 +46,11 @@ export default async function OnboardingWizardLayout({ children }: { children: R
   }
   return (
     <ChatAgenticProvider enabled={chatAgenticEnabled(profile?.organization_id ?? null)}>
-      <AdsProvider enabled={adsEnabled()}>{children}</AdsProvider>
+      <AdsProvider enabled={adsEnabled()}>
+        <MenuAccessProvider hidden={[]} canManageMenus={false} simulation={simulationEnabled()}>
+          {children}
+        </MenuAccessProvider>
+      </AdsProvider>
     </ChatAgenticProvider>
   );
 }
