@@ -16,7 +16,7 @@ import { conditionsText, factText, unmetText } from '@/lib/simulation/agent-word
 import { cn } from '@/lib/utils';
 import { useBehaviourWords, useFactLabel, useName, useNumbers } from './_agents-result-cards';
 import { Choice } from './_choice';
-import { Chip, ResultCard } from './_result-parts';
+import { Name, Chip, ResultCard } from './_result-parts';
 
 type MapText = ReturnType<typeof useTranslations<'simulation.aiAgents.results'>>;
 
@@ -113,7 +113,7 @@ export function AgentMap({
                         )}
                       >
                         <span className="flex items-baseline justify-between gap-3">
-                          <bdi className="min-w-0 break-words">{nameOf(company)}</bdi>
+                          <Name>{nameOf(company)}</Name>
                           <span className="tabular-nums">{format.number(times)}</span>
                         </span>
                         <span
