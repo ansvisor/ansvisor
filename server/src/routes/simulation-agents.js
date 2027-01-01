@@ -6,7 +6,13 @@ import {
   deleteBehaviour,
   saveChosen,
 } from '../lib/simulation/agents/behaviour-store.js';
-import { GOALS, readAgentRun, runAgents, startAgents } from '../lib/simulation/agents/run.js';
+import {
+  GOALS,
+  pausedUntil,
+  readAgentRun,
+  runAgents,
+  startAgents,
+} from '../lib/simulation/agents/run.js';
 import { readAgentSetup } from '../lib/simulation/agents/setup.js';
 import { MAX_TASK, MOST_TASKS, wordTasks } from '../lib/simulation/agents/tasks.js';
 import { readAllowance } from '../lib/simulation/allowance.js';
@@ -18,7 +24,8 @@ import { changeBrand, fail, openBrand, rowId, seeBrand } from '../lib/simulation
  * server's SIMULATION_ENABLED and SIMULATION_AGENTS_ENABLED are both on.
  *
  *   - GET /api/simulation-agents/:brandId/setup: what the set-up screen shows,
- *     with the tasks the workspace has left this month. Stored data only, no model;
+ *     with the tasks the workspace has left this month, and until when nothing starts
+ *     after too many without a result. Stored data only, no model;
  *   - POST /api/simulation-agents/:brandId/tasks { prompts }: these tracked prompts
  *     worded as tasks. In their own words where that fails: it never stops the set-up;
  *   - PUT /api/simulation-agents/:brandId/behaviours { choose, inform }: which are on;
@@ -81,11 +88,12 @@ router.use((req, res, next) =>
 router.get('/:brandId/setup', async (req, res) => {
   try {
     const brand = await openBrand(req);
-    const [screen, allowance] = await Promise.all([
+    const [screen, allowance, paused] = await Promise.all([
       readAgentSetup(brand),
       readAllowance(req.orgId),
+      pausedUntil(req.orgId),
     ]);
-    return res.json({ ...screen, allowance });
+    return res.json({ ...screen, allowance, pausedUntil: paused });
   } catch (error) {
     return fail(req, res, error, 'simulation agents setup read error');
   }

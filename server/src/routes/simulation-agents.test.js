@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 const [seeBrand, openBrand, changeBrand, start, run, standing, screen, word, chosen, add, drop] =
   Array.from({ length: 11 }, () => vi.fn());
-const allowance = vi.fn();
+const [allowance, paused] = [vi.fn(), vi.fn()];
 vi.mock('../lib/simulation/gate.js', async () => {
   const { z } = await import('zod');
   return {
@@ -22,6 +22,7 @@ vi.mock('../lib/simulation/agents/behaviour-store.js', () => ({
 }));
 vi.mock('../lib/simulation/agents/run.js', () => ({
   GOALS: ['find', 'buy', 'book', 'offer'],
+  pausedUntil: paused,
   readAgentRun: standing,
   runAgents: run,
   startAgents: start,
@@ -119,7 +120,12 @@ it('says why a run can’t start', async () => {
 it('shows the set-up with what is left, and words prompts as tasks', async () => {
   screen.mockResolvedValue({ prompts: [] });
   allowance.mockResolvedValue({ left: 3 });
-  expect((await ask('GET', 'setup'))[1]).toEqual({ prompts: [], allowance: { left: 3 } });
+  paused.mockResolvedValue('2027-01-12');
+  expect((await ask('GET', 'setup'))[1]).toEqual({
+    prompts: [],
+    allowance: { left: 3 },
+    pausedUntil: '2027-01-12',
+  });
   word.mockResolvedValue([{ promptId: P1 }]);
   expect((await ask('POST', 'tasks', { prompts: [P1] }))[1]).toEqual({ tasks: [{ promptId: P1 }] });
   expect(word).toHaveBeenCalledWith({ orgId: 'o1', brand: BRAND }, [P1]);

@@ -95,10 +95,29 @@ describe('readAgentPage, to find something out', () => {
       expert: null,
       visual: true,
       name: 'aside',
+      brands: {},
     });
     expect((await facts({ fits: { quote: 'Snow boot', answer: 'partly' } })).fits).toBe('partly');
     expect((await facts({ fits: { quote: '', answer: 'no' } })).fits).toBe(false);
     expect((await facts({ fits: { quote: 'made up', answer: 'yes' } })).fits).toBeNull();
+  });
+
+  it('finds which brands it names only in a quote that has the name', async () => {
+    const brands = [
+      { id: 'us', names: ['Acme'] },
+      { id: 'r1', names: ['Rival', 'Izmir'] },
+      { id: 'r2', names: ['Other'] },
+    ];
+    const said = [
+      { brand: 'b1', quote: 'Acme Shop', recommends: false },
+      { brand: 'b2', quote: 'Made in Izmir', recommends: true },
+      { brand: 'b3', quote: 'Rubber sole', recommends: true },
+      { brand: 'b3', quote: 'Other is the best', recommends: true },
+      { brand: 'b9', quote: 'Acme Shop', recommends: true },
+    ];
+    const { reading, sent } = await ask([{ ...INFORM, brands }], [{ ...SAID, brands: said }]);
+    expect(reading.tasks[0].facts.brands).toEqual({ us: 'named', r1: 'recommended' });
+    expect(sent.prompt).toContain('b2: Rival / Izmir');
   });
 
   it('has no name in the answer when the page doesn’t show whose it is', async () => {

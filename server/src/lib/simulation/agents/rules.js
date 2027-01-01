@@ -29,6 +29,8 @@ import { ASSUMPTIONS } from './assumptions.js';
  * @property {true | null} [visual]
  * @property {'part' | 'aside' | 'absent'} [name] - For a question: its name or product is part
  *   of the answer, stands beside it, or isn't there.
+ * @property {Record<string, 'recommended' | 'named'>} [brands] - For a question: the own brand and
+ *   the competitors its page names, by id.
  * @property {Record<string, Said>} [wishes] - By the behaviour's id.
  *
  * @typedef {object} Candidate - A company; for a question, a source.
@@ -53,7 +55,7 @@ import { ASSUMPTIONS } from './assumptions.js';
  * @property {string[]} passed
  * @property {string | null} chosen
  * @property {Record<string, 'recommended' | 'named' | 'link'>} [names] - For a question: how each
- *   source of the answer shows in it.
+ *   source of the answer shows in it, and each brand a source names.
  */
 
 export const TRIES = 100;
@@ -149,6 +151,7 @@ function prepare({ conditions, candidates, ...task }, changes, k) {
       worth,
       wishes: facts.wishes ?? {},
       name: has('name') ? 'part' : (facts.name ?? 'absent'),
+      brands: facts.brands ?? {},
     };
   });
 }
@@ -163,6 +166,30 @@ function fitOf(c, behaviour, k) {
   if (wish === true) return conditions;
   if (behaviour.decides === 'strict') return 0;
   return conditions * (wish === false ? k.wishNo : k.wishSilent);
+}
+
+const STRONGER = ['link', 'named', 'recommended'];
+
+/**
+ * How an answer shows its sources, and the brands those name: each by the
+ * strongest it has. Drawn by the two together, so it moves with neither alone.
+ */
+function namesIn(sources, drawOf, k) {
+  const names = {};
+  const put = (id, how) => {
+    if (STRONGER.indexOf(how) > STRONGER.indexOf(names[id])) names[id] = how;
+  };
+  for (const { c, named, praised } of sources) {
+    const { named: writes, recommended } = k.names[c.name];
+    put(c.id, named >= writes ? 'link' : praised < recommended ? 'recommended' : 'named');
+    for (const [id, how] of Object.entries(c.brands)) {
+      if (id === c.id) continue;
+      const draw = drawOf(`${c.id} ${id}`);
+      if (draw() < k.brands[how].named)
+        put(id, draw() < k.brands[how].recommended ? 'recommended' : 'named');
+    }
+  }
+  return names;
 }
 
 /**
@@ -211,13 +238,7 @@ export function makeTries(research, { changes = [], k = ASSUMPTIONS } = {}) {
       passed: ids(passed),
       chosen: ranked[0]?.c.id ?? null,
       ...(kind === 'inform' && {
-        names: Object.fromEntries(
-          ranked.slice(0, k.sources).map(({ c, named, praised }) => {
-            const { named: writes, recommended } = k.names[c.name];
-            if (named >= writes) return [c.id, 'link'];
-            return [c.id, praised < recommended ? 'recommended' : 'named'];
-          }),
-        ),
+        names: namesIn(ranked.slice(0, k.sources), (id) => random((seed ^ hash(id)) + i * 7919), k),
       }),
     };
   });
