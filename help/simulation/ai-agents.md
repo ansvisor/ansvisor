@@ -14,7 +14,7 @@ sources: [web/messages/en.json]
 More and more people give an AI agent a task, such as "find this and order it". **Customer Simulation** can try that for you. Under its title, switch from **People** to **AI agents**. You pick tasks, test agents search the web and read the pages they find, and choose by fixed rules. Admins and managers set it up in four steps, and nothing runs until you press **Start**. It is a simulation, not a sales forecast.
 
 ## What should the agent do?
-**From my prompts** lists the prompts you track. Search them, or narrow them by topic, stage, basis, and done or not done. Pick up to 20, or as many as you have left this month.
+**From my prompts** lists the prompts you track. Search them, or narrow them by topic, stage, basis, and done or not done. Pick up to 25, or as many as you have left this month.
 
 **I'll write it** is for one task in your own words, the way a customer would tell their agent.
 

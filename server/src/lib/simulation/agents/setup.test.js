@@ -49,5 +49,5 @@ it('shows the brand’s prompts with their kind and when agents last did them', 
     { code: 'US', currency: 'USD' },
     { code: 'DE', currency: 'EUR' },
   ]);
-  expect(screen).toMatchObject({ run: null, limit: 20 });
+  expect(screen).toMatchObject({ run: null, limit: 25 });
 });

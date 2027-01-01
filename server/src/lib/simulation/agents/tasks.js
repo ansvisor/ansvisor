@@ -19,8 +19,8 @@ import { chooseAgentReader, openReader } from '../reader.js';
  * The caller has checked that the person may work on the brand.
  */
 
-/** Prompts in one call, and tasks in one run. */
-export const MOST_TASKS = 20;
+/** Prompts in one call, and tasks in one run: a category page's 25 go in one. */
+export const MOST_TASKS = 25;
 export const MAX_TASK = 500;
 
 const must = ({ data, error }, what) => {

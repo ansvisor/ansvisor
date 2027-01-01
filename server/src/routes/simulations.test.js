@@ -65,6 +65,18 @@ vi.mock('../lib/simulation/personas.js', async () => {
     forgetCustomers,
   };
 });
+const [readTargetPage, writePagePrompts, writePrompts] = Array.from({ length: 3 }, () => vi.fn());
+vi.mock('../lib/simulation/target-page.js', () => ({
+  MAX_ABOUT: 600,
+  MAX_TITLE: 60,
+  PAGE_KINDS: ['product', 'category', 'page'],
+  readTargetPage,
+}));
+vi.mock('../lib/simulation/page-prompts.js', () => ({
+  PAGE_PROMPT_COUNTS: [10, 25, 100],
+  writePagePrompts,
+}));
+vi.mock('../lib/prompt-writing.js', () => ({ writePrompts }));
 const { default: router } = await import('./simulations.js');
 
 let server;
@@ -387,6 +399,11 @@ const VALID = {
     model: 'openai/gpt-6.1-sol',
     monthlyUsd: 50,
   },
+  'POST /:brandId/page': { url: 'acme.example/boots' },
+  'POST /:brandId/page/prompts': {
+    page: { url: 'https://acme.example/boots', title: 'Boots', kind: 'page' },
+    count: 10,
+  },
   'PUT /:brandId/customers/:id': { personas: [{ name: 'A' }], version: '1' },
   'POST /:brandId/predictions/:id/tries': { on: [], price: null },
 };
@@ -444,4 +461,41 @@ it('starts and saves nothing once the prompts to try it are used, and keeps the 
   for (const done of [start, run, save]) expect(done).not.toHaveBeenCalled();
   for (const done of [results, detail, download, history, journey, whatIf, saveTry])
     expect(done).toHaveBeenCalled();
+});
+
+it('reads a page and finds prompts for it, for who may work on the brand', async () => {
+  const send = async (path, body) => {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/b1/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return [res.status, await res.json()];
+  };
+  readTargetPage.mockResolvedValue({ title: 'Boots' });
+  expect(await send('page', { url: 'acme.example/boots' })).toEqual([200, { title: 'Boots' }]);
+  expect(readTargetPage).toHaveBeenCalledWith('b1', { url: 'acme.example/boots' });
+  for (const body of [{}, { url: 'a', path: '/a' }, { productId: 'x' }])
+    expect((await send('page', body))[0]).toBe(400);
+  readTargetPage.mockRejectedValue(refused({ status: 400, code: 'other_site' }));
+  expect(await send('page', { url: 'x.example' })).toEqual([
+    400,
+    { error: 'No', code: 'other_site' },
+  ]);
+
+  const page = { url: 'https://acme.example/boots', title: 'Boots', kind: 'category' };
+  writePrompts.mockImplementation(async (ask, write) => (await write(7)).value);
+  writePagePrompts.mockResolvedValue([{ text: 'Warm boots?' }]);
+  expect(await send('page/prompts', { page, count: 10 })).toEqual([
+    200,
+    { prompts: [{ text: 'Warm boots?' }] },
+  ]);
+  // What is left of the month's allowance is the most that is written; no simulation is used.
+  expect(writePrompts.mock.calls[0][0]).toMatchObject({ orgId: 'o1', prompts: 10 });
+  expect(writePagePrompts.mock.calls[0][0]).toMatchObject({ count: 7, page });
+  expect(assertNotUsedUp).not.toHaveBeenCalled();
+  expect((await send('page/prompts', { page, count: 50 }))[0]).toBe(400);
+  assertRole.mockRejectedValue(refused({ status: 403 }));
+  expect((await send('page/prompts', { page, count: 10 }))[0]).toBe(403);
+  expect((await send('page', { url: 'acme.example' }))[0]).toBe(403);
 });

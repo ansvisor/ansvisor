@@ -26,7 +26,7 @@ export async function seeBrand(req, options) {
 /** The person may work on the brand, as whoever may change its prompts; its workspace in req.orgId. */
 export async function openBrand(req) {
   const { brand, orgId } = await seeBrand(req, {
-    columns: 'language, region',
+    columns: 'name, industry, description, language, region, site_type',
   });
   req.role = await assertRole(
     req.user.id,

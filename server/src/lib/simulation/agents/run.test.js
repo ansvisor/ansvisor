@@ -107,7 +107,7 @@ describe('checkTasks', () => {
     ['a prompt no longer tracked', [{ ...TASK, promptId: 'p2' }]],
     ['no task', []],
     ['an empty task', [{ ...TASK, text: '  ' }]],
-    ['too many', many(21)],
+    ['too many', many(26)],
   ])('refuses %s', async (_what, tasks) => {
     await expect(checkTasks(BRAND, tasks, { db })).rejects.toMatchObject({
       code: 'invalid',

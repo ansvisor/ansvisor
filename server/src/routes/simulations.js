@@ -29,6 +29,9 @@ import {
 } from '../lib/simulation/setup.js';
 import { deleteTry, saveTry } from '../lib/simulation/tries.js';
 import { readComparison } from '../lib/simulation/compare.js';
+import { PAGE_PROMPT_COUNTS, writePagePrompts } from '../lib/simulation/page-prompts.js';
+import { MAX_ABOUT, MAX_TITLE, PAGE_KINDS, readTargetPage } from '../lib/simulation/target-page.js';
+import { writePrompts } from '../lib/prompt-writing.js';
 import { readUnit } from '../lib/simulation/unit.js';
 import { readWhatIf } from '../lib/simulation/what-if.js';
 
@@ -46,6 +49,11 @@ import { readWhatIf } from '../lib/simulation/what-if.js';
  *     while one is under way. 403 `limit` for more prompts than are left this month.
  *     On the workspace's own AI key 409 `try_first` for more than one prompt before its
  *     model has read any, 409 `own_key` when the key doesn't work, 403 `spending_limit`;
+ *   - POST /api/simulations/:brandId/page { url | path | categoryId | productId }: the page a
+ *     simulation starts from, read once. 400 `bad_address`, `other_site` or `no_page`;
+ *   - POST /api/simulations/:brandId/page/prompts { page, count }: prompts for that page, none
+ *     tracked yet, those people really searched first. Kept nowhere, and uses no simulation: it
+ *     counts on the month's allowance of prompts AI writes, `writing_limit` past it;
  *   - PUT /api/simulations/:brandId/reader { own, provider, model, deployment, monthlyUsd }:
  *     whose key and which model read the workspace's simulations. Admins, Enterprise only.
  *   - GET /api/simulations/:brandId/customers: the invented customers, the brand's
@@ -92,6 +100,28 @@ const setupBody = z.object({
   platforms: z.array(z.string().min(1).max(40)).min(1).max(30),
   customers: z.literal(CUSTOMER_COUNTS),
   personasOff: z.array(z.string().min(1).max(160)).max(1000).default([]),
+});
+
+/** One way to name a page: its address, its path from the site's list, or a catalog item. */
+const pageBody = z
+  .object({
+    url: z.string().min(1).max(2048),
+    path: z.string().min(1).max(2048).startsWith('/'),
+    categoryId: z.guid(),
+    productId: z.guid(),
+  })
+  .partial()
+  .refine((pick) => Object.keys(pick).length === 1);
+
+/** The page as the route before gave it: its words only go into the request to the model. */
+const pagePromptsBody = z.object({
+  page: z.object({
+    url: z.url({ protocol: /^https?$/ }).max(2048),
+    title: z.string().trim().min(1).max(MAX_TITLE),
+    kind: z.enum(PAGE_KINDS),
+    about: z.string().max(MAX_ABOUT).default(''),
+  }),
+  count: z.literal(PAGE_PROMPT_COUNTS),
 });
 
 const readerBody = z.object({
@@ -172,6 +202,42 @@ router.put('/:brandId/setup', async (req, res) => {
     return res.json({ ok: true });
   } catch (error) {
     return fail(req, res, error, 'simulation setup save error');
+  }
+});
+
+router.post('/:brandId/page', async (req, res) => {
+  try {
+    const parsed = pageBody.safeParse(req.body ?? {});
+    if (!parsed.success)
+      return res.status(400).json({ error: 'Invalid request', code: 'bad_address' });
+    const brand = await openBrand(req);
+    return res.json(await readTargetPage(brand.id, parsed.data));
+  } catch (error) {
+    return fail(req, res, error, 'simulation target page read error');
+  }
+});
+
+router.post('/:brandId/page/prompts', async (req, res) => {
+  try {
+    const parsed = pagePromptsBody.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const brand = await openBrand(req);
+    const { page, count } = parsed.data;
+    const prompts = await writePrompts(
+      { orgId: req.orgId, brandId: brand.id, source: 'find', prompts: count },
+      async (granted) => {
+        const written = await writePagePrompts({
+          brand,
+          orgId: req.orgId,
+          page,
+          count: Math.min(count, granted),
+        });
+        return { value: written, written: written.length };
+      },
+    );
+    return res.json({ prompts });
+  } catch (error) {
+    return fail(req, res, error, 'simulation page prompts error');
   }
 });
 
