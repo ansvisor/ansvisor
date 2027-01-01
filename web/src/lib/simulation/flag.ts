@@ -10,3 +10,12 @@
 export function simulationEnabled(): boolean {
   return process.env.SIMULATION_ENABLED === 'true';
 }
+
+/**
+ * Its AI agents side, behind a switch of its own on top of that one, so that
+ * the customers can go out first: off unless both are exactly "true". The API
+ * server reads both too.
+ */
+export function simulationAgentsEnabled(): boolean {
+  return simulationEnabled() && process.env.SIMULATION_AGENTS_ENABLED === 'true';
+}

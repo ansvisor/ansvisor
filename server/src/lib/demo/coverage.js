@@ -115,6 +115,17 @@ export const SKIPPED = {
     'What the brand’s own pages say of the things customers look for (00824), looked up as a customer simulation runs: none runs for the demo brand yet.',
   simulation_usage:
     'How many prompts a workspace simulated (00823), counted per run: none runs for the demo brand yet.',
+  simulation_agent_settings:
+    'Which AI agent behaviours a brand has on (00836), in development: chosen by a person; the demo brand’s writes are refused.',
+  simulation_agent_behaviours:
+    'AI agent behaviours a person wrote (00836), in development: the demo brand’s writes are refused.',
+  simulation_agent_tasks:
+    'Prompts worded as tasks for an AI agent (00836), in development: none is worded for the demo brand yet.',
+  simulation_agent_runs: 'AI agent runs (00836), in development: none runs for the demo brand yet.',
+  simulation_agent_results:
+    'What AI agent runs found (00836), in development: none runs for the demo brand yet.',
+  simulation_agent_pages:
+    'What pages said, as AI agent runs read them (00836), in development: none runs for the demo brand yet.',
   purchase_requests:
     "A person's own requests to buy more (00816), read by staff only and refused on a demo brand.",
   brand_moves:
