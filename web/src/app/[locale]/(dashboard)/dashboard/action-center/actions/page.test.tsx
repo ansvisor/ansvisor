@@ -157,7 +157,7 @@ vi.mock('@/hooks/use-first-run', () => ({
     return () => firstRun.finished.delete(listener);
   },
 }));
-vi.mock('@/lib/download', () => ({ saveBlob }));
+vi.mock('@/lib/download', () => ({ saveBlob, downloadsClosed: () => false }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => children,

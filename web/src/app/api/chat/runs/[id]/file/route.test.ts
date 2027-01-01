@@ -22,6 +22,10 @@ vi.mock('@/lib/subscription-guard', () => ({
 }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({}) }));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
+vi.mock('@/lib/account-trial-room', () => ({
+  TRIAL_CLOSED_CODE: 'trial_closed',
+  trialFilesClosed: async () => false,
+}));
 vi.mock('@/lib/chat/run-api', async (original) => ({
   ...(await original<typeof import('@/lib/chat/run-api')>()),
   chatActor: async () => ACTOR,

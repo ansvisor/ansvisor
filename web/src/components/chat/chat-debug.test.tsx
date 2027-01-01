@@ -35,7 +35,7 @@ vi.mock('./chat-list-provider', () => ({
     update: vi.fn(),
   }),
 }));
-const download = vi.hoisted(() => ({ saveBlob: vi.fn() }));
+const download = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadsClosed: () => false }));
 vi.mock('@/lib/download', () => download);
 
 const { ChatActionsProvider } = await import('./chat-actions');

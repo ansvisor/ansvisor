@@ -172,7 +172,7 @@ export function RobotsBuilder({
                   <Copy data-icon="inline-start" />
                   {t('copy')}
                 </Button>
-                <Button type="button" variant="outline" size="xs" onClick={download}>
+                <Button type="button" variant="outline" size="xs" onClick={download} data-own-file>
                   <Download data-icon="inline-start" />
                   {t('download')}
                 </Button>
