@@ -38737,7 +38737,7 @@
       "infWrite": {
         "title": "Escreva para alguém que você segue",
         "s1": "Clique em <b>{infFollowing}</b> e depois em <b>{infOpen}</b>.",
-        "s2": "Edite o rascunho, clique em <b>{infCopy}</b> e envie pela página da pessoa.",
+        "s2": "Abra a página da pessoa pelo link no topo e escreva para ela por lá.",
         "s3": "Em <b>{infContact}</b>, clique em <b>{infWrote}</b>.",
         "why": "A equipe toda vê para quem já se escreveu."
       }
@@ -39250,11 +39250,7 @@
       "joinNone": "Nenhuma conta corresponde.",
       "joined": "Contas unidas.",
       "separated": "Contas separadas.",
-      "draft": "Rascunho da mensagem",
-      "reply": "Rascunho da resposta",
-      "copy": "Copiar",
-      "copied": "Copiado.",
-      "draftHint": "O Ansvisor não envia nada; você escreve pela página da própria pessoa. Conteúdo pago precisa ser marcado como publicidade.",
+      "contactHint": "O Ansvisor não envia nada; você escreve pela página da própria pessoa. Conteúdo pago precisa ser marcado como publicidade.",
       "replyHint": "O Ansvisor não publica nada. Leia antes as regras da comunidade e diga que você é da marca.",
       "stage": "Etapa",
       "liveOn": "Publicado em",
@@ -39273,20 +39269,6 @@
       "replied": "Respondeu",
       "agreed": "Combinamos",
       "live": "Já foi publicado"
-    },
-    "message": {
-      "hello": "Olá, {name},",
-      "helloPlain": "Olá,",
-      "liked": "Gostamos do seu conteúdo \"{title}\".",
-      "evidence": "Acompanhamos o que a IA responde: para \"{prompt}\", {count, plural, one {# resposta citou você} other {# respostas citaram você}} nos últimos 30 dias.",
-      "who": "Somos a {brand}.",
-      "thanks": "Obrigado por escrever sobre nós. Que tal fazermos algo novo juntos?",
-      "ask": "Você gostaria de testar nosso produto e escrever o que achou?",
-      "close": "Se fizer sentido para você, podemos enviar os detalhes.",
-      "bye": "Atenciosamente,",
-      "reply": "Olá, já avisando: somos da equipe da {brand}.",
-      "replyBody": "Sobre \"{title}\":",
-      "replyEnd": "Também podemos contar os prós e contras do nosso próprio produto. Perguntem o que quiserem aqui."
     },
     "news": {
       "week": "{count, plural, one {# resposta com citação} other {# respostas com citação}} nos últimos 7 dias, {before} nos 7 anteriores.",

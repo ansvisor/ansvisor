@@ -54,7 +54,6 @@ export default function InfluencersPage() {
   const errorText = useCaughtErrorText();
   const { guard } = useUpgradeGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
-  const brandName = useBrandStore((s) => s.getActiveBrand()?.name ?? '');
   const firstRun = useFirstRun();
   const [view, setView] = useState<View>('discover');
   const [read, setRead] = useState<{ brandId: string; page: CreatorsPage | null } | null>(null);
@@ -303,7 +302,6 @@ export default function InfluencersPage() {
           <CreatorDialog
             key={opened.key}
             brandId={brandId}
-            brandName={brandName}
             creator={opened}
             others={creators.filter((c) => c.key !== opened.key)}
             actions={actions}

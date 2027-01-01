@@ -38712,7 +38712,7 @@
       "infWrite": {
         "title": "Write to someone you follow",
         "s1": "Click <b>{infFollowing}</b>, then <b>{infOpen}</b>.",
-        "s2": "Edit the draft, click <b>{infCopy}</b> and send it from their own page.",
+        "s2": "Open their own page from the link at the top and write to them there.",
         "s3": "In <b>{infContact}</b>, click <b>{infWrote}</b>.",
         "why": "The whole team sees who was written to."
       }
@@ -39225,11 +39225,7 @@
       "joinNone": "No account matches.",
       "joined": "Accounts joined.",
       "separated": "Accounts separated.",
-      "draft": "Message draft",
-      "reply": "Reply draft",
-      "copy": "Copy",
-      "copied": "Copied.",
-      "draftHint": "Ansvisor sends nothing; you write from their own page. A paid piece has to be marked as an ad.",
+      "contactHint": "Ansvisor sends nothing; you write from their own page. A paid piece has to be marked as an ad.",
       "replyHint": "Ansvisor posts nothing. Read the community's rules first and say you are from the brand.",
       "stage": "Stage",
       "liveOn": "Published on",
@@ -39248,20 +39244,6 @@
       "replied": "They replied",
       "agreed": "We agreed",
       "live": "It's live"
-    },
-    "message": {
-      "hello": "Hello {name},",
-      "helloPlain": "Hello,",
-      "liked": "We liked your piece \"{title}\".",
-      "evidence": "We follow what AI answers: to \"{prompt}\", {count, plural, one {# answer} other {# answers}} cited you in the last 30 days.",
-      "who": "We are {brand}.",
-      "thanks": "Thank you for writing about us. Would you like to do something new together?",
-      "ask": "Would you like to try our product and write what you think of it?",
-      "close": "If that suits you, we can share the details.",
-      "bye": "Best regards,",
-      "reply": "Hello, we are from the {brand} team, to say it first.",
-      "replyBody": "About \"{title}\":",
-      "replyEnd": "We can share the pluses and minuses of our own product too. Ask us anything here."
     },
     "news": {
       "week": "{count, plural, one {# answer} other {# answers}} cited them in the last 7 days, {before} in the 7 before.",

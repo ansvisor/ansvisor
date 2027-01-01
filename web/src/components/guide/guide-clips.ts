@@ -2379,7 +2379,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
   infWrite: [
     beat(1, keys('creators.views.discover', '*!infFollowing', 'infContact')),
     beat(1, rows(['=Coffee Daily', '=YouTube', '*infOpen'])),
-    beat(2, card(title('creators.person.draft'), keys('*infCopy')), done('creators.person.copied')),
+    beat(2, card(title('=Coffee Daily'), keys('*=YouTube'))),
     beat(3, keys('infFollowing', '*!infContact')),
     beat(3, card(title('=Coffee Daily'), keys('*infWrote'))),
   ],

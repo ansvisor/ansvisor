@@ -1088,7 +1088,6 @@ export const GUIDE_NAMES: Readonly<Record<string, string>> = {
   infFollow: 'creators.follow',
   infFollowing: 'creators.views.following',
   infContact: 'creators.views.contact',
-  infCopy: 'creators.person.copy',
   infWrote: 'creators.next.contacted',
   mSaveDashboard: 'dashboards.edit.save',
   mPublicLink: 'dashboards.share.open',

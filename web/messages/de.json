@@ -38739,7 +38739,7 @@
       "infWrite": {
         "title": "Schreiben Sie jemandem, dem Sie folgen",
         "s1": "Klicken Sie auf <b>{infFollowing}</b>, dann auf <b>{infOpen}</b>.",
-        "s2": "Bearbeiten Sie den Entwurf, klicken Sie auf <b>{infCopy}</b> und senden Sie ihn über das Profil der Person.",
+        "s2": "Öffnen Sie über den Link oben das Profil der Person und schreiben Sie ihr dort.",
         "s3": "Klicken Sie unter <b>{infContact}</b> auf <b>{infWrote}</b>.",
         "why": "Das ganze Team sieht, wer schon angeschrieben wurde."
       }
@@ -39252,11 +39252,7 @@
       "joinNone": "Kein passendes Konto.",
       "joined": "Konten verbunden.",
       "separated": "Konten getrennt.",
-      "draft": "Nachrichtenentwurf",
-      "reply": "Antwortentwurf",
-      "copy": "Kopieren",
-      "copied": "Kopiert.",
-      "draftHint": "Ansvisor sendet nichts; Sie schreiben selbst über die Seite der Person. Ein bezahlter Beitrag muss als Werbung gekennzeichnet sein.",
+      "contactHint": "Ansvisor sendet nichts; Sie schreiben selbst über die Seite der Person. Ein bezahlter Beitrag muss als Werbung gekennzeichnet sein.",
       "replyHint": "Ansvisor postet nichts. Lesen Sie zuerst die Regeln der Community und sagen Sie, dass Sie von der Marke sind.",
       "stage": "Phase",
       "liveOn": "Veröffentlicht am",
@@ -39275,20 +39271,6 @@
       "replied": "Antwort erhalten",
       "agreed": "Wir sind uns einig",
       "live": "Es ist live"
-    },
-    "message": {
-      "hello": "Guten Tag {name},",
-      "helloPlain": "Guten Tag,",
-      "liked": "Ihr Beitrag „{title}“ hat uns gefallen.",
-      "evidence": "Wir verfolgen, was KI antwortet: Auf „{prompt}“ {count, plural, one {hat Sie in den letzten 30 Tagen # Antwort} other {haben Sie in den letzten 30 Tagen # Antworten}} zitiert.",
-      "who": "Wir sind {brand}.",
-      "thanks": "Vielen Dank, dass Sie über uns geschrieben haben. Hätten Sie Lust, gemeinsam etwas Neues zu machen?",
-      "ask": "Möchten Sie unser Produkt testen und schreiben, was Sie davon halten?",
-      "close": "Wenn das für Sie passt, schicken wir Ihnen gern die Details.",
-      "bye": "Mit freundlichen Grüßen",
-      "reply": "Hallo, vorweg: Wir sind vom Team von {brand}.",
-      "replyBody": "Zu „{title}“:",
-      "replyEnd": "Wir nennen auch gern die Vor- und Nachteile unseres eigenen Produkts. Fragen Sie uns hier alles, was Sie möchten."
     },
     "news": {
       "week": "{count, plural, one {# Antwort hat} other {# Antworten haben}} sie in den letzten 7 Tagen zitiert, {before} in den 7 Tagen davor.",

@@ -38729,7 +38729,7 @@
       "infWrite": {
         "title": "Napisz do obserwowanej osoby",
         "s1": "Kliknij <b>{infFollowing}</b>, a potem <b>{infOpen}</b>.",
-        "s2": "Popraw szkic, kliknij <b>{infCopy}</b> i wyślij go ze strony tej osoby.",
+        "s2": "Otwórz stronę tej osoby linkiem u góry i napisz do niej tam.",
         "s3": "W <b>{infContact}</b> kliknij <b>{infWrote}</b>.",
         "why": "Cały zespół widzi, do kogo już napisano."
       }
@@ -39242,11 +39242,7 @@
       "joinNone": "Brak pasującego konta.",
       "joined": "Konta połączone.",
       "separated": "Konta rozłączone.",
-      "draft": "Szkic wiadomości",
-      "reply": "Szkic odpowiedzi",
-      "copy": "Kopiuj",
-      "copied": "Skopiowano.",
-      "draftHint": "Ansvisor niczego nie wysyła; piszesz samodzielnie na stronie tej osoby. Płatna publikacja musi być oznaczona jako reklama.",
+      "contactHint": "Ansvisor niczego nie wysyła; piszesz samodzielnie na stronie tej osoby. Płatna publikacja musi być oznaczona jako reklama.",
       "replyHint": "Ansvisor niczego nie publikuje. Najpierw przeczytaj zasady społeczności i zaznacz, że piszesz w imieniu marki.",
       "stage": "Etap",
       "liveOn": "Data publikacji",
@@ -39265,20 +39261,6 @@
       "replied": "Jest odpowiedź",
       "agreed": "Mamy zgodę",
       "live": "Już opublikowane"
-    },
-    "message": {
-      "hello": "Dzień dobry, {name},",
-      "helloPlain": "Dzień dobry,",
-      "liked": "Spodobała nam się Twoja publikacja „{title}”.",
-      "evidence": "Śledzimy, co odpowiada AI: na pytanie „{prompt}” zacytowano Cię w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}} w ciągu ostatnich 30 dni.",
-      "who": "Jesteśmy z {brand}.",
-      "thanks": "Dziękujemy za tekst o nas. Może zrobimy razem coś nowego?",
-      "ask": "Czy chcesz wypróbować nasz produkt i napisać, co o nim myślisz?",
-      "close": "Jeśli Ci to odpowiada, prześlemy szczegóły.",
-      "bye": "Pozdrawiamy,",
-      "reply": "Dzień dobry, na wstępie zaznaczamy: jesteśmy z zespołu {brand}.",
-      "replyBody": "W sprawie „{title}”:",
-      "replyEnd": "Możemy też opowiedzieć o plusach i minusach naszego produktu. Pytajcie śmiało."
     },
     "news": {
       "week": "W ostatnich 7 dniach to źródło zacytowano w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}}, a w poprzednich 7 dniach w {before}.",

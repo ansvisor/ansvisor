@@ -1094,7 +1094,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   infWrite: [
     press(1, 'infFollowing'),
     press(1, 'infOpen'),
-    press(2, 'infCopy'),
+    seeAt(2, '[data-creator-page]'),
     press(3, 'infContact'),
     press(3, 'infWrote'),
   ],

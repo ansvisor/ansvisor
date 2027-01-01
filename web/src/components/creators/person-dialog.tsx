@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
-import { ArrowUpRight, Copy, FileText, Link2, Play } from 'lucide-react';
+import { ArrowUpRight, FileText, Link2, Play } from 'lucide-react';
 import { PlatformsCell } from '@/components/citations/source-cells';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -11,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/input';
 import { GOLD_BUTTON } from '@/components/ui/selected';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import type { CreatorDetail, CreatorRow } from '@/lib/actions/creators';
 import { stagesOf } from '@/lib/creators/group';
 import { getCreatorDetail } from '@/lib/visibility-reads';
@@ -81,17 +79,15 @@ function Cover({ item }: { item: CreatorDetail['items'][number] }) {
   );
 }
 
-/** One person, community or post: why they matter, what AI cites, the draft to write to them, and where it stands. */
+/** One person, community or post: why they matter, what AI cites, and where it stands. */
 export function CreatorDialog({
   brandId,
-  brandName,
   creator,
   others,
   actions,
   onClose,
 }: {
   brandId: string;
-  brandName: string;
   creator: CreatorRow;
   /** Everyone else listed, to join an account with. */
   others: CreatorRow[];
@@ -163,7 +159,9 @@ export function CreatorDialog({
             </DialogDescription>
           </div>
           <div className="flex flex-wrap gap-2">
-            <OutLink href={creator.url}>{creator.channelName}</OutLink>
+            <span data-creator-page>
+              <OutLink href={creator.url}>{creator.channelName}</OutLink>
+            </span>
             {creator.joined.map((account) => (
               <OutLink key={account.key} href={account.url}>
                 {account.channelName}
@@ -271,9 +269,6 @@ export function CreatorDialog({
           {creator.kind === 'person' && actions && (
             <OtherAccount creator={creator} others={others} onJoin={actions.join} />
           )}
-          {current && (
-            <Draft key={readKey} creator={creator} brandName={brandName} detail={current.data} />
-          )}
           <StageAndNote creator={creator} actions={actions} />
         </div>
       </DialogContent>
@@ -377,82 +372,6 @@ function OtherAccount({
   );
 }
 
-/** A message (or a reply, in a community) to edit and copy. Ansvisor sends nothing. */
-function Draft({
-  creator,
-  brandName,
-  detail,
-}: {
-  creator: CreatorRow;
-  brandName: string;
-  detail: CreatorDetail | null;
-}) {
-  const t = useTranslations('creators.person');
-  const tMessage = useTranslations('creators.message');
-  const place = isPlace(creator.kind);
-  const title = detail?.items[0]?.title || (creator.kind === 'person' ? '' : creator.label);
-  const prompt = detail?.prompts[0];
-  const [text, setText] = useState(() =>
-    (place
-      ? [
-          tMessage('reply', { brand: brandName }),
-          title && tMessage('replyBody', { title }),
-          tMessage('replyEnd'),
-        ]
-      : [
-          creator.kind === 'person'
-            ? tMessage('hello', { name: creator.label })
-            : tMessage('helloPlain'),
-          [
-            title && tMessage('liked', { title }),
-            prompt && tMessage('evidence', { prompt: prompt.text, count: prompt.answers }),
-          ]
-            .filter(Boolean)
-            .join(' '),
-          [
-            tMessage('who', { brand: brandName }),
-            tMessage(creator.tellsBrand ? 'thanks' : 'ask'),
-            tMessage('close'),
-          ].join(' '),
-          `${tMessage('bye')}\n${brandName}`,
-        ]
-    )
-      .filter(Boolean)
-      .join('\n\n'),
-  );
-  const heading = t(place ? 'reply' : 'draft');
-  return (
-    <Part
-      title={heading}
-      action={
-        <Button
-          size="sm"
-          variant="outline"
-          data-creator-copy
-          onClick={() =>
-            navigator.clipboard
-              .writeText(text)
-              .then(() => toast.success(t('copied')))
-              .catch(() => {})
-          }
-        >
-          <Copy aria-hidden />
-          {t('copy')}
-        </Button>
-      }
-    >
-      <Textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        aria-label={heading}
-        rows={9}
-        className="mt-3 leading-relaxed"
-      />
-      <p className="mt-1.5 text-xs text-muted-foreground">{t(place ? 'replyHint' : 'draftHint')}</p>
-    </Part>
-  );
-}
-
 function StageAndNote({
   creator,
   actions,
@@ -520,6 +439,9 @@ function StageAndNote({
         data-creator-note
         className="mt-3"
       />
+      <p className="mt-1.5 text-xs text-muted-foreground">
+        {t(isPlace(creator.kind) ? 'replyHint' : 'contactHint')}
+      </p>
     </Part>
   );
 }
