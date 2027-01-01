@@ -86,6 +86,9 @@ During a free trial the number is for the whole trial, not each month: you can s
 
 You can't start more than is left. Pick fewer, wait for the day the count starts again, or ask for more. The ready lists tick no more than you have left.
 
+## My plan ended. Where are my results?
+They stay. **Results** and **Journey map** open as before, and you can still download them. **Set-up** says that a simulation needs an active plan: press **Choose a plan** to start new ones. The same goes for the AI agents.
+
 ## The plan we agreed with your company
 If we agreed a plan for your company, its card in **Settings › Billing** says how many prompts you can simulate a month, before you pay. The number opens once the payment is confirmed. Prompts you simulated earlier in the same month count as used. Without that line, the plan doesn't include Customer Simulation: write to us to add it. If the plan ends, its number ends with it.
 

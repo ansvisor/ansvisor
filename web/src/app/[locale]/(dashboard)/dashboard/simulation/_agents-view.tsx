@@ -3,21 +3,21 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getAgentResults, getAgentRun, getAgentSetup } from '@/lib/actions/simulation-agents';
-import { isClosed } from '@/lib/simulation/access';
+import { isClosed, needsPlan } from '@/lib/simulation/access';
 import type { AgentResults } from '@/lib/simulation/agent-results';
 import type { AgentRun, AgentSetup } from '@/lib/simulation/agents';
 import { isUsedUp } from '@/lib/simulation/allowance';
+import { NO_ANSWER } from '@/lib/api-failure';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AgentResultsView } from './_agents-results';
 import { AgentRunCard } from './_agents-run-card';
 import { AgentSetupForm } from './_agents-setup';
-import { ClosedView, UsedUpCard } from './_closed';
+import { ClosedView, LoadFailedCard, NoPlanCard, UsedUpCard } from './_closed';
 import { placeOf } from './_resume';
 
 /** How often a run under way is looked at. */
@@ -33,7 +33,10 @@ interface Loaded {
   run: AgentRun | null;
   /** Null before the first finished run. */
   results: AgentResults | null;
+  /** Why the set-up couldn't be read. */
   failure: string | null;
+  /** The results couldn't be read. */
+  failed: boolean;
 }
 
 const isLive = (run: AgentRun | null | undefined) =>
@@ -70,21 +73,21 @@ export function AgentsView({
     if (!brandId) return;
     let current = true;
     const read = async (): Promise<Omit<Loaded, 'brandId'>> => {
-      const [got, run, results] = await Promise.all([
-        canManage ? getAgentSetup(brandId) : null,
-        canManage ? null : getAgentRun(brandId),
-        getAgentResults(brandId),
+      // Each by itself: what one can't read hides nothing of the others.
+      const [got, read] = await Promise.all([
+        canManage ? getAgentSetup(brandId).catch(() => NO_ANSWER) : null,
+        getAgentResults(brandId).then(
+          (results) => ({ results, failed: false }),
+          () => ({ results: null, failed: true }),
+        ),
       ]);
-      if (!got) return { setup: null, run, results, failure: null };
-      return got.ok
-        ? { setup: got.setup, run: got.setup.run, results, failure: null }
-        : { setup: null, run: null, results: null, failure: got.failure };
+      if (got?.ok) return { setup: got.setup, run: got.setup.run, failure: null, ...read };
+      const run = await getAgentRun(brandId).catch(() => null);
+      return { setup: null, run, failure: got?.failure ?? null, ...read };
     };
-    read()
-      .catch(() => ({ setup: null, run: null, results: null, failure: 'failed' }))
-      .then((got) => {
-        if (current) setLoaded({ brandId, ...got });
-      });
+    read().then((got) => {
+      if (current) setLoaded({ brandId, ...got });
+    });
     return () => {
       current = false;
     };
@@ -133,6 +136,9 @@ export function AgentsView({
   const results = shown?.results ?? null;
   const first = canManage && (!results || (shown && kept)) ? 'setup' : 'results';
   const open = tab && (canManage || tab !== 'setup') ? tab : first;
+  const noPlan = needsPlan(shown?.failure);
+  /** What this tab is made of couldn't be read. */
+  const failed = open === 'setup' ? Boolean(shown?.failure) && !noPlan : Boolean(shown?.failed);
   // Who can't set it up sees no tabs before there is a result.
   const tabs = canManage ? TABS : results ? TABS.filter((id) => id !== 'setup') : [];
 
@@ -172,22 +178,13 @@ export function AgentsView({
       <div className={cn('space-y-4', open === 'setup' && 'max-w-3xl')}>
         {!shown ? (
           <Skeleton className="h-96 w-full rounded-xl" />
-        ) : shown.failure ? (
-          <div
-            role="alert"
-            className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
-          >
-            <p>{t('loadFailed')}</p>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setLoaded(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              {t('retry')}
-            </Button>
-          </div>
+        ) : failed ? (
+          <LoadFailedCard
+            onRetry={() => {
+              setLoaded(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
         ) : (
           <>
             {/* A finished run speaks through its results. */}
@@ -216,6 +213,7 @@ export function AgentsView({
             {open !== 'setup' && !results && canManage && (
               <p className="text-sm text-muted-foreground">{t('aiAgents.results.empty')}</p>
             )}
+            {open === 'setup' && noPlan && <NoPlanCard />}
             {open === 'setup' && usedUp && (
               <UsedUpCard brandId={shown.brandId} limit={setup!.allowance!.limit} />
             )}

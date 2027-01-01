@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserRole } from '@/hooks/use-user-role';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
@@ -26,11 +25,12 @@ import {
   type SimulationChoice,
   type SimulationRun,
 } from '@/lib/simulation/setup';
+import { NO_ANSWER } from '@/lib/api-failure';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { isClosed } from '@/lib/simulation/access';
+import { isClosed, needsPlan } from '@/lib/simulation/access';
 import { isUsedUp } from '@/lib/simulation/allowance';
-import { ClosedView, UsedUpCard } from './_closed';
+import { ClosedView, LoadFailedCard, NoPlanCard, UsedUpCard } from './_closed';
 import { placeOf } from './_resume';
 import { CustomersView } from './_customers';
 import { HistoryView } from './_history';
@@ -61,6 +61,7 @@ interface Loaded {
   setup: SetupRead | null;
   run: SimulationRun | null;
   results: SimulationResults | null;
+  /** The run or the results couldn't be read; the set-up says it itself. */
   failed: boolean;
 }
 
@@ -101,18 +102,21 @@ export function SimulationView({
   useEffect(() => {
     if (!brandId) return;
     let current = true;
-    Promise.all([
+    // Each by itself: what one can't read hides nothing of the others.
+    Promise.allSettled([
       canManage ? getSimulationSetup(brandId) : null,
       getSimulationRun(brandId),
       getSimulationResults(brandId),
-    ]).then(
-      ([setup, run, results]) => {
-        if (current) setLoaded({ brandId, setup, run, results, failed: setup?.ok === false });
-      },
-      () => {
-        if (current) setLoaded({ brandId, setup: null, run: null, results: null, failed: true });
-      },
-    );
+    ]).then(([setup, run, results]) => {
+      if (!current) return;
+      setLoaded({
+        brandId,
+        setup: setup.status === 'fulfilled' ? setup.value : NO_ANSWER,
+        run: run.status === 'fulfilled' ? run.value : null,
+        results: results.status === 'fulfilled' ? results.value : null,
+        failed: run.status === 'rejected' || results.status === 'rejected',
+      });
+    });
     return () => {
       current = false;
     };
@@ -172,8 +176,16 @@ export function SimulationView({
   const open = page ?? back ?? (hasResults || !canManage ? 'summary' : 'new');
   const tab = tabOf(open);
   const reader = startable?.reader ?? null;
+  const noPlan = shown?.setup?.ok === false && needsPlan(shown.setup.failure);
+  /** What this tab is made of couldn't be read. */
+  const failed =
+    tab === 'setup'
+      ? !noPlan && Boolean(shown?.failed || shown?.setup?.ok === false)
+      : Boolean(shown?.failed && !shown.results);
   const pages: readonly Page[] =
-    usedUp && tab === 'setup' ? ['new'] : PAGES[tab].filter((id) => id !== 'reader' || reader);
+    (usedUp || !read) && tab === 'setup'
+      ? ['new']
+      : PAGES[tab].filter((id) => id !== 'reader' || reader);
   const goTo = (id: Page) => {
     setPage(id);
     setRedo(null);
@@ -252,26 +264,18 @@ export function SimulationView({
       <div className={cn('space-y-4', tab === 'setup' && 'max-w-3xl')}>
         {!shown ? (
           <Skeleton className="h-96 w-full rounded-xl" />
-        ) : shown.failed ? (
-          <div
-            role="alert"
-            className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
-          >
-            <p>{t('loadFailed')}</p>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setLoaded(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              {t('retry')}
-            </Button>
-          </div>
+        ) : failed ? (
+          <LoadFailedCard
+            onRetry={() => {
+              setLoaded(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
         ) : (
           <>
             {/* A finished run speaks through its results. */}
             {shown.run && shown.run.status !== 'done' && <RunCard run={shown.run} />}
+            {noPlan && tab === 'setup' && <NoPlanCard />}
             {usedUp && <UsedUpCard brandId={shown.brandId} limit={read!.allowance!.limit} />}
             {(open === 'summary' || open === 'suggestions') &&
               shown.results &&
@@ -335,7 +339,7 @@ export function SimulationView({
             {!canManage && !live && !hasResults && (
               <p className="text-sm text-muted-foreground">{t('managersOnly')}</p>
             )}
-            {open === 'customers' && !usedUp && !hasPersonas && (
+            {open === 'customers' && read && !usedUp && !hasPersonas && (
               <p className="text-sm text-muted-foreground">{t('personas.first')}</p>
             )}
             {open === 'customers' && !usedUp && hasPersonas && (

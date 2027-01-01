@@ -25023,7 +25023,11 @@
         "text": "Pour continuer à utiliser cet espace, vous devez passer à un plan payant."
       },
       "askTitle": "Ouvrir la Simulation de clients",
-      "askText": "Dites-nous combien de prompts vous voulez simuler. Nous répondrons à l’adresse e-mail avec laquelle vous vous connectez."
+      "askText": "Dites-nous combien de prompts vous voulez simuler. Nous répondrons à l’adresse e-mail avec laquelle vous vous connectez.",
+      "no_plan": {
+        "title": "Une simulation nécessite un forfait actif.",
+        "text": "Choisissez un forfait pour en lancer une. Les résultats que vous avez déjà restent ici, à lire et à télécharger."
+      }
     },
     "sides": {
       "label": "Qui décide ?",

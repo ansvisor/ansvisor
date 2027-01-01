@@ -25011,7 +25011,11 @@
         "text": "Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor."
       },
       "askTitle": "Müşteri Simülasyonu’nu açtırın",
-      "askText": "Kaç prompt simüle etmek istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız."
+      "askText": "Kaç prompt simüle etmek istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız.",
+      "no_plan": {
+        "title": "Simülasyon için etkin bir plan gerekiyor.",
+        "text": "Başlatmak için bir plan seçin. Varsa önceki sonuçlarınız burada kalır, okuyup indirebilirsiniz."
+      }
     },
     "sides": {
       "label": "Kim karar versin?",

@@ -25017,7 +25017,11 @@
         "text": "Para seguir usando esta área, debe pasar a un plan de pago."
       },
       "askTitle": "Abrir la Simulación de clientes",
-      "askText": "Díganos cuántos prompts quiere simular. Le responderemos al correo con el que inicia sesión."
+      "askText": "Díganos cuántos prompts quiere simular. Le responderemos al correo con el que inicia sesión.",
+      "no_plan": {
+        "title": "Una simulación necesita un plan activo.",
+        "text": "Elija un plan para iniciar una. Los resultados que ya tiene siguen aquí para leerlos y descargarlos."
+      }
     },
     "sides": {
       "label": "¿Quién decide?",

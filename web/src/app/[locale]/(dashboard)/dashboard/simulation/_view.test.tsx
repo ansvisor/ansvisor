@@ -636,6 +636,61 @@ it('says it can’t be read, and tries again', async () => {
   expect(button('Next')).toBeDefined();
 });
 
+describe('a set-up that can’t be read', () => {
+  const openUpgrade = vi.fn();
+  const open = async (
+    setupRead: object | Error,
+    outcome: object | Error = results([row('x1')]),
+  ) => {
+    const answer = (mock: typeof actions.getSimulationSetup, value: object | Error) =>
+      value instanceof Error ? mock.mockRejectedValue(value) : mock.mockResolvedValue(value);
+    answer(actions.getSimulationSetup, setupRead);
+    answer(actions.getSimulationResults, outcome);
+    actions.getSimulationRun.mockResolvedValue(null);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <RoleProvider role="manager">
+            <UpgradeDialogContext.Provider value={{ isLocked: true, openUpgrade } as never}>
+              <SimulationView />
+            </UpgradeDialogContext.Provider>
+          </RoleProvider>
+        </NextIntlClientProvider>,
+      );
+    });
+  };
+  const FAILED = "can't be read right now";
+
+  it.each(['plan', 'subscription'])(
+    'leaves the results and asks for a plan in the set-up: %s',
+    async (failure) => {
+      await open({ ok: false, failure });
+      expect(text()).not.toContain(FAILED);
+      expect(text()).toContain(row('x1').text);
+      await press('Set-up');
+      expect(text()).toContain('A simulation needs an active plan.');
+      expect(text()).not.toContain(FAILED);
+      expect(button('Personas')).toBeUndefined();
+      await press('Choose a plan');
+      expect(openUpgrade).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('asks a new account for a plan too', async () => {
+    await open({ ok: false, failure: 'plan' }, NO_RESULTS);
+    expect(text()).toContain('A simulation needs an active plan.');
+    expect(button('Try again')).toBeUndefined();
+  });
+
+  it('leaves the results where it only failed for now', async () => {
+    await open(new Error('down'));
+    expect(text()).not.toContain(FAILED);
+    await press('Set-up');
+    expect(text()).toContain(FAILED);
+    expect(button('Try again')).toBeDefined();
+  });
+});
+
 const ROWS = [
   row('x1'),
   row('x2', {

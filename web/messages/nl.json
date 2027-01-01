@@ -25019,7 +25019,11 @@
         "text": "Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement."
       },
       "askTitle": "Klantsimulatie openzetten",
-      "askText": "Laat weten hoeveel prompts u wilt simuleren. We antwoorden op het e-mailadres waarmee u inlogt."
+      "askText": "Laat weten hoeveel prompts u wilt simuleren. We antwoorden op het e-mailadres waarmee u inlogt.",
+      "no_plan": {
+        "title": "Voor een simulatie is een actief abonnement nodig.",
+        "text": "Kies een abonnement om er een te starten. Resultaten die u al hebt, blijven hier om te lezen en te downloaden."
+      }
     },
     "sides": {
       "label": "Wie beslist?",

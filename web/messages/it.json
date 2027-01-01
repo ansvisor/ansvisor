@@ -25019,7 +25019,11 @@
         "text": "Per continuare a usare quest’area devi passare a un piano a pagamento."
       },
       "askTitle": "Attivare la Simulazione clienti",
-      "askText": "Dicci quanti prompt vuoi simulare. Risponderemo all’indirizzo e-mail con cui accedi."
+      "askText": "Dicci quanti prompt vuoi simulare. Risponderemo all’indirizzo e-mail con cui accedi.",
+      "no_plan": {
+        "title": "Per una simulazione serve un piano attivo.",
+        "text": "Scegli un piano per avviarne una. I risultati che hai già restano qui, da leggere e scaricare."
+      }
     },
     "sides": {
       "label": "Chi decide?",

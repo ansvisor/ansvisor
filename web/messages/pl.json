@@ -25013,7 +25013,11 @@
         "text": "Aby dalej korzystać z tego obszaru, musisz przejść na płatny plan."
       },
       "askTitle": "Włącz Symulację klientów",
-      "askText": "Powiedz nam, ile promptów chcesz zasymulować. Odpiszemy na adres e-mail, którym się logujesz."
+      "askText": "Powiedz nam, ile promptów chcesz zasymulować. Odpiszemy na adres e-mail, którym się logujesz.",
+      "no_plan": {
+        "title": "Symulacja wymaga aktywnego planu.",
+        "text": "Wybierz plan, aby ją uruchomić. Wyniki, które już masz, zostają tutaj do czytania i pobrania."
+      }
     },
     "sides": {
       "label": "Kto decyduje?",

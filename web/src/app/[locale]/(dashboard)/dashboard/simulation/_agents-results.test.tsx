@@ -619,3 +619,23 @@ it('tells the prompts another leads from the rest, and what only helps questions
   expect(missing).toContain('The price');
   expect(missing).not.toContain('Effect:');
 });
+
+it('leaves the results when the plan ended, and asks for a plan in the set-up', async () => {
+  actions.getAgentSetup.mockResolvedValue({ ok: false, failure: 'plan' });
+  await show(results([row('a')]), { role: 'manager' });
+  expect(text()).toContain('Who did they choose?');
+  await press('Set-up');
+  expect(text()).toContain('A simulation needs an active plan.');
+  expect(button('Choose a plan')).toBeDefined();
+  expect(button('Try again')).toBeUndefined();
+});
+
+it('tries again only what couldn’t be read', async () => {
+  actions.getAgentSetup.mockRejectedValue(new Error('down'));
+  await show(results([row('a')]), { role: 'manager' });
+  expect(text()).toContain('Who did they choose?');
+  await press('Set-up');
+  expect(text()).toContain("The simulation can't be read right now.");
+  await press('Try again');
+  expect(actions.getAgentSetup).toHaveBeenCalledTimes(2);
+});

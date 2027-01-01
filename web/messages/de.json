@@ -25023,7 +25023,11 @@
         "text": "Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln."
       },
       "askTitle": "Kundensimulation freischalten",
-      "askText": "Sagen Sie uns, wie viele Prompts Sie simulieren möchten. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden."
+      "askText": "Sagen Sie uns, wie viele Prompts Sie simulieren möchten. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden.",
+      "no_plan": {
+        "title": "Für eine Simulation brauchen Sie einen aktiven Plan.",
+        "text": "Wählen Sie einen Plan, um eine zu starten. Vorhandene Ergebnisse bleiben hier und lassen sich lesen und herunterladen."
+      }
     },
     "sides": {
       "label": "Wer entscheidet?",

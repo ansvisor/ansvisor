@@ -24998,7 +24998,11 @@
         "text": "To keep using this area, you need to move to a paid plan."
       },
       "askTitle": "Open Customer Simulation",
-      "askText": "Tell us how many prompts you'd like to simulate. We'll reply to the e-mail address you sign in with."
+      "askText": "Tell us how many prompts you'd like to simulate. We'll reply to the e-mail address you sign in with.",
+      "no_plan": {
+        "title": "A simulation needs an active plan.",
+        "text": "Choose a plan to start one. Results you already have stay here to read and download."
+      }
     },
     "sides": {
       "label": "Who decides?",

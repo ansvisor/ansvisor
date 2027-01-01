@@ -105,3 +105,7 @@ export const isClosed = (code: unknown): code is ClosedCode =>
 export type StoppedCode = ClosedCode | 'used_up';
 export const isStopped = (code: unknown): code is StoppedCode =>
   code === 'used_up' || isClosed(code);
+
+/** A set-up refused because the workspace's plan ended or none was chosen yet: trying again won't help. */
+export const needsPlan = (failure: string | null | undefined) =>
+  failure === 'plan' || failure === 'subscription';
