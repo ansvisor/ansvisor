@@ -1162,7 +1162,6 @@
   "demo": {
     "band": {
       "title": "Questi sono dati di esempio. Provalo con il tuo brand.",
-      "titleFor": "Questi sono dati di esempio. Provalo con <b>{ownBrand}</b>.",
       "offer": "{offer, select, both {{days} giorni gratis · poi 50% di sconto sul primo mese} trial {{days} giorni gratis} discount {50% di sconto sul primo mese} other {Scegli un piano per usarlo con il tuo brand.}}",
       "titlePlanActive": "Questi sono dati di esempio. Qui non viene eseguito nulla né usata l'IA.",
       "startTrial": "Inizia la prova gratuita",

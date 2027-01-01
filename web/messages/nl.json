@@ -1162,7 +1162,6 @@
   "demo": {
     "band": {
       "title": "Dit zijn voorbeeldgegevens. Probeer het met uw eigen merk.",
-      "titleFor": "Dit zijn voorbeeldgegevens. Probeer het met <b>{ownBrand}</b>.",
       "offer": "{offer, select, both {{days} dagen gratis · daarna 50% korting op uw eerste maand} trial {{days} dagen gratis} discount {50% korting op uw eerste maand} other {Kies een abonnement om dit voor uw eigen merk te gebruiken.}}",
       "titlePlanActive": "Dit zijn voorbeeldgegevens. Hier draait niets en wordt geen AI gebruikt.",
       "startTrial": "Gratis proefperiode starten",
