@@ -8,6 +8,7 @@ import {
   isSubscriptionActive,
   TRIAL_AI_BUDGET_USD,
 } from '../config/plans.js';
+import { accountTrialOf } from './account-trial.js';
 import { anchoredPeriodStart, shiftMonthClamped } from './quota-period.js';
 import {
   estimateGenerationsLeft,
@@ -67,9 +68,10 @@ export function applyPlanOverrides(plan, org) {
     // another number below it (-5) would answer every AI call "used up",
     // and "80$" would fail every one. Anything else keeps the plan's.
     const own = overrides.improveMonthlyBudgetUsd;
-    const floor = plan.limits.improveMonthlyBudgetUsd;
+    // A trial's is its own, under that floor.
+    const floor = accountTrialOf(overrides) ? 0 : plan.limits.improveMonthlyBudgetUsd;
     if (own !== undefined && !(typeof own === 'number' && Number.isFinite(own) && own >= floor)) {
-      limits.improveMonthlyBudgetUsd = floor;
+      limits.improveMonthlyBudgetUsd = plan.limits.improveMonthlyBudgetUsd;
     }
     const usd = Number(overrides.contractMonthlyUsd);
     if (overrides.relevanceMonthlyBudgetUsd === undefined && Number.isFinite(usd) && usd > 0) {
@@ -352,15 +354,21 @@ function startOfCurrentMonth(now = new Date()) {
  * Orgs without an active subscription (free, incomplete, self-host paths
  * that still reach here) fall back to the calendar month. Window math lives
  * in quota-period.js.
+ *
+ * A trial given by hand (account-trial.js) is one window from its start: its
+ * rights never renew.
  */
 export async function quotaPeriodStart(orgId, now = new Date()) {
   if (!isCloud() || !orgId) return startOfCurrentMonth(now);
 
   const { data: org } = await supabaseAdmin
     .from('organizations')
-    .select('subscription_ends_at, subscription_status')
+    .select('subscription_ends_at, subscription_status, plan, plan_overrides')
     .eq('id', orgId)
     .maybeSingle();
+
+  const trial = org?.plan === 'enterprise' ? accountTrialOf(org.plan_overrides) : null;
+  if (trial && isSubscriptionActive(org.subscription_status)) return new Date(trial.since);
 
   const endsAt = org?.subscription_ends_at ? new Date(org.subscription_ends_at) : null;
   if (!endsAt || Number.isNaN(endsAt.getTime()) || !isSubscriptionActive(org.subscription_status)) {
@@ -413,6 +421,39 @@ export async function getBriefQuotaStatus(orgId, { readOnly = false } = {}) {
 
   const used = await countBriefUsageThisMonth(orgId);
   return { used, limit: max, remaining: Math.max(0, max - used), ...noPlanMark(plan) };
+}
+
+/** Refusal code of a trial's right that is used up; the web words it. */
+export const TRIAL_RIGHT = 'trial_right';
+
+/** A refused writing's stable code: 402 is no active plan, not a spent budget. */
+export function limitCode(err) {
+  if (err.statusCode === 402) return 'no_subscription';
+  return err.code === 'team_ai_share' || err.code === TRIAL_RIGHT ? err.code : 'ai_budget';
+}
+
+/**
+ * In a trial given by hand (account-trial.js), AI works on so many contents
+ * in all: a draft it already worked on goes on, a new one past the right is
+ * refused (403, `trial_right`). Any other workspace passes.
+ */
+export async function enforceTrialContents(orgId, draftId) {
+  const trial = accountTrialOf((await resolveOrgPlanByOrgId(orgId)).limits);
+  if (!trial) return;
+  const { data, error } = await supabaseAdmin
+    .from('prompt_improve_usage')
+    .select('content_draft_id')
+    .eq('organization_id', orgId)
+    .eq('feature', 'content')
+    .not('content_draft_id', 'is', null)
+    .gte('used_at', trial.since)
+    .limit(5000);
+  if (error) throw new Error(`trial contents: ${error.message}`);
+  const drafts = new Set((data ?? []).map((row) => row.content_draft_id));
+  if (drafts.has(draftId) || drafts.size < trial.contents) return;
+  const err = new PlanLimitError(`This trial's ${trial.contents} contents are used.`);
+  err.code = TRIAL_RIGHT;
+  throw err;
 }
 
 /** How many of the org's latest calls its typical cost is the median of. */

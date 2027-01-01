@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [Shopify, product catalog, myshopify, Shopify app, product FAQ, structured data, theme app embed, AI shopping readiness, Shopify Flow]
 synonyms: [import Shopify products, sync Shopify catalog, Shopify product schema, Shopify FAQ block, product readiness score, dropped from AI shopping cards]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-31
+last_checked: 2026-12-31
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -36,9 +36,9 @@ On the store's row in **Settings › Integrations**, choose **Product FAQ**. Cho
 
 ## See AI shopping readiness in Shopify
 
-Open a product in your Shopify admin to see its **AI shopping readiness** block, scored out of 100. It uses data Ansvisor already has. Each missing point shows what it costs and how to fix it: a barcode, a photo, stock, a price, a description that says what the product is in its first 40 words, a collection, the vendor, the product page’s structured data, and whether tracked AI answers showed it on a shopping card in the last 30 days.
+Open a product in your Shopify admin to see its **AI shopping readiness** block, scored out of 100. It uses data Ansvisor already has. Points to fix come two at a time, the costliest first; **Next** shows the rest. Each shows what it costs and how to fix it: a barcode, a photo, stock, a price, a description that says what the product is in its first 40 words, a collection, the vendor, the product page’s structured data, and whether tracked AI answers showed it on a shopping card in the last 30 days.
 
-Some checks need data first. Structured data needs a Site Audit of the product page, and shopping cards need Shopping mode and shopping questions. Until then, they’re listed under **Not checked yet** and left out of the score. **Open in Ansvisor** opens the product in Product Visibility. The block needs Product Visibility in your plan.
+Some checks need data first. Structured data needs a Site Audit of the product page, and shopping cards need Shopping mode and shopping questions. Until then, they’re marked **Not checked yet** and left out of the score. **Open in Ansvisor** opens the product in Product Visibility. The block needs Product Visibility in your plan.
 
 ## Act on drops with Shopify Flow
 
