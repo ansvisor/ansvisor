@@ -28,6 +28,7 @@ import {
 } from '@/lib/mentions-overview';
 import { numberFormat } from '@/lib/number-format';
 import { regionLabel } from '@/lib/region';
+import { saveBlob } from '@/lib/download';
 import type { Competitor, Topic } from '@/types';
 import { signedValue, upIsGood } from '../insights/kpi-format';
 import { headlineSentences, windowRange } from './_headline';
@@ -37,13 +38,7 @@ const BYTE_ORDER_MARK = String.fromCharCode(0xfeff);
 
 /** Saves a file the browser built, as the Action Center's export does. */
 function save(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  // Revoked once the download has started; at once, some browsers drop it.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveBlob(blob, fileName);
 }
 
 /**

@@ -373,7 +373,7 @@ export function TwoFactorCard({ className }: { className?: string }) {
                 <Copy aria-hidden />
                 {t('copy')}
               </Button>
-              <Button variant="outline" onClick={downloadCodes}>
+              <Button variant="outline" onClick={downloadCodes} data-own-file>
                 <Download aria-hidden />
                 {t('download')}
               </Button>

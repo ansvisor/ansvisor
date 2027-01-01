@@ -302,6 +302,8 @@
     "firstIn": "C'est la première réponse à ce prompt sur {platform} à {location}, il n'y a donc encore rien à comparer."
   },
   "serverErrors": {
+    "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
+    "trial_closed": "Cela s’ouvre au démarrage de votre forfait. Écrivez-nous pour le lancer.",
     "invalid": "La demande n'a pas abouti : un élément n'est pas valide. Vérifiez-le et réessayez.",
     "too_large": "C'est trop volumineux. Essayez avec quelque chose de plus petit.",
     "too_long": "C'est trop long. Raccourcissez le texte et réessayez.",
@@ -618,6 +620,56 @@
           "export": "Vos données dans votre propre entrepôt",
           "agencies": "Pour les agences : tous vos clients au même endroit"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} n’est pas encore ouvert",
+      "title": "Ce compte n’est pas encore ouvert",
+      "body": "Nous le préparons pour vous. Contactez-nous si vous avez une question.",
+      "contact": "Nous contacter",
+      "signOut": "Se déconnecter"
+    },
+    "readOnly": {
+      "text": "L’équipe Ansvisor a préparé ce travail pour vous. Vous pouvez tout lire ; l’ajout et l’exécution s’ouvrent avec un forfait.",
+      "contact": "Nous contacter"
+    },
+    "offer": {
+      "title": "Démarrez votre forfait",
+      "body": "Vos données sont conservées. Le suivi reprend là où il s’est arrêté dès que votre forfait démarre.",
+      "ended": "Votre essai est terminé, le suivi s’est arrêté",
+      "none": "Définissons votre forfait ensemble. Contactez-nous pour commencer.",
+      "period": "Période de facturation",
+      "paidYearly": "L’année est payée d’avance. Hors taxes.",
+      "renewsMonthly": "Renouvelé chaque mois. Hors taxes.",
+      "saved": "Vous économisez {amount}.",
+      "start": "Démarrer le forfait",
+      "opening": "Ouverture du paiement…",
+      "exists": "Votre forfait est déjà payé ou le paiement est en cours de confirmation. Rechargez la page dans un instant.",
+      "more": "Besoin de plus ?",
+      "see": "Voir votre forfait",
+      "trial": "Essai",
+      "change": "Pour changer de forfait, contactez-nous.",
+      "pending": "Votre paiement est en cours de confirmation. Votre forfait s’ouvrira dès que Stripe le confirmera."
+    },
+    "trial": {
+      "text": "L’équipe Ansvisor a préparé ce travail pour vous.",
+      "daysLeft": "{count, plural, =0 {Votre essai se termine aujourd’hui.} one {Il reste # jour.} other {Il reste # jours.}}",
+      "daily": "De nouvelles actions et de nouveaux signaux arrivent chaque jour dès que votre forfait démarre.",
+      "mine": "Ce qu’il me reste",
+      "about": "Valable pour tout l’essai, sans renouvellement.",
+      "left": "{left, number} sur {limit, number} restants",
+      "used": "{right} : {count, number} restants",
+      "started": "Votre forfait a démarré. Les téléchargements et les actions quotidiennes sont ouverts.",
+      "rights": {
+        "tracked": "Prompts suivis en même temps",
+        "addedPrompts": "Prompts ajoutés",
+        "promptSuggestions": "Suggestions de prompts",
+        "contentSuggestions": "Suggestions de contenu",
+        "contents": "Contenus rédigés",
+        "audits": "Audits de page",
+        "chatQuestions": "Questions dans Chat"
       }
     }
   },
@@ -6962,6 +7014,7 @@
         "unreadable": "Votre clé {provider} enregistrée ne peut plus être lue."
       },
       "rateHour": "Vous envoyez beaucoup de messages. Attendez quelques minutes, puis réessayez.",
+      "trialQuestions": "Vous avez posé toutes les questions de votre essai. Contactez-nous pour en obtenir plus.",
       "rateDay": "Vous avez envoyé tous vos messages du jour. Le chat sera de nouveau disponible demain.",
       "notWaiting": "Cette exécution n'attend plus de réponse.",
       "answered": "Cette question a déjà reçu une réponse.",
@@ -14838,6 +14891,7 @@
         },
         "reasons": {
           "ai_budget": "La consommation IA de ce mois est épuisée.",
+          "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
           "team_ai_share": "La part de consommation IA de votre équipe est épuisée.",
           "no_subscription": "Le forfait n'est pas actif.",
           "no_access": "La personne qui l'a demandé n'a plus accès."
@@ -15376,6 +15430,7 @@
         "startAgent": "Démarrer l'agent",
         "agentErrors": {
           "ai_budget": "L'utilisation de l'IA pour ce mois-ci est épuisée, l'agent n'a donc pas démarré. Le brouillon se trouve dans la Bibliothèque pour que vous puissiez l'écrire.",
+          "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
           "no_subscription": "L'agent nécessite un abonnement actif et n'a donc pas démarré. Le brouillon se trouve dans la Bibliothèque pour que vous puissiez l'écrire.",
           "writing": "L'agent travaille déjà sur ce brouillon.",
           "org_writing": "L'agent est en train de rédiger un autre brouillon de votre équipe et n'a donc pas démarré. Le brouillon se trouve dans la Bibliothèque pour que vous puissiez l'écrire.",
@@ -15620,6 +15675,7 @@
         "dismiss": "Fermer",
         "errors": {
           "ai_budget": "Le quota d'utilisation IA de ce mois-ci est épuisé, l'agent n'a donc pas démarré.",
+          "trial_right": "Vous avez utilisé ce droit de votre essai. Contactez-nous pour en obtenir plus.",
           "no_subscription": "L'agent nécessite un abonnement actif. Choisissez un forfait dans Paramètres › Facturation.",
           "writing": "L'agent travaille déjà sur ce brouillon.",
           "org_writing": "L'agent rédige un autre brouillon de votre équipe. Réessayez dans une minute ou deux.",
@@ -32441,6 +32497,7 @@
       "lessThanOneDollar": "<1 $"
     },
     "brands": {
+      "move": "Transférer",
       "title": "Marques",
       "subtitle": "Utilisation sur les {days} derniers jours",
       "empty": "Aucune marque pour l'instant.",
@@ -32585,6 +32642,7 @@
     "planLimits": {
       "title": "Limites personnalisées",
       "description": "Les limites propres à ce contrat Enterprise. Une limite non définie ici est celle par défaut du forfait Enterprise.",
+      "agencyDescription": "Les plateformes d’IA que ce compte d’agence peut suivre. Ses autres limites sont celles du forfait.",
       "limit": "Limite",
       "planDefault": "Valeur du forfait",
       "thisAccount": "Ce compte",
@@ -32707,7 +32765,106 @@
       "notFound": "Ce pitch ne fait plus partie de ce compte.",
       "notAllowed": "Cette action n’est plus possible pour ce pitch. Actualisez la page."
     },
+    "move": {
+      "title": "Transférer {brand} vers un autre compte",
+      "intro": "La marque passe avec ses données dans le propre compte du client. Il n’entre jamais dans le vôtre.",
+      "target": "Destination",
+      "newAccount": "Nouveau compte",
+      "existingAccount": "Compte existant",
+      "accountName": "Nom du compte",
+      "newHint": "Créé à l’arrêt : rien ne tourne tant que vous ne le démarrez pas depuis sa page.",
+      "findAccount": "Nom du compte, e-mail ou identifiant",
+      "find": "Rechercher",
+      "noneFound": "Aucun compte unique ne correspond. Essayez son e-mail ou son identifiant.",
+      "movesTitle": "Part avec la marque",
+      "staysTitle": "Reste chez vous",
+      "moves": {
+        "prompts": "Prompts, sujets et concurrents",
+        "content": "Contenus, rapports et tableaux de bord",
+        "history": "Toutes les réponses IA et les scores passés"
+      },
+      "stays": {
+        "chats": "Conversations et fichiers du Chat",
+        "notes": "Notes et accès de votre équipe",
+        "connections": "Intégrations, webhooks et leurs clés",
+        "links": "Les liens partagés ne s’ouvrent plus"
+      },
+      "pausedNote": "Le suivi et tous les prompts arrivent en pause. Si vous reprenez la marque, vos notes et accès reviennent ; les intégrations sont à reconnecter.",
+      "typeName": "Saisissez {brand} pour confirmer",
+      "confirm": "Transférer",
+      "done": "{brand} a été transférée.",
+      "doneBack": "{brand} est de retour dans ce compte.",
+      "inviteTitle": "Inviter le client",
+      "inviteBody": "Personne n’est encore dans ce compte. La personne invitée en devient admin et peut inviter son équipe.",
+      "inviteEmail": "Adresse e-mail",
+      "inviteSend": "Envoyer l’invitation",
+      "inviteAgain": "Renvoyer",
+      "inviteSent": "Invitation envoyée. Vous pouvez aussi partager ce lien :",
+      "inviteNotSent": "L’e-mail n’est pas parti. Partagez ce lien :",
+      "inviteLink": "Lien d’invitation",
+      "refused": {
+        "invalid": "Vérifiez les champs et réessayez.",
+        "not_found": "Cette marque n’est plus dans ce compte.",
+        "name_mismatch": "Le nom ne correspond pas.",
+        "account_not_found": "Ce compte n’existe plus.",
+        "same_account": "La marque est déjà dans ce compte.",
+        "demo_brand": "Une marque d’exemple ne peut pas être transférée.",
+        "pitch_project": "Convertissez d’abord le projet pitch en marque.",
+        "busy_tracking": "Le suivi de cette marque est en cours. Réessayez une fois terminé.",
+        "busy_jobs": "Des prompts ou des contenus sont en cours de rédaction pour cette marque. Réessayez ensuite.",
+        "invalid_email": "Saisissez une adresse e-mail valide.",
+        "already_invited": "Une invitation est déjà en attente pour cette adresse.",
+        "has_members": "Quelqu’un est déjà dans ce compte. Cette personne invite les autres elle-même."
+      }
+    },
+    "access": {
+      "title": "Ce que ce compte peut faire",
+      "levels": {
+        "closed": "Fermé",
+        "read_only": "Lecture seule",
+        "trial": "Droits d’essai",
+        "full": "Tout"
+      },
+      "about": {
+        "closed": "Personne ne peut ouvrir le compte. Ses membres voient qu’il n’est pas encore ouvert.",
+        "read_only": "Ses membres peuvent ouvrir toutes les pages, mais rien ne s’exécute ni ne change.",
+        "trial": "Tout le produit, avec les nombres ci-dessous pour l’essai entier. Ils ne se renouvellent pas.",
+        "full": "Rien n’est restreint : les limites propres au compte s’appliquent."
+      },
+      "rights": {
+        "tracked": "Prompts suivis à la fois",
+        "addedPrompts": "Prompts ajoutés",
+        "promptSuggestions": "Suggestions de prompts",
+        "contentSuggestions": "Suggestions de contenu",
+        "contents": "Contenus rédigés",
+        "audits": "Audits de pages",
+        "chatQuestions": "Questions dans le chat",
+        "aiUsd": "Limite de coût IA ($)"
+      },
+      "open": {
+        "exports": "Téléchargements et exports de données",
+        "api": "API, MCP et intégrations",
+        "agents": "Agents qui s’exécutent seuls",
+        "daily": "Nouvelles actions et nouveaux signaux chaque jour",
+        "weeklyAudit": "Audit hebdomadaire automatique"
+      },
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "invalidRight": "{right} : saisissez un nombre entier jusqu’à {max, number}.",
+      "notByHand": "Seuls les comptes Enterprise créés à la main ont ce réglage.",
+      "days": "Jours d’ouverture de l’essai",
+      "noEnd": "Sans fin",
+      "endsOn": "Se termine le {date}.",
+      "endedOn": "Terminé le {date}. Donnez plus de jours pour le rouvrir.",
+      "openedOn": "Le client l’a ouvert le {date}.",
+      "notOpened": "Compté à partir de la première connexion du client.",
+      "invalidDays": "Saisissez un nombre entier de jours jusqu’à {max, number}, ou laissez vide pour ne pas fixer de fin.",
+      "daysOver": "Ces jours sont déjà passés. Donnez-en plus, ou laissez vide pour ne pas fixer de fin."
+    },
     "log": {
+      "accessChanged": "Droits du compte passés de {from} à {to}",
+      "brandMovedOut": "{brand} transférée vers un autre compte",
+      "brandMovedIn": "{brand} reçue d’un autre compte",
       "title": "Modifications de l'équipe interne",
       "empty": "Aucune modification pour l'instant.",
       "assigned": "{plan} attribué (contrat), client Stripe {customer}",
@@ -32736,7 +32893,29 @@
       "pitchEnded": "Projet de pitch {brand} terminé",
       "pitchDeleted": "Projet de pitch {brand} supprimé",
       "planDefault": "la valeur du forfait",
+      "offerChanged": "Forfaits proposés : {plans}",
+      "offerNone": "Forfaits proposés retirés",
       "simulationChanged": "Prompts à simuler par mois changés de {from, plural, =-1 {la valeur du forfait} other {{from, number}}} à {to, plural, =-1 {la valeur du forfait} other {{to, number}}}"
+    },
+    "offer": {
+      "title": "Forfaits qu’il peut acheter",
+      "description": "Le client ne voit que les forfaits cochés ici, avant et après le paiement. Aucun autre forfait ni prix n’apparaît.",
+      "deal": "Accord sur mesure",
+      "none": "Aucun coché : le client ne voit aucun prix, seulement le lien pour nous contacter.",
+      "notSold": "Non vendu",
+      "platforms": "Plateformes d’IA",
+      "startTracking": "Démarrer le suivi dès le paiement",
+      "preview": "Voir l’écran de paiement",
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "invalidDeal": "L’accord doit avoir un nom, un prix mensuel ou annuel, des prompts, des marques et au moins une plateforme.",
+      "fields": {
+        "name": "Nom du forfait",
+        "monthlyUsd": "Prix mensuel ($)",
+        "yearlyUsd": "Prix annuel payé d’avance ($)",
+        "prompts": "Prompts",
+        "brands": "Marques"
+      }
     },
     "requestsLink": "Demandes",
     "requestsOpen": "Demandes ({count})",
@@ -37941,13 +38120,21 @@
   },
   "savedViews": {
     "label": "Vues",
-    "hint": "Ouvrir les filtres enregistrés",
     "opened": "Vue : {name}",
     "more": "Options de {name}",
     "loading": "Lecture de vos vues…",
     "unavailable": "Vos vues ne peuvent pas être lues pour le moment. Fermez ce menu et réessayez.",
-    "empty": "Aucune vue pour l’instant",
-    "emptyHint": "Choisissez vos filtres, puis Enregistrer la vue pour leur donner un nom. Ils se rouvrent en un clic.",
+    "ready": "Vues prêtes à l’emploi",
+    "removeReady": "Retirer de ma liste",
+    "restoreReady": "Rétablir les vues retirées",
+    "readyPrompts": {
+      "missing": "Prompts qui ne vous citent pas",
+      "buying": "Proches de l’achat, mais sans vous",
+      "late": "Cité après vos concurrents",
+      "sometimes": "Cité seulement parfois"
+    },
+    "pickFirst": "Pour enregistrer votre propre vue, choisissez d’abord un filtre.",
+    "current": "Sélection actuelle",
     "allPrompts": "Tous les prompts",
     "mine": "Les vôtres",
     "shared": "Tout le monde sur {brand}",
