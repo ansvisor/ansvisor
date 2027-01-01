@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 
 /**
- * What keeps a brand from being handed over: 00834 replaces 00830's function,
+ * What keeps a brand from being handed over: 00835 replaces 00830's function,
  * so it must keep each of its cases and add the simulation's. The last file
  * that replaces it decides.
  */

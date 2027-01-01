@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00834: a brand isn't handed over while a simulation is under way
+-- 00835: a brand isn't handed over while a simulation is under way
 -- ============================================================================
 -- move_brand_to_organization (00830) asks brand_work_running what keeps a
 -- brand busy. This is 00830's function with one case more: a customer
