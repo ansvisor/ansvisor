@@ -670,7 +670,8 @@
         "contentSuggestions": "Sugerencias de contenido",
         "contents": "Contenidos escritos",
         "audits": "Auditorías de página",
-        "chatQuestions": "Preguntas en Chat"
+        "chatQuestions": "Preguntas en Chat",
+        "simulatedPrompts": "Prompts simulados"
       }
     }
   },
@@ -32958,7 +32959,8 @@
         "contents": "Contenidos escritos",
         "audits": "Auditorías de páginas",
         "chatQuestions": "Preguntas en el chat",
-        "aiUsd": "Límite de coste de IA ($)"
+        "aiUsd": "Límite de coste de IA ($)",
+        "simulatedPrompts": "Prompts simulados"
       },
       "open": {
         "exports": "Descargas y exportaciones de datos",
@@ -32978,7 +32980,8 @@
       "openedOn": "El cliente la abrió el {date}.",
       "notOpened": "Se cuenta desde el primer inicio de sesión del cliente.",
       "invalidDays": "Introduzca un número entero de días de hasta {max, number}, o déjelo vacío para que no tenga fin.",
-      "daysOver": "Esos días ya han pasado. Dé más o déjelo vacío para que no tenga fin."
+      "daysOver": "Esos días ya han pasado. Dé más o déjelo vacío para que no tenga fin.",
+      "simulationAfter": "Los prompts simulados de la prueba terminan con ella. Después la cuenta tiene {count, number} de prueba, una sola vez. Para un número cada mes, elija «De pago» en «Prompts simulados»."
     },
     "log": {
       "accessChanged": "Se cambió lo que puede hacer la cuenta de {from} a {to}",
@@ -33067,7 +33070,8 @@
         "try": "{count, number} de prueba",
         "paying": "De pago",
         "free": "Gratis: 14 días",
-        "closed": "Cerrada"
+        "closed": "Cerrada",
+        "trial": "Derechos de prueba: {count, number}"
       },
       "inAll": "En total",
       "noteTrial": "En prueba: el número vale para toda la prueba, no por mes. Déjalo vacío para {count, number}.",
@@ -33078,7 +33082,8 @@
       "noteTry": "{count, number} prompts en total, una sola vez, no cada mes. Después hace falta un plan de pago. Si este cliente paga por factura, elija «De pago».",
       "notInDeal": "El acuerdo pagado no incluye la Simulación de clientes, por eso está cerrada.",
       "dealWithout": "El acuerdo pagado no indica cuántos prompts puede simular. Elija «De pago» e introduzca un número.",
-      "noteDeal": "El número del acuerdo pagado. Otra opción elegida aquí lo sustituye hasta que vuelva a elegir esta."
+      "noteDeal": "El número del acuerdo pagado. Otra opción elegida aquí lo sustituye hasta que vuelva a elegir esta.",
+      "noteRights": "Viene de los derechos de prueba de arriba: para toda la prueba, una sola vez. Otra opción elegida aquí lo sustituye hasta que vuelva a elegir esta."
     }
   },
   "staffTrackingHealth": {

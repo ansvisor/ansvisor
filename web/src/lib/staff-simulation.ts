@@ -6,6 +6,7 @@ import {
   ONCE_PROMPTS,
   planPrompts,
   simulationAccess,
+  trialPrompts,
   type AccessRow,
   type SimulationAccess,
 } from '@/lib/simulation/access';
@@ -27,6 +28,8 @@ export interface StaffSimulationState {
   planNumber: number;
   /** What its paid deal says, 0 for not included; null for no such number. */
   deal: number | null;
+  /** What the trial rights staff gave it say, for the whole trial; null without them. */
+  trial: number | null;
   /** It paid for a deal that says no number. */
   dealWithout: boolean;
   used: number;
@@ -81,6 +84,7 @@ export async function loadSimulationAllowance(id: string): Promise<StaffSimulati
     own: row && (byHand || !row.free_from) ? row.monthly_prompts : null,
     planNumber: access.kind === 'trial' ? ONCE_PROMPTS : planPrompts(org.data),
     deal,
+    trial: deal === null ? (trialPrompts(org.data)?.limit ?? null) : null,
     // A deal's purchase keeps its name; Starter's and Growth's have none.
     dealWithout: byHand && deal === null && Boolean(boughtOfferOf(org.data.plan_overrides)?.name),
     used: Number(used?.prompts ?? 0),

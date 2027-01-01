@@ -11,6 +11,8 @@ export const FREE_DAYS = 14;
 export const ONCE_PROMPTS = 10;
 /** What an account made by hand may simulate in all while staff said nothing of it. */
 export const TRY_PROMPTS = 5;
+/** What the trial rights staff give such an account hold, where they say no number. */
+export const TRIAL_PROMPTS = 20;
 const DAY_MS = 86_400_000;
 const EVER = '1970-01-01T00:00:00.000Z';
 
@@ -60,6 +62,24 @@ export function dealPrompts(org: Pick<AccessOrg, 'plan' | 'contract_plan' | 'pla
     : null;
 }
 
+/**
+ * The prompts of the trial staff gave an account made by hand, and since when
+ * they count (plan_overrides.trial, lib/account-trial.ts); null without one.
+ */
+export function trialPrompts(org: Pick<AccessOrg, 'plan' | 'contract_plan' | 'plan_overrides'>) {
+  const trial = madeByHand(org)
+    ? (org.plan_overrides as { trial?: { since?: string; simulatedPrompts?: unknown } } | null)
+        ?.trial
+    : null;
+  const from = Date.parse(trial?.since ?? '');
+  if (!Number.isFinite(from)) return null;
+  const number = trial?.simulatedPrompts;
+  return {
+    limit: Number.isInteger(number) && (number as number) >= 0 ? (number as number) : TRIAL_PROMPTS,
+    since: new Date(from).toISOString(),
+  };
+}
+
 export function simulationAccess(
   org: AccessOrg,
   own: AccessRow | null,
@@ -67,8 +87,10 @@ export function simulationAccess(
 ): SimulationAccess {
   if (madeByHand(org)) {
     const number = own ? own.monthly_prompts : dealPrompts(org);
-    if (number === null)
-      return { kind: 'try', open: true, limit: TRY_PROMPTS, since: EVER, endsAt: null };
+    if (number === null) {
+      const trial = trialPrompts(org) ?? { limit: TRY_PROMPTS, since: EVER };
+      if (trial.limit) return { kind: 'try', open: true, ...trial, endsAt: null };
+    }
     if (own?.free_from) {
       const from = Date.parse(own.free_from);
       const end = from + FREE_DAYS * DAY_MS;

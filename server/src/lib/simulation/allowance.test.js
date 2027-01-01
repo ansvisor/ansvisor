@@ -128,6 +128,32 @@ it("gives a paid deal's number a month, until staff set theirs or the deal ends"
   expect(simulationAccess({ ...paid(200), contract_plan: 'agency_10' }, null).limit).toBe(250);
 });
 
+it('gives the trial rights staff set 20, once, from when the trial started', () => {
+  const since = '2027-01-05T09:00:00.000Z';
+  const on = (trial, over = {}) => ({ ...byHand, plan_overrides: { trial, ...over } });
+  const once = { kind: 'try', open: true, since, endsAt: null };
+  // One from before this right existed has no number.
+  expect(simulationAccess(on({ since }), null)).toEqual({ ...once, limit: 20 });
+  expect(simulationAccess(on({ since, simulatedPrompts: 35 }), null)).toEqual({
+    ...once,
+    limit: 35,
+  });
+  expect(simulationAccess(on({ since, simulatedPrompts: 0 }), null)).toMatchObject({
+    kind: 'closed',
+    open: false,
+  });
+  // Staff's own number first, then a paid deal's.
+  const staffs = { monthly_prompts: 300, free_from: null };
+  expect(simulationAccess(on({ since }, { simulatedPrompts: 200 }), staffs).limit).toBe(300);
+  expect(simulationAccess(on({ since }, { simulatedPrompts: 200 }), null)).toMatchObject({
+    kind: 'plan',
+    limit: 200,
+  });
+  // No trial rights: the 5, and a plan or an agency contract has its own.
+  expect(simulationAccess(on(null), null).limit).toBe(5);
+  expect(simulationAccess({ ...on({ since }), contract_plan: 'agency_10' }, null).limit).toBe(250);
+});
+
 it('counts what it used this month before it paid for the deal', async () => {
   db.tables.organizations = [{ id: 'o1', ...byHand, plan_overrides: { simulatedPrompts: 20 } }];
   db.tables.simulation_allowances = [];

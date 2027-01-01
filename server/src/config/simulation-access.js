@@ -11,7 +11,9 @@ import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from './simulation-allowance.js'
  *    Paying: staff's number a month. Free: 14 days from when staff turned it
  *    on, with a number for all of them, which doesn't start again. Closed:
  *    staff's number is 0. One that paid for a deal has the deal's number a
- *    month instead, or is closed with 0, until staff set their own.
+ *    month instead, or is closed with 0, until staff set their own. One on
+ *    the trial rights staff gave it has their number, for the whole trial,
+ *    in place of the few to try it; 0 closes it.
  *  - A sign-up trial: a number for the whole trial, not the plan's a month.
  *  - Any other plan: its number a month, or staff's own.
  *
@@ -24,6 +26,8 @@ export const FREE_DAYS = 14;
 export const ONCE_PROMPTS = 10;
 /** What an account made by hand may simulate in all while staff said nothing of it. */
 export const TRY_PROMPTS = 5;
+/** What the trial rights staff give such an account hold, where they say no number. */
+export const TRIAL_PROMPTS = 20;
 const DAY_MS = 86_400_000;
 /** Since ever: a trial's prompts, or those to try it, are all it ever simulated. */
 const EVER = '1970-01-01T00:00:00.000Z';
@@ -46,6 +50,21 @@ export function dealPrompts(org) {
 }
 
 /**
+ * The prompts of the trial staff gave an account made by hand, and since when
+ * they count (plan_overrides.trial, lib/account-trial.js); null without one.
+ */
+export function trialPrompts(org) {
+  const trial = madeByHand(org) ? org.plan_overrides?.trial : null;
+  const from = Date.parse(trial?.since);
+  if (!Number.isFinite(from)) return null;
+  const number = trial.simulatedPrompts;
+  return {
+    limit: Number.isInteger(number) && number >= 0 ? number : TRIAL_PROMPTS,
+    since: new Date(from).toISOString(),
+  };
+}
+
+/**
  * @param {{ plan?: string | null, contract_plan?: string | null,
  *   subscription_status?: string | null, trial_without_card?: boolean | null,
  *   plan_overrides?: unknown } | null} org
@@ -56,8 +75,10 @@ export function dealPrompts(org) {
 export function simulationAccess(org, own, now = Date.now()) {
   if (madeByHand(org)) {
     const number = own ? own.monthly_prompts : dealPrompts(org);
-    if (number === null)
-      return { kind: 'try', open: true, limit: TRY_PROMPTS, since: EVER, endsAt: null };
+    if (number === null) {
+      const trial = trialPrompts(org) ?? { limit: TRY_PROMPTS, since: EVER };
+      if (trial.limit) return { kind: 'try', open: true, ...trial, endsAt: null };
+    }
     if (own?.free_from) {
       const from = Date.parse(own.free_from);
       const end = from + FREE_DAYS * DAY_MS;

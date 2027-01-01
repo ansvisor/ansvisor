@@ -670,7 +670,8 @@
         "contentSuggestions": "Sugestie treści",
         "contents": "Napisane treści",
         "audits": "Audyty stron",
-        "chatQuestions": "Pytania w Chacie"
+        "chatQuestions": "Pytania w Chacie",
+        "simulatedPrompts": "Symulowane prompty"
       }
     }
   },
@@ -32954,7 +32955,8 @@
         "contents": "Napisane treści",
         "audits": "Audyty stron",
         "chatQuestions": "Pytania w czacie",
-        "aiUsd": "Limit kosztów AI ($)"
+        "aiUsd": "Limit kosztów AI ($)",
+        "simulatedPrompts": "Symulowane prompty"
       },
       "open": {
         "exports": "Pobieranie i eksport danych",
@@ -32974,7 +32976,8 @@
       "openedOn": "Klient otworzył go {date}.",
       "notOpened": "Liczone od pierwszego logowania klienta.",
       "invalidDays": "Wpisz całkowitą liczbę dni do {max, number} albo zostaw puste, aby nie było końca.",
-      "daysOver": "Te dni już minęły. Daj więcej albo zostaw puste, aby nie było końca."
+      "daysOver": "Te dni już minęły. Daj więcej albo zostaw puste, aby nie było końca.",
+      "simulationAfter": "Symulowane prompty z okresu próbnego kończą się razem z nim. Potem konto ma jednorazowo na próbę: {count, number}. Aby dać liczbę co miesiąc, wybierz „Płacące” w karcie „Symulowane prompty”."
     },
     "log": {
       "accessChanged": "Zmieniono uprawnienia konta z {from} na {to}",
@@ -33063,7 +33066,8 @@
         "try": "Na próbę: {count, number}",
         "paying": "Płacące",
         "free": "Bezpłatnie: 14 dni",
-        "closed": "Zamknięta"
+        "closed": "Zamknięta",
+        "trial": "Limity próbne: {count, number}"
       },
       "inAll": "Łącznie",
       "noteTrial": "Okres próbny: liczba dotyczy całego okresu, nie miesiąca. Zostaw puste, aby użyć {count, number}.",
@@ -33074,7 +33078,8 @@
       "noteTry": "Łączna liczba promptów: {count, number}, jednorazowo, nie co miesiąc. Potem potrzebny jest płatny plan. Jeśli ten klient płaci fakturą, wybierz „Płacące”.",
       "notInDeal": "Opłacona umowa nie obejmuje Symulacji klientów, dlatego jest zamknięta.",
       "dealWithout": "Opłacona umowa nie określa, ile promptów można symulować. Wybierz „Płacące” i podaj liczbę.",
-      "noteDeal": "Liczba z opłaconej umowy. Inny wybór w tym miejscu zastępuje ją, dopóki nie wybierzesz jej ponownie."
+      "noteDeal": "Liczba z opłaconej umowy. Inny wybór w tym miejscu zastępuje ją, dopóki nie wybierzesz jej ponownie.",
+      "noteRights": "Z limitów próbnych powyżej: jednorazowo na cały okres próbny. Inny wybór w tym miejscu zastępuje tę liczbę, dopóki nie wybierzesz jej ponownie."
     }
   },
   "staffTrackingHealth": {

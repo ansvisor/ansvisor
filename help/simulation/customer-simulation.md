@@ -61,7 +61,7 @@ Your plan has a number of prompts to simulate each month, shared by all your bra
 
 One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. Running it again counts again. A prompt that gives no result isn't counted, so a simulation that stops halfway uses none. The number is apart from your AI usage.
 
-During a free trial the number is for the whole trial, not each month: you can simulate 10. Some accounts get 5 to try it, once.
+During a free trial the number is for the whole trial, not each month: you can simulate 10. Some accounts get a few to try it, once.
 
 You can't start more than is left. Pick fewer, wait for the day the count starts again, or ask for more. The ready lists tick no more than you have left.
 
@@ -69,7 +69,7 @@ You can't start more than is left. Pick fewer, wait for the day the count starts
 If we agreed a plan for your company, its card in **Settings › Billing** says how many prompts you can simulate a month, before you pay. The number opens once the payment is confirmed. Prompts you simulated earlier in the same month count as used. Without that line, the plan doesn't include Customer Simulation: write to us to add it. If the plan ends, its number ends with it.
 
 ## You've used your free prompts
-Some accounts can try Customer Simulation with 5 prompts. They are given once, not each month, and an own AI key doesn't add to them. The page shows how many are used. A prompt without a result isn't counted.
+Some accounts can try Customer Simulation with a few prompts: 5, or as many as **What I have left** says in an account we prepared for you. They are given once, not each month, and an own AI key doesn't add to them. The page shows how many are used. A prompt without a result isn't counted.
 
 Once they are used, no new simulation starts and the set-up can't be changed, here, in Chat or over MCP. To go on, you need to move to a paid plan: press **Contact us**, write how many prompts you'd like to simulate and press **Send**. We write back to the e-mail address you sign in with. If we already offered your account a plan, the button is **See your plan** and opens Billing. Your results stay: you can still read and download them, and try changes in **What if**.
 

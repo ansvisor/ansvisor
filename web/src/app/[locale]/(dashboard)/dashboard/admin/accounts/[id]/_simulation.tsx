@@ -15,18 +15,19 @@ import { MAX_WRITING, writingFromInput } from '@/lib/staff-prompt-writing';
 import type { StaffSimulationState } from '@/lib/staff-simulation';
 import { useUsd } from '../_usage';
 
-const TERMS = ['deal', 'try', 'paying', 'free', 'closed'] as const;
+const TERMS = ['deal', 'trial', 'try', 'paying', 'free', 'closed'] as const;
 type Terms = (typeof TERMS)[number];
 /** Without a number to enter. */
 const isSet = (terms: Terms) => terms !== 'paying' && terms !== 'free';
 /** What no number of staff's leaves it with. */
-const isLeft = (terms: Terms) => terms === 'deal' || terms === 'try';
+const isLeft = (terms: Terms) => terms === 'deal' || terms === 'trial' || terms === 'try';
 
 /**
  * The prompts the workspace may simulate (00823), whatever its plan. An
  * Enterprise account made by hand has a few to try it until it is said here
  * whether it pays or uses Ansvisor for free (00827). One that paid for a deal
- * has the deal's number in their place, until staff set another.
+ * has the deal's number in their place, and one on trial rights theirs, until
+ * staff set another.
  */
 export function SimulationCard({
   accountId,
@@ -40,11 +41,13 @@ export function SimulationCard({
   const router = useRouter();
   const usd = useUsd();
   const { byHand, kind, open, limit, own, planNumber, used, costUsd, resetsAt, endsAt } = state;
-  const { deal, dealWithout } = state;
+  const { deal, trial, dealWithout } = state;
   const byDeal = deal !== null && own === null;
-  const set: Terms = byDeal ? 'deal' : kind === 'plan' || kind === 'trial' ? 'paying' : kind;
-  // The deal's number stands where the prompts to try it do without one.
-  const choices = TERMS.filter((id) => id !== (deal === null ? 'deal' : 'try'));
+  // The deal's or the trial rights' number stands where the prompts to try it do without one.
+  const left = deal !== null ? 'deal' : trial !== null ? 'trial' : 'try';
+  const set: Terms =
+    byHand && own === null ? left : kind === 'plan' || kind === 'trial' ? 'paying' : kind;
+  const choices = TERMS.filter((id) => id === left || !isLeft(id));
   const [terms, setTerms] = useState<Terms>(set);
   const [number, setNumber] = useState(own?.toString() ?? '');
   const [saving, setSaving] = useState(false);
@@ -119,7 +122,7 @@ export function SimulationCard({
                 aria-pressed={terms === id}
                 onClick={() => pick(id)}
               >
-                {t(`term.${id}`, { count: id === 'deal' ? (deal ?? 0) : TRY_PROMPTS })}
+                {t(`term.${id}`, { count: deal ?? trial ?? TRY_PROMPTS })}
               </Button>
             ))}
           </div>
@@ -159,8 +162,8 @@ export function SimulationCard({
               ? t(set === 'free' && open ? 'noteFreeOn' : 'noteFree')
               : terms === 'try'
                 ? t('noteTry', { count: TRY_PROMPTS })
-                : terms === 'deal'
-                  ? t('noteDeal')
+                : terms === 'deal' || terms === 'trial'
+                  ? t(terms === 'deal' ? 'noteDeal' : 'noteRights')
                   : t(terms === 'closed' ? 'noteClosed' : 'notePaying')}
         </p>
       </CardContent>

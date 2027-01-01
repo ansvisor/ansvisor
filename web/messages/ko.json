@@ -670,7 +670,8 @@
         "contentSuggestions": "콘텐츠 제안",
         "contents": "작성한 콘텐츠",
         "audits": "페이지 감사",
-        "chatQuestions": "Chat 질문"
+        "chatQuestions": "Chat 질문",
+        "simulatedPrompts": "시뮬레이션하는 프롬프트"
       }
     }
   },
@@ -32935,7 +32936,8 @@
         "contents": "작성하는 콘텐츠",
         "audits": "페이지 감사",
         "chatQuestions": "채팅 질문",
-        "aiUsd": "AI 비용 한도($)"
+        "aiUsd": "AI 비용 한도($)",
+        "simulatedPrompts": "시뮬레이션하는 프롬프트"
       },
       "open": {
         "exports": "데이터 다운로드 및 내보내기",
@@ -32955,7 +32957,8 @@
       "openedOn": "고객이 {date}에 열었습니다.",
       "notOpened": "고객의 첫 로그인부터 계산합니다.",
       "invalidDays": "{max, number} 이하의 일수를 정수로 입력하거나, 종료를 두지 않으려면 비워 두세요.",
-      "daysOver": "그 기간은 이미 지났습니다. 일수를 늘리거나 비워 두어 종료를 없애세요."
+      "daysOver": "그 기간은 이미 지났습니다. 일수를 늘리거나 비워 두어 종료를 없애세요.",
+      "simulationAfter": "체험의 시뮬레이션 한도는 체험과 함께 끝납니다. 이후 계정에는 체험 {count, number}개가 한 번만 제공됩니다. 매달 개수를 주려면 ‘시뮬레이션한 Prompt’에서 ‘유료’를 선택하세요."
     },
     "log": {
       "accessChanged": "계정 권한을 {from}에서 {to}(으)로 변경",
@@ -33044,7 +33047,8 @@
         "try": "체험 {count, number}개",
         "paying": "유료",
         "free": "무료: 14일",
-        "closed": "닫힘"
+        "closed": "닫힘",
+        "trial": "체험 한도: {count, number}개"
       },
       "inAll": "총",
       "noteTrial": "체험 중: 월별이 아니라 체험 전체의 수입니다. 비워 두면 {count, number}개입니다.",
@@ -33055,7 +33059,8 @@
       "noteTry": "모두 프롬프트 {count, number}개이며 한 번만 제공되고 매달 다시 주어지지 않습니다. 이후에는 유료 플랜이 필요합니다. 이 고객이 청구서로 결제하면 ‘유료’를 선택하세요.",
       "notInDeal": "결제한 계약에 고객 시뮬레이션이 포함되지 않아 닫혀 있습니다.",
       "dealWithout": "결제한 계약에 시뮬레이션할 수 있는 프롬프트 수가 없습니다. ‘유료’를 선택하고 수를 입력하세요.",
-      "noteDeal": "결제한 계약의 수입니다. 여기서 다른 항목을 선택하면 이 항목을 다시 선택할 때까지 그것이 적용됩니다."
+      "noteDeal": "결제한 계약의 수입니다. 여기서 다른 항목을 선택하면 이 항목을 다시 선택할 때까지 그것이 적용됩니다.",
+      "noteRights": "위 체험 한도의 수입니다. 체험 전체에 한 번만 제공됩니다. 여기서 다른 항목을 선택하면 이 항목을 다시 선택할 때까지 그것이 적용됩니다."
     }
   },
   "staffTrackingHealth": {
