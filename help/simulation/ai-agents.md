@@ -40,7 +40,7 @@ Each task is tried 100 times, shared out between the agents you picked. Companie
 ## How many prompts does it use?
 One task counts as one prompt of the same monthly number that **People** uses. The last step says how many it will use before you start. A task without a result isn't counted, and a simulation that stops halfway uses none.
 
-If too many tasks give no result in a day, no new one starts until the next day.
+If too many tasks give no result in a day, no new one starts until the next day. The same goes for 30 days: once as many gave none as your monthly number, and at least 10, the page says on which day you can start again.
 
 ## Are these ChatGPT or Gemini?
 No. They are test agents that research the way ChatGPT or Gemini do: they search, open pages and compare. The real ones may search for other words, see other pages and choose differently.

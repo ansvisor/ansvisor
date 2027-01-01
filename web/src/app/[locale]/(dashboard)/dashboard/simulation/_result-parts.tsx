@@ -45,6 +45,25 @@ export function usePrice() {
   };
 }
 
+/**
+ * A brand's or a site's name on one line. A long one ends in "…" and is whole
+ * in its title, so the numbers beside it stay where they are.
+ */
+export function Name({ children, className }: { children: string; className?: string }) {
+  return (
+    <bdi title={children} className={cn('block min-w-0 truncate', className)}>
+      {children}
+    </bdi>
+  );
+}
+
+const SHORT = 32;
+/** The same for a name inside a sentence with a number. */
+export function shortName(name: string) {
+  const letters = [...name];
+  return letters.length > SHORT ? `${letters.slice(0, SHORT - 1).join('')}…` : name;
+}
+
 /** One card of the results. `image` names it in its picture's file name. */
 export function ResultCard({
   image,
@@ -97,14 +116,17 @@ export const BAR_LABEL = 'col-span-2 break-words @md:col-span-1';
 export function ShareBars({
   bars,
 }: {
-  bars: { id: string; label: string; share: number; own?: boolean }[];
+  /** `name`: the label is a brand's name. */
+  bars: { id: string; label: string; share: number; own?: boolean; name?: string }[];
 }) {
   const percent = usePercent();
   return (
     <ul className="@container space-y-2.5">
       {bars.map((bar) => (
         <li key={bar.id} className={BAR_ROW}>
-          <span className={cn(BAR_LABEL, bar.own && 'font-medium')}>{bar.label}</span>
+          <span className={cn(BAR_LABEL, bar.own && 'font-medium')}>
+            {bar.name ? <Name>{bar.name}</Name> : bar.label}
+          </span>
           <span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
             <span
               className={cn(
@@ -157,18 +179,13 @@ export function WholeBar({
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
         {parts.map((part) => (
-          <li key={part.id} className="flex min-w-0 items-center gap-2">
+          <li key={part.id} className="flex max-w-full min-w-0 items-center gap-2">
             <span aria-hidden className={cn('size-3 shrink-0 rounded-sm', part.color)} />
-            <span className={cn('min-w-0 break-words', part.id === 'own' && 'font-medium')}>
-              <bdi>{part.label}</bdi>
-              {part.note && (
-                <span className="text-[13px] font-normal text-muted-foreground">
-                  {' '}
-                  · {part.note}
-                </span>
-              )}
-            </span>
-            <span className="font-medium tabular-nums">{format.number(part.times)}</span>
+            <Name className={cn(part.id === 'own' && 'font-medium')}>{part.label}</Name>
+            {part.note && (
+              <span className="shrink-0 text-[13px] text-muted-foreground">· {part.note}</span>
+            )}
+            <span className="shrink-0 font-medium tabular-nums">{format.number(part.times)}</span>
           </li>
         ))}
       </ul>
