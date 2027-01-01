@@ -57,7 +57,9 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: db.writable }));
-vi.mock('@/lib/creators/youtube-channels', () => ({ videoChannels: async () => new Map() }));
+vi.mock('@/lib/creators/youtube-channels', () => ({
+  videoChannels: async () => ({ videos: new Map(), waiting: 0 }),
+}));
 
 const { joinCreator, setCreatorFollowed, updateCreator } = await import('./creators');
 

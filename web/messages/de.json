@@ -27093,6 +27093,10 @@
         "trial_tips": {
           "name": "Tipps zur Testversion",
           "description": "Einige E-Mails während Ihrer kostenlosen Testversion mit Ideen aus Ihren eigenen Daten, etwa Ihren 100 Prompt-Ideen."
+        },
+        "creators_week": {
+          "name": "Neues von Influencern, denen Sie folgen",
+          "description": "Personen und Communitys, denen Sie folgen und deren neuer Beitrag in KI-Antworten zitiert wurde. Montags."
         }
       },
       "links": {
@@ -37269,7 +37273,6 @@
       "contact": "Kontakt",
       "results": "Ergebnisse"
     },
-    "until": "Das Tracking ist aus, daher sehen Sie die 30 Tage bis zum {date}.",
     "loadFailed": "Influencer konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
     "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
@@ -37411,6 +37414,17 @@
       "after": "{days, plural, one {Der erste Tag danach} other {Die # Tage danach}}",
       "count": "{percent} % · {named} von {answers, plural, one {# Antwort} other {# Antworten}}",
       "note": "Verglichen werden dieselben Prompts. Ein Anstieg beweist nicht, dass der Beitrag ihn verursacht hat; er zeigt, was sich danach geändert hat."
+    },
+    "monday": {
+      "on": "Ihre Montags-E-Mail sagt Ihnen, wenn KI etwas Neues von jemandem zitiert, dem Sie folgen.",
+      "off": "Erhalten Sie montags eine E-Mail, wenn KI etwas Neues von jemandem zitiert, dem Sie folgen.",
+      "turnOn": "Einschalten",
+      "settings": "Benachrichtigungseinstellungen",
+      "saved": "Eingeschaltet. Es kommt mit Ihrer Montagsübersicht."
+    },
+    "naming": {
+      "text": "Bei {count, plural, one {# YouTube-Video} other {# YouTube-Videos}} wird der Kanal noch ermittelt. Bis dahin zählt jedes einzeln, die Zahlen können also sinken.",
+      "refresh": "Aktualisieren"
     }
   }
 }

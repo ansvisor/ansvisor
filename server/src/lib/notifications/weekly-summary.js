@@ -30,6 +30,7 @@ import {
 import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
 import { readGoal } from '../visibility-goal.js';
 import { readProvenWeek } from './proven-week.js';
+import { CREATORS_PATH, KIND as CREATORS_KIND, readCreatorsWeek } from './creators-week.js';
 import { SETUP_PATH, markSetupSent, setupLineFor } from './conversion-setup.js';
 import { LEDGER_PATH, readRevenueWeek, revenueLine } from './ai-revenue-week.js';
 import { changeLines } from './change-alerts-email.js';
@@ -45,6 +46,8 @@ import { readChanges } from './change-alerts-summary.js';
  *     with the change the impact ledger first proved that week (proven-week.js);
  *   * their due or late actions (due_actions);
  *   * the drafts in review (drafts_review);
+ *   * the people and communities the brand follows whose new piece AI cited
+ *     (creators_week; creators-week.js);
  *   * AI visits (traffic_digest) and the visibility score (daily_pulse), the
  *     Pulse's and the AI Traffic digest's Weekly choices, as before;
  *   * beside AI visits, for those who get them, what AI visitors brought that
@@ -92,6 +95,7 @@ const competitorUrl = (id) =>
 const draftsUrl = () => `${appOrigin()}/dashboard/content/library?tab=in_review`;
 const impactUrl = () => `${appOrigin()}/dashboard/reports/impact`;
 const setupUrl = () => `${appOrigin()}${SETUP_PATH}`;
+const creatorsUrl = () => `${appOrigin()}${CREATORS_PATH}`;
 const ledgerUrl = () => `${appOrigin()}${LEDGER_PATH}`;
 
 /** "2026-W48": the ISO week of `at` (UTC), a summary's key. */
@@ -121,7 +125,8 @@ export const hasNews = (s) =>
     s.due?.length ||
     s.drafts?.length ||
     s.week ||
-    s.proven
+    s.proven ||
+    s.creators?.length
   );
 
 /** The conversion set-up line shows: never beside the revenue line, which says a source is measuring. */
@@ -266,6 +271,17 @@ function blockOf(entry, t, locale) {
       link: { label: t('notifications.summary.setupOpen'), url: setupUrl() },
     });
   }
+  // Those the brand follows whose new piece AI cited (Influencers, 00838).
+  if (entry.creators?.length) {
+    const [first] = entry.creators;
+    lines.push({
+      text:
+        entry.creators.length === 1 && first.title
+          ? t('notifications.summary.creatorsTitle', { name: first.name, title: first.title })
+          : t('notifications.summary.creators', { names: peopleOf(entry.creators, locale) }),
+      link: { label: t('notifications.summary.creatorsOpen'), url: creatorsUrl() },
+    });
+  }
   if (entry.week) {
     const { completed, open } = entry.week;
     const items = weekParts(entry.week, locale).items;
@@ -281,6 +297,15 @@ function blockOf(entry, t, locale) {
     );
   }
   return brandBlock({ brand: entry.brand, tiles, next, lines });
+}
+
+/** The followed by name: "Ana, Bo and Cem +2". */
+const PEOPLE_NAMED = 3;
+function peopleOf(creators, locale) {
+  const names = creators.slice(0, PEOPLE_NAMED).map((c) => c.name);
+  const more = creators.length - names.length;
+  const list = new Intl.ListFormat(locale || undefined, { type: 'conjunction' }).format(names);
+  return more > 0 ? `${list} +${more}` : list;
 }
 
 /** The figures a goal's line is worth: too early or too few answers says nothing yet. */
@@ -391,7 +416,7 @@ function titleOf(entries, waiting, t, locale) {
 }
 
 /**
- * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, brandId?: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, revenue?: object|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, proven?: object|null, watchesWaiting?: boolean, setup?: { visits: number }|null }> }} what
+ * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, brandId?: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, revenue?: object|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, proven?: object|null, creators?: object[]|null, watchesWaiting?: boolean, setup?: { visits: number }|null }> }} what
  *   each brand with the sections this person gets; a missing one is left out,
  *   and so is a brand with none
  * @param {string} locale
@@ -590,10 +615,11 @@ export async function sendWeeklySummaries(now = new Date()) {
         .select('frequency, recipients, traffic_digest')
         .eq('brand_id', group.brandId)
         .maybeSingle();
-      const [dueChoices, draftChoices, weekChoices, team] = await Promise.all([
+      const [dueChoices, draftChoices, weekChoices, creatorChoices, team] = await Promise.all([
         brandAudience(group.organizationId, group.brandId, DUE_KIND),
         brandAudience(group.organizationId, group.brandId, DRAFTS_KIND),
         brandAudience(group.organizationId, group.brandId, WEEKLY_KIND),
+        brandAudience(group.organizationId, group.brandId, CREATORS_KIND),
         teamChoices(group.organizationId, group.brandId, settings),
       ]);
       const wants = (pick) => [...team.values()].some((choice) => pick(choice) === 'weekly');
@@ -650,6 +676,14 @@ export async function sendWeeklySummaries(now = new Date()) {
             group.brandId,
           )
         : null;
+      // Those it follows, read once and only when someone wants them.
+      const creators = [...creatorChoices.values()].includes('weekly')
+        ? await orNull(
+            () => readCreatorsWeek(group.brandId, range),
+            'followed creators',
+            group.brandId,
+          )
+        : null;
       // Brand access is the same for every kind: anyone in one map may see the brand.
       const brandSections = new Map();
       for (const id of weekChoices.keys()) {
@@ -668,6 +702,7 @@ export async function sendWeeklySummaries(now = new Date()) {
           drafts: draftChoices.get(id) === 'weekly' ? group.drafts : null,
           week: weekChoices.get(id) === 'weekly' ? week : null,
           proven: weekChoices.get(id) === 'weekly' ? proven : null,
+          creators: creatorChoices.get(id) === 'weekly' ? creators : null,
           watchesWaiting: dueChoices.get(id) === 'weekly' && draftChoices.get(id) === 'weekly',
           setup: null,
         };

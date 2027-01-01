@@ -60,12 +60,22 @@ export function CreatorsDiscover({
   // Who is cited in these days; someone only followed is under Following.
   const cited = useMemo(() => page.creators.filter((c) => c.answers > 0), [page]);
   const needle = query.trim().toLocaleLowerCase(locale);
-  const shown = cited.filter(
+  // The platforms' counts are of these, so a button's number is the rows it opens.
+  const matching = cited.filter(
     (c) =>
       PASSES[filter](c) &&
-      (channel === 'all' || c.channel === channel) &&
       (!needle || `${c.label} ${c.topic ?? ''}`.toLocaleLowerCase(locale).includes(needle)),
   );
+  const on = (id: CreatorChannelId) => matching.filter((c) => c.channel === id).length;
+  const shown = channel === 'all' ? matching : matching.filter((c) => c.channel === channel);
+  const has = (key: Filter) => key === 'all' || cited.some(PASSES[key]);
+  /** A filter with nobody on the picked platform goes back to every platform. */
+  const pickFilter = (key: Filter) => {
+    setFilter(key);
+    if (!cited.some((c) => PASSES[key](c) && c.channel === channel)) setChannel('all');
+  };
+  // With no days before to compare with, nobody can be rising.
+  const filters = FILTERS.filter((key) => key !== 'rising' || cited.some((c) => c.trend !== null));
   const rows = whole ? shown : shown.slice(0, SHOWN);
   const { open, more, none } = page.channels;
   const picked = more.find((c) => c.id === channel);
@@ -79,9 +89,10 @@ export function CreatorsDiscover({
             type="button"
             aria-pressed={filter === key}
             data-creator-figure={key}
-            onClick={() => setFilter(key)}
+            disabled={!has(key)}
+            onClick={() => pickFilter(key)}
             className={cn(
-              'rounded-xl border bg-card p-4 text-start hover:bg-muted/50',
+              'rounded-xl border bg-card p-4 text-start enabled:hover:bg-muted/50',
               filter === key && cn('border-transparent', GOLD_SELECTED),
             )}
           >
@@ -96,14 +107,16 @@ export function CreatorsDiscover({
       <section data-card="box" className="@container rounded-xl border bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b p-3" data-card-image="skip">
           <div role="group" aria-label={t('filters.label')} className="flex flex-wrap gap-1.5">
-            {FILTERS.map((key) => (
+            {filters.map((key) => (
               <Button
                 key={key}
                 size="sm"
                 variant="outline"
                 aria-pressed={filter === key}
                 className={cn(filter === key && GOLD_BUTTON)}
-                onClick={() => setFilter(key)}
+                disabled={!has(key)}
+                data-creator-filter={key}
+                onClick={() => pickFilter(key)}
               >
                 {t(`filters.${key}`)}
               </Button>
@@ -148,11 +161,12 @@ export function CreatorsDiscover({
               data-creator-channel={c.id}
               aria-pressed={channel === c.id}
               className={cn(channel === c.id && GOLD_BUTTON)}
+              disabled={channel !== c.id && on(c.id) === 0}
               onClick={() => setChannel(c.id)}
             >
               {c.name}
               <span className="font-normal text-muted-foreground tabular-nums">
-                {f.number(c.answers)}
+                {f.number(on(c.id))}
               </span>
             </Button>
           ))}
@@ -177,15 +191,16 @@ export function CreatorsDiscover({
                   type="button"
                   data-creator-channel={c.id}
                   aria-pressed={channel === c.id}
+                  disabled={channel !== c.id && on(c.id) === 0}
                   onClick={() => {
                     setChannel(c.id);
                     setMoreOpen(false);
                   }}
-                  className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-start text-sm hover:bg-muted"
+                  className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-start text-sm enabled:hover:bg-muted disabled:opacity-50"
                 >
                   {c.name}
                   <span className="flex items-center gap-2 text-muted-foreground tabular-nums">
-                    {f.number(c.answers)}
+                    {f.number(on(c.id))}
                     {channel === c.id && <Check className="size-4" aria-hidden />}
                   </span>
                 </button>

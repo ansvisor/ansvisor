@@ -1,12 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { CardImageScope } from '@/components/card-image';
 import { CreatorsDiscover } from '@/components/creators/discover';
-import { CreatorsBoard, CreatorsFollowing, CreatorsResults } from '@/components/creators/followed';
+import {
+  CreatorsBoard,
+  CreatorsFollowing,
+  CreatorsMonday,
+  CreatorsResults,
+} from '@/components/creators/followed';
 import type { CreatorActions } from '@/components/creators/parts';
 import { CreatorDialog } from '@/components/creators/person-dialog';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
@@ -24,6 +29,10 @@ import {
   type CreatorRow,
   type CreatorsPage,
 } from '@/lib/actions/creators';
+import {
+  getNotificationPreferences,
+  saveNotificationPreferences,
+} from '@/lib/actions/notification-preferences';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { getCreators } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -42,7 +51,6 @@ const accountOf = ({ key, label, url }: CreatorAccount): CreatorAccount => ({ ke
 export default function InfluencersPage() {
   const t = useTranslations('creators');
   const tActions = useTranslations('readOnly.actions');
-  const format = useFormatter();
   const errorText = useCaughtErrorText();
   const { guard } = useUpgradeGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
@@ -51,6 +59,7 @@ export default function InfluencersPage() {
   const [view, setView] = useState<View>('discover');
   const [read, setRead] = useState<{ brandId: string; page: CreatorsPage | null } | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
@@ -160,6 +169,29 @@ export default function InfluencersPage() {
         }
       : null;
 
+  /** The person's own e-mail choice, for this brand; their other choices stay as they are. */
+  const turnOnMonday = async () => {
+    if (!brandId) return;
+    try {
+      const { choices } = await getNotificationPreferences();
+      await saveNotificationPreferences({
+        ...choices,
+        brands: {
+          ...choices.brands,
+          [brandId]: { ...choices.brands[brandId], creators_week: 'weekly' },
+        },
+      });
+      setRead((now) =>
+        now?.page && now.brandId === brandId
+          ? { ...now, page: { ...now.page, monday: true } }
+          : now,
+      );
+      toast.success(t('monday.saved'));
+    } catch (err) {
+      toast.error(errorText(err, t('saveFailed')));
+    }
+  };
+
   const pick = (next: View) => {
     setView(next);
     writeUrlParams({ tab: next === 'discover' ? null : next });
@@ -176,16 +208,6 @@ export default function InfluencersPage() {
           </div>
         </HeaderWithAiUsage>
         {firstRun && <FirstRunEmptyState run={firstRun} />}
-        {page?.until && (
-          <p className="text-sm text-muted-foreground" data-slot="creators-until">
-            {t('until', {
-              date: format.dateTime(new Date(`${page.until}T12:00:00`), {
-                day: 'numeric',
-                month: 'long',
-              }),
-            })}
-          </p>
-        )}
         <Tabs value={view} onValueChange={(value) => pick(value as View)} className="gap-4">
           <TabsList>
             {VIEWS.map((key) => (
@@ -226,6 +248,29 @@ export default function InfluencersPage() {
           ) : (
             <>
               <TabsContent value="discover" className="space-y-4">
+                {page.naming > 0 && (
+                  <div
+                    data-slot="creators-naming"
+                    className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
+                  >
+                    <p className="min-w-48 flex-1">{t('naming.text', { count: page.naming })}</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={refreshing}
+                      onClick={() => {
+                        setRefreshing(true);
+                        void load(current.brandId).then((next) => {
+                          if (next.page)
+                            setRead((now) => (now?.brandId === next.brandId ? next : now));
+                          setRefreshing(false);
+                        });
+                      }}
+                    >
+                      {t('naming.refresh')}
+                    </Button>
+                  </div>
+                )}
                 {creators.length === 0 ? (
                   !firstRun && (
                     <div className="rounded-xl border bg-card p-8 text-center">
@@ -239,7 +284,10 @@ export default function InfluencersPage() {
                   <CreatorsDiscover key={brandId} page={page} actions={actions} onOpen={open} />
                 )}
               </TabsContent>
-              <TabsContent value="following">
+              <TabsContent value="following" className="space-y-2">
+                {page.monday !== null && followed.length > 0 && (
+                  <CreatorsMonday on={page.monday} onTurnOn={turnOnMonday} />
+                )}
                 <CreatorsFollowing creators={followed} onOpen={open} />
               </TabsContent>
               <TabsContent value="contact">

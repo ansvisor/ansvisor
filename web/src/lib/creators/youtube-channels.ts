@@ -90,6 +90,12 @@ async function resolve(ids: string[], until: number): Promise<Map<string, Found>
   return found;
 }
 
+export interface FoundChannels {
+  videos: VideoChannels;
+  /** Videos whose channel isn't known yet: each still stands as a post of its own. */
+  waiting: number;
+}
+
 /**
  * The channels of the videos these addresses show. `urls` are a brand's
  * stored citations, most cited first, already read under its access check.
@@ -97,10 +103,10 @@ async function resolve(ids: string[], until: number): Promise<Map<string, Found>
 export async function videoChannels(
   urls: string[],
   { ask }: { ask: boolean },
-): Promise<VideoChannels> {
+): Promise<FoundChannels> {
   const ids = [...new Set(urls.map(youtubeVideoId).filter((id): id is string => id !== null))];
   const known = new Map<string, Found>();
-  if (ids.length === 0) return known;
+  if (ids.length === 0) return { videos: known, waiting: 0 };
   const fresh = Date.now() - RETRY_DAYS * 86_400_000;
   const settled = new Set<string>();
   const chunks = Array.from({ length: Math.ceil(ids.length / READ_CHUNK) }, (_, i) =>
@@ -116,7 +122,7 @@ export async function videoChannels(
   );
   for (const { data, error } of reads) {
     // Without the table (an older database) the videos show under their own titles.
-    if (error) return known;
+    if (error) return { videos: known, waiting: 0 };
     for (const row of data ?? []) {
       const channel =
         row.channel_name && row.channel_url
@@ -127,10 +133,11 @@ export async function videoChannels(
     }
   }
   const missing = ids.filter((id) => !settled.has(id));
-  if (!ask || missing.length === 0) return known;
+  if (!ask || missing.length === 0) return { videos: known, waiting: missing.length };
   const now = await resolve(missing.slice(0, FIRST_BATCH), Date.now() + WAIT_MS);
   for (const [id, channel] of now) known.set(id, channel);
-  const later = missing.filter((id) => !now.has(id)).slice(0, LATER_BATCH);
+  const left = missing.filter((id) => !now.has(id));
+  const later = left.slice(0, LATER_BATCH);
   if (later.length > 0) after(() => resolve(later, Date.now() + 45_000).then(() => undefined));
-  return known;
+  return { videos: known, waiting: left.length };
 }

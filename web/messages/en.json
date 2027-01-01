@@ -27068,6 +27068,10 @@
         "trial_tips": {
           "name": "Trial tips",
           "description": "A few e-mails during your free trial with ideas from your own data, like your 100 prompt ideas."
+        },
+        "creators_week": {
+          "name": "New from influencers you follow",
+          "description": "The people and communities you follow whose new piece AI answers cited. Mondays."
         }
       },
       "links": {
@@ -37242,7 +37246,6 @@
       "contact": "Contact",
       "results": "Results"
     },
-    "until": "Tracking is off, so these are the 30 days up to {date}.",
     "loadFailed": "Couldn't load influencers.",
     "retry": "Try again",
     "saveFailed": "Couldn't save. Try again.",
@@ -37384,6 +37387,17 @@
       "after": "{days, plural, one {The first day after} other {The # days after}}",
       "count": "{percent}% · {named} of {answers, plural, one {# answer} other {# answers}}",
       "note": "The same prompts are compared. A rise doesn't prove the piece caused it; it shows what changed after it."
+    },
+    "monday": {
+      "on": "Your Monday e-mail tells you when AI cites something new by someone you follow.",
+      "off": "Get an e-mail on Mondays when AI cites something new by someone you follow.",
+      "turnOn": "Turn on",
+      "settings": "Notification settings",
+      "saved": "Turned on. It comes in your Monday summary."
+    },
+    "naming": {
+      "text": "We are still reading which channel {count, plural, one {# YouTube video belongs} other {# YouTube videos belong}} to. Until then each counts as one more, so the numbers can go down.",
+      "refresh": "Refresh"
     }
   }
 }

@@ -27081,6 +27081,10 @@
         "trial_tips": {
           "name": "Deneme ipuçları",
           "description": "Ücretsiz denemeniz sırasında kendi verilerinizden fikirler içeren birkaç e-posta; örneğin 100 Prompt fikriniz."
+        },
+        "creators_week": {
+          "name": "Takip ettiğiniz influencerlardan yeni",
+          "description": "Yeni içeriği AI cevaplarında kaynak gösterilen, takip ettiğiniz kişiler ve topluluklar. Pazartesi günleri."
         }
       },
       "links": {
@@ -37257,7 +37261,6 @@
       "contact": "İletişim",
       "results": "Sonuç"
     },
-    "until": "Takip kapalı olduğu için {date} gününe kadarki 30 gün gösteriliyor.",
     "loadFailed": "Influencerlar yüklenemedi.",
     "retry": "Tekrar dene",
     "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
@@ -37399,6 +37402,17 @@
       "after": "{days, plural, one {Sonraki ilk gün} other {Sonraki # gün}}",
       "count": "%{percent} · {answers} cevabın {named} tanesi",
       "note": "Aynı promptlar karşılaştırılır. Artış, içerikten geldiğinin kanıtı değildir; yayından sonra ne değiştiğini gösterir."
+    },
+    "monday": {
+      "on": "Takip ettiğiniz birinin yeni içeriği kaynak gösterilince pazartesi mailinizde görürsünüz.",
+      "off": "Takip ettiğiniz birinin yeni içeriği kaynak gösterilince pazartesi mailinizde haber verelim.",
+      "turnOn": "Haber ver",
+      "settings": "Bildirim ayarları",
+      "saved": "Açıldı. Pazartesi özetinizde gelecek."
+    },
+    "naming": {
+      "text": "{count, plural, one {# YouTube videosunun} other {# YouTube videosunun}} hangi kanala ait olduğu hâlâ okunuyor. O zamana kadar her biri ayrı sayılır; sayılar azalabilir.",
+      "refresh": "Yenile"
     }
   }
 }

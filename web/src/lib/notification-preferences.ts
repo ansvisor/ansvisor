@@ -48,6 +48,7 @@ export const NOTIFICATION_KINDS = [
   'trial_tips',
   'monthly_summary',
   'change_alerts',
+  'creators_week',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -184,6 +185,17 @@ export const NOTIFICATION_KIND_SPECS: readonly NotificationKindSpec[] = [
     group: 'content',
     options: DIGEST,
     labels: 'digest',
+    fallback: 'off',
+    brandScoped: true,
+    comingSoon: false,
+  },
+  {
+    // Influencers (00839): the followed whose new piece AI answers cited, in
+    // the Monday summary (server notifications/creators-week.js).
+    kind: 'creators_week',
+    group: 'content',
+    options: WEEKLY,
+    labels: 'weekly',
     fallback: 'off',
     brandScoped: true,
     comingSoon: false,

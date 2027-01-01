@@ -27037,6 +27037,10 @@
         "trial_tips": {
           "name": "试用提示",
           "description": "免费试用期间的几封电子邮件，包含基于您自己数据的建议，例如您的 100 个 Prompt 创意。"
+        },
+        "creators_week": {
+          "name": "您关注的网红的新内容",
+          "description": "您关注的人和社区中，有新内容被 AI 回答引用的。每周一发送。"
         }
       },
       "links": {
@@ -37213,7 +37217,6 @@
       "contact": "联系",
       "results": "结果"
     },
-    "until": "跟踪已关闭，因此显示截至 {date} 的 30 天数据。",
     "loadFailed": "无法加载达人。",
     "retry": "重试",
     "saveFailed": "无法保存。请重试。",
@@ -37355,6 +37358,17 @@
       "after": "{days, plural, other {发布后 # 天}}",
       "count": "{percent}% · {answers, plural, other {# 个回答}}中的 {named} 个",
       "note": "对比的是相同的 Prompt。上升并不能证明是该内容带来的，只说明发布之后发生了什么变化。"
+    },
+    "monday": {
+      "on": "当 AI 引用您关注的人的新内容时，周一邮件会告诉您。",
+      "off": "当 AI 引用您关注的人的新内容时，在周一通过邮件告诉您。",
+      "turnOn": "开启",
+      "settings": "通知设置",
+      "saved": "已开启，将随周一摘要一起发送。"
+    },
+    "naming": {
+      "text": "仍在确认 {count, plural, other {# 个 YouTube 视频}}属于哪个频道。在此之前每个视频单独计数，因此数字可能会减少。",
+      "refresh": "刷新"
     }
   }
 }

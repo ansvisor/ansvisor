@@ -264,7 +264,10 @@
           "reached": "Bereikt",
           "ended": "Tijd om"
         }
-      }
+      },
+      "creators": "Nieuw in AI-antwoorden van wie u volgt: {names}.",
+      "creatorsTitle": "Nieuw in AI-antwoorden van wie u volgt: {name}, ‘{title}’.",
+      "creatorsOpen": "Bekijk ze"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# sterke verandering} other {# sterke veranderingen}} in AI-antwoorden",

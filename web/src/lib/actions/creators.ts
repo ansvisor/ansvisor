@@ -32,6 +32,8 @@ import {
   type CreatorUrlRow,
 } from '@/lib/creators/group';
 import { videoChannels } from '@/lib/creators/youtube-channels';
+import { isCloud } from '@/config/plans';
+import { choiceFor, choicesFromRows } from '@/lib/notification-preferences';
 import { assertWritable } from '@/lib/subscription-guard';
 
 /**
@@ -92,8 +94,13 @@ export interface CreatorsPage {
   channels: { open: ChannelCount[]; more: ChannelCount[]; none: string[] };
   /** Admins and Managers follow and write; everyone else reads. */
   canEdit: boolean;
-  /** The last day of the 30, when it isn't today: the brand's tracking is off. */
-  until: string | null;
+  /** Videos whose channel isn't known yet: until it is, each counts as one more. */
+  naming: number;
+  /**
+   * Whether the person's Monday summary tells of the followed's new pieces;
+   * null where no such e-mail comes (the demo, a free trial).
+   */
+  monday: boolean | null;
 }
 
 interface StoredCreator {
@@ -234,18 +241,46 @@ function topRivals(stats: StatsRow | undefined, names: Map<string, string>) {
     .slice(0, 2);
 }
 
+/** The person's creators_week choice for the brand (Settings › Notifications), as CreatorsPage.monday. */
+async function mondayChoice(
+  supabase: Client,
+  brandId: string,
+  organizationId: string,
+): Promise<boolean | null> {
+  const [brand, organization, saved] = await Promise.all([
+    supabase.from('brands').select('is_demo').eq('id', brandId).maybeSingle(),
+    supabase
+      .from('organizations')
+      .select('subscription_status')
+      .eq('id', organizationId)
+      .maybeSingle(),
+    // Their own rows only, by the table's policy.
+    supabase
+      .from('notification_preferences')
+      .select('kind, brand_id, frequency')
+      .eq('organization_id', organizationId)
+      .eq('kind', 'creators_week'),
+  ]);
+  if (brand.error || brand.data?.is_demo !== false || organization.error || saved.error)
+    return null;
+  // The weekly summary goes to paying workspaces (server isSubscriptionPaid).
+  if (isCloud() && organization.data?.subscription_status !== 'active') return null;
+  return choiceFor(choicesFromRows(saved.data ?? []), 'creators_week', brandId) === 'weekly';
+}
+
 /** The Influencers page: the most cited people and communities, and those the team follows. */
 export async function getCreators(brandId: string): Promise<CreatorsPage> {
   const id = brandInput.parse(brandId);
-  const { supabase, role } = await signedIn();
+  const { supabase, role, organizationId } = await signedIn();
   const day = await lastDay(supabase, id);
   const from = shiftDay(day, 1 - WINDOW_DAYS);
-  const [rows, stored, names] = await Promise.all([
+  const [rows, stored, names, monday] = await Promise.all([
     citedRows(supabase, id, CREATOR_DOMAINS, from, shiftDay(from, -WINDOW_DAYS), day),
     storedCreators(supabase, id),
     brandNames(supabase, id),
+    mondayChoice(supabase, id, organizationId),
   ]);
-  const videos = await videoChannels(
+  const { videos, waiting } = await videoChannels(
     rows.filter((row) => row.answers > 0).map((row) => row.url),
     { ask: true },
   );
@@ -323,7 +358,8 @@ export async function getCreators(brandId: string): Promise<CreatorsPage> {
       ),
     ),
     canEdit: EDITORS.has(String(role)),
-    until: day === today() ? null : day,
+    naming: waiting,
+    monday,
   };
 
   function quiet(s: StoredCreator): CreatorRow[] {
@@ -427,7 +463,7 @@ async function oneCreator(
     from,
     day,
   );
-  const videos = await videoChannels(
+  const { videos } = await videoChannels(
     rows.map((row) => row.url),
     { ask: false },
   );

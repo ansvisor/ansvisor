@@ -17,11 +17,16 @@ const writes = vi.hoisted(() => ({
   updateCreator: vi.fn(),
   joinCreator: vi.fn(),
 }));
+const choices = vi.hoisted(() => ({
+  getNotificationPreferences: vi.fn(),
+  saveNotificationPreferences: vi.fn(),
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/visibility-reads', () => reads);
 vi.mock('@/lib/actions/creators', () => writes);
+vi.mock('@/lib/actions/notification-preferences', () => choices);
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => children,
@@ -86,7 +91,8 @@ const pageOf = (creators: CreatorRow[], over: Partial<CreatorsPage> = {}): Creat
     none: ['Twitch'],
   },
   canEdit: true,
-  until: null,
+  naming: 0,
+  monday: null,
   ...over,
 });
 
@@ -111,7 +117,7 @@ const listed = () =>
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/dashboard/influencers');
-  [...Object.values(reads), ...Object.values(writes)].forEach((fn) =>
+  [...Object.values(reads), ...Object.values(writes), ...Object.values(choices)].forEach((fn) =>
     fn.mockReset().mockResolvedValue(undefined),
   );
   Object.values(toast).forEach((fn) => fn.mockReset());
@@ -151,9 +157,25 @@ describe('Discover', () => {
     expect($('[data-creator-figure=gap]')!.textContent).toContain('1');
     await click($('[data-creator-figure=gap]'));
     expect(listed()).toEqual(['youtube:@daily']);
-    await click($('[data-creator-channel=reddit]'));
-    expect(listed()).toEqual([]);
-    expect(container.textContent).toContain('Nobody matches this filter.');
+    // The platforms count the people the filter finds; one with nobody can't be pressed.
+    const reddit = () => $<HTMLButtonElement>('[data-creator-channel=reddit]')!;
+    expect(reddit().textContent).toBe('Reddit0');
+    expect(reddit().disabled).toBe(true);
+    await click($('[data-creator-figure=all]'));
+    expect(reddit().textContent).toBe('Reddit1');
+    await click(reddit());
+    expect(listed()).toEqual(['reddit:r/coffee']);
+    // A filter with nobody on that platform goes back to all of them.
+    await click($('[data-creator-filter=gap]'));
+    expect(listed()).toEqual(['youtube:@daily']);
+    expect($<HTMLButtonElement>('[data-creator-filter=tells]')!.disabled).toBe(true);
+  });
+
+  it('has no Rising filter where there are no days before to compare with', async () => {
+    reads.getCreators.mockResolvedValueOnce(pageOf([row({ trend: null })]));
+    await render();
+    expect($('[data-creator-filter=gap]')).not.toBeNull();
+    expect($('[data-creator-filter=rising]')).toBeNull();
   });
 
   it('follows at once, and takes it back when it isn’t saved', async () => {
@@ -191,6 +213,42 @@ describe('Discover', () => {
     reads.getCreators.mockRejectedValueOnce(new Error('down'));
     await render();
     expect($('[role=alert]')!.textContent).toContain("Couldn't load influencers.");
+  });
+});
+
+describe('the Monday summary and the channel names', () => {
+  const star = row({ follow: { stage: 'following', note: '', liveOn: null } });
+  const following = () =>
+    window.history.replaceState(null, '', '/dashboard/influencers?tab=following');
+
+  it('turns the line on for this brand, keeping the person’s other choices', async () => {
+    following();
+    reads.getCreators.mockResolvedValue(pageOf([star], { monday: false }));
+    choices.getNotificationPreferences.mockResolvedValue({
+      choices: { all: { ai_usage: 'on' }, brands: { b1: { due_actions: 'weekly' } } },
+    });
+    await render();
+    await click($('[data-creators-monday-on]'));
+    expect(choices.saveNotificationPreferences).toHaveBeenCalledWith({
+      all: { ai_usage: 'on' },
+      brands: { b1: { due_actions: 'weekly', creators_week: 'weekly' } },
+    });
+    expect($('[data-slot=creators-monday] a')!.getAttribute('href')).toContain('tab=notifications');
+  });
+
+  it('isn’t offered where no such e-mail comes', async () => {
+    following();
+    reads.getCreators.mockResolvedValue(pageOf([star]));
+    await render();
+    expect($('[data-slot=creators-monday]')).toBeNull();
+  });
+
+  it('says the numbers can go down while channels are being read', async () => {
+    reads.getCreators.mockResolvedValueOnce(pageOf([row({})], { naming: 12 }));
+    await render();
+    expect($('[data-slot=creators-naming]')!.textContent).toContain('12 YouTube videos belong');
+    await click(button('Refresh'));
+    expect($('[data-slot=creators-naming]')).toBeNull();
   });
 });
 
