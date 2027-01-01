@@ -179,6 +179,36 @@ describe('ourTurn', () => {
     expect(onLine.mock.calls).toEqual([[true], [false]]);
   });
 
+  it('tells it too when each try is put off for less than that', async () => {
+    rpc.mockImplementation(give(1));
+    const onLine = vi.fn();
+    const until = Date.now() + 20_000;
+    const work = forBrand({ brandId: 'b1', onLine }, () =>
+      ourTurn(async () => {
+        await wait(200);
+        if (Date.now() < until) throw failed(429, '2');
+        await wait(5_000);
+      }),
+    );
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(onLine.mock.calls).toEqual([[true]]);
+    await vi.advanceTimersByTimeAsync(30_000);
+    await work;
+    expect(onLine.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('doesn’t take a long call for a wait', async () => {
+    rpc.mockImplementation(give(1));
+    const onLine = vi.fn();
+    const work = forBrand({ brandId: 'b1', onLine }, async () => {
+      await ourTurn(() => wait(9_000));
+      await ourTurn(() => wait(9_000));
+    });
+    await vi.advanceTimersByTimeAsync(25_000);
+    await work;
+    expect(onLine).not.toHaveBeenCalled();
+  });
+
   it("is soon over for what a person waits for, and never touches a workspace's own key", async () => {
     rpc.mockImplementation(give(0));
     const call = forBrand({ brandId: 'b2', longestMs: 15_000 }, () => ourTurn(async () => 'ok'));

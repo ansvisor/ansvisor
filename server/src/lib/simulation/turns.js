@@ -162,12 +162,15 @@ export function makeLine(
   /** Makes one call in its turn, as often as the provider puts it off. */
   return async function inLine(of, ask, { longest = Infinity, watch, putOffBy = busyOf } = {}) {
     const since = now();
+    // Put off once, it waits until it is answered, through each further try.
+    let putBack = false;
     watch?.waits(1);
     try {
       for (;;) {
         await turn(of, since, longest);
         const brand = brandOf(of);
-        watch?.goes(1);
+        const counts = !putBack;
+        if (counts) watch?.goes(1);
         let busy = null;
         try {
           const answer = await ask();
@@ -176,6 +179,7 @@ export function makeLine(
         } catch (err) {
           busy = putOffBy(err);
           if (!busy) throw err;
+          putBack = true;
           // Several put off together are one.
           if (busy.seconds === null && now() >= heldUntil) putOff += 1;
           const back = BACK_OFF_S[Math.min(Math.max(putOff, 1), BACK_OFF_S.length) - 1];
@@ -184,7 +188,7 @@ export function makeLine(
           heldUntil = Math.max(heldUntil, now() + seconds * 1000);
         } finally {
           brand.running -= 1;
-          watch?.goes(-1);
+          if (counts) watch?.goes(-1);
           // Put off, it is in the line again at once, and the look comes with that.
           if (!busy) {
             brand.heardAt = now();
@@ -245,18 +249,18 @@ const scope = new AsyncLocalStorage();
 
 /**
  * Tells `onLine` when a run starts only to wait, and when its calls come back
- * again. `goes` is how many are under way, `waits` how many aren't done.
+ * again. `goes` is how many are under way, `waits` how many aren't done. The
+ * wait goes on through a try that is put off: only an answer ends it.
  */
 function watchOf(onLine) {
-  let [under, open, timer, shown] = [0, 0, null, false];
+  let [under, open, since, timer, shown] = [0, 0, null, null, false];
   const look = () => {
-    const idle = open > 0 && under === 0;
-    if (!idle) clearTimeout(timer);
-    if (!idle) timer = null;
-    else if (!timer && !shown) {
-      timer = setTimeout(() => onLine((shown = true)), SHOWN_AFTER_MS);
-      timer.unref?.();
-    }
+    clearTimeout(timer);
+    if (!open || under || shown) return;
+    since ??= Date.now();
+    const left = Math.max(0, since + SHOWN_AFTER_MS - Date.now());
+    timer = setTimeout(() => onLine((shown = true)), left);
+    timer.unref?.();
   };
   return {
     goes(n) {
@@ -265,8 +269,11 @@ function watchOf(onLine) {
     },
     waits(n) {
       open += n;
-      // One came back: one put off still waits.
-      if (n < 0 && shown) onLine((shown = false));
+      if (n < 0) {
+        // One came back: one put off still waits.
+        since = null;
+        if (shown) onLine((shown = false));
+      }
       look();
     },
   };
