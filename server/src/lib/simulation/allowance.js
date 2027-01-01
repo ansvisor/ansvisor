@@ -12,6 +12,10 @@ import { readAccess } from './access.js';
  * brands share the number. One that gave no result isn't counted, so a run
  * that failed uses none.
  *
+ * Packs bought on top (00837) go after the plan's own number, the one ending
+ * soonest first. The database works out what a run took from where, and gives
+ * back what had no result.
+ *
  * A month is the plan's billing month (quotaPeriodStart). A free account's, a
  * trial's and an account made by hand's number is for once instead (access.js). Self-hosted has no
  * allowance and counts nothing.
@@ -33,25 +37,31 @@ async function countOf(db, orgId) {
  * What the screens show: null without an allowance, else the count. `once` for
  * a number that doesn't start again: then `resetsAt` is null. `trying` for the
  * few prompts to try it: once they are used it takes a paid plan to go on.
+ * `left` is all that is left, `packs` what of it bought packs hold.
  */
 export async function readAllowance(orgId, { db = supabaseAdmin } = {}) {
   if (!isCloud()) return null;
   const { kind, limit, since, once, endsAt } = await countOf(db, orgId);
-  const [row] = must(
-    await db.rpc('simulation_prompts_used', {
+  const [usage, bought] = await Promise.all([
+    db.rpc('simulation_prompts_used', {
       p_organization_id: orgId,
       p_since: since.toISOString(),
     }),
-    'usage read',
-  );
+    db.rpc('simulation_packs_left', { p_organization_id: orgId }),
+  ]);
+  const [row] = must(usage, 'usage read');
   const used = Number(row?.prompts ?? 0);
+  const packs = must(bought, 'packs read').filter((p) => p.prompts_left > 0);
+  const inPacks = packs.reduce((sum, p) => sum + p.prompts_left, 0);
   return {
     limit,
     used,
-    left: Math.max(0, limit - used),
+    left: Math.max(0, limit - used) + inPacks,
     resetsAt: once ? null : shiftMonthClamped(since, 1).toISOString(),
     ...(once && { once, endsAt }),
     ...(kind === 'try' && { trying: true }),
+    // The first ends soonest; `until` is that one's day.
+    ...(inPacks > 0 && { packs: { left: inPacks, until: packs[0].expires_at } }),
   };
 }
 
@@ -73,7 +83,7 @@ export async function assertNotUsedUp(orgId, { db = supabaseAdmin } = {}) {
   );
 }
 
-/** Holds a run's prompts before it is made; false when fewer are left. */
+/** Holds a run's prompts before it is made, the month's first and then packs'; false when fewer are left. */
 export async function holdPrompts({ orgId, brandId, runId, prompts }, { db = supabaseAdmin } = {}) {
   if (!isCloud()) return true;
   const { open, limit, since } = await countOf(db, orgId);

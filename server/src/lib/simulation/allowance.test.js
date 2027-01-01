@@ -14,6 +14,9 @@ const { FREE_DAYS, planPrompts, simulationAccess } =
 const { assertOpen } = await import('./access.js');
 
 let db;
+/** What the count or the hold was last asked with; packs are read beside it. */
+const lastCounted = () =>
+  db.rpc.mock.calls.filter(([name]) => name !== 'simulation_packs_left').at(-1)[1];
 beforeEach(() => {
   cloud.on = true;
   db = memoryDb({
@@ -46,6 +49,32 @@ it("counts the month against the plan's number, or staff's own, more or less", a
   });
   db.tables.simulation_allowances = [{ organization_id: 'o1', monthly_prompts: 100 }];
   expect(await readAllowance('o1', { db })).toMatchObject({ limit: 100, left: 0 });
+});
+
+it('adds what bought packs hold, and says when the first of them ends', async () => {
+  const packs = [
+    { pack_id: 'p0', prompts_left: 0, expires_at: '2027-01-20T00:00:00+00:00' },
+    { pack_id: 'p1', prompts_left: 12, expires_at: '2027-02-01T00:00:00+00:00' },
+    { pack_id: 'p2', prompts_left: 250, expires_at: '2027-09-01T00:00:00+00:00' },
+  ];
+  db.rpc.mockImplementation(async (name) => ({
+    data: name === 'simulation_packs_left' ? packs : [{ prompts: '250' }],
+    error: null,
+  }));
+  expect(await readAllowance('o1', { db })).toMatchObject({
+    limit: 250,
+    used: 250,
+    left: 262,
+    packs: { left: 262, until: '2027-02-01T00:00:00+00:00' },
+  });
+  expect(db.rpc).toHaveBeenCalledWith('simulation_packs_left', { p_organization_id: 'o1' });
+  // A read that failed never counts as no packs.
+  db.rpc.mockImplementation(async (name) =>
+    name === 'simulation_packs_left'
+      ? { data: null, error: { message: 'down' } }
+      : { data: [{ prompts: '250' }], error: null },
+  );
+  await expect(readAllowance('o1', { db })).rejects.toThrow('down');
 });
 
 it('holds a run’s prompts against that number', async () => {
@@ -186,10 +215,10 @@ it("doesn't start a free account's number again with the month", async () => {
     once: true,
     endsAt: new Date(Date.parse(from) + FREE_DAYS * DAY).toISOString(),
   });
-  expect(db.rpc.mock.lastCall[1].p_since).toBe(from);
+  expect(lastCounted().p_since).toBe(from);
   db.rpc.mockResolvedValue({ data: true, error: null });
   await holdPrompts({ orgId: 'o1', brandId: 'b1', runId: 'r3', prompts: 1 }, { db });
-  expect(db.rpc.mock.lastCall[1]).toMatchObject({ p_since: from, p_limit: 10 });
+  expect(lastCounted()).toMatchObject({ p_since: from, p_limit: 10 });
 });
 
 it('gives the 5 once: used, they stop what starts or is saved, in any month', async () => {
@@ -213,14 +242,14 @@ it('gives the 5 once: used, they stop what starts or is saved, in any month', as
     message: expect.stringContaining('paid plan'),
   });
   // All it ever simulated counts, not this month's.
-  expect(db.rpc.mock.lastCall[1].p_since).toMatch(/^1970/);
+  expect(lastCounted().p_since).toMatch(/^1970/);
   // Its results stay open, and a start can hold no more.
   await expect(assertOpen('o1', { db })).resolves.toBeUndefined();
   db.rpc.mockResolvedValue({ data: false, error: null });
   const run = { orgId: 'o1', brandId: 'b1', runId: 'r3', prompts: 1 };
   expect(await holdPrompts(run, { db })).toBe(false);
-  expect(db.rpc.mock.lastCall[1]).toMatchObject({ p_limit: 5 });
-  expect(db.rpc.mock.lastCall[1].p_since).toMatch(/^1970/);
+  expect(lastCounted()).toMatchObject({ p_limit: 5 });
+  expect(lastCounted().p_since).toMatch(/^1970/);
 
   // What staff say comes before the 5.
   used('5');
