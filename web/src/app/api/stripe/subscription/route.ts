@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe, priceIdFor } from '@/lib/stripe';
 import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
 import { periodEndIso } from '@/lib/billing/period-end';
+import { buysFromOffer, offerOnly } from '@/lib/billing/offer-purchase';
 import { planChange, type BillingInterval } from '@/lib/billing/plan-purchase';
 import { planRequestSchema } from '@/lib/billing/plan-request';
 import { planItemOf } from '@/lib/billing/add-ons';
@@ -247,6 +248,9 @@ export async function PATCH(req: NextRequest) {
         currentPeriodEnd: periodEndIso(updated),
       });
     }
+
+    // An account staff offer its own plans changes them with us, not here.
+    if (await buysFromOffer(org.id as string)) return offerOnly();
 
     const currentSub = (await stripe.subscriptions.retrieve(subscriptionId, {
       expand: ['discounts'],
