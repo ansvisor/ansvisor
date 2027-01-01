@@ -25315,7 +25315,9 @@
           "empty": "Nothing you could write on your page would change this result.",
           "older": "This result was made by an older version. Simulate the task again to see what to change.",
           "see": "See suggestions",
-          "together": "On its own it changes nothing. It helps together with the others here."
+          "together": "On its own it changes nothing. It helps together with the others here.",
+          "open": "Open action",
+          "openOne": "Open action: {name}"
         },
         "changes": {
           "open": "Let agents open your page",

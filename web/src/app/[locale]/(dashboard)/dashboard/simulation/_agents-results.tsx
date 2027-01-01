@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAgentResult } from '@/lib/actions/simulation-agents';
+import { viewerTimeZone } from '@/lib/time-zone';
 import {
   weakestFirst,
   type AgentResult,
@@ -90,6 +91,8 @@ export function AgentResultsView({
   const [behaviour, setBehaviour] = useState('*');
   const [picked, setPicked] = useState<string | null>(null);
   const task = tasks.find((one) => one.id === picked) ?? weakestFirst(tasks)[0];
+  /** The actions made of suggestions, by task and suggestion: kept while the page is open. */
+  const [made, setMade] = useState<Readonly<Record<string, string>>>({});
   const { result, retry } = useAgentResult(brandId, task);
 
   const runItems = runs.map((one) => ({
@@ -97,6 +100,8 @@ export function AgentResultsView({
     label: `${format.dateTime(new Date(one.finished_at), {
       dateStyle: 'medium',
       timeStyle: 'short',
+      // Two runs of one day are told apart by the clock on the person's wall.
+      timeZone: viewerTimeZone(),
     })} · ${t('tasks.count', { count: one.tasks_total })}`,
   }));
   const toTop = () => window.scrollTo?.({ top: 0 });
@@ -164,6 +169,7 @@ export function AgentResultsView({
           id={task.id}
           onPick={setPicked}
           platforms={false}
+          scope={false}
         />
       )}
       {!task.found ? (
@@ -196,7 +202,12 @@ export function AgentResultsView({
           onSuggestions={() => openPart('suggestions')}
         />
       ) : part === 'suggestions' ? (
-        <AgentSuggestions brandId={brandId} result={result} />
+        <AgentSuggestions
+          brandId={brandId}
+          result={result}
+          made={made}
+          onMade={(key, actionId) => setMade((was) => ({ ...was, [key]: actionId }))}
+        />
       ) : part === 'whatIf' ? (
         <AgentWhatIfView key={result.id} brandId={brandId} result={result} />
       ) : (

@@ -25340,7 +25340,9 @@
           "empty": "Rien de ce que vous pourriez écrire sur votre page ne changerait ce résultat.",
           "older": "Ce résultat vient d'une ancienne version. Simulez à nouveau la tâche pour voir quoi changer.",
           "see": "Voir les suggestions",
-          "together": "Seul, cela ne change rien. C’est utile avec les autres points de la liste."
+          "together": "Seul, cela ne change rien. C’est utile avec les autres points de la liste.",
+          "open": "Ouvrir l’action",
+          "openOne": "Ouvrir l’action : {name}"
         },
         "changes": {
           "open": "Que les agents puissent ouvrir votre page",

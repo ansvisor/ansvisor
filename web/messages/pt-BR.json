@@ -25338,7 +25338,9 @@
           "empty": "Nada que você possa escrever na sua página mudaria este resultado.",
           "older": "Este resultado foi feito em uma versão anterior. Simule a tarefa de novo para ver o que mudar.",
           "see": "Ver sugestões",
-          "together": "Sozinho não muda nada. Ajuda junto com os outros itens daqui."
+          "together": "Sozinho não muda nada. Ajuda junto com os outros itens daqui.",
+          "open": "Abrir a ação",
+          "openOne": "Abrir a ação: {name}"
         },
         "changes": {
           "open": "Que os agentes consigam abrir sua página",

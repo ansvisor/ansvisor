@@ -45,10 +45,16 @@ it('are offered only with both switches on, and a start always asks', async () =
 });
 
 it('names the tasks, their countries and what they use on the card', async () => {
-  expect(await card()).toBe('“Find winter boots.” · Uses 1 prompt of 5 left');
+  expect(await card()).toBe('Uses 1 prompt of 5 left · “Find winter boots.”');
   expect(await card({ tasks: [{ ...input.tasks[0], country: 'TR' }] })).toBe(
-    '“Find winter boots.” · Türkiye · Uses 1 prompt of 5 left',
+    'Uses 1 prompt of 5 left · “Find winter boots.” · Türkiye',
   );
+  // The conditions are the fields' own, whatever the text says.
+  const strict = { ...input.tasks[0], goal: 'buy', budget: 3000, days: 6, place: 'Ankara' };
+  expect(await card({ tasks: [strict] })).toBe(
+    'Uses 1 prompt of 5 left · “Find winter boots.” (Buy · At most 3,000 TRY · Within 6 days · Ankara)',
+  );
+  expect(await card({ tasks: Array(7).fill(strict) })).toContain('Ankara) +2');
   setup.mockResolvedValue(read(0));
   expect(await card()).toContain("0 left: it won't start");
   setup.mockRejectedValue(new Error('down'));

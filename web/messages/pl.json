@@ -25330,7 +25330,9 @@
           "empty": "Nic, co można dopisać na Twojej stronie, nie zmieniłoby tego wyniku.",
           "older": "Ten wynik powstał w starszej wersji. Zasymuluj zadanie ponownie, aby zobaczyć, co zmienić.",
           "see": "Zobacz sugestie",
-          "together": "Samo niczego nie zmieni. Pomaga razem z pozostałymi na tej liście."
+          "together": "Samo niczego nie zmieni. Pomaga razem z pozostałymi na tej liście.",
+          "open": "Otwórz działanie",
+          "openOne": "Otwórz działanie: {name}"
         },
         "changes": {
           "open": "Możliwość otwarcia Twojej strony przez agentów",

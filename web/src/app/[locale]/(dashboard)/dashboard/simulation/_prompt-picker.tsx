@@ -34,6 +34,7 @@ export function PromptPicker({
   id,
   onPick,
   platforms = true,
+  scope = true,
 }: {
   prompts: PickedPrompt[];
   /** The result picked: one prompt on one platform. */
@@ -41,6 +42,8 @@ export function PromptPicker({
   onPick: (id: string) => void;
   /** Off where the platforms are read together. */
   platforms?: boolean;
+  /** Off where the topic is only the list's own heading. */
+  scope?: boolean;
 }) {
   const t = useTranslations('simulation.results');
   const tAll = useTranslations('simulation');
@@ -149,11 +152,13 @@ export function PromptPicker({
           <ComboboxEmpty>{tAll('prompts.none')}</ComboboxEmpty>
         </ComboboxContent>
       </Combobox>
-      <PromptScope
-        topic={prompt.topic}
-        regions={prompt.regions}
-        more={prompt.stage ? [t(`stages.${prompt.stage}`)] : []}
-      />
+      {scope && (
+        <PromptScope
+          topic={prompt.topic}
+          regions={prompt.regions}
+          more={prompt.stage ? [t(`stages.${prompt.stage}`)] : []}
+        />
+      )}
       {platforms && (
         <div className="flex flex-wrap gap-2">
           {orderPlatforms(Object.keys(prompt.platforms)).map((key) => (

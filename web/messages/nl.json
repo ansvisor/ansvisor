@@ -25336,7 +25336,9 @@
           "empty": "Niets wat u op uw pagina kunt schrijven, zou dit resultaat veranderen.",
           "older": "Dit resultaat is met een oudere versie gemaakt. Simuleer de taak opnieuw om te zien wat u kunt veranderen.",
           "see": "Bekijk suggesties",
-          "together": "Op zichzelf verandert het niets. Het helpt samen met de andere punten hier."
+          "together": "Op zichzelf verandert het niets. Het helpt samen met de andere punten hier.",
+          "open": "Actie openen",
+          "openOne": "Actie openen: {name}"
         },
         "changes": {
           "open": "Dat agents uw pagina kunnen openen",

@@ -78,7 +78,12 @@ export function unmetText(
 export const conditionsText = (
   t: SimulationText,
   { number }: Pick<Numbers, 'number'>,
-  { budget, days, place, currency }: AgentResult['task'],
+  {
+    budget,
+    days,
+    place,
+    currency,
+  }: Pick<AgentResult['task'], 'budget' | 'days' | 'place' | 'currency'>,
 ): string =>
   [
     budget &&

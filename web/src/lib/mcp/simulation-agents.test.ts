@@ -255,6 +255,8 @@ it('starts nothing at first, then exactly the tasks the code is for', async () =
     started: false,
     uses: 1,
     this_month: { left: 5 },
+    // Where it would search, though nobody named a country.
+    tasks: [{ text: 'Order boots', country: 'DE' }],
     confirmation_code: expect.any(String),
   });
   const given = await code();
@@ -277,7 +279,7 @@ it('starts nothing at first, then exactly the tasks the code is for', async () =
     started: true,
     run_id: 'new',
   });
-  expect(JSON.parse(starts()[0][1].body)).toEqual({ tasks });
+  expect(JSON.parse(starts()[0][1].body)).toEqual({ tasks: [{ ...tasks[0], country: 'DE' }] });
 });
 
 it('gives no code for what could not start', async () => {

@@ -36,6 +36,7 @@ function Item({
   page,
   effect,
   onAdd,
+  actionId,
 }: {
   verb: string;
   title: string;
@@ -44,6 +45,8 @@ function Item({
   effect?: (typeof EFFECTS)[keyof typeof EFFECTS];
   /** Null for who can't add to the Action Center. */
   onAdd: (() => void) | null;
+  /** The action made of it. */
+  actionId?: string;
 }) {
   const t = useTranslations('simulation');
   return (
@@ -64,7 +67,17 @@ function Item({
       </div>
       <div className="flex items-center gap-2">
         {effect && <Chip tone={TONES[effect]}>{t(`jobs.effect.${effect}`)}</Chip>}
-        {onAdd && (
+        {onAdd && actionId && (
+          <Link
+            href={`/dashboard/action-center/actions?action=${actionId}`}
+            data-card-image="skip"
+            aria-label={t('aiAgents.results.suggestions.openOne', { name: title })}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            {t('aiAgents.results.suggestions.open')}
+          </Link>
+        )}
+        {onAdd && !actionId && (
           <Button
             variant="outline"
             size="sm"
@@ -81,7 +94,18 @@ function Item({
 }
 
 /** What to do to be chosen more, the most effect first. Each can go to the Action Center. */
-export function AgentSuggestions({ brandId, result }: { brandId: string; result: AgentResult }) {
+export function AgentSuggestions({
+  brandId,
+  result,
+  made,
+  onMade,
+}: {
+  brandId: string;
+  result: AgentResult;
+  /** The actions made so far, by `keyOf`. */
+  made: Readonly<Record<string, string>>;
+  onMade: (key: string, actionId: string) => void;
+}) {
   const t = useTranslations('simulation');
   const tReadOnly = useTranslations('readOnly.actions');
   const { canManage } = useUserRole();
@@ -89,6 +113,9 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [draft, setDraft] = useState<NewActionDraft | null>(null);
   const [adding, setAdding] = useState(false);
+  /** The suggestion the open form is for. */
+  const [from, setFrom] = useState('');
+  const keyOf = (suggestion: string) => `${result.id}:${suggestion}`;
 
   useEffect(() => {
     if (!adding) return;
@@ -102,7 +129,7 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
     };
   }, [brandId, adding]);
 
-  const add = (next: NewActionDraft) =>
+  const add = (key: string, next: NewActionDraft) =>
     canManage
       ? guard(
           () => {
@@ -113,6 +140,7 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
               category: 'growth',
               promptIds: result.promptId ? [result.promptId] : [],
             });
+            setFrom(key);
             setAdding(true);
           },
           { action: tReadOnly('addActions') },
@@ -147,7 +175,8 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
                   {...words}
                   page={page}
                   effect={EFFECTS[effect]}
-                  onAdd={add({
+                  actionId={made[keyOf(change)]}
+                  onAdd={add(keyOf(change), {
                     title: `${words.verb}: ${words.title}`,
                     why: `${words.why} ${result.task.text}`,
                     priority: EFFECTS[effect],
@@ -177,7 +206,8 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
                   verb={t('jobs.verbs.list')}
                   title={company.name}
                   why={why}
-                  onAdd={add({
+                  actionId={made[keyOf(company.id)]}
+                  onAdd={add(keyOf(company.id), {
                     title: `${t('jobs.verbs.list')}: ${company.name}`,
                     why: `${why}. ${result.task.text}`,
                   })}
@@ -203,7 +233,7 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
           brandId={brandId}
           members={members}
           initial={draft}
-          onCreated={() => {}}
+          onCreated={({ actionId }) => onMade(from, actionId)}
         />
       )}
     </>

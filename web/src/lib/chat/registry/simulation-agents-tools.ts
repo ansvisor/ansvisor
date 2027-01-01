@@ -18,7 +18,10 @@ import { isClosed } from '@/lib/simulation/access';
 import { isUsedUp } from '@/lib/simulation/allowance';
 import { simulationAgentsEnabled } from '@/lib/simulation/flag';
 import { CLOSED_MESSAGE } from '@/lib/simulation/read-access';
+import { conditionsText } from '@/lib/simulation/agent-words';
+import type { SimulationText } from '@/lib/simulation/words';
 import { costLinesFor } from '../card-locale';
+import { chatTranslator } from '../run-locale';
 import { FIXTURE_IDS, defineTool } from './define-tool';
 import { listWords } from './targets';
 
@@ -31,6 +34,8 @@ import { listWords } from './targets';
 const brandId = contentUuid.describe('Brand id, from list_brands.');
 const BRAND = FIXTURE_IDS.brand;
 const ITEM = FIXTURE_IDS.item;
+/** Tasks named on the card; the others are counted. */
+const SHOWN = 5;
 const shared = {
   area: 'simulation',
   planGate: null,
@@ -82,7 +87,7 @@ export const SIMULATION_AGENT_WRITES = [
     name: 'run_ai_agents',
     class: 'write',
     description:
-      "Have test AI agents research tasks on the real web and choose, 100 tries each. Each task uses one of the workspace's prompts to simulate; one that gives no result isn't counted. Write its conditions (budget, days, place) into the text too, so the person sees them on the card. It runs in the background: follow it with get_ai_agent_results. Only what the person asked for.",
+      "Have test AI agents research tasks on the real web and choose, 100 tries each. Each task uses one of the workspace's prompts to simulate; one that gives no result isn't counted. The card shows the person each task with its conditions. It runs in the background: follow it with get_ai_agent_results. Only what the person asked for.",
     defaultPolicy: 'ask',
     maxPolicy: 'ask',
     flags: { costCard: true },
@@ -115,13 +120,43 @@ export const SIMULATION_AGENT_WRITES = [
         : { ...started, message: AGENT_REFUSALS[started.failure] };
     },
     target: async (input, run) => {
-      const [setup, cost] = await Promise.all([
+      const [setup, cost, t] = await Promise.all([
         getAgentSetup(input.brand_id).catch(() => null),
         costLinesFor(run.locale),
+        chatTranslator(run.locale, 'simulation') as Promise<unknown> as Promise<SimulationText>,
       ]);
       const count = input.tasks.length;
       const allowance = setup?.ok ? setup.setup.allowance : undefined;
-      const places = [...new Set(input.tasks.flatMap((task) => task.country ?? []))];
+      const countries = setup?.ok ? setup.setup.countries : [];
+      const home = countries[0]?.code;
+      // The brand's only country goes without saying.
+      const places = new Set(
+        input.tasks.flatMap((task) => task.country ?? (countries.length > 1 && home ? [home] : [])),
+      );
+      const numbers = new Intl.NumberFormat(run.locale);
+      // From the fields themselves: what the model wrote may leave them out.
+      const lines = input.tasks.slice(0, SHOWN).map((task) => {
+        const at = task.country ?? home;
+        const says =
+          task.kind === 'choose' &&
+          [
+            task.goal && t(`aiAgents.tasks.aims.${task.goal}`),
+            conditionsText(
+              t,
+              { number: (n) => numbers.format(n) },
+              {
+                budget: task.budget ?? null,
+                days: task.days ?? null,
+                place: task.place || null,
+                currency: countries.find((c) => c.code === at)?.currency ?? null,
+              },
+            ),
+          ]
+            .filter(Boolean)
+            .join(' · ');
+        return [listWords([task.text]), says && `(${says})`].filter(Boolean).join(' ');
+      });
+      const rest = count - lines.length;
       const uses =
         setup?.ok === false && isClosed(setup.failure)
           ? cost(setup.failure === 'free_ended' ? 'simulationEnded' : 'simulationClosed', {})
@@ -137,9 +172,10 @@ export const SIMULATION_AGENT_WRITES = [
                 });
       return (
         [
-          listWords(input.tasks.map((task) => task.text)),
-          places.map((code) => regionLabel(code, run.locale)).join(', '),
+          // What it uses comes first: that is what the yes is to.
           uses,
+          lines.join(', ') + (rest > 0 ? ` +${rest}` : ''),
+          [...places].map((code) => regionLabel(code, run.locale)).join(', '),
         ]
           .filter(Boolean)
           .join(' · ') || null

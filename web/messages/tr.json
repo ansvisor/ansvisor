@@ -25328,7 +25328,9 @@
           "empty": "Sayfanıza yazabileceğiniz hiçbir şey bu sonucu değiştirmezdi.",
           "older": "Bu sonuç eski bir sürümle yapıldı. Neyi değiştireceğinizi görmek için görevi yeniden simüle edin.",
           "see": "Önerileri gör",
-          "together": "Tek başına bir şey değiştirmez. Buradaki diğerleriyle birlikte işe yarar."
+          "together": "Tek başına bir şey değiştirmez. Buradaki diğerleriyle birlikte işe yarar.",
+          "open": "Aksiyonu aç",
+          "openOne": "Aksiyonu aç: {name}"
         },
         "changes": {
           "open": "Agentların sayfanızı açabilmesi",

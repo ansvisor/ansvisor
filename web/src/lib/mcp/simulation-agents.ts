@@ -275,7 +275,7 @@ export function wrongTasks(
  */
 export async function runAgentsFor(
   auth: McpAuthContext,
-  { brandId, tasks, code }: { brandId: string; tasks: AgentTask[]; code?: string },
+  { brandId, tasks: asked, code }: { brandId: string; tasks: AgentTask[]; code?: string },
   now = Date.now(),
 ) {
   requireManager(auth, 'prompts');
@@ -288,6 +288,9 @@ export async function runAgentsFor(
   if (isUsedUp(setup.allowance)) return refuse(CLOSED_MESSAGE.used_up);
   if (setup.pausedUntil)
     return refuse(`${AGENT_REFUSALS.monthly_limit} That is on ${setup.pausedUntil.slice(0, 10)}.`);
+  // Where each is searched is part of the yes: the brand's main country where none is named.
+  const home = setup.countries[0]?.code;
+  const tasks = asked.map((task) => (task.country || !home ? task : { ...task, country: home }));
   const wrong = wrongTasks(setup, tasks);
   if (wrong) return refuse(wrong);
 

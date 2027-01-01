@@ -25336,7 +25336,9 @@
           "empty": "Niente di ciò che potresti scrivere sulla tua pagina cambierebbe questo risultato.",
           "older": "Questo risultato viene da una versione precedente. Simula di nuovo il compito per vedere cosa cambiare.",
           "see": "Vedi i suggerimenti",
-          "together": "Da solo non cambia nulla. Aiuta insieme agli altri punti qui."
+          "together": "Da solo non cambia nulla. Aiuta insieme agli altri punti qui.",
+          "open": "Apri l’azione",
+          "openOne": "Apri l’azione: {name}"
         },
         "changes": {
           "open": "Che gli agenti possano aprire la tua pagina",

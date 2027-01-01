@@ -16,7 +16,9 @@ const actions = vi.hoisted(() => ({
   tryAgentChanges: vi.fn(),
 }));
 const sheet = vi.hoisted(() =>
-  vi.fn<(props: { open: boolean; initial?: object | null }) => null>(),
+  vi.fn<
+    (props: { open: boolean; onCreated?: (made: object) => void; initial?: object | null }) => null
+  >(),
 );
 vi.mock('@/components/action-center/new-action-sheet', () => ({ NewActionSheet: sheet }));
 vi.mock('@/lib/actions/team', () => ({ listBrandMembers: async () => [] }));
@@ -345,6 +347,13 @@ it('suggests what to change, the most effect first, and adds it to the Action Ce
     open: true,
     initial: { title: 'Add: The delivery time', category: 'growth', promptIds: ['p1'] },
   });
+  // Once made, it opens instead: the same one isn't added twice, not even after another view.
+  await act(async () => sheet.mock.lastCall![0].onCreated!({ actionId: 'made-1', actionNo: 7 }));
+  await press('Summary');
+  await press('Suggestions');
+  expect(button('Create action: The delivery time')).toBeUndefined();
+  const link = [...container.querySelectorAll('a')].find((a) => a.textContent === 'Open action')!;
+  expect(link.getAttribute('href')).toContain('action=made-1');
 });
 
 it('suggests nothing that changes nothing, and says what stays in the way', async () => {

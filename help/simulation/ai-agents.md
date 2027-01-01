@@ -88,7 +88,7 @@ Open **Suggestions** under **Results**. It lists what wasn't found on your page,
 
 - What changes nothing isn't suggested. If nothing you could write helps, the page says so, and why: your price and the budget, for example.
 - Add only what is true. We don't suggest a lower price or a faster delivery, only saying what you already have.
-- **Create action** puts a suggestion in the Action Center. Admins and managers can do this.
+- **Create action** puts a suggestion in the Action Center. Admins and managers can do this. Once it is made, **Open action** takes you to it.
 - For a question you also see the sites agents used the most, so you can be on them.
 
 If agents can't open your page, start there: **Site Audit** checks your pages.
