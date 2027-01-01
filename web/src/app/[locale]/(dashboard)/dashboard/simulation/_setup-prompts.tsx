@@ -32,6 +32,7 @@ import { Choice } from './_choice';
 import { OwnQuestions } from './_own-questions';
 import { PromptFilterBar } from './_prompt-filters';
 import { PickedBar } from './_setup-parts';
+import { StartFromPage } from './_target-page';
 
 const SOURCES: PromptSource[] = ['topic', 'own', 'missed', 'suggested'];
 /** Rows shown before Show more. */
@@ -50,6 +51,8 @@ export function PromptStep({
   source,
   onSource,
   onAdded,
+  onPage,
+  fresh,
 }: {
   brandId: string;
   prompts: SimulationPrompt[];
@@ -65,6 +68,10 @@ export function PromptStep({
   onSource: (source: PromptSource) => void;
   /** Prompts were added: the set-up is read again. */
   onAdded: () => void;
+  /** Starts from a page instead. */
+  onPage: () => void;
+  /** Prompts just tracked for a page, first of all. */
+  fresh: readonly string[];
 }) {
   const t = useTranslations('simulation');
   const format = useFormatter();
@@ -76,7 +83,7 @@ export function PromptStep({
   // What is ticked on opening the whole list comes first, so it isn't lost in it.
   const [first, setFirst] = useState(picked);
   /** The prompts just added, first of all. */
-  const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
+  const [added, setAdded] = useState<ReadonlySet<string>>(() => new Set(fresh));
 
   const choices = useMemo(() => {
     const byId = new Map<string, { id: string; name: string; count: number }>();
@@ -175,6 +182,7 @@ export function PromptStep({
             </span>
           </Choice>
         ))}
+        <StartFromPage onOpen={onPage} />
       </div>
       {source === 'topic' && choices.length > 0 && (
         <div className="flex flex-wrap gap-2">

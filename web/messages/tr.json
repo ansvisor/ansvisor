@@ -25539,6 +25539,107 @@
       "noteTasks": "Eklenen sorular takibe de alınır. Hemen görev olarak seçebilirsiniz.",
       "addedPicked": "{count} soru listeye eklendi ve seçildi.",
       "addedSome": "{count} soru listeye eklendi. Yer olduğu kadarı seçildi: {picked}."
+    },
+    "targetPage": {
+      "card": "Hedef sayfadan başla",
+      "cardHint": "Sayfayı verin, promptları biz bulalım",
+      "selected": "{count, number} seçili",
+      "first": "Bu {total, number} promptun {count, number} tanesi şimdi çalışabilir. Kalan {rest, number} prompt takipte kalır, sonra seçebilirsiniz.",
+      "steps": {
+        "page": "Sayfayı verin",
+        "pageNote": "Ürün, hizmet ya da kategori",
+        "promptsNote": "10, 25 ya da 100",
+        "track": "Takibe alın",
+        "trackNote": "Planınızda yer olduğu kadar",
+        "answers": "Yanıtları alın",
+        "answersNote": "Sonra siz başlatın",
+        "startNote": "Yalnızca onayınızla"
+      },
+      "page": {
+        "title": "Hangi sayfanızı inceleyelim?",
+        "help": "O sayfadakini arayan birinin AI’a soracağı soruları buluruz.",
+        "address": "Sayfa adresi",
+        "read": "Sayfayı oku",
+        "reading": "Okunuyor…",
+        "or": "Ya da sitenizden birini seçin.",
+        "pick": "Sayfa seç",
+        "unread": "Sayfayı okuyamadık, adına ve adresine göre ilerliyoruz.",
+        "free": "Prompt bulmak simülasyon hakkı kullanmaz.",
+        "find": "Promptları bul",
+        "finding": "Promptlar bulunuyor…",
+        "findingHelp": "Bu bir dakika sürebilir. Bu sayfada kalın."
+      },
+      "picker": {
+        "title": "Bir sayfa seçin",
+        "help": "Sitenizden bir ürün, kategori ya da sayfa seçin."
+      },
+      "kinds": {
+        "product": "Ürün sayfası, okundu",
+        "category": "Kategori sayfası, okundu",
+        "page": "Sayfa, okundu"
+      },
+      "count": {
+        "title": "Kaç prompt bulalım?",
+        "for10": "Tek ürün ya da hizmet için",
+        "for25": "Kategori için",
+        "for100": "Büyük kategori için",
+        "recommended": "Önerilen",
+        "alike": "Tek sayfada 100 soru birbirine benzemeye başlar. 10 ile başlamanızı öneririz."
+      },
+      "prompts": {
+        "title": "{page} için {count, number} prompt",
+        "help": "Gerçekten arananlar önce gelir. İstemediklerinizin işaretini kaldırın.",
+        "fewer": "{count, number} istediniz. Birbirine çok benzeyenleri çıkardık.",
+        "leftOut": "Zaten takip ettikleriniz listeye girmez.",
+        "asked": "Dayanağı olanlar ({count, number})",
+        "guess": "Tahmin olanlar ({count, number})",
+        "askedHelp": "Google aramalarınızdan ya da kelime listelerinizden.",
+        "guessHelp": "AI bu sayfaya bakarak yazdı. Fikir verir.",
+        "search": "Aranan: <q>{search}</q>",
+        "showAll": "Tümünü gör ({count, number})"
+      },
+      "track": {
+        "title": "Promptları takibe alın",
+        "help": "Takip ettiğiniz promptlara eklenir ve AI’a düzenli olarak sorulur.",
+        "prompts": "Takibe alınacak",
+        "every": "Prompt",
+        "spots": "Kullanacağı takip yeri",
+        "noLimit": "Planınızda burada sınır yok.",
+        "free": "Şu an {count, number} boş yeriniz var, {left, number} kalır.",
+        "waiting": "{fits, number} tanesi planınıza sığıyor. Kalan {rest, number} kaydedilir ama boş yer bekler.",
+        "noSpot": "Planınızda boş takip yeri yok. Önce bazı promptları takipten çıkarın ya da yer ekleyin.",
+        "topic": "Konu: {topic}",
+        "topicHelp": "Sonuçları sonra bu konuyla sayfaya göre görebilirsiniz.",
+        "stop": "İstediğiniz zaman takipten çıkarabilirsiniz.",
+        "go": "Takibe al"
+      },
+      "answers": {
+        "title": "Yanıtları ne zaman alalım?",
+        "help": "Personalar gerçek AI yanıtlarını okur. Bu yüzden önce promptlar AI’a sorulur.",
+        "uses": "Simülasyon {count, number} hak kullanır. {left, number} hakkınız var.",
+        "short": "Kalan {left, number} hakkınız kadarıyla başlayabilirsiniz.",
+        "later": "Hak, yanıtlar gelip siz simülasyonu başlatınca kullanılır.",
+        "nothing": "Takip başlar, simülasyon başlamaz."
+      },
+      "done": {
+        "title": "{count, number} prompt takibe alındı",
+        "now": "AI’a soruluyor. Yanıtlar birkaç dakikada gelir.",
+        "tonight": "AI’a bu gece sorulacak. Yanıtlar yarın sabah hazır olur.",
+        "next": "Yanıtlar gelince simülasyonu siz başlatırsınız",
+        "where": "Promptları {topic} konusunda bulabilirsiniz. Hiç hak kullanılmadı.",
+        "back": "Promptlarıma dön",
+        "agents": "Beklemeden AI agentlarla deneyin",
+        "agentsHelp": "AI agentlar kendileri arama yapar, yanıtları beklemez.",
+        "toAgents": "AI agentlara geç"
+      },
+      "failed": {
+        "bad_address": "Sayfanın tam adresini yazın, örneğin ornek.com/botlar.",
+        "other_site": "Bu sayfa markanızın sitesinde değil. Kendi sitenizden bir sayfa verin.",
+        "no_page": "Bu sayfanın adresini bilmiyoruz. Yukarıya yazın.",
+        "writing_limit": "Bu ayki AI ile prompt yazma hakkınız bitti. Gelecek ay yenilenir.",
+        "writing_off": "Çalışma alanınızda AI ile prompt yazma kapalı. Bize ulaşın.",
+        "none": "Bu sayfa için yeni prompt bulamadık. Zaten takip ediyor olabilirsiniz. Başka bir sayfa deneyin."
+      }
     }
   },
   "citations": {

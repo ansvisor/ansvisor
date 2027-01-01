@@ -40,15 +40,25 @@ const isLive = (run: AgentRun | null | undefined) =>
 
 /**
  * The AI agents' side: their set-up, the run under way and what came out of
- * it. `onPeople`: to the customers' side.
+ * it. `onPeople`: to the customers' side. `handed`: prompts its start opens
+ * with, tracked there for a page.
  */
-export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeople: () => void }) {
+export function AgentsView({
+  switcher,
+  handed = [],
+  onPeople,
+}: {
+  switcher: ReactNode;
+  handed?: string[];
+  onPeople: () => void;
+}) {
   const t = useTranslations('simulation');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { canManage } = useUserRole();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState<Tab | null>(null);
+  const [tab, setTab] = useState<Tab | null>(handed.length ? 'setup' : null);
+  const [waiting, setWaiting] = useState(handed);
   const [runFailed, setRunFailed] = useState(false);
 
   useEffect(() => {
@@ -208,8 +218,10 @@ export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeop
                   key={`${shown.brandId}:${shown.run?.id}:${shown.run?.status}`}
                   brandId={shown.brandId}
                   setup={setup}
+                  handed={waiting}
                   onAdded={() => setAttempt((n) => n + 1)}
-                  onStarted={(runId, tasks) =>
+                  onStarted={(runId, tasks) => {
+                    setWaiting([]);
                     setRun(shown.brandId, {
                       id: runId,
                       status: 'waiting',
@@ -217,8 +229,8 @@ export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeop
                       tasks_total: tasks,
                       tasks_done: 0,
                       finished_at: null,
-                    })
-                  }
+                    });
+                  }}
                 />
               </div>
             )}

@@ -34,7 +34,7 @@ export function StepNav<Id extends string>({
   current,
   onOpen,
 }: {
-  steps: { id: Id; name: string; note: string; done: boolean }[];
+  steps: { id: Id; name: string; note: string; done: boolean; disabled?: boolean }[];
   current: Id;
   onOpen: (id: Id) => void;
 }) {
@@ -42,17 +42,18 @@ export function StepNav<Id extends string>({
   return (
     <nav aria-label={t('label')}>
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {steps.map(({ id, name, note, done }) => {
+        {steps.map(({ id, name, note, done, disabled }) => {
           const on = id === current;
           return (
             <li key={id} className="flex">
               <button
                 type="button"
                 aria-current={on ? 'step' : undefined}
+                disabled={disabled}
                 onClick={() => onOpen(id)}
                 className={cn(
-                  'flex w-full min-w-0 cursor-pointer items-start gap-2 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                  on ? cn('border-transparent', GOLD_SELECTED) : 'hover:bg-muted',
+                  'flex w-full min-w-0 cursor-pointer disabled:cursor-default disabled:opacity-60 items-start gap-2 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                  on ? cn('border-transparent', GOLD_SELECTED) : !disabled && 'hover:bg-muted',
                 )}
               >
                 <span aria-hidden className="flex h-5 w-4 shrink-0 items-center justify-center">

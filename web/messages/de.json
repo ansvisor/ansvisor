@@ -25551,6 +25551,107 @@
       "noteTasks": "Die Fragen werden auch verfolgt. Sie können sie sofort als Aufgaben auswählen.",
       "addedPicked": "{count, plural, one {# Frage ist auf der Liste und ausgewählt.} other {# Fragen sind auf der Liste und ausgewählt.}}",
       "addedSome": "Fragen auf der Liste: {count}. Ausgewählt: {picked}, so viele wie Platz ist."
+    },
+    "targetPage": {
+      "card": "Mit einer Seite beginnen",
+      "cardHint": "Sie nennen die Seite, wir finden die Prompts",
+      "selected": "{count, number} ausgewählt",
+      "first": "{count, number} von diesen {total, number} Prompts können jetzt laufen. Die übrigen {rest, number} werden weiter verfolgt, Sie können sie beim nächsten Mal auswählen.",
+      "steps": {
+        "page": "Seite angeben",
+        "pageNote": "Produkt, Leistung oder Kategorie",
+        "promptsNote": "10, 25 oder 100",
+        "track": "Verfolgen",
+        "trackNote": "So viele, wie in Ihren Tarif passen",
+        "answers": "KI fragen",
+        "answersNote": "Danach starten Sie",
+        "startNote": "Nur, wenn Sie es sagen"
+      },
+      "page": {
+        "title": "Welche Seite sollen wir uns ansehen?",
+        "help": "Wir finden, was Menschen die KI fragen würden, die das Angebot dieser Seite suchen.",
+        "address": "Adresse der Seite",
+        "read": "Seite lesen",
+        "reading": "Wird gelesen…",
+        "or": "Oder wählen Sie eine Seite Ihrer Website.",
+        "pick": "Seite wählen",
+        "unread": "Wir konnten die Seite nicht lesen und richten uns nach Name und Adresse.",
+        "free": "Das Finden von Prompts verbraucht keine Simulation.",
+        "find": "Prompts finden",
+        "finding": "Prompts werden gesucht…",
+        "findingHelp": "Das kann eine Minute dauern. Bleiben Sie auf dieser Seite."
+      },
+      "picker": {
+        "title": "Eine Seite wählen",
+        "help": "Wählen Sie ein Produkt, eine Kategorie oder eine Seite Ihrer Website."
+      },
+      "kinds": {
+        "product": "Produktseite, gelesen",
+        "category": "Kategorieseite, gelesen",
+        "page": "Seite, gelesen"
+      },
+      "count": {
+        "title": "Wie viele Prompts sollen wir finden?",
+        "for10": "Für ein Produkt oder eine Leistung",
+        "for25": "Für eine Kategorie",
+        "for100": "Für eine große Kategorie",
+        "recommended": "Empfohlen",
+        "alike": "Bei einer einzelnen Seite ähneln sich 100 Fragen zunehmend. Wir empfehlen, mit 10 zu beginnen."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# Prompt} other {# Prompts}} für {page}",
+        "help": "Wonach wirklich gesucht wurde, steht zuerst. Entfernen Sie das Häkchen bei allem, was Sie nicht möchten.",
+        "fewer": "Sie wollten {count, number}. Zu ähnliche haben wir weggelassen.",
+        "leftOut": "Prompts, die Sie schon verfolgen, stehen nicht in der Liste.",
+        "asked": "Mit Grundlage ({count, number})",
+        "guess": "Vermutungen ({count, number})",
+        "askedHelp": "Aus Ihren Google-Suchen oder Ihren Keyword-Listen.",
+        "guessHelp": "Von KI anhand der Seite geschrieben. Sie geben Ihnen Ideen.",
+        "search": "Gesucht: <q>{search}</q>",
+        "showAll": "Alle anzeigen ({count, number})"
+      },
+      "track": {
+        "title": "Diese Prompts verfolgen",
+        "help": "Sie kommen zu Ihren verfolgten Prompts und werden der KI regelmäßig gestellt.",
+        "prompts": "Werden verfolgt",
+        "every": "Prompts",
+        "spots": "Benötigte Plätze",
+        "noLimit": "Ihr Tarif hat hier kein Limit.",
+        "free": "Jetzt {count, number} frei, danach noch {left, number}.",
+        "waiting": "{fits, number} passen in Ihren Tarif. Die übrigen {rest, number} werden gespeichert, warten aber auf einen freien Platz.",
+        "noSpot": "Ihr Tarif hat keinen freien Platz. Verfolgen Sie zuerst einige Prompts nicht mehr oder fügen Sie Plätze hinzu.",
+        "topic": "Thema: {topic}",
+        "topicHelp": "Später sehen Sie die Ergebnisse dieser Seite über ihr Thema.",
+        "stop": "Sie können das Verfolgen jederzeit beenden.",
+        "go": "Verfolgen"
+      },
+      "answers": {
+        "title": "Wann soll die KI antworten?",
+        "help": "Personas lesen echte KI-Antworten. Deshalb werden diese Prompts zuerst der KI gestellt.",
+        "uses": "Die Simulation verbraucht {count, number}. Sie haben noch {left, number}.",
+        "short": "Sie können mit den {left, number} beginnen, die Ihnen bleiben.",
+        "later": "Gezählt wird erst, wenn die Antworten da sind und Sie die Simulation starten.",
+        "nothing": "Die Prompts werden verfolgt, die Simulation startet noch nicht."
+      },
+      "done": {
+        "title": "{count, plural, one {# Prompt wird jetzt verfolgt} other {# Prompts werden jetzt verfolgt}}",
+        "now": "Die KI wird gerade gefragt. Die Antworten kommen in wenigen Minuten.",
+        "tonight": "Die KI wird heute Nacht gefragt. Die Antworten sind morgen früh da.",
+        "next": "Sie starten die Simulation, sobald die Antworten da sind",
+        "where": "Sie finden sie unter dem Thema {topic}. Es wurde keine Simulation verbraucht.",
+        "back": "Zu meinen Prompts",
+        "agents": "Probieren Sie sie sofort mit KI-Agenten aus",
+        "agentsHelp": "KI-Agenten suchen selbst und warten nicht auf die Antworten.",
+        "toAgents": "Zu den KI-Agenten"
+      },
+      "failed": {
+        "bad_address": "Geben Sie die vollständige Adresse einer Seite an, zum Beispiel beispiel.de/stiefel.",
+        "other_site": "Diese Seite gehört nicht zur Website Ihrer Marke. Geben Sie eine Seite Ihrer Website an.",
+        "no_page": "Wir kennen die Adresse dieser Seite nicht. Schreiben Sie sie oben hinein.",
+        "writing_limit": "Ihr Monatskontingent an Prompts, die KI schreibt, ist aufgebraucht. Nächsten Monat beginnt es neu.",
+        "writing_off": "Das Schreiben von Prompts mit KI ist für Ihren Arbeitsbereich ausgeschaltet. Kontaktieren Sie uns.",
+        "none": "Wir haben keine neuen Prompts für diese Seite gefunden. Vielleicht verfolgen Sie sie schon. Versuchen Sie eine andere Seite."
+      }
     }
   },
   "citations": {

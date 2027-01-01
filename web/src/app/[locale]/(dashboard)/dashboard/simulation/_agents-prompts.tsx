@@ -24,6 +24,7 @@ import { Choice } from './_choice';
 import { OwnQuestions } from './_own-questions';
 import { FilterSelect } from './_prompt-filters';
 import { PickedBar } from './_setup-parts';
+import { StartFromPage } from './_target-page';
 
 /** Where the tasks come from: the tracked prompts, or the person's own words. */
 export const TASK_SOURCES = ['own', 'write'] as const;
@@ -45,6 +46,7 @@ export function AgentPromptStep({
   written,
   onWrite,
   onAdded,
+  onPage,
 }: {
   brandId: string;
   prompts: AgentPrompt[];
@@ -59,6 +61,8 @@ export function AgentPromptStep({
   onWrite: (text: string) => void;
   /** Prompts were added: the set-up is read again. */
   onAdded: () => void;
+  /** Starts from a page instead. */
+  onPage: () => void;
 }) {
   const t = useTranslations('simulation');
   const format = useFormatter();
@@ -117,7 +121,7 @@ export function AgentPromptStep({
           onAdded();
         }}
       />
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
         {TASK_SOURCES.map((id) => (
           <Choice
             key={id}
@@ -131,6 +135,7 @@ export function AgentPromptStep({
             </span>
           </Choice>
         ))}
+        <StartFromPage onOpen={onPage} />
       </div>
       {source === 'write' ? (
         <div className="space-y-1.5">

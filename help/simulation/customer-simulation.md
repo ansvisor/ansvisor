@@ -20,6 +20,7 @@ Pick where the prompts come from:
 - **All my prompts** shows all your tracked prompts. Search them, or narrow them by where you stand, topic, stage, basis, demand, country or tag.
 - **What you miss** lists the prompts where a competitor is named and you aren't.
 - **Picked for you** lists up to 10: those with a basis first, then the ones closest to a purchase.
+- **Start from a page** finds prompts for one page of your site. It has its own article.
 
 You can pick up to 50 prompts. A prompt that says **Waiting for answers** has nothing to read, so it can't be ticked. While none of them has answers, the page says so, and you can start once the first ones are in.
 

@@ -25541,6 +25541,107 @@
       "noteTasks": "Pytania będą też śledzone. Możesz od razu wybrać je jako zadania.",
       "addedPicked": "Dodane do listy i wybrane pytania: {count}.",
       "addedSome": "Pytania dodane do listy: {count}. Wybrane: {picked}, tyle, ile się mieści."
+    },
+    "targetPage": {
+      "card": "Zacznij od strony",
+      "cardHint": "Podaj stronę, a my znajdziemy prompty",
+      "selected": "Wybrano: {count, number}",
+      "first": "Teraz można uruchomić {count, number} z {total, number} promptów. Pozostałe ({rest, number}) są nadal śledzone i wybierzesz je następnym razem.",
+      "steps": {
+        "page": "Podaj stronę",
+        "pageNote": "Produkt, usługa lub kategoria",
+        "promptsNote": "10, 25 lub 100",
+        "track": "Zacznij śledzić",
+        "trackNote": "Tyle, ile mieści Twój plan",
+        "answers": "Zbierz odpowiedzi",
+        "answersNote": "Potem uruchamiasz",
+        "startNote": "Tylko za Twoją zgodą"
+      },
+      "page": {
+        "title": "Którą stronę mamy sprawdzić?",
+        "help": "Znajdziemy pytania, które zadałby AI ktoś, kto szuka tego, co na niej jest.",
+        "address": "Adres strony",
+        "read": "Odczytaj stronę",
+        "reading": "Odczytywanie…",
+        "or": "Albo wybierz stronę ze swojej witryny.",
+        "pick": "Wybierz stronę",
+        "unread": "Nie udało się odczytać strony, więc kierujemy się jej nazwą i adresem.",
+        "free": "Szukanie promptów nie zużywa symulacji.",
+        "find": "Znajdź prompty",
+        "finding": "Szukamy promptów…",
+        "findingHelp": "To może potrwać minutę. Zostań na tej stronie."
+      },
+      "picker": {
+        "title": "Wybierz jedną stronę",
+        "help": "Wybierz produkt, kategorię lub stronę ze swojej witryny."
+      },
+      "kinds": {
+        "product": "Strona produktu, odczytana",
+        "category": "Strona kategorii, odczytana",
+        "page": "Strona, odczytana"
+      },
+      "count": {
+        "title": "Ile promptów mamy znaleźć?",
+        "for10": "Dla jednego produktu lub usługi",
+        "for25": "Dla kategorii",
+        "for100": "Dla dużej kategorii",
+        "recommended": "Zalecane",
+        "alike": "Przy jednej stronie 100 pytań zaczyna być do siebie podobnych. Radzimy zacząć od 10."
+      },
+      "prompts": {
+        "title": "Prompty dla strony {page}: {count, number}",
+        "help": "Najpierw to, czego ludzie naprawdę szukali. Odznacz to, czego nie chcesz.",
+        "fewer": "Liczba zamówionych promptów: {count, number}. Zbyt podobne pominęliśmy.",
+        "leftOut": "Promptów, które już śledzisz, nie ma na liście.",
+        "asked": "Mają podstawę ({count, number})",
+        "guess": "Przypuszczenia ({count, number})",
+        "askedHelp": "Z Twoich wyszukiwań w Google lub list słów kluczowych.",
+        "guessHelp": "Napisane przez AI na podstawie strony. Podsuwają pomysły.",
+        "search": "Szukano: <q>{search}</q>",
+        "showAll": "Pokaż wszystkie ({count, number})"
+      },
+      "track": {
+        "title": "Zacznij śledzić te prompty",
+        "help": "Dołączą do śledzonych promptów i będą regularnie zadawane AI.",
+        "prompts": "Do śledzenia",
+        "every": "Prompty",
+        "spots": "Miejsca, które zajmą",
+        "noLimit": "Twój plan nie ma tu limitu.",
+        "free": "Wolne teraz: {count, number}, potem zostanie: {left, number}.",
+        "waiting": "W Twoim planie mieści się {fits, number}. Pozostałe ({rest, number}) zapiszemy, ale poczekają na wolne miejsce.",
+        "noSpot": "Twój plan nie ma wolnych miejsc. Najpierw przestań śledzić część promptów albo dodaj miejsca.",
+        "topic": "Temat: {topic}",
+        "topicHelp": "Później zobaczysz wyniki tej strony według jej tematu.",
+        "stop": "Możesz przestać je śledzić w każdej chwili.",
+        "go": "Śledź"
+      },
+      "answers": {
+        "title": "Kiedy AI ma odpowiedzieć?",
+        "help": "Persony czytają prawdziwe odpowiedzi AI, więc najpierw zadajemy AI te prompty.",
+        "uses": "Symulacja zużyje {count, number}. Zostało Ci {left, number}.",
+        "short": "Możesz zacząć od tylu, ile Ci zostało: {left, number}.",
+        "later": "Liczy się dopiero, gdy przyjdą odpowiedzi i uruchomisz symulację.",
+        "nothing": "Zaczyna się śledzenie, nie symulacja."
+      },
+      "done": {
+        "title": "Śledzone prompty: +{count, number}",
+        "now": "AI właśnie dostaje pytania. Odpowiedzi przyjdą za kilka minut.",
+        "tonight": "AI dostanie pytania dziś w nocy. Odpowiedzi będą jutro rano.",
+        "next": "Symulację uruchamiasz, gdy przyjdą odpowiedzi",
+        "where": "Znajdziesz je w temacie {topic}. Nie zużyto żadnej symulacji.",
+        "back": "Wróć do moich promptów",
+        "agents": "Wypróbuj je od razu z agentami AI",
+        "agentsHelp": "Agenci AI szukają sami, więc nie czekają na odpowiedzi.",
+        "toAgents": "Przejdź do agentów AI"
+      },
+      "failed": {
+        "bad_address": "Podaj pełny adres strony, na przykład przyklad.pl/buty.",
+        "other_site": "Ta strona nie należy do witryny Twojej marki. Podaj stronę ze swojej witryny.",
+        "no_page": "Nie znamy adresu tej strony. Wpisz go powyżej.",
+        "writing_limit": "Limit promptów pisanych przez AI w tym miesiącu się skończył. Odnowi się w przyszłym miesiącu.",
+        "writing_off": "Pisanie promptów przez AI jest wyłączone w Twojej przestrzeni roboczej. Skontaktuj się z nami.",
+        "none": "Nie znaleźliśmy nowych promptów dla tej strony. Być może już je śledzisz. Spróbuj z inną stroną."
+      }
     }
   },
   "citations": {

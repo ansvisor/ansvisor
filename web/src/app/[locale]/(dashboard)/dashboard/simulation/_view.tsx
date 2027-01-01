@@ -69,7 +69,14 @@ interface Loaded {
  * everyone sees how the run stands and what came out of it. `switcher`: to the
  * AI agents' side, where that is on.
  */
-export function SimulationView({ switcher }: { switcher?: ReactNode } = {}) {
+export function SimulationView({
+  switcher,
+  onAgents,
+}: {
+  switcher?: ReactNode;
+  /** To the AI agents' side with prompts just tracked for a page. */
+  onAgents?: (ids: string[]) => void;
+} = {}) {
   const t = useTranslations('simulation');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { canManage } = useUserRole();
@@ -359,6 +366,7 @@ export function SimulationView({ switcher }: { switcher?: ReactNode } = {}) {
                   }}
                   onSee={() => goTo('summary')}
                   onReader={() => setPage('reader')}
+                  onAgents={onAgents}
                   onAdded={() => setAttempt((n) => n + 1)}
                   onStarted={(runId, choice, { byTopic, trial: first }) =>
                     // Picked by topic, read by topic.

@@ -31,8 +31,10 @@ vi.mock('@/lib/guards/plan-guard', () => ({
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
+    auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
     rpc: async (fn: string) => {
       rpcs.push(fn);
+      if (fn === 'import_prompts') return { data: [{ idx: 0, id: 'p9' }], error: null };
       // The org's location usage: plenty of room.
       return { data: [{ brand_id: 'b1', locations: 0 }], error: null };
     },
@@ -180,5 +182,16 @@ describe('importPrompts without topics', () => {
     topics = [{ id: 't1', name: 'Espresso' }];
     await importPrompts('b1', [row]);
     expect(rpcs).toContain('import_prompts');
+    expect(inserts.some(({ table }) => table === 'prompt_target_urls')).toBe(false);
+  });
+
+  it('points the prompts found for a page at that page', async () => {
+    topics = [{ id: 't1', name: 'Espresso' }];
+    await importPrompts('b1', [row], 'manual', { start: false, page: 'acme.example/espresso' });
+    expect(inserts).toContainEqual({
+      table: 'prompt_target_urls',
+      row: [{ prompt_id: 'p9', url: 'https://acme.example/espresso', added_by: 'u1' }],
+    });
+    await expect(importPrompts('b1', [row], 'manual', { page: 'not a page' })).rejects.toThrow();
   });
 });

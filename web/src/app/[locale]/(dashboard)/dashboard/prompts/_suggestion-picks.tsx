@@ -36,6 +36,7 @@ import { cn } from '@/lib/utils';
  */
 
 const SEARCH_DELAY_MS = 300;
+const NO_PICKS: SuggestionPicks = { categories: [], products: [], pages: [] };
 export type PickTab = 'categories' | 'products' | 'pages';
 type Tab = PickTab;
 type Row = { id: string; name: string; detail: string; extra: string };
@@ -79,6 +80,7 @@ export function SuggestionPicksDialog({
   brandId,
   tabs,
   initial,
+  single,
   onCancel,
   onFind,
 }: {
@@ -86,6 +88,8 @@ export function SuggestionPicksDialog({
   /** The tabs this brand has: a store's catalog, a site's pages, or both. */
   tabs: readonly PickTab[];
   initial: SuggestionPicks;
+  /** One item is picked, a new one in place of the last; the words that go with it. */
+  single?: { title: string; description: string; action: string };
   onCancel: () => void;
   onFind: (picks: SuggestionPicks) => void;
 }) {
@@ -158,7 +162,7 @@ export function SuggestionPicksDialog({
   };
 
   const count = picks.categories.length + picks.products.length + picks.pages.length;
-  const full = count >= MAX_PICKED;
+  const full = !single && count >= MAX_PICKED;
   const pickedIds = useMemo(
     () =>
       new Set([
@@ -173,6 +177,7 @@ export function SuggestionPicksDialog({
     setPicks((prev) => {
       const has = pickedIds.has(row.id);
       if (on && (has || full)) return prev;
+      if (single && on) prev = NO_PICKS;
       if (tab === 'pages') {
         return {
           ...prev,
@@ -207,9 +212,12 @@ export function SuggestionPicksDialog({
         data-slot="suggestion-picks"
       >
         <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogTitle>{single?.title ?? t('title')}</DialogTitle>
           <DialogDescription>
-            {tabs.includes('pages') && tabs.length === 1 ? t('descriptionPages') : t('description')}
+            {single?.description ??
+              (tabs.includes('pages') && tabs.length === 1
+                ? t('descriptionPages')
+                : t('description'))}
           </DialogDescription>
         </DialogHeader>
 
@@ -312,14 +320,16 @@ export function SuggestionPicksDialog({
 
         <DialogFooter className="items-center gap-2 sm:justify-between">
           <span className="text-xs text-muted-foreground" data-slot="suggestion-picks-count">
-            {full ? t('full', { max: MAX_PICKED }) : t('count', { count, max: MAX_PICKED })}
+            {full
+              ? t('full', { max: MAX_PICKED })
+              : t('count', { count, max: single ? 1 : MAX_PICKED })}
           </span>
           <div className="flex gap-2">
             <Button variant="outline" onClick={onCancel}>
               {t('cancel')}
             </Button>
             <Button disabled={count === 0} onClick={() => onFind(picks)}>
-              {t('find')}
+              {single?.action ?? t('find')}
             </Button>
           </div>
         </DialogFooter>

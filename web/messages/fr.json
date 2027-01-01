@@ -25551,6 +25551,107 @@
       "noteTasks": "Les questions sont aussi suivies. Vous pouvez les choisir tout de suite comme tâches.",
       "addedPicked": "{count, plural, one {# question ajoutée à la liste et choisie.} other {# questions ajoutées à la liste et choisies.}}",
       "addedSome": "Questions ajoutées à la liste : {count}. Choisies : {picked}, autant qu’il y a de place."
+    },
+    "targetPage": {
+      "card": "Partir d’une page",
+      "cardHint": "Donnez une page, nous trouvons les prompts",
+      "selected": "{count, number} sélectionnés",
+      "first": "{count, number} de ces {total, number} prompts peuvent être lancés maintenant. Les {rest, number} autres restent suivis, vous pourrez les choisir la prochaine fois.",
+      "steps": {
+        "page": "Donnez une page",
+        "pageNote": "Produit, service ou catégorie",
+        "promptsNote": "10, 25 ou 100",
+        "track": "Suivez-les",
+        "trackNote": "Autant que votre offre le permet",
+        "answers": "Obtenez les réponses",
+        "answersNote": "Ensuite, vous lancez",
+        "startNote": "Seulement quand vous le dites"
+      },
+      "page": {
+        "title": "Quelle page devons-nous regarder ?",
+        "help": "Nous trouvons ce que demanderait à l’IA une personne qui cherche ce qu’elle propose.",
+        "address": "Adresse de la page",
+        "read": "Lire la page",
+        "reading": "Lecture…",
+        "or": "Ou choisissez-en une sur votre site.",
+        "pick": "Choisir une page",
+        "unread": "Nous n’avons pas pu lire la page, nous nous fions à son nom et à son adresse.",
+        "free": "Trouver des prompts n’utilise aucune simulation.",
+        "find": "Trouver des prompts",
+        "finding": "Recherche de prompts…",
+        "findingHelp": "Cela peut prendre une minute. Restez sur cette page."
+      },
+      "picker": {
+        "title": "Choisissez une page",
+        "help": "Choisissez un produit, une catégorie ou une page de votre site."
+      },
+      "kinds": {
+        "product": "Page produit, lue",
+        "category": "Page de catégorie, lue",
+        "page": "Page, lue"
+      },
+      "count": {
+        "title": "Combien de prompts devons-nous trouver ?",
+        "for10": "Pour un produit ou un service",
+        "for25": "Pour une catégorie",
+        "for100": "Pour une grande catégorie",
+        "recommended": "Conseillé",
+        "alike": "Pour une seule page, 100 questions finissent par se ressembler. Nous vous conseillons de commencer par 10."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# prompt} other {# prompts}} pour {page}",
+        "help": "Ce que les gens ont vraiment cherché vient en premier. Décochez ce que vous ne voulez pas.",
+        "fewer": "Vous en avez demandé {count, number}. Nous avons écarté ceux qui se ressemblaient trop.",
+        "leftOut": "Les prompts que vous suivez déjà n’apparaissent pas.",
+        "asked": "Avec fondement ({count, number})",
+        "guess": "Suppositions ({count, number})",
+        "askedHelp": "Tirés de vos recherches Google ou de vos listes de mots-clés.",
+        "guessHelp": "Écrits par l’IA d’après la page. Ils vous donnent des idées.",
+        "search": "Recherché : <q>{search}</q>",
+        "showAll": "Tout afficher ({count, number})"
+      },
+      "track": {
+        "title": "Suivez ces prompts",
+        "help": "Ils rejoignent vos prompts suivis et sont posés régulièrement à l’IA.",
+        "prompts": "À suivre",
+        "every": "Prompts",
+        "spots": "Places de suivi utilisées",
+        "noLimit": "Votre offre n’a pas de limite ici.",
+        "free": "{count, number} libres maintenant, {left, number} ensuite.",
+        "waiting": "{fits, number} tiennent dans votre offre. Les {rest, number} autres sont enregistrés, mais attendent une place libre.",
+        "noSpot": "Votre offre n’a plus de place de suivi libre. Arrêtez d’abord le suivi de certains prompts ou ajoutez des places.",
+        "topic": "Sujet : {topic}",
+        "topicHelp": "Vous pourrez ensuite voir les résultats de cette page par son sujet.",
+        "stop": "Vous pouvez arrêter le suivi à tout moment.",
+        "go": "Suivre"
+      },
+      "answers": {
+        "title": "Quand l’IA doit-elle répondre ?",
+        "help": "Les personas lisent de vraies réponses de l’IA, ces prompts lui sont donc posés d’abord.",
+        "uses": "Les simuler en utilise {count, number}. Il vous en reste {left, number}.",
+        "short": "Vous pouvez commencer avec les {left, number} qu’il vous reste.",
+        "later": "Le décompte ne se fait que lorsque les réponses sont là et que vous lancez la simulation.",
+        "nothing": "Le suivi commence, pas la simulation."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt est maintenant suivi} other {# prompts sont maintenant suivis}}",
+        "now": "L’IA est interrogée. Les réponses arrivent dans quelques minutes.",
+        "tonight": "L’IA sera interrogée cette nuit. Les réponses seront prêtes demain matin.",
+        "next": "Vous lancez la simulation dès que les réponses sont là",
+        "where": "Retrouvez-les sous le sujet {topic}. Aucune simulation n’a été utilisée.",
+        "back": "Revenir à mes prompts",
+        "agents": "Essayez-les tout de suite avec des agents IA",
+        "agentsHelp": "Les agents IA cherchent par eux-mêmes et n’attendent pas les réponses.",
+        "toAgents": "Aller aux agents IA"
+      },
+      "failed": {
+        "bad_address": "Écrivez l’adresse complète d’une page, par exemple exemple.com/bottes.",
+        "other_site": "Cette page n’est pas sur le site de votre marque. Donnez une page de votre site.",
+        "no_page": "Nous ne connaissons pas l’adresse de cette page. Écrivez-la ci-dessus.",
+        "writing_limit": "Vous avez utilisé tous les prompts que l’IA peut écrire ce mois-ci. Le compteur repart le mois prochain.",
+        "writing_off": "L’écriture de prompts par l’IA est désactivée pour votre espace de travail. Contactez-nous.",
+        "none": "Nous n’avons trouvé aucun nouveau prompt pour cette page. Vous les suivez peut-être déjà. Essayez une autre page."
+      }
     }
   },
   "citations": {

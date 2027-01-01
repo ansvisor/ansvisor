@@ -25540,6 +25540,107 @@
       "noteTasks": "質問は追跡もされます。すぐにタスクとして選べます。",
       "addedPicked": "{count} 件の質問をリストに追加し、選択しました。",
       "addedSome": "{count} 件の質問をリストに追加しました。空きの分だけ選択しました：{picked} 件。"
+    },
+    "targetPage": {
+      "card": "ページから始める",
+      "cardHint": "ページを指定すると、Promptを見つけます",
+      "selected": "{count, number}件を選択中",
+      "first": "{total, number}件のPromptのうち、いま実行できるのは{count, number}件です。残りの{rest, number}件は追跡が続くので、次回選べます。",
+      "steps": {
+        "page": "ページを指定",
+        "pageNote": "商品、サービス、カテゴリ",
+        "promptsNote": "10、25、100",
+        "track": "追跡する",
+        "trackNote": "プランの空きまで",
+        "answers": "回答を集める",
+        "answersNote": "そのあと開始します",
+        "startNote": "開始はあなたが決めます"
+      },
+      "page": {
+        "title": "どのページを調べますか？",
+        "help": "そのページにあるものを探す人が、AIに尋ねそうな質問を見つけます。",
+        "address": "ページのアドレス",
+        "read": "ページを読む",
+        "reading": "読み込み中…",
+        "or": "または、サイトから選びます。",
+        "pick": "ページを選ぶ",
+        "unread": "ページを読めなかったため、名前とアドレスをもとに進めます。",
+        "free": "Promptを見つけても、シミュレーションは消費しません。",
+        "find": "Promptを見つける",
+        "finding": "Promptを探しています…",
+        "findingHelp": "1分ほどかかることがあります。このページのままお待ちください。"
+      },
+      "picker": {
+        "title": "ページを1つ選ぶ",
+        "help": "サイトの商品、カテゴリ、ページから選びます。"
+      },
+      "kinds": {
+        "product": "商品ページ（読み込み済み）",
+        "category": "カテゴリページ（読み込み済み）",
+        "page": "ページ（読み込み済み）"
+      },
+      "count": {
+        "title": "Promptをいくつ見つけますか？",
+        "for10": "商品やサービス1つ向け",
+        "for25": "カテゴリ向け",
+        "for100": "大きなカテゴリ向け",
+        "recommended": "おすすめ",
+        "alike": "1つのページで100件になると、似た質問が増えます。まず10件から始めることをおすすめします。"
+      },
+      "prompts": {
+        "title": "{page}のPrompt {count, number}件",
+        "help": "実際に検索されたものが先に並びます。不要なものはチェックを外してください。",
+        "fewer": "ご希望は{count, number}件でした。似すぎたものは除きました。",
+        "leftOut": "すでに追跡しているPromptは表示されません。",
+        "asked": "根拠あり（{count, number}件）",
+        "guess": "推測（{count, number}件）",
+        "askedHelp": "Google検索やキーワードリストから。",
+        "guessHelp": "ページをもとにAIが書きました。アイデアの参考になります。",
+        "search": "検索：<q>{search}</q>",
+        "showAll": "すべて表示（{count, number}件）"
+      },
+      "track": {
+        "title": "これらのPromptを追跡",
+        "help": "追跡中のPromptに加わり、AIに定期的に質問します。",
+        "prompts": "追跡する数",
+        "every": "Prompt",
+        "spots": "使う追跡枠",
+        "noLimit": "プランに上限はありません。",
+        "free": "現在の空きは{count, number}件、追加後は{left, number}件です。",
+        "waiting": "プランに入るのは{fits, number}件です。残りの{rest, number}件は保存され、空きを待ちます。",
+        "noSpot": "プランに空きがありません。先に一部のPromptの追跡をやめるか、枠を追加してください。",
+        "topic": "トピック：{topic}",
+        "topicHelp": "あとで、このトピックからページの結果を見られます。",
+        "stop": "追跡はいつでもやめられます。",
+        "go": "追跡する"
+      },
+      "answers": {
+        "title": "AIにいつ質問しますか？",
+        "help": "ペルソナは実際のAIの回答を読みます。そのため、先にこれらのPromptをAIに質問します。",
+        "uses": "シミュレーションで{count, number}件を使います。残りは{left, number}件です。",
+        "short": "残りの{left, number}件分から始められます。",
+        "later": "回答が届き、シミュレーションを開始したときに初めて数えます。",
+        "nothing": "追跡が始まります。シミュレーションは始まりません。"
+      },
+      "done": {
+        "title": "{count, number}件のPromptを追跡に追加しました",
+        "now": "AIに質問しています。回答は数分で届きます。",
+        "tonight": "今夜AIに質問します。回答は明日の朝にそろいます。",
+        "next": "回答がそろったら、シミュレーションを開始してください",
+        "where": "トピック「{topic}」にあります。シミュレーションは消費していません。",
+        "back": "自分のPromptに戻る",
+        "agents": "すぐにAIエージェントで試す",
+        "agentsHelp": "AIエージェントは自分で検索するため、回答を待ちません。",
+        "toAgents": "AIエージェントへ"
+      },
+      "failed": {
+        "bad_address": "ページの完全なアドレスを入力してください（例：example.com/boots）。",
+        "other_site": "このページはブランドのサイトのものではありません。自社サイトのページを指定してください。",
+        "no_page": "このページのアドレスがわかりません。上に入力してください。",
+        "writing_limit": "今月、AIが書けるPromptの上限に達しました。来月また数え直します。",
+        "writing_off": "このワークスペースでは、AIによるPrompt作成がオフになっています。お問い合わせください。",
+        "none": "このページの新しいPromptは見つかりませんでした。すでに追跡しているかもしれません。別のページをお試しください。"
+      }
     }
   },
   "citations": {

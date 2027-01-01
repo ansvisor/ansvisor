@@ -25547,6 +25547,107 @@
       "noteTasks": "Le domande vengono anche monitorate. Puoi sceglierle subito come compiti.",
       "addedPicked": "{count, plural, one {# domanda aggiunta all’elenco e scelta.} other {# domande aggiunte all’elenco e scelte.}}",
       "addedSome": "Domande aggiunte all’elenco: {count}. Scelte: {picked}, quante ne entrano."
+    },
+    "targetPage": {
+      "card": "Parti da una pagina",
+      "cardHint": "Dai una pagina, troviamo noi i prompt",
+      "selected": "{count, number} selezionati",
+      "first": "{count, number} di questi {total, number} prompt possono partire ora. Gli altri {rest, number} restano monitorati: potrai sceglierli la prossima volta.",
+      "steps": {
+        "page": "Dai una pagina",
+        "pageNote": "Prodotto, servizio o categoria",
+        "promptsNote": "10, 25 o 100",
+        "track": "Monitorali",
+        "trackNote": "Quanti ne permette il tuo piano",
+        "answers": "Ottieni le risposte",
+        "answersNote": "Poi avvii tu",
+        "startNote": "Solo quando lo dici tu"
+      },
+      "page": {
+        "title": "Quale pagina vuoi che guardiamo?",
+        "help": "Troviamo ciò che chiederebbe all’IA chi cerca quello che c’è nella pagina.",
+        "address": "Indirizzo della pagina",
+        "read": "Leggi la pagina",
+        "reading": "Lettura…",
+        "or": "Oppure scegline una dal tuo sito.",
+        "pick": "Scegli una pagina",
+        "unread": "Non siamo riusciti a leggere la pagina, quindi ci basiamo sul nome e sull’indirizzo.",
+        "free": "Trovare prompt non usa simulazioni.",
+        "find": "Trova prompt",
+        "finding": "Ricerca dei prompt…",
+        "findingHelp": "Può volerci un minuto. Resta su questa pagina."
+      },
+      "picker": {
+        "title": "Scegli una pagina",
+        "help": "Scegli un prodotto, una categoria o una pagina del tuo sito."
+      },
+      "kinds": {
+        "product": "Pagina prodotto, letta",
+        "category": "Pagina di categoria, letta",
+        "page": "Pagina, letta"
+      },
+      "count": {
+        "title": "Quanti prompt dobbiamo trovare?",
+        "for10": "Per un prodotto o un servizio",
+        "for25": "Per una categoria",
+        "for100": "Per una categoria grande",
+        "recommended": "Consigliato",
+        "alike": "Per una sola pagina, 100 domande iniziano a somigliarsi. Ti consigliamo di partire da 10."
+      },
+      "prompts": {
+        "title": "{count, number} prompt per {page}",
+        "help": "Prima viene ciò che le persone hanno davvero cercato. Togli la spunta a ciò che non vuoi.",
+        "fewer": "Ne hai chiesti {count, number}. Abbiamo escluso quelli troppo simili.",
+        "leftOut": "I prompt che monitori già non sono in elenco.",
+        "asked": "Con fondamento ({count, number})",
+        "guess": "Ipotesi ({count, number})",
+        "askedHelp": "Dalle tue ricerche Google o dai tuoi elenchi di parole chiave.",
+        "guessHelp": "Scritti dall’IA a partire dalla pagina. Ti danno idee.",
+        "search": "Cercato: <q>{search}</q>",
+        "showAll": "Mostra tutti ({count, number})"
+      },
+      "track": {
+        "title": "Monitora questi prompt",
+        "help": "Si aggiungono ai prompt monitorati e vengono chiesti regolarmente all’IA.",
+        "prompts": "Da monitorare",
+        "every": "Prompt",
+        "spots": "Posti che occupano",
+        "noLimit": "Il tuo piano qui non ha limiti.",
+        "free": "{count, number} liberi ora, poi ne restano {left, number}.",
+        "waiting": "{fits, number} rientrano nel tuo piano. Gli altri {rest, number} vengono salvati e aspettano un posto libero.",
+        "noSpot": "Il tuo piano non ha posti liberi. Smetti prima di monitorare alcuni prompt o aggiungi posti.",
+        "topic": "Argomento: {topic}",
+        "topicHelp": "In seguito potrai vedere i risultati di questa pagina tramite il suo argomento.",
+        "stop": "Puoi smettere di monitorarli quando vuoi.",
+        "go": "Monitora"
+      },
+      "answers": {
+        "title": "Quando deve rispondere l’IA?",
+        "help": "Le Personas leggono risposte reali dell’IA, quindi prima le facciamo queste domande.",
+        "uses": "Simularli ne usa {count, number}. Te ne restano {left, number}.",
+        "short": "Puoi partire con i {left, number} che ti restano.",
+        "later": "Si conta solo quando arrivano le risposte e avvii la simulazione.",
+        "nothing": "Parte il monitoraggio, non la simulazione."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt ora monitorato} other {# prompt ora monitorati}}",
+        "now": "L’IA sta ricevendo le domande. Le risposte arrivano in pochi minuti.",
+        "tonight": "L’IA riceverà le domande stanotte. Le risposte saranno pronte domani mattina.",
+        "next": "Avvii tu la simulazione quando arrivano le risposte",
+        "where": "Li trovi sotto l’argomento {topic}. Non è stata usata nessuna simulazione.",
+        "back": "Torna ai miei prompt",
+        "agents": "Provali subito con gli agenti IA",
+        "agentsHelp": "Gli agenti IA cercano da soli, quindi non aspettano le risposte.",
+        "toAgents": "Vai agli agenti IA"
+      },
+      "failed": {
+        "bad_address": "Scrivi l’indirizzo completo di una pagina, per esempio esempio.com/stivali.",
+        "other_site": "Questa pagina non è sul sito del tuo brand. Dai una pagina del tuo sito.",
+        "no_page": "Non conosciamo l’indirizzo di questa pagina. Scrivilo qui sopra.",
+        "writing_limit": "Hai usato tutti i prompt che l’IA può scrivere questo mese. Il conteggio riparte il mese prossimo.",
+        "writing_off": "La scrittura di prompt con l’IA è disattivata nel tuo spazio di lavoro. Contattaci.",
+        "none": "Non abbiamo trovato nuovi prompt per questa pagina. Forse li monitori già. Prova un’altra pagina."
+      }
     }
   },
   "citations": {

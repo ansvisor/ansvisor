@@ -25495,6 +25495,107 @@
       "noteTasks": "这些问题也会被跟踪。您可以马上把它们选为任务。",
       "addedPicked": "已将 {count} 个问题加入列表并选中。",
       "addedSome": "已将 {count} 个问题加入列表，并按剩余名额选中 {picked} 个。"
+    },
+    "targetPage": {
+      "card": "从页面开始",
+      "cardHint": "您给出页面，我们找出 Prompt",
+      "selected": "已选 {count, number} 个",
+      "first": "这 {total, number} 个 Prompt 中，现在可以运行 {count, number} 个。其余 {rest, number} 个会继续跟踪，您下次可以选择。",
+      "steps": {
+        "page": "给出页面",
+        "pageNote": "产品、服务或类别",
+        "promptsNote": "10、25 或 100",
+        "track": "开始跟踪",
+        "trackNote": "以您的方案容量为限",
+        "answers": "获取回答",
+        "answersNote": "然后由您启动",
+        "startNote": "仅在您确认后"
+      },
+      "page": {
+        "title": "要查看哪个页面？",
+        "help": "我们会找出想要该页面内容的人会问 AI 的问题。",
+        "address": "页面地址",
+        "read": "读取页面",
+        "reading": "正在读取…",
+        "or": "或从您的网站中选择一个。",
+        "pick": "选择页面",
+        "unread": "我们无法读取该页面，因此以它的名称和地址为准。",
+        "free": "查找 Prompt 不消耗模拟次数。",
+        "find": "查找 Prompt",
+        "finding": "正在查找 Prompt…",
+        "findingHelp": "可能需要一分钟。请停留在此页面。"
+      },
+      "picker": {
+        "title": "选择一个页面",
+        "help": "从您的网站中选择产品、类别或页面。"
+      },
+      "kinds": {
+        "product": "产品页面，已读取",
+        "category": "类别页面，已读取",
+        "page": "页面，已读取"
+      },
+      "count": {
+        "title": "要查找多少个 Prompt？",
+        "for10": "适合单个产品或服务",
+        "for25": "适合一个类别",
+        "for100": "适合大类别",
+        "recommended": "推荐",
+        "alike": "对单个页面来说，100 个问题会开始彼此相似。建议您先从 10 个开始。"
+      },
+      "prompts": {
+        "title": "{page} 的 {count, number} 个 Prompt",
+        "help": "人们真正搜索过的排在前面。取消勾选您不需要的。",
+        "fewer": "您要求 {count, number} 个。我们去掉了过于相似的。",
+        "leftOut": "您已在跟踪的 Prompt 不会列出。",
+        "asked": "有依据（{count, number}）",
+        "guess": "猜测（{count, number}）",
+        "askedHelp": "来自您的 Google 搜索或关键词列表。",
+        "guessHelp": "由 AI 根据页面撰写，供您参考。",
+        "search": "搜索词：<q>{search}</q>",
+        "showAll": "显示全部（{count, number}）"
+      },
+      "track": {
+        "title": "跟踪这些 Prompt",
+        "help": "它们会加入您跟踪的 Prompt，并定期向 AI 提问。",
+        "prompts": "将跟踪",
+        "every": "Prompt",
+        "spots": "占用的跟踪名额",
+        "noLimit": "您的方案在此没有上限。",
+        "free": "现有空位 {count, number} 个，之后剩余 {left, number} 个。",
+        "waiting": "您的方案可容纳 {fits, number} 个。其余 {rest, number} 个会保存并等待空位。",
+        "noSpot": "您的方案没有空位。请先停止跟踪部分 Prompt，或增加名额。",
+        "topic": "主题：{topic}",
+        "topicHelp": "之后您可以按该主题查看此页面的结果。",
+        "stop": "您可以随时停止跟踪。",
+        "go": "跟踪"
+      },
+      "answers": {
+        "title": "何时向 AI 提问？",
+        "help": "画像会阅读真实的 AI 回答，因此要先向 AI 提出这些 Prompt。",
+        "uses": "模拟将使用 {count, number} 个。您还剩 {left, number} 个。",
+        "short": "您可以先用剩余的 {left, number} 个开始。",
+        "later": "只有在回答到齐并由您启动模拟后才会计数。",
+        "nothing": "跟踪会开始，模拟不会开始。"
+      },
+      "done": {
+        "title": "已开始跟踪 {count, number} 个 Prompt",
+        "now": "正在向 AI 提问。回答会在几分钟内到达。",
+        "tonight": "今晚向 AI 提问。回答将于明早就绪。",
+        "next": "回答到齐后，由您启动模拟",
+        "where": "您可以在主题“{topic}”下找到它们。没有消耗模拟次数。",
+        "back": "返回我的 Prompt",
+        "agents": "立即用 AI 智能体试试",
+        "agentsHelp": "AI 智能体会自行搜索，不需要等待回答。",
+        "toAgents": "前往 AI 智能体"
+      },
+      "failed": {
+        "bad_address": "请输入页面的完整地址，例如 example.com/boots。",
+        "other_site": "此页面不在您品牌的网站上。请给出您网站的页面。",
+        "no_page": "我们不知道此页面的地址。请在上方输入。",
+        "writing_limit": "本月由 AI 撰写 Prompt 的额度已用完。下个月重新计算。",
+        "writing_off": "您的工作区已关闭 AI 撰写 Prompt。请联系我们。",
+        "none": "没有为此页面找到新的 Prompt。您可能已在跟踪它们。请换一个页面试试。"
+      }
     }
   },
   "citations": {

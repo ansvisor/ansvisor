@@ -25526,6 +25526,107 @@
       "noteTasks": "The questions are tracked too. You can pick them as tasks right away.",
       "addedPicked": "{count, plural, one {# question is on the list and picked.} other {# questions are on the list and picked.}}",
       "addedSome": "Questions added to the list: {count}. Picked: {picked}, as many as there is room for."
+    },
+    "targetPage": {
+      "card": "Start from a page",
+      "cardHint": "Give a page, we find the prompts",
+      "selected": "{count, number} selected",
+      "first": "{count, number} of these {total, number} prompts can run now. The other {rest, number} stay tracked, so you can pick them next time.",
+      "steps": {
+        "page": "Give a page",
+        "pageNote": "Product, service or category",
+        "promptsNote": "10, 25 or 100",
+        "track": "Track them",
+        "trackNote": "As many as fit your plan",
+        "answers": "Get the answers",
+        "answersNote": "Then you start",
+        "startNote": "Only when you say so"
+      },
+      "page": {
+        "title": "Which page should we look at?",
+        "help": "We find what people who want what's on it would ask AI.",
+        "address": "Page address",
+        "read": "Read the page",
+        "reading": "Reading…",
+        "or": "Or pick one from your site.",
+        "pick": "Pick a page",
+        "unread": "We couldn't read the page, so we go by its name and address.",
+        "free": "Finding prompts uses no simulation.",
+        "find": "Find prompts",
+        "finding": "Finding prompts…",
+        "findingHelp": "This can take a minute. Stay on this page."
+      },
+      "picker": {
+        "title": "Pick one page",
+        "help": "Pick a product, a category or a page of your site."
+      },
+      "kinds": {
+        "product": "Product page, read",
+        "category": "Category page, read",
+        "page": "Page, read"
+      },
+      "count": {
+        "title": "How many prompts should we find?",
+        "for10": "For one product or service",
+        "for25": "For a category",
+        "for100": "For a large category",
+        "recommended": "Suggested",
+        "alike": "For a single page, 100 questions start to look alike. We suggest you start with 10."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# prompt} other {# prompts}} for {page}",
+        "help": "What people really searched for comes first. Untick what you don't want.",
+        "fewer": "You asked for {count, number}. We left out those that were too alike.",
+        "leftOut": "Prompts you already track aren't listed.",
+        "asked": "Have a basis ({count, number})",
+        "guess": "Guesses ({count, number})",
+        "askedHelp": "From your Google searches or your keyword lists.",
+        "guessHelp": "Written by AI from the page. They give you ideas.",
+        "search": "Searched: <q>{search}</q>",
+        "showAll": "Show all ({count, number})"
+      },
+      "track": {
+        "title": "Track these prompts",
+        "help": "They join your tracked prompts, and AI is asked them regularly.",
+        "prompts": "To be tracked",
+        "every": "Prompts",
+        "spots": "Tracking spots they take",
+        "noLimit": "Your plan has no limit here.",
+        "free": "{count, number} free now, {left, number} left after this.",
+        "waiting": "{fits, number} fit your plan. The other {rest, number} are saved, but wait for a free spot.",
+        "noSpot": "Your plan has no free tracking spot. Stop tracking some prompts or add spots first.",
+        "topic": "Topic: {topic}",
+        "topicHelp": "Later you can see the results of this page by its topic.",
+        "stop": "You can stop tracking them at any time.",
+        "go": "Track"
+      },
+      "answers": {
+        "title": "When should AI answer?",
+        "help": "Personas read real AI answers, so AI is asked these prompts first.",
+        "uses": "Simulating them uses {count, number}. You have {left, number} left.",
+        "short": "You can start with the {left, number} you have left.",
+        "later": "It counts only when the answers are in and you start the simulation.",
+        "nothing": "Tracking starts, the simulation doesn't."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt is tracked now} other {# prompts are tracked now}}",
+        "now": "AI is being asked. The answers come in a few minutes.",
+        "tonight": "AI is asked tonight. The answers are ready tomorrow morning.",
+        "next": "You start the simulation once the answers are in",
+        "where": "Find them under the topic {topic}. No simulation was used.",
+        "back": "Back to my prompts",
+        "agents": "Try them with AI agents right away",
+        "agentsHelp": "AI agents search by themselves, so they don't wait for the answers.",
+        "toAgents": "Go to AI agents"
+      },
+      "failed": {
+        "bad_address": "Write the full address of a page, such as example.com/boots.",
+        "other_site": "This page isn't on your brand's own site. Give a page of your site.",
+        "no_page": "We don't know the address of this page. Write it above.",
+        "writing_limit": "This month's allowance of prompts written by AI is used up. It starts again next month.",
+        "writing_off": "Writing prompts with AI is turned off for your workspace. Contact us.",
+        "none": "We found no new prompts for this page. You may already track them. Try another page."
+      }
     }
   },
   "citations": {

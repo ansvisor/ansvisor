@@ -25545,6 +25545,107 @@
       "noteTasks": "Las preguntas también pasan a seguimiento. Puede elegirlas como tareas enseguida.",
       "addedPicked": "{count, plural, one {# pregunta añadida a la lista y elegida.} other {# preguntas añadidas a la lista y elegidas.}}",
       "addedSome": "Preguntas añadidas a la lista: {count}. Elegidas: {picked}, todas las que caben."
+    },
+    "targetPage": {
+      "card": "Empezar por una página",
+      "cardHint": "Usted da la página, nosotros encontramos los prompts",
+      "selected": "{count, number} seleccionados",
+      "first": "{count, number} de estos {total, number} prompts pueden ejecutarse ahora. Los otros {rest, number} quedan en seguimiento y podrá elegirlos la próxima vez.",
+      "steps": {
+        "page": "Dé una página",
+        "pageNote": "Producto, servicio o categoría",
+        "promptsNote": "10, 25 o 100",
+        "track": "Póngalos en seguimiento",
+        "trackNote": "Tantos como quepan en su plan",
+        "answers": "Obtenga las respuestas",
+        "answersNote": "Después, usted inicia",
+        "startNote": "Solo cuando usted lo diga"
+      },
+      "page": {
+        "title": "¿Qué página quiere que miremos?",
+        "help": "Encontramos lo que preguntaría a la IA alguien que busca lo que hay en ella.",
+        "address": "Dirección de la página",
+        "read": "Leer la página",
+        "reading": "Leyendo…",
+        "or": "O elija una de su sitio.",
+        "pick": "Elegir página",
+        "unread": "No pudimos leer la página, así que nos guiamos por su nombre y su dirección.",
+        "free": "Encontrar prompts no gasta simulaciones.",
+        "find": "Encontrar prompts",
+        "finding": "Buscando prompts…",
+        "findingHelp": "Puede tardar un minuto. Quédese en esta página."
+      },
+      "picker": {
+        "title": "Elija una página",
+        "help": "Elija un producto, una categoría o una página de su sitio."
+      },
+      "kinds": {
+        "product": "Página de producto, leída",
+        "category": "Página de categoría, leída",
+        "page": "Página, leída"
+      },
+      "count": {
+        "title": "¿Cuántos prompts buscamos?",
+        "for10": "Para un producto o servicio",
+        "for25": "Para una categoría",
+        "for100": "Para una categoría grande",
+        "recommended": "Recomendado",
+        "alike": "Para una sola página, 100 preguntas empiezan a parecerse. Le recomendamos empezar con 10."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# prompt} other {# prompts}} para {page}",
+        "help": "Primero va lo que la gente buscó de verdad. Desmarque lo que no quiera.",
+        "fewer": "Pidió {count, number}. Quitamos los que se parecían demasiado.",
+        "leftOut": "Los prompts que ya sigue no aparecen.",
+        "asked": "Con base ({count, number})",
+        "guess": "Suposiciones ({count, number})",
+        "askedHelp": "De sus búsquedas de Google o de sus listas de palabras clave.",
+        "guessHelp": "Escritos por la IA a partir de la página. Le dan ideas.",
+        "search": "Se buscó: <q>{search}</q>",
+        "showAll": "Ver todos ({count, number})"
+      },
+      "track": {
+        "title": "Ponga estos prompts en seguimiento",
+        "help": "Se suman a sus prompts en seguimiento y se le preguntan a la IA con regularidad.",
+        "prompts": "En seguimiento",
+        "every": "Prompts",
+        "spots": "Sitios que ocupan",
+        "noLimit": "Su plan no tiene límite aquí.",
+        "free": "{count, number} libres ahora, quedarán {left, number}.",
+        "waiting": "{fits, number} caben en su plan. Los otros {rest, number} se guardan, pero esperan un sitio libre.",
+        "noSpot": "Su plan no tiene ningún sitio libre. Deje antes de seguir algunos prompts o añada sitios.",
+        "topic": "Tema: {topic}",
+        "topicHelp": "Más adelante podrá ver los resultados de esta página por su tema.",
+        "stop": "Puede dejar de seguirlos cuando quiera.",
+        "go": "Seguir"
+      },
+      "answers": {
+        "title": "¿Cuándo debe responder la IA?",
+        "help": "Las Personas leen respuestas reales de la IA, por eso primero se le hacen estas preguntas.",
+        "uses": "Simularlos gasta {count, number}. Le quedan {left, number}.",
+        "short": "Puede empezar con los {left, number} que le quedan.",
+        "later": "Solo cuenta cuando llegan las respuestas y usted inicia la simulación.",
+        "nothing": "Empieza el seguimiento, no la simulación."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt en seguimiento} other {# prompts en seguimiento}}",
+        "now": "Se está preguntando a la IA. Las respuestas llegan en unos minutos.",
+        "tonight": "Se preguntará a la IA esta noche. Las respuestas estarán listas mañana por la mañana.",
+        "next": "Usted inicia la simulación cuando lleguen las respuestas",
+        "where": "Los encontrará en el tema {topic}. No se gastó ninguna simulación.",
+        "back": "Volver a mis prompts",
+        "agents": "Pruébelos ya con agentes de IA",
+        "agentsHelp": "Los agentes de IA buscan por su cuenta, así que no esperan a las respuestas.",
+        "toAgents": "Ir a los agentes de IA"
+      },
+      "failed": {
+        "bad_address": "Escriba la dirección completa de una página, por ejemplo ejemplo.com/botas.",
+        "other_site": "Esta página no es del sitio de su marca. Dé una página de su sitio.",
+        "no_page": "No conocemos la dirección de esta página. Escríbala arriba.",
+        "writing_limit": "Ya usó los prompts que la IA puede escribir este mes. El mes que viene empieza de nuevo.",
+        "writing_off": "La escritura de prompts con IA está desactivada en su espacio de trabajo. Contáctenos.",
+        "none": "No encontramos prompts nuevos para esta página. Puede que ya los siga. Pruebe con otra página."
+      }
     }
   },
   "citations": {

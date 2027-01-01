@@ -40,6 +40,7 @@ import { ReaderTry } from './_reader-try';
 import { CheckRow, StepNav } from './_setup-parts';
 import { PersonaStep } from './_setup-personas';
 import { PromptStep } from './_setup-prompts';
+import { TargetPageSetup } from './_target-page';
 
 const STEPS = ['prompts', 'platforms', 'personas', 'start'] as const;
 type StepId = (typeof STEPS)[number];
@@ -61,6 +62,7 @@ export function SetupForm({
   onSee,
   onReader,
   onAdded,
+  onAgents,
 }: {
   brandId: string;
   setup: SimulationSetup;
@@ -82,6 +84,8 @@ export function SetupForm({
   onReader: () => void;
   /** Prompts were added: the set-up is read again. */
   onAdded: () => void;
+  /** On to the AI agents with these prompts; absent where there are none. */
+  onAgents?: (ids: string[]) => void;
 }) {
   const t = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
@@ -109,6 +113,9 @@ export function SetupForm({
   );
   const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(chosen?.personasOff));
   const [failure, setFailure] = useState<StartFailure | null>(null);
+  /** The start from a page is open, in place of the steps. */
+  const [fromPage, setFromPage] = useState(false);
+  const [fresh, setFresh] = useState<string[]>([]);
   const [starting, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -167,20 +174,49 @@ export function SetupForm({
     { action: tReadOnly('startSimulation') },
   );
 
+  if (fromPage)
+    return (
+      <TargetPageSetup
+        brandId={brandId}
+        side="people"
+        allowance={allowance}
+        onBack={() => setFromPage(false)}
+        onTracked={(ids) => {
+          setFresh(ids);
+          setSource('own');
+          onAdded();
+        }}
+        onAgents={onAgents}
+      />
+    );
+  const pageButton = (
+    <Button variant="outline" onClick={() => setFromPage(true)}>
+      {t('targetPage.card')}
+    </Button>
+  );
   if (!prompts.length || !setup.platforms.length) {
     return (
       <div className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
         <p>{t('noPrompts')}</p>
-        <Link href="/dashboard/prompts/tracked" className={buttonVariants({ variant: 'outline' })}>
-          {t('addPrompts')}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {pageButton}
+          <Link
+            href="/dashboard/prompts/tracked"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            {t('addPrompts')}
+          </Link>
+        </div>
       </div>
     );
   }
   // Nothing to read on any of them: no step could be finished.
   if (!prompts.some(canPick)) {
     return (
-      <p className="rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">{t('noAnswers')}</p>
+      <div className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
+        <p>{t('noAnswers')}</p>
+        {pageButton}
+      </div>
     );
   }
 
@@ -280,6 +316,8 @@ export function SetupForm({
               source={source}
               onSource={setSource}
               onAdded={onAdded}
+              onPage={() => setFromPage(true)}
+              fresh={fresh}
             />
           )}
           {step === 'platforms' && (

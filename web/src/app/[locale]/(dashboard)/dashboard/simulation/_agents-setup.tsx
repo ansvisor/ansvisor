@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -30,6 +30,7 @@ import { AgentTaskStep, type Aim, type Conditions, type ShownTask } from './_age
 import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
 import { CheckRow, StepNav } from './_setup-parts';
+import { TargetPageSetup } from './_target-page';
 
 const STEPS = ['pick', 'tasks', 'behaviours', 'start'] as const;
 type StepId = (typeof STEPS)[number];
@@ -43,11 +44,14 @@ type StepId = (typeof STEPS)[number];
 export function AgentSetupForm({
   brandId,
   setup,
+  handed,
   onStarted,
   onAdded,
 }: {
   brandId: string;
   setup: AgentSetup;
+  /** Prompts just tracked for a page: it opens on its start with them. */
+  handed: string[];
   onStarted: (runId: string, tasks: number) => void;
   /** Prompts were added: the set-up is read again. */
   onAdded: () => void;
@@ -63,14 +67,17 @@ export function AgentSetupForm({
   const limit = agentRoom(setup);
   const shortText = useShortText(allowance);
 
-  const [step, setStep] = useState<StepId>('pick');
+  /** Of a page's prompts: as many as there is room for now. */
+  const [ofPage, setOfPage] = useState(handed);
+  const [fromPage, setFromPage] = useState(false);
+  const [step, setStep] = useState<StepId>(handed.length ? 'start' : 'pick');
   const [source, setSource] = useState<TaskSource>(prompts.length ? 'own' : 'write');
-  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
+  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set(handed.slice(0, limit)));
   const [written, setWritten] = useState('');
   /** The prompts worded so far, and what the person made of them. */
   const [worded, setWorded] = useState<ReadonlyMap<string, WordedTask>>(() => new Map());
   /** Those sent to be worded: asked once, also while an answer is on its way. */
-  const [sent, setSent] = useState<ReadonlySet<string>>(() => new Set());
+  const [sent, setSent] = useState<ReadonlySet<string>>(() => new Set(handed.slice(0, limit)));
   const [edited, setEdited] = useState<ReadonlyMap<string, string>>(() => new Map());
   /** How far, once the person says it; until then a task written by hand has a guess. */
   const [said, setSaid] = useState<Aim | null>(null);
@@ -115,6 +122,7 @@ export function AgentSetupForm({
   const days = typedNumber(conditions.days, { whole: true });
   // One just added counts once the set-up has it.
   const count = byHand ? Number(Boolean(written.trim())) : tasks.length;
+  const arriving = !byHand && picked.size > 0 && !tasks.length;
 
   const { pausedUntil } = setup;
   const paused =
@@ -128,9 +136,11 @@ export function AgentSetupForm({
       ? paused
       : count
         ? shortText(count)
-        : byHand
-          ? t('pick.writeFirst')
-          : tPeople('pickPrompt'),
+        : arriving
+          ? t('tasks.writing')
+          : byHand
+            ? t('pick.writeFirst')
+            : tPeople('pickPrompt'),
     tasks: wording
       ? t('tasks.writing')
       : tasks.some((task) => !task.text.trim())
@@ -149,10 +159,7 @@ export function AgentSetupForm({
   const at = STEPS.indexOf(step);
 
   /** Words the prompts picked that aren't yet. Never in the way: without it they stay as they are. */
-  const wordPicked = () => {
-    const ids = [...picked].filter((id) => !sent.has(id));
-    if (byHand || !ids.length) return;
-    setSent((was) => new Set([...was, ...ids]));
+  const askWords = (ids: string[]) =>
     word(async () => {
       const got = await wordAgentTasks(brandId, ids).catch(() => null);
       if (got?.ok)
@@ -160,7 +167,21 @@ export function AgentSetupForm({
       // Asked again the next time the person moves on.
       else setSent((was) => new Set([...was].filter((id) => !ids.includes(id))));
     });
+  const wordPicked = (from: Iterable<string> = picked) => {
+    const ids = [...from].filter((id) => !sent.has(id));
+    if (!ids.length) return;
+    setSent((was) => new Set([...was, ...ids]));
+    askWords(ids);
   };
+  // Those handed over were never picked here: they are worded on arrival.
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current || !sent.size) return;
+    arrived.current = true;
+    askWords([...sent]);
+    // Once, with what it opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const guessAim = async () => {
     if (!byHand || said) return;
     const kind = await getTaskKind(brandId, written.trim()).catch(() => null);
@@ -169,7 +190,7 @@ export function AgentSetupForm({
   // The step's heading takes the focus, which also brings a long step's end back to its top.
   const open = (id: StepId) => {
     if (step === 'pick' && id !== 'pick') {
-      wordPicked();
+      if (!byHand) wordPicked();
       void guessAim();
     }
     setStep(id);
@@ -243,6 +264,29 @@ export function AgentSetupForm({
     : [];
   const country = conditions.country && regionLabel(conditions.country, locale);
 
+  if (fromPage)
+    return (
+      <TargetPageSetup
+        brandId={brandId}
+        side="agents"
+        allowance={allowance}
+        onBack={() => setFromPage(false)}
+        onTracked={(ids) => {
+          const first = ids.slice(0, limit);
+          setOfPage(ids);
+          setPicked(new Set(first));
+          setSource('own');
+          wordPicked(first);
+          setStep(ids.length ? 'start' : 'pick');
+          setFromPage(false);
+          onAdded();
+        }}
+      />
+    );
+  // Said only while it is a page's prompts that start.
+  const rest = ofPage.length - limit;
+  const pageFirst = rest > 0 && ofPage.slice(0, limit).every((id) => picked.has(id));
+
   return (
     <>
       <StepNav
@@ -288,6 +332,7 @@ export function AgentSetupForm({
                 written={written}
                 onWrite={setWritten}
                 onAdded={onAdded}
+                onPage={() => setFromPage(true)}
               />
               {!prompts.length && source === 'own' && (
                 <Link
@@ -350,6 +395,11 @@ export function AgentSetupForm({
               </dl>
               {!blocked && (
                 <p className="text-base">{t('check.summary', { count, tries: TRIES })}</p>
+              )}
+              {pageFirst && !byHand && (
+                <p className="rounded-lg bg-muted px-3 py-2">
+                  {tPeople('targetPage.first', { count: limit, total: ofPage.length, rest })}
+                </p>
               )}
               <div className="rounded-lg border border-gold px-3 py-2">
                 <p className="font-medium">{t('check.stops')}</p>

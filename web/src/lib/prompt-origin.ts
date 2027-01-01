@@ -109,6 +109,15 @@ export function importOrigin(from: unknown, topic: string | null): PromptOrigin 
   return validPromptOrigin({ source: from, ...(from === 'topic' ? { detail: topic } : {}) });
 }
 
+/** The sources a page's prompts may name besides the page: the searches they were written from. */
+const PAGE_SEARCHES: readonly PromptOriginId[] = ['gsc', 'keyword_import'];
+
+/** The source of a prompt found for a page: the search it was written from, else the page. */
+export function pagePromptOrigin(said: unknown, pageUrl: string): PromptOrigin {
+  const origin = validPromptOrigin(said);
+  return origin?.detail && PAGE_SEARCHES.includes(origin.source) ? origin : pageOrigin(pageUrl);
+}
+
 /** The source of a prompt written for a page: its path, without the query. */
 export function pageOrigin(pageUrl: string | null): PromptOrigin {
   let path: string | null = null;

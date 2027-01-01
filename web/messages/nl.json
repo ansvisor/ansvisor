@@ -25547,6 +25547,107 @@
       "noteTasks": "De vragen worden ook gevolgd. U kunt ze meteen als taken kiezen.",
       "addedPicked": "{count, plural, one {# vraag staat op de lijst en is gekozen.} other {# vragen staan op de lijst en zijn gekozen.}}",
       "addedSome": "Vragen op de lijst gezet: {count}. Gekozen: {picked}, zoveel als er plaats is."
+    },
+    "targetPage": {
+      "card": "Begin met een pagina",
+      "cardHint": "U geeft de pagina, wij vinden de prompts",
+      "selected": "{count, number} gekozen",
+      "first": "{count, number} van deze {total, number} prompts kunnen nu starten. De overige {rest, number} blijven gevolgd, u kunt ze de volgende keer kiezen.",
+      "steps": {
+        "page": "Geef een pagina",
+        "pageNote": "Product, dienst of categorie",
+        "promptsNote": "10, 25 of 100",
+        "track": "Volg ze",
+        "trackNote": "Zoveel als in uw abonnement passen",
+        "answers": "Haal de antwoorden op",
+        "answersNote": "Daarna start u",
+        "startNote": "Alleen als u het zegt"
+      },
+      "page": {
+        "title": "Welke pagina zullen we bekijken?",
+        "help": "We vinden wat iemand aan AI zou vragen die zoekt wat erop staat.",
+        "address": "Adres van de pagina",
+        "read": "Pagina lezen",
+        "reading": "Bezig met lezen…",
+        "or": "Of kies er een van uw site.",
+        "pick": "Pagina kiezen",
+        "unread": "We konden de pagina niet lezen en gaan uit van de naam en het adres.",
+        "free": "Prompts vinden kost geen simulatie.",
+        "find": "Prompts vinden",
+        "finding": "Prompts zoeken…",
+        "findingHelp": "Dit kan een minuut duren. Blijf op deze pagina."
+      },
+      "picker": {
+        "title": "Kies één pagina",
+        "help": "Kies een product, een categorie of een pagina van uw site."
+      },
+      "kinds": {
+        "product": "Productpagina, gelezen",
+        "category": "Categoriepagina, gelezen",
+        "page": "Pagina, gelezen"
+      },
+      "count": {
+        "title": "Hoeveel prompts zullen we vinden?",
+        "for10": "Voor één product of dienst",
+        "for25": "Voor een categorie",
+        "for100": "Voor een grote categorie",
+        "recommended": "Aanbevolen",
+        "alike": "Voor één pagina gaan 100 vragen op elkaar lijken. We raden aan met 10 te beginnen."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# prompt} other {# prompts}} voor {page}",
+        "help": "Waar mensen echt op zochten, staat bovenaan. Vink uit wat u niet wilt.",
+        "fewer": "U vroeg om {count, number}. Wat te veel op elkaar leek, hebben we weggelaten.",
+        "leftOut": "Prompts die u al volgt, staan er niet bij.",
+        "asked": "Met basis ({count, number})",
+        "guess": "Gokken ({count, number})",
+        "askedHelp": "Uit uw Google-zoekopdrachten of uw zoekwoordenlijsten.",
+        "guessHelp": "Door AI geschreven op basis van de pagina. Ze geven u ideeën.",
+        "search": "Gezocht: <q>{search}</q>",
+        "showAll": "Alles tonen ({count, number})"
+      },
+      "track": {
+        "title": "Volg deze prompts",
+        "help": "Ze komen bij uw gevolgde prompts en worden regelmatig aan AI gesteld.",
+        "prompts": "Te volgen",
+        "every": "Prompts",
+        "spots": "Plekken die ze innemen",
+        "noLimit": "Uw abonnement heeft hier geen limiet.",
+        "free": "Nu {count, number} vrij, daarna nog {left, number}.",
+        "waiting": "{fits, number} passen in uw abonnement. De overige {rest, number} worden bewaard en wachten op een vrije plek.",
+        "noSpot": "Uw abonnement heeft geen vrije plek. Stop eerst met het volgen van enkele prompts of voeg plekken toe.",
+        "topic": "Onderwerp: {topic}",
+        "topicHelp": "Later ziet u de resultaten van deze pagina via het onderwerp.",
+        "stop": "U kunt op elk moment stoppen met volgen.",
+        "go": "Volgen"
+      },
+      "answers": {
+        "title": "Wanneer moet AI antwoorden?",
+        "help": "Persona’s lezen echte AI-antwoorden. Daarom worden deze prompts eerst aan AI gesteld.",
+        "uses": "De simulatie gebruikt er {count, number}. U hebt er nog {left, number}.",
+        "short": "U kunt beginnen met de {left, number} die u nog hebt.",
+        "later": "Het telt pas als de antwoorden er zijn en u de simulatie start.",
+        "nothing": "Het volgen begint, de simulatie niet."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt wordt nu gevolgd} other {# prompts worden nu gevolgd}}",
+        "now": "AI krijgt nu de vragen. De antwoorden komen binnen enkele minuten.",
+        "tonight": "AI krijgt de vragen vannacht. De antwoorden zijn er morgenochtend.",
+        "next": "U start de simulatie zodra de antwoorden er zijn",
+        "where": "U vindt ze onder het onderwerp {topic}. Er is geen simulatie gebruikt.",
+        "back": "Terug naar mijn prompts",
+        "agents": "Probeer ze meteen met AI-agents",
+        "agentsHelp": "AI-agents zoeken zelf en wachten niet op de antwoorden.",
+        "toAgents": "Naar AI-agents"
+      },
+      "failed": {
+        "bad_address": "Geef het volledige adres van een pagina, bijvoorbeeld voorbeeld.nl/laarzen.",
+        "other_site": "Deze pagina staat niet op de site van uw merk. Geef een pagina van uw eigen site.",
+        "no_page": "We kennen het adres van deze pagina niet. Vul het hierboven in.",
+        "writing_limit": "U hebt alle prompts gebruikt die AI deze maand kan schrijven. Volgende maand begint het opnieuw.",
+        "writing_off": "Prompts schrijven met AI staat uit voor uw werkruimte. Neem contact met ons op.",
+        "none": "We vonden geen nieuwe prompts voor deze pagina. Misschien volgt u ze al. Probeer een andere pagina."
+      }
     }
   },
   "citations": {

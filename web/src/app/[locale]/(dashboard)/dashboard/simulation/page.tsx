@@ -7,6 +7,8 @@ import { SimulationView } from './_view';
 
 // SIMULATION_ENABLED is read for each request, never kept from the build.
 export const dynamic = 'force-dynamic';
+// Finding 100 prompts for a page takes longer than an action gets by itself.
+export const maxDuration = 300;
 
 /**
  * Customer simulation: not there while it is off (lib/simulation/flag.ts),
