@@ -667,7 +667,7 @@
         "addedPrompts": "Toegevoegde prompts",
         "promptSuggestions": "Promptsuggesties",
         "contentSuggestions": "Contentsuggesties",
-        "contents": "Geschreven content",
+        "contents": "Geschreven of geoptimaliseerde content",
         "audits": "Pagina-audits",
         "chatQuestions": "Chatvragen"
       }
@@ -31897,7 +31897,7 @@
         "addedPrompts": "Toegevoegde prompts",
         "promptSuggestions": "Promptsuggesties",
         "contentSuggestions": "Contentsuggesties",
-        "contents": "Geschreven content",
+        "contents": "Geschreven of geoptimaliseerde content",
         "audits": "Pagina-audits",
         "chatQuestions": "Chatvragen",
         "aiUsd": "Limiet AI-kosten ($)"

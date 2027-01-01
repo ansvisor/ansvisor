@@ -667,7 +667,7 @@
         "addedPrompts": "الـ Prompts المضافة",
         "promptSuggestions": "اقتراحات الـ Prompts",
         "contentSuggestions": "اقتراحات المحتوى",
-        "contents": "المحتوى المكتوب",
+        "contents": "المحتويات المكتوبة أو المحسَّنة",
         "audits": "عمليات تدقيق الصفحات",
         "chatQuestions": "أسئلة Chat"
       }
@@ -31882,7 +31882,7 @@
         "addedPrompts": "الـ Prompts المضافة",
         "promptSuggestions": "اقتراحات الـ Prompts",
         "contentSuggestions": "اقتراحات المحتوى",
-        "contents": "المحتويات المكتوبة",
+        "contents": "المحتويات المكتوبة أو المحسَّنة",
         "audits": "تدقيقات الصفحات",
         "chatQuestions": "أسئلة الدردشة",
         "aiUsd": "حد تكلفة الذكاء الاصطناعي ($)"

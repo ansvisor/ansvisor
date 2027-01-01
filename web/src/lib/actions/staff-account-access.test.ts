@@ -67,8 +67,8 @@ describe('saveAccountAccess', () => {
     expect(state.updates[0]).toMatchObject({
       subscription_status: 'active',
       staff_stopped_at: null,
-      plan_overrides: { maxPrompts: 50, trial: { contents: 3 } },
-      prompt_writing: { monthly: 50 },
+      plan_overrides: { maxPrompts: 100, trial: { contents: 10 } },
+      prompt_writing: { monthly: 100 },
     });
     expect(state.inserts[0]).toMatchObject({
       organization_id: ORG,

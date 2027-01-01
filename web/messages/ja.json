@@ -667,7 +667,7 @@
         "addedPrompts": "追加したPrompt",
         "promptSuggestions": "Promptの提案",
         "contentSuggestions": "コンテンツの提案",
-        "contents": "作成したコンテンツ",
+        "contents": "作成・最適化するコンテンツ",
         "audits": "ページ監査",
         "chatQuestions": "Chatの質問"
       }
@@ -31890,7 +31890,7 @@
         "addedPrompts": "追加するPrompt",
         "promptSuggestions": "Promptの提案",
         "contentSuggestions": "コンテンツの提案",
-        "contents": "作成するコンテンツ",
+        "contents": "作成・最適化するコンテンツ",
         "audits": "ページ監査",
         "chatQuestions": "チャットの質問",
         "aiUsd": "AI費用の上限（$）"

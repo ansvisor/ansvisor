@@ -667,7 +667,7 @@
         "addedPrompts": "Dodane prompty",
         "promptSuggestions": "Sugestie promptów",
         "contentSuggestions": "Sugestie treści",
-        "contents": "Napisane treści",
+        "contents": "Napisane lub zoptymalizowane treści",
         "audits": "Audyty stron",
         "chatQuestions": "Pytania w Chacie"
       }
@@ -31891,7 +31891,7 @@
         "addedPrompts": "Dodane prompty",
         "promptSuggestions": "Sugestie promptów",
         "contentSuggestions": "Sugestie treści",
-        "contents": "Napisane treści",
+        "contents": "Napisane lub zoptymalizowane treści",
         "audits": "Audyty stron",
         "chatQuestions": "Pytania w czacie",
         "aiUsd": "Limit kosztów AI ($)"

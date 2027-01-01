@@ -667,7 +667,7 @@
         "addedPrompts": "添加的 Prompt",
         "promptSuggestions": "Prompt 建议",
         "contentSuggestions": "内容建议",
-        "contents": "撰写的内容",
+        "contents": "撰写或优化的内容",
         "audits": "页面审核",
         "chatQuestions": "Chat 提问"
       }
@@ -31845,7 +31845,7 @@
         "addedPrompts": "添加的 Prompt",
         "promptSuggestions": "Prompt 建议",
         "contentSuggestions": "内容建议",
-        "contents": "撰写的内容",
+        "contents": "撰写或优化的内容",
         "audits": "页面审计",
         "chatQuestions": "聊天提问",
         "aiUsd": "AI 费用上限（$）"
