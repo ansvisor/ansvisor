@@ -57,7 +57,7 @@ const api = vi.hoisted(() => ({
   exportAdsEditor: vi.fn(),
 }));
 vi.mock('@/lib/ads/api', () => api);
-const download = vi.hoisted(() => ({ saveBlob: vi.fn() }));
+const download = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadsClosed: () => false }));
 vi.mock('@/lib/download', () => download);
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));

@@ -302,6 +302,8 @@
     "firstIn": "这是 {platform}（{location}）上此 Prompt 的第一条回答，暂时没有可比较的内容。"
   },
   "serverErrors": {
+    "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
+    "trial_closed": "套餐开始后即可使用。如需开通，请联系我们。",
     "invalid": "提交未成功：其中有内容无效。请检查后重试。",
     "too_large": "内容过大,请尝试缩小后重试。",
     "too_long": "内容过长,请缩短后重试。",
@@ -618,6 +620,56 @@
           "export": "数据存入您自己的数据仓库",
           "agencies": "面向代理机构：所有客户集中管理"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} 尚未开放",
+      "title": "此账户尚未开放",
+      "body": "我们正在为您准备。如有疑问，请联系我们。",
+      "contact": "联系我们",
+      "signOut": "退出登录"
+    },
+    "readOnly": {
+      "text": "这项工作由 Ansvisor 团队为您准备。您可以查看全部内容；开通套餐后即可添加和运行。",
+      "contact": "联系我们"
+    },
+    "offer": {
+      "title": "开始您的套餐",
+      "body": "您的数据会保留。套餐开始后，跟踪会从停止处继续。",
+      "ended": "试用已结束，跟踪已停止",
+      "none": "我们一起确定您的套餐。请联系我们开始使用。",
+      "period": "计费周期",
+      "paidYearly": "按年预付。不含税。",
+      "renewsMonthly": "每月续订。不含税。",
+      "saved": "可节省 {amount}。",
+      "start": "开始套餐",
+      "opening": "正在打开付款页面…",
+      "exists": "您的套餐已付款，或付款正在确认中。请稍后刷新页面。",
+      "more": "需要更多？",
+      "see": "查看套餐",
+      "trial": "试用",
+      "change": "如需更改套餐，请联系我们。",
+      "pending": "正在确认您的付款。Stripe 确认后，套餐会立即开通。"
+    },
+    "trial": {
+      "text": "这项工作由 Ansvisor 团队为您准备。",
+      "daysLeft": "{count, plural, =0 {试用今天结束。} other {还剩 # 天。}}",
+      "daily": "套餐开始后，每天都会有新的行动和信号。",
+      "mine": "我的剩余额度",
+      "about": "适用于整个试用期，不会续期。",
+      "left": "{limit, number} 个中剩余 {left, number} 个",
+      "used": "{right}：剩余 {count, number}",
+      "started": "您的套餐已开始。下载和每日行动现已开放。",
+      "rights": {
+        "tracked": "同时跟踪的 Prompt",
+        "addedPrompts": "添加的 Prompt",
+        "promptSuggestions": "Prompt 建议",
+        "contentSuggestions": "内容建议",
+        "contents": "撰写的内容",
+        "audits": "页面审核",
+        "chatQuestions": "Chat 提问"
       }
     }
   },
@@ -6909,6 +6961,7 @@
         "unreadable": "已保存的 {provider} Key 无法再读取。"
       },
       "rateHour": "您发送的消息过于频繁。请等待几分钟后再发送。",
+      "trialQuestions": "您已用完试用中的全部提问。如需更多，请联系我们。",
       "rateDay": "您已达今日消息发送上限。Chat 明天可以继续接收消息。",
       "notWaiting": "此运行已不再等待回复。",
       "answered": "该问题已回答。",
@@ -14787,6 +14840,7 @@
         },
         "reasons": {
           "ai_budget": "本月的 AI 用量已用完。",
+          "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
           "team_ai_share": "您团队的 AI 用量份额已用完。",
           "no_subscription": "套餐未生效。",
           "no_access": "发起人已无访问权限。"
@@ -15325,6 +15379,7 @@
         "startAgent": "启动 Agent",
         "agentErrors": {
           "ai_budget": "本月的 AI 用量已耗尽，因此 Agent 未能启动。草稿已存入素材库，您可以自行撰写。",
+          "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
           "no_subscription": "Agent 需要有效订阅才能运行，因此未能启动。草稿已存入素材库，您可以自行撰写。",
           "writing": "Agent 已在处理此草稿。",
           "org_writing": "Agent 正在撰写您团队的另一份草稿，因此未能启动。草稿已存入素材库，您可以自行撰写。",
@@ -15569,6 +15624,7 @@
         "dismiss": "关闭",
         "errors": {
           "ai_budget": "本月的 AI 用量已耗尽，Agent 未启动。",
+          "trial_right": "您已用完试用中的这项额度。如需更多，请联系我们。",
           "no_subscription": "使用 Agent 需要有效的订阅。请在“设置 › 账单”中选择方案。",
           "writing": "Agent 已在处理此草稿。",
           "org_writing": "Agent 正在撰写您团队的另一篇草稿。请在一两分钟后重试。",
@@ -32507,6 +32563,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "移交",
       "title": "品牌",
       "subtitle": "最近 {days} 天的用量",
       "empty": "暂无品牌。",
@@ -32651,6 +32708,7 @@
     "planLimits": {
       "title": "自定义限额",
       "description": "此 Enterprise 合同的独立限额。此处未设置的限额使用 Enterprise 方案的默认值。",
+      "agencyDescription": "此代理商账户可跟踪的 AI 平台。其他限额与方案一致。",
       "limit": "限额",
       "planDefault": "方案默认",
       "thisAccount": "此账户",
@@ -32773,7 +32831,106 @@
       "notFound": "此提案已不在该账户中。",
       "notAllowed": "此提案已无法执行该操作。请刷新页面。"
     },
+    "move": {
+      "title": "将 {brand} 移交到其他账户",
+      "intro": "品牌及其数据会转到客户自己的账户，客户不会进入您的账户。",
+      "target": "移交到",
+      "newAccount": "新账户",
+      "existingAccount": "现有账户",
+      "accountName": "账户名称",
+      "newHint": "新账户初始为停止状态：在其页面启动之前不会运行任何内容。",
+      "findAccount": "账户名称、邮箱或 ID",
+      "find": "查找",
+      "noneFound": "没有唯一匹配的账户，请尝试邮箱或 ID。",
+      "movesTitle": "随品牌一起移交",
+      "staysTitle": "留在您这里",
+      "moves": {
+        "prompts": "Prompt、主题和竞争对手",
+        "content": "内容、报告和仪表板",
+        "history": "所有 AI 回答和历史得分"
+      },
+      "stays": {
+        "chats": "聊天对话和文件",
+        "notes": "您团队的备注和访问权限",
+        "connections": "集成、Webhook 及其密钥",
+        "links": "已分享的链接将无法打开"
+      },
+      "pausedNote": "跟踪和所有 Prompt 移交后均为暂停状态。移回品牌时，您的备注和访问权限会恢复，集成需要重新连接。",
+      "typeName": "输入 {brand} 以确认",
+      "confirm": "移交",
+      "done": "{brand} 已移交。",
+      "doneBack": "{brand} 已回到此账户。",
+      "inviteTitle": "邀请客户",
+      "inviteBody": "此账户还没有成员。您邀请的人将成为管理员，并可邀请其团队。",
+      "inviteEmail": "邮箱地址",
+      "inviteSend": "发送邀请",
+      "inviteAgain": "重新发送",
+      "inviteSent": "邀请已发送。您也可以分享此链接：",
+      "inviteNotSent": "邮件未能发出，请将此链接分享给对方：",
+      "inviteLink": "邀请链接",
+      "refused": {
+        "invalid": "请检查填写内容后重试。",
+        "not_found": "此品牌已不在此账户中。",
+        "name_mismatch": "名称不匹配。",
+        "account_not_found": "该账户已不存在。",
+        "same_account": "品牌已在该账户中。",
+        "demo_brand": "示例品牌无法移交。",
+        "pitch_project": "请先将提案项目转换为品牌。",
+        "busy_tracking": "此品牌的跟踪正在运行，请在完成后重试。",
+        "busy_jobs": "正在为此品牌撰写 Prompt 或内容，请在完成后重试。",
+        "invalid_email": "请输入有效的邮箱地址。",
+        "already_invited": "此地址已有待接受的邀请。",
+        "has_members": "此账户中已有成员，其他人由该成员邀请。"
+      }
+    },
+    "access": {
+      "title": "此账户可以做什么",
+      "levels": {
+        "closed": "已关闭",
+        "read_only": "只读",
+        "trial": "试用额度",
+        "full": "全部"
+      },
+      "about": {
+        "closed": "账户中的任何人都无法打开，只会看到尚未开放的提示。",
+        "read_only": "成员可以打开所有页面，但不会运行或更改任何内容。",
+        "trial": "可使用完整产品，下面的数量为整个试用期的总数，不会重置。",
+        "full": "没有限制，仅适用账户自身的上限。"
+      },
+      "rights": {
+        "tracked": "同时跟踪的 Prompt",
+        "addedPrompts": "添加的 Prompt",
+        "promptSuggestions": "Prompt 建议",
+        "contentSuggestions": "内容建议",
+        "contents": "撰写的内容",
+        "audits": "页面审计",
+        "chatQuestions": "聊天提问",
+        "aiUsd": "AI 费用上限（$）"
+      },
+      "open": {
+        "exports": "数据下载和导出",
+        "api": "API、MCP 和集成",
+        "agents": "自动运行的智能体",
+        "daily": "每天生成新的行动和信号",
+        "weeklyAudit": "每周自动审计"
+      },
+      "save": "保存",
+      "saved": "已保存。",
+      "invalidRight": "{right}：请输入不超过 {max, number} 的整数。",
+      "notByHand": "只有手动创建的 Enterprise 账户才有此设置。",
+      "days": "试用开放天数",
+      "noEnd": "不限期",
+      "endsOn": "{date}结束。",
+      "endedOn": "已于{date}结束。增加天数即可重新开放。",
+      "openedOn": "客户于{date}打开。",
+      "notOpened": "从客户首次登录开始计算。",
+      "invalidDays": "请输入不超过 {max, number} 的整数天数；留空表示不限期。",
+      "daysOver": "这些天数已经过去。请增加天数，或留空表示不限期。"
+    },
     "log": {
+      "accessChanged": "账户权限已从{from}改为{to}",
+      "brandMovedOut": "已将 {brand} 移交到其他账户",
+      "brandMovedIn": "已从其他账户接收 {brand}",
       "title": "员工操作记录",
       "empty": "暂无更改。",
       "assigned": "已分配 {plan}（合同），Stripe 客户 {customer}",
@@ -32802,11 +32959,33 @@
       "pitchEnded": "提案项目 {brand} 已结束",
       "pitchDeleted": "提案项目 {brand} 已删除",
       "planDefault": "方案默认值",
+      "offerChanged": "提供的套餐改为 {plans}",
+      "offerNone": "已移除提供的套餐",
       "simulationChanged": "已将每月可模拟的 Prompt 从{from, plural, =-1 {方案默认} other {{from, number}}}更改为{to, plural, =-1 {方案默认} other {{to, number}}}",
       "simulationClosed": "已关闭客户模拟",
       "simulationPaying": "已开通客户模拟（付费）：每月 {count, number} 个 Prompt",
       "simulationFree": "已免费开通客户模拟至 {date}：共 {count, number} 个 Prompt",
       "simulationTry": "客户模拟：一次性提供 {count, number} 个试用提示词"
+    },
+    "offer": {
+      "title": "可购买的套餐",
+      "description": "客户在付款前后都只能看到此处勾选的套餐。其他套餐和价格不会出现在任何地方。",
+      "deal": "定制协议",
+      "none": "未勾选：客户看不到价格，只能看到联系方式。",
+      "notSold": "不出售",
+      "platforms": "AI 平台",
+      "startTracking": "付款后开始跟踪",
+      "preview": "查看付款页面",
+      "save": "保存",
+      "saved": "已保存。",
+      "invalidDeal": "定制协议需要名称、月费或年费、Prompt、品牌以及至少一个平台。",
+      "fields": {
+        "name": "套餐名称",
+        "monthlyUsd": "月费（$）",
+        "yearlyUsd": "年费，预付（$）",
+        "prompts": "Prompt",
+        "brands": "品牌"
+      }
     },
     "requestsLink": "请求",
     "requestsOpen": "请求（{count}）",
@@ -38029,13 +38208,21 @@
   },
   "savedViews": {
     "label": "视图",
-    "hint": "打开您保存的筛选条件",
     "opened": "视图：{name}",
     "more": "{name}的选项",
     "loading": "正在读取您的视图…",
     "unavailable": "暂时无法读取您的视图。请关闭后重试。",
-    "empty": "还没有视图",
-    "emptyHint": "选好筛选条件，再点“保存视图”为其命名。以后一键即可打开。",
+    "ready": "现成视图",
+    "removeReady": "从我的列表中移除",
+    "restoreReady": "恢复已移除的视图",
+    "readyPrompts": {
+      "missing": "未提及您的 Prompt",
+      "buying": "接近购买，但没有提及您",
+      "late": "排在竞争对手之后",
+      "sometimes": "只是偶尔提及"
+    },
+    "pickFirst": "要保存自己的视图，请先选择筛选条件。",
+    "current": "当前选择",
     "allPrompts": "全部 Prompt",
     "mine": "我的",
     "shared": "{brand}的所有人",

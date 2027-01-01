@@ -78,10 +78,16 @@ import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
 import type { StaffSimulationState } from '@/lib/staff-simulation';
+import type { AccountAccessState } from '@/lib/staff-account-access';
+import { ACCESS_LEVELS, type AccessLevel } from '@/lib/staff-account-access';
+import { parseOffer, planOfferOf } from '@/lib/plan-offer';
+import { AccountAccessCard } from './_account-access';
+import { PlanOfferCard } from './_plan-offer';
 import { PromptWritingCard } from './_prompt-writing';
 import { FREE_DAYS, TRY_PROMPTS } from '@/lib/simulation/access';
 import { SimulationCard } from './_simulation';
 import { PitchProjectsCard } from './_pitch-projects';
+import { BrandMoveDialog, InviteAdminCard } from './_brand-move';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -132,6 +138,7 @@ export function AccountDetailView({
   pitches = [],
   promptWriting = null,
   simulation = null,
+  access = null,
   changes,
 }: {
   account: AccountDetail;
@@ -145,8 +152,12 @@ export function AccountDetailView({
   promptWriting?: PromptWritingState | null;
   /** Null while customer simulation is off. */
   simulation?: StaffSimulationState | null;
+  /** What it may do; null where its plan decides. */
+  access?: AccountAccessState | null;
   changes: StaffChange[];
 }) {
+  // Handed-over accounts only: the plans they may buy.
+  const offer = planOfferOf(account.planOverrides);
   const t = useTranslations('staffAccounts');
   const tContract = useTranslations('contractPlans');
   const planName = usePlanName();
@@ -371,6 +382,9 @@ export function AccountDetailView({
       </div>
 
       <UsageCard account={account} />
+      {account.memberCount === 0 && <InviteAdminCard accountId={account.id} />}
+      {access && <AccountAccessCard accountId={account.id} access={access} />}
+      {offer && <PlanOfferCard key={JSON.stringify(offer)} accountId={account.id} offer={offer} />}
       <BrandsCard account={account} />
       <PitchProjectsCard accountId={account.id} pitches={pitches} />
       <AutomationCard accountId={account.id} jobs={automation} />
@@ -525,7 +539,7 @@ export function AccountDetailView({
         </CardContent>
       </Card>
 
-      {account.handMadeEnterprise && <PlanLimitsCard account={account} />}
+      {(account.handMadeEnterprise || account.contractPlan) && <PlanLimitsCard account={account} />}
       <SsoCard accountId={account.id} brands={account.brandStates} state={sso} />
 
       <Card data-slot="staff-account-stop">
@@ -909,6 +923,7 @@ function BrandsCard({ account }: { account: AccountDetail }) {
   const tErrors = useTranslations('staffAccounts.errors');
   const router = useRouter();
   const [pending, setPending] = useState<{ brand: BrandUsage; stop: boolean } | null>(null);
+  const [moving, setMoving] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function confirmStop() {
@@ -1014,15 +1029,28 @@ function BrandsCard({ account }: { account: AccountDetail }) {
                   </TableCell>
                   <TableCell className="text-end">
                     {brand.id !== null && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-action={brand.stoppedAt ? 'staff-brand.start' : 'staff-brand.stop'}
-                        onClick={() => setPending({ brand, stop: !brand.stoppedAt })}
-                      >
-                        {brand.stoppedAt ? t('start') : t('stop')}
-                      </Button>
+                      <div className="flex flex-col items-end gap-2 xl:flex-row xl:justify-end">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-action="staff-brand.move"
+                          onClick={() =>
+                            setMoving({ id: brand.id as string, name: brand.name ?? '' })
+                          }
+                        >
+                          {t('move')}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-action={brand.stoppedAt ? 'staff-brand.start' : 'staff-brand.stop'}
+                          onClick={() => setPending({ brand, stop: !brand.stoppedAt })}
+                        >
+                          {brand.stoppedAt ? t('start') : t('stop')}
+                        </Button>
+                      </div>
                     )}
                   </TableCell>
                 </TableRow>
@@ -1036,6 +1064,9 @@ function BrandsCard({ account }: { account: AccountDetail }) {
           </p>
         )}
       </CardContent>
+      {moving && (
+        <BrandMoveDialog accountId={account.id} brand={moving} onClose={() => setMoving(null)} />
+      )}
       <Dialog open={pending !== null} onOpenChange={(open) => !open && !busy && setPending(null)}>
         <DialogContent data-slot="staff-brand-stop-dialog">
           <DialogHeader>
@@ -1095,6 +1126,12 @@ function ChangeLine({ change }: { change: StaffChange }) {
   if (change.action === 'brand_sentiment_turned_on') {
     return t('brandSentimentOn', { brand: String(after.brand_name ?? '—') });
   }
+  if (change.action === 'brand_moved_out') {
+    return t('brandMovedOut', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'brand_moved_in') {
+    return t('brandMovedIn', { brand: String(after.brand_name ?? '—') });
+  }
   if (change.action === 'brand_stopped') {
     return t('brandStopped', { brand: String(after.brand_name ?? '—') });
   }
@@ -1117,6 +1154,21 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'account_stopped') {
     return t('accountStopped', { status: String(before.subscription_status ?? '—') });
+  }
+  if (change.action === 'account_access_changed') {
+    const level = (value: unknown) =>
+      (ACCESS_LEVELS as readonly unknown[]).includes(value)
+        ? tAccounts(`access.levels.${value as AccessLevel}`)
+        : '—';
+    return t('accessChanged', { from: level(before.access), to: level(after.access) });
+  }
+  if (change.action === 'plan_offer_changed') {
+    const offer = parseOffer(after.offer);
+    const names = [
+      ...(offer?.deal ? [offer.deal.name] : []),
+      ...(offer?.plans ?? []).map((id) => PLANS[id].name),
+    ];
+    return names.length ? t('offerChanged', { plans: names.join(', ') }) : t('offerNone');
   }
   if (change.action === 'automation_settings_changed') return t('automationChanged');
   if (change.action === 'weekly_tracking_changed') {

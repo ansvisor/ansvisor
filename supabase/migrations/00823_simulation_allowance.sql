@@ -17,8 +17,7 @@
 --    stopped.
 -- 4. `hold_simulation_prompts`: the count and the hold in one step, one start
 --    of a workspace at a time, so two brands at once can't pass it together.
--- 5. The staff's log takes its action.
--- 6. `prompt_improve_usage` takes no 'simulation' any more (00814): nothing is
+-- 5. `prompt_improve_usage` takes no 'simulation' any more (00814): nothing is
 --    held there for it, and nothing was while it is off.
 --
 -- Schema and functions only: the count starts empty.
@@ -134,41 +133,7 @@ revoke all on function public.hold_simulation_prompts(uuid, uuid, uuid, integer,
 grant execute on function public.hold_simulation_prompts(uuid, uuid, uuid, integer, integer, timestamptz)
   to service_role;
 
--- ── 5. Logged ───────────────────────────────────────────────────────────────
--- 00765's actions, plus the new one: every row passes, so the check isn't run
--- over the table under its lock.
-alter table public.staff_account_changes
-  drop constraint if exists staff_account_changes_action_check;
-
-alter table public.staff_account_changes
-  add constraint staff_account_changes_action_check
-  check (action in (
-    'contract_plan_assigned',
-    'contract_plan_changed',
-    'contract_plan_removed',
-    'agency_plans_turned_on',
-    'agency_plans_turned_off',
-    'brand_sentiment_turned_off',
-    'brand_sentiment_turned_on',
-    'brand_stopped',
-    'brand_started',
-    'account_stopped',
-    'account_started',
-    'plan_limit_changed',
-    'automation_settings_changed',
-    'daily_runs_changed',
-    'sso_connected',
-    'sso_changed',
-    'sso_disconnected',
-    'weekly_tracking_changed',
-    'pitch_extended',
-    'pitch_ended',
-    'pitch_deleted',
-    'prompt_writing_changed',
-    'simulation_allowance_changed'
-  )) not valid;
-
--- ── 6. Off the AI budget ────────────────────────────────────────────────────
+-- ── 5. Off the AI budget ────────────────────────────────────────────────────
 alter table public.prompt_improve_usage
   drop constraint if exists prompt_improve_usage_feature_check,
   add constraint prompt_improve_usage_feature_check

@@ -110,7 +110,14 @@ const visibilityReads = vi.hoisted(() => ({
   getBrandFilterOptions: vi.fn(async () => ({ regions: filterOptions.regions })),
   // The day's run while it goes on: none unless a test says so.
   getRunProgress: vi.fn(async (): Promise<RunProgress | null> => null),
+  // What the person hid on the brand: nothing unless a test says so.
+  readUserBrandState: vi.fn(async () => ({ navSeen: {}, focus: [], hidden: {} })),
 }));
+const cardActions = vi.hoisted(() => ({
+  hideCard: vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true })),
+  showCard: vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true })),
+}));
+vi.mock('@/lib/actions/user-brand-state', () => cardActions);
 vi.mock('@/lib/visibility-reads', () => visibilityReads);
 // The brand's topics, as the Add Prompt dialog reads them: one unless a test says none.
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn() }));
@@ -4319,6 +4326,94 @@ describe('named views (#4238)', () => {
       shared: false,
       config: { filters: { search: 'espresso' } },
     });
+    expect(trigger().textContent).toBe('Espresso');
+  });
+
+  const readyRow = (id: string) => document.querySelector<HTMLElement>(`[data-ready-view="${id}"]`);
+  const readyIds = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-ready-view]')].map(
+      (el) => el.dataset.readyView,
+    );
+  const menuItem = (name: string) =>
+    [...document.querySelectorAll('[role="menuitem"]')].find((el) => el.textContent === name);
+
+  it('has ready ones for everyone, with their counts; one filters the table', async () => {
+    viewActions.getSavedViews.mockResolvedValue({ views: [], rivals: {} });
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, { ...paused, isActive: true }] }],
+      visibility: {},
+      positions: {
+        p1: { avg: 1, performance: 'best', delta: null, dots: [] },
+        p2: { avg: null, performance: 'missing', delta: null, dots: [] },
+      },
+    });
+    await render(false);
+    await press(trigger());
+    expect(readyIds()).toEqual(['missing', 'buying', 'late', 'sometimes']);
+    expect(readyRow('missing')!.textContent).toBe(
+      'Prompts that don’t name youPerformance: Missing1',
+    );
+    expect(document.querySelector('[data-save-row]')?.textContent).toBe(
+      'To save a view of your own, pick a filter first.',
+    );
+    await press(readyRow('missing'));
+    expect(trigger().textContent).toBe('Prompts that don’t name you');
+    expect(rowsShown()).toContain('Espresso at home?');
+    expect(rowsShown()).not.toContain('Best coffee subscription?');
+    expect(viewActions.createSavedView).not.toHaveBeenCalled();
+  });
+
+  it('a ready one is taken off the menu for this person, and all come back', async () => {
+    await render(false);
+    await press(trigger());
+    await press(readyRow('late')!.closest('li')!.querySelector('button[aria-haspopup="menu"]'));
+    await press(menuItem('Remove from my list'));
+    expect(cardActions.hideCard).toHaveBeenCalledExactlyOnceWith('b1', 'prompt-view:late', null);
+    expect(readyIds()).toEqual(['missing', 'buying', 'sometimes']);
+
+    await press(document.querySelector('[data-restore-views]'));
+    expect(cardActions.showCard).toHaveBeenCalledExactlyOnceWith('b1', 'prompt-view:late');
+    expect(readyIds()).toEqual(['missing', 'buying', 'late', 'sometimes']);
+    expect(document.querySelector('[data-restore-views]')).toBeNull();
+  });
+
+  it('keeps a ready one on the menu when taking it off was not saved', async () => {
+    cardActions.hideCard.mockResolvedValueOnce({ ok: false });
+    await render(false);
+    await press(trigger());
+    await press(readyRow('late')!.closest('li')!.querySelector('button[aria-haspopup="menu"]'));
+    await press(menuItem('Remove from my list'));
+    expect(readyIds()).toEqual(['missing', 'buying', 'late', 'sometimes']);
+  });
+
+  it('stays off the menu on the next visit', async () => {
+    visibilityReads.readUserBrandState.mockResolvedValueOnce({
+      navSeen: {},
+      focus: [],
+      hidden: { 'prompt-view:missing': null },
+    });
+    await render(false);
+    await press(trigger());
+    expect(readyIds()).toEqual(['buying', 'late', 'sometimes']);
+    expect(document.querySelector('[data-restore-views]')).not.toBeNull();
+  });
+
+  it('saves the filters picked from the menu itself', async () => {
+    viewActions.createSavedView.mockResolvedValue({
+      ok: true,
+      view: { ...mine, id: 'v3', name: 'Espresso', config: { filters: { search: 'espresso' } } },
+    });
+    await render(false);
+    await type(openSearch(container), 'espresso');
+    await press(trigger());
+    const row = document.querySelector('[data-save-row]')!;
+    expect(row.textContent).toContain('Search: espresso');
+    await press(row.querySelector('button'));
+    await type(document.querySelector<HTMLInputElement>('input[aria-label="Name"]')!, 'Espresso');
+    await press(document.querySelector('form [type="submit"]'));
+    expect(viewActions.createSavedView).toHaveBeenCalledOnce();
     expect(trigger().textContent).toBe('Espresso');
   });
 });

@@ -302,6 +302,8 @@
     "firstIn": "Dit is het eerste antwoord op deze prompt op {platform} in {location}, dus er is nog niets om te vergelijken."
   },
   "serverErrors": {
+    "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
+    "trial_closed": "Dit gaat open zodra uw abonnement begint. Neem contact met ons op om het te starten.",
     "invalid": "Dat is niet gelukt: er is iets ongeldig. Controleer het en probeer het opnieuw.",
     "too_large": "Dat is te groot. Probeer iets kleiners.",
     "too_long": "Dat is te lang. Kort het in en probeer het opnieuw.",
@@ -618,6 +620,56 @@
           "export": "Uw gegevens in uw eigen datawarehouse",
           "agencies": "Voor bureaus: alle klanten op één plek"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} is nog niet open",
+      "title": "Dit account is nog niet open",
+      "body": "We maken het voor u klaar. Neem contact met ons op als u een vraag hebt.",
+      "contact": "Contact opnemen",
+      "signOut": "Uitloggen"
+    },
+    "readOnly": {
+      "text": "Het Ansvisor-team heeft dit werk voor u voorbereid. U kunt alles lezen; toevoegen en uitvoeren gaan open met een abonnement.",
+      "contact": "Contact opnemen"
+    },
+    "offer": {
+      "title": "Start uw abonnement",
+      "body": "Uw gegevens blijven bewaard. Het volgen gaat verder waar het stopte zodra uw abonnement start.",
+      "ended": "Uw proefperiode is voorbij, het volgen is gestopt",
+      "none": "We stellen uw abonnement samen vast. Neem contact op om te starten.",
+      "period": "Factureringsperiode",
+      "paidYearly": "Het jaar wordt vooraf betaald. Exclusief belastingen.",
+      "renewsMonthly": "Wordt elke maand verlengd. Exclusief belastingen.",
+      "saved": "U bespaart {amount}.",
+      "start": "Abonnement starten",
+      "opening": "Betaalpagina wordt geopend…",
+      "exists": "Uw abonnement is al betaald of de betaling wordt bevestigd. Laad de pagina zo opnieuw.",
+      "more": "Meer nodig?",
+      "see": "Uw abonnement bekijken",
+      "trial": "Proefperiode",
+      "change": "Neem contact op om uw abonnement te wijzigen.",
+      "pending": "Uw betaling wordt bevestigd. Uw abonnement gaat open zodra Stripe de betaling bevestigt."
+    },
+    "trial": {
+      "text": "Het Ansvisor-team heeft dit werk voor u voorbereid.",
+      "daysLeft": "{count, plural, =0 {Uw proefperiode eindigt vandaag.} one {Nog # dag.} other {Nog # dagen.}}",
+      "daily": "Nieuwe acties en signalen komen elke dag zodra uw abonnement start.",
+      "mine": "Wat ik nog heb",
+      "about": "Dit geldt voor de hele proefperiode en wordt niet vernieuwd.",
+      "left": "{left, number} van {limit, number} over",
+      "used": "{right}: nog {count, number}",
+      "started": "Uw abonnement is gestart. Downloads en dagelijkse acties zijn nu open.",
+      "rights": {
+        "tracked": "Prompts tegelijk gevolgd",
+        "addedPrompts": "Toegevoegde prompts",
+        "promptSuggestions": "Promptsuggesties",
+        "contentSuggestions": "Contentsuggesties",
+        "contents": "Geschreven content",
+        "audits": "Pagina-audits",
+        "chatQuestions": "Chatvragen"
       }
     }
   },
@@ -6961,6 +7013,7 @@
         "unreadable": "Uw opgeslagen {provider}-sleutel kan niet meer worden gelezen."
       },
       "rateHour": "U verstuurt erg veel. Wacht een paar minuten en probeer het opnieuw.",
+      "trialQuestions": "U hebt alle vragen van uw proefperiode gesteld. Neem contact met ons op voor meer.",
       "rateDay": "U heeft het maximale aantal berichten voor vandaag bereikt. Morgen kunt u weer chatten.",
       "notWaiting": "Deze run wacht niet meer op een antwoord.",
       "answered": "Deze vraag is al beantwoord.",
@@ -14839,6 +14892,7 @@
         },
         "reasons": {
           "ai_budget": "Het AI-verbruik van deze maand is op.",
+          "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
           "team_ai_share": "Het aandeel van uw team in het AI-verbruik is op.",
           "no_subscription": "Het abonnement is niet actief.",
           "no_access": "De aanvrager heeft geen toegang meer."
@@ -15377,6 +15431,7 @@
         "startAgent": "Start de agent",
         "agentErrors": {
           "ai_budget": "Het AI-verbruik voor deze maand is op, dus de agent is niet gestart. Het concept staat in de Bibliotheek zodat u het zelf kunt schrijven.",
+          "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
           "no_subscription": "De agent heeft een actief abonnement nodig en is daarom niet gestart. Het concept staat in de Bibliotheek zodat u het zelf kunt schrijven.",
           "writing": "De agent werkt al aan dit concept.",
           "org_writing": "De agent schrijft al een ander concept van uw team en is daarom niet gestart. Het concept staat in de Bibliotheek zodat u het zelf kunt schrijven.",
@@ -15621,6 +15676,7 @@
         "dismiss": "Sluiten",
         "errors": {
           "ai_budget": "Het AI-tegoed voor deze maand is op, waardoor de agent niet kon starten.",
+          "trial_right": "U hebt dit recht in uw proefperiode opgebruikt. Neem contact met ons op voor meer.",
           "no_subscription": "De agent vereist een actief abonnement. Kies een abonnement via Instellingen › Facturatie.",
           "writing": "De agent werkt al aan dit concept.",
           "org_writing": "De agent schrijft momenteel aan een ander concept van uw team. Probeer het over een minuut of twee opnieuw.",
@@ -32559,6 +32615,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Overdragen",
       "title": "Merken",
       "subtitle": "Gebruik in de laatste {days} dagen",
       "empty": "Nog geen merken.",
@@ -32703,6 +32760,7 @@
     "planLimits": {
       "title": "Aangepaste limieten",
       "description": "De eigen limieten van dit Enterprise-contract. Een limiet die hier niet is ingesteld, is de standaard van het Enterprise-abonnement.",
+      "agencyDescription": "De AI-platforms die dit bureau-account kan volgen. De overige limieten zijn die van het abonnement.",
       "limit": "Limiet",
       "planDefault": "Standaard van abonnement",
       "thisAccount": "Dit account",
@@ -32825,7 +32883,106 @@
       "notFound": "Deze pitch staat niet meer in dit account.",
       "notAllowed": "Dit kan niet meer met deze pitch. Vernieuw de pagina."
     },
+    "move": {
+      "title": "{brand} overdragen aan een ander account",
+      "intro": "Het merk verhuist met zijn gegevens naar het eigen account van de klant. Die komt nooit in uw account.",
+      "target": "Waar het heen gaat",
+      "newAccount": "Nieuw account",
+      "existingAccount": "Bestaand account",
+      "accountName": "Accountnaam",
+      "newHint": "Begint gestopt: er draait niets tot u het op de accountpagina start.",
+      "findAccount": "Accountnaam, e-mail of ID",
+      "find": "Zoeken",
+      "noneFound": "Er is niet precies één account gevonden. Probeer het e-mailadres of ID.",
+      "movesTitle": "Gaat mee met het merk",
+      "staysTitle": "Blijft bij u",
+      "moves": {
+        "prompts": "Prompts, onderwerpen en concurrenten",
+        "content": "Content, rapporten en dashboards",
+        "history": "Alle AI-antwoorden en eerdere scores"
+      },
+      "stays": {
+        "chats": "Chatgesprekken en bestanden",
+        "notes": "Notities en toegang van uw team",
+        "connections": "Integraties, webhooks en hun sleutels",
+        "links": "Gedeelde links openen niet meer"
+      },
+      "pausedNote": "Tracking en alle prompts komen gepauzeerd aan. Haalt u het merk terug, dan zijn uw notities en toegang er weer; integraties koppelt u opnieuw.",
+      "typeName": "Typ {brand} om te bevestigen",
+      "confirm": "Overdragen",
+      "done": "{brand} is overgedragen.",
+      "doneBack": "{brand} staat weer in dit account.",
+      "inviteTitle": "Klant uitnodigen",
+      "inviteBody": "Er zit nog niemand in dit account. Wie u uitnodigt wordt beheerder en kan het team uitnodigen.",
+      "inviteEmail": "E-mailadres",
+      "inviteSend": "Uitnodiging sturen",
+      "inviteAgain": "Opnieuw sturen",
+      "inviteSent": "Uitnodiging verstuurd. U kunt ook deze link delen:",
+      "inviteNotSent": "De e-mail is niet verstuurd. Deel deze link:",
+      "inviteLink": "Uitnodigingslink",
+      "refused": {
+        "invalid": "Controleer de velden en probeer het opnieuw.",
+        "not_found": "Dit merk zit niet meer in dit account.",
+        "name_mismatch": "De naam komt niet overeen.",
+        "account_not_found": "Dat account bestaat niet meer.",
+        "same_account": "Het merk zit al in dat account.",
+        "demo_brand": "Een voorbeeldmerk kan niet worden overgedragen.",
+        "pitch_project": "Zet het pitchproject eerst om in een merk.",
+        "busy_tracking": "De tracking van dit merk loopt nu. Probeer het daarna opnieuw.",
+        "busy_jobs": "Er worden prompts of content voor dit merk geschreven. Probeer het daarna opnieuw.",
+        "invalid_email": "Voer een geldig e-mailadres in.",
+        "already_invited": "Er staat al een uitnodiging open voor dit adres.",
+        "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit."
+      }
+    },
+    "access": {
+      "title": "Wat dit account kan",
+      "levels": {
+        "closed": "Gesloten",
+        "read_only": "Alleen lezen",
+        "trial": "Proefrechten",
+        "full": "Alles"
+      },
+      "about": {
+        "closed": "Niemand in het account kan het openen. Ze zien dat het nog niet open is.",
+        "read_only": "Iedereen kan alle pagina’s openen, maar er draait of verandert niets.",
+        "trial": "Het hele product, met de aantallen hieronder voor de hele proefperiode. Ze worden niet vernieuwd.",
+        "full": "Niets is beperkt: de eigen limieten van het account gelden."
+      },
+      "rights": {
+        "tracked": "Prompts tegelijk gevolgd",
+        "addedPrompts": "Toegevoegde prompts",
+        "promptSuggestions": "Promptsuggesties",
+        "contentSuggestions": "Contentsuggesties",
+        "contents": "Geschreven content",
+        "audits": "Pagina-audits",
+        "chatQuestions": "Chatvragen",
+        "aiUsd": "Limiet AI-kosten ($)"
+      },
+      "open": {
+        "exports": "Gegevens downloaden en exporteren",
+        "api": "API, MCP en integraties",
+        "agents": "Agents die vanzelf draaien",
+        "daily": "Elke dag nieuwe acties en signalen",
+        "weeklyAudit": "Automatische wekelijkse audit"
+      },
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "invalidRight": "{right}: voer een geheel getal tot {max, number} in.",
+      "notByHand": "Alleen handmatig ingestelde Enterprise-accounts hebben deze instelling.",
+      "days": "Dagen dat de proef open is",
+      "noEnd": "Zonder einde",
+      "endsOn": "Eindigt op {date}.",
+      "endedOn": "Eindigde op {date}. Geef meer dagen om de proef weer te openen.",
+      "openedOn": "De klant opende de proef op {date}.",
+      "notOpened": "Geteld vanaf de eerste aanmelding van de klant.",
+      "invalidDays": "Voer een geheel aantal dagen tot {max, number} in, of laat het leeg voor geen einde.",
+      "daysOver": "Die dagen zijn al voorbij. Geef er meer, of laat het leeg voor geen einde."
+    },
     "log": {
+      "accessChanged": "Accountrechten gewijzigd van {from} naar {to}",
+      "brandMovedOut": "{brand} overgedragen aan een ander account",
+      "brandMovedIn": "{brand} ontvangen van een ander account",
       "title": "Wijzigingen door medewerkers",
       "empty": "Nog geen wijzigingen.",
       "assigned": "{plan} toegewezen (contract), Stripe-klant {customer}",
@@ -32854,11 +33011,33 @@
       "pitchEnded": "Pitchproject {brand} beëindigd",
       "pitchDeleted": "Pitchproject {brand} verwijderd",
       "planDefault": "de standaard van het abonnement",
+      "offerChanged": "Aangeboden abonnementen: {plans}",
+      "offerNone": "Aangeboden abonnementen verwijderd",
       "simulationChanged": "Te simuleren prompts per maand gewijzigd van {from, plural, =-1 {die van het abonnement} other {{from, number}}} naar {to, plural, =-1 {die van het abonnement} other {{to, number}}}",
       "simulationClosed": "Klantsimulatie gesloten",
       "simulationPaying": "Klantsimulatie geopend, betalend: {count, number} prompts per maand",
       "simulationFree": "Klantsimulatie gratis geopend tot {date}: {count, number} prompts in totaal",
       "simulationTry": "Klantsimulatie: eenmalig {count, number} prompts gegeven om te proberen"
+    },
+    "offer": {
+      "title": "Abonnementen die de klant kan kopen",
+      "description": "De klant ziet voor en na het betalen alleen de hier aangevinkte abonnementen. Nergens staat een ander abonnement of een andere prijs.",
+      "deal": "Maatwerkafspraak",
+      "none": "Niets aangevinkt: de klant ziet geen prijs, alleen de contactlink.",
+      "notSold": "Niet verkocht",
+      "platforms": "AI-platforms",
+      "startTracking": "Start het volgen na betaling",
+      "preview": "Betaalscherm bekijken",
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "invalidDeal": "De afspraak heeft een naam, een maand- of jaarprijs, prompts, merken en minstens één platform nodig.",
+      "fields": {
+        "name": "Naam van het abonnement",
+        "monthlyUsd": "Maandprijs ($)",
+        "yearlyUsd": "Jaarprijs vooraf ($)",
+        "prompts": "Prompts",
+        "brands": "Merken"
+      }
     },
     "requestsLink": "Aanvragen",
     "requestsOpen": "Aanvragen ({count})",
@@ -38081,13 +38260,21 @@
   },
   "savedViews": {
     "label": "Weergaven",
-    "hint": "Open filters die u hebt opgeslagen",
     "opened": "Weergave: {name}",
     "more": "Opties voor {name}",
     "loading": "Uw weergaven worden gelezen…",
     "unavailable": "Uw weergaven kunnen nu niet worden gelezen. Sluit dit en probeer het opnieuw.",
-    "empty": "Nog geen weergaven",
-    "emptyHint": "Kies uw filters en geef ze een naam met Weergave opslaan. Daarna openen ze met één klik.",
+    "ready": "Kant-en-klare weergaven",
+    "removeReady": "Uit mijn lijst verwijderen",
+    "restoreReady": "Verwijderde weergaven terugzetten",
+    "readyPrompts": {
+      "missing": "Prompts die u niet noemen",
+      "buying": "Dicht bij aankoop, maar u ontbreekt",
+      "late": "Na uw concurrenten genoemd",
+      "sometimes": "Slechts soms genoemd"
+    },
+    "pickFirst": "Kies eerst een filter om een eigen weergave op te slaan.",
+    "current": "Huidige keuze",
     "allPrompts": "Alle prompts",
     "mine": "Van u",
     "shared": "Iedereen bij {brand}",
