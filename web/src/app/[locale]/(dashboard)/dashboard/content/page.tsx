@@ -178,6 +178,7 @@ import {
   type OpportunityStageCounts,
 } from '@/lib/content/opportunity-stage';
 import type { OpportunityMaturity } from '@/lib/content/maturity';
+import { saveBlob } from '@/lib/download';
 import { useFirstRun } from '@/hooks/use-first-run';
 
 const GENERATION_STORAGE_KEY = 'aeo:content-generation';
@@ -1043,15 +1044,11 @@ export default function ContentPage() {
       const { rows, headers } = await exportTable();
       const csv = toCsv(rows, headers);
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
       const date = new Date().toISOString().slice(0, 10);
-      link.href = url;
-      link.download = await exportFileName(
-        `${activeBrandSlug ?? 'brand'}_content-opportunities_${date}.csv`,
+      saveBlob(
+        blob,
+        await exportFileName(`${activeBrandSlug ?? 'brand'}_content-opportunities_${date}.csv`),
       );
-      link.click();
-      URL.revokeObjectURL(url);
       noteExport(activeBrandId, 'opportunities', 'csv', rows.length);
     } catch (err) {
       console.error('Failed to export opportunities:', err);

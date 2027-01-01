@@ -16,6 +16,7 @@ import {
   readFocus,
   readHidden,
   readNavSeen,
+  promptViewKey,
   skipKey,
   topicKey,
   ITEM_SEEN_MAX,
@@ -26,6 +27,7 @@ import {
   withSeen,
   withSeenKey,
 } from './user-brand-state';
+import { READY_PROMPT_VIEWS } from './prompt-saved-views';
 
 /**
  * A person's Today and menu state on a brand (00529): what a row reads as,
@@ -79,6 +81,9 @@ describe('the names the state accepts', () => {
     ]) {
       expect(isHiddenKey(key), key).toBe(true);
     }
+    for (const { id } of READY_PROMPT_VIEWS) {
+      expect(isHiddenKey(promptViewKey(id)), id).toBe(true);
+    }
     expect(skipKey(A1.toUpperCase())).toBe(`skip:${A1}`);
     expect(topicKey('  Hiking backpacks ')).toBe('topic:Hiking backpacks');
     for (const key of [
@@ -88,6 +93,7 @@ describe('the names the state accepts', () => {
       'skip:42',
       'skip:',
       'topic:',
+      'prompt-view:other',
       'topic: padded',
       `topic:${'x'.repeat(121)}`,
       'topic:line\nbreak',

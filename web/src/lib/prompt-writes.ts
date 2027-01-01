@@ -5,6 +5,7 @@ import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import { getOrgLocationUsage, locationLimitMessage } from '@/lib/prompt-locations';
 import { isValidLocation, locationCode } from '@/lib/region';
 import { brandSetIds } from '@/lib/prompt-pause';
+import { TRIAL_RIGHT, trialPromptRoom } from '@/lib/account-trial-room';
 import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-required';
 import type { Plan } from '@/config/plans';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
@@ -145,7 +146,7 @@ export type ImportPromptRowsResult =
       /** Rows not saved because the brand already tracks the text, or an earlier row had it. */
       duplicates: number;
     }
-  | { error: string; code?: typeof NO_TOPICS };
+  | { error: string; code?: typeof NO_TOPICS | typeof TRIAL_RIGHT };
 
 /**
  * The brand's prompt set, its oldest, made now when it has none: a brand
@@ -230,7 +231,7 @@ export async function importPromptRowsWith(
   // goes by its name, as one without an id does.
   const topicNames = new Map((topicRows ?? []).map((t) => [t.id as string, t.name as string]));
 
-  const clean = rows.flatMap((r) => {
+  const valid = rows.flatMap((r) => {
     const text = r.text.trim().replace(/\s+/g, ' ');
     if (!text || text.length > 500) return [];
     if (seen.has(keyOf(text))) {
@@ -251,6 +252,13 @@ export async function importPromptRowsWith(
     const topic = topicId ? topicNames.get(topicId)! : r.topic;
     return [{ ...r, text, regions, platforms, models: filtered.models, topic, topicId }];
   });
+
+  // A trial given by hand adds so many prompts in all: the first ones that fit.
+  const room = await trialPromptRoom(plan.limits, orgId);
+  if (room === 0 && valid.length > 0) {
+    return { error: "This trial's prompts are all added.", code: TRIAL_RIGHT };
+  }
+  const clean = room === null ? valid : valid.slice(0, room);
 
   // New topics, once each, alongside the brand's existing ones.
   const newTopics = [

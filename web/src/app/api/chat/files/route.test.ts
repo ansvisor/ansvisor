@@ -23,6 +23,11 @@ vi.mock('@/lib/chat/file-list', async (original) => ({
 }));
 const files = vi.hoisted(() => ({ readChatFile: vi.fn(), zipChatFiles: vi.fn() }));
 vi.mock('@/lib/chat/file-store', () => files);
+const trialFilesClosed = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/account-trial-room', () => ({
+  TRIAL_CLOSED_CODE: 'trial_closed',
+  trialFilesClosed,
+}));
 const fileExport = vi.hoisted(() => ({ exportChatFile: vi.fn() }));
 vi.mock('@/lib/chat/file-export', () => fileExport);
 
@@ -35,6 +40,7 @@ beforeEach(() => {
   files.readChatFile.mockReset();
   files.zipChatFiles.mockReset();
   fileExport.exportChatFile.mockReset();
+  trialFilesClosed.mockResolvedValue(false);
 });
 
 describe('GET /api/chat/files', () => {
@@ -93,6 +99,20 @@ describe('GET /api/chat/files/{id}', () => {
     );
     expect(fileExport.exportChatFile.mock.calls[0][1]).toBe('pptx');
   });
+
+  it('saves none in a trial without downloads; Copy still reads it', async () => {
+    trialFilesClosed.mockResolvedValue(true);
+    files.readChatFile.mockResolvedValue({ formats: ['md'] });
+    fileExport.exportChatFile.mockResolvedValue({
+      fileName: 'a.md',
+      contentType: 'text/markdown',
+      body: new Uint8Array([35]),
+    });
+    const refused = await get('?format=md');
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: 'trial_closed' });
+    expect((await get('?format=md&copy=1')).status).toBe(200);
+  });
 });
 
 describe('POST /api/chat/files/zip', () => {
@@ -129,5 +149,11 @@ describe('POST /api/chat/files/zip', () => {
     expect((await post({ ids: [FILE] })).status).toBe(413);
     files.zipChatFiles.mockResolvedValueOnce({ ok: false, failure: 'not_found' });
     expect((await post({ ids: [FILE] })).status).toBe(404);
+  });
+
+  it('makes none in a trial without downloads', async () => {
+    trialFilesClosed.mockResolvedValue(true);
+    expect((await post({ ids: [FILE] })).status).toBe(403);
+    expect(files.zipChatFiles).not.toHaveBeenCalled();
   });
 });

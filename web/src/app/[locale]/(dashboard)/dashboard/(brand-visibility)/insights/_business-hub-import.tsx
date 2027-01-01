@@ -118,10 +118,12 @@ export function BusinessHubImport({
         variant="outline"
         size="sm"
         className="gap-1.5"
+        data-own-file
         onClick={() =>
           saveBlob(
             new Blob([templateCsv()], { type: 'text/csv;charset=utf-8' }),
             'business-hub-numbers.csv',
+            { always: true },
           )
         }
       >

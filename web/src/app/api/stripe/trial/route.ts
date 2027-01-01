@@ -15,6 +15,7 @@ import {
   noCardTrialRefusal,
 } from '@/lib/billing/no-card-trial';
 import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
+import { buysFromOffer, offerOnly } from '@/lib/billing/offer-purchase';
 import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { capturePostHog } from '@/lib/posthog-server';
 import { readMyHome } from '@/lib/my-home';
@@ -106,6 +107,9 @@ export async function POST(req: NextRequest) {
     if (!(await mayDoAdminWork(user.id, organizationId, callerProfile.role, 'billing'))) {
       return refuse('admin_only', 'Only admins can change the plan', 403);
     }
+
+    // An account staff offer its own plans takes no free trial (api/stripe/offer).
+    if (await buysFromOffer(organizationId)) return offerOnly();
 
     const { data: org } = await supabaseAdmin
       .from('organizations')
