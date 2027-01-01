@@ -481,10 +481,10 @@ describe('the simplified menu', () => {
       ['/dashboard/agent'],
       [
         '/dashboard/action-center',
+        '/dashboard/simulation',
         '/dashboard/content',
         '/dashboard/influencers',
         '/dashboard/audit',
-        '/dashboard/simulation',
       ],
       [
         '/dashboard/prompts',
