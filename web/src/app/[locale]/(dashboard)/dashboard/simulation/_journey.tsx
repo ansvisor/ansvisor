@@ -53,7 +53,7 @@ import { Choice } from './_choice';
 import { FileMenu, useSimulationFiles } from './_files';
 import { JourneyPanel } from './_journey-panel';
 import { PromptPicker } from './_prompt-picker';
-import { Chip, ResultCard } from './_result-parts';
+import { Chip, ResultCard, shortName } from './_result-parts';
 import { useTrackQuestions } from './_track-questions';
 
 /** The part of the map's question the path screen asks about. */
@@ -601,7 +601,7 @@ function JourneyMap({
                               ...(average.rival
                                 ? [
                                     t('averages.rival', {
-                                      name: average.rival.name,
+                                      name: shortName(average.rival.name),
                                       count: Math.round(average.rival.share),
                                     }),
                                   ]

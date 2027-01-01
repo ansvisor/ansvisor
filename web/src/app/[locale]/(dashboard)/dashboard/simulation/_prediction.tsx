@@ -34,6 +34,7 @@ import { PromptPicker } from './_prompt-picker';
 import {
   BAR_LABEL,
   BAR_ROW,
+  Name,
   ResultCard,
   ShareBars,
   TableOrList,
@@ -289,7 +290,7 @@ function Facts({ detail, note }: { detail: PredictionDetail; note: string | null
           </TableHead>
           {brands.map((b) => (
             <TableHead key={b.id} className={cn('min-w-28', b.own && 'text-foreground')}>
-              {b.name}
+              <Name className="max-w-44">{b.name}</Name>
             </TableHead>
           ))}
         </TableRow>
@@ -316,14 +317,7 @@ function Facts({ detail, note }: { detail: PredictionDetail; note: string | null
           <dt className="font-medium break-words">{line.label}</dt>
           {brands.map((b) => (
             <dd key={b.id} className="flex items-baseline justify-between gap-4">
-              <span
-                className={cn(
-                  'min-w-0 break-words',
-                  b.own ? 'font-medium' : 'text-muted-foreground',
-                )}
-              >
-                {b.name}
-              </span>
+              <Name className={b.own ? 'font-medium' : 'text-muted-foreground'}>{b.name}</Name>
               <span className={cn('shrink-0 text-end', b.own && 'font-medium')}>
                 {line.of(b) ?? '–'}
               </span>
