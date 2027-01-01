@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type DragEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Bell } from 'lucide-react';
 import Link from 'next/link';
@@ -108,7 +108,13 @@ export function CreatorsFollowing({
   );
 }
 
-/** Influencers › Contact: the followed, by how far the contact is, with the one step that comes next. */
+/** What a dragged card carries: its creator's key. */
+const DRAG_TYPE = 'application/x-creator';
+
+/**
+ * Influencers › Contact: the followed, by how far the contact is. A card moves
+ * on with its one next step, or to any column of its kind by dragging it.
+ */
 export function CreatorsBoard({
   creators,
   actions,
@@ -119,16 +125,51 @@ export function CreatorsBoard({
   onOpen: (creator: CreatorRow) => void;
 }) {
   const t = useTranslations('creators');
+  const [dragged, setDragged] = useState<CreatorRow | null>(null);
+  // The column the dragged card is over, outlined while it is.
+  const [dropOn, setDropOn] = useState<CreatorStage | null>(null);
   if (creators.length === 0) return <Empty>{t('none.following')}</Empty>;
+  const endDrag = () => {
+    setDragged(null);
+    setDropOn(null);
+  };
+  const moveTo = (creator: CreatorRow, stage: CreatorStage) => {
+    const { stage: from, liveOn } = creator.follow!;
+    if (from === stage) return;
+    // Back to Live after a slip: the publish day set before stays.
+    actions?.change(creator, { stage, ...(stage === 'live' && liveOn && { liveOn }) });
+  };
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
       {CREATOR_STAGES.map((stage) => {
         const here = creators.filter((c) => c.follow!.stage === stage);
+        // A community has fewer stages: it can't be dropped on the others.
+        const takes = dragged !== null && stagesOf(dragged.kind).includes(stage);
         return (
           <section
             key={stage}
             data-creator-column={stage}
-            className="rounded-xl border bg-muted/30 p-3"
+            className={cn(
+              'rounded-xl border bg-muted/30 p-3 transition-opacity',
+              dragged && !takes && 'opacity-50',
+              dropOn === stage && 'ring-2 ring-primary/40',
+            )}
+            onDragOver={(event: DragEvent) => {
+              if (!takes) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'move';
+              if (dropOn !== stage) setDropOn(stage);
+            }}
+            onDragLeave={(event: DragEvent) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                setDropOn(null);
+            }}
+            onDrop={(event: DragEvent) => {
+              if (!takes) return;
+              event.preventDefault();
+              moveTo(dragged, stage);
+              endDrag();
+            }}
           >
             <h2 className="flex justify-between text-sm font-semibold">
               {t(`stages.${stage}`)}
@@ -143,7 +184,18 @@ export function CreatorsBoard({
                 return (
                   <div
                     key={creator.key}
-                    className="space-y-2 rounded-lg border bg-card p-3 text-sm"
+                    data-creator-card={creator.key}
+                    draggable={actions !== null}
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData(DRAG_TYPE, creator.key);
+                      event.dataTransfer.effectAllowed = 'move';
+                      setDragged(creator);
+                    }}
+                    onDragEnd={endDrag}
+                    className={cn(
+                      'space-y-2 rounded-lg border bg-card p-3 text-sm',
+                      actions && 'cursor-grab active:cursor-grabbing',
+                    )}
                   >
                     <button
                       type="button"
@@ -165,7 +217,7 @@ export function CreatorsBoard({
                         variant="outline"
                         data-creator-next={next}
                         className="h-auto min-h-8 whitespace-normal"
-                        onClick={() => actions.change(creator, { stage: next })}
+                        onClick={() => moveTo(creator, next)}
                       >
                         {t(`next.${next}`)}
                       </Button>
