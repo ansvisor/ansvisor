@@ -2,12 +2,12 @@ import { jobsOf } from './jobs';
 import { factsOn } from './page-facts';
 import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
+import type { BasisById } from './basis';
 import {
+  basisCells,
   cellsOf,
-  demandOf,
   platformNames,
   scopeText,
-  type DemandById,
   type FileWords,
   type PromptTable,
   type TableLine,
@@ -96,7 +96,7 @@ export interface DownloadSource {
   details: DownloadRow[];
   stages: StageSummary[];
   personas: PersonaSummary[];
-  demands: DemandById;
+  bases: BasisById;
 }
 
 type Entry = { row: ResultRow; detail: DownloadRow };
@@ -134,11 +134,12 @@ type Cell = string | number | null;
 /** The workbook: what it is, then a sheet for each thing to look up. */
 export function simulationWorkbook(
   source: DownloadSource,
-  { t, country, demand }: FileWords,
+  words: FileWords,
   { rightToLeft = false } = {},
 ): Sheet<Blob>[] {
+  const { t, country } = words;
   const entries = inOrder(source);
-  const { run, demands } = source;
+  const { run, bases } = source;
   const col = (key: Parameters<typeof columnKey>[0]) => t(columnKey(key));
   // A column only where there is a country to tell from another.
   const countries = source.rows.some((r) => r.regions.length);
@@ -164,7 +165,6 @@ export function simulationWorkbook(
     data: [head.map((value) => ({ value, fontWeight: 'bold' as const })), ...data],
   });
 
-  const said = (level?: Parameters<typeof demand>[0]) => (level ? demand(level) : null);
   const outcomes = ['own', 'rival', 'asked', 'kept_looking', 'nobody'] as const;
   const met = (b: ResultBrand, detail: DownloadRow, value: boolean | null) =>
     b.facts
@@ -211,6 +211,8 @@ export function simulationWorkbook(
         ...PLACE,
         col('tag'),
         col('demand'),
+        col('source'),
+        t('basis.filter'),
         t('results.ownPage'),
         t('results.page.read'),
         col('share'),
@@ -223,7 +225,29 @@ export function simulationWorkbook(
         ...outcomes.map((id) => `${t(`results.outcomes.${id}`)} (%)`),
         col('answers'),
       ],
-      [24, ...PLACE_WIDTHS, 20, 14, 44, 48, 14, 28, 14, 14, 26, 16, 48, 18, 22, 32, 18, 18, 14],
+      [
+        24,
+        ...PLACE_WIDTHS,
+        20,
+        14,
+        24,
+        18,
+        44,
+        48,
+        14,
+        28,
+        14,
+        14,
+        26,
+        16,
+        48,
+        18,
+        22,
+        32,
+        18,
+        18,
+        14,
+      ],
       entries.map((entry) => {
         const { row, detail } = entry;
         const reason = detail.why?.reasons[0];
@@ -231,7 +255,7 @@ export function simulationWorkbook(
           row.topic?.name ?? null,
           ...place(entry),
           row.tags.join('; '),
-          said(demandOf(row, demands)),
+          ...basisCells(row, bases, words),
           row.page.pages[0]?.url ?? null,
           pageSays(t, row),
           round(row.share),
@@ -353,6 +377,7 @@ const columnKey = <
     | 'country'
     | 'tag'
     | 'demand'
+    | 'source'
     | 'stage'
     | 'platform'
     | 'brand'
@@ -472,7 +497,7 @@ export function simulationReport(
 
   const lineOf = (q: QuestionResult, last: string): TableLine => ({
     text: q.text,
-    scope: scopeText(q, words, source.demands),
+    scope: scopeText(q, words, source.bases),
     cells: cellsOf(platforms, (id) => q.byPlatform.get(id)?.share, percent),
     last,
   });

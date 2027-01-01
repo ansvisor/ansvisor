@@ -19,13 +19,14 @@ import type {
   SimulationRun,
   SimulationSetup,
 } from '@/lib/simulation/setup';
+import { promptBasis } from '@/lib/simulation/basis';
 
 const actions = vi.hoisted(() => ({
   getSimulationSetup: vi.fn(),
   getSimulationRun: vi.fn(),
   getSimulationResults: vi.fn(),
   getSimulationHistory: vi.fn(),
-  getSimulationDemand: vi.fn(),
+  getSimulationBasis: vi.fn(),
   getSimulatedPrompts: vi.fn(),
   getSimulationComparison: vi.fn(),
   getSimulationPrediction: vi.fn(),
@@ -54,11 +55,16 @@ const map = vi.hoisted(() => ({ getJourney: vi.fn(), getJourneyPrompts: vi.fn() 
 vi.mock('@/lib/actions/simulation-journey', () => map);
 vi.mock('@/lib/actions/fanout', () => ({ trackFanoutQuery: path.trackFanoutQuery }));
 vi.mock('@/components/prompts/platform-confirm', () => ({
+  usePlatformConfirm: () => ({
+    askPlatforms: async () => ({ platforms: ['chatgpt-web'], models: [] }),
+  }),
   usePlatformsOnce: () => ({ pick: async () => ({ platforms: ['chatgpt-web'], models: [] }) }),
 }));
 vi.mock('@/components/content/new-content-dialog', () => ({
   NewContentDialog: ({ preset }: { preset: object }) => <pre>{JSON.stringify(preset)}</pre>,
 }));
+const adding = vi.hoisted(() => ({ getLocationQuota: vi.fn(), importPrompts: vi.fn() }));
+vi.mock('@/lib/actions/prompt', () => adding);
 const files = vi.hoisted(() => ({
   getReportBranding: vi.fn(),
   simulationPdf: vi.fn(),
@@ -73,7 +79,9 @@ vi.mock('./_report-pdf', () => ({
 }));
 vi.mock('@/lib/download', () => ({ saveBlob: files.saveBlob }));
 vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: files.noteExport }));
-vi.mock('sonner', () => ({ toast: { error: files.toastError } }));
+vi.mock('sonner', () => ({
+  toast: { error: files.toastError, success: vi.fn(), warning: vi.fn() },
+}));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -230,7 +238,7 @@ const text = () => container.textContent;
 
 beforeEach(() => {
   vi.resetAllMocks();
-  actions.getSimulationDemand.mockResolvedValue({});
+  actions.getSimulationBasis.mockResolvedValue({});
   actions.getSimulationWhatIf.mockResolvedValue(null);
   path.getAnswerPath.mockResolvedValue(null);
   path.getPathSuggestions.mockResolvedValue({ articles: [], sites: [] });
@@ -327,6 +335,94 @@ it('brings a topic’s prompts, the most important ones up to the limit', async 
     'false',
   ]);
   expect(text()).toContain('We ticked the 2 most important of 3.');
+});
+
+describe('what a prompt is based on', () => {
+  const asked = promptBasis('gsc', { bars: 4, level: 'high', total: 900 });
+  const guess = promptBasis('agents', undefined);
+
+  it('is said in words on each, with those with a basis first', async () => {
+    await show({
+      data: setup({
+        prompts: [prompt('p1', { basis: guess }), prompt('p2', { basis: asked })],
+      }),
+    });
+    const [first, second] = listed();
+    expect(first).toContain('Question p2Has a basis · Google Search ConsoleGoogle demand: High');
+    expect(second).toContain('Question p1Guess · Ansvisor AgentsGoogle demand not measured yet');
+    await press('All my prompts');
+    expect(container.querySelector('[role="combobox"][aria-label="Basis"]')).not.toBeNull();
+  });
+
+  it('sets the results with a basis apart from the guesses', async () => {
+    const rows = [
+      row('a', { share: 40 }),
+      row('b', { promptId: 'q2', text: 'Another?', share: 10 }),
+    ];
+    await show({ outcome: results(rows, { bases: { q1: asked, q2: guess } }) });
+    expect(text()).toContain('1 prompt with a basis');
+    expect(text()).toContain('1 prompt that is a guess');
+    expect(text()).toContain('The percent is the average of agents who chose you.');
+  });
+
+  it('leaves the card out where all are of one kind', async () => {
+    await show({ outcome: results([row('a')], { bases: { q1: asked } }) });
+    expect(text()).not.toContain('Which result comes first?');
+  });
+});
+
+describe('the questions customers ask', () => {
+  const write = async (value: string) => {
+    const box = container.querySelector('textarea')!;
+    const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    await act(async () => {
+      set.call(box, value);
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+
+  it('are tracked as typed by hand, and wait for their answers', async () => {
+    adding.getLocationQuota.mockResolvedValue({ maxPrompts: 10, used: 9, region: 'TR' });
+    adding.importPrompts.mockResolvedValue({
+      importedIdx: [0, 1],
+      promptIds: ['n1', 'n2'],
+      waitingIdx: [1],
+      analysisStarted: false,
+    });
+    await show();
+    await press('Add my questions');
+    expect(text()).toContain('Don’t write personal data');
+    await write('Is it waterproof?\nDo you ship abroad?\nquestion p1');
+    expect(text()).toContain('2 questions to add. Your plan has room for 1. The other 1');
+    expect(text()).toContain('Already tracked or written twice: 1.');
+    const added = prompt('n1', { text: 'Is it waterproof?', standing: {} });
+    actions.getSimulationSetup.mockResolvedValue({
+      ok: true,
+      setup: setup({ prompts: [prompt('p1'), added] }),
+    });
+    await press('Just add');
+    expect(adding.importPrompts).toHaveBeenCalledWith(
+      'b1',
+      [
+        expect.objectContaining({ idx: 0, text: 'Is it waterproof?', regions: ['TR'] }),
+        expect.objectContaining({ idx: 1, text: 'Do you ship abroad?' }),
+      ],
+      'manual',
+      { start: false },
+    );
+    // First in the list, and nothing to pick yet.
+    expect(listed()[0]).toContain('Is it waterproof?Waiting for answers');
+    const box = container.querySelector('li [role="checkbox"]')!;
+    expect(box.getAttribute('aria-disabled') ?? box.hasAttribute('disabled')).toBeTruthy();
+    expect(container.querySelector('textarea')).toBeNull();
+  });
+
+  it('need a plan in a read-only workspace', async () => {
+    await show({ isLocked: true });
+    await press('Add my questions');
+    expect(openUpgrade).toHaveBeenCalled();
+    expect(container.querySelector('textarea')).toBeNull();
+  });
 });
 
 it('starts nothing without a prompt or a platform', async () => {

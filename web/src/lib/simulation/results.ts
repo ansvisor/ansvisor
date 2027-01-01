@@ -4,6 +4,7 @@
  * grouped and averaged.
  */
 
+import type { BasisById } from './basis';
 import type { WhatIfId, WhatIfSide } from './what-if';
 
 export type ResultStage = 'tofu' | 'mofu' | 'bofu';
@@ -114,6 +115,8 @@ export interface PersonaSummary {
 }
 
 export interface SimulationResults {
+  /** What says each prompt is really asked, added to what the API gives; none when it couldn't be read. */
+  bases?: BasisById;
   run: {
     id: string;
     fromDay: string;

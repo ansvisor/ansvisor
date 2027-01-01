@@ -24458,7 +24458,8 @@
         "times": "Nombre de fois",
         "dates": "Dates",
         "tag": "Étiquette",
-        "demand": "Demande"
+        "demand": "Demande",
+        "source": "Source"
       },
       "detailed": "Rapport détaillé (PDF)",
       "detailedHint": "Sujets, personas et chaque prompt avec sa page.",
@@ -24552,7 +24553,7 @@
       "missed": "Ce que vous manquez",
       "missedHint": "Un concurrent y est, pas vous",
       "suggested": "Choisis pour vous",
-      "suggestedHint": "Les plus proches de l’achat",
+      "suggestedHint": "Avec fondement, proches de l’achat",
       "picked": "{count} choisis, {limit} au plus par simulation",
       "pickedMonth": "{count} choisis, il en reste {limit}",
       "first": "Nous avons coché les {count} plus importants sur {total}.",
@@ -25494,6 +25495,60 @@
           "place": "D’après votre page, vous ne desservez pas {place}."
         }
       }
+    },
+    "basis": {
+      "asked": "Avec fondement",
+      "guess": "Supposition",
+      "filter": "Fondement",
+      "notRecorded": "Source non enregistrée",
+      "demand": "Demande sur Google : {level}",
+      "noSearches": "Aucune recherche Google visible",
+      "unmeasured": "Demande sur Google pas encore mesurée",
+      "first": "Les prompts avec fondement passent en premier.",
+      "about": "Aucune plateforme d’IA ne dit combien de fois une question est posée. Nous regardons donc d’où vient le prompt et combien il est recherché sur Google.",
+      "cardTitle": "Quel résultat regarder d’abord ?",
+      "askedPrompts": "{count, plural, one {# prompt avec fondement} other {# prompts avec fondement}}",
+      "guessPrompts": "{count, plural, one {# prompt supposé} other {# prompts supposés}}",
+      "askedNote": "Un signe montre qu’on les pose. Regardez-les d’abord.",
+      "guessNote": "Rien ne montre encore qu’on les pose. Ils vous donnent des idées.",
+      "average": {
+        "bofu": "Le pourcentage est la moyenne des agents qui vous ont choisi.",
+        "mofu": "Le pourcentage est la moyenne des agents qui vous ont retenu dans leur présélection.",
+        "tofu": "Le pourcentage est la moyenne des agents qui se souviennent de vous."
+      }
+    },
+    "questions": {
+      "title": "Savez-vous ce que demandent vos clients ?",
+      "help": "Les questions vraiment posées donnent le résultat le plus utile.",
+      "open": "Ajouter mes questions",
+      "cancel": "Annuler",
+      "hints": {
+        "site": {
+          "title": "Recherche sur votre site",
+          "ask": "Que tapent les visiteurs ?"
+        },
+        "support": {
+          "title": "Messages au support et aux ventes",
+          "ask": "Qu’est-ce qu’on demande le plus ?"
+        },
+        "google": {
+          "title": "Recherches Google",
+          "ask": "Avec quels mots arrivent-ils ?"
+        }
+      },
+      "placeholder": "Écrivez une question par ligne",
+      "count": "{count, plural, one {# question à ajouter.} other {# questions à ajouter.}}",
+      "fits": "Votre offre a de la place pour {fits}. Les {rest} autres sont enregistrées et attendent une place.",
+      "known": "Déjà suivies ou en double : {count}.",
+      "tooLong": "Trop longues, laissées de côté : {count}.",
+      "over": "Pour la prochaine fois : {count}. Vous pouvez en ajouter jusqu’à 500 à la fois.",
+      "noteAnswers": "Les questions sont suivies. Dès que les réponses de l’IA arrivent, vous pouvez les simuler.",
+      "personal": "N’écrivez pas de données personnelles, comme le nom ou le téléphone d’un client.",
+      "added": "{count, plural, one {# question est suivie.} other {# questions sont suivies.}} Vous pourrez les choisir dès l’arrivée des réponses.",
+      "waiting": "En attente de réponses",
+      "noteTasks": "Les questions sont aussi suivies. Vous pouvez les choisir tout de suite comme tâches.",
+      "addedPicked": "{count, plural, one {# question ajoutée à la liste et choisie.} other {# questions ajoutées à la liste et choisies.}}",
+      "addedSome": "Questions ajoutées à la liste : {count}. Choisies : {picked}, autant qu’il y a de place."
     }
   },
   "citations": {

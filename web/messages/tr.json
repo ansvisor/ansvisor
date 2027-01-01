@@ -24446,7 +24446,8 @@
         "times": "Kaç kez",
         "dates": "Tarihler",
         "tag": "Etiket",
-        "demand": "Talep"
+        "demand": "Talep",
+        "source": "Kaynak"
       },
       "detailed": "Ayrıntılı rapor (PDF)",
       "detailedHint": "Konular, personalar ve sayfasıyla birlikte her prompt.",
@@ -24540,7 +24541,7 @@
       "missed": "Kaçırdıklarınız",
       "missedHint": "Rakibiniz var, siz yoksunuz",
       "suggested": "Sizin için seçtik",
-      "suggestedHint": "Satın almaya en yakın olanlar",
+      "suggestedHint": "Dayanağı olan, satın almaya yakın",
       "picked": "{count} seçili, bir simülasyonda en fazla {limit}",
       "pickedMonth": "{count} seçili, {limit} hakkınız kaldı",
       "first": "{total} prompttan en önemli {count} tanesini işaretledik.",
@@ -25482,6 +25483,57 @@
           "place": "Sayfanıza göre {place} hizmet alanınızda değil."
         }
       }
+    },
+    "basis": {
+      "asked": "Dayanağı var",
+      "guess": "Tahmin",
+      "filter": "Dayanak",
+      "notRecorded": "Kaynağı kayıtlı değil",
+      "demand": "Google talebi: {level}",
+      "noSearches": "Google’da araması görünmüyor",
+      "unmeasured": "Google talebi henüz ölçülmedi",
+      "first": "Dayanağı olan promptlar önce gelir.",
+      "about": "Hiçbir AI platformu bir sorunun kaç kez sorulduğunu paylaşmıyor. Bu yüzden promptun nereden geldiğine ve Google’da ne kadar arandığına bakıyoruz.",
+      "cardTitle": "Hangi sonuca öncelik vermeli?",
+      "askedPrompts": "Dayanağı olan {count} prompt",
+      "guessPrompts": "Tahmin olan {count} prompt",
+      "askedNote": "Sorulduğuna dair bir işaret var. Önce bunlara bakın.",
+      "guessNote": "Sorulduğuna dair henüz bir işaret yok. Fikir verir.",
+      "average": {
+        "bofu": "Yüzde, sizi seçen agentların ortalamasıdır.",
+        "mofu": "Yüzde, sizi kısa listesine alan agentların ortalamasıdır.",
+        "tofu": "Yüzde, sizi aklında tutan agentların ortalamasıdır."
+      }
+    },
+    "questions": {
+      "title": "Müşterilerinizin sorduğu soruları biliyor musunuz?",
+      "help": "En değerli sonuç, gerçekten sorulan sorulardan çıkar.",
+      "open": "Sorularımı ekle",
+      "cancel": "Vazgeç",
+      "hints": {
+        "site": {
+          "title": "Sitenizdeki arama",
+          "ask": "Ziyaretçiler ne yazıyor?"
+        },
+        "support": {
+          "title": "Destek ve satış mesajları",
+          "ask": "En çok ne soruluyor?"
+        },
+        "google": {
+          "title": "Google aramaları",
+          "ask": "Hangi kelimelerle geliyorlar?"
+        }
+      },
+      "placeholder": "Her satıra bir soru yazın",
+      "count": "Eklenecek: {count} soru.",
+      "fits": "Planınızda {fits} tanesine yer var. Kalan {rest} tanesi kaydedilir, yer açılmasını bekler.",
+      "known": "Zaten takipte olan ya da iki kez yazılan: {count}.",
+      "tooLong": "Çok uzun olduğu için alınmayan: {count}.",
+      "over": "Sonraya kalan: {count}. Bir seferde en çok 500 soru eklenir.",
+      "noteAnswers": "Sorular takibe alınır. AI yanıtları gelince simülasyon yapabilirsiniz.",
+      "personal": "Müşteri adı, telefon gibi kişisel bilgi yazmayın.",
+      "added": "{count} soru takibe eklendi. Yanıtlar gelince seçebilirsiniz.",
+      "waiting": "Yanıt bekleniyor"
     }
   },
   "citations": {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { promptBasis } from './basis';
 import {
   NO_FILTERS,
   byPrompt,
@@ -77,6 +78,23 @@ describe('sourcePrompts', () => {
     expect(pickFrom(listed, ALL, 50)).toEqual(['missed', 'asked', 'named']);
     expect(pickFrom(listed, ALL, 1)).toEqual(['missed']);
     expect(sourcePrompts('topic', prompts, ALL)).toEqual([]);
+  });
+
+  it('puts prompts with a basis first in every list, and still fills up with guesses', () => {
+    const topic = { id: 't1', name: 'Boots' };
+    const basis = promptBasis('gsc', undefined);
+    const guess = promptBasis('agents', undefined);
+    const prompts = [
+      prompt('guess', { topic, standing: missed, basis: guess }),
+      prompt('asked', { topic, stage: 'compare', basis }),
+      prompt('silent', { topic, standing: {}, basis }),
+    ];
+    expect(ids(sourcePrompts('suggested', prompts, ALL))).toEqual(['asked', 'guess']);
+    expect(ids(sourcePrompts('topic', prompts, ALL, ['t1']))).toEqual(['asked', 'guess', 'silent']);
+    const by = (one: 'asked' | 'guess') =>
+      ids(filterPrompts([...prompts, prompt('unread')], { ...NO_FILTERS, basis: one }, ALL));
+    expect(by('asked')).toEqual(['asked', 'silent']);
+    expect(by('guess')).toEqual(['guess']);
   });
 });
 

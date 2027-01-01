@@ -24402,7 +24402,8 @@
         "times": "次数",
         "dates": "日期",
         "tag": "标签",
-        "demand": "需求"
+        "demand": "需求",
+        "source": "来源"
       },
       "detailed": "详细报告（PDF）",
       "detailedHint": "主题、画像，以及每个 Prompt 和对应页面。",
@@ -24496,7 +24497,7 @@
       "missed": "您错过的",
       "missedHint": "竞争对手在，而您不在",
       "suggested": "为您挑选",
-      "suggestedHint": "最接近购买的 Prompt",
+      "suggestedHint": "有依据且接近购买",
       "picked": "已选择 {count} 个，每次模拟最多 {limit} 个",
       "pickedMonth": "已选择 {count} 个，还剩 {limit} 个",
       "first": "我们从 {total} 个中勾选了最重要的 {count} 个。",
@@ -25438,6 +25439,57 @@
           "place": "您的页面说明不服务 {place}。"
         }
       }
+    },
+    "basis": {
+      "asked": "有依据",
+      "guess": "猜测",
+      "filter": "依据",
+      "notRecorded": "来源未记录",
+      "demand": "Google 需求：{level}",
+      "noSearches": "未发现 Google 搜索",
+      "unmeasured": "Google 需求尚未测量",
+      "first": "有依据的 Prompt 排在前面。",
+      "about": "没有任何 AI 平台公开某个问题被问了多少次。因此我们看 Prompt 的来源，以及它在 Google 上的搜索热度。",
+      "cardTitle": "先看哪个结果？",
+      "askedPrompts": "有依据的 Prompt：{count} 个",
+      "guessPrompts": "猜测的 Prompt：{count} 个",
+      "askedNote": "有迹象表明有人会问。请先看这些。",
+      "guessNote": "目前没有迹象表明有人会问。可供参考。",
+      "average": {
+        "bofu": "百分比是选择您的智能体的平均值。",
+        "mofu": "百分比是将您列入候选名单的智能体的平均值。",
+        "tofu": "百分比是记得您的智能体的平均值。"
+      }
+    },
+    "questions": {
+      "title": "您知道客户在问什么吗？",
+      "help": "真实被问到的问题能带来最有用的结果。",
+      "open": "添加我的问题",
+      "cancel": "取消",
+      "hints": {
+        "site": {
+          "title": "站内搜索",
+          "ask": "访客会输入什么？"
+        },
+        "support": {
+          "title": "客服和销售消息",
+          "ask": "最常被问到什么？"
+        },
+        "google": {
+          "title": "Google 搜索",
+          "ask": "他们通过哪些词而来？"
+        }
+      },
+      "placeholder": "每行写一个问题",
+      "count": "待添加的问题：{count} 个。",
+      "fits": "您的方案还能容纳 {fits} 个。其余 {rest} 个会保存并等待空位。",
+      "known": "已在跟踪或重复：{count} 个。",
+      "tooLong": "过长而未加入：{count} 个。",
+      "over": "留待下次：{count} 个。一次最多添加 500 个。",
+      "noteAnswers": "这些问题会被跟踪。AI 回答到齐后即可模拟。",
+      "personal": "请勿填写客户姓名、电话等个人信息。",
+      "added": "已开始跟踪 {count} 个问题。回答到齐后即可选择。",
+      "waiting": "等待回答"
     }
   },
   "citations": {

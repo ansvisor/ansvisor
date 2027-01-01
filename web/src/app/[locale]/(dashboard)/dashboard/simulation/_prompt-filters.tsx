@@ -15,6 +15,7 @@ import { regionLabel } from '@/lib/region';
 import type { PromptFilters, SimulationPrompt } from '@/lib/simulation/setup';
 
 const ALL = 'all';
+const BASES = ['asked', 'guess'] as const;
 const DEMANDS = ['high', 'medium', 'low'] as const;
 
 interface Item {
@@ -76,11 +77,13 @@ export function PromptFilterBar({
   const t = useTranslations('simulation.filters');
   const locale = useLocale();
   const tDemand = useTranslations('promptDemand');
-  const { topics, demands, regions, tags } = useMemo(() => {
+  const tBasis = useTranslations('simulation.basis');
+  const { topics, bases, demands, regions, tags } = useMemo(() => {
     const names = new Map(prompts.flatMap((p) => (p.topic ? [[p.topic.id, p.topic.name]] : [])));
     const plain = (values: string[]) => [...new Set(values)];
     return {
       topics: [...names].map(([value, label]) => ({ value, label })).sort(byLabel),
+      bases: BASES.filter((id) => prompts.some((p) => p.basis?.asked === (id === 'asked'))),
       demands: DEMANDS.filter((level) => prompts.some((p) => p.demand === level)),
       regions: plain(prompts.flatMap((p) => p.region || []))
         .map((value) => ({ value, label: regionLabel(value, locale) }))
@@ -123,6 +126,12 @@ export function PromptFilterBar({
           value={filters.stage}
           items={FUNNEL_STAGES.map((value) => ({ value, label: t(`stages.${value}`) }))}
           onChange={set('stage')}
+        />
+        <FilterSelect
+          label={tBasis('filter')}
+          value={filters.basis}
+          items={bases.map((value) => ({ value, label: tBasis(value) }))}
+          onChange={set('basis')}
         />
         <FilterSelect
           label={tDemand('card.title')}

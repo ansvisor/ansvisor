@@ -24452,7 +24452,8 @@
         "times": "Veces",
         "dates": "Fechas",
         "tag": "Etiqueta",
-        "demand": "Demanda"
+        "demand": "Demanda",
+        "source": "Origen"
       },
       "detailed": "Informe detallado (PDF)",
       "detailedHint": "Temas, personas y cada prompt con su página.",
@@ -24546,7 +24547,7 @@
       "missed": "Lo que se pierde",
       "missedHint": "Está un competidor, usted no",
       "suggested": "Elegidos para usted",
-      "suggestedHint": "Los más cercanos a la compra",
+      "suggestedHint": "Con base, cerca de la compra",
       "picked": "{count} elegidos, hasta {limit} por simulación",
       "pickedMonth": "{count} elegidos, quedan {limit}",
       "first": "Hemos marcado los {count} más importantes de {total}.",
@@ -25488,6 +25489,60 @@
           "place": "Según su página, no da servicio en {place}."
         }
       }
+    },
+    "basis": {
+      "asked": "Con base",
+      "guess": "Suposición",
+      "filter": "Base",
+      "notRecorded": "Origen no registrado",
+      "demand": "Demanda en Google: {level}",
+      "noSearches": "No se ven búsquedas en Google",
+      "unmeasured": "Demanda en Google aún sin medir",
+      "first": "Los prompts con base van primero.",
+      "about": "Ninguna plataforma de IA dice cuántas veces se hace una pregunta. Por eso miramos de dónde viene el prompt y cuánto se busca en Google.",
+      "cardTitle": "¿Qué resultado va primero?",
+      "askedPrompts": "{count, plural, one {# prompt con base} other {# prompts con base}}",
+      "guessPrompts": "{count, plural, one {# prompt supuesto} other {# prompts supuestos}}",
+      "askedNote": "Hay una señal de que se preguntan. Mire estos primero.",
+      "guessNote": "Aún nada muestra que se pregunten. Le dan ideas.",
+      "average": {
+        "bofu": "El porcentaje es el promedio de agentes que le eligieron.",
+        "mofu": "El porcentaje es el promedio de agentes que le incluyeron en su lista corta.",
+        "tofu": "El porcentaje es el promedio de agentes que le recuerdan."
+      }
+    },
+    "questions": {
+      "title": "¿Sabe qué preguntan sus clientes?",
+      "help": "Las preguntas que de verdad se hacen dan el resultado más útil.",
+      "open": "Añadir mis preguntas",
+      "cancel": "Cancelar",
+      "hints": {
+        "site": {
+          "title": "Búsqueda en su sitio",
+          "ask": "¿Qué escriben los visitantes?"
+        },
+        "support": {
+          "title": "Mensajes de soporte y ventas",
+          "ask": "¿Qué se pregunta más?"
+        },
+        "google": {
+          "title": "Búsquedas en Google",
+          "ask": "¿Con qué palabras llegan?"
+        }
+      },
+      "placeholder": "Escriba una pregunta por línea",
+      "count": "{count, plural, one {# pregunta por añadir.} other {# preguntas por añadir.}}",
+      "fits": "Su plan tiene sitio para {fits}. Las otras {rest} se guardan y esperan un sitio libre.",
+      "known": "Ya seguidas o repetidas: {count}.",
+      "tooLong": "Demasiado largas, omitidas: {count}.",
+      "over": "Para la próxima vez: {count}. Puede añadir hasta 500 a la vez.",
+      "noteAnswers": "Las preguntas pasan a seguimiento. Cuando lleguen las respuestas de la IA, podrá simularlas.",
+      "personal": "No escriba datos personales, como el nombre o el teléfono de un cliente.",
+      "added": "{count, plural, one {# pregunta en seguimiento.} other {# preguntas en seguimiento.}} Podrá elegirlas cuando lleguen sus respuestas.",
+      "waiting": "Esperando respuestas",
+      "noteTasks": "Las preguntas también pasan a seguimiento. Puede elegirlas como tareas enseguida.",
+      "addedPicked": "{count, plural, one {# pregunta añadida a la lista y elegida.} other {# preguntas añadidas a la lista y elegidas.}}",
+      "addedSome": "Preguntas añadidas a la lista: {count}. Elegidas: {picked}, todas las que caben."
     }
   },
   "citations": {

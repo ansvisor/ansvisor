@@ -1,5 +1,7 @@
 import { platformLabel } from '@/config/platform-labels';
 import type { DemandLevel } from '@/lib/prompt-demand';
+import type { PromptOriginId } from '@/lib/prompt-origin';
+import { basisOf, levelOf, type BasisById } from './basis';
 import type { ResultRow } from './results';
 import type { SimulationText } from './words';
 
@@ -12,14 +14,25 @@ export interface FileWords {
   number: (n: number) => string;
   country: (region: string) => string;
   demand: (level: DemandLevel) => string;
+  /** Where a prompt came from, as Tracked Prompts names it. */
+  source: (source: PromptOriginId) => string;
 }
 
-/** Each prompt's Demand by its id; one without has none. */
-export type DemandById = Record<string, DemandLevel>;
-
-/** A prompt deleted since has none. */
-export const demandOf = ({ promptId }: { promptId: string | null }, demands: DemandById) =>
-  promptId ? demands[promptId] : undefined;
+/** A prompt's Demand, its source and whether it has a basis, as three cells of a sheet. */
+export function basisCells(
+  row: { promptId: string | null },
+  bases: BasisById,
+  { t, demand, source }: FileWords,
+): (string | null)[] {
+  const basis = basisOf(row, bases);
+  if (!basis) return [null, null, null];
+  const level = levelOf(basis);
+  return [
+    level ? demand(level) : null,
+    source(basis.source),
+    t(basis.asked ? 'basis.asked' : 'basis.guess'),
+  ];
+}
 
 /** A value and how strong it is; without a share it is only words. */
 export type TableCell = { value: string; share: number | null } | null;
@@ -63,12 +76,14 @@ export const cellsOf = (
 export function scopeText(
   row: Pick<ResultRow, 'promptId' | 'topic' | 'regions' | 'tags'>,
   { t, country, demand }: FileWords,
-  demands: DemandById,
+  bases: BasisById,
 ): string {
-  const level = demandOf(row, demands);
+  const basis = basisOf(row, bases);
+  const level = levelOf(basis);
   return [
     row.topic?.name,
     ...row.regions.map(country),
+    basis && t(basis.asked ? 'basis.asked' : 'basis.guess'),
     level && t('download.demandIs', { level: demand(level) }),
     row.tags.length > 0 && t('download.tagIs', { tags: row.tags.join(', ') }),
   ]

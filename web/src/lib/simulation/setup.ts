@@ -1,6 +1,7 @@
 import type { FunnelStage } from '@/lib/funnel-stages';
 import type { SimulationAllowance } from '@/lib/simulation/allowance';
 import type { DemandLevel } from '@/lib/prompt-demand';
+import { askedFirst, type PromptBasis } from '@/lib/simulation/basis';
 import type { SimulationReader } from '@/lib/simulation/reader';
 
 /** The set-up screen's data and choices: what it offers, and what is picked. */
@@ -25,6 +26,8 @@ export interface SimulationPrompt {
   done: string | null;
   /** As Tracked Prompts shows it; none when it isn't known. */
   demand?: DemandLevel;
+  /** What says people ask it; none when it couldn't be read. */
+  basis?: PromptBasis;
 }
 
 /** A kind of customer the brand has: agents are made from it. */
@@ -154,7 +157,7 @@ export type PromptSource = 'topic' | 'own' | 'missed' | 'suggested';
 const STAGE_RANK: Record<FunnelStage, number> = { choose: 0, compare: 1, learn: 2 };
 
 /**
- * The prompts of a source, the most telling first: those of the topics picked,
+ * The prompts of a source, those with a basis first and then the most telling: those of the topics picked,
  * those where a competitor is named and the brand isn't, or the few closest to
  * buying. The last two only list prompts with answers to read.
  */
@@ -173,7 +176,9 @@ export function sourcePrompts(
   if (source === 'suggested') {
     const found = prompts
       .filter((p) => p.stage !== 'learn' && hasAnswers(p, platforms))
-      .sort((a, b) => stage(a, b) || missed(a, b) || a.text.localeCompare(b.text));
+      .sort(
+        (a, b) => askedFirst(a, b) || stage(a, b) || missed(a, b) || a.text.localeCompare(b.text),
+      );
     const first = new Set([...new Set(found.map((p) => p.promptId))].slice(0, PICK_SIZE));
     return found.filter((p) => first.has(p.promptId));
   }
@@ -187,6 +192,7 @@ export function sourcePrompts(
       (a, b) =>
         // One without answers has nothing to read.
         Number(hasAnswers(b, platforms)) - Number(hasAnswers(a, platforms)) ||
+        askedFirst(a, b) ||
         missed(a, b) ||
         demand(a, b) ||
         stage(a, b) ||
@@ -299,6 +305,8 @@ export interface PromptFilters {
   topic: string;
   stage: string;
   demand: string;
+  /** `asked` has a basis, `guess` has none. */
+  basis: '' | 'asked' | 'guess';
   region: string;
   tag: string;
 }
@@ -309,6 +317,7 @@ export const NO_FILTERS: PromptFilters = {
   topic: '',
   stage: '',
   demand: '',
+  basis: '',
   region: '',
   tag: '',
 };
@@ -326,6 +335,7 @@ export function filterPrompts(
       (!filters.topic || p.topic?.id === filters.topic) &&
       (!filters.stage || p.stage === filters.stage) &&
       (!filters.demand || p.demand === filters.demand) &&
+      (!filters.basis || p.basis?.asked === (filters.basis === 'asked')) &&
       (!filters.region || p.region === filters.region) &&
       (!filters.tag || p.tags.includes(filters.tag)),
   );

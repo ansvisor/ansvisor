@@ -24454,7 +24454,8 @@
         "times": "Aantal keer",
         "dates": "Datums",
         "tag": "Tag",
-        "demand": "Vraag"
+        "demand": "Vraag",
+        "source": "Bron"
       },
       "detailed": "Uitgebreid rapport (PDF)",
       "detailedHint": "Onderwerpen, persona’s en elke prompt met zijn pagina.",
@@ -24548,7 +24549,7 @@
       "missed": "Wat u mist",
       "missedHint": "Een concurrent staat erin, u niet",
       "suggested": "Voor u gekozen",
-      "suggestedHint": "Het dichtst bij een aankoop",
+      "suggestedHint": "Met basis, dicht bij een aankoop",
       "picked": "{count} gekozen, maximaal {limit} per simulatie",
       "pickedMonth": "{count} gekozen, nog {limit} over",
       "first": "We hebben de {count} belangrijkste van {total} aangevinkt.",
@@ -25490,6 +25491,57 @@
           "place": "Volgens uw pagina bedient u {place} niet."
         }
       }
+    },
+    "basis": {
+      "asked": "Met basis",
+      "guess": "Gok",
+      "filter": "Basis",
+      "notRecorded": "Bron niet vastgelegd",
+      "demand": "Vraag op Google: {level}",
+      "noSearches": "Geen zoekopdrachten op Google gezien",
+      "unmeasured": "Vraag op Google nog niet gemeten",
+      "first": "Prompts met basis staan bovenaan.",
+      "about": "Geen enkel AI-platform deelt hoe vaak een vraag wordt gesteld. Daarom kijken we waar de prompt vandaan komt en hoeveel er op Google naar wordt gezocht.",
+      "cardTitle": "Welk resultaat eerst?",
+      "askedPrompts": "{count, plural, one {# prompt met basis} other {# prompts met basis}}",
+      "guessPrompts": "{count, plural, one {# prompt op een gok} other {# prompts op een gok}}",
+      "askedNote": "Er is een teken dat hiernaar wordt gevraagd. Bekijk deze eerst.",
+      "guessNote": "Nog niets wijst erop dat hiernaar wordt gevraagd. Ze geven u ideeën.",
+      "average": {
+        "bofu": "Het percentage is het gemiddelde van de agenten die u kozen.",
+        "mofu": "Het percentage is het gemiddelde van de agenten die u op hun shortlist zetten.",
+        "tofu": "Het percentage is het gemiddelde van de agenten die zich u herinneren."
+      }
+    },
+    "questions": {
+      "title": "Weet u wat uw klanten vragen?",
+      "help": "Vragen die echt worden gesteld, geven het nuttigste resultaat.",
+      "open": "Mijn vragen toevoegen",
+      "cancel": "Annuleren",
+      "hints": {
+        "site": {
+          "title": "Zoeken op uw site",
+          "ask": "Wat typen bezoekers?"
+        },
+        "support": {
+          "title": "Berichten aan support en sales",
+          "ask": "Wat wordt het meest gevraagd?"
+        },
+        "google": {
+          "title": "Zoekopdrachten op Google",
+          "ask": "Met welke woorden komen ze?"
+        }
+      },
+      "placeholder": "Schrijf één vraag per regel",
+      "count": "{count, plural, one {# vraag toe te voegen.} other {# vragen toe te voegen.}}",
+      "fits": "Uw abonnement heeft plaats voor {fits}. De overige {rest} worden bewaard en wachten op een vrije plek.",
+      "known": "Al gevolgd of dubbel: {count}.",
+      "tooLong": "Te lang, weggelaten: {count}.",
+      "over": "Voor de volgende keer: {count}. U kunt er maximaal 500 tegelijk toevoegen.",
+      "noteAnswers": "De vragen worden gevolgd. Zodra de AI-antwoorden er zijn, kunt u ze simuleren.",
+      "personal": "Schrijf geen persoonsgegevens, zoals de naam of het telefoonnummer van een klant.",
+      "added": "{count, plural, one {# vraag wordt nu gevolgd.} other {# vragen worden nu gevolgd.}} U kunt ze kiezen zodra de antwoorden er zijn.",
+      "waiting": "Wacht op antwoorden"
     }
   },
   "citations": {

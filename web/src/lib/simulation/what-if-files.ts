@@ -1,10 +1,10 @@
 import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
+import type { BasisById } from './basis';
 import {
   cellsOf,
   platformNames,
   scopeText,
-  type DemandById,
   type FileWords,
   type PromptTable,
   type TableCell,
@@ -46,7 +46,7 @@ export interface WhatIfSource {
   platforms: WhatIfPlatform[];
   /** What is chosen, in words. */
   choice: string[];
-  demands: DemandById;
+  bases: BasisById;
 }
 
 /** Every change some platform's answers leave to be made, in the screen's order. */
@@ -59,8 +59,8 @@ function changesOf({ platforms, needs }: WhatIfSource): WhatIfId[] {
 const points = (from: number, to: number) => Math.round(to) - Math.round(from);
 
 /** Where the prompt belongs: under the report's title. */
-export const whatIfScope = ({ prompt, demands }: WhatIfSource, words: FileWords) =>
-  [scopeText(prompt, words, demands), words.t(`results.stages.${prompt.stage}`)]
+export const whatIfScope = ({ prompt, bases }: WhatIfSource, words: FileWords) =>
+  [scopeText(prompt, words, bases), words.t(`results.stages.${prompt.stage}`)]
     .filter(Boolean)
     .join(' · ');
 

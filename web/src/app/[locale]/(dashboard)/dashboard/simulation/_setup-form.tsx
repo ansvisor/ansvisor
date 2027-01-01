@@ -60,6 +60,7 @@ export function SetupForm({
   onNewPersona,
   onSee,
   onReader,
+  onAdded,
 }: {
   brandId: string;
   setup: SimulationSetup;
@@ -79,6 +80,8 @@ export function SetupForm({
   onSee: () => void;
   /** Opens the choice of the AI model that reads. */
   onReader: () => void;
+  /** Prompts were added: the set-up is read again. */
+  onAdded: () => void;
 }) {
   const t = useTranslations('simulation');
   const tFailure = useTranslations('apiFailure');
@@ -266,6 +269,7 @@ export function SetupForm({
 
           {step === 'prompts' && (
             <PromptStep
+              brandId={brandId}
               prompts={prompts}
               country={setup.country ?? null}
               platforms={platforms}
@@ -275,6 +279,7 @@ export function SetupForm({
               onPick={(ids) => setPicked(new Set(ids))}
               source={source}
               onSource={setSource}
+              onAdded={onAdded}
             />
           )}
           {step === 'platforms' && (

@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getSimulationDemand, getSimulationHistory } from '@/lib/actions/simulation';
+import { getSimulationBasis, getSimulationHistory } from '@/lib/actions/simulation';
 import {
   historyKey,
   historyShare,
@@ -137,11 +137,11 @@ export function HistoryView({
       rows.push(...part.rows);
       from = part.next;
     }
-    const demands = await getSimulationDemand(
+    const bases = await getSimulationBasis(
       brandId,
       rows.map((r) => r.promptId),
     );
-    return { rows, demands };
+    return { rows, bases };
   };
   const rest = `simulated-prompts_${new Date().toISOString().slice(0, 10)}`;
 
@@ -204,7 +204,7 @@ export function HistoryView({
               hint: t(files.hasPdf ? 'history.listHint' : 'download.noPdf'),
               off: !files.hasPdf || !page.total,
               make: async () => {
-                const { rows, demands } = await readAll();
+                const { rows, bases } = await readAll();
                 await files.savePdf(rest, async (branding) => {
                   const { tablesPdf } = await import('./_report-pdf');
                   return tablesPdf(
@@ -213,7 +213,7 @@ export function HistoryView({
                       brand: files.brandName,
                       days: t('history.count', { count: rows.length }),
                       notes: [t('results.notForecast'), t('download.invented')],
-                      tables: historyTables(rows, demands, { ...fileWords, day }),
+                      tables: historyTables(rows, bases, { ...fileWords, day }),
                     },
                     t('download.notHere'),
                     branding,
@@ -227,12 +227,12 @@ export function HistoryView({
               hint: t('history.tableHint'),
               off: !page.total,
               make: async () => {
-                const { rows, demands } = await readAll();
+                const { rows, bases } = await readAll();
                 await files.saveExcel(
                   rest,
                   historyWorkbook(
                     rows,
-                    demands,
+                    bases,
                     { ...fileWords, day },
                     { rightToLeft: files.rightToLeft },
                   ),

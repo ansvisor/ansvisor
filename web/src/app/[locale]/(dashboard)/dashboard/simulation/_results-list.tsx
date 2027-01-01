@@ -24,6 +24,7 @@ import {
   type TopicResult,
   type TopicSummary,
 } from '@/lib/simulation/results';
+import type { BasisById } from '@/lib/simulation/basis';
 import { Choice } from './_choice';
 import type { Changes } from './_compare';
 import { ResultCard } from './_result-parts';
@@ -85,6 +86,7 @@ export function ResultList({
   personas,
   platforms,
   changes,
+  bases,
 }: {
   stage: ResultStage;
   place: ResultPlace;
@@ -95,6 +97,7 @@ export function ResultList({
   platforms: string[];
   /** Against each prompt's result before, while they are compared. */
   changes?: Changes;
+  bases?: BasisById;
 }) {
   const t = useTranslations('simulation');
   const [search, setSearch] = useState('');
@@ -182,6 +185,7 @@ export function ResultList({
           platforms={platforms}
           onOpen={open}
           changes={changes}
+          bases={bases}
         />
       )}
       {total > 0 && view === 'topics' && (

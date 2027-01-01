@@ -1,11 +1,11 @@
 import type { Sheet } from 'write-excel-file/browser';
 import { platformLabel } from '@/config/platform-labels';
+import type { BasisById } from './basis';
 import {
+  basisCells,
   cellsOf,
-  demandOf,
   platformNames,
   scopeText,
-  type DemandById,
   type FileWords,
   type PromptTable,
 } from './prompt-table';
@@ -54,10 +54,11 @@ export type HistoryWords = FileWords & { day: (at: string) => string };
 /** The list as a sheet: a row for each prompt on each platform. */
 export function historyWorkbook(
   rows: HistoryRow[],
-  demands: DemandById,
-  { t, country, demand, day }: HistoryWords,
+  bases: BasisById,
+  words: HistoryWords,
   { rightToLeft = false } = {},
 ): Sheet<Blob>[] {
+  const { t, country, day } = words;
   // A column only where there is a country to tell from another.
   const countries = rows.some(({ results: [first] }) => first.regions.length);
   const columns: [string, number][] = [
@@ -67,6 +68,8 @@ export function historyWorkbook(
     [t('download.columns.stage'), 20],
     [t('download.columns.tag'), 20],
     [t('download.columns.demand'), 14],
+    [t('download.columns.source'), 24],
+    [t('basis.filter'), 18],
     [t('results.ownPage'), 44],
     [t('download.columns.platform'), 22],
     [t('download.columns.measure'), 28],
@@ -76,7 +79,6 @@ export function historyWorkbook(
     [t('download.columns.times'), 12],
     [t('download.columns.dates'), 44],
   ];
-  const said = (level?: Parameters<typeof demand>[0]) => (level ? demand(level) : null);
   return [
     {
       sheet: t('tabs.history'),
@@ -92,7 +94,7 @@ export function historyWorkbook(
             ...(countries ? [r.regions.map(country).join('; ')] : []),
             t(`results.stages.${r.stage}`),
             r.tags.join('; '),
-            said(demandOf(r, demands)),
+            ...basisCells(r, bases, words),
             r.page.pages[0]?.url ?? null,
             platformLabel(r.platform),
             t(`results.${r.stage}.you`),
@@ -111,7 +113,7 @@ export function historyWorkbook(
 /** The list as tables, one for each stage: each stage measures something else. */
 export function historyTables(
   rows: HistoryRow[],
-  demands: DemandById,
+  bases: BasisById,
   words: HistoryWords,
 ): PromptTable[] {
   const { t, percent, day } = words;
@@ -123,7 +125,7 @@ export function historyTables(
     if (!list.length) return [];
     const lines = list.map(({ results, dates }) => ({
       text: results[0].text,
-      scope: scopeText(results[0], words, demands),
+      scope: scopeText(results[0], words, bases),
       cells: cellsOf(platforms, (id) => results.find((r) => r.platform === id)?.share, percent),
       last: day(dates[0]),
     }));
