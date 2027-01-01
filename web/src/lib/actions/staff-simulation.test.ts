@@ -135,6 +135,18 @@ it('logs that a paid deal’s number counts again', async () => {
   expect(state.writes[1][2]).toMatchObject({ details: { after: { by_hand: true, deal: 40 } } });
 });
 
+it('logs that its trial rights’ number counts again', async () => {
+  state.org = {
+    id: ORG,
+    plan: 'enterprise',
+    contract_plan: null,
+    plan_overrides: { trial: { since: '2027-01-05T09:00:00Z' } },
+    simulation_allowances: { monthly_prompts: 300, free_from: null },
+  };
+  await saveSimulationAllowance(ORG, null);
+  expect(state.writes[1][2]).toMatchObject({ details: { after: { by_hand: true, trial: 20 } } });
+});
+
 it('gives free days to no account that has a plan, and none without a number', async () => {
   expect(await saveSimulationAllowance(ORG, 10, true)).toEqual({ ok: false, reason: 'invalid' });
   expect(await saveSimulationAllowance(ORG, null, true)).toEqual({ ok: false, reason: 'invalid' });

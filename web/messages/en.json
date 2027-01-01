@@ -670,7 +670,8 @@
         "contentSuggestions": "Content suggestions",
         "contents": "Contents written",
         "audits": "Page audits",
-        "chatQuestions": "Chat questions"
+        "chatQuestions": "Chat questions",
+        "simulatedPrompts": "Simulated prompts"
       }
     }
   },
@@ -33674,7 +33675,8 @@
         "contents": "Contents written",
         "audits": "Page audits",
         "chatQuestions": "Chat questions",
-        "aiUsd": "AI cost limit ($)"
+        "aiUsd": "AI cost limit ($)",
+        "simulatedPrompts": "Simulated prompts"
       },
       "open": {
         "exports": "Data downloads and exports",
@@ -33694,7 +33696,8 @@
       "openedOn": "The customer opened it on {date}.",
       "notOpened": "Counted from the customer’s first sign-in.",
       "invalidDays": "Enter a whole number of days up to {max, number}, or leave it empty for no end.",
-      "daysOver": "Those days are already over. Give it more, or leave it empty for no end."
+      "daysOver": "Those days are already over. Give it more, or leave it empty for no end.",
+      "simulationAfter": "The trial’s simulated prompts end with it. The account then has {count, number} to try, once. For a number each month, choose Paying under Simulated prompts."
     },
     "log": {
       "accessChanged": "Changed what the account can do from {from} to {to}",
@@ -33783,7 +33786,8 @@
         "try": "{count, number} to try",
         "paying": "Paying",
         "free": "Free: 14 days",
-        "closed": "Closed"
+        "closed": "Closed",
+        "trial": "Trial rights: {count, number}"
       },
       "inAll": "In all",
       "noteTrial": "On a trial: the number is for the whole trial, not a month. Leave it empty for {count, number}.",
@@ -33794,7 +33798,8 @@
       "noteTry": "{count, number} prompts in all, once, not each month. After that it takes a paid plan. If this customer pays by invoice, choose Paying.",
       "notInDeal": "The paid deal doesn’t include Customer Simulation, so it is closed.",
       "dealWithout": "The paid deal doesn’t say how many prompts it may simulate. Choose Paying and enter a number.",
-      "noteDeal": "The number of the paid deal. Another choice here takes its place until you choose this again."
+      "noteDeal": "The number of the paid deal. Another choice here takes its place until you choose this again.",
+      "noteRights": "From the trial rights above: for the whole trial, once. Another choice here takes its place until you choose this again."
     }
   },
   "staffTrackingHealth": {

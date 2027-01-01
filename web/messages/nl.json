@@ -670,7 +670,8 @@
         "contentSuggestions": "Contentsuggesties",
         "contents": "Geschreven content",
         "audits": "Pagina-audits",
-        "chatQuestions": "Chatvragen"
+        "chatQuestions": "Chatvragen",
+        "simulatedPrompts": "Gesimuleerde prompts"
       }
     }
   },
@@ -33697,7 +33698,8 @@
         "contents": "Geschreven content",
         "audits": "Pagina-audits",
         "chatQuestions": "Chatvragen",
-        "aiUsd": "Limiet AI-kosten ($)"
+        "aiUsd": "Limiet AI-kosten ($)",
+        "simulatedPrompts": "Gesimuleerde prompts"
       },
       "open": {
         "exports": "Gegevens downloaden en exporteren",
@@ -33717,7 +33719,8 @@
       "openedOn": "De klant opende de proef op {date}.",
       "notOpened": "Geteld vanaf de eerste aanmelding van de klant.",
       "invalidDays": "Voer een geheel aantal dagen tot {max, number} in, of laat het leeg voor geen einde.",
-      "daysOver": "Die dagen zijn al voorbij. Geef er meer, of laat het leeg voor geen einde."
+      "daysOver": "Die dagen zijn al voorbij. Geef er meer, of laat het leeg voor geen einde.",
+      "simulationAfter": "De gesimuleerde prompts van de proef eindigen ermee. Daarna heeft het account er eenmalig {count, number} om te proberen. Kies voor een aantal per maand ‘Betalend’ bij ‘Gesimuleerde prompts’."
     },
     "log": {
       "accessChanged": "Accountrechten gewijzigd van {from} naar {to}",
@@ -33806,7 +33809,8 @@
         "try": "{count, number} om te proberen",
         "paying": "Betalend",
         "free": "Gratis: 14 dagen",
-        "closed": "Gesloten"
+        "closed": "Gesloten",
+        "trial": "Proefrechten: {count, number}"
       },
       "inAll": "In totaal",
       "noteTrial": "Op proef: het aantal geldt voor de hele proef, niet per maand. Laat leeg voor {count, number}.",
@@ -33817,7 +33821,8 @@
       "noteTry": "In totaal {count, number} prompts, eenmalig, niet elke maand. Daarna is een betaald abonnement nodig. Betaalt deze klant per factuur, kies dan ‘Betalend’.",
       "notInDeal": "De betaalde afspraak bevat geen klantsimulatie, daarom is die gesloten.",
       "dealWithout": "De betaalde afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Kies ‘Betalend’ en vul een aantal in.",
-      "noteDeal": "Het aantal uit de betaalde afspraak. Een andere keuze hier vervangt het tot u deze weer kiest."
+      "noteDeal": "Het aantal uit de betaalde afspraak. Een andere keuze hier vervangt het tot u deze weer kiest.",
+      "noteRights": "Uit de proefrechten hierboven: eenmalig voor de hele proef. Een andere keuze hier vervangt het tot u deze weer kiest."
     }
   },
   "staffTrackingHealth": {

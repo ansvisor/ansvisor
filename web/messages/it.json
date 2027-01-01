@@ -670,7 +670,8 @@
         "contentSuggestions": "Suggerimenti di contenuto",
         "contents": "Contenuti scritti",
         "audits": "Audit di pagina",
-        "chatQuestions": "Domande in Chat"
+        "chatQuestions": "Domande in Chat",
+        "simulatedPrompts": "Prompt simulati"
       }
     }
   },
@@ -33697,7 +33698,8 @@
         "contents": "Contenuti scritti",
         "audits": "Audit di pagine",
         "chatQuestions": "Domande in chat",
-        "aiUsd": "Limite di costo IA ($)"
+        "aiUsd": "Limite di costo IA ($)",
+        "simulatedPrompts": "Prompt simulati"
       },
       "open": {
         "exports": "Download ed esportazioni di dati",
@@ -33717,7 +33719,8 @@
       "openedOn": "Il cliente l’ha aperta il {date}.",
       "notOpened": "Si conta dal primo accesso del cliente.",
       "invalidDays": "Inserisci un numero intero di giorni fino a {max, number}, oppure lascia vuoto per non avere una fine.",
-      "daysOver": "Quei giorni sono già passati. Danne di più, oppure lascia vuoto per non avere una fine."
+      "daysOver": "Quei giorni sono già passati. Danne di più, oppure lascia vuoto per non avere una fine.",
+      "simulationAfter": "I prompt simulati della prova finiscono con essa. Poi l’account ne ha {count, number} di prova, una sola volta. Per un numero al mese, scegli «A pagamento» in «Prompt simulati»."
     },
     "log": {
       "accessChanged": "Permessi dell’account cambiati da {from} a {to}",
@@ -33806,7 +33809,8 @@
         "try": "{count, number} di prova",
         "paying": "A pagamento",
         "free": "Gratis: 14 giorni",
-        "closed": "Chiusa"
+        "closed": "Chiusa",
+        "trial": "Diritti di prova: {count, number}"
       },
       "inAll": "In tutto",
       "noteTrial": "In prova: il numero vale per tutta la prova, non al mese. Lascia vuoto per {count, number}.",
@@ -33817,7 +33821,8 @@
       "noteTry": "{count, number} prompt in tutto, una sola volta, non ogni mese. Dopo serve un piano a pagamento. Se questo cliente paga con fattura, scegli «A pagamento».",
       "notInDeal": "L’accordo pagato non include la Simulazione clienti, quindi è chiusa.",
       "dealWithout": "L’accordo pagato non indica quanti prompt può simulare. Scegli «A pagamento» e inserisci un numero.",
-      "noteDeal": "Il numero dell’accordo pagato. Un’altra scelta qui lo sostituisce finché non scegli di nuovo questa."
+      "noteDeal": "Il numero dell’accordo pagato. Un’altra scelta qui lo sostituisce finché non scegli di nuovo questa.",
+      "noteRights": "Viene dai diritti di prova qui sopra: per tutta la prova, una sola volta. Un’altra scelta qui lo sostituisce finché non scegli di nuovo questa."
     }
   },
   "staffTrackingHealth": {

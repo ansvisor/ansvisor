@@ -670,7 +670,8 @@
         "contentSuggestions": "Inhaltsvorschläge",
         "contents": "Geschriebene Inhalte",
         "audits": "Seitenprüfungen",
-        "chatQuestions": "Chat-Fragen"
+        "chatQuestions": "Chat-Fragen",
+        "simulatedPrompts": "Simulierte Prompts"
       }
     }
   },
@@ -33701,7 +33702,8 @@
         "contents": "Geschriebene Inhalte",
         "audits": "Seiten-Audits",
         "chatQuestions": "Chat-Fragen",
-        "aiUsd": "KI-Kostenlimit ($)"
+        "aiUsd": "KI-Kostenlimit ($)",
+        "simulatedPrompts": "Simulierte Prompts"
       },
       "open": {
         "exports": "Daten-Downloads und Exporte",
@@ -33721,7 +33723,8 @@
       "openedOn": "Der Kunde hat ihn am {date} geöffnet.",
       "notOpened": "Gezählt ab der ersten Anmeldung des Kunden.",
       "invalidDays": "Geben Sie eine ganze Zahl von Tagen bis {max, number} ein oder lassen Sie das Feld leer für kein Ende.",
-      "daysOver": "Diese Tage sind bereits vorbei. Geben Sie mehr ein oder lassen Sie das Feld leer für kein Ende."
+      "daysOver": "Diese Tage sind bereits vorbei. Geben Sie mehr ein oder lassen Sie das Feld leer für kein Ende.",
+      "simulationAfter": "Die simulierten Prompts des Tests enden mit ihm. Danach hat das Konto einmalig {count, number} zum Testen. Für eine Zahl pro Monat wählen Sie unter „Simulierte Prompts“ die Option „Zahlend“."
     },
     "log": {
       "accessChanged": "Kontorechte von {from} auf {to} geändert",
@@ -33810,7 +33813,8 @@
         "try": "{count, number} zum Testen",
         "paying": "Zahlend",
         "free": "Kostenlos: 14 Tage",
-        "closed": "Gesperrt"
+        "closed": "Gesperrt",
+        "trial": "Testrechte: {count, number}"
       },
       "inAll": "Insgesamt",
       "noteTrial": "Im Test: Die Zahl gilt für die ganze Testphase, nicht pro Monat. Für {count, number} leer lassen.",
@@ -33821,7 +33825,8 @@
       "noteTry": "Insgesamt {count, number} Prompts, einmalig, nicht jeden Monat. Danach ist ein kostenpflichtiger Plan nötig. Zahlt dieser Kunde per Rechnung, wählen Sie „Zahlend“.",
       "notInDeal": "Die bezahlte Vereinbarung enthält keine Kundensimulation, daher ist sie gesperrt.",
       "dealWithout": "Die bezahlte Vereinbarung nennt keine Zahl simulierter Prompts. Wählen Sie „Zahlend“ und geben Sie eine Zahl ein.",
-      "noteDeal": "Die Zahl aus der bezahlten Vereinbarung. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen."
+      "noteDeal": "Die Zahl aus der bezahlten Vereinbarung. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen.",
+      "noteRights": "Aus den Testrechten oben: einmalig für den ganzen Test. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen."
     }
   },
   "staffTrackingHealth": {

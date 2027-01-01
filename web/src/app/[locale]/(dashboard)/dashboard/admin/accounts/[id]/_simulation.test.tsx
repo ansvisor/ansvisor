@@ -23,6 +23,7 @@ const CLOSED: StaffSimulationState = {
   own: null,
   planNumber: 0,
   deal: null,
+  trial: null,
   dealWithout: false,
   used: 0,
   costUsd: 0,
@@ -80,7 +81,7 @@ it('has 5 to try until staff say it is free or paying, or close it', async () =>
 });
 
 it('is opened from closed as free or paying', async () => {
-  await render({ own: 0 });
+  await render({ own: 0, limit: 0 });
   expect(text()).toContain('Closed: Customer Simulation');
   expect(field()).toBeNull();
   await press('Free: 14 days');
@@ -141,6 +142,30 @@ it('says a deal that leaves it out, and one that says no number', async () => {
   expect(text()).toContain('doesn’t say how many prompts');
   await render({ ...unsaid, kind: 'plan', limit: 30, own: 30 });
   expect(text()).not.toContain('doesn’t say how many prompts');
+});
+
+it('has the trial rights’ number in place of the 5, until staff set another', async () => {
+  const rights = {
+    trial: 20,
+    kind: 'try',
+    open: true,
+    limit: 20,
+    used: 3,
+    resetsAt: null,
+  } as const;
+  await render(rights);
+  expect(text()).toContain('3 of 20 used');
+  expect(text()).toContain('Trial rights: 20');
+  expect(text()).not.toContain('5 to try');
+  await press('Closed');
+  await press('Save');
+  expect(save).toHaveBeenLastCalledWith('o1', 0, false);
+  await press('Trial rights: 20');
+  await press('Save');
+  expect(save).toHaveBeenLastCalledWith('o1', null, false);
+  await render({ ...rights, trial: 0, kind: 'closed', open: false, limit: 0 });
+  expect(text()).toContain('Closed: Customer Simulation');
+  expect(text()).toContain('Trial rights: 0');
 });
 
 it('has only the number on a plan, for the whole of a trial', async () => {

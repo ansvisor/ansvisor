@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { useRouter } from '@/i18n/navigation';
+import { useSimulationOn } from '@/components/providers/menu-access-provider';
 import { saveAccountAccess } from '@/lib/actions/staff-account-access';
 import {
   ACCESS_LEVELS,
@@ -18,6 +19,7 @@ import {
   type TrialRight,
 } from '@/lib/staff-account-access';
 import { HAND_OVER_MAX_DAYS } from '@/lib/hand-over';
+import { TRY_PROMPTS } from '@/lib/simulation/access';
 import { writingFromInput } from '@/lib/staff-prompt-writing';
 import { cn } from '@/lib/utils';
 
@@ -40,11 +42,13 @@ export function AccountAccessCard({
   const day = (at: string) =>
     format.dateTime(new Date(at), { day: 'numeric', month: 'long', year: 'numeric' });
   const router = useRouter();
+  const simulationOn = useSimulationOn();
+  const shown = TRIAL_RIGHTS.filter(({ key }) => key !== 'simulatedPrompts' || simulationOn);
   const [level, setLevel] = useState(access.level);
   const [rights, setRights] = useState<Record<TrialRight, string>>(
     () =>
       Object.fromEntries(
-        TRIAL_RIGHTS.map(({ key }) => [key, access.rights[key].toString()]),
+        TRIAL_RIGHTS.map(({ key }) => [key, access.rights[key]?.toString() ?? '']),
       ) as Record<TrialRight, string>,
   );
   const [closed, setClosed] = useState(access.closed);
@@ -52,8 +56,8 @@ export function AccountAccessCard({
   const [saving, setSaving] = useState(false);
 
   async function save() {
-    const typed = {} as Record<TrialRight, number>;
-    for (const { key, max } of TRIAL_RIGHTS) {
+    const typed: Partial<Record<TrialRight, number>> = {};
+    for (const { key, max } of shown) {
       const value = writingFromInput(rights[key], undefined);
       if (value === undefined || value > max) {
         toast.error(t('invalidRight', { right: t(`rights.${key}`), max }));
@@ -149,7 +153,7 @@ export function AccountAccessCard({
               </p>
             </div>
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-              {TRIAL_RIGHTS.map(({ key }) => (
+              {shown.map(({ key }) => (
                 <div key={key} className="flex flex-col justify-between gap-1.5">
                   <Label htmlFor={`staff-right-${key}`} className="leading-snug">
                     {t(`rights.${key}`)}
@@ -204,6 +208,11 @@ export function AccountAccessCard({
               })}
             </ul>
           </>
+        )}
+        {simulationOn && level === 'full' && access.level === 'trial' && (
+          <p className="text-sm text-amber-700 dark:text-amber-400">
+            {t('simulationAfter', { count: TRY_PROMPTS })}
+          </p>
         )}
         <div className="flex justify-end">
           <Button

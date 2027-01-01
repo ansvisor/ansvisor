@@ -16,6 +16,8 @@ export interface AccountTrial {
   contents: number;
   /** Questions asked in Chat in all. */
   chatQuestions: number;
+  /** Prompts simulated in all; none kept where the trial is older, or the simulation is off. */
+  simulatedPrompts?: number;
   /** Set where it saves no files and makes no reports. */
   filesClosed?: true;
 }
@@ -30,7 +32,7 @@ export function accountTrialOf(raw: unknown): AccountTrial | null {
     | null
     | undefined;
   if (!trial || typeof trial !== 'object') return null;
-  const { since, addedPrompts, contents, chatQuestions, filesClosed } = trial;
+  const { since, addedPrompts, contents, chatQuestions, simulatedPrompts, filesClosed } = trial;
   if (typeof since !== 'string' || !Number.isFinite(Date.parse(since))) return null;
   if (!isRight(addedPrompts) || !isRight(contents) || !isRight(chatQuestions)) return null;
   return {
@@ -38,6 +40,7 @@ export function accountTrialOf(raw: unknown): AccountTrial | null {
     addedPrompts,
     contents,
     chatQuestions,
+    ...(isRight(simulatedPrompts) && { simulatedPrompts }),
     ...(filesClosed === true && { filesClosed }),
   };
 }

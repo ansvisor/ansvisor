@@ -2,7 +2,13 @@
 
 import { revalidatePath } from 'next/cache';
 import { isChatStaff } from '@/lib/chat/staff';
-import { dealPrompts, madeByHand, simulationAccess, type AccessRow } from '@/lib/simulation/access';
+import {
+  dealPrompts,
+  madeByHand,
+  simulationAccess,
+  trialPrompts,
+  type AccessRow,
+} from '@/lib/simulation/access';
 import { isUuid } from '@/lib/staff-accounts';
 import { MAX_WRITING } from '@/lib/staff-prompt-writing';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -25,8 +31,8 @@ async function staffEmail(): Promise<string> {
 /**
  * Sets the prompts a workspace may simulate (00823), on any plan, more or
  * less than its plan's; null gives the plan's or the paid deal's back. An
- * Enterprise account made by hand, without a deal's number, then has its few
- * prompts to try it, and is closed with 0. With `free` such an account is open
+ * Enterprise account made by hand, without a deal's number, then has its trial
+ * rights' number or its few prompts to try it, and is closed with 0. With `free` such an account is open
  * for 14 days from now, and the number is for all of them (00827); while they
  * run, another number leaves their end as it is, and once they
  * ended they start anew. The server reads it at each use. Logged with the
@@ -58,6 +64,7 @@ export async function saveSimulationAllowance(
   if (!org) return { ok: false, reason: 'not_found' };
   const byHand = madeByHand(org);
   const deal = dealPrompts(org);
+  const trial = trialPrompts(org);
   // Free days are for those: any other account has a plan or a trial.
   if (free && !byHand) return { ok: false, reason: 'invalid' };
 
@@ -96,6 +103,7 @@ export async function saveSimulationAllowance(
         by_hand: byHand,
         // Without a number of staff's, a paid deal's counts again.
         ...(prompts === null && deal !== null && { deal }),
+        ...(prompts === null && deal === null && trial && { trial: trial.limit }),
       },
     },
   });

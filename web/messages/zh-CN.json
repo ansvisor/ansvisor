@@ -670,7 +670,8 @@
         "contentSuggestions": "内容建议",
         "contents": "撰写的内容",
         "audits": "页面审核",
-        "chatQuestions": "Chat 提问"
+        "chatQuestions": "Chat 提问",
+        "simulatedPrompts": "模拟的 Prompt"
       }
     }
   },
@@ -33645,7 +33646,8 @@
         "contents": "撰写的内容",
         "audits": "页面审计",
         "chatQuestions": "聊天提问",
-        "aiUsd": "AI 费用上限（$）"
+        "aiUsd": "AI 费用上限（$）",
+        "simulatedPrompts": "模拟的 Prompt"
       },
       "open": {
         "exports": "数据下载和导出",
@@ -33665,7 +33667,8 @@
       "openedOn": "客户于{date}打开。",
       "notOpened": "从客户首次登录开始计算。",
       "invalidDays": "请输入不超过 {max, number} 的整数天数；留空表示不限期。",
-      "daysOver": "这些天数已经过去。请增加天数，或留空表示不限期。"
+      "daysOver": "这些天数已经过去。请增加天数，或留空表示不限期。",
+      "simulationAfter": "试用的模拟额度随试用结束。之后该账户仅有一次 {count, number} 个试用额度。如需按月提供，请在“模拟的 Prompt”中选择“付费”。"
     },
     "log": {
       "accessChanged": "账户权限已从{from}改为{to}",
@@ -33754,7 +33757,8 @@
         "try": "试用 {count, number} 个",
         "paying": "付费",
         "free": "免费：14 天",
-        "closed": "关闭"
+        "closed": "关闭",
+        "trial": "试用额度：{count, number}"
       },
       "inAll": "总计",
       "noteTrial": "试用中：该数量适用于整个试用期，而非每月。留空则为 {count, number}。",
@@ -33765,7 +33769,8 @@
       "noteTry": "共 {count, number} 个提示词，仅一次，不按月重新计算。之后需要付费方案。如果此客户按发票付款，请选择“付费”。",
       "notInDeal": "已付款的协议不包含客户模拟，因此已关闭。",
       "dealWithout": "已付款的协议未说明可模拟多少个 Prompt。请选择“付费”并输入数量。",
-      "noteDeal": "已付款协议中的数量。在此选择其他选项会取代它，直到您再次选择此项。"
+      "noteDeal": "已付款协议中的数量。在此选择其他选项会取代它，直到您再次选择此项。",
+      "noteRights": "来自上方的试用额度：整个试用期仅一次。在此选择其他选项会取代它，直到您再次选择此项。"
     }
   },
   "staffTrackingHealth": {

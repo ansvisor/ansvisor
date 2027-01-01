@@ -12,16 +12,32 @@ const server = async () => {
     .replace(/^import .*$/m, `const MONTHLY = ${JSON.stringify(MONTHLY_SIMULATED_PROMPTS)};`)
     .replace(/^export /gm, '');
   return new Function(
-    `${source}; return { FREE_DAYS, ONCE_PROMPTS, TRY_PROMPTS, DEAL_KEY, planPrompts, madeByHand, simulationAccess };`,
+    `${source}; return { FREE_DAYS, ONCE_PROMPTS, TRY_PROMPTS, TRIAL_PROMPTS, DEAL_KEY, planPrompts, madeByHand, simulationAccess };`,
   )() as typeof copy;
 };
 
 it('is what the API decides', async () => {
   const theirs = await server();
-  for (const key of ['FREE_DAYS', 'ONCE_PROMPTS', 'TRY_PROMPTS', 'DEAL_KEY'] as const)
+  for (const key of [
+    'FREE_DAYS',
+    'ONCE_PROMPTS',
+    'TRY_PROMPTS',
+    'TRIAL_PROMPTS',
+    'DEAL_KEY',
+  ] as const)
     expect(copy[key]).toBe(theirs[key]);
   const from = Date.parse('2027-01-10T09:30:00Z');
-  const overrides = [null, {}, { simulatedPrompts: 40 }, { simulatedPrompts: 0 }];
+  const since = '2026-12-20T09:00:00+00:00';
+  const overrides = [
+    null,
+    { trial: null },
+    { simulatedPrompts: 40 },
+    { simulatedPrompts: 0 },
+    { trial: { since } },
+    { trial: { since, simulatedPrompts: 30 } },
+    { trial: { since, simulatedPrompts: 0 } },
+    { trial: { simulatedPrompts: 30 }, simulatedPrompts: 40 },
+  ];
   const days = (n: number) => from + n * 86_400_000;
   let compared = 0;
   for (const plan of ['starter', 'growth', 'enterprise', null])
@@ -49,5 +65,5 @@ it('is what the API decides', async () => {
                   expect.fail(JSON.stringify([org, own, now]));
                 compared++;
               }
-  expect(compared).toBe(12288);
+  expect(compared).toBe(24576);
 });

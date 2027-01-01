@@ -670,7 +670,8 @@
         "contentSuggestions": "İçerik önerisi",
         "contents": "İçerik yazma",
         "audits": "Sayfa denetimi",
-        "chatQuestions": "Chat sorusu"
+        "chatQuestions": "Chat sorusu",
+        "simulatedPrompts": "Prompt simülasyonu"
       }
     }
   },
@@ -33689,7 +33690,8 @@
         "contents": "Yazılan içerik",
         "audits": "Sayfa denetimi",
         "chatQuestions": "Chat sorusu",
-        "aiUsd": "Yapay zekâ maliyet sınırı ($)"
+        "aiUsd": "Yapay zekâ maliyet sınırı ($)",
+        "simulatedPrompts": "Prompt simülasyonu"
       },
       "open": {
         "exports": "Veri indirme ve dışa aktarma",
@@ -33709,7 +33711,8 @@
       "openedOn": "Müşteri {date} günü açtı.",
       "notOpened": "Müşterinin ilk girişinden sayılır.",
       "invalidDays": "En fazla {max, number} olan bir gün sayısı girin; süresiz olsun isterseniz boş bırakın.",
-      "daysOver": "Bu günler çoktan doldu. Daha çok gün verin ya da süresiz olması için boş bırakın."
+      "daysOver": "Bu günler çoktan doldu. Daha çok gün verin ya da süresiz olması için boş bırakın.",
+      "simulationAfter": "Denemenin simülasyon hakkı onunla biter. Sonra hesabın bir kerelik {count, number} deneme promptu olur. Her ay bir sayı vermek için “Simüle edilen promptlar” kartında “Ödeme yapıyor”u seçin."
     },
     "log": {
       "accessChanged": "Hesabın yapabilecekleri {from} seçeneğinden {to} seçeneğine alındı",
@@ -33798,7 +33801,8 @@
         "try": "{count, number} deneme",
         "paying": "Ödeme yapıyor",
         "free": "Ücretsiz: 14 gün",
-        "closed": "Kapalı"
+        "closed": "Kapalı",
+        "trial": "Deneme hakkı: {count, number}"
       },
       "inAll": "Toplam",
       "noteTrial": "Deneme hesabı: sayı ay için değil, bütün deneme içindir. {count, number} için boş bırakın.",
@@ -33809,7 +33813,8 @@
       "noteTry": "Toplam {count, number} prompt, bir kez verilir, her ay yenilenmez. Sonrası için ücretli plan gerekir. Bu müşteri faturayla ödüyorsa “Ödeme yapıyor”u seçin.",
       "notInDeal": "Ödenen anlaşmaya Müşteri Simülasyonu dahil değil, bu yüzden kapalı.",
       "dealWithout": "Ödenen anlaşmada kaç prompt simüle edilebileceği yazmıyor. “Ödeme yapıyor”u seçip bir sayı girin.",
-      "noteDeal": "Ödenen anlaşmadaki sayı. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur."
+      "noteDeal": "Ödenen anlaşmadaki sayı. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur.",
+      "noteRights": "Yukarıdaki deneme haklarından gelir: bütün deneme içindir, yenilenmez. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur."
     }
   },
   "staffTrackingHealth": {

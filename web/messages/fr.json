@@ -670,7 +670,8 @@
         "contentSuggestions": "Suggestions de contenu",
         "contents": "Contenus rédigés",
         "audits": "Audits de page",
-        "chatQuestions": "Questions dans Chat"
+        "chatQuestions": "Questions dans Chat",
+        "simulatedPrompts": "Prompts simulés"
       }
     }
   },
@@ -33701,7 +33702,8 @@
         "contents": "Contenus rédigés",
         "audits": "Audits de pages",
         "chatQuestions": "Questions dans le chat",
-        "aiUsd": "Limite de coût IA ($)"
+        "aiUsd": "Limite de coût IA ($)",
+        "simulatedPrompts": "Prompts simulés"
       },
       "open": {
         "exports": "Téléchargements et exports de données",
@@ -33721,7 +33723,8 @@
       "openedOn": "Le client l’a ouvert le {date}.",
       "notOpened": "Compté à partir de la première connexion du client.",
       "invalidDays": "Saisissez un nombre entier de jours jusqu’à {max, number}, ou laissez vide pour ne pas fixer de fin.",
-      "daysOver": "Ces jours sont déjà passés. Donnez-en plus, ou laissez vide pour ne pas fixer de fin."
+      "daysOver": "Ces jours sont déjà passés. Donnez-en plus, ou laissez vide pour ne pas fixer de fin.",
+      "simulationAfter": "Les prompts simulés de l’essai se terminent avec lui. Le compte en a ensuite {count, number} à l’essai, une seule fois. Pour un nombre par mois, choisissez « Payant » dans « Prompts simulés »."
     },
     "log": {
       "accessChanged": "Droits du compte passés de {from} à {to}",
@@ -33810,7 +33813,8 @@
         "try": "{count, number} à l’essai",
         "paying": "Payant",
         "free": "Gratuit : 14 jours",
-        "closed": "Fermée"
+        "closed": "Fermée",
+        "trial": "Droits d’essai : {count, number}"
       },
       "inAll": "Au total",
       "noteTrial": "En essai : le nombre vaut pour tout l’essai, pas par mois. Laissez vide pour {count, number}.",
@@ -33821,7 +33825,8 @@
       "noteTry": "{count, number} prompts au total, une seule fois, pas chaque mois. Ensuite, il faut un plan payant. Si ce client paie sur facture, choisissez « Payant ».",
       "notInDeal": "L’accord payé n’inclut pas la Simulation de clients ; elle est donc fermée.",
       "dealWithout": "L’accord payé n’indique pas combien de prompts il permet de simuler. Choisissez « Payant » et indiquez un nombre.",
-      "noteDeal": "Le nombre de l’accord payé. Un autre choix ici le remplace jusqu’à ce que vous repreniez celui-ci."
+      "noteDeal": "Le nombre de l’accord payé. Un autre choix ici le remplace jusqu’à ce que vous repreniez celui-ci.",
+      "noteRights": "Vient des droits d’essai ci-dessus : pour tout l’essai, une seule fois. Un autre choix ici le remplace jusqu’à ce que vous repreniez celui-ci."
     }
   },
   "staffTrackingHealth": {

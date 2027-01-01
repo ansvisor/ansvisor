@@ -1188,7 +1188,10 @@ function ChangeLine({ change }: { change: StaffChange }) {
     }
     if (typeof after.deal === 'number') return t('simulationDeal', { count: after.deal });
     if (after.by_hand) {
-      if (count < 0) return t('simulationTry', { count: TRY_PROMPTS });
+      if (count < 0)
+        return t('simulationTry', {
+          count: typeof after.trial === 'number' ? after.trial : TRY_PROMPTS,
+        });
       return count ? t('simulationPaying', { count }) : t('simulationClosed');
     }
     return t('simulationChanged', {

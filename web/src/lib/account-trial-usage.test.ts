@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { FakeSupabase } from '@/lib/chat/testing/fake-supabase';
 import type { PlanLimits } from '@/config/plans';
 
@@ -45,6 +45,7 @@ beforeEach(() => {
     prompt_writing_by_source: () => [{ prompts: 10 }, { prompts: 5 }],
   };
 });
+afterEach(() => vi.unstubAllEnvs());
 
 it('counts each right from the trial’s start, for its own account', async () => {
   const rights = await trialRightsUsage(limits, { monthly: 50 }, 'org1');
@@ -58,6 +59,29 @@ it('counts each right from the trial’s start, for its own account', async () =
     audits: [1, 5],
     chatQuestions: [0, 20],
   });
+});
+
+it('counts the simulated prompts last, only with the simulation on and the trial’s number in force', async () => {
+  vi.stubEnv('SIMULATION_ENABLED', 'true');
+  db.tables.simulation_allowances = [];
+  const asked = vi.fn((..._: unknown[]) => [{ prompts: 7 }]);
+  db.rpcs.simulation_prompts_used = asked;
+  const last = async (simulatedPrompts?: number) =>
+    (await trialRightsUsage(
+      { ...limits, trial: { ...limits.trial!, simulatedPrompts } },
+      null,
+      'org1',
+    ))!.at(-1);
+  // A trial from before this right existed.
+  expect(await last()).toEqual({ key: 'simulatedPrompts', used: 7, limit: 20 });
+  expect(asked.mock.calls[0][0]).toEqual({ p_organization_id: 'org1', p_since: SINCE });
+  expect(await last(5)).toEqual({ key: 'simulatedPrompts', used: 5, limit: 5 });
+  expect((await last(0))!.key).toBe('chatQuestions');
+  db.tables.simulation_allowances = [{ organization_id: 'org1', monthly_prompts: 300 }];
+  expect((await last())!.key).toBe('chatQuestions');
+  vi.stubEnv('SIMULATION_ENABLED', undefined);
+  db.tables.simulation_allowances = [];
+  expect((await last())!.key).toBe('chatQuestions');
 });
 
 it('leaves out a right without a limit, and says nothing without a trial', async () => {
