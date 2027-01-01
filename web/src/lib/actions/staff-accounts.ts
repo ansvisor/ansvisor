@@ -6,6 +6,7 @@ import { isSubscriptionActive } from '@/config/plans';
 import {
   contractPlanColumns,
   contractPlanMetadata,
+  contractPlanOverrides,
   contractPlanOf,
   isContractPlanId,
 } from '@/lib/agency-plans';
@@ -88,13 +89,14 @@ type StaffChangeAction =
   | 'plan_limit_changed';
 
 const ORG_COLUMNS =
-  'id, name, plan, contract_plan, agency_plans, subscription_status, stripe_customer_id, stripe_subscription_id, staff_stopped_at, staff_stopped_status';
+  'id, name, plan, contract_plan, plan_overrides, agency_plans, subscription_status, stripe_customer_id, stripe_subscription_id, staff_stopped_at, staff_stopped_status';
 
 interface OrgRow {
   id: string;
   name: string;
   plan: string | null;
   contract_plan: string | null;
+  plan_overrides: unknown;
   agency_plans: boolean | null;
   subscription_status: string | null;
   stripe_customer_id: string | null;
@@ -300,7 +302,7 @@ async function applyContractPlan(
       // Plan Enterprise with the preset's limits; paid by contract, so a free
       // trial without a card's smaller limits end, as the webhook ends them
       // when a plan is paid for (00582).
-      ...contractPlanColumns(preset),
+      ...contractPlanColumns(preset, org),
       stripe_customer_id: customerId,
       ...subscriptionColumns(updated),
     })
@@ -602,11 +604,11 @@ export async function setPlanLimit(
 }
 
 /**
- * Sets the AI platforms of a hand-made Enterprise contract (owner, 29 Dec
- * 2026), in organizations.plan_overrides; null gives back the plan's. New
+ * Sets the AI platforms of an Enterprise contract, hand-made (owner, 29 Dec
+ * 2026) or an agency contract plan (owner, 31 Dec 2026), in organizations.plan_overrides; null gives back the plan's. New
  * prompts are offered these. A prompt keeps the platforms it has: one taken
  * off here isn't asked from the next run, one added has to be picked for it.
- * The same accounts as setPlanLimit, logged the same way.
+ * Logged as setPlanLimit is.
  */
 export async function setPlanPlatforms(
   orgId: string,
@@ -629,10 +631,15 @@ export async function setPlanPlatforms(
     plan_overrides: unknown;
   } | null;
   if (!org) return refuse('not_found');
-  if (org.plan !== 'enterprise' || contractPlanOf(org)) return refuse('not_hand_made_enterprise');
+  if (org.plan !== 'enterprise') return refuse('not_hand_made_enterprise');
+  const contract = contractPlanOf(org);
 
   const before = ownPlatformsOf(org.plan_overrides);
-  const next = withPlatforms(org.plan_overrides, platforms);
+  const next = withPlatforms(
+    org.plan_overrides,
+    platforms,
+    contract ? contractPlanOverrides(contract).maxPlatforms : undefined,
+  );
   const kept = overridesOf(org.plan_overrides);
   if (JSON.stringify(next ?? {}) === JSON.stringify(kept)) return { ok: true };
 

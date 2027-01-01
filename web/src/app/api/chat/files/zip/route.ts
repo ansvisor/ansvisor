@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { TRIAL_CLOSED_CODE, trialFilesClosed } from '@/lib/account-trial-room';
 import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { chatAppOrigin } from '@/lib/chat/app-origin';
 import { zipChatFiles } from '@/lib/chat/file-store';
@@ -22,6 +23,9 @@ export async function POST(req: Request) {
   try {
     const actor = await chatActor();
     if (actor instanceof NextResponse) return actor;
+    if (await trialFilesClosed(actor.organizationId)) {
+      return runFailure(403, 'failed', TRIAL_CLOSED_CODE, 'Closed in this trial');
+    }
     const input = body.safeParse(await req.json().catch(() => ({})));
     if (!input.success) return runFailure(400, 'failed', 'invalid', 'Pick 1 to 50 files');
     const zip = await zipChatFiles(actor, input.data.ids, chatAppOrigin(req));

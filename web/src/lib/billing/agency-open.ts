@@ -52,7 +52,7 @@ export async function openAgencyPlan(
 
   const { data: before, error: readError } = await supabaseAdmin
     .from('organizations')
-    .select('id, plan, contract_plan')
+    .select('id, plan, contract_plan, plan_overrides')
     .eq('id', orgId)
     .eq('stripe_customer_id', customerId)
     .maybeSingle();
@@ -66,7 +66,7 @@ export async function openAgencyPlan(
   const { error } = await supabaseAdmin
     .from('organizations')
     .update({
-      ...contractPlanColumns(preset),
+      ...contractPlanColumns(preset, before),
       stripe_subscription_id: subscription.id,
       subscription_status: subscription.status,
       ...(endsAt ? { subscription_ends_at: endsAt } : {}),

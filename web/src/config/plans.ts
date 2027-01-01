@@ -1,3 +1,4 @@
+import type { AccountTrial } from '@/lib/account-trial';
 import type { ContractPlanId } from '@/lib/agency-plans';
 
 export const FEATURES = [
@@ -86,6 +87,8 @@ export type Feature = (typeof FEATURES)[number];
 export type PlanId = 'self_hosted' | 'starter' | 'growth' | 'enterprise';
 
 export interface PlanLimits {
+  /** A trial Ansvisor gave the account by hand (lib/account-trial.ts); absent on every plan. */
+  trial?: AccountTrial;
   maxBrands: number;
   maxPrompts: number;
   maxPlatforms: number;
@@ -668,11 +671,13 @@ export function hasFeature(plan: Plan, feature: Feature): boolean {
   return plan.limits.features.includes(feature);
 }
 
-export function isWithinLimit(
-  plan: Plan,
-  key: keyof Omit<PlanLimits, 'features' | 'allowedScrapers' | 'allowedModels'>,
-  currentCount: number,
-): boolean {
+/** The limits that are a number. */
+export type CountLimit = keyof Omit<
+  PlanLimits,
+  'features' | 'allowedScrapers' | 'allowedModels' | 'trial'
+>;
+
+export function isWithinLimit(plan: Plan, key: CountLimit, currentCount: number): boolean {
   const limit = plan.limits[key];
   if (limit === -1) return true;
   return currentCount < limit;

@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ExternalLink, TrendingDown } from 'lucide-react';
+import { SourceAddress } from '@/components/citations/source-address';
 import type {
   CitationDecay,
   CitationDecayOwner,
@@ -145,9 +146,7 @@ export function CitedPage({
         <OwnerBadge owner={page.owner} competitor={page.competitor} />
       </div>
       <div className="flex min-w-0 items-center gap-1 pt-0.5 text-[11px] text-muted-foreground">
-        <span className="truncate" title={page.url}>
-          {page.url.replace(/^https?:\/\/(www\.)?/, '')}
-        </span>
+        <SourceAddress url={page.url} />
         <a
           href={page.url}
           target="_blank"

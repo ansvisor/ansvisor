@@ -12,7 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { chartFileName, downloadBlob, downloadChart } from '@/lib/chart-export';
+import { chartFileName, downloadChart } from '@/lib/chart-export';
+import { saveBlob } from '@/lib/download';
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -170,7 +171,7 @@ export function CardImage({
     }
   };
 
-  const download = () => run(async () => downloadBlob(await draw(), fileName('png')));
+  const download = () => run(async () => saveBlob(await draw(), fileName('png')));
 
   const copy = () =>
     run(async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { evaluateSubscriptionAccess, readOnlyReason } from './subscription-access';
+import { evaluateSubscriptionAccess, hadPlan, readOnlyReason } from './subscription-access';
 
 // Minimal Supabase stub: the chained query builder resolves to `ownerRow` at
 // `.maybeSingle()`. Only the read-only path for non-admins touches it.
@@ -16,6 +16,15 @@ function fakeSupabase(ownerRow: { full_name: string | null } | null) {
   // Cast through unknown — the helper only uses .from(...).select()....maybeSingle().
   return { client: { from } as unknown as Parameters<typeof evaluateSubscriptionAccess>[0], from };
 }
+
+describe('hadPlan', () => {
+  it('counts a Stripe subscription, and a plan staff opened and stopped by hand', () => {
+    expect(hadPlan({ stripe_subscription_id: 'sub_1', staff_stopped_at: null })).toBe(true);
+    expect(hadPlan({ stripe_subscription_id: null, staff_stopped_at: '2026-12-31' })).toBe(true);
+    expect(hadPlan({ stripe_subscription_id: null, staff_stopped_at: null })).toBe(false);
+    expect(hadPlan(null)).toBe(false);
+  });
+});
 
 describe('evaluateSubscriptionAccess', () => {
   it('returns ok for active/trialing regardless of role (no owner lookup)', async () => {
