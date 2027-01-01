@@ -25,6 +25,8 @@ export const TOGETHER = MOST_TASKS;
 /** Pages opened for one task, one a site. */
 export const MOST_PAGES = 10;
 const READ_AT_ONCE = 6;
+/** Names a question's page is looked through for: the own brand's, and so many competitors'. */
+const MOST_RIVALS = 20;
 /** Failures in a row after which the provider is taken to be down. */
 const GIVE_UP_AFTER = 5;
 /** Keys in one read: they travel in the address. */
@@ -77,7 +79,7 @@ function companiesIn(searches, { brand, competitors }) {
 }
 
 /** What a task asks of a page (read-page.js). */
-const askOf = ({ kind, text, place, country, wishes }) => ({
+const askOf = ({ kind, text, place, country, wishes }, brands) => ({
   kind,
   text,
   ...(kind === 'choose' && {
@@ -85,6 +87,7 @@ const askOf = ({ kind, text, place, country, wishes }) => ({
     ...(place && { place }),
     ...(wishes?.length && { wishes }),
   }),
+  ...(kind === 'inform' && { brands }),
 });
 
 async function readKept(db, brandId, day, urls) {
@@ -190,8 +193,8 @@ const typeOf = ({ own, rival }, kind) => {
  * page that couldn't be opened says nothing of what it is: it stays only for
  * the own brand and its competitors, as closed.
  */
-function candidatesOf({ task, companies, pages, brand }) {
-  const key = askKey(askOf(task));
+function candidatesOf({ task, companies, pages, brand, competitors, brands }) {
+  const key = askKey(askOf(task, brands));
   const candidates = companies.flatMap(({ rival, title: _title, ...company }) => {
     const page = pages.get(company.url);
     const said = page.state === 'read' ? page.answers[key] : null;
@@ -210,9 +213,18 @@ function candidatesOf({ task, companies, pages, brand }) {
       },
     ];
   });
-  if (candidates.some((c) => c.own)) return candidates;
-  const own = { id: brand.id, own: true, name: brand.brandName, type: 'own', places: [] };
-  return [{ ...own, facts: {}, quotes: {} }, ...candidates];
+  const own = { id: brand.id, own: true, name: brand.brandName, type: 'own' };
+  // Named on another's page without one of its own found: an answer can still write its name.
+  const named = new Set(candidates.flatMap((c) => Object.keys(c.facts.brands ?? {})));
+  const here = new Set(candidates.map((c) => c.id));
+  const absent = (c) => ({ ...c, places: [], facts: {}, quotes: {} });
+  return [
+    ...(here.has(brand.id) ? [] : [absent(own)]),
+    ...candidates,
+    ...competitors
+      .filter((c) => named.has(c.id) && !here.has(c.id))
+      .map(({ id, name }) => absent({ id, name, type: 'rival' })),
+  ];
 }
 
 /** Whether there is anything to choose, or to answer with. */
@@ -270,9 +282,17 @@ export async function researchTasks(
   for (const { reason } of found) if (reason) throw reason;
   const searched = found.map((f) => f.value);
 
+  // The same for every question of the brand, in a fixed order: a reading is kept by what was asked.
+  const brands = [
+    { id: brand.id, names: [brand.brandName] },
+    ...[...competitors]
+      .sort((a, b) => (a.id < b.id ? -1 : 1))
+      .slice(0, MOST_RIVALS)
+      .map(({ id, name, aliases = [] }) => ({ id, names: [name, ...aliases] })),
+  ];
   const wanted = new Map();
   searched.forEach(({ companies }, i) => {
-    const ask = askOf(tasks[i]);
+    const ask = askOf(tasks[i], brands);
     for (const { url } of companies) {
       if (!wanted.has(url)) wanted.set(url, new Map());
       wanted.get(url).set(askKey(ask), ask);
@@ -285,7 +305,7 @@ export async function researchTasks(
 
   return tasks.map((task, i) => {
     const { searches, companies } = searched[i];
-    const candidates = candidatesOf({ task, companies, pages, brand });
+    const candidates = candidatesOf({ task, companies, pages, brand, competitors, brands });
     const any = candidates.some(usable(task.kind));
     const none = task.kind === 'choose' ? 'no_offer' : 'no_answer';
     return {

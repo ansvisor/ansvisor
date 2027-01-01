@@ -161,7 +161,25 @@ describe('researchTasks', () => {
       wishes: [{ id: 'b', text: 'w' }],
     });
     await run([{ ...TASK, kind: 'inform' }]);
-    expect(deps.read.mock.lastCall[1][0]).toEqual({ kind: 'inform', text: 'Find boots.' });
+    expect(deps.read.mock.lastCall[1][0]).toEqual({
+      kind: 'inform',
+      text: 'Find boots.',
+      brands: [
+        { id: 'us', names: ['Us'] },
+        { id: 'r1', names: ['Rival'] },
+      ],
+    });
+  });
+
+  it('keeps a competitor that is only named on another’s page', async () => {
+    const facts = { fits: true, brands: { r1: 'recommended' } };
+    const { run } = setUp({ results: [[A]], readings: { [A]: { kind: 'guide', facts } } });
+    const [{ research }] = await run([{ ...TASK, kind: 'inform' }]);
+    expect(research.candidates.map((c) => [c.id, c.type, c.places.length])).toEqual([
+      ['us', 'own', 0],
+      ['a.example', 'guide', 1],
+      ['r1', 'rival', 0],
+    ]);
   });
 
   it('goes on without one page, and stops when the model doesn’t answer at all', async () => {
