@@ -4312,11 +4312,7 @@
             "Every AI answer is compared with your competitors.",
             "5–20 competitors give the clearest picture."
           ],
-          "how": [
-            "Open Competitors",
-            "Add the brands buyers compare you with",
-            "Aim for 5–20"
-          ]
+          "how": ["Open Competitors", "Add the brands buyers compare you with", "Aim for 5–20"]
         },
         "topics": {
           "title": "Add at least 3 topics",
@@ -4327,11 +4323,7 @@
             "Topics group your prompts and show where you lead or lag.",
             "Suggestions come from your site and market."
           ],
-          "how": [
-            "Open Topics",
-            "Pick 3 topics that match what you sell",
-            "Add them"
-          ]
+          "how": ["Open Topics", "Pick 3 topics that match what you sell", "Add them"]
         },
         "prompts": {
           "title": "Add 3 prompts per topic",
@@ -4375,11 +4367,7 @@
             "Shows which AI visits engage and convert.",
             "Needed for traffic and conversion reports."
           ],
-          "how": [
-            "Click Connect",
-            "Pick your GA4 property",
-            "Allow read-only access"
-          ]
+          "how": ["Click Connect", "Pick your GA4 property", "Allow read-only access"]
         },
         "snippet": {
           "title": "Add the AI Traffic snippet",
@@ -4431,29 +4419,16 @@
           "summary": "Your share of AI answers vs competitors.",
           "open": "Open Visibility",
           "doneWhen": "Page opened",
-          "why": [
-            "Your share of AI answers vs competitors.",
-            "The starting point for every goal."
-          ],
-          "how": [
-            "Open Visibility",
-            "Check your rank and the leader",
-            "Note your weakest platform"
-          ]
+          "why": ["Your share of AI answers vs competitors.", "The starting point for every goal."],
+          "how": ["Open Visibility", "Check your rank and the leader", "Note your weakest platform"]
         },
         "answers": {
           "title": "Read your first AI answers",
           "summary": "Answers and follow-up searches, per prompt.",
           "open": "Open Prompts",
           "doneWhen": "Page opened",
-          "why": [
-            "See exactly what AI tells your buyers."
-          ],
-          "how": [
-            "Open Prompts",
-            "Open one prompt",
-            "Read the answer and its follow-up searches"
-          ]
+          "why": ["See exactly what AI tells your buyers."],
+          "how": ["Open Prompts", "Open one prompt", "Read the answer and its follow-up searches"]
         },
         "data_prompts": {
           "title": "Track high-value prompt suggestions",
@@ -4475,48 +4450,31 @@
           "summary": "Mentions and tone.",
           "open": "Open Mentions",
           "doneWhen": "Page opened",
-          "why": [
-            "How often AI names you, and in what tone."
-          ],
-          "how": [
-            "Open Mentions",
-            "Check your share and sentiment"
-          ]
+          "why": ["How often AI names you, and in what tone."],
+          "how": ["Open Mentions", "Check your share and sentiment"]
         },
         "citations": {
           "title": "See who AI quotes",
           "summary": "The pages and sites AI uses as sources.",
           "open": "Open Citations",
           "doneWhen": "Page opened",
-          "why": [
-            "The sources AI trusts. Where you should be listed."
-          ],
-          "how": [
-            "Open Citations",
-            "See which sites AI quotes most"
-          ]
+          "why": ["The sources AI trusts. Where you should be listed."],
+          "how": ["Open Citations", "See which sites AI quotes most"]
         },
         "traffic": {
           "title": "See visits from AI",
           "summary": "Which platforms send visitors, to which pages.",
           "open": "Open AI Traffic",
           "doneWhen": "Page opened",
-          "why": [
-            "Which AI platforms send visitors, and to which pages."
-          ],
-          "how": [
-            "Open AI Traffic",
-            "Check your top pages"
-          ]
+          "why": ["Which AI platforms send visitors, and to which pages."],
+          "how": ["Open AI Traffic", "Check your top pages"]
         },
         "pick_content": {
           "title": "Pick content from suggestions",
           "summary": "Choose 1–3 suggestions.",
           "open": "Open Content",
           "doneWhen": "1 suggestion picked",
-          "why": [
-            "Suggestions are built from your prompts and searches."
-          ],
+          "why": ["Suggestions are built from your prompts and searches."],
           "how": [
             "Open Content",
             "Pick 1–3 suggestions: review them, create a brief or send them to Action Center"
@@ -4527,9 +4485,7 @@
           "summary": "Start the new page your Content Plan ranks first.",
           "open": "Open the Plan",
           "doneWhen": "A new page marked ready or published, or sent to your CMS",
-          "why": [
-            "Content is the main way to appear in more answers."
-          ],
+          "why": ["Content is the main way to appear in more answers."],
           "how": [
             "Open the Plan: its top new page opens in Start",
             "Pick who writes it: you, the Content Agent or your team",
@@ -4541,9 +4497,7 @@
           "summary": "Improve the page your Content Plan ranks first to optimize.",
           "open": "Open the Plan",
           "doneWhen": "An optimized page marked ready or published, or a page audited",
-          "why": [
-            "Small fixes on pages AI already reads can win fast."
-          ],
+          "why": ["Small fixes on pages AI already reads can win fast."],
           "how": [
             "Open the Plan: its top page to optimize opens in Start",
             "Improve it in the editor, with its rules and sources",
@@ -4555,12 +4509,8 @@
           "summary": "AI actions start appearing here.",
           "open": "See what’s next",
           "doneWhen": "Automatic",
-          "why": [
-            "From now on, AI turns your signals into actions here."
-          ],
-          "how": [
-            "Keep checking Action Center each week"
-          ]
+          "why": ["From now on, AI turns your signals into actions here."],
+          "how": ["Keep checking Action Center each week"]
         }
       },
       "panel": {
