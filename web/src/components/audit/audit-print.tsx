@@ -73,6 +73,7 @@ export function PrintReportButton() {
     <Button
       variant="outline"
       className="me-1 gap-1.5"
+      data-file-button
       title={t('hint')}
       onClick={() => window.print()}
     >

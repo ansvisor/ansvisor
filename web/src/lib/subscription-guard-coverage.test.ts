@@ -135,9 +135,20 @@ const OPEN_ACTIONS: Record<string, string> = {
     'Ansvisor staff only (STAFF_EMAILS): the monthly allowance of prompts AI writes for a workspace, extra for the month, or writing off; a column the client may not write',
   'staff-simulation.ts:saveSimulationAllowance':
     'sets how many prompts a workspace may simulate a month, also a read-only one (00823)',
+  // The staff account page (00831): staff set what an account set up by hand may do.
+  'staff-account-access.ts:saveAccountAccess':
+    "Ansvisor staff only (STAFF_EMAILS): makes a hand-made account read only, puts it on a trial's rights or opens it in full; columns the client may not write",
+  // The staff account page (00832): staff set the plans a handed-over account may buy.
+  'staff-plan-offer.ts:savePlanOffer':
+    'Ansvisor staff only (STAFF_EMAILS): the plans and prices offered to a handed-over account; columns the client may not write, nothing that runs or costs',
   // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
   'staff-brand-stop.ts:setBrandStopped':
     'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',
+  // The staff account page (00830): staff hand a brand over to a customer's account.
+  'staff-brand-move.ts:moveBrand':
+    'Ansvisor staff only (STAFF_EMAILS): moves a brand to another account, paused; nothing that runs or costs',
+  'staff-brand-move.ts:inviteAccountAdmin':
+    'Ansvisor staff only (STAFF_EMAILS): invites the first admin of an account nobody is in yet; nothing that runs or costs',
   // The staff account page (00677): staff extend, end or delete a workspace's pitch project.
   'staff-pitch-projects.ts:extendPitchProject':
     'Ansvisor staff only (STAFF_EMAILS): gives a pitch project its one extension; columns the client may not write',
@@ -296,6 +307,7 @@ const OPEN_ROUTES: Record<string, string> = {
   'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
   'stripe/agency:POST': 'billing: buying an agency plan',
   'stripe/checkout:POST': 'billing: choosing a plan',
+  'stripe/offer:POST': 'billing: buying a plan staff offer a handed-over account',
   'stripe/portal:POST': 'billing: the payment method',
   'stripe/promo-code:POST': 'billing: checking a promo code',
   'stripe/subscription:PATCH': 'billing: changing the plan',

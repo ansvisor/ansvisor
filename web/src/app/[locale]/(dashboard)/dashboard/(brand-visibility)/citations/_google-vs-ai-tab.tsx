@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowDown, ExternalLink, Search, Sparkles } from 'lucide-react';
+import { SourceAddress } from '@/components/citations/source-address';
 import type { CitationGoogleVsAi, CitationsFilters } from '@/lib/actions/citations';
 import type { GoogleVsAiLabel, GoogleVsAiPage } from '@/lib/citations/google-vs-ai';
 import { compareGoogleVsAi } from '@/lib/citations/google-vs-ai';
@@ -319,9 +320,7 @@ export function GoogleVsAiTab({
                         {page.title || pageLabel(page.url)}
                       </span>
                       <div className="flex min-w-0 items-center gap-1 pt-0.5 text-[11px] text-muted-foreground">
-                        <span className="truncate" title={page.url}>
-                          {page.url.replace(/^https?:\/\/(www\.)?/, '')}
-                        </span>
+                        <SourceAddress url={page.url} />
                         <a
                           href={page.url}
                           target="_blank"

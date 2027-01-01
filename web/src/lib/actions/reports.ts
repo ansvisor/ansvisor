@@ -62,6 +62,7 @@ import {
   reportCommentOf,
   type ReportComment,
 } from '@/lib/reports/comment';
+import { TrialClosedError, trialFilesClosed } from '@/lib/account-trial-room';
 import { assertWritable } from '@/lib/subscription-guard';
 
 /**
@@ -976,6 +977,9 @@ export async function createReport(
     .select('name, shopping_mode_enabled, organization_id, sentiment_enabled')
     .eq('id', brandId)
     .single();
+  if (brand?.organization_id && (await trialFilesClosed(brand.organization_id as string))) {
+    throw new TrialClosedError();
+  }
   const brandName = (brand?.name as string) ?? 'Brand';
   // Staff turned its sentiment off (00622): its answers are saved neutral.
   const sentimentOff = brand?.sentiment_enabled === false;

@@ -79,6 +79,7 @@ import { formatNumber } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { compareNullsLast, type SortDir } from './prompt-sort';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
+import { saveBlob } from '@/lib/download';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
 
@@ -637,16 +638,9 @@ export function TopicsTab({
 
     const csv = toCsv(rows, TOPIC_EXPORT_HEADERS);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
     const date = new Date().toISOString().slice(0, 10);
     const slug = activeBrand?.slug ?? 'brand';
-
-    link.href = url;
-    link.download = await exportFileName(`${slug}_topics_${rangePreset}_${date}.csv`);
-    link.click();
-
-    URL.revokeObjectURL(url);
+    saveBlob(blob, await exportFileName(`${slug}_topics_${rangePreset}_${date}.csv`));
     noteExport(activeBrand?.id, 'topics', 'csv', rows.length);
   }, [activeBrand?.id, activeBrand?.slug, canExport, rangePreset, topics]);
 

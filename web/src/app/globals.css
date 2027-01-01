@@ -1031,3 +1031,20 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* A trial without downloads (components/providers/trial-files.tsx): whatever
+   carries a download icon goes, on a page or in a menu. A person's own files
+   (an invoice, sign-in codes, an empty template) are marked data-own-file. */
+[data-files='closed']
+  :is(button, a, [role='menuitem']):not([data-own-file]):has(
+    > :is(
+      .lucide-download,
+      .lucide-file-down,
+      .lucide-image-down,
+      .lucide-file-spreadsheet,
+      .lucide-file-archive
+    )
+  ),
+[data-files='closed'] [data-file-button] {
+  display: none !important;
+}

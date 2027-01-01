@@ -7,6 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const stripeApi = vi.hoisted(() => ({ retrieveSession: vi.fn(), retrieve: vi.fn() }));
+// A plan staff offer a handed-over account: its own module, tested on its own.
+const offerOpen = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/offer-purchase', () => ({
+  boughtFromOffer: (metadata?: Record<string, string>) => Boolean(metadata?.plan_offer),
+  offerIsOpen: (result: { state: string }) => ['opened', 'open'].includes(result.state),
+  openPaidOffer: offerOpen,
+}));
+
 vi.mock('@/lib/stripe', () => ({
   stripe: {
     checkout: { sessions: { retrieve: stripeApi.retrieveSession } },
@@ -383,5 +391,35 @@ describe('GET /api/stripe/success, an agency plan', () => {
     const location = new URL(res.headers.get('location')!);
     expect(location.pathname).toBe('/dashboard/settings/billing');
     expect(location.searchParams.get('agency_pending')).toBe('1');
+  });
+});
+
+describe('GET /api/stripe/success, a plan staff offered', () => {
+  beforeEach(() => {
+    stripeApi.retrieveSession.mockResolvedValue({
+      payment_status: 'paid',
+      status: 'complete',
+      customer: 'cus1',
+      subscription: {
+        ...subscription(1_800_000_000),
+        metadata: { organization_id: 'org1', plan_id: 'enterprise', plan_offer: 'deal' },
+      },
+    });
+  });
+
+  it('says on Billing that a payment is still being confirmed, and opens nothing', async () => {
+    offerOpen.mockResolvedValue({ state: 'pending' });
+    const res = await back();
+    expect(res.headers.get('location')).toMatch(/\/dashboard\/settings\/billing\?offer_pending=1$/);
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it('opens the dashboard once paid', async () => {
+    offerOpen.mockResolvedValue({ state: 'opened', orgId: 'org1', trackingJobId: null });
+    const res = await back();
+    expect(offerOpen).toHaveBeenCalledWith('sub1', 'stripe/success');
+    expect(res.headers.get('location')).toMatch(/[?&]plan_started=1/);
+    expect(res.headers.get('location')).not.toContain('offer_pending');
+    expect(db.update).not.toHaveBeenCalled();
   });
 });

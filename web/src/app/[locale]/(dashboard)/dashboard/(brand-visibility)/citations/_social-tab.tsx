@@ -10,6 +10,7 @@ import {
   MessagesSquare,
   Users,
 } from 'lucide-react';
+import { SourceAddress } from '@/components/citations/source-address';
 import type {
   CitationRedditCommunity,
   CitationsFilters,
@@ -389,6 +390,7 @@ function PostRow({
               </a>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
+              {post.title && <SourceAddress url={post.url} className="max-w-[240px]" />}
               {post.community && <span>r/{post.community}</span>}
               {post.isShort && (
                 <Badge variant="outline" className="text-[10px]" title={t('shortLinkTip')}>
@@ -560,15 +562,18 @@ function PagesTable({ pages }: { pages: SocialPage[] }) {
         {pages.map((page) => (
           <TableRow key={page.url}>
             <TableCell>
-              <a
-                href={page.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="block max-w-[380px] truncate text-sm hover:underline"
-                title={page.url}
-              >
-                {page.title || pathLabel(page.url)}
-              </a>
+              <div className="flex max-w-[380px] flex-col">
+                <a
+                  href={page.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="truncate text-sm hover:underline"
+                  title={page.url}
+                >
+                  {page.title || pathLabel(page.url)}
+                </a>
+                {page.title && <SourceAddress url={page.url} className="self-start max-w-full" />}
+              </div>
             </TableCell>
             <TableCell className="text-xs text-muted-foreground">{page.label ?? '—'}</TableCell>
             <TableCell>
