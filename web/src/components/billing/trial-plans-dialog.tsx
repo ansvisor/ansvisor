@@ -21,6 +21,7 @@ import { useUpgradeWallShown } from '@/lib/friction-events';
 import { formatDate } from '@/lib/format';
 import { MONTHLY_PROMPTS, plansFrom, type WritingUsage } from '@/lib/prompts/writing-limits';
 import { cn } from '@/lib/utils';
+import { OfferDialog } from './offer-dialog';
 import { START_PLAN_EVENT, type StartPlanRequest } from './start-plan-dialog';
 
 const PLAN_IDS = ['starter', 'growth'] as const;
@@ -58,7 +59,7 @@ export function TrialPlansDialog({
   const tPlans = useTranslations('readOnly.plans');
   const tWriting = useTranslations('prompts.suggestions.writing');
   const tFailure = useTranslations('apiFailure');
-  const { trialExtended, noCardTrial, trialEndsAt, planId } = usePlanContext();
+  const { trialExtended, noCardTrial, trialEndsAt, planId, offer } = usePlanContext();
   // Billing's own: the plan paid for is not offered again.
   const paidPlan = writing && !noCardTrial && !trialEndsAt ? planId : null;
   const planIds = paidPlan ? plansFrom(paidPlan) : PLAN_IDS;
@@ -78,6 +79,9 @@ export function TrialPlansDialog({
     onOpenChange(false);
     window.dispatchEvent(new CustomEvent(START_PLAN_EVENT, { detail: request }));
   };
+
+  // An account staff offer its own plans sees those and no other.
+  if (offer) return <OfferDialog open={open} onOpenChange={onOpenChange} offer={offer} />;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

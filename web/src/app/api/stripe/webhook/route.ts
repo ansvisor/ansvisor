@@ -8,6 +8,7 @@ import { isSubscriptionActive } from '@/config/plans';
 import { contractPlanOfMetadata, endedContractPlanColumns } from '@/lib/agency-plans';
 import { openOrLinkAgencyCheckout, openPaidAgencyPlan } from '@/lib/billing/agency-open';
 import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
+import { boughtFromOffer, offerIsOpen, openPaidOffer } from '@/lib/billing/offer-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { handleTrialWillEnd } from '@/lib/billing/trial-ending';
@@ -114,6 +115,14 @@ export async function POST(req: NextRequest) {
             break;
           }
 
+          // A plan staff offered a handed-over account: opened once its first
+          // invoice is paid, here or by invoice.paid (lib/billing/offer-purchase.ts).
+          if (boughtFromOffer(subscription.metadata)) {
+            await openPaidOffer(subscriptionId, 'webhook:checkout');
+            await sendBillingEvent(event, subscription, orgId || null);
+            break;
+          }
+
           if (orgId) {
             // The period end too: no update event follows a new subscription
             // until it renews or changes, and the quota period and Cancel's
@@ -186,6 +195,15 @@ export async function POST(req: NextRequest) {
           typeof subscription.customer === 'string'
             ? subscription.customer
             : subscription.customer?.id;
+
+        // One from a staff's offer not paid yet changes nothing on the
+        // workspace, which keeps what it had until it is.
+        if (
+          boughtFromOffer(subscription.metadata) &&
+          !offerIsOpen(await openPaidOffer(subscription.id, 'webhook:subscription.updated'))
+        ) {
+          break;
+        }
 
         if (customerId) {
           const updates: Record<string, unknown> = {
@@ -283,6 +301,14 @@ export async function POST(req: NextRequest) {
             ? subscription.customer
             : subscription.customer?.id;
 
+        // Never paid, so never opened: nothing of the workspace's ends with it.
+        if (
+          boughtFromOffer(subscription.metadata) &&
+          !offerIsOpen(await openPaidOffer(subscription.id, 'webhook:subscription.deleted'))
+        ) {
+          break;
+        }
+
         if (customerId) {
           // Snapshot to know whether this is an actual downgrade (Growth →
           // Starter) — if they were already on Starter, alignment is a
@@ -358,7 +384,11 @@ export async function POST(req: NextRequest) {
         const invoice = event.data.object as Stripe.Invoice;
         const parent = invoice.parent?.subscription_details?.subscription;
         const subscriptionId = typeof parent === 'string' ? parent : parent?.id;
-        if (subscriptionId) await openPaidAgencyPlan(subscriptionId, 'webhook:invoice.paid');
+        if (subscriptionId) {
+          const agency = await openPaidAgencyPlan(subscriptionId, 'webhook:invoice.paid');
+          // Or a plan staff offered a handed-over account.
+          if (!agency.opened) await openPaidOffer(subscriptionId, 'webhook:invoice.paid');
+        }
         break;
       }
 

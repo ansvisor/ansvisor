@@ -57,6 +57,7 @@ import {
   type CalendarView,
   type ContentCalendarRead,
 } from '@/lib/content/calendar';
+import { saveBlob } from '@/lib/download';
 import { CalendarBoard, KIND_BAR, type CanMove } from './_calendar-board';
 
 type Read = { key: string; data: ContentCalendarRead | null; failed: boolean };
@@ -270,12 +271,10 @@ export default function ContentCalendarPage() {
     const ics = calendarIcs(planned, (item) =>
       t('ics.event', { kind: t(`kinds.${item.kind}`), title: item.title }),
     );
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${t('ics.file')}-${from}.ics`;
-    a.click();
-    URL.revokeObjectURL(url);
+    saveBlob(
+      new Blob([ics], { type: 'text/calendar;charset=utf-8' }),
+      `${t('ics.file')}-${from}.ics`,
+    );
     noteExport(activeBrandId, 'content', 'ics', planned.length);
   };
 

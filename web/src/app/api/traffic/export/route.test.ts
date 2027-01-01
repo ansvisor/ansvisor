@@ -32,6 +32,11 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 
+const trialFilesClosed = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/account-trial-room', () => ({
+  TRIAL_CLOSED_CODE: 'trial_closed',
+  trialFilesClosed,
+}));
 const loaders = vi.hoisted(() => ({
   getTrafficSummary: vi.fn(),
   getTrafficTrend: vi.fn(),
@@ -93,6 +98,7 @@ function get(params: Record<string, string>) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  trialFilesClosed.mockResolvedValue(false);
   kit.read = { ok: true, branding: null };
   auth.user = { id: 'u1' };
   auth.brand = { id: BRAND, name: 'Acme Coffee', slug: 'acme-coffee' };
@@ -469,6 +475,14 @@ describe('GET /api/traffic/export', () => {
     auth.user = { id: 'u1' };
     auth.brand = null;
     expect((await get({ format: 'xlsx' })).status).toBe(404);
+  });
+
+  it('makes no file in a trial without downloads', async () => {
+    trialFilesClosed.mockResolvedValue(true);
+    const res = await get({ format: 'xlsx' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'trial_closed' });
+    expect(loaders.getTrafficSummary).not.toHaveBeenCalled();
   });
 
   it('exports the rest when the AI bot report times out, and says its sheets went unread', async () => {

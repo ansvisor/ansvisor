@@ -302,6 +302,8 @@
     "firstIn": "This is the first answer to this prompt on {platform} in {location}, so there's nothing to compare yet."
   },
   "serverErrors": {
+    "trial_right": "You’ve used this right in your trial. Contact us for more.",
+    "trial_closed": "This opens when your plan starts. Contact us to start it.",
     "invalid": "That didn't go through: something in it isn't valid. Check it and try again.",
     "too_large": "That's too large. Try something smaller.",
     "too_long": "That's too long. Shorten it and try again.",
@@ -618,6 +620,56 @@
           "export": "Your data in your own warehouse",
           "agencies": "For agencies: every client in one place"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} isn’t open yet",
+      "title": "This account isn’t open yet",
+      "body": "We’re getting it ready for you. Contact us if you have a question.",
+      "contact": "Contact us",
+      "signOut": "Sign out"
+    },
+    "readOnly": {
+      "text": "The Ansvisor team prepared this work for you. You can read everything; adding and running open with a plan.",
+      "contact": "Contact us"
+    },
+    "offer": {
+      "title": "Start your plan",
+      "body": "Your data stays as it is. Tracking picks up where it stopped once your plan starts.",
+      "ended": "Your trial is over, so tracking stopped",
+      "none": "We’ll work out your plan together. Contact us to start.",
+      "period": "Billing period",
+      "paidYearly": "Paid for the year up front. Taxes not included.",
+      "renewsMonthly": "Renews every month. Taxes not included.",
+      "saved": "You save {amount}.",
+      "start": "Start plan",
+      "opening": "Opening checkout…",
+      "exists": "Your plan is paid already, or its payment is being confirmed. Reload the page in a moment.",
+      "more": "Need more?",
+      "see": "See your plan",
+      "trial": "Trial",
+      "change": "To change your plan, contact us.",
+      "pending": "Your payment is being confirmed. Your plan opens as soon as Stripe confirms it."
+    },
+    "trial": {
+      "text": "The Ansvisor team prepared this work for you.",
+      "daysLeft": "{count, plural, =0 {Your trial ends today.} one {# day left.} other {# days left.}}",
+      "daily": "New actions and signals come every day once your plan starts.",
+      "mine": "What I have left",
+      "about": "These are for the whole trial. They don’t renew.",
+      "left": "{left, number} of {limit, number} left",
+      "used": "{right}: {count, number} left",
+      "started": "Your plan started. Downloads and daily actions are open now.",
+      "rights": {
+        "tracked": "Prompts tracked at once",
+        "addedPrompts": "Prompts added",
+        "promptSuggestions": "Prompt suggestions",
+        "contentSuggestions": "Content suggestions",
+        "contents": "Contents written",
+        "audits": "Page audits",
+        "chatQuestions": "Chat questions"
       }
     }
   },
@@ -6937,6 +6989,7 @@
         "unreadable": "Your saved {provider} key can't be read any more."
       },
       "rateHour": "You're sending a lot. Wait a few minutes, then send again.",
+      "trialQuestions": "You’ve asked all the questions in your trial. Contact us for more.",
       "rateDay": "You've sent today's messages. Chat takes more tomorrow.",
       "notWaiting": "This run isn't waiting for an answer any more.",
       "answered": "This question was already answered.",
@@ -14813,6 +14866,7 @@
         },
         "reasons": {
           "ai_budget": "This month's AI usage ran out.",
+          "trial_right": "You’ve used this right in your trial. Contact us for more.",
           "team_ai_share": "Your team's share of the AI usage ran out.",
           "no_subscription": "The plan is not active.",
           "no_access": "The person who asked no longer has access."
@@ -15351,6 +15405,7 @@
         "startAgent": "Start the agent",
         "agentErrors": {
           "ai_budget": "This month's AI usage is spent, so the agent didn't start. The draft is in the Library for you to write.",
+          "trial_right": "You’ve used this right in your trial. Contact us for more.",
           "no_subscription": "The agent needs an active subscription, so it didn't start. The draft is in the Library for you to write.",
           "writing": "The agent is already working on this draft.",
           "org_writing": "The agent is writing another of your team's drafts, so it didn't start. The draft is in the Library for you to write.",
@@ -15595,6 +15650,7 @@
         "dismiss": "Close",
         "errors": {
           "ai_budget": "This month's AI usage is spent, so the agent didn't start.",
+          "trial_right": "You’ve used this right in your trial. Contact us for more.",
           "no_subscription": "The agent needs an active subscription. Choose a plan in Settings › Billing.",
           "writing": "The agent is already working on this draft.",
           "org_writing": "The agent is writing another of your team's drafts. Try again in a minute or two.",
@@ -32376,6 +32432,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Hand over",
       "title": "Brands",
       "subtitle": "Usage in the last {days} days",
       "empty": "No brands yet.",
@@ -32520,6 +32577,7 @@
     "planLimits": {
       "title": "Custom limits",
       "description": "This Enterprise contract’s own limits. A limit not set here is the Enterprise plan’s default.",
+      "agencyDescription": "The AI platforms this agency plan’s account can track. Its other limits are the plan’s own.",
       "limit": "Limit",
       "planDefault": "Plan default",
       "thisAccount": "This account",
@@ -32642,7 +32700,106 @@
       "notFound": "This pitch isn’t in this account any more.",
       "notAllowed": "This can’t be done to this pitch any more. Refresh the page."
     },
+    "move": {
+      "title": "Hand {brand} over to another account",
+      "intro": "The brand moves with its data to the customer’s own account. They never enter yours.",
+      "target": "Where it goes",
+      "newAccount": "New account",
+      "existingAccount": "Existing account",
+      "accountName": "Account name",
+      "newHint": "Starts stopped: nothing runs until you start it from its page.",
+      "findAccount": "Account name, email or ID",
+      "find": "Find",
+      "noneFound": "No single account matches. Try its email or ID.",
+      "movesTitle": "Goes with the brand",
+      "staysTitle": "Stays with you",
+      "moves": {
+        "prompts": "Prompts, topics and competitors",
+        "content": "Content, reports and dashboards",
+        "history": "Every AI answer and past score"
+      },
+      "stays": {
+        "chats": "Chat conversations and files",
+        "notes": "Your team’s notes and access",
+        "connections": "Integrations, webhooks and their keys",
+        "links": "Shared links stop opening"
+      },
+      "pausedNote": "Tracking and every prompt arrive paused. Moving the brand back restores your notes and access; integrations are connected again.",
+      "typeName": "Type {brand} to confirm",
+      "confirm": "Hand over",
+      "done": "{brand} was handed over.",
+      "doneBack": "{brand} is back in this account.",
+      "inviteTitle": "Invite the customer",
+      "inviteBody": "Nobody is in this account yet. The person you invite becomes its admin and can invite their team.",
+      "inviteEmail": "Email address",
+      "inviteSend": "Send invitation",
+      "inviteAgain": "Send again",
+      "inviteSent": "Invitation sent. You can also share this link:",
+      "inviteNotSent": "The email didn’t go out. Share this link with them:",
+      "inviteLink": "Invitation link",
+      "refused": {
+        "invalid": "Check the fields and try again.",
+        "not_found": "This brand isn’t in this account any more.",
+        "name_mismatch": "The name doesn’t match.",
+        "account_not_found": "That account doesn’t exist any more.",
+        "same_account": "The brand is in that account already.",
+        "demo_brand": "A sample brand can’t be handed over.",
+        "pitch_project": "Convert the pitch project to a brand first.",
+        "busy_tracking": "Tracking is running for this brand. Try again when it finishes.",
+        "busy_jobs": "Prompts or content are being written for this brand. Try again when it finishes.",
+        "invalid_email": "Enter a valid email address.",
+        "already_invited": "An invitation is waiting for this address.",
+        "has_members": "Someone is in this account already. They invite others themselves."
+      }
+    },
+    "access": {
+      "title": "What this account can do",
+      "levels": {
+        "closed": "Closed",
+        "read_only": "Read only",
+        "trial": "Trial rights",
+        "full": "Everything"
+      },
+      "about": {
+        "closed": "No one in the account can open it. They see a note that it isn’t open yet.",
+        "read_only": "Its people can open every page, and nothing runs or changes.",
+        "trial": "The whole product, with the numbers below for the whole trial. They never renew.",
+        "full": "Nothing is held back: the account’s own limits apply."
+      },
+      "rights": {
+        "tracked": "Prompts tracked at once",
+        "addedPrompts": "Prompts added",
+        "promptSuggestions": "Prompt suggestions",
+        "contentSuggestions": "Content suggestions",
+        "contents": "Contents written",
+        "audits": "Page audits",
+        "chatQuestions": "Chat questions",
+        "aiUsd": "AI cost limit ($)"
+      },
+      "open": {
+        "exports": "Data downloads and exports",
+        "api": "API, MCP and integrations",
+        "agents": "Agents that run by themselves",
+        "daily": "New actions and signals every day",
+        "weeklyAudit": "Weekly audit by itself"
+      },
+      "save": "Save",
+      "saved": "Saved.",
+      "invalidRight": "{right}: enter a whole number up to {max, number}.",
+      "notByHand": "Only an Enterprise account set up by hand has this setting.",
+      "days": "Days the trial is open",
+      "noEnd": "No end",
+      "endsOn": "Ends on {date}.",
+      "endedOn": "Ended on {date}. Give it more days to open it again.",
+      "openedOn": "The customer opened it on {date}.",
+      "notOpened": "Counted from the customer’s first sign-in.",
+      "invalidDays": "Enter a whole number of days up to {max, number}, or leave it empty for no end.",
+      "daysOver": "Those days are already over. Give it more, or leave it empty for no end."
+    },
     "log": {
+      "accessChanged": "Changed what the account can do from {from} to {to}",
+      "brandMovedOut": "Handed {brand} over to another account",
+      "brandMovedIn": "Received {brand} from another account",
       "title": "Staff changes",
       "empty": "No changes yet.",
       "assigned": "Assigned {plan} (contract), Stripe customer {customer}",
@@ -32671,7 +32828,29 @@
       "pitchEnded": "Pitch project {brand} ended",
       "pitchDeleted": "Pitch project {brand} deleted",
       "planDefault": "the plan default",
+      "offerChanged": "Offered plans set to {plans}",
+      "offerNone": "Offered plans removed",
       "simulationChanged": "Changed prompts to simulate a month from {from, plural, =-1 {the plan’s} other {{from, number}}} to {to, plural, =-1 {the plan’s} other {{to, number}}}"
+    },
+    "offer": {
+      "title": "Plans it can buy",
+      "description": "The customer sees only the plans ticked here, before and after paying. No other plan or price shows anywhere.",
+      "deal": "Custom deal",
+      "none": "None ticked: the customer sees no price, only “Contact us”.",
+      "notSold": "Not sold",
+      "platforms": "AI platforms",
+      "startTracking": "Start tracking when it’s paid",
+      "preview": "See the payment screen",
+      "save": "Save",
+      "saved": "Saved.",
+      "invalidDeal": "The deal needs a name, a monthly or yearly price, prompts, brands and at least one platform.",
+      "fields": {
+        "name": "Plan name",
+        "monthlyUsd": "Monthly price ($)",
+        "yearlyUsd": "Yearly price, paid up front ($)",
+        "prompts": "Prompts",
+        "brands": "Brands"
+      }
     },
     "requestsLink": "Requests",
     "requestsOpen": "Requests ({count})",
@@ -37876,13 +38055,21 @@
   },
   "savedViews": {
     "label": "Views",
-    "hint": "Open filters you saved",
     "opened": "View: {name}",
     "more": "Options for {name}",
     "loading": "Reading your views…",
     "unavailable": "Your views can't be read right now. Close this and try again.",
-    "empty": "No views yet",
-    "emptyHint": "Pick your filters, then choose Save view to give them a name. They open again in one click.",
+    "ready": "Ready views",
+    "removeReady": "Remove from my list",
+    "restoreReady": "Bring back removed views",
+    "readyPrompts": {
+      "missing": "Prompts that don’t name you",
+      "buying": "Close to buying, but you’re not named",
+      "late": "Named after your competitors",
+      "sometimes": "Named only sometimes"
+    },
+    "pickFirst": "To save a view of your own, pick a filter first.",
+    "current": "Picked now",
     "allPrompts": "All prompts",
     "mine": "Yours",
     "shared": "Everyone on {brand}",

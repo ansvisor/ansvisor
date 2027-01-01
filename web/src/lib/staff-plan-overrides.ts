@@ -97,16 +97,19 @@ export function parsePlatforms(input: unknown): string[] | null {
 /**
  * plan_overrides with the account's platforms set, or given back to the
  * plan's (null), every other key kept. `maxPlatforms`, the number the app
- * shows, follows them and the contract's API models.
+ * shows, follows them and the contract's API models. An agency contract plan
+ * stores its own `maxPlatforms`: pass it as `planMax`, to be given back.
  */
 export function withPlatforms(
   raw: unknown,
   platforms: readonly string[] | null,
+  planMax?: number,
 ): Record<string, unknown> | null {
   const next = overridesOf(raw);
   if (platforms === null) {
     delete next.allowedScrapers;
-    delete next.maxPlatforms;
+    if (planMax === undefined) delete next.maxPlatforms;
+    else next.maxPlatforms = planMax;
   } else {
     const models = Array.isArray(next.allowedModels) ? next.allowedModels.length : 0;
     next.allowedScrapers = platforms.includes('chatgpt-web')

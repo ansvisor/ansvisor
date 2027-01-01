@@ -46,6 +46,7 @@ import { PromptRoomLeft, usePromptRoom } from '@/components/prompts/prompt-room'
 import { isNoTopics } from '@/lib/topics-required';
 import { toCsv } from '@/lib/csv';
 import { exportFileName } from '@/lib/white-label/export-name';
+import { saveBlob } from '@/lib/download';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
   FanoutEngineNotices,
@@ -506,15 +507,11 @@ export function QueryFanoutTab({
     if (!canExport) return;
     const csv = toCsv(fanoutExportRows(filteredSubQueries, intents), FANOUT_EXPORT_HEADERS);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
     const date = new Date().toISOString().slice(0, 10);
-    link.href = url;
-    link.download = await exportFileName(
-      `${brandSlug ?? 'brand'}_fanouts_${rangePreset}_${date}.csv`,
+    saveBlob(
+      blob,
+      await exportFileName(`${brandSlug ?? 'brand'}_fanouts_${rangePreset}_${date}.csv`),
     );
-    link.click();
-    URL.revokeObjectURL(url);
     noteExport(brandId, 'fanouts', 'csv', filteredSubQueries.length);
   }, [brandId, brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
 
