@@ -33,6 +33,8 @@ let root: Root;
 let host: HTMLDivElement;
 
 beforeEach(() => {
+  // Dates of another year carry their year: these are read within theirs.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T12:00:00Z') });
   useChatRangeStore.setState({ state: undefined });
   server.read.mockReset().mockResolvedValue({ ok: true, range: '30d' });
   server.save.mockReset().mockResolvedValue({ ok: true });
@@ -42,6 +44,7 @@ beforeEach(() => {
   root = createRoot(host);
 });
 afterEach(() => {
+  vi.useRealTimers();
   act(() => root.unmount());
   host.remove();
 });
