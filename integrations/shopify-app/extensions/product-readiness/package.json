@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "dependencies": {
+    "@preact/signals": "^2.12.0",
     "@shopify/ui-extensions": "2026.10.x",
     "preact": "^10.26.0"
   }

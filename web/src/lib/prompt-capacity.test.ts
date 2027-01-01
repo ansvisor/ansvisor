@@ -13,7 +13,7 @@ vi.mock('@/lib/supabase/admin', async () => ({
 
 const { supabaseAdmin } = await import('@/lib/supabase/admin');
 const db = supabaseAdmin as unknown as FakeSupabase;
-const { fitResumedBrand, promptsToWait, waitOverCapacity, waitOverSlots } =
+const { fitResumedBrand, promptsToWait, resumeTracking, waitOverCapacity, waitOverSlots } =
   await import('./prompt-capacity');
 
 describe('promptsToWait', () => {
@@ -219,6 +219,7 @@ describe('a paused brand (00810)', () => {
     is_demo: false,
     is_active: true,
     pitch_expires_at: null,
+    staff_stopped_at: null,
     ...over,
   });
   const prompt = (id: string, set: string, day: string, platforms = ['chatgpt-web']) => ({
@@ -317,6 +318,45 @@ describe('a paused brand (00810)', () => {
     for (const id of ['back-old', 'busy-1', 'busy-2']) {
       expect(row(id).platforms).toEqual(['chatgpt-web', 'claude-web']);
     }
+  });
+
+  describe('resumeTracking', () => {
+    const paused = (id: string) => ({ ...row(id), is_active: false });
+
+    it('starts paused brands and their oldest prompts, as far as the plan goes', async () => {
+      org({ plan_overrides: { maxPrompts: 3, maxBrands: 2 } });
+      db.tables.brands = [brand('back', { is_active: false }), brand('busy')];
+      db.tables.prompts = [
+        paused('back-old'),
+        paused('back-new'),
+        { ...row('busy-1') },
+        { ...row('busy-2') },
+      ];
+      await expect(resumeTracking(ORG)).resolves.toBe(1);
+      expect(db.tables.brands.every((b) => b.is_active)).toBe(true);
+      expect(row('back-old')).toMatchObject({ is_active: true, waiting_since: null });
+      expect(row('back-new').is_active).toBe(false);
+    });
+
+    it('leaves a brand staff stopped, and one past the plan’s brands, stopped', async () => {
+      db.tables.brands = [
+        brand('back', { is_active: false, staff_stopped_at: '2026-12-01T00:00:00Z' }),
+        brand('busy'),
+      ];
+      await resumeTracking(ORG);
+      expect(db.tables.brands[0].is_active).toBe(false);
+      db.tables.brands[0].staff_stopped_at = null;
+      org({ plan_overrides: { maxPrompts: 10, maxBrands: 1 } });
+      await resumeTracking(ORG);
+      expect(db.tables.brands[0].is_active).toBe(false);
+    });
+
+    it('starts nothing for a plan that ended', async () => {
+      org({ subscription_status: 'canceled' });
+      db.tables.brands = [brand('back', { is_active: false }), brand('busy')];
+      await expect(resumeTracking(ORG)).resolves.toBe(0);
+      expect(db.tables.brands[0].is_active).toBe(false);
+    });
   });
 
   it('keeps every prompt of an ended plan, and throws when the plan can’t be read', async () => {

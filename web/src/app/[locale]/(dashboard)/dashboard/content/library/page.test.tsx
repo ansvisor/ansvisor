@@ -74,7 +74,7 @@ vi.mock('@/components/layout/section-tabs', () => ({
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 const saveBlob = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/download', () => ({ saveBlob }));
+vi.mock('@/lib/download', () => ({ saveBlob, downloadsClosed: () => false }));
 // The published pages' results (#4263): none unless a test sets them.
 const readScorecards = vi.hoisted(() => vi.fn());
 const readScorecard = vi.hoisted(() => vi.fn());
