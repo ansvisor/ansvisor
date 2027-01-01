@@ -91,7 +91,8 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 const { SimulationView } = await import('./_view');
-const { ClosedView } = await import('./_closed');
+const { ClosedView, UsedUpCard } = await import('./_closed');
+const { PlanProvider } = await import('@/components/providers/plan-provider');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -2305,6 +2306,41 @@ describe('where the workspace may not use it', () => {
     expect(text()).toContain('Ask an admin or a manager to write to us.');
   });
 
+  it('goes to the plan staff offered, until it is bought', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    const offer = { plans: ['growth' as const], deal: null, startTracking: true };
+    const links = () => [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    const within = (view: React.ReactNode, over: object) =>
+      draw(
+        'manager',
+        <PlanProvider planId="enterprise" offer={offer} {...over}>
+          {view}
+        </PlanProvider>,
+      );
+    for (const view of [
+      <UsedUpCard key="used" brandId="b1" limit={5} />,
+      <ClosedView key="ended" why="free_ended" />,
+    ]) {
+      await within(view, {});
+      expect(text()).toContain('See your plan');
+      expect(links()).toEqual(['/dashboard/settings/billing']);
+      expect(button('Contact us')).toBeUndefined();
+      // No plan picked for it, or one bought already: they write to us.
+      for (const over of [
+        { offer: { ...offer, plans: [] } },
+        { boughtOffer: { choice: 'growth', name: 'Growth' } },
+      ]) {
+        await within(view, over);
+        expect(links()).toEqual([]);
+        expect(button('Contact us')).toBeDefined();
+      }
+    }
+    // Closed by staff: a plan doesn't open it.
+    await within(<ClosedView why="not_open" />, {});
+    expect(button('Contact us')).toBeDefined();
+    vi.unstubAllEnvs();
+  });
+
   it('stops at the prompts to try it, and leaves the results open', async () => {
     const allowance = { limit: 5, used: 5, left: 0, resetsAt: null, once: true, trying: true };
     actions.getSimulationHistory.mockResolvedValue({ total: 0, topics: [], rows: [] });
@@ -2347,6 +2383,14 @@ describe('where the workspace may not use it', () => {
     await draw('manager', <SimulationView />);
     expect(text()).toContain('Your free days have ended.');
   });
+});
+
+it('says why nothing can be picked while no prompt has an answer', async () => {
+  const says = 'Your prompts have no AI answers from the last 7 days yet.';
+  await show({ data: setup({ prompts: [prompt('silent', { standing: {} })] }) });
+  expect(text()).toContain(says);
+  expect(text()).not.toContain('No prompts with these filters');
+  expect(button('Next')).toBeUndefined();
 });
 
 it('says a number given once is not the month’s, and until when it is open', async () => {

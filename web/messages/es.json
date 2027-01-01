@@ -23989,6 +23989,7 @@
     "retry": "Reintentar",
     "managersOnly": "Pida a un administrador o gestor que inicie una simulación.",
     "noPrompts": "La simulación lee las respuestas de la IA a los prompts que usted monitoriza. Primero monitorice algunos.",
+    "noAnswers": "Sus prompts aún no tienen respuestas de la IA de los últimos 7 días. Podrá iniciar una simulación cuando lleguen las primeras.",
     "addPrompts": "Añadir prompts",
     "standing": {
       "missedSome": "En {count} de {total} plataformas de IA nombran a un competidor y a usted no",
@@ -32928,6 +32929,7 @@
         "pitch_project": "Convierta antes el proyecto pitch en una marca.",
         "busy_tracking": "El seguimiento de esta marca está en curso. Inténtelo cuando termine.",
         "busy_jobs": "Se están escribiendo prompts o contenido para esta marca. Inténtelo cuando termine.",
+        "busy_simulation": "Hay una simulación de clientes en curso para esta marca. Inténtelo cuando termine.",
         "invalid_email": "Introduzca un correo electrónico válido.",
         "already_invited": "Ya hay una invitación pendiente para esta dirección.",
         "has_members": "Ya hay alguien en esta cuenta. Esa persona invita a los demás."

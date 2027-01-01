@@ -23983,6 +23983,7 @@
     "retry": "Tekrar dene",
     "managersOnly": "Simülasyonu bir admin veya yönetici başlatabilir.",
     "noPrompts": "Simülasyon, takip ettiğiniz promptlara verilen AI yanıtlarını okur. Önce birkaç prompt takip edin.",
+    "noAnswers": "Promptlarınızın son 7 günde henüz AI yanıtı yok. İlk yanıtlar gelince simülasyonu başlatabilirsiniz.",
     "addPrompts": "Prompt ekle",
     "standing": {
       "missedSome": "{total} AI platformunun {count} tanesinde rakip anılıyor, siz anılmıyorsunuz",
@@ -32922,6 +32923,7 @@
         "pitch_project": "Önce sunum projesini markaya dönüştürün.",
         "busy_tracking": "Bu markanın takibi şu an çalışıyor. Bitince yeniden deneyin.",
         "busy_jobs": "Bu marka için prompt veya içerik yazılıyor. Bitince yeniden deneyin.",
+        "busy_simulation": "Bu marka için müşteri simülasyonu çalışıyor. Bitince yeniden deneyin.",
         "invalid_email": "Geçerli bir e-posta adresi girin.",
         "already_invited": "Bu adrese gönderilmiş bekleyen bir davet var.",
         "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder."

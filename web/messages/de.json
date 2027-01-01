@@ -23995,6 +23995,7 @@
     "retry": "Erneut versuchen",
     "managersOnly": "Bitten Sie einen Admin oder Manager, eine Simulation zu starten.",
     "noPrompts": "Die Simulation liest KI-Antworten auf die Prompts, die Sie tracken. Tracken Sie zuerst einige.",
+    "noAnswers": "Zu Ihren Prompts gibt es aus den letzten 7 Tagen noch keine KI-Antworten. Sobald die ersten da sind, können Sie eine Simulation starten.",
     "addPrompts": "Prompts hinzufügen",
     "standing": {
       "missedSome": "Auf {count} von {total} KI-Plattformen wird ein Mitbewerber genannt, Sie nicht",
@@ -32934,6 +32935,7 @@
         "pitch_project": "Wandeln Sie das Pitch-Projekt zuerst in eine Marke um.",
         "busy_tracking": "Das Tracking dieser Marke läuft gerade. Versuchen Sie es danach erneut.",
         "busy_jobs": "Für diese Marke werden gerade Prompts oder Inhalte geschrieben. Versuchen Sie es danach erneut.",
+        "busy_simulation": "Für diese Marke läuft gerade eine Kundensimulation. Versuchen Sie es danach erneut.",
         "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",
         "already_invited": "Für diese Adresse steht noch eine Einladung aus.",
         "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein."

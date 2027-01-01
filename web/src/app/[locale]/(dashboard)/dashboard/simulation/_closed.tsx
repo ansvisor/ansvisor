@@ -2,10 +2,33 @@
 
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { usePlanContext } from '@/components/providers/plan-provider';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { useUserRole } from '@/hooks/use-user-role';
+import { Link } from '@/i18n/navigation';
 import type { ClosedCode } from '@/lib/simulation/access';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AskForMoreButton } from './_ask-for-more';
+
+/**
+ * How a workspace goes on: to Billing where staff offered it a plan it hasn't
+ * bought (lib/plan-offer.ts), as the trial's band does, else by writing to us.
+ */
+function GoOn({ brandId }: { brandId: string }) {
+  const t = useTranslations('simulation.closed');
+  const tOffer = useTranslations('handOver.offer');
+  const { offer, boughtOffer } = usePlanContext();
+  if (offer && !boughtOffer && (offer.deal || offer.plans.length > 0)) {
+    return (
+      <Link href="/dashboard/settings/billing" className={buttonVariants({ variant: 'outline' })}>
+        {tOffer('see')}
+      </Link>
+    );
+  }
+  return (
+    <AskForMoreButton brandId={brandId} words={{ title: t('askTitle'), text: t('askText') }} />
+  );
+}
 
 /** What it does, and whom to write to: for a workspace that may not use it yet, or whose free days ended. */
 export function ClosedCard({ why }: { why: ClosedCode }) {
@@ -17,9 +40,16 @@ export function ClosedCard({ why }: { why: ClosedCode }) {
     <div className="max-w-xl space-y-4 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
       <p>{tPage('subtitle')}</p>
       <p className="text-muted-foreground">{t(`${why}.${canManage ? 'text' : 'askAdmin'}`)}</p>
-      {canManage && brandId && (
-        <AskForMoreButton brandId={brandId} words={{ title: t('askTitle'), text: t('askText') }} />
-      )}
+      {canManage &&
+        brandId &&
+        (why === 'free_ended' ? (
+          <GoOn brandId={brandId} />
+        ) : (
+          <AskForMoreButton
+            brandId={brandId}
+            words={{ title: t('askTitle'), text: t('askText') }}
+          />
+        ))}
     </div>
   );
 }
@@ -36,7 +66,7 @@ export function UsedUpCard({ brandId, limit }: { brandId: string; limit: number 
         <p className="font-medium">{t('used_up.title', { limit })}</p>
         <p className="text-muted-foreground">{t('used_up.text')}</p>
       </div>
-      <AskForMoreButton brandId={brandId} words={{ title: t('askTitle'), text: t('askText') }} />
+      <GoOn brandId={brandId} />
     </div>
   );
 }

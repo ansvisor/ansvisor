@@ -23939,6 +23939,7 @@
     "retry": "重试",
     "managersOnly": "请管理员或经理启动模拟。",
     "noPrompts": "模拟会阅读 AI 对您所跟踪 Prompt 的回答。请先跟踪一些 Prompt。",
+    "noAnswers": "您的 Prompt 在过去 7 天内还没有 AI 回答。首批回答到达后，您就可以开始模拟。",
     "addPrompts": "添加 Prompt",
     "standing": {
       "missedSome": "在 {total} 个 AI 平台中，有 {count} 个提及竞争对手而未提及您",
@@ -32878,6 +32879,7 @@
         "pitch_project": "请先将提案项目转换为品牌。",
         "busy_tracking": "此品牌的跟踪正在运行，请在完成后重试。",
         "busy_jobs": "正在为此品牌撰写 Prompt 或内容，请在完成后重试。",
+        "busy_simulation": "正在为此品牌运行客户模拟，请在完成后重试。",
         "invalid_email": "请输入有效的邮箱地址。",
         "already_invited": "此地址已有待接受的邀请。",
         "has_members": "此账户中已有成员，其他人由该成员邀请。"

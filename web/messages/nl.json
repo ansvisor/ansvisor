@@ -23991,6 +23991,7 @@
     "retry": "Opnieuw proberen",
     "managersOnly": "Vraag een beheerder of manager om een simulatie te starten.",
     "noPrompts": "De simulatie leest AI-antwoorden op de prompts die u volgt. Volg er eerst een paar.",
+    "noAnswers": "Uw prompts hebben nog geen AI-antwoorden uit de afgelopen 7 dagen. U kunt een simulatie starten zodra de eerste binnen zijn.",
     "addPrompts": "Prompts toevoegen",
     "standing": {
       "missedSome": "Op {count} van {total} AI-platforms wordt een concurrent genoemd en u niet",
@@ -32930,6 +32931,7 @@
         "pitch_project": "Zet het pitchproject eerst om in een merk.",
         "busy_tracking": "De tracking van dit merk loopt nu. Probeer het daarna opnieuw.",
         "busy_jobs": "Er worden prompts of content voor dit merk geschreven. Probeer het daarna opnieuw.",
+        "busy_simulation": "Er loopt nu een klantsimulatie voor dit merk. Probeer het daarna opnieuw.",
         "invalid_email": "Voer een geldig e-mailadres in.",
         "already_invited": "Er staat al een uitnodiging open voor dit adres.",
         "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit."

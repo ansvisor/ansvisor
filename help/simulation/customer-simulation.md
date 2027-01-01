@@ -21,7 +21,7 @@ Pick where the prompts come from:
 - **What you miss** lists the prompts where a competitor is named and you aren't.
 - **Picked for you** lists up to 10, the ones closest to a purchase first.
 
-You can pick up to 50 prompts. A prompt that says **No answers yet** has nothing to read, so it can't be ticked.
+You can pick up to 50 prompts. A prompt that says **No answers yet** has nothing to read, so it can't be ticked. While none of them has answers, the page says so, and you can start once the first ones are in.
 
 ## Prompts tracked in several countries
 AI answers differ by country, so a prompt tracked in two countries is simulated in each one on its own. The list shows such a prompt with a line for each country. Only one is ticked for you: your brand's main country, or the first one if the prompt isn't tracked there. Tick the others if you want them. Each country counts as one prompt of the month, and the total shows before you start.
@@ -68,7 +68,7 @@ You can't start more than is left. Pick fewer, wait for the day the count starts
 ## You've used your free prompts
 Some accounts can try Customer Simulation with 5 prompts. They are given once, not each month, and an own AI key doesn't add to them. The page shows how many are used. A prompt without a result isn't counted.
 
-Once they are used, no new simulation starts and the set-up can't be changed, here, in Chat or over MCP. To go on, you need to move to a paid plan: press **Contact us**, write how many prompts you'd like to simulate and press **Send**. We write back to the e-mail address you sign in with. Your results stay: you can still read and download them, and try changes in **What if**.
+Once they are used, no new simulation starts and the set-up can't be changed, here, in Chat or over MCP. To go on, you need to move to a paid plan: press **Contact us**, write how many prompts you'd like to simulate and press **Send**. We write back to the e-mail address you sign in with. If we already offered your account a plan, the button is **See your plan** and opens Billing. Your results stay: you can still read and download them, and try changes in **What if**.
 
 ## The page says it isn't open on your account
 On some accounts Customer Simulation is closed. The page then says what it does and has one button. Admins and managers press **Contact us**, write how many prompts they'd like to simulate and press **Send**. We write back to the e-mail address they sign in with.

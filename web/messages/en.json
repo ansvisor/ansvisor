@@ -23970,6 +23970,7 @@
     "retry": "Try again",
     "managersOnly": "Ask an admin or a manager to start a simulation.",
     "noPrompts": "The simulation reads AI answers to the prompts you track. Track some first.",
+    "noAnswers": "Your prompts have no AI answers from the last 7 days yet. You can start a simulation once the first ones are in.",
     "addPrompts": "Add prompts",
     "standing": {
       "missedSome": "On {count} of {total} AI platforms a competitor is named and you aren't",
@@ -32907,6 +32908,7 @@
         "pitch_project": "Convert the pitch project to a brand first.",
         "busy_tracking": "Tracking is running for this brand. Try again when it finishes.",
         "busy_jobs": "Prompts or content are being written for this brand. Try again when it finishes.",
+        "busy_simulation": "A customer simulation is running for this brand. Try again when it finishes.",
         "invalid_email": "Enter a valid email address.",
         "already_invited": "An invitation is waiting for this address.",
         "has_members": "Someone is in this account already. They invite others themselves."

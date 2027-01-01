@@ -14,6 +14,7 @@ import { regionLabel } from '@/lib/region';
 import { Link } from '@/i18n/navigation';
 import { startSimulation, type StartFailure } from '@/lib/actions/simulation';
 import {
+  canPick,
   CUSTOMERS,
   defaultPlatforms,
   emptyGroup,
@@ -170,6 +171,12 @@ export function SetupForm({
           {t('addPrompts')}
         </Link>
       </div>
+    );
+  }
+  // Nothing to read on any of them: no step could be finished.
+  if (!prompts.some(canPick)) {
+    return (
+      <p className="rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">{t('noAnswers')}</p>
     );
   }
 

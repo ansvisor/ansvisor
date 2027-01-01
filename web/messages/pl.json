@@ -23985,6 +23985,7 @@
     "retry": "Spróbuj ponownie",
     "managersOnly": "Poproś administratora lub menedżera o uruchomienie symulacji.",
     "noPrompts": "Symulacja czyta odpowiedzi AI na śledzone przez Ciebie prompty. Najpierw zacznij śledzić kilka.",
+    "noAnswers": "Twoje prompty nie mają jeszcze odpowiedzi AI z ostatnich 7 dni. Symulację uruchomisz, gdy pojawią się pierwsze.",
     "addPrompts": "Dodaj prompty",
     "standing": {
       "missedSome": "Na {count} z {total} platform AI wymieniany jest konkurent, a Ty nie",
@@ -32924,6 +32925,7 @@
         "pitch_project": "Najpierw zamień projekt pitch w markę.",
         "busy_tracking": "Trwa śledzenie tej marki. Spróbuj ponownie, gdy się skończy.",
         "busy_jobs": "Dla tej marki powstają prompty lub treści. Spróbuj ponownie, gdy się skończy.",
+        "busy_simulation": "Trwa symulacja klientów dla tej marki. Spróbuj ponownie, gdy się skończy.",
         "invalid_email": "Podaj prawidłowy adres e-mail.",
         "already_invited": "Na ten adres czeka już zaproszenie.",
         "has_members": "Na tym koncie już ktoś jest. Ta osoba sama zaprasza innych."
