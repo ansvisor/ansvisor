@@ -174,6 +174,9 @@ async function readPages({ brandId, day, wanted }, { db, open, read, onUsage }) 
     }
   });
   if (halt) throw halt;
+  // A few pages and not one looked through: a failure of ours, not pages without an offer.
+  if (failures && ![...known.values()].some(({ state }) => state === 'read'))
+    throw new AgentStop('provider');
   return known;
 }
 

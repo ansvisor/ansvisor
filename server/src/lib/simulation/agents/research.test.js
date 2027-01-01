@@ -174,6 +174,12 @@ describe('researchTasks', () => {
     await expect(all.run()).rejects.toThrow(AgentStop);
   });
 
+  it('stops when the model fails on the few pages there are, instead of finding no offer', async () => {
+    const { run, deps } = setUp({ results: [[A, US]] });
+    deps.read.mockRejectedValue(new Error('down'));
+    await expect(run()).rejects.toMatchObject({ code: 'provider' });
+  });
+
   it('stops when the workspace’s own key fails', async () => {
     const { run, deps } = setUp({ results: [[A]] });
     deps.read.mockRejectedValue(new ReaderStop('spending_limit'));
