@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
 import { simulationAgentsEnabled, simulationEnabled } from '@/lib/simulation/flag';
 import { simulationClosed } from '@/lib/simulation/read-access';
+import { readPackOffer } from '@/lib/billing/simulation-packs';
 import { ClosedView } from './_closed';
+import { PackOfferProvider } from './_packs';
 import { SimulationSides } from './_sides';
 import { SimulationView } from './_view';
 
@@ -23,6 +25,10 @@ export default async function SimulationPage({
   if (!simulationEnabled()) notFound();
   const closed = await simulationClosed();
   if (closed) return <ClosedView why={closed} />;
-  const { side } = await searchParams;
-  return simulationAgentsEnabled() ? <SimulationSides first={String(side)} /> : <SimulationView />;
+  const [{ side }, offer] = await Promise.all([searchParams, readPackOffer()]);
+  return (
+    <PackOfferProvider offer={offer}>
+      {simulationAgentsEnabled() ? <SimulationSides first={String(side)} /> : <SimulationView />}
+    </PackOfferProvider>
+  );
 }

@@ -20,6 +20,7 @@ import type {
   SimulationSetup,
 } from '@/lib/simulation/setup';
 import { promptBasis } from '@/lib/simulation/basis';
+import type { PackOffer } from '@/lib/simulation/packs';
 
 const actions = vi.hoisted(() => ({
   getSimulationSetup: vi.fn(),
@@ -94,10 +95,27 @@ vi.mock('@/stores/use-brand-store', () => ({
     }),
 }));
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <a href={href}>{children}</a>
+  Link: ({
+    href,
+    onClick,
+    children,
+  }: {
+    href: string;
+    onClick?: () => void;
+    children: React.ReactNode;
+  }) => (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.();
+      }}
+    >
+      {children}
+    </a>
   ),
 }));
+const { PackOfferProvider } = await import('./_packs');
 const { SimulationView } = await import('./_view');
 const { ClosedView, UsedUpCard } = await import('./_closed');
 const { PlanProvider } = await import('@/components/providers/plan-provider');
@@ -195,6 +213,7 @@ async function show({
   data = setup(),
   latest = null as SimulationRun | null,
   outcome = NO_RESULTS,
+  offer = null as PackOffer,
 } = {}) {
   actions.getSimulationSetup.mockResolvedValue({ ok: true, setup: data });
   actions.getSimulationRun.mockResolvedValue(latest);
@@ -205,7 +224,9 @@ async function show({
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <RoleProvider role={role}>
           <UpgradeDialogContext.Provider value={{ isLocked, openUpgrade } as never}>
-            <SimulationView />
+            <PackOfferProvider offer={offer}>
+              <SimulationView />
+            </PackOfferProvider>
           </UpgradeDialogContext.Provider>
         </RoleProvider>
       </NextIntlClientProvider>,
@@ -238,6 +259,7 @@ const text = () => container.textContent;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  sessionStorage.clear();
   actions.getSimulationBasis.mockResolvedValue({});
   actions.getSimulationWhatIf.mockResolvedValue(null);
   path.getAnswerPath.mockResolvedValue(null);
@@ -2501,4 +2523,74 @@ it('says a number given once is not the month’s, and until when it is open', a
   await show({ data: setup({ allowance }) });
   expect(text()).toContain('4 of 10 prompts used, 6 left. Open until January 24.');
   expect(text()).not.toContain('this month');
+});
+
+describe('simulation packs', () => {
+  const chosen = {
+    prompts: ['p1@', 'p2@'],
+    platforms: ['chatgpt-web'],
+    customers: 100,
+    personasOff: [],
+  };
+  const resetsAt = '2027-02-01T00:00:00Z';
+  const packs = { left: 40, until: '2027-12-03T00:00:00Z' };
+  const buy = () => container.querySelector<HTMLAnchorElement>('[data-slot="allowance"] a');
+
+  it('has a way to buy beside the number, for who can', async () => {
+    const data = setup({ allowance: { limit: 50, used: 20, left: 30, resetsAt } });
+    await show({ data });
+    expect(buy()).toBeNull();
+    await show({ data, offer: 'buy' });
+    expect(buy()!.textContent).toBe('Buy a pack');
+    expect(buy()!.getAttribute('href')).toContain('#simulation-packs');
+  });
+
+  it('says what packs hold and how many of a start come from them', async () => {
+    await show({
+      data: setup({ chosen, allowance: { limit: 50, used: 49, left: 41, resetsAt, packs } }),
+      latest: run({ status: 'failed' }),
+      offer: 'buy',
+    });
+    expect(text()).toContain('49 of 50');
+    expect(text()).toContain('40 more in your packs, until December 3, 2027.');
+    expect(text()).toContain('1 of these come from your packs.');
+  });
+
+  it('offers packs when it falls short, and comes back to the same step', async () => {
+    const view = {
+      data: setup({ chosen, allowance: { limit: 50, used: 49, left: 1, resetsAt } }),
+      latest: run({ status: 'failed' }),
+      offer: 'buy' as const,
+    };
+    await show(view);
+    expect(text()).toContain('You need 1 more. Buy a pack, or start with what you have.');
+    expect(buy()!.getAttribute('href')).toContain('need=1');
+    await act(async () => buy()!.click());
+
+    // Paid, and back: the last step, with both prompts still picked.
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    actions.startSimulation.mockResolvedValue({ ok: true, runId: 'r2' });
+    await show({
+      ...view,
+      data: setup({ allowance: { limit: 50, used: 49, left: 101, resetsAt, packs } }),
+      outcome: results([row('p1')]),
+    });
+    expect(sessionStorage).toHaveLength(0);
+    await begin();
+    expect(actions.startSimulation).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ prompts: expect.arrayContaining(['p1@', 'p2@']) }),
+    );
+  });
+
+  it('sends Starter to Growth', async () => {
+    await show({
+      data: setup({ chosen, allowance: { limit: 10, used: 10, left: 0, resetsAt } }),
+      latest: run({ status: 'failed' }),
+      offer: 'growth',
+    });
+    expect(buy()!.textContent).toBe('Move to Growth');
+    expect(text()).toContain("You've used all 10 prompts for this month. Move to Growth");
+  });
 });

@@ -29,11 +29,26 @@ import { AgentPromptStep, type TaskSource } from './_agents-prompts';
 import { AgentTaskStep, type Aim, type Conditions, type ShownTask } from './_agents-tasks';
 import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
+import type { Buying } from './_packs';
+import { forgetPlace, placeOf } from './_resume';
 import { CheckRow, StepNav } from './_setup-parts';
 import { TargetPageSetup } from './_target-page';
 
 const STEPS = ['pick', 'tasks', 'behaviours', 'start'] as const;
 type StepId = (typeof STEPS)[number];
+
+/** What it keeps of itself while packs are bought (_resume.ts). */
+interface KeptForm {
+  step: StepId;
+  source: TaskSource;
+  picked: string[];
+  ofPage: string[];
+  written: string;
+  edited: [string, string][];
+  said: Aim | null;
+  conditions: Conditions;
+  chosen: ChosenBehaviours;
+}
 
 /**
  * The AI agents' set-up, one step at a time: which prompts, the tasks made of
@@ -67,31 +82,48 @@ export function AgentSetupForm({
   const limit = agentRoom(setup);
   const shortText = useShortText(allowance);
 
+  /** Back from buying packs: as it was left. */
+  const [place] = useState(() => (handed.length ? null : placeOf(brandId, 'agents')));
+  const was = place?.form as KeptForm | undefined;
+  useEffect(forgetPlace, []);
+
   /** Of a page's prompts: as many as there is room for now. */
-  const [ofPage, setOfPage] = useState(handed);
-  const [fromPage, setFromPage] = useState(false);
-  const [step, setStep] = useState<StepId>(handed.length ? 'start' : 'pick');
-  const [source, setSource] = useState<TaskSource>(prompts.length ? 'own' : 'write');
-  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set(handed.slice(0, limit)));
-  const [written, setWritten] = useState('');
+  const [ofPage, setOfPage] = useState(was?.ofPage ?? handed);
+  const [fromPage, setFromPage] = useState(Boolean(place?.target));
+  const [step, setStep] = useState<StepId>(was?.step ?? (handed.length ? 'start' : 'pick'));
+  const [source, setSource] = useState<TaskSource>(
+    was?.source ?? (prompts.length ? 'own' : 'write'),
+  );
+  const [picked, setPicked] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        was
+          ? prompts.filter((p) => was.picked.includes(p.id)).map((p) => p.id)
+          : handed.slice(0, limit),
+      ),
+  );
+  const [written, setWritten] = useState(was?.written ?? '');
   /** The prompts worded so far, and what the person made of them. */
   const [worded, setWorded] = useState<ReadonlyMap<string, WordedTask>>(() => new Map());
   /** Those sent to be worded: asked once, also while an answer is on its way. */
-  const [sent, setSent] = useState<ReadonlySet<string>>(() => new Set(handed.slice(0, limit)));
-  const [edited, setEdited] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const [sent, setSent] = useState<ReadonlySet<string>>(() =>
+    step === 'pick' ? new Set() : picked,
+  );
+  const [edited, setEdited] = useState<ReadonlyMap<string, string>>(() => new Map(was?.edited));
   /** How far, once the person says it; until then a task written by hand has a guess. */
-  const [said, setSaid] = useState<Aim | null>(null);
+  const [said, setSaid] = useState<Aim | null>(was?.said ?? null);
   const [guess, setGuess] = useState<Aim>('find');
-  const [conditions, setConditions] = useState<Conditions>({
-    budget: '',
-    days: '',
-    place: '',
-    country: countries[0]?.code ?? '',
-  });
-  const [chosen, setChosen] = useState<ChosenBehaviours>(() => ({
-    choose: setup.behaviours.choose,
-    inform: setup.behaviours.inform,
-  }));
+  const [conditions, setConditions] = useState<Conditions>(
+    was?.conditions ?? {
+      budget: '',
+      days: '',
+      place: '',
+      country: countries[0]?.code ?? '',
+    },
+  );
+  const [chosen, setChosen] = useState<ChosenBehaviours>(
+    () => was?.chosen ?? { choose: setup.behaviours.choose, inform: setup.behaviours.inform },
+  );
   const [own, setOwn] = useState(setup.behaviours.own);
   const [failure, setFailure] = useState<AgentFailure | null>(null);
   const [wording, word] = useTransition();
@@ -197,6 +229,25 @@ export function AgentSetupForm({
     requestAnimationFrame(() => heading.current?.focus());
   };
 
+  const buying: Buying = {
+    brandId,
+    from: 'agents',
+    keep: () => ({
+      page: 'setup',
+      form: {
+        step,
+        source,
+        picked: [...picked],
+        ofPage,
+        written,
+        edited: [...edited],
+        said,
+        conditions,
+        chosen,
+      } satisfies KeptForm,
+    }),
+  };
+
   const go = guard(
     () => {
       const made = tasks.map(
@@ -270,6 +321,7 @@ export function AgentSetupForm({
         brandId={brandId}
         side="agents"
         allowance={allowance}
+        kept={place?.target}
         onBack={() => setFromPage(false)}
         onTracked={(ids) => {
           const first = ids.slice(0, limit);
@@ -420,7 +472,13 @@ export function AgentSetupForm({
             </p>
           )}
           {(step === 'pick' || step === 'start') && (
-            <AllowanceLine allowance={allowance} more={t('allowance')} className="w-full" />
+            <AllowanceLine
+              allowance={allowance}
+              more={t('allowance')}
+              count={count}
+              buying={buying}
+              className="w-full"
+            />
           )}
           {at > 0 && (
             <Button variant="outline" onClick={() => open(STEPS[at - 1])}>

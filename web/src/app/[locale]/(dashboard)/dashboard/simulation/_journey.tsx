@@ -49,6 +49,8 @@ import {
 } from './_answer-path';
 import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMoreButton } from './_ask-for-more';
+import { BuyPacks, usePackOffer, type Buying } from './_packs';
+import { forgetPlace, placeOf } from './_resume';
 import { Choice } from './_choice';
 import { FileMenu, useSimulationFiles } from './_files';
 import { JourneyPanel } from './_journey-panel';
@@ -175,6 +177,7 @@ export function JourneyView({
   return (
     <JourneyMap
       key={id}
+      promptId={id}
       brandId={brandId}
       journey={journey}
       picker={picker}
@@ -197,6 +200,7 @@ export function JourneyView({
 }
 
 function JourneyMap({
+  promptId,
   brandId,
   journey,
   picker,
@@ -205,6 +209,7 @@ function JourneyMap({
   onStarted,
   onTracked,
 }: {
+  promptId: string | null;
   brandId: string;
   journey: Journey;
   picker: ReactNode;
@@ -227,7 +232,12 @@ function JourneyMap({
   const { questions, standing, behind } = journey;
 
   const [filter, setFilter] = useState<JourneyFilter>('all');
-  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(
+    // Back from buying packs: what was ticked still is.
+    () => new Set(placeOf(brandId, 'people')?.ticked),
+  );
+  useEffect(forgetPlace, []);
+  const offer = usePackOffer();
   const [opened, setOpened] = useState<number | null>(null);
   /** The questions to confirm before a run. */
   const [asking, setAsking] = useState<JourneyQuestion[] | null>(null);
@@ -308,6 +318,11 @@ function JourneyMap({
 
   /** Why what is to be confirmed can't start; null when it can. */
   const short = asking && shortText(asking.length);
+  const buying: Buying = {
+    brandId,
+    from: 'people',
+    keep: () => ({ page: 'map', mapped: promptId, ticked: [...ticked] }),
+  };
   const count = countOf(questions);
   const known = count.strong + count.few + count.absent;
   const untracked = questions.filter((q) => stateOf(q) === 'untracked').length;
@@ -536,7 +551,11 @@ function JourneyMap({
                           {t('cancel')}
                         </Button>
                         {short ? (
-                          <AskForMoreButton brandId={brandId} />
+                          offer ? (
+                            <BuyPacks {...buying} need={asking.length - setup!.allowance!.left} />
+                          ) : (
+                            <AskForMoreButton brandId={brandId} />
+                          )
                         ) : (
                           <Button autoFocus disabled={starting} onClick={() => run(asking)}>
                             {tPage(starting ? 'starting' : 'start')}
@@ -573,7 +592,14 @@ function JourneyMap({
                       </div>
                     </div>
                   )}
-                  {(asking || toRun.length > 0) && <AllowanceLine allowance={setup?.allowance} />}
+                  {(asking || toRun.length > 0) && (
+                    <AllowanceLine
+                      allowance={setup?.allowance}
+                      count={(asking ?? toRun).length}
+                      // Short of them, the button is beside the question.
+                      {...(!(asking && short) && { buying })}
+                    />
+                  )}
                 </div>
               )}
             </div>

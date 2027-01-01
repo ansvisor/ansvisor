@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import { Lock } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
@@ -36,6 +36,8 @@ import { isStopped } from '@/lib/simulation/access';
 import { AllowanceLine, useShortText } from './_allowance';
 import { AskForMore } from './_ask-for-more';
 import { Choice } from './_choice';
+import type { Buying } from './_packs';
+import { forgetPlace, placeOf } from './_resume';
 import { ReaderTry } from './_reader-try';
 import { CheckRow, StepNav } from './_setup-parts';
 import { PersonaStep } from './_setup-personas';
@@ -46,6 +48,15 @@ const STEPS = ['prompts', 'platforms', 'personas', 'start'] as const;
 type StepId = (typeof STEPS)[number];
 /** Names shown of the personas picked, before "and 3 more". */
 const NAMES = 3;
+
+/** What it keeps of itself while packs are bought (_resume.ts). */
+interface KeptForm {
+  step: StepId;
+  source: PromptSource;
+  picked: string[];
+  platforms: string[];
+  off: string[];
+}
 
 /**
  * The set-up, one step at a time: which prompts, whose answers, which personas
@@ -97,24 +108,37 @@ export function SetupForm({
   const limit = roomOf(setup);
   const shortText = useShortText(allowance);
 
+  /** Back from buying packs: as it was left. */
+  const [place] = useState(() => (redo ? null : placeOf(brandId, 'people')));
+  const was = place?.form as KeptForm | undefined;
+  useEffect(forgetPlace, []);
+
   const [platforms, setPlatforms] = useState(() => {
+    if (was) return was.platforms;
     const readable = readablePlatforms(setup.platforms, prompts);
     const kept = chosen?.platforms.filter((id) => readable.includes(id)) ?? [];
     return kept.length ? kept : defaultPlatforms(readable);
   });
   const [source, setSource] = useState<PromptSource>(
-    redo || chosen?.prompts.length ? 'own' : 'suggested',
+    was?.source ?? (redo || chosen?.prompts.length ? 'own' : 'suggested'),
   );
   const [picked, setPicked] = useState<ReadonlySet<string>>(
-    () => new Set(redo ?? firstPick({ ...setup, limit }, platforms, again)),
+    () =>
+      new Set(
+        was
+          ? prompts.filter((p) => was.picked.includes(p.id)).map((p) => p.id)
+          : (redo ?? firstPick({ ...setup, limit }, platforms, again)),
+      ),
   );
   const [step, setStep] = useState<StepId>(
-    redo || (again && chosen && picked.size) ? 'start' : 'prompts',
+    was?.step ?? (redo || (again && chosen && picked.size) ? 'start' : 'prompts'),
   );
-  const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(chosen?.personasOff));
+  const [off, setOff] = useState<ReadonlySet<string>>(
+    () => new Set(was?.off ?? chosen?.personasOff),
+  );
   const [failure, setFailure] = useState<StartFailure | null>(null);
   /** The start from a page is open, in place of the steps. */
-  const [fromPage, setFromPage] = useState(false);
+  const [fromPage, setFromPage] = useState(Boolean(place?.target));
   const [fresh, setFresh] = useState<string[]>([]);
   const [starting, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -152,6 +176,21 @@ export function SetupForm({
     requestAnimationFrame(() => heading.current?.focus());
   };
 
+  const buying: Buying = {
+    brandId,
+    from: 'people',
+    keep: () => ({
+      page: 'new',
+      form: {
+        step,
+        source,
+        picked: [...picked],
+        platforms,
+        off: [...off],
+      } satisfies KeptForm,
+    }),
+  };
+
   const go = guard(
     () => {
       const choice: SimulationChoice = {
@@ -180,6 +219,7 @@ export function SetupForm({
         brandId={brandId}
         side="people"
         allowance={allowance}
+        kept={place?.target}
         onBack={() => setFromPage(false)}
         onTracked={(ids) => {
           setFresh(ids);
@@ -421,7 +461,12 @@ export function SetupForm({
             </p>
           )}
           {(step === 'prompts' || step === 'start') && (
-            <AllowanceLine allowance={allowance} className="w-full" />
+            <AllowanceLine
+              allowance={allowance}
+              count={kind === 'all' ? picked.size : count}
+              buying={buying}
+              className="w-full"
+            />
           )}
           {step === 'start' && kind !== 'all' && !blocked && (
             <p className="w-full text-[13px]">

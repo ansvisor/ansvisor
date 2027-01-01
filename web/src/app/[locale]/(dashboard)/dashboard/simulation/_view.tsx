@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { isClosed } from '@/lib/simulation/access';
 import { isUsedUp } from '@/lib/simulation/allowance';
 import { ClosedView, UsedUpCard } from './_closed';
+import { placeOf } from './_resume';
 import { CustomersView } from './_customers';
 import { HistoryView } from './_history';
 import { JourneyView } from './_journey';
@@ -83,6 +84,8 @@ export function SimulationView({
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [page, setPage] = useState<Page | null>(null);
+  /** Back from buying packs: where that was left. */
+  const kept = useMemo(() => placeOf(brandId, 'people'), [brandId]);
   /** The personas open on a new one. */
   const [creating, setCreating] = useState(false);
   // Kept here, so another tab and back finds the results as they were left.
@@ -165,7 +168,8 @@ export function SimulationView({
   const notDone = startable ? startable.prompts.filter((p) => !p.done).length : null;
   // Always the same tabs in the same place, whatever there is to show yet.
   const tabs = canManage ? TABS : TABS.filter((id) => id !== 'setup');
-  const open = page ?? (hasResults || !canManage ? 'summary' : 'new');
+  const back = shown && canManage ? (kept?.page as Page | undefined) : undefined;
+  const open = page ?? back ?? (hasResults || !canManage ? 'summary' : 'new');
   const tab = tabOf(open);
   const reader = startable?.reader ?? null;
   const pages: readonly Page[] =
@@ -294,7 +298,7 @@ export function SimulationView({
               <JourneyView
                 key={`${shown.brandId}:${shown.results?.run?.id}`}
                 brandId={shown.brandId}
-                picked={mapped}
+                picked={mapped ?? kept?.mapped ?? null}
                 onPick={setMapped}
                 setup={startable}
                 live={live}

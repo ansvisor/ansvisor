@@ -36,6 +36,7 @@ import { cn } from '@/lib/utils';
 import { SuggestionPicksDialog, type PickTab } from '../prompts/_suggestion-picks';
 import { useSourceName } from './_basis';
 import { Choice } from './_choice';
+import { BuyPacks, usePackOffer, type Buying } from './_packs';
 import { PickedBar, StepNav } from './_setup-parts';
 
 const NO_PICKS: SuggestionPicks = { categories: [], products: [], pages: [] };
@@ -43,6 +44,17 @@ const NO_PICKS: SuggestionPicks = { categories: [], products: [], pages: [] };
 const ROWS = 12;
 const STEPS = ['page', 'prompts', 'track', 'last'] as const;
 type StepId = (typeof STEPS)[number];
+
+/** What it keeps of itself while packs are bought (_resume.ts). */
+interface KeptTarget {
+  step: StepId;
+  address: string;
+  page: TargetPage | null;
+  count: PageCount;
+  found: { prompts: PagePrompt[]; asked: number } | null;
+  off: number[];
+  quota: LocationQuota | null;
+}
 
 /** Opens the start from a page, among the other ways to pick prompts. */
 export function StartFromPage({ onOpen }: { onOpen: () => void }) {
@@ -66,6 +78,7 @@ export function TargetPageSetup({
   brandId,
   side,
   allowance,
+  kept: place,
   onBack,
   onTracked,
   onAgents,
@@ -73,6 +86,8 @@ export function TargetPageSetup({
   brandId: string;
   side: 'people' | 'agents';
   allowance: SimulationAllowance | null | undefined;
+  /** As it was left, back from buying packs. */
+  kept?: unknown;
   onBack: () => void;
   /** The prompts tracked now, those with a basis first. */
   onTracked: (ids: string[]) => void;
@@ -94,16 +109,17 @@ export function TargetPageSetup({
   const addressId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const [step, setStep] = useState<StepId>('page');
-  const [address, setAddress] = useState('');
+  const was = place as KeptTarget | undefined;
+  const [step, setStep] = useState<StepId>(was?.step ?? 'page');
+  const [address, setAddress] = useState(was?.address ?? '');
   const [picker, setPicker] = useState<PickTab[] | null>(null);
-  const [page, setPage] = useState<TargetPage | null>(null);
-  const [count, setCount] = useState<PageCount>(10);
+  const [page, setPage] = useState<TargetPage | null>(was?.page ?? null);
+  const [count, setCount] = useState<PageCount>(was?.count ?? 10);
   /** What was found, and how many were asked for; null before. */
-  const [found, setFound] = useState<{ prompts: PagePrompt[]; asked: number } | null>(null);
-  const [off, setOff] = useState<ReadonlySet<number>>(new Set());
+  const [found, setFound] = useState<KeptTarget['found']>(was?.found ?? null);
+  const [off, setOff] = useState<ReadonlySet<number>>(() => new Set(was?.off));
   const [all, setAll] = useState(false);
-  const [quota, setQuota] = useState<LocationQuota | null>(null);
+  const [quota, setQuota] = useState<LocationQuota | null>(was?.quota ?? null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ ids: string[]; now: boolean } | null>(null);
   const [reading, read] = useTransition();
@@ -258,7 +274,16 @@ export function TargetPageSetup({
       : step === 'track' && !fits
         ? t('track.noSpot')
         : null;
-  const left = allowance?.limit ? allowance.left : null;
+  const left = allowance?.limit || allowance?.packs ? allowance.left : null;
+  const offer = usePackOffer();
+  const buying: Buying = {
+    brandId,
+    from: side,
+    keep: () => ({
+      page: side === 'people' ? 'new' : 'setup',
+      target: { step, address, page, count, found, off: [...off], quota } satisfies KeptTarget,
+    }),
+  };
 
   let shown = all ? prompts.length : ROWS;
   const groups = [true, false].map((asked) => {
@@ -500,14 +525,19 @@ export function TargetPageSetup({
           )}
 
           {step === 'last' && !done && (
-            <div className="rounded-lg bg-muted px-3 py-2">
-              {left !== null && (
-                <p className="font-medium">{t('answers.uses', { count: fits, left })}</p>
-              )}
-              <p className="text-[13px] text-muted-foreground">
-                {left !== null && left < fits && `${t('answers.short', { left })} `}
-                {t('answers.later')}
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-muted px-3 py-2">
+              <div className="min-w-0 flex-[1_1_14rem]">
+                {left !== null && (
+                  <p className="font-medium">{t('answers.uses', { count: fits, left })}</p>
+                )}
+                <p className="text-[13px] text-muted-foreground">
+                  {left !== null &&
+                    left < fits &&
+                    `${offer === 'buy' ? tPeople('packs.short', { count: fits - left }) : t('answers.short', { left })} `}
+                  {t('answers.later')}
+                </p>
+              </div>
+              {left !== null && <BuyPacks {...buying} need={Math.max(0, fits - left)} />}
             </div>
           )}
           {done && side === 'people' && (

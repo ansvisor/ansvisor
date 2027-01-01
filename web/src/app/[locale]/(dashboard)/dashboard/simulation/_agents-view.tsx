@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import { AgentResultsView } from './_agents-results';
 import { AgentRunCard } from './_agents-run-card';
 import { AgentSetupForm } from './_agents-setup';
 import { ClosedView, UsedUpCard } from './_closed';
+import { placeOf } from './_resume';
 
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
@@ -59,6 +60,8 @@ export function AgentsView({
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab | null>(handed.length ? 'setup' : null);
   const [waiting, setWaiting] = useState(handed);
+  /** Back from buying packs: where that was left. */
+  const kept = useMemo(() => placeOf(brandId, 'agents'), [brandId]);
   const [runFailed, setRunFailed] = useState(false);
   /** The task another run opens with. */
   const [task, setTask] = useState<string | null>(null);
@@ -128,7 +131,7 @@ export function AgentsView({
   const setup = shown?.setup ?? null;
   const usedUp = !live && isUsedUp(setup?.allowance);
   const results = shown?.results ?? null;
-  const first = canManage && !results ? 'setup' : 'results';
+  const first = canManage && (!results || (shown && kept)) ? 'setup' : 'results';
   const open = tab && (canManage || tab !== 'setup') ? tab : first;
   // Who can't set it up sees no tabs before there is a result.
   const tabs = canManage ? TABS : results ? TABS.filter((id) => id !== 'setup') : [];
