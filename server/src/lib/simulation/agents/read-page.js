@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { lowestPrice } from '../../brand-facts.js';
 import { askModel, flat, readModelId } from '../ask-model.js';
 import { onPage } from '../page-facts.js';
 
@@ -28,7 +29,7 @@ import { onPage } from '../page-facts.js';
  */
 
 /** Raise it when the reader changes what it finds: a page is then read again the same day. */
-export const AGENT_PAGE_VERSION = 4;
+export const AGENT_PAGE_VERSION = 5;
 /** Tasks in one call. */
 export const MOST_TASKS = 4;
 /** Product details kept: more say no more. */
@@ -132,9 +133,12 @@ function chooseFacts(got, ask, check) {
     if (facts[key] !== null) quotes[key] = found.slice(0, MAX_QUOTE);
   };
   keep('fits', got.fits.quote, YES_NO[got.fits.answer]);
-  const { amount, currency } = got.price;
-  const right = amount > 0 && currency.trim().toUpperCase() === ask.currency;
-  keep('price', got.price.quote, right && hasNumber(got.price.quote, amount) ? amount : null);
+  const { amount, quote: priced } = got.price;
+  const currency = got.price.currency.trim().toUpperCase();
+  const right = currency === ask.currency && hasNumber(priced, amount);
+  // One over the task's budget is often quoted but left at 0: its words have it.
+  const inWords = !currency || currency === ask.currency ? lowestPrice(priced, ask.currency) : null;
+  keep('price', priced, amount > 0 ? (right ? amount : null) : inWords);
   keep('speed', got.time.quote, got.time.days >= 0 ? got.time.days : null);
   const { value, outOf } = got.rating;
   const rated = value > 0 && outOf >= value && hasNumber(got.rating.quote, value);
