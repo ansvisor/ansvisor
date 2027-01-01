@@ -91,7 +91,11 @@ const result = {
     names: null,
   },
   examples: null,
-  changes: [{ change: 'price', more: 30, effect: 'high' }],
+  changes: [
+    { change: 'price', more: 30, together: 30, effect: 'high' },
+    { change: 'rating', more: 0, together: 0, effect: 'low' },
+  ],
+  overBudget: null,
 };
 const setup = (over: object = {}) => ({
   limit: 20,
@@ -100,6 +104,7 @@ const setup = (over: object = {}) => ({
   behaviours: { choose: ['cheapest'], inform: ['short'], own: [], most: 10 },
   run: null,
   allowance: { limit: 20, used: 15, left: 5, resetsAt: '2027-01-12T00:00:00Z' },
+  pausedUntil: null,
   ...over,
 });
 const api = vi.fn();
@@ -174,6 +179,27 @@ it('tells one task in words, what isn’t found apart from what is', async () =>
   });
   expect(read).not.toHaveProperty('what_if');
   expect(api).toHaveBeenCalledTimes(1);
+});
+
+it('says what no words on the page would change, and keeps the price apart from the advice', async () => {
+  const [own, ...others] = result.companies;
+  answers[TASK] = [
+    200,
+    {
+      ...result,
+      task: { ...result.task, budget: 22 },
+      companies: [{ ...own, facts: { fits: true, price: 24 } }, ...others],
+      changes: [],
+      overBudget: { price: 24, budget: 22 },
+    },
+  ];
+  const read = await sim.getAgentTaskFor(auth, { brandId: BRAND, taskId: TASK });
+  expect(read).toMatchObject({
+    conditions_not_met: ['Your price is 24 EUR, the budget is 22 EUR.'],
+    suggestions: [],
+    no_suggestions: 'Nothing you could write on your page would change this result.',
+    price_over_budget: { price: 24, budget: 22, currency: 'EUR' },
+  });
 });
 
 it('tries changes without starting anything, and says which were not open', async () => {
@@ -289,4 +315,14 @@ it('are on the list only with both switches on, and in the guide', async () => {
   );
   for (const name of NAMES) expect(guide).toContain(`| \`${name}\` |`);
   expect(guide).toContain('| `run_ai_agents` | no | no | yes |');
+});
+
+it('gives no code while too many tasks without a result keep new ones back', async () => {
+  answers.setup = [200, setup({ pausedUntil: '2027-01-12T10:00:00Z' })];
+  const asked = await sim.runAgentsFor(auth, {
+    brandId: BRAND,
+    tasks: [{ promptId: P1, kind: 'choose', text: 'Order boots' }],
+  });
+  expect(asked).toMatchObject({ started: false, message: expect.stringContaining('2027-01-12') });
+  expect(asked).not.toHaveProperty('confirmation_code');
 });

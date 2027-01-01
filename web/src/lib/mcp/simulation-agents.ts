@@ -4,21 +4,23 @@ import {
   comparedOn,
   comparedWith,
   sitesToBeOn,
+  suggestedOf,
   wayOf,
   whoChosen,
   type AgentResult,
   type AgentResults,
   type AgentWhatIf,
-  type ChangeKey,
+  type TryKey,
 } from '@/lib/simulation/agent-results';
 import {
   behaviourWords,
   changePage,
-  changeWords,
   conditionsText,
   factLabel,
   factText,
   noResultText,
+  suggestionWords,
+  unmetText,
   type Numbers,
 } from '@/lib/simulation/agent-words';
 import { TRIES, type AgentRun, type AgentSetup, type AgentTask } from '@/lib/simulation/agents';
@@ -109,7 +111,7 @@ function pageSays(result: AgentResult, company: AgentResult['companies'][number]
 /** One task: whom the tries chose, where the brand was lost, and what to change; with `changes`, those tried. */
 export async function getAgentTaskFor(
   auth: McpAuthContext,
-  { brandId, taskId, changes = [] }: { brandId: string; taskId: string; changes?: ChangeKey[] },
+  { brandId, taskId, changes = [] }: { brandId: string; taskId: string; changes?: TryKey[] },
 ) {
   if (!(await mayUse(auth, brandId))) return null;
   const path = `results/${encodeURIComponent(taskId)}`;
@@ -184,17 +186,27 @@ export async function getAgentTaskFor(
       url: company.url,
       ...pageSays(result, company),
     })),
-    suggestions:
-      result.changes?.map(({ change, effect }) => {
-        const { verb, title, why } = changeWords(t, result, change);
-        return {
-          change,
-          do: `${verb}: ${title}`,
-          why,
-          page: changePage(result, change),
-          likely_effect: EFFECTS[effect],
-        };
-      }) ?? 'Made by an older version: simulate the task again to see them.',
+    // What stays in the way whatever the page says, with both numbers.
+    conditions_not_met: unmetText(t, numbers, result),
+    suggestions: result.changes
+      ? suggestedOf(result).map((one) => {
+          const { verb, title, why } = suggestionWords(t, result, one);
+          return {
+            change: one.change,
+            do: `${verb}: ${title}`,
+            why,
+            page: changePage(result, one.change),
+            likely_effect: EFFECTS[one.effect],
+          };
+        })
+      : 'Made by an older version: simulate the task again to see them.',
+    ...(result.changes &&
+      !suggestedOf(result).length && {
+        no_suggestions: t('aiAgents.results.suggestions.empty'),
+      }),
+    ...(result.overBudget && {
+      price_over_budget: { ...result.overBudget, currency: result.task.currency },
+    }),
     ...(inform && {
       sites_to_be_on: sitesToBeOn(result).map(({ company, times }) => ({
         name: company.name,
@@ -220,6 +232,8 @@ export const AGENT_REFUSALS: Record<string, string> = {
   limit: 'The workspace has fewer left than this uses. Nothing started.',
   invalid: 'A task, its prompt or its country is not valid for this brand. Nothing started.',
   search: 'No web search is set up on this server, so the agents have nothing to research with.',
+  monthly_limit:
+    'Too many tasks gave no result in the last 30 days. New ones start again once the older are 30 days old.',
   daily_limit: 'Too many tasks gave no result today. Try again tomorrow.',
   own_key: "The workspace's own AI key doesn't work. An admin can check it. Nothing started.",
   spending_limit: "The workspace's own AI key reached its monthly limit. Nothing started.",
@@ -263,6 +277,8 @@ export async function runAgentsFor(
   const setup = await read<AgentSetup>(auth, brandId, 'setup', SIDE);
   const refuse = (message: string) => ({ started: false as const, message });
   if (isUsedUp(setup.allowance)) return refuse(CLOSED_MESSAGE.used_up);
+  if (setup.pausedUntil)
+    return refuse(`${AGENT_REFUSALS.monthly_limit} That is on ${setup.pausedUntil.slice(0, 10)}.`);
   const wrong = wrongTasks(setup, tasks);
   if (wrong) return refuse(wrong);
 

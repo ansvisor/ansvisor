@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { McpAuthContext } from '@/lib/mcp-auth';
-import type { ChangeKey } from '@/lib/simulation/agent-results';
+import type { TryKey } from '@/lib/simulation/agent-results';
 import { GOALS, MAX_TASK, type AgentTask } from '@/lib/simulation/agents';
 import { simulationAgentsEnabled } from '@/lib/simulation/flag';
 import { contentUuid } from './content-schemas';
@@ -29,14 +29,15 @@ const CHANGES = [
   'steps',
   'expert',
   'visual',
-] as const satisfies readonly ChangeKey[];
+  'budget',
+] as const satisfies readonly TryKey[];
 
 export const changesInput = z
   .array(z.enum(CHANGES))
   .max(CHANGES.length)
   .optional()
   .describe(
-    "Try these of the task's `suggestions` (their `change`) as if they were done: the same tries again. Nothing is searched or used.",
+    "Try these of the task's `suggestions` (their `change`) as if they were done: the same tries again. `budget` only where `price_over_budget` is there: as if the price were the budget. That is a try: never advise a lower price. Nothing is searched or used.",
   );
 
 /** One task of a start, for MCP and Chat alike. */
