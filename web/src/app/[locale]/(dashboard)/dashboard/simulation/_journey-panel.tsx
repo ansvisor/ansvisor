@@ -16,7 +16,8 @@ import {
 } from '@/lib/simulation/journey';
 import { stateText } from '@/lib/simulation/journey-file';
 import { orderPlatforms } from '@/lib/simulation/setup';
-import { Chip, STATE_TONES } from './_answer-path';
+import { STATE_TONES } from './_answer-path';
+import { Chip } from './_result-parts';
 
 /** Why there is nothing to say of a question's answers. */
 const NOTHING: Partial<Record<QuestionState, 'untracked' | 'first' | 'waiting' | 'noAnswers'>> = {

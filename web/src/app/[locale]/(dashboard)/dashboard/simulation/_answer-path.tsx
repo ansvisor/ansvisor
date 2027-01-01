@@ -43,7 +43,7 @@ import { pageSteps } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FileMenu, useSimulationFiles } from './_files';
-import { ResultCard, usePercent } from './_result-parts';
+import { ResultCard, usePercent, Chip, type ChipTone } from './_result-parts';
 import { useTrackQuestions } from './_track-questions';
 
 // Loads only when a draft is started.
@@ -53,20 +53,6 @@ const NewContentDialog = dynamic(
 );
 
 const OUTREACH = '/dashboard/citations?list=outreach';
-
-const TONES = {
-  good: 'bg-green-100 text-green-900 dark:bg-green-950/60 dark:text-green-200',
-  some: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
-  bad: 'bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-200',
-  none: 'bg-muted text-muted-foreground',
-};
-export function Chip({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
-  return (
-    <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[13px]', TONES[tone])}>
-      {children}
-    </span>
-  );
-}
 
 export interface PathRead {
   /** Undefined while it is read, null when it can't be. */
@@ -322,7 +308,7 @@ function Row({
 }
 
 /** A question's state in color; anything not known yet has none. */
-export const STATE_TONES: Record<QuestionState, keyof typeof TONES> = {
+export const STATE_TONES: Record<QuestionState, ChipTone> = {
   strong: 'good',
   few: 'some',
   absent: 'bad',
@@ -404,7 +390,7 @@ function Questions({
   );
 }
 
-const PLACE_TONES: Record<PathSearch['place'], keyof typeof TONES> = {
+const PLACE_TONES: Record<PathSearch['place'], ChipTone> = {
   here: 'good',
   elsewhere: 'some',
   absent: 'bad',

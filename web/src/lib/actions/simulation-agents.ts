@@ -11,7 +11,12 @@ import type {
   OwnBehaviour,
   WordedTask,
 } from '@/lib/simulation/agents';
-import type { AgentResult, AgentResults } from '@/lib/simulation/agent-results';
+import type {
+  AgentResult,
+  AgentResults,
+  AgentWhatIf,
+  ChangeKey,
+} from '@/lib/simulation/agent-results';
 import { callSimulationApi, type ApiMethod } from '@/lib/simulation/call-api';
 import { assertWritable } from '@/lib/subscription-guard';
 
@@ -138,6 +143,24 @@ export async function getAgentResults(
 /** One task's result. Throws when it can't be read. */
 export async function getAgentResult(brandId: string, id: string): Promise<AgentResult> {
   const read = await callApi<AgentResult>(brandId, `results/${encodeURIComponent(id)}`, 'GET');
+  if (!read.ok) throw new Error(read.failure);
+  return read.data;
+}
+
+/**
+ * The same tries with these changes made on the brand's side. Nothing is
+ * searched or used. Throws when it can't be worked out.
+ */
+export async function tryAgentChanges(
+  brandId: string,
+  id: string,
+  changes: ChangeKey[],
+): Promise<AgentWhatIf> {
+  const read = await callApi<AgentWhatIf>(
+    brandId,
+    `results/${encodeURIComponent(id)}/what-if?on=${encodeURIComponent(changes.join(','))}`,
+    'GET',
+  );
   if (!read.ok) throw new Error(read.failure);
   return read.data;
 }

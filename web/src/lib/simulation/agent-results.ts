@@ -131,6 +131,8 @@ export interface AgentResult {
   behaviours: RunBehaviour[];
   /** Null without tries. */
   outcome: AgentOutcome | null;
+  /** What the brand could change, the most effect first; null for a result of older rules. */
+  changes: AgentChange[] | null;
 }
 
 /** Those with words of their own, in the order they are shown after the brand. */
@@ -145,7 +147,13 @@ function ranked(companies: AgentCompany[], count: (c: AgentCompany) => number) {
 }
 
 /** Whom the tries chose: the brand, the next few, the rest together, nobody. */
-export function whoChosen({ companies, outcome }: AgentResult) {
+export function whoChosen({
+  companies,
+  outcome,
+}: {
+  companies: AgentCompany[];
+  outcome: Pick<AgentOutcome, 'chosen' | 'nobody'> | null;
+}) {
   const count = (c: AgentCompany) => outcome?.chosen[c.id] ?? 0;
   const [own, ...others] = ranked(companies, count);
   return {
@@ -229,3 +237,41 @@ export const weakestFirst = (tasks: readonly AgentTaskRow[]) =>
       (a.named ?? 0) - (b.named ?? 0) ||
       (b.rival?.chosen ?? 0) - (a.rival?.chosen ?? 0),
   );
+
+/** What can be changed on the brand's side: only what wasn't found there. */
+export type ChangeKey = 'found' | 'open' | FactKey;
+export type ChangeEffect = 'high' | 'some' | 'low';
+/** The server's effects as the chips word them. */
+export const EFFECTS = { high: 'high', some: 'medium', low: 'low' } as const;
+
+export interface AgentChange {
+  change: ChangeKey;
+  /** How many more of the 100 tries it alone would bring. An estimate. */
+  more: number;
+  effect: ChangeEffect;
+}
+
+interface WhatIfSums {
+  chosen: number;
+  /** For a question: answers with the brand's name in them. */
+  named: number | null;
+  /** By company. */
+  sums: Record<string, number>;
+  nobody: number;
+}
+export interface AgentWhatIf {
+  /** The changes made; those not open are left out. */
+  on: ChangeKey[];
+  before: WhatIfSums;
+  after: WhatIfSums;
+}
+
+/** For a question: the sites to be on, as the agents used them most. */
+export const sitesToBeOn = ({ kind, companies, outcome }: AgentResult) =>
+  kind === 'inform'
+    ? companies
+        .filter((c) => ['guide', 'video', 'forum', 'list'].includes(c.type))
+        .map((company) => ({ company, times: outcome?.chosen[company.id] ?? 0 }))
+        .filter((s) => s.times > 0)
+        .sort((a, b) => b.times - a.times)
+    : [];

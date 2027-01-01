@@ -1,7 +1,7 @@
 ---
 title: See whether AI agents would choose you
 route: /dashboard/simulation
-keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found]
+keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel]
 synonyms: [would an ai agent pick us, agents that shop, agentic shopping, autonomous agents, agent mode]
 plan: all
 updated: 2027-01-01
@@ -66,3 +66,20 @@ A task without a result says why, and isn't counted.
 **Whose name stays in mind?** shows whose name the answers write. A page can be used without its name being written, so the two are counted apart.
 
 **Do they look you up later?** shows averages from a study, not your result. To see whether it happens to you, look at the searches for your name in Search Console, and at **AI Traffic** for the visits.
+
+## What should I change?
+Open **Suggestions** under **Results**. It lists what wasn't found on your page, or kept agents from it. What is likely to change the most comes first.
+
+- Add only what is true. We don't suggest a lower price or a faster delivery, only saying what you already have.
+- **Create action** puts a suggestion in the Action Center. Admins and managers can do this.
+- For a question you also see the sites agents used the most, so you can be on them.
+
+If agents can't open your page, start there: **Site Audit** checks your pages.
+
+## What if I fixed it?
+Open **What if?** and tick what you would change. The same tries are made again with only your ticks changed, and you see the numbers now and then.
+
+Nothing new is searched and your allowance stays the same. It is an estimate, not a promise: other sites change too, and AI agents don't always decide alike.
+
+## Can I download it?
+Yes. **Download all** makes an Excel file of the simulation you have open: every task, what was found on each page, and the suggestions.

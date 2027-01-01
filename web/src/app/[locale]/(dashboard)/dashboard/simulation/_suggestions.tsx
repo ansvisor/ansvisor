@@ -16,8 +16,7 @@ import {
   type Suggestion,
 } from '@/lib/simulation/suggestions';
 import { jobPrompts, jobSteps, jobText, type SimulationText } from '@/lib/simulation/words';
-import { Chip } from './_answer-path';
-import { ResultCard } from './_result-parts';
+import { Chip, ResultCard } from './_result-parts';
 
 const TONES: Record<JobEffect, 'good' | 'some' | 'none'> = {
   high: 'good',

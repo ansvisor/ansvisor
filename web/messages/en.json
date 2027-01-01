@@ -25287,6 +25287,74 @@
           "title": "All tasks",
           "help": "Where you are chosen least comes first.",
           "rival": "Chosen most besides you: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "To be chosen by agents",
+            "inform": "To be the source and be remembered"
+          },
+          "help": "What is likely to change the most comes first. Add only what is true.",
+          "add": "Create action",
+          "addOne": "Create action: {name}",
+          "empty": "Nothing to add was found for this task.",
+          "older": "This result was made by an older version. Simulate the task again to see what to change.",
+          "see": "See suggestions"
+        },
+        "changes": {
+          "open": "Let agents open your page",
+          "found": "A page for the search “{query}”",
+          "name": "Your name or product in the answer itself",
+          "fits": {
+            "choose": "That you offer exactly this",
+            "inform": "The answer to the question"
+          },
+          "price": "The price",
+          "speed": "The delivery time",
+          "slot": "The nearest free day",
+          "place": "That you serve {place}",
+          "features": "The product's details",
+          "rating": "Ratings and reviews",
+          "returns": "Return or guarantee terms",
+          "short": "A short answer in the first lines",
+          "steps": "Steps in order",
+          "expert": "Who wrote it, and their experience",
+          "visual": "A picture or a video"
+        },
+        "why": {
+          "name": "The page can be used without your name being written.",
+          "missing": "Agents couldn't find it on your page."
+        },
+        "sites": {
+          "title": "Be on these sites",
+          "help": "Agents used them the most for this question.",
+          "count": "The source in {count, number} of {tries, number} tries"
+        },
+        "audit": {
+          "title": "Can agents open your pages?",
+          "text": "Site Audit checks whether AI bots can open and read them."
+        },
+        "whatIf": {
+          "title": "What if you fixed it?",
+          "help": "Tick what you would change. The same tries are made again with only your ticks changed.",
+          "choose": "Chose you, in {tries, number} tries",
+          "inform": "Used you as the source, in {tries, number} tries",
+          "named": "Answers that name you",
+          "estimate": "This is an estimate, not a promise. Nothing new is searched and your allowance stays the same."
+        },
+        "file": {
+          "hint": "Every task, what was found on each page, and the suggestions.",
+          "kind": "Kind",
+          "conditions": "Conditions",
+          "rival": "Chosen most besides you",
+          "rivalTries": "Tries that chose it",
+          "name": "Company or site",
+          "type": "Type",
+          "page": "Page",
+          "pages": "Pages",
+          "tries": "Tries that chose it",
+          "what": "What to do",
+          "why": "Why",
+          "effect": "Likely effect"
         }
       }
     }

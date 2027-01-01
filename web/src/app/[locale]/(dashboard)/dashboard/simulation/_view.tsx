@@ -35,6 +35,7 @@ import { CustomersView } from './_customers';
 import { HistoryView } from './_history';
 import { JourneyView } from './_journey';
 import { ResultsView } from './_results';
+import { PageTabs } from './_page-tabs';
 import { ReaderView } from './_reader';
 import { RunCard } from './_run-card';
 import { SetupForm } from './_setup-form';
@@ -226,31 +227,16 @@ export function SimulationView({ switcher }: { switcher?: ReactNode } = {}) {
         </nav>
       )}
       {shown && (canManage || hasResults) && pages.length > 1 && (
-        <nav
-          aria-label={t(`tabs.${tab}`)}
-          className="flex flex-wrap gap-x-5 gap-y-1 border-b text-sm"
-        >
-          {pages.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={open === id ? 'page' : undefined}
-              onClick={() => {
-                goTo(id);
-                // Its own page, not what was opened over it.
-                setPlace((was) => ({ ...was, topic: null, open: null, path: null, all: false }));
-              }}
-              className={cn(
-                '-mb-px cursor-pointer border-b-2 pb-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                open === id
-                  ? 'border-gold font-medium text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(`tabs.${id}`)}
-            </button>
-          ))}
-        </nav>
+        <PageTabs
+          label={t(`tabs.${tab}`)}
+          pages={pages.map((id) => ({ id, name: t(`tabs.${id}`) }))}
+          open={open}
+          onOpen={(id) => {
+            goTo(id);
+            // Its own page, not what was opened over it.
+            setPlace((was) => ({ ...was, topic: null, open: null, path: null, all: false }));
+          }}
+        />
       )}
       <div className={cn('space-y-4', tab === 'setup' && 'max-w-3xl')}>
         {!shown ? (

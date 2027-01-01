@@ -42,7 +42,6 @@ import { cn } from '@/lib/utils';
 import { isStopped } from '@/lib/simulation/access';
 import {
   AnswerPathView,
-  Chip,
   STATE_TONES,
   useAnswerPath,
   useMissedText,
@@ -54,7 +53,7 @@ import { Choice } from './_choice';
 import { FileMenu, useSimulationFiles } from './_files';
 import { JourneyPanel } from './_journey-panel';
 import { PromptPicker } from './_prompt-picker';
-import { ResultCard } from './_result-parts';
+import { Chip, ResultCard } from './_result-parts';
 import { useTrackQuestions } from './_track-questions';
 
 /** The part of the map's question the path screen asks about. */

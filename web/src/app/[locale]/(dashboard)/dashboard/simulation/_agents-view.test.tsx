@@ -18,6 +18,10 @@ const actions = vi.hoisted(() => ({
   startAgents: vi.fn(),
 }));
 vi.mock('@/lib/actions/simulation-agents', () => actions);
+vi.mock('@/components/action-center/new-action-sheet', () => ({ NewActionSheet: () => null }));
+vi.mock('@/lib/actions/team', () => ({ listBrandMembers: async () => [] }));
+vi.mock('@/lib/actions/white-label', () => ({ getReportBranding: async () => null }));
+vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: () => {} }));
 vi.mock('@/lib/actions/purchase-requests', () => ({}));
 vi.mock('./_view', () => ({
   SimulationView: ({ switcher }: { switcher: React.ReactNode }) => <div>People side{switcher}</div>,
@@ -26,7 +30,7 @@ vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (pick: (s: object) => unknown) => pick({ activeBrandId: 'b1' }),
+  useBrandStore: (pick: (s: object) => unknown) => pick({ activeBrandId: 'b1', brands: [] }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (

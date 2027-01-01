@@ -25306,6 +25306,74 @@
           "title": "Todas las tareas",
           "help": "Primero, donde menos le eligen.",
           "rival": "El más elegido aparte de usted: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Para que los agentes le elijan",
+            "inform": "Para ser la fuente y que le recuerden"
+          },
+          "help": "Primero, lo que probablemente más cambie. Añada solo lo que sea cierto.",
+          "add": "Crear acción",
+          "addOne": "Crear acción: {name}",
+          "empty": "No se encontró nada que añadir para esta tarea.",
+          "older": "Este resultado se hizo con una versión anterior. Simule la tarea de nuevo para ver qué cambiar.",
+          "see": "Ver sugerencias"
+        },
+        "changes": {
+          "open": "Que los agentes puedan abrir su página",
+          "found": "Una página para la búsqueda «{query}»",
+          "name": "Su nombre o producto en la propia respuesta",
+          "fits": {
+            "choose": "Que usted ofrece exactamente esto",
+            "inform": "La respuesta a la pregunta"
+          },
+          "price": "El precio",
+          "speed": "El plazo de entrega",
+          "slot": "El próximo día libre",
+          "place": "Que atiende en {place}",
+          "features": "Los detalles del producto",
+          "rating": "Valoraciones y reseñas",
+          "returns": "Condiciones de devolución o garantía",
+          "short": "Una respuesta corta en las primeras líneas",
+          "steps": "Los pasos en orden",
+          "expert": "Quién lo escribió y su experiencia",
+          "visual": "Una imagen o un vídeo"
+        },
+        "why": {
+          "name": "Se puede usar la página sin escribir su nombre.",
+          "missing": "Los agentes no lo encontraron en su página."
+        },
+        "sites": {
+          "title": "Esté en estos sitios",
+          "help": "Son los que más usaron los agentes para esta pregunta.",
+          "count": "La fuente en {count, number} de {tries, number} intentos"
+        },
+        "audit": {
+          "title": "¿Pueden los agentes abrir sus páginas?",
+          "text": "La auditoría del sitio comprueba si los bots de IA pueden abrirlas y leerlas."
+        },
+        "whatIf": {
+          "title": "¿Y si lo corrigiera?",
+          "help": "Marque lo que cambiaría. Se repiten los mismos intentos y solo cambia lo que marque.",
+          "choose": "Le eligieron, en {tries, number} intentos",
+          "inform": "Le usaron como fuente, en {tries, number} intentos",
+          "named": "Respuestas que le nombran",
+          "estimate": "Es una estimación, no una promesa. No se busca nada nuevo y su cupo no cambia."
+        },
+        "file": {
+          "hint": "Cada tarea, lo encontrado en cada página y las sugerencias.",
+          "kind": "Clase",
+          "conditions": "Condiciones",
+          "rival": "El más elegido aparte de usted",
+          "rivalTries": "Intentos que lo eligieron",
+          "name": "Empresa o sitio",
+          "type": "Tipo",
+          "page": "Página",
+          "pages": "Páginas",
+          "tries": "Intentos que lo eligieron",
+          "what": "Qué hacer",
+          "why": "Por qué",
+          "effect": "Efecto probable"
         }
       }
     }

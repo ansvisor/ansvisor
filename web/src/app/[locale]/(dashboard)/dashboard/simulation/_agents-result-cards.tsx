@@ -14,10 +14,18 @@ import {
   whoChosen,
   whoNamed,
   type AgentCompany,
+  type AgentOutcome,
   type AgentResult,
   type AgentTaskRow,
   type FactKey,
 } from '@/lib/simulation/agent-results';
+import {
+  conditionsText,
+  factLabel,
+  factText,
+  noResultText,
+  type Numbers,
+} from '@/lib/simulation/agent-words';
 import { cn } from '@/lib/utils';
 import { Line, ResultCard, TableOrList, WHO_COLORS, WholeBar } from './_result-parts';
 
@@ -33,28 +41,53 @@ function useName() {
   return (company: AgentCompany) => (company.own ? t('you') : company.name);
 }
 
-/** The task's words and conditions, in one line. */
-function useTaskLine() {
-  const t = useTranslations('simulation.aiAgents.check');
-  const format = useFormatter();
-  return ({ text, budget, days, place, currency }: AgentResult['task']) =>
-    [
-      text,
-      budget && t('budget', { amount: format.number(budget), currency: currency ?? '' }).trim(),
-      days && t('days', { days }),
-      place,
-    ]
-      .filter(Boolean)
-      .join(' · ');
+/** Whom tries chose, as one bar. `outcome`: a what-if's, instead of the result's own. */
+export function ChosenBar({
+  result,
+  outcome = result.outcome,
+}: {
+  result: AgentResult;
+  outcome?: Pick<AgentOutcome, 'chosen' | 'nobody'> | null;
+}) {
+  const t = useT();
+  const tAll = useTranslations('simulation.results');
+  const { own, others, rest, nobody } = whoChosen({ companies: result.companies, outcome });
+  return (
+    <WholeBar
+      parts={[
+        { id: 'own', label: tAll('you'), times: own, color: WHO_COLORS.own },
+        ...others.map(({ company, times }, i) => ({
+          id: company.id,
+          label: company.name,
+          note: t(`types.${company.type}`),
+          times,
+          color: WHO_COLORS.rivals[i],
+        })),
+        ...(rest
+          ? [{ id: 'rest', label: tAll('others'), times: rest, color: WHO_COLORS.others }]
+          : []),
+        ...(nobody
+          ? [
+              {
+                id: 'nobody',
+                label: t(`${result.kind}.nobody`),
+                times: nobody,
+                color: WHO_COLORS.nobody,
+              },
+            ]
+          : []),
+      ]}
+    />
+  );
 }
 
 /** Whom the 100 tries chose; for a question, whose page each used the most. */
 export function ChosenCard({ result }: { result: AgentResult }) {
   const t = useT();
-  const tAll = useTranslations('simulation.results');
-  const line = useTaskLine();
+  const tSim = useTranslations('simulation');
+  const format = useFormatter();
   const { kind, outcome } = result;
-  const { own, others, rest, nobody } = whoChosen(result);
+  const { own } = whoChosen(result);
   return (
     <ResultCard image="agents-chosen" title={t(`${kind}.title`)}>
       <div className="space-y-4">
@@ -65,34 +98,17 @@ export function ChosenCard({ result }: { result: AgentResult }) {
               : t(`${kind}.none`, { tries: outcome!.tries })}
           </p>
           <p className="break-words text-muted-foreground">
-            <bdi>{line(result.task)}</bdi>
+            <bdi>
+              {[
+                result.task.text,
+                conditionsText(tSim, { number: (n) => format.number(n) }, result.task),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </bdi>
           </p>
         </div>
-        <WholeBar
-          parts={[
-            { id: 'own', label: tAll('you'), times: own, color: WHO_COLORS.own },
-            ...others.map(({ company, times }, i) => ({
-              id: company.id,
-              label: company.name,
-              note: t(`types.${company.type}`),
-              times,
-              color: WHO_COLORS.rivals[i],
-            })),
-            ...(rest
-              ? [{ id: 'rest', label: tAll('others'), times: rest, color: WHO_COLORS.others }]
-              : []),
-            ...(nobody
-              ? [
-                  {
-                    id: 'nobody',
-                    label: t(`${kind}.nobody`),
-                    times: nobody,
-                    color: WHO_COLORS.nobody,
-                  },
-                ]
-              : []),
-          ]}
-        />
+        <ChosenBar result={result} />
         {kind === 'inform' && (
           <p className="text-[13px] text-muted-foreground">{t('inform.note')}</p>
         )}
@@ -325,51 +341,23 @@ export function BehavioursCard({ result }: { result: AgentResult }) {
   );
 }
 
-function useFactLabel({ kind, task }: AgentResult) {
-  const t = useT();
-  return (key: FactKey) => {
-    if (key === 'fits') return t(`facts.fits.${kind}`);
-    if (key === 'speed' && task.goal === 'book') return t('facts.slot');
-    if (key === 'place') return t('facts.place', { place: task.place ?? '' });
-    return t(`facts.${key}`);
-  };
+function useFactLabel(result: AgentResult) {
+  const t = useTranslations('simulation');
+  return (key: FactKey) => factLabel(t, result, key);
 }
 
-/** What a page says of one thing; what it doesn't say is "Not found", never a guess. */
-function FactValue({
-  company,
-  fact,
-  currency,
-}: {
-  company: AgentCompany;
-  fact: FactKey;
-  currency: string | null;
-}) {
-  const t = useT();
+/** How numbers and money read, for the words shared with the files. */
+export function useNumbers(): Numbers {
   const format = useFormatter();
-  const missing = (text: string) => <span className="text-red-700 dark:text-red-400">{text}</span>;
-  if (company.state) return missing(t('facts.notOpened'));
-  const value = company.facts[fact] ?? null;
-  if (value === null) return missing(t('facts.notFound'));
-  if (fact === 'name') return t(`facts.names.${value as 'part'}`);
-  if (fact === 'price')
-    return format.number(value as number, {
-      ...(currency && { style: 'currency', currency }),
-      maximumFractionDigits: 2,
-    });
-  if (fact === 'speed') return t('facts.days', { count: value as number });
-  if (fact === 'features') return t('facts.details', { count: value as number });
-  if (fact === 'rating')
-    return t('facts.stars', {
-      rating: format.number(value as number, { maximumFractionDigits: 1 }),
-    });
-  if (fact === 'returns') {
-    const { free, days } = value as { free?: boolean; days?: number };
-    return [free && t('facts.free'), days && t('facts.days', { count: days })]
-      .filter(Boolean)
-      .join(', ');
-  }
-  return t(value === true ? 'facts.yes' : value === 'partly' ? 'facts.partly' : 'facts.no');
+  return {
+    number: (n) => format.number(n),
+    rating: (n) => format.number(n, { maximumFractionDigits: 1 }),
+    money: (n, currency) =>
+      format.number(n, {
+        ...(currency && { style: 'currency', currency }),
+        maximumFractionDigits: 2,
+      }),
+  };
 }
 
 /** What the agents found on the brand's page and on those it was compared with. */
@@ -379,9 +367,12 @@ export function FactsCard({ result }: { result: AgentResult }) {
   const label = useFactLabel(result);
   const companies = comparedWith(result);
   const facts = comparedOn(result);
-  const value = (company: AgentCompany, fact: FactKey) => (
-    <FactValue company={company} fact={fact} currency={result.task.currency} />
-  );
+  const tAll = useTranslations('simulation');
+  const numbers = useNumbers();
+  const value = (company: AgentCompany, fact: FactKey) => {
+    const { text, missing } = factText(tAll, numbers, company, fact, result.task.currency);
+    return missing ? <span className="text-red-700 dark:text-red-400">{text}</span> : text;
+  };
   return (
     <ResultCard image="agents-facts" title={t('facts.title')} hint={t('facts.help')}>
       <TableOrList
@@ -451,15 +442,6 @@ export function FactsCard({ result }: { result: AgentResult }) {
   );
 }
 
-/** Why a task has nothing to try, in its own words where they are known. */
-export function useReason() {
-  const t = useT();
-  return (reason: string | null) =>
-    t(
-      `reasons.${reason === 'no_offer' || reason === 'no_answer' ? reason : 'no_results'}` as const,
-    );
-}
-
 /** Every task of the run, where the brand does worst first. */
 export function TasksCard({
   tasks,
@@ -473,7 +455,7 @@ export function TasksCard({
 }) {
   const t = useT();
   const tAll = useTranslations('simulation.results');
-  const reasonOf = useReason();
+  const tSim = useTranslations('simulation');
   return (
     <ResultCard image="agents-tasks" title={t('all.title')} hint={t('all.help')}>
       <ul className="divide-y">
@@ -494,7 +476,7 @@ export function TasksCard({
                         ? [t('all.rival', { name: task.rival.name, count: task.rival.chosen })]
                         : []),
                     ].join(' · ')
-                  : reasonOf(task.reason)}
+                  : noResultText(tSim, task.reason)}
               </p>
             </div>
             <Button
@@ -515,7 +497,15 @@ export function TasksCard({
 }
 
 /** Where to look next: what people do with the same prompts, or who really came. */
-export function NextCard({ kind, onPeople }: Pick<AgentResult, 'kind'> & { onPeople: () => void }) {
+export function NextCard({
+  kind,
+  onPeople,
+  onSuggestions,
+}: Pick<AgentResult, 'kind'> & {
+  onPeople: () => void;
+  /** Null for a task without a result. */
+  onSuggestions: (() => void) | null;
+}) {
   const t = useT();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
@@ -523,15 +513,18 @@ export function NextCard({ kind, onPeople }: Pick<AgentResult, 'kind'> & { onPeo
         <p className="font-medium">{t(`${kind}.nextTitle`)}</p>
         <p className="text-muted-foreground">{t(`${kind}.next`)}</p>
       </div>
-      {kind === 'choose' ? (
-        <Button variant="outline" onClick={onPeople}>
-          {t('choose.look')}
-        </Button>
-      ) : (
-        <Link href="/dashboard/traffic" className={buttonVariants({ variant: 'outline' })}>
-          {t('inform.look')}
-        </Link>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {kind === 'choose' ? (
+          <Button variant="outline" onClick={onPeople}>
+            {t('choose.look')}
+          </Button>
+        ) : (
+          <Link href="/dashboard/traffic" className={buttonVariants({ variant: 'outline' })}>
+            {t('inform.look')}
+          </Link>
+        )}
+        {onSuggestions && <Button onClick={onSuggestions}>{t('suggestions.see')}</Button>}
+      </div>
     </div>
   );
 }

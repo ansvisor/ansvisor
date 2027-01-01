@@ -12,15 +12,23 @@ const actions = vi.hoisted(() => ({
   getAgentRun: vi.fn(),
   getAgentResults: vi.fn(),
   getAgentResult: vi.fn(),
+  tryAgentChanges: vi.fn(),
 }));
+const sheet = vi.hoisted(() =>
+  vi.fn<(props: { open: boolean; initial?: object | null }) => null>(),
+);
+vi.mock('@/components/action-center/new-action-sheet', () => ({ NewActionSheet: sheet }));
+vi.mock('@/lib/actions/team', () => ({ listBrandMembers: async () => [] }));
 vi.mock('@/lib/actions/simulation-agents', () => actions);
+vi.mock('@/lib/actions/white-label', () => ({ getReportBranding: async () => null }));
+vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: () => {} }));
 vi.mock('@/lib/actions/purchase-requests', () => ({}));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/components/card-image', () => ({ CardImage: () => null }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (pick: (s: object) => unknown) => pick({ activeBrandId: 'b1' }),
+  useBrandStore: (pick: (s: object) => unknown) => pick({ activeBrandId: 'b1', brands: [] }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -111,6 +119,10 @@ const detail = (id: string, over: Partial<AgentResult> = {}): AgentResult => ({
     },
     names: null,
   },
+  changes: [
+    { change: 'speed', more: 24, effect: 'high' },
+    { change: 'found', more: 4, effect: 'some' },
+  ],
   ...over,
 });
 
@@ -267,4 +279,46 @@ it('says when there is nothing yet', async () => {
   await show(null, { role: 'manager' });
   await press('Results');
   expect(text()).toContain('No results yet. Start a simulation');
+});
+
+it('suggests what to change, the most effect first, and adds it to the Action Center', async () => {
+  actions.getAgentResult.mockResolvedValue(detail('a', { promptId: 'p1' }));
+  await show(results([row('a')]), { role: 'manager' });
+  await press('See suggestions');
+  const items = [...container.querySelectorAll('li')].map((li) => li.textContent);
+  expect(items[0]).toContain('The delivery time');
+  expect(items[1]).toContain('A page for the search “winter boots”');
+  await press('Create action: The delivery time');
+  expect(sheet.mock.lastCall![0]).toMatchObject({
+    open: true,
+    initial: { title: 'Add: The delivery time', category: 'growth', promptIds: ['p1'] },
+  });
+});
+
+it('shows a viewer the suggestions, without adding them', async () => {
+  await show(results([row('a')]));
+  await press('Suggestions');
+  expect(text()).toContain('The delivery time');
+  expect(button('Create action: The delivery time')).toBeUndefined();
+});
+
+it('tries changes on the same tries, and says so when it couldn’t', async () => {
+  const sums = { chosen: 20, named: null, sums: { b1: 20, r: 60 }, nobody: 20 };
+  actions.tryAgentChanges.mockRejectedValueOnce(new Error('down')).mockResolvedValue({
+    on: ['speed'],
+    before: sums,
+    after: { chosen: 44, named: null, sums: { b1: 44, r: 46 }, nobody: 10 },
+  });
+  await show(results([row('a')]));
+  await press('What if?');
+  expect(actions.tryAgentChanges).not.toHaveBeenCalled();
+  const tick = () =>
+    act(async () => container.querySelector<HTMLElement>('[role="checkbox"]')!.click());
+  await tick();
+  expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  await act(async () => container.querySelector<HTMLElement>('[role="alert"] button')!.click());
+  expect(actions.tryAgentChanges).toHaveBeenLastCalledWith('b1', 'a', ['speed']);
+  expect(text()).toContain('44');
+  await tick();
+  expect(text()).not.toContain('44');
 });

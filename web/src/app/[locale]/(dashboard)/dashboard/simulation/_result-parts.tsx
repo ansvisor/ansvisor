@@ -6,6 +6,23 @@ import { regionLabel } from '@/lib/region';
 import type { ResultNeed, ResultRow } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
 
+const TONES = {
+  good: 'bg-green-100 text-green-900 dark:bg-green-950/60 dark:text-green-200',
+  some: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
+  bad: 'bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-200',
+  none: 'bg-muted text-muted-foreground',
+};
+export type ChipTone = keyof typeof TONES;
+
+/** A word or two in the color of how things stand. */
+export function Chip({ tone, children }: { tone: ChipTone; children: ReactNode }) {
+  return (
+    <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[13px]', TONES[tone])}>
+      {children}
+    </span>
+  );
+}
+
 /** Shares are percents, 0-100. */
 export function usePercent() {
   const format = useFormatter();

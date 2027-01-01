@@ -25308,6 +25308,74 @@
           "title": "Alle taken",
           "help": "Waar u het minst wordt gekozen staat bovenaan.",
           "rival": "Naast u het vaakst gekozen: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Om door agents gekozen te worden",
+            "inform": "Om de bron te zijn en te blijven hangen"
+          },
+          "help": "Wat waarschijnlijk het meest verandert staat bovenaan. Voeg alleen toe wat waar is.",
+          "add": "Actie maken",
+          "addOne": "Actie maken: {name}",
+          "empty": "Er is niets gevonden om toe te voegen voor deze taak.",
+          "older": "Dit resultaat is met een oudere versie gemaakt. Simuleer de taak opnieuw om te zien wat u kunt veranderen.",
+          "see": "Bekijk suggesties"
+        },
+        "changes": {
+          "open": "Dat agents uw pagina kunnen openen",
+          "found": "Een pagina voor de zoekopdracht ‘{query}’",
+          "name": "Uw naam of product in het antwoord zelf",
+          "fits": {
+            "choose": "Dat u precies dit aanbiedt",
+            "inform": "Het antwoord op de vraag"
+          },
+          "price": "De prijs",
+          "speed": "De levertijd",
+          "slot": "De eerste vrije dag",
+          "place": "Dat u actief bent in {place}",
+          "features": "De productdetails",
+          "rating": "Beoordelingen en reviews",
+          "returns": "Voorwaarden voor retour of garantie",
+          "short": "Een kort antwoord in de eerste regels",
+          "steps": "De stappen op volgorde",
+          "expert": "Wie het schreef, met ervaring",
+          "visual": "Een beeld of video"
+        },
+        "why": {
+          "name": "De pagina kan gebruikt worden zonder dat uw naam erbij staat.",
+          "missing": "Agents konden het niet op uw pagina vinden."
+        },
+        "sites": {
+          "title": "Zorg dat u op deze sites staat",
+          "help": "Agents gebruikten ze het meest voor deze vraag.",
+          "count": "De bron in {count, number} van de {tries, number} pogingen"
+        },
+        "audit": {
+          "title": "Kunnen agents uw pagina's openen?",
+          "text": "De site-audit controleert of AI-bots ze kunnen openen en lezen."
+        },
+        "whatIf": {
+          "title": "Wat als u het verbeterde?",
+          "help": "Vink aan wat u zou veranderen. Dezelfde pogingen worden herhaald, alleen uw vinkjes veranderen.",
+          "choose": "Kozen u, in {tries, number} pogingen",
+          "inform": "Gebruikten u als bron, in {tries, number} pogingen",
+          "named": "Antwoorden die u noemen",
+          "estimate": "Dit is een schatting, geen belofte. Er wordt niets nieuws gezocht en uw tegoed blijft gelijk."
+        },
+        "file": {
+          "hint": "Elke taak, wat op elke pagina is gevonden, en de suggesties.",
+          "kind": "Soort",
+          "conditions": "Voorwaarden",
+          "rival": "Naast u het vaakst gekozen",
+          "rivalTries": "Pogingen die het kozen",
+          "name": "Bedrijf of site",
+          "type": "Type",
+          "page": "Pagina",
+          "pages": "Pagina's",
+          "tries": "Pogingen die het kozen",
+          "what": "Wat te doen",
+          "why": "Waarom",
+          "effect": "Verwacht effect"
         }
       }
     }

@@ -18,6 +18,7 @@ import {
   type AgentResults,
   type AgentTaskRow,
 } from '@/lib/simulation/agent-results';
+import { noResultText } from '@/lib/simulation/agent-words';
 import {
   BehavioursCard,
   ChosenCard,
@@ -27,10 +28,15 @@ import {
   NextCard,
   TasksCard,
   WayCard,
-  useReason,
 } from './_agents-result-cards';
+import { AgentsDownload } from './_agents-download';
+import { AgentSuggestions, AgentWhatIfView } from './_agents-suggestions';
+import { PageTabs } from './_page-tabs';
 import { PromptPicker } from './_prompt-picker';
 import { Untested } from './_result-parts';
+
+const PARTS = ['summary', 'suggestions', 'whatIf'] as const;
+type Part = (typeof PARTS)[number];
 
 /** One task's result, read again for another task. Undefined while it is read, null when it can't be. */
 function useAgentResult(brandId: string, { id, found }: AgentTaskRow) {
@@ -74,7 +80,7 @@ export function AgentResultsView({
   const t = useTranslations('simulation.aiAgents');
   const tAll = useTranslations('simulation');
   const format = useFormatter();
-  const reasonOf = useReason();
+  const [part, setPart] = useState<Part>('summary');
   const [picked, setPicked] = useState<string | null>(null);
   const task = tasks.find((one) => one.id === picked) ?? weakestFirst(tasks)[0];
   const { result, retry } = useAgentResult(brandId, task);
@@ -86,14 +92,28 @@ export function AgentResultsView({
       timeStyle: 'short',
     })} · ${t('tasks.count', { count: one.tasks_total })}`,
   }));
+  const toTop = () => window.scrollTo?.({ top: 0 });
   const open = (id: string) => {
     setPicked(id);
-    window.scrollTo?.({ top: 0 });
+    toTop();
+  };
+  const openPart = (id: Part) => {
+    setPart(id);
+    toTop();
   };
 
   return (
     <>
-      <Untested />
+      <PageTabs
+        label={tAll('tabs.results')}
+        pages={PARTS.map((id) => ({ id, name: tAll(`tabs.${id}`) }))}
+        open={part}
+        onOpen={setPart}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Untested />
+        <AgentsDownload brandId={brandId} run={run} tasks={tasks} />
+      </div>
       {runs.length > 1 && (
         <label className="block max-w-sm space-y-1 text-[13px] text-muted-foreground">
           <span className="block">{t('results.which')}</span>
@@ -138,7 +158,7 @@ export function AgentResultsView({
           </p>
           <p className="text-base font-medium">{t('results.noResult')}</p>
           <p>
-            {reasonOf(task.reason)} {t('results.notCounted')}
+            {noResultText(tAll, task.reason)} {t('results.notCounted')}
           </p>
         </div>
       ) : result === undefined ? (
@@ -153,6 +173,10 @@ export function AgentResultsView({
             {tAll('retry')}
           </Button>
         </div>
+      ) : part === 'suggestions' ? (
+        <AgentSuggestions brandId={brandId} result={result} />
+      ) : part === 'whatIf' ? (
+        <AgentWhatIfView key={result.id} brandId={brandId} result={result} />
       ) : (
         <>
           <ChosenCard result={result} />
@@ -169,8 +193,16 @@ export function AgentResultsView({
           <FactsCard result={result} />
         </>
       )}
-      {tasks.length > 1 && <TasksCard tasks={tasks} open={task.id} onOpen={open} />}
-      <NextCard kind={task.kind} onPeople={onPeople} />
+      {part === 'summary' && (
+        <>
+          {tasks.length > 1 && <TasksCard tasks={tasks} open={task.id} onOpen={open} />}
+          <NextCard
+            kind={task.kind}
+            onPeople={onPeople}
+            onSuggestions={task.found ? () => openPart('suggestions') : null}
+          />
+        </>
+      )}
     </>
   );
 }

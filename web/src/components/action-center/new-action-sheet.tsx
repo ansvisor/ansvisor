@@ -114,6 +114,8 @@ export interface NewActionDraft {
   category?: ActionCategory;
   priority?: Priority;
   promptIds?: string[];
+  /** Addresses of the pages it is about. */
+  pages?: string[];
 }
 
 /**
@@ -177,7 +179,7 @@ export function NewActionSheet({
     setTaskDraft('');
     setPromptIds(start?.promptIds ?? []);
     setPromptSearch('');
-    setPages([]);
+    setPages(start?.pages ?? []);
     setPageDraft('');
     setAssigneeId(UNASSIGNED);
     setDueDate('');

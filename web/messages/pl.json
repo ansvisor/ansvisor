@@ -25302,6 +25302,74 @@
           "title": "Wszystkie zadania",
           "help": "Najpierw te, w których wybierają Cię najrzadziej.",
           "rival": "Najczęściej wybierany poza Tobą: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Aby agenci Cię wybierali",
+            "inform": "Aby być źródłem i zostać w pamięci"
+          },
+          "help": "Najpierw to, co zapewne zmieni najwięcej. Dodawaj tylko to, co jest prawdą.",
+          "add": "Utwórz działanie",
+          "addOne": "Utwórz działanie: {name}",
+          "empty": "Dla tego zadania nie znaleziono nic do dodania.",
+          "older": "Ten wynik powstał w starszej wersji. Zasymuluj zadanie ponownie, aby zobaczyć, co zmienić.",
+          "see": "Zobacz sugestie"
+        },
+        "changes": {
+          "open": "Możliwość otwarcia Twojej strony przez agentów",
+          "found": "Strona na wyszukiwanie „{query}”",
+          "name": "Twoja nazwa lub produkt w samej odpowiedzi",
+          "fits": {
+            "choose": "Informacja, że oferujesz dokładnie to",
+            "inform": "Odpowiedź na pytanie"
+          },
+          "price": "Cena",
+          "speed": "Czas dostawy",
+          "slot": "Najbliższy wolny dzień",
+          "place": "Informacja, że obsługujesz: {place}",
+          "features": "Szczegóły produktu",
+          "rating": "Oceny i opinie",
+          "returns": "Warunki zwrotu lub gwarancji",
+          "short": "Krótka odpowiedź w pierwszych wierszach",
+          "steps": "Kroki po kolei",
+          "expert": "Kto to napisał i jakie ma doświadczenie",
+          "visual": "Obraz lub wideo"
+        },
+        "why": {
+          "name": "Można skorzystać ze strony, nie podając Twojej nazwy.",
+          "missing": "Agenci nie znaleźli tego na Twojej stronie."
+        },
+        "sites": {
+          "title": "Bądź na tych witrynach",
+          "help": "Agenci najczęściej korzystali z nich przy tym pytaniu.",
+          "count": "Źródło w {count, number} z {tries, number} prób"
+        },
+        "audit": {
+          "title": "Czy agenci mogą otworzyć Twoje strony?",
+          "text": "Audyt witryny sprawdza, czy boty AI mogą je otworzyć i przeczytać."
+        },
+        "whatIf": {
+          "title": "A gdyby to poprawić?",
+          "help": "Zaznacz, co byś zmienił. Te same próby powtarzają się, a zmienia się tylko to, co zaznaczysz.",
+          "choose": "Wybrały Ciebie, na {tries, number} prób",
+          "inform": "Użyły Cię jako źródła, na {tries, number} prób",
+          "named": "Odpowiedzi z Twoją nazwą",
+          "estimate": "To szacunek, nie obietnica. Nic nowego nie jest wyszukiwane, a Twój limit się nie zmienia."
+        },
+        "file": {
+          "hint": "Każde zadanie, to, co znaleziono na każdej stronie, i sugestie.",
+          "kind": "Rodzaj",
+          "conditions": "Warunki",
+          "rival": "Najczęściej wybierany poza Tobą",
+          "rivalTries": "Próby, które go wybrały",
+          "name": "Firma lub witryna",
+          "type": "Typ",
+          "page": "Strona",
+          "pages": "Strony",
+          "tries": "Próby, które go wybrały",
+          "what": "Co zrobić",
+          "why": "Dlaczego",
+          "effect": "Przewidywany efekt"
         }
       }
     }

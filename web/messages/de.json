@@ -25312,6 +25312,74 @@
           "title": "Alle Aufgaben",
           "help": "Wo Sie am seltensten gewählt werden, steht oben.",
           "rival": "Außer Ihnen am häufigsten gewählt: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Damit Agenten Sie wählen",
+            "inform": "Damit Sie Quelle sind und im Kopf bleiben"
+          },
+          "help": "Was voraussichtlich am meisten ändert, steht oben. Ergänzen Sie nur, was stimmt.",
+          "add": "Aktion erstellen",
+          "addOne": "Aktion erstellen: {name}",
+          "empty": "Für diese Aufgabe wurde nichts zum Ergänzen gefunden.",
+          "older": "Dieses Ergebnis stammt aus einer älteren Version. Simulieren Sie die Aufgabe erneut, um zu sehen, was zu ändern ist.",
+          "see": "Vorschläge ansehen"
+        },
+        "changes": {
+          "open": "Dass Agenten Ihre Seite öffnen können",
+          "found": "Eine Seite für die Suche „{query}“",
+          "name": "Ihr Name oder Produkt in der Antwort selbst",
+          "fits": {
+            "choose": "Dass Sie genau das anbieten",
+            "inform": "Die Antwort auf die Frage"
+          },
+          "price": "Der Preis",
+          "speed": "Die Lieferzeit",
+          "slot": "Der nächste freie Tag",
+          "place": "Dass Sie {place} bedienen",
+          "features": "Die Produktdetails",
+          "rating": "Bewertungen und Rezensionen",
+          "returns": "Rückgabe- oder Garantiebedingungen",
+          "short": "Eine kurze Antwort in den ersten Zeilen",
+          "steps": "Schritte der Reihe nach",
+          "expert": "Wer es geschrieben hat, mit Erfahrung",
+          "visual": "Ein Bild oder Video"
+        },
+        "why": {
+          "name": "Die Seite kann genutzt werden, ohne dass Ihr Name genannt wird.",
+          "missing": "Agenten konnten es auf Ihrer Seite nicht finden."
+        },
+        "sites": {
+          "title": "Seien Sie auf diesen Websites",
+          "help": "Agenten nutzten sie bei dieser Frage am meisten.",
+          "count": "Quelle in {count, number} von {tries, number} Versuchen"
+        },
+        "audit": {
+          "title": "Können Agenten Ihre Seiten öffnen?",
+          "text": "Das Site-Audit prüft, ob KI-Bots sie öffnen und lesen können."
+        },
+        "whatIf": {
+          "title": "Was wäre, wenn Sie es behoben hätten?",
+          "help": "Haken Sie an, was Sie ändern würden. Dieselben Versuche laufen erneut, nur mit Ihren Änderungen.",
+          "choose": "Wählten Sie, in {tries, number} Versuchen",
+          "inform": "Nutzten Sie als Quelle, in {tries, number} Versuchen",
+          "named": "Antworten, die Sie nennen",
+          "estimate": "Das ist eine Schätzung, kein Versprechen. Es wird nichts neu gesucht und Ihr Kontingent bleibt gleich."
+        },
+        "file": {
+          "hint": "Jede Aufgabe, was auf jeder Seite gefunden wurde, und die Vorschläge.",
+          "kind": "Art",
+          "conditions": "Bedingungen",
+          "rival": "Außer Ihnen am häufigsten gewählt",
+          "rivalTries": "Versuche, die es wählten",
+          "name": "Unternehmen oder Website",
+          "type": "Typ",
+          "page": "Seite",
+          "pages": "Seiten",
+          "tries": "Versuche, die es wählten",
+          "what": "Was zu tun ist",
+          "why": "Warum",
+          "effect": "Erwartete Wirkung"
         }
       }
     }

@@ -25312,6 +25312,74 @@
           "title": "Toutes les tâches",
           "help": "D'abord celles où vous êtes le moins choisi.",
           "rival": "Le plus choisi à part vous : {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Pour que les agents vous choisissent",
+            "inform": "Pour être la source et rester en tête"
+          },
+          "help": "Ce qui devrait changer le plus vient en premier. N'ajoutez que ce qui est vrai.",
+          "add": "Créer une action",
+          "addOne": "Créer une action : {name}",
+          "empty": "Rien à ajouter n'a été trouvé pour cette tâche.",
+          "older": "Ce résultat vient d'une ancienne version. Simulez à nouveau la tâche pour voir quoi changer.",
+          "see": "Voir les suggestions"
+        },
+        "changes": {
+          "open": "Que les agents puissent ouvrir votre page",
+          "found": "Une page pour la recherche « {query} »",
+          "name": "Votre nom ou produit dans la réponse même",
+          "fits": {
+            "choose": "Que vous proposez exactement cela",
+            "inform": "La réponse à la question"
+          },
+          "price": "Le prix",
+          "speed": "Le délai de livraison",
+          "slot": "Le prochain jour libre",
+          "place": "Que vous desservez {place}",
+          "features": "Les détails du produit",
+          "rating": "Notes et avis",
+          "returns": "Conditions de retour ou de garantie",
+          "short": "Une réponse courte dès les premières lignes",
+          "steps": "Les étapes dans l'ordre",
+          "expert": "Qui l'a écrit, et son expérience",
+          "visual": "Une image ou une vidéo"
+        },
+        "why": {
+          "name": "La page peut être utilisée sans que votre nom soit écrit.",
+          "missing": "Les agents ne l'ont pas trouvé sur votre page."
+        },
+        "sites": {
+          "title": "Soyez présent sur ces sites",
+          "help": "Ce sont ceux que les agents ont le plus utilisés pour cette question.",
+          "count": "La source dans {count, number} essais sur {tries, number}"
+        },
+        "audit": {
+          "title": "Les agents peuvent-ils ouvrir vos pages ?",
+          "text": "L'audit du site vérifie si les bots IA peuvent les ouvrir et les lire."
+        },
+        "whatIf": {
+          "title": "Et si vous le corrigiez ?",
+          "help": "Cochez ce que vous changeriez. Les mêmes essais sont refaits, seul ce que vous cochez change.",
+          "choose": "Vous ont choisi, sur {tries, number} essais",
+          "inform": "Vous ont pris comme source, sur {tries, number} essais",
+          "named": "Réponses qui vous nomment",
+          "estimate": "C'est une estimation, pas une promesse. Rien de nouveau n'est recherché et votre quota ne change pas."
+        },
+        "file": {
+          "hint": "Chaque tâche, ce qui a été trouvé sur chaque page, et les suggestions.",
+          "kind": "Genre",
+          "conditions": "Conditions",
+          "rival": "Le plus choisi à part vous",
+          "rivalTries": "Essais qui l'ont choisi",
+          "name": "Entreprise ou site",
+          "type": "Type",
+          "page": "Page",
+          "pages": "Pages",
+          "tries": "Essais qui l'ont choisi",
+          "what": "Que faire",
+          "why": "Pourquoi",
+          "effect": "Effet probable"
         }
       }
     }

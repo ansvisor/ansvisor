@@ -25300,6 +25300,74 @@
           "title": "Tüm görevler",
           "help": "En az seçildiğiniz görev en üstte.",
           "rival": "Sizin dışınızda en çok seçilen: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Agentların sizi seçmesi için",
+            "inform": "Kaynak olmanız ve akılda kalmanız için"
+          },
+          "help": "En çok fark yaratması beklenen en üstte. Yalnızca doğru olanı ekleyin.",
+          "add": "Aksiyon oluştur",
+          "addOne": "Aksiyon oluştur: {name}",
+          "empty": "Bu görev için eklenecek bir şey bulunamadı.",
+          "older": "Bu sonuç eski bir sürümle yapıldı. Neyi değiştireceğinizi görmek için görevi yeniden simüle edin.",
+          "see": "Önerileri gör"
+        },
+        "changes": {
+          "open": "Agentların sayfanızı açabilmesi",
+          "found": "“{query}” araması için bir sayfa",
+          "name": "Yanıtın içinde adınız ya da ürününüz",
+          "fits": {
+            "choose": "Tam olarak bunu sunduğunuz",
+            "inform": "Sorunun yanıtı"
+          },
+          "price": "Fiyat",
+          "speed": "Teslimat süresi",
+          "slot": "En yakın boş gün",
+          "place": "{place} için hizmet verdiğiniz",
+          "features": "Ürün ayrıntıları",
+          "rating": "Puan ve yorumlar",
+          "returns": "İade ya da garanti koşulları",
+          "short": "İlk satırlarda kısa bir yanıt",
+          "steps": "Sıralı adımlar",
+          "expert": "Kimin yazdığı ve deneyimi",
+          "visual": "Bir görsel ya da video"
+        },
+        "why": {
+          "name": "Sayfanızdan yararlanılsa da adınız yazılmayabilir.",
+          "missing": "Agentlar bunu sayfanızda bulamadı."
+        },
+        "sites": {
+          "title": "Bu sitelerde yer alın",
+          "help": "Agentlar bu soruda en çok bunlardan yararlandı.",
+          "count": "{tries, number} denemenin {count, number} tanesinde kaynak"
+        },
+        "audit": {
+          "title": "Agentlar sayfalarınızı açabiliyor mu?",
+          "text": "Site Denetimi, AI botlarının sayfalarınızı açıp okuyabildiğini kontrol eder."
+        },
+        "whatIf": {
+          "title": "Düzeltseydiniz ne olurdu?",
+          "help": "Neyi değiştireceğinizi işaretleyin. Aynı denemeler, yalnızca işaretledikleriniz değişerek yeniden yapılır.",
+          "choose": "{tries, number} denemede sizi seçen",
+          "inform": "{tries, number} denemede sizi kaynak gösteren",
+          "named": "Adınız geçen yanıt",
+          "estimate": "Bu bir tahmindir, söz değildir. Yeni arama yapılmaz, hakkınız azalmaz."
+        },
+        "file": {
+          "hint": "Her görev, her sayfada bulunanlar ve öneriler.",
+          "kind": "Tür",
+          "conditions": "Şartlar",
+          "rival": "Sizin dışınızda en çok seçilen",
+          "rivalTries": "Onu seçen deneme",
+          "name": "Firma ya da site",
+          "type": "Türü",
+          "page": "Sayfa",
+          "pages": "Sayfalar",
+          "tries": "Onu seçen deneme",
+          "what": "Ne yapmalı",
+          "why": "Neden",
+          "effect": "Beklenen etki"
         }
       }
     }

@@ -55,6 +55,7 @@ const result = (
     steps: { '*': { tries: 100, reached, loss: null } },
     names: null,
   },
+  changes: [],
   ...over,
 });
 
