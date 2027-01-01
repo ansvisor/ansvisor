@@ -302,6 +302,8 @@
     "firstIn": "Esta es la primera respuesta a este prompt en {platform} en {location}, así que aún no hay nada que comparar."
   },
   "serverErrors": {
+    "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
+    "trial_closed": "Esto se abre cuando empiece su plan. Escríbanos para iniciarlo.",
     "invalid": "No se pudo completar: algo no es válido. Revíselo e inténtelo de nuevo.",
     "too_large": "Es demasiado grande. Pruebe con algo más pequeño.",
     "too_long": "Es demasiado largo. Acórtelo e inténtelo de nuevo.",
@@ -618,6 +620,56 @@
           "export": "Sus datos en su propio almacén",
           "agencies": "Para agencias: todos los clientes en un solo lugar"
         }
+      }
+    }
+  },
+  "handOver": {
+    "closed": {
+      "titleNamed": "{name} aún no está abierta",
+      "title": "Esta cuenta aún no está abierta",
+      "body": "La estamos preparando para usted. Contáctenos si tiene alguna pregunta.",
+      "contact": "Contáctenos",
+      "signOut": "Cerrar sesión"
+    },
+    "readOnly": {
+      "text": "El equipo de Ansvisor preparó este trabajo para usted. Puede leerlo todo; añadir y ejecutar se abren con un plan.",
+      "contact": "Contáctenos"
+    },
+    "offer": {
+      "title": "Inicie su plan",
+      "body": "Sus datos se conservan. El seguimiento continúa donde se detuvo en cuanto empiece su plan.",
+      "ended": "Su prueba ha terminado y el seguimiento se ha detenido",
+      "none": "Definamos su plan juntos. Contáctenos para empezar.",
+      "period": "Periodo de facturación",
+      "paidYearly": "Se paga el año por adelantado. Impuestos no incluidos.",
+      "renewsMonthly": "Se renueva cada mes. Impuestos no incluidos.",
+      "saved": "Ahorra {amount}.",
+      "start": "Iniciar plan",
+      "opening": "Abriendo el pago…",
+      "exists": "Su plan ya está pagado o el pago se está confirmando. Recargue la página en un momento.",
+      "more": "¿Necesita más?",
+      "see": "Ver su plan",
+      "trial": "Prueba",
+      "change": "Para cambiar su plan, contáctenos.",
+      "pending": "Su pago se está confirmando. Su plan se abrirá en cuanto Stripe lo confirme."
+    },
+    "trial": {
+      "text": "El equipo de Ansvisor ha preparado este trabajo para usted.",
+      "daysLeft": "{count, plural, =0 {Su prueba termina hoy.} one {Queda # día.} other {Quedan # días.}}",
+      "daily": "Las nuevas acciones y señales llegan cada día en cuanto empiece su plan.",
+      "mine": "Lo que me queda",
+      "about": "Vale para toda la prueba y no se renueva.",
+      "left": "Quedan {left, number} de {limit, number}",
+      "used": "{right}: quedan {count, number}",
+      "started": "Su plan ha empezado. Las descargas y las acciones diarias ya están abiertas.",
+      "rights": {
+        "tracked": "Prompts seguidos a la vez",
+        "addedPrompts": "Prompts añadidos",
+        "promptSuggestions": "Sugerencias de prompts",
+        "contentSuggestions": "Sugerencias de contenido",
+        "contents": "Contenidos escritos",
+        "audits": "Auditorías de página",
+        "chatQuestions": "Preguntas en Chat"
       }
     }
   },
@@ -6956,6 +7008,7 @@
         "unreadable": "Ya no se puede leer su clave de {provider} guardada."
       },
       "rateHour": "Está enviando demasiados mensajes. Espere unos minutos y vuelva a intentarlo.",
+      "trialQuestions": "Ya ha hecho todas las preguntas de su prueba. Contáctenos para obtener más.",
       "rateDay": "Ha enviado todos los mensajes de hoy. Podrá enviar más mañana.",
       "notWaiting": "Esta ejecución ya no está esperando una respuesta.",
       "answered": "Esta pregunta ya se ha respondido.",
@@ -14832,6 +14885,7 @@
         },
         "reasons": {
           "ai_budget": "Se agotó el uso de IA de este mes.",
+          "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
           "team_ai_share": "Se agotó la parte del uso de IA de su equipo.",
           "no_subscription": "El plan no está activo.",
           "no_access": "La persona que lo pidió ya no tiene acceso."
@@ -15370,6 +15424,7 @@
         "startAgent": "Iniciar el agente",
         "agentErrors": {
           "ai_budget": "Se ha agotado el uso de IA de este mes, por lo que el agente no se inició. El borrador está en la Biblioteca para que lo redacte.",
+          "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
           "no_subscription": "El agente necesita una suscripción activa, por lo que no se inició. El borrador está en la Biblioteca para que lo redacte.",
           "writing": "El agente ya está trabajando en este borrador.",
           "org_writing": "El agente está redactando otro borrador de su equipo, por lo que no se inició. El borrador está en la Biblioteca para que lo redacte.",
@@ -15614,6 +15669,7 @@
         "dismiss": "Cerrar",
         "errors": {
           "ai_budget": "Se ha agotado el uso de IA de este mes, por lo que el agente no se inició.",
+          "trial_right": "Ya ha usado este derecho de su prueba. Contáctenos para obtener más.",
           "no_subscription": "El agente necesita una suscripción activa. Elija un plan en Configuración › Facturación.",
           "writing": "El agente ya está trabajando en este borrador.",
           "org_writing": "El agente está redactando otro borrador de su equipo. Inténtelo de nuevo en un minuto o dos.",
@@ -32443,6 +32499,7 @@
       "lessThanOneDollar": "<$1"
     },
     "brands": {
+      "move": "Traspasar",
       "title": "Marcas",
       "subtitle": "Uso en los últimos {days} días",
       "empty": "Aún no hay marcas.",
@@ -32587,6 +32644,7 @@
     "planLimits": {
       "title": "Límites personalizados",
       "description": "Los límites propios de este contrato Enterprise. Un límite que no se fije aquí es el predeterminado del plan Enterprise.",
+      "agencyDescription": "Las plataformas de IA que puede seguir esta cuenta de agencia. Sus demás límites son los del plan.",
       "limit": "Límite",
       "planDefault": "Predeterminado del plan",
       "thisAccount": "Esta cuenta",
@@ -32709,7 +32767,106 @@
       "notFound": "Este pitch ya no está en esta cuenta.",
       "notAllowed": "Ya no se puede hacer esto con este pitch. Actualice la página."
     },
+    "move": {
+      "title": "Traspasar {brand} a otra cuenta",
+      "intro": "La marca pasa con sus datos a la cuenta propia del cliente. Nunca entra en la suya.",
+      "target": "A dónde va",
+      "newAccount": "Cuenta nueva",
+      "existingAccount": "Cuenta existente",
+      "accountName": "Nombre de la cuenta",
+      "newHint": "Empieza detenida: nada se ejecuta hasta que la inicie desde su página.",
+      "findAccount": "Nombre, correo o ID de la cuenta",
+      "find": "Buscar",
+      "noneFound": "Ninguna cuenta única coincide. Pruebe con su correo o ID.",
+      "movesTitle": "Se va con la marca",
+      "staysTitle": "Se queda con usted",
+      "moves": {
+        "prompts": "Prompts, temas y competidores",
+        "content": "Contenido, informes y paneles",
+        "history": "Todas las respuestas de IA y puntuaciones pasadas"
+      },
+      "stays": {
+        "chats": "Conversaciones y archivos del Chat",
+        "notes": "Notas y accesos de su equipo",
+        "connections": "Integraciones, webhooks y sus claves",
+        "links": "Los enlaces compartidos dejan de abrirse"
+      },
+      "pausedNote": "El seguimiento y todos los prompts llegan en pausa. Si recupera la marca, vuelven sus notas y accesos; las integraciones se conectan de nuevo.",
+      "typeName": "Escriba {brand} para confirmar",
+      "confirm": "Traspasar",
+      "done": "{brand} se ha traspasado.",
+      "doneBack": "{brand} vuelve a estar en esta cuenta.",
+      "inviteTitle": "Invitar al cliente",
+      "inviteBody": "Aún no hay nadie en esta cuenta. La persona invitada será su administradora y podrá invitar a su equipo.",
+      "inviteEmail": "Correo electrónico",
+      "inviteSend": "Enviar invitación",
+      "inviteAgain": "Enviar de nuevo",
+      "inviteSent": "Invitación enviada. También puede compartir este enlace:",
+      "inviteNotSent": "El correo no se envió. Comparta este enlace:",
+      "inviteLink": "Enlace de invitación",
+      "refused": {
+        "invalid": "Revise los campos e inténtelo de nuevo.",
+        "not_found": "Esta marca ya no está en esta cuenta.",
+        "name_mismatch": "El nombre no coincide.",
+        "account_not_found": "Esa cuenta ya no existe.",
+        "same_account": "La marca ya está en esa cuenta.",
+        "demo_brand": "Una marca de ejemplo no se puede traspasar.",
+        "pitch_project": "Convierta antes el proyecto pitch en una marca.",
+        "busy_tracking": "El seguimiento de esta marca está en curso. Inténtelo cuando termine.",
+        "busy_jobs": "Se están escribiendo prompts o contenido para esta marca. Inténtelo cuando termine.",
+        "invalid_email": "Introduzca un correo electrónico válido.",
+        "already_invited": "Ya hay una invitación pendiente para esta dirección.",
+        "has_members": "Ya hay alguien en esta cuenta. Esa persona invita a los demás."
+      }
+    },
+    "access": {
+      "title": "Qué puede hacer esta cuenta",
+      "levels": {
+        "closed": "Cerrada",
+        "read_only": "Solo lectura",
+        "trial": "Derechos de prueba",
+        "full": "Todo"
+      },
+      "about": {
+        "closed": "Nadie de la cuenta puede abrirla. Verán una nota de que aún no está abierta.",
+        "read_only": "Su equipo puede abrir todas las páginas, pero nada se ejecuta ni cambia.",
+        "trial": "El producto completo, con los números de abajo para toda la prueba. No se renuevan.",
+        "full": "Nada está restringido: se aplican los límites propios de la cuenta."
+      },
+      "rights": {
+        "tracked": "Prompts seguidos a la vez",
+        "addedPrompts": "Prompts añadidos",
+        "promptSuggestions": "Sugerencias de prompts",
+        "contentSuggestions": "Sugerencias de contenido",
+        "contents": "Contenidos escritos",
+        "audits": "Auditorías de páginas",
+        "chatQuestions": "Preguntas en el chat",
+        "aiUsd": "Límite de coste de IA ($)"
+      },
+      "open": {
+        "exports": "Descargas y exportaciones de datos",
+        "api": "API, MCP e integraciones",
+        "agents": "Agentes que se ejecutan solos",
+        "daily": "Acciones y señales nuevas cada día",
+        "weeklyAudit": "Auditoría semanal automática"
+      },
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "invalidRight": "{right}: introduzca un número entero de hasta {max, number}.",
+      "notByHand": "Solo las cuentas Enterprise creadas a mano tienen este ajuste.",
+      "days": "Días que la prueba está abierta",
+      "noEnd": "Sin fin",
+      "endsOn": "Termina el {date}.",
+      "endedOn": "Terminó el {date}. Dé más días para volver a abrirla.",
+      "openedOn": "El cliente la abrió el {date}.",
+      "notOpened": "Se cuenta desde el primer inicio de sesión del cliente.",
+      "invalidDays": "Introduzca un número entero de días de hasta {max, number}, o déjelo vacío para que no tenga fin.",
+      "daysOver": "Esos días ya han pasado. Dé más o déjelo vacío para que no tenga fin."
+    },
     "log": {
+      "accessChanged": "Se cambió lo que puede hacer la cuenta de {from} a {to}",
+      "brandMovedOut": "{brand} se traspasó a otra cuenta",
+      "brandMovedIn": "{brand} llegó de otra cuenta",
       "title": "Cambios del equipo interno",
       "empty": "Aún no hay cambios.",
       "assigned": "Asignó {plan} (contrato), cliente de Stripe {customer}",
@@ -32738,7 +32895,29 @@
       "pitchEnded": "Proyecto de pitch {brand} terminado",
       "pitchDeleted": "Proyecto de pitch {brand} eliminado",
       "planDefault": "el predeterminado del plan",
+      "offerChanged": "Planes ofrecidos: {plans}",
+      "offerNone": "Planes ofrecidos eliminados",
       "simulationChanged": "Cambió los prompts por simular al mes de {from, plural, =-1 {el del plan} other {{from, number}}} a {to, plural, =-1 {el del plan} other {{to, number}}}"
+    },
+    "offer": {
+      "title": "Planes que puede comprar",
+      "description": "El cliente solo ve los planes marcados aquí, antes y después de pagar. No aparece ningún otro plan ni precio.",
+      "deal": "Acuerdo a medida",
+      "none": "Ninguno marcado: el cliente no ve ningún precio, solo el enlace para contactarnos.",
+      "notSold": "No se vende",
+      "platforms": "Plataformas de IA",
+      "startTracking": "Iniciar el seguimiento al recibir el pago",
+      "preview": "Ver la pantalla de pago",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "invalidDeal": "El acuerdo necesita un nombre, un precio mensual o anual, prompts, marcas y al menos una plataforma.",
+      "fields": {
+        "name": "Nombre del plan",
+        "monthlyUsd": "Precio mensual ($)",
+        "yearlyUsd": "Precio anual por adelantado ($)",
+        "prompts": "Prompts",
+        "brands": "Marcas"
+      }
     },
     "requestsLink": "Solicitudes",
     "requestsOpen": "Solicitudes ({count})",
@@ -37943,13 +38122,21 @@
   },
   "savedViews": {
     "label": "Vistas",
-    "hint": "Abra los filtros que guardó",
     "opened": "Vista: {name}",
     "more": "Opciones de {name}",
     "loading": "Leyendo sus vistas…",
     "unavailable": "Ahora no se pueden leer sus vistas. Cierre esto e inténtelo de nuevo.",
-    "empty": "Aún no hay vistas",
-    "emptyHint": "Elija sus filtros y use Guardar vista para ponerles un nombre. Se abren de nuevo con un clic.",
+    "ready": "Vistas listas",
+    "removeReady": "Quitar de mi lista",
+    "restoreReady": "Recuperar las vistas quitadas",
+    "readyPrompts": {
+      "missing": "Prompts que no le mencionan",
+      "buying": "Cerca de la compra, pero sin mencionarle",
+      "late": "Mencionado después de sus competidores",
+      "sometimes": "Mencionado solo a veces"
+    },
+    "pickFirst": "Para guardar una vista propia, elija primero un filtro.",
+    "current": "Selección actual",
     "allPrompts": "Todos los prompts",
     "mine": "Suyas",
     "shared": "Todos en {brand}",

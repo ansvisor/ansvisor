@@ -15,7 +15,7 @@ import type { ActivityLogEntry, ActivityLogRead } from '@/lib/actions/activity-l
 const actions = vi.hoisted(() => ({ getActivityLog: vi.fn(), exportActivityLog: vi.fn() }));
 vi.mock('@/lib/actions/activity-log', () => actions);
 const saveBlob = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/download', () => ({ saveBlob }));
+vi.mock('@/lib/download', () => ({ saveBlob, downloadsClosed: () => false }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 // Stream to your SIEM (00681) has its own test: here it only shows above the log.
