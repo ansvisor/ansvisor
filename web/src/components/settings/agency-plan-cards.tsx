@@ -23,7 +23,7 @@ import {
   contractPlanOverrides,
   type ContractPlanId,
 } from '@/lib/agency-plans';
-import { AGENCY_PENDING_PARAM } from '@/lib/billing/agency-pending';
+import { AGENCY_PENDING_PARAM, OFFER_PENDING_PARAM } from '@/lib/billing/agency-pending';
 import type { AgencyOffer } from '@/lib/billing/agency-purchase';
 import type { BillingInterval } from '@/lib/billing/plan-purchase';
 import { formatNumber } from '@/lib/format';
@@ -313,14 +313,24 @@ export function AgencyPlanCards({
  */
 export function AgencyPendingNote() {
   const t = useTranslations('settings.agencyPlans');
+  return <PendingNote param={AGENCY_PENDING_PARAM}>{t('pending')}</PendingNote>;
+}
+
+/** The same for a plan staff offered a handed-over account (lib/billing/offer-purchase.ts). */
+export function OfferPendingNote() {
+  const t = useTranslations('handOver.offer');
+  return <PendingNote param={OFFER_PENDING_PARAM}>{t('pending')}</PendingNote>;
+}
+
+function PendingNote({ param, children }: { param: string; children: string }) {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search ?? '');
-    if (!params.has(AGENCY_PENDING_PARAM)) return;
+    if (!params.has(param)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
     setShown(true);
-    params.delete(AGENCY_PENDING_PARAM);
+    params.delete(param);
     const search = params.toString();
     const { pathname, hash } = window.location;
     try {
@@ -332,7 +342,7 @@ export function AgencyPendingNote() {
     } catch {
       // The note still shows; only a reload would say it again.
     }
-  }, []);
+  }, [param]);
 
   if (!shown) return null;
   return (
@@ -342,7 +352,7 @@ export function AgencyPendingNote() {
       className="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm"
     >
       <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-      <p>{t('pending')}</p>
+      <p>{children}</p>
     </div>
   );
 }

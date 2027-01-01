@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { TRIAL_CLOSED_CODE, trialFilesClosed } from '@/lib/account-trial-room';
 import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { chatAppOrigin } from '@/lib/chat/app-origin';
 import { chatIdOf } from '@/lib/chat/conversations';
@@ -27,6 +28,9 @@ export async function GET(req: Request, { params }: Params) {
   try {
     const actor = await chatActor();
     if (actor instanceof NextResponse) return actor;
+    if (await trialFilesClosed(actor.organizationId)) {
+      return runFailure(403, 'failed', TRIAL_CLOSED_CODE, 'Closed in this trial');
+    }
     const id = chatIdOf((await params).id);
     if (!id) return runFailure(404, 'not_found', 'not_found', 'Not found');
     const url = new URL(req.url);

@@ -1,3 +1,4 @@
+import { downloadsClosed } from '@/lib/download';
 import type { ExportFormat, ExportKind } from './transfers';
 
 /** An export or an import the browser made itself. */
@@ -18,7 +19,7 @@ export type BrowserTransfer = {
  * they leave the page.
  */
 export function noteTransfer(transfer: BrowserTransfer): void {
-  if (!transfer.brandId) return;
+  if (!transfer.brandId || (transfer.direction === 'export' && downloadsClosed())) return;
   try {
     void Promise.resolve(
       fetch('/api/activity/transfers', {
