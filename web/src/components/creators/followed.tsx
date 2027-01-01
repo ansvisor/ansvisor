@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Bell } from 'lucide-react';
+import Link from 'next/link';
 import { CardImage } from '@/components/card-image';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { CreatorResult, CreatorRow } from '@/lib/actions/creators';
 import {
@@ -22,6 +24,42 @@ function Empty({ children }: { children: React.ReactNode }) {
     <p className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
       {children}
     </p>
+  );
+}
+
+/** Whether the followed's new pieces come in the person's Monday summary, and the way to change it. */
+export function CreatorsMonday({ on, onTurnOn }: { on: boolean; onTurnOn: () => Promise<void> }) {
+  const t = useTranslations('creators.monday');
+  const [busy, setBusy] = useState(false);
+  return (
+    <div
+      data-slot="creators-monday"
+      className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4"
+    >
+      <Bell className="size-4 shrink-0 text-gold" aria-hidden />
+      <p className="min-w-48 flex-1 text-sm">{on ? t('on') : t('off')}</p>
+      {on ? (
+        <Link
+          href="/dashboard/settings?tab=notifications"
+          className={buttonVariants({ size: 'sm', variant: 'outline' })}
+        >
+          {t('settings')}
+        </Link>
+      ) : (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          data-creators-monday-on
+          onClick={() => {
+            setBusy(true);
+            void onTurnOn().finally(() => setBusy(false));
+          }}
+        >
+          {t('turnOn')}
+        </Button>
+      )}
+    </div>
   );
 }
 

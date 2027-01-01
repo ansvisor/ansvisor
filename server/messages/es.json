@@ -264,7 +264,10 @@
           "reached": "Alcanzado",
           "ended": "Plazo terminado"
         }
-      }
+      },
+      "creators": "Nuevo en las respuestas de IA de quienes sigue: {names}.",
+      "creatorsTitle": "Nuevo en las respuestas de IA de quienes sigue: {name}, «{title}».",
+      "creatorsOpen": "Verlos"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# cambio brusco} many {# cambios bruscos} other {# cambios bruscos}} en las respuestas de la IA",

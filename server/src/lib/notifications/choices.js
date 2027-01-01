@@ -33,6 +33,8 @@ export const KIND_DEFAULTS = Object.freeze({
   monthly_summary: 'off',
   // A brand's or a competitor's sharp change (00691, change-alerts-send.js).
   change_alerts: 'off',
+  // Influencers (00839): the followed whose new piece AI cited, in the Monday summary.
+  creators_week: 'off',
 });
 
 /** A database without 00554 yet: nobody has saved, everyone has the default. */

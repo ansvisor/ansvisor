@@ -20,6 +20,8 @@ sources: [web/src/app/[locale]/(dashboard)/dashboard/influencers/page.tsx]
 3. Pick a platform. The five cited most for your brand stay open, with Facebook, Medium, TikTok, X and Instagram; the rest are under **Other**.
 4. Press **Open** to see why someone matters.
 
+The number on a platform is how many people the chosen filter finds there; one with nobody can't be pressed. **Rising** shows once there are earlier days to compare with.
+
 Each row shows the answers that cite them, which competitors those answers name, how often they name you, and the change against the 30 days before. Your own accounts and your competitors' are left out.
 
 ## See what AI cites
@@ -27,6 +29,10 @@ Each row shows the answers that cite them, which competitors those answers name,
 A person's page lists the pieces AI cites, with their links, and every prompt they came from. If someone writes on two platforms, press **Join** and pick the other account: their answers are counted together. **Separate** undoes it.
 
 Reddit shows as communities and Quora as questions, as no one person stands behind them. Instagram and Pinterest show as posts, because the address doesn't say whose account it is.
+
+## When the numbers go down
+
+A YouTube link doesn't say whose channel it is, so Ansvisor reads the names over your first visits. Until then each video counts as one more, and a line at the top says how many are left. Press **Refresh** to see the new count.
 
 ## Follow and contact them
 
@@ -36,6 +42,12 @@ Reddit shows as communities and Quora as questions, as no one person stands behi
 4. In **Contact**, move them on: **I wrote**, **They replied**, **We agreed**, **It's live**.
 
 Admins and Managers can follow people, change stages and add a note for the team. In a community, read its rules first and say you are from the brand. A paid piece has to be marked as an ad.
+
+## Hear about their new pieces
+
+In **Following**, press **Turn on**. On Mondays, your weekly summary then names the people and communities you follow whose new piece AI answers cited last week: one that nothing cited in the 30 days before. With nothing new, the line is left out.
+
+Each person turns it on for themselves. Change it under **Settings › Notifications**, as **New from influencers you follow**. On Ansvisor Cloud, the weekly summary goes to paying workspaces only, so the button doesn't show during a free trial.
 
 ## See what changed after a piece is out
 

@@ -27091,6 +27091,10 @@
         "trial_tips": {
           "name": "Dicas do teste",
           "description": "Alguns e-mails durante o seu teste grátis com ideias tiradas dos seus próprios dados, como suas 100 ideias de prompts."
+        },
+        "creators_week": {
+          "name": "Novidades dos influenciadores que você segue",
+          "description": "As pessoas e comunidades que você segue cujo conteúdo novo foi citado nas respostas de IA. Às segundas-feiras."
         }
       },
       "links": {
@@ -37267,7 +37271,6 @@
       "contact": "Contato",
       "results": "Resultados"
     },
-    "until": "O monitoramento está desativado; estes são os 30 dias até {date}.",
     "loadFailed": "Não foi possível carregar os influenciadores.",
     "retry": "Tentar novamente",
     "saveFailed": "Não foi possível salvar. Tente novamente.",
@@ -37409,6 +37412,17 @@
       "after": "{days, plural, one {O primeiro dia depois} other {Os # dias depois}}",
       "count": "{percent}% · {named} de {answers, plural, one {# resposta} other {# respostas}}",
       "note": "Os mesmos prompts são comparados. Uma alta não prova que o conteúdo a causou; mostra o que mudou depois."
+    },
+    "monday": {
+      "on": "Seu e-mail de segunda avisa quando a IA cita algo novo de alguém que você segue.",
+      "off": "Receba um e-mail às segundas quando a IA citar algo novo de alguém que você segue.",
+      "turnOn": "Ativar",
+      "settings": "Configurações de notificação",
+      "saved": "Ativado. Chega no seu resumo de segunda-feira."
+    },
+    "naming": {
+      "text": "Ainda estamos lendo a que canal {count, plural, one {pertence # vídeo do YouTube} other {pertencem # vídeos do YouTube}}. Até lá, cada um conta à parte, então os números podem cair.",
+      "refresh": "Atualizar"
     }
   }
 }

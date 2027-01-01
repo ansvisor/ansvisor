@@ -27083,6 +27083,10 @@
         "trial_tips": {
           "name": "Wskazówki na okres próbny",
           "description": "Kilka e-maili w trakcie bezpłatnego okresu próbnego z pomysłami z Twoich własnych danych, np. 100 pomysłów na Prompty."
+        },
+        "creators_week": {
+          "name": "Nowości od obserwowanych influencerów",
+          "description": "Obserwowane osoby i społeczności, których nowe treści zacytowano w odpowiedziach AI. W poniedziałki."
         }
       },
       "links": {
@@ -37259,7 +37263,6 @@
       "contact": "Kontakt",
       "results": "Wyniki"
     },
-    "until": "Śledzenie jest wyłączone, więc widzisz 30 dni do {date}.",
     "loadFailed": "Nie udało się załadować influencerów.",
     "retry": "Spróbuj ponownie",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
@@ -37401,6 +37404,17 @@
       "after": "{days, plural, one {Pierwszy dzień po publikacji} few {# dni po publikacji} many {# dni po publikacji} other {# dnia po publikacji}}",
       "count": "{percent}% · {named} z {answers, plural, one {# odpowiedzi} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
       "note": "Porównujemy te same Prompty. Wzrost nie dowodzi, że to zasługa publikacji; pokazuje, co się po niej zmieniło."
+    },
+    "monday": {
+      "on": "Poniedziałkowy e-mail poinformuje Cię, gdy AI zacytuje coś nowego od kogoś, kogo obserwujesz.",
+      "off": "Otrzymuj w poniedziałki e-mail, gdy AI zacytuje coś nowego od kogoś, kogo obserwujesz.",
+      "turnOn": "Włącz",
+      "settings": "Ustawienia powiadomień",
+      "saved": "Włączono. Przyjdzie w poniedziałkowym podsumowaniu."
+    },
+    "naming": {
+      "text": "Nadal ustalamy kanał dla {count, plural, one {# filmu z YouTube} few {# filmów z YouTube} many {# filmów z YouTube} other {# filmu z YouTube}}. Do tego czasu każdy liczy się osobno, więc liczby mogą spaść.",
+      "refresh": "Odśwież"
     }
   }
 }

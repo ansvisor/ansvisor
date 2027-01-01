@@ -27089,6 +27089,10 @@
         "trial_tips": {
           "name": "Tips voor de proefperiode",
           "description": "Een paar e-mails tijdens uw gratis proefperiode met ideeën uit uw eigen gegevens, zoals uw 100 promptideeën."
+        },
+        "creators_week": {
+          "name": "Nieuw van influencers die u volgt",
+          "description": "De mensen en community's die u volgt van wie AI-antwoorden iets nieuws citeerden. Op maandag."
         }
       },
       "links": {
@@ -37265,7 +37269,6 @@
       "contact": "Contact",
       "results": "Resultaten"
     },
-    "until": "Tracking staat uit, dus dit zijn de 30 dagen tot en met {date}.",
     "loadFailed": "Kan de influencers niet laden.",
     "retry": "Opnieuw proberen",
     "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
@@ -37407,6 +37410,17 @@
       "after": "{days, plural, one {De eerste dag erna} other {De # dagen erna}}",
       "count": "{percent}% · {named} van {answers, plural, one {# antwoord} other {# antwoorden}}",
       "note": "Dezelfde prompts worden vergeleken. Een stijging bewijst niet dat het stuk die veroorzaakte; ze laat zien wat er daarna veranderde."
+    },
+    "monday": {
+      "on": "Uw maandagmail meldt het wanneer AI iets nieuws citeert van iemand die u volgt.",
+      "off": "Ontvang op maandag een e-mail wanneer AI iets nieuws citeert van iemand die u volgt.",
+      "turnOn": "Inschakelen",
+      "settings": "Meldingsinstellingen",
+      "saved": "Ingeschakeld. Het komt in uw maandagoverzicht."
+    },
+    "naming": {
+      "text": "Van {count, plural, one {# YouTube-video} other {# YouTube-video's}} wordt het kanaal nog opgezocht. Tot die tijd telt elke video apart, dus de aantallen kunnen dalen.",
+      "refresh": "Vernieuwen"
     }
   }
 }

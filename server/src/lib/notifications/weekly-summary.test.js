@@ -129,6 +129,16 @@ vi.mock('./change-alerts-summary.js', () => ({
     changeReads.byBrand[what.brandId] ?? null
   ),
 }));
+// Each brand's followed people with a new piece cited (creators-week.js).
+const creators = vi.hoisted(() => ({ byBrand: {}, asked: [] }));
+vi.mock('./creators-week.js', () => ({
+  KIND: 'creators_week',
+  CREATORS_PATH: '/dashboard/influencers?tab=following',
+  readCreatorsWeek: async (brandId, range) => (
+    creators.asked.push([brandId, range.firstDay, range.lastDay]),
+    creators.byBrand[brandId] ?? null
+  ),
+}));
 // Each brand's goal with a date (visibility-goal.js).
 const goals = vi.hoisted(() => ({ byBrand: {}, asked: [] }));
 vi.mock('../visibility-goal.js', () => ({
@@ -1067,5 +1077,29 @@ describe('the goal with a date (#4235)', () => {
     const html = (id) => sendEmail.mock.calls.find(([m]) => m.to[0] === `${id}@acme.test`)[0].html;
     expect(html('u1')).toContain('now 43.9, 38 at the start');
     expect(html('u2')).not.toContain('at the start');
+  });
+});
+
+describe('the people a brand follows (Influencers)', () => {
+  const range = { firstDay: '2026-12-21', lastDay: '2026-12-27' };
+  const mailOf = (list, locale = 'en') =>
+    renderWeeklySummary(
+      { range, brands: [{ brand: 'Acme', brandId: 'b1', creators: list }] },
+      locale,
+    );
+
+  it('names one with the piece, and several without, as news of its own', () => {
+    expect(mailOf([{ name: 'Bo', title: 'Brew <b>at</b> home', answers: 2 }]).html).toContain(
+      'from those you follow: Bo, “Brew &lt;b&gt;at&lt;/b&gt; home”.',
+    );
+    const many = ['Ana', 'Bo', 'Cem', 'Duy', 'Eli'].map((name) => ({
+      name,
+      title: null,
+      answers: 1,
+    }));
+    const { html } = mailOf(many);
+    expect(html).toContain('from those you follow: Ana, Bo, and Cem +2.');
+    expect(html).toContain('/dashboard/influencers?tab=following');
+    expect(mailOf([])).toBeNull();
   });
 });

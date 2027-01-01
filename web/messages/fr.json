@@ -27093,6 +27093,10 @@
         "trial_tips": {
           "name": "Conseils pendant l'essai",
           "description": "Quelques e-mails pendant votre essai gratuit avec des idées tirées de vos propres données, comme vos 100 idées de prompts."
+        },
+        "creators_week": {
+          "name": "Nouveautés des influenceurs que vous suivez",
+          "description": "Les personnes et communautés que vous suivez et dont un nouveau contenu a été cité dans les réponses de l'IA. Le lundi."
         }
       },
       "links": {
@@ -37269,7 +37273,6 @@
       "contact": "Contact",
       "results": "Résultats"
     },
-    "until": "Le suivi est désactivé : voici les 30 jours jusqu'au {date}.",
     "loadFailed": "Impossible de charger les influenceurs.",
     "retry": "Réessayer",
     "saveFailed": "Échec de l'enregistrement. Réessayez.",
@@ -37411,6 +37414,17 @@
       "after": "{days, plural, one {Le premier jour après} other {Les # jours après}}",
       "count": "{percent} % · {named} sur {answers, plural, one {# réponse} other {# réponses}}",
       "note": "Les mêmes Prompts sont comparés. Une hausse ne prouve pas que le contenu en est la cause ; elle montre ce qui a changé après."
+    },
+    "monday": {
+      "on": "Votre e-mail du lundi vous prévient quand l'IA cite un nouveau contenu d'une personne que vous suivez.",
+      "off": "Recevez un e-mail le lundi quand l'IA cite un nouveau contenu d'une personne que vous suivez.",
+      "turnOn": "Activer",
+      "settings": "Paramètres de notification",
+      "saved": "Activé. Vous le recevrez dans votre résumé du lundi."
+    },
+    "naming": {
+      "text": "Nous cherchons encore à quelle chaîne {count, plural, one {appartient # vidéo YouTube} other {appartiennent # vidéos YouTube}}. D'ici là, chacune compte à part : les chiffres peuvent baisser.",
+      "refresh": "Actualiser"
     }
   }
 }

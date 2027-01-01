@@ -180,10 +180,23 @@ const bare = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '
 const ACCOUNT_WORDS =
   /^(official|resmi|hq|app|inc|global|tv|team|com|tr|turkiye|türkiye|us|uk|eu)?$/;
 
+/** What they add, as words of their own, when a brand has several channels: "Acme Academy Training Videos". */
+const CHANNEL_WORDS = new Set(
+  'official resmi hq app inc global tv team com tr turkiye türkiye us uk eu akademi academy akademie academia académie accademia eğitim egitim training tutorials learn learning university üniversitesi destek support help hilfe ayuda video videos videoları videolari videolar channel kanal kanalı kanali blog news studio live webinar webinars podcast'.split(
+    ' ',
+  ),
+);
+const wordsOf = (value: string) =>
+  value
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
 /**
- * Whether the account is a brand's own (its name, or its name with a word
- * like "official"): the list is for the people a brand can reach out to, so
- * its own and its rivals' accounts stay out.
+ * Whether the account is a brand's own (its name, or its name with words
+ * like "official" or "Academy"): the list is for the people a brand can
+ * reach out to, so its own and its rivals' accounts stay out. A name with
+ * any other word ("Acme with Jane") is somebody else's.
  */
 export function isBrandAccount(
   group: Pick<CreatorGroup, 'key' | 'label' | 'kind'>,
@@ -194,11 +207,20 @@ export function isBrandAccount(
     .slice(group.key.indexOf(':') + 1)
     .replace(/^(r|u|in|company|c|user)\//, '');
   const accounts = [bare(handle), bare(group.label)];
+  // A community named after a brand with a word more isn't the brand's own.
+  const spelled = group.kind === 'person' ? [wordsOf(handle), wordsOf(group.label)] : [];
   return names.some((raw) => {
     const name = bare(raw);
     return (
       name.length >= 3 &&
-      accounts.some((a) => a.startsWith(name) && ACCOUNT_WORDS.test(a.slice(name.length)))
+      (accounts.some((a) => a.startsWith(name) && ACCOUNT_WORDS.test(a.slice(name.length))) ||
+        spelled.some((words) => {
+          const own = wordsOf(raw);
+          return (
+            own.every((word, i) => words[i] === word) &&
+            words.slice(own.length).every((word) => CHANNEL_WORDS.has(word))
+          );
+        }))
     );
   });
 }

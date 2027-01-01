@@ -27087,6 +27087,10 @@
         "trial_tips": {
           "name": "Consejos de la prueba",
           "description": "Algunos correos durante su prueba gratuita con ideas basadas en sus propios datos, como sus 100 ideas de Prompts."
+        },
+        "creators_week": {
+          "name": "Novedades de los influencers que sigue",
+          "description": "Las personas y comunidades que sigue cuyo contenido nuevo citaron las respuestas de IA. Los lunes."
         }
       },
       "links": {
@@ -37263,7 +37267,6 @@
       "contact": "Contacto",
       "results": "Resultados"
     },
-    "until": "El seguimiento está desactivado; estos son los 30 días hasta el {date}.",
     "loadFailed": "No se pudieron cargar los influencers.",
     "retry": "Reintentar",
     "saveFailed": "No se pudo guardar. Inténtelo de nuevo.",
@@ -37405,6 +37408,17 @@
       "after": "{days, plural, one {El primer día después} other {Los # días después}}",
       "count": "{percent}% · {named} de {answers, plural, one {# respuesta} other {# respuestas}}",
       "note": "Se comparan los mismos Prompts. Una subida no demuestra que el contenido la causara; muestra qué cambió después."
+    },
+    "monday": {
+      "on": "Su correo del lunes le avisa cuando la IA cita algo nuevo de alguien a quien sigue.",
+      "off": "Reciba un correo los lunes cuando la IA cite algo nuevo de alguien a quien sigue.",
+      "turnOn": "Activar",
+      "settings": "Ajustes de notificaciones",
+      "saved": "Activado. Llegará en su resumen del lunes."
+    },
+    "naming": {
+      "text": "Aún estamos leyendo a qué canal {count, plural, one {pertenece # video de YouTube} other {pertenecen # videos de YouTube}}. Hasta entonces cada uno cuenta aparte, así que las cifras pueden bajar.",
+      "refresh": "Actualizar"
     }
   }
 }

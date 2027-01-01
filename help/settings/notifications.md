@@ -4,8 +4,8 @@ route: /dashboard/settings/notifications
 keywords: [notifications, pick the e-mails you want, e-mails start off, stopped getting e-mails, no more weekly e-mail, sharp changes in the summary, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary, change alerts]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-30
-last_checked: 2026-12-30
+updated: 2027-01-01
+last_checked: 2027-01-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -41,14 +41,15 @@ Each e-mail comes once, only for brands you can open.
 
 ## One weekly summary on Mondays
 
-On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:
+On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. Each brand then has a block:
 
 - **Visibility**: the visibility score, its change and your goal's pace, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.
 - **AI visits**: visits from AI assistants and their change.
+- **New from influencers you follow**: whose new piece AI cited.
 - **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.
 - Actions done and open, the next by priority and a change proven that week.
 
-Empty parts and brands are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
+Empty parts and brands are left out. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
 
 ## Reports for paying workspaces
 

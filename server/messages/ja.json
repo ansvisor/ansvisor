@@ -264,7 +264,10 @@
           "reached": "達成",
           "ended": "期限終了"
         }
-      }
+      },
+      "creators": "フォロー中の人からAIの回答に新しく登場：{names}。",
+      "creatorsTitle": "フォロー中の人からAIの回答に新しく登場：{name}「{title}」。",
+      "creatorsOpen": "見る"
     },
     "changeAlerts": {
       "subject": "{brand}：AIの回答に急な変化が{count, plural, other {#件}}",

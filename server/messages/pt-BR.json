@@ -264,7 +264,10 @@
           "reached": "Alcançada",
           "ended": "Prazo encerrado"
         }
-      }
+      },
+      "creators": "Novo nas respostas de IA de quem você segue: {names}.",
+      "creatorsTitle": "Novo nas respostas de IA de quem você segue: {name}, “{title}”.",
+      "creatorsOpen": "Ver quem"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# mudança brusca} many {# mudanças bruscas} other {# mudanças bruscas}} nas respostas da IA",

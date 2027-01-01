@@ -95,6 +95,11 @@ describe('who is listed', () => {
     expect(isBrandAccount(account('x:@acme'), ['Acme'])).toBe(true);
     expect(isBrandAccount(account('linkedin:company/acme-official'), ['Acme'])).toBe(true);
     expect(isBrandAccount(account('youtube:@x1', 'Acme TV'), ['Acme'])).toBe(true);
+    expect(isBrandAccount(account('youtube:@x2', 'acme Akademi Eğitim Videoları'), ['Acme'])).toBe(
+      true,
+    );
+    expect(isBrandAccount(account('youtube:@x3', 'Acme with Jane'), ['Acme'])).toBe(false);
+    expect(isBrandAccount(account('youtube:@x4', 'Academy of Acme'), ['Acme'])).toBe(false);
     expect(isBrandAccount(account('x:@acmefan'), ['Acme'])).toBe(false);
     expect(isBrandAccount(account('x:@hpjane'), ['HP'])).toBe(false);
   });
