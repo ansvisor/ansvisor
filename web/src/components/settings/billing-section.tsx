@@ -122,12 +122,15 @@ export function BillingSection() {
   // The view under the summary card: the one picked, else the one the address
   // asks for, else Plans, the first. All three stay mounted, so each reads as
   // it did on one page.
-  const [linked] = useState(linkedTab);
+  const [linked, setLinked] = useState<BillingTab | null>(null);
   const [picked, setPicked] = useState<BillingTab | null>(null);
   const [invoiceCount, setInvoiceCount] = useState<number | null>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Read here, not while rendering: a link within the app renders this page
+    // before the address is the new one.
+    const asked = linkedTab();
     async function loadSubscription() {
       try {
         // First: load org data directly from Supabase (reliable, no API route auth issues)
@@ -185,6 +188,7 @@ export function BillingSection() {
           interval: 'month',
         });
       } finally {
+        setLinked((now) => asked ?? now);
         setLoading(false);
       }
     }

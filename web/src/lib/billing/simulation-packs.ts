@@ -30,7 +30,9 @@ export const sellsSimulations = (org: PlanRow): boolean =>
 
 type SaleRow = ResolvableRow & { grant_simulations: number };
 
-/** A sale with no price is asked about again after this long, not on each page. */
+/** A page waits for this answer: no packs are better than a slow page. */
+const QUICK = { timeout: 2500, maxNetworkRetries: 0 };
+/** A sale with no price, or no answer, is asked about again after this long, not on each page. */
 const ASK_AGAIN_MS = 5 * 60_000;
 let nothingAt = 0;
 /** For the tests. */
@@ -51,7 +53,12 @@ export async function simulationPacksOnSale(stripe?: Stripe | null): Promise<Pac
   const client = stripe ?? (await loadStripe());
   const rows = (data ?? []) as SaleRow[];
   const open = client
-    ? await Promise.all(rows.map(async (row) => (await resolveAddOnPrice(client, row)) && row))
+    ? await Promise.all(
+        rows.map(async (row) => (await resolveAddOnPrice(client, row, QUICK)) && row),
+      ).catch((err) => {
+        nothingAt = Date.now();
+        throw err;
+      })
     : [];
   const sizes = open
     .filter((row): row is SaleRow => Boolean(row))
