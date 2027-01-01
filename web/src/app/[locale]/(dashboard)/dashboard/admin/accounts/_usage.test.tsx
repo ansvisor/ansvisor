@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { contractPlanOverrides } from '@/lib/agency-plans';
 import messages from '../../../../../../../messages/en.json';
 import { PLANS } from '@/config/plans';
 import type { SsoConnectionState } from '@/lib/staff-sso';
@@ -39,6 +40,13 @@ vi.mock('@/lib/actions/staff-accounts', () => ({
   setPlanPlatforms: accountStop.setPlatforms,
 }));
 const stopBrand = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
+vi.mock('@/lib/actions/staff-brand-move', () => ({
+  findAccountToMoveTo: vi.fn(),
+  inviteAccountAdmin: vi.fn(),
+  moveBrand: vi.fn(),
+}));
+vi.mock('@/lib/actions/staff-plan-offer', () => ({ savePlanOffer: vi.fn() }));
+vi.mock('@/lib/actions/staff-account-access', () => ({ saveAccountAccess: vi.fn() }));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
 const saveAutomation = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-automation', () => ({ saveAutomationSettings: saveAutomation }));
@@ -360,7 +368,7 @@ describe('AccountDetailView', () => {
       '4',
       '0',
       '$1,200',
-      'Stop',
+      'Hand overStop',
     ]);
     expect(cells(rows[1]).slice(1)).toEqual([
       '15',
@@ -369,7 +377,7 @@ describe('AccountDetailView', () => {
       '0',
       '1',
       '<$1',
-      'Stop',
+      'Hand overStop',
     ]);
     // What isn't tied to a brand has no state and nothing to stop.
     expect(cells(rows[2])[1]).toBe('');
@@ -397,9 +405,11 @@ describe('AccountDetailView', () => {
     // What it cost was before it stopped: the date of its last answer, and the note, say so.
     expect(cells(rows[1])[2]).toBe('480last Dec 14, 2026');
     expect($$('[data-slot="staff-brands-note"]')[0].textContent).toContain('costs nothing now');
-    expect(cells(rows[1]).at(-1)).toBe('Start again');
+    expect(cells(rows[1]).at(-1)).toBe('Hand overStart again');
 
-    await act(async () => rows[0].querySelector<HTMLButtonElement>('button')!.click());
+    await act(async () =>
+      rows[0].querySelector<HTMLButtonElement>('[data-action="staff-brand.stop"]')!.click(),
+    );
     const dialog = () =>
       document.querySelector<HTMLElement>('[data-slot="staff-brand-stop-dialog"]');
     expect(dialog()?.textContent).toContain('Stop Brand One?');
@@ -410,7 +420,9 @@ describe('AccountDetailView', () => {
     await act(async () => confirm.click());
     expect(stopBrand).toHaveBeenCalledWith(DETAIL.id, DETAIL.brands[0].id, true);
 
-    await act(async () => rows[1].querySelector<HTMLButtonElement>('button')!.click());
+    await act(async () =>
+      rows[1].querySelector<HTMLButtonElement>('[data-action="staff-brand.start"]')!.click(),
+    );
     expect(dialog()?.textContent).toContain('Start Brand Two again?');
     const start = [...dialog()!.querySelectorAll('button')].find(
       (b) => b.textContent === 'Start again',
@@ -1000,14 +1012,36 @@ describe('custom limits (scale PR 8)', () => {
     expect(accountStop.setPlatforms).toHaveBeenLastCalledWith(DETAIL.id, null);
   });
 
-  it('is only on an Enterprise contract set up by hand', async () => {
+  it('has only the AI platforms on an agency plan, and is on no other plan', async () => {
     await render(
       <AccountDetailView
         dailyRuns={DAILY_RUNS}
         weeklyTracking={WEEKLY}
         sso={SSO}
         automation={AUTOMATION}
-        account={{ ...DETAIL, handMadeEnterprise: false, contractPlan: 'agency_10' }}
+        account={{
+          ...DETAIL,
+          handMadeEnterprise: false,
+          contractPlan: 'agency_10',
+          planOverrides: contractPlanOverrides('agency_10'),
+        }}
+        changes={[]}
+      />,
+    );
+    expect(
+      [...$('[data-slot="staff-plan-limits"]')!.querySelectorAll('tr[data-limit]')].map((r) =>
+        r.getAttribute('data-limit'),
+      ),
+    ).toEqual(['platforms']);
+    // The preset's own number isn't a pick to give back.
+    expect(cells(row('platforms')).at(-1)).toBe('Set');
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={{ ...DETAIL, planId: 'growth', handMadeEnterprise: false, contractPlan: null }}
         changes={[]}
       />,
     );

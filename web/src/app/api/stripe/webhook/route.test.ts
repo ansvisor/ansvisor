@@ -7,6 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const stripeApi = vi.hoisted(() => ({ constructEvent: vi.fn(), retrieve: vi.fn() }));
+// A plan staff offer a handed-over account: its own module, tested on its own.
+const offerOpen = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/offer-purchase', () => ({
+  boughtFromOffer: (metadata?: Record<string, string>) => Boolean(metadata?.plan_offer),
+  offerIsOpen: (result: { state: string }) => ['opened', 'open'].includes(result.state),
+  openPaidOffer: offerOpen,
+}));
+
 vi.mock('@/lib/stripe', () => ({
   stripe: {
     webhooks: { constructEvent: stripeApi.constructEvent },
@@ -746,5 +754,48 @@ describe('an agency plan bought in Billing', () => {
     expect(db.update).toHaveBeenCalledWith(
       expect.objectContaining({ plan: 'starter', contract_plan: null, plan_overrides: null }),
     );
+  });
+});
+
+describe('a plan staff offered a handed-over account', () => {
+  const bought = (status: string) => ({
+    ...subscription(status, 1_800_000_000),
+    metadata: { organization_id: 'org1', plan_id: 'enterprise', plan_offer: 'deal' },
+  });
+
+  it('opens through its own opener, never by the checkout alone', async () => {
+    offerOpen.mockResolvedValue({ state: 'pending' });
+    stripeApi.retrieve.mockResolvedValue(bought('active'));
+    const res = await deliver('checkout.session.completed', {
+      customer: 'cus1',
+      subscription: 'sub1',
+    });
+    expect(res.status).toBe(200);
+    expect(offerOpen).toHaveBeenCalledWith('sub1', 'webhook:checkout');
+    expect(db.update).not.toHaveBeenCalled();
+    expect(align).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing on the workspace while it was never paid', async () => {
+    offerOpen.mockResolvedValue({ state: 'pending' });
+    for (const type of ['customer.subscription.updated', 'customer.subscription.deleted']) {
+      await deliver(type, bought('incomplete_expired'));
+    }
+    expect(offerOpen).toHaveBeenCalledTimes(2);
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it('follows Stripe like any other once it is open', async () => {
+    offerOpen.mockResolvedValue({ state: 'open', orgId: 'org1', trackingJobId: null });
+    await deliver('customer.subscription.updated', bought('past_due'));
+    expect(db.update).toHaveBeenCalledWith(
+      expect.objectContaining({ subscription_status: 'past_due' }),
+    );
+  });
+
+  it('fails when the opener does, so Stripe sends the event again', async () => {
+    offerOpen.mockRejectedValue(new Error('down'));
+    const res = await deliver('customer.subscription.updated', bought('active'));
+    expect(res.status).toBe(500);
   });
 });

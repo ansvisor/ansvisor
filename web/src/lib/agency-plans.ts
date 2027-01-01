@@ -1,4 +1,5 @@
 import { PLANS, type Feature, type PlanLimits } from '@/config/plans';
+import { overridesOf, ownPlatformsOf } from '@/lib/staff-plan-overrides';
 
 /**
  * Agency contract plans (00618; owner, 2026-12-13): Agency 10 and Agency 25,
@@ -12,7 +13,8 @@ import { PLANS, type Feature, type PlanLimits } from '@/config/plans';
  * Enterprise's limits, most of which are unlimited, so a preset is Growth's
  * complete limits (its features and AGENCY_EXTRA_FEATURES: no SSO, no SIEM
  * stream) with the agency's values on top, and sets every key Enterprise's limits have.
- * Limits are never typed by hand: they come from here.
+ * Limits are never typed by hand: they come from here. Only the AI platforms
+ * can be picked per account (setPlanPlatforms), kept in `plan_overrides` too.
  *
  * Plain module (no 'use server'): the staff actions, the pages and the plan
  * readers all import it.
@@ -170,14 +172,34 @@ export function agencyPricing(id: ContractPlanId): { monthly: number; annual: nu
 }
 
 /**
+ * The AI platforms staff picked for an account on a contract plan, as
+ * plan_overrides stores them; nothing for any other account, or when the
+ * plan's own apply.
+ */
+function pickedPlatforms(
+  row: { plan?: unknown; contract_plan?: unknown; plan_overrides?: unknown } | null | undefined,
+): Partial<Pick<PlanLimits, 'allowedScrapers' | 'maxPlatforms'>> {
+  if (!contractPlanOf(row) || !ownPlatformsOf(row?.plan_overrides)?.length) return {};
+  const { allowedScrapers, maxPlatforms } = overridesOf(row?.plan_overrides) as Partial<PlanLimits>;
+  return { allowedScrapers, ...(typeof maxPlatforms === 'number' ? { maxPlatforms } : {}) };
+}
+
+/**
  * The organization columns a contract plan writes, whoever opens it: staff
  * assigning it, or Stripe confirming the payment of one bought in Billing.
  * A free trial without a card's smaller limits end with it (00582).
+ *
+ * `row` is the account as it was: every paid invoice writes these columns
+ * again, and the platforms staff picked for it must outlive that, and a move
+ * between the contract plans.
  */
-export function contractPlanColumns(id: ContractPlanId) {
+export function contractPlanColumns(
+  id: ContractPlanId,
+  row: { plan?: unknown; contract_plan?: unknown; plan_overrides?: unknown } | null,
+) {
   return {
     plan: 'enterprise' as const,
-    plan_overrides: contractPlanOverrides(id),
+    plan_overrides: { ...contractPlanOverrides(id), ...pickedPlatforms(row) },
     contract_plan: id,
     trial_without_card: false,
   };
