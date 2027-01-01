@@ -31206,6 +31206,10 @@
         "name": "Shopware",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
       },
+      "commercetools": {
+        "name": "commercetools",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
       "product_feed": {
         "name": "Ürün feed'i veya dosyası",
         "description": "Her gün okunan bir ürün feed'i veya yüklediğiniz bir dosya."

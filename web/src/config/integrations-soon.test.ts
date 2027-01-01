@@ -44,6 +44,7 @@ const LIVE = [
   'prestashop',
   'magento',
   'shopware',
+  'commercetools',
   'trendyol',
   'hepsiburada',
   'n11',

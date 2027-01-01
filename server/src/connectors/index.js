@@ -1,4 +1,5 @@
 import bigCommerce from './bigcommerce/index.js';
+import commercetools from './commercetools/index.js';
 import feedUrl from './feed-url/index.js';
 import hepsiburada from './hepsiburada/index.js';
 import magento from './magento/index.js';
@@ -79,6 +80,7 @@ export const CONNECTORS = {
   [prestaShop.kind]: prestaShop,
   [magento.kind]: magento,
   [shopware.kind]: shopware,
+  [commercetools.kind]: commercetools,
   [trendyol.kind]: trendyol,
   [hepsiburada.kind]: hepsiburada,
   [n11.kind]: n11,

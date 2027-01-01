@@ -1,0 +1,344 @@
+{
+  "products": [
+    {
+      "id": "p-boot",
+      "version": 1,
+      "productType": {
+        "typeId": "product-type",
+        "id": "pt-1"
+      },
+      "name": {
+        "de-DE": "Wanderstiefel",
+        "en-US": "Trail Boot"
+      },
+      "slug": {
+        "de-DE": "wanderstiefel",
+        "en-US": "trail-boot"
+      },
+      "masterVariant": {
+        "id": 1,
+        "sku": "TB-BRN-42",
+        "price": {
+          "id": "price-12900",
+          "value": {
+            "type": "centPrecision",
+            "currencyCode": "EUR",
+            "centAmount": 12900,
+            "fractionDigits": 2
+          },
+          "discounted": {
+            "value": {
+              "type": "centPrecision",
+              "currencyCode": "EUR",
+              "centAmount": 9900,
+              "fractionDigits": 2
+            },
+            "discount": {
+              "typeId": "product-discount",
+              "id": "d1"
+            }
+          }
+        },
+        "prices": [
+          {
+            "id": "price-12900",
+            "value": {
+              "type": "centPrecision",
+              "currencyCode": "EUR",
+              "centAmount": 12900,
+              "fractionDigits": 2
+            },
+            "discounted": {
+              "value": {
+                "type": "centPrecision",
+                "currencyCode": "EUR",
+                "centAmount": 9900,
+                "fractionDigits": 2
+              },
+              "discount": {
+                "typeId": "product-discount",
+                "id": "d1"
+              }
+            }
+          }
+        ],
+        "images": [
+          {
+            "url": "https://images.example/boot-front.jpg",
+            "dimensions": {
+              "w": 800,
+              "h": 800
+            }
+          },
+          {
+            "url": "https://images.example/boot-side.jpg",
+            "dimensions": {
+              "w": 800,
+              "h": 800
+            }
+          }
+        ],
+        "attributes": [
+          {
+            "name": "color",
+            "value": {
+              "key": "brown",
+              "label": {
+                "en-US": "Brown",
+                "de-DE": "Braun"
+              }
+            }
+          },
+          {
+            "name": "size",
+            "value": 42
+          },
+          {
+            "name": "ean",
+            "value": "4006381333931"
+          }
+        ],
+        "assets": [],
+        "availability": {
+          "isOnStock": true,
+          "availableQuantity": 7,
+          "id": "i1",
+          "version": 1
+        }
+      },
+      "variants": [
+        {
+          "id": 2,
+          "sku": "TB-BLK-43",
+          "price": {
+            "id": "price-13900",
+            "value": {
+              "type": "centPrecision",
+              "currencyCode": "EUR",
+              "centAmount": 13900,
+              "fractionDigits": 2
+            }
+          },
+          "prices": [
+            {
+              "id": "price-13900",
+              "value": {
+                "type": "centPrecision",
+                "currencyCode": "EUR",
+                "centAmount": 13900,
+                "fractionDigits": 2
+              }
+            }
+          ],
+          "images": [],
+          "attributes": [
+            {
+              "name": "color",
+              "value": {
+                "key": "black",
+                "label": {
+                  "en-US": "Black",
+                  "de-DE": "Schwarz"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "value": 43
+            }
+          ],
+          "assets": [],
+          "availability": {
+            "isOnStock": false,
+            "availableQuantity": 0,
+            "id": "i2",
+            "version": 1
+          }
+        },
+        {
+          "id": 3,
+          "sku": "TB-BLK-44",
+          "price": {
+            "id": "price-13900",
+            "value": {
+              "type": "centPrecision",
+              "currencyCode": "EUR",
+              "centAmount": 13900,
+              "fractionDigits": 2
+            }
+          },
+          "prices": [
+            {
+              "id": "price-13900",
+              "value": {
+                "type": "centPrecision",
+                "currencyCode": "EUR",
+                "centAmount": 13900,
+                "fractionDigits": 2
+              }
+            }
+          ],
+          "images": [
+            {
+              "url": "https://images.example/boot-black.jpg",
+              "dimensions": {
+                "w": 800,
+                "h": 800
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "color",
+              "value": {
+                "key": "black",
+                "label": {
+                  "en-US": "Black",
+                  "de-DE": "Schwarz"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "value": 44
+            }
+          ],
+          "assets": [],
+          "availability": {
+            "channels": {
+              "ch-1": {
+                "isOnStock": false,
+                "id": "i3",
+                "version": 1
+              },
+              "ch-2": {
+                "isOnStock": true,
+                "id": "i4",
+                "version": 1
+              }
+            }
+          }
+        }
+      ],
+      "categories": [
+        {
+          "typeId": "category",
+          "id": "c-boots",
+          "obj": {
+            "id": "c-boots",
+            "name": {
+              "en-US": "Boots",
+              "de-DE": "Stiefel"
+            },
+            "ancestors": [
+              {
+                "typeId": "category",
+                "id": "c-shoes",
+                "obj": {
+                  "id": "c-shoes",
+                  "name": {
+                    "en-US": "Shoes",
+                    "de-DE": "Schuhe"
+                  },
+                  "ancestors": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "typeId": "category",
+          "id": "c-new",
+          "obj": {
+            "id": "c-new",
+            "name": {
+              "en-US": "New in"
+            },
+            "ancestors": []
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "name": "brand",
+          "value": "Northfell"
+        },
+        {
+          "name": "material",
+          "value": [
+            {
+              "key": "leather",
+              "label": "Leather"
+            },
+            {
+              "key": "rubber",
+              "label": "Rubber"
+            }
+          ]
+        }
+      ],
+      "published": true,
+      "hasStagedChanges": false,
+      "key": "trail-boot-key",
+      "description": {
+        "en-US": "<p>A sturdy boot for wet &amp; rocky trails.</p>"
+      }
+    },
+    {
+      "id": "p-cap",
+      "version": 1,
+      "productType": {
+        "typeId": "product-type",
+        "id": "pt-1"
+      },
+      "name": {
+        "en": "Wool Cap"
+      },
+      "slug": {
+        "en": "wool-cap"
+      },
+      "masterVariant": {
+        "id": 1,
+        "sku": "CAP-1",
+        "price": {
+          "id": "hp",
+          "value": {
+            "type": "highPrecision",
+            "currencyCode": "EUR",
+            "centAmount": 2450,
+            "preciseAmount": 244990,
+            "fractionDigits": 4
+          }
+        },
+        "prices": [
+          {
+            "id": "hp",
+            "value": {
+              "type": "highPrecision",
+              "currencyCode": "EUR",
+              "centAmount": 2450,
+              "preciseAmount": 244990,
+              "fractionDigits": 4
+            }
+          }
+        ],
+        "images": [
+          {
+            "url": "https://images.example/cap.jpg",
+            "dimensions": {
+              "w": 800,
+              "h": 800
+            }
+          }
+        ],
+        "attributes": [],
+        "assets": []
+      },
+      "variants": [],
+      "categories": [],
+      "attributes": [],
+      "published": true,
+      "hasStagedChanges": false
+    }
+  ]
+}

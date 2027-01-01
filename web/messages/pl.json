@@ -31196,6 +31196,10 @@
         "name": "Shopware",
         "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
       },
+      "commercetools": {
+        "name": "commercetools",
+        "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Twoje produkty i sumy zamówień z Trendyol, odczytywane z użyciem klucza API sprzedawcy."

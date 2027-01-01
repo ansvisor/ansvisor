@@ -31200,6 +31200,10 @@
         "name": "Shopware",
         "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
       },
+      "commercetools": {
+        "name": "commercetools",
+        "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Sus productos y totales de pedidos de Trendyol, leídos con su clave de API de vendedor."

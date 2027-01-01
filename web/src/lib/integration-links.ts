@@ -84,6 +84,7 @@ const CATALOG_STORES = new Set([
   'prestashop',
   'magento',
   'shopware',
+  'commercetools',
   'trendyol',
   'hepsiburada',
   'n11',

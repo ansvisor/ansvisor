@@ -25,7 +25,7 @@ Click a card: its panel opens on the side, with everything it always had, such a
 
 After you sign in to Google, Slack or HubSpot, the same panel stays open for what comes next, such as picking the property for each brand.
 
-Each store, such as **Shopify** (once it’s open to your workspace), **WooCommerce**, **BigCommerce**, **Squarespace**, **OpenCart**, **PrestaShop**, **Magento**, **Shopware**, **Trendyol**, **Hepsiburada** or **n11**, opens the product catalog, where it connects. **Google Merchant Center** opens above the catalog.
+Each store, such as **Shopify** (once it’s open to your workspace), **WooCommerce**, **BigCommerce**, **Squarespace**, **OpenCart**, **PrestaShop**, **Magento**, **Shopware**, **commercetools**, **Trendyol**, **Hepsiburada** or **n11**, opens the product catalog, where it connects. **Google Merchant Center** opens above the catalog.
 
 ## Built in
 
