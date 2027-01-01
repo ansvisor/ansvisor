@@ -651,7 +651,8 @@
       "see": "플랜 보기",
       "trial": "체험",
       "change": "플랜을 변경하려면 문의해 주세요.",
-      "pending": "결제를 확인하는 중입니다. Stripe에서 확인되는 대로 플랜이 열립니다."
+      "pending": "결제를 확인하는 중입니다. Stripe에서 확인되는 대로 플랜이 열립니다.",
+      "simulatedPrompts": "월 프롬프트 {count, number}개 시뮬레이션"
     },
     "trial": {
       "text": "Ansvisor 팀이 고객님을 위해 준비한 작업입니다.",
@@ -32994,7 +32995,8 @@
       "simulationClosed": "고객 시뮬레이션을 닫음",
       "simulationPaying": "고객 시뮬레이션을 열음(유료): 월 Prompt {count, number}개",
       "simulationFree": "고객 시뮬레이션을 {date}까지 무료로 열음: 총 Prompt {count, number}개",
-      "simulationTry": "고객 시뮬레이션 체험용 프롬프트 {count, number}개 제공(한 번만)"
+      "simulationTry": "고객 시뮬레이션 체험용 프롬프트 {count, number}개 제공(한 번만)",
+      "simulationDeal": "고객 시뮬레이션을 결제한 계약의 수로 되돌림: {count, plural, =0 {포함 안 됨} other {월 Prompt {count, number}개}}"
     },
     "offer": {
       "title": "구매할 수 있는 플랜",
@@ -33013,8 +33015,12 @@
         "monthlyUsd": "월 요금($)",
         "yearlyUsd": "연 요금, 선불($)",
         "prompts": "프롬프트",
-        "brands": "브랜드"
-      }
+        "brands": "브랜드",
+        "simulatedPrompts": "월 시뮬레이션 프롬프트"
+      },
+      "missingSimulated": "계약의 월 시뮬레이션 프롬프트 수를 입력하세요. 0은 포함되지 않음을 뜻합니다.",
+      "simulatedHint": "시뮬레이션 프롬프트: 0은 고객 시뮬레이션이 계약에 포함되지 않음을 뜻합니다.",
+      "withoutSimulated": "이 계약에는 시뮬레이션할 수 있는 프롬프트 수가 없습니다. 이대로 구매하면 수를 정할 때까지 계정에서 한 번만 {count, number}개를 체험할 수 있습니다."
     },
     "requestsLink": "요청",
     "requestsOpen": "요청({count})",
@@ -33034,6 +33040,7 @@
       "freeEnded": "무료 기간이 {date}에 끝났습니다. 닫혀 있습니다.",
       "terms": "이 계정의 Ansvisor 이용 방식",
       "term": {
+        "deal": "{count, plural, =0 {계약: 포함 안 됨} other {계약: 월 {count, number}개}}",
         "try": "체험 {count, number}개",
         "paying": "유료",
         "free": "무료: 14일",
@@ -33045,7 +33052,10 @@
       "notePaying": "청구서나 계약으로 결제하는 고객용입니다. 수는 매달 다시 시작합니다.",
       "noteFree": "14일은 저장할 때 시작됩니다. 수는 전체 기간에 대한 것입니다. 이후 자동으로 닫힙니다.",
       "noteFreeOn": "수는 14일 전체에 대한 것입니다. 바꿔도 종료일은 그대로입니다.",
-      "noteTry": "모두 프롬프트 {count, number}개이며 한 번만 제공되고 매달 다시 주어지지 않습니다. 이후에는 유료 플랜이 필요합니다. 이 고객이 청구서로 결제하면 ‘유료’를 선택하세요."
+      "noteTry": "모두 프롬프트 {count, number}개이며 한 번만 제공되고 매달 다시 주어지지 않습니다. 이후에는 유료 플랜이 필요합니다. 이 고객이 청구서로 결제하면 ‘유료’를 선택하세요.",
+      "notInDeal": "결제한 계약에 고객 시뮬레이션이 포함되지 않아 닫혀 있습니다.",
+      "dealWithout": "결제한 계약에 시뮬레이션할 수 있는 프롬프트 수가 없습니다. ‘유료’를 선택하고 수를 입력하세요.",
+      "noteDeal": "결제한 계약의 수입니다. 여기서 다른 항목을 선택하면 이 항목을 다시 선택할 때까지 그것이 적용됩니다."
     }
   },
   "staffTrackingHealth": {

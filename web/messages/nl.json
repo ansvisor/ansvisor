@@ -651,7 +651,8 @@
       "see": "Uw abonnement bekijken",
       "trial": "Proefperiode",
       "change": "Neem contact op om uw abonnement te wijzigen.",
-      "pending": "Uw betaling wordt bevestigd. Uw abonnement gaat open zodra Stripe de betaling bevestigt."
+      "pending": "Uw betaling wordt bevestigd. Uw abonnement gaat open zodra Stripe de betaling bevestigt.",
+      "simulatedPrompts": "{count, plural, one {# gesimuleerde prompt per maand} other {{count, number} gesimuleerde prompts per maand}}"
     },
     "trial": {
       "text": "Het Ansvisor-team heeft dit werk voor u voorbereid.",
@@ -33019,7 +33020,8 @@
       "simulationClosed": "Klantsimulatie gesloten",
       "simulationPaying": "Klantsimulatie geopend, betalend: {count, number} prompts per maand",
       "simulationFree": "Klantsimulatie gratis geopend tot {date}: {count, number} prompts in totaal",
-      "simulationTry": "Klantsimulatie: eenmalig {count, number} prompts gegeven om te proberen"
+      "simulationTry": "Klantsimulatie: eenmalig {count, number} prompts gegeven om te proberen",
+      "simulationDeal": "Voor de klantsimulatie geldt weer het aantal van de betaalde afspraak: {count, plural, =0 {niet inbegrepen} other {{count, number} prompts per maand}}"
     },
     "offer": {
       "title": "Abonnementen die de klant kan kopen",
@@ -33038,8 +33040,12 @@
         "monthlyUsd": "Maandprijs ($)",
         "yearlyUsd": "Jaarprijs vooraf ($)",
         "prompts": "Prompts",
-        "brands": "Merken"
-      }
+        "brands": "Merken",
+        "simulatedPrompts": "Gesimuleerde prompts per maand"
+      },
+      "missingSimulated": "Vul de gesimuleerde prompts per maand voor de afspraak in. 0 betekent niet inbegrepen.",
+      "simulatedHint": "Gesimuleerde prompts: 0 betekent dat de klantsimulatie niet bij de afspraak is inbegrepen.",
+      "withoutSimulated": "Deze afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Wordt ze zo gekocht, dan kan het account er eenmalig {count, number} proberen tot u een aantal instelt."
     },
     "requestsLink": "Aanvragen",
     "requestsOpen": "Aanvragen ({count})",
@@ -33059,6 +33065,7 @@
       "freeEnded": "De gratis dagen eindigden op {date}. Het is gesloten.",
       "terms": "Hoe dit account Ansvisor gebruikt",
       "term": {
+        "deal": "{count, plural, =0 {Afspraak: niet inbegrepen} other {Afspraak: {count, number} per maand}}",
         "try": "{count, number} om te proberen",
         "paying": "Betalend",
         "free": "Gratis: 14 dagen",
@@ -33070,7 +33077,10 @@
       "notePaying": "Voor klanten die per factuur of contract betalen. Het aantal begint elke maand opnieuw.",
       "noteFree": "De 14 dagen beginnen zodra u opslaat. Het aantal geldt voor de hele periode. Daarna sluit het vanzelf.",
       "noteFreeOn": "Het aantal geldt voor alle 14 dagen. Wijzigen verandert de einddatum niet.",
-      "noteTry": "In totaal {count, number} prompts, eenmalig, niet elke maand. Daarna is een betaald abonnement nodig. Betaalt deze klant per factuur, kies dan ‘Betalend’."
+      "noteTry": "In totaal {count, number} prompts, eenmalig, niet elke maand. Daarna is een betaald abonnement nodig. Betaalt deze klant per factuur, kies dan ‘Betalend’.",
+      "notInDeal": "De betaalde afspraak bevat geen klantsimulatie, daarom is die gesloten.",
+      "dealWithout": "De betaalde afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Kies ‘Betalend’ en vul een aantal in.",
+      "noteDeal": "Het aantal uit de betaalde afspraak. Een andere keuze hier vervangt het tot u deze weer kiest."
     }
   },
   "staffTrackingHealth": {

@@ -651,7 +651,8 @@
       "see": "プランを見る",
       "trial": "トライアル",
       "change": "プランの変更はお問い合わせください。",
-      "pending": "お支払いを確認中です。Stripeで確認され次第、プランが開きます。"
+      "pending": "お支払いを確認中です。Stripeで確認され次第、プランが開きます。",
+      "simulatedPrompts": "月{count, number}件のPromptをシミュレーション"
     },
     "trial": {
       "text": "この内容は、Ansvisorチームがお客様のために準備しました。",
@@ -33012,7 +33013,8 @@
       "simulationClosed": "顧客シミュレーションを停止",
       "simulationPaying": "顧客シミュレーションを有効化（有料）：月{count, number}件のPrompt",
       "simulationFree": "顧客シミュレーションを{date}まで無料で有効化：合計{count, number}件のPrompt",
-      "simulationTry": "顧客シミュレーションのお試し用プロンプトを{count, number}件付与（1回のみ）"
+      "simulationTry": "顧客シミュレーションのお試し用プロンプトを{count, number}件付与（1回のみ）",
+      "simulationDeal": "顧客シミュレーションを支払い済みの契約の数に戻しました：{count, plural, =0 {対象外} other {月{count, number}件のPrompt}}"
     },
     "offer": {
       "title": "購入できるプラン",
@@ -33031,8 +33033,12 @@
         "monthlyUsd": "月額（$）",
         "yearlyUsd": "年額・前払い（$）",
         "prompts": "Prompt",
-        "brands": "ブランド"
-      }
+        "brands": "ブランド",
+        "simulatedPrompts": "月あたりのシミュレーションPrompt数"
+      },
+      "missingSimulated": "個別契約の月あたりのシミュレーションPrompt数を入力してください。0は含まれないことを意味します。",
+      "simulatedHint": "シミュレーションPrompt数：0は、顧客シミュレーションが契約に含まれないことを意味します。",
+      "withoutSimulated": "この契約には、シミュレーションできるPrompt数が記載されていません。このまま購入されると、数を設定するまで、アカウントは1回限り{count, number}件を試せます。"
     },
     "requestsLink": "リクエスト",
     "requestsOpen": "リクエスト（{count}）",
@@ -33052,6 +33058,7 @@
       "freeEnded": "無料期間は{date}に終了しました。停止中です。",
       "terms": "このアカウントのAnsvisorの利用形態",
       "term": {
+        "deal": "{count, plural, =0 {契約：対象外} other {契約：月{count, number}件}}",
         "try": "お試し{count, number}件",
         "paying": "有料",
         "free": "無料：14日間",
@@ -33063,7 +33070,10 @@
       "notePaying": "請求書や契約で支払う顧客向けです。件数は毎月リセットされます。",
       "noteFree": "14日間は保存した時点から始まります。件数は全期間分です。その後は自動で停止します。",
       "noteFreeOn": "件数は14日間全体の分です。変更しても終了日は変わりません。",
-      "noteTry": "合計{count, number}件のプロンプトを1回だけ付与します。毎月ではありません。その後は有料プランが必要です。請求書で支払う顧客の場合は「有料」を選んでください。"
+      "noteTry": "合計{count, number}件のプロンプトを1回だけ付与します。毎月ではありません。その後は有料プランが必要です。請求書で支払う顧客の場合は「有料」を選んでください。",
+      "notInDeal": "支払い済みの契約に顧客シミュレーションは含まれていないため、停止しています。",
+      "dealWithout": "支払い済みの契約に、シミュレーションできるPrompt数が記載されていません。「有料」を選んで数を入力してください。",
+      "noteDeal": "支払い済みの契約の数です。ここで別の項目を選ぶと、再びこれを選ぶまでそちらが優先されます。"
     }
   },
   "staffTrackingHealth": {

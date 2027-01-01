@@ -66,6 +66,9 @@ export function OfferPlans({ offer, preview = false }: { offer: PlanOffer; previ
             points: [
               tCards('prompts', { count: deal.prompts }),
               tCards('brands', { count: deal.brands }),
+              ...(deal.simulatedPrompts
+                ? [t('simulatedPrompts', { count: deal.simulatedPrompts })]
+                : []),
               deal.platforms.map((id) => ENGINE_NAMES[id] ?? id).join(', '),
             ],
           },

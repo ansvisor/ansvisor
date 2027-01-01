@@ -651,7 +651,8 @@
       "see": "Planı görün",
       "trial": "Deneme",
       "change": "Planınızı değiştirmek için bize yazın.",
-      "pending": "Ödemeniz onaylanıyor. Stripe onaylar onaylamaz planınız açılır."
+      "pending": "Ödemeniz onaylanıyor. Stripe onaylar onaylamaz planınız açılır.",
+      "simulatedPrompts": "Ayda {count, number} prompt simülasyonu"
     },
     "trial": {
       "text": "Bu çalışmayı Ansvisor ekibi sizin için hazırladı.",
@@ -33011,7 +33012,8 @@
       "simulationClosed": "Müşteri Simülasyonu’nu kapattı",
       "simulationPaying": "Müşteri Simülasyonu’nu açtı, ödeme yapıyor: ayda {count, number} prompt",
       "simulationFree": "Müşteri Simülasyonu’nu {date} tarihine kadar ücretsiz açtı: toplam {count, number} prompt",
-      "simulationTry": "Müşteri Simülasyonu için bir kerelik {count, number} deneme promptu verildi"
+      "simulationTry": "Müşteri Simülasyonu için bir kerelik {count, number} deneme promptu verildi",
+      "simulationDeal": "Müşteri Simülasyonu’nda yeniden ödenen anlaşmadaki sayı geçerli: {count, plural, =0 {dahil değil} other {ayda {count, number} prompt}}"
     },
     "offer": {
       "title": "Satın alabileceği planlar",
@@ -33030,8 +33032,12 @@
         "monthlyUsd": "Aylık ücret ($)",
         "yearlyUsd": "Yıllık peşin ücret ($)",
         "prompts": "Prompt",
-        "brands": "Marka"
-      }
+        "brands": "Marka",
+        "simulatedPrompts": "Aylık simüle edilen prompt"
+      },
+      "missingSimulated": "Anlaşma için ayda simüle edilecek prompt sayısını girin. 0, dahil değil demektir.",
+      "simulatedHint": "Simüle edilen prompt: 0, Müşteri Simülasyonu anlaşmaya dahil değil demektir.",
+      "withoutSimulated": "Bu anlaşmada kaç prompt simüle edilebileceği yazmıyor. Bu haliyle satın alınırsa siz bir sayı girene kadar hesap bir kez {count, number} prompt deneyebilir."
     },
     "requestsLink": "İstekler",
     "requestsOpen": "İstekler ({count})",
@@ -33051,6 +33057,7 @@
       "freeEnded": "Ücretsiz günler {date} tarihinde bitti. Kapalı.",
       "terms": "Bu hesap Ansvisor’ı nasıl kullanıyor",
       "term": {
+        "deal": "{count, plural, =0 {Anlaşma: dahil değil} other {Anlaşma: ayda {count, number}}}",
         "try": "{count, number} deneme",
         "paying": "Ödeme yapıyor",
         "free": "Ücretsiz: 14 gün",
@@ -33062,7 +33069,10 @@
       "notePaying": "Fatura ya da sözleşmeyle ödeyen müşteriler için. Sayı her ay yeniden başlar.",
       "noteFree": "14 gün kaydettiğinizde başlar. Sayı bu günlerin tamamı içindir. Sonra kendiliğinden kapanır.",
       "noteFreeOn": "Sayı 14 günün tamamı içindir. Değiştirmek bitiş tarihini değiştirmez.",
-      "noteTry": "Toplam {count, number} prompt, bir kez verilir, her ay yenilenmez. Sonrası için ücretli plan gerekir. Bu müşteri faturayla ödüyorsa “Ödeme yapıyor”u seçin."
+      "noteTry": "Toplam {count, number} prompt, bir kez verilir, her ay yenilenmez. Sonrası için ücretli plan gerekir. Bu müşteri faturayla ödüyorsa “Ödeme yapıyor”u seçin.",
+      "notInDeal": "Ödenen anlaşmaya Müşteri Simülasyonu dahil değil, bu yüzden kapalı.",
+      "dealWithout": "Ödenen anlaşmada kaç prompt simüle edilebileceği yazmıyor. “Ödeme yapıyor”u seçip bir sayı girin.",
+      "noteDeal": "Ödenen anlaşmadaki sayı. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur."
     }
   },
   "staffTrackingHealth": {

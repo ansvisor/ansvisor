@@ -651,7 +651,8 @@
       "see": "Zobacz swój plan",
       "trial": "Okres próbny",
       "change": "Aby zmienić plan, skontaktuj się z nami.",
-      "pending": "Płatność jest potwierdzana. Plan otworzy się, gdy tylko Stripe ją potwierdzi."
+      "pending": "Płatność jest potwierdzana. Plan otworzy się, gdy tylko Stripe ją potwierdzi.",
+      "simulatedPrompts": "Symulowane prompty miesięcznie: {count, number}"
     },
     "trial": {
       "text": "Zespół Ansvisor przygotował tę pracę dla Ciebie.",
@@ -33013,7 +33014,8 @@
       "simulationClosed": "Zamknięto Symulację klientów",
       "simulationPaying": "Włączono Symulację klientów, płatnie: {count, number} promptów miesięcznie",
       "simulationFree": "Włączono bezpłatnie Symulację klientów do {date}: łącznie {count, number} promptów",
-      "simulationTry": "Symulacja klientów: jednorazowo przyznane prompty na próbę ({count, number})"
+      "simulationTry": "Symulacja klientów: jednorazowo przyznane prompty na próbę ({count, number})",
+      "simulationDeal": "Symulacja klientów: ponownie obowiązuje liczba z opłaconej umowy: {count, plural, =0 {nie obejmuje} other {{count, number} promptów miesięcznie}}"
     },
     "offer": {
       "title": "Plany, które może kupić",
@@ -33032,8 +33034,12 @@
         "monthlyUsd": "Cena miesięczna ($)",
         "yearlyUsd": "Cena roczna płatna z góry ($)",
         "prompts": "Prompty",
-        "brands": "Marki"
-      }
+        "brands": "Marki",
+        "simulatedPrompts": "Symulowane prompty miesięcznie"
+      },
+      "missingSimulated": "Podaj liczbę symulowanych promptów miesięcznie dla umowy. 0 oznacza, że nie są objęte.",
+      "simulatedHint": "Symulowane prompty: 0 oznacza, że umowa nie obejmuje Symulacji klientów.",
+      "withoutSimulated": "Ta umowa nie określa, ile promptów można symulować. Jeśli zostanie kupiona w tej postaci, konto może jednorazowo wypróbować tyle promptów: {count, number}, dopóki nie ustawisz liczby."
     },
     "requestsLink": "Prośby",
     "requestsOpen": "Prośby ({count})",
@@ -33053,6 +33059,7 @@
       "freeEnded": "Bezpłatne dni skończyły się {date}. Zamknięta.",
       "terms": "Jak to konto korzysta z Ansvisor",
       "term": {
+        "deal": "{count, plural, =0 {Umowa: nie obejmuje} other {Umowa: {count, number} miesięcznie}}",
         "try": "Na próbę: {count, number}",
         "paying": "Płacące",
         "free": "Bezpłatnie: 14 dni",
@@ -33064,7 +33071,10 @@
       "notePaying": "Dla klientów płacących fakturą lub na umowę. Liczba odnawia się co miesiąc.",
       "noteFree": "14 dni zaczyna się po zapisaniu. Liczba dotyczy całego okresu. Potem zamknie się sama.",
       "noteFreeOn": "Liczba dotyczy całych 14 dni. Jej zmiana nie przesuwa daty końca.",
-      "noteTry": "Łączna liczba promptów: {count, number}, jednorazowo, nie co miesiąc. Potem potrzebny jest płatny plan. Jeśli ten klient płaci fakturą, wybierz „Płacące”."
+      "noteTry": "Łączna liczba promptów: {count, number}, jednorazowo, nie co miesiąc. Potem potrzebny jest płatny plan. Jeśli ten klient płaci fakturą, wybierz „Płacące”.",
+      "notInDeal": "Opłacona umowa nie obejmuje Symulacji klientów, dlatego jest zamknięta.",
+      "dealWithout": "Opłacona umowa nie określa, ile promptów można symulować. Wybierz „Płacące” i podaj liczbę.",
+      "noteDeal": "Liczba z opłaconej umowy. Inny wybór w tym miejscu zastępuje ją, dopóki nie wybierzesz jej ponownie."
     }
   },
   "staffTrackingHealth": {

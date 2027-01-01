@@ -651,7 +651,8 @@
       "see": "Plan ansehen",
       "trial": "Testphase",
       "change": "Um Ihren Plan zu ändern, kontaktieren Sie uns.",
-      "pending": "Ihre Zahlung wird bestätigt. Ihr Plan wird freigeschaltet, sobald Stripe sie bestätigt."
+      "pending": "Ihre Zahlung wird bestätigt. Ihr Plan wird freigeschaltet, sobald Stripe sie bestätigt.",
+      "simulatedPrompts": "{count, plural, one {# simulierter Prompt pro Monat} other {{count, number} simulierte Prompts pro Monat}}"
     },
     "trial": {
       "text": "Das Ansvisor-Team hat diese Arbeit für Sie vorbereitet.",
@@ -33023,7 +33024,8 @@
       "simulationClosed": "Kundensimulation gesperrt",
       "simulationPaying": "Kundensimulation freigeschaltet, zahlend: {count, number} Prompts pro Monat",
       "simulationFree": "Kundensimulation kostenlos bis {date} freigeschaltet: insgesamt {count, number} Prompts",
-      "simulationTry": "Kundensimulation: einmalig {count, number} Prompts zum Testen gegeben"
+      "simulationTry": "Kundensimulation: einmalig {count, number} Prompts zum Testen gegeben",
+      "simulationDeal": "Für die Kundensimulation gilt wieder die Zahl der bezahlten Vereinbarung: {count, plural, =0 {nicht enthalten} other {{count, number} Prompts pro Monat}}"
     },
     "offer": {
       "title": "Pläne, die der Kunde kaufen kann",
@@ -33042,8 +33044,12 @@
         "monthlyUsd": "Monatspreis ($)",
         "yearlyUsd": "Jahrespreis, im Voraus ($)",
         "prompts": "Prompts",
-        "brands": "Marken"
-      }
+        "brands": "Marken",
+        "simulatedPrompts": "Simulierte Prompts pro Monat"
+      },
+      "missingSimulated": "Geben Sie die simulierten Prompts pro Monat für die Vereinbarung ein. 0 bedeutet: nicht enthalten.",
+      "simulatedHint": "Simulierte Prompts: 0 bedeutet, dass die Kundensimulation nicht in der Vereinbarung enthalten ist.",
+      "withoutSimulated": "Diese Vereinbarung nennt keine Zahl simulierter Prompts. Wird sie so gekauft, kann das Konto einmalig {count, number} testen, bis Sie eine Zahl festlegen."
     },
     "requestsLink": "Anfragen",
     "requestsOpen": "Anfragen ({count})",
@@ -33063,6 +33069,7 @@
       "freeEnded": "Die kostenlosen Tage endeten am {date}. Gesperrt.",
       "terms": "Wie dieses Konto Ansvisor nutzt",
       "term": {
+        "deal": "{count, plural, =0 {Vereinbarung: nicht enthalten} other {Vereinbarung: {count, number} pro Monat}}",
         "try": "{count, number} zum Testen",
         "paying": "Zahlend",
         "free": "Kostenlos: 14 Tage",
@@ -33074,7 +33081,10 @@
       "notePaying": "Für Kunden, die per Rechnung oder Vertrag zahlen. Die Zahl beginnt jeden Monat neu.",
       "noteFree": "Die 14 Tage beginnen beim Speichern. Die Zahl gilt für alle zusammen. Danach wird es von selbst gesperrt.",
       "noteFreeOn": "Die Zahl gilt für alle 14 Tage. Eine Änderung verschiebt das Enddatum nicht.",
-      "noteTry": "Insgesamt {count, number} Prompts, einmalig, nicht jeden Monat. Danach ist ein kostenpflichtiger Plan nötig. Zahlt dieser Kunde per Rechnung, wählen Sie „Zahlend“."
+      "noteTry": "Insgesamt {count, number} Prompts, einmalig, nicht jeden Monat. Danach ist ein kostenpflichtiger Plan nötig. Zahlt dieser Kunde per Rechnung, wählen Sie „Zahlend“.",
+      "notInDeal": "Die bezahlte Vereinbarung enthält keine Kundensimulation, daher ist sie gesperrt.",
+      "dealWithout": "Die bezahlte Vereinbarung nennt keine Zahl simulierter Prompts. Wählen Sie „Zahlend“ und geben Sie eine Zahl ein.",
+      "noteDeal": "Die Zahl aus der bezahlten Vereinbarung. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen."
     }
   },
   "staffTrackingHealth": {

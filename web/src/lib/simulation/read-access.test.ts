@@ -78,6 +78,22 @@ it('stops what starts or is saved once the 5 to try it are used, and stays open'
   expect(await simulationStoppedFor('o1')).toBe('not_open');
 });
 
+it('has a paid deal’s number a month, closed with 0, until staff set one or it ends', async () => {
+  state.used.mockResolvedValue({ data: [{ prompts: '5' }], error: null });
+  const paid = (simulatedPrompts: number) => ({ ...byHand, plan_overrides: { simulatedPrompts } });
+  state.rows.organizations = paid(40);
+  expect(await simulationStoppedFor('o1')).toBeNull();
+  state.rows.organizations = paid(0);
+  expect(await simulationClosed()).toBe('not_open');
+  expect(await simulationStoppedFor('o1')).toBe('not_open');
+  state.rows.simulation_allowances = { monthly_prompts: 30, free_from: null };
+  expect(await simulationOpen()).toBe(true);
+  // Cancelled, the webhook leaves it Starter: the deal's 0 says nothing any more.
+  state.rows = { ...state.rows, simulation_allowances: null };
+  state.rows.organizations = { ...paid(0), plan: 'starter', subscription_status: 'canceled' };
+  expect(await simulationOpen()).toBe(true);
+});
+
 it('is open for 14 free days and closes by itself', async () => {
   state.rows.simulation_allowances = free(13.9);
   expect(await simulationOpen()).toBe(true);

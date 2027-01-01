@@ -65,6 +65,9 @@ During a free trial the number is for the whole trial, not each month: you can s
 
 You can't start more than is left. Pick fewer, wait for the day the count starts again, or ask for more. The ready lists tick no more than you have left.
 
+## The plan we agreed with your company
+If we agreed a plan for your company, its card in **Settings › Billing** says how many prompts you can simulate a month, before you pay. The number opens once the payment is confirmed. Prompts you simulated earlier in the same month count as used. Without that line, the plan doesn't include Customer Simulation: write to us to add it. If the plan ends, its number ends with it.
+
 ## You've used your free prompts
 Some accounts can try Customer Simulation with 5 prompts. They are given once, not each month, and an own AI key doesn't add to them. The page shows how many are used. A prompt without a result isn't counted.
 

@@ -20,7 +20,7 @@ export async function readAccess(orgId, { db = supabaseAdmin } = {}) {
   const [org, own] = await Promise.all([
     db
       .from('organizations')
-      .select('plan, contract_plan, subscription_status, trial_without_card')
+      .select('plan, contract_plan, subscription_status, trial_without_card, plan_overrides')
       .eq('id', orgId)
       .maybeSingle(),
     db

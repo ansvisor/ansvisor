@@ -651,7 +651,8 @@
       "see": "查看套餐",
       "trial": "试用",
       "change": "如需更改套餐，请联系我们。",
-      "pending": "正在确认您的付款。Stripe 确认后，套餐会立即开通。"
+      "pending": "正在确认您的付款。Stripe 确认后，套餐会立即开通。",
+      "simulatedPrompts": "每月模拟 {count, number} 个 Prompt"
     },
     "trial": {
       "text": "这项工作由 Ansvisor 团队为您准备。",
@@ -32967,7 +32968,8 @@
       "simulationClosed": "已关闭客户模拟",
       "simulationPaying": "已开通客户模拟（付费）：每月 {count, number} 个 Prompt",
       "simulationFree": "已免费开通客户模拟至 {date}：共 {count, number} 个 Prompt",
-      "simulationTry": "客户模拟：一次性提供 {count, number} 个试用提示词"
+      "simulationTry": "客户模拟：一次性提供 {count, number} 个试用提示词",
+      "simulationDeal": "客户模拟已恢复为已付款协议中的数量：{count, plural, =0 {不包含} other {每月 {count, number} 个 Prompt}}"
     },
     "offer": {
       "title": "可购买的套餐",
@@ -32986,8 +32988,12 @@
         "monthlyUsd": "月费（$）",
         "yearlyUsd": "年费，预付（$）",
         "prompts": "Prompt",
-        "brands": "品牌"
-      }
+        "brands": "品牌",
+        "simulatedPrompts": "每月模拟的 Prompt"
+      },
+      "missingSimulated": "请输入协议中每月可模拟的 Prompt 数量。0 表示不包含。",
+      "simulatedHint": "模拟的 Prompt：0 表示协议不包含客户模拟。",
+      "withoutSimulated": "此协议未说明可模拟多少个 Prompt。如果按现状购买，在您设置数量之前，该账户可一次性试用 {count, number} 个。"
     },
     "requestsLink": "请求",
     "requestsOpen": "请求（{count}）",
@@ -33007,6 +33013,7 @@
       "freeEnded": "免费天数已于 {date} 结束，现已关闭。",
       "terms": "此账户使用 Ansvisor 的方式",
       "term": {
+        "deal": "{count, plural, =0 {协议：不包含} other {协议：每月 {count, number} 个}}",
         "try": "试用 {count, number} 个",
         "paying": "付费",
         "free": "免费：14 天",
@@ -33018,7 +33025,10 @@
       "notePaying": "适用于按发票或合同付款的客户。数量每月重新计算。",
       "noteFree": "14 天从保存时开始，数量适用于整个期间，之后会自动关闭。",
       "noteFreeOn": "该数量适用于全部 14 天，修改不会改变结束日期。",
-      "noteTry": "共 {count, number} 个提示词，仅一次，不按月重新计算。之后需要付费方案。如果此客户按发票付款，请选择“付费”。"
+      "noteTry": "共 {count, number} 个提示词，仅一次，不按月重新计算。之后需要付费方案。如果此客户按发票付款，请选择“付费”。",
+      "notInDeal": "已付款的协议不包含客户模拟，因此已关闭。",
+      "dealWithout": "已付款的协议未说明可模拟多少个 Prompt。请选择“付费”并输入数量。",
+      "noteDeal": "已付款协议中的数量。在此选择其他选项会取代它，直到您再次选择此项。"
     }
   },
   "staffTrackingHealth": {

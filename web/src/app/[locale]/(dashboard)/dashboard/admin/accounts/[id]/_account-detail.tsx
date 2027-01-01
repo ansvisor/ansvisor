@@ -1186,6 +1186,7 @@ function ChangeLine({ change }: { change: StaffChange }) {
       const until = new Date(Date.parse(after.free_from) + FREE_DAYS * 86_400_000).toISOString();
       return t('simulationFree', { count, date: formatDate(until) });
     }
+    if (typeof after.deal === 'number') return t('simulationDeal', { count: after.deal });
     if (after.by_hand) {
       if (count < 0) return t('simulationTry', { count: TRY_PROMPTS });
       return count ? t('simulationPaying', { count }) : t('simulationClosed');

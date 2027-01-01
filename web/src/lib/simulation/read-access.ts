@@ -30,7 +30,7 @@ async function accessOf(organizationId: string): Promise<SimulationAccess | null
   const [org, own] = await Promise.all([
     supabaseAdmin
       .from('organizations')
-      .select('plan, contract_plan, subscription_status, trial_without_card')
+      .select('plan, contract_plan, subscription_status, trial_without_card, plan_overrides')
       .eq('id', organizationId)
       .maybeSingle(),
     supabaseAdmin

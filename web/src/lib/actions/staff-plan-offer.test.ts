@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 /** The plans a handed-over account may buy: staff only, checked, and logged. */
 
@@ -38,6 +38,8 @@ beforeEach(() => {
   db.row = { id: ORG, plan_overrides: { handOver: { access: 'trial' }, maxPrompts: 50 } };
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 it('saves the offer beside the account’s other settings, and logs it', async () => {
   await expect(savePlanOffer(ORG, offer)).resolves.toEqual({ ok: true });
   expect(db.update).toHaveBeenCalledWith({
@@ -56,6 +58,28 @@ it('refuses a wrong offer, and an account that buys as everyone does', async () 
   db.row = { id: ORG, plan_overrides: null };
   await expect(savePlanOffer(ORG, offer)).resolves.toEqual({ ok: false, reason: 'not_found' });
   expect(db.update).not.toHaveBeenCalled();
+});
+
+it('needs the deal’s simulated prompts once simulation is on', async () => {
+  const deal = {
+    name: 'Example 2,500',
+    monthlyUsd: 1992,
+    yearlyUsd: null,
+    prompts: 2500,
+    brands: 1,
+    platforms: ['chatgpt-web'],
+  };
+  await expect(savePlanOffer(ORG, { ...offer, deal })).resolves.toEqual({ ok: true });
+  vi.stubEnv('SIMULATION_ENABLED', 'true');
+  await expect(savePlanOffer(ORG, { ...offer, deal })).resolves.toEqual({
+    ok: false,
+    reason: 'invalid',
+  });
+  const without = { ...offer, deal: { ...deal, simulatedPrompts: 0 } };
+  await expect(savePlanOffer(ORG, without)).resolves.toEqual({ ok: true });
+  expect(db.update.mock.lastCall![0].plan_overrides.offer).toEqual(without);
+  // Starter's and Growth's own number comes with them.
+  await expect(savePlanOffer(ORG, offer)).resolves.toEqual({ ok: true });
 });
 
 it('tells anyone else nothing is there', async () => {

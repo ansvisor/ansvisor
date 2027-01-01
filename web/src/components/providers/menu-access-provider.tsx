@@ -55,6 +55,11 @@ export function useCanManageMenus(): boolean {
   return useContext(MenuAccessContext).canManageMenus;
 }
 
+/** Whether the customer simulation is on here (SIMULATION_ENABLED). */
+export function useSimulationOn(): boolean {
+  return useContext(MenuAccessContext).simulation;
+}
+
 /**
  * The left menu's sections this workspace has, in its order: Agents only
  * with the new Chat on (CHAT_AGENTIC), Ads only with Ads on (ADS_ENABLED),

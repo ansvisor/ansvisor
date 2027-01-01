@@ -74,6 +74,8 @@ const TRIAL_KEYS = [
   'maxStorageGb',
   'improveMonthlyBudgetUsd',
   'features',
+  // A deal's (lib/simulation/access.ts), which a trial doesn't keep.
+  'simulatedPrompts',
 ] as const;
 
 const PRESET = Object.fromEntries(TRIAL_RIGHTS.map((r) => [r.key, r.preset])) as Record<

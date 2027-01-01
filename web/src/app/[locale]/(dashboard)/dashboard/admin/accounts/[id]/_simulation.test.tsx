@@ -22,6 +22,8 @@ const CLOSED: StaffSimulationState = {
   limit: 0,
   own: null,
   planNumber: 0,
+  deal: null,
+  dealWithout: false,
   used: 0,
   costUsd: 0,
   resetsAt: '2027-01-12T00:00:00Z',
@@ -41,6 +43,12 @@ const press = (name: string) =>
   act(async () =>
     [...container.querySelectorAll('button')].find((b) => b.textContent === name)!.click(),
   );
+const type = (value: string) =>
+  act(async () => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    set.call(field(), value);
+    field()!.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 const field = () => container.querySelector('input');
 const text = () => container.textContent;
 
@@ -104,6 +112,35 @@ it('shows when the free days end, or ended, and can close it', async () => {
   expect(save).toHaveBeenLastCalledWith('o1', 0, false);
   await render({ ...free, open: false });
   expect(text()).toContain('Free days ended on');
+});
+
+it('has the paid deal’s number until staff set another, and can give it back', async () => {
+  const byDeal = { deal: 200, kind: 'plan', open: true, limit: 200, used: 3 } as const;
+  await render(byDeal);
+  expect(text()).toContain('3 of 200 used this month');
+  expect(text()).toContain('The number of the paid deal.');
+  expect(text()).not.toContain('5 to try');
+  expect(field()).toBeNull();
+  await press('Paying');
+  await type('300');
+  await press('Save');
+  expect(save).toHaveBeenLastCalledWith('o1', 300, false);
+  await render({ ...byDeal, limit: 300, own: 300 });
+  expect(field()!.value).toBe('300');
+  await press('Deal: 200 a month');
+  await press('Save');
+  expect(save).toHaveBeenLastCalledWith('o1', null, false);
+});
+
+it('says a deal that leaves it out, and one that says no number', async () => {
+  await render({ deal: 0 });
+  expect(text()).toContain('doesn’t include Customer Simulation');
+  expect(text()).toContain('Deal: not included');
+  const unsaid = { kind: 'try', open: true, limit: 5, resetsAt: null, dealWithout: true } as const;
+  await render(unsaid);
+  expect(text()).toContain('doesn’t say how many prompts');
+  await render({ ...unsaid, kind: 'plan', limit: 30, own: 30 });
+  expect(text()).not.toContain('doesn’t say how many prompts');
 });
 
 it('has only the number on a plan, for the whole of a trial', async () => {

@@ -7,6 +7,7 @@ import {
   parseDeal,
   parseOffer,
   planOfferOf,
+  withoutSimulation,
   type PlanDeal,
 } from './plan-offer';
 
@@ -36,6 +37,24 @@ describe('a deal', () => {
     ]) {
       expect(parseDeal({ ...deal, ...wrong }), JSON.stringify(wrong)).toBeNull();
     }
+  });
+});
+
+describe('a deal’s simulated prompts', () => {
+  it('may be missing, as on a deal saved before, and 0 is not missing', () => {
+    expect(parseDeal(deal)).not.toHaveProperty('simulatedPrompts');
+    expect(parseDeal({ ...deal, simulatedPrompts: null })).toEqual(deal);
+    for (const simulatedPrompts of [0, 1, 250])
+      expect(parseDeal({ ...deal, simulatedPrompts })).toEqual({ ...deal, simulatedPrompts });
+    for (const simulatedPrompts of [-1, 2.5, '5', NaN, 100_001])
+      expect(parseDeal({ ...deal, simulatedPrompts })).toBeNull();
+  });
+
+  it('are left out of what is shown while simulation is off', () => {
+    const offer = { plans: [], deal: { ...deal, simulatedPrompts: 40 }, startTracking: true };
+    expect(withoutSimulation(offer).deal?.simulatedPrompts).toBeUndefined();
+    expect(withoutSimulation(offer).deal).toMatchObject({ name: deal.name, prompts: 2500 });
+    expect(withoutSimulation(null)).toBeNull();
   });
 });
 

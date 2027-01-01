@@ -49,6 +49,15 @@ it('shows only what is offered, a month or a year', async () => {
   expect(host.textContent).toContain('You save $3,984.');
 });
 
+it('says the deal’s simulated prompts, and nothing when it has none', async () => {
+  await render({ plans: [], deal: { ...deal, simulatedPrompts: 40 }, startTracking: true });
+  expect(host.textContent).toContain('40 simulated prompts a month');
+  for (const simulatedPrompts of [0, undefined]) {
+    await render({ plans: [], deal: { ...deal, simulatedPrompts }, startTracking: true });
+    expect(host.textContent).not.toContain('simulated');
+  }
+});
+
 it('shows no price with nothing offered, only the way to us', async () => {
   await render({ plans: [], deal: null, startTracking: true });
   expect(host.textContent).not.toContain('$');

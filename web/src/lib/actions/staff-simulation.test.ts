@@ -123,6 +123,18 @@ it('opens an account made by hand for free from now, and keeps its end while it 
   expect(state.writes[0]).toEqual(['delete', 'simulation_allowances', 'organization_id', ORG]);
 });
 
+it('logs that a paid deal’s number counts again', async () => {
+  state.org = {
+    id: ORG,
+    plan: 'enterprise',
+    contract_plan: null,
+    plan_overrides: { simulatedPrompts: 40 },
+    simulation_allowances: { monthly_prompts: 300, free_from: null },
+  };
+  await saveSimulationAllowance(ORG, null);
+  expect(state.writes[1][2]).toMatchObject({ details: { after: { by_hand: true, deal: 40 } } });
+});
+
 it('gives free days to no account that has a plan, and none without a number', async () => {
   expect(await saveSimulationAllowance(ORG, 10, true)).toEqual({ ok: false, reason: 'invalid' });
   expect(await saveSimulationAllowance(ORG, null, true)).toEqual({ ok: false, reason: 'invalid' });

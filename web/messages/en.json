@@ -651,7 +651,8 @@
       "see": "See your plan",
       "trial": "Trial",
       "change": "To change your plan, contact us.",
-      "pending": "Your payment is being confirmed. Your plan opens as soon as Stripe confirms it."
+      "pending": "Your payment is being confirmed. Your plan opens as soon as Stripe confirms it.",
+      "simulatedPrompts": "{count, plural, one {# simulated prompt a month} other {{count, number} simulated prompts a month}}"
     },
     "trial": {
       "text": "The Ansvisor team prepared this work for you.",
@@ -32996,7 +32997,8 @@
       "simulationClosed": "Closed Customer Simulation",
       "simulationPaying": "Opened Customer Simulation, paying: {count, number} prompts a month",
       "simulationFree": "Opened Customer Simulation for free until {date}: {count, number} prompts in all",
-      "simulationTry": "Gave Customer Simulation {count, number} prompts to try, once"
+      "simulationTry": "Gave Customer Simulation {count, number} prompts to try, once",
+      "simulationDeal": "Gave Customer Simulation the paid deal’s number again: {count, plural, =0 {not included} other {{count, number} prompts a month}}"
     },
     "offer": {
       "title": "Plans it can buy",
@@ -33015,8 +33017,12 @@
         "monthlyUsd": "Monthly price ($)",
         "yearlyUsd": "Yearly price, paid up front ($)",
         "prompts": "Prompts",
-        "brands": "Brands"
-      }
+        "brands": "Brands",
+        "simulatedPrompts": "Simulated prompts a month"
+      },
+      "missingSimulated": "Enter the simulated prompts a month for the deal. 0 means it isn’t included.",
+      "simulatedHint": "Simulated prompts: 0 means Customer Simulation isn’t included in the deal.",
+      "withoutSimulated": "This deal doesn’t say how many prompts it may simulate. If it’s bought as it is, the account can try {count, number}, once, until you set a number."
     },
     "requestsLink": "Requests",
     "requestsOpen": "Requests ({count})",
@@ -33036,6 +33042,7 @@
       "freeEnded": "Free days ended on {date}. It is closed.",
       "terms": "How this account uses Ansvisor",
       "term": {
+        "deal": "{count, plural, =0 {Deal: not included} other {Deal: {count, number} a month}}",
         "try": "{count, number} to try",
         "paying": "Paying",
         "free": "Free: 14 days",
@@ -33047,7 +33054,10 @@
       "notePaying": "For customers who pay by invoice or contract. The number starts again each month.",
       "noteFree": "The 14 days start when you save. The number is for all of them. Then it closes by itself.",
       "noteFreeOn": "The number is for all 14 days. Changing it leaves the end date as it is.",
-      "noteTry": "{count, number} prompts in all, once, not each month. After that it takes a paid plan. If this customer pays by invoice, choose Paying."
+      "noteTry": "{count, number} prompts in all, once, not each month. After that it takes a paid plan. If this customer pays by invoice, choose Paying.",
+      "notInDeal": "The paid deal doesn’t include Customer Simulation, so it is closed.",
+      "dealWithout": "The paid deal doesn’t say how many prompts it may simulate. Choose Paying and enter a number.",
+      "noteDeal": "The number of the paid deal. Another choice here takes its place until you choose this again."
     }
   },
   "staffTrackingHealth": {

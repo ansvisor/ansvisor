@@ -929,6 +929,8 @@ describe('simulated prompts (00823)', () => {
           limit: 300,
           own: 300,
           planNumber: 100,
+          deal: null,
+          dealWithout: false,
           used: 40,
           costUsd: 0.5,
           resetsAt: '2027-01-12T12:00:00Z',
@@ -947,6 +949,7 @@ describe('simulated prompts (00823)', () => {
             { monthly_prompts: 200, free_from: null },
             { monthly_prompts: 0, free_from: null },
             { monthly_prompts: null, free_from: null },
+            { monthly_prompts: null, free_from: null, deal: 40 },
           ].map((after, i) => ({
             id: `by-hand-${i}`,
             staffEmail: 'staff@ansvisor.example',
@@ -962,6 +965,7 @@ describe('simulated prompts (00823)', () => {
       /paying: 200 prompts a month/,
       /Closed Customer Simulation/,
       /Gave Customer Simulation 5 prompts to try/,
+      /paid deal’s number again: 40 prompts a month/,
     ])
       expect(container.textContent).toMatch(line);
     const card = $('[data-slot="staff-simulation"]')!;

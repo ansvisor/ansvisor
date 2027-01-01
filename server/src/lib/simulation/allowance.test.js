@@ -106,6 +106,35 @@ it('gives an Enterprise account made by hand 5 prompts to try it until staff say
   });
 });
 
+it("gives a paid deal's number a month, until staff set theirs or the deal ends", () => {
+  const paid = (simulatedPrompts) => ({ ...byHand, plan_overrides: { simulatedPrompts } });
+  const monthly = { kind: 'plan', open: true, since: null, endsAt: null };
+  expect(simulationAccess(paid(200), null)).toEqual({ ...monthly, limit: 200 });
+  expect(simulationAccess(paid(0), null)).toMatchObject({ kind: 'closed', open: false });
+  // Bought before deals had a number, or not one.
+  for (const none of [undefined, null, '200', -1, 1.5])
+    expect(simulationAccess(paid(none), null)).toMatchObject({ kind: 'try', limit: 5 });
+  // Staff's number wins, whichever it is.
+  for (const number of [0, 300])
+    expect(simulationAccess(paid(200), { monthly_prompts: number, free_from: null }).limit).toBe(
+      number,
+    );
+  expect(simulationAccess(paid(200), free, FROM).kind).toBe('free');
+  // Cancelled: Starter's number, and an agency contract has its own.
+  const ended = { ...paid(200), plan: 'starter', subscription_status: 'canceled' };
+  expect(simulationAccess(ended, null)).toEqual(
+    simulationAccess({ ...ended, plan_overrides: null }, null),
+  );
+  expect(simulationAccess({ ...paid(200), contract_plan: 'agency_10' }, null).limit).toBe(250);
+});
+
+it('counts what it used this month before it paid for the deal', async () => {
+  db.tables.organizations = [{ id: 'o1', ...byHand, plan_overrides: { simulatedPrompts: 20 } }];
+  db.tables.simulation_allowances = [];
+  db.rpc.mockResolvedValue({ data: [{ prompts: '5' }], error: null });
+  expect(await readAllowance('o1', { db })).toMatchObject({ limit: 20, used: 5, left: 15 });
+});
+
 it('opens a free one for 14 days, to the minute', () => {
   const at = (ms) => simulationAccess(byHand, free, FROM + ms);
   expect(at(0)).toEqual({

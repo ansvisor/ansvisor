@@ -15,15 +15,18 @@ import { MAX_WRITING, writingFromInput } from '@/lib/staff-prompt-writing';
 import type { StaffSimulationState } from '@/lib/staff-simulation';
 import { useUsd } from '../_usage';
 
-const TERMS = ['try', 'paying', 'free', 'closed'] as const;
+const TERMS = ['deal', 'try', 'paying', 'free', 'closed'] as const;
 type Terms = (typeof TERMS)[number];
 /** Without a number to enter. */
-const isSet = (terms: Terms) => terms === 'try' || terms === 'closed';
+const isSet = (terms: Terms) => terms !== 'paying' && terms !== 'free';
+/** What no number of staff's leaves it with. */
+const isLeft = (terms: Terms) => terms === 'deal' || terms === 'try';
 
 /**
  * The prompts the workspace may simulate (00823), whatever its plan. An
  * Enterprise account made by hand has a few to try it until it is said here
- * whether it pays or uses Ansvisor for free (00827).
+ * whether it pays or uses Ansvisor for free (00827). One that paid for a deal
+ * has the deal's number in their place, until staff set another.
  */
 export function SimulationCard({
   accountId,
@@ -37,7 +40,11 @@ export function SimulationCard({
   const router = useRouter();
   const usd = useUsd();
   const { byHand, kind, open, limit, own, planNumber, used, costUsd, resetsAt, endsAt } = state;
-  const set: Terms = kind === 'plan' || kind === 'trial' ? 'paying' : kind;
+  const { deal, dealWithout } = state;
+  const byDeal = deal !== null && own === null;
+  const set: Terms = byDeal ? 'deal' : kind === 'plan' || kind === 'trial' ? 'paying' : kind;
+  // The deal's number stands where the prompts to try it do without one.
+  const choices = TERMS.filter((id) => id !== (deal === null ? 'deal' : 'try'));
   const [terms, setTerms] = useState<Terms>(set);
   const [number, setNumber] = useState(own?.toString() ?? '');
   const [saving, setSaving] = useState(false);
@@ -51,7 +58,7 @@ export function SimulationCard({
   async function save() {
     const free = byHand && terms === 'free';
     const typed = writingFromInput(number, null);
-    const next = byHand && isSet(terms) ? (terms === 'try' ? null : 0) : typed;
+    const next = byHand && isSet(terms) ? (isLeft(terms) ? null : 0) : typed;
     // By hand there is no plan's number to leave it to, and 0 is Closed.
     if (next === undefined || (byHand && !isSet(terms) && !next)) {
       toast.error(t('invalid', { max: MAX_WRITING }));
@@ -82,7 +89,12 @@ export function SimulationCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1 text-sm">
-          {kind === 'closed' && <p className="font-medium">{t('isClosed')}</p>}
+          {kind === 'closed' && (
+            <p className="font-medium">{t(byDeal ? 'notInDeal' : 'isClosed')}</p>
+          )}
+          {dealWithout && own === null && (
+            <p className="text-amber-700 dark:text-amber-400">{t('dealWithout')}</p>
+          )}
           {endsAt && (
             <p className="font-medium">
               {t(open ? 'freeUntil' : 'freeEnded', { date: formatDate(endsAt) })}
@@ -98,7 +110,7 @@ export function SimulationCard({
         </div>
         {byHand && (
           <div role="group" aria-label={t('terms')} className="flex flex-wrap gap-2">
-            {TERMS.map((id) => (
+            {choices.map((id) => (
               <Button
                 key={id}
                 type="button"
@@ -107,7 +119,7 @@ export function SimulationCard({
                 aria-pressed={terms === id}
                 onClick={() => pick(id)}
               >
-                {t(`term.${id}`, { count: TRY_PROMPTS })}
+                {t(`term.${id}`, { count: id === 'deal' ? (deal ?? 0) : TRY_PROMPTS })}
               </Button>
             ))}
           </div>
@@ -147,7 +159,9 @@ export function SimulationCard({
               ? t(set === 'free' && open ? 'noteFreeOn' : 'noteFree')
               : terms === 'try'
                 ? t('noteTry', { count: TRY_PROMPTS })
-                : t(terms === 'closed' ? 'noteClosed' : 'notePaying')}
+                : terms === 'deal'
+                  ? t('noteDeal')
+                  : t(terms === 'closed' ? 'noteClosed' : 'notePaying')}
         </p>
       </CardContent>
     </Card>

@@ -10,7 +10,8 @@ import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from './simulation-allowance.js'
  *    worked out from what is missing: neither may have a Stripe customer.
  *    Paying: staff's number a month. Free: 14 days from when staff turned it
  *    on, with a number for all of them, which doesn't start again. Closed:
- *    staff's number is 0.
+ *    staff's number is 0. One that paid for a deal has the deal's number a
+ *    month instead, or is closed with 0, until staff set their own.
  *  - A sign-up trial: a number for the whole trial, not the plan's a month.
  *  - Any other plan: its number a month, or staff's own.
  *
@@ -35,17 +36,29 @@ export function planPrompts(org) {
 
 export const madeByHand = (org) => org?.plan === 'enterprise' && !org.contract_plan;
 
+/** Where plan_overrides keeps the number a paid deal brought (web/src/lib/billing/offer-purchase.ts). */
+export const DEAL_KEY = 'simulatedPrompts';
+
+/** What the deal an account bought may simulate a month, 0 for nothing; null without such a number. */
+export function dealPrompts(org) {
+  const number = org?.plan_overrides?.[DEAL_KEY];
+  return madeByHand(org) && Number.isInteger(number) && number >= 0 ? number : null;
+}
+
 /**
  * @param {{ plan?: string | null, contract_plan?: string | null,
- *   subscription_status?: string | null, trial_without_card?: boolean | null } | null} org
+ *   subscription_status?: string | null, trial_without_card?: boolean | null,
+ *   plan_overrides?: unknown } | null} org
  * @param {{ monthly_prompts: number, free_from?: string | null } | null} own staff's row
  * @returns {{ kind: 'closed' | 'try' | 'free' | 'trial' | 'plan', open: boolean, limit: number,
  *   since: string | null, endsAt: string | null }} `since` null counts the plan's month
  */
 export function simulationAccess(org, own, now = Date.now()) {
   if (madeByHand(org)) {
-    if (!own) return { kind: 'try', open: true, limit: TRY_PROMPTS, since: EVER, endsAt: null };
-    if (own.free_from) {
+    const number = own ? own.monthly_prompts : dealPrompts(org);
+    if (number === null)
+      return { kind: 'try', open: true, limit: TRY_PROMPTS, since: EVER, endsAt: null };
+    if (own?.free_from) {
       const from = Date.parse(own.free_from);
       const end = from + FREE_DAYS * DAY_MS;
       return {
@@ -56,9 +69,8 @@ export function simulationAccess(org, own, now = Date.now()) {
         endsAt: new Date(end).toISOString(),
       };
     }
-    if (!own.monthly_prompts)
-      return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
-    return { kind: 'plan', open: true, limit: own.monthly_prompts, since: null, endsAt: null };
+    if (!number) return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
+    return { kind: 'plan', open: true, limit: number, since: null, endsAt: null };
   }
   // Free days given while it was made by hand say nothing on a plan.
   const set = own && !own.free_from ? own.monthly_prompts : null;

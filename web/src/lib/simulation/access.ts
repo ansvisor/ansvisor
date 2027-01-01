@@ -19,6 +19,7 @@ export interface AccessOrg {
   contract_plan: string | null;
   subscription_status: string | null;
   trial_without_card: boolean | null;
+  plan_overrides: unknown;
 }
 /** Staff's row (simulation_allowances); null until they set one. */
 export interface AccessRow {
@@ -48,14 +49,27 @@ export function planPrompts({ plan, contract_plan }: Pick<AccessOrg, 'plan' | 'c
 export const madeByHand = ({ plan, contract_plan }: Pick<AccessOrg, 'plan' | 'contract_plan'>) =>
   plan === 'enterprise' && !contract_plan;
 
+/** Where plan_overrides keeps the number a paid deal brought (lib/billing/offer-purchase.ts). */
+export const DEAL_KEY = 'simulatedPrompts';
+
+/** What the deal an account bought may simulate a month, 0 for nothing; null without such a number. */
+export function dealPrompts(org: Pick<AccessOrg, 'plan' | 'contract_plan' | 'plan_overrides'>) {
+  const number = (org.plan_overrides as Record<string, unknown> | null | undefined)?.[DEAL_KEY];
+  return madeByHand(org) && Number.isInteger(number) && (number as number) >= 0
+    ? (number as number)
+    : null;
+}
+
 export function simulationAccess(
   org: AccessOrg,
   own: AccessRow | null,
   now = Date.now(),
 ): SimulationAccess {
   if (madeByHand(org)) {
-    if (!own) return { kind: 'try', open: true, limit: TRY_PROMPTS, since: EVER, endsAt: null };
-    if (own.free_from) {
+    const number = own ? own.monthly_prompts : dealPrompts(org);
+    if (number === null)
+      return { kind: 'try', open: true, limit: TRY_PROMPTS, since: EVER, endsAt: null };
+    if (own?.free_from) {
       const from = Date.parse(own.free_from);
       const end = from + FREE_DAYS * DAY_MS;
       return {
@@ -66,9 +80,8 @@ export function simulationAccess(
         endsAt: new Date(end).toISOString(),
       };
     }
-    if (!own.monthly_prompts)
-      return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
-    return { kind: 'plan', open: true, limit: own.monthly_prompts, since: null, endsAt: null };
+    if (!number) return { kind: 'closed', open: false, limit: 0, since: null, endsAt: null };
+    return { kind: 'plan', open: true, limit: number, since: null, endsAt: null };
   }
   const set = own && !own.free_from ? own.monthly_prompts : null;
   const trial =
