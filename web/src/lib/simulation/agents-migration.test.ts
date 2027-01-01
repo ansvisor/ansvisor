@@ -32,13 +32,13 @@ describe('the AI agents’ tables', () => {
   });
 });
 
-describe('the count both sides share', () => {
+describe('the count both sides share (00837)', () => {
   const last = readdirSync(dir)
     .sort()
     .map(plain)
-    .filter((text) => text.includes('create or replace function public.simulation_prompts_used('))
+    .filter((text) => text.includes('create or replace function public.simulation_live_usage('))
     .at(-1)!;
-  const body = last.match(/function public\.simulation_prompts_used\(.*?\$\$(.*?)\$\$/)![1];
+  const body = last.match(/function public\.simulation_live_usage\(.*?\$\$(.*?)\$\$/)![1];
 
   it.each(['simulation_runs r', 'simulation_agent_runs a'])(
     'counts the live holds of %s',

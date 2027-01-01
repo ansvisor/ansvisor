@@ -64,10 +64,16 @@ it('stops what starts or is saved once the 5 to try it are used, and stays open'
   expect(await simulationStoppedFor('o1')).toBeNull();
   state.used.mockResolvedValue({ data: [{ prompts: '5' }], error: null });
   expect(await simulationStoppedFor('o1')).toBe('used_up');
-  expect(state.used).toHaveBeenLastCalledWith('simulation_prompts_used', {
+  expect(state.used).toHaveBeenCalledWith('simulation_prompts_used', {
     p_organization_id: 'o1',
     p_since: '1970-01-01T00:00:00.000Z',
   });
+  // A pack bought before goes on.
+  state.used.mockImplementation(async (name: string) => ({
+    data: name === 'simulation_packs_left' ? [{ prompts_left: 3 }] : [{ prompts: '5' }],
+    error: null,
+  }));
+  expect(await simulationStoppedFor('o1')).toBeNull();
   expect(await simulationClosed()).toBeNull();
   state.used.mockResolvedValue({ data: null, error: { message: 'down' } });
   await expect(simulationStoppedFor('o1')).rejects.toThrow('down');

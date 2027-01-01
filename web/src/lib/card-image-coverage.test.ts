@@ -56,6 +56,8 @@ const PART_OF: Record<string, string> = {
   'content/library/_library-table.tsx': 'content/library/page.tsx',
   'content/plan/_plan-table.tsx': 'content/plan/page.tsx',
   'content/plan/_shopping-opportunities.tsx': 'content/plan/page.tsx',
+  'simulation/_agents-map.tsx': 'simulation/_result-parts.tsx',
+  'simulation/_agents-result-cards.tsx': 'simulation/_result-parts.tsx',
   'simulation/_prediction.tsx': 'simulation/_result-parts.tsx',
   'simulation/_results-personas.tsx': 'simulation/_result-parts.tsx',
   'simulation/_results-prompts.tsx': 'simulation/_result-parts.tsx',

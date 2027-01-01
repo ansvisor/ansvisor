@@ -504,6 +504,11 @@ export async function runSimulationFor(
       left: allowance.left,
       starts_again: allowance.resetsAt,
       ...(allowance.endsAt && { open_until: allowance.endsAt }),
+      // Bought beside the plan's number, and already in what is left.
+      ...(allowance.packs && {
+        of_these_in_packs: allowance.packs.left,
+        first_pack_ends: allowance.packs.until,
+      }),
     },
     agents: CUSTOMERS,
     platforms: choice.platforms,
@@ -520,7 +525,7 @@ export async function runSimulationFor(
       : !fits
         ? {
             message:
-              "It doesn't fit in what is left. Pick fewer, or an admin or a manager can ask for more on the Customer simulation page (Contact us).",
+              "It doesn't fit in what is left. Pick fewer, or an admin can get more on the Customer simulation page (Buy a pack, or Contact us where packs aren't sold).",
           }
         : !readable.length
           ? {

@@ -49,6 +49,7 @@ const planAddOns = (state = 'open') => ({
     ],
     renewsOn: '2026-11-29T10:00:00.000Z',
     packsUntil: '2026-11-29T10:00:00.000Z',
+    simulations: null,
   },
 });
 const ai = vi.hoisted(() => ({ usage: null as AiUsage | null, refresh: vi.fn() }));

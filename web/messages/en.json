@@ -25671,6 +25671,17 @@
         "writing_off": "Writing prompts with AI is turned off for your workspace. Contact us.",
         "none": "We found no new prompts for this page. You may already track them. Try another page."
       }
+    },
+    "packs": {
+      "buy": "Buy a pack",
+      "growth": "Move to Growth",
+      "left": "{count, number} more in your packs, until {date}.",
+      "help": "This month's number goes first, then your packs, the one ending soonest first.",
+      "uses": "{count, number} of these come from your packs.",
+      "short": "You need {count, number} more. Buy a pack, or start with what you have.",
+      "shortGrowth": "You need {count, number} more. Move to Growth, or start with what you have.",
+      "usedUp": "You've used all {limit, number} prompts for this month. Buy a pack to go on now, or wait until {date}.",
+      "usedUpGrowth": "You've used all {limit, number} prompts for this month. Move to Growth to go on now, or wait until {date}."
     }
   },
   "citations": {
@@ -29251,7 +29262,7 @@
         "trackingNone": "No extra tracking",
         "brands": "{count, plural, =0 {No extra brands} one {# extra brand} other {# extra brands}}",
         "dueToday": "Due today",
-        "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and a content pack in full.",
+        "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and packs in full.",
         "dueTodayPacks": "Charged once, in full.",
         "dueTodayPlan": "The rest of this period for slots, extra tracking and brands.",
         "slots": "{platform} slots",
@@ -29321,7 +29332,32 @@
         "dueTodayAmount": "Due today: <b>{price}</b> for the added items, for the rest of this period.",
         "dueTodayUntil": "Due today: <b>{price}</b>, only for the days left until {date}. From {date}, you pay the {interval, select, year {yearly} other {monthly}} total above.",
         "dueTodayPacks": "Due today: <b>{price}</b>, charged once, in full.",
-        "dueTodayMixed": "Due today: <b>{price}</b>. The added items for the rest of this period, and content packs in full."
+        "dueTodayMixed": "Due today: <b>{price}</b>. The added items for the rest of this period, and packs in full."
+      },
+      "simulations": {
+        "back": "Back to the simulation",
+        "title": "Simulation packs",
+        "text": "Go on when this month's number is used up. One payment; it doesn't renew.",
+        "starterText": "Packs are sold on Growth and the agency plans.",
+        "info": "What counts as one simulation",
+        "infoText": "One prompt simulated once is one, on however many AI platforms. For AI agents, one task is one. What gives no result isn't counted. All your brands share the number.",
+        "month": "Left from your plan this month",
+        "monthNote": "{plan} · starts again on {date}",
+        "packs": "Left in your packs",
+        "packsNote": "The first ends on {date}",
+        "none": "No pack yet",
+        "size": "{count, number} simulations",
+        "each": "{price} each",
+        "fewer": "One pack of {count, number} fewer",
+        "more": "One pack of {count, number} more",
+        "growthTitle": "{count, number} simulations every month with Growth",
+        "growthText": "You can add packs when that isn't enough.",
+        "growthGo": "Move to Growth",
+        "lineSub": "One payment · valid for 12 months",
+        "counted": "{count, number} simulations × {times, number}",
+        "added": "{count, number} simulations bought",
+        "note": "They are ready to use as soon as the payment is confirmed, for 12 months.",
+        "label": "How many packs"
       }
     },
     "cancelsOn": "Subscription ends on {date}",

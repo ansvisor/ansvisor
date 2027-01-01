@@ -25690,6 +25690,17 @@
         "writing_off": "La escritura de prompts con IA está desactivada en su espacio de trabajo. Contáctenos.",
         "none": "No encontramos prompts nuevos para esta página. Puede que ya los siga. Pruebe con otra página."
       }
+    },
+    "packs": {
+      "buy": "Comprar un paquete",
+      "growth": "Pasar a Growth",
+      "left": "Le quedan {count, number} más en sus paquetes, hasta el {date}.",
+      "help": "Primero se usa el número de este mes y después sus paquetes, empezando por el que termina antes.",
+      "uses": "{count, number} de ellos salen de sus paquetes.",
+      "short": "Le faltan {count, number}. Compre un paquete o empiece con lo que tiene.",
+      "shortGrowth": "Le faltan {count, number}. Pase a Growth o empiece con lo que tiene.",
+      "usedUp": "Ha usado los {limit, number} prompts de este mes. Compre un paquete para seguir ahora o espere hasta el {date}.",
+      "usedUpGrowth": "Ha usado los {limit, number} prompts de este mes. Pase a Growth para seguir ahora o espere hasta el {date}."
     }
   },
   "citations": {
@@ -29270,7 +29281,7 @@
         "trackingNone": "Sin seguimiento adicional",
         "brands": "{count, plural, =0 {Sin marcas adicionales} one {# marca adicional} other {# marcas adicionales}}",
         "dueToday": "A pagar hoy",
-        "dueTodayNote": "El resto de este periodo por slots, seguimiento extra y marcas, y un paquete de contenido completo.",
+        "dueTodayNote": "El resto de este periodo por slots, seguimiento extra y marcas, y los paquetes completos.",
         "dueTodayPacks": "Se cobra una sola vez, completo.",
         "dueTodayPlan": "El resto de este periodo por slots, seguimiento extra y marcas.",
         "slots": "Slots de {platform}",
@@ -29340,7 +29351,32 @@
         "dueTodayAmount": "A pagar hoy: <b>{price}</b> por lo añadido, por el resto de este periodo.",
         "dueTodayUntil": "A pagar hoy: <b>{price}</b>, solo por los días que quedan hasta el {date}. Desde el {date}, pagas el total {interval, select, year {anual} other {mensual}} de arriba.",
         "dueTodayPacks": "A pagar hoy: <b>{price}</b>, un solo cobro, completo.",
-        "dueTodayMixed": "A pagar hoy: <b>{price}</b>, por el resto de este periodo para lo que se añade a su plan, y los paquetes de contenido completos."
+        "dueTodayMixed": "A pagar hoy: <b>{price}</b>, por el resto de este periodo para lo que se añade a su plan, y los paquetes completos."
+      },
+      "simulations": {
+        "back": "Volver a la simulación",
+        "title": "Paquetes de simulación",
+        "text": "Siga cuando se acabe el número de este mes. Un solo pago, sin renovación automática.",
+        "starterText": "Los paquetes se venden en Growth y en los planes de agencia.",
+        "info": "Qué cuenta como una simulación",
+        "infoText": "Un prompt simulado una vez cuenta como una, en cuantas plataformas de IA sea. Con agentes de IA, una tarea cuenta como una. Lo que no da resultado no cuenta. Todas sus marcas comparten el número.",
+        "month": "Le queda de su plan este mes",
+        "monthNote": "{plan} · empieza de nuevo el {date}",
+        "packs": "Le queda en sus paquetes",
+        "packsNote": "El primero termina el {date}",
+        "none": "Aún no tiene paquetes",
+        "size": "{count, number} simulaciones",
+        "each": "{price} cada una",
+        "fewer": "Un paquete de {count, number} menos",
+        "more": "Un paquete de {count, number} más",
+        "growthTitle": "{count, number} simulaciones al mes con Growth",
+        "growthText": "Puede añadir paquetes cuando no le basten.",
+        "growthGo": "Pasar a Growth",
+        "lineSub": "Un solo pago · válido 12 meses",
+        "counted": "{count, number} simulaciones × {times, number}",
+        "added": "{count, number} simulaciones compradas",
+        "note": "Puede usarlas en cuanto se confirme el pago, durante 12 meses.",
+        "label": "Cuántos paquetes"
       }
     },
     "cancelsOn": "La suscripción finaliza el {date}",

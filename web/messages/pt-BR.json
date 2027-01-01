@@ -25694,6 +25694,17 @@
         "writing_off": "A escrita de prompts com IA está desativada no seu espaço de trabalho. Fale com a gente.",
         "none": "Não achamos prompts novos para esta página. Talvez você já os acompanhe. Tente outra página."
       }
+    },
+    "packs": {
+      "buy": "Comprar um pacote",
+      "growth": "Mudar para o Growth",
+      "left": "Há mais {count, number} nos seus pacotes, até {date}.",
+      "help": "Primeiro é usado o número deste mês, depois os seus pacotes, começando pelo que termina antes.",
+      "uses": "{count, number} destes vêm dos seus pacotes.",
+      "short": "Faltam {count, number}. Compre um pacote ou comece com o que você tem.",
+      "shortGrowth": "Faltam {count, number}. Mude para o Growth ou comece com o que você tem.",
+      "usedUp": "Você usou todos os {limit, number} prompts deste mês. Compre um pacote para continuar agora ou espere até {date}.",
+      "usedUpGrowth": "Você usou todos os {limit, number} prompts deste mês. Mude para o Growth para continuar agora ou espere até {date}."
     }
   },
   "citations": {
@@ -29274,7 +29285,7 @@
         "trackingNone": "Sem rastreamento extra",
         "brands": "{count, plural, =0 {Nenhuma marca extra} one {# marca extra} other {# marcas extras}}",
         "dueToday": "A pagar hoje",
-        "dueTodayNote": "O restante deste período para slots, monitoramento extra e marcas, e um pacote de conteúdo integral.",
+        "dueTodayNote": "O restante deste período para slots, monitoramento extra e marcas, e pacotes integrais.",
         "dueTodayPacks": "Cobrado uma única vez, integralmente.",
         "dueTodayPlan": "O restante deste período para slots, monitoramento extra e marcas.",
         "slots": "Slots de {platform}",
@@ -29344,7 +29355,32 @@
         "dueTodayAmount": "A pagar hoje: <b>{price}</b> pelos itens adicionados, pelo restante deste período.",
         "dueTodayUntil": "A pagar hoje: <b>{price}</b>, só pelos dias que faltam até {date}. A partir de {date}, você paga o total {interval, select, year {anual} other {mensal}} acima.",
         "dueTodayPacks": "A pagar hoje: <b>{price}</b>, cobrado uma única vez, integralmente.",
-        "dueTodayMixed": "A pagar hoje: <b>{price}</b>, pelo restante deste período para os itens adicionados ao plano, e pacotes de conteúdo integrais."
+        "dueTodayMixed": "A pagar hoje: <b>{price}</b>, pelo restante deste período para os itens adicionados ao plano, e pacotes integrais."
+      },
+      "simulations": {
+        "back": "Voltar à simulação",
+        "title": "Pacotes de simulação",
+        "text": "Continue quando o número deste mês acabar. Um único pagamento, sem renovação automática.",
+        "starterText": "Os pacotes são vendidos no Growth e nos planos para agências.",
+        "info": "O que conta como uma simulação",
+        "infoText": "Um prompt simulado uma vez conta como uma, em quantas plataformas de IA for. Com agentes de IA, uma tarefa conta como uma. O que não dá resultado não conta. Todas as suas marcas compartilham o número.",
+        "month": "Restam do seu plano neste mês",
+        "monthNote": "{plan} · recomeça em {date}",
+        "packs": "Restam nos seus pacotes",
+        "packsNote": "O primeiro termina em {date}",
+        "none": "Nenhum pacote ainda",
+        "size": "{count, number} simulações",
+        "each": "{price} cada",
+        "fewer": "Um pacote de {count, number} a menos",
+        "more": "Um pacote de {count, number} a mais",
+        "growthTitle": "{count, number} simulações por mês com o Growth",
+        "growthText": "Você pode adicionar pacotes quando não for suficiente.",
+        "growthGo": "Mudar para o Growth",
+        "lineSub": "Um único pagamento · válido por 12 meses",
+        "counted": "{count, number} simulações × {times, number}",
+        "added": "{count, number} simulações compradas",
+        "note": "Você pode usá-las assim que o pagamento for confirmado, por 12 meses.",
+        "label": "Quantos pacotes"
       }
     },
     "cancelsOn": "A assinatura termina em {date}",

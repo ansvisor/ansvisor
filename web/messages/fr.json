@@ -25696,6 +25696,17 @@
         "writing_off": "L’écriture de prompts par l’IA est désactivée pour votre espace de travail. Contactez-nous.",
         "none": "Nous n’avons trouvé aucun nouveau prompt pour cette page. Vous les suivez peut-être déjà. Essayez une autre page."
       }
+    },
+    "packs": {
+      "buy": "Acheter un pack",
+      "growth": "Passer à Growth",
+      "left": "Il en reste {count, number} de plus dans vos packs, jusqu’au {date}.",
+      "help": "Le nombre de ce mois est utilisé d’abord, puis vos packs, en commençant par celui qui se termine le plus tôt.",
+      "uses": "{count, number} d’entre eux viennent de vos packs.",
+      "short": "Il vous en manque {count, number}. Achetez un pack ou commencez avec ce que vous avez.",
+      "shortGrowth": "Il vous en manque {count, number}. Passez à Growth ou commencez avec ce que vous avez.",
+      "usedUp": "Vous avez utilisé les {limit, number} prompts de ce mois. Achetez un pack pour continuer maintenant ou attendez le {date}.",
+      "usedUpGrowth": "Vous avez utilisé les {limit, number} prompts de ce mois. Passez à Growth pour continuer maintenant ou attendez le {date}."
     }
   },
   "citations": {
@@ -29276,7 +29287,7 @@
         "trackingNone": "Aucun suivi supplémentaire",
         "brands": "{count, plural, =0 {Aucune marque supplémentaire} one {# marque supplémentaire} other {# marques supplémentaires}}",
         "dueToday": "À payer aujourd'hui",
-        "dueTodayNote": "Le reste de cette période pour les slots, le suivi supplémentaire et les marques, ainsi qu'un pack de contenu en totalité.",
+        "dueTodayNote": "Le reste de cette période pour les slots, le suivi supplémentaire et les marques, ainsi que les packs en totalité.",
         "dueTodayPacks": "Facturé une seule fois, en totalité.",
         "dueTodayPlan": "Le reste de cette période pour les slots, le suivi supplémentaire et les marques.",
         "slots": "Slots {platform}",
@@ -29346,7 +29357,32 @@
         "dueTodayAmount": "À payer aujourd'hui : <b>{price}</b> pour les ajouts, pour le reste de cette période.",
         "dueTodayUntil": "À payer aujourd'hui : <b>{price}</b>, uniquement pour les jours restants jusqu'au {date}. À partir du {date}, vous payez le total {interval, select, year {annuel} other {mensuel}} ci-dessus.",
         "dueTodayPacks": "À payer aujourd'hui : <b>{price}</b>, facturé une seule fois, en totalité.",
-        "dueTodayMixed": "À payer aujourd'hui : <b>{price}</b>, pour le reste de cette période pour les ajouts à votre forfait, et les packs de contenu en totalité."
+        "dueTodayMixed": "À payer aujourd'hui : <b>{price}</b>, pour le reste de cette période pour les ajouts à votre forfait, et les packs en totalité."
+      },
+      "simulations": {
+        "back": "Retour à la simulation",
+        "title": "Packs de simulation",
+        "text": "Continuez quand le nombre de ce mois est épuisé. Un seul paiement, sans renouvellement automatique.",
+        "starterText": "Les packs sont vendus avec Growth et les offres agence.",
+        "info": "Ce qui compte pour une simulation",
+        "infoText": "Un prompt simulé une fois compte pour une, quel que soit le nombre de plateformes d’IA. Avec les agents IA, une tâche compte pour une. Ce qui ne donne aucun résultat ne compte pas. Toutes vos marques partagent ce nombre.",
+        "month": "Il vous reste ce mois-ci",
+        "monthNote": "{plan} · repart le {date}",
+        "packs": "Il reste dans vos packs",
+        "packsNote": "Le premier se termine le {date}",
+        "none": "Pas encore de pack",
+        "size": "{count, number} simulations",
+        "each": "{price} l’unité",
+        "fewer": "Un pack de {count, number} en moins",
+        "more": "Un pack de {count, number} en plus",
+        "growthTitle": "{count, number} simulations par mois avec Growth",
+        "growthText": "Vous pouvez ajouter des packs quand cela ne suffit pas.",
+        "growthGo": "Passer à Growth",
+        "lineSub": "Un seul paiement · valable 12 mois",
+        "counted": "{count, number} simulations × {times, number}",
+        "added": "{count, number} simulations achetées",
+        "note": "Vous pouvez les utiliser dès que le paiement est confirmé, pendant 12 mois.",
+        "label": "Nombre de packs"
       }
     },
     "cancelsOn": "L'abonnement prend fin le {date}",

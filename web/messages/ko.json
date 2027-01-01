@@ -25667,6 +25667,17 @@
         "writing_off": "이 워크스페이스에서는 AI 프롬프트 작성이 꺼져 있습니다. 문의해 주세요.",
         "none": "이 페이지의 새 프롬프트를 찾지 못했습니다. 이미 추적 중일 수 있습니다. 다른 페이지로 시도해 보세요."
       }
+    },
+    "packs": {
+      "buy": "팩 구매",
+      "growth": "Growth로 변경",
+      "left": "팩에 {count, number}개가 더 남아 있습니다({date}까지).",
+      "help": "이번 달 수량이 먼저 사용되고, 그다음 기한이 가장 가까운 팩부터 사용됩니다.",
+      "uses": "이 중 {count, number}개는 팩에서 사용됩니다.",
+      "short": "{count, number}개가 부족합니다. 팩을 구매하거나 남은 만큼만 시작하세요.",
+      "shortGrowth": "{count, number}개가 부족합니다. Growth로 변경하거나 남은 만큼만 시작하세요.",
+      "usedUp": "이번 달 프롬프트 {limit, number}개를 모두 사용했습니다. 지금 계속하려면 팩을 구매하거나 {date}까지 기다리세요.",
+      "usedUpGrowth": "이번 달 프롬프트 {limit, number}개를 모두 사용했습니다. 지금 계속하려면 Growth로 변경하거나 {date}까지 기다리세요."
     }
   },
   "citations": {
@@ -29247,7 +29258,7 @@
         "trackingNone": "추가 트래킹 없음",
         "brands": "{count, plural, =0 {추가 브랜드 없음} other {추가 브랜드 #개}}",
         "dueToday": "오늘 결제 금액",
-        "dueTodayNote": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼, 콘텐츠 팩은 전액이 청구됩니다.",
+        "dueTodayNote": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼, 팩은 전액이 청구됩니다.",
         "dueTodayPacks": "전액이 한 번만 청구됩니다.",
         "dueTodayPlan": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼 청구됩니다.",
         "slots": "{platform} slots",
@@ -29317,7 +29328,32 @@
         "dueTodayAmount": "오늘 결제: 추가 항목의 이번 기간 남은 기간분 <b>{price}</b>.",
         "dueTodayUntil": "오늘 결제: <b>{price}</b>, {date}까지 남은 일수분만 결제됩니다. {date}부터는 위의 {interval, select, year {연간} other {월간}} 합계를 결제합니다.",
         "dueTodayPacks": "오늘 결제: <b>{price}</b>, 전액이 한 번만 청구됩니다.",
-        "dueTodayMixed": "오늘 결제: <b>{price}</b>. 요금제 추가 항목은 이번 기간의 남은 기간분, 콘텐츠 팩은 전액입니다."
+        "dueTodayMixed": "오늘 결제: <b>{price}</b>. 요금제 추가 항목은 이번 기간의 남은 기간분, 팩은 전액입니다."
+      },
+      "simulations": {
+        "back": "시뮬레이션으로 돌아가기",
+        "title": "시뮬레이션 팩",
+        "text": "이번 달 수량을 다 쓰면 팩으로 계속하세요. 한 번만 결제하며 자동으로 갱신되지 않습니다.",
+        "starterText": "팩은 Growth와 에이전시 요금제에서 구매할 수 있습니다.",
+        "info": "시뮬레이션 1건의 기준",
+        "infoText": "프롬프트 하나를 한 번 시뮬레이션하면 AI 플랫폼 수와 관계없이 1건입니다. AI 에이전트는 작업 하나가 1건입니다. 결과가 없으면 세지 않습니다. 모든 브랜드가 수량을 함께 사용합니다.",
+        "month": "이번 달 요금제에 남은 수량",
+        "monthNote": "{plan} · {date}에 다시 시작",
+        "packs": "팩에 남은 수량",
+        "packsNote": "첫 만료일: {date}",
+        "none": "아직 팩이 없습니다",
+        "size": "시뮬레이션 {count, number}건",
+        "each": "건당 {price}",
+        "fewer": "{count, number}건 팩 하나 빼기",
+        "more": "{count, number}건 팩 하나 추가",
+        "growthTitle": "Growth에서는 매달 시뮬레이션 {count, number}건",
+        "growthText": "부족하면 팩을 추가할 수 있습니다.",
+        "growthGo": "Growth로 변경",
+        "lineSub": "한 번 결제 · 12개월 유효",
+        "counted": "시뮬레이션 {count, number}건 × {times, number}",
+        "added": "시뮬레이션 {count, number}건을 구매했습니다",
+        "note": "결제가 확인되는 즉시 12개월 동안 사용할 수 있습니다.",
+        "label": "팩 개수"
       }
     },
     "cancelsOn": "구독이 {date}에 종료됩니다",

@@ -34,8 +34,15 @@ import {
   type RecurringAddOnRow,
 } from '@/lib/billing/add-on-sync';
 import { resolveAddOnPrice } from '@/lib/billing/add-on-prices';
+import {
+  sellsSimulations,
+  simulationsView,
+  type PlanSimulationsView,
+} from '@/lib/billing/simulation-packs';
 import { quotaWindowEnd } from '@/lib/billing/quota-window';
 import { MAX_PACKS_PER_SIZE, type PackCounts } from '@/lib/billing/content-estimate';
+import { simulationEnabled } from '@/lib/simulation/flag';
+import type { SimulationCounts } from '@/lib/simulation/packs';
 import {
   currentAddOns,
   currentSlotItems,
@@ -73,6 +80,11 @@ import {
  * Either way each size is a purchase with its quantity, which waits as
  * pending until the webhook grants it once paid. Counts come from the
  * browser and are checked here; prices only ever from the catalog and Stripe.
+ *
+ * Simulation packs (00837) ride in the same cart the same way, by their units
+ * (100, 250, 500): Growth's and the agency plans', valid 12 months
+ * (simulation-packs.ts). Refused as unavailable on any other plan, and while
+ * the simulation is off.
  *
  * Tracking slots per platform (00564) are items on the same subscription, on
  * Growth and on Enterprise (whose other add-ons are its contract's): units
@@ -162,6 +174,8 @@ export interface AddOnChangeInput {
   extraBrands: number;
   /** Content packs: how many of each size, by its multiplier ({"5": 2, "20": 1}). */
   packs?: PackCounts;
+  /** Simulation packs: how many of each size, by its units ({"100": 1}). */
+  simulations?: SimulationCounts;
   /** The preview's proration date (Unix seconds), so the charge is the amount shown. */
   prorationDate?: number;
   /**
@@ -210,6 +224,9 @@ const inputSchema = z.object({
   extraBrands: z.number().int().min(0).max(1_000),
   packs: z
     .record(z.string().regex(/^[1-9]\d{0,2}$/), z.number().int().min(0).max(MAX_PACKS_PER_SIZE))
+    .optional(),
+  simulations: z
+    .record(z.string().regex(/^[1-9]\d{0,5}$/), z.number().int().min(0).max(MAX_PACKS_PER_SIZE))
     .optional(),
   prorationDate: z.number().int().positive().optional(),
   packsOnly: z.boolean().optional(),
@@ -337,10 +354,7 @@ async function apply(input: AddOnChangeInput): Promise<AddOnChangeResult> {
   }
 
   // What the plan's limits read now; the webhook writes the same from Stripe.
-  const totals = addOnTotals(
-    updated.items.data as CartItem[],
-    cart.catalog.filter((r): r is CatalogRow & RecurringAddOnRow => r.kind !== 'ai_topup'),
-  );
+  const totals = addOnTotals(updated.items.data as CartItem[], cart.catalog.filter(isRecurring));
   const { error } = await supabaseAdmin
     .from('organizations')
     .update({
@@ -484,8 +498,9 @@ function declined(err: unknown): err is { message: string } {
 type StripeClient = NonNullable<Awaited<ReturnType<typeof loadStripe>>>;
 
 type CatalogRow = Omit<RecurringAddOnRow, 'kind'> & {
-  kind: RecurringAddOnRow['kind'] | 'ai_topup';
+  kind: RecurringAddOnRow['kind'] | 'ai_topup' | 'simulations';
   multiplier: number | null;
+  grant_simulations?: number | null;
   id: string;
   price_cents: number;
   currency: string;
@@ -494,6 +509,9 @@ type CatalogRow = Omit<RecurringAddOnRow, 'kind'> & {
   plans: string[] | null;
   active: boolean;
 };
+
+const isRecurring = (row: CatalogRow): row is CatalogRow & RecurringAddOnRow =>
+  row.kind !== 'ai_topup' && row.kind !== 'simulations';
 
 interface Cart {
   ok: true;
@@ -507,7 +525,7 @@ interface Cart {
   /** The items Stripe is sent: the changes, and the plan's item when a discount moves onto it. */
   items: Record<string, unknown>[];
   discountsMove: boolean;
-  /** The content packs in the cart, one per size, each with its resolved price. */
+  /** The content and simulation packs in the cart, one per size, each with its resolved price. */
   packs: CartPack[];
   limits: AddOnLimits;
   slots: Record<string, number>;
@@ -522,7 +540,7 @@ interface Cart {
 }
 
 const CATALOG_COLUMNS =
-  'id, kind, price_cents, currency, billing, grant_prompts, grant_brands, platform, grant_slots, multiplier, stripe_price_id, stripe_lookup_key, sale, plans, active';
+  'id, kind, price_cents, currency, billing, grant_prompts, grant_brands, platform, grant_slots, multiplier, grant_simulations, stripe_price_id, stripe_lookup_key, sale, plans, active';
 
 /** A proration date the preview gave, if it's recent; else now. */
 function prorationDateOf(asked: number | undefined): number {
@@ -538,7 +556,11 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
   if (!parsed.success) return refuse('unavailable');
   let input = parsed.data;
   if (!isCloud()) return refuse('not_cloud');
-  if (input.packsOnly && !Object.values(input.packs ?? {}).some((n) => n > 0)) {
+  const packCounts = [
+    ...Object.values(input.packs ?? {}),
+    ...Object.values(input.simulations ?? {}),
+  ];
+  if (input.packsOnly && !packCounts.some((n) => n > 0)) {
     return refuse('unavailable');
   }
 
@@ -602,12 +624,10 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
   const { data: rows, error } = await supabaseAdmin
     .from('add_on_products')
     .select(CATALOG_COLUMNS)
-    .in('kind', [...RECURRING_ADD_ON_KINDS, 'ai_topup']);
+    .in('kind', [...RECURRING_ADD_ON_KINDS, 'ai_topup', 'simulations']);
   if (error) throw new Error(error.message);
   const catalog = (rows ?? []) as CatalogRow[];
-  const recurring = catalog.filter(
-    (r): r is CatalogRow & RecurringAddOnRow => r.kind !== 'ai_topup',
-  );
+  const recurring = catalog.filter(isRecurring);
   // Only the plan's own interval: a monthly plan's add-ons are monthly.
   const forThisPlan = (row: CatalogRow) =>
     row.active && addOnForPlan(row, planId) && addOnInterval(row) === interval;
@@ -807,16 +827,23 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
   }
 
   // Content packs: one payment, bought again any time (no monthly cap).
+  // Simulation packs are bought beside them, on the plans that sell them.
+  const sellsPacks = simulationEnabled() && sellsSimulations(org);
   const packs: CartPack[] = [];
-  for (const [multiplier, quantity] of Object.entries(input.packs ?? {})) {
+  const wanted = [
+    ...Object.entries(input.packs ?? {}).map(([size, quantity]) => ({
+      quantity,
+      is: (r: CatalogRow) => r.kind === 'ai_topup' && r.multiplier === Number(size),
+    })),
+    ...Object.entries(input.simulations ?? {}).map(([size, quantity]) => ({
+      quantity,
+      is: (r: CatalogRow) =>
+        sellsPacks && r.kind === 'simulations' && r.grant_simulations === Number(size),
+    })),
+  ];
+  for (const { quantity, is } of wanted) {
     if (!quantity) continue;
-    const row = catalog.find(
-      (r) =>
-        r.kind === 'ai_topup' &&
-        r.multiplier === Number(multiplier) &&
-        r.active &&
-        addOnForPlan(r, planId),
-    );
+    const row = catalog.find((r) => is(r) && r.active && addOnForPlan(r, planId));
     if (!row || row.sale === 'contact_sales') return refuse('unavailable');
     const priceId = await resolveAddOnPrice(stripe, row);
     if (!priceId) return refuse('unavailable');
@@ -890,6 +917,8 @@ export interface PlanAddOnsView {
     /** The Site Audits it adds; 0 on a plan without a monthly limit, which has them all. */
     siteAudits: number;
   }[];
+  /** Simulation packs (00837); null where the plan doesn't sell them or none is on sale. */
+  simulations: PlanSimulationsView | null;
   /** When the plan renews. */
   renewsOn: string | null;
   /** When a content pack bought now ends: with the billing month, on a yearly plan too. */
@@ -1067,6 +1096,10 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
         siteAudits: base.maxSiteAudits < 0 ? 0 : (r.grant_site_audits ?? 0),
       }));
     const count = (v: unknown) => (typeof v === 'number' && v > 0 ? v : 0);
+    const simulations = await simulationsView(
+      organizationId,
+      org as unknown as Parameters<typeof simulationsView>[1],
+    );
 
     return {
       ok: true,
@@ -1083,6 +1116,7 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
         // Unlimited brands (00548): an extra one adds nothing, so none is offered.
         brandPriceCents: base.maxBrands < 0 ? null : (brand?.price_cents ?? null),
         topUps,
+        simulations,
         renewsOn: (org.subscription_ends_at as string | null) ?? null,
         packsUntil: quotaWindowEnd(org.subscription_ends_at as string | null).toISOString(),
         buyState: running,

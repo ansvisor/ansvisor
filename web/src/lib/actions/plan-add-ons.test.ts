@@ -71,6 +71,7 @@ const { supabaseAdmin } = await import('@/lib/supabase/admin');
 const db = supabaseAdmin as unknown as FakeSupabase;
 const { SubscriptionInactiveError } = await import('@/lib/subscription-guard');
 const { applyAddOnChange, previewAddOnChange, readPlanAddOns } = await import('./plan-add-ons');
+const { askAgain, readPackOffer } = await import('@/lib/billing/simulation-packs');
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 
@@ -102,6 +103,20 @@ const topUpRow = (multiplier: number, price: number) => ({
   multiplier,
   stripe_price_id: `price_ai_topup_${multiplier}x`,
   stripe_lookup_key: `addon_ai_topup_${multiplier}x`,
+  sale: 'self_serve',
+  plans: ['growth', 'enterprise'],
+  active: true,
+});
+
+const simulationRow = (units: number, price: number) => ({
+  id: `simulations_${units}`,
+  kind: 'simulations',
+  price_cents: price,
+  currency: 'usd',
+  billing: 'one_time',
+  grant_simulations: units,
+  stripe_price_id: `price_simulations_${units}` as string | null,
+  stripe_lookup_key: `addon_simulations_${units}`,
   sale: 'self_serve',
   plans: ['growth', 'enterprise'],
   active: true,
@@ -619,6 +634,141 @@ describe('an AI usage top-up', () => {
       }),
     ]);
     expect(stripeApi.pay).toHaveBeenCalledTimes(1);
+  });
+
+  describe('simulation packs (00837)', () => {
+    const org = () => db.tables.organizations[0];
+    const packs = (simulations: Record<string, number>, over = {}) => ({
+      trackingUnits: 0,
+      extraBrands: 0,
+      simulations,
+      ...over,
+    });
+
+    beforeEach(() => {
+      vi.stubEnv('SIMULATION_ENABLED', 'true');
+      askAgain();
+      db.tables.add_on_products.push(
+        simulationRow(100, 7900),
+        simulationRow(250, 18900),
+        simulationRow(500, 35900),
+      );
+      db.tables.simulation_allowances = [];
+      db.rpcs = {
+        simulation_prompts_used: () => [{ prompts: '42' }],
+        simulation_packs_left: () => [
+          { prompts_left: 0, expires_at: '2027-02-01T00:00:00Z' },
+          { prompts_left: 60, expires_at: '2027-09-01T00:00:00Z' },
+          { prompts_left: 250, expires_at: '2027-12-01T00:00:00Z' },
+        ],
+      };
+    });
+
+    it('are paid in the cart beside content packs, and granted by no one but the webhook', async () => {
+      await expect(previewAddOnChange(packs({ '250': 2 }))).resolves.toMatchObject({
+        ok: true,
+        dueTodayCents: 37800,
+      });
+      await expect(
+        applyAddOnChange(packs({ '100': 1, '250': 2 }, { packs: { '5': 1 } })),
+      ).resolves.toMatchObject({ ok: true, changed: true });
+      expect(purchases()).toEqual([
+        expect.objectContaining({ product_id: 'ai_topup_5x', status: 'pending' }),
+        expect.objectContaining({ product_id: 'simulations_100', quantity: 1, status: 'pending' }),
+        expect.objectContaining({ product_id: 'simulations_250', quantity: 2, status: 'pending' }),
+      ]);
+      expect(stripeApi.createInvoice).toHaveBeenCalledTimes(1);
+      expect(stripeApi.createInvoiceItem).toHaveBeenCalledWith(
+        expect.objectContaining({ pricing: { price: 'price_simulations_250' }, quantity: 2 }),
+        expect.anything(),
+      );
+      expect(db.tables.simulation_packs).toBeUndefined();
+    });
+
+    it('are an agency’s too, but not an Enterprise account’s made by hand', async () => {
+      Object.assign(org(), { plan: 'enterprise', contract_plan: 'agency_10' });
+      expect(await previewAddOnChange(packs({ '100': 1 }))).toMatchObject({ ok: true });
+      expect(await readPlanAddOns()).toMatchObject({
+        addOns: { simulations: { mode: 'buy', month: { limit: 250 } } },
+      });
+      org().contract_plan = null;
+      expect(await previewAddOnChange(packs({ '100': 1 }))).toMatchObject({
+        ok: false,
+        failure: 'unavailable',
+      });
+      expect(await readPlanAddOns()).toMatchObject({ addOns: { simulations: null } });
+    });
+
+    it('are not sold to Starter or on a trial, nor while the simulation is off', async () => {
+      org().plan = 'starter';
+      expect(await applyAddOnChange(packs({ '100': 1 }))).toMatchObject({ failure: 'not_growth' });
+      expect(await readPlanAddOns()).toMatchObject({
+        addOns: { simulations: { mode: 'growth' } },
+      });
+      Object.assign(org(), { plan: 'growth', subscription_status: 'trialing' });
+      expect(await applyAddOnChange(packs({ '100': 1 }))).toMatchObject({ failure: 'trial' });
+      expect(await readPlanAddOns()).toMatchObject({ addOns: { simulations: null } });
+      org().subscription_status = 'active';
+      vi.stubEnv('SIMULATION_ENABLED', 'false');
+      expect(await applyAddOnChange(packs({ '100': 1 }))).toMatchObject({ failure: 'unavailable' });
+      expect(await readPlanAddOns()).toMatchObject({ addOns: { simulations: null } });
+      expect(purchases()).toEqual([]);
+    });
+
+    it('takes no size or count that isn’t sold', async () => {
+      const wrong: Record<string, number>[] = [
+        { '150': 1 },
+        { '100': 11 },
+        { '100': -1 },
+        { '100': 1.5 },
+      ];
+      for (const bad of wrong)
+        expect(await applyAddOnChange(packs(bad))).toMatchObject({ failure: 'unavailable' });
+      expect(purchases()).toEqual([]);
+    });
+
+    it('shows what the plan and the packs hold', async () => {
+      expect(await readPlanAddOns()).toMatchObject({
+        addOns: {
+          simulations: {
+            mode: 'buy',
+            month: { left: 8, limit: 50 },
+            packs: { left: 310, until: '2027-09-01T00:00:00Z' },
+            sizes: [
+              { units: 100, priceCents: 7900 },
+              { units: 250, priceCents: 18900 },
+              { units: 500, priceCents: 35900 },
+            ],
+          },
+        },
+      });
+    });
+
+    it('aren’t on sale before their Stripe prices are open', async () => {
+      for (const r of db.tables.add_on_products)
+        if (r.kind === 'simulations') r.stripe_price_id = null;
+      stripeApi.listPrices.mockResolvedValue({ data: [] });
+      expect(await readPlanAddOns()).toMatchObject({ ok: true, addOns: { simulations: null } });
+      expect(await readPackOffer()).toBeNull();
+      // Nor are they asked about again on each page.
+      expect(stripeApi.listPrices).toHaveBeenCalledTimes(3);
+    });
+
+    it('are offered where the simulation counts only to who can pay for them', async () => {
+      expect(await readPackOffer()).toBe('buy');
+      auth.user = { id: 'u_manager' };
+      expect(await readPackOffer()).toBeNull();
+      auth.user = { id: 'u_admin' };
+      org().plan = 'starter';
+      expect(await readPackOffer()).toBe('growth');
+      org().subscription_status = 'trialing';
+      expect(await readPackOffer()).toBeNull();
+      Object.assign(org(), { plan: 'enterprise', subscription_status: 'active' });
+      expect(await readPackOffer()).toBeNull();
+      org().plan = 'growth';
+      vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
+      expect(await readPackOffer()).toBeNull();
+    });
   });
 
   it('several with a plan change ride on it, one line per size', async () => {

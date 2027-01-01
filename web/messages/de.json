@@ -25696,6 +25696,17 @@
         "writing_off": "Das Schreiben von Prompts mit KI ist für Ihren Arbeitsbereich ausgeschaltet. Kontaktieren Sie uns.",
         "none": "Wir haben keine neuen Prompts für diese Seite gefunden. Vielleicht verfolgen Sie sie schon. Versuchen Sie eine andere Seite."
       }
+    },
+    "packs": {
+      "buy": "Paket kaufen",
+      "growth": "Zu Growth wechseln",
+      "left": "In Ihren Paketen sind noch {count, number}, bis {date}.",
+      "help": "Zuerst zählt die Menge dieses Monats, dann Ihre Pakete, das am frühesten endende zuerst.",
+      "uses": "{count, number} davon kommen aus Ihren Paketen.",
+      "short": "Ihnen fehlen {count, number}. Kaufen Sie ein Paket oder starten Sie mit dem, was Sie haben.",
+      "shortGrowth": "Ihnen fehlen {count, number}. Wechseln Sie zu Growth oder starten Sie mit dem, was Sie haben.",
+      "usedUp": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Kaufen Sie ein Paket, um jetzt weiterzumachen, oder warten Sie bis {date}.",
+      "usedUpGrowth": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Wechseln Sie zu Growth, um jetzt weiterzumachen, oder warten Sie bis {date}."
     }
   },
   "citations": {
@@ -29276,7 +29287,7 @@
         "trackingNone": "Kein zusätzliches Tracking",
         "brands": "{count, plural, =0 {Keine zusätzlichen Marken} one {# zusätzliche Marke} other {# zusätzliche Marken}}",
         "dueToday": "Heute fällig",
-        "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie ein Content-Paket in voller Höhe.",
+        "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie Pakete in voller Höhe.",
         "dueTodayPacks": "Wird einmalig und in voller Höhe berechnet.",
         "dueTodayPlan": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken.",
         "slots": "{platform} slots",
@@ -29346,7 +29357,32 @@
         "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums.",
         "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben.",
         "dueTodayPacks": "Heute fällig: <b>{price}</b>, einmalig und in voller Höhe.",
-        "dueTodayMixed": "Heute fällig: <b>{price}</b>, für die Posten Ihres Tarifs der Rest dieses Zeitraums, Content-Pakete in voller Höhe."
+        "dueTodayMixed": "Heute fällig: <b>{price}</b>, für die Posten Ihres Tarifs der Rest dieses Zeitraums, Pakete in voller Höhe."
+      },
+      "simulations": {
+        "back": "Zurück zur Simulation",
+        "title": "Simulationspakete",
+        "text": "Machen Sie weiter, wenn die Menge dieses Monats verbraucht ist. Eine Zahlung, keine automatische Verlängerung.",
+        "starterText": "Pakete gibt es mit Growth und den Agenturtarifen.",
+        "info": "Was als eine Simulation zählt",
+        "infoText": "Ein einmal simulierter Prompt zählt als eine, auf beliebig vielen KI-Plattformen. Bei KI-Agenten zählt eine Aufgabe als eine. Was kein Ergebnis liefert, zählt nicht. Alle Ihre Marken teilen sich die Menge.",
+        "month": "Diesen Monat noch in Ihrem Tarif",
+        "monthNote": "{plan} · beginnt neu am {date}",
+        "packs": "Noch in Ihren Paketen",
+        "packsNote": "Das erste endet am {date}",
+        "none": "Noch kein Paket",
+        "size": "{count, number} Simulationen",
+        "each": "je {price}",
+        "fewer": "Ein Paket mit {count, number} weniger",
+        "more": "Ein Paket mit {count, number} mehr",
+        "growthTitle": "Mit Growth jeden Monat {count, number} Simulationen",
+        "growthText": "Wenn das nicht reicht, können Sie Pakete hinzufügen.",
+        "growthGo": "Zu Growth wechseln",
+        "lineSub": "Eine Zahlung · 12 Monate gültig",
+        "counted": "{count, number} Simulationen × {times, number}",
+        "added": "{count, number} Simulationen gekauft",
+        "note": "Sie können sie nutzen, sobald die Zahlung bestätigt ist, 12 Monate lang.",
+        "label": "Anzahl der Pakete"
       }
     },
     "cancelsOn": "Abonnement endet am {date}",

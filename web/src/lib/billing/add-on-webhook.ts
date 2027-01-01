@@ -27,7 +27,9 @@ import {
  *     item taken off the plan's subscription, so it isn't charged again). A
  *     part refund is left to staff.
  *   - Content packs (00546, 00749): the pack times the purchase's quantity,
- *     one purchase per size, all on one invoice. A full refund of that
+ *     one purchase per size, all on one invoice. Simulation packs (00837) are
+ *     paid the same way, in the same cart: a simulation_packs row of the
+ *     pack's prompts times the quantity, valid its months from the payment. A full refund of that
  *     invoice's charge takes every one of them back.
  *
  * Each event can come twice, late, or before the purchase's start finished
@@ -71,6 +73,8 @@ interface PackGrant {
   grant_opportunities: number | null;
   grant_site_audits: number | null;
   multiplier: number | null;
+  /** Simulation pack (00837): the prompts it lets a workspace simulate. */
+  grant_simulations: number | null;
 }
 
 /** A purchase still waiting for its payment, or paid, takes its grant; a failed, refunded or cancelled one never does. */
@@ -88,7 +92,7 @@ async function readPack(productId: string): Promise<PackGrant | null> {
     await supabaseAdmin
       .from('add_on_products')
       .select(
-        'id, kind, grant_ai_usd, grant_bytes, valid_months, grant_briefs, grant_opportunities, grant_site_audits, multiplier',
+        'id, kind, grant_ai_usd, grant_bytes, valid_months, grant_briefs, grant_opportunities, grant_site_audits, multiplier, grant_simulations',
       )
       .eq('id', productId)
       .maybeSingle(),
@@ -223,10 +227,45 @@ async function grantTopUp(purchaseId: string, payment: Payment) {
   await markPaid(purchase.id, payment, null);
 }
 
-/** A paid purchase named on its invoice: an AI pack's credits, or an AI top-up. */
+/** A paid simulation pack (00837): its prompts times the quantity, once, for its months from the payment. */
+async function grantSimulations(purchaseId: string, payment: Payment) {
+  const found = await readPurchase(purchaseId);
+  if (found?.pack.kind !== 'simulations' || found.pack.grant_simulations == null) {
+    console.warn('[add-ons] No simulation pack purchase to grant:', purchaseId);
+    return;
+  }
+  const { purchase, pack } = found;
+  if (!GRANTABLE.has(purchase.status)) return;
+  const expiresAt = addMonthsUtc(
+    new Date(payment.at * 1000),
+    pack.valid_months ?? 12,
+  ).toISOString();
+  // Written first and once: a second delivery, or one racing it, inserts nothing.
+  unwrap(
+    await supabaseAdmin.from('simulation_packs').upsert(
+      {
+        organization_id: purchase.organization_id,
+        purchase_id: purchase.id,
+        prompts: pack.grant_simulations! * purchase.quantity,
+        paid_at: iso(payment.at),
+        expires_at: expiresAt,
+      },
+      { onConflict: 'purchase_id', ignoreDuplicates: true },
+    ),
+  );
+  await markPaid(purchase.id, payment, expiresAt);
+}
+
+/** The kinds sold as one-time lines of the plans' cart, each with its grant. */
+const CART_PACKS: Partial<
+  Record<AddOnProductKind, (purchaseId: string, payment: Payment) => Promise<void>>
+> = { ai_topup: grantTopUp, simulations: grantSimulations };
+
+/** A paid purchase named on its invoice: an AI pack's credits, or a pack of the plans' cart. */
 async function grantNamedPurchase(purchaseId: string, payment: Payment) {
   const found = await readPurchase(purchaseId);
-  if (found?.pack.kind === 'ai_topup') return grantTopUp(purchaseId, payment);
+  const grant = found && CART_PACKS[found.pack.kind];
+  if (grant) return grant(purchaseId, payment);
   return grantAiCredits(purchaseId, payment);
 }
 
@@ -248,14 +287,14 @@ async function grantNamedPurchases(ids: string[], invoice: Stripe.Invoice, paidA
 }
 
 /**
- * The top-up a line that names none paid for: the workspace's oldest pending
+ * The cart's pack a line that names none paid for: the workspace's oldest pending
  * one of that price and quantity. An invoice that has already paid for one of
  * that product (the event sent again) stays with it, so a second pending
  * purchase of the same price is never granted by the first one's payment. The pending one
  * is read before that check: a delivery racing this one marks its purchase
  * paid and writes the invoice on it at once, so one of the two reads sees it.
  */
-async function pendingTopUpOf(
+async function pendingPackOf(
   productId: string,
   line: Line,
   invoice: Stripe.Invoice,
@@ -289,33 +328,34 @@ async function pendingTopUpOf(
 }
 
 /**
- * The AI top-ups an invoice paid for: a line named by its purchase (the
- * top-up rode on a plan change, add_invoice_items), else the workspace's
- * oldest pending top-up of that price and quantity. True when any was granted.
+ * The cart's packs an invoice paid for (AI top-ups, simulation packs): a line
+ * named by its purchase (the pack rode on a plan change, add_invoice_items),
+ * else the workspace's oldest pending one of that price and quantity. True when any was granted.
  */
-async function grantTopUpsFromInvoice(invoice: Stripe.Invoice, paidAt: number): Promise<boolean> {
+async function grantPacksFromInvoice(invoice: Stripe.Invoice, paidAt: number): Promise<boolean> {
   const lines = (await linesOf(invoice)).filter((line) => line.amount > 0);
   if (!lines.length) return false;
   const prices = [...new Set(lines.map(priceOf).filter((p): p is string => !!p))];
-  const topUps = prices.length
+  const packs = prices.length
     ? ((unwrap(
         await supabaseAdmin
           .from('add_on_products')
           .select('id, stripe_price_id')
-          .eq('kind', 'ai_topup')
+          .in('kind', Object.keys(CART_PACKS))
           .in('stripe_price_id', prices),
       ) ?? []) as { id: string; stripe_price_id: string }[])
     : [];
   let granted = false;
   for (const line of lines) {
     const named = purchaseIdOf(line.metadata);
-    const product = topUps.find((t) => t.stripe_price_id === priceOf(line));
+    const product = packs.find((t) => t.stripe_price_id === priceOf(line));
     if (!named && !product) continue;
-    const purchaseId = named ?? (await pendingTopUpOf(product!.id, line, invoice));
+    const purchaseId = named ?? (await pendingPackOf(product!.id, line, invoice));
     if (!purchaseId) continue;
     const found = await readPurchase(purchaseId);
-    if (found?.pack.kind !== 'ai_topup') continue;
-    await grantTopUp(purchaseId, {
+    const grant = found && CART_PACKS[found.pack.kind];
+    if (!grant) continue;
+    await grant(purchaseId, {
       at: paidAt,
       invoiceId: invoice.id ?? null,
       amountCents: line.amount,
@@ -603,6 +643,15 @@ async function refund(purchaseId: string, at: number) {
         .eq('purchase_id', purchase.id)
         .is('refunded_at', null),
     );
+  } else if (pack.kind === 'simulations') {
+    // What is left of it goes; what was simulated stays used.
+    unwrap(
+      await supabaseAdmin
+        .from('simulation_packs')
+        .update({ refunded_at: iso(at) })
+        .eq('purchase_id', purchase.id)
+        .is('refunded_at', null),
+    );
   } else if (pack.kind === 'storage') {
     unwrap(
       await supabaseAdmin
@@ -663,8 +712,8 @@ export async function handleAddOnEvent(event: Stripe.Event): Promise<boolean> {
         return true;
       }
       const storage = await grantStorageFromInvoice(invoice, event.created);
-      const topUps = await grantTopUpsFromInvoice(invoice, event.created);
-      return storage || topUps;
+      const packs = await grantPacksFromInvoice(invoice, event.created);
+      return storage || packs;
     }
     case 'invoice.payment_succeeded':
     case 'invoice.payment_failed':

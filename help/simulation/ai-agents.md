@@ -45,7 +45,7 @@ Each task is tried 100 times, shared out between the agents you picked. Companie
 **Create new agent** makes one of your own: its name, what it looks at (up to 3, the first matters most), how it decides, and anything else it wants. A brand can keep up to 10. **Delete** removes one; results you already have stay.
 
 ## How many prompts does it use?
-One task counts as one prompt of the same monthly number that **People** uses. The last step says how many it will use before you start. A task without a result isn't counted, and a simulation that stops halfway uses none.
+One task counts as one prompt of the same monthly number that **People** uses. The last step says how many it will use before you start. When the month's number runs out, packs cover the rest. A task without a result isn't counted, and a simulation that stops halfway uses none.
 
 If too many tasks give no result in a day, no new one starts until the next day. The same goes for 30 days: once as many gave none as your monthly number, and at least 10, the page says on which day you can start again.
 

@@ -45,9 +45,15 @@ export type AddOnKind = 'ai' | 'storage';
 /**
  * Every kind in the catalog: CHAT-18's packs, and Growth's add-ons (00546):
  * an extra tracking tier and extra brands on the plan's subscription, and
- * one-time AI top-ups.
+ * one-time AI top-ups and simulation packs (00837).
  */
-export type AddOnProductKind = AddOnKind | 'tracking' | 'brand' | 'ai_topup' | 'slots';
+export type AddOnProductKind =
+  | AddOnKind
+  | 'tracking'
+  | 'brand'
+  | 'ai_topup'
+  | 'slots'
+  | 'simulations';
 
 /** The kinds CHAT-18's card, purchase and history handle; the Growth add-ons have their own. */
 export const ADD_ON_PACK_KINDS: readonly AddOnKind[] = ['ai', 'storage'];
@@ -73,6 +79,8 @@ export interface AddOnProductRow {
   grant_site_audits: number | null;
   /** AI top-up: its "+Nx". */
   multiplier: number | null;
+  /** Simulations: the prompts one pack lets a workspace simulate (00837). */
+  grant_simulations: number | null;
   valid_months: number | null;
   /** The Stripe price's lookup key; the server resolves it into stripe_price_id. */
   stripe_lookup_key: string | null;
@@ -90,7 +98,7 @@ export interface AddOnProductRow {
 export type AddOnPackRow = AddOnProductRow & { kind: AddOnKind };
 
 export const ADD_ON_PRODUCT_COLUMNS =
-  'id, kind, name, price_cents, currency, billing, grant_ai_usd, grant_bytes, grant_prompts, grant_brands, grant_briefs, grant_opportunities, grant_site_audits, multiplier, valid_months, stripe_lookup_key, stripe_price_id, sale, plans, active, highlight, sort';
+  'id, kind, name, price_cents, currency, billing, grant_ai_usd, grant_bytes, grant_prompts, grant_brands, grant_briefs, grant_opportunities, grant_site_audits, multiplier, grant_simulations, valid_months, stripe_lookup_key, stripe_price_id, sale, plans, active, highlight, sort';
 
 /**
  * An add-on is sold only while it is active, sold in the product (not
@@ -162,11 +170,11 @@ export function addMonthsUtc(from: Date, months: number): Date {
   return shifted;
 }
 
-/** The lookup keys of the plans' add-on prices (00546, 00564): addon_tracking_…, addon_brand_…, addon_ai_topup_…, addon_slots_…. */
+/** The lookup keys of the plans' add-on prices (00546, 00564): addon_tracking_…, addon_brand_…, addon_ai_topup_…, addon_slots_…, addon_simulations_… (00837). */
 export const ADD_ON_LOOKUP_PREFIX = 'addon_';
 
 /** The `addon` metadata Growth's add-on prices carry in Stripe. */
-const ADD_ON_METADATA = new Set(['tracking', 'brand', 'ai_topup', 'slots']);
+const ADD_ON_METADATA = new Set(['tracking', 'brand', 'ai_topup', 'slots', 'simulations']);
 
 /** A Stripe price as an item or a line carries it. */
 export type PriceLike = {

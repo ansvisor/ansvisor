@@ -26,6 +26,7 @@ import { createClient } from '@/lib/supabase/client';
 import { PLANS, type PlanId } from '@/config/plans';
 import { subscriptionEnded } from '@/lib/billing/plan-purchase';
 import { intlLocaleOf } from '@/lib/format';
+import { PACKS_ANCHOR } from '@/lib/simulation/packs';
 import { CHECKOUT_CANCELED_PARAM, CHECKOUT_CANCELED_VALUE } from '@/lib/billing/checkout-canceled';
 import { useBillingPortal } from './use-billing-portal';
 
@@ -89,6 +90,7 @@ function linkedTab(): BillingTab | null {
     params.get('add') === 'tracking' ||
     params.get('add_on') === 'paid' ||
     hash === '#plan-add-ons' ||
+    hash === `#${PACKS_ANCHOR}` ||
     hash === '#add-ons'
   ) {
     return 'addons';
@@ -403,7 +405,14 @@ export function BillingSection() {
             then the AI credit and storage packs (CHAT-18): nothing while Chat is off. */}
         {!offer && (
           <TabsContent value="addons" keepMounted className="space-y-6">
-            <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} onRead={setAddOnsView} />
+            <PlanAddOnsCard
+              key={`plan-add-ons-${planChanges}`}
+              onRead={setAddOnsView}
+              onPlans={() => {
+                showTab('plans');
+                tabsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+              }}
+            />
             <AddOnsCard />
           </TabsContent>
         )}

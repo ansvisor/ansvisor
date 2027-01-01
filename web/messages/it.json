@@ -25692,6 +25692,17 @@
         "writing_off": "La scrittura di prompt con l’IA è disattivata nel tuo spazio di lavoro. Contattaci.",
         "none": "Non abbiamo trovato nuovi prompt per questa pagina. Forse li monitori già. Prova un’altra pagina."
       }
+    },
+    "packs": {
+      "buy": "Acquista un pacchetto",
+      "growth": "Passa a Growth",
+      "left": "Nei tuoi pacchetti ne restano altri {count, number}, fino al {date}.",
+      "help": "Si usa prima il numero di questo mese, poi i tuoi pacchetti, a partire da quello che scade prima.",
+      "uses": "{count, number} di questi vengono dai tuoi pacchetti.",
+      "short": "Te ne mancano {count, number}. Acquista un pacchetto o inizia con quelli che hai.",
+      "shortGrowth": "Te ne mancano {count, number}. Passa a Growth o inizia con quelli che hai.",
+      "usedUp": "Hai usato tutti i {limit, number} prompt di questo mese. Acquista un pacchetto per continuare ora o aspetta il {date}.",
+      "usedUpGrowth": "Hai usato tutti i {limit, number} prompt di questo mese. Passa a Growth per continuare ora o aspetta il {date}."
     }
   },
   "citations": {
@@ -29272,7 +29283,7 @@
         "trackingNone": "Nessun tracciamento extra",
         "brands": "{count, plural, =0 {Nessun brand extra} one {# brand extra} other {# brand extra}}",
         "dueToday": "Da pagare oggi",
-        "dueTodayNote": "Il resto di questo periodo per slot, monitoraggio extra e brand, e un pacchetto contenuti per intero.",
+        "dueTodayNote": "Il resto di questo periodo per slot, monitoraggio extra e brand, e i pacchetti per intero.",
         "dueTodayPacks": "Addebito unico, per intero.",
         "dueTodayPlan": "Il resto di questo periodo per slot, monitoraggio extra e brand.",
         "slots": "Slot {platform}",
@@ -29342,7 +29353,32 @@
         "dueTodayAmount": "Da pagare oggi: <b>{price}</b> per gli elementi aggiunti, per il resto di questo periodo.",
         "dueTodayUntil": "Da pagare oggi: <b>{price}</b>, solo per i giorni che mancano al {date}. Dal {date} paghi il totale {interval, select, year {annuale} other {mensile}} qui sopra.",
         "dueTodayPacks": "Da pagare oggi: <b>{price}</b>, addebito unico, per intero.",
-        "dueTodayMixed": "Da pagare oggi: <b>{price}</b>, per il resto di questo periodo per le aggiunte al piano, e i pacchetti contenuti per intero."
+        "dueTodayMixed": "Da pagare oggi: <b>{price}</b>, per il resto di questo periodo per le aggiunte al piano, e i pacchetti per intero."
+      },
+      "simulations": {
+        "back": "Torna alla simulazione",
+        "title": "Pacchetti di simulazioni",
+        "text": "Continua quando il numero di questo mese è finito. Un solo pagamento, senza rinnovo automatico.",
+        "starterText": "I pacchetti si acquistano con Growth e i piani per agenzie.",
+        "info": "Che cosa conta come una simulazione",
+        "infoText": "Un prompt simulato una volta conta come una, su qualsiasi numero di piattaforme AI. Con gli agenti AI, un’attività conta come una. Ciò che non dà risultati non conta. Tutti i tuoi brand condividono il numero.",
+        "month": "Rimasti dal tuo piano questo mese",
+        "monthNote": "{plan} · riparte il {date}",
+        "packs": "Rimasti nei tuoi pacchetti",
+        "packsNote": "Il primo scade il {date}",
+        "none": "Ancora nessun pacchetto",
+        "size": "{count, number} simulazioni",
+        "each": "{price} ciascuna",
+        "fewer": "Un pacchetto da {count, number} in meno",
+        "more": "Un pacchetto da {count, number} in più",
+        "growthTitle": "{count, number} simulazioni al mese con Growth",
+        "growthText": "Puoi aggiungere pacchetti quando non bastano.",
+        "growthGo": "Passa a Growth",
+        "lineSub": "Un solo pagamento · valido 12 mesi",
+        "counted": "{count, number} simulazioni × {times, number}",
+        "added": "{count, number} simulazioni acquistate",
+        "note": "Puoi usarle appena il pagamento è confermato, per 12 mesi.",
+        "label": "Quanti pacchetti"
       }
     },
     "cancelsOn": "L'abbonamento termina il {date}",

@@ -25692,6 +25692,17 @@
         "writing_off": "Prompts schrijven met AI staat uit voor uw werkruimte. Neem contact met ons op.",
         "none": "We vonden geen nieuwe prompts voor deze pagina. Misschien volgt u ze al. Probeer een andere pagina."
       }
+    },
+    "packs": {
+      "buy": "Pakket kopen",
+      "growth": "Naar Growth",
+      "left": "In uw pakketten zitten er nog {count, number}, tot {date}.",
+      "help": "Eerst gaat het aantal van deze maand op, daarna uw pakketten, te beginnen met het pakket dat het eerst afloopt.",
+      "uses": "{count, number} hiervan komen uit uw pakketten.",
+      "short": "U komt er {count, number} tekort. Koop een pakket of start met wat u hebt.",
+      "shortGrowth": "U komt er {count, number} tekort. Stap over op Growth of start met wat u hebt.",
+      "usedUp": "U hebt alle {limit, number} prompts van deze maand gebruikt. Koop een pakket om nu verder te gaan of wacht tot {date}.",
+      "usedUpGrowth": "U hebt alle {limit, number} prompts van deze maand gebruikt. Stap over op Growth om nu verder te gaan of wacht tot {date}."
     }
   },
   "citations": {
@@ -29272,7 +29283,7 @@
         "trackingNone": "Geen extra tracking",
         "brands": "{count, plural, =0 {Geen extra merken} one {# extra merk} other {# extra merken}}",
         "dueToday": "Vandaag te betalen",
-        "dueTodayNote": "De rest van deze periode voor slots, extra tracking en merken, en een contentpakket in zijn geheel.",
+        "dueTodayNote": "De rest van deze periode voor slots, extra tracking en merken, en pakketten in hun geheel.",
         "dueTodayPacks": "Wordt één keer in zijn geheel in rekening gebracht.",
         "dueTodayPlan": "De rest van deze periode voor slots, extra tracking en merken.",
         "slots": "{platform} slots",
@@ -29342,7 +29353,32 @@
         "dueTodayAmount": "Vandaag te betalen: <b>{price}</b> voor de toevoegingen, voor de rest van deze periode.",
         "dueTodayUntil": "Vandaag te betalen: <b>{price}</b>, alleen voor de dagen tot {date}. Vanaf {date} betaal je het {interval, select, year {jaarlijkse} other {maandelijkse}} totaal hierboven.",
         "dueTodayPacks": "Vandaag te betalen: <b>{price}</b>, één keer, in zijn geheel.",
-        "dueTodayMixed": "Vandaag te betalen: <b>{price}</b>, voor de rest van deze periode voor de toevoegingen aan uw abonnement, en contentpakketten in hun geheel."
+        "dueTodayMixed": "Vandaag te betalen: <b>{price}</b>, voor de rest van deze periode voor de toevoegingen aan uw abonnement, en pakketten in hun geheel."
+      },
+      "simulations": {
+        "back": "Terug naar de simulatie",
+        "title": "Simulatiepakketten",
+        "text": "Ga verder als het aantal van deze maand op is. Eén betaling, wordt niet automatisch verlengd.",
+        "starterText": "Pakketten zijn er bij Growth en de bureauabonnementen.",
+        "info": "Wat telt als één simulatie",
+        "infoText": "Een prompt die één keer wordt gesimuleerd telt als één, op hoeveel AI-platforms ook. Bij AI-agents telt één taak als één. Wat geen resultaat geeft, telt niet. Al uw merken delen het aantal.",
+        "month": "Deze maand over in uw abonnement",
+        "monthNote": "{plan} · begint opnieuw op {date}",
+        "packs": "Over in uw pakketten",
+        "packsNote": "Het eerste loopt af op {date}",
+        "none": "Nog geen pakket",
+        "size": "{count, number} simulaties",
+        "each": "{price} per stuk",
+        "fewer": "Eén pakket van {count, number} minder",
+        "more": "Eén pakket van {count, number} meer",
+        "growthTitle": "Elke maand {count, number} simulaties met Growth",
+        "growthText": "U kunt pakketten toevoegen als dat niet genoeg is.",
+        "growthGo": "Naar Growth",
+        "lineSub": "Eén betaling · 12 maanden geldig",
+        "counted": "{count, number} simulaties × {times, number}",
+        "added": "{count, number} simulaties gekocht",
+        "note": "U kunt ze gebruiken zodra de betaling is bevestigd, 12 maanden lang.",
+        "label": "Aantal pakketten"
       }
     },
     "cancelsOn": "Abonnement eindigt op {date}",

@@ -25640,6 +25640,17 @@
         "writing_off": "您的工作区已关闭 AI 撰写 Prompt。请联系我们。",
         "none": "没有为此页面找到新的 Prompt。您可能已在跟踪它们。请换一个页面试试。"
       }
+    },
+    "packs": {
+      "buy": "购买模拟包",
+      "growth": "升级到 Growth",
+      "left": "您的模拟包中还有 {count, number} 个，有效期至{date}。",
+      "help": "先使用本月的数量，再使用模拟包，最先到期的先用。",
+      "uses": "其中 {count, number} 个来自您的模拟包。",
+      "short": "还差 {count, number} 个。您可以购买模拟包，或先用现有的数量开始。",
+      "shortGrowth": "还差 {count, number} 个。您可以升级到 Growth，或先用现有的数量开始。",
+      "usedUp": "您已用完本月的 {limit, number} 个 Prompt。购买模拟包可立即继续，或等到{date}。",
+      "usedUpGrowth": "您已用完本月的 {limit, number} 个 Prompt。升级到 Growth 可立即继续，或等到{date}。"
     }
   },
   "citations": {
@@ -29220,7 +29231,7 @@
         "trackingNone": "无额外追踪",
         "brands": "{count, plural, =0 {无额外品牌} other {# 个额外品牌}}",
         "dueToday": "今日应付",
-        "dueTodayNote": "slots、额外追踪和品牌按本周期剩余时间计费，内容包按全额计费。",
+        "dueTodayNote": "slots、额外追踪和品牌按本周期剩余时间计费，包类商品按全额计费。",
         "dueTodayPacks": "一次性全额收取。",
         "dueTodayPlan": "slots、额外追踪和品牌按本周期剩余时间计费。",
         "slots": "{platform} slots",
@@ -29290,7 +29301,32 @@
         "dueTodayAmount": "今日应付：新增项目本周期剩余部分 <b>{price}</b>。",
         "dueTodayUntil": "今日应付：<b>{price}</b>，仅为到 {date} 为止的剩余天数。从 {date} 起，您按上方的{interval, select, year {年度} other {月度}}合计付款。",
         "dueTodayPacks": "今日应付：<b>{price}</b>，一次性全额收取。",
-        "dueTodayMixed": "今日应付：<b>{price}</b>，套餐新增项目按本周期剩余时间计费，内容包按全额计费。"
+        "dueTodayMixed": "今日应付：<b>{price}</b>，套餐新增项目按本周期剩余时间计费，包类商品按全额计费。"
+      },
+      "simulations": {
+        "back": "返回模拟",
+        "title": "模拟模拟包",
+        "text": "本月数量用完后可以继续。一次付款，不自动续订。",
+        "starterText": "模拟包在 Growth 和代理商套餐中购买。",
+        "info": "如何计算一次模拟",
+        "infoText": "一个 Prompt 模拟一次计为一次，无论涉及多少个 AI 平台。对于 AI 智能体，一个任务计为一次。没有结果的不计。您的所有品牌共用此数量。",
+        "month": "本月套餐剩余",
+        "monthNote": "{plan} · {date}重新开始",
+        "packs": "模拟包剩余",
+        "packsNote": "最早到期：{date}",
+        "none": "还没有模拟包",
+        "size": "{count, number} 次模拟",
+        "each": "每次 {price}",
+        "fewer": "减少一个 {count, number} 次模拟包",
+        "more": "增加一个 {count, number} 次模拟包",
+        "growthTitle": "Growth 每月 {count, number} 次模拟",
+        "growthText": "不够时可以添加模拟包。",
+        "growthGo": "升级到 Growth",
+        "lineSub": "一次付款 · 12 个月有效",
+        "counted": "{count, number} 次模拟 × {times, number}",
+        "added": "已购买 {count, number} 次模拟",
+        "note": "付款确认后即可使用，有效期 12 个月。",
+        "label": "模拟包数量"
       }
     },
     "cancelsOn": "订阅将于 {date} 结束",

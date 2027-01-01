@@ -68,7 +68,14 @@ export async function simulationStoppedFor(organizationId: string): Promise<Stop
   });
   if (error) throw new Error(error.message);
   const [used] = (data ?? []) as { prompts: number }[];
-  return Number(used?.prompts ?? 0) < access.limit ? null : 'used_up';
+  if (Number(used?.prompts ?? 0) < access.limit) return null;
+  // Packs bought on a plan it had before go on (00837).
+  const packs = await supabaseAdmin.rpc('simulation_packs_left', {
+    p_organization_id: organizationId,
+  });
+  if (packs.error) throw new Error(packs.error.message);
+  const left = (packs.data ?? []) as { prompts_left: number }[];
+  return left.some((p) => p.prompts_left > 0) ? null : 'used_up';
 }
 
 /** Whether it is closed for the signed-in person's workspace. */

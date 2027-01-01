@@ -25684,6 +25684,17 @@
         "writing_off": "Çalışma alanınızda AI ile prompt yazma kapalı. Bize ulaşın.",
         "none": "Bu sayfa için yeni prompt bulamadık. Zaten takip ediyor olabilirsiniz. Başka bir sayfa deneyin."
       }
+    },
+    "packs": {
+      "buy": "Paket al",
+      "growth": "Growth'a geç",
+      "left": "Paketlerinizde {count, number} hak daha var, {date} tarihine kadar.",
+      "help": "Önce bu ayki hakkınız, sonra paketleriniz kullanılır; en erken bitecek paket önce gider.",
+      "uses": "Bunların {count, number} tanesi paketinizden gider.",
+      "short": "{count, number} hak eksik. Paket alabilir ya da elinizdeki kadarını başlatabilirsiniz.",
+      "shortGrowth": "{count, number} hak eksik. Growth'a geçebilir ya da elinizdeki kadarını başlatabilirsiniz.",
+      "usedUp": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için paket alın ya da {date} tarihini bekleyin.",
+      "usedUpGrowth": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için Growth'a geçin ya da {date} tarihini bekleyin."
     }
   },
   "citations": {
@@ -29264,7 +29275,7 @@
         "trackingNone": "Ek takip yok",
         "brands": "{count, plural, =0 {Ek marka yok} one {# ek marka} other {# ek marka}}",
         "dueToday": "Bugün ödenecek tutar",
-        "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile içerik paketinin tamamı.",
+        "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile paketlerin tamamı.",
         "dueTodayPacks": "Tek seferde, tam tutarıyla ödenir.",
         "dueTodayPlan": "Slots, ekstra takip ve markalar için bu dönemin kalanı.",
         "slots": "{platform} slots",
@@ -29334,7 +29345,32 @@
         "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>.",
         "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz.",
         "dueTodayPacks": "Bugün ödenecek: <b>{price}</b>, tek seferde, tam tutarıyla.",
-        "dueTodayMixed": "Bugün ödenecek: <b>{price}</b>. Planınıza eklenenler için bu dönemin kalanı, içerik paketleri için tam tutar."
+        "dueTodayMixed": "Bugün ödenecek: <b>{price}</b>. Planınıza eklenenler için bu dönemin kalanı, paketler için tam tutar."
+      },
+      "simulations": {
+        "back": "Simülasyona dön",
+        "title": "Simülasyon paketi",
+        "text": "Aylık hakkınız bitince devam edin. Tek ödeme, kendiliğinden yenilenmez.",
+        "starterText": "Paketler Growth ve ajans planlarında satın alınır.",
+        "info": "Bir simülasyon nasıl sayılır",
+        "infoText": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. AI agentlarda bir görev 1 sayılır. Sonuç çıkmayan sayılmaz. Bu sayı bütün markalarınız için ortaktır.",
+        "month": "Planınızdan kalan, bu ay",
+        "monthNote": "{plan} · {date} tarihinde yenilenir",
+        "packs": "Paketlerinizden kalan",
+        "packsNote": "İlk biten: {date}",
+        "none": "Henüz paketiniz yok",
+        "size": "{count, number} simülasyon",
+        "each": "Tanesi {price}",
+        "fewer": "{count, number} simülasyonluk paketi bir azalt",
+        "more": "{count, number} simülasyonluk paketi bir artır",
+        "growthTitle": "Growth ile her ay {count, number} simülasyon",
+        "growthText": "Yetmediğinde paket ekleyebilirsiniz.",
+        "growthGo": "Growth'a geç",
+        "lineSub": "Tek ödeme · 12 ay geçerli",
+        "counted": "{count, number} simülasyon × {times, number}",
+        "added": "{count, number} simülasyon satın alındı",
+        "note": "Ödeme onaylanır onaylanmaz kullanabilirsiniz; 12 ay geçerlidir.",
+        "label": "Kaç paket"
       }
     },
     "cancelsOn": "Abonelik {date} tarihinde sona eriyor",

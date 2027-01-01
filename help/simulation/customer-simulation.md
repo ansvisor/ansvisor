@@ -1,11 +1,11 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, free prompts, used up, paid plan, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts, basis, guess, source, add my questions, customer questions, google demand, waiting for answers]
+keywords: [customer simulation, buy a pack, simulation pack, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, free prompts, used up, paid plan, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts, basis, guess, source, add my questions, customer questions, google demand, waiting for answers]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
-updated: 2026-12-31
-last_checked: 2026-12-31
+updated: 2027-01-01
+last_checked: 2027-01-01
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -98,6 +98,15 @@ Once they are used, no new simulation starts and the set-up can't be changed, he
 On some accounts Customer Simulation is closed. The page then says what it does and has one button. Admins and managers press **Contact us**, write how many prompts they'd like to simulate and press **Send**. We write back to the e-mail address they sign in with.
 
 We may open it for some days only. Then the line about your prompts also says until when, and the number is for all of those days. When they end, the page closes by itself and says so; a simulation that is still running finishes. Your results are kept. To keep using it, you need to move to a paid plan: write to us, and you see them again once it is open. The rest of Ansvisor stays as it is.
+
+## Buying a simulation pack
+On Growth and the agency plans, admins see **Buy a pack** beside the number of prompts left, in the set-up, on the journey map and when you start from a page.
+
+1. Press **Buy a pack**. Billing opens with the pack that covers what you are missing.
+2. Press **Review and pay**, then **Pay**.
+3. Press **Back to the simulation**. You return to the same step, with what you had picked.
+
+Your plan's monthly number is used first, then your packs. Before you start, the page says how many come from your packs. If a simulation gives no result, that prompt goes back to where it came from. Packs are valid for 12 months and don't renew. On Starter, the button is **Move to Growth**.
 
 ## Do you need more prompts?
 Below the steps, press **Contact us**. Write how many prompts you need, choose **A month** or **A year**, add a note if you like, and press **Send**. Our team writes back to the e-mail address you sign in with. Sending a request buys nothing and changes nothing in your plan. Admins and managers can send up to 5 requests a day for the workspace.

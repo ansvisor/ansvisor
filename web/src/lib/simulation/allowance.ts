@@ -16,6 +16,7 @@ export const MONTHLY_SIMULATED_PROMPTS = {
 export interface SimulationAllowance {
   limit: number;
   used: number;
+  /** All that is left: the plan's own number, and what packs hold. */
   left: number;
   /** When the count starts again; null for a number that is given once. */
   resetsAt: string | null;
@@ -25,7 +26,19 @@ export interface SimulationAllowance {
   endsAt?: string | null;
   /** A few prompts to try it, before a paid plan. */
   trying?: boolean;
+  /** What bought packs hold (00837), and when the first of them ends; absent without one. */
+  packs?: { left: number; until: string };
 }
+
+/** What is left of the plan's own number: it goes first. */
+export const planLeft = ({ limit, used }: SimulationAllowance): number => Math.max(0, limit - used);
+
+/** How many of `count` prompts a start takes from packs. */
+export const fromPacks = (
+  allowance: SimulationAllowance | null | undefined,
+  count: number,
+): number =>
+  allowance?.packs ? Math.min(allowance.packs.left, Math.max(0, count - planLeft(allowance))) : 0;
 
 /** The prompts to try it are used: nothing starts or is saved any more, the results stay. */
 export const isUsedUp = (allowance: SimulationAllowance | null | undefined): boolean =>
