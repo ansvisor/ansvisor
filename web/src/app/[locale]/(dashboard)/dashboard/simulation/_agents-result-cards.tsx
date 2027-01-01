@@ -9,7 +9,6 @@ import {
   comparedOn,
   comparedWith,
   silentOn,
-  unmetOf,
   wayOf,
   weakestFirst,
   whoChosen,
@@ -25,6 +24,7 @@ import {
   factLabel,
   factText,
   noResultText,
+  unmetText,
   type Numbers,
 } from '@/lib/simulation/agent-words';
 import { cn } from '@/lib/utils';
@@ -220,26 +220,6 @@ export function LaterCard() {
   );
 }
 
-/** What kept the brand's page from the conditions, each with both numbers. */
-function useUnmet(result: AgentResult) {
-  const t = useT();
-  const format = useFormatter();
-  const { currency } = result.task;
-  const money = (n: number) =>
-    format.number(n, {
-      ...(currency && { style: 'currency', currency }),
-      maximumFractionDigits: 2,
-    });
-  const days = (count: number) => t('facts.days', { count });
-  return unmetOf(result).map((one) =>
-    one.fact === 'place'
-      ? t('unmet.place', { place: one.place })
-      : one.fact === 'price'
-        ? t('unmet.price', { price: money(one.has), budget: money(one.most) })
-        : t('unmet.speed', { days: days(one.has), most: days(one.most) }),
-  );
-}
-
 /** How many tries were left after each step, and why the others were lost. */
 export function WayCard({ result }: { result: AgentResult }) {
   const t = useT();
@@ -248,7 +228,8 @@ export function WayCard({ result }: { result: AgentResult }) {
   const { kind, outcome, own, queries } = result;
   const page = result.companies.find((c) => c.id === own);
   const silent = silentOn(result);
-  const unmet = useUnmet(result);
+  const tAll = useTranslations('simulation');
+  const unmet = unmetText(tAll, useNumbers(), result);
   const worded = (step: string) =>
     step === 'search' || step === 'page' ? (`both.${step}` as const) : `${kind}.${step}`;
   const row = (id: string, name: string, left: number, why?: ReactNode) => (

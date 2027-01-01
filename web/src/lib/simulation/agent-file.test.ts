@@ -79,9 +79,10 @@ const result: AgentResult = {
     names: null,
   },
   changes: [
-    { change: 'price', more: 30, effect: 'high' },
-    { change: 'found', more: 2, effect: 'low' },
+    { change: 'price', more: 30, together: 30, effect: 'high' },
+    { change: 'found', more: 2, together: 2, effect: 'low' },
   ],
+  overBudget: null,
 };
 
 const cells = (sheet: { data: unknown[][] }) =>

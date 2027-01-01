@@ -13,14 +13,15 @@ import { tryAgentChanges } from '@/lib/actions/simulation-agents';
 import {
   EFFECTS,
   sitesToBeOn,
+  suggestedOf,
   type AgentResult,
   type AgentWhatIf,
-  type ChangeKey,
+  type TryKey,
 } from '@/lib/simulation/agent-results';
-import { changePage, changeWords } from '@/lib/simulation/agent-words';
+import { changePage, changeWords, suggestionWords, unmetText } from '@/lib/simulation/agent-words';
 import { shortUrl } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
-import { ChosenBar } from './_agents-result-cards';
+import { ChosenBar, useNumbers } from './_agents-result-cards';
 import { Chip, ResultCard } from './_result-parts';
 
 const TONES = { high: 'good', medium: 'some', low: 'none' } as const;
@@ -117,7 +118,9 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
           { action: tReadOnly('addActions') },
         )
       : null;
+  const numbers = useNumbers();
   const { kind, changes } = result;
+  const suggested = suggestedOf(result);
   const sites = sitesToBeOn(result);
 
   return (
@@ -127,14 +130,16 @@ export function AgentSuggestions({ brandId, result }: { brandId: string; result:
         title={t(`aiAgents.results.suggestions.title.${kind}`)}
         hint={t('aiAgents.results.suggestions.help')}
       >
-        {!changes?.length ? (
-          <p className="text-muted-foreground">
-            {t(`aiAgents.results.suggestions.${changes ? 'empty' : 'older'}`)}
+        {!suggested.length ? (
+          <p className="break-words text-muted-foreground">
+            {t(`aiAgents.results.suggestions.${changes ? 'empty' : 'older'}`)}{' '}
+            {changes && unmetText(t, numbers, result).join(' ')}
           </p>
         ) : (
           <ul className="divide-y">
-            {changes.map(({ change, effect }) => {
-              const words = changeWords(t, result, change);
+            {suggested.map((one) => {
+              const { change, effect } = one;
+              const words = suggestionWords(t, result, one);
               const page = changePage(result, change);
               return (
                 <Item
@@ -229,16 +234,18 @@ function NowThen({ label, now, then }: { label: string; now: number; then: numbe
 /** "What if the page said this?": the same tries again, with the ticks made on the brand's side. */
 export function AgentWhatIfView({ brandId, result }: { brandId: string; result: AgentResult }) {
   const t = useTranslations('simulation');
-  const [on, setOn] = useState<ChangeKey[]>([]);
+  const numbers = useNumbers();
+  const [on, setOn] = useState<TryKey[]>([]);
   const [read, setRead] = useState<{ key: string; data: AgentWhatIf | null } | null>(null);
   // The last numbers stay while the new ones are worked out.
   const [shown, setShown] = useState<AgentWhatIf | null>(null);
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify([on, attempt]);
-  const { id, kind, changes, outcome } = result;
+  const { id, kind, changes, overBudget, outcome } = result;
+  const { currency } = result.task;
 
   useEffect(() => {
-    const [picked] = JSON.parse(key) as [ChangeKey[]];
+    const [picked] = JSON.parse(key) as [TryKey[]];
     if (!picked.length) return;
     let current = true;
     tryAgentChanges(brandId, id, picked)
@@ -253,7 +260,26 @@ export function AgentWhatIfView({ brandId, result }: { brandId: string; result: 
     };
   }, [brandId, id, key]);
 
-  if (!changes?.length) {
+  const tries: { change: TryKey; title: string; why: string }[] = [
+    ...(changes ?? []).map(({ change }) => ({ change, ...changeWords(t, result, change) })),
+    // Last, and never ticked with the others: it is no advice.
+    ...(overBudget
+      ? [
+          {
+            change: 'budget' as const,
+            title: t('aiAgents.results.whatIf.price', {
+              budget: numbers.money(overBudget.budget, currency),
+            }),
+            why: t('aiAgents.results.whatIf.priceToday', {
+              price: numbers.money(overBudget.price, currency),
+            }),
+          },
+        ]
+      : []),
+  ];
+  const rest = (changes ?? []).map((c) => c.change).filter((c) => !on.includes(c));
+
+  if (!tries.length) {
     return (
       <p className="text-sm text-muted-foreground">
         {t(`aiAgents.results.suggestions.${changes ? 'empty' : 'older'}`)}
@@ -276,8 +302,7 @@ export function AgentWhatIfView({ brandId, result }: { brandId: string; result: 
         <div className="grid gap-6 @2xl:grid-cols-2">
           <div className="space-y-3">
             <ul className="divide-y">
-              {changes.map(({ change }) => {
-                const { title, why } = changeWords(t, result, change);
+              {tries.map(({ change, title, why }) => {
                 return (
                   <li key={change}>
                     <label className="flex cursor-pointer items-start gap-3 py-2.5">
@@ -303,11 +328,11 @@ export function AgentWhatIfView({ brandId, result }: { brandId: string; result: 
               })}
             </ul>
             <div className="flex flex-wrap gap-2" data-card-image="skip">
-              {on.length < changes.length && (
+              {rest.length > 0 && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setOn(changes.map((c) => c.change))}
+                  onClick={() => setOn((was) => [...was, ...rest])}
                 >
                   {t('whatIf.all')}
                 </Button>

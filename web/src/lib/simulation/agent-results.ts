@@ -133,6 +133,8 @@ export interface AgentResult {
   outcome: AgentOutcome | null;
   /** What the brand could change, the most effect first; null for a result of older rules. */
   changes: AgentChange[] | null;
+  /** The brand's price where it is over the budget: to try, never to suggest. */
+  overBudget: { price: number; budget: number } | null;
 }
 
 /** Those with words of their own, in the order they are shown after the brand. */
@@ -265,8 +267,17 @@ export interface AgentChange {
   change: ChangeKey;
   /** How many more of the 100 tries it alone would bring. An estimate. */
   more: number;
+  /** How many beside all the other changes: two may only help together. */
+  together: number;
   effect: ChangeEffect;
 }
+
+/** The changes to suggest: one that brings nothing is none. */
+export const suggestedOf = ({ changes }: Pick<AgentResult, 'changes'>) =>
+  (changes ?? []).filter((c) => c.more > 0 || c.together > 0);
+
+/** What a what-if can try: a change, or the price at the budget. */
+export type TryKey = ChangeKey | 'budget';
 
 interface WhatIfSums {
   chosen: number;
@@ -278,7 +289,7 @@ interface WhatIfSums {
 }
 export interface AgentWhatIf {
   /** The changes made; those not open are left out. */
-  on: ChangeKey[];
+  on: TryKey[];
   before: WhatIfSums;
   after: WhatIfSums;
 }

@@ -25313,9 +25313,10 @@
           "help": "Najpierw to, co zapewne zmieni najwięcej. Dodawaj tylko to, co jest prawdą.",
           "add": "Utwórz działanie",
           "addOne": "Utwórz działanie: {name}",
-          "empty": "Dla tego zadania nie znaleziono nic do dodania.",
+          "empty": "Nic, co można dopisać na Twojej stronie, nie zmieniłoby tego wyniku.",
           "older": "Ten wynik powstał w starszej wersji. Zasymuluj zadanie ponownie, aby zobaczyć, co zmienić.",
-          "see": "Zobacz sugestie"
+          "see": "Zobacz sugestie",
+          "together": "Samo niczego nie zmieni. Pomaga razem z pozostałymi na tej liście."
         },
         "changes": {
           "open": "Możliwość otwarcia Twojej strony przez agentów",
@@ -25356,7 +25357,9 @@
           "choose": "Wybrały Ciebie, na {tries, number} prób",
           "inform": "Użyły Cię jako źródła, na {tries, number} prób",
           "named": "Odpowiedzi z Twoją nazwą",
-          "estimate": "To szacunek, nie obietnica. Nic nowego nie jest wyszukiwane, a Twój limit się nie zmienia."
+          "estimate": "To szacunek, nie obietnica. Nic nowego nie jest wyszukiwane, a Twój limit się nie zmienia.",
+          "price": "Gdyby Twoja cena mieściła się w budżecie ({budget})",
+          "priceToday": "Twoja cena dziś: {price}. To tylko próba, nie porada."
         },
         "file": {
           "hint": "Każde zadanie, to, co znaleziono na każdej stronie, i sugestie.",

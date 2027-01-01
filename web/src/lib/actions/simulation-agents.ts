@@ -17,7 +17,7 @@ import type {
   AgentResult,
   AgentResults,
   AgentWhatIf,
-  ChangeKey,
+  TryKey,
 } from '@/lib/simulation/agent-results';
 import { callSimulationApi, type ApiMethod } from '@/lib/simulation/call-api';
 import { assertWritable } from '@/lib/subscription-guard';
@@ -167,7 +167,7 @@ export async function getAgentResult(brandId: string, id: string): Promise<Agent
 export async function tryAgentChanges(
   brandId: string,
   id: string,
-  changes: ChangeKey[],
+  changes: TryKey[],
 ): Promise<AgentWhatIf> {
   const read = await callApi<AgentWhatIf>(
     brandId,

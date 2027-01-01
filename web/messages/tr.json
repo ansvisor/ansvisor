@@ -25311,9 +25311,10 @@
           "help": "En çok fark yaratması beklenen en üstte. Yalnızca doğru olanı ekleyin.",
           "add": "Aksiyon oluştur",
           "addOne": "Aksiyon oluştur: {name}",
-          "empty": "Bu görev için eklenecek bir şey bulunamadı.",
+          "empty": "Sayfanıza yazabileceğiniz hiçbir şey bu sonucu değiştirmezdi.",
           "older": "Bu sonuç eski bir sürümle yapıldı. Neyi değiştireceğinizi görmek için görevi yeniden simüle edin.",
-          "see": "Önerileri gör"
+          "see": "Önerileri gör",
+          "together": "Tek başına bir şey değiştirmez. Buradaki diğerleriyle birlikte işe yarar."
         },
         "changes": {
           "open": "Agentların sayfanızı açabilmesi",
@@ -25354,7 +25355,9 @@
           "choose": "{tries, number} denemede sizi seçen",
           "inform": "{tries, number} denemede sizi kaynak gösteren",
           "named": "Adınız geçen yanıt",
-          "estimate": "Bu bir tahmindir, söz değildir. Yeni arama yapılmaz, hakkınız azalmaz."
+          "estimate": "Bu bir tahmindir, söz değildir. Yeni arama yapılmaz, hakkınız azalmaz.",
+          "price": "Fiyatınız bütçeye uysaydı ({budget})",
+          "priceToday": "Bugünkü fiyatınız: {price}. Yalnızca bir deneme, öneri değil."
         },
         "file": {
           "hint": "Her görev, her sayfada bulunanlar ve öneriler.",

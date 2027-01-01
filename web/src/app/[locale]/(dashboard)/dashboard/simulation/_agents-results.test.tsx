@@ -120,9 +120,11 @@ const detail = (id: string, over: Partial<AgentResult> = {}): AgentResult => ({
     names: null,
   },
   changes: [
-    { change: 'speed', more: 24, effect: 'high' },
-    { change: 'found', more: 4, effect: 'some' },
+    { change: 'speed', more: 24, together: 24, effect: 'high' },
+    { change: 'found', more: 4, together: 4, effect: 'some' },
+    { change: 'price', more: 0, together: 0, effect: 'low' },
   ],
+  overBudget: null,
   ...over,
 });
 
@@ -307,6 +309,42 @@ it('suggests what to change, the most effect first, and adds it to the Action Ce
     open: true,
     initial: { title: 'Add: The delivery time', category: 'growth', promptIds: ['p1'] },
   });
+});
+
+it('suggests nothing that changes nothing, and says what stays in the way', async () => {
+  const base = detail('a');
+  const [own, rival] = base.companies;
+  const none = { more: 0, together: 0, effect: 'low' } as const;
+  actions.getAgentResult.mockResolvedValue({
+    ...base,
+    companies: [{ ...own, facts: { ...own.facts, price: 3200 } }, rival],
+    changes: [{ change: 'speed', ...none }],
+    overBudget: { price: 3200, budget: 3000 },
+  });
+  actions.tryAgentChanges.mockResolvedValue(null);
+  await show(results([row('a')]), { role: 'manager' });
+  await press('Suggestions');
+  expect(text()).toContain('Nothing you could write on your page would change this result.');
+  expect(text()).toContain('Your price is €3,200.00, the budget is €3,000.00.');
+  expect(button('Create action: The delivery time')).toBeUndefined();
+  // The price at the budget is there to try, and is not ticked with the rest.
+  await press('What if?');
+  expect(text()).toContain('If your price fit the budget (€3,000.00)');
+  expect(text()).toContain('Your price today: €3,200.00. Only a try, not advice.');
+  await press(messages.simulation.whatIf.all);
+  expect(actions.tryAgentChanges).toHaveBeenLastCalledWith('b1', 'a', ['speed']);
+  const boxes = container.querySelectorAll<HTMLElement>('[role="checkbox"]');
+  await act(async () => boxes[1].click());
+  expect(actions.tryAgentChanges).toHaveBeenLastCalledWith('b1', 'a', ['speed', 'budget']);
+});
+
+it('says when one only helps together with the others', async () => {
+  actions.getAgentResult.mockResolvedValue(
+    detail('a', { changes: [{ change: 'speed', more: 0, together: 9, effect: 'some' }] }),
+  );
+  await show(results([row('a')]));
+  await press('Suggestions');
+  expect(text()).toContain('It helps together with the others here.');
 });
 
 it('shows a viewer the suggestions, without adding them', async () => {

@@ -56,6 +56,7 @@ const result = (
     names: null,
   },
   changes: [],
+  overBudget: null,
   ...over,
 });
 

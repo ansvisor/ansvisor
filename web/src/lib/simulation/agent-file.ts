@@ -3,17 +3,18 @@ import {
   EFFECTS,
   comparedOn,
   sitesToBeOn,
+  suggestedOf,
   wayOf,
   type AgentResult,
   type AgentTaskRow,
 } from './agent-results';
 import {
   changePage,
-  changeWords,
   conditionsText,
   factLabel,
   factText,
   noResultText,
+  suggestionWords,
   type Numbers,
 } from './agent-words';
 import type { SimulationText } from './words';
@@ -94,8 +95,9 @@ export function agentWorkbook(
     ]),
   );
   const suggestions = read.flatMap((result) => [
-    ...(result.changes ?? []).map(({ change, effect }): Cell[] => {
-      const { verb, title, why } = changeWords(t, result, change);
+    ...suggestedOf(result).map((one): Cell[] => {
+      const { change, effect } = one;
+      const { verb, title, why } = suggestionWords(t, result, one);
       return [
         result.task.text,
         `${verb}: ${title}`,
