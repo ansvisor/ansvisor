@@ -477,6 +477,42 @@ export function parsePrice(quote, after = '') {
   };
 }
 
+/** Each price in a text. The mark of "31 $154.95" goes with what follows it: a model's number isn't a price. */
+const EACH_PRICE = new RegExp(
+  `(${MARK}|${CODE})\\s?(${amount('[.,]')})|(${amount('[.,\\s]')})\\s?(${MARK}|${CODE}|zł)(?!\\d)`,
+  'gu',
+);
+const PERCENT = /%\s?\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s?%/gu;
+/** Before an amount: one of several payments, a saving, delivery on top, a least order. */
+const PART_BEFORE =
+  /(?:\d\s*(?:ay\s*)?[x×]|\+|taksit\p{L}*|(?<!\p{L})(?:instal+ments?\s+of|save|over|above|ab|dès))\s*$/iu;
+/** After it: a part of it or a unit ("/100 g"), one of several payments, a least order. */
+const PART_AFTER =
+  /^\s*(?:\/|[x×]\s*\d|(?:per|pro|par)(?!\p{L})|\d*\s*taksit|(?:ve\s+)?(?:üzeri|üstü)|and\s+(?:over|up)|or\s+more)/iu;
+
+/**
+ * What one product costs by a shop's words for it: the lowest amount in this
+ * currency, as the old price or the one before a discount stands beside it.
+ * Left out: percentages, savings, instalments and prices by the month or the
+ * unit. Null without one, and where a space may group an amount or part it
+ * from a name ("Air Max 90 129 €").
+ */
+export function lowestPrice(quote, currency) {
+  const text = quote.replace(PERCENT, ' ; ');
+  const prices = [...text.matchAll(EACH_PRICE)];
+  if (prices.some((m) => /\d \d/.test(m[3] ?? ''))) return null;
+  const amounts = prices.flatMap((m, i) => {
+    const end = m.index + m[0].length;
+    const before = text.slice(i ? prices[i - 1].index + prices[i - 1][0].length : 0, m.index);
+    const after = text.slice(end, prices[i + 1]?.index);
+    const value = amountOf(m[2] ?? m[3]);
+    if (!value || currencyOf(m[1] ?? m[4]) !== currency) return [];
+    if (PART_BEFORE.test(before) || PART_AFTER.test(after) || OFF_AFTER.test(after)) return [];
+    return ['month', 'year'].includes(periodIn(firstWords(after, 8))) ? [] : [value];
+  });
+  return amounts.length ? Math.min(...amounts) : null;
+}
+
 const TRIAL_WORD = /\btrial\b|deneme|testphase|test\s+version|essai|prueba|\bfree\s+for\b/iu;
 
 /** A trial's days: "14-day free trial", "try it free for 2 weeks"; null with no trial word. */

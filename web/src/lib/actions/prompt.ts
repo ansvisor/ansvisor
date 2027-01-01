@@ -110,10 +110,12 @@ import {
   type PromptSourceData,
 } from '@/lib/prompt-suggestion-source';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
+import { normalizeTargetUrl } from '@/lib/target-url';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
 import type { TablesInsert } from '@/types/supabase';
 import {
   importOrigin,
+  pagePromptOrigin,
   validPromptOrigin,
   type ImportOrigin,
   type PromptOrigin,
@@ -1136,6 +1138,8 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
 interface AddPromptInput {
   promptSetId: string;
   text: string;
+  /** The one location it is asked from (lib/region.ts); the brand's own unless given. */
+  region?: string;
   category?: string;
   platforms: string[];
   models?: string[];
@@ -1245,7 +1249,7 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     category: input.category || null,
     topic_id: topicId,
     platforms,
-    regions: [brandRegion],
+    regions: [input.region && isValidLocation(input.region) ? input.region : brandRegion],
     models: filtered.models,
     // Waiting: inactive, so neither tracked nor counted (00535).
     ...(waiting ? waitingPromptColumns() : { is_active: true }),
@@ -1521,14 +1525,16 @@ export type ImportPromptsResult =
  * get no first run. `from`: what they were added with (Add prompt's list, a
  * file, the library, By topic), kept as each prompt's source (00751).
  * `start: false` (Just add) leaves their first answers to the next daily run.
+ * `page`: the page they were found for, which each then points at.
  */
 export async function importPrompts(
   brandId: string,
   rows: ImportPromptRow[],
   from: ImportOrigin = 'manual',
-  { start = true }: { start?: boolean } = {},
+  { start = true, page }: { start?: boolean; page?: string } = {},
 ): Promise<ImportPromptsResult> {
   await assertWritable({ brandId });
+  const target = page ? normalizeTargetUrl(page) : null;
   if (rows.length === 0) return { importedIdx: [], promptIds: [], analysisStarted: false };
   // The dialog sends a long file in chunks of IMPORT_CHUNK_SIZE (lib/prompt-import).
   if (rows.length > 1000) {
@@ -1542,11 +1548,26 @@ export async function importPrompts(
   const result = await importPromptRowsWith(
     supabase,
     brandId,
-    // By the path alone: a row's own say isn't taken.
-    rows.map((row) => ({ ...row, addedFrom: importOrigin(from, row.topic) })),
+    // By the path alone: a row's own say isn't taken, but for the search a page's prompt is from.
+    rows.map((row) => ({
+      ...row,
+      addedFrom: target ? pagePromptOrigin(row.addedFrom, target) : importOrigin(from, row.topic),
+    })),
   );
   if ('error' in result) return result;
   const imported = result.imported;
+  if (target && imported.length) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from('prompt_target_urls')
+      .insert(
+        imported.map(({ id }) => ({ prompt_id: id, url: target, added_by: user?.id ?? null })),
+      );
+    // They are tracked all the same.
+    if (error) console.error('Page target URLs not saved:', error.message);
+  }
   // Only the tracked ones get a first run: a waiting prompt isn't tracked.
   const tracked = imported.filter((r) => !r.waiting).map((r) => r.id);
   const { started } = start ? await analyzeNewPrompts(brandId, tracked) : { started: false };

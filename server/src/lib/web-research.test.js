@@ -15,7 +15,7 @@ vi.mock('./logger.js', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
-import { serpProviderOrder, webResearch } from './web-research.js';
+import { searchResults, serpProviderOrder, webResearch } from './web-research.js';
 import { logger } from './logger.js';
 
 // Stubbed before every test: unstubAllGlobals in afterEach would otherwise
@@ -1096,5 +1096,90 @@ describe('SearchApi research', () => {
     vi.stubEnv('SEARCHAPI_API_KEY', '  sa_test\n');
     await research(ok(SEARCHAPI_RESULTS));
     expect(state.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer sa_test');
+  });
+});
+
+describe('searchResults', () => {
+  const PLACE = { country: 'TR', language: 'tr' };
+  const ok = (body) => ({ ok: true, json: async () => body });
+
+  it('gives the results as they are, with no model call', async () => {
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    state.fetch.mockResolvedValue(ok(TAVILY_RESULTS));
+
+    expect(await searchResults('kışlık bot', PLACE)).toEqual([
+      { title: 'A', url: 'https://a', snippet: 'a' },
+      { title: 'B', url: 'https://b', snippet: 'b' },
+    ]);
+    expect(JSON.parse(state.fetch.mock.calls[0][1].body).query).toBe('kışlık bot');
+    expect(state.generateText).not.toHaveBeenCalled();
+  });
+
+  it('searches from the country and in the language given, not the install’s', async () => {
+    vi.stubEnv('WEB_RESEARCH_COUNTRY', 'GB');
+    for (const name of ['CLORO', 'SCRAPEDO', 'TINYFISH', 'SEARCHAPI']) {
+      vi.stubEnv(`${name}_API_KEY`, 'key');
+    }
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'cloro,scrapedo,tinyfish,searchapi');
+    state.fetch.mockResolvedValue(ok({}));
+
+    expect(await searchResults('kışlık bot', PLACE)).toBeNull();
+
+    const [cloro, ...rest] = state.fetch.mock.calls;
+    expect(JSON.parse(cloro[1].body).country).toBe('TR');
+    const [scrapedo, tinyfish, searchapi] = rest.map(([url]) => new URL(url).searchParams);
+    expect([scrapedo.get('gl'), scrapedo.get('hl')]).toEqual(['tr', 'tr']);
+    expect([tinyfish.get('location'), tinyfish.get('language')]).toEqual(['TR', 'tr']);
+    expect([searchapi.get('gl'), searchapi.get('hl')]).toEqual(['tr', 'tr']);
+  });
+
+  it('goes on to the next provider when one fails or finds no web address', async () => {
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    vi.stubEnv('FIRECRAWL_API_KEY', 'fc_test');
+    vi.stubEnv('CLORO_API_KEY', 'cloro_test');
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tavily,cloro,firecrawl');
+    state.fetch
+      .mockRejectedValueOnce(new Error('tavily down'))
+      .mockResolvedValueOnce(
+        ok({ result: { organicResults: [{ title: 'X', link: 'javascript:alert(1)' }, {}] } }),
+      )
+      .mockResolvedValueOnce(
+        ok({
+          data: { web: [...FIRECRAWL_RESULTS.data.web, { title: 'again', url: 'https://a' }] },
+        }),
+      );
+
+    expect((await searchResults('q', PLACE)).map((r) => [r.title, r.url])).toEqual([
+      ['A', 'https://a'],
+      ['B', 'https://b'],
+    ]);
+  });
+
+  it('is null, with nothing asked, when no provider is set up', async () => {
+    vi.stubEnv('TAVILY_API_KEY', '');
+    expect(serpProviderOrder()).toEqual([]);
+    expect(await searchResults('q', PLACE)).toBeNull();
+    expect(state.fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('webResearch, its results not summed up', () => {
+  it('goes on to the next provider', async () => {
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    vi.stubEnv('CLORO_API_KEY', 'cloro_test');
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'tavily,cloro');
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockRejectedValueOnce(new Error('model down'))
+      .mockResolvedValueOnce({ text: 'the cloro synthesis' });
+    state.fetch
+      .mockResolvedValueOnce({ ok: true, json: async () => TAVILY_RESULTS })
+      .mockResolvedValueOnce({ ok: true, json: async () => CLORO_RESULTS });
+
+    expect(await webResearch('google/gemini-3-flash', 'research this')).toEqual({
+      text: 'the cloro synthesis',
+      searched: true,
+      sources: 2,
+    });
   });
 });

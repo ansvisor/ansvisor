@@ -178,6 +178,10 @@ describe('moveBrand', () => {
     expect(await moveBrand(ORG, BRAND, toOther, 'Example Brand')).toMatchObject({
       reason: 'busy_jobs',
     });
+    s.answer = { ok: false, reason: 'busy', busy: 'simulation' };
+    expect(await moveBrand(ORG, BRAND, toOther, 'Example Brand')).toMatchObject({
+      reason: 'busy_simulation',
+    });
     expect(s.writes).toEqual([]);
   });
 });

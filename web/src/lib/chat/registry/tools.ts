@@ -1,5 +1,6 @@
 import type { TeamRole } from '@/components/providers/role-provider';
 import { adsEnabled } from '@/lib/ads/flag';
+import { simulationAgentsEnabled, simulationEnabled } from '@/lib/simulation/flag';
 import type { ChatTool, PlanGate, ToolFlags } from './define-tool';
 import { ACTION_CENTER_TOOLS } from './action-center-tools';
 import { ADS_READS, ADS_WRITES } from './ads-tools';
@@ -19,6 +20,8 @@ import { MEMORY_TOOLS } from './memory-tools';
 import { REPORT_TOOLS } from './report-tools';
 import { SCHEDULE_TOOLS } from './schedule-tools';
 import { FOLLOW_UP_TOOLS } from './followup-tools';
+import { SIMULATION_AGENT_READS, SIMULATION_AGENT_WRITES } from './simulation-agents-tools';
+import { SIMULATION_READS, SIMULATION_WRITES } from './simulation-tools';
 import { SKILL_TOOLS } from './skill-tools';
 import { SUBTASK_TOOLS } from './subtask-tools';
 import { TOPIC_TOOLS } from './topic-tools';
@@ -53,6 +56,8 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   ...WHY_TOOLS,
   ...IMAGE_READS,
   ...ADS_READS,
+  ...SIMULATION_READS,
+  ...SIMULATION_AGENT_READS,
   ...VISIBILITY_EXTRA_READS,
   ...WRITE_TOOLS,
   ...PROMPT_TOOLS,
@@ -72,15 +77,24 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   ...AGENT_CALL_TOOLS,
   ...OPERATOR_WRITES,
   ...ADS_WRITES,
+  ...SIMULATION_WRITES,
+  ...SIMULATION_AGENT_WRITES,
 ];
 
 /**
  * The rows the install's pages list (Settings › Chat, What Chat can do,
  * Roles & access, the activity log's areas): every row, but Ads' only
- * while Ads is on (ADS_ENABLED), as their offerIn offers them to a run.
+ * while Ads is on (ADS_ENABLED), and the customer simulation's while that is
+ * (SIMULATION_ENABLED; its AI agents' with SIMULATION_AGENTS_ENABLED), as their offerIn offers them to a run.
  */
 export function listedTools(tools: readonly ChatTool[] = CHAT_TOOLS): readonly ChatTool[] {
-  return adsEnabled() ? tools : tools.filter((tool) => tool.area !== 'ads');
+  const off = [!adsEnabled() && 'ads', !simulationEnabled() && 'simulation'].filter(Boolean);
+  const agents = simulationAgentsEnabled()
+    ? []
+    : [...SIMULATION_AGENT_READS, ...SIMULATION_AGENT_WRITES].map((tool) => tool.name);
+  return off.length || agents.length
+    ? tools.filter((tool) => !off.includes(tool.area) && !agents.includes(tool.name))
+    : tools;
 }
 
 /** The row of a tool, by its internal name; undefined for a name with no row. */

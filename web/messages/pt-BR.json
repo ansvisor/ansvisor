@@ -651,7 +651,8 @@
       "see": "Ver seu plano",
       "trial": "Teste",
       "change": "Para mudar de plano, fale com a gente.",
-      "pending": "Seu pagamento está sendo confirmado. O plano abre assim que o Stripe confirmar."
+      "pending": "Seu pagamento está sendo confirmado. O plano abre assim que o Stripe confirmar.",
+      "simulatedPrompts": "{count, plural, one {# prompt simulado por mês} other {{count, number} prompts simulados por mês}}"
     },
     "trial": {
       "text": "A equipe da Ansvisor preparou este trabalho para você.",
@@ -669,7 +670,8 @@
         "contentSuggestions": "Sugestões de conteúdo",
         "contents": "Conteúdos escritos ou otimizados",
         "audits": "Auditorias de página",
-        "chatQuestions": "Perguntas no Chat"
+        "chatQuestions": "Perguntas no Chat",
+        "simulatedPrompts": "Prompts simulados"
       }
     }
   },
@@ -911,6 +913,10 @@
       "faqs": "Alterar as FAQs requer um plano",
       "writeNotes": "Escrever notas requer um plano",
       "setGoal": "Definir uma meta requer um plano",
+      "startSimulation": "Iniciar uma simulação exige um plano",
+      "changeCustomers": "Mudar os clientes exige um plano",
+      "askForMore": "Pedir mais exige um plano",
+      "saveTry": "Salvar um teste exige um plano",
       "followCreators": "Seguir influenciadores requer um plano"
     },
     "plans": {
@@ -1317,6 +1323,7 @@
     "chatSetUp": "Configurar",
     "actionCenter": "Central de ações",
     "insights": "Visibilidade",
+    "simulation": "Simulação de clientes",
     "traffic": "Tráfego e receita de IA",
     "ads": "Anúncios",
     "dashboards": "Painéis",
@@ -6390,6 +6397,38 @@
     "agentPlan": {
       "name": "Ler plano dos agentes de hoje",
       "step": "Plano dos agentes de hoje lido"
+    },
+    "simulationResults": {
+      "name": "Ler resultados da simulação",
+      "step": "Leu resultados da simulação"
+    },
+    "simulatedPrompts": {
+      "name": "Ler prompts simulados",
+      "step": "Leu prompts simulados"
+    },
+    "wayIntoAnswers": {
+      "name": "Ler o caminho até as respostas",
+      "step": "Leu o caminho até as respostas"
+    },
+    "journeyMap": {
+      "name": "Ler mapas da jornada",
+      "step": "Leu o mapa da jornada"
+    },
+    "startSimulation": {
+      "name": "Iniciar simulações de clientes",
+      "step": "Simulação de clientes iniciada"
+    },
+    "agentResults": {
+      "name": "Ler os resultados dos agentes de IA",
+      "step": "Resultados dos agentes de IA lidos"
+    },
+    "agentTask": {
+      "name": "Ler uma tarefa dos agentes de IA",
+      "step": "Tarefa dos agentes de IA lida"
+    },
+    "startAiAgents": {
+      "name": "Iniciar simulações de agentes de IA",
+      "step": "Simulação de agentes de IA iniciada"
     }
   },
   "agentic": {
@@ -6937,7 +6976,13 @@
       "siteAuditUnknown": "{count, plural, one {Usa # das auditorias deste mês} other {Usa # das auditorias deste mês}}",
       "images": "{count, plural, one {# imagem} other {# imagens}} · {model}",
       "imagesShare": "{count, plural, one {# imagem} other {# imagens}} · {model} · cerca de {percent}% do seu limite mensal de IA",
-      "imagesOwnKey": "{count, plural, one {# imagem} other {# imagens}} · {model} · com sua própria chave"
+      "imagesOwnKey": "{count, plural, one {# imagem} other {# imagens}} · {model} · com sua própria chave",
+      "simulation": "{count, plural, one {Usa # prompt} other {Usa # prompts}}, restam {left}",
+      "simulationOver": "{count, plural, one {Precisa de # prompt} other {Precisa de # prompts}}, restam {left}: não será iniciada",
+      "simulationUnknown": "Usa {count} dos seus prompts para simular",
+      "simulationClosed": "A Simulação de clientes não está aberta nesta conta: não será iniciada",
+      "simulationEnded": "Os dias gratuitos desta conta terminaram: não será iniciada",
+      "simulationUsedUp": "Os prompts gratuitos foram usados. Para continuar é preciso um plano pago: não será iniciada"
     },
     "images": {
       "question": "Qual modelo de imagem devo usar?",
@@ -8230,7 +8275,9 @@
         "planWorking": "{count} ainda em execução",
         "planNotStarted": "{count} não iniciados",
         "planNone": "Nenhum agente foi iniciado",
-        "openSummary": "Abrir resumo"
+        "openSummary": "Abrir resumo",
+        "simulationStopped": "Uma simulação de clientes na sua chave de IA parou",
+        "simulationLimit": "Ela atingiu seu limite de gasto mensal."
       },
       "outside": {
         "title": "Enviar para {to}",
@@ -9088,7 +9135,8 @@
         "skills": "Habilidades",
         "memory": "Memória",
         "agents": "Agentes",
-        "ads": "Anúncios"
+        "ads": "Anúncios",
+        "simulation": "Simulação de clientes"
       }
     }
   },
@@ -9172,7 +9220,9 @@
       "outsideEmailSent": "Enviou “{title}” para {to}, fora do espaço de trabalho",
       "outsideEmailCancelled": "Cancelou o e-mail de “{title}” para {to}",
       "adDrafts": "Rascunhos de anúncios salvos",
-      "operatorPlan": "Iniciou os agentes de hoje: {started} iniciados, {skipped} ignorados"
+      "operatorPlan": "Iniciou os agentes de hoje: {started} iniciados, {skipped} ignorados",
+      "startSimulation": "Iniciou uma simulação de clientes",
+      "startAiAgents": "Iniciou uma simulação de agentes de IA"
     },
     "undo": {
       "ok": "Desfeito.",
@@ -15446,7 +15496,8 @@
           "optimizeGiven": {
             "title": "Otimizar {page}",
             "reason": "A página escolhida pelo seu plano de Conteúdo",
-            "reasonCited": "A página que os motores de IA citam para este prompt"
+            "reasonCited": "A página que os motores de IA citam para este prompt",
+            "reasonFits": "Uma página sua que combina com este prompt"
           },
           "optimizeInstead": {
             "title": "Otimizar {page} em vez disso",
@@ -23951,6 +24002,1728 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# concorrente não pôde ser adicionado. Você pode tentar novamente as sugestões restantes.} other {# concorrentes não puderam ser adicionados. Você pode tentar novamente as sugestões restantes.}}",
     "missingCompetitorWebsite": "Adicione um site a esta marca antes de pedir à IA para sugerir concorrentes."
   },
+  "simulation": {
+    "title": "Simulação de clientes",
+    "subtitle": "Escolha prompts e deixe os agentes lerem as respostas da IA. Veja quem eles escolhem e complete o que falta.",
+    "loadFailed": "Não é possível ler a simulação agora.",
+    "retry": "Tentar novamente",
+    "managersOnly": "Peça a um administrador ou gerente para iniciar uma simulação.",
+    "noPrompts": "A simulação lê as respostas da IA aos prompts que você monitora. Monitore alguns primeiro.",
+    "noAnswers": "Seus prompts ainda não têm respostas da IA dos últimos 7 dias. Você poderá iniciar uma simulação quando as primeiras chegarem.",
+    "addPrompts": "Adicionar prompts",
+    "standing": {
+      "missedSome": "Em {count} de {total} plataformas de IA, um concorrente é citado e você não",
+      "missedAll": "Um concorrente é citado e você não",
+      "named": "Você é citado nas respostas",
+      "namedSome": "Você é citado em algumas plataformas",
+      "nobody": "Nem você nem um concorrente é citado",
+      "none": "Ainda sem respostas"
+    },
+    "filters": {
+      "search": "Buscar prompts",
+      "all": "Tudo",
+      "opportunity": "Sua situação",
+      "missed": "Concorrente citado, você não",
+      "named": "Você é citado",
+      "topic": "Tópico",
+      "stage": "Etapa",
+      "stages": {
+        "learn": "Conhecer (TOFU)",
+        "compare": "Comparar (MOFU)",
+        "choose": "Escolher (BOFU)"
+      },
+      "country": "País",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "As respostas de quais IAs vamos ler?",
+      "help": "As plataformas de IA que você monitora."
+    },
+    "summary": "<b>{customers, number} agentes</b> vão ler as respostas a <b>{prompts, plural, one {# prompt} many {# de prompts} other {# prompts}}</b>.",
+    "pickPlatform": "Escolha pelo menos uma plataforma de IA para começar.",
+    "start": "Iniciar",
+    "starting": "Iniciando…",
+    "startFailed": {
+      "running": "Já há uma simulação em andamento para esta marca. Recarregue a página para vê-la.",
+      "invalid": "Um prompt, uma plataforma ou uma persona que você escolheu não existe mais. Recarregue a página e escolha de novo.",
+      "not_set_up": "Escolha pelo menos um prompt para começar.",
+      "limit": "Seu espaço de trabalho não tem prompts suficientes. Recarregue a página para ver quantos restam.",
+      "own_key": "Sua chave de IA não funciona. Confira em Configuração › Modelo de leitura.",
+      "spending_limit": "Seu limite de gasto mensal foi atingido. Um administrador pode aumentá-lo em Configuração › Modelo de leitura.",
+      "try_first": "Teste primeiro 1 prompt com seu modelo. Depois você pode rodar o restante de uma vez.",
+      "not_open": "A Simulação de clientes não está aberta na sua conta. Fale conosco para usá-la.",
+      "free_ended": "Seus dias gratuitos da Simulação de clientes terminaram. Seus resultados estão guardados. Para continuar usando esta área, você precisa mudar para um plano pago.",
+      "used_up": "Você usou seus prompts gratuitos. Para continuar usando esta área, você precisa mudar para um plano pago.",
+      "no_model": "Uma simulação precisa de um modelo de IA para ler, e nenhum está configurado neste servidor."
+    },
+    "run": {
+      "preparing": "Preparando seus agentes…",
+      "reading": "{read, number} de {total, number} respostas lidas",
+      "choosing": "Seus agentes estão escolhendo…",
+      "progress": "Progresso da simulação",
+      "leave": "Você pode sair desta página. Ela continua sem você.",
+      "failedTitle": "A última simulação não foi concluída.",
+      "failed": {
+        "provider": "Muitas respostas não puderam ser lidas. Tente de novo em alguns minutos: ela continua de onde parou.",
+        "no_answers": "Estes prompts não têm respostas da IA dos últimos 7 dias. Escolha outros ou aguarde a próxima execução diária.",
+        "no_audience": "Não conseguimos criar personas para estes prompts. Escolha outros e tente de novo.",
+        "stopped": "Ela parou no meio. Inicie de novo: ela continua de onde estava.",
+        "failed": "Algo deu errado. Inicie de novo: ela continua de onde estava.",
+        "own_key": "Sua chave de IA parou de funcionar ou não consegue usar o modelo escolhido. Confira em Configuração › Modelo de leitura. Não mudamos para o modelo do Ansvisor.",
+        "spending_limit": "Seu limite de gasto mensal foi atingido. Um administrador pode aumentá-lo em Configuração › Modelo de leitura; o que foi lido continua guardado.",
+        "busy": "Ela esperou demais pela vez, porque há muitas simulações em andamento agora. Tente de novo um pouco mais tarde: o que foi lido fica guardado."
+      },
+      "notCounted": "Ela não usou nenhum dos seus prompts.",
+      "inLine": "Você está na fila",
+      "inLineHint": "Há muitas simulações em andamento agora. A sua continua sozinha quando chegar a vez dela."
+    },
+    "tabs": {
+      "results": "Resultados",
+      "setup": "Configuração",
+      "customers": "Personas",
+      "whatIf": "E se…?",
+      "history": "Feitos",
+      "map": "Mapa da jornada",
+      "new": "Nova simulação",
+      "summary": "Resumo",
+      "suggestions": "Sugestões",
+      "reader": "Modelo de leitura"
+    },
+    "results": {
+      "none": "Ainda sem resultados.",
+      "loadFailed": "Não é possível ler este resultado agora.",
+      "untested": "Ainda não verificado",
+      "notForecast": "Isto é uma simulação, não uma previsão de vendas.",
+      "days": "Respostas de {from} – {to}.",
+      "stages": {
+        "bofu": "Escolher (BOFU)",
+        "mofu": "Comparar (MOFU)",
+        "tofu": "Conhecer (TOFU)"
+      },
+      "stageHelpLabel": "O que cada etapa mede",
+      "stageHelp": "Cada etapa mede algo diferente. Escolher: quem os agentes escolheram. Comparar: quem entrou na lista final deles. Conhecer: de quem eles se lembram.",
+      "bofu": {
+        "question": "Quantos agentes escolheram você?",
+        "who": "Quem foi escolhido?",
+        "you": "escolheram você",
+        "why": "Por que {count, plural, one {# agente não escolheu} many {# de agentes não escolheram} other {# agentes não escolheram}} você",
+        "headline": "Você foi escolhido em {own} de {all} decisões.",
+        "none": "Nenhum agente escolheu você em {all} decisões."
+      },
+      "mofu": {
+        "question": "Quantos agentes colocaram você na lista final?",
+        "who": "Quem entrou na lista final?",
+        "you": "colocaram você na lista final",
+        "why": "Por que {count, plural, one {# agente não colocou} many {# de agentes não colocaram} other {# agentes não colocaram}} você na lista final",
+        "headline": "Você entrou na lista final em {own} de {all} decisões.",
+        "none": "Você não entrou na lista final em nenhuma de {all} decisões."
+      },
+      "tofu": {
+        "question": "Quantos agentes se lembram de você?",
+        "who": "Quem é lembrado?",
+        "you": "se lembram de você",
+        "why": "Por que {count, plural, one {# agente não se lembra} many {# de agentes não se lembram} other {# agentes não se lembram}} de você",
+        "headline": "Lembraram de você em {own} de {all} decisões.",
+        "none": "Nenhum agente se lembrou de você em {all} decisões."
+      },
+      "tableHelp": "Clique em um número para ver o motivo.",
+      "questionColumn": "Prompt",
+      "rivalColumn": "Concorrente mais forte",
+      "noTopic": "Sem tópico",
+      "openCell": "{question}, {platform}: {share}. Ver o motivo",
+      "rivalCell": "{name}, {share} em {platform}",
+      "noRival": "Nenhum",
+      "platforms": "Plataformas de IA",
+      "several": "Um agente pode guardar várias marcas, então a soma pode passar de 100%.",
+      "range": "Provavelmente entre {low} e {high}",
+      "rangeHelpLabel": "Como o intervalo é calculado",
+      "rangeHelp": "Repetimos o mesmo teste mais 24 vezes, com outros agentes e outros valores para o que não sabemos ao certo. A maioria dos resultados ficou neste intervalo.",
+      "outcomesTitle": "O que os agentes fizeram?",
+      "outcomes": {
+        "own": "Escolheram você",
+        "rival": "Escolheram um concorrente",
+        "asked": "Fizeram outra pergunta à IA",
+        "kept_looking": "Continuaram procurando",
+        "nobody": "Não escolheram ninguém"
+      },
+      "whyHelp": "Cada agente conta uma vez, pela maior diferença entre você e a marca que ele preferiu.",
+      "otherReasons": "Outros motivos",
+      "mainWhy": "Principal motivo dos demais: {reason}",
+      "reasons": {
+        "absent": "A resposta não citou você",
+        "unseen": "Pararam de ler antes de chegar a você",
+        "must": "Falta algo indispensável em você: {need}",
+        "opinion": "A IA falou melhor de um concorrente",
+        "unsaid": "{need}: a resposta não diz isso sobre você",
+        "unmet": "{need}: a resposta diz que você não atende",
+        "over": "{need}: mais do que pagariam",
+        "taste": "Gosto pessoal"
+      },
+      "facts": {
+        "title": "O que as respostas dizem de cada marca?",
+        "help": "Lido apenas das respostas da IA, com as mesmas regras para cada marca.",
+        "named": "Citada em",
+        "namedIn": "{count} de {total} respostas",
+        "how": "Como é descrita",
+        "tell": {
+          "best": "A melhor escolha",
+          "recommended": "Recomendada",
+          "reserved": "Com ressalvas",
+          "mentioned": "Só mencionada",
+          "against": "Não recomendada"
+        },
+        "place": "Lugar na resposta",
+        "unsaid": "Não informado",
+        "met": "Sim",
+        "unmet": "Não",
+        "per": {
+          "month": "{price} por mês",
+          "year": "{price} por ano"
+        },
+        "otherMoney": "Outra moeda ou moeda incerta"
+      },
+      "views": {
+        "label": "Mostrar",
+        "prompts": "Prompts",
+        "topics": "Tópicos",
+        "personas": "Personas",
+        "pages": "Suas páginas",
+        "topicsHint": "A média de um tópico",
+        "personasHint": "Quem escolhe você?"
+      },
+      "headlineHelp": "Cada agente decide uma vez para cada prompt em cada plataforma de IA.",
+      "sort": {
+        "label": "Ordenar",
+        "weakest": "Mais fracos primeiro",
+        "strongest": "Mais fortes primeiro",
+        "name": "De A a Z"
+      },
+      "layout": {
+        "label": "Como mostrar os prompts",
+        "table": "Tabela",
+        "detailed": "Detalhado"
+      },
+      "ownPage": "Sua página",
+      "pageNotUsed": "Sua página não foi usada",
+      "open": "Abrir",
+      "openOne": "Abrir: {name}",
+      "topicColumn": "Tópico",
+      "topicWhy": "Por que não você?",
+      "topicWhyHelp": "Entre os agentes que não ficaram com você, a parte de cada motivo principal.",
+      "topicPrompts": "Prompts deste tópico",
+      "personaColumn": "Persona",
+      "personaWhy": "O que os impediu onde você foi citado?",
+      "personaHelp": "A média de todos os prompts. Quanto menos agentes uma persona tem, mais o número pode variar por acaso.",
+      "promptAt": "Prompt {number} de {total}",
+      "page": {
+        "title": "Sua página nas respostas",
+        "help": "O que as respostas dizem e deixam de fora é lido das respostas da IA. O que sua página diz é lido da sua página.",
+        "unread": "Não conseguimos ler esta página durante a simulação.",
+        "gone": "Esta página não foi encontrada durante a simulação. Verifique o endereço.",
+        "cited": "{platform} citou esta página em {count} de {total} respostas",
+        "notCited": "{platform} não citou nenhuma das suas páginas",
+        "said": "O que as respostas dizem de você",
+        "unmet": "Onde as respostas dizem que você deixa a desejar",
+        "unsaid": "O que as respostas não dizem de você",
+        "nothing": "Nada",
+        "notNamed": "As respostas não citam você.",
+        "best": "Se as respostas dissessem que você tem tudo isto e a IA recomendasse você",
+        "bestHelp": "É um teste, não uma promessa: quem escreve as respostas é a IA. O preço não entra, porque o efeito depende do valor.",
+        "check": "O que falta está na sua página? Se não, adicione, desde que seja verdade.",
+        "read": "O que sua página diz sobre isso",
+        "readHelp": "Lemos as páginas acima quando a simulação rodou. “Não está na página” significa que lemos tudo e não encontramos. “Não temos certeza” significa que não deu para saber: verifique você.",
+        "says": {
+          "yes": "Está na página",
+          "no": "A página diz que não",
+          "missing": "Não está na página",
+          "unsure": "Não temos certeza"
+        },
+        "add": "Acrescente o que não está na página, desde que seja verdade.",
+        "clearer": "O que está na página, mas não nas respostas: deixe mais fácil de encontrar."
+      },
+      "readBy": "{agents, plural, one {# agente} other {# agentes}} leram {prompts, plural, one {# prompt} other {# prompts}} em {platforms, plural, one {# plataforma de IA} other {# plataformas de IA}}.",
+      "byAgents": "{count, plural, one {Todas essas decisões são de um único agente.} other {Essas decisões são de # agentes diferentes.}}",
+      "rivalTimes": "Concorrente mais forte: {name}, {times} vezes.",
+      "noCountry": "Sem país",
+      "countryLabel": "País",
+      "countryHelp": "Cada país tem suas próprias respostas de IA. Por isso, os resultados ficam separados e nunca entram na média com os de outro país.",
+      "empty": "Sem resultado: {count}. Não havia respostas de IA que pudéssemos usar para eles, então não foram contados.",
+      "otherMoney": "Alguns preços nas respostas da IA não estão claramente na moeda do país. Não convertemos nem adivinhamos, então esses preços contam como desconhecidos.",
+      "you": "Você",
+      "others": "Outros concorrentes",
+      "learnWhy": "Entenda por quê",
+      "searchTopics": "Buscar tópicos",
+      "noMatch": "Nada encontrado.",
+      "showing": "Mostrando {count, number} de {total, number}.",
+      "seeAll": "Ver tudo",
+      "allOf": "Resultados › Tudo"
+    },
+    "people": {
+      "general": "Geral",
+      "topicsLabel": "Personas por tópico",
+      "topicsHelp": "Cada tópico pode ter personas diferentes. Um tópico sem personas próprias usa as gerais.",
+      "title": "Suas personas",
+      "titleTopic": "Personas de {topic}",
+      "edited": "Editado",
+      "note": "Todas são inventadas. Não insira pessoas reais. As mudanças valem a partir da próxima simulação.",
+      "loadFailed": "Não é possível ler suas personas agora.",
+      "edit": "Editar",
+      "editOne": "Editar {name}",
+      "remove": "Excluir",
+      "removeOne": "Excluir {name}",
+      "add": "Criar nova persona",
+      "again": "Criar de novo",
+      "againAsk": "Excluir estas personas e criar outras?",
+      "againText": "Suas mudanças serão perdidas. Novas personas são criadas na próxima vez que você iniciar uma simulação que precise delas.",
+      "removeAsk": "Excluir {name}?",
+      "removeText": "A parte dela passa para as outras personas.",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "cancel": "Cancelar",
+      "incomplete": "Dê um nome e escolha pelo menos uma coisa que importa.",
+      "name": "Nome",
+      "namePlaceholder": "Por exemplo: Com pressa",
+      "description": "O que ele procura?",
+      "share": "De cada 100 agentes, quantos são assim?",
+      "needs": "Quanto cada coisa importa?",
+      "matters": {
+        "none": "Nada",
+        "little": "Pouco",
+        "some": "Bastante",
+        "lot": "Muito"
+      },
+      "must": "Do que ele não abre mão?",
+      "mustNone": "De nada específico",
+      "decide": "Como ele decide?",
+      "reads": {
+        "label": "Quanto ele lê de uma resposta?",
+        "skims": "O começo",
+        "reads": "A maior parte",
+        "studies": "Tudo"
+      },
+      "trusts": {
+        "label": "Quanto ele confia na opinião da IA?",
+        "low": "Pouco",
+        "medium": "Mais ou menos",
+        "high": "Muito"
+      },
+      "convinced": {
+        "label": "Com que facilidade ele decide?",
+        "easily": "Com facilidade",
+        "normally": "Normal",
+        "hardly": "Com dificuldade"
+      },
+      "spends": {
+        "label": "Quanto ele gasta?",
+        "little": "Pouco",
+        "average": "Na média",
+        "more": "Muito",
+        "any": "Tanto faz"
+      },
+      "budget": {
+        "once": "O máximo que ele pagaria ({currency})",
+        "month": "O máximo que ele pagaria por mês ({currency})",
+        "year": "O máximo que ele pagaria por ano ({currency})",
+        "hint": "Deixe em branco e calculamos com base nos preços das respostas.",
+        "each": "Cada valor conta só nos países com essa moeda. Nunca convertemos.",
+        "add": "Adicionar {currency}"
+      },
+      "failed": {
+        "changed": "Alguém mudou estas personas nesse meio-tempo. Recarregue a página e tente de novo.",
+        "invalid": "Estas personas não podem ser salvas assim. Confira os nomes e o que importa para elas.",
+        "not_found": "Estas personas não existem mais. Recarregue a página."
+      }
+    },
+    "whatIf": {
+      "title": "E se as respostas dissessem isto?",
+      "help": "Os mesmos agentes leem as mesmas respostas de novo, e só muda o que você marcar. A diferença vem só disso.",
+      "intro": "Marque o que as respostas da IA diriam de você.",
+      "options": {
+        "name": "As respostas citam você",
+        "recommend": "A IA recomenda você",
+        "first": "Você é citado primeiro",
+        "need": "As respostas dizem isto de você: {need}"
+      },
+      "price": {
+        "once": "As respostas informam seu preço ({currency})",
+        "month": "As respostas informam seu preço por mês ({currency})",
+        "year": "As respostas informam seu preço por ano ({currency})"
+      },
+      "effect": "{count, plural, one {{number} agente} many {{number} de agentes} other {{number} agentes}}",
+      "noEffect": "Sem efeito",
+      "all": "Marcar tudo",
+      "reset": "Limpar",
+      "now": "Agora",
+      "then": "Com o que você marcou",
+      "fromTo": "{from} → {to}",
+      "pick": "Marque um ou mais itens para ver o que muda.",
+      "tryTogether": "Sozinho, nenhum muda muito. Marque alguns juntos.",
+      "verdict": {
+        "clear": "A diferença é clara.",
+        "unsure": "Há uma diferença, mas pode ser acaso.",
+        "none": "Isso não traria mais agentes para você."
+      },
+      "failed": "Não é possível calcular agora.",
+      "again": "Tentar de novo",
+      "honest": "Marque só o que é verdade sobre a sua marca. Isto mostra o que mudaria se as respostas dissessem isso, não que elas vão dizer.",
+      "save": "Salvar este teste",
+      "saved": "Salvo",
+      "savedTitle": "Testes salvos",
+      "savedPrice": "Preço: {price}",
+      "show": "Mostrar",
+      "remove": "Remover",
+      "full": "Você pode salvar 20 testes por resultado. Remova um primeiro.",
+      "saveFailed": "Não deu certo. Tente de novo.",
+      "try": "Testar",
+      "pair": "As duas mudanças que mais ganham juntas",
+      "together": "Tudo o que você marcou junto",
+      "alone": "Cada mudança sozinha",
+      "change": "Mudança",
+      "difference": "Diferença (pontos)",
+      "already": "Já consta",
+      "report": "Relatório (PDF)",
+      "tableHint": "Uma linha por mudança e plataforma de IA."
+    },
+    "more": {
+      "ask": "Precisa de mais prompts?",
+      "contact": "Fale conosco",
+      "title": "Obter mais prompts",
+      "text": "Diga quantas você precisa. Responderemos ao e-mail com que você entra na conta.",
+      "amount": "Quantos prompts?",
+      "period": {
+        "month": "Por mês",
+        "year": "Por ano"
+      },
+      "wrongAmount": "Digite um número inteiro de 1 a 1.000.000.",
+      "note": "Quer acrescentar algo? (opcional)",
+      "cancel": "Cancelar",
+      "send": "Enviar",
+      "sending": "Enviando…",
+      "tooMany": "Você já enviou várias solicitações hoje. Vamos responder a essas primeiro.",
+      "sentTitle": "Recebemos sua solicitação",
+      "sent": "Responderemos para {email}.",
+      "close": "Fechar"
+    },
+    "download": {
+      "button": "Baixar tudo",
+      "report": "Relatório curto (PDF)",
+      "reportHint": "Curto e fácil de ler, para compartilhar.",
+      "noPdf": "O PDF ainda não consegue mostrar as letras deste idioma. O arquivo do Excel tem tudo.",
+      "table": "Todos os números (Excel)",
+      "tableHint": "Cada prompt, o que cada agente fez e seus testes salvos.",
+      "working": "Preparando…",
+      "failed": "Não foi possível criar o arquivo. Tente de novo.",
+      "invented": "Os agentes são inventados. As respostas que eles leem são reais.",
+      "untested": "Os resultados ainda não foram comparados com visitas reais.",
+      "average": "Média de {count, plural, one {# resultado} many {# resultados} other {# resultados}}: cada prompt em cada plataforma de IA.",
+      "reasons": "Os motivos mais comuns",
+      "questions": "Seus prompts, do mais fraco ao mais forte",
+      "notHere": "(veja o arquivo do Excel)",
+      "sheets": {
+        "about": "Sobre",
+        "results": "Resultados",
+        "brands": "Marcas",
+        "reasons": "Motivos",
+        "customers": "Agentes",
+        "decisions": "Decisões",
+        "tries": "Testes salvos"
+      },
+      "columns": {
+        "topic": "Tópico",
+        "stage": "Etapa",
+        "platform": "Plataforma de IA",
+        "brand": "Marca",
+        "answersFrom": "Respostas de",
+        "answersTo": "Respostas até",
+        "customersEach": "Agentes por prompt",
+        "share": "Agentes (%)",
+        "measure": "O que conta",
+        "low": "Provável de (%)",
+        "high": "Provável até (%)",
+        "rivalShare": "Concorrente (%)",
+        "reason": "Motivo principal",
+        "answers": "Respostas lidas",
+        "named": "Respostas que a citam",
+        "price": "Preço",
+        "currency": "Moeda",
+        "count": "Agentes",
+        "persona": "Persona",
+        "looksFor": "O que procura",
+        "outOf": "De 100 agentes",
+        "customer": "Agente nº",
+        "did": "O que fez",
+        "kept": "Marcas escolhidas ou lembradas",
+        "whyNot": "Por que não você",
+        "changes": "O que as respostas diriam",
+        "before": "Agora (%)",
+        "after": "Depois (%)",
+        "country": "País",
+        "last": "Última simulação",
+        "times": "Vezes",
+        "dates": "Datas",
+        "tag": "Tag",
+        "demand": "Demanda",
+        "source": "Origem"
+      },
+      "detailed": "Relatório detalhado (PDF)",
+      "detailedHint": "Tópicos, personas e cada prompt com sua página.",
+      "countries": "Países",
+      "stages": "Etapas",
+      "agents": "Agentes",
+      "agentsOf": "{agents, plural, one {# agente} other {# agentes}}, {personas, plural, one {# persona} other {# personas}}",
+      "allPrompts": "Todos os prompts",
+      "allPromptsNote": "Por etapa, com a sua página usada pelas respostas.",
+      "stopped": "O que os impediu?",
+      "howTitle": "Como isso foi calculado?",
+      "how": "Lemos as respostas reais de cada plataforma de IA. Agentes: {agents}, criados a partir de {personas, plural, one {# persona} other {# personas}}. Cada agente pontuou as marcas pelas próprias prioridades. Quem decidiu não foi a IA, e sim regras fixas, sempre as mesmas.",
+      "demandIs": "Demanda: {level}",
+      "tagIs": "Tag: {tags}"
+    },
+    "path": {
+      "title": "Os agentes, um a um",
+      "help": "Todos são inventados. As respostas que eles leem são reais.",
+      "press": "Clique em um número para ver o que esse agente leu e por que decidiu assim.",
+      "group": "{name}: {count}",
+      "customer": "Agente {number}: {name}",
+      "of": "{number} de {total}",
+      "previous": "Anterior",
+      "following": "Próximo",
+      "matters": "O que importa para ele",
+      "budget": "Paga no máximo cerca de",
+      "steps": {
+        "read": "Leu a resposta",
+        "compared": "Comparou as marcas",
+        "decided": "Decidiu",
+        "next": "E depois?"
+      },
+      "named": "A resposta do {platform} de {day} cita estas marcas, nesta ordem:",
+      "namedNone": "A resposta do {platform} de {day} não cita nenhuma marca.",
+      "unseen": "Não reparou nela",
+      "openAnswer": "Ver a resposta completa",
+      "order": "A ordem vem do que importa para ele, de como a IA fala de cada marca e um pouco do gosto pessoal.",
+      "noneLeft": "Não sobrou nenhuma marca para comparar.",
+      "ruledOut": "Fora: falta algo de que ele não abre mão ({need})",
+      "decided": {
+        "chose": "Escolheu {brand}.",
+        "asked": "{brand} chegou mais perto, mas faltou algo na resposta.",
+        "kept_looking": "{brand} chegou mais perto, mas não foi o bastante.",
+        "nobody": "Nenhuma marca era boa o bastante."
+      },
+      "whyNot": "Por que não você? {reason}",
+      "next": {
+        "click": "Vai ao site de {brand} pela resposta.",
+        "search": "Pesquisa {brand} em um buscador. Essa visita não aparece como vinda da IA.",
+        "ask": "Faz à IA uma nova pergunta sobre {brand}: {need}",
+        "look": "Procura outra fonte.",
+        "stop": "Para de procurar."
+      },
+      "note": "Este agente é inventado. Quanto ele lê e como escolhe são suposições, não medições.",
+      "mofu": {
+        "kept": "Colocaram você na lista final",
+        "others": "Colocaram só outras marcas na lista",
+        "none": "Não colocaram ninguém na lista",
+        "decided": "Lista final: {brands}"
+      },
+      "tofu": {
+        "kept": "Lembram de você",
+        "others": "Lembram só de outras marcas",
+        "none": "Não lembram de ninguém",
+        "decided": "Lembra de: {brands}"
+      }
+    },
+    "pickPrompt": "Escolha pelo menos um prompt.",
+    "steps": {
+      "label": "Etapas da configuração",
+      "prompts": "Escolha os prompts",
+      "platforms": "Escolha as plataformas de IA",
+      "personas": "Escolha as personas",
+      "start": "Inicie",
+      "check": "Confira",
+      "made": "Criadas ao iniciar",
+      "promptCount": "{count, plural, one {# prompt} many {# de prompts} other {# prompts}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} many {# de prompts} other {# prompts}}, conta como {count, number}",
+      "platformCount": "{count, plural, one {# plataforma} many {# de plataformas} other {# plataformas}}",
+      "personaCount": "{count, plural, one {# persona} many {# de personas} other {# personas}}",
+      "next": "Próximo",
+      "back": "Voltar"
+    },
+    "prompts": {
+      "title": "Quais prompts vamos testar?",
+      "help": "Eles vêm dos prompts que você monitora.",
+      "topic": "Por tópico",
+      "topicHint": "Traz os prompts de um tópico",
+      "own": "Todos os meus prompts",
+      "ownHint": "Buscar, filtrar, escolher um a um",
+      "missed": "O que você perde",
+      "missedHint": "Um concorrente está lá, você não",
+      "suggested": "Escolhidos para você",
+      "suggestedHint": "Com base, perto da compra",
+      "picked": "{count} escolhidos, até {limit} por simulação",
+      "pickedMonth": "{count} escolhidos, restam {limit}",
+      "first": "Marcamos os {count} mais importantes de {total}.",
+      "all": "Selecionar tudo",
+      "clear": "Limpar",
+      "pickTopic": "Escolha um tópico.",
+      "noTopics": "Seus prompts ainda não têm tópicos.",
+      "none": "Nenhum prompt com estes filtros.",
+      "noneMissed": "Boa notícia: não há prompt em que só um concorrente seja citado.",
+      "more": "Mostrar mais",
+      "fill": "Escolher até {limit}",
+      "again": "{count, plural, one {# deles já foi simulado.} other {# deles já foram simulados.}}",
+      "show": {
+        "label": "Já simulados ou não",
+        "all": "Todos",
+        "notDone": "Não feitos",
+        "done": "Feitos"
+      },
+      "doneOn": "Feito, {date}",
+      "countries": {
+        "home": "Alguns prompts são acompanhados em vários países. Marcamos só o seu país principal: {country}.",
+        "first": "Alguns prompts são acompanhados em vários países. Marcamos um deles: o seu país principal ou, se não houver, o primeiro.",
+        "counts": "Marque os outros você mesmo. Cada país conta como 1.",
+        "label": "Países para: {prompt}",
+        "main": "País principal",
+        "uses": "Prompts: {prompts}. Contados uma vez por país: {count}."
+      }
+    },
+    "personas": {
+      "title": "Quais personas devem ler as respostas?",
+      "help": "Uma persona é um tipo de cliente seu. Os agentes são criados a partir dela.",
+      "first": "Ao iniciar, criamos suas personas a partir destes prompts. Nenhuma é uma pessoa real. Depois você pode mudá-las e escolher quem lê.",
+      "search": "Buscar personas",
+      "picked": "{count} de {total} personas escolhidas",
+      "only": "Só {topic}",
+      "others": "Tópicos sem personas próprias",
+      "every": "Todos os tópicos",
+      "none": "Nenhuma persona encontrada.",
+      "needOne": "Escolha pelo menos uma persona.",
+      "needTopic": "Escolha pelo menos uma persona para {topic}."
+    },
+    "check": {
+      "title": "Confira e inicie",
+      "help": "Nada roda até você iniciar.",
+      "change": "Mudar",
+      "changeOne": "Mudar: {name}",
+      "andMore": "{names} e mais {count}",
+      "agents": "Quantos agentes devem ler?",
+      "agentsLabel": "O que é um agente",
+      "agentsHelp": "Um agente é um único cliente criado a partir da sua persona. A mesma persona vira muitos agentes, cada um com orçamento e paciência um pouco diferentes.",
+      "agentCount": "{count, number} agentes",
+      "usual": "Suficiente para um resultado claro",
+      "locked": "Ainda não disponível. Mostra grupos pequenos com mais detalhes.",
+      "countryCount": "{country} ({count})"
+    },
+    "history": {
+      "title": "Prompts simulados",
+      "help": "A porcentagem é a média das plataformas de IA na última simulação. Clique em uma linha para ver os detalhes; as setas para cima e para baixo mudam de linha.",
+      "topics": "Todos os tópicos",
+      "count": "{count, plural, one {# prompt simulado} other {# prompts simulados}}",
+      "again": "Repetir",
+      "againPicked": "Repetir os escolhidos",
+      "againOne": "Repetir: {name}",
+      "pick": "Escolher: {name}",
+      "times": "{count, plural, one {Uma vez} other {# vezes}}",
+      "dates": "Simulado em {dates}",
+      "gone": "Você não acompanha mais este prompt, então ele não pode ser repetido.",
+      "download": "Baixar",
+      "list": "Lista (PDF)",
+      "listHint": "Pronta para compartilhar.",
+      "table": "Tabela (Excel)",
+      "tableHint": "Uma linha por prompt e plataforma de IA.",
+      "countBoth": "{count, plural, one {# prompt simulado} other {# prompts simulados}}, {rest} ainda não",
+      "rest": "Ver os que faltam",
+      "goneHere": "Você não acompanha mais este prompt neste país, então ele não pode ser repetido lá."
+    },
+    "jobs": {
+      "title": "Faça isto primeiro",
+      "help": "Na ordem do efeito provável na simulação. O efeito só vale se as respostas trouxerem isso e a IA recomendar você. Não podemos prometer.",
+      "unsaid": "As respostas não dizem isto sobre você: {needs}",
+      "unmet": "Segundo as respostas, você deixa a desejar em: {needs}",
+      "check": "Verifique se esta página diz isso com clareza.",
+      "noPage": "As respostas não usam nenhuma página sua aqui. Verifique a que melhor combina com este prompt.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Efeito: alto",
+        "medium": "Efeito: médio",
+        "low": "Efeito: baixo"
+      },
+      "page": {
+        "missing": "Não está nesta página: {needs}. Acrescente, desde que seja verdade.",
+        "no": "Segundo esta página, você não tem isto: {needs}.",
+        "unsure": "Não temos certeza se esta página diz isto: {needs}. Verifique você.",
+        "yes": "Já está nesta página: {needs}. Deixe mais fácil de encontrar."
+      },
+      "verbs": {
+        "add": "Adicione",
+        "clear": "Esclareça",
+        "check": "Verifique",
+        "write": "Escreva",
+        "list": "Marque presença"
+      },
+      "failed": "As sugestões de artigos e sites não podem ser lidas agora.",
+      "empty": "Esta simulação não gerou sugestões.",
+      "articleHelp": "Para prompts que não citam você e aos quais nenhuma página sua se encaixa. Um artigo por tópico.",
+      "siteHelp": "Sites que as respostas da IA usaram como fonte nos últimos 30 dias, em prompts que não citam você.",
+      "looked": "Para artigos e sites, olhamos {count, plural, one {o # prompt} other {os # prompts}} em que você falta em mais plataformas de IA. {left, plural, one {Mais # prompt não cita} other {Mais # prompts não citam}} você."
+    },
+    "compare": {
+      "start": "Comparar com a anterior",
+      "stop": "Parar de comparar",
+      "with": "Comparado com {day}.",
+      "withSeveral": "Cada prompt é comparado com o seu próprio último resultado, de {from} a {to}.",
+      "since": "desde {day}",
+      "same": "Sem mudança",
+      "counts": "Subiram: {up}. Caíram: {down}. Sem mudança: {same}. Incertos: {unclear}.",
+      "left": "Não comparados: {count}. Não tinham sido simulados antes, ou as personas ou nossas regras mudaram desde então.",
+      "platforms": "Não comparados: {count}. Lido em só uma das duas simulações: {platforms}. Outras respostas da IA trazem outros preços, e deles saem os orçamentos das suas personas.",
+      "unclear": "Incerto",
+      "help": "As mesmas personas leem as respostas de IA das duas datas. Uma diferença conta a partir de 5 pontos e só quando as duas faixas prováveis estão separadas.",
+      "models": "Não comparados: {count}. Da última vez, outro modelo de IA leu as respostas."
+    },
+    "answerPath": {
+      "title": "O caminho até as respostas",
+      "open": "Ver caminho",
+      "openOne": "Ver caminho: {prompt}",
+      "lead": {
+        "absent": "{platforms} não {count, plural, one {cita} other {citam}} você aqui.",
+        "passing": "{platforms} só {count, plural, one {menciona} other {mencionam}} você de passagem.",
+        "next": "Abaixo você vê o que as pessoas perguntam depois, o que a IA pesquisou e o que você pode fazer."
+      },
+      "nothing": "Todas as plataformas de IA que você escolheu dizem aqui mais do que o seu nome.",
+      "nothingNext": "Não há nada a fazer nesta tela. Escolha outro prompt.",
+      "card": {
+        "questions": "O que as pessoas perguntam depois",
+        "questionsCount": "{count, plural, one {# pergunta} other {# perguntas}}",
+        "questionsPresent": "{count, plural, one {# pergunta} other {# perguntas}}. Você monitora {tracked} e aparece nas respostas de {present}.",
+        "searches": "Pesquisas da IA que não achamos nas suas páginas",
+        "searchesOf": "{count} de {total}",
+        "move": "Passo sugerido"
+      },
+      "rival": "Concorrente mais citado: {name}",
+      "questions": {
+        "title": "1. O que as pessoas perguntam depois?",
+        "help": "As perguntas que o ChatGPT sugeriu abaixo das respostas nos últimos 30 dias e as de “As pessoas também perguntam” do Google, onde as lemos. As outras plataformas não compartilham as delas. Você está presente quando uma resposta cita seu nome ou seu site.",
+        "none": "Ainda não conhecemos as próximas perguntas aqui.",
+        "answers": "{count, plural, one {# resposta} other {# respostas}} nos últimos 7 dias",
+        "untracked": "Você não monitora esta pergunta, então ainda não olhamos as respostas.",
+        "first": "As primeiras respostas chegam durante a noite.",
+        "waiting": "Seu plano está cheio. Começa quando você abrir espaço.",
+        "noAnswers": "Sem respostas nos últimos 7 dias.",
+        "present": "Você aparece: {present} de {total}",
+        "absent": "Você não aparece",
+        "tracked": "Monitorada",
+        "waitingChip": "Aguardando",
+        "track": "Monitorar",
+        "trackOne": "Monitorar: {question}",
+        "failed": "Não foi possível monitorar esta pergunta. Tente de novo."
+      },
+      "searches": {
+        "title": "2. O que a IA pesquisou?",
+        "help": "As pesquisas que o ChatGPT fez ao escrever as respostas nos últimos 30 dias (fan-outs). As outras plataformas não compartilham as delas. Procuramos as palavras de cada uma nas páginas que a Auditoria do site verificou.",
+        "none": "O ChatGPT não compartilhou pesquisas aqui nos últimos 30 dias.",
+        "count": "Pesquisado em {count, plural, one {# resposta} other {# respostas}}",
+        "checked": "Procuramos {count, plural, one {na # página verificada} other {nas # páginas verificadas}} pela Auditoria do site. Verifique mais páginas para saber mais.",
+        "unchecked": "A Auditoria do site ainda não verificou suas páginas, então não podemos dizer o que há no seu site.",
+        "place": {
+          "here": "Aparece nesta página",
+          "elsewhere": "Aparece em outra página",
+          "absent": "Não está nas páginas verificadas",
+          "unchecked": "Não verificado"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Complete sua página",
+          "hint": "Acrescentar a uma página que você tem"
+        },
+        "article": {
+          "title": "Escreva um artigo",
+          "hint": "Um só texto para o tópico inteiro"
+        },
+        "sources": {
+          "title": "Esteja nos sites que a IA lê",
+          "hint": "Fóruns, blogs e publicações"
+        }
+      },
+      "move": {
+        "title": "3. Seu próximo passo",
+        "suggested": "Sugerido",
+        "unknown": "O que sabemos não aponta claramente para nenhum destes. Você pode ver os três."
+      },
+      "reason": {
+        "pageCited": "A IA já usa uma página sua aqui. Não sabemos se {count, plural, one {# das pesquisas dela está} other {# das pesquisas dela estão}} nessa página.",
+        "pageFits": "Você tem uma página que combina com este prompt. Não sabemos se {count, plural, one {# pesquisa da IA está} other {# pesquisas da IA estão}} nessa página.",
+        "article": "{count, plural, one {A # página que conhecemos do seu site não combina} other {Nenhuma das # páginas que conhecemos do seu site combina}} com este prompt.",
+        "sources": "{share} dos sites que estas respostas citam são fóruns, blogs, publicações e similares.",
+        "pageRead": "Lemos esta página. {count, plural, one {Falta # coisa que os clientes procuram} other {Faltam # coisas que os clientes procuram}}."
+      },
+      "page": {
+        "add": "Acrescente isto a esta página:",
+        "unchecked": "A Auditoria do site não verificou esta página. Veja antes o que ela já tem.",
+        "none": "Não encontramos uma página sua que combine com este prompt.",
+        "read": "Lemos esta página:"
+      },
+      "article": {
+        "topic": "Um só artigo pode responder aos {count} prompts que você monitora neste tópico. Não escreva um por pergunta.",
+        "one": "Um só artigo pode responder a tudo isto. Não escreva um por pergunta.",
+        "links": "Para onde o artigo deve levar?",
+        "reader": {
+          "learning": "Ainda aprendendo",
+          "comparing": "Comparando",
+          "ready": "Pronto para comprar"
+        }
+      },
+      "contents": {
+        "sections": "Seções",
+        "sectionsHelp": "São as pesquisas da IA como foram feitas. Transforme cada uma em um título que uma pessoa leria.",
+        "faq": "Perguntas e respostas",
+        "faqHelp": "O que as pessoas perguntam depois. Responda a cada uma em poucas frases.",
+        "none": "Não sabemos de nada a acrescentar.",
+        "missing": "Não está nesta página",
+        "missingHelp": "O que os clientes procuram e a página não diz. Acrescente só o que for verdade."
+      },
+      "draft": {
+        "page": "Preparar rascunho",
+        "article": "Preparar artigo",
+        "note": "Abre no Editor. Nada é publicado até você ler e aprovar."
+      },
+      "sources": {
+        "lead": "Os sites desse tipo que estas respostas mais citam:",
+        "count": "citado em {count, plural, one {# resposta} other {# respostas}}",
+        "named": "Você é citado em {count} de {total}",
+        "unnamed": "Estas respostas não citam você",
+        "none": "Estas respostas não citam nenhum fórum, blog ou publicação que conheçamos.",
+        "what": "O que você pode fazer?",
+        "blogs": "Peça a blogs e publicações que testem o que você oferece ou incluam você nos guias deles.",
+        "forums": "Nos fóruns, escreva com seu próprio nome e só onde sua resposta realmente ajude.",
+        "note": "A lista de outreach tem as páginas citadas desses sites. É você quem escreve para eles.",
+        "open": "Abrir a lista"
+      },
+      "after": {
+        "title": "4. Depois de publicar",
+        "measured": "Os prompts que você monitora continuam sendo perguntados. Aqui você vê se as respostas começam a citar você.",
+        "again": "Se quiser, rode a simulação de novo: os mesmos agentes leem as novas respostas.",
+        "note": "A IA escreve as respostas. Preencher essas lacunas não é uma promessa de que você estará nelas."
+      },
+      "file": {
+        "button": "Baixar",
+        "table": "Tabela (Excel)",
+        "tableHint": "Perguntas, pesquisas, páginas e sites em uma lista.",
+        "sheet": "Caminho até as respostas",
+        "untracked": "Não monitorada",
+        "types": {
+          "question": "Próxima pergunta",
+          "search": "Pesquisa da IA",
+          "page": "Página a completar",
+          "link": "Link do artigo",
+          "source": "Site que a IA cita"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Tipo",
+          "text": "Texto",
+          "standing": "Sua situação",
+          "detail": "Detalhe"
+        }
+      },
+      "map": "Ver no mapa"
+    },
+    "journey": {
+      "title": "A jornada de pesquisa",
+      "help": "As perguntas vêm de dois lugares: as que o ChatGPT sugere abaixo das respostas e as de “As pessoas também perguntam” do Google, onde as lemos. Nós definimos as etapas, pela fase do prompt ou pelas palavras da pergunta; quando não dizem nada, ela fica em Comparar. Nem todos perguntam nesta ordem.",
+      "none": "Ainda não conhecemos as próximas perguntas deste prompt. Elas aparecem quando o ChatGPT sugerir alguma abaixo das respostas.",
+      "failed": "Não foi possível carregar o mapa.",
+      "main": "Prompt principal",
+      "present": "Você está em {count} de {total} respostas dos últimos 7 dias",
+      "of": "{count} / {total}",
+      "planFew": "Aqui você está em {present} de {total} respostas.",
+      "all": "Selecionar tudo",
+      "clear": "Limpar seleção",
+      "pick": "Selecionar: {question}",
+      "simulate": "Simular",
+      "cancel": "Cancelar",
+      "behindHere": "É aqui que você está mais atrás",
+      "stepEmpty": "Nenhuma pergunta conhecida.",
+      "stepUnknown": "Ainda não vimos respostas para esta etapa.",
+      "filteredOut": "Nenhuma pergunta neste filtro.",
+      "filters": {
+        "all": "Todas",
+        "behind": "Onde estou atrás",
+        "untracked": "Não monitoradas"
+      },
+      "steps": {
+        "learn": "Conhecer",
+        "compare": "Comparar",
+        "choose": "Escolher"
+      },
+      "stepHints": {
+        "learn": "Tenta entender o assunto",
+        "compare": "Elimina opções",
+        "choose": "Toma a decisão"
+      },
+      "state": {
+        "strong": "Forte: {present} / {total}",
+        "few": "Pouco: {present} / {total}",
+        "absent": "Você não está lá",
+        "unknown": "Ainda sem respostas",
+        "untracked": "Não monitorada",
+        "tracked": "Aguardando respostas",
+        "waiting": "Aguardando vaga",
+        "paused": "Pausada"
+      },
+      "counts": {
+        "strong": "{count} forte",
+        "few": "{count} pouco",
+        "absent": "{count} ausente",
+        "unknown": "{count} sem dados"
+      },
+      "lead": {
+        "label": "Como contamos",
+        "help": "Respostas dos últimos 7 dias nas plataformas que você monitora. Você está presente quando uma resposta cita seu nome ou seu site. Forte: em metade das respostas ou mais. Pouco: em menos. A etapa em que você está mais atrás é aquela em que um concorrente tem a maior vantagem em menções.",
+        "strong": "Perguntas com respostas vistas: {count}. Você é forte em {strong}.",
+        "noneStrong": "Perguntas com respostas vistas: {count}. Você não é forte em nenhuma.",
+        "unknown": "Ainda não vimos respostas para estas perguntas.",
+        "few": "Perguntas em que você aparece pouco: {count}.",
+        "absent": "Perguntas em que você não aparece: {count}.",
+        "behind": "Você está mais atrás em “{step}”. Lá, o mais citado é {rival}.",
+        "notBehind": "Você não está atrás em nenhuma etapa com respostas suficientes.",
+        "tooFew": "Há poucas respostas para dizer em qual etapa você está atrás.",
+        "untracked": "Perguntas não monitoradas: {count}."
+      },
+      "agents": {
+        "tofu": "{count} de 100 agentes se lembraram de você",
+        "mofu": "{count} de 100 agentes colocaram você na lista final",
+        "bofu": "{count} de 100 agentes escolheram você"
+      },
+      "confirm": "Simular {count, plural, one {# pergunta} many {# de perguntas} other {# perguntas}}?",
+      "confirmHelp": "{agents} agentes leem as respostas de {platforms}. Usa {count, plural, one {# prompt} many {# de prompts} other {# prompts}}.",
+      "bar": {
+        "live": "Há uma simulação em andamento. Você poderá iniciar a próxima quando ela terminar.",
+        "empty": "Marque perguntas e depois monitore ou simule.",
+        "picked": "Perguntas selecionadas: {count}.",
+        "uses": "A simulação usa {count, plural, one {# prompt} many {# de prompts} other {# prompts}}.",
+        "track": "Perguntas que precisam ser monitoradas antes: {count}."
+      },
+      "averages": {
+        "title": "Eles escolheriam você?",
+        "help": "A média das perguntas simuladas em cada etapa, em todas as plataformas delas. Uma etapa não diz nada sobre a seguinte. Não é uma previsão de vendas.",
+        "rival": "Concorrente mais forte: {name}, {count}",
+        "questions": "{count, plural, one {# pergunta} many {# de perguntas} other {# perguntas}}",
+        "none": "Não simulado"
+      },
+      "panel": {
+        "source": "Fonte: {source}",
+        "previous": "Pergunta anterior",
+        "next": "Próxima pergunta",
+        "visibility": "Sua visibilidade",
+        "rival": "Concorrente mais citado",
+        "site": "Site mais citado como fonte",
+        "how": "Como aparecer?",
+        "howHelp": "Veja o que a IA pesquisou, o que falta nas suas páginas e seu próximo passo.",
+        "strong": "Você é forte aqui. Mantenha atualizado o que sua página diz.",
+        "notSimulated": "Esta pergunta não foi simulada."
+      },
+      "file": {
+        "hint": "Cada pergunta com etapa, fonte e números.",
+        "sheet": "Mapa da jornada",
+        "prompt": "Prompt principal",
+        "step": "Etapa",
+        "question": "Pergunta",
+        "source": "Fonte",
+        "state": "Sua posição",
+        "rival": "Concorrente mais citado",
+        "rivalAnswers": "Respostas do concorrente",
+        "site": "Site mais citado como fonte",
+        "agents": "Você, de 100 agentes",
+        "agentsRival": "Concorrente mais forte, de 100 agentes"
+      }
+    },
+    "allowance": {
+      "line": "{used, number} de {limit, number} prompts usados neste mês; restam {left, number}.",
+      "label": "Como os prompts são contados",
+      "help": "Um prompt simulado uma vez conta como um, em quantas plataformas de IA for. Em dois países, conta como dois. Um prompt sem resultado não conta. Todas as suas marcas dividem o número.",
+      "over": "Você escolheu {count, number} prompts e restam {left, number}. Escolha menos ou peça mais para nós.",
+      "used": "Você usou todos os {limit, number} prompts deste mês. A contagem recomeça em {date}. Se precisar de mais agora, fale conosco.",
+      "none": "Seu espaço de trabalho ainda não tem prompts para simular. Fale conosco para conseguir.",
+      "lineOnce": "{used, number} de {limit, number} prompts usados; restam {left, number}.",
+      "until": "Aberta até {date}.",
+      "once": "O número é dado uma única vez e não recomeça.",
+      "usedOnce": "Você usou todos os {limit, number} prompts. Se precisar de mais, fale conosco.",
+      "again": "A contagem recomeça em {date}."
+    },
+    "reader": {
+      "title": "Qual modelo deve ler as respostas?",
+      "help": "O modelo lê as respostas de IA e suas páginas e cria novas personas. Com qualquer modelo, as mesmas regras decidem quem os agentes escolhem.",
+      "ours": "O modelo do Ansvisor",
+      "oursHelp": "Pronto para usar, sem configurar nada.",
+      "own": "Sua própria chave",
+      "ownHelp": "Você escolhe o modelo, cobrado na sua própria conta.",
+      "provider": "Escolha seu provedor",
+      "key": "Chave",
+      "keyEnds": "Termina em {last4}",
+      "works": "Funciona",
+      "broken": "Não funciona",
+      "unchecked": "Ainda não verificada",
+      "recheck": "Verificar",
+      "replace": "Substituir",
+      "keyLabel": "Sua chave de API da {provider}",
+      "keyHelp": "Guardada com criptografia. Ninguém consegue lê-la depois de salva.",
+      "keyShared": "O Chat também usa esta chave, então a nova a substitui lá também.",
+      "model": "Modelo",
+      "cheaper": "Mais barato",
+      "careful": "Lê com mais cuidado",
+      "apart": "Resultados lidos por modelos diferentes não são comparados entre si.",
+      "limit": "Limite de gasto mensal",
+      "limitHelp": "No limite, a simulação para e seus administradores são avisados.",
+      "spent": "Neste mês: cerca de {amount}.",
+      "same": "Seu número de prompts não muda",
+      "sameText": "Sua própria chave usa os mesmos prompts, não prompts extras.",
+      "back": "Voltar à simulação",
+      "adminOnly": "Só administradores podem mudar isto.",
+      "connect": "Conectar e verificar",
+      "connecting": "Verificando…",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Salvo.",
+      "saveFailed": "Não foi possível salvar. Tente de novo.",
+      "checkFields": "Falta algo ou há um erro de digitação. Confira a chave e os campos.",
+      "underCent": "menos de {amount}",
+      "try": {
+        "with": "Lido por {model}, com sua própria chave.",
+        "change": "Mudar",
+        "title": "Teste 1 prompt primeiro",
+        "text": "Usa 1 dos seus prompts. Veja quanto consumiu na sua conta e depois rode o restante de uma vez.",
+        "done": "1 prompt testado",
+        "see": "Ver o resultado",
+        "spent": "Gasto na sua conta",
+        "answers": "Respostas lidas",
+        "tokens": "Tokens usados",
+        "rest": "Os prompts restantes ({count, number}) podem custar de {from} a {to}.",
+        "all": "Estes prompts ({count, number}) podem custar de {from} a {to} na sua conta.",
+        "estimate": "Estimativa pelo consumo da última simulação. O valor exato está na fatura do seu provedor de IA.",
+        "free": "Isso deve custar quase nada na sua conta.",
+        "freeText": "Este modelo já leu estas respostas, e nada é lido duas vezes.",
+        "over": "Pode passar do seu limite de {limit}. No limite, a simulação para.",
+        "broken": "Sua chave não funciona",
+        "brokenText": "Nunca mudamos para o modelo do Ansvisor por conta própria.",
+        "fix": "Corrigir a chave",
+        "uses": "O teste usa 1 dos seus prompts; todos juntos usam {count, number}.",
+        "usesRest": "O restante usa {count, number} dos seus prompts.",
+        "start": "Testar 1 prompt",
+        "startRest": "Rodar os {count, number} restantes"
+      }
+    },
+    "closed": {
+      "not_open": {
+        "text": "Ela ainda não está aberta na sua conta. Fale conosco e nós a abriremos.",
+        "askAdmin": "Ela ainda não está aberta na sua conta. Peça a um administrador ou gerente para falar conosco."
+      },
+      "free_ended": {
+        "text": "Seus dias gratuitos terminaram. Seus resultados estão guardados. Para continuar usando esta área, você precisa mudar para um plano pago.",
+        "askAdmin": "Seus dias gratuitos terminaram. Seus resultados estão guardados. Para continuar usando esta área, você precisa mudar para um plano pago. Peça a um administrador ou gerente para falar conosco."
+      },
+      "used_up": {
+        "title": "Você usou seus {limit, number} prompts gratuitos.",
+        "text": "Para continuar usando esta área, você precisa mudar para um plano pago."
+      },
+      "askTitle": "Abrir a Simulação de clientes",
+      "askText": "Diga quantos prompts você quer simular. Responderemos ao e-mail com que você entra na conta.",
+      "no_plan": {
+        "title": "Uma simulação precisa de um plano ativo.",
+        "text": "Escolha um plano para iniciar uma. Os resultados que você já tem continuam aqui para ler e baixar."
+      }
+    },
+    "sides": {
+      "label": "Quem decide?",
+      "people": "Pessoas",
+      "agents": "Agentes de IA"
+    },
+    "aiAgents": {
+      "subtitle": "Dê uma tarefa e deixe os agentes de IA pesquisarem e escolherem. Veja por que eles escolhem você, ou por que não.",
+      "allowance": "Uma tarefa dos agentes de IA também conta como um prompt.",
+      "steps": {
+        "pick": "Escolha os prompts",
+        "tasks": "Confira as tarefas",
+        "behaviours": "Escolha os agentes"
+      },
+      "pick": {
+        "title": "O que o agente deve fazer?",
+        "help": "Escolha entre os prompts que você acompanha ou escreva a tarefa.",
+        "own": "Dos meus prompts",
+        "ownHint": "Os que você acompanha",
+        "write": "Eu escrevo",
+        "writeHint": "O que um cliente diria ao agente dele?",
+        "task": "Tarefa",
+        "taskPlaceholder": "Por exemplo: Encontre botas de inverno impermeáveis para caminhar na neve e faça o pedido.",
+        "inform": "Aqui ninguém compra: olhamos qual site vira a fonte.",
+        "writeFirst": "Escreva a tarefa primeiro."
+      },
+      "tasks": {
+        "title": "É isso que o agente deve fazer?",
+        "help": "Cada prompt vira uma tarefa. Mude as palavras se quiser.",
+        "helpWritten": "Diga até onde o agente deve ir e quais são as condições.",
+        "count": "{count, plural, one {# tarefa} many {# de tarefas} other {# tarefas}}",
+        "writing": "Transformando seus prompts em tarefas…",
+        "notWorded": "Alguns prompts não puderam virar tarefas e são usados como estão. Você pode mudar as palavras.",
+        "empty": "Nenhuma tarefa pode ficar vazia.",
+        "wrongNumber": "Escreva números maiores que zero e no máximo 365 dias.",
+        "question": "Pergunta",
+        "taskOf": "Tarefa de: {prompt}",
+        "informTitle": "Em uma pergunta, o agente pesquisa e escreve uma resposta",
+        "informHelp": "Você vê quais sites ele leu e quem virou a fonte.",
+        "aim": "Até onde ele deve ir?",
+        "aimOthers": "Até onde ele deve ir nas outras tarefas?",
+        "aims": {
+          "find": "Encontrar opções",
+          "findHint": "Compara e diz qual é a melhor",
+          "buy": "Escolher onde comprar",
+          "buyHint": "Para antes do pedido",
+          "book": "Escolher onde marcar",
+          "bookHint": "Para antes da reserva",
+          "offer": "Escolher a quem pedir orçamento",
+          "offerHint": "Para antes de enviar o formulário",
+          "answer": "Só descobrir",
+          "answerHint": "Pesquisa e escreve uma resposta"
+        },
+        "conditions": "Condições",
+        "conditionsHelp": "Opcionais. Valem para todas as tarefas que não são perguntas.",
+        "budget": "Orçamento máximo ({currency})",
+        "days": "Prazo máximo (dias)",
+        "place": "Lugar",
+        "placePlaceholder": "Cidade ou bairro"
+      },
+      "behaviours": {
+        "title": "Quais agentes devem tentar?",
+        "help": "Escolha agentes prontos ou crie o seu.",
+        "count": "{count, plural, one {# agente} many {# de agentes} other {# agentes}}",
+        "askTitle": "Quem deve procurar a resposta?",
+        "askHelp": "Em uma pergunta, os agentes não escolhem empresa. Eles usam como fonte os sites que leem.",
+        "chooseTitle": "Quem deve escolher?",
+        "split": "Escolhidos: {count, number}. {tries, number} tentativas por tarefa, cerca de {each, number} para cada um.",
+        "yours": "Seu",
+        "create": "Criar novo agente",
+        "full": "Você tem {most, number} agentes próprios, o máximo por marca. Exclua um para criar outro.",
+        "shuffled": "A ordem das empresas muda a cada tentativa, então o resultado não depende de uma só ordem.",
+        "removeText": "Ele não estará nas novas simulações. Os resultados que você já tem continuam iguais.",
+        "notRemoved": "Não foi possível excluir. Tente de novo.",
+        "needOne": "Escolha pelo menos um agente.",
+        "ready": {
+          "cheapest": "Procura o mais barato",
+          "cheapestHint": "Fica com o mais barato que atende às condições.",
+          "fastest": "Quer rapidez",
+          "fastestHint": "Escolhe a empresa que entrega antes.",
+          "fastestBook": "Quer o horário mais próximo",
+          "fastestBookHint": "Escolhe quem tem o dia livre mais perto.",
+          "features": "Compara características",
+          "featuresHint": "Prefere páginas com detalhes.",
+          "trust": "Procura confiança",
+          "trustHint": "Olha notas e avaliações.",
+          "balanced": "Equilibra preço e qualidade",
+          "balancedHint": "Nem o mais barato nem o melhor: o mais equilibrado.",
+          "returns": "Olha trocas e garantia",
+          "returnsHint": "Pergunta o que acontece se algo der errado.",
+          "returnsBook": "Olha a garantia",
+          "returnsBookHint": "Pergunta o que acontece se algo der errado.",
+          "first": "Fica com o primeiro que serve",
+          "firstHint": "Não compara, decide rápido.",
+          "strict": "Rígido nas condições",
+          "strictHint": "Descarta a empresa que não consegue verificar.",
+          "short": "Quer uma resposta curta",
+          "shortHint": "Procura a resposta nas primeiras linhas.",
+          "steps": "Quer passo a passo",
+          "stepsHint": "Escolhe quem explica em ordem.",
+          "expert": "Quer uma fonte especialista",
+          "expertHint": "Escolhe quem diz quem escreveu.",
+          "visual": "Quer imagens ou vídeo",
+          "visualHint": "Escolhe quem mostra."
+        },
+        "new": "Novo agente",
+        "name": "Nome",
+        "namePlaceholder": "Por exemplo: Quem compra presente",
+        "looksTitle": "O que ele deve olhar?",
+        "looksHelp": "No máximo {most, number}. O primeiro que você escolher vale mais.",
+        "looks": {
+          "price": "Preço",
+          "speed": "Rapidez",
+          "features": "Características",
+          "rating": "Notas e avaliações",
+          "returns": "Trocas e garantia"
+        },
+        "decidesTitle": "Como ele deve decidir?",
+        "decides": {
+          "first": "Fica com o primeiro que serve",
+          "firstHint": "Decide sem ver todos",
+          "compare": "Compara todos",
+          "compareHint": "Lê todas as empresas que encontrou",
+          "strict": "Descarta o que não consegue verificar",
+          "strictHint": "Desiste se a página não disser"
+        },
+        "wish": "Ele quer mais alguma coisa?",
+        "wishPlaceholder": "Por exemplo: Produção local",
+        "kept": "Depois de salvo, você pode usá-lo nas próximas simulações também.",
+        "incomplete": "Dê um nome e escolha o que ele olha.",
+        "notSaved": "Não foi possível salvar. Tente de novo."
+      },
+      "check": {
+        "tasks": "Tarefas",
+        "agents": "Agentes",
+        "budget": "No máximo {amount} {currency}",
+        "days": "{days, plural, one {Em até # dia} many {Em até # de dias} other {Em até # dias}}",
+        "summary": "{count, plural, one {# tarefa} many {# de tarefas} other {# tarefas}}, {tries, number} tentativas cada. Usa {count, plural, one {# prompt} many {# de prompts} other {# prompts}} dos que você tem.",
+        "stops": "Ele para antes do último passo",
+        "stopsHelp": "Os agentes não compram nada, não enviam formulários e não abrem contas.",
+        "honest": "São agentes de teste que pesquisam como o ChatGPT ou o Gemini. Não são aqueles agentes."
+      },
+      "startFailed": {
+        "search": "Os agentes de IA precisam de uma busca na web, e nenhuma está configurada neste servidor.",
+        "daily_limit": "Tarefas demais ficaram sem resultado nas últimas 24 horas. Tente de novo amanhã.",
+        "invalid": "Um prompt ou agente escolhido não existe mais. Recarregue a página e escolha de novo.",
+        "monthly_limit": "Tarefas demais ficaram sem resultado nos últimos 30 dias. Você pode começar de novo quando as mais antigas completarem 30 dias.",
+        "paused": "Tarefas demais ficaram sem resultado nos últimos 30 dias. Você pode começar de novo em {date}."
+      },
+      "run": {
+        "done": "{count, plural, one {A última simulação terminou: # tarefa.} many {A última simulação terminou: # de tarefas.} other {A última simulação terminou: # tarefas.}}",
+        "progress": "{done, number} de {total, number} tarefas prontas",
+        "searching": "Os agentes estão pesquisando e lendo páginas…",
+        "failed": {
+          "search": "Nenhuma busca trouxe resultado. Tente de novo em alguns minutos ou escreva a tarefa com outras palavras.",
+          "provider": "Não foi possível ler as páginas. Tente de novo em alguns minutos.",
+          "stopped": "Ela parou no meio. Inicie de novo.",
+          "failed": "Algo deu errado. Inicie de novo."
+        }
+      },
+      "results": {
+        "empty": "Ainda não há resultados. Inicie uma simulação para ver quem os agentes de IA escolhem.",
+        "which": "Simulação",
+        "noResult": "Sem resultado",
+        "notCounted": "Nada foi descontado da sua cota.",
+        "reasons": {
+          "no_results": "As buscas não encontraram nenhuma página para esta tarefa.",
+          "no_offer": "Nenhuma página que venda ou ofereça isso foi encontrada.",
+          "no_answer": "Nenhuma página que responda a isso foi encontrada."
+        },
+        "choose": {
+          "title": "Quem eles escolheram?",
+          "headline": "Você foi escolhido em {count, number} de {tries, number} tentativas.",
+          "none": "Você não foi escolhido em nenhuma das {tries, number} tentativas.",
+          "nobody": "Não escolheu ninguém",
+          "by": "Quais agentes escolheram você?",
+          "own": "Você: {count, number} de {tries, number}",
+          "nextTitle": "O que as pessoas fazem com os mesmos prompts?",
+          "next": "As pessoas leem a resposta da IA e escolhem. Os agentes abrem sua página e conferem as condições.",
+          "look": "Ver pessoas"
+        },
+        "inform": {
+          "title": "Para onde o tráfego pode ir?",
+          "headline": "Você foi a fonte em {count, number} de {tries, number} tentativas.",
+          "none": "Você não foi a fonte em nenhuma das {tries, number} tentativas.",
+          "nobody": "Sem fonte",
+          "by": "Quais agentes usaram você como fonte?",
+          "own": "Você: {count, number} de {tries, number}",
+          "nextTitle": "Quantas pessoas vieram de verdade?",
+          "next": "Tráfego de IA mostra as visitas que chegaram ao seu site pela IA.",
+          "look": "Ver tráfego",
+          "note": "Cada tentativa conta o site que ela mais usou. Não é um número de visitas: quando o Google mostrou um resumo de IA, só em 1% das visitas alguém clicou em um link dele (Pew, EUA, março de 2025)."
+        },
+        "types": {
+          "own": "Seu site",
+          "rival": "Concorrente",
+          "company": "Empresa",
+          "guide": "Guia",
+          "video": "Vídeo",
+          "forum": "Fórum",
+          "list": "Lista",
+          "other": "Outro site"
+        },
+        "names": {
+          "title": "Qual nome fica na memória?",
+          "help": "A maioria lê a resposta e não clica em nenhum link. O que fica é o nome citado.",
+          "headline": "{count, number} de 100 respostas citam você. {recommended, number} delas recomendam você.",
+          "none": "Nenhuma resposta cita você.",
+          "recommended": "Recomendado",
+          "named": "Citado",
+          "link": "Só um link",
+          "linkOnly": "{count, plural, one {# resposta usou sua página, mas não escreveu seu nome. Quem lê pode não notar você.} other {# respostas usaram sua página, mas não escreveram seu nome. Quem lê pode não notar você.}}"
+        },
+        "later": {
+          "title": "Eles procuram você depois?",
+          "intro": "Alguns sim. O tráfego pode vir de uma busca posterior pelo seu nome, não da resposta. A cada 1.000 leitores de uma resposta:",
+          "recommended": "Uma marca recomendada",
+          "named": "Uma marca só citada",
+          "searched": "A mais buscam o nome dela",
+          "visited": "A mais visitam o site dela",
+          "note": "São médias de um estudo de 2026 em dois mercados de língua inglesa, não o seu resultado. Ele olha os 7 dias após a resposta e ainda não foi revisado por outros pesquisadores.",
+          "check": "Isso acontece com você? Veja as buscas pelo seu nome no Search Console.",
+          "study": "Ver o estudo"
+        },
+        "way": {
+          "title": "Onde você ficou de fora?",
+          "help": "Quantas tentativas restaram após cada etapa.",
+          "all": "Todas as tentativas",
+          "steps": {
+            "both": {
+              "search": "Encontrou você",
+              "page": "Abriu sua página"
+            },
+            "choose": {
+              "conditions": "Encontrou o que pedia",
+              "choice": "Escolheu você"
+            },
+            "inform": {
+              "conditions": "Encontrou a resposta",
+              "choice": "Usou mais você"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {Em # tentativa a busca não mostrou você.} other {Em # tentativas a busca não mostrou você.}}",
+              "page": "{count, plural, one {Em # tentativa sua página não foi aberta.} other {Em # tentativas sua página não foi aberta.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {Em # tentativa sua página não atendeu às condições.} other {Em # tentativas sua página não atendeu às condições.}}",
+              "choice": "{count, plural, one {Em # tentativa outra empresa servia melhor.} other {Em # tentativas outra empresa servia melhor.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {Em # tentativa sua página não deu a resposta.} other {Em # tentativas sua página não deu a resposta.}}",
+              "choice": "{count, plural, one {Em # tentativa outro site foi mais usado.} other {Em # tentativas outro site foi mais usado.}}"
+            }
+          },
+          "silent": "Não encontrado na sua página: {facts}.",
+          "queries": "Eles buscaram:"
+        },
+        "state": {
+          "closed": "As regras do seu site não deixam os agentes abrirem esta página.",
+          "gone": "Esta página não existia quando os agentes tentaram abri-la.",
+          "unread": "Os agentes não conseguiram abrir sua página.",
+          "audit": "Ver a auditoria"
+        },
+        "by": "{count, number} de {tries, number}",
+        "facts": {
+          "title": "O que os agentes encontraram nas páginas?",
+          "help": "O que não é encontrado conta como ausente. Um preço em outra moeda conta como não encontrado.",
+          "fits": {
+            "choose": "O que foi pedido",
+            "inform": "Responde à pergunta"
+          },
+          "price": "Preço",
+          "speed": "Prazo de entrega",
+          "slot": "Próximo dia livre",
+          "place": "Atende {place}",
+          "features": "Detalhes do produto",
+          "rating": "Avaliação",
+          "returns": "Devolução ou garantia",
+          "short": "Resposta curta",
+          "steps": "Passo a passo",
+          "expert": "Autor informado",
+          "visual": "Imagem ou vídeo",
+          "name": "O nome na resposta",
+          "names": {
+            "part": "Faz parte dela",
+            "aside": "Ao lado dela",
+            "absent": "Não aparece"
+          },
+          "notFound": "Não encontrado",
+          "notOpened": "Não abriu",
+          "yes": "Sim",
+          "partly": "Em parte",
+          "no": "Não",
+          "days": "{count, plural, =0 {No mesmo dia} one {# dia} other {# dias}}",
+          "details": "{count, plural, one {# detalhe} other {# detalhes}}",
+          "stars": "{rating} de 5",
+          "free": "Grátis"
+        },
+        "all": {
+          "title": "Todas as tarefas",
+          "help": "Primeiro, onde você é menos escolhido.",
+          "rival": "O mais escolhido além de você: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Para os agentes escolherem você",
+            "inform": "Para ser a fonte e ficar na memória"
+          },
+          "help": "Primeiro, o que deve mudar mais. Adicione só o que for verdade.",
+          "add": "Criar ação",
+          "addOne": "Criar ação: {name}",
+          "empty": "Nada que você possa escrever na sua página mudaria este resultado.",
+          "older": "Este resultado foi feito em uma versão anterior. Simule a tarefa de novo para ver o que mudar.",
+          "see": "Ver sugestões",
+          "together": "Sozinho não muda nada. Ajuda junto com os outros itens daqui.",
+          "open": "Abrir a ação",
+          "openOne": "Abrir a ação: {name}",
+          "alone": "Os agentes olham isso e não encontraram na sua página. Escrever só isso quase não mudaria este resultado."
+        },
+        "changes": {
+          "open": "Que os agentes consigam abrir sua página",
+          "found": "Uma página para a busca “{query}”",
+          "name": "Seu nome ou produto na própria resposta",
+          "fits": {
+            "choose": "Que você oferece exatamente isso",
+            "inform": "A resposta à pergunta"
+          },
+          "price": "O preço",
+          "speed": "O prazo de entrega",
+          "slot": "O próximo dia livre",
+          "place": "Que você atende {place}",
+          "features": "Os detalhes do produto",
+          "rating": "Notas e avaliações",
+          "returns": "Condições de devolução ou garantia",
+          "short": "Uma resposta curta nas primeiras linhas",
+          "steps": "Os passos em ordem",
+          "expert": "Quem escreveu e sua experiência",
+          "visual": "Uma imagem ou um vídeo"
+        },
+        "why": {
+          "name": "A página pode ser usada sem que seu nome seja escrito.",
+          "missing": "Os agentes não encontraram isso na sua página."
+        },
+        "sites": {
+          "title": "Esteja nestes sites",
+          "help": "Foram os que os agentes mais usaram nesta pergunta.",
+          "count": "A fonte em {count, number} de {tries, number} tentativas"
+        },
+        "audit": {
+          "title": "Os agentes conseguem abrir suas páginas?",
+          "text": "A auditoria do site verifica se os bots de IA conseguem abri-las e lê-las."
+        },
+        "whatIf": {
+          "title": "E se você corrigisse?",
+          "help": "Marque o que mudaria. As mesmas tentativas são refeitas, mudando só o que você marcar.",
+          "choose": "Escolheram você, em {tries, number} tentativas",
+          "inform": "Usaram você como fonte, em {tries, number} tentativas",
+          "named": "Respostas que citam você",
+          "estimate": "É uma estimativa, não uma promessa. Nada novo é buscado e sua cota continua igual.",
+          "price": "Se o seu preço coubesse no orçamento ({budget})",
+          "priceToday": "Seu preço hoje: {price}. É só um teste, não um conselho."
+        },
+        "file": {
+          "hint": "Cada tarefa, o que foi encontrado em cada página e as sugestões.",
+          "kind": "Categoria",
+          "conditions": "Condições",
+          "rival": "O mais escolhido além de você",
+          "rivalTries": "Tentativas que o escolheram",
+          "name": "Empresa ou site",
+          "type": "Tipo",
+          "page": "Página",
+          "pages": "Páginas",
+          "tries": "Tentativas que o escolheram",
+          "what": "O que fazer",
+          "why": "Por quê",
+          "effect": "Efeito provável"
+        },
+        "map": {
+          "headline": "Onde você mais fica de fora é em “{step}”.",
+          "noLoss": "Você não ficou de fora em nenhuma tentativa.",
+          "title": "A jornada dos agentes",
+          "help": "Em quantas tentativas cada empresa restou depois de cada etapa. Escolha um agente para ver só as tentativas dele.",
+          "filter": "Agente",
+          "all": "Todos os agentes",
+          "most": "Maior perda",
+          "none": "Você não perdeu nenhuma tentativa aqui.",
+          "notHere": "Você não chegou até aqui.",
+          "see": "Ver o caminho",
+          "seeOne": "Ver o caminho: {name}",
+          "steps": {
+            "both": {
+              "search": "Busca",
+              "page": "Página"
+            },
+            "choose": {
+              "conditions": "Condições",
+              "choice": "Escolha"
+            },
+            "inform": {
+              "conditions": "Resposta",
+              "choice": "Fonte"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Quem foi encontrado?",
+              "page": "Qual página foi aberta?"
+            },
+            "choose": {
+              "conditions": "Quem atendeu às condições?",
+              "choice": "Quem foi escolhido?"
+            },
+            "inform": {
+              "conditions": "Quem tinha a resposta?",
+              "choice": "Quem foi mais usado?"
+            }
+          },
+          "end": {
+            "choose": "Os agentes pararam aqui. Não compraram nada nem enviaram formulários.",
+            "inform": "Os agentes pararam aqui, com uma resposta escrita a partir do que leram."
+          },
+          "after": {
+            "title": "Depois da resposta",
+            "help": "A jornada pode não terminar na resposta. Só a primeira etapa vem da sua simulação.",
+            "sees": "Vê seu nome na resposta",
+            "remembers": "Lembra do seu nome",
+            "remembersText": "Mais vezes quando a resposta recomenda você.",
+            "searches": "Busca seu nome",
+            "searchesText": "Você pode ver isso no Search Console.",
+            "visits": "Chega ao seu site",
+            "visitsText": "Você pode ver isso no Google Analytics."
+          },
+          "try": {
+            "title": "Siga uma tentativa passo a passo",
+            "pick": "Escolha um agente acima para ver quais páginas ele abriu e por que decidiu assim.",
+            "help": "Uma das tentativas deste agente, a que mostra mais. Outras podem terminar de outro jeito.",
+            "searched": "Ele buscou",
+            "openedOwn": "Ele abriu sua página",
+            "opened": "Ele abriu esta página: {name}",
+            "notOpened": "Ele não abriu sua página",
+            "notFound": "A busca não mostrou você.",
+            "below": "Você estava na busca, mas mais abaixo.",
+            "silent": "Descartada. Não encontrado na página: {facts}.",
+            "unfit": "Descartada. Não atendeu às condições deste agente.",
+            "noAnswer": "A resposta não foi encontrada nesta página.",
+            "choose": {
+              "own": "Ele escolheu você",
+              "other": "Ele escolheu: {name}",
+              "nobody": "Ele não escolheu ninguém",
+              "nobodyWhy": "Nenhuma página atendeu às condições dele."
+            },
+            "inform": {
+              "own": "Ele usou mais a sua página",
+              "other": "Ele usou mais esta página: {name}",
+              "nobody": "Ele não usou nenhuma página",
+              "nobodyWhy": "Ele não encontrou nenhuma página com a resposta."
+            },
+            "first": "Foi a primeira que servia. Ele não olhou o resto.",
+            "best": "Entre as que comparou, esta servia melhor.",
+            "names": {
+              "recommended": "A resposta recomenda você.",
+              "named": "A resposta cita você.",
+              "link": "A resposta tem link para você, mas não escreve seu nome."
+            }
+          }
+        },
+        "unmet": {
+          "price": "Seu preço é {price} e o orçamento é {budget}.",
+          "speed": "Sua página diz {days} e a tarefa aceita no máximo {most}.",
+          "place": "Segundo sua página, você não atende {place}."
+        }
+      },
+      "page": {
+        "tab": "Página",
+        "which": "Página",
+        "based": "{count, plural, one {# prompt, com seu último resultado} many {# prompts, cada um com seu último resultado} other {# prompts, cada um com seu último resultado}}",
+        "average": "Em média, escolheram você em {count, number} de 100 tentativas.",
+        "noAverage": "Nenhum prompt de compra desta página tem resultado ainda, então não há média.",
+        "winner": "{name} superou você em {count, number} de {total, number} tarefas, mais do que qualquer outro.",
+        "questions": "Perguntas que só buscam informação não entram na média.",
+        "gain": {
+          "title": "O que você pode ganhar nesta página?",
+          "help": "Com seus próprios dados do Google Analytics.",
+          "today": "Hoje, últimos 30 dias",
+          "visits": "{count, plural, one {# visita de IA} many {# visitas de IA} other {# visitas de IA}}",
+          "sales": "{count, plural, one {# venda} many {# vendas} other {# vendas}}",
+          "keyEvents": "{count, plural, one {# evento-chave} many {# eventos-chave} other {# eventos-chave}}",
+          "real": "O que realmente aconteceu.",
+          "moreSales": "Possíveis vendas extras por mês",
+          "moreKeyEvents": "Possíveis eventos-chave extras por mês",
+          "estimate": "Se você fizer o que sugerimos. É uma estimativa, não uma promessa.",
+          "howSales": "Se as escolhas passarem de {from, number} para {to, number} e de metade a toda essa alta aparecer nas suas visitas. Calculado com a taxa de conversão e o carrinho médio desta página.",
+          "howKeyEvents": "Se as escolhas passarem de {from, number} para {to, number} e de metade a toda essa alta aparecer nas suas visitas. Calculado com a taxa de eventos-chave desta página.",
+          "few": "Por enquanto se baseia em muito poucos dados: veja como uma ideia aproximada.",
+          "rise": "Com nossas sugestões, as escolhas passam de {from, number} para {to, number}.",
+          "connectText": "Conecte o Google Analytics para ver o que isso pode trazer para você.",
+          "connect": "Conectar Analytics",
+          "failed": "Não foi possível ler seus dados do Google Analytics. Tente mais tarde.",
+          "none": {
+            "older": "Alguns resultados são de uma versão anterior. Simule estes prompts de novo para ver o que você pode ganhar.",
+            "notChosen": "Ainda não escolhem você, então não há de onde calcular uma faixa. Comece pelas sugestões.",
+            "noRise": "Não encontramos nada a sugerir para que escolham você mais vezes.",
+            "noSales": "As visitas de IA não trouxeram resultado nesta página nesses dias, então não damos uma faixa.",
+            "small": "A alta é pequena demais para dar uma faixa.",
+            "noRiseLearn": "As sugestões abaixo ajudam nas perguntas que só buscam informação, não a ser escolhido."
+          }
+        },
+        "lose": {
+          "title": "Em quais prompts você perde?",
+          "help": "Onde outro é escolhido mais vezes do que você. O mais fraco primeiro."
+        },
+        "first": {
+          "title": "Faça isto primeiro para os prompts desta página",
+          "help": "O que mais ajuda em todos os prompts dela.",
+          "helps": "Ajuda em {count, number} de {total, number} prompts.",
+          "elsewhere": "Os agentes abriram esta página sua, não a que você vê aqui."
+        },
+        "rest": {
+          "title": "Seus outros prompts",
+          "help": "Ninguém está à sua frente nestes, ou eles ainda não têm resultado."
+        }
+      }
+    },
+    "basis": {
+      "asked": "Com base",
+      "guess": "Suposição",
+      "filter": "Base",
+      "notRecorded": "Origem não registrada",
+      "demand": "Demanda no Google: {level}",
+      "noSearches": "Nenhuma pesquisa no Google encontrada",
+      "unmeasured": "Demanda no Google ainda não medida",
+      "first": "Os prompts com base vêm primeiro.",
+      "about": "Nenhuma plataforma de IA informa quantas vezes uma pergunta é feita. Por isso olhamos de onde veio o prompt e quanto ele é pesquisado no Google.",
+      "cardTitle": "Qual resultado olhar primeiro?",
+      "askedPrompts": "{count, plural, one {# prompt com base} other {# prompts com base}}",
+      "guessPrompts": "{count, plural, one {# prompt suposto} other {# prompts supostos}}",
+      "askedNote": "Há um sinal de que são perguntados. Veja estes primeiro.",
+      "guessNote": "Nada mostra ainda que sejam perguntados. Eles dão ideias.",
+      "average": {
+        "bofu": "A porcentagem é a média dos agentes que escolheram você.",
+        "mofu": "A porcentagem é a média dos agentes que colocaram você na lista curta.",
+        "tofu": "A porcentagem é a média dos agentes que lembram de você."
+      }
+    },
+    "questions": {
+      "title": "Você sabe o que seus clientes perguntam?",
+      "help": "Perguntas feitas de verdade dão o resultado mais útil.",
+      "open": "Adicionar minhas perguntas",
+      "cancel": "Cancelar",
+      "hints": {
+        "site": {
+          "title": "Busca no seu site",
+          "ask": "O que os visitantes digitam?"
+        },
+        "support": {
+          "title": "Mensagens ao suporte e a vendas",
+          "ask": "O que mais perguntam?"
+        },
+        "google": {
+          "title": "Pesquisas no Google",
+          "ask": "Com quais palavras chegam?"
+        }
+      },
+      "placeholder": "Escreva uma pergunta por linha",
+      "count": "{count, plural, one {# pergunta a adicionar.} other {# perguntas a adicionar.}}",
+      "fits": "Seu plano tem espaço para {fits}. As outras {rest} são salvas e esperam uma vaga.",
+      "known": "Já acompanhadas ou repetidas: {count}.",
+      "tooLong": "Longas demais, deixadas de fora: {count}.",
+      "over": "Para a próxima vez: {count}. Você pode adicionar até 500 de uma vez.",
+      "noteAnswers": "As perguntas passam a ser acompanhadas. Quando as respostas da IA chegarem, você pode simulá-las.",
+      "personal": "Não escreva dados pessoais, como nome ou telefone de um cliente.",
+      "added": "{count, plural, one {# pergunta em acompanhamento.} other {# perguntas em acompanhamento.}} Você poderá escolhê-las quando as respostas chegarem.",
+      "waiting": "Aguardando respostas",
+      "noteTasks": "As perguntas também passam a ser acompanhadas. Você pode escolhê-las como tarefas na hora.",
+      "addedPicked": "{count, plural, one {# pergunta adicionada à lista e escolhida.} other {# perguntas adicionadas à lista e escolhidas.}}",
+      "addedSome": "Perguntas adicionadas à lista: {count}. Escolhidas: {picked}, quantas couberam."
+    },
+    "targetPage": {
+      "card": "Começar por uma página",
+      "cardHint": "Você dá a página, nós achamos os prompts",
+      "selected": "{count, number} selecionados",
+      "first": "{count, number} destes {total, number} prompts podem rodar agora. Os outros {rest, number} continuam em acompanhamento, e você pode escolhê-los na próxima vez.",
+      "steps": {
+        "page": "Dê uma página",
+        "pageNote": "Produto, serviço ou categoria",
+        "promptsNote": "10, 25 ou 100",
+        "track": "Acompanhe-os",
+        "trackNote": "Quantos couberem no seu plano",
+        "answers": "Receba as respostas",
+        "answersNote": "Depois, você inicia",
+        "startNote": "Só quando você disser"
+      },
+      "page": {
+        "title": "Qual página devemos analisar?",
+        "help": "Achamos o que perguntaria à IA quem procura o que está nela.",
+        "address": "Endereço da página",
+        "read": "Ler a página",
+        "reading": "Lendo…",
+        "or": "Ou escolha uma do seu site.",
+        "pick": "Escolher página",
+        "unread": "Não conseguimos ler a página, então nos guiamos pelo nome e pelo endereço.",
+        "free": "Achar prompts não usa nenhuma simulação.",
+        "find": "Achar prompts",
+        "finding": "Procurando prompts…",
+        "findingHelp": "Isso pode levar um minuto. Fique nesta página."
+      },
+      "picker": {
+        "title": "Escolha uma página",
+        "help": "Escolha um produto, uma categoria ou uma página do seu site."
+      },
+      "kinds": {
+        "product": "Página de produto, lida",
+        "category": "Página de categoria, lida",
+        "page": "Página, lida"
+      },
+      "count": {
+        "title": "Quantos prompts devemos achar?",
+        "for10": "Para um produto ou serviço",
+        "for25": "Para uma categoria",
+        "for100": "Para uma categoria grande",
+        "recommended": "Recomendado",
+        "alike": "Para uma única página, 100 perguntas começam a se parecer. Sugerimos começar com 10."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# prompt} other {# prompts}} para {page}",
+        "help": "O que as pessoas realmente pesquisaram vem primeiro. Desmarque o que não quiser.",
+        "fewer": "Você pediu {count, number}. Deixamos de fora os parecidos demais.",
+        "leftOut": "Os prompts que você já acompanha não aparecem.",
+        "asked": "Com base ({count, number})",
+        "guess": "Suposições ({count, number})",
+        "askedHelp": "Das suas pesquisas no Google ou das suas listas de palavras-chave.",
+        "guessHelp": "Escritos pela IA a partir da página. Eles dão ideias.",
+        "search": "Pesquisado: <q>{search}</q>",
+        "showAll": "Mostrar todos ({count, number})"
+      },
+      "track": {
+        "title": "Acompanhe estes prompts",
+        "help": "Eles entram nos prompts que você acompanha e são feitos à IA com regularidade.",
+        "prompts": "Para acompanhar",
+        "every": "Prompts",
+        "spots": "Vagas que ocupam",
+        "noLimit": "Seu plano não tem limite aqui.",
+        "free": "{count, number} livres agora; restarão {left, number}.",
+        "waiting": "{fits, number} cabem no seu plano. Os outros {rest, number} são salvos, mas esperam uma vaga.",
+        "noSpot": "Seu plano não tem vaga livre. Antes, pare de acompanhar alguns prompts ou adicione vagas.",
+        "topic": "Tópico: {topic}",
+        "topicHelp": "Depois você pode ver os resultados desta página pelo tópico dela.",
+        "stop": "Você pode parar de acompanhá-los quando quiser.",
+        "go": "Acompanhar"
+      },
+      "answers": {
+        "title": "Quando a IA deve responder?",
+        "help": "As Personas leem respostas reais da IA, por isso estes prompts são feitos à IA primeiro.",
+        "uses": "Simulá-los usa {count, number}. Você ainda tem {left, number}.",
+        "short": "Você pode começar com os {left, number} que restam.",
+        "later": "Só conta quando as respostas chegam e você inicia a simulação.",
+        "nothing": "O acompanhamento começa, a simulação não."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt em acompanhamento} other {# prompts em acompanhamento}}",
+        "now": "A IA está recebendo as perguntas. As respostas chegam em alguns minutos.",
+        "tonight": "A IA recebe as perguntas hoje à noite. As respostas ficam prontas amanhã de manhã.",
+        "next": "Você inicia a simulação quando as respostas chegarem",
+        "where": "Eles estão no tópico {topic}. Nenhuma simulação foi usada.",
+        "back": "Voltar aos meus prompts",
+        "agents": "Experimente agora com agentes de IA",
+        "agentsHelp": "Os agentes de IA pesquisam sozinhos, então não esperam as respostas.",
+        "toAgents": "Ir para os agentes de IA"
+      },
+      "failed": {
+        "bad_address": "Escreva o endereço completo de uma página, por exemplo exemplo.com/botas.",
+        "other_site": "Esta página não é do site da sua marca. Dê uma página do seu site.",
+        "no_page": "Não sabemos o endereço desta página. Escreva-o acima.",
+        "writing_limit": "Você usou todos os prompts que a IA pode escrever neste mês. A contagem recomeça no mês que vem.",
+        "writing_off": "A escrita de prompts com IA está desativada no seu espaço de trabalho. Fale com a gente.",
+        "none": "Não achamos prompts novos para esta página. Talvez você já os acompanhe. Tente outra página."
+      }
+    },
+    "packs": {
+      "buy": "Comprar um pacote",
+      "growth": "Mudar para o Growth",
+      "left": "Há mais {count, number} nos seus pacotes, até {date}.",
+      "help": "Primeiro é usado o número deste mês, depois os seus pacotes, começando pelo que termina antes.",
+      "uses": "{count, number} destes vêm dos seus pacotes.",
+      "short": "Faltam {count, number}. Compre um pacote ou comece com o que você tem.",
+      "shortGrowth": "Faltam {count, number}. Mude para o Growth ou comece com o que você tem.",
+      "usedUp": "Você usou todos os {limit, number} prompts deste mês. Compre um pacote para continuar agora ou espere até {date}.",
+      "usedUpGrowth": "Você usou todos os {limit, number} prompts deste mês. Mude para o Growth para continuar agora ou espere até {date}."
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Total de Citações",
     "kpiTotalCitationsSub": "Em {results} resultados monitorados",
@@ -26745,6 +28518,7 @@
         "actions": "Ações",
         "reports": "Relatórios",
         "dashboards": "Painéis",
+        "simulation": "Simulação de clientes",
         "ads": "Anúncios",
         "chat": "Chat",
         "activity_log": "Registro de atividades",
@@ -27534,7 +29308,7 @@
         "trackingNone": "Sem rastreamento extra",
         "brands": "{count, plural, =0 {Nenhuma marca extra} one {# marca extra} other {# marcas extras}}",
         "dueToday": "A pagar hoje",
-        "dueTodayNote": "O restante deste período para slots, monitoramento extra e marcas, e um pacote de conteúdo integral.",
+        "dueTodayNote": "O restante deste período para slots, monitoramento extra e marcas, e pacotes integrais.",
         "dueTodayPacks": "Cobrado uma única vez, integralmente.",
         "dueTodayPlan": "O restante deste período para slots, monitoramento extra e marcas.",
         "slots": "Slots de {platform}",
@@ -27604,7 +29378,32 @@
         "dueTodayAmount": "A pagar hoje: <b>{price}</b> pelos itens adicionados, pelo restante deste período.",
         "dueTodayUntil": "A pagar hoje: <b>{price}</b>, só pelos dias que faltam até {date}. A partir de {date}, você paga o total {interval, select, year {anual} other {mensal}} acima.",
         "dueTodayPacks": "A pagar hoje: <b>{price}</b>, cobrado uma única vez, integralmente.",
-        "dueTodayMixed": "A pagar hoje: <b>{price}</b>, pelo restante deste período para os itens adicionados ao plano, e pacotes de conteúdo integrais."
+        "dueTodayMixed": "A pagar hoje: <b>{price}</b>, pelo restante deste período para os itens adicionados ao plano, e pacotes integrais."
+      },
+      "simulations": {
+        "back": "Voltar à simulação",
+        "title": "Pacotes de simulação",
+        "text": "Continue quando o número deste mês acabar. Um único pagamento, sem renovação automática.",
+        "starterText": "Os pacotes são vendidos no Growth e nos planos para agências.",
+        "info": "O que conta como uma simulação",
+        "infoText": "Um prompt simulado uma vez conta como uma, em quantas plataformas de IA for. Com agentes de IA, uma tarefa conta como uma. O que não dá resultado não conta. Todas as suas marcas compartilham o número.",
+        "month": "Restam do seu plano neste mês",
+        "monthNote": "{plan} · recomeça em {date}",
+        "packs": "Restam nos seus pacotes",
+        "packsNote": "O primeiro termina em {date}",
+        "none": "Nenhum pacote ainda",
+        "size": "{count, number} simulações",
+        "each": "{price} cada",
+        "fewer": "Um pacote de {count, number} a menos",
+        "more": "Um pacote de {count, number} a mais",
+        "growthTitle": "{count, number} simulações por mês com o Growth",
+        "growthText": "Você pode adicionar pacotes quando não for suficiente.",
+        "growthGo": "Mudar para o Growth",
+        "lineSub": "Um único pagamento · válido por 12 meses",
+        "counted": "{count, number} simulações × {times, number}",
+        "added": "{count, number} simulações compradas",
+        "note": "Você pode usá-las assim que o pagamento for confirmado, por 12 meses.",
+        "label": "Quantos pacotes"
       }
     },
     "cancelsOn": "A assinatura termina em {date}",
@@ -31880,6 +33679,7 @@
         "pitch_project": "Converta primeiro o projeto pitch em marca.",
         "busy_tracking": "O monitoramento desta marca está rodando. Tente de novo quando terminar.",
         "busy_jobs": "Prompts ou conteúdos estão sendo escritos para esta marca. Tente de novo quando terminar.",
+        "busy_simulation": "Uma simulação de clientes está rodando para esta marca. Tente de novo quando terminar.",
         "invalid_email": "Informe um e-mail válido.",
         "already_invited": "Já há um convite pendente para este endereço.",
         "has_members": "Já há alguém nesta conta. Essa pessoa convida os outros.",
@@ -31909,7 +33709,8 @@
         "contents": "Conteúdos escritos ou otimizados",
         "audits": "Auditorias de páginas",
         "chatQuestions": "Perguntas no chat",
-        "aiUsd": "Limite de custo de IA ($)"
+        "aiUsd": "Limite de custo de IA ($)",
+        "simulatedPrompts": "Prompts simulados"
       },
       "open": {
         "exports": "Downloads e exportações de dados",
@@ -31929,7 +33730,8 @@
       "openedOn": "O cliente abriu em {date}.",
       "notOpened": "Contado a partir do primeiro login do cliente.",
       "invalidDays": "Digite um número inteiro de dias de até {max, number}, ou deixe vazio para não ter fim.",
-      "daysOver": "Esses dias já passaram. Dê mais dias ou deixe vazio para não ter fim."
+      "daysOver": "Esses dias já passaram. Dê mais dias ou deixe vazio para não ter fim.",
+      "simulationAfter": "Os prompts simulados do teste terminam com ele. Depois, a conta tem {count, number} para testar, uma única vez. Para um número por mês, escolha “Pagante” em “Prompts simulados”."
     },
     "log": {
       "accessChanged": "Permissões da conta alteradas de {from} para {to}",
@@ -31965,6 +33767,12 @@
       "planDefault": "o padrão do plano",
       "offerChanged": "Planos oferecidos: {plans}",
       "offerNone": "Planos oferecidos removidos",
+      "simulationChanged": "Alterou os prompts a simular por mês de {from, plural, =-1 {padrão do plano} other {{from, number}}} para {to, plural, =-1 {padrão do plano} other {{to, number}}}",
+      "simulationClosed": "Fechou a Simulação de clientes",
+      "simulationPaying": "Abriu a Simulação de clientes, pagante: {count, number} prompts por mês",
+      "simulationFree": "Abriu a Simulação de clientes grátis até {date}: {count, number} prompts no total",
+      "simulationTry": "Simulação de clientes: {count, number} prompts para testar, uma única vez",
+      "simulationDeal": "A Simulação de clientes voltou ao número do acordo pago: {count, plural, =0 {não incluída} other {{count, number} prompts por mês}}",
       "memberInvited": "Administrador convidado",
       "memberRemoved": "{person} removido(a) da conta"
     },
@@ -31985,8 +33793,49 @@
         "monthlyUsd": "Preço mensal ($)",
         "yearlyUsd": "Preço anual adiantado ($)",
         "prompts": "Prompts",
-        "brands": "Marcas"
-      }
+        "brands": "Marcas",
+        "simulatedPrompts": "Prompts simulados por mês"
+      },
+      "missingSimulated": "Informe os prompts simulados por mês do acordo. 0 significa não incluído.",
+      "simulatedHint": "Prompts simulados: 0 significa que a Simulação de clientes não está incluída no acordo.",
+      "withoutSimulated": "Este acordo não diz quantos prompts pode simular. Se for comprado assim, a conta pode testar {count, number}, uma única vez, até você definir um número."
+    },
+    "requestsLink": "Solicitações",
+    "requestsOpen": "Solicitações ({count})",
+    "simulation": {
+      "title": "Prompts simulados",
+      "description": "Prompts que esta conta pode simular, divididos entre as marcas. Não fazem parte do uso de IA.",
+      "used": "{used, number} de {limit, number} usados neste mês · recomeça em {date} · custo para nós {cost}",
+      "monthly": "Por mês",
+      "planDefault": "Plano: {count, number}",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "invalid": "Digite um número inteiro de até {max, number}.",
+      "note": "Vale em todos os planos, mais ou menos que o plano. Deixe vazio para usar o número do plano.",
+      "usedOnce": "{used, number} de {limit, number} usados · não recomeça · custo para nós {cost}",
+      "isClosed": "Fechada: esta conta não pode usar a Simulação de clientes.",
+      "freeUntil": "Gratuita, aberta até {date}",
+      "freeEnded": "Os dias grátis terminaram em {date}. Está fechada.",
+      "terms": "Como esta conta usa o Ansvisor",
+      "term": {
+        "deal": "{count, plural, =0 {Acordo: não incluída} other {Acordo: {count, number} por mês}}",
+        "try": "{count, number} para testar",
+        "paying": "Pagante",
+        "free": "Grátis: 14 dias",
+        "closed": "Fechada",
+        "trial": "Direitos de teste: {count, number}"
+      },
+      "inAll": "No total",
+      "noteTrial": "Em teste: o número vale para todo o teste, não por mês. Deixe vazio para {count, number}.",
+      "noteClosed": "Os resultados ficam guardados e voltam quando abrir.",
+      "notePaying": "Para clientes que pagam por fatura ou contrato. O número recomeça todo mês.",
+      "noteFree": "Os 14 dias começam ao salvar. O número vale para todo o período. Depois ela se fecha sozinha.",
+      "noteFreeOn": "O número vale para os 14 dias. Mudá-lo não altera a data de término.",
+      "noteTry": "{count, number} prompts no total, uma única vez, não todo mês. Depois é preciso um plano pago. Se este cliente paga por fatura, escolha “Pagante”.",
+      "notInDeal": "O acordo pago não inclui a Simulação de clientes, por isso ela está fechada.",
+      "dealWithout": "O acordo pago não diz quantos prompts pode simular. Escolha “Pagante” e informe um número.",
+      "noteDeal": "O número do acordo pago. Outra escolha aqui o substitui até você escolher esta de novo.",
+      "noteRights": "Vem dos direitos de teste acima: para o teste inteiro, uma única vez. Outra escolha aqui o substitui até você escolher esta de novo."
     },
     "members": {
       "title": "Pessoas",
@@ -33997,6 +35846,7 @@
       "chat": "Quer uma resposta ou o trabalho feito?",
       "portfolio": "Como estão todas as suas marcas?",
       "insights": "A IA recomenda você, e com que frequência?",
+      "simulation": "Quem os clientes escolheriam depois de ler as respostas, e por quê?",
       "prompts": "O que seus compradores perguntam à IA?",
       "competitors": "Quem é citado no seu lugar?",
       "traffic": "O que as visitas da IA trazem para você?",
@@ -34047,6 +35897,9 @@
       },
       "products": {
         "see": "Quais dos seus produtos as respostas de compra da IA mostram."
+      },
+      "simulation": {
+        "see": "Clientes inventados que leem respostas reais da IA, e quem eles escolhem."
       },
       "tracked": {
         "see": "As perguntas que fazemos à IA por você, com seu lugar nas respostas."
@@ -37263,6 +39116,44 @@
     "forbidden": "Só admins e gerentes podem alterar uma visualização compartilhada.",
     "full": "Você pode manter {count} visualizações aqui. Exclua uma para salvar outra.",
     "failed": "Não foi possível salvar. Tente de novo."
+  },
+  "staffRequests": {
+    "accountsLink": "Contas",
+    "title": "Solicitações",
+    "description": "Clientes que querem comprar mais do que o plano inclui.",
+    "views": {
+      "label": "Solicitações exibidas",
+      "open": "Abertas",
+      "done": "Concluídas"
+    },
+    "noneOpen": "Nenhuma solicitação aberta.",
+    "noneDone": "Ainda não há nada aqui.",
+    "brand": "Marca:",
+    "notEmailed": "nenhum e-mail enviado",
+    "doneBy": "concluída por {email}",
+    "markDone": "Concluir",
+    "reopen": "Reabrir",
+    "failed": "Não foi possível salvar. Tente de novo.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Quer {amount} perguntas de simulação por mês",
+        "year": "Quer {amount} perguntas de simulação por ano"
+      }
+    },
+    "recipients": {
+      "title": "Quem recebe o e-mail?",
+      "text": "Cada nova solicitação é enviada por e-mail para estes endereços, com a conta, a marca, a pessoa e o que ela quer.",
+      "label": "Adicionar um endereço",
+      "add": "Adicionar",
+      "remove": "Remover {email}",
+      "hint": "Somente endereços terminados em {first} ou {second}.",
+      "refused": {
+        "address": "Use um endereço terminado em @ansvisor.com ou @empler.ai.",
+        "full": "A lista aceita no máximo 20 endereços.",
+        "last": "Pelo menos um endereço precisa ficar.",
+        "failed": "Não foi possível salvar. Tente de novo."
+      }
+    }
   },
   "creators": {
     "title": "Influenciadores",

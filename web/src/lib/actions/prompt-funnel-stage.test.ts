@@ -187,3 +187,13 @@ describe('the saved prompts’ keyword analysis', () => {
     expect(askNewPromptVolumes.mock.calls).toEqual([['b1', { firstPicks: true }], ['b1']]);
   });
 });
+
+it('asks a new prompt from the location given, else from the brand’s own', async () => {
+  const saved = async (region?: string) => {
+    await addPromptToSet({ promptSetId: 's1', text: 'crm', platforms: ['chatgpt-web'], region });
+    return ([promptInserts.at(-1)].flat()[0] as { regions: string[] }).regions;
+  };
+  const own = await saved();
+  expect(await saved('DE')).toEqual(['DE']);
+  expect(await saved('nowhere')).toEqual(own);
+});

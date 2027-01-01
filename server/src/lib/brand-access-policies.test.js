@@ -104,7 +104,22 @@ const SERVER_ONLY = [
   // prompt_summaries_30d_read and prompt_summaries_live.
   'prompt_summaries_30d',
   'prompt_summaries_30d_brands',
+  // Requests to buy more (00816), with who asked: Staff and the API read them.
+  'purchase_requests',
   'signal_runs',
+  // Customer simulation's AI agents (00836): the API's alone, which checks the brand.
+  'simulation_agent_behaviours',
+  'simulation_agent_pages',
+  'simulation_agent_results',
+  'simulation_agent_runs',
+  'simulation_agent_settings',
+  'simulation_agent_tasks',
+  // What a brand's own pages say, kept so that none is read twice (00824): the API's alone.
+  'simulation_pages',
+  // The "what if" tries saved for a simulation's result (00817): the API's alone.
+  'simulation_tries',
+  // Prompts simulated per run (00823): the API counts them against the month's allowance.
+  'simulation_usage',
   // Whether a brand's sitemap lists more than is kept (00733): the FAQs page's note.
   'site_sitemap_reads',
   // Every page address a brand's sitemap lists (00581): the page inventory's, matched on.

@@ -7,6 +7,7 @@ import { ALL_DATE_PRESETS } from '@/config/date-presets';
 import { PROMPT_RANGE_PRESETS, SCRAPER_GROUPS } from '@/config/prompt-options';
 import { dashboardNavLabelKeys, isQueryTabEntry } from '@/lib/dashboard-navigation';
 import { adsEnabled } from '@/lib/ads/flag';
+import { simulationEnabled } from '@/lib/simulation/flag';
 import {
   SETTINGS_SECTIONS,
   hasSettingsSection,
@@ -191,18 +192,21 @@ function route(
  * Every page Chat can open, from the live sidebar and Settings, in the
  * sidebar's order: Settings' sections this install shows (no Billing or AI
  * Providers on a self-hosted one). Chat itself (its own page) isn't one,
- * Ads is one only with Ads on (ADS_ENABLED), as its page is. The Action
+ * Ads is one only with Ads on (ADS_ENABLED), as its page is, and Customer
+ * Simulation with it on (SIMULATION_ENABLED). The Action
  * Center's pages are under it, Today and Agents among them.
  */
 export function routeRegistry({
   cloud = isCloud(),
   ads = adsEnabled(),
-}: { cloud?: boolean; ads?: boolean } = {}): ChatRoute[] {
+  simulation = simulationEnabled(),
+}: { cloud?: boolean; ads?: boolean; simulation?: boolean } = {}): ChatRoute[] {
   const out: ChatRoute[] = [];
   for (const group of dashboardNav) {
     for (const item of group.items) {
       if (item.href === '/dashboard/agent') continue;
       if (item.requiresAds && !ads) continue;
+      if (item.requiresSimulation && !simulation) continue;
       const name = navName(item.title);
       out.push(route(item.href as ChatHref, name, null, item.requiredFeature));
       for (const child of item.children ?? []) {

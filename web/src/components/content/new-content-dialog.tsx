@@ -159,8 +159,11 @@ export type DialogPreset = (
       id: string;
       text: string;
       method: 'create' | 'optimize';
-      page?: { url: string; title: string | null } | null;
+      /** `cited: false`: it fits the prompt, but AI doesn't cite it. */
+      page?: { url: string; title: string | null; cited?: boolean } | null;
     }
+  /** One page for every prompt of a topic. */
+  | { kind: 'topic'; id: string; text: string }
   /**
    * From a playbook step: how the page starts (write a new one, or optimize
    * one), and the page type Start opens on when the site type has it, kept
@@ -319,6 +322,14 @@ export function NewContentDialog({
       setKind('prompt');
       setPicked(item);
       startFrom(item, 'prompt', preset.page ? givenPage(preset.page) : undefined);
+      return;
+    }
+    if (preset.kind === 'topic') {
+      presetApplied.current = true;
+      const item = { value: preset.id, label: preset.text };
+      setKind('topic');
+      setPicked(item);
+      startFrom(item, 'topic');
       return;
     }
     if (!options) return;
@@ -839,7 +850,13 @@ export function NewContentDialog({
                 read={overlapRead?.key === overlapKey ? overlapRead : null}
                 choice={start.choice}
                 given={start.givenPage ?? null}
-                givenCited={start.source.kind === 'prompt'}
+                givenAs={
+                  start.source.kind !== 'prompt'
+                    ? 'reason'
+                    : preset?.kind === 'prompt' && preset.page?.cited === false
+                      ? 'reasonFits'
+                      : 'reasonCited'
+                }
                 onChoose={(choice) => {
                   optimizeOnce.current = false;
                   setStart(withChoice(start, choice, siteType));
@@ -1184,15 +1201,15 @@ function OverlapCheck({
   read,
   choice,
   given,
-  givenCited,
+  givenAs,
   onChoose,
   onRetry,
 }: {
   read: OverlapRead | null;
   choice: OverlapChoice;
   given: OverlapPage | null;
-  /** The given page is the one AI cites for the prompt (Tracked Prompts), not the plan's pick. */
-  givenCited: boolean;
+  /** Why it is given: the plan's pick, the one AI cites for the prompt, or one that fits it. */
+  givenAs: 'reason' | 'reasonCited' | 'reasonFits';
   onChoose: (choice: OverlapChoice) => void;
   onRetry: () => void;
 }) {
@@ -1213,9 +1230,7 @@ function OverlapCheck({
       case 'optimizeGiven':
         return {
           title: t('options.optimizeGiven.title', { page: given ? pagePath(given.url) : '' }),
-          reason: t(
-            givenCited ? 'options.optimizeGiven.reasonCited' : 'options.optimizeGiven.reason',
-          ),
+          reason: t(`options.optimizeGiven.${givenAs}`),
         };
       case 'optimizeInstead':
         return {

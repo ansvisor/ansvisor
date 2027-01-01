@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
+import { MenuAccessProvider } from '@/components/providers/menu-access-provider';
 import type { PlanOffer } from '@/lib/plan-offer';
 import { OfferPlans } from './offer-plans';
 
@@ -18,11 +19,13 @@ const deal = {
 };
 let host: HTMLElement;
 let root: Root;
-const render = (offer: PlanOffer, preview = false) =>
+const render = (offer: PlanOffer, preview = false, simulation = false) =>
   act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={en}>
-        <OfferPlans offer={offer} preview={preview} />
+        <MenuAccessProvider hidden={[]} canManageMenus={false} simulation={simulation}>
+          <OfferPlans offer={offer} preview={preview} />
+        </MenuAccessProvider>
       </NextIntlClientProvider>,
     ),
   );
@@ -47,6 +50,24 @@ it('shows only what is offered, a month or a year', async () => {
   await press('[data-period=year]');
   expect(host.textContent).toContain('$19,920');
   expect(host.textContent).toContain('You save $3,984.');
+});
+
+it('says the deal’s simulated prompts, and nothing when it has none', async () => {
+  await render({ plans: [], deal: { ...deal, simulatedPrompts: 40 }, startTracking: true });
+  expect(host.textContent).toContain('40 simulated prompts a month');
+  for (const simulatedPrompts of [0, undefined]) {
+    await render({ plans: [], deal: { ...deal, simulatedPrompts }, startTracking: true });
+    expect(host.textContent).not.toContain('simulated');
+  }
+});
+
+it('says what an offered plan simulates a month, only with the simulation on', async () => {
+  const offer: PlanOffer = { plans: ['starter', 'growth'], deal: null, startTracking: true };
+  await render(offer, false, true);
+  expect(host.querySelector('[data-offer=starter]')!.textContent).toContain('10 simulated prompts');
+  expect(host.querySelector('[data-offer=growth]')!.textContent).toContain('50 simulated prompts');
+  await render(offer);
+  expect(host.textContent).not.toContain('simulated');
 });
 
 it('shows no price with nothing offered, only the way to us', async () => {

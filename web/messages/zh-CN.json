@@ -651,7 +651,8 @@
       "see": "查看套餐",
       "trial": "试用",
       "change": "如需更改套餐，请联系我们。",
-      "pending": "正在确认您的付款。Stripe 确认后，套餐会立即开通。"
+      "pending": "正在确认您的付款。Stripe 确认后，套餐会立即开通。",
+      "simulatedPrompts": "每月模拟 {count, number} 个 Prompt"
     },
     "trial": {
       "text": "这项工作由 Ansvisor 团队为您准备。",
@@ -669,7 +670,8 @@
         "contentSuggestions": "内容建议",
         "contents": "撰写或优化的内容",
         "audits": "页面审核",
-        "chatQuestions": "Chat 提问"
+        "chatQuestions": "Chat 提问",
+        "simulatedPrompts": "模拟的 Prompt"
       }
     }
   },
@@ -911,6 +913,10 @@
       "faqs": "更改 FAQ 需要有效方案",
       "writeNotes": "撰写备注需要订阅方案",
       "setGoal": "设定目标需要订阅方案",
+      "startSimulation": "启动模拟需要方案",
+      "changeCustomers": "更改客户需要方案",
+      "askForMore": "申请更多需要方案",
+      "saveTry": "保存尝试需要方案",
       "followCreators": "关注达人需要有效方案"
     },
     "plans": {
@@ -1317,6 +1323,7 @@
     "chatSetUp": "设置",
     "actionCenter": "行动中心",
     "insights": "可见度",
+    "simulation": "客户模拟",
     "traffic": "AI 流量与收入",
     "ads": "广告",
     "dashboards": "仪表板",
@@ -6336,6 +6343,38 @@
     "agentPlan": {
       "name": "读取今日 Agent 计划",
       "step": "已读取今日 Agent 计划"
+    },
+    "simulationResults": {
+      "name": "读取模拟结果",
+      "step": "已读取模拟结果"
+    },
+    "simulatedPrompts": {
+      "name": "读取已模拟的提示词",
+      "step": "已读取已模拟的提示词"
+    },
+    "wayIntoAnswers": {
+      "name": "读取进入回答的路径",
+      "step": "已读取进入回答的路径"
+    },
+    "journeyMap": {
+      "name": "读取旅程地图",
+      "step": "已读取旅程地图"
+    },
+    "startSimulation": {
+      "name": "启动客户模拟",
+      "step": "已启动客户模拟"
+    },
+    "agentResults": {
+      "name": "读取 AI 智能体的结果",
+      "step": "已读取 AI 智能体的结果"
+    },
+    "agentTask": {
+      "name": "读取 AI 智能体的一个任务",
+      "step": "已读取 AI 智能体的任务"
+    },
+    "startAiAgents": {
+      "name": "启动 AI 智能体模拟",
+      "step": "已启动 AI 智能体模拟"
     }
   },
   "agentic": {
@@ -6883,7 +6922,13 @@
       "siteAuditUnknown": "{count, plural, other {使用本月的 # 次审核}}",
       "images": "{count, plural, other {# 张图片}} · {model}",
       "imagesShare": "{count, plural, other {# 张图片}} · {model} · 约占每月 AI 额度的 {percent}%",
-      "imagesOwnKey": "{count, plural, other {# 张图片}} · {model} · 使用您自己的 Key"
+      "imagesOwnKey": "{count, plural, other {# 张图片}} · {model} · 使用您自己的 Key",
+      "simulation": "使用 {count} 个提示词，剩余 {left} 个",
+      "simulationOver": "需要 {count} 个提示词，剩余 {left} 个：无法开始",
+      "simulationUnknown": "使用 {count} 个可模拟的提示词",
+      "simulationClosed": "此账户未开通客户模拟：无法开始",
+      "simulationEnded": "此账户的免费天数已结束：无法开始",
+      "simulationUsedUp": "免费提示词已用完。需要付费方案才能继续：无法开始"
     },
     "images": {
       "question": "应使用哪个图像模型？",
@@ -8176,7 +8221,9 @@
         "planWorking": "{count} 个仍在运行",
         "planNotStarted": "{count} 个未启动",
         "planNone": "未启动任何智能体",
-        "openSummary": "打开摘要"
+        "openSummary": "打开摘要",
+        "simulationStopped": "使用您 AI 密钥的客户模拟已停止",
+        "simulationLimit": "已达到每月支出上限。"
       },
       "outside": {
         "title": "发送至 {to}",
@@ -9034,7 +9081,8 @@
         "skills": "技能",
         "memory": "记忆",
         "agents": "智能体",
-        "ads": "广告"
+        "ads": "广告",
+        "simulation": "客户模拟"
       }
     }
   },
@@ -9118,7 +9166,9 @@
       "outsideEmailSent": "已将“{title}”发送至工作区外的 {to}",
       "outsideEmailCancelled": "已取消向 {to} 发送电子邮件“{title}”",
       "adDrafts": "已保存广告草稿",
-      "operatorPlan": "已启动今日智能体：已启动 {started} 个，已跳过 {skipped} 个"
+      "operatorPlan": "已启动今日智能体：已启动 {started} 个，已跳过 {skipped} 个",
+      "startSimulation": "已启动客户模拟",
+      "startAiAgents": "启动了一次 AI 智能体模拟"
     },
     "undo": {
       "ok": "已撤销。",
@@ -15392,7 +15442,8 @@
           "optimizeGiven": {
             "title": "优化 {page}",
             "reason": "您的内容计划选定的页面",
-            "reasonCited": "AI 引擎针对此 Prompt 引用的页面"
+            "reasonCited": "AI 引擎针对此 Prompt 引用的页面",
+            "reasonFits": "适合此 Prompt 的您的页面"
           },
           "optimizeInstead": {
             "title": "改为优化 {page}",
@@ -23897,6 +23948,1728 @@
     "suggestedCompetitorsPartialError": "{count, plural, other {未能添加 # 个竞争对手。您可以重试剩余的推荐。}}",
     "missingCompetitorWebsite": "在让 AI 推荐竞争对手之前，请先为该品牌添加网站。"
   },
+  "simulation": {
+    "title": "客户模拟",
+    "subtitle": "选择 Prompt，让智能体阅读 AI 回答。看看他们选择谁，再补上缺少的内容。",
+    "loadFailed": "目前无法读取模拟。",
+    "retry": "重试",
+    "managersOnly": "请管理员或经理启动模拟。",
+    "noPrompts": "模拟会阅读 AI 对您所跟踪 Prompt 的回答。请先跟踪一些 Prompt。",
+    "noAnswers": "您的 Prompt 在过去 7 天内还没有 AI 回答。首批回答到达后，您就可以开始模拟。",
+    "addPrompts": "添加 Prompt",
+    "standing": {
+      "missedSome": "在 {total} 个 AI 平台中，有 {count} 个提及竞争对手而未提及您",
+      "missedAll": "竞争对手被提及，而您没有",
+      "named": "回答中提及了您",
+      "namedSome": "部分平台提及了您",
+      "nobody": "您和竞争对手均未被提及",
+      "none": "暂无回答"
+    },
+    "filters": {
+      "search": "搜索 Prompt",
+      "all": "全部",
+      "opportunity": "您的现状",
+      "missed": "提及竞争对手，未提及您",
+      "named": "提及了您",
+      "topic": "主题",
+      "stage": "阶段",
+      "stages": {
+        "learn": "了解（TOFU）",
+        "compare": "比较（MOFU）",
+        "choose": "选择（BOFU）"
+      },
+      "country": "国家/地区",
+      "tag": "标签"
+    },
+    "platforms": {
+      "title": "要阅读哪些 AI 的回答？",
+      "help": "您跟踪的 AI 平台。"
+    },
+    "summary": "<b>{customers, number} 个智能体</b>将阅读 <b>{prompts, plural, other {# 个 Prompt}}</b> 的回答。",
+    "pickPlatform": "请至少选择一个 AI 平台再开始。",
+    "start": "开始",
+    "starting": "正在启动…",
+    "startFailed": {
+      "running": "该品牌已有模拟正在进行。重新加载页面即可查看。",
+      "invalid": "您选择的某个 Prompt、平台或画像已不存在。请重新加载页面后重新选择。",
+      "not_set_up": "请至少选择一个 Prompt 再开始。",
+      "limit": "您的工作区剩余的提示词不足。重新加载页面即可查看剩余数量。",
+      "own_key": "您的 AI 密钥不可用。请在“设置 › 阅读模型”中检查。",
+      "spending_limit": "已达到每月支出上限。管理员可以在“设置 › 阅读模型”中提高上限。",
+      "try_first": "请先用您的模型试 1 个提示词，然后即可一起运行其余的。",
+      "not_open": "您的账户未开通客户模拟。如需使用，请联系我们。",
+      "free_ended": "您的客户模拟免费天数已结束。您的结果会保留。如需继续使用此功能，您需要升级到付费方案。",
+      "used_up": "您的免费提示词已用完。如需继续使用此功能，您需要升级到付费方案。",
+      "no_model": "模拟需要一个用于读取的 AI 模型，而此服务器尚未设置。"
+    },
+    "run": {
+      "preparing": "正在准备您的智能体…",
+      "reading": "已阅读 {read, number} 条回答，共 {total, number} 条",
+      "choosing": "您的智能体正在选择…",
+      "progress": "模拟进度",
+      "leave": "您可以离开此页面，模拟会继续进行。",
+      "failedTitle": "最近一次模拟未能完成。",
+      "failed": {
+        "provider": "有太多回答无法读取。请几分钟后重试：会从中断处继续。",
+        "no_answers": "这些 Prompt 在过去 7 天内没有 AI 回答。请选择其他 Prompt，或等待下一次每日运行。",
+        "no_audience": "我们无法为这些 Prompt 创建画像。请选择其他 Prompt 后重试。",
+        "stopped": "模拟中途停止。请重新启动：会从中断处继续。",
+        "failed": "出了点问题。请重新启动：会从中断处继续。",
+        "own_key": "您的 AI 密钥已失效，或无法使用所选模型。请在“设置 › 阅读模型”中检查。我们没有切换到 Ansvisor 的模型。",
+        "spending_limit": "已达到每月支出上限。管理员可以在“设置 › 阅读模型”中提高上限；已读内容会保留。",
+        "busy": "当前有许多模拟正在运行，排队时间过长。请稍后再试：已读取的内容会保留。"
+      },
+      "notCounted": "没有使用您的任何提示词。",
+      "inLine": "正在排队",
+      "inLineHint": "当前有许多模拟正在运行。轮到您时，您的模拟会自动继续。"
+    },
+    "tabs": {
+      "results": "结果",
+      "setup": "设置",
+      "customers": "画像",
+      "whatIf": "如果改变呢？",
+      "history": "已完成",
+      "map": "旅程地图",
+      "new": "新建模拟",
+      "summary": "摘要",
+      "suggestions": "建议",
+      "reader": "阅读模型"
+    },
+    "results": {
+      "none": "暂无结果。",
+      "loadFailed": "目前无法读取此结果。",
+      "untested": "尚未验证",
+      "notForecast": "这是模拟，不是销售预测。",
+      "days": "{from} – {to} 的回答。",
+      "stages": {
+        "bofu": "选择（BOFU）",
+        "mofu": "比较（MOFU）",
+        "tofu": "了解（TOFU）"
+      },
+      "stageHelpLabel": "各阶段衡量什么",
+      "stageHelp": "每个阶段衡量的内容不同。选择：智能体选了谁。比较：智能体把谁列入候选名单。了解：智能体记住了谁。",
+      "bofu": {
+        "question": "有多少智能体选择了您？",
+        "who": "谁被选中？",
+        "you": "选择了您",
+        "why": "{count, plural, other {# 个智能体}}没有选择您的原因",
+        "headline": "在 {all} 次决定中，有 {own} 次选择了您。",
+        "none": "在 {all} 次决定中，没有一次选择您。"
+      },
+      "mofu": {
+        "question": "有多少智能体把您列入候选名单？",
+        "who": "谁进入了候选名单？",
+        "you": "把您列入候选名单",
+        "why": "{count, plural, other {# 个智能体}}没有把您列入候选名单的原因",
+        "headline": "在 {all} 次决定中，有 {own} 次把您列入候选名单。",
+        "none": "在 {all} 次决定中，没有一次把您列入候选名单。"
+      },
+      "tofu": {
+        "question": "有多少智能体记住了您？",
+        "who": "谁被记住了？",
+        "you": "记住了您",
+        "why": "{count, plural, other {# 个智能体}}没有记住您的原因",
+        "headline": "在 {all} 次决定中，有 {own} 次记住了您。",
+        "none": "在 {all} 次决定中，没有一次记住您。"
+      },
+      "tableHelp": "点击数字可查看原因。",
+      "questionColumn": "Prompt",
+      "rivalColumn": "最强竞争对手",
+      "noTopic": "无主题",
+      "openCell": "{question}，{platform}：{share}。查看原因",
+      "rivalCell": "{name}，在 {platform} 上为 {share}",
+      "noRival": "无",
+      "platforms": "AI 平台",
+      "several": "一个智能体可以保留多个品牌，因此总和可能超过 100%。",
+      "range": "可能在 {low} 到 {high} 之间",
+      "rangeHelpLabel": "范围如何计算",
+      "rangeHelp": "我们更换智能体以及无法确定的数值，将同一测试又进行了 24 次。大多数结果都落在此范围内。",
+      "outcomesTitle": "智能体做了什么？",
+      "outcomes": {
+        "own": "选择了您",
+        "rival": "选择了竞争对手",
+        "asked": "又向 AI 提了问题",
+        "kept_looking": "继续寻找",
+        "nobody": "谁也没选"
+      },
+      "whyHelp": "每个智能体只计一次，原因取您与其偏好品牌之间最大的差距。",
+      "otherReasons": "其他原因",
+      "mainWhy": "其他人的主要原因：{reason}",
+      "reasons": {
+        "absent": "回答没有提到您",
+        "unseen": "在读到您之前就停下了",
+        "must": "您缺少必备条件：{need}",
+        "opinion": "AI 对竞争对手的评价更强",
+        "unsaid": "{need}：回答没有提及您的情况",
+        "unmet": "{need}：回答称您不符合",
+        "over": "{need}：超出他们愿意支付的价格",
+        "taste": "个人偏好"
+      },
+      "facts": {
+        "title": "回答如何描述每个品牌？",
+        "help": "仅根据 AI 回答读取，对每个品牌采用相同规则。",
+        "named": "被提及",
+        "namedIn": "{total} 条回答中的 {count} 条",
+        "how": "如何描述",
+        "tell": {
+          "best": "最佳选择",
+          "recommended": "推荐",
+          "reserved": "有保留地推荐",
+          "mentioned": "仅提及",
+          "against": "不推荐"
+        },
+        "place": "在回答中的位置",
+        "unsaid": "未说明",
+        "met": "是",
+        "unmet": "否",
+        "per": {
+          "month": "每月 {price}",
+          "year": "每年 {price}"
+        },
+        "otherMoney": "其他货币或货币不明"
+      },
+      "views": {
+        "label": "显示",
+        "prompts": "Prompt",
+        "topics": "主题",
+        "personas": "画像",
+        "pages": "您的页面",
+        "topicsHint": "主题的平均值",
+        "personasHint": "谁选择了您？"
+      },
+      "headlineHelp": "每个智能体针对每个 AI 平台上的每个 Prompt 各决定一次。",
+      "sort": {
+        "label": "排序",
+        "weakest": "由弱到强",
+        "strongest": "由强到弱",
+        "name": "按名称"
+      },
+      "layout": {
+        "label": "Prompt 的显示方式",
+        "table": "表格",
+        "detailed": "详细"
+      },
+      "ownPage": "您的页面",
+      "pageNotUsed": "未使用您的页面",
+      "open": "打开",
+      "openOne": "打开：{name}",
+      "topicColumn": "主题",
+      "topicWhy": "为什么不是您？",
+      "topicWhyHelp": "在没有选择您的智能体中，各主要原因所占的比例。",
+      "topicPrompts": "该主题下的 Prompt",
+      "personaColumn": "画像",
+      "personaWhy": "提到您时，是什么阻碍了他们？",
+      "personaHelp": "所有 Prompt 的平均值。画像的智能体越少，其数字越容易随机波动。",
+      "promptAt": "第 {number} 个 Prompt，共 {total} 个",
+      "page": {
+        "title": "回答中的您的页面",
+        "help": "回答提到和遗漏的内容读取自 AI 回答，页面上的内容读取自您的页面。",
+        "unread": "模拟运行时，我们无法读取此页面。",
+        "gone": "模拟运行时未找到此页面。请检查其地址。",
+        "cited": "{platform} 在 {total} 条回答中有 {count} 条引用了此页面",
+        "notCited": "{platform} 没有引用您的任何页面",
+        "said": "回答对您的描述",
+        "unmet": "回答认为您不足的地方",
+        "unsaid": "回答没有提到的内容",
+        "nothing": "无",
+        "notNamed": "回答没有提到您。",
+        "best": "如果回答说您具备以上全部，并且 AI 推荐您",
+        "bestHelp": "这是一次尝试，不是承诺：回答由 AI 撰写。价格未计入，因为其影响取决于金额。",
+        "check": "没有提到的内容，您的页面上有吗？如果没有，且内容属实，请补充。",
+        "read": "您的页面对这些的说明",
+        "readHelp": "模拟运行时，我们读取了上面的页面。“页面上没有”表示我们读完了整个页面但没有找到。“不确定”表示我们无法判断，请自行查看。",
+        "says": {
+          "yes": "页面上有",
+          "no": "页面表示没有",
+          "missing": "页面上没有",
+          "unsure": "不确定"
+        },
+        "add": "页面上没有的内容，如果属实，请补充。",
+        "clearer": "页面上有但回答没有提到的内容：让它更容易被找到。"
+      },
+      "readBy": "{agents} 个智能体在 {platforms} 个 AI 平台上阅读了 {prompts} 个 Prompt。",
+      "byAgents": "这些决定来自 {count} 个不同的智能体。",
+      "rivalTimes": "最强竞争对手：{name}，{times} 次。",
+      "noCountry": "无国家/地区",
+      "countryLabel": "国家/地区",
+      "countryHelp": "每个国家/地区的 AI 回答都不同，因此结果分开显示，绝不与其他国家/地区取平均。",
+      "empty": "没有结果：{count} 个。没有可用的 AI 回答，因此未计数。",
+      "otherMoney": "AI 回答中的部分价格不能确定是该国家/地区的货币。我们不换算也不猜测，因此这些价格按未知处理。",
+      "you": "您",
+      "others": "其他竞争对手",
+      "learnWhy": "了解原因",
+      "searchTopics": "搜索主题",
+      "noMatch": "未找到结果。",
+      "showing": "显示 {total, number} 个中的 {count, number} 个。",
+      "seeAll": "查看全部",
+      "allOf": "结果 › 全部"
+    },
+    "people": {
+      "general": "通用",
+      "topicsLabel": "按主题划分的画像",
+      "topicsHelp": "不同主题可以有不同的画像。没有专属画像的主题使用通用画像。",
+      "title": "您的画像",
+      "titleTopic": "{topic}的画像",
+      "edited": "已编辑",
+      "note": "他们都是虚构的。请勿填写真实人物。更改从下一次模拟开始生效。",
+      "loadFailed": "目前无法读取您的画像。",
+      "edit": "编辑",
+      "editOne": "编辑{name}",
+      "remove": "删除",
+      "removeOne": "删除{name}",
+      "add": "创建新画像",
+      "again": "重新创建",
+      "againAsk": "删除这些画像并创建新的？",
+      "againText": "您所做的更改将丢失。下次启动需要他们的模拟时，会创建新的画像。",
+      "removeAsk": "删除{name}？",
+      "removeText": "其占比会分给其他画像。",
+      "save": "保存",
+      "saving": "正在保存…",
+      "cancel": "取消",
+      "incomplete": "请填写名称，并至少选择一项重视的内容。",
+      "name": "名称",
+      "namePlaceholder": "例如：赶时间的人",
+      "description": "他们在找什么？",
+      "share": "每 100 个智能体中有多少个是这样的？",
+      "needs": "每一项有多重要？",
+      "matters": {
+        "none": "不重要",
+        "little": "有点重要",
+        "some": "比较重要",
+        "lot": "非常重要"
+      },
+      "must": "什么是必不可少的？",
+      "mustNone": "没有",
+      "decide": "他们如何做决定？",
+      "reads": {
+        "label": "他们会读多少回答？",
+        "skims": "开头",
+        "reads": "大部分",
+        "studies": "全部"
+      },
+      "trusts": {
+        "label": "他们有多信任 AI 的意见？",
+        "low": "不太信任",
+        "medium": "有些信任",
+        "high": "非常信任"
+      },
+      "convinced": {
+        "label": "他们做决定容易吗？",
+        "easily": "容易",
+        "normally": "一般",
+        "hardly": "困难"
+      },
+      "spends": {
+        "label": "他们花多少钱？",
+        "little": "较少",
+        "average": "中等",
+        "more": "较多",
+        "any": "无所谓"
+      },
+      "budget": {
+        "once": "最多愿意支付（{currency}）",
+        "month": "每月最多愿意支付（{currency}）",
+        "year": "每年最多愿意支付（{currency}）",
+        "hint": "留空时，我们会根据回答中的价格计算。",
+        "each": "每个金额只用于使用该货币的国家/地区。我们从不换算。",
+        "add": "添加 {currency}"
+      },
+      "failed": {
+        "changed": "在此期间有人更改了这些画像。请重新加载页面后再试。",
+        "invalid": "这些画像无法这样保存。请检查名称和他们重视的内容。",
+        "not_found": "这些画像已不存在。请重新加载页面。"
+      }
+    },
+    "whatIf": {
+      "title": "如果回答这样说呢？",
+      "help": "同样的智能体重新阅读同样的回答，只有您勾选的内容会变化，因此差异只来自这些内容。",
+      "intro": "勾选 AI 回答会如何描述您。",
+      "options": {
+        "name": "回答提到了您",
+        "recommend": "AI 推荐您",
+        "first": "您最先被提到",
+        "need": "回答提到您具备：{need}"
+      },
+      "price": {
+        "once": "回答给出了您的价格（{currency}）",
+        "month": "回答给出了您的月价（{currency}）",
+        "year": "回答给出了您的年价（{currency}）"
+      },
+      "effect": "{count, plural, other {{number} 个智能体}}",
+      "noEffect": "没有变化",
+      "all": "全部勾选",
+      "reset": "清除",
+      "now": "现在",
+      "then": "按您勾选的内容",
+      "fromTo": "{from} → {to}",
+      "pick": "勾选一项或多项，看看会有什么变化。",
+      "tryTogether": "单独一项作用都不大。请同时勾选几项。",
+      "verdict": {
+        "clear": "差异很明显。",
+        "unsure": "有差异，但也可能是偶然。",
+        "none": "这不会为您带来更多智能体。"
+      },
+      "failed": "目前无法计算。",
+      "again": "重试",
+      "honest": "请只勾选符合您品牌实际情况的内容。这里显示的是回答这样说时会有什么变化，并不表示回答一定会这样说。",
+      "save": "保存此尝试",
+      "saved": "已保存",
+      "savedTitle": "已保存的尝试",
+      "savedPrice": "价格：{price}",
+      "show": "显示",
+      "remove": "移除",
+      "full": "每个结果最多保存 20 次尝试。请先移除一个。",
+      "saveFailed": "操作失败，请重试。",
+      "try": "尝试",
+      "pair": "组合起来效果最好的两项更改",
+      "together": "您勾选的全部更改",
+      "alone": "每项更改单独的效果",
+      "change": "更改",
+      "difference": "差异（百分点）",
+      "already": "已有",
+      "report": "报告（PDF）",
+      "tableHint": "每项更改和 AI 平台一行。"
+    },
+    "more": {
+      "ask": "需要更多 Prompt 吗？",
+      "contact": "联系我们",
+      "title": "获取更多 Prompt",
+      "text": "请告诉我们您需要多少。我们会回复到您登录所用的邮箱。",
+      "amount": "需要多少个 Prompt？",
+      "period": {
+        "month": "每月",
+        "year": "每年"
+      },
+      "wrongAmount": "请输入 1 到 1,000,000 之间的整数。",
+      "note": "还有要补充的吗？（可选）",
+      "cancel": "取消",
+      "send": "发送",
+      "sending": "正在发送…",
+      "tooMany": "您今天已发送多个请求，我们会先回复这些请求。",
+      "sentTitle": "我们已收到您的请求",
+      "sent": "我们会回复到 {email}。",
+      "close": "关闭"
+    },
+    "download": {
+      "button": "全部下载",
+      "report": "简短报告（PDF）",
+      "reportHint": "简短易读，便于分享。",
+      "noPdf": "PDF 暂时无法显示此语言的文字。Excel 文件包含全部内容。",
+      "table": "全部数据（Excel）",
+      "tableHint": "每个 Prompt、每个智能体的行为以及您保存的尝试。",
+      "working": "正在准备…",
+      "failed": "无法生成文件，请重试。",
+      "invented": "智能体是虚构的，他们阅读的回答是真实的。",
+      "untested": "结果尚未与真实访问进行比较。",
+      "average": "{count, plural, other {# 个结果}}的平均值：每个 Prompt 在每个 AI 平台上。",
+      "reasons": "最常见的原因",
+      "questions": "您的 Prompt（由弱到强）",
+      "notHere": "（见 Excel 文件）",
+      "sheets": {
+        "about": "说明",
+        "results": "结果",
+        "brands": "品牌",
+        "reasons": "原因",
+        "customers": "智能体",
+        "decisions": "决定",
+        "tries": "已保存的尝试"
+      },
+      "columns": {
+        "topic": "主题",
+        "stage": "阶段",
+        "platform": "AI 平台",
+        "brand": "品牌",
+        "answersFrom": "回答开始日期",
+        "answersTo": "回答结束日期",
+        "customersEach": "每个 Prompt 的智能体数",
+        "share": "智能体 (%)",
+        "measure": "统计内容",
+        "low": "可能下限 (%)",
+        "high": "可能上限 (%)",
+        "rivalShare": "竞争对手 (%)",
+        "reason": "主要原因",
+        "answers": "已读回答",
+        "named": "提及该品牌的回答",
+        "price": "价格",
+        "currency": "货币",
+        "count": "智能体数",
+        "persona": "画像",
+        "looksFor": "寻找什么",
+        "outOf": "每 100 个智能体",
+        "customer": "智能体编号",
+        "did": "做了什么",
+        "kept": "选择或记住的品牌",
+        "whyNot": "为什么不是您",
+        "changes": "回答会怎么说",
+        "before": "现在 (%)",
+        "after": "之后 (%)",
+        "country": "国家/地区",
+        "last": "最近模拟",
+        "times": "次数",
+        "dates": "日期",
+        "tag": "标签",
+        "demand": "需求",
+        "source": "来源"
+      },
+      "detailed": "详细报告（PDF）",
+      "detailedHint": "主题、画像，以及每个 Prompt 和对应页面。",
+      "countries": "国家/地区",
+      "stages": "阶段",
+      "agents": "智能体",
+      "agentsOf": "{agents} 个智能体，{personas} 个画像",
+      "allPrompts": "所有 Prompt",
+      "allPromptsNote": "按阶段分组，并列出回答使用的您的页面。",
+      "stopped": "是什么阻止了他们？",
+      "howTitle": "这是如何计算的？",
+      "how": "我们阅读了每个 AI 平台的真实回答。{agents} 个智能体由 {personas} 个画像生成，每个智能体按自己的优先级给品牌打分。做决定的不是 AI，而是始终一致的固定规则。",
+      "demandIs": "需求：{level}",
+      "tagIs": "标签：{tags}"
+    },
+    "path": {
+      "title": "逐个查看智能体",
+      "help": "他们都是虚构的，但读到的回答是真实的。",
+      "press": "点击一个编号，查看该智能体读了什么、为什么这样决定。",
+      "group": "{name}：{count}",
+      "customer": "智能体 {number}：{name}",
+      "of": "{number} / {total}",
+      "previous": "上一个",
+      "following": "下一个",
+      "matters": "看重什么",
+      "budget": "最多大约支付",
+      "steps": {
+        "read": "读了回答",
+        "compared": "比较了品牌",
+        "decided": "做了决定",
+        "next": "接下来呢？"
+      },
+      "named": "{platform} 在{day}的回答按以下顺序提到这些品牌：",
+      "namedNone": "{platform} 在{day}的回答没有提到任何品牌。",
+      "unseen": "没有注意到",
+      "openAnswer": "查看完整回答",
+      "order": "排序取决于智能体看重什么、AI 如何描述每个品牌，以及少许个人喜好。",
+      "noneLeft": "没有可比较的品牌了。",
+      "ruledOut": "出局：缺少不可缺少的条件（{need}）",
+      "decided": {
+        "chose": "选择了 {brand}。",
+        "asked": "{brand} 最接近，但回答缺少一些信息。",
+        "kept_looking": "{brand} 最接近，但还不够。",
+        "nobody": "没有足够好的品牌。"
+      },
+      "whyNot": "为什么不是您？{reason}",
+      "next": {
+        "click": "从回答进入 {brand} 的网站。",
+        "search": "在搜索引擎中搜索 {brand}。这类访问不会显示为来自 AI。",
+        "ask": "就 {brand} 向 AI 提出新问题：{need}",
+        "look": "寻找其他信息来源。",
+        "stop": "不再寻找。"
+      },
+      "note": "该智能体是虚构的。读多少、如何选择都是假设，而非测量结果。",
+      "mofu": {
+        "kept": "将您列入候选",
+        "others": "只将其他品牌列入候选",
+        "none": "没有列入任何品牌",
+        "decided": "候选：{brands}"
+      },
+      "tofu": {
+        "kept": "记住了您",
+        "others": "只记住了其他品牌",
+        "none": "没有记住任何品牌",
+        "decided": "记住的品牌：{brands}"
+      }
+    },
+    "pickPrompt": "请至少选择一个 Prompt。",
+    "steps": {
+      "label": "设置步骤",
+      "prompts": "选择 Prompt",
+      "platforms": "选择 AI 平台",
+      "personas": "选择画像",
+      "start": "启动",
+      "check": "请检查",
+      "made": "启动时创建",
+      "promptCount": "{count, plural, other {# 个 Prompt}}",
+      "promptsCounted": "{prompts, plural, other {# 个 Prompt}}，按 {count, number} 个计算",
+      "platformCount": "{count, plural, other {# 个平台}}",
+      "personaCount": "{count, plural, other {# 个画像}}",
+      "next": "下一步",
+      "back": "返回"
+    },
+    "prompts": {
+      "title": "要测试哪些 Prompt？",
+      "help": "来自您跟踪的 Prompt。",
+      "topic": "按主题",
+      "topicHint": "带入某个主题的 Prompt",
+      "own": "我的全部 Prompt",
+      "ownHint": "搜索、筛选、逐个选择",
+      "missed": "您错过的",
+      "missedHint": "竞争对手在，而您不在",
+      "suggested": "为您挑选",
+      "suggestedHint": "有依据且接近购买",
+      "picked": "已选择 {count} 个，每次模拟最多 {limit} 个",
+      "pickedMonth": "已选择 {count} 个，还剩 {limit} 个",
+      "first": "我们从 {total} 个中勾选了最重要的 {count} 个。",
+      "all": "全选",
+      "clear": "清除",
+      "pickTopic": "请选择一个主题。",
+      "noTopics": "您的 Prompt 还没有主题。",
+      "none": "没有符合这些筛选条件的 Prompt。",
+      "noneMissed": "好消息：没有只提及竞争对手的 Prompt。",
+      "more": "显示更多",
+      "fill": "最多选择 {limit} 个",
+      "again": "其中 {count} 个之前已模拟过。",
+      "show": {
+        "label": "是否已模拟",
+        "all": "全部",
+        "notDone": "未做",
+        "done": "已完成"
+      },
+      "doneOn": "已完成，{date}",
+      "countries": {
+        "home": "有些 Prompt 在多个国家/地区跟踪。我们只勾选了您的主要国家/地区：{country}。",
+        "first": "有些 Prompt 在多个国家/地区跟踪。我们只勾选了一个：您的主要国家/地区，如果没有，则为第一个。",
+        "counts": "其他的请自行勾选。每个国家/地区计为 1 个。",
+        "label": "国家/地区：{prompt}",
+        "main": "主要国家/地区",
+        "uses": "Prompt：{prompts} 个。按每个国家/地区各计一次：{count} 个。"
+      }
+    },
+    "personas": {
+      "title": "由哪些画像来阅读回答？",
+      "help": "画像是您的一类客户。智能体由画像生成。",
+      "first": "启动后，我们会根据这些 Prompt 创建您的画像。他们都不是真实人物。之后您可以修改画像，并选择由谁阅读。",
+      "search": "搜索画像",
+      "picked": "已选择 {count} 个画像，共 {total} 个",
+      "only": "仅限 {topic}",
+      "others": "没有专属画像的主题",
+      "every": "所有主题",
+      "none": "未找到画像。",
+      "needOne": "请至少选择一个画像。",
+      "needTopic": "请为“{topic}”至少选择一个画像。"
+    },
+    "check": {
+      "title": "检查并启动",
+      "help": "在您启动之前，不会运行任何内容。",
+      "change": "更改",
+      "changeOne": "更改：{name}",
+      "andMore": "{names}，以及另外 {count} 个",
+      "agents": "让多少个智能体阅读？",
+      "agentsLabel": "什么是智能体",
+      "agentsHelp": "智能体是由您的画像生成的一位客户。同一画像会生成许多智能体，每个的预算和耐心略有不同。",
+      "agentCount": "{count, number} 个智能体",
+      "usual": "足以得出清晰的结果",
+      "locked": "尚未开放。可更详细地展示小群体。",
+      "countryCount": "{country}（{count}）"
+    },
+    "history": {
+      "title": "已模拟的 Prompt",
+      "help": "百分比是最近一次模拟中各 AI 平台的平均值。点击一行查看详情，用上下方向键切换行。",
+      "topics": "所有主题",
+      "count": "已模拟 {count} 个 Prompt",
+      "again": "再次运行",
+      "againPicked": "再次运行所选",
+      "againOne": "再次运行：{name}",
+      "pick": "选择：{name}",
+      "times": "{count} 次",
+      "dates": "模拟日期：{dates}",
+      "gone": "您已不再跟踪此 Prompt，因此无法再次运行。",
+      "download": "下载",
+      "list": "列表（PDF）",
+      "listHint": "可直接分享。",
+      "table": "表格（Excel）",
+      "tableHint": "每个 Prompt 和 AI 平台一行。",
+      "countBoth": "已模拟 {count} 个 Prompt，{rest} 个尚未模拟",
+      "rest": "查看未模拟的",
+      "goneHere": "您已不再在该国家/地区跟踪此 Prompt，因此无法在那里再次运行。"
+    },
+    "jobs": {
+      "title": "先做这些",
+      "help": "按模拟中可能的效果排序。只有当回答采用了这些信息并且 AI 推荐您时，效果才成立。我们无法保证。",
+      "unsaid": "回答没有提到您的：{needs}",
+      "unmet": "回答认为您不足的方面：{needs}",
+      "check": "请检查此页面是否写清楚了。",
+      "noPage": "回答在这里没有使用您的任何页面。请检查最适合此 Prompt 的页面。",
+      "prompts": "{prompt}（+{count}）",
+      "effect": {
+        "high": "效果：高",
+        "medium": "效果：中",
+        "low": "效果：低"
+      },
+      "page": {
+        "missing": "此页面上没有：{needs}。如果属实，请补充。",
+        "no": "此页面表示您不具备：{needs}。",
+        "unsure": "我们不确定此页面是否提到：{needs}。请自行查看。",
+        "yes": "此页面上已有：{needs}。让它更容易被找到。"
+      },
+      "verbs": {
+        "add": "添加",
+        "clear": "说清楚",
+        "check": "检查",
+        "write": "撰写",
+        "list": "争取收录"
+      },
+      "failed": "目前无法读取文章和网站建议。",
+      "empty": "本次模拟没有产生建议。",
+      "articleHelp": "针对没有提到您、且您没有合适页面的 Prompt。每个主题一篇文章。",
+      "siteHelp": "在没有提到您的 Prompt 中，AI 回答过去 30 天用作来源的网站。",
+      "looked": "对于文章和网站，我们查看了在最多 AI 平台上缺少您的 {count, number} 个 Prompt。另有 {left, number} 个 Prompt 没有提到您。"
+    },
+    "compare": {
+      "start": "与上一次比较",
+      "stop": "结束比较",
+      "with": "与 {day} 相比。",
+      "withSeveral": "每个 Prompt 都与它自己的上一次结果比较，日期从 {from} 到 {to}。",
+      "since": "自 {day} 起",
+      "same": "无变化",
+      "counts": "上升：{up}。下降：{down}。无变化：{same}。不明确：{unclear}。",
+      "left": "未比较：{count}。它们以前没有模拟过，或者其画像或我们的规则此后有变化。",
+      "platforms": "未比较：{count}。只在两次模拟中的一次读取：{platforms}。不同的 AI 回答给出不同的价格，而画像的预算由这些价格得出。",
+      "unclear": "不明确",
+      "help": "相同的画像阅读两个日期的 AI 回答。差异至少 5 个百分点，且两个可能范围不重叠时才算数。",
+      "models": "未比较：{count}。上次由另一个 AI 模型阅读了它们的回答。"
+    },
+    "answerPath": {
+      "title": "进入回答的路径",
+      "open": "查看路径",
+      "openOne": "查看路径：{prompt}",
+      "lead": {
+        "absent": "{platforms} 的{count, plural, other {回答}}没有提到您。",
+        "passing": "{platforms} 的{count, plural, other {回答}}只是顺带提到您。",
+        "next": "下面可以看到用户接下来问什么、AI 搜索了什么，以及您可以怎么做。"
+      },
+      "nothing": "您选择的每个 AI 平台在这里都不只是提到您的名字。",
+      "nothingNext": "此页面没有需要处理的事项。请选择其他 Prompt。",
+      "card": {
+        "questions": "用户接下来问什么",
+        "questionsCount": "{count, plural, other {# 个问题}}",
+        "questionsPresent": "{count, plural, other {# 个问题}}。您追踪其中 {tracked} 个，在 {present} 个的回答中出现。",
+        "searches": "在您的页面上未找到的 AI 搜索",
+        "searchesOf": "{total} 个中的 {count} 个",
+        "move": "建议的步骤"
+      },
+      "rival": "提到最多的竞品：{name}",
+      "questions": {
+        "title": "1. 用户接下来问什么？",
+        "help": "过去 30 天 ChatGPT 在回答下方建议的问题，以及我们读取到的 Google“用户还问了”中的问题。其他平台不公开这些问题。回答提到您或引用您的网站，即算作出现。",
+        "none": "我们还不知道这里的后续问题。",
+        "answers": "过去 7 天的 {count, plural, other {# 个回答}}",
+        "untracked": "您没有追踪这个问题，因此我们还没有查看它的回答。",
+        "first": "首批回答将在夜间到达。",
+        "waiting": "您的套餐已满。腾出名额后即会开始。",
+        "noAnswers": "过去 7 天没有回答。",
+        "present": "有您：{present} / {total}",
+        "absent": "没有您",
+        "tracked": "已追踪",
+        "waitingChip": "等待中",
+        "track": "追踪",
+        "trackOne": "追踪：{question}",
+        "failed": "无法追踪此问题。请重试。"
+      },
+      "searches": {
+        "title": "2. AI 搜索了什么？",
+        "help": "过去 30 天 ChatGPT 撰写回答时自己进行的搜索（fan-out）。其他平台不公开这些搜索。我们在网站审计检查过的页面上查找每个搜索的词语。",
+        "none": "过去 30 天 ChatGPT 在这里没有公开搜索。",
+        "count": "在 {count, plural, other {# 个回答}}中搜索过",
+        "checked": "已在网站审计检查过的 {count, plural, other {# 个页面}}上查找。检查更多页面，就能了解更多。",
+        "unchecked": "网站审计尚未检查您的页面，因此我们无法说明您的网站上有什么。",
+        "place": {
+          "here": "此页面有提及",
+          "elsewhere": "其他页面有提及",
+          "absent": "已检查的页面上没有",
+          "unchecked": "未检查"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "补全您的页面",
+          "hint": "在现有页面上补充"
+        },
+        "article": {
+          "title": "写一篇文章",
+          "hint": "一篇讲清整个主题"
+        },
+        "sources": {
+          "title": "出现在 AI 阅读的网站上",
+          "hint": "论坛、博客和媒体"
+        }
+      },
+      "move": {
+        "title": "3. 您的下一步",
+        "suggested": "建议",
+        "unknown": "就目前所知，无法明确指向其中一项。三项您都可以查看。"
+      },
+      "reason": {
+        "pageCited": "AI 在这里已经使用了您的一个页面。其中 {count, plural, other {# 个搜索}}，我们不确定该页面是否涵盖。",
+        "pageFits": "您有一个适合此 Prompt 的页面。AI 的 {count, plural, other {# 个搜索}}，我们不确定该页面是否涵盖。",
+        "article": "在我们已知的您网站的 {count, plural, other {# 个页面}}中，没有适合此 Prompt 的。",
+        "sources": "这些回答引用的网站中，{share} 是论坛、博客、媒体等。",
+        "pageRead": "我们读取了此页面。客户看重的内容中有 {count, plural, other {# 项}}不在页面上。"
+      },
+      "page": {
+        "add": "请在此页面上补充：",
+        "unchecked": "网站审计尚未检查此页面。请先看看其中哪些已经有了。",
+        "none": "我们没有找到适合此 Prompt 的您的页面。",
+        "read": "我们读取了此页面："
+      },
+      "article": {
+        "topic": "一篇文章就能回答您在此主题下追踪的 {count} 个 Prompt。不要为每个问题各写一篇。",
+        "one": "一篇文章就能回答所有这些问题。不要为每个问题各写一篇。",
+        "links": "文章应引导读者去哪里？",
+        "reader": {
+          "learning": "仍在了解",
+          "comparing": "正在比较",
+          "ready": "准备购买"
+        }
+      },
+      "contents": {
+        "sections": "章节",
+        "sectionsHelp": "这些是 AI 搜索的原文。请把每个改写成人会阅读的标题。",
+        "faq": "问答",
+        "faqHelp": "用户接下来问的问题。每个用几句话回答。",
+        "none": "据我们所知，没有需要补充的内容。",
+        "missing": "此页面上没有的内容",
+        "missingHelp": "客户看重但页面没有提到的内容。只补充属实的内容。"
+      },
+      "draft": {
+        "page": "准备草稿",
+        "article": "准备文章",
+        "note": "将在编辑器中打开。在您阅读并批准之前，不会发布任何内容。"
+      },
+      "sources": {
+        "lead": "这些回答引用最多的此类网站：",
+        "count": "被 {count, plural, other {# 个回答}}引用",
+        "named": "{total} 个中有 {count} 个提到您",
+        "unnamed": "这些回答没有提到您",
+        "none": "这些回答没有引用我们已知的论坛、博客或媒体。",
+        "what": "您可以做什么？",
+        "blogs": "请博客和媒体试用您提供的产品或服务，或把您加入他们的指南。",
+        "forums": "在论坛上请用自己的名字发言，并且只在您的回答真正有帮助时才发。",
+        "note": "外联列表中有这些网站被引用的页面。由您自己联系他们。",
+        "open": "打开列表"
+      },
+      "after": {
+        "title": "4. 发布之后",
+        "measured": "您追踪的 Prompt 会照常提问。您可以在这里看到回答是否开始提到您。",
+        "again": "如有需要，可再次运行模拟：同一批智能体会阅读新的回答。",
+        "note": "回答由 AI 撰写。补上这些空缺并不保证您会出现在回答中。"
+      },
+      "file": {
+        "button": "下载",
+        "table": "表格 (Excel)",
+        "tableHint": "问题、搜索、页面和网站汇成一个列表。",
+        "sheet": "进入回答的路径",
+        "untracked": "未追踪",
+        "types": {
+          "question": "下一个问题",
+          "search": "AI 搜索",
+          "page": "待补全的页面",
+          "link": "文章中的链接",
+          "source": "AI 引用的网站"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "类型",
+          "text": "文本",
+          "standing": "您的情况",
+          "detail": "详情"
+        }
+      },
+      "map": "在地图上查看"
+    },
+    "journey": {
+      "title": "调研旅程",
+      "help": "问题来自两处：ChatGPT 在回答下方建议的问题，以及我们读取到的 Google“用户还问了”。步骤由我们划分：依据提示词的阶段或问题的用词；用词看不出的放在“比较”。并非每个人都按这个顺序提问。",
+      "none": "我们还不知道这个提示词的后续问题。ChatGPT 在回答下方提出建议后，会显示在这里。",
+      "failed": "无法加载地图。",
+      "main": "主提示词",
+      "present": "过去 7 天的 {total} 个回答中，您出现在 {count} 个里",
+      "of": "{count} / {total}",
+      "planFew": "在这里的 {total} 个回答中，您出现在 {present} 个里。",
+      "all": "全选",
+      "clear": "取消选择",
+      "pick": "选择：{question}",
+      "simulate": "模拟",
+      "cancel": "取消",
+      "behindHere": "您在这里落后最多",
+      "stepEmpty": "没有已知的问题。",
+      "stepUnknown": "我们还没有看到这一步的回答。",
+      "filteredOut": "此筛选下没有问题。",
+      "filters": {
+        "all": "全部",
+        "behind": "我落后的",
+        "untracked": "未跟踪"
+      },
+      "steps": {
+        "learn": "了解",
+        "compare": "比较",
+        "choose": "选择"
+      },
+      "stepHints": {
+        "learn": "想弄懂这个主题",
+        "compare": "正在排除选项",
+        "choose": "正在做决定"
+      },
+      "state": {
+        "strong": "强：{present} / {total}",
+        "few": "少：{present} / {total}",
+        "absent": "您未出现",
+        "unknown": "还没有回答",
+        "untracked": "未跟踪",
+        "tracked": "等待回答",
+        "waiting": "等待名额",
+        "paused": "已暂停"
+      },
+      "counts": {
+        "strong": "强 {count}",
+        "few": "少 {count}",
+        "absent": "无 {count}",
+        "unknown": "未知 {count}"
+      },
+      "lead": {
+        "label": "我们如何计算",
+        "help": "您跟踪的平台过去 7 天的回答。回答提到您或引用您的网站，即算作出现。强：出现在一半或以上的回答中。少：不到一半。落后最多的一步，是竞品被提到的次数领先您最多的一步。",
+        "strong": "在已看到回答的 {count} 个问题中，您在 {strong} 个里表现强。",
+        "noneStrong": "在已看到回答的 {count} 个问题中，您没有一个表现强。",
+        "unknown": "我们还没有看到这些问题的回答。",
+        "few": "您在 {count} 个问题中出现较少。",
+        "absent": "您在 {count} 个问题中完全没有出现。",
+        "behind": "您在“{step}”这一步落后最多。那里被提到最多的是 {rival}。",
+        "notBehind": "在回答足够的步骤中，您都没有落后。",
+        "tooFew": "回答太少，无法判断您在哪一步落后。",
+        "untracked": "您没有跟踪 {count} 个问题。"
+      },
+      "agents": {
+        "tofu": "100 个智能体中有 {count} 个记住了您",
+        "mofu": "100 个智能体中有 {count} 个把您列入候选",
+        "bofu": "100 个智能体中有 {count} 个选择了您"
+      },
+      "confirm": "要模拟 {count} 个问题吗？",
+      "confirmHelp": "{agents} 个智能体将阅读 {platforms} 的回答。会使用 {count} 个提示词。",
+      "bar": {
+        "live": "模拟正在进行。结束后即可开始下一次。",
+        "empty": "勾选问题，然后跟踪或模拟。",
+        "picked": "已选择 {count} 个问题。",
+        "uses": "模拟会使用 {count} 个提示词。",
+        "track": "{count} 个问题需要先跟踪。"
+      },
+      "averages": {
+        "title": "他们会选择您吗？",
+        "help": "每一步中已模拟问题在其所有平台上的平均值。一步的结果不能说明下一步。这不是销售预测。",
+        "rival": "最强竞品：{name}，{count}",
+        "questions": "{count} 个问题",
+        "none": "未模拟"
+      },
+      "panel": {
+        "source": "来源：{source}",
+        "previous": "上一个问题",
+        "next": "下一个问题",
+        "visibility": "您的可见度",
+        "rival": "提到最多的竞品",
+        "site": "引用最多的网站",
+        "how": "如何出现在回答中？",
+        "howHelp": "看看 AI 搜索了什么、您的页面缺少什么，以及您的下一步。",
+        "strong": "您在这里表现强。请保持页面信息为最新。",
+        "notSimulated": "这个问题还没有模拟。"
+      },
+      "file": {
+        "hint": "每个问题及其步骤、来源和数字。",
+        "sheet": "旅程地图",
+        "prompt": "主提示词",
+        "step": "步骤",
+        "question": "问题",
+        "source": "来源",
+        "state": "您的状况",
+        "rival": "提到最多的竞品",
+        "rivalAnswers": "提到竞品的回答",
+        "site": "引用最多的网站",
+        "agents": "您（100 个智能体中）",
+        "agentsRival": "最强竞品（100 个智能体中）"
+      }
+    },
+    "allowance": {
+      "line": "本月已使用 {used, number} / {limit, number} 个提示词，剩余 {left, number} 个。",
+      "label": "提示词如何计数",
+      "help": "一个提示词模拟一次计为 1 个，与 AI 平台数量无关。在两个国家/地区运行则计为 2 个。没有得出结果的提示词不计数。所有品牌共用这个数量。",
+      "over": "您选择了 {count, number} 个提示词，还剩 {left, number} 个。请减少选择，或向我们申请更多。",
+      "used": "您已用完本月的 {limit, number} 个提示词。{date} 重新开始计数。如果现在就需要更多，请联系我们。",
+      "none": "您的工作区还没有可模拟的提示词。请联系我们获取。",
+      "lineOnce": "已使用 {used, number} / {limit, number} 个提示词，剩余 {left, number} 个。",
+      "until": "开放至 {date}。",
+      "once": "该数量仅提供一次，不会重新计数。",
+      "usedOnce": "您已用完全部 {limit, number} 个提示词。如需更多，请联系我们。",
+      "again": "{date} 重新开始计数。"
+    },
+    "reader": {
+      "title": "由哪个模型阅读回答？",
+      "help": "模型会阅读 AI 回答和您的页面，并生成新的用户画像。无论选择哪个模型，智能体选谁都由同一套规则决定。",
+      "ours": "Ansvisor 的模型",
+      "oursHelp": "开箱即用，无需设置。",
+      "own": "您自己的密钥",
+      "ownHelp": "由您选择模型，费用计入您自己的账户。",
+      "provider": "选择服务商",
+      "key": "密钥",
+      "keyEnds": "尾号 {last4}",
+      "works": "可用",
+      "broken": "不可用",
+      "unchecked": "尚未检查",
+      "recheck": "检查",
+      "replace": "更换",
+      "keyLabel": "您的 {provider} API 密钥",
+      "keyHelp": "加密保存，保存后任何人都无法读取。",
+      "keyShared": "Chat 也在使用此密钥，更换后那里也会使用新密钥。",
+      "model": "模型",
+      "cheaper": "费用更低",
+      "careful": "阅读最仔细",
+      "apart": "由不同模型阅读的结果不会相互比较。",
+      "limit": "每月支出上限",
+      "limitHelp": "达到上限时模拟会停止，并通知您的管理员。",
+      "spent": "本月：约 {amount}。",
+      "same": "您的提示词数量不变",
+      "sameText": "使用自己的密钥时，使用的是同样的提示词数量，不会额外增加。",
+      "back": "返回模拟",
+      "adminOnly": "只有管理员可以更改。",
+      "connect": "连接并检查",
+      "connecting": "正在检查…",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saved": "已保存。",
+      "saveFailed": "无法保存，请重试。",
+      "checkFields": "有内容缺失或输入有误。请检查密钥和各字段。",
+      "underCent": "不到 {amount}",
+      "try": {
+        "with": "由 {model} 阅读，使用您自己的密钥。",
+        "change": "更改",
+        "title": "先试 1 个提示词",
+        "text": "会使用 1 个提示词。先看看账户用了多少，再一起运行其余的。",
+        "done": "已试 1 个提示词",
+        "see": "查看结果",
+        "spent": "您账户的支出",
+        "answers": "已读回答",
+        "tokens": "已用 token",
+        "rest": "其余提示词（{count, number} 个）预计花费 {from} 至 {to}。",
+        "all": "这些提示词（{count, number} 个）预计在您的账户花费 {from} 至 {to}。",
+        "estimate": "根据上次模拟的用量估算。准确金额以 AI 服务商的账单为准。",
+        "free": "预计在您的账户几乎不产生费用。",
+        "freeText": "该模型已读过这些回答，同一回答不会重复读取。",
+        "over": "可能会超过您 {limit} 的上限。达到上限时模拟会停止。",
+        "broken": "您的密钥不可用",
+        "brokenText": "我们绝不会自行切换到 Ansvisor 的模型。",
+        "fix": "修复密钥",
+        "uses": "试用会使用 1 个提示词，全部运行会使用 {count, number} 个。",
+        "usesRest": "其余的会使用 {count, number} 个提示词。",
+        "start": "试 1 个提示词",
+        "startRest": "运行其余 {count, number} 个"
+      }
+    },
+    "closed": {
+      "not_open": {
+        "text": "您的账户尚未开通。请联系我们，我们会为您开通。",
+        "askAdmin": "您的账户尚未开通。请让管理员或经理联系我们。"
+      },
+      "free_ended": {
+        "text": "您的免费天数已结束。您的结果会保留。如需继续使用此功能，您需要升级到付费方案。",
+        "askAdmin": "您的免费天数已结束。您的结果会保留。如需继续使用此功能，您需要升级到付费方案。请让管理员或经理联系我们。"
+      },
+      "used_up": {
+        "title": "您已用完 {limit, number} 个免费提示词。",
+        "text": "如需继续使用此功能，您需要升级到付费方案。"
+      },
+      "askTitle": "开通客户模拟",
+      "askText": "请告诉我们您想模拟多少个 Prompt。我们会回复到您登录所用的邮箱。",
+      "no_plan": {
+        "title": "模拟需要有效的套餐。",
+        "text": "请选择套餐以开始模拟。您已有的结果会保留在这里，可查看和下载。"
+      }
+    },
+    "sides": {
+      "label": "由谁决定？",
+      "people": "客户",
+      "agents": "AI 智能体"
+    },
+    "aiAgents": {
+      "subtitle": "给出一项任务，让 AI 智能体去查找并选择。看看他们为什么选您，或为什么不选。",
+      "allowance": "一项 AI 智能体任务也算一个 Prompt。",
+      "steps": {
+        "pick": "选择 Prompt",
+        "tasks": "核对任务",
+        "behaviours": "选择智能体"
+      },
+      "pick": {
+        "title": "智能体要做什么？",
+        "help": "从您跟踪的 Prompt 中选择，或自己写任务。",
+        "own": "从我的 Prompt 中选",
+        "ownHint": "您正在跟踪的",
+        "write": "我自己写",
+        "writeHint": "客户会对自己的智能体说什么？",
+        "task": "任务",
+        "taskPlaceholder": "例如：找一双适合雪地行走的防水冬靴并下单。",
+        "inform": "这里没有人购买：我们看哪个网站成为来源。",
+        "writeFirst": "请先写任务。"
+      },
+      "tasks": {
+        "title": "智能体要做的是这个吗？",
+        "help": "每个 Prompt 都会变成一个任务。您可以修改文字。",
+        "helpWritten": "说明智能体要做到哪一步，以及它的条件。",
+        "count": "{count, number} 项任务",
+        "writing": "正在把您的 Prompt 改写成任务…",
+        "notWorded": "部分 Prompt 无法改写成任务，因此按原样使用。您可以修改文字。",
+        "empty": "任务不能为空。",
+        "wrongNumber": "条件请填写大于零的数字，时间最多 365 天。",
+        "question": "问题",
+        "taskOf": "任务：{prompt}",
+        "informTitle": "对于问题，智能体会查找资料并写出回答",
+        "informHelp": "您会看到它读了哪些网站，以及谁成为了来源。",
+        "aim": "要做到哪一步？",
+        "aimOthers": "其他任务要做到哪一步？",
+        "aims": {
+          "find": "寻找选项",
+          "findHint": "比较后说出最合适的",
+          "buy": "选择在哪里购买",
+          "buyHint": "下单前停止",
+          "book": "选择在哪里预约",
+          "bookHint": "预约前停止",
+          "offer": "选择向谁索取报价",
+          "offerHint": "提交表单前停止",
+          "answer": "只了解信息",
+          "answerHint": "查找资料并写出回答"
+        },
+        "conditions": "条件",
+        "conditionsHelp": "可选。适用于除问题以外的所有任务。",
+        "budget": "预算上限（{currency}）",
+        "days": "时间上限（天）",
+        "place": "地点",
+        "placePlaceholder": "城市或城区"
+      },
+      "behaviours": {
+        "title": "让哪些智能体来尝试？",
+        "help": "选择现成的，或创建自己的。",
+        "count": "{count, number} 个智能体",
+        "askTitle": "由谁来找答案？",
+        "askHelp": "对于问题，智能体不选择公司，而是把读过的网站作为来源。",
+        "chooseTitle": "由谁来选择？",
+        "split": "已选 {count, number} 个。每项任务尝试 {tries, number} 次，每个约 {each, number} 次。",
+        "yours": "您的",
+        "create": "创建新智能体",
+        "full": "您已有 {most, number} 个自己的智能体，达到每个品牌的上限。删除一个才能再创建。",
+        "shuffled": "每次尝试中公司的顺序都会变化，因此结果不取决于某一种顺序。",
+        "removeText": "新的模拟中不会再有它。您已有的结果保持不变。",
+        "notRemoved": "无法删除。请重试。",
+        "needOne": "请至少选择一个智能体。",
+        "ready": {
+          "cheapest": "找最便宜的",
+          "cheapestHint": "在符合条件的选项中选最便宜的。",
+          "fastest": "想要快",
+          "fastestHint": "选择送货最快的公司。",
+          "fastestBook": "想要最早的预约",
+          "fastestBookHint": "选择最近有空的一家。",
+          "features": "比较功能特点",
+          "featuresHint": "更看重信息详细的页面。",
+          "trust": "看重信任",
+          "trustHint": "查看评分和评论。",
+          "balanced": "平衡价格和质量",
+          "balancedHint": "不是最便宜或最好的，而是最均衡的。",
+          "returns": "关注退货和保修",
+          "returnsHint": "询问出了问题怎么办。",
+          "returnsBook": "关注保障",
+          "returnsBookHint": "询问出了问题怎么办。",
+          "first": "选第一个合适的",
+          "firstHint": "不比较，快速决定。",
+          "strict": "严格按条件",
+          "strictHint": "排除无法核实的公司。",
+          "short": "想要简短回答",
+          "shortHint": "在开头几行里找答案。",
+          "steps": "想要分步说明",
+          "stepsHint": "选择按顺序讲解的。",
+          "expert": "想要专家来源",
+          "expertHint": "选择写明作者的。",
+          "visual": "想要图片或视频",
+          "visualHint": "选择直观展示的。"
+        },
+        "new": "新智能体",
+        "name": "名称",
+        "namePlaceholder": "例如：买礼物的人",
+        "looksTitle": "它应该看什么？",
+        "looksHelp": "最多 {most, number} 项。最先选的最重要。",
+        "looks": {
+          "price": "价格",
+          "speed": "速度",
+          "features": "功能特点",
+          "rating": "评分和评论",
+          "returns": "退货和保修"
+        },
+        "decidesTitle": "它应该如何决定？",
+        "decides": {
+          "first": "选第一个合适的",
+          "firstHint": "不看完所有选项就决定",
+          "compare": "全部比较",
+          "compareHint": "阅读找到的每家公司",
+          "strict": "排除无法核实的",
+          "strictHint": "页面没写就放弃"
+        },
+        "wish": "它还有其他要求吗？",
+        "wishPlaceholder": "例如：本地生产",
+        "kept": "保存后，以后的模拟中也可以使用。",
+        "incomplete": "请填写名称，并选择它看什么。",
+        "notSaved": "无法保存。请重试。"
+      },
+      "check": {
+        "tasks": "任务",
+        "agents": "智能体",
+        "budget": "最多 {amount} {currency}",
+        "days": "{days, number} 天内",
+        "summary": "{count, number} 项任务，每项尝试 {tries, number} 次。将使用您的 {count, number} 个 Prompt。",
+        "stops": "在最后一步之前停止",
+        "stopsHelp": "智能体不会购买任何东西，不会提交表单，也不会注册账户。",
+        "honest": "这些是测试智能体，像 ChatGPT 或 Gemini 那样查找资料，但并不是它们本身。"
+      },
+      "startFailed": {
+        "search": "AI 智能体需要网页搜索，而此服务器尚未设置。",
+        "daily_limit": "过去 24 小时内没有结果的任务太多。请明天再试。",
+        "invalid": "您选择的某个 Prompt 或智能体已不存在。请重新加载页面后再选择。",
+        "monthly_limit": "过去 30 天内没有结果的任务太多。较早的任务满 30 天后，您可以重新开始。",
+        "paused": "过去 30 天内没有结果的任务太多。您可以从 {date} 起重新开始。"
+      },
+      "run": {
+        "done": "上次模拟已完成：{count, number} 项任务。",
+        "progress": "已完成 {done, number}/{total, number} 项任务",
+        "searching": "智能体正在搜索并阅读页面…",
+        "failed": {
+          "search": "没有搜索到任何结果。请几分钟后重试，或换一种说法描述任务。",
+          "provider": "无法读取页面。请几分钟后重试。",
+          "stopped": "中途停止了。请重新开始。",
+          "failed": "出了点问题。请重新开始。"
+        }
+      },
+      "results": {
+        "empty": "还没有结果。开始一次模拟，看看 AI 智能体会选谁。",
+        "which": "模拟",
+        "noResult": "没有结果",
+        "notCounted": "没有扣除您的额度。",
+        "reasons": {
+          "no_results": "搜索没有找到适合此任务的页面。",
+          "no_offer": "没有找到出售或提供它的页面。",
+          "no_answer": "没有找到能回答它的页面。"
+        },
+        "choose": {
+          "title": "他们选了谁？",
+          "headline": "{tries, number} 次尝试中有 {count, number} 次选了您。",
+          "none": "{tries, number} 次尝试中没有一次选您。",
+          "nobody": "谁都没选",
+          "by": "哪些智能体选了您？",
+          "own": "您：{tries, number} 次中 {count, number} 次",
+          "nextTitle": "面对同样的提示词，客户会怎么做？",
+          "next": "客户阅读 AI 的回答后做选择。智能体会打开您的页面并核对条件。",
+          "look": "查看客户"
+        },
+        "inform": {
+          "title": "流量可能流向哪里？",
+          "headline": "{tries, number} 次尝试中有 {count, number} 次以您为来源。",
+          "none": "{tries, number} 次尝试中没有一次以您为来源。",
+          "nobody": "没有来源",
+          "by": "哪些智能体把您当作来源？",
+          "own": "您：{tries, number} 次中 {count, number} 次",
+          "nextTitle": "实际来了多少人？",
+          "next": "“AI 流量”显示从 AI 来到您网站的访问。",
+          "look": "查看流量",
+          "note": "每次尝试只计它用得最多的一个网站。这不是访问量：Google 显示 AI 摘要时，只有 1% 的访问点击了其中的链接（Pew，美国，2025 年 3 月）。"
+        },
+        "types": {
+          "own": "您的网站",
+          "rival": "竞争对手",
+          "company": "公司",
+          "guide": "指南",
+          "video": "视频",
+          "forum": "论坛",
+          "list": "列表",
+          "other": "其他网站"
+        },
+        "names": {
+          "title": "谁的名字会被记住？",
+          "help": "大多数人读完回答，不点任何链接。留在记忆里的是回答中出现的名字。",
+          "headline": "100 个回答中有 {count, number} 个提到您，其中 {recommended, number} 个推荐您。",
+          "none": "没有回答提到您。",
+          "recommended": "被推荐",
+          "named": "被提到",
+          "link": "只有链接",
+          "linkOnly": "{count, plural, other {# 个回答用了您的页面，却没有写出您的名字。读者可能注意不到您。}}"
+        },
+        "later": {
+          "title": "他们之后会搜索您吗？",
+          "intro": "有一部分人会。流量可能来自之后对您名字的搜索，而不是回答本身。每 1,000 位读者中：",
+          "recommended": "被推荐的品牌",
+          "named": "只被提到的品牌",
+          "searched": "多出的名字搜索人数",
+          "visited": "多出的网站访问人数",
+          "note": "这是 2026 年一项针对两个英语市场的研究的平均值，不是您的结果。它考察回答之后的 7 天，尚未经其他研究者评审。",
+          "check": "您也是这样吗？请在 Search Console 中查看对您名字的搜索。",
+          "study": "查看研究"
+        },
+        "way": {
+          "title": "您在哪一步被淘汰？",
+          "help": "每一步之后还剩多少次尝试。",
+          "all": "全部尝试",
+          "steps": {
+            "both": {
+              "search": "找到您",
+              "page": "打开您的页面"
+            },
+            "choose": {
+              "conditions": "找到所需内容",
+              "choice": "选了您"
+            },
+            "inform": {
+              "conditions": "找到答案",
+              "choice": "最多用了您"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, other {有 # 次搜索没有显示您。}}",
+              "page": "{count, plural, other {有 # 次没有打开您的页面。}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, other {有 # 次您的页面不符合条件。}}",
+              "choice": "{count, plural, other {有 # 次另一家公司更合适。}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, other {有 # 次您的页面没有给出答案。}}",
+              "choice": "{count, plural, other {有 # 次更多地用了其他网站。}}"
+            }
+          },
+          "silent": "您的页面上没有找到：{facts}。",
+          "queries": "搜索内容："
+        },
+        "state": {
+          "closed": "您网站的规则不允许智能体打开此页面。",
+          "gone": "智能体尝试打开时，此页面不存在。",
+          "unread": "智能体无法打开您的页面。",
+          "audit": "查看网站审核"
+        },
+        "by": "{tries, number} 次中 {count, number} 次",
+        "facts": {
+          "title": "智能体在页面上找到了什么？",
+          "help": "没找到的信息视为没有。其他货币的价格也视为没找到。",
+          "fits": {
+            "choose": "所需内容",
+            "inform": "回答了问题"
+          },
+          "price": "价格",
+          "speed": "送达时间",
+          "slot": "最近的空闲日",
+          "place": "服务 {place}",
+          "features": "产品细节",
+          "rating": "评分",
+          "returns": "退货或保修",
+          "short": "简短答案",
+          "steps": "分步说明",
+          "expert": "写明作者",
+          "visual": "图片或视频",
+          "name": "回答中的名字",
+          "names": {
+            "part": "是答案的一部分",
+            "aside": "在答案旁边",
+            "absent": "没有"
+          },
+          "notFound": "没找到",
+          "notOpened": "无法打开",
+          "yes": "是",
+          "partly": "部分",
+          "no": "否",
+          "days": "{count, plural, =0 {当天} other {# 天}}",
+          "details": "{count, plural, other {# 项细节}}",
+          "stars": "{rating} 分（满分 5 分）",
+          "free": "免费"
+        },
+        "all": {
+          "title": "全部任务",
+          "help": "最少被选中的排在最前。",
+          "rival": "除您之外被选最多：{name}，{count, number} 次"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "让智能体选择您",
+            "inform": "成为来源并被记住"
+          },
+          "help": "预计改变最大的排在最前。只添加真实的内容。",
+          "add": "创建操作",
+          "addOne": "创建操作：{name}",
+          "empty": "无论在您的页面上补写什么，都不会改变这个结果。",
+          "older": "此结果由旧版本生成。请重新模拟该任务，查看需要改什么。",
+          "see": "查看建议",
+          "together": "单独做不会有变化，与这里的其他项一起做才有帮助。",
+          "open": "打开操作",
+          "openOne": "打开操作：{name}",
+          "alone": "智能体会看这一点，但在您的页面上没有找到。仅写上这一点几乎不会改变此结果。"
+        },
+        "changes": {
+          "open": "让智能体能打开您的页面",
+          "found": "针对搜索“{query}”的页面",
+          "name": "回答本身中的您的名字或产品",
+          "fits": {
+            "choose": "说明您正好提供这个",
+            "inform": "问题的答案"
+          },
+          "price": "价格",
+          "speed": "送达时间",
+          "slot": "最近的空闲日",
+          "place": "说明您服务 {place}",
+          "features": "产品细节",
+          "rating": "评分和评论",
+          "returns": "退货或保修条款",
+          "short": "开头几行的简短答案",
+          "steps": "按顺序的步骤",
+          "expert": "作者及其经验",
+          "visual": "图片或视频"
+        },
+        "why": {
+          "name": "页面可能被使用，却没有写出您的名字。",
+          "missing": "智能体在您的页面上没有找到它。"
+        },
+        "sites": {
+          "title": "出现在这些网站上",
+          "help": "智能体回答此问题时用得最多的网站。",
+          "count": "{tries, number} 次尝试中有 {count, number} 次为来源"
+        },
+        "audit": {
+          "title": "智能体能打开您的页面吗？",
+          "text": "网站审核会检查 AI 机器人能否打开并读取您的页面。"
+        },
+        "whatIf": {
+          "title": "如果改进了会怎样？",
+          "help": "勾选您会改的内容。同样的尝试会重做，只改变您勾选的部分。",
+          "choose": "选了您（共 {tries, number} 次尝试）",
+          "inform": "以您为来源（共 {tries, number} 次尝试）",
+          "named": "提到您的回答",
+          "estimate": "这是估计，不是承诺。不会进行新的搜索，您的额度也不变。",
+          "price": "如果您的价格符合预算（{budget}）",
+          "priceToday": "您目前的价格：{price}。只是试算，不是建议。"
+        },
+        "file": {
+          "hint": "每个任务、每个页面上找到的内容以及建议。",
+          "kind": "种类",
+          "conditions": "条件",
+          "rival": "除您之外被选最多",
+          "rivalTries": "选它的尝试次数",
+          "name": "公司或网站",
+          "type": "类型",
+          "page": "页面",
+          "pages": "页面列表",
+          "tries": "选它的尝试次数",
+          "what": "要做什么",
+          "why": "原因",
+          "effect": "预计效果"
+        },
+        "map": {
+          "headline": "您在“{step}”这一步被淘汰得最多。",
+          "noLoss": "您没有在任何一次尝试中被淘汰。",
+          "title": "智能体的旅程",
+          "help": "每一步之后，各公司还留在多少次尝试中。选择一个智能体，只看它的尝试。",
+          "filter": "智能体",
+          "all": "所有智能体",
+          "most": "最大损失",
+          "none": "您在这一步没有损失。",
+          "notHere": "您没有走到这一步。",
+          "see": "查看路径",
+          "seeOne": "查看路径：{name}",
+          "steps": {
+            "both": {
+              "search": "搜索",
+              "page": "页面"
+            },
+            "choose": {
+              "conditions": "条件",
+              "choice": "选择"
+            },
+            "inform": {
+              "conditions": "答案",
+              "choice": "来源"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "找到了谁？",
+              "page": "打开了谁的页面？"
+            },
+            "choose": {
+              "conditions": "谁符合条件？",
+              "choice": "选了谁？"
+            },
+            "inform": {
+              "conditions": "谁有答案？",
+              "choice": "用得最多的是谁？"
+            }
+          },
+          "end": {
+            "choose": "智能体到此为止。没有购买任何东西，也没有提交表单。",
+            "inform": "智能体到此为止，并根据读到的内容写出了回答。"
+          },
+          "after": {
+            "title": "回答之后",
+            "help": "旅程不一定以回答结束。只有第一步来自您的模拟。",
+            "sees": "在回答中看到您的名字",
+            "remembers": "记住您的名字",
+            "remembersText": "回答推荐您时更常见。",
+            "searches": "搜索您的名字",
+            "searchesText": "可在 Search Console 中查看。",
+            "visits": "访问您的网站",
+            "visitsText": "可在 Google Analytics 中查看。"
+          },
+          "try": {
+            "title": "逐步查看一次尝试",
+            "pick": "在上方选择一个智能体，查看它打开了哪些页面以及为什么这样决定。",
+            "help": "该智能体的尝试之一，也是最能说明问题的一次。其他尝试的结果可能不同。",
+            "searched": "进行了搜索",
+            "openedOwn": "打开了您的页面",
+            "opened": "打开了此页面：{name}",
+            "notOpened": "没有打开您的页面",
+            "notFound": "搜索结果中没有您。",
+            "below": "您在搜索结果中，但位置靠后。",
+            "silent": "被淘汰。页面上没有找到：{facts}。",
+            "unfit": "被淘汰。不符合该智能体的条件。",
+            "noAnswer": "此页面上没有找到答案。",
+            "choose": {
+              "own": "选择了您",
+              "other": "选择了：{name}",
+              "nobody": "谁也没选",
+              "nobodyWhy": "没有页面符合它的条件。"
+            },
+            "inform": {
+              "own": "用得最多的是您的页面",
+              "other": "用得最多的是此页面：{name}",
+              "nobody": "没有使用任何页面",
+              "nobodyWhy": "没有找到包含答案的页面。"
+            },
+            "first": "这是第一个合适的页面，其余的没有看。",
+            "best": "在比较过的页面中，这个最合适。",
+            "names": {
+              "recommended": "回答推荐了您。",
+              "named": "回答提到了您的名字。",
+              "link": "回答链接到您，但没有写出您的名字。"
+            }
+          }
+        },
+        "unmet": {
+          "price": "您的价格是 {price}，预算是 {budget}。",
+          "speed": "您的页面写的是 {days}，任务最多允许 {most}。",
+          "place": "您的页面说明不服务 {place}。"
+        }
+      },
+      "page": {
+        "tab": "页面",
+        "which": "页面",
+        "based": "{count, plural, other {# 个 Prompt，均取最新结果}}",
+        "average": "平均 100 次尝试中有 {count, number} 次选择了您。",
+        "noAverage": "此页面的购买类 Prompt 尚无结果，因此没有平均值。",
+        "winner": "{total, number} 项任务中，{name} 有 {count, number} 项胜过您，次数最多。",
+        "questions": "只为了解信息的问题不计入平均值。",
+        "gain": {
+          "title": "您能从此页面获得什么？",
+          "help": "来自您自己的 Google Analytics 数据。",
+          "today": "目前，最近 30 天",
+          "visits": "{count, plural, other {# 次 AI 访问}}",
+          "sales": "{count, plural, other {# 笔销售}}",
+          "keyEvents": "{count, plural, other {# 个关键事件}}",
+          "real": "实际发生的结果。",
+          "moreSales": "每月可能增加的销售",
+          "moreKeyEvents": "每月可能增加的关键事件",
+          "estimate": "前提是您采纳我们的建议。这是估算，不是承诺。",
+          "howSales": "假设被选择的次数从 {from, number} 升至 {to, number}，且其中一半到全部的增幅体现在您的访问中。按此页面自身的转化率和平均订单金额计算。",
+          "howKeyEvents": "假设被选择的次数从 {from, number} 升至 {to, number}，且其中一半到全部的增幅体现在您的访问中。按此页面自身的关键事件率计算。",
+          "few": "目前依据的数据很少，仅供粗略参考。",
+          "rise": "采纳我们的建议后，被选择的次数从 {from, number} 升至 {to, number}。",
+          "connectText": "连接 Google Analytics，看看这能为您带来什么。",
+          "connect": "连接 Analytics",
+          "failed": "无法读取您的 Google Analytics 数据。请稍后再试。",
+          "none": {
+            "older": "部分结果来自旧版本。请重新模拟这些 Prompt，查看您能获得什么。",
+            "notChosen": "他们还没有选择您，因此没有可用于计算范围的依据。请先从建议开始。",
+            "noRise": "我们没有找到能让您更多被选择的建议。",
+            "noSales": "这段时间 AI 访问没有在此页面带来成果，因此不给出范围。",
+            "small": "增幅太小，无法给出范围。",
+            "noRiseLearn": "以下建议有助于只想了解信息的问题，而不会让您更常被选中。"
+          }
+        },
+        "lose": {
+          "title": "您在哪些 Prompt 上落后？",
+          "help": "别人比您更常被选中的 Prompt。最弱的排在最前。"
+        },
+        "first": {
+          "title": "为此页面的 Prompt 先做这些",
+          "help": "对其所有 Prompt 帮助最大的建议。",
+          "helps": "对 {total, number} 个 Prompt 中的 {count, number} 个有帮助。",
+          "elsewhere": "智能体打开的是您的这个页面，而不是您在此查看的页面。"
+        },
+        "rest": {
+          "title": "您的其他 Prompt",
+          "help": "在这些 Prompt 中没有人领先于您，或者尚无结果。"
+        }
+      }
+    },
+    "basis": {
+      "asked": "有依据",
+      "guess": "猜测",
+      "filter": "依据",
+      "notRecorded": "来源未记录",
+      "demand": "Google 需求：{level}",
+      "noSearches": "未发现 Google 搜索",
+      "unmeasured": "Google 需求尚未测量",
+      "first": "有依据的 Prompt 排在前面。",
+      "about": "没有任何 AI 平台公开某个问题被问了多少次。因此我们看 Prompt 的来源，以及它在 Google 上的搜索热度。",
+      "cardTitle": "先看哪个结果？",
+      "askedPrompts": "有依据的 Prompt：{count} 个",
+      "guessPrompts": "猜测的 Prompt：{count} 个",
+      "askedNote": "有迹象表明有人会问。请先看这些。",
+      "guessNote": "目前没有迹象表明有人会问。可供参考。",
+      "average": {
+        "bofu": "百分比是选择您的智能体的平均值。",
+        "mofu": "百分比是将您列入候选名单的智能体的平均值。",
+        "tofu": "百分比是记得您的智能体的平均值。"
+      }
+    },
+    "questions": {
+      "title": "您知道客户在问什么吗？",
+      "help": "真实被问到的问题能带来最有用的结果。",
+      "open": "添加我的问题",
+      "cancel": "取消",
+      "hints": {
+        "site": {
+          "title": "站内搜索",
+          "ask": "访客会输入什么？"
+        },
+        "support": {
+          "title": "客服和销售消息",
+          "ask": "最常被问到什么？"
+        },
+        "google": {
+          "title": "Google 搜索",
+          "ask": "他们通过哪些词而来？"
+        }
+      },
+      "placeholder": "每行写一个问题",
+      "count": "待添加的问题：{count} 个。",
+      "fits": "您的方案还能容纳 {fits} 个。其余 {rest} 个会保存并等待空位。",
+      "known": "已在跟踪或重复：{count} 个。",
+      "tooLong": "过长而未加入：{count} 个。",
+      "over": "留待下次：{count} 个。一次最多添加 500 个。",
+      "noteAnswers": "这些问题会被跟踪。AI 回答到齐后即可模拟。",
+      "personal": "请勿填写客户姓名、电话等个人信息。",
+      "added": "已开始跟踪 {count} 个问题。回答到齐后即可选择。",
+      "waiting": "等待回答",
+      "noteTasks": "这些问题也会被跟踪。您可以马上把它们选为任务。",
+      "addedPicked": "已将 {count} 个问题加入列表并选中。",
+      "addedSome": "已将 {count} 个问题加入列表，并按剩余名额选中 {picked} 个。"
+    },
+    "targetPage": {
+      "card": "从页面开始",
+      "cardHint": "您给出页面，我们找出 Prompt",
+      "selected": "已选 {count, number} 个",
+      "first": "这 {total, number} 个 Prompt 中，现在可以运行 {count, number} 个。其余 {rest, number} 个会继续跟踪，您下次可以选择。",
+      "steps": {
+        "page": "给出页面",
+        "pageNote": "产品、服务或类别",
+        "promptsNote": "10、25 或 100",
+        "track": "开始跟踪",
+        "trackNote": "以您的方案容量为限",
+        "answers": "获取回答",
+        "answersNote": "然后由您启动",
+        "startNote": "仅在您确认后"
+      },
+      "page": {
+        "title": "要查看哪个页面？",
+        "help": "我们会找出想要该页面内容的人会问 AI 的问题。",
+        "address": "页面地址",
+        "read": "读取页面",
+        "reading": "正在读取…",
+        "or": "或从您的网站中选择一个。",
+        "pick": "选择页面",
+        "unread": "我们无法读取该页面，因此以它的名称和地址为准。",
+        "free": "查找 Prompt 不消耗模拟次数。",
+        "find": "查找 Prompt",
+        "finding": "正在查找 Prompt…",
+        "findingHelp": "可能需要一分钟。请停留在此页面。"
+      },
+      "picker": {
+        "title": "选择一个页面",
+        "help": "从您的网站中选择产品、类别或页面。"
+      },
+      "kinds": {
+        "product": "产品页面，已读取",
+        "category": "类别页面，已读取",
+        "page": "页面，已读取"
+      },
+      "count": {
+        "title": "要查找多少个 Prompt？",
+        "for10": "适合单个产品或服务",
+        "for25": "适合一个类别",
+        "for100": "适合大类别",
+        "recommended": "推荐",
+        "alike": "对单个页面来说，100 个问题会开始彼此相似。建议您先从 10 个开始。"
+      },
+      "prompts": {
+        "title": "{page} 的 {count, number} 个 Prompt",
+        "help": "人们真正搜索过的排在前面。取消勾选您不需要的。",
+        "fewer": "您要求 {count, number} 个。我们去掉了过于相似的。",
+        "leftOut": "您已在跟踪的 Prompt 不会列出。",
+        "asked": "有依据（{count, number}）",
+        "guess": "猜测（{count, number}）",
+        "askedHelp": "来自您的 Google 搜索或关键词列表。",
+        "guessHelp": "由 AI 根据页面撰写，供您参考。",
+        "search": "搜索词：<q>{search}</q>",
+        "showAll": "显示全部（{count, number}）"
+      },
+      "track": {
+        "title": "跟踪这些 Prompt",
+        "help": "它们会加入您跟踪的 Prompt，并定期向 AI 提问。",
+        "prompts": "将跟踪",
+        "every": "Prompt",
+        "spots": "占用的跟踪名额",
+        "noLimit": "您的方案在此没有上限。",
+        "free": "现有空位 {count, number} 个，之后剩余 {left, number} 个。",
+        "waiting": "您的方案可容纳 {fits, number} 个。其余 {rest, number} 个会保存并等待空位。",
+        "noSpot": "您的方案没有空位。请先停止跟踪部分 Prompt，或增加名额。",
+        "topic": "主题：{topic}",
+        "topicHelp": "之后您可以按该主题查看此页面的结果。",
+        "stop": "您可以随时停止跟踪。",
+        "go": "跟踪"
+      },
+      "answers": {
+        "title": "何时向 AI 提问？",
+        "help": "画像会阅读真实的 AI 回答，因此要先向 AI 提出这些 Prompt。",
+        "uses": "模拟将使用 {count, number} 个。您还剩 {left, number} 个。",
+        "short": "您可以先用剩余的 {left, number} 个开始。",
+        "later": "只有在回答到齐并由您启动模拟后才会计数。",
+        "nothing": "跟踪会开始，模拟不会开始。"
+      },
+      "done": {
+        "title": "已开始跟踪 {count, number} 个 Prompt",
+        "now": "正在向 AI 提问。回答会在几分钟内到达。",
+        "tonight": "今晚向 AI 提问。回答将于明早就绪。",
+        "next": "回答到齐后，由您启动模拟",
+        "where": "您可以在主题“{topic}”下找到它们。没有消耗模拟次数。",
+        "back": "返回我的 Prompt",
+        "agents": "立即用 AI 智能体试试",
+        "agentsHelp": "AI 智能体会自行搜索，不需要等待回答。",
+        "toAgents": "前往 AI 智能体"
+      },
+      "failed": {
+        "bad_address": "请输入页面的完整地址，例如 example.com/boots。",
+        "other_site": "此页面不在您品牌的网站上。请给出您网站的页面。",
+        "no_page": "我们不知道此页面的地址。请在上方输入。",
+        "writing_limit": "本月由 AI 撰写 Prompt 的额度已用完。下个月重新计算。",
+        "writing_off": "您的工作区已关闭 AI 撰写 Prompt。请联系我们。",
+        "none": "没有为此页面找到新的 Prompt。您可能已在跟踪它们。请换一个页面试试。"
+      }
+    },
+    "packs": {
+      "buy": "购买模拟包",
+      "growth": "升级到 Growth",
+      "left": "您的模拟包中还有 {count, number} 个，有效期至{date}。",
+      "help": "先使用本月的数量，再使用模拟包，最先到期的先用。",
+      "uses": "其中 {count, number} 个来自您的模拟包。",
+      "short": "还差 {count, number} 个。您可以购买模拟包，或先用现有的数量开始。",
+      "shortGrowth": "还差 {count, number} 个。您可以升级到 Growth，或先用现有的数量开始。",
+      "usedUp": "您已用完本月的 {limit, number} 个 Prompt。购买模拟包可立即继续，或等到{date}。",
+      "usedUpGrowth": "您已用完本月的 {limit, number} 个 Prompt。升级到 Growth 可立即继续，或等到{date}。"
+    }
+  },
   "citations": {
     "kpiTotalCitations": "总引用量",
     "kpiTotalCitationsSub": "覆盖 {results} 个已追踪的结果",
@@ -26691,6 +28464,7 @@
         "actions": "行动",
         "reports": "报告",
         "dashboards": "仪表板",
+        "simulation": "客户模拟",
         "ads": "广告",
         "chat": "聊天",
         "activity_log": "活动日志",
@@ -27480,7 +29254,7 @@
         "trackingNone": "无额外追踪",
         "brands": "{count, plural, =0 {无额外品牌} other {# 个额外品牌}}",
         "dueToday": "今日应付",
-        "dueTodayNote": "slots、额外追踪和品牌按本周期剩余时间计费，内容包按全额计费。",
+        "dueTodayNote": "slots、额外追踪和品牌按本周期剩余时间计费，包类商品按全额计费。",
         "dueTodayPacks": "一次性全额收取。",
         "dueTodayPlan": "slots、额外追踪和品牌按本周期剩余时间计费。",
         "slots": "{platform} slots",
@@ -27550,7 +29324,32 @@
         "dueTodayAmount": "今日应付：新增项目本周期剩余部分 <b>{price}</b>。",
         "dueTodayUntil": "今日应付：<b>{price}</b>，仅为到 {date} 为止的剩余天数。从 {date} 起，您按上方的{interval, select, year {年度} other {月度}}合计付款。",
         "dueTodayPacks": "今日应付：<b>{price}</b>，一次性全额收取。",
-        "dueTodayMixed": "今日应付：<b>{price}</b>，套餐新增项目按本周期剩余时间计费，内容包按全额计费。"
+        "dueTodayMixed": "今日应付：<b>{price}</b>，套餐新增项目按本周期剩余时间计费，包类商品按全额计费。"
+      },
+      "simulations": {
+        "back": "返回模拟",
+        "title": "模拟模拟包",
+        "text": "本月数量用完后可以继续。一次付款，不自动续订。",
+        "starterText": "模拟包在 Growth 和代理商套餐中购买。",
+        "info": "如何计算一次模拟",
+        "infoText": "一个 Prompt 模拟一次计为一次，无论涉及多少个 AI 平台。对于 AI 智能体，一个任务计为一次。没有结果的不计。您的所有品牌共用此数量。",
+        "month": "本月套餐剩余",
+        "monthNote": "{plan} · {date}重新开始",
+        "packs": "模拟包剩余",
+        "packsNote": "最早到期：{date}",
+        "none": "还没有模拟包",
+        "size": "{count, number} 次模拟",
+        "each": "每次 {price}",
+        "fewer": "减少一个 {count, number} 次模拟包",
+        "more": "增加一个 {count, number} 次模拟包",
+        "growthTitle": "Growth 每月 {count, number} 次模拟",
+        "growthText": "不够时可以添加模拟包。",
+        "growthGo": "升级到 Growth",
+        "lineSub": "一次付款 · 12 个月有效",
+        "counted": "{count, number} 次模拟 × {times, number}",
+        "added": "已购买 {count, number} 次模拟",
+        "note": "付款确认后即可使用，有效期 12 个月。",
+        "label": "模拟包数量"
       }
     },
     "cancelsOn": "订阅将于 {date} 结束",
@@ -31826,6 +33625,7 @@
         "pitch_project": "请先将提案项目转换为品牌。",
         "busy_tracking": "此品牌的跟踪正在运行，请在完成后重试。",
         "busy_jobs": "正在为此品牌撰写 Prompt 或内容，请在完成后重试。",
+        "busy_simulation": "正在为此品牌运行客户模拟，请在完成后重试。",
         "invalid_email": "请输入有效的邮箱地址。",
         "already_invited": "此地址已有待接受的邀请。",
         "has_members": "此账户中已有成员，其他人由该成员邀请。",
@@ -31855,7 +33655,8 @@
         "contents": "撰写或优化的内容",
         "audits": "页面审计",
         "chatQuestions": "聊天提问",
-        "aiUsd": "AI 费用上限（$）"
+        "aiUsd": "AI 费用上限（$）",
+        "simulatedPrompts": "模拟的 Prompt"
       },
       "open": {
         "exports": "数据下载和导出",
@@ -31875,7 +33676,8 @@
       "openedOn": "客户于{date}打开。",
       "notOpened": "从客户首次登录开始计算。",
       "invalidDays": "请输入不超过 {max, number} 的整数天数；留空表示不限期。",
-      "daysOver": "这些天数已经过去。请增加天数，或留空表示不限期。"
+      "daysOver": "这些天数已经过去。请增加天数，或留空表示不限期。",
+      "simulationAfter": "试用的模拟额度随试用结束。之后该账户仅有一次 {count, number} 个试用额度。如需按月提供，请在“模拟的 Prompt”中选择“付费”。"
     },
     "log": {
       "accessChanged": "账户权限已从{from}改为{to}",
@@ -31911,6 +33713,12 @@
       "planDefault": "方案默认值",
       "offerChanged": "提供的套餐改为 {plans}",
       "offerNone": "已移除提供的套餐",
+      "simulationChanged": "已将每月可模拟的 Prompt 从{from, plural, =-1 {方案默认} other {{from, number}}}更改为{to, plural, =-1 {方案默认} other {{to, number}}}",
+      "simulationClosed": "已关闭客户模拟",
+      "simulationPaying": "已开通客户模拟（付费）：每月 {count, number} 个 Prompt",
+      "simulationFree": "已免费开通客户模拟至 {date}：共 {count, number} 个 Prompt",
+      "simulationTry": "客户模拟：一次性提供 {count, number} 个试用提示词",
+      "simulationDeal": "客户模拟已恢复为已付款协议中的数量：{count, plural, =0 {不包含} other {每月 {count, number} 个 Prompt}}",
       "memberInvited": "已邀请管理员",
       "memberRemoved": "已将 {person} 从账户中移除"
     },
@@ -31931,8 +33739,49 @@
         "monthlyUsd": "月费（$）",
         "yearlyUsd": "年费，预付（$）",
         "prompts": "Prompt",
-        "brands": "品牌"
-      }
+        "brands": "品牌",
+        "simulatedPrompts": "每月模拟的 Prompt"
+      },
+      "missingSimulated": "请输入协议中每月可模拟的 Prompt 数量。0 表示不包含。",
+      "simulatedHint": "模拟的 Prompt：0 表示协议不包含客户模拟。",
+      "withoutSimulated": "此协议未说明可模拟多少个 Prompt。如果按现状购买，在您设置数量之前，该账户可一次性试用 {count, number} 个。"
+    },
+    "requestsLink": "请求",
+    "requestsOpen": "请求（{count}）",
+    "simulation": {
+      "title": "模拟的 Prompt",
+      "description": "此账户可模拟的 Prompt 数量，由其品牌共用，不计入 AI 用量。",
+      "used": "本月已使用 {used, number} / {limit, number} 个 · {date} 重新计数 · 我们的成本 {cost}",
+      "monthly": "每月",
+      "planDefault": "方案：{count, number}",
+      "save": "保存",
+      "saved": "已保存。",
+      "invalid": "请输入不超过 {max, number} 的整数。",
+      "note": "适用于所有方案，可多于或少于方案的数量。留空则使用方案的数量。",
+      "usedOnce": "已使用 {used, number} / {limit, number} 个 · 不重新计数 · 我们的成本 {cost}",
+      "isClosed": "已关闭：此账户无法使用客户模拟。",
+      "freeUntil": "免费，开放至 {date}",
+      "freeEnded": "免费天数已于 {date} 结束，现已关闭。",
+      "terms": "此账户使用 Ansvisor 的方式",
+      "term": {
+        "deal": "{count, plural, =0 {协议：不包含} other {协议：每月 {count, number} 个}}",
+        "try": "试用 {count, number} 个",
+        "paying": "付费",
+        "free": "免费：14 天",
+        "closed": "关闭",
+        "trial": "试用额度：{count, number}"
+      },
+      "inAll": "总计",
+      "noteTrial": "试用中：该数量适用于整个试用期，而非每月。留空则为 {count, number}。",
+      "noteClosed": "结果会保留，重新开通后即可查看。",
+      "notePaying": "适用于按发票或合同付款的客户。数量每月重新计算。",
+      "noteFree": "14 天从保存时开始，数量适用于整个期间，之后会自动关闭。",
+      "noteFreeOn": "该数量适用于全部 14 天，修改不会改变结束日期。",
+      "noteTry": "共 {count, number} 个提示词，仅一次，不按月重新计算。之后需要付费方案。如果此客户按发票付款，请选择“付费”。",
+      "notInDeal": "已付款的协议不包含客户模拟，因此已关闭。",
+      "dealWithout": "已付款的协议未说明可模拟多少个 Prompt。请选择“付费”并输入数量。",
+      "noteDeal": "已付款协议中的数量。在此选择其他选项会取代它，直到您再次选择此项。",
+      "noteRights": "来自上方的试用额度：整个试用期仅一次。在此选择其他选项会取代它，直到您再次选择此项。"
     },
     "members": {
       "title": "成员",
@@ -33943,6 +35792,7 @@
       "chat": "您想要答案，还是让它替您完成工作？",
       "portfolio": "您的所有品牌表现如何？",
       "insights": "AI 推荐您吗？频率如何？",
+      "simulation": "客户读完回答后会选择谁，为什么？",
       "prompts": "您的买家向 AI 问什么？",
       "competitors": "谁取代您被提及？",
       "traffic": "AI 访问为您带来什么？",
@@ -33993,6 +35843,9 @@
       },
       "products": {
         "see": "AI 购物回答中展示的您的产品。"
+      },
+      "simulation": {
+        "see": "阅读真实 AI 回答的虚构客户，以及他们的选择。"
       },
       "tracked": {
         "see": "我们替您向 AI 提出的问题，以及您在回答中的位置。"
@@ -37209,6 +39062,44 @@
     "forbidden": "只有管理员和经理可以更改共享视图。",
     "full": "这里最多可保留 {count} 个视图。请先删除一个再保存。",
     "failed": "未能保存。请重试。"
+  },
+  "staffRequests": {
+    "accountsLink": "账户",
+    "title": "请求",
+    "description": "想购买超出方案额度的客户。",
+    "views": {
+      "label": "显示的请求",
+      "open": "待处理",
+      "done": "已完成"
+    },
+    "noneOpen": "没有待处理的请求。",
+    "noneDone": "这里还没有内容。",
+    "brand": "品牌：",
+    "notEmailed": "邮件未发出",
+    "doneBy": "完成人：{email}",
+    "markDone": "完成",
+    "reopen": "重新打开",
+    "failed": "无法保存，请重试。",
+    "wants": {
+      "simulation_questions": {
+        "month": "想要每月 {amount} 个模拟问题",
+        "year": "想要每年 {amount} 个模拟问题"
+      }
+    },
+    "recipients": {
+      "title": "谁会收到邮件？",
+      "text": "每个新请求都会发送到这些地址，包含账户、品牌、联系人和需求。",
+      "label": "添加地址",
+      "add": "添加",
+      "remove": "移除 {email}",
+      "hint": "仅限以 {first} 或 {second} 结尾的地址。",
+      "refused": {
+        "address": "请使用以 @ansvisor.com 或 @empler.ai 结尾的地址。",
+        "full": "列表最多可包含 20 个地址。",
+        "last": "至少要保留一个地址。",
+        "failed": "无法保存，请重试。"
+      }
+    }
   },
   "creators": {
     "title": "达人",

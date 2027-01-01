@@ -719,5 +719,29 @@
     "button": "Ansvisor'ı aç",
     "open": "Ansvisor'ı aç",
     "why": "Bu e-postayı siz ya da ekibiniz bu pitch projesini başlattığı için alıyorsunuz."
+  },
+  "purchaseRequest": {
+    "subject": "{account}: {what} istiyor",
+    "title": "Bir müşteri daha fazla satın almak istiyor",
+    "account": "Hesap",
+    "brand": "Marka",
+    "person": "Kişi",
+    "request": "İstediği",
+    "note": "Not",
+    "open": "İstekleri aç",
+    "reply": "Bu e-postayı yanıtlarsanız cevabınız doğrudan bu kişiye gider.",
+    "wants": {
+      "simulation_questions": {
+        "month": "ayda {amount} simülasyon sorusu",
+        "year": "yılda {amount} simülasyon sorusu"
+      }
+    }
+  },
+  "simulationStopped": {
+    "title": "AI anahtarınızla çalışan bir müşteri simülasyonu durdu",
+    "limit": "Aylık harcama sınırınıza geldi.",
+    "body": "{workspace} çalışma alanındaki simülasyon orada durdu. Bu ayki promptlarınızdan hiçbirini kullanmadı, Ansvisor'ın modeline de geçmedik.",
+    "fix": "Okunanlar saklandı: sorunu giderince yeniden başlatın, kaldığı yerden devam eder.",
+    "button": "Simülasyonu aç"
   }
 }

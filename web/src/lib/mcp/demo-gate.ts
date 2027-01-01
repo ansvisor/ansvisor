@@ -67,6 +67,8 @@ export const WRITE_TOOL_BRANDS: Record<string, BrandOf> = {
   generate_content_brief: brandOfRow('content_opportunities', 'opportunity_id'),
   update_opportunity_status: brandOfRow('content_opportunities', 'opportunity_id'),
   run_site_audit: async (args) => idIn(args, 'brand_id'),
+  run_simulation: async (args) => idIn(args, 'brand_id'),
+  run_ai_agents: async (args) => idIn(args, 'brand_id'),
   update_task_status: async (args) =>
     columnOf(
       'actions',

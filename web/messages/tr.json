@@ -651,7 +651,8 @@
       "see": "Planı görün",
       "trial": "Deneme",
       "change": "Planınızı değiştirmek için bize yazın.",
-      "pending": "Ödemeniz onaylanıyor. Stripe onaylar onaylamaz planınız açılır."
+      "pending": "Ödemeniz onaylanıyor. Stripe onaylar onaylamaz planınız açılır.",
+      "simulatedPrompts": "Ayda {count, number} prompt simülasyonu"
     },
     "trial": {
       "text": "Bu çalışmayı Ansvisor ekibi sizin için hazırladı.",
@@ -669,7 +670,8 @@
         "contentSuggestions": "İçerik önerisi",
         "contents": "İçerik yazma ve optimizasyon",
         "audits": "Sayfa denetimi",
-        "chatQuestions": "Chat sorusu"
+        "chatQuestions": "Chat sorusu",
+        "simulatedPrompts": "Prompt simülasyonu"
       }
     }
   },
@@ -911,6 +913,10 @@
       "faqs": "SSS'leri değiştirmek için bir plan gerekir",
       "writeNotes": "Not yazmak bir plan gerektirir",
       "setGoal": "Hedef koymak bir plan gerektirir",
+      "startSimulation": "Simülasyon başlatmak için plan gerekir",
+      "changeCustomers": "Müşterileri değiştirmek için plan gerekir",
+      "askForMore": "Daha fazlasını istemek için plan gerekir",
+      "saveTry": "Deneme kaydetmek için plan gerekir",
       "followCreators": "Influencer takibi için plan gerekiyor"
     },
     "plans": {
@@ -1317,6 +1323,7 @@
     "chatSetUp": "Kurulum",
     "actionCenter": "Aksiyon Merkezi",
     "insights": "Görünürlük",
+    "simulation": "Müşteri Simülasyonu",
     "traffic": "AI Trafik ve Gelir",
     "ads": "Reklamlar",
     "dashboards": "Dashboard'lar",
@@ -6380,6 +6387,38 @@
     "agentPlan": {
       "name": "Günün ajan planını oku",
       "step": "Günün ajan planı okundu"
+    },
+    "simulationResults": {
+      "name": "Simülasyon sonuçlarını oku",
+      "step": "Simülasyon sonuçları okundu"
+    },
+    "simulatedPrompts": {
+      "name": "Simüle edilen promptları oku",
+      "step": "Simüle edilen promptlar okundu"
+    },
+    "wayIntoAnswers": {
+      "name": "Yanıtlara girme yolunu oku",
+      "step": "Yanıtlara girme yolu okundu"
+    },
+    "journeyMap": {
+      "name": "Yolculuk haritalarını oku",
+      "step": "Yolculuk haritası okundu"
+    },
+    "startSimulation": {
+      "name": "Müşteri simülasyonu başlat",
+      "step": "Müşteri simülasyonu başlatıldı"
+    },
+    "agentResults": {
+      "name": "AI agentların sonuçlarını oku",
+      "step": "AI agentların sonuçları okundu"
+    },
+    "agentTask": {
+      "name": "AI agentların bir görevini oku",
+      "step": "AI agentların görevi okundu"
+    },
+    "startAiAgents": {
+      "name": "AI agent simülasyonu başlat",
+      "step": "AI agent simülasyonu başlatıldı"
     }
   },
   "agentic": {
@@ -6927,7 +6966,13 @@
       "siteAuditUnknown": "{count, plural, one {Bu ayın denetimlerinden # tanesini kullanır} other {Bu ayın denetimlerinden # tanesini kullanır}}",
       "images": "{count, plural, one {# görsel} other {# görsel}} · {model}",
       "imagesShare": "{count, plural, one {# görsel} other {# görsel}} · {model} · aylık AI limitinizin yaklaşık %{percent}'i",
-      "imagesOwnKey": "{count, plural, one {# görsel} other {# görsel}} · {model} · kendi anahtarınızla"
+      "imagesOwnKey": "{count, plural, one {# görsel} other {# görsel}} · {model} · kendi anahtarınızla",
+      "simulation": "{count} prompt hakkı kullanır, {left} kaldı",
+      "simulationOver": "{count} prompt hakkı gerekiyor, {left} kaldı: başlatılamıyor",
+      "simulationUnknown": "Simülasyon hakkınızdan {count} prompt kullanır",
+      "simulationClosed": "Müşteri Simülasyonu bu hesapta açık değil: başlatılamıyor",
+      "simulationEnded": "Bu hesabın ücretsiz günleri bitti: başlatılamıyor",
+      "simulationUsedUp": "Ücretsiz promptlar kullanıldı. Devam etmek için ücretli bir plan gerekiyor: başlatılamıyor"
     },
     "images": {
       "question": "Hangi görsel modelini kullanmalıyım?",
@@ -8220,7 +8265,9 @@
         "planWorking": "{count} hâlâ çalışıyor",
         "planNotStarted": "{count} başlatılmadı",
         "planNone": "Hiçbir ajan başlatılmadı",
-        "openSummary": "Özeti aç"
+        "openSummary": "Özeti aç",
+        "simulationStopped": "AI anahtarınızla çalışan bir müşteri simülasyonu durdu",
+        "simulationLimit": "Aylık harcama sınırınıza geldi."
       },
       "outside": {
         "title": "Şuraya gönder: {to}",
@@ -9078,7 +9125,8 @@
         "skills": "Yetenekler",
         "memory": "Hafıza",
         "agents": "Temsilciler",
-        "ads": "Reklamlar"
+        "ads": "Reklamlar",
+        "simulation": "Müşteri Simülasyonu"
       }
     }
   },
@@ -9162,7 +9210,9 @@
       "outsideEmailSent": "Çalışma alanı dışındaki {to} adresine “{title}” gönderildi",
       "outsideEmailCancelled": "{to} adresine gönderilecek “{title}” e-postası iptal edildi",
       "adDrafts": "Reklam taslakları kaydedildi",
-      "operatorPlan": "Bugünün yapay zeka ajanlarını başlatıldı: {started} başlatıldı, {skipped} atlandı"
+      "operatorPlan": "Bugünün yapay zeka ajanlarını başlatıldı: {started} başlatıldı, {skipped} atlandı",
+      "startSimulation": "Müşteri simülasyonu başlatıldı",
+      "startAiAgents": "Bir AI agent simülasyonu başlatıldı"
     },
     "undo": {
       "ok": "Geri alındı.",
@@ -15436,7 +15486,8 @@
           "optimizeGiven": {
             "title": "{page} sayfasını optimize edin",
             "reason": "İçerik planınızın seçtiği sayfa",
-            "reasonCited": "Yapay zeka motorlarının bu prompt için atıfta bulunduğu sayfa"
+            "reasonCited": "Yapay zeka motorlarının bu prompt için atıfta bulunduğu sayfa",
+            "reasonFits": "Bu prompta uyan bir sayfanız"
           },
           "optimizeInstead": {
             "title": "Bunun yerine {page} sayfasını optimize edin",
@@ -23941,6 +23992,1728 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# rakip eklenemedi. Kalan önerileri tekrar deneyebilirsiniz.} other {# rakip eklenemedi. Kalan önerileri tekrar deneyebilirsiniz.}}",
     "missingCompetitorWebsite": "AI'dan rakip önermesini istemeden önce bu markaya bir web sitesi ekleyin."
   },
+  "simulation": {
+    "title": "Müşteri Simülasyonu",
+    "subtitle": "Promptları seçin, agentlar AI yanıtlarını okusun. Kimi seçtiklerini görün, eksiği tamamlayın.",
+    "loadFailed": "Simülasyon şu anda okunamıyor.",
+    "retry": "Tekrar dene",
+    "managersOnly": "Simülasyonu bir admin veya yönetici başlatabilir.",
+    "noPrompts": "Simülasyon, takip ettiğiniz promptlara verilen AI yanıtlarını okur. Önce birkaç prompt takip edin.",
+    "noAnswers": "Promptlarınızın son 7 günde henüz AI yanıtı yok. İlk yanıtlar gelince simülasyonu başlatabilirsiniz.",
+    "addPrompts": "Prompt ekle",
+    "standing": {
+      "missedSome": "{total} AI platformunun {count} tanesinde rakip anılıyor, siz anılmıyorsunuz",
+      "missedAll": "Rakip anılıyor, siz anılmıyorsunuz",
+      "named": "Yanıtlarda adınız geçiyor",
+      "namedSome": "Bazı platformlarda adınız geçiyor",
+      "nobody": "Ne siz ne de bir rakip anılıyor",
+      "none": "Henüz yanıt yok"
+    },
+    "filters": {
+      "search": "Promptlarda ara",
+      "all": "Tümü",
+      "opportunity": "Durumunuz",
+      "missed": "Rakip anılıyor, siz anılmıyorsunuz",
+      "named": "Adınız geçiyor",
+      "topic": "Konu",
+      "stage": "Aşama",
+      "stages": {
+        "learn": "Öğrenme (TOFU)",
+        "compare": "Karşılaştırma (MOFU)",
+        "choose": "Seçme (BOFU)"
+      },
+      "country": "Ülke",
+      "tag": "Etiket"
+    },
+    "platforms": {
+      "title": "Hangi yapay zekâların yanıtları okunsun?",
+      "help": "Takip ettiğiniz AI platformları."
+    },
+    "summary": "<b>{customers, number} agent</b>, <b>{prompts, plural, one {# promptun} other {# promptun}}</b> yanıtlarını okuyacak.",
+    "pickPlatform": "Başlamak için en az bir AI platformu seçin.",
+    "start": "Başlat",
+    "starting": "Başlatılıyor…",
+    "startFailed": {
+      "running": "Bu marka için zaten bir simülasyon sürüyor. Görmek için sayfayı yenileyin.",
+      "invalid": "Seçtiğiniz bir prompt, platform veya persona artık yok. Sayfayı yenileyip yeniden seçin.",
+      "not_set_up": "Başlamak için en az bir prompt seçin.",
+      "limit": "Çalışma alanınızda yeterli prompt hakkı kalmadı. Ne kadar kaldığını görmek için sayfayı yenileyin.",
+      "own_key": "Kendi AI anahtarınız çalışmıyor. Kurulum › Okuyan model altında kontrol edin.",
+      "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir.",
+      "try_first": "Önce seçtiğiniz modelle 1 prompt deneyin. Sonra kalanını birlikte çalıştırabilirsiniz.",
+      "not_open": "Müşteri Simülasyonu hesabınızda açık değil. Kullanmak için bize yazın.",
+      "free_ended": "Müşteri Simülasyonu için ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor.",
+      "used_up": "Ücretsiz promptlarınızı kullandınız. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor.",
+      "no_model": "Simülasyon için okuyacak bir yapay zeka modeli gerekir, bu sunucuda kurulu bir model yok."
+    },
+    "run": {
+      "preparing": "Agentlarınız hazırlanıyor…",
+      "reading": "{total, number} yanıtın {read, number} tanesi okundu",
+      "choosing": "Agentlarınız seçim yapıyor…",
+      "progress": "Simülasyonun ilerleyişi",
+      "leave": "Bu sayfadan çıkabilirsiniz. Simülasyon sizsiz de devam eder.",
+      "failedTitle": "Son simülasyon tamamlanamadı.",
+      "failed": {
+        "provider": "Çok sayıda yanıt okunamadı. Birkaç dakika sonra tekrar deneyin: Kaldığı yerden devam eder.",
+        "no_answers": "Bu promptların son 7 günde AI yanıtı yok. Başka promptlar seçin veya bir sonraki günlük taramayı bekleyin.",
+        "no_audience": "Bu promptlar için persona oluşturamadık. Başka promptlar seçip tekrar deneyin.",
+        "stopped": "Yarıda durdu. Yeniden başlatın: Kaldığı yerden devam eder.",
+        "failed": "Bir şeyler ters gitti. Yeniden başlatın: Kaldığı yerden devam eder.",
+        "own_key": "Kendi AI anahtarınız çalışmıyor ya da seçtiğiniz modeli kullanamıyor. Kurulum › Okuyan model altında kontrol edin. Ansvisor'ın modeline geçmedik.",
+        "spending_limit": "Aylık harcama sınırınıza gelindi. Bir yönetici Kurulum › Okuyan model altında yükseltebilir; okunanlar saklandı.",
+        "busy": "Şu anda çok sayıda simülasyon çalıştığı için sıra çok uzun sürdü. Biraz sonra yeniden deneyin: okunanlar saklandı."
+      },
+      "notCounted": "Prompt hakkınızdan düşülmedi.",
+      "inLine": "Sıradasınız",
+      "inLineHint": "Şu anda çok sayıda simülasyon çalışıyor. Sıranız gelince sizinki kendiliğinden devam eder."
+    },
+    "tabs": {
+      "results": "Sonuçlar",
+      "setup": "Kurulum",
+      "customers": "Personalar",
+      "whatIf": "Ya şöyle olsaydı?",
+      "history": "Yapılanlar",
+      "map": "Yolculuk haritası",
+      "new": "Yeni simülasyon",
+      "summary": "Özet",
+      "suggestions": "Öneriler",
+      "reader": "Okuyan model"
+    },
+    "results": {
+      "none": "Henüz sonuç yok.",
+      "loadFailed": "Bu sonuç şu anda okunamıyor.",
+      "untested": "Henüz sınanmadı",
+      "notForecast": "Bu bir simülasyon, satış tahmini değil.",
+      "days": "{from} – {to} arasındaki yanıtlar.",
+      "stages": {
+        "bofu": "Seçme (BOFU)",
+        "mofu": "Karşılaştırma (MOFU)",
+        "tofu": "Öğrenme (TOFU)"
+      },
+      "stageHelpLabel": "Her aşamada ne ölçülür?",
+      "stageHelp": "Her aşamada başka şey ölçülür. Seçme: agentlar kimi seçti. Karşılaştırma: kimi kısa listesine aldı. Öğrenme: kim aklında kaldı.",
+      "bofu": {
+        "question": "Agentların kaçı sizi seçti?",
+        "who": "Kim seçildi?",
+        "you": "sizi seçti",
+        "why": "{count, plural, one {# agent} other {# agent}} sizi neden seçmedi?",
+        "headline": "{all} kararın {own} tanesinde sizi seçtiler.",
+        "none": "{all} kararın hiçbirinde sizi seçmediler."
+      },
+      "mofu": {
+        "question": "Agentların kaçı sizi kısa listesine aldı?",
+        "who": "Kim kısa listeye girdi?",
+        "you": "sizi kısa listesine aldı",
+        "why": "{count, plural, one {# agent} other {# agent}} sizi neden kısa listesine almadı?",
+        "headline": "{all} kararın {own} tanesinde kısa listeye girdiniz.",
+        "none": "{all} kararın hiçbirinde kısa listeye girmediniz."
+      },
+      "tofu": {
+        "question": "Agentların kaçının aklında kaldınız?",
+        "who": "Kim akılda kaldı?",
+        "you": "sizi aklında tuttu",
+        "why": "{count, plural, one {# agentın} other {# agentın}} aklında neden kalmadınız?",
+        "headline": "{all} kararın {own} tanesinde akılda kaldınız.",
+        "none": "{all} kararın hiçbirinde akılda kalmadınız."
+      },
+      "tableHelp": "Nedenini görmek için bir sayıya basın.",
+      "questionColumn": "Prompt",
+      "rivalColumn": "En güçlü rakip",
+      "noTopic": "Konusuz",
+      "openCell": "{question}, {platform}: {share}. Nedenini gör",
+      "rivalCell": "{name}, {platform}: {share}",
+      "noRival": "Yok",
+      "platforms": "AI platformları",
+      "several": "Bir agent birden çok marka tutabilir; toplam %100'ü geçebilir.",
+      "range": "Olası aralık: {low} – {high}",
+      "rangeHelpLabel": "Aralık nasıl hesaplanıyor?",
+      "rangeHelp": "Aynı denemeyi başka agentlarla ve kesin bilmediğimiz değerleri değiştirerek 24 kez daha yaptık. Sonuçların çoğu bu aralıkta kaldı.",
+      "outcomesTitle": "Agentlar ne yaptı?",
+      "outcomes": {
+        "own": "Sizi seçti",
+        "rival": "Rakibi seçti",
+        "asked": "AI'a yeni soru sordu",
+        "kept_looking": "Aramaya devam etti",
+        "nobody": "Kimseyi seçmedi"
+      },
+      "whyHelp": "Her agent bir kez sayılır: tercih ettiği markayla aranızdaki en büyük fark neden olarak yazılır.",
+      "otherReasons": "Diğer nedenler",
+      "mainWhy": "Diğerlerinin ana nedeni: {reason}",
+      "reasons": {
+        "absent": "Yanıtta adınız yoktu",
+        "unseen": "Sizin olduğunuz yere kadar okumadı",
+        "must": "Olmazsa olmazı sizde yok: {need}",
+        "opinion": "AI rakibi daha güçlü anlattı",
+        "unsaid": "{need}: yanıtta sizin için yazmıyor",
+        "unmet": "{need}: yanıt sizi yetersiz gösteriyor",
+        "over": "{need}: ödeyeceğinden fazla",
+        "taste": "Kişisel tercih"
+      },
+      "facts": {
+        "title": "Yanıtlar her marka için ne diyor?",
+        "help": "Yalnız AI yanıtlarından, her marka için aynı kurallarla okunur.",
+        "named": "Adının geçtiği",
+        "namedIn": "{total} yanıtın {count} tanesi",
+        "how": "Nasıl anlatılıyor",
+        "tell": {
+          "best": "En iyi seçim",
+          "recommended": "Öneriliyor",
+          "reserved": "Çekinceyle",
+          "mentioned": "Yalnız anılıyor",
+          "against": "Önerilmiyor"
+        },
+        "place": "Yanıttaki sırası",
+        "unsaid": "Yazmıyor",
+        "met": "Var",
+        "unmet": "Yok",
+        "per": {
+          "month": "Aylık {price}",
+          "year": "Yıllık {price}"
+        },
+        "otherMoney": "Başka ya da belirsiz para birimi"
+      },
+      "views": {
+        "label": "Göster",
+        "prompts": "Promptlar",
+        "topics": "Konular",
+        "personas": "Personalar",
+        "pages": "Sayfalarınız",
+        "topicsHint": "Konunun ortalaması",
+        "personasHint": "Kim sizi seçiyor?"
+      },
+      "headlineHelp": "Her agent, her AI platformundaki her prompt için bir kez karar verir.",
+      "sort": {
+        "label": "Sırala",
+        "weakest": "En zayıf önce",
+        "strongest": "En güçlü önce",
+        "name": "A’dan Z’ye"
+      },
+      "layout": {
+        "label": "Promptlar nasıl gösterilsin?",
+        "table": "Tablo",
+        "detailed": "Ayrıntılı"
+      },
+      "ownPage": "Sayfanız",
+      "pageNotUsed": "Sayfanız kullanılmadı",
+      "open": "Aç",
+      "openOne": "Aç: {name}",
+      "topicColumn": "Konu",
+      "topicWhy": "Neden siz değil?",
+      "topicWhyHelp": "Sizi seçmeyen agentlar içinde her ana nedenin payı.",
+      "topicPrompts": "Bu konudaki promptlar",
+      "personaColumn": "Persona",
+      "personaWhy": "Adınız geçerken neye takıldılar?",
+      "personaHelp": "Bütün promptların ortalamasıdır. Personanın agent sayısı azaldıkça sayısı şansla daha çok oynar.",
+      "promptAt": "Prompt {number} / {total}",
+      "page": {
+        "title": "Yanıtlardaki sayfanız",
+        "help": "Yanıtlarda ne yazdığı ve neyin eksik olduğu AI yanıtlarından, sayfanızda ne yazdığı ise sayfanızdan okunur.",
+        "unread": "Simülasyon sırasında bu sayfayı okuyamadık.",
+        "gone": "Simülasyon sırasında bu sayfa bulunamadı. Adresini kontrol edin.",
+        "cited": "{platform} bu sayfayı {total} yanıtın {count} tanesinde kaynak gösterdi",
+        "notCited": "{platform} hiçbir sayfanızı kaynak göstermedi",
+        "said": "Yanıtlarda sizin için yazanlar",
+        "unmet": "Yanıtların sizi yetersiz gösterdiği yerler",
+        "unsaid": "Yanıtlarda sizin için yazmayanlar",
+        "nothing": "Yok",
+        "notNamed": "Yanıtlarda adınız geçmiyor.",
+        "best": "Yanıtlarda bunların hepsi sizde var yazsaydı ve AI sizi önerseydi",
+        "bestHelp": "Bu bir denemedir, söz değildir: yanıtı AI yazar. Fiyat hesaba katılmaz, çünkü etkisi tutara bağlıdır.",
+        "check": "Yanıtlarda yazmayanlar sayfanızda var mı? Yoksa ve doğruysa ekleyin.",
+        "read": "Sayfanızda bunlar yazıyor mu?",
+        "readHelp": "Yukarıdaki sayfaları simülasyon çalışırken okuduk. “Sayfada yok”, sayfanın tamamını okuduk ve bulamadık demektir. “Emin değiliz” ise anlayamadık demektir; kendiniz bakın.",
+        "says": {
+          "yes": "Sayfada var",
+          "no": "Sayfada “yok” diyor",
+          "missing": "Sayfada yok",
+          "unsure": "Emin değiliz"
+        },
+        "add": "Sayfada olmayanları, doğruysa ekleyin.",
+        "clearer": "Sayfada olup yanıtlarda yazmayanları daha kolay bulunur hale getirin."
+      },
+      "readBy": "{agents} agent, {prompts} promptu {platforms} AI platformunda inceledi.",
+      "byAgents": "Bu kararları {count} farklı agent verdi.",
+      "rivalTimes": "En güçlü rakip: {name}, {times} kez.",
+      "noCountry": "Ülke yok",
+      "countryLabel": "Ülke",
+      "countryHelp": "Her ülkenin yapay zeka yanıtları farklıdır. Bu yüzden sonuçları ayrı durur, başka ülkeninkiyle ortalaması alınmaz.",
+      "empty": "Sonuç çıkmadı: {count}. Bunlar için kullanabileceğimiz yapay zeka yanıtı yoktu, bu yüzden sayılmadılar.",
+      "otherMoney": "Yapay zeka yanıtlarındaki bazı fiyatlar açıkça ülkenin kendi para biriminde değil. Çevirmiyor ve tahmin etmiyoruz; bu fiyatlar bilinmiyor sayılır.",
+      "you": "Siz",
+      "others": "Diğer rakipler",
+      "learnWhy": "Nedenini öğrenin",
+      "searchTopics": "Konularda ara",
+      "noMatch": "Sonuç bulunamadı.",
+      "showing": "{total, number} sonuçtan {count, number} tanesi görünüyor.",
+      "seeAll": "Tümünü gör",
+      "allOf": "Sonuçlar › Tümü"
+    },
+    "people": {
+      "general": "Genel",
+      "topicsLabel": "Konuya göre personalar",
+      "topicsHelp": "Her konunun personaları farklı olabilir. Kendi personası olmayan konu genel personaları kullanır.",
+      "title": "Personalarınız",
+      "titleTopic": "{topic} personaları",
+      "edited": "Düzenlendi",
+      "note": "Hepsi kurgudur. Gerçek kişileri yazmayın. Değişiklikler bir sonraki simülasyonda geçerli olur.",
+      "loadFailed": "Personalarınız şu anda okunamıyor.",
+      "edit": "Düzenle",
+      "editOne": "{name}: düzenle",
+      "remove": "Sil",
+      "removeOne": "{name}: sil",
+      "add": "Yeni persona oluştur",
+      "again": "Yeniden oluştur",
+      "againAsk": "Bu personalar silinip yenileri oluşturulsun mu?",
+      "againText": "Yaptığınız değişiklikler kaybolur. Bu personalara ihtiyaç duyan bir sonraki simülasyonu başlattığınızda yenileri oluşturulur.",
+      "removeAsk": "{name} silinsin mi?",
+      "removeText": "Payı diğer personalara dağılır.",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç",
+      "incomplete": "Bir ad yazın ve önem verdiği en az bir şey seçin.",
+      "name": "Adı",
+      "namePlaceholder": "Örneğin: Acelesi olan",
+      "description": "Ne arıyor?",
+      "share": "Her 100 agenttan kaçı böyle?",
+      "needs": "Neye ne kadar önem veriyor?",
+      "matters": {
+        "none": "Hiç",
+        "little": "Az",
+        "some": "Oldukça",
+        "lot": "Çok"
+      },
+      "must": "Olmazsa olmazı ne?",
+      "mustNone": "Yok",
+      "decide": "Nasıl karar veriyor?",
+      "reads": {
+        "label": "Yanıtın ne kadarını okuyor?",
+        "skims": "Başını",
+        "reads": "Çoğunu",
+        "studies": "Tamamını"
+      },
+      "trusts": {
+        "label": "AI'ın görüşüne ne kadar güveniyor?",
+        "low": "Az",
+        "medium": "Biraz",
+        "high": "Çok"
+      },
+      "convinced": {
+        "label": "Ne kadar kolay karar veriyor?",
+        "easily": "Kolay",
+        "normally": "Normal",
+        "hardly": "Zor"
+      },
+      "spends": {
+        "label": "Ne kadar harcıyor?",
+        "little": "Az",
+        "average": "Ortalama",
+        "more": "Çok",
+        "any": "Fark etmez"
+      },
+      "budget": {
+        "once": "En fazla ödeyeceği tutar ({currency})",
+        "month": "Ayda en fazla ödeyeceği tutar ({currency})",
+        "year": "Yılda en fazla ödeyeceği tutar ({currency})",
+        "hint": "Boş bırakırsanız yanıtlardaki fiyatlardan biz hesaplarız.",
+        "each": "Her tutar yalnızca o para biriminin kullanıldığı ülkelerde geçerlidir. Tutarları çevirmeyiz.",
+        "add": "{currency} ekle"
+      },
+      "failed": {
+        "changed": "Bu personaları bu arada başka biri değiştirdi. Sayfayı yenileyip yeniden deneyin.",
+        "invalid": "Personalar bu haliyle kaydedilemiyor. Adlarını ve neye önem verdiklerini kontrol edin.",
+        "not_found": "Bu personalar artık yok. Sayfayı yenileyin."
+      }
+    },
+    "whatIf": {
+      "title": "Ya şöyle olsaydı?",
+      "help": "Aynı agentlar aynı yanıtları yeniden okur, yalnızca işaretledikleriniz değişir. Yani fark yalnızca onlardan gelir.",
+      "intro": "AI yanıtları sizin için ne deseydi? İşaretleyin.",
+      "options": {
+        "name": "Yanıtlarda adınız geçiyor",
+        "recommend": "AI sizi öneriyor",
+        "first": "İlk sırada anılıyorsunuz",
+        "need": "Yanıtlarda sizin için bu yazıyor: {need}"
+      },
+      "price": {
+        "once": "Yanıtlarda fiyatınız yazıyor ({currency})",
+        "month": "Yanıtlarda aylık fiyatınız yazıyor ({currency})",
+        "year": "Yanıtlarda yıllık fiyatınız yazıyor ({currency})"
+      },
+      "effect": "{count, plural, one {{number} agent} other {{number} agent}}",
+      "noEffect": "Etkisi yok",
+      "all": "Hepsini işaretle",
+      "reset": "Temizle",
+      "now": "Şimdi",
+      "then": "İşaretledikleriniz olsaydı",
+      "fromTo": "{from} → {to}",
+      "pick": "Ne değişeceğini görmek için birini ya da birkaçını işaretleyin.",
+      "tryTogether": "Hiçbiri tek başına pek etki etmiyor. Birkaçını birlikte işaretleyin.",
+      "verdict": {
+        "clear": "Fark belirgin.",
+        "unsure": "Fark var ama şans da olabilir.",
+        "none": "Bu, size daha fazla agent kazandırmazdı."
+      },
+      "failed": "Şu anda hesaplanamıyor.",
+      "again": "Yeniden dene",
+      "honest": "Yalnızca markanız için doğru olanları işaretleyin. Bu, yanıtlarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez.",
+      "save": "Bu denemeyi kaydet",
+      "saved": "Kaydedildi",
+      "savedTitle": "Kayıtlı denemeler",
+      "savedPrice": "Fiyat: {price}",
+      "show": "Göster",
+      "remove": "Kaldır",
+      "full": "Bir sonuç için 20 deneme kaydedebilirsiniz. Önce birini kaldırın.",
+      "saveFailed": "Olmadı. Yeniden deneyin.",
+      "try": "Dene",
+      "pair": "Birlikte en çok kazandıran iki değişiklik",
+      "together": "Seçtikleriniz birlikte",
+      "alone": "Her değişiklik tek başına",
+      "change": "Değişiklik",
+      "difference": "Fark (puan)",
+      "already": "Zaten var",
+      "report": "Rapor (PDF)",
+      "tableHint": "Her değişiklik ve AI platformu bir satır."
+    },
+    "more": {
+      "ask": "Daha fazla prompta mı ihtiyacınız var?",
+      "contact": "Bize yazın",
+      "title": "Daha fazla prompt alın",
+      "text": "Kaç tane istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız.",
+      "amount": "Kaç prompt istiyorsunuz?",
+      "period": {
+        "month": "Aylık",
+        "year": "Yıllık"
+      },
+      "wrongAmount": "1 ile 1.000.000 arasında bir tam sayı yazın.",
+      "note": "Eklemek istediğiniz bir şey var mı? (isteğe bağlı)",
+      "cancel": "Vazgeç",
+      "send": "Gönder",
+      "sending": "Gönderiliyor…",
+      "tooMany": "Bugün birkaç istek gönderdiniz. Önce onları cevaplayacağız.",
+      "sentTitle": "İsteğiniz bize ulaştı",
+      "sent": "{email} adresine cevap yazacağız.",
+      "close": "Kapat"
+    },
+    "download": {
+      "button": "Hepsini indir",
+      "report": "Kısa rapor (PDF)",
+      "reportHint": "Kısa ve kolay okunur, başkalarıyla paylaşmak için.",
+      "noPdf": "PDF bu dilin harflerini henüz gösteremiyor. Excel dosyasında her şey var.",
+      "table": "Bütün sayılar (Excel)",
+      "tableHint": "Her prompt, her agentın ne yaptığı ve kaydettiğiniz denemeler.",
+      "working": "Hazırlanıyor…",
+      "failed": "Dosya hazırlanamadı. Yeniden deneyin.",
+      "invented": "Agentlar kurgudur. Okudukları yanıtlar gerçektir.",
+      "untested": "Sonuçlar henüz gerçek ziyaretlerle karşılaştırılmadı.",
+      "average": "{count, plural, one {# sonucun} other {# sonucun}} ortalaması: her prompt, her AI platformunda.",
+      "reasons": "En sık nedenler",
+      "questions": "Promptlarınız, en zayıftan başlayarak",
+      "notHere": "(Excel dosyasında)",
+      "sheets": {
+        "about": "Hakkında",
+        "results": "Sonuçlar",
+        "brands": "Markalar",
+        "reasons": "Nedenler",
+        "customers": "Agentlar",
+        "decisions": "Kararlar",
+        "tries": "Kayıtlı denemeler"
+      },
+      "columns": {
+        "topic": "Konu",
+        "stage": "Aşama",
+        "platform": "AI platformu",
+        "brand": "Marka",
+        "answersFrom": "Yanıtların ilk günü",
+        "answersTo": "Yanıtların son günü",
+        "customersEach": "Her prompttaki agent sayısı",
+        "share": "Agent (%)",
+        "measure": "Neyi sayıyor",
+        "low": "Olası en az (%)",
+        "high": "Olası en çok (%)",
+        "rivalShare": "Rakip (%)",
+        "reason": "En sık neden",
+        "answers": "Okunan yanıt",
+        "named": "Adının geçtiği yanıt",
+        "price": "Fiyat",
+        "currency": "Para birimi",
+        "count": "Agent",
+        "persona": "Persona",
+        "looksFor": "Ne arıyor",
+        "outOf": "100 agentta",
+        "customer": "Agent no.",
+        "did": "Ne yaptı",
+        "kept": "Seçtiği ya da aklında tuttuğu markalar",
+        "whyNot": "Neden siz değil",
+        "changes": "Yanıtlar ne derdi",
+        "before": "Şimdi (%)",
+        "after": "Sonra (%)",
+        "country": "Ülke",
+        "last": "Son simülasyon",
+        "times": "Kaç kez",
+        "dates": "Tarihler",
+        "tag": "Etiket",
+        "demand": "Talep",
+        "source": "Kaynak"
+      },
+      "detailed": "Ayrıntılı rapor (PDF)",
+      "detailedHint": "Konular, personalar ve sayfasıyla birlikte her prompt.",
+      "countries": "Ülkeler",
+      "stages": "Aşamalar",
+      "agents": "Agentlar",
+      "agentsOf": "{agents} agent, {personas} persona",
+      "allPrompts": "Bütün promptlar",
+      "allPromptsNote": "Aşamalara göre, yanıtların kullandığı sayfanızla birlikte.",
+      "stopped": "Neye takıldılar?",
+      "howTitle": "Nasıl hesapladık?",
+      "how": "Her AI platformunun gerçek yanıtlarını okuduk. {agents} agent, {personas} personadan üretildi. Her agent kendi önceliklerine göre markalara puan verdi. Kararı AI değil, hep aynı çalışan kurallar verdi.",
+      "demandIs": "Talep: {level}",
+      "tagIs": "Etiket: {tags}"
+    },
+    "path": {
+      "title": "Agentlar tek tek",
+      "help": "Hepsi kurgudur. Okudukları yanıtlar gerçektir.",
+      "press": "Bir numaraya basın: o agent ne okudu, neden böyle karar verdi, görün.",
+      "group": "{name}: {count}",
+      "customer": "Agent {number}: {name}",
+      "of": "{number} / {total}",
+      "previous": "Önceki",
+      "following": "Sonraki",
+      "matters": "Önem verdikleri",
+      "budget": "En çok yaklaşık ne öder",
+      "steps": {
+        "read": "Yanıtı okudu",
+        "compared": "Markaları karşılaştırdı",
+        "decided": "Karar verdi",
+        "next": "Sonra ne yapar?"
+      },
+      "named": "{platform} yanıtında ({day}) şu markalar bu sırayla geçiyor:",
+      "namedNone": "{platform} yanıtında ({day}) hiçbir marka geçmiyor.",
+      "unseen": "Fark etmedi",
+      "openAnswer": "Yanıtın tamamını gör",
+      "order": "Sıralamayı önem verdikleri, AI’ın her markayı nasıl anlattığı ve biraz da kişisel zevki belirler.",
+      "noneLeft": "Karşılaştıracak marka kalmadı.",
+      "ruledOut": "Elendi: olmazsa olmazı yok ({need})",
+      "decided": {
+        "chose": "{brand} markasını seçti.",
+        "asked": "En yakını {brand} oldu, ama yanıtta bir şey eksikti.",
+        "kept_looking": "En yakını {brand} oldu, ama yetmedi.",
+        "nobody": "Hiçbir marka yeterince iyi değildi."
+      },
+      "whyNot": "Neden siz değil? {reason}",
+      "next": {
+        "click": "Yanıttan {brand} sitesine gider.",
+        "search": "{brand} adını bir arama motorunda aratır. Böyle bir ziyaret AI’dan gelmiş görünmez.",
+        "ask": "AI’a {brand} hakkında yeni bir soru sorar: {need}",
+        "look": "Başka bir kaynağa bakar.",
+        "stop": "Aramayı bırakır."
+      },
+      "note": "Bu agent kurgudur. Ne kadar okuduğu ve nasıl seçtiği varsayımdır, ölçüm değildir.",
+      "mofu": {
+        "kept": "Sizi kısa listesine aldı",
+        "others": "Yalnızca başkalarını listesine aldı",
+        "none": "Kimseyi listesine almadı",
+        "decided": "Kısa listesi: {brands}"
+      },
+      "tofu": {
+        "kept": "Sizi aklında tuttu",
+        "others": "Yalnızca başkalarını aklında tuttu",
+        "none": "Kimseyi aklında tutmadı",
+        "decided": "Aklında kalanlar: {brands}"
+      }
+    },
+    "pickPrompt": "En az bir prompt seçin.",
+    "steps": {
+      "label": "Kurulum adımları",
+      "prompts": "Promptları seçin",
+      "platforms": "Yapay zekâları seçin",
+      "personas": "Personaları seçin",
+      "start": "Başlatın",
+      "check": "Kontrol edin",
+      "made": "Başlatınca oluşur",
+      "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} other {# prompt}}, {count, number} sayılır",
+      "platformCount": "{count, plural, one {# platform} other {# platform}}",
+      "personaCount": "{count, plural, one {# persona} other {# persona}}",
+      "next": "İleri",
+      "back": "Geri"
+    },
+    "prompts": {
+      "title": "Hangi promptları deneyelim?",
+      "help": "Takip ettiğiniz promptlardan gelir.",
+      "topic": "Konuya göre",
+      "topicHint": "Bir konunun promptlarını getirir",
+      "own": "Bütün promptlarım",
+      "ownHint": "Ara, filtrele, tek tek seç",
+      "missed": "Kaçırdıklarınız",
+      "missedHint": "Rakibiniz var, siz yoksunuz",
+      "suggested": "Sizin için seçtik",
+      "suggestedHint": "Dayanağı olan, satın almaya yakın",
+      "picked": "{count} seçili, bir simülasyonda en fazla {limit}",
+      "pickedMonth": "{count} seçili, {limit} hakkınız kaldı",
+      "first": "{total} prompttan en önemli {count} tanesini işaretledik.",
+      "all": "Hepsini seç",
+      "clear": "Seçimi temizle",
+      "pickTopic": "Bir konu seçin.",
+      "noTopics": "Promptlarınızın henüz konusu yok.",
+      "none": "Bu filtrelerle prompt yok.",
+      "noneMissed": "İyi haber: Yalnız rakibinizin geçtiği bir prompt yok.",
+      "more": "Daha fazla göster",
+      "fill": "{limit} taneye kadar seç",
+      "again": "Bunların {count} tanesi daha önce yapıldı.",
+      "show": {
+        "label": "Daha önce yapıldı mı",
+        "all": "Tümü",
+        "notDone": "Yapılmadı",
+        "done": "Yapıldı"
+      },
+      "doneOn": "Yapıldı, {date}",
+      "countries": {
+        "home": "Bazı promptlar birden fazla ülkede takip ediliyor. Yalnızca ana ülkenizi ({country}) seçtik.",
+        "first": "Bazı promptlar birden fazla ülkede takip ediliyor. Yalnızca birini seçtik: ana ülkenizi, o yoksa ilk ülkeyi.",
+        "counts": "Diğerlerini isterseniz siz seçin. Her ülke 1 sayılır.",
+        "label": "Ülkeler: {prompt}",
+        "main": "Ana ülke",
+        "uses": "Prompt: {prompts}. Her ülke ayrı sayılınca: {count}."
+      }
+    },
+    "personas": {
+      "title": "Yanıtları hangi personalar okusun?",
+      "help": "Persona, sizin bir müşteri tipinizdir. Agentlar ondan üretilir.",
+      "first": "Başlattığınızda personalarınızı bu promptlardan biz oluştururuz. Hiçbiri gerçek kişi değildir. Sonra onları değiştirebilir, kimin okuyacağını seçebilirsiniz.",
+      "search": "Persona ara",
+      "picked": "{total} personadan {count} tanesi seçili",
+      "only": "Yalnızca {topic}",
+      "others": "Kendi personası olmayan konular",
+      "every": "Bütün konular",
+      "none": "Persona bulunamadı.",
+      "needOne": "En az bir persona seçin.",
+      "needTopic": "{topic} için en az bir persona seçin."
+    },
+    "check": {
+      "title": "Kontrol edin ve başlatın",
+      "help": "Siz başlatmadan hiçbir şey çalışmaz.",
+      "change": "Değiştir",
+      "changeOne": "Değiştir: {name}",
+      "andMore": "{names} ve {count} tane daha",
+      "agents": "Kaç agent okusun?",
+      "agentsLabel": "Agent nedir?",
+      "agentsHelp": "Agent, personanızdan üretilen tek bir müşteridir. Aynı persona, bütçesi ve sabrı biraz farklı birçok agent olur.",
+      "agentCount": "{count, number} agent",
+      "usual": "Net bir sonuç için yeterli",
+      "locked": "Henüz açık değil. Küçük grupları daha ayrıntılı gösterir.",
+      "countryCount": "{country} ({count})"
+    },
+    "history": {
+      "title": "Yapılan simülasyonlar",
+      "help": "Yüzde, son simülasyondaki AI platformlarının ortalamasıdır. Satıra basınca ayrıntısı açılır; yukarı ve aşağı oklarla satırlar arasında gezebilirsiniz.",
+      "topics": "Bütün konular",
+      "count": "{count} promptta simülasyon yapıldı",
+      "again": "Tekrar yap",
+      "againPicked": "Seçilenleri tekrar yap",
+      "againOne": "Tekrar yap: {name}",
+      "pick": "Seç: {name}",
+      "times": "{count} kez",
+      "dates": "Yapıldığı tarihler: {dates}",
+      "gone": "Bu promptu artık takip etmiyorsunuz, tekrar yapılamaz.",
+      "download": "İndir",
+      "list": "Liste (PDF)",
+      "listHint": "Göndermeye hazır.",
+      "table": "Tablo (Excel)",
+      "tableHint": "Her prompt ve AI platformu bir satır.",
+      "countBoth": "{count} promptta simülasyon yapıldı, {rest} promptta yapılmadı",
+      "rest": "Yapılmayanları gör",
+      "goneHere": "Bu promptu bu ülkede artık takip etmiyorsunuz, orada tekrar yapılamaz."
+    },
+    "jobs": {
+      "title": "Önce bunları yapın",
+      "help": "Sıra, simülasyondaki olası etkiye göre. Etki, bilgiler yanıtlara girer ve AI sizi önerirse geçerlidir. Bunun sözünü veremeyiz.",
+      "unsaid": "Yanıtlarda sizin için yazmıyor: {needs}",
+      "unmet": "Yanıtlara göre eksik kaldığınız yer: {needs}",
+      "check": "Bu sayfada açıkça yazıyor mu, kontrol edin.",
+      "noPage": "Yanıtlar burada hiçbir sayfanızı kullanmıyor. Bu prompta en uygun sayfanızı kontrol edin.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Etki: yüksek",
+        "medium": "Etki: orta",
+        "low": "Etki: düşük"
+      },
+      "page": {
+        "missing": "Bu sayfada yok: {needs}. Doğruysa ekleyin.",
+        "no": "Bu sayfa bunun sizde olmadığını söylüyor: {needs}.",
+        "unsure": "Bu sayfada yazıp yazmadığından emin değiliz: {needs}. Kendiniz bakın.",
+        "yes": "Bu sayfada zaten var: {needs}. Daha kolay bulunur hale getirin."
+      },
+      "verbs": {
+        "add": "Ekleyin",
+        "clear": "Netleştirin",
+        "check": "Kontrol edin",
+        "write": "Yazın",
+        "list": "Yer alın"
+      },
+      "failed": "Yazı ve site önerileri şu anda okunamıyor.",
+      "empty": "Bu simülasyondan bir öneri çıkmadı.",
+      "articleHelp": "Sizi anmayan ve hiçbir sayfanızın uymadığı promptlar için. Her konuya bir yazı.",
+      "siteHelp": "Sizi anmayan promptlarda AI yanıtlarının son 30 günde kaynak gösterdiği siteler.",
+      "looked": "Yazı ve site önerileri için, en çok yapay zekâda anılmadığınız {count, number} prompta baktık. Sizi anmayan {left, number} prompt daha var."
+    },
+    "compare": {
+      "start": "Öncekiyle karşılaştır",
+      "stop": "Karşılaştırmayı kapat",
+      "with": "{day} tarihli simülasyona göre.",
+      "withSeveral": "Her prompt kendi son sonucuyla karşılaştırılıyor: {from} – {to}.",
+      "since": "{day} gününden beri",
+      "same": "Değişmedi",
+      "counts": "Yükselen: {up}. Düşen: {down}. Değişmeyen: {same}. Belirsiz: {unclear}.",
+      "left": "Karşılaştırılmayan: {count}. Daha önce simüle edilmediler ya da personaları veya kurallarımız o günden beri değişti.",
+      "platforms": "Karşılaştırılmayan: {count}. İki simülasyondan yalnızca birinde okunan: {platforms}. Farklı yanıtlarda farklı fiyatlar olur, personalarınızın bütçesi de o fiyatlardan çıkar.",
+      "unclear": "Belirsiz",
+      "help": "Aynı personalar iki tarihteki AI yanıtlarını okur. Fark, en az 5 puansa ve iki olası aralık birbirinden ayrıysa sayılır.",
+      "models": "Karşılaştırılmayan: {count}. Yanıtlarını geçen sefer başka bir AI modeli okumuştu."
+    },
+    "answerPath": {
+      "title": "Cevaplara girme yolu",
+      "open": "Yolu aç",
+      "openOne": "Yolu aç: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {cevabında} other {cevaplarında}} adınız geçmiyor.",
+        "passing": "{platforms} {count, plural, one {cevabında} other {cevaplarında}} adınız yalnızca laf arasında geçiyor.",
+        "next": "Aşağıda, kullanıcının sonra ne sorduğunu, AI'ın ne aradığını ve buna göre ne yapabileceğinizi görürsünüz."
+      },
+      "nothing": "Bu promptta seçtiğiniz bütün AI platformları adınızı laf arasında geçirmekten fazlasını yapıyor.",
+      "nothingNext": "Bu ekranda yapmanız gereken bir şey yok. Başka bir prompt seçin.",
+      "card": {
+        "questions": "Kullanıcının sonraki soruları",
+        "questionsCount": "{count, plural, one {# soru} other {# soru}}",
+        "questionsPresent": "{count, plural, one {# soru} other {# soru}}. {tracked} tanesini takip ediyorsunuz, {present} tanesinin cevabında varsınız.",
+        "searches": "AI'ın arayıp sayfalarınızda bulamadığımız",
+        "searchesOf": "{total} aramadan {count} tanesi",
+        "move": "Önerilen hamle"
+      },
+      "rival": "En çok anılan rakip: {name}",
+      "questions": {
+        "title": "1. Kullanıcı sonra ne soruyor?",
+        "help": "ChatGPT'nin son 30 günde cevaplarının sonunda önerdiği sorular ve okuduğumuz promptlarda Google'ın “Kullanıcılar şunları da sordu” listesi. Diğer platformlar bunları paylaşmıyor. Bir cevap adınızı anıyor ya da sitenizi kaynak gösteriyorsa varsınız sayılır.",
+        "none": "Burada henüz bildiğimiz bir sonraki soru yok.",
+        "answers": "Son 7 gündeki {count, plural, one {# cevap} other {# cevap}}",
+        "untracked": "Bu soruyu takip etmiyorsunuz, cevabına henüz bakmadık.",
+        "first": "İlk cevaplar gece gelir.",
+        "waiting": "Planınız dolu. Yer açtığınızda başlar.",
+        "noAnswers": "Son 7 günde cevap yok.",
+        "present": "Varsınız: {present} / {total}",
+        "absent": "Yoksunuz",
+        "tracked": "Takipte",
+        "waitingChip": "Bekliyor",
+        "track": "Takip et",
+        "trackOne": "Takip et: {question}",
+        "failed": "Bu soru takibe alınamadı. Tekrar deneyin."
+      },
+      "searches": {
+        "title": "2. AI cevabı yazarken ne aradı?",
+        "help": "ChatGPT'nin son 30 günde cevaplarını yazarken yaptığı aramalar (fan-out). Diğer platformlar bunları paylaşmıyor. Her aramanın kelimelerini, Site Denetimi'nin baktığı sayfalarınızda arıyoruz.",
+        "none": "ChatGPT son 30 günde burada arama paylaşmadı.",
+        "count": "{count, plural, one {# cevapta arandı} other {# cevapta arandı}}",
+        "checked": "Site Denetimi'nin baktığı {count, plural, one {# sayfada} other {# sayfada}} aradık. Daha çok sayfa denetlerseniz daha çok şey biliriz.",
+        "unchecked": "Site Denetimi sayfalarınıza henüz bakmadı, bu yüzden sitenizde ne olduğunu söyleyemiyoruz.",
+        "place": {
+          "here": "Bu sayfada geçiyor",
+          "elsewhere": "Başka sayfanızda geçiyor",
+          "absent": "Baktığımız sayfalarda yok",
+          "unchecked": "Bakılmadı"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Sayfanızı tamamlayın",
+          "hint": "Var olan sayfaya ekleme"
+        },
+        "article": {
+          "title": "Konu yazısı hazırlayın",
+          "hint": "Konuyu bütün anlatan tek yazı"
+        },
+        "sources": {
+          "title": "AI'ın okuduğu sitelerde yer alın",
+          "hint": "Forumlar, bloglar ve yayınlar"
+        }
+      },
+      "move": {
+        "title": "3. Hamleniz",
+        "suggested": "Önerilen",
+        "unknown": "Bildiklerimiz bunlardan birini açıkça göstermiyor. Üçüne de bakabilirsiniz."
+      },
+      "reason": {
+        "pageCited": "AI burada zaten bir sayfanızı kullanıyor, ama {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
+        "pageFits": "Bu prompta uyan bir sayfanız var, ama AI'ın {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
+        "article": "Sitenizde bildiğimiz {count, plural, one {# sayfadan} other {# sayfadan}} hiçbiri bu prompta uymuyor.",
+        "sources": "Bu cevapların kaynak gösterdiği sitelerin {share} kadarı forum, blog, yayın ve benzeri.",
+        "pageRead": "Bu sayfayı okuduk. Müşterilerin aradığı {count, plural, one {# şey} other {# şey}} sayfada yok."
+      },
+      "page": {
+        "add": "Bu sayfaya şunları ekleyin:",
+        "unchecked": "Site Denetimi bu sayfaya bakmadı. Önce hangilerinin zaten olduğuna bakın.",
+        "none": "Bu prompta uyan bir sayfanızı bulamadık.",
+        "read": "Bu sayfayı okuduk:"
+      },
+      "article": {
+        "topic": "Bu konuda takip ettiğiniz {count} promptu tek yazı karşılayabilir. Her soru için ayrı yazı açmayın.",
+        "one": "Bunların hepsini tek yazı karşılayabilir. Her soru için ayrı yazı açmayın.",
+        "links": "Yazıdan nereye yönlendirin?",
+        "reader": {
+          "learning": "Henüz öğreniyor",
+          "comparing": "Karşılaştırıyor",
+          "ready": "Almaya hazır"
+        }
+      },
+      "contents": {
+        "sections": "Bölümler",
+        "sectionsHelp": "Bunlar AI'ın aramaları, olduğu gibi. Her birini insanın okuyacağı bir başlığa çevirin.",
+        "faq": "Soru-cevap",
+        "faqHelp": "Kullanıcının sonra sorduğu sorular. Her birini birkaç cümleyle yanıtlayın.",
+        "none": "Eklenecek bildiğimiz bir şey yok.",
+        "missing": "Bu sayfada olmayanlar",
+        "missingHelp": "Müşterilerin aradığı ama sayfada yazmayan şeyler. Yalnızca doğru olanları ekleyin."
+      },
+      "draft": {
+        "page": "Taslağı hazırla",
+        "article": "Yazıyı hazırla",
+        "note": "Düzenleyici'de açılır. Siz okuyup onaylamadan hiçbir şey yayınlanmaz."
+      },
+      "sources": {
+        "lead": "Bu cevapların en çok kaynak gösterdiği bu türden siteler:",
+        "count": "{count, plural, one {# cevapta kaynak} other {# cevapta kaynak}}",
+        "named": "{total} cevaptan {count} tanesinde varsınız",
+        "unnamed": "Bu cevaplarda adınız yok",
+        "none": "Bu cevaplar, bildiğimiz bir forumu, blogu ya da yayını kaynak göstermiyor.",
+        "what": "Ne yapabilirsiniz?",
+        "blogs": "Bloglardan ve yayınlardan sunduğunuzu denemelerini ya da rehberlerine sizi eklemelerini isteyin.",
+        "forums": "Forumlarda kendi adınızla ve yalnızca cevabınız gerçekten işe yarayacaksa yazın.",
+        "note": "Listede bu sitelerin kaynak gösterilen sayfaları var. Mesajı siz gönderirsiniz.",
+        "open": "Listeyi aç"
+      },
+      "after": {
+        "title": "4. Yayından sonra",
+        "measured": "Takip ettiğiniz promptlar eskisi gibi sorulur. Cevaplarda adınız geçmeye başladı mı, burada görürsünüz.",
+        "again": "İsterseniz simülasyonu yeniden çalıştırın: aynı agentlar yeni cevapları okur.",
+        "note": "Cevabı AI yazar. Bu eksikleri kapatmak cevaba gireceğinizin sözü değildir."
+      },
+      "file": {
+        "button": "İndir",
+        "table": "Tablo (Excel)",
+        "tableHint": "Sorular, aramalar, sayfalar ve siteler tek listede.",
+        "sheet": "Cevaplara girme yolu",
+        "untracked": "Takipte değil",
+        "types": {
+          "question": "Sonraki soru",
+          "search": "AI araması",
+          "page": "Tamamlanacak sayfa",
+          "link": "Yazıdan bağlantı",
+          "source": "AI'ın kaynağı"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Tür",
+          "text": "Metin",
+          "standing": "Durumunuz",
+          "detail": "Ayrıntı"
+        }
+      },
+      "map": "Haritada gör"
+    },
+    "journey": {
+      "title": "Araştırma yolculuğu",
+      "help": "Sorular iki yerden gelir: ChatGPT'nin cevap sonunda önerdikleri ve okuduğumuz promptlarda Google'ın “Kullanıcılar şunları da sordu” listesi. Adımları biz sıralıyoruz: promptun aşamasına, yoksa sorunun kelimelerine bakarız. Kelimeleri bir şey söylemeyen soru Karşılaştırma'da durur. Herkes aynı sırayla sormaz.",
+      "none": "Bu prompt için henüz bildiğimiz bir sonraki soru yok. ChatGPT cevaplarının sonunda soru önerdikçe burada görünür.",
+      "failed": "Harita yüklenemedi.",
+      "main": "Ana prompt",
+      "present": "Son 7 günün {total} cevabından {count} tanesinde varsınız",
+      "of": "{count} / {total}",
+      "planFew": "Buradaki {total} cevaptan {present} tanesinde varsınız.",
+      "all": "Hepsini seç",
+      "clear": "Seçimi kaldır",
+      "pick": "Seç: {question}",
+      "simulate": "Simüle et",
+      "cancel": "Vazgeç",
+      "behindHere": "En çok burada geridesiniz",
+      "stepEmpty": "Bildiğimiz bir soru yok.",
+      "stepUnknown": "Bu adımda henüz cevap görmedik.",
+      "filteredOut": "Bu filtrede soru yok.",
+      "filters": {
+        "all": "Tümü",
+        "behind": "Geride olduklarım",
+        "untracked": "Takip etmediklerim"
+      },
+      "steps": {
+        "learn": "Öğrenme",
+        "compare": "Karşılaştırma",
+        "choose": "Seçme"
+      },
+      "stepHints": {
+        "learn": "Konuyu anlamaya çalışıyor",
+        "compare": "Seçenekleri eliyor",
+        "choose": "Karar veriyor"
+      },
+      "state": {
+        "strong": "Güçlü: {present} / {total}",
+        "few": "Az: {present} / {total}",
+        "absent": "Yoksunuz",
+        "unknown": "Henüz cevap yok",
+        "untracked": "Bakılmadı",
+        "tracked": "Cevap bekleniyor",
+        "waiting": "Yer bekliyor",
+        "paused": "Duraklatıldı"
+      },
+      "counts": {
+        "strong": "{count} güçlü",
+        "few": "{count} az",
+        "absent": "{count} yok",
+        "unknown": "{count} bilinmiyor"
+      },
+      "lead": {
+        "label": "Nasıl sayıyoruz?",
+        "help": "Takip ettiğiniz platformların son 7 gündeki cevapları. Bir cevap adınızı anıyor ya da sitenizi kaynak gösteriyorsa varsınız sayılır. Güçlü: cevapların en az yarısında varsınız. Az: yarısından azında. En geride olduğunuz adım, bir rakibin sizden en çok fazla anıldığı adımdır.",
+        "strong": "Bu yolculukta cevabını gördüğümüz {count} sorunun {strong} tanesinde güçlüsünüz.",
+        "noneStrong": "{count, plural, one {Bu yolculukta cevabını gördüğümüz tek soruda güçlü değilsiniz.} other {Bu yolculukta cevabını gördüğümüz # sorunun hiçbirinde güçlü değilsiniz.}}",
+        "unknown": "Bu yolculuktaki soruların cevabını henüz görmedik.",
+        "few": "{count} soruda az geçiyorsunuz.",
+        "absent": "{count} soruda hiç yoksunuz.",
+        "behind": "En çok “{step}” adımında geride kalıyorsunuz. Orada en çok {rival} anılıyor.",
+        "notBehind": "Yeterince cevap gördüğümüz hiçbir adımda geride değilsiniz.",
+        "tooFew": "Hangi adımda geride olduğunuzu söylemek için cevap sayısı az.",
+        "untracked": "{count} soruyu takip etmiyorsunuz."
+      },
+      "agents": {
+        "tofu": "100 agent'ın {count} tanesinde akılda kaldınız",
+        "mofu": "100 agent'ın {count} tanesinde kısa listeye girdiniz",
+        "bofu": "100 agent'ın {count} tanesinde seçildiniz"
+      },
+      "confirm": "{count} soru simüle edilsin mi?",
+      "confirmHelp": "{agents} agent bu platformların cevaplarını okur: {platforms}. {count} prompt kullanılır.",
+      "bar": {
+        "live": "Şu an bir simülasyon sürüyor. Bitince yenisini başlatabilirsiniz.",
+        "empty": "Soruları işaretleyin, sonra takip edin ya da simüle edin.",
+        "picked": "{count} soru seçili.",
+        "uses": "Simülasyon {count} prompt kullanır.",
+        "track": "{count} soru önce takip edilmeli."
+      },
+      "averages": {
+        "title": "Sizi seçerler mi?",
+        "help": "Her adımda simüle ettiğiniz soruların, bütün platformlardaki ortalaması. Bir adımın sonucu sonraki adım için bir şey söylemez. Satış tahmini değildir.",
+        "rival": "En güçlü rakip: {name}, {count}",
+        "questions": "{count} soru",
+        "none": "Simüle edilmedi"
+      },
+      "panel": {
+        "source": "Kaynak: {source}",
+        "previous": "Önceki soru",
+        "next": "Sonraki soru",
+        "visibility": "Görünürlüğünüz",
+        "rival": "En çok anılan rakip",
+        "site": "En çok kaynak gösterilen site",
+        "how": "Nasıl yer alırsınız?",
+        "howHelp": "AI'ın ne aradığını, sayfalarınızda neyin eksik olduğunu ve sıradaki hamlenizi görün.",
+        "strong": "Burada güçlüsünüz. Sayfanızdaki bilgiyi güncel tutun.",
+        "notSimulated": "Bu soru simüle edilmedi."
+      },
+      "file": {
+        "hint": "Her soru; adımı, kaynağı ve sayılarıyla.",
+        "sheet": "Yolculuk haritası",
+        "prompt": "Ana prompt",
+        "step": "Adım",
+        "question": "Soru",
+        "source": "Nereden",
+        "state": "Durumunuz",
+        "rival": "En çok anılan rakip",
+        "rivalAnswers": "Rakibin cevapları",
+        "site": "En çok kaynak gösterilen site",
+        "agents": "100 agent'ta siz",
+        "agentsRival": "100 agent'ta en güçlü rakip"
+      }
+    },
+    "allowance": {
+      "line": "Bu ay {used, number} / {limit, number} prompt kullanıldı, {left, number} kaldı.",
+      "label": "Promptlar nasıl sayılır",
+      "help": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. İki ülkede yapılırsa 2 sayılır. Sonuç çıkmayan prompt sayılmaz. Bu sayı bütün markalarınız için ortaktır.",
+      "over": "{count, number} prompt seçtiniz, {left, number} hakkınız kaldı. Daha az seçin ya da bizden daha fazlasını isteyin.",
+      "used": "Bu ayki {limit, number} promptun hepsini kullandınız. Sayım {date} tarihinde yeniden başlar. Hemen gerekiyorsa bize yazın.",
+      "none": "Çalışma alanınızda henüz simüle edilecek prompt hakkı yok. Almak için bize yazın.",
+      "lineOnce": "{used, number} / {limit, number} prompt kullanıldı, {left, number} kaldı.",
+      "until": "{date} tarihine kadar açık.",
+      "once": "Bu sayı bir kez verilir, yeniden başlamaz.",
+      "usedOnce": "{limit, number} promptun hepsini kullandınız. Daha fazlası gerekiyorsa bize yazın.",
+      "again": "Sayım {date} tarihinde yeniden başlar."
+    },
+    "reader": {
+      "title": "Yanıtları hangi model okusun?",
+      "help": "Model AI yanıtlarını ve sayfalarınızı okur, yeni personaları hazırlar. Hangi modeli seçerseniz seçin, agentların kimi seçtiğine aynı kurallar karar verir.",
+      "ours": "Ansvisor'ın modeli",
+      "oursHelp": "Hazır gelir, ayar gerekmez.",
+      "own": "Kendi anahtarınız",
+      "ownHelp": "Modeli siz seçersiniz, ücreti kendi hesabınızdan kesilir.",
+      "provider": "Sağlayıcınızı seçin",
+      "key": "Anahtar",
+      "keyEnds": "Sonu {last4}",
+      "works": "Çalışıyor",
+      "broken": "Çalışmıyor",
+      "unchecked": "Henüz kontrol edilmedi",
+      "recheck": "Kontrol et",
+      "replace": "Değiştir",
+      "keyLabel": "{provider} API anahtarınız",
+      "keyHelp": "Şifreli saklanır. Kaydettikten sonra kimse okuyamaz.",
+      "keyShared": "Bu anahtarı Chat de kullanıyor; yenisi orada da geçerli olur.",
+      "model": "Model",
+      "cheaper": "Daha ucuz",
+      "careful": "En dikkatli okuyan",
+      "apart": "Farklı modellerin okuduğu sonuçlar birbiriyle karşılaştırılmaz.",
+      "limit": "Aylık harcama sınırı",
+      "limitHelp": "Sınıra gelince simülasyon durur ve yöneticilerinize haber verilir.",
+      "spent": "Bu ay: yaklaşık {amount}.",
+      "same": "Prompt hakkınız değişmez",
+      "sameText": "Kendi anahtarınız da aynı prompt hakkını kullanır, ek hak vermez.",
+      "back": "Simülasyona dön",
+      "adminOnly": "Bunu yalnızca yöneticiler değiştirebilir.",
+      "connect": "Bağla ve kontrol et",
+      "connecting": "Kontrol ediliyor…",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi.",
+      "saveFailed": "Kaydedilemedi. Yeniden deneyin.",
+      "checkFields": "Eksik ya da hatalı bir şey var. Anahtarı ve alanları kontrol edin.",
+      "underCent": "{amount} altında",
+      "try": {
+        "with": "{model} okuyor, kendi anahtarınızla.",
+        "change": "Değiştir",
+        "title": "Önce 1 promptla deneyin",
+        "text": "Prompt hakkınızdan 1 tane kullanır. Hesabınızda ne harcadığını görün, sonra kalanını birlikte çalıştırın.",
+        "done": "1 prompt denendi",
+        "see": "Sonucunu gör",
+        "spent": "Hesabınızdan giden",
+        "answers": "Okunan yanıt",
+        "tokens": "Kullanılan token",
+        "rest": "Kalan promptlar ({count, number}) {from} ile {to} arasında tutabilir.",
+        "all": "Bu promptlar ({count, number}) hesabınızdan {from} ile {to} arasında tutabilir.",
+        "estimate": "Son simülasyonun kullandığına göre tahmindir. Kesin tutar yapay zekâ sağlayıcınızın faturasındadır.",
+        "free": "Hesabınıza maliyeti neredeyse sıfır olmalı.",
+        "freeText": "Bu model bu yanıtları zaten okudu; hiçbir yanıt iki kez okunmaz.",
+        "over": "{limit} sınırınızı aşabilir. Sınıra gelince simülasyon durur.",
+        "broken": "Anahtarınız çalışmıyor",
+        "brokenText": "Kendiliğimizden Ansvisor'ın modeline asla geçmeyiz.",
+        "fix": "Anahtarı düzelt",
+        "uses": "Deneme prompt hakkınızdan 1'ini, hepsi {count, number} tanesini kullanır.",
+        "usesRest": "Kalanı prompt hakkınızdan {count, number} tanesini kullanır.",
+        "start": "1 promptu dene",
+        "startRest": "Kalan {count, number} promptu çalıştır"
+      }
+    },
+    "closed": {
+      "not_open": {
+        "text": "Hesabınızda henüz açık değil. Bize yazın, açalım.",
+        "askAdmin": "Hesabınızda henüz açık değil. Bir admin veya yönetici bize yazabilir."
+      },
+      "free_ended": {
+        "text": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor.",
+        "askAdmin": "Ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor. Bir admin veya yönetici bize yazabilir."
+      },
+      "used_up": {
+        "title": "{limit, number} ücretsiz promptunuzu kullandınız.",
+        "text": "Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor."
+      },
+      "askTitle": "Müşteri Simülasyonu’nu açtırın",
+      "askText": "Kaç prompt simüle etmek istediğinizi yazın. Giriş yaptığınız e-posta adresine cevap yazacağız.",
+      "no_plan": {
+        "title": "Simülasyon için etkin bir plan gerekiyor.",
+        "text": "Başlatmak için bir plan seçin. Varsa önceki sonuçlarınız burada kalır, okuyup indirebilirsiniz."
+      }
+    },
+    "sides": {
+      "label": "Kim karar versin?",
+      "people": "İnsanlar",
+      "agents": "AI agentlar"
+    },
+    "aiAgents": {
+      "subtitle": "Bir görev verin, AI agentlar araştırıp seçsin. Sizi neden seçip seçmediklerini görün.",
+      "allowance": "Bir AI agent görevi de 1 prompt sayılır.",
+      "steps": {
+        "pick": "Promptları seçin",
+        "tasks": "Görevleri kontrol edin",
+        "behaviours": "Agentları seçin"
+      },
+      "pick": {
+        "title": "Agent ne yapsın?",
+        "help": "Takip ettiğiniz promptlardan seçin ya da görevi kendiniz yazın.",
+        "own": "Promptlarımdan seç",
+        "ownHint": "Takip ettikleriniz",
+        "write": "Kendim yazayım",
+        "writeHint": "Bir müşteriniz agentına ne söylerdi?",
+        "task": "Görev",
+        "taskPlaceholder": "Örneğin: Karda yürüyüş için su geçirmez bir kışlık bot bul ve sipariş ver.",
+        "inform": "Burada kimse satın almaz: Hangi sitenin kaynak olduğuna bakılır.",
+        "writeFirst": "Önce görevi yazın."
+      },
+      "tasks": {
+        "title": "Agent bunu mu yapsın?",
+        "help": "Her prompt bir göreve dönüşür. İsterseniz değiştirin.",
+        "helpWritten": "Agentın nereye kadar gideceğini ve şartlarını belirleyin.",
+        "count": "{count, number} görev",
+        "writing": "Promptlarınız göreve çevriliyor…",
+        "notWorded": "Bazı promptlar göreve çevrilemedi, oldukları gibi kullanılıyor. İsterseniz değiştirin.",
+        "empty": "Hiçbir görev boş kalamaz.",
+        "wrongNumber": "Şartlara sıfırdan büyük sayılar yazın, süre en çok 365 gün olabilir.",
+        "question": "Bilgi sorusu",
+        "taskOf": "Görev: {prompt}",
+        "informTitle": "Bilgi sorularında agent araştırır ve cevap yazar",
+        "informHelp": "Hangi siteleri okuduğunu ve kimi kaynak gösterdiğini görürsünüz.",
+        "aim": "Nereye kadar gitsin?",
+        "aimOthers": "Diğer görevlerde nereye kadar gitsin?",
+        "aims": {
+          "find": "Seçenek bulsun",
+          "findHint": "Karşılaştırır, en uygununu söyler",
+          "buy": "Satın alacağı yeri seçsin",
+          "buyHint": "Siparişten önce durur",
+          "book": "Randevu alacağı yeri seçsin",
+          "bookHint": "Randevudan önce durur",
+          "offer": "Teklif isteyeceği yeri seçsin",
+          "offerHint": "Formu göndermeden durur",
+          "answer": "Yalnızca öğrensin",
+          "answerHint": "Araştırır ve cevap yazar"
+        },
+        "conditions": "Şartlar",
+        "conditionsHelp": "İsteğe bağlı. Bilgi soruları dışındaki bütün görevlerde geçerlidir.",
+        "budget": "Bütçe, en çok ({currency})",
+        "days": "Süre, en geç (gün)",
+        "place": "Yer",
+        "placePlaceholder": "Şehir ya da ilçe"
+      },
+      "behaviours": {
+        "title": "Hangi agentlar denesin?",
+        "help": "Hazır olanlardan seçin ya da kendinizinkini oluşturun.",
+        "count": "{count, number} agent",
+        "askTitle": "Bilgiyi kimler arasın?",
+        "askHelp": "Bilgi sorularında agent firma seçmez, okuduğu siteyi kaynak gösterir.",
+        "chooseTitle": "Seçimi kimler yapsın?",
+        "split": "Seçili: {count, number}. Görev başına {tries, number} deneme, her birine yaklaşık {each, number}.",
+        "yours": "Sizin",
+        "create": "Yeni agent oluştur",
+        "full": "Kendi agentlarınız {most, number} oldu, bir marka en çok bu kadar saklayabilir. Yenisi için birini silin.",
+        "shuffled": "Firmaların sırası her denemede karışır. Sonuç tek bir sıraya bağlı kalmaz.",
+        "removeText": "Yeni simülasyonlarda görünmez. Eski sonuçlarınız olduğu gibi kalır.",
+        "notRemoved": "Silinemedi. Tekrar deneyin.",
+        "needOne": "En az bir agent seçin.",
+        "ready": {
+          "cheapest": "En ucuzunu arayan",
+          "cheapestHint": "Şartlara uyanların en ucuzunu alır.",
+          "fastest": "Hızlı teslimat arayan",
+          "fastestHint": "En çabuk gönderen firmayı seçer.",
+          "fastestBook": "En erken randevuyu arayan",
+          "fastestBookHint": "En yakın güne yer vereni seçer.",
+          "features": "Özellikleri karşılaştıran",
+          "featuresHint": "Ayrıntılı bilgi veren sayfaları öne koyar.",
+          "trust": "Güven arayan",
+          "trustHint": "Puana ve yorumlara bakar.",
+          "balanced": "Fiyatı ve kaliteyi dengeleyen",
+          "balancedHint": "Ne en ucuzu ne en iyisi, en dengelisi.",
+          "returns": "İade ve garantiye bakan",
+          "returnsHint": "Sorun çıkarsa ne olacağını sorar.",
+          "returnsBook": "Garantiye bakan",
+          "returnsBookHint": "Sorun çıkarsa ne olacağını sorar.",
+          "first": "İlk uygunu alan",
+          "firstHint": "Karşılaştırmaz, hızlı karar verir.",
+          "strict": "Şartlara sıkı uyan",
+          "strictHint": "Doğrulayamadığı firmayı eler.",
+          "short": "Kısa cevap arayan",
+          "shortHint": "Cevabı ilk satırlarda arar.",
+          "steps": "Adım adım anlatım arayan",
+          "stepsHint": "Sırayla anlatanı seçer.",
+          "expert": "Uzman kaynak arayan",
+          "expertHint": "Yazanı belli olanı seçer.",
+          "visual": "Görsel ya da video arayan",
+          "visualHint": "Göstererek anlatanı seçer."
+        },
+        "new": "Yeni agent",
+        "name": "Adı",
+        "namePlaceholder": "Örneğin: Hediye alan",
+        "looksTitle": "Neye baksın?",
+        "looksHelp": "En çok {most, number} tane. İlk seçtiğiniz en önemlisi olur.",
+        "looks": {
+          "price": "Fiyat",
+          "speed": "Hız",
+          "features": "Özellikler",
+          "rating": "Puan ve yorum",
+          "returns": "İade ve garanti"
+        },
+        "decidesTitle": "Nasıl karar versin?",
+        "decides": {
+          "first": "İlk uygunu alsın",
+          "firstHint": "Hepsine bakmadan karar verir",
+          "compare": "Hepsini karşılaştırsın",
+          "compareHint": "Bulduğu bütün firmaları okur",
+          "strict": "Emin olmadığını elesin",
+          "strictHint": "Sayfada göremezse vazgeçer"
+        },
+        "wish": "Başka bir isteği var mı?",
+        "wishPlaceholder": "Örneğin: Yerli üretim olsun",
+        "kept": "Kaydedince sonraki simülasyonlarda da kullanabilirsiniz.",
+        "incomplete": "Bir ad yazın ve neye bakacağını seçin.",
+        "notSaved": "Kaydedilemedi. Tekrar deneyin."
+      },
+      "check": {
+        "tasks": "Görevler",
+        "agents": "Agentlar",
+        "budget": "En çok {amount} {currency}",
+        "days": "En geç {days, number} gün",
+        "summary": "{count, number} görev, her biri için {tries, number} deneme. {count, number} prompt hakkı kullanır.",
+        "stops": "Son adımdan önce durur",
+        "stopsHelp": "Agentlar hiçbir şey satın almaz, form göndermez, hesap açmaz.",
+        "honest": "Gerçek ChatGPT ya da Gemini agentı değil, onlar gibi araştıran deneme agentlarıdır."
+      },
+      "startFailed": {
+        "search": "AI agentlar için web araması gerekir, bu sunucuda kurulu bir arama yok.",
+        "daily_limit": "Son 24 saatte çok fazla görev sonuçsuz kaldı. Yarın tekrar deneyin.",
+        "invalid": "Seçtiğiniz bir prompt ya da agent artık yok. Sayfayı yenileyip yeniden seçin.",
+        "monthly_limit": "Son 30 günde çok fazla görev sonuçsuz kaldı. Eski olanlar 30 günü doldurunca yeniden başlatabilirsiniz.",
+        "paused": "Son 30 günde çok fazla görev sonuçsuz kaldı. Yeniden başlatabileceğiniz tarih: {date}."
+      },
+      "run": {
+        "done": "Son simülasyon bitti: {count, number} görev.",
+        "progress": "{total, number} görevin {done, number} tanesi bitti",
+        "searching": "Agentlar arıyor ve sayfaları okuyor…",
+        "failed": {
+          "search": "Hiçbir arama sonuç vermedi. Birkaç dakika sonra tekrar deneyin ya da görevi başka sözcüklerle yazın.",
+          "provider": "Sayfalar okunamadı. Birkaç dakika sonra tekrar deneyin.",
+          "stopped": "Yarıda durdu. Yeniden başlatın.",
+          "failed": "Bir şeyler ters gitti. Yeniden başlatın."
+        }
+      },
+      "results": {
+        "empty": "Henüz sonuç yok. AI agentların kimi seçtiğini görmek için bir simülasyon başlatın.",
+        "which": "Simülasyon",
+        "noResult": "Sonuç yok",
+        "notCounted": "Hakkınızdan düşülmedi.",
+        "reasons": {
+          "no_results": "Aramalarda bu görev için sayfa bulunamadı.",
+          "no_offer": "Bunu satan ya da sunan bir sayfa bulunamadı.",
+          "no_answer": "Bunu yanıtlayan bir sayfa bulunamadı."
+        },
+        "choose": {
+          "title": "Kimi seçtiler?",
+          "headline": "{tries, number} denemenin {count, number} tanesinde sizi seçtiler.",
+          "none": "{tries, number} denemenin hiçbirinde sizi seçmediler.",
+          "nobody": "Kimseyi seçmedi",
+          "by": "Hangi agent sizi seçti?",
+          "own": "Siz: {tries, number} denemede {count, number}",
+          "nextTitle": "Aynı promptlarda insanlar ne yapıyor?",
+          "next": "İnsanlar AI yanıtını okuyup seçer. Agentlar sayfanızı açıp şartları kontrol eder.",
+          "look": "İnsanlara bak"
+        },
+        "inform": {
+          "title": "Trafik nereye gidebilir?",
+          "headline": "{tries, number} denemenin {count, number} tanesinde kaynak sizdiniz.",
+          "none": "{tries, number} denemenin hiçbirinde kaynak siz değildiniz.",
+          "nobody": "Kaynak göstermedi",
+          "by": "Hangi agent sizi kaynak gösterdi?",
+          "own": "Siz: {tries, number} denemede {count, number}",
+          "nextTitle": "Gerçekte kaç kişi geldi?",
+          "next": "AI Trafik sayfası, AI’dan sitenize gelen ziyaretleri gösterir.",
+          "look": "Trafiğe bak",
+          "note": "Her denemede en çok yararlandığı tek site sayılır. Bu, ziyaret sayısı değildir: Google’da AI özeti çıktığında ziyaretlerin yalnızca %1’inde özetteki bir bağlantıya tıklandı (Pew, ABD, Mart 2025)."
+        },
+        "types": {
+          "own": "Sizin siteniz",
+          "rival": "Rakip",
+          "company": "Firma",
+          "guide": "Rehber",
+          "video": "Video",
+          "forum": "Forum",
+          "list": "Liste",
+          "other": "Başka site"
+        },
+        "names": {
+          "title": "Kimin adı akılda kalır?",
+          "help": "Çoğu kişi yanıtı okur, hiçbir bağlantıya tıklamaz. Aklında yanıtta geçen ad kalır.",
+          "headline": "100 yanıtın {count, number} tanesinde adınız geçti. Bunların {recommended, number} tanesi sizi önerdi.",
+          "none": "Hiçbir yanıtta adınız geçmedi.",
+          "recommended": "Önerildi",
+          "named": "Adı geçti",
+          "link": "Yalnızca bağlantı",
+          "linkOnly": "{count, plural, other {# yanıt sayfanızdan yararlandı ama adınızı yazmadı. Okuyanlar sizi fark etmeyebilir.}}"
+        },
+        "later": {
+          "title": "Sonra sizi aratırlar mı?",
+          "intro": "Bir kısmı aratıyor. Trafik yanıttan değil, sonradan yapılan ad aramasından gelebilir. Yanıtı okuyan her 1.000 kişide:",
+          "recommended": "Önerilen marka",
+          "named": "Yalnızca adı geçen marka",
+          "searched": "Adını fazladan arayan",
+          "visited": "Sitesine fazladan giren",
+          "note": "Bunlar 2026’da iki İngilizce konuşulan pazarda yapılan bir araştırmanın ortalamasıdır, sizin sonucunuz değildir. Yanıttan sonraki 7 güne bakıyor ve henüz başka araştırmacılarca incelenmedi.",
+          "check": "Sizde oluyor mu? Search Console’da adınızla yapılan aramalara bakın.",
+          "study": "Araştırmayı gör"
+        },
+        "way": {
+          "title": "Nerede kaybettiniz?",
+          "help": "Her adımdan sonra kaç deneme kaldı.",
+          "all": "Tüm denemeler",
+          "steps": {
+            "both": {
+              "search": "Sizi buldu",
+              "page": "Sayfanızı açtı"
+            },
+            "choose": {
+              "conditions": "Aradığını buldu",
+              "choice": "Sizi seçti"
+            },
+            "inform": {
+              "conditions": "Yanıtı buldu",
+              "choice": "En çok sizden yararlandı"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, other {# denemede aramada çıkmadınız.}}",
+              "page": "{count, plural, other {# denemede sayfanız açılmadı.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, other {# denemede sayfanız şartları karşılamadı.}}",
+              "choice": "{count, plural, other {# denemede başka bir firma daha uygundu.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, other {# denemede sayfanız yanıtı vermedi.}}",
+              "choice": "{count, plural, other {# denemede başka bir siteden daha çok yararlandı.}}"
+            }
+          },
+          "silent": "Sayfanızda bulunamadı: {facts}.",
+          "queries": "Aradıkları:"
+        },
+        "state": {
+          "closed": "Sitenizin kuralları agentların bu sayfayı açmasına izin vermiyor.",
+          "gone": "Agentlar açmayı denediğinde bu sayfa yoktu.",
+          "unread": "Agentlar sayfanızı açamadı.",
+          "audit": "Site Denetimi’ne bak"
+        },
+        "by": "{tries, number} denemede {count, number}",
+        "facts": {
+          "title": "Agentlar sayfalarda ne buldu?",
+          "help": "Bulunamayan bilgi yok sayılır. Başka para birimindeki fiyat da bulunamamış sayılır.",
+          "fits": {
+            "choose": "Aranan şey",
+            "inform": "Soruyu yanıtlıyor"
+          },
+          "price": "Fiyat",
+          "speed": "Teslimat süresi",
+          "slot": "En yakın boş gün",
+          "place": "{place} için hizmet",
+          "features": "Ürün ayrıntıları",
+          "rating": "Puan",
+          "returns": "İade ya da garanti",
+          "short": "Kısa yanıt",
+          "steps": "Adım adım anlatım",
+          "expert": "Yazan belli",
+          "visual": "Görsel ya da video",
+          "name": "Yanıtta adı",
+          "names": {
+            "part": "Yanıtın parçası",
+            "aside": "Yanıtın yanında",
+            "absent": "Yok"
+          },
+          "notFound": "Bulunamadı",
+          "notOpened": "Açılamadı",
+          "yes": "Evet",
+          "partly": "Kısmen",
+          "no": "Hayır",
+          "days": "{count, plural, =0 {Aynı gün} other {# gün}}",
+          "details": "{count, plural, other {# ayrıntı}}",
+          "stars": "5 üzerinden {rating}",
+          "free": "Ücretsiz"
+        },
+        "all": {
+          "title": "Tüm görevler",
+          "help": "En az seçildiğiniz görev en üstte.",
+          "rival": "Sizin dışınızda en çok seçilen: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Agentların sizi seçmesi için",
+            "inform": "Kaynak olmanız ve akılda kalmanız için"
+          },
+          "help": "En çok fark yaratması beklenen en üstte. Yalnızca doğru olanı ekleyin.",
+          "add": "Aksiyon oluştur",
+          "addOne": "Aksiyon oluştur: {name}",
+          "empty": "Sayfanıza yazabileceğiniz hiçbir şey bu sonucu değiştirmezdi.",
+          "older": "Bu sonuç eski bir sürümle yapıldı. Neyi değiştireceğinizi görmek için görevi yeniden simüle edin.",
+          "see": "Önerileri gör",
+          "together": "Tek başına bir şey değiştirmez. Buradaki diğerleriyle birlikte işe yarar.",
+          "open": "Aksiyonu aç",
+          "openOne": "Aksiyonu aç: {name}",
+          "alone": "Agentlar buna bakıyor ama sayfanızda bulamadı. Yalnızca bunu yazmak bu sonucu pek değiştirmez."
+        },
+        "changes": {
+          "open": "Agentların sayfanızı açabilmesi",
+          "found": "“{query}” araması için bir sayfa",
+          "name": "Yanıtın içinde adınız ya da ürününüz",
+          "fits": {
+            "choose": "Tam olarak bunu sunduğunuz",
+            "inform": "Sorunun yanıtı"
+          },
+          "price": "Fiyat",
+          "speed": "Teslimat süresi",
+          "slot": "En yakın boş gün",
+          "place": "{place} için hizmet verdiğiniz",
+          "features": "Ürün ayrıntıları",
+          "rating": "Puan ve yorumlar",
+          "returns": "İade ya da garanti koşulları",
+          "short": "İlk satırlarda kısa bir yanıt",
+          "steps": "Sıralı adımlar",
+          "expert": "Kimin yazdığı ve deneyimi",
+          "visual": "Bir görsel ya da video"
+        },
+        "why": {
+          "name": "Sayfanızdan yararlanılsa da adınız yazılmayabilir.",
+          "missing": "Agentlar bunu sayfanızda bulamadı."
+        },
+        "sites": {
+          "title": "Bu sitelerde yer alın",
+          "help": "Agentlar bu soruda en çok bunlardan yararlandı.",
+          "count": "{tries, number} denemenin {count, number} tanesinde kaynak"
+        },
+        "audit": {
+          "title": "Agentlar sayfalarınızı açabiliyor mu?",
+          "text": "Site Denetimi, AI botlarının sayfalarınızı açıp okuyabildiğini kontrol eder."
+        },
+        "whatIf": {
+          "title": "Düzeltseydiniz ne olurdu?",
+          "help": "Neyi değiştireceğinizi işaretleyin. Aynı denemeler, yalnızca işaretledikleriniz değişerek yeniden yapılır.",
+          "choose": "{tries, number} denemede sizi seçen",
+          "inform": "{tries, number} denemede sizi kaynak gösteren",
+          "named": "Adınız geçen yanıt",
+          "estimate": "Bu bir tahmindir, söz değildir. Yeni arama yapılmaz, hakkınız azalmaz.",
+          "price": "Fiyatınız bütçeye uysaydı ({budget})",
+          "priceToday": "Bugünkü fiyatınız: {price}. Yalnızca bir deneme, öneri değil."
+        },
+        "file": {
+          "hint": "Her görev, her sayfada bulunanlar ve öneriler.",
+          "kind": "Tür",
+          "conditions": "Şartlar",
+          "rival": "Sizin dışınızda en çok seçilen",
+          "rivalTries": "Onu seçen deneme",
+          "name": "Firma ya da site",
+          "type": "Türü",
+          "page": "Sayfa",
+          "pages": "Sayfalar",
+          "tries": "Onu seçen deneme",
+          "what": "Ne yapmalı",
+          "why": "Neden",
+          "effect": "Beklenen etki"
+        },
+        "map": {
+          "headline": "En çok “{step}” adımında kayboluyorsunuz.",
+          "noLoss": "Hiçbir denemede kaybolmadınız.",
+          "title": "Agentların yolculuğu",
+          "help": "Her adımdan sonra hangi firma kaç denemede kaldı. Yalnızca bir agentın denemelerini görmek için onu seçin.",
+          "filter": "Agent",
+          "all": "Tüm agentlar",
+          "most": "En büyük kayıp",
+          "none": "Bu adımda kaybınız yok.",
+          "notHere": "Bu adıma gelemediniz.",
+          "see": "Yolunu gör",
+          "seeOne": "Yolunu gör: {name}",
+          "steps": {
+            "both": {
+              "search": "Arama",
+              "page": "Sayfa"
+            },
+            "choose": {
+              "conditions": "Şartlar",
+              "choice": "Seçim"
+            },
+            "inform": {
+              "conditions": "Yanıt",
+              "choice": "Kaynak"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Kim bulundu?",
+              "page": "Kimin sayfası açıldı?"
+            },
+            "choose": {
+              "conditions": "Kim şartlara uydu?",
+              "choice": "Kim seçildi?"
+            },
+            "inform": {
+              "conditions": "Kimde yanıt vardı?",
+              "choice": "En çok kimden yararlanıldı?"
+            }
+          },
+          "end": {
+            "choose": "Agentlar burada durdu. Hiçbir şey satın almadılar, form göndermediler.",
+            "inform": "Agentlar burada durdu. Okuduklarından bir yanıt yazdılar."
+          },
+          "after": {
+            "title": "Yanıttan sonra",
+            "help": "Yolculuk yanıtla bitmeyebilir. Yalnızca ilk adım sizin simülasyonunuzdan gelir.",
+            "sees": "Yanıtta adınızı görür",
+            "remembers": "Adınızı hatırlar",
+            "remembersText": "Yanıt sizi önerdiğinde daha sık.",
+            "searches": "Adınızı aratır",
+            "searchesText": "Search Console’da görebilirsiniz.",
+            "visits": "Sitenize gelir",
+            "visitsText": "Google Analytics’te görebilirsiniz."
+          },
+          "try": {
+            "title": "Bir denemeyi adım adım izleyin",
+            "pick": "Yukarıdan bir agent seçin. Hangi sayfaları açtığını ve neden öyle karar verdiğini görün.",
+            "help": "Bu agentın denemelerinden en çok şey anlatanı. Diğerleri farklı bitebilir.",
+            "searched": "Arama yaptı",
+            "openedOwn": "Sayfanızı açtı",
+            "opened": "Şu sayfayı açtı: {name}",
+            "notOpened": "Sayfanızı açmadı",
+            "notFound": "Aramada çıkmadınız.",
+            "below": "Aramada vardınız ama daha aşağıdaydınız.",
+            "silent": "Elendi. Sayfada bulunamadı: {facts}.",
+            "unfit": "Elendi. Bu agentın şartlarına uymadı.",
+            "noAnswer": "Bu sayfada yanıt bulunamadı.",
+            "choose": {
+              "own": "Sizi seçti",
+              "other": "Seçtiği: {name}",
+              "nobody": "Kimseyi seçmedi",
+              "nobodyWhy": "Hiçbir sayfa şartlarına uymadı."
+            },
+            "inform": {
+              "own": "En çok sizin sayfanızdan yararlandı",
+              "other": "En çok bu sayfadan yararlandı: {name}",
+              "nobody": "Hiçbir sayfadan yararlanmadı",
+              "nobodyWhy": "Yanıtı veren bir sayfa bulamadı."
+            },
+            "first": "Uygun olan ilk sayfaydı. Kalanlara bakmadı.",
+            "best": "Karşılaştırdıkları içinde en uygunu buydu.",
+            "names": {
+              "recommended": "Yanıt sizi öneriyor.",
+              "named": "Yanıtta adınız geçiyor.",
+              "link": "Yanıt size bağlantı veriyor ama adınızı yazmıyor."
+            }
+          }
+        },
+        "unmet": {
+          "price": "Fiyatınız {price}, bütçe {budget}.",
+          "speed": "Sayfanızda {days} yazıyor, görev en çok {most} istiyor.",
+          "place": "Sayfanıza göre {place} hizmet alanınızda değil."
+        }
+      },
+      "page": {
+        "tab": "Sayfa",
+        "which": "Sayfa",
+        "based": "{count, plural, one {# prompt, en son sonucuyla} other {# prompt, her biri en son sonucuyla}}",
+        "average": "100 denemenin ortalama {count, number} tanesinde sizi seçtiler.",
+        "noAverage": "Bu sayfanın satın alma promptlarından henüz sonuç çıkmadı, bu yüzden ortalama yok.",
+        "winner": "{total, number} görevin {count, number} tanesinde {name} sizi geçti. En çok o geçti.",
+        "questions": "Yalnız bilgi isteyen sorular bu ortalamaya girmez.",
+        "gain": {
+          "title": "Bu sayfada ne kazanabilirsiniz?",
+          "help": "Kendi Google Analytics verinizden.",
+          "today": "Bugün, son 30 gün",
+          "visits": "{count, plural, one {# AI ziyareti} other {# AI ziyareti}}",
+          "sales": "{count, plural, one {# satış} other {# satış}}",
+          "keyEvents": "{count, plural, one {# önemli etkinlik} other {# önemli etkinlik}}",
+          "real": "Gerçekleşen.",
+          "moreSales": "Kazanılabilecek ek satış, ayda",
+          "moreKeyEvents": "Kazanılabilecek ek önemli etkinlik, ayda",
+          "estimate": "Öneriler yapılırsa. Tahmindir, söz değildir.",
+          "howSales": "Seçilme {from, number} iken {to, number} olursa ve bu artışın yarısı ile tamamı ziyaretlerinize yansırsa. Bu sayfanın kendi satın alma oranı ve ortalama sepetiyle hesaplandı.",
+          "howKeyEvents": "Seçilme {from, number} iken {to, number} olursa ve bu artışın yarısı ile tamamı ziyaretlerinize yansırsa. Bu sayfanın kendi önemli etkinlik oranıyla hesaplandı.",
+          "few": "Şimdilik çok az veriye dayanıyor, kabaca bir fikir olarak alın.",
+          "rise": "Öneriler yapılırsa seçilme {from, number} iken {to, number} oluyor.",
+          "connectText": "Bunun size ne kazandırabileceğini görmek için Google Analytics’i bağlayın.",
+          "connect": "Analytics’i bağla",
+          "failed": "Google Analytics veriniz okunamadı. Daha sonra yeniden deneyin.",
+          "none": {
+            "older": "Bazı sonuçlar eski sürümden. Ne kazanabileceğinizi görmek için bu promptları yeniden simüle edin.",
+            "notChosen": "Henüz sizi seçmiyorlar, bu yüzden aralık hesaplayacak bir başlangıç yok. Önerilerle başlayın.",
+            "noRise": "Seçilmenizi artıracak bir öneri bulamadık.",
+            "noSales": "Bu günlerde AI ziyaretleri bu sayfada bir sonuç getirmedi, bu yüzden aralık vermiyoruz.",
+            "small": "Artış, aralık vermek için çok küçük.",
+            "noRiseLearn": "Aşağıdaki öneriler seçilmenizi değil, yalnız bilgi isteyen soruları etkiliyor."
+          }
+        },
+        "lose": {
+          "title": "Hangi promptlarda kaybediyorsunuz?",
+          "help": "Başkasının sizden daha çok seçildiği promptlar. En zayıf olduğunuz en üstte."
+        },
+        "first": {
+          "title": "Bu sayfanın promptları için önce bunları yapın",
+          "help": "Bütün promptlarında en çok işe yarayanlar.",
+          "helps": "{total, number} promptun {count, number} tanesinde işe yarar.",
+          "elsewhere": "Agentlar burada baktığınız sayfayı değil, şu sayfanızı açtı."
+        },
+        "rest": {
+          "title": "Diğer promptlarınız",
+          "help": "Bunlarda kimse önünüzde değil ya da henüz sonuç yok."
+        }
+      }
+    },
+    "basis": {
+      "asked": "Dayanağı var",
+      "guess": "Tahmin",
+      "filter": "Dayanak",
+      "notRecorded": "Kaynağı kayıtlı değil",
+      "demand": "Google talebi: {level}",
+      "noSearches": "Google’da araması görünmüyor",
+      "unmeasured": "Google talebi henüz ölçülmedi",
+      "first": "Dayanağı olan promptlar önce gelir.",
+      "about": "Hiçbir AI platformu bir sorunun kaç kez sorulduğunu paylaşmıyor. Bu yüzden promptun nereden geldiğine ve Google’da ne kadar arandığına bakıyoruz.",
+      "cardTitle": "Hangi sonuca öncelik vermeli?",
+      "askedPrompts": "Dayanağı olan {count} prompt",
+      "guessPrompts": "Tahmin olan {count} prompt",
+      "askedNote": "Sorulduğuna dair bir işaret var. Önce bunlara bakın.",
+      "guessNote": "Sorulduğuna dair henüz bir işaret yok. Fikir verir.",
+      "average": {
+        "bofu": "Yüzde, sizi seçen agentların ortalamasıdır.",
+        "mofu": "Yüzde, sizi kısa listesine alan agentların ortalamasıdır.",
+        "tofu": "Yüzde, sizi aklında tutan agentların ortalamasıdır."
+      }
+    },
+    "questions": {
+      "title": "Müşterilerinizin sorduğu soruları biliyor musunuz?",
+      "help": "En değerli sonuç, gerçekten sorulan sorulardan çıkar.",
+      "open": "Sorularımı ekle",
+      "cancel": "Vazgeç",
+      "hints": {
+        "site": {
+          "title": "Sitenizdeki arama",
+          "ask": "Ziyaretçiler ne yazıyor?"
+        },
+        "support": {
+          "title": "Destek ve satış mesajları",
+          "ask": "En çok ne soruluyor?"
+        },
+        "google": {
+          "title": "Google aramaları",
+          "ask": "Hangi kelimelerle geliyorlar?"
+        }
+      },
+      "placeholder": "Her satıra bir soru yazın",
+      "count": "Eklenecek: {count} soru.",
+      "fits": "Planınızda {fits} tanesine yer var. Kalan {rest} tanesi kaydedilir, yer açılmasını bekler.",
+      "known": "Zaten takipte olan ya da iki kez yazılan: {count}.",
+      "tooLong": "Çok uzun olduğu için alınmayan: {count}.",
+      "over": "Sonraya kalan: {count}. Bir seferde en çok 500 soru eklenir.",
+      "noteAnswers": "Sorular takibe alınır. AI yanıtları gelince simülasyon yapabilirsiniz.",
+      "personal": "Müşteri adı, telefon gibi kişisel bilgi yazmayın.",
+      "added": "{count} soru takibe eklendi. Yanıtlar gelince seçebilirsiniz.",
+      "waiting": "Yanıt bekleniyor",
+      "noteTasks": "Eklenen sorular takibe de alınır. Hemen görev olarak seçebilirsiniz.",
+      "addedPicked": "{count} soru listeye eklendi ve seçildi.",
+      "addedSome": "{count} soru listeye eklendi. Yer olduğu kadarı seçildi: {picked}."
+    },
+    "targetPage": {
+      "card": "Hedef sayfadan başla",
+      "cardHint": "Sayfayı verin, promptları biz bulalım",
+      "selected": "{count, number} seçili",
+      "first": "Bu {total, number} promptun {count, number} tanesi şimdi çalışabilir. Kalan {rest, number} prompt takipte kalır, sonra seçebilirsiniz.",
+      "steps": {
+        "page": "Sayfayı verin",
+        "pageNote": "Ürün, hizmet ya da kategori",
+        "promptsNote": "10, 25 ya da 100",
+        "track": "Takibe alın",
+        "trackNote": "Planınızda yer olduğu kadar",
+        "answers": "Yanıtları alın",
+        "answersNote": "Sonra siz başlatın",
+        "startNote": "Yalnızca onayınızla"
+      },
+      "page": {
+        "title": "Hangi sayfanızı inceleyelim?",
+        "help": "O sayfadakini arayan birinin AI’a soracağı soruları buluruz.",
+        "address": "Sayfa adresi",
+        "read": "Sayfayı oku",
+        "reading": "Okunuyor…",
+        "or": "Ya da sitenizden birini seçin.",
+        "pick": "Sayfa seç",
+        "unread": "Sayfayı okuyamadık, adına ve adresine göre ilerliyoruz.",
+        "free": "Prompt bulmak simülasyon hakkı kullanmaz.",
+        "find": "Promptları bul",
+        "finding": "Promptlar bulunuyor…",
+        "findingHelp": "Bu bir dakika sürebilir. Bu sayfada kalın."
+      },
+      "picker": {
+        "title": "Bir sayfa seçin",
+        "help": "Sitenizden bir ürün, kategori ya da sayfa seçin."
+      },
+      "kinds": {
+        "product": "Ürün sayfası, okundu",
+        "category": "Kategori sayfası, okundu",
+        "page": "Sayfa, okundu"
+      },
+      "count": {
+        "title": "Kaç prompt bulalım?",
+        "for10": "Tek ürün ya da hizmet için",
+        "for25": "Kategori için",
+        "for100": "Büyük kategori için",
+        "recommended": "Önerilen",
+        "alike": "Tek sayfada 100 soru birbirine benzemeye başlar. 10 ile başlamanızı öneririz."
+      },
+      "prompts": {
+        "title": "{page} için {count, number} prompt",
+        "help": "Gerçekten arananlar önce gelir. İstemediklerinizin işaretini kaldırın.",
+        "fewer": "{count, number} istediniz. Birbirine çok benzeyenleri çıkardık.",
+        "leftOut": "Zaten takip ettikleriniz listeye girmez.",
+        "asked": "Dayanağı olanlar ({count, number})",
+        "guess": "Tahmin olanlar ({count, number})",
+        "askedHelp": "Google aramalarınızdan ya da kelime listelerinizden.",
+        "guessHelp": "AI bu sayfaya bakarak yazdı. Fikir verir.",
+        "search": "Aranan: <q>{search}</q>",
+        "showAll": "Tümünü gör ({count, number})"
+      },
+      "track": {
+        "title": "Promptları takibe alın",
+        "help": "Takip ettiğiniz promptlara eklenir ve AI’a düzenli olarak sorulur.",
+        "prompts": "Takibe alınacak",
+        "every": "Prompt",
+        "spots": "Kullanacağı takip yeri",
+        "noLimit": "Planınızda burada sınır yok.",
+        "free": "Şu an {count, number} boş yeriniz var, {left, number} kalır.",
+        "waiting": "{fits, number} tanesi planınıza sığıyor. Kalan {rest, number} kaydedilir ama boş yer bekler.",
+        "noSpot": "Planınızda boş takip yeri yok. Önce bazı promptları takipten çıkarın ya da yer ekleyin.",
+        "topic": "Konu: {topic}",
+        "topicHelp": "Sonuçları sonra bu konuyla sayfaya göre görebilirsiniz.",
+        "stop": "İstediğiniz zaman takipten çıkarabilirsiniz.",
+        "go": "Takibe al"
+      },
+      "answers": {
+        "title": "Yanıtları ne zaman alalım?",
+        "help": "Personalar gerçek AI yanıtlarını okur. Bu yüzden önce promptlar AI’a sorulur.",
+        "uses": "Simülasyon {count, number} hak kullanır. {left, number} hakkınız var.",
+        "short": "Kalan {left, number} hakkınız kadarıyla başlayabilirsiniz.",
+        "later": "Hak, yanıtlar gelip siz simülasyonu başlatınca kullanılır.",
+        "nothing": "Takip başlar, simülasyon başlamaz."
+      },
+      "done": {
+        "title": "{count, number} prompt takibe alındı",
+        "now": "AI’a soruluyor. Yanıtlar birkaç dakikada gelir.",
+        "tonight": "AI’a bu gece sorulacak. Yanıtlar yarın sabah hazır olur.",
+        "next": "Yanıtlar gelince simülasyonu siz başlatırsınız",
+        "where": "Promptları {topic} konusunda bulabilirsiniz. Hiç hak kullanılmadı.",
+        "back": "Promptlarıma dön",
+        "agents": "Beklemeden AI agentlarla deneyin",
+        "agentsHelp": "AI agentlar kendileri arama yapar, yanıtları beklemez.",
+        "toAgents": "AI agentlara geç"
+      },
+      "failed": {
+        "bad_address": "Sayfanın tam adresini yazın, örneğin ornek.com/botlar.",
+        "other_site": "Bu sayfa markanızın sitesinde değil. Kendi sitenizden bir sayfa verin.",
+        "no_page": "Bu sayfanın adresini bilmiyoruz. Yukarıya yazın.",
+        "writing_limit": "Bu ayki AI ile prompt yazma hakkınız bitti. Gelecek ay yenilenir.",
+        "writing_off": "Çalışma alanınızda AI ile prompt yazma kapalı. Bize ulaşın.",
+        "none": "Bu sayfa için yeni prompt bulamadık. Zaten takip ediyor olabilirsiniz. Başka bir sayfa deneyin."
+      }
+    },
+    "packs": {
+      "buy": "Paket al",
+      "growth": "Growth'a geç",
+      "left": "Paketlerinizde {count, number} hak daha var, {date} tarihine kadar.",
+      "help": "Önce bu ayki hakkınız, sonra paketleriniz kullanılır; en erken bitecek paket önce gider.",
+      "uses": "Bunların {count, number} tanesi paketinizden gider.",
+      "short": "{count, number} hak eksik. Paket alabilir ya da elinizdeki kadarını başlatabilirsiniz.",
+      "shortGrowth": "{count, number} hak eksik. Growth'a geçebilir ya da elinizdeki kadarını başlatabilirsiniz.",
+      "usedUp": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için paket alın ya da {date} tarihini bekleyin.",
+      "usedUpGrowth": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için Growth'a geçin ya da {date} tarihini bekleyin."
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Toplam Atıflar",
     "kpiTotalCitationsSub": "Takip edilen {results} sonuç genelinde",
@@ -26735,6 +28508,7 @@
         "actions": "Aksiyonlar",
         "reports": "Raporlar",
         "dashboards": "Dashboard'lar",
+        "simulation": "Müşteri Simülasyonu",
         "ads": "Reklamlar",
         "chat": "Sohbet",
         "activity_log": "Etkinlik kaydı",
@@ -27524,7 +29298,7 @@
         "trackingNone": "Ek takip yok",
         "brands": "{count, plural, =0 {Ek marka yok} one {# ek marka} other {# ek marka}}",
         "dueToday": "Bugün ödenecek tutar",
-        "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile içerik paketinin tamamı.",
+        "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile paketlerin tamamı.",
         "dueTodayPacks": "Tek seferde, tam tutarıyla ödenir.",
         "dueTodayPlan": "Slots, ekstra takip ve markalar için bu dönemin kalanı.",
         "slots": "{platform} slots",
@@ -27594,7 +29368,32 @@
         "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>.",
         "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz.",
         "dueTodayPacks": "Bugün ödenecek: <b>{price}</b>, tek seferde, tam tutarıyla.",
-        "dueTodayMixed": "Bugün ödenecek: <b>{price}</b>. Planınıza eklenenler için bu dönemin kalanı, içerik paketleri için tam tutar."
+        "dueTodayMixed": "Bugün ödenecek: <b>{price}</b>. Planınıza eklenenler için bu dönemin kalanı, paketler için tam tutar."
+      },
+      "simulations": {
+        "back": "Simülasyona dön",
+        "title": "Simülasyon paketi",
+        "text": "Aylık hakkınız bitince devam edin. Tek ödeme, kendiliğinden yenilenmez.",
+        "starterText": "Paketler Growth ve ajans planlarında satın alınır.",
+        "info": "Bir simülasyon nasıl sayılır",
+        "infoText": "Bir promptun bir kez simüle edilmesi 1 sayılır; kaç yapay zeka platformunda olduğu fark etmez. AI agentlarda bir görev 1 sayılır. Sonuç çıkmayan sayılmaz. Bu sayı bütün markalarınız için ortaktır.",
+        "month": "Planınızdan kalan, bu ay",
+        "monthNote": "{plan} · {date} tarihinde yenilenir",
+        "packs": "Paketlerinizden kalan",
+        "packsNote": "İlk biten: {date}",
+        "none": "Henüz paketiniz yok",
+        "size": "{count, number} simülasyon",
+        "each": "Tanesi {price}",
+        "fewer": "{count, number} simülasyonluk paketi bir azalt",
+        "more": "{count, number} simülasyonluk paketi bir artır",
+        "growthTitle": "Growth ile her ay {count, number} simülasyon",
+        "growthText": "Yetmediğinde paket ekleyebilirsiniz.",
+        "growthGo": "Growth'a geç",
+        "lineSub": "Tek ödeme · 12 ay geçerli",
+        "counted": "{count, number} simülasyon × {times, number}",
+        "added": "{count, number} simülasyon satın alındı",
+        "note": "Ödeme onaylanır onaylanmaz kullanabilirsiniz; 12 ay geçerlidir.",
+        "label": "Kaç paket"
       }
     },
     "cancelsOn": "Abonelik {date} tarihinde sona eriyor",
@@ -31870,6 +33669,7 @@
         "pitch_project": "Önce sunum projesini markaya dönüştürün.",
         "busy_tracking": "Bu markanın takibi şu an çalışıyor. Bitince yeniden deneyin.",
         "busy_jobs": "Bu marka için prompt veya içerik yazılıyor. Bitince yeniden deneyin.",
+        "busy_simulation": "Bu marka için müşteri simülasyonu çalışıyor. Bitince yeniden deneyin.",
         "invalid_email": "Geçerli bir e-posta adresi girin.",
         "already_invited": "Bu adrese gönderilmiş bekleyen bir davet var.",
         "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder.",
@@ -31899,7 +33699,8 @@
         "contents": "Yazılan veya optimize edilen içerik",
         "audits": "Sayfa denetimi",
         "chatQuestions": "Chat sorusu",
-        "aiUsd": "Yapay zekâ maliyet sınırı ($)"
+        "aiUsd": "Yapay zekâ maliyet sınırı ($)",
+        "simulatedPrompts": "Prompt simülasyonu"
       },
       "open": {
         "exports": "Veri indirme ve dışa aktarma",
@@ -31919,7 +33720,8 @@
       "openedOn": "Müşteri {date} günü açtı.",
       "notOpened": "Müşterinin ilk girişinden sayılır.",
       "invalidDays": "En fazla {max, number} olan bir gün sayısı girin; süresiz olsun isterseniz boş bırakın.",
-      "daysOver": "Bu günler çoktan doldu. Daha çok gün verin ya da süresiz olması için boş bırakın."
+      "daysOver": "Bu günler çoktan doldu. Daha çok gün verin ya da süresiz olması için boş bırakın.",
+      "simulationAfter": "Denemenin simülasyon hakkı onunla biter. Sonra hesabın bir kerelik {count, number} deneme promptu olur. Her ay bir sayı vermek için “Simüle edilen promptlar” kartında “Ödeme yapıyor”u seçin."
     },
     "log": {
       "accessChanged": "Hesabın yapabilecekleri {from} seçeneğinden {to} seçeneğine alındı",
@@ -31955,6 +33757,12 @@
       "planDefault": "plan varsayılanı",
       "offerChanged": "Sunulan planlar değişti: {plans}",
       "offerNone": "Sunulan planlar kaldırıldı",
+      "simulationChanged": "Aylık simüle edilecek prompt sayısı değişti: {from, plural, =-1 {planınki} other {{from, number}}} → {to, plural, =-1 {planınki} other {{to, number}}}",
+      "simulationClosed": "Müşteri Simülasyonu’nu kapattı",
+      "simulationPaying": "Müşteri Simülasyonu’nu açtı, ödeme yapıyor: ayda {count, number} prompt",
+      "simulationFree": "Müşteri Simülasyonu’nu {date} tarihine kadar ücretsiz açtı: toplam {count, number} prompt",
+      "simulationTry": "Müşteri Simülasyonu için bir kerelik {count, number} deneme promptu verildi",
+      "simulationDeal": "Müşteri Simülasyonu’nda yeniden ödenen anlaşmadaki sayı geçerli: {count, plural, =0 {dahil değil} other {ayda {count, number} prompt}}",
       "memberInvited": "Yönetici davet edildi",
       "memberRemoved": "{person} hesaptan çıkarıldı"
     },
@@ -31975,8 +33783,49 @@
         "monthlyUsd": "Aylık ücret ($)",
         "yearlyUsd": "Yıllık peşin ücret ($)",
         "prompts": "Prompt",
-        "brands": "Marka"
-      }
+        "brands": "Marka",
+        "simulatedPrompts": "Aylık simüle edilen prompt"
+      },
+      "missingSimulated": "Anlaşma için ayda simüle edilecek prompt sayısını girin. 0, dahil değil demektir.",
+      "simulatedHint": "Simüle edilen prompt: 0, Müşteri Simülasyonu anlaşmaya dahil değil demektir.",
+      "withoutSimulated": "Bu anlaşmada kaç prompt simüle edilebileceği yazmıyor. Bu haliyle satın alınırsa siz bir sayı girene kadar hesap bir kez {count, number} prompt deneyebilir."
+    },
+    "requestsLink": "İstekler",
+    "requestsOpen": "İstekler ({count})",
+    "simulation": {
+      "title": "Simüle edilen promptlar",
+      "description": "Bu hesabın simüle edebileceği prompt sayısı; markaları ortak kullanır. AI kullanımından düşülmez.",
+      "used": "Bu ay {used, number} / {limit, number} kullanıldı · {date} tarihinde sıfırlanır · bize maliyeti {cost}",
+      "monthly": "Aylık",
+      "planDefault": "Plan: {count, number}",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "invalid": "En fazla {max, number} olan bir tam sayı girin.",
+      "note": "Her planda geçerlidir; planın sayısından fazla ya da az olabilir. Planın sayısı için boş bırakın.",
+      "usedOnce": "{used, number} / {limit, number} kullanıldı · yenilenmez · bize maliyeti {cost}",
+      "isClosed": "Kapalı: bu hesap Müşteri Simülasyonu’nu kullanamıyor.",
+      "freeUntil": "Ücretsiz, {date} tarihine kadar açık",
+      "freeEnded": "Ücretsiz günler {date} tarihinde bitti. Kapalı.",
+      "terms": "Bu hesap Ansvisor’ı nasıl kullanıyor",
+      "term": {
+        "deal": "{count, plural, =0 {Anlaşma: dahil değil} other {Anlaşma: ayda {count, number}}}",
+        "try": "{count, number} deneme",
+        "paying": "Ödeme yapıyor",
+        "free": "Ücretsiz: 14 gün",
+        "closed": "Kapalı",
+        "trial": "Deneme hakkı: {count, number}"
+      },
+      "inAll": "Toplam",
+      "noteTrial": "Deneme hesabı: sayı ay için değil, bütün deneme içindir. {count, number} için boş bırakın.",
+      "noteClosed": "Sonuçlar saklanır, açılınca geri gelir.",
+      "notePaying": "Fatura ya da sözleşmeyle ödeyen müşteriler için. Sayı her ay yeniden başlar.",
+      "noteFree": "14 gün kaydettiğinizde başlar. Sayı bu günlerin tamamı içindir. Sonra kendiliğinden kapanır.",
+      "noteFreeOn": "Sayı 14 günün tamamı içindir. Değiştirmek bitiş tarihini değiştirmez.",
+      "noteTry": "Toplam {count, number} prompt, bir kez verilir, her ay yenilenmez. Sonrası için ücretli plan gerekir. Bu müşteri faturayla ödüyorsa “Ödeme yapıyor”u seçin.",
+      "notInDeal": "Ödenen anlaşmaya Müşteri Simülasyonu dahil değil, bu yüzden kapalı.",
+      "dealWithout": "Ödenen anlaşmada kaç prompt simüle edilebileceği yazmıyor. “Ödeme yapıyor”u seçip bir sayı girin.",
+      "noteDeal": "Ödenen anlaşmadaki sayı. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur.",
+      "noteRights": "Yukarıdaki deneme haklarından gelir: bütün deneme içindir, yenilenmez. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur."
     },
     "members": {
       "title": "Kişiler",
@@ -33987,6 +35836,7 @@
       "chat": "Bir cevap mı istiyorsunuz, işin yapılmasını mı?",
       "portfolio": "Bütün markalarınız ne durumda?",
       "insights": "AI sizi öneriyor mu, ne sıklıkla?",
+      "simulation": "Müşteriler cevapları okuyunca kimi, neden seçer?",
       "prompts": "Müşterileriniz AI'a ne soruyor?",
       "competitors": "Sizin yerinize kimin adı geçiyor?",
       "traffic": "AI'dan gelen ziyaretler size ne kazandırıyor?",
@@ -34037,6 +35887,9 @@
       },
       "products": {
         "see": "AI alışveriş cevaplarında hangi ürünleriniz çıkıyor."
+      },
+      "simulation": {
+        "see": "Gerçek AI cevaplarını okuyan hayali müşteriler ve kimi seçtikleri."
       },
       "tracked": {
         "see": "Sizin için AI'a sorduğumuz sorular ve cevaplardaki yeriniz."
@@ -37253,6 +39106,44 @@
     "forbidden": "Paylaşılan bir görünümü yalnızca adminler ve yöneticiler değiştirebilir.",
     "full": "Burada {count} görünüm saklayabilirsiniz. Yenisini kaydetmek için birini silin.",
     "failed": "Kaydedilemedi. Yeniden deneyin."
+  },
+  "staffRequests": {
+    "accountsLink": "Hesaplar",
+    "title": "İstekler",
+    "description": "Planındakinden fazlasını satın almak isteyen müşteriler.",
+    "views": {
+      "label": "Gösterilen istekler",
+      "open": "Açık",
+      "done": "Tamamlanan"
+    },
+    "noneOpen": "Açık istek yok.",
+    "noneDone": "Burada henüz bir şey yok.",
+    "brand": "Marka:",
+    "notEmailed": "e-posta gönderilemedi",
+    "doneBy": "tamamlayan: {email}",
+    "markDone": "Tamamla",
+    "reopen": "Yeniden aç",
+    "failed": "Kaydedilemedi. Yeniden deneyin.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Ayda {amount} simülasyon sorusu istiyor",
+        "year": "Yılda {amount} simülasyon sorusu istiyor"
+      }
+    },
+    "recipients": {
+      "title": "E-posta kime gitsin?",
+      "text": "Her yeni istek bu adreslere e-postayla gider. İçinde hesap, marka, kişi ve ne istediği yazar.",
+      "label": "Adres ekleyin",
+      "add": "Ekle",
+      "remove": "{email} adresini çıkar",
+      "hint": "Yalnızca {first} veya {second} ile biten adresler.",
+      "refused": {
+        "address": "@ansvisor.com veya @empler.ai ile biten bir adres yazın.",
+        "full": "Listede en fazla 20 adres olabilir.",
+        "last": "En az bir adres kalmalı.",
+        "failed": "Kaydedilemedi. Yeniden deneyin."
+      }
+    }
   },
   "creators": {
     "title": "Influencerlar",

@@ -719,5 +719,29 @@
     "button": "Ansvisor openen",
     "open": "Ansvisor openen",
     "why": "Je ontvangt dit omdat jij of je team dit pitchproject heeft gestart."
+  },
+  "purchaseRequest": {
+    "subject": "{account} wil {what}",
+    "title": "Een klant wil meer kopen",
+    "account": "Account",
+    "brand": "Merk",
+    "person": "Persoon",
+    "request": "Wil",
+    "note": "Notitie",
+    "open": "Aanvragen openen",
+    "reply": "Beantwoord deze e-mail om de persoon te schrijven.",
+    "wants": {
+      "simulation_questions": {
+        "month": "{amount} simulatievragen per maand",
+        "year": "{amount} simulatievragen per jaar"
+      }
+    }
+  },
+  "simulationStopped": {
+    "title": "Een klantsimulatie met je AI-sleutel is gestopt",
+    "limit": "Je maandelijkse bestedingslimiet is bereikt.",
+    "body": "De simulatie in {workspace} is daar gestopt. Ze heeft geen prompts van deze maand gebruikt en we zijn niet overgestapt op het model van Ansvisor.",
+    "fix": "Wat gelezen is, blijft bewaard: start opnieuw zodra het is opgelost, dan gaat de simulatie daar verder.",
+    "button": "Simulatie openen"
   }
 }

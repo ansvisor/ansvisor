@@ -82,6 +82,7 @@ beforeEach(() => {
     ai_credit_grants: [['purchase_id']],
     storage_grants: [['purchase_id']],
     usage_top_ups: [['purchase_id']],
+    simulation_packs: [['purchase_id']],
   };
   db.tables = {
     organizations: [{ id: ORG, stripe_customer_id: 'cus_1' }],
@@ -721,5 +722,84 @@ describe('an AI top-up (00546)', () => {
       expect(topUps().map((t) => [t.purchase_id, t.multiplier])).toEqual([[SECOND, 10]]);
       expect(row('add_on_purchases', TOPUP_PURCHASE).status).toBe('pending');
     });
+  });
+});
+
+describe('a simulation pack (00840)', () => {
+  const PACK = 'a0000000-0000-4000-8000-000000000006';
+  const named = { add_on_purchase_id: PACK };
+  const packs = () => db.tables.simulation_packs;
+  const packLine = (metadata = {}) => ({
+    ...line(null, 'price_sim250', 37800),
+    quantity: 2,
+    metadata,
+  });
+
+  beforeEach(() => {
+    db.tables.simulation_packs = [];
+    db.tables.add_on_products.push({
+      id: 'simulations_250',
+      kind: 'simulations',
+      grant_simulations: 250,
+      valid_months: 12,
+      stripe_price_id: 'price_sim250',
+    });
+    db.tables.add_on_purchases.push(purchase(PACK, 'simulations_250', { quantity: 2 }));
+  });
+
+  it('is granted once for a year, times its quantity, however often Stripe says it was paid', async () => {
+    const paid = invoice('in_pack', [packLine(named)], { metadata: named, amount_paid: 37800 });
+    await expect(handleAddOnEvent(event('invoice.paid', paid))).resolves.toBe(true);
+    await handleAddOnEvent(event('invoice.paid', paid));
+    expect(packs()).toEqual([
+      expect.objectContaining({
+        organization_id: ORG,
+        purchase_id: PACK,
+        prompts: 500,
+        paid_at: '2026-10-30T10:00:00.000Z',
+        expires_at: '2027-10-30T10:00:00.000Z',
+      }),
+    ]);
+    expect(row('add_on_purchases', PACK)).toMatchObject({
+      status: 'paid',
+      amount_paid_cents: 37800,
+      expires_at: '2027-10-30T10:00:00.000Z',
+    });
+  });
+
+  it.each([
+    ['its line’s purchase', named],
+    ['its price, where the line names none', {}],
+  ])('is granted from a plan change’s invoice by %s', async (_, metadata) => {
+    const paid = invoice('in_change', [line('si_t', 'price_tracking', 4120), packLine(metadata)]);
+    await expect(handleAddOnEvent(event('invoice.paid', paid))).resolves.toBe(true);
+    await handleAddOnEvent(event('invoice.paid', paid));
+    expect(packs()).toHaveLength(1);
+  });
+
+  it('is never granted before it is paid, nor once it failed', async () => {
+    const unpaid = invoice('in_pack', [packLine(named)], { metadata: named });
+    await handleAddOnEvent(event('invoice.payment_failed', unpaid));
+    expect(packs()).toEqual([]);
+    row('add_on_purchases', PACK).status = 'failed';
+    await handleAddOnEvent(event('invoice.paid', unpaid));
+    expect(packs()).toEqual([]);
+  });
+
+  it('ends with a full refund', async () => {
+    await handleAddOnEvent(
+      event('invoice.paid', invoice('in_pack', [packLine(named)], { metadata: named })),
+    );
+    const refunded = { id: 'ch_1', refunded: true, metadata: named };
+    await handleAddOnEvent(event('charge.refunded', refunded, PAID_AT + 3600));
+    await handleAddOnEvent(event('charge.refunded', refunded, PAID_AT + 7200));
+    expect(packs()[0].refunded_at).toBe('2026-10-30T11:00:00.000Z');
+    expect(row('add_on_purchases', PACK).status).toBe('refunded');
+    // Its payment told of again gives nothing back.
+    await handleAddOnEvent(
+      event('invoice.paid', invoice('in_pack', [packLine(named)], { metadata: named })),
+    );
+    expect(packs()).toHaveLength(1);
+    expect(packs()[0].refunded_at).toBe('2026-10-30T11:00:00.000Z');
   });
 });

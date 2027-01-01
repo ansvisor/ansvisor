@@ -651,7 +651,8 @@
       "see": "プランを見る",
       "trial": "トライアル",
       "change": "プランの変更はお問い合わせください。",
-      "pending": "お支払いを確認中です。Stripeで確認され次第、プランが開きます。"
+      "pending": "お支払いを確認中です。Stripeで確認され次第、プランが開きます。",
+      "simulatedPrompts": "月{count, number}件のPromptをシミュレーション"
     },
     "trial": {
       "text": "この内容は、Ansvisorチームがお客様のために準備しました。",
@@ -669,7 +670,8 @@
         "contentSuggestions": "コンテンツの提案",
         "contents": "作成・最適化するコンテンツ",
         "audits": "ページ監査",
-        "chatQuestions": "Chatの質問"
+        "chatQuestions": "Chatの質問",
+        "simulatedPrompts": "シミュレーションするPrompt"
       }
     }
   },
@@ -911,6 +913,10 @@
       "faqs": "FAQの変更にはプランが必要です",
       "writeNotes": "メモを書くにはプランが必要です",
       "setGoal": "目標を設定するにはプランが必要です",
+      "startSimulation": "シミュレーションの開始にはプランが必要です",
+      "changeCustomers": "顧客の変更にはプランが必要です",
+      "askForMore": "追加のリクエストにはプランが必要です",
+      "saveTry": "試行の保存にはプランが必要です",
       "followCreators": "インフルエンサーのフォローにはプランが必要です"
     },
     "plans": {
@@ -1317,6 +1323,7 @@
     "chatSetUp": "設定",
     "actionCenter": "アクションセンター",
     "insights": "視認性",
+    "simulation": "顧客シミュレーション",
     "traffic": "AIトラフィックと収益",
     "ads": "広告",
     "dashboards": "ダッシュボード",
@@ -6381,6 +6388,38 @@
     "agentPlan": {
       "name": "本日のエージェント計画を閲覧",
       "step": "本日のエージェント計画を閲覧しました"
+    },
+    "simulationResults": {
+      "name": "シミュレーション結果を読み取る",
+      "step": "シミュレーション結果を読み取りました"
+    },
+    "simulatedPrompts": {
+      "name": "シミュレーション済みプロンプトを読み取る",
+      "step": "シミュレーション済みプロンプトを読み取りました"
+    },
+    "wayIntoAnswers": {
+      "name": "回答に入る道筋を読み取る",
+      "step": "回答に入る道筋を読み取りました"
+    },
+    "journeyMap": {
+      "name": "ジャーニーマップを読み取る",
+      "step": "ジャーニーマップを読み取りました"
+    },
+    "startSimulation": {
+      "name": "顧客シミュレーションを開始",
+      "step": "顧客シミュレーションを開始しました"
+    },
+    "agentResults": {
+      "name": "AIエージェントの結果を読む",
+      "step": "AIエージェントの結果を読みました"
+    },
+    "agentTask": {
+      "name": "AIエージェントのタスクを読む",
+      "step": "AIエージェントのタスクを読みました"
+    },
+    "startAiAgents": {
+      "name": "AIエージェントのシミュレーションを開始",
+      "step": "AIエージェントのシミュレーションを開始しました"
     }
   },
   "agentic": {
@@ -6928,7 +6967,13 @@
       "siteAuditUnknown": "今月の監査を {count, plural, other {# 件}}消費します",
       "images": "{count, plural, other {# 枚の画像}} · {model}",
       "imagesShare": "{count, plural, other {# 枚の画像}} · {model} · 月間AI制限の約 {percent}%",
-      "imagesOwnKey": "{count, plural, other {# 枚の画像}} · {model} · 独自のAPIキーを使用"
+      "imagesOwnKey": "{count, plural, other {# 枚の画像}} · {model} · 独自のAPIキーを使用",
+      "simulation": "プロンプトを{count}件使用します（残り{left}件）",
+      "simulationOver": "プロンプトが{count}件必要ですが、残りは{left}件です。開始できません",
+      "simulationUnknown": "シミュレーション用のプロンプトを{count}件使用します",
+      "simulationClosed": "このアカウントでは顧客シミュレーションをご利用いただけません。開始できません",
+      "simulationEnded": "このアカウントの無料期間は終了しました。開始できません",
+      "simulationUsedUp": "無料のプロンプトをすべて使いました。続けるには有料プランが必要です。開始できません"
     },
     "images": {
       "question": "どの画像モデルを使用しますか？",
@@ -8221,7 +8266,9 @@
         "planWorking": "{count} 件が処理中",
         "planNotStarted": "{count} 件が未開始",
         "planNone": "エージェントは開始されませんでした",
-        "openSummary": "サマリーを開く"
+        "openSummary": "サマリーを開く",
+        "simulationStopped": "自社の AI キーでの顧客シミュレーションが停止しました",
+        "simulationLimit": "月間の利用上限額に達しました。"
       },
       "outside": {
         "title": "{to} に送信",
@@ -9079,7 +9126,8 @@
         "skills": "スキル",
         "memory": "メモリ",
         "agents": "エージェント",
-        "ads": "広告"
+        "ads": "広告",
+        "simulation": "顧客シミュレーション"
       }
     }
   },
@@ -9163,7 +9211,9 @@
       "outsideEmailSent": "ワークスペース外の{to}に「{title}」を送信しました",
       "outsideEmailCancelled": "{to}への「{title}」のメール送信をキャンセルしました",
       "adDrafts": "広告の下書きを保存しました",
-      "operatorPlan": "今日のエージェントを開始しました: {started}件開始、{skipped}件スキップ"
+      "operatorPlan": "今日のエージェントを開始しました: {started}件開始、{skipped}件スキップ",
+      "startSimulation": "顧客シミュレーションを開始しました",
+      "startAiAgents": "AIエージェントのシミュレーションを開始しました"
     },
     "undo": {
       "ok": "元に戻しました。",
@@ -15437,7 +15487,8 @@
           "optimizeGiven": {
             "title": "{page}を最適化",
             "reason": "コンテンツプランで選ばれたページ",
-            "reasonCited": "このPromptでAIエンジンに引用されているページ"
+            "reasonCited": "このPromptでAIエンジンに引用されているページ",
+            "reasonFits": "このPromptに合うあなたのページ"
           },
           "optimizeInstead": {
             "title": "代わりに{page}を最適化",
@@ -23942,6 +23993,1728 @@
     "suggestedCompetitorsPartialError": "{count, plural, other {#件の競合を追加できませんでした。残りの候補を再試行できます。}}",
     "missingCompetitorWebsite": "AIに競合の提案を求める前に、このブランドにウェブサイトを追加してください。"
   },
+  "simulation": {
+    "title": "顧客シミュレーション",
+    "subtitle": "Promptを選ぶと、エージェントがAIの回答を読みます。誰が選ばれたかを確認し、足りない点を補いましょう。",
+    "loadFailed": "現在、シミュレーションを読み込めません。",
+    "retry": "再試行",
+    "managersOnly": "シミュレーションの開始は、管理者またはマネージャーに依頼してください。",
+    "noPrompts": "シミュレーションは、追跡中のPromptに対するAI回答を読みます。まずいくつか追跡してください。",
+    "noAnswers": "過去7日間に、あなたのPromptへのAI回答はまだありません。最初の回答が届くと、シミュレーションを開始できます。",
+    "addPrompts": "Promptを追加",
+    "standing": {
+      "missedSome": "{total}のAIプラットフォームのうち{count}で、競合他社だけが挙げられています",
+      "missedAll": "競合他社だけが挙げられています",
+      "named": "回答に名前が挙がっています",
+      "namedSome": "一部のプラットフォームで名前が挙がっています",
+      "nobody": "自社も競合他社も挙げられていません",
+      "none": "まだ回答がありません"
+    },
+    "filters": {
+      "search": "Promptを検索",
+      "all": "すべて",
+      "opportunity": "現在の状況",
+      "missed": "競合他社だけが挙げられている",
+      "named": "名前が挙がっている",
+      "topic": "トピック",
+      "stage": "ステージ",
+      "stages": {
+        "learn": "知る（TOFU）",
+        "compare": "比べる（MOFU）",
+        "choose": "選ぶ（BOFU）"
+      },
+      "country": "国",
+      "tag": "タグ"
+    },
+    "platforms": {
+      "title": "どのAIの回答を読みますか？",
+      "help": "追跡中のAIプラットフォームです。"
+    },
+    "summary": "<b>{customers, number}人のエージェント</b>が<b>{prompts, plural, other {#件のPrompt}}</b>への回答を読みます。",
+    "pickPlatform": "開始するには、AIプラットフォームを1つ以上選んでください。",
+    "start": "開始",
+    "starting": "開始しています…",
+    "startFailed": {
+      "running": "このブランドではすでにシミュレーションが進行中です。ページを再読み込みすると表示されます。",
+      "invalid": "選んだPrompt、プラットフォーム、またはペルソナがなくなっています。ページを再読み込みして選び直してください。",
+      "not_set_up": "開始するには、Promptを1つ以上選んでください。",
+      "limit": "このワークスペースの残りプロンプトが足りません。ページを再読み込みすると残りの件数が表示されます。",
+      "own_key": "自社の AI キーが使えません。設定 › 読み取りモデルで確認してください。",
+      "spending_limit": "月間の利用上限額に達しています。管理者が設定 › 読み取りモデルで引き上げられます。",
+      "try_first": "まず選んだモデルで 1 件のプロンプトを試してください。その後、残りをまとめて実行できます。",
+      "not_open": "顧客シミュレーションはこのアカウントではご利用いただけません。ご希望の場合はお問い合わせください。",
+      "free_ended": "顧客シミュレーションの無料期間が終了しました。結果は保存されています。この機能を引き続きご利用になるには、有料プランへの切り替えが必要です。",
+      "used_up": "無料のプロンプトをすべて使いました。この機能を引き続きご利用になるには、有料プランへの切り替えが必要です。",
+      "no_model": "シミュレーションには読み取り用のAIモデルが必要ですが、このサーバーには設定されていません。"
+    },
+    "run": {
+      "preparing": "エージェントを準備しています…",
+      "reading": "{total, number}件中{read, number}件の回答を読みました",
+      "choosing": "エージェントが選んでいます…",
+      "progress": "シミュレーションの進行状況",
+      "leave": "このページを離れても、シミュレーションは続きます。",
+      "failedTitle": "前回のシミュレーションは完了しませんでした。",
+      "failed": {
+        "provider": "読み取れない回答が多すぎました。数分後にもう一度お試しください。止まったところから再開します。",
+        "no_answers": "これらのPromptには、過去7日間のAI回答がありません。別のPromptを選ぶか、次の毎日の実行をお待ちください。",
+        "no_audience": "これらのPromptではペルソナを作れませんでした。別のPromptを選んで、もう一度お試しください。",
+        "stopped": "途中で止まりました。もう一度開始すると、続きから再開します。",
+        "failed": "問題が発生しました。もう一度開始すると、続きから再開します。",
+        "own_key": "自社の AI キーが使えなくなったか、選んだモデルを利用できません。設定 › 読み取りモデルで確認してください。Ansvisor のモデルには切り替えていません。",
+        "spending_limit": "月間の利用上限額に達しました。管理者が設定 › 読み取りモデルで引き上げられます。読み取った分は保存されています。",
+        "busy": "現在、多くのシミュレーションが実行中のため、待ち時間が長くなりすぎました。少し後でもう一度お試しください。読み取った内容は保存されています。"
+      },
+      "notCounted": "プロンプトは使われていません。",
+      "inLine": "順番を待っています",
+      "inLineHint": "現在、多くのシミュレーションが実行中です。順番が来ると自動的に続きます。"
+    },
+    "tabs": {
+      "results": "結果",
+      "setup": "設定",
+      "customers": "ペルソナ",
+      "whatIf": "もし変わったら？",
+      "history": "実施済み",
+      "map": "ジャーニーマップ",
+      "new": "新しいシミュレーション",
+      "summary": "概要",
+      "suggestions": "提案",
+      "reader": "読み取りモデル"
+    },
+    "results": {
+      "none": "まだ結果がありません。",
+      "loadFailed": "現在、この結果を読み込めません。",
+      "untested": "未検証",
+      "notForecast": "これはシミュレーションであり、売上予測ではありません。",
+      "days": "{from}～{to}の回答。",
+      "stages": {
+        "bofu": "選ぶ（BOFU）",
+        "mofu": "比べる（MOFU）",
+        "tofu": "知る（TOFU）"
+      },
+      "stageHelpLabel": "各ステージで測るもの",
+      "stageHelp": "ステージごとに測るものが違います。選ぶ：エージェントが誰を選んだか。比べる：誰を最終候補に入れたか。知る：誰を覚えているか。",
+      "bofu": {
+        "question": "何割のエージェントに選ばれましたか？",
+        "who": "誰が選ばれましたか？",
+        "you": "が選びました",
+        "why": "{count, plural, other {#人のエージェント}}に選ばれなかった理由",
+        "headline": "{all}回の判断のうち{own}回で選ばれました。",
+        "none": "{all}回の判断のうち、選ばれたことは一度もありません。"
+      },
+      "mofu": {
+        "question": "何割のエージェントが最終候補に入れましたか？",
+        "who": "誰が最終候補に入りましたか？",
+        "you": "が最終候補に入れました",
+        "why": "{count, plural, other {#人のエージェント}}が最終候補に入れなかった理由",
+        "headline": "{all}回の判断のうち{own}回で最終候補に入りました。",
+        "none": "{all}回の判断のうち、最終候補に入ったことは一度もありません。"
+      },
+      "tofu": {
+        "question": "何割のエージェントが覚えていますか？",
+        "who": "誰が覚えられていますか？",
+        "you": "が覚えています",
+        "why": "{count, plural, other {#人のエージェント}}が覚えていない理由",
+        "headline": "{all}回の判断のうち{own}回で記憶に残りました。",
+        "none": "{all}回の判断のうち、記憶に残ったことは一度もありません。"
+      },
+      "tableHelp": "数字を押すと理由が見られます。",
+      "questionColumn": "Prompt",
+      "rivalColumn": "最も強い競合他社",
+      "noTopic": "トピックなし",
+      "openCell": "{question}、{platform}：{share}。理由を見る",
+      "rivalCell": "{name}、{platform}で{share}",
+      "noRival": "なし",
+      "platforms": "AIプラットフォーム",
+      "several": "1人のエージェントが複数のブランドを残せるため、合計が100%を超えることがあります。",
+      "range": "おそらく{low}～{high}",
+      "rangeHelpLabel": "範囲の計算方法",
+      "rangeHelp": "エージェントと、確実には分からない値を変えて、同じテストをさらに24回行いました。ほとんどの結果がこの範囲に入りました。",
+      "outcomesTitle": "エージェントは何をしましたか？",
+      "outcomes": {
+        "own": "自社を選んだ",
+        "rival": "競合他社を選んだ",
+        "asked": "AIに別の質問をした",
+        "kept_looking": "探し続けた",
+        "nobody": "誰も選ばなかった"
+      },
+      "whyHelp": "エージェントは1人1回だけ数え、好んだブランドとの最も大きな差を理由とします。",
+      "otherReasons": "その他の理由",
+      "mainWhy": "選ばなかった人の主な理由：{reason}",
+      "reasons": {
+        "absent": "回答に名前がなかった",
+        "unseen": "名前が出る前に読むのをやめた",
+        "must": "欠かせない条件を満たしていない：{need}",
+        "opinion": "AIが競合他社をより強く勧めた",
+        "unsaid": "{need}：回答に記載がない",
+        "unmet": "{need}：回答では満たしていないとされている",
+        "over": "{need}: 払える金額を超えています",
+        "taste": "個人の好み"
+      },
+      "facts": {
+        "title": "回答は各ブランドをどう伝えていますか？",
+        "help": "AI回答だけを、すべてのブランドに同じルールで読み取っています。",
+        "named": "名前が挙がった回答",
+        "namedIn": "{total}件中{count}件",
+        "how": "伝えられ方",
+        "tell": {
+          "best": "最良の選択",
+          "recommended": "おすすめ",
+          "reserved": "条件付き",
+          "mentioned": "言及のみ",
+          "against": "おすすめしない"
+        },
+        "place": "回答内の順位",
+        "unsaid": "記載なし",
+        "met": "はい",
+        "unmet": "いいえ",
+        "per": {
+          "month": "月額{price}",
+          "year": "年額{price}"
+        },
+        "otherMoney": "別の通貨または通貨不明"
+      },
+      "views": {
+        "label": "表示",
+        "prompts": "Prompt",
+        "topics": "トピック",
+        "personas": "ペルソナ",
+        "pages": "あなたのページ",
+        "topicsHint": "トピックの平均",
+        "personasHint": "誰に選ばれている？"
+      },
+      "headlineHelp": "各エージェントは、AIプラットフォームごと、Promptごとに1回ずつ判断します。",
+      "sort": {
+        "label": "並べ替え",
+        "weakest": "弱い順",
+        "strongest": "強い順",
+        "name": "名前順"
+      },
+      "layout": {
+        "label": "Promptの表示方法",
+        "table": "表",
+        "detailed": "詳細"
+      },
+      "ownPage": "あなたのページ",
+      "pageNotUsed": "あなたのページは使われていません",
+      "open": "開く",
+      "openOne": "開く：{name}",
+      "topicColumn": "トピック",
+      "topicWhy": "選ばれなかった理由",
+      "topicWhyHelp": "あなたを選ばなかったエージェントのうち、主な理由ごとの割合です。",
+      "topicPrompts": "このトピックのPrompt",
+      "personaColumn": "ペルソナ",
+      "personaWhy": "名前が出ていたのに何が妨げた？",
+      "personaHelp": "すべてのPromptの平均です。エージェントが少ないペルソナほど、数字は偶然で動きやすくなります。",
+      "promptAt": "Prompt {number} / {total}",
+      "page": {
+        "title": "回答の中のあなたのページ",
+        "help": "回答が触れていること・いないことはAIの回答から、ページに書かれていることはあなたのページから読み取ったものです。",
+        "unread": "シミュレーション時にこのページを読み取れませんでした。",
+        "gone": "シミュレーション時にこのページが見つかりませんでした。アドレスを確認してください。",
+        "cited": "{platform}は{total}件中{count}件の回答でこのページを出典に挙げました",
+        "notCited": "{platform}はあなたのページを出典に挙げていません",
+        "said": "回答があなたについて述べていること",
+        "unmet": "回答が不足だと述べていること",
+        "unsaid": "回答があなたについて触れていないこと",
+        "nothing": "なし",
+        "notNamed": "回答にあなたの名前はありません。",
+        "best": "回答がこれらをすべて満たすと述べ、AIがあなたを勧めた場合",
+        "bestHelp": "これは試算であり、約束ではありません。回答を書くのはAIです。価格の効果は金額によって変わるため、含めていません。",
+        "check": "触れられていないことは、あなたのページにありますか？なければ、事実である場合に限り追加してください。",
+        "read": "これらについてページに書かれていること",
+        "readHelp": "シミュレーションの実行時に上のページを読みました。「ページにない」は、すべて読んで見つからなかったという意味です。「不明」は判断できなかったという意味なので、ご自身で確認してください。",
+        "says": {
+          "yes": "ページにある",
+          "no": "ページで否定",
+          "missing": "ページにない",
+          "unsure": "不明"
+        },
+        "add": "ページにないことは、事実である場合に限り追加してください。",
+        "clearer": "ページにあるのに回答に出てこないことは、もっと見つけやすくしてください。"
+      },
+      "readBy": "{agents}のエージェントが{platforms}のAIプラットフォームで{prompts}件のPromptを読みました。",
+      "byAgents": "これらの判断をしたエージェントの数: {count}",
+      "rivalTimes": "最も強い競合: {name}（{times}回）",
+      "noCountry": "国の指定なし",
+      "countryLabel": "国",
+      "countryHelp": "AIの回答は国ごとに異なります。そのため結果は国ごとに分け、ほかの国と平均することはありません。",
+      "empty": "結果なし：{count}件。使えるAIの回答がなかったため、件数には数えていません。",
+      "otherMoney": "AIの回答にある価格の一部は、その国の通貨であることがはっきりしません。換算も推測もしないため、これらの価格は不明として扱います。",
+      "you": "あなた",
+      "others": "その他の競合",
+      "learnWhy": "理由を知る",
+      "searchTopics": "トピックを検索",
+      "noMatch": "見つかりませんでした。",
+      "showing": "{total, number}件中{count, number}件を表示しています。",
+      "seeAll": "すべて見る",
+      "allOf": "結果 › すべて"
+    },
+    "people": {
+      "general": "全般",
+      "topicsLabel": "トピック別のペルソナ",
+      "topicsHelp": "トピックごとに異なるペルソナを設定できます。専用のペルソナがないトピックでは、全般のペルソナを使います。",
+      "title": "あなたのペルソナ",
+      "titleTopic": "{topic}のペルソナ",
+      "edited": "編集済み",
+      "note": "すべて架空のペルソナです。実在の人物は入力しないでください。変更は次のシミュレーションから反映されます。",
+      "loadFailed": "現在、ペルソナを読み込めません。",
+      "edit": "編集",
+      "editOne": "{name}を編集",
+      "remove": "削除",
+      "removeOne": "{name}を削除",
+      "add": "新しいペルソナを作成",
+      "again": "作り直す",
+      "againAsk": "これらのペルソナを削除して、新しく作りますか？",
+      "againText": "加えた変更は失われます。新しいペルソナは、必要とするシミュレーションを次に開始したときに作られます。",
+      "removeAsk": "{name}を削除しますか？",
+      "removeText": "割合はほかのペルソナに振り分けられます。",
+      "save": "保存",
+      "saving": "保存中…",
+      "cancel": "キャンセル",
+      "incomplete": "名前を入力し、重視することを1つ以上選んでください。",
+      "name": "名前",
+      "namePlaceholder": "例：急いでいる人",
+      "description": "何を探していますか？",
+      "share": "エージェント100人のうち、何人がこのタイプですか？",
+      "needs": "それぞれをどのくらい重視しますか？",
+      "matters": {
+        "none": "まったく",
+        "little": "少し",
+        "some": "かなり",
+        "lot": "とても"
+      },
+      "must": "絶対に譲れないものは？",
+      "mustNone": "なし",
+      "decide": "どのように決めますか？",
+      "reads": {
+        "label": "回答をどこまで読みますか？",
+        "skims": "最初だけ",
+        "reads": "大部分",
+        "studies": "すべて"
+      },
+      "trusts": {
+        "label": "AIの意見をどのくらい信頼しますか？",
+        "low": "少し",
+        "medium": "ある程度",
+        "high": "とても"
+      },
+      "convinced": {
+        "label": "どのくらい簡単に決めますか？",
+        "easily": "すぐ決める",
+        "normally": "普通",
+        "hardly": "なかなか決めない"
+      },
+      "spends": {
+        "label": "どのくらいお金を使いますか？",
+        "little": "少なめ",
+        "average": "平均的",
+        "more": "多め",
+        "any": "気にしない"
+      },
+      "budget": {
+        "once": "支払う上限額（{currency}）",
+        "month": "1か月に支払う上限額（{currency}）",
+        "year": "1年に支払う上限額（{currency}）",
+        "hint": "空欄にすると、回答に出てくる価格から計算します。",
+        "each": "各金額は、その通貨を使う国でのみ使われます。換算は行いません。",
+        "add": "{currency}を追加"
+      },
+      "failed": {
+        "changed": "その間に、ほかの人がこれらのペルソナを変更しました。ページを再読み込みして、もう一度お試しください。",
+        "invalid": "このままでは保存できません。名前と重視することを確認してください。",
+        "not_found": "これらのペルソナはもうありません。ページを再読み込みしてください。"
+      }
+    },
+    "whatIf": {
+      "title": "もし回答がこう言っていたら？",
+      "help": "同じエージェントが同じ回答をもう一度読みます。変わるのはチェックした内容だけなので、違いはそこからだけ生まれます。",
+      "intro": "AIの回答があなたについて何と言うかをチェックしてください。",
+      "options": {
+        "name": "回答に名前が出る",
+        "recommend": "AIがあなたをすすめる",
+        "first": "最初に名前が出る",
+        "need": "回答があなたについてこう言う：{need}"
+      },
+      "price": {
+        "once": "回答に価格が書かれている（{currency}）",
+        "month": "回答に月額が書かれている（{currency}）",
+        "year": "回答に年額が書かれている（{currency}）"
+      },
+      "effect": "{count, plural, other {エージェント{number}人}}",
+      "noEffect": "変化なし",
+      "all": "すべてチェック",
+      "reset": "クリア",
+      "now": "現在",
+      "then": "チェックした場合",
+      "fromTo": "{from} → {to}",
+      "pick": "1つ以上チェックすると、何が変わるかがわかります。",
+      "tryTogether": "どれも単独では大きく変わりません。いくつか一緒にチェックしてください。",
+      "verdict": {
+        "clear": "違いははっきりしています。",
+        "unsure": "違いはありますが、偶然の可能性もあります。",
+        "none": "これでエージェントが増えることはありません。"
+      },
+      "failed": "現在、計算できません。",
+      "again": "もう一度試す",
+      "honest": "あなたのブランドに当てはまることだけをチェックしてください。回答がそう言った場合の変化を示すもので、実際にそうなるという意味ではありません。",
+      "save": "この試行を保存",
+      "saved": "保存済み",
+      "savedTitle": "保存した試行",
+      "savedPrice": "価格：{price}",
+      "show": "表示",
+      "remove": "削除",
+      "full": "1つの結果につき20件まで保存できます。先に1件削除してください。",
+      "saveFailed": "うまくいきませんでした。もう一度お試しください。",
+      "try": "試す",
+      "pair": "一緒に行うと最も効果が大きい2つの変更",
+      "together": "選んだ変更をまとめて",
+      "alone": "変更ごとの結果",
+      "change": "変更",
+      "difference": "差（ポイント）",
+      "already": "すでにあります",
+      "report": "レポート（PDF）",
+      "tableHint": "変更とAIプラットフォームごとに1行です。"
+    },
+    "more": {
+      "ask": "もっとPromptが必要ですか？",
+      "contact": "お問い合わせ",
+      "title": "Promptを追加する",
+      "text": "必要な数をお知らせください。ログイン用のメールアドレスにご返信します。",
+      "amount": "Promptはいくつ必要ですか？",
+      "period": {
+        "month": "月ごと",
+        "year": "年ごと"
+      },
+      "wrongAmount": "1から1,000,000までの整数を入力してください。",
+      "note": "補足はありますか？（任意）",
+      "cancel": "キャンセル",
+      "send": "送信",
+      "sending": "送信中…",
+      "tooMany": "本日はすでに複数のリクエストをいただいています。まずそちらにお答えします。",
+      "sentTitle": "リクエストを受け付けました",
+      "sent": "{email} にご返信します。",
+      "close": "閉じる"
+    },
+    "download": {
+      "button": "すべてダウンロード",
+      "report": "短いレポート（PDF）",
+      "reportHint": "短く読みやすく、共有に向いています。",
+      "noPdf": "PDFではこの言語の文字をまだ表示できません。Excelファイルにすべて入っています。",
+      "table": "すべての数値（Excel）",
+      "tableHint": "すべてのPrompt、各エージェントの行動、保存した試行。",
+      "working": "準備中…",
+      "failed": "ファイルを作成できませんでした。もう一度お試しください。",
+      "invented": "エージェントは架空です。エージェントが読む回答は本物です。",
+      "untested": "結果はまだ実際の訪問と比較されていません。",
+      "average": "{count, plural, other {#件の結果}}の平均：各Prompt、各AIプラットフォーム。",
+      "reasons": "よくある理由",
+      "questions": "Prompt（弱い順）",
+      "notHere": "（Excelファイルを参照）",
+      "sheets": {
+        "about": "概要",
+        "results": "結果",
+        "brands": "ブランド",
+        "reasons": "理由",
+        "customers": "エージェント",
+        "decisions": "決定",
+        "tries": "保存した試行"
+      },
+      "columns": {
+        "topic": "トピック",
+        "stage": "ステージ",
+        "platform": "AIプラットフォーム",
+        "brand": "ブランド",
+        "answersFrom": "回答の開始日",
+        "answersTo": "回答の終了日",
+        "customersEach": "Promptごとのエージェント数",
+        "share": "エージェント（%）",
+        "measure": "数えている内容",
+        "low": "予想範囲の下限（%）",
+        "high": "予想範囲の上限（%）",
+        "rivalShare": "競合他社（%）",
+        "reason": "主な理由",
+        "answers": "読んだ回答数",
+        "named": "名前が挙がった回答数",
+        "price": "価格",
+        "currency": "通貨",
+        "count": "エージェント数",
+        "persona": "ペルソナ",
+        "looksFor": "求めているもの",
+        "outOf": "エージェント100人あたり",
+        "customer": "エージェント番号",
+        "did": "とった行動",
+        "kept": "選んだ・覚えているブランド",
+        "whyNot": "自社でない理由",
+        "changes": "回答が言う内容",
+        "before": "現在（%）",
+        "after": "変更後（%）",
+        "country": "国",
+        "last": "最終シミュレーション",
+        "times": "回数",
+        "dates": "日付",
+        "tag": "タグ",
+        "demand": "需要",
+        "source": "追加元"
+      },
+      "detailed": "詳しいレポート（PDF）",
+      "detailedHint": "トピック、ペルソナ、各Promptとそのページ。",
+      "countries": "国",
+      "stages": "ステージ",
+      "agents": "エージェント",
+      "agentsOf": "エージェント{agents}人、ペルソナ{personas}種類",
+      "allPrompts": "すべてのPrompt",
+      "allPromptsNote": "ステージごとに、回答が使った自社ページと一緒に表示します。",
+      "stopped": "何が妨げになりましたか？",
+      "howTitle": "どのように計算しましたか？",
+      "how": "各AIプラットフォームの実際の回答を読みました。{personas}種類のペルソナから{agents}人のエージェントを作り、それぞれが自分の優先順位でブランドに点数を付けました。決めたのはAIではなく、いつも同じように動く決まったルールです。",
+      "demandIs": "需要: {level}",
+      "tagIs": "タグ: {tags}"
+    },
+    "path": {
+      "title": "エージェントを一人ずつ見る",
+      "help": "全員が架空のエージェントです。読んでいる回答は本物です。",
+      "press": "番号を押すと、そのエージェントが何を読み、なぜそう決めたかがわかります。",
+      "group": "{name}：{count}",
+      "customer": "エージェント{number}：{name}",
+      "of": "{number} / {total}",
+      "previous": "前へ",
+      "following": "次へ",
+      "matters": "重視すること",
+      "budget": "支払える上限の目安",
+      "steps": {
+        "read": "回答を読んだ",
+        "compared": "ブランドを比べた",
+        "decided": "決めた",
+        "next": "次に何をする？"
+      },
+      "named": "{platform}の回答（{day}）に、次のブランドがこの順で出てきます。",
+      "namedNone": "{platform}の回答（{day}）にはブランドが出てきません。",
+      "unseen": "気づかなかった",
+      "openAnswer": "回答全体を見る",
+      "order": "順位は、重視すること、AIによる各ブランドの語り方、そして少しの個人の好みで決まります。",
+      "noneLeft": "比べるブランドが残りませんでした。",
+      "ruledOut": "除外：譲れない条件を満たさない（{need}）",
+      "decided": {
+        "chose": "{brand}を選びました。",
+        "asked": "{brand}が最も近かったものの、回答に足りない情報がありました。",
+        "kept_looking": "{brand}が最も近かったものの、十分ではありませんでした。",
+        "nobody": "十分に良いブランドがありませんでした。"
+      },
+      "whyNot": "なぜ自社ではない？ {reason}",
+      "next": {
+        "click": "回答から{brand}のサイトに移動します。",
+        "search": "検索エンジンで{brand}を調べます。この訪問はAI経由とは表示されません。",
+        "ask": "{brand}についてAIに新しい質問をします：{need}",
+        "look": "別の情報源を探します。",
+        "stop": "探すのをやめます。"
+      },
+      "note": "このエージェントは架空です。どれだけ読むか、どう選ぶかは仮定であり、測定値ではありません。",
+      "mofu": {
+        "kept": "自社を候補に入れた",
+        "others": "他社だけを候補に入れた",
+        "none": "どこも候補に入れなかった",
+        "decided": "候補：{brands}"
+      },
+      "tofu": {
+        "kept": "自社を覚えている",
+        "others": "他社だけを覚えている",
+        "none": "どこも覚えていない",
+        "decided": "覚えているブランド：{brands}"
+      }
+    },
+    "pickPrompt": "Promptを1つ以上選んでください。",
+    "steps": {
+      "label": "設定の手順",
+      "prompts": "Promptを選ぶ",
+      "platforms": "AIプラットフォームを選ぶ",
+      "personas": "ペルソナを選ぶ",
+      "start": "開始する",
+      "check": "確認する",
+      "made": "開始時に作成",
+      "promptCount": "{count, plural, other {#件のPrompt}}",
+      "promptsCounted": "{prompts, plural, other {#件のPrompt}}、{count, number}件として数えます",
+      "platformCount": "{count, plural, other {#件のプラットフォーム}}",
+      "personaCount": "{count, plural, other {#件のペルソナ}}",
+      "next": "次へ",
+      "back": "戻る"
+    },
+    "prompts": {
+      "title": "どのPromptを試しますか？",
+      "help": "追跡中のPromptから選びます。",
+      "topic": "トピックから",
+      "topicHint": "トピックのPromptをまとめて追加",
+      "own": "すべてのPrompt",
+      "ownHint": "検索や絞り込みで1つずつ選択",
+      "missed": "逃しているもの",
+      "missedHint": "競合他社はいるのに、あなたがいない",
+      "suggested": "おすすめ",
+      "suggestedHint": "根拠があり、購入に近いもの",
+      "picked": "{count}件を選択中、1回のシミュレーションで最大{limit}件",
+      "pickedMonth": "{count}件を選択中、残りは{limit}件",
+      "first": "{total}件のうち、特に重要な{count}件を選びました。",
+      "all": "すべて選択",
+      "clear": "選択を解除",
+      "pickTopic": "トピックを選んでください。",
+      "noTopics": "Promptにまだトピックがありません。",
+      "none": "この条件に合うPromptはありません。",
+      "noneMissed": "朗報です。競合他社だけが挙げられているPromptはありません。",
+      "more": "もっと見る",
+      "fill": "{limit}件まで選択",
+      "again": "うち{count}件は以前にシミュレーション済みです。",
+      "show": {
+        "label": "シミュレーション済みかどうか",
+        "all": "すべて",
+        "notDone": "未実施",
+        "done": "実施済み"
+      },
+      "doneOn": "実施済み、{date}",
+      "countries": {
+        "home": "複数の国で追跡しているPromptがあります。主な国（{country}）だけを選択しています。",
+        "first": "複数の国で追跡しているPromptがあります。1か国だけ選択しています。主な国、なければ最初の国です。",
+        "counts": "ほかの国はご自身で選んでください。1か国ごとに1件と数えます。",
+        "label": "国の選択：{prompt}",
+        "main": "主な国",
+        "uses": "Prompt：{prompts}件。国ごとに数えると{count}件。"
+      }
+    },
+    "personas": {
+      "title": "どのペルソナが回答を読みますか？",
+      "help": "ペルソナは顧客のタイプです。エージェントはペルソナから作られます。",
+      "first": "開始すると、これらのPromptをもとにペルソナを作ります。実在の人物はいません。その後、変更したり、誰が読むかを選んだりできます。",
+      "search": "ペルソナを検索",
+      "picked": "{total}件中{count}件のペルソナを選択中",
+      "only": "{topic}のみ",
+      "others": "専用ペルソナのないトピック",
+      "every": "すべてのトピック",
+      "none": "ペルソナが見つかりません。",
+      "needOne": "ペルソナを1つ以上選んでください。",
+      "needTopic": "「{topic}」のペルソナを1つ以上選んでください。"
+    },
+    "check": {
+      "title": "確認して開始",
+      "help": "開始を押すまで何も実行されません。",
+      "change": "変更",
+      "changeOne": "変更：{name}",
+      "andMore": "{names}、ほか{count}件",
+      "agents": "何人のエージェントに読んでもらいますか？",
+      "agentsLabel": "エージェントとは",
+      "agentsHelp": "エージェントは、ペルソナから作られる1人の顧客です。同じペルソナから、予算や根気が少しずつ違う多くのエージェントが生まれます。",
+      "agentCount": "エージェント{count, number}人",
+      "usual": "明確な結果を得るのに十分です",
+      "locked": "まだ利用できません。小さなグループをより詳しく表示します。",
+      "countryCount": "{country}（{count}）"
+    },
+    "history": {
+      "title": "シミュレーション済みのPrompt",
+      "help": "割合は、直近のシミュレーションでのAIプラットフォームの平均です。行を押すと詳細が開き、上下の矢印キーで行を移動できます。",
+      "topics": "すべてのトピック",
+      "count": "シミュレーション済みのPrompt: {count}件",
+      "again": "再実行",
+      "againPicked": "選択したものを再実行",
+      "againOne": "再実行: {name}",
+      "pick": "選択: {name}",
+      "times": "{count}回",
+      "dates": "実施日: {dates}",
+      "gone": "このPromptは現在追跡していないため、再実行できません。",
+      "download": "ダウンロード",
+      "list": "リスト（PDF）",
+      "listHint": "そのまま共有できます。",
+      "table": "表（Excel）",
+      "tableHint": "PromptとAIプラットフォームごとに1行です。",
+      "countBoth": "シミュレーション済み: {count}件、未実施: {rest}件",
+      "rest": "未実施を見る",
+      "goneHere": "このPromptはこの国では現在追跡していないため、その国では再実行できません。"
+    },
+    "jobs": {
+      "title": "まずこれから",
+      "help": "シミュレーションで見込まれる効果の順です。効果があるのは、回答に取り上げられ、AIがあなたをすすめた場合だけです。お約束はできません。",
+      "unsaid": "回答があなたについて触れていないこと：{needs}",
+      "unmet": "回答で不足とされていること：{needs}",
+      "check": "このページにはっきり書かれているか確認してください。",
+      "noPage": "ここではあなたのページが回答に使われていません。このPromptに最も合うページを確認してください。",
+      "prompts": "{prompt}（+{count}）",
+      "effect": {
+        "high": "効果：大",
+        "medium": "効果：中",
+        "low": "効果：小"
+      },
+      "page": {
+        "missing": "このページにないこと：{needs}。事実である場合に限り追加してください。",
+        "no": "このページでは、ないとされていること：{needs}。",
+        "unsure": "このページにあるか判断できなかったこと：{needs}。ご自身で確認してください。",
+        "yes": "すでにこのページにあること：{needs}。もっと見つけやすくしてください。"
+      },
+      "verbs": {
+        "add": "追加",
+        "clear": "明確に",
+        "check": "確認",
+        "write": "執筆",
+        "list": "掲載"
+      },
+      "failed": "記事とサイトの提案を現在読み込めません。",
+      "empty": "このシミュレーションからの提案はありません。",
+      "articleHelp": "あなたに触れておらず、合うページもないPromptが対象です。トピックごとに記事は1本です。",
+      "siteHelp": "あなたに触れていないPromptで、過去30日間にAIの回答が情報源にしたサイトです。",
+      "looked": "記事とサイトについては、あなたが出てこないAIプラットフォームが多い順に{count, number}件のPromptを調べました。あなたに触れていないPromptはほかに{left, number}件あります。"
+    },
+    "compare": {
+      "start": "前回と比較",
+      "stop": "比較を終了",
+      "with": "{day}との比較です。",
+      "withSeveral": "各Promptを、それぞれの直近の結果（{from}～{to}）と比較しています。",
+      "since": "{day}以降",
+      "same": "変化なし",
+      "counts": "上昇：{up}。下降：{down}。変化なし：{same}。不明：{unclear}。",
+      "left": "比較していない結果：{count}。以前にシミュレーションしていないか、その後ペルソナまたは当社のルールが変わりました。",
+      "platforms": "比較していない結果：{count}。2回のうち1回だけで読んだAIプラットフォーム：{platforms}。AIの回答が違うと価格も違い、ペルソナの予算はその価格から決まります。",
+      "unclear": "不明",
+      "help": "同じペルソナが両日のAIの回答を読みます。差は5ポイント以上で、2つの想定範囲が重ならない場合だけ数えます。",
+      "models": "比較対象外: {count}。前回は別の AI モデルが回答を読みました。"
+    },
+    "answerPath": {
+      "title": "回答に入るための道筋",
+      "open": "道筋を見る",
+      "openOne": "道筋を見る：{prompt}",
+      "lead": {
+        "absent": "{platforms}の{count, plural, other {回答}}に、あなたの名前は出てきません。",
+        "passing": "{platforms}の{count, plural, other {回答}}では、あなたの名前は軽く触れられるだけです。",
+        "next": "次に何が質問されるか、AIが何を検索したか、そしてあなたにできることを以下で確認できます。"
+      },
+      "nothing": "選んだAIプラットフォームはどれも、あなたの名前に触れる以上のことを伝えています。",
+      "nothingNext": "この画面ですることはありません。別のPromptを選んでください。",
+      "card": {
+        "questions": "次に質問されること",
+        "questionsCount": "{count, plural, other {#件の質問}}",
+        "questionsPresent": "{count, plural, other {#件の質問}}。追跡中は{tracked}件、回答に出ているのは{present}件です。",
+        "searches": "あなたのページで見つからなかったAIの検索",
+        "searchesOf": "{total}件中{count}件",
+        "move": "おすすめの一手"
+      },
+      "rival": "最も名前が挙がる競合：{name}",
+      "questions": {
+        "title": "1. 次に何が質問される？",
+        "help": "過去30日間にChatGPTが回答の下で提案した質問と、読み取っている場合はGoogleの「関連する質問」です。ほかのプラットフォームは公開していません。回答があなたの名前を挙げるか、サイトを引用していれば「出ている」と数えます。",
+        "none": "ここではまだ次の質問が分かっていません。",
+        "answers": "過去7日間の回答{count, plural, other {#件}}",
+        "untracked": "この質問は追跡していないため、回答はまだ確認していません。",
+        "first": "最初の回答は夜間に届きます。",
+        "waiting": "プランが上限です。空きができると始まります。",
+        "noAnswers": "過去7日間の回答はありません。",
+        "present": "出ています：{total}件中{present}件",
+        "absent": "出ていません",
+        "tracked": "追跡中",
+        "waitingChip": "待機中",
+        "track": "追跡",
+        "trackOne": "追跡：{question}",
+        "failed": "この質問を追跡できませんでした。もう一度お試しください。"
+      },
+      "searches": {
+        "title": "2. AIは何を検索した？",
+        "help": "過去30日間にChatGPTが回答を書きながら行った検索です（Fan-out）。ほかのプラットフォームは公開していません。それぞれの検索の言葉を、サイト監査で確認済みのページから探します。",
+        "none": "過去30日間、ChatGPTはここで検索を公開していません。",
+        "count": "{count, plural, other {#件の回答}}で検索",
+        "checked": "サイト監査で確認済みの{count, plural, other {#ページ}}を調べました。確認するページを増やすと、より詳しく分かります。",
+        "unchecked": "サイト監査がまだページを確認していないため、サイトに何があるかは分かりません。",
+        "place": {
+          "here": "このページに記載あり",
+          "elsewhere": "別のページに記載あり",
+          "absent": "確認済みページになし",
+          "unchecked": "未確認"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "ページを補う",
+          "hint": "今あるページに追加"
+        },
+        "article": {
+          "title": "記事を1本書く",
+          "hint": "トピック全体を1本で"
+        },
+        "sources": {
+          "title": "AIが読むサイトに載る",
+          "hint": "フォーラム、ブログ、メディア"
+        }
+      },
+      "move": {
+        "title": "3. 次の一手",
+        "suggested": "おすすめ",
+        "unknown": "分かっている範囲では、どれか1つにはっきり絞れません。3つとも見られます。"
+      },
+      "reason": {
+        "pageCited": "AIはここですでにあなたのページを使っています。AIの検索のうち{count, plural, other {#件}}は、このページにあるか分かっていません。",
+        "pageFits": "このPromptに合うページがあります。AIの検索のうち{count, plural, other {#件}}は、このページにあるか分かっていません。",
+        "article": "把握しているサイト内の{count, plural, other {#ページ}}に、このPromptに合うものはありません。",
+        "sources": "これらの回答が引用するサイトの{share}は、フォーラム、ブログ、メディアなどです。",
+        "pageRead": "このページを読みました。お客様が求めることのうち{count, plural, other {#件}}がページにありません。"
+      },
+      "page": {
+        "add": "このページに次の内容を追加してください：",
+        "unchecked": "サイト監査はこのページを確認していません。まず、すでにあるものを確かめてください。",
+        "none": "このPromptに合うあなたのページは見つかりませんでした。",
+        "read": "このページを読みました："
+      },
+      "article": {
+        "topic": "このトピックで追跡中の{count}件のPromptは、1本の記事で答えられます。質問ごとに記事を書かないでください。",
+        "one": "これらはすべて1本の記事で答えられます。質問ごとに記事を書かないでください。",
+        "links": "記事からどこへ案内する？",
+        "reader": {
+          "learning": "まだ調べている人",
+          "comparing": "比較している人",
+          "ready": "購入する準備ができた人"
+        }
+      },
+      "contents": {
+        "sections": "見出し",
+        "sectionsHelp": "AIの検索をそのまま並べたものです。それぞれ、人が読む見出しに直してください。",
+        "faq": "質問と回答",
+        "faqHelp": "次に質問されることです。それぞれ数文で答えてください。",
+        "none": "追加すべき内容は見当たりません。",
+        "missing": "このページにないこと",
+        "missingHelp": "お客様が求めているのにページに書かれていないことです。事実だけを追加してください。"
+      },
+      "draft": {
+        "page": "下書きを用意",
+        "article": "記事を用意",
+        "note": "エディターで開きます。あなたが読んで承認するまで、何も公開されません。"
+      },
+      "sources": {
+        "lead": "これらの回答が最もよく引用する、この種のサイト：",
+        "count": "{count, plural, other {#件の回答}}で引用",
+        "named": "{total}件中{count}件に名前あり",
+        "unnamed": "これらの回答に名前なし",
+        "none": "これらの回答は、把握しているフォーラム、ブログ、メディアを引用していません。",
+        "what": "できること",
+        "blogs": "ブログやメディアに、商品やサービスを試してもらうか、ガイドに加えてもらえるよう依頼しましょう。",
+        "forums": "フォーラムでは自分の名前で、回答が本当に役立つ場合にだけ書き込みましょう。",
+        "note": "アウトリーチリストに、これらのサイトの引用されたページがあります。連絡はご自身で行います。",
+        "open": "リストを開く"
+      },
+      "after": {
+        "title": "4. 公開したあと",
+        "measured": "追跡中のPromptはこれまでどおり質問されます。回答に名前が出始めたかをここで確認できます。",
+        "again": "必要ならシミュレーションをもう一度実行してください。同じエージェントが新しい回答を読みます。",
+        "note": "回答を書くのはAIです。不足を補っても、回答に入れるとお約束するものではありません。"
+      },
+      "file": {
+        "button": "ダウンロード",
+        "table": "表（Excel）",
+        "tableHint": "質問、検索、ページ、サイトを1つの一覧に。",
+        "sheet": "回答に入るための道筋",
+        "untracked": "未追跡",
+        "types": {
+          "question": "次の質問",
+          "search": "AIの検索",
+          "page": "補うページ",
+          "link": "記事からのリンク",
+          "source": "AIが引用するサイト"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "種類",
+          "text": "テキスト",
+          "standing": "現在の状況",
+          "detail": "詳細"
+        }
+      },
+      "map": "マップで見る"
+    },
+    "journey": {
+      "title": "調べる道のり",
+      "help": "質問の出どころは2つです。ChatGPTが回答の下で提案する質問と、読み取っている場合はGoogleの「関連する質問」です。ステップはプロンプトの段階か質問の言葉から当社が分けています。言葉から分からない質問は「比べる」に入ります。誰もがこの順番で質問するわけではありません。",
+      "none": "このプロンプトの次の質問はまだ分かっていません。ChatGPTが回答の下で提案すると表示されます。",
+      "failed": "マップを読み込めませんでした。",
+      "main": "メインのプロンプト",
+      "present": "過去7日間の回答{total}件のうち{count}件に出ています",
+      "of": "{count} / {total}",
+      "planFew": "ここでは回答{total}件のうち{present}件に出ています。",
+      "all": "すべて選択",
+      "clear": "選択を解除",
+      "pick": "選択：{question}",
+      "simulate": "シミュレーション",
+      "cancel": "キャンセル",
+      "behindHere": "ここで最も後れを取っています",
+      "stepEmpty": "分かっている質問はありません。",
+      "stepUnknown": "このステップの回答はまだ見ていません。",
+      "filteredOut": "この絞り込みに当てはまる質問はありません。",
+      "filters": {
+        "all": "すべて",
+        "behind": "後れている質問",
+        "untracked": "未追跡"
+      },
+      "steps": {
+        "learn": "知る",
+        "compare": "比べる",
+        "choose": "選ぶ"
+      },
+      "stepHints": {
+        "learn": "テーマを理解しようとしている",
+        "compare": "選択肢を絞っている",
+        "choose": "決めようとしている"
+      },
+      "state": {
+        "strong": "強い：{present} / {total}",
+        "few": "少ない：{present} / {total}",
+        "absent": "出ていません",
+        "unknown": "回答はまだありません",
+        "untracked": "未追跡",
+        "tracked": "回答待ち",
+        "waiting": "空き待ち",
+        "paused": "一時停止中"
+      },
+      "counts": {
+        "strong": "強い {count}",
+        "few": "少ない {count}",
+        "absent": "なし {count}",
+        "unknown": "不明 {count}"
+      },
+      "lead": {
+        "label": "数え方",
+        "help": "追跡しているプラットフォームの過去7日間の回答です。回答があなたの名前を挙げるか、サイトを引用していれば「出ている」と数えます。「強い」は回答の半分以上、「少ない」はそれ未満です。最も後れているステップは、競合の名前があなたより最も多く挙がるステップです。",
+        "strong": "回答を確認した質問{count}件のうち、{strong}件で強い状態です。",
+        "noneStrong": "回答を確認した質問{count}件のうち、強いものはありません。",
+        "unknown": "これらの質問の回答はまだ見ていません。",
+        "few": "{count}件の質問ではあまり出ていません。",
+        "absent": "{count}件の質問ではまったく出ていません。",
+        "behind": "最も後れているのは「{step}」のステップです。そこで最も名前が挙がるのは{rival}です。",
+        "notBehind": "十分な回答があるステップでは、どこも後れていません。",
+        "tooFew": "どのステップで後れているかを言うには、回答が少なすぎます。",
+        "untracked": "{count}件の質問は追跡していません。"
+      },
+      "agents": {
+        "tofu": "エージェント100人中{count}人があなたを覚えています",
+        "mofu": "エージェント100人中{count}人があなたを候補に残しました",
+        "bofu": "エージェント100人中{count}人があなたを選びました"
+      },
+      "confirm": "{count}件の質問をシミュレーションしますか？",
+      "confirmHelp": "{agents}人のエージェントが{platforms}の回答を読みます。プロンプト{count}件分を使います。",
+      "bar": {
+        "live": "シミュレーションを実行中です。終わると次を開始できます。",
+        "empty": "質問にチェックを入れて、追跡またはシミュレーションしてください。",
+        "picked": "{count}件の質問を選択中です。",
+        "uses": "シミュレーションはプロンプト{count}件分を使います。",
+        "track": "{count}件は先に追跡が必要です。"
+      },
+      "averages": {
+        "title": "あなたは選ばれる？",
+        "help": "各ステップでシミュレーションした質問の、全プラットフォームの平均です。あるステップの結果は次のステップについて何も示しません。売上予測ではありません。",
+        "rival": "最も強い競合：{name}、{count}",
+        "questions": "質問{count}件",
+        "none": "未実施"
+      },
+      "panel": {
+        "source": "出どころ：{source}",
+        "previous": "前の質問",
+        "next": "次の質問",
+        "visibility": "あなたの見え方",
+        "rival": "最も名前が挙がる競合",
+        "site": "最も引用されるサイト",
+        "how": "どうすれば出られる？",
+        "howHelp": "AIが何を検索したか、ページに何が足りないか、次の一手を確認できます。",
+        "strong": "ここでは強い状態です。ページの情報を最新に保ってください。",
+        "notSimulated": "この質問はシミュレーションしていません。"
+      },
+      "file": {
+        "hint": "すべての質問をステップ、出どころ、数字とともに。",
+        "sheet": "ジャーニーマップ",
+        "prompt": "メインのプロンプト",
+        "step": "ステップ",
+        "question": "質問",
+        "source": "出どころ",
+        "state": "あなたの状況",
+        "rival": "最も名前が挙がる競合",
+        "rivalAnswers": "競合が出た回答",
+        "site": "最も引用されるサイト",
+        "agents": "あなた（エージェント100人中）",
+        "agentsRival": "最も強い競合（エージェント100人中）"
+      }
+    },
+    "allowance": {
+      "line": "今月は{limit, number}件中{used, number}件のプロンプトを使用、残り{left, number}件です。",
+      "label": "プロンプトの数え方",
+      "help": "1つのプロンプトを1回シミュレーションすると、AIプラットフォームの数にかかわらず1件と数えます。2か国で行うと2件と数えます。結果が出なかったプロンプトは数えません。件数はすべてのブランドで共有します。",
+      "over": "{count, number}件のプロンプトを選びましたが、残りは{left, number}件です。数を減らすか、追加をご依頼ください。",
+      "used": "今月の{limit, number}件のプロンプトをすべて使いました。{date}に数え直します。今すぐ必要な場合はお問い合わせください。",
+      "none": "このワークスペースには、シミュレーションできるプロンプトがまだありません。ご希望の場合はお問い合わせください。",
+      "lineOnce": "{limit, number}件中{used, number}件のプロンプトを使用、残り{left, number}件です。",
+      "until": "{date}までご利用いただけます。",
+      "once": "この件数は一度きりで、数え直しはありません。",
+      "usedOnce": "{limit, number}件のプロンプトをすべて使いました。さらに必要な場合はお問い合わせください。",
+      "again": "{date}に数え直します。"
+    },
+    "reader": {
+      "title": "どのモデルに回答を読ませますか？",
+      "help": "モデルは AI の回答とページを読み、新しいペルソナを作ります。どのモデルでも、エージェントが誰を選ぶかは同じルールで決まります。",
+      "ours": "Ansvisor のモデル",
+      "oursHelp": "設定なしですぐに使えます。",
+      "own": "自社のキー",
+      "ownHelp": "モデルを自分で選び、料金は自社のアカウントに請求されます。",
+      "provider": "プロバイダーを選択",
+      "key": "キー",
+      "keyEnds": "末尾 {last4}",
+      "works": "使えます",
+      "broken": "使えません",
+      "unchecked": "未確認",
+      "recheck": "確認",
+      "replace": "変更",
+      "keyLabel": "{provider} の API キー",
+      "keyHelp": "暗号化して保存します。保存後は誰も読めません。",
+      "keyShared": "このキーは Chat でも使われているため、そちらも新しいキーに変わります。",
+      "model": "モデル",
+      "cheaper": "低コスト",
+      "careful": "最も丁寧に読む",
+      "apart": "異なるモデルが読んだ結果どうしは比較しません。",
+      "limit": "月間の利用上限額",
+      "limitHelp": "上限に達するとシミュレーションが止まり、管理者に通知されます。",
+      "spent": "今月: 約 {amount}。",
+      "same": "プロンプト数は変わりません",
+      "sameText": "自社のキーでも同じプロンプト数を使い、追加にはなりません。",
+      "back": "シミュレーションに戻る",
+      "adminOnly": "変更できるのは管理者だけです。",
+      "connect": "接続して確認",
+      "connecting": "確認中…",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "保存しました。",
+      "saveFailed": "保存できませんでした。もう一度お試しください。",
+      "checkFields": "入力漏れか誤りがあります。キーと各項目を確認してください。",
+      "underCent": "{amount} 未満",
+      "try": {
+        "with": "自社のキーで {model} が読み取ります。",
+        "change": "変更",
+        "title": "まず 1 件のプロンプトで試す",
+        "text": "プロンプトを 1 件使います。アカウントでの使用量を確認してから、残りをまとめて実行できます。",
+        "done": "1 件のプロンプトを試しました",
+        "see": "結果を見る",
+        "spent": "アカウントでの使用額",
+        "answers": "読んだ回答",
+        "tokens": "使用トークン",
+        "rest": "残りのプロンプト（{count, number} 件）の費用は {from}～{to} の見込みです。",
+        "all": "これらのプロンプト（{count, number} 件）の費用は、アカウントで {from}～{to} の見込みです。",
+        "estimate": "前回のシミュレーションの使用量による見積もりです。正確な金額は AI プロバイダーの請求書で確認できます。",
+        "free": "アカウントでの費用はほとんどかからない見込みです。",
+        "freeText": "このモデルはこれらの回答をすでに読んでおり、同じ回答を二度読むことはありません。",
+        "over": "上限額 {limit} を超える可能性があります。上限に達するとシミュレーションは止まります。",
+        "broken": "キーが使えません",
+        "brokenText": "当社が勝手に Ansvisor のモデルへ切り替えることはありません。",
+        "fix": "キーを修正",
+        "uses": "お試しでプロンプトを 1 件、すべて実行すると {count, number} 件使います。",
+        "usesRest": "残りでプロンプトを {count, number} 件使います。",
+        "start": "1 件を試す",
+        "startRest": "残り {count, number} 件を実行"
+      }
+    },
+    "closed": {
+      "not_open": {
+        "text": "このアカウントではまだご利用いただけません。お問い合わせいただければ、ご利用いただけるようにします。",
+        "askAdmin": "このアカウントではまだご利用いただけません。管理者またはマネージャーからのお問い合わせをお待ちしています。"
+      },
+      "free_ended": {
+        "text": "無料期間が終了しました。結果は保存されています。この機能を引き続きご利用になるには、有料プランへの切り替えが必要です。",
+        "askAdmin": "無料期間が終了しました。結果は保存されています。この機能を引き続きご利用になるには、有料プランへの切り替えが必要です。管理者またはマネージャーからのお問い合わせをお待ちしています。"
+      },
+      "used_up": {
+        "title": "無料のプロンプト{limit, number}件をすべて使いました。",
+        "text": "この機能を引き続きご利用になるには、有料プランへの切り替えが必要です。"
+      },
+      "askTitle": "顧客シミュレーションを利用する",
+      "askText": "シミュレーションしたいPromptの数をお知らせください。ログイン用のメールアドレスにご返信します。",
+      "no_plan": {
+        "title": "シミュレーションには有効なプランが必要です。",
+        "text": "始めるにはプランを選んでください。すでにある結果はここに残り、読むこともダウンロードすることもできます。"
+      }
+    },
+    "sides": {
+      "label": "誰が決めますか？",
+      "people": "人",
+      "agents": "AIエージェント"
+    },
+    "aiAgents": {
+      "subtitle": "タスクを渡すと、AIエージェントが調べて選びます。選ばれる理由、選ばれない理由を確認しましょう。",
+      "allowance": "AIエージェントのタスク1件も、1件のPromptとして数えます。",
+      "steps": {
+        "pick": "Promptを選ぶ",
+        "tasks": "タスクを確認",
+        "behaviours": "エージェントを選ぶ"
+      },
+      "pick": {
+        "title": "エージェントに何をさせますか？",
+        "help": "トラッキング中のPromptから選ぶか、タスクを自分で書いてください。",
+        "own": "自分のPromptから",
+        "ownHint": "トラッキング中のもの",
+        "write": "自分で書く",
+        "writeHint": "お客様なら自分のエージェントに何と言うでしょうか？",
+        "task": "タスク",
+        "taskPlaceholder": "例：雪道を歩くための防水の冬用ブーツを探して注文して。",
+        "inform": "ここでは誰も購入しません。どのサイトが情報源になるかを見ます。",
+        "writeFirst": "先にタスクを書いてください。"
+      },
+      "tasks": {
+        "title": "エージェントにはこれをさせますか？",
+        "help": "各Promptが1つのタスクになります。必要なら文言を変えてください。",
+        "helpWritten": "エージェントがどこまで進むかと、条件を決めてください。",
+        "count": "{count, number}件のタスク",
+        "writing": "Promptをタスクに変えています…",
+        "notWorded": "一部のPromptはタスクに変えられなかったため、そのまま使います。文言は変更できます。",
+        "empty": "空のタスクは使えません。",
+        "wrongNumber": "条件には0より大きい数を入力してください。日数は365日までです。",
+        "question": "質問",
+        "taskOf": "タスク：{prompt}",
+        "informTitle": "質問の場合、エージェントは調べて回答を書きます",
+        "informHelp": "どのサイトを読み、誰を情報源にしたかがわかります。",
+        "aim": "どこまで進みますか？",
+        "aimOthers": "ほかのタスクではどこまで進みますか？",
+        "aims": {
+          "find": "候補を探す",
+          "findHint": "比べて一番よいものを挙げます",
+          "buy": "購入先を選ぶ",
+          "buyHint": "注文の前で止まります",
+          "book": "予約先を選ぶ",
+          "bookHint": "予約の前で止まります",
+          "offer": "見積もりの依頼先を選ぶ",
+          "offerHint": "フォーム送信の前で止まります",
+          "answer": "調べるだけ",
+          "answerHint": "調べて回答を書きます"
+        },
+        "conditions": "条件",
+        "conditionsHelp": "任意です。質問以外のすべてのタスクに適用されます。",
+        "budget": "予算の上限（{currency}）",
+        "days": "期間の上限（日）",
+        "place": "場所",
+        "placePlaceholder": "都市や地区"
+      },
+      "behaviours": {
+        "title": "どのエージェントに試させますか？",
+        "help": "用意されたものから選ぶか、自分で作ってください。",
+        "count": "{count, number}件のエージェント",
+        "askTitle": "誰が答えを探しますか？",
+        "askHelp": "質問の場合、エージェントは会社を選びません。読んだサイトを情報源にします。",
+        "chooseTitle": "誰が選びますか？",
+        "split": "選択中：{count, number}件。タスクごとに{tries, number}回試し、それぞれ約{each, number}回です。",
+        "yours": "自作",
+        "create": "新しいエージェントを作る",
+        "full": "自作のエージェントが、ブランドごとの上限の{most, number}件になりました。新しく作るには1件削除してください。",
+        "shuffled": "会社の並び順は毎回変わるため、結果が1つの順番に左右されません。",
+        "removeText": "新しいシミュレーションには出なくなります。これまでの結果はそのままです。",
+        "notRemoved": "削除できませんでした。もう一度お試しください。",
+        "needOne": "エージェントを1件以上選んでください。",
+        "ready": {
+          "cheapest": "一番安いものを探す",
+          "cheapestHint": "条件に合う中で一番安いものを選びます。",
+          "fastest": "早さを求める",
+          "fastestHint": "一番早く届ける会社を選びます。",
+          "fastestBook": "一番早い予約を求める",
+          "fastestBookHint": "一番近い空き日があるところを選びます。",
+          "features": "特徴を比べる",
+          "featuresHint": "詳しい情報のあるページを優先します。",
+          "trust": "信頼を求める",
+          "trustHint": "評価とレビューを見ます。",
+          "balanced": "価格と品質のバランスを取る",
+          "balancedHint": "最安でも最高でもなく、一番バランスのよいものを選びます。",
+          "returns": "返品と保証を見る",
+          "returnsHint": "問題が起きたときの対応を確かめます。",
+          "returnsBook": "保証を見る",
+          "returnsBookHint": "問題が起きたときの対応を確かめます。",
+          "first": "最初に合ったものを選ぶ",
+          "firstHint": "比べずに、すばやく決めます。",
+          "strict": "条件に厳しい",
+          "strictHint": "確かめられない会社は外します。",
+          "short": "短い答えを求める",
+          "shortHint": "最初の数行で答えを探します。",
+          "steps": "手順を求める",
+          "stepsHint": "順を追って説明するものを選びます。",
+          "expert": "専門家の情報源を求める",
+          "expertHint": "書いた人がわかるものを選びます。",
+          "visual": "画像や動画を求める",
+          "visualHint": "見せて説明するものを選びます。"
+        },
+        "new": "新しいエージェント",
+        "name": "名前",
+        "namePlaceholder": "例：贈り物を買う人",
+        "looksTitle": "何を見ますか？",
+        "looksHelp": "{most, number}つまで。最初に選んだものを一番重視します。",
+        "looks": {
+          "price": "価格",
+          "speed": "早さ",
+          "features": "特徴",
+          "rating": "評価とレビュー",
+          "returns": "返品と保証"
+        },
+        "decidesTitle": "どう決めますか？",
+        "decides": {
+          "first": "最初に合ったものを選ぶ",
+          "firstHint": "全部は見ずに決めます",
+          "compare": "全部を比べる",
+          "compareHint": "見つけた会社をすべて読みます",
+          "strict": "確かめられないものを外す",
+          "strictHint": "ページに書かれていなければやめます"
+        },
+        "wish": "ほかに希望はありますか？",
+        "wishPlaceholder": "例：国内で作られたもの",
+        "kept": "保存すると、次からのシミュレーションでも使えます。",
+        "incomplete": "名前を入力し、何を見るかを選んでください。",
+        "notSaved": "保存できませんでした。もう一度お試しください。"
+      },
+      "check": {
+        "tasks": "タスク",
+        "agents": "エージェント",
+        "budget": "{amount} {currency}まで",
+        "days": "{days, number}日以内",
+        "summary": "{count, number}件のタスクを、それぞれ{tries, number}回試します。Promptを{count, number}件分使います。",
+        "stops": "最後のステップの前で止まります",
+        "stopsHelp": "エージェントは何も購入せず、フォームも送信せず、アカウントも作りません。",
+        "honest": "ChatGPTやGeminiのように調べるテスト用のエージェントです。それらのエージェントそのものではありません。"
+      },
+      "startFailed": {
+        "search": "AIエージェントにはウェブ検索が必要ですが、このサーバーには設定されていません。",
+        "daily_limit": "過去24時間に結果の出なかったタスクが多すぎます。明日もう一度お試しください。",
+        "invalid": "選んだPromptまたはエージェントがなくなっています。ページを再読み込みして選び直してください。",
+        "monthly_limit": "過去30日間に結果の出なかったタスクが多すぎます。古いものが30日を過ぎると、また始められます。",
+        "paused": "過去30日間に結果の出なかったタスクが多すぎます。{date}からまた始められます。"
+      },
+      "run": {
+        "done": "前回のシミュレーションが完了しました：{count, number}件のタスク。",
+        "progress": "{total, number}件中{done, number}件のタスクが完了",
+        "searching": "エージェントが検索し、ページを読んでいます…",
+        "failed": {
+          "search": "どの検索でも結果が得られませんでした。数分後にもう一度試すか、タスクを別の言葉で書いてください。",
+          "provider": "ページを読めませんでした。数分後にもう一度お試しください。",
+          "stopped": "途中で止まりました。もう一度開始してください。",
+          "failed": "問題が発生しました。もう一度開始してください。"
+        }
+      },
+      "results": {
+        "empty": "まだ結果がありません。シミュレーションを開始すると、AIエージェントが誰を選ぶかがわかります。",
+        "which": "シミュレーション",
+        "noResult": "結果なし",
+        "notCounted": "利用枠は減っていません。",
+        "reasons": {
+          "no_results": "検索でこのタスクに合うページが見つかりませんでした。",
+          "no_offer": "これを販売または提供するページが見つかりませんでした。",
+          "no_answer": "これに答えるページが見つかりませんでした。"
+        },
+        "choose": {
+          "title": "誰を選びましたか?",
+          "headline": "{tries, number}回の試行のうち{count, number}回、選ばれました。",
+          "none": "{tries, number}回の試行で一度も選ばれませんでした。",
+          "nobody": "誰も選ばなかった",
+          "by": "どのエージェントが選びましたか?",
+          "own": "自社:{tries, number}回中{count, number}回",
+          "nextTitle": "同じプロンプトで人はどうしますか?",
+          "next": "人はAIの回答を読んで選びます。エージェントはページを開いて条件を確認します。",
+          "look": "人を見る"
+        },
+        "inform": {
+          "title": "トラフィックはどこへ向かう可能性がありますか?",
+          "headline": "{tries, number}回の試行のうち{count, number}回、情報源になりました。",
+          "none": "{tries, number}回の試行で一度も情報源になりませんでした。",
+          "nobody": "情報源なし",
+          "by": "どのエージェントが情報源にしましたか?",
+          "own": "自社:{tries, number}回中{count, number}回",
+          "nextTitle": "実際に何人来ましたか?",
+          "next": "AIトラフィックでは、AIからサイトに来た訪問を確認できます。",
+          "look": "トラフィックを見る",
+          "note": "各試行で最も参考にしたサイトを1つ数えます。訪問数ではありません。GoogleでAIによる概要が表示されたとき、その中のリンクがクリックされたのは訪問の1%だけでした(Pew、米国、2025年3月)。"
+        },
+        "types": {
+          "own": "自社サイト",
+          "rival": "競合",
+          "company": "企業",
+          "guide": "ガイド",
+          "video": "動画",
+          "forum": "フォーラム",
+          "list": "リスト",
+          "other": "その他のサイト"
+        },
+        "names": {
+          "title": "誰の名前が記憶に残りますか?",
+          "help": "多くの人は回答を読むだけで、リンクをクリックしません。記憶に残るのは回答に出てきた名前です。",
+          "headline": "100件の回答のうち{count, number}件に名前が出ています。そのうち{recommended, number}件がおすすめしています。",
+          "none": "名前が出た回答はありません。",
+          "recommended": "おすすめされた",
+          "named": "名前が出た",
+          "link": "リンクのみ",
+          "linkOnly": "{count, plural, other {#件の回答がページを参考にしましたが、名前は書いていません。読んだ人は気づかないかもしれません。}}"
+        },
+        "later": {
+          "title": "後で検索されますか?",
+          "intro": "一部の人は検索します。トラフィックは回答からではなく、後から名前を検索することで生まれる場合があります。回答を読んだ1,000人あたり:",
+          "recommended": "おすすめされたブランド",
+          "named": "名前が出ただけのブランド",
+          "searched": "名前を検索する人の増加",
+          "visited": "サイトを訪れる人の増加",
+          "note": "英語圏の2つの市場を対象とした2026年の調査の平均で、自社の結果ではありません。回答後の7日間を調べたもので、他の研究者による査読はまだです。",
+          "check": "自社でも起きていますか?Search Consoleで自社名の検索を確認してください。",
+          "study": "調査を見る"
+        },
+        "way": {
+          "title": "どこで外れましたか?",
+          "help": "各ステップの後に残った試行の数です。",
+          "all": "すべての試行",
+          "steps": {
+            "both": {
+              "search": "見つけた",
+              "page": "ページを開いた"
+            },
+            "choose": {
+              "conditions": "求めるものを見つけた",
+              "choice": "選んだ"
+            },
+            "inform": {
+              "conditions": "答えを見つけた",
+              "choice": "最も参考にした"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, other {#回は検索に表示されませんでした。}}",
+              "page": "{count, plural, other {#回はページが開かれませんでした。}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, other {#回はページが条件を満たしませんでした。}}",
+              "choice": "{count, plural, other {#回は他の企業のほうが合っていました。}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, other {#回はページに答えがありませんでした。}}",
+              "choice": "{count, plural, other {#回は他のサイトのほうが参考にされました。}}"
+            }
+          },
+          "silent": "ページに見つからなかったもの:{facts}。",
+          "queries": "検索した言葉:"
+        },
+        "state": {
+          "closed": "サイトのルールにより、エージェントはこのページを開けません。",
+          "gone": "エージェントが開こうとしたとき、このページはありませんでした。",
+          "unread": "エージェントはページを開けませんでした。",
+          "audit": "サイト監査を見る"
+        },
+        "by": "{tries, number}回中{count, number}回",
+        "facts": {
+          "title": "エージェントはページで何を見つけましたか?",
+          "help": "見つからない情報は、ないものとして扱います。別の通貨の価格も見つからない扱いです。",
+          "fits": {
+            "choose": "求められたもの",
+            "inform": "質問に答えている"
+          },
+          "price": "価格",
+          "speed": "配送日数",
+          "slot": "最短の空き日",
+          "place": "{place}に対応",
+          "features": "製品の詳細",
+          "rating": "評価",
+          "returns": "返品または保証",
+          "short": "短い答え",
+          "steps": "手順の説明",
+          "expert": "執筆者が明記されている",
+          "visual": "画像または動画",
+          "name": "回答での名前",
+          "names": {
+            "part": "答えの一部",
+            "aside": "答えのそば",
+            "absent": "なし"
+          },
+          "notFound": "見つからない",
+          "notOpened": "開けなかった",
+          "yes": "はい",
+          "partly": "一部",
+          "no": "いいえ",
+          "days": "{count, plural, =0 {当日} other {#日}}",
+          "details": "{count, plural, other {#件}}",
+          "stars": "5点中{rating}",
+          "free": "無料"
+        },
+        "all": {
+          "title": "すべてのタスク",
+          "help": "選ばれた回数が少ない順です。",
+          "rival": "自社以外で最も選ばれた:{name}、{count, number}回"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "エージェントに選ばれるために",
+            "inform": "情報源になり、記憶に残るために"
+          },
+          "help": "変化が最も大きいと見込まれるものが先頭です。事実だけを追加してください。",
+          "add": "アクションを作成",
+          "addOne": "アクションを作成：{name}",
+          "empty": "ページに何を書き足しても、この結果は変わりません。",
+          "older": "この結果は以前のバージョンで作成されました。変更点を確認するには、もう一度シミュレーションしてください。",
+          "see": "提案を見る",
+          "together": "これだけでは何も変わりません。ここにある他の項目と合わせると役立ちます。",
+          "open": "アクションを開く",
+          "openOne": "アクションを開く：{name}",
+          "alone": "エージェントはこの点を見ますが、ページでは見つかりませんでした。これを書くだけでは、この結果はほとんど変わりません。"
+        },
+        "changes": {
+          "open": "エージェントがページを開けること",
+          "found": "「{query}」の検索に応えるページ",
+          "name": "回答そのものに入る名前または製品",
+          "fits": {
+            "choose": "まさにこれを提供していること",
+            "inform": "質問への答え"
+          },
+          "price": "価格",
+          "speed": "配送日数",
+          "slot": "最短の空き日",
+          "place": "{place}に対応していること",
+          "features": "製品の詳細",
+          "rating": "評価とレビュー",
+          "returns": "返品または保証の条件",
+          "short": "冒頭の短い答え",
+          "steps": "順序立てた手順",
+          "expert": "執筆者とその経験",
+          "visual": "画像または動画"
+        },
+        "why": {
+          "name": "名前が書かれないまま、ページだけが参考にされることがあります。",
+          "missing": "エージェントはページでこれを見つけられませんでした。"
+        },
+        "sites": {
+          "title": "これらのサイトに掲載される",
+          "help": "この質問でエージェントが最も参考にしたサイトです。",
+          "count": "{tries, number}回中{count, number}回、情報源"
+        },
+        "audit": {
+          "title": "エージェントはページを開けますか？",
+          "text": "サイト監査では、AIボットがページを開いて読めるかを確認します。"
+        },
+        "whatIf": {
+          "title": "改善したらどうなりますか？",
+          "help": "変えたい項目にチェックを入れてください。チェックした項目だけを変えて同じ試行を繰り返します。",
+          "choose": "選んだ試行({tries, number}回中)",
+          "inform": "情報源にした試行({tries, number}回中)",
+          "named": "名前が出た回答",
+          "estimate": "これは推定であり、約束ではありません。新しい検索は行わず、利用枠も減りません。",
+          "price": "もし価格が予算内だったら（{budget}）",
+          "priceToday": "現在の価格：{price}。試すだけで、助言ではありません。"
+        },
+        "file": {
+          "hint": "すべてのタスク、各ページで見つかった内容、提案。",
+          "kind": "種類",
+          "conditions": "条件",
+          "rival": "自社以外で最も選ばれた",
+          "rivalTries": "選んだ試行",
+          "name": "企業またはサイト",
+          "type": "タイプ",
+          "page": "ページ",
+          "pages": "ページ一覧",
+          "tries": "選んだ試行",
+          "what": "すること",
+          "why": "理由",
+          "effect": "見込まれる効果"
+        },
+        "map": {
+          "headline": "最も多く外れたのは「{step}」です。",
+          "noLoss": "外れた試行はありません。",
+          "title": "エージェントの道のり",
+          "help": "各ステップの後に、各企業が何回の試行で残っていたか。エージェントを選ぶと、その試行だけを表示します。",
+          "filter": "エージェント",
+          "all": "すべてのエージェント",
+          "most": "最大の損失",
+          "none": "ここで失った試行はありません。",
+          "notHere": "ここまで進めませんでした。",
+          "see": "道のりを見る",
+          "seeOne": "道のりを見る：{name}",
+          "steps": {
+            "both": {
+              "search": "検索",
+              "page": "ページ"
+            },
+            "choose": {
+              "conditions": "条件",
+              "choice": "選択"
+            },
+            "inform": {
+              "conditions": "回答",
+              "choice": "情報源"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "見つかったのは？",
+              "page": "ページが開かれたのは？"
+            },
+            "choose": {
+              "conditions": "条件を満たしたのは？",
+              "choice": "選ばれたのは？"
+            },
+            "inform": {
+              "conditions": "答えがあったのは？",
+              "choice": "最も参考にされたのは？"
+            }
+          },
+          "end": {
+            "choose": "エージェントはここで止まりました。購入もフォーム送信もしていません。",
+            "inform": "エージェントはここで止まり、読んだ内容から回答を書きました。"
+          },
+          "after": {
+            "title": "回答の後",
+            "help": "道のりは回答で終わるとは限りません。シミュレーションの結果は最初のステップだけです。",
+            "sees": "回答で名前を見る",
+            "remembers": "名前を覚える",
+            "remembersText": "回答で推奨されると、より多くなります。",
+            "searches": "名前を検索する",
+            "searchesText": "Search Consoleで確認できます。",
+            "visits": "サイトを訪れる",
+            "visitsText": "Google Analyticsで確認できます。"
+          },
+          "try": {
+            "title": "1回の試行を順に追う",
+            "pick": "上でエージェントを選ぶと、どのページを開き、なぜそう決めたかが分かります。",
+            "help": "このエージェントの試行のうち、最も多くのことが分かるものです。他の試行は違う結果になることがあります。",
+            "searched": "検索しました",
+            "openedOwn": "あなたのページを開きました",
+            "opened": "このページを開きました：{name}",
+            "notOpened": "あなたのページは開きませんでした",
+            "notFound": "検索結果に表示されませんでした。",
+            "below": "検索結果にはありましたが、下のほうでした。",
+            "silent": "除外。ページで見つからなかったもの：{facts}。",
+            "unfit": "除外。このエージェントの条件を満たしませんでした。",
+            "noAnswer": "このページに答えは見つかりませんでした。",
+            "choose": {
+              "own": "あなたを選びました",
+              "other": "選んだ先：{name}",
+              "nobody": "どこも選びませんでした",
+              "nobodyWhy": "条件を満たすページがありませんでした。"
+            },
+            "inform": {
+              "own": "あなたのページを最も参考にしました",
+              "other": "このページを最も参考にしました：{name}",
+              "nobody": "どのページも参考にしませんでした",
+              "nobodyWhy": "答えのあるページが見つかりませんでした。"
+            },
+            "first": "最初に条件に合ったページでした。残りは見ていません。",
+            "best": "比べた中で最も合っていました。",
+            "names": {
+              "recommended": "回答はあなたを推奨しています。",
+              "named": "回答に名前が出ています。",
+              "link": "回答にリンクはありますが、名前は書かれていません。"
+            }
+          }
+        },
+        "unmet": {
+          "price": "あなたの価格は{price}、予算は{budget}です。",
+          "speed": "ページには{days}とあり、タスクの条件は最大{most}です。",
+          "place": "ページによると、{place}は対象外です。"
+        }
+      },
+      "page": {
+        "tab": "ページ",
+        "which": "ページ",
+        "based": "{count, plural, other {Prompt #件（それぞれ最新の結果）}}",
+        "average": "平均で、100回中{count, number}回選ばれました。",
+        "noAverage": "このページの購入系Promptにはまだ結果がないため、平均はありません。",
+        "winner": "{total, number}件のタスクのうち{count, number}件で{name}に負けました。最も多い相手です。",
+        "questions": "情報を知りたいだけの質問は平均に含まれません。",
+        "gain": {
+          "title": "このページで何が得られますか？",
+          "help": "ご自身のGoogle Analyticsのデータから。",
+          "today": "現在（過去30日間）",
+          "visits": "{count, plural, other {AI経由の訪問 #件}}",
+          "sales": "{count, plural, other {販売 #件}}",
+          "keyEvents": "{count, plural, other {キーイベント #件}}",
+          "real": "実際の結果です。",
+          "moreSales": "見込める追加売上（月）",
+          "moreKeyEvents": "見込める追加キーイベント（月）",
+          "estimate": "提案を実行した場合。推定であり、お約束ではありません。",
+          "howSales": "選ばれる回数が{from, number}回から{to, number}回に増え、その増加の半分から全部が訪問に表れた場合。このページ自身の購入率と平均注文額で計算しています。",
+          "howKeyEvents": "選ばれる回数が{from, number}回から{to, number}回に増え、その増加の半分から全部が訪問に表れた場合。このページ自身のキーイベント率で計算しています。",
+          "few": "まだごくわずかなデータに基づくため、大まかな目安としてご覧ください。",
+          "rise": "提案を実行すると、選ばれる回数が{from, number}回から{to, number}回になります。",
+          "connectText": "Google Analyticsを接続すると、どれだけの成果になり得るかがわかります。",
+          "connect": "Analyticsを接続",
+          "failed": "Google Analyticsのデータを読み込めませんでした。後でもう一度お試しください。",
+          "none": {
+            "older": "古いバージョンの結果が含まれています。これらのPromptをもう一度シミュレーションすると、得られるものがわかります。",
+            "notChosen": "まだ選ばれていないため、範囲を計算する元がありません。提案から始めてください。",
+            "noRise": "選ばれる回数を増やす提案は見つかりませんでした。",
+            "noSales": "この期間、AI経由の訪問はこのページで成果につながっていないため、範囲は示しません。",
+            "small": "増加が小さすぎるため、範囲は示しません。",
+            "noRiseLearn": "下の提案は、知りたいだけの質問に役立つもので、選ばれる回数は増えません。"
+          }
+        },
+        "lose": {
+          "title": "どのPromptで負けていますか？",
+          "help": "ほかが自社より多く選ばれたPromptです。弱い順に並びます。"
+        },
+        "first": {
+          "title": "このページのPromptのために、まずこれを行う",
+          "help": "すべてのPromptで最も効果があるもの。",
+          "helps": "{total, number}件中{count, number}件のPromptで役立ちます。",
+          "elsewhere": "エージェントが開いたのは、ここで見ているページではなく、このページです。"
+        },
+        "rest": {
+          "title": "その他のPrompt",
+          "help": "これらでは先を行く相手がいないか、まだ結果がありません。"
+        }
+      }
+    },
+    "basis": {
+      "asked": "根拠あり",
+      "guess": "推測",
+      "filter": "根拠",
+      "notRecorded": "追加元の記録なし",
+      "demand": "Google での需要: {level}",
+      "noSearches": "Google 検索は見られません",
+      "unmeasured": "Google での需要は未測定",
+      "first": "根拠のあるPromptが先に並びます。",
+      "about": "質問された回数を公開している AI プラットフォームはありません。そのため、Promptの追加元と Google での検索の多さを見ます。",
+      "cardTitle": "どの結果を先に見ますか？",
+      "askedPrompts": "根拠のあるPrompt {count} 件",
+      "guessPrompts": "推測のPrompt {count} 件",
+      "askedNote": "実際に聞かれている手がかりがあります。まずこちらをご覧ください。",
+      "guessNote": "実際に聞かれている手がかりはまだありません。参考としてご覧ください。",
+      "average": {
+        "bofu": "パーセントは、貴社を選んだエージェントの平均です。",
+        "mofu": "パーセントは、貴社を候補に残したエージェントの平均です。",
+        "tofu": "パーセントは、貴社を覚えているエージェントの平均です。"
+      }
+    },
+    "questions": {
+      "title": "お客様が何を聞いているかご存じですか？",
+      "help": "実際に聞かれている質問から、最も役立つ結果が得られます。",
+      "open": "自分の質問を追加",
+      "cancel": "キャンセル",
+      "hints": {
+        "site": {
+          "title": "サイト内検索",
+          "ask": "訪問者は何と入力していますか？"
+        },
+        "support": {
+          "title": "サポートと営業への問い合わせ",
+          "ask": "何が一番多く聞かれますか？"
+        },
+        "google": {
+          "title": "Google 検索",
+          "ask": "どんな言葉で来ていますか？"
+        }
+      },
+      "placeholder": "1 行に 1 つずつ質問を書いてください",
+      "count": "追加する質問: {count} 件。",
+      "fits": "プランの空きは {fits} 件分です。残りの {rest} 件は保存され、空きを待ちます。",
+      "known": "追跡済みまたは重複: {count} 件。",
+      "tooLong": "長すぎるため除外: {count} 件。",
+      "over": "次回に回す質問: {count} 件。一度に追加できるのは 500 件までです。",
+      "noteAnswers": "質問は追跡されます。AI の回答が届くと、シミュレーションできます。",
+      "personal": "お客様の名前や電話番号などの個人情報は書かないでください。",
+      "added": "{count} 件の質問を追跡に追加しました。回答が届くと選べます。",
+      "waiting": "回答待ち",
+      "noteTasks": "質問は追跡もされます。すぐにタスクとして選べます。",
+      "addedPicked": "{count} 件の質問をリストに追加し、選択しました。",
+      "addedSome": "{count} 件の質問をリストに追加しました。空きの分だけ選択しました：{picked} 件。"
+    },
+    "targetPage": {
+      "card": "ページから始める",
+      "cardHint": "ページを指定すると、Promptを見つけます",
+      "selected": "{count, number}件を選択中",
+      "first": "{total, number}件のPromptのうち、いま実行できるのは{count, number}件です。残りの{rest, number}件は追跡が続くので、次回選べます。",
+      "steps": {
+        "page": "ページを指定",
+        "pageNote": "商品、サービス、カテゴリ",
+        "promptsNote": "10、25、100",
+        "track": "追跡する",
+        "trackNote": "プランの空きまで",
+        "answers": "回答を集める",
+        "answersNote": "そのあと開始します",
+        "startNote": "開始はあなたが決めます"
+      },
+      "page": {
+        "title": "どのページを調べますか？",
+        "help": "そのページにあるものを探す人が、AIに尋ねそうな質問を見つけます。",
+        "address": "ページのアドレス",
+        "read": "ページを読む",
+        "reading": "読み込み中…",
+        "or": "または、サイトから選びます。",
+        "pick": "ページを選ぶ",
+        "unread": "ページを読めなかったため、名前とアドレスをもとに進めます。",
+        "free": "Promptを見つけても、シミュレーションは消費しません。",
+        "find": "Promptを見つける",
+        "finding": "Promptを探しています…",
+        "findingHelp": "1分ほどかかることがあります。このページのままお待ちください。"
+      },
+      "picker": {
+        "title": "ページを1つ選ぶ",
+        "help": "サイトの商品、カテゴリ、ページから選びます。"
+      },
+      "kinds": {
+        "product": "商品ページ（読み込み済み）",
+        "category": "カテゴリページ（読み込み済み）",
+        "page": "ページ（読み込み済み）"
+      },
+      "count": {
+        "title": "Promptをいくつ見つけますか？",
+        "for10": "商品やサービス1つ向け",
+        "for25": "カテゴリ向け",
+        "for100": "大きなカテゴリ向け",
+        "recommended": "おすすめ",
+        "alike": "1つのページで100件になると、似た質問が増えます。まず10件から始めることをおすすめします。"
+      },
+      "prompts": {
+        "title": "{page}のPrompt {count, number}件",
+        "help": "実際に検索されたものが先に並びます。不要なものはチェックを外してください。",
+        "fewer": "ご希望は{count, number}件でした。似すぎたものは除きました。",
+        "leftOut": "すでに追跡しているPromptは表示されません。",
+        "asked": "根拠あり（{count, number}件）",
+        "guess": "推測（{count, number}件）",
+        "askedHelp": "Google検索やキーワードリストから。",
+        "guessHelp": "ページをもとにAIが書きました。アイデアの参考になります。",
+        "search": "検索：<q>{search}</q>",
+        "showAll": "すべて表示（{count, number}件）"
+      },
+      "track": {
+        "title": "これらのPromptを追跡",
+        "help": "追跡中のPromptに加わり、AIに定期的に質問します。",
+        "prompts": "追跡する数",
+        "every": "Prompt",
+        "spots": "使う追跡枠",
+        "noLimit": "プランに上限はありません。",
+        "free": "現在の空きは{count, number}件、追加後は{left, number}件です。",
+        "waiting": "プランに入るのは{fits, number}件です。残りの{rest, number}件は保存され、空きを待ちます。",
+        "noSpot": "プランに空きがありません。先に一部のPromptの追跡をやめるか、枠を追加してください。",
+        "topic": "トピック：{topic}",
+        "topicHelp": "あとで、このトピックからページの結果を見られます。",
+        "stop": "追跡はいつでもやめられます。",
+        "go": "追跡する"
+      },
+      "answers": {
+        "title": "AIにいつ質問しますか？",
+        "help": "ペルソナは実際のAIの回答を読みます。そのため、先にこれらのPromptをAIに質問します。",
+        "uses": "シミュレーションで{count, number}件を使います。残りは{left, number}件です。",
+        "short": "残りの{left, number}件分から始められます。",
+        "later": "回答が届き、シミュレーションを開始したときに初めて数えます。",
+        "nothing": "追跡が始まります。シミュレーションは始まりません。"
+      },
+      "done": {
+        "title": "{count, number}件のPromptを追跡に追加しました",
+        "now": "AIに質問しています。回答は数分で届きます。",
+        "tonight": "今夜AIに質問します。回答は明日の朝にそろいます。",
+        "next": "回答がそろったら、シミュレーションを開始してください",
+        "where": "トピック「{topic}」にあります。シミュレーションは消費していません。",
+        "back": "自分のPromptに戻る",
+        "agents": "すぐにAIエージェントで試す",
+        "agentsHelp": "AIエージェントは自分で検索するため、回答を待ちません。",
+        "toAgents": "AIエージェントへ"
+      },
+      "failed": {
+        "bad_address": "ページの完全なアドレスを入力してください（例：example.com/boots）。",
+        "other_site": "このページはブランドのサイトのものではありません。自社サイトのページを指定してください。",
+        "no_page": "このページのアドレスがわかりません。上に入力してください。",
+        "writing_limit": "今月、AIが書けるPromptの上限に達しました。来月また数え直します。",
+        "writing_off": "このワークスペースでは、AIによるPrompt作成がオフになっています。お問い合わせください。",
+        "none": "このページの新しいPromptは見つかりませんでした。すでに追跡しているかもしれません。別のページをお試しください。"
+      }
+    },
+    "packs": {
+      "buy": "パックを購入",
+      "growth": "Growth に変更",
+      "left": "パックにあと {count, number} 件あります（{date}まで）。",
+      "help": "今月分が先に使われ、その後にパックが使われます。期限が最も近いパックからです。",
+      "uses": "このうち {count, number} 件はパックから使われます。",
+      "short": "{count, number} 件足りません。パックを購入するか、残っている分だけで始めてください。",
+      "shortGrowth": "{count, number} 件足りません。Growth に変更するか、残っている分だけで始めてください。",
+      "usedUp": "今月の Prompt {limit, number} 件をすべて使いました。今すぐ続けるにはパックを購入するか、{date}までお待ちください。",
+      "usedUpGrowth": "今月の Prompt {limit, number} 件をすべて使いました。今すぐ続けるには Growth に変更するか、{date}までお待ちください。"
+    }
+  },
   "citations": {
     "kpiTotalCitations": "総引用数",
     "kpiTotalCitationsSub": "追跡された{results}件の結果全体",
@@ -26736,6 +28509,7 @@
         "actions": "アクション",
         "reports": "レポート",
         "dashboards": "ダッシュボード",
+        "simulation": "顧客シミュレーション",
         "ads": "広告",
         "chat": "チャット",
         "activity_log": "アクティビティログ",
@@ -27525,7 +29299,7 @@
         "trackingNone": "追加トラッキングなし",
         "brands": "{count, plural, =0 {追加ブランドなし} other {追加ブランド#件}}",
         "dueToday": "本日のお支払い",
-        "dueTodayNote": "slots、追加トラッキング、ブランドは今期の残り期間分、コンテンツパックは全額が対象です。",
+        "dueTodayNote": "slots、追加トラッキング、ブランドは今期の残り期間分、パックは全額が対象です。",
         "dueTodayPacks": "1回限りの全額請求です。",
         "dueTodayPlan": "slots、追加トラッキング、ブランドの今期の残り期間分です。",
         "slots": "{platform}のslots",
@@ -27595,7 +29369,32 @@
         "dueTodayAmount": "本日のお支払い: 追加分の今期残り期間として <b>{price}</b>。",
         "dueTodayUntil": "本日のお支払い: <b>{price}</b>({date}までの残り日数分のみ)。{date}からは上記の{interval, select, year {年間} other {月額}}合計をお支払いいただきます。",
         "dueTodayPacks": "本日のお支払い: <b>{price}</b>(1回限り、全額)。",
-        "dueTodayMixed": "本日のお支払い: <b>{price}</b>(プランへの追加分は今期の残り期間分、コンテンツパックは全額)。"
+        "dueTodayMixed": "本日のお支払い: <b>{price}</b>(プランへの追加分は今期の残り期間分、パックは全額)。"
+      },
+      "simulations": {
+        "back": "シミュレーションに戻る",
+        "title": "シミュレーションパック",
+        "text": "今月分を使い切っても続けられます。お支払いは 1 回のみで、自動更新はありません。",
+        "starterText": "パックは Growth と代理店プランで購入できます。",
+        "info": "1 件の数え方",
+        "infoText": "1 つの Prompt を 1 回シミュレーションすると、AI プラットフォームの数に関係なく 1 件です。AI エージェントでは 1 つのタスクが 1 件です。結果が出なかったものは数えません。件数はすべてのブランドで共有されます。",
+        "month": "今月のプランの残り",
+        "monthNote": "{plan} · {date}にリセット",
+        "packs": "パックの残り",
+        "packsNote": "最初の期限：{date}",
+        "none": "パックはまだありません",
+        "size": "シミュレーション {count, number} 件",
+        "each": "1 件 {price}",
+        "fewer": "{count, number} 件パックを 1 つ減らす",
+        "more": "{count, number} 件パックを 1 つ増やす",
+        "growthTitle": "Growth なら毎月 {count, number} 件",
+        "growthText": "足りないときはパックを追加できます。",
+        "growthGo": "Growth に変更",
+        "lineSub": "お支払いは 1 回 · 12 か月有効",
+        "counted": "シミュレーション {count, number} 件 × {times, number}",
+        "added": "シミュレーション {count, number} 件を購入しました",
+        "note": "お支払いが確認され次第、12 か月間使えます。",
+        "label": "パックの数"
       }
     },
     "cancelsOn": "サブスクリプションは {date} に終了します",
@@ -31871,6 +33670,7 @@
         "pitch_project": "先にピッチプロジェクトをブランドに変換してください。",
         "busy_tracking": "このブランドのトラッキングが実行中です。終わってからお試しください。",
         "busy_jobs": "このブランドのPromptかコンテンツを作成中です。終わってからお試しください。",
+        "busy_simulation": "このブランドの顧客シミュレーションが実行中です。終わってからお試しください。",
         "invalid_email": "有効なメールアドレスを入力してください。",
         "already_invited": "このアドレスには保留中の招待があります。",
         "has_members": "このアカウントにはすでにメンバーがいます。ほかの方はそのメンバーが招待します。",
@@ -31900,7 +33700,8 @@
         "contents": "作成・最適化するコンテンツ",
         "audits": "ページ監査",
         "chatQuestions": "チャットの質問",
-        "aiUsd": "AI費用の上限（$）"
+        "aiUsd": "AI費用の上限（$）",
+        "simulatedPrompts": "シミュレーションするPrompt"
       },
       "open": {
         "exports": "データのダウンロードとエクスポート",
@@ -31920,7 +33721,8 @@
       "openedOn": "お客様が{date}に開きました。",
       "notOpened": "お客様の最初のサインインから数えます。",
       "invalidDays": "{max, number}以下の日数を整数で入力してください。期限なしにする場合は空欄にします。",
-      "daysOver": "その日数はすでに過ぎています。日数を増やすか、空欄にして期限なしにしてください。"
+      "daysOver": "その日数はすでに過ぎています。日数を増やすか、空欄にして期限なしにしてください。",
+      "simulationAfter": "トライアルのシミュレーション枠は、トライアルとともに終わります。その後はお試し{count, number}件を1回だけ使えます。毎月の数を設定するには、「シミュレーションしたPrompt」で「有料」を選んでください。"
     },
     "log": {
       "accessChanged": "アカウントでできることを{from}から{to}に変更",
@@ -31956,6 +33758,12 @@
       "planDefault": "プランのデフォルト",
       "offerChanged": "提供プランを{plans}に変更",
       "offerNone": "提供プランを削除",
+      "simulationChanged": "月あたりのシミュレーション可能Prompt数を{from, plural, =-1 {プランのデフォルト} other {{from, number}}}から{to, plural, =-1 {プランのデフォルト} other {{to, number}}}に変更",
+      "simulationClosed": "顧客シミュレーションを停止",
+      "simulationPaying": "顧客シミュレーションを有効化（有料）：月{count, number}件のPrompt",
+      "simulationFree": "顧客シミュレーションを{date}まで無料で有効化：合計{count, number}件のPrompt",
+      "simulationTry": "顧客シミュレーションのお試し用プロンプトを{count, number}件付与（1回のみ）",
+      "simulationDeal": "顧客シミュレーションを支払い済みの契約の数に戻しました：{count, plural, =0 {対象外} other {月{count, number}件のPrompt}}",
       "memberInvited": "管理者を招待しました",
       "memberRemoved": "{person}をアカウントから削除しました"
     },
@@ -31976,8 +33784,49 @@
         "monthlyUsd": "月額（$）",
         "yearlyUsd": "年額・前払い（$）",
         "prompts": "Prompt",
-        "brands": "ブランド"
-      }
+        "brands": "ブランド",
+        "simulatedPrompts": "月あたりのシミュレーションPrompt数"
+      },
+      "missingSimulated": "個別契約の月あたりのシミュレーションPrompt数を入力してください。0は含まれないことを意味します。",
+      "simulatedHint": "シミュレーションPrompt数：0は、顧客シミュレーションが契約に含まれないことを意味します。",
+      "withoutSimulated": "この契約には、シミュレーションできるPrompt数が記載されていません。このまま購入されると、数を設定するまで、アカウントは1回限り{count, number}件を試せます。"
+    },
+    "requestsLink": "リクエスト",
+    "requestsOpen": "リクエスト（{count}）",
+    "simulation": {
+      "title": "シミュレーションしたPrompt",
+      "description": "このアカウントがシミュレーションできるPrompt数です。ブランド間で共有し、AI使用量には含まれません。",
+      "used": "今月{used, number} / {limit, number}件使用 · {date}にリセット · 当社のコスト {cost}",
+      "monthly": "月あたり",
+      "planDefault": "プラン：{count, number}",
+      "save": "保存",
+      "saved": "保存しました。",
+      "invalid": "{max, number}以下の整数を入力してください。",
+      "note": "どのプランでも、プランより多くも少なくも設定できます。空欄にするとプランの数になります。",
+      "usedOnce": "{used, number} / {limit, number}件使用 · リセットなし · 当社のコスト {cost}",
+      "isClosed": "停止中：このアカウントでは顧客シミュレーションを利用できません。",
+      "freeUntil": "無料、{date}まで利用可能",
+      "freeEnded": "無料期間は{date}に終了しました。停止中です。",
+      "terms": "このアカウントのAnsvisorの利用形態",
+      "term": {
+        "deal": "{count, plural, =0 {契約：対象外} other {契約：月{count, number}件}}",
+        "try": "お試し{count, number}件",
+        "paying": "有料",
+        "free": "無料：14日間",
+        "closed": "停止",
+        "trial": "トライアル枠：{count, number}件"
+      },
+      "inAll": "合計",
+      "noteTrial": "トライアル中：月ごとではなくトライアル全体の数です。空欄にすると{count, number}件になります。",
+      "noteClosed": "結果は保存され、再開すると表示されます。",
+      "notePaying": "請求書や契約で支払う顧客向けです。件数は毎月リセットされます。",
+      "noteFree": "14日間は保存した時点から始まります。件数は全期間分です。その後は自動で停止します。",
+      "noteFreeOn": "件数は14日間全体の分です。変更しても終了日は変わりません。",
+      "noteTry": "合計{count, number}件のプロンプトを1回だけ付与します。毎月ではありません。その後は有料プランが必要です。請求書で支払う顧客の場合は「有料」を選んでください。",
+      "notInDeal": "支払い済みの契約に顧客シミュレーションは含まれていないため、停止しています。",
+      "dealWithout": "支払い済みの契約に、シミュレーションできるPrompt数が記載されていません。「有料」を選んで数を入力してください。",
+      "noteDeal": "支払い済みの契約の数です。ここで別の項目を選ぶと、再びこれを選ぶまでそちらが優先されます。",
+      "noteRights": "上のトライアル枠の数です。トライアル全体で1回分です。ここで別の項目を選ぶと、再びこれを選ぶまでそちらが優先されます。"
     },
     "members": {
       "title": "メンバー",
@@ -33988,6 +35837,7 @@
       "chat": "答えが欲しいですか、それとも作業を任せたいですか。",
       "portfolio": "すべてのブランドの調子はどうですか。",
       "insights": "AIはあなたを薦めていますか。どのくらいの頻度ですか。",
+      "simulation": "回答を読んだ顧客は誰を選びますか。その理由は何ですか。",
       "prompts": "購入者はAIに何を尋ねていますか。",
       "competitors": "あなたの代わりに誰が挙げられていますか。",
       "traffic": "AIからの訪問は何をもたらしていますか。",
@@ -34038,6 +35888,9 @@
       },
       "products": {
         "see": "AIの買い物の回答に出ている自社商品です。"
+      },
+      "simulation": {
+        "see": "実際のAI回答を読む架空の顧客と、その選択。"
       },
       "tracked": {
         "see": "代わりにAIへ尋ねている質問と、回答での順位です。"
@@ -37254,6 +39107,44 @@
     "forbidden": "共有ビューを変更できるのは、管理者とマネージャーだけです。",
     "full": "ここに保存できるビューは{count}件です。別のビューを保存するには、1件削除してください。",
     "failed": "保存できませんでした。もう一度お試しください。"
+  },
+  "staffRequests": {
+    "accountsLink": "アカウント",
+    "title": "リクエスト",
+    "description": "プランの上限を超えて購入したいお客様です。",
+    "views": {
+      "label": "表示するリクエスト",
+      "open": "未対応",
+      "done": "対応済み"
+    },
+    "noneOpen": "未対応のリクエストはありません。",
+    "noneDone": "まだ何もありません。",
+    "brand": "ブランド：",
+    "notEmailed": "メール未送信",
+    "doneBy": "対応者：{email}",
+    "markDone": "完了",
+    "reopen": "再開",
+    "failed": "保存できませんでした。もう一度お試しください。",
+    "wants": {
+      "simulation_questions": {
+        "month": "月{amount}件のシミュレーション質問を希望",
+        "year": "年{amount}件のシミュレーション質問を希望"
+      }
+    },
+    "recipients": {
+      "title": "メールの送信先",
+      "text": "新しいリクエストは、アカウント、ブランド、担当者、希望内容とともにこれらのアドレスにメールで届きます。",
+      "label": "アドレスを追加",
+      "add": "追加",
+      "remove": "{email} を削除",
+      "hint": "{first} または {second} で終わるアドレスのみ。",
+      "refused": {
+        "address": "@ansvisor.com または @empler.ai で終わるアドレスを入力してください。",
+        "full": "登録できるアドレスは20件までです。",
+        "last": "少なくとも1件のアドレスが必要です。",
+        "failed": "保存できませんでした。もう一度お試しください。"
+      }
+    }
   },
   "creators": {
     "title": "インフルエンサー",

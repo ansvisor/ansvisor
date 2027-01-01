@@ -57,7 +57,11 @@ function DemoGuideLink({
 }
 
 /** The areas of the demo's own menu, and Chat; the rest are the workspace's. */
-const LEFT_OUT: ReadonlySet<GuideAreaId> = new Set<GuideAreaId>(['ads', 'dashboards']);
+const LEFT_OUT: ReadonlySet<GuideAreaId> = new Set<GuideAreaId>([
+  'ads',
+  'dashboards',
+  'simulation',
+]);
 const AREAS = guideAreas(dashboardNav, {
   brandPrefs: { ecommerce: false },
   hiddenSections: new Set(),

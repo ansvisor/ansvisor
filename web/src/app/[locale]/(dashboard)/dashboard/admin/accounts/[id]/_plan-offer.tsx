@@ -6,6 +6,7 @@ import { Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { OfferDialog } from '@/components/billing/offer-dialog';
 import { PlatformChips } from '@/components/prompts/platform-chips';
+import { useSimulationOn } from '@/components/providers/menu-access-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -16,10 +17,18 @@ import { PLANS } from '@/config/plans';
 import { STANDARD_SLOT_PLATFORMS } from '@/config/tracking-slots';
 import { useRouter } from '@/i18n/navigation';
 import { savePlanOffer } from '@/lib/actions/staff-plan-offer';
-import { OFFER_PLANS, parseOffer, type PlanOffer } from '@/lib/plan-offer';
+import { OFFER_PLANS, parseOffer, withoutSimulation, type PlanOffer } from '@/lib/plan-offer';
+import { TRY_PROMPTS } from '@/lib/simulation/access';
 import { PICKABLE_PLATFORMS } from '@/lib/staff-plan-overrides';
 
-const DEAL_FIELDS = ['name', 'monthlyUsd', 'yearlyUsd', 'prompts', 'brands'] as const;
+const DEAL_FIELDS = [
+  'name',
+  'monthlyUsd',
+  'yearlyUsd',
+  'prompts',
+  'brands',
+  'simulatedPrompts',
+] as const;
 type DealField = (typeof DEAL_FIELDS)[number];
 
 /** A number typed with either separator; null when empty, NaN for anything else. */
@@ -34,6 +43,8 @@ export function PlanOfferCard({ accountId, offer }: { accountId: string; offer: 
   const t = useTranslations('staffAccounts.offer');
   const tErrors = useTranslations('staffAccounts.errors');
   const router = useRouter();
+  const simulationOn = useSimulationOn();
+  const dealFields = DEAL_FIELDS.filter((key) => key !== 'simulatedPrompts' || simulationOn);
   const [plans, setPlans] = useState(offer.plans);
   const [withDeal, setWithDeal] = useState(offer.deal !== null);
   const [fields, setFields] = useState<Record<DealField, string>>({
@@ -42,6 +53,7 @@ export function PlanOfferCard({ accountId, offer }: { accountId: string; offer: 
     yearlyUsd: offer.deal?.yearlyUsd?.toString() ?? '',
     prompts: offer.deal?.prompts.toString() ?? '',
     brands: offer.deal?.brands.toString() ?? '1',
+    simulatedPrompts: offer.deal?.simulatedPrompts?.toString() ?? '',
   });
   const [platforms, setPlatforms] = useState<string[]>(
     offer.deal?.platforms ?? [...STANDARD_SLOT_PLATFORMS],
@@ -63,10 +75,16 @@ export function PlanOfferCard({ accountId, offer }: { accountId: string; offer: 
             prompts: typed(fields.prompts),
             brands: typed(fields.brands),
             platforms,
+            // Kept as saved while its field doesn't show.
+            simulatedPrompts: typed(fields.simulatedPrompts),
           }
         : null,
     });
     if (!next) toast.error(t('invalidDeal'));
+    else if (simulationOn && next.deal && next.deal.simulatedPrompts === undefined) {
+      toast.error(t('missingSimulated'));
+      return null;
+    }
     return next;
   }
 
@@ -125,8 +143,8 @@ export function PlanOfferCard({ accountId, offer }: { accountId: string; offer: 
 
         {withDeal && (
           <div data-slot="staff-deal" className="space-y-4 rounded-lg border p-4">
-            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-5">
-              {DEAL_FIELDS.map((key) => (
+            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {dealFields.map((key) => (
                 <div key={key} className="flex flex-col justify-between gap-1.5">
                   <Label htmlFor={`staff-deal-${key}`} className="leading-snug">
                     {t(`fields.${key}`)}
@@ -146,6 +164,15 @@ export function PlanOfferCard({ accountId, offer }: { accountId: string; offer: 
                 </div>
               ))}
             </div>
+            {simulationOn && <p className="text-xs text-muted-foreground">{t('simulatedHint')}</p>}
+            {simulationOn && offer.deal && offer.deal.simulatedPrompts === undefined && (
+              <p
+                data-slot="deal-without-simulated"
+                className="text-sm text-amber-700 dark:text-amber-400"
+              >
+                {t('withoutSimulated', { count: TRY_PROMPTS })}
+              </p>
+            )}
             <PlatformChips
               label={t('platforms')}
               choices={PICKABLE_PLATFORMS.map((id) => ({ id, label: ENGINE_NAMES[id] ?? id }))}
@@ -169,7 +196,10 @@ export function PlanOfferCard({ accountId, offer }: { accountId: string; offer: 
             size="sm"
             variant="outline"
             data-action="staff-offer.preview"
-            onClick={() => setPreview(read())}
+            onClick={() => {
+              const next = read();
+              setPreview(simulationOn ? next : withoutSimulation(next));
+            }}
           >
             <Eye aria-hidden />
             {t('preview')}

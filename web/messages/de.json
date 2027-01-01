@@ -651,7 +651,8 @@
       "see": "Plan ansehen",
       "trial": "Testphase",
       "change": "Um Ihren Plan zu ändern, kontaktieren Sie uns.",
-      "pending": "Ihre Zahlung wird bestätigt. Ihr Plan wird freigeschaltet, sobald Stripe sie bestätigt."
+      "pending": "Ihre Zahlung wird bestätigt. Ihr Plan wird freigeschaltet, sobald Stripe sie bestätigt.",
+      "simulatedPrompts": "{count, plural, one {# simulierter Prompt pro Monat} other {{count, number} simulierte Prompts pro Monat}}"
     },
     "trial": {
       "text": "Das Ansvisor-Team hat diese Arbeit für Sie vorbereitet.",
@@ -669,7 +670,8 @@
         "contentSuggestions": "Inhaltsvorschläge",
         "contents": "Geschriebene oder optimierte Inhalte",
         "audits": "Seitenprüfungen",
-        "chatQuestions": "Chat-Fragen"
+        "chatQuestions": "Chat-Fragen",
+        "simulatedPrompts": "Simulierte Prompts"
       }
     }
   },
@@ -911,6 +913,10 @@
       "faqs": "Das Ändern von FAQs erfordert einen Plan",
       "writeNotes": "Das Schreiben von Notizen erfordert einen Plan",
       "setGoal": "Das Setzen eines Ziels erfordert einen Plan",
+      "startSimulation": "Zum Starten einer Simulation ist ein Plan nötig",
+      "changeCustomers": "Zum Ändern der Kunden ist ein Plan nötig",
+      "askForMore": "Um mehr anzufragen, ist ein Plan nötig",
+      "saveTry": "Um einen Versuch zu speichern, ist ein Plan nötig",
       "followCreators": "Das Folgen von Influencern erfordert einen Plan"
     },
     "plans": {
@@ -1317,6 +1323,7 @@
     "chatSetUp": "Einrichten",
     "actionCenter": "Aktionszentrum",
     "insights": "Sichtbarkeit",
+    "simulation": "Kundensimulation",
     "traffic": "KI-Traffic & Umsatz",
     "ads": "Anzeigen",
     "dashboards": "Dashboards",
@@ -6392,6 +6399,38 @@
     "agentPlan": {
       "name": "Heutigen Agentenplan lesen",
       "step": "Heutigen Agentenplan gelesen"
+    },
+    "simulationResults": {
+      "name": "Simulationsergebnisse lesen",
+      "step": "Simulationsergebnisse gelesen"
+    },
+    "simulatedPrompts": {
+      "name": "Simulierte Prompts lesen",
+      "step": "Simulierte Prompts gelesen"
+    },
+    "wayIntoAnswers": {
+      "name": "Weg in die Antworten lesen",
+      "step": "Weg in die Antworten gelesen"
+    },
+    "journeyMap": {
+      "name": "Reisekarten lesen",
+      "step": "Reisekarte gelesen"
+    },
+    "startSimulation": {
+      "name": "Kundensimulationen starten",
+      "step": "Kundensimulation gestartet"
+    },
+    "agentResults": {
+      "name": "Ergebnisse der KI-Agenten lesen",
+      "step": "Ergebnisse der KI-Agenten gelesen"
+    },
+    "agentTask": {
+      "name": "Eine Aufgabe der KI-Agenten lesen",
+      "step": "Aufgabe der KI-Agenten gelesen"
+    },
+    "startAiAgents": {
+      "name": "KI-Agenten-Simulationen starten",
+      "step": "KI-Agenten-Simulation gestartet"
     }
   },
   "agentic": {
@@ -6939,7 +6978,13 @@
       "siteAuditUnknown": "{count, plural, one {Verbraucht # der Audits dieses Monats} other {Verbraucht # der Audits dieses Monats}}",
       "images": "{count, plural, one {# Bild} other {# Bilder}} · {model}",
       "imagesShare": "{count, plural, one {# Bild} other {# Bilder}} · {model} · ca. {percent} % Ihres monatlichen KI-Limits",
-      "imagesOwnKey": "{count, plural, one {# Bild} other {# Bilder}} · {model} · über Ihren eigenen Schlüssel"
+      "imagesOwnKey": "{count, plural, one {# Bild} other {# Bilder}} · {model} · über Ihren eigenen Schlüssel",
+      "simulation": "{count, plural, one {Verbraucht # Prompt} other {Verbraucht # Prompts}}, noch {left} übrig",
+      "simulationOver": "{count, plural, one {Benötigt # Prompt} other {Benötigt # Prompts}}, noch {left} übrig: Start nicht möglich",
+      "simulationUnknown": "Verbraucht {count} Ihrer Prompts zum Simulieren",
+      "simulationClosed": "Kundensimulation ist für dieses Konto nicht freigeschaltet: Start nicht möglich",
+      "simulationEnded": "Die kostenlosen Tage dieses Kontos sind abgelaufen: Start nicht möglich",
+      "simulationUsedUp": "Die kostenlosen Prompts sind verbraucht. Weiter geht es nur mit einem kostenpflichtigen Plan: Start nicht möglich"
     },
     "images": {
       "question": "Welches Bildmodell soll verwendet werden?",
@@ -8232,7 +8277,9 @@
         "planWorking": "{count} arbeiten noch",
         "planNotStarted": "{count} nicht gestartet",
         "planNone": "Es wurde kein Agent gestartet",
-        "openSummary": "Zusammenfassung öffnen"
+        "openSummary": "Zusammenfassung öffnen",
+        "simulationStopped": "Eine Kundensimulation mit Ihrem KI-Schlüssel wurde gestoppt",
+        "simulationLimit": "Ihr monatliches Ausgabenlimit wurde erreicht."
       },
       "outside": {
         "title": "An {to} senden",
@@ -9090,7 +9137,8 @@
         "skills": "Skills",
         "memory": "Gedächtnis",
         "agents": "Agenten",
-        "ads": "Anzeigen"
+        "ads": "Anzeigen",
+        "simulation": "Kundensimulation"
       }
     }
   },
@@ -9174,7 +9222,9 @@
       "outsideEmailSent": "„{title}“ an {to} außerhalb des Arbeitsbereichs gesendet",
       "outsideEmailCancelled": "E-Mail von „{title}“ an {to} abgebrochen",
       "adDrafts": "Anzeigenentwürfe gespeichert",
-      "operatorPlan": "Heutige Agenten gestartet: {started} gestartet, {skipped} übersprungen"
+      "operatorPlan": "Heutige Agenten gestartet: {started} gestartet, {skipped} übersprungen",
+      "startSimulation": "Kundensimulation gestartet",
+      "startAiAgents": "Eine KI-Agenten-Simulation gestartet"
     },
     "undo": {
       "ok": "Rückgängig gemacht.",
@@ -15448,7 +15498,8 @@
           "optimizeGiven": {
             "title": "{page} optimieren",
             "reason": "Die von Ihrem Inhalte-Plan ausgewählte Seite",
-            "reasonCited": "Die Seite, die KI-Engines für diesen Prompt zitieren"
+            "reasonCited": "Die Seite, die KI-Engines für diesen Prompt zitieren",
+            "reasonFits": "Eine Ihrer Seiten, die zu diesem Prompt passt"
           },
           "optimizeInstead": {
             "title": "Stattdessen {page} optimieren",
@@ -23953,6 +24004,1728 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# Mitbewerber konnte nicht hinzugefügt werden. Sie können die restlichen Vorschläge erneut versuchen.} other {# Mitbewerber konnten nicht hinzugefügt werden. Sie können die restlichen Vorschläge erneut versuchen.}}",
     "missingCompetitorWebsite": "Fügen Sie dieser Marke eine Website hinzu, bevor Sie die KI bitten, Mitbewerber vorzuschlagen."
   },
+  "simulation": {
+    "title": "Kundensimulation",
+    "subtitle": "Wählen Sie Prompts und lassen Sie Agenten die KI-Antworten lesen. Sehen Sie, wen sie wählen, und ergänzen Sie, was fehlt.",
+    "loadFailed": "Die Simulation kann gerade nicht gelesen werden.",
+    "retry": "Erneut versuchen",
+    "managersOnly": "Bitten Sie einen Admin oder Manager, eine Simulation zu starten.",
+    "noPrompts": "Die Simulation liest KI-Antworten auf die Prompts, die Sie tracken. Tracken Sie zuerst einige.",
+    "noAnswers": "Zu Ihren Prompts gibt es aus den letzten 7 Tagen noch keine KI-Antworten. Sobald die ersten da sind, können Sie eine Simulation starten.",
+    "addPrompts": "Prompts hinzufügen",
+    "standing": {
+      "missedSome": "Auf {count} von {total} KI-Plattformen wird ein Mitbewerber genannt, Sie nicht",
+      "missedAll": "Ein Mitbewerber wird genannt, Sie nicht",
+      "named": "Sie werden in den Antworten genannt",
+      "namedSome": "Sie werden auf einigen Plattformen genannt",
+      "nobody": "Weder Sie noch ein Mitbewerber werden genannt",
+      "none": "Noch keine Antworten"
+    },
+    "filters": {
+      "search": "Prompts durchsuchen",
+      "all": "Alle",
+      "opportunity": "Wo Sie stehen",
+      "missed": "Mitbewerber genannt, Sie nicht",
+      "named": "Sie werden genannt",
+      "topic": "Thema",
+      "stage": "Phase",
+      "stages": {
+        "learn": "Informieren (TOFU)",
+        "compare": "Vergleichen (MOFU)",
+        "choose": "Entscheiden (BOFU)"
+      },
+      "country": "Land",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "Wessen Antworten sollen gelesen werden?",
+      "help": "Die KI-Plattformen, die Sie tracken."
+    },
+    "summary": "<b>{customers, number} Agenten</b> lesen die Antworten auf <b>{prompts, plural, one {# Prompt} other {# Prompts}}</b>.",
+    "pickPlatform": "Wählen Sie mindestens eine KI-Plattform aus, um zu starten.",
+    "start": "Starten",
+    "starting": "Wird gestartet…",
+    "startFailed": {
+      "running": "Für diese Marke läuft bereits eine Simulation. Laden Sie die Seite neu, um sie zu sehen.",
+      "invalid": "Ein ausgewählter Prompt, eine Plattform oder eine Persona ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus.",
+      "not_set_up": "Wählen Sie mindestens einen Prompt aus, um zu starten.",
+      "limit": "Ihr Workspace hat nicht mehr genug Prompts. Laden Sie die Seite neu, um zu sehen, wie viele übrig sind.",
+      "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht. Prüfen Sie ihn unter Einrichtung › Lesemodell.",
+      "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen.",
+      "try_first": "Testen Sie zuerst 1 Prompt mit Ihrem Modell. Danach können Sie den Rest zusammen starten.",
+      "not_open": "Die Kundensimulation ist für Ihr Konto nicht freigeschaltet. Schreiben Sie uns, um sie zu nutzen.",
+      "free_ended": "Ihre kostenlosen Tage der Kundensimulation sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln.",
+      "used_up": "Ihre kostenlosen Prompts sind verbraucht. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln.",
+      "no_model": "Eine Simulation braucht ein KI-Modell zum Lesen, und auf diesem Server ist keines eingerichtet."
+    },
+    "run": {
+      "preparing": "Ihre Agenten werden vorbereitet…",
+      "reading": "{read, number} von {total, number} Antworten gelesen",
+      "choosing": "Ihre Agenten entscheiden sich…",
+      "progress": "Fortschritt der Simulation",
+      "leave": "Sie können diese Seite verlassen. Es geht ohne Sie weiter.",
+      "failedTitle": "Die letzte Simulation wurde nicht abgeschlossen.",
+      "failed": {
+        "provider": "Zu viele Antworten konnten nicht gelesen werden. Versuchen Sie es in ein paar Minuten erneut: Es geht an derselben Stelle weiter.",
+        "no_answers": "Zu diesen Prompts gibt es keine KI-Antworten aus den letzten 7 Tagen. Wählen Sie andere oder warten Sie auf den nächsten täglichen Lauf.",
+        "no_audience": "Wir konnten für diese Prompts keine Personas erstellen. Wählen Sie andere Prompts und versuchen Sie es erneut.",
+        "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
+        "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut: Es geht an derselben Stelle weiter.",
+        "own_key": "Ihr eigener KI-Schlüssel funktioniert nicht mehr oder kann das gewählte Modell nicht nutzen. Prüfen Sie ihn unter Einrichtung › Lesemodell. Wir sind nicht zum Modell von Ansvisor gewechselt.",
+        "spending_limit": "Ihr monatliches Ausgabenlimit ist erreicht. Ein Admin kann es unter Einrichtung › Lesemodell erhöhen; Gelesenes bleibt erhalten.",
+        "busy": "Sie hat zu lange gewartet, weil gerade viele Simulationen laufen. Versuchen Sie es etwas später noch einmal: Was gelesen wurde, bleibt erhalten."
+      },
+      "notCounted": "Dafür wurde keiner Ihrer Prompts verbraucht.",
+      "inLine": "Sie sind in der Warteschlange",
+      "inLineHint": "Gerade laufen viele Simulationen. Ihre geht von selbst weiter, sobald sie an der Reihe ist."
+    },
+    "tabs": {
+      "results": "Ergebnisse",
+      "setup": "Einrichtung",
+      "customers": "Personas",
+      "whatIf": "Was wäre, wenn?",
+      "history": "Erledigt",
+      "map": "Reisekarte",
+      "new": "Neue Simulation",
+      "summary": "Übersicht",
+      "suggestions": "Vorschläge",
+      "reader": "Lesemodell"
+    },
+    "results": {
+      "none": "Noch keine Ergebnisse.",
+      "loadFailed": "Dieses Ergebnis kann gerade nicht gelesen werden.",
+      "untested": "Noch nicht überprüft",
+      "notForecast": "Dies ist eine Simulation, keine Umsatzprognose.",
+      "days": "Antworten vom {from} – {to}.",
+      "stages": {
+        "bofu": "Entscheiden (BOFU)",
+        "mofu": "Vergleichen (MOFU)",
+        "tofu": "Informieren (TOFU)"
+      },
+      "stageHelpLabel": "Was jede Phase misst",
+      "stageHelp": "Jede Phase misst etwas anderes. Entscheiden: für wen sich Agenten entschieden haben. Vergleichen: wen sie in die engere Wahl nahmen. Informieren: wer ihnen im Gedächtnis blieb.",
+      "bofu": {
+        "question": "Wie viele Agenten haben sich für Sie entschieden?",
+        "who": "Wer wurde gewählt?",
+        "you": "haben sich für Sie entschieden",
+        "why": "Warum sich {count, plural, one {# Agent nicht für Sie entschieden hat} other {# Agenten nicht für Sie entschieden haben}}",
+        "headline": "Sie wurden in {own} von {all} Entscheidungen gewählt.",
+        "none": "In {all} Entscheidungen hat Sie kein Agent gewählt."
+      },
+      "mofu": {
+        "question": "Wie viele Agenten haben Sie in die engere Wahl genommen?",
+        "who": "Wer kam in die engere Wahl?",
+        "you": "haben Sie in die engere Wahl genommen",
+        "why": "Warum {count, plural, one {# Agent Sie nicht in die engere Wahl nahm} other {# Agenten Sie nicht in die engere Wahl nahmen}}",
+        "headline": "Sie kamen in {own} von {all} Entscheidungen in die engere Wahl.",
+        "none": "In {all} Entscheidungen kamen Sie nie in die engere Wahl."
+      },
+      "tofu": {
+        "question": "Wie vielen Agenten sind Sie im Gedächtnis geblieben?",
+        "who": "Wer blieb im Gedächtnis?",
+        "you": "erinnern sich an Sie",
+        "why": "Warum sich {count, plural, one {# Agent nicht an Sie erinnert} other {# Agenten nicht an Sie erinnern}}",
+        "headline": "Sie blieben in {own} von {all} Entscheidungen im Gedächtnis.",
+        "none": "In {all} Entscheidungen blieben Sie nie im Gedächtnis."
+      },
+      "tableHelp": "Klicken Sie auf eine Zahl, um den Grund zu sehen.",
+      "questionColumn": "Prompt",
+      "rivalColumn": "Stärkster Mitbewerber",
+      "noTopic": "Kein Thema",
+      "openCell": "{question}, {platform}: {share}. Grund ansehen",
+      "rivalCell": "{name}, {share} auf {platform}",
+      "noRival": "Keiner",
+      "platforms": "KI-Plattformen",
+      "several": "Ein Agent kann mehrere Marken behalten, daher kann die Summe über 100 % liegen.",
+      "range": "Wahrscheinlich zwischen {low} und {high}",
+      "rangeHelpLabel": "Wie die Spanne berechnet wird",
+      "rangeHelp": "Wir haben denselben Test 24 weitere Male durchgeführt, mit anderen Agenten und anderen Werten für das, was wir nicht sicher wissen. Die meisten Ergebnisse lagen in dieser Spanne.",
+      "outcomesTitle": "Was haben die Agenten getan?",
+      "outcomes": {
+        "own": "Für Sie entschieden",
+        "rival": "Für einen Mitbewerber entschieden",
+        "asked": "Der KI eine weitere Frage gestellt",
+        "kept_looking": "Weitergesucht",
+        "nobody": "Für niemanden entschieden"
+      },
+      "whyHelp": "Jeder Agent zählt einmal, mit dem größten Abstand zwischen Ihnen und der bevorzugten Marke.",
+      "otherReasons": "Andere Gründe",
+      "mainWhy": "Hauptgrund der anderen: {reason}",
+      "reasons": {
+        "absent": "Die Antwort nannte Sie nicht",
+        "unseen": "Sie hörten vor Ihrer Stelle auf zu lesen",
+        "must": "Ihnen fehlt ein Muss: {need}",
+        "opinion": "Die KI sprach stärker für einen Mitbewerber",
+        "unsaid": "{need}: Die Antwort sagt dazu nichts über Sie",
+        "unmet": "{need}: Laut Antwort erfüllen Sie das nicht",
+        "over": "{need}: mehr, als sie zahlen würden",
+        "taste": "Persönlicher Geschmack"
+      },
+      "facts": {
+        "title": "Was sagen die Antworten über jede Marke?",
+        "help": "Nur aus den KI-Antworten gelesen, nach denselben Regeln für jede Marke.",
+        "named": "Genannt in",
+        "namedIn": "{count} von {total} Antworten",
+        "how": "Wie sie beschrieben wird",
+        "tell": {
+          "best": "Die beste Wahl",
+          "recommended": "Empfohlen",
+          "reserved": "Mit Vorbehalt",
+          "mentioned": "Nur erwähnt",
+          "against": "Es wird abgeraten"
+        },
+        "place": "Platz in der Antwort",
+        "unsaid": "Nicht erwähnt",
+        "met": "Ja",
+        "unmet": "Nein",
+        "per": {
+          "month": "{price} pro Monat",
+          "year": "{price} pro Jahr"
+        },
+        "otherMoney": "Andere oder unklare Währung"
+      },
+      "views": {
+        "label": "Anzeigen",
+        "prompts": "Prompts",
+        "topics": "Themen",
+        "personas": "Personas",
+        "pages": "Ihre Seiten",
+        "topicsHint": "Durchschnitt eines Themas",
+        "personasHint": "Wer wählt Sie?"
+      },
+      "headlineHelp": "Jeder Agent entscheidet einmal für jeden Prompt auf jeder KI-Plattform.",
+      "sort": {
+        "label": "Sortieren",
+        "weakest": "Schwächste zuerst",
+        "strongest": "Stärkste zuerst",
+        "name": "A bis Z"
+      },
+      "layout": {
+        "label": "Anzeige der Prompts",
+        "table": "Tabelle",
+        "detailed": "Ausführlich"
+      },
+      "ownPage": "Ihre Seite",
+      "pageNotUsed": "Ihre Seite wurde nicht genutzt",
+      "open": "Öffnen",
+      "openOne": "Öffnen: {name}",
+      "topicColumn": "Thema",
+      "topicWhy": "Warum nicht Sie?",
+      "topicWhyHelp": "Anteil jedes Hauptgrunds unter den Agenten, die nicht bei Ihnen gelandet sind.",
+      "topicPrompts": "Prompts zu diesem Thema",
+      "personaColumn": "Persona",
+      "personaWhy": "Was hielt sie ab, wo Sie genannt wurden?",
+      "personaHelp": "Durchschnitt aller Prompts. Je weniger Agenten eine Persona hat, desto stärker schwankt ihre Zahl zufällig.",
+      "promptAt": "Prompt {number} von {total}",
+      "page": {
+        "title": "Ihre Seite in den Antworten",
+        "help": "Was die Antworten sagen und auslassen, ist aus den KI-Antworten gelesen. Was Ihre Seite sagt, ist von Ihrer Seite gelesen.",
+        "unread": "Wir konnten diese Seite während der Simulation nicht lesen.",
+        "gone": "Diese Seite wurde während der Simulation nicht gefunden. Prüfen Sie ihre Adresse.",
+        "cited": "{platform} nannte diese Seite in {count} von {total} Antworten als Quelle",
+        "notCited": "{platform} nannte keine Ihrer Seiten als Quelle",
+        "said": "Was die Antworten über Sie sagen",
+        "unmet": "Wo Sie laut den Antworten nicht genügen",
+        "unsaid": "Was die Antworten über Sie auslassen",
+        "nothing": "Nichts",
+        "notNamed": "Die Antworten nennen Sie nicht.",
+        "best": "Wenn die Antworten sagten, dass Sie all das haben, und die KI Sie empfähle",
+        "bestHelp": "Das ist ein Versuch, kein Versprechen: Die Antworten schreibt die KI. Ein Preis zählt nicht mit, weil seine Wirkung vom Betrag abhängt.",
+        "check": "Steht das Ausgelassene auf Ihrer Seite? Wenn nicht, ergänzen Sie es, sofern es stimmt.",
+        "read": "Was Ihre Seite dazu sagt",
+        "readHelp": "Wir haben die Seiten oben bei der Simulation gelesen. „Nicht auf der Seite“ heißt: Wir haben sie ganz gelesen und es nicht gefunden. „Nicht sicher“ heißt: Wir konnten es nicht erkennen, sehen Sie selbst nach.",
+        "says": {
+          "yes": "Auf der Seite",
+          "no": "Die Seite sagt nein",
+          "missing": "Nicht auf der Seite",
+          "unsure": "Nicht sicher"
+        },
+        "add": "Ergänzen Sie, was nicht auf der Seite steht, sofern es stimmt.",
+        "clearer": "Was auf der Seite steht, aber nicht in den Antworten: Machen Sie es leichter auffindbar."
+      },
+      "readBy": "{agents, plural, one {# Agent} other {# Agenten}} haben {prompts, plural, one {# Prompt} other {# Prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}} gelesen.",
+      "byAgents": "{count, plural, one {Alle diese Entscheidungen traf ein Agent.} other {Diese Entscheidungen trafen # verschiedene Agenten.}}",
+      "rivalTimes": "Stärkster Mitbewerber: {name}, {times}-mal.",
+      "noCountry": "Kein Land",
+      "countryLabel": "Land",
+      "countryHelp": "Jedes Land hat eigene KI-Antworten. Deshalb stehen seine Ergebnisse für sich und werden nie mit denen eines anderen Landes gemittelt.",
+      "empty": "Ohne Ergebnis: {count}. Dafür gab es keine KI-Antworten, die wir nutzen konnten, daher wurden sie nicht gezählt.",
+      "otherMoney": "Einige Preise in den KI-Antworten sind nicht eindeutig in der Landeswährung angegeben. Wir rechnen nicht um und raten nicht, daher gelten diese Preise als nicht bekannt.",
+      "you": "Sie",
+      "others": "Andere Wettbewerber",
+      "learnWhy": "Gründe ansehen",
+      "searchTopics": "Themen durchsuchen",
+      "noMatch": "Nichts gefunden.",
+      "showing": "{count, number} von {total, number} werden angezeigt.",
+      "seeAll": "Alle ansehen",
+      "allOf": "Ergebnisse › Alle"
+    },
+    "people": {
+      "general": "Allgemein",
+      "topicsLabel": "Personas nach Thema",
+      "topicsHelp": "Verschiedene Themen können verschiedene Personas haben. Ein Thema ohne eigene Personas nutzt die allgemeinen.",
+      "title": "Ihre Personas",
+      "titleTopic": "Personas für {topic}",
+      "edited": "Bearbeitet",
+      "note": "Alle sind erfunden. Geben Sie keine echten Personen ein. Änderungen gelten ab der nächsten Simulation.",
+      "loadFailed": "Ihre Personas können gerade nicht gelesen werden.",
+      "edit": "Bearbeiten",
+      "editOne": "{name} bearbeiten",
+      "remove": "Löschen",
+      "removeOne": "{name} löschen",
+      "add": "Neue Persona erstellen",
+      "again": "Neu erstellen",
+      "againAsk": "Diese Personas löschen und neue erstellen?",
+      "againText": "Ihre Änderungen gehen verloren. Neue Personas werden erstellt, sobald Sie eine Simulation starten, die sie braucht.",
+      "removeAsk": "{name} löschen?",
+      "removeText": "Der Anteil geht an die anderen Personas.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "incomplete": "Geben Sie einen Namen ein und wählen Sie mindestens eine Sache, die wichtig ist.",
+      "name": "Name",
+      "namePlaceholder": "Zum Beispiel: In Eile",
+      "description": "Wonach suchen sie?",
+      "share": "Wie viele von 100 Agenten sind so?",
+      "needs": "Wie wichtig ist was?",
+      "matters": {
+        "none": "Gar nicht",
+        "little": "Wenig",
+        "some": "Ziemlich",
+        "lot": "Sehr"
+      },
+      "must": "Worauf verzichten sie nicht?",
+      "mustNone": "Auf nichts Bestimmtes",
+      "decide": "Wie entscheiden sie?",
+      "reads": {
+        "label": "Wie viel einer Antwort lesen sie?",
+        "skims": "Den Anfang",
+        "reads": "Das meiste",
+        "studies": "Alles"
+      },
+      "trusts": {
+        "label": "Wie sehr vertrauen sie der Meinung der KI?",
+        "low": "Wenig",
+        "medium": "Etwas",
+        "high": "Sehr"
+      },
+      "convinced": {
+        "label": "Wie leicht entscheiden sie sich?",
+        "easily": "Leicht",
+        "normally": "Normal",
+        "hardly": "Schwer"
+      },
+      "spends": {
+        "label": "Wie viel geben sie aus?",
+        "little": "Wenig",
+        "average": "Durchschnittlich",
+        "more": "Viel",
+        "any": "Egal"
+      },
+      "budget": {
+        "once": "Höchster Betrag, den sie zahlen ({currency})",
+        "month": "Höchster Betrag pro Monat ({currency})",
+        "year": "Höchster Betrag pro Jahr ({currency})",
+        "hint": "Lassen Sie das Feld leer, dann berechnen wir den Betrag aus den Preisen in den Antworten.",
+        "each": "Jeder Betrag gilt nur in Ländern mit dieser Währung. Wir rechnen nie um.",
+        "add": "{currency} hinzufügen"
+      },
+      "failed": {
+        "changed": "Jemand hat diese Personas inzwischen geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+        "invalid": "Diese Personas können so nicht gespeichert werden. Prüfen Sie die Namen und was ihnen wichtig ist.",
+        "not_found": "Diese Personas gibt es nicht mehr. Laden Sie die Seite neu."
+      }
+    },
+    "whatIf": {
+      "title": "Was wäre, wenn die Antworten das sagen würden?",
+      "help": "Dieselben Agenten lesen dieselben Antworten noch einmal, nur Ihre Häkchen sind geändert. Der Unterschied kommt also allein davon.",
+      "intro": "Haken Sie an, was die KI-Antworten über Sie sagen würden.",
+      "options": {
+        "name": "Die Antworten nennen Sie",
+        "recommend": "Die KI empfiehlt Sie",
+        "first": "Sie werden zuerst genannt",
+        "need": "Die Antworten sagen das über Sie: {need}"
+      },
+      "price": {
+        "once": "Die Antworten nennen Ihren Preis ({currency})",
+        "month": "Die Antworten nennen Ihren Monatspreis ({currency})",
+        "year": "Die Antworten nennen Ihren Jahrespreis ({currency})"
+      },
+      "effect": "{count, plural, one {{number} Agent} other {{number} Agenten}}",
+      "noEffect": "Keine Wirkung",
+      "all": "Alle anhaken",
+      "reset": "Zurücksetzen",
+      "now": "Jetzt",
+      "then": "Mit Ihren Häkchen",
+      "fromTo": "{from} → {to}",
+      "pick": "Haken Sie etwas an, um zu sehen, was sich ändert.",
+      "tryTogether": "Allein bewirkt nichts davon viel. Haken Sie mehrere zusammen an.",
+      "verdict": {
+        "clear": "Der Unterschied ist deutlich.",
+        "unsure": "Es gibt einen Unterschied, er kann aber Zufall sein.",
+        "none": "Das würde Ihnen nicht mehr Agenten bringen."
+      },
+      "failed": "Das lässt sich gerade nicht berechnen.",
+      "again": "Erneut versuchen",
+      "honest": "Haken Sie nur an, was auf Ihre Marke zutrifft. Das zeigt, was sich ändern würde, wenn die Antworten es sagten, nicht dass sie es tun werden.",
+      "save": "Versuch speichern",
+      "saved": "Gespeichert",
+      "savedTitle": "Gespeicherte Versuche",
+      "savedPrice": "Preis: {price}",
+      "show": "Anzeigen",
+      "remove": "Entfernen",
+      "full": "Pro Ergebnis lassen sich 20 Versuche speichern. Entfernen Sie zuerst einen.",
+      "saveFailed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+      "try": "Testen",
+      "pair": "Die zwei Änderungen, die zusammen am meisten bringen",
+      "together": "Alle Häkchen zusammen",
+      "alone": "Jede Änderung für sich",
+      "change": "Änderung",
+      "difference": "Unterschied (Punkte)",
+      "already": "Schon da",
+      "report": "Bericht (PDF)",
+      "tableHint": "Eine Zeile je Änderung und KI-Plattform."
+    },
+    "more": {
+      "ask": "Brauchen Sie mehr Prompts?",
+      "contact": "Schreiben Sie uns",
+      "title": "Mehr Prompts erhalten",
+      "text": "Sagen Sie uns, wie viele Sie brauchen. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden.",
+      "amount": "Wie viele Prompts?",
+      "period": {
+        "month": "Pro Monat",
+        "year": "Pro Jahr"
+      },
+      "wrongAmount": "Geben Sie eine ganze Zahl von 1 bis 1.000.000 ein.",
+      "note": "Möchten Sie etwas hinzufügen? (optional)",
+      "cancel": "Abbrechen",
+      "send": "Senden",
+      "sending": "Wird gesendet…",
+      "tooMany": "Sie haben heute schon mehrere Anfragen gesendet. Wir beantworten zuerst diese.",
+      "sentTitle": "Ihre Anfrage ist angekommen",
+      "sent": "Wir antworten an {email}.",
+      "close": "Schließen"
+    },
+    "download": {
+      "button": "Alles herunterladen",
+      "report": "Kurzbericht (PDF)",
+      "reportHint": "Kurz und leicht zu lesen, zum Weitergeben.",
+      "noPdf": "Das PDF kann die Schrift dieser Sprache noch nicht darstellen. Die Excel-Datei enthält alles.",
+      "table": "Alle Zahlen (Excel)",
+      "tableHint": "Jeder Prompt, was jeder Agent getan hat, und Ihre gespeicherten Versuche.",
+      "working": "Wird vorbereitet…",
+      "failed": "Die Datei konnte nicht erstellt werden. Versuchen Sie es erneut.",
+      "invented": "Die Agenten sind erfunden. Die Antworten, die sie lesen, sind echt.",
+      "untested": "Die Ergebnisse wurden noch nicht mit echten Besuchen verglichen.",
+      "average": "Durchschnitt aus {count, plural, one {# Ergebnis} other {# Ergebnissen}}: jeder Prompt auf jeder KI-Plattform.",
+      "reasons": "Die häufigsten Gründe",
+      "questions": "Ihre Prompts, die schwächsten zuerst",
+      "notHere": "(siehe Excel-Datei)",
+      "sheets": {
+        "about": "Info",
+        "results": "Ergebnisse",
+        "brands": "Marken",
+        "reasons": "Gründe",
+        "customers": "Agenten",
+        "decisions": "Entscheidungen",
+        "tries": "Gespeicherte Versuche"
+      },
+      "columns": {
+        "topic": "Thema",
+        "stage": "Phase",
+        "platform": "KI-Plattform",
+        "brand": "Marke",
+        "answersFrom": "Antworten vom",
+        "answersTo": "Antworten bis",
+        "customersEach": "Agenten pro Prompt",
+        "share": "Agenten (%)",
+        "measure": "Was gezählt wird",
+        "low": "Wahrscheinlich ab (%)",
+        "high": "Wahrscheinlich bis (%)",
+        "rivalShare": "Mitbewerber (%)",
+        "reason": "Hauptgrund",
+        "answers": "Gelesene Antworten",
+        "named": "Antworten mit Nennung",
+        "price": "Preis",
+        "currency": "Währung",
+        "count": "Agenten",
+        "persona": "Persona",
+        "looksFor": "Was er sucht",
+        "outOf": "Von 100 Agenten",
+        "customer": "Agent Nr.",
+        "did": "Was er getan hat",
+        "kept": "Gewählte oder behaltene Marken",
+        "whyNot": "Warum nicht Sie",
+        "changes": "Was die Antworten sagen würden",
+        "before": "Jetzt (%)",
+        "after": "Danach (%)",
+        "country": "Land",
+        "last": "Zuletzt simuliert",
+        "times": "Anzahl",
+        "dates": "Daten",
+        "tag": "Tag",
+        "demand": "Nachfrage",
+        "source": "Quelle"
+      },
+      "detailed": "Ausführlicher Bericht (PDF)",
+      "detailedHint": "Themen, Personas und jeder Prompt mit seiner Seite.",
+      "countries": "Länder",
+      "stages": "Phasen",
+      "agents": "Agenten",
+      "agentsOf": "{agents, plural, one {# Agent} other {# Agenten}}, {personas, plural, one {# Persona} other {# Personas}}",
+      "allPrompts": "Alle Prompts",
+      "allPromptsNote": "Nach Phase, mit Ihrer Seite, die die Antworten nutzten.",
+      "stopped": "Was hielt sie ab?",
+      "howTitle": "Wie wurde das berechnet?",
+      "how": "Wir haben die echten Antworten jeder KI-Plattform gelesen. Agenten: {agents}, erzeugt aus Personas: {personas}. Jeder Agent bewertete die Marken nach seinen eigenen Prioritäten. Nicht die KI entschied, sondern feste Regeln, jedes Mal dieselben.",
+      "demandIs": "Nachfrage: {level}",
+      "tagIs": "Tag: {tags}"
+    },
+    "path": {
+      "title": "Agenten einzeln ansehen",
+      "help": "Alle sind erfunden. Die Antworten, die sie lesen, sind echt.",
+      "press": "Drücken Sie auf eine Zahl, um zu sehen, was dieser Agent gelesen hat und warum er sich so entschieden hat.",
+      "group": "{name}: {count}",
+      "customer": "Agent {number}: {name}",
+      "of": "{number} von {total}",
+      "previous": "Zurück",
+      "following": "Weiter",
+      "matters": "Was ihm wichtig ist",
+      "budget": "Zahlt höchstens etwa",
+      "steps": {
+        "read": "Hat die Antwort gelesen",
+        "compared": "Hat die Marken verglichen",
+        "decided": "Hat entschieden",
+        "next": "Wie geht es weiter?"
+      },
+      "named": "Die Antwort von {platform} vom {day} nennt diese Marken in dieser Reihenfolge:",
+      "namedNone": "Die Antwort von {platform} vom {day} nennt keine Marke.",
+      "unseen": "Nicht bemerkt",
+      "openAnswer": "Ganze Antwort ansehen",
+      "order": "Die Reihenfolge ergibt sich daraus, was ihm wichtig ist, wie die KI über jede Marke spricht, und ein wenig aus persönlichem Geschmack.",
+      "noneLeft": "Es blieb keine Marke zum Vergleichen.",
+      "ruledOut": "Raus: Unverzichtbares fehlt ({need})",
+      "decided": {
+        "chose": "Hat {brand} gewählt.",
+        "asked": "{brand} kam am nächsten, aber in der Antwort fehlte etwas.",
+        "kept_looking": "{brand} kam am nächsten, aber es reichte nicht.",
+        "nobody": "Keine Marke war gut genug."
+      },
+      "whyNot": "Warum nicht Sie? {reason}",
+      "next": {
+        "click": "Geht aus der Antwort auf die Website von {brand}.",
+        "search": "Sucht {brand} in einer Suchmaschine. Ein solcher Besuch ist nicht als KI-Besuch erkennbar.",
+        "ask": "Stellt der KI eine neue Frage zu {brand}: {need}",
+        "look": "Sucht in einer anderen Quelle weiter.",
+        "stop": "Hört auf zu suchen."
+      },
+      "note": "Dieser Agent ist erfunden. Wie viel er liest und wie er wählt, sind Annahmen, keine Messwerte.",
+      "mofu": {
+        "kept": "Haben Sie in die engere Wahl genommen",
+        "others": "Nur andere in der engeren Wahl",
+        "none": "Niemand in der engeren Wahl",
+        "decided": "Engere Wahl: {brands}"
+      },
+      "tofu": {
+        "kept": "Erinnern sich an Sie",
+        "others": "Erinnern sich nur an andere",
+        "none": "Erinnern sich an niemanden",
+        "decided": "Erinnert sich an: {brands}"
+      }
+    },
+    "pickPrompt": "Wählen Sie mindestens einen Prompt aus.",
+    "steps": {
+      "label": "Schritte der Einrichtung",
+      "prompts": "Prompts wählen",
+      "platforms": "KI-Plattformen wählen",
+      "personas": "Personas wählen",
+      "start": "Starten",
+      "check": "Prüfen",
+      "made": "Entstehen beim Start",
+      "promptCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "promptsCounted": "{prompts, plural, one {# Prompt} other {# Prompts}}, zählt als {count, number}",
+      "platformCount": "{count, plural, one {# Plattform} other {# Plattformen}}",
+      "personaCount": "{count, plural, one {# Persona} other {# Personas}}",
+      "next": "Weiter",
+      "back": "Zurück"
+    },
+    "prompts": {
+      "title": "Welche Prompts sollen wir testen?",
+      "help": "Sie stammen aus den Prompts, die Sie tracken.",
+      "topic": "Nach Thema",
+      "topicHint": "Holt die Prompts eines Themas",
+      "own": "Alle meine Prompts",
+      "ownHint": "Suchen, filtern, einzeln wählen",
+      "missed": "Was Sie verpassen",
+      "missedHint": "Ein Mitbewerber ist da, Sie nicht",
+      "suggested": "Für Sie ausgewählt",
+      "suggestedHint": "Mit Grundlage, nah am Kauf",
+      "picked": "{count} ausgewählt, höchstens {limit} pro Simulation",
+      "pickedMonth": "{count} ausgewählt, {limit} übrig",
+      "first": "Wir haben die {count} wichtigsten von {total} markiert.",
+      "all": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "pickTopic": "Wählen Sie ein Thema.",
+      "noTopics": "Ihre Prompts haben noch keine Themen.",
+      "none": "Keine Prompts mit diesen Filtern.",
+      "noneMissed": "Gute Nachricht: Es gibt keinen Prompt, bei dem nur ein Mitbewerber genannt wird.",
+      "more": "Mehr anzeigen",
+      "fill": "Bis zu {limit} auswählen",
+      "again": "{count, plural, one {# davon wurde schon simuliert.} other {# davon wurden schon simuliert.}}",
+      "show": {
+        "label": "Schon simuliert oder nicht",
+        "all": "Alle",
+        "notDone": "Offen",
+        "done": "Erledigt"
+      },
+      "doneOn": "Erledigt, {date}",
+      "countries": {
+        "home": "Einige Prompts werden in mehreren Ländern verfolgt. Wir wählen nur Ihr Hauptland aus: {country}.",
+        "first": "Einige Prompts werden in mehreren Ländern verfolgt. Wir wählen eines aus: Ihr Hauptland, sonst das erste.",
+        "counts": "Die anderen wählen Sie selbst. Jedes Land zählt als 1.",
+        "label": "Länder für: {prompt}",
+        "main": "Hauptland",
+        "uses": "Prompts: {prompts}. Einmal je Land gezählt: {count}."
+      }
+    },
+    "personas": {
+      "title": "Welche Personas sollen die Antworten lesen?",
+      "help": "Eine Persona ist ein Kundentyp von Ihnen. Aus ihr entstehen Agenten.",
+      "first": "Beim Start erstellen wir Ihre Personas aus diesen Prompts. Niemand davon ist eine echte Person. Danach können Sie sie ändern und auswählen, wer liest.",
+      "search": "Personas durchsuchen",
+      "picked": "{count} von {total} Personas ausgewählt",
+      "only": "Nur {topic}",
+      "others": "Themen ohne eigene",
+      "every": "Alle Themen",
+      "none": "Keine Persona gefunden.",
+      "needOne": "Wählen Sie mindestens eine Persona aus.",
+      "needTopic": "Wählen Sie mindestens eine Persona für {topic} aus."
+    },
+    "check": {
+      "title": "Prüfen und starten",
+      "help": "Nichts läuft, bevor Sie auf „Starten“ klicken.",
+      "change": "Ändern",
+      "changeOne": "Ändern: {name}",
+      "andMore": "{names} und {count} weitere",
+      "agents": "Wie viele Agenten sollen lesen?",
+      "agentsLabel": "Was ein Agent ist",
+      "agentsHelp": "Ein Agent ist ein einzelner Kunde, der aus Ihrer Persona entsteht. Aus derselben Persona werden viele Agenten, jeder mit etwas anderem Budget und anderer Geduld.",
+      "agentCount": "{count, number} Agenten",
+      "usual": "Genug für ein klares Ergebnis",
+      "locked": "Noch nicht verfügbar. Zeigt kleine Gruppen genauer.",
+      "countryCount": "{country} ({count})"
+    },
+    "history": {
+      "title": "Simulierte Prompts",
+      "help": "Der Prozentwert ist der Durchschnitt der KI-Plattformen in der letzten Simulation. Klicken Sie auf eine Zeile für Details; mit den Pfeiltasten wechseln Sie die Zeile.",
+      "topics": "Alle Themen",
+      "count": "{count, plural, one {# Prompt simuliert} other {# Prompts simuliert}}",
+      "again": "Wiederholen",
+      "againPicked": "Ausgewählte wiederholen",
+      "againOne": "Wiederholen: {name}",
+      "pick": "Auswählen: {name}",
+      "times": "{count}-mal",
+      "dates": "Simuliert am {dates}",
+      "gone": "Sie verfolgen diesen Prompt nicht mehr, daher lässt er sich nicht wiederholen.",
+      "download": "Herunterladen",
+      "list": "Liste (PDF)",
+      "listHint": "Fertig zum Teilen.",
+      "table": "Tabelle (Excel)",
+      "tableHint": "Eine Zeile je Prompt und KI-Plattform.",
+      "countBoth": "{count, plural, one {# Prompt simuliert} other {# Prompts simuliert}}, {rest} noch nicht",
+      "rest": "Offene ansehen",
+      "goneHere": "Sie verfolgen diesen Prompt in diesem Land nicht mehr, daher lässt er sich dort nicht wiederholen."
+    },
+    "jobs": {
+      "title": "Zuerst erledigen",
+      "help": "Nach der wahrscheinlichen Wirkung in der Simulation geordnet. Die Wirkung gilt nur, wenn die Antworten es aufgreifen und die KI Sie empfiehlt. Das können wir nicht versprechen.",
+      "unsaid": "Das sagen die Antworten nicht über Sie: {needs}",
+      "unmet": "Hier fehlt Ihnen laut den Antworten etwas: {needs}",
+      "check": "Prüfen Sie, ob diese Seite das klar sagt.",
+      "noPage": "Die Antworten nutzen hier keine Ihrer Seiten. Prüfen Sie die Seite, die am besten passt.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Wirkung: hoch",
+        "medium": "Wirkung: mittel",
+        "low": "Wirkung: gering"
+      },
+      "page": {
+        "missing": "Nicht auf dieser Seite: {needs}. Ergänzen Sie es, sofern es stimmt.",
+        "no": "Laut dieser Seite haben Sie das nicht: {needs}.",
+        "unsure": "Wir sind nicht sicher, ob es auf dieser Seite steht: {needs}. Sehen Sie selbst nach.",
+        "yes": "Steht schon auf dieser Seite: {needs}. Machen Sie es leichter auffindbar."
+      },
+      "verbs": {
+        "add": "Ergänzen",
+        "clear": "Verdeutlichen",
+        "check": "Prüfen",
+        "write": "Schreiben",
+        "list": "Präsent sein"
+      },
+      "failed": "Die Vorschläge zu Artikeln und Websites können gerade nicht gelesen werden.",
+      "empty": "Aus dieser Simulation ergaben sich keine Vorschläge.",
+      "articleHelp": "Für Prompts, die Sie nicht nennen und zu denen keine Ihrer Seiten passt. Ein Artikel pro Thema.",
+      "siteHelp": "Websites, die KI-Antworten in den letzten 30 Tagen als Quelle nutzten, bei Prompts, die Sie nicht nennen.",
+      "looked": "Für Artikel und Websites haben wir {count, plural, one {den # Prompt} other {die # Prompts}} geprüft, in denen Sie auf den meisten KI-Plattformen fehlen. {left, plural, one {# weiterer Prompt nennt} other {# weitere Prompts nennen}} Sie nicht."
+    },
+    "compare": {
+      "start": "Mit der vorigen vergleichen",
+      "stop": "Vergleich beenden",
+      "with": "Verglichen mit dem {day}.",
+      "withSeveral": "Jeder Prompt wird mit seinem eigenen letzten Ergebnis verglichen, vom {from} bis {to}.",
+      "since": "seit {day}",
+      "same": "Unverändert",
+      "counts": "Gestiegen: {up}. Gefallen: {down}. Unverändert: {same}. Unklar: {unclear}.",
+      "left": "Nicht verglichen: {count}. Sie wurden vorher nicht simuliert, oder ihre Personas oder unsere Regeln haben sich seitdem geändert.",
+      "platforms": "Nicht verglichen: {count}. Nur in einer der beiden Simulationen gelesen: {platforms}. Andere KI-Antworten nennen andere Preise, und daraus ergeben sich die Budgets Ihrer Personas.",
+      "unclear": "Unklar",
+      "help": "Dieselben Personas lesen die KI-Antworten beider Tage. Ein Unterschied zählt ab 5 Punkten und nur, wenn die beiden wahrscheinlichen Bereiche getrennt liegen.",
+      "models": "Nicht verglichen: {count}. Beim letzten Mal hat ein anderes KI-Modell die Antworten gelesen."
+    },
+    "answerPath": {
+      "title": "Der Weg in die Antworten",
+      "open": "Weg ansehen",
+      "openOne": "Weg ansehen: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {nennt} other {nennen}} Sie hier nicht.",
+        "passing": "{platforms} {count, plural, one {erwähnt} other {erwähnen}} Sie nur nebenbei.",
+        "next": "Unten sehen Sie, was Menschen als Nächstes fragen, wonach die KI gesucht hat und was Sie tun können."
+      },
+      "nothing": "Jede gewählte KI-Plattform sagt hier mehr als nur Ihren Namen.",
+      "nothingNext": "Auf dieser Seite gibt es nichts zu tun. Wählen Sie einen anderen Prompt.",
+      "card": {
+        "questions": "Was Menschen als Nächstes fragen",
+        "questionsCount": "{count, plural, one {# Frage} other {# Fragen}}",
+        "questionsPresent": "{count, plural, one {# Frage} other {# Fragen}}. Sie tracken {tracked} und kommen bei {present} in den Antworten vor.",
+        "searches": "Suchen der KI, die wir auf Ihren Seiten nicht fanden",
+        "searchesOf": "{count} von {total}",
+        "move": "Empfohlener Schritt"
+      },
+      "rival": "Meistgenannter Mitbewerber: {name}",
+      "questions": {
+        "title": "1. Was fragen Menschen als Nächstes?",
+        "help": "Fragen, die ChatGPT in den letzten 30 Tagen unter seinen Antworten vorgeschlagen hat, und die aus Googles „Ähnliche Fragen“, wo wir sie lesen. Andere Plattformen geben ihre nicht weiter. Sie gelten als dabei, wenn eine Antwort Sie nennt oder Ihre Website zitiert.",
+        "none": "Hier kennen wir noch keine nächsten Fragen.",
+        "answers": "{count, plural, one {# Antwort} other {# Antworten}} in den letzten 7 Tagen",
+        "untracked": "Sie tracken diese Frage nicht, deshalb haben wir ihre Antworten noch nicht angesehen.",
+        "first": "Die ersten Antworten kommen über Nacht.",
+        "waiting": "Ihr Tarif ist voll. Es startet, sobald Sie Platz schaffen.",
+        "noAnswers": "Keine Antworten in den letzten 7 Tagen.",
+        "present": "Sie sind dabei: {present} von {total}",
+        "absent": "Sie fehlen",
+        "tracked": "Wird getrackt",
+        "waitingChip": "Wartet",
+        "track": "Tracken",
+        "trackOne": "Tracken: {question}",
+        "failed": "Diese Frage konnte nicht getrackt werden. Versuchen Sie es erneut."
+      },
+      "searches": {
+        "title": "2. Wonach hat die KI gesucht?",
+        "help": "Eigene Suchen von ChatGPT beim Schreiben der Antworten in den letzten 30 Tagen (Fan-outs). Andere Plattformen geben ihre nicht weiter. Wir suchen die Wörter jeder Suche auf den Seiten, die das Website-Audit geprüft hat.",
+        "none": "ChatGPT hat hier in den letzten 30 Tagen keine Suchen weitergegeben.",
+        "count": "Gesucht in {count, plural, one {# Antwort} other {# Antworten}}",
+        "checked": "Gesucht auf {count, plural, one {der # Seite} other {den # Seiten}}, die das Website-Audit geprüft hat. Prüfen Sie mehr Seiten, um mehr zu wissen.",
+        "unchecked": "Das Website-Audit hat Ihre Seiten noch nicht geprüft. Deshalb können wir nicht sagen, was Ihre Website enthält.",
+        "place": {
+          "here": "Kommt auf dieser Seite vor",
+          "elsewhere": "Kommt auf einer anderen Seite vor",
+          "absent": "Nicht auf den geprüften Seiten",
+          "unchecked": "Nicht geprüft"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Ihre Seite ergänzen",
+          "hint": "Eine vorhandene Seite erweitern"
+        },
+        "article": {
+          "title": "Einen Artikel schreiben",
+          "hint": "Ein Text für das ganze Thema"
+        },
+        "sources": {
+          "title": "Auf Seiten sein, die die KI liest",
+          "hint": "Foren, Blogs und Magazine"
+        }
+      },
+      "move": {
+        "title": "3. Ihr nächster Schritt",
+        "suggested": "Empfohlen",
+        "unknown": "Was wir wissen, spricht für keinen dieser Schritte eindeutig. Sie können sich alle drei ansehen."
+      },
+      "reason": {
+        "pageCited": "Die KI nutzt hier bereits eine Ihrer Seiten. Bei {count, plural, one {# ihrer Suchen} other {# ihrer Suchen}} wissen wir nicht, ob die Seite sie abdeckt.",
+        "pageFits": "Sie haben eine Seite, die zu diesem Prompt passt. Bei {count, plural, one {# Suche} other {# Suchen}} der KI wissen wir nicht, ob die Seite sie abdeckt.",
+        "article": "Von {count, plural, one {der # Seite} other {den # Seiten}}, die wir von Ihrer Website kennen, passt keine zu diesem Prompt.",
+        "sources": "{share} der Websites, die diese Antworten zitieren, sind Foren, Blogs, Magazine und Ähnliches.",
+        "pageRead": "Wir haben diese Seite gelesen. {count, plural, one {# Punkt, auf den Kunden achten, fehlt} other {# Punkte, auf die Kunden achten, fehlen}} darauf."
+      },
+      "page": {
+        "add": "Ergänzen Sie dies auf dieser Seite:",
+        "unchecked": "Das Website-Audit hat diese Seite nicht geprüft. Sehen Sie zuerst nach, was davon schon da ist.",
+        "none": "Wir haben keine Seite von Ihnen gefunden, die zu diesem Prompt passt.",
+        "read": "Wir haben diese Seite gelesen:"
+      },
+      "article": {
+        "topic": "Ein Artikel kann die {count} Prompts beantworten, die Sie zu diesem Thema tracken. Schreiben Sie nicht für jede Frage einen eigenen.",
+        "one": "Ein Artikel kann all das beantworten. Schreiben Sie nicht für jede Frage einen eigenen.",
+        "links": "Wohin soll der Artikel führen?",
+        "reader": {
+          "learning": "Informiert sich noch",
+          "comparing": "Vergleicht",
+          "ready": "Kaufbereit"
+        }
+      },
+      "contents": {
+        "sections": "Abschnitte",
+        "sectionsHelp": "Das sind die Suchen der KI im Wortlaut. Machen Sie aus jeder eine Überschrift, die Menschen lesen würden.",
+        "faq": "Fragen und Antworten",
+        "faqHelp": "Was Menschen als Nächstes fragen. Beantworten Sie jede Frage in wenigen Sätzen.",
+        "none": "Uns ist nichts bekannt, was zu ergänzen wäre.",
+        "missing": "Nicht auf dieser Seite",
+        "missingHelp": "Worauf Kunden achten und was die Seite nicht sagt. Ergänzen Sie nur, was stimmt."
+      },
+      "draft": {
+        "page": "Entwurf vorbereiten",
+        "article": "Artikel vorbereiten",
+        "note": "Er öffnet sich im Editor. Nichts wird veröffentlicht, bevor Sie es gelesen und freigegeben haben."
+      },
+      "sources": {
+        "lead": "Die Websites dieser Art, die diese Antworten am häufigsten zitieren:",
+        "count": "in {count, plural, one {# Antwort} other {# Antworten}} zitiert",
+        "named": "In {count} von {total} werden Sie genannt",
+        "unnamed": "Diese Antworten nennen Sie nicht",
+        "none": "Diese Antworten zitieren kein uns bekanntes Forum, Blog oder Magazin.",
+        "what": "Was können Sie tun?",
+        "blogs": "Bitten Sie Blogs und Magazine, Ihr Angebot zu testen oder Sie in ihre Ratgeber aufzunehmen.",
+        "forums": "Schreiben Sie in Foren unter Ihrem eigenen Namen und nur dort, wo Ihre Antwort wirklich hilft.",
+        "note": "Die Outreach-Liste enthält die zitierten Seiten dieser Websites. Sie schreiben ihnen selbst.",
+        "open": "Liste öffnen"
+      },
+      "after": {
+        "title": "4. Nach der Veröffentlichung",
+        "measured": "Die getrackten Prompts werden weiter gestellt. Hier sehen Sie, ob die Antworten Sie nach und nach nennen.",
+        "again": "Starten Sie die Simulation gern erneut: Dieselben Agenten lesen die neuen Antworten.",
+        "note": "Die KI schreibt die Antworten. Diese Lücken zu schließen ist kein Versprechen, dass Sie darin vorkommen."
+      },
+      "file": {
+        "button": "Herunterladen",
+        "table": "Tabelle (Excel)",
+        "tableHint": "Fragen, Suchen, Seiten und Websites in einer Liste.",
+        "sheet": "Weg in die Antworten",
+        "untracked": "Nicht getrackt",
+        "types": {
+          "question": "Nächste Frage",
+          "search": "KI-Suche",
+          "page": "Zu ergänzende Seite",
+          "link": "Link aus dem Artikel",
+          "source": "Von der KI zitierte Website"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Art",
+          "text": "Text",
+          "standing": "Ihr Stand",
+          "detail": "Details"
+        }
+      },
+      "map": "Auf der Karte ansehen"
+    },
+    "journey": {
+      "title": "Der Weg der Recherche",
+      "help": "Die Fragen kommen aus zwei Quellen: denen, die ChatGPT unter seinen Antworten vorschlägt, und denen aus Googles „Ähnliche Fragen“, wo wir sie lesen. Die Schritte ordnen wir zu: nach der Phase des Prompts oder den Wörtern der Frage. Sagen die nichts, steht sie unter Vergleichen. Nicht jeder fragt in dieser Reihenfolge.",
+      "none": "Zu diesem Prompt kennen wir noch keine nächsten Fragen. Sie erscheinen, sobald ChatGPT unter seinen Antworten welche vorschlägt.",
+      "failed": "Die Karte konnte nicht geladen werden.",
+      "main": "Haupt-Prompt",
+      "present": "Sie sind in {count} von {total} Antworten der letzten 7 Tage dabei",
+      "of": "{count} / {total}",
+      "planFew": "Sie sind hier in {present} von {total} Antworten dabei.",
+      "all": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "pick": "Auswählen: {question}",
+      "simulate": "Simulieren",
+      "cancel": "Abbrechen",
+      "behindHere": "Hier liegen Sie am weitesten zurück",
+      "stepEmpty": "Keine Fragen bekannt.",
+      "stepUnknown": "Zu diesem Schritt haben wir noch keine Antworten gesehen.",
+      "filteredOut": "Keine Frage in diesem Filter.",
+      "filters": {
+        "all": "Alle",
+        "behind": "Wo ich zurückliege",
+        "untracked": "Nicht verfolgt"
+      },
+      "steps": {
+        "learn": "Informieren",
+        "compare": "Vergleichen",
+        "choose": "Entscheiden"
+      },
+      "stepHints": {
+        "learn": "Möchte das Thema verstehen",
+        "compare": "Grenzt die Auswahl ein",
+        "choose": "Trifft eine Entscheidung"
+      },
+      "state": {
+        "strong": "Stark: {present} / {total}",
+        "few": "Wenig: {present} / {total}",
+        "absent": "Sie fehlen",
+        "unknown": "Noch keine Antworten",
+        "untracked": "Nicht verfolgt",
+        "tracked": "Wartet auf Antworten",
+        "waiting": "Wartet auf Platz",
+        "paused": "Pausiert"
+      },
+      "counts": {
+        "strong": "{count} stark",
+        "few": "{count} wenig",
+        "absent": "{count} fehlend",
+        "unknown": "{count} unbekannt"
+      },
+      "lead": {
+        "label": "So zählen wir",
+        "help": "Antworten der letzten 7 Tage auf den Plattformen, die Sie verfolgen. Sie gelten als dabei, wenn eine Antwort Sie nennt oder Ihre Website zitiert. Stark: in mindestens der Hälfte der Antworten. Wenig: in weniger. Am weitesten zurück liegen Sie dort, wo ein Mitbewerber den größten Vorsprung an Nennungen hat.",
+        "strong": "Fragen mit Antworten: {count}. In {strong} davon sind Sie stark.",
+        "noneStrong": "Fragen mit Antworten: {count}. In keiner davon sind Sie stark.",
+        "unknown": "Zu diesen Fragen haben wir noch keine Antworten gesehen.",
+        "few": "Fragen, in denen Sie wenig vorkommen: {count}.",
+        "absent": "Fragen, in denen Sie fehlen: {count}.",
+        "behind": "Am weitesten zurück liegen Sie im Schritt „{step}“. Dort wird {rival} am häufigsten genannt.",
+        "notBehind": "In keinem Schritt mit genug Antworten liegen Sie zurück.",
+        "tooFew": "Es gibt zu wenige Antworten, um zu sagen, in welchem Schritt Sie zurückliegen.",
+        "untracked": "Nicht verfolgte Fragen: {count}."
+      },
+      "agents": {
+        "tofu": "{count} von 100 Agenten erinnern sich an Sie",
+        "mofu": "{count} von 100 Agenten haben Sie in der engeren Wahl",
+        "bofu": "{count} von 100 Agenten haben Sie gewählt"
+      },
+      "confirm": "{count, plural, one {# Frage} other {# Fragen}} simulieren?",
+      "confirmHelp": "{agents} Agenten lesen die Antworten dieser Plattformen: {platforms}. Verbraucht {count, plural, one {wird # Prompt} other {werden # Prompts}}.",
+      "bar": {
+        "live": "Gerade läuft eine Simulation. Danach können Sie die nächste starten.",
+        "empty": "Markieren Sie Fragen, dann verfolgen oder simulieren Sie sie.",
+        "picked": "{count, plural, one {# Frage} other {# Fragen}} ausgewählt.",
+        "uses": "Die Simulation verbraucht {count, plural, one {# Prompt} other {# Prompts}}.",
+        "track": "{count, plural, one {# Frage muss} other {# Fragen müssen}} zuerst verfolgt werden."
+      },
+      "averages": {
+        "title": "Würden sie Sie wählen?",
+        "help": "Der Durchschnitt der simulierten Fragen je Schritt über ihre Plattformen. Ein Schritt sagt nichts über den nächsten. Das ist keine Umsatzprognose.",
+        "rival": "Stärkster Mitbewerber: {name}, {count}",
+        "questions": "{count, plural, one {# Frage} other {# Fragen}}",
+        "none": "Nicht simuliert"
+      },
+      "panel": {
+        "source": "Quelle: {source}",
+        "previous": "Vorherige Frage",
+        "next": "Nächste Frage",
+        "visibility": "Ihre Sichtbarkeit",
+        "rival": "Meistgenannter Mitbewerber",
+        "site": "Meistzitierte Website",
+        "how": "Wie kommen Sie hinein?",
+        "howHelp": "Sehen Sie, wonach die KI gesucht hat, was Ihren Seiten fehlt und was Ihr nächster Schritt ist.",
+        "strong": "Hier sind Sie stark. Halten Sie die Angaben auf Ihrer Seite aktuell.",
+        "notSimulated": "Diese Frage wurde nicht simuliert."
+      },
+      "file": {
+        "hint": "Jede Frage mit Schritt, Quelle und Zahlen.",
+        "sheet": "Reisekarte",
+        "prompt": "Haupt-Prompt",
+        "step": "Schritt",
+        "question": "Frage",
+        "source": "Quelle",
+        "state": "Ihr Stand",
+        "rival": "Meistgenannter Mitbewerber",
+        "rivalAnswers": "Antworten des Mitbewerbers",
+        "site": "Meistzitierte Website",
+        "agents": "Sie, von 100 Agenten",
+        "agentsRival": "Stärkster Mitbewerber, von 100 Agenten"
+      }
+    },
+    "allowance": {
+      "line": "{used, number} von {limit, number} Prompts diesen Monat verbraucht, {left, number} übrig.",
+      "label": "So werden Prompts gezählt",
+      "help": "Ein einmal simulierter Prompt zählt als einer, egal auf wie vielen KI-Plattformen. In zwei Ländern zählt er als zwei. Ein Prompt ohne Ergebnis zählt nicht. Alle Ihre Marken teilen sich die Zahl.",
+      "over": "Sie haben {count, number} Prompts ausgewählt, es sind noch {left, number} übrig. Wählen Sie weniger oder fragen Sie uns nach mehr.",
+      "used": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Die Zählung beginnt am {date} neu. Wenn Sie jetzt mehr brauchen, schreiben Sie uns.",
+      "none": "Ihr Workspace hat noch keine Prompts zum Simulieren. Schreiben Sie uns, um welche zu bekommen.",
+      "lineOnce": "{used, number} von {limit, number} Prompts verbraucht, {left, number} übrig.",
+      "until": "Offen bis {date}.",
+      "once": "Die Zahl gilt einmalig und beginnt nicht neu.",
+      "usedOnce": "Sie haben alle {limit, number} Prompts verbraucht. Wenn Sie mehr brauchen, schreiben Sie uns.",
+      "again": "Die Zählung beginnt am {date} neu."
+    },
+    "reader": {
+      "title": "Welches Modell soll die Antworten lesen?",
+      "help": "Das Modell liest die KI-Antworten und Ihre Seiten und erstellt neue Personas. Wen die Agenten wählen, entscheiden bei jedem Modell dieselben Regeln.",
+      "ours": "Modell von Ansvisor",
+      "oursHelp": "Sofort bereit, nichts einzurichten.",
+      "own": "Ihr eigener Schlüssel",
+      "ownHelp": "Sie wählen das Modell, abgerechnet wird über Ihr eigenes Konto.",
+      "provider": "Wählen Sie Ihren Anbieter",
+      "key": "Schlüssel",
+      "keyEnds": "Endet auf {last4}",
+      "works": "Funktioniert",
+      "broken": "Funktioniert nicht",
+      "unchecked": "Noch nicht geprüft",
+      "recheck": "Prüfen",
+      "replace": "Ersetzen",
+      "keyLabel": "Ihr API-Schlüssel von {provider}",
+      "keyHelp": "Wird verschlüsselt gespeichert. Danach kann ihn niemand mehr lesen.",
+      "keyShared": "Auch der Chat nutzt diesen Schlüssel; der neue gilt dort ebenfalls.",
+      "model": "Modell",
+      "cheaper": "Günstiger",
+      "careful": "Liest am sorgfältigsten",
+      "apart": "Ergebnisse, die verschiedene Modelle gelesen haben, werden nicht miteinander verglichen.",
+      "limit": "Monatliches Ausgabenlimit",
+      "limitHelp": "Am Limit stoppt eine Simulation, und Ihre Admins werden informiert.",
+      "spent": "Diesen Monat: etwa {amount}.",
+      "same": "Ihre Anzahl an Prompts bleibt gleich",
+      "sameText": "Auch Ihr eigener Schlüssel nutzt dieselben Prompts, keine zusätzlichen.",
+      "back": "Zurück zur Simulation",
+      "adminOnly": "Nur Admins können das ändern.",
+      "connect": "Verbinden und prüfen",
+      "connecting": "Wird geprüft…",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert.",
+      "saveFailed": "Speichern nicht möglich. Versuchen Sie es erneut.",
+      "checkFields": "Etwas fehlt oder ist falsch geschrieben. Prüfen Sie den Schlüssel und die Felder.",
+      "underCent": "weniger als {amount}",
+      "try": {
+        "with": "Gelesen von {model}, mit Ihrem eigenen Schlüssel.",
+        "change": "Ändern",
+        "title": "Zuerst 1 Prompt testen",
+        "text": "Das nutzt 1 Ihrer Prompts. Sehen Sie, was auf Ihrem Konto verbraucht wurde, und starten Sie dann den Rest zusammen.",
+        "done": "1 Prompt getestet",
+        "see": "Ergebnis ansehen",
+        "spent": "Von Ihrem Konto",
+        "answers": "Gelesene Antworten",
+        "tokens": "Verbrauchte Tokens",
+        "rest": "Die übrigen Prompts ({count, number}) kosten voraussichtlich {from} bis {to}.",
+        "all": "Diese Prompts ({count, number}) kosten auf Ihrem Konto voraussichtlich {from} bis {to}.",
+        "estimate": "Geschätzt nach dem Verbrauch der letzten Simulation. Der genaue Betrag steht auf der Rechnung Ihres KI-Anbieters.",
+        "free": "Das sollte auf Ihrem Konto so gut wie nichts kosten.",
+        "freeText": "Dieses Modell hat diese Antworten schon gelesen, und nichts wird zweimal gelesen.",
+        "over": "Ihr Limit von {limit} könnte überschritten werden. Am Limit stoppt die Simulation.",
+        "broken": "Ihr Schlüssel funktioniert nicht",
+        "brokenText": "Wir wechseln nie von selbst zum Modell von Ansvisor.",
+        "fix": "Schlüssel korrigieren",
+        "uses": "Der Test nutzt 1 Ihrer Prompts, alle zusammen nutzen {count, number}.",
+        "usesRest": "Der Rest nutzt {count, number} Ihrer Prompts.",
+        "start": "1 Prompt testen",
+        "startRest": "Übrige {count, number} starten"
+      }
+    },
+    "closed": {
+      "not_open": {
+        "text": "Für Ihr Konto ist sie noch nicht freigeschaltet. Schreiben Sie uns, dann schalten wir sie frei.",
+        "askAdmin": "Für Ihr Konto ist sie noch nicht freigeschaltet. Bitten Sie einen Admin oder Manager, uns zu schreiben."
+      },
+      "free_ended": {
+        "text": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln.",
+        "askAdmin": "Ihre kostenlosen Tage sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln. Bitten Sie einen Admin oder Manager, uns zu schreiben."
+      },
+      "used_up": {
+        "title": "Sie haben Ihre {limit, number} kostenlosen Prompts verbraucht.",
+        "text": "Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln."
+      },
+      "askTitle": "Kundensimulation freischalten",
+      "askText": "Sagen Sie uns, wie viele Prompts Sie simulieren möchten. Wir antworten an die E-Mail-Adresse, mit der Sie sich anmelden.",
+      "no_plan": {
+        "title": "Für eine Simulation brauchen Sie einen aktiven Plan.",
+        "text": "Wählen Sie einen Plan, um eine zu starten. Vorhandene Ergebnisse bleiben hier und lassen sich lesen und herunterladen."
+      }
+    },
+    "sides": {
+      "label": "Wer entscheidet?",
+      "people": "Menschen",
+      "agents": "KI-Agenten"
+    },
+    "aiAgents": {
+      "subtitle": "Geben Sie eine Aufgabe und lassen Sie KI-Agenten recherchieren und wählen. Sehen Sie, warum sie Sie wählen oder nicht.",
+      "allowance": "Auch eine Aufgabe für KI-Agenten zählt als ein Prompt.",
+      "steps": {
+        "pick": "Prompts wählen",
+        "tasks": "Aufgaben prüfen",
+        "behaviours": "Agenten wählen"
+      },
+      "pick": {
+        "title": "Was soll der Agent tun?",
+        "help": "Wählen Sie aus den Prompts, die Sie tracken, oder schreiben Sie die Aufgabe selbst.",
+        "own": "Aus meinen Prompts",
+        "ownHint": "Die, die Sie tracken",
+        "write": "Selbst schreiben",
+        "writeHint": "Was würde ein Kunde seinem Agenten sagen?",
+        "task": "Aufgabe",
+        "taskPlaceholder": "Zum Beispiel: Finde wasserdichte Winterstiefel für Spaziergänge im Schnee und bestelle sie.",
+        "inform": "Hier kauft niemand: Wir sehen, welche Website zur Quelle wird.",
+        "writeFirst": "Schreiben Sie zuerst die Aufgabe."
+      },
+      "tasks": {
+        "title": "Soll der Agent das tun?",
+        "help": "Aus jedem Prompt wird eine Aufgabe. Ändern Sie die Worte, wenn Sie möchten.",
+        "helpWritten": "Legen Sie fest, wie weit der Agent gehen soll und was er beachten muss.",
+        "count": "{count, plural, one {# Aufgabe} other {# Aufgaben}}",
+        "writing": "Ihre Prompts werden in Aufgaben umgewandelt…",
+        "notWorded": "Einige Prompts konnten nicht umgewandelt werden und werden so verwendet, wie sie sind. Sie können die Worte ändern.",
+        "empty": "Jede Aufgabe braucht einen Text.",
+        "wrongNumber": "Geben Sie Zahlen über null ein, bei der Zeit höchstens 365 Tage.",
+        "question": "Frage",
+        "taskOf": "Aufgabe zu: {prompt}",
+        "informTitle": "Bei einer Frage recherchiert der Agent und schreibt eine Antwort",
+        "informHelp": "Sie sehen, welche Websites er gelesen hat und wer seine Quelle wurde.",
+        "aim": "Wie weit soll er gehen?",
+        "aimOthers": "Wie weit soll er bei den anderen Aufgaben gehen?",
+        "aims": {
+          "find": "Optionen finden",
+          "findHint": "Vergleicht und nennt die beste",
+          "buy": "Auswählen, wo gekauft wird",
+          "buyHint": "Stoppt vor der Bestellung",
+          "book": "Auswählen, wo gebucht wird",
+          "bookHint": "Stoppt vor der Buchung",
+          "offer": "Auswählen, wo angefragt wird",
+          "offerHint": "Stoppt vor dem Absenden des Formulars",
+          "answer": "Nur herausfinden",
+          "answerHint": "Recherchiert und schreibt eine Antwort"
+        },
+        "conditions": "Bedingungen",
+        "conditionsHelp": "Optional. Sie gelten für alle Aufgaben hier, die keine Frage sind.",
+        "budget": "Budget, höchstens ({currency})",
+        "days": "Zeit, höchstens (Tage)",
+        "place": "Ort",
+        "placePlaceholder": "Stadt oder Stadtteil"
+      },
+      "behaviours": {
+        "title": "Welche Agenten sollen es versuchen?",
+        "help": "Wählen Sie fertige oder erstellen Sie eigene.",
+        "count": "{count, plural, one {# Agent} other {# Agenten}}",
+        "askTitle": "Wer soll nach der Antwort suchen?",
+        "askHelp": "Bei einer Frage wählen die Agenten kein Unternehmen. Sie nutzen gelesene Websites als Quelle.",
+        "chooseTitle": "Wer soll wählen?",
+        "split": "Ausgewählt: {count, number}. {tries, number} Versuche pro Aufgabe, je etwa {each, number}.",
+        "yours": "Ihrer",
+        "create": "Neuen Agenten erstellen",
+        "full": "Sie haben {most, number} eigene Agenten, mehr kann eine Marke nicht speichern. Löschen Sie einen, um einen neuen zu erstellen.",
+        "shuffled": "Die Reihenfolge der Unternehmen wechselt bei jedem Versuch. So hängt das Ergebnis nicht an einer einzigen.",
+        "removeText": "Bei neuen Simulationen ist er nicht mehr da. Vorhandene Ergebnisse bleiben, wie sie sind.",
+        "notRemoved": "Löschen nicht möglich. Versuchen Sie es erneut.",
+        "needOne": "Wählen Sie mindestens einen Agenten aus.",
+        "ready": {
+          "cheapest": "Sucht das Günstigste",
+          "cheapestHint": "Nimmt das günstigste Angebot, das die Bedingungen erfüllt.",
+          "fastest": "Will es schnell",
+          "fastestHint": "Wählt das Unternehmen, das am schnellsten liefert.",
+          "fastestBook": "Will den frühesten Termin",
+          "fastestBookHint": "Wählt den nächsten freien Tag.",
+          "features": "Vergleicht Eigenschaften",
+          "featuresHint": "Bevorzugt Seiten mit genauen Angaben.",
+          "trust": "Sucht Vertrauen",
+          "trustHint": "Achtet auf Bewertungen und Rezensionen.",
+          "balanced": "Wägt Preis und Qualität ab",
+          "balancedHint": "Nicht das Günstigste oder Beste, sondern das Ausgewogenste.",
+          "returns": "Achtet auf Rückgabe und Garantie",
+          "returnsHint": "Fragt, was bei Problemen passiert.",
+          "returnsBook": "Achtet auf die Garantie",
+          "returnsBookHint": "Fragt, was bei Problemen passiert.",
+          "first": "Nimmt das erste Passende",
+          "firstHint": "Vergleicht nicht, entscheidet schnell.",
+          "strict": "Streng bei Bedingungen",
+          "strictHint": "Schließt aus, was er nicht prüfen kann.",
+          "short": "Will eine kurze Antwort",
+          "shortHint": "Sucht die Antwort in den ersten Zeilen.",
+          "steps": "Will es Schritt für Schritt",
+          "stepsHint": "Wählt, wer es der Reihe nach erklärt.",
+          "expert": "Will eine Expertenquelle",
+          "expertHint": "Wählt, wo steht, wer es geschrieben hat.",
+          "visual": "Will Bilder oder Videos",
+          "visualHint": "Wählt, wer es zeigt."
+        },
+        "new": "Neuer Agent",
+        "name": "Name",
+        "namePlaceholder": "Zum Beispiel: Geschenkekäufer",
+        "looksTitle": "Worauf soll er achten?",
+        "looksHelp": "Höchstens {most, number}. Was Sie zuerst wählen, zählt am meisten.",
+        "looks": {
+          "price": "Preis",
+          "speed": "Schnelligkeit",
+          "features": "Eigenschaften",
+          "rating": "Bewertungen",
+          "returns": "Rückgabe und Garantie"
+        },
+        "decidesTitle": "Wie soll er entscheiden?",
+        "decides": {
+          "first": "Nimmt das erste Passende",
+          "firstHint": "Entscheidet, ohne alle zu sehen",
+          "compare": "Vergleicht alle",
+          "compareHint": "Liest jedes gefundene Unternehmen",
+          "strict": "Schließt Ungeprüftes aus",
+          "strictHint": "Verzichtet, wenn die Seite es nicht sagt"
+        },
+        "wish": "Hat er noch einen Wunsch?",
+        "wishPlaceholder": "Zum Beispiel: Regional hergestellt",
+        "kept": "Nach dem Speichern können Sie ihn auch später verwenden.",
+        "incomplete": "Geben Sie einen Namen ein und wählen Sie, worauf er achtet.",
+        "notSaved": "Speichern nicht möglich. Versuchen Sie es erneut."
+      },
+      "check": {
+        "tasks": "Aufgaben",
+        "agents": "Agenten",
+        "budget": "Höchstens {amount} {currency}",
+        "days": "{days, plural, one {Innerhalb von # Tag} other {Innerhalb von # Tagen}}",
+        "summary": "{count, plural, one {# Aufgabe} other {# Aufgaben}}, je {tries, number} Versuche. Verbraucht {count, plural, one {# Prompt} other {# Prompts}} Ihres Kontingents.",
+        "stops": "Er stoppt vor dem letzten Schritt",
+        "stopsHelp": "Die Agenten kaufen nichts, senden kein Formular ab und eröffnen kein Konto.",
+        "honest": "Das sind Testagenten, die wie ChatGPT oder Gemini recherchieren. Es sind nicht diese Agenten selbst."
+      },
+      "startFailed": {
+        "search": "KI-Agenten brauchen eine Websuche, und auf diesem Server ist keine eingerichtet.",
+        "daily_limit": "In den letzten 24 Stunden blieben zu viele Aufgaben ohne Ergebnis. Versuchen Sie es morgen erneut.",
+        "invalid": "Ein ausgewählter Prompt oder Agent ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus.",
+        "monthly_limit": "In den letzten 30 Tagen blieben zu viele Aufgaben ohne Ergebnis. Sie können wieder starten, sobald die älteren 30 Tage zurückliegen.",
+        "paused": "In den letzten 30 Tagen blieben zu viele Aufgaben ohne Ergebnis. Sie können ab {date} wieder starten."
+      },
+      "run": {
+        "done": "{count, plural, one {Die letzte Simulation ist fertig: # Aufgabe.} other {Die letzte Simulation ist fertig: # Aufgaben.}}",
+        "progress": "{done, number} von {total, number} Aufgaben fertig",
+        "searching": "Die Agenten suchen und lesen Seiten…",
+        "failed": {
+          "search": "Keine Suche lieferte ein Ergebnis. Versuchen Sie es in ein paar Minuten erneut oder formulieren Sie die Aufgabe anders.",
+          "provider": "Die Seiten konnten nicht gelesen werden. Versuchen Sie es in ein paar Minuten erneut.",
+          "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut.",
+          "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut."
+        }
+      },
+      "results": {
+        "empty": "Noch keine Ergebnisse. Starten Sie eine Simulation, um zu sehen, wen die KI-Agenten wählen.",
+        "which": "Simulation",
+        "noResult": "Kein Ergebnis",
+        "notCounted": "Ihr Kontingent wurde nicht belastet.",
+        "reasons": {
+          "no_results": "Die Suchen fanden keine Seite zu dieser Aufgabe.",
+          "no_offer": "Es wurde keine Seite gefunden, die das verkauft oder anbietet.",
+          "no_answer": "Es wurde keine Seite gefunden, die das beantwortet."
+        },
+        "choose": {
+          "title": "Wen haben sie gewählt?",
+          "headline": "Sie wurden in {count, number} von {tries, number} Versuchen gewählt.",
+          "none": "Sie wurden in keinem von {tries, number} Versuchen gewählt.",
+          "nobody": "Niemanden gewählt",
+          "by": "Welche Agenten haben Sie gewählt?",
+          "own": "Sie: {count, number} von {tries, number}",
+          "nextTitle": "Was machen Menschen mit denselben Prompts?",
+          "next": "Menschen lesen die KI-Antwort und wählen. Agenten öffnen Ihre Seite und prüfen die Bedingungen.",
+          "look": "Menschen ansehen"
+        },
+        "inform": {
+          "title": "Wohin könnte der Traffic gehen?",
+          "headline": "Sie waren in {count, number} von {tries, number} Versuchen die Quelle.",
+          "none": "Sie waren in keinem von {tries, number} Versuchen die Quelle.",
+          "nobody": "Keine Quelle",
+          "by": "Welche Agenten nutzten Sie als Quelle?",
+          "own": "Sie: {count, number} von {tries, number}",
+          "nextTitle": "Wie viele kamen wirklich?",
+          "next": "KI-Traffic zeigt die Besuche, die von KI auf Ihre Website kamen.",
+          "look": "Traffic ansehen",
+          "note": "Jeder Versuch zählt die eine Website, die er am meisten nutzte. Das ist keine Zahl von Besuchen: Zeigte Google eine KI-Übersicht, wurde nur bei 1 % der Besuche ein Link darin angeklickt (Pew, USA, März 2025)."
+        },
+        "types": {
+          "own": "Ihre Website",
+          "rival": "Wettbewerber",
+          "company": "Unternehmen",
+          "guide": "Ratgeber",
+          "video": "Video",
+          "forum": "Forum",
+          "list": "Liste",
+          "other": "Andere Website"
+        },
+        "names": {
+          "title": "Wessen Name bleibt im Kopf?",
+          "help": "Die meisten lesen die Antwort und klicken keinen Link an. In Erinnerung bleibt der Name darin.",
+          "headline": "{count, number} von 100 Antworten nennen Sie. {recommended, number} davon empfehlen Sie.",
+          "none": "Keine Antwort nennt Sie.",
+          "recommended": "Empfohlen",
+          "named": "Genannt",
+          "link": "Nur ein Link",
+          "linkOnly": "{count, plural, one {# Antwort nutzte Ihre Seite, nannte aber Ihren Namen nicht. Leser bemerken Sie vielleicht nicht.} other {# Antworten nutzten Ihre Seite, nannten aber Ihren Namen nicht. Leser bemerken Sie vielleicht nicht.}}"
+        },
+        "later": {
+          "title": "Suchen sie später nach Ihnen?",
+          "intro": "Manche tun es. Traffic kann aus einer späteren Suche nach Ihrem Namen kommen, nicht aus der Antwort. Je 1.000 Leser einer Antwort:",
+          "recommended": "Eine empfohlene Marke",
+          "named": "Eine nur genannte Marke",
+          "searched": "Mehr suchen ihren Namen",
+          "visited": "Mehr besuchen ihre Website",
+          "note": "Das sind Durchschnittswerte einer Studie von 2026 aus zwei englischsprachigen Märkten, nicht Ihr Ergebnis. Sie betrachtet die 7 Tage nach der Antwort und wurde noch nicht von anderen Forschern geprüft.",
+          "check": "Passiert das bei Ihnen? Sehen Sie sich in der Search Console die Suchen nach Ihrem Namen an.",
+          "study": "Studie ansehen"
+        },
+        "way": {
+          "title": "Wo sind Sie ausgeschieden?",
+          "help": "Wie viele Versuche nach jedem Schritt übrig waren.",
+          "all": "Alle Versuche",
+          "steps": {
+            "both": {
+              "search": "Fand Sie",
+              "page": "Öffnete Ihre Seite"
+            },
+            "choose": {
+              "conditions": "Fand das Gesuchte",
+              "choice": "Wählte Sie"
+            },
+            "inform": {
+              "conditions": "Fand die Antwort",
+              "choice": "Nutzte Sie am meisten"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {In # Versuch zeigte die Suche Sie nicht.} other {In # Versuchen zeigte die Suche Sie nicht.}}",
+              "page": "{count, plural, one {In # Versuch wurde Ihre Seite nicht geöffnet.} other {In # Versuchen wurde Ihre Seite nicht geöffnet.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {In # Versuch erfüllte Ihre Seite die Bedingungen nicht.} other {In # Versuchen erfüllte Ihre Seite die Bedingungen nicht.}}",
+              "choice": "{count, plural, one {In # Versuch passte ein anderes Unternehmen besser.} other {In # Versuchen passte ein anderes Unternehmen besser.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {In # Versuch gab Ihre Seite die Antwort nicht.} other {In # Versuchen gab Ihre Seite die Antwort nicht.}}",
+              "choice": "{count, plural, one {In # Versuch wurde eine andere Website mehr genutzt.} other {In # Versuchen wurde eine andere Website mehr genutzt.}}"
+            }
+          },
+          "silent": "Auf Ihrer Seite nicht gefunden: {facts}.",
+          "queries": "Gesucht wurde:"
+        },
+        "state": {
+          "closed": "Die Regeln Ihrer Website lassen Agenten diese Seite nicht öffnen.",
+          "gone": "Diese Seite gab es nicht, als Agenten sie öffnen wollten.",
+          "unread": "Agenten konnten Ihre Seite nicht öffnen.",
+          "audit": "Zum Site-Audit"
+        },
+        "by": "{count, number} von {tries, number}",
+        "facts": {
+          "title": "Was fanden die Agenten auf den Seiten?",
+          "help": "Was nicht gefunden wird, gilt als fehlend. Ein Preis in einer anderen Währung gilt als nicht gefunden.",
+          "fits": {
+            "choose": "Das Gesuchte",
+            "inform": "Beantwortet die Frage"
+          },
+          "price": "Preis",
+          "speed": "Lieferzeit",
+          "slot": "Nächster freier Tag",
+          "place": "Bedient {place}",
+          "features": "Produktdetails",
+          "rating": "Bewertung",
+          "returns": "Rückgabe oder Garantie",
+          "short": "Kurze Antwort",
+          "steps": "Schritt für Schritt",
+          "expert": "Verfasser genannt",
+          "visual": "Bild oder Video",
+          "name": "Name in der Antwort",
+          "names": {
+            "part": "Teil davon",
+            "aside": "Daneben",
+            "absent": "Nicht dabei"
+          },
+          "notFound": "Nicht gefunden",
+          "notOpened": "Nicht zu öffnen",
+          "yes": "Ja",
+          "partly": "Teilweise",
+          "no": "Nein",
+          "days": "{count, plural, =0 {Am selben Tag} one {# Tag} other {# Tage}}",
+          "details": "{count, plural, one {# Detail} other {# Details}}",
+          "stars": "{rating} von 5",
+          "free": "Kostenlos"
+        },
+        "all": {
+          "title": "Alle Aufgaben",
+          "help": "Wo Sie am seltensten gewählt werden, steht oben.",
+          "rival": "Außer Ihnen am häufigsten gewählt: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Damit Agenten Sie wählen",
+            "inform": "Damit Sie Quelle sind und im Kopf bleiben"
+          },
+          "help": "Was voraussichtlich am meisten ändert, steht oben. Ergänzen Sie nur, was stimmt.",
+          "add": "Aktion erstellen",
+          "addOne": "Aktion erstellen: {name}",
+          "empty": "Nichts, was Sie auf Ihre Seite schreiben könnten, würde dieses Ergebnis ändern.",
+          "older": "Dieses Ergebnis stammt aus einer älteren Version. Simulieren Sie die Aufgabe erneut, um zu sehen, was zu ändern ist.",
+          "see": "Vorschläge ansehen",
+          "together": "Allein ändert es nichts. Zusammen mit den anderen hier hilft es.",
+          "open": "Aktion öffnen",
+          "openOne": "Aktion öffnen: {name}",
+          "alone": "Agenten achten darauf und konnten es auf Ihrer Seite nicht finden. Es allein zu ergänzen würde dieses Ergebnis kaum ändern."
+        },
+        "changes": {
+          "open": "Dass Agenten Ihre Seite öffnen können",
+          "found": "Eine Seite für die Suche „{query}“",
+          "name": "Ihr Name oder Produkt in der Antwort selbst",
+          "fits": {
+            "choose": "Dass Sie genau das anbieten",
+            "inform": "Die Antwort auf die Frage"
+          },
+          "price": "Der Preis",
+          "speed": "Die Lieferzeit",
+          "slot": "Der nächste freie Tag",
+          "place": "Dass Sie {place} bedienen",
+          "features": "Die Produktdetails",
+          "rating": "Bewertungen und Rezensionen",
+          "returns": "Rückgabe- oder Garantiebedingungen",
+          "short": "Eine kurze Antwort in den ersten Zeilen",
+          "steps": "Schritte der Reihe nach",
+          "expert": "Wer es geschrieben hat, mit Erfahrung",
+          "visual": "Ein Bild oder Video"
+        },
+        "why": {
+          "name": "Die Seite kann genutzt werden, ohne dass Ihr Name genannt wird.",
+          "missing": "Agenten konnten es auf Ihrer Seite nicht finden."
+        },
+        "sites": {
+          "title": "Seien Sie auf diesen Websites",
+          "help": "Agenten nutzten sie bei dieser Frage am meisten.",
+          "count": "Quelle in {count, number} von {tries, number} Versuchen"
+        },
+        "audit": {
+          "title": "Können Agenten Ihre Seiten öffnen?",
+          "text": "Das Site-Audit prüft, ob KI-Bots sie öffnen und lesen können."
+        },
+        "whatIf": {
+          "title": "Was wäre, wenn Sie es behoben hätten?",
+          "help": "Haken Sie an, was Sie ändern würden. Dieselben Versuche laufen erneut, nur mit Ihren Änderungen.",
+          "choose": "Wählten Sie, in {tries, number} Versuchen",
+          "inform": "Nutzten Sie als Quelle, in {tries, number} Versuchen",
+          "named": "Antworten, die Sie nennen",
+          "estimate": "Das ist eine Schätzung, kein Versprechen. Es wird nichts neu gesucht und Ihr Kontingent bleibt gleich.",
+          "price": "Wenn Ihr Preis ins Budget passen würde ({budget})",
+          "priceToday": "Ihr Preis heute: {price}. Nur ein Versuch, kein Rat."
+        },
+        "file": {
+          "hint": "Jede Aufgabe, was auf jeder Seite gefunden wurde, und die Vorschläge.",
+          "kind": "Art",
+          "conditions": "Bedingungen",
+          "rival": "Außer Ihnen am häufigsten gewählt",
+          "rivalTries": "Versuche, die es wählten",
+          "name": "Unternehmen oder Website",
+          "type": "Typ",
+          "page": "Seite",
+          "pages": "Seiten",
+          "tries": "Versuche, die es wählten",
+          "what": "Was zu tun ist",
+          "why": "Warum",
+          "effect": "Erwartete Wirkung"
+        },
+        "map": {
+          "headline": "Am meisten verlieren Sie bei „{step}“.",
+          "noLoss": "Sie sind in keinem Versuch ausgeschieden.",
+          "title": "Der Weg der Agenten",
+          "help": "In wie vielen Versuchen jedes Unternehmen nach jedem Schritt noch dabei war. Wählen Sie einen Agenten, um nur seine Versuche zu sehen.",
+          "filter": "Agent",
+          "all": "Alle Agenten",
+          "most": "Größter Verlust",
+          "none": "Hier haben Sie keinen Versuch verloren.",
+          "notHere": "So weit sind Sie nicht gekommen.",
+          "see": "Weg ansehen",
+          "seeOne": "Weg ansehen: {name}",
+          "steps": {
+            "both": {
+              "search": "Suche",
+              "page": "Seite"
+            },
+            "choose": {
+              "conditions": "Bedingungen",
+              "choice": "Wahl"
+            },
+            "inform": {
+              "conditions": "Antwort",
+              "choice": "Quelle"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Wer wurde gefunden?",
+              "page": "Wessen Seite wurde geöffnet?"
+            },
+            "choose": {
+              "conditions": "Wer erfüllte die Bedingungen?",
+              "choice": "Wer wurde gewählt?"
+            },
+            "inform": {
+              "conditions": "Wer hatte die Antwort?",
+              "choice": "Wer wurde am meisten genutzt?"
+            }
+          },
+          "end": {
+            "choose": "Die Agenten hörten hier auf. Sie kauften nichts und schickten kein Formular ab.",
+            "inform": "Die Agenten hörten hier auf, mit einer Antwort aus dem Gelesenen."
+          },
+          "after": {
+            "title": "Nach der Antwort",
+            "help": "Der Weg muss nicht mit der Antwort enden. Nur der erste Schritt stammt aus Ihrer Simulation.",
+            "sees": "Sieht Ihren Namen in der Antwort",
+            "remembers": "Erinnert sich an Ihren Namen",
+            "remembersText": "Häufiger, wenn die Antwort Sie empfiehlt.",
+            "searches": "Sucht nach Ihrem Namen",
+            "searchesText": "Sie sehen es in der Search Console.",
+            "visits": "Kommt auf Ihre Website",
+            "visitsText": "Sie sehen es in Google Analytics."
+          },
+          "try": {
+            "title": "Einen Versuch Schritt für Schritt verfolgen",
+            "pick": "Wählen Sie oben einen Agenten, um zu sehen, welche Seiten er öffnete und warum er so entschied.",
+            "help": "Einer der Versuche dieses Agenten, der am meisten zeigt. Andere können anders enden.",
+            "searched": "Er suchte",
+            "openedOwn": "Er öffnete Ihre Seite",
+            "opened": "Er öffnete diese Seite: {name}",
+            "notOpened": "Er öffnete Ihre Seite nicht",
+            "notFound": "Die Suche zeigte Sie nicht.",
+            "below": "Sie waren in der Suche, aber weiter unten.",
+            "silent": "Ausgeschieden. Auf der Seite nicht gefunden: {facts}.",
+            "unfit": "Ausgeschieden. Sie erfüllte die Bedingungen dieses Agenten nicht.",
+            "noAnswer": "Auf dieser Seite wurde die Antwort nicht gefunden.",
+            "choose": {
+              "own": "Er wählte Sie",
+              "other": "Er wählte: {name}",
+              "nobody": "Er wählte niemanden",
+              "nobodyWhy": "Keine Seite erfüllte seine Bedingungen."
+            },
+            "inform": {
+              "own": "Er nutzte Ihre Seite am meisten",
+              "other": "Er nutzte diese Seite am meisten: {name}",
+              "nobody": "Er nutzte keine Seite",
+              "nobodyWhy": "Er fand keine Seite mit der Antwort."
+            },
+            "first": "Es war die erste, die passte. Den Rest sah er nicht an.",
+            "best": "Von den verglichenen passte diese am besten.",
+            "names": {
+              "recommended": "Die Antwort empfiehlt Sie.",
+              "named": "Die Antwort nennt Sie.",
+              "link": "Die Antwort verlinkt Sie, schreibt aber Ihren Namen nicht."
+            }
+          }
+        },
+        "unmet": {
+          "price": "Ihr Preis ist {price}, das Budget {budget}.",
+          "speed": "Auf Ihrer Seite steht: {days}. Die Aufgabe erlaubt höchstens: {most}.",
+          "place": "Laut Ihrer Seite bedienen Sie {place} nicht."
+        }
+      },
+      "page": {
+        "tab": "Seite",
+        "which": "Seite",
+        "based": "{count, plural, one {# Prompt, nach dem neuesten Ergebnis} other {# Prompts, jeder nach seinem neuesten Ergebnis}}",
+        "average": "Im Schnitt wurden Sie in {count, number} von 100 Versuchen gewählt.",
+        "noAverage": "Noch kein Kauf-Prompt dieser Seite hat ein Ergebnis, daher gibt es keinen Durchschnitt.",
+        "winner": "{name} lag in {count, number} von {total, number} Aufgaben vor Ihnen, öfter als alle anderen.",
+        "questions": "Reine Wissensfragen zählen nicht zum Durchschnitt.",
+        "gain": {
+          "title": "Was können Sie auf dieser Seite gewinnen?",
+          "help": "Aus Ihren eigenen Google-Analytics-Daten.",
+          "today": "Heute, letzte 30 Tage",
+          "visits": "{count, plural, one {# KI-Besuch} other {# KI-Besuche}}",
+          "sales": "{count, plural, one {# Verkauf} other {# Verkäufe}}",
+          "keyEvents": "{count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}",
+          "real": "Tatsächlich passiert.",
+          "moreSales": "Möglicher Mehrumsatz im Monat",
+          "moreKeyEvents": "Mögliche weitere Schlüsselereignisse im Monat",
+          "estimate": "Wenn Sie unsere Vorschläge umsetzen. Eine Schätzung, kein Versprechen.",
+          "howSales": "Wenn Sie {to, number}-mal statt {from, number}-mal gewählt werden und sich die Hälfte bis alles davon in Ihren Besuchen zeigt. Berechnet mit der eigenen Kaufrate und dem durchschnittlichen Warenkorb dieser Seite.",
+          "howKeyEvents": "Wenn Sie {to, number}-mal statt {from, number}-mal gewählt werden und sich die Hälfte bis alles davon in Ihren Besuchen zeigt. Berechnet mit der eigenen Rate der Schlüsselereignisse dieser Seite.",
+          "few": "Bisher beruht das auf sehr wenigen Daten. Nehmen Sie es als grobe Idee.",
+          "rise": "Mit unseren Vorschlägen werden Sie {to, number}-mal statt {from, number}-mal gewählt.",
+          "connectText": "Verbinden Sie Google Analytics, um zu sehen, was Ihnen das bringen könnte.",
+          "connect": "Analytics verbinden",
+          "failed": "Ihre Google-Analytics-Daten konnten nicht gelesen werden. Versuchen Sie es später noch einmal.",
+          "none": {
+            "older": "Einige Ergebnisse stammen aus einer älteren Version. Simulieren Sie diese Prompts erneut, um zu sehen, was Sie gewinnen könnten.",
+            "notChosen": "Sie werden noch nicht gewählt, daher lässt sich keine Spanne berechnen. Beginnen Sie mit den Vorschlägen.",
+            "noRise": "Wir haben nichts gefunden, womit Sie öfter gewählt würden.",
+            "noSales": "KI-Besuche haben auf dieser Seite in diesen Tagen nichts gebracht, daher nennen wir keine Spanne.",
+            "small": "Der Zuwachs ist zu klein für eine Spanne.",
+            "noRiseLearn": "Die Vorschläge unten helfen bei den reinen Wissensfragen, nicht dabei, gewählt zu werden."
+          }
+        },
+        "lose": {
+          "title": "Bei welchen Prompts verlieren Sie?",
+          "help": "Wo jemand öfter gewählt wird als Sie. Das Schwächste zuerst."
+        },
+        "first": {
+          "title": "Zuerst für die Prompts dieser Seite tun",
+          "help": "Was über alle ihre Prompts am meisten hilft.",
+          "helps": "Hilft bei {count, number} von {total, number} Prompts.",
+          "elsewhere": "Agenten haben diese Ihrer Seiten geöffnet, nicht die hier gezeigte."
+        },
+        "rest": {
+          "title": "Ihre anderen Prompts",
+          "help": "Hier liegt niemand vor Ihnen, oder es gibt noch kein Ergebnis."
+        }
+      }
+    },
+    "basis": {
+      "asked": "Mit Grundlage",
+      "guess": "Vermutung",
+      "filter": "Grundlage",
+      "notRecorded": "Quelle nicht gespeichert",
+      "demand": "Google-Nachfrage: {level}",
+      "noSearches": "Keine Google-Suchen gefunden",
+      "unmeasured": "Google-Nachfrage noch nicht gemessen",
+      "first": "Prompts mit Grundlage stehen oben.",
+      "about": "Keine KI-Plattform verrät, wie oft eine Frage gestellt wird. Deshalb schauen wir, woher der Prompt kommt und wie viel danach auf Google gesucht wird.",
+      "cardTitle": "Welches Ergebnis zuerst?",
+      "askedPrompts": "{count, plural, one {# Prompt mit Grundlage} other {# Prompts mit Grundlage}}",
+      "guessPrompts": "{count, plural, one {# vermuteter Prompt} other {# vermutete Prompts}}",
+      "askedNote": "Es gibt ein Zeichen, dass danach gefragt wird. Sehen Sie sich diese zuerst an.",
+      "guessNote": "Noch zeigt nichts, dass danach gefragt wird. Sie geben Ihnen Ideen.",
+      "average": {
+        "bofu": "Der Prozentwert ist der Durchschnitt der Agenten, die Sie gewählt haben.",
+        "mofu": "Der Prozentwert ist der Durchschnitt der Agenten, die Sie in die engere Wahl genommen haben.",
+        "tofu": "Der Prozentwert ist der Durchschnitt der Agenten, die sich an Sie erinnern."
+      }
+    },
+    "questions": {
+      "title": "Wissen Sie, was Ihre Kunden fragen?",
+      "help": "Wirklich gestellte Fragen liefern das nützlichste Ergebnis.",
+      "open": "Meine Fragen hinzufügen",
+      "cancel": "Abbrechen",
+      "hints": {
+        "site": {
+          "title": "Suche auf Ihrer Website",
+          "ask": "Was geben Besucher ein?"
+        },
+        "support": {
+          "title": "Nachrichten an Support und Vertrieb",
+          "ask": "Was wird am häufigsten gefragt?"
+        },
+        "google": {
+          "title": "Google-Suchen",
+          "ask": "Mit welchen Wörtern kommen sie?"
+        }
+      },
+      "placeholder": "Schreiben Sie eine Frage pro Zeile",
+      "count": "{count, plural, one {# Frage zum Hinzufügen.} other {# Fragen zum Hinzufügen.}}",
+      "fits": "Ihr Tarif hat Platz für {fits}. Die übrigen {rest} werden gespeichert und warten auf einen freien Platz.",
+      "known": "Bereits verfolgt oder doppelt: {count}.",
+      "tooLong": "Zu lang, ausgelassen: {count}.",
+      "over": "Für das nächste Mal: {count}. Auf einmal gehen bis zu 500.",
+      "noteAnswers": "Die Fragen werden verfolgt. Sobald die KI-Antworten da sind, können Sie sie simulieren.",
+      "personal": "Schreiben Sie keine personenbezogenen Daten wie Kundennamen oder Telefonnummern.",
+      "added": "{count, plural, one {# Frage wird jetzt verfolgt.} other {# Fragen werden jetzt verfolgt.}} Auswählbar, sobald die Antworten da sind.",
+      "waiting": "Wartet auf Antworten",
+      "noteTasks": "Die Fragen werden auch verfolgt. Sie können sie sofort als Aufgaben auswählen.",
+      "addedPicked": "{count, plural, one {# Frage ist auf der Liste und ausgewählt.} other {# Fragen sind auf der Liste und ausgewählt.}}",
+      "addedSome": "Fragen auf der Liste: {count}. Ausgewählt: {picked}, so viele wie Platz ist."
+    },
+    "targetPage": {
+      "card": "Mit einer Seite beginnen",
+      "cardHint": "Sie nennen die Seite, wir finden die Prompts",
+      "selected": "{count, number} ausgewählt",
+      "first": "{count, number} von diesen {total, number} Prompts können jetzt laufen. Die übrigen {rest, number} werden weiter verfolgt, Sie können sie beim nächsten Mal auswählen.",
+      "steps": {
+        "page": "Seite angeben",
+        "pageNote": "Produkt, Leistung oder Kategorie",
+        "promptsNote": "10, 25 oder 100",
+        "track": "Verfolgen",
+        "trackNote": "So viele, wie in Ihren Tarif passen",
+        "answers": "KI fragen",
+        "answersNote": "Danach starten Sie",
+        "startNote": "Nur, wenn Sie es sagen"
+      },
+      "page": {
+        "title": "Welche Seite sollen wir uns ansehen?",
+        "help": "Wir finden, was Menschen die KI fragen würden, die das Angebot dieser Seite suchen.",
+        "address": "Adresse der Seite",
+        "read": "Seite lesen",
+        "reading": "Wird gelesen…",
+        "or": "Oder wählen Sie eine Seite Ihrer Website.",
+        "pick": "Seite wählen",
+        "unread": "Wir konnten die Seite nicht lesen und richten uns nach Name und Adresse.",
+        "free": "Das Finden von Prompts verbraucht keine Simulation.",
+        "find": "Prompts finden",
+        "finding": "Prompts werden gesucht…",
+        "findingHelp": "Das kann eine Minute dauern. Bleiben Sie auf dieser Seite."
+      },
+      "picker": {
+        "title": "Eine Seite wählen",
+        "help": "Wählen Sie ein Produkt, eine Kategorie oder eine Seite Ihrer Website."
+      },
+      "kinds": {
+        "product": "Produktseite, gelesen",
+        "category": "Kategorieseite, gelesen",
+        "page": "Seite, gelesen"
+      },
+      "count": {
+        "title": "Wie viele Prompts sollen wir finden?",
+        "for10": "Für ein Produkt oder eine Leistung",
+        "for25": "Für eine Kategorie",
+        "for100": "Für eine große Kategorie",
+        "recommended": "Empfohlen",
+        "alike": "Bei einer einzelnen Seite ähneln sich 100 Fragen zunehmend. Wir empfehlen, mit 10 zu beginnen."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# Prompt} other {# Prompts}} für {page}",
+        "help": "Wonach wirklich gesucht wurde, steht zuerst. Entfernen Sie das Häkchen bei allem, was Sie nicht möchten.",
+        "fewer": "Sie wollten {count, number}. Zu ähnliche haben wir weggelassen.",
+        "leftOut": "Prompts, die Sie schon verfolgen, stehen nicht in der Liste.",
+        "asked": "Mit Grundlage ({count, number})",
+        "guess": "Vermutungen ({count, number})",
+        "askedHelp": "Aus Ihren Google-Suchen oder Ihren Keyword-Listen.",
+        "guessHelp": "Von KI anhand der Seite geschrieben. Sie geben Ihnen Ideen.",
+        "search": "Gesucht: <q>{search}</q>",
+        "showAll": "Alle anzeigen ({count, number})"
+      },
+      "track": {
+        "title": "Diese Prompts verfolgen",
+        "help": "Sie kommen zu Ihren verfolgten Prompts und werden der KI regelmäßig gestellt.",
+        "prompts": "Werden verfolgt",
+        "every": "Prompts",
+        "spots": "Benötigte Plätze",
+        "noLimit": "Ihr Tarif hat hier kein Limit.",
+        "free": "Jetzt {count, number} frei, danach noch {left, number}.",
+        "waiting": "{fits, number} passen in Ihren Tarif. Die übrigen {rest, number} werden gespeichert, warten aber auf einen freien Platz.",
+        "noSpot": "Ihr Tarif hat keinen freien Platz. Verfolgen Sie zuerst einige Prompts nicht mehr oder fügen Sie Plätze hinzu.",
+        "topic": "Thema: {topic}",
+        "topicHelp": "Später sehen Sie die Ergebnisse dieser Seite über ihr Thema.",
+        "stop": "Sie können das Verfolgen jederzeit beenden.",
+        "go": "Verfolgen"
+      },
+      "answers": {
+        "title": "Wann soll die KI antworten?",
+        "help": "Personas lesen echte KI-Antworten. Deshalb werden diese Prompts zuerst der KI gestellt.",
+        "uses": "Die Simulation verbraucht {count, number}. Sie haben noch {left, number}.",
+        "short": "Sie können mit den {left, number} beginnen, die Ihnen bleiben.",
+        "later": "Gezählt wird erst, wenn die Antworten da sind und Sie die Simulation starten.",
+        "nothing": "Die Prompts werden verfolgt, die Simulation startet noch nicht."
+      },
+      "done": {
+        "title": "{count, plural, one {# Prompt wird jetzt verfolgt} other {# Prompts werden jetzt verfolgt}}",
+        "now": "Die KI wird gerade gefragt. Die Antworten kommen in wenigen Minuten.",
+        "tonight": "Die KI wird heute Nacht gefragt. Die Antworten sind morgen früh da.",
+        "next": "Sie starten die Simulation, sobald die Antworten da sind",
+        "where": "Sie finden sie unter dem Thema {topic}. Es wurde keine Simulation verbraucht.",
+        "back": "Zu meinen Prompts",
+        "agents": "Probieren Sie sie sofort mit KI-Agenten aus",
+        "agentsHelp": "KI-Agenten suchen selbst und warten nicht auf die Antworten.",
+        "toAgents": "Zu den KI-Agenten"
+      },
+      "failed": {
+        "bad_address": "Geben Sie die vollständige Adresse einer Seite an, zum Beispiel beispiel.de/stiefel.",
+        "other_site": "Diese Seite gehört nicht zur Website Ihrer Marke. Geben Sie eine Seite Ihrer Website an.",
+        "no_page": "Wir kennen die Adresse dieser Seite nicht. Schreiben Sie sie oben hinein.",
+        "writing_limit": "Ihr Monatskontingent an Prompts, die KI schreibt, ist aufgebraucht. Nächsten Monat beginnt es neu.",
+        "writing_off": "Das Schreiben von Prompts mit KI ist für Ihren Arbeitsbereich ausgeschaltet. Kontaktieren Sie uns.",
+        "none": "Wir haben keine neuen Prompts für diese Seite gefunden. Vielleicht verfolgen Sie sie schon. Versuchen Sie eine andere Seite."
+      }
+    },
+    "packs": {
+      "buy": "Paket kaufen",
+      "growth": "Zu Growth wechseln",
+      "left": "In Ihren Paketen sind noch {count, number}, bis {date}.",
+      "help": "Zuerst zählt die Menge dieses Monats, dann Ihre Pakete, das am frühesten endende zuerst.",
+      "uses": "{count, number} davon kommen aus Ihren Paketen.",
+      "short": "Ihnen fehlen {count, number}. Kaufen Sie ein Paket oder starten Sie mit dem, was Sie haben.",
+      "shortGrowth": "Ihnen fehlen {count, number}. Wechseln Sie zu Growth oder starten Sie mit dem, was Sie haben.",
+      "usedUp": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Kaufen Sie ein Paket, um jetzt weiterzumachen, oder warten Sie bis {date}.",
+      "usedUpGrowth": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Wechseln Sie zu Growth, um jetzt weiterzumachen, oder warten Sie bis {date}."
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Zitierungen gesamt",
     "kpiTotalCitationsSub": "Über {results} getrackte Ergebnisse hinweg",
@@ -26747,6 +28520,7 @@
         "actions": "Aktionen",
         "reports": "Berichte",
         "dashboards": "Dashboards",
+        "simulation": "Kundensimulation",
         "ads": "Anzeigen",
         "chat": "Chat",
         "activity_log": "Aktivitätsprotokoll",
@@ -27536,7 +29310,7 @@
         "trackingNone": "Kein zusätzliches Tracking",
         "brands": "{count, plural, =0 {Keine zusätzlichen Marken} one {# zusätzliche Marke} other {# zusätzliche Marken}}",
         "dueToday": "Heute fällig",
-        "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie ein Content-Paket in voller Höhe.",
+        "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie Pakete in voller Höhe.",
         "dueTodayPacks": "Wird einmalig und in voller Höhe berechnet.",
         "dueTodayPlan": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken.",
         "slots": "{platform} slots",
@@ -27606,7 +29380,32 @@
         "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums.",
         "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben.",
         "dueTodayPacks": "Heute fällig: <b>{price}</b>, einmalig und in voller Höhe.",
-        "dueTodayMixed": "Heute fällig: <b>{price}</b>, für die Posten Ihres Tarifs der Rest dieses Zeitraums, Content-Pakete in voller Höhe."
+        "dueTodayMixed": "Heute fällig: <b>{price}</b>, für die Posten Ihres Tarifs der Rest dieses Zeitraums, Pakete in voller Höhe."
+      },
+      "simulations": {
+        "back": "Zurück zur Simulation",
+        "title": "Simulationspakete",
+        "text": "Machen Sie weiter, wenn die Menge dieses Monats verbraucht ist. Eine Zahlung, keine automatische Verlängerung.",
+        "starterText": "Pakete gibt es mit Growth und den Agenturtarifen.",
+        "info": "Was als eine Simulation zählt",
+        "infoText": "Ein einmal simulierter Prompt zählt als eine, auf beliebig vielen KI-Plattformen. Bei KI-Agenten zählt eine Aufgabe als eine. Was kein Ergebnis liefert, zählt nicht. Alle Ihre Marken teilen sich die Menge.",
+        "month": "Diesen Monat noch in Ihrem Tarif",
+        "monthNote": "{plan} · beginnt neu am {date}",
+        "packs": "Noch in Ihren Paketen",
+        "packsNote": "Das erste endet am {date}",
+        "none": "Noch kein Paket",
+        "size": "{count, number} Simulationen",
+        "each": "je {price}",
+        "fewer": "Ein Paket mit {count, number} weniger",
+        "more": "Ein Paket mit {count, number} mehr",
+        "growthTitle": "Mit Growth jeden Monat {count, number} Simulationen",
+        "growthText": "Wenn das nicht reicht, können Sie Pakete hinzufügen.",
+        "growthGo": "Zu Growth wechseln",
+        "lineSub": "Eine Zahlung · 12 Monate gültig",
+        "counted": "{count, number} Simulationen × {times, number}",
+        "added": "{count, number} Simulationen gekauft",
+        "note": "Sie können sie nutzen, sobald die Zahlung bestätigt ist, 12 Monate lang.",
+        "label": "Anzahl der Pakete"
       }
     },
     "cancelsOn": "Abonnement endet am {date}",
@@ -31882,6 +33681,7 @@
         "pitch_project": "Wandeln Sie das Pitch-Projekt zuerst in eine Marke um.",
         "busy_tracking": "Das Tracking dieser Marke läuft gerade. Versuchen Sie es danach erneut.",
         "busy_jobs": "Für diese Marke werden gerade Prompts oder Inhalte geschrieben. Versuchen Sie es danach erneut.",
+        "busy_simulation": "Für diese Marke läuft gerade eine Kundensimulation. Versuchen Sie es danach erneut.",
         "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",
         "already_invited": "Für diese Adresse steht noch eine Einladung aus.",
         "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein.",
@@ -31911,7 +33711,8 @@
         "contents": "Geschriebene oder optimierte Inhalte",
         "audits": "Seiten-Audits",
         "chatQuestions": "Chat-Fragen",
-        "aiUsd": "KI-Kostenlimit ($)"
+        "aiUsd": "KI-Kostenlimit ($)",
+        "simulatedPrompts": "Simulierte Prompts"
       },
       "open": {
         "exports": "Daten-Downloads und Exporte",
@@ -31931,7 +33732,8 @@
       "openedOn": "Der Kunde hat ihn am {date} geöffnet.",
       "notOpened": "Gezählt ab der ersten Anmeldung des Kunden.",
       "invalidDays": "Geben Sie eine ganze Zahl von Tagen bis {max, number} ein oder lassen Sie das Feld leer für kein Ende.",
-      "daysOver": "Diese Tage sind bereits vorbei. Geben Sie mehr ein oder lassen Sie das Feld leer für kein Ende."
+      "daysOver": "Diese Tage sind bereits vorbei. Geben Sie mehr ein oder lassen Sie das Feld leer für kein Ende.",
+      "simulationAfter": "Die simulierten Prompts des Tests enden mit ihm. Danach hat das Konto einmalig {count, number} zum Testen. Für eine Zahl pro Monat wählen Sie unter „Simulierte Prompts“ die Option „Zahlend“."
     },
     "log": {
       "accessChanged": "Kontorechte von {from} auf {to} geändert",
@@ -31967,6 +33769,12 @@
       "planDefault": "Plan-Standard",
       "offerChanged": "Angebotene Pläne geändert: {plans}",
       "offerNone": "Angebotene Pläne entfernt",
+      "simulationChanged": "Zu simulierende Prompts pro Monat von {from, plural, =-1 {Plan-Standard} other {{from, number}}} auf {to, plural, =-1 {Plan-Standard} other {{to, number}}} geändert",
+      "simulationClosed": "Kundensimulation gesperrt",
+      "simulationPaying": "Kundensimulation freigeschaltet, zahlend: {count, number} Prompts pro Monat",
+      "simulationFree": "Kundensimulation kostenlos bis {date} freigeschaltet: insgesamt {count, number} Prompts",
+      "simulationTry": "Kundensimulation: einmalig {count, number} Prompts zum Testen gegeben",
+      "simulationDeal": "Für die Kundensimulation gilt wieder die Zahl der bezahlten Vereinbarung: {count, plural, =0 {nicht enthalten} other {{count, number} Prompts pro Monat}}",
       "memberInvited": "Admin eingeladen",
       "memberRemoved": "{person} aus dem Konto entfernt"
     },
@@ -31987,8 +33795,49 @@
         "monthlyUsd": "Monatspreis ($)",
         "yearlyUsd": "Jahrespreis, im Voraus ($)",
         "prompts": "Prompts",
-        "brands": "Marken"
-      }
+        "brands": "Marken",
+        "simulatedPrompts": "Simulierte Prompts pro Monat"
+      },
+      "missingSimulated": "Geben Sie die simulierten Prompts pro Monat für die Vereinbarung ein. 0 bedeutet: nicht enthalten.",
+      "simulatedHint": "Simulierte Prompts: 0 bedeutet, dass die Kundensimulation nicht in der Vereinbarung enthalten ist.",
+      "withoutSimulated": "Diese Vereinbarung nennt keine Zahl simulierter Prompts. Wird sie so gekauft, kann das Konto einmalig {count, number} testen, bis Sie eine Zahl festlegen."
+    },
+    "requestsLink": "Anfragen",
+    "requestsOpen": "Anfragen ({count})",
+    "simulation": {
+      "title": "Simulierte Prompts",
+      "description": "Prompts, die dieses Konto simulieren darf, von seinen Marken geteilt. Zählt nicht zur KI-Nutzung.",
+      "used": "{used, number} von {limit, number} diesen Monat verbraucht · beginnt am {date} neu · unsere Kosten {cost}",
+      "monthly": "Pro Monat",
+      "planDefault": "Plan: {count, number}",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "invalid": "Geben Sie eine ganze Zahl bis {max, number} ein.",
+      "note": "Gilt in jedem Plan, mehr oder weniger als im Plan. Für die Zahl des Plans leer lassen.",
+      "usedOnce": "{used, number} von {limit, number} verbraucht · beginnt nicht neu · unsere Kosten {cost}",
+      "isClosed": "Gesperrt: Kundensimulation ist für dieses Konto nicht nutzbar.",
+      "freeUntil": "Kostenlos, offen bis {date}",
+      "freeEnded": "Die kostenlosen Tage endeten am {date}. Gesperrt.",
+      "terms": "Wie dieses Konto Ansvisor nutzt",
+      "term": {
+        "deal": "{count, plural, =0 {Vereinbarung: nicht enthalten} other {Vereinbarung: {count, number} pro Monat}}",
+        "try": "{count, number} zum Testen",
+        "paying": "Zahlend",
+        "free": "Kostenlos: 14 Tage",
+        "closed": "Gesperrt",
+        "trial": "Testrechte: {count, number}"
+      },
+      "inAll": "Insgesamt",
+      "noteTrial": "Im Test: Die Zahl gilt für die ganze Testphase, nicht pro Monat. Für {count, number} leer lassen.",
+      "noteClosed": "Ergebnisse bleiben gespeichert und sind nach dem Freischalten wieder da.",
+      "notePaying": "Für Kunden, die per Rechnung oder Vertrag zahlen. Die Zahl beginnt jeden Monat neu.",
+      "noteFree": "Die 14 Tage beginnen beim Speichern. Die Zahl gilt für alle zusammen. Danach wird es von selbst gesperrt.",
+      "noteFreeOn": "Die Zahl gilt für alle 14 Tage. Eine Änderung verschiebt das Enddatum nicht.",
+      "noteTry": "Insgesamt {count, number} Prompts, einmalig, nicht jeden Monat. Danach ist ein kostenpflichtiger Plan nötig. Zahlt dieser Kunde per Rechnung, wählen Sie „Zahlend“.",
+      "notInDeal": "Die bezahlte Vereinbarung enthält keine Kundensimulation, daher ist sie gesperrt.",
+      "dealWithout": "Die bezahlte Vereinbarung nennt keine Zahl simulierter Prompts. Wählen Sie „Zahlend“ und geben Sie eine Zahl ein.",
+      "noteDeal": "Die Zahl aus der bezahlten Vereinbarung. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen.",
+      "noteRights": "Aus den Testrechten oben: einmalig für den ganzen Test. Eine andere Auswahl hier ersetzt sie, bis Sie diese wieder wählen."
     },
     "members": {
       "title": "Personen",
@@ -33999,6 +35848,7 @@
       "chat": "Möchten Sie eine Antwort oder die Arbeit erledigt haben?",
       "portfolio": "Wie stehen alle Ihre Marken da?",
       "insights": "Empfiehlt die KI Sie, und wie oft?",
+      "simulation": "Für wen würden sich Kunden nach dem Lesen der Antworten entscheiden, und warum?",
       "prompts": "Was fragen Ihre Käufer die KI?",
       "competitors": "Wer wird statt Ihnen genannt?",
       "traffic": "Was bringen Ihnen KI-Besuche?",
@@ -34049,6 +35899,9 @@
       },
       "products": {
         "see": "Welche Ihrer Produkte KI-Shopping-Antworten zeigen."
+      },
+      "simulation": {
+        "see": "Erfundene Kunden, die echte KI-Antworten lesen, und für wen sie sich entscheiden."
       },
       "tracked": {
         "see": "Die Fragen, die wir der KI für Sie stellen, mit Ihrem Platz in den Antworten."
@@ -37265,6 +39118,44 @@
     "forbidden": "Nur Admins und Manager können eine geteilte Ansicht ändern.",
     "full": "Sie können hier {count} Ansichten behalten. Löschen Sie eine, um eine neue zu speichern.",
     "failed": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "staffRequests": {
+    "accountsLink": "Konten",
+    "title": "Anfragen",
+    "description": "Kunden, die mehr kaufen möchten, als ihr Plan enthält.",
+    "views": {
+      "label": "Angezeigte Anfragen",
+      "open": "Offen",
+      "done": "Erledigt"
+    },
+    "noneOpen": "Keine offenen Anfragen.",
+    "noneDone": "Hier ist noch nichts.",
+    "brand": "Marke:",
+    "notEmailed": "keine E-Mail gesendet",
+    "doneBy": "erledigt von {email}",
+    "markDone": "Erledigen",
+    "reopen": "Wieder öffnen",
+    "failed": "Speichern nicht möglich. Versuchen Sie es erneut.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Möchte {amount} Simulationsfragen pro Monat",
+        "year": "Möchte {amount} Simulationsfragen pro Jahr"
+      }
+    },
+    "recipients": {
+      "title": "Wer bekommt die E-Mail?",
+      "text": "Jede neue Anfrage geht per E-Mail an diese Adressen, mit Konto, Marke, Person und Wunsch.",
+      "label": "Adresse hinzufügen",
+      "add": "Hinzufügen",
+      "remove": "{email} entfernen",
+      "hint": "Nur Adressen, die auf {first} oder {second} enden.",
+      "refused": {
+        "address": "Verwenden Sie eine Adresse, die auf @ansvisor.com oder @empler.ai endet.",
+        "full": "Die Liste fasst höchstens 20 Adressen.",
+        "last": "Mindestens eine Adresse muss bleiben.",
+        "failed": "Speichern nicht möglich. Versuchen Sie es erneut."
+      }
+    }
   },
   "creators": {
     "title": "Influencer",

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { RoleProvider } from '@/components/providers/role-provider';
 import { PlanProvider } from '@/components/providers/plan-provider';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
+import { MenuAccessProvider } from '@/components/providers/menu-access-provider';
 import type { TeamRole } from '@/components/providers/role-provider';
 import { sendCancelFeedback } from '@/lib/actions/cancel-feedback';
 import { track } from '@/lib/analytics';
@@ -52,6 +53,7 @@ async function render(
     contractPlan = null,
     agencyOffer,
     selfServe,
+    simulation = false,
   }: {
     status?: string;
     interval?: string;
@@ -70,6 +72,8 @@ async function render(
     agencyOffer?: { agency_10: ('month' | 'year')[]; agency_25: ('month' | 'year')[] } | null;
     /** The agency plan was bought in Billing, on its Stripe price. */
     selfServe?: boolean;
+    /** The customer simulation on (SIMULATION_ENABLED). */
+    simulation?: boolean;
   } = {},
 ) {
   await act(async () => {
@@ -81,29 +85,31 @@ async function render(
         }
       >
         <ChatAgenticProvider enabled={chatAgentic}>
-          <RoleProvider role={role}>
-            <PlanProvider
-              planId={planId === 'enterprise' ? 'enterprise' : 'growth'}
-              contractPlan={contractPlan}
-            >
-              <PlanSwitcher
-                subscription={{
-                  planId,
-                  status,
-                  currentPeriodEnd: null,
-                  cancelAtPeriodEnd,
-                  priceAmount: 49,
-                  interval,
-                  addOns,
-                  agencyOffer,
-                  selfServe,
-                }}
-                onUpdate={onUpdate}
-                organizationId="org1"
-                trialOffered={trialOffered}
-              />
-            </PlanProvider>
-          </RoleProvider>
+          <MenuAccessProvider hidden={[]} canManageMenus={false} simulation={simulation}>
+            <RoleProvider role={role}>
+              <PlanProvider
+                planId={planId === 'enterprise' ? 'enterprise' : 'growth'}
+                contractPlan={contractPlan}
+              >
+                <PlanSwitcher
+                  subscription={{
+                    planId,
+                    status,
+                    currentPeriodEnd: null,
+                    cancelAtPeriodEnd,
+                    priceAmount: 49,
+                    interval,
+                    addOns,
+                    agencyOffer,
+                    selfServe,
+                  }}
+                  onUpdate={onUpdate}
+                  organizationId="org1"
+                  trialOffered={trialOffered}
+                />
+              </PlanProvider>
+            </RoleProvider>
+          </MenuAccessProvider>
         </ChatAgenticProvider>
       </NextIntlClientProvider>,
     );
@@ -293,6 +299,24 @@ describe('the plan cards', () => {
     expect(Custom[0]).toBe('Custom AI usage, from 10x');
     expect(Custom).not.toContain('Chat and Agents');
     expect(Custom).not.toContain('Full auto, with agents that publish on their own');
+  });
+
+  it('says how many prompts a plan simulates a month, only with the simulation on', async () => {
+    const agencyOffer = { agency_10: ['month' as const], agency_25: ['month' as const] };
+    await render('starter', { simulation: true, agencyOffer });
+    const { Starter, Growth, Custom } = cards();
+    expect(Starter).toContain('10 simulated prompts a month');
+    expect(Growth).toContain('50 simulated prompts a month');
+    expect(Custom.join()).not.toContain('simulated');
+    for (const [preset, count] of [
+      ['agency_10', 250],
+      ['agency_25', 500],
+    ])
+      expect(container.querySelector(`[data-plan-card="${preset}"]`)!.textContent).toContain(
+        `${count} simulated prompts a month`,
+      );
+    await render('starter', { agencyOffer });
+    expect(container.textContent).not.toContain('simulated');
   });
 
   it('leaves Chat off the cards while the new Chat is off', async () => {

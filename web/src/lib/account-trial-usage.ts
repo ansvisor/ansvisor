@@ -1,5 +1,7 @@
 import { accountTrialOf } from '@/lib/account-trial';
 import { trialPromptRoom, trialQuestionRoom } from '@/lib/account-trial-room';
+import { TRIAL_PROMPTS } from '@/lib/simulation/access';
+import { simulationEnabled } from '@/lib/simulation/flag';
 import type { PlanLimits } from '@/config/plans';
 import { FAQ_PAGES_PER_CONTENT } from '@/lib/content-usage';
 import { getOrgLocationUsage } from '@/lib/prompt-locations';
@@ -64,17 +66,47 @@ export async function trialRightsUsage(
     );
   };
 
-  const [tracked, promptRoom, suggested, opportunities, faqPages, drafts, audits, questionRoom] =
-    await Promise.all([
-      getOrgLocationUsage(supabaseAdmin, organizationId),
-      trialPromptRoom(limits, organizationId),
-      written(),
-      counted('opportunity_usage'),
-      counted('faq_page_usage'),
-      contents(),
-      counted('site_audit_usage'),
-      trialQuestionRoom(limits, organizationId),
+  /** None while the simulation is off, or a number of staff's takes the trial's place. */
+  const simulated = async () => {
+    if (!simulationEnabled()) return null;
+    const [own, used] = await Promise.all([
+      supabaseAdmin
+        .from('simulation_allowances')
+        .select('monthly_prompts')
+        .eq('organization_id', organizationId)
+        .maybeSingle(),
+      supabaseAdmin.rpc('simulation_prompts_used', {
+        p_organization_id: organizationId,
+        p_since: trial.since,
+      }),
     ]);
+    const error = own.error ?? used.error;
+    if (error) throw new Error(`simulated prompts: ${error.message}`);
+    const [row] = (used.data ?? []) as { prompts: number }[];
+    return own.data ? null : Number(row?.prompts ?? 0);
+  };
+
+  const [
+    tracked,
+    promptRoom,
+    suggested,
+    opportunities,
+    faqPages,
+    drafts,
+    audits,
+    questionRoom,
+    simulations,
+  ] = await Promise.all([
+    getOrgLocationUsage(supabaseAdmin, organizationId),
+    trialPromptRoom(limits, organizationId),
+    written(),
+    counted('opportunity_usage'),
+    counted('faq_page_usage'),
+    contents(),
+    counted('site_audit_usage'),
+    trialQuestionRoom(limits, organizationId),
+    simulated(),
+  ]);
   const monthly = (promptWriting as { monthly?: unknown } | null)?.monthly;
   const rights: TrialRightUsage[] = [
     { key: 'tracked', used: Math.ceil(tracked.total), limit: limits.maxPrompts },
@@ -100,6 +132,16 @@ export async function trialRightsUsage(
       used: trial.chatQuestions - (questionRoom ?? 0),
       limit: trial.chatQuestions,
     },
+    ...(simulations === null
+      ? []
+      : [
+          {
+            key: 'simulatedPrompts' as const,
+            used: simulations,
+            // 0 closes it, so there is nothing to have left.
+            limit: (trial.simulatedPrompts ?? TRIAL_PROMPTS) || -1,
+          },
+        ]),
   ];
   return rights
     .filter((right) => right.limit >= 0)

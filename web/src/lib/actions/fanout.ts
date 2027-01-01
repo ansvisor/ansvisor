@@ -693,6 +693,8 @@ export async function trackFanoutQuery(
   brandId: string,
   query: string,
   engines?: PickedPromptEngines,
+  /** Where it comes from, the name of the topic it goes under, and the country it is asked in; the Fan-outs tab's own unless given. */
+  from: { source?: 'fan_outs' | 'chatgpt' | 'paa'; topic?: string; region?: string } = {},
 ): Promise<TrackFanoutResult> {
   const supabase = await createClient();
   const text = normalizeQuery(query);
@@ -713,7 +715,9 @@ export async function trackFanoutQuery(
     text,
     platforms,
     models,
-    addedFrom: { source: 'fan_outs' },
+    category: from.topic,
+    region: from.region,
+    addedFrom: { source: from.source ?? 'fan_outs' },
   });
   if ('error' in created) return { error: created.error, code: created.code };
 

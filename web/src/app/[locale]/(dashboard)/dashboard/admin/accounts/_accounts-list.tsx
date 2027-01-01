@@ -107,6 +107,7 @@ export function AccountsList({
   accounts,
   limit,
   hasRate,
+  openRequests,
   paging,
 }: {
   view: View;
@@ -115,6 +116,8 @@ export function AccountsList({
   limit: number;
   /** Whether the server has an answer rate, so each row has an estimate. */
   hasRate: boolean;
+  /** Customers' requests to buy more still to be dealt with; null when they couldn't be counted. */
+  openRequests?: number | null;
   /** A plan tab's page. */
   paging?: Paging;
 }) {
@@ -149,6 +152,13 @@ export function AccountsList({
             className="text-foreground underline-offset-4 hover:underline"
           >
             {t('promptDataSetsLink')}
+          </Link>
+          {' · '}
+          <Link
+            href="/dashboard/admin/requests"
+            className="text-foreground underline-offset-4 hover:underline"
+          >
+            {openRequests ? t('requestsOpen', { count: openRequests }) : t('requestsLink')}
           </Link>
         </p>
       </StaffTitle>

@@ -366,6 +366,24 @@ export const DEMO_GUARDED = [
   // The Playbook's prompt fill (prompt-fills.js): the demo brand writes none.
   guard('POST /prompt-fills/:brandId', brandIn('path')),
   guard('POST /prompt-fills/:brandId/reviewed', brandIn('path')),
+  // Customer simulation (simulations.js): a run reads answers with a model.
+  guard('POST /simulations/:brandId/runs', brandIn('path')),
+  guard('PUT /simulations/:brandId/setup', brandIn('path')),
+  guard('POST /simulations/:brandId/page', brandIn('path')),
+  guard('POST /simulations/:brandId/page/prompts', brandIn('path')),
+  guard('PUT /simulations/:brandId/reader', brandIn('path')),
+  guard('PUT /simulations/:brandId/customers/:id', brandIn('path')),
+  guard('DELETE /simulations/:brandId/customers/:id', brandIn('path')),
+  guard('POST /simulations/:brandId/predictions/:id/tries', brandIn('path')),
+  guard('DELETE /simulations/:brandId/tries/:id', brandIn('path')),
+  // Its AI agents (simulation-agents.js): a task is worded and researched with a model.
+  guard('POST /simulation-agents/:brandId/tasks', brandIn('path')),
+  guard('POST /simulation-agents/:brandId/runs', brandIn('path')),
+  guard('PUT /simulation-agents/:brandId/behaviours', brandIn('path')),
+  guard('POST /simulation-agents/:brandId/behaviours', brandIn('path')),
+  guard('DELETE /simulation-agents/:brandId/behaviours/:id', brandIn('path')),
+  // Asking to buy more (purchase-requests.js): nothing is bought for the demo brand.
+  guard('POST /purchase-requests', brandIn('body')),
   // A brand's Slack (slack.js, #2139): the demo brand connects nothing (the route refuses it too).
   guard('POST /slack/brands/:brandId/connect', brandIn('path')),
   guard('POST /slack/brands/:brandId/activate', brandIn('path')),

@@ -719,5 +719,29 @@
     "button": "Ansvisor を開く",
     "open": "Ansvisor を開く",
     "why": "あなたまたはチームがこのピッチプロジェクトを開始したため、このメールをお送りしています。"
+  },
+  "purchaseRequest": {
+    "subject": "{account}：{what}を希望",
+    "title": "お客様が追加購入を希望しています",
+    "account": "アカウント",
+    "brand": "ブランド",
+    "person": "担当者",
+    "request": "希望",
+    "note": "メモ",
+    "open": "リクエストを開く",
+    "reply": "このメールに返信すると、本人に届きます。",
+    "wants": {
+      "simulation_questions": {
+        "month": "月{amount}件のシミュレーション質問",
+        "year": "年{amount}件のシミュレーション質問"
+      }
+    }
+  },
+  "simulationStopped": {
+    "title": "自社の AI キーでの顧客シミュレーションが停止しました",
+    "limit": "月間の利用上限額に達しました。",
+    "body": "{workspace} のシミュレーションはそこで停止しました。今月のプロンプトは使われておらず、Ansvisor のモデルにも切り替えていません。",
+    "fix": "読み取った分は保存されています。解決後にもう一度開始すると、続きから進みます。",
+    "button": "シミュレーションを開く"
   }
 }

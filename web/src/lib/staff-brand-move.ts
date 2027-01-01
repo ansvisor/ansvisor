@@ -15,6 +15,7 @@ export const BRAND_MOVE_REFUSALS = [
   'pitch_project',
   'busy_tracking',
   'busy_jobs',
+  'busy_simulation',
   'invalid_email',
   'already_invited',
   'has_members',
@@ -41,7 +42,10 @@ export interface MoveAnswer {
 
 /** The database's refusal as the page's: a busy brand says with what. */
 export function refusalOf(answer: MoveAnswer): BrandMoveRefusal {
-  if (answer.reason === 'busy') return answer.busy === 'tracking' ? 'busy_tracking' : 'busy_jobs';
+  if (answer.reason === 'busy') {
+    if (answer.busy === 'tracking') return 'busy_tracking';
+    return answer.busy === 'simulation' ? 'busy_simulation' : 'busy_jobs';
+  }
   return (BRAND_MOVE_REFUSALS as readonly string[]).includes(answer.reason ?? '')
     ? (answer.reason as BrandMoveRefusal)
     : 'invalid';

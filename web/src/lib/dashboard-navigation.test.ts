@@ -162,9 +162,12 @@ describe('the Ads item', () => {
     });
     expect(getDashboardNavLabel('Ads', translateNav)).toBe('nav.ads');
     expect(messages.nav.ads).toBe('Ads');
-    // No other item is behind it or marked new.
+    // No other item is behind it, and only Customer Simulation is new too.
     const others = dashboardNav.flatMap((group) => group.items).filter((item) => item !== ads);
-    expect(others.some((item) => item.requiresAds || item.newPill)).toBe(false);
+    expect(others.some((item) => item.requiresAds)).toBe(false);
+    expect(others.filter((item) => item.newPill).map((item) => item.title)).toEqual([
+      'Customer Simulation',
+    ]);
   });
 });
 
@@ -483,6 +486,7 @@ describe('the simplified menu', () => {
         '/dashboard/content',
         '/dashboard/influencers',
         '/dashboard/audit',
+        '/dashboard/simulation',
       ],
       [
         '/dashboard/prompts',
@@ -608,7 +612,7 @@ describe('visibleNavGroups', () => {
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
     expect(items(['content'])[1]).toEqual([
       'Execution',
-      ['Action Center', 'Influencers', 'Site Audit'],
+      ['Action Center', 'Influencers', 'Site Audit', 'Customer Simulation'],
     ]);
   });
 

@@ -660,6 +660,9 @@ describe('coverage of the write routes', () => {
       // The staff Sentiment page's repair (CRON_SECRET, called by the web's staff page): every
       // brand's answers but the demo ones, which the job skips itself.
       'internal-sentiment-repair.js',
+      // Customer simulation over MCP (CRON_SECRET, called by the web's MCP layer): its reads
+      // and its start, which refuses a demo brand itself.
+      'internal-simulations.js',
       // The staff Tracking health page's read (CRON_SECRET, called by the web's staff page):
       // reads only, no brand's write.
       'internal-tracking-health.js',

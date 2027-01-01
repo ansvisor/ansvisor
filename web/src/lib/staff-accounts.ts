@@ -237,6 +237,8 @@ export interface StaffChange {
     | 'weekly_tracking_changed'
     // Prompts AI writes (00765): before and after give the settings.
     | 'prompt_writing_changed'
+    // Prompts it may simulate a month (00823): before and after give monthly_prompts, null for the plan's.
+    | 'simulation_allowance_changed'
     | 'account_access_changed'
     // The plans a handed-over account may buy (00832): before and after give the offer.
     | 'plan_offer_changed'

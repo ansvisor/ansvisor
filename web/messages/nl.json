@@ -651,7 +651,8 @@
       "see": "Uw abonnement bekijken",
       "trial": "Proefperiode",
       "change": "Neem contact op om uw abonnement te wijzigen.",
-      "pending": "Uw betaling wordt bevestigd. Uw abonnement gaat open zodra Stripe de betaling bevestigt."
+      "pending": "Uw betaling wordt bevestigd. Uw abonnement gaat open zodra Stripe de betaling bevestigt.",
+      "simulatedPrompts": "{count, plural, one {# gesimuleerde prompt per maand} other {{count, number} gesimuleerde prompts per maand}}"
     },
     "trial": {
       "text": "Het Ansvisor-team heeft dit werk voor u voorbereid.",
@@ -669,7 +670,8 @@
         "contentSuggestions": "Contentsuggesties",
         "contents": "Geschreven of geoptimaliseerde content",
         "audits": "Pagina-audits",
-        "chatQuestions": "Chatvragen"
+        "chatQuestions": "Chatvragen",
+        "simulatedPrompts": "Gesimuleerde prompts"
       }
     }
   },
@@ -911,6 +913,10 @@
       "faqs": "FAQ's wijzigen vereist een abonnement",
       "writeNotes": "Notities schrijven vereist een abonnement",
       "setGoal": "Een doel instellen vereist een abonnement",
+      "startSimulation": "Voor het starten van een simulatie is een abonnement nodig",
+      "changeCustomers": "Voor het wijzigen van de klanten is een abonnement nodig",
+      "askForMore": "Om meer te vragen is een abonnement nodig",
+      "saveTry": "Om een poging te bewaren is een abonnement nodig",
       "followCreators": "Influencers volgen vereist een abonnement"
     },
     "plans": {
@@ -1317,6 +1323,7 @@
     "chatSetUp": "Instellen",
     "actionCenter": "Actiecentrum",
     "insights": "Zichtbaarheid",
+    "simulation": "Klantsimulatie",
     "traffic": "AI-verkeer & omzet",
     "ads": "Advertenties",
     "dashboards": "Dashboards",
@@ -6388,6 +6395,38 @@
     "agentPlan": {
       "name": "Agentplan van vandaag bekijken",
       "step": "Agentplan van vandaag bekeken"
+    },
+    "simulationResults": {
+      "name": "Simulatieresultaten lezen",
+      "step": "Simulatieresultaten gelezen"
+    },
+    "simulatedPrompts": {
+      "name": "Gesimuleerde prompts lezen",
+      "step": "Gesimuleerde prompts gelezen"
+    },
+    "wayIntoAnswers": {
+      "name": "De weg naar de antwoorden lezen",
+      "step": "Weg naar de antwoorden gelezen"
+    },
+    "journeyMap": {
+      "name": "Reiskaarten lezen",
+      "step": "Reiskaart gelezen"
+    },
+    "startSimulation": {
+      "name": "Klantsimulaties starten",
+      "step": "Klantsimulatie gestart"
+    },
+    "agentResults": {
+      "name": "Resultaten van AI-agents lezen",
+      "step": "Resultaten van AI-agents gelezen"
+    },
+    "agentTask": {
+      "name": "Eén taak van AI-agents lezen",
+      "step": "Taak van AI-agents gelezen"
+    },
+    "startAiAgents": {
+      "name": "Simulaties met AI-agents starten",
+      "step": "Simulatie met AI-agents gestart"
     }
   },
   "agentic": {
@@ -6935,7 +6974,13 @@
       "siteAuditUnknown": "{count, plural, one {Gebruikt # van de audits van deze maand} other {Gebruikt # van de audits van deze maand}}",
       "images": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model}",
       "imagesShare": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · ongeveer {percent}% van uw maandelijkse AI-limiet",
-      "imagesOwnKey": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · via uw eigen sleutel"
+      "imagesOwnKey": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · {model} · via uw eigen sleutel",
+      "simulation": "{count, plural, one {Gebruikt # prompt} other {Gebruikt # prompts}}, nog {left} over",
+      "simulationOver": "{count, plural, one {Heeft # prompt nodig} other {Heeft # prompts nodig}}, nog {left} over: start niet",
+      "simulationUnknown": "Gebruikt {count} van uw prompts om te simuleren",
+      "simulationClosed": "Klantsimulatie staat niet open voor dit account: start niet",
+      "simulationEnded": "De gratis dagen van dit account zijn voorbij: start niet",
+      "simulationUsedUp": "De gratis prompts zijn gebruikt. Verdergaan kan met een betaald abonnement: start niet"
     },
     "images": {
       "question": "Welk afbeeldingsmodel moet ik gebruiken?",
@@ -8228,7 +8273,9 @@
         "planWorking": "{count} nog bezig",
         "planNotStarted": "{count} niet gestart",
         "planNone": "Er is geen agent gestart",
-        "openSummary": "Overzicht openen"
+        "openSummary": "Overzicht openen",
+        "simulationStopped": "Een klantsimulatie met je AI-sleutel is gestopt",
+        "simulationLimit": "Je maandelijkse bestedingslimiet is bereikt."
       },
       "outside": {
         "title": "Verzenden naar {to}",
@@ -9086,7 +9133,8 @@
         "skills": "Vaardigheden",
         "memory": "Geheugen",
         "agents": "Agents",
-        "ads": "Advertenties"
+        "ads": "Advertenties",
+        "simulation": "Klantsimulatie"
       }
     }
   },
@@ -9170,7 +9218,9 @@
       "outsideEmailSent": "‘{title}’ verzonden naar {to}, buiten de werkruimte",
       "outsideEmailCancelled": "De e-mail van ‘{title}’ naar {to} geannuleerd",
       "adDrafts": "Advertentieconcepten opgeslagen",
-      "operatorPlan": "De agents van vandaag gestart: {started} gestart, {skipped} overgeslagen"
+      "operatorPlan": "De agents van vandaag gestart: {started} gestart, {skipped} overgeslagen",
+      "startSimulation": "Klantsimulatie gestart",
+      "startAiAgents": "Startte een simulatie met AI-agents"
     },
     "undo": {
       "ok": "Ongedaan gemaakt.",
@@ -15444,7 +15494,8 @@
           "optimizeGiven": {
             "title": "{page} optimaliseren",
             "reason": "De pagina gekozen door uw contentplan",
-            "reasonCited": "De pagina die AI-engines citeren voor deze Prompt"
+            "reasonCited": "De pagina die AI-engines citeren voor deze Prompt",
+            "reasonFits": "Een pagina van u die bij deze Prompt past"
           },
           "optimizeInstead": {
             "title": "In plaats daarvan {page} optimaliseren",
@@ -23949,6 +24000,1728 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# concurrent kon niet worden toegevoegd. U kunt de resterende suggesties opnieuw proberen.} other {# concurrenten konden niet worden toegevoegd. U kunt de resterende suggesties opnieuw proberen.}}",
     "missingCompetitorWebsite": "Voeg een website toe aan dit merk voordat u AI vraagt om concurrenten voor te stellen."
   },
+  "simulation": {
+    "title": "Klantsimulatie",
+    "subtitle": "Kies prompts en laat agents de AI-antwoorden lezen. Zie wie ze kiezen en vul aan wat ontbreekt.",
+    "loadFailed": "De simulatie kan nu niet worden gelezen.",
+    "retry": "Opnieuw proberen",
+    "managersOnly": "Vraag een beheerder of manager om een simulatie te starten.",
+    "noPrompts": "De simulatie leest AI-antwoorden op de prompts die u volgt. Volg er eerst een paar.",
+    "noAnswers": "Uw prompts hebben nog geen AI-antwoorden uit de afgelopen 7 dagen. U kunt een simulatie starten zodra de eerste binnen zijn.",
+    "addPrompts": "Prompts toevoegen",
+    "standing": {
+      "missedSome": "Op {count} van {total} AI-platforms wordt een concurrent genoemd en u niet",
+      "missedAll": "Een concurrent wordt genoemd en u niet",
+      "named": "U wordt genoemd in de antwoorden",
+      "namedSome": "U wordt op sommige platforms genoemd",
+      "nobody": "Noch u, noch een concurrent wordt genoemd",
+      "none": "Nog geen antwoorden"
+    },
+    "filters": {
+      "search": "Prompts zoeken",
+      "all": "Alle",
+      "opportunity": "Waar u staat",
+      "missed": "Concurrent genoemd, u niet",
+      "named": "U wordt genoemd",
+      "topic": "Onderwerp",
+      "stage": "Fase",
+      "stages": {
+        "learn": "Leren (TOFU)",
+        "compare": "Vergelijken (MOFU)",
+        "choose": "Kiezen (BOFU)"
+      },
+      "country": "Land",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "Wiens antwoorden moeten worden gelezen?",
+      "help": "De AI-platforms die u volgt."
+    },
+    "summary": "<b>{customers, number} agents</b> lezen de antwoorden op <b>{prompts, plural, one {# prompt} other {# prompts}}</b>.",
+    "pickPlatform": "Kies minstens één AI-platform om te starten.",
+    "start": "Starten",
+    "starting": "Bezig met starten…",
+    "startFailed": {
+      "running": "Voor dit merk loopt al een simulatie. Laad de pagina opnieuw om die te zien.",
+      "invalid": "Een gekozen prompt, platform of persona is er niet meer. Laad de pagina opnieuw en kies nog eens.",
+      "not_set_up": "Kies minstens één prompt om te starten.",
+      "limit": "Uw werkruimte heeft niet genoeg prompts over. Laad de pagina opnieuw om te zien hoeveel.",
+      "own_key": "Je eigen AI-sleutel werkt niet. Controleer hem bij Instellen › Leesmodel.",
+      "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel.",
+      "try_first": "Probeer eerst 1 prompt met je model. Daarna kun je de rest samen starten.",
+      "not_open": "Klantsimulatie staat niet open voor uw account. Schrijf ons om het te gebruiken.",
+      "free_ended": "Uw gratis dagen van Klantsimulatie zijn voorbij. Uw resultaten blijven bewaard. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement.",
+      "used_up": "U hebt uw gratis prompts gebruikt. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement.",
+      "no_model": "Een simulatie heeft een AI-model nodig om te lezen, en op deze server is er geen ingesteld."
+    },
+    "run": {
+      "preparing": "Uw agents worden klaargemaakt…",
+      "reading": "{read, number} van {total, number} antwoorden gelezen",
+      "choosing": "Uw agents zijn aan het kiezen…",
+      "progress": "Voortgang van de simulatie",
+      "leave": "U kunt deze pagina verlaten. Het gaat zonder u verder.",
+      "failedTitle": "De laatste simulatie is niet voltooid.",
+      "failed": {
+        "provider": "Te veel antwoorden konden niet worden gelezen. Probeer het over een paar minuten opnieuw: het gaat verder waar het stopte.",
+        "no_answers": "Deze prompts hebben geen AI-antwoorden van de afgelopen 7 dagen. Kies andere of wacht op de volgende dagelijkse run.",
+        "no_audience": "We konden voor deze prompts geen persona’s maken. Kies andere prompts en probeer het opnieuw.",
+        "stopped": "De simulatie stopte halverwege. Start opnieuw: het gaat verder waar het was.",
+        "failed": "Er ging iets mis. Start opnieuw: het gaat verder waar het was.",
+        "own_key": "Je eigen AI-sleutel werkt niet meer of kan het gekozen model niet gebruiken. Controleer hem bij Instellen › Leesmodel. We zijn niet overgestapt op het model van Ansvisor.",
+        "spending_limit": "Je maandelijkse bestedingslimiet is bereikt. Een beheerder kan die verhogen bij Instellen › Leesmodel; wat gelezen is, blijft bewaard.",
+        "busy": "Ze heeft te lang op haar beurt gewacht, omdat er nu veel simulaties lopen. Probeer het wat later opnieuw: wat gelezen is, blijft bewaard."
+      },
+      "notCounted": "Er zijn geen prompts voor gebruikt.",
+      "inLine": "U staat in de wachtrij",
+      "inLineHint": "Er lopen nu veel simulaties. Die van u gaat vanzelf verder zodra ze aan de beurt is."
+    },
+    "tabs": {
+      "results": "Resultaten",
+      "setup": "Instellen",
+      "customers": "Persona’s",
+      "whatIf": "Wat als?",
+      "history": "Gedaan",
+      "map": "Reiskaart",
+      "new": "Nieuwe simulatie",
+      "summary": "Overzicht",
+      "suggestions": "Suggesties",
+      "reader": "Leesmodel"
+    },
+    "results": {
+      "none": "Nog geen resultaten.",
+      "loadFailed": "Dit resultaat kan nu niet worden gelezen.",
+      "untested": "Nog niet getoetst",
+      "notForecast": "Dit is een simulatie, geen verkoopprognose.",
+      "days": "Antwoorden van {from} – {to}.",
+      "stages": {
+        "bofu": "Kiezen (BOFU)",
+        "mofu": "Vergelijken (MOFU)",
+        "tofu": "Leren (TOFU)"
+      },
+      "stageHelpLabel": "Wat elke fase meet",
+      "stageHelp": "Elke fase meet iets anders. Kiezen: wie agents kozen. Vergelijken: wie ze op hun shortlist zetten. Leren: wie ze onthouden.",
+      "bofu": {
+        "question": "Hoeveel agents kozen u?",
+        "who": "Wie werd gekozen?",
+        "you": "kozen u",
+        "why": "Waarom {count, plural, one {# agent u niet koos} other {# agents u niet kozen}}",
+        "headline": "U werd gekozen in {own} van {all} beslissingen.",
+        "none": "Geen enkele agent koos u in {all} beslissingen."
+      },
+      "mofu": {
+        "question": "Hoeveel agents zetten u op hun shortlist?",
+        "who": "Wie haalde de shortlist?",
+        "you": "zetten u op hun shortlist",
+        "why": "Waarom {count, plural, one {# agent u niet op de shortlist zette} other {# agents u niet op hun shortlist zetten}}",
+        "headline": "U kwam op de shortlist in {own} van {all} beslissingen.",
+        "none": "U kwam in {all} beslissingen nooit op de shortlist."
+      },
+      "tofu": {
+        "question": "Hoeveel agents onthouden u?",
+        "who": "Wie wordt onthouden?",
+        "you": "onthouden u",
+        "why": "Waarom {count, plural, one {# agent u niet onthoudt} other {# agents u niet onthouden}}",
+        "headline": "U werd onthouden in {own} van {all} beslissingen.",
+        "none": "Geen enkele agent onthield u in {all} beslissingen."
+      },
+      "tableHelp": "Klik op een getal om te zien waarom.",
+      "questionColumn": "Prompt",
+      "rivalColumn": "Sterkste concurrent",
+      "noTopic": "Geen onderwerp",
+      "openCell": "{question}, {platform}: {share}. Bekijk waarom",
+      "rivalCell": "{name}, {share} op {platform}",
+      "noRival": "Geen",
+      "platforms": "AI-platforms",
+      "several": "Een agent kan meerdere merken onthouden, dus het totaal kan boven 100% uitkomen.",
+      "range": "Waarschijnlijk tussen {low} en {high}",
+      "rangeHelpLabel": "Hoe de marge wordt berekend",
+      "rangeHelp": "We deden dezelfde test nog 24 keer, met andere agents en andere waarden voor wat we niet zeker weten. De meeste resultaten vielen binnen deze marge.",
+      "outcomesTitle": "Wat deden de agents?",
+      "outcomes": {
+        "own": "Kozen u",
+        "rival": "Kozen een concurrent",
+        "asked": "Stelden de AI nog een vraag",
+        "kept_looking": "Zochten verder",
+        "nobody": "Kozen niemand"
+      },
+      "whyHelp": "Elke agent telt één keer, bij het grootste verschil tussen u en het merk dat de voorkeur kreeg.",
+      "otherReasons": "Andere redenen",
+      "mainWhy": "Belangrijkste reden van de anderen: {reason}",
+      "reasons": {
+        "absent": "Het antwoord noemde u niet",
+        "unseen": "Ze stopten met lezen vóór u",
+        "must": "U mist iets onmisbaars: {need}",
+        "opinion": "De AI sprak sterker over een concurrent",
+        "unsaid": "{need}: het antwoord zegt dit niet over u",
+        "unmet": "{need}: volgens het antwoord voldoet u niet",
+        "over": "{need}: meer dan ze zouden betalen",
+        "taste": "Persoonlijke smaak"
+      },
+      "facts": {
+        "title": "Wat zeggen de antwoorden over elk merk?",
+        "help": "Alleen uit de AI-antwoorden gelezen, met dezelfde regels voor elk merk.",
+        "named": "Genoemd in",
+        "namedIn": "{count} van {total} antwoorden",
+        "how": "Hoe het wordt beschreven",
+        "tell": {
+          "best": "De beste keuze",
+          "recommended": "Aanbevolen",
+          "reserved": "Met voorbehoud",
+          "mentioned": "Alleen genoemd",
+          "against": "Afgeraden"
+        },
+        "place": "Plaats in het antwoord",
+        "unsaid": "Niet vermeld",
+        "met": "Ja",
+        "unmet": "Nee",
+        "per": {
+          "month": "{price} per maand",
+          "year": "{price} per jaar"
+        },
+        "otherMoney": "Andere of onduidelijke valuta"
+      },
+      "views": {
+        "label": "Tonen",
+        "prompts": "Prompts",
+        "topics": "Onderwerpen",
+        "personas": "Persona’s",
+        "pages": "Uw pagina’s",
+        "topicsHint": "Gemiddelde van een onderwerp",
+        "personasHint": "Wie kiest u?"
+      },
+      "headlineHelp": "Elke agent beslist één keer voor elke prompt op elk AI-platform.",
+      "sort": {
+        "label": "Sorteren",
+        "weakest": "Zwakste eerst",
+        "strongest": "Sterkste eerst",
+        "name": "A tot Z"
+      },
+      "layout": {
+        "label": "Hoe de prompts worden getoond",
+        "table": "Tabel",
+        "detailed": "Uitgebreid"
+      },
+      "ownPage": "Uw pagina",
+      "pageNotUsed": "Uw pagina is niet gebruikt",
+      "open": "Openen",
+      "openOne": "Openen: {name}",
+      "topicColumn": "Onderwerp",
+      "topicWhy": "Waarom niet u?",
+      "topicWhyHelp": "Het aandeel van elke hoofdreden bij de agents die niet bij u uitkwamen.",
+      "topicPrompts": "Prompts in dit onderwerp",
+      "personaColumn": "Persona",
+      "personaWhy": "Wat hield ze tegen waar u werd genoemd?",
+      "personaHelp": "Het gemiddelde van alle prompts. Hoe minder agents een persona heeft, hoe meer het getal door toeval kan schommelen.",
+      "promptAt": "Prompt {number} van {total}",
+      "page": {
+        "title": "Uw pagina in de antwoorden",
+        "help": "Wat de antwoorden zeggen en weglaten is gelezen uit de AI-antwoorden. Wat uw pagina zegt is gelezen van uw pagina.",
+        "unread": "We konden deze pagina tijdens de simulatie niet lezen.",
+        "gone": "Deze pagina werd tijdens de simulatie niet gevonden. Controleer het adres.",
+        "cited": "{platform} noemde deze pagina als bron in {count} van {total} antwoorden",
+        "notCited": "{platform} noemde geen van uw pagina’s als bron",
+        "said": "Wat de antwoorden over u zeggen",
+        "unmet": "Waar u volgens de antwoorden tekortschiet",
+        "unsaid": "Wat de antwoorden over u weglaten",
+        "nothing": "Niets",
+        "notNamed": "De antwoorden noemen u niet.",
+        "best": "Als de antwoorden zeiden dat u dit allemaal hebt en de AI u aanraadde",
+        "bestHelp": "Dit is een proef, geen belofte: de AI schrijft de antwoorden. Een prijs telt niet mee, omdat het effect van het bedrag afhangt.",
+        "check": "Staat wat ontbreekt op uw pagina? Zo niet, voeg het toe, mits het klopt.",
+        "read": "Wat uw pagina hierover zegt",
+        "readHelp": "We hebben de pagina’s hierboven gelezen toen de simulatie liep. ‘Niet op de pagina’ betekent dat we alles hebben gelezen en het niet vonden. ‘Niet zeker’ betekent dat we het niet konden zien: kijk zelf.",
+        "says": {
+          "yes": "Op de pagina",
+          "no": "De pagina zegt nee",
+          "missing": "Niet op de pagina",
+          "unsure": "Niet zeker"
+        },
+        "add": "Voeg toe wat niet op de pagina staat, mits het klopt.",
+        "clearer": "Wat wel op de pagina staat maar niet in de antwoorden: maak het makkelijker te vinden."
+      },
+      "readBy": "{agents, plural, one {# agent} other {# agents}} lazen {prompts, plural, one {# prompt} other {# prompts}} op {platforms, plural, one {# AI-platform} other {# AI-platforms}}.",
+      "byAgents": "{count, plural, one {Eén agent nam al die beslissingen.} other {Die beslissingen kwamen van # verschillende agents.}}",
+      "rivalTimes": "Sterkste concurrent: {name}, {times} keer.",
+      "noCountry": "Geen land",
+      "countryLabel": "Land",
+      "countryHelp": "Elk land heeft eigen AI-antwoorden. Daarom staan de resultaten apart en worden ze nooit gemiddeld met die van een ander land.",
+      "empty": "Zonder resultaat: {count}. Hiervoor waren er geen AI-antwoorden die we konden gebruiken, dus ze telden niet mee.",
+      "otherMoney": "Sommige prijzen in de AI-antwoorden staan niet duidelijk in de valuta van het land. We rekenen niet om en gokken niet, dus die prijzen tellen als onbekend.",
+      "you": "U",
+      "others": "Andere concurrenten",
+      "learnWhy": "Ontdek waarom",
+      "searchTopics": "Onderwerpen zoeken",
+      "noMatch": "Niets gevonden.",
+      "showing": "{count, number} van {total, number} getoond.",
+      "seeAll": "Alles bekijken",
+      "allOf": "Resultaten › Alles"
+    },
+    "people": {
+      "general": "Algemeen",
+      "topicsLabel": "Persona’s per onderwerp",
+      "topicsHelp": "Elk onderwerp kan andere persona’s hebben. Een onderwerp zonder eigen persona’s gebruikt de algemene.",
+      "title": "Uw persona’s",
+      "titleTopic": "Persona’s voor {topic}",
+      "edited": "Bewerkt",
+      "note": "Ze zijn allemaal verzonnen. Vul geen echte personen in. Wijzigingen gelden vanaf de volgende simulatie.",
+      "loadFailed": "Uw persona’s kunnen nu niet worden gelezen.",
+      "edit": "Bewerken",
+      "editOne": "{name} bewerken",
+      "remove": "Verwijderen",
+      "removeOne": "{name} verwijderen",
+      "add": "Nieuwe persona maken",
+      "again": "Opnieuw maken",
+      "againAsk": "Deze persona’s verwijderen en nieuwe maken?",
+      "againText": "Uw wijzigingen gaan verloren. Nieuwe persona’s worden gemaakt zodra u een simulatie start die ze nodig heeft.",
+      "removeAsk": "{name} verwijderen?",
+      "removeText": "Het aandeel gaat naar de andere persona’s.",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "cancel": "Annuleren",
+      "incomplete": "Geef een naam en kies minstens één ding dat belangrijk is.",
+      "name": "Naam",
+      "namePlaceholder": "Bijvoorbeeld: Heeft haast",
+      "description": "Wat zoeken ze?",
+      "share": "Hoeveel van de 100 agents zijn zo?",
+      "needs": "Hoe belangrijk is alles?",
+      "matters": {
+        "none": "Helemaal niet",
+        "little": "Een beetje",
+        "some": "Best wel",
+        "lot": "Heel erg"
+      },
+      "must": "Waar kunnen ze niet zonder?",
+      "mustNone": "Niets in het bijzonder",
+      "decide": "Hoe beslissen ze?",
+      "reads": {
+        "label": "Hoeveel van een antwoord lezen ze?",
+        "skims": "Het begin",
+        "reads": "Het meeste",
+        "studies": "Alles"
+      },
+      "trusts": {
+        "label": "Hoeveel vertrouwen ze op de mening van de AI?",
+        "low": "Weinig",
+        "medium": "Enigszins",
+        "high": "Veel"
+      },
+      "convinced": {
+        "label": "Hoe makkelijk beslissen ze?",
+        "easily": "Makkelijk",
+        "normally": "Normaal",
+        "hardly": "Moeilijk"
+      },
+      "spends": {
+        "label": "Hoeveel geven ze uit?",
+        "little": "Weinig",
+        "average": "Gemiddeld",
+        "more": "Veel",
+        "any": "Maakt niet uit"
+      },
+      "budget": {
+        "once": "Het meeste dat ze betalen ({currency})",
+        "month": "Het meeste dat ze per maand betalen ({currency})",
+        "year": "Het meeste dat ze per jaar betalen ({currency})",
+        "hint": "Laat het leeg, dan berekenen wij het uit de prijzen in de antwoorden.",
+        "each": "Elk bedrag telt alleen in landen met die valuta. We rekenen nooit om.",
+        "add": "{currency} toevoegen"
+      },
+      "failed": {
+        "changed": "Iemand heeft deze persona’s intussen gewijzigd. Laad de pagina opnieuw en probeer het nog eens.",
+        "invalid": "Zo kunnen deze persona’s niet worden opgeslagen. Controleer de namen en wat voor hen belangrijk is.",
+        "not_found": "Deze persona’s bestaan niet meer. Laad de pagina opnieuw."
+      }
+    },
+    "whatIf": {
+      "title": "Wat als de antwoorden dit zeiden?",
+      "help": "Dezelfde agents lezen dezelfde antwoorden opnieuw, alleen uw vinkjes zijn anders. Het verschil komt dus alleen daardoor.",
+      "intro": "Vink aan wat de AI-antwoorden over u zouden zeggen.",
+      "options": {
+        "name": "De antwoorden noemen u",
+        "recommend": "De AI beveelt u aan",
+        "first": "U wordt als eerste genoemd",
+        "need": "De antwoorden zeggen dit over u: {need}"
+      },
+      "price": {
+        "once": "De antwoorden noemen uw prijs ({currency})",
+        "month": "De antwoorden noemen uw prijs per maand ({currency})",
+        "year": "De antwoorden noemen uw prijs per jaar ({currency})"
+      },
+      "effect": "{count, plural, one {{number} agent} other {{number} agents}}",
+      "noEffect": "Geen effect",
+      "all": "Alles aanvinken",
+      "reset": "Wissen",
+      "now": "Nu",
+      "then": "Met uw vinkjes",
+      "fromTo": "{from} → {to}",
+      "pick": "Vink iets aan om te zien wat er verandert.",
+      "tryTogether": "Los van elkaar doen ze weinig. Vink er een paar samen aan.",
+      "verdict": {
+        "clear": "Het verschil is duidelijk.",
+        "unsure": "Er is een verschil, maar het kan toeval zijn.",
+        "none": "Dit zou u niet meer agents opleveren."
+      },
+      "failed": "Dit kan nu niet worden berekend.",
+      "again": "Opnieuw proberen",
+      "honest": "Vink alleen aan wat klopt voor uw merk. Dit toont wat er zou veranderen als de antwoorden het zeiden, niet dat ze dat gaan doen.",
+      "save": "Deze poging bewaren",
+      "saved": "Bewaard",
+      "savedTitle": "Bewaarde pogingen",
+      "savedPrice": "Prijs: {price}",
+      "show": "Tonen",
+      "remove": "Verwijderen",
+      "full": "U kunt 20 pogingen per resultaat bewaren. Verwijder er eerst een.",
+      "saveFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+      "try": "Proberen",
+      "pair": "De twee wijzigingen die samen het meest opleveren",
+      "together": "Al uw vinkjes samen",
+      "alone": "Elke wijziging apart",
+      "change": "Wijziging",
+      "difference": "Verschil (punten)",
+      "already": "Staat er al",
+      "report": "Rapport (PDF)",
+      "tableHint": "Een rij per wijziging en AI-platform."
+    },
+    "more": {
+      "ask": "Hebt u meer prompts nodig?",
+      "contact": "Schrijf ons",
+      "title": "Meer prompts krijgen",
+      "text": "Laat weten hoeveel u er nodig hebt. We antwoorden op het e-mailadres waarmee u inlogt.",
+      "amount": "Hoeveel prompts?",
+      "period": {
+        "month": "Per maand",
+        "year": "Per jaar"
+      },
+      "wrongAmount": "Vul een heel getal in van 1 tot 1.000.000.",
+      "note": "Wilt u iets toevoegen? (optioneel)",
+      "cancel": "Annuleren",
+      "send": "Versturen",
+      "sending": "Versturen…",
+      "tooMany": "U hebt vandaag al meerdere aanvragen verstuurd. Die beantwoorden we eerst.",
+      "sentTitle": "We hebben uw aanvraag ontvangen",
+      "sent": "We antwoorden op {email}.",
+      "close": "Sluiten"
+    },
+    "download": {
+      "button": "Alles downloaden",
+      "report": "Kort rapport (PDF)",
+      "reportHint": "Kort en makkelijk te lezen, om te delen.",
+      "noPdf": "De PDF kan de letters van deze taal nog niet tonen. In het Excel-bestand staat alles.",
+      "table": "Alle cijfers (Excel)",
+      "tableHint": "Elke prompt, wat elke agent deed en uw bewaarde pogingen.",
+      "working": "Voorbereiden…",
+      "failed": "Het bestand kon niet worden gemaakt. Probeer het opnieuw.",
+      "invented": "De agents zijn verzonnen. De antwoorden die ze lezen zijn echt.",
+      "untested": "De resultaten zijn nog niet vergeleken met echte bezoeken.",
+      "average": "Gemiddelde van {count, plural, one {# resultaat} other {# resultaten}}: elke prompt op elk AI-platform.",
+      "reasons": "De meest voorkomende redenen",
+      "questions": "Uw prompts, de zwakste eerst",
+      "notHere": "(zie het Excel-bestand)",
+      "sheets": {
+        "about": "Over",
+        "results": "Resultaten",
+        "brands": "Merken",
+        "reasons": "Redenen",
+        "customers": "Agents",
+        "decisions": "Beslissingen",
+        "tries": "Bewaarde pogingen"
+      },
+      "columns": {
+        "topic": "Onderwerp",
+        "stage": "Fase",
+        "platform": "AI-platform",
+        "brand": "Merk",
+        "answersFrom": "Antwoorden vanaf",
+        "answersTo": "Antwoorden tot en met",
+        "customersEach": "Agents per prompt",
+        "share": "Agents (%)",
+        "measure": "Wat het telt",
+        "low": "Waarschijnlijk van (%)",
+        "high": "Waarschijnlijk tot (%)",
+        "rivalShare": "Concurrent (%)",
+        "reason": "Belangrijkste reden",
+        "answers": "Gelezen antwoorden",
+        "named": "Antwoorden die het noemen",
+        "price": "Prijs",
+        "currency": "Valuta",
+        "count": "Agents",
+        "persona": "Persona",
+        "looksFor": "Wat de agent zoekt",
+        "outOf": "Van 100 agents",
+        "customer": "Agent nr.",
+        "did": "Wat de agent deed",
+        "kept": "Gekozen of onthouden merken",
+        "whyNot": "Waarom u niet",
+        "changes": "Wat de antwoorden zouden zeggen",
+        "before": "Nu (%)",
+        "after": "Daarna (%)",
+        "country": "Land",
+        "last": "Laatst gesimuleerd",
+        "times": "Aantal keer",
+        "dates": "Datums",
+        "tag": "Tag",
+        "demand": "Vraag",
+        "source": "Bron"
+      },
+      "detailed": "Uitgebreid rapport (PDF)",
+      "detailedHint": "Onderwerpen, persona’s en elke prompt met zijn pagina.",
+      "countries": "Landen",
+      "stages": "Fasen",
+      "agents": "Agents",
+      "agentsOf": "{agents, plural, one {# agent} other {# agents}}, {personas, plural, one {# persona} other {# persona’s}}",
+      "allPrompts": "Alle prompts",
+      "allPromptsNote": "Per fase, met uw pagina die de antwoorden gebruikten.",
+      "stopped": "Wat hield hen tegen?",
+      "howTitle": "Hoe is dit berekend?",
+      "how": "We hebben de echte antwoorden van elk AI-platform gelezen. Agents: {agents}, gemaakt uit {personas, plural, one {# persona} other {# persona’s}}. Elke agent gaf de merken punten volgens zijn eigen prioriteiten. Niet AI besliste, maar vaste regels, elke keer dezelfde.",
+      "demandIs": "Vraag: {level}",
+      "tagIs": "Tag: {tags}"
+    },
+    "path": {
+      "title": "Agents één voor één",
+      "help": "Ze zijn allemaal verzonnen. De antwoorden die ze lezen zijn echt.",
+      "press": "Druk op een nummer om te zien wat die agent las en waarom die zo besloot.",
+      "group": "{name}: {count}",
+      "customer": "Agent {number}: {name}",
+      "of": "{number} van {total}",
+      "previous": "Vorige",
+      "following": "Volgende",
+      "matters": "Wat belangrijk is",
+      "budget": "Betaalt hooguit ongeveer",
+      "steps": {
+        "read": "Las het antwoord",
+        "compared": "Vergeleek de merken",
+        "decided": "Besloot",
+        "next": "En daarna?"
+      },
+      "named": "Het antwoord van {platform} van {day} noemt deze merken, in deze volgorde:",
+      "namedNone": "Het antwoord van {platform} van {day} noemt geen merk.",
+      "unseen": "Niet opgemerkt",
+      "openAnswer": "Bekijk het hele antwoord",
+      "order": "De volgorde komt van wat belangrijk is, hoe de AI over elk merk spreekt en een beetje persoonlijke smaak.",
+      "noneLeft": "Er bleef geen merk over om te vergelijken.",
+      "ruledOut": "Afgevallen: mist iets onmisbaars ({need})",
+      "decided": {
+        "chose": "Koos {brand}.",
+        "asked": "{brand} kwam het dichtst in de buurt, maar er ontbrak iets in het antwoord.",
+        "kept_looking": "{brand} kwam het dichtst in de buurt, maar het was niet genoeg.",
+        "nobody": "Geen merk was goed genoeg."
+      },
+      "whyNot": "Waarom jij niet? {reason}",
+      "next": {
+        "click": "Gaat vanuit het antwoord naar de site van {brand}.",
+        "search": "Zoekt {brand} op in een zoekmachine. Zo’n bezoek is niet te zien als afkomstig van AI.",
+        "ask": "Stelt de AI een nieuwe vraag over {brand}: {need}",
+        "look": "Zoekt verder in een andere bron.",
+        "stop": "Stopt met zoeken."
+      },
+      "note": "Deze agent is verzonnen. Hoeveel die leest en hoe die kiest zijn aannames, geen metingen.",
+      "mofu": {
+        "kept": "Zetten jou op hun shortlist",
+        "others": "Zetten alleen anderen op hun shortlist",
+        "none": "Zetten niemand op hun shortlist",
+        "decided": "Shortlist: {brands}"
+      },
+      "tofu": {
+        "kept": "Onthouden jou",
+        "others": "Onthouden alleen anderen",
+        "none": "Onthouden niemand",
+        "decided": "Onthoudt: {brands}"
+      }
+    },
+    "pickPrompt": "Kies minstens één prompt.",
+    "steps": {
+      "label": "Stappen van de instelling",
+      "prompts": "Kies prompts",
+      "platforms": "Kies AI-platforms",
+      "personas": "Kies persona’s",
+      "start": "Start",
+      "check": "Controleer",
+      "made": "Gemaakt bij de start",
+      "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} other {# prompts}}, telt als {count, number}",
+      "platformCount": "{count, plural, one {# platform} other {# platforms}}",
+      "personaCount": "{count, plural, one {# persona} other {# persona’s}}",
+      "next": "Volgende",
+      "back": "Terug"
+    },
+    "prompts": {
+      "title": "Welke prompts zullen we proberen?",
+      "help": "Ze komen uit de prompts die u volgt.",
+      "topic": "Per onderwerp",
+      "topicHint": "Haalt de prompts van een onderwerp op",
+      "own": "Al mijn prompts",
+      "ownHint": "Zoeken, filteren, één voor één kiezen",
+      "missed": "Wat u mist",
+      "missedHint": "Een concurrent staat erin, u niet",
+      "suggested": "Voor u gekozen",
+      "suggestedHint": "Met basis, dicht bij een aankoop",
+      "picked": "{count} gekozen, maximaal {limit} per simulatie",
+      "pickedMonth": "{count} gekozen, nog {limit} over",
+      "first": "We hebben de {count} belangrijkste van {total} aangevinkt.",
+      "all": "Alles selecteren",
+      "clear": "Wissen",
+      "pickTopic": "Kies een onderwerp.",
+      "noTopics": "Uw prompts hebben nog geen onderwerpen.",
+      "none": "Geen prompts met deze filters.",
+      "noneMissed": "Goed nieuws: er is geen prompt waarbij alleen een concurrent wordt genoemd.",
+      "more": "Meer tonen",
+      "fill": "Tot {limit} kiezen",
+      "again": "{count, plural, one {# daarvan is al gesimuleerd.} other {# daarvan zijn al gesimuleerd.}}",
+      "show": {
+        "label": "Al gesimuleerd of niet",
+        "all": "Alle",
+        "notDone": "Niet gedaan",
+        "done": "Gedaan"
+      },
+      "doneOn": "Gedaan, {date}",
+      "countries": {
+        "home": "Sommige prompts worden in meerdere landen gevolgd. We vinken alleen uw hoofdland aan: {country}.",
+        "first": "Sommige prompts worden in meerdere landen gevolgd. We vinken er één aan: uw hoofdland, of anders het eerste.",
+        "counts": "Vink de andere zelf aan. Elk land telt als 1.",
+        "label": "Landen voor: {prompt}",
+        "main": "Hoofdland",
+        "uses": "Prompts: {prompts}. Eén keer per land geteld: {count}."
+      }
+    },
+    "personas": {
+      "title": "Welke persona’s moeten de antwoorden lezen?",
+      "help": "Een persona is een type klant van u. Daaruit worden agents gemaakt.",
+      "first": "Bij de start maken we uw persona’s op basis van deze prompts. Niemand is een echte persoon. Daarna kunt u ze wijzigen en kiezen wie leest.",
+      "search": "Persona’s zoeken",
+      "picked": "{count} van {total} persona’s gekozen",
+      "only": "Alleen {topic}",
+      "others": "Onderwerpen zonder eigen persona’s",
+      "every": "Alle onderwerpen",
+      "none": "Geen persona gevonden.",
+      "needOne": "Kies minstens één persona.",
+      "needTopic": "Kies minstens één persona voor {topic}."
+    },
+    "check": {
+      "title": "Controleer en start",
+      "help": "Er loopt niets totdat u start.",
+      "change": "Wijzigen",
+      "changeOne": "Wijzigen: {name}",
+      "andMore": "{names} en nog {count}",
+      "agents": "Hoeveel agents moeten er lezen?",
+      "agentsLabel": "Wat een agent is",
+      "agentsHelp": "Een agent is één klant die uit uw persona is gemaakt. Dezelfde persona wordt veel agents, elk met een iets ander budget en geduld.",
+      "agentCount": "{count, number} agents",
+      "usual": "Genoeg voor een duidelijk resultaat",
+      "locked": "Nog niet beschikbaar. Toont kleine groepen in meer detail.",
+      "countryCount": "{country} ({count})"
+    },
+    "history": {
+      "title": "Gesimuleerde prompts",
+      "help": "Het percentage is het gemiddelde van de AI-platforms in de laatste simulatie. Klik op een rij voor details; met pijl omhoog en omlaag gaat u naar een andere rij.",
+      "topics": "Alle onderwerpen",
+      "count": "{count, plural, one {# prompt gesimuleerd} other {# prompts gesimuleerd}}",
+      "again": "Herhalen",
+      "againPicked": "Gekozen prompts herhalen",
+      "againOne": "Herhalen: {name}",
+      "pick": "Kiezen: {name}",
+      "times": "{count} keer",
+      "dates": "Gesimuleerd op {dates}",
+      "gone": "U volgt deze prompt niet meer, dus herhalen kan niet.",
+      "download": "Downloaden",
+      "list": "Lijst (PDF)",
+      "listHint": "Klaar om te delen.",
+      "table": "Tabel (Excel)",
+      "tableHint": "Een rij per prompt en AI-platform.",
+      "countBoth": "{count, plural, one {# prompt gesimuleerd} other {# prompts gesimuleerd}}, {rest} nog niet",
+      "rest": "Overige bekijken",
+      "goneHere": "U volgt deze prompt niet meer in dit land, dus daar herhalen kan niet."
+    },
+    "jobs": {
+      "title": "Doe dit eerst",
+      "help": "Op volgorde van het waarschijnlijke effect in de simulatie. Het effect geldt alleen als de antwoorden dit overnemen en de AI u aanbeveelt. Dat kunnen we niet beloven.",
+      "unsaid": "Dit zeggen de antwoorden niet over u: {needs}",
+      "unmet": "Volgens de antwoorden schiet u tekort op: {needs}",
+      "check": "Controleer of deze pagina het duidelijk zegt.",
+      "noPage": "De antwoorden gebruiken hier geen pagina van u. Controleer de pagina die het best bij deze prompt past.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Effect: groot",
+        "medium": "Effect: gemiddeld",
+        "low": "Effect: klein"
+      },
+      "page": {
+        "missing": "Niet op deze pagina: {needs}. Voeg het toe, mits het klopt.",
+        "no": "Volgens deze pagina hebt u dit niet: {needs}.",
+        "unsure": "We weten niet zeker of deze pagina het zegt: {needs}. Kijk zelf.",
+        "yes": "Staat al op deze pagina: {needs}. Maak het makkelijker te vinden."
+      },
+      "verbs": {
+        "add": "Toevoegen",
+        "clear": "Verduidelijken",
+        "check": "Controleren",
+        "write": "Schrijven",
+        "list": "Zorg voor vermelding"
+      },
+      "failed": "De suggesties voor artikelen en sites kunnen nu niet worden gelezen.",
+      "empty": "Uit deze simulatie kwamen geen suggesties.",
+      "articleHelp": "Voor prompts die u niet noemen en waar geen pagina van u bij past. Eén artikel per onderwerp.",
+      "siteHelp": "Sites die AI-antwoorden de laatste 30 dagen als bron gebruikten, bij prompts die u niet noemen.",
+      "looked": "Voor artikelen en sites bekeken we {count, plural, one {de # prompt} other {de # prompts}} waarin u op de meeste AI-platforms ontbreekt. Nog {left, plural, one {# prompt noemt} other {# prompts noemen}} u niet."
+    },
+    "compare": {
+      "start": "Vergelijk met de vorige",
+      "stop": "Stop met vergelijken",
+      "with": "Vergeleken met {day}.",
+      "withSeveral": "Elke prompt wordt vergeleken met zijn eigen laatste resultaat, van {from} tot {to}.",
+      "since": "sinds {day}",
+      "same": "Ongewijzigd",
+      "counts": "Gestegen: {up}. Gedaald: {down}. Ongewijzigd: {same}. Onduidelijk: {unclear}.",
+      "left": "Niet vergeleken: {count}. Ze waren nog niet eerder gesimuleerd, of hun persona’s of onze regels zijn sindsdien veranderd.",
+      "platforms": "Niet vergeleken: {count}. Gelezen in maar een van de twee simulaties: {platforms}. Andere AI-antwoorden geven andere prijzen, en daaruit komen de budgetten van je persona’s.",
+      "unclear": "Onduidelijk",
+      "help": "Dezelfde persona’s lezen de AI-antwoorden van beide datums. Een verschil telt vanaf 5 punten, en alleen als de twee waarschijnlijke bereiken los van elkaar liggen.",
+      "models": "Niet vergeleken: {count}. De vorige keer las een ander AI-model de antwoorden."
+    },
+    "answerPath": {
+      "title": "De weg naar de antwoorden",
+      "open": "Bekijk de weg",
+      "openOne": "Bekijk de weg: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {noemt} other {noemen}} u hier niet.",
+        "passing": "{platforms} {count, plural, one {noemt} other {noemen}} u alleen terloops.",
+        "next": "Hieronder ziet u wat mensen daarna vragen, waar AI naar zocht en wat u kunt doen."
+      },
+      "nothing": "Elk gekozen AI-platform zegt hier meer dan alleen uw naam.",
+      "nothingNext": "Op dit scherm hoeft u niets te doen. Kies een andere Prompt.",
+      "card": {
+        "questions": "Wat mensen daarna vragen",
+        "questionsCount": "{count, plural, one {# vraag} other {# vragen}}",
+        "questionsPresent": "{count, plural, one {# vraag} other {# vragen}}. U volgt er {tracked} en staat bij {present} in de antwoorden.",
+        "searches": "Zoekopdrachten van AI die niet op uw pagina’s staan",
+        "searchesOf": "{count} van {total}",
+        "move": "Aanbevolen stap"
+      },
+      "rival": "Meest genoemde concurrent: {name}",
+      "questions": {
+        "title": "1. Wat vragen mensen daarna?",
+        "help": "De vragen die ChatGPT de afgelopen 30 dagen onder zijn antwoorden voorstelde, en die uit ‘Mensen vragen ook’ van Google waar we ze lezen. Andere platforms delen die van hen niet. U staat erin als een antwoord u noemt of uw site citeert.",
+        "none": "We kennen hier nog geen volgende vragen.",
+        "answers": "{count, plural, one {# antwoord} other {# antwoorden}} in de afgelopen 7 dagen",
+        "untracked": "U volgt deze vraag niet, dus we hebben de antwoorden nog niet bekeken.",
+        "first": "De eerste antwoorden komen vannacht.",
+        "waiting": "Uw abonnement is vol. Het begint zodra u ruimte maakt.",
+        "noAnswers": "Geen antwoorden in de afgelopen 7 dagen.",
+        "present": "U staat erin: {present} van {total}",
+        "absent": "U staat er niet in",
+        "tracked": "Gevolgd",
+        "waitingChip": "Wacht",
+        "track": "Volgen",
+        "trackOne": "Volgen: {question}",
+        "failed": "Deze vraag kon niet worden gevolgd. Probeer het opnieuw."
+      },
+      "searches": {
+        "title": "2. Waar zocht AI naar?",
+        "help": "De zoekopdrachten van ChatGPT zelf tijdens het schrijven van de antwoorden in de afgelopen 30 dagen (fan-outs). Andere platforms delen die van hen niet. We zoeken de woorden ervan op de pagina’s die de Site-audit heeft gecontroleerd.",
+        "none": "ChatGPT deelde hier de afgelopen 30 dagen geen zoekopdrachten.",
+        "count": "Gezocht in {count, plural, one {# antwoord} other {# antwoorden}}",
+        "checked": "Gezocht op {count, plural, one {de # pagina} other {de # pagina’s}} die de Site-audit heeft gecontroleerd. Controleer meer pagina’s om meer te weten.",
+        "unchecked": "De Site-audit heeft uw pagina’s nog niet gecontroleerd, dus we kunnen niet zeggen wat er op uw site staat.",
+        "place": {
+          "here": "Komt voor op deze pagina",
+          "elsewhere": "Komt voor op een andere pagina",
+          "absent": "Niet op de gecontroleerde pagina’s",
+          "unchecked": "Niet gecontroleerd"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Vul uw pagina aan",
+          "hint": "Toevoegen aan een bestaande pagina"
+        },
+        "article": {
+          "title": "Schrijf één artikel",
+          "hint": "Eén tekst voor het hele onderwerp"
+        },
+        "sources": {
+          "title": "Sta op de sites die AI leest",
+          "hint": "Forums, blogs en media"
+        }
+      },
+      "move": {
+        "title": "3. Uw volgende stap",
+        "suggested": "Aanbevolen",
+        "unknown": "Wat we weten wijst niet duidelijk naar een van deze stappen. U kunt ze alle drie bekijken."
+      },
+      "reason": {
+        "pageCited": "AI gebruikt hier al een pagina van u. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} weten we niet of die erop staat.",
+        "pageFits": "U hebt een pagina die bij deze Prompt past. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} van AI weten we niet of die erop staat.",
+        "article": "Van {count, plural, one {de # pagina} other {de # pagina’s}} die we van uw site kennen, past er geen bij deze Prompt.",
+        "sources": "{share} van de sites die deze antwoorden citeren zijn forums, blogs, media en dergelijke.",
+        "pageRead": "We hebben deze pagina gelezen. {count, plural, one {# ding waar klanten naar zoeken staat} other {# dingen waar klanten naar zoeken staan}} er niet op."
+      },
+      "page": {
+        "add": "Voeg dit toe aan deze pagina:",
+        "unchecked": "De Site-audit heeft deze pagina niet gecontroleerd. Kijk eerst wat er al op staat.",
+        "none": "We vonden geen pagina van u die bij deze Prompt past.",
+        "read": "We hebben deze pagina gelezen:"
+      },
+      "article": {
+        "topic": "Eén artikel kan de {count} Prompts beantwoorden die u in dit onderwerp volgt. Schrijf er niet één per vraag.",
+        "one": "Eén artikel kan dit allemaal beantwoorden. Schrijf er niet één per vraag.",
+        "links": "Waar moet het artikel naartoe leiden?",
+        "reader": {
+          "learning": "Oriënteert zich nog",
+          "comparing": "Vergelijkt",
+          "ready": "Klaar om te kopen"
+        }
+      },
+      "contents": {
+        "sections": "Secties",
+        "sectionsHelp": "Dit zijn de letterlijke zoekopdrachten van AI. Maak van elk een kop die een mens zou lezen.",
+        "faq": "Vragen en antwoorden",
+        "faqHelp": "Wat mensen daarna vragen. Beantwoord elke vraag in een paar zinnen.",
+        "none": "Voor zover we weten hoeft er niets bij.",
+        "missing": "Niet op deze pagina",
+        "missingHelp": "Waar klanten naar zoeken en wat de pagina niet zegt. Voeg alleen toe wat klopt."
+      },
+      "draft": {
+        "page": "Concept voorbereiden",
+        "article": "Artikel voorbereiden",
+        "note": "Het opent in de Editor. Er wordt niets gepubliceerd voordat u het leest en goedkeurt."
+      },
+      "sources": {
+        "lead": "De sites van dit type die deze antwoorden het vaakst citeren:",
+        "count": "geciteerd in {count, plural, one {# antwoord} other {# antwoorden}}",
+        "named": "U wordt genoemd in {count} van {total}",
+        "unnamed": "Deze antwoorden noemen u niet",
+        "none": "Deze antwoorden citeren geen forum, blog of medium dat wij kennen.",
+        "what": "Wat kunt u doen?",
+        "blogs": "Vraag blogs en media om uw aanbod te proberen of u in hun gidsen op te nemen.",
+        "forums": "Schrijf op forums onder uw eigen naam, en alleen waar uw antwoord echt helpt.",
+        "note": "De outreachlijst bevat de geciteerde pagina’s van deze sites. U schrijft ze zelf aan.",
+        "open": "Lijst openen"
+      },
+      "after": {
+        "title": "4. Na publicatie",
+        "measured": "De Prompts die u volgt worden gewoon gesteld als voorheen. Hier ziet u of de antwoorden u gaan noemen.",
+        "again": "Voer de simulatie desgewenst opnieuw uit: dezelfde agents lezen de nieuwe antwoorden.",
+        "note": "AI schrijft de antwoorden. Deze hiaten dichten is geen belofte dat u erin komt."
+      },
+      "file": {
+        "button": "Downloaden",
+        "table": "Tabel (Excel)",
+        "tableHint": "Vragen, zoekopdrachten, pagina’s en sites in één lijst.",
+        "sheet": "Weg naar de antwoorden",
+        "untracked": "Niet gevolgd",
+        "types": {
+          "question": "Volgende vraag",
+          "search": "Zoekopdracht van AI",
+          "page": "Aan te vullen pagina",
+          "link": "Link vanuit het artikel",
+          "source": "Door AI geciteerde site"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Type",
+          "text": "Tekst",
+          "standing": "Uw positie",
+          "detail": "Details"
+        }
+      },
+      "map": "Bekijk op de kaart"
+    },
+    "journey": {
+      "title": "De zoektocht",
+      "help": "De vragen komen van twee plekken: de vragen die ChatGPT onder zijn antwoorden voorstelt en die uit ‘Mensen vragen ook’ van Google waar we ze lezen. Wij delen ze in stappen in, naar de fase van de prompt of de woorden van de vraag; zegt dat niets, dan staat de vraag onder Vergelijken. Niet iedereen vraagt in deze volgorde.",
+      "none": "We kennen nog geen volgende vragen voor deze prompt. Ze verschijnen zodra ChatGPT er onder zijn antwoorden voorstelt.",
+      "failed": "De kaart kon niet worden geladen.",
+      "main": "Hoofdprompt",
+      "present": "U staat in {count} van {total} antwoorden van de afgelopen 7 dagen",
+      "of": "{count} / {total}",
+      "planFew": "U staat hier in {present} van {total} antwoorden.",
+      "all": "Alles selecteren",
+      "clear": "Selectie wissen",
+      "pick": "Selecteren: {question}",
+      "simulate": "Simuleren",
+      "cancel": "Annuleren",
+      "behindHere": "Hier loopt u het meest achter",
+      "stepEmpty": "Geen vragen bekend.",
+      "stepUnknown": "We hebben voor deze stap nog geen antwoorden gezien.",
+      "filteredOut": "Geen vragen in dit filter.",
+      "filters": {
+        "all": "Alle",
+        "behind": "Waar ik achterloop",
+        "untracked": "Niet gevolgd"
+      },
+      "steps": {
+        "learn": "Leren",
+        "compare": "Vergelijken",
+        "choose": "Kiezen"
+      },
+      "stepHints": {
+        "learn": "Probeert het onderwerp te begrijpen",
+        "compare": "Laat opties afvallen",
+        "choose": "Neemt een besluit"
+      },
+      "state": {
+        "strong": "Sterk: {present} / {total}",
+        "few": "Weinig: {present} / {total}",
+        "absent": "U staat er niet in",
+        "unknown": "Nog geen antwoorden",
+        "untracked": "Niet gevolgd",
+        "tracked": "Wacht op antwoorden",
+        "waiting": "Wacht op ruimte",
+        "paused": "Gepauzeerd"
+      },
+      "counts": {
+        "strong": "{count} sterk",
+        "few": "{count} weinig",
+        "absent": "{count} afwezig",
+        "unknown": "{count} onbekend"
+      },
+      "lead": {
+        "label": "Zo tellen we",
+        "help": "Antwoorden van de afgelopen 7 dagen op de platforms die u volgt. U staat erin als een antwoord u noemt of uw site citeert. Sterk: in minstens de helft van de antwoorden. Weinig: in minder. U loopt het meest achter in de stap waar een concurrent de grootste voorsprong in vermeldingen heeft.",
+        "strong": "Vragen waarvan we antwoorden zagen: {count}. In {strong} daarvan staat u sterk.",
+        "noneStrong": "Vragen waarvan we antwoorden zagen: {count}. In geen daarvan staat u sterk.",
+        "unknown": "We hebben nog geen antwoorden op deze vragen gezien.",
+        "few": "Vragen waarin u weinig voorkomt: {count}.",
+        "absent": "Vragen waarin u ontbreekt: {count}.",
+        "behind": "U loopt het meest achter bij ‘{step}’. Daar wordt {rival} het vaakst genoemd.",
+        "notBehind": "U loopt in geen enkele stap met genoeg antwoorden achter.",
+        "tooFew": "Er zijn te weinig antwoorden om te zeggen in welke stap u achterloopt.",
+        "untracked": "Niet gevolgde vragen: {count}."
+      },
+      "agents": {
+        "tofu": "{count} van de 100 agents onthielden u",
+        "mofu": "{count} van de 100 agents zetten u op hun shortlist",
+        "bofu": "{count} van de 100 agents kozen u"
+      },
+      "confirm": "{count, plural, one {# vraag} other {# vragen}} simuleren?",
+      "confirmHelp": "{agents} agents lezen de antwoorden van {platforms}. Dit gebruikt {count, plural, one {# prompt} other {# prompts}}.",
+      "bar": {
+        "live": "Er loopt een simulatie. Als die klaar is, kunt u de volgende starten.",
+        "empty": "Vink vragen aan en volg of simuleer ze dan.",
+        "picked": "{count, plural, one {# vraag} other {# vragen}} geselecteerd.",
+        "uses": "De simulatie gebruikt {count, plural, one {# prompt} other {# prompts}}.",
+        "track": "Vragen die eerst gevolgd moeten worden: {count}."
+      },
+      "averages": {
+        "title": "Zouden ze u kiezen?",
+        "help": "Het gemiddelde van de gesimuleerde vragen per stap, over al hun platforms. Een stap zegt niets over de volgende. Dit is geen verkoopprognose.",
+        "rival": "Sterkste concurrent: {name}, {count}",
+        "questions": "{count, plural, one {# vraag} other {# vragen}}",
+        "none": "Niet gesimuleerd"
+      },
+      "panel": {
+        "source": "Bron: {source}",
+        "previous": "Vorige vraag",
+        "next": "Volgende vraag",
+        "visibility": "Uw zichtbaarheid",
+        "rival": "Meest genoemde concurrent",
+        "site": "Meest geciteerde site",
+        "how": "Hoe komt u erin?",
+        "howHelp": "Zie waar AI naar zocht, wat uw pagina’s missen en wat uw volgende stap is.",
+        "strong": "U staat hier sterk. Houd de informatie op uw pagina actueel.",
+        "notSimulated": "Deze vraag is niet gesimuleerd."
+      },
+      "file": {
+        "hint": "Elke vraag met stap, bron en cijfers.",
+        "sheet": "Reiskaart",
+        "prompt": "Hoofdprompt",
+        "step": "Stap",
+        "question": "Vraag",
+        "source": "Bron",
+        "state": "Uw positie",
+        "rival": "Meest genoemde concurrent",
+        "rivalAnswers": "Antwoorden van de concurrent",
+        "site": "Meest geciteerde site",
+        "agents": "U, van 100 agents",
+        "agentsRival": "Sterkste concurrent, van 100 agents"
+      }
+    },
+    "allowance": {
+      "line": "{used, number} van {limit, number} prompts gebruikt deze maand, nog {left, number} over.",
+      "label": "Hoe prompts worden geteld",
+      "help": "Een prompt die één keer wordt gesimuleerd telt als één, op hoeveel AI-platforms ook. In twee landen telt hij als twee. Een prompt zonder resultaat telt niet. Al uw merken delen het aantal.",
+      "over": "U hebt {count, number} prompts gekozen en nog {left, number} over. Kies er minder of vraag ons om meer.",
+      "used": "U hebt alle {limit, number} prompts van deze maand gebruikt. De telling begint opnieuw op {date}. Hebt u er nu meer nodig, schrijf ons dan.",
+      "none": "Uw werkruimte heeft nog geen prompts om te simuleren. Schrijf ons om ze te krijgen.",
+      "lineOnce": "{used, number} van {limit, number} prompts gebruikt, nog {left, number} over.",
+      "until": "Open tot {date}.",
+      "once": "Het aantal krijgt u één keer; de telling begint niet opnieuw.",
+      "usedOnce": "U hebt alle {limit, number} prompts gebruikt. Hebt u er meer nodig, schrijf ons dan.",
+      "again": "De telling begint opnieuw op {date}."
+    },
+    "reader": {
+      "title": "Welk model moet de antwoorden lezen?",
+      "help": "Het model leest de AI-antwoorden en je pagina's en maakt nieuwe persona's. Bij elk model bepalen dezelfde regels wie de agents kiezen.",
+      "ours": "Het model van Ansvisor",
+      "oursHelp": "Klaar voor gebruik, niets in te stellen.",
+      "own": "Je eigen sleutel",
+      "ownHelp": "Jij kiest het model en het wordt via je eigen account afgerekend.",
+      "provider": "Kies je aanbieder",
+      "key": "Sleutel",
+      "keyEnds": "Eindigt op {last4}",
+      "works": "Werkt",
+      "broken": "Werkt niet",
+      "unchecked": "Nog niet gecontroleerd",
+      "recheck": "Controleren",
+      "replace": "Vervangen",
+      "keyLabel": "Je API-sleutel van {provider}",
+      "keyHelp": "Wordt versleuteld opgeslagen. Daarna kan niemand hem lezen.",
+      "keyShared": "Chat gebruikt deze sleutel ook; de nieuwe vervangt hem daar ook.",
+      "model": "Model",
+      "cheaper": "Goedkoper",
+      "careful": "Leest het zorgvuldigst",
+      "apart": "Resultaten die door verschillende modellen zijn gelezen, worden niet met elkaar vergeleken.",
+      "limit": "Maandelijkse bestedingslimiet",
+      "limitHelp": "Bij de limiet stopt een simulatie en krijgen je beheerders bericht.",
+      "spent": "Deze maand: ongeveer {amount}.",
+      "same": "Je aantal prompts blijft gelijk",
+      "sameText": "Ook je eigen sleutel gebruikt dezelfde prompts, geen extra.",
+      "back": "Terug naar de simulatie",
+      "adminOnly": "Alleen beheerders kunnen dit wijzigen.",
+      "connect": "Verbinden en controleren",
+      "connecting": "Controleren…",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "saved": "Opgeslagen.",
+      "saveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
+      "checkFields": "Er ontbreekt iets of er staat een typefout. Controleer de sleutel en de velden.",
+      "underCent": "minder dan {amount}",
+      "try": {
+        "with": "Gelezen door {model}, met je eigen sleutel.",
+        "change": "Wijzigen",
+        "title": "Probeer eerst 1 prompt",
+        "text": "Dit gebruikt 1 van je prompts. Bekijk wat het op je account heeft verbruikt en start daarna de rest samen.",
+        "done": "1 prompt geprobeerd",
+        "see": "Resultaat bekijken",
+        "spent": "Van je account",
+        "answers": "Gelezen antwoorden",
+        "tokens": "Gebruikte tokens",
+        "rest": "De overige prompts ({count, number}) kosten naar schatting {from} tot {to}.",
+        "all": "Deze prompts ({count, number}) kosten op je account naar schatting {from} tot {to}.",
+        "estimate": "Geschat op basis van het verbruik van de laatste simulatie. Het exacte bedrag staat op de factuur van je AI-aanbieder.",
+        "free": "Dit kost op je account naar verwachting bijna niets.",
+        "freeText": "Dit model heeft deze antwoorden al gelezen en niets wordt twee keer gelezen.",
+        "over": "Je limiet van {limit} kan worden overschreden. Bij de limiet stopt de simulatie.",
+        "broken": "Je sleutel werkt niet",
+        "brokenText": "We stappen nooit uit onszelf over op het model van Ansvisor.",
+        "fix": "Sleutel herstellen",
+        "uses": "De proef gebruikt 1 van je prompts, allemaal samen {count, number}.",
+        "usesRest": "De rest gebruikt {count, number} van je prompts.",
+        "start": "1 prompt proberen",
+        "startRest": "Overige {count, number} starten"
+      }
+    },
+    "closed": {
+      "not_open": {
+        "text": "Het staat nog niet open voor uw account. Schrijf ons, dan zetten we het open.",
+        "askAdmin": "Het staat nog niet open voor uw account. Vraag een beheerder of manager om ons te schrijven."
+      },
+      "free_ended": {
+        "text": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement.",
+        "askAdmin": "Uw gratis dagen zijn voorbij. Uw resultaten blijven bewaard. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement. Vraag een beheerder of manager om ons te schrijven."
+      },
+      "used_up": {
+        "title": "U hebt uw {limit, number} gratis prompts gebruikt.",
+        "text": "Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement."
+      },
+      "askTitle": "Klantsimulatie openzetten",
+      "askText": "Laat weten hoeveel prompts u wilt simuleren. We antwoorden op het e-mailadres waarmee u inlogt.",
+      "no_plan": {
+        "title": "Voor een simulatie is een actief abonnement nodig.",
+        "text": "Kies een abonnement om er een te starten. Resultaten die u al hebt, blijven hier om te lezen en te downloaden."
+      }
+    },
+    "sides": {
+      "label": "Wie beslist?",
+      "people": "Mensen",
+      "agents": "AI-agents"
+    },
+    "aiAgents": {
+      "subtitle": "Geef een taak en laat AI-agents zoeken en kiezen. Zie waarom ze u kiezen, of waarom niet.",
+      "allowance": "Een taak voor AI-agents telt ook als één prompt.",
+      "steps": {
+        "pick": "Kies prompts",
+        "tasks": "Controleer de taken",
+        "behaviours": "Kies agents"
+      },
+      "pick": {
+        "title": "Wat moet de agent doen?",
+        "help": "Kies uit de prompts die u volgt, of schrijf de taak zelf.",
+        "own": "Uit mijn prompts",
+        "ownHint": "De prompts die u volgt",
+        "write": "Ik schrijf zelf",
+        "writeHint": "Wat zou een klant tegen zijn agent zeggen?",
+        "task": "Taak",
+        "taskPlaceholder": "Bijvoorbeeld: Zoek waterdichte winterlaarzen om in de sneeuw te wandelen en bestel ze.",
+        "inform": "Hier koopt niemand: we kijken welke site de bron wordt.",
+        "writeFirst": "Schrijf eerst de taak."
+      },
+      "tasks": {
+        "title": "Moet de agent dit doen?",
+        "help": "Elke prompt wordt een taak. Pas de woorden aan als u wilt.",
+        "helpWritten": "Geef aan hoever de agent moet gaan en wat zijn voorwaarden zijn.",
+        "count": "{count, plural, one {# taak} other {# taken}}",
+        "writing": "Uw prompts worden omgezet in taken…",
+        "notWorded": "Sommige prompts konden niet worden omgezet en worden gebruikt zoals ze zijn. U kunt de woorden aanpassen.",
+        "empty": "Geen enkele taak mag leeg zijn.",
+        "wrongNumber": "Vul getallen boven nul in, en hoogstens 365 dagen.",
+        "question": "Vraag",
+        "taskOf": "Taak voor: {prompt}",
+        "informTitle": "Bij een vraag zoekt de agent en schrijft hij een antwoord",
+        "informHelp": "U ziet welke sites hij las en wie zijn bron werd.",
+        "aim": "Hoever moet hij gaan?",
+        "aimOthers": "Hoever moet hij gaan bij de andere taken?",
+        "aims": {
+          "find": "Opties zoeken",
+          "findHint": "Vergelijkt en noemt de beste",
+          "buy": "Kiezen waar te kopen",
+          "buyHint": "Stopt vóór de bestelling",
+          "book": "Kiezen waar te boeken",
+          "bookHint": "Stopt vóór de boeking",
+          "offer": "Kiezen wie om een offerte te vragen",
+          "offerHint": "Stopt voordat het formulier weggaat",
+          "answer": "Alleen uitzoeken",
+          "answerHint": "Zoekt en schrijft een antwoord"
+        },
+        "conditions": "Voorwaarden",
+        "conditionsHelp": "Niet verplicht. Ze gelden voor alle taken die geen vraag zijn.",
+        "budget": "Budget, hoogstens ({currency})",
+        "days": "Tijd, hoogstens (dagen)",
+        "place": "Plaats",
+        "placePlaceholder": "Stad of wijk"
+      },
+      "behaviours": {
+        "title": "Welke agents moeten het proberen?",
+        "help": "Kies kant-en-klare agents of maak uw eigen.",
+        "count": "{count, plural, one {# agent} other {# agents}}",
+        "askTitle": "Wie moet het antwoord zoeken?",
+        "askHelp": "Bij een vraag kiezen de agents geen bedrijf. Ze gebruiken de sites die ze lezen als bron.",
+        "chooseTitle": "Wie moet kiezen?",
+        "split": "Gekozen: {count, number}. {tries, number} pogingen per taak, elk ongeveer {each, number}.",
+        "yours": "Van u",
+        "create": "Nieuwe agent maken",
+        "full": "U hebt {most, number} eigen agents, het maximum per merk. Verwijder er een om een nieuwe te maken.",
+        "shuffled": "De volgorde van de bedrijven verschilt per poging, dus het resultaat hangt niet af van één volgorde.",
+        "removeText": "Hij is er niet meer bij nieuwe simulaties. Bestaande resultaten blijven zoals ze zijn.",
+        "notRemoved": "Verwijderen lukte niet. Probeer het opnieuw.",
+        "needOne": "Kies minstens één agent.",
+        "ready": {
+          "cheapest": "Zoekt de goedkoopste",
+          "cheapestHint": "Neemt de goedkoopste die aan de voorwaarden voldoet.",
+          "fastest": "Wil het snel",
+          "fastestHint": "Kiest het bedrijf dat het snelst levert.",
+          "fastestBook": "Wil de vroegste afspraak",
+          "fastestBookHint": "Kiest wie het eerst een vrije dag heeft.",
+          "features": "Vergelijkt kenmerken",
+          "featuresHint": "Geeft de voorkeur aan pagina’s met details.",
+          "trust": "Zoekt vertrouwen",
+          "trustHint": "Kijkt naar beoordelingen en reviews.",
+          "balanced": "Weegt prijs en kwaliteit af",
+          "balancedHint": "Niet de goedkoopste of de beste, maar de beste balans.",
+          "returns": "Let op retour en garantie",
+          "returnsHint": "Vraagt wat er gebeurt als het misgaat.",
+          "returnsBook": "Let op de garantie",
+          "returnsBookHint": "Vraagt wat er gebeurt als het misgaat.",
+          "first": "Neemt de eerste die past",
+          "firstHint": "Vergelijkt niet, beslist snel.",
+          "strict": "Streng op voorwaarden",
+          "strictHint": "Laat een bedrijf vallen dat hij niet kan controleren.",
+          "short": "Wil een kort antwoord",
+          "shortHint": "Zoekt het antwoord in de eerste regels.",
+          "steps": "Wil het stap voor stap",
+          "stepsHint": "Kiest wie het op volgorde uitlegt.",
+          "expert": "Wil een deskundige bron",
+          "expertHint": "Kiest wie vermeldt wie het schreef.",
+          "visual": "Wil beeld of video",
+          "visualHint": "Kiest wie het laat zien."
+        },
+        "new": "Nieuwe agent",
+        "name": "Naam",
+        "namePlaceholder": "Bijvoorbeeld: Cadeaukoper",
+        "looksTitle": "Waar moet hij op letten?",
+        "looksHelp": "Hoogstens {most, number}. Wat u het eerst kiest, telt het zwaarst.",
+        "looks": {
+          "price": "Prijs",
+          "speed": "Snelheid",
+          "features": "Kenmerken",
+          "rating": "Beoordelingen en reviews",
+          "returns": "Retour en garantie"
+        },
+        "decidesTitle": "Hoe moet hij beslissen?",
+        "decides": {
+          "first": "Neemt de eerste die past",
+          "firstHint": "Beslist zonder alles te zien",
+          "compare": "Vergelijkt alles",
+          "compareHint": "Leest elk bedrijf dat hij vond",
+          "strict": "Laat vallen wat hij niet kan controleren",
+          "strictHint": "Haakt af als de pagina het niet zegt"
+        },
+        "wish": "Wil hij nog iets anders?",
+        "wishPlaceholder": "Bijvoorbeeld: Lokaal gemaakt",
+        "kept": "Na het opslaan kunt u hem ook in latere simulaties gebruiken.",
+        "incomplete": "Geef een naam en kies waar hij op let.",
+        "notSaved": "Opslaan lukte niet. Probeer het opnieuw."
+      },
+      "check": {
+        "tasks": "Taken",
+        "agents": "Agents",
+        "budget": "Hoogstens {amount} {currency}",
+        "days": "{days, plural, one {Binnen # dag} other {Binnen # dagen}}",
+        "summary": "{count, plural, one {# taak} other {# taken}}, elk {tries, number} pogingen. Gebruikt {count, plural, one {# prompt} other {# prompts}} van uw tegoed.",
+        "stops": "Hij stopt vóór de laatste stap",
+        "stopsHelp": "De agents kopen niets, versturen geen formulier en openen geen account.",
+        "honest": "Dit zijn testagents die zoeken zoals ChatGPT of Gemini. Het zijn niet die agents zelf."
+      },
+      "startFailed": {
+        "search": "AI-agents hebben een webzoekfunctie nodig, en op deze server is er geen ingesteld.",
+        "daily_limit": "Te veel taken bleven de laatste 24 uur zonder resultaat. Probeer het morgen opnieuw.",
+        "invalid": "Een gekozen prompt of agent bestaat niet meer. Herlaad de pagina en kies opnieuw.",
+        "monthly_limit": "Te veel taken bleven de laatste 30 dagen zonder resultaat. U kunt weer starten zodra de oudere 30 dagen oud zijn.",
+        "paused": "Te veel taken bleven de laatste 30 dagen zonder resultaat. U kunt weer starten op {date}."
+      },
+      "run": {
+        "done": "{count, plural, one {De laatste simulatie is klaar: # taak.} other {De laatste simulatie is klaar: # taken.}}",
+        "progress": "{done, number} van {total, number} taken klaar",
+        "searching": "De agents zoeken en lezen pagina’s…",
+        "failed": {
+          "search": "Geen enkele zoekopdracht gaf een resultaat. Probeer het over een paar minuten opnieuw of verwoord de taak anders.",
+          "provider": "De pagina’s konden niet worden gelezen. Probeer het over een paar minuten opnieuw.",
+          "stopped": "Hij is halverwege gestopt. Start hem opnieuw.",
+          "failed": "Er ging iets mis. Start hem opnieuw."
+        }
+      },
+      "results": {
+        "empty": "Nog geen resultaten. Start een simulatie om te zien wie de AI-agents kiezen.",
+        "which": "Simulatie",
+        "noResult": "Geen resultaat",
+        "notCounted": "Er is niets van uw tegoed afgegaan.",
+        "reasons": {
+          "no_results": "De zoekopdrachten vonden geen pagina voor deze taak.",
+          "no_offer": "Er is geen pagina gevonden die dit verkoopt of aanbiedt.",
+          "no_answer": "Er is geen pagina gevonden die dit beantwoordt."
+        },
+        "choose": {
+          "title": "Wie hebben ze gekozen?",
+          "headline": "U bent gekozen in {count, number} van de {tries, number} pogingen.",
+          "none": "U bent in geen van de {tries, number} pogingen gekozen.",
+          "nobody": "Niemand gekozen",
+          "by": "Welke agents kozen u?",
+          "own": "U: {count, number} van {tries, number}",
+          "nextTitle": "Wat doen mensen met dezelfde prompts?",
+          "next": "Mensen lezen het AI-antwoord en kiezen. Agents openen uw pagina en controleren de voorwaarden.",
+          "look": "Bekijk mensen"
+        },
+        "inform": {
+          "title": "Waar kan het verkeer heen gaan?",
+          "headline": "U was de bron in {count, number} van de {tries, number} pogingen.",
+          "none": "U was in geen van de {tries, number} pogingen de bron.",
+          "nobody": "Geen bron",
+          "by": "Welke agents gebruikten u als bron?",
+          "own": "U: {count, number} van {tries, number}",
+          "nextTitle": "Hoeveel mensen kwamen er echt?",
+          "next": "AI-verkeer toont de bezoeken die via AI op uw site kwamen.",
+          "look": "Bekijk verkeer",
+          "note": "Elke poging telt de ene site die het meest is gebruikt. Dit is geen aantal bezoeken: toonde Google een AI-samenvatting, dan werd maar bij 1% van de bezoeken op een link daarin geklikt (Pew, VS, maart 2025)."
+        },
+        "types": {
+          "own": "Uw site",
+          "rival": "Concurrent",
+          "company": "Bedrijf",
+          "guide": "Gids",
+          "video": "Video",
+          "forum": "Forum",
+          "list": "Lijst",
+          "other": "Andere site"
+        },
+        "names": {
+          "title": "Wiens naam blijft hangen?",
+          "help": "De meeste mensen lezen het antwoord en klikken op geen enkele link. Wat blijft hangen is de naam erin.",
+          "headline": "{count, number} van de 100 antwoorden noemen u. {recommended, number} daarvan raden u aan.",
+          "none": "Geen enkel antwoord noemt u.",
+          "recommended": "Aangeraden",
+          "named": "Genoemd",
+          "link": "Alleen een link",
+          "linkOnly": "{count, plural, one {# antwoord gebruikte uw pagina maar schreef uw naam niet. Lezers merken u misschien niet op.} other {# antwoorden gebruikten uw pagina maar schreven uw naam niet. Lezers merken u misschien niet op.}}"
+        },
+        "later": {
+          "title": "Zoeken ze u later op?",
+          "intro": "Sommigen wel. Verkeer kan komen van een latere zoekopdracht naar uw naam, niet van het antwoord. Per 1.000 lezers van een antwoord:",
+          "recommended": "Een merk dat wordt aangeraden",
+          "named": "Een merk dat alleen wordt genoemd",
+          "searched": "Meer zoeken de naam",
+          "visited": "Meer bezoeken de site",
+          "note": "Dit zijn gemiddelden uit een onderzoek van 2026 in twee Engelstalige markten, niet uw resultaat. Het kijkt naar de 7 dagen na het antwoord en is nog niet door andere onderzoekers beoordeeld.",
+          "check": "Gebeurt dit bij u? Bekijk in Search Console de zoekopdrachten naar uw naam.",
+          "study": "Bekijk onderzoek"
+        },
+        "way": {
+          "title": "Waar viel u af?",
+          "help": "Hoeveel pogingen er na elke stap over waren.",
+          "all": "Alle pogingen",
+          "steps": {
+            "both": {
+              "search": "Vond u",
+              "page": "Opende uw pagina"
+            },
+            "choose": {
+              "conditions": "Vond wat werd gevraagd",
+              "choice": "Koos u"
+            },
+            "inform": {
+              "conditions": "Vond het antwoord",
+              "choice": "Gebruikte u het meest"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {In # poging toonde de zoekopdracht u niet.} other {In # pogingen toonde de zoekopdracht u niet.}}",
+              "page": "{count, plural, one {In # poging werd uw pagina niet geopend.} other {In # pogingen werd uw pagina niet geopend.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {In # poging voldeed uw pagina niet aan de voorwaarden.} other {In # pogingen voldeed uw pagina niet aan de voorwaarden.}}",
+              "choice": "{count, plural, one {In # poging paste een ander bedrijf beter.} other {In # pogingen paste een ander bedrijf beter.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {In # poging gaf uw pagina het antwoord niet.} other {In # pogingen gaf uw pagina het antwoord niet.}}",
+              "choice": "{count, plural, one {In # poging werd een andere site meer gebruikt.} other {In # pogingen werd een andere site meer gebruikt.}}"
+            }
+          },
+          "silent": "Niet gevonden op uw pagina: {facts}.",
+          "queries": "Ze zochten naar:"
+        },
+        "state": {
+          "closed": "De regels van uw site laten agents deze pagina niet openen.",
+          "gone": "Deze pagina was er niet toen agents hem wilden openen.",
+          "unread": "Agents konden uw pagina niet openen.",
+          "audit": "Bekijk site-audit"
+        },
+        "by": "{count, number} van {tries, number}",
+        "facts": {
+          "title": "Wat vonden agents op de pagina's?",
+          "help": "Wat niet wordt gevonden, telt als ontbrekend. Een prijs in een andere valuta telt als niet gevonden.",
+          "fits": {
+            "choose": "Wat werd gevraagd",
+            "inform": "Beantwoordt de vraag"
+          },
+          "price": "Prijs",
+          "speed": "Levertijd",
+          "slot": "Eerste vrije dag",
+          "place": "Actief in {place}",
+          "features": "Productdetails",
+          "rating": "Beoordeling",
+          "returns": "Retour of garantie",
+          "short": "Kort antwoord",
+          "steps": "Stap voor stap",
+          "expert": "Schrijver genoemd",
+          "visual": "Beeld of video",
+          "name": "De naam in het antwoord",
+          "names": {
+            "part": "Deel ervan",
+            "aside": "Ernaast",
+            "absent": "Niet aanwezig"
+          },
+          "notFound": "Niet gevonden",
+          "notOpened": "Niet te openen",
+          "yes": "Ja",
+          "partly": "Deels",
+          "no": "Nee",
+          "days": "{count, plural, =0 {Dezelfde dag} one {# dag} other {# dagen}}",
+          "details": "{count, plural, one {# detail} other {# details}}",
+          "stars": "{rating} van 5",
+          "free": "Gratis"
+        },
+        "all": {
+          "title": "Alle taken",
+          "help": "Waar u het minst wordt gekozen staat bovenaan.",
+          "rival": "Naast u het vaakst gekozen: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "Om door agents gekozen te worden",
+            "inform": "Om de bron te zijn en te blijven hangen"
+          },
+          "help": "Wat waarschijnlijk het meest verandert staat bovenaan. Voeg alleen toe wat waar is.",
+          "add": "Actie maken",
+          "addOne": "Actie maken: {name}",
+          "empty": "Niets wat u op uw pagina kunt schrijven, zou dit resultaat veranderen.",
+          "older": "Dit resultaat is met een oudere versie gemaakt. Simuleer de taak opnieuw om te zien wat u kunt veranderen.",
+          "see": "Bekijk suggesties",
+          "together": "Op zichzelf verandert het niets. Het helpt samen met de andere punten hier.",
+          "open": "Actie openen",
+          "openOne": "Actie openen: {name}",
+          "alone": "Agents letten hierop en konden het niet op uw pagina vinden. Alleen dit toevoegen zou dit resultaat nauwelijks veranderen."
+        },
+        "changes": {
+          "open": "Dat agents uw pagina kunnen openen",
+          "found": "Een pagina voor de zoekopdracht ‘{query}’",
+          "name": "Uw naam of product in het antwoord zelf",
+          "fits": {
+            "choose": "Dat u precies dit aanbiedt",
+            "inform": "Het antwoord op de vraag"
+          },
+          "price": "De prijs",
+          "speed": "De levertijd",
+          "slot": "De eerste vrije dag",
+          "place": "Dat u actief bent in {place}",
+          "features": "De productdetails",
+          "rating": "Beoordelingen en reviews",
+          "returns": "Voorwaarden voor retour of garantie",
+          "short": "Een kort antwoord in de eerste regels",
+          "steps": "De stappen op volgorde",
+          "expert": "Wie het schreef, met ervaring",
+          "visual": "Een beeld of video"
+        },
+        "why": {
+          "name": "De pagina kan gebruikt worden zonder dat uw naam erbij staat.",
+          "missing": "Agents konden het niet op uw pagina vinden."
+        },
+        "sites": {
+          "title": "Zorg dat u op deze sites staat",
+          "help": "Agents gebruikten ze het meest voor deze vraag.",
+          "count": "De bron in {count, number} van de {tries, number} pogingen"
+        },
+        "audit": {
+          "title": "Kunnen agents uw pagina's openen?",
+          "text": "De site-audit controleert of AI-bots ze kunnen openen en lezen."
+        },
+        "whatIf": {
+          "title": "Wat als u het verbeterde?",
+          "help": "Vink aan wat u zou veranderen. Dezelfde pogingen worden herhaald, alleen uw vinkjes veranderen.",
+          "choose": "Kozen u, in {tries, number} pogingen",
+          "inform": "Gebruikten u als bron, in {tries, number} pogingen",
+          "named": "Antwoorden die u noemen",
+          "estimate": "Dit is een schatting, geen belofte. Er wordt niets nieuws gezocht en uw tegoed blijft gelijk.",
+          "price": "Als uw prijs binnen het budget paste ({budget})",
+          "priceToday": "Uw prijs vandaag: {price}. Alleen een proef, geen advies."
+        },
+        "file": {
+          "hint": "Elke taak, wat op elke pagina is gevonden, en de suggesties.",
+          "kind": "Soort",
+          "conditions": "Voorwaarden",
+          "rival": "Naast u het vaakst gekozen",
+          "rivalTries": "Pogingen die het kozen",
+          "name": "Bedrijf of site",
+          "type": "Type",
+          "page": "Pagina",
+          "pages": "Pagina's",
+          "tries": "Pogingen die het kozen",
+          "what": "Wat te doen",
+          "why": "Waarom",
+          "effect": "Verwacht effect"
+        },
+        "map": {
+          "headline": "U valt het vaakst af bij ‘{step}’.",
+          "noLoss": "U viel in geen enkele poging af.",
+          "title": "De reis van de agents",
+          "help": "In hoeveel pogingen elk bedrijf na elke stap nog over was. Kies een agent om alleen zijn pogingen te zien.",
+          "filter": "Agent",
+          "all": "Alle agents",
+          "most": "Grootste verlies",
+          "none": "Hier verloor u geen enkele poging.",
+          "notHere": "Zo ver kwam u niet.",
+          "see": "Bekijk de weg",
+          "seeOne": "Bekijk de weg: {name}",
+          "steps": {
+            "both": {
+              "search": "Zoeken",
+              "page": "Pagina"
+            },
+            "choose": {
+              "conditions": "Voorwaarden",
+              "choice": "Keuze"
+            },
+            "inform": {
+              "conditions": "Antwoord",
+              "choice": "Bron"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Wie werd gevonden?",
+              "page": "Wiens pagina werd geopend?"
+            },
+            "choose": {
+              "conditions": "Wie voldeed aan de voorwaarden?",
+              "choice": "Wie werd gekozen?"
+            },
+            "inform": {
+              "conditions": "Wie had het antwoord?",
+              "choice": "Wie werd het meest gebruikt?"
+            }
+          },
+          "end": {
+            "choose": "De agents stopten hier. Ze kochten niets en stuurden geen formulier.",
+            "inform": "De agents stopten hier, met een antwoord op basis van wat ze lazen."
+          },
+          "after": {
+            "title": "Na het antwoord",
+            "help": "De reis eindigt niet altijd met het antwoord. Alleen de eerste stap komt uit uw simulatie.",
+            "sees": "Ziet uw naam in het antwoord",
+            "remembers": "Onthoudt uw naam",
+            "remembersText": "Vaker als het antwoord u aanraadt.",
+            "searches": "Zoekt op uw naam",
+            "searchesText": "U ziet het in Search Console.",
+            "visits": "Komt op uw site",
+            "visitsText": "U ziet het in Google Analytics."
+          },
+          "try": {
+            "title": "Volg één poging stap voor stap",
+            "pick": "Kies hierboven een agent om te zien welke pagina's hij opende en waarom hij zo besloot.",
+            "help": "Een van de pogingen van deze agent, die het meest laat zien. Andere kunnen anders eindigen.",
+            "searched": "Hij zocht",
+            "openedOwn": "Hij opende uw pagina",
+            "opened": "Hij opende deze pagina: {name}",
+            "notOpened": "Hij opende uw pagina niet",
+            "notFound": "De zoekopdracht toonde u niet.",
+            "below": "U stond in de zoekresultaten, maar lager.",
+            "silent": "Afgevallen. Niet gevonden op de pagina: {facts}.",
+            "unfit": "Afgevallen. De pagina voldeed niet aan de voorwaarden van deze agent.",
+            "noAnswer": "Het antwoord werd niet op deze pagina gevonden.",
+            "choose": {
+              "own": "Hij koos u",
+              "other": "Hij koos: {name}",
+              "nobody": "Hij koos niemand",
+              "nobodyWhy": "Geen pagina voldeed aan zijn voorwaarden."
+            },
+            "inform": {
+              "own": "Hij gebruikte uw pagina het meest",
+              "other": "Hij gebruikte deze pagina het meest: {name}",
+              "nobody": "Hij gebruikte geen pagina",
+              "nobodyWhy": "Hij vond geen pagina met het antwoord."
+            },
+            "first": "Het was de eerste die paste. De rest bekeek hij niet.",
+            "best": "Van wat hij vergeleek, paste deze het best.",
+            "names": {
+              "recommended": "Het antwoord raadt u aan.",
+              "named": "Het antwoord noemt u.",
+              "link": "Het antwoord linkt naar u, maar schrijft uw naam niet."
+            }
+          }
+        },
+        "unmet": {
+          "price": "Uw prijs is {price}, het budget is {budget}.",
+          "speed": "Op uw pagina staat {days}, de taak staat hoogstens {most} toe.",
+          "place": "Volgens uw pagina bedient u {place} niet."
+        }
+      },
+      "page": {
+        "tab": "Pagina",
+        "which": "Pagina",
+        "based": "{count, plural, one {# prompt, met het laatste resultaat} other {# prompts, elk met het laatste resultaat}}",
+        "average": "Gemiddeld kozen ze u in {count, number} van de 100 pogingen.",
+        "noAverage": "Nog geen koopprompt van deze pagina heeft een resultaat, dus er is geen gemiddelde.",
+        "winner": "{name} was u voor in {count, number} van de {total, number} taken, vaker dan wie ook.",
+        "questions": "Vragen die alleen om informatie gaan, tellen niet mee in het gemiddelde.",
+        "gain": {
+          "title": "Wat kunt u op deze pagina winnen?",
+          "help": "Uit uw eigen gegevens van Google Analytics.",
+          "today": "Vandaag, laatste 30 dagen",
+          "visits": "{count, plural, one {# AI-bezoek} other {# AI-bezoeken}}",
+          "sales": "{count, plural, one {# verkoop} other {# verkopen}}",
+          "keyEvents": "{count, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}}",
+          "real": "Wat echt gebeurde.",
+          "moreSales": "Mogelijke extra verkoop per maand",
+          "moreKeyEvents": "Mogelijke extra belangrijke gebeurtenissen per maand",
+          "estimate": "Als u onze suggesties uitvoert. Een schatting, geen belofte.",
+          "howSales": "Als u niet {from, number} maar {to, number} keer wordt gekozen en de helft tot alles van die stijging in uw bezoeken terugkomt. Berekend met het eigen conversiepercentage en de gemiddelde bestelling van deze pagina.",
+          "howKeyEvents": "Als u niet {from, number} maar {to, number} keer wordt gekozen en de helft tot alles van die stijging in uw bezoeken terugkomt. Berekend met het eigen percentage belangrijke gebeurtenissen van deze pagina.",
+          "few": "Dit berust nog op heel weinig gegevens, zie het als een grove indicatie.",
+          "rise": "Met onze suggesties wordt u niet {from, number} maar {to, number} keer gekozen.",
+          "connectText": "Koppel Google Analytics om te zien wat dit u kan opleveren.",
+          "connect": "Analytics koppelen",
+          "failed": "Uw gegevens van Google Analytics konden niet worden gelezen. Probeer het later opnieuw.",
+          "none": {
+            "older": "Sommige resultaten komen uit een oudere versie. Simuleer deze prompts opnieuw om te zien wat u kunt winnen.",
+            "notChosen": "Ze kiezen u nog niet, dus er is niets om een bandbreedte mee te berekenen. Begin met de suggesties.",
+            "noRise": "We vonden niets om voor te stellen waardoor u vaker wordt gekozen.",
+            "noSales": "AI-bezoeken leverden op deze pagina de afgelopen dagen niets op, dus we geven geen bandbreedte.",
+            "small": "De stijging is te klein om een bandbreedte te geven.",
+            "noRiseLearn": "De suggesties hieronder helpen bij vragen die alleen informatie zoeken, niet om gekozen te worden."
+          }
+        },
+        "lose": {
+          "title": "Bij welke prompts verliest u?",
+          "help": "Waar een ander vaker wordt gekozen dan u. De zwakste eerst."
+        },
+        "first": {
+          "title": "Doe dit eerst voor de prompts van deze pagina",
+          "help": "Wat over al haar prompts het meest helpt.",
+          "helps": "Helpt bij {count, number} van de {total, number} prompts.",
+          "elsewhere": "Agents openden deze pagina van u, niet de pagina die u hier bekijkt."
+        },
+        "rest": {
+          "title": "Uw andere prompts",
+          "help": "Hier staat niemand voor u, of er is nog geen resultaat."
+        }
+      }
+    },
+    "basis": {
+      "asked": "Met basis",
+      "guess": "Gok",
+      "filter": "Basis",
+      "notRecorded": "Bron niet vastgelegd",
+      "demand": "Vraag op Google: {level}",
+      "noSearches": "Geen zoekopdrachten op Google gezien",
+      "unmeasured": "Vraag op Google nog niet gemeten",
+      "first": "Prompts met basis staan bovenaan.",
+      "about": "Geen enkel AI-platform deelt hoe vaak een vraag wordt gesteld. Daarom kijken we waar de prompt vandaan komt en hoeveel er op Google naar wordt gezocht.",
+      "cardTitle": "Welk resultaat eerst?",
+      "askedPrompts": "{count, plural, one {# prompt met basis} other {# prompts met basis}}",
+      "guessPrompts": "{count, plural, one {# prompt op een gok} other {# prompts op een gok}}",
+      "askedNote": "Er is een teken dat hiernaar wordt gevraagd. Bekijk deze eerst.",
+      "guessNote": "Nog niets wijst erop dat hiernaar wordt gevraagd. Ze geven u ideeën.",
+      "average": {
+        "bofu": "Het percentage is het gemiddelde van de agenten die u kozen.",
+        "mofu": "Het percentage is het gemiddelde van de agenten die u op hun shortlist zetten.",
+        "tofu": "Het percentage is het gemiddelde van de agenten die zich u herinneren."
+      }
+    },
+    "questions": {
+      "title": "Weet u wat uw klanten vragen?",
+      "help": "Vragen die echt worden gesteld, geven het nuttigste resultaat.",
+      "open": "Mijn vragen toevoegen",
+      "cancel": "Annuleren",
+      "hints": {
+        "site": {
+          "title": "Zoeken op uw site",
+          "ask": "Wat typen bezoekers?"
+        },
+        "support": {
+          "title": "Berichten aan support en sales",
+          "ask": "Wat wordt het meest gevraagd?"
+        },
+        "google": {
+          "title": "Zoekopdrachten op Google",
+          "ask": "Met welke woorden komen ze?"
+        }
+      },
+      "placeholder": "Schrijf één vraag per regel",
+      "count": "{count, plural, one {# vraag toe te voegen.} other {# vragen toe te voegen.}}",
+      "fits": "Uw abonnement heeft plaats voor {fits}. De overige {rest} worden bewaard en wachten op een vrije plek.",
+      "known": "Al gevolgd of dubbel: {count}.",
+      "tooLong": "Te lang, weggelaten: {count}.",
+      "over": "Voor de volgende keer: {count}. U kunt er maximaal 500 tegelijk toevoegen.",
+      "noteAnswers": "De vragen worden gevolgd. Zodra de AI-antwoorden er zijn, kunt u ze simuleren.",
+      "personal": "Schrijf geen persoonsgegevens, zoals de naam of het telefoonnummer van een klant.",
+      "added": "{count, plural, one {# vraag wordt nu gevolgd.} other {# vragen worden nu gevolgd.}} U kunt ze kiezen zodra de antwoorden er zijn.",
+      "waiting": "Wacht op antwoorden",
+      "noteTasks": "De vragen worden ook gevolgd. U kunt ze meteen als taken kiezen.",
+      "addedPicked": "{count, plural, one {# vraag staat op de lijst en is gekozen.} other {# vragen staan op de lijst en zijn gekozen.}}",
+      "addedSome": "Vragen op de lijst gezet: {count}. Gekozen: {picked}, zoveel als er plaats is."
+    },
+    "targetPage": {
+      "card": "Begin met een pagina",
+      "cardHint": "U geeft de pagina, wij vinden de prompts",
+      "selected": "{count, number} gekozen",
+      "first": "{count, number} van deze {total, number} prompts kunnen nu starten. De overige {rest, number} blijven gevolgd, u kunt ze de volgende keer kiezen.",
+      "steps": {
+        "page": "Geef een pagina",
+        "pageNote": "Product, dienst of categorie",
+        "promptsNote": "10, 25 of 100",
+        "track": "Volg ze",
+        "trackNote": "Zoveel als in uw abonnement passen",
+        "answers": "Haal de antwoorden op",
+        "answersNote": "Daarna start u",
+        "startNote": "Alleen als u het zegt"
+      },
+      "page": {
+        "title": "Welke pagina zullen we bekijken?",
+        "help": "We vinden wat iemand aan AI zou vragen die zoekt wat erop staat.",
+        "address": "Adres van de pagina",
+        "read": "Pagina lezen",
+        "reading": "Bezig met lezen…",
+        "or": "Of kies er een van uw site.",
+        "pick": "Pagina kiezen",
+        "unread": "We konden de pagina niet lezen en gaan uit van de naam en het adres.",
+        "free": "Prompts vinden kost geen simulatie.",
+        "find": "Prompts vinden",
+        "finding": "Prompts zoeken…",
+        "findingHelp": "Dit kan een minuut duren. Blijf op deze pagina."
+      },
+      "picker": {
+        "title": "Kies één pagina",
+        "help": "Kies een product, een categorie of een pagina van uw site."
+      },
+      "kinds": {
+        "product": "Productpagina, gelezen",
+        "category": "Categoriepagina, gelezen",
+        "page": "Pagina, gelezen"
+      },
+      "count": {
+        "title": "Hoeveel prompts zullen we vinden?",
+        "for10": "Voor één product of dienst",
+        "for25": "Voor een categorie",
+        "for100": "Voor een grote categorie",
+        "recommended": "Aanbevolen",
+        "alike": "Voor één pagina gaan 100 vragen op elkaar lijken. We raden aan met 10 te beginnen."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# prompt} other {# prompts}} voor {page}",
+        "help": "Waar mensen echt op zochten, staat bovenaan. Vink uit wat u niet wilt.",
+        "fewer": "U vroeg om {count, number}. Wat te veel op elkaar leek, hebben we weggelaten.",
+        "leftOut": "Prompts die u al volgt, staan er niet bij.",
+        "asked": "Met basis ({count, number})",
+        "guess": "Gokken ({count, number})",
+        "askedHelp": "Uit uw Google-zoekopdrachten of uw zoekwoordenlijsten.",
+        "guessHelp": "Door AI geschreven op basis van de pagina. Ze geven u ideeën.",
+        "search": "Gezocht: <q>{search}</q>",
+        "showAll": "Alles tonen ({count, number})"
+      },
+      "track": {
+        "title": "Volg deze prompts",
+        "help": "Ze komen bij uw gevolgde prompts en worden regelmatig aan AI gesteld.",
+        "prompts": "Te volgen",
+        "every": "Prompts",
+        "spots": "Plekken die ze innemen",
+        "noLimit": "Uw abonnement heeft hier geen limiet.",
+        "free": "Nu {count, number} vrij, daarna nog {left, number}.",
+        "waiting": "{fits, number} passen in uw abonnement. De overige {rest, number} worden bewaard en wachten op een vrije plek.",
+        "noSpot": "Uw abonnement heeft geen vrije plek. Stop eerst met het volgen van enkele prompts of voeg plekken toe.",
+        "topic": "Onderwerp: {topic}",
+        "topicHelp": "Later ziet u de resultaten van deze pagina via het onderwerp.",
+        "stop": "U kunt op elk moment stoppen met volgen.",
+        "go": "Volgen"
+      },
+      "answers": {
+        "title": "Wanneer moet AI antwoorden?",
+        "help": "Persona’s lezen echte AI-antwoorden. Daarom worden deze prompts eerst aan AI gesteld.",
+        "uses": "De simulatie gebruikt er {count, number}. U hebt er nog {left, number}.",
+        "short": "U kunt beginnen met de {left, number} die u nog hebt.",
+        "later": "Het telt pas als de antwoorden er zijn en u de simulatie start.",
+        "nothing": "Het volgen begint, de simulatie niet."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt wordt nu gevolgd} other {# prompts worden nu gevolgd}}",
+        "now": "AI krijgt nu de vragen. De antwoorden komen binnen enkele minuten.",
+        "tonight": "AI krijgt de vragen vannacht. De antwoorden zijn er morgenochtend.",
+        "next": "U start de simulatie zodra de antwoorden er zijn",
+        "where": "U vindt ze onder het onderwerp {topic}. Er is geen simulatie gebruikt.",
+        "back": "Terug naar mijn prompts",
+        "agents": "Probeer ze meteen met AI-agents",
+        "agentsHelp": "AI-agents zoeken zelf en wachten niet op de antwoorden.",
+        "toAgents": "Naar AI-agents"
+      },
+      "failed": {
+        "bad_address": "Geef het volledige adres van een pagina, bijvoorbeeld voorbeeld.nl/laarzen.",
+        "other_site": "Deze pagina staat niet op de site van uw merk. Geef een pagina van uw eigen site.",
+        "no_page": "We kennen het adres van deze pagina niet. Vul het hierboven in.",
+        "writing_limit": "U hebt alle prompts gebruikt die AI deze maand kan schrijven. Volgende maand begint het opnieuw.",
+        "writing_off": "Prompts schrijven met AI staat uit voor uw werkruimte. Neem contact met ons op.",
+        "none": "We vonden geen nieuwe prompts voor deze pagina. Misschien volgt u ze al. Probeer een andere pagina."
+      }
+    },
+    "packs": {
+      "buy": "Pakket kopen",
+      "growth": "Naar Growth",
+      "left": "In uw pakketten zitten er nog {count, number}, tot {date}.",
+      "help": "Eerst gaat het aantal van deze maand op, daarna uw pakketten, te beginnen met het pakket dat het eerst afloopt.",
+      "uses": "{count, number} hiervan komen uit uw pakketten.",
+      "short": "U komt er {count, number} tekort. Koop een pakket of start met wat u hebt.",
+      "shortGrowth": "U komt er {count, number} tekort. Stap over op Growth of start met wat u hebt.",
+      "usedUp": "U hebt alle {limit, number} prompts van deze maand gebruikt. Koop een pakket om nu verder te gaan of wacht tot {date}.",
+      "usedUpGrowth": "U hebt alle {limit, number} prompts van deze maand gebruikt. Stap over op Growth om nu verder te gaan of wacht tot {date}."
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Totaal aantal citaten",
     "kpiTotalCitationsSub": "Over {results} gevolgde resultaten",
@@ -26743,6 +28516,7 @@
         "actions": "Acties",
         "reports": "Rapporten",
         "dashboards": "Dashboards",
+        "simulation": "Klantsimulatie",
         "ads": "Advertenties",
         "chat": "Chat",
         "activity_log": "Activiteitenlog",
@@ -27532,7 +29306,7 @@
         "trackingNone": "Geen extra tracking",
         "brands": "{count, plural, =0 {Geen extra merken} one {# extra merk} other {# extra merken}}",
         "dueToday": "Vandaag te betalen",
-        "dueTodayNote": "De rest van deze periode voor slots, extra tracking en merken, en een contentpakket in zijn geheel.",
+        "dueTodayNote": "De rest van deze periode voor slots, extra tracking en merken, en pakketten in hun geheel.",
         "dueTodayPacks": "Wordt één keer in zijn geheel in rekening gebracht.",
         "dueTodayPlan": "De rest van deze periode voor slots, extra tracking en merken.",
         "slots": "{platform} slots",
@@ -27602,7 +29376,32 @@
         "dueTodayAmount": "Vandaag te betalen: <b>{price}</b> voor de toevoegingen, voor de rest van deze periode.",
         "dueTodayUntil": "Vandaag te betalen: <b>{price}</b>, alleen voor de dagen tot {date}. Vanaf {date} betaal je het {interval, select, year {jaarlijkse} other {maandelijkse}} totaal hierboven.",
         "dueTodayPacks": "Vandaag te betalen: <b>{price}</b>, één keer, in zijn geheel.",
-        "dueTodayMixed": "Vandaag te betalen: <b>{price}</b>, voor de rest van deze periode voor de toevoegingen aan uw abonnement, en contentpakketten in hun geheel."
+        "dueTodayMixed": "Vandaag te betalen: <b>{price}</b>, voor de rest van deze periode voor de toevoegingen aan uw abonnement, en pakketten in hun geheel."
+      },
+      "simulations": {
+        "back": "Terug naar de simulatie",
+        "title": "Simulatiepakketten",
+        "text": "Ga verder als het aantal van deze maand op is. Eén betaling, wordt niet automatisch verlengd.",
+        "starterText": "Pakketten zijn er bij Growth en de bureauabonnementen.",
+        "info": "Wat telt als één simulatie",
+        "infoText": "Een prompt die één keer wordt gesimuleerd telt als één, op hoeveel AI-platforms ook. Bij AI-agents telt één taak als één. Wat geen resultaat geeft, telt niet. Al uw merken delen het aantal.",
+        "month": "Deze maand over in uw abonnement",
+        "monthNote": "{plan} · begint opnieuw op {date}",
+        "packs": "Over in uw pakketten",
+        "packsNote": "Het eerste loopt af op {date}",
+        "none": "Nog geen pakket",
+        "size": "{count, number} simulaties",
+        "each": "{price} per stuk",
+        "fewer": "Eén pakket van {count, number} minder",
+        "more": "Eén pakket van {count, number} meer",
+        "growthTitle": "Elke maand {count, number} simulaties met Growth",
+        "growthText": "U kunt pakketten toevoegen als dat niet genoeg is.",
+        "growthGo": "Naar Growth",
+        "lineSub": "Eén betaling · 12 maanden geldig",
+        "counted": "{count, number} simulaties × {times, number}",
+        "added": "{count, number} simulaties gekocht",
+        "note": "U kunt ze gebruiken zodra de betaling is bevestigd, 12 maanden lang.",
+        "label": "Aantal pakketten"
       }
     },
     "cancelsOn": "Abonnement eindigt op {date}",
@@ -31878,6 +33677,7 @@
         "pitch_project": "Zet het pitchproject eerst om in een merk.",
         "busy_tracking": "De tracking van dit merk loopt nu. Probeer het daarna opnieuw.",
         "busy_jobs": "Er worden prompts of content voor dit merk geschreven. Probeer het daarna opnieuw.",
+        "busy_simulation": "Er loopt nu een klantsimulatie voor dit merk. Probeer het daarna opnieuw.",
         "invalid_email": "Voer een geldig e-mailadres in.",
         "already_invited": "Er staat al een uitnodiging open voor dit adres.",
         "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit.",
@@ -31907,7 +33707,8 @@
         "contents": "Geschreven of geoptimaliseerde content",
         "audits": "Pagina-audits",
         "chatQuestions": "Chatvragen",
-        "aiUsd": "Limiet AI-kosten ($)"
+        "aiUsd": "Limiet AI-kosten ($)",
+        "simulatedPrompts": "Gesimuleerde prompts"
       },
       "open": {
         "exports": "Gegevens downloaden en exporteren",
@@ -31927,7 +33728,8 @@
       "openedOn": "De klant opende de proef op {date}.",
       "notOpened": "Geteld vanaf de eerste aanmelding van de klant.",
       "invalidDays": "Voer een geheel aantal dagen tot {max, number} in, of laat het leeg voor geen einde.",
-      "daysOver": "Die dagen zijn al voorbij. Geef er meer, of laat het leeg voor geen einde."
+      "daysOver": "Die dagen zijn al voorbij. Geef er meer, of laat het leeg voor geen einde.",
+      "simulationAfter": "De gesimuleerde prompts van de proef eindigen ermee. Daarna heeft het account er eenmalig {count, number} om te proberen. Kies voor een aantal per maand ‘Betalend’ bij ‘Gesimuleerde prompts’."
     },
     "log": {
       "accessChanged": "Accountrechten gewijzigd van {from} naar {to}",
@@ -31963,6 +33765,12 @@
       "planDefault": "de standaard van het abonnement",
       "offerChanged": "Aangeboden abonnementen: {plans}",
       "offerNone": "Aangeboden abonnementen verwijderd",
+      "simulationChanged": "Te simuleren prompts per maand gewijzigd van {from, plural, =-1 {die van het abonnement} other {{from, number}}} naar {to, plural, =-1 {die van het abonnement} other {{to, number}}}",
+      "simulationClosed": "Klantsimulatie gesloten",
+      "simulationPaying": "Klantsimulatie geopend, betalend: {count, number} prompts per maand",
+      "simulationFree": "Klantsimulatie gratis geopend tot {date}: {count, number} prompts in totaal",
+      "simulationTry": "Klantsimulatie: eenmalig {count, number} prompts gegeven om te proberen",
+      "simulationDeal": "Voor de klantsimulatie geldt weer het aantal van de betaalde afspraak: {count, plural, =0 {niet inbegrepen} other {{count, number} prompts per maand}}",
       "memberInvited": "Beheerder uitgenodigd",
       "memberRemoved": "{person} uit het account verwijderd"
     },
@@ -31983,8 +33791,49 @@
         "monthlyUsd": "Maandprijs ($)",
         "yearlyUsd": "Jaarprijs vooraf ($)",
         "prompts": "Prompts",
-        "brands": "Merken"
-      }
+        "brands": "Merken",
+        "simulatedPrompts": "Gesimuleerde prompts per maand"
+      },
+      "missingSimulated": "Vul de gesimuleerde prompts per maand voor de afspraak in. 0 betekent niet inbegrepen.",
+      "simulatedHint": "Gesimuleerde prompts: 0 betekent dat de klantsimulatie niet bij de afspraak is inbegrepen.",
+      "withoutSimulated": "Deze afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Wordt ze zo gekocht, dan kan het account er eenmalig {count, number} proberen tot u een aantal instelt."
+    },
+    "requestsLink": "Aanvragen",
+    "requestsOpen": "Aanvragen ({count})",
+    "simulation": {
+      "title": "Gesimuleerde prompts",
+      "description": "Prompts die dit account mag simuleren, gedeeld door zijn merken. Geen deel van het AI-gebruik.",
+      "used": "{used, number} van {limit, number} gebruikt deze maand · begint opnieuw op {date} · kosten voor ons {cost}",
+      "monthly": "Per maand",
+      "planDefault": "Abonnement: {count, number}",
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "invalid": "Voer een geheel getal in tot {max, number}.",
+      "note": "Werkt op elk abonnement, meer of minder dan het abonnement. Laat leeg voor het aantal van het abonnement.",
+      "usedOnce": "{used, number} van {limit, number} gebruikt · begint niet opnieuw · kosten voor ons {cost}",
+      "isClosed": "Gesloten: dit account kan Klantsimulatie niet gebruiken.",
+      "freeUntil": "Gratis, open tot {date}",
+      "freeEnded": "De gratis dagen eindigden op {date}. Het is gesloten.",
+      "terms": "Hoe dit account Ansvisor gebruikt",
+      "term": {
+        "deal": "{count, plural, =0 {Afspraak: niet inbegrepen} other {Afspraak: {count, number} per maand}}",
+        "try": "{count, number} om te proberen",
+        "paying": "Betalend",
+        "free": "Gratis: 14 dagen",
+        "closed": "Gesloten",
+        "trial": "Proefrechten: {count, number}"
+      },
+      "inAll": "In totaal",
+      "noteTrial": "Op proef: het aantal geldt voor de hele proef, niet per maand. Laat leeg voor {count, number}.",
+      "noteClosed": "Resultaten blijven bewaard en zijn er weer zodra het opengaat.",
+      "notePaying": "Voor klanten die per factuur of contract betalen. Het aantal begint elke maand opnieuw.",
+      "noteFree": "De 14 dagen beginnen zodra u opslaat. Het aantal geldt voor de hele periode. Daarna sluit het vanzelf.",
+      "noteFreeOn": "Het aantal geldt voor alle 14 dagen. Wijzigen verandert de einddatum niet.",
+      "noteTry": "In totaal {count, number} prompts, eenmalig, niet elke maand. Daarna is een betaald abonnement nodig. Betaalt deze klant per factuur, kies dan ‘Betalend’.",
+      "notInDeal": "De betaalde afspraak bevat geen klantsimulatie, daarom is die gesloten.",
+      "dealWithout": "De betaalde afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Kies ‘Betalend’ en vul een aantal in.",
+      "noteDeal": "Het aantal uit de betaalde afspraak. Een andere keuze hier vervangt het tot u deze weer kiest.",
+      "noteRights": "Uit de proefrechten hierboven: eenmalig voor de hele proef. Een andere keuze hier vervangt het tot u deze weer kiest."
     },
     "members": {
       "title": "Personen",
@@ -33995,6 +35844,7 @@
       "chat": "Wilt u een antwoord, of het werk gedaan?",
       "portfolio": "Hoe doen al uw merken het?",
       "insights": "Raadt AI u aan, en hoe vaak?",
+      "simulation": "Wie zouden klanten kiezen na het lezen van de antwoorden, en waarom?",
       "prompts": "Wat vragen uw kopers aan AI?",
       "competitors": "Wie wordt er in uw plaats genoemd?",
       "traffic": "Wat leveren AI-bezoeken u op?",
@@ -34045,6 +35895,9 @@
       },
       "products": {
         "see": "Welke van uw producten AI-winkelantwoorden tonen."
+      },
+      "simulation": {
+        "see": "Verzonnen klanten die echte AI-antwoorden lezen, en wie ze kiezen."
       },
       "tracked": {
         "see": "De vragen die we AI voor u stellen, met uw plek in de antwoorden."
@@ -37261,6 +39114,44 @@
     "forbidden": "Alleen admins en managers kunnen een gedeelde weergave wijzigen.",
     "full": "U kunt hier {count} weergaven bewaren. Verwijder er een om een andere op te slaan.",
     "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
+  },
+  "staffRequests": {
+    "accountsLink": "Accounts",
+    "title": "Aanvragen",
+    "description": "Klanten die meer willen kopen dan hun abonnement bevat.",
+    "views": {
+      "label": "Getoonde aanvragen",
+      "open": "Open",
+      "done": "Afgehandeld"
+    },
+    "noneOpen": "Geen open aanvragen.",
+    "noneDone": "Hier staat nog niets.",
+    "brand": "Merk:",
+    "notEmailed": "geen e-mail verstuurd",
+    "doneBy": "afgehandeld door {email}",
+    "markDone": "Afhandelen",
+    "reopen": "Heropenen",
+    "failed": "Opslaan is mislukt. Probeer het opnieuw.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Wil {amount} simulatievragen per maand",
+        "year": "Wil {amount} simulatievragen per jaar"
+      }
+    },
+    "recipients": {
+      "title": "Wie krijgt de e-mail?",
+      "text": "Elke nieuwe aanvraag gaat per e-mail naar deze adressen, met het account, het merk, de persoon en wat die wil.",
+      "label": "Adres toevoegen",
+      "add": "Toevoegen",
+      "remove": "{email} verwijderen",
+      "hint": "Alleen adressen die eindigen op {first} of {second}.",
+      "refused": {
+        "address": "Gebruik een adres dat eindigt op @ansvisor.com of @empler.ai.",
+        "full": "De lijst bevat maximaal 20 adressen.",
+        "last": "Er moet minstens één adres blijven.",
+        "failed": "Opslaan is mislukt. Probeer het opnieuw."
+      }
+    }
   },
   "creators": {
     "title": "Influencers",

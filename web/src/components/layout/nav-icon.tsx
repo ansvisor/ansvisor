@@ -13,6 +13,7 @@ import {
   Plug,
   Sparkles,
   Target,
+  UserSearch,
   Users,
   UserStar,
 } from 'lucide-react';
@@ -51,6 +52,7 @@ export const NAV_ICON_MOTIONS: ReadonlyMap<Icon, NavIconMotion> = new Map<Icon, 
   [CirclePlay, 'lift'], // Guide: the play button lifts a little, as Reports' page does.
   [LayoutDashboard, 'lift'], // Dashboards: the tiles lift a little, as Reports' page does.
   [Gauge, 'swing'], // Site Audit: the needle swings back and settles.
+  [UserSearch, 'nudge'], // Customer Simulation: the person and the lens shift a little.
   [Users, 'nudge'], // Competitors: the two people shift a little.
   [UserStar, 'nudge'], // Influencers: the person shifts a little, as Competitors' two do.
   [Blocks, 'lift'], // Integrations: the blocks lift a little, as Reports' page does.

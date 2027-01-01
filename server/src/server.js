@@ -68,6 +68,9 @@ import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js
 import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
 import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.js';
 import internalLogStreamsRoutes from './routes/internal-log-streams.js';
+import internalSimulationsRoutes, {
+  internalSimulationAgents,
+} from './routes/internal-simulations.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { purgeTrash } from './lib/trash.js';
@@ -148,6 +151,7 @@ import { recountBrandCitations } from './lib/citation-recount.js';
 import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
 import { isCloud } from './config/plans.js';
 import { runGscFreshSync, runGscSync } from './lib/gsc-sync.js';
+import { resumeSimulations } from './lib/simulation/resume.js';
 import { scheduleDemandCollect, sweepPromptDemand } from './lib/prompt-demand.js';
 import { runGaSync } from './lib/ga-sync.js';
 import { runHubspotPipelineSync } from './lib/hubspot/pipeline-sync.js';
@@ -933,6 +937,10 @@ app.use('/api/internal/warehouse-exports', internalWarehouseExportsRoutes);
 // Settings › Activity log › Stream to your SIEM: save, test event and a pass
 // now (routes/internal-log-streams.js).
 app.use('/api/internal/log-streams', internalLogStreamsRoutes);
+// Customer simulation over MCP: its reads and its start, and its AI agents', as the key's member
+// (routes/internal-simulations.js).
+app.use('/api/internal/simulations', internalSimulationsRoutes);
+app.use('/api/internal/simulation-agents', internalSimulationAgents);
 
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt
@@ -1282,6 +1290,11 @@ server.listen(PORT, async () => {
   // The Content plan's drafts asked for together (00763), one at a time per
   // workspace: every minute takes up what a stopped server left.
   cron.schedule('* * * * *', wakeDraftQueue);
+  // Customer simulations under way when a server stopped (00841): every minute
+  // takes them up where they were. Nothing while SIMULATION_ENABLED is off.
+  cron.schedule('* * * * *', () => {
+    resumeSimulations().catch((err) => logger.error({ err }, '[simulation] resume crashed'));
+  });
   // The live pages of FAQs sent or downloaded, each read once a day until
   // its FAQ is seen there: that day its results start (00711).
   cron.schedule('50 * * * *', () => {

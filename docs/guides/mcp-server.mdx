@@ -491,6 +491,30 @@ The MCP never sends a page to a CMS: Ansvisor's own **Send to CMS** stays in the
 | `run_site_audit` | Start an AEO/GEO page audit for a URL (consumes a monthly credit; poll `get_site_audit` for results). A page with an audit already running returns that audit (`alreadyRunning: true`) and uses no credit. A page audited in the last 10 minutes returns status `recently_audited` with that audit's id and starts nothing; pass `force: true` to audit it again (uses a credit). Over REST: `POST /api/mcp/site-audits` with `{ "brand_id": "…", "url": "…", "force": true }`, which answers 202 for a started or running audit and 200 for a recent one. | **yes** |
 | `get_site_audit` | Fetch one audit by id — status, scores, the score's range (`scoreRange`: `plusMinus`, `low`, `high` and `audits`, or null before the page's third complete audit), the page's audit before it (`previousScore` and `previousCreatedAt`, null for a page audited once), whether it is `partial`, signals, and fix recommendations (read-only). | |
 
+#### Customer simulation
+
+Listed only where the customer simulation is on. Invented customers read the
+real AI answers to your tracked prompts, and fixed rules decide whom they pick.
+It is a simulation, not a sales forecast.
+
+| Tool | What it returns | Writes? |
+| --- | --- | --- |
+| `get_simulation_results` | The latest run (`latest_run`) and the latest finished run's results, by prompt and AI platform: percent of the agents, the likely range, the strongest competitor and the main reason. Also the way to follow a run. | |
+| `list_simulations` | Every prompt ever simulated, once for each country, with its latest results. Optional `search` and `topic_id`. | |
+| `get_answer_path` | What to do about a prompt whose AI answers don't name the brand: next questions, what AI searched, the sites it cites and the next step. Of one country: the prompt's main one, or `country`. | |
+| `get_journey_map` | The questions people ask after a prompt, in three steps, and how the brand stands in each. Of one country: the prompt's main one, or `country`. | |
+| `run_simulation` | Simulate tracked prompts, in two calls. Each prompt runs in its main country, or in the `countries` given, and counts once for each. The first starts nothing: it returns what it uses, what is left this month and a `confirmation_code` for exactly that list, good for 15 minutes. The second, with the same `prompt_ids`, `countries` and `platforms` and that code, starts it. | **yes** (admin, manager) |
+
+Listed only where its AI agents are on too. Test agents research a task on the
+real web and choose, in 100 tries with fixed rules. They are not ChatGPT or
+Gemini themselves, and this is not a forecast either.
+
+| Tool | What it returns | Writes? |
+| --- | --- | --- |
+| `get_ai_agent_results` | The latest run (`latest_run`) and the tasks of the latest finished one, or of `run_id`: in how many of 100 tries the brand was chosen, and who else was chosen the most. Also the way to follow a run. | |
+| `get_ai_agent_task` | One task in full: whom the tries chose, at which step the brand was lost, which agents chose it, what the pages say and what to change. Optional `changes`: the same tries with those made, an estimate. | |
+| `run_ai_agents` | Have the agents do tasks, in two calls. Each task counts once. The first starts nothing: it returns what it uses, what is left this month and a `confirmation_code` for exactly those `tasks`, good for 15 minutes. The second, with the same `tasks` and that code, starts it. | **yes** (admin, manager) |
+
 ### Shopping
 
 Shopping analytics comes with the Growth plan and above. On Starter, `list_shopping_cards`, `get_product_visibility`, `get_shopping_shelf`, `get_shopping_readiness` and `get_product_ai_says` answer `plan_limit`. The catalog tools read on: on Starter, `list_catalog_products` lists the products with their `readiness`, Merchant Center issues and AI visits, orders and revenue as `null`.
@@ -564,6 +588,8 @@ The writes, each with its hints and the reason for them. **Destructive** is
 | `dismiss_prompt_suggestion` | yes | yes | no | A dismissed suggestion can't be brought back. Dismissing it again changes nothing. |
 | `generate_content_brief` | yes | no | yes | Replaces the opportunity's brief with a new one an LLM writes. Every call writes a new brief and uses AI budget. |
 | `run_site_audit` | no | no | yes | Adds a new audit and fetches the page from the web. A call can start another audit and use another credit. |
+| `run_simulation` | no | no | yes | Starts a simulation, whose AI model reads stored AI answers, and uses prompts of the month. The first call starts nothing and returns a confirmation code; each code starts one simulation. |
+| `run_ai_agents` | no | no | yes | Starts test agents, which search the web and open pages for each task, and uses prompts of the month. The first call starts nothing and returns a confirmation code; each code starts one run. |
 | `update_opportunity_status` | no | yes | no | Sets a status the same tool can set back. Setting the same status again changes nothing. |
 | `update_task_status` | no | yes | no | Records a task's progress, which the same tool can change again. Nothing is carried out. |
 | `create_improve_action` | no | yes | no | Adds one action from Improve suggestions already made, with no LLM call. The same `idempotency_key` returns the first action. |

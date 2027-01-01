@@ -10,6 +10,7 @@ import {
   CONNECT_AI_APPS_SECTION,
   MENU_SECTIONS,
   MENU_SECTION_ENTRIES,
+  SIMULATION_SECTIONS,
   WORK_AREAS,
   WORK_AREAS_RESET_AT,
   WORK_AREA_IDS,
@@ -71,13 +72,14 @@ describe('MENU_SECTIONS', () => {
   // Prompts first (owner, 2026-12-29). Ads (ADS-01) follows AI Referral Traffic, and Reports
   // and Dashboards (#3643) close it.
   it('lists the left menu, Chat, Execution with the Action Center and Agents first, then Analytics', () => {
-    expect(MENU_SECTIONS.slice(0, 7)).toEqual([
+    expect(MENU_SECTIONS.slice(0, 8)).toEqual([
       'agent',
       ALWAYS_ON_SECTION,
       'agents',
       'content',
       'influencers',
       'audit',
+      'simulation',
       'prompts',
     ]);
     expect(MENU_SECTIONS.indexOf('ads')).toBe(MENU_SECTIONS.indexOf('traffic') + 1);
@@ -121,7 +123,7 @@ describe('MENU_SECTIONS', () => {
     expect(hidden({ roleHidden: ['mentions'] })).toEqual(['mentions']);
   });
 
-  it('lists Competitors right after Visibility’s tabs, so roles and people can hide it', () => {
+  it('lists Competitors after Visibility’s tabs, so roles and people can hide it', () => {
     expect(MENU_SECTIONS.indexOf('insights')).toBe(MENU_SECTIONS.indexOf('prompts') + 1);
     expect(MENU_SECTIONS.indexOf('competitors')).toBe(MENU_SECTIONS.indexOf('shopping') + 1);
     expect(MENU_SECTIONS.indexOf('traffic')).toBe(MENU_SECTIONS.indexOf('competitors') + 1);
@@ -253,8 +255,8 @@ describe('Agent Center', () => {
 
   it('is the one section only the new Chat has', () => {
     expect(CHAT_AGENTIC_SECTIONS).toEqual(['agents']);
-    expect(menuSectionsFor(true, true)).toEqual(MENU_SECTIONS);
-    expect(menuSectionsFor(false, true)).toEqual(
+    expect(menuSectionsFor(true, true, true)).toEqual(MENU_SECTIONS);
+    expect(menuSectionsFor(false, true, true)).toEqual(
       MENU_SECTIONS.filter((section) => section !== 'agents'),
     );
   });
@@ -314,8 +316,8 @@ describe('Agent Center', () => {
 // while it is on, which roles, people and work areas hide as they hide any
 // other; off, it is on no menu and in no count or list.
 describe('Ads', () => {
-  const adsOff = menuSectionsFor(true);
-  const adsOn = menuSectionsFor(true, true);
+  const adsOff = menuSectionsFor(true, false, true);
+  const adsOn = menuSectionsFor(true, true, true);
   const profile = {
     role: 'analyst' as const,
     work_areas: [],
@@ -560,5 +562,18 @@ describe('the database (00374)', () => {
     expect(guard).toBeTruthy();
     expect(reset).toBeTruthy();
     expect(guard! < reset!).toBe(true);
+  });
+});
+
+// Customer simulation (00813), in development behind SIMULATION_ENABLED: off, it is in no
+// list of sections, and the provider keeps it off every menu.
+describe('Customer Simulation', () => {
+  it('is a section only while it is on, that roles and people can hide', () => {
+    expect(SIMULATION_SECTIONS).toEqual(['simulation']);
+    expect(menuSectionsFor(true, true)).toEqual(
+      MENU_SECTIONS.filter((section) => section !== 'simulation'),
+    );
+    expect(menuSectionsFor(false, false, true)).toContain('simulation');
+    expect(hidden({ roleHidden: ['simulation'] })).toEqual(['simulation']);
   });
 });

@@ -11,6 +11,7 @@ import {
   planTabOf,
   searchAccounts,
 } from '@/lib/staff-accounts';
+import { countOpenRequests } from '@/lib/staff-purchase-requests';
 import { createClient } from '@/lib/supabase/server';
 import { AccountsList } from './_accounts-list';
 
@@ -46,6 +47,7 @@ export default async function StaffAccountsPage({
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const { q, view, page } = await searchParams;
   const hasRate = answerCostUsd() !== null;
+  const openRequests = await countOpenRequests();
 
   const tab = planTabOf(first(view));
   if (tab) {
@@ -57,6 +59,7 @@ export default async function StaffAccountsPage({
         accounts={listed.accounts}
         limit={PLAN_TAB_PAGE_SIZE}
         hasRate={hasRate}
+        openRequests={openRequests}
         paging={{ page: listed.page, total: listed.total, pageSize: PLAN_TAB_PAGE_SIZE }}
       />
     );
@@ -76,6 +79,7 @@ export default async function StaffAccountsPage({
       accounts={accounts}
       limit={handMade ? HAND_MADE_LIMIT : ACCOUNT_SEARCH_LIMIT}
       hasRate={hasRate}
+      openRequests={openRequests}
     />
   );
 }

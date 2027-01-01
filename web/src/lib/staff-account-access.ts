@@ -9,6 +9,7 @@ import {
   handOverOf,
 } from '@/lib/hand-over';
 import { AUTOMATION_JOBS } from '@/lib/staff-automation';
+import { TRIAL_PROMPTS } from '@/lib/simulation/access';
 import { overridesOf } from '@/lib/staff-plan-overrides';
 
 /**
@@ -29,6 +30,8 @@ export const TRIAL_RIGHTS = [
   { key: 'audits', preset: 25, max: 1_000 },
   { key: 'chatQuestions', preset: 20, max: 5_000 },
   { key: 'aiUsd', preset: 5, max: 500 },
+  // Shown and set only with the customer simulation on (SIMULATION_ENABLED).
+  { key: 'simulatedPrompts', preset: TRIAL_PROMPTS, max: 500 },
 ] as const;
 export type TrialRight = (typeof TRIAL_RIGHTS)[number]['key'];
 
@@ -38,7 +41,8 @@ export type TrialClosed = (typeof TRIAL_CLOSED)[number];
 
 export interface AccountAccess {
   level: AccessLevel;
-  rights: Record<TrialRight, number>;
+  /** Without `simulatedPrompts` where the card doesn't show it: what was set stays. */
+  rights: Record<Exclude<TrialRight, 'simulatedPrompts'>, number> & { simulatedPrompts?: number };
   /** The switches that are closed. */
   closed: TrialClosed[];
   /** Days a trial is open from the customer's first sign-in; null for no end. */
@@ -74,6 +78,8 @@ const TRIAL_KEYS = [
   'maxStorageGb',
   'improveMonthlyBudgetUsd',
   'features',
+  // A deal's (lib/simulation/access.ts), which a trial doesn't keep.
+  'simulatedPrompts',
 ] as const;
 
 const PRESET = Object.fromEntries(TRIAL_RIGHTS.map((r) => [r.key, r.preset])) as Record<
@@ -105,6 +111,7 @@ export function parseAccess(input: unknown): AccountAccess | null {
   const checked = {} as Record<TrialRight, number>;
   for (const { key, max } of TRIAL_RIGHTS) {
     const value = (rights as Record<string, unknown>)[key];
+    if (key === 'simulatedPrompts' && value === undefined) continue;
     if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > max) {
       return null;
     }
@@ -172,6 +179,7 @@ export function accessOf(row: AccessRow, active: boolean): AccountAccessState {
       audits: limit('maxSiteAudits', PRESET.audits),
       chatQuestions: trial.chatQuestions,
       aiUsd: limit('improveMonthlyBudgetUsd', PRESET.aiUsd),
+      simulatedPrompts: trial.simulatedPrompts ?? PRESET.simulatedPrompts,
     },
     closed: TRIAL_CLOSED.filter((c) =>
       c === 'daily'
@@ -249,6 +257,7 @@ function accessValues(
     addedPrompts: rights.addedPrompts,
     contents: rights.contents,
     chatQuestions: rights.chatQuestions,
+    simulatedPrompts: rights.simulatedPrompts ?? was?.simulatedPrompts,
     // Files and reports made in the app; the plan features below are its big exports.
     ...(closed.includes('exports') && { filesClosed: true as const }),
   };

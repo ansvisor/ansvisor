@@ -85,6 +85,7 @@ const product = (over: Partial<AddOnProductRow>): AddOnProductRow => ({
   grant_briefs: null,
   grant_opportunities: null,
   grant_site_audits: null,
+  grant_simulations: null,
   multiplier: null,
   valid_months: null,
   stripe_lookup_key: null,

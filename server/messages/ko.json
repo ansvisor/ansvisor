@@ -719,5 +719,29 @@
     "button": "Ansvisor 열기",
     "open": "Ansvisor 열기",
     "why": "회원님 또는 팀이 이 피치 프로젝트를 시작했기 때문에 이 메일을 받으셨습니다."
+  },
+  "purchaseRequest": {
+    "subject": "{account}: {what} 요청",
+    "title": "고객이 추가 구매를 원합니다",
+    "account": "계정",
+    "brand": "브랜드",
+    "person": "요청자",
+    "request": "요청",
+    "note": "메모",
+    "open": "요청 열기",
+    "reply": "이 이메일에 회신하면 요청자에게 전달됩니다.",
+    "wants": {
+      "simulation_questions": {
+        "month": "월 {amount}개 시뮬레이션 질문",
+        "year": "연 {amount}개 시뮬레이션 질문"
+      }
+    }
+  },
+  "simulationStopped": {
+    "title": "자체 AI 키로 실행한 고객 시뮬레이션이 멈췄습니다",
+    "limit": "월 지출 한도에 도달했습니다.",
+    "body": "{workspace}의 시뮬레이션이 그 지점에서 멈췄습니다. 이번 달 프롬프트는 사용하지 않았고, Ansvisor 모델로 바꾸지도 않았습니다.",
+    "fix": "읽은 내용은 보관됩니다. 문제를 해결한 뒤 다시 시작하면 이어서 진행됩니다.",
+    "button": "시뮬레이션 열기"
   }
 }

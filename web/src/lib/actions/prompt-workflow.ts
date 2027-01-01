@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
+import { normalizeTargetUrl } from '@/lib/target-url';
 
 /**
  * Prompt workflow (v1): per-prompt work status, a notes thread, and target
@@ -145,17 +146,6 @@ export async function deletePromptNote(noteId: string): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase.from('prompt_notes').delete().eq('id', noteId);
   if (error) throw new Error(error.message);
-}
-
-/** Basic sanity check — the value must parse as an http(s) URL. */
-function normalizeTargetUrl(raw: string): string {
-  const trimmed = raw.trim();
-  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  const parsed = new URL(candidate);
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error('Only http(s) URLs are supported');
-  }
-  return parsed.toString();
 }
 
 /**

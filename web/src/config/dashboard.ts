@@ -14,6 +14,7 @@ import {
   Sparkles,
   Target,
   Users,
+  UserSearch,
   UserStar,
 } from 'lucide-react';
 import type { Feature } from '@/config/plans';
@@ -98,6 +99,12 @@ export interface NavItem {
    * either. Ads, while it is in development.
    */
   requiresAds?: boolean;
+  /**
+   * Only with the customer simulation on (SIMULATION_ENABLED,
+   * lib/simulation/flag.ts): off, its section is among the hidden ones
+   * (useHiddenMenuSections), so the item is on no menu and in no list of sections.
+   */
+  requiresSimulation?: boolean;
   /** An outlined "New" pill after the label (NewPill), for a new area: Ads. */
   newPill?: boolean;
 }
@@ -114,7 +121,8 @@ export interface NavGroup {
  * EXECUTION: the Action Center first, as a group of its own tabs (Actions,
  * which holds Today, Playbook and All, owner 2026-12-27; Signals; Agents, at
  * its own address so its menu section, links and Chat's routes stay, only
- * with the new Chat on and a plan with agents), then Content and Site Audit.
+ * with the new Chat on and a plan with agents), then Content, Site Audit and
+ * Customer Simulation (only with SIMULATION_ENABLED).
  * ANALYTICS: Prompts (the way in, where a brand with no answers lands:
  * config/home.ts), Visibility, Competitors, AI Referral Traffic, Ads (only
  * with ADS_ENABLED), Reports and Dashboards.
@@ -213,6 +221,15 @@ export const dashboardNav: NavGroup[] = [
             currentOn: ['/dashboard/audit?tab=opportunities'],
           },
         ],
+      },
+      // Customer simulation, new: a test to act on, so in Execution (owner,
+      // 2026-12-31). Only with SIMULATION_ENABLED on, while it is built.
+      {
+        title: 'Customer Simulation',
+        href: '/dashboard/simulation',
+        icon: UserSearch,
+        requiresSimulation: true,
+        newPill: true,
       },
     ],
   },

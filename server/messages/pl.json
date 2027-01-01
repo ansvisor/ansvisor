@@ -719,5 +719,29 @@
     "button": "Otwórz Ansvisor",
     "open": "Otwórz Ansvisor",
     "why": "Otrzymujesz tę wiadomość, ponieważ Ty lub Twój zespół rozpoczęliście ten projekt pitch."
+  },
+  "purchaseRequest": {
+    "subject": "{account} – prośba: {what}",
+    "title": "Klient chce kupić więcej",
+    "account": "Konto",
+    "brand": "Marka",
+    "person": "Osoba",
+    "request": "Prośba",
+    "note": "Notatka",
+    "open": "Otwórz prośby",
+    "reply": "Odpowiedz na tę wiadomość, aby napisać do tej osoby.",
+    "wants": {
+      "simulation_questions": {
+        "month": "pytania w symulacji: {amount} miesięcznie",
+        "year": "pytania w symulacji: {amount} rocznie"
+      }
+    }
+  },
+  "simulationStopped": {
+    "title": "Symulacja klientów na Twoim kluczu AI się zatrzymała",
+    "limit": "Osiągnęła miesięczny limit wydatków.",
+    "body": "Symulacja w {workspace} zatrzymała się w tym miejscu. Nie zużyła żadnego promptu z tego miesiąca, a my nie przełączyliśmy się na model Ansvisor.",
+    "fix": "To, co przeczytano, zostało zachowane: po naprawie uruchom ją ponownie, a ruszy od tego miejsca.",
+    "button": "Otwórz symulację"
   }
 }

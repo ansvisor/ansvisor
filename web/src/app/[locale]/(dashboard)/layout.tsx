@@ -23,6 +23,7 @@ import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provide
 import { chatAgenticEnabled } from '@/lib/chat/flag';
 import { AdsProvider } from '@/components/providers/ads-provider';
 import { adsEnabled } from '@/lib/ads/flag';
+import { simulationEnabled } from '@/lib/simulation/flag';
 import { ExtensionsProvider } from '@/components/extensions/extension-slot';
 import { activeExtensionIds, extensionMessagesFor } from '@/lib/extensions/server';
 import { isTourTopic } from '@/lib/chat/tour';
@@ -72,7 +73,7 @@ import { PitchBrandBanner } from '@/components/layout/pitch-brand-banner';
 import { PickEmailsCard } from '@/components/layout/pick-emails-card';
 import { AccountClosed } from '@/components/billing/account-closed';
 import { handOverOf } from '@/lib/hand-over';
-import { boughtOfferOf, planOfferOf } from '@/lib/plan-offer';
+import { boughtOfferOf, planOfferOf, withoutSimulation } from '@/lib/plan-offer';
 import { settleHandOver } from '@/lib/hand-over-settle';
 import { TrackingStoppedGate } from '@/components/billing/tracking-stopped';
 import { TrialFiles } from '@/components/providers/trial-files';
@@ -256,6 +257,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const chatOn = chatAgenticEnabled(profile.organization_id);
   // Ads (ADS_ENABLED): in development, off in production; the same for every workspace.
   const adsOn = adsEnabled();
+  const simulationOn = simulationEnabled();
   // Ansvisor staff (STAFF_EMAILS): only the yes or no reaches the browser.
   const staff = isChatStaff(user);
   // Extensions (src/extensions, EXTENSIONS_ENABLED): none listed, none on. The
@@ -361,8 +363,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     });
   }
   // Of the sections the workspace has: Agents only with the new Chat on,
-  // Ads only with Ads on.
-  const menu = menuOfProfile({ ...profile, role }, roleHidden, menuSectionsFor(chatOn, adsOn));
+  // Ads only with Ads on, Customer Simulation only with it on.
+  const menu = menuOfProfile(
+    { ...profile, role },
+    roleHidden,
+    menuSectionsFor(chatOn, adsOn, simulationOn),
+  );
 
   // The organization's demo brand (sample data, 00380), shown or hidden: the
   // dialog's offer reads whether the organization ever subscribed. Hidden
@@ -545,7 +551,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
         planEnd={subscriptionActive ? null : planEndOf(org)}
         handOver={handOver && { access: handOver.access, until: handOver.until }}
         // The plans staff offer it, the only ones it sees, and the one it bought.
-        offer={planOfferOf(org?.plan_overrides)}
+        offer={
+          simulationOn
+            ? planOfferOf(org?.plan_overrides)
+            : withoutSimulation(planOfferOf(org?.plan_overrides))
+        }
         boughtOffer={boughtOfferOf(org?.plan_overrides)}
       >
         {planId === 'enterprise' && accountTrialOf(org?.plan_overrides)?.filesClosed && (
@@ -581,7 +591,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
                       {openInRead && <AppModeRecorder lastMode={openInRead.lastMode} />}
                       {/* Connect AI apps' window, opened from the menu item under Chat. */}
                       <ConnectAiAppsDialog />
-                      <MenuAccessProvider hidden={menu.hidden} canManageMenus={menu.canManageMenus}>
+                      <MenuAccessProvider
+                        hidden={menu.hidden}
+                        canManageMenus={menu.canManageMenus}
+                        simulation={simulationOn}
+                      >
                         <MenuLayoutProvider initial={menuLayout}>
                           <AiUsageProvider>
                             {/* The Get more window, for every limit on the page (CHAT-18 §B item 6). */}

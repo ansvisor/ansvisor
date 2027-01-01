@@ -17,6 +17,7 @@ export const HELP_AREAS = [
   'competitors',
   'content',
   'site-audit',
+  'simulation',
   'action-center',
   'ai-traffic',
   'reports',

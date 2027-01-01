@@ -24,7 +24,12 @@ vi.mock('@/lib/actions/plan-add-ons', () => ({
 }));
 vi.mock('@/lib/actions/add-ons', () => ({}));
 const refresh = vi.hoisted(() => vi.fn());
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ refresh }) }));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ refresh }),
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
 
 const { PlanAddOnsCard } = await import('./plan-add-ons-card');
 
@@ -49,6 +54,7 @@ const VIEW: PlanAddOnsView = {
   ],
   renewsOn: '2026-11-29T10:00:00.000Z',
   packsUntil: '2026-11-29T10:00:00.000Z',
+  simulations: null,
   buyState: 'open',
   planId: 'growth',
   planPriceCents: 24900,
@@ -250,7 +256,7 @@ describe('the add-ons card', () => {
     expect(dialog).toContain('Due today$558');
     // Both kinds are in the cart, and nothing is lowered.
     expect(dialog).toContain(
-      'The rest of this period for slots, extra tracking and brands, and a content pack in full.',
+      'The rest of this period for slots, extra tracking and brands, and packs in full.',
     );
     expect(dialog).not.toContain('leave a credit for your next invoices');
     expect(dialog).toContain('$983 a month');
@@ -824,5 +830,113 @@ describe('stepBarFill', () => {
     expect(stepBarFill(600_000)).toBe(75);
     expect(stepBarFill(1_200_000)).toBe(100);
     expect(stepBarFill(5_000_000)).toBe(100);
+  });
+});
+
+describe('simulation packs (00840)', () => {
+  const SIMULATIONS: NonNullable<PlanAddOnsView['simulations']> = {
+    mode: 'buy',
+    month: { left: 8, limit: 50, resetsAt: '2026-11-29T10:00:00.000Z' },
+    packs: null,
+    sizes: [
+      { units: 100, priceCents: 7900 },
+      { units: 250, priceCents: 18900 },
+      { units: 500, priceCents: 35900 },
+    ],
+  };
+  const text = () => container.textContent ?? '';
+  const sent = (need: number, back = 'agents') =>
+    window.history.replaceState(
+      null,
+      '',
+      `/dashboard/settings/billing?view=addons&back=${back}&need=${need}#simulation-packs`,
+    );
+
+  it('shows what is left, and the sizes at their own price each', async () => {
+    await render({ simulations: SIMULATIONS });
+    expect(text()).toContain('8 / 50');
+    expect(text()).toContain('No pack yet');
+    for (const part of ['$79', '$0.79 each', '$189', '$0.76 each', '$359', '$0.72 each'])
+      expect(text()).toContain(part);
+    // Nobody came from the simulation: no way back to it.
+    expect(byText('Back to the simulation')).toBeUndefined();
+  });
+
+  it('opens with the smallest pack that covers what was missing, and leads back once paid', async () => {
+    sent(120);
+    await render({ simulations: SIMULATIONS });
+    expect(byText('Back to the simulation')?.getAttribute('href')).toBe(
+      '/dashboard/simulation?side=agents',
+    );
+    // A one-time pack alone: its price is known without asking Stripe.
+    expect(text()).toContain('Due today: $189, charged once, in full.');
+    api.preview.mockResolvedValue({
+      ok: true,
+      changed: true,
+      limits: { prompts: 200, brands: 4 },
+      slots: {},
+      slotsPrice: SLOTS_PRICE,
+      slotsWaiting: [],
+      dueTodayCents: 18900,
+      totalCents: 24900,
+      currency: 'usd',
+      interval: 'month',
+      prorationDate: 1,
+    });
+    api.apply.mockResolvedValue({ ok: true, changed: true, limits: { prompts: 200, brands: 4 } });
+    await click(byText('Review and pay'));
+    // What the plan holds stays as it is: nothing of it to review.
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain('$189');
+    expect(dialog.textContent).not.toContain('New limits');
+    expect(dialog.textContent).not.toContain('Extra brands');
+    vi.useFakeTimers();
+    await click(byText('Pay $189'));
+    expect(api.apply).toHaveBeenCalledWith(expect.objectContaining({ simulations: { 250: 1 } }));
+    const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
+    expect(notice.textContent).toContain('250 simulations bought');
+    expect(notice.querySelector('a')?.getAttribute('href')).toBe(
+      '/dashboard/simulation?side=agents',
+    );
+    // Read again after Pay, the cart doesn't fill itself a second time.
+    expect(text()).not.toContain('Due today: $189');
+    // Stripe tells us of the pack a moment later: it shows by itself, and the looking ends.
+    expect(text()).toContain('No pack yet');
+    await act(async () => vi.advanceTimersByTimeAsync(1500));
+    expect(text()).toContain('No pack yet');
+    const packs = { left: 250, until: '2027-11-29T10:00:00.000Z' };
+    api.read.mockResolvedValue({
+      ok: true,
+      addOns: { ...VIEW, simulations: { ...SIMULATIONS, packs } },
+    });
+    await act(async () => vi.advanceTimersByTimeAsync(2000));
+    expect(text()).not.toContain('No pack yet');
+    expect(container.querySelector('[data-slot="add-ons-notice"]')).not.toBeNull();
+    const reads = api.read.mock.calls.length;
+    await act(async () => vi.advanceTimersByTimeAsync(60_000));
+    expect(api.read).toHaveBeenCalledTimes(reads);
+    vi.useRealTimers();
+  });
+
+  it('puts them in the cart with what else is there, up to ten of a size', async () => {
+    await render({ simulations: SIMULATIONS });
+    for (let i = 0; i < 10; i++) await click(label('One pack of 100 more'));
+    expect(label('One pack of 100 more').disabled).toBe(true);
+    await click(label('One pack of 500 more'));
+    expect(text()).toContain('100 simulations × 10');
+    expect(text()).toContain(`Due today: $1,149`);
+  });
+
+  it('shows Starter what Growth has, with nothing to put in the cart', async () => {
+    sent(5);
+    await render({ state: 'starter', simulations: { ...SIMULATIONS, mode: 'growth' } });
+    expect(text()).toContain('50 simulations every month with Growth');
+    expect(label('One pack of 100 more')).toBeNull();
+    expect(text()).not.toContain('$79');
+  });
+
+  it('is not there where the plan doesn’t sell them', async () => {
+    await render();
+    expect(document.getElementById('simulation-packs')).toBeNull();
   });
 });

@@ -99,6 +99,37 @@ export const SKIPPED = {
     "People and communities an Admin or a Manager follows on Influencers, with the contact's stage and note (00838): a person's clicks, refused on a demo brand.",
   brand_notes:
     "Notes an Admin or a Manager writes on the visibility trend (00800): a person's own words, refused on a demo brand, so it has none.",
+  simulation_settings:
+    'Customer simulation (00813), in development: set up by a person; the demo brand’s writes are refused.',
+  simulation_prompts:
+    'The prompts a customer simulation runs for (00813), in development: the demo brand has no simulation yet.',
+  simulation_audiences:
+    'A customer simulation’s needs and personas (00813), in development: the demo brand has none yet.',
+  simulation_readings:
+    'What a customer simulation read in answers (00813), in development: nothing is read for the demo brand yet.',
+  simulation_runs:
+    'A customer simulation’s refreshes (00813), in development: none runs for the demo brand yet.',
+  simulation_predictions:
+    'What a customer simulation predicted (00813), in development: none runs for the demo brand yet.',
+  simulation_tries:
+    "A customer simulation's saved what-if tries (00817), in development: saved by a person; the demo brand's writes are refused.",
+  simulation_pages:
+    'What the brand’s own pages say of the things customers look for (00824), looked up as a customer simulation runs: none runs for the demo brand yet.',
+  simulation_usage:
+    'How many prompts a workspace simulated (00823), counted per run: none runs for the demo brand yet.',
+  simulation_agent_settings:
+    'Which AI agent behaviours a brand has on (00836), in development: chosen by a person; the demo brand’s writes are refused.',
+  simulation_agent_behaviours:
+    'AI agent behaviours a person wrote (00836), in development: the demo brand’s writes are refused.',
+  simulation_agent_tasks:
+    'Prompts worded as tasks for an AI agent (00836), in development: none is worded for the demo brand yet.',
+  simulation_agent_runs: 'AI agent runs (00836), in development: none runs for the demo brand yet.',
+  simulation_agent_results:
+    'What AI agent runs found (00836), in development: none runs for the demo brand yet.',
+  simulation_agent_pages:
+    'What pages said, as AI agent runs read them (00836), in development: none runs for the demo brand yet.',
+  purchase_requests:
+    "A person's own requests to buy more (00816), read by staff only and refused on a demo brand.",
   brand_moves:
     'Brands staff handed over to another account (00830): the demo brand is refused, so it is never one.',
   trash_items:

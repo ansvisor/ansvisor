@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { isChatStaff } from '@/lib/chat/staff';
 import { parseOffer, planOfferOf } from '@/lib/plan-offer';
+import { simulationEnabled } from '@/lib/simulation/flag';
 import { isUuid } from '@/lib/staff-accounts';
 import { overridesOf } from '@/lib/staff-plan-overrides';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -15,7 +16,8 @@ export type PlanOfferResult = { ok: true } | { ok: false; reason: 'invalid' | 'n
 /**
  * Sets the plans a handed-over account may buy (lib/plan-offer.ts): the only
  * ones it ever sees. A plan it already pays for doesn't change; the next one
- * it buys does. Refused for an account that buys as everyone does.
+ * it buys does. With Customer Simulation on, a deal says how many prompts it
+ * may simulate. Refused for an account that buys as everyone does.
  *
  * Staff only (STAFF_EMAILS, lib/chat/staff.ts): anyone else is told nothing
  * is there. An error from the database is thrown.
@@ -30,7 +32,9 @@ export async function savePlanOffer(
   } = await supabase.auth.getUser();
   if (!user || !isChatStaff(user)) throw new Error('Not found');
   const offer = parseOffer(input);
-  if (!isUuid(organizationId) || !offer) return { ok: false, reason: 'invalid' };
+  const unsaid = simulationEnabled() && offer?.deal?.simulatedPrompts === undefined;
+  if (!isUuid(organizationId) || !offer || (offer.deal && unsaid))
+    return { ok: false, reason: 'invalid' };
 
   const { data: org, error } = await supabaseAdmin
     .from('organizations')

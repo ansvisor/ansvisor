@@ -26,6 +26,9 @@ type McpTool = Awaited<ReturnType<Client['listTools']>>['tools'][number];
 let mcpTools: Map<string, McpTool>;
 
 beforeAll(async () => {
+  // Its tools are registered only while the customer simulation is on.
+  vi.stubEnv('SIMULATION_ENABLED', 'true');
+  vi.stubEnv('SIMULATION_AGENTS_ENABLED', 'true');
   // role: the MCP context's since #1762; a const, so it compiles before it too.
   const auth = {
     userId: 'user-1',

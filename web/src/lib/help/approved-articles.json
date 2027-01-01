@@ -7650,6 +7650,8 @@
         "add pack",
         "AI top-up",
         "more prompts",
+        "simulation packs",
+        "more simulations",
         "AI credits",
         "buy credits",
         "storage pack",
@@ -7659,6 +7661,10 @@
         "storage full"
       ],
       "synonyms": [
+        "buy simulations",
+        "simulation limit reached",
+        "100 simulations",
+        "customer simulation pack",
         "several content packs",
         "more site audits",
         "extra audits",
@@ -7681,7 +7687,7 @@
         "credit pack"
       ],
       "plan": "starter",
-      "updated": "2026-12-29",
+      "updated": "2027-01-01",
       "sections": [
         {
           "heading": null,
@@ -7698,6 +7704,14 @@
         {
           "heading": "Meta AI slots",
           "text": "Meta AI is tracked as a signed-out visitor sees it, in every country but China and Russia. It gives no answer to some product prompts, such as \"best running shoes\": those show no Meta AI answer that day, and it isn't asked again."
+        },
+        {
+          "heading": "Simulation packs",
+          "text": "When Customer Simulation is open on your account, **Add-ons** also sells simulation packs: 100, 250 or 500 simulations. Use them when your plan's number for the month runs out.\n\n- **One payment.** A pack is valid for 12 months and doesn't renew.\n- **What goes first.** Your plan's monthly number, then your packs, the one ending soonest first.\n- **Shared.** People and AI agents use the same number, and so do all your brands.\n- **Mix sizes.** Up to 10 of each size in one payment, with your other add-ons.\n\nThe card shows what is left from your plan this month and what is left in your packs. They count once the payment is confirmed. A refunded pack stops counting."
+        },
+        {
+          "heading": "Who can buy simulation packs",
+          "text": "Admins of an active Growth or agency plan. Starter sees **Move to Growth** instead. On Enterprise, your contract sets the number: contact us for more. A free trial can't buy packs until its plan starts.\n\nIf you came from Customer Simulation, the pack that covers what you were missing is already picked. **Back to the simulation** returns you to the same step."
         },
         {
           "heading": "Volume discount",
@@ -7725,7 +7739,7 @@
         },
         {
           "heading": "Review and pay",
-          "text": "Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, content packs in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first."
+          "text": "Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, packs in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first."
         },
         {
           "heading": "AI credit packs (no longer sold)",

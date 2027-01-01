@@ -44,6 +44,7 @@ const view = (state = 'open') => ({
     ],
     renewsOn: '2027-01-14T10:00:00.000Z',
     packsUntil: '2027-01-14T10:00:00.000Z',
+    simulations: null,
   },
 });
 

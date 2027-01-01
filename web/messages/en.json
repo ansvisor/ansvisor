@@ -651,7 +651,8 @@
       "see": "See your plan",
       "trial": "Trial",
       "change": "To change your plan, contact us.",
-      "pending": "Your payment is being confirmed. Your plan opens as soon as Stripe confirms it."
+      "pending": "Your payment is being confirmed. Your plan opens as soon as Stripe confirms it.",
+      "simulatedPrompts": "{count, plural, one {# simulated prompt a month} other {{count, number} simulated prompts a month}}"
     },
     "trial": {
       "text": "The Ansvisor team prepared this work for you.",
@@ -669,7 +670,8 @@
         "contentSuggestions": "Content suggestions",
         "contents": "Contents written or optimized",
         "audits": "Page audits",
-        "chatQuestions": "Chat questions"
+        "chatQuestions": "Chat questions",
+        "simulatedPrompts": "Simulated prompts"
       }
     }
   },
@@ -911,6 +913,10 @@
       "faqs": "Changing FAQs needs a plan",
       "writeNotes": "Writing notes needs a plan",
       "setGoal": "Setting a goal needs a plan",
+      "startSimulation": "Starting a simulation needs a plan",
+      "changeCustomers": "Changing the customers needs a plan",
+      "askForMore": "Asking for more needs a plan",
+      "saveTry": "Saving a try needs a plan",
       "followCreators": "Following influencers needs a plan"
     },
     "plans": {
@@ -1317,6 +1323,7 @@
     "chatSetUp": "Set up",
     "actionCenter": "Action Center",
     "insights": "Visibility",
+    "simulation": "Customer Simulation",
     "traffic": "AI Traffic & Revenue",
     "ads": "Ads",
     "dashboards": "Dashboards",
@@ -6367,6 +6374,38 @@
     "agentPlan": {
       "name": "Read today’s agent plan",
       "step": "Read today’s agent plan"
+    },
+    "simulationResults": {
+      "name": "Read simulation results",
+      "step": "Read simulation results"
+    },
+    "simulatedPrompts": {
+      "name": "Read simulated prompts",
+      "step": "Read simulated prompts"
+    },
+    "wayIntoAnswers": {
+      "name": "Read the way into the answers",
+      "step": "Read the way into the answers"
+    },
+    "journeyMap": {
+      "name": "Read journey maps",
+      "step": "Read the journey map"
+    },
+    "startSimulation": {
+      "name": "Start customer simulations",
+      "step": "Started the customer simulation"
+    },
+    "agentResults": {
+      "name": "Read AI agents’ results",
+      "step": "Read the AI agents’ results"
+    },
+    "agentTask": {
+      "name": "Read one AI agents’ task",
+      "step": "Read the AI agents’ task"
+    },
+    "startAiAgents": {
+      "name": "Start AI agents’ simulations",
+      "step": "Started the AI agents’ simulation"
     }
   },
   "agentic": {
@@ -6914,7 +6953,13 @@
       "siteAuditUnknown": "{count, plural, one {Uses # of this month's audits} other {Uses # of this month's audits}}",
       "images": "{count, plural, one {# image} other {# images}} · {model}",
       "imagesShare": "{count, plural, one {# image} other {# images}} · {model} · about {percent}% of your monthly AI limit",
-      "imagesOwnKey": "{count, plural, one {# image} other {# images}} · {model} · on your own key"
+      "imagesOwnKey": "{count, plural, one {# image} other {# images}} · {model} · on your own key",
+      "simulation": "{count, plural, one {Uses # prompt} other {Uses # prompts}} of {left} left",
+      "simulationOver": "{count, plural, one {Needs # prompt} other {Needs # prompts}}, {left} left: it won't start",
+      "simulationUnknown": "Uses {count} of your prompts to simulate",
+      "simulationClosed": "Customer Simulation isn't open on this account: it won't start",
+      "simulationEnded": "This account's free days have ended: it won't start",
+      "simulationUsedUp": "The free prompts are used. It takes a paid plan to go on: it won't start"
     },
     "images": {
       "question": "Which image model should I use?",
@@ -8207,7 +8252,9 @@
         "planWorking": "{count} still working",
         "planNotStarted": "{count} not started",
         "planNone": "No agent was started",
-        "openSummary": "Open summary"
+        "openSummary": "Open summary",
+        "simulationStopped": "A customer simulation on your AI key stopped",
+        "simulationLimit": "It reached your monthly spending limit."
       },
       "outside": {
         "title": "Send to {to}",
@@ -9065,7 +9112,8 @@
         "skills": "Skills",
         "memory": "Memory",
         "agents": "Agents",
-        "ads": "Ads"
+        "ads": "Ads",
+        "simulation": "Customer Simulation"
       }
     }
   },
@@ -9149,7 +9197,9 @@
       "outsideEmailSent": "Sent “{title}” to {to}, outside the workspace",
       "outsideEmailCancelled": "Cancelled the e-mail of “{title}” to {to}",
       "adDrafts": "Saved ad drafts",
-      "operatorPlan": "Started today’s agents: {started} started, {skipped} skipped"
+      "operatorPlan": "Started today’s agents: {started} started, {skipped} skipped",
+      "startSimulation": "Started a customer simulation",
+      "startAiAgents": "Started an AI agents’ simulation"
     },
     "undo": {
       "ok": "Undone.",
@@ -15423,7 +15473,8 @@
           "optimizeGiven": {
             "title": "Optimize {page}",
             "reason": "The page your Content plan picked",
-            "reasonCited": "The page AI engines cite for this prompt"
+            "reasonCited": "The page AI engines cite for this prompt",
+            "reasonFits": "A page of yours that fits this prompt"
           },
           "optimizeInstead": {
             "title": "Optimize {page} instead",
@@ -23928,6 +23979,1728 @@
     "suggestedCompetitorsPartialError": "{count, plural, one {# competitor couldn't be added. You can retry the remaining suggestions.} other {# competitors couldn't be added. You can retry the remaining suggestions.}}",
     "missingCompetitorWebsite": "Add a website to this brand before asking AI to suggest competitors."
   },
+  "simulation": {
+    "title": "Customer Simulation",
+    "subtitle": "Pick prompts and let agents read the AI answers. See whom they pick, then fill in what's missing.",
+    "loadFailed": "The simulation can't be read right now.",
+    "retry": "Try again",
+    "managersOnly": "Ask an admin or a manager to start a simulation.",
+    "noPrompts": "The simulation reads AI answers to the prompts you track. Track some first.",
+    "noAnswers": "Your prompts have no AI answers from the last 7 days yet. You can start a simulation once the first ones are in.",
+    "addPrompts": "Add prompts",
+    "standing": {
+      "missedSome": "On {count} of {total} AI platforms a competitor is named and you aren't",
+      "missedAll": "A competitor is named and you aren't",
+      "named": "You're named in the answers",
+      "namedSome": "You're named on some platforms",
+      "nobody": "Neither you nor a competitor is named",
+      "none": "No answers yet"
+    },
+    "filters": {
+      "search": "Search prompts",
+      "all": "All",
+      "opportunity": "Where you stand",
+      "missed": "Competitor named, you aren't",
+      "named": "You're named",
+      "topic": "Topic",
+      "stage": "Stage",
+      "stages": {
+        "learn": "Learn (TOFU)",
+        "compare": "Compare (MOFU)",
+        "choose": "Choose (BOFU)"
+      },
+      "country": "Country",
+      "tag": "Tag"
+    },
+    "platforms": {
+      "title": "Whose answers should be read?",
+      "help": "The AI platforms you track."
+    },
+    "summary": "<b>{customers, number} agents</b> will read the answers to <b>{prompts, plural, one {# prompt} other {# prompts}}</b>.",
+    "pickPlatform": "Pick at least one AI platform to start.",
+    "start": "Start",
+    "starting": "Starting…",
+    "startFailed": {
+      "running": "A simulation is already running for this brand. Reload the page to see it.",
+      "invalid": "A prompt, platform or persona you picked is no longer there. Reload the page and pick again.",
+      "not_set_up": "Pick at least one prompt to start.",
+      "limit": "Your workspace doesn't have enough prompts left. Reload the page to see how many.",
+      "own_key": "Your own AI key doesn't work. Check it under Set-up › Reading model.",
+      "spending_limit": "Your monthly spending limit is reached. An admin can raise it under Set-up › Reading model.",
+      "try_first": "Try 1 prompt with your model first. Then you can run the rest together.",
+      "not_open": "Customer Simulation isn't open on your account. Write to us to use it.",
+      "free_ended": "Your free days of Customer Simulation have ended. Your results are kept. To keep using this area, you need to move to a paid plan.",
+      "used_up": "Your free prompts are used. To keep using this area, you need to move to a paid plan.",
+      "no_model": "A simulation needs an AI model to read with, and none is set up on this server."
+    },
+    "run": {
+      "preparing": "Getting your agents ready…",
+      "reading": "{read, number} of {total, number} answers read",
+      "choosing": "Your agents are choosing…",
+      "progress": "Simulation progress",
+      "leave": "You can leave this page. It goes on without you.",
+      "failedTitle": "The last simulation didn't finish.",
+      "failed": {
+        "provider": "Too many answers couldn't be read. Try again in a few minutes: it goes on from where it stopped.",
+        "no_answers": "These prompts have no AI answers from the last 7 days. Pick others, or wait for the next daily run.",
+        "no_audience": "We couldn't make personas for these prompts. Pick other prompts and try again.",
+        "stopped": "It stopped halfway. Start it again: it goes on from where it was.",
+        "failed": "Something went wrong. Start it again: it goes on from where it was.",
+        "own_key": "Your own AI key stopped working, or it can't use the model you chose. Check it under Set-up › Reading model. We didn't switch to Ansvisor's model.",
+        "spending_limit": "Your monthly spending limit was reached. An admin can raise it under Set-up › Reading model; what was read is kept.",
+        "busy": "It waited too long for its turn, as many simulations are running right now. Try again a little later: what was read is kept."
+      },
+      "notCounted": "It used none of your prompts.",
+      "inLine": "You’re in the queue",
+      "inLineHint": "Many simulations are running right now. Yours goes on by itself when its turn comes."
+    },
+    "tabs": {
+      "results": "Results",
+      "setup": "Set-up",
+      "customers": "Personas",
+      "whatIf": "What if?",
+      "history": "Simulated",
+      "map": "Journey map",
+      "new": "New simulation",
+      "summary": "Summary",
+      "suggestions": "Suggestions",
+      "reader": "Reading model"
+    },
+    "results": {
+      "none": "No results yet.",
+      "loadFailed": "This result can't be read right now.",
+      "untested": "Not tested yet",
+      "notForecast": "This is a simulation, not a sales forecast.",
+      "days": "Answers of {from} – {to}.",
+      "stages": {
+        "bofu": "Choose (BOFU)",
+        "mofu": "Compare (MOFU)",
+        "tofu": "Learn (TOFU)"
+      },
+      "stageHelpLabel": "What each stage measures",
+      "stageHelp": "Each stage asks something else. Choose: whom agents picked. Compare: whom they put on their shortlist. Learn: whom they remember.",
+      "bofu": {
+        "question": "How many agents chose you?",
+        "who": "Who was chosen?",
+        "you": "chose you",
+        "why": "Why {count, plural, one {# agent} other {# agents}} didn't choose you",
+        "headline": "You were chosen in {own} of {all} decisions.",
+        "none": "No agent chose you in {all} decisions."
+      },
+      "mofu": {
+        "question": "How many agents put you on their shortlist?",
+        "who": "Who made the shortlist?",
+        "you": "put you on their shortlist",
+        "why": "Why {count, plural, one {# agent} other {# agents}} left you off their shortlist",
+        "headline": "You made the shortlist in {own} of {all} decisions.",
+        "none": "No agent put you on its shortlist in {all} decisions."
+      },
+      "tofu": {
+        "question": "How many agents remember you?",
+        "who": "Who is remembered?",
+        "you": "remember you",
+        "why": "Why {count, plural, one {# agent doesn't} other {# agents don't}} remember you",
+        "headline": "You were remembered in {own} of {all} decisions.",
+        "none": "No agent remembered you in {all} decisions."
+      },
+      "tableHelp": "Press a number to see why.",
+      "questionColumn": "Prompt",
+      "rivalColumn": "Strongest competitor",
+      "noTopic": "No topic",
+      "openCell": "{question}, {platform}: {share}. See why",
+      "rivalCell": "{name}, {share} on {platform}",
+      "noRival": "None",
+      "platforms": "AI platforms",
+      "several": "One agent can keep several brands, so the numbers can add up to more than 100%.",
+      "range": "Likely between {low} and {high}",
+      "rangeHelpLabel": "How the range is worked out",
+      "rangeHelp": "We ran the same test 24 more times, with other agents and other values for what we don't know for sure. Most results fell in this range.",
+      "outcomesTitle": "What did the agents do?",
+      "outcomes": {
+        "own": "Chose you",
+        "rival": "Chose a competitor",
+        "asked": "Asked the AI another question",
+        "kept_looking": "Kept looking",
+        "nobody": "Chose nobody"
+      },
+      "whyHelp": "Each agent counts once, under the biggest gap between you and the brand they preferred.",
+      "otherReasons": "Other reasons",
+      "mainWhy": "Main reason the others didn't: {reason}",
+      "reasons": {
+        "absent": "The answer didn't name you",
+        "unseen": "They stopped reading before you",
+        "must": "You lack a must-have: {need}",
+        "opinion": "The AI spoke more strongly of a competitor",
+        "unsaid": "{need}: the answer doesn't say it about you",
+        "unmet": "{need}: the answer says you fall short",
+        "over": "{need}: more than they would pay",
+        "taste": "Personal taste"
+      },
+      "facts": {
+        "title": "What do the answers say of each brand?",
+        "help": "Read from the AI answers alone, by the same rules for every brand.",
+        "named": "Named in",
+        "namedIn": "{count} of {total} answers",
+        "how": "How it's described",
+        "tell": {
+          "best": "The best choice",
+          "recommended": "Recommended",
+          "reserved": "With reservations",
+          "mentioned": "Only mentioned",
+          "against": "Advised against"
+        },
+        "place": "Place in the answer",
+        "unsaid": "Not said",
+        "met": "Yes",
+        "unmet": "No",
+        "per": {
+          "month": "{price} a month",
+          "year": "{price} a year"
+        },
+        "otherMoney": "Other or unclear currency"
+      },
+      "views": {
+        "label": "Show",
+        "prompts": "Prompts",
+        "topics": "Topics",
+        "personas": "Personas",
+        "pages": "Your pages",
+        "topicsHint": "A topic's average",
+        "personasHint": "Who picks you?"
+      },
+      "headlineHelp": "Each agent decides once for every prompt on every AI platform.",
+      "sort": {
+        "label": "Sort",
+        "weakest": "Weakest first",
+        "strongest": "Strongest first",
+        "name": "A to Z"
+      },
+      "layout": {
+        "label": "How the prompts are shown",
+        "table": "Table",
+        "detailed": "Detailed"
+      },
+      "ownPage": "Your page",
+      "pageNotUsed": "Your page wasn't used",
+      "open": "Open",
+      "openOne": "Open: {name}",
+      "topicColumn": "Topic",
+      "topicWhy": "Why not you?",
+      "topicWhyHelp": "Of the agents who didn't end up with you, the share of each main reason.",
+      "topicPrompts": "Prompts in this topic",
+      "personaColumn": "Persona",
+      "personaWhy": "What stopped them where you were named?",
+      "personaHelp": "The average of all prompts. The fewer agents a persona has, the more its number can move by chance.",
+      "promptAt": "Prompt {number} of {total}",
+      "page": {
+        "title": "Your page in the answers",
+        "help": "What the answers say and leave out is read from the AI answers. What your page says is read from your page.",
+        "unread": "We couldn't read this page when the simulation ran.",
+        "gone": "This page wasn't found when the simulation ran. Check its address.",
+        "cited": "{platform} cited this page in {count} of {total} answers",
+        "notCited": "{platform} cited none of your pages",
+        "said": "What the answers say of you",
+        "unmet": "Where the answers say you fall short",
+        "unsaid": "What the answers leave out about you",
+        "nothing": "None",
+        "notNamed": "The answers don't name you.",
+        "best": "If the answers said you have all of this and AI recommended you",
+        "bestHelp": "This is a try, not a promise: AI writes the answers. A price isn't counted, as its effect depends on the amount.",
+        "check": "Is what's left out on your page? If not, add it, as long as it's true.",
+        "read": "What your page says about these",
+        "readHelp": "We read the pages above when the simulation ran. “Not on the page” means we read all of it and didn't find it. “Not sure” means we couldn't tell, so check it yourself.",
+        "says": {
+          "yes": "On the page",
+          "no": "The page says no",
+          "missing": "Not on the page",
+          "unsure": "Not sure"
+        },
+        "add": "Add what isn't on the page, as long as it's true.",
+        "clearer": "What is on the page but not in the answers: make it easier to find."
+      },
+      "readBy": "{agents, plural, one {# agent} other {# agents}} read {prompts, plural, one {# prompt} other {# prompts}} on {platforms, plural, one {# AI platform} other {# AI platforms}}.",
+      "byAgents": "{count, plural, one {One agent made all of those decisions.} other {Those decisions came from # different agents.}}",
+      "rivalTimes": "Strongest competitor: {name}, {times} times.",
+      "noCountry": "No country",
+      "countryLabel": "Country",
+      "countryHelp": "Each country has its own AI answers. That's why its results stand alone and are never averaged with another country's.",
+      "empty": "No result: {count}. We had no AI answers we could use for these, so they weren't counted.",
+      "otherMoney": "Some prices in the AI answers aren't clearly in the country's own currency. We don't convert or guess, so those prices count as not known.",
+      "you": "You",
+      "others": "Other competitors",
+      "learnWhy": "Learn why",
+      "searchTopics": "Search topics",
+      "noMatch": "Nothing found.",
+      "showing": "Showing {count, number} of {total, number}.",
+      "seeAll": "See all",
+      "allOf": "Results › All"
+    },
+    "people": {
+      "general": "General",
+      "topicsLabel": "Personas by topic",
+      "topicsHelp": "Different topics can have different personas. A topic without personas of its own uses the general ones.",
+      "title": "Your personas",
+      "titleTopic": "Personas for {topic}",
+      "edited": "Edited",
+      "note": "All of them are invented. Don't enter real people. Changes count from the next simulation.",
+      "loadFailed": "Your personas can't be read right now.",
+      "edit": "Edit",
+      "editOne": "Edit {name}",
+      "remove": "Delete",
+      "removeOne": "Delete {name}",
+      "add": "Create new persona",
+      "again": "Make again",
+      "againAsk": "Delete these personas and make new ones?",
+      "againText": "Your changes to them are lost. New personas are made the next time you start a simulation that needs them.",
+      "removeAsk": "Delete {name}?",
+      "removeText": "The other personas take its share.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "incomplete": "Give a name and pick at least one thing that matters.",
+      "name": "Name",
+      "namePlaceholder": "For example: In a hurry",
+      "description": "What are they looking for?",
+      "share": "Out of 100 agents, how many are like this?",
+      "needs": "How much does each thing matter?",
+      "matters": {
+        "none": "Not at all",
+        "little": "A little",
+        "some": "Quite a bit",
+        "lot": "A lot"
+      },
+      "must": "What won't they do without?",
+      "mustNone": "Nothing",
+      "decide": "How do they decide?",
+      "reads": {
+        "label": "How much of an answer do they read?",
+        "skims": "The start",
+        "reads": "Most of it",
+        "studies": "All of it"
+      },
+      "trusts": {
+        "label": "How much do they trust the AI's opinion?",
+        "low": "A little",
+        "medium": "Somewhat",
+        "high": "A lot"
+      },
+      "convinced": {
+        "label": "How easily do they decide?",
+        "easily": "Easily",
+        "normally": "Normally",
+        "hardly": "Hardly"
+      },
+      "spends": {
+        "label": "How much do they spend?",
+        "little": "A little",
+        "average": "Average",
+        "more": "A lot",
+        "any": "It doesn't matter"
+      },
+      "budget": {
+        "once": "The most they'd pay ({currency})",
+        "month": "The most they'd pay a month ({currency})",
+        "year": "The most they'd pay a year ({currency})",
+        "hint": "Leave it empty and we work it out from the prices in the answers.",
+        "each": "Each amount counts only in countries with that currency. We never convert one.",
+        "add": "Add {currency}"
+      },
+      "failed": {
+        "changed": "Someone changed these personas in the meantime. Reload the page and try again.",
+        "invalid": "These personas can't be saved like this. Check the names and what matters to them.",
+        "not_found": "These personas are gone. Reload the page."
+      }
+    },
+    "whatIf": {
+      "title": "What if the answers said this?",
+      "help": "The same agents read the same answers again, with only your ticks changed. So the difference comes from them alone.",
+      "intro": "Tick what the AI answers would say about you.",
+      "options": {
+        "name": "The answers name you",
+        "recommend": "The AI recommends you",
+        "first": "You are named first",
+        "need": "The answers say this of you: {need}"
+      },
+      "price": {
+        "once": "The answers give your price ({currency})",
+        "month": "The answers give your price a month ({currency})",
+        "year": "The answers give your price a year ({currency})"
+      },
+      "effect": "{count, plural, one {{number} agent} other {{number} agents}}",
+      "noEffect": "No change",
+      "all": "Tick all",
+      "reset": "Clear",
+      "now": "Now",
+      "then": "With your ticks",
+      "fromTo": "{from} → {to}",
+      "pick": "Tick one or more to see what changes.",
+      "tryTogether": "None of them does much alone. Tick a few together.",
+      "verdict": {
+        "clear": "The difference is clear.",
+        "unsure": "There is a difference, but it could be chance.",
+        "none": "This wouldn't win you more agents."
+      },
+      "failed": "This can't be worked out right now.",
+      "again": "Try again",
+      "honest": "Tick only what is true of your brand. This shows what would change if the answers said it, not that they will.",
+      "save": "Save this try",
+      "saved": "Saved",
+      "savedTitle": "Saved tries",
+      "savedPrice": "Price: {price}",
+      "show": "Show",
+      "remove": "Remove",
+      "full": "You can save 20 tries for one result. Remove one first.",
+      "saveFailed": "That didn't work. Try again.",
+      "try": "Try",
+      "pair": "The two changes that win the most together",
+      "together": "All your ticks together",
+      "alone": "Each change alone",
+      "change": "Change",
+      "difference": "Difference (points)",
+      "already": "Already there",
+      "report": "Report (PDF)",
+      "tableHint": "A row for every change and AI platform."
+    },
+    "more": {
+      "ask": "Do you need more prompts?",
+      "contact": "Contact us",
+      "title": "Get more prompts",
+      "text": "Tell us how many you need. We'll write back to the e-mail address you sign in with.",
+      "amount": "How many prompts?",
+      "period": {
+        "month": "A month",
+        "year": "A year"
+      },
+      "wrongAmount": "Enter a whole number from 1 to 1,000,000.",
+      "note": "Anything to add? (optional)",
+      "cancel": "Cancel",
+      "send": "Send",
+      "sending": "Sending…",
+      "tooMany": "You've sent several requests today. We'll answer those first.",
+      "sentTitle": "We got your request",
+      "sent": "We'll write back to {email}.",
+      "close": "Close"
+    },
+    "download": {
+      "button": "Download all",
+      "report": "Short report (PDF)",
+      "reportHint": "Short and easy to read, to share with others.",
+      "noPdf": "The PDF can't show this language's letters yet. The Excel file has everything.",
+      "table": "All the numbers (Excel)",
+      "tableHint": "Every prompt, what each agent did, and your saved tries.",
+      "working": "Preparing…",
+      "failed": "The file couldn't be made. Try again.",
+      "invented": "The agents are invented. The answers they read are real.",
+      "untested": "The results haven't been compared with real visits yet.",
+      "average": "Average of {count, plural, one {# result} other {# results}}: each prompt on each AI platform.",
+      "reasons": "The most common reasons",
+      "questions": "Your prompts, weakest first",
+      "notHere": "(see the Excel file)",
+      "sheets": {
+        "about": "About",
+        "results": "Results",
+        "brands": "Brands",
+        "reasons": "Reasons",
+        "customers": "Agents",
+        "decisions": "Decisions",
+        "tries": "Saved tries"
+      },
+      "columns": {
+        "topic": "Topic",
+        "stage": "Stage",
+        "platform": "AI platform",
+        "brand": "Brand",
+        "answersFrom": "Answers from",
+        "answersTo": "Answers to",
+        "customersEach": "Agents for each prompt",
+        "share": "Agents (%)",
+        "measure": "What it counts",
+        "low": "Likely from (%)",
+        "high": "Likely to (%)",
+        "rivalShare": "Competitor (%)",
+        "reason": "Main reason",
+        "answers": "Answers read",
+        "named": "Answers naming it",
+        "price": "Price",
+        "currency": "Currency",
+        "count": "Agents",
+        "persona": "Persona",
+        "looksFor": "What it looks for",
+        "outOf": "Of 100 agents",
+        "customer": "Agent no.",
+        "did": "What it did",
+        "kept": "Brands it chose or kept",
+        "whyNot": "Why not you",
+        "changes": "What the answers would say",
+        "before": "Now (%)",
+        "after": "Then (%)",
+        "country": "Country",
+        "last": "Last simulated",
+        "times": "Times",
+        "dates": "Dates",
+        "tag": "Tag",
+        "demand": "Demand",
+        "source": "Source"
+      },
+      "detailed": "Detailed report (PDF)",
+      "detailedHint": "Topics, personas, and every prompt with its page.",
+      "countries": "Countries",
+      "stages": "Stages",
+      "agents": "Agents",
+      "agentsOf": "{agents, plural, one {# agent} other {# agents}}, {personas, plural, one {# persona} other {# personas}}",
+      "allPrompts": "All prompts",
+      "allPromptsNote": "By stage, with your page the answers used.",
+      "stopped": "What stopped them?",
+      "howTitle": "How was this worked out?",
+      "how": "We read the real answers of each AI platform. {agents, plural, one {# agent was} other {# agents were}} made from {personas, plural, one {# persona} other {# personas}}. Each agent scored the brands by its own priorities. AI didn’t make the decision: fixed rules did, the same ones every time.",
+      "demandIs": "Demand: {level}",
+      "tagIs": "Tag: {tags}"
+    },
+    "path": {
+      "title": "Agents one by one",
+      "help": "All of them are invented. The answers they read are real.",
+      "press": "Press a number to see what that agent read and why they decided as they did.",
+      "group": "{name}: {count}",
+      "customer": "Agent {number}: {name}",
+      "of": "{number} of {total}",
+      "previous": "Previous",
+      "following": "Next",
+      "matters": "What matters to them",
+      "budget": "Pays at most about",
+      "steps": {
+        "read": "Read the answer",
+        "compared": "Compared the brands",
+        "decided": "Decided",
+        "next": "What comes next?"
+      },
+      "named": "{platform}'s answer of {day} names these brands, in this order:",
+      "namedNone": "{platform}'s answer of {day} names no brand.",
+      "unseen": "They didn't notice it",
+      "openAnswer": "See the whole answer",
+      "order": "The order comes from what matters to them, how the AI speaks of each brand, and a little personal taste.",
+      "noneLeft": "No brand was left to compare.",
+      "ruledOut": "Out: lacks what they won't do without ({need})",
+      "decided": {
+        "chose": "Chose {brand}.",
+        "asked": "{brand} came closest, but the answer left something out.",
+        "kept_looking": "{brand} came closest, but it wasn't enough.",
+        "nobody": "No brand was good enough."
+      },
+      "whyNot": "Why not you? {reason}",
+      "next": {
+        "click": "Goes to {brand}'s site from the answer.",
+        "search": "Looks up {brand} in a search engine. Such a visit doesn't show as coming from AI.",
+        "ask": "Asks the AI a new question about {brand}: {need}",
+        "look": "Looks for another source.",
+        "stop": "Stops looking."
+      },
+      "note": "This agent is invented. How much they read and how they choose are assumptions, not measurements.",
+      "mofu": {
+        "kept": "Put you on their shortlist",
+        "others": "Shortlisted others only",
+        "none": "Shortlisted nobody",
+        "decided": "Shortlisted: {brands}"
+      },
+      "tofu": {
+        "kept": "Remember you",
+        "others": "Remember others only",
+        "none": "Remember nobody",
+        "decided": "Remembers: {brands}"
+      }
+    },
+    "pickPrompt": "Pick at least one prompt.",
+    "steps": {
+      "label": "Steps of the set-up",
+      "prompts": "Pick prompts",
+      "platforms": "Pick AI platforms",
+      "personas": "Pick personas",
+      "start": "Start",
+      "check": "Check it",
+      "made": "Made when you start",
+      "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "promptsCounted": "{prompts, plural, one {# prompt} other {# prompts}}, counts as {count, number}",
+      "platformCount": "{count, plural, one {# platform} other {# platforms}}",
+      "personaCount": "{count, plural, one {# persona} other {# personas}}",
+      "next": "Next",
+      "back": "Back"
+    },
+    "prompts": {
+      "title": "Which prompts should we try?",
+      "help": "They come from the prompts you track.",
+      "topic": "By topic",
+      "topicHint": "Brings a topic's prompts",
+      "own": "All my prompts",
+      "ownHint": "Search, filter, pick one by one",
+      "missed": "What you miss",
+      "missedHint": "A competitor is there, you aren't",
+      "suggested": "Picked for you",
+      "suggestedHint": "Has a basis, close to a purchase",
+      "picked": "{count} selected, up to {limit} in one simulation",
+      "pickedMonth": "{count} selected, {limit} left",
+      "first": "We ticked the {count} most important of {total}.",
+      "all": "Select all",
+      "clear": "Clear",
+      "pickTopic": "Pick a topic.",
+      "noTopics": "Your prompts have no topics yet.",
+      "none": "No prompts with these filters.",
+      "noneMissed": "Good news: no prompt where only a competitor is named.",
+      "more": "Show more",
+      "fill": "Pick the first {limit}",
+      "again": "{count, plural, one {# of them was simulated before.} other {# of them were simulated before.}}",
+      "show": {
+        "label": "Simulated before or not",
+        "all": "All",
+        "notDone": "Not done",
+        "done": "Done"
+      },
+      "doneOn": "Done, {date}",
+      "countries": {
+        "home": "Some prompts are tracked in several countries. We tick only {country}, your main country.",
+        "first": "Some prompts are tracked in several countries. We tick one of them: your main country, or else the first.",
+        "counts": "Tick the others yourself. Each country counts as 1.",
+        "label": "Countries for: {prompt}",
+        "main": "Main country",
+        "uses": "Prompts: {prompts}. Counted once for each country: {count}."
+      }
+    },
+    "personas": {
+      "title": "Which personas should read the answers?",
+      "help": "A persona is a kind of customer you have. Agents are made from it.",
+      "first": "We make your personas from these prompts when you start. None is a real person. Then you can change them and pick who reads.",
+      "search": "Search personas",
+      "picked": "{count} of {total} personas picked",
+      "only": "Only {topic}",
+      "others": "Topics without their own",
+      "every": "Every topic",
+      "none": "No persona found.",
+      "needOne": "Pick at least one persona.",
+      "needTopic": "Pick at least one persona for {topic}."
+    },
+    "check": {
+      "title": "Check and start",
+      "help": "Nothing runs until you press Start.",
+      "change": "Change",
+      "changeOne": "Change: {name}",
+      "andMore": "{names} and {count} more",
+      "agents": "How many agents should read?",
+      "agentsLabel": "What an agent is",
+      "agentsHelp": "An agent is one customer made from your persona. The same persona becomes many agents, each with a slightly different budget and patience.",
+      "agentCount": "{count, number} agents",
+      "usual": "Enough for a clear result",
+      "locked": "Not open yet. It shows small groups in more detail.",
+      "countryCount": "{country} ({count})"
+    },
+    "history": {
+      "title": "Simulated prompts",
+      "help": "The percent is the average of the AI platforms in the latest simulation. Press a row for its details; the up and down keys move between rows.",
+      "topics": "All topics",
+      "count": "{count, plural, one {# prompt simulated} other {# prompts simulated}}",
+      "again": "Run again",
+      "againPicked": "Run the picked ones again",
+      "againOne": "Run again: {name}",
+      "pick": "Pick: {name}",
+      "times": "{count, plural, one {Once} other {# times}}",
+      "dates": "Simulated on {dates}",
+      "gone": "You no longer track this prompt, so it can’t be run again.",
+      "download": "Download",
+      "list": "List (PDF)",
+      "listHint": "Ready to share.",
+      "table": "Table (Excel)",
+      "tableHint": "A row for every prompt and AI platform.",
+      "countBoth": "{count, plural, one {# prompt simulated} other {# prompts simulated}}, {rest} not yet",
+      "rest": "See the rest",
+      "goneHere": "You no longer track this prompt in this country, so it can’t be run again there."
+    },
+    "jobs": {
+      "title": "Do these first",
+      "help": "In the order of their likely effect in the simulation. The effect counts only if the answers pick this up and the AI recommends you. We can't promise that.",
+      "unsaid": "The answers don't say this of you: {needs}",
+      "unmet": "The answers say you fall short on: {needs}",
+      "check": "Check whether this page says it clearly.",
+      "noPage": "The answers use no page of yours here. Check the page that fits this prompt best.",
+      "prompts": "{prompt} (+{count})",
+      "effect": {
+        "high": "Effect: high",
+        "medium": "Effect: medium",
+        "low": "Effect: low"
+      },
+      "page": {
+        "missing": "Not on this page: {needs}. Add it, as long as it's true.",
+        "no": "This page says you don't have this: {needs}.",
+        "unsure": "We couldn't tell whether this page says it: {needs}. Check it yourself.",
+        "yes": "Already on this page: {needs}. Make it easier to find."
+      },
+      "verbs": {
+        "add": "Add",
+        "clear": "Clarify",
+        "check": "Check",
+        "write": "Write",
+        "list": "Get listed"
+      },
+      "failed": "The article and site suggestions can't be read right now.",
+      "empty": "No suggestions came out of this simulation.",
+      "articleHelp": "For prompts that leave you out and that no page of yours fits. One article for each topic.",
+      "siteHelp": "Sites the AI answers use as a source for prompts that leave you out, from the last 30 days.",
+      "looked": "For articles and sites we looked at {count, plural, one {the # prompt} other {the # prompts}} missing you on the most AI platforms. {left, plural, one {# more prompt leaves} other {# more prompts leave}} you out."
+    },
+    "compare": {
+      "start": "Compare with the one before",
+      "stop": "Stop comparing",
+      "with": "Compared with {day}.",
+      "withSeveral": "Each prompt is compared with its own last result, from {from} to {to}.",
+      "since": "since {day}",
+      "same": "Unchanged",
+      "counts": "Rose: {up}. Fell: {down}. Unchanged: {same}. Unclear: {unclear}.",
+      "left": "Not compared: {count}. You hadn't simulated them before, or their personas or our rules have changed since.",
+      "platforms": "Not compared: {count}. Read in only one of the two simulations: {platforms}. Other AI answers bring other prices, and your personas' budgets come from those.",
+      "unclear": "Unclear",
+      "help": "The same personas read the AI answers of both dates. A difference counts from 5 points, and only where the two likely ranges are apart.",
+      "models": "Not compared: {count}. Another AI model read their answers last time."
+    },
+    "answerPath": {
+      "title": "The way into the answers",
+      "open": "See how",
+      "openOne": "See how: {prompt}",
+      "lead": {
+        "absent": "{platforms} {count, plural, one {doesn't} other {don't}} name you here.",
+        "passing": "{platforms} only {count, plural, one {mentions} other {mention}} you in passing.",
+        "next": "Below you see what people ask next, what AI searched for, and what you can do about it."
+      },
+      "nothing": "Every AI platform you picked says more than your name here.",
+      "nothingNext": "There is nothing to do on this screen. Pick another prompt.",
+      "card": {
+        "questions": "What people ask next",
+        "questionsCount": "{count, plural, one {# question} other {# questions}}",
+        "questionsPresent": "{count, plural, one {# question} other {# questions}}. You track {tracked} and are in the answers to {present}.",
+        "searches": "AI's searches not found on your pages",
+        "searchesOf": "{count} of {total}",
+        "move": "Suggested step"
+      },
+      "rival": "Most named competitor: {name}",
+      "questions": {
+        "title": "1. What do people ask next?",
+        "help": "The questions ChatGPT suggested under its answers in the last 30 days, and the ones Google lists as “People also ask” where we read them. The other platforms don't share theirs. You count as there when an answer names you or cites your site.",
+        "none": "We know no next questions here yet.",
+        "answers": "{count, plural, one {# answer} other {# answers}} in the last 7 days",
+        "untracked": "You don't track this question, so we haven't looked at its answers yet.",
+        "first": "The first answers come overnight.",
+        "waiting": "Your plan is full. It starts once you make room for it.",
+        "noAnswers": "No answers in the last 7 days.",
+        "present": "You're there: {present} of {total}",
+        "absent": "You're not there",
+        "tracked": "Tracked",
+        "waitingChip": "Waiting",
+        "track": "Track",
+        "trackOne": "Track: {question}",
+        "failed": "This question couldn't be tracked. Try again."
+      },
+      "searches": {
+        "title": "2. What did AI search for?",
+        "help": "ChatGPT's own searches while it wrote its answers in the last 30 days (fan-outs). The other platforms don't share theirs. We look for the words of each search on the pages Site Audit has checked.",
+        "none": "ChatGPT shared no searches here in the last 30 days.",
+        "count": "Searched for {count, plural, one {in # answer} other {in # answers}}",
+        "checked": "Looked for on {count, plural, one {the # page} other {the # pages}} Site Audit has checked. Check more pages to know more.",
+        "unchecked": "Site Audit hasn't checked your pages yet, so we can't say what your site has.",
+        "place": {
+          "here": "Mentioned on this page",
+          "elsewhere": "Mentioned on another page",
+          "absent": "Not on the pages checked",
+          "unchecked": "Not checked"
+        }
+      },
+      "moves": {
+        "page": {
+          "title": "Complete your page",
+          "hint": "Add to a page you have"
+        },
+        "article": {
+          "title": "Write one article",
+          "hint": "One text for the whole topic"
+        },
+        "sources": {
+          "title": "Be on the sites AI reads",
+          "hint": "Forums, blogs and publications"
+        }
+      },
+      "move": {
+        "title": "3. Your next step",
+        "suggested": "Suggested",
+        "unknown": "What we know doesn't clearly point to one of these. You can look at all three."
+      },
+      "reason": {
+        "pageCited": "AI already uses a page of yours here. {count, plural, one {# of its searches isn't} other {# of its searches aren't}} known to be on it.",
+        "pageFits": "You have a page that fits this prompt. {count, plural, one {# of AI's searches isn't} other {# of AI's searches aren't}} known to be on it.",
+        "article": "Of the {count, plural, one {# page} other {# pages}} we know on your site, none fits this prompt.",
+        "sources": "{share} of the sites these answers cite are forums, blogs, publications and the like.",
+        "pageRead": "We read this page. {count, plural, one {# thing customers look for isn't} other {# things customers look for aren't}} on it."
+      },
+      "page": {
+        "add": "Add these to this page:",
+        "unchecked": "Site Audit hasn't checked this page. See first which of these it already has.",
+        "none": "We found no page of yours that fits this prompt.",
+        "read": "We read this page:"
+      },
+      "article": {
+        "topic": "One article can answer the {count} prompts you track in this topic. Don't write one for each question.",
+        "one": "One article can answer all of these. Don't write one for each question.",
+        "links": "Where should the article lead?",
+        "reader": {
+          "learning": "Still learning",
+          "comparing": "Comparing",
+          "ready": "Ready to buy"
+        }
+      },
+      "contents": {
+        "sections": "Sections",
+        "sectionsHelp": "These are AI's searches as they were. Turn each into a heading a person would read.",
+        "faq": "Questions and answers",
+        "faqHelp": "What people ask next. Answer each in a few sentences.",
+        "none": "There is nothing to add that we know of.",
+        "missing": "Not on this page",
+        "missingHelp": "What customers look for and the page doesn't say. Add only what is true."
+      },
+      "draft": {
+        "page": "Prepare the draft",
+        "article": "Prepare the article",
+        "note": "It opens in the Editor. Nothing is published until you read and approve it."
+      },
+      "sources": {
+        "lead": "The sites of this kind these answers cite the most:",
+        "count": "cited in {count, plural, one {# answer} other {# answers}}",
+        "named": "You're named in {count} of {total}",
+        "unnamed": "These answers don't name you",
+        "none": "These answers cite no forum, blog or publication that we know of.",
+        "what": "What can you do?",
+        "blogs": "Ask blogs and publications to try what you offer, or to add you to their guides.",
+        "forums": "On forums, write under your own name, and only where your answer really helps.",
+        "note": "The outreach list has the pages these sites were cited for. You write to them yourself.",
+        "open": "Open the list"
+      },
+      "after": {
+        "title": "4. After you publish",
+        "measured": "The prompts you track are asked as before. You see here whether the answers start to name you.",
+        "again": "Run the simulation again if you like: the same agents read the new answers.",
+        "note": "AI writes the answers. Closing these gaps is not a promise that you'll be in them."
+      },
+      "file": {
+        "button": "Download",
+        "table": "Table (Excel)",
+        "tableHint": "Questions, searches, pages and sites in one list.",
+        "sheet": "Way into the answers",
+        "untracked": "Not tracked",
+        "types": {
+          "question": "Next question",
+          "search": "AI search",
+          "page": "Page to complete",
+          "link": "Link from the article",
+          "source": "Site AI cites"
+        },
+        "columns": {
+          "prompt": "Prompt",
+          "type": "Type",
+          "text": "Text",
+          "standing": "Where you stand",
+          "detail": "Detail"
+        }
+      },
+      "map": "See on the map"
+    },
+    "journey": {
+      "title": "The research journey",
+      "help": "The questions come from two places: those ChatGPT suggests under its answers, and those Google lists as “People also ask” where we read them. We put them in steps, by the prompt's stage or the question's words; one that doesn't tell is under Compare. Not everyone asks in this order.",
+      "none": "We know no next questions for this prompt yet. They show up once ChatGPT suggests some under its answers.",
+      "failed": "The map couldn't be loaded.",
+      "main": "Main prompt",
+      "present": "You're in {count} of {total} answers of the last 7 days",
+      "of": "{count} / {total}",
+      "planFew": "You're in {present} of {total} answers here.",
+      "all": "Select all",
+      "clear": "Clear",
+      "pick": "Select: {question}",
+      "simulate": "Simulate",
+      "cancel": "Cancel",
+      "behindHere": "You're furthest behind here",
+      "stepEmpty": "No questions we know of.",
+      "stepUnknown": "We haven't seen answers for this step yet.",
+      "filteredOut": "None in this filter.",
+      "filters": {
+        "all": "All",
+        "behind": "Where I'm behind",
+        "untracked": "Not tracked"
+      },
+      "steps": {
+        "learn": "Learn",
+        "compare": "Compare",
+        "choose": "Choose"
+      },
+      "stepHints": {
+        "learn": "Trying to understand the topic",
+        "compare": "Narrowing the options",
+        "choose": "Making up their mind"
+      },
+      "state": {
+        "strong": "Strong: {present} / {total}",
+        "few": "Few: {present} / {total}",
+        "absent": "You're not there",
+        "unknown": "No answers yet",
+        "untracked": "Not tracked",
+        "tracked": "Waiting for answers",
+        "waiting": "Waiting for room",
+        "paused": "Paused"
+      },
+      "counts": {
+        "strong": "{count} strong",
+        "few": "{count} few",
+        "absent": "{count} absent",
+        "unknown": "{count} not known"
+      },
+      "lead": {
+        "label": "How this is counted",
+        "help": "Answers of the last 7 days on the platforms you track. You count as there when an answer names you or cites your site. Strong: in half of the answers or more. Few: in fewer. The step furthest behind is the one where a competitor is named most ahead of you.",
+        "strong": "You're strong in {strong} of the {count, plural, one {# question} other {# questions}} we've seen answers for.",
+        "noneStrong": "{count, plural, one {You're not strong in the one question} other {You're strong in none of the # questions}} we've seen answers for.",
+        "unknown": "We haven't seen answers to these questions yet.",
+        "few": "You show up little in {count, plural, one {# question} other {# questions}}.",
+        "absent": "You're absent in {count, plural, one {# question} other {# questions}}.",
+        "behind": "You're furthest behind in “{step}”. {rival} is named most there.",
+        "notBehind": "You're behind in no step we have enough answers for.",
+        "tooFew": "There are too few answers to say which step you're behind in.",
+        "untracked": "You don't track {count, plural, one {# question} other {# questions}}."
+      },
+      "agents": {
+        "tofu": "{count} of 100 agents remembered you",
+        "mofu": "{count} of 100 agents shortlisted you",
+        "bofu": "{count} of 100 agents chose you"
+      },
+      "confirm": "Simulate {count, plural, one {# question} other {# questions}}?",
+      "confirmHelp": "{agents} agents read the answers of {platforms}. It uses {count, plural, one {# prompt} other {# prompts}}.",
+      "bar": {
+        "live": "A simulation is running. You can start the next one when it ends.",
+        "empty": "Tick questions, then track or simulate them.",
+        "picked": "{count, plural, one {# question} other {# questions}} selected.",
+        "uses": "The simulation uses {count, plural, one {# prompt} other {# prompts}}.",
+        "track": "{count, plural, one {# has} other {# have}} to be tracked first."
+      },
+      "averages": {
+        "title": "Would they choose you?",
+        "help": "The average of the questions you simulated in each step, over their platforms. A step says nothing about the next one. This isn't a sales forecast.",
+        "rival": "Strongest competitor: {name}, {count}",
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "none": "Not simulated"
+      },
+      "panel": {
+        "source": "Source: {source}",
+        "previous": "Previous question",
+        "next": "Next question",
+        "visibility": "Your visibility",
+        "rival": "Most named competitor",
+        "site": "Most cited site",
+        "how": "How do you get in?",
+        "howHelp": "See what AI searched for, what your pages lack and your next step.",
+        "strong": "You're strong here. Keep what your page says up to date.",
+        "notSimulated": "This question hasn't been simulated."
+      },
+      "file": {
+        "hint": "Every question with its step, source and numbers.",
+        "sheet": "Journey map",
+        "prompt": "Main prompt",
+        "step": "Step",
+        "question": "Question",
+        "source": "Source",
+        "state": "Where you stand",
+        "rival": "Most named competitor",
+        "rivalAnswers": "Competitor's answers",
+        "site": "Most cited site",
+        "agents": "You, of 100 agents",
+        "agentsRival": "Strongest competitor, of 100 agents"
+      }
+    },
+    "allowance": {
+      "line": "{used, number} of {limit, number} prompts used this month, {left, number} left.",
+      "label": "How prompts are counted",
+      "help": "One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. A prompt without a result isn't counted. All your brands share the number.",
+      "over": "You picked {count, number} prompts and have {left, number} left. Pick fewer, or ask us for more.",
+      "used": "You've used all {limit, number} prompts for this month. The count starts again on {date}. If you need more now, contact us.",
+      "none": "Your workspace has no prompts to simulate yet. Contact us to get some.",
+      "lineOnce": "{used, number} of {limit, number} prompts used, {left, number} left.",
+      "until": "Open until {date}.",
+      "once": "The number is given once and doesn't start again.",
+      "usedOnce": "You've used all {limit, number} prompts. If you need more, contact us.",
+      "again": "The count starts again on {date}."
+    },
+    "reader": {
+      "title": "Which model should read the answers?",
+      "help": "The model reads the AI answers and your pages, and makes new personas. The same rules decide whom the agents pick, whichever model you choose.",
+      "ours": "Ansvisor's model",
+      "oursHelp": "Ready to use, nothing to set up.",
+      "own": "Your own key",
+      "ownHelp": "You choose the model, and it is billed to your own account.",
+      "provider": "Choose your provider",
+      "key": "Key",
+      "keyEnds": "Ends in {last4}",
+      "works": "Works",
+      "broken": "Doesn't work",
+      "unchecked": "Not checked yet",
+      "recheck": "Check",
+      "replace": "Replace",
+      "keyLabel": "Your {provider} API key",
+      "keyHelp": "Stored encrypted. Nobody can read it once you save it.",
+      "keyShared": "Chat uses this key too, so the new one replaces it there as well.",
+      "model": "Model",
+      "cheaper": "Costs less",
+      "careful": "Reads most carefully",
+      "apart": "Results read by different models are not compared with each other.",
+      "limit": "Monthly spending limit",
+      "limitHelp": "At the limit a simulation stops and your admins are told.",
+      "spent": "This month: about {amount}.",
+      "same": "Your number of prompts stays the same",
+      "sameText": "Your own key uses the same prompts, not extra ones.",
+      "back": "Back to the simulation",
+      "adminOnly": "Only admins can change this.",
+      "connect": "Connect and check",
+      "connecting": "Checking…",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveFailed": "Couldn't save. Try again.",
+      "checkFields": "Something is missing or mistyped. Check the key and the fields.",
+      "underCent": "less than {amount}",
+      "try": {
+        "with": "Read by {model}, on your own key.",
+        "change": "Change",
+        "title": "Try 1 prompt first",
+        "text": "It uses 1 of your prompts. See what it used on your account, then run the rest together.",
+        "done": "1 prompt tried",
+        "see": "See its result",
+        "spent": "Spent on your account",
+        "answers": "Answers read",
+        "tokens": "Tokens used",
+        "rest": "The remaining prompts ({count, number}) may cost {from} to {to}.",
+        "all": "These prompts ({count, number}) may cost {from} to {to} on your account.",
+        "estimate": "An estimate from what the last simulation used. The exact amount is on your AI provider's bill.",
+        "free": "This should cost next to nothing on your account.",
+        "freeText": "This model has already read these answers, and nothing is read twice.",
+        "over": "It may go past your {limit} limit. At the limit the simulation stops.",
+        "broken": "Your key doesn't work",
+        "brokenText": "We never switch to Ansvisor's model on our own.",
+        "fix": "Fix the key",
+        "uses": "The try uses 1 of your prompts, all of them use {count, number}.",
+        "usesRest": "The rest uses {count, number} of your prompts.",
+        "start": "Try 1 prompt",
+        "startRest": "Run the remaining {count, number}"
+      }
+    },
+    "closed": {
+      "not_open": {
+        "text": "It isn't open on your account yet. Write to us and we'll open it.",
+        "askAdmin": "It isn't open on your account yet. Ask an admin or a manager to write to us."
+      },
+      "free_ended": {
+        "text": "Your free days have ended. Your results are kept. To keep using this area, you need to move to a paid plan.",
+        "askAdmin": "Your free days have ended. Your results are kept. To keep using this area, you need to move to a paid plan. Ask an admin or a manager to write to us."
+      },
+      "used_up": {
+        "title": "You've used your {limit, number} free prompts.",
+        "text": "To keep using this area, you need to move to a paid plan."
+      },
+      "askTitle": "Open Customer Simulation",
+      "askText": "Tell us how many prompts you'd like to simulate. We'll reply to the e-mail address you sign in with.",
+      "no_plan": {
+        "title": "A simulation needs an active plan.",
+        "text": "Choose a plan to start one. Results you already have stay here to read and download."
+      }
+    },
+    "sides": {
+      "label": "Who decides?",
+      "people": "People",
+      "agents": "AI agents"
+    },
+    "aiAgents": {
+      "subtitle": "Give a task and let AI agents research and choose. See why they pick you, or why they don't.",
+      "allowance": "One AI agent task counts as one prompt too.",
+      "steps": {
+        "pick": "Pick prompts",
+        "tasks": "Check the tasks",
+        "behaviours": "Pick agents"
+      },
+      "pick": {
+        "title": "What should the agent do?",
+        "help": "Pick from the prompts you track, or write the task yourself.",
+        "own": "From my prompts",
+        "ownHint": "The ones you track",
+        "write": "I'll write it",
+        "writeHint": "What would a customer tell their agent?",
+        "task": "Task",
+        "taskPlaceholder": "For example: Find waterproof winter boots for walking in snow and order them.",
+        "inform": "Nobody buys here: we look at which site becomes the source.",
+        "writeFirst": "Write the task first."
+      },
+      "tasks": {
+        "title": "Is this what the agent should do?",
+        "help": "Each prompt becomes a task. Change the words if you like.",
+        "helpWritten": "Say how far the agent should go, and its conditions.",
+        "count": "{count, plural, one {# task} other {# tasks}}",
+        "writing": "Turning your prompts into tasks…",
+        "notWorded": "Some prompts couldn't be turned into tasks, so they are used as they are. You can change the words.",
+        "empty": "Every task needs some words.",
+        "wrongNumber": "Write conditions as numbers above zero, and at most 365 days.",
+        "question": "Question",
+        "taskOf": "Task for: {prompt}",
+        "informTitle": "For a question, the agent researches and writes an answer",
+        "informHelp": "You see which sites it read and whose page became its source.",
+        "aim": "How far should it go?",
+        "aimOthers": "How far should it go in the other tasks?",
+        "aims": {
+          "find": "Find options",
+          "findHint": "Compares and names the best one",
+          "buy": "Choose where to buy",
+          "buyHint": "Stops before the order",
+          "book": "Choose where to book",
+          "bookHint": "Stops before the booking",
+          "offer": "Choose whom to ask for an offer",
+          "offerHint": "Stops before the form is sent",
+          "answer": "Just find out",
+          "answerHint": "Researches and writes an answer"
+        },
+        "conditions": "Conditions",
+        "conditionsHelp": "Optional. They count for every task here that isn't a question.",
+        "budget": "Budget, at most ({currency})",
+        "days": "Time, at most (days)",
+        "place": "Place",
+        "placePlaceholder": "City or district"
+      },
+      "behaviours": {
+        "title": "Which agents should try?",
+        "help": "Pick ready ones, or make your own.",
+        "count": "{count, plural, one {# agent} other {# agents}}",
+        "askTitle": "Who should look for the answer?",
+        "askHelp": "For a question the agents choose no company. They use the sites they read as a source.",
+        "chooseTitle": "Who should choose?",
+        "split": "Picked: {count, number}. {tries, number} tries for each task, about {each, number} each.",
+        "yours": "Yours",
+        "create": "Create new agent",
+        "full": "You have {most, number} agents of your own, the most a brand can keep. Delete one to make another.",
+        "shuffled": "Companies come in a different order in every try, so the result doesn't hang on one order.",
+        "removeText": "It won't be there for new simulations. Results you already have stay as they are.",
+        "notRemoved": "It couldn't be deleted. Try again.",
+        "needOne": "Pick at least one agent.",
+        "ready": {
+          "cheapest": "Looks for the cheapest",
+          "cheapestHint": "Takes the cheapest one that meets the conditions.",
+          "fastest": "Wants it fast",
+          "fastestHint": "Picks the company that delivers soonest.",
+          "fastestBook": "Wants the earliest appointment",
+          "fastestBookHint": "Picks the one with the nearest free day.",
+          "features": "Compares features",
+          "featuresHint": "Prefers pages that give details.",
+          "trust": "Looks for trust",
+          "trustHint": "Checks ratings and reviews.",
+          "balanced": "Balances price and quality",
+          "balancedHint": "Not the cheapest or the best, but the best balance.",
+          "returns": "Checks returns and warranty",
+          "returnsHint": "Asks what happens if something goes wrong.",
+          "returnsBook": "Checks the guarantee",
+          "returnsBookHint": "Asks what happens if something goes wrong.",
+          "first": "Takes the first that fits",
+          "firstHint": "Doesn't compare, decides fast.",
+          "strict": "Strict on conditions",
+          "strictHint": "Drops a company it can't verify.",
+          "short": "Wants a short answer",
+          "shortHint": "Looks for the answer in the first lines.",
+          "steps": "Wants it step by step",
+          "stepsHint": "Picks the one that explains it in order.",
+          "expert": "Wants an expert source",
+          "expertHint": "Picks the one that says who wrote it.",
+          "visual": "Wants pictures or video",
+          "visualHint": "Picks the one that shows it."
+        },
+        "new": "New agent",
+        "name": "Name",
+        "namePlaceholder": "For example: Gift buyer",
+        "looksTitle": "What should it look at?",
+        "looksHelp": "Up to {most, number}. The first one you pick matters most.",
+        "looks": {
+          "price": "Price",
+          "speed": "Speed",
+          "features": "Features",
+          "rating": "Ratings and reviews",
+          "returns": "Returns and warranty"
+        },
+        "decidesTitle": "How should it decide?",
+        "decides": {
+          "first": "Takes the first that fits",
+          "firstHint": "Decides without seeing them all",
+          "compare": "Compares them all",
+          "compareHint": "Reads every company it found",
+          "strict": "Drops what it can't verify",
+          "strictHint": "Gives up if the page doesn't say it"
+        },
+        "wish": "Does it want anything else?",
+        "wishPlaceholder": "For example: Made locally",
+        "kept": "Once saved, you can use it in later simulations too.",
+        "incomplete": "Write a name and pick what it looks at.",
+        "notSaved": "It couldn't be saved. Try again."
+      },
+      "check": {
+        "tasks": "Tasks",
+        "agents": "Agents",
+        "budget": "At most {amount} {currency}",
+        "days": "{days, plural, one {Within # day} other {Within # days}}",
+        "summary": "{count, plural, one {# task} other {# tasks}}, {tries, number} tries each. It uses {count, plural, one {# prompt} other {# prompts}} of your allowance.",
+        "stops": "It stops before the last step",
+        "stopsHelp": "The agents buy nothing, send no form and open no account.",
+        "honest": "These are test agents that research the way ChatGPT or Gemini do. They are not those agents."
+      },
+      "startFailed": {
+        "search": "AI agents need a web search, and none is set up on this server.",
+        "daily_limit": "Too many tasks gave no result in the last 24 hours. Try again tomorrow.",
+        "invalid": "A prompt or an agent you picked is no longer there. Reload the page and pick again.",
+        "monthly_limit": "Too many tasks gave no result in the last 30 days. You can start again once the older ones are 30 days old.",
+        "paused": "Too many tasks gave no result in the last 30 days. You can start again on {date}."
+      },
+      "run": {
+        "done": "{count, plural, one {The last simulation is done: # task.} other {The last simulation is done: # tasks.}}",
+        "progress": "{done, number} of {total, number} tasks done",
+        "searching": "Agents are searching and reading pages…",
+        "failed": {
+          "search": "No search gave a result. Try again in a few minutes, or say the task in other words.",
+          "provider": "The pages couldn't be read. Try again in a few minutes.",
+          "stopped": "It stopped halfway. Start it again.",
+          "failed": "Something went wrong. Start it again."
+        }
+      },
+      "results": {
+        "empty": "No results yet. Start a simulation to see whom the AI agents choose.",
+        "which": "Simulation",
+        "noResult": "No result",
+        "notCounted": "It took nothing from your allowance.",
+        "reasons": {
+          "no_results": "The searches found no page for this task.",
+          "no_offer": "No page that sells or offers this was found.",
+          "no_answer": "No page that answers this was found."
+        },
+        "choose": {
+          "title": "Who did they choose?",
+          "headline": "You were chosen in {count, number} of {tries, number} tries.",
+          "none": "You weren't chosen in any of {tries, number} tries.",
+          "nobody": "Chose nobody",
+          "by": "Which agents chose you?",
+          "own": "You: {count, number} of {tries, number}",
+          "nextTitle": "What do people do with the same prompts?",
+          "next": "People read the AI's answer and choose. Agents open your page and check the conditions.",
+          "look": "See people"
+        },
+        "inform": {
+          "title": "Where could the traffic go?",
+          "headline": "You were the source in {count, number} of {tries, number} tries.",
+          "none": "You weren't the source in any of {tries, number} tries.",
+          "nobody": "No source",
+          "by": "Which agents used you as a source?",
+          "own": "You: {count, number} of {tries, number}",
+          "nextTitle": "How many people really came?",
+          "next": "AI Traffic shows the visits that came to your site from AI.",
+          "look": "See traffic",
+          "note": "Each try counts the one site it used most. This is not a number of visits: when Google showed an AI summary, people clicked a link in it in only 1% of visits (Pew, US, March 2025)."
+        },
+        "types": {
+          "own": "Your site",
+          "rival": "Competitor",
+          "company": "Company",
+          "guide": "Guide",
+          "video": "Video",
+          "forum": "Forum",
+          "list": "List",
+          "other": "Other site"
+        },
+        "names": {
+          "title": "Whose name stays in mind?",
+          "help": "Most people read the answer and click no link. What they remember is the name in it.",
+          "headline": "{count, number} of 100 answers name you. {recommended, number} of them recommend you.",
+          "none": "No answer names you.",
+          "recommended": "Recommended",
+          "named": "Named",
+          "link": "Only a link",
+          "linkOnly": "{count, plural, one {# answer used your page but didn't write your name. Readers may not notice you.} other {# answers used your page but didn't write your name. Readers may not notice you.}}"
+        },
+        "later": {
+          "title": "Do they look you up later?",
+          "intro": "Some do. Traffic can come from a later search for your name, not from the answer. For every 1,000 readers of an answer:",
+          "recommended": "A brand it recommends",
+          "named": "A brand it only names",
+          "searched": "More search for its name",
+          "visited": "More visit its site",
+          "note": "These are averages from a 2026 study in two English-speaking markets, not your result. It looked at the 7 days after the answer and hasn't been reviewed by other researchers yet.",
+          "check": "Is it happening to you? Look at the searches for your name in Search Console.",
+          "study": "See the study"
+        },
+        "way": {
+          "title": "Where did you drop out?",
+          "help": "How many tries were left after each step.",
+          "all": "All tries",
+          "steps": {
+            "both": {
+              "search": "Found you",
+              "page": "Opened your page"
+            },
+            "choose": {
+              "conditions": "Found what it asked for",
+              "choice": "Chose you"
+            },
+            "inform": {
+              "conditions": "Found the answer",
+              "choice": "Used you the most"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {In # try the search didn't show you.} other {In # tries the search didn't show you.}}",
+              "page": "{count, plural, one {In # try your page wasn't opened.} other {In # tries your page wasn't opened.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {In # try your page didn't meet the conditions.} other {In # tries your page didn't meet the conditions.}}",
+              "choice": "{count, plural, one {In # try another company fitted better.} other {In # tries another company fitted better.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {In # try your page didn't give the answer.} other {In # tries your page didn't give the answer.}}",
+              "choice": "{count, plural, one {In # try another site was used more.} other {In # tries another site was used more.}}"
+            }
+          },
+          "silent": "Not found on your page: {facts}.",
+          "queries": "They searched for:"
+        },
+        "state": {
+          "closed": "Your site's rules don't let agents open this page.",
+          "gone": "This page wasn't there when agents tried to open it.",
+          "unread": "Agents couldn't open your page.",
+          "audit": "See Site Audit"
+        },
+        "by": "{count, number} of {tries, number}",
+        "facts": {
+          "title": "What did agents find on the pages?",
+          "help": "What isn't found counts as missing. A price in another currency counts as not found.",
+          "fits": {
+            "choose": "What was asked for",
+            "inform": "Answers the question"
+          },
+          "price": "Price",
+          "speed": "Delivery time",
+          "slot": "Nearest free day",
+          "place": "Serves {place}",
+          "features": "Product details",
+          "rating": "Rating",
+          "returns": "Returns or guarantee",
+          "short": "Short answer",
+          "steps": "Step by step",
+          "expert": "Writer is named",
+          "visual": "Picture or video",
+          "name": "Its name in the answer",
+          "names": {
+            "part": "Part of it",
+            "aside": "Next to it",
+            "absent": "Not there"
+          },
+          "notFound": "Not found",
+          "notOpened": "Couldn't be opened",
+          "yes": "Yes",
+          "partly": "Partly",
+          "no": "No",
+          "days": "{count, plural, =0 {Same day} one {# day} other {# days}}",
+          "details": "{count, plural, one {# detail} other {# details}}",
+          "stars": "{rating} of 5",
+          "free": "Free"
+        },
+        "all": {
+          "title": "All tasks",
+          "help": "Where you are chosen least comes first.",
+          "rival": "Chosen most besides you: {name}, {count, number}"
+        },
+        "suggestions": {
+          "title": {
+            "choose": "To be chosen by agents",
+            "inform": "To be the source and be remembered"
+          },
+          "help": "What is likely to change the most comes first. Add only what is true.",
+          "add": "Create action",
+          "addOne": "Create action: {name}",
+          "empty": "Nothing you could write on your page would change this result.",
+          "older": "This result was made by an older version. Simulate the task again to see what to change.",
+          "see": "See suggestions",
+          "together": "On its own it changes nothing. It helps together with the others here.",
+          "open": "Open action",
+          "openOne": "Open action: {name}",
+          "alone": "The agents look at this and couldn't find it on your page. Writing it would hardly change this result by itself."
+        },
+        "changes": {
+          "open": "Let agents open your page",
+          "found": "A page for the search “{query}”",
+          "name": "Your name or product in the answer itself",
+          "fits": {
+            "choose": "That you offer exactly this",
+            "inform": "The answer to the question"
+          },
+          "price": "The price",
+          "speed": "The delivery time",
+          "slot": "The nearest free day",
+          "place": "That you serve {place}",
+          "features": "The product's details",
+          "rating": "Ratings and reviews",
+          "returns": "Return or guarantee terms",
+          "short": "A short answer in the first lines",
+          "steps": "Steps in order",
+          "expert": "Who wrote it, and their experience",
+          "visual": "A picture or a video"
+        },
+        "why": {
+          "name": "The page can be used without your name being written.",
+          "missing": "Agents couldn't find it on your page."
+        },
+        "sites": {
+          "title": "Be on these sites",
+          "help": "Agents used them the most for this question.",
+          "count": "The source in {count, number} of {tries, number} tries"
+        },
+        "audit": {
+          "title": "Can agents open your pages?",
+          "text": "Site Audit checks whether AI bots can open and read them."
+        },
+        "whatIf": {
+          "title": "What if you fixed it?",
+          "help": "Tick what you would change. The same tries are made again with only your ticks changed.",
+          "choose": "Chose you, in {tries, number} tries",
+          "inform": "Used you as the source, in {tries, number} tries",
+          "named": "Answers that name you",
+          "estimate": "This is an estimate, not a promise. Nothing new is searched and your allowance stays the same.",
+          "price": "If your price fit the budget ({budget})",
+          "priceToday": "Your price today: {price}. Only a try, not advice."
+        },
+        "file": {
+          "hint": "Every task, what was found on each page, and the suggestions.",
+          "kind": "Kind",
+          "conditions": "Conditions",
+          "rival": "Chosen most besides you",
+          "rivalTries": "Tries that chose it",
+          "name": "Company or site",
+          "type": "Type",
+          "page": "Page",
+          "pages": "Pages",
+          "tries": "Tries that chose it",
+          "what": "What to do",
+          "why": "Why",
+          "effect": "Likely effect"
+        },
+        "map": {
+          "headline": "You drop out the most at “{step}”.",
+          "noLoss": "You didn't drop out in any try.",
+          "title": "The agents' journey",
+          "help": "In how many tries each company was left after each step. Pick an agent to see only its tries.",
+          "filter": "Agent",
+          "all": "All agents",
+          "most": "Biggest loss",
+          "none": "You lost no try here.",
+          "notHere": "You didn't get this far.",
+          "see": "See the way",
+          "seeOne": "See the way: {name}",
+          "steps": {
+            "both": {
+              "search": "Search",
+              "page": "Page"
+            },
+            "choose": {
+              "conditions": "Conditions",
+              "choice": "Choice"
+            },
+            "inform": {
+              "conditions": "Answer",
+              "choice": "Source"
+            }
+          },
+          "ask": {
+            "both": {
+              "search": "Who was found?",
+              "page": "Whose page was opened?"
+            },
+            "choose": {
+              "conditions": "Who met the conditions?",
+              "choice": "Who was chosen?"
+            },
+            "inform": {
+              "conditions": "Who had the answer?",
+              "choice": "Who was used the most?"
+            }
+          },
+          "end": {
+            "choose": "The agents stopped here. They bought nothing and sent no form.",
+            "inform": "The agents stopped here, with an answer written from what they read."
+          },
+          "after": {
+            "title": "After the answer",
+            "help": "The journey may not end with the answer. Only the first step is from your simulation.",
+            "sees": "Sees your name in the answer",
+            "remembers": "Remembers your name",
+            "remembersText": "More often when the answer recommends you.",
+            "searches": "Searches for your name",
+            "searchesText": "You can see it in Search Console.",
+            "visits": "Comes to your site",
+            "visitsText": "You can see it in Google Analytics."
+          },
+          "try": {
+            "title": "Follow one try step by step",
+            "pick": "Pick an agent above to see which pages it opened and why it decided so.",
+            "help": "One of this agent's tries, the one that shows the most. Others can end differently.",
+            "searched": "It searched",
+            "openedOwn": "It opened your page",
+            "opened": "It opened this page: {name}",
+            "notOpened": "It didn't open your page",
+            "notFound": "The search didn't show you.",
+            "below": "You were in the search, but further down.",
+            "silent": "Left out. Not found on the page: {facts}.",
+            "unfit": "Left out. It didn't meet this agent's conditions.",
+            "noAnswer": "The answer wasn't found on this page.",
+            "choose": {
+              "own": "It chose you",
+              "other": "It chose: {name}",
+              "nobody": "It chose nobody",
+              "nobodyWhy": "No page met its conditions."
+            },
+            "inform": {
+              "own": "It used your page the most",
+              "other": "It used this page the most: {name}",
+              "nobody": "It used no page",
+              "nobodyWhy": "It found no page with the answer."
+            },
+            "first": "It was the first that fitted. It didn't look at the rest.",
+            "best": "Of those it compared, this one fitted best.",
+            "names": {
+              "recommended": "The answer recommends you.",
+              "named": "The answer names you.",
+              "link": "The answer links to you but doesn't write your name."
+            }
+          }
+        },
+        "unmet": {
+          "price": "Your price is {price}, the budget is {budget}.",
+          "speed": "Your page says {days}, the task allows {most} at most.",
+          "place": "Your page says you don't serve {place}."
+        }
+      },
+      "page": {
+        "tab": "Page",
+        "which": "Page",
+        "based": "{count, plural, one {# prompt, by its latest result} other {# prompts, each by its latest result}}",
+        "average": "On average they chose you in {count, number} of 100 tries.",
+        "noAverage": "None of this page's buying prompts has a result yet, so there is no average.",
+        "winner": "{name} beat you in {count, number} of {total, number} tasks, more than anyone else.",
+        "questions": "Questions that only ask to learn aren't in the average.",
+        "gain": {
+          "title": "What could you gain on this page?",
+          "help": "From your own Google Analytics data.",
+          "today": "Today, last 30 days",
+          "visits": "{count, plural, one {# AI visit} other {# AI visits}}",
+          "sales": "{count, plural, one {# sale} other {# sales}}",
+          "keyEvents": "{count, plural, one {# key event} other {# key events}}",
+          "real": "What really happened.",
+          "moreSales": "Possible extra sales, a month",
+          "moreKeyEvents": "Possible extra key events, a month",
+          "estimate": "If you do what we suggest. An estimate, not a promise.",
+          "howSales": "If being chosen goes from {from, number} to {to, number}, and half to all of that rise shows in your visits. Worked out with this page's own conversion rate and average basket.",
+          "howKeyEvents": "If being chosen goes from {from, number} to {to, number}, and half to all of that rise shows in your visits. Worked out with this page's own rate of key events.",
+          "few": "It rests on very few so far, so take it as a rough idea.",
+          "rise": "With our suggestions, being chosen goes from {from, number} to {to, number}.",
+          "connectText": "Connect Google Analytics to see what this could bring you.",
+          "connect": "Connect Analytics",
+          "failed": "Your Google Analytics data couldn't be read. Try again later.",
+          "none": {
+            "older": "Some results are from an older version. Simulate these prompts again to see what you could gain.",
+            "notChosen": "They don't choose you yet, so there is nothing to work a range out from. Start with the suggestions.",
+            "noRise": "We found nothing to suggest that would get you chosen more.",
+            "noSales": "AI visits brought no result on this page in these days, so we give no range.",
+            "small": "The rise is too small to give a range.",
+            "noRiseLearn": "The suggestions below help with the questions that only ask to learn, not with being chosen."
+          }
+        },
+        "lose": {
+          "title": "Which prompts do you lose?",
+          "help": "Where another is chosen more often than you. The weakest comes first."
+        },
+        "first": {
+          "title": "Do these first for this page's prompts",
+          "help": "What helps most across all its prompts.",
+          "helps": "Helps in {count, number} of {total, number} prompts.",
+          "elsewhere": "Agents opened this page of yours, not the one you look at here."
+        },
+        "rest": {
+          "title": "Your other prompts",
+          "help": "Nobody is ahead of you in these, or they have no result yet."
+        }
+      }
+    },
+    "basis": {
+      "asked": "Has a basis",
+      "guess": "Guess",
+      "filter": "Basis",
+      "notRecorded": "Source not recorded",
+      "demand": "Google demand: {level}",
+      "noSearches": "No Google searches seen",
+      "unmeasured": "Google demand not measured yet",
+      "first": "Prompts with a basis come first.",
+      "about": "No AI platform shares how often a question is asked. So we look at where the prompt came from and how much it is searched on Google.",
+      "cardTitle": "Which result comes first?",
+      "askedPrompts": "{count, plural, one {# prompt with a basis} other {# prompts with a basis}}",
+      "guessPrompts": "{count, plural, one {# prompt that is a guess} other {# prompts that are guesses}}",
+      "askedNote": "Something shows people ask these. Look at them first.",
+      "guessNote": "Nothing shows yet that people ask these. They give you ideas.",
+      "average": {
+        "bofu": "The percent is the average of agents who chose you.",
+        "mofu": "The percent is the average of agents who put you on their shortlist.",
+        "tofu": "The percent is the average of agents who remember you."
+      }
+    },
+    "questions": {
+      "title": "Do you know what your customers ask?",
+      "help": "Questions people really ask give the most useful result.",
+      "open": "Add my questions",
+      "cancel": "Cancel",
+      "hints": {
+        "site": {
+          "title": "Search on your site",
+          "ask": "What do visitors type?"
+        },
+        "support": {
+          "title": "Support and sales messages",
+          "ask": "What is asked most?"
+        },
+        "google": {
+          "title": "Google searches",
+          "ask": "Which words bring them?"
+        }
+      },
+      "placeholder": "Write one question on each line",
+      "count": "{count, plural, one {# question to add.} other {# questions to add.}}",
+      "fits": "Your plan has room for {fits}. The other {rest} are saved, but wait for a free spot.",
+      "known": "Already tracked or written twice: {count}.",
+      "tooLong": "Too long, left out: {count}.",
+      "over": "Left for next time: {count}. You can add up to 500 at once.",
+      "noteAnswers": "The questions are tracked. Once the AI answers are in, you can simulate them.",
+      "personal": "Don’t write personal data, such as a customer’s name or phone number.",
+      "added": "{count, plural, one {# question is tracked now.} other {# questions are tracked now.}} You can pick them once their answers are in.",
+      "waiting": "Waiting for answers",
+      "noteTasks": "The questions are tracked too. You can pick them as tasks right away.",
+      "addedPicked": "{count, plural, one {# question is on the list and picked.} other {# questions are on the list and picked.}}",
+      "addedSome": "Questions added to the list: {count}. Picked: {picked}, as many as there is room for."
+    },
+    "targetPage": {
+      "card": "Start from a page",
+      "cardHint": "Give a page, we find the prompts",
+      "selected": "{count, number} selected",
+      "first": "{count, number} of these {total, number} prompts can run now. The other {rest, number} stay tracked, so you can pick them next time.",
+      "steps": {
+        "page": "Give a page",
+        "pageNote": "Product, service or category",
+        "promptsNote": "10, 25 or 100",
+        "track": "Track them",
+        "trackNote": "As many as fit your plan",
+        "answers": "Get the answers",
+        "answersNote": "Then you start",
+        "startNote": "Only when you say so"
+      },
+      "page": {
+        "title": "Which page should we look at?",
+        "help": "We find what people who want what's on it would ask AI.",
+        "address": "Page address",
+        "read": "Read the page",
+        "reading": "Reading…",
+        "or": "Or pick one from your site.",
+        "pick": "Pick a page",
+        "unread": "We couldn't read the page, so we go by its name and address.",
+        "free": "Finding prompts uses no simulation.",
+        "find": "Find prompts",
+        "finding": "Finding prompts…",
+        "findingHelp": "This can take a minute. Stay on this page."
+      },
+      "picker": {
+        "title": "Pick one page",
+        "help": "Pick a product, a category or a page of your site."
+      },
+      "kinds": {
+        "product": "Product page, read",
+        "category": "Category page, read",
+        "page": "Page, read"
+      },
+      "count": {
+        "title": "How many prompts should we find?",
+        "for10": "For one product or service",
+        "for25": "For a category",
+        "for100": "For a large category",
+        "recommended": "Suggested",
+        "alike": "For a single page, 100 questions start to look alike. We suggest you start with 10."
+      },
+      "prompts": {
+        "title": "{count, plural, one {# prompt} other {# prompts}} for {page}",
+        "help": "What people really searched for comes first. Untick what you don't want.",
+        "fewer": "You asked for {count, number}. We left out those that were too alike.",
+        "leftOut": "Prompts you already track aren't listed.",
+        "asked": "Have a basis ({count, number})",
+        "guess": "Guesses ({count, number})",
+        "askedHelp": "From your Google searches or your keyword lists.",
+        "guessHelp": "Written by AI from the page. They give you ideas.",
+        "search": "Searched: <q>{search}</q>",
+        "showAll": "Show all ({count, number})"
+      },
+      "track": {
+        "title": "Track these prompts",
+        "help": "They join your tracked prompts, and AI is asked them regularly.",
+        "prompts": "To be tracked",
+        "every": "Prompts",
+        "spots": "Tracking spots they take",
+        "noLimit": "Your plan has no limit here.",
+        "free": "{count, number} free now, {left, number} left after this.",
+        "waiting": "{fits, number} fit your plan. The other {rest, number} are saved, but wait for a free spot.",
+        "noSpot": "Your plan has no free tracking spot. Stop tracking some prompts or add spots first.",
+        "topic": "Topic: {topic}",
+        "topicHelp": "Later you can see the results of this page by its topic.",
+        "stop": "You can stop tracking them at any time.",
+        "go": "Track"
+      },
+      "answers": {
+        "title": "When should AI answer?",
+        "help": "Personas read real AI answers, so AI is asked these prompts first.",
+        "uses": "Simulating them uses {count, number}. You have {left, number} left.",
+        "short": "You can start with the {left, number} you have left.",
+        "later": "It counts only when the answers are in and you start the simulation.",
+        "nothing": "Tracking starts, the simulation doesn't."
+      },
+      "done": {
+        "title": "{count, plural, one {# prompt is tracked now} other {# prompts are tracked now}}",
+        "now": "AI is being asked. The answers come in a few minutes.",
+        "tonight": "AI is asked tonight. The answers are ready tomorrow morning.",
+        "next": "You start the simulation once the answers are in",
+        "where": "Find them under the topic {topic}. No simulation was used.",
+        "back": "Back to my prompts",
+        "agents": "Try them with AI agents right away",
+        "agentsHelp": "AI agents search by themselves, so they don't wait for the answers.",
+        "toAgents": "Go to AI agents"
+      },
+      "failed": {
+        "bad_address": "Write the full address of a page, such as example.com/boots.",
+        "other_site": "This page isn't on your brand's own site. Give a page of your site.",
+        "no_page": "We don't know the address of this page. Write it above.",
+        "writing_limit": "This month's allowance of prompts written by AI is used up. It starts again next month.",
+        "writing_off": "Writing prompts with AI is turned off for your workspace. Contact us.",
+        "none": "We found no new prompts for this page. You may already track them. Try another page."
+      }
+    },
+    "packs": {
+      "buy": "Buy a pack",
+      "growth": "Move to Growth",
+      "left": "{count, number} more in your packs, until {date}.",
+      "help": "This month's number goes first, then your packs, the one ending soonest first.",
+      "uses": "{count, number} of these come from your packs.",
+      "short": "You need {count, number} more. Buy a pack, or start with what you have.",
+      "shortGrowth": "You need {count, number} more. Move to Growth, or start with what you have.",
+      "usedUp": "You've used all {limit, number} prompts for this month. Buy a pack to go on now, or wait until {date}.",
+      "usedUpGrowth": "You've used all {limit, number} prompts for this month. Move to Growth to go on now, or wait until {date}."
+    }
+  },
   "citations": {
     "kpiTotalCitations": "Total Citations",
     "kpiTotalCitationsSub": "Across {results} tracked results",
@@ -26722,6 +28495,7 @@
         "actions": "Actions",
         "reports": "Reports",
         "dashboards": "Dashboards",
+        "simulation": "Customer Simulation",
         "ads": "Ads",
         "chat": "Chat",
         "activity_log": "Activity log",
@@ -27511,7 +29285,7 @@
         "trackingNone": "No extra tracking",
         "brands": "{count, plural, =0 {No extra brands} one {# extra brand} other {# extra brands}}",
         "dueToday": "Due today",
-        "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and a content pack in full.",
+        "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and packs in full.",
         "dueTodayPacks": "Charged once, in full.",
         "dueTodayPlan": "The rest of this period for slots, extra tracking and brands.",
         "slots": "{platform} slots",
@@ -27581,7 +29355,32 @@
         "dueTodayAmount": "Due today: <b>{price}</b> for the added items, for the rest of this period.",
         "dueTodayUntil": "Due today: <b>{price}</b>, only for the days left until {date}. From {date}, you pay the {interval, select, year {yearly} other {monthly}} total above.",
         "dueTodayPacks": "Due today: <b>{price}</b>, charged once, in full.",
-        "dueTodayMixed": "Due today: <b>{price}</b>. The added items for the rest of this period, and content packs in full."
+        "dueTodayMixed": "Due today: <b>{price}</b>. The added items for the rest of this period, and packs in full."
+      },
+      "simulations": {
+        "back": "Back to the simulation",
+        "title": "Simulation packs",
+        "text": "Go on when this month's number is used up. One payment; it doesn't renew.",
+        "starterText": "Packs are sold on Growth and the agency plans.",
+        "info": "What counts as one simulation",
+        "infoText": "One prompt simulated once is one, on however many AI platforms. For AI agents, one task is one. What gives no result isn't counted. All your brands share the number.",
+        "month": "Left from your plan this month",
+        "monthNote": "{plan} · starts again on {date}",
+        "packs": "Left in your packs",
+        "packsNote": "The first ends on {date}",
+        "none": "No pack yet",
+        "size": "{count, number} simulations",
+        "each": "{price} each",
+        "fewer": "One pack of {count, number} fewer",
+        "more": "One pack of {count, number} more",
+        "growthTitle": "{count, number} simulations every month with Growth",
+        "growthText": "You can add packs when that isn't enough.",
+        "growthGo": "Move to Growth",
+        "lineSub": "One payment · valid for 12 months",
+        "counted": "{count, number} simulations × {times, number}",
+        "added": "{count, number} simulations bought",
+        "note": "They are ready to use as soon as the payment is confirmed, for 12 months.",
+        "label": "How many packs"
       }
     },
     "cancelsOn": "Subscription ends on {date}",
@@ -31855,6 +33654,7 @@
         "pitch_project": "Convert the pitch project to a brand first.",
         "busy_tracking": "Tracking is running for this brand. Try again when it finishes.",
         "busy_jobs": "Prompts or content are being written for this brand. Try again when it finishes.",
+        "busy_simulation": "A customer simulation is running for this brand. Try again when it finishes.",
         "invalid_email": "Enter a valid email address.",
         "already_invited": "An invitation is waiting for this address.",
         "has_members": "Someone is in this account already. They invite others themselves.",
@@ -31884,7 +33684,8 @@
         "contents": "Contents written or optimized",
         "audits": "Page audits",
         "chatQuestions": "Chat questions",
-        "aiUsd": "AI cost limit ($)"
+        "aiUsd": "AI cost limit ($)",
+        "simulatedPrompts": "Simulated prompts"
       },
       "open": {
         "exports": "Data downloads and exports",
@@ -31904,7 +33705,8 @@
       "openedOn": "The customer opened it on {date}.",
       "notOpened": "Counted from the customer’s first sign-in.",
       "invalidDays": "Enter a whole number of days up to {max, number}, or leave it empty for no end.",
-      "daysOver": "Those days are already over. Give it more, or leave it empty for no end."
+      "daysOver": "Those days are already over. Give it more, or leave it empty for no end.",
+      "simulationAfter": "The trial’s simulated prompts end with it. The account then has {count, number} to try, once. For a number each month, choose Paying under Simulated prompts."
     },
     "log": {
       "accessChanged": "Changed what the account can do from {from} to {to}",
@@ -31940,6 +33742,12 @@
       "planDefault": "the plan default",
       "offerChanged": "Offered plans set to {plans}",
       "offerNone": "Offered plans removed",
+      "simulationChanged": "Changed prompts to simulate a month from {from, plural, =-1 {the plan’s} other {{from, number}}} to {to, plural, =-1 {the plan’s} other {{to, number}}}",
+      "simulationClosed": "Closed Customer Simulation",
+      "simulationPaying": "Opened Customer Simulation, paying: {count, number} prompts a month",
+      "simulationFree": "Opened Customer Simulation for free until {date}: {count, number} prompts in all",
+      "simulationTry": "Gave Customer Simulation {count, number} prompts to try, once",
+      "simulationDeal": "Gave Customer Simulation the paid deal’s number again: {count, plural, =0 {not included} other {{count, number} prompts a month}}",
       "memberInvited": "Invited an admin",
       "memberRemoved": "Removed {person} from the account"
     },
@@ -31960,8 +33768,49 @@
         "monthlyUsd": "Monthly price ($)",
         "yearlyUsd": "Yearly price, paid up front ($)",
         "prompts": "Prompts",
-        "brands": "Brands"
-      }
+        "brands": "Brands",
+        "simulatedPrompts": "Simulated prompts a month"
+      },
+      "missingSimulated": "Enter the simulated prompts a month for the deal. 0 means it isn’t included.",
+      "simulatedHint": "Simulated prompts: 0 means Customer Simulation isn’t included in the deal.",
+      "withoutSimulated": "This deal doesn’t say how many prompts it may simulate. If it’s bought as it is, the account can try {count, number}, once, until you set a number."
+    },
+    "requestsLink": "Requests",
+    "requestsOpen": "Requests ({count})",
+    "simulation": {
+      "title": "Simulated prompts",
+      "description": "Prompts this account may simulate, shared by its brands. Not part of its AI usage.",
+      "used": "{used, number} of {limit, number} used this month · starts again on {date} · cost to us {cost}",
+      "monthly": "A month",
+      "planDefault": "Plan: {count, number}",
+      "save": "Save",
+      "saved": "Saved.",
+      "invalid": "Enter a whole number up to {max, number}.",
+      "note": "Works on every plan, more or less than the plan’s. Leave it empty for the plan’s number.",
+      "usedOnce": "{used, number} of {limit, number} used · doesn’t start again · cost to us {cost}",
+      "isClosed": "Closed: Customer Simulation can’t be used on this account.",
+      "freeUntil": "Free, open until {date}",
+      "freeEnded": "Free days ended on {date}. It is closed.",
+      "terms": "How this account uses Ansvisor",
+      "term": {
+        "deal": "{count, plural, =0 {Deal: not included} other {Deal: {count, number} a month}}",
+        "try": "{count, number} to try",
+        "paying": "Paying",
+        "free": "Free: 14 days",
+        "closed": "Closed",
+        "trial": "Trial rights: {count, number}"
+      },
+      "inAll": "In all",
+      "noteTrial": "On a trial: the number is for the whole trial, not a month. Leave it empty for {count, number}.",
+      "noteClosed": "Results are kept, and are there again once it opens.",
+      "notePaying": "For customers who pay by invoice or contract. The number starts again each month.",
+      "noteFree": "The 14 days start when you save. The number is for all of them. Then it closes by itself.",
+      "noteFreeOn": "The number is for all 14 days. Changing it leaves the end date as it is.",
+      "noteTry": "{count, number} prompts in all, once, not each month. After that it takes a paid plan. If this customer pays by invoice, choose Paying.",
+      "notInDeal": "The paid deal doesn’t include Customer Simulation, so it is closed.",
+      "dealWithout": "The paid deal doesn’t say how many prompts it may simulate. Choose Paying and enter a number.",
+      "noteDeal": "The number of the paid deal. Another choice here takes its place until you choose this again.",
+      "noteRights": "From the trial rights above: for the whole trial, once. Another choice here takes its place until you choose this again."
     },
     "members": {
       "title": "People",
@@ -33972,6 +35821,7 @@
       "chat": "Want an answer, or the work done for you?",
       "portfolio": "How are all your brands doing?",
       "insights": "Does AI recommend you, and how often?",
+      "simulation": "Whom would customers pick after reading the answers, and why?",
       "prompts": "What do your buyers ask AI?",
       "competitors": "Who gets named instead of you?",
       "traffic": "What do AI visits bring you?",
@@ -34022,6 +35872,9 @@
       },
       "products": {
         "see": "Which of your products AI shopping answers show."
+      },
+      "simulation": {
+        "see": "Invented customers who read real AI answers, and whom they pick."
       },
       "tracked": {
         "see": "The questions we ask AI for you, with your place in the answers."
@@ -37238,6 +39091,44 @@
     "forbidden": "Only admins and managers can change a shared view.",
     "full": "You can keep {count} views here. Delete one to save another.",
     "failed": "Couldn't save that. Try again."
+  },
+  "staffRequests": {
+    "accountsLink": "Accounts",
+    "title": "Requests",
+    "description": "Customers who want to buy more than their plan holds.",
+    "views": {
+      "label": "Requests shown",
+      "open": "Open",
+      "done": "Done"
+    },
+    "noneOpen": "No open requests.",
+    "noneDone": "Nothing here yet.",
+    "brand": "Brand:",
+    "notEmailed": "no e-mail went out",
+    "doneBy": "done by {email}",
+    "markDone": "Mark done",
+    "reopen": "Reopen",
+    "failed": "Couldn't save. Try again.",
+    "wants": {
+      "simulation_questions": {
+        "month": "Wants {amount} simulation questions a month",
+        "year": "Wants {amount} simulation questions a year"
+      }
+    },
+    "recipients": {
+      "title": "Who gets the e-mail?",
+      "text": "Every new request is e-mailed to these addresses, with the account, the brand, the person and what they want.",
+      "label": "Add an address",
+      "add": "Add",
+      "remove": "Remove {email}",
+      "hint": "Only addresses ending in {first} or {second}.",
+      "refused": {
+        "address": "Use an address ending in @ansvisor.com or @empler.ai.",
+        "full": "The list holds 20 addresses at most.",
+        "last": "At least one address must stay.",
+        "failed": "Couldn't save. Try again."
+      }
+    }
   },
   "creators": {
     "title": "Influencers",

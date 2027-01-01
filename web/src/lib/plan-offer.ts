@@ -24,6 +24,12 @@ export interface PlanDeal {
   prompts: number;
   brands: number;
   platforms: string[];
+  /**
+   * Prompts it may simulate a month; 0 for Customer Simulation not included.
+   * Missing on a deal saved before deals had it: still sold, and bought it
+   * leaves the account the prompts to try it until staff say a number.
+   */
+  simulatedPrompts?: number;
 }
 
 export interface PlanOffer {
@@ -36,7 +42,13 @@ export interface PlanOffer {
 export const NO_OFFER: PlanOffer = { plans: [], deal: null, startTracking: true };
 
 /** The most a deal may hold: what the staff's own limits take, and Stripe's largest price. */
-export const DEAL_MAX = { name: 60, usd: 500_000, prompts: 100_000, brands: 1_000 } as const;
+export const DEAL_MAX = {
+  name: 60,
+  usd: 500_000,
+  prompts: 100_000,
+  brands: 1_000,
+  simulatedPrompts: 100_000,
+} as const;
 
 const whole = (value: unknown, max: number): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= max;
@@ -61,7 +73,18 @@ export function parseDeal(input: unknown): PlanDeal | null {
   if (monthlyUsd === undefined || yearlyUsd === undefined) return null;
   if (monthlyUsd === null && yearlyUsd === null) return null;
   if (!whole(raw.prompts, DEAL_MAX.prompts) || !whole(raw.brands, DEAL_MAX.brands)) return null;
-  return { name, monthlyUsd, yearlyUsd, prompts: raw.prompts, brands: raw.brands, platforms };
+  const simulated = raw.simulatedPrompts ?? undefined;
+  if (simulated !== undefined && simulated !== 0 && !whole(simulated, DEAL_MAX.simulatedPrompts))
+    return null;
+  return {
+    name,
+    monthlyUsd,
+    yearlyUsd,
+    prompts: raw.prompts,
+    brands: raw.brands,
+    platforms,
+    ...(simulated !== undefined && { simulatedPrompts: simulated }),
+  };
 }
 
 /** An offer as the staff's card sends it; null when anything isn't right. */
@@ -84,6 +107,12 @@ export function planOfferOf(overrides: unknown): PlanOffer | null {
   const { offer, handOver, trial } = overridesOf(overrides);
   if (offer !== undefined && offer !== null) return parseOffer(offer) ?? NO_OFFER;
   return handOver || trial ? NO_OFFER : null;
+}
+
+/** The offer as it is shown while Customer Simulation is off: no word of it. */
+export function withoutSimulation<T extends PlanOffer | null>(offer: T): T {
+  if (!offer?.deal) return offer;
+  return { ...offer, deal: { ...offer.deal, simulatedPrompts: undefined } };
 }
 
 /** Whether an offer has the choice, billed so. */

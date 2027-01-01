@@ -719,5 +719,29 @@
     "button": "Apri Ansvisor",
     "open": "Apri Ansvisor",
     "why": "Ricevi questa e-mail perché tu o il tuo team avete avviato questo progetto pitch."
+  },
+  "purchaseRequest": {
+    "subject": "{account} vuole {what}",
+    "title": "Un cliente vuole acquistare di più",
+    "account": "Account",
+    "brand": "Brand",
+    "person": "Persona",
+    "request": "Vuole",
+    "note": "Nota",
+    "open": "Apri le richieste",
+    "reply": "Rispondi a questa e-mail per scrivere alla persona.",
+    "wants": {
+      "simulation_questions": {
+        "month": "{amount} domande di simulazione al mese",
+        "year": "{amount} domande di simulazione all’anno"
+      }
+    }
+  },
+  "simulationStopped": {
+    "title": "Una simulazione di clienti con la tua chiave di IA si è fermata",
+    "limit": "Ha raggiunto il limite di spesa mensile.",
+    "body": "La simulazione in {workspace} si è fermata lì. Non ha usato nessun prompt di questo mese e non siamo passati al modello di Ansvisor.",
+    "fix": "Quanto letto resta salvato: una volta risolto, avviala di nuovo e riprenderà da lì.",
+    "button": "Apri la simulazione"
   }
 }

@@ -719,5 +719,29 @@
     "button": "Abrir o Ansvisor",
     "open": "Abrir o Ansvisor",
     "why": "Você recebe isto porque você ou sua equipe iniciaram este projeto de pitch."
+  },
+  "purchaseRequest": {
+    "subject": "{account} quer {what}",
+    "title": "Um cliente quer comprar mais",
+    "account": "Conta",
+    "brand": "Marca",
+    "person": "Pessoa",
+    "request": "Quer",
+    "note": "Observação",
+    "open": "Abrir solicitações",
+    "reply": "Responda a este e-mail para escrever à pessoa.",
+    "wants": {
+      "simulation_questions": {
+        "month": "{amount} perguntas de simulação por mês",
+        "year": "{amount} perguntas de simulação por ano"
+      }
+    }
+  },
+  "simulationStopped": {
+    "title": "Uma simulação de clientes na sua chave de IA parou",
+    "limit": "Ela atingiu seu limite de gasto mensal.",
+    "body": "A simulação em {workspace} parou ali. Ela não usou nenhum prompt deste mês, e não mudamos para o modelo do Ansvisor.",
+    "fix": "O que foi lido continua guardado: depois de corrigir, inicie de novo e ela segue dali.",
+    "button": "Abrir a simulação"
   }
 }

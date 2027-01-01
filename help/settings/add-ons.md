@@ -1,15 +1,15 @@
 ---
 title: Add-ons: slots, brands and content packs
 route: /dashboard/settings/billing
-keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, content pack, add pack, AI top-up, more prompts, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
-synonyms: [several content packs, more site audits, extra audits, buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
+keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, content pack, add pack, AI top-up, more prompts, simulation packs, more simulations, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
+synonyms: [buy simulations, simulation limit reached, 100 simulations, customer simulation pack, several content packs, more site audits, extra audits, buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
 plan: starter
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2027-01-01
+last_checked: 2027-01-01
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [web/src/components/ai-usage/content-pack.tsx, web/src/components/ai-usage/add-pack.tsx, web/src/lib/billing/content-estimate.ts, web/src/components/settings/plan-add-ons-card.tsx, web/src/components/settings/plan-slots-section.tsx, web/src/lib/billing/slot-discount.ts, web/src/lib/actions/plan-add-ons.ts, web/src/components/settings/add-ons-card.tsx, web/src/components/ai-usage/get-more.tsx, web/src/lib/actions/add-ons.ts]
+sources: [web/src/components/settings/simulation-packs-card.tsx, web/src/components/ai-usage/content-pack.tsx, web/src/components/ai-usage/add-pack.tsx, web/src/lib/billing/content-estimate.ts, web/src/components/settings/plan-add-ons-card.tsx, web/src/components/settings/plan-slots-section.tsx, web/src/lib/billing/slot-discount.ts, web/src/lib/actions/plan-add-ons.ts, web/src/components/settings/add-ons-card.tsx, web/src/components/ai-usage/get-more.tsx, web/src/lib/actions/add-ons.ts]
 ---
 
 **Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys extra brands and content packs at the same prices, and gets more slots with its contract; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
@@ -31,6 +31,23 @@ On Enterprise, slots come with your contract: the card shows **Contact us** inst
 ## Meta AI slots
 
 Meta AI is tracked as a signed-out visitor sees it, in every country but China and Russia. It gives no answer to some product prompts, such as "best running shoes": those show no Meta AI answer that day, and it isn't asked again.
+
+## Simulation packs
+
+When Customer Simulation is open on your account, **Add-ons** also sells simulation packs: 100, 250 or 500 simulations. Use them when your plan's number for the month runs out.
+
+- **One payment.** A pack is valid for 12 months and doesn't renew.
+- **What goes first.** Your plan's monthly number, then your packs, the one ending soonest first.
+- **Shared.** People and AI agents use the same number, and so do all your brands.
+- **Mix sizes.** Up to 10 of each size in one payment, with your other add-ons.
+
+The card shows what is left from your plan this month and what is left in your packs. They count once the payment is confirmed. A refunded pack stops counting.
+
+## Who can buy simulation packs
+
+Admins of an active Growth or agency plan. Starter sees **Move to Growth** instead. On Enterprise, your contract sets the number: contact us for more. A free trial can't buy packs until its plan starts.
+
+If you came from Customer Simulation, the pack that covers what you were missing is already picked. **Back to the simulation** returns you to the same step.
 
 ## Volume discount
 
@@ -79,7 +96,7 @@ Growth and Enterprise have **Add pack**; Starter gets more by moving to Growth, 
 
 ## Review and pay
 
-Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, content packs in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.
+Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, packs in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.
 
 Only admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first.
 

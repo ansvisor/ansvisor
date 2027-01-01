@@ -233,10 +233,11 @@ export function ApprovalCard({
                 >
                   {item.icon ?? '≡'}
                 </span>
-                <span className="min-w-0 truncate">
+                {/* In full: what is cut off would be approved unseen. */}
+                <span className="min-w-0 break-words">
                   {item.title}
                   {item.detail && (
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span className="block text-xs break-words text-muted-foreground">
                       {item.detail}
                     </span>
                   )}

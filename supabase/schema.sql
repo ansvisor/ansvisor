@@ -115677,6 +115677,1367 @@ reset lock_timeout;
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00813_customer_simulation.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00813: Customer simulation
+-- ============================================================================
+-- Invented customers read the real AI answers to a brand's tracked prompts,
+-- and fixed rules on the server decide whom each one picks. A model only
+-- reads what an answer says of each brand; that reading is stored here once,
+-- so results and what-ifs are worked out from it and cost nothing more.
+--
+--   * simulation_settings: a brand's set-up. No row: never set up.
+--   * simulation_prompts: the prompts it runs for. Only these are read.
+--   * simulation_audiences: what customers care about (needs) and who they are
+--     (personas), for the brand (no topic) or for one of its topics. Needs are
+--     the brand's own, in any industry; personas are invented, never people.
+--   * simulation_readings: what one answer says of each brand. An answer that
+--     says the same as one already read takes over its reading.
+--   * simulation_runs: one per refresh, with the audiences as they were then,
+--     so an old week's result and report stay as they were.
+--   * simulation_predictions: what a run predicted, written once and never
+--     changed, with all it was worked out from. It is checked later against
+--     real AI visits and sales; what is measured then goes in a table of its
+--     own, so a prediction can't be made to fit what happened.
+--
+-- The people who may see the brand read them; only the API writes them. Behind
+-- SIMULATION_ENABLED (off). Schema only: new, empty tables, applied in seconds.
+
+set lock_timeout = '5s';
+
+create table if not exists public.simulation_settings (
+  brand_id uuid primary key references public.brands(id) on delete cascade,
+  platforms text[] not null default '{}'::text[],
+  customers integer not null default 100 check (customers in (10, 100, 1000)),
+  -- Prompts added later to a chosen prompt's topic join too.
+  follow_topics boolean not null default false,
+  -- When the weekly refresh is due; null while it is off.
+  next_run_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists simulation_settings_due_idx
+  on public.simulation_settings (next_run_at)
+  where next_run_at is not null;
+
+create table if not exists public.simulation_prompts (
+  prompt_id uuid primary key references public.prompts(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists simulation_prompts_brand_idx
+  on public.simulation_prompts (brand_id);
+
+create table if not exists public.simulation_audiences (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  -- Null: the brand's own, for every topic without one of its own.
+  topic_id uuid references public.topics(id) on delete cascade,
+  -- [{ id, label, kind?, currency?, period? }]
+  needs jsonb not null default '[]'::jsonb check (jsonb_typeof(needs) = 'array'),
+  -- What choosing a brand means here: a shop's is bought from, a clinic visited.
+  choice text not null default 'choose'
+    check (choice in ('choose', 'buy', 'book', 'visit', 'try', 'apply', 'contact', 'subscribe')),
+  -- [{ id, name, description, share, priorities, spends, budget, mustHave, readDepth, aiTrust,
+  --    threshold }]
+  personas jsonb not null default '[]'::jsonb check (jsonb_typeof(personas) = 'array'),
+  -- A person changed it: it is never written over.
+  edited_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One for the brand and one for each topic.
+create unique index if not exists simulation_audiences_brand_key
+  on public.simulation_audiences (brand_id)
+  where topic_id is null;
+create unique index if not exists simulation_audiences_topic_key
+  on public.simulation_audiences (topic_id)
+  where topic_id is not null;
+create index if not exists simulation_audiences_brand_idx
+  on public.simulation_audiences (brand_id);
+
+create table if not exists public.simulation_readings (
+  -- The answer read: once at most.
+  result_id uuid primary key references public.prompt_results(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  prompt_id uuid not null references public.prompts(id) on delete cascade,
+  platform text not null,
+  answered_at timestamptz not null,
+  -- [{ id, name, own, tell, from, link, price, facts, quote }], as the engine
+  -- reads them. A company the brand doesn't track has an id of its name.
+  brands jsonb not null check (jsonb_typeof(brands) = 'array'),
+  -- What the answer says and the needs it was read for, as a hash: the same
+  -- one means the same reading.
+  fingerprint text not null,
+  -- True: taken over from an earlier answer, with no model call.
+  reused boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists simulation_readings_prompt_idx
+  on public.simulation_readings (prompt_id, platform, answered_at desc);
+create index if not exists simulation_readings_brand_idx
+  on public.simulation_readings (brand_id, answered_at desc);
+
+create index if not exists simulation_readings_fingerprint_idx
+  on public.simulation_readings (brand_id, fingerprint);
+
+create table if not exists public.simulation_runs (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  status text not null default 'waiting' check (status in ('waiting', 'running', 'done', 'failed')),
+  -- The days of answers it read, both included.
+  from_day date not null,
+  to_day date not null,
+  -- The set-up as it was: { platforms, customers, prompts, audiences }.
+  setup jsonb not null default '{}'::jsonb check (jsonb_typeof(setup) = 'object'),
+  -- The version of the rules its result is worked out with.
+  engine_version integer not null,
+  answers_read integer not null default 0,
+  answers_reused integer not null default 0,
+  -- A short code of why it failed, never a provider's words.
+  error text check (error is null or char_length(error) <= 100),
+  requested_by uuid references public.profiles(id) on delete set null,
+  started_at timestamptz,
+  finished_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (from_day <= to_day)
+);
+
+create index if not exists simulation_runs_brand_idx
+  on public.simulation_runs (brand_id, created_at desc);
+-- A brand has one run under way at most, however often Start is pressed.
+create unique index if not exists simulation_runs_one_live
+  on public.simulation_runs (brand_id)
+  where status in ('waiting', 'running');
+
+create table if not exists public.simulation_predictions (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  run_id uuid not null references public.simulation_runs(id) on delete cascade,
+  -- The prompt may be deleted later: the prediction stays, with its words.
+  prompt_id uuid references public.prompts(id) on delete set null,
+  prompt_text text not null,
+  topic_id uuid references public.topics(id) on delete set null,
+  platform text not null,
+  stage text not null check (stage in ('tofu', 'mofu', 'bofu')),
+  -- Percent of the customers by brand id, and by outcome.
+  shares jsonb not null check (jsonb_typeof(shares) = 'object'),
+  outcomes jsonb not null check (jsonb_typeof(outcomes) = 'object'),
+  -- The own brand's range; null when it couldn't be worked out.
+  range_low numeric,
+  range_high numeric,
+  -- The rule to beat, "most mentioned wins": shares by brand id.
+  baseline jsonb not null check (jsonb_typeof(baseline) = 'object'),
+  -- What it was worked out from: [{ resultId, answeredAt, brands }], a copy,
+  -- as an answer's own reading goes when the answer does; the audience; and
+  -- the rules' version, coefficients and seed.
+  answers jsonb not null check (jsonb_typeof(answers) = 'array'),
+  audience jsonb not null check (jsonb_typeof(audience) = 'object'),
+  customers integer not null check (customers > 0),
+  engine_version integer not null,
+  coefficients jsonb not null check (jsonb_typeof(coefficients) = 'object'),
+  seed bigint not null,
+  created_at timestamptz not null default now(),
+  check (range_low <= range_high)
+);
+
+-- One prediction a run for a prompt on a platform at a stage.
+create unique index if not exists simulation_predictions_key
+  on public.simulation_predictions (run_id, prompt_id, platform, stage);
+create index if not exists simulation_predictions_brand_idx
+  on public.simulation_predictions (brand_id, created_at desc);
+create index if not exists simulation_predictions_prompt_idx
+  on public.simulation_predictions (prompt_id);
+create index if not exists simulation_predictions_topic_idx
+  on public.simulation_predictions (topic_id);
+
+-- Written once, by anyone: only a deleted prompt's or topic's id is emptied.
+create or replace function public.simulation_prediction_unchanged()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if (new.prompt_id is not null and new.prompt_id is distinct from old.prompt_id)
+    or (new.topic_id is not null and new.topic_id is distinct from old.topic_id)
+    or (to_jsonb(new) - 'prompt_id' - 'topic_id')
+      is distinct from (to_jsonb(old) - 'prompt_id' - 'topic_id')
+  then
+    raise exception 'simulation_predictions: a prediction is never changed';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.simulation_prediction_unchanged() from public, anon, authenticated;
+
+create or replace trigger simulation_predictions_unchanged
+  before update on public.simulation_predictions
+  for each row execute function public.simulation_prediction_unchanged();
+
+create or replace trigger simulation_settings_updated_at
+  before update on public.simulation_settings
+  for each row execute function public.handle_updated_at();
+create or replace trigger simulation_audiences_updated_at
+  before update on public.simulation_audiences
+  for each row execute function public.handle_updated_at();
+
+-- ─── Who reads and writes ───────────────────────────────────────────────────
+
+alter table public.simulation_settings enable row level security;
+alter table public.simulation_prompts enable row level security;
+alter table public.simulation_audiences enable row level security;
+alter table public.simulation_readings enable row level security;
+alter table public.simulation_runs enable row level security;
+alter table public.simulation_predictions enable row level security;
+
+revoke all on table public.simulation_settings, public.simulation_prompts,
+  public.simulation_audiences, public.simulation_readings, public.simulation_runs,
+  public.simulation_predictions
+  from public, anon, authenticated;
+grant select on table public.simulation_settings, public.simulation_prompts,
+  public.simulation_audiences, public.simulation_readings, public.simulation_runs
+  to authenticated;
+-- All of a prediction but its coefficients: an install's tuned ones are its own.
+grant select (
+  id, brand_id, run_id, prompt_id, prompt_text, topic_id, platform, stage,
+  shares, outcomes, range_low, range_high, baseline, answers, audience,
+  customers, engine_version, seed, created_at
+) on table public.simulation_predictions to authenticated;
+grant all on table public.simulation_settings, public.simulation_prompts,
+  public.simulation_audiences, public.simulation_readings, public.simulation_runs,
+  public.simulation_predictions
+  to service_role;
+
+drop policy if exists "simulation_settings: brand select" on public.simulation_settings;
+create policy "simulation_settings: brand select" on public.simulation_settings
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "simulation_prompts: brand select" on public.simulation_prompts;
+create policy "simulation_prompts: brand select" on public.simulation_prompts
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "simulation_audiences: brand select" on public.simulation_audiences;
+create policy "simulation_audiences: brand select" on public.simulation_audiences
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "simulation_readings: brand select" on public.simulation_readings;
+create policy "simulation_readings: brand select" on public.simulation_readings
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "simulation_runs: brand select" on public.simulation_runs;
+create policy "simulation_runs: brand select" on public.simulation_runs
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "simulation_predictions: brand select" on public.simulation_predictions;
+create policy "simulation_predictions: brand select" on public.simulation_predictions
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+comment on table public.simulation_settings is
+  'Customer simulation (00813): a brand''s set-up and when its weekly refresh is due. Written by the API only.';
+comment on table public.simulation_prompts is
+  'Customer simulation (00813): the tracked prompts a brand chose. Only their answers are read. Written by the API only.';
+comment on table public.simulation_audiences is
+  'Customer simulation (00813): what customers care about and the invented personas, for a brand or one of its topics. Written by the API only.';
+comment on table public.simulation_readings is
+  'Customer simulation (00813): what one AI answer says of each brand, read once. Written by the API only.';
+comment on table public.simulation_runs is
+  'Customer simulation (00813): each refresh, with the set-up as it was then. Written by the API only.';
+
+comment on table public.simulation_predictions is
+  'Customer simulation (00813): what a run predicted and all it was worked out from, to check against real visits later. Written once, by the API only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00814_customer_simulation_run.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00814: Customer simulation: its runs at work
+-- ============================================================================
+-- What the run itself needs beside 00813's tables:
+--   * simulation_runs.answers_total: how many answers it goes through, for a
+--     progress bar beside answers_read and answers_reused;
+--   * simulation_runs.beat_at: the last sign of life of a run under way. A
+--     server stopped in the middle leaves its run 'running'; one silent for
+--     minutes is over, and a new one may start;
+--   * 'simulation' among prompt_improve_usage's features (as 00732 did): its
+--     model calls are held on the workspace's AI budget.
+--
+-- Schema only. simulation_runs is empty until the feature is on. The check
+-- allows every value 00732's did and one more: added NOT VALID, with no scan
+-- of the table under its lock, and no wait for the lock past 3 seconds.
+
+set lock_timeout = '3s';
+alter table public.simulation_runs
+  add column if not exists answers_total integer not null default 0,
+  add column if not exists beat_at timestamptz not null default now();
+
+alter table public.prompt_improve_usage
+  drop constraint if exists prompt_improve_usage_feature_check,
+  add constraint prompt_improve_usage_feature_check
+    check (
+      feature is null
+      or feature in (
+        'improve', 'content', 'action_center', 'quality', 'chat', 'agent', 'schedule', 'image',
+        'ads', 'keyword_import', 'simulation'
+      )
+    ) not valid;
+reset lock_timeout;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00815_customer_simulation_setup.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00815: Customer simulation: where a brand stands on each prompt
+-- ============================================================================
+-- For the set-up screen, which offers the prompts where a competitor is named
+-- and the brand is not. One row per prompt and platform over the days, from
+-- the daily rollups: its answers, how many name the brand, and whether one
+-- names a tracked competitor. As one jsonb value, since PostgREST's max_rows
+-- would cut a large brand's rows.
+--
+-- A function only, for the API: no table, index or data is touched.
+
+set lock_timeout = '3s';
+
+create or replace function public.simulation_prompt_standing(
+  p_brand_id uuid,
+  p_day_from date,
+  p_day_to   date
+)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with own as (
+    select d.prompt_id, d.platform,
+           sum(d.answer_count) as answers,
+           sum(coalesce(d.mention_answers, 0)) as named
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and d.day between p_day_from and p_day_to
+    group by d.prompt_id, d.platform
+  ),
+  rival as (
+    select distinct c.prompt_id, c.platform
+    from public.insights_competitor_prompt_daily c
+    where c.brand_id = p_brand_id
+      and c.day between p_day_from and p_day_to
+      and c.mention_answers > 0
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'prompt_id', o.prompt_id,
+           'platform', o.platform,
+           'answers', o.answers,
+           'named', o.named,
+           'rival', r.prompt_id is not null)), '[]'::jsonb)
+  from own o
+  left join rival r on r.prompt_id = o.prompt_id and r.platform = o.platform
+$$;
+
+revoke all on function public.simulation_prompt_standing(uuid, date, date)
+  from public, anon, authenticated;
+grant execute on function public.simulation_prompt_standing(uuid, date, date) to service_role;
+
+comment on function public.simulation_prompt_standing(uuid, date, date) is
+  'Customer simulation (00815): per prompt and platform over the days, the answers, those naming the brand and whether one names a tracked competitor. For the API only.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00816_purchase_requests.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00816: Requests to buy more
+-- ============================================================================
+-- A customer asks for more than their plan holds (first: the questions a
+-- customer simulation runs for), and Ansvisor's staff read it on the staff
+-- Requests page and by e-mail.
+--
+--   * purchase_requests: what was asked, by whom, for which brand.
+--   * purchase_request_settings: one row, whom the e-mail goes to. Empty: the
+--     API's own address. Only the team's own domains, kept here too.
+--
+-- Read and written by the servers alone. Schema only: new, empty tables,
+-- applied in seconds.
+
+set lock_timeout = '5s';
+
+create table if not exists public.purchase_requests (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  brand_id uuid references public.brands(id) on delete set null,
+  -- A person who deletes their account takes their requests with them.
+  requested_by uuid not null references auth.users(id) on delete cascade,
+  email text not null check (char_length(email) between 3 and 320),
+  kind text not null check (kind in ('simulation_questions')),
+  amount integer not null check (amount between 1 and 1000000),
+  period text not null check (period in ('month', 'year')),
+  note text check (char_length(note) <= 1000),
+  -- When an e-mail about it was accepted; null when none was.
+  emailed_at timestamptz,
+  -- Set by staff once it is dealt with, with who did.
+  done_at timestamptz,
+  done_by text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists purchase_requests_org_idx
+  on public.purchase_requests (organization_id, created_at desc);
+create index if not exists purchase_requests_open_idx
+  on public.purchase_requests (created_at desc)
+  where done_at is null;
+
+create table if not exists public.purchase_request_settings (
+  id boolean primary key default true check (id),
+  recipients text[] not null default '{}'::text[]
+    check (
+      cardinality(recipients) <= 20
+      and array_to_string(recipients, ',') ~ '^([a-z0-9._%+-]+@(ansvisor\.com|empler\.ai)(,|$))*$'
+    ),
+  -- The language of the e-mail: that of the staff who last changed the list.
+  locale text not null default 'en',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.purchase_requests enable row level security;
+alter table public.purchase_request_settings enable row level security;
+revoke all on table public.purchase_requests, public.purchase_request_settings
+  from public, anon, authenticated;
+grant select, insert, update, delete
+  on table public.purchase_requests, public.purchase_request_settings to service_role;
+
+comment on table public.purchase_requests is
+  'Customers asking to buy more than their plan holds (00816), read by staff. For the servers only.';
+comment on table public.purchase_request_settings is
+  'One row: whom a purchase request is e-mailed to, and in which language (00816). For the servers only.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00817_simulation_tries.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00817: Saved "what if" tries of a customer simulation
+-- ============================================================================
+-- What a person changed in the answers of one prediction (00813), and how the
+-- same customers then decided. The API works the result out itself and writes
+-- it; a try goes with its prediction. The coefficients aren't kept here.
+--
+-- Read and written by the servers alone. Schema only: a new, empty table,
+-- applied in seconds.
+
+set lock_timeout = '5s';
+
+create table if not exists public.simulation_tries (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  prediction_id uuid not null references public.simulation_predictions(id) on delete cascade,
+  -- What the answers would say: 'recommend', 'first', 'need:<id>' and so on.
+  changes text[] not null default '{}'::text[],
+  price numeric check (price > 0),
+  -- The changes and the price in one, so a try is kept once.
+  choice_key text not null,
+  -- { share, low, high, outcomes }, as the prediction has them.
+  result jsonb not null check (jsonb_typeof(result) = 'object'),
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  check (cardinality(changes) > 0 or price is not null)
+);
+
+create unique index if not exists simulation_tries_key
+  on public.simulation_tries (prediction_id, choice_key);
+create index if not exists simulation_tries_brand_idx
+  on public.simulation_tries (brand_id, created_at desc);
+
+alter table public.simulation_tries enable row level security;
+revoke all on table public.simulation_tries from public, anon, authenticated;
+grant select, insert, update, delete on table public.simulation_tries to service_role;
+
+comment on table public.simulation_tries is
+  'Saved "what if" tries of a customer simulation (00817). For the servers only.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00818_simulation_personas_off.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00818: Which personas read a customer simulation
+-- ============================================================================
+-- The set-up lets a person leave some of the brand's personas out. Those left
+-- out are kept, as '<audience id>:<persona id>', so a persona added later
+-- reads without being picked.
+--
+-- Schema only: one column with a constant default, applied in milliseconds.
+
+set lock_timeout = '5s';
+
+alter table public.simulation_settings
+  add column if not exists personas_off text[] not null default '{}'::text[];
+
+comment on column public.simulation_settings.personas_off is
+  'Personas left out of the next simulation (00818), as ''<audience id>:<persona id>''.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00819_simulation_summary.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00819: What a customer simulation's results list of each prediction
+-- ============================================================================
+-- The results open on every prompt, topic, persona and own page of a run at
+-- once. What they list is worked out with the prediction and kept beside it,
+-- so opening them reads no answer and plays no customer again: the reasons,
+-- each persona's part, the brand's own pages among the sources, and what the
+-- answers say of the brand. Words and counts only.
+--
+-- Schema only: one column with a constant default, applied in milliseconds.
+-- The table is empty so far: the feature is off everywhere.
+
+set lock_timeout = '5s';
+
+alter table public.simulation_predictions
+  add column if not exists summary jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(summary) = 'object');
+
+comment on column public.simulation_predictions.summary is
+  'What the results list of it (00819, server lib/simulation/summary.js).';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00820_simulation_prompts_done.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00820: Which prompts a customer simulation was run for
+-- ============================================================================
+-- The set-up shows beside each prompt whether it was simulated and when, so
+-- that nobody spends their allowance on the same one twice without meaning to.
+-- A run that failed gives no result, so it doesn't count.
+--
+-- Schema only: one function over the brand's own predictions, which are
+-- indexed by brand and run.
+
+set lock_timeout = '3s';
+
+create or replace function public.simulation_prompts_done(p_brand_id uuid)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select coalesce(jsonb_object_agg(d.prompt_id, d.at), '{}'::jsonb)
+  from (
+    select p.prompt_id, max(r.finished_at) as at
+    from public.simulation_runs r
+    join public.simulation_predictions p on p.run_id = r.id
+    where r.brand_id = p_brand_id
+      and r.status = 'done'
+      and p.prompt_id is not null
+    group by p.prompt_id
+  ) d
+$$;
+
+revoke all on function public.simulation_prompts_done(uuid) from public, anon, authenticated;
+grant execute on function public.simulation_prompts_done(uuid) to service_role;
+
+comment on function public.simulation_prompts_done(uuid) is
+  'Customer simulation (00820): when each prompt was last in a finished run. For the API only.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00821_simulation_history.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00821: Every prompt a customer simulation was run for, a page at a time
+-- ============================================================================
+-- One row for each prompt, not for each run: the predictions of its latest
+-- finished run, and when each of its runs finished. A deleted prompt keeps
+-- its row by its words. Some brands track more than a thousand prompts, so
+-- the list is searched and cut into pages here.
+--
+-- Schema only: one function over the brand's own predictions, which are
+-- indexed by brand and run.
+
+set lock_timeout = '3s';
+
+create or replace function public.simulation_history(
+  p_brand_id uuid,
+  p_search   text,
+  p_topic_id uuid,
+  p_limit    integer,
+  p_offset   integer
+)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with made as (
+    select p.id, p.run_id, p.prompt_text, p.topic_id, r.finished_at,
+           coalesce(p.prompt_id::text, p.prompt_text) as key
+    from public.simulation_runs r
+    join public.simulation_predictions p on p.run_id = r.id
+    where r.brand_id = p_brand_id
+      and r.status = 'done'
+  ),
+  runs as (
+    select key, run_id, max(finished_at) as ran_at
+    from made
+    group by key, run_id
+  ),
+  prompts as (
+    select key, count(*) as times, max(ran_at) as ran_at,
+           (array_agg(run_id order by ran_at desc))[1] as run_id,
+           jsonb_agg(ran_at order by ran_at desc) as dates
+    from runs
+    group by key
+  ),
+  latest as (
+    select p.key, p.times, p.ran_at, p.dates,
+           min(m.prompt_text) as prompt_text,
+           (array_agg(m.topic_id))[1] as topic_id,
+           jsonb_agg(m.id order by m.id) as ids
+    from prompts p
+    join made m on m.key = p.key and m.run_id = p.run_id
+    group by p.key, p.times, p.ran_at, p.dates
+  ),
+  found as (
+    select *
+    from latest
+    where (coalesce(p_search, '') = ''
+           or strpos(lower(prompt_text), lower(p_search)) > 0)
+      and (p_topic_id is null or topic_id = p_topic_id)
+  ),
+  page as (
+    select *
+    from found
+    order by ran_at desc, prompt_text, key
+    limit p_limit offset p_offset
+  )
+  select jsonb_build_object(
+    'total', (select count(*) from found),
+    'topics', (
+      select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name) order by t.name),
+                      '[]'::jsonb)
+      from public.topics t
+      where t.id in (select l.topic_id from latest l)
+    ),
+    'rows', (
+      select coalesce(jsonb_agg(jsonb_build_object(
+               'times', g.times, 'dates', g.dates, 'ids', g.ids)
+               order by g.ran_at desc, g.prompt_text, g.key), '[]'::jsonb)
+      from page g
+    )
+  )
+$$;
+
+revoke all on function public.simulation_history(uuid, text, uuid, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.simulation_history(uuid, text, uuid, integer, integer)
+  to service_role;
+
+comment on function public.simulation_history(uuid, text, uuid, integer, integer) is
+  'Customer simulation (00821): each simulated prompt once, with its latest finished run''s predictions and every run''s date. For the API only.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00822_simulation_tried_prompts.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00822: The simulated prompts to switch between, in short
+-- ============================================================================
+-- "What if?" goes from any simulated prompt to any other, not only within the
+-- last run. One row for each prompt: its words, topic, countries and tags, and its
+-- latest finished run's prediction on each platform. The results themselves
+-- are read when a prompt is opened.
+--
+-- Schema only: one function over the brand's own predictions, which are
+-- indexed by brand and run.
+
+set lock_timeout = '3s';
+
+create or replace function public.simulation_tried_prompts(p_brand_id uuid)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with made as (
+    select p.id, p.prompt_id, p.prompt_text, p.topic_id, p.stage, p.platform,
+           coalesce(p.prompt_id::text, p.prompt_text) as key,
+           rank() over (
+             partition by coalesce(p.prompt_id::text, p.prompt_text)
+             order by r.finished_at desc, r.id
+           ) as nth
+    from public.simulation_runs r
+    join public.simulation_predictions p on p.run_id = r.id
+    where r.brand_id = p_brand_id
+      and r.status = 'done'
+  ),
+  latest as (
+    select key,
+           (array_agg(prompt_id))[1] as prompt_id,
+           min(prompt_text) as prompt_text,
+           (array_agg(topic_id))[1] as topic_id,
+           min(stage) as stage,
+           jsonb_object_agg(platform, id) as platforms
+    from made
+    where nth = 1
+    group by key
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'key', l.key,
+           'text', l.prompt_text,
+           'topic', case when t.id is null then null
+                         else jsonb_build_object('id', t.id, 'name', t.name) end,
+           'regions', coalesce(to_jsonb(q.regions), '[]'::jsonb),
+           'tags', coalesce(to_jsonb(q.tags), '[]'::jsonb),
+           'stage', l.stage,
+           'platforms', l.platforms)
+           order by t.name nulls last, l.prompt_text, l.key), '[]'::jsonb)
+  from latest l
+  left join public.topics t on t.id = l.topic_id
+  left join public.prompts q on q.id = l.prompt_id
+$$;
+
+revoke all on function public.simulation_tried_prompts(uuid) from public, anon, authenticated;
+grant execute on function public.simulation_tried_prompts(uuid) to service_role;
+
+comment on function public.simulation_tried_prompts(uuid) is
+  'Customer simulation (00822): each simulated prompt once, with its latest finished run''s prediction on each platform. For the API only.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00823_simulation_allowance.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00823: the prompts a workspace may simulate a month
+-- ============================================================================
+-- Customer simulation counts prompts against a monthly allowance of its own,
+-- not the plan's AI budget (server/src/lib/simulation/allowance.js). A prompt
+-- simulated once is one, on however many platforms; its workspace's brands
+-- share the allowance. A prompt that gave no result isn't counted.
+--
+-- 1. `simulation_allowances`: the number Ansvisor staff set for a workspace.
+--    No row: its plan's.
+-- 2. `simulation_usage`: a row per run, held at its prompts when it starts
+--    (`settled_at` null), then set to those that gave a result and to what
+--    its model calls cost us. It outlives its brand, so deleting one gives
+--    nothing back.
+-- 3. `simulation_prompts_used`: a workspace's sums since a day. A hold counts
+--    while its run is under way, and no more once that failed or its server
+--    stopped.
+-- 4. `hold_simulation_prompts`: the count and the hold in one step, one start
+--    of a workspace at a time, so two brands at once can't pass it together.
+-- 5. `prompt_improve_usage` takes no 'simulation' any more (00814): nothing is
+--    held there for it, and nothing was while it is off.
+--
+-- Schema and functions only: the count starts empty.
+
+set lock_timeout = '3s';
+
+-- ── 1. The staff's number ───────────────────────────────────────────────────
+create table if not exists public.simulation_allowances (
+  organization_id uuid primary key references public.organizations(id) on delete cascade,
+  monthly_prompts integer not null check (monthly_prompts between 0 and 1000000),
+  updated_at timestamptz not null default now()
+);
+
+comment on table public.simulation_allowances is
+  'Prompts a workspace may simulate a month, where Ansvisor staff set its own number (00823). Written by the server only.';
+
+alter table public.simulation_allowances enable row level security;
+revoke all on table public.simulation_allowances from anon, authenticated;
+grant all on table public.simulation_allowances to service_role;
+
+-- ── 2. What was simulated ───────────────────────────────────────────────────
+create table if not exists public.simulation_usage (
+  -- The run's id, held before the run is made.
+  run_id uuid primary key,
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  brand_id uuid references public.brands(id) on delete set null,
+  prompts integer not null check (prompts >= 0),
+  cost_usd numeric not null default 0 check (cost_usd >= 0),
+  used_at timestamptz not null default now(),
+  settled_at timestamptz
+);
+
+comment on table public.simulation_usage is
+  'Prompts a workspace simulated, per run (00823). Written by the server only.';
+
+create index if not exists simulation_usage_org_used_idx
+  on public.simulation_usage (organization_id, used_at);
+create index if not exists simulation_usage_brand_idx
+  on public.simulation_usage (brand_id);
+
+alter table public.simulation_usage enable row level security;
+revoke all on table public.simulation_usage from anon, authenticated;
+grant all on table public.simulation_usage to service_role;
+
+-- ── 3. The sums ─────────────────────────────────────────────────────────────
+create or replace function public.simulation_prompts_used(
+  p_organization_id uuid,
+  p_since timestamptz
+)
+returns table (prompts bigint, cost_usd numeric)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(sum(u.prompts), 0)::bigint, coalesce(sum(u.cost_usd), 0)
+    from public.simulation_usage u
+    left join public.simulation_runs r on r.id = u.run_id
+   where u.organization_id = p_organization_id
+     and u.used_at >= p_since
+     and (
+       u.settled_at is not null
+       or r.status = 'done'
+       or (r.status in ('waiting', 'running') and r.beat_at > now() - interval '10 minutes')
+       -- Held, its run about to be made.
+       or (r.id is null and u.used_at > now() - interval '1 minute')
+     );
+$$;
+
+comment on function public.simulation_prompts_used(uuid, timestamptz) is
+  'Prompts a workspace simulated since p_since, those of runs under way included, and what they cost us (00823).';
+
+revoke all on function public.simulation_prompts_used(uuid, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.simulation_prompts_used(uuid, timestamptz) to service_role;
+
+-- ── 4. Count and hold ───────────────────────────────────────────────────────
+create or replace function public.hold_simulation_prompts(
+  p_organization_id uuid,
+  p_brand_id uuid,
+  p_run_id uuid,
+  p_prompts integer,
+  p_limit integer,
+  p_since timestamptz
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_used bigint;
+begin
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('simulation:' || p_organization_id::text, 0)
+  );
+  select u.prompts into v_used
+    from public.simulation_prompts_used(p_organization_id, p_since) u;
+  if v_used + p_prompts > p_limit then
+    return false;
+  end if;
+  insert into public.simulation_usage (run_id, organization_id, brand_id, prompts)
+  values (p_run_id, p_organization_id, p_brand_id, p_prompts);
+  return true;
+end;
+$$;
+
+comment on function public.hold_simulation_prompts(uuid, uuid, uuid, integer, integer, timestamptz) is
+  'Holds a run''s prompts on its workspace''s monthly allowance; false, and nothing held, when p_limit leaves too few (00823).';
+
+revoke all on function public.hold_simulation_prompts(uuid, uuid, uuid, integer, integer, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.hold_simulation_prompts(uuid, uuid, uuid, integer, integer, timestamptz)
+  to service_role;
+
+-- ── 5. Off the AI budget ────────────────────────────────────────────────────
+alter table public.prompt_improve_usage
+  drop constraint if exists prompt_improve_usage_feature_check,
+  add constraint prompt_improve_usage_feature_check
+    check (
+      feature is null
+      or feature in (
+        'improve', 'content', 'action_center', 'quality', 'chat', 'agent', 'schedule', 'image',
+        'ads', 'keyword_import'
+      )
+    ) not valid;
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00824_simulation_pages.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00824: What a brand's own pages say, for the customer simulation
+-- ============================================================================
+-- When a simulation runs, a model looks through the brand's own pages the
+-- answers cite and notes which of the things customers look for they say. It
+-- is kept here so that a page that hasn't changed isn't read, or paid for,
+-- again. What a result shows is copied into its prediction (00813), so an old
+-- result stays as it was.
+--
+-- The page's text isn't kept: only its hash and the short quotes.
+--
+-- Read and written by the servers alone. Schema only: a new, empty table,
+-- applied in seconds.
+
+set lock_timeout = '5s';
+
+create table if not exists public.simulation_pages (
+  -- A hash of the brand and the address: an address can be too long for a key.
+  page_key text primary key,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  url text not null,
+  -- What the page said and the reader's version, as a hash.
+  fingerprint text not null,
+  -- False: it held only an error, a sign-in form or the like.
+  content boolean not null,
+  -- By the need's words: { says: yes | no | missing | unsure, quote }.
+  facts jsonb not null default '{}'::jsonb check (jsonb_typeof(facts) = 'object'),
+  read_at timestamptz not null default now()
+);
+
+create index if not exists simulation_pages_brand_idx
+  on public.simulation_pages (brand_id);
+
+alter table public.simulation_pages enable row level security;
+revoke all on table public.simulation_pages from public, anon, authenticated;
+grant select, insert, update, delete on table public.simulation_pages to service_role;
+
+comment on table public.simulation_pages is
+  'What a brand''s own pages say of the things customers look for (00824), kept so that an unchanged page is read once. For the servers only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00825_simulation_countries.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00825: A simulation is of one prompt in one country
+-- ============================================================================
+-- A prompt can be tracked in several countries, and each has AI answers of its
+-- own (prompt_results.region). A result is now of one prompt in one of them,
+-- so two countries' answers never mix: what is chosen (simulation_prompts) and
+-- what is predicted (simulation_predictions) get the country, and the four
+-- functions that list prompts keep them apart. '' is a prompt tracked in none.
+-- The month's allowance (00823) holds the number the server gives it, now one
+-- for each prompt and country.
+--
+-- Schema only. Both tables are new and empty wherever the feature was never
+-- on, so the columns and the new keys are in at once.
+
+set lock_timeout = '3s';
+
+-- ── 1. What is chosen, and what is predicted ────────────────────────────────
+alter table public.simulation_prompts
+  add column if not exists region text not null default '';
+alter table public.simulation_prompts
+  drop constraint if exists simulation_prompts_pkey,
+  add constraint simulation_prompts_pkey primary key (prompt_id, region);
+
+alter table public.simulation_predictions
+  add column if not exists region text not null default '';
+-- Not among the columns granted by name in 00813.
+grant select (region) on table public.simulation_predictions to authenticated;
+
+drop index if exists public.simulation_predictions_key;
+create unique index if not exists simulation_predictions_place_key
+  on public.simulation_predictions (run_id, prompt_id, region, platform, stage);
+
+comment on column public.simulation_prompts.region is
+  'The country it is simulated in, as in prompts.regions; '''' for a prompt tracked in none (00825).';
+comment on column public.simulation_predictions.region is
+  'The country its answers are from, as in prompt_results.region; '''' for none (00825).';
+
+-- ── 2. How each prompt stands ───────────────────────────────────────────────
+create or replace function public.simulation_prompt_standing(
+  p_brand_id uuid,
+  p_day_from date,
+  p_day_to   date
+)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with own as (
+    select d.prompt_id, coalesce(d.region, '') as region, d.platform,
+           sum(d.answer_count) as answers,
+           sum(coalesce(d.mention_answers, 0)) as named
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and d.day between p_day_from and p_day_to
+    group by d.prompt_id, coalesce(d.region, ''), d.platform
+  ),
+  rival as (
+    select distinct c.prompt_id, coalesce(c.region, '') as region, c.platform
+    from public.insights_competitor_prompt_daily c
+    where c.brand_id = p_brand_id
+      and c.day between p_day_from and p_day_to
+      and c.mention_answers > 0
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'prompt_id', o.prompt_id,
+           'region', o.region,
+           'platform', o.platform,
+           'answers', o.answers,
+           'named', o.named,
+           'rival', r.prompt_id is not null)), '[]'::jsonb)
+  from own o
+  left join rival r on r.prompt_id = o.prompt_id
+    and r.region = o.region
+    and r.platform = o.platform
+$$;
+
+revoke all on function public.simulation_prompt_standing(uuid, date, date)
+  from public, anon, authenticated;
+grant execute on function public.simulation_prompt_standing(uuid, date, date) to service_role;
+
+comment on function public.simulation_prompt_standing(uuid, date, date) is
+  'Customer simulation (00815, 00825): per prompt, country and platform over the days, the answers, those naming the brand and whether one names a tracked competitor. For the API only.';
+
+-- ── 3. When each was last simulated ─────────────────────────────────────────
+create or replace function public.simulation_prompts_done(p_brand_id uuid)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select coalesce(jsonb_object_agg(d.prompt_id::text || '@' || d.region, d.at), '{}'::jsonb)
+  from (
+    select p.prompt_id, p.region, max(r.finished_at) as at
+    from public.simulation_runs r
+    join public.simulation_predictions p on p.run_id = r.id
+    where r.brand_id = p_brand_id
+      and r.status = 'done'
+      and p.prompt_id is not null
+    group by p.prompt_id, p.region
+  ) d
+$$;
+
+revoke all on function public.simulation_prompts_done(uuid) from public, anon, authenticated;
+grant execute on function public.simulation_prompts_done(uuid) to service_role;
+
+comment on function public.simulation_prompts_done(uuid) is
+  'Customer simulation (00820, 00825): when each prompt was last in a finished run, by its id and country (id@TR). For the API only.';
+
+-- ── 4. Every simulated prompt, a page at a time ─────────────────────────────
+create or replace function public.simulation_history(
+  p_brand_id uuid,
+  p_search   text,
+  p_topic_id uuid,
+  p_limit    integer,
+  p_offset   integer
+)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with made as (
+    select p.id, p.run_id, p.prompt_text, p.topic_id, p.region, r.finished_at,
+           coalesce(p.prompt_id::text, p.prompt_text) || '@' || p.region as key
+    from public.simulation_runs r
+    join public.simulation_predictions p on p.run_id = r.id
+    where r.brand_id = p_brand_id
+      and r.status = 'done'
+  ),
+  runs as (
+    select key, run_id, max(finished_at) as ran_at
+    from made
+    group by key, run_id
+  ),
+  prompts as (
+    select key, count(*) as times, max(ran_at) as ran_at,
+           (array_agg(run_id order by ran_at desc))[1] as run_id,
+           jsonb_agg(ran_at order by ran_at desc) as dates
+    from runs
+    group by key
+  ),
+  latest as (
+    select p.key, p.times, p.ran_at, p.dates,
+           min(m.prompt_text) as prompt_text,
+           (array_agg(m.topic_id))[1] as topic_id,
+           min(m.region) as region,
+           jsonb_agg(m.id order by m.id) as ids
+    from prompts p
+    join made m on m.key = p.key and m.run_id = p.run_id
+    group by p.key, p.times, p.ran_at, p.dates
+  ),
+  found as (
+    select *
+    from latest
+    where (coalesce(p_search, '') = ''
+           or strpos(lower(prompt_text), lower(p_search)) > 0)
+      and (p_topic_id is null or topic_id = p_topic_id)
+  ),
+  page as (
+    select *
+    from found
+    order by ran_at desc, prompt_text, key
+    limit p_limit offset p_offset
+  )
+  select jsonb_build_object(
+    'total', (select count(*) from found),
+    'topics', (
+      select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name) order by t.name),
+                      '[]'::jsonb)
+      from public.topics t
+      where t.id in (select l.topic_id from latest l)
+    ),
+    -- Those of the whole list: whether a row's country has to be named.
+    'regions', (
+      select coalesce(jsonb_agg(distinct l.region), '[]'::jsonb) from latest l
+    ),
+    'rows', (
+      select coalesce(jsonb_agg(jsonb_build_object(
+               'times', g.times, 'dates', g.dates, 'ids', g.ids)
+               order by g.ran_at desc, g.prompt_text, g.key), '[]'::jsonb)
+      from page g
+    )
+  )
+$$;
+
+revoke all on function public.simulation_history(uuid, text, uuid, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.simulation_history(uuid, text, uuid, integer, integer)
+  to service_role;
+
+comment on function public.simulation_history(uuid, text, uuid, integer, integer) is
+  'Customer simulation (00821, 00825): each simulated prompt once for each country, with its latest finished run''s predictions and every run''s date. For the API only.';
+
+-- ── 5. The same in short, to switch between ─────────────────────────────────
+create or replace function public.simulation_tried_prompts(p_brand_id uuid)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with made as (
+    select p.id, p.prompt_id, p.prompt_text, p.topic_id, p.region, p.stage, p.platform,
+           coalesce(p.prompt_id::text, p.prompt_text) || '@' || p.region as key,
+           rank() over (
+             partition by coalesce(p.prompt_id::text, p.prompt_text) || '@' || p.region
+             order by r.finished_at desc, r.id
+           ) as nth
+    from public.simulation_runs r
+    join public.simulation_predictions p on p.run_id = r.id
+    where r.brand_id = p_brand_id
+      and r.status = 'done'
+  ),
+  latest as (
+    select key,
+           (array_agg(prompt_id))[1] as prompt_id,
+           min(prompt_text) as prompt_text,
+           (array_agg(topic_id))[1] as topic_id,
+           min(region) as region,
+           min(stage) as stage,
+           jsonb_object_agg(platform, id) as platforms
+    from made
+    where nth = 1
+    group by key
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'key', l.key,
+           'promptId', l.prompt_id,
+           'text', l.prompt_text,
+           'region', l.region,
+           'topic', case when t.id is null then null
+                         else jsonb_build_object('id', t.id, 'name', t.name) end,
+           'regions', coalesce(to_jsonb(q.regions), '[]'::jsonb),
+           'tags', coalesce(to_jsonb(q.tags), '[]'::jsonb),
+           'stage', l.stage,
+           'platforms', l.platforms)
+           order by t.name nulls last, l.prompt_text, l.key), '[]'::jsonb)
+  from latest l
+  left join public.topics t on t.id = l.topic_id
+  left join public.prompts q on q.id = l.prompt_id
+$$;
+
+revoke all on function public.simulation_tried_prompts(uuid) from public, anon, authenticated;
+grant execute on function public.simulation_tried_prompts(uuid) to service_role;
+
+comment on function public.simulation_tried_prompts(uuid) is
+  'Customer simulation (00822, 00825): each simulated prompt once for each country, with its latest finished run''s prediction on each platform. For the API only.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00826_simulation_reader.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00826: a workspace's own AI key and model for customer simulation
+-- ============================================================================
+-- An Enterprise workspace may have simulations read by a model it picks, on its
+-- own key (server/src/lib/simulation/reader.js). The key stays where every own
+-- key is, in organization_ai_keys (00188): nothing here holds one.
+--
+-- 1. `simulation_readers`: whether it does, with which provider and model, and
+--    the most its simulations may spend on the key a month. No row: Ansvisor's
+--    model. It is not organization_ai_keys.active, which is Chat's.
+-- 2. `simulation_usage` takes what a run spent on that key, apart from
+--    `cost_usd`, which stays what a run cost us.
+-- 3. `simulation_own_spent`: that spend since a day, runs under way included.
+-- 4. A notice kind: a simulation stopped at its key or its limit.
+--
+-- Schema and functions only; no row is written.
+
+set lock_timeout = '5s';
+
+-- ── 1. The choice ───────────────────────────────────────────────────────────
+create table if not exists public.simulation_readers (
+  organization_id uuid primary key references public.organizations(id) on delete cascade,
+  own_key boolean not null default false,
+  provider text not null
+    check (provider in ('anthropic', 'openai', 'google', 'azure', 'openrouter')),
+  model text not null check (char_length(model) between 1 and 128),
+  -- Azure's name for the model.
+  deployment text check (char_length(deployment) between 1 and 64),
+  monthly_usd numeric not null check (monthly_usd > 0 and monthly_usd <= 10000),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.profiles(id) on delete set null
+);
+
+comment on table public.simulation_readers is
+  'Whose AI key and which model read a workspace''s simulations (00826). Holds no key. Written by the server only.';
+
+alter table public.simulation_readers enable row level security;
+revoke all on table public.simulation_readers from anon, authenticated;
+grant all on table public.simulation_readers to service_role;
+
+-- ── 2. What a run spent on it ───────────────────────────────────────────────
+alter table public.simulation_usage
+  add column if not exists own_usd numeric not null default 0,
+  add column if not exists own_use jsonb;
+
+comment on column public.simulation_usage.own_usd is
+  'What the run spent on the workspace''s own AI key, at the provider''s list prices (00826).';
+comment on column public.simulation_usage.own_use is
+  'That spend in parts: model calls and tokens, for the next run''s estimate (00826).';
+
+-- ── 3. The month's spend ────────────────────────────────────────────────────
+create or replace function public.simulation_own_spent(
+  p_organization_id uuid,
+  p_since timestamptz,
+  p_except uuid default null
+)
+returns numeric
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(sum(u.own_usd), 0)
+    from public.simulation_usage u
+   where u.organization_id = p_organization_id
+     and u.used_at >= p_since
+     and u.run_id is distinct from p_except;
+$$;
+
+comment on function public.simulation_own_spent(uuid, timestamptz, uuid) is
+  'What a workspace''s simulations spent on its own AI key since p_since, but for run p_except (00826).';
+
+revoke all on function public.simulation_own_spent(uuid, timestamptz, uuid)
+  from public, anon, authenticated;
+grant execute on function public.simulation_own_spent(uuid, timestamptz, uuid) to service_role;
+
+-- ── 4. Told ─────────────────────────────────────────────────────────────────
+-- 00545's kinds, plus the new one: every row passes.
+alter table public.chat_notices
+  drop constraint if exists chat_notices_kind_check;
+
+alter table public.chat_notices
+  add constraint chat_notices_kind_check check (
+    kind in (
+      'own_key_failed',
+      'own_key_limit_80',
+      'own_key_limit_100',
+      'agent_went_live',
+      'agent_go_live_off',
+      'schedule_failed',
+      'schedule_paused',
+      'followup_result',
+      'agent_needs_you',
+      'agent_plan_summary',
+      'simulation_stopped'
+    )
+  ) not valid;
+
+alter table public.chat_notices
+  validate constraint chat_notices_kind_check;
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00827_simulation_free_days.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00827: free days of customer simulation
+-- ============================================================================
+-- An Enterprise account made by hand has a few prompts to try customer
+-- simulation, once, until Ansvisor staff say what it is
+-- (server/src/config/simulation-access.js): no row in `simulation_allowances`
+-- means just that, so none is written here. A row with 0 keeps it closed.
+--
+-- `free_from`: when staff opened it for free. Then `monthly_prompts` is a
+-- number for all of its 14 days, not for a month. Null: a number a month.
+--
+-- Schema only.
+
+set lock_timeout = '3s';
+
+alter table public.simulation_allowances
+  add column if not exists free_from timestamptz;
+
+comment on column public.simulation_allowances.free_from is
+  'When staff opened simulation for free, for 14 days (00827); monthly_prompts is then their whole number. Null: a number a month.';
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00830_move_brand.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
@@ -116274,6 +117635,366 @@ where p.role <> 'admin'
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00835_brand_work_simulation.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00835: a brand isn't handed over while a simulation is under way
+-- ============================================================================
+-- move_brand_to_organization (00830) asks brand_work_running what keeps a
+-- brand busy. This is 00830's function with one case more: a customer
+-- simulation waiting or running. One silent for 10 minutes is over, as its
+-- hold on the allowance is (00823).
+-- A function only: applies in seconds.
+-- ============================================================================
+
+set lock_timeout = '5s';
+
+create or replace function public.brand_work_running(p_brand_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when exists (
+      select 1 from public.tracking_runs r
+      where r.brand_id = p_brand_id and r.completed_at is null
+        and r.started_at > now() - interval '3 hours'
+    ) or exists (
+      select 1 from public.cloro_pending_tasks c
+      where c.brand_id = p_brand_id and c.submitted_at > now() - interval '3 hours'
+    ) then 'tracking'
+    when exists (
+      select 1 from public.jobs j
+      where j.brand_id = p_brand_id and j.status in ('waiting', 'active')
+        and j.created_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.keyword_imports k
+      where k.brand_id = p_brand_id and k.status in ('uploading', 'grouping', 'writing')
+        and k.updated_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.prompt_fills f
+      where f.brand_id = p_brand_id and f.status = 'writing'
+        and f.updated_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.content_draft_queue q
+      where q.brand_id = p_brand_id and q.status in ('preparing', 'waiting', 'writing')
+        and q.updated_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.chat_agent_runs a
+      where a.brand_id = p_brand_id and a.status in ('queued', 'running')
+        and a.queued_at > now() - interval '1 day'
+    ) then 'jobs'
+    when exists (
+      select 1 from public.simulation_runs s
+      where s.brand_id = p_brand_id and s.status in ('waiting', 'running')
+        and s.beat_at > now() - interval '10 minutes'
+    ) then 'simulation'
+  end;
+$$;
+
+revoke all on function public.brand_work_running(uuid) from public, anon, authenticated;
+grant execute on function public.brand_work_running(uuid) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00836_simulation_agents.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00836: customer simulation's AI agents
+-- ============================================================================
+-- Beside its invented customers, a brand may try how an AI agent does a task:
+-- "find waterproof winter boots and order them". Each task is researched once,
+-- with real search results and pages; fixed rules on the server then make 100
+-- tries from what was found. A model only words a task and notes what a page
+-- says: no model chooses.
+--
+-- 1. `simulation_agent_settings`: the ready-made behaviours a brand has on.
+--    No row: the ones on from the start.
+--    `simulation_agent_behaviours`: the brand's own ones.
+-- 2. `simulation_agent_tasks`: a tracked prompt worded as a task, once per
+--    language. Worded again only when the prompt's own text changed.
+-- 3. `simulation_agent_runs`: one per start, apart from simulation_runs, so
+--    that neither side's latest run is taken for the other's.
+--    `simulation_agent_results`: each task of a run with all its tries are
+--    worked out from, so an old result and a what-if need no new research.
+-- 4. `simulation_agent_pages`: what a page said on a day, shared by the
+--    brand's tasks. The page's text isn't kept.
+-- 5. `simulation_usage` also counts a run's tasks without a result: they take
+--    nothing from the allowance, and the API caps them a day.
+-- 6. `simulation_prompts_used` (00823) and `brand_work_running` (00835) as they
+--    were, with agent runs too: both sides share one allowance.
+--
+-- A task is one of two kinds: 'choose' ends in a company chosen, 'inform' in
+-- the sources an answer rests on and the names in it.
+--
+-- Read and written by the servers alone. Behind SIMULATION_AGENTS_ENABLED
+-- (off). Schema and functions only: new, empty tables and a column with a
+-- constant default, applied in seconds.
+
+set lock_timeout = '5s';
+
+-- ── 1. Behaviours ───────────────────────────────────────────────────────────
+create table if not exists public.simulation_agent_settings (
+  brand_id uuid primary key references public.brands(id) on delete cascade,
+  -- Ready-made ones by their key, and own ones by their id.
+  choose_behaviours text[] not null default '{}'::text[],
+  inform_behaviours text[] not null default '{}'::text[],
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.simulation_agent_behaviours (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 60),
+  -- What it looks at, the most important first.
+  priorities text[] not null check (cardinality(priorities) between 1 and 3),
+  -- Takes the first that fits, compares all, or drops what it can't verify.
+  decides text not null check (decides in ('first', 'compare', 'strict')),
+  -- A wish in the person's own words.
+  wish text check (char_length(wish) between 1 and 200),
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists simulation_agent_behaviours_brand_idx
+  on public.simulation_agent_behaviours (brand_id);
+
+-- ── 2. Prompts as tasks ─────────────────────────────────────────────────────
+create table if not exists public.simulation_agent_tasks (
+  prompt_id uuid not null references public.prompts(id) on delete cascade,
+  language text not null check (char_length(language) between 2 and 20),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  -- The prompt's text it was worded from, as a hash.
+  prompt_hash text not null,
+  kind text not null check (kind in ('choose', 'inform')),
+  task text not null check (char_length(task) between 1 and 500),
+  created_at timestamptz not null default now(),
+  primary key (prompt_id, language)
+);
+
+create index if not exists simulation_agent_tasks_brand_idx
+  on public.simulation_agent_tasks (brand_id);
+
+-- ── 3. Runs and their results ───────────────────────────────────────────────
+create table if not exists public.simulation_agent_runs (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  status text not null default 'waiting' check (status in ('waiting', 'running', 'done', 'failed')),
+  -- The set-up as it was: { tasks, behaviours }.
+  setup jsonb not null default '{}'::jsonb check (jsonb_typeof(setup) = 'object'),
+  -- The version of the rules its tries are made with.
+  rules_version integer not null,
+  tasks_total integer not null default 0,
+  tasks_done integer not null default 0,
+  -- A short code of why it failed, never a provider's words.
+  error text check (char_length(error) <= 100),
+  requested_by uuid references public.profiles(id) on delete set null,
+  -- The last sign of life of a run under way, as in 00814.
+  beat_at timestamptz not null default now(),
+  started_at timestamptz,
+  finished_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists simulation_agent_runs_brand_idx
+  on public.simulation_agent_runs (brand_id, created_at desc);
+-- A brand has one run under way at most, however often Start is pressed.
+create unique index if not exists simulation_agent_runs_one_live
+  on public.simulation_agent_runs (brand_id)
+  where status in ('waiting', 'running');
+
+create table if not exists public.simulation_agent_results (
+  id uuid primary key default gen_random_uuid(),
+  run_id uuid not null references public.simulation_agent_runs(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  -- Its place in the run's set-up.
+  position integer not null check (position >= 0),
+  -- Null for a task written by hand, or once the prompt is deleted.
+  prompt_id uuid references public.prompts(id) on delete set null,
+  kind text not null check (kind in ('choose', 'inform')),
+  -- The task as it was: its words, how far it goes, its conditions, country.
+  task jsonb not null check (jsonb_typeof(task) = 'object'),
+  -- False: nothing to try was found. `reason` is a short code of why.
+  found boolean not null,
+  reason text check (char_length(reason) <= 100),
+  -- What the tries are made from: the searches, and what each page said.
+  research jsonb not null default '{}'::jsonb check (jsonb_typeof(research) = 'object'),
+  -- The sums of its tries, for lists. The tries themselves are made again.
+  outcome jsonb not null default '{}'::jsonb check (jsonb_typeof(outcome) = 'object'),
+  seed bigint not null,
+  created_at timestamptz not null default now(),
+  check (found or reason is not null)
+);
+
+create unique index if not exists simulation_agent_results_key
+  on public.simulation_agent_results (run_id, position);
+create index if not exists simulation_agent_results_brand_idx
+  on public.simulation_agent_results (brand_id, created_at desc);
+create index if not exists simulation_agent_results_prompt_idx
+  on public.simulation_agent_results (prompt_id);
+
+-- ── 4. Pages ────────────────────────────────────────────────────────────────
+create table if not exists public.simulation_agent_pages (
+  -- A hash of the brand and the address: an address can be too long for a key.
+  page_key text not null,
+  day date not null,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  url text not null,
+  -- What kind of page it is: one that offers the thing, a list, a guide and
+  -- so on. Kept for every page read.
+  kind text not null check (char_length(kind) between 1 and 40),
+  -- What any task may ask: company, price, delivery, returns, rating.
+  facts jsonb not null default '{}'::jsonb check (jsonb_typeof(facts) = 'object'),
+  -- What one task asked, by a hash of the question.
+  answers jsonb not null default '{}'::jsonb check (jsonb_typeof(answers) = 'object'),
+  read_at timestamptz not null default now(),
+  primary key (page_key, day)
+);
+
+create index if not exists simulation_agent_pages_brand_idx
+  on public.simulation_agent_pages (brand_id, day);
+
+-- ── Who reads and writes ────────────────────────────────────────────────────
+alter table public.simulation_agent_settings enable row level security;
+alter table public.simulation_agent_behaviours enable row level security;
+alter table public.simulation_agent_tasks enable row level security;
+alter table public.simulation_agent_runs enable row level security;
+alter table public.simulation_agent_results enable row level security;
+alter table public.simulation_agent_pages enable row level security;
+
+revoke all on table public.simulation_agent_settings, public.simulation_agent_behaviours,
+  public.simulation_agent_tasks, public.simulation_agent_runs, public.simulation_agent_results,
+  public.simulation_agent_pages
+  from public, anon, authenticated;
+grant select, insert, update, delete on table public.simulation_agent_settings,
+  public.simulation_agent_behaviours, public.simulation_agent_tasks,
+  public.simulation_agent_runs, public.simulation_agent_results, public.simulation_agent_pages
+  to service_role;
+
+create or replace trigger simulation_agent_settings_updated_at
+  before update on public.simulation_agent_settings
+  for each row execute function public.handle_updated_at();
+create or replace trigger simulation_agent_behaviours_updated_at
+  before update on public.simulation_agent_behaviours
+  for each row execute function public.handle_updated_at();
+
+comment on table public.simulation_agent_settings is
+  'The AI agent behaviours a brand has on (00836). For the servers only.';
+comment on table public.simulation_agent_behaviours is
+  'A brand''s own AI agent behaviours (00836). For the servers only.';
+comment on table public.simulation_agent_tasks is
+  'Tracked prompts worded as tasks for an AI agent (00836). For the servers only.';
+comment on table public.simulation_agent_runs is
+  'Runs of customer simulation''s AI agents (00836). For the servers only.';
+comment on table public.simulation_agent_results is
+  'What each task of an AI agent run found, and the sums of its tries (00836). For the servers only.';
+comment on table public.simulation_agent_pages is
+  'What a page said on a day, shared by a brand''s AI agent tasks (00836). For the servers only.';
+
+-- ── 5. Tasks without a result ───────────────────────────────────────────────
+alter table public.simulation_usage
+  add column if not exists without_result integer not null default 0;
+
+comment on column public.simulation_usage.without_result is
+  'An AI agent run''s tasks that gave no result (00836): not in `prompts`, and capped a day by the API.';
+
+-- ── 6. Agent runs count, and keep a brand busy ──────────────────────────────
+create or replace function public.simulation_prompts_used(
+  p_organization_id uuid,
+  p_since timestamptz
+)
+returns table (prompts bigint, cost_usd numeric)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(sum(u.prompts), 0)::bigint, coalesce(sum(u.cost_usd), 0)
+    from public.simulation_usage u
+    left join public.simulation_runs r on r.id = u.run_id
+    left join public.simulation_agent_runs a on a.id = u.run_id
+   where u.organization_id = p_organization_id
+     and u.used_at >= p_since
+     and (
+       u.settled_at is not null
+       or r.status = 'done'
+       or (r.status in ('waiting', 'running') and r.beat_at > now() - interval '10 minutes')
+       or a.status = 'done'
+       or (a.status in ('waiting', 'running') and a.beat_at > now() - interval '10 minutes')
+       -- Held, its run about to be made.
+       or (r.id is null and a.id is null and u.used_at > now() - interval '1 minute')
+     );
+$$;
+
+comment on function public.simulation_prompts_used(uuid, timestamptz) is
+  'Prompts and AI agent tasks a workspace simulated since p_since, those of runs under way included, and what they cost us (00823, 00836).';
+
+revoke all on function public.simulation_prompts_used(uuid, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.simulation_prompts_used(uuid, timestamptz) to service_role;
+
+create or replace function public.brand_work_running(p_brand_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when exists (
+      select 1 from public.tracking_runs r
+      where r.brand_id = p_brand_id and r.completed_at is null
+        and r.started_at > now() - interval '3 hours'
+    ) or exists (
+      select 1 from public.cloro_pending_tasks c
+      where c.brand_id = p_brand_id and c.submitted_at > now() - interval '3 hours'
+    ) then 'tracking'
+    when exists (
+      select 1 from public.jobs j
+      where j.brand_id = p_brand_id and j.status in ('waiting', 'active')
+        and j.created_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.keyword_imports k
+      where k.brand_id = p_brand_id and k.status in ('uploading', 'grouping', 'writing')
+        and k.updated_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.prompt_fills f
+      where f.brand_id = p_brand_id and f.status = 'writing'
+        and f.updated_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.content_draft_queue q
+      where q.brand_id = p_brand_id and q.status in ('preparing', 'waiting', 'writing')
+        and q.updated_at > now() - interval '1 day'
+    ) or exists (
+      select 1 from public.chat_agent_runs a
+      where a.brand_id = p_brand_id and a.status in ('queued', 'running')
+        and a.queued_at > now() - interval '1 day'
+    ) then 'jobs'
+    when exists (
+      select 1 from public.simulation_runs s
+      where s.brand_id = p_brand_id and s.status in ('waiting', 'running')
+        and s.beat_at > now() - interval '10 minutes'
+    ) then 'simulation'
+    when exists (
+      select 1 from public.simulation_agent_runs g
+      where g.brand_id = p_brand_id and g.status in ('waiting', 'running')
+        and g.beat_at > now() - interval '10 minutes'
+    ) then 'simulation'
+  end;
+$$;
+
+revoke all on function public.brand_work_running(uuid) from public, anon, authenticated;
+grant execute on function public.brand_work_running(uuid) to service_role;
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00837_staff_member_removal.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
@@ -116807,6 +118528,402 @@ reset lock_timeout;
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00840_simulation_packs.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00840: simulation packs
+-- ============================================================================
+-- More prompts to simulate, bought once: 100, 250 or 500, valid 12 months and
+-- never renewed (owner, 2027-01-01). Growth's and the agency plans' (an
+-- Enterprise row that names its contract plan; the web app tells them apart).
+-- Customers and AI agents, and all of the workspace's brands, share them.
+--
+-- 1. `add_on_products` takes a kind 'simulations' with `grant_simulations`.
+--    Its three rows name their Stripe prices by lookup key, as the other
+--    add-ons (00546): until those are open in Stripe nothing is on sale.
+-- 2. `simulation_packs`: what a paid purchase gave, written by the Stripe
+--    webhook alone, once per purchase. A full refund sets `refunded_at`: what
+--    was used stays used, the rest goes.
+-- 3. `simulation_pack_draws`: what a run took from a pack. A run takes the
+--    month's prompts first, then packs, the one ending soonest first;
+--    `after_prompts` is how many of the run's prompts came before this pack's.
+--    When fewer of them gave a result, or none, the last taken go back first:
+--    that is worked out from simulation_usage.prompts, so settling a run stays
+--    the one update it was.
+-- 4. `simulation_live_usage`: the runs that count (00836's rule, in one place).
+--    `simulation_prompts_used` gives the month's own prompts, without what
+--    packs gave; `simulation_packs_left` what is left of each pack.
+-- 5. `hold_simulation_prompts` (00823) holds on both.
+--
+-- Schema, functions and the catalog's three rows only.
+
+set lock_timeout = '5s';
+
+-- ── 1. The catalog ──────────────────────────────────────────────────────────
+alter table public.add_on_products
+  add column if not exists grant_simulations integer check (grant_simulations > 0);
+
+alter table public.add_on_products
+  drop constraint if exists add_on_products_kind_check,
+  drop constraint if exists add_on_products_simulations_check,
+  drop constraint if exists add_on_products_simulations_billing_check;
+
+alter table public.add_on_products
+  add constraint add_on_products_kind_check
+    check (kind in ('ai', 'storage', 'tracking', 'brand', 'ai_topup', 'slots', 'simulations')),
+  add constraint add_on_products_simulations_check
+    check ((kind = 'simulations') = (grant_simulations is not null)),
+  add constraint add_on_products_simulations_billing_check
+    check (kind <> 'simulations' or (billing = 'one_time' and valid_months is not null));
+
+comment on column public.add_on_products.grant_simulations is
+  'kind = simulations: the prompts one pack lets a workspace simulate (00840).';
+
+-- Run again, it leaves them as staff may have changed them.
+insert into public.add_on_products
+  (id, kind, name, price_cents, billing, grant_simulations, valid_months,
+   stripe_lookup_key, sale, plans, sort)
+values
+  ('simulations_100', 'simulations', '100 simulations', 7900, 'one_time', 100, 12,
+   'addon_simulations_100', 'self_serve', '{growth,enterprise}', 1),
+  ('simulations_250', 'simulations', '250 simulations', 18900, 'one_time', 250, 12,
+   'addon_simulations_250', 'self_serve', '{growth,enterprise}', 2),
+  ('simulations_500', 'simulations', '500 simulations', 35900, 'one_time', 500, 12,
+   'addon_simulations_500', 'self_serve', '{growth,enterprise}', 3)
+on conflict (id) do nothing;
+
+-- ── 2. What was bought ──────────────────────────────────────────────────────
+create table if not exists public.simulation_packs (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  purchase_id uuid not null unique references public.add_on_purchases(id) on delete cascade,
+  prompts integer not null check (prompts > 0),
+  paid_at timestamptz not null,
+  expires_at timestamptz not null,
+  refunded_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (expires_at > paid_at)
+);
+
+comment on table public.simulation_packs is
+  'Simulation packs a workspace paid for (00840): one row per purchase, written by the Stripe webhook only.';
+
+create index if not exists simulation_packs_org_expires_idx
+  on public.simulation_packs (organization_id, expires_at);
+
+alter table public.simulation_packs enable row level security;
+revoke all on table public.simulation_packs from public, anon, authenticated;
+grant all on table public.simulation_packs to service_role;
+
+-- ── 3. What runs took from them ─────────────────────────────────────────────
+create table if not exists public.simulation_pack_draws (
+  run_id uuid not null references public.simulation_usage(run_id) on delete cascade,
+  pack_id uuid not null references public.simulation_packs(id) on delete cascade,
+  prompts integer not null check (prompts > 0),
+  after_prompts integer not null check (after_prompts >= 0),
+  primary key (run_id, pack_id)
+);
+
+comment on table public.simulation_pack_draws is
+  'Prompts a run held on a pack (00840); those that gave no result are back in it, the last taken first. Written by hold_simulation_prompts only.';
+
+create index if not exists simulation_pack_draws_pack_idx
+  on public.simulation_pack_draws (pack_id);
+
+alter table public.simulation_pack_draws enable row level security;
+revoke all on table public.simulation_pack_draws from public, anon, authenticated;
+grant all on table public.simulation_pack_draws to service_role;
+
+-- ── 4. The sums ─────────────────────────────────────────────────────────────
+create or replace function public.simulation_live_usage(p_organization_id uuid)
+returns table (run_id uuid, prompts integer, cost_usd numeric, used_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select u.run_id, u.prompts, u.cost_usd, u.used_at
+    from public.simulation_usage u
+    left join public.simulation_runs r on r.id = u.run_id
+    left join public.simulation_agent_runs a on a.id = u.run_id
+   where u.organization_id = p_organization_id
+     and (
+       u.settled_at is not null
+       or r.status = 'done'
+       or (r.status in ('waiting', 'running') and r.beat_at > now() - interval '10 minutes')
+       or a.status = 'done'
+       or (a.status in ('waiting', 'running') and a.beat_at > now() - interval '10 minutes')
+       -- Held, its run about to be made.
+       or (r.id is null and a.id is null and u.used_at > now() - interval '1 minute')
+     );
+$$;
+
+comment on function public.simulation_live_usage(uuid) is
+  'The runs of both sides whose prompts count: settled, done, under way or about to be made (00840).';
+
+create or replace function public.simulation_prompts_used(
+  p_organization_id uuid,
+  p_since timestamptz
+)
+returns table (prompts bigint, cost_usd numeric)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    coalesce(sum(u.prompts - coalesce(d.taken, 0)), 0)::bigint,
+    coalesce(sum(u.cost_usd), 0)
+    from public.simulation_live_usage(p_organization_id) u
+    left join lateral (
+      select sum(greatest(0, least(w.prompts, u.prompts - w.after_prompts))) as taken
+        from public.simulation_pack_draws w
+       where w.run_id = u.run_id
+    ) d on true
+   where u.used_at >= p_since;
+$$;
+
+comment on function public.simulation_prompts_used(uuid, timestamptz) is
+  'Prompts and AI agent tasks a workspace simulated since p_since on its plan''s own number, without what packs gave, those of runs under way included, and what all of them cost us (00823, 00836, 00840).';
+
+create or replace function public.simulation_packs_left(p_organization_id uuid)
+returns table (pack_id uuid, prompts integer, prompts_left integer, expires_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.id, p.prompts, greatest(0, p.prompts - coalesce(d.taken, 0))::integer, p.expires_at
+    from public.simulation_packs p
+    left join lateral (
+      select sum(greatest(0, least(w.prompts, u.prompts - w.after_prompts))) as taken
+        from public.simulation_pack_draws w
+        join public.simulation_live_usage(p_organization_id) u on u.run_id = w.run_id
+       where w.pack_id = p.id
+    ) d on true
+   where p.organization_id = p_organization_id
+     and p.refunded_at is null
+     and p.expires_at > now()
+   order by p.expires_at, p.paid_at, p.id;
+$$;
+
+comment on function public.simulation_packs_left(uuid) is
+  'A workspace''s packs that still hold, the one ending soonest first, with the prompts left in each (00840).';
+
+-- ── 5. Count and hold ───────────────────────────────────────────────────────
+create or replace function public.hold_simulation_prompts(
+  p_organization_id uuid,
+  p_brand_id uuid,
+  p_run_id uuid,
+  p_prompts integer,
+  p_limit integer,
+  p_since timestamptz
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_month integer;
+  v_need integer;
+  v_packs integer;
+begin
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('simulation:' || p_organization_id::text, 0)
+  );
+  select least(p_prompts, greatest(0, p_limit - u.prompts)) into v_month
+    from public.simulation_prompts_used(p_organization_id, p_since) u;
+  v_need := p_prompts - v_month;
+  if v_need > 0 then
+    select coalesce(sum(l.prompts_left), 0) into v_packs
+      from public.simulation_packs_left(p_organization_id) l;
+    if v_packs < v_need then
+      return false;
+    end if;
+  end if;
+
+  -- The packs are read before this run's row is there.
+  with taken as materialized (
+    select l.pack_id, l.prompts_left,
+           (sum(l.prompts_left) over (order by l.expires_at, l.pack_id) - l.prompts_left)::integer
+             as before
+      from public.simulation_packs_left(p_organization_id) l
+     where v_need > 0 and l.prompts_left > 0
+  ), made as (
+    insert into public.simulation_usage (run_id, organization_id, brand_id, prompts)
+    values (p_run_id, p_organization_id, p_brand_id, p_prompts)
+    returning run_id
+  )
+  insert into public.simulation_pack_draws (run_id, pack_id, prompts, after_prompts)
+  select m.run_id, t.pack_id, least(t.prompts_left, v_need - t.before), v_month + t.before
+    from taken t cross join made m
+   where t.before < v_need;
+  return true;
+end;
+$$;
+
+comment on function public.hold_simulation_prompts(uuid, uuid, uuid, integer, integer, timestamptz) is
+  'Holds a run''s prompts on its workspace''s monthly number, then on its packs, the one ending soonest first; false, and nothing held, when both leave too few (00823, 00840).';
+
+revoke all on function public.simulation_live_usage(uuid) from public, anon, authenticated;
+revoke all on function public.simulation_packs_left(uuid) from public, anon, authenticated;
+grant execute on function public.simulation_live_usage(uuid) to service_role;
+grant execute on function public.simulation_packs_left(uuid) to service_role;
+-- 00823's grants on the other two stay: replacing a function keeps them.
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00841_simulation_turns.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00841: customer simulation's runs wait their turn, and outlive a restart
+-- ============================================================================
+-- All simulations read with the same few keys, so only so many model calls may
+-- be under way at once, whichever brand or API process makes them.
+--
+-- 1. `simulation_turns`: for each API process and brand, the calls it has under
+--    way, those that wait, and those it was given since it last asked. A row
+--    not renewed in a minute is a stopped server's and counts no more.
+-- 2. `take_simulation_turns`: a process says what it has and wants, and gets
+--    how many more calls each of its brands may make. The free places go one by
+--    one to the brand with the fewest calls under way, and among equals to the
+--    one whose last turn is longest ago: a large simulation never keeps a small
+--    one waiting. Places that go to another process's brand are noted for it.
+--    When the provider asked to wait, nothing is given until then.
+-- 3. `simulation_runs` and `simulation_agent_runs`: `in_line` while a run only
+--    waits for its turn, for the screens; `attempt`, how many times it was
+--    taken up again after a server stopped. A server that lost its run finds
+--    another attempt there, and leaves it alone.
+--
+-- Read and written by the servers alone. Schema and functions only: a new,
+-- empty table and columns with a constant default, applied in seconds.
+-- ============================================================================
+
+set lock_timeout = '5s';
+
+-- ── 1. The line ─────────────────────────────────────────────────────────────
+-- Unlogged: after a crash of the database the line starts empty, as it should.
+create unlogged table if not exists public.simulation_turns (
+  process uuid not null,
+  -- The brand, or what else takes turns as one. No foreign key: a row lives a minute.
+  turn_of uuid not null,
+  running integer not null default 0 check (running >= 0),
+  waiting integer not null default 0 check (waiting >= 0),
+  given integer not null default 0 check (given >= 0),
+  last_turn_at timestamptz,
+  hold_until timestamptz,
+  seen_at timestamptz not null default now(),
+  primary key (process, turn_of)
+);
+
+comment on table public.simulation_turns is
+  'Model calls of simulations under way and waiting, by API process and brand (00841).';
+
+alter table public.simulation_turns enable row level security;
+revoke all on table public.simulation_turns from public, anon, authenticated;
+grant select, insert, update, delete on table public.simulation_turns to service_role;
+
+-- ── 2. Taking turns ─────────────────────────────────────────────────────────
+create or replace function public.take_simulation_turns(
+  p_process uuid,
+  -- [{ "of": uuid, "running": n, "waiting": n }], all the process has.
+  p_calls jsonb,
+  p_most integer,
+  -- Nothing is given for so long: the provider asked to wait.
+  p_hold_seconds integer default 0
+)
+returns table (turn_of uuid, given integer)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_now timestamptz := clock_timestamp();
+  v_free integer;
+  v_process uuid;
+  v_of uuid;
+begin
+  -- One process at a time, so two can't give the same place.
+  perform pg_advisory_xact_lock(hashtext('public.simulation_turns'));
+
+  delete from public.simulation_turns t
+   where t.seen_at < v_now - interval '60 seconds'
+      or (t.process = p_process
+          and not exists (
+            select 1 from jsonb_array_elements(p_calls) c where (c->>'of')::uuid = t.turn_of
+          ));
+
+  insert into public.simulation_turns as t (process, turn_of, running, waiting, hold_until, seen_at)
+  select p_process, (c->>'of')::uuid, (c->>'running')::integer, (c->>'waiting')::integer,
+         case when p_hold_seconds > 0 then v_now + make_interval(secs => p_hold_seconds) end, v_now
+    from jsonb_array_elements(p_calls) c
+  on conflict on constraint simulation_turns_pkey do update
+     set running = excluded.running,
+         waiting = excluded.waiting,
+         -- One given to a call that no longer waits is free again.
+         given = least(t.given, excluded.waiting),
+         hold_until = greatest(t.hold_until, excluded.hold_until),
+         seen_at = excluded.seen_at;
+
+  if exists (select 1 from public.simulation_turns t where t.hold_until > v_now) then
+    return;
+  end if;
+
+  select p_most - coalesce(sum(t.running + t.given), 0) into v_free from public.simulation_turns t;
+  while v_free > 0 loop
+    select t.process, t.turn_of into v_process, v_of
+      from public.simulation_turns t
+      join (
+        select b.turn_of, sum(b.running + b.given) as has, max(b.last_turn_at) as last_at
+          from public.simulation_turns b
+         group by b.turn_of
+      ) brand on brand.turn_of = t.turn_of
+     where t.waiting > t.given
+     order by brand.has, brand.last_at nulls first, t.turn_of, t.process
+     limit 1;
+    exit when not found;
+    update public.simulation_turns t
+       set given = t.given + 1, last_turn_at = clock_timestamp()
+     where t.process = v_process and t.turn_of = v_of;
+    v_free := v_free - 1;
+  end loop;
+
+  return query
+    with mine as (
+      select t.turn_of as of_, t.given as n
+        from public.simulation_turns t
+       where t.process = p_process and t.given > 0
+    ), taken as (
+      update public.simulation_turns t
+         set running = t.running + m.n, waiting = t.waiting - m.n, given = 0
+        from mine m
+       where t.process = p_process and t.turn_of = m.of_
+      returning m.of_, m.n
+    )
+    select taken.of_, taken.n from taken;
+end;
+$$;
+
+revoke all on function public.take_simulation_turns(uuid, jsonb, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.take_simulation_turns(uuid, jsonb, integer, integer)
+  to service_role;
+
+-- ── 3. Runs ─────────────────────────────────────────────────────────────────
+alter table public.simulation_runs
+  add column if not exists in_line boolean not null default false,
+  add column if not exists attempt smallint not null default 0;
+alter table public.simulation_agent_runs
+  add column if not exists in_line boolean not null default false,
+  add column if not exists attempt smallint not null default 0;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00842_activity_log_ip_address.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
@@ -116919,6 +119036,59 @@ $$;
 
 revoke all on function public.clear_workspace_activity_ips(timestamptz, integer) from public, anon, authenticated;
 grant execute on function public.clear_workspace_activity_ips(timestamptz, integer) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00843_simulation_allowance_log.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00843: staff set how many prompts an account may simulate
+-- ============================================================================
+-- 00823 keeps the number; this lets staff_account_changes log its change. It
+-- is a file of its own, after 00837, as each of these checks replaces the one
+-- before it: this one holds all of 00837's actions and the new one.
+-- Schema only: applies in seconds.
+-- ============================================================================
+
+set lock_timeout = '5s';
+
+alter table public.staff_account_changes
+  drop constraint if exists staff_account_changes_action_check;
+
+alter table public.staff_account_changes
+  add constraint staff_account_changes_action_check
+  check (action in (
+    'contract_plan_assigned',
+    'contract_plan_changed',
+    'contract_plan_removed',
+    'agency_plans_turned_on',
+    'agency_plans_turned_off',
+    'brand_sentiment_turned_off',
+    'brand_sentiment_turned_on',
+    'brand_stopped',
+    'brand_started',
+    'account_stopped',
+    'account_started',
+    'plan_limit_changed',
+    'automation_settings_changed',
+    'daily_runs_changed',
+    'sso_connected',
+    'sso_changed',
+    'sso_disconnected',
+    'weekly_tracking_changed',
+    'pitch_extended',
+    'pitch_ended',
+    'pitch_deleted',
+    'prompt_writing_changed',
+    'brand_moved_out',
+    'brand_moved_in',
+    'account_access_changed',
+    'plan_offer_changed',
+    'member_invited',
+    'member_removed',
+    'simulation_allowance_changed'
+  )) not valid;
 
 notify pgrst, 'reload schema';
 

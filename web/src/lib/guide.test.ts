@@ -45,6 +45,7 @@ describe('the Guide', () => {
       'content',
       'influencers',
       'audit',
+      'simulation',
       'prompts',
       'insights',
       'competitors',

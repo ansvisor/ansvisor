@@ -77,6 +77,7 @@ describe('a trial', () => {
       addedPrompts: 100,
       contents: 10,
       chatQuestions: 20,
+      simulatedPrompts: 20,
       filesClosed: true,
     });
     for (const closed of ['ai_agent', 'api_access', 'answer_export', 'warehouse_export'] as const) {
@@ -113,6 +114,20 @@ describe('a trial', () => {
     expect(accountTrialOf(later.plan_overrides)).toMatchObject({
       since: START.toISOString(),
       contents: 10,
+    });
+  });
+
+  it('keeps its simulated prompts where the card doesn’t show them, and reads 20 without any', () => {
+    const unsaid = { ...trial, rights: { ...presets, simulatedPrompts: undefined } };
+    expect(parseAccess(unsaid)?.rights).not.toHaveProperty('simulatedPrompts');
+    expect(parseAccess({ ...trial, rights: { ...presets, simulatedPrompts: 501 } })).toBeNull();
+    const old = { ...row(), ...accessColumns(row(), unsaid, START) };
+    expect(accountTrialOf(old.plan_overrides)).not.toHaveProperty('simulatedPrompts');
+    expect(accessOf(old, true).rights.simulatedPrompts).toBe(20);
+    const given = { ...trial, rights: { ...presets, simulatedPrompts: 35 } };
+    const set = { ...row(), ...accessColumns(row(), given, START) };
+    expect(accountTrialOf(accessColumns(set, unsaid, START).plan_overrides)).toMatchObject({
+      simulatedPrompts: 35,
     });
   });
 

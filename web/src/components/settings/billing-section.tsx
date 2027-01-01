@@ -26,6 +26,7 @@ import { createClient } from '@/lib/supabase/client';
 import { PLANS, type PlanId } from '@/config/plans';
 import { subscriptionEnded } from '@/lib/billing/plan-purchase';
 import { intlLocaleOf } from '@/lib/format';
+import { PACKS_ANCHOR } from '@/lib/simulation/packs';
 import { CHECKOUT_CANCELED_PARAM, CHECKOUT_CANCELED_VALUE } from '@/lib/billing/checkout-canceled';
 import { useBillingPortal } from './use-billing-portal';
 
@@ -89,6 +90,7 @@ function linkedTab(): BillingTab | null {
     params.get('add') === 'tracking' ||
     params.get('add_on') === 'paid' ||
     hash === '#plan-add-ons' ||
+    hash === `#${PACKS_ANCHOR}` ||
     hash === '#add-ons'
   ) {
     return 'addons';
@@ -120,12 +122,15 @@ export function BillingSection() {
   // The view under the summary card: the one picked, else the one the address
   // asks for, else Plans, the first. All three stay mounted, so each reads as
   // it did on one page.
-  const [linked] = useState(linkedTab);
+  const [linked, setLinked] = useState<BillingTab | null>(null);
   const [picked, setPicked] = useState<BillingTab | null>(null);
   const [invoiceCount, setInvoiceCount] = useState<number | null>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Read here, not while rendering: a link within the app renders this page
+    // before the address is the new one.
+    const asked = linkedTab();
     async function loadSubscription() {
       try {
         // First: load org data directly from Supabase (reliable, no API route auth issues)
@@ -183,6 +188,7 @@ export function BillingSection() {
           interval: 'month',
         });
       } finally {
+        setLinked((now) => asked ?? now);
         setLoading(false);
       }
     }
@@ -403,7 +409,14 @@ export function BillingSection() {
             then the AI credit and storage packs (CHAT-18): nothing while Chat is off. */}
         {!offer && (
           <TabsContent value="addons" keepMounted className="space-y-6">
-            <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} onRead={setAddOnsView} />
+            <PlanAddOnsCard
+              key={`plan-add-ons-${planChanges}`}
+              onRead={setAddOnsView}
+              onPlans={() => {
+                showTab('plans');
+                tabsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+              }}
+            />
             <AddOnsCard />
           </TabsContent>
         )}

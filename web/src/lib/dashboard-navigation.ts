@@ -14,6 +14,7 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   Visibility: 'insights',
   Overview: 'overview',
   Competitors: 'competitors',
+  'Customer Simulation': 'simulation',
   'AI Referral Traffic': 'traffic',
   Ads: 'ads',
   Dashboards: 'dashboards',

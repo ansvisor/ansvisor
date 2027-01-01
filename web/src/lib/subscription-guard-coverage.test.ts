@@ -119,6 +119,11 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff Tracking health page (00632): the provider's balance after a top-up and the alert limits.
   'staff-tracking-health.ts:saveTrackingSettings':
     "Ansvisor staff only (STAFF_EMAILS): the scraping provider's balance and the staff alerts' limits, a table only the server reads; no customer's data, nothing that runs or costs",
+  // The staff Requests page (00816): customers asking to buy more, and whom the e-mail goes to.
+  'staff-purchase-requests.ts:setPurchaseRequestDone':
+    "Ansvisor staff only (STAFF_EMAILS): marks a customer's request as dealt with, a table only the servers read; nothing that runs or costs",
+  'staff-purchase-requests.ts:setRequestRecipient':
+    "Ansvisor staff only (STAFF_EMAILS): which of the team's own addresses a request is e-mailed to; no customer's data, nothing that runs or costs",
   // The staff account page (00638): staff allow a workspace's prompts more runs a day, or turn it off.
   'staff-daily-runs.ts:saveDailyRuns':
     "Ansvisor staff only (STAFF_EMAILS): how many runs a day a workspace's prompts may have, a column the client may not write; the customer's own prompts then count each run against their plan",
@@ -128,6 +133,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff account page (00765): staff set how many prompts AI writes for a workspace.
   'staff-prompt-writing.ts:savePromptWriting':
     'Ansvisor staff only (STAFF_EMAILS): the monthly allowance of prompts AI writes for a workspace, extra for the month, or writing off; a column the client may not write',
+  'staff-simulation.ts:saveSimulationAllowance':
+    'sets how many prompts a workspace may simulate a month, also a read-only one (00823)',
   // The staff account page (00831): staff set what an account set up by hand may do.
   'staff-account-access.ts:saveAccountAccess':
     "Ansvisor staff only (STAFF_EMAILS): makes a hand-made account read only, puts it on a trial's rights or opens it in full; columns the client may not write",

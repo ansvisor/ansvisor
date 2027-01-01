@@ -70,6 +70,8 @@ const STAYS = [
   'chat_suggestions',
   'integration_requests',
   'prompt_writing_usage',
+  'purchase_requests',
+  'simulation_usage',
   'slack_posts',
   'suggestion_relevance_usage',
   'workspace_activity_log',

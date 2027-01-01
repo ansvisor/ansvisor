@@ -60,6 +60,8 @@ const saveRuns = vi.hoisted(() =>
 vi.mock('@/lib/actions/staff-daily-runs', () => ({ saveDailyRuns: saveRuns }));
 const saveWeekly = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-prompt-writing', () => ({ savePromptWriting: vi.fn() }));
+const saveSimulation = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/staff-simulation', () => ({ saveSimulationAllowance: saveSimulation }));
 vi.mock('@/lib/actions/staff-weekly-tracking', () => ({ saveWeeklyTracking: saveWeekly }));
 vi.mock('@/lib/actions/staff-pitch-projects', () => ({
   extendPitchProject: vi.fn(),
@@ -911,6 +913,86 @@ describe('prompt writing (00765)', () => {
     expect(container.textContent).toContain(
       'Turned prompt writing off · Changed prompts written a month from the plan’s to 3,000 · Changed this month’s extra prompts from 0 to 500',
     );
+  });
+});
+
+describe('simulated prompts (00823)', () => {
+  it('shows the month, saves its own number or the plan’s, and logs the change', async () => {
+    saveSimulation.mockResolvedValue({ ok: true });
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={WEEKLY}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        simulation={{
+          byHand: false,
+          kind: 'plan',
+          open: true,
+          limit: 300,
+          own: 300,
+          planNumber: 100,
+          trial: null,
+          deal: null,
+          dealWithout: false,
+          used: 40,
+          costUsd: 0.5,
+          resetsAt: '2027-01-12T12:00:00Z',
+          endsAt: null,
+        }}
+        changes={[
+          {
+            id: 'simulation',
+            staffEmail: 'staff@ansvisor.example',
+            action: 'simulation_allowance_changed',
+            details: { before: { monthly_prompts: null }, after: { monthly_prompts: 300 } },
+            createdAt: '2026-12-31T10:00:00Z',
+          },
+          ...[
+            { monthly_prompts: 10, free_from: '2026-12-31T10:00:00Z' },
+            { monthly_prompts: 200, free_from: null },
+            { monthly_prompts: 0, free_from: null },
+            { monthly_prompts: null, free_from: null },
+            { monthly_prompts: null, free_from: null, deal: 40 },
+          ].map((after, i) => ({
+            id: `by-hand-${i}`,
+            staffEmail: 'staff@ansvisor.example',
+            action: 'simulation_allowance_changed' as const,
+            details: { before: {}, after: { ...after, by_hand: true } },
+            createdAt: '2026-12-31T10:00:00Z',
+          })),
+        ]}
+      />,
+    );
+    for (const line of [
+      /for free until .*14.*: 10 prompts in all/,
+      /paying: 200 prompts a month/,
+      /Closed Customer Simulation/,
+      /Gave Customer Simulation 5 prompts to try/,
+      /paid deal’s number again: 40 prompts a month/,
+    ])
+      expect(container.textContent).toMatch(line);
+    const card = $('[data-slot="staff-simulation"]')!;
+    expect(card.textContent).toContain('40 of 300 used this month');
+    expect(container.textContent).toContain(
+      'Changed prompts to simulate a month from the plan’s to 300',
+    );
+    const input = card.querySelector('input')!;
+    const save = async (value: string) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      await act(async () => {
+        set.call(input, value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => card.querySelector('button')!.click());
+    };
+    await save('');
+    expect(saveSimulation).toHaveBeenLastCalledWith(DETAIL.id, null, false);
+    await save('0');
+    expect(saveSimulation).toHaveBeenLastCalledWith(DETAIL.id, 0, false);
+    await save('ten');
+    expect(saveSimulation).toHaveBeenCalledTimes(2);
   });
 });
 

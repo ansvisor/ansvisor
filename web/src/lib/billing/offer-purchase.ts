@@ -15,6 +15,8 @@ import {
 import { PICKABLE_PLATFORMS, overridesOf, withPlatforms } from '@/lib/staff-plan-overrides';
 import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
 import { resumeTracking } from '@/lib/prompt-capacity';
+import { DEAL_KEY } from '@/lib/simulation/access';
+import { simulationEnabled } from '@/lib/simulation/flag';
 import { stripe } from '@/lib/stripe';
 import { syncAddOns } from './add-on-sync';
 import { CHECKOUT_CANCELED_PARAM, CHECKOUT_CANCELED_VALUE } from './checkout-canceled';
@@ -39,19 +41,20 @@ const DEAL_METADATA_KEY = 'plan_deal';
 
 /** A deal in one metadata value (500 characters at most): its platforms as places in the list. */
 export function dealMetadata(deal: PlanDeal): string {
-  const { name, monthlyUsd, yearlyUsd, prompts, brands, platforms } = deal;
+  const { name, monthlyUsd, yearlyUsd, prompts, brands, platforms, simulatedPrompts } = deal;
   const places = platforms.map((id) => PICKABLE_PLATFORMS.indexOf(id));
-  return JSON.stringify([name, monthlyUsd, yearlyUsd, prompts, brands, places]);
+  const simulated = simulatedPrompts === undefined ? [] : [simulatedPrompts];
+  return JSON.stringify([name, monthlyUsd, yearlyUsd, prompts, brands, places, ...simulated]);
 }
 
 /** The deal a subscription was bought with; null for anything not of its shape. */
 export function dealOfMetadata(metadata: Stripe.Metadata | null | undefined): PlanDeal | null {
   try {
-    const [name, monthlyUsd, yearlyUsd, prompts, brands, places] = JSON.parse(
+    const [name, monthlyUsd, yearlyUsd, prompts, brands, places, simulatedPrompts] = JSON.parse(
       metadata?.[DEAL_METADATA_KEY] ?? '',
     ) as unknown[];
     const platforms = Array.isArray(places) ? places.map((i) => PICKABLE_PLATFORMS[i]) : null;
-    return parseDeal({ name, monthlyUsd, yearlyUsd, prompts, brands, platforms });
+    return parseDeal({ name, monthlyUsd, yearlyUsd, prompts, brands, platforms, simulatedPrompts });
   } catch {
     return null;
   }
@@ -195,8 +198,14 @@ export async function openPaidOffer(
     // Kept, so the account still sees no other plan.
     offer: offer as unknown as Json,
     bought: { subscription: subscription.id, name: deal?.name ?? null },
-    ...(deal && { maxPrompts: deal.prompts, maxBrands: deal.brands }),
+    ...(deal && {
+      maxPrompts: deal.prompts,
+      maxBrands: deal.brands,
+      // Undefined takes out a deal's from before.
+      [DEAL_KEY]: deal.simulatedPrompts,
+    }),
   };
+  if (deal?.simulatedPrompts !== undefined) await dropOlderAllowance(org.id, subscription.created);
   const endsAt = periodEndIso(subscription);
   const { error } = await supabaseAdmin
     .from('organizations')
@@ -235,6 +244,21 @@ export async function openPaidOffer(
       })
     : null;
   return { state: 'opened', orgId: org.id, trackingJobId };
+}
+
+/**
+ * The number of simulated prompts staff set before the purchase: the deal's
+ * takes its place. One set since the purchase began stays and wins, however
+ * often or late Stripe sends its events.
+ */
+async function dropOlderAllowance(orgId: string, purchaseStarted: number) {
+  if (!simulationEnabled()) return;
+  const { error } = await supabaseAdmin
+    .from('simulation_allowances')
+    .delete()
+    .eq('organization_id', orgId)
+    .lt('updated_at', new Date(purchaseStarted * 1000).toISOString());
+  if (error) throw new Error(error.message);
 }
 
 /** Stripe's states of a subscription that is running, or may still start. */

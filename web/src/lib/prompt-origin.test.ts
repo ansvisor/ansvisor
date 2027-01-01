@@ -4,6 +4,7 @@ import {
   importOrigin,
   originPrompts,
   pageOrigin,
+  pagePromptOrigin,
   promptOriginsFrom,
   suggestionOrigin,
   validPromptOrigin,
@@ -113,4 +114,19 @@ describe('the filter', () => {
   it('counts the rows left, and lists every source the brand has', () => {
     expect(countOrigins([{ id: 'b' }], rows, origins)).toEqual({ manual: 0, gsc: 1 });
   });
+});
+
+it('takes a page’s prompt by the search it is from, and by the page for anything else', () => {
+  const page = 'https://acme.example/boots?ref=1';
+  expect(pagePromptOrigin({ source: 'gsc', detail: 'snow boots' }, page)).toEqual({
+    source: 'gsc',
+    detail: 'snow boots',
+  });
+  for (const said of [
+    null,
+    { source: 'gsc' },
+    { source: 'url' },
+    { source: 'manual', detail: 'x' },
+  ])
+    expect(pagePromptOrigin(said, page)).toEqual({ source: 'url', detail: '/boots' });
 });

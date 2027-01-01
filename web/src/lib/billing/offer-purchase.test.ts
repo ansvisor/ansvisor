@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanDeal } from '@/lib/plan-offer';
+import { PICKABLE_PLATFORMS } from '@/lib/staff-plan-overrides';
 
 /**
  * Buying a plan staff offered a handed-over account: Checkout at the saved
@@ -13,10 +14,21 @@ const state = vi.hoisted(() => ({
   filters: [] as [string, unknown][],
   updates: [] as Record<string, unknown>[],
   writeError: null as { message: string } | null,
+  /** When staff last set a number of simulated prompts; null for none. */
+  staffSet: null as string | null,
 }));
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
-    from: () => ({
+    from: (table: string) => ({
+      delete: () => ({
+        eq: () => ({
+          lt: async (_: string, before: string) => {
+            expect(table).toBe('simulation_allowances');
+            if (state.staffSet && state.staffSet < before) state.staffSet = null;
+            return { error: null };
+          },
+        }),
+      }),
       select: () => {
         const query = {
           eq: (column: string, value: unknown) => (state.filters.push([column, value]), query),
@@ -77,8 +89,10 @@ const subscription = (over: Record<string, unknown> = {}, choice = 'deal') => ({
   ...over,
 });
 
+afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
   vi.clearAllMocks();
+  state.staffSet = null;
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   state.filters = [];
@@ -137,9 +151,18 @@ describe('Checkout', () => {
   });
 
   it('keeps the deal in one metadata value Stripe takes', () => {
-    const longest = { ...deal, name: 'x'.repeat(60) };
+    const longest = {
+      ...deal,
+      name: 'x'.repeat(60),
+      platforms: [...PICKABLE_PLATFORMS],
+      simulatedPrompts: 100_000,
+    };
     expect(dealMetadata(longest).length).toBeLessThanOrEqual(500);
     expect(dealOfMetadata({ plan_deal: dealMetadata(deal) })).toEqual(deal);
+    for (const simulatedPrompts of [0, 40]) {
+      const own = { ...deal, simulatedPrompts };
+      expect(dealOfMetadata({ plan_deal: dealMetadata(own) })).toEqual(own);
+    }
     expect(dealOfMetadata({ plan_deal: 'nonsense' })).toBeNull();
     expect(dealOfMetadata(null)).toBeNull();
   });
@@ -232,6 +255,64 @@ describe('opening', () => {
     state.writeError = { message: 'down' };
     stripeApi.retrieve.mockResolvedValue(subscription());
     await expect(openPaidOffer('sub1', 'test')).rejects.toThrow('down');
+  });
+});
+
+describe('a deal’s simulated prompts', () => {
+  const CREATED = 1_800_000_000;
+  const at = (seconds: number) => new Date((CREATED + seconds) * 1000).toISOString();
+  const pay = (id: string, simulatedPrompts?: number) => {
+    const metadata = {
+      organization_id: 'org1',
+      plan_offer: 'deal',
+      plan_deal: dealMetadata({ ...deal, simulatedPrompts }),
+    };
+    stripeApi.retrieve.mockResolvedValue(subscription({ id, metadata }));
+    return openPaidOffer(id, 'test');
+  };
+  /** The workspace as the last write left it, as the database keeps it. */
+  const settle = () => {
+    const written = JSON.parse(JSON.stringify(state.updates.at(-1)));
+    state.row = { ...state.row, ...written };
+    return written.plan_overrides as Record<string, unknown>;
+  };
+  beforeEach(() => vi.stubEnv('SIMULATION_ENABLED', 'true'));
+
+  it('open with the payment, once, however often Stripe says so', async () => {
+    await pay('sub1', 40);
+    expect(settle()).toMatchObject({ simulatedPrompts: 40, maxPrompts: 2500 });
+    await expect(pay('sub1', 40)).resolves.toMatchObject({ state: 'open' });
+    expect(state.updates).toHaveLength(1);
+  });
+
+  it('keep 0, and nothing for a deal saved before they were asked', async () => {
+    await pay('sub1', 0);
+    expect(settle()).toMatchObject({ simulatedPrompts: 0 });
+    // The next deal bought says nothing: the earlier one's goes.
+    await pay('sub2');
+    expect(settle()).not.toHaveProperty('simulatedPrompts');
+  });
+
+  it('take the place of staff’s number from before, never of one set since', async () => {
+    state.staffSet = at(-60);
+    await pay('sub1', 40);
+    expect(state.staffSet).toBeNull();
+    settle();
+    state.staffSet = at(60);
+    await pay('sub1', 40);
+    expect(state.staffSet).toBe(at(60));
+    // Even when the event that opens it comes after staff did.
+    (state.row!.plan_overrides as Record<string, unknown>).bought = null;
+    await pay('sub1', 40);
+    expect(state.staffSet).toBe(at(60));
+  });
+
+  it('leave staff’s number alone when the deal has none, or simulation is off', async () => {
+    state.staffSet = at(-60);
+    await pay('sub1');
+    vi.stubEnv('SIMULATION_ENABLED', 'false');
+    await pay('sub2', 40);
+    expect(state.staffSet).toBe(at(-60));
   });
 });
 

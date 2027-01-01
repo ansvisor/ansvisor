@@ -15,7 +15,7 @@ When the Ansvisor team prepares a brand's work and hands it to your company, you
 
 ## What you have left
 
-Click **What I have left** in the band. It lists what the trial includes and how much of each is left: prompts tracked at once, prompts added, prompt and content suggestions, contents written or optimized, page audits and Chat questions. The numbers are for the whole trial and don't renew. After you use one, a notice says how many are left.
+Click **What I have left** in the band. It lists what the trial includes and how much of each is left: prompts tracked at once, prompts added, prompt and content suggestions, contents written or optimized, page audits and Chat questions, and simulated prompts where your account has Customer Simulation. The numbers are for the whole trial and don't renew. After you use one, a notice says how many are left.
 
 ## What opens with your plan
 

@@ -29,6 +29,7 @@ import type { BillingInterval } from '@/lib/billing/plan-purchase';
 import { formatNumber } from '@/lib/format';
 import { refusalError } from '@/lib/server-error';
 import { cn } from '@/lib/utils';
+import { useSimulatedPromptsLine } from './plan-features';
 import { useBillingPortal } from './use-billing-portal';
 
 /**
@@ -79,6 +80,7 @@ export function AgencyPlanCards({
   const tCards = useTranslations('settings.planCards');
   const tAgency = useTranslations('settings.agencyPlans');
   const tContract = useTranslations('contractPlans');
+  const simulated = useSimulatedPromptsLine();
   const caughtError = useCaughtErrorText();
   const { handleOpenPortal } = useBillingPortal();
   const [pending, setPending] = useState<ContractPlanId | null>(null);
@@ -243,6 +245,7 @@ export function AgencyPlanCards({
                     tCards('aiUsage', { count: aiMultiple(limits.improveMonthlyBudgetUsd) }),
                     tCards('briefs', { count: limits.maxBriefGenerations }),
                     tCards('audits', { count: limits.maxSiteAudits }),
+                    ...simulated(preset),
                     tCards('lines.activityLog'),
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-2">
