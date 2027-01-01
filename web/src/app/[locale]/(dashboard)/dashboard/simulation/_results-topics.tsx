@@ -196,7 +196,7 @@ export function TopicView({
       <h2 className="text-lg font-semibold break-words">
         <bdi>{topic?.name ?? t('noTopic')}</bdi>
       </h2>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <ResultCard
           image="simulation-topic-who"
           title={t(`${stage}.who`)}
