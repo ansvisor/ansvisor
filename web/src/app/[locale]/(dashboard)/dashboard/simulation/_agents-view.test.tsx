@@ -13,6 +13,7 @@ const actions = vi.hoisted(() => ({
   getAgentResults: vi.fn(),
   getAgentResult: vi.fn(),
   wordAgentTasks: vi.fn(),
+  getTaskKind: vi.fn(),
   addAgentBehaviour: vi.fn(),
   deleteAgentBehaviour: vi.fn(),
   startAgents: vi.fn(),
@@ -58,6 +59,7 @@ const setup = (over: Partial<AgentSetup> = {}): AgentSetup => ({
   behaviours: { choose: ['cheapest', 'trust'], inform: ['short'], own: [], most: 10 },
   run: null,
   allowance: null,
+  pausedUntil: null,
   ...over,
 });
 const run = (over: Partial<AgentRun> = {}): AgentRun => ({
@@ -128,6 +130,7 @@ beforeEach(() => {
     })),
   }));
   actions.startAgents.mockResolvedValue({ ok: true, runId: 'r1' });
+  actions.getTaskKind.mockResolvedValue('choose');
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
 });
@@ -135,6 +138,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   vi.useRealTimers();
+  window.history.replaceState(null, '', '/');
 });
 
 it('turns the prompts picked into tasks and starts with their conditions', async () => {
@@ -366,7 +370,7 @@ it('follows a run to its end', async () => {
 });
 
 it.each([
-  ['search', 'No search could be made.'],
+  ['search', 'No search gave a result.'],
   ['own_key', 'AI key'],
   ['something new', 'Something went wrong.'],
 ])('says why a run stopped: %s', async (error, words) => {
@@ -379,6 +383,47 @@ it('shows others how a run stands, without the set-up', async () => {
   expect(actions.getAgentSetup).not.toHaveBeenCalled();
   expect(text()).toContain('1 of 4 tasks done');
   expect(button('Next')).toBeUndefined();
+});
+
+it('keeps the side in the address, and opens on it again', async () => {
+  await show();
+  expect(window.location.search).toBe('?side=agents');
+  await press('People');
+  expect(window.location.search).toBe('');
+  await act(async () => root.unmount());
+  root = createRoot(container);
+  await act(async () =>
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <RoleProvider role="analyst">
+          <SimulationSides first="agents" />
+        </RoleProvider>
+      </NextIntlClientProvider>,
+    ),
+  );
+  expect(text()).not.toContain('People side');
+});
+
+it('guesses a question written by hand, until the person says how far', async () => {
+  actions.getTaskKind.mockResolvedValue('inform');
+  await show();
+  await press('I');
+  await type(container.querySelector('textarea')!, 'How should I store boots?');
+  await press('Next');
+  expect(actions.getTaskKind).toHaveBeenCalledWith('b1', 'How should I store boots?');
+  expect(button('Just find out')!.getAttribute('aria-pressed')).toBe('true');
+  await press('Buy');
+  await press('Back');
+  await press('Next');
+  expect(actions.getTaskKind).toHaveBeenCalledTimes(1);
+  expect(button('Buy')!.getAttribute('aria-pressed')).toBe('true');
+});
+
+it('says when it opens again after too many tasks without a result', async () => {
+  await show({ data: setup({ pausedUntil: '2027-01-12T10:00:00Z' }) });
+  await tick(0);
+  expect(text()).toContain('You can start again on January 12, 2027.');
+  expect(button('Next')!.hasAttribute('disabled')).toBe(true);
 });
 
 it('goes back to the people', async () => {

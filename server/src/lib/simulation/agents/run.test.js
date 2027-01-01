@@ -6,7 +6,7 @@ vi.mock('../../logger.js', () => {
   const logger = { warn: vi.fn(), error: vi.fn(), info: vi.fn() };
   return { logger, default: logger };
 });
-const { MOST_WITHOUT_RESULT, checkTasks, readAgentRun, runAgents, startAgents } =
+const { MOST_WITHOUT_RESULT, checkTasks, pausedUntil, readAgentRun, runAgents, startAgents } =
   await import('./run.js');
 const { AgentStop } = await import('./stop.js');
 const { ReaderStop } = await import('../reader-stop.js');
@@ -53,6 +53,7 @@ beforeEach(() => {
     settle: vi.fn(),
     choose: vi.fn(async () => null),
     searchable: () => true,
+    access: vi.fn(async () => null),
   };
   run = {
     db,
@@ -135,7 +136,11 @@ describe('startAgents', () => {
   it('refuses when fewer are left, and gives the hold back when one is under way', async () => {
     start.hold.mockResolvedValueOnce(false);
     await expect(begin()).rejects.toMatchObject({ code: 'limit', status: 403 });
-    await begin();
+    // Another start gets in between.
+    start.hold.mockImplementationOnce(async () => {
+      db.tables.simulation_agent_runs.push({ brand_id: 'b1', status: 'waiting' });
+      return true;
+    });
     await expect(begin()).rejects.toMatchObject({ code: 'running' });
     expect(start.settle).toHaveBeenCalledWith({ runId: expect.any(String), prompts: 0 });
   });
@@ -162,6 +167,46 @@ describe('startAgents', () => {
     ];
     await expect(begin(many(2))).rejects.toMatchObject({ code: 'daily_limit', status: 429 });
     await expect(begin()).resolves.toBeTruthy();
+  });
+
+  it('says one is under way before it counts what is left', async () => {
+    await begin();
+    start.hold.mockClear().mockResolvedValue(false);
+    await expect(begin()).rejects.toMatchObject({ code: 'running' });
+    expect(start.hold).not.toHaveBeenCalled();
+  });
+
+  it('caps them in 30 days by the allowance, and counts no run that failed', async () => {
+    const days = (n) => new Date(NOW - n * 86_400_000).toISOString();
+    const had = (run_id, ago, without_result) => ({
+      run_id,
+      organization_id: 'o1',
+      used_at: days(ago),
+      without_result,
+    });
+    const runs = { a: 'done', b: 'failed', c: 'done', old: 'done' };
+    db.tables.simulation_agent_runs = Object.entries(runs).map(([id, status]) => ({
+      id,
+      brand_id: 'b2',
+      status,
+    }));
+    db.tables.simulation_usage = [
+      had('a', 20, 4),
+      had('b', 5, 30),
+      had('c', 2, 6),
+      had('old', 31, 30),
+    ];
+    const until = (limit) =>
+      pausedUntil('o1', { db, now: NOW, access: async () => limit && { limit } });
+    // At least 10, however small the allowance: 6 + 4 reach it until the 4 are 30 days old.
+    expect(await until(5)).toBe(days(-10));
+    expect(await until(50)).toBeNull();
+    expect(await until(null)).toBeNull();
+    start.access = async () => ({ limit: 10 });
+    await expect(begin()).rejects.toMatchObject({ code: 'monthly_limit', status: 429 });
+    // Not reached yet: a start may go past it.
+    db.tables.simulation_usage[0].without_result = 3;
+    await expect(begin(many(8))).resolves.toBeTruthy();
   });
 
   it('goes on after a run that fell silent', async () => {
