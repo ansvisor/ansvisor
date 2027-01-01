@@ -76,7 +76,7 @@ Running the apps without Docker is unchanged.
 
 For a real deployment behind a domain (e.g. `app.example.com` + `api.example.com`):
 
-- Front both services with **Cloudflare** (proxied) or **Caddy/Nginx** for HTTPS
+- Front both services with **Cloudflare** (proxied) or **Caddy/Nginx** for HTTPS. [HTTPS with Caddy](/self-host/https-caddy) has the files to copy
 - Use **AWS Security Groups** / firewall rules to restrict origin ports to known IPs
 - Set `NEXT_PUBLIC_API_URL=https://api.example.com` and `ALLOWED_ORIGINS=https://app.example.com` accordingly
 - Mount logs to a persistent volume or ship to a logging service

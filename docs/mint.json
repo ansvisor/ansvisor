@@ -162,6 +162,7 @@
       "pages": [
         "self-host/quickstart",
         "self-host/docker-compose",
+        "self-host/https-caddy",
         "self-host/render",
         "self-host/kubernetes",
         "self-host/supabase-setup",
