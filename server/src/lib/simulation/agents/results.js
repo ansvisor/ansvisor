@@ -1,7 +1,15 @@
 import supabaseAdmin from '../../../config/supabase.js';
 import { currencyOfRegion } from '../../country-currencies.js';
 import { RULES_VERSION } from './assumptions.js';
-import { asResearch, effectsOf, exampleTry, makeTries, openChanges, sumUp } from './rules.js';
+import {
+  asResearch,
+  effectsOf,
+  exampleTry,
+  makeTries,
+  openChanges,
+  overBudget,
+  sumUp,
+} from './rules.js';
 
 /**
  * What the AI agents' finished runs came to, for the results screens (00836).
@@ -175,12 +183,15 @@ export async function readAgentResult(brandId, id, { db = supabaseAdmin } = {}) 
     examples:
       tries && Object.fromEntries(behaviours.map((b) => [b.id, exampleTry(tries, b.id, own)])),
     changes: replay && effectsOf(replay),
+    // Apart from the changes: it can be tried, and is never suggested.
+    overBudget: replay && overBudget(replay),
   };
 }
 
 /**
  * The same tries with these changes made on the brand's side, beside how they
- * are now. Only what wasn't found there can be changed; the rest is left out.
+ * are now. Only what wasn't found there can be changed, and a price over the
+ * budget be tried at it ('budget'); the rest is left out.
  * 409 `older` for a result of older rules.
  *
  * @param {string[]} changes
@@ -189,7 +200,7 @@ export async function whatIfAgents(brandId, id, changes, { db = supabaseAdmin } 
   const { candidates, replay } = await readOne(brandId, id, db);
   if (!replay) throw refusal('older', 409);
   const own = candidates.find((c) => c.own)?.id;
-  const open = new Set(openChanges(replay));
+  const open = new Set([...openChanges(replay), ...(overBudget(replay) ? ['budget'] : [])]);
   const made = [...new Set(changes)].filter((c) => open.has(c));
   const after = (list) => {
     const sums = sumUp(makeTries(replay, { changes: list }), candidates);
