@@ -299,7 +299,7 @@ export function AgentWhatIfView({ brandId, result }: { brandId: string; result: 
       hint={t('aiAgents.results.whatIf.help')}
     >
       <div className="@container">
-        <div className="grid gap-6 @2xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 @2xl:grid-cols-2">
           <div className="space-y-3">
             <ul className="divide-y">
               {tries.map(({ change, title, why }) => {
