@@ -78,7 +78,7 @@ export function SavedViewLine({
   );
 }
 
-interface SaveProps {
+export interface SaveProps {
   brandName: string;
   canManage: boolean;
   /** What the view will hold, in words. */
@@ -88,30 +88,14 @@ interface SaveProps {
 }
 
 function SaveButton({
-  brandName,
-  canManage,
-  holds,
-  onSave,
   busy,
   asNew = false,
+  ...save
 }: SaveProps & { busy: boolean; asNew?: boolean }) {
   const t = useTranslations('savedViews');
-  const ids = useId();
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [columns, setColumns] = useState(true);
-  const [shared, setShared] = useState(false);
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) return;
-        setName('');
-        setColumns(true);
-        setShared(false);
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <button
@@ -125,65 +109,88 @@ function SaveButton({
         {asNew ? t('saveNew') : t('saveView')}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[340px] max-w-[calc(100vw-2rem)]">
-        <form
-          className="space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!name.trim() || busy) return;
-            void onSave({ name: name.trim(), shared, columns }).then((ok) => ok && setOpen(false));
-          }}
-        >
-          <PopoverTitle className="text-sm font-semibold">{t('saveTitle')}</PopoverTitle>
-          <Input
-            autoFocus
-            value={name}
-            maxLength={VIEW_NAME_MAX}
-            placeholder={t('placeholder')}
-            aria-label={t('name')}
-            onChange={(e) => setName(e.target.value)}
-          />
-          {holds.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5" aria-label={t('holds')}>
-              {holds.map((text) => (
-                <li key={text} className="max-w-full">
-                  <Badge variant="secondary" className="max-w-full font-normal">
-                    <span className="truncate">{text}</span>
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="flex items-center gap-2.5 text-sm">
-            <Checkbox
-              id={`${ids}-columns`}
-              checked={columns}
-              onCheckedChange={(v) => setColumns(v === true)}
-            />
-            <label htmlFor={`${ids}-columns`}>{t('keepColumns')}</label>
-          </div>
-          {canManage && (
-            <div className="flex items-center gap-2.5 text-sm">
-              <Checkbox
-                id={`${ids}-shared`}
-                checked={shared}
-                onCheckedChange={(v) => setShared(v === true)}
-              />
-              <label htmlFor={`${ids}-shared`} className="min-w-0">
-                {t('shareWith', { brand: brandName })}
-              </label>
-              <InfoTip label={t('share')} text={t('shareHint')} />
-            </div>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
-              {t('cancel')}
-            </Button>
-            <Button type="submit" size="sm" disabled={busy || !name.trim()}>
-              {t('save')}
-            </Button>
-          </div>
-        </form>
+        <SaveViewForm {...save} busy={busy} onDone={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** The name of a new view, what it will hold and who sees it; inside a popover. */
+export function SaveViewForm({
+  brandName,
+  canManage,
+  holds,
+  onSave,
+  busy,
+  onDone,
+}: SaveProps & {
+  busy: boolean;
+  /** Saved, or given up. */
+  onDone: () => void;
+}) {
+  const t = useTranslations('savedViews');
+  const ids = useId();
+  const [name, setName] = useState('');
+  const [columns, setColumns] = useState(true);
+  const [shared, setShared] = useState(false);
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name.trim() || busy) return;
+        void onSave({ name: name.trim(), shared, columns }).then((ok) => ok && onDone());
+      }}
+    >
+      <PopoverTitle className="text-sm font-semibold">{t('saveTitle')}</PopoverTitle>
+      <Input
+        autoFocus
+        value={name}
+        maxLength={VIEW_NAME_MAX}
+        placeholder={t('placeholder')}
+        aria-label={t('name')}
+        onChange={(e) => setName(e.target.value)}
+      />
+      {holds.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label={t('holds')}>
+          {holds.map((text) => (
+            <li key={text} className="max-w-full">
+              <Badge variant="secondary" className="max-w-full font-normal">
+                <span className="truncate">{text}</span>
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-center gap-2.5 text-sm">
+        <Checkbox
+          id={`${ids}-columns`}
+          checked={columns}
+          onCheckedChange={(v) => setColumns(v === true)}
+        />
+        <label htmlFor={`${ids}-columns`}>{t('keepColumns')}</label>
+      </div>
+      {canManage && (
+        <div className="flex items-center gap-2.5 text-sm">
+          <Checkbox
+            id={`${ids}-shared`}
+            checked={shared}
+            onCheckedChange={(v) => setShared(v === true)}
+          />
+          <label htmlFor={`${ids}-shared`} className="min-w-0">
+            {t('shareWith', { brand: brandName })}
+          </label>
+          <InfoTip label={t('share')} text={t('shareHint')} />
+        </div>
+      )}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={onDone}>
+          {t('cancel')}
+        </Button>
+        <Button type="submit" size="sm" disabled={busy || !name.trim()}>
+          {t('save')}
+        </Button>
+      </div>
+    </form>
   );
 }

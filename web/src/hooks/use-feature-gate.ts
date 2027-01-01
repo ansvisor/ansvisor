@@ -3,7 +3,7 @@
 import { usePlanContext } from '@/components/providers/plan-provider';
 import {
   type Feature,
-  type PlanLimits,
+  type CountLimit,
   PLANS,
   hasFeature,
   isWithinLimit,
@@ -23,16 +23,11 @@ export function useFeatureGate() {
       return hasFeature(plan, feature);
     },
 
-    withinLimit(
-      key: keyof Omit<PlanLimits, 'features' | 'allowedScrapers' | 'allowedModels'>,
-      currentCount: number,
-    ): boolean {
+    withinLimit(key: CountLimit, currentCount: number): boolean {
       return isWithinLimit(plan, key, currentCount);
     },
 
-    getLimit(
-      key: keyof Omit<PlanLimits, 'features' | 'allowedScrapers' | 'allowedModels'>,
-    ): number {
+    getLimit(key: CountLimit): number {
       return plan.limits[key];
     },
 
