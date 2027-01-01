@@ -45,6 +45,7 @@ const {
   findFactPages,
   keptFacts,
   parseFounded,
+  lowestPrice,
   parsePrice,
   parseTrial,
   readBrandFacts,
@@ -1340,5 +1341,37 @@ describe('setFactScope', () => {
     await expect(
       setFactScope(fact, 'Gökçeada', { db: { from: () => chain } }),
     ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe('lowestPrice', () => {
+  it.each([
+    ['$129.00 $99.95', 'USD', 99.95],
+    ['Gel-Kayano 31 $154.95', 'USD', 154.95],
+    ['₺1.299,90 ₺999', 'TRY', 999],
+    ['%20 239 TL', 'TRY', 239],
+    ['1.850 TL Kargo bedava', 'TRY', 1850],
+    ['49,99 € statt 69,99 €', 'EUR', 49.99],
+    ['1\u00a0299 €', 'EUR', 1299],
+  ])('is what is paid: %s', (quote, currency, amount) => {
+    expect(lowestPrice(quote, currency)).toBe(amount);
+  });
+
+  it('leaves out instalments, prices by the month or the unit, savings and delivery', () => {
+    expect(lowestPrice('3.600 TL 12 x 300 TL', 'TRY')).toBe(3600);
+    expect(lowestPrice('3.600 TL, 300 TL x 12 taksit', 'TRY')).toBe(3600);
+    expect(lowestPrice('$1,200 or $100/month', 'USD')).toBe(1200);
+    expect(lowestPrice('$1,200 or $100 per month', 'USD')).toBe(1200);
+    expect(lowestPrice('4,80 € (1,20 €/100 g)', 'EUR')).toBe(4.8);
+    expect(lowestPrice('$80 Save $20', 'USD')).toBe(80);
+    expect(lowestPrice('900 TL + 49 TL kargo', 'TRY')).toBe(900);
+    expect(lowestPrice('900 TL. 500 TL ve üzeri kargo bedava', 'TRY')).toBe(900);
+  });
+
+  it('is null without one, in other money, and where a name may run into it', () => {
+    expect(lowestPrice('Price on request', 'USD')).toBeNull();
+    expect(lowestPrice('99 €', 'USD')).toBeNull();
+    expect(lowestPrice('%20 İndirim', 'TRY')).toBeNull();
+    expect(lowestPrice('Air Max 90 129 €', 'EUR')).toBeNull();
   });
 });

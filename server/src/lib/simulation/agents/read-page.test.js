@@ -77,6 +77,23 @@ describe('readAgentPage, to choose', () => {
     expect((await boot({ rating: { ...BOOT.rating, value: 3 } })).rating).toBeNull();
   });
 
+  it.each([
+    ['ASICS - Blazeblast. Color Simply Taupe/Illuminate Yellow. $154.95.', 'USD', 154.95],
+    ['Sepette %20 İndirim -%20 4.239,20 TL', 'TRY', 4239.2],
+    ['Sepette %5 İndirim 15.436,55 TL 16.249 TL', 'TRY', 15436.55],
+  ])('takes a price left at 0 from its words: %s', async (quote, currency, amount) => {
+    const price = async (got) => {
+      const task = { ...BOOT, fits: no, price: { quote, amount: 0, ...got } };
+      const { reading } = await ask([{ ...CHOOSE, currency }], [task], { page: { text: quote } });
+      return reading.tasks[0].facts.price;
+    };
+    expect(await price({ currency })).toBe(amount);
+    expect(await price({ currency: '' })).toBe(amount);
+    // In other money, or not on the page, it stays unknown.
+    expect(await price({ currency: 'EUR' })).toBeNull();
+    expect((await boot({ price: { quote, amount: 0, currency } })).price).toBeNull();
+  });
+
   it('tells "no" from "not said"', async () => {
     expect((await boot({ fits: { quote: 'Snow boot', answer: 'no' } })).fits).toBe(false);
     expect((await boot({ fits: { quote: 'Snow boot', answer: 'not_said' } })).fits).toBeNull();
