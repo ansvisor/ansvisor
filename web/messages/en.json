@@ -25026,7 +25026,7 @@
       },
       "tasks": {
         "title": "Is this what the agent should do?",
-        "help": "We turned your prompts into tasks. Change the words if you like.",
+        "help": "Each prompt becomes a task. Change the words if you like.",
         "helpWritten": "Say how far the agent should go, and its conditions.",
         "count": "{count, plural, one {# task} other {# tasks}}",
         "writing": "Turning your prompts into tasks…",
@@ -25143,14 +25143,16 @@
       "startFailed": {
         "search": "AI agents need a web search, and none is set up on this server.",
         "daily_limit": "Too many tasks gave no result in the last 24 hours. Try again tomorrow.",
-        "invalid": "A prompt or an agent you picked is no longer there. Reload the page and pick again."
+        "invalid": "A prompt or an agent you picked is no longer there. Reload the page and pick again.",
+        "monthly_limit": "Too many tasks gave no result in the last 30 days. You can start again once the older ones are 30 days old.",
+        "paused": "Too many tasks gave no result in the last 30 days. You can start again on {date}."
       },
       "run": {
         "done": "{count, plural, one {The last simulation is done: # task.} other {The last simulation is done: # tasks.}}",
         "progress": "{done, number} of {total, number} tasks done",
         "searching": "Agents are searching and reading pages…",
         "failed": {
-          "search": "No search could be made. Try again in a few minutes.",
+          "search": "No search gave a result. Try again in a few minutes, or say the task in other words.",
           "provider": "The pages couldn't be read. Try again in a few minutes.",
           "stopped": "It stopped halfway. Start it again.",
           "failed": "Something went wrong. Start it again."

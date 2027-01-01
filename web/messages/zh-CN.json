@@ -24995,7 +24995,7 @@
       },
       "tasks": {
         "title": "智能体要做的是这个吗？",
-        "help": "我们已把您的 Prompt 改写成任务。您可以修改文字。",
+        "help": "每个 Prompt 都会变成一个任务。您可以修改文字。",
         "helpWritten": "说明智能体要做到哪一步，以及它的条件。",
         "count": "{count, number} 项任务",
         "writing": "正在把您的 Prompt 改写成任务…",
@@ -25112,14 +25112,16 @@
       "startFailed": {
         "search": "AI 智能体需要网页搜索，而此服务器尚未设置。",
         "daily_limit": "过去 24 小时内没有结果的任务太多。请明天再试。",
-        "invalid": "您选择的某个 Prompt 或智能体已不存在。请重新加载页面后再选择。"
+        "invalid": "您选择的某个 Prompt 或智能体已不存在。请重新加载页面后再选择。",
+        "monthly_limit": "过去 30 天内没有结果的任务太多。较早的任务满 30 天后，您可以重新开始。",
+        "paused": "过去 30 天内没有结果的任务太多。您可以从 {date} 起重新开始。"
       },
       "run": {
         "done": "上次模拟已完成：{count, number} 项任务。",
         "progress": "已完成 {done, number}/{total, number} 项任务",
         "searching": "智能体正在搜索并阅读页面…",
         "failed": {
-          "search": "无法进行搜索。请几分钟后重试。",
+          "search": "没有搜索到任何结果。请几分钟后重试，或换一种说法描述任务。",
           "provider": "无法读取页面。请几分钟后重试。",
           "stopped": "中途停止了。请重新开始。",
           "failed": "出了点问题。请重新开始。"

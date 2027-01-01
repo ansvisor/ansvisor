@@ -25047,7 +25047,7 @@
       },
       "tasks": {
         "title": "Moet de agent dit doen?",
-        "help": "We hebben uw prompts omgezet in taken. Pas de woorden aan als u wilt.",
+        "help": "Elke prompt wordt een taak. Pas de woorden aan als u wilt.",
         "helpWritten": "Geef aan hoever de agent moet gaan en wat zijn voorwaarden zijn.",
         "count": "{count, plural, one {# taak} other {# taken}}",
         "writing": "Uw prompts worden omgezet in taken…",
@@ -25164,14 +25164,16 @@
       "startFailed": {
         "search": "AI-agents hebben een webzoekfunctie nodig, en op deze server is er geen ingesteld.",
         "daily_limit": "Te veel taken bleven de laatste 24 uur zonder resultaat. Probeer het morgen opnieuw.",
-        "invalid": "Een gekozen prompt of agent bestaat niet meer. Herlaad de pagina en kies opnieuw."
+        "invalid": "Een gekozen prompt of agent bestaat niet meer. Herlaad de pagina en kies opnieuw.",
+        "monthly_limit": "Te veel taken bleven de laatste 30 dagen zonder resultaat. U kunt weer starten zodra de oudere 30 dagen oud zijn.",
+        "paused": "Te veel taken bleven de laatste 30 dagen zonder resultaat. U kunt weer starten op {date}."
       },
       "run": {
         "done": "{count, plural, one {De laatste simulatie is klaar: # taak.} other {De laatste simulatie is klaar: # taken.}}",
         "progress": "{done, number} van {total, number} taken klaar",
         "searching": "De agents zoeken en lezen pagina’s…",
         "failed": {
-          "search": "Er kon niet worden gezocht. Probeer het over een paar minuten opnieuw.",
+          "search": "Geen enkele zoekopdracht gaf een resultaat. Probeer het over een paar minuten opnieuw of verwoord de taak anders.",
           "provider": "De pagina’s konden niet worden gelezen. Probeer het over een paar minuten opnieuw.",
           "stopped": "Hij is halverwege gestopt. Start hem opnieuw.",
           "failed": "Er ging iets mis. Start hem opnieuw."

@@ -25049,7 +25049,7 @@
       },
       "tasks": {
         "title": "É isso que o agente deve fazer?",
-        "help": "Transformamos seus prompts em tarefas. Mude as palavras se quiser.",
+        "help": "Cada prompt vira uma tarefa. Mude as palavras se quiser.",
         "helpWritten": "Diga até onde o agente deve ir e quais são as condições.",
         "count": "{count, plural, one {# tarefa} many {# de tarefas} other {# tarefas}}",
         "writing": "Transformando seus prompts em tarefas…",
@@ -25166,14 +25166,16 @@
       "startFailed": {
         "search": "Os agentes de IA precisam de uma busca na web, e nenhuma está configurada neste servidor.",
         "daily_limit": "Tarefas demais ficaram sem resultado nas últimas 24 horas. Tente de novo amanhã.",
-        "invalid": "Um prompt ou agente escolhido não existe mais. Recarregue a página e escolha de novo."
+        "invalid": "Um prompt ou agente escolhido não existe mais. Recarregue a página e escolha de novo.",
+        "monthly_limit": "Tarefas demais ficaram sem resultado nos últimos 30 dias. Você pode começar de novo quando as mais antigas completarem 30 dias.",
+        "paused": "Tarefas demais ficaram sem resultado nos últimos 30 dias. Você pode começar de novo em {date}."
       },
       "run": {
         "done": "{count, plural, one {A última simulação terminou: # tarefa.} many {A última simulação terminou: # de tarefas.} other {A última simulação terminou: # tarefas.}}",
         "progress": "{done, number} de {total, number} tarefas prontas",
         "searching": "Os agentes estão pesquisando e lendo páginas…",
         "failed": {
-          "search": "Não foi possível fazer buscas. Tente de novo em alguns minutos.",
+          "search": "Nenhuma busca trouxe resultado. Tente de novo em alguns minutos ou escreva a tarefa com outras palavras.",
           "provider": "Não foi possível ler as páginas. Tente de novo em alguns minutos.",
           "stopped": "Ela parou no meio. Inicie de novo.",
           "failed": "Algo deu errado. Inicie de novo."

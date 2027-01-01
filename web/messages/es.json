@@ -25045,7 +25045,7 @@
       },
       "tasks": {
         "title": "¿Es esto lo que debe hacer el agente?",
-        "help": "Hemos convertido sus prompts en tareas. Cambie las palabras si quiere.",
+        "help": "Cada prompt se convierte en una tarea. Cambie las palabras si quiere.",
         "helpWritten": "Indique hasta dónde debe llegar el agente y sus condiciones.",
         "count": "{count, plural, one {# tarea} many {# de tareas} other {# tareas}}",
         "writing": "Convirtiendo sus prompts en tareas…",
@@ -25162,14 +25162,16 @@
       "startFailed": {
         "search": "Los agentes de IA necesitan una búsqueda web y este servidor no tiene ninguna configurada.",
         "daily_limit": "Demasiadas tareas quedaron sin resultado en las últimas 24 horas. Inténtelo de nuevo mañana.",
-        "invalid": "Un prompt o un agente que eligió ya no existe. Recargue la página y elija de nuevo."
+        "invalid": "Un prompt o un agente que eligió ya no existe. Recargue la página y elija de nuevo.",
+        "monthly_limit": "Demasiadas tareas quedaron sin resultado en los últimos 30 días. Podrá empezar de nuevo cuando las más antiguas cumplan 30 días.",
+        "paused": "Demasiadas tareas quedaron sin resultado en los últimos 30 días. Podrá empezar de nuevo el {date}."
       },
       "run": {
         "done": "{count, plural, one {La última simulación ha terminado: # tarea.} many {La última simulación ha terminado: # de tareas.} other {La última simulación ha terminado: # tareas.}}",
         "progress": "{done, number} de {total, number} tareas terminadas",
         "searching": "Los agentes están buscando y leyendo páginas…",
         "failed": {
-          "search": "No se pudo hacer ninguna búsqueda. Inténtelo de nuevo en unos minutos.",
+          "search": "Ninguna búsqueda dio resultados. Inténtelo de nuevo en unos minutos o escriba la tarea con otras palabras.",
           "provider": "No se pudieron leer las páginas. Inténtelo de nuevo en unos minutos.",
           "stopped": "Se detuvo a medias. Iníciela de nuevo.",
           "failed": "Algo salió mal. Iníciela de nuevo."

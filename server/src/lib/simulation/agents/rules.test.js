@@ -258,6 +258,20 @@ describe('a question', () => {
     expect(effectsOf(research).find((e) => e.change === 'name').more).toBeGreaterThan(0);
   });
 
+  it('writes the name of a brand its sources name, though that brand is no source', () => {
+    const away = source('us', {}, { own: true, places: [] });
+    const saying = (how) => source('guide', { steps: true, brands: { us: how } });
+    const names = (how) => result(question([away, saying(how)]));
+    const [praised, aside] = [names('recommended'), names('named')];
+    expect(praised.chosen.us).toBe(0);
+    expect(praised.names.us.link).toBe(0);
+    expect(praised.names.us.recommended).toBeGreaterThan(aside.names.us.recommended);
+    expect(aside.names.us.named).toBeGreaterThan(0);
+    // Nothing else moves with it.
+    expect(praised.names.guide).toEqual(aside.names.guide);
+    expect(result(question([away, guide])).names.us).toEqual({ recommended: 0, named: 0, link: 0 });
+  });
+
   it('rests on a few sources at most', () => {
     const many = Array.from({ length: 9 }, (_, i) => source(`s${i}`, { steps: true }));
     for (const t of makeTries(question(many))) {

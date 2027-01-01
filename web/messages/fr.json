@@ -25051,7 +25051,7 @@
       },
       "tasks": {
         "title": "Est-ce bien ce que l’agent doit faire ?",
-        "help": "Nous avons transformé vos prompts en tâches. Changez les mots si vous voulez.",
+        "help": "Chaque prompt devient une tâche. Changez les mots si vous voulez.",
         "helpWritten": "Indiquez jusqu’où l’agent doit aller, et ses conditions.",
         "count": "{count, plural, one {# tâche} many {# de tâches} other {# tâches}}",
         "writing": "Transformation de vos prompts en tâches…",
@@ -25168,14 +25168,16 @@
       "startFailed": {
         "search": "Les agents IA ont besoin d’une recherche web, et aucune n’est configurée sur ce serveur.",
         "daily_limit": "Trop de tâches sont restées sans résultat ces dernières 24 heures. Réessayez demain.",
-        "invalid": "Un prompt ou un agent choisi n’existe plus. Rechargez la page et choisissez à nouveau."
+        "invalid": "Un prompt ou un agent choisi n’existe plus. Rechargez la page et choisissez à nouveau.",
+        "monthly_limit": "Trop de tâches sont restées sans résultat ces 30 derniers jours. Vous pourrez relancer quand les plus anciennes auront 30 jours.",
+        "paused": "Trop de tâches sont restées sans résultat ces 30 derniers jours. Vous pourrez relancer le {date}."
       },
       "run": {
         "done": "{count, plural, one {La dernière simulation est terminée : # tâche.} many {La dernière simulation est terminée : # de tâches.} other {La dernière simulation est terminée : # tâches.}}",
         "progress": "{done, number} tâches terminées sur {total, number}",
         "searching": "Les agents cherchent et lisent des pages…",
         "failed": {
-          "search": "Aucune recherche n’a pu être faite. Réessayez dans quelques minutes.",
+          "search": "Aucune recherche n’a donné de résultat. Réessayez dans quelques minutes ou formulez la tâche autrement.",
           "provider": "Les pages n’ont pas pu être lues. Réessayez dans quelques minutes.",
           "stopped": "Elle s’est arrêtée à mi-chemin. Relancez-la.",
           "failed": "Un problème est survenu. Relancez-la."

@@ -25051,7 +25051,7 @@
       },
       "tasks": {
         "title": "Soll der Agent das tun?",
-        "help": "Wir haben Ihre Prompts in Aufgaben umgewandelt. Ändern Sie die Worte, wenn Sie möchten.",
+        "help": "Aus jedem Prompt wird eine Aufgabe. Ändern Sie die Worte, wenn Sie möchten.",
         "helpWritten": "Legen Sie fest, wie weit der Agent gehen soll und was er beachten muss.",
         "count": "{count, plural, one {# Aufgabe} other {# Aufgaben}}",
         "writing": "Ihre Prompts werden in Aufgaben umgewandelt…",
@@ -25168,14 +25168,16 @@
       "startFailed": {
         "search": "KI-Agenten brauchen eine Websuche, und auf diesem Server ist keine eingerichtet.",
         "daily_limit": "In den letzten 24 Stunden blieben zu viele Aufgaben ohne Ergebnis. Versuchen Sie es morgen erneut.",
-        "invalid": "Ein ausgewählter Prompt oder Agent ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus."
+        "invalid": "Ein ausgewählter Prompt oder Agent ist nicht mehr da. Laden Sie die Seite neu und wählen Sie erneut aus.",
+        "monthly_limit": "In den letzten 30 Tagen blieben zu viele Aufgaben ohne Ergebnis. Sie können wieder starten, sobald die älteren 30 Tage zurückliegen.",
+        "paused": "In den letzten 30 Tagen blieben zu viele Aufgaben ohne Ergebnis. Sie können ab {date} wieder starten."
       },
       "run": {
         "done": "{count, plural, one {Die letzte Simulation ist fertig: # Aufgabe.} other {Die letzte Simulation ist fertig: # Aufgaben.}}",
         "progress": "{done, number} von {total, number} Aufgaben fertig",
         "searching": "Die Agenten suchen und lesen Seiten…",
         "failed": {
-          "search": "Es war keine Suche möglich. Versuchen Sie es in ein paar Minuten erneut.",
+          "search": "Keine Suche lieferte ein Ergebnis. Versuchen Sie es in ein paar Minuten erneut oder formulieren Sie die Aufgabe anders.",
           "provider": "Die Seiten konnten nicht gelesen werden. Versuchen Sie es in ein paar Minuten erneut.",
           "stopped": "Sie ist auf halbem Weg stehen geblieben. Starten Sie sie erneut.",
           "failed": "Etwas ist schiefgelaufen. Starten Sie sie erneut."

@@ -25047,7 +25047,7 @@
       },
       "tasks": {
         "title": "È questo che deve fare l’agente?",
-        "help": "Abbiamo trasformato i tuoi prompt in compiti. Cambia le parole, se vuoi.",
+        "help": "Ogni prompt diventa un compito. Cambia le parole, se vuoi.",
         "helpWritten": "Indica fin dove deve arrivare l’agente e le sue condizioni.",
         "count": "{count, plural, one {# compito} many {# di compiti} other {# compiti}}",
         "writing": "Trasformiamo i tuoi prompt in compiti…",
@@ -25164,14 +25164,16 @@
       "startFailed": {
         "search": "Gli agenti IA hanno bisogno di una ricerca web e su questo server non ce n’è una configurata.",
         "daily_limit": "Troppi compiti sono rimasti senza risultato nelle ultime 24 ore. Riprova domani.",
-        "invalid": "Un prompt o un agente scelto non c’è più. Ricarica la pagina e scegli di nuovo."
+        "invalid": "Un prompt o un agente scelto non c’è più. Ricarica la pagina e scegli di nuovo.",
+        "monthly_limit": "Troppi compiti sono rimasti senza risultato negli ultimi 30 giorni. Potrai ripartire quando i più vecchi avranno 30 giorni.",
+        "paused": "Troppi compiti sono rimasti senza risultato negli ultimi 30 giorni. Potrai ripartire il {date}."
       },
       "run": {
         "done": "{count, plural, one {L’ultima simulazione è finita: # compito.} many {L’ultima simulazione è finita: # di compiti.} other {L’ultima simulazione è finita: # compiti.}}",
         "progress": "{done, number} compiti su {total, number} finiti",
         "searching": "Gli agenti cercano e leggono le pagine…",
         "failed": {
-          "search": "Non è stato possibile fare ricerche. Riprova tra qualche minuto.",
+          "search": "Nessuna ricerca ha dato risultati. Riprova tra qualche minuto o scrivi il compito con altre parole.",
           "provider": "Non è stato possibile leggere le pagine. Riprova tra qualche minuto.",
           "stopped": "Si è fermata a metà. Avviala di nuovo.",
           "failed": "Qualcosa è andato storto. Avviala di nuovo."
