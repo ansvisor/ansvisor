@@ -211,3 +211,32 @@ describe('getCitationsOverview', () => {
     }
   });
 });
+
+describe('getCitationsOverview: a page cited under several addresses', () => {
+  it('lists it once, its citations added up, and counts it once', async () => {
+    const at = (url: string, citations: number, model: string) => ({
+      url,
+      domain: RIVAL,
+      title: 'Guide',
+      total_citations: citations,
+      results_citing: citations,
+      models: [model],
+      total_urls: 3,
+    });
+    const rows = () => [
+      at(`https://${RIVAL}/other`, 7, 'm1'),
+      at(`https://${RIVAL}/guide?utm_source=chatgpt.com`, 5, 'm2'),
+      at(`https://www.${RIVAL}/guide/`, 4, 'm1'),
+    ];
+    db.rpcs.citations_urls_daily = rows;
+    db.rpcs.citations_urls = rows;
+    db.rpcs.citations_urls_daily_json = rows;
+    db.rpcs.citations_urls_json = rows;
+    const { urlRows, totals } = await getCitationsOverview(BRAND, WINDOW);
+    expect(urlRows.map((r) => [r.url, r.totalCitations, r.models])).toEqual([
+      [`https://${RIVAL}/guide`, 9, ['m1', 'm2']],
+      [`https://${RIVAL}/other`, 7, ['m1']],
+    ]);
+    expect(totals.urls).toBe(2);
+  });
+});

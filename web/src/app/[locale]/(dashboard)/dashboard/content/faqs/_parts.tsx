@@ -26,6 +26,7 @@ import type {
 } from '@/lib/content/faqs-client';
 import { faqContentUse, type ContentUsage } from '@/lib/content-usage';
 import { cn } from '@/lib/utils';
+import { saveBlob } from '@/lib/download';
 
 /** What the steps of Content › FAQs share: page types, the page rail and banner, small marks. */
 
@@ -294,10 +295,5 @@ export function useReason() {
 
 /** Saves a downloaded file. */
 export function saveHtml({ name, html }: { name: string; html: string }) {
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
+  saveBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), name);
 }

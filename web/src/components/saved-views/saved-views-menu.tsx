@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import {
   Bookmark,
+  BookmarkPlus,
   Check,
   ChevronDown,
   Loader2,
   MoreHorizontal,
   Pencil,
+  RotateCcw,
   Share2,
   Trash2,
   UserRound,
@@ -23,20 +25,38 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+import { GOLD_BUTTON } from '@/components/ui/selected';
 import { VIEW_NAME_MAX, type SavedView } from '@/lib/saved-views';
 import { cn } from '@/lib/utils';
+import { SaveViewForm, type SaveProps } from './saved-view-line';
+import type { ReadyViewsState } from './use-ready-views';
 import type { SavedViewsState } from './use-saved-views';
 
 /**
  * The Views menu beside a list's filters (#4238): everything first, then the
- * person's own views and the ones shared on the brand. A view opens in one
+ * ready views every brand has, so it never opens empty (owner, 31 Dec 2026),
+ * the person's own views and the ones shared on the brand. Its last line saves
+ * what is picked now, or says to pick something first. A view opens in one
  * click; its … menu renames, shares and deletes it. Someone who can't manage
  * the brand opens the shared ones and changes only their own.
  */
+export interface ReadyViewItem {
+  id: string;
+  name: string;
+  /** Its filters, in words. */
+  holds: string;
+  /** How many rows it lists; null when that isn't known now. */
+  count: string | null;
+}
+
 export function SavedViewsMenu({
   saved,
-  brandName,
-  canManage,
+  ready,
+  readyMenu,
+  readyOpen,
+  onOpenReady,
+  allCount,
+  save,
   allLabel,
   plain,
   changed,
@@ -45,8 +65,17 @@ export function SavedViewsMenu({
   triggerClass,
 }: {
   saved: SavedViewsState;
-  brandName: string;
-  canManage: boolean;
+  /** The ready views, those the person took off included. */
+  ready: readonly ReadyViewItem[];
+  /** Which of them the person keeps on the menu. */
+  readyMenu: ReadyViewsState;
+  /** The ready view the picks are the same as; null for none, or with a saved view open. */
+  readyOpen: string | null;
+  onOpenReady: (id: string) => void;
+  /** How many rows everything is; null while other filters hide it. */
+  allCount: string | null;
+  /** Saves what is picked now, as "Save view" beside the count does. */
+  save: SaveProps;
   /** The list with nothing picked, such as "All prompts". */
   allLabel: string;
   /** Nothing is picked now. */
@@ -64,7 +93,11 @@ export function SavedViewsMenu({
   const [open, setOpen] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const { active, views } = saved;
+  const { brandName, canManage } = save;
+  const readyShown = ready.filter((view) => readyMenu.shown?.includes(view.id));
+  const openName = active?.name ?? readyShown.find((view) => view.id === readyOpen)?.name;
   const mine = (views ?? []).filter((view) => !view.shared);
   const shared = (views ?? []).filter((view) => view.shared);
 
@@ -199,15 +232,67 @@ export function SavedViewsMenu({
     );
   };
 
+  const readyRow = (view: ReadyViewItem) => (
+    <li key={view.id} className="flex items-center gap-1 rounded-md hover:bg-muted">
+      <button
+        type="button"
+        data-ready-view={view.id}
+        aria-current={readyOpen === view.id || undefined}
+        onClick={() => {
+          setOpen(false);
+          onOpenReady(view.id);
+        }}
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-start focus-visible:bg-muted focus-visible:outline-none"
+      >
+        <Check
+          className={cn('size-4 shrink-0', readyOpen !== view.id && 'invisible')}
+          aria-hidden
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm">{view.name}</span>
+          <span className="block text-xs text-muted-foreground">{view.holds}</span>
+        </span>
+        {view.count !== null && <Count>{view.count}</Count>}
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="me-1 shrink-0 text-muted-foreground"
+              aria-label={t('more', { name: view.name })}
+            />
+          }
+        >
+          <MoreHorizontal aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-44" finalFocus={false}>
+          <DropdownMenuItem
+            disabled={readyMenu.busy}
+            onClick={() => void readyMenu.remove(view.id)}
+          >
+            <Trash2 aria-hidden />
+            {t('removeReady')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </li>
+  );
+
   return (
     <Popover
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) saved.load();
-        else {
+        if (next) {
+          saved.load();
+          readyMenu.load();
+        } else {
           setRenaming(null);
           setDeleting(null);
+          setSaving(false);
         }
       }}
     >
@@ -218,21 +303,21 @@ export function SavedViewsMenu({
             variant="outline"
             size="sm"
             data-saved-views
-            title={active ? active.name : t('hint')}
-            aria-label={active ? t('opened', { name: active.name }) : t('label')}
+            title={openName}
+            aria-label={openName ? t('opened', { name: openName }) : t('label')}
             className={cn(
               'max-w-[240px] min-w-0 gap-1.5 @max-[720px]/filters:max-w-[160px]',
-              triggerClass(active !== null),
+              triggerClass(openName !== undefined),
             )}
           />
         }
       >
         <Bookmark
-          className={cn('h-3.5 w-3.5 shrink-0', active && 'fill-gold text-gold')}
+          className={cn('h-3.5 w-3.5 shrink-0', openName && 'fill-gold text-gold')}
           aria-hidden
         />
-        <span className={cn('truncate', active && 'font-semibold')}>
-          {active ? active.name : t('label')}
+        <span className={cn('truncate', openName && 'font-semibold')}>
+          {openName ?? t('label')}
         </span>
         {active && changed && (
           <span data-view-changed className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold">
@@ -243,28 +328,12 @@ export function SavedViewsMenu({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="max-h-[min(26rem,var(--available-height))] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-1"
+        className="max-h-[min(30rem,var(--available-height))] w-88 max-w-[calc(100vw-2rem)] overflow-y-auto p-1"
       >
         <PopoverTitle className="sr-only">{t('label')}</PopoverTitle>
-        {views === null ? (
-          <p
-            role="status"
-            className="flex items-center gap-2 px-2 py-3 text-sm text-muted-foreground"
-          >
-            {saved.failed ? (
-              t('unavailable')
-            ) : (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-                {t('loading')}
-              </>
-            )}
-          </p>
-        ) : views.length === 0 ? (
-          <div className="px-4 py-5 text-center">
-            <Bookmark className="mx-auto size-6 text-muted-foreground/50" aria-hidden />
-            <p className="mt-2 text-sm font-medium">{t('empty')}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{t('emptyHint')}</p>
+        {saving ? (
+          <div className="p-2">
+            <SaveViewForm {...save} busy={saved.busy} onDone={() => setSaving(false)} />
           </div>
         ) : (
           <>
@@ -278,8 +347,44 @@ export function SavedViewsMenu({
                 className={cn('size-4 shrink-0', (active || !plain) && 'invisible')}
                 aria-hidden
               />
-              {allLabel}
+              <span className="min-w-0 flex-1">{allLabel}</span>
+              {allCount !== null && <Count>{allCount}</Count>}
             </button>
+            {(readyShown.length > 0 || readyMenu.canRestore) && (
+              <section className="mt-1 border-t pt-1">
+                <h3 className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                  {t('ready')}
+                </h3>
+                <ul aria-label={t('ready')}>{readyShown.map(readyRow)}</ul>
+                {readyMenu.canRestore && (
+                  <button
+                    type="button"
+                    data-restore-views
+                    disabled={readyMenu.busy}
+                    onClick={() => void readyMenu.restore()}
+                    className="ms-6 flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-50"
+                  >
+                    <RotateCcw className="size-3.5 shrink-0" aria-hidden />
+                    {t('restoreReady')}
+                  </button>
+                )}
+              </section>
+            )}
+            {(views === null || readyMenu.shown === null) && (
+              <p
+                role="status"
+                className="mt-1 flex items-center gap-2 border-t px-2 py-2 text-xs text-muted-foreground"
+              >
+                {views === null && saved.failed ? (
+                  t('unavailable')
+                ) : (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    {t('loading')}
+                  </>
+                )}
+              </p>
+            )}
             {mine.length > 0 && (
               <section className="mt-1 border-t pt-1">
                 <h3 className="px-2 py-1 text-xs font-medium text-muted-foreground">{t('mine')}</h3>
@@ -295,9 +400,46 @@ export function SavedViewsMenu({
                 <ul aria-label={t('shared', { brand: brandName })}>{shared.map(row)}</ul>
               </section>
             )}
+            {!openName && (
+              <div
+                data-save-row
+                className="sticky -bottom-1 mt-1 flex items-center gap-2 border-t bg-popover px-2 pt-2 pb-1.5"
+              >
+                {plain ? (
+                  <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <BookmarkPlus className="size-4 shrink-0" aria-hidden />
+                    {t('pickFirst')}
+                  </p>
+                ) : (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{t('current')}</span>
+                      <span className="block text-xs break-words text-muted-foreground">
+                        {save.holds.join(' · ')}
+                      </span>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className={cn('shrink-0', GOLD_BUTTON)}
+                      onClick={() => setSaving(true)}
+                    >
+                      <BookmarkPlus aria-hidden />
+                      {t('save')}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
           </>
         )}
       </PopoverContent>
     </Popover>
   );
+}
+
+/** A view's number of rows, at the end of its line. */
+function Count({ children }: { children: string }) {
+  return <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{children}</span>;
 }
