@@ -69,7 +69,7 @@ export async function simulationStoppedFor(organizationId: string): Promise<Stop
   if (error) throw new Error(error.message);
   const [used] = (data ?? []) as { prompts: number }[];
   if (Number(used?.prompts ?? 0) < access.limit) return null;
-  // Packs bought on a plan it had before go on (00837).
+  // Packs bought on a plan it had before go on (00840).
   const packs = await supabaseAdmin.rpc('simulation_packs_left', {
     p_organization_id: organizationId,
   });

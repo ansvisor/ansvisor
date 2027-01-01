@@ -45,7 +45,7 @@ export type AddOnKind = 'ai' | 'storage';
 /**
  * Every kind in the catalog: CHAT-18's packs, and Growth's add-ons (00546):
  * an extra tracking tier and extra brands on the plan's subscription, and
- * one-time AI top-ups and simulation packs (00837).
+ * one-time AI top-ups and simulation packs (00840).
  */
 export type AddOnProductKind =
   | AddOnKind
@@ -79,7 +79,7 @@ export interface AddOnProductRow {
   grant_site_audits: number | null;
   /** AI top-up: its "+Nx". */
   multiplier: number | null;
-  /** Simulations: the prompts one pack lets a workspace simulate (00837). */
+  /** Simulations: the prompts one pack lets a workspace simulate (00840). */
   grant_simulations: number | null;
   valid_months: number | null;
   /** The Stripe price's lookup key; the server resolves it into stripe_price_id. */
@@ -170,7 +170,7 @@ export function addMonthsUtc(from: Date, months: number): Date {
   return shifted;
 }
 
-/** The lookup keys of the plans' add-on prices (00546, 00564): addon_tracking_…, addon_brand_…, addon_ai_topup_…, addon_slots_…, addon_simulations_… (00837). */
+/** The lookup keys of the plans' add-on prices (00546, 00564): addon_tracking_…, addon_brand_…, addon_ai_topup_…, addon_slots_…, addon_simulations_… (00840). */
 export const ADD_ON_LOOKUP_PREFIX = 'addon_';
 
 /** The `addon` metadata Growth's add-on prices carry in Stripe. */
