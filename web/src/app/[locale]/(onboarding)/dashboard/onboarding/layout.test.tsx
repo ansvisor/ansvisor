@@ -99,6 +99,19 @@ describe('OnboardingWizardLayout', () => {
     expect(await adsOn()).toBe(false);
   });
 
+  it('has the customer simulation on only with SIMULATION_ENABLED "true"', async () => {
+    const on = async () => {
+      const tree = (await OnboardingWizardLayout({ children: null })) as {
+        props: { children: { props: { children: { props: { simulation: boolean } } } } };
+      };
+      return tree.props.children.props.children.props.simulation;
+    };
+    vi.stubEnv('SIMULATION_ENABLED', undefined);
+    expect(await on()).toBe(false);
+    vi.stubEnv('SIMULATION_ENABLED', 'true');
+    expect(await on()).toBe(true);
+  });
+
   it('asks someone new for the language of their screens first, unless they chose one', async () => {
     const shown = async () =>
       (await OnboardingWizardLayout({ children: null })) as {
