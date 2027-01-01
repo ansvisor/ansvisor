@@ -2,7 +2,7 @@
 name = "Product dropped from AI shopping cards"
 type = "flow_trigger"
 handle = "product-dropped-from-ai-shopping-cards"
-description = "A product that was on an AI shopping card (ChatGPT, Google AI Mode, Gemini) in the last 7 days is no longer on any of the shelves it was on. Sent once per drop, from the AI answers Ansvisor tracks."
+description = "A product shown on an AI shopping card in the last 7 days is no longer on any of the shelves it was on. Sent once per drop."
 
   [settings]
 

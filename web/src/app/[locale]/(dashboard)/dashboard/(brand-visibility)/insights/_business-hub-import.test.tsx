@@ -13,7 +13,7 @@ import type { BusinessHubEntry } from '@/lib/business-hub/numbers';
 
 const actions = vi.hoisted(() => ({ importBusinessHubSnapshots: vi.fn() }));
 vi.mock('@/lib/actions/business-hub', () => actions);
-const download = vi.hoisted(() => ({ saveBlob: vi.fn() }));
+const download = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadsClosed: () => false }));
 vi.mock('@/lib/download', () => download);
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));

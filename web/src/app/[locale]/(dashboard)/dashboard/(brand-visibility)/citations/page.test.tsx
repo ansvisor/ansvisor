@@ -1482,8 +1482,8 @@ describe('CitationsPage: Outreach list', () => {
     let blob: Blob | null = null;
     const saved: Array<{ name: string; blob: Blob }> = [];
     const created = URL.createObjectURL;
-    const revoked = URL.revokeObjectURL;
     URL.createObjectURL = vi.fn((b: Blob) => ((blob = b), 'blob:outreach'));
+    // Left in place: the address is revoked a second after the save.
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
@@ -1515,7 +1515,6 @@ describe('CitationsPage: Outreach list', () => {
     } finally {
       click.mockRestore();
       URL.createObjectURL = created;
-      URL.revokeObjectURL = revoked;
     }
   });
 });
