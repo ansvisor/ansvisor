@@ -71,6 +71,8 @@ export interface AgentSetup {
   behaviours: ChosenBehaviours & { own: OwnBehaviour[]; most: number };
   run: AgentRun | null;
   allowance: SimulationAllowance | null;
+  /** Nothing starts before: too many tasks gave no result in 30 days. */
+  pausedUntil: string | null;
 }
 
 /** A prompt worded as a task; in its own words where that failed. */

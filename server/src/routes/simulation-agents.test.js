@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 const [seeBrand, openBrand, changeBrand, start, run, standing, screen, word, chosen, add, drop] =
   Array.from({ length: 11 }, () => vi.fn());
-const [allowance, list, one, whatIf] = Array.from({ length: 4 }, () => vi.fn());
+const [allowance, paused, list, one, whatIf] = Array.from({ length: 5 }, () => vi.fn());
 vi.mock('../lib/simulation/gate.js', async () => {
   const { z } = await import('zod');
   return {
@@ -22,6 +22,7 @@ vi.mock('../lib/simulation/agents/behaviour-store.js', () => ({
 }));
 vi.mock('../lib/simulation/agents/run.js', () => ({
   GOALS: ['find', 'buy', 'book', 'offer'],
+  pausedUntil: paused,
   readAgentRun: standing,
   runAgents: run,
   startAgents: start,
@@ -35,6 +36,7 @@ vi.mock('../lib/simulation/agents/setup.js', () => ({ readAgentSetup: screen }))
 vi.mock('../lib/simulation/agents/tasks.js', () => ({
   MAX_TASK: 500,
   MOST_TASKS: 20,
+  guessKind: ({ text }) => (text.startsWith('How') ? 'inform' : 'choose'),
   wordTasks: word,
 }));
 const { default: router } = await import('./simulation-agents.js');
@@ -124,7 +126,12 @@ it('says why a run can’t start', async () => {
 it('shows the set-up with what is left, and words prompts as tasks', async () => {
   screen.mockResolvedValue({ prompts: [] });
   allowance.mockResolvedValue({ left: 3 });
-  expect((await ask('GET', 'setup'))[1]).toEqual({ prompts: [], allowance: { left: 3 } });
+  paused.mockResolvedValue('2027-01-12');
+  expect((await ask('GET', 'setup'))[1]).toEqual({
+    prompts: [],
+    allowance: { left: 3 },
+    pausedUntil: '2027-01-12',
+  });
   word.mockResolvedValue([{ promptId: P1 }]);
   expect((await ask('POST', 'tasks', { prompts: [P1] }))[1]).toEqual({ tasks: [{ promptId: P1 }] });
   expect(word).toHaveBeenCalledWith({ orgId: 'o1', brand: BRAND }, [P1]);
@@ -162,4 +169,10 @@ it('lets everyone who sees the brand read the results and try changes', async ()
   await ask('GET', `results/${P1}/what-if`);
   expect(whatIf).toHaveBeenLastCalledWith('b1', P1, []);
   expect(changeBrand).not.toHaveBeenCalled();
+});
+
+it('guesses the kind of a task by its words', async () => {
+  expect(await ask('GET', 'kind?text=How%20so')).toEqual([200, { kind: 'inform' }]);
+  expect((await ask('GET', 'kind?text=%20'))[0]).toBe(400);
+  expect((await ask('GET', 'kind'))[0]).toBe(400);
 });

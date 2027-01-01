@@ -2,6 +2,7 @@
 
 import type { ApiFailure } from '@/lib/api-failure';
 import type { StoppedCode } from '@/lib/simulation/access';
+import { MAX_TASK } from '@/lib/simulation/agents';
 import type {
   AgentRun,
   AgentSetup,
@@ -9,6 +10,7 @@ import type {
   ChosenBehaviours,
   NewBehaviour,
   OwnBehaviour,
+  TaskKind,
   WordedTask,
 } from '@/lib/simulation/agents';
 import type { AgentResult, AgentResults } from '@/lib/simulation/agent-results';
@@ -28,6 +30,8 @@ type Refusal =
   | 'search'
   // Too many tasks without a result today.
   | 'daily_limit'
+  // Or in 30 days (the set-up's pausedUntil).
+  | 'monthly_limit'
   | 'own_key'
   | 'spending_limit'
   // As many own behaviours as a brand keeps.
@@ -39,6 +43,7 @@ const REFUSALS = new Set<unknown>([
   'limit',
   'search',
   'daily_limit',
+  'monthly_limit',
   'own_key',
   'spending_limit',
   'full',
@@ -51,6 +56,7 @@ const callApi = <T>(
   brandId: string,
   path:
     | 'setup'
+    | `kind?${string}`
     | 'tasks'
     | 'behaviours'
     | `behaviours/${string}`
@@ -75,6 +81,13 @@ export async function getAgentRun(brandId: string): Promise<AgentRun | null> {
   const read = await callApi<{ run: AgentRun | null }>(brandId, 'run', 'GET');
   if (!read.ok) throw new Error(read.failure);
   return read.data.run;
+}
+
+/** What a task written by hand looks like, for a first pick. Null when it can't be told. */
+export async function getTaskKind(brandId: string, text: string): Promise<TaskKind | null> {
+  const query = new URLSearchParams({ text: text.slice(0, MAX_TASK) });
+  const read = await callApi<{ kind: TaskKind }>(brandId, `kind?${query}`, 'GET');
+  return read.ok ? read.data.kind : null;
 }
 
 /** These tracked prompts worded as tasks; in their own words where that fails. */

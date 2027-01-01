@@ -47,6 +47,14 @@ export const ASSUMPTIONS = {
     aside: { named: 0.4, recommended: 0.35 },
     absent: { named: 0.15, recommended: 0.1 },
   },
+  /**
+   * Whether the answer writes the name of a brand that one of its sources
+   * names or recommends, when that brand isn't the source itself.
+   */
+  brands: {
+    recommended: { named: 0.6, recommended: 0.7 },
+    named: { named: 0.35, recommended: 0.1 },
+  },
   /** An effect of this many tries in 100 is high, or worth doing. */
   effectHigh: 8,
   effectSome: 3,
