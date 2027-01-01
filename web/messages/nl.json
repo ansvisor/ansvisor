@@ -6413,6 +6413,18 @@
     "startSimulation": {
       "name": "Klantsimulaties starten",
       "step": "Klantsimulatie gestart"
+    },
+    "agentResults": {
+      "name": "Resultaten van AI-agents lezen",
+      "step": "Resultaten van AI-agents gelezen"
+    },
+    "agentTask": {
+      "name": "Eén taak van AI-agents lezen",
+      "step": "Taak van AI-agents gelezen"
+    },
+    "startAiAgents": {
+      "name": "Simulaties met AI-agents starten",
+      "step": "Simulatie met AI-agents gestart"
     }
   },
   "agentic": {
@@ -9205,7 +9217,8 @@
       "outsideEmailCancelled": "De e-mail van ‘{title}’ naar {to} geannuleerd",
       "adDrafts": "Advertentieconcepten opgeslagen",
       "operatorPlan": "De agents van vandaag gestart: {started} gestart, {skipped} overgeslagen",
-      "startSimulation": "Klantsimulatie gestart"
+      "startSimulation": "Klantsimulatie gestart",
+      "startAiAgents": "Startte een simulatie met AI-agents"
     },
     "undo": {
       "ok": "Ongedaan gemaakt.",

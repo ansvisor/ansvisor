@@ -6405,6 +6405,18 @@
     "startSimulation": {
       "name": "Müşteri simülasyonu başlat",
       "step": "Müşteri simülasyonu başlatıldı"
+    },
+    "agentResults": {
+      "name": "AI agentların sonuçlarını oku",
+      "step": "AI agentların sonuçları okundu"
+    },
+    "agentTask": {
+      "name": "AI agentların bir görevini oku",
+      "step": "AI agentların görevi okundu"
+    },
+    "startAiAgents": {
+      "name": "AI agent simülasyonu başlat",
+      "step": "AI agent simülasyonu başlatıldı"
     }
   },
   "agentic": {
@@ -9197,7 +9209,8 @@
       "outsideEmailCancelled": "{to} adresine gönderilecek “{title}” e-postası iptal edildi",
       "adDrafts": "Reklam taslakları kaydedildi",
       "operatorPlan": "Bugünün yapay zeka ajanlarını başlatıldı: {started} başlatıldı, {skipped} atlandı",
-      "startSimulation": "Müşteri simülasyonu başlatıldı"
+      "startSimulation": "Müşteri simülasyonu başlatıldı",
+      "startAiAgents": "Bir AI agent simülasyonu başlatıldı"
     },
     "undo": {
       "ok": "Geri alındı.",

@@ -6392,6 +6392,18 @@
     "startSimulation": {
       "name": "Start customer simulations",
       "step": "Started the customer simulation"
+    },
+    "agentResults": {
+      "name": "Read AI agents’ results",
+      "step": "Read the AI agents’ results"
+    },
+    "agentTask": {
+      "name": "Read one AI agents’ task",
+      "step": "Read the AI agents’ task"
+    },
+    "startAiAgents": {
+      "name": "Start AI agents’ simulations",
+      "step": "Started the AI agents’ simulation"
     }
   },
   "agentic": {
@@ -9184,7 +9196,8 @@
       "outsideEmailCancelled": "Cancelled the e-mail of “{title}” to {to}",
       "adDrafts": "Saved ad drafts",
       "operatorPlan": "Started today’s agents: {started} started, {skipped} skipped",
-      "startSimulation": "Started a customer simulation"
+      "startSimulation": "Started a customer simulation",
+      "startAiAgents": "Started an AI agents’ simulation"
     },
     "undo": {
       "ok": "Undone.",

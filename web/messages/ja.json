@@ -6406,6 +6406,18 @@
     "startSimulation": {
       "name": "顧客シミュレーションを開始",
       "step": "顧客シミュレーションを開始しました"
+    },
+    "agentResults": {
+      "name": "AIエージェントの結果を読む",
+      "step": "AIエージェントの結果を読みました"
+    },
+    "agentTask": {
+      "name": "AIエージェントのタスクを読む",
+      "step": "AIエージェントのタスクを読みました"
+    },
+    "startAiAgents": {
+      "name": "AIエージェントのシミュレーションを開始",
+      "step": "AIエージェントのシミュレーションを開始しました"
     }
   },
   "agentic": {
@@ -9198,7 +9210,8 @@
       "outsideEmailCancelled": "{to}への「{title}」のメール送信をキャンセルしました",
       "adDrafts": "広告の下書きを保存しました",
       "operatorPlan": "今日のエージェントを開始しました: {started}件開始、{skipped}件スキップ",
-      "startSimulation": "顧客シミュレーションを開始しました"
+      "startSimulation": "顧客シミュレーションを開始しました",
+      "startAiAgents": "AIエージェントのシミュレーションを開始しました"
     },
     "undo": {
       "ok": "元に戻しました。",

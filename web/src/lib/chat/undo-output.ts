@@ -129,7 +129,7 @@ const runSiteAudit: UndoRule = {
   href: () => '/dashboard/audit',
 };
 
-// ─── run_simulation: recorded, no Undo (results stay, the month's prompts are used) ─
+// ─── run_simulation, run_ai_agents: recorded, no Undo (results stay, the month's prompts are used) ─
 
 const runSimulation: UndoRule = {
   ...NO_UNDO,
@@ -247,4 +247,5 @@ export const OUTPUT_UNDO_RULES: Readonly<Record<string, UndoRule>> = {
   // Ad drafts saved through the claims gate (Ads Phase 0 PR 15).
   save_ad_drafts: saveAdDrafts,
   run_simulation: runSimulation,
+  run_ai_agents: runSimulation,
 };

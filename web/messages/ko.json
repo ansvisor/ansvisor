@@ -6388,6 +6388,18 @@
     "startSimulation": {
       "name": "고객 시뮬레이션 시작",
       "step": "고객 시뮬레이션 시작됨"
+    },
+    "agentResults": {
+      "name": "AI 에이전트 결과 읽기",
+      "step": "AI 에이전트 결과를 읽음"
+    },
+    "agentTask": {
+      "name": "AI 에이전트 작업 읽기",
+      "step": "AI 에이전트 작업을 읽음"
+    },
+    "startAiAgents": {
+      "name": "AI 에이전트 시뮬레이션 시작",
+      "step": "AI 에이전트 시뮬레이션을 시작함"
     }
   },
   "agentic": {
@@ -9180,7 +9192,8 @@
       "outsideEmailCancelled": "{to} 님에게 보내는 “{title}” 이메일 전송을 취소했습니다",
       "adDrafts": "광고 초안을 저장했습니다",
       "operatorPlan": "오늘의 에이전트를 시작했습니다: {started}개 시작됨, {skipped}개 건너뜀",
-      "startSimulation": "고객 시뮬레이션을 시작했습니다"
+      "startSimulation": "고객 시뮬레이션을 시작했습니다",
+      "startAiAgents": "AI 에이전트 시뮬레이션을 시작함"
     },
     "undo": {
       "ok": "실행 취소되었습니다.",

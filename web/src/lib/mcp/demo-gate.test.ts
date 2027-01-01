@@ -83,6 +83,7 @@ const ON_DEMO: Record<string, Record<string, unknown>> = {
   update_opportunity_status: { opportunity_id: 'opportunity-1', status: 'dismissed' },
   run_site_audit: { brand_id: 'demo-brand', url: 'https://brewline.example/' },
   run_simulation: { brand_id: 'demo-brand', prompt_ids: ['prompt-1'] },
+  run_ai_agents: { brand_id: 'demo-brand', tasks: [{ kind: 'choose', text: 'Find a grinder' }] },
   update_task_status: { task_id: 'task-1', status: 'completed' },
   create_improve_action: { prompt_id: 'prompt-1', range: { preset: '7d' } },
   override_mention_sentiment: { id: 'result-1', sentiment: 'positive' },
@@ -125,6 +126,7 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
   // run_simulation is registered only while the customer simulation is on.
   vi.stubEnv('SIMULATION_ENABLED', 'true');
+  vi.stubEnv('SIMULATION_AGENTS_ENABLED', 'true');
   rows = {
     organizations: { [ORG]: { plan: 'growth', subscription_status: 'active' } },
     profiles: { 'user-1': { role: 'admin', organization_id: ORG, brand_scope: 'all' } },

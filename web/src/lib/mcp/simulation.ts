@@ -36,7 +36,7 @@ import { assertSubscriptionActive } from './subscription-gate';
 export const NOT_A_FORECAST =
   'A simulation: invented customers read real AI answers, and fixed rules decide. Not a sales forecast: never turn a percent into sales, revenue or visitors.';
 
-const t = createTranslator({
+export const t = createTranslator({
   locale: 'en',
   messages,
   namespace: 'simulation',
@@ -49,21 +49,25 @@ const MEASURES: Record<ResultStage, string> = {
   tofu: 'percent of agents who remember the brand',
 };
 
+/** The API's side asked: the customers', or the AI agents'. */
+type Side = 'simulations' | 'simulation-agents';
+
 type Page = { limit?: number; offset?: number };
 type Refusal = { code?: string; error?: string; message?: string };
 type Answer<T> = { ok: true; data: T } | { ok: false; status: number; refusal: Refusal };
 
 /** The API's own route, as the person the call acts for. */
-async function ask<T>(
+export async function ask<T>(
   auth: McpAuthContext,
   brandId: string,
   path: string,
   body?: unknown,
+  side: Side = 'simulations',
 ): Promise<Answer<T>> {
   const secret = process.env.CRON_SECRET;
   if (!secret) throw new Error('CRON_SECRET must be configured for MCP simulations');
   const res = await fetch(
-    `${API_BASE_URL}/api/internal/simulations/${encodeURIComponent(brandId)}/${path}`,
+    `${API_BASE_URL}/api/internal/${side}/${encodeURIComponent(brandId)}/${path}`,
     {
       method: body === undefined ? 'GET' : 'POST',
       headers: {
@@ -82,8 +86,13 @@ async function ask<T>(
 }
 
 /** The same for a read: a failure is the tool's error. */
-async function read<T>(auth: McpAuthContext, brandId: string, path: string): Promise<T> {
-  const answer = await ask<T>(auth, brandId, path);
+export async function read<T>(
+  auth: McpAuthContext,
+  brandId: string,
+  path: string,
+  side?: Side,
+): Promise<T> {
+  const answer = await ask<T>(auth, brandId, path, undefined, side);
   if (answer.ok) return answer.data;
   const { message, error } = answer.refusal;
   throw new Error(message ?? error ?? `The simulation couldn't be read (${answer.status})`);
@@ -93,7 +102,7 @@ async function read<T>(auth: McpAuthContext, brandId: string, path: string): Pro
  * Whether the person may use the brand; refused where their workspace may not
  * use the simulation. The API asks it again: this is for what is read here.
  */
-async function mayUse(auth: McpAuthContext, brandId: string): Promise<boolean> {
+export async function mayUse(auth: McpAuthContext, brandId: string): Promise<boolean> {
   if (!(await brandAllowed(auth, brandId))) return false;
   const closed = await simulationClosedFor(auth.organizationId);
   if (closed) throw new Error(CLOSED_MESSAGE[closed]);
@@ -346,7 +355,7 @@ export async function getJourneyMapFor(
 }
 
 /** How long a confirmation code can be used. */
-const CODE_MINUTES = 15;
+export const CODE_MINUTES = 15;
 
 /**
  * The code a start needs: proof that this exact list, with what it uses, was
@@ -354,7 +363,7 @@ const CODE_MINUTES = 15;
  * with their countries, the platforms and the run before it, so a changed list needs a new one and a
  * used one starts nothing more. Signed, so nothing is kept.
  */
-function codeFor(parts: unknown[], expires: number): string {
+export function codeFor(parts: unknown[], expires: number): string {
   const signed = createHmac('sha256', process.env.CRON_SECRET ?? '')
     .update(JSON.stringify(['simulation-start', ...parts, expires]))
     .digest('hex')
@@ -362,7 +371,7 @@ function codeFor(parts: unknown[], expires: number): string {
   return `${expires.toString(36)}-${signed}`;
 }
 
-function isCode(code: string, parts: unknown[], now: number): boolean {
+export function isCode(code: string, parts: unknown[], now: number): boolean {
   const expires = parseInt(code.split('-')[0], 36);
   if (!(expires > now)) return false;
   const [given, right] = [code, codeFor(parts, expires)].map((c) => Buffer.from(c));

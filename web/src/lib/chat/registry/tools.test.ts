@@ -188,6 +188,26 @@ vi.mock('@/lib/mcp/ads-reads', () => ({
 vi.mock('@/lib/mcp/simulation', async (importOriginal) =>
   tracked.all('mcp/simulation', await importOriginal<Record<string, unknown>>()),
 );
+vi.mock('@/lib/mcp/simulation-agents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAgentResultsFor: tracked.track('mcp/simulation-agents.getAgentResultsFor'),
+  getAgentTaskFor: tracked.track('mcp/simulation-agents.getAgentTaskFor'),
+}));
+vi.mock('@/lib/actions/simulation-agents', () => ({
+  // What a start checks its tasks against: a read, not the start itself.
+  getAgentSetup: async () => ({
+    ok: true,
+    setup: {
+      limit: 20,
+      countries: [],
+      prompts: [{ id: FIXTURE_IDS.item }],
+      behaviours: { choose: ['cheapest'], inform: ['short'], own: [], most: 10 },
+      run: null,
+      allowance: null,
+    },
+  }),
+  startAgents: tracked.track('actions/simulation-agents.startAgents'),
+}));
 vi.mock('@/lib/actions/simulation', () => ({
   getSimulationSetup: async () => ({
     ok: true,
@@ -1273,6 +1293,7 @@ describe('approval policies', () => {
       save_ad_drafts: ['admin', 'manager'],
       // A customer simulation: Admins and Managers, as the page's start.
       run_simulation: ['admin', 'manager'],
+      run_ai_agents: ['admin', 'manager'],
     });
     // Every read is every role's but tasks waiting for review: Admins' and Managers', as MCP's.
     for (const tool of CHAT_TOOLS.filter((t) => t.class === 'read')) {
@@ -1563,7 +1584,12 @@ describe('registryCatalog', () => {
     const area = () => listedTools().filter((tool) => tool.area === 'simulation').length;
     vi.stubEnv('SIMULATION_ENABLED', '');
     expect(area()).toBe(0);
+    vi.stubEnv('SIMULATION_AGENTS_ENABLED', 'true');
+    expect(area()).toBe(0);
     vi.stubEnv('SIMULATION_ENABLED', 'true');
+    expect(area()).toBe(8);
+    // The AI agents' have a switch of their own on top.
+    vi.stubEnv('SIMULATION_AGENTS_ENABLED', '');
     expect(area()).toBe(5);
     vi.unstubAllEnvs();
   });
@@ -1572,6 +1598,7 @@ describe('registryCatalog', () => {
     const ads = ['adsOpportunities', 'adsPaidOverlap', 'adDrafts'];
     const keys = () => registryCatalog().map((entry) => entry.key);
     vi.stubEnv('SIMULATION_ENABLED', 'true');
+    vi.stubEnv('SIMULATION_AGENTS_ENABLED', 'true');
     vi.stubEnv('ADS_ENABLED', '');
     expect(keys().filter((key) => ads.includes(key))).toEqual([]);
     expect(listedTools().length).toBe(CHAT_TOOLS.length - 3);

@@ -1,4 +1,4 @@
-import type { AgentCompany, AgentResult, ChangeKey, FactKey } from './agent-results';
+import type { AgentCompany, AgentResult, ChangeKey, FactKey, RunBehaviour } from './agent-results';
 import type { SimulationText } from './words';
 
 /** How the AI agents' results are worded, on the screen and in files alike. */
@@ -110,3 +110,30 @@ export function changeWords(
 /** The page a change is made on; null where a new one is written. */
 export const changePage = (result: AgentResult, change: ChangeKey): string | null =>
   change === 'found' ? null : (result.companies.find((c) => c.own)?.url ?? null);
+
+/** A behaviour's name and what it does, as it was in the run. */
+export function behaviourWords(
+  t: SimulationText,
+  { goal }: Pick<AgentResult['task'], 'goal'>,
+  { id, name, priorities, decides, wish }: RunBehaviour,
+): { name: string; hint: string } {
+  if (name !== null) {
+    return {
+      name,
+      hint: [
+        priorities.map((p) => t(`aiAgents.behaviours.looks.${p as 'price'}`)).join(', '),
+        t(`aiAgents.behaviours.decides.${decides}`),
+        wish,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    };
+  }
+  const key = (
+    goal === 'book' && (id === 'fastest' || id === 'returns') ? `${id}Book` : id
+  ) as 'fastest';
+  return {
+    name: t(`aiAgents.behaviours.ready.${key}`),
+    hint: t(`aiAgents.behaviours.ready.${key}Hint`),
+  };
+}

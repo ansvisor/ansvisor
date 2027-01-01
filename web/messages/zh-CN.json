@@ -6361,6 +6361,18 @@
     "startSimulation": {
       "name": "启动客户模拟",
       "step": "已启动客户模拟"
+    },
+    "agentResults": {
+      "name": "读取 AI 智能体的结果",
+      "step": "已读取 AI 智能体的结果"
+    },
+    "agentTask": {
+      "name": "读取 AI 智能体的一个任务",
+      "step": "已读取 AI 智能体的任务"
+    },
+    "startAiAgents": {
+      "name": "启动 AI 智能体模拟",
+      "step": "已启动 AI 智能体模拟"
     }
   },
   "agentic": {
@@ -9153,7 +9165,8 @@
       "outsideEmailCancelled": "已取消向 {to} 发送电子邮件“{title}”",
       "adDrafts": "已保存广告草稿",
       "operatorPlan": "已启动今日智能体：已启动 {started} 个，已跳过 {skipped} 个",
-      "startSimulation": "已启动客户模拟"
+      "startSimulation": "已启动客户模拟",
+      "startAiAgents": "启动了一次 AI 智能体模拟"
     },
     "undo": {
       "ok": "已撤销。",

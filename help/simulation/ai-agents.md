@@ -1,7 +1,7 @@
 ---
 title: See whether AI agents would choose you
 route: /dashboard/simulation
-keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel, journey map, steps]
+keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel, journey map, steps, chat, mcp]
 synonyms: [would an ai agent pick us, agents that shop, agentic shopping, autonomous agents, agent mode]
 plan: all
 updated: 2027-01-01
@@ -92,3 +92,13 @@ Nothing new is searched and your allowance stays the same. It is an estimate, no
 
 ## Can I download it?
 Yes. **Download all** makes an Excel file of the simulation you have open: every task, what was found on each page, and the suggestions.
+
+## Can I ask in Chat or my AI app?
+Yes. Ask **Chat**, or an AI app you connected with MCP, whom the agents chose, where you dropped out and what to change. You can also ask what would happen if you changed something. Reading uses nothing.
+
+Admins and managers can also ask for new tasks:
+
+- **Chat** shows a card with the tasks, how many they use and how many are left. Nothing starts until you approve it.
+- **Your AI app** first gets the same numbers and a code for exactly those tasks, and starts nothing. It should show you the numbers and ask you. Your app may be set to go on without asking, so check its settings.
+
+The agents that are on in **Set-up** do the tasks. From an AI app this needs the Growth plan or higher.

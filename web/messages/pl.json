@@ -6407,6 +6407,18 @@
     "startSimulation": {
       "name": "Uruchamiaj symulacje klientów",
       "step": "Uruchomiono symulację klientów"
+    },
+    "agentResults": {
+      "name": "Odczyt wyników agentów AI",
+      "step": "Odczytano wyniki agentów AI"
+    },
+    "agentTask": {
+      "name": "Odczyt zadania agentów AI",
+      "step": "Odczytano zadanie agentów AI"
+    },
+    "startAiAgents": {
+      "name": "Uruchamianie symulacji agentów AI",
+      "step": "Uruchomiono symulację agentów AI"
     }
   },
   "agentic": {
@@ -9199,7 +9211,8 @@
       "outsideEmailCancelled": "Anulowano wiadomość e-mail „{title}” do {to}",
       "adDrafts": "Zapisano wersje robocze reklam",
       "operatorPlan": "Uruchomiono dzisiejszych agentów: {started} uruchomiono, {skipped} pominięto",
-      "startSimulation": "Uruchomiono symulację klientów"
+      "startSimulation": "Uruchomiono symulację klientów",
+      "startAiAgents": "Uruchomiono symulację agentów AI"
     },
     "undo": {
       "ok": "Cofnięto.",

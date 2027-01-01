@@ -6411,6 +6411,18 @@
     "startSimulation": {
       "name": "Iniciar simulaciones de clientes",
       "step": "Simulación de clientes iniciada"
+    },
+    "agentResults": {
+      "name": "Leer los resultados de los agentes de IA",
+      "step": "Resultados de los agentes de IA leídos"
+    },
+    "agentTask": {
+      "name": "Leer una tarea de los agentes de IA",
+      "step": "Tarea de los agentes de IA leída"
+    },
+    "startAiAgents": {
+      "name": "Iniciar simulaciones de agentes de IA",
+      "step": "Simulación de agentes de IA iniciada"
     }
   },
   "agentic": {
@@ -9203,7 +9215,8 @@
       "outsideEmailCancelled": "Se canceló el correo electrónico de «{title}» a {to}",
       "adDrafts": "Se guardaron los borradores de anuncios",
       "operatorPlan": "Se iniciaron los agentes de hoy: {started} iniciados, {skipped} omitidos",
-      "startSimulation": "Simulación de clientes iniciada"
+      "startSimulation": "Simulación de clientes iniciada",
+      "startAiAgents": "Inició una simulación de agentes de IA"
     },
     "undo": {
       "ok": "Deshecho.",

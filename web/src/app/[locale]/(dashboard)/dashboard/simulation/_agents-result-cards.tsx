@@ -16,10 +16,12 @@ import {
   type AgentCompany,
   type AgentOutcome,
   type AgentResult,
+  type RunBehaviour,
   type AgentTaskRow,
   type FactKey,
 } from '@/lib/simulation/agent-results';
 import {
+  behaviourWords,
   conditionsText,
   factLabel,
   factText,
@@ -290,25 +292,8 @@ export function WayCard({ result }: { result: AgentResult }) {
 
 /** A behaviour's name and what it does, as it was in the run. */
 export function useBehaviourWords({ task }: AgentResult) {
-  const t = useTranslations('simulation.aiAgents.behaviours');
-  return ({ id, name, priorities, decides, wish }: AgentResult['behaviours'][number]) => {
-    if (name !== null) {
-      return {
-        name,
-        hint: [
-          priorities.map((p) => t(`looks.${p as 'price'}`)).join(', '),
-          t(`decides.${decides}`),
-          wish,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-      };
-    }
-    const key = (
-      task.goal === 'book' && (id === 'fastest' || id === 'returns') ? `${id}Book` : id
-    ) as 'fastest';
-    return { name: t(`ready.${key}`), hint: t(`ready.${key}Hint`) };
-  };
+  const t = useTranslations('simulation');
+  return (behaviour: RunBehaviour) => behaviourWords(t, task, behaviour);
 }
 
 /** How often each behaviour chose the brand. */

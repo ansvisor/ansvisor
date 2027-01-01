@@ -36,12 +36,12 @@ const page = {
     .describe(`How many prompts, ${PAGE_ROWS} by default.`),
   offset: z.number().int().min(0).optional().describe("The last page's next_offset."),
 };
-const READ = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
+export const READ = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
 const json = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
 });
-const found = (value: unknown, what: string) =>
+export const found = (value: unknown, what: string) =>
   value ? json(value) : { content: [{ type: 'text' as const, text: what }], isError: true };
 
 export const SIMULATION_ABOUT = {

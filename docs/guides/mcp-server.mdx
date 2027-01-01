@@ -505,6 +505,16 @@ It is a simulation, not a sales forecast.
 | `get_journey_map` | The questions people ask after a prompt, in three steps, and how the brand stands in each. Of one country: the prompt's main one, or `country`. | |
 | `run_simulation` | Simulate tracked prompts, in two calls. Each prompt runs in its main country, or in the `countries` given, and counts once for each. The first starts nothing: it returns what it uses, what is left this month and a `confirmation_code` for exactly that list, good for 15 minutes. The second, with the same `prompt_ids`, `countries` and `platforms` and that code, starts it. | **yes** (admin, manager) |
 
+Listed only where its AI agents are on too. Test agents research a task on the
+real web and choose, in 100 tries with fixed rules. They are not ChatGPT or
+Gemini themselves, and this is not a forecast either.
+
+| Tool | What it returns | Writes? |
+| --- | --- | --- |
+| `get_ai_agent_results` | The latest run (`latest_run`) and the tasks of the latest finished one, or of `run_id`: in how many of 100 tries the brand was chosen, and who else was chosen the most. Also the way to follow a run. | |
+| `get_ai_agent_task` | One task in full: whom the tries chose, at which step the brand was lost, which agents chose it, what the pages say and what to change. Optional `changes`: the same tries with those made, an estimate. | |
+| `run_ai_agents` | Have the agents do tasks, in two calls. Each task counts once. The first starts nothing: it returns what it uses, what is left this month and a `confirmation_code` for exactly those `tasks`, good for 15 minutes. The second, with the same `tasks` and that code, starts it. | **yes** (admin, manager) |
+
 ### Shopping
 
 Shopping analytics comes with the Growth plan and above. On Starter, `list_shopping_cards`, `get_product_visibility`, `get_shopping_shelf`, `get_shopping_readiness` and `get_product_ai_says` answer `plan_limit`. The catalog tools read on: on Starter, `list_catalog_products` lists the products with their `readiness`, Merchant Center issues and AI visits, orders and revenue as `null`.
@@ -579,6 +589,7 @@ The writes, each with its hints and the reason for them. **Destructive** is
 | `generate_content_brief` | yes | no | yes | Replaces the opportunity's brief with a new one an LLM writes. Every call writes a new brief and uses AI budget. |
 | `run_site_audit` | no | no | yes | Adds a new audit and fetches the page from the web. A call can start another audit and use another credit. |
 | `run_simulation` | no | no | yes | Starts a simulation, whose AI model reads stored AI answers, and uses prompts of the month. The first call starts nothing and returns a confirmation code; each code starts one simulation. |
+| `run_ai_agents` | no | no | yes | Starts test agents, which search the web and open pages for each task, and uses prompts of the month. The first call starts nothing and returns a confirmation code; each code starts one run. |
 | `update_opportunity_status` | no | yes | no | Sets a status the same tool can set back. Setting the same status again changes nothing. |
 | `update_task_status` | no | yes | no | Records a task's progress, which the same tool can change again. Nothing is carried out. |
 | `create_improve_action` | no | yes | no | Adds one action from Improve suggestions already made, with no LLM call. The same `idempotency_key` returns the first action. |

@@ -6417,6 +6417,18 @@
     "startSimulation": {
       "name": "Kundensimulationen starten",
       "step": "Kundensimulation gestartet"
+    },
+    "agentResults": {
+      "name": "Ergebnisse der KI-Agenten lesen",
+      "step": "Ergebnisse der KI-Agenten gelesen"
+    },
+    "agentTask": {
+      "name": "Eine Aufgabe der KI-Agenten lesen",
+      "step": "Aufgabe der KI-Agenten gelesen"
+    },
+    "startAiAgents": {
+      "name": "KI-Agenten-Simulationen starten",
+      "step": "KI-Agenten-Simulation gestartet"
     }
   },
   "agentic": {
@@ -9209,7 +9221,8 @@
       "outsideEmailCancelled": "E-Mail von „{title}“ an {to} abgebrochen",
       "adDrafts": "Anzeigenentwürfe gespeichert",
       "operatorPlan": "Heutige Agenten gestartet: {started} gestartet, {skipped} übersprungen",
-      "startSimulation": "Kundensimulation gestartet"
+      "startSimulation": "Kundensimulation gestartet",
+      "startAiAgents": "Eine KI-Agenten-Simulation gestartet"
     },
     "undo": {
       "ok": "Rückgängig gemacht.",
