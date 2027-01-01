@@ -31877,8 +31877,10 @@
         "busy_jobs": "Für diese Marke werden gerade Prompts oder Inhalte geschrieben. Versuchen Sie es danach erneut.",
         "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein.",
         "already_invited": "Für diese Adresse steht noch eine Einladung aus.",
-        "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein."
-      }
+        "has_members": "In diesem Konto ist bereits jemand. Diese Person lädt andere selbst ein.",
+        "already_member": "Diese Person ist bereits in diesem Konto."
+      },
+      "inviteMoreBody": "Die eingeladene Person wird Admin dieses Kontos, zusätzlich zu den Personen darin."
     },
     "access": {
       "title": "Was dieses Konto darf",
@@ -31957,7 +31959,9 @@
       "pitchDeleted": "Pitch-Projekt {brand} gelöscht",
       "planDefault": "Plan-Standard",
       "offerChanged": "Angebotene Pläne geändert: {plans}",
-      "offerNone": "Angebotene Pläne entfernt"
+      "offerNone": "Angebotene Pläne entfernt",
+      "memberInvited": "Admin eingeladen",
+      "memberRemoved": "{person} aus dem Konto entfernt"
     },
     "offer": {
       "title": "Pläne, die der Kunde kaufen kann",
@@ -31977,6 +31981,24 @@
         "yearlyUsd": "Jahrespreis, im Voraus ($)",
         "prompts": "Prompts",
         "brands": "Marken"
+      }
+    },
+    "members": {
+      "title": "Personen",
+      "remove": "Entfernen",
+      "removeLabel": "{person} entfernen",
+      "removeTitle": "{person} aus {account} entfernen?",
+      "removeBody": "Der Zugriff endet sofort. API-Schlüssel, verbundene Apps und gesendete Einladungen dieser Person funktionieren nicht mehr. Ihre eigene Anmeldung wird nicht gelöscht.",
+      "takenOver": "Falls jemand anderes in diese Anmeldung gelangt ist, bitten Sie das Team, auch Webhook- und Integrationsschlüssel zu erneuern und geteilte Links abzuschalten.",
+      "lastAdmin": "Dies ist der einzige Admin des Kontos. Laden Sie danach auf dieser Seite einen neuen ein.",
+      "companySignIn": "Dieses Konto nutzt die Firmenanmeldung. Entfernen Sie die Person auch dort, sonst kann sie wieder hinein.",
+      "typePerson": "Zum Bestätigen {person} eingeben",
+      "done": "{person} wurde entfernt.",
+      "refused": {
+        "invalid": "Prüfen Sie die Felder und versuchen Sie es erneut.",
+        "not_found": "Diese Person ist nicht mehr in diesem Konto.",
+        "self": "Sie können sich hier nicht selbst entfernen.",
+        "mismatch": "Die Eingabe stimmt nicht überein."
       }
     }
   },

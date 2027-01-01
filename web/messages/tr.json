@@ -31865,8 +31865,10 @@
         "busy_jobs": "Bu marka için prompt veya içerik yazılıyor. Bitince yeniden deneyin.",
         "invalid_email": "Geçerli bir e-posta adresi girin.",
         "already_invited": "Bu adrese gönderilmiş bekleyen bir davet var.",
-        "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder."
-      }
+        "has_members": "Bu hesapta zaten biri var. Diğerlerini kendisi davet eder.",
+        "already_member": "Bu kişi zaten bu hesapta."
+      },
+      "inviteMoreBody": "Davet ettiğiniz kişi, hesaptakilerin yanında bu hesabın bir yöneticisi olur."
     },
     "access": {
       "title": "Bu hesap neler yapabilir?",
@@ -31945,7 +31947,9 @@
       "pitchDeleted": "{brand} pitch projesi silindi",
       "planDefault": "plan varsayılanı",
       "offerChanged": "Sunulan planlar değişti: {plans}",
-      "offerNone": "Sunulan planlar kaldırıldı"
+      "offerNone": "Sunulan planlar kaldırıldı",
+      "memberInvited": "Yönetici davet edildi",
+      "memberRemoved": "{person} hesaptan çıkarıldı"
     },
     "offer": {
       "title": "Satın alabileceği planlar",
@@ -31965,6 +31969,24 @@
         "yearlyUsd": "Yıllık peşin ücret ($)",
         "prompts": "Prompt",
         "brands": "Marka"
+      }
+    },
+    "members": {
+      "title": "Kişiler",
+      "remove": "Çıkar",
+      "removeLabel": "{person} kişisini çıkar",
+      "removeTitle": "{person}, {account} hesabından çıkarılsın mı?",
+      "removeBody": "Erişimi hemen kapanır. API anahtarları, bağladığı uygulamalar ve gönderdiği davetler geçersiz olur. Kendi girişi silinmez.",
+      "takenOver": "Girişi başkasının eline geçtiyse ekipten webhook ve entegrasyon anahtarlarını yenilemesini, paylaşılan bağlantıları da kapatmasını isteyin.",
+      "lastAdmin": "Bu kişi hesabın tek yöneticisi. Ardından bu sayfadan yeni bir yönetici davet edin.",
+      "companySignIn": "Bu hesap şirket girişi kullanıyor. Kişiyi oradan da çıkarın, yoksa yeniden girebilir.",
+      "typePerson": "Onaylamak için {person} yazın",
+      "done": "{person} çıkarıldı.",
+      "refused": {
+        "invalid": "Alanları kontrol edip yeniden deneyin.",
+        "not_found": "Bu kişi artık bu hesapta değil.",
+        "self": "Kendinizi buradan çıkaramazsınız.",
+        "mismatch": "Yazdığınız eşleşmiyor."
       }
     }
   },

@@ -31848,8 +31848,10 @@
         "busy_jobs": "이 브랜드의 프롬프트나 콘텐츠를 작성 중입니다. 끝난 뒤 다시 시도하세요.",
         "invalid_email": "올바른 이메일 주소를 입력하세요.",
         "already_invited": "이 주소로 보낸 초대가 대기 중입니다.",
-        "has_members": "이 계정에 이미 구성원이 있습니다. 다른 사람은 그 구성원이 초대합니다."
-      }
+        "has_members": "이 계정에 이미 구성원이 있습니다. 다른 사람은 그 구성원이 초대합니다.",
+        "already_member": "이 사람은 이미 이 계정에 있습니다."
+      },
+      "inviteMoreBody": "초대한 사람은 기존 구성원과 함께 이 계정의 관리자가 됩니다."
     },
     "access": {
       "title": "이 계정이 할 수 있는 일",
@@ -31928,7 +31930,9 @@
       "pitchDeleted": "피치 프로젝트 {brand} 삭제",
       "planDefault": "요금제 기본값",
       "offerChanged": "제공 플랜 변경: {plans}",
-      "offerNone": "제공 플랜 삭제"
+      "offerNone": "제공 플랜 삭제",
+      "memberInvited": "관리자를 초대함",
+      "memberRemoved": "{person}을(를) 계정에서 제거함"
     },
     "offer": {
       "title": "구매할 수 있는 플랜",
@@ -31948,6 +31952,24 @@
         "yearlyUsd": "연 요금, 선불($)",
         "prompts": "프롬프트",
         "brands": "브랜드"
+      }
+    },
+    "members": {
+      "title": "구성원",
+      "remove": "제거",
+      "removeLabel": "{person} 제거",
+      "removeTitle": "{account}에서 {person}을(를) 제거할까요?",
+      "removeBody": "접근 권한이 즉시 종료됩니다. 이 사람의 API 키, 연결된 앱, 보낸 초대는 더 이상 작동하지 않습니다. 본인의 로그인은 삭제되지 않습니다.",
+      "takenOver": "다른 사람이 이 로그인에 접근했다면 팀에 웹훅과 통합 키를 갱신하고 공유 링크도 끄도록 요청하세요.",
+      "lastAdmin": "이 계정의 유일한 관리자입니다. 이후 이 페이지에서 새 관리자를 초대하세요.",
+      "companySignIn": "이 계정은 회사 로그인을 사용합니다. 그곳에서도 제거하지 않으면 다시 들어올 수 있습니다.",
+      "typePerson": "확인하려면 {person}을(를) 입력하세요",
+      "done": "{person}을(를) 제거했습니다.",
+      "refused": {
+        "invalid": "입력란을 확인하고 다시 시도하세요.",
+        "not_found": "이 사람은 더 이상 이 계정에 없습니다.",
+        "self": "여기에서 자신을 제거할 수 없습니다.",
+        "mismatch": "입력한 내용이 일치하지 않습니다."
       }
     }
   },

@@ -108,7 +108,7 @@ describe('InviteAdminCard', () => {
   it('sends an invitation and shows the link to pass on', async () => {
     const inviteLink = 'https://app.example/invite/t';
     actions.inviteAccountAdmin.mockResolvedValue({ ok: true, emailSent: false, inviteLink });
-    render(<InviteAdminCard accountId={ORG} />);
+    render(<InviteAdminCard accountId={ORG} empty />);
     const send = get<HTMLButtonElement>('[data-action="staff-invite-admin.send"]');
     expect(send.disabled).toBe(true);
     type(get('input[type="email"]'), 'person@customer.example');

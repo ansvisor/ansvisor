@@ -31821,8 +31821,10 @@
         "busy_jobs": "正在为此品牌撰写 Prompt 或内容，请在完成后重试。",
         "invalid_email": "请输入有效的邮箱地址。",
         "already_invited": "此地址已有待接受的邀请。",
-        "has_members": "此账户中已有成员，其他人由该成员邀请。"
-      }
+        "has_members": "此账户中已有成员，其他人由该成员邀请。",
+        "already_member": "此人已在该账户中。"
+      },
+      "inviteMoreBody": "您邀请的人将与现有成员一起，成为此账户的管理员。"
     },
     "access": {
       "title": "此账户可以做什么",
@@ -31901,7 +31903,9 @@
       "pitchDeleted": "提案项目 {brand} 已删除",
       "planDefault": "方案默认值",
       "offerChanged": "提供的套餐改为 {plans}",
-      "offerNone": "已移除提供的套餐"
+      "offerNone": "已移除提供的套餐",
+      "memberInvited": "已邀请管理员",
+      "memberRemoved": "已将 {person} 从账户中移除"
     },
     "offer": {
       "title": "可购买的套餐",
@@ -31921,6 +31925,24 @@
         "yearlyUsd": "年费，预付（$）",
         "prompts": "Prompt",
         "brands": "品牌"
+      }
+    },
+    "members": {
+      "title": "成员",
+      "remove": "移除",
+      "removeLabel": "移除 {person}",
+      "removeTitle": "将 {person} 从 {account} 中移除？",
+      "removeBody": "对方会立即失去访问权限。其 API 密钥、已连接的应用和发出的邀请都会失效。对方自己的登录账号不会被删除。",
+      "takenOver": "如果有他人进入了该登录账号，请让团队同时更新 Webhook 和集成的密钥，并关闭共享链接。",
+      "lastAdmin": "这是该账户唯一的管理员。之后请在此页面邀请新的管理员。",
+      "companySignIn": "此账户使用公司登录。请在那里也移除此人，否则对方可以再次进入。",
+      "typePerson": "输入 {person} 以确认",
+      "done": "已移除 {person}。",
+      "refused": {
+        "invalid": "请检查各字段后重试。",
+        "not_found": "此人已不在该账户中。",
+        "self": "您不能在此移除自己。",
+        "mismatch": "输入的内容不匹配。"
       }
     }
   },

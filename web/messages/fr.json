@@ -31877,8 +31877,10 @@
         "busy_jobs": "Des prompts ou des contenus sont en cours de rédaction pour cette marque. Réessayez ensuite.",
         "invalid_email": "Saisissez une adresse e-mail valide.",
         "already_invited": "Une invitation est déjà en attente pour cette adresse.",
-        "has_members": "Quelqu’un est déjà dans ce compte. Cette personne invite les autres elle-même."
-      }
+        "has_members": "Quelqu’un est déjà dans ce compte. Cette personne invite les autres elle-même.",
+        "already_member": "Cette personne est déjà dans le compte."
+      },
+      "inviteMoreBody": "La personne invitée devient administrateur de ce compte, en plus des personnes qui y sont."
     },
     "access": {
       "title": "Ce que ce compte peut faire",
@@ -31957,7 +31959,9 @@
       "pitchDeleted": "Projet de pitch {brand} supprimé",
       "planDefault": "la valeur du forfait",
       "offerChanged": "Forfaits proposés : {plans}",
-      "offerNone": "Forfaits proposés retirés"
+      "offerNone": "Forfaits proposés retirés",
+      "memberInvited": "Administrateur invité",
+      "memberRemoved": "{person} retiré(e) du compte"
     },
     "offer": {
       "title": "Forfaits qu’il peut acheter",
@@ -31977,6 +31981,24 @@
         "yearlyUsd": "Prix annuel payé d’avance ($)",
         "prompts": "Prompts",
         "brands": "Marques"
+      }
+    },
+    "members": {
+      "title": "Personnes",
+      "remove": "Retirer",
+      "removeLabel": "Retirer {person}",
+      "removeTitle": "Retirer {person} de {account} ?",
+      "removeBody": "Son accès s’arrête aussitôt. Ses clés API, ses applications connectées et les invitations qu’elle a envoyées ne fonctionnent plus. Son propre compte de connexion n’est pas supprimé.",
+      "takenOver": "Si quelqu’un d’autre a accédé à sa connexion, demandez à l’équipe de renouveler aussi les clés des webhooks et des intégrations, et de désactiver les liens partagés.",
+      "lastAdmin": "C’est le seul administrateur du compte. Invitez-en ensuite un nouveau depuis cette page.",
+      "companySignIn": "Ce compte utilise la connexion d’entreprise. Retirez-y aussi cette personne, sinon elle pourra revenir.",
+      "typePerson": "Saisissez {person} pour confirmer",
+      "done": "{person} a été retiré(e).",
+      "refused": {
+        "invalid": "Vérifiez les champs et réessayez.",
+        "not_found": "Cette personne n’est plus dans ce compte.",
+        "self": "Vous ne pouvez pas vous retirer vous-même ici.",
+        "mismatch": "Le texte ne correspond pas."
       }
     }
   },

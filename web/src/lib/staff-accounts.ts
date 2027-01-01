@@ -247,11 +247,16 @@ export interface StaffChange {
     // A pitch project extended, ended or deleted (00677): before and after name it.
     | 'pitch_extended'
     | 'pitch_ended'
-    | 'pitch_deleted';
+    | 'pitch_deleted'
+    // A person taken out, or an admin invited (00837): before gives who left and their role.
+    | 'member_invited'
+    | 'member_removed';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
   };
+  /** member_removed: who it was, as their login says now; null when it is gone. */
+  person?: string | null;
   createdAt: string;
 }
 
@@ -693,11 +698,20 @@ export async function loadStaffChanges(organizationId: string): Promise<StaffCha
     .order('created_at', { ascending: false })
     .limit(STAFF_CHANGES_LIMIT);
   if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => ({
+  const rows = (data ?? []).map((row) => ({
+    ...row,
+    details: (row.details ?? {}) as StaffChange['details'],
+  }));
+  // The log keeps the person's id, never their e-mail.
+  const removedId = (row: (typeof rows)[number]) =>
+    row.action === 'member_removed' ? String(row.details.before?.user_id ?? '') : '';
+  const emails = await readMemberEmails(rows.map(removedId).filter(isUuid));
+  return rows.map((row) => ({
     id: row.id,
     staffEmail: row.staff_email,
     action: row.action as StaffChange['action'],
-    details: (row.details ?? {}) as StaffChange['details'],
+    details: row.details,
+    person: emails.get(removedId(row)) ?? null,
     createdAt: row.created_at,
   }));
 }

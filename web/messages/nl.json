@@ -31873,8 +31873,10 @@
         "busy_jobs": "Er worden prompts of content voor dit merk geschreven. Probeer het daarna opnieuw.",
         "invalid_email": "Voer een geldig e-mailadres in.",
         "already_invited": "Er staat al een uitnodiging open voor dit adres.",
-        "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit."
-      }
+        "has_members": "Er zit al iemand in dit account. Die nodigt anderen zelf uit.",
+        "already_member": "Deze persoon zit al in het account."
+      },
+      "inviteMoreBody": "Wie u uitnodigt wordt beheerder van dit account, naast de personen die erin zitten."
     },
     "access": {
       "title": "Wat dit account kan",
@@ -31953,7 +31955,9 @@
       "pitchDeleted": "Pitchproject {brand} verwijderd",
       "planDefault": "de standaard van het abonnement",
       "offerChanged": "Aangeboden abonnementen: {plans}",
-      "offerNone": "Aangeboden abonnementen verwijderd"
+      "offerNone": "Aangeboden abonnementen verwijderd",
+      "memberInvited": "Beheerder uitgenodigd",
+      "memberRemoved": "{person} uit het account verwijderd"
     },
     "offer": {
       "title": "Abonnementen die de klant kan kopen",
@@ -31973,6 +31977,24 @@
         "yearlyUsd": "Jaarprijs vooraf ($)",
         "prompts": "Prompts",
         "brands": "Merken"
+      }
+    },
+    "members": {
+      "title": "Personen",
+      "remove": "Verwijderen",
+      "removeLabel": "{person} verwijderen",
+      "removeTitle": "{person} uit {account} verwijderen?",
+      "removeBody": "De toegang stopt meteen. API-sleutels, gekoppelde apps en verstuurde uitnodigingen van deze persoon werken niet meer. De eigen login wordt niet verwijderd.",
+      "takenOver": "Is iemand anders in deze login gekomen, vraag het team dan ook de sleutels van webhooks en integraties te vernieuwen en gedeelde links uit te zetten.",
+      "lastAdmin": "Dit is de enige beheerder van het account. Nodig daarna op deze pagina een nieuwe uit.",
+      "companySignIn": "Dit account gebruikt bedrijfslogin. Verwijder de persoon daar ook, anders kan die weer naar binnen.",
+      "typePerson": "Typ {person} om te bevestigen",
+      "done": "{person} is verwijderd.",
+      "refused": {
+        "invalid": "Controleer de velden en probeer het opnieuw.",
+        "not_found": "Deze persoon zit niet meer in dit account.",
+        "self": "U kunt uzelf hier niet verwijderen.",
+        "mismatch": "De tekst komt niet overeen."
       }
     }
   },

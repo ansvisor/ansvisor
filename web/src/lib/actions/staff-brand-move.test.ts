@@ -17,7 +17,8 @@ const s = vi.hoisted(() => ({
   user: null as Record<string, unknown> | null,
   answer: { ok: true, returned: false } as Record<string, unknown>,
   rpcError: null as { message: string } | null,
-  members: 0,
+  members: [] as { id: string; role: string }[],
+  handOver: null as Record<string, unknown> | null,
   writes: [] as { table: string; kind: string; payload?: Record<string, unknown> }[],
   rpc: vi.fn(),
   email: vi.fn(async () => true),
@@ -33,6 +34,10 @@ vi.mock('@/lib/invite-send', () => ({
   emailInvitation: s.email,
   inviteEmailRedirect: (url: string, token: string) => `${url}/${token}`,
 }));
+vi.mock('@/lib/member-emails', () => ({
+  readMemberEmails: async (ids: string[]) =>
+    new Map(ids.map((id) => [id, `${id}@Customer.example`])),
+}));
 vi.mock('@/lib/organization-insert', () => ({ insertOrganization: s.insertOrg }));
 vi.mock('@/lib/staff-accounts', () => ({
   isUuid: (v: unknown) => typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v),
@@ -45,9 +50,10 @@ function from(table: string) {
   let payload: Row | undefined;
   const done = () => {
     if (kind !== 'read') s.writes.push({ table, kind, payload });
-    if (table === 'profiles') return { count: s.members, error: null };
+    if (table === 'profiles') return { data: s.members, error: null };
     if (table === 'invitations') return { data: { id: 'inv' }, error: null };
-    if (table === 'organizations') return { data: { id: eq.id }, error: null };
+    if (table === 'organizations')
+      return { data: { id: eq.id, plan_overrides: { handOver: s.handOver } }, error: null };
     const own = table === 'brands' && eq.id === BRAND && eq.organization_id === ORG;
     return { data: own ? { id: BRAND, name: 'Example Brand' } : null, error: null };
   };
@@ -80,7 +86,8 @@ beforeEach(() => {
   s.user = { id: 'u1', email: 'Staff@Ansvisor.example', email_confirmed_at: '2026-01-01' };
   s.answer = { ok: true, returned: false };
   s.rpcError = null;
-  s.members = 0;
+  s.members = [];
+  s.handOver = null;
   s.writes = [];
   vi.clearAllMocks();
   s.insertOrg.mockResolvedValue(NEW);
@@ -196,7 +203,10 @@ describe('inviteAccountAdmin', () => {
     expect(s.writes.map(({ table, kind }) => `${table}:${kind}`)).toEqual([
       'invitations:update',
       'invitations:insert',
+      'staff_account_changes:insert',
     ]);
+    // The staff's log never keeps the address.
+    expect(JSON.stringify(s.writes[2].payload)).not.toContain('customer.example');
     expect(s.writes[0].payload).toEqual({ status: 'revoked' });
     expect(s.writes[1].payload).toMatchObject({
       organization_id: NEW,
@@ -208,12 +218,27 @@ describe('inviteAccountAdmin', () => {
 
   it('refuses an account with people in it, and a bad address', async () => {
     expect(await inviteAccountAdmin(NEW, 'person')).toEqual({ ok: false, reason: 'invalid_email' });
-    s.members = 1;
+    s.members = [{ id: 'm1', role: 'admin' }];
     expect(await inviteAccountAdmin(NEW, 'a@b.example')).toEqual({
       ok: false,
       reason: 'has_members',
     });
     expect(s.writes).toEqual([]);
     expect(s.email).not.toHaveBeenCalled();
+  });
+
+  it('invites one more admin where a brand was handed over, or no admin is left', async () => {
+    s.members = [{ id: 'm1', role: 'admin' }];
+    s.handOver = { access: 'trial', days: 14 };
+    expect(await inviteAccountAdmin(NEW, 'm1@customer.example')).toEqual({
+      ok: false,
+      reason: 'already_member',
+    });
+    expect(s.writes).toEqual([]);
+    expect(await inviteAccountAdmin(NEW, 'new@customer.example')).toMatchObject({ ok: true });
+
+    s.handOver = null;
+    s.members = [{ id: 'm2', role: 'analyst' }];
+    expect(await inviteAccountAdmin(NEW, 'new@customer.example')).toMatchObject({ ok: true });
   });
 });

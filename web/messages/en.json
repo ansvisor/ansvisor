@@ -31850,8 +31850,10 @@
         "busy_jobs": "Prompts or content are being written for this brand. Try again when it finishes.",
         "invalid_email": "Enter a valid email address.",
         "already_invited": "An invitation is waiting for this address.",
-        "has_members": "Someone is in this account already. They invite others themselves."
-      }
+        "has_members": "Someone is in this account already. They invite others themselves.",
+        "already_member": "This person is in the account already."
+      },
+      "inviteMoreBody": "The person you invite becomes an admin of this account, next to the people in it."
     },
     "access": {
       "title": "What this account can do",
@@ -31930,7 +31932,9 @@
       "pitchDeleted": "Pitch project {brand} deleted",
       "planDefault": "the plan default",
       "offerChanged": "Offered plans set to {plans}",
-      "offerNone": "Offered plans removed"
+      "offerNone": "Offered plans removed",
+      "memberInvited": "Invited an admin",
+      "memberRemoved": "Removed {person} from the account"
     },
     "offer": {
       "title": "Plans it can buy",
@@ -31950,6 +31954,24 @@
         "yearlyUsd": "Yearly price, paid up front ($)",
         "prompts": "Prompts",
         "brands": "Brands"
+      }
+    },
+    "members": {
+      "title": "People",
+      "remove": "Remove",
+      "removeLabel": "Remove {person}",
+      "removeTitle": "Remove {person} from {account}?",
+      "removeBody": "They lose access at once. Their API keys, connected apps and the invitations they sent stop working. Their own sign-in isn’t deleted.",
+      "takenOver": "If someone else got into their login, ask the team to renew webhook and integration keys and turn off shared links too.",
+      "lastAdmin": "This is the account’s only admin. Invite a new one from this page afterwards.",
+      "companySignIn": "This account uses company sign-in. Remove them there too, or they can come back in.",
+      "typePerson": "Type {person} to confirm",
+      "done": "{person} was removed.",
+      "refused": {
+        "invalid": "Check the fields and try again.",
+        "not_found": "This person isn’t in this account any more.",
+        "self": "You can’t remove yourself here.",
+        "mismatch": "The text doesn’t match."
       }
     }
   },

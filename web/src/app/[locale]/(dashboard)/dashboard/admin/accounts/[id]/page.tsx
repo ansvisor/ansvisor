@@ -9,6 +9,7 @@ import {
 } from '@/lib/staff-accounts';
 import { loadSsoConnection } from '@/lib/staff-sso';
 import { loadAccountAccess } from '@/lib/staff-account-access-load';
+import { loadAccountMembers } from '@/lib/staff-members-load';
 import { loadPromptWriting } from '@/lib/staff-prompt-writing-load';
 import { loadPitchProjects } from '@/lib/staff-pitches-load';
 import { createClient } from '@/lib/supabase/server';
@@ -21,7 +22,7 @@ export const dynamic = 'force-dynamic';
  * subscription, the agency plans switch (00621: Agency 10 and Agency 25 on
  * its Billing to buy), its contract plan with Assign, Change and Remove,
  * its automatic jobs (00631), its runs per day (00638), its company sign-in (00639), its pitch projects (00677),
- * the prompts AI writes for it (00765), and the staff's
+ * the prompts AI writes for it (00765), its people (00837), and the staff's
  * changes to it. Only for Ansvisor staff (STAFF_EMAILS, lib/chat/staff.ts);
  * for anyone else the page isn't there, as for an id with no workspace.
  */
@@ -35,17 +36,27 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const account = await loadAccount(id);
   if (!account) notFound();
-  const [changes, automation, dailyRuns, weeklyTracking, sso, pitches, promptWriting, access] =
-    await Promise.all([
-      loadStaffChanges(account.id),
-      loadAutomationJobs(account.id),
-      loadDailyRuns(account.id),
-      loadWeeklyTracking(account.id),
-      loadSsoConnection(account.id),
-      loadPitchProjects(account.id),
-      loadPromptWriting(account.id),
-      loadAccountAccess(account.id),
-    ]);
+  const [
+    changes,
+    automation,
+    dailyRuns,
+    weeklyTracking,
+    sso,
+    pitches,
+    promptWriting,
+    access,
+    members,
+  ] = await Promise.all([
+    loadStaffChanges(account.id),
+    loadAutomationJobs(account.id),
+    loadDailyRuns(account.id),
+    loadWeeklyTracking(account.id),
+    loadSsoConnection(account.id),
+    loadPitchProjects(account.id),
+    loadPromptWriting(account.id),
+    loadAccountAccess(account.id),
+    loadAccountMembers(account.id),
+  ]);
   if (!automation || !dailyRuns || !weeklyTracking) notFound();
   return (
     <AccountDetailView
@@ -57,6 +68,7 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
       pitches={pitches}
       promptWriting={promptWriting}
       access={access}
+      members={members}
       changes={changes}
     />
   );

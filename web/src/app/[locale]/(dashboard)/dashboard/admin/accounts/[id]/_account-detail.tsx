@@ -79,12 +79,15 @@ import type { StaffPitch } from '@/lib/staff-pitches';
 import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
 import type { AccountAccessState } from '@/lib/staff-account-access';
 import { ACCESS_LEVELS, type AccessLevel } from '@/lib/staff-account-access';
+import { handOverOf } from '@/lib/hand-over';
+import { mayInviteAdmin, type AccountMember } from '@/lib/staff-members';
 import { parseOffer, planOfferOf } from '@/lib/plan-offer';
 import { AccountAccessCard } from './_account-access';
 import { PlanOfferCard } from './_plan-offer';
 import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
 import { BrandMoveDialog, InviteAdminCard } from './_brand-move';
+import { MembersCard } from './_members';
 
 /** The limits the Now / After table compares, in the mockup's order. */
 const LIMIT_ROWS = [
@@ -135,6 +138,7 @@ export function AccountDetailView({
   pitches = [],
   promptWriting = null,
   access = null,
+  members = [],
   changes,
 }: {
   account: AccountDetail;
@@ -148,6 +152,8 @@ export function AccountDetailView({
   promptWriting?: PromptWritingState | null;
   /** What it may do; null where its plan decides. */
   access?: AccountAccessState | null;
+  /** The people in it (00837), admins first. */
+  members?: AccountMember[];
   changes: StaffChange[];
 }) {
   // Handed-over accounts only: the plans they may buy.
@@ -376,7 +382,17 @@ export function AccountDetailView({
       </div>
 
       <UsageCard account={account} />
-      {account.memberCount === 0 && <InviteAdminCard accountId={account.id} />}
+      {members.length > 0 && (
+        <MembersCard
+          accountId={account.id}
+          accountName={account.name}
+          members={members}
+          companySignIn={sso.connection !== null}
+        />
+      )}
+      {mayInviteAdmin(members, handOverOf(account.planOverrides) !== null) && (
+        <InviteAdminCard accountId={account.id} empty={members.length === 0} />
+      )}
       {access && <AccountAccessCard accountId={account.id} access={access} />}
       {offer && <PlanOfferCard key={JSON.stringify(offer)} accountId={account.id} offer={offer} />}
       <BrandsCard account={account} />
@@ -1124,6 +1140,10 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'brand_moved_in') {
     return t('brandMovedIn', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'member_invited') return t('memberInvited');
+  if (change.action === 'member_removed') {
+    return t('memberRemoved', { person: change.person ?? '—' });
   }
   if (change.action === 'brand_stopped') {
     return t('brandStopped', { brand: String(after.brand_name ?? '—') });

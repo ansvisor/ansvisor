@@ -31871,8 +31871,10 @@
         "busy_jobs": "Se están escribiendo prompts o contenido para esta marca. Inténtelo cuando termine.",
         "invalid_email": "Introduzca un correo electrónico válido.",
         "already_invited": "Ya hay una invitación pendiente para esta dirección.",
-        "has_members": "Ya hay alguien en esta cuenta. Esa persona invita a los demás."
-      }
+        "has_members": "Ya hay alguien en esta cuenta. Esa persona invita a los demás.",
+        "already_member": "Esta persona ya está en la cuenta."
+      },
+      "inviteMoreBody": "La persona invitada será administradora de esta cuenta, junto a quienes ya están en ella."
     },
     "access": {
       "title": "Qué puede hacer esta cuenta",
@@ -31951,7 +31953,9 @@
       "pitchDeleted": "Proyecto de pitch {brand} eliminado",
       "planDefault": "el predeterminado del plan",
       "offerChanged": "Planes ofrecidos: {plans}",
-      "offerNone": "Planes ofrecidos eliminados"
+      "offerNone": "Planes ofrecidos eliminados",
+      "memberInvited": "Se invitó a un administrador",
+      "memberRemoved": "Se quitó a {person} de la cuenta"
     },
     "offer": {
       "title": "Planes que puede comprar",
@@ -31971,6 +31975,24 @@
         "yearlyUsd": "Precio anual por adelantado ($)",
         "prompts": "Prompts",
         "brands": "Marcas"
+      }
+    },
+    "members": {
+      "title": "Personas",
+      "remove": "Quitar",
+      "removeLabel": "Quitar a {person}",
+      "removeTitle": "¿Quitar a {person} de {account}?",
+      "removeBody": "Pierde el acceso de inmediato. Sus claves API, sus aplicaciones conectadas y las invitaciones que envió dejan de funcionar. Su propio inicio de sesión no se elimina.",
+      "takenOver": "Si otra persona entró con su cuenta, pida al equipo que renueve también las claves de webhooks e integraciones y desactive los enlaces compartidos.",
+      "lastAdmin": "Es el único administrador de la cuenta. Invite después a uno nuevo desde esta página.",
+      "companySignIn": "Esta cuenta usa el inicio de sesión de la empresa. Quítela también allí o podrá volver a entrar.",
+      "typePerson": "Escriba {person} para confirmar",
+      "done": "Se quitó a {person}.",
+      "refused": {
+        "invalid": "Revise los campos e inténtelo de nuevo.",
+        "not_found": "Esta persona ya no está en esta cuenta.",
+        "self": "No puede quitarse a sí mismo aquí.",
+        "mismatch": "El texto no coincide."
       }
     }
   },

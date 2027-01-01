@@ -45,6 +45,7 @@ vi.mock('@/lib/actions/staff-brand-move', () => ({
   inviteAccountAdmin: vi.fn(),
   moveBrand: vi.fn(),
 }));
+vi.mock('@/lib/actions/staff-members', () => ({ removeAccountMember: vi.fn() }));
 vi.mock('@/lib/actions/staff-plan-offer', () => ({ savePlanOffer: vi.fn() }));
 vi.mock('@/lib/actions/staff-account-access', () => ({ saveAccountAccess: vi.fn() }));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));

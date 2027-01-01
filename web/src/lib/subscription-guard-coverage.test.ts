@@ -141,7 +141,10 @@ const OPEN_ACTIONS: Record<string, string> = {
   'staff-brand-move.ts:moveBrand':
     'Ansvisor staff only (STAFF_EMAILS): moves a brand to another account, paused; nothing that runs or costs',
   'staff-brand-move.ts:inviteAccountAdmin':
-    'Ansvisor staff only (STAFF_EMAILS): invites the first admin of an account nobody is in yet; nothing that runs or costs',
+    'Ansvisor staff only (STAFF_EMAILS): invites an admin to an account nobody runs or a brand was handed over to; nothing that runs or costs',
+  // The staff account page (00837): staff take a person out of an account.
+  'staff-members.ts:removeAccountMember':
+    'Ansvisor staff only (STAFF_EMAILS): takes back a person’s access, never gives it; nothing that runs or costs',
   // The staff account page (00677): staff extend, end or delete a workspace's pitch project.
   'staff-pitch-projects.ts:extendPitchProject':
     'Ansvisor staff only (STAFF_EMAILS): gives a pitch project its one extension; columns the client may not write',

@@ -31875,8 +31875,10 @@
         "busy_jobs": "Prompts ou conteúdos estão sendo escritos para esta marca. Tente de novo quando terminar.",
         "invalid_email": "Informe um e-mail válido.",
         "already_invited": "Já há um convite pendente para este endereço.",
-        "has_members": "Já há alguém nesta conta. Essa pessoa convida os outros."
-      }
+        "has_members": "Já há alguém nesta conta. Essa pessoa convida os outros.",
+        "already_member": "Esta pessoa já está na conta."
+      },
+      "inviteMoreBody": "A pessoa convidada vira administradora desta conta, junto com quem já está nela."
     },
     "access": {
       "title": "O que esta conta pode fazer",
@@ -31955,7 +31957,9 @@
       "pitchDeleted": "Projeto de pitch {brand} excluído",
       "planDefault": "o padrão do plano",
       "offerChanged": "Planos oferecidos: {plans}",
-      "offerNone": "Planos oferecidos removidos"
+      "offerNone": "Planos oferecidos removidos",
+      "memberInvited": "Administrador convidado",
+      "memberRemoved": "{person} removido(a) da conta"
     },
     "offer": {
       "title": "Planos que pode comprar",
@@ -31975,6 +31979,24 @@
         "yearlyUsd": "Preço anual adiantado ($)",
         "prompts": "Prompts",
         "brands": "Marcas"
+      }
+    },
+    "members": {
+      "title": "Pessoas",
+      "remove": "Remover",
+      "removeLabel": "Remover {person}",
+      "removeTitle": "Remover {person} de {account}?",
+      "removeBody": "O acesso acaba na hora. As chaves de API, os apps conectados e os convites enviados por essa pessoa param de funcionar. O login dela não é excluído.",
+      "takenOver": "Se outra pessoa entrou com esse login, peça à equipe para renovar também as chaves de webhooks e integrações e desativar os links compartilhados.",
+      "lastAdmin": "Esta é a única pessoa administradora da conta. Depois, convide outra nesta página.",
+      "companySignIn": "Esta conta usa login corporativo. Remova a pessoa também por lá, ou ela pode voltar.",
+      "typePerson": "Digite {person} para confirmar",
+      "done": "{person} foi removido(a).",
+      "refused": {
+        "invalid": "Confira os campos e tente de novo.",
+        "not_found": "Esta pessoa não está mais nesta conta.",
+        "self": "Você não pode remover a si mesmo aqui.",
+        "mismatch": "O texto não confere."
       }
     }
   },
