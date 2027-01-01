@@ -136,10 +136,13 @@ function worthOf(facts, all, k) {
  * brand alone: 'found' (a page for the search), 'open' (agents may open it),
  * 'name' (its name made part of the answer) or a fact's key (written on the
  * page). Only what wasn't found can be written: a price over the budget stays
- * one.
+ * one, but for 'budget', which tries the budget as the price (overBudget).
  */
-function prepare({ conditions, candidates, ...task }, changes, k) {
+function prepare({ conditions, candidates: given, ...task }, changes, k) {
   const checks = checksOf({ conditions, ...task });
+  const candidates = given.map((c) =>
+    c.own && changes.has('budget') ? { ...c, facts: { ...c.facts, price: conditions.budget } } : c,
+  );
   const all = candidates.filter((c) => !c.closed).map((c) => c.facts);
   return candidates.map((candidate) => {
     const { id, own, facts } = candidate;
@@ -345,11 +348,28 @@ export function openChanges({ kind, conditions, candidates, behaviours }, k = AS
 }
 
 /**
- * Each change with how many more of the 100 tries it alone would bring, the
- * most first. An estimate under the same assumptions, never a promise.
+ * The own brand's price where it was read and is over the task's budget, else
+ * null. What-if may try it at the budget ('budget'). It is never a change to
+ * suggest: what a thing costs is the brand's own business.
  *
  * @param {Research} research
- * @returns {{ change: string, more: number, effect: 'high' | 'some' | 'low' }[]}
+ * @returns {{ price: number, budget: number } | null}
+ */
+export function overBudget({ kind, conditions, candidates }) {
+  const own = candidates.find((c) => c.own);
+  const price = own?.facts.price ?? null;
+  const budget = conditions?.budget ?? null;
+  return kind === 'choose' && !own?.closed && budget && price > budget ? { price, budget } : null;
+}
+
+/**
+ * Each change with how many more of the 100 tries it alone would bring, and
+ * how many beside all the others: two things a page doesn't say may only help
+ * once both are there. The most first; one that brings none either way is no
+ * suggestion. An estimate under the same assumptions, never a promise.
+ *
+ * @param {Research} research
+ * @returns {{ change: string, more: number, together: number, effect: 'high' | 'some' | 'low' }[]}
  */
 export function effectsOf(research, k = ASSUMPTIONS) {
   const own = research.candidates.find((c) => c.own)?.id;
@@ -357,14 +377,17 @@ export function effectsOf(research, k = ASSUMPTIONS) {
     ownCount(sumUp(makeTries(research, { changes, k }), research.candidates), own);
   const open = openChanges(research, k);
   if (!open.length || !research.behaviours.length) return [];
-  const now = after([]);
+  const [now, all] = [after([]), after(open)];
+  const most = ({ more, together }) => Math.max(more, together);
   return open
     .map((change) => {
       const more = after([change]) - now;
-      const effect = more >= k.effectHigh ? 'high' : more >= k.effectSome ? 'some' : 'low';
-      return { change, more, effect };
+      const together = all - after(open.filter((c) => c !== change));
+      const best = most({ more, together });
+      const effect = best >= k.effectHigh ? 'high' : best >= k.effectSome ? 'some' : 'low';
+      return { change, more, together, effect };
     })
-    .sort((a, b) => b.more - a.more);
+    .sort((a, b) => most(b) - most(a) || b.more - a.more);
 }
 
 /**
