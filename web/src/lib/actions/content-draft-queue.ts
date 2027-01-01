@@ -4,6 +4,7 @@ import { after } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 import { API_BASE_URL } from '@/config/api';
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { viaHeaders } from '@/lib/activity-log/via';
 import { agentWriteRequest, describeRule } from '@/lib/content/agent-write';
 import { brandSiteType } from '@/lib/content/draft-page-type';
@@ -56,6 +57,7 @@ export async function queuePlanDrafts(
     'Content-Type': 'application/json',
     Authorization: `Bearer ${session.access_token}`,
     ...viaHeaders(),
+    ...(await addressHeaders()),
   };
   const post = (path: string, body: object) =>
     fetch(`${API_BASE_URL}/api/content-drafts/queue${path}`, {

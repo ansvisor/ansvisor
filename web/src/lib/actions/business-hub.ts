@@ -1,6 +1,7 @@
 'use server';
 
 import { z } from 'zod';
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { API_BASE_URL } from '@/config/api';
 import { createClient } from '@/lib/supabase/server';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
@@ -243,6 +244,7 @@ async function call(path: string, init: RequestInit): Promise<Response | Busines
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...(await addressHeaders()),
       },
     });
     if (res.ok) return res;

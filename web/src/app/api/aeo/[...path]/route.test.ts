@@ -44,6 +44,24 @@ const call = (handler: typeof GET, method: string, path: string[]) =>
   );
 
 describe('/api/aeo proxy', () => {
+  it("says where the person is in this app's own words, never the browser's", async () => {
+    vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'key');
+    fetchMock.mockResolvedValue(new Response('{}'));
+    const sent = async (headers: Record<string, string>) => {
+      await GET(new NextRequest('http://localhost/api/aeo/api/x', { headers }), {
+        params: Promise.resolve({ path: ['api', 'x'] }),
+      });
+      return (fetchMock.mock.lastCall![1].headers as Headers).get('x-client-address');
+    };
+    const claimed = { 'x-client-address': '198.51.100.1;1;x' };
+    expect(
+      await sent({ ...claimed, 'x-real-ip': '203.0.113.9', 'sec-fetch-site': 'same-origin' }),
+    ).toMatch(/^203\.0\.113\.9;\d+;[0-9a-f]{64}$/);
+    expect(await sent(claimed)).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
   it("answers a read the API hasn't started answering in a minute with a 504", async () => {
     hangs();
     const pending = call(GET, 'GET', ['api', 'integrations', 'config']);

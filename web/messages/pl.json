@@ -26521,8 +26521,10 @@
         "person": "Osoba",
         "change": "Aktywność",
         "brand": "Marka",
-        "whenZone": "Kiedy ({zone})"
+        "whenZone": "Kiedy ({zone})",
+        "ipAddress": "Adres IP"
       },
+      "ipAddressInfo": "Skąd dana osoba wykonała działanie. Uruchomienia agentów i aplikacje AI (MCP) go nie mają. Adresy IP są usuwane po 90 dniach, reszta wiersza zostaje.",
       "actions": {
         "data": {
           "export_started": "Rozpoczął eksport całego obszaru roboczego",

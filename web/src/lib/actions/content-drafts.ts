@@ -152,6 +152,7 @@ import {
   startOpportunity,
   type UpdateContentDraftResult,
 } from '@/lib/content/draft-writes';
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { viaHeaders } from '@/lib/activity-log/via';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
@@ -2471,6 +2472,7 @@ export async function rebuildDraftBrief(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
         ...viaHeaders(),
+        ...(await addressHeaders()),
       },
       body: JSON.stringify({ brandId, sources, ...(rules?.length ? { rules } : {}) }),
     });
@@ -2554,6 +2556,7 @@ export async function fixDraftRules(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
         ...viaHeaders(),
+        ...(await addressHeaders()),
       },
       body: JSON.stringify({
         brandId,
@@ -2751,6 +2754,7 @@ export async function handOffDraft(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
         ...viaHeaders(),
+        ...(await addressHeaders()),
       },
       body: JSON.stringify({
         brandId,
@@ -2847,6 +2851,7 @@ async function startAgentRun(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
         ...viaHeaders(),
+        ...(await addressHeaders()),
       },
       body: JSON.stringify({ brandId, ...request }),
     });

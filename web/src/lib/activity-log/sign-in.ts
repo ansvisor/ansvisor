@@ -95,6 +95,8 @@ export function logSignInOnce(entry: {
   organizationId: string;
   userId: string;
   accessToken: string | null | undefined;
+  /** Where the page was opened from: the row is written once it is sent, when it can't be read. */
+  address: string | null;
 }): void {
   try {
     const signIn = signInOf(entry.accessToken);
@@ -111,6 +113,7 @@ export function logSignInOnce(entry: {
             method: signIn.method ?? undefined,
             twoFactor: signIn.twoFactor || undefined,
           },
+          address: entry.address,
         });
       } catch (err) {
         console.error('Activity log: could not log a sign-in:', err);

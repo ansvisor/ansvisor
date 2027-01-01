@@ -136,7 +136,7 @@ describe('getActivityLog', () => {
     expect(logCall().ops).toEqual([
       [
         'select',
-        'id, created_at, action, actor_id, brand_id, target_type, target_id, details',
+        'id, created_at, action, actor_id, brand_id, target_type, target_id, details, ip_address',
         { count: 'exact' },
       ],
       ['eq', 'organization_id', ORG],

@@ -1,4 +1,5 @@
 import { ACTIVITY_ACTIONS, type ActivityAction, type ActivityTargetType } from './actions';
+import { currentAddress } from './client-address';
 
 /**
  * Writes one row of the workspace's activity log (00602): who changed what,
@@ -84,6 +85,12 @@ export interface ActivityEntry {
   action: ActivityAction;
   target?: { type: ActivityTargetType; id?: string | null };
   details?: Record<string, unknown>;
+  /**
+   * Where the person was (00842). Left out: the request being answered says
+   * it, when their browser made it. Null: none, for what wasn't done by the
+   * person there and then. Kept on the plans with the log alone.
+   */
+  address?: string | null;
 }
 
 /** The row an entry is written as, or why it can't be. */
@@ -189,6 +196,26 @@ export const admin = () =>
   (adminClient ??= import('@/lib/supabase/admin').then((m) => m.supabaseAdmin));
 
 /**
+ * The address a row keeps: for a person, on the plans with the log; null
+ * otherwise, or when the plan can't be read.
+ */
+async function addressFor(entry: ActivityEntry): Promise<string | null> {
+  if (!entry.actorId || entry.address === null) return null;
+  const address = entry.address ?? (await currentAddress());
+  if (!address) return null;
+  try {
+    const [{ getOrgPlan }, { hasFeature }] = await Promise.all([
+      import('@/lib/guards/plan-guard'),
+      import('@/config/plans'),
+    ]);
+    const plan = await getOrgPlan(entry.organizationId, await admin());
+    return hasFeature(plan, 'audit_log') ? address : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Logs one change. Answers whether its row was written; never throws.
  *
  * The caller passes its own organization (and brand), as read for the
@@ -204,7 +231,10 @@ export async function recordActivity(entry: ActivityEntry): Promise<boolean> {
     if (built.redacted) {
       console.warn(`Activity log: details left out of ${entry.action} (${built.redacted})`);
     }
-    const { error } = await (await admin()).from('workspace_activity_log').insert(built.row);
+    const address = await addressFor(entry);
+    const { error } = await (await admin())
+      .from('workspace_activity_log')
+      .insert(address ? { ...built.row, ip_address: address } : built.row);
     if (error) {
       // Written already: a session's sign-in is kept once (00714).
       if (error.code === '23505') return false;

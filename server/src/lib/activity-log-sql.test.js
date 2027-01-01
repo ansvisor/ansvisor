@@ -131,3 +131,39 @@ describe('workspace_activity_log', () => {
     expect(raw).toMatch(/@ like_regex "\[\^@\[:space:\]\]\+@/);
   });
 });
+
+describe('ip_address (00842)', () => {
+  const added = readFileSync(
+    new URL('supabase/migrations/00842_activity_log_ip_address.sql', root),
+    'utf8',
+  )
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ');
+  const bodyOf = (name, from = added) =>
+    from.match(new RegExp(`function public\\.${name}\\(.*?\\$\\$(.*?)\\$\\$`))[1].trim();
+
+  it('keeps every refusal of the log, but for an address past 90 days and nothing else', () => {
+    const now = bodyOf('workspace_activity_log_append_only');
+    const clearing =
+      " if tg_op = 'UPDATE' and current_setting('workspace.activity_log_ip_clear', true) = 'on' and old.created_at < now() - interval '90 days' and new.ip_address is null and (to_jsonb(new) - 'ip_address') = (to_jsonb(old) - 'ip_address') then return new; end if;";
+    const withPerson = ' if new.actor_id is null then new.ip_address := null; end if;';
+    expect(now).toContain(clearing);
+    expect(now).toContain(withPerson);
+    // Without those two, it is 00602's word for word.
+    expect(now.replace(clearing, '').replace(withPerson, '')).toBe(
+      bodyOf('workspace_activity_log_append_only', sql),
+    );
+  });
+
+  it('is emptied by one function, for the service role, no sooner than 90 days', () => {
+    expect(bodyOf('clear_workspace_activity_ips')).toMatch(
+      /p_before > now\(\) - interval '90 days' then raise exception/,
+    );
+    const fn = 'function public\\.clear_workspace_activity_ips\\(timestamptz, integer\\)';
+    expect(added).toMatch(new RegExp(`revoke all on ${fn} from public, anon, authenticated;`));
+    expect(added).toMatch(new RegExp(`grant execute on ${fn} to service_role;`));
+    expect(added).not.toMatch(/grant [^;]* on table|create policy/);
+    const server = readFileSync(new URL('server/src/server.js', root), 'utf8');
+    expect(server).toMatch(/clearOldActivityAddresses\(\)\.catch/);
+  });
+});

@@ -26520,8 +26520,10 @@
         "person": "担当者",
         "change": "アクティビティ",
         "brand": "ブランド",
-        "whenZone": "日時（{zone}）"
+        "whenZone": "日時（{zone}）",
+        "ipAddress": "IPアドレス"
       },
+      "ipAddressInfo": "その人が操作したときのアドレスです。エージェントの実行とAIアプリ（MCP）にはありません。IPアドレスは90日後に削除され、行のほかの内容は残ります。",
       "actions": {
         "data": {
           "export_started": "ワークスペース全体のエクスポートを開始しました",

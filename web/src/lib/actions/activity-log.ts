@@ -36,6 +36,8 @@ export interface ActivityLogEntry {
   /** Who made the change: their name now, or null once they left or were deleted. */
   actorId: string | null;
   actorName: string | null;
+  /** Where they were (00842); null when it isn't known, or past its 90 days. */
+  ipAddress: string | null;
   brandId: string | null;
   /** The brand's name now, else the one logged with the change (a deleted brand). */
   brandName: string | null;
@@ -87,7 +89,8 @@ export type ActivityLogFilters = z.input<typeof filtersSchema>;
 
 const pageSchema = z.number().int().min(0).max(10_000);
 
-const COLUMNS = 'id, created_at, action, actor_id, brand_id, target_type, target_id, details';
+const COLUMNS =
+  'id, created_at, action, actor_id, brand_id, target_type, target_id, details, ip_address';
 
 interface Row {
   id: string;
@@ -98,6 +101,7 @@ interface Row {
   target_type: string | null;
   target_id: string | null;
   details: unknown;
+  ip_address: unknown;
 }
 
 /** The person reading, if they are an Admin of a workspace whose plan has the log. */
@@ -206,6 +210,7 @@ async function entriesOf(
         action: row.action as ActivityAction,
         actorId: row.actor_id,
         actorName: (row.actor_id && people.get(row.actor_id)) || null,
+        ipAddress: typeof row.ip_address === 'string' ? row.ip_address : null,
         brandId: row.brand_id,
         brandName: (row.brand_id && brands.get(row.brand_id)) || loggedName,
         targetType: row.target_type as ActivityTargetType | null,

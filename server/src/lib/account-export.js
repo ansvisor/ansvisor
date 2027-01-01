@@ -357,6 +357,7 @@ const WORKSPACE_SECTIONS = [
     kind: 'table',
     path: 'workspace/activity_log.csv',
     table: 'workspace_activity_log',
+    // Without ip_address (00842): people's addresses stay on the page and in its own CSV.
     scopeColumn: 'organization_id',
     columns: [
       'id',
