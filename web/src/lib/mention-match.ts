@@ -16,12 +16,14 @@ const WORD_CHAR = /[\p{L}\p{N}_]/u;
 const UNSPACED_SCRIPT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 
+// Underscores beside a name are emphasis ("_Acme_") unless a letter or number
+// stands beyond them ("my_acme", "acme_tools").
 function namePattern(term: string): string {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const needsBoundary = (ch: string) => WORD_CHAR.test(ch) && !UNSPACED_SCRIPT.test(ch);
   const chars = [...term];
-  const before = needsBoundary(chars[0]) ? '(?<![\\p{L}\\p{N}_])' : '';
-  const after = needsBoundary(chars[chars.length - 1]) ? '(?![\\p{L}\\p{N}_])' : '';
+  const before = needsBoundary(chars[0]) ? '(?<![\\p{L}\\p{N}]_*)' : '';
+  const after = needsBoundary(chars[chars.length - 1]) ? '(?!_*[\\p{L}\\p{N}])' : '';
   return `${before}${escaped}${after}`;
 }
 

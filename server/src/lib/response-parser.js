@@ -96,13 +96,17 @@ const UNSPACED_SCRIPT =
  * accented letter ("Ümit") or punctuation ("C++") never matched. The boundary
  * is now a Unicode letter/number lookaround, applied only on a side where the
  * name ends in a word character of a space-separated script.
+ *
+ * Underscores beside a name are markdown's emphasis ("_Acme_", "__Acme__")
+ * unless a letter or number stands beyond them: "my_acme" and "acme_tools" are
+ * other words. web/src/lib/mention-match.ts has the same rule.
  */
 function nameRegex(term, flags) {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const needsBoundary = (ch) => WORD_CHAR.test(ch) && !UNSPACED_SCRIPT.test(ch);
   const chars = [...term];
-  const before = needsBoundary(chars[0]) ? '(?<![\\p{L}\\p{N}_])' : '';
-  const after = needsBoundary(chars[chars.length - 1]) ? '(?![\\p{L}\\p{N}_])' : '';
+  const before = needsBoundary(chars[0]) ? '(?<![\\p{L}\\p{N}]_*)' : '';
+  const after = needsBoundary(chars[chars.length - 1]) ? '(?!_*[\\p{L}\\p{N}])' : '';
   return new RegExp(`${before}${escaped}${after}`, `${flags}u`);
 }
 
