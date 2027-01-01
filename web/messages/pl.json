@@ -25058,11 +25058,11 @@
         "aims": {
           "find": "Znaleźć opcje",
           "findHint": "Porównuje i wskazuje najlepszą",
-          "buy": "Kupić",
+          "buy": "Wybrać, gdzie kupić",
           "buyHint": "Zatrzymuje się przed zamówieniem",
-          "book": "Umówić wizytę",
+          "book": "Wybrać, gdzie się umówić",
           "bookHint": "Zatrzymuje się przed rezerwacją",
-          "offer": "Poprosić o ofertę",
+          "offer": "Wybrać, kogo poprosić o ofertę",
           "offerHint": "Zatrzymuje się przed wysłaniem formularza",
           "answer": "Tylko się dowiedzieć",
           "answerHint": "Szuka i pisze odpowiedź"
@@ -25332,7 +25332,8 @@
           "see": "Zobacz sugestie",
           "together": "Samo niczego nie zmieni. Pomaga razem z pozostałymi na tej liście.",
           "open": "Otwórz działanie",
-          "openOne": "Otwórz działanie: {name}"
+          "openOne": "Otwórz działanie: {name}",
+          "alone": "Agenci zwracają na to uwagę i nie znaleźli tego na Twojej stronie. Samo dopisanie tego prawie nie zmieniłoby tego wyniku."
         },
         "changes": {
           "open": "Możliwość otwarcia Twojej strony przez agentów",

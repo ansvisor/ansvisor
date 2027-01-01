@@ -25062,11 +25062,11 @@
         "aims": {
           "find": "Buscar opciones",
           "findHint": "Compara y dice cuál es la mejor",
-          "buy": "Comprar",
+          "buy": "Elegir dónde comprar",
           "buyHint": "Se detiene antes del pedido",
-          "book": "Reservar una cita",
+          "book": "Elegir dónde reservar",
           "bookHint": "Se detiene antes de la reserva",
-          "offer": "Pedir una oferta",
+          "offer": "Elegir a quién pedir una oferta",
           "offerHint": "Se detiene antes de enviar el formulario",
           "answer": "Solo informarse",
           "answerHint": "Investiga y escribe una respuesta"
@@ -25336,7 +25336,8 @@
           "see": "Ver sugerencias",
           "together": "Por sí solo no cambia nada. Ayuda junto con lo demás de esta lista.",
           "open": "Abrir la acción",
-          "openOne": "Abrir la acción: {name}"
+          "openOne": "Abrir la acción: {name}",
+          "alone": "Los agentes se fijan en esto y no lo encontraron en su página. Escribirlo apenas cambiaría este resultado por sí solo."
         },
         "changes": {
           "open": "Que los agentes puedan abrir su página",

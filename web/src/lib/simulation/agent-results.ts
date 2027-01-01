@@ -46,6 +46,8 @@ export interface AgentResults {
   tasks: AgentTaskRow[];
   /** What the tracked prompts behind the tasks are based on. */
   bases?: BasisById;
+  /** The actions made of suggestions so far, by `actionKey`. */
+  made?: Record<string, string>;
 }
 
 /** What a page says; null or absent: not found there. */
@@ -280,6 +282,25 @@ export interface AgentChange {
 /** The changes to suggest: one that brings nothing is none. */
 export const suggestedOf = ({ changes }: Pick<AgentResult, 'changes'>) =>
   (changes ?? []).filter((c) => c.more > 0 || c.together > 0);
+
+/**
+ * What the agents look at and the page doesn't say, though writing it would
+ * bring nothing in the tries: shown as missing, with no effect promised.
+ */
+export const missingOf = ({ changes }: Pick<AgentResult, 'changes'>) =>
+  (changes ?? [])
+    .filter((c) => c.more <= 0 && c.together <= 0)
+    .filter(({ change }) => !['open', 'found', 'name'].includes(change));
+
+/** The key an action made of a suggestion is known by: the same one isn't made twice. */
+export function actionKey(suggestion: string) {
+  const key = `simulation:${suggestion}`;
+  if (key.length <= 180) return key;
+  // A long address: its start, and a number that tells it from the others.
+  let sum = 0;
+  for (const letter of key) sum = (Math.imul(sum, 31) + letter.codePointAt(0)!) >>> 0;
+  return `${key.slice(0, 160)}:${sum}`;
+}
 
 /** What a what-if can try: a change, or the price at the budget. */
 export type TryKey = ChangeKey | 'budget';

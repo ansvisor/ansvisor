@@ -30,6 +30,7 @@ export interface HistoryPage {
   topics: { id: string; name: string }[];
   rows: HistoryRow[];
   next: number | null;
+  bases?: BasisById;
 }
 
 export interface HistoryAsk {

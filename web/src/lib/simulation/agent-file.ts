@@ -3,6 +3,7 @@ import {
   EFFECTS,
   comparedOn,
   sitesToBeOn,
+  missingOf,
   suggestedOf,
   wayOf,
   type AgentResult,
@@ -10,6 +11,7 @@ import {
 } from './agent-results';
 import {
   changePage,
+  changeWords,
   conditionsText,
   factLabel,
   factText,
@@ -116,6 +118,16 @@ export function agentWorkbook(
         why,
         changePage(result, change),
         t(`jobs.effect.${EFFECTS[effect]}`),
+      ];
+    }),
+    ...missingOf(result).map(({ change }): Cell[] => {
+      const { verb, title } = changeWords(t, result, change);
+      return [
+        result.task.text,
+        `${verb}: ${title}`,
+        t('aiAgents.results.suggestions.alone'),
+        changePage(result, change),
+        null,
       ];
     }),
     ...sitesToBeOn(result).map(({ company, times }): Cell[] => [

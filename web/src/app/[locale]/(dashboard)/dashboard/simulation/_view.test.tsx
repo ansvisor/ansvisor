@@ -933,6 +933,15 @@ describe('the simulated prompts', () => {
     expect(text()).toContain('shop.example/trail');
   });
 
+  it('say beside each what it is based on', async () => {
+    const guess = promptBasis('setup', undefined);
+    actions.getSimulationHistory.mockResolvedValue({ ...HISTORY, bases: { p3: guess } });
+    await show({ outcome: results(ROWS) });
+    await press('Results');
+    await press('Simulated');
+    expect(rowButton('Best trail').textContent).toContain(messages.simulation.basis.guess);
+  });
+
   it('are walked through with the arrow keys, the open one coming along', async () => {
     await open();
     await act(async () => rowButton('Best trail').click());
