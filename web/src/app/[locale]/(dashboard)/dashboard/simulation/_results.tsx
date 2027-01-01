@@ -296,7 +296,7 @@ export function ResultsView({
             )}
             {list}
             <div className="@container">
-              <div className="grid items-start gap-4 @4xl:grid-cols-2">
+              <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-2">
                 {headline && <WhyCard summary={headline} />}
                 <FirstSuggestions
                   rows={shown}
