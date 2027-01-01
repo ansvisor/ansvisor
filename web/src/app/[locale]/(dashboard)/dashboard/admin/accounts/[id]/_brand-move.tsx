@@ -240,8 +240,8 @@ export function BrandMoveDialog({
   );
 }
 
-/** Invites the first person of an account nobody is in yet, as its admin. */
-export function InviteAdminCard({ accountId }: { accountId: string }) {
+/** Invites an admin: an account's first person, or one more where staff may (mayInviteAdmin). */
+export function InviteAdminCard({ accountId, empty }: { accountId: string; empty: boolean }) {
   const t = useTranslations('staffAccounts.move');
   const tErrors = useTranslations('staffAccounts.errors');
   const [email, setEmail] = useState('');
@@ -272,7 +272,9 @@ export function InviteAdminCard({ accountId }: { accountId: string }) {
         <CardTitle>{t('inviteTitle')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">{t('inviteBody')}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(empty ? 'inviteBody' : 'inviteMoreBody')}
+        </p>
         <div className="flex max-w-xl flex-wrap gap-2">
           <Input
             type="email"

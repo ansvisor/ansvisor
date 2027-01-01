@@ -2,10 +2,11 @@
 
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
-import { HAND_OVER_DAYS } from '@/lib/hand-over';
+import { HAND_OVER_DAYS, handOverOf } from '@/lib/hand-over';
 import { isChatStaff } from '@/lib/chat/staff';
 import { emailInvitation, inviteEmailRedirect } from '@/lib/invite-send';
 import { insertOrganization } from '@/lib/organization-insert';
+import { readMemberEmails } from '@/lib/member-emails';
 import { isUuid, searchAccounts } from '@/lib/staff-accounts';
 import {
   accountNameOf,
@@ -16,6 +17,7 @@ import {
   type BrandMoveTarget,
   type MoveAnswer,
 } from '@/lib/staff-brand-move';
+import { mayInviteAdmin, type MemberRole } from '@/lib/staff-members';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -143,10 +145,11 @@ async function dropNewAccount(id: string) {
 }
 
 /**
- * Invites the first person of an account that has nobody yet, as its admin.
- * Their own invitations take it from there. Sent again to the same address,
- * a waiting invitation is replaced. `inviteLink` is for staff to pass on when
- * no e-mail went out.
+ * Invites an admin: the first person of an account that has nobody yet, a new
+ * one where no admin is left, or one more in an account a brand was handed
+ * over to (mayInviteAdmin). Any other customer invites their own people. Sent
+ * again to the same address, a waiting invitation is replaced. `inviteLink`
+ * is for staff to pass on when no e-mail went out.
  */
 export async function inviteAccountAdmin(
   organizationId: string,
@@ -161,25 +164,34 @@ export async function inviteAccountAdmin(
 
   const { data: org, error: orgError } = await supabaseAdmin
     .from('organizations')
-    .select('id')
+    .select('id, plan_overrides')
     .eq('id', organizationId)
     .maybeSingle();
   if (orgError) throw new Error(orgError.message);
   if (!org) return refuse('account_not_found');
 
-  const { count, error: countError } = await supabaseAdmin
+  const { data: people, error: peopleError } = await supabaseAdmin
     .from('profiles')
-    .select('id', { count: 'exact', head: true })
+    .select('id, role')
     .eq('organization_id', organizationId);
-  if (countError) throw new Error(countError.message);
-  if ((count ?? 0) > 0) return refuse('has_members');
+  if (peopleError) throw new Error(peopleError.message);
+  const members = (people ?? []).map(({ id, role }) => ({ id, role: role as MemberRole }));
+  if (!mayInviteAdmin(members, handOverOf(org.plan_overrides) !== null)) {
+    return refuse('has_members');
+  }
+  const emails = await readMemberEmails(members.map(({ id }) => id));
+  if ([...emails.values()].some((known) => known.trim().toLowerCase() === email)) {
+    return refuse('already_member');
+  }
 
-  // Only the newest invitation opens an account with nobody in it.
-  const { error: revokeError } = await supabaseAdmin
+  // Only the newest invitation opens an account with nobody in it. With
+  // people in it, theirs stay: just the one to this address is replaced.
+  const waiting = supabaseAdmin
     .from('invitations')
     .update({ status: 'revoked' })
     .eq('organization_id', organizationId)
     .eq('status', 'pending');
+  const { error: revokeError } = await (members.length > 0 ? waiting.eq('email', email) : waiting);
   if (revokeError) throw new Error(revokeError.message);
 
   const token = randomBytes(32).toString('hex');
@@ -200,6 +212,15 @@ export async function inviteAccountAdmin(
     if (error.code === '23505') return refuse('already_invited');
     throw new Error(error.message);
   }
+
+  const { error: logError } = await supabaseAdmin.from('staff_account_changes').insert({
+    organization_id: organizationId,
+    staff_email: staff.email,
+    action: 'member_invited',
+    details: { before: {}, after: { role: 'admin' } },
+  });
+  // The invitation stays; a failed log line is said in the server's log.
+  if (logError) console.error('[staff-brand-move] Could not log the invitation', logError);
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const emailSent = await emailInvitation(

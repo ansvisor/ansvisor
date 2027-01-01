@@ -31873,8 +31873,10 @@
         "busy_jobs": "Si stanno scrivendo prompt o contenuti per questo brand. Riprova quando finisce.",
         "invalid_email": "Inserisci un indirizzo email valido.",
         "already_invited": "C’è già un invito in attesa per questo indirizzo.",
-        "has_members": "In questo account c’è già qualcuno. Sarà questa persona a invitare gli altri."
-      }
+        "has_members": "In questo account c’è già qualcuno. Sarà questa persona a invitare gli altri.",
+        "already_member": "Questa persona è già nell’account."
+      },
+      "inviteMoreBody": "Chi inviti diventa amministratore di questo account, insieme alle persone già presenti."
     },
     "access": {
       "title": "Cosa può fare questo account",
@@ -31953,7 +31955,9 @@
       "pitchDeleted": "Progetto pitch {brand} eliminato",
       "planDefault": "il predefinito del piano",
       "offerChanged": "Piani offerti: {plans}",
-      "offerNone": "Piani offerti rimossi"
+      "offerNone": "Piani offerti rimossi",
+      "memberInvited": "Invitato un amministratore",
+      "memberRemoved": "{person} rimosso dall’account"
     },
     "offer": {
       "title": "Piani che può acquistare",
@@ -31973,6 +31977,24 @@
         "yearlyUsd": "Prezzo annuale anticipato ($)",
         "prompts": "Prompt",
         "brands": "Brand"
+      }
+    },
+    "members": {
+      "title": "Persone",
+      "remove": "Rimuovi",
+      "removeLabel": "Rimuovi {person}",
+      "removeTitle": "Rimuovere {person} da {account}?",
+      "removeBody": "Perde subito l’accesso. Le sue chiavi API, le app collegate e gli inviti che ha mandato smettono di funzionare. Il suo accesso personale non viene eliminato.",
+      "takenOver": "Se qualcun altro è entrato con il suo accesso, chiedi al team di rinnovare anche le chiavi di webhook e integrazioni e di disattivare i link condivisi.",
+      "lastAdmin": "È l’unico amministratore dell’account. Poi invitane uno nuovo da questa pagina.",
+      "companySignIn": "Questo account usa l’accesso aziendale. Rimuovi la persona anche lì, altrimenti può rientrare.",
+      "typePerson": "Scrivi {person} per confermare",
+      "done": "{person} è stato rimosso.",
+      "refused": {
+        "invalid": "Controlla i campi e riprova.",
+        "not_found": "Questa persona non è più in questo account.",
+        "self": "Non puoi rimuovere te stesso qui.",
+        "mismatch": "Il testo non corrisponde."
       }
     }
   },

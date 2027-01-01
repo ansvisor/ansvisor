@@ -12961,6 +12961,14 @@ export type Database = {
         }
         Returns: Json
       }
+      remove_account_member: {
+        Args: {
+          p_organization_id: string
+          p_staff_email: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       read_brand_first_times: {
         Args: { p_brand_id: string }
         Returns: Json

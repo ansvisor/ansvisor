@@ -31867,8 +31867,10 @@
         "busy_jobs": "Dla tej marki powstają prompty lub treści. Spróbuj ponownie, gdy się skończy.",
         "invalid_email": "Podaj prawidłowy adres e-mail.",
         "already_invited": "Na ten adres czeka już zaproszenie.",
-        "has_members": "Na tym koncie już ktoś jest. Ta osoba sama zaprasza innych."
-      }
+        "has_members": "Na tym koncie już ktoś jest. Ta osoba sama zaprasza innych.",
+        "already_member": "Ta osoba jest już na koncie."
+      },
+      "inviteMoreBody": "Zaproszona osoba zostanie administratorem tego konta, obok osób, które już na nim są."
     },
     "access": {
       "title": "Co może robić to konto",
@@ -31947,7 +31949,9 @@
       "pitchDeleted": "Projekt pitch {brand} usunięty",
       "planDefault": "wartość domyślna planu",
       "offerChanged": "Oferowane plany: {plans}",
-      "offerNone": "Usunięto oferowane plany"
+      "offerNone": "Usunięto oferowane plany",
+      "memberInvited": "Zaproszono administratora",
+      "memberRemoved": "Usunięto z konta: {person}"
     },
     "offer": {
       "title": "Plany, które może kupić",
@@ -31967,6 +31971,24 @@
         "yearlyUsd": "Cena roczna płatna z góry ($)",
         "prompts": "Prompty",
         "brands": "Marki"
+      }
+    },
+    "members": {
+      "title": "Osoby",
+      "remove": "Usuń",
+      "removeLabel": "Usuń {person}",
+      "removeTitle": "Usunąć {person} z konta {account}?",
+      "removeBody": "Dostęp kończy się od razu. Klucze API, połączone aplikacje i wysłane przez tę osobę zaproszenia przestają działać. Jej własny login nie zostanie usunięty.",
+      "takenOver": "Jeśli ktoś inny przejął ten login, poproś zespół, aby odnowił też klucze webhooków i integracji oraz wyłączył udostępnione linki.",
+      "lastAdmin": "To jedyny administrator konta. Potem zaproś nowego na tej stronie.",
+      "companySignIn": "To konto używa logowania firmowego. Usuń tę osobę także tam, inaczej może wrócić.",
+      "typePerson": "Wpisz {person}, aby potwierdzić",
+      "done": "Usunięto: {person}.",
+      "refused": {
+        "invalid": "Sprawdź pola i spróbuj ponownie.",
+        "not_found": "Tej osoby nie ma już na tym koncie.",
+        "self": "Nie możesz tu usunąć siebie.",
+        "mismatch": "Tekst się nie zgadza."
       }
     }
   },

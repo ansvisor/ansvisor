@@ -18,6 +18,7 @@ export const BRAND_MOVE_REFUSALS = [
   'invalid_email',
   'already_invited',
   'has_members',
+  'already_member',
 ] as const;
 export type BrandMoveRefusal = (typeof BRAND_MOVE_REFUSALS)[number];
 
