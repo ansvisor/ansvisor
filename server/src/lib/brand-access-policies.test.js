@@ -55,6 +55,8 @@ const SERVER_ONLY = [
   // A brand's Bing Webmaster Tools site and sealed API key (00694): the API only.
   'brand_bing_webmaster',
   'brand_fact_pages',
+  // A brand handed over to another account (00830): written and read by staff's actions.
+  'brand_moves',
   // Pitch projects (00677): one row per pitch started, read and written by the server.
   'brand_pitches',
   // Each brand's last action and signal number (00534).

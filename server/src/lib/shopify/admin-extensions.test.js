@@ -24,6 +24,12 @@ describe('Flow trigger extension', () => {
     expect(toml).toContain('type = "flow_trigger"');
   });
 
+  it('has a description Shopify takes: at most 140 characters', () => {
+    const description = /^description = "([^"]+)"/m.exec(toml)?.[1];
+    expect(description).toBeTruthy();
+    expect(description.length).toBeLessThanOrEqual(140);
+  });
+
   it('lists every field of the payload, and the product as a reference', () => {
     const keys = [...toml.matchAll(/^\s*key = "([^"]+)"/gm)].map((m) => m[1]);
     const payload = dropPayload(
@@ -47,6 +53,29 @@ describe('Readiness block extension', () => {
     expect(read('product-readiness/shopify.extension.toml')).toContain(
       'target = "admin.product-details.block.render"',
     );
+  });
+
+  it('declares what its source is built with', () => {
+    const { dependencies } = JSON.parse(read('product-readiness/package.json'));
+    expect(Object.keys(dependencies).sort()).toEqual([
+      '@preact/signals',
+      '@shopify/ui-extensions',
+      'preact',
+    ]);
+    const { compilerOptions } = JSON.parse(read('product-readiness/tsconfig.json'));
+    expect(compilerOptions).toMatchObject({ jsx: 'react-jsx', jsxImportSource: 'preact' });
+  });
+
+  it('has every word the block asks for', () => {
+    const source = read('product-readiness/src/BlockExtension.jsx');
+    const keys = [...source.matchAll(/\bt\(\s*"([^"]+)"/g)].map((m) => m[1]);
+    expect(keys.length).toBeGreaterThan(5);
+    for (const key of keys) {
+      expect(
+        key.split('.').reduce((words, part) => words?.[part], locale),
+        key,
+      ).toBeTruthy();
+    }
   });
 
   it('has a title and a fix for every check', () => {

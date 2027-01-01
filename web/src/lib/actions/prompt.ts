@@ -79,6 +79,8 @@ import {
   type StoredPromptSummaryColumns,
 } from '@/lib/prompt-summaries';
 import { rowsFromColumns, type ColumnRows } from '@/lib/column-rows';
+import { accountTrialOf } from '@/lib/account-trial';
+import { TRIAL_RIGHT, trialPromptRoom } from '@/lib/account-trial-room';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
   CHANGED_PROMPT,
@@ -216,7 +218,9 @@ export type PromptErrorCode =
   // More runs a day than the workspace may have (00638).
   | 'daily_runs_not_allowed'
   // Weekly tracking on a workspace without it (00659).
-  | 'weekly_not_allowed';
+  | 'weekly_not_allowed'
+  // A trial's right that is used up (lib/account-trial.ts).
+  | 'trial_right';
 
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
@@ -356,13 +360,14 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
     supabase,
     input.brandId,
   );
+  const orgPlan = await getOrgPlan(orgId);
+  // Saving a set replaces the brand's prompts: never in a trial given by hand,
+  // whose brand came with its study.
+  if (accountTrialOf(orgPlan.limits)) {
+    return { error: "A trial's prompts can't be replaced.", code: TRIAL_RIGHT };
+  }
   // A pitch project (00677) is measured against its own allowance instead.
-  const { plan, usage } = await brandPromptRoom(
-    supabase,
-    await getOrgPlan(orgId),
-    orgId,
-    input.brandId,
-  );
+  const { plan, usage } = await brandPromptRoom(supabase, orgPlan, orgId, input.brandId);
 
   // Count existing active locations for this org, excluding this brand's own
   // (its whole set is replaced below, so a re-save doesn't compete with
@@ -1202,6 +1207,9 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     ps.brand_id as string,
   );
   const orgPlan = await getOrgPlan(orgId);
+  if ((await trialPromptRoom(orgPlan.limits, orgId)) === 0) {
+    return { error: "This trial's prompts are all added.", code: TRIAL_RIGHT };
+  }
 
   // A new prompt starts at exactly one location (the brand's region), so the
   // change adds one to the org's tracked-location total (#691), counted

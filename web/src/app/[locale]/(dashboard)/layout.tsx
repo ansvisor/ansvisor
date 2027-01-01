@@ -48,9 +48,9 @@ import { AppModeRecorder } from '@/components/layout/app-mode-recorder';
 import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-apps-dialog';
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
-import { getPlan, hasFeature, isCloud, toPlanId } from '@/config/plans';
+import { getPlan, hasFeature, isCloud, toPlanId, isSubscriptionActive } from '@/config/plans';
 import { logSignInOnce, sessionToken } from '@/lib/activity-log/sign-in';
-import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
+import { evaluateSubscriptionAccess, hadPlan } from '@/lib/billing/subscription-access';
 import {
   isSetupDeferred,
   isSetupDeferredValue,
@@ -63,12 +63,19 @@ import { UpgradeDialogProvider } from '@/components/providers/upgrade-dialog-pro
 import { DemoBrandProvider } from '@/components/providers/demo-brand-provider';
 import { ReadOnlyBanner } from '@/components/billing/read-only-banner';
 import { DemoBanner } from '@/components/billing/demo-banner';
+import { HandedOverTrialBanner } from '@/components/billing/handed-over-trial-banner';
 import { NoCardTrialBanner } from '@/components/billing/no-card-trial-banner';
 import { PlanEndsBanner } from '@/components/billing/plan-ends-banner';
 import { PausedBrandBanner } from '@/components/layout/paused-brand-banner';
 import { PitchBrandBanner } from '@/components/layout/pitch-brand-banner';
 import { PickEmailsCard } from '@/components/layout/pick-emails-card';
+import { AccountClosed } from '@/components/billing/account-closed';
+import { handOverOf } from '@/lib/hand-over';
+import { boughtOfferOf, planOfferOf } from '@/lib/plan-offer';
+import { settleHandOver } from '@/lib/hand-over-settle';
 import { TrackingStoppedGate } from '@/components/billing/tracking-stopped';
+import { TrialFiles } from '@/components/providers/trial-files';
+import { accountTrialOf } from '@/lib/account-trial';
 import { BrandFreshnessProvider } from '@/components/providers/brand-freshness-provider';
 import { planEndOf } from '@/lib/billing/tracking-stopped';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
@@ -161,14 +168,14 @@ async function lapsedPlan(
 ): Promise<boolean> {
   const { data, error } = await supabase
     .from('organizations')
-    .select('subscription_status, stripe_subscription_id')
+    .select('subscription_status, stripe_subscription_id, staff_stopped_at')
     .eq('id', organizationId)
     .single();
   if (error || !data) return false;
   return planLapsed({
     cloud: true,
     subscriptionStatus: data.subscription_status as string | null,
-    everSubscribed: Boolean(data.stripe_subscription_id),
+    everSubscribed: hadPlan(data),
   });
 }
 
@@ -263,7 +270,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const menuLayoutRead = readMenuLayout(supabase, user.id);
 
   const [
-    { data: org, error: orgError },
+    { data: orgRow, error: orgError },
     brands,
     roleHidden,
     chatPrefsRead,
@@ -276,7 +283,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supabase
       .from('organizations')
       .select(
-        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan, no_card_trial_extended_at, contract_plan',
+        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, staff_stopped_at, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan, no_card_trial_extended_at, contract_plan',
       )
       .eq('id', profile.organization_id)
       .single(),
@@ -313,6 +320,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
     // The composer's / menu; a failed read gives the built-in skills.
     skillMenuFor(profile.organization_id, user.id),
   ]);
+  // A handed-over account's trial: its days start with the customer's first
+  // visit, and end here once they are over (lib/hand-over-settle.ts).
+  const settled =
+    isCloud() && !staff ? await settleHandOver(profile.organization_id, orgRow) : null;
+  const org = orgRow && settled ? { ...orgRow, ...settled } : orgRow;
+  const handOver = isCloud() && org?.plan === 'enterprise' ? handOverOf(org.plan_overrides) : null;
+  // Kept closed by staff: nothing of it opens, whoever comes.
+  if (handOver?.access === 'closed' && !isSubscriptionActive(org?.subscription_status as string)) {
+    return <AccountClosed name={(org?.name as string | null) ?? null} />;
+  }
   // Onboarding not finished opens the dashboard only while its admin has put
   // setup off with a plan active, or read-only once the plan lapsed after a
   // subscription; an organization that couldn't be read, never.
@@ -325,7 +342,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       orgError ||
       !(
         isSetupDeferred({ ...orgFacts, role, deferred }) ||
-        planLapsed({ ...orgFacts, everSubscribed: Boolean(org?.stripe_subscription_id) })
+        planLapsed({ ...orgFacts, everSubscribed: hadPlan(org) })
       )
     ) {
       redirect('/dashboard/onboarding');
@@ -369,7 +386,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       profile.organization_id,
       role,
       subscriptionStatus,
-      Boolean(org?.stripe_subscription_id),
+      hadPlan(org),
       { hasDemoBrand: demoBrand !== null },
     );
     if (access.state === 'choose_plan') {
@@ -524,7 +541,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
         }
         // Once the plan isn't active: a trial that ended unpaid, or the plan, and when.
         planEnd={subscriptionActive ? null : planEndOf(org)}
+        handOver={handOver && { access: handOver.access, until: handOver.until }}
+        // The plans staff offer it, the only ones it sees, and the one it bought.
+        offer={planOfferOf(org?.plan_overrides)}
+        boughtOffer={boughtOfferOf(org?.plan_overrides)}
       >
+        {planId === 'enterprise' && accountTrialOf(org?.plan_overrides)?.filesClosed && (
+          <TrialFiles />
+        )}
         <RoleProvider role={role}>
           {/* Which platforms, before any new prompt is tracked (owner, 2026-12-23). */}
           <PlatformConfirmProvider>
@@ -541,7 +565,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                         ? { id: demoBrand.id, hidden: Boolean(demoBrand.demoHiddenAt) }
                         : null
                     }
-                    everSubscribed={Boolean(org?.stripe_subscription_id)}
+                    everSubscribed={hadPlan(org)}
                   >
                     <UpgradeDialogProvider
                       adminName={adminName}
@@ -603,6 +627,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                     <ReadOnlyBanner />
                                     <PlanEndsBanner />
                                     <NoCardTrialBanner />
+                                    <HandedOverTrialBanner />
                                     <DemoBanner />
                                     <PausedBrandBanner />
                                     <PitchBrandBanner />

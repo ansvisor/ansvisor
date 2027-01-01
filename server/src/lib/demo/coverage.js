@@ -109,6 +109,8 @@ export const SKIPPED = {
     'A customer simulation’s refreshes (00813), in development: none runs for the demo brand yet.',
   simulation_predictions:
     'What a customer simulation predicted (00813), in development: none runs for the demo brand yet.',
+  brand_moves:
+    'Brands staff handed over to another account (00830): the demo brand is refused, so it is never one.',
   trash_items:
     'Trash (00797): prompts, topics and content deleted in the last 30 days; the demo brand’s own can’t be deleted, so it holds none.',
   prompt_table_views:

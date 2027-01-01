@@ -26,6 +26,7 @@ import {
 } from '@/lib/chat/activity-view';
 import type { ToolArea } from '@/lib/chat/registry/define-tool';
 import { cn } from '@/lib/utils';
+import { saveBlob } from '@/lib/download';
 import { ClassBadge } from './class-badge';
 
 const SELECT =
@@ -137,12 +138,10 @@ export function ActivityLogView({ areas }: { areas: ToolArea[] }) {
         toast.error(t('exportFailed'));
         return;
       }
-      const url = URL.createObjectURL(new Blob([result.csv], { type: 'text/csv;charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `chat-activity-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      saveBlob(
+        new Blob([result.csv], { type: 'text/csv;charset=utf-8' }),
+        `chat-activity-${new Date().toISOString().slice(0, 10)}.csv`,
+      );
       toast.success(t('exported'));
     } finally {
       setExporting(false);

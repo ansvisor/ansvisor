@@ -12,6 +12,7 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import { SourceAddress } from '@/components/citations/source-address';
 import type {
   CitationsFilters,
   CitationYoutube,
@@ -178,7 +179,7 @@ function VideoRow({
               </div>
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
                 {video.own && <OursBadge reason={video.own} />}
-                <span className="font-mono">{video.videoId}</span>
+                <SourceAddress url={video.url} />
                 {video.isShort && (
                   <Badge variant="outline" className="text-[10px]">
                     {t('short')}
@@ -266,15 +267,18 @@ function PagesTable({ pages }: { pages: OwnedYoutubePage[] }) {
         {pages.map((page) => (
           <TableRow key={page.url}>
             <TableCell>
-              <a
-                href={page.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="block max-w-[420px] truncate text-sm hover:underline"
-                title={page.url}
-              >
-                {page.title || pageLabel(page.url)}
-              </a>
+              <div className="flex max-w-[420px] flex-col">
+                <a
+                  href={page.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="truncate text-sm hover:underline"
+                  title={page.url}
+                >
+                  {page.title || pageLabel(page.url)}
+                </a>
+                {page.title && <SourceAddress url={page.url} className="self-start max-w-full" />}
+              </div>
             </TableCell>
             <TableCell className="text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">

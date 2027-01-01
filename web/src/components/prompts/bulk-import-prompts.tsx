@@ -811,6 +811,7 @@ export function BulkImportPrompts({
       {!fromTool && (
         <button
           type="button"
+          data-own-file
           onClick={() => downloadCsv('prompts-template.csv', toCsv(TEMPLATE_ROWS, FILE_HEADERS))}
           className={linkClass}
         >
@@ -1083,6 +1084,7 @@ export function BulkImportPrompts({
               {overRows.length > 0 && (
                 <button
                   type="button"
+                  data-own-file
                   onClick={() =>
                     downloadCsv(
                       'prompts-not-imported.csv',
@@ -1098,6 +1100,7 @@ export function BulkImportPrompts({
               {errorRows.length > 0 && (
                 <button
                   type="button"
+                  data-own-file
                   onClick={() =>
                     downloadCsv(
                       'prompts-errors.csv',
