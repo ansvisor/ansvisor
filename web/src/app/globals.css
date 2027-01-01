@@ -74,6 +74,8 @@
   --secondary-foreground: #1c1a17;
   --muted: #f2efe9;
   --muted-foreground: #6e685e;
+  /* .select-arrow's, in the muted text's colour: an image can't read a token. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e685e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --accent: #f2efe9;
   --accent-foreground: #1c1a17;
   --destructive: oklch(0.58 0.22 27);
@@ -154,6 +156,7 @@
   --secondary-foreground: #f4f1ea;
   --muted: #262420;
   --muted-foreground: #a8a196;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8a196' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --accent: #2e2b26;
   --accent-foreground: #f4f1ea;
   --destructive: oklch(0.704 0.191 22.216);
@@ -266,6 +269,25 @@
   @supports not selector(::-webkit-scrollbar) {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
+  }
+}
+
+/* A native select's arrow, 12px in from the border: the browser draws its own
+   against it. Long text stops before the arrow, which is on the left in
+   right-to-left languages. Only a select takes it, so a class shared with
+   buttons and inputs can hold it; `select` also puts it over their px-*. */
+@utility select-arrow {
+  &:is(select) {
+    appearance: none;
+    padding-inline-end: 30px;
+    background-image: var(--select-arrow);
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 12px 12px;
+    text-overflow: ellipsis;
+  }
+  &:is(select):dir(rtl) {
+    background-position: left 12px center;
   }
 }
 

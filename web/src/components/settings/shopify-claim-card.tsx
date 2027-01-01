@@ -139,7 +139,7 @@ export function ShopifyClaimCard() {
                 <Label htmlFor="shopify-claim-brand">{t('brand')}</Label>
                 <select
                   id="shopify-claim-brand"
-                  className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  className="select-arrow h-9 w-full rounded-md border bg-background px-3 text-sm"
                   value={picked}
                   onChange={(e) => setBrandId(e.target.value)}
                 >

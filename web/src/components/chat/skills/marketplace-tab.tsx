@@ -250,7 +250,7 @@ export function MarketplaceTab() {
             value={sort}
             data-action="skills.library.sort"
             onChange={(e) => setSort(e.target.value === 'installs' ? 'installs' : 'stars')}
-            className="h-8 rounded-[8px] border bg-card px-2 text-[12.5px] text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="select-arrow h-8 rounded-[8px] border bg-card px-2 text-[12.5px] text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <option value="stars">{t('sort.stars')}</option>
             <option value="installs">{t('sort.installs')}</option>

@@ -323,7 +323,7 @@ export function ColumnsPanel({
                 aria-label={t('metric')}
                 value={newMetric}
                 onChange={(e) => setNewMetric(e.target.value as LocationMetric)}
-                className="h-8 flex-1 rounded-md border bg-background px-2 text-xs"
+                className="select-arrow h-8 flex-1 rounded-md border bg-background px-2 text-xs"
               >
                 {LOCATION_METRICS.map((m) => (
                   <option key={m} value={m}>
@@ -335,7 +335,7 @@ export function ColumnsPanel({
                 aria-label={t('location')}
                 value={region}
                 onChange={(e) => setNewRegion(e.target.value)}
-                className="h-8 flex-1 rounded-md border bg-background px-2 text-xs"
+                className="select-arrow h-8 flex-1 rounded-md border bg-background px-2 text-xs"
               >
                 {locations.map((r) => (
                   <option key={r} value={r}>

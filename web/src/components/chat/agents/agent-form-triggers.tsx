@@ -48,7 +48,7 @@ export const OPT_OFF =
   'cursor-not-allowed bg-muted/50 hover:border-border [&_b]:text-muted-foreground';
 /** The mockup's `.tok`: a token in the rule box. */
 export const TOK =
-  'inline-flex h-7 max-w-full items-center gap-1 rounded-lg border bg-card px-2 text-[12.5px] text-foreground outline-none hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive';
+  'select-arrow inline-flex h-7 max-w-full items-center gap-1 rounded-lg border bg-card px-2 text-[12.5px] text-foreground outline-none hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive';
 const KW = 'w-11 shrink-0 font-mono text-[11px] font-semibold text-muted-foreground';
 const ROW = 'flex flex-wrap items-center gap-2';
 export const BOX =
