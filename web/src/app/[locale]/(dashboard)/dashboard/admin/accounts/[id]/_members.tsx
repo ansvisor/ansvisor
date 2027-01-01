@@ -16,28 +16,55 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRouter } from '@/i18n/navigation';
-import { removeAccountMember } from '@/lib/actions/staff-members';
-import { memberLabel, namesMember, type AccountMember } from '@/lib/staff-members';
+import { cancelAccountInvitation, removeAccountMember } from '@/lib/actions/staff-members';
+import {
+  memberLabel,
+  namesMember,
+  type AccountMember,
+  type WaitingInvitation,
+} from '@/lib/staff-members';
 
 /**
  * The people in an account, on its staff page (00837), each with Remove: for
- * one who left the company or whose login was taken over.
+ * one who left the company or whose login was taken over. Invitations nobody
+ * has accepted yet follow, each with Cancel.
  */
 export function MembersCard({
   accountId,
   accountName,
   members,
+  invitations,
   companySignIn,
 }: {
   accountId: string;
   accountName: string;
   members: AccountMember[];
+  invitations: WaitingInvitation[];
   /** It has a company sign-in (SSO), which lets its people back in. */
   companySignIn: boolean;
 }) {
   const t = useTranslations('staffAccounts.members');
   const tRole = useTranslations('settings');
+  const tErrors = useTranslations('staffAccounts.errors');
+  const router = useRouter();
   const [removing, setRemoving] = useState<AccountMember | null>(null);
+  const [canceling, setCanceling] = useState<string | null>(null);
+
+  async function cancel({ id, email }: WaitingInvitation) {
+    setCanceling(id);
+    try {
+      if (await cancelAccountInvitation(accountId, id)) {
+        toast.success(t('inviteCanceled', { person: email }));
+      } else {
+        toast.error(t('inviteGone'));
+      }
+      router.refresh();
+    } catch (err) {
+      toast.error(tErrors('failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setCanceling(null);
+    }
+  }
 
   return (
     <Card data-slot="staff-members">
@@ -72,6 +99,34 @@ export function MembersCard({
                 onClick={() => setRemoving(member)}
               >
                 {t('remove')}
+              </Button>
+            </li>
+          ))}
+          {invitations.map((invitation) => (
+            <li
+              key={invitation.id}
+              data-invitation-id={invitation.id}
+              className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm text-muted-foreground" title={invitation.email}>
+                  {invitation.email}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {[t('waiting'), tRole(`team_role_${invitation.role}`)].join(' · ')}
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                disabled={canceling !== null}
+                aria-label={t('cancelInviteLabel', { person: invitation.email })}
+                data-action="staff-invitation.cancel"
+                onClick={() => void cancel(invitation)}
+              >
+                {t('cancelInvite')}
               </Button>
             </li>
           ))}

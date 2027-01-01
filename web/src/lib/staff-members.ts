@@ -13,6 +13,13 @@ export interface AccountMember {
   role: MemberRole;
 }
 
+/** An invitation nobody has accepted yet. */
+export interface WaitingInvitation {
+  id: string;
+  email: string;
+  role: MemberRole;
+}
+
 /** `self`: staff can't take themself out of their own account here. */
 export type MemberRemovalRefusal = 'invalid' | 'not_found' | 'self' | 'mismatch';
 export type MemberRemovalResult = { ok: true } | { ok: false; reason: MemberRemovalRefusal };

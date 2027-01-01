@@ -31965,6 +31965,11 @@
       "companySignIn": "이 계정은 회사 로그인을 사용합니다. 그곳에서도 제거하지 않으면 다시 들어올 수 있습니다.",
       "typePerson": "확인하려면 {person}을(를) 입력하세요",
       "done": "{person}을(를) 제거했습니다.",
+      "waiting": "초대 대기 중",
+      "cancelInvite": "취소",
+      "cancelInviteLabel": "{person} 초대 취소",
+      "inviteCanceled": "{person} 초대를 취소했습니다.",
+      "inviteGone": "이 초대는 더 이상 대기 중이 아닙니다.",
       "refused": {
         "invalid": "입력란을 확인하고 다시 시도하세요.",
         "not_found": "이 사람은 더 이상 이 계정에 없습니다.",

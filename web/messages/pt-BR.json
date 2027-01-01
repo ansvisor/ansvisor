@@ -31992,6 +31992,11 @@
       "companySignIn": "Esta conta usa login corporativo. Remova a pessoa também por lá, ou ela pode voltar.",
       "typePerson": "Digite {person} para confirmar",
       "done": "{person} foi removido(a).",
+      "waiting": "Convite pendente",
+      "cancelInvite": "Cancelar",
+      "cancelInviteLabel": "Cancelar o convite para {person}",
+      "inviteCanceled": "O convite para {person} foi cancelado.",
+      "inviteGone": "Este convite não está mais pendente.",
       "refused": {
         "invalid": "Confira os campos e tente de novo.",
         "not_found": "Esta pessoa não está mais nesta conta.",

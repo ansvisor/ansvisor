@@ -31975,6 +31975,11 @@
       "companySignIn": "يستخدم هذا الحساب تسجيل دخول الشركة. أزل الشخص من هناك أيضًا، وإلا أمكنه الدخول مجددًا.",
       "typePerson": "اكتب {person} للتأكيد",
       "done": "تمت إزالة {person}.",
+      "waiting": "دعوة معلّقة",
+      "cancelInvite": "إلغاء",
+      "cancelInviteLabel": "إلغاء دعوة {person}",
+      "inviteCanceled": "أُلغيت دعوة {person}.",
+      "inviteGone": "لم تعد هذه الدعوة معلّقة.",
       "refused": {
         "invalid": "تحقق من الحقول وحاول مرة أخرى.",
         "not_found": "لم يعد هذا الشخص في هذا الحساب.",

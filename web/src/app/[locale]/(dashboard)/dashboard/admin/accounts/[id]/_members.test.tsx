@@ -7,8 +7,11 @@ import messages from '../../../../../../../../messages/en.json';
 
 /** The people in an account on its staff page (00837), and taking one out. */
 
-const mocks = vi.hoisted(() => ({ remove: vi.fn(), refresh: vi.fn() }));
-vi.mock('@/lib/actions/staff-members', () => ({ removeAccountMember: mocks.remove }));
+const mocks = vi.hoisted(() => ({ remove: vi.fn(), cancel: vi.fn(), refresh: vi.fn() }));
+vi.mock('@/lib/actions/staff-members', () => ({
+  cancelAccountInvitation: mocks.cancel,
+  removeAccountMember: mocks.remove,
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 
@@ -31,6 +34,7 @@ const render = (members: AccountMember[], companySignIn = false) =>
           accountId="org"
           accountName="Northwind"
           members={members}
+          invitations={[{ id: 'i1', email: 'cy@customer.example', role: 'admin' }]}
           companySignIn={companySignIn}
         />
       </NextIntlClientProvider>,
@@ -78,4 +82,13 @@ it('warns about the last admin and company sign-in, and shows a refusal', async 
   type('ada@customer.example');
   await press('[data-action="staff-member.remove-confirm"]');
   expect(get('[role="alert"]')!.textContent).toContain('yourself');
+});
+
+it('lists an invitation nobody accepted, and cancels it', async () => {
+  mocks.cancel.mockResolvedValue(true);
+  render([ADA]);
+  expect(get('[data-invitation-id="i1"]')!.textContent).toContain('cy@customer.example');
+  await press('[data-action="staff-invitation.cancel"]');
+  expect(mocks.cancel).toHaveBeenCalledWith('org', 'i1');
+  expect(mocks.refresh).toHaveBeenCalled();
 });

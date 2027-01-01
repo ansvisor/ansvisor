@@ -31983,6 +31983,11 @@
       "companySignIn": "このアカウントは会社のサインインを使用しています。そちらからも削除しないと、再び入ることができます。",
       "typePerson": "確認のため{person}と入力してください",
       "done": "{person}を削除しました。",
+      "waiting": "招待の承諾待ち",
+      "cancelInvite": "取り消す",
+      "cancelInviteLabel": "{person}への招待を取り消す",
+      "inviteCanceled": "{person}への招待を取り消しました。",
+      "inviteGone": "この招待はすでに保留中ではありません。",
       "refused": {
         "invalid": "入力内容を確認して、もう一度お試しください。",
         "not_found": "この方はすでにこのアカウントにいません。",

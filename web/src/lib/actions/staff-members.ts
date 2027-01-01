@@ -9,6 +9,16 @@ import { namesMember, type MemberRemovalResult } from '@/lib/staff-members';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
+/** The staff member; anyone else is told nothing is there. */
+async function staffUser() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || !isChatStaff(user)) throw new Error('Not found');
+  return user;
+}
+
 /**
  * Takes a person out of an account from its staff page, whichever account it
  * is: they left the company, or someone else got into their login. At once
@@ -22,11 +32,7 @@ export async function removeAccountMember(
   userId: string,
   confirm: string,
 ): Promise<MemberRemovalResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || !isChatStaff(user)) throw new Error('Not found');
+  const user = await staffUser();
   if (!isUuid(organizationId) || !isUuid(userId)) return { ok: false, reason: 'invalid' };
   if (userId === user.id) return { ok: false, reason: 'self' };
 
@@ -62,4 +68,36 @@ export async function removeAccountMember(
   revalidatePath(`/dashboard/admin/accounts/${organizationId}`);
   revalidatePath('/dashboard/admin/accounts');
   return { ok: true };
+}
+
+/**
+ * Cancels an invitation nobody has accepted yet, from the account's staff
+ * page: one sent to a wrong address, say. Its link stops working at once.
+ * Answers false when it isn't waiting in that account any more. Staff only.
+ */
+export async function cancelAccountInvitation(
+  organizationId: string,
+  invitationId: string,
+): Promise<boolean> {
+  await staffUser();
+  if (!isUuid(organizationId) || !isUuid(invitationId)) return false;
+  const { data, error } = await supabaseAdmin
+    .from('invitations')
+    .update({ status: 'revoked' })
+    .eq('id', invitationId)
+    .eq('organization_id', organizationId)
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  revalidatePath(`/dashboard/admin/accounts/${organizationId}`);
+  if (!data) return false;
+  await recordActivity({
+    organizationId,
+    actorId: null,
+    action: 'team.invite_revoked',
+    target: { type: 'invitation', id: invitationId },
+    details: { byAnsvisor: true },
+  });
+  return true;
 }

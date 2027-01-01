@@ -31988,6 +31988,11 @@
       "companySignIn": "Esta cuenta usa el inicio de sesión de la empresa. Quítela también allí o podrá volver a entrar.",
       "typePerson": "Escriba {person} para confirmar",
       "done": "Se quitó a {person}.",
+      "waiting": "Invitación pendiente",
+      "cancelInvite": "Cancelar",
+      "cancelInviteLabel": "Cancelar la invitación a {person}",
+      "inviteCanceled": "Se canceló la invitación a {person}.",
+      "inviteGone": "Esta invitación ya no está pendiente.",
       "refused": {
         "invalid": "Revise los campos e inténtelo de nuevo.",
         "not_found": "Esta persona ya no está en esta cuenta.",

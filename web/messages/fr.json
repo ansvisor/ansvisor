@@ -31994,6 +31994,11 @@
       "companySignIn": "Ce compte utilise la connexion d’entreprise. Retirez-y aussi cette personne, sinon elle pourra revenir.",
       "typePerson": "Saisissez {person} pour confirmer",
       "done": "{person} a été retiré(e).",
+      "waiting": "Invitation en attente",
+      "cancelInvite": "Annuler",
+      "cancelInviteLabel": "Annuler l’invitation de {person}",
+      "inviteCanceled": "L’invitation de {person} a été annulée.",
+      "inviteGone": "Cette invitation n’est plus en attente.",
       "refused": {
         "invalid": "Vérifiez les champs et réessayez.",
         "not_found": "Cette personne n’est plus dans ce compte.",

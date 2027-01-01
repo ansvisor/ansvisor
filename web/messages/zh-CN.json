@@ -31938,6 +31938,11 @@
       "companySignIn": "此账户使用公司登录。请在那里也移除此人，否则对方可以再次进入。",
       "typePerson": "输入 {person} 以确认",
       "done": "已移除 {person}。",
+      "waiting": "邀请待接受",
+      "cancelInvite": "取消",
+      "cancelInviteLabel": "取消发给 {person} 的邀请",
+      "inviteCanceled": "已取消发给 {person} 的邀请。",
+      "inviteGone": "此邀请已不在等待中。",
       "refused": {
         "invalid": "请检查各字段后重试。",
         "not_found": "此人已不在该账户中。",

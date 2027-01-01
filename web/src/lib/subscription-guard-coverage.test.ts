@@ -145,6 +145,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff account page (00837): staff take a person out of an account.
   'staff-members.ts:removeAccountMember':
     'Ansvisor staff only (STAFF_EMAILS): takes back a person’s access, never gives it; nothing that runs or costs',
+  'staff-members.ts:cancelAccountInvitation':
+    'Ansvisor staff only (STAFF_EMAILS): cancels an invitation nobody accepted; nothing that runs or costs',
   // The staff account page (00677): staff extend, end or delete a workspace's pitch project.
   'staff-pitch-projects.ts:extendPitchProject':
     'Ansvisor staff only (STAFF_EMAILS): gives a pitch project its one extension; columns the client may not write',

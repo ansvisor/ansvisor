@@ -31967,6 +31967,11 @@
       "companySignIn": "This account uses company sign-in. Remove them there too, or they can come back in.",
       "typePerson": "Type {person} to confirm",
       "done": "{person} was removed.",
+      "waiting": "Invitation waiting",
+      "cancelInvite": "Cancel",
+      "cancelInviteLabel": "Cancel the invitation to {person}",
+      "inviteCanceled": "The invitation to {person} was canceled.",
+      "inviteGone": "This invitation isn’t waiting any more.",
       "refused": {
         "invalid": "Check the fields and try again.",
         "not_found": "This person isn’t in this account any more.",
