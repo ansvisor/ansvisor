@@ -28,7 +28,15 @@ import {
   type Numbers,
 } from '@/lib/simulation/agent-words';
 import { cn } from '@/lib/utils';
-import { Line, ResultCard, TableOrList, WHO_COLORS, WholeBar } from './_result-parts';
+import {
+  Line,
+  Name,
+  ResultCard,
+  TableOrList,
+  WHO_COLORS,
+  WholeBar,
+  shortName,
+} from './_result-parts';
 
 const STUDY = 'https://arxiv.org/html/2606.10907v2';
 /** Of 1,000 readers, how many more did it than without the answer (STUDY). */
@@ -153,11 +161,10 @@ export function NamesCard({ result }: { result: AgentResult }) {
               key={company.id}
               className="grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-x-3 gap-y-1 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_3rem]"
             >
-              <span className="col-span-2 break-words @md:col-span-1">
-                <bdi className={cn(company.own && 'font-medium')}>{nameOf(company)}</bdi>
+              <span className="col-span-2 flex min-w-0 items-baseline gap-1 @md:col-span-1">
+                <Name className={cn(company.own && 'font-medium')}>{nameOf(company)}</Name>
                 {!company.own && (
-                  <span className="text-[13px] text-muted-foreground">
-                    {' '}
+                  <span className="shrink-0 text-[13px] text-muted-foreground">
                     · {t(`types.${company.type}`)}
                   </span>
                 )}
@@ -393,17 +400,7 @@ export function FactsCard({ result }: { result: AgentResult }) {
                     scope="col"
                     className="px-2 py-2 text-start font-medium break-words"
                   >
-                    <bdi>
-                      {/* An address breaks before a dot, not inside a word. */}
-                      {nameOf(c)
-                        .split(/(?=\.)/)
-                        .map((part, i) => (
-                          <Fragment key={i}>
-                            {i > 0 && <wbr />}
-                            {part}
-                          </Fragment>
-                        ))}
-                    </bdi>
+                    <Name>{nameOf(c)}</Name>
                   </th>
                 ))}
               </tr>
@@ -431,8 +428,8 @@ export function FactsCard({ result }: { result: AgentResult }) {
           <ul className="space-y-5">
             {companies.map((c) => (
               <li key={c.id} className="space-y-1.5">
-                <h3 className="font-medium break-words">
-                  <bdi>{nameOf(c)}</bdi>
+                <h3 className="font-medium">
+                  <Name>{nameOf(c)}</Name>
                 </h3>
                 {facts.map((fact) => (
                   <Line key={fact} label={label(fact)}>
@@ -479,7 +476,12 @@ export function TasksCard({
                   ? [
                       t(`${task.kind}.own`, { count: task.chosen, tries: task.tries }),
                       ...(task.rival
-                        ? [t('all.rival', { name: task.rival.name, count: task.rival.chosen })]
+                        ? [
+                            t('all.rival', {
+                              name: shortName(task.rival.name),
+                              count: task.rival.chosen,
+                            }),
+                          ]
                         : []),
                     ].join(' · ')
                   : noResultText(tSim, task.reason)}

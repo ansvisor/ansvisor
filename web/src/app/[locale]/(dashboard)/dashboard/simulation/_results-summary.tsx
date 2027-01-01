@@ -5,7 +5,7 @@ import { InfoTip } from '@/components/settings/info-tip';
 import type { StageSummary } from '@/lib/simulation/results';
 import { headlineText, readByText, wordedReason } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
-import { ResultCard, ShareBars, WHO_COLORS, WholeBar } from './_result-parts';
+import { Name, ResultCard, ShareBars, WHO_COLORS, WholeBar } from './_result-parts';
 
 /** Whom the agents of a stage ended up with, in counts of decisions. */
 export function WhoCard({ summary }: { summary: StageSummary }) {
@@ -62,14 +62,11 @@ export function WhoCard({ summary }: { summary: StageSummary }) {
                   key={part.id}
                   className="grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-3 gap-y-1 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4rem]"
                 >
-                  <span
-                    className={cn(
-                      'col-span-2 break-words @md:col-span-1',
-                      part.id === 'own' && 'font-medium',
-                    )}
+                  <Name
+                    className={cn('col-span-2 @md:col-span-1', part.id === 'own' && 'font-medium')}
                   >
-                    <bdi>{part.label}</bdi>
-                  </span>
+                    {part.label}
+                  </Name>
                   <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-muted">
                     <span
                       className={cn('block h-full rounded-full', part.color)}
