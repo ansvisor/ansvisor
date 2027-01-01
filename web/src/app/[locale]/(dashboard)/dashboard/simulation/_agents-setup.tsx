@@ -6,7 +6,12 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { isCloud } from '@/config/plans';
 import { Link } from '@/i18n/navigation';
-import { startAgents, wordAgentTasks, type AgentFailure } from '@/lib/actions/simulation-agents';
+import {
+  getTaskKind,
+  startAgents,
+  wordAgentTasks,
+  type AgentFailure,
+} from '@/lib/actions/simulation-agents';
 import { isStopped } from '@/lib/simulation/access';
 import {
   TRIES,
@@ -64,7 +69,9 @@ export function AgentSetupForm({
   /** Those sent to be worded: asked once, also while an answer is on its way. */
   const [sent, setSent] = useState<ReadonlySet<string>>(() => new Set());
   const [edited, setEdited] = useState<ReadonlyMap<string, string>>(() => new Map());
-  const [aim, setAim] = useState<Aim>('find');
+  /** How far, once the person says it; until then a task written by hand has a guess. */
+  const [said, setSaid] = useState<Aim | null>(null);
+  const [guess, setGuess] = useState<Aim>('find');
   const [conditions, setConditions] = useState<Conditions>({
     budget: '',
     days: '',
@@ -82,6 +89,7 @@ export function AgentSetupForm({
   const heading = useRef<HTMLHeadingElement>(null);
 
   const byHand = source === 'write';
+  const aim = said ?? (byHand ? guess : 'find');
   const tasks: ShownTask[] = byHand
     ? [{ id: null, kind: aim === 'answer' ? 'inform' : 'choose', text: written }]
     : prompts
@@ -104,9 +112,21 @@ export function AgentSetupForm({
   const days = typedNumber(conditions.days, { whole: true });
   const count = byHand ? Number(Boolean(written.trim())) : picked.size;
 
+  const { pausedUntil } = setup;
+  const paused =
+    pausedUntil &&
+    t('startFailed.paused', {
+      date: format.dateTime(new Date(pausedUntil), { dateStyle: 'long' }),
+    });
   /** What a step still needs; null when it is done. */
   const missing: Record<StepId, string | null> = {
-    pick: count ? shortText(count) : byHand ? t('pick.writeFirst') : tPeople('pickPrompt'),
+    pick: paused
+      ? paused
+      : count
+        ? shortText(count)
+        : byHand
+          ? t('pick.writeFirst')
+          : tPeople('pickPrompt'),
     tasks: wording
       ? t('tasks.writing')
       : tasks.some((task) => !task.text.trim())
@@ -137,9 +157,17 @@ export function AgentSetupForm({
       else setSent((was) => new Set([...was].filter((id) => !ids.includes(id))));
     });
   };
+  const guessAim = async () => {
+    if (!byHand || said) return;
+    const kind = await getTaskKind(brandId, written.trim()).catch(() => null);
+    if (kind) setGuess(kind === 'inform' ? 'answer' : 'find');
+  };
   // The step's heading takes the focus, which also brings a long step's end back to its top.
   const open = (id: StepId) => {
-    if (step === 'pick' && id !== 'pick') wordPicked();
+    if (step === 'pick' && id !== 'pick') {
+      wordPicked();
+      void guessAim();
+    }
     setStep(id);
     requestAnimationFrame(() => heading.current?.focus());
   };
@@ -173,7 +201,10 @@ export function AgentSetupForm({
   );
 
   const failureText =
-    failure === 'search' || failure === 'daily_limit' || failure === 'invalid'
+    failure === 'search' ||
+    failure === 'daily_limit' ||
+    failure === 'monthly_limit' ||
+    failure === 'invalid'
       ? t(`startFailed.${failure}`)
       : failure === 'running' ||
           failure === 'limit' ||
@@ -269,7 +300,7 @@ export function AgentSetupForm({
               kept={!byHand && tasks.some(({ id }) => id && !worded.get(id)?.worded)}
               onText={(id, text) => setEdited((was) => new Map(was).set(id, text))}
               aim={byHand ? aim : goal}
-              onAim={setAim}
+              onAim={setSaid}
               conditions={conditions}
               onConditions={setConditions}
               countries={countries}

@@ -31,6 +31,7 @@ vi.mock('../lib/simulation/agents/setup.js', () => ({ readAgentSetup: screen }))
 vi.mock('../lib/simulation/agents/tasks.js', () => ({
   MAX_TASK: 500,
   MOST_TASKS: 20,
+  guessKind: ({ text }) => (text.startsWith('How') ? 'inform' : 'choose'),
   wordTasks: word,
 }));
 const { default: router } = await import('./simulation-agents.js');
@@ -147,4 +148,10 @@ it('lets everyone who sees the brand follow the run', async () => {
   standing.mockResolvedValue(null);
   expect(await ask('GET', 'run')).toEqual([200, { run: null }]);
   expect(changeBrand).not.toHaveBeenCalled();
+});
+
+it('guesses the kind of a task by its words', async () => {
+  expect(await ask('GET', 'kind?text=How%20so')).toEqual([200, { kind: 'inform' }]);
+  expect((await ask('GET', 'kind?text=%20'))[0]).toBe(400);
+  expect((await ask('GET', 'kind'))[0]).toBe(400);
 });
