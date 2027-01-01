@@ -32,6 +32,8 @@ vi.mock('../lib/simulation/agents/results.js', () => ({
   readAgentResult: one,
   whatIfAgents: whatIf,
 }));
+const page = vi.hoisted(() => ({ pagesOfTasks: vi.fn(), readAgentPage: vi.fn() }));
+vi.mock('../lib/simulation/agents/page-results.js', () => page);
 vi.mock('../lib/simulation/agents/setup.js', () => ({ readAgentSetup: screen }));
 vi.mock('../lib/simulation/agents/tasks.js', () => ({
   MAX_TASK: 500,
@@ -169,6 +171,18 @@ it('lets everyone who sees the brand read the results and try changes', async ()
   await ask('GET', `results/${P1}/what-if`);
   expect(whatIf).toHaveBeenLastCalledWith('b1', P1, []);
   expect(changeBrand).not.toHaveBeenCalled();
+});
+
+it('says which pages a run was for, and reads one of them', async () => {
+  const url = 'https://us.example/boots';
+  list.mockResolvedValue({ runs: [], tasks: [{ id: P1 }] });
+  page.pagesOfTasks.mockResolvedValue([{ url, tasks: 2 }]);
+  expect((await ask('GET', 'results'))[1].results.pages).toEqual([{ url, tasks: 2 }]);
+  page.readAgentPage.mockResolvedValue({ url });
+  expect(await ask('GET', `page?url=${encodeURIComponent(url)}`)).toEqual([200, { url }]);
+  expect(page.readAgentPage).toHaveBeenCalledWith('b1', url);
+  expect((await ask('GET', 'page?url=boots'))[0]).toBe(400);
+  expect((await ask('GET', 'page'))[0]).toBe(400);
 });
 
 it('guesses the kind of a task by its words', async () => {

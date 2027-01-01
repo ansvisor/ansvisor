@@ -6,6 +6,7 @@ import {
   deleteBehaviour,
   saveChosen,
 } from '../lib/simulation/agents/behaviour-store.js';
+import { pagesOfTasks, readAgentPage } from '../lib/simulation/agents/page-results.js';
 import {
   readAgentResult,
   readAgentResults,
@@ -46,7 +47,10 @@ import { changeBrand, fail, openBrand, rowId, seeBrand } from '../lib/simulation
  *     `spending_limit` on the workspace's own AI key;
  *   - GET /api/simulation-agents/:brandId/run: how the latest run stands, or null;
  *   - GET /api/simulation-agents/:brandId/results?run=: the tasks of the latest
- *     finished run, or of the one asked for, and the runs there are; null before the first;
+ *     finished run, or of the one asked for, and the runs there are; null before the first. `pages`:
+ *     the pages those tasks' prompts have as their target, where two or more share one;
+ *   - GET /api/simulation-agents/:brandId/page?url=: one such page, over the latest
+ *     result of each of its prompts. 404 for a page no result is for;
  *   - GET /api/simulation-agents/:brandId/results/:id: one task's result;
  *   - GET /api/simulation-agents/:brandId/results/:id/what-if?on=: its tries again with
  *     these changes (comma-separated) made on the brand's side, 'budget' for
@@ -201,9 +205,23 @@ router.get('/:brandId/results', async (req, res) => {
     const run = z.guid().optional().safeParse(req.query.run);
     if (!run.success) return invalid(res);
     const { brand } = await seeBrand(req);
-    return res.json({ results: await readAgentResults(brand.id, { runId: run.data }) });
+    const results = await readAgentResults(brand.id, { runId: run.data });
+    return res.json({
+      results: results && { ...results, pages: await pagesOfTasks(results.tasks) },
+    });
   } catch (error) {
     return fail(req, res, error, 'simulation agents results read error');
+  }
+});
+
+router.get('/:brandId/page', async (req, res) => {
+  try {
+    const url = z.string().url().max(2048).safeParse(req.query.url);
+    if (!url.success) return invalid(res);
+    const { brand } = await seeBrand(req);
+    return res.json(await readAgentPage(brand.id, url.data));
+  } catch (error) {
+    return fail(req, res, error, 'simulation agents page read error');
   }
 });
 

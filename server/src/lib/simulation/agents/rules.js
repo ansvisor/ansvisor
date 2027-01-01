@@ -362,6 +362,10 @@ export function overBudget({ kind, conditions, candidates }) {
   return kind === 'choose' && !own?.closed && budget && price > budget ? { price, budget } : null;
 }
 
+/** How much so many more of the 100 tries are. */
+export const effectName = (more, k = ASSUMPTIONS) =>
+  more >= k.effectHigh ? 'high' : more >= k.effectSome ? 'some' : 'low';
+
 /**
  * Each change with how many more of the 100 tries it alone would bring, and
  * how many beside all the others: two things a page doesn't say may only help
@@ -383,9 +387,7 @@ export function effectsOf(research, k = ASSUMPTIONS) {
     .map((change) => {
       const more = after([change]) - now;
       const together = all - after(open.filter((c) => c !== change));
-      const best = most({ more, together });
-      const effect = best >= k.effectHigh ? 'high' : best >= k.effectSome ? 'some' : 'low';
-      return { change, more, together, effect };
+      return { change, more, together, effect: effectName(most({ more, together }), k) };
     })
     .sort((a, b) => most(b) - most(a) || b.more - a.more);
 }

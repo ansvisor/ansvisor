@@ -22,13 +22,13 @@ import {
  */
 
 /** Finished runs to choose from. */
-const MOST_RUNS = 20;
+export const MOST_RUNS = 20;
 
-const must = ({ data, error }, what) => {
+export const must = ({ data, error }, what) => {
   if (error) throw new Error(`simulation: agent ${what} failed: ${error.message}`);
   return data;
 };
-const refusal = (code, status) =>
+export const refusal = (code, status) =>
   Object.assign(new Error('This result can’t be shown.'), { code, status });
 
 /** The brand's tries in a result's sums: chosen, and for a question named in the answer. */
@@ -44,6 +44,38 @@ function topRival({ chosen = {} }, candidates) {
     .sort((a, b) => chosen[b.id] - chosen[a.id]);
   return best ? { name: best.name, type: best.type, chosen: chosen[best.id] } : null;
 }
+
+/** A stored result as a row of a list: how the brand did, and who else was chosen most. */
+export function taskRow({ id, prompt_id: promptId, kind, task, found, reason, research, outcome }) {
+  const candidates = research.candidates ?? [];
+  const own = candidates.find((c) => c.own)?.id;
+  return {
+    id,
+    promptId,
+    kind,
+    text: task.text,
+    found,
+    reason,
+    ...(found
+      ? {
+          tries: outcome.tries,
+          ...countsOf(outcome, own),
+          rival: topRival(outcome, candidates),
+        }
+      : { tries: 0, chosen: 0, named: null, rival: null }),
+  };
+}
+
+/** A result as the rules take it; null for one without tries, or of older rules. */
+export const replayOf = ({ found, task, research, seed }, run) =>
+  found && run.rules_version === RULES_VERSION
+    ? asResearch({
+        task,
+        candidates: research.candidates,
+        behaviours: run.setup.behaviours[task.kind],
+        seed,
+      })
+    : null;
 
 /**
  * The tasks of one finished run with how the brand did in each, and the runs
@@ -80,25 +112,7 @@ export async function readAgentResults(brandId, { runId = null, db = supabaseAdm
   return {
     runs,
     run,
-    tasks: rows.map(({ id, prompt_id: promptId, kind, task, found, reason, research, outcome }) => {
-      const candidates = research.candidates ?? [];
-      const own = candidates.find((c) => c.own)?.id;
-      return {
-        id,
-        promptId,
-        kind,
-        text: task.text,
-        found,
-        reason,
-        ...(found
-          ? {
-              tries: outcome.tries,
-              ...countsOf(outcome, own),
-              rival: topRival(outcome, candidates),
-            }
-          : { tries: 0, chosen: 0, named: null, rival: null }),
-      };
-    }),
+    tasks: rows.map(taskRow),
   };
 }
 
@@ -117,18 +131,13 @@ async function readOne(brandId, id, db) {
     'result read',
   );
   if (!row) throw refusal('not_found', 404);
-  const { simulation_agent_runs: run, task, research, seed } = row;
-  const behaviours = run.setup.behaviours[task.kind];
+  const { simulation_agent_runs: run, task, research } = row;
   return {
     row,
     run,
-    behaviours,
+    behaviours: run.setup.behaviours[task.kind],
     candidates: research.candidates ?? [],
-    /** Null for a result without tries, or of older rules. */
-    replay:
-      row.found && run.rules_version === RULES_VERSION
-        ? asResearch({ task, candidates: research.candidates, behaviours, seed })
-        : null,
+    replay: replayOf(row, run),
   };
 }
 
