@@ -636,7 +636,7 @@ describe('an AI usage top-up', () => {
     expect(stripeApi.pay).toHaveBeenCalledTimes(1);
   });
 
-  describe('simulation packs (00837)', () => {
+  describe('simulation packs (00840)', () => {
     const org = () => db.tables.organizations[0];
     const packs = (simulations: Record<string, number>, over = {}) => ({
       trackingUnits: 0,

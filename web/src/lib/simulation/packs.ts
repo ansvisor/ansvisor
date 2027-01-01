@@ -1,5 +1,5 @@
 /**
- * Simulation packs (00837) as the screens use them: more prompts to simulate,
+ * Simulation packs (00840) as the screens use them: more prompts to simulate,
  * bought once in Settings › Billing › Add-ons. Nothing here knows a price: the
  * catalog's come with what is on sale.
  */

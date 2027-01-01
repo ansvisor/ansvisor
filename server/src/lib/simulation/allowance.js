@@ -12,7 +12,7 @@ import { readAccess } from './access.js';
  * brands share the number. One that gave no result isn't counted, so a run
  * that failed uses none.
  *
- * Packs bought on top (00837) go after the plan's own number, the one ending
+ * Packs bought on top (00840) go after the plan's own number, the one ending
  * soonest first. The database works out what a run took from where, and gives
  * back what had no result.
  *

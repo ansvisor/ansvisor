@@ -81,7 +81,7 @@ import {
  * pending until the webhook grants it once paid. Counts come from the
  * browser and are checked here; prices only ever from the catalog and Stripe.
  *
- * Simulation packs (00837) ride in the same cart the same way, by their units
+ * Simulation packs (00840) ride in the same cart the same way, by their units
  * (100, 250, 500): Growth's and the agency plans', valid 12 months
  * (simulation-packs.ts). Refused as unavailable on any other plan, and while
  * the simulation is off.
@@ -917,7 +917,7 @@ export interface PlanAddOnsView {
     /** The Site Audits it adds; 0 on a plan without a monthly limit, which has them all. */
     siteAudits: number;
   }[];
-  /** Simulation packs (00837); null where the plan doesn't sell them or none is on sale. */
+  /** Simulation packs (00840); null where the plan doesn't sell them or none is on sale. */
   simulations: PlanSimulationsView | null;
   /** When the plan renews. */
   renewsOn: string | null;
