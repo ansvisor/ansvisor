@@ -45,10 +45,11 @@ export function pageAddress(typed) {
   }
 }
 
-/** The ways one address is stored: with and without the slash at its end. */
+/** The ways one address is stored: with and without "www." and the slash at its end. */
 const spellings = (url) => {
-  const bare = url.replace(/\/$/, '');
-  return [bare, `${bare}/`];
+  const bare = url.replace(/\/$/, '').replace(/^(https?:\/\/)www\./i, '$1');
+  const www = bare.replace('://', '://www.');
+  return [bare, `${bare}/`, www, `${www}/`];
 };
 
 /** The last word of an address, as a name: "/c/winter-boots" → "winter boots". */
@@ -153,8 +154,9 @@ export async function readTargetPage(
       .eq('brand_id', brandId)
       .in('url', spellings(url)),
     'page read',
-  )[0];
-  const known = listed && (listed.title || listed.h1 || listed.description) ? listed : null;
+  );
+  // One address can be listed in two spellings: the one that says something.
+  const known = listed.find((p) => p.title || p.h1 || p.description) ?? null;
   const summary = known ?? (await readSite(url));
   const title = name || summary?.h1 || withoutSite(summary?.title) || nameFromAddress(url);
   return {
