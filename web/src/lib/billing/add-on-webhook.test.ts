@@ -725,7 +725,7 @@ describe('an AI top-up (00546)', () => {
   });
 });
 
-describe('a simulation pack (00837)', () => {
+describe('a simulation pack (00840)', () => {
   const PACK = 'a0000000-0000-4000-8000-000000000006';
   const named = { add_on_purchase_id: PACK };
   const packs = () => db.tables.simulation_packs;

@@ -833,7 +833,7 @@ describe('stepBarFill', () => {
   });
 });
 
-describe('simulation packs (00837)', () => {
+describe('simulation packs (00840)', () => {
   const SIMULATIONS: NonNullable<PlanAddOnsView['simulations']> = {
     mode: 'buy',
     month: { left: 8, limit: 50, resetsAt: '2026-11-29T10:00:00.000Z' },
