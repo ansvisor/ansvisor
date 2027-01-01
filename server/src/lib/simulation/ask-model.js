@@ -34,12 +34,18 @@ const MAX_TOKENS = 4_000;
 const TIMEOUT_MS = 60_000;
 
 /**
- * The ways to the same Claude model, in turn: OpenRouter, then Anthropic
- * itself. OpenRouter takes Anthropic's own request (/v1/messages), so both get
+ * The ways to the same Claude model, in turn: Anthropic itself, then
+ * OpenRouter. OpenRouter takes Anthropic's own request (/v1/messages), so both get
  * the same one: no thinking, the same schema. What is kept and counted goes
  * by the model, never by the way.
  */
 const WAYS = [
+  {
+    name: 'anthropic',
+    key: () => process.env.ANTHROPIC_API_KEY,
+    open: (key) => new Anthropic({ apiKey: key, maxRetries: 0 }),
+    request: (modelId) => ({ model: modelId.slice('anthropic/'.length) }),
+  },
   {
     name: 'openrouter',
     key: () => process.env.OPENROUTER_API_KEY,
@@ -63,19 +69,16 @@ const WAYS = [
       provider: { ...OPENROUTER_ROUTING, require_parameters: true },
     }),
   },
-  {
-    name: 'anthropic',
-    key: () => process.env.ANTHROPIC_API_KEY,
-    open: (key) => new Anthropic({ apiKey: key, maxRetries: 0 }),
-    request: (modelId) => ({ model: modelId.slice('anthropic/'.length) }),
-  },
 ];
 const clients = new Map();
-/** Until when a way that failed is left alone, by its name. */
+/** Until when a way that failed is left alone, by its name, and whether its key was why. */
 const resting = new Map();
 /** A key turned down or out of credit isn't mended in a minute. */
 const KEY_REST_MS = 5 * 60_000;
 const DOWN_REST_MS = 60_000;
+
+/** Anthropic says it with a 400, as of a request it can't take. */
+const outOfCredit = (err) => err?.status === 400 && /credit balance/i.test(err.message);
 
 /**
  * How long to leave a way alone after this failure; null when the other way
@@ -83,7 +86,7 @@ const DOWN_REST_MS = 60_000;
  */
 function restAfter(err) {
   if (err instanceof Anthropic.APIConnectionError) return DOWN_REST_MS;
-  if ([401, 402, 403].includes(err?.status)) return KEY_REST_MS;
+  if ([401, 402, 403].includes(err?.status) || outOfCredit(err)) return KEY_REST_MS;
   return err?.status === 404 || err?.status === 408 || err?.status >= 500 ? DOWN_REST_MS : null;
 }
 
@@ -98,9 +101,12 @@ const BREATH_MS = 1_000;
 async function sendClaude(modelId, body, options) {
   const open = WAYS.filter((way) => way.key());
   if (!open.length) throw new Error('simulation: no key for the reading model');
-  const rested = () => open.filter((way) => !(resting.get(way.name) > Date.now()));
+  const rests = (way) => resting.get(way.name)?.until > Date.now();
+  // The next to ask: one that works, else one that may be back in a moment.
+  const next = () =>
+    open.find((way) => !rests(way)) ?? open.find((way) => !resting.get(way.name).key);
+  let way = next() ?? open[0];
   for (let tries = 1; ; tries += 1) {
-    const way = rested()[0] ?? open[tries % open.length];
     try {
       if (!clients.has(way.name)) clients.set(way.name, way.open(way.key()));
       const message = await clients
@@ -113,13 +119,16 @@ async function sendClaude(modelId, body, options) {
       return message;
     } catch (err) {
       const rest = restAfter(err);
-      if (rest === null || (busyOf(err) && err.status !== 529)) throw err;
-      resting.set(way.name, Date.now() + rest);
-      const other = rested().length > 0;
-      // The same way again only where that can help: not for a key turned down.
-      if (tries >= TRIES || (!other && (rest === KEY_REST_MS || busyOf(err)))) throw err;
-      logger.warn({ way: way.name, status: err.status, other }, 'simulation: model asked again');
-      if (!other) await pause(BREATH_MS);
+      if (rest === null || busyOf(err)) throw err;
+      resting.set(way.name, { until: Date.now() + rest, key: rest === KEY_REST_MS });
+      const then = next();
+      if (tries >= TRIES || !then) throw err;
+      logger.warn(
+        { way: way.name, status: err.status, then: then.name },
+        'simulation: model asked again',
+      );
+      way = then;
+      if (rests(way)) await pause(BREATH_MS);
     }
   }
 }
