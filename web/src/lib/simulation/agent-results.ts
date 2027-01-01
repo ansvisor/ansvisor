@@ -48,6 +48,8 @@ export interface AgentResults {
   bases?: BasisById;
   /** The target pages two or more of the tasks share, the one of most tasks first. */
   pages?: { url: string; tasks: number }[];
+  /** The actions made of suggestions so far, by `actionKey`. */
+  made?: Record<string, string>;
 }
 
 /** A change that several tasks of one page share (server agents/page-results.js). */
@@ -65,6 +67,8 @@ export interface PageChange {
   tasks: number;
   promptIds: string[];
   effect: ChangeEffect;
+  /** Its page isn't the one looked at: the agents opened another of the brand's. */
+  elsewhere: boolean;
 }
 
 /** One page over the latest result of each of its prompts. */
@@ -80,6 +84,8 @@ export interface AgentPageResult {
   /** The average now and with every suggestion done; null with a result of older rules. */
   rise: { from: number; to: number } | null;
   changes: PageChange[];
+  /** What the agents look at and the page doesn't say, though writing it alone brings nothing. */
+  missing: Omit<PageChange, 'effect'>[];
   bases?: BasisById;
 }
 
@@ -297,6 +303,10 @@ export const weakestFirst = (tasks: readonly AgentTaskRow[]) =>
       (b.rival?.chosen ?? 0) - (a.rival?.chosen ?? 0),
   );
 
+/** Another is ahead of the brand in it. */
+export const isLost = ({ found, rival, chosen }: AgentTaskRow) =>
+  found && (rival?.chosen ?? 0) > chosen;
+
 /** What can be changed on the brand's side: only what wasn't found there. */
 export type ChangeKey = 'found' | 'open' | FactKey;
 export type ChangeEffect = 'high' | 'some' | 'low';
@@ -315,6 +325,25 @@ export interface AgentChange {
 /** The changes to suggest: one that brings nothing is none. */
 export const suggestedOf = ({ changes }: Pick<AgentResult, 'changes'>) =>
   (changes ?? []).filter((c) => c.more > 0 || c.together > 0);
+
+/**
+ * What the agents look at and the page doesn't say, though writing it would
+ * bring nothing in the tries: shown as missing, with no effect promised.
+ */
+export const missingOf = ({ changes }: Pick<AgentResult, 'changes'>) =>
+  (changes ?? [])
+    .filter((c) => c.more <= 0 && c.together <= 0)
+    .filter(({ change }) => !['open', 'found', 'name'].includes(change));
+
+/** The key an action made of a suggestion is known by: the same one isn't made twice. */
+export function actionKey(suggestion: string) {
+  const key = `simulation:${suggestion}`;
+  if (key.length <= 180) return key;
+  // A long address: its start, and a number that tells it from the others.
+  let sum = 0;
+  for (const letter of key) sum = (Math.imul(sum, 31) + letter.codePointAt(0)!) >>> 0;
+  return `${key.slice(0, 160)}:${sum}`;
+}
 
 /** What a what-if can try: a change, or the price at the budget. */
 export type TryKey = ChangeKey | 'budget';

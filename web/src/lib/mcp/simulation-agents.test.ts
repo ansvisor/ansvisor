@@ -193,6 +193,7 @@ it('tells one task in words, what isn’t found apart from what is', async () =>
       { name: 'rival', says: { Price: '2900 EUR' } },
     ],
     suggestions: [{ change: 'price', do: 'Add: The price', likely_effect: 'high' }],
+    also_missing_on_the_page: { what: [expect.any(String)] },
   });
   expect(read).not.toHaveProperty('what_if');
   expect(api).toHaveBeenCalledTimes(1);

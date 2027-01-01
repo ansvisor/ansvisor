@@ -25062,11 +25062,11 @@
         "aims": {
           "find": "Buscar opciones",
           "findHint": "Compara y dice cuál es la mejor",
-          "buy": "Comprar",
+          "buy": "Elegir dónde comprar",
           "buyHint": "Se detiene antes del pedido",
-          "book": "Reservar una cita",
+          "book": "Elegir dónde reservar",
           "bookHint": "Se detiene antes de la reserva",
-          "offer": "Pedir una oferta",
+          "offer": "Elegir a quién pedir una oferta",
           "offerHint": "Se detiene antes de enviar el formulario",
           "answer": "Solo informarse",
           "answerHint": "Investiga y escribe una respuesta"
@@ -25336,7 +25336,8 @@
           "see": "Ver sugerencias",
           "together": "Por sí solo no cambia nada. Ayuda junto con lo demás de esta lista.",
           "open": "Abrir la acción",
-          "openOne": "Abrir la acción: {name}"
+          "openOne": "Abrir la acción: {name}",
+          "alone": "Los agentes se fijan en esto y no lo encontraron en su página. Escribirlo apenas cambiaría este resultado por sí solo."
         },
         "changes": {
           "open": "Que los agentes puedan abrir su página",
@@ -25522,17 +25523,23 @@
             "notChosen": "Todavía no le eligen, así que no hay de dónde calcular un rango. Empiece por las sugerencias.",
             "noRise": "No encontramos nada que sugerir para que le elijan más.",
             "noSales": "Las visitas de IA no dieron resultados en esta página estos días, así que no damos un rango.",
-            "small": "La subida es demasiado pequeña para dar un rango."
+            "small": "La subida es demasiado pequeña para dar un rango.",
+            "noRiseLearn": "Las sugerencias de abajo ayudan con las preguntas que solo buscan información, no a que le elijan."
           }
         },
         "lose": {
           "title": "¿En qué prompts pierde?",
-          "help": "Primero, donde está más débil."
+          "help": "Donde eligen a otro más que a usted. Primero, donde es más débil."
         },
         "first": {
-          "title": "Haga esto primero en esta página",
+          "title": "Haga esto primero para los prompts de esta página",
           "help": "Lo que más ayuda en todos sus prompts.",
-          "helps": "Ayuda en {count, number} de {total, number} prompts."
+          "helps": "Ayuda en {count, number} de {total, number} prompts.",
+          "elsewhere": "Los agentes abrieron esta página suya, no la que ve aquí."
+        },
+        "rest": {
+          "title": "Sus otros prompts",
+          "help": "Nadie va por delante de usted en estos, o aún no tienen resultado."
         }
       }
     },

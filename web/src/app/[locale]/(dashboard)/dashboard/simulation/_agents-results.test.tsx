@@ -348,7 +348,12 @@ it('suggests what to change, the most effect first, and adds it to the Action Ce
   await press('Create action: The delivery time');
   expect(sheet.mock.lastCall![0]).toMatchObject({
     open: true,
-    initial: { title: 'Add: The delivery time', category: 'growth', promptIds: ['p1'] },
+    initial: {
+      title: 'Add: The delivery time',
+      category: 'growth',
+      promptIds: ['p1'],
+      key: 'simulation:a:speed',
+    },
   });
   // Once made, it opens instead: the same one isn't added twice, not even after another view.
   await act(async () => sheet.mock.lastCall![0].onCreated!({ actionId: 'made-1', actionNo: 7 }));
@@ -359,7 +364,16 @@ it('suggests what to change, the most effect first, and adds it to the Action Ce
   expect(link.getAttribute('href')).toContain('action=made-1');
 });
 
-it('suggests nothing that changes nothing, and says what stays in the way', async () => {
+it('opens an action made of a suggestion before, also after a reload', async () => {
+  const made = { 'simulation:a:speed': 'made-9' };
+  await show({ ...results([row('a')]), made }, { role: 'manager' });
+  await press('Suggestions');
+  expect(button('Create action: The delivery time')).toBeUndefined();
+  const link = [...container.querySelectorAll('a')].find((a) => a.textContent === 'Open action')!;
+  expect(link.getAttribute('href')).toContain('action=made-9');
+});
+
+it('promises nothing of what changes nothing, shows it as missing, and says what stays in the way', async () => {
   const base = detail('a');
   const [own, rival] = base.companies;
   const none = { more: 0, together: 0, effect: 'low' } as const;
@@ -374,7 +388,13 @@ it('suggests nothing that changes nothing, and says what stays in the way', asyn
   await press('Suggestions');
   expect(text()).toContain('Nothing you could write on your page would change this result.');
   expect(text()).toContain('Your price is €3,200.00, the budget is €3,000.00.');
-  expect(button('Create action: The delivery time')).toBeUndefined();
+  const missing = [...container.querySelectorAll('li')]
+    .map((li) => li.textContent!)
+    .filter((li) => li.includes('The delivery time'));
+  expect(missing).toHaveLength(1);
+  expect(missing[0]).toContain('Writing it would hardly change this result by itself.');
+  expect(missing[0]).not.toContain('Effect:');
+  expect(button('Create action: The delivery time')).toBeDefined();
   // The price at the budget is there to try, and is not ticked with the rest.
   await press('What if?');
   expect(text()).toContain('If your price fit the budget (€3,000.00)');
@@ -481,8 +501,10 @@ const ofPage = (over: object = {}) => ({
       tasks: 6,
       promptIds: ['p1', 'p2'],
       effect: 'high',
+      elsewhere: false,
     },
   ],
+  missing: [],
   ...over,
 });
 const forPage = () => ({
@@ -555,4 +577,45 @@ it('opens with the task where the page is only a part of the run', async () => {
   await show({ ...forPage(), pages: [{ url: PAGE, tasks: 1 }] });
   expect(actions.getAgentPage).not.toHaveBeenCalled();
   expect(actions.getAgentResult).toHaveBeenCalled();
+});
+
+it('tells the prompts another leads from the rest, and what only helps questions', async () => {
+  const other = 'https://us.example/p/boot';
+  const [change] = ofPage().changes;
+  const led = { name: 'Rival', type: 'company' as const, chosen: 60 };
+  actions.getAgentPage.mockResolvedValue(
+    ofPage({
+      tasks: [
+        { ...row('lost', { chosen: 20, rival: led }), runId: 'r2', promptId: 'p1' },
+        { ...row('won', { chosen: 80, rival: { ...led, chosen: 5 } }), runId: 'r2' },
+        { ...row('learn', { kind: 'inform', rival: null }), runId: 'r2', promptId: 'p3' },
+      ],
+      rise: { from: 50, to: 50 },
+      changes: [{ ...change, change: 'steps', promptIds: ['p3'], url: other, elsewhere: true }],
+      missing: [{ ...change, change: 'price', tasks: 1, promptIds: ['p1'] }],
+    }),
+  );
+  traffic.mockResolvedValue({
+    visits: 40,
+    sells: true,
+    sales: 20,
+    revenue: 900,
+    keyEvents: 0,
+    currency: 'EUR',
+  });
+  await show(forPage(), { role: 'admin' });
+  const says = text();
+  const [lost, rest] = [says.indexOf('Which prompts do you lose?'), says.indexOf('Your other')];
+  expect(lost).toBeGreaterThan(-1);
+  expect(says.slice(lost, rest)).toContain('Task lost');
+  expect(says.slice(lost, rest)).not.toContain('Task won');
+  expect(says.slice(rest)).toContain('Task won');
+  expect(says).toContain('The suggestions below help with the questions that only ask to learn');
+  expect(says).not.toContain('We found nothing to suggest');
+  const items = [...container.querySelectorAll('li')].map((li) => li.textContent!);
+  const found = items.find((li) => li.includes('us.example/p/boot'))!;
+  expect(found).toContain('Agents opened this page of yours, not the one you look at here.');
+  const missing = items.find((li) => li.includes('Writing it would hardly change'))!;
+  expect(missing).toContain('The price');
+  expect(missing).not.toContain('Effect:');
 });

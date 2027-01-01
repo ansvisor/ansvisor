@@ -25012,11 +25012,11 @@
         "aims": {
           "find": "寻找选项",
           "findHint": "比较后说出最合适的",
-          "buy": "购买",
+          "buy": "选择在哪里购买",
           "buyHint": "下单前停止",
-          "book": "预约",
+          "book": "选择在哪里预约",
           "bookHint": "预约前停止",
-          "offer": "索取报价",
+          "offer": "选择向谁索取报价",
           "offerHint": "提交表单前停止",
           "answer": "只了解信息",
           "answerHint": "查找资料并写出回答"
@@ -25286,7 +25286,8 @@
           "see": "查看建议",
           "together": "单独做不会有变化，与这里的其他项一起做才有帮助。",
           "open": "打开操作",
-          "openOne": "打开操作：{name}"
+          "openOne": "打开操作：{name}",
+          "alone": "智能体会看这一点，但在您的页面上没有找到。仅写上这一点几乎不会改变此结果。"
         },
         "changes": {
           "open": "让智能体能打开您的页面",
@@ -25472,17 +25473,23 @@
             "notChosen": "他们还没有选择您，因此没有可用于计算范围的依据。请先从建议开始。",
             "noRise": "我们没有找到能让您更多被选择的建议。",
             "noSales": "这段时间 AI 访问没有在此页面带来成果，因此不给出范围。",
-            "small": "增幅太小，无法给出范围。"
+            "small": "增幅太小，无法给出范围。",
+            "noRiseLearn": "以下建议有助于只想了解信息的问题，而不会让您更常被选中。"
           }
         },
         "lose": {
           "title": "您在哪些 Prompt 上落后？",
-          "help": "您最弱的排在最前。"
+          "help": "别人比您更常被选中的 Prompt。最弱的排在最前。"
         },
         "first": {
-          "title": "在此页面先做这些",
+          "title": "为此页面的 Prompt 先做这些",
           "help": "对其所有 Prompt 帮助最大的建议。",
-          "helps": "对 {total, number} 个 Prompt 中的 {count, number} 个有帮助。"
+          "helps": "对 {total, number} 个 Prompt 中的 {count, number} 个有帮助。",
+          "elsewhere": "智能体打开的是您的这个页面，而不是您在此查看的页面。"
+        },
+        "rest": {
+          "title": "您的其他 Prompt",
+          "help": "在这些 Prompt 中没有人领先于您，或者尚无结果。"
         }
       }
     },

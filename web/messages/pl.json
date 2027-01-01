@@ -25058,11 +25058,11 @@
         "aims": {
           "find": "Znaleźć opcje",
           "findHint": "Porównuje i wskazuje najlepszą",
-          "buy": "Kupić",
+          "buy": "Wybrać, gdzie kupić",
           "buyHint": "Zatrzymuje się przed zamówieniem",
-          "book": "Umówić wizytę",
+          "book": "Wybrać, gdzie się umówić",
           "bookHint": "Zatrzymuje się przed rezerwacją",
-          "offer": "Poprosić o ofertę",
+          "offer": "Wybrać, kogo poprosić o ofertę",
           "offerHint": "Zatrzymuje się przed wysłaniem formularza",
           "answer": "Tylko się dowiedzieć",
           "answerHint": "Szuka i pisze odpowiedź"
@@ -25332,7 +25332,8 @@
           "see": "Zobacz sugestie",
           "together": "Samo niczego nie zmieni. Pomaga razem z pozostałymi na tej liście.",
           "open": "Otwórz działanie",
-          "openOne": "Otwórz działanie: {name}"
+          "openOne": "Otwórz działanie: {name}",
+          "alone": "Agenci zwracają na to uwagę i nie znaleźli tego na Twojej stronie. Samo dopisanie tego prawie nie zmieniłoby tego wyniku."
         },
         "changes": {
           "open": "Możliwość otwarcia Twojej strony przez agentów",
@@ -25518,17 +25519,23 @@
             "notChosen": "Jeszcze Cię nie wybierają, więc nie ma z czego obliczyć przedziału. Zacznij od sugestii.",
             "noRise": "Nie znaleźliśmy sugestii, dzięki której wybierano by Cię częściej.",
             "noSales": "Wizyty z AI nie przyniosły w tych dniach wyniku na tej stronie, więc nie podajemy przedziału.",
-            "small": "Wzrost jest zbyt mały, aby podać przedział."
+            "small": "Wzrost jest zbyt mały, aby podać przedział.",
+            "noRiseLearn": "Poniższe sugestie pomagają przy pytaniach, które służą tylko zdobyciu wiedzy, a nie w tym, by wybrano Ciebie."
           }
         },
         "lose": {
           "title": "Przy których promptach przegrywasz?",
-          "help": "Najsłabsze miejsca są na górze."
+          "help": "Gdzie ktoś inny jest wybierany częściej niż Ty. Najsłabsze na początku."
         },
         "first": {
-          "title": "Zrób to najpierw na tej stronie",
+          "title": "Zrób to najpierw dla promptów tej strony",
           "help": "To, co najbardziej pomaga we wszystkich jej promptach.",
-          "helps": "Liczba promptów, w których pomaga: {count, number} z {total, number}."
+          "helps": "Liczba promptów, w których pomaga: {count, number} z {total, number}.",
+          "elsewhere": "Agenci otworzyli tę Twoją stronę, a nie tę, którą tu oglądasz."
+        },
+        "rest": {
+          "title": "Twoje pozostałe prompty",
+          "help": "W tych nikt Cię nie wyprzedza albo nie ma jeszcze wyniku."
         }
       }
     },

@@ -158,7 +158,11 @@ function pageChangeWords(
 }
 
 /** A change several prompts of a page share, and in how many it helps. */
-export function sharedChangeWords(t: SimulationText, one: PageChange, total: number) {
+export function sharedChangeWords(
+  t: SimulationText,
+  one: Omit<PageChange, 'effect'>,
+  total: number,
+) {
   const helps = t('aiAgents.page.first.helps', { count: one.tasks, total });
   if (one.change === 'found')
     return {
@@ -167,7 +171,16 @@ export function sharedChangeWords(t: SimulationText, one: PageChange, total: num
       why: helps,
     };
   const words = pageChangeWords(t, one);
-  return { ...words, why: `${words.why} ${helps}` };
+  return { ...words, why: [words.why, helps, ...elsewhereWords(t, one)].join(' ') };
+}
+
+const elsewhereWords = (t: SimulationText, { elsewhere }: Pick<PageChange, 'elsewhere'>) =>
+  elsewhere ? [t('aiAgents.page.first.elsewhere')] : [];
+
+/** What a page lacks, with no effect promised. */
+export function sharedMissingWords(t: SimulationText, one: Omit<PageChange, 'effect'>) {
+  const why = [t('aiAgents.results.suggestions.alone'), ...elsewhereWords(t, one)].join(' ');
+  return { ...pageChangeWords(t, one), why };
 }
 
 /** A change as a suggestion: it says so where it only helps beside the others. */

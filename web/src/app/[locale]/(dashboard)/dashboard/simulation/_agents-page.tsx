@@ -10,8 +10,14 @@ import { Link } from '@/i18n/navigation';
 import { getAgentPage } from '@/lib/actions/simulation-agents';
 import { getPageTraffic } from '@/lib/actions/simulation-page-traffic';
 import { integrationPanelPath } from '@/lib/integration-links';
-import { EFFECTS, type AgentPageResult } from '@/lib/simulation/agent-results';
-import { sharedChangeWords } from '@/lib/simulation/agent-words';
+import {
+  EFFECTS,
+  actionKey,
+  isLost,
+  type AgentPageResult,
+  type PageChange,
+} from '@/lib/simulation/agent-results';
+import { sharedChangeWords, sharedMissingWords } from '@/lib/simulation/agent-words';
 import { gainOf, type PageTraffic } from '@/lib/simulation/page-gain';
 import { shortUrl } from '@/lib/simulation/results';
 import { TasksCard, useNumbers } from './_agents-result-cards';
@@ -86,9 +92,39 @@ export function AgentPageView({
       </div>
     );
   }
-  const { tasks, buying, average, winner, changes, bases = {} } = page;
+  const { tasks, buying, average, winner, changes, missing, bases = {} } = page;
   const withResult = tasks.filter((task) => task.found).length;
   const runOf = new Map(tasks.map((task) => [task.id, task.runId]));
+  const lost = tasks.filter(isLost);
+  const rest = tasks.filter((task) => !isLost(task));
+  const choosing = new Set(tasks.filter((t) => t.kind === 'choose').map((t) => t.promptId));
+  /** Suggestions there are, but none for a prompt that ends in a choice. */
+  const learnOnly =
+    changes.length > 0 && !changes.some((one) => one.promptIds.some((id) => choosing.has(id)));
+
+  const item = (
+    one: Omit<PageChange, 'effect'>,
+    words: { verb: string; title: string; why: string },
+    effect?: (typeof EFFECTS)[keyof typeof EFFECTS],
+  ) => {
+    const key = actionKey(`${page.url}:${one.change}:${one.kind}:${one.place}:${one.url}`);
+    return (
+      <Item
+        key={key}
+        {...words}
+        page={one.url}
+        effect={effect}
+        actionId={made[key]}
+        onAdd={add(key, {
+          title: `${words.verb}: ${words.title}`,
+          why: words.why,
+          priority: effect ?? 'low',
+          promptIds: one.promptIds.slice(0, MOST_PROMPTS),
+          pages: [one.url ?? page.url],
+        })}
+      />
+    );
+  };
 
   return (
     <>
@@ -128,44 +164,40 @@ export function AgentPageView({
           </p>
         </div>
       </section>
-      {average !== null && <GainCard rise={page.rise} traffic={traffic} />}
-      <TasksCard
-        tasks={tasks}
-        bases={bases}
-        onOpen={(id) => onOpen(id, runOf.get(id)!)}
-        title={t('aiAgents.page.lose.title')}
-        hint={t('aiAgents.page.lose.help')}
-        most={LISTED}
-      />
-      {changes.length > 0 && (
+      {average !== null && <GainCard rise={page.rise} learnOnly={learnOnly} traffic={traffic} />}
+      {lost.length > 0 && (
+        <TasksCard
+          tasks={lost}
+          bases={bases}
+          onOpen={(id) => onOpen(id, runOf.get(id)!)}
+          title={t('aiAgents.page.lose.title')}
+          hint={t('aiAgents.page.lose.help')}
+          most={LISTED}
+        />
+      )}
+      {changes.length + missing.length > 0 && (
         <ResultCard
           image="agents-page-suggestions"
           title={t('aiAgents.page.first.title')}
           hint={t('aiAgents.page.first.help')}
         >
           <ul className="divide-y">
-            {changes.map((one) => {
-              const words = sharedChangeWords(t, one, withResult);
-              const key = `${page.url}:${one.change}:${one.kind}:${one.place}:${one.url}`;
-              return (
-                <Item
-                  key={key}
-                  {...words}
-                  page={one.url}
-                  effect={EFFECTS[one.effect]}
-                  actionId={made[key]}
-                  onAdd={add(key, {
-                    title: `${words.verb}: ${words.title}`,
-                    why: words.why,
-                    priority: EFFECTS[one.effect],
-                    promptIds: one.promptIds.slice(0, MOST_PROMPTS),
-                    pages: [one.url ?? page.url],
-                  })}
-                />
-              );
-            })}
+            {changes.map((one) =>
+              item(one, sharedChangeWords(t, one, withResult), EFFECTS[one.effect]),
+            )}
+            {missing.map((one) => item(one, sharedMissingWords(t, one)))}
           </ul>
         </ResultCard>
+      )}
+      {rest.length > 0 && (
+        <TasksCard
+          tasks={rest}
+          bases={bases}
+          onOpen={(id) => onOpen(id, runOf.get(id)!)}
+          title={t('aiAgents.page.rest.title')}
+          hint={t('aiAgents.page.rest.help')}
+          most={LISTED}
+        />
       )}
       {sheet}
     </>
@@ -175,9 +207,11 @@ export function AgentPageView({
 /** What AI brings to the page today, and what more it could: never without the brand's own data. */
 function GainCard({
   rise,
+  learnOnly,
   traffic,
 }: {
   rise: AgentPageResult['rise'];
+  learnOnly: boolean;
   traffic: PageTraffic | null | undefined;
 }) {
   const t = useTranslations('simulation.aiAgents.page.gain');
@@ -258,7 +292,10 @@ function GainCard({
                 t(gain.of === 'keyEvents' ? 'howKeyEvents' : 'howSales', { ...rise! }),
                 ...(gain.few ? [t('few')] : []),
               ].join(' ')
-            : [...(risen ? [t('rise', { ...risen })] : []), t(`none.${gain.none}`)].join(' ')}
+            : [
+                ...(risen ? [t('rise', { ...risen })] : []),
+                t(`none.${gain.none === 'noRise' && learnOnly ? 'noRiseLearn' : gain.none}`),
+              ].join(' ')}
         </p>
       </div>
     </ResultCard>

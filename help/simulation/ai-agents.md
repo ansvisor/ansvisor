@@ -28,7 +28,7 @@ With **Add my questions** you can write what your customers ask, one question on
 In the results, **All tasks** shows the same under each task. A task you wrote yourself has no such line.
 
 ## How far does an agent go?
-Under **Check the tasks**, choose one: **Find options**, **Buy**, **Book an appointment** or **Ask for an offer**. A task you wrote yourself can also be **Just find out**.
+Under **Check the tasks**, choose one: **Find options**, **Choose where to buy**, **Choose where to book** or **Choose whom to ask for an offer**. The agent only chooses: it never orders, books or sends a form. A task you wrote yourself can also be **Just find out**.
 
 Conditions are optional: the most to spend, the most days and the place. They count for every task that isn't a question. The budget is in the currency of the country you picked. If we don't know that currency, no budget is asked for.
 
@@ -72,7 +72,7 @@ When two or more prompts of a simulation have the same target page, **Results** 
 
 - how often you were chosen on average. Prompts that only ask to learn are left out,
 - who beat you most often,
-- the prompts you lose, the weakest first. **Open** shows one in full,
+- the prompts where another is ahead of you, the weakest first, and your other prompts apart. **Open** shows one in full,
 - what to do first: what helps in most of the prompts.
 
 Prompts found with **Start from a page** have that page as their target. You can also set a prompt's target page yourself.
@@ -103,7 +103,7 @@ For a question the map also shows what can follow the answer. Only the first of 
 ## What should I change?
 Open **Suggestions** under **Results**. It lists what wasn't found on your page, or kept agents from it. What is likely to change the most comes first.
 
-- What changes nothing isn't suggested. If nothing you could write helps, the page says so, and why: your price and the budget, for example.
+- What the agents look at but couldn't find on your page is listed too, even when writing it alone would hardly change the result. If nothing you could write helps, the page says so, and why: your price and the budget, for example.
 - Add only what is true. We don't suggest a lower price or a faster delivery, only saying what you already have.
 - **Create action** puts a suggestion in the Action Center. Admins and managers can do this. Once it is made, **Open action** takes you to it.
 - For a question you also see the sites agents used the most, so you can be on them.

@@ -121,6 +121,27 @@ it('makes one suggestion of the same change, and says what all of them would com
   expect(changes.find((c) => c.change === 'found')?.query ?? 'search').toMatch(/^search/);
 });
 
+it('names what a page lacks though writing it brings nothing, and which page that is', async () => {
+  const other = 'https://www.us.example/p/boot';
+  // Out for its speed, whatever its page says besides.
+  const slow = own({ url: other, facts: { fits: true, price: 30, speed: 9, rating: null } });
+  tables.simulation_agent_results = [result('a', 'p1', [slow, rival('North')])];
+  const { changes, missing } = await read();
+  expect(changes).toEqual([]);
+  expect(missing.find((m) => m.change === 'rating')).toMatchObject({
+    url: other,
+    elsewhere: true,
+    tasks: 1,
+    promptIds: ['p1'],
+  });
+  expect(missing.some((m) => ['found', 'open', 'name'].includes(m.change))).toBe(false);
+  expect(missing[0]).not.toHaveProperty('effect');
+  const page = own({ url: `${PAGE}/?a=1` });
+  tables.simulation_agent_results = [result('a', 'p1', [page, rival('North')])];
+  const own1 = await read();
+  expect([...own1.changes, ...own1.missing].some((m) => m.elsewhere)).toBe(false);
+});
+
 it('has no rise once a result is of older rules, and no average without a choice to make', async () => {
   tables.simulation_agent_results[0] = result('a', 'p1', [own(), rival('North')], {
     version: RULES_VERSION - 1,

@@ -25064,11 +25064,11 @@
         "aims": {
           "find": "Trovare opzioni",
           "findHint": "Confronta e indica la migliore",
-          "buy": "Comprare",
+          "buy": "Scegliere dove comprare",
           "buyHint": "Si ferma prima dell’ordine",
-          "book": "Prendere appuntamento",
+          "book": "Scegliere dove prenotare",
           "bookHint": "Si ferma prima della prenotazione",
-          "offer": "Chiedere un preventivo",
+          "offer": "Scegliere a chi chiedere un preventivo",
           "offerHint": "Si ferma prima di inviare il modulo",
           "answer": "Solo informarsi",
           "answerHint": "Cerca e scrive una risposta"
@@ -25338,7 +25338,8 @@
           "see": "Vedi i suggerimenti",
           "together": "Da solo non cambia nulla. Aiuta insieme agli altri punti qui.",
           "open": "Apri l’azione",
-          "openOne": "Apri l’azione: {name}"
+          "openOne": "Apri l’azione: {name}",
+          "alone": "Gli agenti lo guardano e non l’hanno trovato sulla tua pagina. Scriverlo da solo cambierebbe poco questo risultato."
         },
         "changes": {
           "open": "Che gli agenti possano aprire la tua pagina",
@@ -25524,17 +25525,23 @@
             "notChosen": "Non ti scelgono ancora, quindi non c’è nulla da cui calcolare un intervallo. Inizia dai suggerimenti.",
             "noRise": "Non abbiamo trovato nulla da suggerire per farti scegliere di più.",
             "noSales": "In questi giorni le visite da IA non hanno portato risultati su questa pagina, quindi non diamo un intervallo.",
-            "small": "L’aumento è troppo piccolo per dare un intervallo."
+            "small": "L’aumento è troppo piccolo per dare un intervallo.",
+            "noRiseLearn": "I suggerimenti qui sotto aiutano con le domande che chiedono solo informazioni, non a farti scegliere."
           }
         },
         "lose": {
           "title": "Su quali prompt perdi?",
-          "help": "Prima dove sei più debole."
+          "help": "Dove un altro è scelto più spesso di te. Prima i più deboli."
         },
         "first": {
-          "title": "Fai prima questo su questa pagina",
+          "title": "Da fare per primi per i prompt di questa pagina",
           "help": "Ciò che aiuta di più in tutti i suoi prompt.",
-          "helps": "Aiuta in {count, number} prompt su {total, number}."
+          "helps": "Aiuta in {count, number} prompt su {total, number}.",
+          "elsewhere": "Gli agenti hanno aperto questa tua pagina, non quella che vedi qui."
+        },
+        "rest": {
+          "title": "Gli altri tuoi prompt",
+          "help": "In questi nessuno è davanti a te, o non c'è ancora un risultato."
         }
       }
     },

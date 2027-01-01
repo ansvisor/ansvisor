@@ -25066,11 +25066,11 @@
         "aims": {
           "find": "Encontrar opções",
           "findHint": "Compara e diz qual é a melhor",
-          "buy": "Comprar",
+          "buy": "Escolher onde comprar",
           "buyHint": "Para antes do pedido",
-          "book": "Marcar horário",
+          "book": "Escolher onde marcar",
           "bookHint": "Para antes da reserva",
-          "offer": "Pedir orçamento",
+          "offer": "Escolher a quem pedir orçamento",
           "offerHint": "Para antes de enviar o formulário",
           "answer": "Só descobrir",
           "answerHint": "Pesquisa e escreve uma resposta"
@@ -25340,7 +25340,8 @@
           "see": "Ver sugestões",
           "together": "Sozinho não muda nada. Ajuda junto com os outros itens daqui.",
           "open": "Abrir a ação",
-          "openOne": "Abrir a ação: {name}"
+          "openOne": "Abrir a ação: {name}",
+          "alone": "Os agentes olham isso e não encontraram na sua página. Escrever só isso quase não mudaria este resultado."
         },
         "changes": {
           "open": "Que os agentes consigam abrir sua página",
@@ -25526,17 +25527,23 @@
             "notChosen": "Ainda não escolhem você, então não há de onde calcular uma faixa. Comece pelas sugestões.",
             "noRise": "Não encontramos nada a sugerir para que escolham você mais vezes.",
             "noSales": "As visitas de IA não trouxeram resultado nesta página nesses dias, então não damos uma faixa.",
-            "small": "A alta é pequena demais para dar uma faixa."
+            "small": "A alta é pequena demais para dar uma faixa.",
+            "noRiseLearn": "As sugestões abaixo ajudam nas perguntas que só buscam informação, não a ser escolhido."
           }
         },
         "lose": {
           "title": "Em quais prompts você perde?",
-          "help": "Onde você está mais fraco vem primeiro."
+          "help": "Onde outro é escolhido mais vezes do que você. O mais fraco primeiro."
         },
         "first": {
-          "title": "Faça isto primeiro nesta página",
+          "title": "Faça isto primeiro para os prompts desta página",
           "help": "O que mais ajuda em todos os prompts dela.",
-          "helps": "Ajuda em {count, number} de {total, number} prompts."
+          "helps": "Ajuda em {count, number} de {total, number} prompts.",
+          "elsewhere": "Os agentes abriram esta página sua, não a que você vê aqui."
+        },
+        "rest": {
+          "title": "Seus outros prompts",
+          "help": "Ninguém está à sua frente nestes, ou eles ainda não têm resultado."
         }
       }
     },

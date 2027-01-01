@@ -23,6 +23,7 @@ import type {
 } from '@/lib/simulation/agent-results';
 import { callSimulationApi, type ApiMethod } from '@/lib/simulation/call-api';
 import { assertWritable } from '@/lib/subscription-guard';
+import { createClient } from '@/lib/supabase/server';
 
 /**
  * Customer simulation's AI agents (00836), all through the API: it alone reads
@@ -164,11 +165,30 @@ export async function getAgentResults(
   if (!read.ok) throw new Error(read.failure);
   const { results } = read.data;
   if (!results) return null;
-  const bases = await getSimulationBasis(
-    brandId,
-    results.tasks.map((task) => task.promptId),
+  const [bases, made] = await Promise.all([
+    getSimulationBasis(
+      brandId,
+      results.tasks.map((task) => task.promptId),
+    ),
+    madeActions(brandId),
+  ]);
+  return { ...results, bases, made };
+}
+
+/** The actions made of suggestions so far, by `actionKey`; none when they can't be read. */
+async function madeActions(brandId: string): Promise<Record<string, string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('actions')
+    .select('id, dedup_key')
+    .eq('brand_id', brandId)
+    .like('dedup_key', 'manual:simulation:%')
+    .order('created_at', { ascending: false })
+    .limit(1000);
+  if (error) console.error('Reading the actions made of suggestions failed:', error.message);
+  return Object.fromEntries(
+    (data ?? []).map(({ id, dedup_key: key }) => [key.slice('manual:'.length), id]),
   );
-  return { ...results, bases };
 }
 
 /** One page over its prompts' latest results. Throws when it can't be read. */
