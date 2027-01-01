@@ -71,11 +71,12 @@ describe('MENU_SECTIONS', () => {
   // Prompts first (owner, 2026-12-29). Ads (ADS-01) follows AI Referral Traffic, and Reports
   // and Dashboards (#3643) close it.
   it('lists the left menu, Chat, Execution with the Action Center and Agents first, then Analytics', () => {
-    expect(MENU_SECTIONS.slice(0, 6)).toEqual([
+    expect(MENU_SECTIONS.slice(0, 7)).toEqual([
       'agent',
       ALWAYS_ON_SECTION,
       'agents',
       'content',
+      'influencers',
       'audit',
       'prompts',
     ]);

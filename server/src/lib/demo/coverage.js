@@ -95,6 +95,8 @@ export const SKIPPED = {
     "YouTube videos an Admin or a Manager marked as the brand's own (00696): a mark is a person's click, refused on a demo brand.",
   brand_favorite_sites:
     "Sites an Admin or a Manager starred on the Outreach list (00772): a star is a person's click, refused on a demo brand.",
+  brand_creators:
+    "People and communities an Admin or a Manager follows on Influencers, with the contact's stage and note (00838): a person's clicks, refused on a demo brand.",
   brand_notes:
     "Notes an Admin or a Manager writes on the visibility trend (00800): a person's own words, refused on a demo brand, so it has none.",
   brand_moves:

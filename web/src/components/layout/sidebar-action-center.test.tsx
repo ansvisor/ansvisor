@@ -147,6 +147,7 @@ describe('the menu', () => {
       '# Execution',
       'Action Center',
       'Content',
+      'Influencers',
       'Audit',
       '# Analytics & Data',
       'Prompts',
@@ -319,6 +320,7 @@ describe('the menu', () => {
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/prompts');
     await press('ArrowUp');
     await press('ArrowUp');
+    await press('ArrowUp');
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/content');
     container.querySelector<HTMLElement>('a[data-nav-foot][href="/dashboard/chat"]')!.focus();
     await press('ArrowDown');
@@ -365,6 +367,7 @@ describe('the menu', () => {
     expect(icons).toEqual([
       '/dashboard/action-center',
       '/dashboard/content',
+      '/dashboard/influencers',
       '/dashboard/audit',
       '/dashboard/prompts',
       '/dashboard/insights',

@@ -910,7 +910,8 @@
       "editProductFaq": "La modifica delle FAQ dei prodotti richiede un piano",
       "faqs": "La modifica delle FAQ richiede un piano",
       "writeNotes": "La scrittura di note richiede un piano",
-      "setGoal": "Impostare un obiettivo richiede un piano"
+      "setGoal": "Impostare un obiettivo richiede un piano",
+      "followCreators": "Per seguire gli influencer è necessario un piano"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mese, con fatturazione annuale",
@@ -1393,7 +1394,8 @@
     "expandRail": "Espandi il menu di Ansvisor",
     "collapseRail": "Comprimi il menu di Ansvisor",
     "railTip": "Ansvisor · passa il cursore o fai clic per espandere",
-    "contentFaqs": "FAQ"
+    "contentFaqs": "FAQ",
+    "influencers": "Influencer"
   },
   "commandPalette": {
     "title": "Vai a",
@@ -33999,7 +34001,8 @@
       "reports": "Cosa invii al tuo team o al cliente?",
       "mcp": "Come si usa Ansvisor in ChatGPT o Claude?",
       "settings": "Chi vede cosa, e cosa è collegato?",
-      "setup": "Cosa collegare e compilare per ottenere il massimo da Ansvisor?"
+      "setup": "Cosa collegare e compilare per ottenere il massimo da Ansvisor?",
+      "influencers": "Con chi dovresti collaborare?"
     },
     "rows": {
       "home": {
@@ -34148,6 +34151,9 @@
       },
       "sApi": {
         "see": "Chiavi per l'API e le app IA collegate."
+      },
+      "influencers": {
+        "see": "Le persone e le community citate dall’IA."
       }
     },
     "roles": {
@@ -36860,6 +36866,20 @@
         "s2": "Incolla la chiave di ChatGPT Ads Manager. Leggiamo soltanto il tuo account.",
         "s3": "Apri <b>{adCampaigns}</b> per spesa, clic e conversioni in 30 o 90 giorni.",
         "why": "La spesa pubblicitaria sta accanto alle risposte che ottieni senza pagare."
+      },
+      "infFind": {
+        "title": "Trova persone che l’IA cita già",
+        "s1": "Fai clic su <b>{infGap}</b>: nelle risposte che le citano, un concorrente compare più di te.",
+        "s2": "Fai clic su <b>{infOpen}</b> per leggere cosa cita l’IA.",
+        "s3": "Fai clic su <b>{infFollow}</b> per tenerle d’occhio.",
+        "why": "Scrivi a persone che l’IA legge già."
+      },
+      "infWrite": {
+        "title": "Scrivi a una persona che segui",
+        "s1": "Fai clic su <b>{infFollowing}</b>, poi su <b>{infOpen}</b>.",
+        "s2": "Modifica la bozza, fai clic su <b>{infCopy}</b> e inviala dalla pagina della persona.",
+        "s3": "In <b>{infContact}</b>, fai clic su <b>{infWrote}</b>.",
+        "why": "Tutto il team vede a chi è stato scritto."
       }
     },
     "walk": {
@@ -37236,5 +37256,158 @@
     "forbidden": "Solo admin e manager possono modificare una vista condivisa.",
     "full": "Qui può conservare {count} viste. Ne elimini una per salvarne un’altra.",
     "failed": "Salvataggio non riuscito. Riprovi."
+  },
+  "creators": {
+    "title": "Influencer",
+    "subtitle": "Trova le persone citate dall'IA, seguile e contattale.",
+    "views": {
+      "discover": "Scopri",
+      "following": "Seguiti",
+      "contact": "Contatti",
+      "results": "Risultati"
+    },
+    "until": "Il monitoraggio è disattivato: questi sono i 30 giorni fino al {date}.",
+    "loadFailed": "Impossibile caricare gli influencer.",
+    "retry": "Riprova",
+    "saveFailed": "Impossibile salvare. Riprova.",
+    "figures": {
+      "all": "persone e community citate nelle risposte IA",
+      "gap": "dove un concorrente è davanti a te",
+      "tells": "parlano già di te"
+    },
+    "filters": {
+      "label": "Filtro",
+      "all": "Tutti",
+      "gap": "Concorrente sì, tu no",
+      "rising": "In crescita",
+      "tells": "Parlano già di te"
+    },
+    "search": "Cerca una persona o un argomento",
+    "channels": {
+      "label": "Piattaforma",
+      "all": "Tutte",
+      "more": "Altre",
+      "none": "Non ancora citate: {names}."
+    },
+    "table": {
+      "who": "Persona o community",
+      "answers": "Risposte",
+      "together": "Nelle stesse risposte",
+      "change": "Ultimi 30 giorni",
+      "changeHint": "Risposte che li citano, rispetto ai 30 giorni precedenti.",
+      "inPrompts": "in {count, plural, one {# prompt} other {# prompt}}",
+      "you": "Tu {count}",
+      "new": "Nuovo",
+      "up": "Su del {percent}%",
+      "down": "Giù del {percent}%",
+      "flat": "Nessuna variazione"
+    },
+    "kinds": {
+      "community": "Community",
+      "question": "Domanda",
+      "post": "Post"
+    },
+    "follow": "Segui",
+    "followed": "Segui già",
+    "followName": "Segui {name}",
+    "unfollowName": "Smetti di seguire {name}",
+    "open": "Apri",
+    "openName": "Apri {name}",
+    "followedToast": "Ora segui {name}.",
+    "showAll": "Mostra tutti ({count})",
+    "showLess": "Mostra meno",
+    "footnote": "Dati ricavati dagli ultimi 30 giorni di risposte ai prompt che monitori. Non vengono raccolti indirizzi e-mail né prezzi.",
+    "none": {
+      "title": "Ancora nessuno da mostrare",
+      "body": "Persone e community compaiono qui quando le risposte IA ai tuoi prompt le citano.",
+      "filter": "Nessuno corrisponde a questo filtro.",
+      "following": "Non segui ancora nessuno. Aggiungi una stella a qualcuno in Scopri.",
+      "results": "Ancora nessun contenuto pubblicato. Imposta la fase di qualcuno su Pubblicato e il confronto inizia."
+    },
+    "person": {
+      "summary": "Citato in {answers, plural, one {# risposta} other {# risposte}} a {prompts, plural, one {# prompt} other {# prompt}}",
+      "quiet": "Non citato in questi 30 giorni",
+      "why": {
+        "person": "Perché questa persona?",
+        "community": "Perché questa community?",
+        "question": "Perché questa domanda?",
+        "post": "Perché questo post?"
+      },
+      "tells": "Parlano già di te. Ringrazia e proponi qualcosa di nuovo.",
+      "absent": "Non sei in nessuna delle {answers} risposte che citano questa fonte. {rival} è in {count}.",
+      "present": "Sei in {named} delle {answers} risposte che citano questa fonte. {rival} è in {count}.",
+      "noRival": "Sei in {named} delle {answers} risposte che citano questa fonte.",
+      "noAccount": "L'indirizzo non dice di chi è l'account. Apri il post per vederlo.",
+      "join": "Qui non scrivi a una sola persona: partecipi alla conversazione.",
+      "items": "Cosa cita l'IA ({count})",
+      "cited": "Citato in {count, plural, one {# risposta} other {# risposte}}",
+      "prompts": "Prompt in cui compare ({count})",
+      "answers": "{count, plural, one {# risposta} other {# risposte}}",
+      "detailFailed": "Impossibile caricare il dettaglio delle citazioni.",
+      "other": "Altro account",
+      "otherHint": "Unisci un altro account della stessa persona.",
+      "otherJoined": "Uniti: {names}",
+      "joinAction": "Unisci",
+      "splitAction": "Separa {name}",
+      "joinSearch": "Cerca un account",
+      "joinNone": "Nessun account corrisponde.",
+      "joined": "Account uniti.",
+      "separated": "Account separati.",
+      "draft": "Bozza del messaggio",
+      "reply": "Bozza della risposta",
+      "copy": "Copia",
+      "copied": "Copiato.",
+      "draftHint": "Ansvisor non invia nulla: scrivi tu dalla pagina di quella persona. Un contenuto a pagamento va segnalato come pubblicità.",
+      "replyHint": "Ansvisor non pubblica nulla. Leggi prima le regole della community e di' che fai parte del brand.",
+      "stage": "Fase",
+      "liveOn": "Pubblicato il",
+      "note": "Aggiungi una nota per il tuo team",
+      "followFirst": "Segui questo profilo per impostare una fase e una nota."
+    },
+    "stages": {
+      "following": "Seguito",
+      "contacted": "Contattato",
+      "replied": "Ha risposto",
+      "agreed": "Accordo preso",
+      "live": "Pubblicato"
+    },
+    "next": {
+      "contacted": "Ho scritto",
+      "replied": "Ha risposto",
+      "agreed": "C'è l'accordo",
+      "live": "È pubblicato"
+    },
+    "message": {
+      "hello": "Ciao {name},",
+      "helloPlain": "Ciao,",
+      "liked": "Ci è piaciuto il tuo contenuto \"{title}\".",
+      "evidence": "Seguiamo le risposte dell'IA: per \"{prompt}\", {count, plural, one {# risposta ti ha citato} other {# risposte ti hanno citato}} negli ultimi 30 giorni.",
+      "who": "Siamo {brand}.",
+      "thanks": "Grazie per aver scritto di noi. Ti andrebbe di fare qualcosa di nuovo insieme?",
+      "ask": "Ti andrebbe di provare il nostro prodotto e scrivere cosa ne pensi?",
+      "close": "Se ti va, possiamo condividere i dettagli.",
+      "bye": "Un cordiale saluto,",
+      "reply": "Ciao, lo diciamo subito: siamo del team di {brand}.",
+      "replyBody": "A proposito di \"{title}\":",
+      "replyEnd": "Possiamo raccontare anche i pro e i contro del nostro prodotto. Chiedeteci pure qui quello che volete."
+    },
+    "news": {
+      "week": "{count, plural, one {# risposta con citazione} other {# risposte con citazione}} negli ultimi 7 giorni, {before} nei 7 precedenti.",
+      "quiet": "Nessuna citazione nelle ultime due settimane."
+    },
+    "board": {
+      "empty": "Nessuno",
+      "answers": "{channel}, {count, plural, one {# risposta} other {# risposte}}"
+    },
+    "results": {
+      "published": "{name} · pubblicato il {date}",
+      "noDay": "{name}: imposta il giorno di pubblicazione per avviare il confronto.",
+      "up": "Nelle risposte che citano questa fonte, il tuo nome è passato dal {before}% al {after}%.",
+      "early": "Ancora troppo poche risposte per un confronto.",
+      "before": "Le 3 settimane prima",
+      "after": "{days, plural, one {Il primo giorno dopo} other {I # giorni dopo}}",
+      "count": "{percent}% · {named} su {answers, plural, one {# risposta} other {# risposte}}",
+      "note": "Si confrontano gli stessi prompt. Un aumento non prova che sia merito del contenuto; mostra cosa è cambiato dopo."
+    }
   }
 }

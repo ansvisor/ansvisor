@@ -26,6 +26,7 @@ import {
   getCompetitorTimeline,
   getMergedCompetitors,
 } from '@/lib/actions/competitor';
+import { getCreatorDetail, getCreatorResults, getCreators } from '@/lib/actions/creators';
 import { getInsightsAnswers } from '@/lib/actions/insights-answers';
 import { getBrandChanges } from '@/lib/actions/change-alerts';
 import { getRivalSignals } from '@/lib/actions/rival-alerts';
@@ -181,6 +182,9 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   competitorGoalTopics: getCompetitorGoalTopics,
   headToHeadRuns: getHeadToHeadRuns,
   competitorTimeline: getCompetitorTimeline,
+  creators: getCreators,
+  creatorDetail: getCreatorDetail,
+  creatorResults: getCreatorResults,
   openDashboards,
 };
 

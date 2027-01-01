@@ -1794,6 +1794,69 @@ export type Database = {
           },
         ]
       }
+      brand_creators: {
+        Row: {
+          brand_id: string
+          channel: string
+          created_at: string
+          created_by: string | null
+          creator_key: string
+          followed: boolean
+          joined_to: string | null
+          label: string
+          live_on: string | null
+          note: string
+          stage: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          brand_id: string
+          channel: string
+          created_at?: string
+          created_by?: string | null
+          creator_key: string
+          followed?: boolean
+          joined_to?: string | null
+          label: string
+          live_on?: string | null
+          note?: string
+          stage?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          brand_id?: string
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          creator_key?: string
+          followed?: boolean
+          joined_to?: string | null
+          label?: string
+          live_on?: string | null
+          note?: string
+          stage?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_creators_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_creators_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_favorite_sites: {
         Row: {
           brand_id: string
@@ -11422,6 +11485,27 @@ export type Database = {
           },
         ]
       }
+      youtube_video_channels: {
+        Row: {
+          channel_name: string | null
+          channel_url: string | null
+          checked_at: string
+          video_id: string
+        }
+        Insert: {
+          channel_name?: string | null
+          channel_url?: string | null
+          checked_at?: string
+          video_id: string
+        }
+        Update: {
+          channel_name?: string | null
+          channel_url?: string | null
+          checked_at?: string
+          video_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -11807,6 +11891,28 @@ export type Database = {
           domain: string
           strength: number
         }[]
+      }
+      citation_creator_stats: {
+        Args: {
+          p_brand_id: string
+          p_date_from: string
+          p_date_to: string
+          p_groups: Json
+          p_with_prompts?: boolean
+        }
+        Returns: Json
+      }
+      citation_creator_urls: {
+        Args: {
+          p_brand_id: string
+          p_day_from: string
+          p_day_to: string
+          p_domains: string[]
+          p_limit?: number
+          p_previous_from: string
+          p_rank_to: string
+        }
+        Returns: Json
       }
       citation_gap_domains: {
         Args: {

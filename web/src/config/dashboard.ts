@@ -14,6 +14,7 @@ import {
   Sparkles,
   Target,
   Users,
+  UserStar,
 } from 'lucide-react';
 import type { Feature } from '@/config/plans';
 
@@ -193,6 +194,8 @@ export const dashboardNav: NavGroup[] = [
           { title: 'Library', href: '/dashboard/content/library' },
         ],
       },
+      // The people and communities AI answers cite (00838).
+      { title: 'Influencers', href: '/dashboard/influencers', icon: UserStar },
       {
         title: 'Site Audit',
         href: '/dashboard/audit',

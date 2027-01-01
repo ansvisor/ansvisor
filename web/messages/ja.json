@@ -910,7 +910,8 @@
       "editProductFaq": "商品FAQの変更にはプランが必要です",
       "faqs": "FAQの変更にはプランが必要です",
       "writeNotes": "メモを書くにはプランが必要です",
-      "setGoal": "目標を設定するにはプランが必要です"
+      "setGoal": "目標を設定するにはプランが必要です",
+      "followCreators": "インフルエンサーのフォローにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -1393,7 +1394,8 @@
     "expandRail": "Ansvisorメニューを展開",
     "collapseRail": "Ansvisorメニューを折りたたむ",
     "railTip": "Ansvisor · ホバーまたはクリックして展開",
-    "contentFaqs": "FAQ"
+    "contentFaqs": "FAQ",
+    "influencers": "インフルエンサー"
   },
   "commandPalette": {
     "title": "移動",
@@ -33992,7 +33994,8 @@
       "reports": "チームや顧客に何を送りますか。",
       "mcp": "ChatGPTやClaudeでAnsvisorを使うには。",
       "settings": "誰が何を見られて、何が接続されていますか。",
-      "setup": "Ansvisorを最大限に活用するには、何を接続し、何を設定すればよいですか？"
+      "setup": "Ansvisorを最大限に活用するには、何を接続し、何を設定すればよいですか？",
+      "influencers": "誰と組むべきですか？"
     },
     "rows": {
       "home": {
@@ -34141,6 +34144,9 @@
       },
       "sApi": {
         "see": "APIと接続したAIアプリのキーです。"
+      },
+      "influencers": {
+        "see": "AI が引用している人とコミュニティ。"
       }
     },
     "roles": {
@@ -36853,6 +36859,20 @@
         "s2": "ChatGPT Ads Managerのキーを貼り付けます。アカウントは読み取るだけです。",
         "s3": "<b>{adCampaigns}</b>を開き、30日間または90日間の費用、クリック、コンバージョンを確認します。",
         "why": "広告費を、無料で得た回答と並べて見られます。"
+      },
+      "infFind": {
+        "title": "AI がすでに引用している人を探す",
+        "s1": "<b>{infGap}</b> をクリックします。その人を引用する回答で、競合が自社より多く登場しています。",
+        "s2": "<b>{infOpen}</b> をクリックして、AI が引用した内容を読みます。",
+        "s3": "<b>{infFollow}</b> をクリックして、動きを見守ります。",
+        "why": "AI がすでに読んでいる人に連絡できます。"
+      },
+      "infWrite": {
+        "title": "フォロー中の人に連絡する",
+        "s1": "<b>{infFollowing}</b>、次に <b>{infOpen}</b> をクリックします。",
+        "s2": "下書きを編集し、<b>{infCopy}</b> をクリックして、相手のページから送ります。",
+        "s3": "<b>{infContact}</b> で <b>{infWrote}</b> をクリックします。",
+        "why": "誰に連絡したかをチーム全員が確認できます。"
       }
     },
     "walk": {
@@ -37229,5 +37249,158 @@
     "forbidden": "共有ビューを変更できるのは、管理者とマネージャーだけです。",
     "full": "ここに保存できるビューは{count}件です。別のビューを保存するには、1件削除してください。",
     "failed": "保存できませんでした。もう一度お試しください。"
+  },
+  "creators": {
+    "title": "インフルエンサー",
+    "subtitle": "AIが引用する人を見つけ、フォローして連絡を取りましょう。",
+    "views": {
+      "discover": "見つける",
+      "following": "フォロー中",
+      "contact": "連絡",
+      "results": "結果"
+    },
+    "until": "追跡がオフのため、{date}までの30日間を表示しています。",
+    "loadFailed": "インフルエンサーを読み込めませんでした。",
+    "retry": "再試行",
+    "saveFailed": "保存できませんでした。もう一度お試しください。",
+    "figures": {
+      "all": "AIの回答で引用された人とコミュニティ",
+      "gap": "競合が自社より先行",
+      "tells": "すでに自社を話題にしている"
+    },
+    "filters": {
+      "label": "フィルター",
+      "all": "すべて",
+      "gap": "競合あり・自社なし",
+      "rising": "上昇中",
+      "tells": "すでに自社を話題にしている"
+    },
+    "search": "人やトピックを検索",
+    "channels": {
+      "label": "プラットフォーム",
+      "all": "すべて",
+      "more": "その他",
+      "none": "まだ引用なし：{names}。"
+    },
+    "table": {
+      "who": "人・コミュニティ",
+      "answers": "回答",
+      "together": "同じ回答に登場",
+      "change": "過去30日間",
+      "changeHint": "引用した回答の数を、その前の30日間と比較しています。",
+      "inPrompts": "{count, plural, other {#件のPrompt}}で",
+      "you": "自社 {count}",
+      "new": "新規",
+      "up": "{percent}%増",
+      "down": "{percent}%減",
+      "flat": "変化なし"
+    },
+    "kinds": {
+      "community": "コミュニティ",
+      "question": "質問",
+      "post": "投稿"
+    },
+    "follow": "フォロー",
+    "followed": "フォロー中",
+    "followName": "{name}をフォロー",
+    "unfollowName": "{name}のフォローを解除",
+    "open": "開く",
+    "openName": "{name}を開く",
+    "followedToast": "{name}をフォローしました。",
+    "showAll": "すべて表示（{count}）",
+    "showLess": "表示を減らす",
+    "footnote": "追跡中のPromptに対する過去30日間の回答をもとにしています。メールアドレスや料金は収集していません。",
+    "none": {
+      "title": "まだ表示する相手がいません",
+      "body": "PromptへのAIの回答で引用されると、人やコミュニティがここに表示されます。",
+      "filter": "このフィルターに一致する相手はいません。",
+      "following": "まだ誰もフォローしていません。「見つける」で星を付けてください。",
+      "results": "公開されたコンテンツはまだありません。相手のステージを「公開済み」にすると比較が始まります。"
+    },
+    "person": {
+      "summary": "{prompts, plural, other {#件のPrompt}}に対する{answers, plural, other {#件の回答}}で引用",
+      "quiet": "この30日間は引用なし",
+      "why": {
+        "person": "なぜこの人？",
+        "community": "なぜこのコミュニティ？",
+        "question": "なぜこの質問？",
+        "post": "なぜこの投稿？"
+      },
+      "tells": "すでに自社を話題にしています。お礼を伝え、新しい企画を提案しましょう。",
+      "absent": "この相手を引用した{answers}件の回答に、自社は一度も登場していません。{rival}は{count}件に登場しています。",
+      "present": "この相手を引用した{answers}件の回答のうち、自社は{named}件、{rival}は{count}件に登場しています。",
+      "noRival": "この相手を引用した{answers}件の回答のうち、自社は{named}件に登場しています。",
+      "noAccount": "URLからは誰のアカウントか分かりません。投稿を開いて確認してください。",
+      "join": "ここでは個人に連絡するのではなく、会話に参加します。",
+      "items": "AIが引用しているもの（{count}）",
+      "cited": "{count, plural, other {#件の回答}}で引用",
+      "prompts": "登場するPrompt（{count}）",
+      "answers": "{count, plural, other {#件の回答}}",
+      "detailFailed": "引用された内容を読み込めませんでした。",
+      "other": "別のアカウント",
+      "otherHint": "同じ人の別のアカウントを統合します。",
+      "otherJoined": "統合済み：{names}",
+      "joinAction": "統合",
+      "splitAction": "{name}を分離",
+      "joinSearch": "アカウントを検索",
+      "joinNone": "一致するアカウントはありません。",
+      "joined": "アカウントを統合しました。",
+      "separated": "アカウントを分離しました。",
+      "draft": "メッセージの下書き",
+      "reply": "返信の下書き",
+      "copy": "コピー",
+      "copied": "コピーしました。",
+      "draftHint": "Ansvisorからは何も送信されません。相手のページから直接連絡してください。有償のコンテンツには広告表記が必要です。",
+      "replyHint": "Ansvisorからは何も投稿されません。先にコミュニティのルールを読み、ブランドの関係者であることを伝えてください。",
+      "stage": "ステージ",
+      "liveOn": "公開日",
+      "note": "チーム向けのメモを追加",
+      "followFirst": "ステージとメモを設定するには、先にフォローしてください。"
+    },
+    "stages": {
+      "following": "フォロー中",
+      "contacted": "連絡済み",
+      "replied": "返信あり",
+      "agreed": "合意済み",
+      "live": "公開済み"
+    },
+    "next": {
+      "contacted": "連絡した",
+      "replied": "返信が来た",
+      "agreed": "合意した",
+      "live": "公開された"
+    },
+    "message": {
+      "hello": "{name}様、こんにちは。",
+      "helloPlain": "こんにちは。",
+      "liked": "「{title}」を楽しく拝見しました。",
+      "evidence": "私たちはAIの回答を継続的に確認しています。「{prompt}」という質問では、過去30日間に{count, plural, other {#件の回答}}があなたを引用していました。",
+      "who": "{brand}と申します。",
+      "thanks": "私たちについて書いていただき、ありがとうございます。また新しい企画をご一緒しませんか？",
+      "ask": "私たちの製品を試して、率直な感想を書いていただけませんか？",
+      "close": "ご興味がありましたら、詳細をお送りします。",
+      "bye": "よろしくお願いいたします。",
+      "reply": "こんにちは。はじめにお伝えしますと、{brand}のチームの者です。",
+      "replyBody": "「{title}」について：",
+      "replyEnd": "自社製品の良い点も悪い点もお話しできます。ここで何でも聞いてください。"
+    },
+    "news": {
+      "week": "過去7日間は{count, plural, other {#件の回答}}で引用され、その前の7日間は{before}件でした。",
+      "quiet": "過去2週間は引用されていません。"
+    },
+    "board": {
+      "empty": "該当なし",
+      "answers": "{channel}、{count, plural, other {#件の回答}}"
+    },
+    "results": {
+      "published": "{name} · {date}公開",
+      "noDay": "{name}：公開日を設定すると比較が始まります。",
+      "up": "この相手を引用した回答のうち、自社名が登場する割合が{before}%から{after}%になりました。",
+      "early": "比較するにはまだ回答が足りません。",
+      "before": "公開前の3週間",
+      "after": "{days, plural, other {公開後の#日間}}",
+      "count": "{percent}% · {answers, plural, other {#件の回答}}中{named}件",
+      "note": "同じPromptで比較しています。上昇していても、そのコンテンツが原因とは限りません。公開後に何が変わったかを示すものです。"
+    }
   }
 }

@@ -1090,6 +1090,14 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     seeAt(3, '[data-guide="widget-settings"], [data-guide="widget-dates"]'),
     at(4, '[data-action="dashboards.save"]'),
   ],
+  infFind: [press(1, 'infGap'), press(2, 'infOpen'), press(3, 'infFollow')],
+  infWrite: [
+    press(1, 'infFollowing'),
+    press(1, 'infOpen'),
+    press(2, 'infCopy'),
+    press(3, 'infContact'),
+    press(3, 'infWrote'),
+  ],
   mDashNote: [
     press(1, 'editDashboard'),
     press(1, 'addWidget'),

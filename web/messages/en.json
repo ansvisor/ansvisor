@@ -910,7 +910,8 @@
       "editProductFaq": "Changing product FAQs needs a plan",
       "faqs": "Changing FAQs needs a plan",
       "writeNotes": "Writing notes needs a plan",
-      "setGoal": "Setting a goal needs a plan"
+      "setGoal": "Setting a goal needs a plan",
+      "followCreators": "Following influencers needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -1393,7 +1394,8 @@
     "menuOffChange": "Change",
     "expandRail": "Expand the Ansvisor menu",
     "collapseRail": "Collapse the Ansvisor menu",
-    "railTip": "Ansvisor · hover or click to expand"
+    "railTip": "Ansvisor · hover or click to expand",
+    "influencers": "Influencers"
   },
   "commandPalette": {
     "title": "Go to",
@@ -33976,7 +33978,8 @@
       "reports": "What do you send to your team or client?",
       "mcp": "How do you use Ansvisor in ChatGPT or Claude?",
       "settings": "Who sees what, and what is connected?",
-      "setup": "What should you connect and fill in to get the most out of Ansvisor?"
+      "setup": "What should you connect and fill in to get the most out of Ansvisor?",
+      "influencers": "Who should you work with?"
     },
     "rows": {
       "home": {
@@ -34125,6 +34128,9 @@
       },
       "sApi": {
         "see": "Keys for the API and connected AI apps."
+      },
+      "influencers": {
+        "see": "The people and communities AI cites."
       }
     },
     "roles": {
@@ -36837,6 +36843,20 @@
         "s2": "Paste the key from ChatGPT Ads Manager. We only read your account.",
         "s3": "Open <b>{adCampaigns}</b> for spend, clicks and conversions over 30 or 90 days.",
         "why": "Ad spend sits beside the answers you earn without paying."
+      },
+      "infFind": {
+        "title": "Find people AI already cites",
+        "s1": "Click <b>{infGap}</b>: the answers citing them name a competitor more than you.",
+        "s2": "Click <b>{infOpen}</b> to read what AI cites.",
+        "s3": "Click <b>{infFollow}</b> to keep an eye on them.",
+        "why": "You write to people AI already reads."
+      },
+      "infWrite": {
+        "title": "Write to someone you follow",
+        "s1": "Click <b>{infFollowing}</b>, then <b>{infOpen}</b>.",
+        "s2": "Edit the draft, click <b>{infCopy}</b> and send it from their own page.",
+        "s3": "In <b>{infContact}</b>, click <b>{infWrote}</b>.",
+        "why": "The whole team sees who was written to."
       }
     },
     "walk": {
@@ -37213,5 +37233,158 @@
     "forbidden": "Only admins and managers can change a shared view.",
     "full": "You can keep {count} views here. Delete one to save another.",
     "failed": "Couldn't save that. Try again."
+  },
+  "creators": {
+    "title": "Influencers",
+    "subtitle": "Find the people AI cites, follow them and get in touch.",
+    "views": {
+      "discover": "Discover",
+      "following": "Following",
+      "contact": "Contact",
+      "results": "Results"
+    },
+    "until": "Tracking is off, so these are the 30 days up to {date}.",
+    "loadFailed": "Couldn't load influencers.",
+    "retry": "Try again",
+    "saveFailed": "Couldn't save. Try again.",
+    "figures": {
+      "all": "people and communities cited in AI answers",
+      "gap": "where a competitor is ahead of you",
+      "tells": "already talk about you"
+    },
+    "filters": {
+      "label": "Filter",
+      "all": "All",
+      "gap": "Competitor in, you out",
+      "rising": "Rising",
+      "tells": "Already talk about you"
+    },
+    "search": "Search a person or topic",
+    "channels": {
+      "label": "Platform",
+      "all": "All",
+      "more": "Other",
+      "none": "Not cited yet: {names}."
+    },
+    "table": {
+      "who": "Person or community",
+      "answers": "Answers",
+      "together": "In the same answers",
+      "change": "Last 30 days",
+      "changeHint": "Answers citing them, against the 30 days before.",
+      "inPrompts": "in {count, plural, one {# prompt} other {# prompts}}",
+      "you": "You {count}",
+      "new": "New",
+      "up": "Up {percent}%",
+      "down": "Down {percent}%",
+      "flat": "No change"
+    },
+    "kinds": {
+      "community": "Community",
+      "question": "Question",
+      "post": "Post"
+    },
+    "follow": "Follow",
+    "followed": "Following",
+    "followName": "Follow {name}",
+    "unfollowName": "Stop following {name}",
+    "open": "Open",
+    "openName": "Open {name}",
+    "followedToast": "Following {name}.",
+    "showAll": "Show all ({count})",
+    "showLess": "Show fewer",
+    "footnote": "Read from the last 30 days of answers to the prompts you track. No e-mail addresses or prices are collected.",
+    "none": {
+      "title": "Nobody to show yet",
+      "body": "People and communities appear here once AI answers to your prompts cite them.",
+      "filter": "Nobody matches this filter.",
+      "following": "You don't follow anyone yet. Star someone in Discover.",
+      "results": "No published piece yet. Set someone's stage to Live and the comparison starts."
+    },
+    "person": {
+      "summary": "Cited in {answers, plural, one {# answer} other {# answers}} to {prompts, plural, one {# prompt} other {# prompts}}",
+      "quiet": "Not cited in these 30 days",
+      "why": {
+        "person": "Why this person?",
+        "community": "Why this community?",
+        "question": "Why this question?",
+        "post": "Why this post?"
+      },
+      "tells": "They already talk about you. Thank them and suggest something new.",
+      "absent": "You are in none of the {answers} answers that cite them. {rival} is in {count}.",
+      "present": "You are in {named} of the {answers} answers that cite them. {rival} is in {count}.",
+      "noRival": "You are in {named} of the {answers} answers that cite them.",
+      "noAccount": "The address doesn't say whose account it is. Open the post to see it.",
+      "join": "You don't write to one person here, you join the conversation.",
+      "items": "What AI cites ({count})",
+      "cited": "Cited in {count, plural, one {# answer} other {# answers}}",
+      "prompts": "Prompts they appear in ({count})",
+      "answers": "{count, plural, one {# answer} other {# answers}}",
+      "detailFailed": "Couldn't load what they are cited for.",
+      "other": "Other account",
+      "otherHint": "Join another account of the same person.",
+      "otherJoined": "Joined: {names}",
+      "joinAction": "Join",
+      "splitAction": "Separate {name}",
+      "joinSearch": "Search an account",
+      "joinNone": "No account matches.",
+      "joined": "Accounts joined.",
+      "separated": "Accounts separated.",
+      "draft": "Message draft",
+      "reply": "Reply draft",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "draftHint": "Ansvisor sends nothing; you write from their own page. A paid piece has to be marked as an ad.",
+      "replyHint": "Ansvisor posts nothing. Read the community's rules first and say you are from the brand.",
+      "stage": "Stage",
+      "liveOn": "Published on",
+      "note": "Add a note for your team",
+      "followFirst": "Follow them to set a stage and a note."
+    },
+    "stages": {
+      "following": "Following",
+      "contacted": "Contacted",
+      "replied": "Replied",
+      "agreed": "Agreed",
+      "live": "Live"
+    },
+    "next": {
+      "contacted": "I wrote",
+      "replied": "They replied",
+      "agreed": "We agreed",
+      "live": "It's live"
+    },
+    "message": {
+      "hello": "Hello {name},",
+      "helloPlain": "Hello,",
+      "liked": "We liked your piece \"{title}\".",
+      "evidence": "We follow what AI answers: to \"{prompt}\", {count, plural, one {# answer} other {# answers}} cited you in the last 30 days.",
+      "who": "We are {brand}.",
+      "thanks": "Thank you for writing about us. Would you like to do something new together?",
+      "ask": "Would you like to try our product and write what you think of it?",
+      "close": "If that suits you, we can share the details.",
+      "bye": "Best regards,",
+      "reply": "Hello, we are from the {brand} team, to say it first.",
+      "replyBody": "About \"{title}\":",
+      "replyEnd": "We can share the pluses and minuses of our own product too. Ask us anything here."
+    },
+    "news": {
+      "week": "{count, plural, one {# answer} other {# answers}} cited them in the last 7 days, {before} in the 7 before.",
+      "quiet": "Nothing cited them in the last two weeks."
+    },
+    "board": {
+      "empty": "Nobody",
+      "answers": "{channel}, {count, plural, one {# answer} other {# answers}}"
+    },
+    "results": {
+      "published": "{name} · published {date}",
+      "noDay": "{name}: set the publish day to start the comparison.",
+      "up": "In the answers citing them, your name went from {before}% to {after}%.",
+      "early": "Too few answers yet to compare.",
+      "before": "The 3 weeks before",
+      "after": "{days, plural, one {The first day after} other {The # days after}}",
+      "count": "{percent}% · {named} of {answers, plural, one {# answer} other {# answers}}",
+      "note": "The same prompts are compared. A rise doesn't prove the piece caused it; it shows what changed after it."
+    }
   }
 }

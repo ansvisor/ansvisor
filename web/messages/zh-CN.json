@@ -910,7 +910,8 @@
       "editProductFaq": "更改产品 FAQ 需要有效方案",
       "faqs": "更改 FAQ 需要有效方案",
       "writeNotes": "撰写备注需要订阅方案",
-      "setGoal": "设定目标需要订阅方案"
+      "setGoal": "设定目标需要订阅方案",
+      "followCreators": "关注达人需要有效方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -1393,7 +1394,8 @@
     "expandRail": "展开 Ansvisor 菜单",
     "collapseRail": "收起 Ansvisor 菜单",
     "railTip": "Ansvisor · 悬停或点击以展开",
-    "contentFaqs": "FAQ"
+    "contentFaqs": "FAQ",
+    "influencers": "达人"
   },
   "commandPalette": {
     "title": "前往",
@@ -33947,7 +33949,8 @@
       "reports": "您向团队或客户发送什么？",
       "mcp": "如何在 ChatGPT 或 Claude 中使用 Ansvisor？",
       "settings": "谁能看到什么，连接了什么？",
-      "setup": "应该连接和填写哪些内容，才能充分发挥 Ansvisor 的作用？"
+      "setup": "应该连接和填写哪些内容，才能充分发挥 Ansvisor 的作用？",
+      "influencers": "您应该和谁合作？"
     },
     "rows": {
       "home": {
@@ -34096,6 +34099,9 @@
       },
       "sApi": {
         "see": "用于 API 和已连接 AI 应用的密钥。"
+      },
+      "influencers": {
+        "see": "AI 引用的人和社区。"
       }
     },
     "roles": {
@@ -36808,6 +36814,20 @@
         "s2": "粘贴 ChatGPT Ads Manager 中的密钥。我们只读取您的账户。",
         "s3": "打开<b>{adCampaigns}</b>，查看 30 天或 90 天内的花费、点击和转化。",
         "why": "广告花费会与您免费获得的回答并列显示。"
+      },
+      "infFind": {
+        "title": "找到 AI 已经在引用的人",
+        "s1": "点击 <b>{infGap}</b>：在引用他们的回答中，竞争对手出现得比您多。",
+        "s2": "点击 <b>{infOpen}</b>，查看 AI 引用了什么。",
+        "s3": "点击 <b>{infFollow}</b>，持续关注他们。",
+        "why": "您联系的是 AI 已经在读的人。"
+      },
+      "infWrite": {
+        "title": "联系您关注的人",
+        "s1": "点击 <b>{infFollowing}</b>，再点击 <b>{infOpen}</b>。",
+        "s2": "修改草稿，点击 <b>{infCopy}</b>，然后从对方的页面发送。",
+        "s3": "在 <b>{infContact}</b> 中点击 <b>{infWrote}</b>。",
+        "why": "整个团队都能看到已经联系过谁。"
       }
     },
     "walk": {
@@ -37184,5 +37204,158 @@
     "forbidden": "只有管理员和经理可以更改共享视图。",
     "full": "这里最多可保留 {count} 个视图。请先删除一个再保存。",
     "failed": "未能保存。请重试。"
+  },
+  "creators": {
+    "title": "达人",
+    "subtitle": "找到 AI 引用的人，关注他们并取得联系。",
+    "views": {
+      "discover": "发现",
+      "following": "已关注",
+      "contact": "联系",
+      "results": "结果"
+    },
+    "until": "跟踪已关闭，因此显示截至 {date} 的 30 天数据。",
+    "loadFailed": "无法加载达人。",
+    "retry": "重试",
+    "saveFailed": "无法保存。请重试。",
+    "figures": {
+      "all": "AI 回答中引用的人和社区",
+      "gap": "竞争对手领先于您",
+      "tells": "已经在谈论您"
+    },
+    "filters": {
+      "label": "筛选",
+      "all": "全部",
+      "gap": "有竞争对手，没有您",
+      "rising": "上升中",
+      "tells": "已经在谈论您"
+    },
+    "search": "搜索人或主题",
+    "channels": {
+      "label": "平台",
+      "all": "全部",
+      "more": "其他",
+      "none": "尚未被引用：{names}。"
+    },
+    "table": {
+      "who": "人或社区",
+      "answers": "回答",
+      "together": "同一回答中出现",
+      "change": "过去 30 天",
+      "changeHint": "引用他们的回答数，与之前 30 天相比。",
+      "inPrompts": "在 {count, plural, other {# 个 Prompt}}中",
+      "you": "您 {count}",
+      "new": "新增",
+      "up": "上升 {percent}%",
+      "down": "下降 {percent}%",
+      "flat": "无变化"
+    },
+    "kinds": {
+      "community": "社区",
+      "question": "问题",
+      "post": "帖子"
+    },
+    "follow": "关注",
+    "followed": "已关注",
+    "followName": "关注 {name}",
+    "unfollowName": "取消关注 {name}",
+    "open": "打开",
+    "openName": "打开 {name}",
+    "followedToast": "已关注 {name}。",
+    "showAll": "显示全部（{count}）",
+    "showLess": "收起",
+    "footnote": "数据来自您跟踪的 Prompt 过去 30 天的回答。不收集邮箱地址或报价。",
+    "none": {
+      "title": "暂无可显示的人",
+      "body": "当 AI 对您 Prompt 的回答引用了某些人和社区后，他们会显示在这里。",
+      "filter": "没有人符合此筛选条件。",
+      "following": "您还没有关注任何人。请在“发现”中为某人加星标。",
+      "results": "还没有已发布的内容。将某人的阶段设为“已发布”后即开始对比。"
+    },
+    "person": {
+      "summary": "在 {prompts, plural, other {# 个 Prompt}}的 {answers, plural, other {# 个回答}}中被引用",
+      "quiet": "这 30 天内未被引用",
+      "why": {
+        "person": "为什么是这个人？",
+        "community": "为什么是这个社区？",
+        "question": "为什么是这个问题？",
+        "post": "为什么是这篇帖子？"
+      },
+      "tells": "他们已经在谈论您。向他们致谢，并提议一些新的合作。",
+      "absent": "在引用他们的 {answers} 个回答中，您均未出现。{rival} 出现在 {count} 个中。",
+      "present": "在引用他们的 {answers} 个回答中，您出现在 {named} 个中，{rival} 出现在 {count} 个中。",
+      "noRival": "在引用他们的 {answers} 个回答中，您出现在 {named} 个中。",
+      "noAccount": "从网址看不出是谁的账号。请打开帖子查看。",
+      "join": "在这里不是写给某一个人，而是参与讨论。",
+      "items": "AI 引用的内容（{count}）",
+      "cited": "在 {count, plural, other {# 个回答}}中被引用",
+      "prompts": "出现的 Prompt（{count}）",
+      "answers": "{count, plural, other {# 个回答}}",
+      "detailFailed": "无法加载他们被引用的内容。",
+      "other": "其他账号",
+      "otherHint": "合并同一个人的其他账号。",
+      "otherJoined": "已合并：{names}",
+      "joinAction": "合并",
+      "splitAction": "拆分 {name}",
+      "joinSearch": "搜索账号",
+      "joinNone": "没有匹配的账号。",
+      "joined": "账号已合并。",
+      "separated": "账号已拆分。",
+      "draft": "消息草稿",
+      "reply": "回复草稿",
+      "copy": "复制",
+      "copied": "已复制。",
+      "draftHint": "Ansvisor 不会发送任何内容；请您在对方的主页上自行联系。付费内容必须标明为广告。",
+      "replyHint": "Ansvisor 不会发布任何内容。请先阅读社区规则，并说明您来自该品牌。",
+      "stage": "阶段",
+      "liveOn": "发布日期",
+      "note": "为团队添加备注",
+      "followFirst": "请先关注，再设置阶段和备注。"
+    },
+    "stages": {
+      "following": "已关注",
+      "contacted": "已联系",
+      "replied": "已回复",
+      "agreed": "已达成一致",
+      "live": "已发布"
+    },
+    "next": {
+      "contacted": "我已联系",
+      "replied": "对方已回复",
+      "agreed": "已谈妥",
+      "live": "已上线"
+    },
+    "message": {
+      "hello": "{name}，您好：",
+      "helloPlain": "您好：",
+      "liked": "我们很喜欢您的作品《{title}》。",
+      "evidence": "我们一直在关注 AI 的回答：对于“{prompt}”，过去 30 天有 {count, plural, other {# 个回答}}引用了您。",
+      "who": "我们是 {brand}。",
+      "thanks": "感谢您写到我们。愿意一起做点新的内容吗？",
+      "ask": "您愿意试用我们的产品，并写下您的看法吗？",
+      "close": "如果您觉得合适，我们可以提供详细信息。",
+      "bye": "祝好，",
+      "reply": "大家好，先说明一下，我们是 {brand} 团队的。",
+      "replyBody": "关于“{title}”：",
+      "replyEnd": "我们也可以说说自家产品的优点和缺点。有任何问题都可以在这里问我们。"
+    },
+    "news": {
+      "week": "过去 7 天有 {count, plural, other {# 个回答}}引用了他们，之前 7 天为 {before} 个。",
+      "quiet": "过去两周没有回答引用他们。"
+    },
+    "board": {
+      "empty": "暂无",
+      "answers": "{channel}，{count, plural, other {# 个回答}}"
+    },
+    "results": {
+      "published": "{name} · 发布于 {date}",
+      "noDay": "{name}：设置发布日期即可开始对比。",
+      "up": "在引用他们的回答中，您的名称出现率从 {before}% 升至 {after}%。",
+      "early": "回答太少，暂时无法对比。",
+      "before": "发布前 3 周",
+      "after": "{days, plural, other {发布后 # 天}}",
+      "count": "{percent}% · {answers, plural, other {# 个回答}}中的 {named} 个",
+      "note": "对比的是相同的 Prompt。上升并不能证明是该内容带来的，只说明发布之后发生了什么变化。"
+    }
   }
 }

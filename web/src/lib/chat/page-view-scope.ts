@@ -144,6 +144,8 @@ export const PAGE_REFS: Readonly<Record<string, readonly PageRef[]>> = {
     { kind: 'id', read: 'competitor ids with get_competitor_head_to_head competitor_id' },
     { kind: 'domain', read: 'domains with get_competitor_head_to_head competitor' },
   ],
+  // A creator's page is a dialog with no address of its own, and no tool reads it.
+  '/dashboard/influencers': [],
   '/dashboard/shopping': [
     {
       kind: 'id',
