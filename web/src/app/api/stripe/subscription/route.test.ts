@@ -57,6 +57,13 @@ const stripeApi = vi.hoisted(() => ({
 vi.mock('@/lib/custom-role-permissions', () => ({
   mayDoAdminWork: async (_user: string, _org: string, role: string) => role === 'admin',
 }));
+// The plans staff offer a handed-over account: their own module, tested on its own.
+const fromOffer = vi.hoisted(() => vi.fn(async () => false));
+vi.mock('@/lib/billing/offer-purchase', () => ({
+  buysFromOffer: fromOffer,
+  offerOnly: () => Response.json({ code: 'offer_only' }, { status: 403 }),
+}));
+
 vi.mock('@/lib/stripe', () => ({
   stripe: {
     subscriptions: { retrieve: stripeApi.retrieve, update: stripeApi.update },
@@ -613,4 +620,11 @@ describe('agency plans', () => {
     expect(stripeApi.update.mock.calls[0][1].metadata).not.toHaveProperty('contract_plan');
     expect(db.update.mock.calls[0][0]).not.toHaveProperty('contract_plan');
   });
+});
+
+it('changes no plan of an account staff offer its own plans', async () => {
+  fromOffer.mockResolvedValueOnce(true);
+  const res = await patch({ newPlanId: 'growth', interval: 'month' });
+  expect(res.status).toBe(403);
+  expect(stripeApi.update).not.toHaveBeenCalled();
 });

@@ -11,6 +11,7 @@ import { ADD_TRACKING_HREF } from '@/lib/billing/add-on-links';
 import { Button } from '@/components/ui/button';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUserRole } from '@/hooks/use-user-role';
+import { ContactUs } from '@/components/billing/offer-plans';
 import { START_PLAN_EVENT } from '@/components/billing/start-plan-dialog';
 
 const BILLING = '/dashboard/settings?tab=billing';
@@ -37,7 +38,7 @@ export function PlanLimitButtons({
 }) {
   const t = useTranslations('prompts.waiting.dialog');
   const tNoCard = useTranslations('noCardTrial');
-  const { noCardTrial, trialExtended } = usePlanContext();
+  const { noCardTrial, trialExtended, offer } = usePlanContext();
   const { canAdmin } = useUserRole();
   useUpgradeWallShown(
     planId === 'self_hosted'
@@ -45,6 +46,7 @@ export function PlanLimitButtons({
       : { reason: 'plan_limit', feature: 'max_prompts', source: 'prompts' },
   );
   if (planId === 'self_hosted') return null;
+  if (offer) return <OfferButton size={size} />;
   if (noCardTrial && canAdmin) {
     // The hybrid trial (00655): extending once comes first while it's unused.
     const open = (way: 'extend' | 'now') =>
@@ -111,6 +113,21 @@ export function PlanLimitButtons({
 }
 
 /**
+ * On an account staff offer its own plans (lib/plan-offer.ts): to those, or,
+ * with none offered or one bought, to us. Never to another plan.
+ */
+function OfferButton({ size }: { size: 'default' | 'sm' }) {
+  const t = useTranslations('handOver.offer');
+  const { offer, boughtOffer } = usePlanContext();
+  if (!offer || boughtOffer || (!offer.deal && offer.plans.length === 0)) return <ContactUs />;
+  return (
+    <Link href={BILLING} className={buttonVariants({ variant: 'outline', size })}>
+      {t('see')}
+    </Link>
+  );
+}
+
+/**
  * One "Upgrade" for the locked preview at the plan's prompt limit (#3810):
  * the same way on as PlanLimitButtons, under one verb (owner, 2026-12-18:
  * a card's button stays one verb). A trial without a card opens its Start
@@ -118,10 +135,11 @@ export function PlanLimitButtons({
  * Growth adds tracking; a custom plan contacts us. Nothing on self-hosted.
  */
 export function PlanUpgradeButton({ planId, label }: { planId: string; label: string }) {
-  const { noCardTrial } = usePlanContext();
+  const { noCardTrial, offer } = usePlanContext();
   const { canAdmin } = useUserRole();
   const source = 'locked_preview';
   if (planId === 'self_hosted') return null;
+  if (offer) return <OfferButton size="sm" />;
   if (noCardTrial && canAdmin) {
     return (
       <Button

@@ -161,7 +161,7 @@ import {
   tableLine,
 } from './content-lists.js';
 import { logger } from './logger.js';
-import { reserveAiBudget } from './plan-guard.js';
+import { enforceTrialContents, reserveAiBudget } from './plan-guard.js';
 import { objectOptions } from './structured-output.js';
 
 /**
@@ -764,6 +764,7 @@ export async function startDraftWriting({ draftId, brandId, input, rewrite = fal
   brand.bannedPhrases = standards.bannedPhrases;
   brand.standards = standards.block;
   const modelId = contentWriteModelId();
+  await enforceTrialContents(brand.organization_id, draftId);
   // Held on the budget now, for the run below: starts at once can't pass it.
   const budget = await reserveAiBudget(brand.organization_id, {
     feature: 'content',
