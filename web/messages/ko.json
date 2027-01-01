@@ -667,7 +667,7 @@
         "addedPrompts": "추가한 프롬프트",
         "promptSuggestions": "프롬프트 제안",
         "contentSuggestions": "콘텐츠 제안",
-        "contents": "작성한 콘텐츠",
+        "contents": "작성·최적화하는 콘텐츠",
         "audits": "페이지 감사",
         "chatQuestions": "Chat 질문"
       }
@@ -31872,7 +31872,7 @@
         "addedPrompts": "추가하는 프롬프트",
         "promptSuggestions": "프롬프트 제안",
         "contentSuggestions": "콘텐츠 제안",
-        "contents": "작성하는 콘텐츠",
+        "contents": "작성·최적화하는 콘텐츠",
         "audits": "페이지 감사",
         "chatQuestions": "채팅 질문",
         "aiUsd": "AI 비용 한도($)"

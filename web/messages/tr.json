@@ -667,7 +667,7 @@
         "addedPrompts": "Prompt ekleme",
         "promptSuggestions": "Prompt önerisi",
         "contentSuggestions": "İçerik önerisi",
-        "contents": "İçerik yazma",
+        "contents": "İçerik yazma ve optimizasyon",
         "audits": "Sayfa denetimi",
         "chatQuestions": "Chat sorusu"
       }
@@ -31889,7 +31889,7 @@
         "addedPrompts": "Eklenen prompt",
         "promptSuggestions": "Prompt önerisi",
         "contentSuggestions": "İçerik önerisi",
-        "contents": "Yazılan içerik",
+        "contents": "Yazılan veya optimize edilen içerik",
         "audits": "Sayfa denetimi",
         "chatQuestions": "Chat sorusu",
         "aiUsd": "Yapay zekâ maliyet sınırı ($)"

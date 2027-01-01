@@ -66,16 +66,16 @@ describe('a trial', () => {
     });
     expect(limits).toMatchObject({
       maxBrands: 1,
-      maxPrompts: 50,
-      maxSiteAudits: 5,
-      maxBriefGenerations: 3,
-      maxOpportunitiesPerMonth: 5,
+      maxPrompts: 100,
+      maxSiteAudits: 25,
+      maxBriefGenerations: 10,
+      maxOpportunitiesPerMonth: 10,
       improveMonthlyBudgetUsd: 5,
     });
     expect(accountTrialOf(limits)).toEqual({
       since: START.toISOString(),
-      addedPrompts: 50,
-      contents: 3,
+      addedPrompts: 100,
+      contents: 10,
       chatQuestions: 20,
       filesClosed: true,
     });

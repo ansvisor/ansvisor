@@ -667,7 +667,7 @@
         "addedPrompts": "Hinzugefügte Prompts",
         "promptSuggestions": "Prompt-Vorschläge",
         "contentSuggestions": "Inhaltsvorschläge",
-        "contents": "Geschriebene Inhalte",
+        "contents": "Geschriebene oder optimierte Inhalte",
         "audits": "Seitenprüfungen",
         "chatQuestions": "Chat-Fragen"
       }
@@ -31901,7 +31901,7 @@
         "addedPrompts": "Hinzugefügte Prompts",
         "promptSuggestions": "Prompt-Vorschläge",
         "contentSuggestions": "Content-Vorschläge",
-        "contents": "Geschriebene Inhalte",
+        "contents": "Geschriebene oder optimierte Inhalte",
         "audits": "Seiten-Audits",
         "chatQuestions": "Chat-Fragen",
         "aiUsd": "KI-Kostenlimit ($)"

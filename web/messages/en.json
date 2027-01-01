@@ -667,7 +667,7 @@
         "addedPrompts": "Prompts added",
         "promptSuggestions": "Prompt suggestions",
         "contentSuggestions": "Content suggestions",
-        "contents": "Contents written",
+        "contents": "Contents written or optimized",
         "audits": "Page audits",
         "chatQuestions": "Chat questions"
       }
@@ -31874,7 +31874,7 @@
         "addedPrompts": "Prompts added",
         "promptSuggestions": "Prompt suggestions",
         "contentSuggestions": "Content suggestions",
-        "contents": "Contents written",
+        "contents": "Contents written or optimized",
         "audits": "Page audits",
         "chatQuestions": "Chat questions",
         "aiUsd": "AI cost limit ($)"

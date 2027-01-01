@@ -20,7 +20,7 @@ export interface HandOver {
 }
 
 /** The days a trial is given unless staff say otherwise, and the most. */
-export const HAND_OVER_DAYS = 14;
+export const HAND_OVER_DAYS = 7;
 export const HAND_OVER_MAX_DAYS = 365;
 
 const DAY_MS = 24 * 3600_000;

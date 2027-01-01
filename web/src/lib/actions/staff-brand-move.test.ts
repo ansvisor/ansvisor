@@ -152,7 +152,7 @@ describe('moveBrand', () => {
           staff_stopped_at: expect.any(String),
           staff_stopped_status: 'active',
           plan_overrides: {
-            handOver: { access: 'read_only', days: 14, opened: null, until: null },
+            handOver: { access: 'read_only', days: 7, opened: null, until: null },
           },
         },
       },

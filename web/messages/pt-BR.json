@@ -667,7 +667,7 @@
         "addedPrompts": "Prompts adicionados",
         "promptSuggestions": "Sugestões de prompts",
         "contentSuggestions": "Sugestões de conteúdo",
-        "contents": "Conteúdos escritos",
+        "contents": "Conteúdos escritos ou otimizados",
         "audits": "Auditorias de página",
         "chatQuestions": "Perguntas no Chat"
       }
@@ -31899,7 +31899,7 @@
         "addedPrompts": "Prompts adicionados",
         "promptSuggestions": "Sugestões de prompts",
         "contentSuggestions": "Sugestões de conteúdo",
-        "contents": "Conteúdos escritos",
+        "contents": "Conteúdos escritos ou otimizados",
         "audits": "Auditorias de páginas",
         "chatQuestions": "Perguntas no chat",
         "aiUsd": "Limite de custo de IA ($)"
