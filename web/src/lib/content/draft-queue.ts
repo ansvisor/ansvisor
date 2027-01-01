@@ -25,7 +25,13 @@ export interface QueuedDraft {
 }
 
 /** Why the rest stopped, in the words of contentEditor.plan.queue.reasons. */
-export const STOP_REASONS = ['ai_budget', 'team_ai_share', 'no_subscription', 'no_access'] as const;
+export const STOP_REASONS = [
+  'ai_budget',
+  'team_ai_share',
+  'trial_right',
+  'no_subscription',
+  'no_access',
+] as const;
 export type StopReason = (typeof STOP_REASONS)[number];
 
 export const stopReason = (item: QueuedDraft): StopReason | null =>

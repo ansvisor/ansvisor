@@ -1347,6 +1347,60 @@ export type Database = {
           },
         ]
       }
+      brand_move_kept: {
+        Row: {
+          id: number
+          move_id: string
+          row_data: Json
+          table_name: string
+        }
+        Insert: {
+          id?: number
+          move_id: string
+          row_data: Json
+          table_name: string
+        }
+        Update: {
+          id?: number
+          move_id?: string
+          row_data?: Json
+          table_name?: string
+        }
+        Relationships: []
+      }
+      brand_moves: {
+        Row: {
+          brand_id: string
+          created_at: string
+          from_organization_id: string | null
+          id: string
+          paused: boolean
+          returned_by: string | null
+          staff_email: string
+          to_organization_id: string | null
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          from_organization_id?: string | null
+          id?: string
+          paused: boolean
+          returned_by?: string | null
+          staff_email: string
+          to_organization_id?: string | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          from_organization_id?: string | null
+          id?: string
+          paused?: boolean
+          returned_by?: string | null
+          staff_email?: string
+          to_organization_id?: string | null
+        }
+        Relationships: []
+      }
       brand_notes: {
         Row: {
           body: string
@@ -8700,6 +8754,7 @@ export type Database = {
           anthropic_api_key_last4: string | null
           anthropic_api_key_set_at: string | null
           anthropic_api_key_set_by: string | null
+          automation_settings: Json
           cancel_at_period_end: boolean
           contract_plan: string | null
           created_at: string
@@ -8716,7 +8771,10 @@ export type Database = {
           name: string
           plan: string
           plan_overrides: Json | null
+          prompt_writing: Json
           slug: string
+          staff_stopped_at: string | null
+          staff_stopped_status: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           subscription_ends_at: string | null
@@ -8734,6 +8792,7 @@ export type Database = {
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
+          automation_settings?: Json
           cancel_at_period_end?: boolean
           contract_plan?: string | null
           created_at?: string
@@ -8750,7 +8809,10 @@ export type Database = {
           name: string
           plan?: string
           plan_overrides?: Json | null
+          prompt_writing?: Json
           slug: string
+          staff_stopped_at?: string | null
+          staff_stopped_status?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
@@ -8768,6 +8830,7 @@ export type Database = {
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
+          automation_settings?: Json
           cancel_at_period_end?: boolean
           contract_plan?: string | null
           created_at?: string
@@ -8784,7 +8847,10 @@ export type Database = {
           name?: string
           plan?: string
           plan_overrides?: Json | null
+          prompt_writing?: Json
           slug?: string
+          staff_stopped_at?: string | null
+          staff_stopped_status?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
@@ -13232,6 +13298,16 @@ export type Database = {
           p_kept_id: string
           p_merged_ids: string[]
           p_user_id?: string
+        }
+        Returns: Json
+      }
+      move_brand_to_organization: {
+        Args: {
+          p_brand_id: string
+          p_from_organization_id: string
+          p_pause?: boolean
+          p_staff_email: string
+          p_to_organization_id: string
         }
         Returns: Json
       }
