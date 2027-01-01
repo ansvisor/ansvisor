@@ -261,6 +261,22 @@ it('says why the brand’s own page wasn’t opened', async () => {
   expect(text()).not.toContain('Not found on your page');
 });
 
+it('keeps a long name on one line, whole in its title', async () => {
+  const long = 'a-very-long-name-of-a-shop-that-goes-on-and-on.example.com';
+  const base = detail('a');
+  const [own, rival] = base.companies;
+  actions.getAgentResult.mockResolvedValue({
+    ...base,
+    companies: [own, { ...rival, name: long }],
+  });
+  await show(results([row('a', { rival: { name: long, type: 'rival', chosen: 60 } }), row('b')]));
+  const names = [...container.querySelectorAll(`bdi[title="${long}"]`)];
+  // In the bar's words, in the table and in the list.
+  expect(names.length).toBeGreaterThanOrEqual(3);
+  expect(names.every((name) => name.className.includes('truncate'))).toBe(true);
+  expect(text()).toContain('a-very-long-name-of-a-shop-that…, 60');
+});
+
 it('reads a task again when it couldn’t be read', async () => {
   actions.getAgentResult.mockRejectedValueOnce(new Error('down'));
   await show(results([row('a')]));

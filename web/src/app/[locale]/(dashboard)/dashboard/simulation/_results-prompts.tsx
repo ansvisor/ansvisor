@@ -19,7 +19,14 @@ import {
 } from '@/lib/simulation/results';
 import { Change, type Changes } from './_compare';
 import { PlatformRows } from './_platform-rows';
-import { Line, PromptScope, ShareButton, TableOrList, usePercent } from './_result-parts';
+import {
+  Line,
+  PromptScope,
+  ShareButton,
+  TableOrList,
+  shortName,
+  usePercent,
+} from './_result-parts';
 
 /** Each prompt on its own: a table of numbers, or each platform's page and main reason. */
 export function PromptsView({
@@ -42,7 +49,7 @@ export function PromptsView({
   const rivalOf = (q: QuestionResult) =>
     q.rival
       ? t('rivalCell', {
-          name: q.rival.name,
+          name: shortName(q.rival.name),
           share: percent(q.rival.share),
           platform: platformLabel(q.rival.platform),
         })
