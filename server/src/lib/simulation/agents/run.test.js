@@ -122,6 +122,7 @@ describe('startAgents', () => {
       expect.objectContaining({ orgId: 'o1', brandId: 'b1', prompts: 3 }),
     );
     expect(kept()).toMatchObject({ status: 'waiting', tasks_total: 3, requested_by: 'u1' });
+    expect(kept().rules_version).toBeGreaterThan(0);
     expect(kept().setup.behaviours.choose.map((b) => b.id)).toEqual([
       'cheapest',
       'fastest',

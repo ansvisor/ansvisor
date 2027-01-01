@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -11,8 +12,8 @@ import { describe, expect, it } from 'vitest';
  * until it calls a role check, or is added to OPEN with its reason. A role
  * check is assertRole() or allowRole() from lib/access.js, a read of the
  * caller's role (a list such as MANAGER_ROLES, or profile.role), or a
- * function of the route's file, or of the route file it imports it from,
- * that does one.
+ * function of the route's file, or of the route file or a gate.js of lib it
+ * imports it from, that does one.
  *
  * The webhooks, callbacks, the tracking beacon and the internal endpoints are
  * mounted in server.js, outside the person's /api, and answer to a secret or
@@ -121,9 +122,12 @@ const checkingFunctions = (() => {
       bodies.set(m[1], src.slice(m.index, end > 0 ? end : undefined));
     }
     const checking = new Set();
-    // A role check imported from another route file (cms.js's assertWriter).
-    for (const [, names, from] of src.matchAll(/import \{([^}]+)\} from '\.\/([\w-]+\.js)'/g)) {
-      const theirs = of(from);
+    // A role check imported from another route file (cms.js's assertWriter), or from a gate
+    // that routes share (lib/simulation/gate.js's changeBrand).
+    for (const [, names, from] of src.matchAll(
+      /import \{([^}]+)\} from '(\.\/[\w-]+\.js|\.\.\/lib\/(?:[\w-]+\/)*gate\.js)'/g,
+    )) {
+      const theirs = of(posix.join(posix.dirname(file), from));
       for (const name of names.split(',').map((n) => n.trim())) {
         if (theirs.has(name)) checking.add(name);
       }
