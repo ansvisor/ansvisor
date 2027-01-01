@@ -5,6 +5,7 @@ import {
   type AgentResult,
   type ChangeKey,
   type FactKey,
+  type PageChange,
   type RunBehaviour,
 } from './agent-results';
 import type { SimulationText } from './words';
@@ -107,14 +108,6 @@ export function changeWords(
   change: ChangeKey,
 ): { verb: string; title: string; why: string } {
   const own = result.companies.find((c) => c.own);
-  const title = (key: string) =>
-    t(`aiAgents.results.changes.${key}` as 'aiAgents.results.changes.price');
-  if (change === 'open')
-    return {
-      verb: t('jobs.verbs.check'),
-      title: title('open'),
-      why: t(`aiAgents.results.state.${own?.state ?? 'unread'}`),
-    };
   if (change === 'found') {
     const seen = own && result.outcome ? (result.outcome.steps['*'].reached[own.id]?.[0] ?? 0) : 0;
     return {
@@ -127,17 +120,54 @@ export function changeWords(
       }),
     };
   }
+  return pageChangeWords(t, {
+    change,
+    kind: result.kind,
+    book: result.task.goal === 'book',
+    place: result.task.place,
+    state: own?.state ?? null,
+  });
+}
+
+/** The same for a change made on a page there is. */
+function pageChangeWords(
+  t: SimulationText,
+  {
+    change,
+    kind,
+    book,
+    place,
+    state,
+  }: Pick<PageChange, 'change' | 'kind' | 'book' | 'place' | 'state'>,
+) {
+  const title = (key: string) =>
+    t(`aiAgents.results.changes.${key}` as 'aiAgents.results.changes.price');
+  if (change === 'open')
+    return {
+      verb: t('jobs.verbs.check'),
+      title: title('open'),
+      why: t(`aiAgents.results.state.${state ?? 'unread'}`),
+    };
   const why = t(`aiAgents.results.why.${change === 'name' ? 'name' : 'missing'}`);
   const verb = t('jobs.verbs.add');
-  if (change === 'fits') return { verb, title: title(`fits.${result.kind}`), why };
-  if (change === 'speed' && result.task.goal === 'book') return { verb, title: title('slot'), why };
+  if (change === 'fits') return { verb, title: title(`fits.${kind ?? 'choose'}`), why };
+  if (change === 'speed' && book) return { verb, title: title('slot'), why };
   if (change === 'place')
-    return {
-      verb,
-      title: t('aiAgents.results.changes.place', { place: result.task.place ?? '' }),
-      why,
-    };
+    return { verb, title: t('aiAgents.results.changes.place', { place: place ?? '' }), why };
   return { verb, title: title(change), why };
+}
+
+/** A change several prompts of a page share, and in how many it helps. */
+export function sharedChangeWords(t: SimulationText, one: PageChange, total: number) {
+  const helps = t('aiAgents.page.first.helps', { count: one.tasks, total });
+  if (one.change === 'found')
+    return {
+      verb: t('jobs.verbs.write'),
+      title: t('aiAgents.results.changes.found', { query: one.query ?? '' }),
+      why: helps,
+    };
+  const words = pageChangeWords(t, one);
+  return { ...words, why: `${words.why} ${helps}` };
 }
 
 /** A change as a suggestion: it says so where it only helps beside the others. */

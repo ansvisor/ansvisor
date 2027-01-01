@@ -25484,6 +25484,50 @@
           "speed": "Sayfanızda {days} yazıyor, görev en çok {most} istiyor.",
           "place": "Sayfanıza göre {place} hizmet alanınızda değil."
         }
+      },
+      "page": {
+        "tab": "Sayfa",
+        "which": "Sayfa",
+        "based": "{count, plural, one {# prompt, en son sonucuyla} other {# prompt, her biri en son sonucuyla}}",
+        "average": "100 denemenin ortalama {count, number} tanesinde sizi seçtiler.",
+        "noAverage": "Bu sayfanın satın alma promptlarından henüz sonuç çıkmadı, bu yüzden ortalama yok.",
+        "winner": "{total, number} görevin {count, number} tanesinde {name} sizi geçti. En çok o geçti.",
+        "questions": "Yalnız bilgi isteyen sorular bu ortalamaya girmez.",
+        "gain": {
+          "title": "Bu sayfada ne kazanabilirsiniz?",
+          "help": "Kendi Google Analytics verinizden.",
+          "today": "Bugün, son 30 gün",
+          "visits": "{count, plural, one {# AI ziyareti} other {# AI ziyareti}}",
+          "sales": "{count, plural, one {# satış} other {# satış}}",
+          "keyEvents": "{count, plural, one {# önemli etkinlik} other {# önemli etkinlik}}",
+          "real": "Gerçekleşen.",
+          "moreSales": "Kazanılabilecek ek satış, ayda",
+          "moreKeyEvents": "Kazanılabilecek ek önemli etkinlik, ayda",
+          "estimate": "Öneriler yapılırsa. Tahmindir, söz değildir.",
+          "howSales": "Seçilme {from, number} iken {to, number} olursa ve bu artışın yarısı ile tamamı ziyaretlerinize yansırsa. Bu sayfanın kendi satın alma oranı ve ortalama sepetiyle hesaplandı.",
+          "howKeyEvents": "Seçilme {from, number} iken {to, number} olursa ve bu artışın yarısı ile tamamı ziyaretlerinize yansırsa. Bu sayfanın kendi önemli etkinlik oranıyla hesaplandı.",
+          "few": "Şimdilik çok az veriye dayanıyor, kabaca bir fikir olarak alın.",
+          "rise": "Öneriler yapılırsa seçilme {from, number} iken {to, number} oluyor.",
+          "connectText": "Bunun size ne kazandırabileceğini görmek için Google Analytics’i bağlayın.",
+          "connect": "Analytics’i bağla",
+          "failed": "Google Analytics veriniz okunamadı. Daha sonra yeniden deneyin.",
+          "none": {
+            "older": "Bazı sonuçlar eski sürümden. Ne kazanabileceğinizi görmek için bu promptları yeniden simüle edin.",
+            "notChosen": "Henüz sizi seçmiyorlar, bu yüzden aralık hesaplayacak bir başlangıç yok. Önerilerle başlayın.",
+            "noRise": "Seçilmenizi artıracak bir öneri bulamadık.",
+            "noSales": "Bu günlerde AI ziyaretleri bu sayfada bir sonuç getirmedi, bu yüzden aralık vermiyoruz.",
+            "small": "Artış, aralık vermek için çok küçük."
+          }
+        },
+        "lose": {
+          "title": "Hangi promptlarda kaybediyorsunuz?",
+          "help": "En zayıf olduğunuz en üstte."
+        },
+        "first": {
+          "title": "Bu sayfada önce bunları yapın",
+          "help": "Bütün promptlarında en çok işe yarayanlar.",
+          "helps": "{total, number} promptun {count, number} tanesinde işe yarar."
+        }
       }
     },
     "basis": {

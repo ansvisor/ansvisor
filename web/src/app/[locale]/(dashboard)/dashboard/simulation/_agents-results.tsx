@@ -13,6 +13,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAgentResult } from '@/lib/actions/simulation-agents';
 import { viewerTimeZone } from '@/lib/time-zone';
+import { shortUrl } from '@/lib/simulation/results';
 import {
   weakestFirst,
   type AgentResult,
@@ -32,13 +33,14 @@ import {
 } from './_agents-result-cards';
 import { AgentsDownload } from './_agents-download';
 import { AgentMap } from './_agents-map';
+import { AgentPageView } from './_agents-page';
 import { AgentSuggestions, AgentWhatIfView } from './_agents-suggestions';
 import { PageTabs } from './_page-tabs';
 import { PromptPicker } from './_prompt-picker';
 import { Untested } from './_result-parts';
 
 const PARTS = ['summary', 'suggestions', 'whatIf'] as const;
-type Part = (typeof PARTS)[number];
+type Part = 'page' | (typeof PARTS)[number];
 
 /** One task's result, read again for another task. Undefined while it is read, null when it can't be. */
 function useAgentResult(brandId: string, { id, found }: AgentTaskRow) {
@@ -68,7 +70,8 @@ function useAgentResult(brandId: string, { id, found }: AgentTaskRow) {
 /** What the AI agents did with each task of one run. */
 export function AgentResultsView({
   brandId,
-  results: { runs, run, tasks, bases = {} },
+  results: { runs, run, tasks, bases = {}, pages = [] },
+  first = null,
   map,
   onTab,
   onRun,
@@ -76,24 +79,33 @@ export function AgentResultsView({
 }: {
   brandId: string;
   results: AgentResults;
+  /** The task to open with, where one was asked for. */
+  first?: string | null;
   /** The journey map instead of the results, for the same task. */
   map: boolean;
   onTab: (tab: 'results' | 'map') => void;
-  /** Another finished run. */
-  onRun: (id: string) => void;
+  /** Another finished run, or one task of it. */
+  onRun: (id: string, task?: string) => void;
   /** To the customers' side. */
   onPeople: () => void;
 }) {
   const t = useTranslations('simulation.aiAgents');
   const tAll = useTranslations('simulation');
   const format = useFormatter();
-  const [part, setPart] = useState<Part>('summary');
+  const [part, setPart] = useState<Part>(
+    // A run made for a page opens with the page.
+    !first && pages[0] && pages[0].tasks * 2 > tasks.length ? 'page' : 'summary',
+  );
+  const [pageUrl, setPageUrl] = useState(pages[0]?.url);
   const [behaviour, setBehaviour] = useState('*');
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(first);
   const task = tasks.find((one) => one.id === picked) ?? weakestFirst(tasks)[0];
   /** The actions made of suggestions, by task and suggestion: kept while the page is open. */
   const [made, setMade] = useState<Readonly<Record<string, string>>>({});
   const { result, retry } = useAgentResult(brandId, task);
+
+  /** The page's results are of every run: no run and no task is picked there. */
+  const onPage = !map && part === 'page';
 
   const runItems = runs.map((one) => ({
     value: one.id,
@@ -104,6 +116,7 @@ export function AgentResultsView({
       timeZone: viewerTimeZone(),
     })} · ${t('tasks.count', { count: one.tasks_total })}`,
   }));
+  const keep = (key: string, actionId: string) => setMade((was) => ({ ...was, [key]: actionId }));
   const toTop = () => window.scrollTo?.({ top: 0 });
   const open = (id: string) => {
     setPicked(id);
@@ -125,7 +138,10 @@ export function AgentResultsView({
       {!map && (
         <PageTabs
           label={tAll('tabs.results')}
-          pages={PARTS.map((id) => ({ id, name: tAll(`tabs.${id}`) }))}
+          pages={[
+            ...(pages.length ? [{ id: 'page' as const, name: t('page.tab') }] : []),
+            ...PARTS.map((id) => ({ id, name: tAll(`tabs.${id}`) })),
+          ]}
           open={part}
           onOpen={setPart}
         />
@@ -134,7 +150,28 @@ export function AgentResultsView({
         <Untested />
         <AgentsDownload brandId={brandId} run={run} tasks={tasks} bases={bases} />
       </div>
-      {runs.length > 1 && (
+      {onPage && pages.length > 1 && (
+        <label className="block max-w-sm space-y-1 text-[13px] text-muted-foreground">
+          <span className="block">{t('page.which')}</span>
+          <Select
+            items={pages.map(({ url }) => ({ value: url, label: shortUrl(url) }))}
+            value={pageUrl}
+            onValueChange={(url) => url && setPageUrl(url)}
+          >
+            <SelectTrigger className="w-full pe-3 text-foreground" aria-label={t('page.which')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {pages.map(({ url }) => (
+                <SelectItem key={url} value={url}>
+                  <bdi dir="ltr">{shortUrl(url)}</bdi>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </label>
+      )}
+      {!onPage && runs.length > 1 && (
         <label className="block max-w-sm space-y-1 text-[13px] text-muted-foreground">
           <span className="block">{t('results.which')}</span>
           <Select items={runItems} value={run.id} onValueChange={(id) => id && onRun(id)}>
@@ -151,7 +188,7 @@ export function AgentResultsView({
           </Select>
         </label>
       )}
-      {tasks.length > 1 && (
+      {!onPage && tasks.length > 1 && (
         <PromptPicker
           prompts={tasks.map((one) => ({
             key: one.id,
@@ -172,7 +209,19 @@ export function AgentResultsView({
           scope={false}
         />
       )}
-      {!task.found ? (
+      {onPage && pageUrl ? (
+        <AgentPageView
+          brandId={brandId}
+          url={pageUrl}
+          made={made}
+          onMade={keep}
+          onOpen={(id, runId) => {
+            if (runId !== run.id) return onRun(runId, id);
+            setPart('summary');
+            open(id);
+          }}
+        />
+      ) : !task.found ? (
         <div className="space-y-1 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
           <p className="break-words text-muted-foreground">
             <bdi>{task.text}</bdi>
@@ -202,12 +251,7 @@ export function AgentResultsView({
           onSuggestions={() => openPart('suggestions')}
         />
       ) : part === 'suggestions' ? (
-        <AgentSuggestions
-          brandId={brandId}
-          result={result}
-          made={made}
-          onMade={(key, actionId) => setMade((was) => ({ ...was, [key]: actionId }))}
-        />
+        <AgentSuggestions brandId={brandId} result={result} made={made} onMade={keep} />
       ) : part === 'whatIf' ? (
         <AgentWhatIfView key={result.id} brandId={brandId} result={result} />
       ) : (

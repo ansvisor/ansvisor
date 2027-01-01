@@ -25471,6 +25471,50 @@
           "speed": "Your page says {days}, the task allows {most} at most.",
           "place": "Your page says you don't serve {place}."
         }
+      },
+      "page": {
+        "tab": "Page",
+        "which": "Page",
+        "based": "{count, plural, one {# prompt, by its latest result} other {# prompts, each by its latest result}}",
+        "average": "On average they chose you in {count, number} of 100 tries.",
+        "noAverage": "None of this page's buying prompts has a result yet, so there is no average.",
+        "winner": "{name} beat you in {count, number} of {total, number} tasks, more than anyone else.",
+        "questions": "Questions that only ask to learn aren't in the average.",
+        "gain": {
+          "title": "What could you gain on this page?",
+          "help": "From your own Google Analytics data.",
+          "today": "Today, last 30 days",
+          "visits": "{count, plural, one {# AI visit} other {# AI visits}}",
+          "sales": "{count, plural, one {# sale} other {# sales}}",
+          "keyEvents": "{count, plural, one {# key event} other {# key events}}",
+          "real": "What really happened.",
+          "moreSales": "Possible extra sales, a month",
+          "moreKeyEvents": "Possible extra key events, a month",
+          "estimate": "If you do what we suggest. An estimate, not a promise.",
+          "howSales": "If being chosen goes from {from, number} to {to, number}, and half to all of that rise shows in your visits. Worked out with this page's own conversion rate and average basket.",
+          "howKeyEvents": "If being chosen goes from {from, number} to {to, number}, and half to all of that rise shows in your visits. Worked out with this page's own rate of key events.",
+          "few": "It rests on very few so far, so take it as a rough idea.",
+          "rise": "With our suggestions, being chosen goes from {from, number} to {to, number}.",
+          "connectText": "Connect Google Analytics to see what this could bring you.",
+          "connect": "Connect Analytics",
+          "failed": "Your Google Analytics data couldn't be read. Try again later.",
+          "none": {
+            "older": "Some results are from an older version. Simulate these prompts again to see what you could gain.",
+            "notChosen": "They don't choose you yet, so there is nothing to work a range out from. Start with the suggestions.",
+            "noRise": "We found nothing to suggest that would get you chosen more.",
+            "noSales": "AI visits brought no result on this page in these days, so we give no range.",
+            "small": "The rise is too small to give a range."
+          }
+        },
+        "lose": {
+          "title": "Which prompts do you lose?",
+          "help": "Where you are weakest comes first."
+        },
+        "first": {
+          "title": "Do these first on this page",
+          "help": "What helps most across all its prompts.",
+          "helps": "Helps in {count, number} of {total, number} prompts."
+        }
       }
     },
     "basis": {

@@ -25486,6 +25486,50 @@
           "speed": "Na Twojej stronie: {days}. Zadanie dopuszcza najwyżej: {most}.",
           "place": "Według Twojej strony nie obsługujesz miejsca: {place}."
         }
+      },
+      "page": {
+        "tab": "Strona",
+        "which": "Strona",
+        "based": "{count, plural, one {# prompt, z najnowszym wynikiem} few {# prompty, każdy z najnowszym wynikiem} many {# promptów, każdy z najnowszym wynikiem} other {# promptu, każdy z najnowszym wynikiem}}",
+        "average": "Średnio wybrano Cię w {count, number} na 100 prób.",
+        "noAverage": "Żaden zakupowy prompt tej strony nie ma jeszcze wyniku, więc nie ma średniej.",
+        "winner": "{name} wyprzedza Cię w zadaniach najczęściej: {count, number} z {total, number}.",
+        "questions": "Pytania tylko o informacje nie wchodzą do średniej.",
+        "gain": {
+          "title": "Co możesz zyskać na tej stronie?",
+          "help": "Z Twoich własnych danych Google Analytics.",
+          "today": "Dziś, ostatnie 30 dni",
+          "visits": "{count, plural, one {# wizyta z AI} few {# wizyty z AI} many {# wizyt z AI} other {# wizyty z AI}}",
+          "sales": "{count, plural, one {# sprzedaż} few {# sprzedaże} many {# sprzedaży} other {# sprzedaży}}",
+          "keyEvents": "{count, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowego zdarzenia}}",
+          "real": "To, co naprawdę się wydarzyło.",
+          "moreSales": "Możliwa dodatkowa sprzedaż miesięcznie",
+          "moreKeyEvents": "Możliwe dodatkowe kluczowe zdarzenia miesięcznie",
+          "estimate": "Jeśli wdrożysz nasze sugestie. To szacunek, nie obietnica.",
+          "howSales": "Jeśli liczba wyborów wzrośnie z {from, number} do {to, number}, a od połowy do całości tego wzrostu będzie widać w wizytach. Obliczone na podstawie współczynnika konwersji i średniego koszyka tej strony.",
+          "howKeyEvents": "Jeśli liczba wyborów wzrośnie z {from, number} do {to, number}, a od połowy do całości tego wzrostu będzie widać w wizytach. Obliczone na podstawie współczynnika kluczowych zdarzeń tej strony.",
+          "few": "Na razie opiera się to na bardzo niewielu danych, potraktuj to jako ogólne pojęcie.",
+          "rise": "Z naszymi sugestiami liczba wyborów rośnie z {from, number} do {to, number}.",
+          "connectText": "Połącz Google Analytics, aby zobaczyć, co może Ci to dać.",
+          "connect": "Połącz Analytics",
+          "failed": "Nie udało się odczytać danych Google Analytics. Spróbuj później.",
+          "none": {
+            "older": "Część wyników pochodzi ze starszej wersji. Zasymuluj te prompty ponownie, aby zobaczyć, co możesz zyskać.",
+            "notChosen": "Jeszcze Cię nie wybierają, więc nie ma z czego obliczyć przedziału. Zacznij od sugestii.",
+            "noRise": "Nie znaleźliśmy sugestii, dzięki której wybierano by Cię częściej.",
+            "noSales": "Wizyty z AI nie przyniosły w tych dniach wyniku na tej stronie, więc nie podajemy przedziału.",
+            "small": "Wzrost jest zbyt mały, aby podać przedział."
+          }
+        },
+        "lose": {
+          "title": "Przy których promptach przegrywasz?",
+          "help": "Najsłabsze miejsca są na górze."
+        },
+        "first": {
+          "title": "Zrób to najpierw na tej stronie",
+          "help": "To, co najbardziej pomaga we wszystkich jej promptach.",
+          "helps": "Liczba promptów, w których pomaga: {count, number} z {total, number}."
+        }
       }
     },
     "basis": {

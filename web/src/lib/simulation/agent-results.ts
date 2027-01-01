@@ -46,6 +46,41 @@ export interface AgentResults {
   tasks: AgentTaskRow[];
   /** What the tracked prompts behind the tasks are based on. */
   bases?: BasisById;
+  /** The target pages two or more of the tasks share, the one of most tasks first. */
+  pages?: { url: string; tasks: number }[];
+}
+
+/** A change that several tasks of one page share (server agents/page-results.js). */
+export interface PageChange {
+  change: ChangeKey;
+  /** What its words depend on; null where they don't. */
+  kind: TaskKind | null;
+  book: boolean;
+  place: string | null;
+  state: AgentCompany['state'];
+  /** The page it is made on; null where a new one is written. */
+  url: string | null;
+  /** The search to be found for. */
+  query: string | null;
+  tasks: number;
+  promptIds: string[];
+  effect: ChangeEffect;
+}
+
+/** One page over the latest result of each of its prompts. */
+export interface AgentPageResult {
+  url: string;
+  tasks: (AgentTaskRow & { runId: string })[];
+  /** Those with a result that end in a choice: the average is of them. */
+  buying: number;
+  /** Times chosen of 100; null without any. */
+  average: number | null;
+  /** The one that beat the brand in most of them. */
+  winner: { name: string; tasks: number } | null;
+  /** The average now and with every suggestion done; null with a result of older rules. */
+  rise: { from: number; to: number } | null;
+  changes: PageChange[];
+  bases?: BasisById;
 }
 
 /** What a page says; null or absent: not found there. */

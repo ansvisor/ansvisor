@@ -25440,6 +25440,50 @@
           "speed": "您的页面写的是 {days}，任务最多允许 {most}。",
           "place": "您的页面说明不服务 {place}。"
         }
+      },
+      "page": {
+        "tab": "页面",
+        "which": "页面",
+        "based": "{count, plural, other {# 个 Prompt，均取最新结果}}",
+        "average": "平均 100 次尝试中有 {count, number} 次选择了您。",
+        "noAverage": "此页面的购买类 Prompt 尚无结果，因此没有平均值。",
+        "winner": "{total, number} 项任务中，{name} 有 {count, number} 项胜过您，次数最多。",
+        "questions": "只为了解信息的问题不计入平均值。",
+        "gain": {
+          "title": "您能从此页面获得什么？",
+          "help": "来自您自己的 Google Analytics 数据。",
+          "today": "目前，最近 30 天",
+          "visits": "{count, plural, other {# 次 AI 访问}}",
+          "sales": "{count, plural, other {# 笔销售}}",
+          "keyEvents": "{count, plural, other {# 个关键事件}}",
+          "real": "实际发生的结果。",
+          "moreSales": "每月可能增加的销售",
+          "moreKeyEvents": "每月可能增加的关键事件",
+          "estimate": "前提是您采纳我们的建议。这是估算，不是承诺。",
+          "howSales": "假设被选择的次数从 {from, number} 升至 {to, number}，且其中一半到全部的增幅体现在您的访问中。按此页面自身的转化率和平均订单金额计算。",
+          "howKeyEvents": "假设被选择的次数从 {from, number} 升至 {to, number}，且其中一半到全部的增幅体现在您的访问中。按此页面自身的关键事件率计算。",
+          "few": "目前依据的数据很少，仅供粗略参考。",
+          "rise": "采纳我们的建议后，被选择的次数从 {from, number} 升至 {to, number}。",
+          "connectText": "连接 Google Analytics，看看这能为您带来什么。",
+          "connect": "连接 Analytics",
+          "failed": "无法读取您的 Google Analytics 数据。请稍后再试。",
+          "none": {
+            "older": "部分结果来自旧版本。请重新模拟这些 Prompt，查看您能获得什么。",
+            "notChosen": "他们还没有选择您，因此没有可用于计算范围的依据。请先从建议开始。",
+            "noRise": "我们没有找到能让您更多被选择的建议。",
+            "noSales": "这段时间 AI 访问没有在此页面带来成果，因此不给出范围。",
+            "small": "增幅太小，无法给出范围。"
+          }
+        },
+        "lose": {
+          "title": "您在哪些 Prompt 上落后？",
+          "help": "您最弱的排在最前。"
+        },
+        "first": {
+          "title": "在此页面先做这些",
+          "help": "对其所有 Prompt 帮助最大的建议。",
+          "helps": "对 {total, number} 个 Prompt 中的 {count, number} 个有帮助。"
+        }
       }
     },
     "basis": {

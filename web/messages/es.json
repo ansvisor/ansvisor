@@ -25490,6 +25490,50 @@
           "speed": "Su página indica {days} y la tarea admite como máximo {most}.",
           "place": "Según su página, no da servicio en {place}."
         }
+      },
+      "page": {
+        "tab": "Página",
+        "which": "Página",
+        "based": "{count, plural, one {# prompt, con su último resultado} many {# prompts, cada uno con su último resultado} other {# prompts, cada uno con su último resultado}}",
+        "average": "De media, le eligieron en {count, number} de 100 intentos.",
+        "noAverage": "Ningún prompt de compra de esta página tiene resultado todavía, así que no hay media.",
+        "winner": "{name} le superó en {count, number} de {total, number} tareas, más que nadie.",
+        "questions": "Las preguntas que solo buscan información no cuentan en la media.",
+        "gain": {
+          "title": "¿Qué puede ganar en esta página?",
+          "help": "Con sus propios datos de Google Analytics.",
+          "today": "Hoy, últimos 30 días",
+          "visits": "{count, plural, one {# visita de IA} many {# visitas de IA} other {# visitas de IA}}",
+          "sales": "{count, plural, one {# venta} many {# ventas} other {# ventas}}",
+          "keyEvents": "{count, plural, one {# evento clave} many {# eventos clave} other {# eventos clave}}",
+          "real": "Lo que pasó de verdad.",
+          "moreSales": "Posibles ventas adicionales al mes",
+          "moreKeyEvents": "Posibles eventos clave adicionales al mes",
+          "estimate": "Si aplica lo que sugerimos. Es una estimación, no una promesa.",
+          "howSales": "Si pasan de elegirle {from, number} a {to, number} veces y entre la mitad y toda esa subida se nota en sus visitas. Calculado con la tasa de conversión y la cesta media de esta página.",
+          "howKeyEvents": "Si pasan de elegirle {from, number} a {to, number} veces y entre la mitad y toda esa subida se nota en sus visitas. Calculado con la tasa de eventos clave de esta página.",
+          "few": "Por ahora se basa en muy pocos datos: tómelo como una idea aproximada.",
+          "rise": "Con nuestras sugerencias, pasan de elegirle {from, number} a {to, number} veces.",
+          "connectText": "Conecte Google Analytics para ver cuánto podría aportarle.",
+          "connect": "Conectar Analytics",
+          "failed": "No se pudieron leer sus datos de Google Analytics. Inténtelo más tarde.",
+          "none": {
+            "older": "Algunos resultados son de una versión anterior. Vuelva a simular estos prompts para ver qué podría ganar.",
+            "notChosen": "Todavía no le eligen, así que no hay de dónde calcular un rango. Empiece por las sugerencias.",
+            "noRise": "No encontramos nada que sugerir para que le elijan más.",
+            "noSales": "Las visitas de IA no dieron resultados en esta página estos días, así que no damos un rango.",
+            "small": "La subida es demasiado pequeña para dar un rango."
+          }
+        },
+        "lose": {
+          "title": "¿En qué prompts pierde?",
+          "help": "Primero, donde está más débil."
+        },
+        "first": {
+          "title": "Haga esto primero en esta página",
+          "help": "Lo que más ayuda en todos sus prompts.",
+          "helps": "Ayuda en {count, number} de {total, number} prompts."
+        }
       }
     },
     "basis": {

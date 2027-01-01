@@ -25485,6 +25485,50 @@
           "speed": "ページには{days}とあり、タスクの条件は最大{most}です。",
           "place": "ページによると、{place}は対象外です。"
         }
+      },
+      "page": {
+        "tab": "ページ",
+        "which": "ページ",
+        "based": "{count, plural, other {Prompt #件（それぞれ最新の結果）}}",
+        "average": "平均で、100回中{count, number}回選ばれました。",
+        "noAverage": "このページの購入系Promptにはまだ結果がないため、平均はありません。",
+        "winner": "{total, number}件のタスクのうち{count, number}件で{name}に負けました。最も多い相手です。",
+        "questions": "情報を知りたいだけの質問は平均に含まれません。",
+        "gain": {
+          "title": "このページで何が得られますか？",
+          "help": "ご自身のGoogle Analyticsのデータから。",
+          "today": "現在（過去30日間）",
+          "visits": "{count, plural, other {AI経由の訪問 #件}}",
+          "sales": "{count, plural, other {販売 #件}}",
+          "keyEvents": "{count, plural, other {キーイベント #件}}",
+          "real": "実際の結果です。",
+          "moreSales": "見込める追加売上（月）",
+          "moreKeyEvents": "見込める追加キーイベント（月）",
+          "estimate": "提案を実行した場合。推定であり、お約束ではありません。",
+          "howSales": "選ばれる回数が{from, number}回から{to, number}回に増え、その増加の半分から全部が訪問に表れた場合。このページ自身の購入率と平均注文額で計算しています。",
+          "howKeyEvents": "選ばれる回数が{from, number}回から{to, number}回に増え、その増加の半分から全部が訪問に表れた場合。このページ自身のキーイベント率で計算しています。",
+          "few": "まだごくわずかなデータに基づくため、大まかな目安としてご覧ください。",
+          "rise": "提案を実行すると、選ばれる回数が{from, number}回から{to, number}回になります。",
+          "connectText": "Google Analyticsを接続すると、どれだけの成果になり得るかがわかります。",
+          "connect": "Analyticsを接続",
+          "failed": "Google Analyticsのデータを読み込めませんでした。後でもう一度お試しください。",
+          "none": {
+            "older": "古いバージョンの結果が含まれています。これらのPromptをもう一度シミュレーションすると、得られるものがわかります。",
+            "notChosen": "まだ選ばれていないため、範囲を計算する元がありません。提案から始めてください。",
+            "noRise": "選ばれる回数を増やす提案は見つかりませんでした。",
+            "noSales": "この期間、AI経由の訪問はこのページで成果につながっていないため、範囲は示しません。",
+            "small": "増加が小さすぎるため、範囲は示しません。"
+          }
+        },
+        "lose": {
+          "title": "どのPromptで負けていますか？",
+          "help": "最も弱いものが一番上です。"
+        },
+        "first": {
+          "title": "このページでまず行うこと",
+          "help": "すべてのPromptで最も効果があるもの。",
+          "helps": "{total, number}件中{count, number}件のPromptで役立ちます。"
+        }
       }
     },
     "basis": {

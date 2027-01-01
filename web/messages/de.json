@@ -25496,6 +25496,50 @@
           "speed": "Auf Ihrer Seite steht: {days}. Die Aufgabe erlaubt höchstens: {most}.",
           "place": "Laut Ihrer Seite bedienen Sie {place} nicht."
         }
+      },
+      "page": {
+        "tab": "Seite",
+        "which": "Seite",
+        "based": "{count, plural, one {# Prompt, nach dem neuesten Ergebnis} other {# Prompts, jeder nach seinem neuesten Ergebnis}}",
+        "average": "Im Schnitt wurden Sie in {count, number} von 100 Versuchen gewählt.",
+        "noAverage": "Noch kein Kauf-Prompt dieser Seite hat ein Ergebnis, daher gibt es keinen Durchschnitt.",
+        "winner": "{name} lag in {count, number} von {total, number} Aufgaben vor Ihnen, öfter als alle anderen.",
+        "questions": "Reine Wissensfragen zählen nicht zum Durchschnitt.",
+        "gain": {
+          "title": "Was können Sie auf dieser Seite gewinnen?",
+          "help": "Aus Ihren eigenen Google-Analytics-Daten.",
+          "today": "Heute, letzte 30 Tage",
+          "visits": "{count, plural, one {# KI-Besuch} other {# KI-Besuche}}",
+          "sales": "{count, plural, one {# Verkauf} other {# Verkäufe}}",
+          "keyEvents": "{count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}",
+          "real": "Tatsächlich passiert.",
+          "moreSales": "Möglicher Mehrumsatz im Monat",
+          "moreKeyEvents": "Mögliche weitere Schlüsselereignisse im Monat",
+          "estimate": "Wenn Sie unsere Vorschläge umsetzen. Eine Schätzung, kein Versprechen.",
+          "howSales": "Wenn Sie {to, number}-mal statt {from, number}-mal gewählt werden und sich die Hälfte bis alles davon in Ihren Besuchen zeigt. Berechnet mit der eigenen Kaufrate und dem durchschnittlichen Warenkorb dieser Seite.",
+          "howKeyEvents": "Wenn Sie {to, number}-mal statt {from, number}-mal gewählt werden und sich die Hälfte bis alles davon in Ihren Besuchen zeigt. Berechnet mit der eigenen Rate der Schlüsselereignisse dieser Seite.",
+          "few": "Bisher beruht das auf sehr wenigen Daten. Nehmen Sie es als grobe Idee.",
+          "rise": "Mit unseren Vorschlägen werden Sie {to, number}-mal statt {from, number}-mal gewählt.",
+          "connectText": "Verbinden Sie Google Analytics, um zu sehen, was Ihnen das bringen könnte.",
+          "connect": "Analytics verbinden",
+          "failed": "Ihre Google-Analytics-Daten konnten nicht gelesen werden. Versuchen Sie es später noch einmal.",
+          "none": {
+            "older": "Einige Ergebnisse stammen aus einer älteren Version. Simulieren Sie diese Prompts erneut, um zu sehen, was Sie gewinnen könnten.",
+            "notChosen": "Sie werden noch nicht gewählt, daher lässt sich keine Spanne berechnen. Beginnen Sie mit den Vorschlägen.",
+            "noRise": "Wir haben nichts gefunden, womit Sie öfter gewählt würden.",
+            "noSales": "KI-Besuche haben auf dieser Seite in diesen Tagen nichts gebracht, daher nennen wir keine Spanne.",
+            "small": "Der Zuwachs ist zu klein für eine Spanne."
+          }
+        },
+        "lose": {
+          "title": "Bei welchen Prompts verlieren Sie?",
+          "help": "Wo Sie am schwächsten sind, steht oben."
+        },
+        "first": {
+          "title": "Das zuerst auf dieser Seite",
+          "help": "Was über alle ihre Prompts am meisten hilft.",
+          "helps": "Hilft bei {count, number} von {total, number} Prompts."
+        }
       }
     },
     "basis": {

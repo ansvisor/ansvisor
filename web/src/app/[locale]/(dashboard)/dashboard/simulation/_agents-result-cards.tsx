@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -456,59 +456,81 @@ export function TasksCard({
   bases,
   open,
   onOpen,
+  title,
+  hint,
+  most = Infinity,
 }: {
   tasks: AgentTaskRow[];
   bases: BasisById;
   /** The one the other cards are about. */
-  open: string;
+  open?: string;
   onOpen: (id: string) => void;
+  /** Its own words where it isn't about a run. */
+  title?: string;
+  hint?: string;
+  /** As many until the rest is asked for. */
+  most?: number;
 }) {
   const t = useT();
   const tAll = useTranslations('simulation.results');
   const tSim = useTranslations('simulation');
+  const [all, setAll] = useState(false);
   return (
-    <ResultCard image="agents-tasks" title={t('all.title')} hint={t('all.help')}>
+    <ResultCard image="agents-tasks" title={title ?? t('all.title')} hint={hint ?? t('all.help')}>
       <ul className="divide-y">
-        {weakestFirst(tasks).map((task) => (
-          <li
-            key={task.id}
-            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
-          >
-            <div className="min-w-0 flex-[1_1_14rem] space-y-0.5">
-              <p className="font-medium break-words">
-                <bdi>{task.text}</bdi>
-              </p>
-              {/* None for a task written by hand. */}
-              <BasisLine basis={basisOf(task, bases)} />
-              <p className="text-[13px] break-words text-muted-foreground">
-                {task.found
-                  ? [
-                      t(`${task.kind}.own`, { count: task.chosen, tries: task.tries }),
-                      ...(task.rival
-                        ? [
-                            t('all.rival', {
-                              name: shortName(task.rival.name),
-                              count: task.rival.chosen,
-                            }),
-                          ]
-                        : []),
-                    ].join(' · ')
-                  : noResultText(tSim, task.reason)}
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              data-card-image="skip"
-              disabled={task.id === open}
-              aria-label={tAll('openOne', { name: task.text })}
-              onClick={() => onOpen(task.id)}
+        {weakestFirst(tasks)
+          .slice(0, all ? undefined : most)
+          .map((task) => (
+            <li
+              key={task.id}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
             >
-              {tAll('open')}
-            </Button>
-          </li>
-        ))}
+              <div className="min-w-0 flex-[1_1_14rem] space-y-0.5">
+                <p className="font-medium break-words">
+                  <bdi>{task.text}</bdi>
+                </p>
+                {/* None for a task written by hand. */}
+                <BasisLine basis={basisOf(task, bases)} />
+                <p className="text-[13px] break-words text-muted-foreground">
+                  {task.found
+                    ? [
+                        t(`${task.kind}.own`, { count: task.chosen, tries: task.tries }),
+                        ...(task.rival
+                          ? [
+                              t('all.rival', {
+                                name: shortName(task.rival.name),
+                                count: task.rival.chosen,
+                              }),
+                            ]
+                          : []),
+                      ].join(' · ')
+                    : noResultText(tSim, task.reason)}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                data-card-image="skip"
+                disabled={task.id === open}
+                aria-label={tAll('openOne', { name: task.text })}
+                onClick={() => onOpen(task.id)}
+              >
+                {tAll('open')}
+              </Button>
+            </li>
+          ))}
       </ul>
+      {!all && tasks.length > most && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-3"
+          data-card-image="skip"
+          onClick={() => setAll(true)}
+        >
+          {tSim('targetPage.prompts.showAll', { count: tasks.length })}
+        </Button>
+      )}
     </ResultCard>
   );
 }

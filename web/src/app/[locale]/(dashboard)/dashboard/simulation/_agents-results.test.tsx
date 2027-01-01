@@ -13,6 +13,7 @@ const actions = vi.hoisted(() => ({
   getAgentRun: vi.fn(),
   getAgentResults: vi.fn(),
   getAgentResult: vi.fn(),
+  getAgentPage: vi.fn(),
   tryAgentChanges: vi.fn(),
 }));
 const sheet = vi.hoisted(() =>
@@ -23,6 +24,8 @@ const sheet = vi.hoisted(() =>
 vi.mock('@/components/action-center/new-action-sheet', () => ({ NewActionSheet: sheet }));
 vi.mock('@/lib/actions/team', () => ({ listBrandMembers: async () => [] }));
 vi.mock('@/lib/actions/simulation-agents', () => actions);
+const traffic = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/simulation-page-traffic', () => ({ getPageTraffic: traffic }));
 vi.mock('@/lib/actions/white-label', () => ({ getReportBranding: async () => null }));
 vi.mock('@/lib/activity-log/note-transfer', () => ({ noteExport: () => {} }));
 vi.mock('@/lib/actions/purchase-requests', () => ({}));
@@ -453,4 +456,103 @@ it('follows one agent’s try, and says where your page was left out', async () 
   expect(text()).toContain('Left out. Not found on the page: Delivery time.');
   expect(text()).toContain('It chose: Rival');
   expect(text()).toContain('They bought nothing');
+});
+
+const PAGE = 'https://us.example/boots';
+const ofPage = (over: object = {}) => ({
+  url: PAGE,
+  tasks: Array.from({ length: 9 }, (_, i) => ({
+    ...row(`t${i}`, { chosen: 90 - i, kind: i ? 'choose' : 'inform' }),
+    runId: i === 8 ? 'r1' : 'r2',
+  })),
+  buying: 8,
+  average: 20,
+  winner: { name: 'Rival', tasks: 5 },
+  rise: { from: 20, to: 30 },
+  changes: [
+    {
+      change: 'speed',
+      kind: null,
+      book: false,
+      place: null,
+      state: null,
+      url: PAGE,
+      query: null,
+      tasks: 6,
+      promptIds: ['p1', 'p2'],
+      effect: 'high',
+    },
+  ],
+  ...over,
+});
+const forPage = () => ({
+  ...results([row('a'), row('b'), row('c')], RUNS),
+  pages: [{ url: PAGE, tasks: 2 }],
+});
+
+it('opens a run made for a page with the page, and one of its prompts in its own run', async () => {
+  actions.getAgentPage.mockResolvedValue(ofPage());
+  traffic.mockResolvedValue({
+    visits: 400,
+    sells: true,
+    sales: 12,
+    revenue: 2400,
+    keyEvents: 0,
+    currency: 'EUR',
+  });
+  await show(forPage(), { role: 'admin' });
+  await press('Results');
+  expect(actions.getAgentPage).toHaveBeenCalledWith('b1', PAGE);
+  expect(text()).toContain('On average they chose you in 20 of 100 tries.');
+  expect(text()).toContain('Rival beat you in 5 of 8 tasks');
+  expect(text()).toContain("Questions that only ask to learn aren't in the average.");
+  expect(text()).toContain('€2,400');
+  expect(text()).toContain('+€600 – €1,200');
+  expect(text()).toContain('Helps in 6 of 9 prompts.');
+  // The page is over every run: there is none to pick.
+  expect(text()).not.toContain('Which simulation');
+
+  await press('Create action');
+  expect(sheet.mock.lastCall![0].initial).toMatchObject({
+    promptIds: ['p1', 'p2'],
+    pages: [PAGE],
+    priority: 'high',
+  });
+
+  actions.getAgentResults.mockResolvedValue(results([row('t7'), row('t8')], [RUNS[1]]));
+  await press('Open: Task t8');
+  expect(actions.getAgentResults).toHaveBeenLastCalledWith('b1', 'r1');
+  expect(actions.getAgentResult).toHaveBeenLastCalledWith('b1', 't8');
+});
+
+it('shows no money without Google Analytics, and no range without a start', async () => {
+  actions.getAgentPage.mockResolvedValue(ofPage());
+  traffic.mockResolvedValue(null);
+  await show(forPage());
+  expect(text()).toContain('With our suggestions, being chosen goes from 20 to 30.');
+  expect(text()).toContain('Connect Google Analytics');
+  expect(text()).not.toContain('€');
+  // Connecting is for who can.
+  expect(text()).not.toContain('Connect Analytics');
+});
+
+it('says why there is no range for a page that is never chosen', async () => {
+  actions.getAgentPage.mockResolvedValue(ofPage({ average: 0, rise: { from: 0, to: 30 } }));
+  traffic.mockResolvedValue({
+    visits: 40,
+    sells: true,
+    sales: 2,
+    revenue: 90,
+    keyEvents: 0,
+    currency: null,
+  });
+  await show(forPage());
+  expect(text()).toContain("They don't choose you yet");
+  expect(text()).not.toContain('Possible extra');
+});
+
+it('opens with the task where the page is only a part of the run', async () => {
+  await show({ ...forPage(), pages: [{ url: PAGE, tasks: 1 }] });
+  expect(actions.getAgentPage).not.toHaveBeenCalled();
+  expect(actions.getAgentResult).toHaveBeenCalled();
 });

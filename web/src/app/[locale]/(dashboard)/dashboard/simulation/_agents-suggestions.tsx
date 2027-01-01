@@ -29,7 +29,7 @@ const TONES = { high: 'good', medium: 'some', low: 'none' } as const;
 const MAX_TITLE = 120;
 const MAX_WHY = 600;
 
-function Item({
+export function Item({
   verb,
   title,
   why,
@@ -93,6 +93,59 @@ function Item({
   );
 }
 
+/** The form a suggestion goes to the Action Center with. `add` is null for who can't. */
+export function useAddAction(brandId: string, onMade: (key: string, actionId: string) => void) {
+  const tReadOnly = useTranslations('readOnly.actions');
+  const { canManage } = useUserRole();
+  const { guard } = useUpgradeGate();
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [draft, setDraft] = useState<NewActionDraft | null>(null);
+  const [adding, setAdding] = useState(false);
+  /** The suggestion the open form is for. */
+  const [from, setFrom] = useState('');
+
+  useEffect(() => {
+    if (!adding) return;
+    let current = true;
+    listBrandMembers(brandId)
+      .then((list) => current && setMembers(list))
+      // Without them an action is only added for nobody yet.
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [brandId, adding]);
+
+  return {
+    add: (key: string, next: NewActionDraft) =>
+      canManage
+        ? guard(
+            () => {
+              setDraft({
+                ...next,
+                title: next.title?.slice(0, MAX_TITLE),
+                why: next.why?.slice(0, MAX_WHY),
+                category: 'growth',
+              });
+              setFrom(key);
+              setAdding(true);
+            },
+            { action: tReadOnly('addActions') },
+          )
+        : null,
+    sheet: canManage && (
+      <NewActionSheet
+        open={adding}
+        onOpenChange={setAdding}
+        brandId={brandId}
+        members={members}
+        initial={draft}
+        onCreated={({ actionId }) => onMade(from, actionId)}
+      />
+    ),
+  };
+}
+
 /** What to do to be chosen more, the most effect first. Each can go to the Action Center. */
 export function AgentSuggestions({
   brandId,
@@ -107,45 +160,10 @@ export function AgentSuggestions({
   onMade: (key: string, actionId: string) => void;
 }) {
   const t = useTranslations('simulation');
-  const tReadOnly = useTranslations('readOnly.actions');
-  const { canManage } = useUserRole();
-  const { guard } = useUpgradeGate();
-  const [members, setMembers] = useState<TeamMember[]>([]);
-  const [draft, setDraft] = useState<NewActionDraft | null>(null);
-  const [adding, setAdding] = useState(false);
-  /** The suggestion the open form is for. */
-  const [from, setFrom] = useState('');
   const keyOf = (suggestion: string) => `${result.id}:${suggestion}`;
-
-  useEffect(() => {
-    if (!adding) return;
-    let current = true;
-    listBrandMembers(brandId)
-      .then((list) => current && setMembers(list))
-      // Without them an action is only added for nobody yet.
-      .catch(() => {});
-    return () => {
-      current = false;
-    };
-  }, [brandId, adding]);
-
+  const { add: addAction, sheet } = useAddAction(brandId, onMade);
   const add = (key: string, next: NewActionDraft) =>
-    canManage
-      ? guard(
-          () => {
-            setDraft({
-              ...next,
-              title: next.title?.slice(0, MAX_TITLE),
-              why: next.why?.slice(0, MAX_WHY),
-              category: 'growth',
-              promptIds: result.promptId ? [result.promptId] : [],
-            });
-            setFrom(key);
-            setAdding(true);
-          },
-          { action: tReadOnly('addActions') },
-        )
-      : null;
+    addAction(key, { ...next, promptIds: result.promptId ? [result.promptId] : [] });
   const numbers = useNumbers();
   const { kind, changes } = result;
   const suggested = suggestedOf(result);
@@ -226,16 +244,7 @@ export function AgentSuggestions({
           {t('aiAgents.results.state.audit')}
         </Link>
       </div>
-      {canManage && (
-        <NewActionSheet
-          open={adding}
-          onOpenChange={setAdding}
-          brandId={brandId}
-          members={members}
-          initial={draft}
-          onCreated={({ actionId }) => onMade(from, actionId)}
-        />
-      )}
+      {sheet}
     </>
   );
 }

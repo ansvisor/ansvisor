@@ -25492,6 +25492,50 @@
           "speed": "Op uw pagina staat {days}, de taak staat hoogstens {most} toe.",
           "place": "Volgens uw pagina bedient u {place} niet."
         }
+      },
+      "page": {
+        "tab": "Pagina",
+        "which": "Pagina",
+        "based": "{count, plural, one {# prompt, met het laatste resultaat} other {# prompts, elk met het laatste resultaat}}",
+        "average": "Gemiddeld kozen ze u in {count, number} van de 100 pogingen.",
+        "noAverage": "Nog geen koopprompt van deze pagina heeft een resultaat, dus er is geen gemiddelde.",
+        "winner": "{name} was u voor in {count, number} van de {total, number} taken, vaker dan wie ook.",
+        "questions": "Vragen die alleen om informatie gaan, tellen niet mee in het gemiddelde.",
+        "gain": {
+          "title": "Wat kunt u op deze pagina winnen?",
+          "help": "Uit uw eigen gegevens van Google Analytics.",
+          "today": "Vandaag, laatste 30 dagen",
+          "visits": "{count, plural, one {# AI-bezoek} other {# AI-bezoeken}}",
+          "sales": "{count, plural, one {# verkoop} other {# verkopen}}",
+          "keyEvents": "{count, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}}",
+          "real": "Wat echt gebeurde.",
+          "moreSales": "Mogelijke extra verkoop per maand",
+          "moreKeyEvents": "Mogelijke extra belangrijke gebeurtenissen per maand",
+          "estimate": "Als u onze suggesties uitvoert. Een schatting, geen belofte.",
+          "howSales": "Als u niet {from, number} maar {to, number} keer wordt gekozen en de helft tot alles van die stijging in uw bezoeken terugkomt. Berekend met het eigen conversiepercentage en de gemiddelde bestelling van deze pagina.",
+          "howKeyEvents": "Als u niet {from, number} maar {to, number} keer wordt gekozen en de helft tot alles van die stijging in uw bezoeken terugkomt. Berekend met het eigen percentage belangrijke gebeurtenissen van deze pagina.",
+          "few": "Dit berust nog op heel weinig gegevens, zie het als een grove indicatie.",
+          "rise": "Met onze suggesties wordt u niet {from, number} maar {to, number} keer gekozen.",
+          "connectText": "Koppel Google Analytics om te zien wat dit u kan opleveren.",
+          "connect": "Analytics koppelen",
+          "failed": "Uw gegevens van Google Analytics konden niet worden gelezen. Probeer het later opnieuw.",
+          "none": {
+            "older": "Sommige resultaten komen uit een oudere versie. Simuleer deze prompts opnieuw om te zien wat u kunt winnen.",
+            "notChosen": "Ze kiezen u nog niet, dus er is niets om een bandbreedte mee te berekenen. Begin met de suggesties.",
+            "noRise": "We vonden niets om voor te stellen waardoor u vaker wordt gekozen.",
+            "noSales": "AI-bezoeken leverden op deze pagina de afgelopen dagen niets op, dus we geven geen bandbreedte.",
+            "small": "De stijging is te klein om een bandbreedte te geven."
+          }
+        },
+        "lose": {
+          "title": "Bij welke prompts verliest u?",
+          "help": "Waar u het zwakst bent, staat bovenaan."
+        },
+        "first": {
+          "title": "Doe dit eerst op deze pagina",
+          "help": "Wat over al haar prompts het meest helpt.",
+          "helps": "Helpt bij {count, number} van de {total, number} prompts."
+        }
       }
     },
     "basis": {

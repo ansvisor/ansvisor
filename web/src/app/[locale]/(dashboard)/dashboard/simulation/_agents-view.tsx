@@ -60,6 +60,8 @@ export function AgentsView({
   const [tab, setTab] = useState<Tab | null>(handed.length ? 'setup' : null);
   const [waiting, setWaiting] = useState(handed);
   const [runFailed, setRunFailed] = useState(false);
+  /** The task another run opens with. */
+  const [task, setTask] = useState<string | null>(null);
 
   useEffect(() => {
     if (!brandId) return;
@@ -107,7 +109,10 @@ export function AgentsView({
         if (run) setRun(brandId, run);
         // It ended: what is left and what was done is read again.
         if (run && !isLive(run)) {
-          if (run.status === 'done') setTab('results');
+          if (run.status === 'done') {
+            setTask(null);
+            setTab('results');
+          }
           setAttempt((n) => n + 1);
         } else look();
       }, POLL_MS);
@@ -128,10 +133,13 @@ export function AgentsView({
   // Who can't set it up sees no tabs before there is a result.
   const tabs = canManage ? TABS : results ? TABS.filter((id) => id !== 'setup') : [];
 
-  const openRun = (forBrand: string, runId: string) => {
+  const openRun = (forBrand: string, runId: string, first: string | null = null) => {
     setRunFailed(false);
     getAgentResults(forBrand, runId).then(
-      (next) => setLoaded((was) => (was?.brandId === forBrand ? { ...was, results: next } : was)),
+      (next) => {
+        setTask(first);
+        setLoaded((was) => (was?.brandId === forBrand ? { ...was, results: next } : was));
+      },
       () => setRunFailed(true),
     );
   };
@@ -194,9 +202,10 @@ export function AgentsView({
                   key={`${shown.brandId}:${results.run.id}`}
                   brandId={shown.brandId}
                   results={results}
+                  first={task}
                   map={open === 'map'}
                   onTab={setTab}
-                  onRun={(id) => openRun(shown.brandId, id)}
+                  onRun={(id, first) => openRun(shown.brandId, id, first)}
                   onPeople={onPeople}
                 />
               </>

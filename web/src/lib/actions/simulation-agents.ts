@@ -15,6 +15,7 @@ import type {
   WordedTask,
 } from '@/lib/simulation/agents';
 import type {
+  AgentPageResult,
   AgentResult,
   AgentResults,
   AgentWhatIf,
@@ -68,7 +69,8 @@ const callApi = <T>(
     | `behaviours/${string}`
     | 'runs'
     | 'run'
-    | `results${string}`,
+    | `results${string}`
+    | `page?${string}`,
   method: ApiMethod,
   body?: unknown,
 ) => callSimulationApi<T, Refusal>('simulation-agents', REFUSALS, brandId, path, method, body);
@@ -167,6 +169,21 @@ export async function getAgentResults(
     results.tasks.map((task) => task.promptId),
   );
   return { ...results, bases };
+}
+
+/** One page over its prompts' latest results. Throws when it can't be read. */
+export async function getAgentPage(brandId: string, url: string): Promise<AgentPageResult> {
+  const read = await callApi<AgentPageResult>(
+    brandId,
+    `page?${new URLSearchParams({ url })}`,
+    'GET',
+  );
+  if (!read.ok) throw new Error(read.failure);
+  const bases = await getSimulationBasis(
+    brandId,
+    read.data.tasks.map((task) => task.promptId),
+  );
+  return { ...read.data, bases };
 }
 
 /** One task's result. Throws when it can't be read. */

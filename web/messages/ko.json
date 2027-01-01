@@ -25467,6 +25467,50 @@
           "speed": "페이지에는 {days}로 나오고, 작업 조건은 최대 {most}입니다.",
           "place": "페이지에 따르면 {place}에는 서비스하지 않습니다."
         }
+      },
+      "page": {
+        "tab": "페이지",
+        "which": "페이지",
+        "based": "{count, plural, other {프롬프트 #개, 각각 최신 결과 기준}}",
+        "average": "평균적으로 100번 중 {count, number}번 선택되었습니다.",
+        "noAverage": "이 페이지의 구매 프롬프트에 아직 결과가 없어 평균이 없습니다.",
+        "winner": "작업 {total, number}개 중 {count, number}개에서 {name}에 뒤졌습니다. 가장 자주 앞선 상대입니다.",
+        "questions": "정보만 묻는 질문은 평균에 포함되지 않습니다.",
+        "gain": {
+          "title": "이 페이지에서 무엇을 얻을 수 있나요?",
+          "help": "귀사의 Google Analytics 데이터 기준입니다.",
+          "today": "현재, 지난 30일",
+          "visits": "{count, plural, other {AI 방문 #회}}",
+          "sales": "{count, plural, other {판매 #건}}",
+          "keyEvents": "{count, plural, other {주요 이벤트 #건}}",
+          "real": "실제로 일어난 결과입니다.",
+          "moreSales": "가능한 추가 매출(월)",
+          "moreKeyEvents": "가능한 추가 주요 이벤트(월)",
+          "estimate": "제안을 실행한 경우입니다. 추정치이며 약속이 아닙니다.",
+          "howSales": "선택되는 횟수가 {from, number}번에서 {to, number}번으로 늘고 그 증가의 절반에서 전부가 방문에 나타나는 경우입니다. 이 페이지 자체의 구매율과 평균 주문 금액으로 계산했습니다.",
+          "howKeyEvents": "선택되는 횟수가 {from, number}번에서 {to, number}번으로 늘고 그 증가의 절반에서 전부가 방문에 나타나는 경우입니다. 이 페이지 자체의 주요 이벤트 비율로 계산했습니다.",
+          "few": "아직 아주 적은 데이터에 근거하므로 대략적인 참고로만 보세요.",
+          "rise": "제안을 실행하면 선택되는 횟수가 {from, number}번에서 {to, number}번이 됩니다.",
+          "connectText": "Google Analytics를 연결하면 이것이 가져올 수 있는 성과를 볼 수 있습니다.",
+          "connect": "Analytics 연결",
+          "failed": "Google Analytics 데이터를 읽지 못했습니다. 나중에 다시 시도하세요.",
+          "none": {
+            "older": "일부 결과가 이전 버전입니다. 얻을 수 있는 것을 보려면 이 프롬프트를 다시 시뮬레이션하세요.",
+            "notChosen": "아직 선택되지 않아 범위를 계산할 기준이 없습니다. 제안부터 시작하세요.",
+            "noRise": "더 많이 선택되게 할 제안을 찾지 못했습니다.",
+            "noSales": "이 기간에 AI 방문이 이 페이지에서 성과를 내지 않아 범위를 제시하지 않습니다.",
+            "small": "증가 폭이 너무 작아 범위를 제시하지 않습니다."
+          }
+        },
+        "lose": {
+          "title": "어떤 프롬프트에서 지고 있나요?",
+          "help": "가장 약한 것이 맨 위에 있습니다."
+        },
+        "first": {
+          "title": "이 페이지에서 먼저 할 일",
+          "help": "모든 프롬프트에서 가장 도움이 되는 것입니다.",
+          "helps": "프롬프트 {total, number}개 중 {count, number}개에 도움이 됩니다."
+        }
       }
     },
     "basis": {

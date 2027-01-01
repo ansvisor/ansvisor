@@ -1,7 +1,7 @@
 ---
 title: See whether AI agents would choose you
 route: /dashboard/simulation
-keywords: [ai agents, basis, guess, source, google demand, add my questions, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel, journey map, steps, chat, mcp]
+keywords: [ai agents, basis, guess, source, google demand, add my questions, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found, suggestions, what if, download, excel, journey map, steps, chat, mcp, page, target page, google analytics, revenue, sales, key events]
 synonyms: [would an ai agent pick us, agents that shop, agentic shopping, autonomous agents, agent mode]
 plan: all
 updated: 2027-01-01
@@ -66,6 +66,23 @@ The page shows how many tasks are done, and you can leave it: the simulation goe
 - **What did agents find on the pages?** You beside those chosen most. **Not found** means the page doesn't say it; we never guess.
 
 A task without a result says why, and isn't counted.
+
+## How does one page do?
+When two or more prompts of a simulation have the same target page, **Results** also has **Page**. It takes the latest result of each of that page's prompts, from any simulation, and shows:
+
+- how often you were chosen on average. Prompts that only ask to learn are left out,
+- who beat you most often,
+- the prompts you lose, the weakest first. **Open** shows one in full,
+- what to do first: what helps in most of the prompts.
+
+Prompts found with **Start from a page** have that page as their target. You can also set a prompt's target page yourself.
+
+## What could a page bring in?
+With Google Analytics connected, **Page** shows what AI visits brought to it in the last 30 days: real sales, or key events if your site doesn't sell online.
+
+Beside it is what more could come in a month if you do what we suggest. We take how much more often you would be chosen, and count half to all of that on top of today's. It uses only this page's own conversion rate and average basket. It is an estimate, not a promise.
+
+There is no range while you aren't chosen at all, or while AI visits brought nothing on the page. Without Google Analytics you see no money, only how much more often you would be chosen.
 
 ## Results of a question
 **Where could the traffic go?** shows which site each try used most. It isn't a number of visits: few people click a link in an AI answer.
