@@ -25161,6 +25161,152 @@
           "stopped": "Se detuvo a medias. Iníciela de nuevo.",
           "failed": "Algo salió mal. Iníciela de nuevo."
         }
+      },
+      "results": {
+        "empty": "Aún no hay resultados. Inicie una simulación para ver a quién eligen los agentes de IA.",
+        "which": "Simulación",
+        "noResult": "Sin resultado",
+        "notCounted": "No se descontó nada de su cupo.",
+        "reasons": {
+          "no_results": "Las búsquedas no encontraron ninguna página para esta tarea.",
+          "no_offer": "No se encontró ninguna página que venda u ofrezca esto.",
+          "no_answer": "No se encontró ninguna página que responda a esto."
+        },
+        "choose": {
+          "title": "¿A quién eligieron?",
+          "headline": "Le eligieron en {count, number} de {tries, number} intentos.",
+          "none": "No le eligieron en ninguno de los {tries, number} intentos.",
+          "nobody": "No eligió a nadie",
+          "by": "¿Qué agentes le eligieron?",
+          "own": "Usted: {count, number} de {tries, number}",
+          "nextTitle": "¿Qué hacen los clientes con los mismos prompts?",
+          "next": "Los clientes leen la respuesta de la IA y eligen. Los agentes abren su página y comprueban las condiciones.",
+          "look": "Ver clientes"
+        },
+        "inform": {
+          "title": "¿Adónde podría ir el tráfico?",
+          "headline": "Fue la fuente en {count, number} de {tries, number} intentos.",
+          "none": "No fue la fuente en ninguno de los {tries, number} intentos.",
+          "nobody": "Sin fuente",
+          "by": "¿Qué agentes le usaron como fuente?",
+          "own": "Usted: {count, number} de {tries, number}",
+          "nextTitle": "¿Cuántos llegaron de verdad?",
+          "next": "Tráfico de IA muestra las visitas que llegaron a su sitio desde la IA.",
+          "look": "Ver tráfico",
+          "note": "Cada intento cuenta el sitio que más usó. No es un número de visitas: cuando Google mostró un resumen de IA, solo en el 1 % de las visitas se hizo clic en un enlace del resumen (Pew, EE. UU., marzo de 2025)."
+        },
+        "types": {
+          "own": "Su sitio",
+          "rival": "Competidor",
+          "company": "Empresa",
+          "guide": "Guía",
+          "video": "Vídeo",
+          "forum": "Foro",
+          "list": "Lista",
+          "other": "Otro sitio"
+        },
+        "names": {
+          "title": "¿Qué nombre se recuerda?",
+          "help": "La mayoría lee la respuesta y no hace clic en ningún enlace. Lo que recuerda es el nombre que aparece.",
+          "headline": "{count, number} de 100 respuestas le nombran. {recommended, number} de ellas le recomiendan.",
+          "none": "Ninguna respuesta le nombra.",
+          "recommended": "Recomendado",
+          "named": "Nombrado",
+          "link": "Solo un enlace",
+          "linkOnly": "{count, plural, one {# respuesta usó su página pero no escribió su nombre. Quizá los lectores no le vean.} other {# respuestas usaron su página pero no escribieron su nombre. Quizá los lectores no le vean.}}"
+        },
+        "later": {
+          "title": "¿Le buscan después?",
+          "intro": "Algunos sí. El tráfico puede venir de una búsqueda posterior de su nombre, no de la respuesta. Por cada 1000 lectores de una respuesta:",
+          "recommended": "Una marca que recomienda",
+          "named": "Una marca que solo nombra",
+          "searched": "Más buscan su nombre",
+          "visited": "Más visitan su sitio",
+          "note": "Son promedios de un estudio de 2026 en dos mercados de habla inglesa, no su resultado. Observa los 7 días posteriores a la respuesta y otros investigadores aún no lo han revisado.",
+          "check": "¿Le ocurre a usted? Mire las búsquedas de su nombre en Search Console.",
+          "study": "Ver el estudio"
+        },
+        "way": {
+          "title": "¿Dónde quedó fuera?",
+          "help": "Cuántos intentos quedaban después de cada paso.",
+          "all": "Todos los intentos",
+          "steps": {
+            "both": {
+              "search": "Le encontró",
+              "page": "Abrió su página"
+            },
+            "choose": {
+              "conditions": "Encontró lo que pedía",
+              "choice": "Le eligió"
+            },
+            "inform": {
+              "conditions": "Encontró la respuesta",
+              "choice": "Le usó más que a nadie"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {En # intento la búsqueda no le mostró.} other {En # intentos la búsqueda no le mostró.}}",
+              "page": "{count, plural, one {En # intento no se abrió su página.} other {En # intentos no se abrió su página.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {En # intento su página no cumplió las condiciones.} other {En # intentos su página no cumplió las condiciones.}}",
+              "choice": "{count, plural, one {En # intento otra empresa encajaba mejor.} other {En # intentos otra empresa encajaba mejor.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {En # intento su página no dio la respuesta.} other {En # intentos su página no dio la respuesta.}}",
+              "choice": "{count, plural, one {En # intento se usó más otro sitio.} other {En # intentos se usó más otro sitio.}}"
+            }
+          },
+          "silent": "No encontrado en su página: {facts}.",
+          "queries": "Buscaron:"
+        },
+        "state": {
+          "closed": "Las reglas de su sitio no permiten que los agentes abran esta página.",
+          "gone": "Esta página no existía cuando los agentes intentaron abrirla.",
+          "unread": "Los agentes no pudieron abrir su página.",
+          "audit": "Ver la auditoría"
+        },
+        "by": "{count, number} de {tries, number}",
+        "facts": {
+          "title": "¿Qué encontraron los agentes en las páginas?",
+          "help": "Lo que no se encuentra cuenta como ausente. Un precio en otra moneda cuenta como no encontrado.",
+          "fits": {
+            "choose": "Lo que se pedía",
+            "inform": "Responde a la pregunta"
+          },
+          "price": "Precio",
+          "speed": "Plazo de entrega",
+          "slot": "Próximo día libre",
+          "place": "Atiende en {place}",
+          "features": "Detalles del producto",
+          "rating": "Valoración",
+          "returns": "Devolución o garantía",
+          "short": "Respuesta corta",
+          "steps": "Paso a paso",
+          "expert": "Autor indicado",
+          "visual": "Imagen o vídeo",
+          "name": "Su nombre en la respuesta",
+          "names": {
+            "part": "Parte de ella",
+            "aside": "Al lado",
+            "absent": "No aparece"
+          },
+          "notFound": "No encontrado",
+          "notOpened": "No se pudo abrir",
+          "yes": "Sí",
+          "partly": "En parte",
+          "no": "No",
+          "days": "{count, plural, =0 {El mismo día} one {# día} other {# días}}",
+          "details": "{count, plural, one {# detalle} other {# detalles}}",
+          "stars": "{rating} de 5",
+          "free": "Gratis"
+        },
+        "all": {
+          "title": "Todas las tareas",
+          "help": "Primero, donde menos le eligen.",
+          "rival": "El más elegido aparte de usted: {name}, {count, number}"
+        }
       }
     }
   },

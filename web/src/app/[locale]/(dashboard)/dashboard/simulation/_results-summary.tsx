@@ -5,18 +5,7 @@ import { InfoTip } from '@/components/settings/info-tip';
 import type { StageSummary } from '@/lib/simulation/results';
 import { headlineText, readByText, wordedReason } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
-import { ResultCard, ShareBars } from './_result-parts';
-
-const OWN = 'bg-emerald-600 dark:bg-emerald-500';
-const NOBODY = 'bg-stone-300 dark:bg-stone-600';
-/** The competitors, the strongest darkest. */
-const RIVALS = [
-  'bg-red-700 dark:bg-red-500',
-  'bg-red-500 dark:bg-red-600',
-  'bg-red-400 dark:bg-red-700',
-  'bg-red-300 dark:bg-red-800',
-];
-const OTHERS = 'bg-red-200 dark:bg-red-900';
+import { ResultCard, ShareBars, WHO_COLORS, WholeBar } from './_result-parts';
 
 /** Whom the agents of a stage ended up with, in counts of decisions. */
 export function WhoCard({ summary }: { summary: StageSummary }) {
@@ -25,16 +14,25 @@ export function WhoCard({ summary }: { summary: StageSummary }) {
   const number = (n: number) => format.number(n);
   const { stage, own, decisions, rivals, others, nobody } = summary;
   const parts = [
-    { id: 'own', label: t('results.you'), times: own, color: OWN },
+    { id: 'own', label: t('results.you'), times: own, color: WHO_COLORS.own },
     ...rivals.map(({ name, times }, i) => ({
       id: `rival ${name}`,
       label: name,
       times,
-      color: RIVALS[i] ?? OTHERS,
+      color: WHO_COLORS.rivals[i] ?? WHO_COLORS.others,
     })),
-    ...(others ? [{ id: 'others', label: t('results.others'), times: others, color: OTHERS }] : []),
+    ...(others
+      ? [{ id: 'others', label: t('results.others'), times: others, color: WHO_COLORS.others }]
+      : []),
     ...(nobody
-      ? [{ id: 'nobody', label: t('results.outcomes.nobody'), times: nobody, color: NOBODY }]
+      ? [
+          {
+            id: 'nobody',
+            label: t('results.outcomes.nobody'),
+            times: nobody,
+            color: WHO_COLORS.nobody,
+          },
+        ]
       : []),
   ];
   return (
@@ -53,31 +51,7 @@ export function WhoCard({ summary }: { summary: StageSummary }) {
         </div>
         {stage === 'bofu' ? (
           // Each decision went to one of them, so together they make one whole.
-          <>
-            <div aria-hidden className="flex h-6 gap-px overflow-hidden rounded-md">
-              {parts.map(
-                (part) =>
-                  part.times > 0 && (
-                    <span
-                      key={part.id}
-                      className={part.color}
-                      style={{ flexGrow: part.times, flexBasis: 0 }}
-                    />
-                  ),
-              )}
-            </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
-              {parts.map((part) => (
-                <li key={part.id} className="flex min-w-0 items-center gap-2">
-                  <span aria-hidden className={cn('size-3 shrink-0 rounded-sm', part.color)} />
-                  <span className={cn('min-w-0 break-words', part.id === 'own' && 'font-medium')}>
-                    <bdi>{part.label}</bdi>
-                  </span>
-                  <span className="font-medium tabular-nums">{number(part.times)}</span>
-                </li>
-              ))}
-            </ul>
-          </>
+          <WholeBar parts={parts} />
         ) : (
           <ul className="space-y-2.5">
             {parts

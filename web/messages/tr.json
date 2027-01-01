@@ -25155,6 +25155,152 @@
           "stopped": "Yarıda durdu. Yeniden başlatın.",
           "failed": "Bir şeyler ters gitti. Yeniden başlatın."
         }
+      },
+      "results": {
+        "empty": "Henüz sonuç yok. AI agentların kimi seçtiğini görmek için bir simülasyon başlatın.",
+        "which": "Simülasyon",
+        "noResult": "Sonuç yok",
+        "notCounted": "Hakkınızdan düşülmedi.",
+        "reasons": {
+          "no_results": "Aramalarda bu görev için sayfa bulunamadı.",
+          "no_offer": "Bunu satan ya da sunan bir sayfa bulunamadı.",
+          "no_answer": "Bunu yanıtlayan bir sayfa bulunamadı."
+        },
+        "choose": {
+          "title": "Kimi seçtiler?",
+          "headline": "{tries, number} denemenin {count, number} tanesinde sizi seçtiler.",
+          "none": "{tries, number} denemenin hiçbirinde sizi seçmediler.",
+          "nobody": "Kimseyi seçmedi",
+          "by": "Hangi agent sizi seçti?",
+          "own": "Siz: {tries, number} denemede {count, number}",
+          "nextTitle": "Aynı promptlarda insanlar ne yapıyor?",
+          "next": "İnsanlar AI yanıtını okuyup seçer. Agentlar sayfanızı açıp şartları kontrol eder.",
+          "look": "İnsanlara bak"
+        },
+        "inform": {
+          "title": "Trafik nereye gidebilir?",
+          "headline": "{tries, number} denemenin {count, number} tanesinde kaynak sizdiniz.",
+          "none": "{tries, number} denemenin hiçbirinde kaynak siz değildiniz.",
+          "nobody": "Kaynak göstermedi",
+          "by": "Hangi agent sizi kaynak gösterdi?",
+          "own": "Siz: {tries, number} denemede {count, number}",
+          "nextTitle": "Gerçekte kaç kişi geldi?",
+          "next": "AI Trafik sayfası, AI’dan sitenize gelen ziyaretleri gösterir.",
+          "look": "Trafiğe bak",
+          "note": "Her denemede en çok yararlandığı tek site sayılır. Bu, ziyaret sayısı değildir: Google’da AI özeti çıktığında ziyaretlerin yalnızca %1’inde özetteki bir bağlantıya tıklandı (Pew, ABD, Mart 2025)."
+        },
+        "types": {
+          "own": "Sizin siteniz",
+          "rival": "Rakip",
+          "company": "Firma",
+          "guide": "Rehber",
+          "video": "Video",
+          "forum": "Forum",
+          "list": "Liste",
+          "other": "Başka site"
+        },
+        "names": {
+          "title": "Kimin adı akılda kalır?",
+          "help": "Çoğu kişi yanıtı okur, hiçbir bağlantıya tıklamaz. Aklında yanıtta geçen ad kalır.",
+          "headline": "100 yanıtın {count, number} tanesinde adınız geçti. Bunların {recommended, number} tanesi sizi önerdi.",
+          "none": "Hiçbir yanıtta adınız geçmedi.",
+          "recommended": "Önerildi",
+          "named": "Adı geçti",
+          "link": "Yalnızca bağlantı",
+          "linkOnly": "{count, plural, other {# yanıt sayfanızdan yararlandı ama adınızı yazmadı. Okuyanlar sizi fark etmeyebilir.}}"
+        },
+        "later": {
+          "title": "Sonra sizi aratırlar mı?",
+          "intro": "Bir kısmı aratıyor. Trafik yanıttan değil, sonradan yapılan ad aramasından gelebilir. Yanıtı okuyan her 1.000 kişide:",
+          "recommended": "Önerilen marka",
+          "named": "Yalnızca adı geçen marka",
+          "searched": "Adını fazladan arayan",
+          "visited": "Sitesine fazladan giren",
+          "note": "Bunlar 2026’da iki İngilizce konuşulan pazarda yapılan bir araştırmanın ortalamasıdır, sizin sonucunuz değildir. Yanıttan sonraki 7 güne bakıyor ve henüz başka araştırmacılarca incelenmedi.",
+          "check": "Sizde oluyor mu? Search Console’da adınızla yapılan aramalara bakın.",
+          "study": "Araştırmayı gör"
+        },
+        "way": {
+          "title": "Nerede kaybettiniz?",
+          "help": "Her adımdan sonra kaç deneme kaldı.",
+          "all": "Tüm denemeler",
+          "steps": {
+            "both": {
+              "search": "Sizi buldu",
+              "page": "Sayfanızı açtı"
+            },
+            "choose": {
+              "conditions": "Aradığını buldu",
+              "choice": "Sizi seçti"
+            },
+            "inform": {
+              "conditions": "Yanıtı buldu",
+              "choice": "En çok sizden yararlandı"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, other {# denemede aramada çıkmadınız.}}",
+              "page": "{count, plural, other {# denemede sayfanız açılmadı.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, other {# denemede sayfanız şartları karşılamadı.}}",
+              "choice": "{count, plural, other {# denemede başka bir firma daha uygundu.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, other {# denemede sayfanız yanıtı vermedi.}}",
+              "choice": "{count, plural, other {# denemede başka bir siteden daha çok yararlandı.}}"
+            }
+          },
+          "silent": "Sayfanızda bulunamadı: {facts}.",
+          "queries": "Aradıkları:"
+        },
+        "state": {
+          "closed": "Sitenizin kuralları agentların bu sayfayı açmasına izin vermiyor.",
+          "gone": "Agentlar açmayı denediğinde bu sayfa yoktu.",
+          "unread": "Agentlar sayfanızı açamadı.",
+          "audit": "Site Denetimi’ne bak"
+        },
+        "by": "{tries, number} denemede {count, number}",
+        "facts": {
+          "title": "Agentlar sayfalarda ne buldu?",
+          "help": "Bulunamayan bilgi yok sayılır. Başka para birimindeki fiyat da bulunamamış sayılır.",
+          "fits": {
+            "choose": "Aranan şey",
+            "inform": "Soruyu yanıtlıyor"
+          },
+          "price": "Fiyat",
+          "speed": "Teslimat süresi",
+          "slot": "En yakın boş gün",
+          "place": "{place} için hizmet",
+          "features": "Ürün ayrıntıları",
+          "rating": "Puan",
+          "returns": "İade ya da garanti",
+          "short": "Kısa yanıt",
+          "steps": "Adım adım anlatım",
+          "expert": "Yazan belli",
+          "visual": "Görsel ya da video",
+          "name": "Yanıtta adı",
+          "names": {
+            "part": "Yanıtın parçası",
+            "aside": "Yanıtın yanında",
+            "absent": "Yok"
+          },
+          "notFound": "Bulunamadı",
+          "notOpened": "Açılamadı",
+          "yes": "Evet",
+          "partly": "Kısmen",
+          "no": "Hayır",
+          "days": "{count, plural, =0 {Aynı gün} other {# gün}}",
+          "details": "{count, plural, other {# ayrıntı}}",
+          "stars": "5 üzerinden {rating}",
+          "free": "Ücretsiz"
+        },
+        "all": {
+          "title": "Tüm görevler",
+          "help": "En az seçildiğiniz görev en üstte.",
+          "rival": "Sizin dışınızda en çok seçilen: {name}, {count, number}"
+        }
       }
     }
   },

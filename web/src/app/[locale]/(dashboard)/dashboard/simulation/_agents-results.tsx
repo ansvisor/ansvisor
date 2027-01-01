@@ -1,0 +1,176 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { getAgentResult } from '@/lib/actions/simulation-agents';
+import {
+  weakestFirst,
+  type AgentResult,
+  type AgentResults,
+  type AgentTaskRow,
+} from '@/lib/simulation/agent-results';
+import {
+  BehavioursCard,
+  ChosenCard,
+  FactsCard,
+  LaterCard,
+  NamesCard,
+  NextCard,
+  TasksCard,
+  WayCard,
+  useReason,
+} from './_agents-result-cards';
+import { PromptPicker } from './_prompt-picker';
+import { Untested } from './_result-parts';
+
+/** One task's result, read again for another task. Undefined while it is read, null when it can't be. */
+function useAgentResult(brandId: string, { id, found }: AgentTaskRow) {
+  const [read, setRead] = useState<{ id: string; data: AgentResult | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!found) return;
+    let current = true;
+    getAgentResult(brandId, id)
+      .catch(() => null)
+      .then((data) => {
+        if (current) setRead({ id, data });
+      });
+    return () => {
+      current = false;
+    };
+  }, [brandId, id, found, attempt]);
+  return {
+    result: read?.id === id ? read.data : undefined,
+    retry: () => {
+      setRead(null);
+      setAttempt((n) => n + 1);
+    },
+  };
+}
+
+/** What the AI agents did with each task of one run. */
+export function AgentResultsView({
+  brandId,
+  results: { runs, run, tasks },
+  onRun,
+  onPeople,
+}: {
+  brandId: string;
+  results: AgentResults;
+  /** Another finished run. */
+  onRun: (id: string) => void;
+  /** To the customers' side. */
+  onPeople: () => void;
+}) {
+  const t = useTranslations('simulation.aiAgents');
+  const tAll = useTranslations('simulation');
+  const format = useFormatter();
+  const reasonOf = useReason();
+  const [picked, setPicked] = useState<string | null>(null);
+  const task = tasks.find((one) => one.id === picked) ?? weakestFirst(tasks)[0];
+  const { result, retry } = useAgentResult(brandId, task);
+
+  const runItems = runs.map((one) => ({
+    value: one.id,
+    label: `${format.dateTime(new Date(one.finished_at), {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })} · ${t('tasks.count', { count: one.tasks_total })}`,
+  }));
+  const open = (id: string) => {
+    setPicked(id);
+    window.scrollTo?.({ top: 0 });
+  };
+
+  return (
+    <>
+      <Untested />
+      {runs.length > 1 && (
+        <label className="block max-w-sm space-y-1 text-[13px] text-muted-foreground">
+          <span className="block">{t('results.which')}</span>
+          <Select items={runItems} value={run.id} onValueChange={(id) => id && onRun(id)}>
+            <SelectTrigger className="w-full pe-3 text-foreground" aria-label={t('results.which')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {runItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </label>
+      )}
+      {tasks.length > 1 && (
+        <PromptPicker
+          prompts={tasks.map((one) => ({
+            key: one.id,
+            promptId: one.promptId,
+            region: '',
+            text: one.text,
+            topic: {
+              id: one.kind,
+              name: t(one.kind === 'inform' ? 'tasks.question' : 'pick.task'),
+            },
+            regions: [],
+            tags: [],
+            platforms: { all: one.id },
+          }))}
+          id={task.id}
+          onPick={setPicked}
+          platforms={false}
+        />
+      )}
+      {!task.found ? (
+        <div className="space-y-1 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
+          <p className="break-words text-muted-foreground">
+            <bdi>{task.text}</bdi>
+          </p>
+          <p className="text-base font-medium">{t('results.noResult')}</p>
+          <p>
+            {reasonOf(task.reason)} {t('results.notCounted')}
+          </p>
+        </div>
+      ) : result === undefined ? (
+        <Skeleton className="h-96 w-full rounded-xl" />
+      ) : !result?.outcome ? (
+        <div
+          role="alert"
+          className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
+        >
+          <p>{tAll('results.loadFailed')}</p>
+          <Button variant="outline" onClick={retry}>
+            {tAll('retry')}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <ChosenCard result={result} />
+          {result.kind === 'inform' && (
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              <NamesCard result={result} />
+              <LaterCard />
+            </div>
+          )}
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            <WayCard result={result} />
+            <BehavioursCard result={result} />
+          </div>
+          <FactsCard result={result} />
+        </>
+      )}
+      {tasks.length > 1 && <TasksCard tasks={tasks} open={task.id} onOpen={open} />}
+      <NextCard kind={task.kind} onPeople={onPeople} />
+    </>
+  );
+}

@@ -1,0 +1,231 @@
+import type { Decides, Goal, Priority, READY_INFORM, TaskKind } from './agents';
+
+/** What the AI agents' runs came to (server lib/simulation/agents/results.js). */
+
+export type CompanyType =
+  | 'own'
+  | 'rival'
+  | 'company'
+  | 'guide'
+  | 'video'
+  | 'forum'
+  | 'list'
+  | 'other';
+
+/** A task in the list of one run. */
+export interface AgentTaskRow {
+  id: string;
+  /** Null for a task written by hand, or once its prompt is deleted. */
+  promptId: string | null;
+  kind: TaskKind;
+  text: string;
+  found: boolean;
+  /** Why nothing was found to try. */
+  reason: string | null;
+  tries: number;
+  /** Tries that chose the brand, or relied on its page the most. */
+  chosen: number;
+  /** For a question: answers with the brand's name in them. */
+  named: number | null;
+  /** The other one chosen the most. */
+  rival: { name: string; type: CompanyType; chosen: number } | null;
+}
+
+export interface AgentRunRow {
+  id: string;
+  finished_at: string;
+  tasks_total: number;
+}
+
+export interface AgentResults {
+  /** The latest first. */
+  runs: AgentRunRow[];
+  /** The one `tasks` are of. */
+  run: AgentRunRow;
+  tasks: AgentTaskRow[];
+}
+
+/** What a page says; null or absent: not found there. */
+export interface AgentFacts {
+  fits?: boolean | 'partly' | null;
+  price?: number | null;
+  speed?: number | null;
+  place?: boolean | null;
+  features?: number | null;
+  rating?: number | null;
+  returns?: { free?: boolean; days?: number } | null;
+  short?: true | null;
+  steps?: true | null;
+  expert?: true | null;
+  visual?: true | null;
+  name?: 'part' | 'aside' | 'absent';
+  wishes?: Record<string, boolean | null>;
+}
+export type FactKey = Exclude<keyof AgentFacts, 'wishes'>;
+
+export interface AgentCompany {
+  id: string;
+  own: boolean;
+  name: string;
+  type: CompanyType;
+  url: string | null;
+  /** It was in a search result. */
+  seen: boolean;
+  /** Why its page couldn't be opened; null for one that was. */
+  state: 'closed' | 'gone' | 'unread' | null;
+  facts: AgentFacts;
+}
+
+/** A behaviour as it was when the run started. */
+export interface RunBehaviour {
+  id: string;
+  /** Null for a ready-made one. */
+  name: string | null;
+  priorities: (Priority | (typeof READY_INFORM)[number])[];
+  decides: Decides;
+  wish: string | null;
+}
+
+/** The steps of a try, in order. */
+export const AGENT_STEPS = ['search', 'page', 'conditions', 'choice'] as const;
+export type AgentStep = (typeof AGENT_STEPS)[number];
+
+interface StepSums {
+  tries: number;
+  /** By company: its tries that got through each step. */
+  reached: Record<string, number[]>;
+  loss: { step: AgentStep; lost: number } | null;
+}
+
+export interface AgentOutcome {
+  tries: number;
+  chosen: Record<string, number>;
+  nobody: number;
+  /** Of all tries under '*', and of each behaviour's under its id. */
+  steps: Record<string, StepSums>;
+  /** For a question: how each source shows in the answers. */
+  names: Record<string, { recommended: number; named: number; link: number }> | null;
+}
+
+export interface AgentResult {
+  id: string;
+  runId: string;
+  promptId: string | null;
+  finishedAt: string;
+  kind: TaskKind;
+  task: {
+    text: string;
+    goal: Goal | null;
+    budget: number | null;
+    days: number | null;
+    place: string | null;
+    country: string | null;
+    currency: string | null;
+  };
+  found: boolean;
+  reason: string | null;
+  /** The searches made. */
+  queries: string[];
+  companies: AgentCompany[];
+  own: string | null;
+  behaviours: RunBehaviour[];
+  /** Null without tries. */
+  outcome: AgentOutcome | null;
+}
+
+/** Those with words of their own, in the order they are shown after the brand. */
+const SHOWN = 4;
+
+/** The brand first, the others by this count, most first; without those at none. */
+function ranked(companies: AgentCompany[], count: (c: AgentCompany) => number) {
+  return [
+    ...companies.filter((c) => c.own),
+    ...companies.filter((c) => !c.own && count(c) > 0).sort((a, b) => count(b) - count(a)),
+  ];
+}
+
+/** Whom the tries chose: the brand, the next few, the rest together, nobody. */
+export function whoChosen({ companies, outcome }: AgentResult) {
+  const count = (c: AgentCompany) => outcome?.chosen[c.id] ?? 0;
+  const [own, ...others] = ranked(companies, count);
+  return {
+    own: own ? count(own) : 0,
+    others: others.slice(0, SHOWN).map((company) => ({ company, times: count(company) })),
+    rest: others.slice(SHOWN).reduce((sum, c) => sum + count(c), 0),
+    nobody: outcome?.nobody ?? 0,
+  };
+}
+
+/** For a question: whose name the answers carry, the brand first. */
+export function whoNamed({ companies, outcome }: AgentResult) {
+  const names = outcome?.names;
+  if (!names) return [];
+  const of = (c: AgentCompany) => names[c.id] ?? { recommended: 0, named: 0, link: 0 };
+  const inText = (c: AgentCompany) => of(c).recommended + of(c).named;
+  // One used but never named counts too, behind every name.
+  return ranked(companies, (c) => inText(c) + of(c).link / 1000)
+    .slice(0, SHOWN + 1)
+    .map((company) => ({ company, ...of(company), total: inText(company) }));
+}
+
+/** The brand's way through the tries: how many were left after each step, and lost at it. */
+export function wayOf({ own, outcome }: AgentResult, behaviour = '*') {
+  const sums = outcome?.steps[behaviour];
+  const reached = (own && sums?.reached[own]) || [0, 0, 0, 0];
+  return AGENT_STEPS.map((step, i) => ({
+    step,
+    left: reached[i],
+    lost: (i ? reached[i - 1] : (sums?.tries ?? 0)) - reached[i],
+  }));
+}
+
+/** What the task asked of every page, by the fact that settles it. */
+export const askedOf = ({ kind, task }: AgentResult): FactKey[] =>
+  kind === 'inform'
+    ? ['fits']
+    : [
+        'fits',
+        ...(task.budget ? (['price'] as const) : []),
+        ...(task.days ? (['speed'] as const) : []),
+        ...(task.place ? (['place'] as const) : []),
+      ];
+
+/** What the brand's opened page doesn't say of what was asked. */
+export function silentOn(result: AgentResult): FactKey[] {
+  const own = result.companies.find((c) => c.own);
+  if (!own?.seen || own.state) return [];
+  return askedOf(result).filter((key) => (own.facts[key] ?? null) === null);
+}
+
+/** What the pages are compared on. */
+export const comparedOn = ({ kind, task }: AgentResult): FactKey[] =>
+  kind === 'inform'
+    ? ['fits', 'short', 'steps', 'expert', 'visual', 'name']
+    : [
+        'fits',
+        'price',
+        'speed',
+        ...(task.place ? (['place'] as const) : []),
+        'features',
+        'rating',
+        'returns',
+      ];
+
+/** The companies to compare: the brand, and those chosen most or else found. */
+export function comparedWith({ companies, outcome }: AgentResult) {
+  const reached = outcome?.steps['*'].reached ?? {};
+  // Equal choices are settled by how often they were opened.
+  return ranked(companies, (c) => (outcome?.chosen[c.id] ?? 0) + (reached[c.id]?.[1] ?? 0) / 1000)
+    .filter((c) => c.own || !c.state)
+    .slice(0, SHOWN + 1);
+}
+
+/** Where the brand is chosen least first; those without a result last. */
+export const weakestFirst = (tasks: readonly AgentTaskRow[]) =>
+  [...tasks].sort(
+    (a, b) =>
+      Number(b.found) - Number(a.found) ||
+      a.chosen - b.chosen ||
+      (a.named ?? 0) - (b.named ?? 0) ||
+      (b.rival?.chosen ?? 0) - (a.rival?.chosen ?? 0),
+  );

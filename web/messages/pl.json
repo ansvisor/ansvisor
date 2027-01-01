@@ -25157,6 +25157,152 @@
           "stopped": "Zatrzymała się w połowie. Uruchom ją ponownie.",
           "failed": "Coś poszło nie tak. Uruchom ją ponownie."
         }
+      },
+      "results": {
+        "empty": "Nie ma jeszcze wyników. Uruchom symulację, aby zobaczyć, kogo wybierają agenci AI.",
+        "which": "Symulacja",
+        "noResult": "Brak wyniku",
+        "notCounted": "Nic nie odjęto z Twojego limitu.",
+        "reasons": {
+          "no_results": "Wyszukiwania nie znalazły strony do tego zadania.",
+          "no_offer": "Nie znaleziono strony, która to sprzedaje lub oferuje.",
+          "no_answer": "Nie znaleziono strony, która na to odpowiada."
+        },
+        "choose": {
+          "title": "Kogo wybrali?",
+          "headline": "Wybrano Cię w {count, number} z {tries, number} prób.",
+          "none": "Nie wybrano Cię w żadnej z {tries, number} prób.",
+          "nobody": "Nikogo nie wybrano",
+          "by": "Którzy agenci Cię wybrali?",
+          "own": "Ty: {count, number} z {tries, number}",
+          "nextTitle": "Co z tymi samymi promptami robią ludzie?",
+          "next": "Ludzie czytają odpowiedź AI i wybierają. Agenci otwierają Twoją stronę i sprawdzają warunki.",
+          "look": "Zobacz ludzi"
+        },
+        "inform": {
+          "title": "Dokąd może trafić ruch?",
+          "headline": "W {count, number} z {tries, number} prób to Ty byłeś źródłem.",
+          "none": "W żadnej z {tries, number} prób nie byłeś źródłem.",
+          "nobody": "Brak źródła",
+          "by": "Którzy agenci użyli Cię jako źródła?",
+          "own": "Ty: {count, number} z {tries, number}",
+          "nextTitle": "Ile osób naprawdę przyszło?",
+          "next": "Ruch z AI pokazuje wizyty, które trafiły na Twoją stronę z AI.",
+          "look": "Zobacz ruch",
+          "note": "Każda próba liczy jedną witrynę, z której skorzystała najbardziej. To nie jest liczba wizyt: gdy Google pokazywał podsumowanie AI, link w nim kliknięto tylko w 1% wizyt (Pew, USA, marzec 2025)."
+        },
+        "types": {
+          "own": "Twoja witryna",
+          "rival": "Konkurent",
+          "company": "Firma",
+          "guide": "Poradnik",
+          "video": "Wideo",
+          "forum": "Forum",
+          "list": "Lista",
+          "other": "Inna witryna"
+        },
+        "names": {
+          "title": "Czyja nazwa zostaje w pamięci?",
+          "help": "Większość osób czyta odpowiedź i nie klika żadnego linku. W pamięci zostaje nazwa, która w niej padła.",
+          "headline": "{count, number} na 100 odpowiedzi wymienia Twoją nazwę. {recommended, number} z nich Cię poleca.",
+          "none": "Żadna odpowiedź nie wymienia Twojej nazwy.",
+          "recommended": "Polecana",
+          "named": "Wymieniona",
+          "link": "Tylko link",
+          "linkOnly": "{count, plural, one {# odpowiedź skorzystała z Twojej strony, ale nie podała nazwy. Czytelnicy mogą Cię nie zauważyć.} few {# odpowiedzi skorzystały z Twojej strony, ale nie podały nazwy. Czytelnicy mogą Cię nie zauważyć.} many {# odpowiedzi skorzystało z Twojej strony, ale nie podało nazwy. Czytelnicy mogą Cię nie zauważyć.} other {# odpowiedzi skorzystało z Twojej strony, ale nie podało nazwy. Czytelnicy mogą Cię nie zauważyć.}}"
+        },
+        "later": {
+          "title": "Czy szukają Cię później?",
+          "intro": "Niektórzy tak. Ruch może pochodzić z późniejszego wyszukania Twojej nazwy, a nie z odpowiedzi. Na każde 1000 czytelników odpowiedzi:",
+          "recommended": "Marka polecana",
+          "named": "Marka tylko wymieniona",
+          "searched": "Więcej osób szuka jej nazwy",
+          "visited": "Więcej osób odwiedza jej stronę",
+          "note": "To średnie z badania z 2026 roku na dwóch rynkach anglojęzycznych, a nie Twój wynik. Obejmuje 7 dni po odpowiedzi i nie zostało jeszcze zrecenzowane przez innych badaczy.",
+          "check": "Czy tak jest u Ciebie? Sprawdź wyszukiwania swojej nazwy w Search Console.",
+          "study": "Zobacz badanie"
+        },
+        "way": {
+          "title": "Gdzie odpadasz?",
+          "help": "Ile prób zostało po każdym kroku.",
+          "all": "Wszystkie próby",
+          "steps": {
+            "both": {
+              "search": "Znaleziono Cię",
+              "page": "Otwarto Twoją stronę"
+            },
+            "choose": {
+              "conditions": "Znaleziono to, o co chodziło",
+              "choice": "Wybrano Cię"
+            },
+            "inform": {
+              "conditions": "Znaleziono odpowiedź",
+              "choice": "Skorzystano z Ciebie najbardziej"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {W # próbie wyszukiwanie Cię nie pokazało.} few {W # próbach wyszukiwanie Cię nie pokazało.} many {W # próbach wyszukiwanie Cię nie pokazało.} other {W # próbach wyszukiwanie Cię nie pokazało.}}",
+              "page": "{count, plural, one {W # próbie nie otwarto Twojej strony.} few {W # próbach nie otwarto Twojej strony.} many {W # próbach nie otwarto Twojej strony.} other {W # próbach nie otwarto Twojej strony.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {W # próbie Twoja strona nie spełniła warunków.} few {W # próbach Twoja strona nie spełniła warunków.} many {W # próbach Twoja strona nie spełniła warunków.} other {W # próbach Twoja strona nie spełniła warunków.}}",
+              "choice": "{count, plural, one {W # próbie lepiej pasowała inna firma.} few {W # próbach lepiej pasowała inna firma.} many {W # próbach lepiej pasowała inna firma.} other {W # próbach lepiej pasowała inna firma.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {W # próbie Twoja strona nie dała odpowiedzi.} few {W # próbach Twoja strona nie dała odpowiedzi.} many {W # próbach Twoja strona nie dała odpowiedzi.} other {W # próbach Twoja strona nie dała odpowiedzi.}}",
+              "choice": "{count, plural, one {W # próbie bardziej skorzystano z innej witryny.} few {W # próbach bardziej skorzystano z innej witryny.} many {W # próbach bardziej skorzystano z innej witryny.} other {W # próbach bardziej skorzystano z innej witryny.}}"
+            }
+          },
+          "silent": "Nie znaleziono na Twojej stronie: {facts}.",
+          "queries": "Czego szukali:"
+        },
+        "state": {
+          "closed": "Zasady Twojej witryny nie pozwalają agentom otworzyć tej strony.",
+          "gone": "Tej strony nie było, gdy agenci próbowali ją otworzyć.",
+          "unread": "Agenci nie mogli otworzyć Twojej strony.",
+          "audit": "Zobacz audyt witryny"
+        },
+        "by": "{count, number} z {tries, number}",
+        "facts": {
+          "title": "Co agenci znaleźli na stronach?",
+          "help": "Czego nie znaleziono, liczy się jako brak. Cena w innej walucie liczy się jako nieznaleziona.",
+          "fits": {
+            "choose": "To, o co chodziło",
+            "inform": "Odpowiada na pytanie"
+          },
+          "price": "Cena",
+          "speed": "Czas dostawy",
+          "slot": "Najbliższy wolny dzień",
+          "place": "Obsługuje: {place}",
+          "features": "Szczegóły produktu",
+          "rating": "Ocena",
+          "returns": "Zwrot lub gwarancja",
+          "short": "Krótka odpowiedź",
+          "steps": "Krok po kroku",
+          "expert": "Podany autor",
+          "visual": "Obraz lub wideo",
+          "name": "Nazwa w odpowiedzi",
+          "names": {
+            "part": "Jest jej częścią",
+            "aside": "Obok niej",
+            "absent": "Nie ma jej"
+          },
+          "notFound": "Nie znaleziono",
+          "notOpened": "Nie dało się otworzyć",
+          "yes": "Tak",
+          "partly": "Częściowo",
+          "no": "Nie",
+          "days": "{count, plural, =0 {Tego samego dnia} one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+          "details": "{count, plural, one {# szczegół} few {# szczegóły} many {# szczegółów} other {# szczegółu}}",
+          "stars": "{rating} na 5",
+          "free": "Bezpłatnie"
+        },
+        "all": {
+          "title": "Wszystkie zadania",
+          "help": "Najpierw te, w których wybierają Cię najrzadziej.",
+          "rival": "Najczęściej wybierany poza Tobą: {name}, {count, number}"
+        }
       }
     }
   },

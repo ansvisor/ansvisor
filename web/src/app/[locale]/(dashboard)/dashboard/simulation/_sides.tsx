@@ -25,6 +25,6 @@ export function SimulationSides() {
   return side === 'people' ? (
     <SimulationView switcher={switcher} />
   ) : (
-    <AgentsView switcher={switcher} />
+    <AgentsView switcher={switcher} onPeople={() => setSide('people')} />
   );
 }

@@ -1,7 +1,7 @@
 ---
 title: See whether AI agents would choose you
 route: /dashboard/simulation
-keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source]
+keywords: [ai agents, ai agent, agent simulation, task, tasks, buy for me, shopping agent, book an appointment, ask for an offer, agent chooses, test agent, own agent, create agent, conditions, budget, question, source, results, chosen, tries, not found]
 synonyms: [would an ai agent pick us, agents that shop, agentic shopping, autonomous agents, agent mode]
 plan: all
 updated: 2027-01-01
@@ -49,3 +49,20 @@ If your workspace reads with its own AI key, the agents use that key and its spe
 
 ## While it runs
 The page shows how many tasks are done, and you can leave it: the simulation goes on without you. Only one runs at a time for a brand. If it stops, the page says why and you can start again. If the page says no web search is set up, the person who runs your server has to add one.
+
+## What came out of it?
+**Results** opens when a simulation ends. With several tasks it starts with the one where you are chosen least, and **All tasks** lists them in that order. You can also open an earlier simulation.
+
+- **Who did they choose?** In how many of the 100 tries you were chosen, and who else was.
+- **Where did you drop out?** How many tries were left after each step, and why the others were lost.
+- **Which agents chose you?** The same for each agent.
+- **What did agents find on the pages?** You beside those chosen most. **Not found** means the page doesn't say it; we never guess.
+
+A task without a result says why, and isn't counted.
+
+## Results of a question
+**Where could the traffic go?** shows which site each try used most. It isn't a number of visits: few people click a link in an AI answer.
+
+**Whose name stays in mind?** shows whose name the answers write. A page can be used without its name being written, so the two are counted apart.
+
+**Do they look you up later?** shows averages from a study, not your result. To see whether it happens to you, look at the searches for your name in Search Console, and at **AI Traffic** for the visits.

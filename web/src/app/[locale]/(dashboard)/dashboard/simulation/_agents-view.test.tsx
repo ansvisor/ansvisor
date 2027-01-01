@@ -10,6 +10,8 @@ import type { AgentPrompt, AgentRun, AgentSetup } from '@/lib/simulation/agents'
 const actions = vi.hoisted(() => ({
   getAgentSetup: vi.fn(),
   getAgentRun: vi.fn(),
+  getAgentResults: vi.fn(),
+  getAgentResult: vi.fn(),
   wordAgentTasks: vi.fn(),
   addAgentBehaviour: vi.fn(),
   deleteAgentBehaviour: vi.fn(),
@@ -95,6 +97,7 @@ async function show({
 } = {}) {
   actions.getAgentSetup.mockResolvedValue({ ok: true, setup: data });
   actions.getAgentRun.mockResolvedValue(latest);
+  actions.getAgentResults.mockResolvedValue(null);
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -351,6 +354,9 @@ it('follows a run to its end', async () => {
   actions.getAgentRun.mockResolvedValue(ended);
   actions.getAgentSetup.mockResolvedValue({ ok: true, setup: setup({ run: ended }) });
   await act(async () => vi.advanceTimersByTimeAsync(4000));
+  // Its results open; the set-up says it is done.
+  expect(button('Results')!.getAttribute('aria-current')).toBe('page');
+  await press('Set-up');
   expect(text()).toContain('The last simulation is done: 4 tasks.');
   expect(button('Next')).toBeDefined();
 });

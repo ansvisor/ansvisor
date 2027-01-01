@@ -25163,6 +25163,152 @@
           "stopped": "Hij is halverwege gestopt. Start hem opnieuw.",
           "failed": "Er ging iets mis. Start hem opnieuw."
         }
+      },
+      "results": {
+        "empty": "Nog geen resultaten. Start een simulatie om te zien wie de AI-agents kiezen.",
+        "which": "Simulatie",
+        "noResult": "Geen resultaat",
+        "notCounted": "Er is niets van uw tegoed afgegaan.",
+        "reasons": {
+          "no_results": "De zoekopdrachten vonden geen pagina voor deze taak.",
+          "no_offer": "Er is geen pagina gevonden die dit verkoopt of aanbiedt.",
+          "no_answer": "Er is geen pagina gevonden die dit beantwoordt."
+        },
+        "choose": {
+          "title": "Wie hebben ze gekozen?",
+          "headline": "U bent gekozen in {count, number} van de {tries, number} pogingen.",
+          "none": "U bent in geen van de {tries, number} pogingen gekozen.",
+          "nobody": "Niemand gekozen",
+          "by": "Welke agents kozen u?",
+          "own": "U: {count, number} van {tries, number}",
+          "nextTitle": "Wat doen mensen met dezelfde prompts?",
+          "next": "Mensen lezen het AI-antwoord en kiezen. Agents openen uw pagina en controleren de voorwaarden.",
+          "look": "Bekijk mensen"
+        },
+        "inform": {
+          "title": "Waar kan het verkeer heen gaan?",
+          "headline": "U was de bron in {count, number} van de {tries, number} pogingen.",
+          "none": "U was in geen van de {tries, number} pogingen de bron.",
+          "nobody": "Geen bron",
+          "by": "Welke agents gebruikten u als bron?",
+          "own": "U: {count, number} van {tries, number}",
+          "nextTitle": "Hoeveel mensen kwamen er echt?",
+          "next": "AI-verkeer toont de bezoeken die via AI op uw site kwamen.",
+          "look": "Bekijk verkeer",
+          "note": "Elke poging telt de ene site die het meest is gebruikt. Dit is geen aantal bezoeken: toonde Google een AI-samenvatting, dan werd maar bij 1% van de bezoeken op een link daarin geklikt (Pew, VS, maart 2025)."
+        },
+        "types": {
+          "own": "Uw site",
+          "rival": "Concurrent",
+          "company": "Bedrijf",
+          "guide": "Gids",
+          "video": "Video",
+          "forum": "Forum",
+          "list": "Lijst",
+          "other": "Andere site"
+        },
+        "names": {
+          "title": "Wiens naam blijft hangen?",
+          "help": "De meeste mensen lezen het antwoord en klikken op geen enkele link. Wat blijft hangen is de naam erin.",
+          "headline": "{count, number} van de 100 antwoorden noemen u. {recommended, number} daarvan raden u aan.",
+          "none": "Geen enkel antwoord noemt u.",
+          "recommended": "Aangeraden",
+          "named": "Genoemd",
+          "link": "Alleen een link",
+          "linkOnly": "{count, plural, one {# antwoord gebruikte uw pagina maar schreef uw naam niet. Lezers merken u misschien niet op.} other {# antwoorden gebruikten uw pagina maar schreven uw naam niet. Lezers merken u misschien niet op.}}"
+        },
+        "later": {
+          "title": "Zoeken ze u later op?",
+          "intro": "Sommigen wel. Verkeer kan komen van een latere zoekopdracht naar uw naam, niet van het antwoord. Per 1.000 lezers van een antwoord:",
+          "recommended": "Een merk dat wordt aangeraden",
+          "named": "Een merk dat alleen wordt genoemd",
+          "searched": "Meer zoeken de naam",
+          "visited": "Meer bezoeken de site",
+          "note": "Dit zijn gemiddelden uit een onderzoek van 2026 in twee Engelstalige markten, niet uw resultaat. Het kijkt naar de 7 dagen na het antwoord en is nog niet door andere onderzoekers beoordeeld.",
+          "check": "Gebeurt dit bij u? Bekijk in Search Console de zoekopdrachten naar uw naam.",
+          "study": "Bekijk onderzoek"
+        },
+        "way": {
+          "title": "Waar viel u af?",
+          "help": "Hoeveel pogingen er na elke stap over waren.",
+          "all": "Alle pogingen",
+          "steps": {
+            "both": {
+              "search": "Vond u",
+              "page": "Opende uw pagina"
+            },
+            "choose": {
+              "conditions": "Vond wat werd gevraagd",
+              "choice": "Koos u"
+            },
+            "inform": {
+              "conditions": "Vond het antwoord",
+              "choice": "Gebruikte u het meest"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {In # poging toonde de zoekopdracht u niet.} other {In # pogingen toonde de zoekopdracht u niet.}}",
+              "page": "{count, plural, one {In # poging werd uw pagina niet geopend.} other {In # pogingen werd uw pagina niet geopend.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {In # poging voldeed uw pagina niet aan de voorwaarden.} other {In # pogingen voldeed uw pagina niet aan de voorwaarden.}}",
+              "choice": "{count, plural, one {In # poging paste een ander bedrijf beter.} other {In # pogingen paste een ander bedrijf beter.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {In # poging gaf uw pagina het antwoord niet.} other {In # pogingen gaf uw pagina het antwoord niet.}}",
+              "choice": "{count, plural, one {In # poging werd een andere site meer gebruikt.} other {In # pogingen werd een andere site meer gebruikt.}}"
+            }
+          },
+          "silent": "Niet gevonden op uw pagina: {facts}.",
+          "queries": "Ze zochten naar:"
+        },
+        "state": {
+          "closed": "De regels van uw site laten agents deze pagina niet openen.",
+          "gone": "Deze pagina was er niet toen agents hem wilden openen.",
+          "unread": "Agents konden uw pagina niet openen.",
+          "audit": "Bekijk site-audit"
+        },
+        "by": "{count, number} van {tries, number}",
+        "facts": {
+          "title": "Wat vonden agents op de pagina's?",
+          "help": "Wat niet wordt gevonden, telt als ontbrekend. Een prijs in een andere valuta telt als niet gevonden.",
+          "fits": {
+            "choose": "Wat werd gevraagd",
+            "inform": "Beantwoordt de vraag"
+          },
+          "price": "Prijs",
+          "speed": "Levertijd",
+          "slot": "Eerste vrije dag",
+          "place": "Actief in {place}",
+          "features": "Productdetails",
+          "rating": "Beoordeling",
+          "returns": "Retour of garantie",
+          "short": "Kort antwoord",
+          "steps": "Stap voor stap",
+          "expert": "Schrijver genoemd",
+          "visual": "Beeld of video",
+          "name": "De naam in het antwoord",
+          "names": {
+            "part": "Deel ervan",
+            "aside": "Ernaast",
+            "absent": "Niet aanwezig"
+          },
+          "notFound": "Niet gevonden",
+          "notOpened": "Niet te openen",
+          "yes": "Ja",
+          "partly": "Deels",
+          "no": "Nee",
+          "days": "{count, plural, =0 {Dezelfde dag} one {# dag} other {# dagen}}",
+          "details": "{count, plural, one {# detail} other {# details}}",
+          "stars": "{rating} van 5",
+          "free": "Gratis"
+        },
+        "all": {
+          "title": "Alle taken",
+          "help": "Waar u het minst wordt gekozen staat bovenaan.",
+          "rival": "Naast u het vaakst gekozen: {name}, {count, number}"
+        }
       }
     }
   },

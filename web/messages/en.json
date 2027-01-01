@@ -25142,6 +25142,152 @@
           "stopped": "It stopped halfway. Start it again.",
           "failed": "Something went wrong. Start it again."
         }
+      },
+      "results": {
+        "empty": "No results yet. Start a simulation to see whom the AI agents choose.",
+        "which": "Simulation",
+        "noResult": "No result",
+        "notCounted": "It took nothing from your allowance.",
+        "reasons": {
+          "no_results": "The searches found no page for this task.",
+          "no_offer": "No page that sells or offers this was found.",
+          "no_answer": "No page that answers this was found."
+        },
+        "choose": {
+          "title": "Who did they choose?",
+          "headline": "You were chosen in {count, number} of {tries, number} tries.",
+          "none": "You weren't chosen in any of {tries, number} tries.",
+          "nobody": "Chose nobody",
+          "by": "Which agents chose you?",
+          "own": "You: {count, number} of {tries, number}",
+          "nextTitle": "What do people do with the same prompts?",
+          "next": "People read the AI's answer and choose. Agents open your page and check the conditions.",
+          "look": "See people"
+        },
+        "inform": {
+          "title": "Where could the traffic go?",
+          "headline": "You were the source in {count, number} of {tries, number} tries.",
+          "none": "You weren't the source in any of {tries, number} tries.",
+          "nobody": "No source",
+          "by": "Which agents used you as a source?",
+          "own": "You: {count, number} of {tries, number}",
+          "nextTitle": "How many people really came?",
+          "next": "AI Traffic shows the visits that came to your site from AI.",
+          "look": "See traffic",
+          "note": "Each try counts the one site it used most. This is not a number of visits: when Google showed an AI summary, people clicked a link in it in only 1% of visits (Pew, US, March 2025)."
+        },
+        "types": {
+          "own": "Your site",
+          "rival": "Competitor",
+          "company": "Company",
+          "guide": "Guide",
+          "video": "Video",
+          "forum": "Forum",
+          "list": "List",
+          "other": "Other site"
+        },
+        "names": {
+          "title": "Whose name stays in mind?",
+          "help": "Most people read the answer and click no link. What they remember is the name in it.",
+          "headline": "{count, number} of 100 answers name you. {recommended, number} of them recommend you.",
+          "none": "No answer names you.",
+          "recommended": "Recommended",
+          "named": "Named",
+          "link": "Only a link",
+          "linkOnly": "{count, plural, one {# answer used your page but didn't write your name. Readers may not notice you.} other {# answers used your page but didn't write your name. Readers may not notice you.}}"
+        },
+        "later": {
+          "title": "Do they look you up later?",
+          "intro": "Some do. Traffic can come from a later search for your name, not from the answer. For every 1,000 readers of an answer:",
+          "recommended": "A brand it recommends",
+          "named": "A brand it only names",
+          "searched": "More search for its name",
+          "visited": "More visit its site",
+          "note": "These are averages from a 2026 study in two English-speaking markets, not your result. It looked at the 7 days after the answer and hasn't been reviewed by other researchers yet.",
+          "check": "Is it happening to you? Look at the searches for your name in Search Console.",
+          "study": "See the study"
+        },
+        "way": {
+          "title": "Where did you drop out?",
+          "help": "How many tries were left after each step.",
+          "all": "All tries",
+          "steps": {
+            "both": {
+              "search": "Found you",
+              "page": "Opened your page"
+            },
+            "choose": {
+              "conditions": "Found what it asked for",
+              "choice": "Chose you"
+            },
+            "inform": {
+              "conditions": "Found the answer",
+              "choice": "Used you the most"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, one {In # try the search didn't show you.} other {In # tries the search didn't show you.}}",
+              "page": "{count, plural, one {In # try your page wasn't opened.} other {In # tries your page wasn't opened.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, one {In # try your page didn't meet the conditions.} other {In # tries your page didn't meet the conditions.}}",
+              "choice": "{count, plural, one {In # try another company fitted better.} other {In # tries another company fitted better.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, one {In # try your page didn't give the answer.} other {In # tries your page didn't give the answer.}}",
+              "choice": "{count, plural, one {In # try another site was used more.} other {In # tries another site was used more.}}"
+            }
+          },
+          "silent": "Not found on your page: {facts}.",
+          "queries": "They searched for:"
+        },
+        "state": {
+          "closed": "Your site's rules don't let agents open this page.",
+          "gone": "This page wasn't there when agents tried to open it.",
+          "unread": "Agents couldn't open your page.",
+          "audit": "See Site Audit"
+        },
+        "by": "{count, number} of {tries, number}",
+        "facts": {
+          "title": "What did agents find on the pages?",
+          "help": "What isn't found counts as missing. A price in another currency counts as not found.",
+          "fits": {
+            "choose": "What was asked for",
+            "inform": "Answers the question"
+          },
+          "price": "Price",
+          "speed": "Delivery time",
+          "slot": "Nearest free day",
+          "place": "Serves {place}",
+          "features": "Product details",
+          "rating": "Rating",
+          "returns": "Returns or guarantee",
+          "short": "Short answer",
+          "steps": "Step by step",
+          "expert": "Writer is named",
+          "visual": "Picture or video",
+          "name": "Its name in the answer",
+          "names": {
+            "part": "Part of it",
+            "aside": "Next to it",
+            "absent": "Not there"
+          },
+          "notFound": "Not found",
+          "notOpened": "Couldn't be opened",
+          "yes": "Yes",
+          "partly": "Partly",
+          "no": "No",
+          "days": "{count, plural, =0 {Same day} one {# day} other {# days}}",
+          "details": "{count, plural, one {# detail} other {# details}}",
+          "stars": "{rating} of 5",
+          "free": "Free"
+        },
+        "all": {
+          "title": "All tasks",
+          "help": "Where you are chosen least comes first.",
+          "rival": "Chosen most besides you: {name}, {count, number}"
+        }
       }
     }
   },

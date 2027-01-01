@@ -25138,6 +25138,152 @@
           "stopped": "도중에 멈췄습니다. 다시 시작하세요.",
           "failed": "문제가 생겼습니다. 다시 시작하세요."
         }
+      },
+      "results": {
+        "empty": "아직 결과가 없습니다. 시뮬레이션을 시작하면 AI 에이전트가 누구를 선택하는지 볼 수 있습니다.",
+        "which": "시뮬레이션",
+        "noResult": "결과 없음",
+        "notCounted": "사용 한도에서 차감되지 않았습니다.",
+        "reasons": {
+          "no_results": "검색에서 이 작업에 맞는 페이지를 찾지 못했습니다.",
+          "no_offer": "이것을 판매하거나 제공하는 페이지를 찾지 못했습니다.",
+          "no_answer": "이것에 답하는 페이지를 찾지 못했습니다."
+        },
+        "choose": {
+          "title": "누구를 선택했나요?",
+          "headline": "{tries, number}번의 시도 중 {count, number}번 선택되었습니다.",
+          "none": "{tries, number}번의 시도 중 한 번도 선택되지 않았습니다.",
+          "nobody": "아무도 선택하지 않음",
+          "by": "어떤 에이전트가 선택했나요?",
+          "own": "우리: {tries, number}번 중 {count, number}번",
+          "nextTitle": "같은 프롬프트에서 사람들은 어떻게 하나요?",
+          "next": "사람들은 AI 답변을 읽고 선택합니다. 에이전트는 페이지를 열어 조건을 확인합니다.",
+          "look": "사람 보기"
+        },
+        "inform": {
+          "title": "트래픽은 어디로 갈 수 있나요?",
+          "headline": "{tries, number}번의 시도 중 {count, number}번 출처였습니다.",
+          "none": "{tries, number}번의 시도 중 한 번도 출처가 아니었습니다.",
+          "nobody": "출처 없음",
+          "by": "어떤 에이전트가 출처로 사용했나요?",
+          "own": "우리: {tries, number}번 중 {count, number}번",
+          "nextTitle": "실제로 몇 명이 왔나요?",
+          "next": "AI 트래픽에서 AI를 통해 사이트로 온 방문을 볼 수 있습니다.",
+          "look": "트래픽 보기",
+          "note": "각 시도에서 가장 많이 활용한 사이트 하나를 셉니다. 방문 수가 아닙니다. Google에 AI 요약이 표시되었을 때 그 안의 링크를 클릭한 방문은 1%뿐이었습니다(Pew, 미국, 2025년 3월)."
+        },
+        "types": {
+          "own": "내 사이트",
+          "rival": "경쟁사",
+          "company": "회사",
+          "guide": "가이드",
+          "video": "동영상",
+          "forum": "포럼",
+          "list": "목록",
+          "other": "기타 사이트"
+        },
+        "names": {
+          "title": "누구의 이름이 기억에 남나요?",
+          "help": "대부분의 사람은 답변만 읽고 링크를 클릭하지 않습니다. 기억에 남는 것은 답변에 나온 이름입니다.",
+          "headline": "답변 100개 중 {count, number}개에 이름이 나옵니다. 그중 {recommended, number}개가 추천합니다.",
+          "none": "이름이 나온 답변이 없습니다.",
+          "recommended": "추천됨",
+          "named": "언급됨",
+          "link": "링크만",
+          "linkOnly": "{count, plural, other {답변 #개가 페이지를 활용했지만 이름은 쓰지 않았습니다. 읽는 사람이 알아채지 못할 수 있습니다.}}"
+        },
+        "later": {
+          "title": "나중에 검색하나요?",
+          "intro": "일부는 검색합니다. 트래픽은 답변이 아니라 나중에 이름을 검색하면서 생길 수 있습니다. 답변을 읽은 1,000명당:",
+          "recommended": "추천된 브랜드",
+          "named": "언급만 된 브랜드",
+          "searched": "이름을 더 검색한 사람",
+          "visited": "사이트를 더 방문한 사람",
+          "note": "영어권 두 시장을 대상으로 한 2026년 연구의 평균이며 내 결과가 아닙니다. 답변 후 7일을 살펴본 것으로, 아직 다른 연구자의 검토를 받지 않았습니다.",
+          "check": "우리에게도 일어나고 있나요? Search Console에서 내 이름 검색을 확인하세요.",
+          "study": "연구 보기"
+        },
+        "way": {
+          "title": "어디에서 탈락했나요?",
+          "help": "각 단계 후에 남은 시도 수입니다.",
+          "all": "모든 시도",
+          "steps": {
+            "both": {
+              "search": "찾음",
+              "page": "페이지를 엶"
+            },
+            "choose": {
+              "conditions": "원하는 것을 찾음",
+              "choice": "선택함"
+            },
+            "inform": {
+              "conditions": "답을 찾음",
+              "choice": "가장 많이 활용함"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, other {#번은 검색에 나오지 않았습니다.}}",
+              "page": "{count, plural, other {#번은 페이지가 열리지 않았습니다.}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, other {#번은 페이지가 조건을 충족하지 못했습니다.}}",
+              "choice": "{count, plural, other {#번은 다른 회사가 더 잘 맞았습니다.}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, other {#번은 페이지에 답이 없었습니다.}}",
+              "choice": "{count, plural, other {#번은 다른 사이트를 더 많이 활용했습니다.}}"
+            }
+          },
+          "silent": "페이지에서 찾지 못함: {facts}.",
+          "queries": "검색한 내용:"
+        },
+        "state": {
+          "closed": "사이트 규칙 때문에 에이전트가 이 페이지를 열 수 없습니다.",
+          "gone": "에이전트가 열려고 했을 때 이 페이지가 없었습니다.",
+          "unread": "에이전트가 페이지를 열지 못했습니다.",
+          "audit": "사이트 감사 보기"
+        },
+        "by": "{tries, number}번 중 {count, number}번",
+        "facts": {
+          "title": "에이전트는 페이지에서 무엇을 찾았나요?",
+          "help": "찾지 못한 정보는 없는 것으로 봅니다. 다른 통화로 된 가격도 찾지 못한 것으로 봅니다.",
+          "fits": {
+            "choose": "요청한 것",
+            "inform": "질문에 답함"
+          },
+          "price": "가격",
+          "speed": "배송 기간",
+          "slot": "가장 빠른 빈 날짜",
+          "place": "{place} 서비스",
+          "features": "제품 세부 정보",
+          "rating": "평점",
+          "returns": "반품 또는 보증",
+          "short": "짧은 답",
+          "steps": "단계별 설명",
+          "expert": "작성자 표시",
+          "visual": "이미지 또는 동영상",
+          "name": "답변 속 이름",
+          "names": {
+            "part": "답의 일부",
+            "aside": "답 옆에 있음",
+            "absent": "없음"
+          },
+          "notFound": "찾지 못함",
+          "notOpened": "열 수 없음",
+          "yes": "예",
+          "partly": "일부",
+          "no": "아니요",
+          "days": "{count, plural, =0 {당일} other {#일}}",
+          "details": "{count, plural, other {#개}}",
+          "stars": "5점 만점에 {rating}",
+          "free": "무료"
+        },
+        "all": {
+          "title": "모든 작업",
+          "help": "가장 적게 선택된 작업이 먼저 나옵니다.",
+          "rival": "우리 외에 가장 많이 선택됨: {name}, {count, number}번"
+        }
       }
     }
   },

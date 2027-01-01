@@ -5,12 +5,16 @@ import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import { useUserRole } from '@/hooks/use-user-role';
-import { getAgentRun, getAgentSetup } from '@/lib/actions/simulation-agents';
+import { getAgentResults, getAgentRun, getAgentSetup } from '@/lib/actions/simulation-agents';
 import { isClosed } from '@/lib/simulation/access';
+import type { AgentResults } from '@/lib/simulation/agent-results';
 import type { AgentRun, AgentSetup } from '@/lib/simulation/agents';
 import { isUsedUp } from '@/lib/simulation/allowance';
+import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { AgentResultsView } from './_agents-results';
 import { AgentRunCard } from './_agents-run-card';
 import { AgentSetupForm } from './_agents-setup';
 import { ClosedView, UsedUpCard } from './_closed';
@@ -18,37 +22,51 @@ import { ClosedView, UsedUpCard } from './_closed';
 /** How often a run under way is looked at. */
 const POLL_MS = 4000;
 
+const TABS = ['setup', 'results'] as const;
+type Tab = (typeof TABS)[number];
+
 interface Loaded {
   brandId: string;
   /** Null for who can't set it up. */
   setup: AgentSetup | null;
   run: AgentRun | null;
+  /** Null before the first finished run. */
+  results: AgentResults | null;
   failure: string | null;
 }
 
 const isLive = (run: AgentRun | null | undefined) =>
   run?.status === 'waiting' || run?.status === 'running';
 
-/** The AI agents' side: their set-up, and the run under way. */
-export function AgentsView({ switcher }: { switcher: ReactNode }) {
+/**
+ * The AI agents' side: their set-up, the run under way and what came out of
+ * it. `onPeople`: to the customers' side.
+ */
+export function AgentsView({ switcher, onPeople }: { switcher: ReactNode; onPeople: () => void }) {
   const t = useTranslations('simulation');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { canManage } = useUserRole();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [tab, setTab] = useState<Tab | null>(null);
+  const [runFailed, setRunFailed] = useState(false);
 
   useEffect(() => {
     if (!brandId) return;
     let current = true;
     const read = async (): Promise<Omit<Loaded, 'brandId'>> => {
-      if (!canManage) return { setup: null, run: await getAgentRun(brandId), failure: null };
-      const got = await getAgentSetup(brandId);
+      const [got, run, results] = await Promise.all([
+        canManage ? getAgentSetup(brandId) : null,
+        canManage ? null : getAgentRun(brandId),
+        getAgentResults(brandId),
+      ]);
+      if (!got) return { setup: null, run, results, failure: null };
       return got.ok
-        ? { setup: got.setup, run: got.setup.run, failure: null }
-        : { setup: null, run: null, failure: got.failure };
+        ? { setup: got.setup, run: got.setup.run, results, failure: null }
+        : { setup: null, run: null, results: null, failure: got.failure };
     };
     read()
-      .catch(() => ({ setup: null, run: null, failure: 'failed' }))
+      .catch(() => ({ setup: null, run: null, results: null, failure: 'failed' }))
       .then((got) => {
         if (current) setLoaded({ brandId, ...got });
       });
@@ -78,8 +96,10 @@ export function AgentsView({ switcher }: { switcher: ReactNode }) {
         if (!current) return;
         if (run) setRun(brandId, run);
         // It ended: what is left and what was done is read again.
-        if (run && !isLive(run)) setAttempt((n) => n + 1);
-        else look();
+        if (run && !isLive(run)) {
+          if (run.status === 'done') setTab('results');
+          setAttempt((n) => n + 1);
+        } else look();
       }, POLL_MS);
     };
     look();
@@ -92,6 +112,16 @@ export function AgentsView({ switcher }: { switcher: ReactNode }) {
   if (shown?.failure && isClosed(shown.failure)) return <ClosedView why={shown.failure} />;
   const setup = shown?.setup ?? null;
   const usedUp = !live && isUsedUp(setup?.allowance);
+  const results = shown?.results ?? null;
+  const open = canManage ? (tab ?? (results ? 'results' : 'setup')) : 'results';
+
+  const openRun = (forBrand: string, runId: string) => {
+    setRunFailed(false);
+    getAgentResults(forBrand, runId).then(
+      (next) => setLoaded((was) => (was?.brandId === forBrand ? { ...was, results: next } : was)),
+      () => setRunFailed(true),
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -100,7 +130,22 @@ export function AgentsView({ switcher }: { switcher: ReactNode }) {
         <p className="text-sm text-muted-foreground">{t('aiAgents.subtitle')}</p>
       </HeaderWithAiUsage>
       {switcher}
-      <div className="max-w-3xl space-y-4">
+      {canManage && (
+        <nav className={AREA_TABS} aria-label={t('title')}>
+          {TABS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={shown && open === id ? 'page' : undefined}
+              onClick={() => setTab(id)}
+              className={areaTabClass(Boolean(shown) && open === id, 'cursor-pointer')}
+            >
+              {t(`tabs.${id}`)}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className={cn('space-y-4', open === 'setup' && 'max-w-3xl')}>
         {!shown ? (
           <Skeleton className="h-96 w-full rounded-xl" />
         ) : shown.failure ? (
@@ -121,28 +166,55 @@ export function AgentsView({ switcher }: { switcher: ReactNode }) {
           </div>
         ) : (
           <>
-            {shown.run && <AgentRunCard run={shown.run} />}
-            {usedUp && <UsedUpCard brandId={shown.brandId} limit={setup!.allowance!.limit} />}
-            {!canManage && !live && (
+            {/* A finished run speaks through its results. */}
+            {shown.run && (open === 'setup' || shown.run.status !== 'done') && (
+              <AgentRunCard run={shown.run} />
+            )}
+            {open === 'results' && results && (
+              <>
+                {runFailed && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {t('results.loadFailed')}
+                  </p>
+                )}
+                <AgentResultsView
+                  key={`${shown.brandId}:${results.run.id}`}
+                  brandId={shown.brandId}
+                  results={results}
+                  onRun={(id) => openRun(shown.brandId, id)}
+                  onPeople={onPeople}
+                />
+              </>
+            )}
+            {open === 'results' && !results && canManage && (
+              <p className="text-sm text-muted-foreground">{t('aiAgents.results.empty')}</p>
+            )}
+            {open === 'setup' && usedUp && (
+              <UsedUpCard brandId={shown.brandId} limit={setup!.allowance!.limit} />
+            )}
+            {!canManage && !live && !results && (
               <p className="text-sm text-muted-foreground">{t('managersOnly')}</p>
             )}
+            {/* It keeps what was picked while the results are open. */}
             {setup && !live && !usedUp && (
-              <AgentSetupForm
-                // A new one after each run: what was done is no longer picked.
-                key={`${shown.brandId}:${shown.run?.id}:${shown.run?.status}`}
-                brandId={shown.brandId}
-                setup={setup}
-                onStarted={(runId, tasks) =>
-                  setRun(shown.brandId, {
-                    id: runId,
-                    status: 'waiting',
-                    error: null,
-                    tasks_total: tasks,
-                    tasks_done: 0,
-                    finished_at: null,
-                  })
-                }
-              />
+              <div hidden={open !== 'setup'} className="space-y-4">
+                <AgentSetupForm
+                  // A new one after each run: what was done is no longer picked.
+                  key={`${shown.brandId}:${shown.run?.id}:${shown.run?.status}`}
+                  brandId={shown.brandId}
+                  setup={setup}
+                  onStarted={(runId, tasks) =>
+                    setRun(shown.brandId, {
+                      id: runId,
+                      status: 'waiting',
+                      error: null,
+                      tasks_total: tasks,
+                      tasks_done: 0,
+                      finished_at: null,
+                    })
+                  }
+                />
+              </div>
             )}
           </>
         )}

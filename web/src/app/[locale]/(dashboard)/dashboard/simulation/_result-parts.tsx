@@ -104,6 +104,61 @@ export function ShareBars({
   );
 }
 
+/** Whom it went to: the own brand, the others with the strongest darkest, nobody. */
+export const WHO_COLORS = {
+  own: 'bg-emerald-600 dark:bg-emerald-500',
+  rivals: [
+    'bg-red-700 dark:bg-red-500',
+    'bg-red-500 dark:bg-red-600',
+    'bg-red-400 dark:bg-red-700',
+    'bg-red-300 dark:bg-red-800',
+  ],
+  others: 'bg-red-200 dark:bg-red-900',
+  nobody: 'bg-stone-300 dark:bg-stone-600',
+};
+
+/** One whole in parts, as a bar with its legend; the part `own` stands out. */
+export function WholeBar({
+  parts,
+}: {
+  parts: { id: string; label: string; note?: string; times: number; color: string }[];
+}) {
+  const format = useFormatter();
+  return (
+    <>
+      <div aria-hidden className="flex h-6 gap-px overflow-hidden rounded-md">
+        {parts.map(
+          (part) =>
+            part.times > 0 && (
+              <span
+                key={part.id}
+                className={part.color}
+                style={{ flexGrow: part.times, flexBasis: 0 }}
+              />
+            ),
+        )}
+      </div>
+      <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+        {parts.map((part) => (
+          <li key={part.id} className="flex min-w-0 items-center gap-2">
+            <span aria-hidden className={cn('size-3 shrink-0 rounded-sm', part.color)} />
+            <span className={cn('min-w-0 break-words', part.id === 'own' && 'font-medium')}>
+              <bdi>{part.label}</bdi>
+              {part.note && (
+                <span className="text-[13px] font-normal text-muted-foreground">
+                  {' '}
+                  · {part.note}
+                </span>
+              )}
+            </span>
+            <span className="font-medium tabular-nums">{format.number(part.times)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** What every result says first: it is a simulation, and unproven so far. */
 export function Untested({ text }: { text?: string }) {
   const t = useTranslations('simulation.results');

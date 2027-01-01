@@ -1,0 +1,270 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import messages from '../../../../../../messages/en.json';
+import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
+import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import type { AgentResult, AgentResults, AgentTaskRow } from '@/lib/simulation/agent-results';
+
+const actions = vi.hoisted(() => ({
+  getAgentSetup: vi.fn(),
+  getAgentRun: vi.fn(),
+  getAgentResults: vi.fn(),
+  getAgentResult: vi.fn(),
+}));
+vi.mock('@/lib/actions/simulation-agents', () => actions);
+vi.mock('@/lib/actions/purchase-requests', () => ({}));
+vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
+  HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock('@/components/card-image', () => ({ CardImage: () => null }));
+vi.mock('@/stores/use-brand-store', () => ({
+  useBrandStore: (pick: (s: object) => unknown) => pick({ activeBrandId: 'b1' }),
+}));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+const { AgentsView } = await import('./_agents-view');
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+const row = (id: string, over: Partial<AgentTaskRow> = {}): AgentTaskRow => ({
+  id,
+  promptId: null,
+  kind: 'choose',
+  text: `Task ${id}`,
+  found: true,
+  reason: null,
+  tries: 100,
+  chosen: 20,
+  named: null,
+  rival: { name: 'Rival', type: 'rival', chosen: 60 },
+  ...over,
+});
+const RUNS = [
+  { id: 'r2', finished_at: '2027-01-02T10:00:00Z', tasks_total: 3 },
+  { id: 'r1', finished_at: '2027-01-01T10:00:00Z', tasks_total: 1 },
+];
+const results = (tasks: AgentTaskRow[], runs = RUNS.slice(0, 1)): AgentResults => ({
+  runs,
+  run: runs[0],
+  tasks,
+});
+const REACHED = { b1: [90, 70, 30, 20], r: [95, 90, 80, 60] };
+const detail = (id: string, over: Partial<AgentResult> = {}): AgentResult => ({
+  id,
+  runId: 'r2',
+  promptId: null,
+  finishedAt: '2027-01-02T10:00:00Z',
+  kind: 'choose',
+  task: {
+    text: `Task ${id}`,
+    goal: 'buy',
+    budget: 3000,
+    days: 3,
+    place: null,
+    country: 'DE',
+    currency: 'EUR',
+  },
+  found: true,
+  reason: null,
+  queries: ['winter boots'],
+  companies: [
+    {
+      id: 'b1',
+      own: true,
+      name: 'Us',
+      type: 'own',
+      url: null,
+      seen: true,
+      state: null,
+      facts: { fits: true, price: 2500, speed: null, rating: 4.5, returns: { free: true } },
+    },
+    {
+      id: 'r',
+      own: false,
+      name: 'Rival',
+      type: 'rival',
+      url: null,
+      seen: true,
+      state: null,
+      facts: { fits: true, price: 2900, speed: 1, features: 4 },
+    },
+  ],
+  own: 'b1',
+  behaviours: [
+    { id: 'cheapest', name: null, priorities: ['price'], decides: 'compare', wish: null },
+    { id: 'o1', name: 'Gift buyer', priorities: ['rating'], decides: 'strict', wish: 'Local' },
+  ],
+  outcome: {
+    tries: 100,
+    chosen: { b1: 20, r: 60 },
+    nobody: 20,
+    steps: {
+      '*': { tries: 100, reached: REACHED, loss: { step: 'conditions', lost: 40 } },
+      cheapest: { tries: 50, reached: { b1: [45, 40, 30, 18] }, loss: null },
+      o1: { tries: 50, reached: { b1: [45, 30, 0, 2] }, loss: null },
+    },
+    names: null,
+  },
+  ...over,
+});
+
+let container: HTMLDivElement;
+let root: Root;
+const onPeople = vi.fn();
+const text = () => container.textContent;
+const button = (name: string) =>
+  [...container.querySelectorAll('button')].find(
+    (b) => b.textContent === name || b.getAttribute('aria-label') === name,
+  );
+const press = (name: string) => act(async () => button(name)!.click());
+
+async function show(list: AgentResults | null, { role = 'viewer' as TeamRole } = {}) {
+  actions.getAgentResults.mockResolvedValue(list);
+  await act(async () => {
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <RoleProvider role={role}>
+          <UpgradeDialogContext.Provider value={{ isLocked: false, openUpgrade() {} } as never}>
+            <AgentsView switcher={null} onPeople={onPeople} />
+          </UpgradeDialogContext.Provider>
+        </RoleProvider>
+      </NextIntlClientProvider>,
+    );
+  });
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  window.scrollTo = vi.fn();
+  actions.getAgentRun.mockResolvedValue(null);
+  actions.getAgentResult.mockImplementation(async (_brand: string, id: string) => detail(id));
+  actions.getAgentSetup.mockResolvedValue({
+    ok: true,
+    setup: {
+      limit: 20,
+      countries: [],
+      prompts: [],
+      behaviours: { choose: ['cheapest'], inform: ['short'], own: [], most: 10 },
+      run: null,
+      allowance: null,
+    },
+  });
+  container = document.body.appendChild(document.createElement('div'));
+  root = createRoot(container);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove();
+});
+
+it('shows everyone whom the agents chose, where the brand was lost and what was found', async () => {
+  await show(results([row('a')]));
+  expect(text()).toContain('You were chosen in 20 of 100 tries.');
+  expect(text()).toContain('At most 3,000 EUR · Within 3 days');
+  expect(text()).toContain('Chose nobody');
+  // Forty were lost at the conditions, and the page doesn't say how long it takes.
+  expect(text()).toContain("In 40 tries your page didn't meet the conditions.");
+  expect(text()).toContain('Not found on your page: Delivery time.');
+  expect(text()).toContain('18 of 50');
+  expect(text()).toContain('Gift buyer');
+  const speed = [...container.querySelectorAll('tbody tr')].find((tr) =>
+    tr.textContent!.startsWith('Delivery time'),
+  )!;
+  expect([...speed.querySelectorAll('td')].map((td) => td.textContent)).toEqual([
+    'Not found',
+    '1 day',
+  ]);
+  expect(text()).toContain('€2,500');
+  expect(text()).toContain('4.5 of 5');
+  // One task: nothing to switch between.
+  expect(text()).not.toContain('All tasks');
+  await press('See people');
+  expect(onPeople).toHaveBeenCalled();
+});
+
+it('opens on the weakest task, and another from the list', async () => {
+  await show(
+    results([
+      row('a', { chosen: 50 }),
+      row('b', { chosen: 3 }),
+      row('c', { found: false, reason: 'no_offer', rival: null }),
+    ]),
+  );
+  expect(actions.getAgentResult).toHaveBeenLastCalledWith('b1', 'b');
+  await press('Open: Task a');
+  expect(actions.getAgentResult).toHaveBeenLastCalledWith('b1', 'a');
+  await press('Open: Task c');
+  expect(text()).toContain('No result');
+  expect(text()).toContain('No page that sells or offers this was found.');
+  expect(text()).toContain('It took nothing from your allowance.');
+  // There is nothing to read for it.
+  expect(actions.getAgentResult).toHaveBeenCalledTimes(2);
+});
+
+it('tells for a question whose page was the source and whose name was written', async () => {
+  const base = detail('q');
+  actions.getAgentResult.mockResolvedValue({
+    ...base,
+    kind: 'inform',
+    task: { ...base.task, goal: null, budget: null, days: null },
+    behaviours: [
+      { id: 'steps', name: null, priorities: ['steps'], decides: 'compare', wish: null },
+    ],
+    outcome: {
+      ...base.outcome!,
+      names: {
+        b1: { recommended: 2, named: 10, link: 31 },
+        r: { recommended: 20, named: 30, link: 5 },
+      },
+    },
+  });
+  await show(results([row('q', { kind: 'inform', named: 12 })]));
+  expect(text()).toContain('You were the source in 20 of 100 tries.');
+  expect(text()).toContain('This is not a number of visits');
+  expect(text()).toContain('12 of 100 answers name you. 2 of them recommend you.');
+  expect(text()).toContain("31 answers used your page but didn't write your name.");
+  // A study's averages, said to be that.
+  expect(text()).toContain('not your result');
+  expect(container.querySelector('a[href="/dashboard/traffic"]')).not.toBeNull();
+});
+
+it('says why the brand’s own page wasn’t opened', async () => {
+  const base = detail('a');
+  const [own, rival] = base.companies;
+  actions.getAgentResult.mockResolvedValue({
+    ...base,
+    companies: [{ ...own, state: 'closed', facts: {} }, rival],
+  });
+  await show(results([row('a')]));
+  expect(text()).toContain("Your site's rules don't let agents open this page.");
+  expect(text()).toContain("Couldn't be opened");
+  expect(text()).not.toContain('Not found on your page');
+});
+
+it('reads a task again when it couldn’t be read', async () => {
+  actions.getAgentResult.mockRejectedValueOnce(new Error('down'));
+  await show(results([row('a')]));
+  expect(text()).toContain("This result can't be read right now.");
+  await press('Try again');
+  expect(text()).toContain('You were chosen in 20 of 100 tries.');
+});
+
+it('keeps the set-up a tab away for who can start one', async () => {
+  await show(results([row('a')]), { role: 'manager' });
+  expect(button('Results')!.getAttribute('aria-current')).toBe('page');
+  await press('Set-up');
+  expect(text()).toContain('What should the agent do?');
+  expect(text()).not.toContain('Who did they choose?');
+});
+
+it('says when there is nothing yet', async () => {
+  await show(null, { role: 'manager' });
+  await press('Results');
+  expect(text()).toContain('No results yet. Start a simulation');
+});

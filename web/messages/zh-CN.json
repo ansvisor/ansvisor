@@ -25111,6 +25111,152 @@
           "stopped": "中途停止了。请重新开始。",
           "failed": "出了点问题。请重新开始。"
         }
+      },
+      "results": {
+        "empty": "还没有结果。开始一次模拟，看看 AI 智能体会选谁。",
+        "which": "模拟",
+        "noResult": "没有结果",
+        "notCounted": "没有扣除您的额度。",
+        "reasons": {
+          "no_results": "搜索没有找到适合此任务的页面。",
+          "no_offer": "没有找到出售或提供它的页面。",
+          "no_answer": "没有找到能回答它的页面。"
+        },
+        "choose": {
+          "title": "他们选了谁？",
+          "headline": "{tries, number} 次尝试中有 {count, number} 次选了您。",
+          "none": "{tries, number} 次尝试中没有一次选您。",
+          "nobody": "谁都没选",
+          "by": "哪些智能体选了您？",
+          "own": "您：{tries, number} 次中 {count, number} 次",
+          "nextTitle": "面对同样的提示词，客户会怎么做？",
+          "next": "客户阅读 AI 的回答后做选择。智能体会打开您的页面并核对条件。",
+          "look": "查看客户"
+        },
+        "inform": {
+          "title": "流量可能流向哪里？",
+          "headline": "{tries, number} 次尝试中有 {count, number} 次以您为来源。",
+          "none": "{tries, number} 次尝试中没有一次以您为来源。",
+          "nobody": "没有来源",
+          "by": "哪些智能体把您当作来源？",
+          "own": "您：{tries, number} 次中 {count, number} 次",
+          "nextTitle": "实际来了多少人？",
+          "next": "“AI 流量”显示从 AI 来到您网站的访问。",
+          "look": "查看流量",
+          "note": "每次尝试只计它用得最多的一个网站。这不是访问量：Google 显示 AI 摘要时，只有 1% 的访问点击了其中的链接（Pew，美国，2025 年 3 月）。"
+        },
+        "types": {
+          "own": "您的网站",
+          "rival": "竞争对手",
+          "company": "公司",
+          "guide": "指南",
+          "video": "视频",
+          "forum": "论坛",
+          "list": "列表",
+          "other": "其他网站"
+        },
+        "names": {
+          "title": "谁的名字会被记住？",
+          "help": "大多数人读完回答，不点任何链接。留在记忆里的是回答中出现的名字。",
+          "headline": "100 个回答中有 {count, number} 个提到您，其中 {recommended, number} 个推荐您。",
+          "none": "没有回答提到您。",
+          "recommended": "被推荐",
+          "named": "被提到",
+          "link": "只有链接",
+          "linkOnly": "{count, plural, other {# 个回答用了您的页面，却没有写出您的名字。读者可能注意不到您。}}"
+        },
+        "later": {
+          "title": "他们之后会搜索您吗？",
+          "intro": "有一部分人会。流量可能来自之后对您名字的搜索，而不是回答本身。每 1,000 位读者中：",
+          "recommended": "被推荐的品牌",
+          "named": "只被提到的品牌",
+          "searched": "多出的名字搜索人数",
+          "visited": "多出的网站访问人数",
+          "note": "这是 2026 年一项针对两个英语市场的研究的平均值，不是您的结果。它考察回答之后的 7 天，尚未经其他研究者评审。",
+          "check": "您也是这样吗？请在 Search Console 中查看对您名字的搜索。",
+          "study": "查看研究"
+        },
+        "way": {
+          "title": "您在哪一步被淘汰？",
+          "help": "每一步之后还剩多少次尝试。",
+          "all": "全部尝试",
+          "steps": {
+            "both": {
+              "search": "找到您",
+              "page": "打开您的页面"
+            },
+            "choose": {
+              "conditions": "找到所需内容",
+              "choice": "选了您"
+            },
+            "inform": {
+              "conditions": "找到答案",
+              "choice": "最多用了您"
+            }
+          },
+          "lost": {
+            "both": {
+              "search": "{count, plural, other {有 # 次搜索没有显示您。}}",
+              "page": "{count, plural, other {有 # 次没有打开您的页面。}}"
+            },
+            "choose": {
+              "conditions": "{count, plural, other {有 # 次您的页面不符合条件。}}",
+              "choice": "{count, plural, other {有 # 次另一家公司更合适。}}"
+            },
+            "inform": {
+              "conditions": "{count, plural, other {有 # 次您的页面没有给出答案。}}",
+              "choice": "{count, plural, other {有 # 次更多地用了其他网站。}}"
+            }
+          },
+          "silent": "您的页面上没有找到：{facts}。",
+          "queries": "搜索内容："
+        },
+        "state": {
+          "closed": "您网站的规则不允许智能体打开此页面。",
+          "gone": "智能体尝试打开时，此页面不存在。",
+          "unread": "智能体无法打开您的页面。",
+          "audit": "查看网站审核"
+        },
+        "by": "{tries, number} 次中 {count, number} 次",
+        "facts": {
+          "title": "智能体在页面上找到了什么？",
+          "help": "没找到的信息视为没有。其他货币的价格也视为没找到。",
+          "fits": {
+            "choose": "所需内容",
+            "inform": "回答了问题"
+          },
+          "price": "价格",
+          "speed": "送达时间",
+          "slot": "最近的空闲日",
+          "place": "服务 {place}",
+          "features": "产品细节",
+          "rating": "评分",
+          "returns": "退货或保修",
+          "short": "简短答案",
+          "steps": "分步说明",
+          "expert": "写明作者",
+          "visual": "图片或视频",
+          "name": "回答中的名字",
+          "names": {
+            "part": "是答案的一部分",
+            "aside": "在答案旁边",
+            "absent": "没有"
+          },
+          "notFound": "没找到",
+          "notOpened": "无法打开",
+          "yes": "是",
+          "partly": "部分",
+          "no": "否",
+          "days": "{count, plural, =0 {当天} other {# 天}}",
+          "details": "{count, plural, other {# 项细节}}",
+          "stars": "{rating} 分（满分 5 分）",
+          "free": "免费"
+        },
+        "all": {
+          "title": "全部任务",
+          "help": "最少被选中的排在最前。",
+          "rival": "除您之外被选最多：{name}，{count, number} 次"
+        }
       }
     }
   },

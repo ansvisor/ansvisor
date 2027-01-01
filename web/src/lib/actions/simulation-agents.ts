@@ -11,6 +11,7 @@ import type {
   OwnBehaviour,
   WordedTask,
 } from '@/lib/simulation/agents';
+import type { AgentResult, AgentResults } from '@/lib/simulation/agent-results';
 import { callSimulationApi, type ApiMethod } from '@/lib/simulation/call-api';
 import { assertWritable } from '@/lib/subscription-guard';
 
@@ -48,7 +49,14 @@ const REFUSALS = new Set<unknown>([
 
 const callApi = <T>(
   brandId: string,
-  path: 'setup' | 'tasks' | 'behaviours' | `behaviours/${string}` | 'runs' | 'run',
+  path:
+    | 'setup'
+    | 'tasks'
+    | 'behaviours'
+    | `behaviours/${string}`
+    | 'runs'
+    | 'run'
+    | `results${string}`,
   method: ApiMethod,
   body?: unknown,
 ) => callSimulationApi<T, Refusal>('simulation-agents', REFUSALS, brandId, path, method, body);
@@ -111,4 +119,25 @@ export async function startAgents(
   return started.ok
     ? { ok: true, runId: started.data.runId }
     : { ok: false, failure: started.failure };
+}
+
+/**
+ * The tasks of the latest finished run, or of the one asked for; null before
+ * the first. Throws when it can't be read.
+ */
+export async function getAgentResults(
+  brandId: string,
+  runId?: string,
+): Promise<AgentResults | null> {
+  const query = runId ? `?run=${encodeURIComponent(runId)}` : '';
+  const read = await callApi<{ results: AgentResults | null }>(brandId, `results${query}`, 'GET');
+  if (!read.ok) throw new Error(read.failure);
+  return read.data.results;
+}
+
+/** One task's result. Throws when it can't be read. */
+export async function getAgentResult(brandId: string, id: string): Promise<AgentResult> {
+  const read = await callApi<AgentResult>(brandId, `results/${encodeURIComponent(id)}`, 'GET');
+  if (!read.ok) throw new Error(read.failure);
+  return read.data;
 }
