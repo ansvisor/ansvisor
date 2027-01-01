@@ -61,7 +61,7 @@ Your plan has a number of prompts to simulate each month, shared by all your bra
 
 One prompt simulated once counts as one, on however many AI platforms. In two countries it counts as two. Running it again counts again. A prompt that gives no result isn't counted, so a simulation that stops halfway uses none. The number is apart from your AI usage.
 
-In a free trial you get 10 prompts for the whole trial, not each month. Some accounts get 5 to try it, once.
+During a free trial the number is for the whole trial, not each month: you can simulate 10. Some accounts get 5 to try it, once.
 
 You can't start more than is left. Pick fewer, wait for the day the count starts again, or ask for more. The ready lists tick no more than you have left.
 
