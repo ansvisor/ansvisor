@@ -32,6 +32,7 @@ import { demoActionName, type DemoOffer } from '@/lib/demo/demo-brand';
 import { trackUpgradeWall, upgradeWallReason } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { ChoosePlanDialog } from '@/components/billing/choose-plan-dialog';
+import { OfferDialog } from '@/components/billing/offer-dialog';
 import { CHOOSE_PLAN_HREF, UpgradeDialogContext } from './upgrade-gate';
 
 // The context and its hooks live in ./upgrade-gate, free of this file's UI,
@@ -228,6 +229,12 @@ function UpgradeDialog({
   const t = useTranslations('readOnly');
   const { canAdmin } = useUserRole();
   const ask = useAskAdmin(reason, adminName);
+  const { offer: planOffer } = usePlanContext();
+
+  // An account staff offer its own plans sees those and no other.
+  if (planOffer && reason !== 'payment_failed' && !(reason === 'demo' && subscriptionActive)) {
+    return <OfferDialog open={open} onOpenChange={onOpenChange} offer={planOffer} askAdmin={ask} />;
+  }
 
   if (reason === 'demo') {
     const label = action

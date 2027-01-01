@@ -3,7 +3,9 @@
 An admin UI extension on a product's page in the Shopify admin
 (`admin.product-details.block.render`, #3812). It shows the product's AI
 shopping readiness, out of 100, and each missing point with what it costs and
-its fix.
+its fix, two at a time. Keep it that short: Shopify puts what is past 300px
+behind **Show more**, and warns that the block is too tall well before the full
+list would fit.
 
 It reads `GET /shopify/admin/products/:id/readiness` on the Ansvisor API
 (`server/src/routes/shopify-admin.js`). The address is relative, so it goes to

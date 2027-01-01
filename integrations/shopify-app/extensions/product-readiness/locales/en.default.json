@@ -3,16 +3,17 @@
   "heading": "AI shopping readiness",
   "loading": "Reading the product’s readiness",
   "score": "{{score}} / 100",
-  "lead": "How ready this product is for AI shopping results in ChatGPT, Google and Gemini, from your catalog, its page and the AI answers Ansvisor tracks.",
   "tone": {
     "success": "Ready",
     "warning": "Some gaps",
     "critical": "Not ready"
   },
   "points": "−{{points}} pts",
-  "missingHeading": "Fix these",
-  "unknownHeading": "Not checked yet",
-  "passHeading": "Done",
+  "notChecked": "Not checked yet",
+  "done": "Done: {{checks}}",
+  "range": "{{from}}–{{to}} of {{total}}",
+  "previous": "Previous",
+  "next": "Next",
   "open": "Open in Ansvisor",
   "status": {
     "not_connected": "This store isn’t connected to an Ansvisor brand yet. Open the Ansvisor app to connect it.",

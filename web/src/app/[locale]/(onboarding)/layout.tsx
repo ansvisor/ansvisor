@@ -5,7 +5,7 @@ import { AuthProvider } from '@/components/providers/auth-provider';
 import { OnboardingCorner } from '@/components/onboarding/onboarding-corner';
 import { NewUserTheme } from '@/components/theme/new-user-theme';
 import { isCloud } from '@/config/plans';
-import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
+import { evaluateSubscriptionAccess, hadPlan } from '@/lib/billing/subscription-access';
 import { planLapsed } from '@/lib/onboarding/setup-after-purchase';
 import type { TeamRole } from '@/components/providers/role-provider';
 import { Ga4Events } from '@/components/analytics/ga4-events';
@@ -62,11 +62,11 @@ export default async function OnboardingLayout({ children }: { children: React.R
     if (profile?.organization_id) {
       const { data: org } = await supabase
         .from('organizations')
-        .select('subscription_status, stripe_subscription_id')
+        .select('subscription_status, stripe_subscription_id, staff_stopped_at')
         .eq('id', profile.organization_id)
         .single();
       const subscriptionStatus = (org?.subscription_status as string | null) ?? null;
-      const everSubscribed = Boolean(org?.stripe_subscription_id);
+      const everSubscribed = hadPlan(org);
       if (profile.onboarding_completed) {
         const access = await evaluateSubscriptionAccess(
           supabase,
