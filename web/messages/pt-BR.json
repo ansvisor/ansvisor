@@ -25334,9 +25334,10 @@
           "help": "Primeiro, o que deve mudar mais. Adicione só o que for verdade.",
           "add": "Criar ação",
           "addOne": "Criar ação: {name}",
-          "empty": "Nada para adicionar foi encontrado nesta tarefa.",
+          "empty": "Nada que você possa escrever na sua página mudaria este resultado.",
           "older": "Este resultado foi feito em uma versão anterior. Simule a tarefa de novo para ver o que mudar.",
-          "see": "Ver sugestões"
+          "see": "Ver sugestões",
+          "together": "Sozinho não muda nada. Ajuda junto com os outros itens daqui."
         },
         "changes": {
           "open": "Que os agentes consigam abrir sua página",
@@ -25377,7 +25378,9 @@
           "choose": "Escolheram você, em {tries, number} tentativas",
           "inform": "Usaram você como fonte, em {tries, number} tentativas",
           "named": "Respostas que citam você",
-          "estimate": "É uma estimativa, não uma promessa. Nada novo é buscado e sua cota continua igual."
+          "estimate": "É uma estimativa, não uma promessa. Nada novo é buscado e sua cota continua igual.",
+          "price": "Se o seu preço coubesse no orçamento ({budget})",
+          "priceToday": "Seu preço hoje: {price}. É só um teste, não um conselho."
         },
         "file": {
           "hint": "Cada tarefa, o que foi encontrado em cada página e as sugestões.",
@@ -25482,6 +25485,11 @@
               "link": "A resposta tem link para você, mas não escreve seu nome."
             }
           }
+        },
+        "unmet": {
+          "price": "Seu preço é {price} e o orçamento é {budget}.",
+          "speed": "Sua página diz {days} e a tarefa aceita no máximo {most}.",
+          "place": "Segundo sua página, você não atende {place}."
         }
       }
     }

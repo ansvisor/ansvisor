@@ -25336,9 +25336,10 @@
           "help": "Was voraussichtlich am meisten ändert, steht oben. Ergänzen Sie nur, was stimmt.",
           "add": "Aktion erstellen",
           "addOne": "Aktion erstellen: {name}",
-          "empty": "Für diese Aufgabe wurde nichts zum Ergänzen gefunden.",
+          "empty": "Nichts, was Sie auf Ihre Seite schreiben könnten, würde dieses Ergebnis ändern.",
           "older": "Dieses Ergebnis stammt aus einer älteren Version. Simulieren Sie die Aufgabe erneut, um zu sehen, was zu ändern ist.",
-          "see": "Vorschläge ansehen"
+          "see": "Vorschläge ansehen",
+          "together": "Allein ändert es nichts. Zusammen mit den anderen hier hilft es."
         },
         "changes": {
           "open": "Dass Agenten Ihre Seite öffnen können",
@@ -25379,7 +25380,9 @@
           "choose": "Wählten Sie, in {tries, number} Versuchen",
           "inform": "Nutzten Sie als Quelle, in {tries, number} Versuchen",
           "named": "Antworten, die Sie nennen",
-          "estimate": "Das ist eine Schätzung, kein Versprechen. Es wird nichts neu gesucht und Ihr Kontingent bleibt gleich."
+          "estimate": "Das ist eine Schätzung, kein Versprechen. Es wird nichts neu gesucht und Ihr Kontingent bleibt gleich.",
+          "price": "Wenn Ihr Preis ins Budget passen würde ({budget})",
+          "priceToday": "Ihr Preis heute: {price}. Nur ein Versuch, kein Rat."
         },
         "file": {
           "hint": "Jede Aufgabe, was auf jeder Seite gefunden wurde, und die Vorschläge.",
@@ -25484,6 +25487,11 @@
               "link": "Die Antwort verlinkt Sie, schreibt aber Ihren Namen nicht."
             }
           }
+        },
+        "unmet": {
+          "price": "Ihr Preis ist {price}, das Budget {budget}.",
+          "speed": "Auf Ihrer Seite steht: {days}. Die Aufgabe erlaubt höchstens: {most}.",
+          "place": "Laut Ihrer Seite bedienen Sie {place} nicht."
         }
       }
     }

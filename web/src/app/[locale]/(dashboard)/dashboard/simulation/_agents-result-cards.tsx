@@ -26,6 +26,7 @@ import {
   factLabel,
   factText,
   noResultText,
+  unmetText,
   type Numbers,
 } from '@/lib/simulation/agent-words';
 import { cn } from '@/lib/utils';
@@ -229,6 +230,8 @@ export function WayCard({ result }: { result: AgentResult }) {
   const { kind, outcome, own, queries } = result;
   const page = result.companies.find((c) => c.id === own);
   const silent = silentOn(result);
+  const tAll = useTranslations('simulation');
+  const unmet = unmetText(tAll, useNumbers(), result);
   const worded = (step: string) =>
     step === 'search' || step === 'page' ? (`both.${step}` as const) : `${kind}.${step}`;
   const row = (id: string, name: string, left: number, why?: ReactNode) => (
@@ -269,9 +272,12 @@ export function WayCard({ result }: { result: AgentResult }) {
               step,
               t(`way.steps.${worded(step)}` as 'way.steps.both.search'),
               left,
-              lost > 0 && (
+              (lost > 0 || (step === 'conditions' && unmet.length > 0)) && (
                 <>
-                  {t(`way.lost.${worded(step)}` as 'way.lost.both.search', { count: lost })}
+                  {lost > 0 &&
+                    t(`way.lost.${worded(step)}` as 'way.lost.both.search', { count: lost })}
+                  {step === 'conditions' &&
+                    unmet.map((why) => <Fragment key={why}> {why}</Fragment>)}
                   {step === 'conditions' && silent.length > 0 && (
                     <> {t('way.silent', { facts: silent.map(label).join(', ') })}</>
                   )}

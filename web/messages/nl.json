@@ -25332,9 +25332,10 @@
           "help": "Wat waarschijnlijk het meest verandert staat bovenaan. Voeg alleen toe wat waar is.",
           "add": "Actie maken",
           "addOne": "Actie maken: {name}",
-          "empty": "Er is niets gevonden om toe te voegen voor deze taak.",
+          "empty": "Niets wat u op uw pagina kunt schrijven, zou dit resultaat veranderen.",
           "older": "Dit resultaat is met een oudere versie gemaakt. Simuleer de taak opnieuw om te zien wat u kunt veranderen.",
-          "see": "Bekijk suggesties"
+          "see": "Bekijk suggesties",
+          "together": "Op zichzelf verandert het niets. Het helpt samen met de andere punten hier."
         },
         "changes": {
           "open": "Dat agents uw pagina kunnen openen",
@@ -25375,7 +25376,9 @@
           "choose": "Kozen u, in {tries, number} pogingen",
           "inform": "Gebruikten u als bron, in {tries, number} pogingen",
           "named": "Antwoorden die u noemen",
-          "estimate": "Dit is een schatting, geen belofte. Er wordt niets nieuws gezocht en uw tegoed blijft gelijk."
+          "estimate": "Dit is een schatting, geen belofte. Er wordt niets nieuws gezocht en uw tegoed blijft gelijk.",
+          "price": "Als uw prijs binnen het budget paste ({budget})",
+          "priceToday": "Uw prijs vandaag: {price}. Alleen een proef, geen advies."
         },
         "file": {
           "hint": "Elke taak, wat op elke pagina is gevonden, en de suggesties.",
@@ -25480,6 +25483,11 @@
               "link": "Het antwoord linkt naar u, maar schrijft uw naam niet."
             }
           }
+        },
+        "unmet": {
+          "price": "Uw prijs is {price}, het budget is {budget}.",
+          "speed": "Op uw pagina staat {days}, de taak staat hoogstens {most} toe.",
+          "place": "Volgens uw pagina bedient u {place} niet."
         }
       }
     }

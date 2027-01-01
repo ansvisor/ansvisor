@@ -57,6 +57,7 @@ const result = (
   },
   examples: null,
   changes: [],
+  overBudget: null,
   ...over,
 });
 
