@@ -25310,6 +25310,11 @@
           "title": "Tutti i compiti",
           "help": "Prima quelli in cui ti scelgono meno.",
           "rival": "Il più scelto oltre a te: {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Il tuo prezzo è {price}, il budget è {budget}.",
+          "speed": "La tua pagina indica {days}, il compito ne ammette al massimo {most}.",
+          "place": "Secondo la tua pagina non servi {place}."
         }
       }
     }

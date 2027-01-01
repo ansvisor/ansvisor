@@ -25303,6 +25303,11 @@
           "title": "すべてのタスク",
           "help": "選ばれた回数が少ない順です。",
           "rival": "自社以外で最も選ばれた:{name}、{count, number}回"
+        },
+        "unmet": {
+          "price": "あなたの価格は{price}、予算は{budget}です。",
+          "speed": "ページには{days}とあり、タスクの条件は最大{most}です。",
+          "place": "ページによると、{place}は対象外です。"
         }
       }
     }

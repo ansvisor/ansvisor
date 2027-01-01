@@ -197,6 +197,23 @@ export function silentOn(result: AgentResult): FactKey[] {
   return askedOf(result).filter((key) => (own.facts[key] ?? null) === null);
 }
 
+/** What the brand's page says that the task doesn't allow: its price, its days, its place. */
+export function unmetOf({ kind, task, companies }: AgentResult) {
+  const own = companies.find((c) => c.own);
+  if (!own || own.state || kind === 'inform') return [];
+  const { price, speed, place } = own.facts;
+  const { budget, days } = task;
+  return [
+    ...(budget && price != null && price > budget
+      ? [{ fact: 'price' as const, has: price, most: budget }]
+      : []),
+    ...(days && speed != null && speed > days
+      ? [{ fact: 'speed' as const, has: speed, most: days }]
+      : []),
+    ...(task.place && place === false ? [{ fact: 'place' as const, place: task.place }] : []),
+  ];
+}
+
 /** What the pages are compared on. */
 export const comparedOn = ({ kind, task }: AgentResult): FactKey[] =>
   kind === 'inform'

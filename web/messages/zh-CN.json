@@ -25258,6 +25258,11 @@
           "title": "全部任务",
           "help": "最少被选中的排在最前。",
           "rival": "除您之外被选最多：{name}，{count, number} 次"
+        },
+        "unmet": {
+          "price": "您的价格是 {price}，预算是 {budget}。",
+          "speed": "您的页面写的是 {days}，任务最多允许 {most}。",
+          "place": "您的页面说明不服务 {place}。"
         }
       }
     }

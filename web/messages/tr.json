@@ -25302,6 +25302,11 @@
           "title": "Tüm görevler",
           "help": "En az seçildiğiniz görev en üstte.",
           "rival": "Sizin dışınızda en çok seçilen: {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Fiyatınız {price}, bütçe {budget}.",
+          "speed": "Sayfanızda {days} yazıyor, görev en çok {most} istiyor.",
+          "place": "Sayfanıza göre {place} hizmet alanınızda değil."
         }
       }
     }

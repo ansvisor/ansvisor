@@ -25289,6 +25289,11 @@
           "title": "All tasks",
           "help": "Where you are chosen least comes first.",
           "rival": "Chosen most besides you: {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Your price is {price}, the budget is {budget}.",
+          "speed": "Your page says {days}, the task allows {most} at most.",
+          "place": "Your page says you don't serve {place}."
         }
       }
     }

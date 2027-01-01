@@ -25314,6 +25314,11 @@
           "title": "Alle Aufgaben",
           "help": "Wo Sie am seltensten gewählt werden, steht oben.",
           "rival": "Außer Ihnen am häufigsten gewählt: {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Ihr Preis ist {price}, das Budget {budget}.",
+          "speed": "Auf Ihrer Seite steht: {days}. Die Aufgabe erlaubt höchstens: {most}.",
+          "place": "Laut Ihrer Seite bedienen Sie {place} nicht."
         }
       }
     }

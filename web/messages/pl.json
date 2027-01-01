@@ -25304,6 +25304,11 @@
           "title": "Wszystkie zadania",
           "help": "Najpierw te, w których wybierają Cię najrzadziej.",
           "rival": "Najczęściej wybierany poza Tobą: {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Twoja cena to {price}, a budżet {budget}.",
+          "speed": "Na Twojej stronie: {days}. Zadanie dopuszcza najwyżej: {most}.",
+          "place": "Według Twojej strony nie obsługujesz miejsca: {place}."
         }
       }
     }

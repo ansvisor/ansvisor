@@ -25308,6 +25308,11 @@
           "title": "Todas las tareas",
           "help": "Primero, donde menos le eligen.",
           "rival": "El más elegido aparte de usted: {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Su precio es {price} y el presupuesto, {budget}.",
+          "speed": "Su página indica {days} y la tarea admite como máximo {most}.",
+          "place": "Según su página, no da servicio en {place}."
         }
       }
     }

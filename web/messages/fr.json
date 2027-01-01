@@ -25314,6 +25314,11 @@
           "title": "Toutes les tâches",
           "help": "D'abord celles où vous êtes le moins choisi.",
           "rival": "Le plus choisi à part vous : {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Votre prix est de {price}, le budget de {budget}.",
+          "speed": "Votre page indique {days}, la tâche accepte {most} au maximum.",
+          "place": "D’après votre page, vous ne desservez pas {place}."
         }
       }
     }

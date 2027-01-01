@@ -25310,6 +25310,11 @@
           "title": "Alle taken",
           "help": "Waar u het minst wordt gekozen staat bovenaan.",
           "rival": "Naast u het vaakst gekozen: {name}, {count, number}"
+        },
+        "unmet": {
+          "price": "Uw prijs is {price}, het budget is {budget}.",
+          "speed": "Op uw pagina staat {days}, de taak staat hoogstens {most} toe.",
+          "place": "Volgens uw pagina bedient u {place} niet."
         }
       }
     }
