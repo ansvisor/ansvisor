@@ -61,10 +61,16 @@ describe('organization_has_other_members', () => {
 
   it('still counts the organization’s other members, as 00228 did', () => {
     expect(fn.body).toMatch(
-      /^ ?select exists \( select 1 from public\.profiles p where p\.organization_id = p_org and p\.id <> p_except /,
+      /^ ?select \( exists \( select 1 from public\.profiles p where p\.organization_id = p_org and p\.id <> p_except \) or /,
     );
     expect(fn.header).toMatch(/returns boolean language sql stable security definer/);
     expect(fn.header).toMatch(/set search_path = ''/);
+  });
+
+  it('ends the alternatives before the check on who asks, so none of them skips it (00837)', () => {
+    expect(fn.body).toMatch(
+      /b\.organization_id = p_org and not b\.is_demo \) or exists \( .*c\.action = 'member_removed' \) \) and \(pg_catalog\.pg_trigger_depth/,
+    );
   });
 
   it('stays callable by signed-in people (the guard runs as them) and not by anon', () => {
