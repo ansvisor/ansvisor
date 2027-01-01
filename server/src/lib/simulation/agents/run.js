@@ -5,6 +5,7 @@ import { generationCostUsd } from '../../improve-cost.js';
 import { logger } from '../../logger.js';
 import { holdPrompts, settlePrompts } from '../allowance.js';
 import { hash } from '../engine.js';
+import { readAccess } from '../access.js';
 import { ReaderStop } from '../reader-stop.js';
 import { chooseAgentReader, openReader } from '../reader.js';
 import { RULES_VERSION } from './assumptions.js';
@@ -23,7 +24,7 @@ import { MAX_TASK, MOST_TASKS, readOwnPrompts } from './tasks.js';
  * (allowance.js), and only those with a result stay counted. What was found is
  * kept, so an old result and a what-if need no new research. A task without a
  * result costs the workspace nothing but is paid for by us, so only so many
- * are made a day.
+ * are made a day, and in 30 days.
  *
  * On the workspace's own AI key every model call goes on it, and a key that
  * fails or a limit that is reached stops the run. Searches never run on it.
@@ -35,6 +36,11 @@ const SILENT_MS = 10 * 60_000;
 const LIVE = ['waiting', 'running'];
 /** Tasks without a result a workspace may have in 24 hours. */
 export const MOST_WITHOUT_RESULT = 50;
+/** In 30 days it may have as many as its allowance, and at least these. */
+const LEAST_A_MONTH = 10;
+const MONTH_DAYS = 30;
+/** Runs in one read: they travel in the address. */
+const CHUNK = 50;
 const DAY_MS = 24 * 60 * 60_000;
 /** Days a page's reading is kept: it is used on its own day only. */
 const KEEP_PAGES_DAYS = 2;
@@ -92,10 +98,61 @@ async function withoutResult(db, orgId, now) {
 }
 
 /**
+ * Until when nothing starts because too many tasks gave no result in the last
+ * 30 days: when the oldest of them that matter are 30 days old. Null while
+ * there is room. Only finished runs count: one that failed is no fault of the
+ * workspace, and it counts towards the day's alone. Self-hosted has no such cap.
+ *
+ * @returns {Promise<string | null>}
+ */
+export async function pausedUntil(
+  orgId,
+  { db = supabaseAdmin, now = Date.now(), access = readAccess } = {},
+) {
+  const allowed = await access(orgId, { db });
+  if (!allowed) return null;
+  const most = Math.max(LEAST_A_MONTH, allowed.limit);
+  const used = must(
+    await db
+      .from('simulation_usage')
+      .select('run_id, used_at, without_result')
+      .eq('organization_id', orgId)
+      .gt('without_result', 0)
+      .gte('used_at', new Date(now - MONTH_DAYS * DAY_MS).toISOString())
+      .order('used_at', { ascending: false }),
+    'tasks without a result read',
+  );
+  let count = 0;
+  for (let i = 0; i < used.length; i += CHUNK) {
+    const some = used.slice(i, i + CHUNK);
+    const runs = must(
+      await db
+        .from('simulation_agent_runs')
+        .select('id')
+        .in(
+          'id',
+          some.map((u) => u.run_id),
+        )
+        .eq('status', 'done'),
+      'finished runs read',
+    );
+    const done = new Set(runs.map((r) => r.id));
+    for (const { run_id: id, used_at: at, without_result: without } of some) {
+      if (!done.has(id)) continue;
+      count += without;
+      // The newest first: once this one is gone, fewer than `most` are left.
+      if (count >= most)
+        return new Date(new Date(at).getTime() + MONTH_DAYS * DAY_MS).toISOString();
+    }
+  }
+  return null;
+}
+
+/**
  * Makes the brand's run, for runAgents, with the behaviours it has on. Refuses
- * with `invalid` (checkTasks), `search` where no search is set up, `daily_limit`,
- * `limit` for more tasks than the workspace has left, `running` while one is
- * under way, and as chooseAgentReader does for an own AI key.
+ * with `invalid` (checkTasks), `search` where no search is set up, `running` while
+ * one is under way, `daily_limit` and `monthly_limit` for too many tasks without a
+ * result, `limit` for more tasks than the workspace has left, and as chooseAgentReader does for an own AI key.
  *
  * The caller has checked that the person may work on the brand.
  */
@@ -108,6 +165,7 @@ export async function startAgents(
     settle = settlePrompts,
     choose = chooseAgentReader,
     searchable = canSearch,
+    access = readAccess,
   } = {},
 ) {
   const kept = await checkTasks(brand, tasks, { db });
@@ -121,8 +179,15 @@ export async function startAgents(
       .lt('beat_at', new Date(now - SILENT_MS).toISOString()),
     'old run closed',
   );
+  // Before anything is held: with the last ones held, a second start would say "limit".
+  const live = must(
+    await db.from('simulation_agent_runs').select('id').eq('brand_id', brand.id).in('status', LIVE),
+    'live run read',
+  );
+  if (live.length) throw refusal('running');
   if ((await withoutResult(db, orgId, now)) + kept.length > MOST_WITHOUT_RESULT)
     throw refusal('daily_limit', 429);
+  if (await pausedUntil(orgId, { db, now, access })) throw refusal('monthly_limit', 429);
   const [reader, behaviours] = await Promise.all([
     choose({ orgId }, { db }),
     behavioursOn(brand.id, { db }),
