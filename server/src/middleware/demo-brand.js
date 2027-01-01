@@ -369,6 +369,8 @@ export const DEMO_GUARDED = [
   // Customer simulation (simulations.js): a run reads answers with a model.
   guard('POST /simulations/:brandId/runs', brandIn('path')),
   guard('PUT /simulations/:brandId/setup', brandIn('path')),
+  guard('POST /simulations/:brandId/page', brandIn('path')),
+  guard('POST /simulations/:brandId/page/prompts', brandIn('path')),
   guard('PUT /simulations/:brandId/reader', brandIn('path')),
   guard('PUT /simulations/:brandId/customers/:id', brandIn('path')),
   guard('DELETE /simulations/:brandId/customers/:id', brandIn('path')),

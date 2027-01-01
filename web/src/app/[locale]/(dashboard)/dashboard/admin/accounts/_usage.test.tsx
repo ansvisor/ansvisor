@@ -933,6 +933,7 @@ describe('simulated prompts (00823)', () => {
           limit: 300,
           own: 300,
           planNumber: 100,
+          trial: null,
           deal: null,
           dealWithout: false,
           used: 40,
