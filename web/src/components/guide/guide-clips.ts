@@ -2370,6 +2370,19 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(4, keys('*!mSaveDashboard')),
     beat(4, done('dashboards.saved')),
   ],
+  infFind: [
+    beat(1, keys('!creators.filters.all', 'creators.filters.rising', '*infGap')),
+    beat(2, rows(['=Coffee Daily', '=YouTube', '*infOpen'], ['=r/coffee', '=Reddit', 'infOpen'])),
+    beat(3, card(title('=Coffee Daily'), keys('*infFollow'))),
+    beat(3, card(title('=Coffee Daily'), keys('!creators.followed'))),
+  ],
+  infWrite: [
+    beat(1, keys('creators.views.discover', '*!infFollowing', 'infContact')),
+    beat(1, rows(['=Coffee Daily', '=YouTube', '*infOpen'])),
+    beat(2, card(title('creators.person.draft'), keys('*infCopy')), done('creators.person.copied')),
+    beat(3, keys('infFollowing', '*!infContact')),
+    beat(3, card(title('=Coffee Daily'), keys('*infWrote'))),
+  ],
   mDashNote: [
     beat(1, keys('*!addWidget')),
     beat(2, menu('dashboards.widgets.kpi', '*mTextNote')),

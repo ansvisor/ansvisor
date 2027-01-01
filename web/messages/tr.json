@@ -910,7 +910,8 @@
       "editProductFaq": "Ürün SSS'lerini değiştirmek için bir plan gerekir",
       "faqs": "SSS'leri değiştirmek için bir plan gerekir",
       "writeNotes": "Not yazmak bir plan gerektirir",
-      "setGoal": "Hedef koymak bir plan gerektirir"
+      "setGoal": "Hedef koymak bir plan gerektirir",
+      "followCreators": "Influencer takibi için plan gerekiyor"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -1393,7 +1394,8 @@
     "expandRail": "Ansvisor menüsünü genişlet",
     "collapseRail": "Ansvisor menüsünü daralt",
     "railTip": "Ansvisor · genişletmek için üzerine gelin veya tıklayın",
-    "contentFaqs": "SSS"
+    "contentFaqs": "SSS",
+    "influencers": "Influencerlar"
   },
   "commandPalette": {
     "title": "Git",
@@ -33991,7 +33993,8 @@
       "reports": "Ekibinize ya da müşterinize ne gönderiyorsunuz?",
       "mcp": "Ansvisor'ı ChatGPT ya da Claude içinde nasıl kullanırsınız?",
       "settings": "Kim neyi görür, neler bağlı?",
-      "setup": "Ansvisor'dan en çok verimi almak için neleri bağlamalı ve doldurmalısınız?"
+      "setup": "Ansvisor'dan en çok verimi almak için neleri bağlamalı ve doldurmalısınız?",
+      "influencers": "Kiminle çalışmalısınız?"
     },
     "rows": {
       "home": {
@@ -34140,6 +34143,9 @@
       },
       "sApi": {
         "see": "API ve bağlı AI uygulamaları için anahtarlar."
+      },
+      "influencers": {
+        "see": "AI'ın kaynak gösterdiği kişiler ve topluluklar."
       }
     },
     "roles": {
@@ -36852,6 +36858,20 @@
         "s2": "ChatGPT Ads Manager’dan aldığınız anahtarı yapıştırın. Hesabınızı yalnızca okuruz.",
         "s3": "30 ya da 90 günlük harcama, tıklama ve dönüşümler için <b>{adCampaigns}</b> sekmesini açın.",
         "why": "Reklam harcamanız, para ödemeden kazandığınız yanıtların yanında durur."
+      },
+      "infFind": {
+        "title": "AI'ın zaten kaynak gösterdiği kişileri bulun",
+        "s1": "<b>{infGap}</b> düğmesine tıklayın: onları kaynak gösteren cevaplarda rakibiniz sizden çok geçiyor.",
+        "s2": "<b>{infOpen}</b> düğmesine tıklayıp AI'ın neyi kaynak gösterdiğini okuyun.",
+        "s3": "<b>{infFollow}</b> düğmesine tıklayıp takibe alın.",
+        "why": "AI'ın zaten okuduğu kişilere yazarsınız."
+      },
+      "infWrite": {
+        "title": "Takip ettiğiniz birine yazın",
+        "s1": "<b>{infFollowing}</b> sekmesine, sonra <b>{infOpen}</b> düğmesine tıklayın.",
+        "s2": "Taslağı düzenleyin, <b>{infCopy}</b> düğmesine tıklayın ve kişinin kendi sayfasından gönderin.",
+        "s3": "<b>{infContact}</b> sekmesinde <b>{infWrote}</b> düğmesine tıklayın.",
+        "why": "Kime yazıldığını bütün ekip görür."
       }
     },
     "walk": {
@@ -37228,5 +37248,158 @@
     "forbidden": "Paylaşılan bir görünümü yalnızca adminler ve yöneticiler değiştirebilir.",
     "full": "Burada {count} görünüm saklayabilirsiniz. Yenisini kaydetmek için birini silin.",
     "failed": "Kaydedilemedi. Yeniden deneyin."
+  },
+  "creators": {
+    "title": "Influencerlar",
+    "subtitle": "AI'ın kaynak gösterdiği kişileri bulun, takip edin, iletişime geçin.",
+    "views": {
+      "discover": "Keşfet",
+      "following": "Takip",
+      "contact": "İletişim",
+      "results": "Sonuç"
+    },
+    "until": "Takip kapalı olduğu için {date} gününe kadarki 30 gün gösteriliyor.",
+    "loadFailed": "Influencerlar yüklenemedi.",
+    "retry": "Tekrar dene",
+    "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
+    "figures": {
+      "all": "kişi ve topluluk AI cevaplarında kaynak",
+      "gap": "tanesinde rakibiniz önde",
+      "tells": "kişi sizi zaten anlatıyor"
+    },
+    "filters": {
+      "label": "Filtre",
+      "all": "Tümü",
+      "gap": "Rakip var, siz yoksunuz",
+      "rising": "Yükselenler",
+      "tells": "Sizi zaten anlatanlar"
+    },
+    "search": "Kişi ya da konu ara",
+    "channels": {
+      "label": "Platform",
+      "all": "Tümü",
+      "more": "Diğer",
+      "none": "Henüz kaynak gösterilmeyenler: {names}."
+    },
+    "table": {
+      "who": "Kişi ya da topluluk",
+      "answers": "Cevap",
+      "together": "Aynı cevaplarda",
+      "change": "Son 30 gün",
+      "changeHint": "Onu kaynak gösteren cevaplar, önceki 30 günle karşılaştırılır.",
+      "inPrompts": "{count, plural, one {# promptta} other {# promptta}}",
+      "you": "Siz {count}",
+      "new": "Yeni",
+      "up": "Artış %{percent}",
+      "down": "Düşüş %{percent}",
+      "flat": "Değişmedi"
+    },
+    "kinds": {
+      "community": "Topluluk",
+      "question": "Soru",
+      "post": "Paylaşım"
+    },
+    "follow": "Takip et",
+    "followed": "Takipte",
+    "followName": "Takip et: {name}",
+    "unfollowName": "Takibi bırak: {name}",
+    "open": "Aç",
+    "openName": "Aç: {name}",
+    "followedToast": "{name} takibe alındı.",
+    "showAll": "Tümünü gör ({count})",
+    "showLess": "Daralt",
+    "footnote": "Takip ettiğiniz promptların son 30 günlük cevaplarından okunur. E-posta ve ücret bilgisi toplanmaz.",
+    "none": {
+      "title": "Henüz gösterilecek kimse yok",
+      "body": "AI cevapları promptlarınızda birini kaynak gösterince kişiler ve topluluklar burada görünür.",
+      "filter": "Bu filtrede kimse yok.",
+      "following": "Henüz kimseyi takip etmiyorsunuz. Keşfet'te birinin yıldızına basın.",
+      "results": "Henüz yayında olan yok. Birinin durumunu \"Yayında\" yapınca karşılaştırma başlar."
+    },
+    "person": {
+      "summary": "{prompts, plural, one {# promptta} other {# promptta}} {answers, plural, one {# cevapta} other {# cevapta}} kaynak",
+      "quiet": "Bu 30 günde kaynak gösterilmedi",
+      "why": {
+        "person": "Neden bu kişi?",
+        "community": "Neden bu topluluk?",
+        "question": "Neden bu soru?",
+        "post": "Neden bu paylaşım?"
+      },
+      "tells": "Sizi zaten anlatıyor. Teşekkür edip yeni bir içerik önerebilirsiniz.",
+      "absent": "Kaynak gösterildiği {answers} cevapta siz hiç yoksunuz. {rival} {count} cevapta var.",
+      "present": "Kaynak gösterildiği {answers} cevabın {named} tanesinde varsınız. {rival} {count} cevapta var.",
+      "noRival": "Kaynak gösterildiği {answers} cevabın {named} tanesinde varsınız.",
+      "noAccount": "Hesap adı elimizdeki veride yok; paylaşımı açınca görürsünüz.",
+      "join": "Burada tek bir kişiye yazılmaz, konuşmaya katılınır.",
+      "items": "AI'ın kaynak gösterdikleri ({count})",
+      "cited": "{count, plural, one {# cevapta} other {# cevapta}} kaynak",
+      "prompts": "Hangi promptlarda çıktı? ({count})",
+      "answers": "{count, plural, one {# cevap} other {# cevap}}",
+      "detailFailed": "Kaynak gösterilen içerikler yüklenemedi.",
+      "other": "Başka hesabı",
+      "otherHint": "Aynı kişinin başka bir hesabını birleştirin.",
+      "otherJoined": "Birleştirildi: {names}",
+      "joinAction": "Birleştir",
+      "splitAction": "Ayır: {name}",
+      "joinSearch": "Hesap ara",
+      "joinNone": "Eşleşen hesap yok.",
+      "joined": "Hesaplar birleştirildi.",
+      "separated": "Hesaplar ayrıldı.",
+      "draft": "Mesaj taslağı",
+      "reply": "Cevap taslağı",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "draftHint": "Ansvisor mesaj göndermez; kişinin kendi sayfasından siz yazarsınız. Ücretli iş birliğinde içerikte reklam ibaresi gerekir.",
+      "replyHint": "Ansvisor paylaşım yapmaz. Önce topluluğun kurallarını okuyun, markadan olduğunuzu açıkça yazın.",
+      "stage": "Durum",
+      "liveOn": "Yayın günü",
+      "note": "Ekibiniz için not ekleyin",
+      "followFirst": "Durum ve not için önce takip edin."
+    },
+    "stages": {
+      "following": "Takipte",
+      "contacted": "Yazıldı",
+      "replied": "Cevap verdi",
+      "agreed": "Anlaştık",
+      "live": "Yayında"
+    },
+    "next": {
+      "contacted": "Yazdım",
+      "replied": "Cevap geldi",
+      "agreed": "Anlaştık",
+      "live": "Yayında"
+    },
+    "message": {
+      "hello": "Merhaba {name},",
+      "helloPlain": "Merhaba,",
+      "liked": "\"{title}\" içeriğinizi beğendik.",
+      "evidence": "AI'ın verdiği cevapları takip ediyoruz: \"{prompt}\" sorusunda son 30 günde {count, plural, one {# cevap} other {# cevap}} sizi kaynak gösterdi.",
+      "who": "Biz {brand} ekibiyiz.",
+      "thanks": "Bizden bahsettiğiniz için teşekkür ederiz. Birlikte yeni bir şey yapmak ister misiniz?",
+      "ask": "Ürünümüzü deneyip düşüncelerinizi yazmak ister misiniz?",
+      "close": "Uygunsa ayrıntıları paylaşalım.",
+      "bye": "Sevgiler,",
+      "reply": "Merhaba, baştan söyleyelim: {brand} ekibindeniz.",
+      "replyBody": "\"{title}\" konusunda:",
+      "replyEnd": "Kendi ürünümüzün artılarını ve eksilerini de paylaşabiliriz. Sorularınızı buradan yanıtlarız."
+    },
+    "news": {
+      "week": "Son 7 günde {count, plural, one {# cevap} other {# cevap}} onu kaynak gösterdi, önceki 7 günde {before}.",
+      "quiet": "Son iki haftada kaynak gösterilmedi."
+    },
+    "board": {
+      "empty": "Kimse yok",
+      "answers": "{channel}, {count, plural, one {# cevap} other {# cevap}}"
+    },
+    "results": {
+      "published": "{name} · yayın günü {date}",
+      "noDay": "{name}: karşılaştırma için yayın gününü seçin.",
+      "up": "Onu kaynak gösteren cevaplarda adınızın geçme oranı %{before} iken %{after} oldu.",
+      "early": "Karşılaştırmak için henüz yeterli cevap yok.",
+      "before": "Önceki 3 hafta",
+      "after": "{days, plural, one {Sonraki ilk gün} other {Sonraki # gün}}",
+      "count": "%{percent} · {answers} cevabın {named} tanesi",
+      "note": "Aynı promptlar karşılaştırılır. Artış, içerikten geldiğinin kanıtı değildir; yayından sonra ne değiştiğini gösterir."
+    }
   }
 }

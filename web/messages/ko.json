@@ -910,7 +910,8 @@
       "editProductFaq": "제품 FAQ를 변경하려면 플랜이 필요합니다",
       "faqs": "FAQ를 변경하려면 플랜이 필요합니다",
       "writeNotes": "메모를 작성하려면 플랜이 필요합니다",
-      "setGoal": "목표를 설정하려면 플랜이 필요합니다"
+      "setGoal": "목표를 설정하려면 플랜이 필요합니다",
+      "followCreators": "인플루언서를 팔로우하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -1393,7 +1394,8 @@
     "expandRail": "Ansvisor 메뉴 펼치기",
     "collapseRail": "Ansvisor 메뉴 접기",
     "railTip": "Ansvisor · 마우스를 올리거나 클릭하여 펼치기",
-    "contentFaqs": "FAQ"
+    "contentFaqs": "FAQ",
+    "influencers": "인플루언서"
   },
   "commandPalette": {
     "title": "이동",
@@ -33974,7 +33976,8 @@
       "reports": "팀이나 고객에게 무엇을 보내시나요?",
       "mcp": "ChatGPT나 Claude에서 Ansvisor를 어떻게 쓰나요?",
       "settings": "누가 무엇을 보고, 무엇이 연결되어 있나요?",
-      "setup": "Ansvisor를 최대한 활용하려면 무엇을 연결하고 입력해야 하나요?"
+      "setup": "Ansvisor를 최대한 활용하려면 무엇을 연결하고 입력해야 하나요?",
+      "influencers": "누구와 함께해야 할까요?"
     },
     "rows": {
       "home": {
@@ -34123,6 +34126,9 @@
       },
       "sApi": {
         "see": "API와 연결된 AI 앱의 키입니다."
+      },
+      "influencers": {
+        "see": "AI가 인용하는 사람과 커뮤니티입니다."
       }
     },
     "roles": {
@@ -36835,6 +36841,20 @@
         "s2": "ChatGPT Ads Manager의 키를 붙여 넣으세요. 계정은 읽기만 합니다.",
         "s3": "<b>{adCampaigns}</b>을 열어 30일 또는 90일 동안의 지출, 클릭, 전환을 확인하세요.",
         "why": "광고비를 비용 없이 얻은 답변과 나란히 볼 수 있습니다."
+      },
+      "infFind": {
+        "title": "AI가 이미 인용하는 사람 찾기",
+        "s1": "<b>{infGap}</b>을(를) 클릭하세요. 이들을 인용한 답변에 내 브랜드보다 경쟁사가 더 많이 나옵니다.",
+        "s2": "<b>{infOpen}</b>을(를) 클릭해 AI가 인용한 내용을 읽으세요.",
+        "s3": "<b>{infFollow}</b>을(를) 클릭해 계속 지켜보세요.",
+        "why": "AI가 이미 읽고 있는 사람에게 연락하게 됩니다."
+      },
+      "infWrite": {
+        "title": "팔로우하는 사람에게 메시지 보내기",
+        "s1": "<b>{infFollowing}</b>을(를) 클릭한 다음 <b>{infOpen}</b>을(를) 클릭하세요.",
+        "s2": "초안을 수정하고 <b>{infCopy}</b>을(를) 클릭한 뒤 상대방 페이지에서 보내세요.",
+        "s3": "<b>{infContact}</b>에서 <b>{infWrote}</b>을(를) 클릭하세요.",
+        "why": "누구에게 연락했는지 팀 전체가 볼 수 있습니다."
       }
     },
     "walk": {
@@ -37211,5 +37231,158 @@
     "forbidden": "공유된 보기는 관리자와 매니저만 변경할 수 있습니다.",
     "full": "여기에는 보기를 {count}개까지 저장할 수 있습니다. 새로 저장하려면 하나를 삭제하세요.",
     "failed": "저장하지 못했습니다. 다시 시도해 주세요."
+  },
+  "creators": {
+    "title": "인플루언서",
+    "subtitle": "AI가 인용하는 사람을 찾아 팔로우하고 연락해 보세요.",
+    "views": {
+      "discover": "찾기",
+      "following": "팔로잉",
+      "contact": "연락",
+      "results": "결과"
+    },
+    "until": "추적이 꺼져 있어 {date}까지의 30일을 표시합니다.",
+    "loadFailed": "인플루언서를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
+    "figures": {
+      "all": "AI 답변에 인용된 사람과 커뮤니티",
+      "gap": "경쟁사가 앞서 있는 곳",
+      "tells": "이미 내 브랜드를 이야기하는 곳"
+    },
+    "filters": {
+      "label": "필터",
+      "all": "전체",
+      "gap": "경쟁사만 있음",
+      "rising": "상승 중",
+      "tells": "이미 내 브랜드를 이야기함"
+    },
+    "search": "사람 또는 주제 검색",
+    "channels": {
+      "label": "플랫폼",
+      "all": "전체",
+      "more": "기타",
+      "none": "아직 인용되지 않음: {names}."
+    },
+    "table": {
+      "who": "사람 또는 커뮤니티",
+      "answers": "답변",
+      "together": "같은 답변에 등장",
+      "change": "최근 30일",
+      "changeHint": "이들을 인용한 답변 수를 이전 30일과 비교합니다.",
+      "inPrompts": "{count, plural, other {Prompt #개}}에서",
+      "you": "내 브랜드 {count}",
+      "new": "신규",
+      "up": "{percent}% 증가",
+      "down": "{percent}% 감소",
+      "flat": "변화 없음"
+    },
+    "kinds": {
+      "community": "커뮤니티",
+      "question": "질문",
+      "post": "게시물"
+    },
+    "follow": "팔로우",
+    "followed": "팔로잉",
+    "followName": "{name} 팔로우",
+    "unfollowName": "{name} 팔로우 취소",
+    "open": "열기",
+    "openName": "{name} 열기",
+    "followedToast": "{name} 팔로우를 시작했습니다.",
+    "showAll": "모두 보기({count})",
+    "showLess": "간단히 보기",
+    "footnote": "추적 중인 Prompt의 최근 30일 답변을 바탕으로 합니다. 이메일 주소나 가격은 수집하지 않습니다.",
+    "none": {
+      "title": "아직 표시할 사람이 없습니다",
+      "body": "내 Prompt에 대한 AI 답변에 인용되면 사람과 커뮤니티가 여기에 표시됩니다.",
+      "filter": "이 필터와 일치하는 사람이 없습니다.",
+      "following": "아직 팔로우하는 사람이 없습니다. '찾기'에서 별표를 눌러 보세요.",
+      "results": "아직 게시된 콘텐츠가 없습니다. 단계를 '게시됨'으로 설정하면 비교가 시작됩니다."
+    },
+    "person": {
+      "summary": "{prompts, plural, other {Prompt #개}}에 대한 {answers, plural, other {답변 #개}}에서 인용됨",
+      "quiet": "이 30일 동안 인용되지 않음",
+      "why": {
+        "person": "왜 이 사람인가요?",
+        "community": "왜 이 커뮤니티인가요?",
+        "question": "왜 이 질문인가요?",
+        "post": "왜 이 게시물인가요?"
+      },
+      "tells": "이미 내 브랜드를 이야기하고 있습니다. 감사를 전하고 새로운 것을 제안해 보세요.",
+      "absent": "이들을 인용한 답변 {answers}개 중 내 브랜드가 나온 답변은 없습니다. {rival}은(는) {count}개에 나옵니다.",
+      "present": "이들을 인용한 답변 {answers}개 중 내 브랜드는 {named}개, {rival}은(는) {count}개에 나옵니다.",
+      "noRival": "이들을 인용한 답변 {answers}개 중 내 브랜드는 {named}개에 나옵니다.",
+      "noAccount": "주소만으로는 누구의 계정인지 알 수 없습니다. 게시물을 열어 확인하세요.",
+      "join": "여기서는 한 사람에게 연락하는 것이 아니라 대화에 참여합니다.",
+      "items": "AI가 인용하는 콘텐츠({count})",
+      "cited": "{count, plural, other {답변 #개}}에서 인용됨",
+      "prompts": "등장하는 Prompt({count})",
+      "answers": "{count, plural, other {답변 #개}}",
+      "detailFailed": "인용된 내용을 불러오지 못했습니다.",
+      "other": "다른 계정",
+      "otherHint": "같은 사람의 다른 계정을 합칩니다.",
+      "otherJoined": "합친 계정: {names}",
+      "joinAction": "합치기",
+      "splitAction": "{name} 분리",
+      "joinSearch": "계정 검색",
+      "joinNone": "일치하는 계정이 없습니다.",
+      "joined": "계정을 합쳤습니다.",
+      "separated": "계정을 분리했습니다.",
+      "draft": "메시지 초안",
+      "reply": "답글 초안",
+      "copy": "복사",
+      "copied": "복사했습니다.",
+      "draftHint": "Ansvisor는 아무것도 보내지 않습니다. 상대의 페이지에서 직접 메시지를 보내세요. 유료 콘텐츠에는 광고 표시를 해야 합니다.",
+      "replyHint": "Ansvisor는 아무것도 게시하지 않습니다. 먼저 커뮤니티 규칙을 읽고 브랜드 관계자임을 밝히세요.",
+      "stage": "단계",
+      "liveOn": "게시일",
+      "note": "팀을 위한 메모 추가",
+      "followFirst": "단계와 메모를 설정하려면 먼저 팔로우하세요."
+    },
+    "stages": {
+      "following": "팔로잉",
+      "contacted": "연락함",
+      "replied": "답장 받음",
+      "agreed": "합의됨",
+      "live": "게시됨"
+    },
+    "next": {
+      "contacted": "연락했어요",
+      "replied": "답장 왔어요",
+      "agreed": "합의했어요",
+      "live": "게시됐어요"
+    },
+    "message": {
+      "hello": "안녕하세요, {name}님.",
+      "helloPlain": "안녕하세요.",
+      "liked": "\"{title}\" 콘텐츠를 인상 깊게 봤습니다.",
+      "evidence": "저희는 AI의 답변을 꾸준히 살펴보고 있습니다. \"{prompt}\" 질문에 대해 최근 30일 동안 {count, plural, other {답변 #개}}에서 회원님을 인용했습니다.",
+      "who": "저희는 {brand}입니다.",
+      "thanks": "저희에 대해 써 주셔서 감사합니다. 함께 새로운 것을 해 보시겠어요?",
+      "ask": "저희 제품을 사용해 보시고 느낀 점을 써 주실 수 있을까요?",
+      "close": "괜찮으시다면 자세한 내용을 보내 드리겠습니다.",
+      "bye": "감사합니다.",
+      "reply": "안녕하세요, 먼저 밝히자면 저희는 {brand} 팀입니다.",
+      "replyBody": "\"{title}\"에 대해:",
+      "replyEnd": "저희 제품의 장점과 단점도 말씀드릴 수 있습니다. 무엇이든 여기에 물어보세요."
+    },
+    "news": {
+      "week": "최근 7일 동안 {count, plural, other {답변 #개}}에서 인용되었고, 이전 7일에는 {before}개였습니다.",
+      "quiet": "최근 2주 동안 인용되지 않았습니다."
+    },
+    "board": {
+      "empty": "없음",
+      "answers": "{channel}, {count, plural, other {답변 #개}}"
+    },
+    "results": {
+      "published": "{name} · {date} 게시",
+      "noDay": "{name}: 게시일을 설정하면 비교가 시작됩니다.",
+      "up": "이들을 인용한 답변에서 내 브랜드가 언급된 비율이 {before}%에서 {after}%로 올랐습니다.",
+      "early": "아직 답변이 적어 비교할 수 없습니다.",
+      "before": "게시 전 3주",
+      "after": "{days, plural, other {게시 후 #일}}",
+      "count": "{percent}% · {answers, plural, other {답변 #개}} 중 {named}개",
+      "note": "같은 Prompt를 비교합니다. 수치가 올랐다고 해서 그 콘텐츠 때문이라는 증거는 아니며, 게시 이후 무엇이 달라졌는지를 보여 줍니다."
+    }
   }
 }

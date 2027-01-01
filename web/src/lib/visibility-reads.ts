@@ -1,6 +1,7 @@
 import type * as chosenFirst from '@/lib/actions/chosen-first';
 import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
+import type * as creators from '@/lib/actions/creators';
 import type * as dashboards from '@/lib/actions/dashboards';
 import type * as dataHealth from '@/lib/actions/data-health';
 import type * as firstResults from '@/lib/actions/first-results';
@@ -139,6 +140,10 @@ export const VISIBILITY_READS = [
   'competitorGoalTopics',
   'headToHeadRuns',
   'competitorTimeline',
+  // Influencers.
+  'creators',
+  'creatorDetail',
+  'creatorResults',
   // Dashboards: the list with the dashboard to open.
   'openDashboards',
 ] as const;
@@ -233,6 +238,9 @@ export const getCitationRiseDetail =
   via<typeof citations.getCitationRiseDetail>('citationRiseDetail');
 export const getCitationGoogleVsAi =
   via<typeof citations.getCitationGoogleVsAi>('citationGoogleVsAi');
+export const getCreators = via<typeof creators.getCreators>('creators');
+export const getCreatorDetail = via<typeof creators.getCreatorDetail>('creatorDetail');
+export const getCreatorResults = via<typeof creators.getCreatorResults>('creatorResults');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

@@ -179,6 +179,7 @@ export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
   '/dashboard/competitors': ['preset', 'from', 'to', 'competitor'],
   '/dashboard/shopping': ['tab'],
   '/dashboard/audit': ['tab'],
+  '/dashboard/influencers': ['tab'],
   '/dashboard/content/library': ['tab', 'created', 'madeIn', 'sent', 'shopping', 'action'],
   '/dashboard/content/plan': ['days'],
   // An item's own page (its id in the path, ID_PAGES), by its pattern. A product's page opens on

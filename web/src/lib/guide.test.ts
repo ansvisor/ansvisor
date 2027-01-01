@@ -43,6 +43,7 @@ describe('the Guide', () => {
       'portfolio',
       'action-center',
       'content',
+      'influencers',
       'audit',
       'prompts',
       'insights',

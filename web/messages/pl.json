@@ -910,7 +910,8 @@
       "editProductFaq": "Zmiana FAQ produktów wymaga planu",
       "faqs": "Zmiana FAQ wymaga planu",
       "writeNotes": "Dodawanie notatek wymaga planu",
-      "setGoal": "Ustawienie celu wymaga planu"
+      "setGoal": "Ustawienie celu wymaga planu",
+      "followCreators": "Obserwowanie influencerów wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -1393,7 +1394,8 @@
     "expandRail": "Rozwiń menu Ansvisor",
     "collapseRail": "Zwiń menu Ansvisor",
     "railTip": "Ansvisor · najedź lub kliknij, aby rozwinąć",
-    "contentFaqs": "FAQ"
+    "contentFaqs": "FAQ",
+    "influencers": "Influencerzy"
   },
   "commandPalette": {
     "title": "Przejdź do",
@@ -33993,7 +33995,8 @@
       "reports": "Co wysyłasz zespołowi lub klientowi?",
       "mcp": "Jak używać Ansvisor w ChatGPT lub Claude?",
       "settings": "Kto co widzi i co jest połączone?",
-      "setup": "Co połączyć i uzupełnić, żeby jak najlepiej korzystać z Ansvisor?"
+      "setup": "Co połączyć i uzupełnić, żeby jak najlepiej korzystać z Ansvisor?",
+      "influencers": "Z kim warto współpracować?"
     },
     "rows": {
       "home": {
@@ -34142,6 +34145,9 @@
       },
       "sApi": {
         "see": "Klucze do API i połączonych aplikacji AI."
+      },
+      "influencers": {
+        "see": "Osoby i społeczności cytowane przez AI."
       }
     },
     "roles": {
@@ -36854,6 +36860,20 @@
         "s2": "Wklej klucz z ChatGPT Ads Manager. Tylko odczytujemy Twoje konto.",
         "s3": "Otwórz <b>{adCampaigns}</b>, aby zobaczyć wydatki, kliknięcia i konwersje z 30 lub 90 dni.",
         "why": "Wydatki na reklamy są obok odpowiedzi, które zdobywasz bez płacenia."
+      },
+      "infFind": {
+        "title": "Znajdź osoby, które AI już cytuje",
+        "s1": "Kliknij <b>{infGap}</b>: w odpowiedziach, które je cytują, konkurent pojawia się częściej niż Ty.",
+        "s2": "Kliknij <b>{infOpen}</b>, aby przeczytać, co cytuje AI.",
+        "s3": "Kliknij <b>{infFollow}</b>, aby mieć je na oku.",
+        "why": "Piszesz do osób, które AI już czyta."
+      },
+      "infWrite": {
+        "title": "Napisz do obserwowanej osoby",
+        "s1": "Kliknij <b>{infFollowing}</b>, a potem <b>{infOpen}</b>.",
+        "s2": "Popraw szkic, kliknij <b>{infCopy}</b> i wyślij go ze strony tej osoby.",
+        "s3": "W <b>{infContact}</b> kliknij <b>{infWrote}</b>.",
+        "why": "Cały zespół widzi, do kogo już napisano."
       }
     },
     "walk": {
@@ -37230,5 +37250,158 @@
     "forbidden": "Tylko administratorzy i menedżerowie mogą zmienić udostępniony widok.",
     "full": "Możesz tu mieć widoków: {count}. Usuń jeden, aby zapisać kolejny.",
     "failed": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "creators": {
+    "title": "Influencerzy",
+    "subtitle": "Znajdź osoby, które cytuje AI, obserwuj je i nawiąż kontakt.",
+    "views": {
+      "discover": "Odkrywaj",
+      "following": "Obserwowane",
+      "contact": "Kontakt",
+      "results": "Wyniki"
+    },
+    "until": "Śledzenie jest wyłączone, więc widzisz 30 dni do {date}.",
+    "loadFailed": "Nie udało się załadować influencerów.",
+    "retry": "Spróbuj ponownie",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "figures": {
+      "all": "osoby i społeczności cytowane w odpowiedziach AI",
+      "gap": "tu konkurent jest przed Tobą",
+      "tells": "już o Tobie mówią"
+    },
+    "filters": {
+      "label": "Filtr",
+      "all": "Wszystkie",
+      "gap": "Jest konkurent, nie ma Ciebie",
+      "rising": "Rosnące",
+      "tells": "Już o Tobie mówią"
+    },
+    "search": "Szukaj osoby lub tematu",
+    "channels": {
+      "label": "Platforma",
+      "all": "Wszystkie",
+      "more": "Inne",
+      "none": "Jeszcze bez cytowań: {names}."
+    },
+    "table": {
+      "who": "Osoba lub społeczność",
+      "answers": "Odpowiedzi",
+      "together": "W tych samych odpowiedziach",
+      "change": "Ostatnie 30 dni",
+      "changeHint": "Odpowiedzi z cytowaniem tego źródła w porównaniu z poprzednimi 30 dniami.",
+      "inPrompts": "w {count, plural, one {# Prompcie} few {# Promptach} many {# Promptach} other {# Promptu}}",
+      "you": "Ty: {count}",
+      "new": "Nowe",
+      "up": "Wzrost o {percent}%",
+      "down": "Spadek o {percent}%",
+      "flat": "Bez zmian"
+    },
+    "kinds": {
+      "community": "Społeczność",
+      "question": "Pytanie",
+      "post": "Post"
+    },
+    "follow": "Obserwuj",
+    "followed": "Obserwujesz",
+    "followName": "Obserwuj: {name}",
+    "unfollowName": "Przestań obserwować: {name}",
+    "open": "Otwórz",
+    "openName": "Otwórz: {name}",
+    "followedToast": "Obserwujesz: {name}.",
+    "showAll": "Pokaż wszystkie ({count})",
+    "showLess": "Pokaż mniej",
+    "footnote": "Na podstawie odpowiedzi na śledzone Prompty z ostatnich 30 dni. Nie zbieramy adresów e-mail ani cen.",
+    "none": {
+      "title": "Na razie nikogo tu nie ma",
+      "body": "Osoby i społeczności pojawią się tutaj, gdy zacytują je odpowiedzi AI na Twoje Prompty.",
+      "filter": "Nikt nie pasuje do tego filtra.",
+      "following": "Nikogo jeszcze nie obserwujesz. Oznacz kogoś gwiazdką w widoku Odkrywaj.",
+      "results": "Nie ma jeszcze publikacji. Ustaw przy kimś etap „Opublikowano”, a porównanie się rozpocznie."
+    },
+    "person": {
+      "summary": "Cytowania w {answers, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}} na {prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}",
+      "quiet": "Brak cytowań w tych 30 dniach",
+      "why": {
+        "person": "Dlaczego ta osoba?",
+        "community": "Dlaczego ta społeczność?",
+        "question": "Dlaczego to pytanie?",
+        "post": "Dlaczego ten post?"
+      },
+      "tells": "Już się tu o Tobie mówi. Podziękuj i zaproponuj coś nowego.",
+      "absent": "Nie ma Cię w żadnej z {answers} odpowiedzi, które cytują to źródło. {rival} jest w {count}.",
+      "present": "Jesteś w {named} z {answers} odpowiedzi, które cytują to źródło. {rival} jest w {count}.",
+      "noRival": "Jesteś w {named} z {answers} odpowiedzi, które cytują to źródło.",
+      "noAccount": "Z adresu nie wynika, czyje to konto. Otwórz post, aby to sprawdzić.",
+      "join": "Nie piszesz tu do jednej osoby, tylko dołączasz do rozmowy.",
+      "items": "Co cytuje AI ({count})",
+      "cited": "Cytowane w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}}",
+      "prompts": "Prompty z tym źródłem ({count})",
+      "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+      "detailFailed": "Nie udało się załadować cytowanych treści.",
+      "other": "Inne konto",
+      "otherHint": "Połącz inne konto tej samej osoby.",
+      "otherJoined": "Połączone: {names}",
+      "joinAction": "Połącz",
+      "splitAction": "Odłącz: {name}",
+      "joinSearch": "Szukaj konta",
+      "joinNone": "Brak pasującego konta.",
+      "joined": "Konta połączone.",
+      "separated": "Konta rozłączone.",
+      "draft": "Szkic wiadomości",
+      "reply": "Szkic odpowiedzi",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano.",
+      "draftHint": "Ansvisor niczego nie wysyła; piszesz samodzielnie na stronie tej osoby. Płatna publikacja musi być oznaczona jako reklama.",
+      "replyHint": "Ansvisor niczego nie publikuje. Najpierw przeczytaj zasady społeczności i zaznacz, że piszesz w imieniu marki.",
+      "stage": "Etap",
+      "liveOn": "Data publikacji",
+      "note": "Dodaj notatkę dla zespołu",
+      "followFirst": "Zacznij obserwować, aby ustawić etap i dodać notatkę."
+    },
+    "stages": {
+      "following": "Obserwowane",
+      "contacted": "Napisano",
+      "replied": "Jest odpowiedź",
+      "agreed": "Uzgodniono",
+      "live": "Opublikowano"
+    },
+    "next": {
+      "contacted": "Wiadomość wysłana",
+      "replied": "Jest odpowiedź",
+      "agreed": "Mamy zgodę",
+      "live": "Już opublikowane"
+    },
+    "message": {
+      "hello": "Dzień dobry, {name},",
+      "helloPlain": "Dzień dobry,",
+      "liked": "Spodobała nam się Twoja publikacja „{title}”.",
+      "evidence": "Śledzimy, co odpowiada AI: na pytanie „{prompt}” zacytowano Cię w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}} w ciągu ostatnich 30 dni.",
+      "who": "Jesteśmy z {brand}.",
+      "thanks": "Dziękujemy za tekst o nas. Może zrobimy razem coś nowego?",
+      "ask": "Czy chcesz wypróbować nasz produkt i napisać, co o nim myślisz?",
+      "close": "Jeśli Ci to odpowiada, prześlemy szczegóły.",
+      "bye": "Pozdrawiamy,",
+      "reply": "Dzień dobry, na wstępie zaznaczamy: jesteśmy z zespołu {brand}.",
+      "replyBody": "W sprawie „{title}”:",
+      "replyEnd": "Możemy też opowiedzieć o plusach i minusach naszego produktu. Pytajcie śmiało."
+    },
+    "news": {
+      "week": "W ostatnich 7 dniach to źródło zacytowano w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}}, a w poprzednich 7 dniach w {before}.",
+      "quiet": "Brak cytowań w ostatnich dwóch tygodniach."
+    },
+    "board": {
+      "empty": "Nikogo",
+      "answers": "{channel}, {count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}"
+    },
+    "results": {
+      "published": "{name} · opublikowano {date}",
+      "noDay": "{name}: ustaw dzień publikacji, aby rozpocząć porównanie.",
+      "up": "W odpowiedziach cytujących to źródło obecność Twojej nazwy wzrosła z {before}% na {after}%.",
+      "early": "Jest jeszcze za mało odpowiedzi do porównania.",
+      "before": "3 tygodnie przed publikacją",
+      "after": "{days, plural, one {Pierwszy dzień po publikacji} few {# dni po publikacji} many {# dni po publikacji} other {# dnia po publikacji}}",
+      "count": "{percent}% · {named} z {answers, plural, one {# odpowiedzi} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+      "note": "Porównujemy te same Prompty. Wzrost nie dowodzi, że to zasługa publikacji; pokazuje, co się po niej zmieniło."
+    }
   }
 }

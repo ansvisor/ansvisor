@@ -189,7 +189,16 @@ export const WORK_AREAS = [
   },
   {
     id: 'content',
-    sections: ['action-center', 'agent', 'agents', 'content', 'prompts', 'citations', 'reports'],
+    sections: [
+      'action-center',
+      'agent',
+      'agents',
+      'content',
+      'influencers',
+      'prompts',
+      'citations',
+      'reports',
+    ],
   },
   {
     id: 'brand',
@@ -201,6 +210,7 @@ export const WORK_AREAS = [
       'competitors',
       'mentions',
       'citations',
+      'influencers',
       'reports',
     ],
   },

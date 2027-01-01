@@ -29,6 +29,7 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   Opportunities: 'contentOpportunities',
   FAQs: 'contentFaqs',
   Library: 'contentLibrary',
+  Influencers: 'influencers',
   'Site Audit': 'audit',
   // Site Audit's tabs (Overview is the one above).
   Pages: 'auditPages',

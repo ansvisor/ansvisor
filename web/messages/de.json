@@ -910,7 +910,8 @@
       "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan",
       "faqs": "Das Ändern von FAQs erfordert einen Plan",
       "writeNotes": "Das Schreiben von Notizen erfordert einen Plan",
-      "setGoal": "Das Setzen eines Ziels erfordert einen Plan"
+      "setGoal": "Das Setzen eines Ziels erfordert einen Plan",
+      "followCreators": "Das Folgen von Influencern erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -1393,7 +1394,8 @@
     "expandRail": "Ansvisor-Menü ausklappen",
     "collapseRail": "Ansvisor-Menü einklappen",
     "railTip": "Ansvisor · Zum Ausklappen daraufzeigen oder klicken",
-    "contentFaqs": "FAQs"
+    "contentFaqs": "FAQs",
+    "influencers": "Influencer"
   },
   "commandPalette": {
     "title": "Gehe zu",
@@ -34003,7 +34005,8 @@
       "reports": "Was schicken Sie Ihrem Team oder Kunden?",
       "mcp": "Wie nutzen Sie Ansvisor in ChatGPT oder Claude?",
       "settings": "Wer sieht was, und was ist verbunden?",
-      "setup": "Was sollten Sie verbinden und ausfüllen, um das Beste aus Ansvisor herauszuholen?"
+      "setup": "Was sollten Sie verbinden und ausfüllen, um das Beste aus Ansvisor herauszuholen?",
+      "influencers": "Mit wem sollten Sie zusammenarbeiten?"
     },
     "rows": {
       "home": {
@@ -34152,6 +34155,9 @@
       },
       "sApi": {
         "see": "Schlüssel für die API und verbundene KI-Apps."
+      },
+      "influencers": {
+        "see": "Personen und Communitys, die die KI zitiert."
       }
     },
     "roles": {
@@ -36864,6 +36870,20 @@
         "s2": "Fügen Sie den Schlüssel aus ChatGPT Ads Manager ein. Wir lesen Ihr Konto nur.",
         "s3": "Öffnen Sie <b>{adCampaigns}</b> für Ausgaben, Klicks und Conversions über 30 oder 90 Tage.",
         "why": "Die Anzeigenausgaben stehen neben den Antworten, die Sie ohne Bezahlung gewinnen."
+      },
+      "infFind": {
+        "title": "Finden Sie Personen, die die KI schon zitiert",
+        "s1": "Klicken Sie auf <b>{infGap}</b>: In den Antworten, die sie zitieren, kommt ein Wettbewerber öfter vor als Sie.",
+        "s2": "Klicken Sie auf <b>{infOpen}</b>, um zu lesen, was die KI zitiert.",
+        "s3": "Klicken Sie auf <b>{infFollow}</b>, um sie im Blick zu behalten.",
+        "why": "Sie schreiben Personen, die die KI bereits liest."
+      },
+      "infWrite": {
+        "title": "Schreiben Sie jemandem, dem Sie folgen",
+        "s1": "Klicken Sie auf <b>{infFollowing}</b>, dann auf <b>{infOpen}</b>.",
+        "s2": "Bearbeiten Sie den Entwurf, klicken Sie auf <b>{infCopy}</b> und senden Sie ihn über das Profil der Person.",
+        "s3": "Klicken Sie unter <b>{infContact}</b> auf <b>{infWrote}</b>.",
+        "why": "Das ganze Team sieht, wer schon angeschrieben wurde."
       }
     },
     "walk": {
@@ -37240,5 +37260,158 @@
     "forbidden": "Nur Admins und Manager können eine geteilte Ansicht ändern.",
     "full": "Sie können hier {count} Ansichten behalten. Löschen Sie eine, um eine neue zu speichern.",
     "failed": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "creators": {
+    "title": "Influencer",
+    "subtitle": "Finden Sie die Menschen, die KI zitiert, folgen Sie ihnen und nehmen Sie Kontakt auf.",
+    "views": {
+      "discover": "Entdecken",
+      "following": "Gefolgt",
+      "contact": "Kontakt",
+      "results": "Ergebnisse"
+    },
+    "until": "Das Tracking ist aus, daher sehen Sie die 30 Tage bis zum {date}.",
+    "loadFailed": "Influencer konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+    "figures": {
+      "all": "Personen und Communities, die in KI-Antworten zitiert werden",
+      "gap": "bei denen ein Mitbewerber vor Ihnen liegt",
+      "tells": "sprechen bereits über Sie"
+    },
+    "filters": {
+      "label": "Filter",
+      "all": "Alle",
+      "gap": "Mitbewerber dabei, Sie nicht",
+      "rising": "Im Aufwind",
+      "tells": "Sprechen bereits über Sie"
+    },
+    "search": "Person oder Thema suchen",
+    "channels": {
+      "label": "Plattform",
+      "all": "Alle",
+      "more": "Andere",
+      "none": "Noch nicht zitiert: {names}."
+    },
+    "table": {
+      "who": "Person oder Community",
+      "answers": "Antworten",
+      "together": "In denselben Antworten",
+      "change": "Letzte 30 Tage",
+      "changeHint": "Antworten, die sie zitieren, im Vergleich zu den 30 Tagen davor.",
+      "inPrompts": "in {count, plural, one {# Prompt} other {# Prompts}}",
+      "you": "Sie {count}",
+      "new": "Neu",
+      "up": "{percent} % mehr",
+      "down": "{percent} % weniger",
+      "flat": "Keine Änderung"
+    },
+    "kinds": {
+      "community": "Community",
+      "question": "Frage",
+      "post": "Beitrag"
+    },
+    "follow": "Folgen",
+    "followed": "Gefolgt",
+    "followName": "{name} folgen",
+    "unfollowName": "{name} nicht mehr folgen",
+    "open": "Öffnen",
+    "openName": "{name} öffnen",
+    "followedToast": "Sie folgen jetzt {name}.",
+    "showAll": "Alle anzeigen ({count})",
+    "showLess": "Weniger anzeigen",
+    "footnote": "Aus den Antworten der letzten 30 Tage auf die Prompts, die Sie verfolgen. Es werden keine E-Mail-Adressen oder Preise erfasst.",
+    "none": {
+      "title": "Noch niemand zu sehen",
+      "body": "Personen und Communities erscheinen hier, sobald KI-Antworten auf Ihre Prompts sie zitieren.",
+      "filter": "Niemand passt zu diesem Filter.",
+      "following": "Sie folgen noch niemandem. Markieren Sie jemanden unter „Entdecken“ mit einem Stern.",
+      "results": "Noch kein veröffentlichter Beitrag. Setzen Sie die Phase einer Person auf „Live“, dann beginnt der Vergleich."
+    },
+    "person": {
+      "summary": "Zitiert in {answers, plural, one {# Antwort} other {# Antworten}} auf {prompts, plural, one {# Prompt} other {# Prompts}}",
+      "quiet": "In diesen 30 Tagen nicht zitiert",
+      "why": {
+        "person": "Warum diese Person?",
+        "community": "Warum diese Community?",
+        "question": "Warum diese Frage?",
+        "post": "Warum dieser Beitrag?"
+      },
+      "tells": "Hier wird bereits über Sie gesprochen. Bedanken Sie sich und schlagen Sie etwas Neues vor.",
+      "absent": "Sie kommen in keiner der {answers} Antworten vor, die sie zitieren. {rival} kommt in {count} vor.",
+      "present": "Sie kommen in {named} der {answers} Antworten vor, die sie zitieren. {rival} kommt in {count} vor.",
+      "noRival": "Sie kommen in {named} der {answers} Antworten vor, die sie zitieren.",
+      "noAccount": "Die Adresse verrät nicht, wem das Konto gehört. Öffnen Sie den Beitrag, um es zu sehen.",
+      "join": "Hier schreiben Sie nicht einer einzelnen Person, sondern beteiligen sich am Gespräch.",
+      "items": "Was KI zitiert ({count})",
+      "cited": "Zitiert in {count, plural, one {# Antwort} other {# Antworten}}",
+      "prompts": "Prompts, in denen sie vorkommen ({count})",
+      "answers": "{count, plural, one {# Antwort} other {# Antworten}}",
+      "detailFailed": "Die Zitate konnten nicht geladen werden.",
+      "other": "Weiteres Konto",
+      "otherHint": "Ein weiteres Konto derselben Person verbinden.",
+      "otherJoined": "Verbunden: {names}",
+      "joinAction": "Verbinden",
+      "splitAction": "{name} trennen",
+      "joinSearch": "Konto suchen",
+      "joinNone": "Kein passendes Konto.",
+      "joined": "Konten verbunden.",
+      "separated": "Konten getrennt.",
+      "draft": "Nachrichtenentwurf",
+      "reply": "Antwortentwurf",
+      "copy": "Kopieren",
+      "copied": "Kopiert.",
+      "draftHint": "Ansvisor sendet nichts; Sie schreiben selbst über die Seite der Person. Ein bezahlter Beitrag muss als Werbung gekennzeichnet sein.",
+      "replyHint": "Ansvisor postet nichts. Lesen Sie zuerst die Regeln der Community und sagen Sie, dass Sie von der Marke sind.",
+      "stage": "Phase",
+      "liveOn": "Veröffentlicht am",
+      "note": "Notiz für Ihr Team hinzufügen",
+      "followFirst": "Folgen Sie zuerst, um Phase und Notiz festzulegen."
+    },
+    "stages": {
+      "following": "Gefolgt",
+      "contacted": "Kontaktiert",
+      "replied": "Geantwortet",
+      "agreed": "Vereinbart",
+      "live": "Live"
+    },
+    "next": {
+      "contacted": "Ich habe geschrieben",
+      "replied": "Antwort erhalten",
+      "agreed": "Wir sind uns einig",
+      "live": "Es ist live"
+    },
+    "message": {
+      "hello": "Guten Tag {name},",
+      "helloPlain": "Guten Tag,",
+      "liked": "Ihr Beitrag „{title}“ hat uns gefallen.",
+      "evidence": "Wir verfolgen, was KI antwortet: Auf „{prompt}“ {count, plural, one {hat Sie in den letzten 30 Tagen # Antwort} other {haben Sie in den letzten 30 Tagen # Antworten}} zitiert.",
+      "who": "Wir sind {brand}.",
+      "thanks": "Vielen Dank, dass Sie über uns geschrieben haben. Hätten Sie Lust, gemeinsam etwas Neues zu machen?",
+      "ask": "Möchten Sie unser Produkt testen und schreiben, was Sie davon halten?",
+      "close": "Wenn das für Sie passt, schicken wir Ihnen gern die Details.",
+      "bye": "Mit freundlichen Grüßen",
+      "reply": "Hallo, vorweg: Wir sind vom Team von {brand}.",
+      "replyBody": "Zu „{title}“:",
+      "replyEnd": "Wir nennen auch gern die Vor- und Nachteile unseres eigenen Produkts. Fragen Sie uns hier alles, was Sie möchten."
+    },
+    "news": {
+      "week": "{count, plural, one {# Antwort hat} other {# Antworten haben}} sie in den letzten 7 Tagen zitiert, {before} in den 7 Tagen davor.",
+      "quiet": "In den letzten zwei Wochen nicht zitiert."
+    },
+    "board": {
+      "empty": "Niemand",
+      "answers": "{channel}, {count, plural, one {# Antwort} other {# Antworten}}"
+    },
+    "results": {
+      "published": "{name} · veröffentlicht am {date}",
+      "noDay": "{name}: Legen Sie den Tag der Veröffentlichung fest, um den Vergleich zu starten.",
+      "up": "In den Antworten, die sie zitieren, stieg Ihre Nennung von {before} % auf {after} %.",
+      "early": "Noch zu wenige Antworten für einen Vergleich.",
+      "before": "Die 3 Wochen davor",
+      "after": "{days, plural, one {Der erste Tag danach} other {Die # Tage danach}}",
+      "count": "{percent} % · {named} von {answers, plural, one {# Antwort} other {# Antworten}}",
+      "note": "Verglichen werden dieselben Prompts. Ein Anstieg beweist nicht, dass der Beitrag ihn verursacht hat; er zeigt, was sich danach geändert hat."
+    }
   }
 }

@@ -478,7 +478,12 @@ describe('the simplified menu', () => {
     ]);
     expect(dashboardNav.map((group) => group.items.map((item) => item.href))).toEqual([
       ['/dashboard/agent'],
-      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit'],
+      [
+        '/dashboard/action-center',
+        '/dashboard/content',
+        '/dashboard/influencers',
+        '/dashboard/audit',
+      ],
       [
         '/dashboard/prompts',
         '/dashboard/insights',
@@ -601,7 +606,10 @@ describe('visibleNavGroups', () => {
       .flatMap((group) => group.items)
       .filter((item) => shouldShowDashboardNavItem(item, prefs, new Set(['content']), true, all));
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
-    expect(items(['content'])[1]).toEqual(['Execution', ['Action Center', 'Site Audit']]);
+    expect(items(['content'])[1]).toEqual([
+      'Execution',
+      ['Action Center', 'Influencers', 'Site Audit'],
+    ]);
   });
 
   it('drops a group whose items are all off, title and all', () => {
