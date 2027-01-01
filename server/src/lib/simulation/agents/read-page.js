@@ -28,7 +28,7 @@ import { onPage } from '../page-facts.js';
  */
 
 /** Raise it when the reader changes what it finds: a page is then read again the same day. */
-export const AGENT_PAGE_VERSION = 3;
+export const AGENT_PAGE_VERSION = 4;
 /** Tasks in one call. */
 export const MOST_TASKS = 4;
 /** Product details kept: more say no more. */
@@ -38,14 +38,14 @@ const MAX_QUOTE = 300;
 const SYSTEM = `You read the text of one web page for one or more tasks and copy what the page itself says. Use only the page text, never outside knowledge.
 
 First set:
-- kind: offer = the reader can buy, book or order it on this same site: a product, a service, a booking page, and also a shop's category or search page, even when it lists only other makers' brands. list = it compares, ranks or reviews several companies or products and sends the reader to other sites for them. Ask where one would pay: here is offer, elsewhere is list. guide = it explains. video = mainly a video. forum = people's posts or questions and answers. other = anything else. none = only an error, a robot check, a sign-in form, a cookie notice or a country choice.
+- kind: offer = the reader can buy, book or order it on this same site: a product, a service, a booking page. A shop's category or search page is an offer too, whoever makes the products, and so is a marketplace's, where many sellers sell on the one site. The text often has no buy button: a count of the products found, delivery notes beside them, a discount in the basket or the site's own sellers tell it as well. list = it compares, ranks or reviews several companies or products, and the reader pays on other sites: a "best of" article, a review, a price comparison that names the shops selling a product. A link to a store alone settles nothing: both have it. guide = it explains. video = mainly a video. forum = people's posts or questions and answers. other = anything else. none = only an error, a robot check, a sign-in form, a cookie notice or a country choice.
 - company: the name of the company or site the page belongs to, as written on the page. "" when it isn't there.
 
-Then answer each task (t1, t2 and so on). Every quote is the shortest passage that settles it, copied word for word, at most 20 words; "" when the page doesn't say. When the page shows several products or services, take the first one, in the page's order, that has what the task asks for (the very first when none has), and take every answer for that same one.
+Then answer each task (t1, t2 and so on). Every quote is the shortest passage that settles it, copied word for word, at most 20 words; "" when the page doesn't say. When the page shows several products or services, take the first one, in the page's order, that is the kind of thing the task asks for, and take the price, time, rating, returns and details of that same one. Being over the task's budget is no reason to pass it over.
 
 For a task to choose:
-- fits: does the page offer what the task asks for, with the features it must have? yes, no, or not_said when you would have to guess. Price, delivery time and place are asked apart: leave them out of this.
-- price: amount as a plain number and currency as its 3-letter code; 0 and "" when not there. The price to pay now, not the one crossed out.
+- fits: does the page offer what the task asks for, with the features it must have? yes, no, or not_said when you would have to guess. On a page with several products it is about the page: yes when what it lists is what the task asks for, with its heading or a product's name as the quote. Price, delivery time and place are asked apart: leave them out of this.
+- price: amount as a plain number and currency as its 3-letter code; 0 and "" when not there. The price to pay now, not the one crossed out or an instalment; of two side by side for one product, the lower. Give it whatever the task's budget is.
 - time: days until it is delivered, or until the earliest appointment, as the page says; the longest of a range; 0 for the same day; -1 when not there.
 - rating: value and the scale it is out of; 0 and 0 when not there. Only a rating of this product or this company.
 - returns: days to send back or the length of the guarantee in days, -1 when not there; free = the page says sending back is free.

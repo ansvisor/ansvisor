@@ -47,9 +47,18 @@ describe('readAgentPage, to choose', () => {
 
   it('asks where one would pay to tell a shop from a comparison, and for the first product that fits', async () => {
     const { sent } = await ask([CHOOSE], [BOOT]);
-    expect(sent.system).toContain("a shop's category or search page");
-    expect(sent.system).toContain('sends the reader to other sites');
+    expect(sent.system).toContain("A shop's category or search page is an offer too");
+    expect(sent.system).toContain('the reader pays on other sites');
     expect(sent.system).toContain("the first one, in the page's order");
+    expect(sent.system).toContain("whatever the task's budget is");
+  });
+
+  it('takes a list’s heading for what the page offers, and the lower of two prices', async () => {
+    const text = 'Rain jackets (77). Alpine jacket 4.239,20 TL 5.299 TL. Trail jacket 2.100 TL.';
+    const price = { quote: '4.239,20 TL 5.299 TL', amount: 4239.2, currency: 'TRY' };
+    const fits = { quote: 'Rain jackets (77)', answer: 'yes' };
+    const { reading } = await ask([CHOOSE], [{ ...BOOT, fits, price }], { page: { text } });
+    expect(reading.tasks[0].facts).toMatchObject({ fits: true, price: 4239.2 });
   });
 
   it('finds nothing in a quote that isn’t on the page', async () => {
