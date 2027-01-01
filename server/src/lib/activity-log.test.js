@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -25,10 +26,18 @@ vi.mock('../config/supabase.js', () => ({
     },
   },
 }));
+const plan = { hasLog: true };
+vi.mock('./plan-guard.js', () => ({
+  getOrgPlan: async () => ({ features: plan.hasLog ? ['audit_log'] : [] }),
+}));
+vi.mock('../config/plans.js', () => ({
+  hasFeature: (p, feature) => p.features.includes(feature),
+}));
 vi.mock('./logger.js', () => ({ default: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 
 const {
   activityRow,
+  clearOldActivityAddresses,
   detailText,
   logCmsConnection,
   logCmsSend,
@@ -36,6 +45,7 @@ const {
   pruneWorkspaceActivity,
   recordActivity,
 } = await import('./activity-log.js');
+const { CLIENT_ADDRESS_HEADER, rememberClientAddress } = await import('./client-address.js');
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 const BRAND = '22222222-2222-4222-8222-222222222222';
@@ -234,6 +244,56 @@ describe('pruneWorkspaceActivity', () => {
   it('says so when the purge failed', async () => {
     rpcAnswers = [{ data: null, error: { message: 'boom' } }];
     await expect(pruneWorkspaceActivity()).rejects.toThrow('boom');
+  });
+});
+
+describe("the person's IP address (00842)", () => {
+  const entry = { orgId: ORG, actorId: USER, action: 'site_audit.started' };
+  const signed = (secret = 'key') => {
+    const at = Math.floor(Date.now() / 1000);
+    const body = `203.0.113.9;${at}`;
+    const hmac = createHmac('sha256', secret).update(`activity-log-client-address:v1;${body}`);
+    return `${body};${hmac.digest('hex')}`;
+  };
+  /** The row written by a request of `userId`'s with this header. */
+  const during = async (header, userId = USER) => {
+    const req = { headers: { [CLIENT_ADDRESS_HEADER]: header }, user: { id: userId } };
+    await new Promise((resolve, reject) => {
+      rememberClientAddress(req, {}, () => recordActivity(entry).then(resolve, reject));
+    });
+    return calls.at(-1)[2];
+  };
+
+  beforeEach(() => {
+    plan.hasLog = true;
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'key');
+  });
+
+  it('keeps what the web app signed, for the person of the request', async () => {
+    expect(await during(signed())).toMatchObject({ ip_address: '203.0.113.9' });
+    expect(await during(signed(), BRAND)).not.toHaveProperty('ip_address');
+    expect(await during(signed('another'))).not.toHaveProperty('ip_address');
+    expect(await during('203.0.113.9')).not.toHaveProperty('ip_address');
+    plan.hasLog = false;
+    expect(await during(signed())).not.toHaveProperty('ip_address');
+  });
+
+  it('empties those past 90 days, a batch at a time', async () => {
+    rpcAnswers = [
+      { data: 2, error: null },
+      { data: 0, error: null },
+    ];
+    const now = new Date('2027-04-01T02:00:00Z');
+    expect(await clearOldActivityAddresses({ now, batch: 2 })).toBe(2);
+    expect(calls).toEqual(
+      [1, 2].map(() => [
+        'rpc',
+        'clear_workspace_activity_ips',
+        { p_before: '2027-01-01T01:59:00.000Z', p_limit: 2 },
+      ]),
+    );
+    rpcAnswers = [{ data: null, error: { message: 'boom' } }];
+    await expect(clearOldActivityAddresses()).rejects.toThrow('boom');
   });
 });
 

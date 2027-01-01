@@ -7,6 +7,7 @@ import { after } from 'next/server';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { isCloud, isWithinLimit } from '@/config/plans';
 import { slugify } from '@/lib/slug';
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { API_BASE_URL } from '@/config/api';
 import type { Brand, BrandDomain, Industry } from '@/types';
 import { MAX_PINNED_COMPETITORS } from '@/lib/insights-trend';
@@ -427,7 +428,7 @@ export async function deleteBrand(
 
   const res = await fetch(`${API_BASE_URL}/api/brands/${id}`, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${session.access_token}` },
+    headers: { Authorization: `Bearer ${session.access_token}`, ...(await addressHeaders()) },
   });
   const body = (await res.json().catch(() => ({}))) as {
     deleted?: boolean;

@@ -88,6 +88,8 @@ export async function logAgentRun(
         reason: end.reason ?? undefined,
         skills: skills.length > 0 ? skills : undefined,
       },
+      // A run ends on its own, maybe while someone else's request is being answered.
+      address: null,
     });
   } catch (err) {
     console.error('Activity log: could not write an agent run:', err);
@@ -122,6 +124,7 @@ export async function logSkillUsed(use: {
         pickedByChat: use.pickedByChat || undefined,
         scheduled: use.scheduled || undefined,
       },
+      ...(use.scheduled ? { address: null } : {}),
     });
   } catch (err) {
     console.error('Activity log: could not write a skill used:', err);

@@ -26502,8 +26502,10 @@
         "person": "사람",
         "change": "활동",
         "brand": "브랜드",
-        "whenZone": "시간({zone})"
+        "whenZone": "시간({zone})",
+        "ipAddress": "IP 주소"
       },
+      "ipAddressInfo": "해당 사용자가 작업했을 때의 주소입니다. 에이전트 실행과 AI 앱(MCP)에는 표시되지 않습니다. IP 주소는 90일 후 삭제되며 행의 나머지 내용은 유지됩니다.",
       "actions": {
         "data": {
           "export_started": "전체 워크스페이스 내보내기를 시작함",

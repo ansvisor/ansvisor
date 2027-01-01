@@ -5,6 +5,7 @@ import type { AuditCitationDrop } from '@/lib/audit/citation-drop';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { API_BASE_URL } from '@/config/api';
 import type { SiteTrust } from '@/lib/content/site-trust';
 import type { NoPlanMark } from '@/lib/billing/no-plan';
@@ -331,6 +332,7 @@ export async function runAudit(
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${session.access_token}`,
+      ...(await addressHeaders()),
     },
     body: JSON.stringify({ brandId, url, ...(options.force ? { force: true } : {}) }),
   });
@@ -488,6 +490,7 @@ export async function runAuditsBulk(
     method: 'POST',
     headers: {
       Authorization: `Bearer ${session.access_token}`,
+      ...(await addressHeaders()),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ brandId, urls, ...(options.force ? { force: true } : {}) }),
@@ -555,6 +558,7 @@ async function startAudits(
       method: 'POST',
       headers: {
         Authorization: `Bearer ${session.access_token}`,
+        ...(await addressHeaders()),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

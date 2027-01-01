@@ -26527,8 +26527,10 @@
         "person": "Persoon",
         "change": "Activiteit",
         "brand": "Merk",
-        "whenZone": "Wanneer ({zone})"
+        "whenZone": "Wanneer ({zone})",
+        "ipAddress": "IP-adres"
       },
+      "ipAddressInfo": "Vanwaar de persoon dit deed. Agentruns en AI-apps (MCP) hebben er geen. IP-adressen worden na 90 dagen verwijderd; de rest van de rij blijft staan.",
       "actions": {
         "data": {
           "export_started": "Startte een export van de hele werkruimte",

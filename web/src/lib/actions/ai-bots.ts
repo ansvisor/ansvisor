@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { API_BASE_URL } from '@/config/api';
 
 /**
@@ -127,6 +128,7 @@ async function call(
     headers: {
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),
       Authorization: `Bearer ${session.access_token}`,
+      ...(await addressHeaders()),
     },
   });
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;

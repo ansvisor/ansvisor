@@ -35,6 +35,7 @@ const entry = (over: Partial<ActivityLogEntry> = {}): ActivityLogEntry => ({
   action: 'team.role_changed',
   actorId: ADMIN,
   actorName: 'Ada Admin',
+  ipAddress: null,
   brandId: null,
   brandName: null,
   targetType: 'member',
@@ -109,8 +110,10 @@ const button = (text: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
 const rows = () =>
   [...container.querySelectorAll('tbody tr')].map((tr) =>
-    [...tr.querySelectorAll('td')].slice(1).map((td) => td.textContent),
+    [...tr.querySelectorAll('td')].filter((_, i) => i !== 0 && i !== 2).map((td) => td.textContent),
   );
+const addresses = () =>
+  [...container.querySelectorAll('tbody tr')].map((tr) => tr.children[2].textContent);
 
 describe('ActivityLogSection', () => {
   it('lists each change in words, with what it kept, who and the brand', async () => {
@@ -130,6 +133,19 @@ describe('ActivityLogSection', () => {
     ]);
     // One page only: no paging.
     expect(button('Older')).toBeUndefined();
+  });
+
+  it('has where the person was in a column of its own, and under the name when narrow', async () => {
+    actions.getActivityLog.mockResolvedValue(
+      read({ entries: [entry({ ipAddress: '203.0.113.9' }), entry({ id: 'r2' })] }),
+    );
+    await render();
+    expect(addresses()).toEqual(['203.0.113.9', '—']);
+    expect(container.querySelectorAll('th')[2].textContent).toContain('IP address');
+    expect(container.querySelectorAll('th')[2].textContent).toContain('deleted after 90 days');
+    expect(container.querySelectorAll('tbody tr')[0].children[1].textContent).toBe(
+      'Ada Admin203.0.113.9',
+    );
   });
 
   it('says which prompts were paused, and how often they run now', async () => {
@@ -359,12 +375,12 @@ describe('ActivityLogSection', () => {
     });
     const lines = text.split('\n');
     expect(lines[0]).toBe(
-      'created_at,person,action,description,brand,target_type,target_id,details',
+      'created_at,person,ip_address,action,description,brand,target_type,target_id,details',
     );
     expect(lines[1]).toBe(
-      `2026-12-10T09:00:00Z,Ada Admin,team.role_changed,Changed Sam Analyst’s role to Manager: Was Analyst,,member,${ADA},"{""role"":""manager"",""previousRole"":""analyst""}"`,
+      `2026-12-10T09:00:00Z,Ada Admin,,team.role_changed,Changed Sam Analyst’s role to Manager: Was Analyst,,member,${ADA},"{""role"":""manager"",""previousRole"":""analyst""}"`,
     );
-    expect(lines[2]).toContain('Former member,team.role_changed');
+    expect(lines[2]).toContain('Former member,,team.role_changed');
     expect(toast.error).not.toHaveBeenCalled();
   });
 

@@ -26527,8 +26527,10 @@
         "person": "Persona",
         "change": "Attività",
         "brand": "Brand",
-        "whenZone": "Quando ({zone})"
+        "whenZone": "Quando ({zone})",
+        "ipAddress": "Indirizzo IP"
       },
+      "ipAddressInfo": "Da dove ha agito la persona. Le esecuzioni degli agenti e le app di IA (MCP) non ne hanno. Gli indirizzi IP vengono eliminati dopo 90 giorni; il resto della riga rimane.",
       "actions": {
         "data": {
           "export_started": "Ha avviato un'esportazione dell'intero spazio di lavoro",

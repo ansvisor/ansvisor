@@ -32,6 +32,7 @@ import {
 import { CONTACT_SALES_URL, PLANS } from '@/config/plans';
 import { formatDate, formatNumber, formatTimeSeconds, timeZoneOffsetLabel } from '@/lib/format';
 import { toCsv } from '@/lib/csv';
+import { cn } from '@/lib/utils';
 import { saveBlob } from '@/lib/download';
 import {
   exportActivityLog,
@@ -46,6 +47,7 @@ import {
   type ActivityAreaGroup,
 } from '@/lib/activity-log/actions';
 import { useActivityDescription, type ActivityDescription } from './activity-log-description';
+import { InfoTip } from './info-tip';
 import { LogStreamCard } from './log-stream-card';
 
 const ALL = 'all';
@@ -54,6 +56,7 @@ const ALL = 'all';
 export const ACTIVITY_CSV_HEADERS = [
   'created_at',
   'person',
+  'ip_address',
   'action',
   'description',
   'brand',
@@ -157,6 +160,7 @@ function ActivityLogCard() {
         return {
           created_at: entry.createdAt,
           person: entry.actorName ?? t(noName(entry)),
+          ip_address: entry.ipAddress ?? '',
           action: entry.action,
           description: detail ? `${text}: ${detail}` : text,
           brand: entry.brandName ?? '',
@@ -376,7 +380,7 @@ function ActivityLogCard() {
             {filtered ? t('noMatches') : t('empty')}
           </p>
         ) : (
-          <div className={loading ? 'opacity-60 transition-opacity' : undefined}>
+          <div className={cn('@container', loading && 'opacity-60 transition-opacity')}>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -384,6 +388,12 @@ function ActivityLogCard() {
                     {t('columns.whenZone', { zone: timeZoneOffsetLabel() })}
                   </TableHead>
                   <TableHead className="w-36">{t('columns.person')}</TableHead>
+                  <TableHead className="hidden w-36 @3xl:table-cell">
+                    <span className="inline-flex items-center gap-1">
+                      {t('columns.ipAddress')}
+                      <InfoTip label={t('columns.ipAddress')} text={t('ipAddressInfo')} />
+                    </span>
+                  </TableHead>
                   <TableHead>{t('columns.change')}</TableHead>
                   <TableHead className="w-32">{t('columns.brand')}</TableHead>
                 </TableRow>
@@ -401,6 +411,17 @@ function ActivityLogCard() {
                       {entry.actorName ?? (
                         <span className="text-muted-foreground">{t(noName(entry))}</span>
                       )}
+                      {entry.ipAddress && (
+                        <span
+                          className="block max-w-36 text-xs break-all whitespace-normal text-muted-foreground tabular-nums @3xl:hidden"
+                          dir="ltr"
+                        >
+                          {entry.ipAddress}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="hidden text-xs break-all whitespace-normal text-muted-foreground tabular-nums @3xl:table-cell">
+                      <span dir="ltr">{entry.ipAddress ?? '—'}</span>
                     </TableCell>
                     <TableCell className="text-sm whitespace-normal">
                       <ActivityChange entry={entry} describe={describe} />

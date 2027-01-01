@@ -1,6 +1,9 @@
 import supabaseAdmin from '../config/supabase.js';
 import logger from './logger.js';
 import { secretIn } from './ads/activity.js';
+import { hasFeature } from '../config/plans.js';
+import { clientAddressOf } from './client-address.js';
+import { getOrgPlan } from './plan-guard.js';
 
 /**
  * The workspace's activity log (00602): who changed what, and when. The web
@@ -80,6 +83,21 @@ export function activityRow(entry) {
 }
 
 /**
+ * Where the person was (00842): the address of the request being answered,
+ * for a row with a person, on the plans with the log alone. Null when it
+ * isn't known or the plan can't be read; the row is written without it.
+ */
+async function addressFor(row) {
+  const address = clientAddressOf(row.actor_id);
+  if (!address) return null;
+  try {
+    return hasFeature(await getOrgPlan(row.organization_id), 'audit_log') ? address : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Logs one change. The caller passes the organization (and brand) it read
  * for the person making the change, never an id from a model's tool input.
  * @returns {Promise<boolean>} whether the row was written
@@ -97,7 +115,10 @@ export async function recordActivity(entry) {
     if (built.redacted) {
       logger.warn({ action: entry.action, at: built.redacted }, '[activity-log] details left out');
     }
-    const { error } = await supabaseAdmin.from('workspace_activity_log').insert(built.row);
+    const address = await addressFor(built.row);
+    const { error } = await supabaseAdmin
+      .from('workspace_activity_log')
+      .insert(address ? { ...built.row, ip_address: address } : built.row);
     if (error) {
       logger.error({ action: entry.action, err: error.message }, '[activity-log] write failed');
       return false;
@@ -225,4 +246,30 @@ export async function pruneWorkspaceActivity({
     if (count < batch) break;
   }
   return deleted;
+}
+
+/**
+ * Empties the log's IP addresses older than 90 days (00842), a batch at a
+ * time, for the daily run; the rows stay. Answers how many went.
+ * @param {{ now?: Date, batch?: number, maxBatches?: number }} [options]
+ */
+export async function clearOldActivityAddresses({
+  now = new Date(),
+  batch = 5000,
+  maxBatches = 20,
+} = {}) {
+  // A minute past 90 days, so the database's own clock never refuses the cut-off.
+  const before = new Date(now.getTime() - 90 * 24 * 60 * 60_000 - 60_000);
+  let cleared = 0;
+  for (let i = 0; i < maxBatches; i++) {
+    const { data, error } = await supabaseAdmin.rpc('clear_workspace_activity_ips', {
+      p_before: before.toISOString(),
+      p_limit: batch,
+    });
+    if (error) throw new Error(`workspace activity address clearing failed: ${error.message}`);
+    const count = Number(data) || 0;
+    cleared += count;
+    if (count < batch) break;
+  }
+  return cleared;
 }

@@ -1,5 +1,6 @@
 'use server';
 
+import { addressHeaders } from '@/lib/activity-log/client-address';
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import { readBrandIntegrations, type BrandIntegration } from '@/lib/brand-integrations';
@@ -37,6 +38,7 @@ async function authHeaders(): Promise<Record<string, string>> {
   return {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${session.access_token}`,
+    ...(await addressHeaders()),
   };
 }
 
