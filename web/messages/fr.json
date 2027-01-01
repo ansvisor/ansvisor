@@ -24053,7 +24053,8 @@
       "try_first": "Essayez d'abord 1 prompt avec votre modèle. Vous pourrez ensuite lancer le reste ensemble.",
       "not_open": "La Simulation de clients n’est pas ouverte sur votre compte. Écrivez-nous pour l’utiliser.",
       "free_ended": "Vos jours gratuits de Simulation de clients sont terminés. Vos résultats sont conservés. Pour continuer à utiliser cet espace, vous devez passer à un plan payant.",
-      "used_up": "Vous avez utilisé vos prompts gratuits. Pour continuer à utiliser cet espace, vous devez passer à un plan payant."
+      "used_up": "Vous avez utilisé vos prompts gratuits. Pour continuer à utiliser cet espace, vous devez passer à un plan payant.",
+      "no_model": "Une simulation a besoin d’un modèle d’IA pour lire, et aucun n’est configuré sur ce serveur."
     },
     "run": {
       "preparing": "Préparation de vos agents…",

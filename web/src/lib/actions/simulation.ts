@@ -38,6 +38,8 @@ type Refusal =
   | 'invalid'
   | 'not_set_up'
   | 'limit'
+  // No model to read with on this server.
+  | 'no_model'
   // The workspace may not use the simulation, or not start one (lib/simulation/access.ts).
   | StoppedCode
   // On the workspace's own AI key.
@@ -53,6 +55,7 @@ const REFUSALS = new Set<unknown>([
   'invalid',
   'not_set_up',
   'limit',
+  'no_model',
   'not_open',
   'free_ended',
   'used_up',

@@ -53,6 +53,7 @@ beforeEach(() => {
     settle: vi.fn(),
     choose: vi.fn(async () => null),
     searchable: () => true,
+    modelOf: () => 'm',
     access: vi.fn(async () => null),
   };
   run = {

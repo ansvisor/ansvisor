@@ -24053,7 +24053,8 @@
       "try_first": "Testen Sie zuerst 1 Prompt mit Ihrem Modell. Danach können Sie den Rest zusammen starten.",
       "not_open": "Die Kundensimulation ist für Ihr Konto nicht freigeschaltet. Schreiben Sie uns, um sie zu nutzen.",
       "free_ended": "Ihre kostenlosen Tage der Kundensimulation sind abgelaufen. Ihre Ergebnisse bleiben erhalten. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln.",
-      "used_up": "Ihre kostenlosen Prompts sind verbraucht. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln."
+      "used_up": "Ihre kostenlosen Prompts sind verbraucht. Um diesen Bereich weiter zu nutzen, müssen Sie zu einem kostenpflichtigen Plan wechseln.",
+      "no_model": "Eine Simulation braucht ein KI-Modell zum Lesen, und auf diesem Server ist keines eingerichtet."
     },
     "run": {
       "preparing": "Ihre Agenten werden vorbereitet…",

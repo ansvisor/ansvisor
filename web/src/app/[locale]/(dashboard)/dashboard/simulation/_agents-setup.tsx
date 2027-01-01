@@ -284,6 +284,7 @@ export function AgentSetupForm({
       ? t(`startFailed.${failure}`)
       : failure === 'running' ||
           failure === 'limit' ||
+          failure === 'no_model' ||
           failure === 'own_key' ||
           failure === 'spending_limit' ||
           isStopped(failure)

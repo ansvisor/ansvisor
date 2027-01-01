@@ -24028,7 +24028,8 @@
       "try_first": "Try 1 prompt with your model first. Then you can run the rest together.",
       "not_open": "Customer Simulation isn't open on your account. Write to us to use it.",
       "free_ended": "Your free days of Customer Simulation have ended. Your results are kept. To keep using this area, you need to move to a paid plan.",
-      "used_up": "Your free prompts are used. To keep using this area, you need to move to a paid plan."
+      "used_up": "Your free prompts are used. To keep using this area, you need to move to a paid plan.",
+      "no_model": "A simulation needs an AI model to read with, and none is set up on this server."
     },
     "run": {
       "preparing": "Getting your agents ready…",

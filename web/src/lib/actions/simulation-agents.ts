@@ -37,6 +37,7 @@ type Refusal =
   // No search is set up on this server.
   | 'search'
   // Too many tasks without a result today.
+  | 'no_model'
   | 'daily_limit'
   // Or in 30 days (the set-up's pausedUntil).
   | 'monthly_limit'
@@ -50,6 +51,7 @@ const REFUSALS = new Set<unknown>([
   'invalid',
   'limit',
   'search',
+  'no_model',
   'daily_limit',
   'monthly_limit',
   'own_key',

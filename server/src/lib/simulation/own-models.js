@@ -81,7 +81,7 @@ const LITTLE = {
 };
 
 /** OpenRouter writes Claude's versions with a dot. */
-const openRouterId = (id) => id.replace(/^(anthropic\/.+)-(\d+)-(\d+)$/, '$1-$2.$3');
+export const openRouterId = (id) => id.replace(/^(anthropic\/.+)-(\d+)-(\d+)$/, '$1-$2.$3');
 
 /**
  * A provider's model on the workspace's key, for the AI SDK.

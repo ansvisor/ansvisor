@@ -6,6 +6,7 @@ import { logger } from '../../logger.js';
 import { holdPrompts, settlePrompts } from '../allowance.js';
 import { hash } from '../engine.js';
 import { readAccess } from '../access.js';
+import { readModelId } from '../ask-model.js';
 import { ReaderStop } from '../reader-stop.js';
 import { chooseAgentReader, openReader } from '../reader.js';
 import { RULES_VERSION } from './assumptions.js';
@@ -150,7 +151,7 @@ export async function pausedUntil(
 
 /**
  * Makes the brand's run, for runAgents, with the behaviours it has on. Refuses
- * with `invalid` (checkTasks), `search` where no search is set up, `running` while
+ * with `invalid` (checkTasks), `search` where no search is set up, `no_model` without a model to read with, `running` while
  * one is under way, `daily_limit` and `monthly_limit` for too many tasks without a
  * result, `limit` for more tasks than the workspace has left, and as chooseAgentReader does for an own AI key.
  *
@@ -166,6 +167,7 @@ export async function startAgents(
     choose = chooseAgentReader,
     searchable = canSearch,
     access = readAccess,
+    modelOf = readModelId,
   } = {},
 ) {
   const kept = await checkTasks(brand, tasks, { db });
@@ -192,6 +194,7 @@ export async function startAgents(
     choose({ orgId }, { db }),
     behavioursOn(brand.id, { db }),
   ]);
+  if (!reader && !modelOf()) throw refusal('no_model');
   const id = randomUUID();
   if (!(await hold({ orgId, brandId: brand.id, runId: id, prompts: kept.length })))
     throw refusal('limit', 403);

@@ -174,6 +174,7 @@ describe('audienceModelId', () => {
       audienceModelId({ SIMULATION_AUDIENCE_MODEL: 'google/x' }, ['anthropic', 'google']),
     ).toBe('google/x');
     expect(audienceModelId({}, ['anthropic'])).toContain('anthropic/');
-    expect(audienceModelId({}, ['google'])).not.toContain('anthropic/');
+    expect(audienceModelId({}, ['openrouter'])).toContain('anthropic/');
+    expect(audienceModelId({}, ['google'])).toBeNull();
   });
 });

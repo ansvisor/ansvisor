@@ -1,10 +1,7 @@
-import { generateObject } from 'ai';
 import { z } from 'zod';
-import { getAvailableProviders, resolveModel } from '../ai-provider.js';
-import { effectiveModelId } from '../local-model.js';
+import { getAvailableProviders } from '../ai-provider.js';
 import { getLanguageName } from '../languages.js';
-import { DEFAULT_SENTIMENT_MODEL, SENTIMENT_CLAUDE } from '../sentiment.js';
-import { objectOptions } from '../structured-output.js';
+import { askModel, ourModelId } from './ask-model.js';
 
 /**
  * Who reads the answers in a customer simulation: what customers of this
@@ -42,11 +39,9 @@ const MAX_QUESTIONS = 40;
 const MAX_TOKENS = 12_000;
 const TIMEOUT_MS = 90_000;
 
-/** SIMULATION_AUDIENCE_MODEL, else Claude Haiku with an Anthropic key, else the sentiment model. */
-export function audienceModelId(env = process.env, providers = getAvailableProviders()) {
-  const own = providers.includes('anthropic') ? SENTIMENT_CLAUDE : DEFAULT_SENTIMENT_MODEL;
-  return effectiveModelId(env.SIMULATION_AUDIENCE_MODEL?.trim() || own);
-}
+/** SIMULATION_AUDIENCE_MODEL, else the model the answers are read with. */
+export const audienceModelId = (env = process.env, providers = getAvailableProviders()) =>
+  ourModelId(env.SIMULATION_AUDIENCE_MODEL, providers);
 
 const SYSTEM = `You describe the customers who ask an AI assistant the questions below before they choose a company, product or service. The descriptions drive a simulation in which invented customers read the assistant's answers.
 
@@ -232,16 +227,9 @@ const promptOf = ({ brand, topic, questions }) =>
     .filter((l) => l !== null)
     .join('\n');
 
-async function ask({ modelId, system, schema, prompt }) {
-  const { object, usage } = await generateObject({
-    model: resolveModel(modelId),
-    ...objectOptions(modelId, schema, { maxOutputTokens: MAX_TOKENS }),
-    system,
-    prompt,
-    abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  return { object, usage };
-}
+/** Written, not read: it may think first. */
+const ask = (question) =>
+  askModel({ ...question, thinks: true, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS });
 
 /**
  * Proposes the audience of a brand, or of one of its topics.

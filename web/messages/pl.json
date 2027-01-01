@@ -24043,7 +24043,8 @@
       "try_first": "Najpierw wypróbuj 1 prompt ze swoim modelem. Potem możesz uruchomić resztę razem.",
       "not_open": "Symulacja klientów nie jest dostępna na Twoim koncie. Napisz do nas, aby z niej korzystać.",
       "free_ended": "Twoje bezpłatne dni Symulacji klientów się skończyły. Twoje wyniki są zachowane. Aby dalej korzystać z tego obszaru, musisz przejść na płatny plan.",
-      "used_up": "Twoje bezpłatne prompty są zużyte. Aby dalej korzystać z tego obszaru, musisz przejść na płatny plan."
+      "used_up": "Twoje bezpłatne prompty są zużyte. Aby dalej korzystać z tego obszaru, musisz przejść na płatny plan.",
+      "no_model": "Symulacja potrzebuje modelu AI do czytania, a na tym serwerze żaden nie jest skonfigurowany."
     },
     "run": {
       "preparing": "Przygotowujemy Twoich agentów…",

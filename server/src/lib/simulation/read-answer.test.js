@@ -239,7 +239,16 @@ describe('readModelId', () => {
     expect(readModelId({ SIMULATION_READ_MODEL: 'anthropic/other' }, ['anthropic'])).toBe(
       'anthropic/other',
     );
-    expect(readModelId({}, ['anthropic'])).toBe('anthropic/claude-haiku-5-5');
-    expect(readModelId({}, ['google'])).not.toContain('anthropic');
+    for (const key of ['anthropic', 'openrouter'])
+      expect(readModelId({}, [key])).toBe('anthropic/claude-haiku-5-5');
+  });
+
+  it('is no other model without either key, but for a local one', () => {
+    expect(readModelId({}, ['google', 'openai'])).toBeNull();
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    expect(readModelId({}, ['local'])).toMatch(/^local\//);
+    expect(readModelId({}, ['local', 'openrouter'])).toBe('anthropic/claude-haiku-5-5');
+    vi.unstubAllEnvs();
   });
 });

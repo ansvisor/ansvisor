@@ -9,6 +9,7 @@ import { logger } from '../logger.js';
 import { holdPrompts, settlePrompts } from './allowance.js';
 import { answerBatches, daysRead, listAnswers } from './answers.js';
 import { audienceFor, ensureAudiences } from './audiences.js';
+import { readModelId } from './ask-model.js';
 import { COEFFICIENTS, ENGINE_VERSION } from './engine.js';
 import { keepPageFacts } from './page-facts.js';
 import { openPages } from './pages.js';
@@ -109,6 +110,7 @@ const readPrompts = async (db, brandId, ids) =>
 
 /**
  * Makes the brand's run, for runSimulation. Refuses with `not_set_up`,
+ * with `no_model` on a server without a key for the reading model,
  * with `running` while another one is under way, with `limit` when it has more
  * prompts, each counted once a country, than the workspace has left this month,
  * and as chooseReader does for an own AI key. `choice` (checkChoice's) is a run
@@ -124,6 +126,7 @@ export async function startSimulation(
     hold = holdPrompts,
     settle = settlePrompts,
     choose = chooseReader,
+    modelOf = readModelId,
   } = {},
 ) {
   const setup = choice ?? (await readSetup(db, brandId));
@@ -138,6 +141,7 @@ export async function startSimulation(
     'old run closed',
   );
   const own = await choose({ orgId, brandId, prompts: setup.prompts }, { db, now });
+  if (!own && !modelOf()) throw refusal('no_model');
   const counted = own?.counted ?? null;
   const id = randomUUID();
   const { fromDay, toDay } = daysRead(now);

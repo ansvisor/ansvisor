@@ -397,6 +397,7 @@ export function isCode(code: string, parts: unknown[], now: number): boolean {
 }
 
 const START_REFUSALS: Record<string, string> = {
+  no_model: 'No AI model is set up on this server to read with. Nothing started.',
   running: 'A simulation is already running for this brand. Read it with get_simulation_results.',
   limit: 'The workspace has fewer prompts left than this uses. Nothing started.',
   invalid:

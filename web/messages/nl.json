@@ -24049,7 +24049,8 @@
       "try_first": "Probeer eerst 1 prompt met je model. Daarna kun je de rest samen starten.",
       "not_open": "Klantsimulatie staat niet open voor uw account. Schrijf ons om het te gebruiken.",
       "free_ended": "Uw gratis dagen van Klantsimulatie zijn voorbij. Uw resultaten blijven bewaard. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement.",
-      "used_up": "U hebt uw gratis prompts gebruikt. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement."
+      "used_up": "U hebt uw gratis prompts gebruikt. Om dit onderdeel te blijven gebruiken, moet u overstappen op een betaald abonnement.",
+      "no_model": "Een simulatie heeft een AI-model nodig om te lezen, en op deze server is er geen ingesteld."
     },
     "run": {
       "preparing": "Uw agents worden klaargemaakt…",

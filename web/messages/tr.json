@@ -24041,7 +24041,8 @@
       "try_first": "Önce seçtiğiniz modelle 1 prompt deneyin. Sonra kalanını birlikte çalıştırabilirsiniz.",
       "not_open": "Müşteri Simülasyonu hesabınızda açık değil. Kullanmak için bize yazın.",
       "free_ended": "Müşteri Simülasyonu için ücretsiz günleriniz bitti. Sonuçlarınız saklanıyor. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor.",
-      "used_up": "Ücretsiz promptlarınızı kullandınız. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor."
+      "used_up": "Ücretsiz promptlarınızı kullandınız. Bu alanı kullanmaya devam etmek için ücretli bir plana geçmeniz gerekiyor.",
+      "no_model": "Simülasyon için okuyacak bir yapay zeka modeli gerekir, bu sunucuda kurulu bir model yok."
     },
     "run": {
       "preparing": "Agentlarınız hazırlanıyor…",

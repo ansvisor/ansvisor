@@ -107,12 +107,16 @@ beforeEach(() => {
   };
 });
 const hold = vi.fn(async () => true);
+const modelOf = () => 'm';
 const startWith = (input) =>
-  startSimulation({ orgId: 'o1', brandId: 'b1', userId: 'u1', ...input }, { db, now: NOW, hold });
+  startSimulation(
+    { orgId: 'o1', brandId: 'b1', userId: 'u1', ...input },
+    { db, now: NOW, hold, modelOf },
+  );
 const start = (over = {}) =>
   startSimulation(
     { orgId: 'o1', brandId: 'b1', userId: 'u1' },
-    { db, now: NOW, hold, settle: deps.settle, ...over },
+    { db, now: NOW, hold, settle: deps.settle, modelOf, ...over },
   );
 const go = async () => {
   const run = await start();
@@ -131,6 +135,15 @@ describe('startSimulation', () => {
     await expect(start()).rejects.toMatchObject({ code: 'running', status: 409 });
     db.tables.simulation_prompts = [];
     await expect(start()).rejects.toMatchObject({ code: 'not_set_up' });
+  });
+
+  it('refuses without a model to read with, holding nothing; an own key needs none of ours', async () => {
+    hold.mockClear();
+    const none = { modelOf: () => null };
+    await expect(start(none)).rejects.toMatchObject({ code: 'no_model', status: 409 });
+    expect(hold).not.toHaveBeenCalled();
+    const choose = async () => ({ keep: { reader: 'openai:m' }, counted: null });
+    await expect(start({ ...none, choose })).resolves.toMatchObject({ brand_id: 'b1' });
   });
 
   it('makes no run beyond what is left, and gives back what it held for one it could not make', async () => {

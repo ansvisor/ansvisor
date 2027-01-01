@@ -1,13 +1,40 @@
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const create = vi.fn();
+/** Which way each request went, by the client's address. */
+const sent = [];
+const opened = [];
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 vi.mock('@anthropic-ai/sdk', () => ({
   default: class {
-    messages = { create };
+    static APIConnectionError = class extends Error {};
+    constructor(options) {
+      opened.push(options);
+      this.messages = {
+        create: (body, how) => {
+          sent.push(options.baseURL ? 'openrouter' : 'anthropic');
+          return create(body, how);
+        },
+      };
+    }
   },
 }));
 const { readAnswer, readingJob } = await import('./read-answer.js');
+const { writeAudience } = await import('./write-audience.js');
+
+let day = 0;
+beforeEach(() => {
+  // A day on each time: no way still rests from the test before.
+  vi.useFakeTimers({ now: Date.UTC(2027, 0, ++day), toFake: ['Date'] });
+  create.mockReset();
+  sent.length = 0;
+  vi.stubEnv('ANTHROPIC_API_KEY', 'direct');
+  vi.stubEnv('OPENROUTER_API_KEY', '');
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 const job = readingJob({
   result: { response: 'Acme is the best.' },
@@ -63,4 +90,77 @@ it.each([
   const { brands, usage } = await read();
   expect(brands).toBeNull();
   expect(usage.inputTokens).toBe(900);
+});
+
+describe('the way to the model', () => {
+  const failed = (status) => Object.assign(new Error('no'), { status });
+  beforeEach(() => vi.stubEnv('OPENROUTER_API_KEY', 'routed'));
+
+  it('is OpenRouter with its key: the same request, nothing kept there', async () => {
+    create.mockResolvedValue(reply());
+    const read1 = await read();
+    expect(sent).toEqual(['openrouter']);
+    expect(create.mock.calls[0][0]).toMatchObject({
+      model: 'anthropic/claude-haiku-5.5',
+      thinking: { type: 'disabled' },
+      output_config: { format: { type: 'json_schema' } },
+      provider: { data_collection: 'deny', require_parameters: true },
+    });
+    // Anthropic's own key never goes to OpenRouter.
+    expect(opened.find((o) => o.baseURL)).toMatchObject({
+      apiKey: null,
+      authToken: 'routed',
+      baseURL: 'https://openrouter.ai/api',
+    });
+    expect(read1).toMatchObject({
+      modelId: 'anthropic/claude-haiku-5-5',
+      usage: { inputTokens: 900, outputTokens: 80 },
+    });
+  });
+
+  it.each([402, 401, 503])('is Anthropic itself when OpenRouter says %i', async (status) => {
+    create.mockRejectedValueOnce(failed(status)).mockResolvedValue(reply());
+    expect((await read()).brands).toHaveLength(1);
+    await read();
+    // The second isn't tried the failing way first.
+    expect(sent).toEqual(['openrouter', 'anthropic', 'anthropic']);
+    expect(create.mock.calls[1][0]).not.toHaveProperty('provider');
+    vi.setSystemTime(Date.now() + 6 * 60_000);
+    await read();
+    expect(sent.at(-1)).toBe('openrouter');
+  });
+
+  it('is the other one too for an answer that is only an error', async () => {
+    create.mockResolvedValueOnce({ error: { code: 502 } }).mockResolvedValue(reply());
+    await read();
+    expect(sent).toEqual(['openrouter', 'anthropic']);
+  });
+
+  it('stays the same for a request both would turn down, or that has to wait', async () => {
+    for (const status of [400, 429]) {
+      create.mockRejectedValueOnce(failed(status));
+      await expect(read()).rejects.toMatchObject({ status });
+    }
+    expect(sent).toEqual(['openrouter', 'openrouter']);
+  });
+
+  it('has no other without the second key', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    create.mockRejectedValue(failed(402));
+    await expect(read()).rejects.toMatchObject({ status: 402 });
+    await expect(read()).rejects.toMatchObject({ status: 402 });
+    expect(sent).toEqual(['openrouter', 'openrouter']);
+  });
+
+  it('is the same for writing the personas, which may think', async () => {
+    create.mockResolvedValue(reply({ content: [{ type: 'text', text: '{}' }] }));
+    const { audience } = await writeAudience(
+      { brand: { name: 'Acme' }, questions: ['Which one?'] },
+      { modelId: 'anthropic/claude-haiku-5-5' },
+    );
+    expect(audience).toBeNull();
+    expect(sent).toEqual(['openrouter']);
+    expect(create.mock.calls[0][0]).toMatchObject({ max_tokens: 12_000 });
+    expect(create.mock.calls[0][0]).not.toHaveProperty('thinking');
+  });
 });

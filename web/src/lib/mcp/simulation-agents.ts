@@ -245,6 +245,7 @@ export async function getAgentTaskFor(
 }
 
 export const AGENT_REFUSALS: Record<string, string> = {
+  no_model: 'No AI model is set up on this server to read with. Nothing started.',
   running: 'The AI agents are already at work for this brand. Read them with get_ai_agent_results.',
   limit: 'The workspace has fewer left than this uses. Nothing started.',
   invalid: 'A task, its prompt or its country is not valid for this brand. Nothing started.',

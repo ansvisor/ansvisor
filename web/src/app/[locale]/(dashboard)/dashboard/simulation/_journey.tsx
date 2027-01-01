@@ -335,6 +335,7 @@ function JourneyMap({
     failure === 'invalid' ||
     failure === 'not_set_up' ||
     failure === 'limit' ||
+    failure === 'no_model' ||
     failure === 'own_key' ||
     failure === 'spending_limit' ||
     failure === 'try_first' ||
