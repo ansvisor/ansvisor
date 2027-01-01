@@ -5509,6 +5509,47 @@ export type Database = {
           },
         ]
       }
+      citation_result_daily: {
+        Row: {
+          answers: number
+          brand_id: string
+          day: string
+          model_used: string | null
+          platform: string | null
+          present_answers: number
+          region: string | null
+          topic_id: string | null
+        }
+        Insert: {
+          answers: number
+          brand_id: string
+          day: string
+          model_used?: string | null
+          platform?: string | null
+          present_answers?: number
+          region?: string | null
+          topic_id?: string | null
+        }
+        Update: {
+          answers?: number
+          brand_id?: string
+          day?: string
+          model_used?: string | null
+          platform?: string | null
+          present_answers?: number
+          region?: string | null
+          topic_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "citation_result_daily_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       citation_urls: {
         Row: {
           domain: string

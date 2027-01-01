@@ -144,6 +144,7 @@ describe('PublicDemo', () => {
     expect(areas).toEqual([
       'Action Center',
       'Content',
+      'Influencers',
       'Audit',
       'Prompts',
       'Visibility',
