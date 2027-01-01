@@ -2,7 +2,8 @@
 
 import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-note';
 import { AddCardResultNote } from '@/components/billing/add-card-result-note';
-import { AgencyPendingNote } from '@/components/settings/agency-plan-cards';
+import { ContactUs, OfferPlans } from '@/components/billing/offer-plans';
+import { AgencyPendingNote, OfferPendingNote } from '@/components/settings/agency-plan-cards';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
@@ -102,7 +103,8 @@ export function BillingSection() {
   // Whether the workspace ever had a Stripe subscription, from the layout.
   const { neverSubscribed } = useDemoBrand();
   // The organization's own plan: the demo brand's Growth is only how it is shown.
-  const { ownPlanId: contextPlanId, contractPlan } = usePlanContext();
+  const { ownPlanId: contextPlanId, contractPlan, offer, boughtOffer, handOver } = usePlanContext();
+  const tHandOver = useTranslations('handOver.offer');
   const tContract = useTranslations('contractPlans');
   const [subscription, setSubscription] = useState<SubscriptionData | null>(null);
   // For a new subscription's Checkout, once the old one has ended.
@@ -236,7 +238,9 @@ export function BillingSection() {
   // No plan was ever started: no plan to name, and the cards offer the free
   // trial beside Buy now. (An Enterprise plan set up without Stripe is active.)
   const noPlanYet = ended && neverSubscribed;
-  const tab: BillingTab = picked ?? linked ?? 'plans';
+  const asked: BillingTab = picked ?? linked ?? 'plans';
+  // An account staff offer its own plans adds to them with us.
+  const tab: BillingTab = offer && asked === 'addons' ? 'plans' : asked;
   // Choosing a plan, or changing it.
   const planTitle = noPlanYet
     ? tOffer('chooseHowToStart')
@@ -269,6 +273,7 @@ export function BillingSection() {
       <AddCardResultNote />
       {/* Back from an agency plan's Checkout not confirmed yet (a bank debit). */}
       <AgencyPendingNote />
+      <OfferPendingNote />
       {/* The plan, this period's AI usage and the two actions, in one card. */}
       <section
         aria-label={t('currentPlan')}
@@ -290,7 +295,9 @@ export function BillingSection() {
                 {/* An agency contract plan (00618) is named, not Enterprise. */}
                 {contractPlan && subscription.planId === 'enterprise'
                   ? tContract(contractPlan)
-                  : plan.name}
+                  : handOver?.access === 'trial'
+                    ? tHandOver('trial')
+                    : (boughtOffer?.name ?? plan.name)}
               </span>
               <Badge variant={statusVariant(subscription.status)}>
                 {statusLabel(subscription.status, t)}
@@ -335,7 +342,7 @@ export function BillingSection() {
               tabsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
             }}
           >
-            {planTitle}
+            {offer && !ended ? tHandOver('see') : planTitle}
           </Button>
           <Button
             variant="outline"
@@ -357,7 +364,7 @@ export function BillingSection() {
       >
         <TabsList variant="area" aria-label={t('billingTabs.label')}>
           <TabsTrigger value="plans">{t('billingTabs.plans')}</TabsTrigger>
-          <TabsTrigger value="addons">{t('billingTabs.addOns')}</TabsTrigger>
+          {!offer && <TabsTrigger value="addons">{t('billingTabs.addOns')}</TabsTrigger>}
           <TabsTrigger value="invoices">
             {t('billingTabs.invoices')}
             {invoiceCount != null && invoiceCount > 0 && (
@@ -370,23 +377,36 @@ export function BillingSection() {
         <TabsContent value="plans" keepMounted className="space-y-4">
           {ended && <h2 className="text-lg font-semibold">{planTitle}</h2>}
           <CheckoutCanceledNote />
-          <PlanSwitcher
-            subscription={subscription}
-            onUpdate={(data) => {
-              setSubscription({ ...subscription, ...data });
-              setPlanChanges((n) => n + 1);
-            }}
-            organizationId={organizationId}
-            trialOffered={noPlanYet}
-          />
+          {offer ? (
+            boughtOffer && !ended ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5 text-sm">
+                <p className="min-w-0 flex-1">{tHandOver('change')}</p>
+                <ContactUs />
+              </div>
+            ) : (
+              <OfferPlans offer={offer} />
+            )
+          ) : (
+            <PlanSwitcher
+              subscription={subscription}
+              onUpdate={(data) => {
+                setSubscription({ ...subscription, ...data });
+                setPlanChanges((n) => n + 1);
+              }}
+              organizationId={organizationId}
+              trialOffered={noPlanYet}
+            />
+          )}
         </TabsContent>
 
         {/* Growth's extra tracking, brands and AI top-ups (00546), one cart;
             then the AI credit and storage packs (CHAT-18): nothing while Chat is off. */}
-        <TabsContent value="addons" keepMounted className="space-y-6">
-          <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} onRead={setAddOnsView} />
-          <AddOnsCard />
-        </TabsContent>
+        {!offer && (
+          <TabsContent value="addons" keepMounted className="space-y-6">
+            <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} onRead={setAddOnsView} />
+            <AddOnsCard />
+          </TabsContent>
+        )}
 
         <TabsContent value="invoices" keepMounted>
           <Card>

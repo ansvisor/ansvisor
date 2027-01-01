@@ -8,6 +8,7 @@ import {
   loadStaffChanges,
 } from '@/lib/staff-accounts';
 import { loadSsoConnection } from '@/lib/staff-sso';
+import { loadAccountAccess } from '@/lib/staff-account-access-load';
 import { loadPromptWriting } from '@/lib/staff-prompt-writing-load';
 import { loadPitchProjects } from '@/lib/staff-pitches-load';
 import { createClient } from '@/lib/supabase/server';
@@ -34,7 +35,7 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const account = await loadAccount(id);
   if (!account) notFound();
-  const [changes, automation, dailyRuns, weeklyTracking, sso, pitches, promptWriting] =
+  const [changes, automation, dailyRuns, weeklyTracking, sso, pitches, promptWriting, access] =
     await Promise.all([
       loadStaffChanges(account.id),
       loadAutomationJobs(account.id),
@@ -43,6 +44,7 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
       loadSsoConnection(account.id),
       loadPitchProjects(account.id),
       loadPromptWriting(account.id),
+      loadAccountAccess(account.id),
     ]);
   if (!automation || !dailyRuns || !weeklyTracking) notFound();
   return (
@@ -54,6 +56,7 @@ export default async function StaffAccountPage({ params }: { params: Promise<{ i
       sso={sso}
       pitches={pitches}
       promptWriting={promptWriting}
+      access={access}
       changes={changes}
     />
   );

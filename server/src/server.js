@@ -156,6 +156,7 @@ import {
   sendCriticalActionAlerts,
   sendCriticalActionSummaries,
 } from './lib/notifications/critical-action.js';
+import { endDueHandOvers } from './lib/hand-over-end.js';
 import { sendDraftsReview } from './lib/notifications/drafts-review.js';
 import { sendDueActions } from './lib/notifications/actions-digest.js';
 import { sendWeeklySummaries } from './lib/notifications/weekly-summary.js';
@@ -1237,6 +1238,8 @@ server.listen(PORT, async () => {
     sendCriticalActionAlerts().catch((err) =>
       logger.error({ err }, '[notifications] critical alerts crashed'),
     );
+    // A handed-over account's trial past its last day.
+    endDueHandOvers().catch((err) => logger.error({ err }, '[hand-over] sweep crashed'));
     // Finished audits and dropped scores, Right away, the same way.
     sendAuditAlerts().catch((err) => logger.error({ err }, '[notifications] audit alerts crashed'));
     // Ended agent runs, Right away.

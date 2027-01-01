@@ -120,6 +120,7 @@ import {
   readBrandTopics,
   topicForSuggestion,
 } from '@/lib/topics/suggested-topics';
+import { trialPromptRoom } from '@/lib/account-trial-room';
 import { NO_TOPICS, brandHasTopics } from '@/lib/topics-required';
 import { suggestionOrigin } from '@/lib/prompt-origin';
 import {
@@ -983,6 +984,9 @@ export async function acceptPromptSuggestionFor(
   if (!organization) return { error: 'Could not load the organization plan.' };
 
   const plan = planFromOrgRow(organization);
+  if ((await trialPromptRoom(plan.limits, auth.organizationId)) === 0) {
+    return { error: "This trial's prompts are all added. Contact Ansvisor for more." };
+  }
   // As the brand's newest prompt; with none yet, every platform of the plan.
   const own = planPromptEngines(plan);
   const defaultPlatforms =
