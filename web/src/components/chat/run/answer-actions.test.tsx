@@ -13,7 +13,7 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
-const download = vi.hoisted(() => ({ saveBlob: vi.fn() }));
+const download = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadsClosed: () => false }));
 vi.mock('@/lib/download', () => download);
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => router }));

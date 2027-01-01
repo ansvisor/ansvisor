@@ -124,6 +124,7 @@ import { BusinessHubCard } from './_business-hub-card';
 import { ValueCards, useValueCardsEarly } from './_value-cards';
 import { Highlights } from './_highlights';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
+import { saveBlob } from '@/lib/download';
 
 // The alerts' reads: a failed one is an answer too, so the page stops keeping room for it.
 const readRivalSignals = (brandId: string): Promise<RivalSignalsResult> =>
@@ -1002,16 +1003,9 @@ export default function InsightsPage() {
           : INSIGHT_EXPORT_HEADERS;
       const csv = toCsv(rows, headers);
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
       const date = new Date().toISOString().slice(0, 10);
       const slug = brand.slug ?? 'brand';
-
-      link.href = url;
-      link.download = await exportFileName(`${slug}_insights_${date}.csv`);
-      link.click();
-
-      URL.revokeObjectURL(url);
+      saveBlob(blob, await exportFileName(`${slug}_insights_${date}.csv`));
       // Without the line that says the file was cut short.
       noteExport(brand.id, 'answers', 'csv', isCapped ? rows.length - 1 : rows.length);
     } catch (err) {

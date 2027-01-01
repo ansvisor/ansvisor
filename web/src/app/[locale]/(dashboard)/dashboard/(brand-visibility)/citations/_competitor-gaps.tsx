@@ -11,6 +11,7 @@ import type {
   CitationGapSite,
 } from '@/lib/actions/citations';
 import type { SourceCategory } from '@/lib/citations/classify';
+import { shownAddress } from '@/lib/citations/address';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { YOUTUBE_DOMAINS } from '@/lib/citations/youtube';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
@@ -167,7 +168,6 @@ function StatusBadge({ page }: { page: CitationGapPage }) {
 }
 
 /** The page's address without its scheme, as it is read. */
-const shownAddress = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 /** Only the site's own address: the answer didn't say which page it read. */
 export const isSiteOnly = (url: string) => !/[/?#]/.test(shownAddress(url));

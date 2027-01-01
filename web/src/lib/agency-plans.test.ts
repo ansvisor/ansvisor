@@ -245,12 +245,35 @@ describe('endedContractPlanColumns', () => {
  */
 describe('a contract plan’s columns and metadata', () => {
   it('writes Enterprise with the preset’s limits, never as a trial without a card', () => {
-    expect(contractPlanColumns('agency_25')).toEqual({
+    expect(contractPlanColumns('agency_25', null)).toEqual({
       plan: 'enterprise',
       plan_overrides: contractPlanOverrides('agency_25'),
       contract_plan: 'agency_25',
       trial_without_card: false,
     });
+  });
+
+  it('keeps the platforms staff picked for an account on a contract plan, and nothing else', () => {
+    const picked = { allowedScrapers: ['chatgpt-web', 'gemini-web'], maxPlatforms: 2 };
+    const row = {
+      plan: 'enterprise',
+      contract_plan: 'agency_10',
+      plan_overrides: { ...contractPlanOverrides('agency_10'), ...picked, maxBrands: 999 },
+    };
+    expect(contractPlanColumns('agency_25', row).plan_overrides).toEqual({
+      ...contractPlanOverrides('agency_25'),
+      ...picked,
+    });
+    // One that has left the plan, or never picked any, gets the preset.
+    for (const other of [
+      { ...row, plan: 'starter' },
+      { ...row, contract_plan: null },
+      { ...row, plan_overrides: contractPlanOverrides('agency_10') },
+    ]) {
+      expect(contractPlanColumns('agency_25', other).plan_overrides).toEqual(
+        contractPlanOverrides('agency_25'),
+      );
+    }
   });
 
   it('reads back the preset its metadata names, and only that', () => {

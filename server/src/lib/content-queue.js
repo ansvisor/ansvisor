@@ -4,7 +4,7 @@ import { logContentWritten } from './activity-usage.js';
 import { WRITING_STALE_MS } from './content-agent.js';
 import { startDraftWriting, writeDraftInput } from './content-writer.js';
 import { logger } from './logger.js';
-import { PlanLimitError } from './plan-guard.js';
+import { limitCode, PlanLimitError } from './plan-guard.js';
 import { runForUser } from './request-scope.js';
 
 /**
@@ -283,11 +283,6 @@ async function stopRest(item, orgId, error, db) {
   const rows = (await must(query.select('id, draft_id'))) ?? [];
   await dropDrafts([item.draft_id, ...rows.map((row) => row.draft_id)], db);
 }
-
-const limitCode = (err) => {
-  if (err.statusCode === 402) return 'no_subscription';
-  return err.code === 'team_ai_share' ? 'team_ai_share' : 'ai_budget';
-};
 
 /** Starts the item just taken, or ends it saying why it can't be. */
 async function startItem(item, { db, start }) {
