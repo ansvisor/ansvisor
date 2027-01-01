@@ -61,6 +61,20 @@ export const TRIES = 100;
 /** The steps of the map, in order: each company's tries that got that far. */
 export const STEPS = ['search', 'page', 'conditions', 'choice'];
 
+/**
+ * A kept task as the tries take it: the same at its run and when its tries are
+ * made again.
+ *
+ * @returns {Research}
+ */
+export const asResearch = ({ task, candidates, behaviours, seed }) => ({
+  kind: task.kind,
+  conditions: { ...task.conditions, place: Boolean(task.place) },
+  candidates,
+  behaviours,
+  seed,
+});
+
 const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 
 /** What the task asks of everyone, by the fact it is checked with. */

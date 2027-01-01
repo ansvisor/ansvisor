@@ -6,6 +6,11 @@ import {
   deleteBehaviour,
   saveChosen,
 } from '../lib/simulation/agents/behaviour-store.js';
+import {
+  readAgentResult,
+  readAgentResults,
+  whatIfAgents,
+} from '../lib/simulation/agents/results.js';
 import { GOALS, readAgentRun, runAgents, startAgents } from '../lib/simulation/agents/run.js';
 import { readAgentSetup } from '../lib/simulation/agents/setup.js';
 import { MAX_TASK, MOST_TASKS, wordTasks } from '../lib/simulation/agents/tasks.js';
@@ -30,7 +35,13 @@ import { changeBrand, fail, openBrand, rowId, seeBrand } from '../lib/simulation
  *     for more tasks than are left, 429 `daily_limit` after too many without a
  *     result, 409 `search` where no search is set up, 409 `own_key` and 403
  *     `spending_limit` on the workspace's own AI key;
- *   - GET /api/simulation-agents/:brandId/run: how the latest run stands, or null.
+ *   - GET /api/simulation-agents/:brandId/run: how the latest run stands, or null;
+ *   - GET /api/simulation-agents/:brandId/results?run=: the tasks of the latest
+ *     finished run, or of the one asked for, and the runs there are; null before the first;
+ *   - GET /api/simulation-agents/:brandId/results/:id: one task's result;
+ *   - GET /api/simulation-agents/:brandId/results/:id/what-if?on=: its tries again with
+ *     these changes (comma-separated) made on the brand's side. Writes and uses nothing.
+ *     409 `older` for a result made by older rules.
  *
  * The gates are the customers' (simulations.js, lib/simulation/gate.js).
  */
@@ -160,6 +171,37 @@ router.get('/:brandId/run', async (req, res) => {
     return res.json({ run: await readAgentRun(brand.id) });
   } catch (error) {
     return fail(req, res, error, 'simulation agents run read error');
+  }
+});
+
+router.get('/:brandId/results', async (req, res) => {
+  try {
+    const run = z.guid().optional().safeParse(req.query.run);
+    if (!run.success) return invalid(res);
+    const { brand } = await seeBrand(req);
+    return res.json({ results: await readAgentResults(brand.id, { runId: run.data }) });
+  } catch (error) {
+    return fail(req, res, error, 'simulation agents results read error');
+  }
+});
+
+router.get('/:brandId/results/:id', async (req, res) => {
+  try {
+    const { brand } = await seeBrand(req);
+    return res.json(await readAgentResult(brand.id, rowId(req)));
+  } catch (error) {
+    return fail(req, res, error, 'simulation agents result read error');
+  }
+});
+
+router.get('/:brandId/results/:id/what-if', async (req, res) => {
+  try {
+    const on = z.string().max(300).default('').safeParse(req.query.on);
+    if (!on.success) return invalid(res);
+    const { brand } = await seeBrand(req);
+    return res.json(await whatIfAgents(brand.id, rowId(req), on.data.split(',').filter(Boolean)));
+  } catch (error) {
+    return fail(req, res, error, 'simulation agents what-if error');
   }
 });
 

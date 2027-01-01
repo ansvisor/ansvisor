@@ -9,7 +9,7 @@ import { ReaderStop } from '../reader-stop.js';
 import { chooseAgentReader, openReader } from '../reader.js';
 import { behavioursOn } from './behaviour-store.js';
 import { TOGETHER, researchTasks } from './research.js';
-import { RULES_VERSION, makeTries, sumUp } from './rules.js';
+import { RULES_VERSION, asResearch, makeTries, sumUp } from './rules.js';
 import { canSearch } from './searches.js';
 import { AgentStop } from './stop.js';
 import { MAX_TASK, MOST_TASKS, readOwnPrompts } from './tasks.js';
@@ -173,15 +173,8 @@ const wishesOf = (behaviours) =>
 /** A result row: what was found, and the sums of the tries made from it. */
 function resultRow({ run, task, position, behaviours, found, reason, research }) {
   const seed = hash(`${task.country} ${task.text}`);
-  const conditions = { ...task.conditions, place: Boolean(task.place) };
   const tries = found
-    ? makeTries({
-        kind: task.kind,
-        conditions,
-        candidates: research.candidates,
-        behaviours,
-        seed,
-      })
+    ? makeTries(asResearch({ task, candidates: research.candidates, behaviours, seed }))
     : [];
   return {
     run_id: run.id,

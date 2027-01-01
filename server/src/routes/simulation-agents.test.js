@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 const [seeBrand, openBrand, changeBrand, start, run, standing, screen, word, chosen, add, drop] =
   Array.from({ length: 11 }, () => vi.fn());
-const allowance = vi.fn();
+const [allowance, list, one, whatIf] = Array.from({ length: 4 }, () => vi.fn());
 vi.mock('../lib/simulation/gate.js', async () => {
   const { z } = await import('zod');
   return {
@@ -25,6 +25,11 @@ vi.mock('../lib/simulation/agents/run.js', () => ({
   readAgentRun: standing,
   runAgents: run,
   startAgents: start,
+}));
+vi.mock('../lib/simulation/agents/results.js', () => ({
+  readAgentResults: list,
+  readAgentResult: one,
+  whatIfAgents: whatIf,
 }));
 vi.mock('../lib/simulation/agents/setup.js', () => ({ readAgentSetup: screen }));
 vi.mock('../lib/simulation/agents/tasks.js', () => ({
@@ -140,5 +145,21 @@ it('keeps the behaviours', async () => {
 it('lets everyone who sees the brand follow the run', async () => {
   standing.mockResolvedValue(null);
   expect(await ask('GET', 'run')).toEqual([200, { run: null }]);
+  expect(changeBrand).not.toHaveBeenCalled();
+});
+
+it('lets everyone who sees the brand read the results and try changes', async () => {
+  list.mockResolvedValue(null);
+  expect(await ask('GET', 'results')).toEqual([200, { results: null }]);
+  await ask('GET', `results?run=${P1}`);
+  expect(list).toHaveBeenLastCalledWith('b1', { runId: P1 });
+  expect((await ask('GET', 'results?run=no-id'))[0]).toBe(400);
+  one.mockResolvedValue({ id: P1 });
+  expect(await ask('GET', `results/${P1}`)).toEqual([200, { id: P1 }]);
+  whatIf.mockResolvedValue({ on: [] });
+  await ask('GET', `results/${P1}/what-if?on=speed,found`);
+  expect(whatIf).toHaveBeenCalledWith('b1', P1, ['speed', 'found']);
+  await ask('GET', `results/${P1}/what-if`);
+  expect(whatIf).toHaveBeenLastCalledWith('b1', P1, []);
   expect(changeBrand).not.toHaveBeenCalled();
 });
