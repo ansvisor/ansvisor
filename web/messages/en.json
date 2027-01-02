@@ -38758,6 +38758,8 @@
       "content": "Content",
       "audit": "Audit",
       "connect": "Connect",
+      "chat": "Chat",
+      "menu": "Your menu",
       "plan": "Plan",
       "team": "Team"
     },
@@ -38902,6 +38904,42 @@
           "body": "Open “{traffic}” and add its short code to your site. It shows which pages people from ChatGPT and other AI land on."
         }
       },
+      "chat": {
+        "ask": {
+          "title": "Ask anything here",
+          "body": "“{ask}” opens Chat beside the page. It answers from your own data."
+        },
+        "question": {
+          "title": "Start with a ready question",
+          "body": "Press one of these, or write your own in the box below."
+        },
+        "send": {
+          "title": "Send it",
+          "body": "One question uses a little of your plan’s AI. Change the words first if you like."
+        },
+        "answer": {
+          "title": "Your answer",
+          "body": "Copy it or pass it on with these buttons. Ask about what you don’t understand, in the same chat."
+        },
+        "mode": {
+          "title": "Or work in Chat alone",
+          "body": "Press here for Chat mode: all your chats and agents on one full page."
+        },
+        "back": {
+          "title": "Back to your pages",
+          "body": "“{workspace}” brings your pages and reports back. Switch between the two here any time."
+        }
+      },
+      "menu": {
+        "edit": {
+          "title": "Arrange the menu your way",
+          "body": "Press here: a grip and an eye appear beside each page."
+        },
+        "hide": {
+          "title": "Hide what you don’t use",
+          "body": "Press the eye: the page leaves your menu only. Drag the grip to change the order, then press “{finish}”."
+        }
+      },
       "plan": {
         "now": {
           "title": "Your plan is here",
@@ -38928,7 +38966,9 @@
       "ok": "AI bots can open the page",
       "warn": "The first paragraph doesn’t answer the question",
       "bad": "No author or date on the page"
-    }
+    },
+    "more": "More {count}",
+    "fine": "It’s fine as it is"
   },
   "onboardingGuide": {
     "progress": "{n} of {total}",

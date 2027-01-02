@@ -38783,6 +38783,8 @@
       "content": "Conteúdo",
       "audit": "Auditoria",
       "connect": "Conectar",
+      "chat": "Chat",
+      "menu": "Seu menu",
       "plan": "Plano",
       "team": "Equipe"
     },
@@ -38927,6 +38929,42 @@
           "body": "Abra “{traffic}” e adicione o código curto ao seu site. Ele mostra em quais páginas chegam as pessoas vindas do ChatGPT e de outras IAs."
         }
       },
+      "chat": {
+        "ask": {
+          "title": "Pergunte aqui o que quiser",
+          "body": "“{ask}” abre o chat ao lado da página. Ele responde com os seus próprios dados."
+        },
+        "question": {
+          "title": "Comece com uma pergunta pronta",
+          "body": "Clique em uma destas ou escreva a sua na caixa abaixo."
+        },
+        "send": {
+          "title": "Envie",
+          "body": "Uma pergunta usa um pouco da IA do seu plano. Se quiser, mude o texto antes."
+        },
+        "answer": {
+          "title": "Sua resposta",
+          "body": "Copie ou compartilhe com estes botões. O que não ficar claro, pergunte no mesmo chat."
+        },
+        "mode": {
+          "title": "Ou trabalhe só no chat",
+          "body": "Clique aqui para o modo Chat: todos os seus chats e agentes em uma página inteira."
+        },
+        "back": {
+          "title": "Volte às suas páginas",
+          "body": "“{workspace}” traz de volta suas páginas e relatórios. Alterne entre os dois aqui quando quiser."
+        }
+      },
+      "menu": {
+        "edit": {
+          "title": "Organize o menu do seu jeito",
+          "body": "Clique aqui: uma alça e um olho aparecem ao lado de cada página."
+        },
+        "hide": {
+          "title": "Oculte o que você não usa",
+          "body": "Clique no olho: a página sai só do seu menu. Arraste a alça para mudar a ordem e depois clique em “{finish}”."
+        }
+      },
       "plan": {
         "now": {
           "title": "Seu plano está aqui",
@@ -38953,7 +38991,9 @@
       "ok": "Os bots de IA conseguem abrir a página",
       "warn": "O primeiro parágrafo não responde à pergunta",
       "bad": "Não há autor nem data na página"
-    }
+    },
+    "more": "Mais {count}",
+    "fine": "Está bom assim"
   },
   "onboardingGuide": {
     "progress": "{n} de {total}",

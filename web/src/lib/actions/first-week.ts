@@ -5,6 +5,7 @@ import { getGettingStartedFacts } from '@/lib/actions/getting-started';
 import { getPromptCapacity } from '@/lib/actions/prompt';
 import {
   FIRST_WEEK_STEPS,
+  PERSONAL_STEPS,
   canMarkStep,
   firstWeekRecordKey,
   type FirstWeekFacts,
@@ -131,7 +132,9 @@ export async function markFirstWeekStep(
   state: 'done' | 'skipped',
 ): Promise<{ ok: boolean }> {
   await assertWritable({ brandId });
-  if (!canMarkStep(step) || (state !== 'done' && state !== 'skipped')) return { ok: false };
+  // A person's own steps tick nobody else's.
+  if (!canMarkStep(step) || PERSONAL_STEPS.has(step)) return { ok: false };
+  if (state !== 'done' && state !== 'skipped') return { ok: false };
   const supabase = await createClient();
   const { error } = await supabase.from('getting_started_steps').upsert(
     {

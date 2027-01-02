@@ -38779,6 +38779,8 @@
       "content": "Contenido",
       "audit": "Auditoría",
       "connect": "Conectar",
+      "chat": "Chat",
+      "menu": "Su menú",
       "plan": "Plan",
       "team": "Equipo"
     },
@@ -38923,6 +38925,42 @@
           "body": "Abra «{traffic}» y añada su código corto a su sitio. Muestra a qué páginas llega la gente desde ChatGPT y otras IA."
         }
       },
+      "chat": {
+        "ask": {
+          "title": "Pregunte aquí lo que quiera",
+          "body": "«{ask}» abre el chat junto a la página. Responde con sus propios datos."
+        },
+        "question": {
+          "title": "Empiece con una pregunta lista",
+          "body": "Pulse una de estas o escriba la suya en el cuadro de abajo."
+        },
+        "send": {
+          "title": "Envíela",
+          "body": "Una pregunta usa un poco de la IA de su plan. Si quiere, cambie antes el texto."
+        },
+        "answer": {
+          "title": "Su respuesta",
+          "body": "Cópiela o compártala con estos botones. Lo que no entienda, pregúntelo en el mismo chat."
+        },
+        "mode": {
+          "title": "O trabaje solo en el chat",
+          "body": "Pulse aquí para el modo Chat: todos sus chats y agentes en una página completa."
+        },
+        "back": {
+          "title": "Vuelva a sus páginas",
+          "body": "«{workspace}» le devuelve sus páginas e informes. Cambie aquí entre ambos cuando quiera."
+        }
+      },
+      "menu": {
+        "edit": {
+          "title": "Ordene el menú a su manera",
+          "body": "Pulse aquí: junto a cada página aparecen un tirador y un ojo."
+        },
+        "hide": {
+          "title": "Oculte lo que no usa",
+          "body": "Pulse el ojo: la página desaparece solo de su menú. Arrastre el tirador para cambiar el orden y después pulse «{finish}»."
+        }
+      },
       "plan": {
         "now": {
           "title": "Su plan está aquí",
@@ -38949,7 +38987,9 @@
       "ok": "Los bots de IA pueden abrir la página",
       "warn": "El primer párrafo no responde a la pregunta",
       "bad": "La página no tiene autor ni fecha"
-    }
+    },
+    "more": "Más {count}",
+    "fine": "Está bien así"
   },
   "onboardingGuide": {
     "progress": "{n} de {total}",

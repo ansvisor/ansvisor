@@ -130,6 +130,12 @@ describe('getFirstWeek', () => {
 });
 
 describe('markFirstWeekStep', () => {
+  it("keeps no mark of a person's own steps for the team", async () => {
+    for (const step of ['chat', 'menu'])
+      expect(await markFirstWeekStep('b1', step, 'done')).toEqual({ ok: false });
+    expect(db.upsert).not.toHaveBeenCalled();
+  });
+
   it('keeps a step gone through or skipped, for the brand', async () => {
     expect(await markFirstWeekStep('b1', 'overview', 'done')).toEqual({ ok: true });
     expect(mocks.writable).toHaveBeenCalledWith({ brandId: 'b1' });

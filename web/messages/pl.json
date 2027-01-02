@@ -38775,6 +38775,8 @@
       "content": "Treści",
       "audit": "Audyt",
       "connect": "Połączenia",
+      "chat": "Czat",
+      "menu": "Twoje menu",
       "plan": "Plan",
       "team": "Zespół"
     },
@@ -38919,6 +38921,42 @@
           "body": "Otwórz „{traffic}” i dodaj krótki kod do swojej strony. Pokaże, na które strony trafiają osoby z ChatGPT i innych AI."
         }
       },
+      "chat": {
+        "ask": {
+          "title": "Zapytaj tu o wszystko",
+          "body": "„{ask}” otwiera czat obok strony. Odpowiada na podstawie Twoich danych."
+        },
+        "question": {
+          "title": "Zacznij od gotowego pytania",
+          "body": "Kliknij jedno z nich albo wpisz własne w polu poniżej."
+        },
+        "send": {
+          "title": "Wyślij je",
+          "body": "Jedno pytanie zużywa trochę AI z Twojego planu. Jeśli chcesz, najpierw zmień treść."
+        },
+        "answer": {
+          "title": "Twoja odpowiedź",
+          "body": "Skopiuj ją lub przekaż tymi przyciskami. O to, co niejasne, zapytaj w tym samym czacie."
+        },
+        "mode": {
+          "title": "Albo pracuj tylko w czacie",
+          "body": "Kliknij tutaj, aby włączyć tryb czatu: wszystkie czaty i agenci na całej stronie."
+        },
+        "back": {
+          "title": "Wróć do swoich stron",
+          "body": "„{workspace}” przywraca Twoje strony i raporty. Przełączaj się tutaj, kiedy chcesz."
+        }
+      },
+      "menu": {
+        "edit": {
+          "title": "Ułóż menu po swojemu",
+          "body": "Kliknij tutaj: obok każdej strony pojawią się uchwyt i oko."
+        },
+        "hide": {
+          "title": "Ukryj to, czego nie używasz",
+          "body": "Kliknij oko: strona zniknie tylko z Twojego menu. Przeciągnij uchwyt, aby zmienić kolejność, a potem kliknij „{finish}”."
+        }
+      },
       "plan": {
         "now": {
           "title": "Tu jest Twój plan",
@@ -38945,7 +38983,9 @@
       "ok": "Boty AI mogą otworzyć stronę",
       "warn": "Pierwszy akapit nie odpowiada na pytanie",
       "bad": "Na stronie nie ma autora ani daty"
-    }
+    },
+    "more": "Więcej {count}",
+    "fine": "Jest dobrze"
   },
   "onboardingGuide": {
     "progress": "{n} z {total}",

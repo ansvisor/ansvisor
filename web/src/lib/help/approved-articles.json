@@ -5530,6 +5530,9 @@
         "show me",
         "skip the guide",
         "first steps",
+        "try chat",
+        "arrange the menu",
+        "hide menu pages",
         "first results are ready",
         "take the tour",
         "product tour",
@@ -5545,11 +5548,11 @@
         "onboarding tour"
       ],
       "plan": "starter",
-      "updated": "2026-12-30",
+      "updated": "2027-01-02",
       "sections": [
         {
           "heading": null,
-          "text": "A new brand's first seven days are ten small steps in a bar at the top of every page: **Tracked**, **Suggestions**, **Keywords**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. Right after setup, **Tracked** opens with the first step's cards."
+          "text": "A new brand's first seven days are twelve small steps in a bar at the top of every page: **Tracked**, **Suggestions**, **Keywords**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Chat**, **Your menu**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. A step that is done shows only its tick, and the ones that don't fit are under **More**. Right after setup, **Tracked** opens with the first step's cards."
         },
         {
           "heading": "How a step works",
@@ -5570,6 +5573,10 @@
         {
           "heading": "If you already have a prompt list",
           "text": "Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 50."
+        },
+        {
+          "heading": "Chat and Your menu",
+          "text": "**Chat** opens **Ask Ansvisor** beside the page. Press a ready question or write your own, send it, and read the answer. Sending a question uses a little of your plan's AI; **Skip** goes on without asking. Then the icon at the top of the left menu opens Chat mode, a full page with all your chats and agents, and the one beside it brings your pages back.\n\n**Your menu** opens the editing of the left menu. Press the eye beside a page to hide it, or drag the grip to move it, then press **Done**. Only your own menu changes. Happy with it? Press **It's fine as it is**.\n\nBoth are yours alone: a teammate's doesn't tick them, and once done in a browser they stay ticked there for your other brands."
         },
         {
           "heading": "How steps are ticked",

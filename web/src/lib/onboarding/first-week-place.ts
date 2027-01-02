@@ -69,6 +69,9 @@ export function setWeek(brandId: string, change: Partial<WeekPlace>) {
   for (const listener of listeners) listener();
 }
 
+/** Where a person's own steps (PERSONAL_STEPS) are ticked, for all their brands. */
+export const MINE = 'mine';
+
 /** Opens a step from its first stop. */
 export const openWeekStep = (brandId: string, step: FirstWeekStep) =>
   setWeek(brandId, { off: false, step, stop: 0, quiet: false });
