@@ -155,7 +155,9 @@ export function topicCoverage(prompts, t) {
       if (p.cur_mention_days > 0) e.bothVisible += 1;
       if (p.prev_mention_days > 0) e.bothPrevVisible += 1;
     }
-    if (p.has_target_url) e.mapped += 1;
+    // A page is mapped to it, or one of the brand's has been cited for it, as
+    // classifyPrompt reads it: AI has a page of theirs to go by.
+    if (p.has_target_url || p.last_citation_day) e.mapped += 1;
     e.prompts.push(p);
     byTopic.set(p.topic_id, e);
   }
@@ -221,7 +223,7 @@ export function classifyCompetitor(c, brandMentions, t) {
 
 /**
  * A topic a competitor holds and the brand does not. Split by whether the
- * brand has a page for any of it: with one, the work is optimising; without,
+ * brand has a page for any of it (mapped, or cited in an answer): with one, the work is optimising; without,
  * it is creating — and the specification gives those different definitions.
  */
 export function classifyCompetitorTopic(topic, competitorPresent, t) {

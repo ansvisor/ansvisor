@@ -185,6 +185,25 @@ describe('classifyTopic', () => {
   });
 });
 
+describe('classifyCompetitorTopic', () => {
+  const rivalled = (over) =>
+    Array.from({ length: 6 }, (_, i) =>
+      prompt({ prompt_id: `p${i}`, topic_id: 't1', ...(i === 0 ? over : {}) }),
+    );
+  const everywhere = new Set(['p0', 'p1', 'p2', 'p3', 'p4', 'p5']);
+  const kindOf = (over) =>
+    c.classifyCompetitorTopic(c.topicCoverage(rivalled(over), t)[0], everywhere, t);
+
+  it('says the brand has no page only when none is mapped and none was ever cited', () => {
+    expect(kindOf({})).toBe('competitor_uncovered_topic');
+  });
+
+  it('counts a page mapped to a prompt, or one an answer cited, as a page', () => {
+    expect(kindOf({ has_target_url: true })).toBe('competitor_topic_lead');
+    expect(kindOf({ last_citation_day: '2026-12-30' })).toBe('competitor_topic_lead');
+  });
+});
+
 describe('topicCoverage', () => {
   const asked = (id, now, before) =>
     prompt({
