@@ -25778,6 +25778,185 @@
         "winter": "Recomende um tênis para correr no inverno",
         "heavy": "Tênis de corrida para corredor pesado com dor no joelho"
       }
+    },
+    "example": {
+      "standing": {
+        "missedSome": "Em {count} de {total} plataformas de IA, um concorrente é citado e a Nike não",
+        "missedAll": "Um concorrente é citado e a Nike não",
+        "named": "A Nike é citada nas respostas",
+        "namedSome": "A Nike é citada em algumas plataformas",
+        "nobody": "Nem a Nike nem um concorrente é citado"
+      },
+      "filters": {
+        "opportunity": "Situação da Nike",
+        "missed": "Concorrente citado, a Nike não",
+        "named": "A Nike é citada"
+      },
+      "basis": {
+        "average": {
+          "bofu": "A porcentagem é a média dos agentes que escolheram a Nike.",
+          "mofu": "A porcentagem é a média dos agentes que colocaram a Nike na lista curta.",
+          "tofu": "A porcentagem é a média dos agentes que lembram da Nike."
+        }
+      },
+      "results": {
+        "you": "Nike",
+        "bofu": {
+          "question": "Quantos agentes escolheram a Nike?",
+          "you": "escolheram a Nike",
+          "why": "Por que {count, plural, one {# agente não escolheu} many {# de agentes não escolheram} other {# agentes não escolheram}} a Nike",
+          "headline": "A Nike foi escolhida em {own} de {all} decisões.",
+          "none": "Nenhum agente escolheu a Nike em {all} decisões."
+        },
+        "mofu": {
+          "question": "Quantos agentes colocaram a Nike na lista final?",
+          "you": "colocaram a Nike na lista final",
+          "why": "Por que {count, plural, one {# agente não colocou} many {# de agentes não colocaram} other {# agentes não colocaram}} a Nike na lista final",
+          "headline": "A Nike entrou na lista final em {own} de {all} decisões.",
+          "none": "A Nike não entrou na lista final em nenhuma de {all} decisões."
+        },
+        "tofu": {
+          "question": "Quantos agentes se lembram da Nike?",
+          "you": "se lembram da Nike",
+          "why": "Por que {count, plural, one {# agente não se lembra} many {# de agentes não se lembram} other {# agentes não se lembram}} da Nike",
+          "headline": "Lembraram da Nike em {own} de {all} decisões.",
+          "none": "Nenhum agente se lembrou da Nike em {all} decisões."
+        },
+        "outcomes": {
+          "own": "Escolheram a Nike"
+        },
+        "whyHelp": "Cada agente conta uma vez, pela maior diferença entre a Nike e a marca que ele preferiu.",
+        "reasons": {
+          "absent": "A resposta não citou a Nike",
+          "unseen": "Pararam de ler antes de chegar à Nike",
+          "must": "Falta algo indispensável na Nike: {need}",
+          "unsaid": "{need}: a resposta não diz isso sobre a Nike",
+          "unmet": "{need}: a resposta diz que a Nike não atende"
+        },
+        "views": {
+          "pages": "Páginas da Nike",
+          "personasHint": "Quem escolhe a Nike?"
+        },
+        "ownPage": "Página da Nike",
+        "pageNotUsed": "A página da Nike não foi usada",
+        "topicWhy": "Por que não a Nike?",
+        "topicWhyHelp": "Entre os agentes que não ficaram com a Nike, a parte de cada motivo principal.",
+        "personaWhy": "O que os impediu onde a Nike foi citada?",
+        "page": {
+          "title": "A página da Nike nas respostas",
+          "help": "O que as respostas dizem e deixam de fora é lido das respostas da IA. O que a página da Nike diz é lido dessa página.",
+          "notCited": "{platform} não citou nenhuma das páginas da Nike",
+          "said": "O que as respostas dizem da Nike",
+          "unmet": "Onde as respostas dizem que a Nike deixa a desejar",
+          "unsaid": "O que as respostas não dizem da Nike",
+          "notNamed": "As respostas não citam a Nike.",
+          "best": "Se as respostas dissessem que a Nike tem tudo isto e a IA a recomendasse",
+          "check": "O que falta está na página da Nike? Se não, adicione, desde que seja verdade.",
+          "read": "O que a página da Nike diz sobre isso"
+        }
+      },
+      "whatIf": {
+        "intro": "Marque o que as respostas da IA diriam da Nike.",
+        "options": {
+          "name": "As respostas citam a Nike",
+          "recommend": "A IA recomenda a Nike",
+          "first": "A Nike é citada primeiro",
+          "need": "As respostas dizem isto da Nike: {need}"
+        },
+        "price": {
+          "once": "As respostas informam o preço da Nike ({currency})",
+          "month": "As respostas informam o preço da Nike por mês ({currency})",
+          "year": "As respostas informam o preço da Nike por ano ({currency})"
+        },
+        "verdict": {
+          "none": "Isso não traria mais agentes para a Nike."
+        },
+        "honest": "Marque só o que é verdade sobre a Nike. Isto mostra o que mudaria se as respostas dissessem isso, não que elas vão dizer."
+      },
+      "path": {
+        "whyNot": "Por que não a Nike? {reason}",
+        "mofu": {
+          "kept": "Colocaram a Nike na lista final"
+        },
+        "tofu": {
+          "kept": "Lembram da Nike"
+        }
+      },
+      "prompts": {
+        "missed": "O que a Nike perde",
+        "missedHint": "Um concorrente está lá, a Nike não"
+      },
+      "jobs": {
+        "help": "Na ordem do efeito provável na simulação. O efeito só vale se as respostas trouxerem isso e a IA recomendar a Nike. Não podemos prometer.",
+        "unsaid": "As respostas não dizem isto sobre a Nike: {needs}",
+        "unmet": "Segundo as respostas, a Nike deixa a desejar em: {needs}",
+        "noPage": "As respostas não usam nenhuma página da Nike aqui. Verifique a que melhor combina com este prompt.",
+        "page": {
+          "no": "Segundo esta página, a Nike não tem isto: {needs}."
+        },
+        "articleHelp": "Para prompts que não citam a Nike e aos quais nenhuma página da Nike se encaixa. Um artigo por tópico.",
+        "siteHelp": "Sites que as respostas da IA usaram como fonte nos últimos 30 dias, em prompts que não citam a Nike.",
+        "looked": "Para artigos e sites, olhamos {count, plural, one {o # prompt} other {os # prompts}} em que a Nike falta em mais plataformas de IA. {left, plural, one {Mais # prompt não cita} other {Mais # prompts não citam}} a Nike."
+      },
+      "answerPath": {
+        "lead": {
+          "absent": "{platforms} não {count, plural, one {cita} other {citam}} a Nike aqui.",
+          "passing": "{platforms} só {count, plural, one {menciona} other {mencionam}} a Nike de passagem."
+        },
+        "nothing": "Todas as plataformas de IA escolhidas dizem aqui mais do que o nome da Nike.",
+        "card": {
+          "questionsPresent": "{count, plural, one {# pergunta} other {# perguntas}}. {tracked} monitoradas, e a Nike aparece nas respostas de {present}.",
+          "searches": "Pesquisas da IA que não achamos nas páginas da Nike"
+        },
+        "questions": {
+          "present": "A Nike aparece: {present} de {total}",
+          "absent": "A Nike não aparece"
+        },
+        "reason": {
+          "pageCited": "A IA já usa uma página da Nike aqui. Não sabemos se {count, plural, one {# das pesquisas dela está} other {# das pesquisas dela estão}} nessa página.",
+          "pageFits": "A Nike tem uma página que combina com este prompt. Não sabemos se {count, plural, one {# pesquisa da IA está} other {# pesquisas da IA estão}} nessa página.",
+          "article": "{count, plural, one {A # página que conhecemos do site da Nike não combina} other {Nenhuma das # páginas que conhecemos do site da Nike combina}} com este prompt."
+        },
+        "page": {
+          "none": "Não encontramos uma página da Nike que combine com este prompt."
+        },
+        "sources": {
+          "named": "A Nike é citada em {count} de {total}",
+          "unnamed": "Estas respostas não citam a Nike"
+        }
+      },
+      "journey": {
+        "present": "A Nike está em {count} de {total} respostas dos últimos 7 dias",
+        "planFew": "Aqui a Nike está em {present} de {total} respostas.",
+        "behindHere": "É aqui que a Nike está mais atrás",
+        "state": {
+          "absent": "A Nike não está lá"
+        },
+        "lead": {
+          "help": "Respostas dos últimos 7 dias nas plataformas monitoradas. A Nike está presente quando uma resposta cita seu nome ou seu site. Forte: em metade das respostas ou mais. Pouco: em menos. A etapa em que ela está mais atrás é aquela em que um concorrente tem a maior vantagem sobre a Nike em menções.",
+          "strong": "Perguntas com respostas vistas: {count}. A Nike é forte em {strong}.",
+          "noneStrong": "Perguntas com respostas vistas: {count}. A Nike não é forte em nenhuma.",
+          "few": "Perguntas em que a Nike aparece pouco: {count}.",
+          "absent": "Perguntas em que a Nike não aparece: {count}.",
+          "behind": "A Nike está mais atrás em “{step}”. Lá, o mais citado é {rival}.",
+          "notBehind": "A Nike não está atrás em nenhuma etapa com respostas suficientes.",
+          "tooFew": "Há poucas respostas para dizer em qual etapa a Nike está atrás."
+        },
+        "agents": {
+          "tofu": "{count} de 100 agentes se lembraram da Nike",
+          "mofu": "{count} de 100 agentes colocaram a Nike na lista final",
+          "bofu": "{count} de 100 agentes escolheram a Nike"
+        },
+        "averages": {
+          "title": "Eles escolheriam a Nike?"
+        },
+        "panel": {
+          "visibility": "Visibilidade da Nike",
+          "how": "Como a Nike pode aparecer?",
+          "howHelp": "Veja o que a IA pesquisou, o que falta nas páginas da Nike e o próximo passo.",
+          "strong": "A Nike é forte aqui. Mantenha atualizado o que a página dela diz."
+        }
+      }
     }
   },
   "citations": {

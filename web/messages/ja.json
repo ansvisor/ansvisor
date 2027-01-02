@@ -25769,6 +25769,185 @@
         "winter": "冬用のランニングシューズを教えて",
         "heavy": "体重が重くて膝が痛い人向けのランニングシューズ"
       }
+    },
+    "example": {
+      "standing": {
+        "missedSome": "{total}のAIプラットフォームのうち{count}で、Nikeではなく競合他社だけが挙げられています",
+        "missedAll": "Nikeではなく競合他社だけが挙げられています",
+        "named": "回答にNikeの名前が挙がっています",
+        "namedSome": "一部のプラットフォームでNikeの名前が挙がっています",
+        "nobody": "Nikeも競合他社も挙げられていません"
+      },
+      "filters": {
+        "opportunity": "Nikeの現在の状況",
+        "missed": "Nikeではなく競合他社だけが挙げられている",
+        "named": "Nikeの名前が挙がっている"
+      },
+      "basis": {
+        "average": {
+          "bofu": "パーセントは、Nikeを選んだエージェントの平均です。",
+          "mofu": "パーセントは、Nikeを候補に残したエージェントの平均です。",
+          "tofu": "パーセントは、Nikeを覚えているエージェントの平均です。"
+        }
+      },
+      "results": {
+        "you": "Nike",
+        "bofu": {
+          "question": "何割のエージェントがNikeを選びましたか？",
+          "you": "がNikeを選びました",
+          "why": "{count, plural, other {#人のエージェント}}がNikeを選ばなかった理由",
+          "headline": "{all}回の判断のうち{own}回でNikeが選ばれました。",
+          "none": "{all}回の判断のうち、Nikeが選ばれたことは一度もありません。"
+        },
+        "mofu": {
+          "question": "何割のエージェントがNikeを最終候補に入れましたか？",
+          "you": "がNikeを最終候補に入れました",
+          "why": "{count, plural, other {#人のエージェント}}がNikeを最終候補に入れなかった理由",
+          "headline": "{all}回の判断のうち{own}回でNikeが最終候補に入りました。",
+          "none": "{all}回の判断のうち、Nikeが最終候補に入ったことは一度もありません。"
+        },
+        "tofu": {
+          "question": "何割のエージェントがNikeを覚えていますか？",
+          "you": "がNikeを覚えています",
+          "why": "{count, plural, other {#人のエージェント}}がNikeを覚えていない理由",
+          "headline": "{all}回の判断のうち{own}回でNikeが記憶に残りました。",
+          "none": "{all}回の判断のうち、Nikeが記憶に残ったことは一度もありません。"
+        },
+        "outcomes": {
+          "own": "Nikeを選んだ"
+        },
+        "whyHelp": "エージェントは1人1回だけ数え、好んだブランドとNikeとの最も大きな差を理由とします。",
+        "reasons": {
+          "absent": "回答にNikeの名前がなかった",
+          "unseen": "Nikeの名前が出る前に読むのをやめた",
+          "must": "Nikeが欠かせない条件を満たしていない：{need}",
+          "unsaid": "{need}：回答にNikeについての記載がない",
+          "unmet": "{need}：回答ではNikeが満たしていないとされている"
+        },
+        "views": {
+          "pages": "Nikeのページ",
+          "personasHint": "Nikeは誰に選ばれている？"
+        },
+        "ownPage": "Nikeのページ",
+        "pageNotUsed": "Nikeのページは使われていません",
+        "topicWhy": "Nikeが選ばれなかった理由",
+        "topicWhyHelp": "Nikeを選ばなかったエージェントのうち、主な理由ごとの割合です。",
+        "personaWhy": "Nikeの名前が出ていたのに何が妨げた？",
+        "page": {
+          "title": "回答の中のNikeのページ",
+          "help": "回答が触れていること・いないことはAIの回答から、ページに書かれていることはNikeのページから読み取ったものです。",
+          "notCited": "{platform}はNikeのページを出典に挙げていません",
+          "said": "回答がNikeについて述べていること",
+          "unmet": "回答がNikeに不足だと述べていること",
+          "unsaid": "回答がNikeについて触れていないこと",
+          "notNamed": "回答にNikeの名前はありません。",
+          "best": "回答がNikeはこれらをすべて満たすと述べ、AIがNikeを勧めた場合",
+          "check": "触れられていないことは、Nikeのページにありますか？なければ、事実である場合に限り追加してください。",
+          "read": "これらについてNikeのページに書かれていること"
+        }
+      },
+      "whatIf": {
+        "intro": "AIの回答がNikeについて何と言うかをチェックしてください。",
+        "options": {
+          "name": "回答にNikeの名前が出る",
+          "recommend": "AIがNikeをすすめる",
+          "first": "最初にNikeの名前が出る",
+          "need": "回答がNikeについてこう言う：{need}"
+        },
+        "price": {
+          "once": "回答にNikeの価格が書かれている（{currency}）",
+          "month": "回答にNikeの月額が書かれている（{currency}）",
+          "year": "回答にNikeの年額が書かれている（{currency}）"
+        },
+        "verdict": {
+          "none": "これでNikeを選ぶエージェントが増えることはありません。"
+        },
+        "honest": "Nikeに当てはまることだけをチェックしてください。回答がそう言った場合の変化を示すもので、実際にそうなるという意味ではありません。"
+      },
+      "path": {
+        "whyNot": "なぜNikeではない？ {reason}",
+        "mofu": {
+          "kept": "Nikeを候補に入れた"
+        },
+        "tofu": {
+          "kept": "Nikeを覚えている"
+        }
+      },
+      "prompts": {
+        "missed": "Nikeが逃しているもの",
+        "missedHint": "競合他社はいるのに、Nikeがいない"
+      },
+      "jobs": {
+        "help": "シミュレーションで見込まれる効果の順です。効果があるのは、回答に取り上げられ、AIがNikeをすすめた場合だけです。お約束はできません。",
+        "unsaid": "回答がNikeについて触れていないこと：{needs}",
+        "unmet": "回答でNikeに不足とされていること：{needs}",
+        "noPage": "ここではNikeのページが回答に使われていません。このPromptに最も合うページを確認してください。",
+        "page": {
+          "no": "このページでは、Nikeにないとされていること：{needs}。"
+        },
+        "articleHelp": "Nikeに触れておらず、合うNikeのページもないPromptが対象です。トピックごとに記事は1本です。",
+        "siteHelp": "Nikeに触れていないPromptで、過去30日間にAIの回答が情報源にしたサイトです。",
+        "looked": "記事とサイトについては、Nikeが出てこないAIプラットフォームが多い順に{count, number}件のPromptを調べました。Nikeに触れていないPromptはほかに{left, number}件あります。"
+      },
+      "answerPath": {
+        "lead": {
+          "absent": "{platforms}の{count, plural, other {回答}}に、Nikeの名前は出てきません。",
+          "passing": "{platforms}の{count, plural, other {回答}}では、Nikeの名前は軽く触れられるだけです。"
+        },
+        "nothing": "選んだAIプラットフォームはどれも、Nikeの名前に触れる以上のことを伝えています。",
+        "card": {
+          "questionsPresent": "{count, plural, other {#件の質問}}。追跡中は{tracked}件、回答にNikeが出ているのは{present}件です。",
+          "searches": "Nikeのページで見つからなかったAIの検索"
+        },
+        "questions": {
+          "present": "Nikeが出ています：{total}件中{present}件",
+          "absent": "Nikeは出ていません"
+        },
+        "reason": {
+          "pageCited": "AIはここですでにNikeのページを使っています。AIの検索のうち{count, plural, other {#件}}は、このページにあるか分かっていません。",
+          "pageFits": "このPromptに合うNikeのページがあります。AIの検索のうち{count, plural, other {#件}}は、このページにあるか分かっていません。",
+          "article": "把握しているNikeのサイト内の{count, plural, other {#ページ}}に、このPromptに合うものはありません。"
+        },
+        "page": {
+          "none": "このPromptに合うNikeのページは見つかりませんでした。"
+        },
+        "sources": {
+          "named": "{total}件中{count}件にNikeの名前あり",
+          "unnamed": "これらの回答にNikeの名前なし"
+        }
+      },
+      "journey": {
+        "present": "過去7日間の回答{total}件のうち{count}件にNikeが出ています",
+        "planFew": "ここでは回答{total}件のうち{present}件にNikeが出ています。",
+        "behindHere": "Nikeはここで最も後れを取っています",
+        "state": {
+          "absent": "Nikeは出ていません"
+        },
+        "lead": {
+          "help": "追跡しているプラットフォームの過去7日間の回答です。回答がNikeの名前を挙げるか、Nikeのサイトを引用していれば「出ている」と数えます。「強い」は回答の半分以上、「少ない」はそれ未満です。最も後れているステップは、競合の名前がNikeより最も多く挙がるステップです。",
+          "strong": "回答を確認した質問{count}件のうち、Nikeは{strong}件で強い状態です。",
+          "noneStrong": "回答を確認した質問{count}件のうち、Nikeが強いものはありません。",
+          "few": "{count}件の質問ではNikeはあまり出ていません。",
+          "absent": "{count}件の質問ではNikeはまったく出ていません。",
+          "behind": "Nikeが最も後れているのは「{step}」のステップです。そこで最も名前が挙がるのは{rival}です。",
+          "notBehind": "十分な回答があるステップでは、Nikeはどこも後れていません。",
+          "tooFew": "Nikeがどのステップで後れているかを言うには、回答が少なすぎます。"
+        },
+        "agents": {
+          "tofu": "エージェント100人中{count}人がNikeを覚えています",
+          "mofu": "エージェント100人中{count}人がNikeを候補に残しました",
+          "bofu": "エージェント100人中{count}人がNikeを選びました"
+        },
+        "averages": {
+          "title": "Nikeは選ばれる？"
+        },
+        "panel": {
+          "visibility": "Nikeの見え方",
+          "how": "どうすればNikeが出られる？",
+          "howHelp": "AIが何を検索したか、Nikeのページに何が足りないか、次の一手を確認できます。",
+          "strong": "Nikeはここでは強い状態です。ページの情報を最新に保ってください。"
+        }
+      }
     }
   },
   "citations": {

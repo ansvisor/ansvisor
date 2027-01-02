@@ -25776,6 +25776,185 @@
         "winter": "Raad hardloopschoenen aan voor de winter",
         "heavy": "Hardloopschoenen voor een zware loper met kniepijn"
       }
+    },
+    "example": {
+      "standing": {
+        "missedSome": "Op {count} van {total} AI-platforms wordt een concurrent genoemd en Nike niet",
+        "missedAll": "Een concurrent wordt genoemd en Nike niet",
+        "named": "Nike wordt genoemd in de antwoorden",
+        "namedSome": "Nike wordt op sommige platforms genoemd",
+        "nobody": "Noch Nike, noch een concurrent wordt genoemd"
+      },
+      "filters": {
+        "opportunity": "Waar Nike staat",
+        "missed": "Concurrent genoemd, Nike niet",
+        "named": "Nike wordt genoemd"
+      },
+      "basis": {
+        "average": {
+          "bofu": "Het percentage is het gemiddelde van de agenten die Nike kozen.",
+          "mofu": "Het percentage is het gemiddelde van de agenten die Nike op hun shortlist zetten.",
+          "tofu": "Het percentage is het gemiddelde van de agenten die zich Nike herinneren."
+        }
+      },
+      "results": {
+        "you": "Nike",
+        "bofu": {
+          "question": "Hoeveel agents kozen Nike?",
+          "you": "kozen Nike",
+          "why": "Waarom {count, plural, one {# agent Nike niet koos} other {# agents Nike niet kozen}}",
+          "headline": "Nike werd gekozen in {own} van {all} beslissingen.",
+          "none": "Geen enkele agent koos Nike in {all} beslissingen."
+        },
+        "mofu": {
+          "question": "Hoeveel agents zetten Nike op hun shortlist?",
+          "you": "zetten Nike op hun shortlist",
+          "why": "Waarom {count, plural, one {# agent Nike niet op de shortlist zette} other {# agents Nike niet op hun shortlist zetten}}",
+          "headline": "Nike kwam op de shortlist in {own} van {all} beslissingen.",
+          "none": "Nike kwam in {all} beslissingen nooit op de shortlist."
+        },
+        "tofu": {
+          "question": "Hoeveel agents onthouden Nike?",
+          "you": "onthouden Nike",
+          "why": "Waarom {count, plural, one {# agent Nike niet onthoudt} other {# agents Nike niet onthouden}}",
+          "headline": "Nike werd onthouden in {own} van {all} beslissingen.",
+          "none": "Geen enkele agent onthield Nike in {all} beslissingen."
+        },
+        "outcomes": {
+          "own": "Kozen Nike"
+        },
+        "whyHelp": "Elke agent telt één keer, bij het grootste verschil tussen Nike en het merk dat de voorkeur kreeg.",
+        "reasons": {
+          "absent": "Het antwoord noemde Nike niet",
+          "unseen": "Ze stopten met lezen vóór Nike",
+          "must": "Nike mist iets onmisbaars: {need}",
+          "unsaid": "{need}: het antwoord zegt dit niet over Nike",
+          "unmet": "{need}: volgens het antwoord voldoet Nike niet"
+        },
+        "views": {
+          "pages": "Pagina’s van Nike",
+          "personasHint": "Wie kiest Nike?"
+        },
+        "ownPage": "Pagina van Nike",
+        "pageNotUsed": "De pagina van Nike is niet gebruikt",
+        "topicWhy": "Waarom niet Nike?",
+        "topicWhyHelp": "Het aandeel van elke hoofdreden bij de agents die niet bij Nike uitkwamen.",
+        "personaWhy": "Wat hield ze tegen waar Nike werd genoemd?",
+        "page": {
+          "title": "De pagina van Nike in de antwoorden",
+          "help": "Wat de antwoorden zeggen en weglaten is gelezen uit de AI-antwoorden. Wat de pagina van Nike zegt is gelezen van die pagina.",
+          "notCited": "{platform} noemde geen van de pagina’s van Nike als bron",
+          "said": "Wat de antwoorden over Nike zeggen",
+          "unmet": "Waar Nike volgens de antwoorden tekortschiet",
+          "unsaid": "Wat de antwoorden over Nike weglaten",
+          "notNamed": "De antwoorden noemen Nike niet.",
+          "best": "Als de antwoorden zeiden dat Nike dit allemaal heeft en de AI Nike aanraadde",
+          "check": "Staat wat ontbreekt op de pagina van Nike? Zo niet, voeg het toe, mits het klopt.",
+          "read": "Wat de pagina van Nike hierover zegt"
+        }
+      },
+      "whatIf": {
+        "intro": "Vink aan wat de AI-antwoorden over Nike zouden zeggen.",
+        "options": {
+          "name": "De antwoorden noemen Nike",
+          "recommend": "De AI beveelt Nike aan",
+          "first": "Nike wordt als eerste genoemd",
+          "need": "De antwoorden zeggen dit over Nike: {need}"
+        },
+        "price": {
+          "once": "De antwoorden noemen de prijs van Nike ({currency})",
+          "month": "De antwoorden noemen de prijs van Nike per maand ({currency})",
+          "year": "De antwoorden noemen de prijs van Nike per jaar ({currency})"
+        },
+        "verdict": {
+          "none": "Dit zou Nike niet meer agents opleveren."
+        },
+        "honest": "Vink alleen aan wat klopt voor Nike. Dit toont wat er zou veranderen als de antwoorden het zeiden, niet dat ze dat gaan doen."
+      },
+      "path": {
+        "whyNot": "Waarom Nike niet? {reason}",
+        "mofu": {
+          "kept": "Zetten Nike op hun shortlist"
+        },
+        "tofu": {
+          "kept": "Onthouden Nike"
+        }
+      },
+      "prompts": {
+        "missed": "Wat Nike mist",
+        "missedHint": "Een concurrent staat erin, Nike niet"
+      },
+      "jobs": {
+        "help": "Op volgorde van het waarschijnlijke effect in de simulatie. Het effect geldt alleen als de antwoorden dit overnemen en de AI Nike aanbeveelt. Dat kunnen we niet beloven.",
+        "unsaid": "Dit zeggen de antwoorden niet over Nike: {needs}",
+        "unmet": "Volgens de antwoorden schiet Nike tekort op: {needs}",
+        "noPage": "De antwoorden gebruiken hier geen pagina van Nike. Controleer de pagina die het best bij deze prompt past.",
+        "page": {
+          "no": "Volgens deze pagina heeft Nike dit niet: {needs}."
+        },
+        "articleHelp": "Voor prompts die Nike niet noemen en waar geen pagina van Nike bij past. Eén artikel per onderwerp.",
+        "siteHelp": "Sites die AI-antwoorden de laatste 30 dagen als bron gebruikten, bij prompts die Nike niet noemen.",
+        "looked": "Voor artikelen en sites bekeken we {count, plural, one {de # prompt} other {de # prompts}} waarin Nike op de meeste AI-platforms ontbreekt. Nog {left, plural, one {# prompt noemt} other {# prompts noemen}} Nike niet."
+      },
+      "answerPath": {
+        "lead": {
+          "absent": "{platforms} {count, plural, one {noemt} other {noemen}} Nike hier niet.",
+          "passing": "{platforms} {count, plural, one {noemt} other {noemen}} Nike alleen terloops."
+        },
+        "nothing": "Elk gekozen AI-platform zegt hier meer dan alleen de naam van Nike.",
+        "card": {
+          "questionsPresent": "{count, plural, one {# vraag} other {# vragen}}. Gevolgd: {tracked}. Nike staat bij {present} in de antwoorden.",
+          "searches": "Zoekopdrachten van AI die niet op de pagina’s van Nike staan"
+        },
+        "questions": {
+          "present": "Nike staat erin: {present} van {total}",
+          "absent": "Nike staat er niet in"
+        },
+        "reason": {
+          "pageCited": "AI gebruikt hier al een pagina van Nike. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} weten we niet of die erop staat.",
+          "pageFits": "Nike heeft een pagina die bij deze Prompt past. Van {count, plural, one {# zoekopdracht} other {# zoekopdrachten}} van AI weten we niet of die erop staat.",
+          "article": "Van {count, plural, one {de # pagina} other {de # pagina’s}} die we van de site van Nike kennen, past er geen bij deze Prompt."
+        },
+        "page": {
+          "none": "We vonden geen pagina van Nike die bij deze Prompt past."
+        },
+        "sources": {
+          "named": "Nike wordt genoemd in {count} van {total}",
+          "unnamed": "Deze antwoorden noemen Nike niet"
+        }
+      },
+      "journey": {
+        "present": "Nike staat in {count} van {total} antwoorden van de afgelopen 7 dagen",
+        "planFew": "Nike staat hier in {present} van {total} antwoorden.",
+        "behindHere": "Hier loopt Nike het meest achter",
+        "state": {
+          "absent": "Nike staat er niet in"
+        },
+        "lead": {
+          "help": "Antwoorden van de afgelopen 7 dagen op de gevolgde platforms. Nike staat erin als een antwoord Nike noemt of de site van Nike citeert. Sterk: in minstens de helft van de antwoorden. Weinig: in minder. Nike loopt het meest achter in de stap waar een concurrent de grootste voorsprong in vermeldingen heeft.",
+          "strong": "Vragen waarvan we antwoorden zagen: {count}. In {strong} daarvan staat Nike sterk.",
+          "noneStrong": "Vragen waarvan we antwoorden zagen: {count}. In geen daarvan staat Nike sterk.",
+          "few": "Vragen waarin Nike weinig voorkomt: {count}.",
+          "absent": "Vragen waarin Nike ontbreekt: {count}.",
+          "behind": "Nike loopt het meest achter bij ‘{step}’. Daar wordt {rival} het vaakst genoemd.",
+          "notBehind": "Nike loopt in geen enkele stap met genoeg antwoorden achter.",
+          "tooFew": "Er zijn te weinig antwoorden om te zeggen in welke stap Nike achterloopt."
+        },
+        "agents": {
+          "tofu": "{count} van de 100 agents onthielden Nike",
+          "mofu": "{count} van de 100 agents zetten Nike op hun shortlist",
+          "bofu": "{count} van de 100 agents kozen Nike"
+        },
+        "averages": {
+          "title": "Zouden ze Nike kiezen?"
+        },
+        "panel": {
+          "visibility": "Zichtbaarheid van Nike",
+          "how": "Hoe komt Nike erin?",
+          "howHelp": "Zie waar AI naar zocht, wat de pagina’s van Nike missen en wat de volgende stap is.",
+          "strong": "Nike staat hier sterk. Houd de informatie op de pagina van Nike actueel."
+        }
+      }
     }
   },
   "citations": {

@@ -6,6 +6,7 @@ import { simulationAgentsEnabled, simulationEnabled, simulationShown } from '@/l
 import { simulationClosed } from '@/lib/simulation/read-access';
 import { readPackOffer } from '@/lib/billing/simulation-packs';
 import { ClosedView } from './_closed';
+import { ExampleWords } from './_example-words';
 import { PackOfferProvider } from './_packs';
 import { SimulationSides } from './_sides';
 import { SimulationView } from './_view';
@@ -34,7 +35,9 @@ export default async function SimulationPage({
   if (closed === 'not_open' && EARLY_ACCESS)
     return (
       <EarlyAccess area="simulation_access" asked={await askedForAccess('simulation_access')}>
-        <SimulationView />
+        <ExampleWords>
+          <SimulationView />
+        </ExampleWords>
       </EarlyAccess>
     );
   if (closed) return <ClosedView why={closed} />;

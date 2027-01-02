@@ -2,9 +2,19 @@
 
 import { useEffect, useId, useState, useTransition } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import {
+  ArrowRight,
+  AtSign,
+  BadgeCheck,
+  Tag,
+  ThumbsUp,
+  Trophy,
+  type LucideIcon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { GOLD_SELECTED } from '@/components/ui/selected';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import {
@@ -14,6 +24,7 @@ import {
 } from '@/lib/actions/simulation';
 import {
   OUTCOMES,
+  type Outcome,
   type PredictionDetail,
   type ResultStage,
   type SavedTry,
@@ -27,7 +38,8 @@ import {
 } from '@/lib/simulation/what-if';
 import { changeText } from '@/lib/simulation/words';
 import { cn } from '@/lib/utils';
-import { ResultCard, usePercent } from './_result-parts';
+import { HundredAgents } from './_hundred';
+import { ResultCard, usePercent, WHO_COLORS } from './_result-parts';
 
 /** Typing a price asks once, not at every digit. */
 const TYPING_MS = 500;
@@ -43,6 +55,53 @@ export interface WhatIfDraft {
   text: string;
 }
 export const NO_DRAFT: WhatIfDraft = { on: [], text: '' };
+
+const ICONS: Record<string, LucideIcon> = { name: AtSign, recommend: ThumbsUp, first: Trophy };
+/** A change's own picture, gold once it is ticked. */
+function ChangeIcon({ id, on }: { id: WhatIfId | 'price'; on: boolean }) {
+  const Icon = id === 'price' ? Tag : (ICONS[id] ?? BadgeCheck);
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors',
+        on ? 'bg-gold text-stone-950' : 'bg-muted text-muted-foreground',
+      )}
+    >
+      <Icon className="size-4" />
+    </span>
+  );
+}
+
+/** What each outcome is drawn in: the brand green, a competitor red, the rest in greys. */
+const OUTCOME_COLORS: Record<Outcome, string> = {
+  own: WHO_COLORS.own,
+  rival: WHO_COLORS.rivals[1],
+  asked: 'bg-stone-400 dark:bg-stone-500',
+  kept_looking: 'bg-stone-300 dark:bg-stone-600',
+  nobody: 'bg-stone-200 dark:bg-stone-700',
+};
+
+/** One side's outcomes as one whole. */
+function OutcomeBar({ title, side }: { title: string; side: WhatIfSide }) {
+  return (
+    <div className="space-y-1">
+      <p className="text-[13px] text-muted-foreground">{title}</p>
+      <div aria-hidden className="flex h-5 gap-px overflow-hidden rounded-md bg-muted">
+        {OUTCOMES.map((id) => (
+          <span
+            key={id}
+            className={cn(
+              'transition-[width] duration-300 motion-reduce:transition-none',
+              OUTCOME_COLORS[id],
+            )}
+            style={{ width: `${side.outcomes[id] ?? 0}%` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** One side of the comparison: how many customers, and the likely range. */
 function Side({ title, side, stage }: { title: string; side: WhatIfSide; stage: ResultStage }) {
@@ -80,23 +139,32 @@ function Compared({
         <Side title={t('now')} side={before} stage={stage} />
         <Side title={t('then')} side={after} stage={stage} />
       </div>
+      <HundredAgents share={before.share} after={after.share} />
       <p className="font-medium">{t(`verdict.${verdictOf(before, after)}`)}</p>
       {stage === 'bofu' && (
-        <ul className="space-y-1">
-          {OUTCOMES.map((id) => (
-            <li key={id} className="flex items-baseline justify-between gap-4">
-              <span className="min-w-0 break-words text-muted-foreground">
-                {tResults(`outcomes.${id}`)}
-              </span>
-              <span className="shrink-0 tabular-nums">
-                {t('fromTo', {
-                  from: percent(before.outcomes[id] ?? 0),
-                  to: percent(after.outcomes[id] ?? 0),
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <OutcomeBar title={t('now')} side={before} />
+          <OutcomeBar title={t('then')} side={after} />
+          <ul className="space-y-1">
+            {OUTCOMES.map((id) => (
+              <li key={id} className="flex items-baseline justify-between gap-4">
+                <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                  <span
+                    aria-hidden
+                    className={cn('size-3 shrink-0 rounded-sm', OUTCOME_COLORS[id])}
+                  />
+                  <span className="min-w-0 break-words">{tResults(`outcomes.${id}`)}</span>
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  {t('fromTo', {
+                    from: percent(before.outcomes[id] ?? 0),
+                    to: percent(after.outcomes[id] ?? 0),
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
@@ -216,14 +284,24 @@ export function WhatIfCard({
       <div className="@container space-y-5">
         {pair && !pair.on.every((id) => on.includes(id)) && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-muted px-3 py-2">
+            <span className="flex gap-1">
+              {pair.on.map((id) => (
+                <ChangeIcon key={id} id={id} on />
+              ))}
+            </span>
             <p className="min-w-0 flex-[1_1_16rem]">
               <span className="block text-[13px] text-muted-foreground">{t('pair')}</span>
               <span className="block font-medium break-words">
                 <bdi>{pair.on.map((id) => changeText(tAll, id, detail.needs)).join(' + ')}</bdi>
               </span>
             </p>
-            <p className="font-semibold tabular-nums">
+            <p className="sr-only">
               {t('fromTo', { from: percent(detail.share), to: percent(pair.share) })}
+            </p>
+            <p aria-hidden className="flex items-center gap-2 text-lg font-semibold tabular-nums">
+              <span className="text-muted-foreground">{percent(detail.share)}</span>
+              <ArrowRight aria-hidden className="size-4 text-muted-foreground rtl:rotate-180" />
+              <span className="text-emerald-700 dark:text-emerald-400">{percent(pair.share)}</span>
             </p>
             <Button
               variant="outline"
@@ -238,17 +316,36 @@ export function WhatIfCard({
         <div className="grid gap-5 @2xl:grid-cols-2">
           <div className="space-y-3">
             <p className="text-muted-foreground">{t('intro')}</p>
-            <ul className="divide-y">
+            <ul className="space-y-2">
               {options.map((option) => (
                 <li key={option.id}>
-                  <label className="flex cursor-pointer items-center gap-3 py-2.5">
+                  <label
+                    className={cn(
+                      'flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-colors',
+                      on.includes(option.id)
+                        ? cn('border-transparent', GOLD_SELECTED)
+                        : 'hover:bg-muted/50',
+                    )}
+                  >
                     <Checkbox
                       data-card-image="keep"
                       checked={on.includes(option.id)}
                       onCheckedChange={() => toggle(option.id)}
                     />
-                    <span className="min-w-0 flex-1 break-words">
-                      <bdi>{changeText(tAll, option.id, detail.needs)}</bdi>
+                    <ChangeIcon id={option.id} on={on.includes(option.id)} />
+                    <span className="min-w-0 flex-1 space-y-1.5 break-words">
+                      <bdi className="block">{changeText(tAll, option.id, detail.needs)}</bdi>
+                      <span
+                        aria-hidden
+                        className="block h-1.5 overflow-hidden rounded-full bg-muted-foreground/15"
+                      >
+                        <span
+                          className="block h-full rounded-full bg-emerald-600 dark:bg-emerald-500"
+                          style={{
+                            width: `${alone ? (100 * Math.max(0, option.effect)) / alone : 0}%`,
+                          }}
+                        />
+                      </span>
                     </span>
                     <span
                       className={cn(
@@ -262,7 +359,8 @@ export function WhatIfCard({
                 </li>
               ))}
               {priced && (
-                <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5">
+                <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border p-2.5">
+                  <ChangeIcon id="price" on={price !== null} />
                   <label htmlFor={priceId} className="min-w-0 flex-[1_1_9rem]">
                     {t(`price.${priced.period ?? 'once'}`, { currency: priced.currency! })}
                   </label>
@@ -330,6 +428,7 @@ export function WhatIfCard({
               shown && (
                 <>
                   <Side title={t('now')} side={shown.before} stage={detail.stage} />
+                  <HundredAgents share={shown.before.share} />
                   <p className="text-muted-foreground">
                     {t(options.length > 1 && alone < 3 ? 'tryTogether' : 'pick')}
                   </p>

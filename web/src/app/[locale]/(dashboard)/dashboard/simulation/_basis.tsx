@@ -100,9 +100,9 @@ export function BasisCard({
         {groups.map(({ asked, prompts, share }) => (
           <li
             key={String(asked)}
-            className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3 first:pt-0 last:pb-0"
           >
-            <span className="min-w-0">
+            <span className="min-w-0 flex-[1_1_16rem]">
               <span className="flex items-baseline gap-2 font-medium">
                 <Dot asked={asked} />
                 <span className="min-w-0 break-words">
@@ -113,7 +113,20 @@ export function BasisCard({
                 {t(asked ? 'basis.askedNote' : 'basis.guessNote')}
               </span>
             </span>
-            <span className="shrink-0 text-lg font-semibold tabular-nums">{percent(share)}</span>
+            <span className="flex flex-[1_1_14rem] items-center gap-3">
+              <span aria-hidden className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
+                <span
+                  className={cn(
+                    'block h-full rounded-full',
+                    asked ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-muted-foreground/40',
+                  )}
+                  style={{ width: `${Math.min(100, share)}%` }}
+                />
+              </span>
+              <span className="w-12 shrink-0 text-end text-lg font-semibold tabular-nums">
+                {percent(share)}
+              </span>
+            </span>
           </li>
         ))}
       </ul>
