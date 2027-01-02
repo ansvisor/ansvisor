@@ -7,6 +7,7 @@ import {
 } from '@/lib/actions/citations';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
 import { getBrandFilterOptions, getInsightsData } from '@/lib/actions/tracking';
+import { readCreatorList } from '@/lib/creators/list-read';
 import { getDateRange } from '@/lib/date-range';
 import { DEFAULT_MENTIONS_FILTERS, mentionsQuery } from '@/lib/mentions-filters';
 import { DEFAULT_MENTIONS_TABLE } from '@/lib/mentions-list';
@@ -21,8 +22,8 @@ import { forgetDataVersion, readDataVersion } from './version';
 
 /**
  * Pre-warming the Visibility result cache after a brand's tracking run, so
- * the first open of the Overview, Mentions and Citations after the run is a
- * cache hit too. The API server asks for it (/api/internal/visibility-prewarm)
+ * the first open of the Overview, Mentions, Citations and Influencers after
+ * the run is a cache hit too. The API server asks for it (/api/internal/visibility-prewarm)
  * once the run's stamp has refreshed its rollups, with that stamp as the
  * settle signal (settle-signal.ts).
  *
@@ -161,6 +162,11 @@ function prewarmViews(brandId: string, perception: boolean, now: number): View[]
   if (mentions && perception) {
     views.push(routeRead('mentionsPerception', [mentions], getMentionsPerception));
   }
+  // Influencers' counts go through a month of answers: the slowest first open of all.
+  views.push({
+    name: 'creators',
+    run: async () => readCreatorList(await dbClient(), brandId),
+  });
   for (const preset of PREWARM_OVERVIEW_PRESETS) if (preset !== '24h') views.push(overview(preset));
   return views;
 }

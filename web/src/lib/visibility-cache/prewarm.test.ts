@@ -96,6 +96,19 @@ vi.mock('@/lib/actions/citations', () => ({
   getOwnCitedPages: () => answer('ownCitedPages', { pages: [] }),
 }));
 
+vi.mock('@/lib/creators/list-read', async () => {
+  const { cachedVisibilityRead } = await import('@/lib/visibility-cache');
+  return {
+    readCreatorList: (_client: unknown, brandId: string) =>
+      cachedVisibilityRead({
+        read: 'creatorStats',
+        brandId,
+        key: 'creators',
+        compute: () => answer('creators', { a: 1 }),
+      }),
+  };
+});
+
 const { prewarmVisibility, PREWARM_CITATIONS_DEFAULTS } = await import('./prewarm');
 const { cachedVisibilityRead } = await import('./index');
 const { CACHED_VISIBILITY_READS } = await import('./keys');
@@ -112,6 +125,7 @@ const ALL_VIEWS = [
   'citationGaps',
   'ownCitedPages',
   'mentionsPerception',
+  'creators',
   'insights:7d',
   'insights:30d',
   'insights:90d',

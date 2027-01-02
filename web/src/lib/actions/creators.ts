@@ -1,12 +1,10 @@
 'use server';
 
 import { z } from 'zod';
-import { brandInput, EDITORS, editableBrand, MISSING_TABLE, signedIn } from '@/lib/brand-marks';
-import { citedTitle } from '@/lib/citations/normalize';
+import { brandInput, EDITORS, editableBrand, signedIn } from '@/lib/brand-marks';
 import {
   channelOfKey,
   channelOfUrl,
-  CREATOR_DOMAINS,
   creatorChannelDomains,
   creatorChannelName,
   type CreatorChannelId,
@@ -17,9 +15,7 @@ import {
   CREATOR_STAGES,
   creatorTrend,
   groupCreators,
-  isBrandAccount,
   kindOfKey,
-  rankDay,
   RESULT_DAYS,
   shiftDay,
   splitChannels,
@@ -29,14 +25,25 @@ import {
   type CreatorGroup,
   type CreatorItem,
   type CreatorStage,
-  type CreatorUrlRow,
 } from '@/lib/creators/group';
+import {
+  citedRows,
+  FOLLOWED_MAX,
+  joins,
+  lastDay,
+  readCreatorList,
+  statsOf,
+  storedCreators,
+  today,
+  WINDOW_DAYS,
+  type Client,
+  type StatsRow,
+  type StoredCreator,
+} from '@/lib/creators/list-read';
 import { videoChannels } from '@/lib/creators/youtube-channels';
 import { isCloud } from '@/config/plans';
 import { choiceFor, choicesFromRows } from '@/lib/notification-preferences';
 import { assertWritable } from '@/lib/subscription-guard';
-import { dbClient } from '@/lib/supabase/scoped';
-import { cachedVisibilityRead } from '@/lib/visibility-cache';
 
 /**
  * Influencers (00838): the people and communities AI answers cite, read from
@@ -46,17 +53,11 @@ import { cachedVisibilityRead } from '@/lib/visibility-cache';
  * sends nothing to anybody: following, stages and notes are the team's own.
  */
 
-const WINDOW_DAYS = 30;
-/** The most cited creators the page lists. */
-const LIST_MAX = 300;
-const FOLLOWED_MAX = 500;
 /** Cited pieces and prompts a person's page lists. */
 const DETAIL_ITEMS = 50;
 const DETAIL_PROMPTS = 200;
 /** Published pieces compared at once. */
 const RESULTS_MAX = 12;
-
-type Client = Awaited<ReturnType<typeof signedIn>>['supabase'];
 
 export interface CreatorRow {
   key: string;
@@ -103,126 +104,6 @@ export interface CreatorsPage {
    * null where no such e-mail comes (the demo, a free trial).
    */
   monday: boolean | null;
-}
-
-interface StoredCreator {
-  creator_key: string;
-  channel: string;
-  label: string;
-  url: string;
-  followed: boolean;
-  stage: string;
-  live_on: string | null;
-  note: string;
-  joined_to: string | null;
-}
-
-interface StatsRow {
-  answers: number;
-  named: number;
-  prompts: number;
-  models: string[];
-  topic: string | null;
-  rivals: Record<string, number>;
-  prompt_list: Array<{
-    id: string;
-    text: string;
-    answers: number;
-    named: number;
-    models: string[];
-  }>;
-}
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-/** Days without an answer after which the window ends with the last one. */
-const QUIET_DAYS = 3;
-
-/** The day the window ends: today, or the last day with an answer for a brand whose tracking is off. */
-async function lastDay(supabase: Client, brandId: string): Promise<string> {
-  const now = today();
-  const { data } = await supabase
-    .from('citation_result_daily')
-    .select('day')
-    .eq('brand_id', brandId)
-    .order('day', { ascending: false })
-    .limit(1);
-  const last = data?.[0]?.day;
-  return last && last < shiftDay(now, -QUIET_DAYS) ? last : now;
-}
-
-async function storedCreators(supabase: Client, brandId: string): Promise<StoredCreator[]> {
-  const { data, error } = await supabase
-    .from('brand_creators')
-    .select('creator_key, channel, label, url, followed, stage, live_on, note, joined_to')
-    .eq('brand_id', brandId)
-    .order('creator_key', { ascending: true })
-    .limit(FOLLOWED_MAX * 2);
-  if (error) {
-    if (MISSING_TABLE.has(error.code)) return [];
-    throw new Error(error.message);
-  }
-  return data ?? [];
-}
-
-const joins = (stored: StoredCreator[]) =>
-  new Map(stored.flatMap((s) => (s.joined_to ? [[s.creator_key, s.joined_to] as const] : [])));
-
-async function citedRows(
-  supabase: Client,
-  brandId: string,
-  domains: string[],
-  from: string,
-  previousFrom: string,
-  day: string,
-): Promise<CreatorUrlRow[]> {
-  const { data, error } = await supabase.rpc('citation_creator_urls', {
-    p_brand_id: brandId,
-    p_day_from: from,
-    p_day_to: day,
-    p_previous_from: previousFrom,
-    p_rank_to: rankDay(day),
-    p_domains: domains,
-  });
-  // Before 00838 there is nobody to list.
-  if (error?.code === 'PGRST202') return [];
-  if (error) throw new Error(error.message);
-  return ((data ?? []) as unknown as CreatorUrlRow[]).map((row) => ({
-    ...row,
-    title: citedTitle(row.url, row.title),
-  }));
-}
-
-async function statsOf(
-  supabase: Client,
-  brandId: string,
-  groups: Record<string, number[]>,
-  from: string,
-  /** The first day left out. */
-  to: string,
-  withPrompts: boolean,
-): Promise<Record<string, StatsRow>> {
-  if (Object.keys(groups).length === 0) return {};
-  const { data, error } = await supabase.rpc('citation_creator_stats', {
-    p_brand_id: brandId,
-    p_date_from: `${from}T00:00:00Z`,
-    p_date_to: `${to}T00:00:00Z`,
-    p_groups: groups,
-    p_with_prompts: withPrompts,
-  });
-  if (error) throw new Error(error.message);
-  return (data ?? {}) as unknown as Record<string, StatsRow>;
-}
-
-async function brandNames(supabase: Client, brandId: string) {
-  const [{ data: brand }, { data: rivals }] = await Promise.all([
-    supabase.from('brands').select('name, aliases').eq('id', brandId).maybeSingle(),
-    supabase.from('competitors').select('id, name').eq('brand_id', brandId),
-  ]);
-  return {
-    own: [brand?.name ?? '', ...(brand?.aliases ?? [])].filter(Boolean),
-    rivals: new Map((rivals ?? []).map((r) => [r.id as string, (r.name ?? '').trim()])),
-  };
 }
 
 const stageOf = (value: string): CreatorStage =>
@@ -274,64 +155,8 @@ async function mondayChoice(
 export async function getCreators(brandId: string): Promise<CreatorsPage> {
   const id = brandInput.parse(brandId);
   const { supabase, role, organizationId } = await signedIn();
-  const day = await lastDay(supabase, id);
-  const from = shiftDay(day, 1 - WINDOW_DAYS);
-  const [rows, stored, names, monday] = await Promise.all([
-    // The two counts go through the answers of 60 days, which move once a
-    // night: kept until they do, like the Visibility pages' (its module says
-    // how the brand's access is checked first).
-    cachedVisibilityRead({
-      read: 'creatorUrls',
-      brandId: id,
-      key: [CREATOR_DOMAINS, day],
-      compute: async () =>
-        citedRows(
-          (await dbClient()) as Client,
-          id,
-          CREATOR_DOMAINS,
-          from,
-          shiftDay(from, -WINDOW_DAYS),
-          day,
-        ),
-      storable: (read) => read.length > 0,
-    }),
-    storedCreators(supabase, id),
-    brandNames(supabase, id),
-    mondayChoice(supabase, id, organizationId),
-  ]);
-  const { videos, waiting } = await videoChannels(
-    rows.filter((row) => row.answers > 0).map((row) => row.url),
-    { ask: true },
-  );
-
-  const byKey = new Map(stored.map((s) => [s.creator_key, s]));
-  const accounts = [...names.own, ...names.rivals.values()];
-  const groups = groupCreators(rows, videos, joins(stored)).filter(
-    (g) => byKey.get(g.key)?.followed || !isBrandAccount(g, accounts),
-  );
-  const listed = groups.filter(
-    (g, i) => (i < LIST_MAX && g.answers > 0) || byKey.get(g.key)?.followed,
-  );
-
-  // A platform's own count, each answer once however many of its people it cites.
-  const perChannel = new Map<CreatorChannelId, { ids: number[]; ranked: number }>();
-  for (const g of groups) {
-    const entry = perChannel.get(g.channel) ?? { ids: [], ranked: 0 };
-    entry.ids.push(...g.urlIds);
-    entry.ranked += g.ranked;
-    perChannel.set(g.channel, entry);
-  }
-  const counted = Object.fromEntries([
-    ...listed.map((g) => [g.key, g.urlIds] as const),
-    ...[...perChannel].map(([channel, { ids }]) => [`=${channel}`, ids] as const),
-  ]);
-  const stats = await cachedVisibilityRead({
-    read: 'creatorStats',
-    brandId: id,
-    key: [counted, day],
-    compute: async () =>
-      statsOf((await dbClient()) as Client, id, counted, from, shiftDay(day, 1), false),
-  });
+  const [{ rows, stored, names, waiting, byKey, listed, perChannel, stats }, monday] =
+    await Promise.all([readCreatorList(supabase, id), mondayChoice(supabase, id, organizationId)]);
 
   const hasHistory = rows.some((row) => Number(row.previous) > 0);
   const row = (g: CreatorGroup): CreatorRow => {
