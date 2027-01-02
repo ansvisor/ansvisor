@@ -81,9 +81,9 @@ it('takes a wish to try an area, for managers and only while it is in early acce
   expect(requestPurchase).not.toHaveBeenCalled();
 
   requestAccess.mockClear();
-  // Ads' needs no simulation, and ends once Ads is on.
+  // Neither needs simulations switched on; Ads' ends once Ads is on.
   vi.stubEnv('SIMULATION_ENABLED', '');
-  expect((await ask('simulation_access'))[0]).toBe(404);
+  expect((await ask('simulation_access'))[0]).toBe(201);
   expect((await ask('ads_access'))[0]).toBe(201);
   vi.stubEnv('ADS_ENABLED', 'true');
   expect((await ask('ads_access'))[0]).toBe(404);

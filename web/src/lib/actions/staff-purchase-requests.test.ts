@@ -28,6 +28,7 @@ const signIn = (email: string) =>
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv('STAFF_EMAILS', 'staff@ansvisor.com');
+  vi.stubEnv('SIMULATION_ENABLED', 'true');
   signIn('staff@ansvisor.com');
   eq.mockResolvedValue({ error: null });
   update.mockReturnValue({ eq });
@@ -87,6 +88,11 @@ describe('giveSimulationAccess', () => {
     expect(await giveSimulationAccess('r1')).toEqual({ ok: false });
     expect(update).not.toHaveBeenCalled();
     expect(mail).not.toHaveBeenCalled();
+  });
+
+  it('gives nothing and writes to nobody while simulations are off', async () => {
+    vi.stubEnv('SIMULATION_ENABLED', '');
+    expect(await giveSimulationAccess('r1')).toEqual({ ok: false });
   });
 });
 

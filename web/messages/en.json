@@ -39244,6 +39244,7 @@
       }
     },
     "giveAccess": "Give access",
+    "giveLater": "Access can be given once simulations are switched on.",
     "gave": "Access is open. {email} got an e-mail.",
     "gaveNoMail": "Access is open, but the e-mail may not have gone out. Write to {email} yourself.",
     "plan": "{plan} plan",

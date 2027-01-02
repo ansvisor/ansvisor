@@ -25,6 +25,7 @@ vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ refresh }),
 }));
 const { RequestsView } = await import('./_requests');
+const { MenuAccessProvider } = await import('@/components/providers/menu-access-provider');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -54,11 +55,14 @@ const show = (
   recipients = ['support@ansvisor.com'],
   done = false,
   waiting = 0,
+  simulation = true,
 ) =>
   act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <RequestsView done={done} requests={requests} recipients={recipients} waiting={waiting} />
+        <MenuAccessProvider hidden={[]} canManageMenus={false} simulation={simulation}>
+          <RequestsView done={done} requests={requests} recipients={recipients} waiting={waiting} />
+        </MenuAccessProvider>
       </NextIntlClientProvider>,
     ),
   );
@@ -112,6 +116,10 @@ it('opens the simulation for who asked to try it, and says when the e-mail may n
   await show([request({ ...wish, kind: 'ads_access' })]);
   expect(container.textContent).toContain('Wants to try Ads');
   expect(button('Give access')).toBeUndefined();
+  // Nobody can simulate yet: no access to give.
+  await show([request(wish)], undefined, false, 1, false);
+  expect(button('Give access')).toBeUndefined();
+  expect(container.textContent).toContain('once simulations are switched on');
 });
 
 it('says when no e-mail went out, and who dealt with one', async () => {

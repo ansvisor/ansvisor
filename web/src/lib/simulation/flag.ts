@@ -1,3 +1,6 @@
+import { isCloud } from '@/config/plans';
+import { EARLY_ACCESS } from './access';
+
 /**
  * Customer simulation behind SIMULATION_ENABLED, while it is built: off unless
  * exactly "true", for everyone on the install or for no one. Production leaves
@@ -9,6 +12,16 @@
  */
 export function simulationEnabled(): boolean {
   return process.env.SIMULATION_ENABLED === 'true';
+}
+
+/**
+ * Whether the menu lists it and its page opens: with it on, and in early
+ * access on the cloud also while it is off (owner, 2027-01-02). The page is
+ * then the example and the button to ask for it; nothing of it runs, so
+ * everything else reads simulationEnabled.
+ */
+export function simulationShown(): boolean {
+  return simulationEnabled() || (isCloud() && EARLY_ACCESS);
 }
 
 /**

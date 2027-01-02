@@ -12,6 +12,7 @@ import {
   type AccessOrg,
   type AccessRow,
 } from '@/lib/simulation/access';
+import { simulationEnabled } from '@/lib/simulation/flag';
 import { isUuid } from '@/lib/staff-accounts';
 import { readRequestRecipients } from '@/lib/staff-purchase-requests';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -61,7 +62,8 @@ export async function giveSimulationAccess(
   id: string,
 ): Promise<{ ok: true; mailed: boolean } | { ok: false }> {
   await staffEmail();
-  if (!isUuid(id)) return { ok: false };
+  // Off, nobody can simulate yet: no e-mail may say it is open.
+  if (!simulationEnabled() || !isUuid(id)) return { ok: false };
   const { data: request, error } = await supabaseAdmin
     .from('purchase_requests')
     .select(

@@ -39259,6 +39259,7 @@
       }
     },
     "giveAccess": "Erişim ver",
+    "giveLater": "Simülasyonlar açılınca erişim verebilirsiniz.",
     "gave": "Erişim açıldı. {email} adresine e-posta gitti.",
     "gaveNoMail": "Erişim açıldı ama e-posta gitmemiş olabilir. {email} adresine siz yazın.",
     "plan": "{plan} planı",

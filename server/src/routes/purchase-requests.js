@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { isCloud } from '../config/plans.js';
+import { EARLY_ACCESS } from '../config/simulation-access.js';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
 import { adsEnabled } from '../lib/ads-flag.js';
 import {
@@ -23,8 +24,9 @@ import { simulationEnabled } from '../lib/simulation/flag.js';
  * the same people ask to try an area in early access. 200 where the workspace
  * already asked: nothing new is kept or sent.
  *
- * Only on Ansvisor's own cloud, and only for what is there: simulations while
- * they are switched on, and Ads' early access while Ads itself is off.
+ * Only on Ansvisor's own cloud, and only for what is there: more simulations
+ * while they are switched on, simulation's early access also before that, and
+ * Ads' early access while Ads itself is off.
  */
 
 const router = Router();
@@ -40,7 +42,10 @@ const requestBody = z.union([
   z.object({ brandId: z.uuid(), kind: z.enum(ACCESS_KINDS) }),
 ]);
 
-const isThere = (kind) => (kind === 'ads_access' ? !adsEnabled() : simulationEnabled());
+const isThere = (kind) => {
+  if (kind === 'ads_access') return !adsEnabled();
+  return simulationEnabled() || (kind === 'simulation_access' && EARLY_ACCESS);
+};
 
 router.post('/', async (req, res) => {
   const off = () => res.status(404).json({ error: 'Not available', code: 'off' });

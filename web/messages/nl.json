@@ -39267,6 +39267,7 @@
       }
     },
     "giveAccess": "Toegang geven",
+    "giveLater": "U kunt toegang geven zodra simulaties zijn ingeschakeld.",
     "gave": "De toegang is open. {email} kreeg een e-mail.",
     "gaveNoMail": "De toegang is open, maar de e-mail is misschien niet verzonden. Schrijf zelf naar {email}.",
     "plan": "Abonnement {plan}",

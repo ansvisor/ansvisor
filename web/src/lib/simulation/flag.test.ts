@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { simulationAgentsEnabled, simulationEnabled } from './flag';
+import { simulationAgentsEnabled, simulationEnabled, simulationShown } from './flag';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -33,4 +33,16 @@ describe('simulationAgentsEnabled', () => {
       expect(simulationAgentsEnabled()).toBe(on);
     }
   });
+});
+
+it('shows it on the cloud while it is off, and self-hosted only once it is on', () => {
+  for (const [cloud, on, shown] of [
+    ['true', undefined, true],
+    ['false', undefined, false],
+    ['false', 'true', true],
+  ] as const) {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', cloud);
+    vi.stubEnv('SIMULATION_ENABLED', on);
+    expect(simulationShown()).toBe(shown);
+  }
 });
