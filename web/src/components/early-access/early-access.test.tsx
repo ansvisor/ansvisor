@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -43,7 +43,7 @@ function Area() {
 let container: HTMLDivElement;
 let root: Root;
 const plan = vi.fn();
-const draw = (isLocked: boolean, inside = true, area = <Area />) =>
+const draw = (isLocked: boolean, inside = true, area: ReactNode = <Area />) =>
   act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -120,7 +120,7 @@ it('keeps the plan dialog of a workspace that is read-only', async () => {
 });
 
 it('keeps the example apart from what the brand reads once it is open', async () => {
-  const read = vi.fn(async () => (read.mock.calls.length > 1 ? 'own' : 'example'));
+  const read = vi.fn<(brand: string) => Promise<string>>().mockResolvedValue('example');
   function Kept() {
     return <p>{useKeptRead('results', read, ['b1']).value ?? 'loading'}</p>;
   }

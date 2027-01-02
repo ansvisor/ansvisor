@@ -90,7 +90,7 @@ it('moves the what if with each change, and not without one', () => {
 });
 
 it('finds its history by topic and by words', () => {
-  const ask = { search: '', topic: null, before: 0 };
+  const ask = { search: '', topic: '' };
   expect(sampleHistory(ask, w, NOW).total).toBe(prompts.length);
   expect(sampleHistory({ ...ask, topic: 'trail' }, w, NOW).total).toBe(3);
   expect(sampleHistory({ ...ask, search: 'MARATHON' }, w, NOW).total).toBe(2);
