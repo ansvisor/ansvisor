@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import {
   BarChart3,
   Blocks,
+  Briefcase,
   CirclePlay,
   FileBarChart,
   FileText,
@@ -40,12 +41,14 @@ export type NavIconMotion =
   | 'swing'
   | 'nudge'
   | 'search'
-  | 'plug';
+  | 'plug'
+  | 'carry';
 
 type Icon = ComponentType<{ className?: string }>;
 
 /** The one place a main item's icon is paired with its motion. */
 export const NAV_ICON_MOTIONS: ReadonlyMap<Icon, NavIconMotion> = new Map<Icon, NavIconMotion>([
+  [Briefcase, 'carry'], // Portfolio: the handle is pulled up, and the case swings from it.
   [Sparkles, 'twinkle'], // Chat: the small stars twinkle as the big one turns a little.
   [Target, 'pulse'], // Action Center: one pulse through the rings, from the centre out.
   [Globe, 'turn'], // Prompts: the globe turns once.

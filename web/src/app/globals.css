@@ -684,6 +684,20 @@
   transform-origin: center;
 }
 
+/* Portfolio (Briefcase): the handle is pulled up, and the case swings from it once each way. */
+[data-nav-motion='carry'] {
+  --nav-duration: 700ms;
+  /* The case swings past the icon's corners. */
+  overflow: visible;
+  transform-origin: 50% 8%;
+  transform: rotate(calc(var(--nav-k) * sin(var(--nav-e) * 360deg) * 13deg));
+}
+[data-nav-motion='carry'] > :nth-child(1) {
+  --nav-span: 0.8;
+  transform-origin: bottom;
+  transform: scaleY(calc(1 + var(--nav-b) * 0.1));
+}
+
 /* Chat (Sparkles): the small stars twinkle, one after the other, as the big one turns a little. */
 [data-nav-motion='twinkle'] > :nth-child(1) {
   transform: rotate(calc(var(--nav-b) * 20deg)) scale(calc(1 - var(--nav-b) * 0.12));
