@@ -35902,8 +35902,14 @@
       "products": {
         "see": "Which of your products AI shopping answers show."
       },
-      "simulation": {
-        "see": "Invented customers who read real AI answers, and whom they pick."
+      "simSetup": {
+        "see": "Pick the prompts and the customers, then start."
+      },
+      "simResults": {
+        "see": "Whom the customers picked, why, and what to change."
+      },
+      "simMap": {
+        "see": "The questions people ask next, and where you are missing."
       },
       "tracked": {
         "see": "The questions we ask AI for you, with your place in the answers."
@@ -35941,8 +35947,17 @@
       "tVisits": {
         "see": "The latest visits from AI, one by one."
       },
-      "ads": {
-        "see": "Earned and paid answers side by side."
+      "adsOverview": {
+        "see": "How many buying prompts you're covered on."
+      },
+      "adsIdeas": {
+        "see": "Where to earn the answer, and where an ad helps."
+      },
+      "adsCampaigns": {
+        "see": "What your ads cost and bring."
+      },
+      "adsAccounts": {
+        "see": "The ad account Ansvisor reads."
       },
       "dashboards": {
         "see": "Cards from several pages on one page."
@@ -36016,8 +36031,17 @@
       "sApi": {
         "see": "Keys for the API and connected AI apps."
       },
-      "influencers": {
+      "infDiscover": {
         "see": "The people and communities AI cites."
+      },
+      "infFollowing": {
+        "see": "The ones your team follows, and what changed this week."
+      },
+      "infContact": {
+        "see": "Who was written to, and how far it is."
+      },
+      "infResults": {
+        "see": "What changed after their piece went out."
       }
     },
     "roles": {
@@ -38788,6 +38812,210 @@
         "s2": "Open their own page from the link at the top and write to them there.",
         "s3": "In <b>{infContact}</b>, click <b>{infWrote}</b>.",
         "why": "The whole team sees who was written to."
+      },
+      "simAsk": {
+        "title": "Try it with your own prompts",
+        "s1": "Look through <b>{simResults}</b> and <b>{simMap}</b>. Without access, they show a made-up brand.",
+        "s2": "If it isn't open for you yet, click <b>{adsContact}</b>.",
+        "why": "You see what it gives you before you ask."
+      },
+      "simStart": {
+        "title": "Start your first simulation",
+        "s1": "In <b>{simSetup}</b>, open the last step, <b>{simStart}</b>. The others are already filled in.",
+        "s2": "Check how many prompts it uses and how many you have left.",
+        "s3": "Click <b>{simStart}</b>. You can leave the page while it runs.",
+        "why": "Nothing is used until you press it."
+      },
+      "simPick": {
+        "title": "Pick the prompts worth testing",
+        "s1": "In <b>{simSetup}</b>, click <b>{simMissed}</b>: a competitor is named there and you aren't.",
+        "s2": "Tick the prompts closest to a purchase first.",
+        "s3": "Click <b>{simNext}</b>.",
+        "why": "You test where there is the most to win."
+      },
+      "simQuestions": {
+        "title": "Add what your customers really ask",
+        "s1": "In <b>{simSetup}</b>, click <b>{simAddQ}</b>.",
+        "s2": "Write one question on each line. Leave out names and other personal data.",
+        "s3": "Click <b>{simTrackNow}</b>. You can pick them once their answers are in.",
+        "why": "Questions people really ask give the most useful result."
+      },
+      "simPersona": {
+        "title": "Make the personas like your customers",
+        "s1": "In <b>{simSetup}</b>, open <b>{simPersonas}</b>.",
+        "s2": "Click <b>{simEdit}</b>. Change what matters to them and the most they'd pay.",
+        "s3": "Click <b>{simSave}</b>. It counts from the next simulation.",
+        "why": "The closer they are to your customers, the more the result tells you."
+      },
+      "simPage": {
+        "title": "Start from one page of your site",
+        "s1": "In <b>{simSetup}</b>, click <b>{simFromPage}</b>.",
+        "s2": "Paste the page's address and click <b>{simRead}</b>.",
+        "s3": "Click <b>{simFind}</b>. Finding prompts uses no simulation.",
+        "why": "You see how the page you want to sell with does."
+      },
+      "simReadIt": {
+        "title": "Read whom customers picked",
+        "s1": "Open <b>{simResults}</b>. The first card says whom the agents ended up with.",
+        "s2": "<b>{simWhy}</b> lists the most common reasons it wasn't you.",
+        "s3": "<b>{simFirst}</b> has up to three things to do.",
+        "why": "You know what to fix, not only how you did."
+      },
+      "simWeak": {
+        "title": "Find where you lose the most",
+        "s1": "In <b>{simResults}</b>, the list starts with your weakest prompts.",
+        "s2": "Switch <b>{simShow}</b> to topics or personas to see who passes you by.",
+        "s3": "Click <b>{simOpen}</b> to read whom they chose and why.",
+        "why": "You work on the few prompts that matter."
+      },
+      "simTodo": {
+        "title": "Turn the result into work",
+        "s1": "In <b>{simResults}</b>, open <b>{simIdeas}</b>.",
+        "s2": "Each line says what to add, clarify or write, and on which page.",
+        "s3": "Click <b>{simOpen}</b> to see the prompt it comes from.",
+        "why": "The likely biggest effect comes first."
+      },
+      "simWhatIf": {
+        "title": "Try a change before you make it",
+        "s1": "In <b>{simResults}</b>, open <b>{simIf}</b>.",
+        "s2": "Tick what the answers would say about you. Tick only what is true.",
+        "s3": "Compare <b>{simNow}</b> and <b>{simThen}</b>.",
+        "why": "You see which change is worth the work, and it uses no prompts."
+      },
+      "simAgain": {
+        "title": "Test again after you changed a page",
+        "s1": "In <b>{simResults}</b>, open <b>{simHistory}</b>.",
+        "s2": "Tick the prompts your change was for.",
+        "s3": "Click <b>{simRunAgain}</b>.",
+        "why": "The same customers read the new answers, so you see what your work did."
+      },
+      "simCompare": {
+        "title": "See whether you got better",
+        "s1": "In <b>{simResults}</b>, click <b>{simCompareBtn}</b>. It needs two simulations of the same prompts.",
+        "s2": "Read how many rose and fell. Small differences count as unclear.",
+        "why": "You can show that the work paid off."
+      },
+      "simFile": {
+        "title": "Share the results",
+        "s1": "In <b>{simResults}</b>, click <b>{simDownload}</b>.",
+        "s2": "Pick <b>{simShort}</b> to share, or <b>{simNumbers}</b> to look deeper.",
+        "why": "Everyone sees the same numbers, without an account."
+      },
+      "simMapRead": {
+        "title": "See what customers ask next",
+        "s1": "Open <b>{simMap}</b> and pick a prompt.",
+        "s2": "Click <b>{simBehind}</b>.",
+        "s3": "Open a question to see who is named there and how to get in.",
+        "why": "You win the customer before they decide."
+      },
+      "simMapTrack": {
+        "title": "Track the questions you miss",
+        "s1": "In <b>{simMap}</b>, click <b>{simUntracked}</b>.",
+        "s2": "Tick the questions your customers would ask.",
+        "s3": "Click <b>{simTrack}</b>.",
+        "why": "From then on you see whether AI names you there."
+      },
+      "simMapRun": {
+        "title": "Simulate the whole journey",
+        "s1": "In <b>{simMap}</b>, tick questions from each step.",
+        "s2": "Click <b>{simSimulate}</b>.",
+        "s3": "Check how many prompts it uses, then click <b>{simStart}</b>.",
+        "why": "You see at which step customers leave you."
+      },
+      "infPlatform": {
+        "title": "Look at one platform",
+        "s1": "Click a platform, such as YouTube or Reddit. The number is how many you'll see.",
+        "s2": "The rest are under <b>{infOther}</b>.",
+        "why": "You start where your customers already are."
+      },
+      "infCites": {
+        "title": "See what AI cites from them",
+        "s1": "Click <b>{infOpen}</b> next to someone.",
+        "s2": "At the top are the pieces AI cites. Open one to read or watch it.",
+        "s3": "Below are the prompts they appear in.",
+        "why": "You know what to talk about before you write."
+      },
+      "infRise": {
+        "title": "Catch someone on the rise",
+        "s1": "Click <b>{infRising}</b>: AI cites them more than a month ago.",
+        "s2": "Press the star to follow them.",
+        "why": "You get in touch before your competitors do."
+      },
+      "infJoin": {
+        "title": "Join two accounts of one person",
+        "s1": "Click <b>{infOpen}</b> next to the person.",
+        "s2": "Click <b>{infJoinThem}</b>.",
+        "s3": "Pick their other account.",
+        "why": "Their answers are counted together."
+      },
+      "infNews": {
+        "title": "See what changed this week",
+        "s1": "In <b>{infFollowing}</b>, each line says how many answers cited them in the last 7 days.",
+        "s2": "Click <b>{infOpen}</b> to see which piece it was.",
+        "why": "You write when there is something to talk about."
+      },
+      "infMonday": {
+        "title": "Hear about their new pieces",
+        "s1": "In <b>{infFollowing}</b>, click <b>{infTurnOn}</b>.",
+        "s2": "Your Monday e-mail then names who has a new piece AI cites.",
+        "why": "You don't have to check by hand."
+      },
+      "infNote": {
+        "title": "Leave a note for your team",
+        "s1": "In <b>{infFollowing}</b>, click <b>{infOpen}</b>.",
+        "s2": "Write under the stages: who talks to them, and about what.",
+        "why": "Two people don't write to the same person."
+      },
+      "infMove": {
+        "title": "Keep track of who replied",
+        "s1": "In <b>{infContact}</b>, click the next step on the card, such as <b>{infReplied}</b>.",
+        "s2": "You can also drag a card to another stage, backwards too.",
+        "why": "Nobody is forgotten halfway."
+      },
+      "infCommunity": {
+        "title": "Join a community the right way",
+        "s1": "In <b>{infFollowing}</b>, open the community and go to its page.",
+        "s2": "Read its rules, then reply there and say you are from the brand.",
+        "s3": "In <b>{infContact}</b>, click <b>{infWrote}</b>.",
+        "why": "An honest reply stays up, and AI can cite it."
+      },
+      "infLive": {
+        "title": "Mark a piece that is out",
+        "s1": "In <b>{infContact}</b>, click <b>{infIsLive}</b>.",
+        "s2": "Open their card and check the day it was published.",
+        "s3": "<b>{infResults}</b> now compares before and after.",
+        "why": "Without the day, there is nothing to compare."
+      },
+      "infChange": {
+        "title": "See what a piece changed",
+        "s1": "Open <b>{infResults}</b>.",
+        "s2": "The two bars show how often the answers citing them name you, before and after.",
+        "s3": "With too few answers it says so. Look again in a week.",
+        "why": "You put your time into the people who make a difference."
+      },
+      "adNumbers": {
+        "title": "See how many buying prompts you cover",
+        "s1": "With Ads open for you, go to <b>{adOverview}</b>. The card shows how many you already earn.",
+        "s2": "The bar splits them: earned, paid or neither.",
+        "why": "You see how much is left to win."
+      },
+      "adEarnIt": {
+        "title": "Win an answer without an ad",
+        "s1": "With Ads open for you, go to <b>{adIdeas}</b> and open a prompt marked <b>{adEarn}</b>.",
+        "s2": "Click <b>{adSend}</b>. It becomes a task for your team.",
+        "why": "You don't pay for an answer your page can win."
+      },
+      "adChange": {
+        "title": "Change a decision you disagree with",
+        "s1": "With Ads open for you, go to <b>{adIdeas}</b> and click the decision on a prompt.",
+        "s2": "Pick another one. You can go back to our advice from the same menu.",
+        "why": "You know your market better than a rule does."
+      },
+      "adSpend": {
+        "title": "Compare your campaigns",
+        "s1": "With Ads open for you, go to <b>{adCampaigns}</b>.",
+        "s2": "Compare <b>{adPerConversion}</b>, not only the spend.",
+        "why": "The cheapest click isn't always the cheapest customer."
       }
     },
     "walk": {

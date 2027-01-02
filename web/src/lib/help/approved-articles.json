@@ -5446,6 +5446,9 @@
       "title": "Guide to every part of Ansvisor",
       "route": "/dashboard/guide",
       "keywords": [
+        "simulation how to",
+        "influencers how to",
+        "ads how to",
         "team settings",
         "for your team",
         "menu access by role",
@@ -5511,7 +5514,7 @@
         },
         {
           "heading": "What it leaves out",
-          "text": "The Guide lists only what is on your own menu. **Products** shows for online stores, **Portfolio** once you can see two brands or more. A part your trial or plan doesn't include says so."
+          "text": "The Guide lists only what is on your own menu. **Products** shows for online stores, **Portfolio** once you can see two brands or more. A part your trial or plan doesn't include says so. **Simulation** and **Ads** are in early access: their first topic shows how to ask for it."
         },
         {
           "heading": "Settings and roles",

@@ -80,7 +80,10 @@ function Item({
 }) {
   const t = useTranslations('simulation');
   return (
-    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+    <li
+      data-slot="simulation-suggestion"
+      className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
+    >
       <div className="min-w-0 flex-[1_1_14rem] space-y-0.5">
         <p className="font-medium break-words">
           <span className="me-2 inline-block rounded-md bg-muted px-2 py-0.5 text-[13px]">

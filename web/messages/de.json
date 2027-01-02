@@ -35929,8 +35929,14 @@
       "products": {
         "see": "Welche Ihrer Produkte KI-Shopping-Antworten zeigen."
       },
-      "simulation": {
-        "see": "Erfundene Kunden, die echte KI-Antworten lesen, und für wen sie sich entscheiden."
+      "simSetup": {
+        "see": "Wählen Sie Prompts und Kunden aus und starten Sie."
+      },
+      "simResults": {
+        "see": "Wen die Kunden gewählt haben, warum, und was Sie ändern sollten."
+      },
+      "simMap": {
+        "see": "Die Fragen, die Menschen als Nächstes stellen, und wo Sie fehlen."
       },
       "tracked": {
         "see": "Die Fragen, die wir der KI für Sie stellen, mit Ihrem Platz in den Antworten."
@@ -35968,8 +35974,17 @@
       "tVisits": {
         "see": "Die letzten Besuche von der KI, einzeln."
       },
-      "ads": {
-        "see": "Verdiente und bezahlte Antworten nebeneinander."
+      "adsOverview": {
+        "see": "Wie viele Kauffragen Sie abdecken."
+      },
+      "adsIdeas": {
+        "see": "Wo Sie die Antwort selbst verdienen und wo eine Anzeige hilft."
+      },
+      "adsCampaigns": {
+        "see": "Was Ihre Anzeigen kosten und bringen."
+      },
+      "adsAccounts": {
+        "see": "Das Anzeigenkonto, das Ansvisor liest."
       },
       "dashboards": {
         "see": "Karten von mehreren Seiten auf einer Seite."
@@ -36043,8 +36058,17 @@
       "sApi": {
         "see": "Schlüssel für die API und verbundene KI-Apps."
       },
-      "influencers": {
-        "see": "Personen und Communitys, die die KI zitiert."
+      "infDiscover": {
+        "see": "Die Personen und Communities, die die KI zitiert."
+      },
+      "infFollowing": {
+        "see": "Wem Ihr Team folgt und was sich diese Woche geändert hat."
+      },
+      "infContact": {
+        "see": "Wem Sie geschrieben haben und wie weit es ist."
+      },
+      "infResults": {
+        "see": "Was sich geändert hat, seit der Beitrag erschienen ist."
       }
     },
     "roles": {
@@ -38815,6 +38839,210 @@
         "s2": "Öffnen Sie über den Link oben das Profil der Person und schreiben Sie ihr dort.",
         "s3": "Klicken Sie unter <b>{infContact}</b> auf <b>{infWrote}</b>.",
         "why": "Das ganze Team sieht, wer schon angeschrieben wurde."
+      },
+      "simAsk": {
+        "title": "Mit Ihren eigenen Prompts ausprobieren",
+        "s1": "Sehen Sie sich <b>{simResults}</b> und <b>{simMap}</b> an. Ohne Zugang zeigen sie eine erfundene Marke.",
+        "s2": "Wenn die Simulation für Sie noch nicht freigeschaltet ist, klicken Sie auf <b>{adsContact}</b>.",
+        "why": "Sie sehen, was es Ihnen bringt, bevor Sie anfragen."
+      },
+      "simStart": {
+        "title": "Ihre erste Simulation starten",
+        "s1": "Öffnen Sie unter <b>{simSetup}</b> den letzten Schritt, <b>{simStart}</b>. Die anderen sind schon ausgefüllt.",
+        "s2": "Prüfen Sie, wie viele Prompts sie verbraucht und wie viele Sie noch haben.",
+        "s3": "Klicken Sie auf <b>{simStart}</b>. Sie können die Seite verlassen, während sie läuft.",
+        "why": "Es wird nichts verbraucht, bis Sie darauf klicken."
+      },
+      "simPick": {
+        "title": "Prompts wählen, die einen Test wert sind",
+        "s1": "Klicken Sie unter <b>{simSetup}</b> auf <b>{simMissed}</b>: Dort wird ein Wettbewerber genannt und Sie nicht.",
+        "s2": "Haken Sie zuerst die Prompts an, die einem Kauf am nächsten sind.",
+        "s3": "Klicken Sie auf <b>{simNext}</b>.",
+        "why": "Sie testen dort, wo es am meisten zu gewinnen gibt."
+      },
+      "simQuestions": {
+        "title": "Hinzufügen, was Ihre Kunden wirklich fragen",
+        "s1": "Klicken Sie unter <b>{simSetup}</b> auf <b>{simAddQ}</b>.",
+        "s2": "Schreiben Sie eine Frage pro Zeile. Lassen Sie Namen und andere personenbezogene Daten weg.",
+        "s3": "Klicken Sie auf <b>{simTrackNow}</b>. Sie können die Fragen auswählen, sobald ihre Antworten da sind.",
+        "why": "Fragen, die Menschen wirklich stellen, liefern das nützlichste Ergebnis."
+      },
+      "simPersona": {
+        "title": "Die Personas Ihren Kunden anpassen",
+        "s1": "Öffnen Sie unter <b>{simSetup}</b> den Schritt <b>{simPersonas}</b>.",
+        "s2": "Klicken Sie auf <b>{simEdit}</b>. Ändern Sie, was ihnen wichtig ist und wie viel sie höchstens zahlen würden.",
+        "s3": "Klicken Sie auf <b>{simSave}</b>. Das gilt ab der nächsten Simulation.",
+        "why": "Je ähnlicher sie Ihren Kunden sind, desto mehr sagt Ihnen das Ergebnis."
+      },
+      "simPage": {
+        "title": "Mit einer Seite Ihrer Website beginnen",
+        "s1": "Klicken Sie unter <b>{simSetup}</b> auf <b>{simFromPage}</b>.",
+        "s2": "Fügen Sie die Adresse der Seite ein und klicken Sie auf <b>{simRead}</b>.",
+        "s3": "Klicken Sie auf <b>{simFind}</b>. Die Suche nach Prompts verbraucht keine Simulation.",
+        "why": "Sie sehen, wie die Seite abschneidet, mit der Sie verkaufen möchten."
+      },
+      "simReadIt": {
+        "title": "Lesen, wen die Kunden gewählt haben",
+        "s1": "Öffnen Sie <b>{simResults}</b>. Die erste Karte zeigt, für wen sich die Agenten entschieden haben.",
+        "s2": "Unter <b>{simWhy}</b> stehen die häufigsten Gründe, warum Sie es nicht waren.",
+        "s3": "Unter <b>{simFirst}</b> stehen bis zu drei Aufgaben.",
+        "why": "Sie wissen, was zu verbessern ist, und nicht nur, wie Sie abgeschnitten haben."
+      },
+      "simWeak": {
+        "title": "Finden, wo Sie am meisten verlieren",
+        "s1": "Unter <b>{simResults}</b> beginnt die Liste mit Ihren schwächsten Prompts.",
+        "s2": "Stellen Sie <b>{simShow}</b> auf Themen oder Personas um, um zu sehen, wer sich gegen Sie entscheidet.",
+        "s3": "Klicken Sie auf <b>{simOpen}</b>, um zu lesen, wen sie gewählt haben und warum.",
+        "why": "Sie arbeiten an den wenigen Prompts, auf die es ankommt."
+      },
+      "simTodo": {
+        "title": "Aus dem Ergebnis Aufgaben machen",
+        "s1": "Öffnen Sie unter <b>{simResults}</b> den Bereich <b>{simIdeas}</b>.",
+        "s2": "Jede Zeile sagt, was Sie ergänzen, klarstellen oder schreiben sollten und auf welcher Seite.",
+        "s3": "Klicken Sie auf <b>{simOpen}</b>, um den Prompt zu sehen, aus dem der Vorschlag stammt.",
+        "why": "Was voraussichtlich am meisten bewirkt, steht oben."
+      },
+      "simWhatIf": {
+        "title": "Eine Änderung testen, bevor Sie sie umsetzen",
+        "s1": "Öffnen Sie unter <b>{simResults}</b> den Bereich <b>{simIf}</b>.",
+        "s2": "Haken Sie an, was die Antworten über Sie sagen würden. Haken Sie nur an, was stimmt.",
+        "s3": "Vergleichen Sie <b>{simNow}</b> und <b>{simThen}</b>.",
+        "why": "Sie sehen, welche Änderung die Arbeit wert ist, und es verbraucht keine Prompts."
+      },
+      "simAgain": {
+        "title": "Nach einer Seitenänderung erneut testen",
+        "s1": "Öffnen Sie unter <b>{simResults}</b> den Bereich <b>{simHistory}</b>.",
+        "s2": "Haken Sie die Prompts an, für die Ihre Änderung gedacht war.",
+        "s3": "Klicken Sie auf <b>{simRunAgain}</b>.",
+        "why": "Dieselben Kunden lesen die neuen Antworten. So sehen Sie, was Ihre Arbeit bewirkt hat."
+      },
+      "simCompare": {
+        "title": "Sehen, ob Sie besser geworden sind",
+        "s1": "Klicken Sie unter <b>{simResults}</b> auf <b>{simCompareBtn}</b>. Dafür braucht es zwei Simulationen mit denselben Prompts.",
+        "s2": "Lesen Sie, wie viele gestiegen und gefallen sind. Kleine Unterschiede gelten als unklar.",
+        "why": "Sie können zeigen, dass sich die Arbeit gelohnt hat."
+      },
+      "simFile": {
+        "title": "Die Ergebnisse teilen",
+        "s1": "Klicken Sie unter <b>{simResults}</b> auf <b>{simDownload}</b>.",
+        "s2": "Wählen Sie <b>{simShort}</b> zum Teilen oder <b>{simNumbers}</b>, um tiefer einzusteigen.",
+        "why": "Alle sehen dieselben Zahlen, auch ohne Konto."
+      },
+      "simMapRead": {
+        "title": "Sehen, was Kunden als Nächstes fragen",
+        "s1": "Öffnen Sie <b>{simMap}</b> und wählen Sie einen Prompt.",
+        "s2": "Klicken Sie auf <b>{simBehind}</b>.",
+        "s3": "Öffnen Sie eine Frage, um zu sehen, wer dort genannt wird und wie Sie hineinkommen.",
+        "why": "Sie gewinnen den Kunden, bevor er sich entscheidet."
+      },
+      "simMapTrack": {
+        "title": "Die Fragen tracken, die Sie verpassen",
+        "s1": "Klicken Sie unter <b>{simMap}</b> auf <b>{simUntracked}</b>.",
+        "s2": "Haken Sie die Fragen an, die Ihre Kunden stellen würden.",
+        "s3": "Klicken Sie auf <b>{simTrack}</b>.",
+        "why": "Ab dann sehen Sie, ob die KI Sie dort nennt."
+      },
+      "simMapRun": {
+        "title": "Die ganze Kaufreise simulieren",
+        "s1": "Haken Sie unter <b>{simMap}</b> Fragen aus jedem Schritt an.",
+        "s2": "Klicken Sie auf <b>{simSimulate}</b>.",
+        "s3": "Prüfen Sie, wie viele Prompts das verbraucht, und klicken Sie dann auf <b>{simStart}</b>.",
+        "why": "Sie sehen, bei welchem Schritt Kunden abspringen."
+      },
+      "infPlatform": {
+        "title": "Eine einzelne Plattform ansehen",
+        "s1": "Klicken Sie auf eine Plattform, etwa YouTube oder Reddit. Die Zahl zeigt, wie viele Sie sehen werden.",
+        "s2": "Die übrigen finden Sie unter <b>{infOther}</b>.",
+        "why": "Sie beginnen dort, wo Ihre Kunden schon sind."
+      },
+      "infCites": {
+        "title": "Sehen, was die KI von jemandem zitiert",
+        "s1": "Klicken Sie neben einer Person auf <b>{infOpen}</b>.",
+        "s2": "Oben stehen die Beiträge, die die KI zitiert. Öffnen Sie einen, um ihn zu lesen oder anzusehen.",
+        "s3": "Darunter stehen die Prompts, in denen die Person vorkommt.",
+        "why": "Sie wissen, worüber Sie sprechen können, bevor Sie schreiben."
+      },
+      "infRise": {
+        "title": "Aufsteiger früh entdecken",
+        "s1": "Klicken Sie auf <b>{infRising}</b>: Diese Personen zitiert die KI häufiger als vor einem Monat.",
+        "s2": "Klicken Sie auf den Stern, um ihnen zu folgen.",
+        "why": "Sie nehmen Kontakt auf, bevor Ihre Wettbewerber es tun."
+      },
+      "infJoin": {
+        "title": "Zwei Konten einer Person verbinden",
+        "s1": "Klicken Sie neben der Person auf <b>{infOpen}</b>.",
+        "s2": "Klicken Sie auf <b>{infJoinThem}</b>.",
+        "s3": "Wählen Sie das andere Konto der Person.",
+        "why": "Die Antworten beider Konten werden zusammen gezählt."
+      },
+      "infNews": {
+        "title": "Sehen, was sich diese Woche geändert hat",
+        "s1": "Unter <b>{infFollowing}</b> zeigt jede Zeile, wie viele Antworten die Person in den letzten 7 Tagen zitiert haben.",
+        "s2": "Klicken Sie auf <b>{infOpen}</b>, um zu sehen, welcher Beitrag es war.",
+        "why": "Sie schreiben, wenn es etwas zu besprechen gibt."
+      },
+      "infMonday": {
+        "title": "Von neuen Beiträgen erfahren",
+        "s1": "Klicken Sie unter <b>{infFollowing}</b> auf <b>{infTurnOn}</b>.",
+        "s2": "Ihre Montags-E-Mail nennt dann, wer einen neuen Beitrag hat, den die KI zitiert.",
+        "why": "Sie müssen nicht selbst nachsehen."
+      },
+      "infNote": {
+        "title": "Eine Notiz für Ihr Team hinterlassen",
+        "s1": "Klicken Sie unter <b>{infFollowing}</b> auf <b>{infOpen}</b>.",
+        "s2": "Schreiben Sie unter die Phasen, wer mit der Person spricht und worüber.",
+        "why": "So schreiben nicht zwei Leute derselben Person."
+      },
+      "infMove": {
+        "title": "Im Blick behalten, wer geantwortet hat",
+        "s1": "Klicken Sie unter <b>{infContact}</b> auf der Karte auf den nächsten Schritt, etwa <b>{infReplied}</b>.",
+        "s2": "Sie können eine Karte auch in eine andere Phase ziehen, auch zurück.",
+        "why": "Niemand wird auf halbem Weg vergessen."
+      },
+      "infCommunity": {
+        "title": "Richtig in eine Community einsteigen",
+        "s1": "Öffnen Sie unter <b>{infFollowing}</b> die Community und gehen Sie auf ihre Seite.",
+        "s2": "Lesen Sie die Regeln, antworten Sie dann dort und sagen Sie, dass Sie von der Marke sind.",
+        "s3": "Klicken Sie unter <b>{infContact}</b> auf <b>{infWrote}</b>.",
+        "why": "Eine ehrliche Antwort bleibt stehen, und die KI kann sie zitieren."
+      },
+      "infLive": {
+        "title": "Einen erschienenen Beitrag markieren",
+        "s1": "Klicken Sie unter <b>{infContact}</b> auf <b>{infIsLive}</b>.",
+        "s2": "Öffnen Sie die Karte und prüfen Sie den Tag der Veröffentlichung.",
+        "s3": "Unter <b>{infResults}</b> sehen Sie jetzt den Vergleich von vorher und nachher.",
+        "why": "Ohne den Tag gibt es nichts zu vergleichen."
+      },
+      "infChange": {
+        "title": "Sehen, was ein Beitrag verändert hat",
+        "s1": "Öffnen Sie <b>{infResults}</b>.",
+        "s2": "Die zwei Balken zeigen, wie oft die Antworten, die die Person zitieren, Sie nennen, vorher und nachher.",
+        "s3": "Bei zu wenigen Antworten steht das dort. Sehen Sie in einer Woche noch einmal nach.",
+        "why": "Sie investieren Ihre Zeit in die Menschen, die etwas bewirken."
+      },
+      "adNumbers": {
+        "title": "Sehen, wie viele Kauffragen Sie abdecken",
+        "s1": "Wenn „Anzeigen“ für Sie freigeschaltet ist, öffnen Sie <b>{adOverview}</b>. Die Karte zeigt, wie viele Sie schon ohne Anzeige gewinnen.",
+        "s2": "Der Balken teilt sie auf: verdient, bezahlt oder keins von beiden.",
+        "why": "Sie sehen, wie viel noch zu gewinnen ist."
+      },
+      "adEarnIt": {
+        "title": "Eine Antwort ohne Anzeige gewinnen",
+        "s1": "Wenn „Anzeigen“ für Sie freigeschaltet ist, gehen Sie zu <b>{adIdeas}</b> und öffnen Sie einen Prompt mit der Markierung <b>{adEarn}</b>.",
+        "s2": "Klicken Sie auf <b>{adSend}</b>. Daraus wird eine Aufgabe für Ihr Team.",
+        "why": "Sie zahlen nicht für eine Antwort, die Ihre Seite gewinnen kann."
+      },
+      "adChange": {
+        "title": "Eine Entscheidung ändern, die Sie anders sehen",
+        "s1": "Wenn „Anzeigen“ für Sie freigeschaltet ist, gehen Sie zu <b>{adIdeas}</b> und klicken Sie bei einem Prompt auf die Entscheidung.",
+        "s2": "Wählen Sie eine andere. Im selben Menü können Sie zu unserer Empfehlung zurückkehren.",
+        "why": "Sie kennen Ihren Markt besser als jede Regel."
+      },
+      "adSpend": {
+        "title": "Ihre Kampagnen vergleichen",
+        "s1": "Wenn „Anzeigen“ für Sie freigeschaltet ist, öffnen Sie <b>{adCampaigns}</b>.",
+        "s2": "Vergleichen Sie <b>{adPerConversion}</b>, nicht nur die Ausgaben.",
+        "why": "Der günstigste Klick bringt nicht immer den günstigsten Kunden."
       }
     },
     "walk": {
