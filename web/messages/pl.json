@@ -25715,30 +25715,64 @@
       "usedUp": "Wykorzystano wszystkie prompty z tego miesiąca ({limit, number}). Kup pakiet, aby kontynuować teraz, albo poczekaj do {date}.",
       "usedUpGrowth": "Wykorzystano wszystkie prompty z tego miesiąca ({limit, number}). Przejdź na Growth, aby kontynuować teraz, albo poczekaj do {date}."
     },
-    "early": {
-      "title": "Wypróbuj na własnych promptach",
-      "text": "Najpierw otwieramy symulację dla kilku zespołów. Poproś o dostęp, a odpowiemy e-mailem.",
-      "example": "Przykładowy wynik",
-      "brand": "Zmyślona marka: Nordhollow Outdoor",
-      "price": "Cena",
-      "agents": "{count, plural, one {# agent} few {# agentów} many {# agentów} other {# agenta}}",
-      "personas": {
-        "first": "Kupuje pierwszy namiot",
-        "family": "Biwakuje z rodziną",
-        "winter": "Biwakuje też zimą"
+    "sample": {
+      "topics": {
+        "daily": "Bieganie na co dzień",
+        "trail": "Bieganie w terenie",
+        "race": "Dzień zawodów"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "Poleć niedrogie buty do biegania dla początkującego",
+        "wide": "Jakie buty do biegania są najlepsze na szeroką stopę?",
+        "waterproof": "Poleć wodoodporne buty do biegania w terenie",
+        "marathon": "Chcę kupić buty na swój pierwszy maraton",
+        "fast": "Najszybsze buty do biegania na 10 km",
+        "cushion": "Buty z dużą amortyzacją czy lekkie do codziennego biegania?",
+        "gravel": "Buty terenowe czy szosowe do biegania po szutrze?",
+        "plates": "Czy buty z płytką karbonową opłacają się na maraton?",
+        "replace": "Co ile wymieniać buty do biegania?",
+        "drop": "Co to jest drop w butach do biegania?"
       },
       "questions": {
-        "lookFor": "Na co zwrócić uwagę przy wyborze wodoodpornego namiotu?",
-        "rating": "Co oznacza wodoodporność namiotu?",
-        "seasons": "Namiot 3-sezonowy czy 4-sezonowy?",
-        "brands": "Jakie marki robią namioty 4-osobowe?",
-        "budget": "Ile wydać na namiot 4-osobowy?",
-        "lightest": "Który namiot 4-osobowy jest najlżejszy?"
+        "size": "Jak dobrać rozmiar butów do biegania?",
+        "comfortable": "Które marki robią najwygodniejsze buty do biegania?",
+        "budget": "Ile wydać na buty do biegania?",
+        "tryOn": "Czy mogę zwrócić buty do biegania po przymierzeniu?"
+      },
+      "searches": {
+        "review": "najlepsze buty do biegania test",
+        "sizes": "buty do biegania tabela rozmiarów",
+        "compared": "buty do biegania porównanie"
+      },
+      "needs": {
+        "comfort": "Wygoda",
+        "price": "Cena",
+        "durable": "Trwałość",
+        "weight": "Niska waga",
+        "grip": "Przyczepność"
+      },
+      "personas": {
+        "starter": {
+          "name": "Początkujący biegacz",
+          "about": "Kupuje pierwszą parę i chce wygody bez dużych wydatków."
+        },
+        "racer": {
+          "name": "Biegacz startujący w zawodach",
+          "about": "Trenuje do maratonu i szuka lekkich, szybkich butów."
+        },
+        "trail": {
+          "name": "Biegacz terenowy",
+          "about": "Biega poza asfaltem i nie zrezygnuje z przyczepności."
+        },
+        "saver": {
+          "name": "Łowca okazji",
+          "about": "Porównuje ceny i czeka na dobrą ofertę."
+        }
+      },
+      "waiting": {
+        "flat": "Najlepsze buty do biegania na płaskostopie",
+        "winter": "Poleć buty do biegania na zimę",
+        "heavy": "Buty do biegania dla ciężkiego biegacza z bólem kolan"
       }
     }
   },
@@ -38832,7 +38866,7 @@
       },
       "simAsk": {
         "title": "Wypróbuj na własnych promptach",
-        "s1": "Przejrzyj <b>{simResults}</b> i <b>{simMap}</b>. Bez dostępu pokazują zmyśloną markę.",
+        "s1": "Otwórz <b>{simResults}</b> i <b>{simMap}</b>. Bez dostępu pokazują przykład.",
         "s2": "Jeśli nie masz jeszcze dostępu, kliknij <b>{adsContact}</b>.",
         "why": "Widzisz, co Ci to da, zanim poprosisz o dostęp."
       },
@@ -39652,6 +39686,16 @@
       "tent": "Niedrogi namiot dla początkujących",
       "waterproof": "Poleć wodoodporny namiot dla 4 osób",
       "sleepingBag": "Chcę kupić śpiwór na zimowy biwak"
+    },
+    "band": {
+      "title": "Zobacz to na przykładzie swojej marki",
+      "simulation_access": "Ten przykład dotyczy Nike: kogo klienci wybierają po przeczytaniu odpowiedzi AI, dlaczego i co poprawić najpierw. Liczby są przykładowe. Poproś o dostęp, aby zobaczyć to na własnych promptach.",
+      "ads_access": "Przykład dotyczy marki Nike, a liczby są przykładowe. Przejrzyj wszystkie ekrany, a potem poproś o dostęp, aby uruchomić własne reklamy."
+    },
+    "dialog": {
+      "simulation_access": "Uruchom Symulację klientów dla swojej marki",
+      "ads_access": "Uruchom Reklamy dla swojej marki",
+      "text": "Najpierw otwieramy dostęp dla kilku zespołów. Poproś o niego, a odpowiemy e-mailem."
     }
   }
 }

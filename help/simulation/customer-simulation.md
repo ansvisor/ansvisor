@@ -98,9 +98,9 @@ Some accounts can try Customer Simulation with a few prompts: 5, or as many as *
 Once they are used, no new simulation starts and the set-up can't be changed, here, in Chat or over MCP. To go on, you need to move to a paid plan: press **Contact us**, write how many prompts you'd like to simulate and press **Send**. We write back to the e-mail address you sign in with. If we already offered your account a plan, the button is **See your plan** and opens Billing. Your results stay: you can still read and download them, and try changes in **What if**.
 
 ## Asking for early access
-Customer Simulation is in early access: we're opening it to a few teams first. Until it is open on your account, **Simulation** in the left menu says **Early access**, and the page shows an example with a made-up brand. Look through its **Set-up**, **Results** and **Journey map**.
+Customer Simulation is in early access: we're opening it to a few teams first. Until it is open on your account, **Simulation** in the left menu says **Early access**, and every screen is filled with an example: Nike, with sample numbers. Look through **Set-up**, **Results** and **Journey map** to see what you get.
 
-To try it with your own prompts, press **Ask for access**. Admins and managers can ask; others see a note to ask one of them. Once we open it, we e-mail the address you sign in with. You start with 10 prompts to simulate, and the page shows how many are left.
+To use it for your own brand, press **Ask for access**. Any button that starts, saves or downloads something asks for it too. Admins and managers can ask; others see a note to ask one of them. Once we open it, we e-mail the address you sign in with. You start with 10 prompts to simulate, and the page shows how many are left.
 
 ## The page says it isn't open on your account
 On some accounts Customer Simulation is closed. The page then says what it does and has one button. Admins and managers press **Contact us**, write how many prompts they'd like to simulate and press **Send**. We write back to the e-mail address they sign in with.

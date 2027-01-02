@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { RoleContext } from '@/components/providers/role-provider';
 import {
   changesOf,
@@ -80,7 +81,9 @@ export function useKeptRead<T, A extends Arg[]>(
   as: (value: T) => KeptAs = keepAll,
 ): KeptRead<T> {
   const { role, person = '' } = useContext(RoleContext);
-  const key = args && JSON.stringify([`${person}:${role}`, name, ...args]);
+  // Early access shows an example: kept apart, so it never shows once the area is open.
+  const shownAs = useEarlyAccess() ? `example:${name}` : name;
+  const key = args && JSON.stringify([`${person}:${role}`, shownAs, ...args]);
   const value = useSyncExternalStore(
     subscribeKept,
     () => (key === null ? undefined : peekKept<T>(key)),

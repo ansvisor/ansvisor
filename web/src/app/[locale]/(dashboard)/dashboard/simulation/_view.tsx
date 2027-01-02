@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { EarlyBadge, EarlyBand } from '@/components/early-access/early-access';
 import { PageLoading } from '@/components/ui/page-loading';
 import { useKeptRead, type KeptAs } from '@/hooks/use-kept-read';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -228,9 +229,13 @@ export function SimulationView({
   return (
     <div className="space-y-6">
       <HeaderWithAiUsage>
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <EarlyBadge />
+        </div>
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </HeaderWithAiUsage>
+      <EarlyBand />
       {switcher}
       {(canManage || hasResults) && (
         <nav className={AREA_TABS} aria-label={t('title')}>

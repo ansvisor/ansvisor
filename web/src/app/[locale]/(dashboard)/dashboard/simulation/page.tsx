@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
+import { EarlyAccess } from '@/components/early-access/early-access';
 import { askedForAccess } from '@/lib/access-requests';
 import { EARLY_ACCESS } from '@/lib/simulation/access';
 import { simulationAgentsEnabled, simulationEnabled, simulationShown } from '@/lib/simulation/flag';
 import { simulationClosed } from '@/lib/simulation/read-access';
 import { readPackOffer } from '@/lib/billing/simulation-packs';
 import { ClosedView } from './_closed';
-import { SimulationEarlyAccess } from './_early-access';
 import { PackOfferProvider } from './_packs';
 import { SimulationSides } from './_sides';
 import { SimulationView } from './_view';
@@ -16,10 +16,11 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 /**
- * Customer simulation: in early access an example and a button to ask for it,
- * on the cloud also while it is off (lib/simulation/flag.ts); self-hosted it is
- * not there while off. One card where the
- * workspace may no longer use it (lib/simulation/access.ts).
+ * Customer simulation. In early access it is the same page, filled with an
+ * example (lib/simulation/sample.ts), and whatever would start, save or send
+ * something asks for access; on the cloud also while it is off
+ * (lib/simulation/flag.ts). Self-hosted it is not there while off. One card
+ * where the workspace may no longer use it (lib/simulation/access.ts).
  * Its AI agents come with a switch of their own.
  */
 export default async function SimulationPage({
@@ -31,7 +32,11 @@ export default async function SimulationPage({
   // Off, it is nobody's yet, whatever staff gave the workspace.
   const closed = simulationEnabled() ? await simulationClosed() : 'not_open';
   if (closed === 'not_open' && EARLY_ACCESS)
-    return <SimulationEarlyAccess asked={await askedForAccess('simulation_access')} />;
+    return (
+      <EarlyAccess area="simulation_access" asked={await askedForAccess('simulation_access')}>
+        <SimulationView />
+      </EarlyAccess>
+    );
   if (closed) return <ClosedView why={closed} />;
   const [{ side }, offer] = await Promise.all([searchParams, readPackOffer()]);
   return (

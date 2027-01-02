@@ -25719,30 +25719,64 @@
       "usedUp": "Ha usado los {limit, number} prompts de este mes. Compre un paquete para seguir ahora o espere hasta el {date}.",
       "usedUpGrowth": "Ha usado los {limit, number} prompts de este mes. Pase a Growth para seguir ahora o espere hasta el {date}."
     },
-    "early": {
-      "title": "Pruébela con sus propios prompts",
-      "text": "Abrimos la simulación primero a unos pocos equipos. Solicítela y le responderemos por correo.",
-      "example": "Resultado de ejemplo",
-      "brand": "Una marca inventada: Nordhollow Outdoor",
-      "price": "Precio",
-      "agents": "{count, plural, one {# agente} other {# agentes}}",
-      "personas": {
-        "first": "Compra su primera tienda",
-        "family": "Acampa en familia",
-        "winter": "Acampa también en invierno"
+    "sample": {
+      "topics": {
+        "daily": "Correr a diario",
+        "trail": "Trail running",
+        "race": "Día de la carrera"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "Recomiéndame zapatillas de running económicas para principiantes",
+        "wide": "Mejores zapatillas de running para pies anchos",
+        "waterproof": "Recomiéndame zapatillas de trail impermeables",
+        "marathon": "Quiero comprar zapatillas para mi primer maratón",
+        "fast": "Las zapatillas más rápidas para un 10K",
+        "cushion": "¿Zapatillas con amortiguación o ligeras para correr a diario?",
+        "gravel": "¿Zapatillas de trail o de asfalto para caminos de grava?",
+        "plates": "¿Valen la pena las zapatillas con placa de carbono para un maratón?",
+        "replace": "¿Cada cuánto debo cambiar las zapatillas de running?",
+        "drop": "¿Qué significa el drop en unas zapatillas de running?"
       },
       "questions": {
-        "lookFor": "¿En qué debo fijarme al elegir una tienda impermeable?",
-        "rating": "¿Qué significa la columna de agua de una tienda?",
-        "seasons": "¿Tienda de 3 o de 4 estaciones?",
-        "brands": "¿Qué marcas hacen tiendas para 4 personas?",
-        "budget": "¿Cuánto debo gastar en una tienda para 4 personas?",
-        "lightest": "¿Cuál es la tienda para 4 personas más ligera?"
+        "size": "¿Cómo sé cuál es mi talla de zapatillas de running?",
+        "comfortable": "¿Qué marcas hacen las zapatillas de running más cómodas?",
+        "budget": "¿Cuánto debería gastar en unas zapatillas de running?",
+        "tryOn": "¿Puedo devolver unas zapatillas de running después de probarlas?"
+      },
+      "searches": {
+        "review": "mejores zapatillas running opiniones",
+        "sizes": "guía de tallas zapatillas running",
+        "compared": "comparativa zapatillas running"
+      },
+      "needs": {
+        "comfort": "Comodidad",
+        "price": "Precio",
+        "durable": "Durabilidad",
+        "weight": "Ligereza",
+        "grip": "Agarre"
+      },
+      "personas": {
+        "starter": {
+          "name": "Corredor principiante",
+          "about": "Compra su primer par y busca comodidad sin pagar mucho."
+        },
+        "racer": {
+          "name": "Corredor de competición",
+          "about": "Entrena para un maratón y busca una zapatilla ligera y rápida."
+        },
+        "trail": {
+          "name": "Corredor de trail",
+          "about": "Corre fuera del asfalto y no renuncia al agarre."
+        },
+        "saver": {
+          "name": "Cazador de ofertas",
+          "about": "Compara precios y espera una buena oferta."
+        }
+      },
+      "waiting": {
+        "flat": "Mejores zapatillas de running para pies planos",
+        "winter": "Recomiéndame zapatillas para correr en invierno",
+        "heavy": "Zapatillas de running para un corredor pesado con dolor de rodilla"
       }
     }
   },
@@ -38836,7 +38870,7 @@
       },
       "simAsk": {
         "title": "Pruébelo con sus propios prompts",
-        "s1": "Recorra <b>{simResults}</b> y <b>{simMap}</b>. Sin acceso, muestran una marca inventada.",
+        "s1": "Abra <b>{simResults}</b> y <b>{simMap}</b>. Sin acceso, muestran un ejemplo.",
         "s2": "Si aún no la tiene abierta, haga clic en <b>{adsContact}</b>.",
         "why": "Ve lo que le aporta antes de pedirla."
       },
@@ -39656,6 +39690,16 @@
       "tent": "Tienda de campaña económica para principiantes",
       "waterproof": "Recomienda una tienda impermeable para 4 personas",
       "sleepingBag": "Quiero comprar un saco de dormir para acampar en invierno"
+    },
+    "band": {
+      "title": "Véalo con su propia marca",
+      "simulation_access": "Este ejemplo es de Nike: a quién eligen los clientes tras leer las respuestas de la IA, por qué y qué corregir primero. Las cifras son de muestra. Solicite acceso para verlo con sus propios prompts.",
+      "ads_access": "El ejemplo es de Nike, con cifras de muestra. Recorra todas las pantallas y solicite acceso para publicar sus propios anuncios."
+    },
+    "dialog": {
+      "simulation_access": "Use Simulación de clientes para su marca",
+      "ads_access": "Use Anuncios para su marca",
+      "text": "Lo abrimos primero a unos pocos equipos. Solicítelo y le responderemos por correo."
     }
   }
 }

@@ -19,12 +19,21 @@ import { useBrandStore } from '@/stores/use-brand-store';
  * for staff's Requests page and e-mailed to the team (the API,
  * lib/purchase-requests.js).
  */
-export function AskAccess({ area, asked }: { area: AccessKind; asked: boolean }) {
+export function AskAccess({
+  area,
+  asked,
+  onAsked,
+}: {
+  area: AccessKind;
+  asked: boolean;
+  /** The request arrived: every ask on the page says so. */
+  onAsked?: () => void;
+}) {
   const t = useTranslations('earlyAccess');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { canManage } = useUserRole();
   const { guard, openUpgrade } = useUpgradeGate();
-  const [state, setState] = useState<'idle' | 'busy' | 'done'>(asked ? 'done' : 'idle');
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
 
   const ask = guard(
     async () => {
@@ -32,7 +41,11 @@ export function AskAccess({ area, asked }: { area: AccessKind; asked: boolean })
       setState('busy');
       try {
         const result = await requestEarlyAccess(brandId, area);
-        if (result.ok) return setState('done');
+        if (result.ok) {
+          setState('done');
+          onAsked?.();
+          return;
+        }
         setState('idle');
         if (result.failure === 'subscription' || result.failure === 'plan') openUpgrade();
         else toast.error(t('failed'));
@@ -45,7 +58,7 @@ export function AskAccess({ area, asked }: { area: AccessKind; asked: boolean })
     { action: t('ask') },
   );
 
-  if (state === 'done') {
+  if (asked || state === 'done') {
     return (
       <div role="status" className="flex items-start gap-2 text-sm" data-slot="early-access-asked">
         <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-green-600 dark:text-green-400" />

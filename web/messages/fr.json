@@ -25725,30 +25725,64 @@
       "usedUp": "Vous avez utilisé les {limit, number} prompts de ce mois. Achetez un pack pour continuer maintenant ou attendez le {date}.",
       "usedUpGrowth": "Vous avez utilisé les {limit, number} prompts de ce mois. Passez à Growth pour continuer maintenant ou attendez le {date}."
     },
-    "early": {
-      "title": "Essayez-la avec vos propres prompts",
-      "text": "Nous ouvrons d'abord la simulation à quelques équipes. Demandez l'accès, nous vous répondrons par e-mail.",
-      "example": "Exemple de résultat",
-      "brand": "Une marque inventée : Nordhollow Outdoor",
-      "price": "Prix",
-      "agents": "{count, plural, one {# agent} other {# agents}}",
-      "personas": {
-        "first": "Achète sa première tente",
-        "family": "Campe en famille",
-        "winter": "Campe aussi en hiver"
+    "sample": {
+      "topics": {
+        "daily": "Course au quotidien",
+        "trail": "Trail",
+        "race": "Jour de course"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "Recommande-moi des chaussures de running abordables pour débuter",
+        "wide": "Meilleures chaussures de running pour pieds larges",
+        "waterproof": "Recommande-moi des chaussures de trail imperméables",
+        "marathon": "Je veux acheter des chaussures pour mon premier marathon",
+        "fast": "Les chaussures de running les plus rapides pour un 10 km",
+        "cushion": "Chaussures de running amorties ou légères pour courir tous les jours ?",
+        "gravel": "Chaussures de trail ou de route pour les chemins de gravier ?",
+        "plates": "Les chaussures à plaque carbone valent-elles le coup pour un marathon ?",
+        "replace": "À quelle fréquence changer ses chaussures de running ?",
+        "drop": "Que veut dire le drop d’une chaussure de running ?"
       },
       "questions": {
-        "lookFor": "Que faut-il regarder pour choisir une tente imperméable ?",
-        "rating": "Que signifie la colonne d'eau d'une tente ?",
-        "seasons": "Tente 3 saisons ou 4 saisons ?",
-        "brands": "Quelles marques font des tentes pour 4 personnes ?",
-        "budget": "Quel budget prévoir pour une tente 4 personnes ?",
-        "lightest": "Quelle est la tente 4 personnes la plus légère ?"
+        "size": "Comment trouver ma pointure en chaussures de running ?",
+        "comfortable": "Quelles marques font les chaussures de running les plus confortables ?",
+        "budget": "Quel budget prévoir pour des chaussures de running ?",
+        "tryOn": "Puis-je retourner des chaussures de running après les avoir essayées ?"
+      },
+      "searches": {
+        "review": "meilleures chaussures running avis",
+        "sizes": "guide des tailles chaussures running",
+        "compared": "comparatif chaussures running"
+      },
+      "needs": {
+        "comfort": "Confort",
+        "price": "Prix",
+        "durable": "Durabilité",
+        "weight": "Légèreté",
+        "grip": "Adhérence"
+      },
+      "personas": {
+        "starter": {
+          "name": "Coureur débutant",
+          "about": "Achète sa première paire et veut du confort sans payer trop cher."
+        },
+        "racer": {
+          "name": "Coureur de compétition",
+          "about": "Prépare un marathon et cherche une chaussure légère et rapide."
+        },
+        "trail": {
+          "name": "Traileur",
+          "about": "Court hors route et ne fait pas l’impasse sur l’adhérence."
+        },
+        "saver": {
+          "name": "Chasseur de bonnes affaires",
+          "about": "Compare les prix et attend une bonne offre."
+        }
+      },
+      "waiting": {
+        "flat": "Meilleures chaussures de course pour pieds plats",
+        "winter": "Recommande-moi des chaussures de course pour l’hiver",
+        "heavy": "Chaussures de course pour un coureur lourd qui a mal aux genoux"
       }
     }
   },
@@ -38842,7 +38876,7 @@
       },
       "simAsk": {
         "title": "Essayer avec vos propres Prompts",
-        "s1": "Parcourez <b>{simResults}</b> et <b>{simMap}</b>. Sans accès, vous y voyez une marque fictive.",
+        "s1": "Ouvrez <b>{simResults}</b> et <b>{simMap}</b>. Sans accès, ils affichent un exemple.",
         "s2": "Si la simulation n’est pas encore ouverte pour vous, cliquez sur <b>{adsContact}</b>.",
         "why": "Vous voyez ce que cela vous apporte avant de demander."
       },
@@ -39662,6 +39696,16 @@
       "tent": "Tente abordable pour débuter en camping",
       "waterproof": "Propose une tente imperméable pour 4 personnes",
       "sleepingBag": "Je veux acheter un sac de couchage pour camper en hiver"
+    },
+    "band": {
+      "title": "Voyez-le avec votre propre marque",
+      "simulation_access": "Cet exemple porte sur Nike : qui les clients choisissent après avoir lu les réponses de l’IA, pourquoi et quoi corriger en premier. Les chiffres sont fictifs. Demandez l’accès pour le voir avec vos propres Prompts.",
+      "ads_access": "L’exemple est celui de Nike, avec des chiffres fictifs. Parcourez tous les écrans, puis demandez l’accès pour diffuser vos propres annonces."
+    },
+    "dialog": {
+      "simulation_access": "Utilisez la Simulation de clients pour votre marque",
+      "ads_access": "Utilisez Annonces pour votre marque",
+      "text": "Nous l’ouvrons d’abord à quelques équipes. Faites votre demande et nous vous répondrons par e-mail."
     }
   }
 }

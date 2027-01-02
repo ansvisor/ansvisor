@@ -8,6 +8,8 @@ import { simulationEnabled } from '@/lib/simulation/flag';
 import type { ReadPage } from '@/lib/simulation/page-facts';
 import { readAnswerPath, readPathSuggestions } from '@/lib/simulation/read-answer-path';
 import { simulationOpen } from '@/lib/simulation/read-access';
+import { sampleIfEarly } from '@/lib/simulation/read-sample';
+import { samplePath, samplePathSuggestions } from '@/lib/simulation/sample';
 import { MOST_ASKED, type PathSuggestions, type SuggestionAsk } from '@/lib/simulation/suggestions';
 
 const needs = z.array(z.string().max(300)).max(60);
@@ -49,6 +51,8 @@ export async function getAnswerPath(
   promptId: string,
   asked: { region: string; platforms: string[]; gone: string[]; read: ReadPage[] },
 ): Promise<AnswerPath | null> {
+  const early = await sampleIfEarly();
+  if (early) return samplePath(promptId, early.w);
   const parsed = ask.safeParse({ ...asked, brandId, promptId });
   if (!parsed.success || !simulationEnabled() || !(await simulationOpen())) return null;
   // site_pages and an audit's outline aren't in the generated types.
@@ -61,6 +65,8 @@ export async function getPathSuggestions(
   brandId: string,
   asks: SuggestionAsk[],
 ): Promise<PathSuggestions> {
+  const early = await sampleIfEarly();
+  if (early) return samplePathSuggestions(asks, early.w);
   const parsed = suggestionAsk.safeParse({ brandId, asks });
   if (!parsed.success || !simulationEnabled()) throw new Error('simulation suggestions: not asked');
   if (!(await simulationOpen())) throw new Error('simulation suggestions: not open');

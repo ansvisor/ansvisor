@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } f
 import { Lock } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -104,6 +105,7 @@ export function SetupForm({
   const format = useFormatter();
   const locale = useLocale();
   const { guard } = useUpgradeGate();
+  const early = useEarlyAccess();
   const { prompts, chosen, personas, allowance, reader } = setup;
   const limit = roomOf(setup);
   const shortText = useShortText(allowance);
@@ -508,7 +510,7 @@ export function SetupForm({
       </section>
 
       {/* Only Ansvisor's own cloud has something to sell. */}
-      {isCloud() && <AskForMore brandId={brandId} />}
+      {isCloud() && !early && <AskForMore brandId={brandId} />}
     </>
   );
 }

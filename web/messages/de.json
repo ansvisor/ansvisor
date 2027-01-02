@@ -25725,30 +25725,64 @@
       "usedUp": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Kaufen Sie ein Paket, um jetzt weiterzumachen, oder warten Sie bis {date}.",
       "usedUpGrowth": "Sie haben alle {limit, number} Prompts dieses Monats verbraucht. Wechseln Sie zu Growth, um jetzt weiterzumachen, oder warten Sie bis {date}."
     },
-    "early": {
-      "title": "Testen Sie sie mit Ihren eigenen Prompts",
-      "text": "Wir öffnen die Simulation zuerst für einige Teams. Fragen Sie an, wir melden uns per E-Mail.",
-      "example": "Beispielergebnis",
-      "brand": "Eine erfundene Marke: Nordhollow Outdoor",
-      "price": "Preis",
-      "agents": "{count, plural, one {# Agent} other {# Agenten}}",
-      "personas": {
-        "first": "Kauft das erste Zelt",
-        "family": "Campt mit der Familie",
-        "winter": "Campt auch im Winter"
+    "sample": {
+      "topics": {
+        "daily": "Tägliches Laufen",
+        "trail": "Trailrunning",
+        "race": "Wettkampftag"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "Empfiehl mir günstige Laufschuhe für Anfänger",
+        "wide": "Beste Laufschuhe für breite Füße",
+        "waterproof": "Empfiehl mir wasserdichte Trailrunning-Schuhe",
+        "marathon": "Ich möchte Schuhe für meinen ersten Marathon kaufen",
+        "fast": "Schnellste Laufschuhe für 10 km",
+        "cushion": "Gedämpfte oder leichte Laufschuhe für tägliche Läufe?",
+        "gravel": "Trail- oder Straßenlaufschuhe für Schotterwege?",
+        "plates": "Lohnen sich Schuhe mit Carbonplatte für einen Marathon?",
+        "replace": "Wie oft sollte ich meine Laufschuhe ersetzen?",
+        "drop": "Was bedeutet Sprengung bei Laufschuhen?"
       },
       "questions": {
-        "lookFor": "Worauf sollte ich bei einem wasserdichten Zelt achten?",
-        "rating": "Was bedeutet die Wassersäule beim Zelt?",
-        "seasons": "3-Jahreszeiten- oder 4-Jahreszeiten-Zelt?",
-        "brands": "Welche Marken bieten 4-Personen-Zelte an?",
-        "budget": "Wie viel sollte ich für ein 4-Personen-Zelt ausgeben?",
-        "lightest": "Welches 4-Personen-Zelt ist am leichtesten?"
+        "size": "Wie finde ich die richtige Größe für Laufschuhe?",
+        "comfortable": "Welche Marken machen die bequemsten Laufschuhe?",
+        "budget": "Wie viel sollte ich für Laufschuhe ausgeben?",
+        "tryOn": "Kann ich Laufschuhe nach dem Anprobieren zurückgeben?"
+      },
+      "searches": {
+        "review": "beste laufschuhe test",
+        "sizes": "laufschuhe größentabelle",
+        "compared": "laufschuhe vergleich"
+      },
+      "needs": {
+        "comfort": "Komfort",
+        "price": "Preis",
+        "durable": "Haltbarkeit",
+        "weight": "Geringes Gewicht",
+        "grip": "Grip"
+      },
+      "personas": {
+        "starter": {
+          "name": "Laufeinsteiger",
+          "about": "Kauft das erste Paar und möchte Komfort, ohne viel zu zahlen."
+        },
+        "racer": {
+          "name": "Wettkampfläufer",
+          "about": "Trainiert für einen Marathon und sucht einen leichten, schnellen Schuh."
+        },
+        "trail": {
+          "name": "Trailrunner",
+          "about": "Läuft abseits der Straße und verzichtet nicht auf Grip."
+        },
+        "saver": {
+          "name": "Schnäppchenjäger",
+          "about": "Vergleicht Preise und wartet auf ein gutes Angebot."
+        }
+      },
+      "waiting": {
+        "flat": "Beste Laufschuhe für Plattfüße",
+        "winter": "Empfiehl mir Laufschuhe für den Winter",
+        "heavy": "Laufschuhe für schwere Läufer mit Knieschmerzen"
       }
     }
   },
@@ -38842,7 +38876,7 @@
       },
       "simAsk": {
         "title": "Mit Ihren eigenen Prompts ausprobieren",
-        "s1": "Sehen Sie sich <b>{simResults}</b> und <b>{simMap}</b> an. Ohne Zugang zeigen sie eine erfundene Marke.",
+        "s1": "Öffnen Sie <b>{simResults}</b> und <b>{simMap}</b>. Ohne Zugang zeigen sie ein Beispiel.",
         "s2": "Wenn die Simulation für Sie noch nicht freigeschaltet ist, klicken Sie auf <b>{adsContact}</b>.",
         "why": "Sie sehen, was es Ihnen bringt, bevor Sie anfragen."
       },
@@ -39662,6 +39696,16 @@
       "tent": "Günstiges Zelt für Camping-Einsteiger",
       "waterproof": "Empfiehl ein wasserdichtes Zelt für 4 Personen",
       "sleepingBag": "Ich möchte einen Schlafsack fürs Wintercamping kaufen"
+    },
+    "band": {
+      "title": "Sehen Sie es mit Ihrer eigenen Marke",
+      "simulation_access": "Dieses Beispiel zeigt Nike: wen Kunden nach dem Lesen der KI-Antworten wählen, warum und was zuerst zu verbessern ist. Die Zahlen sind Beispielwerte. Fragen Sie den Zugang an, um es mit Ihren eigenen Prompts zu sehen.",
+      "ads_access": "Das Beispiel zeigt Nike mit Beispielzahlen. Sehen Sie sich alle Ansichten an und fragen Sie dann Zugang an, um Ihre eigenen Anzeigen zu schalten."
+    },
+    "dialog": {
+      "simulation_access": "Kundensimulation für Ihre Marke nutzen",
+      "ads_access": "Anzeigen für Ihre Marke nutzen",
+      "text": "Wir öffnen es zuerst für einige Teams. Fragen Sie an, und wir melden uns per E-Mail."
     }
   }
 }
