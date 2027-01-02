@@ -35857,6 +35857,7 @@
       "mcp": "Hoe gebruikt u Ansvisor in ChatGPT of Claude?",
       "settings": "Wie ziet wat, en wat is gekoppeld?",
       "setup": "Wat kunt u het beste koppelen en invullen om alles uit Ansvisor te halen?",
+      "team": "Instellingen die samenwerken makkelijker maken. Ze zijn allemaal optioneel.",
       "influencers": "Met wie kunt u het best samenwerken?"
     },
     "rows": {
@@ -36029,7 +36030,9 @@
         "add": "Toevoegen",
         "invite": "Uitnodigen",
         "run": "Starten",
-        "choose": "Kiezen"
+        "choose": "Kiezen",
+        "set": "Instellen",
+        "turnOn": "Inschakelen"
       },
       "steps": {
         "snippet": {
@@ -36047,10 +36050,6 @@
         "feed": {
           "title": "Voeg uw productcatalogus toe",
           "gain": "Shoppingprompts komen uit uw eigen categorieën en producten."
-        },
-        "team": {
-          "title": "Nodig uw collega's uit",
-          "gain": "Wie schrijft, publiceert en rapporteert ziet dezelfde gegevens. U kiest ieders rol."
         },
         "keywords": {
           "title": "Voeg uw Google-zoekwoorden toe",
@@ -36075,6 +36074,52 @@
         "alerts": {
           "title": "Kies uw meldingen",
           "gain": "Hoor via e-mail of Slack over grote veranderingen."
+        }
+      }
+    },
+    "team": {
+      "title": "Voor uw team",
+      "progress": "{done} van {total} klaar",
+      "steps": {
+        "invite": {
+          "title": "Nodig uw collega's uit",
+          "gain": "Vul het adres in en kies een rol: wie bewerkt en wie alleen kijkt."
+        },
+        "menu": {
+          "title": "Stel de menutoegang per rol in",
+          "gain": "Elke rol ziet alleen de onderdelen die nodig zijn."
+        },
+        "roles": {
+          "title": "Maak uw eigen rollen",
+          "gain": "Stel een rol samen uit losse rechten als de standaardrollen niet passen."
+        },
+        "brands": {
+          "title": "Kies de toegang tot merken",
+          "gain": "Iedereen ziet alleen de merken waaraan hij of zij werkt."
+        },
+        "slack": {
+          "title": "Koppel Slack",
+          "gain": "Dagelijkse samenvattingen en meldingen komen in het kanaal van uw team."
+        },
+        "emails": {
+          "title": "Kies uw e-mailmeldingen",
+          "gain": "Bepaal welke samenvattingen en meldingen u krijgt."
+        },
+        "chat": {
+          "title": "Kies wat de chat mag doen",
+          "gain": "Bepaal wat de chat eerst vraagt en wat hij nooit doet."
+        },
+        "twoFactor": {
+          "title": "Schakel inloggen in twee stappen in",
+          "gain": "Met alleen uw wachtwoord komt niemand in uw account."
+        },
+        "sso": {
+          "title": "Stel inloggen met bedrijfsaccount (SSO) in",
+          "gain": "Uw team logt in met het bedrijfsaccount."
+        },
+        "ip": {
+          "title": "Beperk inloggen op IP-adres",
+          "gain": "Ansvisor opent alleen vanaf de adressen die u toestaat."
         }
       }
     },
@@ -38991,7 +39036,8 @@
       "bad": "Geen auteur of datum op de pagina"
     },
     "more": "Meer {count}",
-    "fine": "Zo is het goed"
+    "fine": "Zo is het goed",
+    "team": "Instellingen voor uw team"
   },
   "onboardingGuide": {
     "progress": "{n} van {total}",

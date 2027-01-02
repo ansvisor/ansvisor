@@ -35849,6 +35849,7 @@
       "mcp": "Ansvisor'ı ChatGPT ya da Claude içinde nasıl kullanırsınız?",
       "settings": "Kim neyi görür, neler bağlı?",
       "setup": "Ansvisor'dan en çok verimi almak için neleri bağlamalı ve doldurmalısınız?",
+      "team": "Birlikte çalışmayı kolaylaştıran ayarlar. Hepsi isteğe bağlı.",
       "influencers": "Kiminle çalışmalısınız?"
     },
     "rows": {
@@ -36021,7 +36022,9 @@
         "add": "Ekle",
         "invite": "Davet et",
         "run": "Başlat",
-        "choose": "Seç"
+        "choose": "Seç",
+        "set": "Belirle",
+        "turnOn": "Aç"
       },
       "steps": {
         "snippet": {
@@ -36039,10 +36042,6 @@
         "feed": {
           "title": "Ürün kataloğunuzu ekleyin",
           "gain": "Alışveriş promptları kendi kategorilerinizden ve ürünlerinizden gelir."
-        },
-        "team": {
-          "title": "Ekip arkadaşlarınızı davet edin",
-          "gain": "Yazan, yayınlayan ve raporlayan herkes aynı veriyi görür. Rollerini siz seçersiniz."
         },
         "keywords": {
           "title": "Google arama kelimelerinizi ekleyin",
@@ -36067,6 +36066,52 @@
         "alerts": {
           "title": "Bildirimlerinizi seçin",
           "gain": "Büyük değişiklikleri e-postayla veya Slack'ten öğrenin."
+        }
+      }
+    },
+    "team": {
+      "title": "Ekibiniz için",
+      "progress": "{total} ayarın {done} tanesi tamam",
+      "steps": {
+        "invite": {
+          "title": "Takım arkadaşlarınızı davet edin",
+          "gain": "Adresini yazın, rolünü seçin: kim düzenler, kim yalnızca bakar."
+        },
+        "menu": {
+          "title": "Rollere göre menü erişimini belirleyin",
+          "gain": "Her rol yalnızca ihtiyacı olan bölümleri görsün."
+        },
+        "roles": {
+          "title": "Kendi rollerinizi oluşturun",
+          "gain": "Hazır roller yetmiyorsa izinleri tek tek seçerek rol oluşturun."
+        },
+        "brands": {
+          "title": "Marka erişimini seçin",
+          "gain": "Herkes yalnızca çalıştığı markaları görsün."
+        },
+        "slack": {
+          "title": "Slack'i bağlayın",
+          "gain": "Günlük özet ve uyarılar ekip kanalınıza düşsün."
+        },
+        "emails": {
+          "title": "E-posta bildirimlerinizi seçin",
+          "gain": "Hangi özet ve uyarıların size geleceğine siz karar verin."
+        },
+        "chat": {
+          "title": "Sohbetin neler yapabileceğini seçin",
+          "gain": "Neyi önce size soracağını, neyi hiç yapmayacağını belirleyin."
+        },
+        "twoFactor": {
+          "title": "İki adımlı girişi açın",
+          "gain": "Parolanız ele geçirilse bile hesabınıza girilemesin."
+        },
+        "sso": {
+          "title": "Şirket hesabıyla girişi (SSO) kurun",
+          "gain": "Ekibiniz şirket hesabıyla giriş yapsın."
+        },
+        "ip": {
+          "title": "Girişi IP adresine göre sınırlayın",
+          "gain": "Ansvisor yalnızca izin verdiğiniz adreslerden açılsın."
         }
       }
     },
@@ -38983,7 +39028,8 @@
       "bad": "Sayfada yazar ve tarih yok"
     },
     "more": "Diğer {count}",
-    "fine": "Böyle iyi"
+    "fine": "Böyle iyi",
+    "team": "Ekibiniz için ayarlar"
   },
   "onboardingGuide": {
     "progress": "{n} / {total}",

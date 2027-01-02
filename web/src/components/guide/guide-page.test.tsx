@@ -20,6 +20,7 @@ const state = vi.hoisted(() => ({
   role: 'analyst',
   brandId: null as string | null,
   setup: vi.fn(),
+  team: vi.fn(),
   push: vi.fn(),
 }));
 vi.mock('@/i18n/navigation', () => ({
@@ -35,7 +36,10 @@ vi.mock('@/hooks/use-user-role', () => ({
     canAdmin: state.role === 'admin',
   }),
 }));
-vi.mock('@/lib/actions/guide-setup', () => ({ getGuideSetup: state.setup }));
+vi.mock('@/lib/actions/guide-setup', () => ({
+  getGuideSetup: state.setup,
+  getGuideTeam: state.team,
+}));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -52,7 +56,7 @@ vi.mock('@/components/providers/plan-provider', () => ({
   useClientSending: () => true,
 }));
 vi.mock('@/hooks/use-feature-gate', () => ({
-  useFeatureGate: () => ({ canUse: state.canUse, isCloud: true }),
+  useFeatureGate: () => ({ canUse: state.canUse, isCloud: true, getLimit: () => 4 }),
 }));
 vi.mock('@/components/settings/settings-nav', () => ({
   useSettingsNav: () => [
@@ -119,6 +123,7 @@ beforeEach(() => {
   state.role = 'analyst';
   state.brandId = null;
   state.setup.mockReset().mockResolvedValue({ done: ['gsc'], locked: ['bots'] });
+  state.team.mockReset().mockResolvedValue({ done: ['invite'], locked: [] });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -220,24 +225,52 @@ it('opens on the recommended setup for an admin, ticked from the brand', async (
   expect(state.setup).toHaveBeenCalledWith('b1');
   const row = (key: string) => container.querySelector(`[data-guide-setup="${key}"]`);
   expect(row('gsc')?.textContent).toContain('Done');
-  expect(row('team')?.querySelector('a')?.getAttribute('href')).toBe(
-    '/dashboard/settings/roles-access',
-  );
   // The plan has no bot logs: no way in, and not counted.
   expect(row('bots')?.querySelector('a')).toBeNull();
-  expect(container.textContent).toContain('1 of 9 done');
+  expect(container.textContent).toContain('1 of 8 done');
   // Not a store: no catalog.
   expect(row('feed')).toBeNull();
 });
 
-it("leaves the setup out for someone who can't change it, and the invite for a manager", async () => {
+it("leaves the setup out for someone who can't change it, and the team's settings for a manager", async () => {
   state.brandId = 'b1';
   show();
   expect(listed()).not.toContain('Recommended setup');
   state.role = 'manager';
   await act(async () => show());
   expect(listed()[0]).toBe('Recommended setup');
-  expect(container.querySelector('[data-guide-setup="team"]')).toBeNull();
+  expect(listed()).not.toContain('For your team');
+});
+
+it("lists the team's settings for an admin, under the setup, without what the plan lacks", async () => {
+  state.role = 'admin';
+  state.brandId = 'b1';
+  state.canUse = (feature) => feature === 'slack_notifications';
+  await act(async () => show());
+  expect(listed().slice(0, 2)).toEqual(['Recommended setup', 'For your team']);
+  await act(async () => button('For your team')!.click());
+  expect(state.team).toHaveBeenCalledWith('b1');
+  const rows = [...container.querySelectorAll('[data-guide-setup]')];
+  expect(rows.map((row) => row.getAttribute('data-guide-setup'))).toEqual([
+    'invite',
+    'menu',
+    'brands',
+    'slack',
+    'emails',
+    'twoFactor',
+  ]);
+  expect(rows[0].textContent).toContain('Done');
+  expect(container.textContent).toContain('1 of 6 done');
+});
+
+it("goes to the team's settings when the first week's bar asks, already open", async () => {
+  state.role = 'admin';
+  state.brandId = 'b1';
+  await act(async () => show());
+  await act(async () =>
+    window.dispatchEvent(new CustomEvent('ansvisor:guide-area', { detail: 'team' })),
+  );
+  expect(area()).toBe('For your team');
 });
 
 const topic = (id: string) => container.querySelector(`[data-guide-topic="${id}"]`)!;

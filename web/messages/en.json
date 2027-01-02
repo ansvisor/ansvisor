@@ -35834,6 +35834,7 @@
       "mcp": "How do you use Ansvisor in ChatGPT or Claude?",
       "settings": "Who sees what, and what is connected?",
       "setup": "What should you connect and fill in to get the most out of Ansvisor?",
+      "team": "Settings that make working together easier. All of them are optional.",
       "influencers": "Who should you work with?"
     },
     "rows": {
@@ -36006,7 +36007,9 @@
         "add": "Add",
         "invite": "Invite",
         "run": "Run",
-        "choose": "Choose"
+        "choose": "Choose",
+        "set": "Set",
+        "turnOn": "Turn on"
       },
       "steps": {
         "snippet": {
@@ -36024,10 +36027,6 @@
         "feed": {
           "title": "Add your product catalog",
           "gain": "Shopping prompts come from your own categories and products."
-        },
-        "team": {
-          "title": "Invite your teammates",
-          "gain": "The people who write, publish and report see the same data. You choose each one's role."
         },
         "keywords": {
           "title": "Add your Google Search keywords",
@@ -36052,6 +36051,52 @@
         "alerts": {
           "title": "Choose your alerts",
           "gain": "Hear about big changes by e-mail or in Slack."
+        }
+      }
+    },
+    "team": {
+      "title": "For your team",
+      "progress": "{done} of {total} done",
+      "steps": {
+        "invite": {
+          "title": "Invite your teammates",
+          "gain": "Enter their address and pick a role: who edits, who only looks."
+        },
+        "menu": {
+          "title": "Set menu access by role",
+          "gain": "Each role sees only the sections it needs."
+        },
+        "roles": {
+          "title": "Create your own roles",
+          "gain": "Build a role from single permissions when the ready ones don't fit."
+        },
+        "brands": {
+          "title": "Choose brand access",
+          "gain": "Each person sees only the brands they work on."
+        },
+        "slack": {
+          "title": "Connect Slack",
+          "gain": "Daily summaries and alerts reach your team's channel."
+        },
+        "emails": {
+          "title": "Choose your e-mail notifications",
+          "gain": "Decide which summaries and alerts reach you."
+        },
+        "chat": {
+          "title": "Choose what Chat may do",
+          "gain": "Decide what Chat asks about first and what it never does."
+        },
+        "twoFactor": {
+          "title": "Turn on two-factor sign-in",
+          "gain": "Nobody gets into your account with your password alone."
+        },
+        "sso": {
+          "title": "Set up company sign-in (SSO)",
+          "gain": "Your team signs in with its company account."
+        },
+        "ip": {
+          "title": "Limit sign-in by IP address",
+          "gain": "Ansvisor opens only from the addresses you allow."
         }
       }
     },
@@ -38968,7 +39013,8 @@
       "bad": "No author or date on the page"
     },
     "more": "More {count}",
-    "fine": "It’s fine as it is"
+    "fine": "It’s fine as it is",
+    "team": "Settings for your team"
   },
   "onboardingGuide": {
     "progress": "{n} of {total}",

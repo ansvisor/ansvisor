@@ -1,11 +1,11 @@
 ---
 title: Guide to every part of Ansvisor
 route: /dashboard/guide
-keywords: [do it together, step by step on the page, show me where to click, how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
+keywords: [team settings, for your team, menu access by role, do it together, step by step on the page, show me where to click, how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
 synonyms: [where do I start, what does this page do, product tour, user manual, how does Ansvisor work]
 plan: all
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.5.0
 approved: true
@@ -45,7 +45,6 @@ At the end, start the next topic or go back to the Guide. Topics you finished ge
 - the AI Traffic code on your site
 - Google Search Console and Google Analytics
 - your product catalog, for online stores
-- your teammates, invited by an admin
 - your Google Search keywords
 - your content rules, such as words to avoid
 - your first site audit
@@ -54,6 +53,20 @@ At the end, start the next topic or go back to the Guide. Topics you finished ge
 - your alerts, by e-mail or in Slack
 
 What you've already done is ticked, from your brand's own data: the AI Traffic code after the first visit from AI, the bot logs after the first request. Do them in any order. AI bot logs aren't on the Starter plan or in the trial.
+
+## For your team
+
+Under it, admins have **For your team**: settings that make working together easier. All are optional.
+
+- invite teammates and pick each one's role
+- set which menu sections each role sees
+- choose the brands each person sees, on plans with more than one brand
+- connect Slack
+- choose your own e-mail notifications
+- choose what Chat asks about first and what it never does
+- turn on two-factor sign-in for your account
+
+Agency plans also have your own roles. Enterprise adds those, company sign-in (SSO) and limits by IP address. What your plan doesn't include isn't listed, and what is already set is ticked.
 
 ## Ask or read more
 
