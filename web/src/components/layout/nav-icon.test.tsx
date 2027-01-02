@@ -72,14 +72,14 @@ const MAIN_ITEMS = [
   ['Simulation', 'search'],
   ['Content', 'write'],
   ['Site Audit', 'swing'],
-  ['Influencers', 'nudge'],
+  ['Influencers', 'star'],
   ['Ads', 'call'],
   ['Prompts', 'turn'],
   ['Visibility', 'bars'],
   ['Competitors', 'nudge'],
   ['AI Referral Traffic', 'draw'],
-  ['Reports', 'lift'],
-  ['Dashboards', 'lift'],
+  ['Reports', 'report'],
+  ['Dashboards', 'tiles'],
 ];
 
 let container: HTMLDivElement;
@@ -103,7 +103,7 @@ async function render() {
 const ON_MENU = [
   ...MAIN_ITEMS.map(([, motion]) => motion),
   // The foot: Integrations, MCP and Guide; Chat too while it is a mode, not a row.
-  'lift',
+  'dock',
   'plug',
   'lift',
 ];
@@ -159,7 +159,7 @@ describe('the main items’ icon motions', () => {
     await render();
     const reports = container.querySelector('a[aria-current="page"]')!;
     expect(reports.getAttribute('href')).toBe('/dashboard/reports');
-    expect(reports.querySelector('svg')!.getAttribute('data-nav-motion')).toBe('lift');
+    expect(reports.querySelector('svg')!.getAttribute('data-nav-motion')).toBe('report');
   });
 
   it('gives a locked item no motion', async () => {

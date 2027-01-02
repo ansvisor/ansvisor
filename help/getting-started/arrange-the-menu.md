@@ -4,8 +4,8 @@ route: /dashboard
 keywords: [edit menu, menu edit button, hide menu group, move menu group, hide analytics, hide execution, hide menu item, move menu item, reorder menu, rearrange sidebar, customize menu, hidden pages, put back in the menu, left menu order, drag menu, clean up the menu]
 synonyms: [remove from sidebar, sort the menu, personalize the navigation, menu too long, where did my page go, missing menu item]
 plan: all
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -16,7 +16,7 @@ Arrange the left menu the way you work. Your changes are only yours: teammates k
 
 ## Edit the menu
 
-Press the sliders button at the bottom of the menu, beside the light and dark switch. Every row now shows a grip and a crossed-out eye. Press **Done** when you finish, and they go away. With the menu collapsed to icons, open it first.
+Press the sliders button at the bottom of the menu, beside the light and dark switch; point at it and it says **Edit menu**. Every row now shows a grip and a crossed-out eye. Press **Done** when you finish, and they go away. With the menu collapsed to icons, open it first.
 
 ## Move a row
 

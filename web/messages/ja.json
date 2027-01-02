@@ -1401,7 +1401,14 @@
     "collapseRail": "Ansvisorメニューを折りたたむ",
     "railTip": "Ansvisor · ホバーまたはクリックして展開",
     "contentFaqs": "FAQ",
-    "influencers": "インフルエンサー"
+    "influencers": "インフルエンサー",
+    "hints": {
+      "light": "ライトモード",
+      "dark": "ダークモード",
+      "edit": "メニューを編集",
+      "pin": "メニューを固定",
+      "unpin": "固定を解除"
+    }
   },
   "commandPalette": {
     "title": "移動",

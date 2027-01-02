@@ -1401,7 +1401,14 @@
     "collapseRail": "Ansvisor menüsünü daralt",
     "railTip": "Ansvisor · genişletmek için üzerine gelin veya tıklayın",
     "contentFaqs": "SSS",
-    "influencers": "Influencerlar"
+    "influencers": "Influencerlar",
+    "hints": {
+      "light": "Açık mod",
+      "dark": "Koyu mod",
+      "edit": "Menüyü düzenle",
+      "pin": "Menüyü sabitle",
+      "unpin": "Sabitlemeyi kaldır"
+    }
   },
   "commandPalette": {
     "title": "Git",

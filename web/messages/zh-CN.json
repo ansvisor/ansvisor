@@ -1401,7 +1401,14 @@
     "collapseRail": "收起 Ansvisor 菜单",
     "railTip": "Ansvisor · 悬停或点击以展开",
     "contentFaqs": "FAQ",
-    "influencers": "达人"
+    "influencers": "达人",
+    "hints": {
+      "light": "浅色模式",
+      "dark": "深色模式",
+      "edit": "编辑菜单",
+      "pin": "固定菜单",
+      "unpin": "取消固定"
+    }
   },
   "commandPalette": {
     "title": "前往",

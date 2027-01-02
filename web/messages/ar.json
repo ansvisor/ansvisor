@@ -1401,7 +1401,14 @@
     "collapseRail": "طي قائمة Ansvisor",
     "railTip": "Ansvisor · مرر المؤشر أو انقر للتوسيع",
     "contentFaqs": "الأسئلة الشائعة",
-    "influencers": "المؤثرون"
+    "influencers": "المؤثرون",
+    "hints": {
+      "light": "الوضع الفاتح",
+      "dark": "الوضع الداكن",
+      "edit": "تعديل القائمة",
+      "pin": "تثبيت القائمة",
+      "unpin": "إلغاء التثبيت"
+    }
   },
   "commandPalette": {
     "title": "انتقل إلى",

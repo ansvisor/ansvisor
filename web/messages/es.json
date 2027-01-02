@@ -1401,7 +1401,14 @@
     "collapseRail": "Contraer el menú de Ansvisor",
     "railTip": "Ansvisor · pasa el cursor o haz clic para expandir",
     "contentFaqs": "FAQ",
-    "influencers": "Influencers"
+    "influencers": "Influencers",
+    "hints": {
+      "light": "Modo claro",
+      "dark": "Modo oscuro",
+      "edit": "Editar menú",
+      "pin": "Fijar menú",
+      "unpin": "Desfijar menú"
+    }
   },
   "commandPalette": {
     "title": "Ir a",

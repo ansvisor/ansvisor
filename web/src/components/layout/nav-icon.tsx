@@ -33,6 +33,10 @@ export type NavIconMotion =
   | 'call'
   | 'write'
   | 'lift'
+  | 'report'
+  | 'tiles'
+  | 'dock'
+  | 'star'
   | 'swing'
   | 'nudge'
   | 'search'
@@ -49,15 +53,15 @@ export const NAV_ICON_MOTIONS: ReadonlyMap<Icon, NavIconMotion> = new Map<Icon, 
   [LineChart, 'draw'], // AI Referral Traffic: the trend line draws in.
   [Megaphone, 'call'], // Ads: the megaphone tips up.
   [FileText, 'write'], // Content: the lines write in, one after another.
-  [FileBarChart, 'lift'], // Reports: the page lifts a little.
-  [CirclePlay, 'lift'], // Guide: the play button lifts a little, as Reports' page does.
-  [LayoutDashboard, 'lift'], // Dashboards: the tiles lift a little, as Reports' page does.
+  [FileBarChart, 'report'], // Reports: the page lifts as its bars dip and grow back.
+  [CirclePlay, 'lift'], // Guide: the play button lifts a little.
+  [LayoutDashboard, 'tiles'], // Dashboards: the tall and short tiles trade heights and back.
   [Gauge, 'swing'], // Site Audit: the needle swings back and settles.
   [UserSearch, 'search'], // Simulation: the lens makes one small round beside the person.
   [Users, 'nudge'], // Competitors: the two people shift a little.
-  [UserStar, 'nudge'], // Influencers: the person shifts a little, as Competitors' two do.
-  [Blocks, 'lift'], // Integrations: the blocks lift a little, as Reports' page does.
-  [Plug, 'plug'], // Connect AI apps: the plug lifts into its socket, its cable stretching after it.
+  [UserStar, 'star'], // Influencers: the star rocks and grows, as the person looks up.
+  [Blocks, 'dock'], // Integrations: the loose block clicks into the others and comes out.
+  [Plug, 'plug'], // Connect AI apps: the plug draws back, then goes up into its socket.
 ]);
 
 /** A main menu item's icon, with its motion. */

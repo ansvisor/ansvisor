@@ -384,7 +384,7 @@ export function MobileNav() {
           {/* The theme at the foot of the menu, as the sidebar has it (the
                 owner, 23 Dec 2026), not beside the sheet's close button. */}
           <div className="flex justify-end" data-slot="mobile-nav-foot-buttons">
-            <ThemeToggle tooltip={false} />
+            <ThemeToggle hint />
           </div>
         </div>
         <div className="border-t p-2">

@@ -771,10 +771,84 @@
   --nav-from: 0.4;
 }
 
-/* Reports (FileBarChart): the page lifts a little. */
+/* Guide (CirclePlay): the play button lifts a little. */
 [data-nav-motion='lift'] {
   --nav-duration: 500ms;
   transform: translateY(calc(var(--nav-b) * -1.5px));
+}
+
+/* Reports (FileBarChart): the page lifts as its bars dip and grow back, left to right. */
+[data-nav-motion='report'] {
+  --nav-duration: 700ms;
+  transform: translateY(calc(var(--nav-b) * -1px));
+}
+[data-nav-motion='report'] > :nth-child(n + 3) {
+  --nav-span: 0.6;
+  transform-origin: bottom;
+  transform: scaleY(calc(1 - var(--nav-b) * 0.75));
+}
+[data-nav-motion='report'] > :nth-child(4) {
+  --nav-from: 0.2;
+}
+[data-nav-motion='report'] > :nth-child(5) {
+  --nav-from: 0.4;
+}
+
+/*
+ * Dashboards (LayoutDashboard): in each column the tall tile and the short one
+ * trade heights and take them back, the right column just after the left.
+ */
+[data-nav-motion='tiles'] {
+  --nav-duration: 700ms;
+}
+[data-nav-motion='tiles'] > * {
+  --nav-span: 0.8;
+}
+[data-nav-motion='tiles'] > :is(:nth-child(2), :nth-child(3)) {
+  --nav-from: 0.2;
+}
+/* By their size, not a scale: a scale would thicken the tiles' lines too. */
+[data-nav-motion='tiles'] > :nth-child(1) {
+  height: calc(9px - var(--nav-b) * 4px);
+}
+[data-nav-motion='tiles'] > :nth-child(4) {
+  y: calc(16px - var(--nav-b) * 4px);
+  height: calc(5px + var(--nav-b) * 4px);
+}
+[data-nav-motion='tiles'] > :nth-child(2) {
+  height: calc(5px + var(--nav-b) * 4px);
+}
+[data-nav-motion='tiles'] > :nth-child(3) {
+  y: calc(12px + var(--nav-b) * 4px);
+  height: calc(9px - var(--nav-b) * 4px);
+}
+
+/* Integrations (Blocks): the loose block clicks into the others, which give a little, and comes out. */
+[data-nav-motion='dock'] {
+  --nav-duration: 650ms;
+}
+[data-nav-motion='dock'] > :nth-child(2) {
+  --nav-span: 0.85;
+  transform: translate(calc(var(--nav-b) * -2.5px), calc(var(--nav-b) * 2.5px));
+}
+[data-nav-motion='dock'] > :nth-child(1) {
+  --nav-from: 0.2;
+  transform: translate(calc(var(--nav-b) * -0.75px), calc(var(--nav-b) * 0.75px));
+}
+
+/* Influencers (UserStar): the star rocks and grows, as the person looks up. */
+[data-nav-motion='star'] {
+  --nav-duration: 700ms;
+  /* The star turns past the icon's corner. */
+  overflow: visible;
+}
+[data-nav-motion='star'] > :nth-child(1) {
+  transform: rotate(calc(var(--nav-k) * sin(var(--nav-e) * 360deg) * 36deg))
+    scale(calc(1 + var(--nav-b) * 0.15));
+}
+[data-nav-motion='star'] > :nth-child(3) {
+  --nav-span: 0.7;
+  transform: translateY(calc(var(--nav-b) * -1px));
 }
 
 /* Site Audit (Gauge): the needle swings back and settles on its reading. */
@@ -815,19 +889,25 @@
   );
 }
 
-/* Connect AI apps (Plug): the plug lifts into its socket, its cable stretching after it. */
+/*
+ * Connect AI apps (Plug): the plug draws back, its cable shortening, then goes
+ * up into its socket, its pins sinking in and its cable stretching after it.
+ */
 [data-nav-motion='plug'] {
-  --nav-duration: 550ms;
+  --nav-duration: 700ms;
 }
-[data-nav-motion='plug'] > :nth-child(n + 2) {
-  --nav-span: 0.8;
-  transform: translateY(calc(var(--nav-b) * -2px));
+[data-nav-motion='plug'] > * {
+  --nav-pull: calc(var(--nav-k) * sin(var(--nav-e) * 360deg));
+  transform: translateY(calc(var(--nav-pull) * 1.75px));
+}
+[data-nav-motion='plug'] > :is(:nth-child(2), :nth-child(4)) {
+  transform-origin: bottom;
+  transform: translateY(calc(var(--nav-pull) * 1.75px))
+    scaleY(calc(1 + min(0, var(--nav-pull)) * 0.5));
 }
 [data-nav-motion='plug'] > :nth-child(1) {
-  --nav-from: 0.15;
-  --nav-span: 0.85;
   transform-origin: bottom;
-  transform: scaleY(calc(1 + var(--nav-b) * 0.4));
+  transform: scaleY(calc(1 - var(--nav-pull) * 0.35));
 }
 
 @media (prefers-reduced-motion: reduce) {
