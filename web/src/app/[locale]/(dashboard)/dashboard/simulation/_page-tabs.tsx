@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-/** The pages of one tab, under it. */
+/** The pages of one tab, under it. Padded like the tab above (areaTabClass), so the names line up. */
 export function PageTabs<Id extends string>({
   label,
   pages,
@@ -13,7 +13,7 @@ export function PageTabs<Id extends string>({
   onOpen: (id: Id) => void;
 }) {
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-x-5 gap-y-1 border-b text-sm">
+    <nav aria-label={label} className="flex flex-wrap gap-x-5 gap-y-1 border-b px-3 text-sm">
       {pages.map(({ id, name }) => (
         <button
           key={id}
