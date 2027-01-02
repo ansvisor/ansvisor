@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Ads' page (ADS-01), in development: the area with ADS_ENABLED on, for
- * everyone or for no one. Off, the cloud draws its early access
+ * everyone or for no one. Off, the cloud draws the same view in early access
  * and self-hosted it is not found, on the server, before anything is drawn.
  */
 
@@ -16,11 +16,11 @@ const notFound = vi.hoisted(() =>
 vi.mock('next/navigation', () => ({ notFound }));
 vi.mock('@/lib/access-requests', () => ({ askedForAccess: async () => true }));
 vi.mock('./_ads-view', () => ({ AdsView: () => null }));
-vi.mock('./_early-access', () => ({ AdsEarlyAccess: () => null }));
+vi.mock('@/components/early-access/early-access', () => ({ EarlyAccess: () => null }));
 
 const page = await import('./page');
 const { AdsView } = await import('./_ads-view');
-const { AdsEarlyAccess } = await import('./_early-access');
+const { EarlyAccess } = await import('@/components/early-access/early-access');
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -48,8 +48,11 @@ describe('the Ads page', () => {
     for (const value of [undefined, '', 'false']) {
       vi.stubEnv('ADS_ENABLED', value);
       const element = await page.default();
-      expect(isValidElement(element) && element.type).toBe(AdsEarlyAccess);
-      expect((element as { props: object }).props).toEqual({ asked: true });
+      expect(isValidElement(element) && element.type).toBe(EarlyAccess);
+      const { area, asked, children } = (
+        element as { props: { area: string; asked: boolean; children: { type: unknown } } }
+      ).props;
+      expect([area, asked, children.type]).toEqual(['ads_access', true, AdsView]);
     }
     expect(notFound).not.toHaveBeenCalled();
   });

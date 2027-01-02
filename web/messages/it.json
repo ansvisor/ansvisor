@@ -20757,11 +20757,6 @@
       }
     },
     "connections": {
-      "later": "In arrivo prossimamente",
-      "notify": "Avvisami",
-      "notified": "Ti avviseremo",
-      "notifiedToast": "Ti avviseremo quando {name} sarà disponibile.",
-      "notifyFailed": "Impossibile salvare. Riprova.",
       "status": {
         "connected": "Connesso",
         "failing": "Accesso non riuscito",
@@ -20852,39 +20847,40 @@
           "name": "Google Ads",
           "note": "Include gli annunci in AI Overviews e AI Mode. La fatturazione rimane in Google Ads."
         },
-        "microsoft": {
-          "name": "Microsoft Advertising",
-          "note": "Include gli annunci in Copilot. La fatturazione rimane in Microsoft Advertising."
-        },
-        "meta": {
-          "name": "Meta Ads",
-          "note": "Facebook e Instagram"
-        },
-        "linkedin": {
-          "name": "LinkedIn Ads",
-          "note": "Campagne B2B"
-        },
         "analytics": {
           "name": "Google Analytics",
           "note": "Registrazioni ed eventi chiave da risposte IA e annunci"
         }
       }
     },
-    "earlyAccess": {
-      "title": "Conquista gli acquirenti con cui ChatGPT sta già parlando",
-      "lead": "Gli annunci in ChatGPT raggiungono le persone mentre chiedono quale prodotto acquistare. Ansvisor mostra dove i contenuti da soli conquistano la risposta e dove un annuncio la conquista più in fretta, così paghi solo dove rende.",
-      "gets": {
-        "split": "Prompt con intento d'acquisto divisi in <b>conquistare</b>, <b>pagare</b> o <b>entrambi</b>",
-        "drafts": "Bozze di annunci ChatGPT verificate con i fatti del tuo brand",
-        "cost": "Spesa e costo per iscrizione assistita dall'IA dal tuo account ChatGPT Ads"
-      },
-      "few": "Apriamo gli Annunci prima a pochi team.",
-      "example": "Esempio"
-    },
     "locked": {
       "title": "Ads è incluso a partire dal piano {plan}",
       "titleTrial": "Ads è incluso a partire dal piano {plan}, al termine della prova gratuita",
       "description": "Scopri quali Prompt con intento di acquisto conquistare con i Contenuti, per quali pagare e dove fare entrambe le cose."
+    },
+    "sample": {
+      "answers": {
+        "pick": "Per quello che descrivi, {first} è la prima scelta più sicura: comoda, facile da trovare e dal prezzo onesto. {second} e {third} sono buone alternative se non si adatta al tuo piede.",
+        "compare": "Guarderei prima {first} e {second}. {first} vince per calzata e prezzo, e {third} merita una prova se cerchi qualcosa di più morbido.",
+        "depends": "Dipende da come corri. {first}, {second} e {third} hanno tutte buoni modelli: prova qualche paio prima di acquistare."
+      },
+      "ads": {
+        "daily": {
+          "headline": "Comfort per ogni corsa quotidiana",
+          "description": "Scarpe da running morbide e leggere per correre ogni giorno. Trova oggi il tuo numero.",
+          "hint": "qualcuno chiede quali scarpe comprare per correre ogni giorno"
+        },
+        "trail": {
+          "headline": "Presa su sentieri bagnati e rocciosi",
+          "description": "Scarpe da trail per fango, pioggia e sassi. Scopri i modelli di stagione.",
+          "hint": "qualcuno cerca scarpe per sentieri, pioggia o inverno"
+        },
+        "race": {
+          "headline": "Pronti per il giorno della gara",
+          "description": "Scarpe leggere e veloci per la tua prossima 10 km o maratona. Trova il tuo paio.",
+          "hint": "qualcuno sta scegliendo le scarpe per una gara"
+        }
+      }
     }
   },
   "prompts": {
@@ -39688,15 +39684,10 @@
     },
     "askManager": "Chiedi a un amministratore o a un gestore del tuo workspace di richiedere l'accesso.",
     "failed": "La richiesta non è stata inviata. Riprova.",
-    "examples": {
-      "tent": "Tenda economica per chi inizia a campeggiare",
-      "waterproof": "Consiglia una tenda impermeabile per 4 persone",
-      "sleepingBag": "Voglio comprare un sacco a pelo per il campeggio invernale"
-    },
     "band": {
       "title": "Guardalo con il tuo brand",
       "simulation_access": "Questo esempio è su Nike: chi scelgono i clienti dopo aver letto le risposte dell'IA, perché e cosa correggere per primo. I numeri sono di esempio. Richiedi l'accesso per vederlo con i tuoi prompt.",
-      "ads_access": "L'esempio è di Nike, con numeri dimostrativi. Guarda tutte le schermate, poi richiedi l'accesso per pubblicare i tuoi annunci."
+      "ads_access": "Questo esempio è su Nike: dove i contenuti conquistano la risposta dell'IA, dove un annuncio su ChatGPT arriva prima e quanto costa un'iscrizione. I numeri sono di esempio. Richiedi l'accesso per vederlo con i tuoi prompt."
     },
     "dialog": {
       "simulation_access": "Usa Simulazione clienti per il tuo brand",

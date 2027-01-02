@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ChevronDown, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { CardImage } from '@/components/card-image';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
@@ -31,7 +32,6 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { Link } from '@/i18n/navigation';
 import {
-  readAdsOpportunities,
   setAdsDecision,
   type AdsChosenDecision,
   type AdsDecision,
@@ -40,6 +40,7 @@ import {
 } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE, adsChannelLive } from '@/lib/ads/channels';
 import type { AdsPeriod } from '@/lib/ads/tabs';
+import { useAdsReads } from '@/lib/ads/use-ads-reads';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
 import { formatCompactNumber, formatNumber } from '@/lib/format';
 import { useUpgradeWallShown } from '@/lib/friction-events';
@@ -209,6 +210,8 @@ export function AdsOpportunities({
   const tTabs = useTranslations('ads.tabs');
   const { canManage, canAdmin } = useUserRole();
   const brandId = useBrandStore((s) => s.activeBrandId);
+  const early = useEarlyAccess();
+  const { readAdsOpportunities } = useAdsReads();
   const {
     value: page,
     failed,
@@ -250,6 +253,7 @@ export function AdsOpportunities({
     }));
   // Shown at once, then as saved; put back when the server refuses it.
   const change = async (row: AdsOpportunity, decision: AdsChosenDecision | null) => {
+    if (early) return early();
     const { override, recommended } = row;
     patch(row.promptId, {
       decision: decision ?? recommended,

@@ -15,6 +15,8 @@ import { CardImageScope } from '@/components/card-image';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { UpgradeCard } from '@/components/billing/upgrade-card';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { EarlyBadge, EarlyBand } from '@/components/early-access/early-access';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { Button } from '@/components/ui/button';
@@ -29,6 +31,7 @@ import {
   type AdsPeriod,
   type AdsTab,
 } from '@/lib/ads/tabs';
+import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import type { ChatPageView } from '@/lib/chat/page-view';
 import { isDemoSelected } from '@/lib/demo/demo-brand';
@@ -95,18 +98,26 @@ function useAdsTab(): [AdsTab, (tab: AdsTab) => void] {
  * `thresholds`: whether the workspace's own plan changes the thresholds, as
  * the server allows (routes/ads.js, PATCH /settings): Growth and above, not
  * the trial. They are the workspace's, so the demo brand's Growth doesn't
- * count.
+ * count. Early access shows every tab, on any plan: its example is no brand's.
  */
-function useAdsAccess(): { readable: boolean; trial: boolean; demo: boolean; thresholds: boolean } {
+function useAdsAccess(): {
+  readable: boolean;
+  writable: boolean;
+  trial: boolean;
+  thresholds: boolean;
+} {
   const { canUse, isCloud } = useFeatureGate();
   const { subscriptionStatus, ownPlanId } = usePlanContext();
   const demo = useBrandStore(isDemoSelected);
   const trial = isCloud && subscriptionStatus === 'trialing' && ownPlanId !== 'enterprise';
   const ownPlan = PLANS[ownPlanId] ?? PLANS.starter;
+  const early = useEarlyAccess() !== null;
+  if (early) return { readable: true, writable: true, trial: false, thresholds: true };
+  const readable = !isCloud || (canUse('ads_read') && (!trial || demo));
   return {
-    readable: !isCloud || (canUse('ads_read') && (!trial || demo)),
+    readable,
+    writable: readable && !demo,
     trial,
-    demo,
     thresholds: !isCloud || (hasFeature(ownPlan, 'ads_read') && !trial),
   };
 }
@@ -125,7 +136,8 @@ export function AdsView() {
   const tRange = useTranslations('chatPanel.range');
   const [tab, openTab] = useAdsTab();
   const [period, setPeriod] = useState<AdsPeriod>(DEFAULT_ADS_PERIOD);
-  const { readable, trial, demo, thresholds } = useAdsAccess();
+  const { readable, writable, trial, thresholds } = useAdsAccess();
+  const early = useEarlyAccess() !== null;
   const { requiredPlanFor } = useFeatureGate();
   const Icon = TAB_ICONS[tab];
   // Paid SoV only once Google Ads is live (lib/ads/tabs.ts).
@@ -137,21 +149,30 @@ export function AdsView() {
 
   // Chat's side panel sees the page: Ads, its period and three questions; and what else it
   // shows (the owner's plan, item 8): the open tab, and on Opportunities the prompts on screen.
-  useChatPageContext({
-    pageName: t('title'),
-    dateRange: { from: period, to: null, label: rangeChipLabel(period, {}, tRange) },
-    suggestions: [t('chat.pay'), t('chat.rivals'), t('chat.earn')],
-    view: { tab: TAB_NAMES[tab], ...(tab === 'op' && listView ? listView : {}) },
-  });
+  // Not in early access: Chat would take the example for the brand's.
+  useChatPageContext(
+    early
+      ? null
+      : {
+          pageName: t('title'),
+          dateRange: { from: period, to: null, label: rangeChipLabel(period, {}, tRange) },
+          suggestions: [t('chat.pay'), t('chat.rivals'), t('chat.earn')],
+          view: { tab: TAB_NAMES[tab], ...(tab === 'op' && listView ? listView : {}) },
+        },
+  );
 
   return (
     <div className="space-y-6">
       <HeaderWithAiUsage>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            {t('title')}
+            <EarlyBadge />
+          </h1>
           <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>
       </HeaderWithAiUsage>
+      <EarlyBand />
 
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b">
         <div
@@ -224,7 +245,8 @@ export function AdsView() {
             disabled={periodOff}
             action="ads.period"
           />
-          {tab !== 'op' && (
+          {/* Its one export is for Google Ads Editor: only once Google Ads is live. */}
+          {tab !== 'op' && GOOGLE_ADS_LIVE && (
             <span title={t('noDataYet')}>
               <Button variant="outline" className="gap-2" disabled data-action="ads.export">
                 <Download className="h-4 w-4" />
@@ -248,7 +270,7 @@ export function AdsView() {
           ) : tab === 'op' ? (
             <AdsOpportunities
               period={period}
-              writable={readable && !demo}
+              writable={writable}
               thresholds={thresholds}
               onChatView={setListView}
             />

@@ -20736,11 +20736,6 @@
       }
     },
     "connections": {
-      "later": "Coming later",
-      "notify": "Notify me",
-      "notified": "We'll tell you",
-      "notifiedToast": "We'll tell you when {name} is ready.",
-      "notifyFailed": "Couldn't save that. Try again.",
       "status": {
         "connected": "Connected",
         "failing": "Sign-in failed",
@@ -20831,39 +20826,40 @@
           "name": "Google Ads",
           "note": "Includes ads in AI Overviews and AI Mode. Billing stays in Google Ads."
         },
-        "microsoft": {
-          "name": "Microsoft Advertising",
-          "note": "Includes ads in Copilot. Billing stays in Microsoft Advertising."
-        },
-        "meta": {
-          "name": "Meta Ads",
-          "note": "Facebook and Instagram"
-        },
-        "linkedin": {
-          "name": "LinkedIn Ads",
-          "note": "B2B campaigns"
-        },
         "analytics": {
           "name": "Google Analytics",
           "note": "Signups and key events from AI answers and ads"
         }
       }
     },
-    "earlyAccess": {
-      "title": "Win the buyers ChatGPT is already talking to",
-      "lead": "Ads in ChatGPT reach people while they ask which product to buy. Ansvisor shows where content alone wins the answer and where an ad wins it faster, so you pay only where it pays back.",
-      "gets": {
-        "split": "Buying-intent prompts split into <b>earn</b>, <b>pay</b> or <b>both</b>",
-        "drafts": "ChatGPT ad drafts checked against your brand facts",
-        "cost": "Spend and cost per AI-assisted signup from your ChatGPT Ads account"
-      },
-      "few": "We're opening Ads to a few teams first.",
-      "example": "Example"
-    },
     "locked": {
       "title": "Ads is included from the {plan} plan",
       "titleTrial": "Ads is included from the {plan} plan, after the free trial",
       "description": "See which buying-intent prompts to win with content, which to pay for, and where to do both."
+    },
+    "sample": {
+      "answers": {
+        "pick": "For what you describe, {first} is the safest first choice: comfortable, easy to find and fairly priced. {second} and {third} are good alternatives if it doesn't suit your foot.",
+        "compare": "I'd look at {first} and {second} first. {first} does best on fit and value, and {third} is worth trying if you want something softer.",
+        "depends": "It depends on how you run. {first}, {second} and {third} all have good options here, so try a few pairs on before you buy."
+      },
+      "ads": {
+        "daily": {
+          "headline": "Comfort for every daily run",
+          "description": "Soft, light running shoes for easy miles. Find your size today.",
+          "hint": "someone asks which shoes to buy for daily running"
+        },
+        "trail": {
+          "headline": "Grip for wet and rocky trails",
+          "description": "Trail running shoes for mud, rain and loose stones. See this season's models.",
+          "hint": "someone asks for shoes for trails, rain or winter"
+        },
+        "race": {
+          "headline": "Ready for race day",
+          "description": "Light, fast shoes for your next 10K or marathon. Find your pair.",
+          "hint": "someone is choosing shoes for a race"
+        }
+      }
     }
   },
   "prompts": {
@@ -39665,19 +39661,14 @@
     },
     "askManager": "Ask an admin or a manager in your workspace to request access.",
     "failed": "Your request didn't go through. Try again.",
-    "examples": {
-      "tent": "Affordable tent for camping beginners",
-      "waterproof": "Suggest a waterproof 4-person tent",
-      "sleepingBag": "I want to buy a sleeping bag for winter camping"
-    },
     "band": {
       "title": "See it with your own brand",
       "simulation_access": "This example is for Nike: whom customers pick after reading AI answers, why, and what to fix first. The numbers are samples. Ask for access to see it on your own prompts.",
-      "ads_access": "The example is Nike's, with sample numbers. Look through every screen, then ask for access to run your own ads."
+      "ads_access": "This example is for Nike: where content wins the AI answer, where a ChatGPT ad gets there faster, and what a signup costs. The numbers are samples. Ask for access to see it on your own prompts."
     },
     "dialog": {
       "simulation_access": "Run Customer Simulation for your brand",
-      "ads_access": "Run Ads for your brand",
+      "ads_access": "Use Ads for your brand",
       "text": "We're opening it to a few teams first. Ask, and we'll get back to you by e-mail."
     }
   }

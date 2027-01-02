@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,6 +38,7 @@ function ConnectDialog({
 }) {
   const t = useTranslations('ads.connections.chatgpt');
   const upgrade = useUpgradeDialog();
+  const early = useEarlyAccess();
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,7 +80,7 @@ function ConnectDialog({
         size="sm"
         variant={more ? 'outline' : 'default'}
         data-action="conn.chatgpt.connect"
-        onClick={() => change(true)}
+        onClick={() => (early ? early() : change(true))}
       >
         {t(more ? 'addAnother' : 'connect')}
       </Button>

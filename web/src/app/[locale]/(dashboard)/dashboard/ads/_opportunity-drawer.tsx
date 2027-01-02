@@ -10,7 +10,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import {
   createAdsDrafts,
-  readAdsOpportunity,
   sendAdsEarn,
   type AdsOpportunity,
   type AdsOpportunityDetail,
@@ -18,6 +17,7 @@ import {
 } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE, adsChannelLive } from '@/lib/ads/channels';
 import type { AdsPeriod } from '@/lib/ads/tabs';
+import { useAdsReads } from '@/lib/ads/use-ads-reads';
 import { formatDate, formatNumber } from '@/lib/format';
 import { spendAmount, spendText } from '@/lib/ads/spend';
 import { regionLabel } from '@/lib/region';
@@ -109,6 +109,7 @@ export function AdsOpportunityDrawer({
   const t = useTranslations('ads.drawer');
   const tRows = useTranslations('ads.opportunities');
   const { promptId } = row;
+  const { readAdsOpportunity } = useAdsReads();
   const earn = useAdsHalf(
     (k) => sendAdsEarn(brandId, promptId, k),
     () => toast.error(t('earn.failed')),
@@ -132,7 +133,7 @@ export function AdsOpportunityDrawer({
     return () => {
       live = false;
     };
-  }, [open, brandId, promptId, period, key, created]);
+  }, [open, brandId, promptId, period, key, created, readAdsOpportunity]);
 
   const reason = (r: AdsReason) =>
     t.has(`reasons.${r.code}`)

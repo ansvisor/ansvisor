@@ -7,24 +7,17 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
 import { PageLoading } from '@/components/ui/page-loading';
 import { Link } from '@/i18n/navigation';
-import {
-  readAdsAccounts,
-  readAdsAnalytics,
-  type AdsAccount,
-  type AdsLaterPlatform,
-} from '@/lib/ads/api';
+import type { AdsAccount } from '@/lib/ads/api';
 import { useKeptRead } from '@/hooks/use-kept-read';
 import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
+import { useAdsReads } from '@/lib/ads/use-ads-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { ChatGptAdsAccounts } from './_chatgpt-ads';
 import { GoogleAdsAccounts } from './_google-ads';
 
 /** Where Google Analytics is connected and managed, as Chat's Connections opens it. */
 const INTEGRATIONS_GA = '/dashboard/settings/integrations#google-analytics';
-// Microsoft waits for its API access (owner, 2026-11-21), so it comes later too,
-// and Google Ads while it isn't live (lib/ads/channels.ts: ChatGPT Ads only at launch).
-const LATER: AdsLaterPlatform[] = ['microsoft', 'meta', 'linkedin'];
-type PlatformId = 'chatgpt' | 'google' | AdsLaterPlatform | 'analytics';
+type PlatformId = 'chatgpt' | 'google' | 'analytics';
 
 function Platform({ id, children }: { id: PlatformId; children: ReactNode }) {
   const t = useTranslations('ads.connections.platforms');
@@ -44,6 +37,7 @@ function Platform({ id, children }: { id: PlatformId; children: ReactNode }) {
 /** Google Analytics' status from the one read of the brand's connections; Settings manages it. */
 function Analytics({ brandId }: { brandId: string }) {
   const t = useTranslations('ads.connections');
+  const { readAdsAnalytics } = useAdsReads();
   const { value, failed } = useKeptRead('ads-analytics', readAdsAnalytics, [brandId]);
   if (!value && !failed) return <PageLoading className="min-h-7" />;
   const status = value?.status ?? 'unknown';
@@ -69,6 +63,7 @@ function Analytics({ brandId }: { brandId: string }) {
  * while it reads, null when it failed. A card's change is kept as given.
  */
 function useAdsAccounts(brandId: string | null) {
+  const { readAdsAccounts } = useAdsReads();
   const { value, failed, update } = useKeptRead(
     'ads-accounts',
     readAdsAccounts,
@@ -82,14 +77,12 @@ function useAdsAccounts(brandId: string | null) {
 /**
  * Ads' Connections (ADS-01 §3.5, mockup `#con`): ChatGPT Ads connects with
  * the customer's own Ads API key (Phase 1, C2); Google Ads through the
- * brand's Google Ads sign-in (G2) once it is live (lib/ads/channels.ts), and
- * until then "Coming later" with Microsoft Advertising, Meta and LinkedIn:
- * a badge only, nothing to ask for (owner, 2026-12-05). Google Analytics is
+ * brand's Google Ads sign-in (G2) once it is live (lib/ads/channels.ts). What
+ * doesn't work yet isn't named (owner, 2027-01-02). Google Analytics is
  * the app's own, connected anywhere means connected here. Each platform
  * keeps its own billing: said, never shown.
  */
 export function AdsConnections() {
-  const t = useTranslations('ads.connections');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const [accounts, setAccounts] = useAdsAccounts(brandId);
   return (
@@ -112,13 +105,6 @@ export function AdsConnections() {
             ))}
         </Platform>
       )}
-      {[...(GOOGLE_ADS_LIVE ? [] : (['google'] as const)), ...LATER].map((id) => (
-        <Platform key={id} id={id}>
-          <Badge variant="outline" data-slot="ads-later">
-            {t('later')}
-          </Badge>
-        </Platform>
-      ))}
       <Platform id="analytics">{brandId && <Analytics brandId={brandId} />}</Platform>
     </div>
   );

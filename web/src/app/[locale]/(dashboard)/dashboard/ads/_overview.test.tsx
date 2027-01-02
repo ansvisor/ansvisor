@@ -45,7 +45,7 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 const api = vi.hoisted(() => ({ readAdsOverview: vi.fn() }));
-vi.mock('@/lib/ads/api', () => api);
+vi.mock('@/lib/ads/api', async (original) => ({ ...(await original<object>()), ...api }));
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} });
 
 const { AdsOverview } = await import('./_overview');

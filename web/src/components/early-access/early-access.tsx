@@ -24,7 +24,8 @@ import type { AccessKind } from '@/lib/purchase-requests';
  */
 
 /** Addresses of the example's own: nothing is behind them. */
-const EXAMPLE_LINKS = 'a[href*="nike.com"], a[href*="/dashboard/insights/"]';
+const EXAMPLE_LINKS =
+  'a[href*="nike.com"], a[href*="/dashboard/insights/"], a[data-action="conn.manage"]';
 
 export function EarlyAccess({
   area,

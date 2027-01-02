@@ -339,17 +339,6 @@ export function saveAdsSettings(thresholds: { [K in keyof AdsThresholds]?: numbe
   return call<AdsSettings>('settings', { method: 'PATCH', body: { thresholds } });
 }
 
-/** The ad platforms that come later (ADS-01 §3.5), each with Notify me. */
-export type AdsLaterPlatform = 'microsoft' | 'meta' | 'linkedin';
-
-/** Notify me (`conn.notify`): logged once per person and platform; again, `logged` is false. */
-export function notifyAdsPlatform(brandId: string, platform: AdsLaterPlatform) {
-  return call<{ platform: AdsLaterPlatform; logged: boolean }>('connections/notify', {
-    method: 'POST',
-    body: { brandId, platform },
-  });
-}
-
 /** Google Analytics as Chat's Connections has it. */
 export interface AdsAnalytics {
   status: 'connected' | 'failing' | 'not_connected';

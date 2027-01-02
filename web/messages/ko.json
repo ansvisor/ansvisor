@@ -20732,11 +20732,6 @@
       }
     },
     "connections": {
-      "later": "추후 출시 예정",
-      "notify": "알림 받기",
-      "notified": "알림 신청 완료",
-      "notifiedToast": "{name} 지원 준비가 완료되면 알려드리겠습니다.",
-      "notifyFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
       "status": {
         "connected": "연결됨",
         "failing": "로그인 실패",
@@ -20827,39 +20822,40 @@
           "name": "Google Ads",
           "note": "AI Overviews 및 AI Mode 내 광고가 포함됩니다. 결제는 Google Ads에서 유지됩니다."
         },
-        "microsoft": {
-          "name": "Microsoft Advertising",
-          "note": "Copilot 내 광고가 포함됩니다. 결제는 Microsoft Advertising에서 유지됩니다."
-        },
-        "meta": {
-          "name": "Meta Ads",
-          "note": "Facebook 및 Instagram"
-        },
-        "linkedin": {
-          "name": "LinkedIn Ads",
-          "note": "B2B 캠페인"
-        },
         "analytics": {
           "name": "Google Analytics",
           "note": "AI 답변 및 광고를 통한 가입 및 주요 이벤트"
         }
       }
     },
-    "earlyAccess": {
-      "title": "ChatGPT가 이미 대화 중인 구매자를 잡으세요",
-      "lead": "ChatGPT 광고는 사람들이 어떤 제품을 살지 묻는 순간에 도달합니다. Ansvisor는 콘텐츠만으로 답변을 얻는 곳과 광고가 더 빨리 얻는 곳을 보여 주므로, 효과가 있는 곳에만 비용을 씁니다.",
-      "gets": {
-        "split": "구매 의도 프롬프트를 <b>획득</b>, <b>광고</b>, <b>둘 다</b>로 구분",
-        "drafts": "브랜드 정보로 확인한 ChatGPT 광고 초안",
-        "cost": "ChatGPT Ads 계정의 지출과 AI 기여 가입당 비용"
-      },
-      "few": "광고는 먼저 일부 팀에 공개합니다.",
-      "example": "예시"
-    },
     "locked": {
       "title": "Ads 기능은 {plan} 플랜부터 포함됩니다",
       "titleTrial": "Ads 기능은 무료 체험 종료 후 {plan} 플랜부터 포함됩니다",
       "description": "콘텐츠로 공략할 구매 의도 Prompts와 유료로 진행할 Prompts, 그리고 둘 다 진행할 영역을 확인해 보세요."
+    },
+    "sample": {
+      "answers": {
+        "pick": "말씀하신 용도라면 가장 무난한 첫 선택은 {first}입니다. 편안하고 구하기 쉬우며 가격도 적당합니다. 발에 맞지 않으면 {second}, {third}도 좋은 대안입니다.",
+        "compare": "먼저 {first}, {second} 제품을 살펴보세요. 착용감과 가격은 {first} 쪽이 낫고, 더 푹신한 신발을 원하면 {third}도 신어 볼 만합니다.",
+        "depends": "어떻게 달리느냐에 따라 다릅니다. {first}, {second}, {third} 모두 좋은 제품이 있으니 구매 전에 몇 켤레 신어 보세요."
+      },
+      "ads": {
+        "daily": {
+          "headline": "매일 달려도 편안하게",
+          "description": "매일의 러닝을 위한 부드럽고 가벼운 러닝화. 오늘 내 사이즈를 찾아보세요.",
+          "hint": "매일 달릴 때 신을 러닝화를 물어볼 때"
+        },
+        "trail": {
+          "headline": "젖은 길, 바위 길에서도 단단한 접지력",
+          "description": "진흙, 비, 자갈길을 위한 트레일 러닝화. 이번 시즌 모델을 확인하세요.",
+          "hint": "트레일, 비 또는 겨울용 신발을 찾을 때"
+        },
+        "race": {
+          "headline": "대회 날을 위한 준비 완료",
+          "description": "다음 10K나 마라톤을 위한 가볍고 빠른 러닝화. 내게 맞는 신발을 찾아보세요.",
+          "hint": "대회용 신발을 고를 때"
+        }
+      }
     }
   },
   "prompts": {
@@ -39663,19 +39659,14 @@
     },
     "askManager": "워크스페이스의 관리자나 매니저에게 신청을 요청하세요.",
     "failed": "신청을 보내지 못했습니다. 다시 시도하세요.",
-    "examples": {
-      "tent": "캠핑 초보자를 위한 저렴한 텐트",
-      "waterproof": "4인용 방수 텐트 추천해 줘",
-      "sleepingBag": "겨울 캠핑용 침낭을 사고 싶어"
-    },
     "band": {
       "title": "내 브랜드로 확인해 보세요",
       "simulation_access": "Nike의 예시입니다. 고객이 AI 답변을 읽고 누구를 선택하는지, 그 이유와 먼저 고칠 점을 보여 줍니다. 수치는 샘플입니다. 내 프롬프트로 보려면 이용을 신청하세요.",
-      "ads_access": "Nike를 예로 든 화면이며 수치는 샘플입니다. 모든 화면을 둘러본 다음, 이용을 신청해 내 광고를 집행해 보세요."
+      "ads_access": "Nike의 예시입니다. 콘텐츠로 AI 답변을 차지할 수 있는 곳, ChatGPT 광고가 더 빠른 곳, 가입 한 건에 드는 비용을 보여 줍니다. 수치는 샘플입니다. 내 프롬프트로 보려면 이용을 신청하세요."
     },
     "dialog": {
       "simulation_access": "내 브랜드로 고객 시뮬레이션 실행하기",
-      "ads_access": "내 브랜드로 광고 집행하기",
+      "ads_access": "내 브랜드에 광고 기능 활용하기",
       "text": "먼저 일부 팀에 공개하고 있습니다. 신청하시면 이메일로 답변드리겠습니다."
     }
   }
