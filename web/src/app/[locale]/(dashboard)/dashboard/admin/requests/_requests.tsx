@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from 'react';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useSimulationOn } from '@/components/providers/menu-access-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,7 @@ function RequestRow({ request }: { request: StaffRequest }) {
   const [failed, setFailed] = useState(false);
   const [saving, start] = useTransition();
   const done = request.doneAt !== null;
+  const simulationOn = useSimulationOn();
 
   const change = () =>
     start(async () => {
@@ -95,6 +97,9 @@ function RequestRow({ request }: { request: StaffRequest }) {
           {!request.emailed && ` · ${t('notEmailed')}`}
           {done && ` · ${t('doneBy', { email: request.doneBy ?? '' })}`}
         </p>
+        {request.kind === 'simulation_access' && !done && !simulationOn && (
+          <p className="text-[13px] text-muted-foreground">{t('giveLater')}</p>
+        )}
         {failed && (
           <p role="alert" className="text-destructive">
             {t('failed')}
@@ -102,7 +107,7 @@ function RequestRow({ request }: { request: StaffRequest }) {
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        {request.kind === 'simulation_access' && !done && (
+        {request.kind === 'simulation_access' && !done && simulationOn && (
           <Button
             variant="outline"
             size="sm"

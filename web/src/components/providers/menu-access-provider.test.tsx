@@ -7,7 +7,7 @@ import { MenuAccessProvider, useHiddenMenuSections, useMenuSections } from './me
   true;
 
 /** The customer simulation as the menu and the lists of sections see it. */
-async function seen(simulation?: boolean, hidden: string[] = []) {
+async function seen(simulation?: boolean, hidden: string[] = [], onMenu = simulation) {
   const container = document.createElement('div');
   const root = createRoot(container);
   function Probe() {
@@ -20,7 +20,12 @@ async function seen(simulation?: boolean, hidden: string[] = []) {
       simulation === undefined ? (
         <Probe />
       ) : (
-        <MenuAccessProvider hidden={hidden} canManageMenus={false} simulation={simulation}>
+        <MenuAccessProvider
+          hidden={hidden}
+          canManageMenus={false}
+          simulation={simulation}
+          simulationOnMenu={onMenu}
+        >
           <Probe />
         </MenuAccessProvider>
       ),
@@ -39,4 +44,8 @@ it('keeps Customer Simulation off every menu and list while it is off', async ()
 it('lists it once it is on, and lets a menu leave it out', async () => {
   expect(await seen(true)).toEqual({ hidden: false, listed: true });
   expect(await seen(true, ['simulation'])).toEqual({ hidden: true, listed: true });
+});
+
+it('lists it in early access too, while it is off', async () => {
+  expect(await seen(false, [], true)).toEqual({ hidden: false, listed: true });
 });

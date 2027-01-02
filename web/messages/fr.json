@@ -39499,6 +39499,7 @@
       }
     },
     "giveAccess": "Donner l'accès",
+    "giveLater": "Vous pourrez donner l'accès une fois les simulations activées.",
     "gave": "L'accès est ouvert. {email} a reçu un e-mail.",
     "gaveNoMail": "L'accès est ouvert, mais l'e-mail n'est peut-être pas parti. Écrivez vous-même à {email}.",
     "plan": "Forfait {plan}",

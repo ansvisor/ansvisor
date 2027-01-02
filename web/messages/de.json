@@ -39499,6 +39499,7 @@
       }
     },
     "giveAccess": "Zugang geben",
+    "giveLater": "Zugang können Sie geben, sobald Simulationen eingeschaltet sind.",
     "gave": "Der Zugang ist offen. {email} hat eine E-Mail bekommen.",
     "gaveNoMail": "Der Zugang ist offen, aber die E-Mail ging vielleicht nicht hinaus. Schreiben Sie selbst an {email}.",
     "plan": "Tarif {plan}",

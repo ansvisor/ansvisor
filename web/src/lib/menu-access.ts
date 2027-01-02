@@ -150,7 +150,7 @@ export const ADS_SECTIONS: string[] = dashboardNav
 
 /**
  * Sections only the customer simulation has (SIMULATION_ENABLED,
- * lib/simulation/flag.ts). While it is off they are in no list of sections,
+ * lib/simulation/flag.ts) or its early access. Without both they are in no list of sections,
  * and useHiddenMenuSections has them among the hidden ones, so no menu shows them.
  */
 export const SIMULATION_SECTIONS: string[] = dashboardNav
@@ -161,7 +161,7 @@ export const SIMULATION_SECTIONS: string[] = dashboardNav
 
 /**
  * The left menu's sections a workspace has, in its order: Agents only with
- * the new Chat on, Ads only with Ads on, Simulation only with it on;
+ * the new Chat on, Ads only with Ads on, Simulation with it on or in early access;
  * all of them with the three.
  */
 export function menuSectionsFor(chatAgentic: boolean, ads = false, simulation = false): string[] {

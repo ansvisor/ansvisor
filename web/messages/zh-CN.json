@@ -39443,6 +39443,7 @@
       }
     },
     "giveAccess": "开通",
+    "giveLater": "模拟功能开启后即可开通。",
     "gave": "已开通，并已发邮件至 {email}。",
     "gaveNoMail": "已开通，但邮件可能没有发出。请您直接联系 {email}。",
     "plan": "{plan} 套餐",

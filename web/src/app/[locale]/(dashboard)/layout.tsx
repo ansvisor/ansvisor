@@ -23,7 +23,7 @@ import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provide
 import { chatAgenticEnabled } from '@/lib/chat/flag';
 import { AdsProvider } from '@/components/providers/ads-provider';
 import { adsEnabled } from '@/lib/ads/flag';
-import { simulationEnabled } from '@/lib/simulation/flag';
+import { simulationEnabled, simulationShown } from '@/lib/simulation/flag';
 import { ExtensionsProvider } from '@/components/extensions/extension-slot';
 import { activeExtensionIds, extensionMessagesFor } from '@/lib/extensions/server';
 import { isTourTopic } from '@/lib/chat/tour';
@@ -258,6 +258,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Ads (ADS_ENABLED): in development, off in production; the same for every workspace.
   const adsOn = adsEnabled();
   const simulationOn = simulationEnabled();
+  // On the menu also in early access, while it is off.
+  const simulationOnMenu = simulationShown();
   // Ansvisor staff (STAFF_EMAILS): only the yes or no reaches the browser.
   const staff = isChatStaff(user);
   // Extensions (src/extensions, EXTENSIONS_ENABLED): none listed, none on. The
@@ -363,11 +365,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
     });
   }
   // Of the sections the workspace has: Agents only with the new Chat on,
-  // Ads only with Ads on, Customer Simulation only with it on.
+  // Ads only with Ads on, Customer Simulation with it on or in early access.
   const menu = menuOfProfile(
     { ...profile, role },
     roleHidden,
-    menuSectionsFor(chatOn, adsOn, simulationOn),
+    menuSectionsFor(chatOn, adsOn, simulationOnMenu),
   );
 
   // The organization's demo brand (sample data, 00380), shown or hidden: the
@@ -593,6 +595,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                         hidden={menu.hidden}
                         canManageMenus={menu.canManageMenus}
                         simulation={simulationOn}
+                        simulationOnMenu={simulationOnMenu}
                       >
                         <MenuLayoutProvider initial={menuLayout}>
                           <AiUsageProvider>
