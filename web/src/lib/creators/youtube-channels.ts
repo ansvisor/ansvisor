@@ -12,13 +12,13 @@ import type { VideoChannels } from './group';
  * every brand shares. Only the video's public id is sent: nothing about the
  * brand, its prompts or its people.
  *
- * Bounded: a page waits for a few seconds' worth at most, then the rest are
+ * Bounded: a page waits for a second or two at most, then the rest are
  * asked after the answer is sent, so the next visit has them.
  */
 
 /** Videos asked while the page waits, and how long it waits for them. */
 const FIRST_BATCH = 24;
-const WAIT_MS = 3_000;
+const WAIT_MS = 1_500;
 /** Videos asked after the page is sent, per visit. */
 const LATER_BATCH = 150;
 const PARALLEL = 6;
