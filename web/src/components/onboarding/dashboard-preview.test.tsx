@@ -67,13 +67,13 @@ describe('DashboardPreview', () => {
     expect(menu()).toEqual([
       'Action Center',
       'Content',
-      'Influencers',
       'Audit',
+      'Influencers',
+      'Ads',
       'Prompts',
       'Visibility',
       'Competitors',
       'AI Traffic & Revenue',
-      'Ads',
       'Reports',
       'Dashboards',
     ]);
@@ -93,11 +93,11 @@ describe('DashboardPreview', () => {
     expect(container.querySelector('aside [data-preview-modes]')).toBeNull();
   });
 
-  it('has Ads after AI Referral Traffic only with Ads on (ADS_ENABLED)', async () => {
+  it('has Ads last under Execution only with Ads on (ADS_ENABLED)', async () => {
     await render(true);
     expect(menu()).not.toContain('Ads');
     await render(true, true);
-    expect(menu().indexOf('Ads')).toBe(menu().indexOf('AI Traffic & Revenue') + 1);
+    expect(menu().indexOf('Ads')).toBe(menu().indexOf('Influencers') + 1);
     // With its New pill, as on the real menu.
     expect(items()[menu().indexOf('Ads')].querySelector('[data-slot="new-pill"]')).not.toBeNull();
   });
