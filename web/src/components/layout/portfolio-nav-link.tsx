@@ -6,6 +6,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { PORTFOLIO_PATH, hasPortfolio } from '@/lib/portfolio';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { cn } from '@/lib/utils';
+import { NavIcon } from './nav-icon';
 import { NAV_ACTIVE, NAV_HOVER } from './nav-item-classes';
 
 /**
@@ -55,7 +56,7 @@ export function PortfolioNavLink({
           )}
           title={compact ? label : undefined}
         >
-          <Briefcase className="h-4 w-4 shrink-0" aria-hidden />
+          <NavIcon icon={Briefcase} />
           {!compact && <span className="flex-1 truncate">{label}</span>}
         </span>
       </Link>
