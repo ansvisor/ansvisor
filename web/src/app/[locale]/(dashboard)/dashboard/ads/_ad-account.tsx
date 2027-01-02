@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,7 +37,7 @@ function SyncLine({ account }: { account: AdsAccount }) {
     );
   }
   return (
-    <p data-slot="ads-sync" className="truncate text-xs text-muted-foreground">
+    <p data-slot="ads-sync" className="text-xs text-muted-foreground">
       {account.lastSyncedAt
         ? t('syncedAt', {
             when: format.dateTime(new Date(account.lastSyncedAt), {
@@ -72,6 +73,7 @@ function DisconnectButton({
 }) {
   const t = useTranslations('ads.connections.account');
   const upgrade = useUpgradeDialog();
+  const early = useEarlyAccess();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const name = account.name ?? account.externalId;
@@ -97,7 +99,7 @@ function DisconnectButton({
         size="sm"
         variant="ghost"
         data-action={`conn.${account.platform}.disconnect`}
-        onClick={() => setOpen(true)}
+        onClick={() => (early ? early() : setOpen(true))}
       >
         {t('disconnect')}
       </Button>
@@ -152,7 +154,7 @@ export function AdAccountRow({
     >
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{account.name ?? account.externalId}</p>
-        <p className="truncate text-xs text-muted-foreground">{line}</p>
+        <p className="text-xs text-muted-foreground">{line}</p>
         <SyncLine account={account} />
       </div>
       <div className="flex shrink-0 items-center gap-1">

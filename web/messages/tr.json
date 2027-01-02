@@ -20749,11 +20749,6 @@
       }
     },
     "connections": {
-      "later": "Daha sonra gelecek",
-      "notify": "Bana bildir",
-      "notified": "Haber vereceğiz",
-      "notifiedToast": "{name} hazır olduğunda size haber vereceğiz.",
-      "notifyFailed": "Kaydedilemedi. Tekrar deneyin.",
       "status": {
         "connected": "Bağlandı",
         "failing": "Giriş başarısız oldu",
@@ -20844,39 +20839,40 @@
           "name": "Google Ads",
           "note": "AI Overviews ve AI Mode içindeki reklamları kapsar. Faturalandırma Google Ads içinde kalır."
         },
-        "microsoft": {
-          "name": "Microsoft Advertising",
-          "note": "Copilot içindeki reklamları içerir. Faturalandırma Microsoft Advertising üzerinden devam eder."
-        },
-        "meta": {
-          "name": "Meta Ads",
-          "note": "Facebook ve Instagram"
-        },
-        "linkedin": {
-          "name": "LinkedIn Ads",
-          "note": "B2B kampanyaları"
-        },
         "analytics": {
           "name": "Google Analytics",
           "note": "AI yanıtlarından ve reklamlardan gelen kayıtlar ile önemli etkinlikler"
         }
       }
     },
-    "earlyAccess": {
-      "title": "ChatGPT'nin zaten konuştuğu alıcıları kazanın",
-      "lead": "ChatGPT reklamları, insanlara hangi ürünü alacaklarını sorarken ulaşır. Ansvisor, cevabı içerikle nerede kazanacağınızı, reklamın nerede gerektiğini gösterir.",
-      "gets": {
-        "split": "Satın alma niyetli promptlar <b>kazan</b>, <b>öde</b> ya da <b>ikisi</b> olarak ayrılır",
-        "drafts": "Marka bilgilerinize göre kontrol edilmiş ChatGPT reklam taslakları",
-        "cost": "ChatGPT Ads hesabınızdan harcama ve yapay zekâ destekli kayıt başına maliyet"
-      },
-      "few": "Reklamları önce birkaç ekibe açıyoruz.",
-      "example": "Örnek"
-    },
     "locked": {
       "title": "Ads, {plan} planından itibaren dahildir",
       "titleTrial": "Ads, ücretsiz denemeden sonra {plan} planından itibaren dahildir",
       "description": "Satın alma niyetli hangi prompt'ları İçerik ile kazanacağınızı, hangileri için ödeme yapacağınızı ve her ikisini nerede uygulayacağınızı görün."
+    },
+    "sample": {
+      "answers": {
+        "pick": "Anlattığınız kullanım için en güvenli ilk tercih {first}: rahat, kolay bulunuyor ve fiyatı makul. Ayağınıza uymazsa {second} ve {third} iyi alternatifler.",
+        "compare": "Önce {first} ve {second} modellerine bakardım. {first} kalıp ve fiyat açısından öne çıkıyor; daha yumuşak bir taban isterseniz {third} denemeye değer.",
+        "depends": "Nasıl koştuğunuza bağlı. {first}, {second} ve {third} markalarının bu alanda iyi modelleri var; almadan önce birkaç çift deneyin."
+      },
+      "ads": {
+        "daily": {
+          "headline": "Her günkü koşuda rahatlık",
+          "description": "Günlük koşular için yumuşak ve hafif ayakkabılar. Numaranızı bugün bulun.",
+          "hint": "biri günlük koşu için hangi ayakkabıyı alacağını sorduğunda"
+        },
+        "trail": {
+          "headline": "Islak ve taşlı yolda sağlam tutuş",
+          "description": "Çamur, yağmur ve gevşek taşlar için arazi koşu ayakkabıları. Bu sezonun modellerini görün.",
+          "hint": "biri arazi, yağmur veya kış için ayakkabı sorduğunda"
+        },
+        "race": {
+          "headline": "Yarış gününe hazır",
+          "description": "Sıradaki 10K veya maratonunuz için hafif ve hızlı ayakkabılar. Size uygun çifti bulun.",
+          "hint": "biri yarış için ayakkabı seçerken"
+        }
+      }
     }
   },
   "prompts": {
@@ -39680,15 +39676,10 @@
     },
     "askManager": "Denemek için yöneticinize sorun.",
     "failed": "İsteğiniz gönderilemedi. Tekrar deneyin.",
-    "examples": {
-      "tent": "Kampa yeni başlayanlar için uygun fiyatlı çadır",
-      "waterproof": "4 kişilik su geçirmez çadır öner",
-      "sleepingBag": "Kış kampı için uyku tulumu almak istiyorum"
-    },
     "band": {
       "title": "Kendi markanızda görün",
       "simulation_access": "Bu örnek Nike için: Müşteriler AI cevaplarını okuyunca kimi seçiyor, neden ve önce ne düzeltilmeli. Rakamlar temsili. Aynısını kendi promptlarınızda görmek için erişim isteyin.",
-      "ads_access": "Örnek Nike için, rakamlar temsili. Bütün ekranları gezin, sonra kendi reklamlarınız için erişim isteyin."
+      "ads_access": "Bu örnek Nike için: AI cevabını nerede içerikle kazanırsınız, nerede ChatGPT reklamı daha hızlı sonuç verir ve bir kayıt kaça mal olur. Rakamlar temsili. Aynısını kendi promptlarınızda görmek için erişim isteyin."
     },
     "dialog": {
       "simulation_access": "Müşteri Simülasyonu'nu kendi markanız için çalıştırın",

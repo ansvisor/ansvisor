@@ -1143,12 +1143,12 @@
           "text": "**Ads** is in early access. Find it in the left menu under **Execution**, marked **Early access**. We're opening it to a few teams first."
         },
         {
-          "heading": "What Ads brings",
-          "text": "Ads in ChatGPT reach people while they ask which product to buy. Ads shows which buying-intent prompts you can win with content, which an ad wins faster, and where to do both. It drafts ChatGPT ads checked against your brand facts. It also reads spend and cost per AI-assisted signup from your ChatGPT Ads account.\n\nThe page shows an example with three prompts and what Ads would say about each."
+          "heading": "What you see",
+          "text": "Every tab is there as it works once Ads is open to you, filled with an example for Nike. The numbers are samples, and the line at the top says so.\n\n- **Overview**: how many buying-intent prompts content already wins, and what a signup costs.\n- **Opportunities**: for each prompt, whether to earn the answer, pay for an ad or do both. Click **Open** on a row to see what AI answers and a ChatGPT ad draft.\n- **Campaigns**: spend, clicks and cost per click from a ChatGPT Ads account.\n- **Connections**: where that account is connected.\n\nYou can change the period, filter and open every prompt, on any plan. Buttons that would save, send, copy or connect something ask for access instead."
         },
         {
           "heading": "Ask for access",
-          "text": "Open **Ads** and click **Ask for access**. The Ansvisor team gets your name, e-mail address, workspace, plan and brand, and writes to the address you sign in with. The page then says your request reached us. Asking again sends nothing new.\n\nAdmins and managers can ask, on any plan. Others see a note to ask one of them. On the demo brand, the button opens the plans."
+          "text": "Click **Ask for access** at the top, or any of those buttons. The Ansvisor team gets your name, e-mail address, workspace, plan and brand, and writes to the address you sign in with. The page then says your request reached us. Asking again sends nothing new.\n\nAdmins and managers can ask, on any plan. Others see a note to ask one of them. On the demo brand, the button opens the plans."
         }
       ]
     },

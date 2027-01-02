@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,12 +16,8 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import {
-  readAdsSettings,
-  saveAdsSettings,
-  type AdsSettings,
-  type AdsThresholds as T,
-} from '@/lib/ads/api';
+import { saveAdsSettings, type AdsSettings, type AdsThresholds as T } from '@/lib/ads/api';
+import { useAdsReads } from '@/lib/ads/use-ads-reads';
 
 /** Each threshold's range and step, as the server takes them (routes/ads.js). */
 const FIELDS: Record<keyof T, { min: number; max: number; step: number }> = {
@@ -37,6 +34,8 @@ const KEYS = Object.keys(FIELDS) as (keyof T)[];
  */
 export function AdsThresholds({ onSaved }: { onSaved: () => void }) {
   const t = useTranslations('ads.thresholds');
+  const early = useEarlyAccess();
+  const { readAdsSettings } = useAdsReads();
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<AdsSettings | 'failed' | null>(null);
   const [draft, setDraft] = useState<Record<keyof T, string>>();
@@ -52,6 +51,7 @@ export function AdsThresholds({ onSaved }: { onSaved: () => void }) {
   };
   const save = async (e: FormEvent) => {
     e.preventDefault();
+    if (early) return early();
     if (!draft) return;
     setSaving(true);
     try {

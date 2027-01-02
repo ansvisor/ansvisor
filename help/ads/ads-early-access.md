@@ -9,18 +9,23 @@ last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [web/messages/en.json, web/src/app/[locale]/(dashboard)/layout.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/_early-access.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/page.tsx, server/src/routes/purchase-requests.js, server/src/lib/purchase-requests.js]
+sources: [web/messages/en.json, web/src/components/early-access/early-access.tsx, web/src/lib/ads/sample.ts, web/src/app/[locale]/(dashboard)/layout.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/_ads-view.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/page.tsx, server/src/routes/purchase-requests.js, server/src/lib/purchase-requests.js]
 ---
 **Ads** is in early access. Find it in the left menu under **Execution**, marked **Early access**. We're opening it to a few teams first.
 
-## What Ads brings
+## What you see
 
-Ads in ChatGPT reach people while they ask which product to buy. Ads shows which buying-intent prompts you can win with content, which an ad wins faster, and where to do both. It drafts ChatGPT ads checked against your brand facts. It also reads spend and cost per AI-assisted signup from your ChatGPT Ads account.
+Every tab is there as it works once Ads is open to you, filled with an example for Nike. The numbers are samples, and the line at the top says so.
 
-The page shows an example with three prompts and what Ads would say about each.
+- **Overview**: how many buying-intent prompts content already wins, and what a signup costs.
+- **Opportunities**: for each prompt, whether to earn the answer, pay for an ad or do both. Click **Open** on a row to see what AI answers and a ChatGPT ad draft.
+- **Campaigns**: spend, clicks and cost per click from a ChatGPT Ads account.
+- **Connections**: where that account is connected.
+
+You can change the period, filter and open every prompt, on any plan. Buttons that would save, send, copy or connect something ask for access instead.
 
 ## Ask for access
 
-Open **Ads** and click **Ask for access**. The Ansvisor team gets your name, e-mail address, workspace, plan and brand, and writes to the address you sign in with. The page then says your request reached us. Asking again sends nothing new.
+Click **Ask for access** at the top, or any of those buttons. The Ansvisor team gets your name, e-mail address, workspace, plan and brand, and writes to the address you sign in with. The page then says your request reached us. Asking again sends nothing new.
 
 Admins and managers can ask, on any plan. Others see a note to ask one of them. On the demo brand, the button opens the plans.

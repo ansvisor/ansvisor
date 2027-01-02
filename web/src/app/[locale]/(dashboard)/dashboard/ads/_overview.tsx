@@ -15,10 +15,10 @@ import {
 import { PageLoading } from '@/components/ui/page-loading';
 import { useKeptRead } from '@/hooks/use-kept-read';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
-import { readAdsOverview } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { spendAmount, spendText } from '@/lib/ads/spend';
 import type { AdsPeriod, AdsTab } from '@/lib/ads/tabs';
+import { useAdsReads } from '@/lib/ads/use-ads-reads';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -78,6 +78,7 @@ export function AdsOverview({
   const t = useTranslations('ads.overview');
   const { requiredPlanFor } = useFeatureGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
+  const { readAdsOverview } = useAdsReads();
   const { value: o, failed } = useKeptRead(
     'ads-overview',
     readAdsOverview,

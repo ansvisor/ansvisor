@@ -3,6 +3,7 @@
 import { type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { CHOOSE_PLAN_HREF, useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { CardImage } from '@/components/card-image';
 import { Badge } from '@/components/ui/badge';
@@ -22,9 +23,10 @@ import { CONTACT_SALES_URL, PLANS } from '@/config/plans';
 import { useKeptRead } from '@/hooks/use-kept-read';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { Link } from '@/i18n/navigation';
-import { readAdsCampaigns, type AdsCampaign, type AdsCampaigns } from '@/lib/ads/api';
+import type { AdsCampaign } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import type { AdsPeriod, AdsTab } from '@/lib/ads/tabs';
+import { useAdsReads } from '@/lib/ads/use-ads-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 const COLUMNS = [
@@ -103,6 +105,7 @@ function PlanStrip() {
 
 /** The brand's campaigns over the period: undefined while read, null when the read failed. */
 function useCampaigns(brandId: string | null, period: AdsPeriod) {
+  const { readAdsCampaigns } = useAdsReads();
   const { value, failed } = useKeptRead(
     'ads-campaigns',
     readAdsCampaigns,
@@ -136,6 +139,8 @@ function TableNote({
 function CampaignRow({ campaign, account }: { campaign: AdsCampaign; account: string | null }) {
   const t = useTranslations('ads.campaigns');
   const format = useFormatter();
+  // ChatGPT Ads' conversions aren't read yet (server lib/ads/chatgpt-ads.js): not measured, not 0.
+  const converts = campaign.platform !== 'chatgpt';
   const money = (value: number | null) =>
     value === null
       ? '—'
@@ -162,9 +167,11 @@ function CampaignRow({ campaign, account }: { campaign: AdsCampaign; account: st
       <TableCell className="text-end tabular-nums">{format.number(campaign.clicks)}</TableCell>
       <TableCell className="text-end tabular-nums">{money(campaign.cpc)}</TableCell>
       <TableCell className="text-end tabular-nums">
-        {format.number(campaign.conversions, { maximumFractionDigits: 2 })}
+        {converts ? format.number(campaign.conversions, { maximumFractionDigits: 2 }) : '—'}
       </TableCell>
-      <TableCell className="text-end tabular-nums">{money(campaign.costPerConversion)}</TableCell>
+      <TableCell className="text-end tabular-nums">
+        {money(converts ? campaign.costPerConversion : null)}
+      </TableCell>
     </TableRow>
   );
 }
@@ -186,6 +193,7 @@ export function AdsCampaigns({
   const t = useTranslations('ads.campaigns');
   const tTabs = useTranslations('ads.tabs');
   const brandId = useBrandStore((s) => s.activeBrandId);
+  const early = useEarlyAccess() !== null;
   const read = useCampaigns(brandId, period);
   const accountName = new Map(
     (read?.accounts ?? []).map((a) => [a.id, a.name ?? a.externalId] as const),
@@ -234,7 +242,8 @@ export function AdsCampaigns({
 
   return (
     <div data-slot="ads-campaigns" className="space-y-3">
-      <PlanStrip />
+      {/* Early access has its own way in, whatever the plan. */}
+      {!early && <PlanStrip />}
       {attention > 0 && (
         <div
           data-slot="ads-campaigns-attention"

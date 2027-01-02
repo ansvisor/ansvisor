@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Link } from '@/i18n/navigation';
@@ -51,9 +52,11 @@ export function AdsPayCard({
   const tChannel = useTranslations('ads.opportunities.channels');
   const panel = useChatPanel();
   const card = useRef<HTMLElement>(null);
+  const early = useEarlyAccess();
   if (row.decision !== 'pay' && row.decision !== 'earn_pay') return null;
 
   const copy = async (d: AdsAdDraft) => {
+    if (early) return early();
     try {
       await navigator.clipboard.writeText(adText(d));
       toast.success(t('copied'));
@@ -64,6 +67,7 @@ export function AdsPayCard({
   const edit =
     canCreate && panel?.available
       ? (d: AdsAdDraft) => {
+          if (early) return early();
           const ask = t('editAsk', {
             channel: tChannel(d.channel),
             prompt: row.text,

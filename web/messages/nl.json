@@ -20757,11 +20757,6 @@
       }
     },
     "connections": {
-      "later": "Komt later",
-      "notify": "Houd me op de hoogte",
-      "notified": "U ontvangt bericht",
-      "notifiedToast": "We laten het u weten wanneer {name} klaar is.",
-      "notifyFailed": "Kon niet worden opgeslagen. Probeer het opnieuw.",
       "status": {
         "connected": "Verbonden",
         "failing": "Aanmelden mislukt",
@@ -20852,39 +20847,40 @@
           "name": "Google Ads",
           "note": "Inclusief advertenties in AI Overviews en AI Mode. Facturering blijft in Google Ads."
         },
-        "microsoft": {
-          "name": "Microsoft Advertising",
-          "note": "Inclusief advertenties in Copilot. Facturering blijft in Microsoft Advertising."
-        },
-        "meta": {
-          "name": "Meta Ads",
-          "note": "Facebook en Instagram"
-        },
-        "linkedin": {
-          "name": "LinkedIn Ads",
-          "note": "B2B-campagnes"
-        },
         "analytics": {
           "name": "Google Analytics",
           "note": "Aanmeldingen en belangrijke gebeurtenissen uit AI-antwoorden en advertenties"
         }
       }
     },
-    "earlyAccess": {
-      "title": "Win de kopers met wie ChatGPT al praat",
-      "lead": "Advertenties in ChatGPT bereiken mensen terwijl ze vragen welk product ze moeten kopen. Ansvisor laat zien waar content alleen het antwoord wint en waar een advertentie het sneller wint, zodat je alleen betaalt waar het loont.",
-      "gets": {
-        "split": "Prompts met koopintentie verdeeld in <b>verdienen</b>, <b>betalen</b> of <b>allebei</b>",
-        "drafts": "ChatGPT-advertentieconcepten gecontroleerd met je merkfeiten",
-        "cost": "Uitgaven en kosten per AI-ondersteunde aanmelding uit je ChatGPT Ads-account"
-      },
-      "few": "We openen Advertenties eerst voor een paar teams.",
-      "example": "Voorbeeld"
-    },
     "locked": {
       "title": "Ads is inbegrepen vanaf het {plan}-abonnement",
       "titleTrial": "Ads is inbegrepen vanaf het {plan}-abonnement, na de gratis proefperiode",
       "description": "Ontdek welke prompts met koopintentie u kunt winnen met content, waarvoor u moet betalen en waar u beide kunt inzetten."
+    },
+    "sample": {
+      "answers": {
+        "pick": "Voor wat u beschrijft is {first} de veiligste eerste keuze: comfortabel, goed verkrijgbaar en redelijk geprijsd. {second} en {third} zijn goede alternatieven als de schoen niet past.",
+        "compare": "Ik zou eerst naar {first} en {second} kijken. {first} scoort het best op pasvorm en prijs, en {third} is het proberen waard als u iets zachters wilt.",
+        "depends": "Het hangt af van hoe u loopt. {first}, {second} en {third} hebben hier allemaal goede modellen. Pas een paar schoenen voordat u koopt."
+      },
+      "ads": {
+        "daily": {
+          "headline": "Comfort voor elke dagelijkse run",
+          "description": "Zachte, lichte hardloopschoenen voor ontspannen kilometers. Vind vandaag uw maat.",
+          "hint": "iemand schoenen zoekt voor dagelijks hardlopen"
+        },
+        "trail": {
+          "headline": "Grip op natte, rotsige paden",
+          "description": "Trailschoenen voor modder, regen en losse stenen. Bekijk de modellen van dit seizoen.",
+          "hint": "iemand schoenen zoekt voor trails, regen of winter"
+        },
+        "race": {
+          "headline": "Klaar voor de wedstrijddag",
+          "description": "Lichte, snelle schoenen voor uw volgende 10 km of marathon. Vind uw paar.",
+          "hint": "iemand schoenen kiest voor een wedstrijd"
+        }
+      }
     }
   },
   "prompts": {
@@ -39688,15 +39684,10 @@
     },
     "askManager": "Vraag een beheerder of manager van uw werkruimte om toegang aan te vragen.",
     "failed": "Uw aanvraag is niet verzonden. Probeer het opnieuw.",
-    "examples": {
-      "tent": "Betaalbare tent voor beginnende kampeerders",
-      "waterproof": "Raad een waterdichte 4-persoonstent aan",
-      "sleepingBag": "Ik wil een slaapzak kopen voor winterkamperen"
-    },
     "band": {
       "title": "Bekijk het met uw eigen merk",
       "simulation_access": "Dit voorbeeld gaat over Nike: wie klanten kiezen na het lezen van AI-antwoorden, waarom en wat u eerst verbetert. De cijfers zijn voorbeelden. Vraag toegang aan om het met uw eigen prompts te zien.",
-      "ads_access": "Het voorbeeld is van Nike, met voorbeeldcijfers. Bekijk alle schermen en vraag dan toegang aan om uw eigen advertenties te plaatsen."
+      "ads_access": "Dit voorbeeld gaat over Nike: waar content het AI-antwoord wint, waar een ChatGPT-advertentie sneller werkt en wat een aanmelding kost. De cijfers zijn voorbeelden. Vraag toegang aan om het met uw eigen prompts te zien."
     },
     "dialog": {
       "simulation_access": "Gebruik Klantsimulatie voor uw merk",

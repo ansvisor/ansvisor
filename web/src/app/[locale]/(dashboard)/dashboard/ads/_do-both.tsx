@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { Button } from '@/components/ui/button';
 import { AdsApiError, type AdsDecision } from '@/lib/ads/api';
 
@@ -27,7 +28,9 @@ const IDLE = { done: null, busy: false, failed: null };
 export function useAdsHalf<T>(call: (key: string) => Promise<T>, onFail?: () => void): AdsHalf<T> {
   const [key] = useState(() => crypto.randomUUID());
   const [state, setState] = useState<Omit<AdsHalf<T>, 'run'>>(IDLE);
+  const early = useEarlyAccess();
   const run = async () => {
+    if (early) return early();
     setState((s) => ({ ...s, busy: true }));
     try {
       setState({ done: await call(key), busy: false, failed: null });

@@ -1,8 +1,8 @@
 ---
 title: Ads Connections: ad platforms and Google Analytics
 route: /dashboard/ads
-keywords: [ads connections, ads sync, daily ad numbers, chatgpt ads, chatgpt ads api key, google ads, microsoft advertising, meta ads, linkedin ads, coming later, connect an ad account, google analytics in ads]
-synonyms: [connect google ads, link ad account, ad integrations, facebook ads, instagram ads, ad platform billing]
+keywords: [ads connections, ads sync, daily ad numbers, chatgpt ads, chatgpt ads api key, connect an ad account, google analytics in ads]
+synonyms: [link ad account, ad integrations, ad platform billing]
 plan: growth
 updated: 2027-01-02
 last_checked: 2027-01-02

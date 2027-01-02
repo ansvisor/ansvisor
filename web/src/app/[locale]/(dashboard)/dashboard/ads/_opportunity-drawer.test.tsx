@@ -59,7 +59,7 @@ const api = vi.hoisted(() => ({
   exportAdsOpportunity: vi.fn(),
   AdsApiError: class extends Error {},
 }));
-vi.mock('@/lib/ads/api', () => api);
+vi.mock('@/lib/ads/api', async (original) => ({ ...(await original<object>()), ...api }));
 const download = vi.hoisted(() => ({ saveBlob: vi.fn(), downloadsClosed: () => false }));
 vi.mock('@/lib/download', () => download);
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));

@@ -97,7 +97,6 @@ vi.mock('./_opportunities', async () => {
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 const api = vi.hoisted(() => ({
-  notifyAdsPlatform: vi.fn(),
   readAdsAnalytics: vi.fn(),
   readAdsAccounts: vi.fn(),
   connectChatGptAds: vi.fn(),
@@ -925,17 +924,6 @@ describe('AdsView', () => {
       });
     });
 
-    it('shows Microsoft Advertising, Meta and LinkedIn coming later: a badge, nothing to ask for', async () => {
-      await render();
-      expect(card('microsoft').textContent).toContain('Microsoft Advertising');
-      for (const id of ['microsoft', 'meta', 'linkedin']) {
-        expect(card(id).querySelector('[data-slot="ads-later"]')?.textContent).toBe('Coming later');
-        expect(card(id).querySelectorAll('a, button')).toHaveLength(0);
-      }
-      expect(card('microsoft').textContent).not.toContain('Coming soon');
-      expect(api.notifyAdsPlatform).not.toHaveBeenCalled();
-    });
-
     it('shows Google Analytics as the app has it, managed in Settings › Integrations', async () => {
       const href = '/dashboard/settings/integrations#google-analytics';
       await render();
@@ -976,18 +964,15 @@ describe('AdsView', () => {
       expect(container.querySelector('#ads-tab-sov-tip')).toBeNull();
     });
 
-    it('shows Google Ads coming later like the others, with only ChatGPT Ads to connect', async () => {
+    it('names ChatGPT Ads and Google Analytics alone, with no Export', async () => {
       window.history.replaceState(null, '', '/dashboard/ads#con');
       await render();
-      const card = (id: string) => container.querySelector<HTMLElement>(`[data-platform="${id}"]`)!;
       const ids = [...container.querySelectorAll<HTMLElement>('[data-slot="ads-connection"]')].map(
         (c) => c.dataset.platform,
       );
-      expect(ids).toEqual(['chatgpt', 'google', 'microsoft', 'meta', 'linkedin', 'analytics']);
-      for (const id of ['google', 'microsoft', 'meta', 'linkedin']) {
-        expect(card(id).querySelector('[data-slot="ads-later"]')?.textContent).toBe('Coming later');
-        expect(card(id).querySelectorAll('a, button')).toHaveLength(0);
-      }
+      expect(ids).toEqual(['chatgpt', 'analytics']);
+      expect(container.textContent).not.toMatch(/Google Ads|Microsoft|Meta|LinkedIn|later/);
+      expect(action('ads.export')).toBeNull();
       const controls = [...slot('connections')!.querySelectorAll('a, button')];
       expect(controls.map((c) => c.getAttribute('data-action'))).toEqual([
         'conn.chatgpt.connect',

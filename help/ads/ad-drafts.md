@@ -1,7 +1,7 @@
 ---
 title: Ad drafts for ChatGPT
 route: /dashboard/ads
-keywords: [ad drafts, create ad drafts, pay card, claims check, claims checked against your brand facts, approved brand facts, copy ad, edit ad, copy as campaign brief, campaign brief, /ad-drafts, chatgpt ad, google ad drafts coming later]
+keywords: [ad drafts, create ad drafts, pay card, claims check, claims checked against your brand facts, approved brand facts, copy ad, edit ad, copy as campaign brief, campaign brief, /ad-drafts, chatgpt ad]
 synonyms: [write ads, ad copy, rewrite an ad, ad text, ads from brand facts, character limits not confirmed, ad headlines]
 plan: growth
 updated: 2026-12-05
@@ -41,8 +41,6 @@ A draft that fails isn't saved. If none passes, the card says so, and **Try agai
 **ChatGPT · contextual**: a headline, a description and **Fits when:**, the moment in a conversation the ad suits.
 
 Under it, **Claims checked against your brand facts**. **Character limits not confirmed yet** means its length wasn't checked against ChatGPT Ads' limits: check it there before you use it.
-
-Google and Microsoft drafts come later with those platforms.
 
 ## Copy, edit and brief
 

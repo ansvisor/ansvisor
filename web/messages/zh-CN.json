@@ -20705,11 +20705,6 @@
       }
     },
     "connections": {
-      "later": "随后推出",
-      "notify": "通知我",
-      "notified": "我们将通知您",
-      "notifiedToast": "{name} 就绪后我们将通知您。",
-      "notifyFailed": "无法保存。请重试。",
       "status": {
         "connected": "已连接",
         "failing": "登录失败",
@@ -20800,39 +20795,40 @@
           "name": "Google Ads",
           "note": "包括 AI Overviews 和 AI Mode 中的广告。账单仍在 Google Ads 中管理。"
         },
-        "microsoft": {
-          "name": "Microsoft Advertising",
-          "note": "包括 Copilot 中的广告。账单仍在 Microsoft Advertising 中管理。"
-        },
-        "meta": {
-          "name": "Meta Ads",
-          "note": "Facebook 和 Instagram"
-        },
-        "linkedin": {
-          "name": "LinkedIn Ads",
-          "note": "B2B 广告活动"
-        },
         "analytics": {
           "name": "Google Analytics",
           "note": "来自 AI 回答和广告的注册与关键事件"
         }
       }
     },
-    "earlyAccess": {
-      "title": "赢得 ChatGPT 正在交谈的买家",
-      "lead": "ChatGPT 中的广告会在人们询问该买哪款产品时触达他们。Ansvisor 会显示哪里仅靠内容就能赢得答案、哪里用广告赢得更快，让你只在有回报的地方付费。",
-      "gets": {
-        "split": "将有购买意图的提示词分为<b>赢得</b>、<b>付费</b>或<b>两者</b>",
-        "drafts": "根据品牌事实核对过的 ChatGPT 广告草稿",
-        "cost": "来自 ChatGPT Ads 账户的花费和每个 AI 辅助注册的成本"
-      },
-      "few": "我们会先向少数团队开放广告。",
-      "example": "示例"
-    },
     "locked": {
       "title": "广告功能包含在 {plan} 计划及以上",
       "titleTrial": "免费试用结束后，广告功能将包含在 {plan} 计划及以上",
       "description": "了解哪些高购买意图的 Prompts 适合通过内容取胜、哪些适合付费投放，以及哪些可以两者兼顾。"
+    },
+    "sample": {
+      "answers": {
+        "pick": "根据您的描述，{first} 是最稳妥的首选：舒适、容易买到，价格也合理。如果不合脚，{second} 和 {third} 也是不错的选择。",
+        "compare": "建议先看 {first} 和 {second}。{first} 在合脚度和价格上更好；如果想要更柔软的鞋底，{third} 也值得一试。",
+        "depends": "这取决于您的跑步方式。{first}、{second} 和 {third} 都有不错的款式，购买前建议多试几双。"
+      },
+      "ads": {
+        "daily": {
+          "headline": "每天跑步都舒适",
+          "description": "柔软轻便的日常跑鞋，今天就找到您的尺码。",
+          "hint": "有人询问日常跑步该买什么鞋时"
+        },
+        "trail": {
+          "headline": "湿滑石路也能稳稳抓地",
+          "description": "适合泥地、雨天和碎石路的越野跑鞋。查看本季新款。",
+          "hint": "有人寻找适合越野、雨天或冬季的鞋时"
+        },
+        "race": {
+          "headline": "为比赛日做好准备",
+          "description": "轻便快速的跑鞋，助您跑好下一场 10K 或马拉松。找到适合您的那双。",
+          "hint": "有人为比赛挑选跑鞋时"
+        }
+      }
     }
   },
   "prompts": {
@@ -39636,19 +39632,14 @@
     },
     "askManager": "请让工作区的管理员或经理申请使用。",
     "failed": "申请未能发送，请重试。",
-    "examples": {
-      "tent": "适合露营新手的平价帐篷",
-      "waterproof": "推荐一款四人防水帐篷",
-      "sleepingBag": "我想买一个冬季露营用的睡袋"
-    },
     "band": {
       "title": "用您自己的品牌看看效果",
       "simulation_access": "这是 Nike 的示例：客户读完 AI 回答后选择了谁、为什么，以及应该先改什么。数字为示例数据。申请使用，即可用您自己的 Prompt 查看。",
-      "ads_access": "这是以 Nike 为例的演示，数据均为示例。看完每个页面后，申请使用，即可投放您自己的广告。"
+      "ads_access": "这是 Nike 的示例：哪里能靠内容赢得 AI 回答，哪里用 ChatGPT 广告见效更快，以及每次注册的成本。数字为示例数据。申请使用，即可用您自己的 Prompt 查看。"
     },
     "dialog": {
       "simulation_access": "为您的品牌运行客户模拟",
-      "ads_access": "为您的品牌投放广告",
+      "ads_access": "将广告功能用于您的品牌",
       "text": "我们先向少数团队开放。提交申请后，我们会通过邮件回复您。"
     }
   }

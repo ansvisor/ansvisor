@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
@@ -110,6 +111,7 @@ export function AdsCopyBrief(props: {
   const { row, detail, reasons, drafts } = props;
   const t = useTranslations('ads.drawer');
   const tRows = useTranslations('ads.opportunities');
+  const early = useEarlyAccess();
   const brief = () => {
     const label = (d: AdsDecision) => tRows(`decisions.${d}`);
     const list = (heading: string, items: string[]) =>
@@ -140,6 +142,7 @@ export function AdsCopyBrief(props: {
     ].join('\n');
   };
   const copy = async () => {
+    if (early) return early();
     try {
       await navigator.clipboard.writeText(brief());
       toast.success(t('brief.copied'));
