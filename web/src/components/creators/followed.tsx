@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState, type DragEvent } from 'react';
+import { useState, type DragEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Bell } from 'lucide-react';
 import Link from 'next/link';
 import { CardImage } from '@/components/card-image';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import type { CreatorResult, CreatorRow } from '@/lib/actions/creators';
 import {
   CREATOR_STAGES,
@@ -239,6 +240,10 @@ export function CreatorsBoard({
 const share = (side: { answers: number; named: number }) =>
   side.answers > 0 ? Math.round((side.named / side.answers) * 100) : 0;
 
+/** `days`: whose pieces went out and when, so a changed day reads anew. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- part of what is kept apart, not of the read
+const resultsOf = (brandId: string, days: string) => getCreatorResults(brandId);
+
 /** Influencers › Results: the answers citing a published creator, before and after the day it went out. */
 export function CreatorsResults({
   brandId,
@@ -252,41 +257,21 @@ export function CreatorsResults({
   const t = useTranslations('creators');
   // A changed publish day compares other days.
   const live = creators.filter((c) => c.follow!.stage === 'live');
-  const readKey = [brandId, ...live.map((c) => `${c.key}@${c.follow!.liveOn}`)].join('|');
-  const [read, setRead] = useState<{ key: string; data: CreatorResult[] | null } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const readKey = live.map((c) => `${c.key}@${c.follow!.liveOn}`).join('|');
   const any = live.length > 0;
-
-  useEffect(() => {
-    if (!any) return;
-    let cancelled = false;
-    getCreatorResults(brandId).then(
-      (data) => !cancelled && setRead({ key: readKey, data }),
-      (err) => {
-        console.error('Failed to load influencer results:', err);
-        if (!cancelled) setRead({ key: readKey, data: null });
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [any, brandId, readKey, attempt]);
+  const {
+    value: results,
+    failed,
+    retry,
+  } = useKeptRead('creator-results', resultsOf, any ? [brandId, readKey] : null);
 
   if (!any) return <Empty>{t('none.results')}</Empty>;
-  const current = read?.key === readKey ? read : null;
-  if (!current) return <Skeleton className="h-56 w-full rounded-xl" />;
-  if (!current.data) {
+  if (!results && !failed) return <PageLoading />;
+  if (!results) {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
         {t('loadFailed')}
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setRead(null);
-            setAttempt((n) => n + 1);
-          }}
-        >
+        <Button size="sm" variant="outline" onClick={retry}>
           {t('retry')}
         </Button>
       </div>
@@ -294,7 +279,7 @@ export function CreatorsResults({
   }
   return (
     <div className="space-y-3">
-      {current.data.map((result) => (
+      {results.map((result) => (
         <ResultCard
           key={result.key}
           result={result}

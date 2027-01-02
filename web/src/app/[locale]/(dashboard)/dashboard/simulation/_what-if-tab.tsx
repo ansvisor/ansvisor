@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { CardImageScope } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import { platformLabel } from '@/config/platform-labels';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import {
   getSimulatedPrompts,
   getSimulationBasis,
@@ -46,37 +47,22 @@ export function WhatIfTab({
   onRest: (() => void) | null;
 }) {
   const t = useTranslations('simulation');
-  const [prompts, setPrompts] = useState<TriedPrompt[] | 'failed' | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const {
+    value: prompts,
+    failed,
+    retry,
+  } = useKeptRead('simulation-tried', getSimulatedPrompts, [brandId]);
   const [draft, setDraft] = useState<WhatIfDraft>(NO_DRAFT);
 
-  useEffect(() => {
-    let current = true;
-    getSimulatedPrompts(brandId)
-      .catch(() => 'failed' as const)
-      .then((read) => {
-        if (current) setPrompts(read);
-      });
-    return () => {
-      current = false;
-    };
-  }, [brandId, attempt]);
-
-  if (!prompts) return <Skeleton className="h-96 w-full rounded-xl" />;
-  if (prompts === 'failed') {
+  if (!prompts && !failed) return <PageLoading />;
+  if (!prompts) {
     return (
       <div
         role="alert"
         className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
       >
         <p>{t('results.loadFailed')}</p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setPrompts(null);
-            setAttempt((n) => n + 1);
-          }}
-        >
+        <Button variant="outline" onClick={retry}>
           {t('retry')}
         </Button>
       </div>

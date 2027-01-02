@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { forgetKept } from '@/lib/kept-reads';
 import { createClient } from '@/lib/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -187,6 +188,7 @@ export function SettingsView({
 
   async function handleSignOut() {
     const supabase = createClient();
+    forgetKept();
     await supabase.auth.signOut();
     // A full load, not router.push + refresh: refreshing the page left
     // behind, now signed out, sent it to /sign-in?next=<that page>, and the

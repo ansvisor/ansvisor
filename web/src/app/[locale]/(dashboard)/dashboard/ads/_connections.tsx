@@ -1,19 +1,19 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import { Link } from '@/i18n/navigation';
 import {
   readAdsAccounts,
   readAdsAnalytics,
   type AdsAccount,
-  type AdsAnalytics,
   type AdsLaterPlatform,
 } from '@/lib/ads/api';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { ChatGptAdsAccounts } from './_chatgpt-ads';
@@ -44,17 +44,9 @@ function Platform({ id, children }: { id: PlatformId; children: ReactNode }) {
 /** Google Analytics' status from the one read of the brand's connections; Settings manages it. */
 function Analytics({ brandId }: { brandId: string }) {
   const t = useTranslations('ads.connections');
-  const [read, setRead] = useState<{ brandId: string; analytics: AdsAnalytics | null }>();
-  useEffect(() => {
-    let live = true;
-    const done = (analytics: AdsAnalytics | null) => live && setRead({ brandId, analytics });
-    readAdsAnalytics(brandId).then(done, () => done(null));
-    return () => {
-      live = false;
-    };
-  }, [brandId]);
-  if (read?.brandId !== brandId) return <Skeleton className="h-7 w-full" />;
-  const status = read.analytics?.status ?? 'unknown';
+  const { value, failed } = useKeptRead('ads-analytics', readAdsAnalytics, [brandId]);
+  if (!value && !failed) return <PageLoading className="min-h-7" />;
+  const status = value?.status ?? 'unknown';
   const connect = status === 'not_connected';
   return (
     <>
@@ -77,18 +69,13 @@ function Analytics({ brandId }: { brandId: string }) {
  * while it reads, null when it failed. A card's change is kept as given.
  */
 function useAdsAccounts(brandId: string | null) {
-  const [read, setRead] = useState<{ brandId: string; accounts: AdsAccount[] | null }>();
-  useEffect(() => {
-    if (!brandId) return;
-    let live = true;
-    const done = (accounts: AdsAccount[] | null) => live && setRead({ brandId, accounts });
-    readAdsAccounts(brandId).then(done, () => done(null));
-    return () => {
-      live = false;
-    };
-  }, [brandId]);
-  const accounts = brandId && read?.brandId === brandId ? read.accounts : undefined;
-  const change = (next: AdsAccount[]) => brandId && setRead({ brandId, accounts: next });
+  const { value, failed, update } = useKeptRead(
+    'ads-accounts',
+    readAdsAccounts,
+    brandId ? [brandId] : null,
+  );
+  const accounts = failed ? null : value;
+  const change = (next: AdsAccount[]) => update(() => next);
   return [accounts, change] as const;
 }
 
@@ -110,7 +97,7 @@ export function AdsConnections() {
       <Platform id="chatgpt">
         {brandId &&
           (accounts === undefined ? (
-            <Skeleton className="h-7 w-full" />
+            <PageLoading className="min-h-7" />
           ) : (
             <ChatGptAdsAccounts brandId={brandId} accounts={accounts} onChange={setAccounts} />
           ))}
@@ -119,7 +106,7 @@ export function AdsConnections() {
         <Platform id="google">
           {brandId &&
             (accounts === undefined ? (
-              <Skeleton className="h-7 w-full" />
+              <PageLoading className="min-h-7" />
             ) : (
               <GoogleAdsAccounts brandId={brandId} accounts={accounts} onChange={setAccounts} />
             ))}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { CardImage, CardImageRow } from '@/components/card-image';
@@ -12,9 +12,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
-import { readAdsOverview, type AdsOverview as Overview } from '@/lib/ads/api';
+import { readAdsOverview } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { spendAmount, spendText } from '@/lib/ads/spend';
 import type { AdsPeriod, AdsTab } from '@/lib/ads/tabs';
@@ -77,23 +78,13 @@ export function AdsOverview({
   const t = useTranslations('ads.overview');
   const { requiredPlanFor } = useFeatureGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
-  const key = `${brandId}/${period}`;
-  const [read, setRead] = useState<{ key: string; overview: Overview | null } | null>(null);
+  const { value: o, failed } = useKeptRead(
+    'ads-overview',
+    readAdsOverview,
+    brandId ? [brandId, period] : null,
+  );
 
-  useEffect(() => {
-    if (!brandId) return;
-    let live = true;
-    const done = (overview: Overview | null) => {
-      if (live) setRead({ key, overview });
-    };
-    readAdsOverview(brandId, period).then(done, () => done(null));
-    return () => {
-      live = false;
-    };
-  }, [brandId, period, key]);
-
-  if (read?.key !== key) return <Skeleton className="h-64 w-full rounded-xl" />;
-  const o = read.overview;
+  if (!o && !failed) return <PageLoading />;
   if (!o) {
     return (
       <p role="alert" className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">

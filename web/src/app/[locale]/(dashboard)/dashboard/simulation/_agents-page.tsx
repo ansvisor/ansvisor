@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import { useUserRole } from '@/hooks/use-user-role';
 import { Link } from '@/i18n/navigation';
 import { getAgentPage } from '@/lib/actions/simulation-agents';
@@ -71,7 +71,7 @@ export function AgentPageView({
     };
   }, [brandId, url, attempt]);
 
-  if (read?.url !== url) return <Skeleton className="h-96 w-full rounded-xl" />;
+  if (read?.url !== url) return <PageLoading />;
   const { page, traffic } = read;
   if (!page) {
     return (

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { getPathSuggestions } from '@/lib/actions/simulation-path';
 import { jobsOf, type Job, type JobEffect } from '@/lib/simulation/jobs';
 import { shortUrl, type ResultRow } from '@/lib/simulation/results';
@@ -27,6 +28,9 @@ const TONES: Record<JobEffect, 'good' | 'some' | 'none'> = {
 /** Undefined while they are read, null when they can't be. */
 type Found = PathSuggestions | null | undefined;
 
+const readSuggestions = (brandId: string, asked: string) =>
+  getPathSuggestions(brandId, JSON.parse(asked));
+
 /**
  * Articles to write and sites to be on, for one country's results: read once
  * for the summary and the list of all of them.
@@ -35,34 +39,13 @@ export function usePathSuggestions(brandId: string, rows: ResultRow[]) {
   const { asks, left } = asksOf(rows);
   // As one text: the lists themselves are new at every draw.
   const asked = JSON.stringify(asks);
-  const [read, setRead] = useState<{ asked: string; found: PathSuggestions | null } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (asked === '[]') return;
-    let current = true;
-    getPathSuggestions(brandId, JSON.parse(asked))
-      .catch(() => null)
-      .then((found) => {
-        if (current) setRead({ asked, found });
-      });
-    return () => {
-      current = false;
-    };
-  }, [brandId, asked, attempt]);
-  const found: Found = !asks.length
-    ? { articles: [], sites: [] }
-    : read?.asked === asked
-      ? read.found
-      : undefined;
-  return {
-    found,
-    left,
-    looked: asks.length,
-    retry: () => {
-      setRead(null);
-      setAttempt((n) => n + 1);
-    },
-  };
+  const read = useKeptRead(
+    'simulation-suggestions',
+    readSuggestions,
+    asks.length ? [brandId, asked] : null,
+  );
+  const found: Found = !asks.length ? { articles: [], sites: [] } : read.failed ? null : read.value;
+  return { found, left, looked: asks.length, retry: read.retry };
 }
 export type Suggestions = ReturnType<typeof usePathSuggestions>;
 
@@ -197,7 +180,7 @@ export function FirstSuggestions({
   const t = useTranslations('simulation');
   const items = useItems(opens);
   // Not before all are read: the list would change under the hand.
-  if (found === undefined) return <Skeleton className="h-48 w-full rounded-xl" />;
+  if (found === undefined) return <PageLoading className="min-h-48" />;
   const first = firstSuggestions(rows, found);
   if (!first.length) return null;
   const draw = (one: Suggestion) =>
@@ -239,7 +222,7 @@ export function SuggestionsView({
         jobs.map((job) => items.page(job)),
         t('jobs.help'),
       )}
-      {found === undefined && <Skeleton className="h-64 w-full rounded-xl" />}
+      {found === undefined && <PageLoading className="min-h-64" />}
       {found === null && (
         <div
           role="alert"

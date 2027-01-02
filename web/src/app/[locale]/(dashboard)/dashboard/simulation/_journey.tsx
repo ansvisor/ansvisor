@@ -6,15 +6,12 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import { platformLabel } from '@/config/platform-labels';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { useUserRole } from '@/hooks/use-user-role';
 import { startQuickSimulation, type StartFailure } from '@/lib/actions/simulation';
-import {
-  getJourney,
-  getJourneyPrompts,
-  type JourneyPrompt,
-} from '@/lib/actions/simulation-journey';
+import { getJourney, getJourneyPrompts } from '@/lib/actions/simulation-journey';
 import { sourcesText } from '@/lib/simulation/answer-path-file';
 import {
   countOf,
@@ -67,6 +64,9 @@ const askOf = ({ prompt, platforms }: JourneyQuestion, region: string): PathAsk 
   read: [],
 });
 
+/** `getJourney` brings null for a prompt it can't read. */
+const journeyKept = (journey: Journey | null) => (journey ? 'keep' : 'failed');
+
 /**
  * A tracked prompt and what people ask after it, in three steps: where the
  * brand is in the answers, and where the agents would choose it.
@@ -91,41 +91,22 @@ export function JourneyView({
 }) {
   const t = useTranslations('simulation.journey');
   const tPage = useTranslations('simulation');
-  const [prompts, setPrompts] = useState<JourneyPrompt[] | 'failed' | null>(null);
-  const [read, setRead] = useState<{ id: string; journey: Journey | null } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const list = Array.isArray(prompts) ? prompts : [];
+  const prompts = useKeptRead('simulation-journey-prompts', getJourneyPrompts, [brandId]);
+  const list = prompts.value ?? [];
   const id = (list.find((p) => p.id === picked) ?? list[0])?.id ?? null;
 
-  useEffect(() => {
-    let current = true;
-    getJourneyPrompts(brandId)
-      .catch(() => 'failed' as const)
-      .then((all) => {
-        if (current) setPrompts(all);
-      });
-    return () => {
-      current = false;
-    };
-  }, [brandId, attempt]);
-  useEffect(() => {
-    if (!id) return;
-    let current = true;
-    getJourney(brandId, id)
-      .catch(() => null)
-      .then((journey) => {
-        if (current) setRead({ id, journey });
-      });
-    return () => {
-      current = false;
-    };
-  }, [brandId, id, attempt]);
+  const read = useKeptRead(
+    'simulation-journey',
+    getJourney,
+    id ? [brandId, id] : null,
+    journeyKept,
+  );
 
-  if (prompts === null) return <Skeleton className="h-96 w-full rounded-xl" />;
-  if (prompts !== 'failed' && !id) {
+  if (!prompts.value && !prompts.failed) return <PageLoading />;
+  if (prompts.value && !id) {
     return <p className="text-sm text-muted-foreground">{tPage('noPrompts')}</p>;
   }
-  const journey = read?.id === id ? read?.journey : undefined;
+  const journey = read.value;
   const picker = id && (
     <PromptPicker
       prompts={list.map((p) => ({
@@ -143,7 +124,7 @@ export function JourneyView({
       platforms={false}
     />
   );
-  if (prompts === 'failed' || journey === null) {
+  if (prompts.failed || read.failed || journey === null) {
     return (
       <div className="space-y-4">
         {picker}
@@ -155,9 +136,8 @@ export function JourneyView({
           <Button
             variant="outline"
             onClick={() => {
-              setPrompts(null);
-              setRead(null);
-              setAttempt((n) => n + 1);
+              if (prompts.failed) prompts.retry();
+              read.retry();
             }}
           >
             {tPage('retry')}
@@ -170,7 +150,7 @@ export function JourneyView({
     return (
       <div className="space-y-4">
         {picker}
-        <Skeleton className="h-96 w-full rounded-xl" />
+        <PageLoading />
       </div>
     );
   }
@@ -185,14 +165,14 @@ export function JourneyView({
       live={live}
       onStarted={onStarted}
       onTracked={(text, how) =>
-        setRead((was) => {
-          if (!was?.journey) return was;
-          const questions = was.journey.questions.map((q) =>
+        read.update((was) => {
+          if (!was) return was;
+          const questions = was.questions.map((q) =>
             q.text === text
               ? { ...q, standing: { answers: 0, present: 0, rival: null, fresh: how } }
               : q,
           );
-          return { ...was, journey: { ...was.journey, questions } };
+          return { ...was, questions };
         })
       }
     />

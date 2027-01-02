@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
+import { forgetKept } from '@/lib/kept-reads';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import type { Customer, CustomerGroup } from '@/lib/simulation/customers';
@@ -215,10 +216,21 @@ async function show({
   outcome = NO_RESULTS,
   offer = null as PackOffer,
 } = {}) {
+  // Opened for the first time: nothing kept to show at once.
+  if (!container.childElementCount) forgetKept();
   actions.getSimulationSetup.mockResolvedValue({ ok: true, setup: data });
   actions.getSimulationRun.mockResolvedValue(latest);
   actions.getSimulationResults.mockResolvedValue(outcome);
   actions.getSimulatedPrompts.mockResolvedValue(triedIn(outcome.rows));
+  await draw({ role, isLocked, offer });
+}
+
+/** Opens the page on what was set up, or kept, before. */
+async function draw({
+  role = 'manager' as TeamRole,
+  isLocked = false,
+  offer = null as PackOffer,
+} = {}) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -258,6 +270,7 @@ const listed = () => [...container.querySelectorAll('li label')].map((l) => l.te
 const text = () => container.textContent;
 
 beforeEach(() => {
+  forgetKept();
   vi.resetAllMocks();
   sessionStorage.clear();
   actions.getSimulationBasis.mockResolvedValue({});
@@ -2640,7 +2653,7 @@ describe('simulation packs', () => {
       data: setup({ allowance: { limit: 50, used: 49, left: 101, resetsAt, packs } }),
       outcome: results([row('p1')]),
     });
-    expect(sessionStorage).toHaveLength(0);
+    expect(Object.keys(sessionStorage).filter((key) => !key.startsWith('kept-read:'))).toEqual([]);
     await begin();
     expect(actions.startSimulation).toHaveBeenCalledWith(
       'b1',
@@ -2671,4 +2684,21 @@ it('says that a run waits for its turn, with no number made up, then how far it 
   expect(text()).not.toContain('You’re in the queue');
   expect(text()).toContain('12 of 40 answers read');
   vi.useRealTimers();
+});
+
+it('opens again with what it showed, while it reads behind', async () => {
+  await show({ latest: run({ status: 'done' }), outcome: results([row('x1')]) });
+  const before = text();
+  await act(async () => root.unmount());
+  root = createRoot(container);
+  actions.getSimulationSetup.mockReturnValue(new Promise(() => {}));
+  await draw();
+  expect(container.querySelector('[data-slot="page-loading"]')).toBeNull();
+  expect(text()).toBe(before);
+  // The first visit has nothing to show yet.
+  await act(async () => root.unmount());
+  root = createRoot(container);
+  forgetKept();
+  await draw();
+  expect(container.querySelector('[data-slot="page-loading"]')).not.toBeNull();
 });

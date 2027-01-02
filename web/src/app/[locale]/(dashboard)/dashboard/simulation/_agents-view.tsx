@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getAgentResults, getAgentRun, getAgentSetup } from '@/lib/actions/simulation-agents';
@@ -175,9 +175,9 @@ export function AgentsView({
           ))}
         </nav>
       )}
-      <div className={cn('space-y-4', open === 'setup' && 'max-w-3xl')}>
+      <div className={cn('space-y-4', shown && open === 'setup' && 'max-w-3xl')}>
         {!shown ? (
-          <Skeleton className="h-96 w-full rounded-xl" />
+          <PageLoading />
         ) : failed ? (
           <LoadFailedCard
             onRetry={() => {

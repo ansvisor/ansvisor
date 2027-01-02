@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
+import { forgetKept } from '@/lib/kept-reads';
 import type { TeamRole } from '@/components/providers/role-provider';
 import { CardImageScope } from '@/components/card-image';
 import type { AdsDecision, AdsOpportunities, AdsOpportunity } from '@/lib/ads/api';
@@ -114,6 +115,7 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  forgetKept();
   for (const fn of [...Object.values(api), toast.error, toast.success, download.saveBlob]) {
     fn.mockReset();
   }

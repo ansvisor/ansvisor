@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '@/../messages/en.json';
+import { forgetKept } from '@/lib/kept-reads';
 import type { CreatorRow, CreatorsPage } from '@/lib/actions/creators';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -116,6 +117,7 @@ const listed = () =>
   );
 
 beforeEach(() => {
+  forgetKept();
   window.history.replaceState(null, '', '/dashboard/influencers');
   [...Object.values(reads), ...Object.values(writes), ...Object.values(choices)].forEach((fn) =>
     fn.mockReset().mockResolvedValue(undefined),
@@ -209,10 +211,27 @@ describe('Discover', () => {
     expect(container.textContent).toContain('Nobody to show yet');
     act(() => root.unmount());
     root = createRoot(container);
+    forgetKept();
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});
     reads.getCreators.mockRejectedValueOnce(new Error('down'));
     await render();
     expect($('[role=alert]')!.textContent).toContain("Couldn't load influencers.");
+  });
+
+  it('turns in the middle on the first visit, and opens at once on the next', async () => {
+    reads.getCreators.mockReturnValueOnce(new Promise(() => {}));
+    await render();
+    expect($('[data-slot=page-loading]')).not.toBeNull();
+    act(() => root.unmount());
+    root = createRoot(container);
+    reads.getCreators.mockResolvedValueOnce(pageOf([row({})]));
+    await render();
+    act(() => root.unmount());
+    root = createRoot(container);
+    reads.getCreators.mockReturnValueOnce(new Promise(() => {}));
+    await render();
+    expect($('[data-slot=page-loading]')).toBeNull();
+    expect($('[data-creator-open]')).not.toBeNull();
   });
 });
 

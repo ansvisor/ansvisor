@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import { CardImageScope } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import {
   Table,
   TableBody,
@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { platformLabel } from '@/config/platform-labels';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { getSimulationPrediction, type PredictionRead } from '@/lib/actions/simulation';
 import {
   OUTCOMES,
@@ -46,6 +47,8 @@ import {
 /** Reasons shown with their words: the rest are added up. */
 const REASONS = 6;
 
+const answerKept = (answer: PredictionRead) => (answer.ok ? 'keep' : 'failed');
+
 /** One prediction in detail, read when it is opened. */
 export function WithPrediction({
   brandId,
@@ -57,36 +60,22 @@ export function WithPrediction({
   children: (prediction: PredictionDetail) => ReactNode;
 }) {
   const t = useTranslations('simulation');
-  const [read, setRead] = useState<{ id: string; answer: PredictionRead } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { value, failed, retry } = useKeptRead(
+    'simulation-prediction',
+    getSimulationPrediction,
+    [brandId, id],
+    answerKept,
+  );
 
-  useEffect(() => {
-    let current = true;
-    getSimulationPrediction(brandId, id)
-      .catch(() => ({ ok: false }) as const)
-      .then((answer) => {
-        if (current) setRead({ id, answer });
-      });
-    return () => {
-      current = false;
-    };
-  }, [brandId, id, attempt]);
-
-  if (read?.id !== id) return <Skeleton className="h-96 w-full rounded-xl" />;
-  if (read.answer.ok) return children(read.answer.prediction);
+  if (!value && !failed) return <PageLoading />;
+  if (value?.ok) return children(value.prediction);
   return (
     <div
       role="alert"
       className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
     >
       <p>{t('results.loadFailed')}</p>
-      <Button
-        variant="outline"
-        onClick={() => {
-          setRead(null);
-          setAttempt((n) => n + 1);
-        }}
-      >
+      <Button variant="outline" onClick={retry}>
         {t('retry')}
       </Button>
     </div>

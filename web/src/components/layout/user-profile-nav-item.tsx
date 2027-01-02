@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { forgetKept } from '@/lib/kept-reads';
 import { cn } from '@/lib/utils';
 import { siteConfig } from '@/config/site';
 import { PLANS } from '@/config/plans';
@@ -210,6 +211,7 @@ export function UserProfileNavItem({
 
   const signOut = async () => {
     onClick?.();
+    forgetKept();
     await createClient().auth.signOut();
     // A full load, not router.push + refresh: refreshing the page left
     // behind, now signed out, sent it to /sign-in?next=<that page>, and the

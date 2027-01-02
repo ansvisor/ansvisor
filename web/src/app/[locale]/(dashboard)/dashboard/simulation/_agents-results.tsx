@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import { getAgentResult } from '@/lib/actions/simulation-agents';
 import { viewerTimeZone } from '@/lib/time-zone';
 import { shortUrl } from '@/lib/simulation/results';
@@ -239,7 +239,7 @@ export function AgentResultsView({
           </p>
         </div>
       ) : result === undefined ? (
-        <Skeleton className="h-96 w-full rounded-xl" />
+        <PageLoading />
       ) : !result?.outcome ? (
         <div
           role="alert"

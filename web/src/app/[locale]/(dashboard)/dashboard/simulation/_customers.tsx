@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { InfoTip } from '@/components/settings/info-tip';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -14,7 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import {
   forgetSimulationCustomers,
   getSimulationCustomers,
@@ -27,7 +28,6 @@ import {
   withShare,
   type Customer,
   type CustomerGroup,
-  type CustomerGroups,
 } from '@/lib/simulation/customers';
 import { isStopped } from '@/lib/simulation/access';
 import { Choice } from './_choice';
@@ -66,7 +66,11 @@ function Group({
   const [asked, setAsked] = useState<Asked | null>(null);
   const [failure, setFailure] = useState<CustomersFailure | null>(null);
   const [saving, start] = useTransition();
-  const { personas, needs } = group;
+  // What is being changed stays on the list it was opened from: read anew behind it, the
+  // save is refused by its version instead of undoing someone else's change.
+  const [basis, setBasis] = useState(group);
+  if (editing === null && asked === null && !saving && basis !== group) setBasis(group);
+  const { personas, needs } = basis;
   const shares = sharesOf(personas);
 
   const work = (job: () => Promise<{ ok: true } | { ok: false; failure: CustomersFailure }>) =>
@@ -85,7 +89,7 @@ function Group({
     work(async () => {
       const result = await saveSimulationCustomers(brandId, group.id, {
         personas: next,
-        version: group.version,
+        version: basis.version,
       });
       if (result.ok) {
         onSaved(result.group);
@@ -241,36 +245,23 @@ export function CustomersView({
   onChange: () => void;
 }) {
   const t = useTranslations('simulation');
-  const [read, setRead] = useState<CustomerGroups | 'failed' | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const {
+    value: read,
+    failed,
+    retry,
+    update,
+  } = useKeptRead('simulation-customers', getSimulationCustomers, [brandId]);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  useEffect(() => {
-    let current = true;
-    getSimulationCustomers(brandId).then(
-      (data) => current && setRead(data),
-      () => current && setRead('failed'),
-    );
-    return () => {
-      current = false;
-    };
-  }, [brandId, attempt]);
-
-  if (!read) return <Skeleton className="h-96 w-full rounded-xl" />;
-  if (read === 'failed') {
+  if (!read && !failed) return <PageLoading />;
+  if (!read) {
     return (
       <div
         role="alert"
         className="space-y-3 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10"
       >
         <p>{t('people.loadFailed')}</p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setRead(null);
-            setAttempt((n) => n + 1);
-          }}
-        >
+        <Button variant="outline" onClick={retry}>
           {t('retry')}
         </Button>
       </div>
@@ -299,11 +290,14 @@ export function CustomersView({
         limit={limit}
         create={create && openId === null}
         onSaved={(saved) => {
-          setRead({ limit, groups: groups.map((g) => (g.id === saved.id ? saved : g)) });
+          update((was) => ({
+            ...was,
+            groups: was.groups.map((g) => (g.id === saved.id ? saved : g)),
+          }));
           onChange();
         }}
         onForgotten={() => {
-          setRead({ limit, groups: groups.filter((g) => g.id !== group.id) });
+          update((was) => ({ ...was, groups: was.groups.filter((g) => g.id !== group.id) }));
           onChange();
         }}
       />
