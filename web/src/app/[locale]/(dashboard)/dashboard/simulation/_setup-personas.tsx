@@ -86,7 +86,7 @@ export function PersonaStep({
         </Button>
       </PickedBar>
       {listed.length ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2">
           {listed.map((p) => {
             const on = !off.has(p.key);
             return (

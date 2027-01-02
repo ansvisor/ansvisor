@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { PageLoading } from '@/components/ui/page-loading';
 import { Link } from '@/i18n/navigation';
 import type { AdsAccount } from '@/lib/ads/api';
@@ -86,7 +87,10 @@ export function AdsConnections() {
   const brandId = useBrandStore((s) => s.activeBrandId);
   const [accounts, setAccounts] = useAdsAccounts(brandId);
   return (
-    <div data-slot="ads-connections" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div
+      data-slot="ads-connections"
+      className={cn('grid gap-3 sm:grid-cols-2', GOOGLE_ADS_LIVE && 'lg:grid-cols-3')}
+    >
       <Platform id="chatgpt">
         {brandId &&
           (accounts === undefined ? (
