@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { EarlyAccess } from '@/components/early-access/early-access';
+import { ExampleWords } from '@/components/early-access/example-words';
 import { isCloud } from '@/config/plans';
 import { askedForAccess } from '@/lib/access-requests';
 import { adsEnabled } from '@/lib/ads/flag';
@@ -19,7 +20,9 @@ export default async function AdsPage() {
   if (isCloud()) {
     return (
       <EarlyAccess area="ads_access" asked={await askedForAccess('ads_access')}>
-        <AdsView />
+        <ExampleWords area="ads">
+          <AdsView />
+        </ExampleWords>
       </EarlyAccess>
     );
   }

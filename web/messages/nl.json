@@ -20728,6 +20728,7 @@
         "conversions": "Conversies",
         "costPerConversion": "Kosten per conversie"
       },
+      "costPerClick": "Kosten per klik",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "ChatGPT Ads"
@@ -20879,6 +20880,21 @@
           "headline": "Klaar voor de wedstrijddag",
           "description": "Lichte, snelle schoenen voor uw volgende 10 km of marathon. Vind uw paar.",
           "hint": "iemand schoenen kiest voor een wedstrijd"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike: {at, select, named {genoemd} none {niet genoemd} other {#{at}}}{cited, select, true {, geciteerd} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {AI kiest Nike} other {AI noemt Nike op #{position}}}",
+          "we_cited": "AI citeert de pagina's van Nike"
+        },
+        "earn": {
+          "fix": "{page, select, none {Schrijf een pagina die deze prompt beantwoordt} other {Werk {page} bij om deze prompt te beantwoorden}}{why, select, rival {, zodat AI Nike verkiest boven {name, select, none {de concurrent die wordt genoemd} other {{name}}}} protect {, zodat AI Nike blijft kiezen} other {, zodat AI een pagina van Nike heeft om te kiezen}}."
         }
       }
     }

@@ -57,6 +57,7 @@ import {
 } from './_fanout-engines';
 import { FanoutWords } from './_fanout-words';
 import { PromptsExportButton } from './_prompts-header';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 type View = 'frequency' | 'by-prompt';
 
@@ -979,7 +980,7 @@ function ByPromptView({
                         <TableRow key={`${prompt.id}-expanded`} className="hover:bg-transparent">
                           <TableCell />
                           <TableCell colSpan={4} className="pb-3 pt-0">
-                            <div className="rounded-md border">
+                            <div className={cn('overflow-hidden rounded-md border', TABLE_SURFACE)}>
                               <Table>
                                 <TableHeader>
                                   <TableRow>

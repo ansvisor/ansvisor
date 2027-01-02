@@ -14,6 +14,7 @@ import type { BusinessHubEntry } from '@/lib/business-hub/numbers';
 import { saveBlob } from '@/lib/download';
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 /** How long a file may be read: two years of weekly rows fit well within it. */
 const MAX_FILE_BYTES = 512 * 1024;
@@ -158,7 +159,7 @@ export function BusinessHubImport({
               {t('truncated', { count: preview.truncated })}
             </p>
           )}
-          <div className="max-h-56 overflow-auto rounded-md border">
+          <div className={cn('max-h-56 overflow-auto rounded-md border', TABLE_SURFACE)}>
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-muted text-start text-muted-foreground">
                 <tr>

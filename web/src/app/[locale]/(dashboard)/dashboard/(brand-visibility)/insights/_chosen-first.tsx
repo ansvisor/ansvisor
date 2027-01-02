@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { getChosenFirst } from '@/lib/visibility-reads';
 import { InfoTip } from './_kpi-cards';
 import { PlatformHead, RivalName, rivalEntity } from './_rival-cells';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 /** Prompts listed before "Show all". */
 const PROMPTS_SHOWN = 5;
@@ -186,7 +187,7 @@ function ChosenFirstBody({
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className={cn('overflow-x-auto rounded-lg border', TABLE_SURFACE)}>
             <table className="w-full min-w-max text-sm" aria-label={tRivals('metric.chosenFirst')}>
               <thead>
                 <tr className="border-b text-[11px] text-muted-foreground">

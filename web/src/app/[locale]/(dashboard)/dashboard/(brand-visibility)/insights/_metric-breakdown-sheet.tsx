@@ -30,6 +30,7 @@ import {
 import { sortBreakdownRowsForDisplay } from './breakdown-display';
 import { ABOUT_THE_SAME } from './kpi-format';
 import { AnswersTab } from './_answers-tab';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 /** The panel's tabs: each kind of slice it lists, and the answers behind the number. */
 export type BreakdownTab = 'prompts' | 'platforms' | 'topics' | 'answers';
@@ -351,7 +352,7 @@ function BreakdownTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-md border">
+    <div className={cn('overflow-hidden rounded-md border', TABLE_SURFACE)}>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">

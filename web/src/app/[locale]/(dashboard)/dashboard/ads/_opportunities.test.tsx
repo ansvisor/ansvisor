@@ -165,7 +165,13 @@ async function render(
 }
 
 const rows = () => [...container.querySelectorAll<HTMLElement>('tbody tr[data-prompt-id]')];
-const cells = (r: HTMLElement) => [...r.querySelectorAll('td')].map((td) => td.textContent);
+const cells = (r: HTMLElement) =>
+  [...r.querySelectorAll('td')].map((td) => {
+    const cell = td.cloneNode(true) as HTMLElement;
+    // A logo's initials, where its picture isn't loaded.
+    cell.querySelectorAll('[data-slot="avatar"]').forEach((a) => a.remove());
+    return cell.textContent;
+  });
 const ids = () => rows().map((r) => r.dataset.promptId);
 const all = (id: string) => [...document.querySelectorAll<HTMLElement>(`[data-action="${id}"]`)];
 const filter = (label: string) => all('ads.filterDecision').find((b) => b.textContent === label)!;
@@ -189,7 +195,7 @@ describe('AdsOpportunities', () => {
       'Earn + payChange the decisionRecommended: Earn',
       'KestrelYou: not named',
       '14k',
-      'ChatGPT, Google',
+      'ChatGPTGoogle',
       'Open',
     ]);
     expect(cells(rows()[1]).slice(2, 5)).toEqual(['KestrelYou: #2, cited', '14k', 'No ad channel']);
@@ -225,8 +231,8 @@ describe('AdsOpportunities', () => {
         .find((r) => r.dataset.promptId === id)!
         .querySelector<HTMLElement>('[data-slot="ads-channels"]')!;
     // Pay and Earn + pay list their channels.
-    expect(channels('p3').textContent).toBe('ChatGPT, Google');
-    expect(channels('p1').textContent).toBe('ChatGPT, Google');
+    expect(channels('p3').textContent).toBe('ChatGPTGoogle');
+    expect(channels('p1').textContent).toBe('ChatGPTGoogle');
     // Earn and Overlap show a muted dash that reads as "No ad needed".
     for (const id of ['p4', 'p5', 'p6']) {
       const cell = channels(id);
@@ -382,7 +388,7 @@ describe('AdsOpportunities', () => {
     expect(channels()).toBe('—No ad needed');
     await pick(3, 'Earn + pay');
     expect(cells(rows()[3])[1]).toBe('Earn + payChange the decisionRecommended: Earn');
-    expect(channels()).toBe('ChatGPT, Google');
+    expect(channels()).toBe('ChatGPTGoogle');
     await act(async () => refuse(new Error('Ads opportunities/p4/decision: 403')));
     expect(cells(rows()[3])[1]).toBe('EarnChange the decision');
     expect(channels()).toBe('—No ad needed');

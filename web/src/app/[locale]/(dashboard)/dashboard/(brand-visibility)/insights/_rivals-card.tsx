@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { ChosenFirstPanel } from './_chosen-first';
 import { InfoTip } from './_kpi-cards';
 import { PlatformHead, RivalName } from './_rival-cells';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 type RivalTab = RivalMetric | 'chosenFirst';
 const RIVAL_TABS: readonly RivalTab[] = [...RIVAL_METRICS, 'chosenFirst'];
@@ -107,7 +108,10 @@ export function RivalsCard({
       ) : (
         <CardContent className="flex flex-col gap-2">
           <p className="text-xs text-muted-foreground">{t(`about.${metric}`)}</p>
-          <div className="overflow-x-auto rounded-lg border" data-slot="rivals-scroll">
+          <div
+            className={cn('overflow-x-auto rounded-lg border', TABLE_SURFACE)}
+            data-slot="rivals-scroll"
+          >
             <table className="w-full min-w-max text-sm" aria-label={t(`metric.${metric}`)}>
               <thead>
                 <tr className="border-b text-[11px] text-muted-foreground">

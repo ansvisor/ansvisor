@@ -139,6 +139,8 @@ export interface AdsOpportunity {
   /** Who AI picks first: 'us', a competitor's id, or 'none'. */
   leader: string;
   leaderName: string | null;
+  /** The competitor's site, for its logo; an older API server doesn't send it. */
+  leaderDomain?: string | null;
   /** Where AI names us when a competitor is level or ahead; null elsewhere. */
   ourPosition: number | null;
   weNamed: boolean;

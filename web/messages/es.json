@@ -20726,6 +20726,7 @@
         "conversions": "Conversiones",
         "costPerConversion": "Coste por conversión"
       },
+      "costPerClick": "Coste por clic",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "ChatGPT Ads"
@@ -20877,6 +20878,21 @@
           "headline": "A punto para el día de la carrera",
           "description": "Zapatillas ligeras y rápidas para su próximo 10K o maratón. Encuentre su par.",
           "hint": "alguien elige zapatillas para una carrera"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike: {at, select, named {mencionado} none {no mencionado} other {n.º {at}}}{cited, select, true {, con cita} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {La IA elige a Nike} other {La IA nombra a Nike en el puesto #{position}}}",
+          "we_cited": "La IA cita las páginas de Nike"
+        },
+        "earn": {
+          "fix": "{page, select, none {Escriba una página que responda a este prompt} other {Actualice {page} para responder a este prompt}}{why, select, rival {, para que la IA elija a Nike en lugar de a {name, select, none {el competidor que menciona} other {{name}}}} protect {, para que la IA siga eligiendo a Nike} other {, para que la IA tenga una página de Nike que elegir}}."
         }
       }
     }

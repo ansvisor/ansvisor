@@ -25,6 +25,15 @@ import type { AdsPeriod } from './tabs';
 
 const BRAND = 'Nike';
 const SITE = 'nike.com';
+/** The example's brand, for its logo where a customer's own would be. */
+export const ADS_SAMPLE_BRAND = { name: BRAND, domain: SITE } as const;
+/** Its competitors' sites, for their logos. */
+const RIVAL_SITES: Record<string, string> = {
+  Brooks: 'brooksrunning.com',
+  ASICS: 'asics.com',
+  HOKA: 'hoka.com',
+  Adidas: 'adidas.com',
+};
 const CURRENCY = 'USD';
 const DAY_MS = 86_400_000;
 const MICROS = 1_000_000;
@@ -119,6 +128,7 @@ function rowOf(key: AdsSamplePrompt, w: AdsSampleWords, now: number): AdsOpportu
     override: s.chosen ? { decision: s.chosen, setBy: '', setAt: day(now, 3) } : null,
     leader: us === 1 ? 'us' : s.named[0],
     leaderName: us === 1 ? null : s.named[0],
+    leaderDomain: us === 1 ? null : (RIVAL_SITES[s.named[0]] ?? null),
     ourPosition: us > 1 ? us : null,
     weNamed: us > 0,
     weCited: !!s.cited,

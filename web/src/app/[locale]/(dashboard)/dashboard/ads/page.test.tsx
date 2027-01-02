@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { isValidElement } from 'react';
+import { isValidElement, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -20,6 +20,7 @@ vi.mock('@/components/early-access/early-access', () => ({ EarlyAccess: () => nu
 
 const page = await import('./page');
 const { AdsView } = await import('./_ads-view');
+const { ExampleWords } = await import('@/components/early-access/example-words');
 const { EarlyAccess } = await import('@/components/early-access/early-access');
 
 afterEach(() => {
@@ -50,9 +51,16 @@ describe('the Ads page', () => {
       const element = await page.default();
       expect(isValidElement(element) && element.type).toBe(EarlyAccess);
       const { area, asked, children } = (
-        element as { props: { area: string; asked: boolean; children: { type: unknown } } }
+        element as {
+          props: {
+            area: string;
+            asked: boolean;
+            children: ReactElement<{ area: string; children: ReactElement }>;
+          };
+        }
       ).props;
-      expect([area, asked, children.type]).toEqual(['ads_access', true, AdsView]);
+      expect([area, asked, children.type]).toEqual(['ads_access', true, ExampleWords]);
+      expect([children.props.area, children.props.children.type]).toEqual(['ads', AdsView]);
     }
     expect(notFound).not.toHaveBeenCalled();
   });

@@ -35,6 +35,8 @@ import { MAX_BODY_HTML_LENGTH } from '@/lib/content/editor';
 import { readDocumentFile } from '@/lib/content/import-document';
 import { formatNumber } from '@/lib/format';
 import { cellsToText, parseCsv } from '@/lib/prompt-import';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
+import { cn } from '@/lib/utils';
 
 /** A spreadsheet waiting in the preview: its sheets, each as table rows. */
 interface SheetFile {
@@ -261,7 +263,7 @@ function SheetPreviewDialog({
             </Select>
           </div>
         )}
-        <div className="max-h-80 overflow-auto rounded-md border">
+        <div className={cn('max-h-80 overflow-auto rounded-md border', TABLE_SURFACE)}>
           <table className="w-full text-start text-xs">
             <thead className="sticky top-0 bg-muted">
               <tr>

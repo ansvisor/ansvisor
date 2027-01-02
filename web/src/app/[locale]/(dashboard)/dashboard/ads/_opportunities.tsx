@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Lock } from 'lucide-react';
 import { toast } from 'sonner';
+import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
+import { BrandAvatar } from '@/components/brand-avatar';
 import { CardImage } from '@/components/card-image';
 import { useEarlyAccess } from '@/components/early-access/context';
 import { Button } from '@/components/ui/button';
@@ -26,7 +28,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ValueBar } from '@/components/ui/value-bar';
 import { useKeptRead } from '@/hooks/use-kept-read';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -39,6 +43,7 @@ import {
   type AdsOpportunity,
 } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE, adsChannelLive } from '@/lib/ads/channels';
+import { ADS_SAMPLE_BRAND } from '@/lib/ads/sample';
 import type { AdsPeriod } from '@/lib/ads/tabs';
 import { useAdsReads } from '@/lib/ads/use-ads-reads';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
@@ -133,6 +138,13 @@ function Decision({
   );
 }
 
+/** The AI platform a channel's ads show on, for its logo. */
+const CHANNEL_MARK = {
+  chatgpt: 'chatgpt',
+  google: 'google-aio',
+  microsoft: 'copilot',
+} as const;
+
 /** Ads go only where the decision in force says to pay; earn and overlap need none. */
 const PAYS = (d: AdsDecision) => d === 'pay' || d === 'earn_pay';
 
@@ -148,7 +160,26 @@ function Channels({ row }: { row: AdsOpportunity }) {
   }
   // The channels offered now (lib/ads/channels.ts), as the server gives them.
   const channels = row.adChannels.filter((c) => adsChannelLive(c));
-  return channels.length ? channels.map((c) => t(`channels.${c}`)).join(', ') : t('noChannel');
+  if (!channels.length) return t('noChannel');
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {channels.map((c) => (
+        <span key={c} className="inline-flex items-center gap-2">
+          <span
+            aria-hidden
+            className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-background"
+          >
+            <AIProviderAvatar
+              plain
+              provider={resolveAIProvider(CHANNEL_MARK[c])}
+              className="size-3.5"
+            />
+          </span>
+          {t(`channels.${c}`)}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /**
@@ -210,6 +241,7 @@ export function AdsOpportunities({
   const tTabs = useTranslations('ads.tabs');
   const { canManage, canAdmin } = useUserRole();
   const brandId = useBrandStore((s) => s.activeBrandId);
+  const brand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId));
   const early = useEarlyAccess();
   const { readAdsOpportunities } = useAdsReads();
   const {
@@ -286,6 +318,16 @@ export function AdsOpportunities({
         ? t('leaderNone')
         : (r.leaderName ?? t('leaderRival'));
 
+  // Who leads, for its logo; no one, or a competitor since removed, has none.
+  const ownBrand = early
+    ? { name: ADS_SAMPLE_BRAND.name, primaryDomain: ADS_SAMPLE_BRAND.domain }
+    : brand && { name: brand.name, logoUrl: brand.logoUrl, domains: brand.domains };
+  const leaderMark = (r: AdsOpportunity) =>
+    r.leader === 'us'
+      ? ownBrand
+      : r.leaderName && { name: r.leaderName, primaryDomain: r.leaderDomain ?? undefined };
+  const mostSearched = Math.max(0, ...page.rows.map((r) => r.volume ?? 0));
+
   if (page.rows.length === 0 && page.locked === 0) {
     return (
       <div data-slot="ads-empty" className="rounded-xl border border-dashed py-12 text-center">
@@ -337,8 +379,8 @@ export function AdsOpportunities({
         <p className="text-xs text-muted-foreground">{t('paidNotMeasured')}</p>
       )}
 
-      <div className="rounded-xl border">
-        <Table>
+      <div className={cn('overflow-hidden rounded-xl border', TABLE_SURFACE)}>
+        <Table className="[&_td]:px-3.5 [&_td]:py-2.5 [&_th]:px-3.5">
           <TableHeader>
             <TableRow>
               <TableHead>{t('columns.prompt')}</TableHead>
@@ -358,8 +400,8 @@ export function AdsOpportunities({
                 data-prompt-id={r.promptId}
                 data-state={opened?.open && opened.id === r.promptId ? 'selected' : undefined}
               >
-                <TableCell className="max-w-md whitespace-normal">
-                  {r.text}
+                <TableCell className="min-w-52 max-w-md whitespace-normal">
+                  <span className="font-medium">{r.text}</span>
                   {r.topic?.name && (
                     <small className="block text-xs text-muted-foreground">
                       {t('topic', { name: r.topic.name })}
@@ -373,33 +415,47 @@ export function AdsOpportunities({
                   />
                 </TableCell>
                 <TableCell>
-                  {leader(r)}
-                  <small className="block text-xs text-muted-foreground">
-                    {t('you', {
-                      at: r.ourPosition ?? (r.weNamed ? 'named' : 'none'),
-                      cited: String(r.weCited),
-                    })}
-                  </small>
+                  <div className="flex items-center gap-2.5" data-slot="ads-leader">
+                    {leaderMark(r) && (
+                      <BrandAvatar
+                        {...leaderMark(r)!}
+                        className="size-7 shrink-0 rounded-md"
+                        fallbackClassName="bg-secondary text-secondary-foreground"
+                      />
+                    )}
+                    <div>
+                      <span className="font-medium">{leader(r)}</span>
+                      <small className="block text-xs text-muted-foreground">
+                        {t('you', {
+                          at: r.ourPosition ?? (r.weNamed ? 'named' : 'none'),
+                          cited: String(r.weCited),
+                        })}
+                      </small>
+                    </div>
+                  </div>
                 </TableCell>
                 <TableCell className="text-end tabular-nums" data-slot="ads-searches">
                   {r.volume === null ? (
                     <span className="text-muted-foreground">{t('notMeasured')}</span>
                   ) : (
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <span
-                            tabIndex={0}
-                            className="underline decoration-muted-foreground/60 decoration-dotted underline-offset-4"
-                          />
-                        }
-                      >
-                        {formatCompactNumber(r.volume)}
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {t('searchesTip', { google: formatNumber(r.volume) })}
-                      </TooltipContent>
-                    </Tooltip>
+                    <>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span
+                              tabIndex={0}
+                              className="font-medium underline decoration-muted-foreground/60 decoration-dotted underline-offset-4"
+                            />
+                          }
+                        >
+                          {formatCompactNumber(r.volume)}
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {t('searchesTip', { google: formatNumber(r.volume) })}
+                        </TooltipContent>
+                      </Tooltip>
+                      <ValueBar value={r.volume} max={mostSearched} className="ms-auto mt-1.5" />
+                    </>
                   )}
                 </TableCell>
                 <TableCell data-slot="ads-channels">

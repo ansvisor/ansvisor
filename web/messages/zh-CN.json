@@ -20676,6 +20676,7 @@
         "conversions": "转化次数",
         "costPerConversion": "每次转化费用"
       },
+      "costPerClick": "每次点击费用",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "ChatGPT Ads"
@@ -20827,6 +20828,21 @@
           "headline": "为比赛日做好准备",
           "description": "轻便快速的跑鞋，助您跑好下一场 10K 或马拉松。找到适合您的那双。",
           "hint": "有人为比赛挑选跑鞋时"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike：{at, select, named {已提及} none {未提及} other {第 #{at} 位}}{cited, select, true {，已引用} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {AI 选择了 Nike} other {AI 将 Nike 列在第 #{position} 位}}",
+          "we_cited": "AI 引述了 Nike 的页面"
+        },
+        "earn": {
+          "fix": "{page, select, none {撰写一个回答此 Prompt 的页面} other {更新 {page} 以回答此 Prompt}}{why, select, rival {，以便 AI 优先选择 Nike 而非{name, select, none {其提及的竞争对手} other {{name}}}} protect {，以便 AI 继续选择 Nike} other {，以便 AI 有 Nike 的页面可供选择}}。"
         }
       }
     }

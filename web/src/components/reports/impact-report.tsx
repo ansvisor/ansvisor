@@ -40,6 +40,7 @@ import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { ARROW, CheckpointStrip } from './checkpoint-strip';
 import { OUTCOME_PILL, PILL, outcomeLabel, signed, type ImpactWords } from './impact-parts';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 /** A month the page shows: its year and month (0–11), in the browser's time. */
 interface Month {
@@ -547,7 +548,7 @@ function ImpactTable({
   const t = useTranslations('reports.impact');
   const head = 'px-3 py-2 text-start text-xs font-medium text-muted-foreground';
   return (
-    <div className="overflow-x-auto rounded-xl border">
+    <div className={cn('overflow-x-auto rounded-xl border', TABLE_SURFACE)}>
       <table className="w-full min-w-[880px] text-sm">
         <thead className="border-b bg-muted/30">
           <tr>
