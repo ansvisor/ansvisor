@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
+import { useKeptRead, type KeptAs } from '@/hooks/use-kept-read';
 import { useUserRole } from '@/hooks/use-user-role';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import {
@@ -65,6 +66,29 @@ interface Loaded {
   failed: boolean;
 }
 
+/** What the page shows. Each by itself: what one can't read hides nothing of the others. */
+async function readAll(brandId: string, canManage: boolean): Promise<Loaded> {
+  const [setup, run, results] = await Promise.allSettled([
+    canManage ? getSimulationSetup(brandId) : null,
+    getSimulationRun(brandId),
+    getSimulationResults(brandId),
+  ]);
+  return {
+    brandId,
+    setup: setup.status === 'fulfilled' ? setup.value : NO_ANSWER,
+    run: run.status === 'fulfilled' ? run.value : null,
+    results: results.status === 'fulfilled' ? results.value : null,
+    failed: run.status === 'rejected' || results.status === 'rejected',
+  };
+}
+
+/** Closed or without a plan is shown, and asked again next time. */
+function keptAs({ setup, failed }: Loaded): KeptAs {
+  if (failed) return 'failed';
+  if (!setup || setup.ok) return 'keep';
+  return isClosed(setup.failure) || needsPlan(setup.failure) ? 'show' : 'failed';
+}
+
 /**
  * Customer simulation's page: the set-up with its personas, the latest results
  * with what to do about them, the journey map, and the run under way. Admins and managers set it up;
@@ -82,8 +106,6 @@ export function SimulationView({
   const t = useTranslations('simulation');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { canManage } = useUserRole();
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [page, setPage] = useState<Page | null>(null);
   /** Back from buying packs: where that was left. */
   const kept = useMemo(() => placeOf(brandId, 'people'), [brandId]);
@@ -99,37 +121,17 @@ export function SimulationView({
   /** The prompt whose journey is on the map. */
   const [mapped, setMapped] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!brandId) return;
-    let current = true;
-    // Each by itself: what one can't read hides nothing of the others.
-    Promise.allSettled([
-      canManage ? getSimulationSetup(brandId) : null,
-      getSimulationRun(brandId),
-      getSimulationResults(brandId),
-    ]).then(([setup, run, results]) => {
-      if (!current) return;
-      setLoaded({
-        brandId,
-        setup: setup.status === 'fulfilled' ? setup.value : NO_ANSWER,
-        run: run.status === 'fulfilled' ? run.value : null,
-        results: results.status === 'fulfilled' ? results.value : null,
-        failed: run.status === 'rejected' || results.status === 'rejected',
-      });
-    });
-    return () => {
-      current = false;
-    };
-  }, [brandId, canManage, attempt]);
-
+  const {
+    value: shown,
+    reload,
+    retry,
+    update,
+  } = useKeptRead('simulation', readAll, brandId ? [brandId, canManage] : null, keptAs);
   const setRun = useCallback(
-    (forBrand: string, run: SimulationRun | null) =>
-      setLoaded((was) => (was?.brandId === forBrand ? { ...was, run } : was)),
-    [],
+    (run: SimulationRun | null) => update((was) => ({ ...was, run })),
+    [update],
   );
 
-  // Another brand's answer is not this one's.
-  const shown = loaded?.brandId === brandId ? loaded : null;
   const live = isLive(shown?.run ?? null);
   useEffect(() => {
     if (!live || !brandId) return;
@@ -148,10 +150,10 @@ export function SimulationView({
           if (trial) setRedo(trial);
           setTrial(null);
           setPlace((was) => ({ ...FIRST_PLACE, view: was.view }));
-          setAttempt((n) => n + 1);
+          void reload();
           return;
         }
-        if (run) setRun(brandId, run);
+        if (run) setRun(run);
         look();
       }, POLL_MS);
     };
@@ -160,7 +162,7 @@ export function SimulationView({
       current = false;
       clearTimeout(timer);
     };
-  }, [live, brandId, setRun, trial]);
+  }, [live, brandId, setRun, reload, trial]);
 
   const hasPersonas = Boolean(shown?.setup?.ok && hasCustomers(shown.setup.setup));
   const hasResults = Boolean(shown?.results?.run);
@@ -194,7 +196,6 @@ export function SimulationView({
 
   /** A run just started; `choice` is what the set-up now keeps, null when that stayed as it was. */
   const started = (
-    forBrand: string,
     runId: string,
     choice: SimulationChoice | null,
     view: ResultView,
@@ -203,17 +204,14 @@ export function SimulationView({
     setRedo(null);
     setTrial(all);
     setPlace({ ...FIRST_PLACE, view });
-    setLoaded(
-      (was) =>
-        was && {
-          ...was,
-          setup:
-            choice && was.setup?.ok
-              ? { ok: true, setup: { ...was.setup.setup, chosen: choice } }
-              : was.setup,
-        },
-    );
-    setRun(forBrand, {
+    update((was) => ({
+      ...was,
+      setup:
+        choice && was.setup?.ok
+          ? { ok: true, setup: { ...was.setup.setup, chosen: choice } }
+          : was.setup,
+    }));
+    setRun({
       id: runId,
       status: 'waiting',
       error: null,
@@ -261,16 +259,11 @@ export function SimulationView({
           }}
         />
       )}
-      <div className={cn('space-y-4', tab === 'setup' && 'max-w-3xl')}>
+      <div className={cn('space-y-4', shown && tab === 'setup' && 'max-w-3xl')}>
         {!shown ? (
-          <Skeleton className="h-96 w-full rounded-xl" />
+          <PageLoading />
         ) : failed ? (
-          <LoadFailedCard
-            onRetry={() => {
-              setLoaded(null);
-              setAttempt((n) => n + 1);
-            }}
-          />
+          <LoadFailedCard onRetry={retry} />
         ) : (
           <>
             {/* A finished run speaks through its results. */}
@@ -306,7 +299,7 @@ export function SimulationView({
                 onPick={setMapped}
                 setup={startable}
                 live={live}
-                onStarted={(runId) => started(shown.brandId, runId, null, 'prompts')}
+                onStarted={(runId) => started(runId, null, 'prompts')}
               />
             )}
             {open === 'history' && (canManage || hasResults) && (
@@ -347,7 +340,7 @@ export function SimulationView({
                 key={shown.brandId}
                 brandId={shown.brandId}
                 create={creating}
-                onChange={() => setAttempt((n) => n + 1)}
+                onChange={() => void reload()}
               />
             )}
             {open === 'reader' && reader && (
@@ -355,7 +348,7 @@ export function SimulationView({
                 key={shown.brandId}
                 brandId={shown.brandId}
                 reader={reader}
-                onChange={() => setAttempt((n) => n + 1)}
+                onChange={() => void reload()}
                 onBack={() => setPage('new')}
               />
             )}
@@ -375,11 +368,10 @@ export function SimulationView({
                   onSee={() => goTo('summary')}
                   onReader={() => setPage('reader')}
                   onAgents={onAgents}
-                  onAdded={() => setAttempt((n) => n + 1)}
+                  onAdded={() => void reload()}
                   onStarted={(runId, choice, { byTopic, trial: first }) =>
                     // Picked by topic, read by topic.
                     started(
-                      shown.brandId,
                       runId,
                       choice,
                       byTopic ? 'topics' : 'prompts',

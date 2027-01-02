@@ -10,6 +10,7 @@ import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { GOLD_SELECTED } from '@/components/ui/selected';
+import { PageLoading } from '@/components/ui/page-loading';
 import { Skeleton } from '@/components/ui/skeleton';
 import { platformLabel } from '@/config/platform-labels';
 import { Link } from '@/i18n/navigation';
@@ -248,7 +249,7 @@ export function AnswerPathView({
         <p className="text-base font-medium">{lead ?? t('nothing')}</p>
         <p className="text-muted-foreground">{t(missed ? 'lead.next' : 'nothingNext')}</p>
       </div>
-      {missed && path === undefined && <Skeleton className="h-96 w-full rounded-xl" />}
+      {missed && path === undefined && <PageLoading />}
       {missed && path === null && (
         <div
           role="alert"

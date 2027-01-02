@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 import { CHOOSE_PLAN_HREF, useUpgradeDialog } from '@/components/providers/upgrade-gate';
@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import {
   Table,
   TableBody,
@@ -19,6 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { CONTACT_SALES_URL, PLANS } from '@/config/plans';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { Link } from '@/i18n/navigation';
 import { readAdsCampaigns, type AdsCampaign, type AdsCampaigns } from '@/lib/ads/api';
@@ -102,18 +103,12 @@ function PlanStrip() {
 
 /** The brand's campaigns over the period: undefined while read, null when the read failed. */
 function useCampaigns(brandId: string | null, period: AdsPeriod) {
-  const [read, setRead] = useState<{ key: string; data: AdsCampaigns | null }>();
-  const key = `${brandId}|${period}`;
-  useEffect(() => {
-    if (!brandId) return;
-    let live = true;
-    const done = (data: AdsCampaigns | null) => live && setRead({ key, data });
-    readAdsCampaigns(brandId, period).then(done, () => done(null));
-    return () => {
-      live = false;
-    };
-  }, [brandId, period, key]);
-  return read?.key === key ? read.data : undefined;
+  const { value, failed } = useKeptRead(
+    'ads-campaigns',
+    readAdsCampaigns,
+    brandId ? [brandId, period] : null,
+  );
+  return failed ? null : value;
 }
 
 /** One message across the table, with an optional action under it. */
@@ -212,7 +207,7 @@ export function AdsCampaigns({
     body = (
       <TableRow className="hover:bg-transparent">
         <TableCell colSpan={COLUMNS.length}>
-          <Skeleton className="h-24 w-full" />
+          <PageLoading className="min-h-48" />
         </TableCell>
       </TableRow>
     );

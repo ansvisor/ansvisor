@@ -16,7 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
 import {
   Table,
   TableBody,
@@ -26,6 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { Link } from '@/i18n/navigation';
@@ -35,7 +36,6 @@ import {
   type AdsChosenDecision,
   type AdsDecision,
   type AdsFilter as Filter,
-  type AdsOpportunities as Page,
   type AdsOpportunity,
 } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE, adsChannelLive } from '@/lib/ads/channels';
@@ -209,28 +209,19 @@ export function AdsOpportunities({
   const tTabs = useTranslations('ads.tabs');
   const { canManage, canAdmin } = useUserRole();
   const brandId = useBrandStore((s) => s.activeBrandId);
-  const [reads, setReads] = useState(0);
-  const key = `${brandId}/${period}/${reads}`;
-  const [read, setRead] = useState<{ key: string; page: Page | null } | null>(null);
+  const {
+    value: page,
+    failed,
+    reload,
+    update,
+  } = useKeptRead('ads-opportunities', readAdsOpportunities, brandId ? [brandId, period] : null);
   const [filter, setFilter] = useState<Filter>('all');
   const [opened, setOpened] = useState<{ id: string; open: boolean } | null>(null);
   const openedFrom = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!brandId) return;
-    let live = true;
-    const done = (page: Page | null) => {
-      if (live) setRead({ key, page });
-    };
-    readAdsOpportunities(brandId, period).then(done, () => done(null));
-    return () => {
-      live = false;
-    };
-  }, [brandId, period, key]);
-
   // What Chat's side panel sees of the list (the owner's plan, item 8): once read, the prompts
   // on screen under the filter, by their ids, with how many there are.
-  const shown = read?.key === key && read.page ? read.page.rows : null;
+  const shown = page ? page.rows : null;
   const filtered = shown && (filter === 'all' ? shown : shown.filter((r) => r.decision === filter));
   const chatView = filtered
     ? JSON.stringify({
@@ -243,8 +234,7 @@ export function AdsOpportunities({
   }, [onChatView, chatView]);
   useEffect(() => () => onChatView?.(null), [onChatView]);
 
-  if (read?.key !== key) return <Skeleton className="h-64 w-full rounded-xl" />;
-  const page = read.page;
+  if (!page && !failed) return <PageLoading />;
   if (!page || !brandId) {
     return (
       <p role="alert" className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
@@ -254,11 +244,10 @@ export function AdsOpportunities({
   }
 
   const patch = (promptId: string, next: Partial<AdsOpportunity>) =>
-    setRead((r) => {
-      if (!r?.page) return r;
-      const rows = r.page.rows.map((x) => (x.promptId === promptId ? { ...x, ...next } : x));
-      return { ...r, page: { ...r.page, rows } };
-    });
+    update((was) => ({
+      ...was,
+      rows: was.rows.map((x) => (x.promptId === promptId ? { ...x, ...next } : x)),
+    }));
   // Shown at once, then as saved; put back when the server refuses it.
   const change = async (row: AdsOpportunity, decision: AdsChosenDecision | null) => {
     const { override, recommended } = row;
@@ -337,7 +326,7 @@ export function AdsOpportunities({
         {canManage && writable && GOOGLE_ADS_LIVE && (
           <AdsExportMenu brandId={brandId} decision={filter} period={period} />
         )}
-        {canAdmin && thresholds && <AdsThresholds onSaved={() => setReads((n) => n + 1)} />}
+        {canAdmin && thresholds && <AdsThresholds onSaved={() => void reload()} />}
         {rows.length > 0 && <CardImage card="ads-opportunities" title={tTabs('op')} />}
       </div>
       {page.rows.some((r) => !r.paidMeasured) && (

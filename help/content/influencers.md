@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [web/src/app/[locale]/(dashboard)/dashboard/influencers/page.tsx]
 ---
-**Influencers** lists the people and communities AI answers cite when they answer your tracked prompts: YouTube channels, LinkedIn and Medium authors, Reddit communities and more. Find it in the left menu under **Execution**. It reads the last 30 days of answers your tracking already collected.
+**Influencers** lists the people and communities AI answers cite when they answer your tracked prompts: YouTube channels, LinkedIn and Medium authors, Reddit communities and more. Find it in the left menu under **Execution**. It reads the last 30 days of answers your tracking already collected. Open it again and your last view shows at once, while the numbers update behind it.
 
 ## Find people in Discover
 

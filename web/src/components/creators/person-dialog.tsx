@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowUpRight, FileText, Link2, Play } from 'lucide-react';
 import { PlatformsCell } from '@/components/citations/source-cells';
@@ -9,7 +9,8 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { GOLD_BUTTON } from '@/components/ui/selected';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import type { CreatorDetail, CreatorRow } from '@/lib/actions/creators';
 import { stagesOf } from '@/lib/creators/group';
 import { getCreatorDetail } from '@/lib/visibility-reads';
@@ -79,6 +80,10 @@ function Cover({ item }: { item: CreatorDetail['items'][number] }) {
   );
 }
 
+/** `joined`: the accounts joined to theirs, whose pieces are read with them. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- part of what is kept apart, not of the read
+const detailOf = (brandId: string, key: string, joined: string) => getCreatorDetail(brandId, key);
+
 /** One person, community or post: why they matter, what AI cites, and where it stands. */
 export function CreatorDialog({
   brandId,
@@ -96,28 +101,16 @@ export function CreatorDialog({
 }) {
   const t = useTranslations('creators.person');
   const tPage = useTranslations('creators');
-  const [detail, setDetail] = useState<{ key: string; data: CreatorDetail | null } | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [allPrompts, setAllPrompts] = useState(false);
   const [allItems, setAllItems] = useState(false);
   // Joined accounts change what is read.
-  const readKey = [creator.key, ...creator.joined.map((j) => j.key), attempt].join('|');
+  const joined = creator.joined.map((j) => j.key).join('|');
 
-  useEffect(() => {
-    let cancelled = false;
-    getCreatorDetail(brandId, creator.key).then(
-      (data) => !cancelled && setDetail({ key: readKey, data }),
-      (err) => {
-        console.error('Failed to load a creator:', err);
-        if (!cancelled) setDetail({ key: readKey, data: null });
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [brandId, creator.key, readKey]);
-
-  const current = detail?.key === readKey ? detail : null;
+  const {
+    value: detail,
+    failed,
+    retry,
+  } = useKeptRead('creator', detailOf, [brandId, creator.key, joined]);
   const rival = creator.rivals[0];
   const why = creator.tellsBrand
     ? t('tells')
@@ -133,8 +126,8 @@ export function CreatorDialog({
               rival: rival.name,
               count: rival.answers,
             });
-  const items = current?.data?.items ?? [];
-  const prompts = current?.data?.prompts ?? [];
+  const items = detail?.items ?? [];
+  const prompts = detail?.prompts ?? [];
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -178,22 +171,19 @@ export function CreatorDialog({
             {isPlace(creator.kind) && <p className="mt-1.5 text-sm">{t('join')}</p>}
           </Part>
 
-          {current && !current.data ? (
+          {failed ? (
             <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
               {t('detailFailed')}
-              <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+              <Button size="sm" variant="outline" onClick={retry}>
                 {tPage('retry')}
               </Button>
             </div>
-          ) : !current ? (
-            <div aria-busy className="space-y-3">
-              <Skeleton className="h-44 w-full rounded-xl" />
-              <Skeleton className="h-36 w-full rounded-xl" />
-            </div>
+          ) : !detail ? (
+            <PageLoading className="min-h-64" />
           ) : (
             <>
               {items.length > 0 && (
-                <Part title={t('items', { count: current.data!.itemCount })}>
+                <Part title={t('items', { count: detail.itemCount })}>
                   <ul className="mt-3 space-y-4">
                     {(allItems ? items : items.slice(0, ITEMS_SHOWN)).map((item) => (
                       <li

@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
+import { forgetKept } from '@/lib/kept-reads';
 import type { TeamRole } from '@/components/providers/role-provider';
 import type { AdsAdDraft, AdsOpportunity, AdsOpportunityDetail } from '@/lib/ads/api';
 import type { ChatPanelState } from '@/components/chat/panel/chat-panel-context';
@@ -167,6 +168,7 @@ async function remount(...args: Parameters<typeof mount>) {
 }
 
 beforeEach(async () => {
+  forgetKept();
   api.readAdsOpportunity.mockReset().mockResolvedValue(DETAIL);
   api.sendAdsEarn.mockReset();
   api.createAdsDrafts.mockReset();

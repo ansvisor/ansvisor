@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { TimerIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { forgetKept } from '@/lib/kept-reads';
 import { createClient } from '@/lib/supabase/client';
 import {
   IDLE_LAST_ACTIVE_KEY,
@@ -78,6 +79,7 @@ export function IdleSignOut({
     if (signingOut.current) return;
     signingOut.current = true;
     write(IDLE_SIGNED_OUT_KEY, String(Date.now()));
+    forgetKept();
     try {
       await createClient().auth.signOut({ scope: 'local' });
     } catch {

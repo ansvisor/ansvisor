@@ -15,7 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageLoading } from '@/components/ui/page-loading';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { getSimulationHistory } from '@/lib/actions/simulation';
 import {
   historyKey,
@@ -40,6 +41,10 @@ const ALL = 'all';
 const TYPING_MS = 300;
 /** Prompts asked for at once for a file. */
 const FILE_PAGE = 100;
+
+/** Nothing searched or picked: what it opens on. */
+const ALL_PROMPTS: HistoryAsk = { search: '', topic: '' };
+const readFirst = (brandId: string) => getSimulationHistory(brandId, ALL_PROMPTS);
 
 /**
  * Every prompt that was simulated, one row each: its latest result, and in
@@ -73,9 +78,11 @@ export function HistoryView({
   const list = useRef<HTMLUListElement>(null);
 
   const [typed, setTyped] = useState('');
-  const [ask, setAsk] = useState<HistoryAsk>({ search: '', topic: '' });
-  const [read, setRead] = useState<{ ask: HistoryAsk; page: HistoryPage } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [ask, setAsk] = useState(ALL_PROMPTS);
+  const [asked, setRead] = useState<{ ask: HistoryAsk; page: HistoryPage } | null>(null);
+  // What it opens on is kept for the next visit; a search is read as it is asked.
+  const first = useKeptRead('simulation-history', readFirst, [brandId]);
+  const [askFailed, setFailed] = useState(false);
   const [more, setMore] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
@@ -90,6 +97,7 @@ export function HistoryView({
   }, [typed]);
 
   useEffect(() => {
+    if (ask === ALL_PROMPTS) return;
     let current = true;
     getSimulationHistory(brandId, ask).then(
       (page) => {
@@ -112,6 +120,8 @@ export function HistoryView({
     [format],
   );
 
+  const read = asked ?? (first.value ? { ask: ALL_PROMPTS, page: first.value } : null);
+  const failed = askFailed || first.failed;
   const page = read?.page;
   const showMore = async () => {
     if (!read?.page.next) return;
@@ -120,13 +130,13 @@ export function HistoryView({
       const next = await getSimulationHistory(brandId, read.ask, read.page.next);
       setRead((was) =>
         // Another search answered meanwhile.
-        was?.ask === read.ask
+        (was?.ask ?? ALL_PROMPTS) === read.ask
           ? {
-              ask: was.ask,
+              ask: read.ask,
               page: {
                 ...next,
-                rows: [...was.page.rows, ...next.rows],
-                bases: { ...was.page.bases, ...next.bases },
+                rows: [...read.page.rows, ...next.rows],
+                bases: { ...read.page.bases, ...next.bases },
               },
             }
           : was,
@@ -178,6 +188,7 @@ export function HistoryView({
           variant="outline"
           onClick={() => {
             setFailed(false);
+            first.retry();
             setAttempt((n) => n + 1);
           }}
         >
@@ -186,7 +197,7 @@ export function HistoryView({
       </div>
     );
   }
-  if (!page) return <Skeleton className="h-96 w-full rounded-xl" />;
+  if (!page) return <PageLoading />;
 
   const topics = [
     { value: ALL, label: t('history.topics') },

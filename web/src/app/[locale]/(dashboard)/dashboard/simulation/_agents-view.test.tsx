@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
+import { forgetKept } from '@/lib/kept-reads';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { AgentPrompt, AgentRun, AgentSetup } from '@/lib/simulation/agents';
@@ -129,6 +130,7 @@ async function show({
 }
 
 beforeEach(() => {
+  forgetKept();
   vi.resetAllMocks();
   actions.wordAgentTasks.mockImplementation(async (_brand: string, ids: string[]) => ({
     ok: true,

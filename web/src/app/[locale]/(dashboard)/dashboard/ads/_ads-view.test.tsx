@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
+import { forgetKept } from '@/lib/kept-reads';
 import type { PlanId } from '@/config/plans';
 
 // Google Ads live, as before the ChatGPT-only launch (lib/ads/channels.ts), for
@@ -146,6 +147,7 @@ const setPage = vi.fn();
 const openUpgrade = vi.fn();
 
 beforeEach(() => {
+  forgetKept();
   analytics.track.mockClear();
   for (const fn of [...Object.values(api), ...Object.values(toast), openUpgrade, signIn.connect])
     fn.mockReset();

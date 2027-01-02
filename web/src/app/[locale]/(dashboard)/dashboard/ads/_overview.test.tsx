@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
+import { forgetKept } from '@/lib/kept-reads';
 import { CardImageScope } from '@/components/card-image';
 import type { AdsOverview as Overview } from '@/lib/ads/api';
 
@@ -72,6 +73,7 @@ let root: Root;
 const onOpenTab = vi.fn();
 
 beforeEach(() => {
+  forgetKept();
   api.readAdsOverview.mockReset();
   onOpenTab.mockReset();
   useBrandStore.setState({ brands: [], activeBrandId: 'b1' });

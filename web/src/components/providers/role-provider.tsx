@@ -17,12 +17,22 @@ export type TeamRole = 'admin' | 'manager' | 'analyst' | 'agency_partner';
 
 export interface RoleContextValue {
   role: TeamRole;
+  /** Who is signed in: what a page keeps is theirs alone (useKeptRead). */
+  person?: string;
 }
 
 // Default to the lowest-privilege role so a misconfigured tree fails safe
 // — write controls stay hidden if the provider didn't mount.
 export const RoleContext = createContext<RoleContextValue>({ role: 'analyst' });
 
-export function RoleProvider({ role, children }: { role: TeamRole; children: ReactNode }) {
-  return <RoleContext.Provider value={{ role }}>{children}</RoleContext.Provider>;
+export function RoleProvider({
+  role,
+  person,
+  children,
+}: {
+  role: TeamRole;
+  person?: string;
+  children: ReactNode;
+}) {
+  return <RoleContext.Provider value={{ role, person }}>{children}</RoleContext.Provider>;
 }

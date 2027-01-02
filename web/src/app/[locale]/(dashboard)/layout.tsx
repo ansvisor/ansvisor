@@ -561,7 +561,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {planId === 'enterprise' && accountTrialOf(org?.plan_overrides)?.filesClosed && (
           <TrialFiles />
         )}
-        <RoleProvider role={role}>
+        <RoleProvider role={role} person={user.id}>
           {/* Which platforms, before any new prompt is tracked (owner, 2026-12-23). */}
           <PlatformConfirmProvider>
             {/* Whether the brand on screen has current figures (lib/brand-freshness). */}
