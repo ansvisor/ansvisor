@@ -20713,6 +20713,7 @@
         "conversions": "الإحالات الناجحة",
         "costPerConversion": "تكلفة الإحالة الناجحة"
       },
+      "costPerClick": "تكلفة النقرة",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "إعلانات ChatGPT"
@@ -20864,6 +20865,21 @@
           "headline": "جاهز ليوم السباق",
           "description": "أحذية خفيفة وسريعة لسباق 10 كم أو الماراثون القادم. اعثر على حذائك.",
           "hint": "يختار شخص حذاءً لسباق"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike: {at, select, named {مذكور} none {غير مذكور} other {#{at}}}{cited, select, true {، تمت الإشارة كمصدر} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {يختار الذكاء الاصطناعي Nike} other {يذكر الذكاء الاصطناعي Nike في المرتبة #{position}}}",
+          "we_cited": "يستشهد الذكاء الاصطناعي بصفحات Nike"
+        },
+        "earn": {
+          "fix": "{page, select, none {اكتب صفحة تجيب عن هذا الـ Prompt} other {حدّث {page} للإجابة عن هذا الـ Prompt}}{why, select, rival {، حتى يختار الذكاء الاصطناعي Nike بدلاً من {name, select, none {المنافس الذي يذكره} other {{name}}}} protect {، حتى يستمر الذكاء الاصطناعي في اختيار Nike} other {، حتى يجد الذكاء الاصطناعي صفحة من Nike ليختارها}}."
         }
       }
     }

@@ -33,6 +33,8 @@ import {
 import type { ActionTargets } from '@/lib/action-center/topic-targets';
 import { SignalWhereLine } from './signal-table';
 import { TopicTargets } from './topic-targets';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
+import { cn } from '@/lib/utils';
 
 /**
  * The Affected tab (AC-003): the prompts and pages behind an action's counts.
@@ -115,7 +117,7 @@ function PromptsTable({
         shown={rows.length}
         total={total}
       />
-      <div className="mt-2 overflow-x-auto rounded-md border">
+      <div className={cn('mt-2 overflow-x-auto rounded-md border', TABLE_SURFACE)}>
         <Table>
           <TableHeader>
             <TableRow>
@@ -235,7 +237,7 @@ function PagesTable({ rows, total }: { rows: AffectedPage[]; total: number }) {
         shown={rows.length}
         total={total}
       />
-      <div className="mt-2 overflow-x-auto rounded-md border">
+      <div className={cn('mt-2 overflow-x-auto rounded-md border', TABLE_SURFACE)}>
         <Table>
           <TableHeader>
             <TableRow>

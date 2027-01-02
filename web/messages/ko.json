@@ -20703,6 +20703,7 @@
         "conversions": "전환수",
         "costPerConversion": "전환당 비용"
       },
+      "costPerClick": "클릭당 비용",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "ChatGPT Ads"
@@ -20854,6 +20855,21 @@
           "headline": "대회 날을 위한 준비 완료",
           "description": "다음 10K나 마라톤을 위한 가볍고 빠른 러닝화. 내게 맞는 신발을 찾아보세요.",
           "hint": "대회용 신발을 고를 때"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike: {at, select, named {언급됨} none {언급되지 않음} other {#{at}}}{cited, select, true {, 인용됨} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {AI가 Nike를 선택함} other {AI가 Nike를 #{position}위로 언급함}}",
+          "we_cited": "AI가 Nike의 페이지를 인용함"
+        },
+        "earn": {
+          "fix": "{page, select, none {이 Prompt에 답변하는 페이지를 작성하세요} other {이 Prompt에 답변하도록 {page}을(를) 업데이트하세요}}{why, select, rival {, AI가 {name, select, none {언급된 경쟁사} other {{name}}} 대신 Nike를 선택하도록 합니다} protect {, AI가 계속 Nike를 선택하도록 합니다} other {, AI가 선택할 수 있는 Nike의 페이지를 제공합니다}}."
         }
       }
     }

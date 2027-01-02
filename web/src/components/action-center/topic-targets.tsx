@@ -23,6 +23,8 @@ import {
   type ActionTargets,
   type TopicTarget,
 } from '@/lib/action-center/topic-targets';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
+import { cn } from '@/lib/utils';
 
 /**
  * A topic action's targets (AC maturity plan, PR 1): per topic, its prompts
@@ -198,7 +200,7 @@ function TopicSection({
           <CardImage card="topic-prompts" title={topic.name ?? t('noTopic')} range={windowLabel} />
         )}
       </div>
-      <div className="mt-2 overflow-x-auto rounded-md border">
+      <div className={cn('mt-2 overflow-x-auto rounded-md border', TABLE_SURFACE)}>
         <Table>
           <TableHeader>
             <TableRow>

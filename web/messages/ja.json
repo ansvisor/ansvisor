@@ -20721,6 +20721,7 @@
         "conversions": "コンバージョン数",
         "costPerConversion": "コンバージョン単価"
       },
+      "costPerClick": "クリック単価",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "ChatGPT Ads"
@@ -20872,6 +20873,21 @@
           "headline": "レース当日の準備は万全",
           "description": "次の10Kやマラソンに、軽くて速いシューズ。あなたの一足を見つけましょう。",
           "hint": "レース用のシューズを選んでいるとき"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike: {at, select, named {言及あり} none {言及なし} other {#{at}}}{cited, select, true {、引用あり} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {AIがNikeを選んでいます} other {AIがNikeを#{position}位に挙げています}}",
+          "we_cited": "AIがNikeのページを引用しています"
+        },
+        "earn": {
+          "fix": "{page, select, none {このPromptに回答するページを作成してください} other {{page}を更新してこのPromptに回答してください}}{why, select, rival {。AIが{name, select, none {言及されている競合} other {{name}}}よりもNikeを選ぶようになります} protect {。AIがNikeを選び続けるようになります} other {。AIが選択できるNikeのページを用意できます}}。"
         }
       }
     }

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import en from '../../../../../../messages/en.json';
-import { ExampleWords } from './_example-words';
+import { ExampleWords } from '@/components/early-access/example-words';
 import { HundredAgents } from './_hundred';
 import { StepNav } from './_setup-parts';
 
@@ -65,7 +65,7 @@ it('names Nike in the example, and keeps every other text', () => {
   show(<Words />);
   expect(box.textContent).toBe(`You | chose you | ${en.simulation.results.others}`);
   show(
-    <ExampleWords>
+    <ExampleWords area="simulation">
       <Words />
     </ExampleWords>,
   );

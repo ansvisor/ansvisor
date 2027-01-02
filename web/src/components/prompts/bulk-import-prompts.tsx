@@ -85,6 +85,7 @@ import type { Topic } from '@/types';
 import { SETUP_ACTION_CLASS } from '@/components/onboarding/setup-step';
 import { AddChoice } from '@/components/prompts/add-choice';
 import { PlatformChips, type PlatformChoice } from '@/components/prompts/platform-chips';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 /** What setup takes from a file: the ticked rows, nothing saved yet. */
 export interface CollectedImport {
@@ -971,7 +972,9 @@ export function BulkImportPrompts({
             </div>
           )}
 
-          <div className={cn('max-h-64 overflow-auto rounded-lg border', FIELD_CLASS)}>
+          <div
+            className={cn('max-h-64 overflow-auto rounded-lg border', TABLE_SURFACE, FIELD_CLASS)}
+          >
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-muted text-start text-muted-foreground">
                 <tr>

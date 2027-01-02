@@ -109,7 +109,7 @@ beforeEach(() => {
     ],
     topics: [{ id: 't1', brand_id: 'b1', name: 'CRM' }],
     competitors: [
-      { id: 'c1', brand_id: 'b1', name: 'Rival' },
+      { id: 'c1', brand_id: 'b1', name: 'Rival', domain: 'rival.com' },
       { id: 'c2', brand_id: 'b1', name: 'Other' },
       { id: 'c9', brand_id: 'b2', name: 'Not ours' },
     ],
@@ -168,7 +168,12 @@ describe('readStanding', () => {
     expect(p1).toMatchObject({ decision: 'earn', rule: 'protect', paidMeasured: false });
     // Rival named first, with volume: earn + pay, on the prompt's ad channels.
     expect(p2.standing).toMatchObject({ weCited: false, ourPosition: 3, leader: 'c1' });
-    expect(p2).toMatchObject({ leaderName: 'Rival', decision: 'earn_pay', rule: 'rival_leads' });
+    expect(p2).toMatchObject({
+      leaderName: 'Rival',
+      leaderDomain: 'rival.com',
+      decision: 'earn_pay',
+      rule: 'rival_leads',
+    });
     expect(p2.channels).toEqual(['chatgpt', 'google']);
     // Not named; Other is named most: it leads, below the volume threshold.
     expect(p5.standing).toMatchObject({ ourPosition: null, leader: 'c2', volume: 200 });

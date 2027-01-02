@@ -16,17 +16,24 @@ function replaced(texts: Texts, over: Texts): Texts {
 }
 
 /**
- * The early access example is Nike's, next to Nike's competitors: its texts
- * name Nike where a customer's own results say "you" (`simulation.example`).
+ * An early access area's example is Nike's, next to Nike's competitors: its
+ * texts name Nike where a customer's own results say "you"
+ * (`simulation.example`, `ads.example`).
  */
-export function ExampleWords({ children }: { children: ReactNode }) {
+export function ExampleWords({
+  area,
+  children,
+}: {
+  area: 'simulation' | 'ads';
+  children: ReactNode;
+}) {
   const locale = useLocale();
   const timeZone = useTimeZone();
   const messages = useMessages() as Texts;
   const worded = useMemo(() => {
-    const simulation = messages.simulation as Texts;
-    return { ...messages, simulation: replaced(simulation, simulation.example as Texts) };
-  }, [messages]);
+    const texts = messages[area] as Texts;
+    return { ...messages, [area]: replaced(texts, texts.example as Texts) };
+  }, [messages, area]);
   return (
     <NextIntlClientProvider
       locale={locale}

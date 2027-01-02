@@ -20722,6 +20722,7 @@
         "conversions": "Konwersje",
         "costPerConversion": "Koszt konwersji"
       },
+      "costPerClick": "Koszt kliknięcia",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "ChatGPT Ads"
@@ -20873,6 +20874,21 @@
           "headline": "Gotowość na dzień zawodów",
           "description": "Lekkie i szybkie buty na Twoje następne 10 km lub maraton. Znajdź swoją parę.",
           "hint": "ktoś wybiera buty na zawody"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike: {at, select, named {wymieniono} none {nie wymieniono} other {#{at}}}{cited, select, true {, zacytowano} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {AI wybiera Nike} other {AI wymienia Nike na pozycji #{position}}}",
+          "we_cited": "AI cytuje strony Nike"
+        },
+        "earn": {
+          "fix": "{page, select, none {Napisz stronę, która odpowiada na ten prompt} other {Zaktualizuj stronę {page}, aby odpowiadała na ten prompt}}{why, select, rival {, aby AI wybrało Nike zamiast {name, select, none {wymienionego konkurenta} other {{name}}}} protect {, aby AI nadal wybierało Nike} other {, aby AI miało stronę Nike do wyboru}}."
         }
       }
     }

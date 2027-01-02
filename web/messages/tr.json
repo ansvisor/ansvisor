@@ -20720,6 +20720,7 @@
         "conversions": "Dönüşümler",
         "costPerConversion": "Dönüşüm başına maliyet"
       },
+      "costPerClick": "Tıklama başına maliyet",
       "channels": {
         "google": "Google Ads",
         "chatgpt": "ChatGPT Ads"
@@ -20871,6 +20872,21 @@
           "headline": "Yarış gününe hazır",
           "description": "Sıradaki 10K veya maratonunuz için hafif ve hızlı ayakkabılar. Size uygun çifti bulun.",
           "hint": "biri yarış için ayakkabı seçerken"
+        }
+      }
+    },
+    "example": {
+      "opportunities": {
+        "leaderUs": "Nike",
+        "you": "Nike: {at, select, named {adı geçti} none {adı geçmedi} other {#{at}}}{cited, select, true {, atıf yapıldı} other {}}"
+      },
+      "drawer": {
+        "reasons": {
+          "we_lead": "{position, select, none {AI Nike''ı seçiyor} other {AI Nike''ı #{position} sırasında anıyor}}",
+          "we_cited": "AI Nike'ın sayfalarına atıfta bulunuyor"
+        },
+        "earn": {
+          "fix": "{page, select, none {Bu Prompt yanıtlayan bir sayfa yazın} other {Bu Prompt yanıtlamak için {page} sayfasını yenileyin}}{why, select, rival {, böylece AI {name, select, none {adını andığı rakip} other {{name}}} yerine Nike''ı seçer} protect {, böylece AI Nike''ı seçmeye devam eder} other {, böylece AI''nin seçeceği bir Nike sayfası olur}}."
         }
       }
     }

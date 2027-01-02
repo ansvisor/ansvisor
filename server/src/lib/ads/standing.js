@@ -84,10 +84,10 @@ export async function readStanding({
     throw new NotFound('Brand not found');
   }
 
-  const ofBrand = (table) =>
+  const ofBrand = (table, columns = 'id, name') =>
     supabaseAdmin
       .from(table)
-      .select('id, name')
+      .select(columns)
       .eq('brand_id', brandId)
       .then((res) => must(res, table));
   const [prompts, topics, competitors, stats, named] = await Promise.all([
@@ -104,7 +104,7 @@ export async function readStanding({
         .range(from, to),
     ).then((res) => must(res, 'prompts')),
     ofBrand('topics'),
-    ofBrand('competitors'),
+    ofBrand('competitors', 'id, name, domain'),
     rpc('ae_prompt_stats', window),
     rpc('ae_competitor_prompt_stats', window),
   ]);
@@ -175,7 +175,7 @@ export async function readStanding({
   const statsOf = new Map(stats.map((s) => [s.prompt_id, s]));
   const [namedOf, positionsOf] = [byPrompt(named), byPrompt(positions)];
   const topicName = new Map(topics.map((t) => [t.id, t.name]));
-  const competitorName = new Map(competitors.map((c) => [String(c.id), c.name]));
+  const competitorOf = new Map(competitors.map((c) => [String(c.id), c]));
 
   const rows = buying.map((p) => {
     const s = statsOf.get(p.id) ?? {};
@@ -219,7 +219,9 @@ export async function readStanding({
       regions: p.regions ?? [],
       answers: Number(s.cur_answers) || 0,
       weNamed,
-      leaderName: competitorName.get(leader) ?? null,
+      leaderName: competitorOf.get(leader)?.name ?? null,
+      // For its logo beside the name.
+      leaderDomain: competitorOf.get(leader)?.domain ?? null,
       paid: paid.byPrompt.get(p.id) ?? null,
       ...(before ? { paidBefore: before.byPrompt.get(p.id) ?? null } : {}),
       standing,

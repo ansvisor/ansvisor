@@ -71,6 +71,7 @@ import { cn } from '@/lib/utils';
 import { InfoTip } from './info-tip';
 import { useReportIntegration } from './integration-status';
 import { WarehouseExportDialog } from './warehouse-export-dialog';
+import { TABLE_SURFACE } from '@/components/ui/table-surface';
 
 /** Its key on Settings › Integrations: ?integration=, its card and its report. */
 export const WAREHOUSE_EXPORT_KEY = 'warehouse-export';
@@ -748,7 +749,7 @@ export function WarehouseExportCard() {
             {bq ? t('files.noneBq') : t('files.none')}
           </p>
         ) : (
-          <div className="overflow-hidden rounded-xl border">
+          <div className={cn('overflow-hidden rounded-xl border', TABLE_SURFACE)}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-muted-foreground">
