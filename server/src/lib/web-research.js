@@ -431,6 +431,72 @@ async function searchapiRows(query, place) {
 }
 
 /**
+ * Research via Automatio's web search when `AUTOMATIO_API_KEY` is set, only
+ * when `WEB_RESEARCH_PROVIDERS` names `automatio`. One page of results, cut to
+ * 8 rows like the others; the API has no count parameter. The country and the
+ * language are sent, as for Scrape.do. A failed call's `error` text is kept in
+ * the log. A key a header cannot hold is refused before the request, since
+ * fetch would echo it in the error. Same shape as Tavily; any failure returns
+ * null so the caller falls through.
+ */
+async function automatioRows(query, place) {
+  if (!process.env.AUTOMATIO_API_KEY) return null;
+  const key = process.env.AUTOMATIO_API_KEY.trim();
+  try {
+    if (!key) throw new Error('AUTOMATIO_API_KEY is blank');
+    if (!/^[!-~]+$/.test(key)) throw new Error('AUTOMATIO_API_KEY has invalid characters');
+    if (!query) throw new Error('empty search query');
+    const res = await fetch('https://automatio.ai/api/v1/tools/web_search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        query,
+        country: place.country?.trim().toLowerCase() || 'us',
+        language: place.language,
+      }),
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) {
+      let message = '';
+      try {
+        const body = await res.json();
+        if (typeof body?.error === 'string') message = body.error.slice(0, 300);
+      } catch {
+        // not JSON: the status alone says enough
+      }
+      throw new Error(`Automatio search HTTP ${res.status}${message ? `: ${message}` : ''}`);
+    }
+    let data;
+    try {
+      data = await res.json();
+    } catch (err) {
+      // A JSON parse error quotes the body; a timeout keeps its own message.
+      throw err instanceof SyntaxError ? new Error('Automatio returned invalid JSON') : err;
+    }
+    const rows = (Array.isArray(data?.data?.results) ? data.data.results : [])
+      .flatMap((r) => {
+        if (typeof r?.url !== 'string' || !URL.canParse(r.url)) return [];
+        const url = new URL(r.url);
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return [];
+        return [
+          [
+            typeof r.title === 'string' ? r.title : '',
+            r.url,
+            typeof r.description === 'string' ? r.description : '',
+          ],
+        ];
+      })
+      .slice(0, 8);
+    if (!rows.length) throw new Error('Automatio returned no results');
+    return rows;
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'automatio research failed; falling back');
+    return null;
+  }
+}
+
+/**
  * A research call's text. A prompt the provider blocks comes back as empty
  * text, not as an error: it is a failed call, never research.
  */
@@ -469,13 +535,14 @@ const SERP_PROVIDERS = [
   { name: 'specstream', keyEnv: 'SPECSTREAM_API_KEY', rows: specstreamRows },
   { name: 'tinyfish', keyEnv: 'TINYFISH_API_KEY', rows: tinyfishRows },
   { name: 'searchapi', keyEnv: 'SEARCHAPI_API_KEY', rows: searchapiRows },
+  { name: 'automatio', keyEnv: 'AUTOMATIO_API_KEY', rows: automatioRows },
 ];
 
 /**
  * The providers that will actually run, in order: `WEB_RESEARCH_PROVIDERS`
  * (comma-separated, default `tavily`) names them and their
- * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable, SpecStream, TinyFish and SearchApi are opt-in
- * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream,tinyfish,searchapi`): an install that
+ * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable, SpecStream, TinyFish, SearchApi and Automatio are opt-in
+ * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream,tinyfish,searchapi,automatio`): an install that
  * already holds one of those keys for tracking or Site Audit should not start
  * spending those credits on suggestion research it never signed up for.
  * Unknown names are ignored and a provider without its API key is skipped
@@ -524,7 +591,7 @@ export async function searchResults(query, place) {
  * The research phase of the suggestion routes: one generateText call, with web
  * search attached when available — the SERP providers in
  * `WEB_RESEARCH_PROVIDERS` order (Tavily by default; Cloro, Context, Scrape.do,
- * Firecrawl, Keenable, SpecStream, TinyFish and SearchApi opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
+ * Firecrawl, Keenable, SpecStream, TinyFish, SearchApi and Automatio opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
  * provider, so a quota wall on that call cannot repeat itself down the line.
  * Returns the text plus how many sources the answer drew on, so callers can
  * log it — a research step that silently stops searching shows up as
