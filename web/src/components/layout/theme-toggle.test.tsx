@@ -20,7 +20,7 @@ vi.mock('next-themes', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-function render(props: { tooltip?: boolean } = {}) {
+function render(props: { hint?: boolean } = {}) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
