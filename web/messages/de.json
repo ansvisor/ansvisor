@@ -1401,7 +1401,14 @@
     "collapseRail": "Ansvisor-Menü einklappen",
     "railTip": "Ansvisor · Zum Ausklappen daraufzeigen oder klicken",
     "contentFaqs": "FAQs",
-    "influencers": "Influencer"
+    "influencers": "Influencer",
+    "hints": {
+      "light": "Heller Modus",
+      "dark": "Dunkler Modus",
+      "edit": "Menü bearbeiten",
+      "pin": "Menü anheften",
+      "unpin": "Menü lösen"
+    }
   },
   "commandPalette": {
     "title": "Gehe zu",

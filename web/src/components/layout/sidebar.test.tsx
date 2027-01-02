@@ -58,7 +58,7 @@ vi.mock('@/components/layout/user-profile-nav-item', () => ({
     return null;
   },
 }));
-// The theme button is the real one: the bottom row draws it with no hover label.
+// The theme button is the real one: the bottom row draws it with two words on hover.
 // A menu of its own, so the test pins how the sidebar shows a badge, not
 // which items the product marks new today.
 vi.mock('@/config/dashboard', () => {
@@ -1248,7 +1248,7 @@ describe('Sidebar', () => {
   });
 
   // Collapse, theme and pin, side by side at the foot (one under another as
-  // icons alone), named for screen readers only: no hover labels.
+  // icons alone). Theme, edit and pin say what they do on hover.
   describe('the bottom row', () => {
     const renderSidebar = () =>
       act(async () => {
@@ -1320,7 +1320,7 @@ describe('Sidebar', () => {
       expect(useSidebarStore.getState().isCollapsed).toBe(true);
     });
 
-    it('holds the theme button, with no hover label, open or as icons alone', async () => {
+    it('holds the theme button, open or as icons alone', async () => {
       await renderSidebar();
       const theme = button('Switch to dark mode')!;
       expect(theme).not.toBeNull();
@@ -1334,6 +1334,28 @@ describe('Sidebar', () => {
       useSidebarStore.setState({ isCollapsed: true });
       await renderSidebar();
       expect(button('Switch to dark mode')?.getAttribute('title')).toBeNull();
+    });
+
+    it('says in two words what theme and pin do, on hover', async () => {
+      vi.useFakeTimers();
+      await renderSidebar();
+      const hint = async (el: HTMLElement) => {
+        await act(async () => {
+          el.focus();
+          vi.advanceTimersByTime(400);
+        });
+        const text = document.querySelector('[data-slot="tooltip-content"]')?.textContent;
+        await act(async () => {
+          el.blur();
+          vi.advanceTimersByTime(400);
+        });
+        return text;
+      };
+      expect(await hint(button('Switch to dark mode')!)).toBe('Dark mode');
+      expect(await hint(pin()!)).toBe('Unpin menu');
+      await act(async () => pin()!.click());
+      await hover();
+      expect(await hint(pin()!)).toBe('Pin menu');
     });
 
     it('widens the page’s room at once, only the sidebar over it sliding', async () => {

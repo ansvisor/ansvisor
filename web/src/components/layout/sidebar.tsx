@@ -51,6 +51,7 @@ import { FootRow } from '@/components/layout/foot-row';
 import { HiddenRows } from '@/components/layout/hidden-rows';
 import { MenuRow } from '@/components/layout/menu-row';
 import { areaHref, useArrangedMenu } from '@/components/layout/use-arranged-menu';
+import { FootHint } from '@/components/layout/foot-hint';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
 import {
@@ -941,8 +942,8 @@ export function Sidebar({
           ))}
           {/* Collapse, theme and pin, side by side: as icons alone too, where the
               first two are narrower, so the rows above stay where they are as
-              the menu opens (FOOT_ROW). Named for screen readers only: the owner asked for no
-              hover labels on these. */}
+              the menu opens (FOOT_ROW). Theme, edit and pin say what they do in two
+              words on hover (FootHint). */}
           {editing && (
             <div
               data-slot="menu-editing"
@@ -982,32 +983,39 @@ export function Sidebar({
               </Button>
             )}
             <div className="flex items-center gap-1">
-              <ThemeToggle className={cn(BOTTOM_BUTTON, compact && 'w-6')} tooltip={false} />
+              <ThemeToggle className={cn(BOTTOM_BUTTON, compact && 'w-6')} hint />
               {canArrange && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  data-action="menu.edit"
-                  onClick={() => setArranging(!arranging)}
-                  aria-pressed={arranging}
-                  aria-label={t('arrange.edit')}
-                  className={cn(BOTTOM_BUTTON, arranging && 'bg-sidebar-accent text-foreground')}
-                >
-                  {arranging ? <Check className="h-4 w-4" /> : <Settings2 className="h-4 w-4" />}
-                </Button>
+                <FootHint text={arranging ? t('arrange.done') : t('hints.edit')}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    data-action="menu.edit"
+                    onClick={() => setArranging(!arranging)}
+                    aria-pressed={arranging}
+                    aria-label={t('arrange.edit')}
+                    className={cn(BOTTOM_BUTTON, arranging && 'bg-sidebar-accent text-foreground')}
+                  >
+                    {arranging ? <Check className="h-4 w-4" /> : <Settings2 className="h-4 w-4" />}
+                  </Button>
+                </FootHint>
               )}
               {/* No pin on Chat: it never opens over the page there. */}
               {!compact && !onChat && !onSettings && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleToggleCollapse}
-                  aria-pressed={!isCollapsed}
-                  aria-label={isCollapsed ? t('keepSidebarOpen') : t('unpinSidebar')}
-                  className={cn(BOTTOM_BUTTON, !isCollapsed && 'bg-sidebar-accent text-foreground')}
-                >
-                  <Pin className="h-4 w-4" />
-                </Button>
+                <FootHint text={isCollapsed ? t('hints.pin') : t('hints.unpin')}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleToggleCollapse}
+                    aria-pressed={!isCollapsed}
+                    aria-label={isCollapsed ? t('keepSidebarOpen') : t('unpinSidebar')}
+                    className={cn(
+                      BOTTOM_BUTTON,
+                      !isCollapsed && 'bg-sidebar-accent text-foreground',
+                    )}
+                  >
+                    <Pin className="h-4 w-4" />
+                  </Button>
+                </FootHint>
               )}
             </div>
           </div>

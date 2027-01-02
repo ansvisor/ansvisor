@@ -1401,7 +1401,14 @@
     "collapseRail": "Ansvisor 메뉴 접기",
     "railTip": "Ansvisor · 마우스를 올리거나 클릭하여 펼치기",
     "contentFaqs": "FAQ",
-    "influencers": "인플루언서"
+    "influencers": "인플루언서",
+    "hints": {
+      "light": "라이트 모드",
+      "dark": "다크 모드",
+      "edit": "메뉴 편집",
+      "pin": "메뉴 고정",
+      "unpin": "고정 해제"
+    }
   },
   "commandPalette": {
     "title": "이동",

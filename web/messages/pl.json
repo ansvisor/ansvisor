@@ -1401,7 +1401,14 @@
     "collapseRail": "Zwiń menu Ansvisor",
     "railTip": "Ansvisor · najedź lub kliknij, aby rozwinąć",
     "contentFaqs": "FAQ",
-    "influencers": "Influencerzy"
+    "influencers": "Influencerzy",
+    "hints": {
+      "light": "Tryb jasny",
+      "dark": "Tryb ciemny",
+      "edit": "Edytuj menu",
+      "pin": "Przypnij menu",
+      "unpin": "Odepnij menu"
+    }
   },
   "commandPalette": {
     "title": "Przejdź do",

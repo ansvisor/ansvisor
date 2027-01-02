@@ -1401,7 +1401,14 @@
     "expandRail": "Expand the Ansvisor menu",
     "collapseRail": "Collapse the Ansvisor menu",
     "railTip": "Ansvisor · hover or click to expand",
-    "influencers": "Influencers"
+    "influencers": "Influencers",
+    "hints": {
+      "light": "Light mode",
+      "dark": "Dark mode",
+      "edit": "Edit menu",
+      "pin": "Pin menu",
+      "unpin": "Unpin menu"
+    }
   },
   "commandPalette": {
     "title": "Go to",

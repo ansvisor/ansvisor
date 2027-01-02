@@ -1401,7 +1401,14 @@
     "collapseRail": "Het Ansvisor-menu inklappen",
     "railTip": "Ansvisor · beweeg de muis hierover of klik om uit te vouwen",
     "contentFaqs": "FAQ's",
-    "influencers": "Influencers"
+    "influencers": "Influencers",
+    "hints": {
+      "light": "Lichte modus",
+      "dark": "Donkere modus",
+      "edit": "Menu bewerken",
+      "pin": "Menu vastzetten",
+      "unpin": "Menu losmaken"
+    }
   },
   "commandPalette": {
     "title": "Ga naar",

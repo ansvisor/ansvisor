@@ -60,11 +60,11 @@ describe('ThemeToggle', () => {
     expect(theme.set).toHaveBeenCalledWith('light');
   });
 
-  it('says what it does on hover, unless told not to, keeping its name either way', () => {
+  it('says what it does on hover, or in two words with a hint, keeping its name either way', () => {
     theme.resolved = 'light';
     expect(render().getAttribute('title')).toBe('Switch to dark mode');
-    // The sidebar's bottom row: no hover labels there.
-    const plain = render({ tooltip: false });
+    // The sidebar's bottom row: its own two words, not the browser's label too.
+    const plain = render({ hint: true });
     expect(plain.getAttribute('title')).toBeNull();
     expect(plain.getAttribute('aria-label')).toBe('Switch to dark mode');
   });
