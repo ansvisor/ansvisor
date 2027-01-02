@@ -39,7 +39,7 @@ import {
   type SentimentTally,
   type SentimentUsage,
 } from '@/lib/sentiment-repair';
-import { StaffTitle } from '../accounts/_accounts-list';
+import { StaffTitle } from '../accounts/_staff-header';
 
 /** How often the page reads the job again while it runs. */
 export const POLL_MS = 3_000;

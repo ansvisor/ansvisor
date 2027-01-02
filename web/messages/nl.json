@@ -20864,7 +20864,6 @@
       }
     },
     "earlyAccess": {
-      "badge": "Vroege toegang",
       "title": "Win de kopers met wie ChatGPT al praat",
       "lead": "Advertenties in ChatGPT bereiken mensen terwijl ze vragen welk product ze moeten kopen. Ansvisor laat zien waar content alleen het antwoord wint en waar een advertentie het sneller wint, zodat je alleen betaalt waar het loont.",
       "gets": {
@@ -20872,14 +20871,8 @@
         "drafts": "ChatGPT-advertentieconcepten gecontroleerd met je merkfeiten",
         "cost": "Uitgaven en kosten per AI-ondersteunde aanmelding uit je ChatGPT Ads-account"
       },
-      "contact": "Neem contact op",
       "few": "We openen Advertenties eerst voor een paar teams.",
-      "done": "Bedankt. We mailen je om Advertenties samen in te richten.",
-      "failed": "Je bericht is niet verstuurd. Probeer het opnieuw.",
-      "platforms": "Platforms",
-      "chatgptNote": "Advertenties in ChatGPT-gesprekken",
-      "first": "Eerst",
-      "later": "Binnenkort"
+      "example": "Voorbeeld"
     },
     "locked": {
       "title": "Ads is inbegrepen vanaf het {plan}-abonnement",
@@ -25720,6 +25713,32 @@
       "shortGrowth": "U komt er {count, number} tekort. Stap over op Growth of start met wat u hebt.",
       "usedUp": "U hebt alle {limit, number} prompts van deze maand gebruikt. Koop een pakket om nu verder te gaan of wacht tot {date}.",
       "usedUpGrowth": "U hebt alle {limit, number} prompts van deze maand gebruikt. Stap over op Growth om nu verder te gaan of wacht tot {date}."
+    },
+    "early": {
+      "title": "Probeer het met uw eigen prompts",
+      "text": "We openen de simulatie eerst voor een paar teams. Vraag toegang aan, dan mailen we u.",
+      "example": "Voorbeeldresultaat",
+      "brand": "Een verzonnen merk: Nordhollow Outdoor",
+      "price": "Prijs",
+      "agents": "{count, plural, one {# agent} other {# agents}}",
+      "personas": {
+        "first": "Koopt een eerste tent",
+        "family": "Kampeert met het gezin",
+        "winter": "Kampeert ook in de winter"
+      },
+      "rivals": {
+        "first": "Peakarra",
+        "second": "Bootaria",
+        "third": "Trailoma"
+      },
+      "questions": {
+        "lookFor": "Waar moet ik op letten bij een waterdichte tent?",
+        "rating": "Wat betekent de waterkolom van een tent?",
+        "seasons": "3-seizoenen- of 4-seizoenentent?",
+        "brands": "Welke merken maken 4-persoonstenten?",
+        "budget": "Hoeveel moet ik uitgeven aan een 4-persoonstent?",
+        "lightest": "Wat is de lichtste 4-persoonstent?"
+      }
     }
   },
   "citations": {
@@ -33181,6 +33200,7 @@
     "views": {
       "label": "Te tonen accounts",
       "search": "Zoeken",
+      "requests": "Aanvragen",
       "handMade": "Handmatige Enterprise",
       "starter": "Starter",
       "growth": "Growth",
@@ -33798,8 +33818,6 @@
       "simulatedHint": "Gesimuleerde prompts: 0 betekent dat de klantsimulatie niet bij de afspraak is inbegrepen.",
       "withoutSimulated": "Deze afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Wordt ze zo gekocht, dan kan het account er eenmalig {count, number} proberen tot u een aantal instelt."
     },
-    "requestsLink": "Aanvragen",
-    "requestsOpen": "Aanvragen ({count})",
     "simulation": {
       "title": "Gesimuleerde prompts",
       "description": "Prompts die dit account mag simuleren, gedeeld door zijn merken. Geen deel van het AI-gebruik.",
@@ -33833,7 +33851,9 @@
       "notInDeal": "De betaalde afspraak bevat geen klantsimulatie, daarom is die gesloten.",
       "dealWithout": "De betaalde afspraak vermeldt niet hoeveel prompts gesimuleerd mogen worden. Kies ‘Betalend’ en vul een aantal in.",
       "noteDeal": "Het aantal uit de betaalde afspraak. Een andere keuze hier vervangt het tot u deze weer kiest.",
-      "noteRights": "Uit de proefrechten hierboven: eenmalig voor de hele proef. Een andere keuze hier vervangt het tot u deze weer kiest."
+      "noteRights": "Uit de proefrechten hierboven: eenmalig voor de hele proef. Een andere keuze hier vervangt het tot u deze weer kiest.",
+      "early": "Vroege toegang: gesloten tot u een aantal invult.",
+      "noteEarly": "Klantsimulatie is in vroege toegang: een account kan het alleen gebruiken met een aantal van u. Bij een betaald abonnement begint het aantal elke maand opnieuw; in een gratis proefperiode geldt het voor de hele periode."
     },
     "members": {
       "title": "Personen",
@@ -33857,7 +33877,8 @@
         "self": "U kunt uzelf hier niet verwijderen.",
         "mismatch": "De tekst komt niet overeen."
       }
-    }
+    },
+    "requestsWaiting": "wachtend"
   },
   "staffTrackingHealth": {
     "accountsLink": "Accounts",
@@ -39156,9 +39177,7 @@
     "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
   },
   "staffRequests": {
-    "accountsLink": "Accounts",
-    "title": "Aanvragen",
-    "description": "Klanten die meer willen kopen dan hun abonnement bevat.",
+    "description": "Klanten die vroege toegang willen of meer dan hun abonnement biedt.",
     "views": {
       "label": "Getoonde aanvragen",
       "open": "Open",
@@ -39176,7 +39195,9 @@
       "simulation_questions": {
         "month": "Wil {amount} simulatievragen per maand",
         "year": "Wil {amount} simulatievragen per jaar"
-      }
+      },
+      "simulation_access": "Wil Klantsimulatie proberen",
+      "ads_access": "Wil Advertenties proberen"
     },
     "recipients": {
       "title": "Wie krijgt de e-mail?",
@@ -39191,7 +39212,12 @@
         "last": "Er moet minstens één adres blijven.",
         "failed": "Opslaan is mislukt. Probeer het opnieuw."
       }
-    }
+    },
+    "giveAccess": "Toegang geven",
+    "gave": "De toegang is open. {email} kreeg een e-mail.",
+    "gaveNoMail": "De toegang is open, maar de e-mail is misschien niet verzonden. Schrijf zelf naar {email}.",
+    "plan": "Abonnement {plan}",
+    "onTrial": "Abonnement {plan}, gratis proefperiode"
   },
   "creators": {
     "title": "Influencers",
@@ -39336,6 +39362,20 @@
     "naming": {
       "text": "Van {count, plural, one {# YouTube-video} other {# YouTube-video's}} wordt het kanaal nog opgezocht. Tot die tijd telt elke video apart, dus de aantallen kunnen dalen.",
       "refresh": "Vernieuwen"
+    }
+  },
+  "earlyAccess": {
+    "ask": "Toegang aanvragen",
+    "asked": {
+      "title": "We hebben uw aanvraag ontvangen",
+      "text": "Zodra het in uw account openstaat, mailen we het adres waarmee u inlogt."
+    },
+    "askManager": "Vraag een beheerder of manager van uw werkruimte om toegang aan te vragen.",
+    "failed": "Uw aanvraag is niet verzonden. Probeer het opnieuw.",
+    "examples": {
+      "tent": "Betaalbare tent voor beginnende kampeerders",
+      "waterproof": "Raad een waterdichte 4-persoonstent aan",
+      "sleepingBag": "Ik wil een slaapzak kopen voor winterkamperen"
     }
   }
 }

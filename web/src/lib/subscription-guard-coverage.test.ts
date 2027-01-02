@@ -122,6 +122,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The staff Requests page (00816): customers asking to buy more, and whom the e-mail goes to.
   'staff-purchase-requests.ts:setPurchaseRequestDone':
     "Ansvisor staff only (STAFF_EMAILS): marks a customer's request as dealt with, a table only the servers read; nothing that runs or costs",
+  'staff-purchase-requests.ts:giveSimulationAccess':
+    "Ansvisor staff only (STAFF_EMAILS): opens the simulation's trial for the workspace that asked, through the staff allowance, and e-mails who asked",
   'staff-purchase-requests.ts:setRequestRecipient':
     "Ansvisor staff only (STAFF_EMAILS): which of the team's own addresses a request is e-mailed to; no customer's data, nothing that runs or costs",
   // The staff account page (00638): staff allow a workspace's prompts more runs a day, or turn it off.

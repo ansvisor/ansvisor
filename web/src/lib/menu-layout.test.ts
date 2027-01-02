@@ -45,7 +45,7 @@ describe('menu layout', () => {
     const rows = (order: string[]) =>
       arrangeGroups([execution], { order: { Execution: order }, hidden: [] })[0]
         .items.map((item) => item.href)
-        .filter((href) => href !== '/dashboard/influencers');
+        .filter((href) => !['/dashboard/influencers', '/dashboard/ads'].includes(href));
     const simulation = '/dashboard/simulation';
     expect(rows([audit, center, content])).toEqual([audit, center, simulation, content]);
     expect(rows([content, audit, center])).toEqual([content, audit, center, simulation]);

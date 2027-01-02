@@ -15,7 +15,7 @@ The **Campaigns** tab of **Ads** lists the campaigns of the ChatGPT Ads accounts
 
 Each row shows **Campaign** (and its ad account), **Channel**, **Status**, **Spend**, **Clicks**, **CPC**, **Conversions** and **Cost per conversion**. Money is in each ad account's own currency: nothing is converted. Ansvisor reads the numbers once a day.
 
-With no ad account connected, the table says so; **Open Connections** opens the Connections tab. Google Ads campaigns come later with Google Ads. Right after connecting, it says the first numbers arrive within a day. If an account needs attention, a note above the table says so.
+With no ad account connected, the table says so; **Open Connections** opens the Connections tab. Right after connecting, it says the first numbers arrive within a day. If an account needs attention, a note above the table says so.
 
 ## Your plan
 

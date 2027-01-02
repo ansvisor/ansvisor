@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 const { memoryDb } = await import('./simulation/memory-db.test-util.js');
-const { DAILY_LIMIT, renderRequest, requestPurchase } = await import('./purchase-requests.js');
+const { ACCESS_AGAIN_DAYS, DAILY_LIMIT, renderRequest, requestAccess, requestPurchase } =
+  await import('./purchase-requests.js');
 
 const BRAND = { id: 'b1', name: 'Our Shop' };
 const USER = { id: 'u1', email: 'ana@shop.test' };
@@ -12,6 +13,7 @@ const tables = (requests = [], settings = []) => ({
   organizations: [{ id: 'o1', name: 'Shop Group' }],
   purchase_requests: requests,
   purchase_request_settings: settings,
+  profiles: [{ id: 'u1', full_name: 'Ana Silva', role: 'manager' }],
 });
 const ask = async (all, deliver = vi.fn().mockResolvedValue('sent'), user = USER) => {
   const db = memoryDb(all);
@@ -70,6 +72,58 @@ describe('requestPurchase', () => {
 
   it('needs an address to reply to', async () => {
     await expect(ask(tables(), undefined, { id: 'u1' })).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('requestAccess', () => {
+  const ask = async (requests, kind = 'simulation_access', locale = 'en') => {
+    const all = tables(requests, [{ id: true, recipients: [], locale }]);
+    all.organizations = [
+      { id: 'o1', name: 'Shop Group', plan: 'growth', subscription_status: 'trialing' },
+    ];
+    const deliver = vi.fn().mockResolvedValue('sent');
+    const db = memoryDb(all);
+    const asked = await requestAccess(
+      { brand: BRAND, orgId: 'o1', user: USER, kind },
+      { db, deliver, now: NOW },
+    );
+    await asked.sending;
+    return { asked, deliver, rows: db.tables?.purchase_requests ?? all.purchase_requests };
+  };
+
+  it('keeps it without an amount and tells the team who, where and on which plan', async () => {
+    const { asked, deliver, rows } = await ask([]);
+    expect(asked).toMatchObject({ email: 'ana@shop.test', kept: true });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: 'simulation_access', requested_by: 'u1' });
+    expect(rows[0]).not.toHaveProperty('amount');
+    const [mail] = deliver.mock.calls[0];
+    expect(mail.replyTo).toBe('ana@shop.test');
+    expect(mail.subject).toBe('Shop Group wants to try Customer Simulation');
+    for (const text of ['Ana Silva (Manager)', 'ana@shop.test', 'Our Shop', 'Growth, free trial'])
+      expect(mail.html).toContain(text);
+  });
+
+  it('says it in the language of the list', async () => {
+    const { deliver } = await ask([], 'ads_access', 'tr');
+    expect(deliver.mock.calls[0][0].subject).toBe("Shop Group Reklamlar'ı denemek istiyor");
+  });
+
+  it('keeps and sends nothing while the last one waits, or soon after it was dealt with', async () => {
+    const before = (days, kind = 'simulation_access') => ({
+      id: 'r1',
+      organization_id: 'o1',
+      kind,
+      done_at: days === null ? null : new Date(NOW - days * 86_400_000).toISOString(),
+    });
+    for (const row of [before(null), before(1)]) {
+      const { asked, deliver, rows } = await ask([row]);
+      expect(asked.kept).toBe(false);
+      expect(deliver).not.toHaveBeenCalled();
+      expect(rows).toHaveLength(1);
+    }
+    for (const row of [before(ACCESS_AGAIN_DAYS + 1), before(null, 'ads_access')])
+      expect((await ask([row])).asked.kept).toBe(true);
   });
 });
 

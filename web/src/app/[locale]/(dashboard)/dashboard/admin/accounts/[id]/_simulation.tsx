@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { useRouter } from '@/i18n/navigation';
 import { saveSimulationAllowance } from '@/lib/actions/staff-simulation';
 import { formatDate } from '@/lib/format';
-import { ONCE_PROMPTS, TRY_PROMPTS } from '@/lib/simulation/access';
+import { EARLY_ACCESS, ONCE_PROMPTS, TRY_PROMPTS } from '@/lib/simulation/access';
 import { MAX_WRITING, writingFromInput } from '@/lib/staff-prompt-writing';
 import type { StaffSimulationState } from '@/lib/staff-simulation';
 import { useUsd } from '../_usage';
@@ -44,12 +44,22 @@ export function SimulationCard({
   const { deal, trial, dealWithout } = state;
   const byDeal = deal !== null && own === null;
   // The deal's or the trial rights' number stands where the prompts to try it do without one.
-  const left = deal !== null ? 'deal' : trial !== null ? 'trial' : 'try';
+  // In early access there are none: it is closed until a number is set here.
+  const early = kind === 'early';
+  const left = deal !== null ? 'deal' : trial !== null ? 'trial' : EARLY_ACCESS ? 'closed' : 'try';
   const set: Terms =
-    byHand && own === null ? left : kind === 'plan' || kind === 'trial' ? 'paying' : kind;
+    byHand && own === null
+      ? left
+      : kind === 'plan' || kind === 'trial'
+        ? 'paying'
+        : early
+          ? 'closed'
+          : kind;
   const choices = TERMS.filter((id) => id === left || !isLeft(id));
   const [terms, setTerms] = useState<Terms>(set);
-  const [number, setNumber] = useState(own?.toString() ?? '');
+  const [number, setNumber] = useState(
+    own?.toString() ?? (early && !byHand ? `${ONCE_PROMPTS}` : ''),
+  );
   const [saving, setSaving] = useState(false);
 
   function pick(next: Terms) {
@@ -92,7 +102,8 @@ export function SimulationCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1 text-sm">
-          {kind === 'closed' && (
+          {early && !byDeal && <p className="font-medium">{t('early')}</p>}
+          {(kind === 'closed' || (early && byDeal)) && (
             <p className="font-medium">{t(byDeal ? 'notInDeal' : 'isClosed')}</p>
           )}
           {dealWithout && own === null && (
@@ -103,7 +114,7 @@ export function SimulationCard({
               {t(open ? 'freeUntil' : 'freeEnded', { date: formatDate(endsAt) })}
             </p>
           )}
-          {kind !== 'closed' && (
+          {kind !== 'closed' && !early && (
             <p>
               {resetsAt
                 ? t('used', { used, limit, date: formatDate(resetsAt), cost: usd(costUsd) })
@@ -139,7 +150,7 @@ export function SimulationCard({
                 value={number}
                 onChange={(event) => setNumber(event.target.value)}
                 placeholder={
-                  byHand
+                  byHand || early
                     ? undefined
                     : kind === 'trial'
                       ? `${planNumber}`
@@ -157,7 +168,7 @@ export function SimulationCard({
           {!byHand
             ? kind === 'trial'
               ? t('noteTrial', { count: planNumber })
-              : t('note')
+              : t(EARLY_ACCESS ? 'noteEarly' : 'note')
             : terms === 'free'
               ? t(set === 'free' && open ? 'noteFreeOn' : 'noteFree')
               : terms === 'try'

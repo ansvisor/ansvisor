@@ -20866,7 +20866,6 @@
       }
     },
     "earlyAccess": {
-      "badge": "Acesso antecipado",
       "title": "Conquiste os compradores com quem o ChatGPT já está falando",
       "lead": "Anúncios no ChatGPT alcançam pessoas enquanto elas perguntam qual produto comprar. O Ansvisor mostra onde o conteúdo sozinho conquista a resposta e onde um anúncio a conquista mais rápido, para você pagar só onde compensa.",
       "gets": {
@@ -20874,14 +20873,8 @@
         "drafts": "Rascunhos de anúncios do ChatGPT verificados com os fatos da sua marca",
         "cost": "Gasto e custo por cadastro assistido por IA da sua conta do ChatGPT Ads"
       },
-      "contact": "Fale conosco",
       "few": "Estamos abrindo Anúncios primeiro para algumas equipes.",
-      "done": "Obrigado. Vamos enviar um e-mail para configurar Anúncios juntos.",
-      "failed": "Sua mensagem não foi enviada. Tente de novo.",
-      "platforms": "Plataformas",
-      "chatgptNote": "Anúncios em conversas do ChatGPT",
-      "first": "Primeiro",
-      "later": "Em breve"
+      "example": "Exemplo"
     },
     "locked": {
       "title": "O Ads está incluído a partir do plano {plan}",
@@ -25722,6 +25715,32 @@
       "shortGrowth": "Faltam {count, number}. Mude para o Growth ou comece com o que você tem.",
       "usedUp": "Você usou todos os {limit, number} prompts deste mês. Compre um pacote para continuar agora ou espere até {date}.",
       "usedUpGrowth": "Você usou todos os {limit, number} prompts deste mês. Mude para o Growth para continuar agora ou espere até {date}."
+    },
+    "early": {
+      "title": "Teste com os seus próprios prompts",
+      "text": "Estamos abrindo a simulação primeiro para algumas equipes. Peça acesso e responderemos por e-mail.",
+      "example": "Resultado de exemplo",
+      "brand": "Uma marca inventada: Nordhollow Outdoor",
+      "price": "Preço",
+      "agents": "{count, plural, one {# agente} other {# agentes}}",
+      "personas": {
+        "first": "Compra a primeira barraca",
+        "family": "Acampa com a família",
+        "winter": "Acampa também no inverno"
+      },
+      "rivals": {
+        "first": "Peakarra",
+        "second": "Bootaria",
+        "third": "Trailoma"
+      },
+      "questions": {
+        "lookFor": "O que observar em uma barraca impermeável?",
+        "rating": "O que significa a coluna d'água de uma barraca?",
+        "seasons": "Barraca 3 estações ou 4 estações?",
+        "brands": "Quais marcas fazem barracas para 4 pessoas?",
+        "budget": "Quanto gastar em uma barraca para 4 pessoas?",
+        "lightest": "Qual é a barraca para 4 pessoas mais leve?"
+      }
     }
   },
   "citations": {
@@ -33183,6 +33202,7 @@
     "views": {
       "label": "Contas a exibir",
       "search": "Buscar",
+      "requests": "Pedidos",
       "handMade": "Enterprise manual",
       "starter": "Starter",
       "growth": "Growth",
@@ -33800,8 +33820,6 @@
       "simulatedHint": "Prompts simulados: 0 significa que a Simulação de clientes não está incluída no acordo.",
       "withoutSimulated": "Este acordo não diz quantos prompts pode simular. Se for comprado assim, a conta pode testar {count, number}, uma única vez, até você definir um número."
     },
-    "requestsLink": "Solicitações",
-    "requestsOpen": "Solicitações ({count})",
     "simulation": {
       "title": "Prompts simulados",
       "description": "Prompts que esta conta pode simular, divididos entre as marcas. Não fazem parte do uso de IA.",
@@ -33835,7 +33853,9 @@
       "notInDeal": "O acordo pago não inclui a Simulação de clientes, por isso ela está fechada.",
       "dealWithout": "O acordo pago não diz quantos prompts pode simular. Escolha “Pagante” e informe um número.",
       "noteDeal": "O número do acordo pago. Outra escolha aqui o substitui até você escolher esta de novo.",
-      "noteRights": "Vem dos direitos de teste acima: para o teste inteiro, uma única vez. Outra escolha aqui o substitui até você escolher esta de novo."
+      "noteRights": "Vem dos direitos de teste acima: para o teste inteiro, uma única vez. Outra escolha aqui o substitui até você escolher esta de novo.",
+      "early": "Acesso antecipado: fechado até você informar um número.",
+      "noteEarly": "A Simulação de clientes está em acesso antecipado: uma conta só pode usá-la com um número definido por você. Em um plano pago, o número recomeça a cada mês; no teste grátis, vale para todo o teste."
     },
     "members": {
       "title": "Pessoas",
@@ -33859,7 +33879,8 @@
         "self": "Você não pode remover a si mesmo aqui.",
         "mismatch": "O texto não confere."
       }
-    }
+    },
+    "requestsWaiting": "aguardando"
   },
   "staffTrackingHealth": {
     "accountsLink": "Contas",
@@ -39158,9 +39179,7 @@
     "failed": "Não foi possível salvar. Tente de novo."
   },
   "staffRequests": {
-    "accountsLink": "Contas",
-    "title": "Solicitações",
-    "description": "Clientes que querem comprar mais do que o plano inclui.",
+    "description": "Clientes que querem acesso antecipado ou mais do que o plano inclui.",
     "views": {
       "label": "Solicitações exibidas",
       "open": "Abertas",
@@ -39178,7 +39197,9 @@
       "simulation_questions": {
         "month": "Quer {amount} perguntas de simulação por mês",
         "year": "Quer {amount} perguntas de simulação por ano"
-      }
+      },
+      "simulation_access": "Quer testar a Simulação de clientes",
+      "ads_access": "Quer testar os Anúncios"
     },
     "recipients": {
       "title": "Quem recebe o e-mail?",
@@ -39193,7 +39214,12 @@
         "last": "Pelo menos um endereço precisa ficar.",
         "failed": "Não foi possível salvar. Tente de novo."
       }
-    }
+    },
+    "giveAccess": "Dar acesso",
+    "gave": "O acesso está aberto. {email} recebeu um e-mail.",
+    "gaveNoMail": "O acesso está aberto, mas talvez o e-mail não tenha saído. Escreva você para {email}.",
+    "plan": "Plano {plan}",
+    "onTrial": "Plano {plan}, teste grátis"
   },
   "creators": {
     "title": "Influenciadores",
@@ -39338,6 +39364,20 @@
     "naming": {
       "text": "Ainda estamos lendo a que canal {count, plural, one {pertence # vídeo do YouTube} other {pertencem # vídeos do YouTube}}. Até lá, cada um conta à parte, então os números podem cair.",
       "refresh": "Atualizar"
+    }
+  },
+  "earlyAccess": {
+    "ask": "Pedir acesso",
+    "asked": {
+      "title": "Recebemos o seu pedido",
+      "text": "Vamos enviar um e-mail para o endereço com que você entra assim que estiver aberto na sua conta."
+    },
+    "askManager": "Peça a um administrador ou gerente do seu espaço de trabalho para pedir acesso.",
+    "failed": "Não foi possível enviar o seu pedido. Tente de novo.",
+    "examples": {
+      "tent": "Barraca barata para quem está começando a acampar",
+      "waterproof": "Sugira uma barraca impermeável para 4 pessoas",
+      "sleepingBag": "Quero comprar um saco de dormir para acampar no inverno"
     }
   }
 }

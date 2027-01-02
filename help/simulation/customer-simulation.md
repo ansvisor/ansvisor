@@ -1,11 +1,11 @@
 ---
 title: Run a customer simulation and read its results
 route: /dashboard/simulation
-keywords: [customer simulation, buy a pack, simulation pack, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, free prompts, used up, paid plan, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts, basis, guess, source, add my questions, customer questions, google demand, waiting for answers]
+keywords: [customer simulation, early access, ask for access, request access, buy a pack, simulation pack, suggestions, what to do, summary, see all, not named in answers, next questions, fan-outs, complete your page, simulation, invented customers, personas, edit personas, one customer, customer path, who customers pick, simulation results, what if, shortlist, more questions, buy more questions, monthly limit, not open, closed, free trial, free prompts, used up, paid plan, prompts left, allowance, own ai key, api key, reading model, spending limit, try 1 prompt, download, export, excel, pdf, saved tries, your pages, own page, not on the page, simulated prompts, run again, chat, mcp, claude, chatgpt app, history, topics, country, countries, several countries, main country, currency, currencies, budget, price, weakest prompts, basis, guess, source, add my questions, customer questions, google demand, waiting for answers]
 synonyms: [simulate customers, test my answers with customers, synthetic customers, would customers choose us]
 plan: all
-updated: 2027-01-01
-last_checked: 2027-01-01
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -96,6 +96,11 @@ If we agreed a plan for your company, its card in **Settings › Billing** says 
 Some accounts can try Customer Simulation with a few prompts: 5, or as many as **What I have left** says in an account we prepared for you. They are given once, not each month, and an own AI key doesn't add to them. The page shows how many are used. A prompt without a result isn't counted.
 
 Once they are used, no new simulation starts and the set-up can't be changed, here, in Chat or over MCP. To go on, you need to move to a paid plan: press **Contact us**, write how many prompts you'd like to simulate and press **Send**. We write back to the e-mail address you sign in with. If we already offered your account a plan, the button is **See your plan** and opens Billing. Your results stay: you can still read and download them, and try changes in **What if**.
+
+## Asking for early access
+Customer Simulation is in early access: we're opening it to a few teams first. Until it is open on your account, **Simulation** in the left menu says **Early access**, and the page shows an example with a made-up brand. Look through its **Set-up**, **Results** and **Journey map**.
+
+To try it with your own prompts, press **Ask for access**. Admins and managers can ask; others see a note to ask one of them. Once we open it, we e-mail the address you sign in with. You start with 10 prompts to simulate, and the page shows how many are left.
 
 ## The page says it isn't open on your account
 On some accounts Customer Simulation is closed. The page then says what it does and has one button. Admins and managers press **Contact us**, write how many prompts they'd like to simulate and press **Send**. We write back to the e-mail address they sign in with.

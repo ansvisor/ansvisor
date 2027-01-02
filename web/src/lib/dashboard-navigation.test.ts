@@ -128,31 +128,25 @@ describe('shouldShowDashboardNavItem', () => {
   });
 });
 
-// Ads (ADS-01 §9 item 1, owner A1): under Analytics, after AI Referral
-// Traffic, with an outlined "New" pill; only with
-// ADS_ENABLED on. Nothing else on the menu moves.
+// Ads (ADS-01 §9 item 1): last of Execution, after Influencers (owner,
+// 2027-01-02), with an outlined "New" pill; only with ADS_ENABLED on or in
+// early access. Nothing else on the menu moves.
 describe('the Ads item', () => {
-  const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
+  const execution = dashboardNav.find((group) => group.title === 'Execution')!.items;
 
-  it('follows AI Referral Traffic in Analytics, after Execution', () => {
-    expect(analytics.map((item) => item.title)).toEqual([
-      'Prompts',
-      'Visibility',
-      'Competitors',
-      'AI Referral Traffic',
+  it('closes Execution, after Influencers', () => {
+    expect(execution.map((item) => item.title)).toEqual([
+      'Action Center',
+      'Simulation',
+      'Content',
+      'Site Audit',
+      'Influencers',
       'Ads',
-      'Reports',
-      'Dashboards',
     ]);
-    const hrefs = dashboardNav.flatMap((group) => group.items.map((item) => item.href));
-    expect(hrefs.indexOf('/dashboard/ads')).toBe(hrefs.indexOf('/dashboard/traffic') + 1);
-    expect(hrefs.indexOf('/dashboard/ads')).toBeGreaterThan(
-      hrefs.indexOf('/dashboard/action-center'),
-    );
   });
 
   it('is new, behind Ads’ flag, and locked by no plan on the menu (its page shows the lock)', () => {
-    const ads = analytics.find((item) => item.title === 'Ads')!;
+    const ads = execution.find((item) => item.title === 'Ads')!;
     expect(ads).toEqual({
       title: 'Ads',
       href: '/dashboard/ads',
@@ -486,15 +480,15 @@ describe('the simplified menu', () => {
         '/dashboard/action-center',
         '/dashboard/simulation',
         '/dashboard/content',
-        '/dashboard/influencers',
         '/dashboard/audit',
+        '/dashboard/influencers',
+        '/dashboard/ads',
       ],
       [
         '/dashboard/prompts',
         '/dashboard/insights',
         '/dashboard/competitors',
         '/dashboard/traffic',
-        '/dashboard/ads',
         '/dashboard/reports',
         '/dashboard/dashboards',
       ],
@@ -528,7 +522,7 @@ describe('the simplified menu', () => {
       if (item.href === '/dashboard/action-center') continue;
       expect(classic).toContain(item);
     }
-    const ads = dashboardNav[2].items.find((item) => item.href === '/dashboard/ads')!;
+    const ads = dashboardNav[1].items.find((item) => item.href === '/dashboard/ads')!;
     expect(ads).toMatchObject({ href: '/dashboard/ads', requiresAds: true, newPill: true });
   });
 
@@ -613,7 +607,7 @@ describe('visibleNavGroups', () => {
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
     expect(items(['content'])[1]).toEqual([
       'Execution',
-      ['Action Center', 'Simulation', 'Influencers', 'Site Audit'],
+      ['Action Center', 'Simulation', 'Site Audit', 'Influencers'],
     ]);
   });
 

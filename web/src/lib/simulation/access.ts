@@ -6,6 +6,9 @@ import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from './allowance';
  * why, for what the web app reads itself and for the staff's page.
  */
 
+/** Early access: on the cloud it opens only for a workspace staff gave prompts to. */
+export const EARLY_ACCESS: boolean = true;
+
 export const FREE_DAYS = 14;
 /** What a free account or a trial may simulate in all; staff can change it. */
 export const ONCE_PROMPTS = 10;
@@ -30,7 +33,7 @@ export interface AccessRow {
   free_from: string | null;
 }
 export interface SimulationAccess {
-  kind: 'closed' | 'try' | 'free' | 'trial' | 'plan';
+  kind: 'early' | 'closed' | 'try' | 'free' | 'trial' | 'plan';
   open: boolean;
   limit: number;
   /** Since when a number for once counts; null for the plan's month. */
@@ -80,11 +83,18 @@ export function trialPrompts(org: Pick<AccessOrg, 'plan' | 'contract_plan' | 'pl
   };
 }
 
+/** Whether staff gave it prompts of their own accord: what early access asks for. */
+const given = (org: AccessOrg, own: AccessRow | null) =>
+  (own ? own.monthly_prompts : (dealPrompts(org) ?? trialPrompts(org)?.limit ?? 0)) > 0;
+
 export function simulationAccess(
   org: AccessOrg,
   own: AccessRow | null,
   now = Date.now(),
+  early: boolean = EARLY_ACCESS,
 ): SimulationAccess {
+  if (early && !given(org, own))
+    return { kind: 'early', open: false, limit: 0, since: null, endsAt: null };
   if (madeByHand(org)) {
     const number = own ? own.monthly_prompts : dealPrompts(org);
     if (number === null) {

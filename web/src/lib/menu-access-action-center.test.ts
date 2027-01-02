@@ -38,8 +38,9 @@ describe('the menu’s sections', () => {
       'agents',
       'simulation',
       'content',
-      'influencers',
       'audit',
+      'influencers',
+      'ads',
       'prompts',
       'insights',
       'mentions',
@@ -47,7 +48,6 @@ describe('the menu’s sections', () => {
       'shopping',
       'competitors',
       'traffic',
-      'ads',
       'reports',
       'dashboards',
       // The foot of the menu: Connect AI apps (MCP), a section since 2026-11-30.
@@ -72,10 +72,10 @@ describe('the menu’s sections', () => {
     expect(menuSectionsFor(true, false).indexOf('agents')).toBe(
       menuSectionsFor(true, false).indexOf('action-center') + 1,
     );
-    // Ads only with Ads on, last of Analytics.
+    // Ads only with Ads on, last of Execution.
     expect(menuSectionsFor(true, false)).not.toContain('ads');
     expect(menuSectionsFor(true, true).indexOf('ads')).toBe(
-      menuSectionsFor(true, true).indexOf('traffic') + 1,
+      menuSectionsFor(true, true).indexOf('influencers') + 1,
     );
     expect(menuSectionsFor(true, true, true)).toEqual(MENU_SECTIONS);
   });

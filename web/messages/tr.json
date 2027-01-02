@@ -20856,22 +20856,15 @@
       }
     },
     "earlyAccess": {
-      "badge": "Erken erişim",
       "title": "ChatGPT'nin zaten konuştuğu alıcıları kazanın",
-      "lead": "ChatGPT reklamları, insanlara hangi ürünü alacaklarını sorarken ulaşır. Ansvisor, cevabı tek başına içerikle nerede kazanacağınızı ve reklamla nerede daha hızlı kazanacağınızı gösterir; böylece sadece karşılığını veren yerde ödersiniz.",
+      "lead": "ChatGPT reklamları, insanlara hangi ürünü alacaklarını sorarken ulaşır. Ansvisor, cevabı içerikle nerede kazanacağınızı, reklamın nerede gerektiğini gösterir.",
       "gets": {
         "split": "Satın alma niyetli promptlar <b>kazan</b>, <b>öde</b> ya da <b>ikisi</b> olarak ayrılır",
         "drafts": "Marka bilgilerinize göre kontrol edilmiş ChatGPT reklam taslakları",
         "cost": "ChatGPT Ads hesabınızdan harcama ve yapay zekâ destekli kayıt başına maliyet"
       },
-      "contact": "Bize ulaşın",
       "few": "Reklamları önce birkaç ekibe açıyoruz.",
-      "done": "Teşekkürler. Reklamları birlikte kurmak için size e-posta göndereceğiz.",
-      "failed": "Mesajınız iletilemedi. Tekrar deneyin.",
-      "platforms": "Platformlar",
-      "chatgptNote": "ChatGPT sohbetlerindeki reklamlar",
-      "first": "İlk",
-      "later": "Yakında"
+      "example": "Örnek"
     },
     "locked": {
       "title": "Ads, {plan} planından itibaren dahildir",
@@ -25712,6 +25705,32 @@
       "shortGrowth": "{count, number} hak eksik. Growth'a geçebilir ya da elinizdeki kadarını başlatabilirsiniz.",
       "usedUp": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için paket alın ya da {date} tarihini bekleyin.",
       "usedUpGrowth": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için Growth'a geçin ya da {date} tarihini bekleyin."
+    },
+    "early": {
+      "title": "Kendi promptlarınızla deneyin",
+      "text": "Simülasyonu önce birkaç ekibe açıyoruz. İsteyin, size e-postayla dönelim.",
+      "example": "Örnek sonuç",
+      "brand": "Uydurma bir marka: Kuzeyli Outdoor",
+      "price": "Fiyat",
+      "agents": "{count, plural, one {# agent} other {# agent}}",
+      "personas": {
+        "first": "İlk çadırını alan",
+        "family": "Ailesiyle kamp yapan",
+        "winter": "Kışın da kamp yapan"
+      },
+      "rivals": {
+        "first": "Dorukan",
+        "second": "Botarya",
+        "third": "Patikaevi"
+      },
+      "questions": {
+        "lookFor": "Su geçirmez çadır alırken nelere bakmalıyım?",
+        "rating": "Çadırda su geçirmezlik değeri ne demek?",
+        "seasons": "3 mevsimlik mi, 4 mevsimlik çadır mı?",
+        "brands": "4 kişilik çadır yapan markalar hangileri?",
+        "budget": "4 kişilik çadıra ne kadar bütçe ayırmalıyım?",
+        "lightest": "En hafif 4 kişilik çadır hangisi?"
+      }
     }
   },
   "citations": {
@@ -33173,6 +33192,7 @@
     "views": {
       "label": "Gösterilecek hesaplar",
       "search": "Ara",
+      "requests": "İstekler",
       "handMade": "Elle kurulan Enterprise",
       "starter": "Starter",
       "growth": "Growth",
@@ -33790,8 +33810,6 @@
       "simulatedHint": "Simüle edilen prompt: 0, Müşteri Simülasyonu anlaşmaya dahil değil demektir.",
       "withoutSimulated": "Bu anlaşmada kaç prompt simüle edilebileceği yazmıyor. Bu haliyle satın alınırsa siz bir sayı girene kadar hesap bir kez {count, number} prompt deneyebilir."
     },
-    "requestsLink": "İstekler",
-    "requestsOpen": "İstekler ({count})",
     "simulation": {
       "title": "Simüle edilen promptlar",
       "description": "Bu hesabın simüle edebileceği prompt sayısı; markaları ortak kullanır. AI kullanımından düşülmez.",
@@ -33825,7 +33843,9 @@
       "notInDeal": "Ödenen anlaşmaya Müşteri Simülasyonu dahil değil, bu yüzden kapalı.",
       "dealWithout": "Ödenen anlaşmada kaç prompt simüle edilebileceği yazmıyor. “Ödeme yapıyor”u seçip bir sayı girin.",
       "noteDeal": "Ödenen anlaşmadaki sayı. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur.",
-      "noteRights": "Yukarıdaki deneme haklarından gelir: bütün deneme içindir, yenilenmez. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur."
+      "noteRights": "Yukarıdaki deneme haklarından gelir: bütün deneme içindir, yenilenmez. Burada başka bir seçenek seçerseniz, bunu yeniden seçene kadar o geçerli olur.",
+      "early": "Erken erişim: siz bir sayı girene kadar kapalı.",
+      "noteEarly": "Müşteri Simülasyonu erken erişimde: hesap ancak siz bir sayı girerseniz kullanabilir. Ücretli planda sayı her ay yeniden başlar, ücretsiz denemede bütün deneme içindir."
     },
     "members": {
       "title": "Kişiler",
@@ -33849,7 +33869,8 @@
         "self": "Kendinizi buradan çıkaramazsınız.",
         "mismatch": "Yazdığınız eşleşmiyor."
       }
-    }
+    },
+    "requestsWaiting": "bekliyor"
   },
   "staffTrackingHealth": {
     "accountsLink": "Hesaplar",
@@ -39148,9 +39169,7 @@
     "failed": "Kaydedilemedi. Yeniden deneyin."
   },
   "staffRequests": {
-    "accountsLink": "Hesaplar",
-    "title": "İstekler",
-    "description": "Planındakinden fazlasını satın almak isteyen müşteriler.",
+    "description": "Erken erişim veya planındakinden fazlasını isteyen müşteriler.",
     "views": {
       "label": "Gösterilen istekler",
       "open": "Açık",
@@ -39168,7 +39187,9 @@
       "simulation_questions": {
         "month": "Ayda {amount} simülasyon sorusu istiyor",
         "year": "Yılda {amount} simülasyon sorusu istiyor"
-      }
+      },
+      "simulation_access": "Simülasyonu denemek istiyor",
+      "ads_access": "Reklamları denemek istiyor"
     },
     "recipients": {
       "title": "E-posta kime gitsin?",
@@ -39183,7 +39204,12 @@
         "last": "En az bir adres kalmalı.",
         "failed": "Kaydedilemedi. Yeniden deneyin."
       }
-    }
+    },
+    "giveAccess": "Erişim ver",
+    "gave": "Erişim açıldı. {email} adresine e-posta gitti.",
+    "gaveNoMail": "Erişim açıldı ama e-posta gitmemiş olabilir. {email} adresine siz yazın.",
+    "plan": "{plan} planı",
+    "onTrial": "{plan} planı, ücretsiz deneme"
   },
   "creators": {
     "title": "Influencerlar",
@@ -39328,6 +39354,20 @@
     "naming": {
       "text": "{count, plural, one {# YouTube videosunun} other {# YouTube videosunun}} hangi kanala ait olduğu hâlâ okunuyor. O zamana kadar her biri ayrı sayılır; sayılar azalabilir.",
       "refresh": "Yenile"
+    }
+  },
+  "earlyAccess": {
+    "ask": "Erişim iste",
+    "asked": {
+      "title": "İsteğiniz bize ulaştı",
+      "text": "Hesabınızda açınca giriş yaptığınız adrese e-posta göndereceğiz."
+    },
+    "askManager": "Denemek için yöneticinize sorun.",
+    "failed": "İsteğiniz gönderilemedi. Tekrar deneyin.",
+    "examples": {
+      "tent": "Kampa yeni başlayanlar için uygun fiyatlı çadır",
+      "waterproof": "4 kişilik su geçirmez çadır öner",
+      "sleepingBag": "Kış kampı için uyku tulumu almak istiyorum"
     }
   }
 }

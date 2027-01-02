@@ -21,6 +21,13 @@ import { MONTHLY_SIMULATED_PROMPTS as MONTHLY } from './simulation-allowance.js'
  * copy, held to it by a test.
  */
 
+/**
+ * Early access (owner, 2027-01-02): on the cloud everyone sees the area with an
+ * example, and only a workspace staff gave prompts to may use it, by their own
+ * number, a deal's or the trial rights they set. False opens it to every plan.
+ */
+export const EARLY_ACCESS = true;
+
 export const FREE_DAYS = 14;
 /** What a free account or a trial may simulate in all; staff can change it. */
 export const ONCE_PROMPTS = 10;
@@ -64,15 +71,21 @@ export function trialPrompts(org) {
   };
 }
 
+/** Whether staff gave it prompts of their own accord: what early access asks for. */
+const given = (org, own) =>
+  (own ? own.monthly_prompts : (dealPrompts(org) ?? trialPrompts(org)?.limit ?? 0)) > 0;
+
 /**
  * @param {{ plan?: string | null, contract_plan?: string | null,
  *   subscription_status?: string | null, trial_without_card?: boolean | null,
  *   plan_overrides?: unknown } | null} org
  * @param {{ monthly_prompts: number, free_from?: string | null } | null} own staff's row
- * @returns {{ kind: 'closed' | 'try' | 'free' | 'trial' | 'plan', open: boolean, limit: number,
+ * @returns {{ kind: 'early' | 'closed' | 'try' | 'free' | 'trial' | 'plan', open: boolean, limit: number,
  *   since: string | null, endsAt: string | null }} `since` null counts the plan's month
  */
-export function simulationAccess(org, own, now = Date.now()) {
+export function simulationAccess(org, own, now = Date.now(), early = EARLY_ACCESS) {
+  if (early && !given(org, own))
+    return { kind: 'early', open: false, limit: 0, since: null, endsAt: null };
   if (madeByHand(org)) {
     const number = own ? own.monthly_prompts : dealPrompts(org);
     if (number === null) {

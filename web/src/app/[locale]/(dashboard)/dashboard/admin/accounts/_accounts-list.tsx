@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { DOT_CLASS } from '@/components/ui/dot-badge';
 import { Input } from '@/components/ui/input';
-import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import {
   Table,
   TableBody,
@@ -23,36 +22,10 @@ import type { AccountSummary, BrandState, PlanTab } from '@/lib/staff-accounts';
 import { USAGE_DAYS } from '@/lib/staff-usage';
 import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from './_account-status';
+import { StaffHeader, type StaffView } from './_staff-header';
 import { Count, EstCost } from './_usage';
 
-/** The page's title with the Staff mark, on the list and an account's page. */
-export function StaffTitle({ title, children }: { title: string; children?: React.ReactNode }) {
-  const t = useTranslations('staffAccounts');
-  return (
-    <div>
-      <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
-        {title}
-        <Badge variant="secondary" className="uppercase tracking-wide">
-          {t('badge')}
-        </Badge>
-      </h1>
-      {children}
-    </div>
-  );
-}
-
-/** The list's views, each a tab, and the address it opens. */
-const VIEWS = [
-  ['search', '/dashboard/admin/accounts'],
-  ['handMade', '/dashboard/admin/accounts?view=hand-made'],
-  ['starter', '/dashboard/admin/accounts?view=starter'],
-  ['growth', '/dashboard/admin/accounts?view=growth'],
-  ['trial', '/dashboard/admin/accounts?view=trial'],
-] as const;
-
-type View = (typeof VIEWS)[number][0];
-
-const isPlanTab = (view: View): view is PlanTab =>
+const isPlanTab = (view: StaffView): view is PlanTab =>
   view === 'starter' || view === 'growth' || view === 'trial';
 
 /** A plan tab's page of accounts: which page, of how many accounts in all. */
@@ -110,13 +83,13 @@ export function AccountsList({
   openRequests,
   paging,
 }: {
-  view: View;
+  view: Exclude<StaffView, 'requests'>;
   query: string;
   accounts: AccountSummary[] | null;
   limit: number;
   /** Whether the server has an answer rate, so each row has an estimate. */
   hasRate: boolean;
-  /** Customers' requests to buy more still to be dealt with; null when they couldn't be counted. */
+  /** Customers' requests still to be dealt with; null when they couldn't be counted. */
   openRequests?: number | null;
   /** A plan tab's page. */
   paging?: Paging;
@@ -130,58 +103,7 @@ export function AccountsList({
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5 p-6">
-      <StaffTitle title={t('title')}>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('description')}{' '}
-          <Link
-            href="/dashboard/admin/sentiment"
-            className="text-foreground underline-offset-4 hover:underline"
-          >
-            {t('sentimentLink')}
-          </Link>
-          {' · '}
-          <Link
-            href="/dashboard/admin/tracking-health"
-            className="text-foreground underline-offset-4 hover:underline"
-          >
-            {t('trackingHealthLink')}
-          </Link>
-          {' · '}
-          <Link
-            href="/dashboard/admin/prompt-data-sets"
-            className="text-foreground underline-offset-4 hover:underline"
-          >
-            {t('promptDataSetsLink')}
-          </Link>
-          {' · '}
-          <Link
-            href="/dashboard/admin/requests"
-            className="text-foreground underline-offset-4 hover:underline"
-          >
-            {openRequests ? t('requestsOpen', { count: openRequests }) : t('requestsLink')}
-          </Link>
-        </p>
-      </StaffTitle>
-
-      <nav
-        aria-label={t('views.label')}
-        className="inline-flex w-fit gap-1 rounded-lg bg-transparent p-0.5 dark:bg-muted/40"
-        data-slot="staff-account-views"
-      >
-        {VIEWS.map(([id, href]) => (
-          <Link
-            key={id}
-            href={href}
-            aria-current={view === id ? 'page' : undefined}
-            className={cn(
-              'rounded-md px-3 py-1 text-sm transition-colors',
-              view === id ? SEGMENT_ON : SEGMENT_OFF,
-            )}
-          >
-            {t(`views.${id}`)}
-          </Link>
-        ))}
-      </nav>
+      <StaffHeader view={view} openRequests={openRequests} />
 
       {view === 'handMade' ? (
         <p className="text-sm text-muted-foreground">{t('handMadeIntro', { days: USAGE_DAYS })}</p>

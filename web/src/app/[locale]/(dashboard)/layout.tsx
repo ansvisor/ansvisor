@@ -567,10 +567,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {/* Whether the brand on screen has current figures (lib/brand-freshness). */}
             <BrandFreshnessProvider>
               <ChatAgenticProvider enabled={chatOn}>
-                {/* Ads' early access is off the menu for now (owner, 2026-12-16): its
-                  page still opens at /dashboard/ads on the cloud. Pass isCloud()
-                  again to list it, marked Early access. */}
-                <AdsProvider enabled={adsOn} earlyAccess={false}>
+                {/* Ads off on the cloud: on the menu, marked Early access (owner, 2027-01-02). */}
+                <AdsProvider enabled={adsOn} earlyAccess={isCloud()}>
                   <DemoBrandProvider
                     demoBrand={
                       demoBrand

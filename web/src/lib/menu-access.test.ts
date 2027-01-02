@@ -69,21 +69,21 @@ describe('menuSectionOf', () => {
 
 describe('MENU_SECTIONS', () => {
   // Chat first, then Execution, the Action Center and its Agents first; then Analytics with
-  // Prompts first (owner, 2026-12-29). Ads (ADS-01) follows AI Referral Traffic, and Reports
-  // and Dashboards (#3643) close it.
+  // Prompts first (owner, 2026-12-29). Ads (ADS-01) closes Execution (owner, 2027-01-02), and
+  // Reports and Dashboards (#3643) Analytics.
   it('lists the left menu, Chat, Execution with the Action Center and Agents first, then Analytics', () => {
-    expect(MENU_SECTIONS.slice(0, 8)).toEqual([
+    expect(MENU_SECTIONS.slice(0, 9)).toEqual([
       'agent',
       ALWAYS_ON_SECTION,
       'agents',
       'simulation',
       'content',
-      'influencers',
       'audit',
+      'influencers',
+      'ads',
       'prompts',
     ]);
-    expect(MENU_SECTIONS.indexOf('ads')).toBe(MENU_SECTIONS.indexOf('traffic') + 1);
-    expect(MENU_SECTIONS.slice(MENU_SECTIONS.indexOf('ads') + 1)).toEqual([
+    expect(MENU_SECTIONS.slice(MENU_SECTIONS.indexOf('traffic') + 1)).toEqual([
       'reports',
       'dashboards',
       // The foot of the menu: the Connect AI apps (MCP) button.
@@ -341,7 +341,7 @@ describe('Ads', () => {
     expect(menuOfProfile({ ...profile, menu_hidden: ['ads'] }, [], adsOn).hidden).toEqual(['ads']);
     // Shown for the person although the role hides it.
     expect(menuOfProfile({ ...profile, menu_shown: ['ads'] }, ['ads'], adsOn).hidden).toEqual([]);
-    expect(cleanMenuSections(['reports', 'ads', 'traffic'])).toEqual(['traffic', 'ads', 'reports']);
+    expect(cleanMenuSections(['reports', 'ads', 'traffic'])).toEqual(['ads', 'traffic', 'reports']);
   });
 
   it('is for Founders & leaders, Growth and Analytics, right after AI Referral Traffic', () => {
@@ -402,11 +402,11 @@ describe('hiddenWithWorkAreas', () => {
     expect(hiddenWithWorkAreas(['mentions'], ['brand'])).toEqual([
       'content',
       'audit',
+      'ads',
       'prompts',
       'mentions',
       'shopping',
       'traffic',
-      'ads',
     ]);
     expect(hiddenWithWorkAreas(['mentions'], [])).toEqual(['mentions']);
   });
@@ -424,7 +424,7 @@ describe('menuOfProfile', () => {
 
   it('builds the menu from the profile and the role’s row', () => {
     expect(menuOfProfile(profile, ['citations'])).toEqual({
-      hidden: ['content', 'audit', 'prompts', 'citations', 'shopping', 'traffic', 'ads'],
+      hidden: ['content', 'audit', 'ads', 'prompts', 'citations', 'shopping', 'traffic'],
       hiddenByAdmin: ['citations'],
       workAreas: ['brand'],
       canManageMenus: true,
@@ -464,10 +464,10 @@ describe('menuOfProfile', () => {
     expect(menuOfProfile(repicked, []).hidden).toEqual([
       'content',
       'audit',
+      'ads',
       'prompts',
       'shopping',
       'traffic',
-      'ads',
     ]);
   });
 

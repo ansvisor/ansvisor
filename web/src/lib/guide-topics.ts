@@ -723,7 +723,7 @@ export const GUIDE_NAMES: Readonly<Record<string, string>> = {
   dailyPulse: 'settings.yourEmails.kinds.daily_pulse.name',
   saveEmails: 'settings.yourEmails.save',
   addOns: 'settings.billingTabs.addOns',
-  adsContact: 'ads.earlyAccess.contact',
+  adsContact: 'earlyAccess.ask',
   newKey: 'settings.apiKeys_newKey',
   custom: 'common.custom',
   allTime: 'common.all',

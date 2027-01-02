@@ -51,7 +51,7 @@ import {
   type PromptDataSetPrompt,
 } from '@/lib/prompt-data-sets';
 import { INDUSTRIES } from '@/types';
-import { StaffTitle } from '../accounts/_accounts-list';
+import { StaffTitle } from '../accounts/_staff-header';
 
 /** How often the page reads the sets again while one is written. */
 export const POLL_MS = 5_000;

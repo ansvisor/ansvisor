@@ -735,6 +735,17 @@
         "month": "ayda {amount} simülasyon sorusu",
         "year": "yılda {amount} simülasyon sorusu"
       }
+    },
+    "email": "E-posta",
+    "plan": "Plan",
+    "onTrial": "{plan}, ücretsiz deneme",
+    "roles": {
+      "admin": "Admin",
+      "manager": "Yönetici"
+    },
+    "access": {
+      "simulation_access": "{account} Müşteri Simülasyonu'nu denemek istiyor",
+      "ads_access": "{account} Reklamlar'ı denemek istiyor"
     }
   },
   "simulationStopped": {
@@ -743,5 +754,13 @@
     "body": "{workspace} çalışma alanındaki simülasyon orada durdu. Bu ayki promptlarınızdan hiçbirini kullanmadı, Ansvisor'ın modeline de geçmedik.",
     "fix": "Okunanlar saklandı: sorunu giderince yeniden başlatın, kaldığı yerden devam eder.",
     "button": "Simülasyonu aç"
+  },
+  "accessOpened": {
+    "subject": "Müşteri Simülasyonu hesabınızda açıldı",
+    "title": "Müşteri Simülasyonu hesabınızda açıldı",
+    "body": "Denemek istemiştiniz. Artık kendi promptlarınızla simülasyon yapabilirsiniz.",
+    "bodyBrand": "{brand} için denemek istemiştiniz. Artık kendi promptlarınızla simülasyon yapabilirsiniz.",
+    "button": "Müşteri Simülasyonu'nu aç",
+    "footer": "Bu e-postayı erken erişim istediğiniz için aldınız. Yardım gerekirse yanıtlayın."
   }
 }

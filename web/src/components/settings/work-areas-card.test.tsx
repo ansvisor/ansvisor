@@ -79,11 +79,11 @@ describe('menuWithWorkAreas', () => {
     expect(next.hidden).toEqual([
       'content',
       'audit',
+      'ads',
       'prompts',
       'mentions',
       'shopping',
       'traffic',
-      'ads',
     ]);
     expect(menuWithWorkAreas(next, []).hidden).toEqual(['mentions']);
   });

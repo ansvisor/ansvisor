@@ -1,15 +1,18 @@
 'use client';
 
 import { useId, useState, useTransition } from 'react';
-import { ArrowLeft, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { GOLD_BUTTON } from '@/components/ui/selected';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { Link, useRouter } from '@/i18n/navigation';
 import {
+  giveSimulationAccess,
   setPurchaseRequestDone,
   setRequestRecipient,
   type RecipientResult,
@@ -18,12 +21,15 @@ import { formatDateTime, formatNumber } from '@/lib/format';
 import { RECIPIENT_DOMAINS } from '@/lib/purchase-requests';
 import type { StaffRequest } from '@/lib/staff-purchase-requests';
 import { cn } from '@/lib/utils';
-import { StaffTitle } from '../accounts/_accounts-list';
+import { usePlanName } from '../accounts/_account-status';
+import { StaffHeader } from '../accounts/_staff-header';
 
 const LINK = 'font-medium text-foreground underline-offset-4 hover:underline';
 
 function RequestRow({ request }: { request: StaffRequest }) {
   const t = useTranslations('staffRequests');
+  const tRoles = useTranslations('chatAccess.roleNames');
+  const planName = usePlanName();
   const router = useRouter();
   const [failed, setFailed] = useState(false);
   const [saving, start] = useTransition();
@@ -35,12 +41,26 @@ function RequestRow({ request }: { request: StaffRequest }) {
       setFailed(!result.ok);
       if (result.ok) router.refresh();
     });
+  const give = () =>
+    start(async () => {
+      const result = await giveSimulationAccess(request.id).catch(() => ({ ok: false }) as const);
+      setFailed(!result.ok);
+      if (!result.ok) return;
+      if (result.mailed) toast.success(t('gave', { email: request.email }));
+      else toast.warning(t('gaveNoMail', { email: request.email }), { duration: 15_000 });
+      router.refresh();
+    });
+
+  const { person, plan } = request;
+  const role = person?.role === 'admin' || person?.role === 'manager' ? tRoles(person.role) : null;
 
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 px-4 py-4">
       <div className="min-w-0 flex-[1_1_16rem] space-y-1 break-words">
         <p className="text-base font-medium">
-          {t(`wants.${request.kind}.${request.period}`, { amount: formatNumber(request.amount) })}
+          {request.kind === 'simulation_questions'
+            ? t(`wants.${request.kind}.${request.period}`, { amount: formatNumber(request.amount) })
+            : t(`wants.${request.kind}`)}
         </p>
         <p>
           <Link href={`/dashboard/admin/accounts/${request.account.id}`} className={LINK}>
@@ -54,6 +74,13 @@ function RequestRow({ request }: { request: StaffRequest }) {
           )}
         </p>
         <p>
+          {person?.name && (
+            <>
+              <bdi>{person.name}</bdi>
+              {role && `, ${role}`}
+              {' · '}
+            </>
+          )}
           <a href={`mailto:${request.email}`} className={LINK}>
             <bdi>{request.email}</bdi>
           </a>
@@ -63,6 +90,8 @@ function RequestRow({ request }: { request: StaffRequest }) {
         )}
         <p className="text-[13px] text-muted-foreground">
           {formatDateTime(request.createdAt)}
+          {plan &&
+            ` · ${t(plan.trial ? 'onTrial' : 'plan', { plan: planName(plan.id, plan.contract) })}`}
           {!request.emailed && ` · ${t('notEmailed')}`}
           {done && ` · ${t('doneBy', { email: request.doneBy ?? '' })}`}
         </p>
@@ -72,9 +101,23 @@ function RequestRow({ request }: { request: StaffRequest }) {
           </p>
         )}
       </div>
-      <Button variant="outline" size="sm" disabled={saving} onClick={change}>
-        {t(done ? 'reopen' : 'markDone')}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        {request.kind === 'simulation_access' && !done && (
+          <Button
+            variant="outline"
+            size="sm"
+            className={GOLD_BUTTON}
+            disabled={saving}
+            onClick={give}
+            data-action="staff-request.give"
+          >
+            {t('giveAccess')}
+          </Button>
+        )}
+        <Button variant="outline" size="sm" disabled={saving} onClick={change}>
+          {t(done ? 'reopen' : 'markDone')}
+        </Button>
+      </div>
     </li>
   );
 }
@@ -166,29 +209,24 @@ function RecipientsCard({ recipients }: { recipients: string[] }) {
   );
 }
 
-/** Staff's Requests page: who wants to buy more, open ones first, and whom the e-mail goes to. */
+/** Staff's Requests page: who wants to buy more or to try an area, and whom the e-mail goes to. */
 export function RequestsView({
   done,
   requests,
   recipients,
+  waiting = null,
 }: {
   done: boolean;
   requests: StaffRequest[];
   recipients: string[];
+  /** Those still to be dealt with, for the tab. */
+  waiting?: number | null;
 }) {
   const t = useTranslations('staffRequests');
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5 p-4 sm:p-6">
-      <Link
-        href="/dashboard/admin/accounts"
-        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
-        {t('accountsLink')}
-      </Link>
-      <StaffTitle title={t('title')}>
-        <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
-      </StaffTitle>
+    <div className="mx-auto flex max-w-6xl flex-col gap-5 p-6">
+      <StaffHeader view="requests" openRequests={waiting} />
+      <p className="text-sm text-muted-foreground">{t('description')}</p>
       <nav aria-label={t('views.label')} className="inline-flex w-fit gap-1 rounded-lg p-0.5">
         {[false, true].map((view) => (
           <Link

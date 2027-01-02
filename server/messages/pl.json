@@ -735,6 +735,17 @@
         "month": "pytania w symulacji: {amount} miesięcznie",
         "year": "pytania w symulacji: {amount} rocznie"
       }
+    },
+    "email": "E-mail",
+    "plan": "Plan",
+    "onTrial": "{plan}, bezpłatny okres próbny",
+    "roles": {
+      "admin": "Administrator",
+      "manager": "Menedżer"
+    },
+    "access": {
+      "simulation_access": "{account} chce wypróbować Symulację klientów",
+      "ads_access": "{account} chce wypróbować Reklamy"
     }
   },
   "simulationStopped": {
@@ -743,5 +754,13 @@
     "body": "Symulacja w {workspace} zatrzymała się w tym miejscu. Nie zużyła żadnego promptu z tego miesiąca, a my nie przełączyliśmy się na model Ansvisor.",
     "fix": "To, co przeczytano, zostało zachowane: po naprawie uruchom ją ponownie, a ruszy od tego miejsca.",
     "button": "Otwórz symulację"
+  },
+  "accessOpened": {
+    "subject": "Symulacja klientów jest już dostępna na Twoim koncie",
+    "title": "Symulacja klientów jest już dostępna na Twoim koncie",
+    "body": "Na Twoją prośbę otworzyliśmy dostęp. Możesz już uruchamiać symulacje z własnymi promptami.",
+    "bodyBrand": "Na Twoją prośbę otworzyliśmy dostęp dla marki {brand}. Możesz już uruchamiać symulacje z własnymi promptami.",
+    "button": "Otwórz Symulację klientów",
+    "footer": "Ta wiadomość to odpowiedź na prośbę o wczesny dostęp. Odpisz, jeśli potrzebujesz pomocy."
   }
 }

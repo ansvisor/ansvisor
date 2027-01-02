@@ -121,8 +121,6 @@ export const DEMO_GUARDED = [
   ),
   // Notify me on a later ad platform: logged, and the demo's log stays empty.
   guard('POST /ads/connections/notify', brandIn('body')),
-  // Ads' early access, Contact us while Ads is off (routes/ads-early-access.js).
-  guard('POST /ads/early-access', brandIn('body')),
   // A brand's ad accounts (Phase 1): a demo brand reads no real ad account.
   guard('POST /ads/accounts/chatgpt', brandIn('body')),
   guard('POST /ads/accounts/google', brandIn('body')),
@@ -382,7 +380,7 @@ export const DEMO_GUARDED = [
   guard('PUT /simulation-agents/:brandId/behaviours', brandIn('path')),
   guard('POST /simulation-agents/:brandId/behaviours', brandIn('path')),
   guard('DELETE /simulation-agents/:brandId/behaviours/:id', brandIn('path')),
-  // Asking to buy more (purchase-requests.js): nothing is bought for the demo brand.
+  // Asking to buy more, or to try an area (purchase-requests.js): not for the demo brand.
   guard('POST /purchase-requests', brandIn('body')),
   // A brand's Slack (slack.js, #2139): the demo brand connects nothing (the route refuses it too).
   guard('POST /slack/brands/:brandId/connect', brandIn('path')),

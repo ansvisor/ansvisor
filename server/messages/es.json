@@ -735,6 +735,17 @@
         "month": "{amount} preguntas de simulación al mes",
         "year": "{amount} preguntas de simulación al año"
       }
+    },
+    "email": "Correo",
+    "plan": "Plan",
+    "onTrial": "{plan}, prueba gratuita",
+    "roles": {
+      "admin": "Administrador",
+      "manager": "Gestor"
+    },
+    "access": {
+      "simulation_access": "{account} quiere probar la Simulación de clientes",
+      "ads_access": "{account} quiere probar Anuncios"
     }
   },
   "simulationStopped": {
@@ -743,5 +754,13 @@
     "body": "La simulación de {workspace} se detuvo ahí. No usó ningún prompt de este mes y no pasamos al modelo de Ansvisor.",
     "fix": "Lo leído se conserva: cuando esté corregido, iníciela de nuevo y seguirá desde ahí.",
     "button": "Abrir la simulación"
+  },
+  "accessOpened": {
+    "subject": "La Simulación de clientes está abierta en su cuenta",
+    "title": "La Simulación de clientes está abierta en su cuenta",
+    "body": "Usted pidió probarla. Ya puede hacer simulaciones con sus propios prompts.",
+    "bodyBrand": "Usted pidió probarla para {brand}. Ya puede hacer simulaciones con sus propios prompts.",
+    "button": "Abrir la Simulación de clientes",
+    "footer": "Recibe este correo porque pidió acceso anticipado. Responda si necesita ayuda."
   }
 }

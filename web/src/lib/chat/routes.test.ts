@@ -101,7 +101,7 @@ describe('routeRegistry', () => {
     expect(routeById('ads', withAds)?.requiredFeature).toBeUndefined();
     expect(routeRequest('open ads', withAds)?.route.href).toBe('/dashboard/ads');
     const ids = withAds.map((r) => r.id);
-    expect(ids.indexOf('ads')).toBe(ids.indexOf('traffic') + 1);
+    expect(ids.indexOf('ads')).toBe(ids.indexOf('influencers') + 1);
     expect(withAds.filter((r) => !pageExists(r.href))).toEqual([]);
     // The rest of the registry is the same either way.
     expect(withAds.filter((r) => r.id !== 'ads')).toEqual(routes);

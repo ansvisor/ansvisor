@@ -1,122 +1,92 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Mail } from 'lucide-react';
-import { toast } from 'sonner';
-import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
+import { Check } from 'lucide-react';
+import { AskAccess } from '@/components/early-access/ask-access';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { AdsApiError, requestAdsEarlyAccess } from '@/lib/ads/api';
-import { useBrandStore } from '@/stores/use-brand-store';
+import { cn } from '@/lib/utils';
 
-/** ChatGPT Ads comes first; the others are only named, nothing of theirs is offered. */
-const LATER = ['google', 'microsoft', 'meta', 'linkedin'] as const;
 const GETS = ['split', 'drafts', 'cost'] as const;
+/** A made-up store's prompts, each with what Ansvisor would say. */
+const EXAMPLES = [
+  ['tent', 'earn'],
+  ['waterproof', 'pay'],
+  ['sleepingBag', 'earn_pay'],
+] as const;
+const TONES = {
+  earn: 'bg-green-100 text-green-900 dark:bg-green-950/60 dark:text-green-200',
+  pay: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
+  earn_pay: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200',
+};
 
 /**
- * Ads' early access (owner, 2026-12-05): on the cloud while Ads is off
- * (ADS_ENABLED), what Ads brings, ChatGPT Ads first and the other platforms
- * "Coming later", and Contact us. Nothing of Ads runs or is read here. The
- * request is logged once per person and e-mailed to the team; the demo brand
- * and a lapsed plan open the plan dialog, as Ads' other writes do.
+ * Ads' early access (owner, 2026-12-05, reopened 2027-01-02): on the cloud
+ * while Ads is off (ADS_ENABLED), what Ads brings in ChatGPT, an example, and
+ * a button to ask for it. Nothing of Ads runs or is read here, and no other ad
+ * platform is named: none is being built.
  */
-export function AdsEarlyAccess() {
+export function AdsEarlyAccess({ asked }: { asked: boolean }) {
   const tAds = useTranslations('ads');
   const t = useTranslations('ads.earlyAccess');
-  const tPlatforms = useTranslations('ads.connections.platforms');
-  const brandId = useBrandStore((s) => s.activeBrandId);
-  const upgrade = useUpgradeDialog();
-  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
-
-  const ask = async () => {
-    if (!brandId) return;
-    setState('busy');
-    try {
-      await requestAdsEarlyAccess(brandId);
-      setState('done');
-    } catch (err) {
-      setState('idle');
-      const code = err instanceof AdsApiError ? err.code : null;
-      if (code === 'demo_brand' || code === 'subscription_inactive') upgrade?.openUpgrade();
-      else toast.error(t('failed'));
-    }
-  };
+  const tExamples = useTranslations('earlyAccess.examples');
+  const tNav = useTranslations('nav');
 
   return (
     <div className="space-y-6" data-slot="ads-early-access">
       <div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight">{tAds('title')}</h1>
-          <Badge variant="secondary">{t('badge')}</Badge>
+          <Badge variant="secondary">{tNav('adsEarlyAccess')}</Badge>
         </div>
         <p className="text-sm text-muted-foreground">{tAds('description')}</p>
       </div>
 
-      <Card>
-        <CardContent className="grid gap-8 lg:grid-cols-[1.25fr_1fr]">
-          <div>
-            <h2 className="text-xl font-semibold">{t('title')}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{t('lead')}</p>
-            <ul className="mt-4 space-y-2.5" data-guide="ads-gets">
-              {GETS.map((id) => (
-                <li key={id} className="flex gap-2.5 text-sm">
-                  <Check
-                    aria-hidden
-                    className="mt-0.5 size-4 shrink-0 text-green-600 dark:text-green-400"
-                  />
-                  <span>{t.rich(`gets.${id}`, { b: (chunks) => <strong>{chunks}</strong> })}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              {state === 'done' ? (
-                <span className="flex items-center gap-2 text-sm" data-slot="ads-early-access-done">
-                  <Check aria-hidden className="size-4 text-green-600 dark:text-green-400" />
-                  {t('done')}
-                </span>
-              ) : (
-                <>
-                  <Button
-                    data-action="ads.earlyAccess.contact"
-                    disabled={state === 'busy' || !brandId}
-                    onClick={() => void ask()}
-                  >
-                    <Mail aria-hidden />
-                    {t('contact')}
-                  </Button>
-                  <span className="text-xs text-muted-foreground">{t('few')}</span>
-                </>
-              )}
-            </div>
-          </div>
-          <div className="space-y-2">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t('platforms')}
-            </p>
-            <div className="flex items-center justify-between gap-3 rounded-md border p-3">
-              <div>
-                <p className="text-sm font-medium">{tPlatforms('chatgpt.name')}</p>
-                <p className="text-xs text-muted-foreground">{t('chatgptNote')}</p>
+      <div className="@container">
+        <Card>
+          <CardContent className="grid gap-8 @3xl:grid-cols-[1.25fr_1fr]">
+            <div>
+              <h2 className="text-xl font-semibold">{t('title')}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{t('lead')}</p>
+              <ul className="mt-4 space-y-2.5" data-guide="ads-gets">
+                {GETS.map((id) => (
+                  <li key={id} className="flex gap-2.5 text-sm">
+                    <Check
+                      aria-hidden
+                      className="mt-0.5 size-4 shrink-0 text-green-600 dark:text-green-400"
+                    />
+                    <span>
+                      {t.rich(`gets.${id}`, { b: (chunks) => <strong>{chunks}</strong> })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <AskAccess area="ads_access" asked={asked} />
+                {!asked && <span className="text-[13px] text-muted-foreground">{t('few')}</span>}
               </div>
-              <Badge className="bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300">
-                {t('first')}
-              </Badge>
             </div>
-            {LATER.map((id) => (
-              <div
-                key={id}
-                data-platform={id}
-                className="flex items-center justify-between gap-3 rounded-md border p-3"
-              >
-                <p className="text-sm text-muted-foreground">{tPlatforms(`${id}.name`)}</p>
-                <Badge variant="outline">{t('later')}</Badge>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            <div>
+              <h3 className="text-sm font-medium">{t('example')}</h3>
+              <ul className="mt-2 divide-y border-t text-sm">
+                {EXAMPLES.map(([id, decision]) => (
+                  <li key={id} className="flex items-center justify-between gap-3 py-3">
+                    <span className="min-w-0 break-words">{tExamples(id)}</span>
+                    <span
+                      className={cn(
+                        'shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-medium',
+                        TONES[decision],
+                      )}
+                    >
+                      {tAds(`opportunities.decisions.${decision}`)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

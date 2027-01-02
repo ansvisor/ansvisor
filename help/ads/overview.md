@@ -36,7 +36,7 @@ Under it, you see the period's AI-assisted signups, counted from conversions fro
 - **Earned (cited)**: AI cites one of your pages.
 - **Neither**: AI cites no page of yours.
 
-ChatGPT Ads doesn't say which question an ad showed on, so paid isn't measured per prompt, and the line under the bar says so. Your ChatGPT Ads spend is on **Campaigns**. Paid parts and Google spend come later with Google Ads.
+ChatGPT Ads doesn't say which question an ad showed on, so paid isn't measured per prompt, and the line under the bar says so. Your ChatGPT Ads spend is on **Campaigns**. Paid parts come later.
 
 ## The open prompts
 

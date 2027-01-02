@@ -142,7 +142,9 @@ export async function simulationsView(
       .eq('organization_id', organizationId)
       .maybeSingle();
     if (own.error) throw new Error(own.error.message);
-    const { limit, since } = simulationAccess(org, own.data as AccessRow | null);
+    const { limit, since, open } = simulationAccess(org, own.data as AccessRow | null);
+    // Nothing to buy for what it may not use yet (early access).
+    if (!open) return null;
     // A number given once is a trial's: it can't buy.
     if (since) return null;
     const end = quotaWindowEnd(org.subscription_ends_at);
