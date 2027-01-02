@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Download, Loader2, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { ChartDownload } from '@/components/chart-download';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -112,6 +113,7 @@ export function CardImage({
   const locale = useLocale();
   const f = numberFormat(locale);
   const scope = useContext(CardImageContext);
+  const early = useEarlyAccess();
   const brandId = scope?.brandId;
   const brand = useBrandStore((s) =>
     // The kit is the workspace's: with several brands, any of them reads it.
@@ -159,6 +161,8 @@ export function CardImage({
   };
 
   const run = async (work: () => Promise<void>) => {
+    // An example's card isn't the brand's to share (early access).
+    if (early) return early();
     if (busy) return;
     setBusy(true);
     try {

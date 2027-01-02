@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } f
 import { Lock } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
-import { useEarlyAccess } from '@/components/early-access/early-access';
+import { useEarlyAccess } from '@/components/early-access/context';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button, buttonVariants } from '@/components/ui/button';

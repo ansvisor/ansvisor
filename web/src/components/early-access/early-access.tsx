@@ -1,21 +1,10 @@
 'use client';
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { useCallback, useContext, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { AskAccess } from '@/components/early-access/ask-access';
-import {
-  UpgradeDialogContext,
-  useUpgradeDialog,
-  type UpgradeDialogState,
-} from '@/components/providers/upgrade-gate';
+import { EarlyContext } from '@/components/early-access/context';
+import { UpgradeDialogContext, useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -33,20 +22,6 @@ import type { AccessKind } from '@/lib/purchase-requests';
  * asks for access instead. A workspace whose plan ended, and the demo brand,
  * keep their own dialog.
  */
-
-interface Early {
-  area: AccessKind;
-  asked: boolean;
-  onAsked: () => void;
-  /** Opens the ask. */
-  ask: () => void;
-  /** The plan's own gate: the request itself is only for a plan that is active. */
-  plan: UpgradeDialogState | null;
-}
-const EarlyContext = createContext<Early | null>(null);
-
-/** Opens the ask, for what no gate holds back; null where the area is open. */
-export const useEarlyAccess = (): Early['ask'] | null => useContext(EarlyContext)?.ask ?? null;
 
 /** Addresses of the example's own: nothing is behind them. */
 const EXAMPLE_LINKS = 'a[href*="nike.com"], a[href*="/dashboard/insights/"]';

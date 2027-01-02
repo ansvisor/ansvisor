@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext, useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { useKeptRead } from '@/hooks/use-kept-read';
 import { RoleProvider } from '@/components/providers/role-provider';
 
 /**
@@ -15,7 +16,8 @@ vi.mock('@/lib/actions/purchase-requests', () => ({ requestEarlyAccess }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (pick: (s: object) => unknown) => pick({ activeBrandId: 'b1' }),
 }));
-const { EarlyAccess, EarlyBadge, EarlyBand, useEarlyAccess } = await import('./early-access');
+const { EarlyAccess, EarlyBadge, EarlyBand } = await import('./early-access');
+const { useEarlyAccess } = await import('./context');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -41,7 +43,7 @@ function Area() {
 let container: HTMLDivElement;
 let root: Root;
 const plan = vi.fn();
-const draw = (isLocked: boolean, inside = true) =>
+const draw = (isLocked: boolean, inside = true, area = <Area />) =>
   act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -51,10 +53,10 @@ const draw = (isLocked: boolean, inside = true) =>
           >
             {inside ? (
               <EarlyAccess area="simulation_access" asked={false}>
-                <Area />
+                {area}
               </EarlyAccess>
             ) : (
-              <Area />
+              area
             )}
           </UpgradeDialogContext.Provider>
         </RoleProvider>
@@ -115,6 +117,18 @@ it('keeps the plan dialog of a workspace that is read-only', async () => {
   await press('start');
   expect(plan).toHaveBeenCalledWith('Start simulation');
   expect(dialog()).toBeNull();
+});
+
+it('keeps the example apart from what the brand reads once it is open', async () => {
+  const read = vi.fn(async () => (read.mock.calls.length > 1 ? 'own' : 'example'));
+  function Kept() {
+    return <p>{useKeptRead('results', read, ['b1']).value ?? 'loading'}</p>;
+  }
+  await draw(false, true, <Kept />);
+  expect(container.querySelector('p:last-child')!.textContent).toBe('example');
+  read.mockReturnValue(new Promise(() => {}));
+  await draw(false, false, <Kept />);
+  expect(container.textContent).toBe('loading');
 });
 
 it('leaves an open area as it is', async () => {
