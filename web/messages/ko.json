@@ -25751,6 +25751,185 @@
         "winter": "겨울용 러닝화 추천해 줘",
         "heavy": "체중이 많이 나가고 무릎이 아픈 사람에게 맞는 러닝화"
       }
+    },
+    "example": {
+      "standing": {
+        "missedSome": "AI 플랫폼 {total}개 중 {count}개에서 Nike 없이 경쟁사만 언급됩니다",
+        "missedAll": "Nike 없이 경쟁사만 언급됩니다",
+        "named": "답변에 Nike가 언급됩니다",
+        "namedSome": "일부 플랫폼에서 Nike가 언급됩니다",
+        "nobody": "Nike도 경쟁사도 언급되지 않습니다"
+      },
+      "filters": {
+        "opportunity": "Nike의 현재 상태",
+        "missed": "Nike 없이 경쟁사만 언급됨",
+        "named": "Nike가 언급됨"
+      },
+      "basis": {
+        "average": {
+          "bofu": "퍼센트는 Nike를 선택한 에이전트의 평균입니다.",
+          "mofu": "퍼센트는 Nike를 후보 목록에 넣은 에이전트의 평균입니다.",
+          "tofu": "퍼센트는 Nike를 기억하는 에이전트의 평균입니다."
+        }
+      },
+      "results": {
+        "you": "Nike",
+        "bofu": {
+          "question": "에이전트 중 얼마나 Nike를 선택했나요?",
+          "you": "Nike를 선택함",
+          "why": "{count, plural, other {에이전트 #명}}이 Nike를 선택하지 않은 이유",
+          "headline": "결정 {all}번 중 {own}번 Nike가 선택되었습니다.",
+          "none": "결정 {all}번 중 Nike는 한 번도 선택되지 않았습니다."
+        },
+        "mofu": {
+          "question": "에이전트 중 얼마나 Nike를 최종 후보에 올렸나요?",
+          "you": "Nike를 최종 후보에 올림",
+          "why": "{count, plural, other {에이전트 #명}}이 Nike를 최종 후보에 올리지 않은 이유",
+          "headline": "결정 {all}번 중 {own}번 Nike가 최종 후보에 올랐습니다.",
+          "none": "결정 {all}번 중 Nike는 한 번도 최종 후보에 오르지 못했습니다."
+        },
+        "tofu": {
+          "question": "에이전트 중 얼마나 Nike를 기억하나요?",
+          "you": "Nike를 기억함",
+          "why": "{count, plural, other {에이전트 #명}}이 Nike를 기억하지 못하는 이유",
+          "headline": "결정 {all}번 중 {own}번 Nike가 기억에 남았습니다.",
+          "none": "결정 {all}번 중 Nike는 한 번도 기억에 남지 못했습니다."
+        },
+        "outcomes": {
+          "own": "Nike를 선택함"
+        },
+        "whyHelp": "에이전트는 한 번씩만 세며, 선호한 브랜드와 Nike의 가장 큰 차이를 이유로 봅니다.",
+        "reasons": {
+          "absent": "답변에 Nike가 언급되지 않음",
+          "unseen": "Nike가 나오기 전에 읽기를 멈춤",
+          "must": "Nike에 꼭 필요한 조건이 없음: {need}",
+          "unsaid": "{need}: 답변에 Nike에 대한 언급이 없음",
+          "unmet": "{need}: 답변에서 Nike가 충족하지 못한다고 함"
+        },
+        "views": {
+          "pages": "Nike 페이지",
+          "personasHint": "누가 Nike를 선택하나요?"
+        },
+        "ownPage": "Nike 페이지",
+        "pageNotUsed": "Nike 페이지가 쓰이지 않음",
+        "topicWhy": "왜 Nike가 아닌가요?",
+        "topicWhyHelp": "Nike를 선택하지 않은 에이전트 가운데 주된 이유별 비율입니다.",
+        "personaWhy": "Nike 이름이 나왔는데 무엇이 막았나요?",
+        "page": {
+          "title": "답변 속 Nike 페이지",
+          "help": "답변에 있는 내용과 빠진 내용은 AI 답변에서, 페이지에 있는 내용은 Nike 페이지에서 읽은 것입니다.",
+          "notCited": "{platform}에서 출처로 표시한 Nike 페이지가 없습니다",
+          "said": "답변이 Nike에 대해 말하는 것",
+          "unmet": "답변이 Nike에 부족하다고 말하는 것",
+          "unsaid": "답변이 Nike에 대해 빠뜨린 것",
+          "notNamed": "답변에 Nike 이름이 없습니다.",
+          "best": "답변이 Nike가 이 모든 것을 갖췄다고 말하고 AI가 Nike를 추천한다면",
+          "check": "빠진 내용이 Nike 페이지에 있나요? 없다면 사실인 경우에만 추가하세요.",
+          "read": "이에 대해 Nike 페이지에 적힌 내용"
+        }
+      },
+      "whatIf": {
+        "intro": "AI 답변이 Nike에 대해 무엇을 말할지 체크하세요.",
+        "options": {
+          "name": "답변에 Nike 이름이 나옵니다",
+          "recommend": "AI가 Nike를 추천합니다",
+          "first": "Nike가 가장 먼저 언급됩니다",
+          "need": "답변이 Nike에 대해 이렇게 말합니다: {need}"
+        },
+        "price": {
+          "once": "답변에 Nike의 가격이 나옵니다({currency})",
+          "month": "답변에 Nike의 월 가격이 나옵니다({currency})",
+          "year": "답변에 Nike의 연 가격이 나옵니다({currency})"
+        },
+        "verdict": {
+          "none": "이것으로 Nike를 선택하는 에이전트가 늘지는 않습니다."
+        },
+        "honest": "Nike에 맞는 내용만 체크하세요. 답변이 그렇게 말한다면 무엇이 달라지는지 보여줄 뿐, 실제로 그렇게 된다는 뜻은 아닙니다."
+      },
+      "path": {
+        "whyNot": "왜 Nike가 아닐까요? {reason}",
+        "mofu": {
+          "kept": "Nike를 후보에 넣음"
+        },
+        "tofu": {
+          "kept": "Nike를 기억함"
+        }
+      },
+      "prompts": {
+        "missed": "Nike가 놓치고 있는 것",
+        "missedHint": "경쟁사는 있는데 Nike는 없습니다"
+      },
+      "jobs": {
+        "help": "시뮬레이션에서 예상되는 효과 순서입니다. 답변에 이 내용이 담기고 AI가 Nike를 추천할 때만 효과가 있습니다. 약속드릴 수는 없습니다.",
+        "unsaid": "답변에 나오지 않는 Nike 관련 내용: {needs}",
+        "unmet": "답변에서 Nike에 부족하다고 하는 점: {needs}",
+        "noPage": "여기서는 답변이 Nike 페이지를 사용하지 않습니다. 이 프롬프트에 가장 맞는 페이지를 확인하세요.",
+        "page": {
+          "no": "이 페이지에서 Nike에 없다고 하는 내용: {needs}."
+        },
+        "articleHelp": "Nike가 언급되지 않고 맞는 Nike 페이지도 없는 프롬프트를 위한 글입니다. 토픽마다 글 하나입니다.",
+        "siteHelp": "Nike가 언급되지 않는 프롬프트에서 최근 30일 동안 AI 답변이 출처로 쓴 사이트입니다.",
+        "looked": "글과 사이트 제안을 위해 가장 많은 AI 플랫폼에서 Nike가 빠진 프롬프트 {count, number}개를 살펴봤습니다. Nike가 언급되지 않는 프롬프트가 {left, number}개 더 있습니다."
+      },
+      "answerPath": {
+        "lead": {
+          "absent": "{platforms} {count, plural, other {답변}}에 Nike 이름이 나오지 않습니다.",
+          "passing": "{platforms} {count, plural, other {답변}}에서 Nike 이름은 지나가듯 언급될 뿐입니다."
+        },
+        "nothing": "선택한 모든 AI 플랫폼이 여기서 Nike 이름 이상의 내용을 말합니다.",
+        "card": {
+          "questionsPresent": "{count, plural, other {질문 #개}}. {tracked}개를 추적 중이며 Nike는 {present}개의 답변에 나옵니다.",
+          "searches": "Nike 페이지에서 찾지 못한 AI 검색"
+        },
+        "questions": {
+          "present": "Nike가 나옵니다: {total}개 중 {present}개",
+          "absent": "Nike가 나오지 않습니다"
+        },
+        "reason": {
+          "pageCited": "AI가 이미 여기서 Nike 페이지를 사용합니다. AI 검색 중 {count, plural, other {#개}}는 이 페이지에 있는지 알 수 없습니다.",
+          "pageFits": "이 Prompt에 맞는 Nike 페이지가 있습니다. AI 검색 중 {count, plural, other {#개}}는 이 페이지에 있는지 알 수 없습니다.",
+          "article": "Nike 사이트에서 파악한 {count, plural, other {#개 페이지}} 중 이 Prompt에 맞는 것이 없습니다."
+        },
+        "page": {
+          "none": "이 Prompt에 맞는 Nike 페이지를 찾지 못했습니다."
+        },
+        "sources": {
+          "named": "{total}개 중 {count}개에 Nike 이름 있음",
+          "unnamed": "이 답변들에 Nike 이름 없음"
+        }
+      },
+      "journey": {
+        "present": "지난 7일 답변 {total}개 중 {count}개에 Nike가 나옵니다",
+        "planFew": "여기서는 답변 {total}개 중 {present}개에 Nike가 나옵니다.",
+        "behindHere": "Nike가 여기서 가장 뒤처져 있습니다",
+        "state": {
+          "absent": "Nike가 나오지 않음"
+        },
+        "lead": {
+          "help": "추적하는 플랫폼의 지난 7일 답변입니다. 답변이 Nike를 언급하거나 Nike 사이트를 인용하면 나온 것으로 셉니다. 강함: 답변의 절반 이상. 적음: 그보다 적음. 가장 뒤처진 단계는 경쟁사가 Nike보다 가장 많이 언급되는 단계입니다.",
+          "strong": "답변을 확인한 질문 {count}개 중 {strong}개에서 Nike가 강합니다.",
+          "noneStrong": "답변을 확인한 질문 {count}개 중 Nike가 강한 질문이 없습니다.",
+          "few": "질문 {count}개에는 Nike가 적게 나옵니다.",
+          "absent": "질문 {count}개에는 Nike가 전혀 나오지 않습니다.",
+          "behind": "Nike는 ‘{step}’ 단계에서 가장 뒤처져 있습니다. 그곳에서 가장 많이 언급되는 곳: {rival}.",
+          "notBehind": "답변이 충분한 단계에서는 Nike가 뒤처진 곳이 없습니다.",
+          "tooFew": "Nike가 어느 단계에서 뒤처졌는지 말하기에는 답변이 너무 적습니다."
+        },
+        "agents": {
+          "tofu": "에이전트 100명 중 {count}명이 Nike를 기억함",
+          "mofu": "에이전트 100명 중 {count}명이 Nike를 후보에 올림",
+          "bofu": "에이전트 100명 중 {count}명이 Nike를 선택함"
+        },
+        "averages": {
+          "title": "Nike를 선택할까요?"
+        },
+        "panel": {
+          "visibility": "Nike의 가시성",
+          "how": "Nike가 어떻게 나올 수 있나요?",
+          "howHelp": "AI가 무엇을 검색했는지, Nike 페이지에 무엇이 부족한지, 다음 단계는 무엇인지 확인하세요.",
+          "strong": "Nike는 여기서 강합니다. 페이지의 정보를 최신으로 유지하세요."
+        }
+      }
     }
   },
   "citations": {

@@ -1,10 +1,12 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Check, CircleHelp, Minus, X, type LucideIcon } from 'lucide-react';
+import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { InfoTip } from '@/components/settings/info-tip';
 import { platformLabel } from '@/config/platform-labels';
 import { factsOn } from '@/lib/simulation/page-facts';
-import { shortUrl, type PageSays, type ResultRow } from '@/lib/simulation/results';
+import { shortUrl, type PageSays, type ResultRow, type Tell } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
 import { usePercent } from './_result-parts';
 
@@ -14,6 +16,51 @@ const TONES = {
   unsaid: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
 };
 
+/** What a group of facts means, as a mark. */
+const MARKS: Record<keyof typeof TONES, LucideIcon> = { said: Check, unmet: X, unsaid: Minus };
+const SAYS_MARKS: Record<PageSays, LucideIcon> = {
+  yes: Check,
+  no: X,
+  missing: Minus,
+  unsure: CircleHelp,
+};
+
+/** The worst way to be described to the best. */
+const TELLS: Tell[] = ['against', 'mentioned', 'reserved', 'recommended', 'best'];
+const tellColor = (at: number) =>
+  at === 0 ? 'bg-red-500' : at < 3 ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-500';
+
+/** More answers than this are a bar, not a box each. */
+const MOST_BOXES = 20;
+/** How many of the answers used the page. */
+function AnswerBoxes({ count, total }: { count: number; total: number }) {
+  if (total > MOST_BOXES)
+    return (
+      <span
+        aria-hidden
+        className="block h-2.5 w-40 max-w-full overflow-hidden rounded-full bg-muted"
+      >
+        <span
+          className="block h-full rounded-full bg-emerald-600 dark:bg-emerald-500"
+          style={{ width: `${(100 * count) / total}%` }}
+        />
+      </span>
+    );
+  return (
+    <span aria-hidden className="flex flex-wrap gap-1">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          className={cn(
+            'h-5 w-4 rounded-sm',
+            i < count ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-muted-foreground/20',
+          )}
+        />
+      ))}
+    </span>
+  );
+}
+
 const CHIP = 'max-w-full rounded-full px-2.5 py-0.5 text-[13px] break-words';
 const SAYS_TONES: Record<PageSays, string> = {
   yes: TONES.said,
@@ -21,6 +68,18 @@ const SAYS_TONES: Record<PageSays, string> = {
   missing: TONES.unsaid,
   unsure: 'bg-muted text-muted-foreground',
 };
+const TONES_OFF = SAYS_TONES.unsure;
+
+function Mark({ icon: Icon, tone }: { icon: LucideIcon; tone: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn('flex size-7 shrink-0 items-center justify-center rounded-full', tone)}
+    >
+      <Icon className="size-4" />
+    </span>
+  );
+}
 
 /**
  * The brand's own page in the answers to one prompt on one platform: whether
@@ -36,8 +95,10 @@ export function OwnPageFacts({
   const tFacts = useTranslations('simulation.results.facts');
   const tWhatIf = useTranslations('simulation.whatIf');
   const percent = usePercent();
+  const format = useFormatter();
   const name = platformLabel(platform);
   const facts = factsOn(page.pages, [...page.unmet, ...page.unsaid]) ?? [];
+  const at = page.tell ? TELLS.indexOf(page.tell) : -1;
   const has = (says: PageSays) => facts.some((f) => f.says === says);
 
   return (
@@ -45,40 +106,62 @@ export function OwnPageFacts({
       {page.pages.length ? (
         <ul className="space-y-1.5">
           {page.pages.map(({ url, answers, state }) => (
-            <li key={url}>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                dir="ltr"
-                className="font-medium break-all underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                {shortUrl(url)}
-              </a>
-              <p className="text-muted-foreground">
-                {t('cited', { platform: name, count: answers, total: page.answers })}
-              </p>
-              {(state === 'gone' || state === 'unread') && <p>{t(state)}</p>}
+            <li
+              key={url}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border p-3"
+            >
+              <AIProviderAvatar provider={resolveAIProvider(platform)} className="size-9" />
+              <div className="min-w-0 flex-[1_1_14rem]">
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="font-medium break-all underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {shortUrl(url)}
+                </a>
+                <p className="text-muted-foreground">
+                  {t('cited', { platform: name, count: answers, total: page.answers })}
+                </p>
+                {(state === 'gone' || state === 'unread') && <p>{t(state)}</p>}
+              </div>
+              <AnswerBoxes count={answers} total={page.answers} />
             </li>
           ))}
         </ul>
       ) : (
         <p className="text-muted-foreground">{t('notCited', { platform: name })}</p>
       )}
-      <p>
-        {page.tell ? (
-          <>
-            <span className="text-muted-foreground">{tFacts('how')}: </span>
-            {tFacts(`tell.${page.tell}`)}
-          </>
-        ) : (
-          t('notNamed')
-        )}
-      </p>
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-4">
+      {page.tell ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="text-muted-foreground">{tFacts('how')}: </span>
+          <span aria-hidden className="flex gap-1">
+            {TELLS.map((id, i) => (
+              <span
+                key={id}
+                className={cn(
+                  'h-2.5 w-8 rounded-full',
+                  i <= at ? tellColor(at) : 'bg-muted-foreground/20',
+                )}
+              />
+            ))}
+          </span>
+          <span className="font-medium">{tFacts(`tell.${page.tell}`)}</span>
+        </div>
+      ) : (
+        <p>{t('notNamed')}</p>
+      )}
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">
         {(['said', 'unmet', 'unsaid'] as const).map((key) => (
-          <div key={key} className="space-y-1.5">
-            <dt className="text-[13px] text-muted-foreground">{t(key)}</dt>
+          <div key={key} className="space-y-3 rounded-lg border p-3">
+            <dt className="flex items-center gap-2.5">
+              <Mark icon={MARKS[key]} tone={page[key].length ? TONES[key] : TONES_OFF} />
+              <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">{t(key)}</span>
+              <span className="text-2xl font-semibold tabular-nums">
+                {format.number(page[key].length)}
+              </span>
+            </dt>
             <dd className="flex flex-wrap gap-1.5">
               {page[key].length ? (
                 page[key].map((need) => (
@@ -103,8 +186,9 @@ export function OwnPageFacts({
             {facts.map(({ need, says, quote }) => (
               <li
                 key={need}
-                className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2 first:pt-0"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 first:pt-0"
               >
+                <Mark icon={SAYS_MARKS[says]} tone={SAYS_TONES[says]} />
                 <div className="min-w-0 flex-[1_1_12rem]">
                   <p className="font-medium break-words">
                     <bdi>{need}</bdi>

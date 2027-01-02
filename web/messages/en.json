@@ -25755,6 +25755,185 @@
         "winter": "Recommend running shoes for winter",
         "heavy": "Running shoes for a heavy runner with knee pain"
       }
+    },
+    "example": {
+      "standing": {
+        "missedSome": "On {count} of {total} AI platforms a competitor is named and Nike isn't",
+        "missedAll": "A competitor is named and Nike isn't",
+        "named": "Nike is named in the answers",
+        "namedSome": "Nike is named on some platforms",
+        "nobody": "Neither Nike nor a competitor is named"
+      },
+      "filters": {
+        "opportunity": "Where Nike stands",
+        "missed": "Competitor named, Nike isn't",
+        "named": "Nike is named"
+      },
+      "basis": {
+        "average": {
+          "bofu": "The percent is the average of agents who chose Nike.",
+          "mofu": "The percent is the average of agents who put Nike on their shortlist.",
+          "tofu": "The percent is the average of agents who remember Nike."
+        }
+      },
+      "results": {
+        "you": "Nike",
+        "bofu": {
+          "question": "How many agents chose Nike?",
+          "you": "chose Nike",
+          "why": "Why {count, plural, one {# agent} other {# agents}} didn't choose Nike",
+          "headline": "Nike was chosen in {own} of {all} decisions.",
+          "none": "No agent chose Nike in {all} decisions."
+        },
+        "mofu": {
+          "question": "How many agents put Nike on their shortlist?",
+          "you": "put Nike on their shortlist",
+          "why": "Why {count, plural, one {# agent} other {# agents}} left Nike off their shortlist",
+          "headline": "Nike made the shortlist in {own} of {all} decisions.",
+          "none": "No agent put Nike on its shortlist in {all} decisions."
+        },
+        "tofu": {
+          "question": "How many agents remember Nike?",
+          "you": "remember Nike",
+          "why": "Why {count, plural, one {# agent doesn't} other {# agents don't}} remember Nike",
+          "headline": "Nike was remembered in {own} of {all} decisions.",
+          "none": "No agent remembered Nike in {all} decisions."
+        },
+        "outcomes": {
+          "own": "Chose Nike"
+        },
+        "whyHelp": "Each agent counts once, under the biggest gap between Nike and the brand they preferred.",
+        "reasons": {
+          "absent": "The answer didn't name Nike",
+          "unseen": "They stopped reading before Nike",
+          "must": "Nike lacks a must-have: {need}",
+          "unsaid": "{need}: the answer doesn't say it about Nike",
+          "unmet": "{need}: the answer says Nike falls short"
+        },
+        "views": {
+          "pages": "Nike's pages",
+          "personasHint": "Who picks Nike?"
+        },
+        "ownPage": "Nike's page",
+        "pageNotUsed": "Nike's page wasn't used",
+        "topicWhy": "Why not Nike?",
+        "topicWhyHelp": "Of the agents who didn't end up with Nike, the share of each main reason.",
+        "personaWhy": "What stopped them where Nike was named?",
+        "page": {
+          "title": "Nike's page in the answers",
+          "help": "What the answers say and leave out is read from the AI answers. What Nike's page says is read from that page.",
+          "notCited": "{platform} cited none of Nike's pages",
+          "said": "What the answers say of Nike",
+          "unmet": "Where the answers say Nike falls short",
+          "unsaid": "What the answers leave out about Nike",
+          "notNamed": "The answers don't name Nike.",
+          "best": "If the answers said Nike has all of this and AI recommended it",
+          "check": "Is what's left out on Nike's page? If not, add it, as long as it's true.",
+          "read": "What Nike's page says about these"
+        }
+      },
+      "whatIf": {
+        "intro": "Tick what the AI answers would say about Nike.",
+        "options": {
+          "name": "The answers name Nike",
+          "recommend": "The AI recommends Nike",
+          "first": "Nike is named first",
+          "need": "The answers say this of Nike: {need}"
+        },
+        "price": {
+          "once": "The answers give Nike's price ({currency})",
+          "month": "The answers give Nike's price a month ({currency})",
+          "year": "The answers give Nike's price a year ({currency})"
+        },
+        "verdict": {
+          "none": "This wouldn't win Nike more agents."
+        },
+        "honest": "Tick only what is true of Nike. This shows what would change if the answers said it, not that they will."
+      },
+      "path": {
+        "whyNot": "Why not Nike? {reason}",
+        "mofu": {
+          "kept": "Put Nike on their shortlist"
+        },
+        "tofu": {
+          "kept": "Remember Nike"
+        }
+      },
+      "prompts": {
+        "missed": "What Nike misses",
+        "missedHint": "A competitor is there, Nike isn't"
+      },
+      "jobs": {
+        "help": "In the order of their likely effect in the simulation. The effect counts only if the answers pick this up and the AI recommends Nike. We can't promise that.",
+        "unsaid": "The answers don't say this of Nike: {needs}",
+        "unmet": "The answers say Nike falls short on: {needs}",
+        "noPage": "The answers use no page of Nike's here. Check the page that fits this prompt best.",
+        "page": {
+          "no": "This page says Nike doesn't have this: {needs}."
+        },
+        "articleHelp": "For prompts that leave Nike out and that no page of Nike's fits. One article for each topic.",
+        "siteHelp": "Sites the AI answers use as a source for prompts that leave Nike out, from the last 30 days.",
+        "looked": "For articles and sites we looked at {count, plural, one {the # prompt} other {the # prompts}} missing Nike on the most AI platforms. {left, plural, one {# more prompt leaves} other {# more prompts leave}} Nike out."
+      },
+      "answerPath": {
+        "lead": {
+          "absent": "{platforms} {count, plural, one {doesn't} other {don't}} name Nike here.",
+          "passing": "{platforms} only {count, plural, one {mentions} other {mention}} Nike in passing."
+        },
+        "nothing": "Every AI platform picked says more than Nike's name here.",
+        "card": {
+          "questionsPresent": "{count, plural, one {# question} other {# questions}}. {tracked} tracked, and Nike is in the answers to {present}.",
+          "searches": "AI's searches not found on Nike's pages"
+        },
+        "questions": {
+          "present": "Nike is there: {present} of {total}",
+          "absent": "Nike isn't there"
+        },
+        "reason": {
+          "pageCited": "AI already uses a page of Nike's here. {count, plural, one {# of its searches isn't} other {# of its searches aren't}} known to be on it.",
+          "pageFits": "Nike has a page that fits this prompt. {count, plural, one {# of AI's searches isn't} other {# of AI's searches aren't}} known to be on it.",
+          "article": "Of the {count, plural, one {# page} other {# pages}} we know on Nike's site, none fits this prompt."
+        },
+        "page": {
+          "none": "We found no page of Nike's that fits this prompt."
+        },
+        "sources": {
+          "named": "Nike is named in {count} of {total}",
+          "unnamed": "These answers don't name Nike"
+        }
+      },
+      "journey": {
+        "present": "Nike is in {count} of {total} answers of the last 7 days",
+        "planFew": "Nike is in {present} of {total} answers here.",
+        "behindHere": "Nike is furthest behind here",
+        "state": {
+          "absent": "Nike isn't there"
+        },
+        "lead": {
+          "help": "Answers of the last 7 days on the tracked platforms. Nike counts as there when an answer names it or cites its site. Strong: in half of the answers or more. Few: in fewer. The step furthest behind is the one where a competitor is named most ahead of Nike.",
+          "strong": "Nike is strong in {strong} of the {count, plural, one {# question} other {# questions}} we've seen answers for.",
+          "noneStrong": "{count, plural, one {Nike isn't strong in the one question} other {Nike is strong in none of the # questions}} we've seen answers for.",
+          "few": "Nike shows up little in {count, plural, one {# question} other {# questions}}.",
+          "absent": "Nike is absent in {count, plural, one {# question} other {# questions}}.",
+          "behind": "Nike is furthest behind in “{step}”. {rival} is named most there.",
+          "notBehind": "Nike is behind in no step we have enough answers for.",
+          "tooFew": "There are too few answers to say which step Nike is behind in."
+        },
+        "agents": {
+          "tofu": "{count} of 100 agents remembered Nike",
+          "mofu": "{count} of 100 agents shortlisted Nike",
+          "bofu": "{count} of 100 agents chose Nike"
+        },
+        "averages": {
+          "title": "Would they choose Nike?"
+        },
+        "panel": {
+          "visibility": "Nike's visibility",
+          "how": "How does Nike get in?",
+          "howHelp": "See what AI searched for, what Nike's pages lack and the next step.",
+          "strong": "Nike is strong here. Keep what its page says up to date."
+        }
+      }
     }
   },
   "citations": {

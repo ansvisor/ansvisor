@@ -228,7 +228,7 @@ Tick questions to simulate them. You see how many prompts it uses, and nothing s
 **Would they choose you?** averages your simulated questions in each step. It says nothing about moving from one step to the next. **Download** saves the map as a table (Excel).
 
 ## What if the answers said something else?
-Open **Results** › **What if?** and pick any prompt you simulated and an AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**.
+Open **Results** › **What if?** and pick any prompt you simulated and an AI platform, or press **Try** in an opened result. It lists what the AI answers could say of you and don't yet: that they name you, recommend you, name you first, or say you have what customers look for. Tick one or more, or type the price the answers would give. The same agents decide again, and you see how many would choose you **Now** and **With your ticks**. Of the 100 figures, green ones chose you already and your ticks win the gold ones.
 
 The number beside each line is how many agents it adds together with what is already ticked. **The difference is clear** appears only when the two likely ranges are apart. Tick only what is true of your brand. This shows what would change if the answers said it, not that they will.
 

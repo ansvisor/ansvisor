@@ -25724,6 +25724,185 @@
         "winter": "推荐一双冬天穿的跑鞋",
         "heavy": "体重大、膝盖疼的人适合什么跑鞋"
       }
+    },
+    "example": {
+      "standing": {
+        "missedSome": "在 {total} 个 AI 平台中，有 {count} 个提及竞争对手而未提及 Nike",
+        "missedAll": "竞争对手被提及，而 Nike 没有",
+        "named": "回答中提及了 Nike",
+        "namedSome": "部分平台提及了 Nike",
+        "nobody": "Nike 和竞争对手均未被提及"
+      },
+      "filters": {
+        "opportunity": "Nike 的现状",
+        "missed": "提及竞争对手，未提及 Nike",
+        "named": "提及了 Nike"
+      },
+      "basis": {
+        "average": {
+          "bofu": "百分比是选择 Nike 的智能体的平均值。",
+          "mofu": "百分比是将 Nike 列入候选名单的智能体的平均值。",
+          "tofu": "百分比是记得 Nike 的智能体的平均值。"
+        }
+      },
+      "results": {
+        "you": "Nike",
+        "bofu": {
+          "question": "有多少智能体选择了 Nike？",
+          "you": "选择了 Nike",
+          "why": "{count, plural, other {# 个智能体}}没有选择 Nike 的原因",
+          "headline": "在 {all} 次决定中，有 {own} 次选择了 Nike。",
+          "none": "在 {all} 次决定中，没有一次选择 Nike。"
+        },
+        "mofu": {
+          "question": "有多少智能体把 Nike 列入候选名单？",
+          "you": "把 Nike 列入候选名单",
+          "why": "{count, plural, other {# 个智能体}}没有把 Nike 列入候选名单的原因",
+          "headline": "在 {all} 次决定中，有 {own} 次把 Nike 列入候选名单。",
+          "none": "在 {all} 次决定中，没有一次把 Nike 列入候选名单。"
+        },
+        "tofu": {
+          "question": "有多少智能体记住了 Nike？",
+          "you": "记住了 Nike",
+          "why": "{count, plural, other {# 个智能体}}没有记住 Nike 的原因",
+          "headline": "在 {all} 次决定中，有 {own} 次记住了 Nike。",
+          "none": "在 {all} 次决定中，没有一次记住 Nike。"
+        },
+        "outcomes": {
+          "own": "选择了 Nike"
+        },
+        "whyHelp": "每个智能体只计一次，原因取 Nike 与其偏好品牌之间最大的差距。",
+        "reasons": {
+          "absent": "回答没有提到 Nike",
+          "unseen": "在读到 Nike 之前就停下了",
+          "must": "Nike 缺少必备条件：{need}",
+          "unsaid": "{need}：回答没有提及 Nike 的情况",
+          "unmet": "{need}：回答称 Nike 不符合"
+        },
+        "views": {
+          "pages": "Nike 的页面",
+          "personasHint": "谁选择了 Nike？"
+        },
+        "ownPage": "Nike 的页面",
+        "pageNotUsed": "未使用 Nike 的页面",
+        "topicWhy": "为什么不是 Nike？",
+        "topicWhyHelp": "在没有选择 Nike 的智能体中，各主要原因所占的比例。",
+        "personaWhy": "提到 Nike 时，是什么阻碍了他们？",
+        "page": {
+          "title": "回答中的 Nike 页面",
+          "help": "回答提到和遗漏的内容读取自 AI 回答，页面上的内容读取自 Nike 的页面。",
+          "notCited": "{platform} 没有引用 Nike 的任何页面",
+          "said": "回答对 Nike 的描述",
+          "unmet": "回答认为 Nike 不足的地方",
+          "unsaid": "回答没有提到的 Nike 相关内容",
+          "notNamed": "回答没有提到 Nike。",
+          "best": "如果回答说 Nike 具备以上全部，并且 AI 推荐 Nike",
+          "check": "没有提到的内容，Nike 的页面上有吗？如果没有，且内容属实，请补充。",
+          "read": "Nike 的页面对这些的说明"
+        }
+      },
+      "whatIf": {
+        "intro": "勾选 AI 回答会如何描述 Nike。",
+        "options": {
+          "name": "回答提到了 Nike",
+          "recommend": "AI 推荐 Nike",
+          "first": "Nike 最先被提到",
+          "need": "回答提到 Nike 具备：{need}"
+        },
+        "price": {
+          "once": "回答给出了 Nike 的价格（{currency}）",
+          "month": "回答给出了 Nike 的月价（{currency}）",
+          "year": "回答给出了 Nike 的年价（{currency}）"
+        },
+        "verdict": {
+          "none": "这不会为 Nike 带来更多智能体。"
+        },
+        "honest": "请只勾选符合 Nike 实际情况的内容。这里显示的是回答这样说时会有什么变化，并不表示回答一定会这样说。"
+      },
+      "path": {
+        "whyNot": "为什么不是 Nike？{reason}",
+        "mofu": {
+          "kept": "将 Nike 列入候选"
+        },
+        "tofu": {
+          "kept": "记住了 Nike"
+        }
+      },
+      "prompts": {
+        "missed": "Nike 错过的",
+        "missedHint": "竞争对手在，而 Nike 不在"
+      },
+      "jobs": {
+        "help": "按模拟中可能的效果排序。只有当回答采用了这些信息并且 AI 推荐 Nike 时，效果才成立。我们无法保证。",
+        "unsaid": "回答没有提到 Nike 的：{needs}",
+        "unmet": "回答认为 Nike 不足的方面：{needs}",
+        "noPage": "回答在这里没有使用 Nike 的任何页面。请检查最适合此 Prompt 的页面。",
+        "page": {
+          "no": "此页面表示 Nike 不具备：{needs}。"
+        },
+        "articleHelp": "针对没有提到 Nike、且 Nike 没有合适页面的 Prompt。每个主题一篇文章。",
+        "siteHelp": "在没有提到 Nike 的 Prompt 中，AI 回答过去 30 天用作来源的网站。",
+        "looked": "对于文章和网站，我们查看了在最多 AI 平台上缺少 Nike 的 {count, number} 个 Prompt。另有 {left, number} 个 Prompt 没有提到 Nike。"
+      },
+      "answerPath": {
+        "lead": {
+          "absent": "{platforms} 的{count, plural, other {回答}}没有提到 Nike。",
+          "passing": "{platforms} 的{count, plural, other {回答}}只是顺带提到 Nike。"
+        },
+        "nothing": "所选的每个 AI 平台在这里都不只是提到 Nike 的名字。",
+        "card": {
+          "questionsPresent": "{count, plural, other {# 个问题}}。已追踪其中 {tracked} 个，Nike 在 {present} 个的回答中出现。",
+          "searches": "在 Nike 的页面上未找到的 AI 搜索"
+        },
+        "questions": {
+          "present": "有 Nike：{present} / {total}",
+          "absent": "没有 Nike"
+        },
+        "reason": {
+          "pageCited": "AI 在这里已经使用了 Nike 的一个页面。其中 {count, plural, other {# 个搜索}}，我们不确定该页面是否涵盖。",
+          "pageFits": "Nike 有一个适合此 Prompt 的页面。AI 的 {count, plural, other {# 个搜索}}，我们不确定该页面是否涵盖。",
+          "article": "在我们已知的 Nike 网站的 {count, plural, other {# 个页面}}中，没有适合此 Prompt 的。"
+        },
+        "page": {
+          "none": "我们没有找到适合此 Prompt 的 Nike 页面。"
+        },
+        "sources": {
+          "named": "{total} 个中有 {count} 个提到 Nike",
+          "unnamed": "这些回答没有提到 Nike"
+        }
+      },
+      "journey": {
+        "present": "过去 7 天的 {total} 个回答中，Nike 出现在 {count} 个里",
+        "planFew": "在这里的 {total} 个回答中，Nike 出现在 {present} 个里。",
+        "behindHere": "Nike 在这里落后最多",
+        "state": {
+          "absent": "Nike 未出现"
+        },
+        "lead": {
+          "help": "所跟踪的平台过去 7 天的回答。回答提到 Nike 或引用 Nike 的网站，即算作出现。强：出现在一半或以上的回答中。少：不到一半。落后最多的一步，是竞品被提到的次数领先 Nike 最多的一步。",
+          "strong": "在已看到回答的 {count} 个问题中，Nike 在 {strong} 个里表现强。",
+          "noneStrong": "在已看到回答的 {count} 个问题中，Nike 没有一个表现强。",
+          "few": "Nike 在 {count} 个问题中出现较少。",
+          "absent": "Nike 在 {count} 个问题中完全没有出现。",
+          "behind": "Nike 在“{step}”这一步落后最多。那里被提到最多的是 {rival}。",
+          "notBehind": "在回答足够的步骤中，Nike 都没有落后。",
+          "tooFew": "回答太少，无法判断 Nike 在哪一步落后。"
+        },
+        "agents": {
+          "tofu": "100 个智能体中有 {count} 个记住了 Nike",
+          "mofu": "100 个智能体中有 {count} 个把 Nike 列入候选",
+          "bofu": "100 个智能体中有 {count} 个选择了 Nike"
+        },
+        "averages": {
+          "title": "他们会选择 Nike 吗？"
+        },
+        "panel": {
+          "visibility": "Nike 的可见度",
+          "how": "Nike 如何出现在回答中？",
+          "howHelp": "看看 AI 搜索了什么、Nike 的页面缺少什么，以及下一步。",
+          "strong": "Nike 在这里表现强。请保持页面信息为最新。"
+        }
+      }
     }
   },
   "citations": {

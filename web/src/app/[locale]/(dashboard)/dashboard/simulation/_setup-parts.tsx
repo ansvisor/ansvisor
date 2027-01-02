@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { GOLD_SELECTED } from '@/components/ui/selected';
@@ -28,7 +28,10 @@ export function PickedBar({
   );
 }
 
-/** The steps of a set-up, each with what it holds so far; any of them opens. */
+/**
+ * The steps of a set-up, each with its number and what it holds so far; any of
+ * them opens. The last one starts it, and shows that.
+ */
 export function StepNav<Id extends string>({
   steps,
   current,
@@ -42,7 +45,7 @@ export function StepNav<Id extends string>({
   return (
     <nav aria-label={t('label')}>
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {steps.map(({ id, name, note, done, disabled }) => {
+        {steps.map(({ id, name, note, done, disabled }, i) => {
           const on = id === current;
           return (
             <li key={id} className="flex">
@@ -52,20 +55,28 @@ export function StepNav<Id extends string>({
                 disabled={disabled}
                 onClick={() => onOpen(id)}
                 className={cn(
-                  'flex w-full min-w-0 cursor-pointer disabled:cursor-default disabled:opacity-60 items-start gap-2 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                  'flex w-full min-w-0 cursor-pointer disabled:cursor-default disabled:opacity-60 items-center gap-3 rounded-xl border bg-card p-3 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                   on ? cn('border-transparent', GOLD_SELECTED) : !disabled && 'hover:bg-muted',
                 )}
               >
-                <span aria-hidden className="flex h-5 w-4 shrink-0 items-center justify-center">
+                <span
+                  aria-hidden
+                  data-slot="step-mark"
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums',
+                    on
+                      ? 'bg-gold text-stone-950'
+                      : done
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : 'bg-muted text-muted-foreground',
+                  )}
+                >
                   {done && !on ? (
-                    <Check className="size-4 text-emerald-700 dark:text-emerald-400" />
+                    <Check className="size-4" />
+                  ) : i === steps.length - 1 ? (
+                    <Play className="ms-0.5 size-3.5 fill-current" />
                   ) : (
-                    <span
-                      className={cn(
-                        'size-2.5 rounded-full',
-                        on ? 'bg-gold' : 'bg-muted-foreground/30',
-                      )}
-                    />
+                    i + 1
                   )}
                 </span>
                 <span className="min-w-0">

@@ -25768,6 +25768,185 @@
         "winter": "Kışın koşmak için ayakkabı öner",
         "heavy": "Kilolu ve dizi ağrıyan biri için koşu ayakkabısı"
       }
+    },
+    "example": {
+      "standing": {
+        "missedSome": "{total} AI platformunun {count} tanesinde rakip anılıyor, Nike anılmıyor",
+        "missedAll": "Rakip anılıyor, Nike anılmıyor",
+        "named": "Yanıtlarda Nike geçiyor",
+        "namedSome": "Bazı platformlarda Nike geçiyor",
+        "nobody": "Ne Nike ne de bir rakip anılıyor"
+      },
+      "filters": {
+        "opportunity": "Nike'ın durumu",
+        "missed": "Rakip anılıyor, Nike anılmıyor",
+        "named": "Nike geçiyor"
+      },
+      "basis": {
+        "average": {
+          "bofu": "Yüzde, Nike'ı seçen agentların ortalamasıdır.",
+          "mofu": "Yüzde, Nike'ı kısa listesine alan agentların ortalamasıdır.",
+          "tofu": "Yüzde, Nike'ı aklında tutan agentların ortalamasıdır."
+        }
+      },
+      "results": {
+        "you": "Nike",
+        "bofu": {
+          "question": "Agentların kaçı Nike'ı seçti?",
+          "you": "Nike'ı seçti",
+          "why": "{count, plural, one {# agent} other {# agent}} Nike'ı neden seçmedi?",
+          "headline": "{all} kararın {own} tanesinde Nike'ı seçtiler.",
+          "none": "{all} kararın hiçbirinde Nike'ı seçmediler."
+        },
+        "mofu": {
+          "question": "Agentların kaçı Nike'ı kısa listesine aldı?",
+          "you": "Nike'ı kısa listesine aldı",
+          "why": "{count, plural, one {# agent} other {# agent}} Nike'ı neden kısa listesine almadı?",
+          "headline": "{all} kararın {own} tanesinde Nike kısa listeye girdi.",
+          "none": "{all} kararın hiçbirinde Nike kısa listeye girmedi."
+        },
+        "tofu": {
+          "question": "Agentların kaçının aklında Nike kaldı?",
+          "you": "Nike'ı aklında tuttu",
+          "why": "{count, plural, one {# agentın} other {# agentın}} aklında Nike neden kalmadı?",
+          "headline": "{all} kararın {own} tanesinde Nike akılda kaldı.",
+          "none": "{all} kararın hiçbirinde Nike akılda kalmadı."
+        },
+        "outcomes": {
+          "own": "Nike'ı seçti"
+        },
+        "whyHelp": "Her agent bir kez sayılır: tercih ettiği markayla Nike arasındaki en büyük fark neden olarak yazılır.",
+        "reasons": {
+          "absent": "Yanıtta Nike yoktu",
+          "unseen": "Nike'ın olduğu yere kadar okumadı",
+          "must": "Olmazsa olmazı Nike'ta yok: {need}",
+          "unsaid": "{need}: yanıtta Nike için yazmıyor",
+          "unmet": "{need}: yanıt Nike'ı yetersiz gösteriyor"
+        },
+        "views": {
+          "pages": "Nike'ın sayfaları",
+          "personasHint": "Kim Nike'ı seçiyor?"
+        },
+        "ownPage": "Nike'ın sayfası",
+        "pageNotUsed": "Nike'ın sayfası kullanılmadı",
+        "topicWhy": "Neden Nike değil?",
+        "topicWhyHelp": "Nike'ı seçmeyen agentlar içinde her ana nedenin payı.",
+        "personaWhy": "Nike'ın adı geçerken neye takıldılar?",
+        "page": {
+          "title": "Yanıtlarda Nike'ın sayfası",
+          "help": "Yanıtlarda ne yazdığı ve neyin eksik olduğu AI yanıtlarından, Nike'ın sayfasında ne yazdığı ise o sayfadan okunur.",
+          "notCited": "{platform} Nike'ın hiçbir sayfasını kaynak göstermedi",
+          "said": "Yanıtlarda Nike için yazanlar",
+          "unmet": "Yanıtların Nike'ı yetersiz gösterdiği yerler",
+          "unsaid": "Yanıtlarda Nike için yazmayanlar",
+          "notNamed": "Yanıtlarda Nike geçmiyor.",
+          "best": "Yanıtlarda bunların hepsi Nike'ta var yazsaydı ve AI Nike'ı önerseydi",
+          "check": "Yanıtlarda yazmayanlar Nike'ın sayfasında var mı? Yoksa ve doğruysa ekleyin.",
+          "read": "Nike'ın sayfasında bunlar yazıyor mu?"
+        }
+      },
+      "whatIf": {
+        "intro": "AI yanıtları Nike için ne deseydi? İşaretleyin.",
+        "options": {
+          "name": "Yanıtlarda Nike geçiyor",
+          "recommend": "AI Nike'ı öneriyor",
+          "first": "Nike ilk sırada anılıyor",
+          "need": "Yanıtlarda Nike için bu yazıyor: {need}"
+        },
+        "price": {
+          "once": "Yanıtlarda Nike'ın fiyatı yazıyor ({currency})",
+          "month": "Yanıtlarda Nike'ın aylık fiyatı yazıyor ({currency})",
+          "year": "Yanıtlarda Nike'ın yıllık fiyatı yazıyor ({currency})"
+        },
+        "verdict": {
+          "none": "Bu, Nike'a daha fazla agent kazandırmazdı."
+        },
+        "honest": "Yalnızca Nike için doğru olanları işaretleyin. Bu, yanıtlarda yazsaydı ne değişeceğini gösterir; yazacağı anlamına gelmez."
+      },
+      "path": {
+        "whyNot": "Neden Nike değil? {reason}",
+        "mofu": {
+          "kept": "Nike'ı kısa listesine aldı"
+        },
+        "tofu": {
+          "kept": "Nike'ı aklında tuttu"
+        }
+      },
+      "prompts": {
+        "missed": "Nike'ın kaçırdıkları",
+        "missedHint": "Rakip var, Nike yok"
+      },
+      "jobs": {
+        "help": "Sıra, simülasyondaki olası etkiye göre. Etki, bilgiler yanıtlara girer ve AI Nike'ı önerirse geçerlidir. Bunun sözünü veremeyiz.",
+        "unsaid": "Yanıtlarda Nike için yazmıyor: {needs}",
+        "unmet": "Yanıtlara göre Nike'ın eksik kaldığı yer: {needs}",
+        "noPage": "Yanıtlar burada Nike'ın hiçbir sayfasını kullanmıyor. Bu prompta en uygun sayfayı kontrol edin.",
+        "page": {
+          "no": "Bu sayfa bunun Nike'ta olmadığını söylüyor: {needs}."
+        },
+        "articleHelp": "Nike'ı anmayan ve Nike'ın hiçbir sayfasının uymadığı promptlar için. Her konuya bir yazı.",
+        "siteHelp": "Nike'ı anmayan promptlarda AI yanıtlarının son 30 günde kaynak gösterdiği siteler.",
+        "looked": "Yazı ve site önerileri için, Nike'ın en çok yapay zekâda anılmadığı {count, number} prompta baktık. Nike'ı anmayan {left, number} prompt daha var."
+      },
+      "answerPath": {
+        "lead": {
+          "absent": "{platforms} {count, plural, one {cevabında} other {cevaplarında}} Nike geçmiyor.",
+          "passing": "{platforms} {count, plural, one {cevabında} other {cevaplarında}} Nike yalnızca laf arasında geçiyor."
+        },
+        "nothing": "Bu promptta seçilen bütün AI platformları Nike'ı laf arasında geçirmekten fazlasını yapıyor.",
+        "card": {
+          "questionsPresent": "{count, plural, one {# soru} other {# soru}}. {tracked} tanesi takip ediliyor, {present} tanesinin cevabında Nike var.",
+          "searches": "AI'ın arayıp Nike'ın sayfalarında bulamadığımız"
+        },
+        "questions": {
+          "present": "Nike var: {present} / {total}",
+          "absent": "Nike yok"
+        },
+        "reason": {
+          "pageCited": "AI burada zaten Nike'ın bir sayfasını kullanıyor, ama {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
+          "pageFits": "Nike'ın bu prompta uyan bir sayfası var, ama AI'ın {count, plural, one {# aramasının} other {# aramasının}} karşılığını bu sayfada görmedik.",
+          "article": "Nike'ın sitesinde bildiğimiz {count, plural, one {# sayfadan} other {# sayfadan}} hiçbiri bu prompta uymuyor."
+        },
+        "page": {
+          "none": "Nike'ın bu prompta uyan bir sayfasını bulamadık."
+        },
+        "sources": {
+          "named": "{total} cevaptan {count} tanesinde Nike var",
+          "unnamed": "Bu cevaplarda Nike yok"
+        }
+      },
+      "journey": {
+        "present": "Son 7 günün {total} cevabından {count} tanesinde Nike var",
+        "planFew": "Buradaki {total} cevaptan {present} tanesinde Nike var.",
+        "behindHere": "Nike en çok burada geride",
+        "state": {
+          "absent": "Nike yok"
+        },
+        "lead": {
+          "help": "Takip edilen platformların son 7 gündeki cevapları. Bir cevap Nike'ı anıyor ya da sitesini kaynak gösteriyorsa Nike var sayılır. Güçlü: cevapların en az yarısında var. Az: yarısından azında. En geride olduğu adım, bir rakibin Nike'tan en çok fazla anıldığı adımdır.",
+          "strong": "Bu yolculukta cevabını gördüğümüz {count} sorunun {strong} tanesinde Nike güçlü.",
+          "noneStrong": "{count, plural, one {Bu yolculukta cevabını gördüğümüz tek soruda Nike güçlü değil.} other {Bu yolculukta cevabını gördüğümüz # sorunun hiçbirinde Nike güçlü değil.}}",
+          "few": "{count} soruda Nike az geçiyor.",
+          "absent": "{count} soruda Nike hiç yok.",
+          "behind": "Nike en çok “{step}” adımında geride kalıyor. Orada en çok {rival} anılıyor.",
+          "notBehind": "Nike, yeterince cevap gördüğümüz hiçbir adımda geride değil.",
+          "tooFew": "Nike'ın hangi adımda geride olduğunu söylemek için cevap sayısı az."
+        },
+        "agents": {
+          "tofu": "100 agent'ın {count} tanesinde Nike akılda kaldı",
+          "mofu": "100 agent'ın {count} tanesinde Nike kısa listeye girdi",
+          "bofu": "100 agent'ın {count} tanesinde Nike seçildi"
+        },
+        "averages": {
+          "title": "Nike'ı seçerler mi?"
+        },
+        "panel": {
+          "visibility": "Nike'ın görünürlüğü",
+          "how": "Nike nasıl yer alır?",
+          "howHelp": "AI'ın ne aradığını, Nike'ın sayfalarında neyin eksik olduğunu ve sıradaki hamleyi görün.",
+          "strong": "Nike burada güçlü. Sayfasındaki bilgiyi güncel tutun."
+        }
+      }
     }
   },
   "citations": {

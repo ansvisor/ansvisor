@@ -917,8 +917,8 @@ it('shows the own page in the answers, first where there is most to gain', async
   expect(card()).toContain('shop.example/trail');
   expect(card()).toContain('ChatGPT cited this page in 3 of 7 answers');
   expect(card()).toContain("How it's described: Only mentioned");
-  expect(card()).toContain('What the answers leave out about youWaterproof');
-  expect(card()).toContain('Where the answers say you fall shortNone');
+  expect(card()).toContain('What the answers leave out about you1Waterproof');
+  expect(card()).toContain('Where the answers say you fall short0None');
   expect(card()).toContain('20% → 54%');
 });
 
