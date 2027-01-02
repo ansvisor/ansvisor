@@ -11,17 +11,19 @@ import { webhookHost, type WorkflowDestination } from '@/lib/content/workflow-de
  */
 export async function getTaskWebhook(brandId: string): Promise<WorkflowDestination> {
   const supabase = await createClient();
+  // Zapier stores one row per event subscription; inspect all active rows.
   const { data, error } = await supabase
     .from('webhook_configs')
     .select('webhook_url, events')
     .eq('brand_id', brandId)
-    .eq('is_active', true)
-    .limit(1);
+    .eq('is_active', true);
   if (error) return { ready: false, host: null };
-  const config = (data ?? []).find((row) => row.events?.includes('action_task.sent'));
-  return config
-    ? { ready: true, host: webhookHost(config.webhook_url) }
-    : { ready: false, host: null };
+  const subscribed = (data ?? []).filter((row) => row.events?.includes('action_task.sent'));
+  if (!subscribed.length) return { ready: false, host: null };
+  // The API sends to every subscribed webhook; do not imply a single destination
+  // in the confirmation when the task will go to different hosts.
+  const hosts = new Set(subscribed.map((row) => webhookHost(row.webhook_url)));
+  return { ready: true, host: hosts.size === 1 ? (hosts.values().next().value ?? null) : null };
 }
 
 /**

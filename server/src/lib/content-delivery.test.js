@@ -167,6 +167,7 @@ beforeEach(() => {
   db.configs = [
     {
       id: 'w1',
+      name: 'Default',
       webhook_url: 'https://hooks.acme.example/cms',
       webhook_secret: 's3cret',
       events: ['content_draft.sent'],
@@ -319,6 +320,7 @@ describe('sendContentPages', () => {
       },
       {
         id: 'w2',
+        name: 'Default',
         webhook_url: 'https://b.example',
         webhook_secret: 's',
         events: ['content_draft.sent'],
@@ -336,6 +338,25 @@ describe('sendContentPages', () => {
       status: 'sent',
       http_status: 200,
       response_excerpt: 'taken',
+    });
+  });
+
+  it('signs a Zapier subscription notification without offering a publishing callback', async () => {
+    db.configs = [
+      {
+        id: 'zapier-1',
+        name: 'Zapier:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        webhook_url: 'https://hooks.zapier.com/catch',
+        webhook_secret: 'zapier-secret',
+        events: ['content_draft.sent'],
+      },
+    ];
+    await send();
+    const [, body, options] = postJson.mock.calls[0];
+    expect(JSON.parse(body)).toMatchObject({ callback_url: null, callback_method: null });
+    expect(options.headers).toMatchObject({
+      'X-Webhook-Secret': 'zapier-secret',
+      'X-Ansvisor-Signature': expect.stringMatching(/^sha256=/),
     });
   });
 

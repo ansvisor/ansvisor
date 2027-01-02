@@ -85,6 +85,7 @@ beforeEach(async () => {
   state.configs = [
     {
       brand_id: 'b1',
+      name: 'Default',
       is_active: true,
       webhook_secret: 's3cret',
       events: ['content_draft.sent'],
@@ -138,6 +139,26 @@ describe('POST /webhooks/content-drafts/:deliveryId/status', () => {
 
     expect((await call({ status: 'failed', reason: 'CMS down' })).status).toBe(202);
     expect(state.deliveries[0].status).toBe('sent');
+  });
+
+  it('does not accept the secret of a programmatic Zapier subscription', async () => {
+    state.configs.unshift({
+      brand_id: 'b1',
+      name: 'Zapier:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      is_active: true,
+      webhook_secret: 'zapier-secret',
+      events: ['content_draft.sent'],
+    });
+    const res = await call(
+      { status: 'published', url: 'https://a.example' },
+      { secret: 'zapier-secret' },
+    );
+    expect(res.status).toBe(401);
+    expect(isBrandActive).not.toHaveBeenCalled();
+    expect(state.deliveries[0].status).toBe('sent');
+    expect(state.drafts[0].status).toBe('ready');
+    expect(state.rpcs).toEqual([]);
+    expect((await published('https://a.example')).status).toBe(200);
   });
 
   it('asks about the plan only once the secret matched', async () => {

@@ -93,6 +93,7 @@ router.post('/:deliveryId/status', async (req, res) => {
       .from('webhook_configs')
       .select('webhook_secret, events')
       .eq('brand_id', delivery.brand_id)
+      .eq('name', 'Default')
       .eq('is_active', true);
     if (configError) throw new Error(configError.message);
     const provided = req.get('X-Webhook-Secret');
