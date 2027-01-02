@@ -20812,7 +20812,6 @@
       }
     },
     "earlyAccess": {
-      "badge": "抢先体验",
       "title": "赢得 ChatGPT 正在交谈的买家",
       "lead": "ChatGPT 中的广告会在人们询问该买哪款产品时触达他们。Ansvisor 会显示哪里仅靠内容就能赢得答案、哪里用广告赢得更快，让你只在有回报的地方付费。",
       "gets": {
@@ -20820,14 +20819,8 @@
         "drafts": "根据品牌事实核对过的 ChatGPT 广告草稿",
         "cost": "来自 ChatGPT Ads 账户的花费和每个 AI 辅助注册的成本"
       },
-      "contact": "联系我们",
       "few": "我们会先向少数团队开放广告。",
-      "done": "谢谢。我们会发邮件与你一起设置广告。",
-      "failed": "消息未发送成功，请重试。",
-      "platforms": "平台",
-      "chatgptNote": "ChatGPT 对话中的广告",
-      "first": "首发",
-      "later": "即将推出"
+      "example": "示例"
     },
     "locked": {
       "title": "广告功能包含在 {plan} 计划及以上",
@@ -25668,6 +25661,32 @@
       "shortGrowth": "还差 {count, number} 个。您可以升级到 Growth，或先用现有的数量开始。",
       "usedUp": "您已用完本月的 {limit, number} 个 Prompt。购买模拟包可立即继续，或等到{date}。",
       "usedUpGrowth": "您已用完本月的 {limit, number} 个 Prompt。升级到 Growth 可立即继续，或等到{date}。"
+    },
+    "early": {
+      "title": "用您自己的 Prompt 试一试",
+      "text": "我们先向少数团队开放模拟。提交申请后，我们会通过邮件回复您。",
+      "example": "示例结果",
+      "brand": "虚构品牌：Nordhollow Outdoor",
+      "price": "价格",
+      "agents": "{count, plural, other {# 个智能体}}",
+      "personas": {
+        "first": "第一次买帐篷的人",
+        "family": "带家人露营的人",
+        "winter": "冬天也露营的人"
+      },
+      "rivals": {
+        "first": "Peakarra",
+        "second": "Bootaria",
+        "third": "Trailoma"
+      },
+      "questions": {
+        "lookFor": "选购防水帐篷要看什么？",
+        "rating": "帐篷的防水指数是什么意思？",
+        "seasons": "选三季帐还是四季帐？",
+        "brands": "哪些品牌有四人帐篷？",
+        "budget": "买四人帐篷预算多少合适？",
+        "lightest": "最轻的四人帐篷是哪款？"
+      }
     }
   },
   "citations": {
@@ -33129,6 +33148,7 @@
     "views": {
       "label": "要显示的账户",
       "search": "搜索",
+      "requests": "申请",
       "handMade": "手动设置的 Enterprise",
       "starter": "Starter",
       "growth": "Growth",
@@ -33746,8 +33766,6 @@
       "simulatedHint": "模拟的 Prompt：0 表示协议不包含客户模拟。",
       "withoutSimulated": "此协议未说明可模拟多少个 Prompt。如果按现状购买，在您设置数量之前，该账户可一次性试用 {count, number} 个。"
     },
-    "requestsLink": "请求",
-    "requestsOpen": "请求（{count}）",
     "simulation": {
       "title": "模拟的 Prompt",
       "description": "此账户可模拟的 Prompt 数量，由其品牌共用，不计入 AI 用量。",
@@ -33781,7 +33799,9 @@
       "notInDeal": "已付款的协议不包含客户模拟，因此已关闭。",
       "dealWithout": "已付款的协议未说明可模拟多少个 Prompt。请选择“付费”并输入数量。",
       "noteDeal": "已付款协议中的数量。在此选择其他选项会取代它，直到您再次选择此项。",
-      "noteRights": "来自上方的试用额度：整个试用期仅一次。在此选择其他选项会取代它，直到您再次选择此项。"
+      "noteRights": "来自上方的试用额度：整个试用期仅一次。在此选择其他选项会取代它，直到您再次选择此项。",
+      "early": "抢先体验：输入数量之前保持关闭。",
+      "noteEarly": "客户模拟处于抢先体验阶段：只有您设置了数量的账户才能使用。付费套餐的数量每月重新计算；免费试用期间，该数量适用于整个试用期。"
     },
     "members": {
       "title": "成员",
@@ -33805,7 +33825,8 @@
         "self": "您不能在此移除自己。",
         "mismatch": "输入的内容不匹配。"
       }
-    }
+    },
+    "requestsWaiting": "条待处理"
   },
   "staffTrackingHealth": {
     "accountsLink": "账户",
@@ -39150,9 +39171,7 @@
     "failed": "未能保存。请重试。"
   },
   "staffRequests": {
-    "accountsLink": "账户",
-    "title": "请求",
-    "description": "想购买超出方案额度的客户。",
+    "description": "希望抢先体验或需要超出套餐用量的客户。",
     "views": {
       "label": "显示的请求",
       "open": "待处理",
@@ -39170,7 +39189,9 @@
       "simulation_questions": {
         "month": "想要每月 {amount} 个模拟问题",
         "year": "想要每年 {amount} 个模拟问题"
-      }
+      },
+      "simulation_access": "想试用客户模拟",
+      "ads_access": "想试用广告"
     },
     "recipients": {
       "title": "谁会收到邮件？",
@@ -39185,7 +39206,12 @@
         "last": "至少要保留一个地址。",
         "failed": "无法保存，请重试。"
       }
-    }
+    },
+    "giveAccess": "开通",
+    "gave": "已开通，并已发邮件至 {email}。",
+    "gaveNoMail": "已开通，但邮件可能没有发出。请您直接联系 {email}。",
+    "plan": "{plan} 套餐",
+    "onTrial": "{plan} 套餐，免费试用"
   },
   "creators": {
     "title": "达人",
@@ -39330,6 +39356,20 @@
     "naming": {
       "text": "仍在确认 {count, plural, other {# 个 YouTube 视频}}属于哪个频道。在此之前每个视频单独计数，因此数字可能会减少。",
       "refresh": "刷新"
+    }
+  },
+  "earlyAccess": {
+    "ask": "申请使用",
+    "asked": {
+      "title": "我们已收到您的申请",
+      "text": "在您的账户中开通后，我们会发邮件到您的登录邮箱。"
+    },
+    "askManager": "请让工作区的管理员或经理申请使用。",
+    "failed": "申请未能发送，请重试。",
+    "examples": {
+      "tent": "适合露营新手的平价帐篷",
+      "waterproof": "推荐一款四人防水帐篷",
+      "sleepingBag": "我想买一个冬季露营用的睡袋"
     }
   }
 }

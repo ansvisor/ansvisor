@@ -67,6 +67,9 @@ vi.mock('@/lib/stripe', () => ({
   },
 }));
 
+vi.mock('@/lib/simulation/access', async (original) =>
+  (await import('@/lib/simulation/without-early-access.test-util')).withoutEarlyAccess(original),
+);
 const { supabaseAdmin } = await import('@/lib/supabase/admin');
 const db = supabaseAdmin as unknown as FakeSupabase;
 const { SubscriptionInactiveError } = await import('@/lib/subscription-guard');

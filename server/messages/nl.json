@@ -735,6 +735,17 @@
         "month": "{amount} simulatievragen per maand",
         "year": "{amount} simulatievragen per jaar"
       }
+    },
+    "email": "E-mail",
+    "plan": "Abonnement",
+    "onTrial": "{plan}, gratis proefperiode",
+    "roles": {
+      "admin": "Beheerder",
+      "manager": "Manager"
+    },
+    "access": {
+      "simulation_access": "{account} wil Klantsimulatie proberen",
+      "ads_access": "{account} wil Advertenties proberen"
     }
   },
   "simulationStopped": {
@@ -743,5 +754,13 @@
     "body": "De simulatie in {workspace} is daar gestopt. Ze heeft geen prompts van deze maand gebruikt en we zijn niet overgestapt op het model van Ansvisor.",
     "fix": "Wat gelezen is, blijft bewaard: start opnieuw zodra het is opgelost, dan gaat de simulatie daar verder.",
     "button": "Simulatie openen"
+  },
+  "accessOpened": {
+    "subject": "Klantsimulatie staat open in uw account",
+    "title": "Klantsimulatie staat open in uw account",
+    "body": "U vroeg om het te proberen. U kunt nu simulaties uitvoeren met uw eigen prompts.",
+    "bodyBrand": "U vroeg om het te proberen voor {brand}. U kunt nu simulaties uitvoeren met uw eigen prompts.",
+    "button": "Klantsimulatie openen",
+    "footer": "U krijgt deze e-mail omdat u vroege toegang hebt aangevraagd. Antwoord als u hulp nodig hebt."
   }
 }

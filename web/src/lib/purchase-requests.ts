@@ -4,6 +4,11 @@
 export const MAX_AMOUNT = 1_000_000;
 export const MAX_NOTE = 1000;
 
+/** An area in early access someone asks to try (00846): no amount, no period. */
+export type AccessKind = 'simulation_access' | 'ads_access';
+/** How long one dealt with still counts as asked; the API has the same. */
+export const ACCESS_AGAIN_DAYS = 30;
+
 export type RequestPeriod = 'month' | 'year';
 export const REQUEST_PERIODS: RequestPeriod[] = ['month', 'year'];
 

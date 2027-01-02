@@ -4,8 +4,8 @@ route: /dashboard/ads
 keywords: [ads connections, ads sync, daily ad numbers, chatgpt ads, chatgpt ads api key, google ads, microsoft advertising, meta ads, linkedin ads, coming later, connect an ad account, google analytics in ads]
 synonyms: [connect google ads, link ad account, ad integrations, facebook ads, instagram ads, ad platform billing]
 plan: growth
-updated: 2026-12-05
-last_checked: 2026-12-05
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -29,9 +29,9 @@ Once a day Ansvisor reads each connected account's campaigns: impressions, click
 
 Under each account the card says when it last read the numbers. If a read fails, the account shows **Needs attention** and why, for example a refused key. Ansvisor tries again the next day.
 
-## Coming later
+## Which accounts can be connected
 
-**Google Ads** (including ads in AI Overviews and AI Mode), **Microsoft Advertising** (including ads in Copilot), **Meta Ads** and **LinkedIn Ads** show **Coming later**. They can't be connected yet, and nothing in Ads uses them.
+Only a ChatGPT Ads account can be connected for now.
 
 ## Google Analytics
 

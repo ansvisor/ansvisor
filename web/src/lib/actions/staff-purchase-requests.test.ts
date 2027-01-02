@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { getUser, from, recipients } = vi.hoisted(() => ({
+const { getUser, from, recipients, allow, mail } = vi.hoisted(() => ({
+  allow: vi.fn(),
+  mail: vi.fn(),
   getUser: vi.fn(),
   from: vi.fn(),
   recipients: vi.fn(),
@@ -12,7 +14,10 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { g
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from } }));
 vi.mock('@/lib/staff-accounts', () => ({ isUuid: (id: string) => id === 'r1' }));
 vi.mock('@/lib/staff-purchase-requests', () => ({ readRequestRecipients: recipients }));
-const { setPurchaseRequestDone, setRequestRecipient } = await import('./staff-purchase-requests');
+vi.mock('./staff-simulation', () => ({ saveSimulationAllowance: allow }));
+vi.mock('@/lib/access-opened-email', () => ({ askAccessOpenedEmail: mail }));
+const { giveSimulationAccess, setPurchaseRequestDone, setRequestRecipient } =
+  await import('./staff-purchase-requests');
 
 const eq = vi.fn();
 const update = vi.fn();
@@ -35,7 +40,54 @@ it('is not there for anyone but staff', async () => {
   signIn('ana@shop.test');
   await expect(setPurchaseRequestDone('r1', true)).rejects.toThrow('Not found');
   await expect(setRequestRecipient('x@empler.ai', true)).rejects.toThrow('Not found');
+  await expect(giveSimulationAccess('r1')).rejects.toThrow('Not found');
   expect(from).not.toHaveBeenCalled();
+});
+
+describe('giveSimulationAccess', () => {
+  const growth = { id: 'o1', plan: 'growth', subscription_status: 'active', plan_overrides: null };
+  const asks = (org: object, kind = 'simulation_access') => {
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: { kind, organizations: { contract_plan: null, simulation_allowances: null, ...org } },
+      error: null,
+    });
+    from.mockReturnValue({
+      update,
+      select: () => ({ eq: () => ({ maybeSingle }) }),
+    });
+  };
+  beforeEach(() => {
+    allow.mockResolvedValue({ ok: true });
+    mail.mockResolvedValue(true);
+  });
+
+  it('gives 10 prompts, for some days to an account made by hand, and tells who asked', async () => {
+    asks(growth);
+    expect(await giveSimulationAccess('r1')).toEqual({ ok: true, mailed: true });
+    expect(allow).toHaveBeenCalledWith('o1', 10, false);
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ done_by: 'staff@ansvisor.com' }));
+    expect(mail).toHaveBeenCalledWith('r1');
+    asks({ ...growth, plan: 'enterprise' });
+    mail.mockResolvedValue(false);
+    expect(await giveSimulationAccess('r1')).toEqual({ ok: true, mailed: false });
+    expect(allow).toHaveBeenLastCalledWith('o1', 10, true);
+  });
+
+  it('keeps the number of one already open', async () => {
+    asks({ ...growth, simulation_allowances: { monthly_prompts: 40, free_from: null } });
+    expect(await giveSimulationAccess('r1')).toEqual({ ok: true, mailed: true });
+    expect(allow).not.toHaveBeenCalled();
+  });
+
+  it('gives nothing for another kind of request, and tells nobody when it was not saved', async () => {
+    asks(growth, 'ads_access');
+    expect(await giveSimulationAccess('r1')).toEqual({ ok: false });
+    asks(growth);
+    allow.mockResolvedValue({ ok: false });
+    expect(await giveSimulationAccess('r1')).toEqual({ ok: false });
+    expect(update).not.toHaveBeenCalled();
+    expect(mail).not.toHaveBeenCalled();
+  });
 });
 
 it('marks a request done by whom, and opens it again', async () => {

@@ -4,8 +4,8 @@ route: /dashboard/ads
 keywords: [ads, advertising, paid ads, earn or pay, buying-intent prompts, sponsored ads, ads in chat, /earn-or-pay, /ad-drafts, paid opportunity, paid opportunity agent, chatgpt ads only, coming later]
 synonyms: [ad campaigns, paid search, ppc, chatgpt ads, google ads, microsoft advertising, advertise in ai answers, pay for ai answers, weekly ads agent]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-05
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -15,7 +15,7 @@ sources: [web/messages/en.json, web/src/lib/ads/channels.ts, web/src/app/[locale
 
 ## ChatGPT Ads first
 
-Ads works with **ChatGPT Ads** for now. **Google Ads**, **Microsoft Advertising**, **Meta Ads** and **LinkedIn Ads** show as **Coming later** on **Connections**, and nothing in Ads uses them yet: no Google spend, Google drafts or Google Ads Editor files.
+Ads works with **ChatGPT Ads**.
 
 ## The four tabs
 
@@ -52,8 +52,6 @@ Open beside **Ads**, Chat reads the page's period and suggests questions such as
 
 - **Earn or pay** (**/earn-or-pay**) explains a prompt's decision: why, who AI picks, where you stand and its searches, with one next step. It never changes a decision.
 - **Ad drafts** (**/ad-drafts**) writes or rewrites a prompt's ChatGPT ad draft from your approved brand facts. Admins and Managers save it on a card they approve.
-
-**Paid overlap**, which reads Google Ads spend, comes later with Google Ads.
 
 Chat reads the rows your plan shows and says what isn't measured instead of guessing.
 

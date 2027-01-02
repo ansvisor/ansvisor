@@ -5,12 +5,16 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { StaffRequest } from '@/lib/staff-purchase-requests';
 
-const { setDone, setRecipient, refresh } = vi.hoisted(() => ({
+const { setDone, setRecipient, refresh, give, toast } = vi.hoisted(() => ({
+  give: vi.fn(),
+  toast: { success: vi.fn(), warning: vi.fn() },
   setDone: vi.fn(),
   setRecipient: vi.fn(),
   refresh: vi.fn(),
 }));
+vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/actions/staff-purchase-requests', () => ({
+  giveSimulationAccess: give,
   setPurchaseRequestDone: setDone,
   setRequestRecipient: setRecipient,
 }));
@@ -25,28 +29,36 @@ const { RequestsView } = await import('./_requests');
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-const request = (over: Partial<StaffRequest> = {}): StaffRequest => ({
-  id: 'r1',
-  account: { id: 'o1', name: 'Shop Group' },
-  brand: 'Our Shop',
-  email: 'ana@shop.test',
-  kind: 'simulation_questions',
-  amount: 1500,
-  period: 'month',
-  note: 'From March',
-  createdAt: '2026-12-31T10:00:00Z',
-  emailed: true,
-  doneAt: null,
-  doneBy: null,
-  ...over,
-});
+const request = (over: object = {}) =>
+  ({
+    person: { name: 'Ana Roe', role: 'manager' },
+    plan: { id: 'growth', contract: null, trial: false },
+    id: 'r1',
+    account: { id: 'o1', name: 'Shop Group' },
+    brand: 'Our Shop',
+    email: 'ana@shop.test',
+    kind: 'simulation_questions',
+    amount: 1500,
+    period: 'month',
+    note: 'From March',
+    createdAt: '2026-12-31T10:00:00Z',
+    emailed: true,
+    doneAt: null,
+    doneBy: null,
+    ...over,
+  }) as StaffRequest;
 let container: HTMLDivElement;
 let root: Root;
-const show = (requests: StaffRequest[], recipients = ['support@ansvisor.com'], done = false) =>
+const show = (
+  requests: StaffRequest[],
+  recipients = ['support@ansvisor.com'],
+  done = false,
+  waiting = 0,
+) =>
   act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <RequestsView done={done} requests={requests} recipients={recipients} />
+        <RequestsView done={done} requests={requests} recipients={recipients} waiting={waiting} />
       </NextIntlClientProvider>,
     ),
   );
@@ -78,6 +90,28 @@ it('says which account, brand and person want how many, and marks it done', asyn
   await press('Mark done');
   expect(setDone).toHaveBeenCalledWith('r1', true);
   expect(refresh).toHaveBeenCalled();
+});
+
+it('opens the simulation for who asked to try it, and says when the e-mail may not have gone', async () => {
+  const wish = { kind: 'simulation_access', amount: undefined, period: undefined, note: null };
+  give.mockResolvedValue({ ok: true, mailed: true });
+  await show([request(wish)], undefined, false, 2);
+  expect(container.textContent).toContain('Wants to try Customer Simulation');
+  expect(container.textContent).toContain('Ana Roe, Manager');
+  expect(container.textContent).toContain('Growth plan');
+  expect(container.querySelector('[data-slot="staff-requests-waiting"]')?.textContent).toBe(
+    '2 waiting',
+  );
+  await press('Give access');
+  expect(give).toHaveBeenCalledWith('r1');
+  expect(toast.success).toHaveBeenCalled();
+  give.mockResolvedValue({ ok: true, mailed: false });
+  await press('Give access');
+  expect(toast.warning.mock.calls[0][0]).toContain('Write to ana@shop.test yourself');
+  // Ads is opened by hand: only done or not.
+  await show([request({ ...wish, kind: 'ads_access' })]);
+  expect(container.textContent).toContain('Wants to try Ads');
+  expect(button('Give access')).toBeUndefined();
 });
 
 it('says when no e-mail went out, and who dealt with one', async () => {

@@ -1,28 +1,23 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 
 /**
- * Ads' early access (owner, 2026-12-05): ChatGPT Ads first, the other
- * platforms only named "Coming later", and Contact us, which asks the server
- * once and then thanks; the demo brand gets the plan dialog.
+ * Ads' early access (owner, 2026-12-05, reopened 2027-01-02): what Ads brings
+ * in ChatGPT, an example, and a button that asks for it. No other ad platform
+ * is named.
  */
 
-class AdsApiError extends Error {
-  code: string | null;
-  constructor(code: string | null) {
-    super('ads');
-    this.code = code;
-  }
-}
-const api = vi.hoisted(() => ({ requestAdsEarlyAccess: vi.fn() }));
-vi.mock('@/lib/ads/api', () => ({ ...api, AdsApiError }));
+const ask = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/purchase-requests', () => ({ requestEarlyAccess: ask }));
 const openUpgrade = vi.fn();
 vi.mock('@/components/providers/upgrade-gate', () => ({
-  useUpgradeDialog: () => ({ openUpgrade }),
+  useUpgradeGate: () => ({ openUpgrade, guard: (fn: unknown) => fn }),
 }));
+const role = vi.hoisted(() => ({ canManage: true }));
+vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('sonner', () => ({ toast: { error: toastError } }));
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} });
@@ -37,12 +32,11 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
-  api.requestAdsEarlyAccess.mockReset().mockResolvedValue({ logged: true });
-  openUpgrade.mockReset();
-  toastError.mockReset();
+  vi.clearAllMocks();
+  ask.mockResolvedValue({ ok: true, email: 'ana@shop.test' });
+  role.canManage = true;
   useBrandStore.setState({ brands: [], activeBrandId: 'b1' });
-  container = document.createElement('div');
-  document.body.appendChild(container);
+  container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
 });
 afterEach(() => {
@@ -50,54 +44,55 @@ afterEach(() => {
   container.remove();
 });
 
-const render = () =>
+const render = (asked = false) =>
   act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <AdsEarlyAccess />
+        <AdsEarlyAccess asked={asked} />
       </NextIntlClientProvider>,
     );
   });
-const contact = () =>
-  container.querySelector<HTMLButtonElement>('[data-action="ads.earlyAccess.contact"]');
+const button = () => container.querySelector<HTMLButtonElement>('[data-action="earlyAccess.ask"]');
 const click = () =>
   act(async () => {
-    contact()!.click();
+    button()!.click();
   });
 
-describe('AdsEarlyAccess', () => {
-  it('offers ChatGPT Ads first and only names the other platforms', async () => {
-    await render();
-    expect(container.textContent).toContain('Win the buyers ChatGPT is already talking to');
-    expect(container.textContent).toContain('ChatGPT AdsAds in ChatGPT conversationsFirst');
-    const later = [...container.querySelectorAll('[data-platform]')].map((row) => row.textContent);
-    expect(later).toEqual([
-      'Google AdsComing later',
-      'Microsoft AdvertisingComing later',
-      'Meta AdsComing later',
-      'LinkedIn AdsComing later',
-    ]);
-    expect(container.querySelectorAll('button')).toHaveLength(1);
-  });
+it('shows what Ads brings with an example, and names no other ad platform', async () => {
+  await render();
+  expect(container.textContent).toContain('Win the buyers ChatGPT is already talking to');
+  expect(container.textContent).toContain('Suggest a waterproof 4-person tentPay');
+  expect(container.textContent).not.toMatch(/Google|Meta|LinkedIn|Microsoft|later/i);
+  expect(container.querySelectorAll('button')).toHaveLength(1);
+});
 
-  it('sends the request for the brand, then thanks instead of the button', async () => {
-    await render();
-    await click();
-    expect(api.requestAdsEarlyAccess).toHaveBeenCalledWith('b1');
-    expect(contact()).toBeNull();
-    expect(container.querySelector('[data-slot="ads-early-access-done"]')?.textContent).toBe(
-      "Thanks. We'll e-mail you to set up Ads together.",
-    );
-  });
+it('asks for the brand, then says it arrived instead of the button', async () => {
+  await render();
+  await click();
+  expect(ask).toHaveBeenCalledWith('b1', 'ads_access');
+  expect(button()).toBeNull();
+  expect(container.textContent).toContain('Your request reached us');
+});
 
-  it('opens the plan dialog on the demo brand, and says when it failed', async () => {
-    api.requestAdsEarlyAccess.mockRejectedValueOnce(new AdsApiError('demo_brand'));
-    await render();
-    await click();
-    expect(openUpgrade).toHaveBeenCalledOnce();
-    expect(contact()).not.toBeNull();
-    api.requestAdsEarlyAccess.mockRejectedValueOnce(new AdsApiError('failed'));
-    await click();
-    expect(toastError).toHaveBeenCalledWith("Your message didn't go through. Try again.");
-  });
+it('says so at once when the workspace asked before, and whom to ask without the right', async () => {
+  await render(true);
+  expect(button()).toBeNull();
+  expect(container.textContent).toContain('Your request reached us');
+  role.canManage = false;
+  act(() => root.unmount());
+  root = createRoot(container);
+  await render();
+  expect(button()).toBeNull();
+  expect(container.textContent).toContain('Ask an admin or a manager');
+});
+
+it('opens the plan dialog on a demo brand or a lapsed plan, and says when it failed', async () => {
+  ask.mockResolvedValueOnce({ ok: false, failure: 'subscription' });
+  await render();
+  await click();
+  expect(openUpgrade).toHaveBeenCalledOnce();
+  expect(button()).not.toBeNull();
+  ask.mockResolvedValueOnce({ ok: false, failure: 'failed' });
+  await click();
+  expect(toastError).toHaveBeenCalledWith("Your request didn't go through. Try again.");
 });

@@ -212,8 +212,6 @@ export const dashboardNav: NavGroup[] = [
           { title: 'Library', href: '/dashboard/content/library' },
         ],
       },
-      // The people and communities AI answers cite (00838).
-      { title: 'Influencers', href: '/dashboard/influencers', icon: UserStar, newPill: true },
       {
         title: 'Site Audit',
         href: '/dashboard/audit',
@@ -231,6 +229,20 @@ export const dashboardNav: NavGroup[] = [
             currentOn: ['/dashboard/audit?tab=opportunities'],
           },
         ],
+      },
+      // The people and communities AI answers cite (00838).
+      { title: 'Influencers', href: '/dashboard/influencers', icon: UserStar, newPill: true },
+      // Ads (ADS-01): earn the AI answer, pay for it, or both. Last of
+      // Execution (owner, 2027-01-02; before, last of Analytics' areas), new.
+      // With ADS_ENABLED on, or on the cloud in early access. No
+      // requiredFeature: Starter opens the page and sees what Growth adds
+      // there (DECISIONS J), so the item isn't locked here.
+      {
+        title: 'Ads',
+        href: '/dashboard/ads',
+        icon: Megaphone,
+        requiresAds: true,
+        newPill: true,
       },
     ],
   },
@@ -294,18 +306,6 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/traffic',
         icon: LineChart,
         requiredFeature: 'advanced_analytics',
-      },
-      // Ads (ADS-01): earn the AI answer, pay for it, or both. Last of
-      // Analytics, after AI Referral Traffic, new. Only with ADS_ENABLED on,
-      // while it is in development (owner, 2026-11-10). No requiredFeature:
-      // Starter opens the page and sees what Growth adds there (DECISIONS J),
-      // so the item isn't locked here.
-      {
-        title: 'Ads',
-        href: '/dashboard/ads',
-        icon: Megaphone,
-        requiresAds: true,
-        newPill: true,
       },
       // Reports beside Dashboards (owner, 2026-12-27): both are for
       // showing results to someone else. Brand Visibility's header also opens

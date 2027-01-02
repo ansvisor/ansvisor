@@ -626,6 +626,8 @@ describe('coverage of the write routes', () => {
       'answer-exports.js',
       'bot-ingest.js',
       'cloro-callback.js',
+      // Staff opened the simulation for a workspace that asked (CRON_SECRET, called by the web): an e-mail.
+      'internal-access-opened.js',
       // A person's Today ranking for the AEO Operator (CRON_SECRET, called by the web): a read.
       'internal-action-center.js',
       // The free agent readiness page's checks (CRON_SECRET, called by the web): a public site, no brand.

@@ -735,6 +735,17 @@
         "month": "{amount} simulation questions a month",
         "year": "{amount} simulation questions a year"
       }
+    },
+    "email": "E-mail",
+    "plan": "Plan",
+    "onTrial": "{plan}, free trial",
+    "roles": {
+      "admin": "Admin",
+      "manager": "Manager"
+    },
+    "access": {
+      "simulation_access": "{account} wants to try Customer Simulation",
+      "ads_access": "{account} wants to try Ads"
     }
   },
   "simulationStopped": {
@@ -743,5 +754,13 @@
     "body": "The simulation in {workspace} stopped there. It used none of this month's prompts, and we didn't switch to Ansvisor's model.",
     "fix": "What was read is kept: once this is fixed, start it again and it goes on from there.",
     "button": "Open the simulation"
+  },
+  "accessOpened": {
+    "subject": "Customer Simulation is open on your account",
+    "title": "Customer Simulation is open on your account",
+    "body": "You asked to try it. You can now run simulations with your own prompts.",
+    "bodyBrand": "You asked to try it for {brand}. You can now run simulations with your own prompts.",
+    "button": "Open Customer Simulation",
+    "footer": "You get this e-mail because you asked for early access. Reply if you need help."
   }
 }

@@ -20839,7 +20839,6 @@
       }
     },
     "earlyAccess": {
-      "badge": "얼리 액세스",
       "title": "ChatGPT가 이미 대화 중인 구매자를 잡으세요",
       "lead": "ChatGPT 광고는 사람들이 어떤 제품을 살지 묻는 순간에 도달합니다. Ansvisor는 콘텐츠만으로 답변을 얻는 곳과 광고가 더 빨리 얻는 곳을 보여 주므로, 효과가 있는 곳에만 비용을 씁니다.",
       "gets": {
@@ -20847,14 +20846,8 @@
         "drafts": "브랜드 정보로 확인한 ChatGPT 광고 초안",
         "cost": "ChatGPT Ads 계정의 지출과 AI 기여 가입당 비용"
       },
-      "contact": "문의하기",
       "few": "광고는 먼저 일부 팀에 공개합니다.",
-      "done": "감사합니다. 광고를 함께 설정하기 위해 이메일을 드리겠습니다.",
-      "failed": "메시지를 보내지 못했습니다. 다시 시도하세요.",
-      "platforms": "플랫폼",
-      "chatgptNote": "ChatGPT 대화 속 광고",
-      "first": "먼저",
-      "later": "곧 제공"
+      "example": "예시"
     },
     "locked": {
       "title": "Ads 기능은 {plan} 플랜부터 포함됩니다",
@@ -25695,6 +25688,32 @@
       "shortGrowth": "{count, number}개가 부족합니다. Growth로 변경하거나 남은 만큼만 시작하세요.",
       "usedUp": "이번 달 프롬프트 {limit, number}개를 모두 사용했습니다. 지금 계속하려면 팩을 구매하거나 {date}까지 기다리세요.",
       "usedUpGrowth": "이번 달 프롬프트 {limit, number}개를 모두 사용했습니다. 지금 계속하려면 Growth로 변경하거나 {date}까지 기다리세요."
+    },
+    "early": {
+      "title": "직접 만든 프롬프트로 사용해 보세요",
+      "text": "먼저 일부 팀에 시뮬레이션을 공개하고 있습니다. 신청하시면 이메일로 답변드리겠습니다.",
+      "example": "예시 결과",
+      "brand": "가상의 브랜드: Nordhollow Outdoor",
+      "price": "가격",
+      "agents": "{count, plural, other {에이전트 #개}}",
+      "personas": {
+        "first": "첫 텐트를 사는 사람",
+        "family": "가족과 캠핑하는 사람",
+        "winter": "겨울에도 캠핑하는 사람"
+      },
+      "rivals": {
+        "first": "Peakarra",
+        "second": "Bootaria",
+        "third": "Trailoma"
+      },
+      "questions": {
+        "lookFor": "방수 텐트를 고를 때 무엇을 봐야 하나요?",
+        "rating": "텐트의 내수압은 무슨 뜻인가요?",
+        "seasons": "3계절 텐트와 4계절 텐트 중 무엇이 좋을까요?",
+        "brands": "4인용 텐트를 만드는 브랜드는 어디인가요?",
+        "budget": "4인용 텐트 예산은 얼마가 적당할까요?",
+        "lightest": "가장 가벼운 4인용 텐트는 무엇인가요?"
+      }
     }
   },
   "citations": {
@@ -33156,6 +33175,7 @@
     "views": {
       "label": "표시할 계정",
       "search": "검색",
+      "requests": "요청",
       "handMade": "수동 설정 Enterprise",
       "starter": "Starter",
       "growth": "Growth",
@@ -33773,8 +33793,6 @@
       "simulatedHint": "시뮬레이션 프롬프트: 0은 고객 시뮬레이션이 계약에 포함되지 않음을 뜻합니다.",
       "withoutSimulated": "이 계약에는 시뮬레이션할 수 있는 프롬프트 수가 없습니다. 이대로 구매하면 수를 정할 때까지 계정에서 한 번만 {count, number}개를 체험할 수 있습니다."
     },
-    "requestsLink": "요청",
-    "requestsOpen": "요청({count})",
     "simulation": {
       "title": "시뮬레이션한 Prompt",
       "description": "이 계정이 시뮬레이션할 수 있는 Prompt 수로, 브랜드가 함께 씁니다. AI 사용량에는 포함되지 않습니다.",
@@ -33808,7 +33826,9 @@
       "notInDeal": "결제한 계약에 고객 시뮬레이션이 포함되지 않아 닫혀 있습니다.",
       "dealWithout": "결제한 계약에 시뮬레이션할 수 있는 프롬프트 수가 없습니다. ‘유료’를 선택하고 수를 입력하세요.",
       "noteDeal": "결제한 계약의 수입니다. 여기서 다른 항목을 선택하면 이 항목을 다시 선택할 때까지 그것이 적용됩니다.",
-      "noteRights": "위 체험 한도의 수입니다. 체험 전체에 한 번만 제공됩니다. 여기서 다른 항목을 선택하면 이 항목을 다시 선택할 때까지 그것이 적용됩니다."
+      "noteRights": "위 체험 한도의 수입니다. 체험 전체에 한 번만 제공됩니다. 여기서 다른 항목을 선택하면 이 항목을 다시 선택할 때까지 그것이 적용됩니다.",
+      "early": "얼리 액세스: 숫자를 입력할 때까지 닫혀 있습니다.",
+      "noteEarly": "고객 시뮬레이션은 얼리 액세스 단계입니다. 여기서 숫자를 정한 계정만 사용할 수 있습니다. 유료 요금제에서는 매달 새로 시작되고, 무료 체험에서는 체험 기간 전체에 적용됩니다."
     },
     "members": {
       "title": "구성원",
@@ -33832,7 +33852,8 @@
         "self": "여기에서 자신을 제거할 수 없습니다.",
         "mismatch": "입력한 내용이 일치하지 않습니다."
       }
-    }
+    },
+    "requestsWaiting": "건 대기 중"
   },
   "staffTrackingHealth": {
     "accountsLink": "계정",
@@ -39177,9 +39198,7 @@
     "failed": "저장하지 못했습니다. 다시 시도해 주세요."
   },
   "staffRequests": {
-    "accountsLink": "계정",
-    "title": "요청",
-    "description": "요금제보다 더 많이 구매하려는 고객입니다.",
+    "description": "얼리 액세스나 요금제보다 많은 사용량을 원하는 고객입니다.",
     "views": {
       "label": "표시할 요청",
       "open": "처리 전",
@@ -39197,7 +39216,9 @@
       "simulation_questions": {
         "month": "월 {amount}개 시뮬레이션 질문을 원함",
         "year": "연 {amount}개 시뮬레이션 질문을 원함"
-      }
+      },
+      "simulation_access": "고객 시뮬레이션 사용을 원함",
+      "ads_access": "광고 사용을 원함"
     },
     "recipients": {
       "title": "누가 이메일을 받나요?",
@@ -39212,7 +39233,12 @@
         "last": "주소가 하나 이상 남아 있어야 합니다.",
         "failed": "저장하지 못했습니다. 다시 시도하세요."
       }
-    }
+    },
+    "giveAccess": "액세스 허용",
+    "gave": "액세스가 열렸습니다. {email}(으)로 이메일을 보냈습니다.",
+    "gaveNoMail": "액세스가 열렸지만 이메일이 발송되지 않았을 수 있습니다. {email}(으)로 직접 연락하세요.",
+    "plan": "{plan} 요금제",
+    "onTrial": "{plan} 요금제, 무료 체험"
   },
   "creators": {
     "title": "인플루언서",
@@ -39357,6 +39383,20 @@
     "naming": {
       "text": "YouTube {count, plural, other {동영상 #개}}의 채널을 아직 확인하고 있습니다. 그때까지는 하나씩 따로 세므로 숫자가 줄어들 수 있습니다.",
       "refresh": "새로 고침"
+    }
+  },
+  "earlyAccess": {
+    "ask": "이용 신청",
+    "asked": {
+      "title": "신청이 접수되었습니다",
+      "text": "계정에서 사용할 수 있게 되면 로그인 이메일로 알려 드리겠습니다."
+    },
+    "askManager": "워크스페이스의 관리자나 매니저에게 신청을 요청하세요.",
+    "failed": "신청을 보내지 못했습니다. 다시 시도하세요.",
+    "examples": {
+      "tent": "캠핑 초보자를 위한 저렴한 텐트",
+      "waterproof": "4인용 방수 텐트 추천해 줘",
+      "sleepingBag": "겨울 캠핑용 침낭을 사고 싶어"
     }
   }
 }

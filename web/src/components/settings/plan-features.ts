@@ -4,8 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useSimulationOn } from '@/components/providers/menu-access-provider';
-import { PLANS, type PlanId } from '@/config/plans';
+import { PLANS, isCloud, type PlanId } from '@/config/plans';
 import { contentEstimate } from '@/lib/billing/content-estimate';
+import { EARLY_ACCESS } from '@/lib/simulation/access';
 import { MONTHLY_SIMULATED_PROMPTS } from '@/lib/simulation/allowance';
 
 export interface PlanFeature {
@@ -87,7 +88,8 @@ export function useSimulatedPromptsLine(): (
   plan: PlanId | keyof typeof MONTHLY_SIMULATED_PROMPTS,
 ) => string[] {
   const t = useTranslations('handOver.offer');
-  const on = useSimulationOn();
+  // In early access no plan has it by itself: nothing to say of one.
+  const on = useSimulationOn() && !(isCloud() && EARLY_ACCESS);
   return (plan) => {
     const numbers: Partial<Record<string, number>> = MONTHLY_SIMULATED_PROMPTS;
     const count = on ? numbers[plan] : undefined;

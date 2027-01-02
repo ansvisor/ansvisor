@@ -262,10 +262,10 @@ describe('MenuAccessSection', () => {
     expect(actions.setRoleMenu).toHaveBeenCalledWith('manager', [
       'content',
       'audit',
+      'ads',
       'prompts',
       'shopping',
       'traffic',
-      'ads',
     ]);
     expect(box('Manager sees Content')?.getAttribute('aria-checked')).toBe('false');
   });
@@ -304,10 +304,10 @@ describe('hiddenForSet', () => {
     expect(hiddenForSet('brand')).toEqual([
       'content',
       'audit',
+      'ads',
       'prompts',
       'shopping',
       'traffic',
-      'ads',
     ]);
     // Ads is for the sets that weigh paid and earned answers.
     expect(hiddenForSet('growth')).not.toContain('ads');
@@ -348,8 +348,8 @@ describe('MenuAccessSection and the menu’s groups', () => {
       'action-center',
       'agents',
       'content',
-      'influencers',
       'audit',
+      'influencers',
       '# Analytics & Data',
       'prompts',
       'insights',
@@ -399,14 +399,14 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(box('Everyone sees Action Center')?.disabled).toBe(true);
   });
 
-  it('leaves Agents out while the new Chat is off, and lists Ads after AI Traffic with Ads on, Reports and Dashboards closing Analytics', async () => {
+  it('leaves Agents out while the new Chat is off, and lists Ads last of Execution with Ads on, Reports and Dashboards closing Analytics', async () => {
     chatOn = false;
     adsOn = true;
     await render();
     expect(rows()).not.toContain('agents');
     const all = rows();
-    expect(all.indexOf('ads')).toBe(all.indexOf('traffic') + 1);
-    expect(all.indexOf('reports')).toBe(all.indexOf('ads') + 1);
+    expect(all.indexOf('ads')).toBe(all.indexOf('influencers') + 1);
+    expect(all.indexOf('reports')).toBe(all.indexOf('traffic') + 1);
     expect(all.indexOf('# Bottom of the menu')).toBe(all.indexOf('dashboards') + 1);
   });
 });

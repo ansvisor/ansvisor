@@ -42,6 +42,7 @@ import {
 import { quotaWindowEnd } from '@/lib/billing/quota-window';
 import { MAX_PACKS_PER_SIZE, type PackCounts } from '@/lib/billing/content-estimate';
 import { simulationEnabled } from '@/lib/simulation/flag';
+import { simulationClosedFor } from '@/lib/simulation/read-access';
 import type { SimulationCounts } from '@/lib/simulation/packs';
 import {
   currentAddOns,
@@ -828,7 +829,13 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
 
   // Content packs: one payment, bought again any time (no monthly cap).
   // Simulation packs are bought beside them, on the plans that sell them.
-  const sellsPacks = simulationEnabled() && sellsSimulations(org);
+  // None for a workspace that may not use the simulation yet (early access).
+  const wantsPacks = Object.values(input.simulations ?? {}).some((quantity) => quantity);
+  const sellsPacks =
+    wantsPacks &&
+    simulationEnabled() &&
+    sellsSimulations(org) &&
+    !(await simulationClosedFor(organizationId));
   const packs: CartPack[] = [];
   const wanted = [
     ...Object.entries(input.packs ?? {}).map(([size, quantity]) => ({

@@ -1,17 +1,22 @@
 import express from 'express';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
-const [assertBrandAccess, assertRole, requestPurchase] = Array.from({ length: 3 }, () => vi.fn());
+const [assertBrandAccess, assertRole, requestPurchase, requestAccess] = Array.from(
+  { length: 4 },
+  () => vi.fn(),
+);
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
   assertBrandAccess,
   assertRole,
 }));
 vi.mock('../lib/purchase-requests.js', () => ({
+  ACCESS_KINDS: ['simulation_access', 'ads_access'],
   MAX_AMOUNT: 1_000_000,
   MAX_NOTE: 1000,
   REQUEST_KINDS: ['simulation_questions'],
   REQUEST_PERIODS: ['month', 'year'],
+  requestAccess,
   requestPurchase,
 }));
 const { default: router } = await import('./purchase-requests.js');
@@ -37,6 +42,7 @@ beforeEach(() => {
   vi.stubEnv('SIMULATION_ENABLED', 'true');
   assertBrandAccess.mockResolvedValue({ brand: { id: BRAND, name: 'Our Shop' }, orgId: 'o1' });
   requestPurchase.mockResolvedValue({ email: 'ana@shop.test' });
+  requestAccess.mockResolvedValue({ email: 'ana@shop.test', kept: true });
 });
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
@@ -59,6 +65,33 @@ it('takes a request, asked as the person signed in', async () => {
     user: { id: 'u1', email: 'ana@shop.test' },
     wants: { ...wants, note: 'soon' },
   });
+});
+
+it('takes a wish to try an area, for managers and only while it is in early access', async () => {
+  const ask = (kind) => post({ brandId: BRAND, kind });
+  expect(await ask('simulation_access')).toEqual([201, { email: 'ana@shop.test' }]);
+  expect(requestAccess).toHaveBeenCalledWith({
+    brand: { id: BRAND, name: 'Our Shop' },
+    orgId: 'o1',
+    user: { id: 'u1', email: 'ana@shop.test' },
+    kind: 'simulation_access',
+  });
+  requestAccess.mockResolvedValueOnce({ email: 'ana@shop.test', kept: false });
+  expect((await ask('ads_access'))[0]).toBe(200);
+  expect(requestPurchase).not.toHaveBeenCalled();
+
+  requestAccess.mockClear();
+  // Ads' needs no simulation, and ends once Ads is on.
+  vi.stubEnv('SIMULATION_ENABLED', '');
+  expect((await ask('simulation_access'))[0]).toBe(404);
+  expect((await ask('ads_access'))[0]).toBe(201);
+  vi.stubEnv('ADS_ENABLED', 'true');
+  expect((await ask('ads_access'))[0]).toBe(404);
+  vi.stubEnv('ADS_ENABLED', '');
+  requestAccess.mockClear();
+  assertRole.mockRejectedValueOnce(Object.assign(new Error('no'), { status: 403 }));
+  expect((await ask('ads_access'))[0]).toBe(403);
+  expect(requestAccess).not.toHaveBeenCalled();
 });
 
 it.each([

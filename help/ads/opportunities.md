@@ -69,10 +69,6 @@ The drawer's main button follows the decision:
 
 Once one half is done, the button offers only the other. If one half fails, a line says which, and **Retry the Action Center task** or **Retry the ad drafts** retries only that one. Nothing is sent to an ad platform. Only Admins and Managers on Growth or above see the button.
 
-## Google Ads Editor files
-
-Exports for Google Ads Editor come later with Google Ads, so there's no **Export** on this tab and no **Export this prompt** in the drawer for now.
-
 ## On Starter and in the free trial
 
 You see the first rows, most searched first, and a lock row that says how many more prompts Growth includes, with **Upgrade**. You can open these rows' drawers and read them. Changing decisions, sending fixes and ad drafts need Growth or above.

@@ -1,8 +1,11 @@
 import { notFound } from 'next/navigation';
+import { askedForAccess } from '@/lib/access-requests';
+import { EARLY_ACCESS } from '@/lib/simulation/access';
 import { simulationAgentsEnabled, simulationEnabled } from '@/lib/simulation/flag';
 import { simulationClosed } from '@/lib/simulation/read-access';
 import { readPackOffer } from '@/lib/billing/simulation-packs';
 import { ClosedView } from './_closed';
+import { SimulationEarlyAccess } from './_early-access';
 import { PackOfferProvider } from './_packs';
 import { SimulationSides } from './_sides';
 import { SimulationView } from './_view';
@@ -14,7 +17,8 @@ export const maxDuration = 300;
 
 /**
  * Customer simulation: not there while it is off (lib/simulation/flag.ts),
- * and one card where the workspace may not use it (lib/simulation/access.ts).
+ * in early access an example and a button to ask for it, and one card where the
+ * workspace may no longer use it (lib/simulation/access.ts).
  * Its AI agents come with a switch of their own.
  */
 export default async function SimulationPage({
@@ -24,6 +28,8 @@ export default async function SimulationPage({
 }) {
   if (!simulationEnabled()) notFound();
   const closed = await simulationClosed();
+  if (closed === 'not_open' && EARLY_ACCESS)
+    return <SimulationEarlyAccess asked={await askedForAccess('simulation_access')} />;
   if (closed) return <ClosedView why={closed} />;
   const [{ side }, offer] = await Promise.all([searchParams, readPackOffer()]);
   return (

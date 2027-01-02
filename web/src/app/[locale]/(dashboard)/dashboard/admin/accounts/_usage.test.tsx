@@ -247,6 +247,7 @@ describe('AccountsList', () => {
     ]);
     expect(tabs).toEqual([
       ['Search', '/dashboard/admin/accounts'],
+      ['Requests', '/dashboard/admin/requests'],
       ['Hand-made Enterprise', '/dashboard/admin/accounts?view=hand-made'],
       ['Starter', '/dashboard/admin/accounts?view=starter'],
       ['Growth', '/dashboard/admin/accounts?view=growth'],

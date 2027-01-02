@@ -13,6 +13,9 @@ vi.mock('@/lib/actions/staff-simulation', () => ({ saveSimulationAllowance: save
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 vi.mock('../_usage', () => ({ useUsd: () => (n: number) => `$${n}` }));
+vi.mock('@/lib/simulation/access', async (original) =>
+  (await import('@/lib/simulation/without-early-access.test-util')).withoutEarlyAccess(original),
+);
 const { SimulationCard } = await import('./_simulation');
 
 const CLOSED: StaffSimulationState = {
@@ -182,4 +185,13 @@ it('has only the number on a plan, for the whole of a trial', async () => {
     resetsAt: null,
   });
   expect(text()).toContain('for the whole trial');
+});
+
+it('is closed in early access until a number is given, 10 to start with', async () => {
+  await render({ byHand: false, kind: 'early', limit: 0, used: 0 });
+  expect(text()).toContain('Early access: closed until you enter a number.');
+  expect(text()).not.toContain('0 of 0');
+  expect(field()!.value).toBe('10');
+  await press('Save');
+  expect(save).toHaveBeenLastCalledWith('o1', 10, false);
 });

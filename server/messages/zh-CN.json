@@ -735,6 +735,17 @@
         "month": "每月 {amount} 个模拟问题",
         "year": "每年 {amount} 个模拟问题"
       }
+    },
+    "email": "电子邮箱",
+    "plan": "套餐",
+    "onTrial": "{plan}，免费试用",
+    "roles": {
+      "admin": "管理员",
+      "manager": "经理"
+    },
+    "access": {
+      "simulation_access": "{account} 想试用客户模拟",
+      "ads_access": "{account} 想试用广告"
     }
   },
   "simulationStopped": {
@@ -743,5 +754,13 @@
     "body": "{workspace} 中的模拟已在此处停止。它没有使用本月的任何提示词，我们也没有切换到 Ansvisor 的模型。",
     "fix": "已读内容会保留：问题解决后重新开始，即可从中断处继续。",
     "button": "打开模拟"
+  },
+  "accessOpened": {
+    "subject": "您的账户已开通客户模拟",
+    "title": "您的账户已开通客户模拟",
+    "body": "您曾申请试用。现在可以用自己的 Prompt 进行模拟了。",
+    "bodyBrand": "您曾为 {brand} 申请试用。现在可以用自己的 Prompt 进行模拟了。",
+    "button": "打开客户模拟",
+    "footer": "您收到这封邮件是因为申请了抢先体验。如需帮助，请直接回复。"
   }
 }

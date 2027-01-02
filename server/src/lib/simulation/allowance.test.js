@@ -6,6 +6,16 @@ vi.mock('../../config/plans.js', () => ({ isCloud: () => cloud.on }));
 vi.mock('../plan-guard.js', () => ({
   quotaPeriodStart: async () => new Date('2026-12-12T00:00:00Z'),
 }));
+// As the plans will have it; early access is a test of its own.
+const early = vi.hoisted(() => ({ on: false }));
+vi.mock('../../config/simulation-access.js', async (original) => {
+  const rule = await original();
+  return {
+    ...rule,
+    simulationAccess: (org, own, now = Date.now()) =>
+      rule.simulationAccess(org, own, now, early.on),
+  };
+});
 const { memoryDb } = await import('./memory-db.test-util.js');
 const { assertNotUsedUp, holdPrompts, readAllowance, settlePrompts } =
   await import('./allowance.js');
@@ -19,6 +29,7 @@ const lastCounted = () =>
   db.rpc.mock.calls.filter(([name]) => name !== 'simulation_packs_left').at(-1)[1];
 beforeEach(() => {
   cloud.on = true;
+  early.on = false;
   db = memoryDb({
     organizations: [{ id: 'o1', plan: 'enterprise', contract_plan: 'agency_10' }],
     simulation_usage: [
@@ -294,6 +305,40 @@ it('gives the 5 once: used, they stop what starts or is saved, in any month', as
   await expect(assertNotUsedUp('o1', { db })).resolves.toBeUndefined();
   cloud.on = false;
   await expect(assertNotUsedUp('o1', { db })).resolves.toBeUndefined();
+});
+
+it('in early access opens only for a workspace staff gave prompts to', async () => {
+  early.on = true;
+  const of = (org, own = null) => simulationAccess({ contract_plan: null, ...org }, own);
+  const given = { monthly_prompts: 10, free_from: null };
+  const shut = { kind: 'early', open: false, limit: 0, since: null, endsAt: null };
+  const active = { subscription_status: 'active' };
+  for (const plan of ['starter', 'growth', 'enterprise']) {
+    expect(of({ plan, ...active })).toEqual(shut);
+    expect(of({ plan, ...active }, { ...given, monthly_prompts: 0 })).toEqual(shut);
+    expect(of({ plan, ...active }, given)).toMatchObject({ open: true, limit: 10 });
+  }
+  expect(of({ plan: 'enterprise', contract_plan: 'agency_10', ...active })).toEqual(shut);
+  expect(of({ plan: 'growth', subscription_status: 'trialing' })).toEqual(shut);
+  // A deal's number and the trial rights staff set are theirs too.
+  expect(of({ ...byHand, plan_overrides: { simulatedPrompts: 200 } }).limit).toBe(200);
+  const trial = { since: '2027-01-05T09:00:00.000Z' };
+  expect(of({ ...byHand, plan_overrides: { trial } })).toMatchObject({ open: true, limit: 20 });
+  // Free days that ended say so: it was open.
+  const past = new Date(Date.now() - (FREE_DAYS + 1) * DAY).toISOString();
+  expect(of(byHand, { monthly_prompts: 10, free_from: past })).toMatchObject({
+    kind: 'free',
+    open: false,
+  });
+
+  db.tables.organizations = [{ id: 'o1', plan: 'growth', contract_plan: null, ...active }];
+  db.tables.simulation_allowances = [];
+  await expect(assertOpen('o1', { db })).rejects.toMatchObject({ code: 'not_open', status: 403 });
+  const run = { orgId: 'o1', brandId: 'b1', runId: 'r3', prompts: 1 };
+  expect(await holdPrompts(run, { db })).toBe(false);
+  expect(db.rpc).not.toHaveBeenCalled();
+  cloud.on = false;
+  await expect(assertOpen('o1', { db })).resolves.toBeUndefined();
 });
 
 it('refuses a closed account, and holds nothing for it', async () => {

@@ -51,6 +51,7 @@ import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
 import internalAgentReadinessRoutes from './routes/internal-agent-readiness.js';
+import internalAccessOpenedRoutes from './routes/internal-access-opened.js';
 import internalInviteEmailRoutes from './routes/internal-invite-email.js';
 import internalTrialEmailRoutes from './routes/internal-trial-email.js';
 import accountExportsRoutes from './routes/account-exports.js';
@@ -1082,6 +1083,10 @@ app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
 // An invited address that already has an account: Supabase sends it no
 // invite mail, so the web app asks for ours.
 app.use('/api/internal/invite-email', internalInviteEmailRoutes);
+
+// --- Internal access-opened endpoint (routes/internal-access-opened.js) ---
+// Staff opened the simulation for a workspace that asked: tell who asked.
+app.use('/api/internal/access-opened', internalAccessOpenedRoutes);
 
 // --- Internal trial-email endpoint (routes/internal-trial-email.js) ---
 // The hybrid trial's billing e-mails: the web app asks when a card extends

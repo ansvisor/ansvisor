@@ -8,7 +8,7 @@ import messages from '../../../messages/en.json';
  * The left menu, on the real menus, analytics before execution (the owner's
  * mockup, 2026-11-17): Chat (with the new Chat on, the Chat / Workspace
  * switch at the top, not a row); ANALYTICS (Visibility, Prompts, Competitors,
- * AI Referral Traffic, Ads last); EXECUTION (the Action Center, Content,
+ * AI Referral Traffic last); EXECUTION (the Action Center, Content,
  * Audit); Guide, Chat and Connect AI apps at its foot. One line per area: the
  * Action Center's Today, Actions, Signals, Agents and History are the tabs
  * on its page (ActionCenterTabs, tested there). Every other behaviour of
@@ -147,8 +147,8 @@ describe('the menu', () => {
       '# Execution',
       'Action Center',
       'Content',
-      'Influencers',
       'Audit',
+      'Influencers',
       '# Analytics & Data',
       'Prompts',
       'Visibility',
@@ -208,11 +208,11 @@ describe('the menu', () => {
     );
   });
 
-  it('keeps Ads after AI Traffic & Revenue, Reports and Dashboards after it, with its New pill, only with Ads on', async () => {
+  it('keeps Ads last of Execution, after Influencers, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();
-    expect(all.indexOf('Ads')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
-    expect(all.indexOf('Reports')).toBe(all.indexOf('Ads') + 1);
+    expect(all.indexOf('Ads')).toBe(all.indexOf('Influencers') + 1);
+    expect(all.indexOf('Reports')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
     expect(all.indexOf('Dashboards')).toBe(all.indexOf('Reports') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
@@ -315,12 +315,10 @@ describe('the menu', () => {
           new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
         );
       });
-    link('/dashboard/audit')!.focus();
+    link('/dashboard/influencers')!.focus();
     await press('ArrowDown');
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/prompts');
-    await press('ArrowUp');
-    await press('ArrowUp');
-    await press('ArrowUp');
+    for (let i = 0; i < 3; i++) await press('ArrowUp');
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/content');
     container.querySelector<HTMLElement>('a[data-nav-foot][href="/dashboard/chat"]')!.focus();
     await press('ArrowDown');
@@ -367,8 +365,8 @@ describe('the menu', () => {
     expect(icons).toEqual([
       '/dashboard/action-center',
       '/dashboard/content',
-      '/dashboard/influencers',
       '/dashboard/audit',
+      '/dashboard/influencers',
       '/dashboard/prompts',
       '/dashboard/insights',
       '/dashboard/competitors',
@@ -407,11 +405,11 @@ describe('the mobile menu', () => {
       '/dashboard/action-center',
       '/dashboard/content',
       '/dashboard/audit',
+      '/dashboard/ads',
       '/dashboard/prompts',
       '/dashboard/insights',
       '/dashboard/competitors',
       '/dashboard/traffic',
-      '/dashboard/ads',
       '/dashboard/reports',
       '/dashboard/dashboards',
       '/dashboard/guide',

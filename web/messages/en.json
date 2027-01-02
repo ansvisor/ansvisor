@@ -20843,7 +20843,6 @@
       }
     },
     "earlyAccess": {
-      "badge": "Early access",
       "title": "Win the buyers ChatGPT is already talking to",
       "lead": "Ads in ChatGPT reach people while they ask which product to buy. Ansvisor shows where content alone wins the answer and where an ad wins it faster, so you pay only where it pays back.",
       "gets": {
@@ -20851,14 +20850,8 @@
         "drafts": "ChatGPT ad drafts checked against your brand facts",
         "cost": "Spend and cost per AI-assisted signup from your ChatGPT Ads account"
       },
-      "contact": "Contact us",
       "few": "We're opening Ads to a few teams first.",
-      "done": "Thanks. We'll e-mail you to set up Ads together.",
-      "failed": "Your message didn't go through. Try again.",
-      "platforms": "Platforms",
-      "chatgptNote": "Ads in ChatGPT conversations",
-      "first": "First",
-      "later": "Coming later"
+      "example": "Example"
     },
     "locked": {
       "title": "Ads is included from the {plan} plan",
@@ -25699,6 +25692,32 @@
       "shortGrowth": "You need {count, number} more. Move to Growth, or start with what you have.",
       "usedUp": "You've used all {limit, number} prompts for this month. Buy a pack to go on now, or wait until {date}.",
       "usedUpGrowth": "You've used all {limit, number} prompts for this month. Move to Growth to go on now, or wait until {date}."
+    },
+    "early": {
+      "title": "Try it with your own prompts",
+      "text": "We're opening the simulation to a few teams first. Ask, and we'll get back to you by e-mail.",
+      "example": "Example result",
+      "brand": "A made-up brand: Nordhollow Outdoor",
+      "price": "Price",
+      "agents": "{count, plural, one {# agent} other {# agents}}",
+      "personas": {
+        "first": "Buying a first tent",
+        "family": "Camping with family",
+        "winter": "Camping in winter too"
+      },
+      "rivals": {
+        "first": "Peakarra",
+        "second": "Bootaria",
+        "third": "Trailoma"
+      },
+      "questions": {
+        "lookFor": "What should I look for in a waterproof tent?",
+        "rating": "What does a tent's waterproof rating mean?",
+        "seasons": "3-season or 4-season tent?",
+        "brands": "Which brands make 4-person tents?",
+        "budget": "How much should I spend on a 4-person tent?",
+        "lightest": "What's the lightest 4-person tent?"
+      }
     }
   },
   "citations": {
@@ -33158,6 +33177,7 @@
     "views": {
       "label": "Accounts to show",
       "search": "Search",
+      "requests": "Requests",
       "handMade": "Hand-made Enterprise",
       "starter": "Starter",
       "growth": "Growth",
@@ -33775,8 +33795,6 @@
       "simulatedHint": "Simulated prompts: 0 means Customer Simulation isn’t included in the deal.",
       "withoutSimulated": "This deal doesn’t say how many prompts it may simulate. If it’s bought as it is, the account can try {count, number}, once, until you set a number."
     },
-    "requestsLink": "Requests",
-    "requestsOpen": "Requests ({count})",
     "simulation": {
       "title": "Simulated prompts",
       "description": "Prompts this account may simulate, shared by its brands. Not part of its AI usage.",
@@ -33810,7 +33828,9 @@
       "notInDeal": "The paid deal doesn’t include Customer Simulation, so it is closed.",
       "dealWithout": "The paid deal doesn’t say how many prompts it may simulate. Choose Paying and enter a number.",
       "noteDeal": "The number of the paid deal. Another choice here takes its place until you choose this again.",
-      "noteRights": "From the trial rights above: for the whole trial, once. Another choice here takes its place until you choose this again."
+      "noteRights": "From the trial rights above: for the whole trial, once. Another choice here takes its place until you choose this again.",
+      "early": "Early access: closed until you enter a number.",
+      "noteEarly": "Customer Simulation is in early access: an account can use it only with a number from you. On a paid plan the number starts again each month; on a free trial it is for the whole trial."
     },
     "members": {
       "title": "People",
@@ -33834,7 +33854,8 @@
         "self": "You can’t remove yourself here.",
         "mismatch": "The text doesn’t match."
       }
-    }
+    },
+    "requestsWaiting": "waiting"
   },
   "staffTrackingHealth": {
     "accountsLink": "Accounts",
@@ -39179,9 +39200,7 @@
     "failed": "Couldn't save that. Try again."
   },
   "staffRequests": {
-    "accountsLink": "Accounts",
-    "title": "Requests",
-    "description": "Customers who want to buy more than their plan holds.",
+    "description": "Customers who want early access or more than their plan holds.",
     "views": {
       "label": "Requests shown",
       "open": "Open",
@@ -39199,7 +39218,9 @@
       "simulation_questions": {
         "month": "Wants {amount} simulation questions a month",
         "year": "Wants {amount} simulation questions a year"
-      }
+      },
+      "simulation_access": "Wants to try Customer Simulation",
+      "ads_access": "Wants to try Ads"
     },
     "recipients": {
       "title": "Who gets the e-mail?",
@@ -39214,7 +39235,12 @@
         "last": "At least one address must stay.",
         "failed": "Couldn't save. Try again."
       }
-    }
+    },
+    "giveAccess": "Give access",
+    "gave": "Access is open. {email} got an e-mail.",
+    "gaveNoMail": "Access is open, but the e-mail may not have gone out. Write to {email} yourself.",
+    "plan": "{plan} plan",
+    "onTrial": "{plan} plan, free trial"
   },
   "creators": {
     "title": "Influencers",
@@ -39359,6 +39385,20 @@
     "naming": {
       "text": "We are still reading which channel {count, plural, one {# YouTube video belongs} other {# YouTube videos belong}} to. Until then each counts as one more, so the numbers can go down.",
       "refresh": "Refresh"
+    }
+  },
+  "earlyAccess": {
+    "ask": "Ask for access",
+    "asked": {
+      "title": "Your request reached us",
+      "text": "We'll e-mail the address you sign in with once it's open on your account."
+    },
+    "askManager": "Ask an admin or a manager in your workspace to request access.",
+    "failed": "Your request didn't go through. Try again.",
+    "examples": {
+      "tent": "Affordable tent for camping beginners",
+      "waterproof": "Suggest a waterproof 4-person tent",
+      "sleepingBag": "I want to buy a sleeping bag for winter camping"
     }
   }
 }

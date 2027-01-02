@@ -12,13 +12,14 @@ const server = async () => {
     .replace(/^import .*$/m, `const MONTHLY = ${JSON.stringify(MONTHLY_SIMULATED_PROMPTS)};`)
     .replace(/^export /gm, '');
   return new Function(
-    `${source}; return { FREE_DAYS, ONCE_PROMPTS, TRY_PROMPTS, TRIAL_PROMPTS, DEAL_KEY, planPrompts, madeByHand, simulationAccess };`,
+    `${source}; return { EARLY_ACCESS, FREE_DAYS, ONCE_PROMPTS, TRY_PROMPTS, TRIAL_PROMPTS, DEAL_KEY, planPrompts, madeByHand, simulationAccess };`,
   )() as typeof copy;
 };
 
 it('is what the API decides', async () => {
   const theirs = await server();
   for (const key of [
+    'EARLY_ACCESS',
     'FREE_DAYS',
     'ONCE_PROMPTS',
     'TRY_PROMPTS',
@@ -59,10 +60,13 @@ it('is what the API decides', async () => {
                   trial_without_card,
                   plan_overrides,
                 };
-                const ours = copy.simulationAccess(org, own, now);
-                // One expect each would take most of the test's time.
-                if (JSON.stringify(ours) !== JSON.stringify(theirs.simulationAccess(org, own, now)))
-                  expect.fail(JSON.stringify([org, own, now]));
+                for (const early of [true, false]) {
+                  const ours = copy.simulationAccess(org, own, now, early);
+                  const api = theirs.simulationAccess(org, own, now, early);
+                  // One expect each would take most of the test's time.
+                  if (JSON.stringify(ours) !== JSON.stringify(api))
+                    expect.fail(JSON.stringify([org, own, now, early]));
+                }
                 compared++;
               }
   expect(compared).toBe(24576);

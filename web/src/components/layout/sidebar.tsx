@@ -37,6 +37,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useAgentKeyStatus } from '@/hooks/use-agent-key-status';
 import { siteConfig } from '@/config/site';
+import { EARLY_ACCESS } from '@/lib/simulation/access';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -737,7 +738,8 @@ export function Sidebar({
                                     <NewPill
                                       className="ms-auto"
                                       label={
-                                        adsEarlyAccess && item.requiresAds
+                                        (adsEarlyAccess && item.requiresAds) ||
+                                        (isCloud && EARLY_ACCESS && item.requiresSimulation)
                                           ? t('adsEarlyAccess')
                                           : undefined
                                       }

@@ -735,6 +735,17 @@
         "month": "{amount} Simulationsfragen pro Monat",
         "year": "{amount} Simulationsfragen pro Jahr"
       }
+    },
+    "email": "E-Mail",
+    "plan": "Tarif",
+    "onTrial": "{plan}, kostenlose Testphase",
+    "roles": {
+      "admin": "Admin",
+      "manager": "Manager"
+    },
+    "access": {
+      "simulation_access": "{account} möchte die Kundensimulation testen",
+      "ads_access": "{account} möchte Anzeigen testen"
     }
   },
   "simulationStopped": {
@@ -743,5 +754,13 @@
     "body": "Die Simulation in {workspace} hat dort angehalten. Sie hat keinen Prompt dieses Monats verbraucht, und wir sind nicht zum Modell von Ansvisor gewechselt.",
     "fix": "Gelesenes bleibt erhalten: Starten Sie nach der Korrektur erneut, dann geht es dort weiter.",
     "button": "Simulation öffnen"
+  },
+  "accessOpened": {
+    "subject": "Die Kundensimulation ist in Ihrem Konto freigeschaltet",
+    "title": "Die Kundensimulation ist in Ihrem Konto freigeschaltet",
+    "body": "Sie wollten sie testen. Ab sofort können Sie Simulationen mit Ihren eigenen Prompts starten.",
+    "bodyBrand": "Sie wollten sie für {brand} testen. Ab sofort können Sie Simulationen mit Ihren eigenen Prompts starten.",
+    "button": "Kundensimulation öffnen",
+    "footer": "Sie erhalten diese E-Mail, weil Sie frühen Zugang angefragt haben. Antworten Sie, wenn Sie Hilfe brauchen."
   }
 }

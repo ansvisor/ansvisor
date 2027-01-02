@@ -70,7 +70,7 @@ import { USAGE_DAYS } from '@/lib/staff-usage';
 import { isOverrideKey } from '@/lib/staff-plan-overrides';
 import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from '../_account-status';
-import { StaffTitle } from '../_accounts-list';
+import { StaffTitle } from '../_staff-header';
 import { Count, EstCost, useUsd } from '../_usage';
 import { PlanLimitsCard, platformNames } from './_plan-limits';
 import { SsoCard } from './_sso';

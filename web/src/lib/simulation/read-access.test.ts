@@ -29,6 +29,9 @@ vi.mock('@/lib/supabase/server', () => ({
     from,
   }),
 }));
+vi.mock('@/lib/simulation/access', async (original) =>
+  (await import('@/lib/simulation/without-early-access.test-util')).withoutEarlyAccess(original),
+);
 const { simulationClosed, simulationOpen, simulationStoppedFor } = await import('./read-access');
 
 const byHand = {

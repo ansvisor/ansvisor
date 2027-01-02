@@ -20868,7 +20868,6 @@
       }
     },
     "earlyAccess": {
-      "badge": "Accès anticipé",
       "title": "Gagnez les acheteurs à qui ChatGPT parle déjà",
       "lead": "Les publicités dans ChatGPT touchent les gens pendant qu'ils demandent quel produit acheter. Ansvisor montre où le contenu seul gagne la réponse et où une publicité la gagne plus vite, pour ne payer que là où c'est rentable.",
       "gets": {
@@ -20876,14 +20875,8 @@
         "drafts": "Brouillons de publicités ChatGPT vérifiés avec les faits de votre marque",
         "cost": "Dépenses et coût par inscription assistée par l'IA depuis votre compte ChatGPT Ads"
       },
-      "contact": "Nous contacter",
       "few": "Nous ouvrons d'abord les Publicités à quelques équipes.",
-      "done": "Merci. Nous vous écrirons pour configurer les Publicités ensemble.",
-      "failed": "Votre message n'est pas parti. Réessayez.",
-      "platforms": "Plateformes",
-      "chatgptNote": "Publicités dans les conversations ChatGPT",
-      "first": "En premier",
-      "later": "Bientôt"
+      "example": "Exemple"
     },
     "locked": {
       "title": "Ads est inclus à partir du forfait {plan}",
@@ -25724,6 +25717,32 @@
       "shortGrowth": "Il vous en manque {count, number}. Passez à Growth ou commencez avec ce que vous avez.",
       "usedUp": "Vous avez utilisé les {limit, number} prompts de ce mois. Achetez un pack pour continuer maintenant ou attendez le {date}.",
       "usedUpGrowth": "Vous avez utilisé les {limit, number} prompts de ce mois. Passez à Growth pour continuer maintenant ou attendez le {date}."
+    },
+    "early": {
+      "title": "Essayez-la avec vos propres prompts",
+      "text": "Nous ouvrons d'abord la simulation à quelques équipes. Demandez l'accès, nous vous répondrons par e-mail.",
+      "example": "Exemple de résultat",
+      "brand": "Une marque inventée : Nordhollow Outdoor",
+      "price": "Prix",
+      "agents": "{count, plural, one {# agent} other {# agents}}",
+      "personas": {
+        "first": "Achète sa première tente",
+        "family": "Campe en famille",
+        "winter": "Campe aussi en hiver"
+      },
+      "rivals": {
+        "first": "Peakarra",
+        "second": "Bootaria",
+        "third": "Trailoma"
+      },
+      "questions": {
+        "lookFor": "Que faut-il regarder pour choisir une tente imperméable ?",
+        "rating": "Que signifie la colonne d'eau d'une tente ?",
+        "seasons": "Tente 3 saisons ou 4 saisons ?",
+        "brands": "Quelles marques font des tentes pour 4 personnes ?",
+        "budget": "Quel budget prévoir pour une tente 4 personnes ?",
+        "lightest": "Quelle est la tente 4 personnes la plus légère ?"
+      }
     }
   },
   "citations": {
@@ -33185,6 +33204,7 @@
     "views": {
       "label": "Comptes à afficher",
       "search": "Recherche",
+      "requests": "Demandes",
       "handMade": "Enterprise configurés à la main",
       "starter": "Starter",
       "growth": "Growth",
@@ -33802,8 +33822,6 @@
       "simulatedHint": "Prompts simulés : 0 signifie que la Simulation de clients n’est pas incluse dans l’accord.",
       "withoutSimulated": "Cet accord n’indique pas combien de prompts il permet de simuler. S’il est acheté ainsi, le compte peut en essayer {count, number}, une seule fois, jusqu’à ce que vous fixiez un nombre."
     },
-    "requestsLink": "Demandes",
-    "requestsOpen": "Demandes ({count})",
     "simulation": {
       "title": "Prompts simulés",
       "description": "Prompts que ce compte peut simuler, partagés par ses marques. Hors de son utilisation de l’IA.",
@@ -33837,7 +33855,9 @@
       "notInDeal": "L’accord payé n’inclut pas la Simulation de clients ; elle est donc fermée.",
       "dealWithout": "L’accord payé n’indique pas combien de prompts il permet de simuler. Choisissez « Payant » et indiquez un nombre.",
       "noteDeal": "Le nombre de l’accord payé. Un autre choix ici le remplace jusqu’à ce que vous repreniez celui-ci.",
-      "noteRights": "Vient des droits d’essai ci-dessus : pour tout l’essai, une seule fois. Un autre choix ici le remplace jusqu’à ce que vous repreniez celui-ci."
+      "noteRights": "Vient des droits d’essai ci-dessus : pour tout l’essai, une seule fois. Un autre choix ici le remplace jusqu’à ce que vous repreniez celui-ci.",
+      "early": "Accès anticipé : fermé tant que vous n'avez pas saisi de nombre.",
+      "noteEarly": "La Simulation de clients est en accès anticipé : un compte ne peut l'utiliser qu'avec un nombre fixé par vous. Avec un forfait payant, le nombre repart chaque mois ; pendant un essai gratuit, il vaut pour tout l'essai."
     },
     "members": {
       "title": "Personnes",
@@ -33861,7 +33881,8 @@
         "self": "Vous ne pouvez pas vous retirer vous-même ici.",
         "mismatch": "Le texte ne correspond pas."
       }
-    }
+    },
+    "requestsWaiting": "en attente"
   },
   "staffTrackingHealth": {
     "accountsLink": "Comptes",
@@ -39206,9 +39227,7 @@
     "failed": "Enregistrement impossible. Réessayez."
   },
   "staffRequests": {
-    "accountsLink": "Comptes",
-    "title": "Demandes",
-    "description": "Les clients qui veulent acheter plus que ce que contient leur forfait.",
+    "description": "Clients qui souhaitent un accès anticipé ou plus que leur forfait.",
     "views": {
       "label": "Demandes affichées",
       "open": "Ouvertes",
@@ -39226,7 +39245,9 @@
       "simulation_questions": {
         "month": "Veut {amount} questions de simulation par mois",
         "year": "Veut {amount} questions de simulation par an"
-      }
+      },
+      "simulation_access": "Souhaite essayer la Simulation de clients",
+      "ads_access": "Souhaite essayer les Annonces"
     },
     "recipients": {
       "title": "Qui reçoit l’e-mail ?",
@@ -39241,7 +39262,12 @@
         "last": "Au moins une adresse doit rester.",
         "failed": "Enregistrement impossible. Réessayez."
       }
-    }
+    },
+    "giveAccess": "Donner l'accès",
+    "gave": "L'accès est ouvert. {email} a reçu un e-mail.",
+    "gaveNoMail": "L'accès est ouvert, mais l'e-mail n'est peut-être pas parti. Écrivez vous-même à {email}.",
+    "plan": "Forfait {plan}",
+    "onTrial": "Forfait {plan}, essai gratuit"
   },
   "creators": {
     "title": "Influenceurs",
@@ -39386,6 +39412,20 @@
     "naming": {
       "text": "Nous cherchons encore à quelle chaîne {count, plural, one {appartient # vidéo YouTube} other {appartiennent # vidéos YouTube}}. D'ici là, chacune compte à part : les chiffres peuvent baisser.",
       "refresh": "Actualiser"
+    }
+  },
+  "earlyAccess": {
+    "ask": "Demander l'accès",
+    "asked": {
+      "title": "Nous avons bien reçu votre demande",
+      "text": "Nous écrirons à votre adresse de connexion dès que ce sera ouvert sur votre compte."
+    },
+    "askManager": "Demandez à un administrateur ou à un gestionnaire de votre espace de travail de demander l'accès.",
+    "failed": "Votre demande n'a pas pu être envoyée. Réessayez.",
+    "examples": {
+      "tent": "Tente abordable pour débuter en camping",
+      "waterproof": "Propose une tente imperméable pour 4 personnes",
+      "sleepingBag": "Je veux acheter un sac de couchage pour camper en hiver"
     }
   }
 }
