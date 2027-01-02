@@ -35917,8 +35917,14 @@
       "products": {
         "see": "AI alışveriş cevaplarında hangi ürünleriniz çıkıyor."
       },
-      "simulation": {
-        "see": "Gerçek AI cevaplarını okuyan hayali müşteriler ve kimi seçtikleri."
+      "simSetup": {
+        "see": "Promptları ve müşterileri seçin, sonra başlatın."
+      },
+      "simResults": {
+        "see": "Müşteriler kimi seçti, neden seçti ve neyi değiştirmelisiniz."
+      },
+      "simMap": {
+        "see": "İnsanların sonra sorduğu sorular ve sizin olmadığınız yerler."
       },
       "tracked": {
         "see": "Sizin için AI'a sorduğumuz sorular ve cevaplardaki yeriniz."
@@ -35956,8 +35962,17 @@
       "tVisits": {
         "see": "AI'dan gelen son ziyaretler, tek tek."
       },
-      "ads": {
-        "see": "Kazanılan ve ücretli cevaplar yan yana."
+      "adsOverview": {
+        "see": "Satın almaya yakın promptların kaçında varsınız."
+      },
+      "adsIdeas": {
+        "see": "Yanıtı nerede kazanırsınız, reklam nerede işe yarar."
+      },
+      "adsCampaigns": {
+        "see": "Reklamlarınızın maliyeti ve getirdikleri."
+      },
+      "adsAccounts": {
+        "see": "Ansvisor'un okuduğu reklam hesabı."
       },
       "dashboards": {
         "see": "Birkaç sayfadan kartlar tek sayfada."
@@ -36031,8 +36046,17 @@
       "sApi": {
         "see": "API ve bağlı AI uygulamaları için anahtarlar."
       },
-      "influencers": {
+      "infDiscover": {
         "see": "AI'ın kaynak gösterdiği kişiler ve topluluklar."
+      },
+      "infFollowing": {
+        "see": "Ekibinizin takip ettikleri ve bu hafta değişenler."
+      },
+      "infContact": {
+        "see": "Kime yazıldı ve iş hangi aşamada."
+      },
+      "infResults": {
+        "see": "Yayınları çıktıktan sonra ne değişti."
       }
     },
     "roles": {
@@ -38803,6 +38827,210 @@
         "s2": "Üstteki bağlantıdan kişinin kendi sayfasını açın ve ona oradan yazın.",
         "s3": "<b>{infContact}</b> sekmesinde <b>{infWrote}</b> düğmesine tıklayın.",
         "why": "Kime yazıldığını bütün ekip görür."
+      },
+      "simAsk": {
+        "title": "Kendi promptlarınızla deneyin",
+        "s1": "<b>{simResults}</b> ve <b>{simMap}</b> sekmelerine göz atın. Erişiminiz yoksa uydurma bir markayı gösterirler.",
+        "s2": "Henüz size açık değilse <b>{adsContact}</b> düğmesine tıklayın.",
+        "why": "İstemeden önce size ne kazandıracağını görürsünüz."
+      },
+      "simStart": {
+        "title": "İlk simülasyonunuzu başlatın",
+        "s1": "<b>{simSetup}</b> sekmesinde son adımı, <b>{simStart}</b> adımını açın. Diğerleri hazır doldurulmuştur.",
+        "s2": "Kaç prompt kullanacağına ve kaç hakkınız kaldığına bakın.",
+        "s3": "<b>{simStart}</b> düğmesine tıklayın. Çalışırken sayfadan çıkabilirsiniz.",
+        "why": "Siz basana kadar hakkınızdan hiçbir şey düşmez."
+      },
+      "simPick": {
+        "title": "Denemeye değer promptları seçin",
+        "s1": "<b>{simSetup}</b> sekmesinde <b>{simMissed}</b> seçeneğine tıklayın: orada bir rakip anılıyor, siz anılmıyorsunuz.",
+        "s2": "Önce satın almaya en yakın promptları işaretleyin.",
+        "s3": "<b>{simNext}</b> düğmesine tıklayın.",
+        "why": "En çok kazanabileceğiniz yeri denersiniz."
+      },
+      "simQuestions": {
+        "title": "Müşterilerinizin gerçekten sorduklarını ekleyin",
+        "s1": "<b>{simSetup}</b> sekmesinde <b>{simAddQ}</b> düğmesine tıklayın.",
+        "s2": "Her satıra bir soru yazın. İsim gibi kişisel bilgileri yazmayın.",
+        "s3": "<b>{simTrackNow}</b> düğmesine tıklayın. Yanıtları gelince seçebilirsiniz.",
+        "why": "En işe yarar sonucu insanların gerçekten sorduğu sorular verir."
+      },
+      "simPersona": {
+        "title": "Personaları müşterilerinize benzetin",
+        "s1": "<b>{simSetup}</b> sekmesinde <b>{simPersonas}</b> sayfasını açın.",
+        "s2": "<b>{simEdit}</b> düğmesine tıklayın. Nelere önem verdiklerini ve en çok ne kadar ödeyeceklerini değiştirin.",
+        "s3": "<b>{simSave}</b> düğmesine tıklayın. Sonraki simülasyondan itibaren geçerli olur.",
+        "why": "Müşterilerinize ne kadar benzerlerse sonuç o kadar çok şey söyler."
+      },
+      "simPage": {
+        "title": "Sitenizin bir sayfasından başlayın",
+        "s1": "<b>{simSetup}</b> sekmesinde <b>{simFromPage}</b> düğmesine tıklayın.",
+        "s2": "Sayfanın adresini yapıştırın ve <b>{simRead}</b> düğmesine tıklayın.",
+        "s3": "<b>{simFind}</b> düğmesine tıklayın. Prompt bulmak simülasyon hakkınızdan düşmez.",
+        "why": "Satış yapmak istediğiniz sayfanın durumunu görürsünüz."
+      },
+      "simReadIt": {
+        "title": "Müşterilerin kimi seçtiğini okuyun",
+        "s1": "<b>{simResults}</b> sekmesini açın. İlk kart ajanların sonunda kimi seçtiğini söyler.",
+        "s2": "<b>{simWhy}</b> kartında sizi seçmemelerinin en sık nedenleri yazar.",
+        "s3": "<b>{simFirst}</b> kartında en çok üç iş vardır.",
+        "why": "Yalnız durumunuzu değil, neyi düzelteceğinizi de bilirsiniz."
+      },
+      "simWeak": {
+        "title": "En çok nerede kaybettiğinizi bulun",
+        "s1": "<b>{simResults}</b> sekmesindeki liste en zayıf promptlarınızla başlar.",
+        "s2": "<b>{simShow}</b> seçimini konulara ya da personalara çevirin; sizi kimin seçmediğini görün.",
+        "s3": "<b>{simOpen}</b> düğmesine tıklayın; kimi, neden seçtiklerini okuyun.",
+        "why": "Gerçekten önemli olan birkaç prompta çalışırsınız."
+      },
+      "simTodo": {
+        "title": "Sonucu işe dönüştürün",
+        "s1": "<b>{simResults}</b> sekmesinde <b>{simIdeas}</b> sayfasını açın.",
+        "s2": "Her satır neyi, hangi sayfaya ekleyeceğinizi, netleştireceğinizi ya da yazacağınızı söyler.",
+        "s3": "Hangi prompttan geldiğini görmek için <b>{simOpen}</b> düğmesine tıklayın.",
+        "why": "Etkisi en büyük olabilecek iş en üsttedir."
+      },
+      "simWhatIf": {
+        "title": "Değişikliği yapmadan önce deneyin",
+        "s1": "<b>{simResults}</b> sekmesinde <b>{simIf}</b> sayfasını açın.",
+        "s2": "Yanıtların sizin için ne söyleyeceğini işaretleyin. Yalnız doğru olanları işaretleyin.",
+        "s3": "<b>{simNow}</b> ile <b>{simThen}</b> değerlerini karşılaştırın.",
+        "why": "Hangi değişikliğin emeğe değdiğini görürsünüz; prompt hakkınızdan düşmez."
+      },
+      "simAgain": {
+        "title": "Sayfayı değiştirdikten sonra tekrar deneyin",
+        "s1": "<b>{simResults}</b> sekmesinde <b>{simHistory}</b> sayfasını açın.",
+        "s2": "Değişikliği hangi promptlar için yaptıysanız onları işaretleyin.",
+        "s3": "<b>{simRunAgain}</b> düğmesine tıklayın.",
+        "why": "Aynı müşteriler yeni yanıtları okur; emeğinizin ne getirdiğini görürsünüz."
+      },
+      "simCompare": {
+        "title": "İyileşip iyileşmediğinizi görün",
+        "s1": "<b>{simResults}</b> sekmesinde <b>{simCompareBtn}</b> düğmesine tıklayın. Aynı promptlarla iki simülasyon gerekir.",
+        "s2": "Kaçının yükseldiğini, kaçının düştüğünü okuyun. Küçük farklar belirsiz sayılır.",
+        "why": "Emeğinizin karşılığını gösterebilirsiniz."
+      },
+      "simFile": {
+        "title": "Sonuçları paylaşın",
+        "s1": "<b>{simResults}</b> sekmesinde <b>{simDownload}</b> düğmesine tıklayın.",
+        "s2": "Paylaşmak için <b>{simShort}</b>, ayrıntıya bakmak için <b>{simNumbers}</b> seçeneğini seçin.",
+        "why": "Herkes, hesabı olmasa da aynı sayıları görür."
+      },
+      "simMapRead": {
+        "title": "Müşterilerin sonra ne sorduğunu görün",
+        "s1": "<b>{simMap}</b> sekmesini açın ve bir prompt seçin.",
+        "s2": "<b>{simBehind}</b> filtresine tıklayın.",
+        "s3": "Bir soruyu açın; orada kimin anıldığını ve sizin nasıl gireceğinizi görün.",
+        "why": "Müşteriyi karar vermeden önce kazanırsınız."
+      },
+      "simMapTrack": {
+        "title": "Kaçırdığınız soruları takip edin",
+        "s1": "<b>{simMap}</b> sekmesinde <b>{simUntracked}</b> filtresine tıklayın.",
+        "s2": "Müşterilerinizin soracağı soruları işaretleyin.",
+        "s3": "<b>{simTrack}</b> düğmesine tıklayın.",
+        "why": "Artık AI'ın sizi orada anıp anmadığını görürsünüz."
+      },
+      "simMapRun": {
+        "title": "Bütün yolculuğu simüle edin",
+        "s1": "<b>{simMap}</b> sekmesinde her adımdan soru işaretleyin.",
+        "s2": "<b>{simSimulate}</b> düğmesine tıklayın.",
+        "s3": "Kaç prompt kullanacağına bakın, sonra <b>{simStart}</b> düğmesine tıklayın.",
+        "why": "Müşterinin sizi hangi adımda bıraktığını görürsünüz."
+      },
+      "infPlatform": {
+        "title": "Tek bir platforma bakın",
+        "s1": "YouTube ya da Reddit gibi bir platforma tıklayın. Sayı, kaç kişi göreceğinizi söyler.",
+        "s2": "Kalanları <b>{infOther}</b> altındadır.",
+        "why": "Müşterilerinizin zaten olduğu yerden başlarsınız."
+      },
+      "infCites": {
+        "title": "AI'ın onlardan neyi kaynak gösterdiğini görün",
+        "s1": "Birinin yanındaki <b>{infOpen}</b> düğmesine tıklayın.",
+        "s2": "Üstte AI'ın kaynak gösterdiği yayınlar vardır. Birini açıp okuyun ya da izleyin.",
+        "s3": "Altında geçtikleri promptlar yazar.",
+        "why": "Yazmadan önce neden söz edeceğinizi bilirsiniz."
+      },
+      "infRise": {
+        "title": "Yükselen birini erken yakalayın",
+        "s1": "<b>{infRising}</b> filtresine tıklayın: AI onları bir ay öncekinden daha çok kaynak gösteriyor.",
+        "s2": "Takip etmek için yıldıza basın.",
+        "why": "Rakiplerinizden önce iletişime geçersiniz."
+      },
+      "infJoin": {
+        "title": "Bir kişinin iki hesabını birleştirin",
+        "s1": "Kişinin yanındaki <b>{infOpen}</b> düğmesine tıklayın.",
+        "s2": "<b>{infJoinThem}</b> düğmesine tıklayın.",
+        "s3": "Diğer hesabını seçin.",
+        "why": "Cevapları birlikte sayılır."
+      },
+      "infNews": {
+        "title": "Bu hafta ne değişti, görün",
+        "s1": "<b>{infFollowing}</b> sekmesinde her satır, son 7 günde kaç cevabın onları kaynak gösterdiğini söyler.",
+        "s2": "Hangi yayın olduğunu görmek için <b>{infOpen}</b> düğmesine tıklayın.",
+        "why": "Konuşacak bir şey olduğunda yazarsınız."
+      },
+      "infMonday": {
+        "title": "Yeni yayınlarından haberdar olun",
+        "s1": "<b>{infFollowing}</b> sekmesinde <b>{infTurnOn}</b> düğmesine tıklayın.",
+        "s2": "Pazartesi e-postanız, kimin yeni bir yayınına AI'ın kaynak gösterdiğini yazar.",
+        "why": "Tek tek bakmanız gerekmez."
+      },
+      "infNote": {
+        "title": "Ekibinize not bırakın",
+        "s1": "<b>{infFollowing}</b> sekmesinde <b>{infOpen}</b> düğmesine tıklayın.",
+        "s2": "Aşamaların altına yazın: onunla kim, ne hakkında konuşuyor.",
+        "why": "Aynı kişiye iki kişi yazmaz."
+      },
+      "infMove": {
+        "title": "Kimin cevap verdiğini takip edin",
+        "s1": "<b>{infContact}</b> sekmesinde karttaki sıradaki adıma, örneğin <b>{infReplied}</b> düğmesine tıklayın.",
+        "s2": "Kartı başka bir aşamaya sürükleyebilirsiniz; geriye de olur.",
+        "why": "Kimse yarı yolda unutulmaz."
+      },
+      "infCommunity": {
+        "title": "Bir topluluğa doğru şekilde katılın",
+        "s1": "<b>{infFollowing}</b> sekmesinde topluluğu açın ve sayfasına gidin.",
+        "s2": "Kurallarını okuyun, sonra orada cevap yazın ve markadan olduğunuzu söyleyin.",
+        "s3": "<b>{infContact}</b> sekmesinde <b>{infWrote}</b> düğmesine tıklayın.",
+        "why": "Dürüst bir cevap silinmez, AI da onu kaynak gösterebilir."
+      },
+      "infLive": {
+        "title": "Çıkan yayını işaretleyin",
+        "s1": "<b>{infContact}</b> sekmesinde <b>{infIsLive}</b> düğmesine tıklayın.",
+        "s2": "Kartını açın ve yayınlandığı günü kontrol edin.",
+        "s3": "<b>{infResults}</b> sekmesi artık öncesini ve sonrasını karşılaştırır.",
+        "why": "Gün belli değilse karşılaştıracak bir şey olmaz."
+      },
+      "infChange": {
+        "title": "Bir yayının neyi değiştirdiğini görün",
+        "s1": "<b>{infResults}</b> sekmesini açın.",
+        "s2": "İki çubuk, onları kaynak gösteren cevapların sizi önce ve sonra ne sıklıkta andığını gösterir.",
+        "s3": "Cevap çok azsa bunu söyler. Bir hafta sonra yeniden bakın.",
+        "why": "Zamanınızı fark yaratan kişilere ayırırsınız."
+      },
+      "adNumbers": {
+        "title": "Kaç satın alma promptunda olduğunuzu görün",
+        "s1": "Reklamlar size açıksa <b>{adOverview}</b> sekmesine gidin. Kart, kaçını şimdiden kazandığınızı gösterir.",
+        "s2": "Çubuk onları ayırır: kazanılan, ödenen ya da hiçbiri.",
+        "why": "Kazanılacak ne kadar yer kaldığını görürsünüz."
+      },
+      "adEarnIt": {
+        "title": "Bir yanıtı reklamsız kazanın",
+        "s1": "Reklamlar size açıksa <b>{adIdeas}</b> sekmesine gidin ve <b>{adEarn}</b> etiketli bir promptu açın.",
+        "s2": "<b>{adSend}</b> düğmesine tıklayın. Ekibiniz için bir göreve dönüşür.",
+        "why": "Sayfanızın kazanabileceği yanıta para ödemezsiniz."
+      },
+      "adChange": {
+        "title": "Katılmadığınız kararı değiştirin",
+        "s1": "Reklamlar size açıksa <b>{adIdeas}</b> sekmesine gidin ve bir promptun kararına tıklayın.",
+        "s2": "Başka birini seçin. Aynı menüden önerimize dönebilirsiniz.",
+        "why": "Pazarınızı bir kuraldan daha iyi bilirsiniz."
+      },
+      "adSpend": {
+        "title": "Kampanyalarınızı karşılaştırın",
+        "s1": "Reklamlar size açıksa <b>{adCampaigns}</b> sekmesine gidin.",
+        "s2": "Yalnız harcamayı değil, <b>{adPerConversion}</b> sütununu da karşılaştırın.",
+        "why": "En ucuz tıklama her zaman en ucuz müşteri değildir."
       }
     },
     "walk": {

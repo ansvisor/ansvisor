@@ -113,9 +113,35 @@ const OWN_ROWS: Partial<Record<GuideAreaId, GuideRow[]>> = {
     { id: 'tBots', label: 'traffic.tabs.bots', href: '/dashboard/traffic?tab=bots' },
     { id: 'tVisits', label: 'traffic.tabs.visits', href: '/dashboard/traffic?tab=visits' },
   ],
-  simulation: [{ id: 'simulation', label: 'nav.simulation', href: '/dashboard/simulation' }],
-  ads: [{ id: 'ads', label: 'nav.ads', href: '/dashboard/ads' }],
-  influencers: [{ id: 'influencers', label: 'nav.influencers', href: '/dashboard/influencers' }],
+  simulation: [
+    { id: 'simSetup', label: 'simulation.tabs.setup', href: '/dashboard/simulation' },
+    { id: 'simResults', label: 'simulation.tabs.results', href: '/dashboard/simulation' },
+    { id: 'simMap', label: 'simulation.tabs.map', href: '/dashboard/simulation' },
+  ],
+  influencers: [
+    { id: 'infDiscover', label: 'creators.views.discover', href: '/dashboard/influencers' },
+    {
+      id: 'infFollowing',
+      label: 'creators.views.following',
+      href: '/dashboard/influencers?tab=following',
+    },
+    {
+      id: 'infContact',
+      label: 'creators.views.contact',
+      href: '/dashboard/influencers?tab=contact',
+    },
+    {
+      id: 'infResults',
+      label: 'creators.views.results',
+      href: '/dashboard/influencers?tab=results',
+    },
+  ],
+  ads: [
+    { id: 'adsOverview', label: 'ads.tabs.ov', href: '/dashboard/ads' },
+    { id: 'adsIdeas', label: 'ads.tabs.op', href: '/dashboard/ads#op' },
+    { id: 'adsCampaigns', label: 'ads.tabs.cmp', href: '/dashboard/ads#cmp' },
+    { id: 'adsAccounts', label: 'ads.tabs.con', href: '/dashboard/ads#con' },
+  ],
   dashboards: [{ id: 'dashboards', label: 'nav.dashboards', href: '/dashboard/dashboards' }],
   reports: [
     { id: 'generated', label: 'reports.tabs.generated', href: '/dashboard/reports' },

@@ -1,7 +1,7 @@
 ---
 title: Guide to every part of Ansvisor
 route: /dashboard/guide
-keywords: [team settings, for your team, menu access by role, do it together, step by step on the page, show me where to click, how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
+keywords: [simulation how to, influencers how to, ads how to, team settings, for your team, menu access by role, do it together, step by step on the page, show me where to click, how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
 synonyms: [where do I start, what does this page do, product tour, user manual, how does Ansvisor work]
 plan: all
 updated: 2027-01-02
@@ -74,7 +74,7 @@ Agency plans also have your own roles. Enterprise adds those, company sign-in (S
 
 ## What it leaves out
 
-The Guide lists only what is on your own menu. **Products** shows for online stores, **Portfolio** once you can see two brands or more. A part your trial or plan doesn't include says so.
+The Guide lists only what is on your own menu. **Products** shows for online stores, **Portfolio** once you can see two brands or more. A part your trial or plan doesn't include says so. **Simulation** and **Ads** are in early access: their first topic shows how to ask for it.
 
 ## Settings and roles
 

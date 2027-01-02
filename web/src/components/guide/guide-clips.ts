@@ -2370,6 +2370,201 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(4, keys('*!mSaveDashboard')),
     beat(4, done('dashboards.saved')),
   ],
+  simAsk: [
+    beat(1, keys('simSetup', '*!simResults', 'simMap'), rows(['@q3', '=34%'])),
+    beat(1, keys('simSetup', 'simResults', '*!simMap'), columns(['@q1'], ['@q3'], ['@q4'])),
+    beat(2, title('nav.simulation'), keys('*!adsContact')),
+    beat(2, done('earlyAccess.asked.title')),
+  ],
+  simStart: [
+    beat(1, keys('simulation.steps.prompts', 'simulation.steps.personas', '*!simStart')),
+    beat(2, rows(['simulation.results.views.prompts', '=10'], ['simPersonas', '=3'])),
+    beat(3, keys('*!simStart')),
+    beat(3, note('simulation.run.leave')),
+  ],
+  simPick: [
+    beat(1, keys('simulation.prompts.topic', '*!simMissed', 'simulation.prompts.suggested')),
+    beat(2, rows(['[x]', '@q3'], ['*[ ]', '@q2'], ['[ ]', '@q4'])),
+    beat(3, rows(['[x]', '@q3'], ['[x]', '@q2'], ['[ ]', '@q4']), keys('*!simNext')),
+  ],
+  simQuestions: [
+    beat(1, title('simulation.questions.title'), keys('*simAddQ')),
+    beat(2, field('@q2', 'simulation.questions.placeholder')),
+    beat(3, field('@q2', 'simulation.questions.placeholder'), keys('*!simTrackNow')),
+    beat(3, rows(['@q2', '_simulation.questions.waiting'])),
+  ],
+  simPersona: [
+    beat(1, keys('simulation.tabs.new', '*!simPersonas')),
+    beat(2, rows(['@topic3', '=35%', '*simEdit'], ['@topic1', '=65%', 'simEdit'])),
+    beat(3, field('@topic3', 'simulation.people.name'), keys('*!simSave')),
+  ],
+  simPage: [
+    beat(1, title('simulation.prompts.title'), keys('*simFromPage')),
+    beat(
+      2,
+      field('=brewline.com/espresso', 'simulation.targetPage.page.address'),
+      keys('*!simRead'),
+    ),
+    beat(3, card(title('@product')), keys('*!simFind')),
+    beat(3, rows(['[x]', '@q3'], ['[x]', '@q1'])),
+  ],
+  simReadIt: [
+    beat(1, keys('*!simResults', 'simMap')),
+    beat(1, card(rows([RIVAL, '=51'], [YOU, '=34']))),
+    beat(2, card(title('simWhy'), rows(['simulation.early.price', '=24%']))),
+    beat(
+      3,
+      card(title('simFirst'), rows(['~simulation.jobs.verbs.add', 'simulation.early.price'])),
+    ),
+  ],
+  simWeak: [
+    beat(1, rows(['@q4', '=8%'], ['@q3', '=34%'])),
+    beat(
+      2,
+      menu('simulation.results.views.prompts', '*simulation.results.views.topics', 'simPersonas'),
+    ),
+    beat(3, rows(['@topic3', '=8%', '*simOpen'], ['@topic1', '=34%', 'simOpen'])),
+  ],
+  simTodo: [
+    beat(1, keys('simulation.tabs.summary', '*!simIdeas', 'simIf')),
+    beat(
+      2,
+      rows(
+        ['~simulation.jobs.verbs.add', 'simulation.early.price', 'simOpen'],
+        ['~simulation.jobs.verbs.write', '@draftIdea', 'simOpen'],
+      ),
+    ),
+    beat(3, rows(['~simulation.jobs.verbs.add', 'simulation.early.price', '*simOpen'])),
+    beat(3, side(title('@q3'), rows([RIVAL, '=51'], [YOU, '=34']))),
+  ],
+  simWhatIf: [
+    beat(1, keys('simulation.tabs.summary', 'simIdeas', '*!simIf')),
+    beat(2, rows(['*[ ]', 'simulation.whatIf.options.name'])),
+    beat(
+      3,
+      rows(['[x]', 'simulation.whatIf.options.name']),
+      card(rows(['simNow', '=34%'], ['simThen', '~=52%'])),
+    ),
+  ],
+  simAgain: [
+    beat(1, keys('simulation.tabs.summary', 'simIf', '*!simHistory')),
+    beat(2, rows(['*[ ]', '@q3', '=34%'], ['[ ]', '@q1', '=61%'])),
+    beat(3, rows(['[x]', '@q3', '=34%'], ['[ ]', '@q1', '=61%']), keys('*!simRunAgain')),
+  ],
+  simCompare: [
+    beat(1, keys('*simCompareBtn', 'simDownload')),
+    beat(2, rows(['@q3', '=52%', '+18'], ['@q4', '=9%', 'simulation.compare.unclear'])),
+  ],
+  simFile: [
+    beat(1, keys('simCompareBtn', '*simDownload')),
+    beat(2, menu('*simShort', 'simNumbers')),
+    beat(2, done('simShort')),
+  ],
+  simMapRead: [
+    beat(1, title('@q3'), columns(['@q1'], ['@q3'], ['@q4'])),
+    beat(2, keys('simulation.journey.filters.all', '*!simBehind', 'simUntracked')),
+    beat(3, rows(['*@q4', '_simulation.journey.state.absent'])),
+    beat(3, side(title('@q4'), rows([RIVAL, '=14 / 21'], [YOU, '=0 / 21']))),
+  ],
+  simMapTrack: [
+    beat(1, keys('simulation.journey.filters.all', 'simBehind', '*!simUntracked')),
+    beat(2, rows(['*[ ]', '@q2'], ['[ ]', '@q5'])),
+    beat(3, rows(['[x]', '@q2'], ['[ ]', '@q5']), keys('*simTrack', '!simSimulate')),
+    beat(3, done('@tracked1')),
+  ],
+  simMapRun: [
+    beat(1, rows(['[x]', '@q1'], ['*[ ]', '@q3'], ['[ ]', '@q4'])),
+    beat(2, keys('simTrack', '*!simSimulate')),
+    beat(3, card(title('simulation.journey.title'), keys('*!simStart'))),
+  ],
+  infPlatform: [
+    beat(1, keys('creators.channels.all', '*!=YouTube', '=Reddit', 'infOther')),
+    beat(2, keys('creators.channels.all', '=YouTube', '=Reddit', '*infOther')),
+    beat(2, menu('=Substack', '=Quora', '=Pinterest')),
+  ],
+  infCites: [
+    beat(1, rows(['=Coffee Daily', '=YouTube', '*infOpen'])),
+    beat(2, card(title('=Coffee Daily'), open('@draftIdea'))),
+    beat(3, card(title('=Coffee Daily'), rows(['@q3', '=12'], ['@q1', '=5']))),
+  ],
+  infRise: [
+    beat(1, keys('creators.filters.all', 'infGap', '*!infRising')),
+    beat(2, rows(['*=☆', '=Coffee Daily', '+40'])),
+    beat(2, rows(['=★', '=Coffee Daily', '+40']), done('creators.followed')),
+  ],
+  infJoin: [
+    beat(1, rows(['=Coffee Daily', '=YouTube', '*infOpen'])),
+    beat(2, card(title('creators.person.other'), keys('*infJoinThem'))),
+    beat(3, keys('*=Coffee Daily · Medium')),
+    beat(3, done('creators.person.joined')),
+  ],
+  infNews: [
+    beat(1, keys('creators.views.discover', '*!infFollowing', 'infContact')),
+    beat(1, rows(['=Coffee Daily', '=9', '+5'], ['=r/coffee', '=3', '-1'])),
+    beat(2, rows(['=Coffee Daily', '=9', '*infOpen'])),
+    beat(2, card(title('=Coffee Daily'), open('@draftIdea'))),
+  ],
+  infMonday: [
+    beat(1, card(text('creators.monday.off'), keys('*infTurnOn'))),
+    beat(2, card(text('creators.monday.on'))),
+  ],
+  infNote: [
+    beat(1, rows(['=Coffee Daily', '=YouTube', '*infOpen'])),
+    beat(2, card(title('=Coffee Daily'), field('*@mNote', 'creators.person.note'))),
+  ],
+  infMove: [
+    beat(1, card(title('=Coffee Daily'), keys('*infReplied'))),
+    beat(
+      2,
+      columns(
+        ['creators.stages.contacted', '=r/coffee'],
+        ['creators.stages.replied', '=Coffee Daily'],
+      ),
+    ),
+  ],
+  infCommunity: [
+    beat(1, rows(['=r/coffee', '=Reddit', '*infOpen'])),
+    beat(2, card(title('=r/coffee'), note('creators.person.join'))),
+    beat(3, card(title('=r/coffee'), keys('*infWrote'))),
+  ],
+  infLive: [
+    beat(1, card(title('=Coffee Daily'), keys('*infIsLive'))),
+    beat(2, card(title('=Coffee Daily'), field('*=04.01.2027', 'creators.person.liveOn'))),
+    beat(3, keys('infFollowing', 'infContact', '*!infResults')),
+  ],
+  infChange: [
+    beat(1, keys('infFollowing', 'infContact', '*!infResults')),
+    beat(
+      2,
+      card(title('=Coffee Daily'), rows(['creators.results.before', '=20%'], ['simThen', '~=45%'])),
+    ),
+    beat(3, card(title('=r/coffee'), note('creators.results.early'))),
+  ],
+  adNumbers: [
+    beat(1, keys('*!adOverview', 'adIdeas'), card(title('ads.overview.prompts'), score(42))),
+    beat(2, card(rows(['ads.overview.earned', '=42%'], ['ads.overview.neither', '=58%']))),
+  ],
+  adEarnIt: [
+    beat(1, rows(['@q1', '~adEarn', '*openAdIdea'], ['@q3', '_adBoth', 'openAdIdea'])),
+    beat(2, side(title('@q1'), keys('*adSend'))),
+    beat(2, done('@chatDone')),
+  ],
+  adChange: [
+    beat(1, rows(['@q1', '*adEarn'], ['@q3', '_adBoth'])),
+    beat(2, menu('adEarn', 'adPay', '*adBoth')),
+    beat(2, rows(['@q1', '_adBoth'], ['@q3', '_adBoth'])),
+  ],
+  adSpend: [
+    beat(1, keys('adIdeas', '*!adCampaigns', 'adAccounts')),
+    beat(
+      2,
+      rows(
+        ['ads.campaigns.columns.campaign', 'adPerConversion'],
+        ['@tag', '=€4'],
+        ['@topic3', '=€9'],
+      ),
+    ),
+  ],
   infFind: [
     beat(1, keys('!creators.filters.all', 'creators.filters.rising', '*infGap')),
     beat(2, rows(['=Coffee Daily', '=YouTube', '*infOpen'], ['=r/coffee', '=Reddit', 'infOpen'])),

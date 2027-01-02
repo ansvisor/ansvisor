@@ -35925,8 +35925,14 @@
       "products": {
         "see": "Welke van uw producten AI-winkelantwoorden tonen."
       },
-      "simulation": {
-        "see": "Verzonnen klanten die echte AI-antwoorden lezen, en wie ze kiezen."
+      "simSetup": {
+        "see": "Kies de prompts en de klanten en start."
+      },
+      "simResults": {
+        "see": "Wie de klanten kozen, waarom, en wat u kunt veranderen."
+      },
+      "simMap": {
+        "see": "De vragen die mensen daarna stellen, en waar u ontbreekt."
       },
       "tracked": {
         "see": "De vragen die we AI voor u stellen, met uw plek in de antwoorden."
@@ -35964,8 +35970,17 @@
       "tVisits": {
         "see": "De laatste bezoeken van AI, een voor een."
       },
-      "ads": {
-        "see": "Verdiende en betaalde antwoorden naast elkaar."
+      "adsOverview": {
+        "see": "Bij hoeveel koopvragen u gedekt bent."
+      },
+      "adsIdeas": {
+        "see": "Waar u het antwoord zelf verdient, en waar een advertentie helpt."
+      },
+      "adsCampaigns": {
+        "see": "Wat uw advertenties kosten en opleveren."
+      },
+      "adsAccounts": {
+        "see": "Het advertentieaccount dat Ansvisor leest."
       },
       "dashboards": {
         "see": "Kaarten van meerdere pagina's op één pagina."
@@ -36039,8 +36054,17 @@
       "sApi": {
         "see": "Sleutels voor de API en gekoppelde AI-apps."
       },
-      "influencers": {
-        "see": "De mensen en community’s die AI citeert."
+      "infDiscover": {
+        "see": "De personen en community’s die AI citeert."
+      },
+      "infFollowing": {
+        "see": "Wie uw team volgt, en wat er deze week veranderde."
+      },
+      "infContact": {
+        "see": "Wie er is aangeschreven, en hoe ver het is."
+      },
+      "infResults": {
+        "see": "Wat er veranderde nadat hun stuk uitkwam."
       }
     },
     "roles": {
@@ -38811,6 +38835,210 @@
         "s2": "Open de eigen pagina van die persoon via de link bovenaan en schrijf daar een bericht.",
         "s3": "Klik onder <b>{infContact}</b> op <b>{infWrote}</b>.",
         "why": "Het hele team ziet wie er al een bericht kreeg."
+      },
+      "simAsk": {
+        "title": "Uitproberen met uw eigen prompts",
+        "s1": "Bekijk <b>{simResults}</b> en <b>{simMap}</b>. Zonder toegang tonen ze een verzonnen merk.",
+        "s2": "Staat de simulatie nog niet voor u open? Klik dan op <b>{adsContact}</b>.",
+        "why": "U ziet wat het u oplevert voordat u het aanvraagt."
+      },
+      "simStart": {
+        "title": "Uw eerste simulatie starten",
+        "s1": "Open in <b>{simSetup}</b> de laatste stap, <b>{simStart}</b>. De andere zijn al ingevuld.",
+        "s2": "Kijk hoeveel prompts de simulatie gebruikt en hoeveel u er nog hebt.",
+        "s3": "Klik op <b>{simStart}</b>. U kunt de pagina verlaten terwijl de simulatie loopt.",
+        "why": "Er wordt niets verbruikt totdat u erop klikt."
+      },
+      "simPick": {
+        "title": "Prompts kiezen die een test waard zijn",
+        "s1": "Klik in <b>{simSetup}</b> op <b>{simMissed}</b>: daar wordt een concurrent genoemd en u niet.",
+        "s2": "Vink eerst de prompts aan die het dichtst bij een aankoop staan.",
+        "s3": "Klik op <b>{simNext}</b>.",
+        "why": "U test waar het meest te winnen valt."
+      },
+      "simQuestions": {
+        "title": "Toevoegen wat uw klanten echt vragen",
+        "s1": "Klik in <b>{simSetup}</b> op <b>{simAddQ}</b>.",
+        "s2": "Schrijf één vraag per regel. Laat namen en andere persoonsgegevens weg.",
+        "s3": "Klik op <b>{simTrackNow}</b>. U kunt de vragen kiezen zodra hun antwoorden binnen zijn.",
+        "why": "Vragen die mensen echt stellen, geven het nuttigste resultaat."
+      },
+      "simPersona": {
+        "title": "De persona’s op uw klanten laten lijken",
+        "s1": "Open in <b>{simSetup}</b> de stap <b>{simPersonas}</b>.",
+        "s2": "Klik op <b>{simEdit}</b>. Wijzig wat voor hen telt en hoeveel ze maximaal zouden betalen.",
+        "s3": "Klik op <b>{simSave}</b>. Het telt vanaf de volgende simulatie.",
+        "why": "Hoe meer ze op uw klanten lijken, hoe meer het resultaat u vertelt."
+      },
+      "simPage": {
+        "title": "Beginnen met één pagina van uw site",
+        "s1": "Klik in <b>{simSetup}</b> op <b>{simFromPage}</b>.",
+        "s2": "Plak het adres van de pagina en klik op <b>{simRead}</b>.",
+        "s3": "Klik op <b>{simFind}</b>. Prompts zoeken kost geen simulatie.",
+        "why": "U ziet hoe de pagina waarmee u wilt verkopen het doet."
+      },
+      "simReadIt": {
+        "title": "Lezen wie de klanten kozen",
+        "s1": "Open <b>{simResults}</b>. De eerste kaart laat zien bij wie de agenten uitkwamen.",
+        "s2": "Onder <b>{simWhy}</b> staan de meest voorkomende redenen waarom u het niet was.",
+        "s3": "Onder <b>{simFirst}</b> staan maximaal drie dingen om te doen.",
+        "why": "U weet wat u moet verbeteren, niet alleen hoe u het deed."
+      },
+      "simWeak": {
+        "title": "Vinden waar u het meest verliest",
+        "s1": "In <b>{simResults}</b> begint de lijst met uw zwakste prompts.",
+        "s2": "Zet <b>{simShow}</b> op onderwerpen of persona’s om te zien wie u voorbijloopt.",
+        "s3": "Klik op <b>{simOpen}</b> om te lezen wie ze kozen en waarom.",
+        "why": "U werkt aan de paar prompts die ertoe doen."
+      },
+      "simTodo": {
+        "title": "Van het resultaat werk maken",
+        "s1": "Open in <b>{simResults}</b> het onderdeel <b>{simIdeas}</b>.",
+        "s2": "Elke regel zegt wat u kunt toevoegen, verduidelijken of schrijven, en op welke pagina.",
+        "s3": "Klik op <b>{simOpen}</b> om de prompt te zien waar de suggestie vandaan komt.",
+        "why": "Wat waarschijnlijk het meeste effect heeft, staat bovenaan."
+      },
+      "simWhatIf": {
+        "title": "Een wijziging proberen voordat u die doorvoert",
+        "s1": "Open in <b>{simResults}</b> het onderdeel <b>{simIf}</b>.",
+        "s2": "Vink aan wat de antwoorden over u zouden zeggen. Vink alleen aan wat waar is.",
+        "s3": "Vergelijk <b>{simNow}</b> en <b>{simThen}</b>.",
+        "why": "U ziet welke wijziging het werk waard is, en het kost geen prompts."
+      },
+      "simAgain": {
+        "title": "Opnieuw testen nadat u een pagina hebt gewijzigd",
+        "s1": "Open in <b>{simResults}</b> het onderdeel <b>{simHistory}</b>.",
+        "s2": "Vink de prompts aan waarvoor uw wijziging bedoeld was.",
+        "s3": "Klik op <b>{simRunAgain}</b>.",
+        "why": "Dezelfde klanten lezen de nieuwe antwoorden, zo ziet u wat uw werk deed."
+      },
+      "simCompare": {
+        "title": "Zien of u beter bent geworden",
+        "s1": "Klik in <b>{simResults}</b> op <b>{simCompareBtn}</b>. Daar zijn twee simulaties van dezelfde prompts voor nodig.",
+        "s2": "Lees hoeveel er stegen en daalden. Kleine verschillen tellen als onduidelijk.",
+        "why": "U kunt laten zien dat het werk loonde."
+      },
+      "simFile": {
+        "title": "De resultaten delen",
+        "s1": "Klik in <b>{simResults}</b> op <b>{simDownload}</b>.",
+        "s2": "Kies <b>{simShort}</b> om te delen, of <b>{simNumbers}</b> om dieper te kijken.",
+        "why": "Iedereen ziet dezelfde cijfers, zonder account."
+      },
+      "simMapRead": {
+        "title": "Zien wat klanten daarna vragen",
+        "s1": "Open <b>{simMap}</b> en kies een prompt.",
+        "s2": "Klik op <b>{simBehind}</b>.",
+        "s3": "Open een vraag om te zien wie daar wordt genoemd en hoe u erbij komt.",
+        "why": "U wint de klant voordat die beslist."
+      },
+      "simMapTrack": {
+        "title": "De vragen volgen die u mist",
+        "s1": "Klik in <b>{simMap}</b> op <b>{simUntracked}</b>.",
+        "s2": "Vink de vragen aan die uw klanten zouden stellen.",
+        "s3": "Klik op <b>{simTrack}</b>.",
+        "why": "Vanaf dan ziet u of AI u daar noemt."
+      },
+      "simMapRun": {
+        "title": "De hele klantreis simuleren",
+        "s1": "Vink in <b>{simMap}</b> vragen uit elke stap aan.",
+        "s2": "Klik op <b>{simSimulate}</b>.",
+        "s3": "Kijk hoeveel prompts het gebruikt en klik dan op <b>{simStart}</b>.",
+        "why": "U ziet bij welke stap klanten afhaken."
+      },
+      "infPlatform": {
+        "title": "Eén platform bekijken",
+        "s1": "Klik op een platform, zoals YouTube of Reddit. Het getal is hoeveel u er te zien krijgt.",
+        "s2": "De rest staat onder <b>{infOther}</b>.",
+        "why": "U begint waar uw klanten al zijn."
+      },
+      "infCites": {
+        "title": "Zien wat AI van iemand citeert",
+        "s1": "Klik naast iemand op <b>{infOpen}</b>.",
+        "s2": "Bovenaan staan de stukken die AI citeert. Open er een om het te lezen of te bekijken.",
+        "s3": "Daaronder staan de prompts waarin ze voorkomen.",
+        "why": "U weet waarover u het kunt hebben voordat u schrijft."
+      },
+      "infRise": {
+        "title": "Iemand in opkomst ontdekken",
+        "s1": "Klik op <b>{infRising}</b>: AI citeert hen vaker dan een maand geleden.",
+        "s2": "Klik op de ster om hen te volgen.",
+        "why": "U legt contact voordat uw concurrenten dat doen."
+      },
+      "infJoin": {
+        "title": "Twee accounts van één persoon samenvoegen",
+        "s1": "Klik naast de persoon op <b>{infOpen}</b>.",
+        "s2": "Klik op <b>{infJoinThem}</b>.",
+        "s3": "Kies het andere account van die persoon.",
+        "why": "De antwoorden van beide accounts worden samen geteld."
+      },
+      "infNews": {
+        "title": "Zien wat er deze week veranderde",
+        "s1": "In <b>{infFollowing}</b> zegt elke regel hoeveel antwoorden hen in de laatste 7 dagen citeerden.",
+        "s2": "Klik op <b>{infOpen}</b> om te zien welk stuk het was.",
+        "why": "U schrijft wanneer er iets te bespreken valt."
+      },
+      "infMonday": {
+        "title": "Horen over hun nieuwe stukken",
+        "s1": "Klik in <b>{infFollowing}</b> op <b>{infTurnOn}</b>.",
+        "s2": "Uw maandagmail noemt dan wie een nieuw stuk heeft dat AI citeert.",
+        "why": "U hoeft het niet zelf na te kijken."
+      },
+      "infNote": {
+        "title": "Een notitie achterlaten voor uw team",
+        "s1": "Klik in <b>{infFollowing}</b> op <b>{infOpen}</b>.",
+        "s2": "Schrijf onder de fasen wie met hen praat, en waarover.",
+        "why": "Zo schrijven geen twee mensen dezelfde persoon aan."
+      },
+      "infMove": {
+        "title": "Bijhouden wie heeft gereageerd",
+        "s1": "Klik in <b>{infContact}</b> op de volgende stap op de kaart, zoals <b>{infReplied}</b>.",
+        "s2": "U kunt een kaart ook naar een andere fase slepen, ook terug.",
+        "why": "Niemand wordt halverwege vergeten."
+      },
+      "infCommunity": {
+        "title": "Op de juiste manier meedoen in een community",
+        "s1": "Open in <b>{infFollowing}</b> de community en ga naar de pagina ervan.",
+        "s2": "Lees de regels, reageer daar en zeg dat u van het merk bent.",
+        "s3": "Klik in <b>{infContact}</b> op <b>{infWrote}</b>.",
+        "why": "Een eerlijke reactie blijft staan, en AI kan die citeren."
+      },
+      "infLive": {
+        "title": "Een stuk markeren dat uit is",
+        "s1": "Klik in <b>{infContact}</b> op <b>{infIsLive}</b>.",
+        "s2": "Open de kaart en controleer de dag van publicatie.",
+        "s3": "In <b>{infResults}</b> ziet u nu de vergelijking van ervoor en erna.",
+        "why": "Zonder die dag valt er niets te vergelijken."
+      },
+      "infChange": {
+        "title": "Zien wat een stuk veranderde",
+        "s1": "Open <b>{infResults}</b>.",
+        "s2": "De twee balken tonen hoe vaak de antwoorden die hen citeren u noemen, ervoor en erna.",
+        "s3": "Bij te weinig antwoorden staat dat erbij. Kijk over een week nog eens.",
+        "why": "U steekt uw tijd in de mensen die verschil maken."
+      },
+      "adNumbers": {
+        "title": "Zien hoeveel koopvragen u dekt",
+        "s1": "Staat Advertenties voor u open, ga dan naar <b>{adOverview}</b>. De kaart toont hoeveel u er al verdient.",
+        "s2": "De balk verdeelt ze: verdiend, betaald of geen van beide.",
+        "why": "U ziet hoeveel er nog te winnen valt."
+      },
+      "adEarnIt": {
+        "title": "Een antwoord winnen zonder advertentie",
+        "s1": "Staat Advertenties voor u open, ga dan naar <b>{adIdeas}</b> en open een prompt met de markering <b>{adEarn}</b>.",
+        "s2": "Klik op <b>{adSend}</b>. Het wordt een taak voor uw team.",
+        "why": "U betaalt niet voor een antwoord dat uw pagina kan winnen."
+      },
+      "adChange": {
+        "title": "Een beslissing wijzigen waar u het niet mee eens bent",
+        "s1": "Staat Advertenties voor u open, ga dan naar <b>{adIdeas}</b> en klik op de beslissing bij een prompt.",
+        "s2": "Kies een andere. Via hetzelfde menu kunt u terug naar ons advies.",
+        "why": "U kent uw markt beter dan een regel."
+      },
+      "adSpend": {
+        "title": "Uw campagnes vergelijken",
+        "s1": "Staat Advertenties voor u open, ga dan naar <b>{adCampaigns}</b>.",
+        "s2": "Vergelijk <b>{adPerConversion}</b>, niet alleen de uitgaven.",
+        "why": "De goedkoopste klik is niet altijd de goedkoopste klant."
       }
     },
     "walk": {

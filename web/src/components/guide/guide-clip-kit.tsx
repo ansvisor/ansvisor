@@ -18,6 +18,8 @@ import {
   Sparkles,
   Target,
   Users,
+  UserSearch,
+  UserStar,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -347,23 +349,28 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
-/** The menu's areas as the app draws them, icons only, in its order; Ads for its own clips alone. */
+/** The menu's areas as the app draws them, icons only, in its order. */
 const MENU: readonly (readonly [GuideAreaId, LucideIcon])[] = [
   ['portfolio', Briefcase],
-  ['insights', BarChart3],
-  ['prompts', Globe],
-  ['competitors', Users],
-  ['traffic', LineChart],
-  ['dashboards', LayoutDashboard],
-  ['reports', FileBarChart],
   ['action-center', Target],
+  ['simulation', UserSearch],
   ['content', FileText],
   ['audit', Gauge],
+  ['influencers', UserStar],
   ['ads', Megaphone],
+  ['prompts', Globe],
+  ['insights', BarChart3],
+  ['competitors', Users],
+  ['traffic', LineChart],
+  ['reports', FileBarChart],
+  ['dashboards', LayoutDashboard],
   ['chat', Sparkles],
   ['mcp', Plug],
   ['settings', Settings],
 ];
+
+/** Not on everyone's menu: drawn in their own clips alone. */
+const OWN_CLIPS: readonly GuideAreaId[] = ['simulation', 'influencers', 'ads'];
 
 /** The rest of the page, in grey: as many lines as there is room for. */
 const REST = ['w-3/5', 'w-1/2', 'w-2/3', 'w-2/5', 'w-1/2', 'w-3/5'];
@@ -387,7 +394,7 @@ export function Drawn({ blocks, place }: { blocks: Block[]; place: GuidePlace })
   return (
     <div className="relative flex h-full overflow-hidden rounded-xl border bg-card shadow-sm">
       <div className="flex w-8 shrink-0 flex-col items-center justify-between border-e bg-background py-2">
-        {MENU.filter(([id]) => id !== 'ads' || place.area === 'ads').map(([id, Icon]) => (
+        {MENU.filter(([id]) => !OWN_CLIPS.includes(id) || place.area === id).map(([id, Icon]) => (
           <span
             key={id}
             className={cn(

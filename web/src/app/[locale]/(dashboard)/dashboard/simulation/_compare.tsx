@@ -81,6 +81,7 @@ export function CompareSummary({
   return (
     <div
       role="status"
+      data-slot="simulation-compared"
       className="space-y-1 rounded-xl bg-card px-4 py-3 text-sm ring-1 ring-foreground/10"
     >
       {lines.map(({ text, muted }, i) => (
