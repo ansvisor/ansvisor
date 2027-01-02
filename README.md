@@ -5,9 +5,9 @@
   <img src="web/public/logo_light_gold.svg" alt="Ansvisor" width="72" />
   </picture>
 
-<h1>Ansvisor<br /><sub>Open-source AI search visibility (AEO &amp; GEO) platform</sub></h1>
+<h1>Ansvisor<br /><sub>The open-source, all-in-one marketing platform for AI&nbsp;search</sub></h1>
 
-See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name you or your rivals, then&nbsp;win&nbsp;more&nbsp;of&nbsp;those&nbsp;answers.
+See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name you or your rivals, then win more of those answers with content, site fixes, third-party outreach, influencers&nbsp;and&nbsp;agents.
 
 <a href="https://app.ansvisor.com/sign-up"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/start-free-dark.svg" /><img src=".github/assets/readme/hero/start-free-light.svg" alt="Start free" height="42" /></picture></a>&nbsp;&nbsp;<a href="#explore-the-demo"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero/demo-dark.svg" /><img src=".github/assets/readme/hero/demo-light.svg" alt="Explore the demo" height="42" /></picture></a>
 
@@ -43,7 +43,7 @@ See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name yo
 
 ## What is Ansvisor?
 
-Ansvisor is an open-source, growth-focused AI search visibility platform for Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO). It shows how ChatGPT, Google AI Overviews, Gemini, Claude and Perplexity talk about your brand, finds the answers you can win, and helps your team and agents win them.
+Ansvisor is an open-source, all-in-one marketing platform for AI search: AI search visibility, Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) in one place. It shows how ChatGPT, Google AI Overviews, Gemini, Claude and Perplexity talk about your brand, finds the answers you can win, and helps your team and agents win them.
 
 Teams pick Ansvisor over [Profound](https://www.ansvisor.com/compare/ansvisor-vs-profound?utm_source=github&utm_medium=readme), [Peec AI](https://www.ansvisor.com/compare/ansvisor-vs-peec-ai?utm_source=github&utm_medium=readme), [Otterly](https://www.ansvisor.com/compare/ansvisor-vs-otterly-ai?utm_source=github&utm_medium=readme), [Scrunch](https://www.ansvisor.com/compare/ansvisor-vs-scrunch?utm_source=github&utm_medium=readme), [Searchable](https://www.ansvisor.com/compare/ansvisor-vs-searchable?utm_source=github&utm_medium=readme) and [Conductor](https://www.ansvisor.com/compare/ansvisor-vs-conductor?utm_source=github&utm_medium=readme) for three reasons: more AI answers for the same budget, actions that go past the dashboard, and formulas anyone can read in this repo. Use our cloud, or run it on your servers so your data never leaves them.
 
