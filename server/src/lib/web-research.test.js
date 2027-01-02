@@ -1099,6 +1099,158 @@ describe('SearchApi research', () => {
   });
 });
 
+describe('Automatio research', () => {
+  const AUTOMATIO_RESULTS = {
+    success: true,
+    data: {
+      success: true,
+      results: [
+        { title: 'A', url: 'https://a', description: 'a', content: '' },
+        { title: 'B', url: 'https://b', description: 'b', content: '' },
+      ],
+    },
+    automatio: { credits_charged: 1 },
+  };
+  /** The chain is Automatio alone, so a failure ends in the provider's own tool. */
+  const research = async (answer) => {
+    state.generateText
+      .mockResolvedValueOnce({ text: 'aeo tools & brands' })
+      .mockResolvedValueOnce({ text: 'the synthesis', sources: [] });
+    if (answer) state.fetch.mockResolvedValueOnce(answer);
+    return webResearch('google/gemini-3-flash', 'research this');
+  };
+  const ok = (body) => ({ ok: true, json: async () => body });
+  const sent = () => JSON.parse(state.fetch.mock.calls[0][1].body);
+  const lastPrompt = () => state.generateText.mock.calls[1][0].prompt;
+
+  beforeEach(() => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'automatio');
+    vi.stubEnv('AUTOMATIO_API_KEY', 'am_test');
+  });
+
+  it('carries the search with Automatio when it is named and keyed', async () => {
+    const out = await research(ok(AUTOMATIO_RESULTS));
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+    expect(state.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = state.fetch.mock.calls[0];
+    expect(url).toBe('https://automatio.ai/api/v1/tools/web_search');
+    expect(init.method).toBe('POST');
+    expect(init.headers).toEqual({
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer am_test',
+    });
+    expect(sent()).toEqual({ query: 'aeo tools & brands', country: 'us', language: 'en' });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.redirect).toBe('error');
+    expect(lastPrompt()).toContain('[A](https://a)\na');
+    expect(lastPrompt()).toContain('[B](https://b)\nb');
+  });
+
+  it('sends WEB_RESEARCH_COUNTRY to Automatio in lower case, in English', async () => {
+    vi.stubEnv('WEB_RESEARCH_COUNTRY', ' BR ');
+    await research(ok(AUTOMATIO_RESULTS));
+
+    expect(sent()).toMatchObject({ country: 'br', language: 'en' });
+  });
+
+  it('drops Automatio rows without a usable address and sends at most 8', async () => {
+    const out = await research(
+      ok({
+        data: {
+          results: [
+            null,
+            'row',
+            { title: 'x', url: 42 },
+            { title: 'y' },
+            { title: 'j', url: 'javascript:alert(1)' },
+            { title: 'c', url: 'https://u:p@c.example' },
+            { title: null, url: 'https://z', description: null },
+            ...Array.from({ length: 9 }, (_, i) => ({
+              title: `T${i}`,
+              url: `https://r${i}.example`,
+            })),
+          ],
+        },
+      }),
+    );
+
+    expect(out.sources).toBe(8);
+    expect(lastPrompt()).toContain('[](https://z)\n');
+    expect(lastPrompt()).toContain('r6.example');
+    expect(lastPrompt()).not.toContain('r7.example');
+    expect(lastPrompt()).not.toContain('javascript:');
+    expect(lastPrompt()).not.toContain('c.example');
+  });
+
+  const refused = (status, json) => ({ ok: false, status, json });
+  it.each([
+    [
+      'a wrong key',
+      refused(401, async () => ({ error: 'Invalid API key' })),
+      'Automatio search HTTP 401: Invalid API key',
+    ],
+    [
+      'a long error, cut to 300 characters',
+      refused(400, async () => ({ error: 'x'.repeat(301) })),
+      `Automatio search HTTP 400: ${'x'.repeat(300)}`,
+    ],
+    [
+      'an error that is not JSON',
+      refused(503, async () => JSON.parse('PAYLOAD')),
+      'Automatio search HTTP 503',
+    ],
+    [
+      'an error without a text',
+      refused(500, async () => ({ error: { a: 1 } })),
+      'Automatio search HTTP 500',
+    ],
+    ['no matches', ok({ success: true, data: { results: [] } }), 'Automatio returned no results'],
+    ['an answer without data', ok({ success: true }), 'Automatio returned no results'],
+    [
+      'a body that is not JSON',
+      { ok: true, json: async () => JSON.parse('PAYLOAD') },
+      'Automatio returned invalid JSON',
+    ],
+  ])('logs %s from Automatio and falls through', async (_, answer, err) => {
+    vi.stubEnv('WEB_RESEARCH_PROVIDERS', 'automatio,tavily');
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    state.fetch.mockResolvedValueOnce(answer).mockResolvedValueOnce(ok(TAVILY_RESULTS));
+
+    const out = await research();
+
+    expect(out).toEqual({ text: 'the synthesis', searched: true, sources: 2 });
+    expect(state.fetch).toHaveBeenCalledTimes(2);
+    expect(logger.warn).toHaveBeenCalledWith({ err }, 'automatio research failed; falling back');
+  });
+
+  it.each([
+    ['   ', 'AUTOMATIO_API_KEY is blank'],
+    ['am_se\ncret', 'AUTOMATIO_API_KEY has invalid characters'],
+  ])('refuses the Automatio key %j without a request or an echo', async (key, err) => {
+    vi.stubEnv('AUTOMATIO_API_KEY', key);
+    await research();
+
+    expect(state.fetch).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalledWith({ err }, 'automatio research failed; falling back');
+    expect(JSON.stringify(vi.mocked(logger.warn).mock.calls)).not.toContain('cret');
+  });
+
+  it('sends no request to Automatio for an empty query', async () => {
+    expect(await searchResults('', { country: 'US', language: 'en' })).toBeNull();
+    expect(state.fetch).not.toHaveBeenCalled();
+  });
+
+  it('skips automatio without its key and trims a padded one', async () => {
+    vi.stubEnv('AUTOMATIO_API_KEY', '');
+    expect(serpProviderOrder()).toEqual([]);
+
+    vi.stubEnv('AUTOMATIO_API_KEY', '  am_test\n');
+    await research(ok(AUTOMATIO_RESULTS));
+    expect(state.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer am_test');
+  });
+});
+
 describe('searchResults', () => {
   const PLACE = { country: 'TR', language: 'tr' };
   const ok = (body) => ({ ok: true, json: async () => body });
