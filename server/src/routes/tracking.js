@@ -36,18 +36,24 @@ async function brandFor(res, brandId, userId, columns) {
   }
 }
 
-/** Of these prompts of the brand, the ids with an answer since `since` (null: ever). */
+/**
+ * Of these prompts of the brand, the ids with an answer since `since` (null:
+ * ever). Each prompt is joined to one of its answers at most: reading the
+ * answers themselves stops at PostgREST's 1,000 rows, which a hundred prompts
+ * pass within days, and the prompts past it read as never answered.
+ */
 async function answeredIds(brandId, promptIds, since) {
   const { data, error } = await selectInChunks(promptIds, (chunk) => {
     const query = supabaseAdmin
-      .from('prompt_results')
-      .select('prompt_id')
-      .eq('brand_id', brandId)
-      .in('prompt_id', chunk);
-    return since ? query.gte('created_at', since) : query;
+      .from('prompts')
+      .select('id, prompt_results(id)')
+      .in('id', chunk)
+      .eq('prompt_results.brand_id', brandId)
+      .limit(1, { referencedTable: 'prompt_results' });
+    return since ? query.gte('prompt_results.created_at', since) : query;
   });
   if (error) throw error;
-  return new Set((data || []).map((row) => row.prompt_id));
+  return new Set((data || []).filter((row) => row.prompt_results?.length).map((row) => row.id));
 }
 
 /**
@@ -317,13 +323,7 @@ router.get('/unanalyzed/:brandId', async (req, res) => {
 
     const allPromptIds = allPrompts.map((p) => p.id);
 
-    const { data: existingResults } = await supabaseAdmin
-      .from('prompt_results')
-      .select('prompt_id')
-      .eq('brand_id', brandId)
-      .in('prompt_id', allPromptIds);
-
-    const analyzedIds = new Set((existingResults || []).map((r) => r.prompt_id));
+    const analyzedIds = await answeredIds(brandId, allPromptIds, null);
     const unanalyzed = allPrompts.filter((p) => !analyzedIds.has(p.id));
 
     return res.json({ success: true, count: unanalyzed.length, prompts: unanalyzed });
