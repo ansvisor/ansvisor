@@ -226,12 +226,13 @@ router.post('/analyze-new', async (req, res) => {
 
       candidates = validPrompts || [];
     } else {
-      // Auto-detect: start from every active prompt for the brand.
-      const { data: allPrompts } = await supabaseAdmin
-        .from('prompts')
-        .select('id, regions')
-        .in('prompt_set_id', setIds)
-        .eq('is_active', true);
+      // Auto-detect: every active prompt for the brand, read in pages: one
+      // PostgREST select answers at most 1,000 rows, so the prompts past the
+      // first 1,000 were never asked (lib/active-prompts.js). Regions come
+      // along because the day's ceiling counts a prompt once per location.
+      const { data: allPrompts } = await readActivePrompts(supabaseAdmin, setIds, {
+        columns: 'id, regions',
+      });
 
       if (!allPrompts || allPrompts.length === 0) {
         return res.json({ success: true, newCount: 0, message: 'No active prompts' });
@@ -311,11 +312,11 @@ router.get('/unanalyzed/:brandId', async (req, res) => {
     }
 
     const setIds = promptSets.map((s) => s.id);
-    const { data: allPrompts } = await supabaseAdmin
-      .from('prompts')
-      .select('id, text, category')
-      .in('prompt_set_id', setIds)
-      .eq('is_active', true);
+    // Every active prompt, read in pages: one select answers at most 1,000
+    // rows, and the rest were never listed (lib/active-prompts.js).
+    const { data: allPrompts } = await readActivePrompts(supabaseAdmin, setIds, {
+      columns: 'id, text, category',
+    });
 
     if (!allPrompts || allPrompts.length === 0) {
       return res.json({ success: true, count: 0, prompts: [] });

@@ -4,8 +4,8 @@ route: /dashboard/action-center/actions
 keywords: [actions, source, action source, where did this action come from, source filter, worked by, agent filter, results by kind, scorecard in summary, summary view, month summary, copy summary, who did the work, stuck actions, measured results, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities, waiting work, audit pages waiting, content opportunities waiting, suggested, suggested actions, accept action, to do, take on an action, all actions, today playbook all, do these first]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-28
-last_checked: 2026-12-28
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.5.0
 approved: true
@@ -219,7 +219,7 @@ If it still matters, click **Keep** in the open action, or **Still relevant** in
 
 When every signal behind an action has resolved, the problem is over:
 
-- **Nobody had started**: the nightly run closes it 3 days after the last signal resolved. It moves to **Dismissed** with the tag **Closed: signals resolved**, and its **History** says why. It doesn't count as completed, as dismissed by you or in your results. If the problem comes back, a new action opens.
+- **Nobody had started**: the nightly run closes it 3 days after the last signal resolved or moved to a newer open action. It moves to **Dismissed** with the tag **Closed: signals resolved**, and its **History** says why. It doesn't count as completed, as dismissed by you or in your results. If the problem comes back, a new action opens.
 - **Someone had started**: it stays open and shows **Signal resolved, review**. Check whether the work is done, then complete or dismiss it.
 
 Started means anything a person or an agent did: assigning it, setting a date, accepting it, **Keep**, changing a task, running an agent or making a draft. Actions you sent from another page or added by hand never close on their own.

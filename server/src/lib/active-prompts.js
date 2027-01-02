@@ -31,11 +31,17 @@ async function readPages(build) {
  *
  * @param {object} client a supabase-js client
  * @param {string[]} setIds the brand's prompt set ids
- * @param {{ promptId?: string, promptIds?: string[] }} [which]
+ * @param {{ promptId?: string, promptIds?: string[], columns?: string }} [which]
+ *   `columns`: the select's columns, '*' unless the caller needs a few (a
+ *   route that names the prompts reads only those)
  */
-export async function readActivePrompts(client, setIds, { promptId, promptIds } = {}) {
+export async function readActivePrompts(
+  client,
+  setIds,
+  { promptId, promptIds, columns = '*' } = {},
+) {
   const base = () =>
-    client.from('prompts').select('*').in('prompt_set_id', setIds).eq('is_active', true);
+    client.from('prompts').select(columns).in('prompt_set_id', setIds).eq('is_active', true);
 
   if (promptId) return readPages(() => base().eq('id', promptId));
 

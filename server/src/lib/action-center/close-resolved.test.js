@@ -290,6 +290,45 @@ describe('closeResolvedActions', () => {
     });
   });
 
+  describe('a signal a newer action has taken over', () => {
+    const newer = (over) =>
+      db.actions.push(action('a9', { created_at: daysAgo(5), assignee_id: 'u1', ...over }));
+    const open = (id, over) => signal(id, { status: 'new', resolved_at: null, ...over });
+
+    it('no longer keeps the older action open', async () => {
+      newer();
+      link('a1', signal('s1'), open('s2', { action_id: 'a9' }));
+      expect(await close()).toEqual({ closed: 1 });
+      expect(a1()).toMatchObject({ status: 'dismissed', dismiss_reason: 'signals_resolved' });
+    });
+
+    it('nor does one that came back under another kind in that action', async () => {
+      newer();
+      link(
+        'a1',
+        signal('s1', { dedup_key: 'topic_slipping:t9', payload: { supersededBy: 'topic_drop' } }),
+      );
+      db.signals.push(
+        open('s9', { kind: 'topic_drop', dedup_key: 'topic_drop:t9', action_id: 'a9' }),
+      );
+      expect(await close()).toEqual({ closed: 1 });
+    });
+
+    it('waits the same days from when the newer action opened', async () => {
+      newer({ created_at: daysAgo(1) });
+      link('a1', open('s2', { action_id: 'a9' }));
+      await expectOpen();
+    });
+
+    it('keeps the action that holds it, and one whose newer action is closed', async () => {
+      link('a1', signal('s1'), open('s2', { action_id: 'a1' }));
+      await expectOpen();
+      newer({ status: 'completed' });
+      db.signals.find((s) => s.id === 's2').action_id = 'a9';
+      await expectOpen();
+    });
+  });
+
   it('never touches a demo brand', async () => {
     a1().brand_id = 'demo';
     link('a1', signal('s1'));

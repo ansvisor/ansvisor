@@ -132,7 +132,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2027-01-02",
       "sections": [
         {
           "heading": null,
@@ -236,7 +236,7 @@
         },
         {
           "heading": "Actions whose signals resolved",
-          "text": "When every signal behind an action has resolved, the problem is over:\n\n- **Nobody had started**: the nightly run closes it 3 days after the last signal resolved. It moves to **Dismissed** with the tag **Closed: signals resolved**, and its **History** says why. It doesn't count as completed, as dismissed by you or in your results. If the problem comes back, a new action opens.\n- **Someone had started**: it stays open and shows **Signal resolved, review**. Check whether the work is done, then complete or dismiss it.\n\nStarted means anything a person or an agent did: assigning it, setting a date, accepting it, **Keep**, changing a task, running an agent or making a draft. Actions you sent from another page or added by hand never close on their own."
+          "text": "When every signal behind an action has resolved, the problem is over:\n\n- **Nobody had started**: the nightly run closes it 3 days after the last signal resolved or moved to a newer open action. It moves to **Dismissed** with the tag **Closed: signals resolved**, and its **History** says why. It doesn't count as completed, as dismissed by you or in your results. If the problem comes back, a new action opens.\n- **Someone had started**: it stays open and shows **Signal resolved, review**. Check whether the work is done, then complete or dismiss it.\n\nStarted means anything a person or an agent did: assigning it, setting a date, accepting it, **Keep**, changing a task, running an agent or making a draft. Actions you sent from another page or added by hand never close on their own."
         },
         {
           "heading": "Replaced actions",
@@ -9553,7 +9553,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-30",
+      "updated": "2027-01-02",
       "sections": [
         {
           "heading": null,
@@ -9669,7 +9669,7 @@
         },
         {
           "heading": "Data health",
-          "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, those **Caught up** the same day, the **Missing** and the **Last answer**. Its header sums it up: \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries is two prompt locations.\n\nExpected is today's tracked prompts × their locations × the days since each was added, without the places a platform never answers from. The day a prompt is added counts only if it was asked that day: one waiting for the night's run isn't missing. A day with no answer counts as not tracked, never as not mentioned. Today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, plus prompts tracked after it once their answers arrive. Data health follows the date range, region and topic you pick."
+          "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, those **Caught up** the same day, the **Missing** and the **Last answer**. Its header sums it up: \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries counts twice.\n\nExpected is today's tracked prompts × their locations × the days since each was added, without the places a platform never answers from. The day a prompt is added counts only if it was asked. Paused days and a weekly prompt's other days aren't missing either. A day with no answer counts as not tracked, never as not mentioned. Today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, plus prompts tracked after it once their answers arrive. Data health follows the date range, region and topic you pick."
         },
         {
           "heading": "Data health while the daily run goes on",
