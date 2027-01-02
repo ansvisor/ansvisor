@@ -25721,30 +25721,64 @@
       "usedUp": "Hai usato tutti i {limit, number} prompt di questo mese. Acquista un pacchetto per continuare ora o aspetta il {date}.",
       "usedUpGrowth": "Hai usato tutti i {limit, number} prompt di questo mese. Passa a Growth per continuare ora o aspetta il {date}."
     },
-    "early": {
-      "title": "Provala con i tuoi prompt",
-      "text": "Apriamo la simulazione prima a pochi team. Richiedila e ti risponderemo via e-mail.",
-      "example": "Risultato di esempio",
-      "brand": "Un marchio inventato: Nordhollow Outdoor",
-      "price": "Prezzo",
-      "agents": "{count, plural, one {# agente} other {# agenti}}",
-      "personas": {
-        "first": "Compra la prima tenda",
-        "family": "Campeggia in famiglia",
-        "winter": "Campeggia anche d'inverno"
+    "sample": {
+      "topics": {
+        "daily": "Corsa quotidiana",
+        "trail": "Trail running",
+        "race": "Giorno della gara"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "Consigliami scarpe da running economiche per chi inizia",
+        "wide": "Migliori scarpe da running per piedi larghi",
+        "waterproof": "Consigliami scarpe da trail running impermeabili",
+        "marathon": "Voglio comprare le scarpe per la mia prima maratona",
+        "fast": "Le scarpe da running più veloci per una 10 km",
+        "cushion": "Scarpe ammortizzate o leggere per correre tutti i giorni?",
+        "gravel": "Scarpe da trail o da strada per i sentieri sterrati?",
+        "plates": "Le scarpe con piastra in carbonio valgono la pena per una maratona?",
+        "replace": "Ogni quanto devo cambiare le scarpe da running?",
+        "drop": "Cosa significa il drop nelle scarpe da running?"
       },
       "questions": {
-        "lookFor": "Cosa guardare in una tenda impermeabile?",
-        "rating": "Cosa significa la colonna d'acqua di una tenda?",
-        "seasons": "Tenda 3 stagioni o 4 stagioni?",
-        "brands": "Quali marchi fanno tende per 4 persone?",
-        "budget": "Quanto spendere per una tenda da 4 persone?",
-        "lightest": "Qual è la tenda da 4 persone più leggera?"
+        "size": "Come trovo la mia taglia di scarpe da running?",
+        "comfortable": "Quali marche fanno le scarpe da running più comode?",
+        "budget": "Quanto dovrei spendere per un paio di scarpe da running?",
+        "tryOn": "Posso restituire le scarpe da running dopo averle provate?"
+      },
+      "searches": {
+        "review": "migliori scarpe da running recensioni",
+        "sizes": "guida taglie scarpe da running",
+        "compared": "confronto scarpe da running"
+      },
+      "needs": {
+        "comfort": "Comodità",
+        "price": "Prezzo",
+        "durable": "Durata",
+        "weight": "Leggerezza",
+        "grip": "Aderenza"
+      },
+      "personas": {
+        "starter": {
+          "name": "Runner alle prime armi",
+          "about": "Compra il primo paio e vuole comodità senza spendere molto."
+        },
+        "racer": {
+          "name": "Runner da gara",
+          "about": "Si allena per una maratona e cerca una scarpa leggera e veloce."
+        },
+        "trail": {
+          "name": "Trail runner",
+          "about": "Corre fuori strada e non rinuncia all'aderenza."
+        },
+        "saver": {
+          "name": "Cacciatore di offerte",
+          "about": "Confronta i prezzi e aspetta una buona offerta."
+        }
+      },
+      "waiting": {
+        "flat": "Migliori scarpe da running per piedi piatti",
+        "winter": "Consigliami scarpe da corsa per l'inverno",
+        "heavy": "Scarpe da running per chi è pesante e ha male alle ginocchia"
       }
     }
   },
@@ -38838,7 +38872,7 @@
       },
       "simAsk": {
         "title": "Provarla con i tuoi prompt",
-        "s1": "Dai un’occhiata a <b>{simResults}</b> e <b>{simMap}</b>. Senza accesso, mostrano un brand inventato.",
+        "s1": "Apri <b>{simResults}</b> e <b>{simMap}</b>. Senza accesso, mostrano un esempio.",
         "s2": "Se per te non è ancora attiva, fai clic su <b>{adsContact}</b>.",
         "why": "Vedi cosa ti offre prima di richiederla."
       },
@@ -39658,6 +39692,16 @@
       "tent": "Tenda economica per chi inizia a campeggiare",
       "waterproof": "Consiglia una tenda impermeabile per 4 persone",
       "sleepingBag": "Voglio comprare un sacco a pelo per il campeggio invernale"
+    },
+    "band": {
+      "title": "Guardalo con il tuo brand",
+      "simulation_access": "Questo esempio è su Nike: chi scelgono i clienti dopo aver letto le risposte dell'IA, perché e cosa correggere per primo. I numeri sono di esempio. Richiedi l'accesso per vederlo con i tuoi prompt.",
+      "ads_access": "L'esempio è di Nike, con numeri dimostrativi. Guarda tutte le schermate, poi richiedi l'accesso per pubblicare i tuoi annunci."
+    },
+    "dialog": {
+      "simulation_access": "Usa Simulazione clienti per il tuo brand",
+      "ads_access": "Usa Annunci per il tuo brand",
+      "text": "Lo apriamo prima a pochi team. Richiedilo e ti risponderemo via e-mail."
     }
   }
 }

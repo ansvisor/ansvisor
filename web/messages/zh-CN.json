@@ -25669,30 +25669,64 @@
       "usedUp": "您已用完本月的 {limit, number} 个 Prompt。购买模拟包可立即继续，或等到{date}。",
       "usedUpGrowth": "您已用完本月的 {limit, number} 个 Prompt。升级到 Growth 可立即继续，或等到{date}。"
     },
-    "early": {
-      "title": "用您自己的 Prompt 试一试",
-      "text": "我们先向少数团队开放模拟。提交申请后，我们会通过邮件回复您。",
-      "example": "示例结果",
-      "brand": "虚构品牌：Nordhollow Outdoor",
-      "price": "价格",
-      "agents": "{count, plural, other {# 个智能体}}",
-      "personas": {
-        "first": "第一次买帐篷的人",
-        "family": "带家人露营的人",
-        "winter": "冬天也露营的人"
+    "sample": {
+      "topics": {
+        "daily": "日常跑步",
+        "trail": "越野跑",
+        "race": "比赛日"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "推荐几款适合新手的平价跑鞋",
+        "wide": "脚宽的人穿什么跑鞋好？",
+        "waterproof": "推荐几款防水的越野跑鞋",
+        "marathon": "我想买一双首次跑马拉松穿的跑鞋",
+        "fast": "跑 10 公里最快的跑鞋是哪款？",
+        "cushion": "日常跑步选缓震跑鞋还是轻量跑鞋？",
+        "gravel": "跑碎石路选越野跑鞋还是公路跑鞋？",
+        "plates": "跑马拉松值得买碳板跑鞋吗？",
+        "replace": "跑鞋多久换一双？",
+        "drop": "跑鞋的前后掌落差是什么意思？"
       },
       "questions": {
-        "lookFor": "选购防水帐篷要看什么？",
-        "rating": "帐篷的防水指数是什么意思？",
-        "seasons": "选三季帐还是四季帐？",
-        "brands": "哪些品牌有四人帐篷？",
-        "budget": "买四人帐篷预算多少合适？",
-        "lightest": "最轻的四人帐篷是哪款？"
+        "size": "怎么确定自己的跑鞋尺码？",
+        "comfortable": "哪些品牌的跑鞋最舒服？",
+        "budget": "买跑鞋花多少钱合适？",
+        "tryOn": "跑鞋试穿后还能退货吗？"
+      },
+      "searches": {
+        "review": "跑鞋推荐 测评",
+        "sizes": "跑鞋尺码对照表",
+        "compared": "跑鞋对比"
+      },
+      "needs": {
+        "comfort": "舒适度",
+        "price": "价格",
+        "durable": "耐用性",
+        "weight": "轻量",
+        "grip": "抓地力"
+      },
+      "personas": {
+        "starter": {
+          "name": "跑步新手",
+          "about": "买第一双跑鞋，想要舒适又不想花太多钱。"
+        },
+        "racer": {
+          "name": "竞赛跑者",
+          "about": "正在备战马拉松，想找一双又轻又快的跑鞋。"
+        },
+        "trail": {
+          "name": "越野跑者",
+          "about": "在公路以外跑步，抓地力必不可少。"
+        },
+        "saver": {
+          "name": "精打细算的买家",
+          "about": "比较价格，等待划算的优惠。"
+        }
+      },
+      "waiting": {
+        "flat": "扁平足最适合的跑鞋",
+        "winter": "推荐一双冬天穿的跑鞋",
+        "heavy": "体重大、膝盖疼的人适合什么跑鞋"
       }
     }
   },
@@ -38786,7 +38820,7 @@
       },
       "simAsk": {
         "title": "用您自己的 Prompt 试一试",
-        "s1": "看看<b>{simResults}</b>和<b>{simMap}</b>。未开通时，显示的是虚构品牌。",
+        "s1": "打开<b>{simResults}</b>和<b>{simMap}</b>。未开通时，显示的是示例。",
         "s2": "如果尚未为您开通，请点击<b>{adsContact}</b>。",
         "why": "申请之前，您就能看到它能带来什么。"
       },
@@ -39606,6 +39640,16 @@
       "tent": "适合露营新手的平价帐篷",
       "waterproof": "推荐一款四人防水帐篷",
       "sleepingBag": "我想买一个冬季露营用的睡袋"
+    },
+    "band": {
+      "title": "用您自己的品牌看看效果",
+      "simulation_access": "这是 Nike 的示例：客户读完 AI 回答后选择了谁、为什么，以及应该先改什么。数字为示例数据。申请使用，即可用您自己的 Prompt 查看。",
+      "ads_access": "这是以 Nike 为例的演示，数据均为示例。看完每个页面后，申请使用，即可投放您自己的广告。"
+    },
+    "dialog": {
+      "simulation_access": "为您的品牌运行客户模拟",
+      "ads_access": "为您的品牌投放广告",
+      "text": "我们先向少数团队开放。提交申请后，我们会通过邮件回复您。"
     }
   }
 }

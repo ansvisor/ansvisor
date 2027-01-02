@@ -2411,10 +2411,13 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
   simReadIt: [
     beat(1, keys('*!simResults', 'simMap')),
     beat(1, card(rows([RIVAL, '=51'], [YOU, '=34']))),
-    beat(2, card(title('simWhy'), rows(['simulation.early.price', '=24%']))),
+    beat(2, card(title('simWhy'), rows(['simulation.sample.needs.price', '=24%']))),
     beat(
       3,
-      card(title('simFirst'), rows(['~simulation.jobs.verbs.add', 'simulation.early.price'])),
+      card(
+        title('simFirst'),
+        rows(['~simulation.jobs.verbs.add', 'simulation.sample.needs.price']),
+      ),
     ),
   ],
   simWeak: [
@@ -2430,11 +2433,11 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(
       2,
       rows(
-        ['~simulation.jobs.verbs.add', 'simulation.early.price', 'simOpen'],
+        ['~simulation.jobs.verbs.add', 'simulation.sample.needs.price', 'simOpen'],
         ['~simulation.jobs.verbs.write', '@draftIdea', 'simOpen'],
       ),
     ),
-    beat(3, rows(['~simulation.jobs.verbs.add', 'simulation.early.price', '*simOpen'])),
+    beat(3, rows(['~simulation.jobs.verbs.add', 'simulation.sample.needs.price', '*simOpen'])),
     beat(3, side(title('@q3'), rows([RIVAL, '=51'], [YOU, '=34']))),
   ],
   simWhatIf: [

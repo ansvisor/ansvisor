@@ -5,6 +5,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Sheet } from 'write-excel-file/browser';
+import { useEarlyAccess } from '@/components/early-access/early-access';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -86,7 +87,9 @@ export interface FileChoice {
 export function FileMenu({ label, choices }: { label: string; choices: FileChoice[] }) {
   const t = useTranslations('simulation.download');
   const [working, setWorking] = useState(false);
+  const early = useEarlyAccess();
   const save = async ({ make }: FileChoice) => {
+    if (early) return early();
     setWorking(true);
     try {
       await make();

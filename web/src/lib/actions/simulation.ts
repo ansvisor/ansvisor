@@ -26,6 +26,17 @@ import type { StoppedCode } from '@/lib/simulation/access';
 import { levelOf, type BasisById } from '@/lib/simulation/basis';
 import { readPromptBasis } from '@/lib/simulation/read-basis';
 import { simulationOpen } from '@/lib/simulation/read-access';
+import { isEarly, sampleIfEarly } from '@/lib/simulation/read-sample';
+import {
+  sampleBases,
+  sampleCustomers,
+  sampleHistory,
+  samplePrediction,
+  sampleResults,
+  sampleSetup,
+  sampleTried,
+  sampleWhatIf,
+} from '@/lib/simulation/sample';
 import { whatIfQuery, type WhatIf, type WhatIfChoice } from '@/lib/simulation/what-if';
 
 /**
@@ -92,6 +103,8 @@ export type SetupRead = { ok: true; setup: SimulationSetup } | { ok: false; fail
 
 /** What the set-up screen shows. For admins and managers. */
 export async function getSimulationSetup(brandId: string): Promise<SetupRead> {
+  const early = await sampleIfEarly();
+  if (early) return { ok: true, setup: sampleSetup(early.w, early.now) };
   const read = await callApi<SimulationSetup>(brandId, 'setup', 'GET');
   if (!read.ok) return { ok: false, failure: read.failure };
   const { prompts } = read.data;
@@ -113,6 +126,7 @@ export async function getSimulationSetup(brandId: string): Promise<SetupRead> {
 
 /** The brand's latest run; null before the first, or where the simulation isn't open. Throws when it can't be read. */
 export async function getSimulationRun(brandId: string): Promise<SimulationRun | null> {
+  if (await isEarly()) return null;
   if (!(await simulationOpen())) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -138,6 +152,8 @@ export async function getSimulationRun(brandId: string): Promise<SimulationRun |
 
 /** The latest finished run's results. Throws when they can't be read. */
 export async function getSimulationResults(brandId: string): Promise<SimulationResults> {
+  const early = await sampleIfEarly();
+  if (early) return sampleResults(early.w, early.now);
   const read = await callApi<SimulationResults>(brandId, 'results', 'GET');
   if (!read.ok) throw new Error(`simulation results: ${read.failure}`);
   const bases = await getSimulationBasis(
@@ -149,6 +165,7 @@ export async function getSimulationResults(brandId: string): Promise<SimulationR
 
 /** The latest run against the one before it; null without one. Throws when it can't be read. */
 export async function getSimulationComparison(brandId: string): Promise<Comparison | null> {
+  if (await isEarly()) return null;
   const read = await callApi<Comparison | null>(brandId, 'results/before', 'GET');
   if (!read.ok) throw new Error(`simulation comparison: ${read.failure}`);
   return read.data;
@@ -163,6 +180,7 @@ export async function getSimulationBasis(
   /** Null for a prompt deleted since. */
   promptIds: (string | null)[],
 ): Promise<BasisById> {
+  if (await isEarly()) return sampleBases();
   try {
     return await readPromptBasis(await createClient(), brandId, promptIds);
   } catch (error) {
@@ -194,6 +212,8 @@ export async function getSimulationHistory(
   from = 0,
   limit?: number,
 ): Promise<HistoryPage> {
+  const early = await sampleIfEarly();
+  if (early) return sampleHistory({ search, topic }, early.w, early.now);
   const query = new URLSearchParams({
     from: String(from),
     ...(search && { search: search.slice(0, 200) }),
@@ -211,6 +231,8 @@ export async function getSimulationHistory(
 
 /** Every simulated prompt to switch between, by topic. Throws when they can't be read. */
 export async function getSimulatedPrompts(brandId: string): Promise<TriedPrompt[]> {
+  const early = await sampleIfEarly();
+  if (early) return sampleTried(early.w, early.now);
   const read = await callApi<TriedPrompt[]>(brandId, 'history/prompts', 'GET');
   if (!read.ok) throw new Error(`simulated prompts: ${read.failure}`);
   return read.data;
@@ -223,6 +245,11 @@ export async function getSimulationPrediction(
   brandId: string,
   id: string,
 ): Promise<PredictionRead> {
+  const early = await sampleIfEarly();
+  if (early) {
+    const prediction = samplePrediction(id, early.w, early.now);
+    return prediction ? { ok: true, prediction } : { ok: false };
+  }
   const path = `predictions/${encodeURIComponent(id)}` as const;
   const read = await callApi<PredictionDetail>(brandId, path, 'GET');
   return read.ok ? { ok: true, prediction: read.data } : { ok: false };
@@ -234,6 +261,8 @@ export async function getSimulationWhatIf(
   id: string,
   choice: WhatIfChoice,
 ): Promise<WhatIf | null> {
+  const early = await sampleIfEarly();
+  if (early) return sampleWhatIf(id, choice, early.w, early.now);
   const path = `predictions/${encodeURIComponent(id)}/what-if?${whatIfQuery(choice)}` as const;
   const read = await callApi<WhatIf>(brandId, path, 'GET');
   return read.ok ? read.data : null;
@@ -280,6 +309,8 @@ export async function getSimulationDownload(
 
 /** The invented customers, for admins and managers. Throws when they can't be read. */
 export async function getSimulationCustomers(brandId: string): Promise<CustomerGroups> {
+  const early = await sampleIfEarly();
+  if (early) return sampleCustomers(early.w);
   const read = await callApi<CustomerGroups>(brandId, 'customers', 'GET');
   if (!read.ok) throw new Error(`simulation customers: ${read.failure}`);
   return read.data;

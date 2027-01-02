@@ -25713,30 +25713,64 @@
       "usedUp": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için paket alın ya da {date} tarihini bekleyin.",
       "usedUpGrowth": "Bu ayki {limit, number} promptun hepsini kullandınız. Hemen devam etmek için Growth'a geçin ya da {date} tarihini bekleyin."
     },
-    "early": {
-      "title": "Kendi promptlarınızla deneyin",
-      "text": "Simülasyonu önce birkaç ekibe açıyoruz. İsteyin, size e-postayla dönelim.",
-      "example": "Örnek sonuç",
-      "brand": "Uydurma bir marka: Kuzeyli Outdoor",
-      "price": "Fiyat",
-      "agents": "{count, plural, one {# agent} other {# agent}}",
-      "personas": {
-        "first": "İlk çadırını alan",
-        "family": "Ailesiyle kamp yapan",
-        "winter": "Kışın da kamp yapan"
+    "sample": {
+      "topics": {
+        "daily": "Günlük koşu",
+        "trail": "Arazi koşusu",
+        "race": "Yarış günü"
       },
-      "rivals": {
-        "first": "Dorukan",
-        "second": "Botarya",
-        "third": "Patikaevi"
+      "prompts": {
+        "beginners": "Koşuya yeni başlayan biri için uygun fiyatlı koşu ayakkabısı öner",
+        "wide": "Geniş ayaklar için en iyi koşu ayakkabıları",
+        "waterproof": "Su geçirmez arazi koşu ayakkabısı öner",
+        "marathon": "İlk maratonum için ayakkabı almak istiyorum",
+        "fast": "10K için en hızlı koşu ayakkabıları",
+        "cushion": "Günlük koşu için yumuşak tabanlı mı, hafif ayakkabı mı?",
+        "gravel": "Çakıllı yolda arazi mi, yol ayakkabısı mı?",
+        "plates": "Maraton için karbon plakalı ayakkabıya değer mi?",
+        "replace": "Koşu ayakkabımı ne sıklıkla değiştirmeliyim?",
+        "drop": "Koşu ayakkabısında topuk farkı ne demek?"
       },
       "questions": {
-        "lookFor": "Su geçirmez çadır alırken nelere bakmalıyım?",
-        "rating": "Çadırda su geçirmezlik değeri ne demek?",
-        "seasons": "3 mevsimlik mi, 4 mevsimlik çadır mı?",
-        "brands": "4 kişilik çadır yapan markalar hangileri?",
-        "budget": "4 kişilik çadıra ne kadar bütçe ayırmalıyım?",
-        "lightest": "En hafif 4 kişilik çadır hangisi?"
+        "size": "Koşu ayakkabısı numaramı nasıl bulurum?",
+        "comfortable": "En rahat koşu ayakkabılarını hangi markalar yapıyor?",
+        "budget": "Koşu ayakkabısına ne kadar bütçe ayırmalıyım?",
+        "tryOn": "Denediğim koşu ayakkabısını iade edebilir miyim?"
+      },
+      "searches": {
+        "review": "en iyi koşu ayakkabısı inceleme",
+        "sizes": "koşu ayakkabısı numara rehberi",
+        "compared": "koşu ayakkabısı karşılaştırma"
+      },
+      "needs": {
+        "comfort": "Rahatlık",
+        "price": "Fiyat",
+        "durable": "Dayanıklılık",
+        "weight": "Hafiflik",
+        "grip": "Yol tutuşu"
+      },
+      "personas": {
+        "starter": {
+          "name": "Koşuya yeni başlayan",
+          "about": "İlk ayakkabısını alıyor; çok para vermeden rahat etmek istiyor."
+        },
+        "racer": {
+          "name": "Yarış koşucusu",
+          "about": "Maratona hazırlanıyor; hafif ve hızlı bir ayakkabı arıyor."
+        },
+        "trail": {
+          "name": "Arazi koşucusu",
+          "about": "Yol dışında koşuyor; yol tutuşundan vazgeçmiyor."
+        },
+        "saver": {
+          "name": "Fırsat kovalayan",
+          "about": "Fiyatları karşılaştırıyor, iyi bir indirim bekliyor."
+        }
+      },
+      "waiting": {
+        "flat": "Düz taban için en iyi koşu ayakkabıları",
+        "winter": "Kışın koşmak için ayakkabı öner",
+        "heavy": "Kilolu ve dizi ağrıyan biri için koşu ayakkabısı"
       }
     }
   },
@@ -38830,7 +38864,7 @@
       },
       "simAsk": {
         "title": "Kendi promptlarınızla deneyin",
-        "s1": "<b>{simResults}</b> ve <b>{simMap}</b> sekmelerine göz atın. Erişiminiz yoksa uydurma bir markayı gösterirler.",
+        "s1": "<b>{simResults}</b> ve <b>{simMap}</b> sekmelerini açın. Erişiminiz yoksa bir örnek gösterirler.",
         "s2": "Henüz size açık değilse <b>{adsContact}</b> düğmesine tıklayın.",
         "why": "İstemeden önce size ne kazandıracağını görürsünüz."
       },
@@ -39650,6 +39684,16 @@
       "tent": "Kampa yeni başlayanlar için uygun fiyatlı çadır",
       "waterproof": "4 kişilik su geçirmez çadır öner",
       "sleepingBag": "Kış kampı için uyku tulumu almak istiyorum"
+    },
+    "band": {
+      "title": "Kendi markanızda görün",
+      "simulation_access": "Bu örnek Nike için: Müşteriler AI cevaplarını okuyunca kimi seçiyor, neden ve önce ne düzeltilmeli. Rakamlar temsili. Aynısını kendi promptlarınızda görmek için erişim isteyin.",
+      "ads_access": "Örnek Nike için, rakamlar temsili. Bütün ekranları gezin, sonra kendi reklamlarınız için erişim isteyin."
+    },
+    "dialog": {
+      "simulation_access": "Müşteri Simülasyonu'nu kendi markanız için çalıştırın",
+      "ads_access": "Reklamlar'ı kendi markanız için kullanın",
+      "text": "Önce birkaç ekibe açıyoruz. İsteyin, size e-postayla dönelim."
     }
   }
 }

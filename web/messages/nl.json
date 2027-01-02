@@ -25721,30 +25721,64 @@
       "usedUp": "U hebt alle {limit, number} prompts van deze maand gebruikt. Koop een pakket om nu verder te gaan of wacht tot {date}.",
       "usedUpGrowth": "U hebt alle {limit, number} prompts van deze maand gebruikt. Stap over op Growth om nu verder te gaan of wacht tot {date}."
     },
-    "early": {
-      "title": "Probeer het met uw eigen prompts",
-      "text": "We openen de simulatie eerst voor een paar teams. Vraag toegang aan, dan mailen we u.",
-      "example": "Voorbeeldresultaat",
-      "brand": "Een verzonnen merk: Nordhollow Outdoor",
-      "price": "Prijs",
-      "agents": "{count, plural, one {# agent} other {# agents}}",
-      "personas": {
-        "first": "Koopt een eerste tent",
-        "family": "Kampeert met het gezin",
-        "winter": "Kampeert ook in de winter"
+    "sample": {
+      "topics": {
+        "daily": "Dagelijks hardlopen",
+        "trail": "Trailrunning",
+        "race": "Wedstrijddag"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "Raad betaalbare hardloopschoenen aan voor een beginner",
+        "wide": "Beste hardloopschoenen voor brede voeten",
+        "waterproof": "Raad waterdichte trailschoenen aan",
+        "marathon": "Ik wil schoenen kopen voor mijn eerste marathon",
+        "fast": "Snelste hardloopschoenen voor een 10 km",
+        "cushion": "Gedempte of lichte hardloopschoenen voor dagelijkse rondjes?",
+        "gravel": "Trailschoenen of gewone hardloopschoenen voor grindpaden?",
+        "plates": "Zijn schoenen met een carbonplaat de moeite waard voor een marathon?",
+        "replace": "Hoe vaak moet ik mijn hardloopschoenen vervangen?",
+        "drop": "Wat betekent drop bij hardloopschoenen?"
       },
       "questions": {
-        "lookFor": "Waar moet ik op letten bij een waterdichte tent?",
-        "rating": "Wat betekent de waterkolom van een tent?",
-        "seasons": "3-seizoenen- of 4-seizoenentent?",
-        "brands": "Welke merken maken 4-persoonstenten?",
-        "budget": "Hoeveel moet ik uitgeven aan een 4-persoonstent?",
-        "lightest": "Wat is de lichtste 4-persoonstent?"
+        "size": "Hoe vind ik mijn maat hardloopschoenen?",
+        "comfortable": "Welke merken maken de comfortabelste hardloopschoenen?",
+        "budget": "Hoeveel moet ik uitgeven aan hardloopschoenen?",
+        "tryOn": "Kan ik hardloopschoenen terugsturen nadat ik ze heb gepast?"
+      },
+      "searches": {
+        "review": "beste hardloopschoenen test",
+        "sizes": "maattabel hardloopschoenen",
+        "compared": "hardloopschoenen vergelijken"
+      },
+      "needs": {
+        "comfort": "Comfort",
+        "price": "Prijs",
+        "durable": "Duurzaamheid",
+        "weight": "Laag gewicht",
+        "grip": "Grip"
+      },
+      "personas": {
+        "starter": {
+          "name": "Beginnende loper",
+          "about": "Koopt een eerste paar en wil comfort zonder veel te betalen."
+        },
+        "racer": {
+          "name": "Wedstrijdloper",
+          "about": "Traint voor een marathon en zoekt een lichte, snelle schoen."
+        },
+        "trail": {
+          "name": "Trailrunner",
+          "about": "Loopt buiten de verharde weg en wil niet zonder grip."
+        },
+        "saver": {
+          "name": "Koopjesjager",
+          "about": "Vergelijkt prijzen en wacht op een goede aanbieding."
+        }
+      },
+      "waiting": {
+        "flat": "Beste hardloopschoenen voor platvoeten",
+        "winter": "Raad hardloopschoenen aan voor de winter",
+        "heavy": "Hardloopschoenen voor een zware loper met kniepijn"
       }
     }
   },
@@ -38838,7 +38872,7 @@
       },
       "simAsk": {
         "title": "Uitproberen met uw eigen prompts",
-        "s1": "Bekijk <b>{simResults}</b> en <b>{simMap}</b>. Zonder toegang tonen ze een verzonnen merk.",
+        "s1": "Open <b>{simResults}</b> en <b>{simMap}</b>. Zonder toegang tonen ze een voorbeeld.",
         "s2": "Staat de simulatie nog niet voor u open? Klik dan op <b>{adsContact}</b>.",
         "why": "U ziet wat het u oplevert voordat u het aanvraagt."
       },
@@ -39658,6 +39692,16 @@
       "tent": "Betaalbare tent voor beginnende kampeerders",
       "waterproof": "Raad een waterdichte 4-persoonstent aan",
       "sleepingBag": "Ik wil een slaapzak kopen voor winterkamperen"
+    },
+    "band": {
+      "title": "Bekijk het met uw eigen merk",
+      "simulation_access": "Dit voorbeeld gaat over Nike: wie klanten kiezen na het lezen van AI-antwoorden, waarom en wat u eerst verbetert. De cijfers zijn voorbeelden. Vraag toegang aan om het met uw eigen prompts te zien.",
+      "ads_access": "Het voorbeeld is van Nike, met voorbeeldcijfers. Bekijk alle schermen en vraag dan toegang aan om uw eigen advertenties te plaatsen."
+    },
+    "dialog": {
+      "simulation_access": "Gebruik Klantsimulatie voor uw merk",
+      "ads_access": "Gebruik Advertenties voor uw merk",
+      "text": "We openen het eerst voor een paar teams. Vraag het aan, dan laten we het u per e-mail weten."
     }
   }
 }

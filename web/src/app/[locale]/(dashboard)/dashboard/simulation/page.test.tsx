@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
 /**
- * Customer simulation's page: in early access the cloud shows its example
+ * Customer simulation's page: in early access the cloud shows an example
  * also while SIMULATION_ENABLED is off; self-hosted it is not found then.
  */
 
@@ -16,13 +16,13 @@ vi.mock('@/lib/access-requests', () => ({ askedForAccess: async () => true }));
 vi.mock('@/lib/simulation/read-access', () => ({ simulationClosed: closed }));
 vi.mock('@/lib/billing/simulation-packs', () => ({ readPackOffer: async () => null }));
 vi.mock('./_closed', () => ({ ClosedView: () => null }));
-vi.mock('./_early-access', () => ({ SimulationEarlyAccess: () => null }));
+vi.mock('@/components/early-access/early-access', () => ({ EarlyAccess: () => null }));
 vi.mock('./_packs', () => ({ PackOfferProvider: () => null }));
 vi.mock('./_sides', () => ({ SimulationSides: () => null }));
 vi.mock('./_view', () => ({ SimulationView: () => null }));
 
 const { default: Page } = await import('./page');
-const { SimulationEarlyAccess } = await import('./_early-access');
+const { EarlyAccess } = await import('@/components/early-access/early-access');
 const { PackOfferProvider } = await import('./_packs');
 
 const open = async (cloud: boolean, on?: string) => {
@@ -38,7 +38,7 @@ afterEach(() => {
 
 it('is the early access on the cloud while it is off, whatever the workspace has', async () => {
   closed.mockResolvedValue(null);
-  expect(await open(true)).toBe(SimulationEarlyAccess);
+  expect(await open(true)).toBe(EarlyAccess);
   expect(closed).not.toHaveBeenCalled();
 });
 
@@ -48,7 +48,7 @@ it('is not found self-hosted while it is off', async () => {
 
 it('opens once it is on, for a workspace that has it', async () => {
   closed.mockResolvedValue('not_open');
-  expect(await open(true, 'true')).toBe(SimulationEarlyAccess);
+  expect(await open(true, 'true')).toBe(EarlyAccess);
   closed.mockResolvedValue(null);
   expect(await open(true, 'true')).toBe(PackOfferProvider);
 });

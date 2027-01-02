@@ -9,6 +9,8 @@ import type { Journey } from '@/lib/simulation/journey';
 import { simulationOpen } from '@/lib/simulation/read-access';
 import { readJourney } from '@/lib/simulation/read-journey';
 import { must } from '@/lib/simulation/read-next-questions';
+import { sampleIfEarly } from '@/lib/simulation/read-sample';
+import { sampleJourney, sampleJourneyPrompts } from '@/lib/simulation/sample';
 import { mainRegion, readUnit, regionsOf, unitId } from '@/lib/simulation/unit';
 
 const PAGE = 1000;
@@ -26,6 +28,8 @@ export interface JourneyPrompt {
 
 /** The prompts a journey can start from: the tracked ones, by topic, each in its main country first. Throws when they can't be read. */
 export async function getJourneyPrompts(brandId: string): Promise<JourneyPrompt[]> {
+  const early = await sampleIfEarly();
+  if (early) return sampleJourneyPrompts(early.w);
   if (!simulationEnabled() || !z.guid().safeParse(brandId).success) return [];
   if (!(await simulationOpen())) return [];
   const supabase = await createClient();
@@ -80,6 +84,8 @@ export async function getJourneyPrompts(brandId: string): Promise<JourneyPrompt[
  * fails.
  */
 export async function getJourney(brandId: string, unit: string): Promise<Journey | null> {
+  const early = await sampleIfEarly();
+  if (early) return sampleJourney(unit, early.w, early.now);
   if (!simulationEnabled() || !(await simulationOpen())) return null;
   const { promptId, region } = readUnit(unit);
   if (![brandId, promptId].every((id) => z.guid().safeParse(id).success)) return null;

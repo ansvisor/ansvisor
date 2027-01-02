@@ -25723,30 +25723,64 @@
       "usedUp": "Você usou todos os {limit, number} prompts deste mês. Compre um pacote para continuar agora ou espere até {date}.",
       "usedUpGrowth": "Você usou todos os {limit, number} prompts deste mês. Mude para o Growth para continuar agora ou espere até {date}."
     },
-    "early": {
-      "title": "Teste com os seus próprios prompts",
-      "text": "Estamos abrindo a simulação primeiro para algumas equipes. Peça acesso e responderemos por e-mail.",
-      "example": "Resultado de exemplo",
-      "brand": "Uma marca inventada: Nordhollow Outdoor",
-      "price": "Preço",
-      "agents": "{count, plural, one {# agente} other {# agentes}}",
-      "personas": {
-        "first": "Compra a primeira barraca",
-        "family": "Acampa com a família",
-        "winter": "Acampa também no inverno"
+    "sample": {
+      "topics": {
+        "daily": "Corrida do dia a dia",
+        "trail": "Corrida em trilha",
+        "race": "Dia da prova"
       },
-      "rivals": {
-        "first": "Peakarra",
-        "second": "Bootaria",
-        "third": "Trailoma"
+      "prompts": {
+        "beginners": "Me indica um tênis de corrida barato para iniciante",
+        "wide": "Melhor tênis de corrida para pés largos",
+        "waterproof": "Me indica um tênis de trilha impermeável",
+        "marathon": "Quero comprar um tênis para minha primeira maratona",
+        "fast": "Tênis mais rápido para correr 10 km",
+        "cushion": "Tênis com amortecimento ou leve para correr todo dia?",
+        "gravel": "Tênis de trilha ou de asfalto para estrada de cascalho?",
+        "plates": "Vale a pena usar tênis com placa de carbono na maratona?",
+        "replace": "De quanto em quanto tempo devo trocar o tênis de corrida?",
+        "drop": "O que significa o drop de um tênis de corrida?"
       },
       "questions": {
-        "lookFor": "O que observar em uma barraca impermeável?",
-        "rating": "O que significa a coluna d'água de uma barraca?",
-        "seasons": "Barraca 3 estações ou 4 estações?",
-        "brands": "Quais marcas fazem barracas para 4 pessoas?",
-        "budget": "Quanto gastar em uma barraca para 4 pessoas?",
-        "lightest": "Qual é a barraca para 4 pessoas mais leve?"
+        "size": "Como descubro meu número de tênis de corrida?",
+        "comfortable": "Quais marcas fazem os tênis de corrida mais confortáveis?",
+        "budget": "Quanto devo gastar em um tênis de corrida?",
+        "tryOn": "Posso devolver um tênis de corrida depois de experimentar?"
+      },
+      "searches": {
+        "review": "melhor tênis de corrida review",
+        "sizes": "tabela de tamanhos tênis de corrida",
+        "compared": "comparativo tênis de corrida"
+      },
+      "needs": {
+        "comfort": "Conforto",
+        "price": "Preço",
+        "durable": "Durabilidade",
+        "weight": "Leveza",
+        "grip": "Aderência"
+      },
+      "personas": {
+        "starter": {
+          "name": "Corredor iniciante",
+          "about": "Compra o primeiro par e quer conforto sem pagar muito."
+        },
+        "racer": {
+          "name": "Corredor de provas",
+          "about": "Treina para uma maratona e procura um tênis leve e rápido."
+        },
+        "trail": {
+          "name": "Corredor de trilha",
+          "about": "Corre fora do asfalto e não abre mão da aderência."
+        },
+        "saver": {
+          "name": "Caçador de ofertas",
+          "about": "Compara preços e espera uma boa oferta."
+        }
+      },
+      "waiting": {
+        "flat": "Melhores tênis de corrida para pé chato",
+        "winter": "Recomende um tênis para correr no inverno",
+        "heavy": "Tênis de corrida para corredor pesado com dor no joelho"
       }
     }
   },
@@ -38840,7 +38874,7 @@
       },
       "simAsk": {
         "title": "Teste com seus próprios prompts",
-        "s1": "Veja <b>{simResults}</b> e <b>{simMap}</b>. Sem acesso, eles mostram uma marca fictícia.",
+        "s1": "Abra <b>{simResults}</b> e <b>{simMap}</b>. Sem acesso, eles mostram um exemplo.",
         "s2": "Se ainda não estiver aberta para você, clique em <b>{adsContact}</b>.",
         "why": "Você vê o que ela oferece antes de pedir."
       },
@@ -39660,6 +39694,16 @@
       "tent": "Barraca barata para quem está começando a acampar",
       "waterproof": "Sugira uma barraca impermeável para 4 pessoas",
       "sleepingBag": "Quero comprar um saco de dormir para acampar no inverno"
+    },
+    "band": {
+      "title": "Veja com a sua própria marca",
+      "simulation_access": "Este exemplo é da Nike: quem os clientes escolhem depois de ler as respostas da IA, por quê e o que corrigir primeiro. Os números são ilustrativos. Peça acesso para ver com os seus próprios prompts.",
+      "ads_access": "O exemplo é da Nike, com números ilustrativos. Veja todas as telas e peça acesso para veicular os seus próprios anúncios."
+    },
+    "dialog": {
+      "simulation_access": "Use a Simulação de clientes para a sua marca",
+      "ads_access": "Use Anúncios para a sua marca",
+      "text": "Estamos abrindo primeiro para algumas equipes. Peça acesso e responderemos por e-mail."
     }
   }
 }
