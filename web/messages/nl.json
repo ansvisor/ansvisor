@@ -38781,6 +38781,8 @@
       "content": "Content",
       "audit": "Audit",
       "connect": "Koppelen",
+      "chat": "Chat",
+      "menu": "Uw menu",
       "plan": "Abonnement",
       "team": "Team"
     },
@@ -38925,6 +38927,34 @@
           "body": "Open ‘{traffic}’ en zet de korte code op uw site. Die toont op welke pagina’s mensen vanuit ChatGPT en andere AI terechtkomen."
         }
       },
+      "chat": {
+        "ask": {
+          "title": "Stel hier al uw vragen",
+          "body": "‘{ask}’ opent de chat naast de pagina. Die antwoordt op basis van uw eigen gegevens."
+        },
+        "question": {
+          "title": "Begin met een kant-en-klare vraag",
+          "body": "Klik op een van deze vragen of typ hieronder uw eigen vraag."
+        },
+        "send": {
+          "title": "Verstuur de vraag",
+          "body": "Een vraag gebruikt een beetje AI van uw abonnement. Pas de tekst eerst aan als u wilt."
+        },
+        "answer": {
+          "title": "Uw antwoord",
+          "body": "Kopieer of deel het met deze knoppen. Is iets onduidelijk, vraag het dan in dezelfde chat."
+        }
+      },
+      "menu": {
+        "edit": {
+          "title": "Richt het menu naar wens in",
+          "body": "Klik hier: naast elke pagina verschijnen een greep en een oog."
+        },
+        "hide": {
+          "title": "Verberg wat u niet gebruikt",
+          "body": "Klik op het oog: de pagina verdwijnt alleen uit uw menu. Sleep aan de greep om de volgorde te wijzigen en klik daarna op ‘{finish}’."
+        }
+      },
       "plan": {
         "now": {
           "title": "Uw abonnement staat hier",
@@ -38951,7 +38981,9 @@
       "ok": "AI-bots kunnen de pagina openen",
       "warn": "De eerste alinea beantwoordt de vraag niet",
       "bad": "Geen auteur of datum op de pagina"
-    }
+    },
+    "more": "Meer {count}",
+    "fine": "Zo is het goed"
   },
   "onboardingGuide": {
     "progress": "{n} van {total}",

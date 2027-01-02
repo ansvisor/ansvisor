@@ -9,6 +9,7 @@ import {
   nextOpenStep,
   onStepHome,
   onWeekPage,
+  stepsUnderMore,
   WEEK_PLACES,
   type FirstWeekFacts,
 } from './first-week';
@@ -40,11 +41,28 @@ describe('the first week', () => {
   });
 
   it("leaves the plan and the team to an admin, and the plan out where there's none", () => {
-    expect(firstWeekSteps({ canAdmin: true, isCloud: true })).toHaveLength(10);
-    expect(firstWeekSteps({ canAdmin: true, isCloud: false })).not.toContain('plan');
-    expect(firstWeekSteps({ canAdmin: false, isCloud: true })).toEqual(
+    expect(firstWeekSteps({ canAdmin: true, isCloud: true, hasChat: true })).toHaveLength(12);
+    expect(firstWeekSteps({ canAdmin: true, isCloud: false, hasChat: true })).not.toContain('plan');
+    expect(firstWeekSteps({ canAdmin: false, isCloud: true, hasChat: true })).toEqual(
       FIRST_WEEK_STEPS.filter((step) => step !== 'plan' && step !== 'team'),
     );
+  });
+
+  it('leaves Chat out where it does not open beside the pages', () => {
+    const steps = firstWeekSteps({ canAdmin: true, isCloud: true, hasChat: false });
+    expect(steps).not.toContain('chat');
+    expect(steps.slice(-3)).toEqual(['menu', 'plan', 'team']);
+  });
+
+  it('puts what the bar has no room for under More, never the step they are on', () => {
+    const widths = [100, 100, 100, 100, 100];
+    expect(stepsUnderMore(widths, 500, 0, 80)).toEqual([]);
+    expect(stepsUnderMore(widths, 400, 0, 80)).toEqual([3, 4]);
+    expect(stepsUnderMore(widths, 400, 4, 80)).toEqual([2, 3]);
+    // Once two are only ticks, all of them fit.
+    expect(stepsUnderMore([30, 30, 100, 100, 100], 400, 2, 80)).toEqual([]);
+    // Nothing drawn yet.
+    expect(stepsUnderMore([0, 0, 0], 0, 0, 80)).toEqual([]);
   });
 
   it('ticks what the data shows', () => {
@@ -79,7 +97,7 @@ describe('the first week', () => {
   });
 
   it('goes to the next open step, then back to one left open', () => {
-    const steps = firstWeekSteps({ canAdmin: true, isCloud: true });
+    const steps = firstWeekSteps({ canAdmin: true, isCloud: true, hasChat: true });
     expect(nextOpenStep(steps, new Set(), null)).toBe('tracked');
     expect(nextOpenStep(steps, new Set(['suggestions']), 'tracked')).toBe('keywords');
     expect(nextOpenStep(steps, new Set(steps.slice(1)), 'team')).toBe('tracked');

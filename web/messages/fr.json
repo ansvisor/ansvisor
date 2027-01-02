@@ -38785,6 +38785,8 @@
       "content": "Contenu",
       "audit": "Audit",
       "connect": "Connexions",
+      "chat": "Chat",
+      "menu": "Votre menu",
       "plan": "Forfait",
       "team": "Équipe"
     },
@@ -38929,6 +38931,34 @@
           "body": "Ouvrez « {traffic} » et ajoutez son court code à votre site. Il montre sur quelles pages arrivent les visiteurs de ChatGPT et des autres IA."
         }
       },
+      "chat": {
+        "ask": {
+          "title": "Posez ici toutes vos questions",
+          "body": "« {ask} » ouvre le chat à côté de la page. Il répond à partir de vos propres données."
+        },
+        "question": {
+          "title": "Commencez par une question prête",
+          "body": "Cliquez sur l’une d’elles ou écrivez la vôtre dans la zone ci-dessous."
+        },
+        "send": {
+          "title": "Envoyez-la",
+          "body": "Une question utilise un peu de l’IA de votre forfait. Modifiez d’abord le texte si vous le souhaitez."
+        },
+        "answer": {
+          "title": "Votre réponse",
+          "body": "Copiez-la ou transmettez-la avec ces boutons. Demandez dans le même chat ce qui n’est pas clair."
+        }
+      },
+      "menu": {
+        "edit": {
+          "title": "Organisez le menu à votre façon",
+          "body": "Cliquez ici : une poignée et un œil apparaissent à côté de chaque page."
+        },
+        "hide": {
+          "title": "Masquez ce que vous n’utilisez pas",
+          "body": "Cliquez sur l’œil : la page ne quitte que votre menu. Faites glisser la poignée pour changer l’ordre, puis cliquez sur « {finish} »."
+        }
+      },
       "plan": {
         "now": {
           "title": "Votre forfait est ici",
@@ -38955,7 +38985,9 @@
       "ok": "Les robots IA peuvent ouvrir la page",
       "warn": "Le premier paragraphe ne répond pas à la question",
       "bad": "Ni auteur ni date sur la page"
-    }
+    },
+    "more": "Plus {count}",
+    "fine": "C’est bien ainsi"
   },
   "onboardingGuide": {
     "progress": "{n} sur {total}",

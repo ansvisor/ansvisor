@@ -38773,6 +38773,8 @@
       "content": "İçerik",
       "audit": "Denetim",
       "connect": "Bağlantılar",
+      "chat": "Sohbet",
+      "menu": "Menünüz",
       "plan": "Plan",
       "team": "Ekip"
     },
@@ -38917,6 +38919,34 @@
           "body": "“{traffic}” sayfasını açıp kısa kodu sitenize ekleyin. ChatGPT ve diğer AI’lardan gelenlerin hangi sayfalara girdiğini gösterir."
         }
       },
+      "chat": {
+        "ask": {
+          "title": "Aklınıza takılanı buradan sorun",
+          "body": "“{ask}”, sohbeti sayfanın yanında açar. Cevabı kendi verilerinizden verir."
+        },
+        "question": {
+          "title": "Hazır bir soruyla başlayın",
+          "body": "Birine basın ya da aşağıdaki kutuya kendi sorunuzu yazın."
+        },
+        "send": {
+          "title": "Gönderin",
+          "body": "Bir soru, planınızdaki AI hakkından biraz kullanır. İsterseniz önce soruyu değiştirin."
+        },
+        "answer": {
+          "title": "Cevabınız hazır",
+          "body": "Bu düğmelerle kopyalayın ya da paylaşın. Anlamadığınızı aynı sohbette sorabilirsiniz."
+        }
+      },
+      "menu": {
+        "edit": {
+          "title": "Menüyü kendinize göre düzenleyin",
+          "body": "Buraya basın: her sayfanın yanında taşıma noktaları ve göz çıkar."
+        },
+        "hide": {
+          "title": "Kullanmadığınızı gizleyin",
+          "body": "Göze basın, sayfa yalnızca sizin menünüzden kalkar. Sırayı değiştirmek için noktalardan tutup sürükleyin. Bitince “{finish}” düğmesine basın."
+        }
+      },
       "plan": {
         "now": {
           "title": "Planınız burada",
@@ -38943,7 +38973,9 @@
       "ok": "AI botları sayfayı açabiliyor",
       "warn": "İlk paragraf soruyu cevaplamıyor",
       "bad": "Sayfada yazar ve tarih yok"
-    }
+    },
+    "more": "Diğer {count}",
+    "fine": "Böyle iyi"
   },
   "onboardingGuide": {
     "progress": "{n} / {total}",

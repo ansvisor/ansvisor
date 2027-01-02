@@ -1,18 +1,18 @@
 ---
 title: Your first week
 route: /dashboard/prompts/suggestions
-keywords: [questions are being asked now, first ranking, first week, first week bar, next step, 7 day plan, add my list, own prompt list, guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
+keywords: [questions are being asked now, first ranking, first week, first week bar, next step, 7 day plan, add my list, own prompt list, guided start, onboarding guide, show me, skip the guide, first steps, try chat, arrange the menu, hide menu pages, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
 synonyms: [show me around, walkthrough, tutorial, onboarding tour]
 plan: starter
-updated: 2026-12-30
-last_checked: 2026-12-30
+updated: 2027-01-02
+last_checked: 2027-01-02
 owner: Cihan
 app_version: 0.5.0
 approved: true
 sources: [web/src/lib/onboarding/first-week.ts, web/src/components/onboarding-guide/first-week.tsx, web/src/lib/onboarding/guide.ts, web/src/components/onboarding-guide/onboarding-guide.tsx, web/src/components/onboarding-guide/guide-windows.tsx]
 ---
 
-A new brand's first seven days are ten small steps in a bar at the top of every page: **Tracked**, **Suggestions**, **Keywords**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. Right after setup, **Tracked** opens with the first step's cards.
+A new brand's first seven days are twelve small steps in a bar at the top of every page: **Tracked**, **Suggestions**, **Keywords**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Chat**, **Your menu**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. A step that is done shows only its tick, and the ones that don't fit are under **More**. Right after setup, **Tracked** opens with the first step's cards.
 
 ## How a step works
 
@@ -43,6 +43,14 @@ On each step's page, one real button is lit at a time, with a short card beside 
 ## If you already have a prompt list
 
 Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 50.
+
+## Chat and Your menu
+
+**Chat** opens **Ask Ansvisor** beside the page. Press a ready question or write your own, send it, and read the answer. Sending a question uses a little of your plan's AI; **Skip** leaves the step without asking.
+
+**Your menu** opens the editing of the left menu. Press the eye beside a page to hide it, or drag the grip to move it, then press **Done**. Only your own menu changes. Happy with it? Press **It's fine as it is**.
+
+Both are yours alone: a teammate's doesn't tick them, and once done in a browser they stay ticked there for your other brands.
 
 ## How steps are ticked
 

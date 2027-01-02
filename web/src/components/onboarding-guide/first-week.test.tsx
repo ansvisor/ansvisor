@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
-import { openWeekStep, setWeek } from '@/lib/onboarding/first-week-place';
+import { MINE, openWeekStep, setWeek } from '@/lib/onboarding/first-week-place';
 import type { FirstWeekFacts } from '@/lib/onboarding/first-week';
 import type { Brand } from '@/types';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -22,6 +22,9 @@ const reads = vi.hoisted(() => ({ getFirstWeek: vi.fn() }));
 vi.mock('@/lib/visibility-reads', () => reads);
 const mark = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/first-week', () => ({ markFirstWeekStep: mark }));
+vi.mock('@/components/chat/panel/chat-panel-context', () => ({
+  useChatPanel: () => ({ setup: { enabled: true } }),
+}));
 vi.mock('@/components/settings/settings-nav', () => ({ useSettingsNav: () => [] }));
 const who = vi.hoisted(() => ({ role: 'admin', canManage: true, canAdmin: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => who }));
@@ -65,6 +68,7 @@ beforeEach(() => {
   reads.getFirstWeek.mockReset().mockResolvedValue(NOTHING);
   who.canManage = true;
   setWeek('b1', { off: false, step: null, stop: 0, quiet: false, marked: [] });
+  setWeek(MINE, { marked: [] });
   useBrandStore.setState({
     activeBrandId: 'b1',
     loaded: true,
@@ -121,9 +125,9 @@ const find = (label: string) =>
 const press = (label: string) => act(async () => find(label)!.click());
 
 describe('FirstWeek', () => {
-  it('shows ten steps to a new brand, the first one next', async () => {
+  it('shows twelve steps to a new brand, the first one next', async () => {
     await show('/dashboard/insights');
-    expect(bar()!.querySelectorAll('[data-week-step]')).toHaveLength(10);
+    expect(bar()!.querySelectorAll('[data-week-step]')).toHaveLength(12);
     expect(current()).toBe('tracked');
     expect(card()).toBeNull();
     await press('Continue');
@@ -409,6 +413,91 @@ describe('FirstWeek', () => {
       '<button data-guide="invite">Invite member</button>',
     );
     expect(card()!.textContent).toContain('Press “Invite member”');
+  });
+
+  it('goes from Chat’s button to an answer, and ticks it for this person alone', async () => {
+    openWeekStep('b1', 'chat');
+    await show(
+      TRACKED,
+      `<button data-action="panel.open" aria-pressed="false">Ask</button>
+       <aside id="chat-side-panel" hidden></aside>`,
+    );
+    expect(card()!.textContent).toContain('Ask anything here');
+    const panel = document.querySelector<HTMLElement>('#chat-side-panel')!;
+    const ask = document.querySelector<HTMLElement>('[data-action="panel.open"]')!;
+    ask.onclick = () => {
+      ask.setAttribute('aria-pressed', 'true');
+      panel.innerHTML = `<button data-action="panel.suggestion">Why?</button>
+        <button data-action="composer.send" disabled>Send</button>`;
+    };
+    await press('Next');
+    await wait();
+    expect(card()!.textContent).toContain('Start with a ready question');
+    const send = panel.querySelector<HTMLButtonElement>('[data-action="composer.send"]')!;
+    panel.querySelector<HTMLElement>('[data-action="panel.suggestion"]')!.onclick = () =>
+      (send.disabled = false);
+    await act(async () =>
+      panel.querySelector<HTMLElement>('[data-action="panel.suggestion"]')!.click(),
+    );
+    await wait();
+    // Sending costs AI: only the person presses it.
+    expect(card()!.textContent).toContain('Send it');
+    expect([...card()!.querySelectorAll('button')].map((b) => b.textContent)).not.toContain('Next');
+    await act(async () => send.click());
+    panel.innerHTML = '<button data-action="answer.copy">Copy</button>';
+    await wait();
+    expect(card()!.textContent).toContain('Your answer');
+    await press('Got it');
+    expect(mark).not.toHaveBeenCalled();
+    expect(bar()!.querySelector('[data-week-step="chat"]')!.hasAttribute('data-done')).toBe(true);
+
+    // Another of their brands has it ticked too.
+    setWeek('b1', { marked: [], step: null });
+    await wait();
+    expect(bar()!.querySelector('[data-week-step="chat"]')!.hasAttribute('data-done')).toBe(true);
+  });
+
+  it('lets someone skip asking Chat', async () => {
+    openWeekStep('b1', 'chat');
+    await show(
+      TRACKED,
+      '<aside id="chat-side-panel"><button data-action="panel.suggestion">Why?</button></aside>',
+    );
+    await wait(3_500);
+    await press('Skip');
+    expect(bar()!.querySelector('[data-week-step="chat"]')!.hasAttribute('data-done')).toBe(true);
+    expect(bar()!.querySelector('[aria-current="step"]')!.textContent).toContain('Your menu');
+  });
+
+  it('opens the menu’s editing and closes it again when it is fine as it is', async () => {
+    openWeekStep('b1', 'menu');
+    await show(TRACKED, '<button data-action="menu.edit" aria-pressed="false">Edit</button>');
+    const main = document.querySelector('main')!;
+    const finished = vi.fn();
+    main.querySelector<HTMLElement>('[data-action="menu.edit"]')!.onclick = () => {
+      main.innerHTML = `<div data-menu-row="/dashboard/audit"><button data-action="menu.hide">x</button></div>
+        <div data-slot="menu-editing"><button>Done</button></div>`;
+      main.querySelector<HTMLElement>('[data-slot="menu-editing"] button')!.onclick = finished;
+    };
+    await press('Next');
+    await wait();
+    expect(card()!.textContent).toContain('then press “Done”');
+    // Hiding pages doesn't end the step.
+    await act(async () => main.querySelector<HTMLElement>('[data-action="menu.hide"]')!.click());
+    expect(card()).not.toBeNull();
+    await press('It’s fine as it is');
+    expect(finished).toHaveBeenCalledOnce();
+    expect(mark).not.toHaveBeenCalled();
+    expect(bar()!.querySelector('[data-week-step="menu"]')!.hasAttribute('data-done')).toBe(true);
+  });
+
+  it('shows a step already done by its tick alone', async () => {
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, audited: true });
+    await show('/dashboard/insights');
+    const audit = bar()!.querySelector('[data-week-step="audit"]')!;
+    expect(audit.textContent).toBe('');
+    expect(audit.getAttribute('aria-label')).toBe('Audit, done');
+    expect(bar()!.querySelector('[data-week-step="content"]')!.textContent).toContain('Content');
   });
 
   it('is not over the page that adds another brand', async () => {

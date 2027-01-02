@@ -1,9 +1,10 @@
 /**
- * A new brand's first week (owner, 2026-12-29): ten small steps, one at a
- * time, from the answers to setup's own prompts on (owner, 2026-12-30), in a bar over every page (components/onboarding-guide/first-week).
+ * A new brand's first week (owner, 2026-12-29): twelve small steps, one at
+ * a time, from the answers to setup's own prompts on (owner, 2026-12-30), in a bar over every page (components/onboarding-guide/first-week).
  * What is done is the brand's, read from its data (lib/actions/first-week),
  * so doing a step anywhere ticks it for the whole team; where a person is in
- * them is kept in their browser, for each brand.
+ * them is kept in their browser, for each brand. Trying Chat and arranging the
+ * menu are each person's own (owner, 2027-01-02): ticked in their browser alone.
  */
 
 export const FIRST_WEEK_STEPS = [
@@ -15,6 +16,8 @@ export const FIRST_WEEK_STEPS = [
   'content',
   'audit',
   'connect',
+  'chat',
+  'menu',
   'plan',
   'team',
 ] as const;
@@ -29,7 +32,15 @@ export function inFirstWeek(createdAt: string | undefined, now: number): boolean
 }
 
 /** Steps nothing in the brand's data shows: done once a person went through them. */
-export const SEEN_STEPS: ReadonlySet<FirstWeekStep> = new Set(['tracked', 'overview']);
+export const SEEN_STEPS: ReadonlySet<FirstWeekStep> = new Set([
+  'tracked',
+  'overview',
+  'chat',
+  'menu',
+]);
+
+/** Steps each person does for themselves: a teammate's doesn't tick them, and no brand asks twice. */
+export const PERSONAL_STEPS: ReadonlySet<FirstWeekStep> = new Set(['chat', 'menu']);
 
 /** Steps a person may say they won't do: they count as done. */
 export const SKIPPABLE_STEPS: ReadonlySet<FirstWeekStep> = new Set(['keywords', 'connect']);
@@ -73,15 +84,21 @@ export interface FirstWeekView {
   isCloud: boolean;
   /** On a trial without a card, no plan chosen yet. */
   onTrial: boolean;
+  /** Chat opens beside the pages: on for the workspace, and not turned off by them. */
+  hasChat: boolean;
 }
 
 /** The steps a person gets. */
 export function firstWeekSteps({
   canAdmin,
   isCloud,
-}: Pick<FirstWeekView, 'canAdmin' | 'isCloud'>): FirstWeekStep[] {
+  hasChat,
+}: Pick<FirstWeekView, 'canAdmin' | 'isCloud' | 'hasChat'>): FirstWeekStep[] {
   return FIRST_WEEK_STEPS.filter(
-    (step) => (step !== 'plan' || (canAdmin && isCloud)) && (step !== 'team' || canAdmin),
+    (step) =>
+      (step !== 'plan' || (canAdmin && isCloud)) &&
+      (step !== 'team' || canAdmin) &&
+      (step !== 'chat' || hasChat),
   );
 }
 
@@ -128,6 +145,10 @@ export interface WeekStop {
   go?: true;
   /** The one button in it whose press goes on, or Enter in its field, when not any part of it. */
   pressOn?: string;
+  /** The step can be left here, unpressed: it counts as gone through. */
+  leave?: true;
+  /** Next presses `pressOn`, under words of its own: fine as it is. */
+  fine?: true;
   /** A box to fill in: Next waits for something in it. */
   fill?: true;
   /** Its card to a side of it, off the rest of its window, where there is room. */
@@ -144,6 +165,8 @@ const SUGGESTIONS = '/dashboard/prompts/suggestions';
 const TRACKED = '/dashboard/prompts/tracked';
 const AUDIT = '/dashboard/audit';
 const KEYWORDS_WINDOW = '[data-slot="keyword-import-dialog"]';
+
+const CHAT_PANEL = '#chat-side-panel';
 
 /** Asks Prompt Suggestions, already open, for its window of the person's own keywords. */
 export const OPEN_KEYWORDS_EVENT = 'ansvisor:open-keywords';
@@ -280,6 +303,56 @@ export const WEEK_PLACES: Readonly<
       { key: 'visits', target: '[data-menu-row="/dashboard/traffic"]', beside: true },
     ],
   },
+  chat: {
+    // A page whose own questions the panel offers.
+    href: TRACKED,
+    stops: [
+      {
+        key: 'ask',
+        target: '[data-action="panel.open"][aria-pressed="false"]',
+        press: true,
+        go: true,
+      },
+      {
+        key: 'question',
+        target: `${CHAT_PANEL} [data-action="panel.suggestion"]`,
+        press: true,
+        beside: true,
+        leave: true,
+      },
+      // Asking uses the plan's AI: pressed by the person alone.
+      {
+        key: 'send',
+        target: `${CHAT_PANEL} [data-action="composer.send"]`,
+        press: true,
+        beside: true,
+        leave: true,
+      },
+      // Under an answer that is finished.
+      { key: 'answer', target: `${CHAT_PANEL} [data-action="answer.copy"]`, beside: true },
+    ],
+  },
+  menu: {
+    href: TRACKED,
+    stops: [
+      {
+        key: 'edit',
+        target: '[data-action="menu.edit"][aria-pressed="false"]',
+        press: true,
+        go: true,
+        beside: true,
+      },
+      {
+        key: 'hide',
+        // One row as the example; the line under the menu once that one is hidden.
+        target: `[data-menu-row="${AUDIT}"]:has([data-action="menu.hide"]), [data-slot="menu-editing"]`,
+        press: true,
+        pressOn: '[data-slot="menu-editing"] button',
+        fine: true,
+        beside: true,
+      },
+    ],
+  },
   plan: {
     href: '/dashboard/settings/billing',
     stops: [
@@ -312,3 +385,26 @@ export function onStepHome(step: FirstWeekStep, pathname: string): boolean {
 /** Or one under it that its stops go through: an audit's result. */
 export const onWeekPage = (step: FirstWeekStep, pathname: string): boolean =>
   onStepHome(step, pathname) || (step === 'audit' && pathname.startsWith(`${AUDIT}/`));
+
+/**
+ * Which steps go under "More": those past the bar's room, by their widths in
+ * order. The one the person is on always shows.
+ */
+export function stepsUnderMore(
+  widths: readonly number[],
+  room: number,
+  current: number,
+  more: number,
+): number[] {
+  const all = widths.reduce((sum, width) => sum + width, 0);
+  if (all <= room) return [];
+  let left = room - more - (widths[current] ?? 0);
+  let full = false;
+  return widths.flatMap((width, i) => {
+    if (i === current) return [];
+    full ||= width > left;
+    if (full) return [i];
+    left -= width;
+    return [];
+  });
+}

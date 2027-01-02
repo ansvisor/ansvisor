@@ -1,13 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Check, CircleCheck, CircleX, TriangleAlert, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  CircleCheck,
+  CircleX,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useSettingsNav } from '@/components/settings/settings-nav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useUserRole } from '@/hooks/use-user-role';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { markFirstWeekStep } from '@/lib/actions/first-week';
@@ -15,6 +30,7 @@ import { track } from '@/lib/analytics';
 import { useWalk } from '@/lib/guide-walk';
 import {
   OPEN_KEYWORDS_EVENT,
+  PERSONAL_STEPS,
   SEEN_STEPS,
   TEAM_WITH_ROLES,
   WEEK_PLACES,
@@ -23,11 +39,12 @@ import {
   nextOpenStep,
   onStepHome,
   onWeekPage,
+  stepsUnderMore,
   type FirstWeekFacts,
   type FirstWeekStep,
   type WeekStop,
 } from '@/lib/onboarding/first-week';
-import { openWeekStep, setWeek, useWeekPlace } from '@/lib/onboarding/first-week-place';
+import { MINE, openWeekStep, setWeek, useWeekPlace } from '@/lib/onboarding/first-week-place';
 import { cn } from '@/lib/utils';
 import { getFirstWeek } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -166,11 +183,15 @@ function Week({ brandId }: { brandId: string }) {
   const { isCloud, noCardTrial, trialCardSaved } = usePlanContext();
   const { canAdmin } = useUserRole();
   const settings = useSettingsNav().flatMap((group) => group.items.map((item) => item.id));
-  const steps = firstWeekSteps({ canAdmin, isCloud });
+  const mine = useWeekPlace(MINE).marked;
+  const hasChat = useChatPanel()?.setup.enabled ?? false;
+  const steps = firstWeekSteps({ canAdmin, isCloud, hasChat });
 
   const watching = place.step !== null && onWeekPage(place.step, pathname);
   const facts = useWeekFacts(brandId, pathname, watching);
-  const done = firstWeekDone(facts, place.marked, { onTrial: noCardTrial && !trialCardSaved });
+  const done = firstWeekDone(facts, [...place.marked, ...mine], {
+    onTrial: noCardTrial && !trialCardSaved,
+  });
   const kept = place.step && steps.includes(place.step) ? place.step : null;
   const step = kept ?? nextOpenStep(steps, done, null);
   const onPage = step !== null && onWeekPage(step, pathname);
@@ -205,8 +226,9 @@ function Week({ brandId }: { brandId: string }) {
     if (!onStepHome(each, pathname)) router.push(hrefOf(each));
     else if (each === 'keywords') window.dispatchEvent(new Event(OPEN_KEYWORDS_EVENT));
   };
-  /** Gone through a step only looked at: done for the whole team. */
+  /** Gone through a step only looked at: done for the whole team, or for them alone. */
   const seen = (each: FirstWeekStep) => {
+    if (PERSONAL_STEPS.has(each)) return setWeek(MINE, { marked: [...new Set([...mine, each])] });
     setWeek(brandId, { marked: [...new Set([...place.marked, each])] });
     void markFirstWeekStep(brandId, each, 'done').catch(() => undefined);
   };
@@ -221,6 +243,9 @@ function Week({ brandId }: { brandId: string }) {
     track('first_week', { step: step ?? 'end', how });
     setWeek(brandId, { off: true });
   };
+
+  const shownStep = allDone ? null : step;
+  const { bar, widths, under } = useUnderMore(steps, shownStep);
 
   const stops = step ? WEEK_PLACES[step].stops : [];
   const coaching = kept !== null && onPage && !place.quiet && !walking && place.stop < stops.length;
@@ -261,9 +286,11 @@ function Week({ brandId }: { brandId: string }) {
           coaching && 'relative z-[61] [body:has([data-slot=dialog-overlay])_&]:z-auto',
         )}
       >
-        <ol className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+        <StepWidths ref={widths} steps={steps} current={shownStep} done={done} />
+        <ol ref={bar} className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
           {steps.map((each, i) => {
-            const current = each === step && !allDone;
+            if (under.includes(i)) return null;
+            const current = each === shownStep;
             const ticked = done.has(each);
             return (
               <li
@@ -288,23 +315,43 @@ function Week({ brandId }: { brandId: string }) {
                       : 'text-muted-foreground',
                   )}
                 >
-                  <span
-                    className={cn(
-                      'flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] tabular-nums',
-                      ticked &&
-                        'border-transparent bg-emerald-600 text-white dark:bg-emerald-500 dark:text-black',
-                    )}
-                  >
-                    {ticked ? <Check className="size-3" strokeWidth={3} aria-hidden /> : i + 1}
-                  </span>
-                  {/* Its name beside it where the bar has room; always on the one they are on. */}
-                  <span className={cn(!current && 'hidden min-w-0 truncate @6xl:block')}>
-                    {t(`names.${each}`)}
-                  </span>
+                  <StepMark at={i} ticked={ticked} />
+                  {/* Its name beside it where the bar has room; always on the one they
+                      are on, never on one that is done: its tick is enough. */}
+                  {(current || !ticked) && (
+                    <span className={cn(!current && 'hidden min-w-0 truncate @6xl:block')}>
+                      {t(`names.${each}`)}
+                    </span>
+                  )}
                 </button>
               </li>
             );
           })}
+          {under.length > 0 && (
+            <li className="shrink-0">
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  data-slot="first-week-more"
+                  className="flex h-8 items-center gap-1 rounded-lg px-2 whitespace-nowrap text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                >
+                  {t('more', { count: under.length })}
+                  <ChevronDown className="size-3.5" aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-52">
+                  {under.map((i) => (
+                    <DropdownMenuItem
+                      key={steps[i]}
+                      data-week-more={steps[i]}
+                      onClick={() => open(steps[i], 'pick')}
+                    >
+                      <StepMark at={i} ticked={done.has(steps[i])} />
+                      {t(`names.${steps[i]}`)}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </li>
+          )}
         </ol>
         {step && !allDone && (
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums @2xl:hidden">
@@ -349,6 +396,96 @@ function Week({ brandId }: { brandId: string }) {
   );
 }
 
+/** A step's number, or its tick. */
+function StepMark({ at, ticked }: { at: number; ticked: boolean }) {
+  return (
+    <span
+      className={cn(
+        'flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] tabular-nums',
+        ticked &&
+          'border-transparent bg-emerald-600 text-white dark:bg-emerald-500 dark:text-black',
+      )}
+    >
+      {ticked ? <Check className="size-3" strokeWidth={3} aria-hidden /> : at + 1}
+    </span>
+  );
+}
+
+/** Where the bar shows the names (`@6xl`), and the room between two steps. */
+const NAMES_FROM = 1152;
+const GAP = 4;
+/** What "More" takes, at most. */
+const MORE_WIDTH = 120;
+
+/**
+ * Every step as wide as it is drawn, unseen: what fits is worked out from
+ * these, since those under "More" aren't in the bar to measure.
+ */
+function StepWidths({
+  ref,
+  steps,
+  current,
+  done,
+}: {
+  ref: RefObject<HTMLDivElement | null>;
+  steps: readonly FirstWeekStep[];
+  current: FirstWeekStep | null;
+  done: ReadonlySet<FirstWeekStep>;
+}) {
+  const t = useTranslations('firstWeek');
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none invisible absolute start-0 top-0 flex h-0 w-full overflow-hidden"
+    >
+      {steps.map((each) => (
+        <span
+          key={each}
+          className={cn(
+            'flex shrink-0 items-center gap-1.5 border px-1.5 whitespace-nowrap',
+            each === current && 'font-medium',
+          )}
+        >
+          <span className="size-5 shrink-0" />
+          {(each === current || !done.has(each)) && t(`names.${each}`)}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Which steps the bar has no room for, as it and the steps change. */
+function useUnderMore(steps: readonly FirstWeekStep[], current: FirstWeekStep | null) {
+  const bar = useRef<HTMLOListElement>(null);
+  const widths = useRef<HTMLDivElement>(null);
+  const [under, setUnder] = useState<number[]>([]);
+  const at = current ? steps.indexOf(current) : -1;
+  useEffect(() => {
+    const row = bar.current;
+    const all = widths.current;
+    if (!row || !all || typeof ResizeObserver === 'undefined') return;
+    const look = () => {
+      const named = (row.parentElement?.clientWidth ?? 0) >= NAMES_FROM;
+      const next = named
+        ? stepsUnderMore(
+            [...all.children].map((each) => (each as HTMLElement).offsetWidth + GAP),
+            row.clientWidth + GAP,
+            at,
+            MORE_WIDTH,
+          )
+        : [];
+      setUnder((was) => (was.join() === next.join() ? was : next));
+    };
+    // Each step's width too: one done loses its name, and the fonts come late.
+    const watch = new ResizeObserver(look);
+    watch.observe(row);
+    for (const each of all.children) watch.observe(each);
+    return () => watch.disconnect();
+  }, [at, steps.length]);
+  return { bar, widths, under: under.filter((i) => i < steps.length) };
+}
+
 /** The step's card beside the real button, the rest of the page dimmed but still working. */
 function Coach({
   step,
@@ -379,6 +516,7 @@ function Coach({
   const tFrom = useTranslations('prompts.suggestions.from');
   const tNav = useTranslations('nav');
   const tSettings = useTranslations('settings');
+  const tPanel = useTranslations('chatPanel');
   const found = useLitStop(stops, at, home);
   const lit = found?.at ?? null;
   const own = lit === null ? null : stops[lit];
@@ -402,8 +540,10 @@ function Coach({
         followUps: tFrom('follow_up'),
         traffic: tNav('traffic'),
         invite: tSettings('team_inviteMember'),
+        ask: tPanel('askChat'),
+        finish: tNav('arrange.done'),
       }),
-    [t, tTabs, tContent, tAudit, tFrom, tNav, tSettings, step, more],
+    [t, tTabs, tContent, tAudit, tFrom, tNav, tSettings, tPanel, step, more],
   );
 
   // What it asks to press, pressed by the person: on to the next.
@@ -455,14 +595,27 @@ function Coach({
       onBack={() => back !== null && onBack(back)}
       // Left out where nothing would come after it: the card would only go away.
       other={
-        stop.press && !stop.go && (last || found.ahead)
-          ? { label: t('skipStop'), onClick: () => onPast(lit, 'skip') }
-          : undefined
+        stop.leave
+          ? {
+              label: t('skipStop'),
+              onClick: () => onPast(stops.length - 1, 'skip'),
+            }
+          : stop.press && !stop.go && !stop.fine && (last || found.ahead)
+            ? { label: t('skipStop'), onClick: () => onPast(lit, 'skip') }
+            : undefined
       }
-      next={stop.go || !stop.press ? (last ? t('gotIt') : t('nextStop')) : null}
+      next={
+        stop.fine ? t('fine') : stop.go || !stop.press ? (last ? t('gotIt') : t('nextStop')) : null
+      }
       nextOff={stop.fill && !filled}
       // A press that only opens something is done by Next too: it is heard above.
-      onNext={() => (stop.go && target ? find(target)?.click() : onPast(lit, 'next'))}
+      onNext={() =>
+        stop.fine && pressTarget
+          ? find(pressTarget)?.click()
+          : stop.go && target
+            ? find(target)?.click()
+            : onPast(lit, 'next')
+      }
     />,
     document.body,
   );
